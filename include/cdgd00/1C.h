@@ -14,7 +14,7 @@ extern s32                  D_8017D5B0[2][4];   // the animations of func_8017C0
 extern s32                  D_8017D5D0[3][4];   // per animation: a sound id (-1 none), then up
                                                 // to 3 cue frames (-1 ends); only row 0 is read
 extern u8                   D_8017D600;     // set by func_8017C01C from the command kind
-extern VECTOR               D_8017D604;     // guess: a colour for func_80088870 (r, g, b in
+extern VECTOR               D_8017D604;     // guess: a colour for Btl_SetLightColor (r, g, b in
                                             // vx..vz), raised by func_8017C580
 
 void func_8017C428( btlCtx_t *ctx, btlObj_t *obj );

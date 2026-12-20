@@ -72,9 +72,9 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             // two tests, as retail makes them (the second kind's frames are ranges)
             if ( obj->anim.frame >= 20 ) {
                 if ( obj->anim.frame == 20 ) {
-                    func_80088728( ctx, 0, 0, 0, 1, 0 );
-                    func_80088870( ctx, 0x7000, 0x7000, 0x7000, 0, 0, 2 );
-                    func_80088870( ctx, 0, 0, 0, 0, 0, 4 );
+                    Btl_SetFieldColor( ctx, 0, 0, 0, 1, 0 );
+                    Btl_SetLightColor( ctx, 0x7000, 0x7000, 0x7000, 0, 0, 2 );
+                    Btl_SetLightColor( ctx, 0, 0, 0, 0, 0, 4 );
                     ctx->light.move.pos.vx = obj->view.trans.vx << 8;
                     ctx->light.move.pos.vy = ( obj->view.trans.vy + 0x64 ) << 8;
                     ctx->light.move.pos.vz = ( obj->view.trans.vz + 0x50 ) << 8;
@@ -147,7 +147,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 6:
         if ( !func_8002DCCC() ) {
-            func_800889E8( ctx, 0, 6 );
+            Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
@@ -388,7 +388,7 @@ for kind D_8017DA80), and for that kind grey 0x80 (flag 0x8); the colour D_8017D
 0x1000. Step 2: an entry counts down its delay unk_4.unk_8; then it steps its move and grows by
 0x100 a frame; once its frames run out its model goes, for kind D_8017DA80 only after fading by 8
 a frame. Each frame of step 2 raises the colour by 0x80 up to 0x4000 and sets it
-(func_80088870). When nothing is left the record ends, takes one from btlEffectsLeft and, for kind
+(Btl_SetLightColor). When nothing is left the record ends, takes one from btlEffectsLeft and, for kind
 0, starts func_8017D018 at the last entry's place
 ================
 */
@@ -466,7 +466,7 @@ s32 func_8017CC58( btlCtx_t *ctx, btlEffect_t *rec )
             D_8017DA84.vy += 0x80;
             D_8017DA84.vz += 0x80;
         }
-        func_80088870( ctx, D_8017DA84.vx, D_8017DA84.vy, D_8017DA84.vz, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017DA84.vx, D_8017DA84.vy, D_8017DA84.vz, 0, 0, 2 );
         if ( !live ) {
             rec->step = 0;
             btlEffectsLeft--;

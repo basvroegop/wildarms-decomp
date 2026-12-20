@@ -1715,7 +1715,7 @@ from the party slot's gameState.unk_414 entry, 99 from 0, 2 clears force and for
 forceCost off it (a unit without unk_8 record), 5 sets the level (and returns the gauge), 4 adds
 D_800D2870 (double for a command of kind 2 or bit 0xA of abilities) to a party unit that is not
 out (state bits 9 and 0xF) and returns it; a new level runs Btl_ShowStatusPanel, level 4 also
-state bit 0x12's test, counter 8 and func_80088680
+state bit 0x12's test, counter 8 and Btl_StartUnitEffect
 ================
 */
 s32 func_800808E0( btlUnit_t *unit, s32 kind )
@@ -1787,7 +1787,7 @@ s32 func_800808E0( btlUnit_t *unit, s32 kind )
                 Btl_TestBit( unit->stateBits, UST_HIDE );
                 Btl_ClearStates( unit, 8 );
                 unit->chr->unk_1 = 0;
-                func_80088680( ctx, unit );
+                Btl_StartUnitEffect( ctx, unit );
                 Btl_SetStateTint( ctx, unit );
             }
         }
@@ -1832,7 +1832,8 @@ s32 func_80080BD4( btlCtx_t *ctx, btlUnit_t *unit, s32 flags )
 {
     if ( unit->handler != 8 && !Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
         if ( !( flags & 0x2 )
-             || ( !Btl_TestBit( unit->stateBits, UST_SUCTION ) && !Btl_TestBit( unit->abilities, 0xE ) ) ) {
+             || ( !Btl_TestBit( unit->stateBits, UST_SUCTION )
+                  && !Btl_TestBit( unit->abilities, ABIL_ABSORB_MAGIC ) ) ) {
             unit->handler = 5;
             unit->step = 0;
             if ( flags & 0x4 ) {
@@ -2427,22 +2428,22 @@ s32 func_80081D3C( btlCtx_t *ctx, btlUnit_t *target, s32 flag )
 
 /*
 ================
-func_80081E2C
+Btl_TryAbsorbMagic
 
 With state bit 0x11 or bit 0xE of abilities, the unit acts: func_800A2F24 on itself for bit 0x11,
-then func_800891F4 on its model; 1 when it acted, else 0
+then Btl_SetObjAbsorbLight on its model; 1 when it acted, else 0
 ================
 */
-s32 func_80081E2C( btlCtx_t *ctx, btlUnit_t *unit )
+s32 Btl_TryAbsorbMagic( btlCtx_t *ctx, btlUnit_t *unit )
 {
     s32 done;
 
     done = 0;
-    if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->abilities, 0xE ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->abilities, ABIL_ABSORB_MAGIC ) ) {
         if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) ) {
             func_800A2F24( ctx, unit, unit );
         }
-        func_800891F4( Btl_GetUnitObj( unit ) );
+        Btl_SetObjAbsorbLight( Btl_GetUnitObj( unit ) );
         done = 1;
     }
     return done;

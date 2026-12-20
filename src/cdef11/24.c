@@ -210,8 +210,8 @@ void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         D_8017D720.r = D_8017D720.g = D_8017D720.b = 0x20;
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, D_8017D720.r, D_8017D720.g, D_8017D720.b, 0, 0, 4 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017D720.r, D_8017D720.g, D_8017D720.b, 0, 0, 4 );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
@@ -258,7 +258,7 @@ void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             func_800A189C( rec );
-            func_800889E8( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
         } else {
             Btl_PlaceLight( ctx, rec->entries[0].move.pos );
@@ -505,13 +505,13 @@ void func_8017D188( btlCtx_t *ctx, btlEffect_t *rec )
             if ( ( entry->flags & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
                 target = Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].target );
                 if ( entry->move.left == 0x40 ) {
-                    func_800890F8( target, colours, colour );
+                    Btl_SetObjLight( target, colours, colour );
                 }
                 if ( entry->move.left > 0 ) {
                     entry->move.left--;
                     live++;
                 } else {
-                    func_80089394( target );
+                    Btl_ClearObjLight( target );
                 }
             }
         }
@@ -529,7 +529,7 @@ func_8017D394
 
 Effect handler. Step 1: shows each entry's obj (kind unk_1, 1) on a circle of radius
 rec->unk_6 around its place, a turn split evenly between the entries from a random start,
-colours the unit's Btl_GetUnitObj object (func_800892C4) and sets D_8017D728 to its height
+colours the unit's Btl_GetUnitObj object (Btl_SetObjPlainLight) and sets D_8017D728 to its height
 step. Step 2: each obj spirals in by 2 a frame, swaying up and down, until its radius runs
 out; while the last one is still in its outer half the object sinks by D_8017D728. When no
 entry is left, drops the colour, ends the record, takes one from btlEffectsLeft and frees it
@@ -564,7 +564,7 @@ void func_8017D394( btlCtx_t *ctx, btlEffect_t *rec )
                                &obj->view );
             }
         }
-        func_800892C4( target );
+        Btl_SetObjPlainLight( target );
         D_8017D728 = target->view.scale.vy / 2 / ( rec->timer / 2 ) * 2;
         break;
     case 2:
@@ -589,7 +589,7 @@ void func_8017D394( btlCtx_t *ctx, btlEffect_t *rec )
             target->view.scale.vy -= D_8017D728;
         }
         if ( !n ) {
-            func_80089394( target );
+            Btl_ClearObjLight( target );
             rec->step = 0;
             btlEffectsLeft--;
             func_800A189C( rec );

@@ -553,9 +553,9 @@ void func_8017D18C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017D1D8
 
-Command driver (the template of 7762C's func_8008BC8C for one group): step 0 starts
+Command driver (the template of 7762C's Btl_RunAttackSpell for one group): step 0 starts
 func_8017D090 on each live target of the command's group (or its one slot) and lists each
-target Btl_TestBit finds with bit 23 in D_80104458 (func_800A3060, once per unit). Step 1,
+target Btl_TestBit finds with bit 23 in btlReflects (func_800A3060, once per unit). Step 1,
 once btlEffectsLeft is down, runs func_8017D18C on the targets not listed. Step 2, once
 btlEffectsLeft is down again, runs Btl_CastSpell, then func_80081C1C on a listed pair or, for a
 target with bit 25, sets its model's scale from its unk_1D2 and unk_104 (half the height with
@@ -576,7 +576,7 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        func_8008BC58();
+        Btl_ClearReflects();
         func_8007D5B8( ctx, unit );
         if ( unit->cmd->targetSlot < 0 ) {
             group = unit->cmd->targetGroup;
@@ -586,8 +586,8 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
                 if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                     func_800A3060( ctx, unit, target );
-                    D_80104458[n].unk_0 = unit;
-                    D_80104458[n].unk_4 = target;
+                    btlReflects[n].caster = unit;
+                    btlReflects[n].target = target;
                     target->flags |= 0x40;
                 }
                 if ( target->hp != 0 ) {
@@ -598,8 +598,8 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
             if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                 func_800A3060( ctx, unit, target );
-                D_80104458[0].unk_0 = unit;
-                D_80104458[0].unk_4 = target;
+                btlReflects[0].caster = unit;
+                btlReflects[0].target = target;
                 target->flags |= 0x40;
             }
             func_8017D090( ctx, unit, target );
@@ -615,13 +615,13 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                     slot = ctx->groups.group[group].ids[j];
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
-                    if ( D_80104458[n].unk_4 == NULL ) {
+                    if ( btlReflects[n].target == NULL ) {
                         func_8017D18C( ctx, unit, target );
                     }
                 }
             } else {
                 target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
-                if ( D_80104458[0].unk_4 == NULL ) {
+                if ( btlReflects[0].target == NULL ) {
                     func_8017D18C( ctx, unit, target );
                 }
             }
@@ -639,8 +639,8 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 for ( j = 0; j < ctx->groups.group[group].count; j++ ) {
                     slot = ctx->groups.group[group].ids[j];
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
-                    if ( D_80104458[n].unk_4 != NULL ) {
-                        func_80081C1C( ctx, D_80104458[n].unk_0, D_80104458[n].unk_4 );
+                    if ( btlReflects[n].target != NULL ) {
+                        func_80081C1C( ctx, btlReflects[n].caster, btlReflects[n].target );
                     } else if ( Btl_TestBit( target->stateBits, UST_PRISON ) ) {
                         // the full scale in 48ths, less one 48th per 10 of unk_104 (retail
                         // truncates the step to s16 and the count to u16)
@@ -657,8 +657,8 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 }
             } else {
                 target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
-                if ( D_80104458[0].unk_4 != NULL ) {
-                    func_80081C1C( ctx, D_80104458[0].unk_0, D_80104458[0].unk_4 );
+                if ( btlReflects[0].target != NULL ) {
+                    func_80081C1C( ctx, btlReflects[0].caster, btlReflects[0].target );
                 } else if ( Btl_TestBit( target->stateBits, UST_PRISON ) ) {
                     view = &btlObjs[target->objId];
                     view->view.scale.vx = view->view.scale.vy = view->view.scale.vz =
@@ -834,8 +834,8 @@ void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         D_8017F9D4.r = D_8017F9D4.g = D_8017F9D4.b = 0x20;
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, D_8017F9D4.r, D_8017F9D4.g, D_8017F9D4.b, 0, 0, 4 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017F9D4.r, D_8017F9D4.g, D_8017F9D4.b, 0, 0, 4 );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
@@ -878,7 +878,7 @@ void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             func_800A189C( rec );
-            func_800889E8( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
             return;
         }
@@ -1052,8 +1052,8 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         D_8017F9D4.r = D_8017F9D4.g = D_8017F9D4.b = 0x20;
-        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        func_80088870( ctx, D_8017F9D4.r, D_8017F9D4.g, D_8017F9D4.b, 0, 0, 4 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+        Btl_SetLightColor( ctx, D_8017F9D4.r, D_8017F9D4.g, D_8017F9D4.b, 0, 0, 4 );
         Btl_StopLight( ctx );
         break;
     case 2:
@@ -1100,7 +1100,7 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             func_800A189C( rec );
-            func_800889E8( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, 6 );
             Btl_ReturnLight( ctx, 0x20 );
             return;
         }

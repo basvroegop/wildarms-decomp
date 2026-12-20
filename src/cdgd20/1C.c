@@ -111,7 +111,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 6:
         if ( !func_8002DCCC() ) {
-            func_800889E8( ctx, 0, 6 );
+            Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
@@ -315,7 +315,7 @@ s32 func_8017C744( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         effect->timer = 0x78;
     }
     D_8017D8E8.unk_0 = D_8017D8E8.unk_4 = D_8017D8E8.unk_8 = 0;
-    func_80088728( ctx, 0x80, 0, 0, 0x40, 0 );
+    Btl_SetFieldColor( ctx, 0x80, 0, 0, 0x40, 0 );
     return 0;
 }
 
@@ -356,7 +356,7 @@ s32 func_8017C874( btlCtx_t *ctx, VECTOR *pos )
 func_8017C960
 
 Effect handler: turns the view to (0, 0x7D0, 0) and raises the red of D_8017D8E8 by 0x40 a
-frame up to 0x1000 (func_80088870); while its timer runs, on every other frame starts
+frame up to 0x1000 (Btl_SetLightColor); while its timer runs, on every other frame starts
 func_8017C874 at a random place around the first entry's start (x and z within its spread
 unk_4.unk_4, which then grows by 0x10); then the record ends, takes one from btlEffectsLeft and
 starts func_8017D3CC at that start
@@ -383,7 +383,7 @@ void func_8017C960( btlCtx_t *ctx, btlEffect_t *rec )
     if ( D_8017D8E8.unk_0 < 0x1000 ) {
         D_8017D8E8.unk_0 += 0x40;
     }
-    func_80088870( ctx, D_8017D8E8.unk_0, D_8017D8E8.unk_4, D_8017D8E8.unk_8, 0, 0, 2 );
+    Btl_SetLightColor( ctx, D_8017D8E8.unk_0, D_8017D8E8.unk_4, D_8017D8E8.unk_8, 0, 0, 2 );
     if ( rec->timer != 0 ) {
         if ( !( rec->timer & 1 ) ) {
             move->pos.vx = move->from.vx + ( ( rand() % move->left - move->left / 2 ) << 8 );

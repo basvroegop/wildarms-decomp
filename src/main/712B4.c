@@ -1028,7 +1028,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_8008457C
 
 Runs unit's effect command: by the unit's group (ctx->slot; 2 when unit flag 0x40 or 0x400 is
-set) func_8008A670, func_8008BB90 or func_8008E064. A result of 2 from the first two goes to
+set) Btl_RunArmCmd, Btl_RunFastDrawCmd or Btl_RunSpellCmd. A result of 2 from the first two goes to
 handler 4. When it is done, the view is reset and the unit, unless flag 0x400 sends it to
 handler 21, back to handler 0
 ================
@@ -1047,7 +1047,7 @@ s32 func_8008457C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
     switch ( group ) {
     case 0:
-        done = func_8008A670( ctx, unit, obj );
+        done = Btl_RunArmCmd( ctx, unit, obj );
         if ( done == 2 ) {
             unit->step = 0;
             unit->handler = 4;
@@ -1055,7 +1055,7 @@ s32 func_8008457C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 1:
-        done = func_8008BB90( ctx, unit, obj );
+        done = Btl_RunFastDrawCmd( ctx, unit, obj );
         if ( done == 2 ) {
             unit->step = 0;
             unit->handler = 4;
@@ -1063,7 +1063,7 @@ s32 func_8008457C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 2:
-        done = func_8008E064( ctx, unit, obj );
+        done = Btl_RunSpellCmd( ctx, unit, obj );
         break;
     }
     if ( done ) {
@@ -1178,7 +1178,7 @@ func_80084A88
 
 A summon (record 11): step 0 picks its place summonPlace (the entry id mod 21), Btl_CamSummon,
 func_8007D660 effect 0x38 and func_800808E0. Step 1 waits for Btl_IsCameraMoving, then
-Btl_SetPartyObjFlags, the entry's sound and a fade to its colour (func_80088728). Step 2 waits for the
+Btl_SetPartyObjFlags, the entry's sound and a fade to its colour (Btl_SetFieldColor). Step 2 waits for the
 screen (func_80069604), step 3 loads kind 4 (func_80069CE0) and copies the kind-6 file table
 over the kind-1 one, step 4 loads the model of record 11 (D_800C9564) and step 5 ends the
 command with the camera on MVS_MOTION (gameSettings.battleView kept in D_800D2878)
@@ -1208,7 +1208,7 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             e = Btl_GetGuardianDef( unit->cmd->action );
             battleMenuRingSound = e->unk_5;
             func_80069604( 6, 0 );
-            func_80088728( ctx, e->unk_6, e->unk_7, e->unk_8, 16, 0 );
+            Btl_SetFieldColor( ctx, e->unk_6, e->unk_7, e->unk_8, 16, 0 );
         }
         break;
     case 2:
@@ -1290,7 +1290,7 @@ s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 100:
         unit->step++;
         Btl_SetObjFlags( 0, 11, ctx );
-        func_800887AC( ctx, 8 );
+        Btl_ReturnFieldColor( ctx, 8 );
         func_80069604( 5, 0 );
         break;
     case 101:

@@ -1489,9 +1489,9 @@ s32 Btl_Frame( u32 pad )
         ctx->stateFn( ctx->state, ctx );
         Btl_ListEffects();
         func_800A1F24( ctx );
-        func_800885C8( ctx );
-        func_80088804( ctx );
-        func_80088AD4( ctx );
+        Btl_RunEffects( ctx );
+        Btl_StepFieldColor( ctx );
+        Btl_StepLightColor( ctx );
         Btl_RunCamEye( ctx, &ctx->cam );
         Btl_RunCamAt( ctx, &ctx->cam );
         Btl_ShakeCamera( ctx );
@@ -1550,7 +1550,7 @@ void Btl_Draw( u_long **ot, s32 buf )
         Btl_MulMovePos( &ctx->cam.moves[CAM_EYE], 0x100 );
         Btl_MulMovePos( &ctx->cam.moves[CAM_AT], 0x100 );
         Btl_MulMovePos( &ctx->light.move, 0x100 );
-        func_80088C70( ctx );
+        Btl_UpdateObjTints( ctx );
     }
 }
 

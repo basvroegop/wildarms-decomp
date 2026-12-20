@@ -627,7 +627,7 @@ void Btl_ShowCondition( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_SetStateTint
 
-Hands func_80088B88 the tint of the unit's states: UST_HIDE, UST_POISON, UST_DISEASE, UST_FLASH
+Hands Btl_SetObjTint the tint of the unit's states: UST_HIDE, UST_POISON, UST_DISEASE, UST_FLASH
 in that order (invented name, R7)
 ================
 */
@@ -646,7 +646,7 @@ void Btl_SetStateTint( btlCtx_t *ctx, btlUnit_t *unit )
         mode = 3;
     }
     if ( !( unit->flags & 0x8000 ) ) {
-        func_80088B88( ctx, unit->objId, mode, unit->slot );
+        Btl_SetObjTint( ctx, unit->objId, mode, unit->slot );
     }
 }
 
@@ -2165,7 +2165,7 @@ s32 Btl_TryParry( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
 func_800707F4
 
 A flash at pos: a white screen flash (func_8002DC34), the colour matrix and back colour moved
-(func_80088870) and the light sent there and back (Btl_ReturnLight); sound 0x1A
+(Btl_SetLightColor) and the light sent there and back (Btl_ReturnLight); sound 0x1A
 ================
 */
 void func_800707F4( btlCtx_t *ctx, VECTOR *pos )
@@ -2173,8 +2173,8 @@ void func_800707F4( btlCtx_t *ctx, VECTOR *pos )
     if ( func_8002DCCC() == 0 ) {
         func_8002DC34( 0xFF, 0, 0, 0xFA, 0, 0, 1, -1 );
     }
-    func_80088870( ctx, 0x2000, 0x800, 0x800, -12, 0, 2 );
-    func_80088870( ctx, 0x10, 0x10, 0x10, -12, 0, 4 );
+    Btl_SetLightColor( ctx, 0x2000, 0x800, 0x800, -12, 0, 2 );
+    Btl_SetLightColor( ctx, 0x10, 0x10, 0x10, -12, 0, 4 );
     ctx->light.move.pos = *pos;
     Btl_ReturnLight( ctx, 0x20 );
     Snd_Play( 0x1A );

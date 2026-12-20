@@ -16,7 +16,7 @@ extern s32                  D_8017D274[3][4];   // per loaded animation: a sound
 extern CVECTOR              D_8017D2A4[8];  // the colours func_8017C8FC picks from (0 or 1
                                             // per channel)
 extern u8                   D_8017D2C4;     // a flag func_8017C01C sets
-extern VECTOR               D_8017D2C8;     // guess: a colour for func_80088870 (r, g, b in
+extern VECTOR               D_8017D2C8;     // guess: a colour for Btl_SetLightColor (r, g, b in
                                             // vx..vz), raised by func_8017CF0C
 
 s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );

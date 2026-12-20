@@ -3358,7 +3358,7 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
                                 result = spellFns[id]( unit, id, group, slot );
                             }
                         } else if ( func_80081ED4( ctx, group, slot, id ) ) {
-                            func_80089394( Btl_GetUnitObj( unit ) );
+                            Btl_ClearObjLight( Btl_GetUnitObj( unit ) );
                         }
                     }
                 }
@@ -3375,7 +3375,7 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
                         result = spellFns[id]( unit, id, group, slot );
                     }
                 } else if ( func_80081ED4( ctx, group, slot, id ) ) {
-                    func_80089394( Btl_GetUnitObj( unit ) );
+                    Btl_ClearObjLight( Btl_GetUnitObj( unit ) );
                 }
             }
         }
@@ -3406,7 +3406,7 @@ Spell_AbsorbMp
 
 spellFns handler: raises unit's unk_14 by the spellDefs entry of id, to its unk_18 at most;
 func_8007DDBC kind 5 shows the rise (hitAmount for the call), then Btl_SaveMp and
-func_80089394 on its btlObjs record; 1
+Btl_ClearObjLight on its btlObjs record; 1
 ================
 */
 s32 Spell_AbsorbMp( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
@@ -3424,7 +3424,7 @@ s32 Spell_AbsorbMp( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     func_8007DDBC( 5, arg2, arg3 );
     unit->hitAmount = 0;
     Btl_SaveMp( unit );
-    func_80089394( Btl_GetUnitObj( unit ) );
+    Btl_ClearObjLight( Btl_GetUnitObj( unit ) );
     return 1;
 }
 

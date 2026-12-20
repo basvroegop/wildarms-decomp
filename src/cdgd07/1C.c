@@ -64,9 +64,9 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 2:
         if ( !D_8017D268 ) {
             if ( obj->anim.frame == 35 ) {
-                func_80088728( ctx, 0, 0, 0, 0x20, 0 );
-                func_80088870( ctx, 0x7000, 0x7000, 0x7000, 0, 0, 2 );
-                func_80088870( ctx, 0, 0, 0, 0, 0, 4 );
+                Btl_SetFieldColor( ctx, 0, 0, 0, 0x20, 0 );
+                Btl_SetLightColor( ctx, 0x7000, 0x7000, 0x7000, 0, 0, 2 );
+                Btl_SetLightColor( ctx, 0, 0, 0, 0, 0, 4 );
                 ctx->light.move.pos.vx = obj->view.trans.vx << 8;
                 ctx->light.move.pos.vy = ( obj->view.trans.vy + 0x1F4 ) << 8;
                 ctx->light.move.pos.vz = ( obj->view.trans.vz + 0x50 ) << 8;
@@ -78,9 +78,9 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_8017C728( ctx, unit, target );
             }
         } else if ( obj->anim.frame == 15 ) {
-            func_80088728( ctx, 0, 0, 0, 0x20, 0 );
-            func_80088870( ctx, 0x7000, 0x7000, 0x7000, 0, 0, 2 );
-            func_80088870( ctx, 0, 0, 0, 0, 0, 4 );
+            Btl_SetFieldColor( ctx, 0, 0, 0, 0x20, 0 );
+            Btl_SetLightColor( ctx, 0x7000, 0x7000, 0x7000, 0, 0, 2 );
+            Btl_SetLightColor( ctx, 0, 0, 0, 0, 0, 4 );
             ctx->light.move.pos.vx = obj->view.trans.vx << 8;
             ctx->light.move.pos.vy = ( obj->view.trans.vy + 0x1F4 ) << 8;
             ctx->light.move.pos.vz = ( obj->view.trans.vz + 0x50 ) << 8;
@@ -109,7 +109,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 6:
         if ( !func_8002DCCC() ) {
-            func_800889E8( ctx, 0, 6 );
+            Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;
         }

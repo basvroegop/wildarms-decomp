@@ -929,7 +929,7 @@ void func_8017E4C4(void) {
 func_8017E4CC
 
 Effect handler, cdef02's func_8017DCDC with steps of 0x10. Step 1, after the record's delay:
-with flag 0x4 colours the unit's object (func_800890F8, D_8018234C, D_8018236C); each entry with
+with flag 0x4 colours the unit's object (Btl_SetObjLight, D_8018234C, D_8018236C); each entry with
 an object shows its model (Btl_SetModel, flag 0x1 sets its bit 0x1) and the last moves the
 record on; with flag 0x2 the first entry steers the light D_80182370 (each of r, g, b up by 0x10
 below 0x80 with flags 0x4000, 0x8000, 0x10000, or down by 0x10 to 0; flag 0x20000 sets grey
@@ -962,7 +962,7 @@ void func_8017E4CC( btlCtx_t *ctx, btlEffect_t *rec )
         }
         entry = rec->entries;
         if ( flags & 0x4 ) {
-            func_800890F8( Btl_GetUnitObj( unit ), D_8018234C, D_8018236C );
+            Btl_SetObjLight( Btl_GetUnitObj( unit ), D_8018234C, D_8018236C );
         }
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
@@ -1005,14 +1005,14 @@ void func_8017E4CC( btlCtx_t *ctx, btlEffect_t *rec )
                                 D_80182370.b -= 0x10;
                             }
                         }
-                        func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
-                        func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+                        Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+                        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
                     } else {
                         D_80182370.r = D_80182370.g = D_80182370.b = 0x20;
-                        func_80088728( ctx, 0, 0, 0, 0x10, 0 );
-                        func_80088870( ctx, 0x800, 0x800, 0x800, 0, 0, 2 );
+                        Btl_SetFieldColor( ctx, 0, 0, 0, 0x10, 0 );
+                        Btl_SetLightColor( ctx, 0x800, 0x800, 0x800, 0, 0, 2 );
                     }
-                    func_80088870( ctx, D_80182370.r, D_80182370.g, D_80182370.b, 0, 0, 4 );
+                    Btl_SetLightColor( ctx, D_80182370.r, D_80182370.g, D_80182370.b, 0, 0, 4 );
                     Btl_StopLight( ctx );
                     Btl_PlaceLight( ctx, move->pos );
                 }
@@ -1063,7 +1063,7 @@ void func_8017E4CC( btlCtx_t *ctx, btlEffect_t *rec )
                             }
                         }
                     }
-                    func_80088870( ctx, D_80182370.r, D_80182370.g, D_80182370.b, 0, 0, 4 );
+                    Btl_SetLightColor( ctx, D_80182370.r, D_80182370.g, D_80182370.b, 0, 0, 4 );
                     Btl_PlaceLight( ctx, move->pos );
                 }
             }
@@ -1072,12 +1072,12 @@ void func_8017E4CC( btlCtx_t *ctx, btlEffect_t *rec )
             btlEffectsLeft--;
             rec->step = 0;
             if ( ( flags & 0x2 ) && move != NULL ) {
-                func_800889E8( ctx, 0x20, 6 );
+                Btl_ReturnLightColor( ctx, 0x20, 6 );
                 Btl_ReturnLight( ctx, 0x20 );
-                func_800887AC( ctx, 0x20 );
+                Btl_ReturnFieldColor( ctx, 0x20 );
             }
             if ( flags & 0x4 ) {
-                func_80089394( Btl_GetUnitObj( unit ) );
+                Btl_ClearObjLight( Btl_GetUnitObj( unit ) );
             }
         }
         break;
@@ -2179,14 +2179,14 @@ void func_80180FC0( btlCtx_t *ctx, btlEffect_t *rec )
                             D_80182370.b -= 8;
                         }
                     }
-                    func_80088728( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
-                    func_80088870( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
+                    Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
+                    Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
                 } else {
                     D_80182370.r = D_80182370.g = D_80182370.b = 0x20;
-                    func_80088728( ctx, 0, 0, 0, 0x10, 0 );
-                    func_80088870( ctx, 0x800, 0x800, 0x800, 0, 0, 2 );
+                    Btl_SetFieldColor( ctx, 0, 0, 0, 0x10, 0 );
+                    Btl_SetLightColor( ctx, 0x800, 0x800, 0x800, 0, 0, 2 );
                 }
-                func_80088870( ctx, D_80182370.r, D_80182370.g, D_80182370.b, 0, 0, 4 );
+                Btl_SetLightColor( ctx, D_80182370.r, D_80182370.g, D_80182370.b, 0, 0, 4 );
                 Btl_StopLight( ctx );
                 Btl_PlaceLight( ctx, move->pos );
             }
@@ -2333,7 +2333,7 @@ void func_80180FC0( btlCtx_t *ctx, btlEffect_t *rec )
                         }
                     }
                 }
-                func_80088870( ctx, D_80182370.r, D_80182370.g, D_80182370.b, 0, 0, 4 );
+                Btl_SetLightColor( ctx, D_80182370.r, D_80182370.g, D_80182370.b, 0, 0, 4 );
                 Btl_PlaceLight( ctx, move->pos );
             }
         }
@@ -2342,9 +2342,9 @@ void func_80180FC0( btlCtx_t *ctx, btlEffect_t *rec )
                 func_80079158( 2 );
             }
             if ( flags & 0x2 ) {
-                func_800889E8( ctx, 0x20, 6 );
+                Btl_ReturnLightColor( ctx, 0x20, 6 );
                 Btl_ReturnLight( ctx, 0x20 );
-                func_800887AC( ctx, 0x20 );
+                Btl_ReturnFieldColor( ctx, 0x20 );
             }
             rec->step = 0;
             btlEffectsLeft--;
