@@ -17,11 +17,11 @@ extern u8                   D_8017DE80;     // the repeat count of the effect st
 extern VECTOR               D_8017DE84;     // guess: a colour for func_80088870 (r, g, b in
                                             // vx..vz), raised by func_8017CF70
 
-s32  func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-void func_8017C538( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C6F0( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C628( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C68C( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+s32  func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+void func_8017C538( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C6F0( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C628( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C68C( btlCtx_t *ctx, btlObj_t *obj );
 void func_8017C5BC( btlCtx_t *ctx, btlUnit_t *unit );
 s32  func_8017CD24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_8017D880( btlCtx_t *ctx, btlUnit_t *target, VECTOR *pos );

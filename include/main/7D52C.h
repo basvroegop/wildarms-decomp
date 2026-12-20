@@ -14,36 +14,36 @@ typedef struct {
 } UnkEntry_800C9A64;
 
 extern UnkEntry_800C9A64 D_800C9A64[];
-extern s32 (*D_800C9C74[])( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+extern s32 (*D_800C9C74[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 
 //
 // 7D52C.c
 //
-s32 func_8008E14C( UnkObj_8008E14C *obj, btlUnit_t *unit );
-s32 func_8008E1CC( UnkObj_8008E14C *obj, btlUnit_t *unit );
-s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
+s32 func_8008E14C( btlObj_t *obj, btlUnit_t *unit );
+s32 func_8008E1CC( btlObj_t *obj, btlUnit_t *unit );
+s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                    btlActFn_t act, btlActFn_t actAll, btlSlotFn_t slotFn,
                    s32 flags );
-s32 func_8008EE10( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32 func_8008EE90( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32 func_8008EEBC( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32 func_8008EF38( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
+s32 func_8008EE10( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32 func_8008EE90( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32 func_8008EEBC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32 func_8008EF38( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                    s32 all );
-s32 func_8008F070( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
+s32 func_8008F070( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                    s32 all );
-s32 func_8008F1A8( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
+s32 func_8008F1A8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                    s32 all );
-s32 func_8008F2E0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
+s32 func_8008F2E0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                    s32 all );
-s32 func_8008F418( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
+s32 func_8008F418( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                    s32 all );
-s32 func_8008F550( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
+s32 func_8008F550( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                    s32 all );
-s32 func_8008F688( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
+s32 func_8008F688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                    s32 all );
-s32 func_8008F7D4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
+s32 func_8008F7D4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                    s32 all );
-s32 func_8008F924( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
+s32 func_8008F924( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                    s32 all );
 
 #endif /* MAIN_7D52C_H */

@@ -17,10 +17,10 @@ extern CVECTOR              D_8017D630[8];  // the colours func_8017C9C0 picks f
                                             // per channel)
 extern u8                   D_8017D650;     // a flag func_8017C01C sets
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-void func_8017C4A0( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C524( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C594( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+void func_8017C4A0( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C524( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C594( btlCtx_t *ctx, btlObj_t *obj );
 s32  func_8017C90C( btlCtx_t *ctx, VECTOR *pos );
 s32  func_8017C854( btlCtx_t *ctx, VECTOR *pos );
 s32  func_8017C604( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );

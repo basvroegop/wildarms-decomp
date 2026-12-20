@@ -11,7 +11,7 @@ s32 D_800D2AF0;
 s32 D_800D2AF4;
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
-s16 D_800D2E68;
+s16 partySize;
 menuRing_t battleMenuRing;
 
 /*
@@ -21,7 +21,7 @@ func_8008F9EC
 Command handler: starts func_8017C65C on the party, then waits for D_800D3034
 ================
 */
-s32 func_8008F9EC( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008F9EC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 ret;
 
@@ -48,7 +48,7 @@ func_8008FA74
 Command handler: one of two effects at random; the first counts ctx->unk_25EC.unk_12[5] up
 ================
 */
-s32 func_8008FA74( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008FA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 ret;
 
@@ -81,7 +81,7 @@ func_8008FB5C
 Command handler: one effect, then waits for D_80104C88
 ================
 */
-s32 func_8008FB5C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008FB5C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 ret;
 
@@ -108,7 +108,7 @@ func_8008FBF4
 Command handler: runs func_8017C5FC on the target party member, then waits for D_800D3034
 ================
 */
-s32 func_8008FBF4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008FBF4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 ret;
 
@@ -136,7 +136,7 @@ func_8008FCA4
 Command handler: waits for D_80104C88
 ================
 */
-s32 func_8008FCA4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008FCA4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 ret;
 
@@ -162,7 +162,7 @@ Command handler: runs the D_800C9FCC handler of the command, for all targets whe
 character 2 with unk_F9 set
 ================
 */
-s32 func_8008FCF8( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008FCF8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
         func_800641E0( 0x180000 );
@@ -180,7 +180,7 @@ func_8008FDC0
 Command handler: runs the battle overlay handler of the command
 ================
 */
-s32 func_8008FDC0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008FDC0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     u8 index;
 
@@ -278,7 +278,7 @@ void func_8009007C( btlCtx_t *ctx, btlUnit_t *unit )
     btlEffectEntry_t entries[2];            // R36: declared, unused
     s32 shown;
 
-    shown = D_800D2C3C[unit->objId].unk_A54 & 0x1;
+    shown = btlObjs[unit->objId].flags & 0x1;
     if ( shown && func_800705D0( unit->stateBits, 2 ) ) {
         unit->effects[2] = func_8008FE78( ctx, unit, 2, 1, 0xC, 0x4F, 0, 0, 2 );
     } else {
@@ -331,10 +331,10 @@ void func_800903C0( u_long **ot, s32 buf )
     s32 i;
     s32 j;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     if ( ( D_800D2C50 & 0x40000000 ) && D_800D301C == -1 && ctx->state >= 6 ) {
-        for ( i = 0; i < D_800D2E68; i++ ) {
-            func_8009007C( ctx, &ctx->party->unit[D_80134BD8.ids[i]] );
+        for ( i = 0; i < partySize; i++ ) {
+            func_8009007C( ctx, &ctx->party->unit[partyList.ids[i]] );
         }
         for ( i = 0; i < ctx->groups.count; i++ ) {
             group = &ctx->groups.group[ctx->groups.ids[i]];
@@ -525,7 +525,7 @@ s32 func_80090810( s32 pad, s32 alt )
 ================
 func_80090A9C
 
-Sets up the D_8012F390 sprites and the D_8012F550 windows of the battle menus from their tables
+Sets up the D_8012F390 sprites and the battleMenuWindows windows of the battle menus from their tables
 ================
 */
 void func_80090A9C( void )
@@ -543,7 +543,7 @@ void func_80090A9C( void )
         D_8012F390[i].help = D_800CA2F4[i].help;
     }
     for ( i = 0; i < 11; i++ ) {
-        Menu_AddWindow( &D_8012F550[i], D_800CA3A8[i].dispatch, &D_800CA3A8[i].rect,
+        Menu_AddWindow( &battleMenuWindows[i], D_800CA3A8[i].dispatch, &D_800CA3A8[i].rect,
                         D_800CA3A8[i].flags | PANELF_INSTANT );
     }
 }
@@ -577,7 +577,7 @@ void func_80090C0C( s32 pad )
     s32 handled;
     s32 depth;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     if ( !( D_800D2C50 & 0x40000000 ) ) {
         return;
     }
@@ -591,15 +591,15 @@ void func_80090C0C( s32 pad )
         // retail keeps both in one saved register ($s1, which the index alone, live across no
         // call, would not get); a separate count local reallocates the whole function
         j = 0;
-        for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.ids[i];
+        for ( i = 0; i < partySize; i++ ) {
+            id = partyList.ids[i];
             bits = ctx->party->unit[id].stateBits;
             if ( func_800705D0( bits, 3 ) || func_800705D0( bits, 8 )
                  || func_800705D0( bits, 9 ) ) {
                 j++;
             }
         }
-        if ( j == D_800D2E68 ) {
+        if ( j == partySize ) {
             noRun = 2;
         }
     }
@@ -608,15 +608,15 @@ void func_80090C0C( s32 pad )
     case 0:
         if ( ctx->flags & 0x4 ) {
             D_800DD2D8 = gameState.party;
-            gameState.party = D_80134BD8;
+            gameState.party = partyList;
             func_8007E934();
             func_8006C638( 2 );
             if ( gameSettings.unk_2 != 0 ) {
                 if ( menuState->slot < 0 ) {
                     menuState->slot = 0;
                 }
-                if ( menuState->slot >= D_800D2E68 ) {
-                    menuState->slot = D_800D2E68 - 1;
+                if ( menuState->slot >= partySize ) {
+                    menuState->slot = partySize - 1;
                 }
             } else {
                 func_800585CC( menuState );
@@ -630,10 +630,10 @@ void func_80090C0C( s32 pad )
             D_800D2AEC = 1;
             D_800D2AE8 = 1;
             menuRing->blink = 0;
-            win = &D_8012F550[0];
+            win = &battleMenuWindows[0];
             win->flags = WINF_SHOWN;
             win->dispatch( WINMSG_OPEN, win );
-            win = &D_8012F550[8];
+            win = &battleMenuWindows[8];
             win->flags = WINF_SHOWN;
             win->dispatch( WINMSG_OPEN, win );
         }
@@ -711,11 +711,11 @@ void func_80090C0C( s32 pad )
                     func_80081074( ctx, 3 );
                     func_800906C8( win, 7 );
                 } else {
-                    win = &D_8012F550[7];
+                    win = &battleMenuWindows[7];
                     win->flags = WINF_SHOWN | WINF_FOCUS;
                     win->dispatch( WINMSG_OPEN, win );
-                    func_8006DE08( win, 4, D_80134BD8.ids[menuState->slot] );
-                    func_8006DEA4( win, 4, D_80134BD8.ids[menuState->slot] );
+                    func_8006DE08( win, 4, partyList.ids[menuState->slot] );
+                    func_8006DEA4( win, 4, partyList.ids[menuState->slot] );
                 }
                 D_800D2F08 = 0;
                 break;
@@ -726,10 +726,10 @@ void func_80090C0C( s32 pad )
             switch ( D_8012F390[menuRing->icon].menu ) {
             case 4:
             case 6:
-                win = &D_8012F550[0];
+                win = &battleMenuWindows[0];
                 break;
             case 9:
-                win = &D_8012F550[9];
+                win = &battleMenuWindows[9];
                 break;
             }
             win->menu = D_8012F390[menuRing->icon].menu;
@@ -794,7 +794,7 @@ void func_80090C0C( s32 pad )
             }
             if ( ret & WINR_OPEN ) {
                 if ( windowStackDepth + 1 < windowCount ) {
-                    other = &D_8012F550[ret & WINR_WINDOW_MASK];
+                    other = &battleMenuWindows[ret & WINR_WINDOW_MASK];
                     depth = windowStackDepth++;
                     win->flags &= ~WINF_FOCUS;
                     windowStack[depth] = win;
@@ -815,7 +815,7 @@ void func_80090C0C( s32 pad )
     case 3:
         D_800D2C50 &= ~0x8000000;
         menuState->icon = menuRing->icon;
-        id = D_80134BD8.ids[menuState->slot];
+        id = partyList.ids[menuState->slot];
         i = menuRing->icon;        // the previous command, as in state 1
         if ( ctx->pressed & 0xF ) {
             func_800641E0( 0 );
@@ -868,7 +868,7 @@ void func_80090C0C( s32 pad )
                     break;
                 }
                 Menu_CloseHelp();
-                win = &D_8012F550[7];
+                win = &battleMenuWindows[7];
                 windowStackDepth = 0;
                 win->flags &= ~( WINF_SHOWN | WINF_FOCUS );
                 win->dispatch( WINMSG_UPDATE, win );
@@ -886,12 +886,12 @@ void func_80090C0C( s32 pad )
                 if ( D_800D2F08 == 0 ) {
                     func_8007EFB0( win, menuState->slot );
                     menuState->slot = func_8007F378( win, menuState->slot + 1, 1 );
-                    func_8006DE08( win, 4, D_80134BD8.ids[menuState->slot] );
-                    func_8006DEA4( win, 4, D_80134BD8.ids[menuState->slot] );
+                    func_8006DE08( win, 4, partyList.ids[menuState->slot] );
+                    func_8006DEA4( win, 4, partyList.ids[menuState->slot] );
                 } else {
-                    func_8006DDBC( win, 4, D_80134BD8.ids[menuState->slot], 0 );
+                    func_8006DDBC( win, 4, partyList.ids[menuState->slot], 0 );
                 }
-                win = &D_8012F550[7];
+                win = &battleMenuWindows[7];
                 win->flags = WINF_SHOWN | WINF_FOCUS;
                 win->dispatch( WINMSG_OPEN, win );
             } else if ( menuRing->icon == 6 && ctx->party->unit[id].unk_FB ) {
@@ -905,22 +905,22 @@ void func_80090C0C( s32 pad )
                 func_80090624( 2, 0 );
                 switch ( D_8012F390[menuRing->icon].menu ) {
                 case 1:
-                    win = &D_8012F550[1];
+                    win = &battleMenuWindows[1];
                     break;
                 case 3:
-                    win = &D_8012F550[3];
+                    win = &battleMenuWindows[3];
                     break;
                 case 10:
-                    win = &D_8012F550[10];
+                    win = &battleMenuWindows[10];
                     break;
                 case 60:
-                    win = &D_8012F550[8];
+                    win = &battleMenuWindows[8];
                     break;
                 }
                 win->menu = D_8012F390[menuRing->icon].menu;
                 win->flags = WINF_SHOWN | WINF_FOCUS | 0x200;
                 win->dispatch( WINMSG_OPEN, win );
-                win = &D_8012F550[7];
+                win = &battleMenuWindows[7];
                 win->flags &= ~WINF_FOCUS;
                 win->dispatch( WINMSG_UPDATE, win );
                 break;
@@ -929,14 +929,14 @@ void func_80090C0C( s32 pad )
         if ( pad & 0x80000 ) {
             Menu_CloseHelp();
             if ( ctx->party->unit[id].unk_FB && D_800D2F08 != 2 ) {
-                func_8006DE08( win, 4, D_80134BD8.ids[menuState->slot] );
-                func_8006DEA4( win, 4, D_80134BD8.ids[menuState->slot] );
+                func_8006DE08( win, 4, partyList.ids[menuState->slot] );
+                func_8006DEA4( win, 4, partyList.ids[menuState->slot] );
                 D_800D2F08 = 0;
             } else if ( func_8007F378( win, menuState->slot - 1, -1 ) == -1 && D_800D2F08 == 0 ) {
                 func_800641E0( 2 );
                 func_80090624( 1, 1 );
                 func_80090624( 2, 0 );
-                win = &D_8012F550[7];
+                win = &battleMenuWindows[7];
                 D_800D2AEC = 1;
                 D_800D2AE8 = 1;
                 menuRing->state = 1;
@@ -948,7 +948,7 @@ void func_80090C0C( s32 pad )
                 break;
             } else {
                 func_80090624( 2, 1 );
-                win = &D_8012F550[7];
+                win = &battleMenuWindows[7];
                 D_800D2AEC = 1;
                 D_800D2AE8 = 1;
                 menuRing->state = 3;
@@ -957,14 +957,14 @@ void func_80090C0C( s32 pad )
                 win->dispatch( WINMSG_UPDATE, win );
                 win->dispatch( WINMSG_CLOSE, win );
                 if ( D_800D2F08 != 0 ) {
-                    func_8006DDBC( win, 4, D_80134BD8.ids[menuState->slot], 1 );
+                    func_8006DDBC( win, 4, partyList.ids[menuState->slot], 1 );
                     D_800D2F08 = 1;
                 } else {
                     menuState->slot = func_8007F378( win, menuState->slot - 1, -1 );
-                    func_8006DE08( win, 4, D_80134BD8.ids[menuState->slot] );
-                    func_8006DEA4( win, 4, D_80134BD8.ids[menuState->slot] );
+                    func_8006DE08( win, 4, partyList.ids[menuState->slot] );
+                    func_8006DEA4( win, 4, partyList.ids[menuState->slot] );
                 }
-                win = &D_8012F550[7];
+                win = &battleMenuWindows[7];
                 win->flags = WINF_SHOWN | WINF_FOCUS;
                 win->dispatch( WINMSG_OPEN, win );
                 break;
@@ -1034,7 +1034,7 @@ void func_80090C0C( s32 pad )
             }
             if ( ret & WINR_OPEN ) {
                 if ( windowStackDepth + 1 < windowCount ) {
-                    other = &D_8012F550[ret & WINR_WINDOW_MASK];
+                    other = &battleMenuWindows[ret & WINR_WINDOW_MASK];
                     depth = windowStackDepth++;
                     win->flags &= ~WINF_FOCUS;
                     windowStack[depth] = win;
@@ -1083,10 +1083,10 @@ void func_80090C0C( s32 pad )
                     func_800906C8( win, 7 );
                 } else {
                     func_80090624( 2, 1 );
-                    win = &D_8012F550[0];
+                    win = &battleMenuWindows[0];
                     win->flags = WINF_SHOWN;
                     win->dispatch( WINMSG_OPEN, win );
-                    win = &D_8012F550[8];
+                    win = &battleMenuWindows[8];
                     win->flags = WINF_SHOWN;
                     win->dispatch( WINMSG_OPEN, win );
                     D_800D2AEC = 1;
@@ -1096,12 +1096,12 @@ void func_80090C0C( s32 pad )
                     if ( D_800D2F08 == 0 ) {
                         func_8007EFB0( win, menuState->slot );
                         menuState->slot = func_8007F378( win, menuState->slot + 1, 1 );
-                        func_8006DE08( win, 4, D_80134BD8.ids[menuState->slot] );
-                        func_8006DEA4( win, 4, D_80134BD8.ids[menuState->slot] );
+                        func_8006DE08( win, 4, partyList.ids[menuState->slot] );
+                        func_8006DEA4( win, 4, partyList.ids[menuState->slot] );
                     } else {
-                        func_8006DDBC( win, 4, D_80134BD8.ids[menuState->slot], 0 );
+                        func_8006DDBC( win, 4, partyList.ids[menuState->slot], 0 );
                     }
-                    win = &D_8012F550[7];
+                    win = &battleMenuWindows[7];
                     win->flags = WINF_SHOWN | WINF_FOCUS;
                     win->dispatch( WINMSG_OPEN, win );
                 }
@@ -1113,7 +1113,7 @@ void func_80090C0C( s32 pad )
             func_80090624( 2, 1 );
             menuRing->state = 3;
             menuRing->blink = 0;
-            win = &D_8012F550[7];
+            win = &battleMenuWindows[7];
             win->flags = WINF_SHOWN | WINF_FOCUS;
             win->dispatch( WINMSG_OPEN, win );
         }
@@ -1132,7 +1132,7 @@ void func_80092928( menuWindow_t *win )
 {
     btlCtx_t *ctx;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     win->mode = 0;
     if ( win->flags & 0x100 ) {
         win->mode = 800;
@@ -1181,8 +1181,8 @@ s32 func_80092A38( menuWindow_t *win )
     s32 result;
 
     D_800D2F28 = 1;
-    id = D_80134BD8.ids[menuState->slot];
-    ctx = D_800D2DB8;
+    id = partyList.ids[menuState->slot];
+    ctx = btlCtx;
     D_800D2C50 |= 0x02000000;
     result = 0;
     switch ( win->mode ) {
@@ -1299,7 +1299,7 @@ s32 func_80092E0C( menuWindow_t *win, u_long *ot )
     RECT rect;
 
     panel = &win->panel;
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     n = ctx->groups.count;
     if ( panel->state != PANEL_OPEN ) {
         return;

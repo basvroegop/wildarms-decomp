@@ -38,8 +38,8 @@ void func_8017C66C( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 )
 void func_8017C6AC( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
 void func_8017C6F8( btlMove_t *move );
 void func_8017CDC0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D1D8( btlEffectEntry_t *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
-void func_8017D39C( btlEffectEntry_t *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
+void func_8017D1D8( btlEffectEntry_t *entry, btlModel_t *model, s32 rx, s32 ry, s32 rz );
+void func_8017D39C( btlEffectEntry_t *entry, btlModel_t *model, s32 rx, s32 ry, s32 rz );
 void func_8017D178( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_8017C08C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 // who: a unit, or two VECTORs (from, to) when flags has 0x1000000
@@ -51,9 +51,9 @@ s32  func_8017C99C( btlCtx_t *ctx, btlUnit_t *unit, VECTOR *pos, s32 arg3, s32 a
                     s32 arg5, s32 arg6, s32 flags );
 void func_8017D6DC( btlCtx_t *ctx, btlEffect_t *rec );
 s32  func_8017E80C( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
-                    btlEffectEntry_t *entry, UnkModel_800789BC *model );
+                    btlEffectEntry_t *entry, btlModel_t *model );
 s32  func_8017ECC4( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
-                    btlEffectEntry_t *entry, UnkModel_800789BC *model );
+                    btlEffectEntry_t *entry, btlModel_t *model );
 void func_8017D560( btlEffectEntry_t *entry, VECTOR pos, s32 mode );
 
 #endif /* CDEF01_8C_H */

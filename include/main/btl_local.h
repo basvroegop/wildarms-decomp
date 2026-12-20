@@ -2,7 +2,7 @@
 // objects
 //
 // Owner: the battle units together (5BA18, 62670, 6491C, 6824C, 6C9EC, 712B4, 74684, 7762C,
-// 7D52C, 7EDCC, 827E4, 858BC, 8ACEC, 8B14C, 8CCB8). The battle context D_800D2DB8 and the other
+// 7D52C, 7EDCC, 827E4, 858BC, 8ACEC, 8B14C, 8CCB8). The battle context btlCtx and the other
 // objects here are commons whose defining unit is open, so the shared-headers lane keeps this
 // header; each battle unit's own prototypes and data are in its unit header.
 
@@ -191,7 +191,7 @@ struct btlUnit_t {
                                                74684's func_800852A4 */
     btlMove_t        move;
     s16                     objId;
-    s16                     unk_1D2;        /* 62670: limit of unk_20/24 of D_800D2C3C's record */
+    s16                     unk_1D2;        /* 62670: limit of unk_20/24 of btlObjs's record */
     s32                     unk_1D4;        /* added to ctx->unk_44 (74684) */
 };
 
@@ -233,53 +233,53 @@ typedef struct {
     s32                 unk_2594;       /* cleared by func_8006839C (55710) */
 } btlGroups_t;
 
-// the model data at unk_0 of UnkTex_8006C95C: groups of blocks, each block a header and its
+// the model data at unk_0 of btlMesh_t: groups of blocks, each block a header and its
 // records; a record holds one primitive twice (double-buffered) and 12 more bytes
 typedef struct {
     u16     unk_0;                  /* records after the header */
     u16     unk_2;                  /* bits 0-3: the record kind, 0x8, 0xA or 0xE */
-} UnkTexHdr_8006C95C;
+} btlMeshBlock_t;
 
 // the last three words of a record: byte offsets of its vertices (func_800971C8, 858BC)
 typedef struct {
     POLY_FT3    unk_0[2];           /* kind 0x8 */
     u_long      unk_40[3];          /* not written by 858BC's func_8009706C */
-} UnkTexFT3_8006C95C;
+} btlMeshFT3_t;
 
 typedef struct {
     POLY_GT3    unk_0[2];           /* kind 0xA */
     u_long      unk_50[3];
-} UnkTexGT3_8006C95C;
+} btlMeshGT3_t;
 
 typedef struct {
     POLY_F3     unk_0[2];           /* kind 0xC (858BC's func_80096FA4) */
     u_long      unk_28[3];
-} UnkTexF3_8006C95C;
+} btlMeshF3_t;
 
 typedef struct {
     POLY_G3     unk_0[2];           /* kind 0xE */
     u_long      unk_38[3];
-} UnkTexG3_8006C95C;
+} btlMeshG3_t;
 
-// what func_8006C95C sets up at unk_5C of a D_800D2C3C record: cursors into the model data at
+// what func_8006C95C sets up at unk_5C of a btlObjs record: cursors into the model data at
 // unk_0 (func_8006C95C sets the textures of the kinds 0x8 and 0xA, 7762C's func_80088EF4 the
 // colours of 0xA and 0xE)
 typedef struct {
-    u8                  *unk_0;
-    u8                  *unk_4;     /* unk_0 + its word 2 (func_80067B5C, 55710) */
+    u8                  *data;
+    u8                  *verts;     /* unk_0 + its word 2 (func_80067B5C, 55710) */
     u8                  *unk_8;     /* unk_0 + its word 1 */
-    u_long              *unk_C;     /* cursor: a group count, then per group a block count and
+    u_long              *cursor;    /* cursor: a group count, then per group a block count and
                                        the blocks' offsets from unk_0 */
-    UnkTexHdr_8006C95C  *unk_10;    /* the current block */
-    UnkTexFT3_8006C95C  *unk_14;    /* its records, by kind */
-    UnkTexGT3_8006C95C  *unk_18;
-    UnkTexG3_8006C95C   *unk_1C;
+    btlMeshBlock_t      *block;     /* the current block */
+    btlMeshFT3_t        *ft3;       /* its records, by kind */
+    btlMeshGT3_t        *gt3;
+    btlMeshG3_t         *g3;
     u8                  unk_20[0x4];
     u8                  *unk_24;    /* the shadow vertices func_8006751C (55710) reads */
-    u16                 unk_28;     /* blocks left in the group */
-    u8                  unk_2A;     /* groups */
-    u8                  unk_2B;
-} UnkTex_8006C95C;
+    u16                 blocksLeft; /* blocks left in the group */
+    u8                  groups;     /* groups */
+    u8                  flags;
+} btlMesh_t;
 
 // one texture rectangle of a UnkNum_8007DDBC: u, v, w, h (placeholder names, R7)
 typedef struct {
@@ -302,11 +302,11 @@ typedef struct {
     u16                 unk_4E;     /* counted down by 0x10 (func_8006B530) */
     s32                 unk_50;     /* sprites used in unk_8 (func_8007DB28: 5 at most) */
     s32                 unk_54;     /* frames left */
-    s32                 unk_58;     /* the D_800D2C3C record it belongs to */
+    s32                 unk_58;     /* the btlObjs record it belongs to */
 } UnkNum_8007DDBC;
 
 // The block at btlCtx_t.unk_6EE4 (0x140 bytes): one move, run by handler unk_138
-// of D_800C935C (6824C's func_8007AFBC), and the colour moves of 7762C
+// of lightHandlers (6824C's func_8007AFBC), and the colour moves of 7762C
 typedef struct {
     u32                 flags;      /* flags: 0x1 the move runs, 0x2 unk_C0 runs, 0x4 unk_FC
                                        runs (7762C) */
@@ -328,7 +328,7 @@ typedef struct {
 
 
 // The camera block at btlCtx_t.unk_7024 (0xF8 bytes): two moves, each run by a handler,
-// 0 of D_800C9324 and 1 of D_800C9340 (6824C's func_8007A728, func_8007ACB0)
+// 0 of camEyeHandlers and 1 of camAtHandlers (6824C's func_8007A728, func_8007ACB0)
 typedef struct {
     u32                 flags;      /* flags: 0x1 move 0 runs, 0x2 move 1, 0x4 the shake of
                                        func_8007B000 (set by func_800718C8) */
@@ -337,7 +337,7 @@ typedef struct {
                                        func_80079E64 (62670) */
     SVECTOR             angles;
     MATRIX              matrix;     /* the camera's rotation (func_800776F0, 6491C); copied
-                                       whole into a D_8012DBA8 record (func_80077D08) */
+                                       whole into a btlObjViews record (func_80077D08) */
     MATRIX              turnMatrix; /* unk_A4 times the turn of the ctx's unk_7550
                                        (func_800776F0) */
     s16                 handler[2]; /* the handler of move i; 0 stops */
@@ -348,7 +348,7 @@ typedef struct {
 } btlCam_t;
 
 
-// The battle context, D_800D2DB8 (searched by func_80071C48; used by 5BA18, 62670, 7D52C, 7EDCC,
+// The battle context, btlCtx (searched by func_80071C48; used by 5BA18, 62670, 7D52C, 7EDCC,
 // 827E4, 858BC, 8ACEC, 8B14C). func_800678EC (55710) clears all 0x7578 bytes. The blocks at
 // unk_6EE4 and unk_7024 are objects of their own: func_80068F20 (55710) passes them by address to
 // 6824C's func_8007AFBC and func_8007A728/func_8007ACB0
@@ -400,7 +400,7 @@ struct btlCtx_t {
     s32                 fieldFlags;     /* flags; bit 0x2: unk_6DEC runs (7762C), waited on by
                                            712B4, 74684 */
     view_t              fieldView;      /* a view, reset by func_80067B5C (55710) */
-    UnkTex_8006C95C     fieldTex;       /* set up by func_8006CBB8 (func_80067B5C) */
+    btlMesh_t           fieldTex;       /* set up by func_8006CBB8 (func_80067B5C) */
     CVECTOR             fieldColorHome; /* colour func_800887AC returns unk_6DE4 to */
     CVECTOR             fieldColor;     /* current colour, moved by unk_6DEC (7762C) */
     CVECTOR             backdropColor;
@@ -460,7 +460,7 @@ typedef void (*btlSlotFn_t)( btlCtx_t *ctx, s32 group, s32 slot );
 ================
 Btl_SetState
 
-The battle state handlers (listed by D_800C8FD0, run by func_8007553C) leave their state
+The battle state handlers (listed by btlStateHandlers, run by func_8007553C) leave their state
 through this (invented name, R7); 5BA18's handlers likely do the same
 ================
 */
@@ -470,75 +470,75 @@ static inline void Btl_SetState( btlCtx_t *ctx, s32 state )
     ctx->state = state;
 }
 
-// one 0x4C-byte part of a battle model, in UnkObj_8008E14C.unk_B8 (placeholder names, R7)
+// one 0x4C-byte part of a battle model, in btlObj_t.unk_B8 (placeholder names, R7)
 typedef struct {
-    u8      unk_0;
-    u8      unk_1;              /* the parent part, 0 for none (func_8007610C) */
-    u8      unk_2;              /* to do: 1 set, 2 added to (func_80075F38); cleared once its
+    u8      id;
+    u8      parent;             /* the parent part, 0 for none (func_8007610C) */
+    u8      dirty;              /* to do: 1 set, 2 added to (func_80075F38); cleared once its
                                    matrix is composed with the parent's */
-    u8      unk_3;
-    VECTOR  unk_4;              /* rotation */
-    SVECTOR unk_14;             /* scale, 4096 = 1 */
-    VECTOR  unk_1C;             /* translation */
-    MATRIX  unk_2C;
-} UnkPart_8007610C;
+    u8      flags;
+    VECTOR  rot;                /* rotation */
+    SVECTOR scale;              /* scale, 4096 = 1 */
+    VECTOR  trans;              /* translation */
+    MATRIX  matrix;
+} btlObjPart_t;
 
-// the animation of a battle model at UnkObj_8008E14C.unk_A38 (func_80075704 runs it; placeholder
+// the animation of a battle model at btlObj_t.unk_A38 (func_80075704 runs it; placeholder
 // names, R7). One object: func_80075704 keeps its address in a register and hands it to
 // func_80075D00
 typedef struct {
-    u8      *unk_0;             /* the animation file (func_8006760C) */
+    u8      *file;              /* the animation file (func_8006760C) */
     u8      *unk_4;             /* unk_0 + 2 */
-    u8      *unk_8;             /* the command cursor, from unk_0 + 6 */
-    u8      unk_C;              /* flags: 0x1 done (74684 and 7D52C wait for it), 0x8; a restart
+    u8      *cursor;            /* the command cursor, from unk_0 + 6 */
+    u8      flags;              /* flags: 0x1 done (74684 and 7D52C wait for it), 0x8; a restart
                                    keeps 0x4 and 0x8 */
     u8      unk_D[0x3];
     u8      *unk_10;            /* unk_0 + 8 */
-    s16     unk_14;             /* the frame (62670, 712B4, 7D52C, 7762C) */
-    u8      unk_16;
-    u8      unk_17;             /* the animation to load (5BA18); func_800820D4 waits for 4 */
-    u8      unk_18;             /* the one loaded; 0xFF none (5BA18), func_80075704 loads unk_17
+    s16     frame;              /* the frame (62670, 712B4, 7D52C, 7762C) */
+    u8      partCount;
+    u8      next;               /* the animation to load (5BA18); func_800820D4 waits for 4 */
+    u8      loaded;             /* the one loaded; 0xFF none (5BA18), func_80075704 loads unk_17
                                    when they differ */
     u8      unk_19;
-} UnkAnim_80075704;
+} btlObjAnim_t;
 
 // a screen position two ways (placeholder type name, R7): RotTransPers stores both halves at
 // once into the word (func_80077D08, 6491C); 74684's func_80086620 reads x and y
 typedef union {
     DVECTOR xy;
     long    sxy;
-} UnkSxy_8008E14C;
+} btlSxy_t;
 
-// The 0xA94-byte records D_800D2C3C points at, one per unit unk_1D0 id; the third argument of the
+// The 0xA94-byte records btlObjs points at, one per unit unk_1D0 id; the third argument of the
 // D_800C9C74 handlers (used by 13CAC, 62670, 74684, 7D52C, 7EDCC). It starts with the unit's
 // view: func_8007553C (6491C) hands the record to the view functions as a view, func_800890F8
 // (7762C) reads the translation at +0xC and the word after the view, and 62670 counts the view's
 // unk_0 and grows its scale
 typedef struct {
-    view_t          unk_0;      /* 62670: unk_0 < 0 counts up, 0 starts, then grows the scale
+    view_t          view;       /* 62670: unk_0 < 0 counts up, 0 starts, then grows the scale
                                    unk_1C; 74684 sets the facing unk_4.vy (func_8006C6A0) */
-    SVECTOR unk_4C;             /* added to the translation by func_800890F8 (7762C); the
+    SVECTOR anchor;             /* added to the translation by func_800890F8 (7762C); the
                                    point func_80077D08 (6491C) projects with RotTransPers */
-    UnkSxy_8008E14C unk_54;     /* its screen position */
-    s16 unk_58;                 /* RotTransPers's result (func_80077D08); 0 off screen */
+    btlSxy_t screen;            /* its screen position */
+    s16 depth;                  /* RotTransPers's result (func_80077D08); 0 off screen */
     u8  unk_5A[0x2];
-    UnkTex_8006C95C unk_5C;     /* set up by func_8006C95C (712B4) */
-    u_long  *unk_88;            /* a second kind-6 file of the model (func_80084A88) */
-    UnkTex_8006C95C unk_8C;     /* a second set of cursors: 6491C's func_80076B88 walks it */
-    UnkPart_8007610C unk_B8[32];   /* the parts of its model (func_80075F38, func_8007610C) */
-    UnkAnim_80075704 unk_A38;   /* its animation (func_80075704, func_80075D00) */
-    u8  unk_A54;                /* flags: 0x1 tested by the effect handlers (74684); 0x8 set by
+    btlMesh_t mesh;             /* set up by func_8006C95C (712B4) */
+    u_long  *normals;           /* a second kind-6 file of the model (func_80084A88) */
+    btlMesh_t shadowMesh; /* a second set of cursors: 6491C's func_80076B88 walks it */
+    btlObjPart_t parts[32];        /* the parts of its model (func_80075F38, func_8007610C) */
+    btlObjAnim_t anim;          /* its animation (func_80075704, func_80075D00) */
+    u8  flags;                  /* flags: 0x1 tested by the effect handlers (74684); 0x8 set by
                                    func_80088EF4, 0x10 by func_800890F8, 0x20 by func_80088B88 */
-    u8  unk_A55;                /* bit 0x1 cleared by 74684 */
-    u32 unk_A56_0 : 4;          /* mode of func_80088B88 (a bitfield in the word at unk_A54) */
-    u32 unk_A56_4 : 4;          /* its CLUT row (func_80088C70) */
-    u8  unk_A57;                /* step of the mode (func_80088C70) */
-    VECTOR  unk_A58;            /* the translation plus unk_4C (func_800890F8, 7762C) */
-    SVECTOR unk_A68;            /* copied whole to ctx->unk_6EE4.unk_50, then each of vx, vy,
+    u8  shadow;                 /* bit 0x1 cleared by 74684 */
+    u32 colorMode : 4;          /* mode of func_80088B88 (a bitfield in the word at unk_A54) */
+    u32 clutRow :   4;          /* its CLUT row (func_80088C70) */
+    u8  colorStep;              /* step of the mode (func_80088C70) */
+    VECTOR  lightPos;           /* the translation plus unk_4C (func_800890F8, 7762C) */
+    SVECTOR lightAngles;        /* copied whole to ctx->unk_6EE4.unk_50, then each of vx, vy,
                                    vz turned by 0x80 (func_80077D08, 6491C) */
-    MATRIX  unk_A70;            /* a colour matrix and a colour (func_800890F8, 7762C) */
-    CVECTOR unk_A90;            /* 0xA94-byte records: D_800D2C3C points at an array of them */
-} UnkObj_8008E14C;
+    MATRIX  colorMatrix;        /* a colour matrix and a colour (func_800890F8, 7762C) */
+    CVECTOR backColor;          /* 0xA94-byte records: btlObjs points at an array of them */
+} btlObj_t;
 
 // a list of byte pairs: func_8006F600 (5BA18) appends one, 62670 runs func_8006F638 on each and
 // empties it. One object: both units reach the count as an in-struct reference
@@ -562,112 +562,112 @@ typedef struct {
     s32         unk_28;
 } UnkStruct_80114CD0;
 
-// one of the 24-byte records of the pool D_800D2CEC, a coloured line in 3D; a part takes
+// one of the 24-byte records of the pool btlLines, a coloured line in 3D; a part takes
 // unk_52 of them from unk_50
 typedef struct {
-    CVECTOR unk_0;              /* colour at unk_4 */
-    SVECTOR unk_4;
-    CVECTOR unk_C;              /* colour at unk_10 */
-    SVECTOR unk_10;
-} UnkPartData_80078DB0;
+    CVECTOR color0;             /* colour at unk_4 */
+    SVECTOR p0;
+    CVECTOR color1;             /* colour at unk_10 */
+    SVECTOR p1;
+} btlLine_t;
 
-// One of the 16 parts at D_800D2C44: func_80078DB0 sets one up, func_80078B18 draws them
+// One of the 16 parts at btlLineSets: func_80078DB0 sets one up, func_80078B18 draws them
 typedef struct {
-    u8                      unk_0;      /* in use */
-    u8                      unk_1;      /* flags 0x1, 0x2, 0x4 (func_80078B18) */
-    s16                     unk_2;
-    view_t                  unk_4;      /* func_8006CE70 resets it */
-    s16                     unk_50;     /* first record of D_800D2CEC */
-    s16                     unk_52;     /* records */
-    UnkPartData_80078DB0    *unk_54;    /* &D_800D2CEC[unk_50] */
-} UnkPart_80078DB0;
+    u8                      used;       /* in use */
+    u8                      flags;      /* flags 0x1, 0x2, 0x4 (func_80078B18) */
+    s16                     mode;
+    view_t                  view;       /* func_8006CE70 resets it */
+    s16                     first;      /* first record of btlLines */
+    s16                     count;      /* records */
+    btlLine_t               *lines;     /* &btlLines[unk_50] */
+} btlLineSet_t;
 
-// the model of a D_800D2C54 record, as func_800789BC opens it (TMD-like: an object table after
+// the model of a btlModels record, as func_800789BC opens it (TMD-like: an object table after
 // a 12-byte header, offsets from the table)
 typedef struct {
-    u_long  *unk_0;                     /* func_8006760C's result */
-    u_long  unk_4;                      /* address of the object table, after 3 words */
-    u_long  *unk_8;                     /* its first object */
-    u_long  unk_C;                      /* unk_4 + the object's word 0 */
-    u_long  unk_10;                     /* unk_4 + word 2 */
-    u_long  unk_14;                     /* unk_4 + word 4 */
-} UnkTmd_800789BC;
+    u_long  *file;                      /* func_8006760C's result */
+    u_long  top;                        /* address of the object table, after 3 words */
+    u_long  *obj;                       /* its first object */
+    u_long  vertTop;                    /* unk_4 + the object's word 0 */
+    u_long  normalTop;                  /* unk_4 + word 2 */
+    u_long  primTop;                    /* unk_4 + word 4 */
+} btlTmd_t;
 
-// The 0x70-byte records at D_800D2C54 (func_80078A7C, func_800A1778)
+// The 0x70-byte records at btlModels (func_80078A7C, func_800A1778)
 typedef struct {
-    u8              unk_0;
-    u8              unk_1;              /* flags; bit 0 set by the effect handlers */
+    u8              used;
+    u8              flags;              /* flags; bit 0 set by the effect handlers */
     u8              unk_2;
-    u8              unk_3;              /* the model id of unk_54 */
-    view_t          unk_4;
-    long            unk_50;             /* screen position: RotTransPers's sxy
+    u8              modelId;            /* the model id of unk_54 */
+    view_t          view;
+    long            screen;             /* screen position: RotTransPers's sxy
                                            (func_800787E0, 6491C) */
-    UnkTmd_800789BC unk_54;
+    btlTmd_t tmd;
     u8              unk_6C[0x4];
-} UnkModel_800789BC;
+} btlModel_t;
 
-// The 0x3C-byte model at +0x50 of a D_800D2C60 record: func_800761D4 and func_80076714 (6491C)
+// The 0x3C-byte model at +0x50 of a btlAnimObjs record: func_800761D4 and func_80076714 (6491C)
 // take its address, and func_800761D4 reaches +0x3B through it. Its file has the four sections
 // of an actor's animation (game_state.h, as 13CAC's Fld_InitAnim opens them)
 typedef struct {
-    u_long              *unk_0;         /* a file of func_8006760C (func_80067D60, 55710) */
-    fldAnimEntry_t *unk_4;         /* section 0, 16 bytes past the file's header plus the */
-    fldAnimFrame_t      *unk_8;         /* byte offset in its word 0 (unk_4) .. word 3 */
-    fldAnimPart_t       *unk_C;         /* (unk_10) */
-    fldAnimCell_t       *unk_10;
-    u8                  unk_14;         /* loops left; at 1 it stops (unk_15, unk_16 cleared) */
+    u_long              *file;          /* a file of func_8006760C (func_80067D60, 55710) */
+    fldAnimEntry_t *entries;       /* section 0, 16 bytes past the file's header plus the */
+    fldAnimFrame_t      *frames;        /* byte offset in its word 0 (unk_4) .. word 3 */
+    fldAnimPart_t       *parts;         /* (unk_10) */
+    fldAnimCell_t       *cells;
+    u8                  loops;          /* loops left; at 1 it stops (unk_15, unk_16 cleared) */
     u8                  unk_15;
-    u8                  unk_16;         /* drawn when set */
+    u8                  shown;          /* drawn when set */
     u8                  unk_17;
-    s16                 unk_18;         /* the entry of unk_4 to play */
-    s16                 unk_1A;         /* the entry set up (func_800761D4 sets it up again when
+    s16                 entry;          /* the entry of unk_4 to play */
+    s16                 entrySet;       /* the entry set up (func_800761D4 sets it up again when
                                            unk_18 differs) */
     u16                 unk_1C;         /* records stepped in the entry */
-    u16                 unk_1E;         /* ctx->unk_5D2C after its quads (func_800784E4) */
-    VECTOR              unk_20;         /* the scale for ScaleMatrix (func_800784E4); vx and vy
+    u16                 quadEnd;        /* ctx->unk_5D2C after its quads (func_800784E4) */
+    VECTOR              scale;          /* the scale for ScaleMatrix (func_800784E4); vx and vy
                                            0x1000 from func_800718F0 and func_800A1C6C, set by
                                            func_80067D60 and the effect overlays */
-    u16                 unk_30;         /* frames left in the entry (its unk_0) */
-    u16                 unk_32;         /* the record of unk_8 playing */
-    u16                 unk_34;         /* frames left in the record; 0x8000: held */
-    u16                 unk_36;         /* the record's part of unk_C; 0xFFFF: none */
-    u16                 unk_38;         /* the part's cells */
-    u16                 unk_3A;         /* the next cell of unk_10 */
-} UnkMdl_800761D4;
+    u16                 entryLeft;      /* frames left in the entry (its unk_0) */
+    u16                 frame;          /* the record of unk_8 playing */
+    u16                 frameLeft;      /* frames left in the record; 0x8000: held */
+    u16                 part;           /* the record's part of unk_C; 0xFFFF: none */
+    u16                 partCells;      /* the part's cells */
+    u16                 cell;           /* the next cell of unk_10 */
+} btlQuadAnim_t;
 
-// The 0x8C-byte records at D_800D2C60 (func_800A1778, func_800A17F0, func_800718F0)
+// The 0x8C-byte records at btlAnimObjs (func_800A1778, func_800A17F0, func_800718F0)
 typedef struct {
-    s32             unk_0;              /* flags, 0 when free; 0x2, 0x4, 0x8 (func_800A17F0) */
-    view_t          unk_4;
-    UnkMdl_800761D4 unk_50;
-} UnkObj_800A17F0;
+    s32             flags;              /* flags, 0 when free; 0x2, 0x4, 0x8 (func_800A17F0) */
+    view_t          view;
+    btlQuadAnim_t anim;
+} btlAnimObj_t;
 
-// per D_800D2C3C record, the matrices it was last drawn with (func_80077D08, 6491C; 55710's
+// per btlObjs record, the matrices it was last drawn with (func_80077D08, 6491C; 55710's
 // func_8006AC30 sets them again)
 typedef struct {
-    MATRIX  unk_0;              /* the camera's, ctx->unk_7024.unk_A4 */
-    MATRIX  unk_20;             /* the camera's times the record's */
-} UnkView_8012DBA8;
+    MATRIX  cam;                /* the camera's, ctx->unk_7024.unk_A4 */
+    MATRIX  matrix;             /* the camera's times the record's */
+} btlObjView_t;
 
 // the shared battle objects (owners open)
-extern btlCtx_t         *D_800D2DB8;        // the battle context (also read by 33EE8, 55710, 5BA18,
+extern btlCtx_t         *btlCtx;            // the battle context (also read by 33EE8, 55710, 5BA18,
                                             // 6491C, 6C9EC, 7EDCC, 858BC, 8CCB8)
-extern UnkObj_8008E14C  *D_800D2C3C;        // one record per unk_1D0 id
-extern UnkPart_80078DB0 *D_800D2C44;        // 16 parts (6491C, 55710, 6824C, 74684)
-extern UnkModel_800789BC *D_800D2C54;       // (6491C, 55710, 8CCB8)
-extern UnkPartData_80078DB0 *D_800D2CEC;    // (6491C, 6824C)
+extern btlObj_t         *btlObjs;           // one record per unk_1D0 id
+extern btlLineSet_t *btlLineSets;           // 16 parts (6491C, 55710, 6824C, 74684)
+extern btlModel_t *btlModels;               // (6491C, 55710, 8CCB8)
+extern btlLine_t *btlLines;                 // (6491C, 6824C)
 // the battle's primitive pools, one per buffer: set up by func_800678EC and func_80068708 (55710)
-extern POLY_FT4         *D_800D2D68[2];     // 50 sprites (55710's func_8006B530)
-extern POLY_FT3         *D_800D2D70[2];     // 512 (6491C's func_800787E0)
-extern POLY_F3          *D_800D2DD8[2];     // 512 (func_800787E0)
-extern LINE_G2          *D_800D2DE8[2];     // 256 (6491C's func_80078B18)
-extern UnkView_8012DBA8 D_8012DBA8[12];    // .bss (6491C, 55710)
-extern UnkObj_800A17F0  *D_800D2C60;        // (55710, 8CCB8)
+extern POLY_FT4         *btlNumPrims[2];    // 50 sprites (55710's func_8006B530)
+extern POLY_FT3         *btlModelFT3s[2];   // 512 (6491C's func_800787E0)
+extern POLY_F3          *btlModelF3s[2];    // 512 (func_800787E0)
+extern LINE_G2          *btlLinePrims[2];   // 256 (6491C's func_80078B18)
+extern btlObjView_t btlObjViews[12];       // .bss (6491C, 55710)
+extern btlAnimObj_t     *btlAnimObjs;       // (55710, 8CCB8)
 extern UnkList_801179E8 D_801179E8;
 extern UnkStruct_80114CD0 D_80114CD0;
-extern btlEffect_t *D_800D2CDC;            // the effect records (55710, 7762C, 8CCB8)
-extern s16              D_8012D7C0[32];     // effect record indices, -1 ends (55710, 7762C, 8CCB8)
-extern u32              D_800D2CD0;         // buttons; set by func_80068F20 (55710, $gp), read by
+extern btlEffect_t *btlEffects;            // the effect records (55710, 7762C, 8CCB8)
+extern s16              btlEffectList[32];  // effect record indices, -1 ends (55710, 7762C, 8CCB8)
+extern u32              btlButtons;         // buttons; set by func_80068F20 (55710, $gp), read by
                                             // func_8006E06C (5BA18)
 extern UnkStruct_80114CD0 D_80104C88;      // unk_0 tested by the 7D52C state machine (62670,
                                             // 712B4, 7762C, 7D52C, 7EDCC)
@@ -773,10 +773,10 @@ void func_8017CEB0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CFD0( btlCtx_t *ctx, btlUnit_t *unit );
 
 // command handlers that 7762C's D_800C98AC handlers hand on to
-s32  func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 #endif /* BTL_OVERLAY */
 
 //

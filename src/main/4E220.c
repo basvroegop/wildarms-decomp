@@ -6,7 +6,7 @@
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 D_800D2E28;
-s16 D_800D2E68;
+s16 partySize;
 s16 D_800D2D50;
 
 /*
@@ -106,11 +106,11 @@ s32 func_8005EEB0( menuWindow_t *win )
             result = WINR_CLOSE;
             break;
         case 5:
-            menuState->slot = Menu_NextIndex( menuState->slot, D_800D2E68 );
+            menuState->slot = Menu_NextIndex( menuState->slot, partySize );
             refresh = 1;
             break;
         case 6:
-            menuState->slot = Menu_PrevIndex( menuState->slot, D_800D2E68 );
+            menuState->slot = Menu_PrevIndex( menuState->slot, partySize );
             refresh = 1;
             break;
         }
@@ -336,12 +336,12 @@ s32 func_8005FB30( menuWindow_t *win )
         refresh = 1;
         break;
     case 5:
-        menuState->slot = Menu_NextIndex( menuState->slot, D_800D2E68 );
+        menuState->slot = Menu_NextIndex( menuState->slot, partySize );
         refresh = 1;
         win->cursor[0] = gameState.chars[gameState.party.ids[menuState->slot]].unk_2E;
         break;
     case 6:
-        menuState->slot = Menu_PrevIndex( menuState->slot, D_800D2E68 );
+        menuState->slot = Menu_PrevIndex( menuState->slot, partySize );
         refresh = 1;
         win->cursor[0] = gameState.chars[gameState.party.ids[menuState->slot]].unk_2E;
         break;

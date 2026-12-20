@@ -9,7 +9,7 @@
 #include "main/menu_window.h"
 #include "main/13CAC.h"          // lineF5_t, setLineF5
 
-// the 0x14-byte records at 0x8012D3F0, one per effect record of D_800D2CDC (a .bss common,
+// the 0x14-byte records at 0x8012D3F0, one per effect record of btlEffects (a .bss common,
 // owner open; placeholder names, R7)
 typedef struct {
     btlUnit_t           *unk_0;     /* the unit the effect comes from */
@@ -222,8 +222,8 @@ s32  func_800A0EE8( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  func_800A0F88( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  func_800A152C( btlCtx_t *ctx );            // the last handler's result
-s32  func_800A1778( btlEffectEntry_t *entry, UnkModel_800789BC **model,
-                    UnkObj_800A17F0 **obj );    // 1: the entry is a model, 0: an obj
+s32  func_800A1778( btlEffectEntry_t *entry, btlModel_t **model,
+                    btlAnimObj_t **obj );       // 1: the entry is a model, 0: an obj
 btlMove_t *Btl_CircleMoveXZ( btlMove_t *move, s32 angle, s32 r );
 btlMove_t *Btl_CircleMoveXY( btlMove_t *move, s32 angle, s32 r );
 s32  func_800A1A50( s32 x0, s32 y0, s32 x1, s32 y1 );
@@ -235,8 +235,8 @@ void func_800A189C( btlEffect_t *effect );
 void func_800A1BB0( btlCtx_t *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 time );
 void func_800A1C3C( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit );
 s32  func_800A1C6C( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries );
-void func_800A17F0( btlEffectEntry_t *entry, UnkObj_800A17F0 *obj, s32 arg2, s32 arg3 );
-s32  func_800A1F24( btlCtx_t *ctx );             // the D_8012D7C0 records' handlers; no value
+void func_800A17F0( btlEffectEntry_t *entry, btlAnimObj_t *obj, s32 arg2, s32 arg3 );
+s32  func_800A1F24( btlCtx_t *ctx );             // the btlEffectList records' handlers; no value
 s32  func_800A2194( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
                     s32 arg5, s32 arg6 );
 s32  func_800A2310( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,

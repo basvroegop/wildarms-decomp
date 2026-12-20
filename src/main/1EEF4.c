@@ -40,7 +40,7 @@ s32 leaderId;
 unk800D2D38_t *D_800D2D38;
 s16 leaderSpeed;
 s32 D_800D2F3C;
-s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
+s16 partySize;                      /* .sbss common: this unit reaches it through $gp */
 s16 D_800D2D4C;                     /* .sbss commons: this unit reaches them through $gp */
 s32 D_800D2CE0;
 s16 D_800D2D8C;
@@ -358,7 +358,7 @@ s32 func_8003050C( s32 id )
     s32 n;
 
     n = 0;
-    for ( i = 0; i < D_800D2E68; i++ ) {
+    for ( i = 0; i < partySize; i++ ) {
         if ( gameState.party.ids[i] == id ) {
             n = i + 1;
             break;
@@ -392,10 +392,10 @@ void Fld_SetLeader( s32 id )
     if ( func_8003050C( id ) ) {
         leaderId = id;
         func_80024024();
-        if ( D_800D2E68 >= 2 ) {
+        if ( partySize >= 2 ) {
             gameState.unk_43A[gameState.party.ids[0]] = 1;
         }
-        for ( i = 0; i < D_800D2E68; i++ ) {
+        for ( i = 0; i < partySize; i++ ) {
             if ( gameState.party.ids[i] == leaderId ) {
                 break;
             }
@@ -404,7 +404,7 @@ void Fld_SetLeader( s32 id )
             gameState.party.ids[i] = gameState.party.ids[i - 1];
         }
         gameState.party.ids[i] = leaderId;
-        if ( D_800D2E68 >= 2 ) {
+        if ( partySize >= 2 ) {
             gameState.unk_43A[gameState.party.ids[0]] = 2;
         }
         layer = gameState.leader->body.layer;
@@ -423,22 +423,22 @@ void Fld_SetLeader( s32 id )
     }
     i = 0;
     if ( gameState.unk_43A[id] != 0 ) {
-        D_800D2E68 = 1;
+        partySize = 1;
         list[0] = id;
         for ( i = 0; i < 3; i++ ) {
             if ( i != id && gameState.unk_43A[i] != 0 ) {
-                list[D_800D2E68++] = i;
+                list[partySize++] = i;
                 gameState.unk_43A[i] = 1;
             }
         }
-        for ( i = 0; i < D_800D2E68; i++ ) {
+        for ( i = 0; i < partySize; i++ ) {
             gameState.party.ids[i] = list[i];
         }
         gameState.unk_43A[id] = 2;
     } else {
         i = 1;
         gameState.party.ids[0] = id;
-        D_800D2E68 = 1;
+        partySize = 1;
     }
     for ( ; i < 3; i++ ) {
         gameState.party.ids[i] = -1;
@@ -485,7 +485,7 @@ void func_800309A0( s32 n )
 
     if ( n >= 0 ) {
         gameState.unk_6 = n;
-        for ( i = 0; i < D_800D2E68; i++ ) {
+        for ( i = 0; i < partySize; i++ ) {
             gameState.unk_434[gameState.party.ids[i]] = n;
         }
     } else {
@@ -514,15 +514,15 @@ void Fld_Init( s32 mode )
     game = &gameState;
     if ( mode == 0 ) {
         if ( D_800D2DE0 != 0 ) {
-            D_800D2E68 = 0;
+            partySize = 0;
             for ( i = 0; i < 3; i++ ) {
                 gameState.party.ids[i] = D_8012D108.unk_28->unk_3[i];
                 if ( gameState.party.ids[i] >= 0 ) {
-                    D_800D2E68++;
+                    partySize++;
                 }
             }
-            if ( D_800D2E68 >= 2 ) {
-                for ( i = 0; i < D_800D2E68; i++ ) {
+            if ( partySize >= 2 ) {
+                for ( i = 0; i < partySize; i++ ) {
                     gameState.unk_43A[gameState.party.ids[i]] = i + 1;
                 }
             }
@@ -553,10 +553,10 @@ void Fld_Init( s32 mode )
             rec->body.speed = leaderSpeed;
         }
     } else {
-        D_800D2E68 = 0;
+        partySize = 0;
         for ( i = 0; i < 3; i++ ) {
             if ( gameState.party.ids[i] >= 0 ) {
-                D_800D2E68++;
+                partySize++;
             }
         }
         pl = &fldPlayer;
@@ -1509,7 +1509,7 @@ void func_8003301C( gameState_t *game, s32 amount, s32 time )
     func_800641C0( D_800D2618, D_800D2FD8 );
     pl->unk_148 = time;
     func_8002DC34( 0x60, 0, 0, 0, 0, 0, 1, -16 );
-    for ( i = 0; i < D_800D2E68; i++ ) {
+    for ( i = 0; i < partySize; i++ ) {
         if ( ( game->chars[game->party.ids[i]].hp -= amount ) <= 0 ) {
             game->chars[game->party.ids[i]].hp = 1;
         }
@@ -3099,7 +3099,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
     }
     // RULE-EXCEPTION: R30: retail counts this loop in $s7, moved's register; with a counter of its
     // own it goes to $a1, moved to the stack and z to $fp (292 words off in US, 303 in EU)
-    for ( moved = 1; moved < D_800D2E68; moved++ ) {
+    for ( moved = 1; moved < partySize; moved++ ) {
         game->places[game->party.ids[moved]].body.flags = rec->body.flags;
         game->places[game->party.ids[moved]].body.x = rec->body.x;
         game->places[game->party.ids[moved]].body.z = rec->body.z;
@@ -3530,7 +3530,7 @@ s32 Fld_RunPlayer( s32 v )
     } else {
         if ( !( D_800D2C50 & 0x40000000 ) ) {
             found = 0;
-            for ( i = 0; i < D_800D2E68; i++ ) {
+            for ( i = 0; i < partySize; i++ ) {
                 found |= gameState.chars[gameState.party.ids[i]].unk_1 & 0x2;
             }
             if ( found ) {

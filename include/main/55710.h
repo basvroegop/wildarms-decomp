@@ -13,7 +13,7 @@ typedef struct {
     s16 unk_4[3];               /* colour */
 } UnkBar_80066330;
 
-// per D_800D2C3C record, its number records in this frame (func_8006B530 counts them in unk_0;
+// per btlObjs record, its number records in this frame (func_8006B530 counts them in unk_0;
 // func_8006AC30 reads unk_0 and steps unk_1)
 typedef struct {
     u8  unk_0;
@@ -122,7 +122,7 @@ extern u8  D_800D2A3C;              // .sbss: entries in D_800D2A44
 extern u8  D_800D2A40[4];           // .sbss: the number records of party units (func_8006B530)
 extern u8  D_800D2A44[12];          // .sbss: the number records of the others (size: to the end
                                     // of .sbss)
-extern UnkNumCount_8006B530 D_800DCA40[11];   // .bss: per D_800D2C3C record (func_8006B530,
+extern UnkNumCount_8006B530 D_800DCA40[11];   // .bss: per btlObjs record (func_8006B530,
                                               // func_8006AC30)
 extern s32 D_800DCA58[12];          // .bss: per number record, added to its y (func_8006AC30
                                     // sets it; size: to the end of .bss)
@@ -168,21 +168,21 @@ void func_80066BB4( u_long *ot, s32 buf );   // empty; main passes ot[4] + 1 and
 void func_80066BBC( u_long **ot, s32 buf );     // draws into ot[4] (main()'s OTs, 10770.h)
 // handwritten GTE routines (ORIGINAL-ASM): each draws one block of a model's records (the
 // kind in the comment) into the OT; the callers are 6491C's func_80076908..func_80076F40
-void func_80066DC8( UnkTexHdr_8006C95C *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag );
+void func_80066DC8( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag );
                                     // kind 0xA
-void func_80066EC8( UnkTexHdr_8006C95C *hdr, u8 *verts, u8 *normals, CVECTOR *colour, u_long *ot,
+void func_80066EC8( btlMeshBlock_t *hdr, u8 *verts, u8 *normals, CVECTOR *colour, u_long *ot,
                     s32 depth, s32 flag );    // kind 0xA, lit
-void func_80067158( UnkTexHdr_8006C95C *hdr, u8 *verts, u_long *ot, s32 depth, u_long *ot2,
+void func_80067158( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth, u_long *ot2,
                     s32 depth2, s32 flag, CVECTOR *colour, s32 otz );    // kind 0x8
-void func_80067354( UnkTexHdr_8006C95C *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag );
+void func_80067354( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag );
                                     // kind 0xC
-void func_80067438( UnkTexHdr_8006C95C *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag );
+void func_80067438( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag );
                                     // kind 0xE
 // kind 0xC, ORIGINAL-ASM: the shadow. Projects each vertex of tex's current block not yet done
 // (at unk_24 + the record's offsets; pad 1 marks it) onto the plane at -view->unk_C.vy (the word
 // it reads at +0x10) along dx, dz per unit of height (6491C's func_80076B88 passes the light's x
 // and z over its y, << 12, and view = &obj->unk_0); out is scratch for the transformed vertex
-void func_8006751C( UnkTex_8006C95C *tex, VECTOR *out, view_t *view, s32 dx, s32 dz );
+void func_8006751C( btlMesh_t *tex, VECTOR *out, view_t *view, s32 dx, s32 dz );
                                     // arg2's type is open (a word at +0x10 is read)
 u_long *func_8006760C( s32 kind, s32 id );          // the loaded file id of kind 1..6
 void func_80067698( void );

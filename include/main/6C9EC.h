@@ -45,7 +45,7 @@ void func_8007D60C( UnkStruct_80114CD0 *box, s32 arg1 );
 // 74684 seven, and 33EE8's func_80047B88 seven on one path and six on the other
 void func_8007D660();
 s32  func_8007DAF4( btlCtx_t *ctx );
-void func_8007DB28( UnkNum_8007DDBC *num, UnkObj_8008E14C *obj, s32 value );
+void func_8007DB28( UnkNum_8007DDBC *num, btlObj_t *obj, s32 value );
 void func_8007DDBC( s32 kind, s32 group, s32 slot );
 void func_8007E064( s32 kind );
 void func_8007E088( u_long *ot, menuPanel_t *panel, s32 id, s32 arg3 );
@@ -96,7 +96,7 @@ void func_80080554( btlStates_t *state );
 void func_800805CC( btlUnit_t *unit, s32 bit );
 void func_80080720( btlStates_t *state, s32 bit );
 void func_800807C4( void );
-void func_80080800( btlUnit_t *unit, UnkObj_8008E14C *obj );
+void func_80080800( btlUnit_t *unit, btlObj_t *obj );
 void func_8008086C( btlCtx_t *ctx, btlUnit_t *unit );
 void func_800808A8( btlUnit_t *unit, s32 arg1 );
 s32  func_800808E0( btlUnit_t *unit, s32 kind );

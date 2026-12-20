@@ -20,14 +20,14 @@ extern VECTOR               D_8017DB9C;     // guess: a colour for func_80088870
 
 // the camera moves of func_8017C020: it passes all of them its model obj (retail sets a1), which
 // only func_8017C838 and func_8017C958 read
-void func_8017C8BC( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+void func_8017C8BC( btlCtx_t *ctx, btlObj_t *obj );
 void func_8017C9DC( btlCtx_t *ctx );
-void func_8017C8FC( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017CA1C( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C838( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C958( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+void func_8017C8FC( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017CA1C( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C838( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C958( btlCtx_t *ctx, btlObj_t *obj );
 
-s32  func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  func_8017CA80( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     VECTOR *pos );
 void func_8017CEBC( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay );

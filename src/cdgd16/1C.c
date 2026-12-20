@@ -17,7 +17,7 @@ D_8017D470), step 5 fades to white once no effect is left, step 6 waits for the 
 returns 1. Each frame plays the sound of the loaded animation's D_8017D440 row on its cue frames
 ================
 */
-s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32               done;
     s32               anim;
@@ -30,12 +30,12 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
     case 0:
         unit->step++;
         func_8006D258( 1, 0xB, ctx );
-        obj->unk_0.trans.vx = 0;
-        obj->unk_0.trans.vy = -0x78;
-        obj->unk_0.trans.vz = -0xFA;
-        obj->unk_0.scale.vx = 0;
-        obj->unk_0.scale.vy = 0;
-        obj->unk_0.scale.vz = 0;
+        obj->view.trans.vx = 0;
+        obj->view.trans.vy = -0x78;
+        obj->view.trans.vz = -0xFA;
+        obj->view.scale.vx = 0;
+        obj->view.scale.vy = 0;
+        obj->view.scale.vz = 0;
         func_8006DCA0( ctx, 0xB, D_8017D420[D_8017D470][0], 4 );
         if ( D_8017D470 ) {
             func_8017C430( ctx, obj );
@@ -45,10 +45,10 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         break;
     case 1:
         func_8006DCEC( ctx, 0xB, 1 );
-        obj->unk_0.scale.vx += 0x100;
-        obj->unk_0.scale.vy += 0x100;
-        obj->unk_0.scale.vz += 0x100;
-        if ( obj->unk_0.scale.vx >= 0xC00 ) {
+        obj->view.scale.vx += 0x100;
+        obj->view.scale.vy += 0x100;
+        obj->view.scale.vz += 0x100;
+        if ( obj->view.scale.vx >= 0xC00 ) {
             unit->step++;
             if ( D_8017D470 ) {
                 func_8017C478( ctx, obj );
@@ -60,26 +60,26 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         break;
     case 2:
         if ( !D_8017D470 ) {
-            if ( obj->unk_A38.unk_14 == 20 ) {
+            if ( obj->anim.frame == 20 ) {
                 func_8017C4F8( ctx, obj );
-            } else if ( obj->unk_A38.unk_14 == 30 ) {
-                func_8017C758( ctx, &obj->unk_0.trans );
-            } else if ( obj->unk_A38.unk_14 == 35 ) {
+            } else if ( obj->anim.frame == 30 ) {
+                func_8017C758( ctx, &obj->view.trans );
+            } else if ( obj->anim.frame == 35 ) {
                 func_8017C534( ctx, obj );
             }
         } else {
-            if ( obj->unk_A38.unk_14 == 20 ) {
+            if ( obj->anim.frame == 20 ) {
                 func_8017C68C( ctx, obj );
                 func_8017CF28( ctx );
-            } else if ( obj->unk_A38.unk_14 == 60 ) {
-                func_8017CAEC( ctx, &obj->unk_0.trans );
-            } else if ( obj->unk_A38.unk_14 == 62 ) {
+            } else if ( obj->anim.frame == 60 ) {
+                func_8017CAEC( ctx, &obj->view.trans );
+            } else if ( obj->anim.frame == 62 ) {
                 func_8017C6F8( ctx, obj );
             }
         }
     case 3:
     case 4:
-        if ( obj->unk_A38.unk_C & 0x1 ) {
+        if ( obj->anim.flags & 0x1 ) {
             anim = D_8017D420[D_8017D470][unit->step - 1];
             if ( anim >= 0 ) {
                 func_8006DCA0( ctx, 0xB, anim, 4 );
@@ -105,14 +105,14 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         }
         break;
     }
-    k = obj->unk_A38.unk_18;
+    k = obj->anim.loaded;
     if ( k < 3 ) {
         if ( k >= 0 && D_8017D440[k][0] >= 0 ) {
             for ( i = 1; i < 4; i++ ) {
                 if ( D_8017D440[k][i] < 0 ) {
                     break;
                 }
-                if ( obj->unk_A38.unk_14 == D_8017D440[k][i] ) {
+                if ( obj->anim.frame == D_8017D440[k][i] ) {
                     func_800641E0( D_8017D440[k][0] );
                     break;
                 }
@@ -129,7 +129,7 @@ func_8017C430
 Sets up the camera moves
 ================
 */
-void func_8017C430( btlCtx_t *ctx, UnkObj_8008E14C *obj )
+void func_8017C430( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[0].pos.vx = -0x54A00;
     ctx->cam.moves[0].pos.vy = -0x16800;
@@ -148,7 +148,7 @@ func_8017C478
 Sets up the camera moves
 ================
 */
-void func_8017C478( btlCtx_t *ctx, UnkObj_8008E14C *obj )
+void func_8017C478( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[0].to.vx = -0x24C00;
     ctx->cam.moves[0].to.vy = -0xC200;
@@ -157,9 +157,9 @@ void func_8017C478( btlCtx_t *ctx, UnkObj_8008E14C *obj )
     ctx->cam.moves[0].left = 16;
     ctx->cam.moves[0].ease = 0;
     ctx->cam.handler[0] = 4;
-    ctx->cam.moves[1].to.vx = obj->unk_0.trans.vx << 8;
-    ctx->cam.moves[1].to.vy = ( obj->unk_0.trans.vy - 0x40 ) << 8;
-    ctx->cam.moves[1].to.vz = obj->unk_0.trans.vz << 8;
+    ctx->cam.moves[1].to.vx = obj->view.trans.vx << 8;
+    ctx->cam.moves[1].to.vy = ( obj->view.trans.vy - 0x40 ) << 8;
+    ctx->cam.moves[1].to.vz = obj->view.trans.vz << 8;
     ctx->cam.moves[1].frames = 16;
     ctx->cam.moves[1].left = 16;
     ctx->cam.moves[1].ease = 0;
@@ -173,7 +173,7 @@ func_8017C4F8
 Sets up the camera moves
 ================
 */
-void func_8017C4F8( btlCtx_t *ctx, UnkObj_8008E14C *obj )
+void func_8017C4F8( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[0].to.vx = 0x2400;
     ctx->cam.moves[0].to.vy = -0x20000;
@@ -192,7 +192,7 @@ func_8017C534
 Sets up the camera moves
 ================
 */
-void func_8017C534( btlCtx_t *ctx, UnkObj_8008E14C *obj )
+void func_8017C534( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[0].to.vx = 0x3A400;
     ctx->cam.moves[0].to.vy = -0xF200;
@@ -211,7 +211,7 @@ func_8017C578
 Sets up the camera moves
 ================
 */
-void func_8017C578( btlCtx_t *ctx, UnkObj_8008E14C *obj )
+void func_8017C578( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[0].pos.vx = 0;
     ctx->cam.moves[0].pos.vy = -0x12800;
@@ -223,9 +223,9 @@ void func_8017C578( btlCtx_t *ctx, UnkObj_8008E14C *obj )
     ctx->cam.moves[0].left = 16;
     ctx->cam.moves[0].ease = 0;
     ctx->cam.handler[0] = 4;
-    ctx->cam.moves[1].pos.vx = obj->unk_0.trans.vx << 8;
-    ctx->cam.moves[1].pos.vy = obj->unk_0.trans.vy << 8;
-    ctx->cam.moves[1].pos.vz = obj->unk_0.trans.vz << 8;
+    ctx->cam.moves[1].pos.vx = obj->view.trans.vx << 8;
+    ctx->cam.moves[1].pos.vy = obj->view.trans.vy << 8;
+    ctx->cam.moves[1].pos.vz = obj->view.trans.vz << 8;
     ctx->cam.handler[1] = 0;
 }
 
@@ -236,7 +236,7 @@ func_8017C5F4
 Sets up the camera moves
 ================
 */
-void func_8017C5F4( btlCtx_t *ctx, UnkObj_8008E14C *obj )
+void func_8017C5F4( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[0].pos.vx = -0x22A00;
     ctx->cam.moves[0].pos.vy = -0x1F400;
@@ -248,9 +248,9 @@ void func_8017C5F4( btlCtx_t *ctx, UnkObj_8008E14C *obj )
     ctx->cam.moves[0].left = 16;
     ctx->cam.moves[0].ease = 0;
     ctx->cam.handler[0] = 4;
-    ctx->cam.moves[1].pos.vx = obj->unk_0.trans.vx << 8;
-    ctx->cam.moves[1].pos.vy = ( obj->unk_0.trans.vy + 0x10 ) << 8;
-    ctx->cam.moves[1].pos.vz = ( obj->unk_0.trans.vz + 0x1A ) << 8;
+    ctx->cam.moves[1].pos.vx = obj->view.trans.vx << 8;
+    ctx->cam.moves[1].pos.vy = ( obj->view.trans.vy + 0x10 ) << 8;
+    ctx->cam.moves[1].pos.vz = ( obj->view.trans.vz + 0x1A ) << 8;
     ctx->cam.handler[1] = 0;
 }
 
@@ -261,7 +261,7 @@ func_8017C68C
 Sets up the camera moves
 ================
 */
-void func_8017C68C( btlCtx_t *ctx, UnkObj_8008E14C *obj )
+void func_8017C68C( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[0].to.vx = -0x23A00;
     ctx->cam.moves[0].to.vy = -0x7800;
@@ -286,7 +286,7 @@ func_8017C6F8
 Sets up the camera moves
 ================
 */
-void func_8017C6F8( btlCtx_t *ctx, UnkObj_8008E14C *obj )
+void func_8017C6F8( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[0].to.vx = -0xA00;
     ctx->cam.moves[0].to.vy = -0x75800;
@@ -328,7 +328,7 @@ s32 func_8017C758( btlCtx_t *ctx, VECTOR *pos )
     for ( i = 0; i < 1; i++ ) {
         id = func_800A1C6C( ctx, 0x5FA, 16, entries );
         if ( id >= 0 ) {
-            effect = &D_800D2CDC[id];
+            effect = &btlEffects[id];
             effect->timer = i * 4;
         }
     }
@@ -350,8 +350,8 @@ func_8017CF28 when none is left (cdgd05's func_8017CFEC otherwise)
 void func_8017C838( btlCtx_t *ctx, btlEffect_t *rec )
 {
     btlEffectEntry_t *entry;
-    UnkModel_800789BC       *model;
-    UnkObj_800A17F0         *obj;
+    btlModel_t              *model;
+    btlAnimObj_t            *obj;
     VECTOR                  pos;
     s32                     i;
     s32                     far;
@@ -373,7 +373,7 @@ void func_8017C838( btlCtx_t *ctx, btlEffect_t *rec )
                     func_800A385C( entry, pos, far, 1 );
                     entry->move.ease = i * 2 + 1;
                     entry->move.left = entry->move.frames = far ? 16 : 8;
-                    Btl_PlaceView( &entry->move, &obj->unk_4 );
+                    Btl_PlaceView( &entry->move, &obj->view );
                 }
             }
         }
@@ -389,11 +389,11 @@ void func_8017C838( btlCtx_t *ctx, btlEffect_t *rec )
                     live++;
                 } else {
                     Btl_StepMove( &entry->move );
-                    Btl_PlaceView( &entry->move, &obj->unk_4 );
-                    if ( obj->unk_0 ) {
-                        if ( !obj->unk_50.unk_16 ) {
+                    Btl_PlaceView( &entry->move, &obj->view );
+                    if ( obj->flags ) {
+                        if ( !obj->anim.shown ) {
                             entry->flags &= ~0x1;
-                            obj->unk_0 = 0;
+                            obj->flags = 0;
                         } else {
                             live++;
                         }
@@ -434,7 +434,7 @@ s32 func_8017CAEC( btlCtx_t *ctx, VECTOR *pos )
     }
     id = func_800A1C6C( ctx, 0x5FB, 1, entries );
     if ( id >= 0 ) {
-        effect = &D_800D2CDC[id];
+        effect = &btlEffects[id];
         effect->timer = 8;
     }
     return 0;
@@ -458,8 +458,8 @@ s32 func_8017CB94( btlCtx_t *ctx, btlEffect_t *rec )
     // type of model->unk_4. R36: declared, unused
     view_t           view;
     btlEffectEntry_t *entry;
-    UnkModel_800789BC       *model;
-    UnkObj_800A17F0         *obj;
+    btlModel_t              *model;
+    btlAnimObj_t            *obj;
     btlMove_t        *move;
     s32                     i;
     s32                     live;
@@ -471,14 +471,14 @@ s32 func_8017CB94( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 func_80078A7C( entry->unk_2, entry->unk_1 );
-                model->unk_1 |= 0x1;
+                model->flags |= 0x1;
                 entry->move.frames = 0;
-                Btl_PlaceView( &entry->move, &model->unk_4 );
-                model->unk_4.scale.vx = 0;
-                model->unk_4.scale.vy = 0;
-                model->unk_4.scale.vz = 0;
+                Btl_PlaceView( &entry->move, &model->view );
+                model->view.scale.vx = 0;
+                model->view.scale.vy = 0;
+                model->view.scale.vz = 0;
                 model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = rec->timer;
-                model->unk_1 |= 0x8;
+                model->flags |= 0x8;
             }
         }
         break;
@@ -488,18 +488,18 @@ s32 func_8017CB94( btlCtx_t *ctx, btlEffect_t *rec )
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
-                model->unk_4.scale.vx += 0x100;
-                model->unk_4.scale.vy += 0x100;
-                model->unk_4.scale.vz += 0x100;
+                model->view.scale.vx += 0x100;
+                model->view.scale.vy += 0x100;
+                model->view.scale.vz += 0x100;
                 move = &entry->move;
                 if ( move->frames != 0 ) {
                     if ( --move->frames == 0 ) {
-                        model->unk_1 |= 0x1;
+                        model->flags |= 0x1;
                     }
                 } else {
                     if ( i != 0 ) {
                         move->pos.vz -= move->left;
-                        Btl_PlaceView( move, &model->unk_4 );
+                        Btl_PlaceView( move, &model->view );
                     }
                     if ( model->unk_6C[0] != 0 ) {
                         model->unk_6C[0] += rec->timer;
@@ -510,7 +510,7 @@ s32 func_8017CB94( btlCtx_t *ctx, btlEffect_t *rec )
                     if ( model->unk_6C[2] != 0 ) {
                         model->unk_6C[2] += rec->timer;
                     }
-                    model->unk_1 |= 0x8;
+                    model->flags |= 0x8;
                     if ( rec->step == 2 ) {
                         if ( model->unk_6C[0] >= 0x80 ) {
                             model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
@@ -520,7 +520,7 @@ s32 func_8017CB94( btlCtx_t *ctx, btlEffect_t *rec )
                     } else if ( rec->step == 3 ) {
                         if ( model->unk_6C[0] == 0 ) {
                             entry->flags &= ~0x1;
-                            model->unk_0 = 0;
+                            model->used = 0;
                             model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0;
                         } else {
                             live++;
@@ -594,8 +594,8 @@ s32 func_8017D044( btlCtx_t *ctx, btlEffect_t *rec )
     // EU (cdk) keeps 0x50 below model and obj (make eucheck: mixed; the rest of the US gap is
     // 2.7.2's own): one view, the type of model->unk_4. R36: declared, unused
     view_t           view;
-    UnkModel_800789BC       *model;
-    UnkObj_800A17F0         *obj;
+    btlModel_t              *model;
+    btlAnimObj_t            *obj;
     btlEffectEntry_t *entry;
     btlMove_t        *move;
     s32                     i;
@@ -609,19 +609,19 @@ s32 func_8017D044( btlCtx_t *ctx, btlEffect_t *rec )
             if ( entry->flags & 0x1 ) {
                 if ( func_800A1778( entry, &model, &obj ) ) {
                     func_80078A7C( entry->unk_2, entry->unk_1 );
-                    model->unk_1 |= 0x1;
+                    model->flags |= 0x1;
                     move = &entry->move;
-                    Btl_PlaceView( move, &model->unk_4 );
-                    model->unk_4.scale.vx = model->unk_4.scale.vy = model->unk_4.scale.vz =
+                    Btl_PlaceView( move, &model->view );
+                    model->view.scale.vx = model->view.scale.vy = model->view.scale.vz =
                         D_8017D470 ? 0x6000 : 0x4000;
-                    model->unk_4.rot.vx = model->unk_4.rot.vy = model->unk_4.rot.vz =
+                    model->view.rot.vx = model->view.rot.vy = model->view.rot.vz =
                         rand() & 0xFFF;
-                    model->unk_1 |= 0x8;
+                    model->flags |= 0x8;
                     model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 4;
                 } else {
                     move = &entry->move;
-                    Btl_PlaceView( move, &obj->unk_4 );
-                    obj->unk_50.unk_20.vx = obj->unk_50.unk_20.vy = 0;
+                    Btl_PlaceView( move, &obj->view );
+                    obj->anim.scale.vx = obj->anim.scale.vy = 0;
                 }
             }
         }
@@ -640,12 +640,12 @@ s32 func_8017D044( btlCtx_t *ctx, btlEffect_t *rec )
                     if ( func_800A1778( entry, &model, &obj ) ) {
                         move = &entry->move;
                         Btl_StepMove( move );
-                        Btl_PlaceView( move, &model->unk_4 );
-                        model->unk_4.rot.vx += 0x80;
-                        model->unk_4.rot.vy += 0x80;
-                        model->unk_4.rot.vz += 0x80;
+                        Btl_PlaceView( move, &model->view );
+                        model->view.rot.vx += 0x80;
+                        model->view.rot.vy += 0x80;
+                        model->view.rot.vz += 0x80;
                         if ( move->left != 0 ) {
-                            model->unk_1 |= 0x8;
+                            model->flags |= 0x8;
                             live++;
                             if ( model->unk_6C[0] ) {
                                 model->unk_6C[0] += 4;
@@ -661,21 +661,21 @@ s32 func_8017D044( btlCtx_t *ctx, btlEffect_t *rec )
                             }
                         } else {
                             entry->flags &= ~0x1;
-                            model->unk_0 = 0;
+                            model->used = 0;
                         }
                     } else {
                         move = &entry->move;
                         Btl_StepMove( move );
-                        Btl_PlaceView( move, &obj->unk_4 );
-                        if ( obj->unk_50.unk_20.vx < 0x1000 ) {
-                            obj->unk_50.unk_20.vx += 0x200;
-                            obj->unk_50.unk_20.vy += 0x200;
+                        Btl_PlaceView( move, &obj->view );
+                        if ( obj->anim.scale.vx < 0x1000 ) {
+                            obj->anim.scale.vx += 0x200;
+                            obj->anim.scale.vy += 0x200;
                         }
                         if ( move->left != 0 ) {
                             live++;
                         } else {
                             entry->flags &= ~0x1;
-                            obj->unk_0 = 0;
+                            obj->flags = 0;
                         }
                     }
                 }

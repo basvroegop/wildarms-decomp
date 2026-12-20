@@ -17,10 +17,10 @@ extern CVECTOR              D_8017D8E4[8];  // model colours, one picked at rand
 extern u8                   D_8017D904;     // set by func_8017C01C when the command kind is over
                                             // 20; its object's extent is open
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 void func_8017C424( btlCtx_t *ctx );
-void func_8017C490( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C39C( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+void func_8017C490( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C39C( btlCtx_t *ctx, btlObj_t *obj );
 s32  func_8017D360( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     VECTOR *pos );
 void func_8017D0C0( btlCtx_t *ctx, VECTOR *pos );

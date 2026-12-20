@@ -52,7 +52,7 @@ u8  D_800D2F48;
 u8  D_800D2F50;
 u8  D_800D2F70;
 u8  D_800D2E9C;
-s16 D_800D2E68;
+s16 partySize;
 RECT D_800D2CA0;
 
 /*
@@ -196,7 +196,7 @@ void func_80024C40( s32 flag )
             Fld_RedrawWindows( &fldLayers[1] );
         }
         func_80063B00( D_800D2D18 );
-        for ( i = 0; i < D_800D2E68; i++ ) {
+        for ( i = 0; i < partySize; i++ ) {
             if ( gameState.chars[gameState.party.ids[i]].hp <= 0 ) {
                 gameState.chars[gameState.party.ids[i]].hp = 1;
             }

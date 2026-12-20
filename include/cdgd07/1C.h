@@ -17,12 +17,12 @@ extern u8                   D_8017D268;     // set by func_8017C01C when the com
                                             // below 21
 extern s32                  D_8017D27C;     // frames since func_8017C01C's effect cue
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-void func_8017C5BC( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C578( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C680( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C620( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C6C4( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+void func_8017C5BC( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C578( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C680( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C620( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C6C4( btlCtx_t *ctx, btlObj_t *obj );
 s32  func_8017C728( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_8017CA78( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_8017C978( btlCtx_t *ctx, VECTOR *pos );

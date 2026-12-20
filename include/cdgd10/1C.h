@@ -20,10 +20,10 @@ extern u8                   D_8017DAAC;     // set once func_8017C01C started it
 extern s32                  D_8017DAB0[3];  // func_8017D16C's colour (func_80088870): r, g
                                             // and b, 0x1000 up by 0x80 a frame to 0x4000
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-void func_8017C4A4( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C604( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C598( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+void func_8017C4A4( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C604( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C598( btlCtx_t *ctx, btlObj_t *obj );
 void func_8017C528( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_8017D044( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     VECTOR *pos );

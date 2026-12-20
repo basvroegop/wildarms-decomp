@@ -3,19 +3,19 @@
 #include "common.h"
 #include "main/main.h"
 
-s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
+s16 partySize;                      /* .sbss common: this unit reaches it through $gp */
 
 /*
 ================
 func_8008E14C
 ================
 */
-s32 func_8008E14C( UnkObj_8008E14C *obj, btlUnit_t *unit )
+s32 func_8008E14C( btlObj_t *obj, btlUnit_t *unit )
 {
     u8 *table = func_800818DC( unit );
     s32 ret = 0;
 
-    if ( obj->unk_A38.unk_14 == table[func_80081BA0( unit )] || ( obj->unk_A38.unk_C & 0x1 ) ) {
+    if ( obj->anim.frame == table[func_80081BA0( unit )] || ( obj->anim.flags & 0x1 ) ) {
         ret = 1;
     }
     return ret;
@@ -26,13 +26,13 @@ s32 func_8008E14C( UnkObj_8008E14C *obj, btlUnit_t *unit )
 func_8008E1CC
 ================
 */
-s32 func_8008E1CC( UnkObj_8008E14C *obj, btlUnit_t *unit )
+s32 func_8008E1CC( btlObj_t *obj, btlUnit_t *unit )
 {
     u8 *table = func_800818DC( unit );
     s32 ret = 0;
 
-    if ( obj->unk_A38.unk_14 == table[func_80081BA0( unit )] || obj->unk_A38.unk_14 == 0
-         || ( obj->unk_A38.unk_C & 0x1 ) ) {
+    if ( obj->anim.frame == table[func_80081BA0( unit )] || obj->anim.frame == 0
+         || ( obj->anim.flags & 0x1 ) ) {
         ret = 1;
     }
     return ret;
@@ -45,7 +45,7 @@ func_8008E25C
 Steps unit->unk_18D through the states of one command, by the kind func_80081A90 returns
 ================
 */
-s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
+s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                    btlActFn_t act, btlActFn_t actAll, btlSlotFn_t slotFn,
                    s32 flags )
 {
@@ -138,7 +138,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
             }
             break;
         case 7:
-            if ( obj->unk_A38.unk_C & 0x1 ) {
+            if ( obj->anim.flags & 0x1 ) {
                 unit->step++;
                 if ( unit->cmd->targetGroup == 4 && func_800705D0( ctx->states.bits, 0 )
                      && func_800705D0( target->stateBits, 8 ) ) {
@@ -231,7 +231,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
             unit->step++;
             break;
         case 7:
-            if ( obj->unk_A38.unk_C & 0x1 ) {
+            if ( obj->anim.flags & 0x1 ) {
                 unit->step++;
                 func_80079324( ctx, 2 );
                 if ( unit->cmd->targetGroup == 4 && func_800705D0( ctx->states.bits, 0 )
@@ -342,7 +342,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
             unit->step++;
             break;
         case 5:
-            if ( obj->unk_A38.unk_C & 0x1 ) {
+            if ( obj->anim.flags & 0x1 ) {
                 unit->step++;
                 func_80079324( ctx, 2 );
                 if ( unit->cmd->targetGroup == 4 && func_800705D0( ctx->states.bits, 0 ) ) {
@@ -383,7 +383,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj,
 func_8008EE10
 ================
 */
-s32 func_8008EE10( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008EE10( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     UnkEntry_800C9A64 *entry = &D_800C9A64[*D_8001BB48[unit->cmd->action]];
 
@@ -395,7 +395,7 @@ s32 func_8008EE10( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
 func_8008EE90
 ================
 */
-s32 func_8008EE90( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008EE90( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     return func_8008E25C( ctx, unit, obj, NULL, NULL, NULL, 0 );
 }
@@ -405,7 +405,7 @@ s32 func_8008EE90( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
 func_8008EEBC
 ================
 */
-s32 func_8008EEBC( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008EEBC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
         func_800641E0( 0x180000 );
@@ -418,7 +418,7 @@ s32 func_8008EEBC( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
 func_8008EF38
 ================
 */
-s32 func_8008EF38( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all )
+s32 func_8008EF38( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -427,8 +427,8 @@ s32 func_8008EF38( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
     case 0:
         unit->step++;
         if ( all ) {
-            for ( i = 0; i < D_800D2E68; i++ ) {
-                func_8017C290( ctx, &ctx->party->unit[D_80134BD8.ids[i]] );
+            for ( i = 0; i < partySize; i++ ) {
+                func_8017C290( ctx, &ctx->party->unit[partyList.ids[i]] );
             }
         } else {
             func_8017C290( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
@@ -449,7 +449,7 @@ s32 func_8008EF38( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
 func_8008F070
 ================
 */
-s32 func_8008F070( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all )
+s32 func_8008F070( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -458,8 +458,8 @@ s32 func_8008F070( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
     case 0:
         unit->step++;
         if ( all ) {
-            for ( i = 0; i < D_800D2E68; i++ ) {
-                func_8017C2B4( ctx, &ctx->party->unit[D_80134BD8.ids[i]] );
+            for ( i = 0; i < partySize; i++ ) {
+                func_8017C2B4( ctx, &ctx->party->unit[partyList.ids[i]] );
             }
         } else {
             func_8017C2B4( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
@@ -480,7 +480,7 @@ s32 func_8008F070( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
 func_8008F1A8
 ================
 */
-s32 func_8008F1A8( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all )
+s32 func_8008F1A8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -489,8 +489,8 @@ s32 func_8008F1A8( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
     case 0:
         unit->step++;
         if ( all ) {
-            for ( i = 0; i < D_800D2E68; i++ ) {
-                func_8017C2D8( ctx, &ctx->party->unit[D_80134BD8.ids[i]] );
+            for ( i = 0; i < partySize; i++ ) {
+                func_8017C2D8( ctx, &ctx->party->unit[partyList.ids[i]] );
             }
         } else {
             func_8017C2D8( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
@@ -511,7 +511,7 @@ s32 func_8008F1A8( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
 func_8008F2E0
 ================
 */
-s32 func_8008F2E0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all )
+s32 func_8008F2E0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -520,8 +520,8 @@ s32 func_8008F2E0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
     case 0:
         unit->step++;
         if ( all ) {
-            for ( i = 0; i < D_800D2E68; i++ ) {
-                func_8017C2FC( ctx, &ctx->party->unit[D_80134BD8.ids[i]] );
+            for ( i = 0; i < partySize; i++ ) {
+                func_8017C2FC( ctx, &ctx->party->unit[partyList.ids[i]] );
             }
         } else {
             func_8017C2FC( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
@@ -542,7 +542,7 @@ s32 func_8008F2E0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
 func_8008F418
 ================
 */
-s32 func_8008F418( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all )
+s32 func_8008F418( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -551,8 +551,8 @@ s32 func_8008F418( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
     case 0:
         unit->step++;
         if ( all ) {
-            for ( i = 0; i < D_800D2E68; i++ ) {
-                func_8017C474( ctx, &ctx->party->unit[D_80134BD8.ids[i]] );
+            for ( i = 0; i < partySize; i++ ) {
+                func_8017C474( ctx, &ctx->party->unit[partyList.ids[i]] );
             }
         } else {
             func_8017C474( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
@@ -573,7 +573,7 @@ s32 func_8008F418( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
 func_8008F550
 ================
 */
-s32 func_8008F550( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all )
+s32 func_8008F550( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -582,8 +582,8 @@ s32 func_8008F550( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
     case 0:
         unit->step++;
         if ( all ) {
-            for ( i = 0; i < D_800D2E68; i++ ) {
-                func_8017C494( ctx, &ctx->party->unit[D_80134BD8.ids[i]] );
+            for ( i = 0; i < partySize; i++ ) {
+                func_8017C494( ctx, &ctx->party->unit[partyList.ids[i]] );
             }
         } else {
             func_8017C494( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
@@ -604,7 +604,7 @@ s32 func_8008F550( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
 func_8008F688
 ================
 */
-s32 func_8008F688( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all )
+s32 func_8008F688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -613,8 +613,8 @@ s32 func_8008F688( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
     case 0:
         unit->step++;
         if ( all ) {
-            for ( i = 0; i < D_800D2E68; i++ ) {
-                func_8017C5FC( ctx, &ctx->party->unit[D_80134BD8.ids[i]],
+            for ( i = 0; i < partySize; i++ ) {
+                func_8017C5FC( ctx, &ctx->party->unit[partyList.ids[i]],
                                unit->cmd->action );
             }
         } else {
@@ -637,7 +637,7 @@ s32 func_8008F688( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
 func_8008F7D4
 ================
 */
-s32 func_8008F7D4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all )
+s32 func_8008F7D4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -646,8 +646,8 @@ s32 func_8008F7D4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
     case 0:
         unit->step++;
         if ( unit->cmd->targetSlot == -1 ) {
-            for ( i = 0; i < D_800D2E68; i++ ) {
-                func_8017C628( ctx, &ctx->party->unit[D_80134BD8.ids[i]],
+            for ( i = 0; i < partySize; i++ ) {
+                func_8017C628( ctx, &ctx->party->unit[partyList.ids[i]],
                                unit->cmd->action );
             }
         } else {
@@ -670,7 +670,7 @@ s32 func_8008F7D4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all
 func_8008F924
 ================
 */
-s32 func_8008F924( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj, s32 all )
+s32 func_8008F924( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
 

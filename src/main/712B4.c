@@ -92,9 +92,9 @@ func_800820D4
 Runs func_8006D880 when obj->unk_A38.unk_17 is 4 and func_8006F804 agrees, and starts the next step
 ================
 */
-s32 func_800820D4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_800820D4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    if ( obj->unk_A38.unk_17 == 4 && func_8006F804( ctx, ctx->group, ctx->slot ) ) {
+    if ( obj->anim.next == 4 && func_8006F804( ctx, ctx->group, ctx->slot ) ) {
         func_8006D880( ctx, ctx->slot );
     }
     unit->step = 0;
@@ -111,7 +111,7 @@ waits once more for a command of kind 3 with unk_100 0x440. Step 2: waits for D_
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80082140( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80082140( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     switch ( unit->step ) {
     case 0:
@@ -153,7 +153,7 @@ kind 2 or func_8017C170 for kind 3. Step 3 waits for that, step 4 ends the comma
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlMove_t    move;
     btlGroup_t          *group;
@@ -175,7 +175,7 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
             func_8007F4C0( ctx, unit, &move );
         }
         // RULE-EXCEPTION: R25, no declaration in scope (5BA18.h): the result is stored as an int
-        obj->unk_0.rot.vy = func_8006C6A0( unit->move.pos.vz, unit->move.pos.vx,
+        obj->view.rot.vy = func_8006C6A0( unit->move.pos.vz, unit->move.pos.vx,
                                              move.pos.vz, move.pos.vx );
         unit->move.from = unit->move.pos;
         unit->move.to = move.pos;
@@ -218,7 +218,7 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         if ( D_800D2AA0 > 0 ) {
             func_80071864( (s32)ctx, ctx->slot, unit->unk_F9 - 1, 1 );
         }
-        if ( D_80104C88.unk_0 == 0 && ( obj->unk_A38.unk_C & 0x1 ) ) {
+        if ( D_80104C88.unk_0 == 0 && ( obj->anim.flags & 0x1 ) ) {
             unit->step++;
             if ( D_800D2AA0 > 0 ) {
                 func_80071864( (s32)ctx, ctx->slot, unit->unk_F9 - 1, 2 );
@@ -324,7 +324,7 @@ hits the target at its second and ends with the move; then waits for bit 0x1 of 
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // invented names: per slot, the frames of obj->unk_A38.unk_14 to start, hit and end at, and
     // the id for func_800641E0 (515FC, the sound unit)
@@ -355,7 +355,7 @@ s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         }
         break;
     case 1:
-        if ( obj->unk_A38.unk_14 == D_800D2AA4[0] ) {
+        if ( obj->anim.frame == D_800D2AA4[0] ) {
             unit->step++;
             unit->move.left = unit->move.frames = ( D_800D2AA4[2] - D_800D2AA4[0] ) * 3 / 2;
             if ( !( unit->flags & 0x2 ) ) {
@@ -370,7 +370,7 @@ s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         break;
     case 2:
         Btl_StepMove( &unit->move );
-        if ( obj->unk_A38.unk_14 == D_800D2AA4[1] ) {
+        if ( obj->anim.frame == D_800D2AA4[1] ) {
             unit->step++;
             if ( unit->flags & 0x2 ) {
                 break;
@@ -399,7 +399,7 @@ s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         }
         break;
     case 4:
-        if ( obj->unk_A38.unk_C & 0x1 ) {
+        if ( obj->anim.flags & 0x1 ) {
             unit->flags &= ~0x2;
             func_800808A8( unit, 2 );
             unit->step = 0;
@@ -418,7 +418,7 @@ Gfx_ResetViewTurn, Gfx_TurnView, func_8006D880 and the next step
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80082DE0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80082DE0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
         unit->step++;
@@ -430,8 +430,8 @@ s32 func_80082DE0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         unit->move.left = 4;
         unit->move.ease = 0;
     } else if ( !Btl_StepMove( &unit->move ) ) {
-        Gfx_ResetViewTurn( &obj->unk_0 );
-        Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
+        Gfx_ResetViewTurn( &obj->view );
+        Gfx_TurnView( &obj->view, 0, 0x800, 0 );
         func_8006D880( ctx, ctx->slot );
         unit->step = 0;
         unit->handler = 0;
@@ -448,7 +448,7 @@ result is added to unk_C (at most unk_10)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 flag;
 
@@ -519,7 +519,7 @@ handler is 0 with flag 0x8, else 7
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type, as func_80083C74)
-s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // EU (cdk) keeps the same 0x40 (make eucheck: source); one move, as func_80083C74's.
     // R36: declared, unused
@@ -556,7 +556,7 @@ s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
                 func_800A2E04( ctx, unit );
             }
         }
-    } else if ( obj->unk_A38.unk_C & 0x1 ) {
+    } else if ( obj->anim.flags & 0x1 ) {
         if ( unit->flags & 0x8 ) {
             unit->step = 0;
             unit->handler = 0;
@@ -577,7 +577,7 @@ frames by func_80080F94
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_800832AC( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_800832AC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlGroup_t *group;
 
@@ -613,7 +613,7 @@ Btl_SetMovePos) and the command ends. Next step the counter command becomes kind
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_800833C8( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_800833C8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlGroup_t *group;
 
@@ -661,7 +661,7 @@ Otherwise as func_80086408 (74684): off in 4 frames, back when the target reache
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlGroup_t *group;
     btlGroup_t *party;
@@ -698,7 +698,7 @@ s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         unit->move.to.vy = 0;
         unit->move.to.vx -= 0x2800;
         unit->move.to.vz -= 0x2800;
-        Gfx_TurnView( &obj->unk_0, 0, 0x200, 0 );
+        Gfx_TurnView( &obj->view, 0, 0x200, 0 );
         unit->move.frames = 4;
         unit->move.left = 4;
         func_800808A8( unit, 7 );
@@ -708,7 +708,7 @@ s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
             unit->unk_154 = -1;
             func_8007DDBC( 6, ctx->group, ctx->slot );
             unit->move.pos = unit->move.from;
-            Gfx_TurnView( &obj->unk_0, 0, -0x200, 0 );
+            Gfx_TurnView( &obj->view, 0, -0x200, 0 );
             unit->handler = 9;
             unit->step = 0;
             unit->flags &= ~0x20;
@@ -729,7 +729,7 @@ func_80079BF8 run. Steps 1 and 2 wait for the animation and D_80104C88, then end
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     switch ( unit->step ) {
     case 0:
@@ -772,7 +772,7 @@ s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         break;
     case 1:
     case 2:
-        if ( ( obj->unk_A38.unk_C & 0x1 ) && D_80104C88.unk_0 == 0 ) {
+        if ( ( obj->anim.flags & 0x1 ) && D_80104C88.unk_0 == 0 ) {
             if ( unit->step == 1 ) {
                 func_80082084( ctx, unit );
             }
@@ -835,7 +835,7 @@ frames[0] (func_800A2C08 or func_800A2BBC) and func_800817D4
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // decision B2: func_80085324 (74684) uses it at sp+0x18, the same slot among its locals
     btlMove_t    move;       // R36: declared, unused
@@ -972,7 +972,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
             break;
         case 1:
             func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
-            if ( obj->unk_A38.unk_14 == frames[0] ) {
+            if ( obj->anim.frame == frames[0] ) {
                 unit->step++;
                 if ( D_800173E4[unit->cmd->action].unk_D ) {
                     func_800A2C08( ctx, unit );
@@ -982,7 +982,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
             }
             break;
         case 2:
-            if ( D_800D3034 <= 0 && ( obj->unk_A38.unk_C & 0x1 ) ) {
+            if ( D_800D3034 <= 0 && ( obj->anim.flags & 0x1 ) ) {
                 D_800D3034 = 0;
                 if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
                     id = func_800705D0( unit->stateBits, 41 ) ? 0x36 : unit->cmd->action;
@@ -1033,7 +1033,7 @@ handler 21, back to handler 0
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_8008457C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_8008457C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // decision Q: 17 effect entries; EU (cdk) keeps the same 0x440 (make eucheck: source)
     btlEffectEntry_t entries[17];           // R36: declared, unused
@@ -1066,8 +1066,8 @@ s32 func_8008457C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         break;
     }
     if ( done ) {
-        Gfx_ResetViewTurn( &obj->unk_0 );
-        Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
+        Gfx_ResetViewTurn( &obj->view );
+        Gfx_TurnView( &obj->view, 0, 0x800, 0 );
         func_8006DCA0( ctx, unit->objId, 0, 0 );
         if ( unit->flags & 0x40 ) {
             unit->flags &= ~0x40;
@@ -1098,7 +1098,7 @@ without bit 10) and step 15
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // step 0 is the end of func_80085324's step 0 (a move set up in move), with the unit's own
     // place as the target
@@ -1130,7 +1130,7 @@ s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         func_800A2C5C( ctx, unit, unit->cmd->action );
         break;
     case 2:
-        if ( D_80104C88.unk_0 == 0 && D_800D3034 <= 0 && ( obj->unk_A38.unk_C & 0x1 ) ) {
+        if ( D_80104C88.unk_0 == 0 && D_800D3034 <= 0 && ( obj->anim.flags & 0x1 ) ) {
             D_800D3034 = 0;
             func_80071740( (s32)ctx, 5, unit->cmd->action, 2 );
             func_8006DA24( ctx, ctx->slot );
@@ -1156,7 +1156,7 @@ func_8007C504, then the next step unless the command is of kind 3
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80084A00( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80084A00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( func_8008FCF8( ctx, unit, obj ) ) {
         func_80047E08( ctx, unit );
@@ -1183,13 +1183,13 @@ command with the side view turned off (gameSettings.unk_1 to D_800D2878)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    UnkObj_8008E14C     *rec;
+    btlObj_t            *rec;
     UnkEntry_8001DA30   *e;
-    UnkTex_8006C95C     *tex;
+    btlMesh_t           *tex;
 
-    rec = &D_800D2C3C[11];
+    rec = &btlObjs[11];
     switch ( unit->step ) {
     case 0:
         unit->step++;
@@ -1224,23 +1224,23 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
         break;
     case 4:
         unit->step++;
-        tex = &rec->unk_5C;
-        tex->unk_0 = (u8 *)func_8006760C( 6, D_800C9564.unk_8[0] );
-        tex->unk_8 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_4;
-        tex->unk_4 = tex->unk_0 + ( (UnkTexFile_80097728 *)tex->unk_0 )->unk_8;
+        tex = &rec->mesh;
+        tex->data = (u8 *)func_8006760C( 6, D_800C9564.unk_8[0] );
+        tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
+        tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
         func_8006C95C( tex, D_800C9564.unk_0, D_800C9564.unk_2, D_800C9564.unk_4, D_800C9564.unk_6, 1 );
-        rec->unk_88 = func_8006760C( 6, D_800C9564.unk_8[1] );
-        rec->unk_A38.unk_17 = 0;
-        rec->unk_A38.unk_18 = 0xFF;
-        rec->unk_A55 &= ~0x1;
-        rec->unk_A38.unk_19 = D_800C9564.unk_8[3];
-        rec->unk_A38.unk_C = 0;
+        rec->normals = func_8006760C( 6, D_800C9564.unk_8[1] );
+        rec->anim.next = 0;
+        rec->anim.loaded = 0xFF;
+        rec->shadow &= ~0x1;
+        rec->anim.unk_19 = D_800C9564.unk_8[3];
+        rec->anim.flags = 0;
         func_80075704( 11, ctx );
-        func_8006CE70( &rec->unk_0 );
-        rec->unk_4C.vx = 0;
-        rec->unk_4C.vy = 0;
-        rec->unk_4C.vz = 0;
-        Gfx_TurnView( &rec->unk_0, 0, 0x800, 0 );
+        func_8006CE70( &rec->view );
+        rec->anchor.vx = 0;
+        rec->anchor.vy = 0;
+        rec->anchor.vz = 0;
+        Gfx_TurnView( &rec->view, 0, 0x800, 0 );
         break;
     case 5:
         unit->handler = 18;
@@ -1261,23 +1261,23 @@ of unk_A38.unk_C); once done: func_8006D258, the textures of records 0..2, a fad
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     UnkTexPos_80084DD4  pos = { 0x340, 0, 0, 0x1E8, { 0, 1, 2, 3 } };
-    UnkObj_8008E14C     *rec;
+    btlObj_t            *rec;
     s32                 done;
     s32                 i;
     s32                 add;
 
-    rec = &D_800D2C3C[11];
+    rec = &btlObjs[11];
     if ( unit->step < 100 ) {
         if ( unit->step == 0 ) {
             D_800D2AA8 = 0;
             done = func_8008FDC0( ctx, unit, rec );
-        } else if ( rec->unk_A38.unk_14 == D_800D2AA8 && !( rec->unk_A38.unk_C & 0x1 ) ) {
+        } else if ( rec->anim.frame == D_800D2AA8 && !( rec->anim.flags & 0x1 ) ) {
             done = 0;
         } else {
-            D_800D2AA8 = rec->unk_A38.unk_14;
+            D_800D2AA8 = rec->anim.frame;
             done = func_8008FDC0( ctx, unit, rec );
         }
         if ( done ) {
@@ -1301,7 +1301,7 @@ s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
     case 102:
         unit->step++;
         for ( i = 0; i < 3; i++ ) {
-            func_8006C95C( &D_800D2C3C[i].unk_5C, pos.unk_0, pos.unk_2, pos.unk_4, pos.unk_6, 0 );
+            func_8006C95C( &btlObjs[i].mesh, pos.unk_0, pos.unk_2, pos.unk_4, pos.unk_6, 0 );
             pos.unk_6++;
             pos.unk_0 += 0x40;
             add = D_800C9570[i];
@@ -1357,7 +1357,7 @@ Moves unit to the party unit unk_12E in 2 frames, then takes over its unk_12C, u
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80085138( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80085138( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlUnit_t *target;
 
@@ -1388,7 +1388,7 @@ unit->unk_158 and starts the next step
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80085238( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80085238( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( D_800D3034 <= 0 ) {
         func_8006D880( ctx, ctx->slot );
@@ -1404,7 +1404,7 @@ func_80085288
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80085288( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj )
+s32 func_80085288( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
         unit->step++;

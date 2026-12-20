@@ -35,13 +35,13 @@ typedef struct {
 // declaration: 6824C uses its result without sign-extending it, as an undeclared (int) call
 s16  func_8006C7B8( s32 z0, s32 x0, s32 z1, s32 x1 );  // minus func_8006C6A0
 void func_8006C638( s32 mode );     // DrawSync, then D_800D3024 = mode
-void func_8006C864( UnkTmd_800789BC *tmd, u_short x, u_long y, u_short cx, u_short cy );
+void func_8006C864( btlTmd_t *tmd, u_short x, u_long y, u_short cx, u_short cy );
 void func_8006CDCC( u_long *ot, u_long *end );     // skips the empty entries of a reverse OT
-void func_8006C95C( UnkTex_8006C95C *tex, s32 tx, s32 ty, s32 cx, s32 cy, s32 tp );
-void func_8006CBB8( UnkTex_8006C95C *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp );
+void func_8006C95C( btlMesh_t *tex, s32 tx, s32 ty, s32 cx, s32 cy, s32 tp );
+void func_8006CBB8( btlMesh_t *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp );
 void func_8006CE70( view_t *view );          // zero rotation and translation, unit scale
 void Btl_ClearMove( btlMove_t *move );
-void func_8006CED0( UnkObj_8008E14C *obj, btlUnit_t *unit );           // unk_4C.. = unk_168
+void func_8006CED0( btlObj_t *obj, btlUnit_t *unit );                  // unk_4C.. = unk_168
 void Btl_AddPos( VECTOR *pos, VECTOR *add );     // pos += add << 8
 void Btl_PlaceView( btlMove_t *move, view_t *view );   // translation = pos / 256
 s32  Btl_SetMovePos( btlMove_t *move, VECTOR *pos );   // move->pos = pos << 8; implicit int
@@ -120,15 +120,15 @@ void func_8007171C( s32 i, u8 arg1 );
 s32  func_80071740( s32 arg0, s32 kind, s32 idx, s32 mode );
 s32  func_80071864( s32 arg0, s32 arg1, s32 arg2, s32 arg3 );
 void func_800718C8( btlCtx_t *ctx, s32 arg1, s16 arg2 );
-void func_800718E0( UnkObj_800A17F0 *obj, s32 arg1 );
-s32  func_800718F0( UnkObj_800A17F0 *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4, s32 scale );
+void func_800718E0( btlAnimObj_t *obj, s32 arg1 );
+s32  func_800718F0( btlAnimObj_t *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4, s32 scale );
 void func_8007188C( btlCtx_t *ctx, btlUnit_t *unit );
 void func_8007197C( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unk_178
 void func_800719E8( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unk_168
 void func_80071A54( void );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads only the unit (arg0), nine callers
 // (33EE8, 6824C, 6C9EC) pass the unit alone and 62670 passes (unit, group); no one prototype fits
-UnkObj_8008E14C *func_80071AAC();
+btlObj_t *func_80071AAC();
 s32  func_80071AE8( btlUnit_t *unit );             // unk_104 << 8
 s32  func_80071AF4( btlUnit_t *unit );             // unk_106 << 8
 s32  func_80071B00( btlUnit_t *unit );             // unk_108
@@ -165,7 +165,7 @@ btlUnit_t *func_80072D1C( btlCtx_t *ctx, s16 group, s16 *slot );
 s32  func_80072E98( btlCtx_t *ctx, btlUnit_t *unit );
 s16  func_80073064( btlUnit_t *unit, s16 bit );
 s32  func_800730C0( btlCtx_t *ctx );
-s32  func_80073150( btlCtx_t *ctx );            // battle state handler 0 (6491C's D_800C8FD0)
+s32  func_80073150( btlCtx_t *ctx );            // battle state handler 0 (6491C's btlStateHandlers)
 // func_80071184: ctx->unk_6EE4's unk_78 = unk_98, unk_B8 = unk_BC
 void func_80071184( btlCtx_t *ctx );
 void func_8007001C( btlCtx_t *ctx, btlUnit_t *unit );

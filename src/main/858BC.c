@@ -7,7 +7,7 @@
 #include <rand.h>
 #include <libgs.h>
 
-s16 D_800D2E68;                     /* .sbss commons: this unit reaches them through $gp */
+s16 partySize;                      /* .sbss commons: this unit reaches them through $gp */
 UnkTmdConv_80097728 *D_800D2F84;
 
 // this unit's .sdata
@@ -65,8 +65,8 @@ s32 func_80096504( menuWindow_t *win )
     cursor = -1;
     result = 0;
     changed = 0;
-    id = D_80134BD8.ids[menuState->slot];
-    unit = &D_800D2DB8->party->unit[id];
+    id = partyList.ids[menuState->slot];
+    unit = &btlCtx->party->unit[id];
     win->panel.rect.x = 88;
     unit->unk_FB = ( win->cursor[0] + 1 ) * 25;
     D_800D2CB4 &= ~0x2;
@@ -198,8 +198,8 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
     // EU (cdk) keeps the same 8 bytes below clut (make eucheck: source); RECT is the window
     // frame's placement type (unkWindowFrame_t.unk_8). R36: declared, unused
     RECT                rect;
-    btlCtx_t            *ctx = D_800D2DB8;
-    s32                 id = D_80134BD8.ids[menuState->slot];
+    btlCtx_t            *ctx = btlCtx;
+    s32                 id = partyList.ids[menuState->slot];
     s32                 clut[4] = { 8, 1, 6, 6 };
     // func_80096504 sets ch the same way and reads its tool (decision O); EU (cdk) forms cmds
     // from this base + 0x400 and is exact with it only (make eucheck). R36: dead here
@@ -403,7 +403,7 @@ and the offsets of its vertices
 void func_80096FA4( s32 code )
 {
     UnkTmdF3_80096FA4   *src = (UnkTmdF3_80096FA4 *)D_800D2F84->unk_18;
-    UnkTexF3_8006C95C   *rec = (UnkTexF3_8006C95C *)D_800D2F84->unk_34;
+    btlMeshF3_t         *rec = (btlMeshF3_t *)D_800D2F84->unk_34;
 
     rec->unk_0[0].tag = 4 << 24;
     rec->unk_0[0].code = code;
@@ -415,7 +415,7 @@ void func_80096FA4( s32 code )
     rec->unk_28[1] = D_800D2F84->unk_22 + src->v1 * 8;
     rec->unk_28[2] = D_800D2F84->unk_22 + src->v2 * 8;
     D_800D2F84->unk_18 += sizeof( UnkTmdF3_80096FA4 );
-    D_800D2F84->unk_34 += sizeof( UnkTexF3_8006C95C );
+    D_800D2F84->unk_34 += sizeof( btlMeshF3_t );
 }
 
 /*
@@ -430,7 +430,7 @@ leaves the record's vertex offsets unwritten
 void func_8009706C( s32 code )
 {
     UnkTmdTF3_8009706C  *src = (UnkTmdTF3_8009706C *)D_800D2F84->unk_18;
-    UnkTexFT3_8006C95C  *rec = (UnkTexFT3_8006C95C *)D_800D2F84->unk_34;
+    btlMeshFT3_t        *rec = (btlMeshFT3_t *)D_800D2F84->unk_34;
     u16                 tpage;
     u16                 clut;
 
@@ -449,7 +449,7 @@ void func_8009706C( s32 code )
     setRGB0( &rec->unk_0[0], 0x80, 0x80, 0x80 );
     setRGB0( &rec->unk_0[1], 0x80, 0x80, 0x80 );
     D_800D2F84->unk_18 += sizeof( UnkTmdTF3_8009706C );
-    D_800D2F84->unk_34 += sizeof( UnkTexFT3_8006C95C );
+    D_800D2F84->unk_34 += sizeof( btlMeshFT3_t );
 }
 
 /*
@@ -463,7 +463,7 @@ and the offsets of its vertices
 void func_800971C8( s32 code )
 {
     UnkTmdG3_800971C8   *src = (UnkTmdG3_800971C8 *)D_800D2F84->unk_18;
-    UnkTexG3_8006C95C   *rec = (UnkTexG3_8006C95C *)D_800D2F84->unk_34;
+    btlMeshG3_t         *rec = (btlMeshG3_t *)D_800D2F84->unk_34;
 
     rec->unk_0[0].tag = 6 << 24;
     rec->unk_0[0].code = code;
@@ -479,7 +479,7 @@ void func_800971C8( s32 code )
     rec->unk_38[1] = D_800D2F84->unk_22 + src->v1 * 8;
     rec->unk_38[2] = D_800D2F84->unk_22 + src->v2 * 8;
     D_800D2F84->unk_18 += sizeof( UnkTmdG3_800971C8 );
-    D_800D2F84->unk_34 += sizeof( UnkTexG3_8006C95C );
+    D_800D2F84->unk_34 += sizeof( btlMeshG3_t );
 }
 
 /*
@@ -494,7 +494,7 @@ offsets of its vertices
 void func_80097320( s32 code )
 {
     UnkTmdTG3_80097320  *src = (UnkTmdTG3_80097320 *)D_800D2F84->unk_18;
-    UnkTexGT3_8006C95C  *rec = (UnkTexGT3_8006C95C *)D_800D2F84->unk_34;
+    btlMeshGT3_t        *rec = (btlMeshGT3_t *)D_800D2F84->unk_34;
     u16                 tpage;
     u16                 clut;
 
@@ -520,7 +520,7 @@ void func_80097320( s32 code )
     rec->unk_50[1] = D_800D2F84->unk_22 + src->v1 * 8;
     rec->unk_50[2] = D_800D2F84->unk_22 + src->v2 * 8;
     D_800D2F84->unk_18 += sizeof( UnkTmdTG3_80097320 );
-    D_800D2F84->unk_34 += sizeof( UnkTexGT3_8006C95C );
+    D_800D2F84->unk_34 += sizeof( btlMeshGT3_t );
 }
 
 /*
@@ -549,9 +549,9 @@ void func_800974E4( void )
                 *D_800D2F84->unk_2C = D_800D2F84->unk_34 - D_800D2F84->unk_4;
                 D_800D2F84->unk_2C++;
                 mode = D_800D2F84->unk_1C[3];
-                D_800D2F84->unk_30 = (UnkTexHdr_8006C95C *)D_800D2F84->unk_34;
+                D_800D2F84->unk_30 = (btlMeshBlock_t *)D_800D2F84->unk_34;
                 D_800D2F84->unk_30->unk_0 = 0;
-                D_800D2F84->unk_34 += sizeof( UnkTexHdr_8006C95C );
+                D_800D2F84->unk_34 += sizeof( btlMeshBlock_t );
             }
             D_800D2F84->unk_18 += 4;
             switch ( mode & 0xFC ) {
@@ -734,8 +734,8 @@ s32 func_80097B30( u8 arg0, u8 arg1 )
     s32 id;
 
     level = 0;
-    for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.ids[i];
+    for ( i = 0; i < partySize; i++ ) {
+        id = partyList.ids[i];
         if ( id != -1 && level < gameState.chars[id].level ) {
             level = gameState.chars[id].level;
         }
@@ -843,9 +843,9 @@ s32 func_80097D48( btlCtx_t *ctx, btlUnit_t *unit )
 
     ret = 0;
     n = 0;
-    for ( i = 0; i < D_800D2E68; i++ ) {
-        if ( D_80134BD8.ids[i] != -1 ) {
-            ids[n++] = D_80134BD8.ids[i];
+    for ( i = 0; i < partySize; i++ ) {
+        if ( partyList.ids[i] != -1 ) {
+            ids[n++] = partyList.ids[i];
         }
     }
     if ( n != 1 ) {
@@ -1049,13 +1049,13 @@ void func_800982E0( btlCtx_t *ctx, btlUnit_t *unit )
             unit->cmd->targetSlot = id;
             return;
         }
-        for ( i = 0; i < D_800D2E68; i++ ) {
-            ids[i] = D_80134BD8.ids[i];
+        for ( i = 0; i < partySize; i++ ) {
+            ids[i] = partyList.ids[i];
         }
         for ( i = 0; i < 10; i++ ) {
-            func_8006C4FC( &ids[rand() % D_800D2E68], &ids[rand() % D_800D2E68] );
+            func_8006C4FC( &ids[rand() % partySize], &ids[rand() % partySize] );
         }
-        for ( i = 0; i < D_800D2E68; i++ ) {
+        for ( i = 0; i < partySize; i++ ) {
             id = ids[i];
             if ( func_8006F804( ctx, 4, id ) ) {
                 unit->cmd->targetSlot = id;
@@ -1425,7 +1425,7 @@ s32 func_80098DEC( btlUnit_t *unit )
     case 0xC7:
         break;
     case 0xBC:
-        if ( func_80072C58( D_800D2DB8 ) ) {
+        if ( func_80072C58( btlCtx ) ) {
             break;
         }
         // fall through

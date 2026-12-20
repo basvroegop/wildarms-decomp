@@ -15,11 +15,11 @@ extern s32                  D_8017D6DC[3][4];   // per loaded animation: a sound
                                                 // then up to 3 cue frames (-1 ends)
 extern u8                   D_8017D70C;     // a flag func_8017C020 sets
 
-s32  func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-void func_8017C604( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C514( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C47C( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C57C( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+s32  func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+void func_8017C604( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C514( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C47C( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C57C( btlCtx_t *ctx, btlObj_t *obj );
 s32  func_8017C668( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     VECTOR *pos );
 s32  func_8017CE30( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );

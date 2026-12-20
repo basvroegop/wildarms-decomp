@@ -16,11 +16,11 @@ extern s32                  D_8017DB4C[3][4];   // per loaded animation: a sound
 extern u8                   D_8017DB7C;     // a flag func_8017C01C sets; its object's extent
                                             // is open
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-void func_8017C444( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C4E4( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C480( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C3BC( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+void func_8017C444( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C4E4( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C480( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C3BC( btlCtx_t *ctx, btlObj_t *obj );
 s32  func_8017C528( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_8017C79C( btlCtx_t *ctx, VECTOR *pos );
 s32  func_8017CA98( btlCtx_t *ctx, s32 x, s32 y, s32 z );

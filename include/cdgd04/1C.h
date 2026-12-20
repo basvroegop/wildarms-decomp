@@ -16,14 +16,14 @@ extern s32                  D_8017D408[3][4];   // per loaded animation: a sound
 extern u8                   D_8017D438;     // a flag func_8017C01C sets
 extern u8                   D_8017D43C;     // set once func_8017C01C has started the effect
 
-void func_8017C930( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C7E8( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C6AC( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C780( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C70C( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C830( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C8B0( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+void func_8017C930( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C7E8( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C6AC( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C780( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C70C( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C830( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C8B0( btlCtx_t *ctx, btlObj_t *obj );
+s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  func_8017C974( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     VECTOR *pos, s32 dy, s32 dz );
 void func_8017CC28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,

@@ -1,4 +1,4 @@
-// 62670.h -- what 62670.c defines: the battle state handlers (listed by D_800C8FD0)
+// 62670.h -- what 62670.c defines: the battle state handlers (listed by btlStateHandlers)
 
 #ifndef MAIN_62670_H
 #define MAIN_62670_H

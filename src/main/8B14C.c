@@ -597,8 +597,8 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             case 5:
                 total = 0;
                 for ( j = 0; j < 3; j++ ) {
-                    if ( D_80134BD8.ids[j] >= 0 ) {
-                        total += gameState.chars[D_80134BD8.ids[j]].maxHp;
+                    if ( partyList.ids[j] >= 0 ) {
+                        total += gameState.chars[partyList.ids[j]].maxHp;
                     }
                 }
                 if ( func_80071C48( ctx, &group, &slot, 1 )->def->maxHp < total ) {

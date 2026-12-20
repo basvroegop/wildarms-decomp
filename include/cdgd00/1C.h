@@ -17,8 +17,8 @@ extern u8                   D_8017D600;     // set by func_8017C01C from the com
 extern VECTOR               D_8017D604;     // guess: a colour for func_80088870 (r, g, b in
                                             // vx..vz), raised by func_8017C580
 
-void func_8017C428( btlCtx_t *ctx, UnkObj_8008E14C *obj );
-void func_8017C370( btlCtx_t *ctx, UnkObj_8008E14C *obj );
+void func_8017C428( btlCtx_t *ctx, btlObj_t *obj );
+void func_8017C370( btlCtx_t *ctx, btlObj_t *obj );
 s32  func_8017CE18( btlCtx_t *ctx, VECTOR *pos );
 s32  func_8017D140( btlCtx_t *ctx, VECTOR *pos );
 s32  func_8017CEC4( btlCtx_t *ctx, VECTOR *pos );

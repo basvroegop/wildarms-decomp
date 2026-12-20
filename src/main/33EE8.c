@@ -31,7 +31,7 @@ s32 D_800D263C = -1;
 s32 D_800D2640 = 0;
 
 s16 D_800D2E54;                     /* .sbss common: this unit reaches it through $gp */
-s16 D_800D2E68;
+s16 partySize;
 s32 D_800D2E24;
 s16 D_800D2F18;
 s16 D_800D2F1A;
@@ -1151,7 +1151,7 @@ void func_80046908( void )
             if ( ( D_800D2628 + D_800D262A ) / 32 != 0 ) {
                 D_800D262C++;
                 if ( D_8010DFB8.unk_D4 == 0 ) {
-                    for ( i = 0; i < D_800D2E68; i++ ) {
+                    for ( i = 0; i < partySize; i++ ) {
                         ch = &game->chars[game->party.ids[i]];
                         if ( ( ch->unk_1 & 8 ) && !( rand() & 7 ) ) {
                             ch->unk_1 &= ~8;
@@ -1272,9 +1272,9 @@ void func_80046E1C( gameChar_t *ch )
     s32 id;
 
     if ( D_800D2C50 & 0x40000000 ) {
-        ctx = D_800D2DB8;
-        for ( i = 0; i < D_800D2E68; i++ ) {
-            id = D_80134BD8.ids[i];
+        ctx = btlCtx;
+        for ( i = 0; i < partySize; i++ ) {
+            id = partyList.ids[i];
             if ( ctx->party->unit[id].chr == ch ) {
                 ctx->party->unit[id].hp = ch->hp;
                 ctx->party->unit[id].maxHp = ch->maxHp;
@@ -1403,7 +1403,7 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
     s32 oldMp;
     s32 i;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     e = func_8004702C( id );
     first = target;
     if ( first < 0 ) {
@@ -1621,7 +1621,7 @@ s32 func_800478AC( void )
     btlCtx_t *ctx;
     u8 *bits;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     if ( D_800D2C50 & 0x40000000 ) {
         bits = ctx->states.bits;
         if ( ctx->states.values[5] >= 3 ) {
@@ -1714,7 +1714,7 @@ s32 func_80047B24( s32 id, s32 arg1, s32 arg2 )
 
     rec = func_8004702C( id );
     result = 1;
-    func_80070600( NULL, D_800D2DB8->states.bits, 6 );
+    func_80070600( NULL, btlCtx->states.bits, 6 );
     if ( func_800470BC( rec ) == 0 ) {
         result = 2;
     }
@@ -1737,7 +1737,7 @@ s32 func_80047B88( s32 id, s32 mode, s32 target )
     btlUnit_t *unit;
 
     rec = func_8004702C( id );
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     unit = &ctx->party->unit[ctx->slot];
     if ( unit->unk_F9 == 1 && unit->slot == 2 ) {
         unit->cmd->kind = 3;
@@ -1765,7 +1765,7 @@ s32 func_80047C88( s32 id )
     btlUnit_t *unit;
 
     func_8004702C( id );
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     unit = &ctx->party->unit[ctx->slot];
     if ( unit->unk_F9 == 1 && unit->slot == 2 ) {
         func_80070670( unit, unit->stateBits, 0 );
@@ -2013,7 +2013,7 @@ s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         }
         unit->stateBits[0] &= e->unk_7;
         unit->stateBits[1] &= e->unk_8[2];
-        ctx = D_800D2DB8;
+        ctx = btlCtx;
         actor = &ctx->groups.group[ctx->group].unit[ctx->slot];
         if ( id == 0x24 || id == 0x25 || id == 0x57 ) {
             result = unit->maxHp - unit->hp;
@@ -2214,7 +2214,7 @@ s32 func_80048684( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlCtx_t *ctx;
     s32 old;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     func_80070670( unit, unit->stateBits, 9 );
     old = unit->hp;
     unit->hp += unit->stats[1] * 3;
@@ -2244,7 +2244,7 @@ s32 func_8004874C( btlUnit_t *unit, s32 id )
     btlUnit_t *u;
     s32 i;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     func_80070600( NULL, ctx->states.bits, 0 );
     for ( i = 0; i < ctx->groups.group[4].count; i++ ) {
         u = &ctx->groups.group[4].unit[ctx->groups.group[4].ids[i]];
@@ -2272,7 +2272,7 @@ s32 func_800487F0( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     u16 flags;
     s32 n;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     n = 0;
     cur = &ctx->groups.group[ctx->group].unit[ctx->slot];
     state = &ctx->states;
@@ -2495,7 +2495,7 @@ s32 func_80048EE0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlCtx_t *ctx;
     UnkEntry_800173E4 *e;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     e = &D_800173E4[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_8007FEF0( unit, 8 )
          && func_8006C054( 100, e->unk_8[1] ) ) {
@@ -2534,7 +2534,7 @@ void func_80048FF8( btlUnit_t *unit )
 {
     btlStates_t *state;
 
-    state = &D_800D2DB8->states;
+    state = &btlCtx->states;
     if ( func_800705D0( unit->stateBits, 12 ) && unit->stateValues[12] >= 0 ) {
         func_80070670( unit, unit->stateBits, 12 );
     }
@@ -2595,7 +2595,7 @@ void func_80048FF8( btlUnit_t *unit )
     }
     if ( func_800705D0( unit->stateBits, 18 ) ) {
         func_80070670( unit, unit->stateBits, 18 );
-        func_80080800( unit, &D_800D2C3C[unit->objId] );
+        func_80080800( unit, &btlObjs[unit->objId] );
     }
     if ( func_800705D0( state->bits, 1 ) ) {
         func_80070670( NULL, state->bits, 1 );
@@ -2622,7 +2622,7 @@ s32 func_800493C4( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlCtx_t *ctx;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     if ( func_8006C054( 100, D_800173E4[id].unk_8[1] ) ) {
         func_80048FF8( unit );
         func_8007D660( 0x35, group, slot, 0, 0, 0 );
@@ -2666,7 +2666,7 @@ s32 func_80049508( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     btlCtx_t *ctx;
     UnkEntry_800173E4 *e;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     e = &D_800173E4[id];
     if ( !func_8007FEF0( unit, 7 ) && func_8006C054( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 7 );
@@ -2692,7 +2692,7 @@ s32 func_800495E0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlCtx_t *ctx;
     UnkEntry_800173E4 *e;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     e = &D_800173E4[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_8007FEF0( unit, 4 )
          && func_8006C054( 100, e->unk_8[1] ) ) {
@@ -2807,7 +2807,7 @@ s32 func_80049984( btlUnit_t *unit, s32 id )
     btlCtx_t *ctx;
 
     e = &D_800173E4[id];
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     func_80070600( NULL, ctx->states.bits, 2 );
     ctx->states.timers[2] = e->unk_8[0];
     return 1;
@@ -2908,7 +2908,7 @@ s32 func_80049B70( btlUnit_t *unit, s32 id, s32 group )
     s32 n;
     s32 share;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     grp = &ctx->groups.group[group];
     actor = &ctx->groups.group[ctx->group].unit[ctx->slot];
     lack = actor->maxHp - actor->hp;
@@ -2967,7 +2967,7 @@ s32 func_80049D50( btlUnit_t *unit, s32 id, s32 group )
     s32 n;
     s32 share;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     grp = &ctx->groups.group[group];
     actor = &ctx->groups.group[ctx->group].unit[ctx->slot];
     n = ( rand() % 21 + 10 ) / grp->count + 1;
@@ -2996,7 +2996,7 @@ D_800C83xx handler: the unit's unk_154 from func_80081D3C with flag 1; 1
 */
 s32 func_80049EBC( btlUnit_t *unit )
 {
-    unit->unk_154 = func_80081D3C( D_800D2DB8, unit, 1 );
+    unit->unk_154 = func_80081D3C( btlCtx, unit, 1 );
     return 1;
 }
 
@@ -3016,7 +3016,7 @@ s32 func_80049EFC( btlUnit_t *unit, s32 id, s32 mode )
     u8 *bits;
 
     e = &D_800173E4[id];
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     if ( mode == 9 && ( func_800705D0( unit->stateBits, 30 ) || func_800705D0( unit->unk_F5, 11 ) ) ) {
         return 0;
     }
@@ -3064,7 +3064,7 @@ s32 func_8004A0F4( btlUnit_t *unit, s32 id )
 {
     btlCtx_t *ctx;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     func_80049EFC( unit, id, 0 );
     if ( unit->chr != NULL ) {
         func_8006D880( ctx, unit->slot );
@@ -3132,7 +3132,7 @@ s32 func_8004A1D0( btlUnit_t *unit, s32 id )
 {
     btlCtx_t *ctx;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     func_80049EFC( unit, id, 1 );
     if ( unit->chr != NULL ) {
         func_8006D880( ctx, unit->slot );
@@ -3203,7 +3203,7 @@ void func_8004A338( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlCtx_t *ctx;
 
-    ctx = D_800D2DB8;
+    ctx = btlCtx;
     if ( func_80049EFC( unit, id, 9 ) ) {
         func_80080EC4( ctx, group, slot );
         unit->unk_154 = unit->hp;
@@ -3370,7 +3370,7 @@ func_8004A964
 
 D_800C839C handler: raises unit's unk_14 by the D_800173E4 entry of id, to its unk_18 at most;
 func_8007DDBC kind 5 shows the rise (unk_154 for the call), then func_800701A8 and
-func_80089394 on its D_800D2C3C record; 1
+func_80089394 on its btlObjs record; 1
 ================
 */
 s32 func_8004A964( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
@@ -4555,7 +4555,7 @@ void func_8004CF78( s32 x, s32 z, s32 dir )
     s32 id;
 
     game = &gameState;
-    for ( i = 0; i < D_800D2E68; i++ ) {
+    for ( i = 0; i < partySize; i++ ) {
         id = game->party.ids[i];
         game->places[id].body.x = x;
         game->places[id].body.z = z;
@@ -4589,7 +4589,7 @@ void func_8004D000( s32 op )
     for ( i = 0; i < 2; i++, rec++ ) {
         Fld_SetupLayer( rec, i, currentRect );
     }
-    for ( i = 0; i < D_800D2E68; i++ ) {
+    for ( i = 0; i < partySize; i++ ) {
         id = game->party.ids[i];
         game->places[id].body.x -= gameState.player->layer->srcX;
         game->places[id].body.z -= gameState.player->layer->srcY;
@@ -4946,7 +4946,7 @@ s32 func_8004DB04( void )
     D_8012D108.unk_0 += 2;
     state = (s8)*D_8012D108.unk_0++;
     if ( id == 0 ) {
-        for ( i = 0; i < D_800D2E68; i++ ) {
+        for ( i = 0; i < partySize; i++ ) {
             c = gameState.party.ids[i];
             if ( layer != -1 ) {
                 gameState.places[c].body.layer = layer;
@@ -6234,7 +6234,7 @@ s32 func_80050464( s32 pad )
                         } else {
                             flag = 0x1E0;
                             if ( !( bits & 0x10001 ) ) {
-                                for ( i = 0; i < D_800D2E68; i++ ) {
+                                for ( i = 0; i < partySize; i++ ) {
                                     gameState.places[gameState.party.ids[i]].body.speed =
                                         leaderSpeed;
                                 }
@@ -6527,12 +6527,12 @@ s32 func_80050F88( u8 **cursor, s32 set )
 ================
 func_80050FD0
 
-The party size D_800D2E68
+The party size partySize
 ================
 */
 s16 func_80050FD0( void )
 {
-    return D_800D2E68;
+    return partySize;
 }
 
 /*
@@ -6574,30 +6574,30 @@ s32 func_80051010( u8 **cursor, s32 set )
     if ( set > 0 ) {
         if ( id == -1 ) {
             id = func_80050C78( cursor );
-            if ( D_800D2E68 == 3 ) {
+            if ( partySize == 3 ) {
                 id = -1;
             } else {
                 x = gameState.leader->body.x;
                 z = gameState.leader->body.z;
                 dir = gameState.leader->body.dir;
-                for ( i = 0; i < D_800D2E68; i++ ) {
+                for ( i = 0; i < partySize; i++ ) {
                     if ( gameState.party.ids[i] == id ) {
                         id = -1;
                         break;
                     }
                 }
-                if ( i >= D_800D2E68 ) {
-                    gameState.party.ids[D_800D2E68++] = id;
+                if ( i >= partySize ) {
+                    gameState.party.ids[partySize++] = id;
                     gameState.places[id].body.x = x;
                     gameState.places[id].body.z = z;
                     gameState.places[id].body.dir = dir;
-                    if ( D_800D2E68 >= 2 ) {
-                        for ( j = 0; j < D_800D2E68; j++ ) {
+                    if ( partySize >= 2 ) {
+                        for ( j = 0; j < partySize; j++ ) {
                             gameState.unk_43A[gameState.party.ids[j]] = 1;
                         }
                         for ( ch = 0; ch < 3; ch++ ) {
                             if ( func_8003050C( ch ) == 0 && gameState.unk_43A[ch] != 0 ) {
-                                gameState.party.ids[D_800D2E68++] = ch;
+                                gameState.party.ids[partySize++] = ch;
                                 gameState.places[ch].body.x = x;
                                 gameState.places[ch].body.z = z;
                                 gameState.places[ch].body.dir = dir;
@@ -6609,20 +6609,20 @@ s32 func_80051010( u8 **cursor, s32 set )
             }
         } else if ( id == -2 ) {
             id = func_80050C78( cursor );
-            for ( i = 0; i < D_800D2E68; i++ ) {
+            for ( i = 0; i < partySize; i++ ) {
                 if ( gameState.party.ids[i] == id ) {
-                    for ( j = i; j < D_800D2E68 - 1; j++ ) {
+                    for ( j = i; j < partySize - 1; j++ ) {
                         gameState.party.ids[j] = gameState.party.ids[j + 1];
                     }
                     gameState.party.ids[j] = -1;
                     gameState.unk_43A[id] = 0;
-                    if ( --D_800D2E68 == 1 ) {
+                    if ( --partySize == 1 ) {
                         gameState.unk_43A[gameState.party.ids[0]] = 0;
                     }
                     break;
                 }
             }
-            if ( i >= D_800D2E68 ) {
+            if ( i >= partySize ) {
                 id = -1;
             }
         }

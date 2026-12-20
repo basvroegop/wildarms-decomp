@@ -1312,6 +1312,29 @@ pendingStartFlags = 0x801176D8;
 pendingStartActors = 0x8011FB18;
 scriptReturnStack = 0x8012D060;
 
+// The battle (btl_local.h, 6824C.h, 6491C.h, 7EDCC.h; game_state.h for the party list)
+btlCtx = 0x800D2DB8;
+btlObjs = 0x800D2C3C;
+btlLineSets = 0x800D2C44;
+btlModels = 0x800D2C54;
+btlLines = 0x800D2CEC;
+btlNumPrims = 0x800D2D68;
+btlModelFT3s = 0x800D2D70;
+btlModelF3s = 0x800D2DD8;
+btlLinePrims = 0x800D2DE8;
+btlObjViews = 0x8012DBA8;
+btlAnimObjs = 0x800D2C60;
+btlEffects = 0x800D2CDC;
+btlEffectList = 0x8012D7C0;
+btlButtons = 0x800D2CD0;
+camEyeHandlers = 0x800C9324;
+camAtHandlers = 0x800C9340;
+lightHandlers = 0x800C935C;
+btlStateHandlers = 0x800C8FD0;
+partyList = 0x80134BD8;
+partySize = 0x800D2E68;
+battleMenuWindows = 0x8012F550;
+
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
 // system of 41554 (Menu_*, include/main/menu_window.h) and the main menu helpers of 472B0.

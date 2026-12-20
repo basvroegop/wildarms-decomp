@@ -5,7 +5,7 @@
 
 menuRing_t mainMenuRing;    /* .sbss commons: this unit reaches them through $gp */
 menuRing_t partyMenuRing;
-s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
+s16 partySize;                      /* .sbss common: this unit reaches it through $gp */
 
 /*
 ================
@@ -471,8 +471,8 @@ s32 Menu_RunMainMenu( s32 pad )
                  && func_800653D0() == 0 ) {
                 if ( pad & 0x40000 ) {
                     if ( gameSettings.unk_2 != 0 ) {
-                        if ( menuState->slot >= D_800D2E68 ) {
-                            menuState->slot = D_800D2E68 - 1;
+                        if ( menuState->slot >= partySize ) {
+                            menuState->slot = partySize - 1;
                         }
                     } else {
                         func_800585CC( menuState );

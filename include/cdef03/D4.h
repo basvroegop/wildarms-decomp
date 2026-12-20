@@ -33,8 +33,8 @@ extern s32                  D_8018247C;     // frames run (func_80180FC0)
 void func_8017C630( s32 r, s32 g, s32 b );
 void func_8017C6A8( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
 void func_8017CA70( btlMove_t *move );
-void func_8017C6E8( btlEffectEntry_t *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
-void func_8017C8AC( btlEffectEntry_t *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
+void func_8017C6E8( btlEffectEntry_t *entry, btlModel_t *model, s32 rx, s32 ry, s32 rz );
+void func_8017C8AC( btlEffectEntry_t *entry, btlModel_t *model, s32 rx, s32 ry, s32 rz );
 void func_8017D21C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017DBF0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017DEBC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -53,8 +53,8 @@ s32  func_8017EB3C( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *entry,
                    s32 i );
 void func_8017DB58( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_8017F158( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
-                    btlEffectEntry_t *entry, UnkModel_800789BC *model );
+                    btlEffectEntry_t *entry, btlModel_t *model );
 s32  func_80180C04( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
-                    btlEffectEntry_t *entry, UnkModel_800789BC *model );
+                    btlEffectEntry_t *entry, btlModel_t *model );
 
 #endif /* CDEF03_D4_H */

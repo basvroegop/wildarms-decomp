@@ -21,8 +21,8 @@ when again is 0); returns 0 once they are freed
 */
 s32 func_80078E6C( btlUnit_t *unit, s32 again )
 {
-    UnkPart_80078DB0        *part;
-    UnkPartData_80078DB0    *line;
+    btlLineSet_t            *part;
+    btlLine_t               *line;
     VECTOR                  pos;
     s32                     running = 1;
     s32                     angle;
@@ -46,26 +46,26 @@ s32 func_80078E6C( btlUnit_t *unit, s32 again )
     pos.vy /= 256;
     pos.vz /= 256;
     for ( turn = 0x100, i = 0; i < 8; i++, turn += 0x200 ) {
-        part = &D_800D2C44[i];
-        part->unk_4.trans = pos;
-        part->unk_4.rot.vy = turn;
-        line = part->unk_54;
+        part = &btlLineSets[i];
+        part->view.trans = pos;
+        part->view.rot.vy = turn;
+        line = part->lines;
         for ( angle = ( i & 1 ) << 8; angle < 0x1000; angle += 0x200, line++ ) {
-            line->unk_4.vx = rcos( angle ) * D_800D2A84 / 4096;
-            line->unk_4.vy = rsin( angle ) * D_800D2A84 / 4096;
-            line->unk_4.vz = 0;
-            line->unk_10.vx = rcos( angle ) * D_800D2A88 / 4096;
-            line->unk_10.vy = rsin( angle ) * D_800D2A88 / 4096;
-            line->unk_10.vz = 0;
+            line->p0.vx = rcos( angle ) * D_800D2A84 / 4096;
+            line->p0.vy = rsin( angle ) * D_800D2A84 / 4096;
+            line->p0.vz = 0;
+            line->p1.vx = rcos( angle ) * D_800D2A88 / 4096;
+            line->p1.vy = rsin( angle ) * D_800D2A88 / 4096;
+            line->p1.vz = 0;
             r = rand() & 1;
             g = rand() & 1;
             b = rand() & 1;
-            line->unk_0.r = r * 64;
-            line->unk_0.g = g * 64;
-            line->unk_0.b = b * 64;
-            line->unk_C.r = r * 255;
-            line->unk_C.g = g * 255;
-            line->unk_C.b = b * 255;
+            line->color0.r = r * 64;
+            line->color0.g = g * 64;
+            line->color0.b = b * 64;
+            line->color1.r = r * 255;
+            line->color1.g = g * 255;
+            line->color1.b = b * 255;
         }
     }
     if ( ++D_800D2A80 >= 13 ) {
@@ -85,36 +85,36 @@ Step 0 sets up part 0 (256 lines) and step 1 fills it: a ring of lines from a ra
 */
 void func_80079158( s32 step )
 {
-    UnkPart_80078DB0        *part;
-    UnkPartData_80078DB0    *line;
+    btlLineSet_t            *part;
+    btlLine_t               *line;
     s32                     angle;
     s32                     extra;
 
-    part = D_800D2C44;
+    part = btlLineSets;
     switch ( step ) {
     case 0:
         part = func_80078DB0( 0, 256, 9, 1 );
         // fall through
     case 1:
-        line = part->unk_54;
+        line = part->lines;
         for ( angle = 0; angle < 0x1000; angle += 16, line++ ) {
             extra = rand() % 60;
-            line->unk_4.vx = rcos( angle ) * ( 60 + extra ) / 4096;
-            line->unk_4.vy = rsin( angle ) * ( 60 + extra ) / 4096;
-            line->unk_4.vz = 0;
-            line->unk_10.vx = rcos( angle ) * 200 / 4096;
-            line->unk_10.vy = rsin( angle ) * 200 / 4096;
-            line->unk_10.vz = 0;
-            line->unk_0.r = 0;
-            line->unk_0.g = 0;
-            line->unk_0.b = 0;
-            line->unk_C.r = 0x80;
-            line->unk_C.g = 0x80;
-            line->unk_C.b = 0x80;
+            line->p0.vx = rcos( angle ) * ( 60 + extra ) / 4096;
+            line->p0.vy = rsin( angle ) * ( 60 + extra ) / 4096;
+            line->p0.vz = 0;
+            line->p1.vx = rcos( angle ) * 200 / 4096;
+            line->p1.vy = rsin( angle ) * 200 / 4096;
+            line->p1.vz = 0;
+            line->color0.r = 0;
+            line->color0.g = 0;
+            line->color0.b = 0;
+            line->color1.r = 0x80;
+            line->color1.g = 0x80;
+            line->color1.b = 0x80;
         }
         break;
     case 2:
-        part->unk_0 = 0;
+        part->used = 0;
         D_800D2EB0 = 0;
         break;
     }
@@ -757,7 +757,7 @@ void func_8007A728( btlCtx_t *ctx, btlCam_t *cam )
         cam->handler[0] = 3;
         cam->flags &= ~1;
     }
-    D_800C9324[cam->handler[0]]( ctx, cam, 0 );
+    camEyeHandlers[cam->handler[0]]( ctx, cam, 0 );
 }
 
 /*
@@ -923,7 +923,7 @@ void func_8007ACB0( btlCtx_t *ctx, btlCam_t *cam )
         cam->handler[1] = 3;
         cam->flags &= ~2;
     }
-    D_800C9340[cam->handler[1]]( ctx, cam, 1 );
+    camAtHandlers[cam->handler[1]]( ctx, cam, 1 );
 }
 
 /*
@@ -1041,7 +1041,7 @@ Runs the handler of obj (ctx->unk_6EE4)
 void func_8007AFBC( btlCtx_t *ctx, btlLight_t *obj )
 {
     obj->flags |= 1;
-    D_800C935C[obj->handler]( ctx, obj );
+    lightHandlers[obj->handler]( ctx, obj );
 }
 
 /*
@@ -1164,7 +1164,7 @@ void func_8007B4A8( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         ctx->cam.moves[1].left = 16;
         ctx->cam.moves[1].ease = 0;
         ctx->cam.handler[1] = 4;
-        angle = func_80071AAC( unit )->unk_0.rot.vy;
+        angle = func_80071AAC( unit )->view.rot.vy;
         func_80081F84( &ctx->cam.moves[0].to, &unit->move.pos, angle, unit->unk_108,
                        turns[rand() % 4], 0x300 );
         ctx->cam.moves[0].to.vy = -0x2000;
@@ -1308,7 +1308,7 @@ void func_8007B8E4( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         Btl_AddPos( &ctx->cam.moves[1].pos, &unit->unk_178 );
         ctx->cam.follow[1] = unit;
         ctx->cam.handler[1] = 6;
-        angle = func_80071AAC( unit )->unk_0.rot.vy;
+        angle = func_80071AAC( unit )->view.rot.vy;
         turn = D_800C9380[rand() % 4];     // as func_8007BA54 picks its turn
         func_80081F84( &ctx->cam.moves[0].pos, &unit->move.pos, angle, unit->unk_108,
                        turn, 0x200 );
@@ -1346,7 +1346,7 @@ void func_8007BA54( btlCtx_t *ctx, btlUnit_t *unit, s32 frames, s32 step,
     }
     ctx->cam.handler[1] = 0;
     if ( again == 0 ) {
-        angle = func_80071AAC( unit )->unk_0.rot.vy;
+        angle = func_80071AAC( unit )->view.rot.vy;
         turn = turns[rand() % count];
         func_80081F84( &ctx->cam.moves[0].from, &unit->move.pos, angle, unit->unk_108,
                        turn, dist );
@@ -1614,7 +1614,7 @@ void func_8007C188( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         ctx->cam.moves[1].to = ctx->cam.moves[1].pos;
         ctx->cam.moves[1].from = ctx->cam.moves[1].to;
         ctx->cam.handler[1] = 0;
-        angle = func_80071AAC( unit )->unk_0.rot.vy;
+        angle = func_80071AAC( unit )->view.rot.vy;
         turn = turns[rand() % 7];
         func_80081F84( &ctx->cam.moves[0].from, &unit->move.pos, angle, unit->unk_108,
                        turn, 0x200 );

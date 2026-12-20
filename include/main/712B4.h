@@ -46,18 +46,18 @@ s32  func_80081ED4( btlCtx_t *ctx, s32 group, s32 slot, s32 id );
 // func_8007BA54 and func_8007C188 pass angle as a full int, which only an unprototyped call does
 void func_80081F84();
 void func_80082084( btlCtx_t *ctx, btlUnit_t *unit );
-s32  func_800820D4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_800820D4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 void func_80083B1C( btlCtx_t *ctx, btlCmd_t *cmd );
-s32  func_80082140( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_80082DE0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_800832AC( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_80083580( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_80084A00( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_80085138( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_80085238( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
-s32  func_80085288( btlCtx_t *ctx, btlUnit_t *unit, UnkObj_8008E14C *obj );
+s32  func_80082140( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_80082DE0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_800832AC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_80083580( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_80084A00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_80085138( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_80085238( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  func_80085288( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 
 #endif /* MAIN_712B4_H */

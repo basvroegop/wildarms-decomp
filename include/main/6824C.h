@@ -19,9 +19,9 @@ extern u8                   D_800C93A8[7][17];  // percent chance of each kind, 
 extern s32                  D_800C936C[5];      // turns of func_8007B8E4
 extern s32                  D_800C9380[4];
 extern s32                  D_800C9390[6];
-extern btlCamFn_t           D_800C9324[7];
-extern btlCamFn_t           D_800C9340[7];
-extern btlLightFn_t         D_800C935C[4];
+extern btlCamFn_t           camEyeHandlers[7];
+extern btlCamFn_t           camAtHandlers[7];
+extern btlLightFn_t         lightHandlers[4];
 
 // read only by this unit's C so far (owners open: .sbss/.bss commons)
 extern s32              D_800D2E74;         // the kind func_8007CF18 drew

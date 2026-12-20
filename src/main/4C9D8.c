@@ -5,7 +5,7 @@
 #include "main/main.h"
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
-s16 D_800D2E68;
+s16 partySize;
 
 /*
 ================
@@ -105,12 +105,12 @@ s32 func_8005D658( menuWindow_t *win )
             result = WINR_CLOSE;
             break;
         case 5:
-            menuState->slot = Menu_NextIndex( menuState->slot, D_800D2E68 );
+            menuState->slot = Menu_NextIndex( menuState->slot, partySize );
             win->cursor[0] = 0;
             win->top = 0;
             break;
         case 6:
-            menuState->slot = Menu_PrevIndex( menuState->slot, D_800D2E68 );
+            menuState->slot = Menu_PrevIndex( menuState->slot, partySize );
             win->cursor[0] = 0;
             win->top = 0;
             break;
@@ -308,13 +308,13 @@ s32 func_8005DEA8( menuWindow_t *win )
         break;
     case 5:
         refresh = 1;
-        menuState->slot = Menu_NextIndex( menuState->slot, D_800D2E68 );
+        menuState->slot = Menu_NextIndex( menuState->slot, partySize );
         win->cursor[0] = 0;
         win->top = 0;
         break;
     case 6:
         refresh = 1;
-        menuState->slot = Menu_PrevIndex( menuState->slot, D_800D2E68 );
+        menuState->slot = Menu_PrevIndex( menuState->slot, partySize );
         win->cursor[0] = 0;
         win->top = 0;
         break;

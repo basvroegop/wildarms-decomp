@@ -47,7 +47,7 @@ typedef struct {
     u16 n2, v2;
 } UnkTmdTG3_80097320;                   /* mode 0x34 */
 
-// the header of the model data func_80097728 writes (UnkTex_8006C95C.unk_0)
+// the header of the model data func_80097728 writes (btlMesh_t.unk_0)
 typedef struct {
     u_long  unk_0;              /* 0x42 */
     u_long  unk_4;              /* offset of the records */
@@ -55,7 +55,7 @@ typedef struct {
 } UnkTexFile_80097728;
 
 // The work area of func_80097728, which converts a TMD into the battle model data that
-// func_8006C95C (712B4) reads through UnkTex_8006C95C; D_800D2F84 points at it
+// func_8006C95C (712B4) reads through btlMesh_t; D_800D2F84 points at it
 typedef struct {
     u_long              *unk_0;     /* the TMD: a 3-word header, then its object table */
     u8                  *unk_4;     /* the model data being written */
@@ -73,7 +73,7 @@ typedef struct {
     u16                 unk_26;     /* normals of all objects */
     UnkTexFile_80097728 *unk_28;    /* the model data's header */
     u_long              *unk_2C;    /* cursor in the block table */
-    UnkTexHdr_8006C95C  *unk_30;    /* the current block */
+    btlMeshBlock_t      *unk_30;    /* the current block */
     u8                  *unk_34;    /* cursor in the records */
 } UnkTmdConv_80097728;
 

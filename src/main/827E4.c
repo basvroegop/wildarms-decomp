@@ -5,7 +5,7 @@
 #include "main/main.h"
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
-s16 D_800D2E68;
+s16 partySize;
 
 /*
 ================
@@ -56,14 +56,14 @@ s32 func_800934A8( menuWindow_t *win )
     s32 result;
 
     D_800D2F28 = 1;
-    id = D_80134BD8.ids[menuState->slot];
-    ctx = D_800D2DB8;
+    id = partyList.ids[menuState->slot];
+    ctx = btlCtx;
     D_800D2C50 |= 0x02000000;
     result = 0;
     switch ( win->mode ) {
     case 900:
         menuState->slot = win->cursor[0];
-        switch ( Menu_MoveCursor( win, D_800D2E68, 3, 1, 0 ) ) {
+        switch ( Menu_MoveCursor( win, partySize, 3, 1, 0 ) ) {
         case 1:
             D_800D2F28 = 0;
             D_800D2C50 &= ~0x02000000;
@@ -103,7 +103,7 @@ s32 func_800934A8( menuWindow_t *win )
         break;
     case 902:
         menuState->unk_4 = win->cursor[1];
-        switch ( Menu_MoveCursor( win, D_800D2E68, 3, 1, 1 ) ) {
+        switch ( Menu_MoveCursor( win, partySize, 3, 1, 1 ) ) {
         case 1:
             D_800D2F28 = 0;
             win->mode = 903;
@@ -179,13 +179,13 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
     if ( !( win->flags & WINF_FOCUS ) && menuState->slot >= 0 ) {
         win->cursor[0] = menuState->slot;
     }
-    for ( i = 0; i < D_800D2E68; i++ ) {
+    for ( i = 0; i < partySize; i++ ) {
         Menu_DrawSprt( 8, i * 21 + 20, 16, 8, 40, 0, 0x3C0, 0x107 );
         Menu_DrawSprt( 48, i * 21 + 20, 16, 8, 40, 8, 0x3C0, 0x107 );
     }
     Menu_SetTPage( 0x380, 0x100 );
-    for ( i = 0; i < D_800D2E68; i++ ) {
-        id = D_80134BD8.ids[i];
+    for ( i = 0; i < partySize; i++ ) {
+        id = partyList.ids[i];
         textSpacing.unk_0 = -8;
         ch = &gameState.chars[id];
         Menu_Printf( 12, i * 21 + 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
@@ -199,7 +199,7 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
     if ( win->mode != 0 ) {
         if ( win->mode == 900 ) {
             if ( win->flags & WINF_SELECT_ALL ) {
-                Menu_DrawCursor( 8, 8, 80, D_800D2E68 * 21, 2 );
+                Menu_DrawCursor( 8, 8, 80, partySize * 21, 2 );
             } else {
                 Menu_DrawCursor( 8, win->cursor[0] * 21 + 8, 80, 21, 2 );
             }
@@ -209,7 +209,7 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
         }
         if ( win->mode == 902 ) {
             if ( win->flags & WINF_SELECT_ALL ) {
-                Menu_DrawCursor( 8, 8, 80, D_800D2E68 * 21, 2 );
+                Menu_DrawCursor( 8, 8, 80, partySize * 21, 2 );
             } else {
                 Menu_DrawCursor( 8, win->cursor[1] * 21 + 8, 80, 21, 2 );
             }
@@ -218,23 +218,23 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
     if ( win->mode != 0 ) {
         if ( win->mode == 900 ) {
             if ( win->flags & WINF_SELECT_ALL ) {
-                for ( i = 0; i < D_800D2E68; i++ ) {
-                    func_8007E088( ot, panel, D_80134BD8.ids[i], 0 );
+                for ( i = 0; i < partySize; i++ ) {
+                    func_8007E088( ot, panel, partyList.ids[i], 0 );
                 }
             } else {
-                func_8007E088( ot, panel, D_80134BD8.ids[win->cursor[0]], 0 );
+                func_8007E088( ot, panel, partyList.ids[win->cursor[0]], 0 );
             }
         }
         if ( win->mode == 901 ) {
-            func_8007E088( ot, panel, D_80134BD8.ids[win->cursor[0]], 0 );
+            func_8007E088( ot, panel, partyList.ids[win->cursor[0]], 0 );
         }
         if ( win->mode == 902 ) {
             if ( win->flags & WINF_SELECT_ALL ) {
-                for ( i = 0; i < D_800D2E68; i++ ) {
-                    func_8007E088( ot, panel, D_80134BD8.ids[i], 0 );
+                for ( i = 0; i < partySize; i++ ) {
+                    func_8007E088( ot, panel, partyList.ids[i], 0 );
                 }
             } else {
-                func_8007E088( ot, panel, D_80134BD8.ids[win->cursor[1]], 0 );
+                func_8007E088( ot, panel, partyList.ids[win->cursor[1]], 0 );
             }
         }
         Menu_SetTPage( 0x380, 0x100 );

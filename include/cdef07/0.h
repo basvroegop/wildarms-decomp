@@ -29,7 +29,7 @@ void func_8017CD34( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CD54( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017D3E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit );
-s32  func_8017CD74( UnkPartData_80078DB0 *line, s32 n, UnkObj_8008E14C *obj );
+s32  func_8017CD74( btlLine_t *line, s32 n, btlObj_t *obj );
 void func_8017DB0C( btlCtx_t *ctx, btlEffect_t *rec );
 void func_8017E4F0( btlCtx_t *ctx, btlEffect_t *rec );
 void func_8017E128( btlCtx_t *ctx, btlEffect_t *rec );

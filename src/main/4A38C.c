@@ -7,7 +7,7 @@
 #include "main/main.h"
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
-s16 D_800D2E68;
+s16 partySize;
 s32 D_800D2F4C;
 s32 D_800D2E80;
 s32 D_800D2E94;
@@ -547,7 +547,7 @@ s32 func_8005C05C( menuWindow_t *win )
         if ( win->flags & 0x8000 ) {
             return 0;
         }
-        return D_80134BD8.ids[menuState->slot];
+        return partyList.ids[menuState->slot];
     }
     return gameState.party.ids[menuState->slot];
 }
@@ -667,7 +667,7 @@ s32 func_8005C2A0( menuWindow_t *win )
             result = WINR_CLOSE;
             break;
         case 5:
-            menuState->slot = Menu_NextIndex( menuState->slot, D_800D2E68 );
+            menuState->slot = Menu_NextIndex( menuState->slot, partySize );
             win->top = menuState->unk_14[gameState.party.ids[menuState->slot]];
             win->cursor[0] = menuState->unk_1A[gameState.party.ids[menuState->slot]];
             scale = 1;
@@ -678,7 +678,7 @@ s32 func_8005C2A0( menuWindow_t *win )
             D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * scale;
             break;
         case 6:
-            menuState->slot = Menu_PrevIndex( menuState->slot, D_800D2E68 );
+            menuState->slot = Menu_PrevIndex( menuState->slot, partySize );
             win->top = menuState->unk_14[gameState.party.ids[menuState->slot]];
             win->cursor[0] = menuState->unk_1A[gameState.party.ids[menuState->slot]];
             scale = 1;
@@ -837,7 +837,7 @@ s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
         if ( win->flags & 0x8000 ) {
             member = 0;
         } else {
-            member = D_80134BD8.ids[menuState->slot];
+            member = partyList.ids[menuState->slot];
         }
         ok = 1;
         if ( !( win->flags & 0x8000 ) ) {
