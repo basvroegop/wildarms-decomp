@@ -1501,7 +1501,6 @@ btlReflects = 0x80104458;
 btlEncounter = 0x800D2EAA;
 btlBackdropId = 0x800D2EC4;
 btlRemovals = 0x801179E8;
-// @@L115G
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -2309,7 +2308,6 @@ Btl_RunSpellCmd = 0x8008E064; // type:func
 Btl_IsAnimAt = 0x8008E11C; // type:func
 Btl_TryAbsorbMagic = 0x80081E2C; // type:func
 Btl_RunSkillCmd = 0x8008457C; // type:func
-// @@L115F
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

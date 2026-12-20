@@ -235,10 +235,16 @@ modules en alle workers:
   `CAMF_*`, `SPAWNF_*`) en de speltabellen (`itemDef_t`, `armDef_t`, `spellDef_t`, `fastDrawDef_t`, `charLevel_t`,
   `gameSettings_t`-members, `ELEM_*`, `CHAR_*`, `EQUIP_*`, `ITEM_*`, `SPELL_*`, `Game_*`). Tabelnamen en constanten komen
   uit de eigen spelteksten (sterk bewijs); `ITEM_*`/`SPELL_*` alleen voor ids die de C test.
-- **Naamronde 115 (2026-12-21, gestopt op de weeklimiet):** de toestanden van een gevecht (`BTL_STATE_*`, `Btl_State*`
-  in 62670), `BTLF_*`, `BTL_MSG_*`, `FORCE_*`, `ABIL_*`, `STAT_*` (de stats van `gameChar_t`, `btlMonster_t`, `btlUnit_t`),
-  de element-members van `btlUnit_t`, `CMD_*` en de functies van 5BA18 met banners. Nog te doen: 7762C, de kaart van
-  5BA18 in `reports/units.md`.
+- **Naamronde 115 (lane 115, 2026-12-21): de gevechtslogica (62670, 5BA18, 7762C).** De toestanden van een gevecht
+  (`BTL_STATE_*`, `Btl_State*` in 62670; `Btl_StateStart` in 5BA18), `BTLF_*`, `BTL_MSG_*` (ids van `btlMessages`),
+  `FORCE_*` (`forceNames`), `ABIL_*` (de helpregels van de accessoires), `STAT_*` (de stats van `gameChar_t`,
+  `btlMonster_t`, `btlUnit_t`, uit de helpregels van de stat-items), de element-members van `btlUnit_t` en `CMD_*`.
+  5BA18 en 7762C hebben banners per groep en een kaart met voorgestelde bestanden in `reports/units.md` (§5). 7762C's
+  tabellen zijn naar de speltabellen benoemd: `armCmds` (per `armNames`-id, `Btl_Arm*`), `fastDrawCmds` (per
+  `fastDrawNames`, `Btl_FastDraw*`, genoemd naar het eerste item dat de driver gebruikt) en `spellCmds` (per
+  `spellNames`-id, `Btl_SpellCmd*`), met de drivers `Btl_Run{Support,Attack,State,Drain}Spell`; verder `btlEffectFns`,
+  `btlReflects` (`UST_REFLECT`), `btlEncounter`, `btlBackdropId`, `btlRemovals`. Open: de muur van `Btl_CalcDamage`
+  (registerprioriteit, geen type verklaart hem); de grens `5BA18 | 62670` misschien op 0x80073150 (punt 12).
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
