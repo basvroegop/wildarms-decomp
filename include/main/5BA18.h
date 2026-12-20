@@ -1,4 +1,5 @@
-// 5BA18.h -- what 5BA18.c defines: the battle unit and group helpers
+// 5BA18.h -- what 5BA18.c defines: the battle's unit helpers (moves, poses, turn order and
+// commands, HP/MP and states, hits, accessors, targeting, command setters)
 
 #ifndef MAIN_5BA18_H
 #define MAIN_5BA18_H
@@ -41,7 +42,7 @@ void Btl_SetMeshTexture( btlMesh_t *tex, s32 tx, s32 ty, s32 cx, s32 cy, s32 tp 
 void Btl_SetFieldTexture( btlMesh_t *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp );
 void Btl_ResetView( view_t *view );          // zero rotation and translation, unit scale
 void Btl_ClearMove( btlMove_t *move );
-void Btl_SetObjAnchor( btlObj_t *obj, btlUnit_t *unit );                  // unk_4C.. = unk_168
+void Btl_SetObjAnchor( btlObj_t *obj, btlUnit_t *unit );                  // the model's anchor = unit->offset
 void Btl_AddPos( VECTOR *pos, VECTOR *add );     // pos += add << 8
 void Btl_PlaceView( btlMove_t *move, view_t *view );   // translation = pos / 256
 s32  Btl_SetMovePos( btlMove_t *move, VECTOR *pos );   // move->pos = pos << 8; implicit int
@@ -70,7 +71,7 @@ void Btl_AddDrMode( u_long *ot, s32 abr );           // a DR_MODE with semi-tran
 void Btl_ClearCmd( menuWindow_t *win, s32 group, s32 slot, s32 i );
 void Btl_ClearCmds( menuWindow_t *win, s32 group, s32 slot );
 void Btl_CancelForce( menuWindow_t *win, s32 group, s32 slot );
-s32  Btl_GetBackdrop( void );          // the picture for D_800D2EC4
+s32  Btl_GetBackdrop( void );          // the battle's backdrop (D_800D2EC4)
 s32  Btl_PickEncounter( btlCtx_t *ctx );            // ctx is not read (Btl_StateStart passes it)
 void Btl_RankPartyBySpeed( void );
 s32  Btl_CountMonsters( void );
@@ -81,9 +82,9 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf ); // the part
 s32  func_800716BC( s32 value, s32 max );                // Menu_ValueColour (33EE8)
 s32  Btl_BuildOrder( void );                             // implicit int: $v0 live at the exit
 s32  Btl_NextInOrder( btlCtx_t *ctx );
-void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd );                // unkCmd unk_0
+void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd );                // its handler, by command kind (CMD_*)
 s32  Btl_AutoCmd( btlCtx_t *ctx, btlUnit_t *unit );
-void Btl_SetMonsterAttack( btlUnit_t *unit );                                // resets the command
+void Btl_SetMonsterAttack( btlUnit_t *unit );                                // a plain attack (CMD_ENEMY_ATTACK)
 void Btl_PickMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit );
 void Btl_RemoveUnit( btlCtx_t *ctx, s32 group, s32 slot );            // takes the unit out
 s32  Btl_IsStanding( btlUnit_t *unit );
@@ -123,8 +124,8 @@ void Btl_StartShake( btlCtx_t *ctx, s32 arg1, s16 arg2 );
 void Btl_SetAnimEntry( btlAnimObj_t *obj, s32 arg1 );
 s32  Btl_SetAnimObj( btlAnimObj_t *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4, s32 scale );
 void Btl_ShakeForUnit( btlCtx_t *ctx, btlUnit_t *unit );
-void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unk_178
-void Btl_GetUnitPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unk_168
+void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->unk_178
+void Btl_GetUnitPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->offset
 void func_80071A54( void );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads only the unit (arg0), nine callers
 // (33EE8, 6824C, 6C9EC) pass the unit alone and 62670 passes (unit, group); no one prototype fits
@@ -134,12 +135,12 @@ s32  func_80071AF4( btlUnit_t *unit );             // unk_106 << 8
 s32  func_80071B00( btlUnit_t *unit );             // unk_108
 s32  func_80071B0C( u8 i );
 s32  func_80071B7C( u8 kind );
-s32  Btl_GetUnitGroup( btlUnit_t *unit );             // unk_2
-s16  Btl_GetUnitSlot( btlUnit_t *unit );             // unk_0 (the overlay callers sign-extend it)
-s16  Btl_GetUnitObjId( btlUnit_t *unit );             // unk_1D0 (the overlay callers sign-extend it)
+s32  Btl_GetUnitGroup( btlUnit_t *unit );             // unit->group
+s16  Btl_GetUnitSlot( btlUnit_t *unit );             // unit->slot (the overlay callers sign-extend it)
+s16  Btl_GetUnitObjId( btlUnit_t *unit );             // unit->objId (the overlay callers sign-extend it)
 s32  Btl_GetWeakElements( btlCtx_t *ctx, s32 group, s32 slot );           // the unit's weakElements
 btlUnit_t *Btl_PickUnitByHp( btlCtx_t *ctx, s16 *group, s16 *slot, s32 highest );
-s32  Btl_GetGroupMeanHp( btlCtx_t *ctx, btlGroup_t *group );                  // mean unk_C
+s32  Btl_GetGroupMeanHp( btlCtx_t *ctx, btlGroup_t *group );                  // mean HP
 btlGroup_t *Btl_PickGroup( btlCtx_t *ctx, s16 *group );
 btlUnit_t *Btl_PickUnitByLevel( btlCtx_t *ctx, s16 *group, s16 *slot, u8 min );
 s32  Btl_CountUnits( btlCtx_t *ctx, s16 value, u8 mask, s32 kind );          // counts units
@@ -171,9 +172,9 @@ void Btl_ResetLightColor( btlCtx_t *ctx );
 void Btl_ShowMastered( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_GetTargetPos( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
                     VECTOR *pos );     // R36: falls off its end (implicit int)
-btlMove_t *Btl_GetUnitMove( btlUnit_t *unit );            // &unit->unk_194
-VECTOR           *Btl_GetUnitOffset( btlUnit_t *unit );            // &unit->unk_168
-VECTOR           *Btl_GetUnitHome( btlUnit_t *unit );            // &unit->unk_158
+btlMove_t *Btl_GetUnitMove( btlUnit_t *unit );            // &unit->move
+VECTOR           *Btl_GetUnitOffset( btlUnit_t *unit );            // &unit->offset
+VECTOR           *Btl_GetUnitHome( btlUnit_t *unit );            // &unit->home
 VECTOR           *Btl_GetUnitAim( btlUnit_t *unit );            // &unit->unk_178
 
 //
@@ -182,16 +183,16 @@ VECTOR           *Btl_GetUnitAim( btlUnit_t *unit );            // &unit->unk_17
 extern s32 btlFrameSteps[5];            // per VSync mode of D_800D3024: the battle's frame step
                                         // (Btl_SetVSyncMode puts it in ctx->clockStep)
 extern UnkEntry_8001C8D8 **D_800C8FAC[6];  // per kind, the entry lists by index (func_80071740)
-extern s32 D_800C8E18[6];               // level differences: Btl_RollSurprise takes the first above
+extern s32 D_800C8E18[6];               // response differences: Btl_RollSurprise takes the first above
 extern s32 D_800C8E30[7];               // added to the rank, by that difference
 extern s32 D_800C8E4C[5];               // percent chance per rank (Btl_RollSurprise)
 extern s32 orderSpeedDiffs[10];         // speed differences: Btl_BuildOrder takes the first above
 extern s32 orderSwapChances[11];        // percent chance of a swap, by that difference
 extern u8  D_800C8EB4[5][16];           // a row of D_800C8F08 per unit stats[STAT_LUCK], 16 to draw
 extern u8  D_800C8F04[4];               // entries used in each row of D_800C8F08
-extern u8  D_800C8F08[4][20];           // command ids (Btl_StartCmd)
+extern u8  D_800C8F08[4][20];           // spell ids that "Randomizer" (0x36) draws (Btl_StartCmd)
 extern s16 D_800C8F58[3][7];            // state bits per kind of Btl_CanTakeCmd, -1 ends
-extern s32 D_800C8F84[5];               // percent chance per stats[STAT_LUCK] (Btl_RollCritical)
+extern s32 D_800C8F84[5];               // percent chance per luck (Btl_RollCritical)
 extern s16 statusSlotX[3][3];           // x of each slot of the status window, per party size - 1
 
 //
