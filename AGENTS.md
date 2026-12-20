@@ -235,6 +235,10 @@ modules en alle workers:
   `CAMF_*`, `SPAWNF_*`) en de speltabellen (`itemDef_t`, `armDef_t`, `spellDef_t`, `fastDrawDef_t`, `charLevel_t`,
   `gameSettings_t`-members, `ELEM_*`, `CHAR_*`, `EQUIP_*`, `ITEM_*`, `SPELL_*`, `Game_*`). Tabelnamen en constanten komen
   uit de eigen spelteksten (sterk bewijs); `ITEM_*`/`SPELL_*` alleen voor ids die de C test.
+- **Naamronde 115 (2026-12-21, gestopt op de weeklimiet):** de toestanden van een gevecht (`BTL_STATE_*`, `Btl_State*`
+  in 62670), `BTLF_*`, `BTL_MSG_*`, `FORCE_*`, `ABIL_*`, `STAT_*` (de stats van `gameChar_t`, `btlMonster_t`, `btlUnit_t`),
+  de element-members van `btlUnit_t`, `CMD_*` en de functies van 5BA18 met banners. Nog te doen: 7762C, de kaart van
+  5BA18 in `reports/units.md`.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
