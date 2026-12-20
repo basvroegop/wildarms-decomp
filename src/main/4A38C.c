@@ -283,7 +283,7 @@ s32 func_8005B5F8( menuWindow_t *win, u_long *ot )
         for ( ; i < D_800D2E80; i++ ) {
         }
         Menu_SetTPage( 0x340, 0x100 );
-        D_800D2554.unk_0 = 8;
+        textSpacing.unk_0 = 8;
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_80104E00[i + win->top] != 0 && i + win->top < 256 ) {
                 panel->bright = func_8005B55C( i + win->top, shade );
@@ -292,15 +292,15 @@ s32 func_8005B5F8( menuWindow_t *win, u_long *ot )
                 } else {
                     id = D_80104E00[i + win->top];
                 }
-                Menu_Printf( ( ( i % 2 ) << 7 ) | 116, i / 2 * 12 + 13, D_800D2558, 0, "%2d", id );
+                Menu_Printf( ( ( i % 2 ) << 7 ) | 116, i / 2 * 12 + 13, textColour, 0, "%2d", id );
             }
         }
-        D_800D2554.unk_0 = -7;
+        textSpacing.unk_0 = -7;
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_80104E00[i + win->top] != 0 && i + win->top < 256 ) {
                 id = D_8010E6C0[i + win->top];
                 panel->bright = func_8005B55C( i + win->top, shade );
-                Menu_Printf( ( ( i % 2 ) << 7 ) | 24, i / 2 * 12 + 13, D_800D2558, 0,
+                Menu_Printf( ( ( i % 2 ) << 7 ) | 24, i / 2 * 12 + 13, textColour, 0,
                              D_80011C3C[id]->unk_1 );
             }
         }
@@ -446,9 +446,9 @@ void func_8005BDA8( menuWindow_t *win, u_long *ot )
                            D_80017D70[i]->unk_1 * 12, D_80017D70[i]->unk_2 * 16, 0x1F3 );
         }
         Menu_SetTPage( 0x340, 0x100 );
-        D_800D2554.unk_0 = -8;
+        textSpacing.unk_0 = -8;
         for ( i = 0; i < 2; i++ ) {
-            Menu_Printf( 22, i * 20 + 17, D_800D2558, 0, D_80017D70[i]->unk_3 );
+            Menu_Printf( 22, i * 20 + 17, textColour, 0, D_80017D70[i]->unk_3 );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
         Menu_DrawCursor( 8, win->cursor[0] * 20 + 16, 90, 12, 2 );
@@ -957,14 +957,14 @@ void func_8005CBB8( menuWindow_t *win, u_long *ot )
         for ( ; i < D_800D2E94; i++ ) {
         }
         Menu_SetTPage( 0x340, 0x100 );
-        D_800D2554.unk_0 = -7;
+        textSpacing.unk_0 = -7;
         for ( i = 0; i < D_800D2F88; i++ ) {
             if ( D_8010E6C0[i + win->top] != 0xFF && i + win->top < 64 ) {
                 id = D_8010E6C0[i + win->top];
                 panel->bright = func_8005CA40( win, i + win->top, shade );
-                D_800D2554.unk_0 = -7;
+                textSpacing.unk_0 = -7;
                 name = names[id];
-                Menu_Printf( i % scale * 112 + 24, i / scale * 12 + 13, D_800D2558, 0, "%10s",
+                Menu_Printf( i % scale * 112 + 24, i / scale * 12 + 13, textColour, 0, "%10s",
                              name + 1 );
             }
         }
@@ -978,15 +978,15 @@ void func_8005CBB8( menuWindow_t *win, u_long *ot )
                 }
             }
             Menu_SetTPage( 0x380, 0x100 );
-            D_800D2554.unk_0 = 6;
+            textSpacing.unk_0 = 6;
             for ( i = 0; i < D_800D2F88; i++ ) {
                 if ( D_8010E6C0[i + win->top] != 0xFF && i + win->top < 64 ) {
                     panel->bright = func_8005CA40( win, i + win->top, shade );
                     // RULE-EXCEPTION: R25, undeclared: retail uses the s16 result unextended
                     // (97C70.h)
-                    Menu_Printf( 156, i * 12 + 15, D_800D2558, 1, "%3d",
+                    Menu_Printf( 156, i * 12 + 15, textColour, 1, "%3d",
                                  func_800AB91C( i + win->top ) );
-                    Menu_Printf( 208, i * 12 + 15, D_800D2558, 1, "%2d%%",
+                    Menu_Printf( 208, i * 12 + 15, textColour, 1, "%2d%%",
                                  func_800AB988( i + win->top ) );
                 }
             }
@@ -1032,7 +1032,7 @@ void func_8005CBB8( menuWindow_t *win, u_long *ot )
             } else {
                 row = win->cursor[1];
             }
-            D_800D2554.unk_0 = -8;
+            textSpacing.unk_0 = -8;
             D_8010DFB8.unk_0[0].n = D_80104E00[row];
             if ( list != 0 ) {
                 D_8010DFB8.unk_0[1].n = func_8007E554( list );
@@ -1048,9 +1048,9 @@ void func_8005CBB8( menuWindow_t *win, u_long *ot )
             if ( text != NULL ) {
                 left = D_800C8990[1].x;
                 top = D_800C8990[1].y + 10;
-                Menu_Printf( left + 16, top, D_800D2558, 0, text );
-                D_800D2554.unk_0 = 7;
-                Menu_Printf( left + 160, top, D_800D2558, 0, "%3d/%d", D_8010DFB8.unk_0[0].n,
+                Menu_Printf( left + 16, top, textColour, 0, text );
+                textSpacing.unk_0 = 7;
+                Menu_Printf( left + 160, top, textColour, 0, "%3d/%d", D_8010DFB8.unk_0[0].n,
                              D_8010DFB8.unk_0[1].n );
                 Menu_SetTPage( 0x3C0, 0x100 );
             }

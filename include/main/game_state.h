@@ -83,7 +83,7 @@ typedef struct {
    record of halfwords only (D_80120340, game_state.h), never read as flags' word (invented
    names, R7) */
 /* What a layer's grid points at: a flag word and the grid's points. A struct: Gfx_ResetView keeps
-   its loop bound D_800D2D14 in a register across the store, which GCC does only for a member
+   its loop bound fldLayerCount in a register across the store, which GCC does only for a member
    store. 0xB08 bytes: Fld_InitLayerPrims steps layerGrids by that (invented names, R7) */
 typedef struct {
     s32     dirty;                  // set to 1 by Gfx_ResetView and Fld_RedrawLayers;
@@ -665,7 +665,7 @@ typedef struct {
 // halves as one word for 0 and reads and writes them as halfwords
 typedef union {
     struct {
-        s16 step;           // indexes the offsets (D_800C7620), counted down to 0
+        s16 step;           // indexes the offsets (shakeOffsets), counted down to 0
         s16 start;          // what it restarts from
     }       half;
     s32     word;           // both halves at once
@@ -677,7 +677,7 @@ typedef union {
 typedef struct {
     VECTOR  move;           // moves the view each frame (Fld_StepViewMotion: Gfx_MoveView)
     SVECTOR turn;           // turns the view each frame (Gfx_TurnView)
-    s8      *offsets;       // the shake offsets (D_800C7620; func_8002298C)
+    s8      *offsets;       // the shake offsets (shakeOffsets; func_8002298C)
     fldShake_t shakeX;      // the x shake: the GTE screen offset (Gfx_SetScreenOffset)
     fldShake_t shakeY;      // the y shake
 } fldMotion_t;
@@ -895,7 +895,7 @@ typedef struct {
     s32                 unk_8;      // the command that goes on next frame (its D_800C85DC
                                     // index, from the command's return), < 0 for none
                                     // (func_80050464)
-    s32                 unk_C;      // levels on the call stack D_8012D060, at most 10
+    s32                 unk_C;      // levels on the call stack scriptReturnStack, at most 10
                                     // (func_8004C34C)
     s32                 unk_10;     // levels on the loop stack unk_80 (func_8004CAEC)
     s32                 unk_14;
@@ -1012,7 +1012,7 @@ extern s32              D_800D2F5C;         // 10770, 1EEF4; seconds, 3599..3240
 
 // the script and map block (owner open: .bss)
 extern unk8012D108_t    D_8012D108;
-extern u8               *D_8012D060[10];    // the script's call stack: where each call returns
+extern u8               *scriptReturnStack[10]; // the script's call stack: where each call returns
                                             // to (func_8004C34C, func_8004C150)
 extern unk800D2D38_t    *D_800D2D38;        // .sbss common, defined by the units that reach it
                                             // through $gp (13CAC, 1EEF4, 33EE8)
@@ -1030,8 +1030,8 @@ extern u8               D_800D2CAC[2];      // what func_80080B90 (6C9EC) copies
 
 // the party leader's last places, x and z (owner open: .bss; 1EEF4's Fld_Init fills them,
 // 2D704's func_80040B5C reads them)
-extern s32              D_8012DA28[16];
-extern s32              D_8012DA68[16];
+extern s32              leaderTrailX[16];
+extern s32              leaderTrailZ[16];
 
 // Three halfwords set by 33EE8's func_8004BD4C (owner open). One object: Gfx_ResetView (13CAC)
 // does not move the load of [1] above its store, func_800313FC (1EEF4) steps all three against

@@ -55,7 +55,7 @@ void Menu_InitTextBox( void )
     D_800D2C50 &= ~1;
     Menu_AddPanel( &textBox.panel, 0, &D_800C85A4[0], PANELF_CLIP );
     Menu_AddPanel( &textBox.unk_20, 0, &D_800C85A4[3], 0 );
-    Menu_SetupTextBox( &textBox, D_800DFD00, D_800D2558 | 0x300, 3 );
+    Menu_SetupTextBox( &textBox, D_800DFD00, textColour | 0x300, 3 );
 }
 
 /*
@@ -625,14 +625,14 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
     width = -1;
     row = -1;
     if ( !( D_800D2C50 & 0x60000006 ) && D_8012D108.unk_54 != 0 && ( D_800D2C38 | D_800D2C7C ) == 0 ) {
-        D_800D2554.unk_0 = 8;
+        textSpacing.unk_0 = 8;
         hours = D_8012D108.unk_58 / 3600;
         minutes = D_8012D108.unk_58 / 60 % 60;
         Menu_SetDrawTarget( ot, &D_80117A18 );
         if ( D_8012D108.unk_56 != 0 ) {
-            Menu_Printf( 12, 10, D_800D2558, 0, "%02d:%02d", hours, minutes );
+            Menu_Printf( 12, 10, textColour, 0, "%02d:%02d", hours, minutes );
         } else {
-            Menu_Printf( 12, 10, D_800D2558, 0, "%02d:%02d.%d", hours, minutes,
+            Menu_Printf( 12, 10, textColour, 0, "%02d:%02d.%d", hours, minutes,
                          D_8012D108.unk_58 % 60 / 6 );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
@@ -749,8 +749,8 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
         Menu_DrawPanel( &textBox.unk_20, ot, buf, 1 );
         if ( D_8010E154 != 0 && D_80117A18.state < PANEL_CLOSED ) {
             Menu_SetDrawTarget( ot, &D_80117A18 );
-            D_800D2554.unk_0 = 8;
-            Menu_Printf( 16, 10, D_800D2558, 0, "%7ld", gameState.gella );
+            textSpacing.unk_0 = 8;
+            Menu_Printf( 16, 10, textColour, 0, "%7ld", gameState.gella );
             Menu_SetTPage( 0x3C0, 0x100 );
             Menu_DrawSprt( 0x4C, 13, 24, 8, 0x90, 0x20, 0x3C0, 0x107 );
             Menu_SetTPage( 0x380, 0x100 );
@@ -2308,7 +2308,7 @@ void Menu_OpenHelp( char *text, s32 show, s32 x, s32 y, s32 w, s32 h, s32 flags 
     menuHelp->shown = 1;
     menuHelp->text = text;
     if ( show ) {
-        Menu_DrawText( (u8 *)text, 0, 500, 30, 0, D_800D2558 | 0x300 );
+        Menu_DrawText( (u8 *)text, 0, 500, 30, 0, textColour | 0x300 );
     }
     setRECT( &rect, x, y, w, h );
     Menu_OpenPanel( &menuHelp->panel, &rect, flags );
@@ -2484,7 +2484,7 @@ void Menu_DrawCursor( s32 x, s32 y, s32 w, s32 h, s32 flags )
 INCLUDE_ASM("asm/main/nonmatchings/41554", Menu_Printf);
 #ifdef NON_MATCHING
 // not exact (draft, 20 words, all from two linked 2.7.2 artefacts): retail's frame is 8 bytes
-// larger (unread; make why: artefact, cdk frames agree) and it copies D_800D2554.unk_0 into a
+// larger (unread; make why: artefact, cdk frames agree) and it copies textSpacing.unk_0 into a
 // pseudo of its own ($a1, in the bgez delay slot) that both arms take step from. Lane 101: c as
 // s32 (retail's signed % 32 and / 32, range tests without masking) and the colour assignment
 // first in the body closed the rest (110 -> 20 words). Tried for the copy/slot: step = width
@@ -2495,7 +2495,7 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", Menu_Printf);
 Menu_Printf
 
 Prints fmt at x, y in the current panel from the text sprite pool D_800D2DB4, in palette
-colour of the font CLUTs, D_800D2554 pixels per character (negative: double-byte characters
+colour of the font CLUTs, textSpacing pixels per character (negative: double-byte characters
 show as '*'). With digits set, the digits and ' ', '/', '%' come from the small digit font.
 ================
 */
@@ -2517,7 +2517,7 @@ void Menu_Printf( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     sprt = D_800D2DB4;
     x0 = gameSettings.screenX + ( drawPanel->rect.x + x );
     y0 = gameSettings.screenY + ( drawPanel->rect.y + y );
-    step = D_800D2554.unk_0;
+    step = textSpacing.unk_0;
     if ( step < 0 ) {
         step = -step;
         while ( *p ) {

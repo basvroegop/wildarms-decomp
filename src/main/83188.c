@@ -186,32 +186,32 @@ void func_800942A8( menuWindow_t *win, u_long *ot )
 
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
-        D_800D2554.unk_0 = 8;
+        textSpacing.unk_0 = 8;
         for ( i = 0; i < D_800D2E68; i++ ) {
-            Menu_Printf( 12, ( i << 4 ) | 10, D_800D2558, 0, "%d", i + 1 );
+            Menu_Printf( 12, ( i << 4 ) | 10, textColour, 0, "%d", i + 1 );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
-        D_800D2554.unk_0 = -8;
+        textSpacing.unk_0 = -8;
         if ( win->mode != 3 ) {
             row = 0;
             for ( i = 0; i < D_800D2E68; i++ ) {
                 id = D_800DD318[i];
                 if ( id != -1 ) {
-                    Menu_Printf( 112, row * 16 + 10, D_800D2558, 0, "%8s", D_80011ABC[id] );
+                    Menu_Printf( 112, row * 16 + 10, textColour, 0, "%8s", D_80011ABC[id] );
                     row++;
                 }
             }
         } else {
-            D_800D2554.unk_0 = 8;
-            Menu_Printf( 152, 42, D_800D2558, 0, "OK?" );
+            textSpacing.unk_0 = 8;
+            Menu_Printf( 152, 42, textColour, 0, "OK?" );
         }
-        D_800D2554.unk_0 = -8;
+        textSpacing.unk_0 = -8;
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_800DD324[i];
             if ( id == -1 ) {
                 break;
             }
-            Menu_Printf( 24, i * 16 + 10, D_800D2558, 0, "%8s", D_80011ABC[id] );
+            Menu_Printf( 24, i * 16 + 10, textColour, 0, "%8s", D_80011ABC[id] );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
         if ( win->mode != 3 ) {
@@ -442,20 +442,20 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
             }
         }
         Menu_SetTPage( 896, 256 );
-        D_800D2554.unk_0 = 6;
+        textSpacing.unk_0 = 6;
         Menu_Printf( rx + 28, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",
                      ch->hp );
-        D_800D2554.unk_0 = 8;
+        textSpacing.unk_0 = 8;
         Menu_Printf( rx + 52, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "/" );
-        D_800D2554.unk_0 = 6;
+        textSpacing.unk_0 = 6;
         Menu_Printf( rx + 60, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",
                      ch->maxHp );
-        D_800D2554.unk_0 = 6;
+        textSpacing.unk_0 = 6;
         Menu_Printf( rx + 108, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "%4d",
                      ch->mp );
-        D_800D2554.unk_0 = 8;
+        textSpacing.unk_0 = 8;
         Menu_Printf( rx + 132, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "/" );
-        D_800D2554.unk_0 = 6;
+        textSpacing.unk_0 = 6;
         Menu_Printf( rx + 140, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "%4d",
                      ch->maxMp );
         Menu_SetTPage( 960, 256 );

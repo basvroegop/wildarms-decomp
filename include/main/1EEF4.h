@@ -20,14 +20,14 @@ extern s16              D_800D25FC;
 extern s32              D_800D2D08;         // also 33EE8
 extern s16              D_800D2D0C;
 extern s16              D_800D2D16;         // also 281D4
-extern s16              D_800D2D4E;         // also 33EE8; the leader's speed unk_24 (0x200,
+extern s16              leaderSpeed;        // also 33EE8; the leader's speed unk_24 (0x200,
                                             // 0x400: Fld_Init), compared signed
                                             // (Fld_RunPlayer)
 extern s32              D_800D2FA0;         // frame counter of func_80031E64
 extern s32              D_800D2F3C;         // the player's unk_F0, kept while func_80035238
                                             // flashes
 extern s16              D_800D2D4C;         // cleared by Fld_Init
-extern s32              D_800D3038;         // the party leader (Fld_SetLeader); passed to
+extern s32              leaderId;           // the party leader (Fld_SetLeader); passed to
                                             // func_80045F84 by 12B34's func_80024024
 
 // read only by this unit's C so far (owners open: .sbss, .bss)
@@ -72,7 +72,7 @@ s32  func_8002FFBC( s32 dir );      // dir turned by the view, 0..23
 void func_8003000C( void );
 void func_80030058( void );
 s32  func_8003050C( s32 id );
-void Fld_SetLeader( s32 id );       // makes id the current D_800D3038
+void Fld_SetLeader( s32 id );       // makes id the current leaderId
 void func_80030964( s32 ch, s32 tool );     // sets gameState.chars[ch].unk_0
 void func_800309A0( s32 n );
 void Fld_Init( s32 mode );

@@ -147,7 +147,7 @@ void func_80024024( void )
 {
     s32     n;
 
-    n = D_800D3038;
+    n = leaderId;
     if ( D_8010DFB8.unk_D4 ) {
         n = 4;
     } else {

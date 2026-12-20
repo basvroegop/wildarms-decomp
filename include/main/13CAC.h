@@ -114,7 +114,7 @@ extern void             *D_800D2E60;        // .sbss commons: the last result of
 extern s32              D_800D2C98;         // the image records loaded + 6 (12B34 sets it),
 extern s32              D_800D2EF8;         // and the last 400..499 resource and its entry
 extern s32              D_800D2F00;
-extern u8               D_800D2D14;         // .sbss common: records used in fldLayers
+extern u8               fldLayerCount;      // .sbss common: records used in fldLayers
 extern s32              D_800D2EF0;         // .sbss common
 extern s32              D_800D2F30;         // .sbss common
 extern u8               D_800D2F40;         // .sbss common: the colour func_800268DC keeps
@@ -160,8 +160,8 @@ extern s32              D_8012DB00[3][2];
 extern s32              D_8012D848[3][2];
 
 // read only by this unit's C so far (owners open)
-extern u32              D_800D3018;         // the buttons held (func_800258F4)
-extern u32              D_800D2FC8;         // last frame's D_800D3018
+extern u32              padHeld;            // the buttons held (func_800258F4)
+extern u32              padHeldLast;        // last frame's padHeld
 extern s32              D_800D2FEC;         // func_800256DC of them
 extern s32              D_800D2F64;         // func_800258EC of the buttons pressed
 extern s32              D_800D2F68;

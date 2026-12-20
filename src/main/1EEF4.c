@@ -36,9 +36,9 @@ s16 D_800D2D0C;
 s16 D_800D2D16;
 u8  D_800D2D44;
 s32 D_800D2FA0;
-s32 D_800D3038;
+s32 leaderId;
 unk800D2D38_t *D_800D2D38;
-s16 D_800D2D4E;
+s16 leaderSpeed;
 s32 D_800D2F3C;
 s16 D_800D2E68;                     /* .sbss common: this unit reaches it through $gp */
 s16 D_800D2D4C;                     /* .sbss commons: this unit reaches them through $gp */
@@ -225,7 +225,7 @@ void func_8003000C( void )
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", func_80030058);
 #ifdef NON_MATCHING
-// NON_MATCHING (draft, 268 of 300 words differ): gameState_t.unk_4 (s16) and D_800D3038 (defined
+// NON_MATCHING (draft, 268 of 300 words differ): gameState_t.unk_4 (s16) and leaderId (defined
 // here) are in, and so is u8 D_800D2CAC[2] (a .sbss common: [0] through $gp, [1] by symbol, as
 // aspsx does for an offset into a common). Open: retail keeps four of the
 // section pointers (levels, equip, arms, money) and its strength-reduced loop values on the
@@ -343,7 +343,7 @@ void func_80030058( void )
         ch->unk_0 = 0;
     }
     D_800D2F0C = 0;
-    D_800D3038 = -1;
+    leaderId = -1;
 }
 #endif
 
@@ -386,24 +386,24 @@ void Fld_SetLeader( s32 id )
     s32 a2A;
     s32 i;
 
-    if ( id == D_800D3038 ) {
+    if ( id == leaderId ) {
         return;
     }
     if ( func_8003050C( id ) ) {
-        D_800D3038 = id;
+        leaderId = id;
         func_80024024();
         if ( D_800D2E68 >= 2 ) {
             gameState.unk_43A[gameState.party.ids[0]] = 1;
         }
         for ( i = 0; i < D_800D2E68; i++ ) {
-            if ( gameState.party.ids[i] == D_800D3038 ) {
+            if ( gameState.party.ids[i] == leaderId ) {
                 break;
             }
         }
         for ( ; i > 0; i-- ) {
             gameState.party.ids[i] = gameState.party.ids[i - 1];
         }
-        gameState.party.ids[i] = D_800D3038;
+        gameState.party.ids[i] = leaderId;
         if ( D_800D2E68 >= 2 ) {
             gameState.unk_43A[gameState.party.ids[0]] = 2;
         }
@@ -508,7 +508,7 @@ void Fld_Init( s32 mode )
     fldPlace_t      *rec;
     s32             i;
 
-    D_800D2D4E = worldMode ? 0x100 : 0x200;
+    leaderSpeed = worldMode ? 0x100 : 0x200;
     D_800D2D16 = worldMode ? 0x200 : 0x400;
     D_800D25EC = 0;
     game = &gameState;
@@ -550,7 +550,7 @@ void Fld_Init( s32 mode )
             rec->unk_2A = 0;
             rec->touched = 0;
             rec->body.layer = 0;
-            rec->body.speed = D_800D2D4E;
+            rec->body.speed = leaderSpeed;
         }
     } else {
         D_800D2E68 = 0;
@@ -588,13 +588,13 @@ void Fld_Init( s32 mode )
         pl->tileX = game->leader->body.x >> 4;
         pl->tileZ = game->leader->body.z >> 4;
         for ( i = 0; i < 16; i++ ) {
-            D_8012DA28[i] = game->leader->body.x;
-            D_8012DA68[i] = game->leader->body.z;
+            leaderTrailX[i] = game->leader->body.x;
+            leaderTrailZ[i] = game->leader->body.z;
         }
         for ( i = 23; i >= 0; i-- ) {
             D_8012CCD8[i] = 0;
         }
-        D_800D3038 = -1;
+        leaderId = -1;
         Fld_SetLeader( game->party.ids[0] );
         Fld_InitAnim( &pl->anim, 0x68, 0, 0, 8, 0 );
         pl->anim.r = pl->anim.g = pl->anim.b = 0x80;
@@ -891,7 +891,7 @@ s32 func_800313FC( gameState_t *game, s32 v, s32 *p )
                 D_800D25EC = 1;
                 if ( pl->vehicleKind == 2 ) {
                     game->player->dir = game->leader->body.dir;
-                    game->leader->body.speed = D_800D2D4E;
+                    game->leader->body.speed = leaderSpeed;
                 }
                 func_8003A998( pl->vehicleKind );
             }
@@ -1417,7 +1417,7 @@ s32 func_800329B8( gameState_t *game, s32 v, s32 *p )
                 dash->state = 1;
                 dash->speed = D_800D2D16 / 2;
             } else {
-                pos->body.speed = D_800D2D4E;
+                pos->body.speed = leaderSpeed;
             }
         } else {
             dash->dir = pl->dir;
@@ -1457,11 +1457,11 @@ s32 func_800329B8( gameState_t *game, s32 v, s32 *p )
                 dash->speed = D_800D2D16 / 2;
             }
         }
-        if ( !( pos->body.flags & 0x100 ) && pos->body.speed < D_800D2D4E ) {
+        if ( !( pos->body.flags & 0x100 ) && pos->body.speed < leaderSpeed ) {
             if ( dash->state != 0 ) {
                 pos->body.speed += 8;
             } else {
-                pos->body.speed = D_800D2D4E;
+                pos->body.speed = leaderSpeed;
             }
         }
     }
@@ -1587,7 +1587,7 @@ void func_80033300( gameState_t *game )
         pl->unk_10 = 1;
         game->leader->body.y = D_800D2D9C[2];
         D_800D2602 = 0;
-        game->leader->body.speed = D_800D2D4E;
+        game->leader->body.speed = leaderSpeed;
     }
 }
 /*
@@ -3562,7 +3562,7 @@ s32 Fld_RunPlayer( s32 v )
             if ( ( body->flags & 0x1100 ) == 0x100 && *move->unk_4 == 0xFF ) {
                 body->flags &= ~0x100;
                 if ( worldMode ) {
-                    body->speed = pl->vehicle ? D_800D2D4E * 2 : D_800D2D4E;
+                    body->speed = pl->vehicle ? leaderSpeed * 2 : leaderSpeed;
                 }
             }
         }
@@ -3815,11 +3815,11 @@ s32 Fld_RunPlayer( s32 v )
     }
     if ( !( D_800D2C50 & 0x60000004 ) ) {
         for ( i = 0; i < 15; i++ ) {
-            D_8012DA28[i] = D_8012DA28[i + 1];
-            D_8012DA68[i] = D_8012DA68[i + 1];
+            leaderTrailX[i] = leaderTrailX[i + 1];
+            leaderTrailZ[i] = leaderTrailZ[i + 1];
         }
-        D_8012DA28[i] = body->x;
-        D_8012DA68[i] = body->z;
+        leaderTrailX[i] = body->x;
+        leaderTrailZ[i] = body->z;
     }
     return v;
 }

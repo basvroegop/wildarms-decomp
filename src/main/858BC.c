@@ -190,7 +190,7 @@ func_8009693C
 Window handler 4 (draw): the icons and names of the four commands of the current party member
 (func_80096504). A command it lacks shows D_8001D4E4[12]; a command it has is grey (6) when its
 tool is missing (command 1, or 2 of member 2) or it is past the unit's unk_FA, else in the text
-colour D_800D2558. In mode 400 it also draws the cursor box on the selected row
+colour textColour. In mode 400 it also draws the cursor box on the selected row
 ================
 */
 void func_8009693C( menuWindow_t *win, u_long *ot )
@@ -214,7 +214,7 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
             Menu_DrawSprt( 10, i * 16 + 10, 12, 12, i * 12 + 48, 156, clut[i] * 16, 499 );
         }
         Menu_SetTPage( 0x340, 0x100 );
-        D_800D2554.unk_0 = -7;
+        textSpacing.unk_0 = -7;
         for ( i = 0; i < 4; i++ ) {
             if ( cmds->unk_0 >> i & 1 ) {
                 if ( ( i == 1 || ( id == 2 && i == id ) )
@@ -223,7 +223,7 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
                 } else {
                     colour = 6;
                     if ( i < ctx->unk_25E8->unk_1C[id].unk_FA ) {
-                        colour = D_800D2558;
+                        colour = textColour;
                     }
                     Menu_Printf( 22, i * 16 + 11, colour, 0, D_8001D4E4[id * 4 + i] );
                 }

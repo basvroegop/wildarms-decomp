@@ -390,22 +390,22 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
         Menu_SetTPage( 0x380, 0x100 );
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = gameState.party.ids[i];
-            D_800D2554.unk_0 = -8;
+            textSpacing.unk_0 = -8;
             ch = &gameState.chars[id];
             Menu_Printf( 52, i * 48 + 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
-            D_800D2554.unk_0 = 8;
-            Menu_Printf( 30, i * 48 + 42, D_800D2558, 0, "%2d", ch->level + 1 );
-            D_800D2554.unk_0 = 6;
+            textSpacing.unk_0 = 8;
+            Menu_Printf( 30, i * 48 + 42, textColour, 0, "%2d", ch->level + 1 );
+            textSpacing.unk_0 = 6;
             Menu_Printf( 62, i * 48 + 19, func_8004600C( ch->hp, ch->maxHp ), 0, "%4d/%4d",
                          ch->hp, ch->maxHp );
             Menu_Printf( 62, i * 48 + 29, func_8004600C( ch->mp, ch->maxMp ), 0, "%4d/%4d",
                          ch->mp, ch->maxMp );
-            D_800D2554.unk_0 = -8;
+            textSpacing.unk_0 = -8;
             if ( ch->unk_1 == 0 ) {
-                Menu_Printf( 52, i * 48 + 42, D_800D2558, 0, D_800179EC[id * 6 + ch->unk_2E] );
+                Menu_Printf( 52, i * 48 + 42, textColour, 0, D_800179EC[id * 6 + ch->unk_2E] );
             }
         }
-        D_800D2554.unk_0 = 8;
+        textSpacing.unk_0 = 8;
         if ( pick ) {
             id = gameState.party.ids[win->cursor[1]];
             func_80046274( &gameState.chars[id], -1, -1 );
@@ -440,15 +440,15 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
                 }
             }
             if ( word ) {
-                Menu_Printf( 40, 170, D_800D2558, 0, D_80011B4C[D_801064C0[0][8]] );
+                Menu_Printf( 40, 170, textColour, 0, D_80011B4C[D_801064C0[0][8]] );
             } else {
                 for ( i = 0; i < 4; i++ ) {
-                    Menu_Printf( i % 2 * 56 + 36, i / 2 * 12 + 164, D_800D2558, 0, "%3d",
+                    Menu_Printf( i % 2 * 56 + 36, i / 2 * 12 + 164, textColour, 0, "%3d",
                                  D_801064C0[0][i] );
                 }
             }
         } else {
-            Menu_Printf( 38, 174, D_800D2558, 0, "%7ld", gameState.gella );
+            Menu_Printf( 38, 174, textColour, 0, "%7ld", gameState.gella );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
         if ( win->mode != 0 ) {

@@ -45,7 +45,7 @@ void func_8002298C( void )
     gameSettings.unk_4 = 5;
     gameSettings.screenW = SCREEN_W;
     gameSettings.screenH = SCREEN_H;
-    viewMotion.offsets = D_800C7620;
+    viewMotion.offsets = shakeOffsets;
     gameSettings.unk_0 = 0;
     gameSettings.unk_1 = 0;
     gameSettings.unk_3 = 0;
@@ -117,7 +117,7 @@ void Fld_SetCullBounds( void )
 ================
 Gfx_SetScreenOffset
 
-Sets the GTE screen offset, shaken by the D_800C7620 offsets, and the projection distance
+Sets the GTE screen offset, shaken by the shakeOffsets offsets, and the projection distance
 ================
 */
 void Gfx_SetScreenOffset( void )
@@ -132,8 +132,8 @@ void Gfx_SetScreenOffset( void )
                        gameSettings.screenY + SCREEN_CENTRE_Y );
         h = 512;
     } else {
-        x = D_800C7620[viewMotion.shakeX.half.step] + SCREEN_CENTRE_X;
-        y = D_800C7620[viewMotion.shakeY.half.step] + SCREEN_CENTRE_Y;
+        x = shakeOffsets[viewMotion.shakeX.half.step] + SCREEN_CENTRE_X;
+        y = shakeOffsets[viewMotion.shakeY.half.step] + SCREEN_CENTRE_Y;
         SetGeomOffset( gameSettings.screenX + x, gameSettings.screenY + y );
         h = projDist;
     }

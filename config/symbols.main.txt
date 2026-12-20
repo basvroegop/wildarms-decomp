@@ -1289,6 +1289,28 @@ glyphW = 0x800D2F94;
 glyphH = 0x800D2F82;
 panelStateHandlers = 0x800C87D4;
 panelStyles = 0x800C87BC;
+leaderTrailX = 0x8012DA28;
+leaderTrailZ = 0x8012DA68;
+leaderId = 0x800D3038;
+leaderSpeed = 0x800D2D4E;
+shakeOffsets = 0x800C7620;
+padHeld = 0x800D3018;
+padHeldLast = 0x800D2FC8;
+mainJmpBuf = 0x8012CBE8;
+textSpacing = 0x800D2554;
+textColour = 0x800D2558;
+fldLayerCount = 0x800D2D14;
+areaLeft = 0x800D2C8C;
+areaTop = 0x800D2C90;
+areaCols = 0x800D3054;
+areaRows = 0x800D3040;
+textBoxRects = 0x800D2F90;
+textBoxColour = 0x800D2F9C;
+pendingStartCount = 0x800D2F80;
+pendingStartKinds = 0x801176E8;
+pendingStartFlags = 0x801176D8;
+pendingStartActors = 0x8011FB18;
+scriptReturnStack = 0x8012D060;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window

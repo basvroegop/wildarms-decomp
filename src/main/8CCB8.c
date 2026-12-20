@@ -4358,7 +4358,7 @@ void func_800A6DE8( void )
         D_800D2B28 = 1;
         func_800A67B0( D_801136AC[D_800D2C84], D_800DD454[D_800D2C84], 0 );
     }
-    D_800D3018 = 0;
+    padHeld = 0;
     D_800D2FF4 = 0;
 }
 

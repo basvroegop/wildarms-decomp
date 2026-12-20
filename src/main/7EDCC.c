@@ -1311,10 +1311,10 @@ s32 func_80092E0C( menuWindow_t *win, u_long *ot )
     for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
         g = ctx->unk_50.unk_4[i];
         group = &ctx->unk_50.unk_14[g];
-        D_800D2554.unk_0 = -8;
-        Menu_Printf( 10, i * 12 + 9, D_800D2558, 0, D_8001A434[group->unk_8] );
-        D_800D2554.unk_0 = 8;
-        Menu_Printf( 94, i * 12 + 9, D_800D2558, 0, "%1d", group->unk_A );
+        textSpacing.unk_0 = -8;
+        Menu_Printf( 10, i * 12 + 9, textColour, 0, D_8001A434[group->unk_8] );
+        textSpacing.unk_0 = 8;
+        Menu_Printf( 94, i * 12 + 9, textColour, 0, "%1d", group->unk_A );
     }
     Menu_SetTPage( 0x3C0, 0x100 );
     if ( win->mode != 0 ) {

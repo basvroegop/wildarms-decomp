@@ -31,7 +31,7 @@ typedef struct {
 // The text spacing at 0x800D2554 (.sdata: 8, then 10; placeholder names, R7). An aggregate:
 // retail keeps the stores of unk_0 above loads through struct pointers (func_800711E0,
 // func_800623DC), which GCC 2.7 does only for an in-struct object; a scalar's store moves past
-// them. The colour D_800D2558 after it is not a member: as one, it moves func_800AE594's load.
+// them. The colour textColour after it is not a member: as one, it moves func_800AE594's load.
 // Whether this is a struct or an s16[2], and where the aggregate starts, the bytes do not say
 typedef struct {
     s16     unk_0;                  // pixels per character (negative: double-byte; 41554)
@@ -53,12 +53,12 @@ typedef struct {
 } unk80011018_t;
 
 extern char             **D_800C7608[];     // .data: per character id, texts per entry
-extern unk800D2554_t    D_800D2554;         // .sdata: text spacing
+extern unk800D2554_t    textSpacing;        // .sdata: text spacing
 extern u8               *D_800D2540;        // .sdata: the 4 KB LZSS ring buffer (53D38,
                                             // 13CAC, 33EE8)
 extern RECT             D_800D2548;         // .sdata: the texture window of func_800647A0's
                                             // draw mode (53710)
-extern s32              D_800D2558;         // .sdata: text colour
+extern s32              textColour;         // .sdata: text colour
 extern char             *D_800D2564;        // .sdata: the default text (Menu_DrawText)
 extern s32              D_800D255C;         // .sdata
 extern s32              D_800D2C50;         // system flags
@@ -92,7 +92,7 @@ extern char             **D_800C75FC[3];    // .data: the name tables D_80015DD0
 extern char             *D_800C7614[3];     // .data: three names (.sdata strings; [0]: the
                                             // PCsim file of func_80025130; [0] and [2]: the
                                             // files of 55710's func_80069604)
-extern s8               D_800C7620[];       // .data: screen shake offsets
+extern s8               shakeOffsets[];     // .data: screen shake offsets
 extern VECTOR           D_800C7640;         // .data: the scale Gfx_SetView uses while
                                             // worldMode bit 0x80 is set
 
@@ -104,7 +104,7 @@ extern volatile unk801322B8_t D_801322B8;
 // counter this way with masks 7, 3 and 0, and with 0 retail still loads the volatile counter
 // for nothing (func_800349A4, 2D704's func_8003E754, which then loads it again for its % 24)
 #define VSYNC_EVERY( mask )     ( !( D_801322B8.unk_0 & ( mask ) ) )
-extern jmp_buf          D_8012CBE8;         // main's setjmp, longjmp'd to by func_80021D14
+extern jmp_buf          mainJmpBuf;         // main's setjmp, longjmp'd to by func_80021D14
 
 extern u32              D_800D3010;         // .sbss common: the OTs in use this frame, bit i for
                                             // ot[i] (main copies it from D_800D3014)

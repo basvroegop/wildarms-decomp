@@ -45,14 +45,14 @@ extern s16              D_800D2F36;
 extern s16              D_800D2F38;
 extern s16              D_800D2F6C;
 extern s16              D_800D2F6E;
-extern s32              D_800D2C8C;         // the current area's tile rectangle: left, top
-extern s32              D_800D2C90;         // (func_8004CBFC; also 13CAC)
-extern s32              D_800D3054;         // columns
-extern s32              D_800D3040;         // rows
+extern s32              areaLeft;           // the current area's tile rectangle: left, top
+extern s32              areaTop;            // (func_8004CBFC; also 13CAC)
+extern s32              areaCols;           // columns
+extern s32              areaRows;           // rows
 extern s32              D_800D2CC0;         // where it is placed
 extern s32              D_800D2CC8;
-extern RECT             *D_800D2F90;        // the text box's panel rects (func_8004BF6C)
-extern s32              D_800D2F9C;         // the text box's colour flags
+extern RECT             *textBoxRects;      // the text box's panel rects (func_8004BF6C)
+extern s32              textBoxColour;      // the text box's colour flags
 extern s32              D_800D2FB8;
 // read only by this unit's C so far (owners open: .sbss commons)
 extern s16              scaleY;             // set to 1 by Fld_SetViewSize
@@ -72,11 +72,11 @@ extern s32              D_8010E15C;         // D_8010E160
 extern u16              D_800D3048;         // the ground func_80043024 found (2D704 reaches
                                             // it through $gp)
 #endif
-extern s16              D_800D2F80;         // .sbss common defined here: how many script
+extern s16              pendingStartCount;  // .sbss common defined here: how many script
                                             // starts wait (at most 4, func_800500F4)
-extern s32              D_801176E8[4];      // the waiting starts: actor kind,
-extern s32              D_801176D8[4];      // flag to set,
-extern fldActor_t *D_8011FB18[4];    // and actor
+extern s32              pendingStartKinds[4];   // the waiting starts: actor kind,
+extern s32              pendingStartFlags[4];   // flag to set,
+extern fldActor_t       *pendingStartActors[4]; // and actor
 extern u8               *D_800D2C80;        // .sbss commons defined here: parts of the map data
 extern u8               *D_800D2C74;        // (func_8004BBE4); func_80025208's -9 and -16
 
@@ -129,7 +129,7 @@ s32  func_80045F84( s32 n );
 s32  func_80045FB0( s32 value, s32 max, s32 status );   // 2 when value <= max / 10 or status
 s32  func_80045FEC( gameChar_t *ch );           // text colour flags for ch
 s32  func_8004600C( s32 value, s32 max );       // text colour of value out of max: 6 at 0, 5 at
-                                                // max, 2 at or below a tenth, else D_800D2558
+                                                // max, 2 at or below a tenth, else textColour
 s32  func_80046058( s32 id );       // slot of id in gameState.unk_174, or a free one
 s32  func_800460CC( s32 id );          // how many of entry id the list holds
 s32  func_80046124( s32 id );       // equipment slots holding entry id

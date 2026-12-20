@@ -156,8 +156,8 @@ void func_800A7998( u_long *ot, s32 buf )
     if ( D_800D2B34 < D_800D2B48 ) {
         Menu_DrawCursor( D_800D2B34 * 8 + 16, 9, 8, 14, 1 );
     }
-    D_800D2554.unk_0 = -8;
-    Menu_Printf( 16, 10, D_800D2558, 0, D_800D2948, D_800DD4B0 );
+    textSpacing.unk_0 = -8;
+    Menu_Printf( 16, 10, textColour, 0, D_800D2948, D_800DD4B0 );
     Menu_SetTPage( 0x3C0, 0x100 );
     Menu_SetDrawTarget( ot, &D_800DD480 );
     if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {

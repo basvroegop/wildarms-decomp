@@ -53,8 +53,8 @@ void func_801B5A48( u_long *ot, s32 buf )
             Menu_DrawPanel( &D_80114DF0[j], ot, buf, 0 );
             if ( j == 1 ) {
                 D_80114DF0[1].bright = 0x80;
-                D_800D2554.unk_0 = -8;
-                Menu_Printf( -8, 0x66, D_800D2558, 0, D_800195B0[8] );
+                textSpacing.unk_0 = -8;
+                Menu_Printf( -8, 0x66, textColour, 0, D_800195B0[8] );
                 Menu_SetTPage( 0x3C0, 0x100 );
                 Menu_SetTPage( 0x180, 0x100 );
             }
@@ -142,7 +142,7 @@ void func_801B5A48( u_long *ot, s32 buf )
     }
     Menu_SetTPage( 0x180, 0x100 );
     D_800DFE48.bright = 0x80;
-    D_800D2554.unk_0 = 6;
+    textSpacing.unk_0 = 6;
     for ( i = 0; i < 2; i++ ) {
         for ( j = 0; j < 15; j++ ) {
             if ( D_801BF408[i][j].unk_0 != -2 && D_801BFA08[i] == 100 ) {
@@ -217,18 +217,18 @@ void func_801B5A48( u_long *ot, s32 buf )
                 }
             }
             Menu_SetTPage( 0x380, 0x100 );
-            D_800D2554.unk_0 = -8;
-            Menu_Printf( 0xC, 0xA, D_800D2558, 0, "%8s",
+            textSpacing.unk_0 = -8;
+            Menu_Printf( 0xC, 0xA, textColour, 0, "%8s",
                          D_801BF408[D_800D2C4A][D_800D2C40].unk_4 );
-            D_800D2554.unk_0 = 8;
-            Menu_Printf( 0x68, 0xA, D_800D2558, 0, "%02d",
+            textSpacing.unk_0 = 8;
+            Menu_Printf( 0x68, 0xA, textColour, 0, "%02d",
                          D_801BF408[D_800D2C4A][D_800D2C40].unk_3 );
-            Menu_Printf( 0x78, 0xA, D_800D2558, 0, ":" );
-            Menu_Printf( 0x80, 0xA, D_800D2558, 0, "%02d",
+            Menu_Printf( 0x78, 0xA, textColour, 0, ":" );
+            Menu_Printf( 0x80, 0xA, textColour, 0, "%02d",
                          D_801BF408[D_800D2C4A][D_800D2C40].unk_2 );
             for ( i = 0; i < 3; i++ ) {
                 if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_18[i] != -1 ) {
-                    Menu_Printf( i * 0x2C + 0xAC, 0x1A, D_800D2558, 0, "%2d",
+                    Menu_Printf( i * 0x2C + 0xAC, 0x1A, textColour, 0, "%2d",
                                  D_801BF408[D_800D2C4A][D_800D2C40].unk_24[i] + 1 );
                 }
             }
@@ -290,9 +290,9 @@ void func_801B6BCC( u8 arg0 )
     func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
     func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
     Menu_DrawText( (u8 *)D_800195B0[0], 0, 500, 26, 0, 0x304 );
-    Menu_DrawText( (u8 *)D_800195B0[2], 0x80, 500, 29, 0, D_800D2558 | 0x300 );
-    Menu_DrawText( (u8 *)D_800195B0[3], 0xC0, 500, 32, 0, D_800D2558 | 0x300 );
-    Menu_DrawText( (u8 *)D_800195B0[4], 0x100, 500, 24, 0, D_800D2558 | 0x300 );
+    Menu_DrawText( (u8 *)D_800195B0[2], 0x80, 500, 29, 0, textColour | 0x300 );
+    Menu_DrawText( (u8 *)D_800195B0[3], 0xC0, 500, 32, 0, textColour | 0x300 );
+    Menu_DrawText( (u8 *)D_800195B0[4], 0x100, 500, 24, 0, textColour | 0x300 );
     Menu_DrawText( (u8 *)D_800195B0[5], 0x190, 0x100, 21, 0, 0x303 );
     Menu_DrawText( (u8 *)D_800195B0[6], 0x190, 0x10C, 21, 0, 0x303 );
     Menu_DrawText( (u8 *)D_800195B0[7], 0x190, 0x118, 21, 0, 0x303 );
@@ -710,9 +710,9 @@ void func_801B6F28( s32 pad )
             }
             if ( D_801BFA02 == 4 ) {
                 if ( D_800D2DF0 == 1 ) {
-                    Menu_DrawText( (u8 *)D_800195B0[12], 0xC0, 500, 15, 0, D_800D2558 | 0x300 );
+                    Menu_DrawText( (u8 *)D_800195B0[12], 0xC0, 500, 15, 0, textColour | 0x300 );
                 } else {
-                    Menu_DrawText( (u8 *)D_800195B0[13], 0xC0, 500, 17, 0, D_800D2558 | 0x300 );
+                    Menu_DrawText( (u8 *)D_800195B0[13], 0xC0, 500, 17, 0, textColour | 0x300 );
                 }
             }
             return;
@@ -787,7 +787,7 @@ void func_801B8430( void )
 
     if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_0 == 1 ) {
         Menu_DrawText( (u8 *)D_80018198[D_801BF408[D_800D2C4A][D_800D2C40].unk_16], 0x180, 0x128,
-                       17, 0, D_800D2558 | 0x300 );
+                       17, 0, textColour | 0x300 );
         x = 0x140 + D_800D2C40 % 8 * 8;
         y = 0x180 + D_800D2C4A * 64 + D_800D2C40 / 8 * 32;
         // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed

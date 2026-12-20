@@ -2437,7 +2437,7 @@ void func_8006B530( UnkCtx_80071C48 *ctx, u_long **ot, s32 buf )
                     setXY4( prim, x, y + D_800DCA58[i], x + c * 2, y + D_800DCA58[i],
                             x, y + D_800DCA58[i] + h, x + c * 2, y + D_800DCA58[i] + h );
                     if ( num->unk_4 == 6 ) {
-                        prim->clut = GetClut( 0x3C0, D_800C75C8[D_800D2558] + 0x100 );
+                        prim->clut = GetClut( 0x3C0, D_800C75C8[textColour] + 0x100 );
                         prim->tpage = GetTPage( 0, 1, 0x3C0, 0x100 );
                     } else {
                         prim->clut = GetClut( 0x3E0, clut + 0x100 );

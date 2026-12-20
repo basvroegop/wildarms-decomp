@@ -46,7 +46,7 @@ s32 D_800D2EF8;
 s32 D_800D2F00;
 s32 D_800D2EF0;
 s32 D_800D2F30;
-u8  D_800D2D14;
+u8  fldLayerCount;
 u8  D_800D2F40;
 u8  D_800D2F48;
 u8  D_800D2F50;
@@ -510,7 +510,7 @@ void func_800255C0( void )
     D_800D2F64 = 0;
     D_800D2FF4 = 0;
     D_800D2FEC = 0;
-    D_800D2FC8 = D_800D3018 = PadRead( 1 );
+    padHeldLast = padHeld = PadRead( 1 );
     D_8012D228.unk_1A = 0x80;
     D_8012D228.unk_18 = 0;
     for ( i = 0; i < 2; i++ ) {
@@ -632,35 +632,36 @@ s32 func_800258F4( void )
     }
     if ( done == 0 ) {
         if ( D_800D2C4F != 0 ) {
-            D_800D3018 = PadRead( 1 );
+            padHeld = PadRead( 1 );
         } else {
-            D_800D3018 = 0;
+            padHeld = 0;
             for ( i = 0; i < 2; i++ ) {
                 if ( D_8012D228.unk_1B[i][0] != 0 ) {
                     continue;
                 }
                 if ( D_8012D228.unk_1B[i][1] == 0x41 ) {
-                    D_800D3018 |= ~( D_8012D228.unk_1B[i][2] << 8 | 0xFFFF0000 | D_8012D228.unk_1B[i][3] );
+                    padHeld |= ~( D_8012D228.unk_1B[i][2] << 8 | 0xFFFF0000
+                                  | D_8012D228.unk_1B[i][3] );
                 }
                 if ( D_8012D228.unk_1B[i][1] == 0x12 ) {
                     if ( PAD_IN( D_8012D228.unk_0.buttons, 16 ) ) {
-                        D_800D3018 |= D_800C7654[18][0];
+                        padHeld |= D_800C7654[18][0];
                     }
                     if ( PAD_IN( D_8012D228.unk_0.buttons, 17 ) ) {
-                        D_800D3018 |= D_800C7654[19][0];
+                        padHeld |= D_800C7654[19][0];
                     }
                 }
             }
         }
     }
-    D_800D2FF4 = func_800256E8( D_800D3018, D_800D2FC8 );
-    D_800D2FEC = func_800256DC( D_800D3018, D_800D2FC8 );
-    D_800D2FC8 = D_800D3018;
+    D_800D2FF4 = func_800256E8( padHeld, padHeldLast );
+    D_800D2FEC = func_800256DC( padHeld, padHeldLast );
+    padHeldLast = padHeld;
     D_800D2F64 = func_800258EC( D_800D2FF4 );
     if ( D_800D2F64 != 0 ) {
         D_800D2F68 = D_800D2F64;
     }
-    D_800D2F68 &= D_800D3018;
+    D_800D2F68 &= padHeld;
     if ( ( D_800D2EDA & 4 ) && D_800D2FF4 != 0 ) {
         D_800D2EDA &= ~6;
     }
@@ -706,63 +707,63 @@ s32 func_800258F4( void )
     if ( PAD_IN( D_800D2FF4, 11 ) ) {
         D_800D2EF0 |= 0x8000000;
     }
-    if ( PAD_IN( D_800D3018, 12 ) ) {
+    if ( PAD_IN( padHeld, 12 ) ) {
         D_800D2EF0 |= 0x1;
     }
-    if ( PAD_IN( D_800D3018, 14 ) ) {
+    if ( PAD_IN( padHeld, 14 ) ) {
         D_800D2EF0 |= 0x2;
     }
-    if ( PAD_IN( D_800D3018, 15 ) ) {
+    if ( PAD_IN( padHeld, 15 ) ) {
         D_800D2EF0 |= 0x4;
     }
-    if ( PAD_IN( D_800D3018, 13 ) ) {
+    if ( PAD_IN( padHeld, 13 ) ) {
         D_800D2EF0 |= 0x8;
     }
-    if ( PAD_IN( D_800D3018, 4 ) ) {
+    if ( PAD_IN( padHeld, 4 ) ) {
         D_800D2EF0 |= 0x10;
     }
-    if ( PAD_IN( D_800D3018, 6 ) ) {
+    if ( PAD_IN( padHeld, 6 ) ) {
         D_800D2EF0 |= 0x20;
     }
-    if ( PAD_IN( D_800D3018, 7 ) ) {
+    if ( PAD_IN( padHeld, 7 ) ) {
         D_800D2EF0 |= 0x40;
     }
-    if ( PAD_IN( D_800D3018, 5 ) ) {
+    if ( PAD_IN( padHeld, 5 ) ) {
         D_800D2EF0 |= 0x80;
     }
-    if ( PAD_IN( D_800D3018, 3 ) ) {
+    if ( PAD_IN( padHeld, 3 ) ) {
         D_800D2EF0 |= 0x400;
     }
-    if ( PAD_IN( D_800D3018, 1 ) ) {
+    if ( PAD_IN( padHeld, 1 ) ) {
         D_800D2EF0 |= 0x800;
     }
-    if ( PAD_IN( D_800D3018, 2 ) ) {
+    if ( PAD_IN( padHeld, 2 ) ) {
         D_800D2EF0 |= 0x100;
     }
-    if ( PAD_IN( D_800D3018, 0 ) ) {
+    if ( PAD_IN( padHeld, 0 ) ) {
         D_800D2EF0 |= 0x200;
     }
-    if ( PAD_IN( D_800D3018, 8 ) ) {
+    if ( PAD_IN( padHeld, 8 ) ) {
         D_800D2EF0 |= 0x1000;
     }
-    if ( PAD_IN( D_800D3018, 11 ) ) {
+    if ( PAD_IN( padHeld, 11 ) ) {
         D_800D2EF0 |= 0x2000;
     }
     if ( PAD_IN( D_800D2FF4, 9 ) ) {
         D_800D2EF0 |= 0x20000000;
     }
-    if ( PAD_IN( D_800D3018, 9 ) ) {
+    if ( PAD_IN( padHeld, 9 ) ) {
         D_800D2EF0 |= 0x10000000;
     }
     if ( D_800D2C86 & 2 ) {
-        if ( ( D_800D3018 & 0x900 ) == 0x900 ) {
+        if ( ( padHeld & 0x900 ) == 0x900 ) {
             i = D_801136AC[D_800D2C84];
             if ( i != 1 && i != 9 ) {
                 D_800D2EF0 = -1;
             }
         }
     } else {
-        if ( !( D_800D2FF4 & 0x800 ) && ( D_800D3018 & 0x90F ) == 0x90F ) {
+        if ( !( D_800D2FF4 & 0x800 ) && ( padHeld & 0x90F ) == 0x90F ) {
             D_800D25E0[0]++;
         } else {
             D_800D25E0[0] = 0;
@@ -862,7 +863,7 @@ void Gfx_ResetView( view_t *view )
         view->rot.vx = D_800D2D9C[0] / 2;
         view->trans.vz = D_800D2D9C[1] / 2 + 184;
     }
-    for ( i = 0; i < D_800D2D14; i++, rec++ ) {
+    for ( i = 0; i < fldLayerCount; i++, rec++ ) {
         rec->flags |= LAYERF_DIRTY;
         rec->grid->dirty = 1;
     }
@@ -958,7 +959,7 @@ void Fld_ShowLayers( s32 flags )
     lo = flags & 0xF;
     hi = flags & 0xF0;
     rec = fldLayers;
-    for ( i = 0; i < D_800D2D14; i++, rec++ ) {
+    for ( i = 0; i < fldLayerCount; i++, rec++ ) {
         if ( lo ) {
             rec->flags |= LAYERF_SHOWN;
         } else {
@@ -1023,7 +1024,7 @@ void Fld_RedrawLayers( s32 flags )
     s32             i;
 
     rec = fldLayers;
-    for ( i = 0; i < D_800D2D14; i++, rec++ ) {
+    for ( i = 0; i < fldLayerCount; i++, rec++ ) {
         if ( rec->flags & LAYERF_ACTIVE ) {
             rec->flags |= flags;
             rec->grid->dirty = 1;
@@ -1342,9 +1343,9 @@ void Fld_LoadLayers( void )
     res7 = func_80025208( -7 );
     res202 = func_80025208( 202 );
     res203 = func_80025208( 203 );
-    D_800D2D14 = worldMode ? 1 : 2;
+    fldLayerCount = worldMode ? 1 : 2;
     rec = fldLayers;
-    for ( i = 0; i < D_800D2D14; i++, rec++ ) {
+    for ( i = 0; i < fldLayerCount; i++, rec++ ) {
         rec->view = &fldView;
         Gfx_ResetView( &fldView );
         rec->tileCount = res202[0];
@@ -1360,10 +1361,10 @@ void Fld_LoadLayers( void )
 ================
 Fld_InitLayers
 
-Resets the view's motion and shake and sets up the map's layers: each of the D_800D2D14 records
+Resets the view's motion and shake and sets up the map's layers: each of the fldLayerCount records
 of fldLayers is cleared and filled for the rectangle the party leader stands in, with the two
 windows of D_8012D288 (their outlines and fills) and the quads of its layerBorders record; the
-records past D_800D2D14 are cleared
+records past fldLayerCount are cleared
 ================
 */
 void Fld_InitLayers( void )
@@ -1385,7 +1386,7 @@ void Fld_InitLayers( void )
     D_800D2634 = D_800D2630 = -1;
     currentRect = Fld_EnterRect( gameState.leader->body.x, gameState.leader->body.z );
     Fld_InitLayerPrims();
-    for ( i = 0; i < D_800D2D14; i++, rec++ ) {
+    for ( i = 0; i < fldLayerCount; i++, rec++ ) {
         rec->flags = 0;
         Fld_SetupLayer( rec, i, currentRect );
         Fld_PlaceLayer( rec );
@@ -1774,8 +1775,8 @@ The layer drawing of Fld_DrawLayer with the glow of an area (D_800D2638): draws 
 rows (n 0: the scroll view, cols 20 or 21 by rows 14 or 15; n 1, 2: D_8012D288 window n - 1)
 from the grid points rec->unk_3C into the pools after what they hold: the base tiles into
 D_800EB9D8, the upper tiles into D_800E1140's quads (kind 0x2000, with their depth) or
-D_80106538, and where the area D_800D2CC0.. (D_800D3054 x D_800D3040) differs from its source
-(the map at D_800D2C8C.., or the halfwords in D_800D2540) a glowing copy of the source tile into
+D_80106538, and where the area D_800D2CC0.. (areaCols x areaRows) differs from its source
+(the map at areaLeft.., or the halfwords in D_800D2540) a glowing copy of the source tile into
 D_800F7F28. Ends with the new counts (D_8012D780, D_8012DAA8, D_8012D790)
 
 Forms the bytes force (lane main-49):
@@ -1864,10 +1865,10 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
     from1 = D_800D2634;
     areaX = D_800D2CC0;
     areaY = D_800D2CC8;
-    srcX = D_800D2C8C;
-    srcY = D_800D2C90;
-    areaW = D_800D3054;
-    areaH = D_800D3040;
+    srcX = areaLeft;
+    srcY = areaTop;
+    areaW = areaCols;
+    areaH = areaRows;
     if ( rec->flags & LAYERF_WINDOW0 ) {
         z = half << 10;
         half = half >= 2;
@@ -2457,7 +2458,7 @@ s32 Fld_UpdateLayers( s32 arg0 )
         if ( D_800D2638 != 0 ) {
             func_8004CEF8();
         }
-        for ( rec = fldLayers, i = 0; i < D_800D2D14; i++, rec++ ) {
+        for ( rec = fldLayers, i = 0; i < fldLayerCount; i++, rec++ ) {
             if ( rec->flags & LAYERF_FADE_OUT ) {
                 if ( rec->bright == 0 ) {
                     goto off;
@@ -2585,7 +2586,7 @@ void Fld_AddLayers( u_long **ot, s32 buf )
     if ( D_800D26F4 != 0 ) {
         Fld_AddWindow( NULL, ots, buf, D_800D26F4 - 1 );
     }
-    for ( rec = fldLayers, i = 0; i < D_800D2D14; i++, rec++ ) {
+    for ( rec = fldLayers, i = 0; i < fldLayerCount; i++, rec++ ) {
         if ( rec->bright == 0 || ( rec->flags & LAYERF_DRAWN ) != LAYERF_DRAWN ) {
             continue;
         }
@@ -2870,9 +2871,9 @@ s32 func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pr
         return 0x1C0 - h;
     }
     // the screen centre as a short: retail adds the settings' offset and 160 before x
-    v.vx = D_800C7620[viewMotion.shakeX.half.step]
+    v.vx = shakeOffsets[viewMotion.shakeX.half.step]
            + ( x + (s16)( gameSettings.screenX + SCREEN_CENTRE_X ) );
-    v.vy = D_800C7620[viewMotion.shakeY.half.step]
+    v.vy = shakeOffsets[viewMotion.shakeY.half.step]
            + ( y + dy + (s16)( gameSettings.screenY + SCREEN_CENTRE_Y ) );
     p->x0 = xy[0].vx + v.vx;
     p->y0 = xy[0].vy + v.vy;
@@ -2944,9 +2945,9 @@ s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pro
         return 0x1C0 - h;
     }
     // the screen centre as a short, as in func_8002B7E8
-    v.vx = D_800C7620[viewMotion.shakeX.half.step]
+    v.vx = shakeOffsets[viewMotion.shakeX.half.step]
            + ( x + (s16)( gameSettings.screenX + SCREEN_CENTRE_X ) );
-    v.vy = D_800C7620[viewMotion.shakeY.half.step]
+    v.vy = shakeOffsets[viewMotion.shakeY.half.step]
            + ( y + dy + (s16)( gameSettings.screenY + SCREEN_CENTRE_Y ) );
     p->x0 = xy[0].vx + v.vx;
     p->y0 = xy[0].vy + v.vy;
@@ -3784,7 +3785,7 @@ void func_8002EC48( u_long *ot, s32 buf )
         if ( D_800D2EBE > 0 ) {
             D_800D2EBC = Menu_DrawText(
                 (u8 *)D_80018198[Fld_GetActor( D_800D2EBE - 1 )->def->unk_6], 320, 500, 15, 0,
-                D_800D2558 | 0x300 );
+                textColour | 0x300 );
             D_800D2EBE = -D_800D2EBE;
         }
         if ( D_800D2E9C != 0 && D_800D2E9C < 56 ) {

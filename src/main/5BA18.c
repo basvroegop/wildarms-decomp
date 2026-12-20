@@ -2344,7 +2344,7 @@ func_800711E0
 The party's status window: per party slot (in reverse for the settings 1 and 3) the state
 icons of unit unk_1D at state 0, the D_80114CFC panel at state 1 (for D_80114D00 frames), then
 the names and the two value pairs of the characters at state 0. The store to the text spacing
-D_800D2554 stays above the loads of ch->unk_4/unk_6 because D_800D2554 is an aggregate
+textSpacing stays above the loads of ch->unk_4/unk_6 because textSpacing is an aggregate
 (10770.h). buf, the frame's buffer, is not read: its only caller (func_8006A718, 55710) passes
 it in $a2
 ================
@@ -2414,14 +2414,14 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
         id = D_80134BD8.ids[slot];
         ch = &gameState.chars[id];
         if ( D_80114CFC[id] == 0 ) {
-            D_800D2554.unk_0 = -8;
+            textSpacing.unk_0 = -8;
             colour = func_80045FEC( ch );
             if ( ch->unk_2E != 0 && ( D_800D2EDA & 0x1 ) && ( D_800D2EDA & 0x6 ) != 0x6
                  && ( D_800D2A50 & 1 ) ) {
-                colour = D_800D2558;
+                colour = textColour;
             }
             Menu_Printf( D_800C8F98[last][i] + 4, 1, colour, 0, D_800D2854, D_80011ABC[id] );
-            D_800D2554.unk_0 = 6;
+            textSpacing.unk_0 = 6;
             Menu_Printf( D_800C8F98[last][i] + 16, 14, func_800716BC( ch->hp, ch->maxHp ), 1,
                          D_800D2858, ch->hp );
             Menu_Printf( D_800C8F98[last][i] + 56, 14, func_800716BC( ch->mp, ch->maxMp ), 1,

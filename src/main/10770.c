@@ -13,8 +13,8 @@ u8              *D_800D2540 = (u8 *)0x80010000;
 unk80011018_t   *D_800D2544 = (unk80011018_t *)0x80011018;
 RECT            D_800D2548 = { 0, 0, 0, 0 };
 s32             D_800D2550 = 0;
-unk800D2554_t   D_800D2554 = { 8, 10 };
-s32             D_800D2558 = 1;
+unk800D2554_t   textSpacing = { 8, 10 };
+s32             textColour = 1;
 s32             D_800D255C = 6;
 char            D_800D2560[] = "";
 char            *D_800D2564 = D_800D2560;
@@ -42,7 +42,7 @@ s16 D_800D2D50;
 u8  D_800D2DD0;
 u8  D_800D2DE0;
 u32 D_800D3010;
-u32 D_800D3018;
+u32 padHeld;
 s16 viewW;
 s16 scaleX;
 s32 D_800D2FD8;
@@ -409,7 +409,7 @@ Sets D_800D2C4E bit 0x10 and returns to the setjmp in main
 void func_80021D14( void )
 {
     D_800D2C4E |= 0x10;
-    longjmp( D_8012CBE8, 0 );
+    longjmp( mainJmpBuf, 0 );
 }
 
 /*
@@ -443,7 +443,7 @@ void main( void )
     }
     func_8002184C();
     func_800218A4();
-    setjmp( D_8012CBE8 );
+    setjmp( mainJmpBuf );
     func_80021904();
     D_800D2C50 = 0;
     D_800D2C38 = 0;
@@ -512,7 +512,7 @@ void main( void )
                 if ( state != 0 ) {
                     if ( state == 1 ) {
                         if ( D_800D2C4F == 0 ) {
-                            if ( ( D_800D3018 & 0x40 ) || ( D_800D2C4E & 0x10 ) ) {
+                            if ( ( padHeld & 0x40 ) || ( D_800D2C4E & 0x10 ) ) {
                                 func_80025130( 9, 0, 0 );
                             }
                             D_800D2C4E &= ~0x10;

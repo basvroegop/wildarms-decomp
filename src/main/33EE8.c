@@ -47,18 +47,18 @@ s16 D_800D2F38;
 s16 D_800D2F6C;
 s16 D_800D2F6E;
 s16 currentRect;
-s16 D_800D2F80;
+s16 pendingStartCount;
 s16 D_800D2E40;
 u8 D_800D2D3C;
-RECT *D_800D2F90;
+RECT *textBoxRects;
 s32 D_800D2F0C;
-s32 D_800D2C8C;
-s32 D_800D2C90;
+s32 areaLeft;
+s32 areaTop;
 s32 D_800D2CC0;
 s32 D_800D2CC8;
-s32 D_800D3040;
-s32 D_800D3054;
-s32 D_800D2F9C;
+s32 areaRows;
+s32 areaCols;
+s32 textBoxColour;
 s32 D_800D2FB8;
 s16 D_800D2D50;
 unk800D2D38_t *D_800D2D38;
@@ -787,7 +787,7 @@ s32 func_80045FB0( s32 value, s32 max, s32 status )
 ================
 func_80045FEC
 
-Text colour for ch: 3, or D_800D2558 when its unk_2E is 0
+Text colour for ch: 3, or textColour when its unk_2E is 0
 ================
 */
 s32 func_80045FEC( gameChar_t *ch )
@@ -796,7 +796,7 @@ s32 func_80045FEC( gameChar_t *ch )
 
     colour = 3;
     if ( ch->unk_2E == 0 ) {
-        colour = D_800D2558;
+        colour = textColour;
     }
     return colour;
 }
@@ -818,7 +818,7 @@ s32 func_8004600C( s32 value, s32 max )
         return 5;
     }
     if ( value > max / 10 ) {
-        return D_800D2558;
+        return textColour;
     }
     return 2;
 }
@@ -3928,7 +3928,7 @@ void func_8004BD4C( void )
     D_800D2D9C[2] = D_800C75E8[D_800D2E2C][2];
     D_800D2EE8 = 0;
     D_800D2EBE = 0;
-    D_800D2F80 = 0;
+    pendingStartCount = 0;
     D_800D2D98 = 0;
     D_800D2E54 = 0;
     D_800D2E40 = 0;
@@ -3964,15 +3964,15 @@ void func_8004BD4C( void )
 func_8004BF6C
 
 Sets up the script's text box: textBox with the panel rects of D_800C85A4, its colour
-D_800D2558 | 0x300, and the panel D_80117A18 at rect 4
+textColour | 0x300, and the panel D_80117A18 at rect 4
 ================
 */
 void func_8004BF6C( void )
 {
     D_8012D108.unk_4 = &textBox;
-    D_800D2F90 = D_800C85A4;
+    textBoxRects = D_800C85A4;
     D_800D2FB8 = 0;
-    D_800D2F9C = D_800D2558 | 0x300;
+    textBoxColour = textColour | 0x300;
     Menu_AddPanel( &D_80117A18, 0, &D_800C85A4[4], PANELF_INSTANT );
 }
 
@@ -4050,7 +4050,7 @@ s32 func_8004C150( void )
     s32 i;
 
     if ( D_8012D108.unk_C != 0 ) {
-        D_8012D108.unk_0 = D_8012D060[--D_8012D108.unk_C];
+        D_8012D108.unk_0 = scriptReturnStack[--D_8012D108.unk_C];
         result = -2;
     } else {
         if ( D_800D2C4F != 0 ) {
@@ -4067,16 +4067,16 @@ s32 func_8004C150( void )
             D_8010E150 = D_800D2634;
             gameState.unk_478 = (s16)( gameState.player->dir / 3 );
         }
-        if ( D_800D2F80 != 0 ) {
-            kind = D_801176E8[0];
-            flag = D_801176D8[0];
-            actor = D_8011FB18[0];
-            for ( i = 0; i < D_800D2F80 - 1; i++ ) {
-                D_801176E8[i] = D_801176E8[i + 1];
-                D_801176D8[i] = D_801176D8[i + 1];
-                D_8011FB18[i] = D_8011FB18[i + 1];
+        if ( pendingStartCount != 0 ) {
+            kind = pendingStartKinds[0];
+            flag = pendingStartFlags[0];
+            actor = pendingStartActors[0];
+            for ( i = 0; i < pendingStartCount - 1; i++ ) {
+                pendingStartKinds[i] = pendingStartKinds[i + 1];
+                pendingStartFlags[i] = pendingStartFlags[i + 1];
+                pendingStartActors[i] = pendingStartActors[i + 1];
             }
-            D_800D2F80--;
+            pendingStartCount--;
             func_800500F4( kind, flag, actor );
         } else {
             func_80050E04( 0x1FE );
@@ -4091,8 +4091,8 @@ s32 func_8004C150( void )
 func_8004C34C
 
 Script command: calls the script at the 16-bit offset after the opcode (0xFFFE: the script of
-the current rectangle currentRect), returning after the offset; the call stack D_8012D060 keeps
-at most 10
+the current rectangle currentRect), returning after the offset; the call stack
+scriptReturnStack keeps at most 10
 ================
 */
 s32 func_8004C34C( void )
@@ -4100,7 +4100,7 @@ s32 func_8004C34C( void )
     if ( D_8012D108.unk_C >= 10 ) {
         D_8012D108.unk_C--;
     }
-    D_8012D060[D_8012D108.unk_C++] = D_8012D108.unk_0 + 2;
+    scriptReturnStack[D_8012D108.unk_C++] = D_8012D108.unk_0 + 2;
     if ( ( D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) ) == 0xFFFE ) {
         D_8012D108.unk_0 =
             func_80050BD4( (u8 *)D_8012D108.unk_24 + D_8012D108.unk_44[currentRect] );
@@ -4141,21 +4141,21 @@ s32 func_8004C454( void )
     RECT *rect;
     s16 h;
 
-    h = D_800D2F90->h;
+    h = textBoxRects->h;
     switch ( *D_8012D108.unk_0++ ) {
     case 0:
         D_800D2FB8 = 0;
-        D_800D2F90 = gameState.player->anim.pos.vy >= 19 ? &D_800C85A4[1] : &D_800C85A4[0];
+        textBoxRects = gameState.player->anim.pos.vy >= 19 ? &D_800C85A4[1] : &D_800C85A4[0];
         break;
     case 1:
     case 2:
         D_800D2FB8 = 0;
-        D_800D2F90 = &D_800C85A4[D_8012D108.unk_0[-1] - 1];
+        textBoxRects = &D_800C85A4[D_8012D108.unk_0[-1] - 1];
         break;
     case 3:
         D_800D2FB8 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
         rect = &D_800C85A4[D_8012D108.unk_0[-1] - 1];
-        D_800D2F90 = rect;
+        textBoxRects = rect;
         rect->x = D_8012D108.unk_0[2] | ( D_8012D108.unk_0[3] << 8 );
         rect->y = D_8012D108.unk_0[4] | ( D_8012D108.unk_0[5] << 8 );
         rect->w = D_8012D108.unk_0[6] | ( D_8012D108.unk_0[7] << 8 );
@@ -4163,13 +4163,13 @@ s32 func_8004C454( void )
         D_8012D108.unk_0 += 10;
         break;
     }
-    if ( D_800D2F90->h != h ) {
+    if ( textBoxRects->h != h ) {
         textBox.lineCount = 0;
     }
     if ( D_8012D108.unk_4->panel.state == PANEL_OPEN ) {
-        Menu_OpenPanel( &D_8012D108.unk_4->panel, D_800D2F90, D_800D2FB8 | 0x30 );
+        Menu_OpenPanel( &D_8012D108.unk_4->panel, textBoxRects, D_800D2FB8 | 0x30 );
     } else {
-        Menu_OpenPanel( &D_8012D108.unk_4->panel, D_800D2F90, D_800D2FB8 | 0x20 );
+        Menu_OpenPanel( &D_8012D108.unk_4->panel, textBoxRects, D_800D2FB8 | 0x20 );
     }
     return -1;
 }
@@ -4221,7 +4221,7 @@ s32 func_8004C6DC( s32 op )
         case 2:
         case 3:
             if ( textBox.unk_B0 == 0 ) {
-                textBox.unk_B2 = func_8005403C( D_800D2F9C );
+                textBox.unk_B2 = func_8005403C( textBoxColour );
                 textBox.unk_B2 = ( textBox.unk_B2 / 16 + ( ( textBox.unk_B2 % 16 ) != 0 ) ) * 16;
                 D_800C85A4[3].w = textBox.unk_B2 + 16;
                 Menu_OpenPanel( &textBox.unk_20, &D_800C85A4[3], 0 );
@@ -4279,7 +4279,7 @@ s32 func_8004C6DC( s32 op )
             break;
         }
     } else {
-        Menu_OpenTextBox( D_8012D108.unk_4, (char *)D_8012D108.unk_0, D_800D2F90, D_800D2F9C );
+        Menu_OpenTextBox( D_8012D108.unk_4, (char *)D_8012D108.unk_0, textBoxRects, textBoxColour );
         op = 7;
         if ( func_8004BFCC() ) {
             op = -2;
@@ -4382,8 +4382,8 @@ s32 func_8004CAEC( void )
 ================
 func_8004CBFC
 
-Makes area (of D_8012D108.unk_30) the current one: its tile rectangle in D_800D2C8C, D_800D2C90
-and D_800D3054 x D_800D3040, where it is placed in D_800D2CC0, D_800D2CC8. Nothing for area < 0
+Makes area (of D_8012D108.unk_30) the current one: its tile rectangle in areaLeft, areaTop
+and areaCols x areaRows, where it is placed in D_800D2CC0, D_800D2CC8. Nothing for area < 0
 ================
 */
 void func_8004CBFC( s32 area )
@@ -4394,10 +4394,10 @@ void func_8004CBFC( s32 area )
         rec = &D_8012D108.unk_30[area];
         D_800D2CC0 = rec->unk_8;
         D_800D2CC8 = rec->unk_A;
-        D_800D2C8C = rec->unk_0;
-        D_800D2C90 = rec->unk_2;
-        D_800D3054 = rec->unk_4 - rec->unk_0 + 1;
-        D_800D3040 = rec->unk_6 - rec->unk_2 + 1;
+        areaLeft = rec->unk_0;
+        areaTop = rec->unk_2;
+        areaCols = rec->unk_4 - rec->unk_0 + 1;
+        areaRows = rec->unk_6 - rec->unk_2 + 1;
     }
 }
 
@@ -4419,10 +4419,10 @@ void func_8004CC68( s32 n )
 
     buf = (u16 *)D_800D2540;
     layer = gameState.player->layer;
-    for ( y = 0; y < D_800D3040; y++ ) {
-        for ( x = 0; x < D_800D3054; x++ ) {
+    for ( y = 0; y < areaRows; y++ ) {
+        for ( x = 0; x < areaCols; x++ ) {
             if ( n < 0 ) {
-                i = ( y + D_800D2C90 ) * layer->cols + ( x + D_800D2C8C );
+                i = ( y + areaTop ) * layer->cols + ( x + areaLeft );
             } else {
                 i = ( y + D_800D2CC8 ) * layer->cols + ( x + D_800D2CC0 );
             }
@@ -4449,8 +4449,8 @@ void func_8004CD30( s32 area )
     if ( area >= 0 ) {
         buf = (u16 *)D_800D2540;
         layer = gameState.player->layer;
-        for ( y = 0; y < D_800D3040; y++ ) {
-            for ( x = 0; x < D_800D3054; x++ ) {
+        for ( y = 0; y < areaRows; y++ ) {
+            for ( x = 0; x < areaCols; x++ ) {
                 layer->cells[( y + D_800D2CC8 ) * layer->cols + ( x + D_800D2CC0 )] =
                     *buf++ & 0x7FFF;
             }
@@ -4474,9 +4474,9 @@ void func_8004CDD0( s32 n )
     s32             to;
 
     layer = gameState.player->layer;
-    for ( y = 0; y < D_800D3040; y++ ) {
-        for ( x = 0; x < D_800D3054; x++ ) {
-            from = ( y + D_800D2C90 ) * layer->cols + ( x + D_800D2C8C );
+    for ( y = 0; y < areaRows; y++ ) {
+        for ( x = 0; x < areaCols; x++ ) {
+            from = ( y + areaTop ) * layer->cols + ( x + areaLeft );
             to = ( y + D_800D2CC8 ) * layer->cols + ( x + D_800D2CC0 );
             layer->cells[to] = layer->cells[from];
         }
@@ -5957,7 +5957,7 @@ s32 func_8004FCD8( void )
     func_8003B528( gameState.player->vehicle - 1, 2 );
     func_8004CF78( actor->body.x, actor->body.z, actor->body.facing );
     func_8004D000( 0 );
-    gameState.leader->body.speed = c != 2 ? D_800D2D4E * 2 : D_800D2D4E;
+    gameState.leader->body.speed = c != 2 ? leaderSpeed * 2 : leaderSpeed;
     D_800D25EC = 1;
     return -2;
 }
@@ -6033,7 +6033,7 @@ func_800500F4
 
 Starts the map's script for actor kind kind, as actor (-1 for none), after clearing flags
 0x1E0..0x1EA (not 0x1E3) and setting flag (unless negative). While a script runs the start
-waits in D_801176E8 (four at most); nothing while D_800D2C38 is set or the player's action is
+waits in pendingStartKinds (four at most); nothing while D_800D2C38 is set or the player's action is
 of kind 9
 ================
 */
@@ -6047,11 +6047,11 @@ void func_800500F4( s32 kind, s32 flag, fldActor_t *actor )
     }
     D_800D2D44 = 0;
     if ( D_8012D108.unk_0 != NULL ) {
-        if ( D_800D2F80 < 4 ) {
-            D_801176E8[D_800D2F80] = kind;
-            D_801176D8[D_800D2F80] = flag;
-            D_8011FB18[D_800D2F80] = actor;
-            D_800D2F80++;
+        if ( pendingStartCount < 4 ) {
+            pendingStartKinds[pendingStartCount] = kind;
+            pendingStartFlags[pendingStartCount] = flag;
+            pendingStartActors[pendingStartCount] = actor;
+            pendingStartCount++;
         }
         return;
     }
@@ -6217,7 +6217,7 @@ s32 func_80050464( s32 pad )
                 if ( bits & 4 ) {
                     if ( pl->lift.actor == 0 ) {
                         func_8003205C( game );
-                        game->leader->body.speed = D_800D2D4E;
+                        game->leader->body.speed = leaderSpeed;
                     }
                 } else {
                     kind = actor->def->unk_A;
@@ -6236,7 +6236,7 @@ s32 func_80050464( s32 pad )
                             if ( !( bits & 0x10001 ) ) {
                                 for ( i = 0; i < D_800D2E68; i++ ) {
                                     gameState.places[gameState.party.ids[i]].body.speed =
-                                        D_800D2D4E;
+                                        leaderSpeed;
                                 }
                             }
                         }

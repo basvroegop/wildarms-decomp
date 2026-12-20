@@ -149,10 +149,10 @@ void func_801B9E5C( u_long *ot, s32 buf )
         if ( i == D_801BF9C4 ) {
             x2 = D_801BF9C8;
             if ( x2 == 1 ) {
-                D_800D2554.unk_0 = 5;
-                Menu_Printf( 38, 169, D_800D2558, 1, "%2d", r );
-                Menu_Printf( 38, 178, D_800D2558, 1, "%2d", g );
-                Menu_Printf( 38, 187, D_800D2558, 1, "%2d", b );
+                textSpacing.unk_0 = 5;
+                Menu_Printf( 38, 169, textColour, 1, "%2d", r );
+                Menu_Printf( 38, 178, textColour, 1, "%2d", g );
+                Menu_Printf( 38, 187, textColour, 1, "%2d", b );
                 Menu_SetTPage( 0x3C0, 0x100 );
                 setXY0( &D_801BF9A8->unk_470[buf], gameSettings.screenX + 67,
                         gameSettings.screenY + 187 );
@@ -301,7 +301,7 @@ void func_801BB6D8( void )
     func_800A735C( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
     func_800A735C( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
     D_8010DFB8.unk_0[0].str = D_8001945C[20];
-    Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, D_800D2558 | 0x300 );
+    Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
     D_8012D228.unk_1A = ( D_8012D228.unk_1A & 0x7F ) | 2;
     D_8012D228.unk_0.x = 0xA0;
     D_8012D228.unk_0.y = 0x78;
@@ -367,7 +367,7 @@ void func_801BBA8C( s32 pad )
         }
     }
     if ( pad & 0x80 ) {
-        D_800D3018 |= 0x40000000;
+        padHeld |= 0x40000000;
     }
     if ( pad & 0x200000 ) {
         D_800D2FF4 |= 0x40000000;
@@ -528,7 +528,7 @@ void func_801BBA8C( s32 pad )
         return;
     }
 
-    if ( D_800D3018 & 0x40000000 ) {
+    if ( padHeld & 0x40000000 ) {
         if ( D_801BF9EC >= 24 && D_801BF9EC < 152 && D_801BF9F0 >= 32 && D_801BF9F0 < 160 ) {
             D_801BF9C8 = 0;
             x = ( D_801BF9EC - 24 ) / 8;
@@ -711,7 +711,7 @@ void func_801BCEAC( s32 pad )
             func_800641E0( 1 );
             D_8010DFB8.unk_0[0].str = D_8001945C[20];
             D_801BF9DC = i;
-            Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, D_800D2558 | 0x300 );
+            Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
             break;
         }
     }
@@ -865,7 +865,7 @@ void func_801BD84C( void )
     func_800A735C( D_801BF9A8->unk_584.w, 0x18B, 0x108, 4, 16 );
     func_800A735C( D_801BF9A8->unk_684, 0x1A0, 0x1E6, 16, 1 );
     D_8010DFB8.unk_0[0].str = D_80019528[9];
-    Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, D_800D2558 | 0x300 );
+    Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
     D_8012D228.unk_1A = ( D_8012D228.unk_1A & 0x7F ) | 2;
     D_8012D228.unk_0.x = 0xA0;
     D_8012D228.unk_0.y = 0x78;
@@ -910,7 +910,7 @@ void func_801BDB78( s32 pad )
             func_800641E0( 1 );
             D_8010DFB8.unk_0[0].str = D_80019528[9];
             D_801BF9DC = i;
-            Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, D_800D2558 | 0x300 );
+            Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
             break;
         }
     }

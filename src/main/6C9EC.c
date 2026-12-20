@@ -28,7 +28,7 @@ that the body never reads)
 */
 void func_8007D60C( UnkStruct_80114CD0 *box, s32 arg1 )
 {
-    box->unk_28 = Menu_DrawText( D_800DCA98, 0x100, 500, 31, 0, D_800D2558 | 0x340 );
+    box->unk_28 = Menu_DrawText( D_800DCA98, 0x100, 500, 31, 0, textColour | 0x340 );
 }
 
 /*

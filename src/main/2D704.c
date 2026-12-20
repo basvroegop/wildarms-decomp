@@ -851,8 +851,8 @@ void func_8004039C( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 ================
 func_80040420
 
-Update handler: circles at radius unk_64 round the leader's place unk_68 frames back (D_8012DA28,
-D_8012DA68), on the leader's layer, and places the draw area as func_80040140 does, drawn while
+Update handler: circles at radius unk_64 round the leader's place unk_68 frames back (leaderTrailX,
+leaderTrailZ), on the leader's layer, and places the draw area as func_80040140 does, drawn while
 the leader has flag 0x1. While D_800D2CE0 is set it turns its angles by 0x40 and falls one
 place further back every eighth frame (at most 15) while the leader is not at the place before
 its own, else comes one place nearer (at least 1); while the player's unk_F0 is positive or
@@ -871,8 +871,8 @@ void func_80040420( unk8012DEA8_t *rec )
 
     layer = gameState.player->layer;
     body = &rec->unk_30.body;
-    rec->unk_70 = D_8012DA28[rec->unk_68];
-    rec->unk_74 = D_8012DA68[rec->unk_68];
+    rec->unk_70 = leaderTrailX[rec->unk_68];
+    rec->unk_74 = leaderTrailZ[rec->unk_68];
     body->x = rec->unk_70 - rsin( body->centreX ) * rec->unk_64 / 4096;
     body->z = rec->unk_74 + rcos( body->centreZ ) * rec->unk_64 / 4096;
     body->layer = gameState.leader->body.layer;
@@ -901,8 +901,8 @@ void func_80040420( unk8012DEA8_t *rec )
     if ( D_800D2CE0 ) {
         body->centreX = ( body->centreX + 0x40 ) & 0xFFF;
         body->centreZ = ( body->centreZ + 0x40 ) & 0xFFF;
-        if ( D_8012DA28[rec->unk_68 - 1] != gameState.leader->body.x
-             || D_8012DA68[rec->unk_68 - 1] != gameState.leader->body.z ) {
+        if ( leaderTrailX[rec->unk_68 - 1] != gameState.leader->body.x
+             || leaderTrailZ[rec->unk_68 - 1] != gameState.leader->body.z ) {
             if ( VSYNC_EVERY( 7 ) && rec->unk_68 < 15 ) {
                 rec->unk_68++;
             }
@@ -1033,7 +1033,7 @@ void func_80040B0C( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 ================
 func_80040B5C
 
-Update handler: the body at the leader's place unk_6C frames ago (D_8012DA28, D_8012DA68) on
+Update handler: the body at the leader's place unk_6C frames ago (leaderTrailX, leaderTrailZ) on
 the leader's layer, with the player's animation (unk_10, unk_14, and unk_16 | 0x18); the record
 ends when the player's unk_14A.unk_0 is 0
 ================
@@ -1042,8 +1042,8 @@ void func_80040B5C( unk8012DEA8_t *rec )
 {
     fldLayer_t *layer = gameState.player->layer;
 
-    rec->unk_30.body.x = D_8012DA28[14 - rec->unk_6C];
-    rec->unk_30.body.z = D_8012DA68[14 - rec->unk_6C];
+    rec->unk_30.body.x = leaderTrailX[14 - rec->unk_6C];
+    rec->unk_30.body.z = leaderTrailZ[14 - rec->unk_6C];
     rec->unk_30.body.layer = gameState.leader->body.layer;
     Fld_PlaceAnim( &rec->unk_0, &rec->unk_30.body, layer );
     rec->unk_0.depth = rec->unk_30.body.layer;
