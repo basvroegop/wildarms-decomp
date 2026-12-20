@@ -41,7 +41,7 @@ void func_8017C598( s32 r, s32 g, s32 b );
 void func_8017C610( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
 void func_8017C650( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
 void func_8017C690( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
-void func_8017C6DC( UnkMove_8006C250 *move );
+void func_8017C6DC( btlMove_t *move );
 void func_8017C7DC( UnkCtx_80071C48 *ctx, void *who, s32 arg2, s32 flags );
 void func_8017C8AC( UnkCtx_80071C48 *ctx, void *who, s32 flags, s32 arg3, s32 arg4 );
 s32  func_8017C980( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, VECTOR *pos, s32 arg3, s32 arg4,

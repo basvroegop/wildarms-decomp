@@ -224,8 +224,8 @@ s32  func_800A10E8( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot );
 s32  func_800A152C( UnkCtx_80071C48 *ctx );     // the last handler's result
 s32  func_800A1778( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC **model,
                     UnkObj_800A17F0 **obj );    // 1: the entry is a model, 0: an obj
-UnkMove_8006C250 *func_800A1918( UnkMove_8006C250 *move, s32 angle, s32 r );
-UnkMove_8006C250 *func_800A19B0( UnkMove_8006C250 *move, s32 angle, s32 r );
+btlMove_t *Btl_CircleMoveXZ( btlMove_t *move, s32 angle, s32 r );
+btlMove_t *Btl_CircleMoveXY( btlMove_t *move, s32 angle, s32 r );
 s32  func_800A1A50( s32 x0, s32 y0, s32 x1, s32 y1 );
 s32  func_800A1B10( s32 p0, s32 p1, s32 p2, s32 t );
 void func_800A189C( UnkEffect_800877E8 *effect );

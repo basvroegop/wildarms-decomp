@@ -79,21 +79,21 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             if ( func_8008E11C( obj, table[0] ) ) {
                 unit->unk_18D++;
                 if ( unit->unk_8->unk_87 & 0x80 ) {
-                    unit->unk_194.unk_0 = ( table[2] - table[0] ) * 3 / 2;
-                    unit->unk_194.unk_4 = unit->unk_194.unk_0;
+                    unit->unk_194.frames = ( table[2] - table[0] ) * 3 / 2;
+                    unit->unk_194.left = unit->unk_194.frames;
                 } else {
-                    unit->unk_194.unk_0 = table[2] - table[0];
-                    unit->unk_194.unk_4 = unit->unk_194.unk_0;
+                    unit->unk_194.frames = table[2] - table[0];
+                    unit->unk_194.left = unit->unk_194.frames;
                 }
                 if ( !( unit->unk_100 & 0x2 ) ) {
                     func_80079BE8( ctx, unit );
-                    func_80079AA8( ctx, &unit->unk_194.unk_1C, 0x20 );
+                    func_80079AA8( ctx, &unit->unk_194.to, 0x20 );
                 }
                 func_800641E0( 0x16 );
             }
             break;
         case 2:
-            func_8006C250( &unit->unk_194 );
+            Btl_StepMove( &unit->unk_194 );
             if ( func_8008E11C( obj, table[1] ) ) {
                 unit->unk_18D++;
                 if ( !( unit->unk_100 & 0x2 ) ) {
@@ -107,7 +107,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             }
             break;
         case 3:
-            func_8006C250( &unit->unk_194 );
+            Btl_StepMove( &unit->unk_194 );
             if ( D_800D3034 <= 0 ) {
                 D_800D3034 = 0;
                 unit->unk_18D++;
@@ -132,7 +132,7 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_18D++;
             break;
         case 6:
-            if ( !func_8006C250( &unit->unk_194 ) ) {
+            if ( !Btl_StepMove( &unit->unk_194 ) ) {
                 unit->unk_18D++;
                 func_80079324( ctx, 2 );
             }
@@ -174,24 +174,24 @@ s32 func_8008E25C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         case 1:
             if ( func_8008E11C( obj, table[0] ) ) {
                 unit->unk_18D++;
-                unit->unk_194.unk_0 = table[1] - table[0];
-                unit->unk_194.unk_4 = unit->unk_194.unk_0;
+                unit->unk_194.frames = table[1] - table[0];
+                unit->unk_194.left = unit->unk_194.frames;
                 if ( !( unit->unk_100 & 0x2 ) ) {
                     func_80079BE8( ctx, unit );
-                    func_80079AA8( ctx, &unit->unk_194.unk_1C, 0x20 );
+                    func_80079AA8( ctx, &unit->unk_194.to, 0x20 );
                 }
             }
             break;
         case 2:
-            func_8006C250( &unit->unk_194 );
+            Btl_StepMove( &unit->unk_194 );
             if ( func_80081A90( unit ) == 1 ) {
-                busy = unit->unk_194.unk_4 > unit->unk_194.unk_0 / 2;
+                busy = unit->unk_194.left > unit->unk_194.frames / 2;
             } else {
-                busy = unit->unk_194.unk_4 > unit->unk_194.unk_0 / 5;
+                busy = unit->unk_194.left > unit->unk_194.frames / 5;
             }
             if ( !busy ) {
                 unit->unk_18D++;
-                pos = unit->unk_194.unk_1C;
+                pos = unit->unk_194.to;
                 pos.vy = -0x3200;
                 func_80079DE0( ctx, &pos, 0x20, 1 );
             }

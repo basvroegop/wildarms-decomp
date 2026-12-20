@@ -40,15 +40,15 @@ void func_8006CDCC( u_long *ot, u_long *end );     // skips the empty entries of
 void func_8006C95C( UnkTex_8006C95C *tex, s32 tx, s32 ty, s32 cx, s32 cy, s32 tp );
 void func_8006CBB8( UnkTex_8006C95C *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp );
 void func_8006CE70( view_t *view );          // zero rotation and translation, unit scale
-void func_8006CE9C( UnkMove_8006C250 *move );
+void Btl_ClearMove( btlMove_t *move );
 void func_8006CED0( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit );    // unk_4C.. = unk_168
-void func_8006CEF4( VECTOR *pos, VECTOR *add );     // pos += add << 8
-void func_8006CF9C( UnkMove_8006C250 *move, view_t *view );   // translation = unk_2C / 256
-s32  func_8006CF34( UnkMove_8006C250 *move, VECTOR *pos );   // unk_2C = pos << 8; implicit int
-s32  func_8006CF68( UnkMove_8006C250 *move, VECTOR *pos );   // unk_1C = pos << 8; implicit int
-s32  func_8006CFF4( UnkMove_8006C250 *move );        // its length in x and z
-void func_8006D090( UnkMove_8006C250 *move, s32 scale );
-void func_8006D158( UnkMove_8006C250 *move, s32 dist );
+void Btl_AddPos( VECTOR *pos, VECTOR *add );     // pos += add << 8
+void Btl_PlaceView( btlMove_t *move, view_t *view );   // translation = pos / 256
+s32  Btl_SetMovePos( btlMove_t *move, VECTOR *pos );   // move->pos = pos << 8; implicit int
+s32  Btl_SetMoveTo( btlMove_t *move, VECTOR *pos );   // move->to = pos << 8; implicit int
+s32  Btl_MoveLength( btlMove_t *move );        // its length in x and z
+void Btl_ScaleMove( btlMove_t *move, s32 scale );
+void Btl_ShortenMove( btlMove_t *move, s32 dist );
 void func_8006D1CC( SVECTOR *angle, VECTOR *pos, s32 x, s32 y, s32 z );
 void func_8006D258( s32 arg0, s32 id, UnkCtx_80071C48 *ctx );
 void func_8006D290( s32 arg0, UnkCtx_80071C48 *ctx );
@@ -92,7 +92,7 @@ s32  func_8006F804( UnkCtx_80071C48 *ctx, s32 group, s32 slot );
 s32  func_8006F554( UnkCtx_80071C48 *ctx );
 void func_8006F600( s32 group, s32 slot );           // appends to D_801179E8
 void func_8006F880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
-s32  func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C250 *move,
+s32  func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, btlMove_t *move,
                     s32 group, s32 slot );       // R36: falls off its end (implicit int)
 s32  func_8006FF60( UnkCtx_80071C48 *ctx, s32 group, s32 slot, s32 arg3 );
 s32  func_8006FFB4( s32 id );
@@ -171,7 +171,7 @@ void func_80071184( UnkCtx_80071C48 *ctx );
 void func_8007001C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
 s32  func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 slot,
                     VECTOR *pos );     // R36: falls off its end (implicit int)
-UnkMove_8006C250 *func_80071A8C( UnkUnit_80071C48 *unit );     // &unit->unk_194
+btlMove_t *Btl_GetUnitMove( UnkUnit_80071C48 *unit );     // &unit->unk_194
 VECTOR           *func_80071A94( UnkUnit_80071C48 *unit );     // &unit->unk_168
 VECTOR           *func_80071A9C( UnkUnit_80071C48 *unit );     // &unit->unk_158
 VECTOR           *func_80071AA4( UnkUnit_80071C48 *unit );     // &unit->unk_178

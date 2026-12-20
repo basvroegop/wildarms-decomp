@@ -128,14 +128,14 @@ s32 func_800735B4( UnkCtx_80071C48 *ctx )
             id = D_80134BD8.ids[i];
             unit = &ctx->unk_25E8->unk_1C[id];
             rec = &D_800D2C3C[unit->unk_1D0];
-            if ( unit->unk_194.unk_4 < 0 ) {
-                if ( ++unit->unk_194.unk_4 == 0 ) {
-                    unit->unk_194.unk_4 = unit->unk_194.unk_0;
+            if ( unit->unk_194.left < 0 ) {
+                if ( ++unit->unk_194.left == 0 ) {
+                    unit->unk_194.left = unit->unk_194.frames;
                     rec->unk_A38.unk_C = ( rec->unk_A38.unk_C & ~0x1 ) | 0x4;
                     D_800D2A70[id] = 1;
                 }
             } else {
-                func_8006C250( &unit->unk_194 );
+                Btl_StepMove( &unit->unk_194 );
                 if ( rec->unk_A38.unk_14 == 18 && D_800D2A70[id] ) {
                     func_800641E0( 0x16 );
                     D_800D2A70[id] = 0;
@@ -162,7 +162,7 @@ s32 func_800735B4( UnkCtx_80071C48 *ctx )
         func_80069CE0( 3 );
         func_8006839C( ctx );
         func_800686B8( ctx );
-        func_8006CF34( &ctx->unk_6EE4.unk_14, &ctx->unk_6EE4.unk_4 );
+        Btl_SetMovePos( &ctx->unk_6EE4.unk_14, &ctx->unk_6EE4.unk_4 );
         // open-coded: through Btl_SetState's parameter GCC reuses the switch value for the 3
         ctx->unk_0 = 0;
         ctx->unk_2 = 3;
@@ -258,7 +258,7 @@ s32 func_80073934( UnkCtx_80071C48 *ctx )
             func_8006CE70( &rec->unk_0 );
             func_8006CED0( rec, unit );
             func_80070FEC( unit, 0 );
-            func_8006CF34( &unit->unk_194, &unit->unk_158 );
+            Btl_SetMovePos( &unit->unk_194, &unit->unk_158 );
             if ( unit->unk_8->unk_88 & 0x8000 ) {
                 func_8006D258( 1, unit->unk_1D0, ctx );
                 rec->unk_0.heading = 1;
@@ -506,11 +506,11 @@ s32 func_80074360( UnkCtx_80071C48 *ctx )
             do {
                 func_80075704( unit->unk_1D0, ctx );
             } while ( obj->unk_A38.unk_14 < 4 );
-            unit->unk_194.unk_C = unit->unk_194.unk_2C;
-            unit->unk_194.unk_1C = unit->unk_194.unk_C;
-            unit->unk_194.unk_1C.vz = -0x38400;
-            unit->unk_194.unk_0 = 21;
-            unit->unk_194.unk_4 = 21;
+            unit->unk_194.from = unit->unk_194.pos;
+            unit->unk_194.to = unit->unk_194.from;
+            unit->unk_194.to.vz = -0x38400;
+            unit->unk_194.frames = 21;
+            unit->unk_194.left = 21;
             Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
         }
         break;
@@ -819,8 +819,8 @@ s32 func_80074DA8( UnkCtx_80071C48 *ctx )
         ctx->unk_0++;
         func_800798F4( ctx );
     } else if ( func_8007BD28( ctx ) == 0 ) {
-        func_80079E64( ctx, ( ctx->unk_7024.unk_24[0].unk_2C.vx < 0 ) ? 8 : -8 );
-        ctx->unk_7024.unk_24[0].unk_0 = -1;
+        func_80079E64( ctx, ( ctx->unk_7024.unk_24[0].pos.vx < 0 ) ? 8 : -8 );
+        ctx->unk_7024.unk_24[0].frames = -1;
         for ( i = 0; i < D_800D2E68; i++ ) {
             id = D_80134BD8.ids[i];
             x = ctx->unk_25E8->unk_1C[id].unk_1D0;

@@ -1050,12 +1050,12 @@ For a unit with flag 0x2 in unk_100: the move's target becomes one of the eight 
 at random, mirrored in vz for a unit with a unk_4 record
 ================
 */
-void func_8007F4C0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C250 *move )
+void func_8007F4C0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, btlMove_t *move )
 {
     if ( unit->unk_100 & 0x2 ) {
-        move->unk_2C = D_800C946C[rand() % 8];
+        move->pos = D_800C946C[rand() % 8];
         if ( unit->unk_4 != NULL ) {
-            move->unk_2C.vz = -move->unk_2C.vz;
+            move->pos.vz = -move->pos.vz;
         }
     }
 }
@@ -2058,7 +2058,7 @@ s32 func_80081074( UnkCtx_80071C48 *ctx, s32 mode )
             func_800804C4( ctx, unit );
             break;
         case 6:
-            count = func_8006C250( &unit->unk_194 );
+            count = Btl_StepMove( &unit->unk_194 );
             break;
         case 7:
             unit->unk_100 |= 0x200;
@@ -2128,19 +2128,19 @@ s32 func_80081074( UnkCtx_80071C48 *ctx, s32 mode )
                 }
                 break;
             case 7:
-                func_8006CF68( &unit->unk_194, &unit->unk_158 );
-                unit->unk_194.unk_C = unit->unk_194.unk_1C;
-                unit->unk_194.unk_C.vz += 0x64000;
-                unit->unk_194.unk_2C = unit->unk_194.unk_C;
-                unit->unk_194.unk_4 = -( n + 1 ) * 6;
-                unit->unk_194.unk_0 = 16;
-                unit->unk_194.unk_8 = 0;
+                Btl_SetMoveTo( &unit->unk_194, &unit->unk_158 );
+                unit->unk_194.from = unit->unk_194.to;
+                unit->unk_194.from.vz += 0x64000;
+                unit->unk_194.pos = unit->unk_194.from;
+                unit->unk_194.left = -( n + 1 ) * 6;
+                unit->unk_194.frames = 16;
+                unit->unk_194.ease = 0;
             case 8:
-                if ( unit->unk_194.unk_4 >= 0 ) {
-                    count += func_8006C250( &unit->unk_194 );
+                if ( unit->unk_194.left >= 0 ) {
+                    count += Btl_StepMove( &unit->unk_194 );
                 } else {
-                    if ( ++unit->unk_194.unk_4 == 0 ) {
-                        unit->unk_194.unk_4 = unit->unk_194.unk_0;
+                    if ( ++unit->unk_194.left == 0 ) {
+                        unit->unk_194.left = unit->unk_194.frames;
                     }
                     count++;
                 }

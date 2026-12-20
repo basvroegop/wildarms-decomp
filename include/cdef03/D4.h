@@ -32,7 +32,7 @@ extern s32                  D_8018247C;     // frames run (func_80180FC0)
 
 void func_8017C630( s32 r, s32 g, s32 b );
 void func_8017C6A8( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 );
-void func_8017CA70( UnkMove_8006C250 *move );
+void func_8017CA70( btlMove_t *move );
 void func_8017C6E8( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
 void func_8017C8AC( UnkEffectEntry_80087A74 *entry, UnkModel_800789BC *model, s32 rx, s32 ry, s32 rz );
 void func_8017D21C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkUnit_80071C48 *target );

@@ -75,16 +75,22 @@ typedef struct {
     s16 unk_6;                  /* slot, -1 = every party member */
 } __attribute__(( aligned( 4 ) )) UnkCmd_8008EE10;
 
-// 0x3C-byte record stepped by func_8006C250 (used by 55710, 7D52C). Its three positions are
-// PsyQ VECTORs: 6824C's func_80078E6C copies one whole into a view's VECTOR translation
+// A move (0x3C bytes; invented names, R7): a point going from `from` to `to` in `frames` frames,
+// in 24.8 fixed point (Btl_SetMovePos and Btl_SetMoveTo shift a VECTOR up by 8, Btl_PlaceView
+// divides by 256). Btl_StepMove sets pos = to + ( from - to ) * left / frames, so pos starts at
+// from; Btl_EaseMove instead shrinks the distance by ease / 256 a frame. The circling handlers
+// (6824C, 8CCB8's Btl_CircleMoveXZ) use `to` as a radius and an angle around `from`, and ease as
+// the turn per frame. The three positions are PsyQ VECTORs: 6824C's func_80078E6C copies one
+// whole into a view's VECTOR translation
 typedef struct {
-    s32             unk_0;      /* frame count */
-    s32             unk_4;      /* frames left */
-    s32             unk_8;
-    VECTOR          unk_C;
-    VECTOR          unk_1C;
-    VECTOR          unk_2C;
-} UnkMove_8006C250;
+    s32             frames;     /* the move's length in frames */
+    s32             left;       /* frames left, counted down to 0 */
+    s32             ease;       /* 0: linear (Btl_StepMove); else the factor / 256 of
+                                   Btl_EaseMove */
+    VECTOR          from;
+    VECTOR          to;
+    VECTOR          pos;        /* where the point is now */
+} btlMove_t;
 
 // one 0x40-byte entry of an effect record (func_80087A74)
 typedef struct {
@@ -92,7 +98,7 @@ typedef struct {
     u8                  unk_1;
     u8                  unk_2;
     u8                  unk_3;
-    UnkMove_8006C250    unk_4;
+    btlMove_t    unk_4;
 } UnkEffectEntry_80087A74;
 
 // The 0x40C-byte effect records UnkCtx_80071C48.unk_711C points at (used by 712B4, 74684, 7762C,
@@ -171,7 +177,7 @@ struct UnkUnit_80071C48 {
     s16                     unk_150;        /* 827E4 passes it to func_8007F1CC */
     s16                     unk_152;
     s32                     unk_154;        /* func_80070B78's result (func_80085138) */
-    VECTOR                  unk_158;        /* func_8006CF34 starts unk_194 from it */
+    VECTOR                  unk_158;        /* Btl_SetMovePos starts unk_194 from it */
     VECTOR                  unk_168;        /* offsets func_800719E8 and func_8007197C add */
     VECTOR                  unk_178;
     s32                     unk_188;        /* from the battle file slot (func_8006839C);
@@ -183,7 +189,7 @@ struct UnkUnit_80071C48 {
     s32                     (*unk_190)( s32 idx, UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );
                                             /* the step handler: func_800681C8 (55710) sets
                                                74684's func_800852A4 */
-    UnkMove_8006C250        unk_194;
+    btlMove_t        unk_194;
     s16                     unk_1D0;
     s16                     unk_1D2;        /* 62670: limit of unk_20/24 of D_800D2C3C's record */
     s32                     unk_1D4;        /* added to ctx->unk_44 (74684) */
@@ -304,17 +310,17 @@ typedef struct {
 typedef struct {
     u32                 unk_0;      /* flags: 0x1 the move runs, 0x2 unk_C0 runs, 0x4 unk_FC
                                        runs (7762C) */
-    VECTOR              unk_4;      /* where the move starts from (func_8006CF68,
+    VECTOR              unk_4;      /* where the move starts from (Btl_SetMoveTo,
                                        func_80067F00) */
-    UnkMove_8006C250    unk_14;
+    btlMove_t    unk_14;
     SVECTOR             unk_50;
     MATRIX              unk_58;     /* the light matrix (func_80075704, 6491C) */
     MATRIX              unk_78;     /* a colour matrix: column 2 is set by func_80088870 */
     MATRIX              unk_98;     /* what func_800889E8 returns unk_78's column 2 to */
     CVECTOR             unk_B8;     /* colour set by func_80088870 */
     CVECTOR             unk_BC;     /* what func_800889E8 returns unk_B8 to */
-    UnkMove_8006C250    unk_C0;     /* moves unk_78's column 2 */
-    UnkMove_8006C250    unk_FC;     /* moves unk_B8 */
+    btlMove_t    unk_C0;     /* moves unk_78's column 2 */
+    btlMove_t    unk_FC;     /* moves unk_B8 */
     s16                 unk_138;    /* the handler; 0 stops */
     s16                 unk_13A;    /* unk_138 when the handler last ran */
     s32                 unk_13C;
@@ -326,8 +332,8 @@ typedef struct {
 typedef struct {
     u32                 unk_0;      /* flags: 0x1 move 0 runs, 0x2 move 1, 0x4 the shake of
                                        func_8007B000 (set by func_800718C8) */
-    VECTOR              unk_4[2];   /* where move i starts from (func_8006CF68, func_80067E44) */
-    UnkMove_8006C250    unk_24[2];  /* the sign of [0].unk_2C.unk_0 picks the direction of
+    VECTOR              unk_4[2];   /* where move i starts from (Btl_SetMoveTo, func_80067E44) */
+    btlMove_t    unk_24[2];  /* the sign of [0].unk_2C.unk_0 picks the direction of
                                        func_80079E64 (62670) */
     SVECTOR             unk_9C;
     MATRIX              unk_A4;     /* the camera's rotation (func_800776F0, 6491C); copied
@@ -398,7 +404,7 @@ struct UnkCtx_80071C48 {
     CVECTOR             unk_6DE0;       /* colour func_800887AC returns unk_6DE4 to */
     CVECTOR             unk_6DE4;       /* current colour, moved by unk_6DEC (7762C) */
     CVECTOR             unk_6DE8;
-    UnkMove_8006C250    unk_6DEC;       /* from unk_C to unk_1C, current in unk_2C (7762C) */
+    btlMove_t    unk_6DEC;       /* from unk_C to unk_1C, current in unk_2C (7762C) */
     u8                  unk_6E28[0x4];
     view_t              unk_6E2C;       /* a view, reset by func_800677E8 (55710) */
     u32                 unk_6E78;       /* flags; func_80067714 sets 0x3 */

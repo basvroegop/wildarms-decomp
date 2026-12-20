@@ -217,16 +217,16 @@ UnkEffect_800877E8 *func_8008FE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
             entries[i].unk_1 = arg5;
             entries[i].unk_3 = arg6;
             if ( mode == 0 ) {
-                func_800719E8( &entries[i].unk_4.unk_C, unit, 0 );
+                func_800719E8( &entries[i].unk_4.from, unit, 0 );
             } else if ( mode == 1 ) {
-                func_8007197C( &entries[i].unk_4.unk_C, unit, -0x1400 );
+                func_8007197C( &entries[i].unk_4.from, unit, -0x1400 );
             } else {
-                func_800719E8( &entries[i].unk_4.unk_C, unit, 0 );
-                entries[i].unk_4.unk_C.vy -= 0x1000 + func_80071AF4( unit );
+                func_800719E8( &entries[i].unk_4.from, unit, 0 );
+                entries[i].unk_4.from.vy -= 0x1000 + func_80071AF4( unit );
             }
-            entries[i].unk_4.unk_4 = ( i << 11 ) + ( slot << 8 );
-            entries[i].unk_4.unk_0 = 20;
-            entries[i].unk_4.unk_8 = 0x60;
+            entries[i].unk_4.left = ( i << 11 ) + ( slot << 8 );
+            entries[i].unk_4.frames = 20;
+            entries[i].unk_4.ease = 0x60;
         }
         idx = func_800877E8( ctx, kind, n, entries );
         if ( idx >= 0 ) {
@@ -240,8 +240,8 @@ UnkEffect_800877E8 *func_8008FE78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit,
         rec = unit->unk_130[slot];
         for ( i = 0; i < n; i++ ) {
             func_8007197C( &pos, unit, 0 );
-            rec->unk_8[i].unk_4.unk_2C.vx = pos.vx;
-            rec->unk_8[i].unk_4.unk_2C.vz = pos.vz;
+            rec->unk_8[i].unk_4.pos.vx = pos.vx;
+            rec->unk_8[i].unk_4.pos.vz = pos.vz;
         }
     }
     return rec;

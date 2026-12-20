@@ -47,7 +47,7 @@ s32  func_8007C504( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );    // the ca
                                                         // read unit; R36: falls off its end
 void func_80079DE0( UnkCtx_80071C48 *ctx, VECTOR *pos, s32 frames, s32 direct );
 void func_80079E64( UnkCtx_80071C48 *ctx, s32 step );
-void func_8007B138( UnkCtx_80071C48 *ctx, UnkMove_8006C250 *move, s32 frames );
+void func_8007B138( UnkCtx_80071C48 *ctx, btlMove_t *move, s32 frames );
 s32  func_8007BD28( UnkCtx_80071C48 *ctx );
 s32  func_8007BD34( UnkCtx_80071C48 *ctx, s32 arg1, s32 arg2 );
 s32  func_8007BD78( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit );    // R36: falls off its end

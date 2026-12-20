@@ -1478,6 +1478,24 @@ Fld_InitAnim = 0x8002B6B4; // type:func
 Fld_FindVehicle = 0x8003A7D8; // type:func
 Fld_PlaceVehicle = 0x8003A850; // type:func
 
+// Battle moves (btlMove_t, btl_local.h): 55710, 5BA18, 8CCB8
+Btl_StepMove = 0x8006C250; // type:func
+Btl_EaseMove = 0x8006C37C; // type:func
+Btl_RunMove = 0x8006C4BC; // type:func
+Btl_MulMovePos = 0x8006C54C; // type:func
+Btl_DivMovePos = 0x8006C58C; // type:func
+Btl_ClearMove = 0x8006CE9C; // type:func
+Btl_AddPos = 0x8006CEF4; // type:func
+Btl_SetMovePos = 0x8006CF34; // type:func
+Btl_SetMoveTo = 0x8006CF68; // type:func
+Btl_PlaceView = 0x8006CF9C; // type:func
+Btl_MoveLength = 0x8006CFF4; // type:func
+Btl_ScaleMove = 0x8006D090; // type:func
+Btl_ShortenMove = 0x8006D158; // type:func
+Btl_CircleMoveXZ = 0x800A1918; // type:func
+Btl_CircleMoveXY = 0x800A19B0; // type:func
+Btl_GetUnitMove = 0x80071A8C; // type:func
+
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.
 // the party's actor definitions and kind records, by character id + 1 (func_8003A850)

@@ -226,12 +226,12 @@ void *func_8006BE7C( u_long *ot, void *prim );    // returns the next free primi
 s32  func_8006C054( s32 range, s32 chance );         // 1 when rand() % range < chance
 s32  func_8006C0D8( s32 *weights, s32 n, s32 total );
 s32  func_8006C180( s32 value, s32 percent, s32 dir );
-s32  func_8006C250( UnkMove_8006C250 *move );
-s32  func_8006C37C( UnkMove_8006C250 *move );
-void func_8006C4BC( UnkMove_8006C250 *move );
+s32  Btl_StepMove( btlMove_t *move );
+s32  Btl_EaseMove( btlMove_t *move );
+void Btl_RunMove( btlMove_t *move );
 void func_8006C4FC( s16 *a, s16 *b );
 s32  func_8006C510( s32 flags, s32 n );
-void func_8006C54C( UnkMove_8006C250 *move, s32 scale );
-void func_8006C58C( UnkMove_8006C250 *move, s32 scale );
+void Btl_MulMovePos( btlMove_t *move, s32 scale );
+void Btl_DivMovePos( btlMove_t *move, s32 scale );
 
 #endif /* MAIN_55710_H */

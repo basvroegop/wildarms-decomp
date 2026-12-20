@@ -302,17 +302,19 @@ void func_8006CE70( view_t *view )
 
 /*
 ================
-func_8006CE9C
+Btl_ClearMove
+
+Zeroes every member of move (invented name, R7)
 ================
 */
-void func_8006CE9C( UnkMove_8006C250 *move )
+void Btl_ClearMove( btlMove_t *move )
 {
-    move->unk_0 = 0;
-    move->unk_4 = 0;
-    move->unk_8 = 0;
-    move->unk_C.vx = move->unk_C.vy = move->unk_C.vz = 0;
-    move->unk_1C.vx = move->unk_1C.vy = move->unk_1C.vz = 0;
-    move->unk_2C.vx = move->unk_2C.vy = move->unk_2C.vz = 0;
+    move->frames = 0;
+    move->left = 0;
+    move->ease = 0;
+    move->from.vx = move->from.vy = move->from.vz = 0;
+    move->to.vx = move->to.vy = move->to.vz = 0;
+    move->pos.vx = move->pos.vy = move->pos.vz = 0;
 }
 
 /*
@@ -329,10 +331,12 @@ void func_8006CED0( UnkObj_8008E14C *obj, UnkUnit_80071C48 *unit )
 
 /*
 ================
-func_8006CEF4
+Btl_AddPos
+
+Adds add, in whole units, to the 24.8 position pos (invented name, R7)
 ================
 */
-void func_8006CEF4( VECTOR *pos, VECTOR *add )
+void Btl_AddPos( VECTOR *pos, VECTOR *add )
 {
     pos->vx += add->vx << 8;
     pos->vy += add->vy << 8;
@@ -341,106 +345,108 @@ void func_8006CEF4( VECTOR *pos, VECTOR *add )
 
 /*
 ================
-func_8006CF34
+Btl_SetMovePos
 
-Sets where move starts (unk_2C) to pos. R36: an implicit-int definition that falls off its end
+Sets the move's position to pos (invented name, R7). R36: an implicit-int definition that falls off its end
 (no return value)
 ================
 */
 // RULE-EXCEPTION: R25, an int with no return value: 55710's func_80067F00 sets its return value
 // 0 ahead of the three handler stores only as GCC schedules after a call that returns a value
 // (exact in US and EU only then). guess: this callee (decision T), the line-by-line twin of
-// func_8006CF68, which is proven an int the same way; func_8006CE9C or func_80071184 as s32 gives
+// Btl_SetMoveTo, which is proven an int the same way; Btl_ClearMove or func_80071184 as s32 gives
 // the same bytes everywhere
-s32 func_8006CF34( UnkMove_8006C250 *move, VECTOR *pos )
+s32 Btl_SetMovePos( btlMove_t *move, VECTOR *pos )
 {
-    move->unk_2C.vx = pos->vx << 8;
-    move->unk_2C.vy = pos->vy << 8;
-    move->unk_2C.vz = pos->vz << 8;
+    move->pos.vx = pos->vx << 8;
+    move->pos.vy = pos->vy << 8;
+    move->pos.vz = pos->vz << 8;
 }
 
 /*
 ================
-func_8006CF68
+Btl_SetMoveTo
 
-Sets where move ends (unk_1C) to pos. R36: an implicit-int definition that falls off its end
+Sets where move ends (`to`) to pos (invented name, R7). R36: an implicit-int definition that falls off its end
 (no return value)
 ================
 */
 // RULE-EXCEPTION: R25, an int with no return value: 6824C's func_8007A294 and func_8007A8AC
 // compute their own return value and the next index ahead of the stores only as GCC schedules
 // after a call that returns a value (both are exact only with this type)
-s32 func_8006CF68( UnkMove_8006C250 *move, VECTOR *pos )
+s32 Btl_SetMoveTo( btlMove_t *move, VECTOR *pos )
 {
-    move->unk_1C.vx = pos->vx << 8;
-    move->unk_1C.vy = pos->vy << 8;
-    move->unk_1C.vz = pos->vz << 8;
+    move->to.vx = pos->vx << 8;
+    move->to.vy = pos->vy << 8;
+    move->to.vz = pos->vz << 8;
 }
 
 /*
 ================
-func_8006CF9C
+Btl_PlaceView
+
+Puts view at the move's position, in whole units (invented name, R7)
 ================
 */
-void func_8006CF9C( UnkMove_8006C250 *move, view_t *view )
+void Btl_PlaceView( btlMove_t *move, view_t *view )
 {
-    view->trans.vx = move->unk_2C.vx / 256;
-    view->trans.vy = move->unk_2C.vy / 256;
-    view->trans.vz = move->unk_2C.vz / 256;
+    view->trans.vx = move->pos.vx / 256;
+    view->trans.vy = move->pos.vy / 256;
+    view->trans.vz = move->pos.vz / 256;
 }
 
 /*
 ================
-func_8006CFF4
+Btl_MoveLength
 
-The length of the move from unk_C to unk_1C on the ground (x and z; vy is set, but not used)
+The length of the move from `from` to `to` on the ground (invented name, R7) (x and z; vy is set, but not used)
 ================
 */
-s32 func_8006CFF4( UnkMove_8006C250 *move )
+s32 Btl_MoveLength( btlMove_t *move )
 {
     VECTOR d;
 
-    d.vx = ( move->unk_1C.vx - move->unk_C.vx ) / 256;
-    d.vy = ( move->unk_1C.vy - move->unk_C.vy ) / 256;
-    d.vz = ( move->unk_1C.vz - move->unk_C.vz ) / 256;
+    d.vx = ( move->to.vx - move->from.vx ) / 256;
+    d.vy = ( move->to.vy - move->from.vy ) / 256;
+    d.vz = ( move->to.vz - move->from.vz ) / 256;
     return SquareRoot0( d.vx * d.vx + d.vz * d.vz );
 }
 
 /*
 ================
-func_8006D090
+Btl_ScaleMove
 
-Scales the move: unk_1C = unk_C + ( unk_1C - unk_C ) * scale / 256
+Scales the move (invented name, R7): to = from + ( to - from ) * scale / 256
 ================
 */
-void func_8006D090( UnkMove_8006C250 *move, s32 scale )
+void Btl_ScaleMove( btlMove_t *move, s32 scale )
 {
     VECTOR d;
 
-    d.vx = move->unk_1C.vx - move->unk_C.vx;
-    d.vy = move->unk_1C.vy - move->unk_C.vy;
-    d.vz = move->unk_1C.vz - move->unk_C.vz;
+    d.vx = move->to.vx - move->from.vx;
+    d.vy = move->to.vy - move->from.vy;
+    d.vz = move->to.vz - move->from.vz;
     d.vx = d.vx * scale / 256;
     d.vy = d.vy * scale / 256;
     d.vz = d.vz * scale / 256;
-    move->unk_1C.vx = move->unk_C.vx + d.vx;
-    move->unk_1C.vy = move->unk_C.vy + d.vy;
-    move->unk_1C.vz = move->unk_C.vz + d.vz;
+    move->to.vx = move->from.vx + d.vx;
+    move->to.vy = move->from.vy + d.vy;
+    move->to.vz = move->from.vz + d.vz;
 }
 
 /*
 ================
-func_8006D158
+Btl_ShortenMove
 
-Shortens the move by dist
+Shortens the move by dist (invented name, R7)
 ================
 */
-void func_8006D158( UnkMove_8006C250 *move, s32 dist )
+void Btl_ShortenMove( btlMove_t *move, s32 dist )
 {
     s32 len;
 
-    len = func_8006CFF4( move );
-    func_8006D090( move, ( ( len - dist ) << 8 ) / len );
+    len = Btl_MoveLength( move );
+    Btl_ScaleMove( move, ( ( len - dist ) << 8 ) / len );
 }
 
 /*
@@ -559,14 +565,14 @@ void func_8006D420( UnkCtx_80071C48 *ctx )
             unit->unk_158.vz = three[i].vz;
             break;
         }
-        func_8006CF34( &unit->unk_194, &unit->unk_158 );
+        Btl_SetMovePos( &unit->unk_194, &unit->unk_158 );
         if ( ctx->unk_2 == 1 ) {
-            func_8006CF68( &unit->unk_194, &unit->unk_158 );
-            unit->unk_194.unk_C = unit->unk_194.unk_1C;
-            unit->unk_194.unk_C.vz = -0x32000;
-            unit->unk_194.unk_2C = unit->unk_194.unk_C;
-            unit->unk_194.unk_4 = -1 - i * 5;
-            unit->unk_194.unk_0 = 10;
+            Btl_SetMoveTo( &unit->unk_194, &unit->unk_158 );
+            unit->unk_194.from = unit->unk_194.to;
+            unit->unk_194.from.vz = -0x32000;
+            unit->unk_194.pos = unit->unk_194.from;
+            unit->unk_194.left = -1 - i * 5;
+            unit->unk_194.frames = 10;
         }
         Gfx_ResetViewTurn( &obj->unk_0 );
         Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
@@ -1629,7 +1635,7 @@ retail does: it keeps $v0 live at the exits (its early-out branches leave their 
 empty), so it is written s32 with no return value
 ================
 */
-s32 func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C250 *move,
+s32 func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, btlMove_t *move,
                    s32 group, s32 slot )
 {
     UnkGroup_80071C48 *grp;
@@ -1638,7 +1644,7 @@ s32 func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C25
     s32 i;
     s32 j;
 
-    move->unk_2C = ctx->unk_7540;
+    move->pos = ctx->unk_7540;
     if ( group == unit->unk_2 || group == -2 ) {
         return;
     }
@@ -1648,32 +1654,32 @@ s32 func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C25
             grp = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 target = &grp->unk_1C[grp->unk_C[j]];
-                move->unk_2C.vx += target->unk_194.unk_2C.vx;
-                move->unk_2C.vy += target->unk_194.unk_2C.vy;
-                move->unk_2C.vz += target->unk_194.unk_2C.vz;
+                move->pos.vx += target->unk_194.pos.vx;
+                move->pos.vy += target->unk_194.pos.vy;
+                move->pos.vz += target->unk_194.pos.vz;
                 n++;
             }
         }
-        move->unk_2C.vx /= n;
-        move->unk_2C.vy /= n;
-        move->unk_2C.vz /= n;
+        move->pos.vx /= n;
+        move->pos.vy /= n;
+        move->pos.vz /= n;
     } else if ( slot == -1 ) {
         grp = &ctx->unk_50.unk_14[group];
         n = 0;
         for ( i = 0; i < grp->unk_A; i++ ) {
             target = &grp->unk_1C[grp->unk_C[i]];
-            move->unk_2C.vx += target->unk_194.unk_2C.vx;
-            move->unk_2C.vy += target->unk_194.unk_2C.vy;
-            move->unk_2C.vz += target->unk_194.unk_2C.vz;
+            move->pos.vx += target->unk_194.pos.vx;
+            move->pos.vy += target->unk_194.pos.vy;
+            move->pos.vz += target->unk_194.pos.vz;
             n++;
         }
-        move->unk_2C.vx /= n;
-        move->unk_2C.vy /= n;
-        move->unk_2C.vz /= n;
+        move->pos.vx /= n;
+        move->pos.vy /= n;
+        move->pos.vz /= n;
     } else if ( unit->unk_100 & 0x4 ) {
-        func_8006CF34( move, &ctx->unk_50.unk_14[group].unk_1C[slot].unk_158 );
+        Btl_SetMovePos( move, &ctx->unk_50.unk_14[group].unk_1C[slot].unk_158 );
     } else {
-        move->unk_2C = ctx->unk_50.unk_14[group].unk_1C[slot].unk_194.unk_2C;
+        move->pos = ctx->unk_50.unk_14[group].unk_1C[slot].unk_194.pos;
     }
 }
 
@@ -1681,7 +1687,7 @@ s32 func_8006F900( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C25
 ================
 func_8006FC2C
 
-func_8006F900's position for pos, each unit's offset unk_168 added (func_8006CEF4): -2: the
+func_8006F900's position for pos, each unit's offset unk_168 added (Btl_AddPos): -2: the
 start unk_7540; -1: the mean of every unit in the groups in use; slot -1: the mean of group's
 units; else the target. R36: an implicit-int definition that falls off its end, as
 func_8006F900 (its early return leaves the branch delay slot empty)
@@ -1706,10 +1712,10 @@ s32 func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
             grp = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
             for ( j = 0; j < grp->unk_A; j++ ) {
                 target = &grp->unk_1C[grp->unk_C[j]];
-                pos->vx += target->unk_194.unk_2C.vx;
-                pos->vy += target->unk_194.unk_2C.vy;
-                pos->vz += target->unk_194.unk_2C.vz;
-                func_8006CEF4( pos, &target->unk_168 );
+                pos->vx += target->unk_194.pos.vx;
+                pos->vy += target->unk_194.pos.vy;
+                pos->vz += target->unk_194.pos.vz;
+                Btl_AddPos( pos, &target->unk_168 );
                 n++;
             }
         }
@@ -1723,10 +1729,10 @@ s32 func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
         n = 0;
         for ( i = 0; i < grp->unk_A; i++ ) {
             target = &grp->unk_1C[grp->unk_C[i]];
-            pos->vx += target->unk_194.unk_2C.vx;
-            pos->vy += target->unk_194.unk_2C.vy;
-            pos->vz += target->unk_194.unk_2C.vz;
-            func_8006CEF4( pos, &target->unk_168 );
+            pos->vx += target->unk_194.pos.vx;
+            pos->vy += target->unk_194.pos.vy;
+            pos->vz += target->unk_194.pos.vz;
+            Btl_AddPos( pos, &target->unk_168 );
             n++;
         }
         if ( n != 0 ) {
@@ -1736,8 +1742,8 @@ s32 func_8006FC2C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, s32 group, s32 
         }
     } else if ( group >= 0 && slot >= 0 ) {
         target = &ctx->unk_50.unk_14[group].unk_1C[slot];
-        *pos = target->unk_194.unk_2C;
-        func_8006CEF4( pos, &target->unk_168 );
+        *pos = target->unk_194.pos;
+        Btl_AddPos( pos, &target->unk_168 );
     }
 }
 
@@ -2079,7 +2085,7 @@ void func_800707F4( UnkCtx_80071C48 *ctx, VECTOR *pos )
     }
     func_80088870( ctx, 0x2000, 0x800, 0x800, -12, 0, 2 );
     func_80088870( ctx, 0x10, 0x10, 0x10, -12, 0, 4 );
-    ctx->unk_6EE4.unk_14.unk_2C = *pos;
+    ctx->unk_6EE4.unk_14.pos = *pos;
     func_80079FE4( ctx, 0x20 );
     func_800641E0( 0x1A );
 }
@@ -2592,8 +2598,8 @@ func_8007197C
 */
 void func_8007197C( VECTOR *pos, UnkUnit_80071C48 *unit, s32 dy )
 {
-    *pos = unit->unk_194.unk_2C;
-    func_8006CEF4( pos, &unit->unk_178 );
+    *pos = unit->unk_194.pos;
+    Btl_AddPos( pos, &unit->unk_178 );
     pos->vy += dy;
 }
 
@@ -2604,8 +2610,8 @@ func_800719E8
 */
 void func_800719E8( VECTOR *pos, UnkUnit_80071C48 *unit, s32 dy )
 {
-    *pos = unit->unk_194.unk_2C;
-    func_8006CEF4( pos, &unit->unk_168 );
+    *pos = unit->unk_194.pos;
+    Btl_AddPos( pos, &unit->unk_168 );
     pos->vy += dy;
 }
 
@@ -2623,10 +2629,12 @@ void func_80071A54( void )
 
 /*
 ================
-func_80071A8C
+Btl_GetUnitMove
+
+The unit's move (invented name, R7)
 ================
 */
-UnkMove_8006C250 *func_80071A8C( UnkUnit_80071C48 *unit )
+btlMove_t *Btl_GetUnitMove( UnkUnit_80071C48 *unit )
 {
     return &unit->unk_194;
 }
@@ -3474,18 +3482,18 @@ s32 func_80073150( UnkCtx_80071C48 *ctx )
     switch ( ctx->unk_0 ) {
     case 0:
         func_80069604( 2, 0 );
-        ctx->unk_7024.unk_24[0].unk_1C.vx = -0x2FB00;
-        ctx->unk_7024.unk_24[0].unk_1C.vy = -0x5700;
-        ctx->unk_7024.unk_24[0].unk_1C.vz = 0x3000;
-        ctx->unk_7024.unk_24[1].unk_1C.vx = 0;
-        ctx->unk_7024.unk_24[1].unk_1C.vy = -0x3200;
-        ctx->unk_7024.unk_24[1].unk_1C.vz = -0xFC00;
-        ctx->unk_7024.unk_24[0].unk_0 = 48;
-        ctx->unk_7024.unk_24[0].unk_4 = 48;
-        ctx->unk_7024.unk_24[0].unk_8 = 0xE0;
-        ctx->unk_7024.unk_24[1].unk_0 = 48;
-        ctx->unk_7024.unk_24[1].unk_4 = 48;
-        ctx->unk_7024.unk_24[1].unk_8 = 0xE0;
+        ctx->unk_7024.unk_24[0].to.vx = -0x2FB00;
+        ctx->unk_7024.unk_24[0].to.vy = -0x5700;
+        ctx->unk_7024.unk_24[0].to.vz = 0x3000;
+        ctx->unk_7024.unk_24[1].to.vx = 0;
+        ctx->unk_7024.unk_24[1].to.vy = -0x3200;
+        ctx->unk_7024.unk_24[1].to.vz = -0xFC00;
+        ctx->unk_7024.unk_24[0].frames = 48;
+        ctx->unk_7024.unk_24[0].left = 48;
+        ctx->unk_7024.unk_24[0].ease = 0xE0;
+        ctx->unk_7024.unk_24[1].frames = 48;
+        ctx->unk_7024.unk_24[1].left = 48;
+        ctx->unk_7024.unk_24[1].ease = 0xE0;
         ctx->unk_7024.unk_E4[0] = 4;
         ctx->unk_7024.unk_E4[1] = 4;
         ctx->unk_0++;

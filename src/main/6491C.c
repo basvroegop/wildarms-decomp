@@ -19,7 +19,7 @@ s16 D_800D2E68;                     /* .sbss common: this unit reaches it throug
 func_8007553C
 
 Runs battle state handler state of D_800C8FD0, then moves the view of every party unit and of
-every unit in the groups in use along with the unit (func_8006CF9C)
+every unit in the groups in use along with the unit (Btl_PlaceView)
 ================
 */
 s32 func_8007553C( s32 state, UnkCtx_80071C48 *ctx )
@@ -32,13 +32,13 @@ s32 func_8007553C( s32 state, UnkCtx_80071C48 *ctx )
     D_800C8FD0[state]( ctx );
     for ( i = 0; i < D_800D2E68; i++ ) {
         unit = &ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]];
-        func_8006CF9C( &unit->unk_194, &D_800D2C3C[unit->unk_1D0].unk_0 );
+        Btl_PlaceView( &unit->unk_194, &D_800D2C3C[unit->unk_1D0].unk_0 );
     }
     for ( i = 0; i < ctx->unk_50.unk_0; i++ ) {
         group = &ctx->unk_50.unk_14[ctx->unk_50.unk_4[i]];
         for ( j = 0; j < group->unk_A; j++ ) {
             unit = &group->unk_1C[group->unk_C[j]];
-            func_8006CF9C( &unit->unk_194, &D_800D2C3C[unit->unk_1D0].unk_0 );
+            Btl_PlaceView( &unit->unk_194, &D_800D2C3C[unit->unk_1D0].unk_0 );
         }
     }
     return 0;
@@ -940,18 +940,18 @@ void func_8007790C( UnkCtx_80071C48 *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot 
     SetGeomOffset( ctx->unk_7514, ctx->unk_7518 );
     SetGeomScreen( ctx->unk_751C );
     rot->vx = 0;
-    rot->vy = -ratan2( ctx->unk_7024.unk_24[1].unk_2C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx,
-                       ctx->unk_7024.unk_24[1].unk_2C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz )
+    rot->vy = -ratan2( ctx->unk_7024.unk_24[1].pos.vx - ctx->unk_7024.unk_24[0].pos.vx,
+                       ctx->unk_7024.unk_24[1].pos.vz - ctx->unk_7024.unk_24[0].pos.vz )
               & 0xFFF;
     rot->vz = 0;
     RotMatrix( rot, &m );
     SetRotMatrix( &m );
-    v->vx = ctx->unk_7024.unk_24[1].unk_2C.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-    v->vy = ctx->unk_7024.unk_24[1].unk_2C.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-    v->vz = ctx->unk_7024.unk_24[1].unk_2C.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+    v->vx = ctx->unk_7024.unk_24[1].pos.vx - ctx->unk_7024.unk_24[0].pos.vx;
+    v->vy = ctx->unk_7024.unk_24[1].pos.vy - ctx->unk_7024.unk_24[0].pos.vy;
+    v->vz = ctx->unk_7024.unk_24[1].pos.vz - ctx->unk_7024.unk_24[0].pos.vz;
     ApplyRotMatrix( v, out );
-    rot->vx = ( 0x400 - ratan2( out->vz, ctx->unk_7024.unk_24[1].unk_2C.vy
-                                         - ctx->unk_7024.unk_24[0].unk_2C.vy ) )
+    rot->vx = ( 0x400 - ratan2( out->vz, ctx->unk_7024.unk_24[1].pos.vy
+                                         - ctx->unk_7024.unk_24[0].pos.vy ) )
               & 0xFFF;
     ctx->unk_7024.unk_9C.vx = rot->vx;
     ctx->unk_7024.unk_9C.vy = rot->vy;
@@ -1088,9 +1088,9 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         RotMatrixYXZ( &view->rot, &m );
         ScaleMatrix( &m, &view->scale );
         TransMatrix( &m, &ctx->unk_7540 );
-        v->vx = view->trans.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-        v->vy = view->trans.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-        v->vz = view->trans.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+        v->vx = view->trans.vx - ctx->unk_7024.unk_24[0].pos.vx;
+        v->vy = view->trans.vy - ctx->unk_7024.unk_24[0].pos.vy;
+        v->vz = view->trans.vz - ctx->unk_7024.unk_24[0].pos.vz;
         ApplyRotMatrix( v, out );
         TransMatrix( &ctx->unk_7024.unk_A4, out );
         SetTransMatrix( &ctx->unk_7024.unk_A4 );
@@ -1111,7 +1111,7 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             obj->unk_A68.vy += 0x80;
             obj->unk_A68.vz += 0x80;
         } else {
-            light = &ctx->unk_6EE4.unk_14.unk_2C;
+            light = &ctx->unk_6EE4.unk_14.pos;
             SetColorMatrix( &ctx->unk_6EE4.unk_78 );
             SetBackColor( ctx->unk_6EE4.unk_B8.r, ctx->unk_6EE4.unk_B8.g, ctx->unk_6EE4.unk_B8.b );
             rot.vx = 0;
@@ -1140,11 +1140,11 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         SetRotMatrix( &m2 );
         MulMatrix0( &ctx->unk_6EE4.unk_58, &m, &m2 );
         SetLightMatrix( &m2 );
-        out->vx = view->trans.vx - ctx->unk_6EE4.unk_14.unk_2C.vx;
-        out->vy = view->trans.vy + ( ( ctx->unk_6EE4.unk_14.unk_2C.vy < 0 )
-                                     ? 70 - ctx->unk_6EE4.unk_14.unk_2C.vy
-                                     : 70 + ctx->unk_6EE4.unk_14.unk_2C.vy );
-        out->vz = view->trans.vz - ctx->unk_6EE4.unk_14.unk_2C.vz;
+        out->vx = view->trans.vx - ctx->unk_6EE4.unk_14.pos.vx;
+        out->vy = view->trans.vy + ( ( ctx->unk_6EE4.unk_14.pos.vy < 0 )
+                                     ? 70 - ctx->unk_6EE4.unk_14.pos.vy
+                                     : 70 + ctx->unk_6EE4.unk_14.pos.vy );
+        out->vz = view->trans.vz - ctx->unk_6EE4.unk_14.pos.vz;
         VectorNormal( out, &ctx->unk_6D30 );
         tex = &obj->unk_5C;
         layerOt = ot[2];
@@ -1155,7 +1155,7 @@ void func_80077D08( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         }
         func_80076908( tex, i, layerOt, buf, normals, &m2, &m, obj->unk_A54 );
         if ( ctx->unk_6D30.vy > 0x200 && ( obj->unk_A55 & 0x1 )
-             && ( ctx->unk_7024.unk_9C.vx < 0x800 || ctx->unk_7024.unk_24[0].unk_2C.vy < 0 ) ) {
+             && ( ctx->unk_7024.unk_9C.vx < 0x800 || ctx->unk_7024.unk_24[0].pos.vy < 0 ) ) {
             layerOt = ot[1];
             for ( k = 0; k < 1200; k++ ) {
                 if ( ctx->unk_6D60[k].pad == 0 ) {
@@ -1203,9 +1203,9 @@ void func_80078280( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     RotMatrix( &ctx->unk_6D68.rot, &m );
     ScaleMatrix( &m, &ctx->unk_6D68.scale );
     TransMatrix( &m, &ctx->unk_6D68.trans );
-    v->vx = ctx->unk_6D68.trans.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-    v->vy = ctx->unk_6D68.trans.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-    v->vz = ctx->unk_6D68.trans.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+    v->vx = ctx->unk_6D68.trans.vx - ctx->unk_7024.unk_24[0].pos.vx;
+    v->vy = ctx->unk_6D68.trans.vy - ctx->unk_7024.unk_24[0].pos.vy;
+    v->vz = ctx->unk_6D68.trans.vz - ctx->unk_7024.unk_24[0].pos.vz;
     ApplyRotMatrix( v, out );
     TransMatrix( &ctx->unk_7024.unk_A4, out );
     SetTransMatrix( &ctx->unk_7024.unk_A4 );
@@ -1303,9 +1303,9 @@ void func_800784E4( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             SetRotMatrix( &ctx->unk_7024.unk_A4 );
             RotMatrix( &obj->rot, &m );
             TransMatrix( &m, &obj->trans );
-            v->vx = obj->trans.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-            v->vy = obj->trans.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-            v->vz = obj->trans.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+            v->vx = obj->trans.vx - ctx->unk_7024.unk_24[0].pos.vx;
+            v->vy = obj->trans.vy - ctx->unk_7024.unk_24[0].pos.vy;
+            v->vz = obj->trans.vz - ctx->unk_7024.unk_24[0].pos.vz;
             ApplyRotMatrix( v, out );
             TransMatrix( &ctx->unk_7024.unk_A4, out );
             SetTransMatrix( &ctx->unk_7024.unk_A4 );
@@ -1375,9 +1375,9 @@ void func_800787E0( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         RotMatrixYXZ( &rec->unk_4.rot, &m );
         ScaleMatrix( &m, &rec->unk_4.scale );
         TransMatrix( &m, &rec->unk_4.trans );
-        v->vx = rec->unk_4.trans.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-        v->vy = rec->unk_4.trans.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-        v->vz = rec->unk_4.trans.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+        v->vx = rec->unk_4.trans.vx - ctx->unk_7024.unk_24[0].pos.vx;
+        v->vy = rec->unk_4.trans.vy - ctx->unk_7024.unk_24[0].pos.vy;
+        v->vz = rec->unk_4.trans.vz - ctx->unk_7024.unk_24[0].pos.vz;
         ApplyRotMatrix( v, out );
         TransMatrix( &ctx->unk_7024.unk_A4, out );
         SetTransMatrix( &ctx->unk_7024.unk_A4 );
@@ -1492,9 +1492,9 @@ void func_80078B18( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             RotMatrixYXZ( &part->unk_4.rot, &m );
             ScaleMatrix( &m, &part->unk_4.scale );
             TransMatrix( &m, &part->unk_4.trans );
-            v->vx = part->unk_4.trans.vx - ctx->unk_7024.unk_24[0].unk_2C.vx;
-            v->vy = part->unk_4.trans.vy - ctx->unk_7024.unk_24[0].unk_2C.vy;
-            v->vz = part->unk_4.trans.vz - ctx->unk_7024.unk_24[0].unk_2C.vz;
+            v->vx = part->unk_4.trans.vx - ctx->unk_7024.unk_24[0].pos.vx;
+            v->vy = part->unk_4.trans.vy - ctx->unk_7024.unk_24[0].pos.vy;
+            v->vz = part->unk_4.trans.vz - ctx->unk_7024.unk_24[0].pos.vz;
             ApplyRotMatrix( v, out );
             TransMatrix( &ctx->unk_7024.unk_A4, out );
             SetTransMatrix( &ctx->unk_7024.unk_A4 );

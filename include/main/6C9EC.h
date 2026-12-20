@@ -79,7 +79,7 @@ void func_8007F1CC( s32 slot, s32 arg1 );
 s32  func_8007F298( s32 slot, s32 value, s32 dir );
 s32  func_8007F378( menuWindow_t *win, s32 slot, s32 dir );
 u8   func_8007F42C( UnkUnit_80071C48 *unit, u8 flags );
-void func_8007F4C0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkMove_8006C250 *move );
+void func_8007F4C0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, btlMove_t *move );
 void func_8007F588( UnkUnit_80071C48 *unit );
 void func_8007F5E0( UnkUnit_80071C48 *unit, s32 mode );
 void func_8007F710( UnkUnit_80071C48 *unit );
