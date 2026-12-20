@@ -900,7 +900,7 @@ s32 func_80074F0C( btlCtx_t *ctx )
         id = partyList.ids[i];
         unit = &ctx->groups.group[GROUP_PARTY].unit[id];
         if ( func_8006F804( ctx, 4, id ) && !func_800705D0( unit->stateBits, 5 ) ) {
-            levelsGained = func_800467C4( id, expShare );
+            levelsGained = Game_AddExp( id, expShare );
             if ( levelsGained != 0 ) {
                 func_8007D660( 11, 4, id, 0, 0, 3 );
                 ctx->step++;

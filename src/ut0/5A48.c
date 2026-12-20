@@ -786,7 +786,7 @@ void func_801B8430( void )
     s32 y;
 
     if ( D_801BF408[D_800D2C4A][D_800D2C40].unk_0 == 1 ) {
-        Menu_DrawText( (u8 *)D_80018198[D_801BF408[D_800D2C4A][D_800D2C40].unk_16], 0x180, 0x128,
+        Menu_DrawText( (u8 *)placeNames[D_801BF408[D_800D2C4A][D_800D2C40].unk_16], 0x180, 0x128,
                        17, 0, textColour | 0x300 );
         x = 0x140 + D_800D2C40 % 8 * 8;
         y = 0x180 + D_800D2C4A * 64 + D_800D2C40 / 8 * 32;

@@ -208,9 +208,30 @@ typedef struct {
     s16 sound;                  /* 7EDCC: a sound id in the low byte, -1 for none */
 } menuRing_t;
 
+// The characters, by id: the order of the names in charNames ("Rudy", "Jack", "Cecilia"; a
+// fourth, "Hanpan", has a name but no gameChar_t) and of the bits of itemDef_t.chars. Each one's
+// skill list in gameState and its skill name in skillNames ("ARMs", "Fast Draw", "Magic") follow
+// the same order (invented names, R7)
+#define CHAR_RUDY               0
+#define CHAR_JACK               1
+#define CHAR_CECILIA            2
+
+// The equipment slots of gameChar_t.equip (invented names, R7). An item fits slot s when its
+// itemDef_t.slots has EQUIP_BIT( s ): the weapons have 0x10 (EQUIP_WEAPON), the vests, coats
+// and robes 0x04, the bandannas, hats and ribbons 0x02, the Guardian runes ("Earth Rune" ..
+// "Hope Rune", ITEM_FIRST_RUNE..ITEM_LAST_RUNE) 0x01; 0x08 holds the rest (rings, gems, shields,
+// gloves, ...)
+#define EQUIP_WEAPON            0
+#define EQUIP_ACCESSORY         1
+#define EQUIP_ARMOR             2
+#define EQUIP_HEAD              3
+#define EQUIP_RUNE              4
+#define EQUIP_SLOTS             5
+#define EQUIP_BIT( slot )       ( 0x10 >> ( slot ) )
+
 // The 0x34-byte character records at gameState.chars, indexed by character id (0..2; type and
 // member names invented, R7). A party battle unit's unk_4 (btl_local.h) points at its
-// character's: 33EE8's func_80046EE0 passes its record to func_80046E1C, which finds the unit
+// character's: 33EE8's Game_Equip passes its record to func_80046E1C, which finds the unit
 // whose unk_4 it is
 typedef struct {
     u8      unk_0;
@@ -230,16 +251,17 @@ typedef struct {
     s16     unk_1A;
     s16     unk_1C;
     s16     unk_1E;
-    s32     exp;        // experience, at most 9999999 (func_800467C4); a level starts at its
-                        // unkLevel_t.unk_0
-    s16     equip[5];   // per equipment slot: entry id, < 0 for none. [0] negative:
-                        // func_800829C4 takes its second table (712B4); [1] an entry of
-                        // D_800139CC (func_800703AC); [4]: 8B14C tests 0xC5
+    s32     exp;        // experience, at most 9999999 (Game_AddExp); a level starts at its
+                        // charLevel_t.exp
+    s16     equip[EQUIP_SLOTS]; // per slot (EQUIP_*): item id, < 0 for none. [0] negative:
+                        // func_800829C4 takes its second table (712B4); [1]: its
+                        // itemDef_t.unk_20 goes to the battle unit (func_800703AC); [4] the
+                        // Guardian rune (8B14C, 858BC test ITEM_LIFE_RUNE ..)
     u8      unk_2E;     // 1..5, selects the 8ACEC handler
     u8      unk_2F[0x5];
 } gameChar_t;
 
-// Record passed to func_800A8950 (97C70) and func_800461DC (33EE8): nine s16 values from 0x0C,
+// Record passed to func_800A8950 (97C70) and Game_GetEquipStat (33EE8): nine s16 values from 0x0C,
 // five s16 slots from 0x24 (-1 empty). Its offsets are those of gameChar_t; whether it is one
 // is open
 typedef struct {
@@ -249,19 +271,25 @@ typedef struct {
     s16 unk_24[5];
 } UnkStruct_800A8950;
 
-// the per-character lists in the game state at gameState (placeholder names, R7)
-// 6-byte records (97C70: the ARM list; func_800AB91C..func_800AB9D0 read them)
+// the skill lists of the characters in the game state (invented names, R7)
+// Rudy's ARMs, gameState.arms: 6-byte records (97C70: the ARM shop; Game_GetArmAttack ..
+// Game_UpdateArmBullets read them)
 typedef struct {
-    u8      unk_0;          // id, indexes D_80015F2C; 0xFF = empty
-    u8      unk_1[3];       // level per stat, 0..7 (func_800AC2B0 raises them)
-    u16     unk_4;          // last value of func_800AB9D0 (func_800ABA18)
-} unkList0_t;
+    u8      id;             // ARM id, indexes armDefs and armNames; 0xFF = empty
+    u8      levels[3];      // upgrade level per stat, 0..7: attack, hit, bullets
+                            // (Game_GetArmAttack, Game_GetArmHit, Game_GetArmBullets;
+                            // Menu_ArmUpgradeInput raises them)
+    u16     bullets;        // the bullets left, refilled to Game_GetArmBullets
+                            // (Game_UpdateArmBullets; "Remaining bullets")
+} armSlot_t;
 
-// 2-byte records; every retail user reads both bytes with lbu (33EE8, 6C9EC, 712B4, 858BC, 8CCB8)
+// Jack's Fast Draws, gameState.fastDraws: 2-byte records; every retail user reads both bytes
+// with lbu (33EE8, 6C9EC, 712B4, 858BC, 8CCB8)
 typedef struct {
-    u8      unk_0;          // id: the low four bits are its kind (858BC); 0xFF = empty
-    u8      unk_1;          // cost, against the character's mp (func_80098B30)
-} unkList1_t;
+    u8      id;             // the low four bits are its kind, the fastDrawDefs record (858BC);
+                            // 0xFF = empty
+    u8      cost;           // cost, against the character's mp (func_80098B30); fastDrawDef_t.cost
+} fastDrawSlot_t;
 
 // The party: character id per slot (gameState.party, partyList, 7EDCC's D_800DD2D8). Copied
 // as one 12-byte object (func_80093E68, func_800906C8, func_8007E934), so a struct
@@ -542,11 +570,15 @@ typedef struct {
     gameChar_t          chars[3];       // per character id (= D_80133DEC)
     u8                  unk_B0[0x34];
     fldPlace_t          places[3];      // per character id (= D_80133EBC)
-    u8                  unk_174[0x100]; // per entry id, indexes D_80012B18 (= D_80133F4C)
-    u8                  unk_274[0x100]; // kept in step with unk_174 (= D_8013404C)
-    unkList0_t          unk_374[8];     // character 0
-    unkList1_t          unk_3A4[16];    // character 1
-    u8                  unk_3C4[64];    // character 2; entry ids, 0xFF = empty
+    u8                  items[0x100];   // the inventory: item id per slot, 0xFF = empty; the
+                                        // ids of itemDefs, itemNames and itemHelp
+                                        // (Game_FindItemSlot; = D_80133F4C)
+    u8                  itemCounts[0x100]; // how many of items[slot] (Game_CountItem;
+                                        // = D_8013404C)
+    armSlot_t           arms[8];        // CHAR_RUDY's ARMs
+    fastDrawSlot_t      fastDraws[16];  // CHAR_JACK's Fast Draws
+    u8                  spells[64];     // CHAR_CECILIA's spells: spell ids (spellDefs),
+                                        // 0xFF = empty (Game_KnowsSpell)
     s32                 gella;          // the money ("Gella"): 97C70 pays and charges it, capped
                                         // at 9999999
     fldPlace_t          *leader;        // the party leader's places record (= D_801341E0)
@@ -635,7 +667,7 @@ typedef struct {
                                     // stores a price, func_800ADF9C an item name and number);
                                     // [10], [11]
                                     // the two text lines func_8005403C draws at rows 3, 4; [13]
-                                    // a gameState.unk_174 entry (func_800588A4); [19] tested
+                                    // a gameState.items entry (func_800588A4); [19] tested
                                     // by func_80045F84
     s32             unk_50;         // the map programs read +0x50 and +0x54 as words
     s32             unk_54;         // (cdstg073, 084, 095, 125); cdstg073 tests unk_54 for 0
@@ -1098,7 +1130,7 @@ extern u8               D_8010E6C0[];       // filled by func_80098BBC (858BC)
 extern u8               D_80104E00[];       // count per D_8010E6C0 slot
 
 // a character's nine stats, two rows (row 1: with a candidate entry in place). 33EE8's
-// func_80046274 and 97C70's func_800A8950 fill them; 48D0C, 4A38C, 4E220 and 6C9EC read them
+// Game_CalcStats and 97C70's func_800A8950 fill them; 48D0C, 4A38C, 4E220 and 6C9EC read them
 // (.bss, owner open)
 extern s16              D_801064C0[2][9];
 

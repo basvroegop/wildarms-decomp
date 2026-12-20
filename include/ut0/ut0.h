@@ -42,7 +42,7 @@ typedef struct {
     u8                  unk_2;              // the play time: minutes
     u8                  unk_3;              // and hours (func_801B5A48)
     char                unk_4[0x12];        // the leader's name (printed with "%8s")
-    s16                 unk_16;             // the location's name, in D_80018198 (func_801B8430)
+    s16                 unk_16;             // the location's name, in placeNames (func_801B8430)
     s32                 unk_18[3];          // the party: a character per place, -1 for none
     u16                 unk_24[3];          // their levels, less one
     u8                  unk_2A[0x2];
@@ -101,9 +101,9 @@ typedef struct {
     unkCardSave_t       unk_220;            // the record the file list shows (D_801BF408)
     u_long              unk_250[20][0x20];  // the images of VRAM 0x380, 0x128 and 0x140, 4 x 16
     u_long              unk_C50[20][8];     // and their CLUTs
-    char                unk_ED0[4][17];     // D_80011ABC, the character names
-    char                unk_F14[0x580];     // the item names (D_80016524)
-    char                unk_1494[0x16];     // D_80015DD0[7]
+    char                unk_ED0[4][17];     // charNames, the character names
+    char                unk_F14[0x580];     // the item names (spellNames)
+    char                unk_1494[0x16];     // armNames[7]
     u8                  unk_14AA[0x2];
     u_long              unk_14AC[0x11F];    // gameState, the game state
     u_long              unk_1928[4];        // gameSettings, the settings

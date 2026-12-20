@@ -286,29 +286,29 @@ void func_80030058( void )
     gameState.leader = &game->places[gameState.party.ids[0]];
 
     for ( i = 0; i < 256; i++ ) {
-        game->unk_174[n] = i;
-        game->unk_274[n] = have[i];
+        game->items[n] = i;
+        game->itemCounts[n] = have[i];
         if ( have[i] ) {
             n++;
         }
     }
     for ( ; n < 256; n++ ) {
-        game->unk_174[n] = 0;
-        game->unk_274[n] = 0;
+        game->items[n] = 0;
+        game->itemCounts[n] = 0;
     }
     for ( i = 0; i < 8; i++ ) {
-        game->unk_374[i].unk_0 = list0[i];
-        game->unk_374[i].unk_1[0] = 0;
-        game->unk_374[i].unk_1[1] = 0;
-        game->unk_374[i].unk_1[2] = 0;
-        game->unk_374[i].unk_4 = D_80015F2C[game->unk_374[i].unk_0].unk_1;
+        game->arms[i].id = list0[i];
+        game->arms[i].levels[0] = 0;
+        game->arms[i].levels[1] = 0;
+        game->arms[i].levels[2] = 0;
+        game->arms[i].bullets = armDefs[game->arms[i].id].bullets;
     }
     for ( i = 0; i < 16; i++ ) {
-        game->unk_3A4[i].unk_0 = list1[i];
-        game->unk_3A4[i].unk_1 = D_80016460[list1[i] & 0xF].unk_1;
+        game->fastDraws[i].id = list1[i];
+        game->fastDraws[i].cost = fastDrawDefs[list1[i] & 0xF].cost;
     }
     for ( i = 0; i < 64; i++ ) {
-        game->unk_3C4[i] = list2[i];
+        game->spells[i] = list2[i];
     }
     for ( i = 0; i < 3; i++ ) {
         game->vehicles[i].placed = 0;
@@ -328,12 +328,12 @@ void func_80030058( void )
         ch->unk_1 = flags[i];
         ch->level = levels[i] - 1;
         for ( j = 0; j < levels[i]; j++ ) {
-            func_800465D8( i, j );
+            Game_RaiseLevelStats( i, j );
         }
         for ( j = 0; j < 5; j++ ) {
             ch->equip[j] = -1;
             if ( equip[i * 5 + j] != 0xFF ) {
-                func_80046EE0( ch, j, func_80046058( equip[i * 5 + j] ) );
+                Game_Equip( ch, j, Game_FindItemSlot( equip[i * 5 + j] ) );
             }
         }
         ch->unk_2E = 0;

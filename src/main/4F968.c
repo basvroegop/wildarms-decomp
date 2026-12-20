@@ -214,7 +214,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
                 Menu_DrawText( D_800D2718, 320, ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
                                textColour | 0x300 );
             } else {
-                Menu_DrawText( D_80018198[D_8010E6C0[PAGE_LIST_FIRST + i + win->top]], 320,
+                Menu_DrawText( placeNames[D_8010E6C0[PAGE_LIST_FIRST + i + win->top]], 320,
                                ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
                                textColour | 0x300 );
             }
@@ -351,7 +351,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                 } else {
                     color = D_800D255C;
                 }
-                Menu_DrawText( D_80018198[D_8010E6C0[PAGE_LIST_FIRST + win->cursor[0]]], 320,
+                Menu_DrawText( placeNames[D_8010E6C0[PAGE_LIST_FIRST + win->cursor[0]]], 320,
                                win->cursor[0] % D_800D2710 * 16 + 288, 17, 0, color | 0x300 );
             }
             break;
@@ -362,7 +362,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                     Menu_DrawText( D_800D2718, 320, ( i + win->top ) % D_800D2710 * 16 + 288, 17,
                                    0, textColour | 0x300 );
                 } else {
-                    Menu_DrawText( D_80018198[D_8010E6C0[PAGE_LIST_FIRST + i + win->top]], 320,
+                    Menu_DrawText( placeNames[D_8010E6C0[PAGE_LIST_FIRST + i + win->top]], 320,
                                    ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
                                    textColour | 0x300 );
                 }

@@ -188,7 +188,7 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
         id = partyList.ids[i];
         textSpacing.unk_0 = -8;
         ch = &gameState.chars[id];
-        Menu_Printf( 12, i * 21 + 7, func_80045FEC( ch ), 0, "%8s", D_80011ABC[id] );
+        Menu_Printf( 12, i * 21 + 7, func_80045FEC( ch ), 0, "%8s", charNames[id] );
         textSpacing.unk_0 = 6;
         Menu_Printf( 24, i * 21 + 20, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",
                      ch->hp );

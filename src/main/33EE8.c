@@ -564,7 +564,7 @@ void func_800458D0( s32 slot )
     s32 id;
 
     id = gameState.party.ids[slot];
-    Menu_DrawText( D_80011ABC[id], 0, 500, 12, 0, func_80045FEC( &gameState.chars[id] ) | 0x300 );
+    Menu_DrawText( charNames[id], 0, 500, 12, 0, func_80045FEC( &gameState.chars[id] ) | 0x300 );
 }
 
 /*
@@ -572,8 +572,8 @@ void func_800458D0( s32 slot )
 func_80045954
 
 Fills the list the item windows show with the list of the character in party slot: character
-0's eight unk_374 records, character 1's sixteen unk_3A4 records or character 2's 64 unk_3C4
-entries (counts from D_800173E4), then 0xFF up to 64; moves win's cursor and first row back
+0's eight arms records, character 1's sixteen fastDraws records or character 2's 64 spells
+entries (counts from spellDefs), then 0xFF up to 64; moves win's cursor and first row back
 into it. R36: an implicit-int definition that falls off its end (no return value)
 ================
 */
@@ -590,22 +590,22 @@ s32 func_80045954( menuWindow_t *win, s32 slot )
     switch ( gameState.party.ids[slot] ) {
     case 0:
         for ( i = 0; i < 8; i++ ) {
-            D_8010E6C0[i] = gameState.unk_374[i].unk_0;
-            D_80104E00[i] = gameState.unk_374[i].unk_4;
+            D_8010E6C0[i] = gameState.arms[i].id;
+            D_80104E00[i] = gameState.arms[i].bullets;
             D_800D2D5A++;
         }
         break;
     case 1:
         for ( i = 0; i < 16; i++ ) {
-            D_8010E6C0[i] = gameState.unk_3A4[i].unk_0;
-            D_80104E00[i] = gameState.unk_3A4[i].unk_1;
+            D_8010E6C0[i] = gameState.fastDraws[i].id;
+            D_80104E00[i] = gameState.fastDraws[i].cost;
             D_800D2D5A++;
         }
         break;
     case 2:
         for ( i = 0; i < 64; i++ ) {
-            D_8010E6C0[i] = gameState.unk_3C4[i];
-            D_80104E00[i] = D_800173E4[gameState.unk_3C4[i]].unk_1;
+            D_8010E6C0[i] = gameState.spells[i];
+            D_80104E00[i] = spellDefs[gameState.spells[i]].cost;
             D_800D2D5A++;
         }
         break;
@@ -626,7 +626,7 @@ s32 func_80045954( menuWindow_t *win, s32 slot )
 ================
 func_80045B58
 
-Copies the entry list gameState.unk_174 and its counts into the list the item windows show;
+Copies the entry list gameState.items and its counts into the list the item windows show;
 win is not read
 ================
 */
@@ -636,8 +636,8 @@ void func_80045B58( menuWindow_t *win )
 
     D_800D2D5A = 0;
     for ( i = 0; i < 0x100; i++ ) {
-        D_8010E6C0[i] = gameState.unk_174[i];
-        D_80104E00[i] = gameState.unk_274[i];
+        D_8010E6C0[i] = gameState.items[i];
+        D_80104E00[i] = gameState.itemCounts[i];
         D_800D2D5A++;
     }
 }
@@ -646,8 +646,8 @@ void func_80045B58( menuWindow_t *win )
 ================
 func_80045BC0
 
-Fills the list the item windows show with the entries of gameState.unk_174 that character ch
-can put in slot (func_80046178), plus one empty row, and moves win's cursor and first row
+Fills the list the item windows show with the entries of gameState.items that character ch
+can put in slot (Game_CanEquip), plus one empty row, and moves win's cursor and first row
 back into it
 ================
 */
@@ -657,9 +657,9 @@ void func_80045BC0( menuWindow_t *win, s32 ch, s32 slot )
 
     D_800D2D5A = 0;
     for ( i = 0; i < 0x100; i++ ) {
-        if ( gameState.unk_274[i] != 0 && func_80046178( ch, slot, i ) ) {
+        if ( gameState.itemCounts[i] != 0 && Game_CanEquip( ch, slot, i ) ) {
             D_8010E6C0[D_800D2D5A] = i;
-            D_80104E00[D_800D2D5A] = gameState.unk_274[i];
+            D_80104E00[D_800D2D5A] = gameState.itemCounts[i];
             D_800D2D5A++;
         }
     }
@@ -681,7 +681,7 @@ void func_80045BC0( menuWindow_t *win, s32 ch, s32 slot )
 ================
 func_80045D3C
 
-Copies the entries of gameState.unk_174 that are held (count not 0) and their counts into the
+Copies the entries of gameState.items that are held (count not 0) and their counts into the
 list the item windows show
 ================
 */
@@ -691,9 +691,9 @@ void func_80045D3C( void )
 
     D_800D2D5A = 0;
     for ( i = 0; i < 0x100; i++ ) {
-        if ( gameState.unk_274[i] != 0 ) {
-            D_8010E6C0[D_800D2D5A] = gameState.unk_174[i];
-            D_80104E00[D_800D2D5A] = gameState.unk_274[i];
+        if ( gameState.itemCounts[i] != 0 ) {
+            D_8010E6C0[D_800D2D5A] = gameState.items[i];
+            D_80104E00[D_800D2D5A] = gameState.itemCounts[i];
             D_800D2D5A++;
         }
     }
@@ -703,7 +703,7 @@ void func_80045D3C( void )
 ================
 func_80045DC8
 
-Copies the item windows' list back into gameState.unk_174 and its counts, clearing the counts
+Copies the item windows' list back into gameState.items and its counts, clearing the counts
 past its end
 ================
 */
@@ -712,23 +712,23 @@ void func_80045DC8( void )
     s32 i;
 
     for ( i = 0; i < D_800D2D5A; i++ ) {
-        gameState.unk_174[i] = D_8010E6C0[i];
-        gameState.unk_274[i] = D_80104E00[i];
+        gameState.items[i] = D_8010E6C0[i];
+        gameState.itemCounts[i] = D_80104E00[i];
     }
     for ( i = D_800D2D5A; i < 0x100; i++ ) {
-        gameState.unk_274[i] = 0;
+        gameState.itemCounts[i] = 0;
         D_80104E00[i] = 0;
     }
 }
 
 /*
 ================
-func_80045E74
+Menu_SortItems
 
 Sorts the item windows' list (and its counts) by the entries' unk_1F
 ================
 */
-void func_80045E74( void )
+void Menu_SortItems( void )
 {
     s32 i;
     s32 j;
@@ -741,7 +741,7 @@ void func_80045E74( void )
         for ( j = i + 1; j < D_800D2D5A; j++ ) {
             a = D_8010E6C0[i];
             b = D_8010E6C0[j];
-            if ( D_800139CC[a].unk_1F > D_800139CC[b].unk_1F ) {
+            if ( itemDefs[a].sortKey > itemDefs[b].sortKey ) {
                 D_8010E6C0[i] = b;
                 D_8010E6C0[j] = a;
                 n = D_80104E00[i];
@@ -825,23 +825,23 @@ s32 func_8004600C( s32 value, s32 max )
 
 /*
 ================
-func_80046058
+Game_FindItemSlot
 
-The slot of entry id in gameState.unk_174, or the first free one (-1 for none)
+The slot of entry id in gameState.items, or the first free one (-1 for none)
 ================
 */
-s32 func_80046058( s32 id )
+s32 Game_FindItemSlot( s32 id )
 {
     s32 slot;
     s32 i;
     s32 free;
 
     for ( i = 0, free = -1; i < 0x100; i++ ) {
-        if ( gameState.unk_274[i] == 0 ) {
+        if ( gameState.itemCounts[i] == 0 ) {
             if ( free < 0 ) {
                 free = i;
             }
-        } else if ( id == gameState.unk_174[i] ) {
+        } else if ( id == gameState.items[i] ) {
             slot = i;
             break;
         }
@@ -854,20 +854,20 @@ s32 func_80046058( s32 id )
 
 /*
 ================
-func_800460CC
+Game_CountItem
 
-How many of entry id the list gameState.unk_174 holds (its unk_274), 0 when none
+How many of entry id the list gameState.items holds (its itemCounts), 0 when none
 ================
 */
-s32 func_800460CC( s32 id )
+s32 Game_CountItem( s32 id )
 {
     s32 n;
     s32 i;
 
     n = 0;
     for ( i = 0; i < 0x100; i++ ) {
-        if ( gameState.unk_274[i] != 0 && id == gameState.unk_174[i] ) {
-            n = gameState.unk_274[i];
+        if ( gameState.itemCounts[i] != 0 && id == gameState.items[i] ) {
+            n = gameState.itemCounts[i];
             break;
         }
     }
@@ -876,12 +876,12 @@ s32 func_800460CC( s32 id )
 
 /*
 ================
-func_80046124
+Game_CountEquipped
 
 How many equipment slots of the three characters hold entry id
 ================
 */
-s32 func_80046124( s32 id )
+s32 Game_CountEquipped( s32 id )
 {
     s32 n;
     s32 i;
@@ -900,43 +900,43 @@ s32 func_80046124( s32 id )
 
 /*
 ================
-func_80046178
+Game_CanEquip
 
-Whether the entry in list slot i of gameState.unk_174 is for character ch (its unk_0_0 bit)
+Whether the entry in list slot i of gameState.items is for character ch (its unk_0_0 bit)
 and slot slot (unk_1 bit 4 - slot)
 ================
 */
-s32 func_80046178( s32 ch, s32 slot, s32 i )
+s32 Game_CanEquip( s32 ch, s32 slot, s32 i )
 {
     s32 id;
     s32 result;
 
-    id = gameState.unk_174[i];
+    id = gameState.items[i];
     result = 0;
-    if ( ( D_800139CC[id].unk_0_0 >> ch ) & 1 ) {
-        result = ( D_800139CC[id].unk_1 & ( 0x10 >> slot ) ) != 0;
+    if ( ( itemDefs[id].chars >> ch ) & 1 ) {
+        result = ( itemDefs[id].slots & EQUIP_BIT( slot ) ) != 0;
     }
     return result;
 }
 
 /*
 ================
-func_800461DC
+Game_GetEquipStat
 
 Stat i that entry id adds to rec: its unk_8[i], or with unk_1 bit 0 set that percentage of
 rec's own stat (at least 1; 0 when the percentage is 0)
 ================
 */
-s32 func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id )
+s32 Game_GetEquipStat( UnkStruct_800A8950 *rec, s32 i, s32 id )
 {
-    UnkStruct_800139CC *e;
+    itemDef_t *e;
     s32 n;
     s32 result;
 
-    e = &D_800139CC[id];
-    if ( e->unk_1 & 1 ) {
-        if ( e->unk_8[i] != 0 ) {
-            n = rec->unk_C[i] * e->unk_8[i] / 100;
+    e = &itemDefs[id];
+    if ( e->slots & EQUIP_BIT( EQUIP_RUNE ) ) {
+        if ( e->stats[i] != 0 ) {
+            n = rec->unk_C[i] * e->stats[i] / 100;
             result = 1;
             if ( n != 0 ) {
                 result = n;
@@ -945,14 +945,14 @@ s32 func_800461DC( UnkStruct_800A8950 *rec, s32 i, s32 id )
             result = 0;
         }
     } else {
-        result = e->unk_8[i];
+        result = e->stats[i];
     }
     return result;
 }
 
 /*
 ================
-func_80046274
+Game_CalcStats
 
 Sums ch's nine stats with what its equipment adds into D_801064C0: row 0 as equipped, row 1
 with the list entry of item window slot list in equipment slot slot (none when its count is
@@ -960,13 +960,13 @@ with the list entry of item window slot list in equipment slot slot (none when i
 the others below 1000. The twin of 97C70's func_800A8950
 ================
 */
-void func_80046274( gameChar_t *ch, s32 slot, s32 list )
+void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list )
 {
     s32 i;
     s32 j;
     s32 k;
 
-    // ch is read as the UnkStruct_800A8950 func_800461DC takes: the same offsets, and whether
+    // ch is read as the UnkStruct_800A8950 Game_GetEquipStat takes: the same offsets, and whether
     // they are one type is the open R1 question of game_state.h
     for ( i = 0; i < 9; i++ ) {
         D_801064C0[0][i] = D_801064C0[1][i] = 0;
@@ -974,15 +974,15 @@ void func_80046274( gameChar_t *ch, s32 slot, s32 list )
     for ( j = 0; j < 5; j++ ) {
         for ( i = 0; i < 9; i++ ) {
             if ( ch->equip[j] >= 0 ) {
-                D_801064C0[0][i] += func_800461DC( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
+                D_801064C0[0][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
             }
             if ( slot == j ) {
                 if ( D_80104E00[list] ) {
-                    D_801064C0[1][i] += func_800461DC( (UnkStruct_800A8950 *)ch, i,
-                                                       gameState.unk_174[D_8010E6C0[list]] );
+                    D_801064C0[1][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i,
+                                                       gameState.items[D_8010E6C0[list]] );
                 }
             } else if ( ch->equip[j] >= 0 ) {
-                D_801064C0[1][i] += func_800461DC( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
+                D_801064C0[1][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
             }
         }
     }
@@ -1034,25 +1034,25 @@ void func_80046274( gameChar_t *ch, s32 slot, s32 list )
 
 /*
 ================
-func_800465D8
+Game_RaiseLevelStats
 
 Raises character id's stats by its level record: unk_4..unk_12 grow by the record's fields,
 unk_14..unk_1A follow from them (unk_C, half of unk_E and unk_10, a tenth of unk_12), and
 unk_1C moves by a random step of D_800C7F6C, kept within 0..4
 ================
 */
-void func_800465D8( s32 id, s32 level )
+void Game_RaiseLevelStats( s32 id, s32 level )
 {
     gameChar_t *ch;
-    unkLevel_t *levels;
+    charLevel_t *levels;
     s32 row;
 
     ch = &gameState.chars[id];
-    levels = D_800187A4[id];
-    ch->hp += levels[level].unk_4_0;
-    ch->maxHp += levels[level].unk_4_0;
-    ch->mp += levels[level].unk_4_8;
-    ch->maxMp += levels[level].unk_4_8;
+    levels = charLevels[id];
+    ch->hp += levels[level].hp;
+    ch->maxHp += levels[level].hp;
+    ch->mp += levels[level].mp;
+    ch->maxMp += levels[level].mp;
     ch->unk_C += levels[level].unk_4_16;
     ch->unk_E += levels[level].unk_4_20;
     ch->unk_10 += levels[level].unk_4_24;
@@ -1073,17 +1073,17 @@ void func_800465D8( s32 id, s32 level )
 
 /*
 ================
-func_800467C4
+Game_AddExp
 
 Adds exp to character id's exp (at most 9999999) and raises its level while it reaches the
-next level's unk_0, up to D_800D2D50 (func_800641E0 sound 5, func_800465D8 each); then
+next level's unk_0, up to D_800D2D50 (func_800641E0 sound 5, Game_RaiseLevelStats each); then
 recomputes its stats for the entry in its slot 1. How many levels it gained
 ================
 */
-s32 func_800467C4( s32 id, s32 exp )
+s32 Game_AddExp( s32 id, s32 exp )
 {
     gameChar_t *ch;
-    unkLevel_t *levels;
+    charLevel_t *levels;
     s32 n;
 
     ch = &gameState.chars[id];
@@ -1092,16 +1092,16 @@ s32 func_800467C4( s32 id, s32 exp )
     if ( ch->exp > 9999999 ) {
         ch->exp = 9999999;
     }
-    levels = D_800187A4[id];
-    while ( ch->level < D_800D2D50 && ch->exp >= levels[ch->level + 1].unk_0 ) {
+    levels = charLevels[id];
+    while ( ch->level < D_800D2D50 && ch->exp >= levels[ch->level + 1].exp ) {
         func_800641E0( 5 );
         n++;
         ch->level++;
-        func_800465D8( id, ch->level );
+        Game_RaiseLevelStats( id, ch->level );
     }
-    if ( ch->equip[1] >= 0 ) {
-        func_80046CE8( ch, ch->equip[1], 0 );
-        func_80046BFC( ch, ch->equip[1] );
+    if ( ch->equip[EQUIP_ACCESSORY] >= 0 ) {
+        Game_CalcMaxHpMp( ch, ch->equip[EQUIP_ACCESSORY], 0 );
+        func_80046BFC( ch, ch->equip[EQUIP_ACCESSORY] );
     }
     return n;
 }
@@ -1126,7 +1126,7 @@ func_80046908
 Per frame of walking: adds the player's step to the distance D_800D2628, D_800D262A; each 32 of
 it is a step (D_800D262C counts four). Each step a party member may lose its flags 8 (1 in 8)
 and 0x10 (1 in 16), gains 1 of unk_4 up to unk_6 or, each fourth step, of unk_8 up to unk_A by
-its equipment (D_800139CC flags), and with flag 0x80 loses D_80011AB0[0] of unk_4 (to 1) with
+its equipment (itemDefs flags), and with flag 0x80 loses D_80011AB0[0] of unk_4 (to 1) with
 a screen flash
 ================
 */
@@ -1159,11 +1159,11 @@ void func_80046908( void )
                         if ( ( ch->unk_1 & 0x10 ) && !( rand() & 0xF ) ) {
                             ch->unk_1 &= ~0x10;
                         }
-                        if ( ( D_800139CC[ch->equip[1]].unk_20[1] & 0x40 )
+                        if ( ( itemDefs[ch->equip[EQUIP_ACCESSORY]].unk_20[1] & 0x40 )
                              && ch->hp < ch->maxHp ) {
                             ch->hp++;
                         }
-                        if ( ( D_800139CC[ch->equip[1]].unk_20[2] & 0x80 ) && D_800D262C >= 4
+                        if ( ( itemDefs[ch->equip[EQUIP_ACCESSORY]].unk_20[2] & 0x80 ) && D_800D262C >= 4
                              && ch->mp < ch->maxMp ) {
                             ch->mp++;
                         }
@@ -1197,10 +1197,10 @@ at most 9999
 */
 void func_80046BFC( gameChar_t *ch, s32 id )
 {
-    UnkStruct_800139CC *e;
+    itemDef_t *e;
     u8 flags;
 
-    e = &D_800139CC[id];
+    e = &itemDefs[id];
     flags = e->unk_20[2];
     if ( flags & 0x60 ) {
         ch->maxHp += ch->maxHp * e->unk_1C.byte[0] / 100;
@@ -1218,27 +1218,27 @@ void func_80046BFC( gameChar_t *ch, s32 id )
 
 /*
 ================
-func_80046CE8
+Game_CalcMaxHpMp
 
 Recomputes ch's maxHp (unk_20[2] flags 0x60 of entry id) and maxMp (flags 0x18) from its level
 records up to its level; with clamp, hp and mp are cut down to them. Each column is
 walked with a byte pointer from the member's address, stepping one record at a time
 ================
 */
-void func_80046CE8( gameChar_t *ch, s32 id, s32 clamp )
+void Game_CalcMaxHpMp( gameChar_t *ch, s32 id, s32 clamp )
 {
     u8 flags;
-    unkLevel_t *levels;
+    charLevel_t *levels;
     s16 *stat;
     u8 *gain;
     s32 i;
 
-    levels = D_800187A4[ch - gameState.chars];
-    flags = D_800139CC[id].unk_20[2];
+    levels = charLevels[ch - gameState.chars];
+    flags = itemDefs[id].unk_20[2];
     if ( flags & 0x60 ) {
         stat = &ch->hp;
         ch->maxHp = 0;
-        for ( gain = &levels->unk_4_0, i = 0; i <= ch->level; i++, gain += sizeof( unkLevel_t ) ) {
+        for ( gain = &levels->hp, i = 0; i <= ch->level; i++, gain += sizeof( charLevel_t ) ) {
             stat[1] += *gain;
         }
         if ( clamp && stat[1] < stat[0] ) {
@@ -1248,7 +1248,7 @@ void func_80046CE8( gameChar_t *ch, s32 id, s32 clamp )
     if ( flags & 0x18 ) {
         stat = &ch->mp;
         ch->maxMp = 0;
-        for ( gain = &levels->unk_4_8, i = 0; i <= ch->level; i++, gain += sizeof( unkLevel_t ) ) {
+        for ( gain = &levels->mp, i = 0; i <= ch->level; i++, gain += sizeof( charLevel_t ) ) {
             stat[1] += *gain;
         }
         if ( clamp && stat[1] < stat[0] ) {
@@ -1288,31 +1288,31 @@ void func_80046E1C( gameChar_t *ch )
 
 /*
 ================
-func_80046EE0
+Game_Equip
 
-Equips ch's slot from list slot list (gameState.unk_174/unk_274; -1 or an empty list slot
+Equips ch's slot from list slot list (gameState.items/itemCounts; -1 or an empty list slot
 empties it): what the slot held goes back to the list first. Slot 1 recomputes the stats and
 updates the battle unit
 ================
 */
-void func_80046EE0( gameChar_t *ch, s32 slot, s32 list )
+void Game_Equip( gameChar_t *ch, s32 slot, s32 list )
 {
     s32 i;
 
     if ( ch->equip[slot] >= 0 ) {
-        i = func_80046058( ch->equip[slot] );
-        gameState.unk_174[i] = ch->equip[slot];
-        gameState.unk_274[i]++;
+        i = Game_FindItemSlot( ch->equip[slot] );
+        gameState.items[i] = ch->equip[slot];
+        gameState.itemCounts[i]++;
         if ( slot == 1 ) {
-            func_80046CE8( ch, gameState.unk_174[i], 1 );
+            Game_CalcMaxHpMp( ch, gameState.items[i], 1 );
             func_80046E1C( ch );
         }
     }
-    if ( list >= 0 && gameState.unk_274[list] != 0 ) {
-        ch->equip[slot] = gameState.unk_174[list];
-        gameState.unk_274[list]--;
+    if ( list >= 0 && gameState.itemCounts[list] != 0 ) {
+        ch->equip[slot] = gameState.items[list];
+        gameState.itemCounts[list]--;
         if ( slot == 1 ) {
-            func_80046BFC( ch, gameState.unk_174[list] );
+            func_80046BFC( ch, gameState.items[list] );
             func_80046E1C( ch );
         }
     } else {
@@ -1322,28 +1322,28 @@ void func_80046EE0( gameChar_t *ch, s32 slot, s32 list )
 
 /*
 ================
-func_8004702C
+Game_GetItemDef
 
-The D_800139CC record of id
+The itemDefs record of id
 ================
 */
-UnkStruct_800139CC *func_8004702C( s32 id )
+itemDef_t *Game_GetItemDef( s32 id )
 {
-    return &D_800139CC[id];
+    return &itemDefs[id];
 }
 
 /*
 ================
 func_80047048
 
-Flag bit 1 (bit 2 when D_800D2C50 bit 30 is clear) of entry id's D_800139CC record
+Flag bit 1 (bit 2 when D_800D2C50 bit 30 is clear) of entry id's itemDefs record
 ================
 */
 s32 func_80047048( s32 id )
 {
     u32 flags;
 
-    flags = func_8004702C( id )->unk_2.half >> 1;
+    flags = Game_GetItemDef( id )->unk_2.half >> 1;
     if ( D_800D2C50 & 0x40000000 ) {
         return flags & 1;
     }
@@ -1354,12 +1354,12 @@ s32 func_80047048( s32 id )
 ================
 func_80047090
 
-The 5-bit field at bit 3 of entry id's D_800139CC flags
+The 5-bit field at bit 3 of entry id's itemDefs flags
 ================
 */
 s32 func_80047090( s32 id )
 {
-    return ( func_8004702C( id )->unk_2.half >> 3 ) & 0x1F;
+    return ( Game_GetItemDef( id )->unk_2.half >> 3 ) & 0x1F;
 }
 
 /*
@@ -1370,10 +1370,10 @@ Takes one of the current list slot (menuState->unk_C) when rec's flag bit 0 is s
 how many are left
 ================
 */
-s32 func_800470BC( UnkStruct_800139CC *rec )
+s32 func_800470BC( itemDef_t *rec )
 {
-    gameState.unk_274[menuState->unk_C] -= rec->unk_2.half & 1;
-    return gameState.unk_274[menuState->unk_C];
+    gameState.itemCounts[menuState->unk_C] -= rec->unk_2.half & 1;
+    return gameState.itemCounts[menuState->unk_C];
 }
 
 /*
@@ -1392,7 +1392,7 @@ redone; 0 when nothing changed. oldHp/oldMp: invented names (guess: unk_4/unk_8 
 s32 func_80047114( s32 id, s32 mode, s32 target )
 {
     btlCtx_t *ctx;
-    UnkStruct_800139CC *e;
+    itemDef_t *e;
     btlUnit_t *unit;
     gameChar_t *ch;
     s32 result;
@@ -1404,7 +1404,7 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
     s32 i;
 
     ctx = btlCtx;
-    e = func_8004702C( id );
+    e = Game_GetItemDef( id );
     first = target;
     if ( first < 0 ) {
         first = 0;
@@ -1424,12 +1424,12 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
                 unit->stateBits[1] &= e->unk_4;
             }
             oldHp = unit->chr->hp;
-            if ( e->unk_8[0] != 0 ) {
-                if ( e->unk_8[0] == 0xFFFF ) {
+            if ( e->stats[0] != 0 ) {
+                if ( e->stats[0] == 0xFFFF ) {
                     n = unit->stats[1] * 3;
                     func_80070670( unit, unit->stateBits, 9 );
                 } else {
-                    n = e->unk_8[0];
+                    n = e->stats[0];
                 }
                 if ( func_800705D0( unit->stateBits, 9 ) ) {
                     n = 0;
@@ -1445,8 +1445,8 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
                 func_8007DDBC( 5, 4, i );
             }
             oldMp = unit->chr->mp;
-            if ( e->unk_8[1] != 0 ) {
-                n = e->unk_8[1];
+            if ( e->stats[1] != 0 ) {
+                n = e->stats[1];
                 if ( func_800705D0( unit->stateBits, 9 ) ) {
                     n = 0;
                 }
@@ -1454,7 +1454,7 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
                     unit->chr->mp = unit->chr->maxMp;
                 }
                 func_80070160( unit );
-                if ( e->unk_8[0] == 0 ) {
+                if ( e->stats[0] == 0 ) {
                     ctx->party->unit[i].unk_154 = unit->chr->mp - oldMp;
                     func_8007DDBC( 5, 4, i );
                 }
@@ -1472,15 +1472,15 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
             if ( ( id == 0 || id == 1 || id == 2 ) && ( ch->unk_1 & 0x40 ) ) {
                 continue;
             }
-            if ( e->unk_8[0] != 0 && ch->hp < ch->maxHp ) {
-                ch->hp += e->unk_8[0];
+            if ( e->stats[0] != 0 && ch->hp < ch->maxHp ) {
+                ch->hp += e->stats[0];
                 result = 1;
                 if ( ch->hp > ch->maxHp ) {
                     ch->hp = ch->maxHp;
                 }
             }
-            if ( e->unk_8[1] != 0 && ch->mp < ch->maxMp ) {
-                ch->mp += e->unk_8[1];
+            if ( e->stats[1] != 0 && ch->mp < ch->maxMp ) {
+                ch->mp += e->stats[1];
                 result = 1;
                 if ( ch->mp > ch->maxMp ) {
                     ch->mp = ch->maxMp;
@@ -1509,20 +1509,20 @@ then (2 once none are left). 0 when unk_1C was already full
 s32 func_800475B8( s32 id, s32 mode, s32 target )
 {
     gameChar_t *ch;
-    UnkStruct_800139CC *rec;
+    itemDef_t *rec;
     s32 result;
 
     ch = &gameState.chars[target];
-    rec = func_8004702C( id );
-    ch->unk_C += rec->unk_8[0];
-    ch->unk_E += rec->unk_8[1];
-    ch->unk_10 += rec->unk_8[2];
-    ch->unk_12 += rec->unk_8[3];
+    rec = Game_GetItemDef( id );
+    ch->unk_C += rec->stats[0];
+    ch->unk_E += rec->stats[1];
+    ch->unk_10 += rec->stats[2];
+    ch->unk_12 += rec->stats[3];
     ch->unk_14 = ch->unk_C;
     ch->unk_16 = ch->unk_E / 2;
     ch->unk_18 = ch->unk_10 / 2;
     ch->unk_1A = ch->unk_12 / 10;
-    ch->unk_1C += rec->unk_8[8];
+    ch->unk_1C += rec->stats[8];
     result = 1;
     if ( ch->unk_1C > 4 ) {
         ch->unk_1C = 4;
@@ -1541,21 +1541,21 @@ s32 func_800475B8( s32 id, s32 mode, s32 target )
 ================
 func_80047718
 
-D_800C7F9C handler: func_800ABA18 for the menu's choice (unk_E[0], or unk_1A[0] when
+D_800C7F9C handler: Game_UpdateArmBullets for the menu's choice (unk_E[0], or unk_1A[0] when
 D_800D2C50 bit 30 is clear); when that succeeds, uses up the entry and returns 2 once none are
 left
 ================
 */
 s32 func_80047718( s32 id, s32 mode, s32 target )
 {
-    UnkStruct_800139CC *rec;
+    itemDef_t *rec;
     s32 result;
 
-    rec = func_8004702C( id );
+    rec = Game_GetItemDef( id );
     if ( D_800D2C50 & 0x40000000 ) {
-        result = func_800ABA18( menuState->unk_E[0] );
+        result = Game_UpdateArmBullets( menuState->unk_E[0] );
     } else {
-        result = func_800ABA18( menuState->unk_1A[0] );
+        result = Game_UpdateArmBullets( menuState->unk_1A[0] );
     }
     if ( result != 0 && func_800470BC( rec ) == 0 ) {
         result = 2;
@@ -1574,21 +1574,21 @@ left; then uses up the entry, 2 once none are left. 0 when nothing was taken
 */
 s32 func_800477B4( s32 id, s32 mode, s32 target )
 {
-    UnkStruct_800139CC *rec;
-    unkList1_t *e;
+    itemDef_t *rec;
+    fastDrawSlot_t *e;
     s32 slot;
     s32 result;
 
-    rec = func_8004702C( id );
+    rec = Game_GetItemDef( id );
     if ( D_800D2C50 & 0x40000000 ) {
         slot = menuState->unk_E[1];
     } else {
         slot = menuState->unk_1A[1];
     }
-    e = &gameState.unk_3A4[slot & 0xF];
+    e = &gameState.fastDraws[slot & 0xF];
     result = 0;
-    if ( e->unk_1 > 1 ) {
-        e->unk_1--;
+    if ( e->cost > 1 ) {
+        e->cost--;
         result = 1;
     }
     if ( result != 0 && func_800470BC( rec ) == 0 ) {
@@ -1709,10 +1709,10 @@ are left
 */
 s32 func_80047B24( s32 id, s32 arg1, s32 arg2 )
 {
-    UnkStruct_800139CC *rec;
+    itemDef_t *rec;
     s32 result;
 
-    rec = func_8004702C( id );
+    rec = Game_GetItemDef( id );
     result = 1;
     func_80070600( NULL, btlCtx->states.bits, 6 );
     if ( func_800470BC( rec ) == 0 ) {
@@ -1732,11 +1732,11 @@ else effect 0x25; uses up the entry; how many are left
 */
 s32 func_80047B88( s32 id, s32 mode, s32 target )
 {
-    UnkStruct_800139CC *rec;
+    itemDef_t *rec;
     btlCtx_t *ctx;
     btlUnit_t *unit;
 
-    rec = func_8004702C( id );
+    rec = Game_GetItemDef( id );
     ctx = btlCtx;
     unit = &ctx->party->unit[ctx->slot];
     if ( unit->unk_F9 == 1 && unit->slot == 2 ) {
@@ -1756,7 +1756,7 @@ s32 func_80047B88( s32 id, s32 mode, s32 target )
 func_80047C88
 
 D_800C7F9C handler: when the battle's current party unit has unk_F9 1 and unk_0 2, clears its
-state bit 0 and runs func_8007FA2C( 1 ). Looks entry id up first (func_8004702C) and drops it
+state bit 0 and runs func_8007FA2C( 1 ). Looks entry id up first (Game_GetItemDef) and drops it
 ================
 */
 s32 func_80047C88( s32 id )
@@ -1764,7 +1764,7 @@ s32 func_80047C88( s32 id )
     btlCtx_t *ctx;
     btlUnit_t *unit;
 
-    func_8004702C( id );
+    Game_GetItemDef( id );
     ctx = btlCtx;
     unit = &ctx->party->unit[ctx->slot];
     if ( unit->unk_F9 == 1 && unit->slot == 2 ) {
@@ -1783,9 +1783,9 @@ D_800C7F9C handler: starts func_8007D660 effect 0x25 and uses up the entry; how 
 */
 s32 func_80047D0C( s32 id, s32 mode, s32 target )
 {
-    UnkStruct_800139CC *rec;
+    itemDef_t *rec;
 
-    rec = func_8004702C( id );
+    rec = Game_GetItemDef( id );
     func_8007D660( 0x25, 0, 0, 0, 0, 0 );
     return func_800470BC( rec );
 }
@@ -1804,7 +1804,7 @@ s32 func_80047D58( void )
     s32 id;
     s32 target;
 
-    if ( gameState.unk_274[menuState->unk_C] == 0 ) {
+    if ( gameState.itemCounts[menuState->unk_C] == 0 ) {
         return 0;
     }
     id = menuState->unk_8;
@@ -1865,28 +1865,28 @@ s32 func_80047E08( btlCtx_t *ctx, btlUnit_t *unit )
 
 /*
 ================
-func_80047EE4
+Game_GetSpellDef
 
-The D_800173E4 entry of id
+The spellDefs entry of id
 ================
 */
-UnkEntry_800173E4 *func_80047EE4( s32 id )
+spellDef_t *Game_GetSpellDef( s32 id )
 {
-    return &D_800173E4[id];
+    return &spellDefs[id];
 }
 
 /*
 ================
 func_80047F00
 
-Bit 0 (bit 1 when D_800D2C50 bit 30 is clear) of the D_800173E4 entry of id
+Bit 0 (bit 1 when D_800D2C50 bit 30 is clear) of the spellDefs entry of id
 ================
 */
 s32 func_80047F00( s32 id )
 {
     u32 flags;
 
-    flags = func_80047EE4( id )->unk_6_0;
+    flags = Game_GetSpellDef( id )->unk_6_0;
     if ( !( D_800D2C50 & 0x40000000 ) ) {
         return flags & 2;
     }
@@ -1897,19 +1897,19 @@ s32 func_80047F00( s32 id )
 ================
 func_80047F48
 
-The 5-bit field at bit 2 of the D_800173E4 entry of id
+The 5-bit field at bit 2 of the spellDefs entry of id
 ================
 */
 s32 func_80047F48( s32 id )
 {
-    return func_80047EE4( id )->unk_6_2;
+    return Game_GetSpellDef( id )->unk_6_2;
 }
 
 /*
 ================
 func_80047F74
 
-1 when character 2 can pay the cost of the D_800173E4 entry of id from its unk_8 (never while
+1 when character 2 can pay the cost of the spellDefs entry of id from its unk_8 (never while
 its flags 0x30 are set)
 ================
 */
@@ -1919,7 +1919,7 @@ s32 func_80047F74( s32 id )
 
     ok = 0;
     if ( !( gameState.chars[2].unk_1 & 0x30 ) ) {
-        ok = gameState.chars[2].mp - func_80047EE4( id )->unk_1 >= 0;
+        ok = gameState.chars[2].mp - Game_GetSpellDef( id )->cost >= 0;
     }
     return ok;
 }
@@ -1932,10 +1932,10 @@ Takes the cost of entry e (its unk_1) from character 2's unk_8; 1 while enough i
 another
 ================
 */
-s32 func_80047FC4( UnkEntry_800173E4 *e )
+s32 func_80047FC4( spellDef_t *e )
 {
-    gameState.chars[2].mp -= e->unk_1;
-    return gameState.chars[2].mp - e->unk_1 >= 0;
+    gameState.chars[2].mp -= e->cost;
+    return gameState.chars[2].mp - e->cost >= 0;
 }
 
 /*
@@ -1991,7 +1991,7 @@ US keeps 8 unread frame bytes (artefact; EU 0). Open
 */
 s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     btlCtx_t *ctx;
     btlUnit_t *actor;
     gameChar_t *ch;
@@ -2001,7 +2001,7 @@ s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     s32 i;
 
     first = slot;
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     if ( first < 0 ) {
         first = 0;
     }
@@ -2009,9 +2009,9 @@ s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     result = 0;
     if ( D_800D2C50 & 0x40000000 ) {
         if ( unit->chr != NULL ) {
-            unit->chr->unk_1 &= e->unk_7;
+            unit->chr->unk_1 &= e->mask;
         }
-        unit->stateBits[0] &= e->unk_7;
+        unit->stateBits[0] &= e->mask;
         unit->stateBits[1] &= e->unk_8[2];
         ctx = btlCtx;
         actor = &ctx->groups.group[ctx->group].unit[ctx->slot];
@@ -2038,17 +2038,17 @@ s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         }
         result = 1;
     } else {
-        func_80046274( &gameState.chars[2], -1, -1 );
+        Game_CalcStats( &gameState.chars[2], -1, -1 );
         for ( i = first; i < end; i++ ) {
             ch = &gameState.chars[i];
-            if ( ch->unk_1 & ~e->unk_7 ) {
-                ch->unk_1 &= e->unk_7;
+            if ( ch->unk_1 & ~e->mask ) {
+                ch->unk_1 &= e->mask;
                 result = 1;
             }
             if ( ( id == 5 || id == 0x25 || id == 0x26 || id == 0x57 ) && ( ch->unk_1 & 0x40 ) ) {
                 continue;
             }
-            if ( e->unk_4 != 0 && ch->hp < ch->maxHp ) {
+            if ( e->power != 0 && ch->hp < ch->maxHp ) {
                 if ( id == 0x25 || id == 0x57 ) {
                     result = ch->maxHp - ch->hp;
                 } else {
@@ -2073,15 +2073,15 @@ s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_800483A0
 
-D_800C839C handler: func_800350A8 on the game state, then pays the D_800173E4 entry of id
+D_800C839C handler: func_800350A8 on the game state, then pays the spellDefs entry of id
 (func_80047FC4); 1
 ================
 */
 s32 func_800483A0( btlUnit_t *unit, s32 id )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_800350A8( &gameState, 1 );
     func_80047FC4( e );
     return 1;
@@ -2091,15 +2091,15 @@ s32 func_800483A0( btlUnit_t *unit, s32 id )
 ================
 func_800483F4
 
-D_800C839C handler: func_80034914 on the game state, then pays the D_800173E4 entry of id
+D_800C839C handler: func_80034914 on the game state, then pays the spellDefs entry of id
 (func_80047FC4); 1
 ================
 */
 s32 func_800483F4( btlUnit_t *unit, s32 id )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80034914( &gameState );
     func_80047FC4( e );
     return 1;
@@ -2109,15 +2109,15 @@ s32 func_800483F4( btlUnit_t *unit, s32 id )
 ================
 func_80048444
 
-D_800C839C handler: func_80034DAC on the game state, then pays the D_800173E4 entry of id
+D_800C839C handler: func_80034DAC on the game state, then pays the spellDefs entry of id
 (func_80047FC4); 1
 ================
 */
 s32 func_80048444( btlUnit_t *unit, s32 id )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80034DAC( &gameState );
     func_80047FC4( e );
     return 1;
@@ -2127,19 +2127,19 @@ s32 func_80048444( btlUnit_t *unit, s32 id )
 ================
 func_80048494
 
-D_800C839C handler: sets state bit 12 of unit and raises its value by the D_800173E4 entry of
+D_800C839C handler: sets state bit 12 of unit and raises its value by the spellDefs entry of
 id, to 1000 at most; func_8007D660 effect 0x2C shows the rise; 1
 ================
 */
 s32 func_80048494( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     s32 old;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80070600( unit, unit->stateBits, 12 );
     old = unit->stateValues[12];
-    unit->stateValues[12] += e->unk_4;
+    unit->stateValues[12] += e->power;
     if ( unit->stateValues[12] > 1000 ) {
         unit->stateValues[12] = 1000;
     }
@@ -2151,19 +2151,19 @@ s32 func_80048494( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 ================
 func_8004854C
 
-D_800C839C handler: sets state bit 16 of unit and raises its value by the D_800173E4 entry of
+D_800C839C handler: sets state bit 16 of unit and raises its value by the spellDefs entry of
 id, to 1000 at most; func_8007D660 effect 0x2B shows the rise; 1
 ================
 */
 s32 func_8004854C( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     s32 old;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80070600( unit, unit->stateBits, 16 );
     old = unit->stateValues[16];
-    unit->stateValues[16] += e->unk_4;
+    unit->stateValues[16] += e->power;
     if ( unit->stateValues[16] > 1000 ) {
         unit->stateValues[16] = 1000;
     }
@@ -2175,14 +2175,14 @@ s32 func_8004854C( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 ================
 func_80048604
 
-D_800C839C handler: sets state bit 17 of unit, its counter from the D_800173E4 entry of id; 1
+D_800C839C handler: sets state bit 17 of unit, its counter from the spellDefs entry of id; 1
 ================
 */
 s32 func_80048604( btlUnit_t *unit, s32 id )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80070600( unit, unit->stateBits, 17 );
     unit->stateTimers[17] = e->unk_8[0];
     return 1;
@@ -2258,7 +2258,7 @@ s32 func_8004874C( btlUnit_t *unit, s32 id )
 func_800487F0
 
 D_800C839C handler: sets one of the battle's flag bits 1..7 (value 1 of the battle's state
-record): the one of the status mask of the unit's entry (D_800139CC unk_2.byte[1]) when the
+record): the one of the status mask of the unit's entry (itemDefs unk_2.byte[1]) when the
 current unit has a definition and that bit is still clear, else a random clear one;
 func_8007D660 effect 0x36 shows it; 1
 ================
@@ -2277,9 +2277,9 @@ s32 func_800487F0( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     cur = &ctx->groups.group[ctx->group].unit[ctx->slot];
     state = &ctx->states;
     if ( cur->chr != NULL ) {
-        i = unit->chr->equip[1];
+        i = unit->chr->equip[EQUIP_ACCESSORY];
         if ( i >= 0 ) {
-            n = D_800139CC[i].unk_2.byte[1];
+            n = itemDefs[i].unk_2.byte[1];
         }
     }
     if ( n == 0 || ( state->values[1] & n ) ) {
@@ -2342,19 +2342,19 @@ s32 func_80048A40( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 ================
 func_80048AC4
 
-D_800C839C handler: sets state bit 22 of unit and raises its value by the D_800173E4 entry of
+D_800C839C handler: sets state bit 22 of unit and raises its value by the spellDefs entry of
 id, to 10000 at most; func_8007D660 effect 0x2F shows the rise; 1
 ================
 */
 s32 func_80048AC4( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     s32 old;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80070600( unit, unit->stateBits, 22 );
     old = unit->stateValues[22];
-    unit->stateValues[22] += e->unk_4;
+    unit->stateValues[22] += e->power;
     if ( unit->stateValues[22] > 10000 ) {
         unit->stateValues[22] = 10000;
     }
@@ -2366,14 +2366,14 @@ s32 func_80048AC4( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 ================
 func_80048B7C
 
-D_800C839C handler: sets state bit 23 of unit, its counter from the D_800173E4 entry of id; 1
+D_800C839C handler: sets state bit 23 of unit, its counter from the spellDefs entry of id; 1
 ================
 */
 s32 func_80048B7C( btlUnit_t *unit, s32 id )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80070600( unit, unit->stateBits, 23 );
     unit->stateTimers[23] = e->unk_8[0];
     return 1;
@@ -2383,19 +2383,19 @@ s32 func_80048B7C( btlUnit_t *unit, s32 id )
 ================
 func_80048BD8
 
-D_800C839C handler: sets state bit 24 of unit and raises its value by the D_800173E4 entry of
+D_800C839C handler: sets state bit 24 of unit and raises its value by the spellDefs entry of
 id, to 100 at most; func_8007D660 effect 0x31 shows the rise; 1
 ================
 */
 s32 func_80048BD8( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     s32 old;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80070600( unit, unit->stateBits, 24 );
     old = unit->stateValues[24];
-    unit->stateValues[24] += e->unk_4;
+    unit->stateValues[24] += e->power;
     if ( unit->stateValues[24] > 100 ) {
         unit->stateValues[24] = 100;
     }
@@ -2407,19 +2407,19 @@ s32 func_80048BD8( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 ================
 func_80048C90
 
-D_800C839C handler: sets state bit 14 of unit and raises its value by the D_800173E4 entry of
+D_800C839C handler: sets state bit 14 of unit and raises its value by the spellDefs entry of
 id, to 1000 at most; func_8007D660 effect 0x30 shows the rise; 1
 ================
 */
 s32 func_80048C90( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     s32 old;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80070600( unit, unit->stateBits, 14 );
     old = unit->stateValues[14];
-    unit->stateValues[14] += e->unk_4;
+    unit->stateValues[14] += e->power;
     if ( unit->stateValues[14] > 1000 ) {
         unit->stateValues[14] = 1000;
     }
@@ -2431,21 +2431,21 @@ s32 func_80048C90( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 ================
 func_80048D48
 
-D_800C839C handler: by the chance in the D_800173E4 entry of id, sets state bit 12 of unit and
+D_800C839C handler: by the chance in the spellDefs entry of id, sets state bit 12 of unit and
 lowers its value by the entry's amount, to -100 at least; func_8007D660 effect 0x33 shows the
 drop; 1
 ================
 */
 s32 func_80048D48( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     s32 old;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     if ( Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 12 );
         old = unit->stateValues[12];
-        unit->stateValues[12] -= e->unk_4;
+        unit->stateValues[12] -= e->power;
         if ( unit->stateValues[12] < -100 ) {
             unit->stateValues[12] = -100;
         }
@@ -2458,21 +2458,21 @@ s32 func_80048D48( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 ================
 func_80048E14
 
-D_800C839C handler: by the chance in the D_800173E4 entry of id, sets state bit 14 of unit and
+D_800C839C handler: by the chance in the spellDefs entry of id, sets state bit 14 of unit and
 lowers its value by the entry's amount, to -100 at least; func_8007D660 effect 0x32 shows the
 drop; 1
 ================
 */
 s32 func_80048E14( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     s32 old;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     if ( Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 14 );
         old = unit->stateValues[14];
-        unit->stateValues[14] -= e->unk_4;
+        unit->stateValues[14] -= e->power;
         if ( unit->stateValues[14] < -100 ) {
             unit->stateValues[14] = -100;
         }
@@ -2486,17 +2486,17 @@ s32 func_80048E14( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 func_80048EE0
 
 D_800C839C handler: unless the unit's stats have flag 0x8000 or func_8007FEF0 refuses mode 8,
-sets its state bit 8 by the chance in the D_800173E4 entry of id, with the entry's counter, as
+sets its state bit 8 by the chance in the spellDefs entry of id, with the entry's counter, as
 func_80049EFC does for mode 8; 1
 ================
 */
 s32 func_80048EE0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlCtx_t *ctx;
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
     ctx = btlCtx;
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_8007FEF0( unit, 8 )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 8 );
@@ -2614,7 +2614,7 @@ void func_80048FF8( btlUnit_t *unit )
 ================
 func_800493C4
 
-D_800C839C handler: by the D_800173E4 chance of id, clears a set of the unit's states
+D_800C839C handler: by the spellDefs chance of id, clears a set of the unit's states
 (func_80048FF8) and starts func_8007D660 effect 0x35; 1
 ================
 */
@@ -2623,7 +2623,7 @@ s32 func_800493C4( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlCtx_t *ctx;
 
     ctx = btlCtx;
-    if ( Btl_Chance( 100, D_800173E4[id].unk_8[1] ) ) {
+    if ( Btl_Chance( 100, spellDefs[id].unk_8[1] ) ) {
         func_80048FF8( unit );
         func_8007D660( 0x35, group, slot, 0, 0, 0 );
         func_8006D7B4( ctx, unit );
@@ -2636,14 +2636,14 @@ s32 func_800493C4( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 func_8004946C
 
 D_800C839C handler: unless the unit's stats have flag 0x8000 or its unk_F5 bit 25 is set, sets
-its state bit 25 by the chance in the D_800173E4 entry of id, with the entry's counter; 1
+its state bit 25 by the chance in the spellDefs entry of id, with the entry's counter; 1
 ================
 */
 s32 func_8004946C( btlUnit_t *unit, s32 id )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_800705D0( unit->unk_F5, 25 )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 25 );
@@ -2657,17 +2657,17 @@ s32 func_8004946C( btlUnit_t *unit, s32 id )
 func_80049508
 
 D_800C839C handler: unless func_8007FEF0 refuses mode 7, sets state bit 7 of unit by the
-chance in the D_800173E4 entry of id, then func_8006D880 for its slot when it has a definition
+chance in the spellDefs entry of id, then func_8006D880 for its slot when it has a definition
 and func_8007D660 effect 0x45; 1
 ================
 */
 s32 func_80049508( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     btlCtx_t *ctx;
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
     ctx = btlCtx;
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     if ( !func_8007FEF0( unit, 7 ) && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 7 );
         if ( unit->chr != NULL ) {
@@ -2683,17 +2683,17 @@ s32 func_80049508( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 func_800495E0
 
 D_800C839C handler: unless the unit's stats have flag 0x8000 or func_8007FEF0 refuses mode 4,
-sets its state bit 4 by the chance in the D_800173E4 entry of id, with the entry's counter, as
+sets its state bit 4 by the chance in the spellDefs entry of id, with the entry's counter, as
 func_80049EFC does for mode 4; 1
 ================
 */
 s32 func_800495E0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlCtx_t *ctx;
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
     ctx = btlCtx;
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_8007FEF0( unit, 4 )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 4 );
@@ -2714,15 +2714,15 @@ s32 func_800495E0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 func_80049704
 
 D_800C839C handler: unless the unit's stats have flag 0x8000 or func_8007FEF0 refuses mode 2,
-sets its state bit 2 by the chance in the D_800173E4 entry of id and starts func_8007D660
+sets its state bit 2 by the chance in the spellDefs entry of id and starts func_8007D660
 effect 0x34; 1
 ================
 */
 s32 func_80049704( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_8007FEF0( unit, 2 )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 2 );
@@ -2749,18 +2749,18 @@ s32 func_800497C8( btlUnit_t *unit )
 func_800497EC
 
 D_800C839C handler: unless state bit 11 of unit is set, sets it, raises its value by the
-D_800173E4 entry of id (to 100 at most), takes its counter from the entry and starts
+spellDefs entry of id (to 100 at most), takes its counter from the entry and starts
 func_8007D660 effect 0x39; 1
 ================
 */
 s32 func_800497EC( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     if ( !func_800705D0( unit->stateBits, 11 ) ) {
         func_80070600( unit, unit->stateBits, 11 );
-        unit->stateValues[11] += e->unk_4;
+        unit->stateValues[11] += e->power;
         if ( unit->stateValues[11] > 100 ) {
             unit->stateValues[11] = 100;
         }
@@ -2774,19 +2774,19 @@ s32 func_800497EC( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 ================
 func_800498CC
 
-D_800C839C handler: sets state bit 28 of unit and raises its value by the D_800173E4 entry of
+D_800C839C handler: sets state bit 28 of unit and raises its value by the spellDefs entry of
 id, to 100 at most; func_8007D660 effect 0x3A shows the rise; 1
 ================
 */
 s32 func_800498CC( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     s32 old;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80070600( unit, unit->stateBits, 28 );
     old = unit->stateValues[28];
-    unit->stateValues[28] += e->unk_4;
+    unit->stateValues[28] += e->power;
     if ( unit->stateValues[28] > 100 ) {
         unit->stateValues[28] = 100;
     }
@@ -2798,15 +2798,15 @@ s32 func_800498CC( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 ================
 func_80049984
 
-D_800C839C handler: sets the battle's state bit 2, its counter from the D_800173E4 entry of id; 1
+D_800C839C handler: sets the battle's state bit 2, its counter from the spellDefs entry of id; 1
 ================
 */
 s32 func_80049984( btlUnit_t *unit, s32 id )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     btlCtx_t *ctx;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     ctx = btlCtx;
     func_80070600( NULL, ctx->states.bits, 2 );
     ctx->states.timers[2] = e->unk_8[0];
@@ -2830,14 +2830,14 @@ s32 func_800499E8( btlUnit_t *unit )
 ================
 func_80049A0C
 
-D_800C839C handler: sets state bit 30 of unit, its counter from the D_800173E4 entry of id; 1
+D_800C839C handler: sets state bit 30 of unit, its counter from the spellDefs entry of id; 1
 ================
 */
 s32 func_80049A0C( btlUnit_t *unit, s32 id )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80070600( unit, unit->stateBits, 30 );
     unit->stateTimers[30] = e->unk_8[0];
     return 1;
@@ -2847,14 +2847,14 @@ s32 func_80049A0C( btlUnit_t *unit, s32 id )
 ================
 func_80049A68
 
-D_800C839C handler: sets state bit 31 of unit, its counter from the D_800173E4 entry of id; 1
+D_800C839C handler: sets state bit 31 of unit, its counter from the spellDefs entry of id; 1
 ================
 */
 s32 func_80049A68( btlUnit_t *unit, s32 id )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     func_80070600( unit, unit->stateBits, 31 );
     unit->stateTimers[31] = e->unk_8[0];
     return 1;
@@ -2930,15 +2930,15 @@ s32 func_80049B70( btlUnit_t *unit, s32 id, s32 group )
 func_80049C64
 
 D_800C839C handler: unless the unit's stats have flag 0x8000, its unk_F5 bit 24 or its state
-bit 32 is set, sets state bit 32 by the chance in the D_800173E4 entry of id and quarters its
+bit 32 is set, sets state bit 32 by the chance in the spellDefs entry of id and quarters its
 unk_14 and unk_C (unk_C at least 1); 1
 ================
 */
 s32 func_80049C64( btlUnit_t *unit, s32 id )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     if ( !( unit->def->unk_88 & 0x8000 ) && !func_800705D0( unit->unk_F5, 24 )
          && !func_800705D0( unit->stateBits, 32 ) && Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 32 );
@@ -3004,18 +3004,18 @@ s32 func_80049EBC( btlUnit_t *unit )
 ================
 func_80049EFC
 
-Sets state bit mode of unit by the chance in the D_800173E4 entry of id (unless func_8007FEF0
+Sets state bit mode of unit by the chance in the spellDefs entry of id (unless func_8007FEF0
 refuses it), with the follow-up of modes 3, 4 and 8; mode 9 fails while unit has state bit 30
 or its unk_F5 bit 11. Returns whether the bit is set
 ================
 */
 s32 func_80049EFC( btlUnit_t *unit, s32 id, s32 mode )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     btlCtx_t *ctx;
     u8 *bits;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     ctx = btlCtx;
     if ( mode == 9 && ( func_800705D0( unit->stateBits, 30 ) || func_800705D0( unit->unk_F5, 11 ) ) ) {
         return 0;
@@ -3168,21 +3168,21 @@ s32 func_8004A24C( btlUnit_t *unit, s32 id )
 ================
 func_8004A26C
 
-D_800C839C handler: by the chance in the D_800173E4 entry of id, sets state bit 14 of unit and
+D_800C839C handler: by the chance in the spellDefs entry of id, sets state bit 14 of unit and
 lowers its value by the entry's amount, to -100 at least; func_8007D660 effect 0x32 shows the
 drop; 1
 ================
 */
 s32 func_8004A26C( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     s32 old;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     if ( Btl_Chance( 100, e->unk_8[1] ) ) {
         func_80070600( unit, unit->stateBits, 14 );
         old = unit->stateValues[14];
-        unit->stateValues[14] -= e->unk_4;
+        unit->stateValues[14] -= e->power;
         if ( unit->stateValues[14] < -100 ) {
             unit->stateValues[14] = -100;
         }
@@ -3368,19 +3368,19 @@ s32 func_8004A4E4( btlCtx_t *ctx )
 ================
 func_8004A964
 
-D_800C839C handler: raises unit's unk_14 by the D_800173E4 entry of id, to its unk_18 at most;
+D_800C839C handler: raises unit's unk_14 by the spellDefs entry of id, to its unk_18 at most;
 func_8007DDBC kind 5 shows the rise (unk_154 for the call), then func_800701A8 and
 func_80089394 on its btlObjs record; 1
 ================
 */
 s32 func_8004A964( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    UnkEntry_800173E4 *e;
+    spellDef_t *e;
     s32 old;
 
-    e = &D_800173E4[id];
+    e = &spellDefs[id];
     old = unit->mp;
-    unit->mp += e->unk_1;
+    unit->mp += e->cost;     // the cost byte doubles as the MP it gives
     if ( unit->mp > unit->maxMp ) {
         unit->mp = unit->maxMp;
     }
@@ -6694,7 +6694,7 @@ s32 func_800514DC( u8 **cursor, s32 set )
 ================
 func_80051568
 
-The entry list gameState.unk_174 for the scripts: n 0 asks whether entry id is held (-1 when
+The entry list gameState.items for the scripts: n 0 asks whether entry id is held (-1 when
 it is, else 0); n > 0 adds one (up to 99 with the ones equipped, or into a free slot), n < 0
 takes one away. 0 when that was done, else -1
 ================
@@ -6709,16 +6709,16 @@ s32 func_80051568( s32 id, s32 n )
         full = 0;
         result = -1;
         for ( i = 0; i < 0x100; i++ ) {
-            if ( gameState.unk_174[i] == id && gameState.unk_274[i] != 0 ) {
+            if ( gameState.items[i] == id && gameState.itemCounts[i] != 0 ) {
                 if ( n > 0 ) {
-                    if ( gameState.unk_274[i] + func_80046124( id ) < 99 ) {
-                        gameState.unk_274[i]++;
+                    if ( gameState.itemCounts[i] + Game_CountEquipped( id ) < 99 ) {
+                        gameState.itemCounts[i]++;
                         result = 0;
                     } else {
                         full = 1;
                     }
                 } else {
-                    gameState.unk_274[i]--;
+                    gameState.itemCounts[i]--;
                     result = 0;
                 }
                 break;
@@ -6726,9 +6726,9 @@ s32 func_80051568( s32 id, s32 n )
         }
         if ( result != 0 && n > 0 && !full ) {
             for ( i = 0; i < 0x100; i++ ) {
-                if ( gameState.unk_274[i] == 0 ) {
-                    gameState.unk_174[i] = id;
-                    gameState.unk_274[i] = 1;
+                if ( gameState.itemCounts[i] == 0 ) {
+                    gameState.items[i] = id;
+                    gameState.itemCounts[i] = 1;
                     result = 0;
                     break;
                 }
@@ -6737,7 +6737,7 @@ s32 func_80051568( s32 id, s32 n )
     } else {
         result = 0;
         for ( i = 0; i < 0x100; i++ ) {
-            if ( gameState.unk_274[i] != 0 && id == gameState.unk_174[i] ) {
+            if ( gameState.itemCounts[i] != 0 && id == gameState.items[i] ) {
                 result = -1;
                 break;
             }
@@ -6773,7 +6773,7 @@ s32 func_80051714( u8 **cursor, s32 set )
 ================
 func_80051780
 
-Script variable: whether character 2's list gameState.unk_3C4 holds the entry named by the
+Script variable: whether character 2's list gameState.spells holds the entry named by the
 next expression (-1 when it does). With set, that expression is followed by an entry id: it
 is added into a free place (0xFF), or taken out when the first value was -2
 ================
@@ -6794,18 +6794,18 @@ s32 func_80051780( u8 **cursor, s32 set )
         value = func_80050C78( cursor );
         result = -1;
         for ( i = 0; i < 64; i++ ) {
-            if ( gameState.unk_3C4[i] == value ) {
+            if ( gameState.spells[i] == value ) {
                 result = 0;
                 if ( set <= 0 ) {
-                    gameState.unk_3C4[i] = 0xFF;
+                    gameState.spells[i] = 0xFF;
                 }
                 break;
             }
         }
         if ( result != 0 && set > 0 ) {
             for ( i = 0; i < 64; i++ ) {
-                if ( gameState.unk_3C4[i] == 0xFF ) {
-                    gameState.unk_3C4[i] = value;
+                if ( gameState.spells[i] == 0xFF ) {
+                    gameState.spells[i] = value;
                     result = 0;
                     break;
                 }
@@ -6814,10 +6814,10 @@ s32 func_80051780( u8 **cursor, s32 set )
     } else {
         result = 0;
         for ( i = 0; i < 64; i++ ) {
-            if ( gameState.unk_3C4[i] == 0xFF ) {
+            if ( gameState.spells[i] == 0xFF ) {
                 break;
             }
-            if ( value == gameState.unk_3C4[i] ) {
+            if ( value == gameState.spells[i] ) {
                 result = -1;
                 break;
             }
@@ -6830,9 +6830,9 @@ s32 func_80051780( u8 **cursor, s32 set )
 ================
 func_800518B8
 
-Script variable: whether character 0's list gameState.unk_374 holds the entry named by the
+Script variable: whether character 0's list gameState.arms holds the entry named by the
 next expression (-1 when it does). With set, that expression is followed by an entry id: it
-is added into a free place (0xFF), its unk_4 from D_80015F2C, or taken out when the first
+is added into a free place (0xFF), its unk_4 from armDefs, or taken out when the first
 value was -2
 ================
 */
@@ -6852,20 +6852,20 @@ s32 func_800518B8( u8 **cursor, s32 set )
         value = func_80050C78( cursor );
         result = -1;
         for ( i = 0; i < 8; i++ ) {
-            if ( gameState.unk_374[i].unk_0 == value ) {
+            if ( gameState.arms[i].id == value ) {
                 result = 0;
                 if ( set <= 0 ) {
-                    gameState.unk_374[i].unk_0 = 0xFF;
+                    gameState.arms[i].id = 0xFF;
                 }
                 break;
             }
         }
         if ( result != 0 && set > 0 ) {
             for ( i = 0; i < 8; i++ ) {
-                if ( gameState.unk_374[i].unk_0 == 0xFF ) {
-                    gameState.unk_374[i].unk_0 = value;
-                    gameState.unk_374[i].unk_4 =
-                        D_80015F2C[gameState.unk_374[i].unk_0].unk_1;
+                if ( gameState.arms[i].id == 0xFF ) {
+                    gameState.arms[i].id = value;
+                    gameState.arms[i].bullets =
+                        armDefs[gameState.arms[i].id].bullets;
                     result = 0;
                     break;
                 }
@@ -6874,10 +6874,10 @@ s32 func_800518B8( u8 **cursor, s32 set )
     } else {
         result = 0;
         for ( i = 0; i < 8; i++ ) {
-            if ( gameState.unk_374[i].unk_0 == 0xFF ) {
+            if ( gameState.arms[i].id == 0xFF ) {
                 break;
             }
-            if ( value == gameState.unk_374[i].unk_0 ) {
+            if ( value == gameState.arms[i].id ) {
                 result = -1;
                 break;
             }
@@ -6890,9 +6890,9 @@ s32 func_800518B8( u8 **cursor, s32 set )
 ================
 func_80051A20
 
-Script variable: whether character 1's list gameState.unk_3A4 holds the entry named by the
+Script variable: whether character 1's list gameState.fastDraws holds the entry named by the
 next expression (-1 when it does). With set, that expression is followed by an entry id: it
-is added into a free place (0xFF) with its D_80016460 count, or taken out when the first value
+is added into a free place (0xFF) with its fastDrawDefs count, or taken out when the first value
 was -2
 ================
 */
@@ -6912,19 +6912,19 @@ s32 func_80051A20( u8 **cursor, s32 set )
         value = func_80050C78( cursor );
         result = -1;
         for ( i = 0; i < 16; i++ ) {
-            if ( gameState.unk_3A4[i].unk_0 == value ) {
+            if ( gameState.fastDraws[i].id == value ) {
                 result = 0;
                 if ( set <= 0 ) {
-                    gameState.unk_3A4[i].unk_0 = 0xFF;
+                    gameState.fastDraws[i].id = 0xFF;
                 }
                 break;
             }
         }
         if ( result != 0 && set > 0 ) {
             for ( i = 0; i < 16; i++ ) {
-                if ( gameState.unk_3A4[i].unk_0 == 0xFF ) {
-                    gameState.unk_3A4[i].unk_0 = value;
-                    gameState.unk_3A4[i].unk_1 = D_80016460[value & 0xF].unk_1;
+                if ( gameState.fastDraws[i].id == 0xFF ) {
+                    gameState.fastDraws[i].id = value;
+                    gameState.fastDraws[i].cost = fastDrawDefs[value & 0xF].cost;
                     result = 0;
                     break;
                 }
@@ -6933,10 +6933,10 @@ s32 func_80051A20( u8 **cursor, s32 set )
     } else {
         result = 0;
         for ( i = 0; i < 16; i++ ) {
-            if ( gameState.unk_3A4[i].unk_0 == 0xFF ) {
+            if ( gameState.fastDraws[i].id == 0xFF ) {
                 break;
             }
-            if ( value == gameState.unk_3A4[i].unk_0 ) {
+            if ( value == gameState.fastDraws[i].id ) {
                 result = -1;
                 break;
             }

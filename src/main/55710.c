@@ -2103,7 +2103,7 @@ void func_8006A718( btlCtx_t *ctx, u_long **ot, s32 buf )
             if ( box->unk_2 & 0x4 ) {
                 n = box->unk_3;
                 Menu_DrawSprt( tx - 6, 10, 12, 12, n % 20 * 12, n / 20 * 12,
-                               D_80011C3C[n]->unk_0 * 16, 0x1F3 );
+                               itemNames[n]->palette * 16, 0x1F3 );
                 Menu_SetTPage( 0x340, 0x100 );
             }
             Menu_DrawPanel( &box->unk_4, o, buf, 0 );

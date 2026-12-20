@@ -82,9 +82,9 @@ void func_800A73A0( void )
     }
     // the block's tables, at byte offsets 0xED0 (names), 0xF14, 0x1494, 0x14AC (the game state),
     // 0x1928 (the settings), 0x1938, 0x19D8 (the message block), 0x1BD8 and 0x1C78
-    memcpy( D_80011ABC, D_800D3000 + 0x3B4, 0x44 );
-    memcpy( D_80016524[0], D_800D3000 + 0x3C5, 0x580 );
-    memcpy( D_80015DD0[7], D_800D3000 + 0x525, 0x16 );
+    memcpy( charNames, D_800D3000 + 0x3B4, 0x44 );
+    memcpy( spellNames[0], D_800D3000 + 0x3C5, 0x580 );
+    memcpy( armNames[7], D_800D3000 + 0x525, 0x16 );
     memcpy( &gameState, D_800D3000 + 0x52B, 0x47C );
     memcpy( &gameSettings, D_800D3000 + 0x64A, 0x10 );
     memcpy( D_80104570, D_800D3000 + 0x64E, 0xA0 );
@@ -178,8 +178,8 @@ void func_800A7998( u_long *ot, s32 buf )
 ================
 func_800A7D28
 
-Opens the three name panels on the name of id: a character (type 0, 5), a name of D_80015DD0
-(1), D_80015F90 (2) or D_80016524 (3), or message argument id (4), padded with spaces to 20
+Opens the three name panels on the name of id: a character (type 0, 5), a name of armNames
+(1), fastDrawNames (2) or spellNames (3), or message argument id (4), padded with spaces to 20
 characters
 ================
 */
@@ -196,15 +196,15 @@ void func_800A7D28( u8 type, u8 id )
     switch ( D_800D2B40 ) {
     case 1:
         D_800D2B48 = 10;
-        strcpy( D_800DD4B0, D_80015DD0[D_800D2B44] + 1 );
+        strcpy( D_800DD4B0, armNames[D_800D2B44] + 1 );
         break;
     case 2:
         D_800D2B48 = 10;
-        strcpy( D_800DD4B0, D_80015F90[D_800D2B44] + 1 );
+        strcpy( D_800DD4B0, fastDrawNames[D_800D2B44] + 1 );
         break;
     case 3:
         D_800D2B48 = 10;
-        strcpy( D_800DD4B0, D_80016524[D_800D2B44] + 1 );
+        strcpy( D_800DD4B0, spellNames[D_800D2B44] + 1 );
         break;
     case 4:
         D_800D2B48 = 10;
@@ -213,7 +213,7 @@ void func_800A7D28( u8 type, u8 id )
     case 0:
     case 5:
         D_800D2B48 = 8;
-        strcpy( D_800DD4B0, D_80011ABC[D_800D2B44] );
+        strcpy( D_800DD4B0, charNames[D_800D2B44] );
         break;
     }
     strncpy( D_800DD4B0 + strlen( D_800DD4B0 ), "                    ", 20 - strlen( D_800DD4B0 ) );
@@ -430,17 +430,17 @@ void func_800A8224( s32 pad )
                     }
                     switch ( D_800D2B40 ) {
                     case 0:
-                        strcpy( D_80011ABC[D_800D2B44], D_800DD4B0 );
-                        D_8010DFB8.unk_0[9].str = D_80011ABC[D_800D2B44];
+                        strcpy( charNames[D_800D2B44], D_800DD4B0 );
+                        D_8010DFB8.unk_0[9].str = charNames[D_800D2B44];
                         break;
                     case 1:
-                        strcpy( D_80015DD0[D_800D2B44] + 1, D_800DD4B0 );
+                        strcpy( armNames[D_800D2B44] + 1, D_800DD4B0 );
                         break;
                     case 2:
-                        strcpy( D_80015F90[D_800D2B44] + 1, D_800DD4B0 );
+                        strcpy( fastDrawNames[D_800D2B44] + 1, D_800DD4B0 );
                         break;
                     case 3:
-                        strcpy( D_80016524[D_800D2B44] + 1, D_800DD4B0 );
+                        strcpy( spellNames[D_800D2B44] + 1, D_800DD4B0 );
                         break;
                     case 4:
                         strcpy( D_8010DFB8.unk_0[D_800D2B44].str, D_800DD4B0 );

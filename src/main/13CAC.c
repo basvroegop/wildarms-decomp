@@ -2965,7 +2965,7 @@ s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pro
 ================
 func_8002BE88
 
-Queues the 12 by 12 icon of anim's entry unk_14 (a D_80011C3C entry) as the next quad of
+Queues the 12 by 12 icon of anim's entry unk_14 (a itemNames entry) as the next quad of
 D_800E1140[n / 2], placed by func_8002B7E8 at the anim's offsets; its depth goes 0x200 further
 for odd n
 ================
@@ -2993,7 +2993,7 @@ void func_8002BE88( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view )
         setcode( p, 0x2C );
         setRGB0( p, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
         p->tpage = GetTPage( 0, 0, 0x340, 0x100 );
-        p->clut = GetClut( D_80011C3C[anim->entry]->unk_0 * 16, 0x1F3 );
+        p->clut = GetClut( itemNames[anim->entry]->palette * 16, 0x1F3 );
         u = anim->entry % 20 * 12;
         p->u0 = p->u2 = u;
         p->u1 = p->u3 = u + 12;
@@ -3784,7 +3784,7 @@ void func_8002EC48( u_long *ot, s32 buf )
     if ( gameState.player->unk_F2 == 0 && D_800D2EBE != 0 ) {
         if ( D_800D2EBE > 0 ) {
             D_800D2EBC = Menu_DrawText(
-                (u8 *)D_80018198[Fld_GetActor( D_800D2EBE - 1 )->def->unk_6], 320, 500, 15, 0,
+                (u8 *)placeNames[Fld_GetActor( D_800D2EBE - 1 )->def->unk_6], 320, 500, 15, 0,
                 textColour | 0x300 );
             D_800D2EBE = -D_800D2EBE;
         }

@@ -555,7 +555,7 @@ func_80090C0C
 Runs the battle command menu for one frame (the battle twin of 472B0's Menu_RunMainMenu). States
 (menuRing->unk_0): 0 waits for the party's turn (ctx->flags bit 2) and opens the first ring,
 1 picks one of its commands (sprites 0-4: Fight, Equip, Unit, Auto Battle, Run; captions
-D_8001B000), 2 runs the window of that command, 3 picks a command of the second ring (sprites
+btlCmdCaptions), 2 runs the window of that command, 3 picks a command of the second ring (sprites
 5-9: Attack, Force, Skill, Item, Defend) for the party member in menuState->unk_2, 4 runs the
 window of that command and moves on to the next member. The pad bits 0x1..0x8 hold a direction,
 0x200000 selects, 0x80000 goes back, 0x10 shows the caption. noRun is 1 when the battle cannot
@@ -741,12 +741,12 @@ void func_80090C0C( s32 pad )
             }
             if ( menuHelp->shown >= 0 ) {
                 if ( pad & 0x10 ) {
-                    Menu_OpenHelp( D_8001B000[D_8012F390[menuRing->icon].help],
+                    Menu_OpenHelp( btlCmdCaptions[D_8012F390[menuRing->icon].help],
                                    menuState->icon != menuRing->icon
                                        || menuHelp->shown == 0,
                                    24, 190, 272, 32, PANELF_INSTANT );
                 } else if ( menuRing->icon == 4 && noRun ) {
-                    Menu_OpenHelp( D_80019DAC[noRun == 1 ? 28 : 6], 1, 24, 190, 272, 32,
+                    Menu_OpenHelp( btlMessages[noRun == 1 ? 28 : 6], 1, 24, 190, 272, 32,
                                    PANELF_INSTANT );
                 } else {
                     Menu_CloseHelp();
@@ -975,7 +975,7 @@ void func_80090C0C( s32 pad )
         }
         if ( menuHelp->shown >= 0 ) {
             if ( pad & 0x10 ) {
-                Menu_OpenHelp( D_8001B000[D_8012F390[menuRing->icon].help],
+                Menu_OpenHelp( btlCmdCaptions[D_8012F390[menuRing->icon].help],
                                menuState->icon != menuRing->icon || menuHelp->shown == 0,
                                24, 190, 272, 32, PANELF_INSTANT );
             } else if ( menuRing->icon == 6 && ctx->party->unit[id].unk_FB ) {
@@ -1312,7 +1312,7 @@ s32 func_80092E0C( menuWindow_t *win, u_long *ot )
         g = ctx->groups.ids[i];
         group = &ctx->groups.group[g];
         textSpacing.unk_0 = -8;
-        Menu_Printf( 10, i * 12 + 9, textColour, 0, D_8001A434[group->name] );
+        Menu_Printf( 10, i * 12 + 9, textColour, 0, monsterNames[group->name] );
         textSpacing.unk_0 = 8;
         Menu_Printf( 94, i * 12 + 9, textColour, 0, "%1d", group->count );
     }

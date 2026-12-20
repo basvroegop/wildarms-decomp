@@ -18,7 +18,7 @@ s32 func_8009BD6C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
 
     found = func_80098D48( id );
     if ( found >= 0 ) {
-        bits = D_800173E4[id].unk_6_2;
+        bits = spellDefs[id].unk_6_2;
         if ( bits & 0x1 ) {
             arg5 = -1;
         }
@@ -51,7 +51,7 @@ s32 func_8009BE4C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
         return 0;
     }
-    if ( func_800729F8( 2 )->mp >= D_800173E4[5].unk_1 ) {
+    if ( func_800729F8( 2 )->mp >= spellDefs[5].cost ) {
         return 0;
     }
     func_80072B28( ctx, arg2, arg4 );
@@ -78,7 +78,7 @@ s32 func_8009BF70( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
         return 0;
     }
-    if ( func_800729F8( 2 )->mp >= D_800173E4[5].unk_1 ) {
+    if ( func_800729F8( 2 )->mp >= spellDefs[5].cost ) {
         return 0;
     }
     func_80072B28( ctx, arg2, arg3 );
@@ -116,7 +116,7 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( target == NULL || target->hp != 0 ) {
             continue;
         }
-        if ( unit->chr->equip[4] == 0xC5 ) {
+        if ( unit->chr->equip[EQUIP_RUNE] == ITEM_LIFE_RUNE ) {
             n = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 3 );
             if ( n != 0 ) {
                 func_80072BE0( ctx, arg2, arg3, 0x25 );
@@ -200,10 +200,10 @@ s32 func_8009C564( btlCtx_t *ctx, s32 arg1 )
     if ( count > 0 ) {
         for ( i = 0; i < count; i++ ) {
             id = D_8010E6C0[i];
-            if ( func_800724FC( ctx, &group, &slot, D_800173E4[id].unk_7 ) ) {
-                ok = func_80072488( ctx, group, D_800173E4[id].unk_7 );
+            if ( func_800724FC( ctx, &group, &slot, spellDefs[id].mask ) ) {
+                ok = func_80072488( ctx, group, spellDefs[id].mask );
             } else {
-                ok = func_80072460( ctx, D_800173E4[id].unk_7, 4 );
+                ok = func_80072460( ctx, spellDefs[id].mask, 4 );
             }
             if ( !ok ) {
                 return id;
@@ -271,8 +271,8 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     }
 
     if ( spell >= 0 ) {
-        bits = D_800173E4[spell].unk_6_2;
-        mask = D_800173E4[spell].unk_7;
+        bits = spellDefs[spell].unk_6_2;
+        mask = spellDefs[spell].mask;
         if ( bits & 0x2 ) {
             if ( !func_80072460( ctx, mask, 4 ) ) {
                 slot = -1;
@@ -345,7 +345,7 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 // Lane 102: EU (cdk) reads the unk_6_2 bits with no `& 0x1F` and tests 2 and 1 on one shifted
 // value: two direct field tests (now in place; US unchanged, EU exact there, the extra spell
 // reference is cse'd, so its priority does not move). EU's remaining differences are all in the
-// search loops (+0x100..+0x198; before, they ran to the end): cdk hoists &D_800173E4 out of the outer loop here, EU only to the inner loop's
+// search loops (+0x100..+0x198; before, they ran to the end): cdk hoists &spellDefs out of the outer loop here, EU only to the inner loop's
 // preheader (so EU's outer loop differs; a separate count local is worse in US and EU)
 /*
 ================
@@ -389,8 +389,8 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             idx = func_80098BBC( D_800CA684[j] );
             for ( i = 0; i < idx; i++ ) {
                 spell = D_8010E6C0[i];
-                if ( func_800724FC( ctx, &group, &slot, D_800173E4[spell].unk_7 )
-                     && !func_80072488( ctx, group, D_800173E4[spell].unk_7 ) ) {
+                if ( func_800724FC( ctx, &group, &slot, spellDefs[spell].mask )
+                     && !func_80072488( ctx, group, spellDefs[spell].mask ) ) {
                     j = 3;
                     break;
                 }
@@ -400,15 +400,15 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     }
 
     if ( spell >= 0 ) {
-        mask = D_800173E4[spell].unk_7;
-        if ( D_800173E4[spell].unk_6_2 & 0x2 ) {
+        mask = spellDefs[spell].mask;
+        if ( spellDefs[spell].unk_6_2 & 0x2 ) {
             if ( !func_80072460( ctx, mask, 3 ) ) {
                 slot = -1;
                 group = -1;
             } else {
                 spell = -1;
             }
-        } else if ( D_800173E4[spell].unk_6_2 & 0x1 ) {
+        } else if ( spellDefs[spell].unk_6_2 & 0x1 ) {
             if ( func_800724FC( ctx, &group, &slot, mask ) ) {
                 slot = -1;
             } else {
@@ -702,12 +702,12 @@ void func_8009D6CC( btlCtx_t *ctx, btlUnit_t *unit )
 
 /*
 ================
-func_8009D824
+Btl_GetArmDef
 ================
 */
-UnkEntry_80015F2C *func_8009D824( s32 id )
+armDef_t *Btl_GetArmDef( s32 id )
 {
-    return &D_80015F2C[id];
+    return &armDefs[id];
 }
 
 /*
@@ -717,7 +717,7 @@ func_8009D840
 */
 s32 func_8009D840( s32 id )
 {
-    u16 flags = func_8009D824( id )->unk_4_0;
+    u16 flags = Btl_GetArmDef( id )->unk_4_0;
 
     return ( D_800D2C50 & 0x40000000 ) ? ( flags & 0x1 ) : ( flags & 0x2 );
 }
@@ -729,7 +729,7 @@ func_8009D888
 */
 s32 func_8009D888( s32 id )
 {
-    return func_8009D824( id )->unk_4_2;
+    return Btl_GetArmDef( id )->unk_4_2;
 }
 
 /*
@@ -739,5 +739,5 @@ func_8009D8B4
 */
 u8 func_8009D8B4( s32 id )
 {
-    return func_8009D824( id )->unk_8;
+    return Btl_GetArmDef( id )->unk_8;
 }

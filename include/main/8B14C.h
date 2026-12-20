@@ -29,7 +29,7 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 s32 func_8009D60C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
 void func_8009D6A0( btlCtx_t *ctx, btlUnit_t *unit );
 void func_8009D6CC( btlCtx_t *ctx, btlUnit_t *unit );
-UnkEntry_80015F2C *func_8009D824( s32 id );
+armDef_t *Btl_GetArmDef( s32 id );
 s32 func_8009D840( s32 id );
 s32 func_8009D888( s32 id );
 u8 func_8009D8B4( s32 id );

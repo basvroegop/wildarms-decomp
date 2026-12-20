@@ -86,7 +86,7 @@ enum {
 typedef void (*menuWindowHandler_t)();
 
 // The menus of the field menu's six icons (menuSprite_t menu, handed on as menuWindow_t menu).
-// Named after the icon captions D_80011B74 ("Item: Use item", "Skill: Use innate skill", "Equip:
+// Named after the icon captions menuCaptions ("Item: Use item", "Skill: Use innate skill", "Equip:
 // Equip weapons and armor", "Auto Battle: Form battle plans", "Status: Display status", "Options:
 // Adjust options"), by the menu each icon of mainMenuIcons opens. The value is also the index of
 // the menu's window in mainMenuWindows: Item and Options open theirs directly, the others through
@@ -173,7 +173,7 @@ typedef struct {
     u16     flags;              // SPRF_*
     u8      unk_12[0x2];
     u8      menu;               // 1..8: the menu the icon opens (Menu_RunMainMenu picks its window)
-    u8      help;               // its help text, an index into D_80011B74
+    u8      help;               // its help text, an index into menuCaptions
     u8      bright[2];          // brightness and its target (Menu_SetSpriteBright), 0x80 by default
     u8      u;                  // texture u, v (Menu_SetSpriteUV)
     u8      v;

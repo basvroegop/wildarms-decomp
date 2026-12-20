@@ -116,8 +116,8 @@ void func_801B8794( void )
         SAVE_DATA->unk_220.unk_16 = gameState.unk_6;
         SAVE_DATA->unk_220.unk_2C = D_8010DFB8.unk_0[19].n;
         memset( SAVE_DATA->unk_220.unk_4, 0, 0x12 );
-        memcpy( SAVE_DATA->unk_220.unk_4, D_80011ABC[gameState.party.ids[0]],
-                strlen( D_80011ABC[gameState.party.ids[0]] ) );
+        memcpy( SAVE_DATA->unk_220.unk_4, charNames[gameState.party.ids[0]],
+                strlen( charNames[gameState.party.ids[0]] ) );
         func_800A735C( SAVE_DATA->unk_0, 0x382, 0x108, 8, 32 );
         func_800A735C( SAVE_DATA->unk_200, 0x3D0, 0x100, 16, 1 );
         for ( i = 0; i < 6; i++ ) {
@@ -128,9 +128,9 @@ void func_801B8794( void )
             func_800A735C( SAVE_DATA->unk_250[i], 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
             func_800A735C( SAVE_DATA->unk_C50[i], 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
         }
-        memcpy( SAVE_DATA->unk_ED0, D_80011ABC, 0x44 );
-        memcpy( SAVE_DATA->unk_F14, D_80016524[0], 0x580 );
-        memcpy( SAVE_DATA->unk_1494, D_80015DD0[7], 0x16 );
+        memcpy( SAVE_DATA->unk_ED0, charNames, 0x44 );
+        memcpy( SAVE_DATA->unk_F14, spellNames[0], 0x580 );
+        memcpy( SAVE_DATA->unk_1494, armNames[7], 0x16 );
         memcpy( SAVE_DATA->unk_14AC, &gameState, 0x47C );
         memcpy( SAVE_DATA->unk_1928, &gameSettings, 0x10 );
         memcpy( SAVE_DATA->unk_1938, D_80104570, 0xA0 );

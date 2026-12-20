@@ -1386,7 +1386,7 @@ void func_8006F100( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd )
             id = D_800C8EB4[unit->stats[8]][rand() & 0xF];
             id = D_800C8F08[id][rand() % D_800C8F04[id]];
             unit->cmd->action = id;
-            unit->cmd->targetGroup = ( D_800173E4[id].unk_6_2 & 0x18 ) ? 4 : -1;
+            unit->cmd->targetGroup = ( spellDefs[id].unk_6_2 & 0x18 ) ? 4 : -1;
             unit->cmd->targetSlot = -1;
             func_80070600( unit, unit->stateBits, 41 );
         }
@@ -1764,7 +1764,7 @@ s32 func_8006FF60( btlCtx_t *ctx, s32 group, s32 slot, s32 arg3 )
 ================
 func_8006FFB4
 
-1 with a chance of 16, 8, 4, 2 or 1 in 16, by the first byte of command id's D_80016460 record
+1 with a chance of 16, 8, 4, 2 or 1 in 16, by the first byte of command id's fastDrawDefs record
 (func_8009E06C)
 ================
 */
@@ -1923,7 +1923,7 @@ void func_800701DC( btlUnit_t *unit, s32 mode )
 ================
 func_800703AC
 
-Copies the four bytes unk_20 of the unit's entry unk_4->unk_24[1] (D_800139CC) into unk_F5
+Copies the four bytes unk_20 of the unit's entry unk_4->unk_24[1] (itemDefs) into unk_F5
 ================
 */
 void func_800703AC( btlUnit_t *unit )
@@ -1931,8 +1931,8 @@ void func_800703AC( btlUnit_t *unit )
     s32 i;
 
     for ( i = 0; i < 4; i++ ) {
-        if ( unit->chr->equip[1] >= 0 ) {
-            unit->unk_F5[i] = D_800139CC[unit->chr->equip[1]].unk_20[i];
+        if ( unit->chr->equip[EQUIP_ACCESSORY] >= 0 ) {
+            unit->unk_F5[i] = itemDefs[unit->chr->equip[EQUIP_ACCESSORY]].unk_20[i];
         }
     }
 }
@@ -2192,7 +2192,7 @@ element byte. With state bit 9 its unk_C; the command ids 0x33 (kinds 0xFE and 3
 and 0xE, 0x47, 0x48 (kind 0xFD) give unk_154 as it is (retail cross-jumps the three returns)
 
 NON_MATCHING: same opcodes as retail (2026-12-01; the two bytes it reads, unk_5 of
-UnkEntry_80015F2C and unk_3 of UnkEntry_8001CC84, are in game_tables.h now); left: unit, kind
+armDef_t and unk_3 of enemySkillDef_t, are in game_tables.h now); left: unit, kind
 and value rotate through $s0..$s2 (retail: value $s0, kind $s1, unit $s2). A global-alloc
 priority wall: value is live from the entry (the uninitialised default path), so its priority
 is the lowest of the three. Exact only when every value reference from the multiply on is
@@ -2244,12 +2244,12 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
         case 0:
             value = Btl_Vary( Btl_Vary( unit->unk_154, 10, 0 ),
                                    D_8001D7EA[actor->unk_FA], 1 );
-            unit->unk_10E[0] = D_80015F2C[id].unk_5;
+            unit->unk_10E[0] = armDefs[id].element;
             break;
         case 1:
             value = Btl_Vary( Btl_Vary( unit->unk_154, 10, 0 ),
                                    D_8001D7EA[actor->unk_FA], 1 );
-            unit->unk_10E[0] = D_80016460[id & 0xF].unk_5;
+            unit->unk_10E[0] = fastDrawDefs[id & 0xF].element;
             if ( ( id & 0xF ) == 12 ) {
                 unit->unk_10E[0] |= actor->unk_F0;
             }
@@ -2261,7 +2261,7 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
             }
             value = Btl_Vary( Btl_Vary( unit->unk_154 - unit->stats[6], 10, 0 ),
                                    D_8001D7EA[actor->unk_FA], 1 );
-            unit->unk_10E[0] = D_800173E4[id].unk_7;
+            unit->unk_10E[0] = spellDefs[id].mask;
             break;
         }
         break;
@@ -2275,7 +2275,7 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
             return unit->unk_154;
         }
         value = Btl_Vary( unit->unk_154 - unit->stats[6], 10, 0 );
-        unit->unk_10E[0] = D_800173E4[id].unk_7;
+        unit->unk_10E[0] = spellDefs[id].mask;
         break;
     case 0xFD:
         cmd = actor->cmd->action;
@@ -2284,7 +2284,7 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
             return unit->unk_154;
         }
         value = Btl_Vary( unit->unk_154, 10, 0 );
-        unit->unk_10E[0] = D_8001CC84[id].unk_3;
+        unit->unk_10E[0] = enemySkillDefs[id].element;
         break;
     }
     // BUG: value is not set for any other kind (R36: as retail)
@@ -2426,7 +2426,7 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
                  && ( D_800D2A50 & 1 ) ) {
                 colour = textColour;
             }
-            Menu_Printf( statusSlotX[last][i] + 4, 1, colour, 0, D_800D2854, D_80011ABC[id] );
+            Menu_Printf( statusSlotX[last][i] + 4, 1, colour, 0, D_800D2854, charNames[id] );
             textSpacing.unk_0 = 6;
             Menu_Printf( statusSlotX[last][i] + 16, 14, func_800716BC( ch->hp, ch->maxHp ), 1,
                          D_800D2858, ch->hp );

@@ -122,7 +122,7 @@ typedef struct {
 // than modelled by a guessed member
 typedef struct {
     u8  kind;                   /* 2 tested by 5BA18 and 712B4; 0xFB, 0xFC set by 6C9EC */
-    u8  action;                 /* the handler: index into D_8001BB48 and D_800C9C74 */
+    u8  action;                 /* the handler: index into enemySkillNames and D_800C9C74 */
     u8  unk_2;
     u8  unk_3;
     s16 targetGroup;            /* the target's group (GROUP_PARTY: the party) */
@@ -201,7 +201,7 @@ struct btlUnit_t {
                                                (func_8007F588) */
     s16                     stats[9];       /* the stats in use: func_8007F5E0 copies baseStats
                                                here in a loop of nine. [2] times the
-                                               D_8001CC84 percentage (8CCB8); [3] func_8006E1AC
+                                               enemySkillDefs percentage (8CCB8); [3] func_8006E1AC
                                                orders the party by it; [4] doubled, less a
                                                target's [5] (8CCB8); [6] taken from
                                                func_8009F398's damage; [8] 62670 tests >= 4
@@ -276,7 +276,7 @@ typedef struct {
     s32                 index;          /* its index; GROUP_PARTY for the party (Btl_InitParty) */
     u8                  unk_4[0x2];
     s16                 unk_6;          /* 62670 compares it with func_8006E84C's result */
-    u16                 name;           /* the group's name in D_8001A434 (loaded with lhu:
+    u16                 name;           /* the group's name in monsterNames (loaded with lhu:
                                            func_8007D660, func_80092E0C) */
     s16                 count;          /* entries used in ids */
     s32                 ids[4];         /* indices into unit */

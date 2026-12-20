@@ -1341,10 +1341,10 @@ void func_801B599C( void )
     s32 i;
 
     for ( i = 0; i < 4; i++ ) {
-        strcpy( D_80011ABC[i], D_801BE33C[i] );
+        strcpy( charNames[i], D_801BE33C[i] );
     }
     for ( i = 0; i < 64; i++ ) {
-        strcpy( D_80016524[i] + 1, D_801BE23C[i] );
+        strcpy( spellNames[i] + 1, D_801BE23C[i] );
     }
 }
 
