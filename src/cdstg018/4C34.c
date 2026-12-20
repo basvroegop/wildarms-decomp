@@ -257,7 +257,7 @@ void func_801542FC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     ot = arg->unk_0[0] + 511;
     x = D_8015F634->unk_3C->screenX;
     y = D_8015F634->unk_3C->screenY;
-    step = D_8015F634->unk_18->unk_410->unk_8;
+    step = D_8015F634->unk_18->unk_410->stepZ;
     if ( rec->unk_4 < 0 ) {
         rec->unk_4 = 0;
         return;

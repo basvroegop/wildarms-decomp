@@ -103,10 +103,10 @@ void func_8015A68C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     if ( D_8015F634->unk_10 & 0x4 ) {
         return;
     }
-    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 4;
-    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 16 + 4;
-    rec->unk_14 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 2;
-    rec->unk_16 += D_8015F634->unk_18->unk_410->unk_8 * 16 + 2;
+    rec->unk_8 += D_8015F634->unk_18->unk_410->stepX * 16 + 4;
+    rec->unk_C += D_8015F634->unk_18->unk_410->stepZ * 16 + 4;
+    rec->unk_14 += D_8015F634->unk_18->unk_410->stepX * 16 + 2;
+    rec->unk_16 += D_8015F634->unk_18->unk_410->stepZ * 16 + 2;
 }
 
 // the handlers main runs, by script argument
@@ -143,7 +143,7 @@ func_8015A9F8
 */
 s16 func_8015A9F8( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_0;
+    return D_8015F634->unk_18->unk_410->dir;
 }
 
 INCLUDE_RODATA("asm/cdstg060/nonmatchings/B560", D_8014F040);

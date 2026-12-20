@@ -425,8 +425,8 @@ func_80058A08
 */
 s32 func_80058A08( void )
 {
-    if ( ( D_80133DD8.unk_408->body.flags & 0x80 ) || D_80133DD8.unk_410->unk_74.unk_0 != 0
-         || D_80133DD8.unk_410->unk_7C != 0 || D_80133DD8.unk_410->unk_7E.unk_0 != 0
+    if ( ( D_80133DD8.unk_408->body.flags & 0x80 ) || D_80133DD8.unk_410->knock.state != 0
+         || D_80133DD8.unk_410->unk_7C != 0 || D_80133DD8.unk_410->mode.state != 0
          || D_80133DD8.unk_410->unk_E0 != 0
          || D_800D2D9C[2] != 0 ) {
         return 0;
@@ -461,10 +461,10 @@ s32 Menu_RunMainMenu( s32 pad )
         case 0:
             if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010DFB8.unk_D4 == 0
                  && ( D_800D25FA | D_800D25FC ) == 0 && D_800D2638 == 0
-                 && D_80133DD8.unk_410->unk_14A.unk_0 == 0 && D_800D2D44 == 0
+                 && D_80133DD8.unk_410->act.state == 0 && D_800D2D44 == 0
                  && D_80133DD8.unk_410->unk_F2 == 0
-                 && ( D_80133DD8.unk_410->unk_60.unk_0 == 0
-                      || D_80133DD8.unk_410->unk_60.unk_2 == 3 )
+                 && ( D_80133DD8.unk_410->lift.actor == 0
+                      || D_80133DD8.unk_410->lift.state == 3 )
                  && func_800653D0() == 0 ) {
                 if ( pad & 0x40000 ) {
                     if ( D_80134268.unk_2 != 0 ) {

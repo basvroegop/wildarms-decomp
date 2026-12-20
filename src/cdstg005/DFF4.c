@@ -74,14 +74,14 @@ func_8015D0C4
 */
 s32 func_8015D0C4( void )
 {
-    unk801341E8_t *player;
+    fldPlayer_t *player;
     s32 result;
 
     player = D_8015F634->unk_18->unk_410;
     result = 0;
-    if ( player->unk_58.unk_4 <= 0 ) {
+    if ( player->dash.speed <= 0 ) {
         result = 1;
-        if ( player->unk_74.unk_0 != 0 ) {
+        if ( player->knock.state != 0 ) {
             result = 2;
         }
     }
@@ -95,7 +95,7 @@ func_8015D10C
 */
 s32 func_8015D10C( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_74.unk_0 == 0;
+    return D_8015F634->unk_18->unk_410->knock.state == 0;
 }
 
 /*
@@ -107,18 +107,18 @@ void func_8015D134( void )
 {
     unkGame_t *game;
     fldPlace_t *leader;
-    unk801341E8_t *player;
+    fldPlayer_t *player;
 
     game = D_8015F634->unk_18;
     leader = game->unk_408;
     player = game->unk_410;
     leader->body.speed = 0;
     leader->body.flags &= ~0x100;
-    player->unk_58.unk_6 = D_8015F634->unk_18->unk_410->unk_0;
+    player->dash.dir = D_8015F634->unk_18->unk_410->dir;
     D_801600EC = 0;
-    player->unk_58.unk_4 = 0x400;
-    player->unk_58.unk_0 = 1;
-    player->unk_58.unk_2 = 3;
+    player->dash.speed = 0x400;
+    player->dash.state = 1;
+    player->dash.stage = 3;
 }
 
 /*
@@ -462,8 +462,8 @@ void func_8015DAB4( unk800D2D38_t *rec )
         rec->unk_1C += rec->unk_16;
         rec->unk_0->pos.vx += rec->unk_1A >> 6;
         rec->unk_0->pos.vy -= rec->unk_1C >> 6;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
         rec->unk_1A &= 0x3F;
         rec->unk_1C &= 0x3F;
         if ( rec->unk_0->pos.vy < -120 || rec->unk_0->pos.vx > 160 ) {
@@ -1061,8 +1061,8 @@ void func_8015F6AC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     i;
 
     ot = &arg->unk_0[3][1];
-    dx = D_8015F634->unk_18->unk_410->unk_4;
-    dz = D_8015F634->unk_18->unk_410->unk_8;
+    dx = D_8015F634->unk_18->unk_410->stepX;
+    dz = D_8015F634->unk_18->unk_410->stepZ;
     D_8015F634->RotMatrix( &D_801610C8, &D_801610E0 );
     for ( i = 0; i < 32; i++ ) {
         gte_SetRotMatrix( &D_801610E0 );

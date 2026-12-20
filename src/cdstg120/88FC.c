@@ -20,7 +20,7 @@ void func_801578FC( void )
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->unk_0;
+    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
 }
 
 /*
@@ -548,7 +548,7 @@ void func_80158364( void )
         if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
             for ( k = 0; k < count; k++ ) {
                 ifc->unk_18->unk_E4[ifc->unk_18->unk_8.unk_0[k]].body.layer = spots[i].unk_4;
-                ifc->unk_18->unk_410->unk_24 = ifc->unk_1C[spots[i].unk_4 / 2];
+                ifc->unk_18->unk_410->layer = ifc->unk_1C[spots[i].unk_4 / 2];
             }
             if ( spots[i].unk_4 == 0 ) {
                 ifc->unk_60 = 0x10040006;

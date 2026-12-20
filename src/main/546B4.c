@@ -165,7 +165,7 @@ void func_800654E0( void )
     }
     if ( D_8012D108.unk_74.unk_0 != NULL ) {
         if ( D_800D2FB4 ) {
-            region = D_8012D108.unk_7C[D_80133DD8.unk_410->unk_12 != 0];
+            region = D_8012D108.unk_7C[D_80133DD8.unk_410->vehicle != 0];
             D_800D2FB6 = 0;
             x = D_80133DD8.unk_408->body.x >> 4;
             z = D_80133DD8.unk_408->body.z >> 4;
@@ -175,7 +175,7 @@ void func_800654E0( void )
                 region++;
             }
             D_8012D108.unk_78 =
-                D_8012D108.unk_74.unk_1[D_80133DD8.unk_410->unk_12 != 0][D_800D2FB6];
+                D_8012D108.unk_74.unk_1[D_80133DD8.unk_410->vehicle != 0][D_800D2FB6];
             for ( p->unk_6 = 0; D_8012D108.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
             }
         } else {
@@ -221,7 +221,7 @@ a menu, a message, an effect, a script or the start of D_800E10F8
 */
 s32 func_800657C8( void )
 {
-    unk801341E8_t *p;
+    fldPlayer_t *p;
 
     if ( D_800D2C50 & 0x60000006 ) {
         return 0;
@@ -233,13 +233,13 @@ s32 func_800657C8( void )
         return 0;
     }
     p = D_80133DD8.unk_410;
-    if ( p->unk_74.unk_0 != 0 || p->unk_7C != 0 || p->unk_7E.unk_0 != 0 || p->unk_E0 != 0 ) {
+    if ( p->knock.state != 0 || p->unk_7C != 0 || p->mode.state != 0 || p->unk_E0 != 0 ) {
         return 0;
     }
-    if ( p->unk_14A.unk_0 != 0 && ( p->unk_14A.unk_2 == 2 || p->unk_14A.unk_2 == 6 ) ) {
+    if ( p->act.state != 0 && ( p->act.kind == 2 || p->act.kind == 6 ) ) {
         return 0;
     }
-    if ( p->unk_12 != 0 && p->unk_14E > 0 ) {
+    if ( p->vehicle != 0 && p->vehicleKind > 0 ) {
         return 0;
     }
     return Fld_GetRect( D_800D2FC0 )->unk_19;
@@ -256,7 +256,7 @@ past 1000 weighted steps, starts a random one at 1 in 128
 void func_800659B0( void )
 {
     UnkStruct_800E10F8  *p;
-    unk801341E8_t       *pl;
+    fldPlayer_t         *pl;
     s32                 dx;
     s32                 dy;
     s32                 steps;
@@ -273,8 +273,8 @@ void func_800659B0( void )
     }
     pl = D_80133DD8.unk_410;
     p = &D_800E10F8;
-    dx = abs( pl->unk_4 );
-    dy = abs( pl->unk_8 );
+    dx = abs( pl->stepX );
+    dy = abs( pl->stepZ );
     if ( ( dx | dy ) == 0 ) {
         return;
     }

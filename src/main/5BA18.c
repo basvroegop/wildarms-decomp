@@ -901,11 +901,11 @@ s32 func_8006DF14( void )
         if ( D_80133DD8.unk_6 >= 2 ) {
             return 0;
         }
-        return pics[D_80133DD8.unk_410->unk_18 & 0xF];
+        return pics[D_80133DD8.unk_410->attr & 0xF];
     }
     if ( D_800D2EC4 == 0xFE ) {
         if ( D_80133DD8.unk_6 < 2 ) {
-            return pics[D_80133DD8.unk_410->unk_18 & 0xF];
+            return pics[D_80133DD8.unk_410->attr & 0xF];
         }
         if ( D_80133DD8.unk_6 < 32 ) {
             return 11;

@@ -39,7 +39,7 @@ func_8015ACE4
 */
 s16 func_8015ACE4( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_0;
+    return D_8015F634->unk_18->unk_410->dir;
 }
 
 /*

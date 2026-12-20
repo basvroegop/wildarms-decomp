@@ -116,8 +116,8 @@ void func_8015BDA0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     if ( D_8015F634->unk_10 & 0x4 ) {
         return;
     }
-    rec->unk_8 = rec->unk_8 - 4 - D_8015F634->unk_18->unk_410->unk_4 * 16;
-    rec->unk_C = rec->unk_C - 4 - D_8015F634->unk_18->unk_410->unk_8 * 16;
+    rec->unk_8 = rec->unk_8 - 4 - D_8015F634->unk_18->unk_410->stepX * 16;
+    rec->unk_C = rec->unk_C - 4 - D_8015F634->unk_18->unk_410->stepZ * 16;
     if ( rec->unk_8 > 0x1C00 ) {
         rec->unk_8 -= 0x1C00;
     }

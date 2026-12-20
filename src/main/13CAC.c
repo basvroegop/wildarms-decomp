@@ -1226,7 +1226,7 @@ void Fld_PlaceLayer( fldLayer_t *rec )
     } else {
         rec->scrollX = D_80133DD8.unk_408->body.x - D_800D3064 / 2;
         rec->scrollY = D_80133DD8.unk_408->body.z - D_800D3066 / 2 - 16;
-        if ( rec != D_80133DD8.unk_410->unk_24 ) {
+        if ( rec != D_80133DD8.unk_410->layer ) {
             shift = rec->parallax >= 0 ? rec->parallax : -rec->parallax;
             if ( rec->parallax >= 0 ) {
                 dx = rec->scrollX < D_800D2E88[0] ? 0 : ( rec->scrollX - D_800D2E88[0] ) << shift;
@@ -1616,8 +1616,8 @@ void Fld_DrawLayer( fldLayer_t *rec, s32 buf, u32 n )
     map = rec->cells;
     tiles = rec->tiles;
     pts = rec->gridXY;
-    wrapX = rec != D_80133DD8.unk_410->unk_24 ? rec->wrapX : 0;
-    wrapY = rec != D_80133DD8.unk_410->unk_24 ? rec->wrapY : 0;
+    wrapX = rec != D_80133DD8.unk_410->layer ? rec->wrapX : 0;
+    wrapY = rec != D_80133DD8.unk_410->layer ? rec->wrapY : 0;
     startX = ( D_800D2E88[0] + rec->srcX ) / 16;
     startY = ( D_800D2E88[1] + rec->srcY ) / 16;
     if ( rec->flags & LAYERF_WINDOWS ) {
@@ -3161,7 +3161,7 @@ s32 func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                 count = cell->w;
             }
             amp = anim->unk_24 <= anim->unk_22 / 3 ? anim->unk_24 : anim->unk_22 / 3;
-            if ( anim == &D_80133DD8.unk_410->unk_28 && D_80133DD8.unk_410->unk_F4 == 2 ) {
+            if ( anim == &D_80133DD8.unk_410->anim && D_80133DD8.unk_410->unk_F4 == 2 ) {
                 count = 0;
             }
         } else {
@@ -3725,8 +3725,8 @@ void func_8002E9D8( u_long *ot, s32 i )
     w = D_80120340.unk_4;
     h = D_80120340.unk_8;
     if ( D_80120340.unk_0 != 0 && !( D_800D2C50 & 0x40000000 ) ) {
-        setRECT( win, x + ( D_80133DD8.unk_410->unk_28.pos.vx + sw / 2 ) - w / 2,
-                 y + ( D_80133DD8.unk_410->unk_28.pos.vy - 16 + sh / 2 ) - h / 2, w, h );
+        setRECT( win, x + ( D_80133DD8.unk_410->anim.pos.vx + sw / 2 ) - w / 2,
+                 y + ( D_80133DD8.unk_410->anim.pos.vy - 16 + sh / 2 ) - h / 2, w, h );
         func_8002E8C0( win );
         SetDrawArea( &D_80120268[i], win );
     } else {
@@ -3762,7 +3762,7 @@ D_800D2C50 has bit 29 or 30
 */
 void func_8002EC48( u_long *ot, s32 buf )
 {
-    unk801341E8_t *pl;
+    fldPlayer_t *pl;
     SPRT *sprt;
     DR_MODE *mode;
 
@@ -3788,8 +3788,8 @@ void func_8002EC48( u_long *ot, s32 buf )
         sprt->v0 = 0xF4;
         sprt->h = 12;
         sprt->w = D_800D2EBC;
-        sprt->x0 = D_80134268.screenX + ( pl->unk_28.pos.vx + D_800D3064 / 2 - D_800D2EBC / 2 );
-        sprt->y0 = D_80134268.screenY + ( pl->unk_28.pos.vy + D_800D3066 / 2 + 12 )
+        sprt->x0 = D_80134268.screenX + ( pl->anim.pos.vx + D_800D3064 / 2 - D_800D2EBC / 2 );
+        sprt->y0 = D_80134268.screenY + ( pl->anim.pos.vy + D_800D3066 / 2 + 12 )
                    - D_800D2E9C / 2;
         sprt->clut = GetClut( 0x3C0, 0x10F );
         addPrim( ot, sprt );

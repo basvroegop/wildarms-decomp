@@ -40,7 +40,7 @@ void func_8015A950( void )
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->unk_0;
+    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
 }
 
 /*

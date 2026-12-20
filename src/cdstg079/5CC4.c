@@ -89,8 +89,8 @@ void func_80154DB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( &ot[1], sprt );
     addPrim( &ot[1], &D_80156290[buf] );
-    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 8;
-    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 16 - 8;
+    rec->unk_8 += D_8015F634->unk_18->unk_410->stepX * 16 + 8;
+    rec->unk_C += D_8015F634->unk_18->unk_410->stepZ * 16 - 8;
 }
 
 /*

@@ -240,7 +240,7 @@ void func_8002F42C( void )
         return;
     }
     shown = 0;
-    layer = D_80133DD8.unk_410->unk_24;
+    layer = D_80133DD8.unk_410->layer;
     for ( i = 0; i < D_800D2D58; i++ ) {
         if ( D_800F7EE8[i] == 0 ) {
             continue;

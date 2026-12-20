@@ -109,7 +109,7 @@ s32  func_80033BEC( unkGame_t *game, s32 v, s32 *p );
 void func_80033C94( unkGame_t *game );
 void func_80033CD4( unkGame_t *game );
 s32  func_80033D0C( unkGame_t *game, s32 v, s32 *p );
-void func_80033E4C( unk801341E8Entry_t *e, s32 i );
+void func_80033E4C( fldPlayerChar_t *e, s32 i );
 void func_80033FA0( unkGame_t *game, s16 mode );
 void func_80034048( unkGame_t *game );
 s32  func_8003406C( unkGame_t *game, s32 v, s32 *p );

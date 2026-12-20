@@ -65,8 +65,8 @@ void func_8015D9E8( unk800D2D38_t *rec )
         return;
     }
     if ( rec->unk_C <= 240 ) {
-        rec->unk_8 -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_C -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_8 -= D_8015F634->unk_18->unk_410->stepX;
+        rec->unk_C -= D_8015F634->unk_18->unk_410->stepZ;
     }
     rec->unk_8 -= ( rec->unk_14 >> 4 ) * rec->unk_1A;
     rec->unk_14--;
@@ -328,7 +328,7 @@ void func_8015E098( void )
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->unk_0;
+    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
 }
 
 /*
@@ -361,7 +361,7 @@ func_8015E15C
 */
 s16 func_8015E15C( void )
 {
-    return D_8015F634->unk_18->unk_410->unk_0;
+    return D_8015F634->unk_18->unk_410->dir;
 }
 
 /*

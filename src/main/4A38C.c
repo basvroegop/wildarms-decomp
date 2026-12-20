@@ -31,7 +31,7 @@ s32 func_8005AFAC( s32 id )
         }
         break;
     case 0xF2:
-        if ( !( D_800D2FB4 & 1 ) || D_80133DD8.unk_410->unk_12 != 0 ) {
+        if ( !( D_800D2FB4 & 1 ) || D_80133DD8.unk_410->vehicle != 0 ) {
             ok = 0;
         }
         break;
@@ -497,17 +497,17 @@ s32 func_8005BF74( s32 id )
         if ( func_80058A08() == 0 ) {
             ok = 0;
         }
-        if ( D_80133DD8.unk_410->unk_60.unk_0 != 0 ) {
+        if ( D_80133DD8.unk_410->lift.actor != 0 ) {
             ok = 0;
         }
         break;
     case 0x23:
-        if ( D_80133DD8.unk_410->unk_12 != 0 ) {
+        if ( D_80133DD8.unk_410->vehicle != 0 ) {
             ok = 0;
         }
         break;
     case 0x2F:
-        if ( D_800D2FB4 == 0 || D_80133DD8.unk_410->unk_12 != 0 ) {
+        if ( D_800D2FB4 == 0 || D_80133DD8.unk_410->vehicle != 0 ) {
             ok = 0;
         }
         break;

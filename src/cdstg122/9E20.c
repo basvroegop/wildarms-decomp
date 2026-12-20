@@ -223,7 +223,7 @@ void func_8015916C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     addPrim( &ot[511], &D_8015A700[buf] );
     addPrim( &ot[511], &D_8015A740[buf][0] );
     if ( !( D_8015F634->unk_10 & 4 ) ) {
-        rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 8;
+        rec->unk_C += D_8015F634->unk_18->unk_410->stepZ * 8;
     }
 }
 
@@ -370,8 +370,8 @@ void func_8015982C( unk800D2D38_t *rec )
     s32 dx;
     s32 dz;
 
-    dx = D_8015F634->unk_18->unk_410->unk_4 * 16;
-    dz = D_8015F634->unk_18->unk_410->unk_8 * 16;
+    dx = D_8015F634->unk_18->unk_410->stepX * 16;
+    dz = D_8015F634->unk_18->unk_410->stepZ * 16;
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }

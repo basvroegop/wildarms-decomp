@@ -185,8 +185,8 @@ void func_80156FE8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     i;
 
     ot = &arg->unk_0[3][1];
-    dx = D_8015F634->unk_18->unk_410->unk_4;
-    dz = D_8015F634->unk_18->unk_410->unk_8;
+    dx = D_8015F634->unk_18->unk_410->stepX;
+    dz = D_8015F634->unk_18->unk_410->stepZ;
     D_8015F634->RotMatrix( &D_801588C0, &D_801588D8 );
     for ( i = 0; i < 32; i++ ) {
         gte_SetRotMatrix( &D_801588D8 );

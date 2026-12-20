@@ -228,8 +228,8 @@ void func_80158914( unk800D2D38_t *rec )
     s32 dx;
     s32 dz;
 
-    dx = D_8015F634->unk_18->unk_410->unk_4 * 16;
-    dz = D_8015F634->unk_18->unk_410->unk_8 * 16;
+    dx = D_8015F634->unk_18->unk_410->stepX * 16;
+    dz = D_8015F634->unk_18->unk_410->stepZ * 16;
     if ( D_8015F634->unk_10 & 0xE0000004 ) {
         return;
     }
@@ -317,8 +317,8 @@ void func_80158BB8( unk800D2D38_t *rec )
         return;
     }
     if ( rec->unk_8 == 0 ) {
-        D_8015A214 -= D_8015F634->unk_18->unk_410->unk_4;
-        D_8015A218 -= D_8015F634->unk_18->unk_410->unk_8;
+        D_8015A214 -= D_8015F634->unk_18->unk_410->stepX;
+        D_8015A218 -= D_8015F634->unk_18->unk_410->stepZ;
     }
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
@@ -342,8 +342,8 @@ void func_80158BB8( unk800D2D38_t *rec )
         }
         rec->unk_1A &= 0x1F;
         rec->unk_0->pos.vy--;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
         if ( rec->unk_0->pos.vx < -192 ) {
             rec->unk_0->pos.vx = -192;
         }

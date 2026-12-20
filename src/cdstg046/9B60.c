@@ -180,8 +180,8 @@ void func_80158EAC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         setRGB0( sprt, r, g, b );
         addPrim( ot, sprt );
         if ( !( D_8015F634->unk_10 & 4 ) ) {
-            D_8015A498[k][2] = D_8015A498[k][2] - 8 - D_8015F634->unk_18->unk_410->unk_4 * 16;
-            D_8015A498[k][3] = D_8015A498[k][3] - 8 - D_8015F634->unk_18->unk_410->unk_8 * 16;
+            D_8015A498[k][2] = D_8015A498[k][2] - 8 - D_8015F634->unk_18->unk_410->stepX * 16;
+            D_8015A498[k][3] = D_8015A498[k][3] - 8 - D_8015F634->unk_18->unk_410->stepZ * 16;
             if ( D_8015A498[k][2] > 0x1D00 ) {
                 D_8015A498[k][2] -= 0x1D00;
             }
@@ -208,8 +208,8 @@ void func_80158EAC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     if ( D_8015F634->unk_10 & 4 ) {
         return;
     }
-    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 4;
-    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 16 + 4;
+    rec->unk_8 += D_8015F634->unk_18->unk_410->stepX * 16 + 4;
+    rec->unk_C += D_8015F634->unk_18->unk_410->stepZ * 16 + 4;
 }
 
 /*
@@ -263,8 +263,8 @@ void func_80159334( unk800D2D38_t *rec )
         rec->unk_4 = 0;
         return;
     }
-    rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->unk_4;
-    rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->unk_8;
+    rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
+    rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
     switch ( rec->unk_1A ) {
     case 0:
         rec->unk_1A++;
@@ -569,8 +569,8 @@ void func_80159DE0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     if ( D_8015F634->unk_10 & 0x4 ) {
         return;
     }
-    rec->unk_8 += D_8015F634->unk_18->unk_410->unk_4 * 16 + 8;
-    rec->unk_C += D_8015F634->unk_18->unk_410->unk_8 * 16 - 8;
+    rec->unk_8 += D_8015F634->unk_18->unk_410->stepX * 16 + 8;
+    rec->unk_C += D_8015F634->unk_18->unk_410->stepZ * 16 - 8;
 }
 
 // the handlers main runs, by script argument

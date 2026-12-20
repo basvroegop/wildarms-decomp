@@ -157,9 +157,9 @@ void func_80156850( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         return;
     }
     speed = D_8015F634->unk_44->unk_50;
-    rec->unk_C += speed + ( D_8015F634->unk_18->unk_410->unk_8 << 4 );
-    rec->unk_16 += speed / 2 + ( D_8015F634->unk_18->unk_410->unk_8 << 4 );
-    rec->unk_1C += speed / 16 + ( D_8015F634->unk_18->unk_410->unk_8 << 4 );
+    rec->unk_C += speed + ( D_8015F634->unk_18->unk_410->stepZ << 4 );
+    rec->unk_16 += speed / 2 + ( D_8015F634->unk_18->unk_410->stepZ << 4 );
+    rec->unk_1C += speed / 16 + ( D_8015F634->unk_18->unk_410->stepZ << 4 );
 }
 
 // the handlers main runs, by script argument

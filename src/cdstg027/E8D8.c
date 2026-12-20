@@ -364,8 +364,8 @@ void func_8015E4E8( unk800D2D38_t *rec )
     }
     place = rec->unk_C;
     if ( rec->unk_8 == 0 ) {
-        D_80160F70[place] -= D_8015F634->unk_18->unk_410->unk_4;
-        D_80160F80[place] -= D_8015F634->unk_18->unk_410->unk_8;
+        D_80160F70[place] -= D_8015F634->unk_18->unk_410->stepX;
+        D_80160F80[place] -= D_8015F634->unk_18->unk_410->stepZ;
         if ( D_80160F70[place] < -192 ) {
             D_80160F70[place] = 192;
             D_80160F80[place] = D_8015F634->rand() % 240 - 120;
@@ -405,8 +405,8 @@ void func_8015E4E8( unk800D2D38_t *rec )
         }
         rec->unk_1A &= 0x1F;
         rec->unk_0->pos.vy--;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
         if ( rec->unk_0->pos.vx < -192 ) {
             rec->unk_0->pos.vx = -192;
         }
@@ -515,8 +515,8 @@ void func_8015EB00( unk800D2D38_t *rec )
         }
         rec->unk_1A &= 0x3F;
         rec->unk_0->pos.vy--;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
         anim = rec->unk_0;
         entry = &anim->entries[anim->entry];
         if ( anim->hold == 1 && anim->frame + 1 == entry->count ) {
@@ -593,8 +593,8 @@ void func_8015EECC( unk800D2D38_t *rec )
         rec->unk_1C += rec->unk_16;
         rec->unk_0->pos.vx += rec->unk_1A >> 6;
         rec->unk_0->pos.vy -= rec->unk_1C >> 6;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->unk_4;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->unk_8;
+        rec->unk_0->pos.vx -= D_8015F634->unk_18->unk_410->stepX;
+        rec->unk_0->pos.vy -= D_8015F634->unk_18->unk_410->stepZ;
         rec->unk_1A &= 0x3F;
         rec->unk_1C &= 0x3F;
         if ( rec->unk_0->pos.vy < -120 || rec->unk_0->pos.vx > 160 ) {
@@ -1117,7 +1117,7 @@ void func_8015FFF8( void )
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->unk_408->touched - 1];
     actor->timer = -1;
     actor->flags |= 0x40000000;
-    actor->body.dir = D_8015F634->unk_18->unk_410->unk_0;
+    actor->body.dir = D_8015F634->unk_18->unk_410->dir;
 }
 
 /*

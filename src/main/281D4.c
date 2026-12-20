@@ -35,7 +35,7 @@ changed (D_800D302C, D_800D3030)
 void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
 {
     fldPlace_t          *lead;
-    unk801341E8_t       *pl;
+    fldPlayer_t         *pl;
     fldAnim_t           *anim;
     fldAnimEntry_t *entry;
     fldAnimFrame_t      *rec;
@@ -61,26 +61,26 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
     hold = anim2 = 0;
     pl = game->unk_410;
     if ( lead->body.facing >= 0 ) {
-        if ( pl->unk_28.flags & 2 ) {
+        if ( pl->anim.flags & 2 ) {
             dir = lead->body.facing;
         } else {
             dir = func_8002FFBC( lead->body.facing );
         }
-    } else if ( pl->unk_28.flags & 2 ) {
+    } else if ( pl->anim.flags & 2 ) {
         dir = lead->body.dir;
     } else {
         dir = func_8002FFBC( lead->body.dir );
     }
-    pl->unk_28.flags &= ~2;
+    pl->anim.flags &= ~2;
     if ( D_800D2D9C[2] ) {
         if ( D_800D2E2C ) {
-            anim = &pl->unk_28;
+            anim = &pl->anim;
             if ( anim->resId != 400 ) {
                 flags = D_800C7CD8[dir];
                 pose = D_800C7CA8[dir] + 26;
                 anim2 = D_800C7CC0[dir] + 26;
             } else {
-                if ( pl->unk_12 > 0 ) {
+                if ( pl->vehicle > 0 ) {
                     entry = &anim->entries[anim->entry];
                     if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count
                            && anim->loops == 1 )
@@ -88,7 +88,7 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
                         pose = D_800C7CA8[dir];
                         anim2 = D_800C7CC0[dir];
                         flags = D_800C7CD8[dir];
-                        pl->unk_12 = -pl->unk_12;
+                        pl->vehicle = -pl->vehicle;
                     } else {
                         flags = D_800C7CD8[dir];
                         pose = D_800C7CA8[dir] + 26;
@@ -101,8 +101,8 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
                 }
             }
         } else {
-            if ( pl->unk_12 < 0 ) {
-                pl->unk_12 = -pl->unk_12;
+            if ( pl->vehicle < 0 ) {
+                pl->vehicle = -pl->vehicle;
             }
             flags = D_800C7CD8[dir];
             pose = D_800C7CA8[dir] + 52;
@@ -111,11 +111,11 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
         if ( D_800D2D9C[2] > D_800C75E8[1][2] && ( D_801322B8.unk_0 & 1 ) ) {
             pl->unk_10 = 8;
         }
-        pl->unk_28.flags |= 2;
-    } else if ( pl->unk_12 && pl->unk_14E == 0 && D_800D25EC == 1 ) {
+        pl->anim.flags |= 2;
+    } else if ( pl->vehicle && pl->vehicleKind == 0 && D_800D25EC == 1 ) {
         pose = D_800C7CF0[dir];
         flags = D_800C7D08[dir];
-    } else if ( pl->unk_12 && pl->unk_14E == 2 && D_800D25EC == 1 ) {
+    } else if ( pl->vehicle && pl->vehicleKind == 2 && D_800D25EC == 1 ) {
         if ( arg2 ) {
             pose = D_800C7D20[dir];
             flags = D_800C7D38[dir];
@@ -123,8 +123,8 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
             pose = D_800C7D20[dir / 3 * 3] + 78;
             flags = D_800C7D38[dir / 3 * 3];
         }
-    } else if ( pl->unk_7E.unk_0 ) {
-        switch ( pl->unk_7E.unk_0 ) {
+    } else if ( pl->mode.state ) {
+        switch ( pl->mode.state ) {
         case 1:
             pose = 28;
             flags = 2;
@@ -146,14 +146,14 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
             flags = D_800C7894[dir];
             break;
         }
-    } else if ( pl->unk_14A.unk_0 ) {
-        pose = D_800C7C3C[pl->unk_14A.unk_2][dir];
-        hold = D_800C7C9C[pl->unk_14A.unk_2];
-        flags = D_800C7C6C[pl->unk_14A.unk_2][dir];
-        switch ( pl->unk_14A.unk_2 ) {
+    } else if ( pl->act.state ) {
+        pose = D_800C7C3C[pl->act.kind][dir];
+        hold = D_800C7C9C[pl->act.kind];
+        flags = D_800C7C6C[pl->act.kind][dir];
+        switch ( pl->act.kind ) {
         case 2:
-            if ( !( pl->unk_58.unk_0 < 2 && pl->unk_58.unk_2 == 2 )
-                 && pl->unk_58.unk_4 < D_800D2D16 ) {
+            if ( !( pl->dash.state < 2 && pl->dash.stage == 2 )
+                 && pl->dash.speed < D_800D2D16 ) {
                 pose = D_800C787C[dir];
                 flags = D_800C7894[dir];
             }
@@ -172,14 +172,14 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
             }
             break;
         }
-    } else if ( pl->unk_18 & 0x80000 ) {
-        if ( arg2 && ( pl->unk_0 == 0 || pl->unk_0 == 3 || pl->unk_0 == 21 ) ) {
+    } else if ( pl->attr & 0x80000 ) {
+        if ( arg2 && ( pl->dir == 0 || pl->dir == 3 || pl->dir == 21 ) ) {
             pose = 45;
-        } else if ( arg2 && ( pl->unk_0 == 12 || pl->unk_0 == 9 || pl->unk_0 == 15 ) ) {
+        } else if ( arg2 && ( pl->dir == 12 || pl->dir == 9 || pl->dir == 15 ) ) {
             pose = 46;
         } else {
             pose = 45;
-            pl->unk_28.flags |= 1;
+            pl->anim.flags |= 1;
         }
         flags = 2;
     } else if ( lead->body.flags & 0x80 ) {
@@ -188,10 +188,10 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
     } else if ( pl->unk_7C ) {
         pose = D_800C790C[dir];
         flags = D_800C7924[dir];
-    } else if ( pl->unk_74.unk_0 < 0 ) {
+    } else if ( pl->knock.state < 0 ) {
         pose = D_800C77BC[dir];
         flags = D_800C77D4[dir];
-    } else if ( pl->unk_74.unk_0 > 0 ) {
+    } else if ( pl->knock.state > 0 ) {
         pose = D_800C77EC[dir];
         flags = D_800C7804[dir];
     } else if ( pl->unk_E8 ) {
@@ -214,16 +214,16 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
         if ( !( rand() & 0xF ) ) {
             pl->unk_10 = 1;
         }
-    } else if ( pl->unk_58.unk_0 ) {
-        if ( ( pl->unk_58.unk_0 < 2 && pl->unk_58.unk_2 == 2 ) || pl->unk_58.unk_4 >= D_800D2D16 ) {
+    } else if ( pl->dash.state ) {
+        if ( ( pl->dash.state < 2 && pl->dash.stage == 2 ) || pl->dash.speed >= D_800D2D16 ) {
             pose = D_800C784C[dir];
             flags = D_800C7864[dir];
         } else {
             pose = D_800C787C[dir];
             flags = D_800C7894[dir];
         }
-    } else if ( pl->unk_60.unk_0 ) {
-        if ( pl->unk_60.unk_2 == 3 ) {
+    } else if ( pl->lift.actor ) {
+        if ( pl->lift.state == 3 ) {
             if ( arg2 ) {
                 pose = D_800C79CC[dir];
                 flags = D_800C79E4[dir];
@@ -232,7 +232,7 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
                 flags = D_800C79B4[dir];
             }
         } else {
-            if ( pl->unk_60.unk_2 < 3 ) {
+            if ( pl->lift.state < 3 ) {
                 pose = D_800C796C[dir];
                 flags = D_800C7984[dir];
             } else {
@@ -240,7 +240,7 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
                 flags = D_800C7834[dir];
             }
             hold = 1;
-            if ( pl->unk_60.unk_6 ) {
+            if ( pl->lift.unk_6 ) {
                 pose += 3;
             }
         }
@@ -274,8 +274,8 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
         mode = 0;
         prev = 0;
     } else {
-        mode = ( pl->unk_18 >> 4 ) & 0x3F;
-        prev = ( pl->unk_1C >> 4 ) & 0x3F;
+        mode = ( pl->attr >> 4 ) & 0x3F;
+        prev = ( pl->prevAttr >> 4 ) & 0x3F;
         if ( mode == 1 ) {
             if ( arg2 ) {
                 D_800D2602++;
@@ -297,10 +297,10 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
         reset = 0;
         if ( D_8012D108.unk_0 == NULL ) {
             if ( lead->touched ) {
-                if ( pl->unk_14A.unk_2 != 6 ) {
+                if ( pl->act.kind != 6 ) {
                     reset = ( lead->unk_2C & 1 ) ? 0 : -1;
                 }
-            } else if ( pl->unk_14A.unk_2 != 6 || D_800D2F18 != 2 ) {
+            } else if ( pl->act.kind != 6 || D_800D2F18 != 2 ) {
                 reset = -1;
             }
             if ( reset ) {
@@ -317,16 +317,16 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
     id = D_800C7D50[flags >> 1];
     flags &= 1;
     changed = 0;
-    if ( pose != pl->unk_28.entry || id != pl->unk_28.resId || flags != ( pl->unk_28.flags & 1 ) ) {
-        Fld_InitAnim( &pl->unk_28, id, pose, flags, pl->unk_28.flags, hold );
+    if ( pose != pl->anim.entry || id != pl->anim.resId || flags != ( pl->anim.flags & 1 ) ) {
+        Fld_InitAnim( &pl->anim, id, pose, flags, pl->anim.flags, hold );
         changed = 1;
     }
     if ( changed || mode != prev ) {
-        if ( pl->unk_12 ) {
-            if ( pl->unk_14E == 1 ) {
+        if ( pl->vehicle ) {
+            if ( pl->vehicleKind == 1 ) {
                 Fld_InitAnim( &D_800E1110, id, anim2, flags, D_800E1110.flags, 0 );
             }
-        } else if ( mode == 1 && pl->unk_74.unk_0 == 0 ) {
+        } else if ( mode == 1 && pl->knock.state == 0 ) {
             D_800E1110.flags &= ~0x102;
             Fld_InitAnim( &D_800E1110, 602, 18, 0, D_800E1110.flags, 0 );
             func_80040018( 0 );
@@ -338,27 +338,27 @@ void Fld_PickLeaderAnim( unkGame_t *game, s32 arg1, s32 arg2 )
             }
         }
     }
-    if ( arg2 && pl->unk_74.unk_0 == 0 ) {
+    if ( arg2 && pl->knock.state == 0 ) {
         mask = 0xF;
-        if ( pl->unk_12 && pl->unk_14E == 2 ) {
+        if ( pl->vehicle && pl->vehicleKind == 2 ) {
             mask = 0x1F;
         }
         if ( mode == 1 ) {
-            if ( ( pl->unk_58.unk_0 == 0 || pl->unk_58.unk_4 < D_800D2D16 / 2 )
+            if ( ( pl->dash.state == 0 || pl->dash.speed < D_800D2D16 / 2 )
                  && ( D_800D2602 & mask ) == 1 && D_800D2614 ) {
-                func_800641C0( D_800D2614, pl->unk_28.pos.vx );
+                func_800641C0( D_800D2614, pl->anim.pos.vx );
             }
         } else if ( D_800D2604 && ( D_800D2608 & mask ) == 1 ) {
-            func_800641C0( D_800D2604, pl->unk_28.pos.vx );
+            func_800641C0( D_800D2604, pl->anim.pos.vx );
         }
     }
-    anim = &pl->unk_28;
+    anim = &pl->anim;
     entry = &anim->entries[anim->entry];
     frame = entry->first;
     rec = &anim->frames[anim->frame >= 0 ? frame + anim->frame : frame];
     part = &anim->parts[rec->part];
     cell = &anim->cells[part->cell];
-    if ( pl->unk_12 == 0 ) {
+    if ( pl->vehicle == 0 ) {
         sheet = anim->resId;
         at = sheet - 0x68;
         base = ( ( cell->v >> 5 ) * 10 + (u8)( cell->u / 24 ) ) * 0x300;
@@ -1338,7 +1338,7 @@ void func_8003BB38( fldActor_t *actor )
     if ( actor->held != 0 && !( actor->flags & 0x400 ) ) {
         if ( actor->body.dir >= 0 && actor->anim.entry >= 0 && !( actor->flags & 1 ) ) {
             if ( actor->body.facing >= 0 ) {
-                actor->body.facing = ( D_80133DD8.unk_410->unk_0 + 12 ) % 24;
+                actor->body.facing = ( D_80133DD8.unk_410->dir + 12 ) % 24;
             }
             Fld_FaceActor( actor, 0 );
         }
@@ -1377,7 +1377,7 @@ void Fld_ActorWander( fldActor_t *actor )
         actor->stepX = 0;
         actor->stepZ = 0;
         if ( !( actor->flags & 0x400 ) && actor->body.dir >= 0 && !( actor->flags & 0x1 ) ) {
-            dir = ( D_80133DD8.unk_410->unk_0 + 12 ) % 24;
+            dir = ( D_80133DD8.unk_410->dir + 12 ) % 24;
             actor->body.dir = dir;
             if ( actor->body.facing >= 0 ) {
                 actor->body.facing = dir;
@@ -1784,13 +1784,13 @@ func_8003CB6C
 */
 void func_8003CB6C( fldActor_t *actor, s32 time )
 {
-    if ( D_80133DD8.unk_410->unk_60.unk_0 == 0 ) {
+    if ( D_80133DD8.unk_410->lift.actor == 0 ) {
         actor->flags |= 0x40000000;
         if ( time < 0 ) {
             actor->flags |= 0x20000000;
         }
         actor->timer = time;
-        actor->body.dir = D_80133DD8.unk_410->unk_0;
+        actor->body.dir = D_80133DD8.unk_410->dir;
     }
 }
 
@@ -1864,8 +1864,8 @@ void func_8003CBCC( fldActor_t *actor )
         if ( ( actor->flags & 0x60000000 ) != 0x40000000 && flat ) {
             func_8003BADC( actor );
             Fld_SetActorAnim( actor, actor->def->unk_6, 0 );
-        } else if ( D_80133DD8.unk_410->unk_14A.unk_0 == 0
-                    || D_80133DD8.unk_410->unk_14A.unk_2 != 9 ) {
+        } else if ( D_80133DD8.unk_410->act.state == 0
+                    || D_80133DD8.unk_410->act.kind != 9 ) {
             hit = func_800457C8( &actor->body );
             if ( hit != 0 ) {
                 D_800D2620 = 0;
@@ -2271,14 +2271,14 @@ void Fld_DrawActors( u_long *ot, s32 buf )
         }
         y = body->y >> 5;
         if ( ABS( actor->state ) == 8 ) {
-            D_80117998 = *D_80133DD8.unk_410->unk_24->view;
+            D_80117998 = *D_80133DD8.unk_410->layer->view;
             D_80117998.scale.vx = actor->unk_86;
             D_80117998.scale.vy = actor->unk_88;
             func_8002C0F8( anim, y, actor->unk_84 ? 0x1FA : 0x1F8, &D_80117998 );
         } else {
             if ( flags & 0x40 ) {
                 view = &D_80117998;
-                *view = *D_80133DD8.unk_410->unk_24->view;
+                *view = *D_80133DD8.unk_410->layer->view;
                 actor->unk_7C += actor->unk_78 * D_800D300C;
                 actor->unk_80 += actor->unk_7A * D_800D300C;
                 if ( actor->unk_7C < 0 ) {

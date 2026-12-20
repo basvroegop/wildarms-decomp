@@ -256,8 +256,8 @@ void func_80153F40( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     }
     addPrim( &ot[511], &D_80155A80[buf][0] );
     if ( !( D_8015F634->unk_10 & 4 ) ) {
-        rec->unk_8 += 8 + D_8015F634->unk_18->unk_410->unk_4 * 16;
-        rec->unk_C += 8 + D_8015F634->unk_18->unk_410->unk_8 * 16;
+        rec->unk_8 += 8 + D_8015F634->unk_18->unk_410->stepX * 16;
+        rec->unk_C += 8 + D_8015F634->unk_18->unk_410->stepZ * 16;
     }
 }
 #endif

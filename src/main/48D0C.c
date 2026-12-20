@@ -88,10 +88,10 @@ s32 func_80059A3C( s32 pad )
             if ( D_800D2E12 == 0
                  && ( ( D_800D2C50 & 0x60000006 ) || D_800D2C38 != 0 || D_8010DFB8.unk_D4 != 0
                       || ( D_800D25FA | D_800D25FC ) != 0 || D_800D2638 != 0
-                      || D_80133DD8.unk_410->unk_14A.unk_0 != 0 || D_800D2D44 != 0
+                      || D_80133DD8.unk_410->act.state != 0 || D_800D2D44 != 0
                       || D_80133DD8.unk_410->unk_F2 != 0
-                      || ( D_80133DD8.unk_410->unk_60.unk_0 != 0
-                           && D_80133DD8.unk_410->unk_60.unk_2 != 3 ) ) ) {
+                      || ( D_80133DD8.unk_410->lift.actor != 0
+                           && D_80133DD8.unk_410->lift.state != 3 ) ) ) {
                 if ( D_800D2C4F != 0 && ( pad & 0x8000000 ) ) {
                     func_80024F48();
                 }

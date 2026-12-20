@@ -322,9 +322,9 @@ u32 func_80066800( u32 pad )
                     }
                 } else if ( pad & 0x2000000 ) {
                     D_80133DD8.unk_408->body.layer = ( D_80133DD8.unk_408->body.layer + 1 ) & 3;
-                    D_80133DD8.unk_410->unk_28.depth = D_80133DD8.unk_408->body.layer;
+                    D_80133DD8.unk_410->anim.depth = D_80133DD8.unk_408->body.layer;
                     D_800D2C50 &= 0x7FFFFFFF;
-                    D_80133DD8.unk_410->unk_24 = &D_80120280[D_80133DD8.unk_408->body.layer / 2];
+                    D_80133DD8.unk_410->layer = &D_80120280[D_80133DD8.unk_408->body.layer / 2];
                 }
             }
         }
@@ -405,32 +405,32 @@ one running rises (unk_4 by unk_6, which counts down to a restart, func_80033E4C
 */
 void func_80066BBC( u_long **ot, s32 buf )
 {
-    unk801341E8Mode_t   *mode;
-    unk801341E8Entry_t  *e;
-    unk801341E8_t       *pl;
+    fldPlayerMode_t     *mode;
+    fldPlayerChar_t     *e;
+    fldPlayer_t         *pl;
     void                *prim;
     s32                 i;
 
     prim = D_80117718[buf];
-    mode = &D_80133DD8.unk_410->unk_7E;
-    e = mode->unk_2;
+    mode = &D_80133DD8.unk_410->mode;
+    e = mode->chars;
     for ( i = 0; i < 8; i++, e++ ) {
-        if ( e->unk_2 > 0 ) {
-            if ( mode->unk_0 == 3 ) {
-                e->unk_2--;
+        if ( e->wait > 0 ) {
+            if ( mode->state == 3 ) {
+                e->wait--;
             } else {
-                e->unk_2 = -1;
+                e->wait = -1;
             }
-        } else if ( e->unk_2 == 0 ) {
+        } else if ( e->wait == 0 ) {
             e->unk_4 += e->unk_6;
             if ( --e->unk_6 == 0 ) {
-                if ( mode->unk_0 == 3 ) {
+                if ( mode->state == 3 ) {
                     func_80033E4C( e, 7 );
                 } else {
-                    e->unk_2 = -1;
+                    e->wait = -1;
                 }
             }
-            if ( e->unk_2 == 0 ) {
+            if ( e->wait == 0 ) {
                 e->unk_8 += e->unk_A;
                 if ( e->unk_A > 0 ) {
                     if ( --e->unk_A == 0 ) {
@@ -450,9 +450,9 @@ void func_80066BBC( u_long **ot, s32 buf )
                 // FUNC_800647A0_UNPROTOTYPED): retail passes both sums unnarrowed into its u16 and
                 // s16 parameters; the prototype adds andi 0xFFFF and sll/sra 16 (US and EU)
                 prim = func_800647A0(
-                    pl->unk_28.pos.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + D_80134268.screenX,
-                    pl->unk_28.pos.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + D_80134268.screenY,
-                    ot[4] + 1, prim, e->unk_0 );
+                    pl->anim.pos.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + D_80134268.screenX,
+                    pl->anim.pos.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + D_80134268.screenY,
+                    ot[4] + 1, prim, e->text );
             }
         }
     }
