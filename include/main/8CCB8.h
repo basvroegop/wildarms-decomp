@@ -138,9 +138,9 @@ extern menuPanel_t       D_8012F2A8;
 //
 // 8CCB8.c
 //
-// RULE-EXCEPTION: R25, func_8009D8D8 (u16) has no declaration: 6C9EC's func_8007E340 returns its
-// result without masking it, as an undeclared (int) call
-u16  func_8009D8F8( btlCtx_t *ctx );            // returns the count left
+// RULE-EXCEPTION: R25, Btl_GetArmBulletsLeft (u16) has no declaration: 6C9EC's func_8007E340
+// returns its result without masking it, as an undeclared (int) call
+u16  Btl_UseArmBullet( btlCtx_t *ctx );            // returns the count left
 s32  func_8009D99C( btlCtx_t *ctx, btlUnit_t *target, s32 i );
 // the handlers listed by D_800CA690, by kind (func_8009DD08)
 s32  func_8009DA64( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n );
@@ -154,7 +154,7 @@ s32  func_8009E040( s32 id );
 s32  func_8009E06C( s32 id );       // the first byte of id's fastDrawDefs record
                                     // (Btl_GetFastDrawDef)
 s32  func_8009E090( s32 id );
-s32  func_8009E0B4( s32 i );
+s32  Btl_CanPayFastDraw( s32 i );
 void func_8009E300( btlCtx_t *ctx, s32 arg1 );          // arg1: func_8008B468 passes 0, unread
 s32  func_8009EA30( btlCtx_t *ctx, s32 tries );
 // the handlers listed by D_800CA6C4, by id (func_8009EBE8)
@@ -166,7 +166,7 @@ s32  func_8009E908( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
 s32  func_8009E754( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
 s32  func_8009EAB4( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
 s32  func_8009EB60( void );         // the D_800CA6C4 handler of the menu's id
-s32  func_8009E0E0( btlUnit_t *unit, s32 i );
+s32  Btl_PayFastDraw( btlUnit_t *unit, s32 i );
 s32  func_8009E164( btlCtx_t *ctx, s32 range, s32 chance );
 s32  func_8009E1A0( btlCtx_t *ctx, btlUnit_t *target, s32 percent );
 s32  func_8009E1F0( btlCtx_t *ctx, btlUnit_t *target, s32 percent );

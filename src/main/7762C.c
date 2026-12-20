@@ -1032,7 +1032,7 @@ s32 func_80089688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
                 func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
             func_8009DD08( ctx, -1, 1 );
-            func_8009D8F8( ctx );
+            Btl_UseArmBullet( ctx );
             if ( target->unk_154 != -1 && act3 != NULL ) {
                 act3( ctx, unit, target, 0 );
             }
@@ -1139,7 +1139,7 @@ s32 func_80089A50( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             } else {
                 func_8009DD08( ctx, -1, 1 );
             }
-            func_8009D8F8( ctx );
+            Btl_UseArmBullet( ctx );
             if ( target->unk_154 != -1 && act3 != NULL ) {
                 act3( ctx, unit, target, 0 );
             }
@@ -1196,7 +1196,7 @@ s32 func_80089F54( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             btlEffectsLeft = 0;
             func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             func_8009DD08( ctx, -1, D_8012D860[0] );
-            func_8009D8F8( ctx );
+            Btl_UseArmBullet( ctx );
             func_800887AC( ctx, 8 );
             done = 1;
         }
@@ -1245,7 +1245,7 @@ s32 func_8008A158( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
                 func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
             func_8009DD08( ctx, -1, 1 );
-            func_8009D8F8( ctx );
+            Btl_UseArmBullet( ctx );
             func_800887AC( ctx, 8 );
             done = 1;
         }
@@ -1321,7 +1321,7 @@ s32 func_8008A320( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
                 func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
             func_8009DD08( ctx, -1, 1 );
-            func_8009D8F8( ctx );
+            Btl_UseArmBullet( ctx );
         }
         break;
     case 5:

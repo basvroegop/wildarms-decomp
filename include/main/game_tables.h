@@ -93,7 +93,7 @@ typedef struct {
 
 // Item ids the code names (itemNames; invented names, R7): the berries that do not wake a
 // fallen character (33EE8), the items the field allows only on the world map (4A38C's
-// func_8005AFAC), the two coins of the battle's item sound (712B4), and the 21 Guardian runes
+// Menu_CanUseItemHere), the two coins of the battle's item sound (712B4), and the 21 Guardian runes
 // "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on, worn in the EQUIP_RUNE slot (a rune index is
 // id - ITEM_FIRST_RUNE; 6C9EC, 858BC, 8B14C)
 #define ITEM_HEAL_BERRY         0x00        // "Heal Berry"
@@ -135,7 +135,7 @@ typedef struct {
 // 74684, 858BC, 8B14C; Game_GetSpellDef returns one. Type and member names invented (R7)
 typedef struct {
     u8  unk_0;
-    u8  cost;                   /* the MP it takes (func_80047FC4, func_80097814): "Heal" 3,
+    u8  cost;                   /* the MP it takes (Game_PaySpell, Btl_CanPaySpell): "Heal" 3,
                                    "Revive" 12 */
     u16 unk_2;
     u16 power;                  /* multiplies a unit's unk_DE[2] (func_80081D3C, 6C9EC: lhu);
@@ -150,7 +150,7 @@ typedef struct {
 } spellDef_t;
 
 // Spell ids the code names (spellNames; invented names, R7): the healing spells of 33EE8 and the
-// field spells 4A38C's func_8005BF74 restricts
+// field spells 4A38C's Menu_CanCastSpellHere restricts
 #define SPELL_HEAL              0x05        // "Heal"
 #define SPELL_ESCAPE            0x0E        // "Escape": "Warp to dungeon entrance"
 #define SPELL_INVISIBLE         0x23        // "Invisible": "Decrease encounter rate"

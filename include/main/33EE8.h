@@ -164,8 +164,8 @@ s32  func_80047E08( btlCtx_t *ctx, btlUnit_t *unit );                   // the c
 spellDef_t *Game_GetSpellDef( s32 id );
 s32  func_80047F00( s32 id );
 s32  func_80047F48( s32 id );
-s32  func_80047F74( s32 id );
-s32  func_80047FC4( spellDef_t *e );
+s32  Game_CanCastSpell( s32 id );
+s32  Game_PaySpell( spellDef_t *e );
 s32  func_80047FFC( btlUnit_t *unit, s32 n );
 s32  func_800483A0( btlUnit_t *unit, s32 id );
 s32  func_800483F4( btlUnit_t *unit, s32 id );

@@ -434,10 +434,10 @@ func_8007E340
 Whether character member (1 or 2) can pay for entry index (member 1: gameState.fastDraws) or id
 (member 2: Game_GetSpellDef) from its unk_8, less what its pending command of kind 3 takes (as
 func_8007E554); not while state bit 2 is set or with flags 0x30 in its unk_1. Member 0 gives
-func_8009D8D8( index ). The ok flag is a u8: as an int, GCC computes the sign test in its
+Btl_GetArmBulletsLeft( index ). The ok flag is a u8: as an int, GCC computes the sign test in its
 register instead of $v0
 
-The unmasked func_8009D8D8 result is settled: the call is undeclared (8CCB8.h)
+The unmasked Btl_GetArmBulletsLeft result is settled: the call is undeclared (8CCB8.h)
 ================
 */
 s32 func_8007E340( s32 index, s32 id, s32 member )
@@ -450,7 +450,7 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
     switch ( member ) {
     case 0:
         // RULE-EXCEPTION: R25, undeclared: retail returns the u16 result unmasked (8CCB8.h)
-        return func_8009D8D8( index );
+        return Btl_GetArmBulletsLeft( index );
     case 1:
         if ( func_800705D0( ctx->party->unit[member].stateBits, 2 ) ) {
             return 0;
@@ -485,8 +485,8 @@ s32 func_8007E340( s32 index, s32 id, s32 member )
 ================
 func_8007E554
 
-The unk_8 of character 1 or 2 (id), less what the party member's pending command of kind 3
-takes: for character 1 (with D_800D2F08 2) the unk_1 of its gameState.fastDraws entry, for
+The mp of character 1 or 2 (id), less what the party member's pending command of kind 3
+takes: for character 1 (with D_800D2F08 2) the cost of its gameState.fastDraws entry, for
 character 2 (with D_800D28BC set) that of Game_GetSpellDef's entry
 ================
 */
@@ -563,14 +563,14 @@ s32 func_8007E640( s32 slot )
 
 /*
 ================
-func_8007E7F4
+Btl_ListRunes
 
 Fills the entry list with the RUNE_COUNT Guardian runes (ITEM_FIRST_RUNE on), each counted in
 D_80104E00: the ones held (items with a count in itemCounts) and the ones in the EQUIP_RUNE slot of
 a party member
 ================
 */
-void func_8007E7F4( void )
+void Btl_ListRunes( void )
 {
     s32 i;
     s32 id;
@@ -2207,7 +2207,7 @@ s32 func_80081634( btlCtx_t *ctx, btlUnit_t *unit )
 func_800817D4
 
 Uses up the spellDefs entry of the unit's command (entry 0x36 instead, once, with state bit
-0x29): for unit kind 4 through func_80047FC4 and func_80070160, unless it is a kind-2 unit with
+0x29): for unit kind 4 through Game_PaySpell and func_80070160, unless it is a kind-2 unit with
 unk_F9 1; otherwise by taking its unk_1 off the unit's unk_14 (not below 0)
 ================
 */
@@ -2224,7 +2224,7 @@ void func_800817D4( btlCtx_t *ctx, btlUnit_t *unit )
     entry = &spellDefs[id];
     if ( unit->group == GROUP_PARTY ) {
         if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
-            func_80047FC4( entry );
+            Game_PaySpell( entry );
             func_80070160( unit );
         }
     } else {

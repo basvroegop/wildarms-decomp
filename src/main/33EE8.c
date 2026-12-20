@@ -1908,13 +1908,13 @@ s32 func_80047F48( s32 id )
 
 /*
 ================
-func_80047F74
+Game_CanCastSpell
 
-1 when character 2 can pay the cost of the spellDefs entry of id from its unk_8 (never while
+1 when CHAR_CECILIA can pay the cost of spell id (spellDefs) from its mp (never while
 its flags 0x30 are set)
 ================
 */
-s32 func_80047F74( s32 id )
+s32 Game_CanCastSpell( s32 id )
 {
     s32 ok;
 
@@ -1927,13 +1927,13 @@ s32 func_80047F74( s32 id )
 
 /*
 ================
-func_80047FC4
+Game_PaySpell
 
-Takes the cost of entry e (its unk_1) from character 2's unk_8; 1 while enough is left for
+Takes the cost of spell e from CHAR_CECILIA's mp; 1 while enough is left for
 another
 ================
 */
-s32 func_80047FC4( spellDef_t *e )
+s32 Game_PaySpell( spellDef_t *e )
 {
     gameState.chars[CHAR_CECILIA].mp -= e->cost;
     return gameState.chars[CHAR_CECILIA].mp - e->cost >= 0;
@@ -1969,7 +1969,7 @@ battle) or off the characters from slot (all three when slot < 0). In battle the
 unk_8[0] times the acting unit's unk_DE[2] (ids 0x24, 0x25, 0x57: fully; not while its state
 bit 9 or 1 is set; 0x27, 0x58 do not heal) and its slot is updated; 1. Elsewhere each
 character heals unk_4 by unk_8[0] times character 2's stat 2 (0x25, 0x57: fully; 5, 0x25,
-0x26, 0x57 skip a character with flag 0x40), then the entry is paid (func_80047FC4); 0 when
+0x26, 0x57 skip a character with flag 0x40), then the entry is paid (Game_PaySpell); 0 when
 nothing changed, 2 once the entry runs out
 
 NON_MATCHING: registers only (call set, CFG and frame match). Retail keeps the heal amount
@@ -2064,7 +2064,7 @@ s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
                 result = 1;
             }
         }
-        if ( result != 0 && !func_80047FC4( e ) ) {
+        if ( result != 0 && !Game_PaySpell( e ) ) {
             result = 2;
         }
     }
@@ -2077,7 +2077,7 @@ s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 func_800483A0
 
 D_800C839C handler: func_800350A8 on the game state, then pays the spellDefs entry of id
-(func_80047FC4); 1
+(Game_PaySpell); 1
 ================
 */
 s32 func_800483A0( btlUnit_t *unit, s32 id )
@@ -2086,7 +2086,7 @@ s32 func_800483A0( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     func_800350A8( &gameState, 1 );
-    func_80047FC4( e );
+    Game_PaySpell( e );
     return 1;
 }
 
@@ -2095,7 +2095,7 @@ s32 func_800483A0( btlUnit_t *unit, s32 id )
 func_800483F4
 
 D_800C839C handler: func_80034914 on the game state, then pays the spellDefs entry of id
-(func_80047FC4); 1
+(Game_PaySpell); 1
 ================
 */
 s32 func_800483F4( btlUnit_t *unit, s32 id )
@@ -2104,7 +2104,7 @@ s32 func_800483F4( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     func_80034914( &gameState );
-    func_80047FC4( e );
+    Game_PaySpell( e );
     return 1;
 }
 
@@ -2113,7 +2113,7 @@ s32 func_800483F4( btlUnit_t *unit, s32 id )
 func_80048444
 
 D_800C839C handler: func_80034DAC on the game state, then pays the spellDefs entry of id
-(func_80047FC4); 1
+(Game_PaySpell); 1
 ================
 */
 s32 func_80048444( btlUnit_t *unit, s32 id )
@@ -2122,7 +2122,7 @@ s32 func_80048444( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     func_80034DAC( &gameState );
-    func_80047FC4( e );
+    Game_PaySpell( e );
     return 1;
 }
 
@@ -3221,7 +3221,7 @@ func_8004A3B4
 
 Uses entry menuState->unk_E[2] from the menu with its D_800C839C handler (no unit, mode 4) on
 the character in party slot menuState->unk_4 unless the entry's flags have bit 3 (target
--1); 0 when func_80047F74 refuses it, -1 when the entry has no handler
+-1); 0 when Game_CanCastSpell refuses it, -1 when the entry has no handler
 ================
 */
 s32 func_8004A3B4( void )
@@ -3230,7 +3230,7 @@ s32 func_8004A3B4( void )
     s32 target;
 
     id = menuState->unk_E[2];
-    if ( !func_80047F74( id ) ) {
+    if ( !Game_CanCastSpell( id ) ) {
         return 0;
     }
     if ( func_80047F48( id ) & 8 ) {

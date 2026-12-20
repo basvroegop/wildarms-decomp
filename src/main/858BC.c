@@ -621,12 +621,12 @@ s32 func_80097728( u8 **arg0, u_long *tmd, u8 *out, UnkTmdConv_80097728 *conv, s
 
 /*
 ================
-func_80097814
+Btl_CanPaySpell
 
 1 when the unit's unk_14 is at least spell id's cost (spellDefs[id].cost)
 ================
 */
-s32 func_80097814( btlUnit_t *unit, s32 id )
+s32 Btl_CanPaySpell( btlUnit_t *unit, s32 id )
 {
     return unit->mp - spellDefs[id].cost >= 0;
 }
@@ -689,7 +689,7 @@ void func_80097844( btlCtx_t *ctx, btlUnit_t *unit )
             continue;
         }
         if ( func_8009EEF8( id ) ) {
-            if ( !func_80097814( unit, id ) ) {
+            if ( !Btl_CanPaySpell( unit, id ) ) {
                 continue;
             }
             unit->cmd->kind = 0xFE;
@@ -762,7 +762,7 @@ s32 func_80097BD0( btlUnit_t *unit, s32 slot, s32 chance )
     id = unit->def->unk_6C[slot];
     if ( Btl_Chance( 100, chance ) ) {
         if ( func_8009EEF8( id ) ) {
-            if ( func_80097814( unit, id ) ) {
+            if ( Btl_CanPaySpell( unit, id ) ) {
                 ok = 1;
                 unit->cmd->kind = 0xFE;
             }

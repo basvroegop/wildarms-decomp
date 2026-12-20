@@ -34,24 +34,24 @@ static s16     D_800D2B28;  // set while func_800A6DE8 enters the menu below aga
 
 /*
 ================
-func_8009D8D8
+Btl_GetArmBulletsLeft
 
-The unk_4 of slot i of character 0's list (gameState.arms)
+The bullets left in slot i of CHAR_RUDY's ARMs (gameState.arms)
 ================
 */
-u16 func_8009D8D8( s32 i )
+u16 Btl_GetArmBulletsLeft( s32 i )
 {
     return gameState.arms[i].bullets;
 }
 
 /*
 ================
-func_8009D8F8
+Btl_UseArmBullet
 
-Takes one from the count of the list slot the command of party unit 0 names
+Takes a bullet from the ARM the command of party unit 0 names
 ================
 */
-u16 func_8009D8F8( btlCtx_t *ctx )
+u16 Btl_UseArmBullet( btlCtx_t *ctx )
 {
     s32 i = ctx->party->unit[0].cmd->unk_2;
 
@@ -339,25 +339,25 @@ s32 func_8009E090( s32 id )
 
 /*
 ================
-func_8009E0B4
+Btl_CanPayFastDraw
 
 1 when character 1 can pay for slot i of its list (gameState.fastDraws): the entry's cost
 against the character's mp
 ================
 */
-s32 func_8009E0B4( s32 i )
+s32 Btl_CanPayFastDraw( s32 i )
 {
     return gameState.chars[CHAR_JACK].mp - gameState.fastDraws[i].cost >= 0;
 }
 
 /*
 ================
-func_8009E0E0
+Btl_PayFastDraw
 
 Character 1 pays for slot i of its list; 1 when it can still pay for it again
 ================
 */
-s32 func_8009E0E0( btlUnit_t *unit, s32 i )
+s32 Btl_PayFastDraw( btlUnit_t *unit, s32 i )
 {
     gameState.chars[CHAR_JACK].mp -= gameState.fastDraws[i].cost;
     func_80070160( unit );
@@ -730,7 +730,7 @@ func_8009EBE8
 Runs the D_800CA6C4 handler of the item id (its low four bits) of party unit 1's command on its
 targets: the unit of the command's group and slot, every party member (slot -1 of group 4),
 every unit of the groups in use (group -1) or of the group (slot -1); then updates every unit
-(func_8007FA2C) and pays for the list slot (func_8009E0E0). Returns the last handler's result
+(func_8007FA2C) and pays for the list slot (Btl_PayFastDraw). Returns the last handler's result
 ================
 */
 s32 func_8009EBE8( btlCtx_t *ctx )
@@ -778,7 +778,7 @@ s32 func_8009EBE8( btlCtx_t *ctx )
         result = D_800CA6C4[id]( ctx, id, i, group, slot );
     }
     func_8007FA2C( 1 );
-    func_8009E0E0( unit, i );
+    Btl_PayFastDraw( unit, i );
     return result;
 }
 

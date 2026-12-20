@@ -133,7 +133,7 @@ void func_80097320( s32 code );
 void func_800974E4( void );
 s32  func_80097728( u8 **arg0, u_long *tmd, u8 *out, UnkTmdConv_80097728 *conv, s16 tpx, s16 tpy,
                     s16 clutx, s16 cluty );
-s32  func_80097814( btlUnit_t *unit, s32 id );
+s32  Btl_CanPaySpell( btlUnit_t *unit, s32 id );
 void func_80097844( btlCtx_t *ctx, btlUnit_t *unit );
 void func_80097AC8( btlUnit_t *unit );
 s32  func_80097B30( u8 arg0, u8 arg1 );

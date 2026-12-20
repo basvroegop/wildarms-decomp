@@ -55,7 +55,7 @@ s32  func_8007E2B0( s32 id, s32 member );
 s32  func_8007E340( s32 index, s32 id, s32 member );
 s32  func_8007E554( s32 id );
 s32  func_8007E640( s32 slot );
-void func_8007E7F4( void );
+void Btl_ListRunes( void );
 void func_8007E934( void );
 void func_8007E964( menuWindow_t *win );
 void func_8007E9F0( menuWindow_t *win );

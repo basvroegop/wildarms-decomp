@@ -1710,6 +1710,16 @@ Menu_DrawArmUpgrade = 0x800ABA94; // type:func
 Menu_ArmUpgradeInput = 0x800AC2B0; // type:func
 Btl_GetGuardianDef = 0x800A0D2C; // type:func
 Btl_GetRuneIndex = 0x80098DEC; // type:func
+Game_CanCastSpell = 0x80047F74; // type:func
+Game_PaySpell = 0x80047FC4; // type:func
+Btl_CanPaySpell = 0x80097814; // type:func
+Btl_GetArmBulletsLeft = 0x8009D8D8; // type:func
+Btl_UseArmBullet = 0x8009D8F8; // type:func
+Btl_CanPayFastDraw = 0x8009E0B4; // type:func
+Btl_PayFastDraw = 0x8009E0E0; // type:func
+Menu_CanUseItemHere = 0x8005AFAC; // type:func
+Menu_CanCastSpellHere = 0x8005BF74; // type:func
+Btl_ListRunes = 0x8007E7F4; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

@@ -14,13 +14,13 @@ s32 D_800D2E94;
 
 /*
 ================
-func_8005AFAC
+Menu_CanUseItemHere
 
 Returns 0 if item id cannot be used here, else 1: the "Magic Map" only on a world map, the
 "Ocarina" only there and on foot
 ================
 */
-s32 func_8005AFAC( s32 id )
+s32 Menu_CanUseItemHere( s32 id )
 {
     s32 ok;
 
@@ -137,7 +137,7 @@ s32 func_8005B0E0( menuWindow_t *win )
             if ( win->cursor[0] == win->cursor[1] ) {
                 win->mode = 102;
                 if ( D_80104E00[win->cursor[0]] != 0 && func_80047048( id = D_8010E6C0[win->cursor[0]] ) != 0
-                     && func_8005AFAC( id ) != 0 ) {
+                     && Menu_CanUseItemHere( id ) != 0 ) {
                     if ( id == 25 || id == 26 ) {
                         n = func_8003050C( id - 25 );
                         if ( n != 0 ) {
@@ -230,7 +230,7 @@ s32 func_8005B55C( s32 index, s32 value )
             return value;
         }
     } else {
-        if ( func_80047048( id ) == 0 || func_8005AFAC( id ) == 0 ) {
+        if ( func_80047048( id ) == 0 || Menu_CanUseItemHere( id ) == 0 ) {
             value /= 2;
             return value;
         }
@@ -480,13 +480,13 @@ void func_8005BF18( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 
 /*
 ================
-func_8005BF74
+Menu_CanCastSpellHere
 
 Returns 0 if spell id cannot be cast here, else 1: "Escape" only where the map allows it, on
 foot and with func_80058A08; "Invisible" on foot; "Teleport" only on a world map, on foot
 ================
 */
-s32 func_8005BF74( s32 id )
+s32 Menu_CanCastSpellHere( s32 id )
 {
     s32 ok;
 
@@ -714,8 +714,8 @@ s32 func_8005C2A0( menuWindow_t *win )
                 } else {
                     win->mode = 202;
                     id = D_8010E6C0[win->cursor[0]];
-                    if ( id != 0xFF && list == 2 && func_80047F74( id ) != 0 && func_80047F00( id ) != 0
-                         && func_8005BF74( id ) != 0 ) {
+                    if ( id != 0xFF && list == 2 && Game_CanCastSpell( id ) != 0
+                         && func_80047F00( id ) != 0 && Menu_CanCastSpellHere( id ) != 0 ) {
                         D_800D2C88 = 1;
                         if ( func_80047F48( id ) != 0 ) {
                             result = WINR_OPEN | 0x200;
@@ -855,10 +855,10 @@ s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
             if ( gameState.party.ids[menuState->slot] == CHAR_CECILIA ) {
                 ok = func_80047F00( id );
                 if ( ok != 0 ) {
-                    if ( func_80047F74( id ) == 0 ) {
+                    if ( Game_CanCastSpell( id ) == 0 ) {
                         ok = 0;
                     }
-                    if ( func_8005BF74( id ) == 0 ) {
+                    if ( Menu_CanCastSpellHere( id ) == 0 ) {
                         ok = 0;
                     }
                 }
