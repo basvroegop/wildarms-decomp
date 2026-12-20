@@ -61,7 +61,7 @@ void Menu_WinSetup( menuPanel_t *base, s32 arg1, s32 arg2, menuPanel_t *panels, 
                     s32 count, s32 arg6 );
 void Menu_WinDrawPanels( menuWindow_t *win, u_long *ot, s32 arg2, menuPanel_t *panels,
                          RECT *rects, s32 count );
-void func_800585CC( unkMenuState_t *state );
+void func_800585CC( menuState_t *state );
 void Menu_InitMainMenu( void );
 s32  func_800588A4( menuWindow_t *win );     // win unused
 s32  func_80058998( menuWindow_t *win );     // win unused

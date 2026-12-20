@@ -288,11 +288,11 @@ void Menu_WinDrawPanels( menuWindow_t *win, u_long *ot, s32 arg2, menuPanel_t *p
 func_800585CC
 ================
 */
-void func_800585CC( unkMenuState_t *state )
+void func_800585CC( menuState_t *state )
 {
-    state->unk_0 = 0;
+    state->icon = 0;
     state->unk_4 = 0;
-    state->unk_2 = 0;
+    state->slot = 0;
     state->unk_6 = 0;
     state->unk_A = 0;
     state->unk_8 = 0;
@@ -468,8 +468,8 @@ s32 Menu_RunMainMenu( s32 pad )
                  && func_800653D0() == 0 ) {
                 if ( pad & 0x40000 ) {
                     if ( D_80134268.unk_2 != 0 ) {
-                        if ( D_800D2C58->unk_2 >= D_800D2E68 ) {
-                            D_800D2C58->unk_2 = D_800D2E68 - 1;
+                        if ( D_800D2C58->slot >= D_800D2E68 ) {
+                            D_800D2C58->slot = D_800D2E68 - 1;
                         }
                     } else {
                         func_800585CC( D_800D2C58 );
@@ -482,7 +482,7 @@ s32 Menu_RunMainMenu( s32 pad )
                         Menu_SetSpriteBright( &D_8012F4A8[i], 0x80, 1 );
                     }
                     D_800D2C6C->state = 1;
-                    D_800D2C6C->icon = D_800D2C58->unk_0;
+                    D_800D2C6C->icon = D_800D2C58->icon;
                     D_800D2C6C->blink = 0;
                     win = &D_8012F738[0];
                     win->flags = WINF_SHOWN;
@@ -501,7 +501,7 @@ s32 Menu_RunMainMenu( s32 pad )
 
         case 1:
             D_800D2C6C->blink = ( D_800D2C6C->blink + 1 ) & 0x1F;
-            D_800D2C58->unk_0 = D_800D2C6C->icon;
+            D_800D2C58->icon = D_800D2C6C->icon;
             D_8012F4A8[D_800D2C6C->icon].flags |= SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
             if ( D_800D2C6C->blink < 0x10 ) {
                 Menu_SetSpriteBright( &D_8012F4A8[D_800D2C6C->icon], 0xFF, 0 );
@@ -572,7 +572,7 @@ s32 Menu_RunMainMenu( s32 pad )
                 if ( D_800D2C64->shown >= 0 ) {
                     if ( pad & 0x10 ) {
                         Menu_OpenHelp( D_80011B74[D_8012F4A8[D_800D2C6C->icon].help],
-                                       D_800D2C58->unk_0 != D_800D2C6C->icon
+                                       D_800D2C58->icon != D_800D2C6C->icon
                                            || D_800D2C64->shown == 0,
                                        24, 190, 272, 32, PANELF_INSTANT );
                     } else {

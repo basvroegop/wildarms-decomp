@@ -177,11 +177,11 @@ typedef struct {
 
 
 // The menu state: the target of D_800D2C58 (records D_801176B8 for the main menu, D_80117698 for
-// the battle menus; used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 83188, 858BC, 8CCB8; placeholder
-// names, R7)
+// the battle menus; used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 83188, 858BC, 8CCB8; type, icon
+// and slot invented, R7)
 typedef struct {
-    s16     unk_0;
-    s16     unk_2;      // party slot, indexes D_80133DD8.party
+    s16     icon;       // the ring's selected icon, kept while its window is open (7EDCC)
+    s16     slot;       // party slot, indexes D_80133DD8.party
     s16     unk_4;
     s16     unk_6;
     s16     unk_8;
@@ -190,7 +190,7 @@ typedef struct {
     s16     unk_E[3];   // per character id
     s16     unk_14[3];  // per character id
     s16     unk_1A[3];  // per character id
-} unkMenuState_t;
+} menuState_t;
 
 // An icon ring menu (invented names, R7): 8-byte records for the field menu (472B0, 48D0C's
 // func_80059A3C, still asm) and the battle command rings (7EDCC); D_800D2C6C points at the
@@ -1066,9 +1066,9 @@ extern unk8010DFB8_t    D_8010DFB8;
 #endif
 
 // the menu state
-extern unkMenuState_t   *D_800D2C58;        // D_801176B8 or D_80117698
-extern unkMenuState_t   D_801176B8;         // the main menu's state
-extern unkMenuState_t   D_80117698;         // the battle menus' state
+extern menuState_t      *D_800D2C58;        // D_801176B8 or D_80117698
+extern menuState_t      D_801176B8;         // the main menu's state
+extern menuState_t      D_80117698;         // the battle menus' state
 extern menuRing_t *D_800D2C6C;
 
 // the entry list the item windows show (4A38C, 4F968, 83188, 97C70)

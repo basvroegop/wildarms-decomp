@@ -20,7 +20,7 @@ void func_8005EE40( menuWindow_t *win )
 {
     win->mode = 500;
     Menu_OpenWindow( win, D_800DC998, 4 );
-    func_800458D0( D_800D2C58->unk_2 );
+    func_800458D0( D_800D2C58->slot );
 }
 
 /*
@@ -56,7 +56,7 @@ s32 func_8005EEB0( menuWindow_t *win )
     refresh = 0;
     result = 0;
     if ( ( D_800D2C5C & 1 ) && ( ( pad = func_80026520() ) & 0x1000 ) ) {
-        id = D_80133DD8.party.ids[D_800D2C58->unk_2];
+        id = D_80133DD8.party.ids[D_800D2C58->slot];
         ch = &D_80133DD8.chars[id];
         levels = D_800187A4[id];
         if ( pad & 0x8000000 ) {
@@ -106,17 +106,17 @@ s32 func_8005EEB0( menuWindow_t *win )
             result = WINR_CLOSE;
             break;
         case 5:
-            D_800D2C58->unk_2 = Menu_NextIndex( D_800D2C58->unk_2, D_800D2E68 );
+            D_800D2C58->slot = Menu_NextIndex( D_800D2C58->slot, D_800D2E68 );
             refresh = 1;
             break;
         case 6:
-            D_800D2C58->unk_2 = Menu_PrevIndex( D_800D2C58->unk_2, D_800D2E68 );
+            D_800D2C58->slot = Menu_PrevIndex( D_800D2C58->slot, D_800D2E68 );
             refresh = 1;
             break;
         }
     }
     if ( refresh ) {
-        func_800458D0( D_800D2C58->unk_2 );
+        func_800458D0( D_800D2C58->slot );
     }
     return result;
 }
@@ -148,7 +148,7 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
                             // faces per row, three 24-pixel poses each)
     s32             tool;
 
-    id = D_80133DD8.party.ids[D_800D2C58->unk_2];
+    id = D_80133DD8.party.ids[D_800D2C58->slot];
     ch = &D_80133DD8.chars[id];
     levels = D_800187A4[id];
     if ( win->panel.state == PANEL_OPEN ) {
@@ -273,9 +273,9 @@ void func_8005FA78( menuWindow_t *win )
 {
     win->mode = 400;
     win->top = 0;
-    win->cursor[0] = D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->unk_2]].unk_2E;
+    win->cursor[0] = D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]].unk_2E;
     Menu_OpenWindow( win, D_800D29E0_panels, 0 );
-    func_800458BC( D_800D2C58->unk_2 );
+    func_800458BC( D_800D2C58->slot );
 }
 
 /*
@@ -320,7 +320,7 @@ s32 func_8005FB30( menuWindow_t *win )
         }
         break;
     case 1:
-        ch = &D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->unk_2]];
+        ch = &D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]];
         if ( ( ch->unk_1 & 0x10 ) || ( D_800D2C86 != 0 && win->cursor[0] != 0 ) ) {
             D_800D2C88 = 3;
         } else {
@@ -335,22 +335,22 @@ s32 func_8005FB30( menuWindow_t *win )
         refresh = 1;
         break;
     case 5:
-        D_800D2C58->unk_2 = Menu_NextIndex( D_800D2C58->unk_2, D_800D2E68 );
+        D_800D2C58->slot = Menu_NextIndex( D_800D2C58->slot, D_800D2E68 );
         refresh = 1;
-        win->cursor[0] = D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->unk_2]].unk_2E;
+        win->cursor[0] = D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]].unk_2E;
         break;
     case 6:
-        D_800D2C58->unk_2 = Menu_PrevIndex( D_800D2C58->unk_2, D_800D2E68 );
+        D_800D2C58->slot = Menu_PrevIndex( D_800D2C58->slot, D_800D2E68 );
         refresh = 1;
-        win->cursor[0] = D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->unk_2]].unk_2E;
+        win->cursor[0] = D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]].unk_2E;
         break;
     }
     if ( refresh ) {
-        func_800458BC( D_800D2C58->unk_2 );
+        func_800458BC( D_800D2C58->slot );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
-        D_8010DFB8.unk_0[0].n = D_80017BC4[D_80133DD8.party.ids[D_800D2C58->unk_2]];
-        Menu_OpenHelp( D_80017ACC[D_80133DD8.party.ids[D_800D2C58->unk_2] * 6 + win->cursor[0]], changed, 24, 190, 272,
+        D_8010DFB8.unk_0[0].n = D_80017BC4[D_80133DD8.party.ids[D_800D2C58->slot]];
+        Menu_OpenHelp( D_80017ACC[D_80133DD8.party.ids[D_800D2C58->slot] * 6 + win->cursor[0]], changed, 24, 190, 272,
                        32, PANELF_INSTANT );
     } else {
         Menu_CloseHelp();
@@ -377,7 +377,7 @@ void func_8005FE24( menuWindow_t *win, u_long *ot )
     // the reload slot of panel; the window functions use RECTs. R36: declared, unused
     RECT rect;
 
-    id = D_80133DD8.party.ids[D_800D2C58->unk_2];
+    id = D_80133DD8.party.ids[D_800D2C58->slot];
     ch = &D_80133DD8.chars[id];
     panel = &win->panel;
     if ( win->panel.state == PANEL_OPEN ) {

@@ -59,7 +59,7 @@ s32 func_8005D658( menuWindow_t *win )
 
     cursor = -1;
     changed = 0;
-    ch = &D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->unk_2]];
+    ch = &D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]];
     result = 0;
     switch ( win->mode ) {
     case 300:
@@ -79,7 +79,7 @@ s32 func_8005D658( menuWindow_t *win )
                 if ( win->cursor[0] == 5 ) {
                     for ( slot = 0; slot < 5; slot++ ) {
                         if ( slot != 1 && slot != 4 ) {
-                            func_80045BC0( win, D_80133DD8.party.ids[D_800D2C58->unk_2], slot );
+                            func_80045BC0( win, D_80133DD8.party.ids[D_800D2C58->slot], slot );
                             func_80045E74();
                             while ( D_800D2D5A != 0 ) {
                                 D_800D2D5A--;
@@ -105,12 +105,12 @@ s32 func_8005D658( menuWindow_t *win )
             result = WINR_CLOSE;
             break;
         case 5:
-            D_800D2C58->unk_2 = Menu_NextIndex( D_800D2C58->unk_2, D_800D2E68 );
+            D_800D2C58->slot = Menu_NextIndex( D_800D2C58->slot, D_800D2E68 );
             win->cursor[0] = 0;
             win->top = 0;
             break;
         case 6:
-            D_800D2C58->unk_2 = Menu_PrevIndex( D_800D2C58->unk_2, D_800D2E68 );
+            D_800D2C58->slot = Menu_PrevIndex( D_800D2C58->slot, D_800D2E68 );
             win->cursor[0] = 0;
             win->top = 0;
             break;
@@ -142,7 +142,7 @@ Halves value when the current character has flag 0x10 set
 */
 s32 func_8005D9F4( menuWindow_t *win, s32 value )
 {
-    if ( D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->unk_2]].unk_1 & 0x10 ) {
+    if ( D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]].unk_1 & 0x10 ) {
         value /= 2;
     }
     return value;
@@ -169,7 +169,7 @@ s32 func_8005DA60( menuWindow_t *win, u_long *ot )
     // func_800602F8; the window functions use RECTs. R36: declared, unused
     RECT rect;
 
-    ch = &D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->unk_2]];
+    ch = &D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]];
     panel = &win->panel;
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
@@ -248,7 +248,7 @@ void func_8005DE0C( menuWindow_t *win )
     win->cursor[0] = 0;
     win->top = 0;
     Menu_OpenWindow( win, D_800DC968, 2 );
-    func_80045BC0( win, D_80133DD8.party.ids[D_800D2C58->unk_2], D_800D2C58->unk_6 );
+    func_80045BC0( win, D_80133DD8.party.ids[D_800D2C58->slot], D_800D2C58->unk_6 );
     D_800D2F88 = 14;
 }
 
@@ -287,7 +287,7 @@ s32 func_8005DEA8( menuWindow_t *win )
     cursor = -1;
     changed = 0;
     result = 0;
-    ch = &D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->unk_2]];
+    ch = &D_80133DD8.chars[D_80133DD8.party.ids[D_800D2C58->slot]];
     prev = win->cursor[0];
     switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88, 1, 0 ) ) {
     case -1:
@@ -307,19 +307,19 @@ s32 func_8005DEA8( menuWindow_t *win )
         break;
     case 5:
         refresh = 1;
-        D_800D2C58->unk_2 = Menu_NextIndex( D_800D2C58->unk_2, D_800D2E68 );
+        D_800D2C58->slot = Menu_NextIndex( D_800D2C58->slot, D_800D2E68 );
         win->cursor[0] = 0;
         win->top = 0;
         break;
     case 6:
         refresh = 1;
-        D_800D2C58->unk_2 = Menu_PrevIndex( D_800D2C58->unk_2, D_800D2E68 );
+        D_800D2C58->slot = Menu_PrevIndex( D_800D2C58->slot, D_800D2E68 );
         win->cursor[0] = 0;
         win->top = 0;
         break;
     }
     if ( refresh ) {
-        func_80045BC0( win, D_80133DD8.party.ids[D_800D2C58->unk_2], D_800D2C58->unk_6 );
+        func_80045BC0( win, D_80133DD8.party.ids[D_800D2C58->slot], D_800D2C58->unk_6 );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         if ( D_80104E00[cursor] != 0 ) {
@@ -367,7 +367,7 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
     // R36: declared, unused
     RECT            rect;
 
-    id = D_80133DD8.party.ids[D_800D2C58->unk_2];
+    id = D_80133DD8.party.ids[D_800D2C58->slot];
     ch = &D_80133DD8.chars[id];
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
