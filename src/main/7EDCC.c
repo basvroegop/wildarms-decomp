@@ -45,7 +45,7 @@ s32 func_8008F9EC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 func_8008FA74
 
-Command handler: one of two effects at random; the first counts ctx->unk_25EC.unk_12[5] up
+Command handler: one of two effects at random; the first counts ctx->states.values[5] up
 ================
 */
 s32 func_8008FA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -553,7 +553,7 @@ void func_80090A9C( void )
 func_80090C0C
 
 Runs the battle command menu for one frame (the battle twin of 472B0's Menu_RunMainMenu). States
-(menuRing->unk_0): 0 waits for the party's turn (ctx->unk_38 bit 2) and opens the first ring,
+(menuRing->unk_0): 0 waits for the party's turn (ctx->flags bit 2) and opens the first ring,
 1 picks one of its commands (sprites 0-4: Fight, Equip, Unit, Auto Battle, Run; captions
 D_8001B000), 2 runs the window of that command, 3 picks a command of the second ring (sprites
 5-9: Attack, Force, Skill, Item, Defend) for the party member in menuState->unk_2, 4 runs the

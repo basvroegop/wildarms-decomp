@@ -1082,7 +1082,7 @@ func_8009856C
 
 Picks the target group (unk_4) of the unit's command by the target bits of its entry
 (func_80047F48 for 0xFE, func_8009EF1C for 0xFD): the party (4), the unit's own side (-1), or
-half the time the current group and else a random one of ctx->unk_50.unk_4; then its slot
+half the time the current group and else a random one of ctx->groups.ids; then its slot
 (func_800982E0), or -1 for the whole group. R36: an implicit-int definition that falls off its
 end, as retail does: it keeps $v0 live at the exits (the switch's default branch leaves its
 delay slot empty), so it is written s32 with no return value
@@ -1859,7 +1859,7 @@ s32 func_80099954( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 func_80099BF4
 
 As func_8009AF2C, for character 0's list (func_800987B8), taking its first entry: masks 4, 1
-and 2 when func_8006E36C is 1; else mask 2 (with at least two units, ctx->unk_50.unk_0), mask 1, and
+and 2 when func_8006E36C is 1; else mask 2 (with at least two units, ctx->groups.count), mask 1, and
 mask 4 when the func_80098DEC slot gives no command. The target comes from the bits and the
 mask (unk_5) of id's D_80015F2C record; id is dropped when no unit fits. With an id, also the
 command of list entry 4 (else 1)
@@ -2428,7 +2428,7 @@ s16 func_8009AE34( btlCtx_t *ctx, btlUnit_t *unit, s16 id )
 func_8009AF2C
 
 As func_8009B500, with the list scans in a fixed order: masks 4, 1 and 2 when func_8006E36C is 1;
-else mask 2 (with at least two units, ctx->unk_50.unk_0), mask 1, and mask 4 when the func_80098DEC
+else mask 2 (with at least two units, ctx->groups.count), mask 1, and mask 4 when the func_80098DEC
 slot gives no command. A scan keeps the last entry when func_8009AE34 allows none, so only an
 empty list leaves id at -1. The target bits come from the record of id's kind (id % 16)
 ================

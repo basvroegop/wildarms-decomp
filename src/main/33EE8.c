@@ -3270,7 +3270,7 @@ func_8004A4E4
 
 Runs the acting unit's entry command (its unk_128) through the D_800C839C handlers: ids 6, 7
 and 0x29 once, on the acting unit; the others on the target (group unk_4, slot unk_6), or on
-every unit of the target groups when the slot is negative (every group in ctx->unk_50.unk_4 when the
+every unit of the target groups when the slot is negative (every group in ctx->groups.ids when the
 group is too). A target must be alive (unk_C) unless the id is 4, 0x24 or 0x47; a target
 with flag 0x40 only shows the effect when func_80081ED4 lets it through, which otherwise gives
 func_8004A964 instead of the handler. Ids 0x33 and 0x3C then show what the acting unit gained.

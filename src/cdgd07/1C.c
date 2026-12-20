@@ -505,7 +505,7 @@ Effect handler. Step 1: the record moves on and each entry with an object shows 
 0) on a circle around its start unk_4.unk_C: angle unk_4.unk_0, radius unk_4.unk_8 (in 1/256
 units). Step 2: an entry counts down its delay unk_4.unk_4 and then shows its object again
 (kind unk_1, 1); once the delay is out it keeps its place on the circle until its object's
-model is done (unk_50.unk_16 0), when it goes. When nothing is left the record ends and takes
+model is done (anim.shown 0), when it goes. When nothing is left the record ends and takes
 one from D_800D3034
 ================
 */

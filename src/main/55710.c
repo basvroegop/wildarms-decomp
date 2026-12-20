@@ -197,7 +197,7 @@ CVECTOR D_800D2748 = { 0xFF, 0xFF, 0xFF, 0x00 };
 CVECTOR D_800D274C = { 0xFF, 0xFF, 0xFF, 0x34 };
 CVECTOR D_800D2750 = { 0xFF, 0xFF, 0xFF, 0x30 };
 SVECTOR D_800D2754 = { 0 };
-// the colour Btl_InitLight copies whole into ctx->unk_6EE4.unk_BC
+// the colour Btl_InitLight copies whole into ctx->light.backHome
 CVECTOR D_800D275C = { 0x40, 0x40, 0x40, 0x00 };
 // the file tables of the six kinds of func_8006760C, at fixed addresses
 u_long **D_800D2760 = (u_long **)0x80183000;
@@ -685,7 +685,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
 ================
 Btl_InitField
 
-Sets up the field model of the battle: file 0 of kind 1 in ctx->unk_6DB4, its textures at
+Sets up the field model of the battle: file 0 of kind 1 in ctx->fieldTex, its textures at
 0x1C0, 0x100 with CLUT row 0x1ED, the view unk_6D68, the grey colour 0x80 (red for field 10)
 and the colour of D_800C8BCC[D_800D2EC4]. The 8 bytes at sp+0x18 that nothing touches are a
 declared local (decision B3); RECT is a guess, as in func_80067D60
@@ -794,10 +794,10 @@ s32 func_80067D60( btlCtx_t *ctx )
 ================
 Btl_ResetCamera
 
-Resets ctx's two moves unk_7024.unk_24[0] and unk_7024.unk_24[1] to start from their places
-unk_7024.unk_4[0] (-800, -2048, -860) and unk_7024.unk_4[1] (0, -50, 0), with their handlers
-unk_7024.unk_E4[0], unk_7024.unk_E4[1] at 0 and unk_7024.unk_E8[0], unk_7024.unk_E8[1] at -1; clears
-the flags unk_7024.unk_0 and the turn unk_7024.unk_9C
+Resets ctx's two moves cam.moves[0] and cam.moves[1] to start from their places
+cam.home[0] (-800, -2048, -860) and cam.home[1] (0, -50, 0), with their handlers
+cam.handler[0], cam.handler[1] at 0 and cam.lastHandler[0], cam.lastHandler[1] at -1; clears
+the flags cam.flags and the turn cam.angles
 ================
 */
 s32 Btl_ResetCamera( btlCtx_t *ctx )
@@ -829,8 +829,8 @@ s32 Btl_ResetCamera( btlCtx_t *ctx )
 ================
 Btl_InitLight
 
-Sets up the field's light: the point ctx->unk_6EE4.unk_4 (and the move unk_6EE4.unk_14 at it), the
-colour matrix unk_6EE4.unk_98 and the colour unk_6EE4.unk_BC, by the field D_800D2EC4 (2, 5, 8, 9
+Sets up the field's light: the point ctx->light.home (and the move light.move at it), the
+colour matrix light.colorHome and the colour light.backHome, by the field D_800D2EC4 (2, 5, 8, 9
 and 10 have their own), then the light's handler state
 
 Btl_SetMovePos returns an int (implicit, see there) that this ignores; which of the three 5BA18
@@ -1043,8 +1043,8 @@ void func_80068394( void )
 ================
 Btl_InitGroups
 
-Sets up the groups of the battle file D_800D2FB0 as ctx->unk_50.unk_14[0..]: their list
-ctx->unk_50.unk_4, then per group its record's units, each pointing at the record (unk_8), with
+Sets up the groups of the battle file D_800D2FB0 as ctx->groups.group[0..]: their list
+ctx->groups.ids, then per group its record's units, each pointing at the record (unk_8), with
 its stats, states and gauges (99), its start from its slot (y at most 0), its offsets from the
 record, step handler func_80087778 and model id 3
 ================
@@ -1136,7 +1136,7 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
 ================
 Btl_LoadCameraHome
 
-Sets ctx's two camera points unk_7024.unk_4[0] and unk_7024.unk_4[1] from the battle file
+Sets ctx's two camera points cam.home[0] and cam.home[1] from the battle file
 ================
 */
 void Btl_LoadCameraHome( btlCtx_t *ctx )
@@ -1153,7 +1153,7 @@ void Btl_LoadCameraHome( btlCtx_t *ctx )
 ================
 Btl_ResetRecords
 
-Resets the battle's records: the flag (pad) of the 1200 vertices at ctx->unk_6D60, the views of
+Resets the battle's records: the flag (pad) of the 1200 vertices at ctx->shadowVerts, the views of
 the 12 btlObjs records, the 72 btlAnimObjs and btlModels records and the 16 parts, and the
 part records in use (D_800D2EB0); then sets up both buffers' primitives: 512 POLY_FT3 and
 POLY_F3, 256 LINE_G2, the two screen-sized POLY_G4 of D_800EB948 and 50 POLY_FT4, all opaque
@@ -1306,7 +1306,7 @@ void func_800689A4( btlCtx_t *ctx, s32 what )
 ================
 func_80068BF4
 
-Caps unk_430 at 9999 and ctx->unk_8 at 999, and adds ctx->unk_8 to unk_42C, capped at 9999
+Caps unk_430 at 9999 and ctx->rounds at 999, and adds ctx->rounds to unk_42C, capped at 9999
 ================
 */
 void func_80068BF4( btlCtx_t *ctx )
@@ -1452,7 +1452,7 @@ void func_80068E98( void )
 ================
 Btl_Frame
 
-The battle's frame with the buttons pad (kept in btlButtons and ctx->unk_7528, the new presses
+The battle's frame with the buttons pad (kept in btlButtons and ctx->buttons, the new presses
 in unk_752C): waits for the read of func_80068D1C first; in camera mode (D_800D2D78 0x80, left
 with button 0x08000000) the buttons move the camera; in mode 0 runs the state handler, the
 effects and the camera and light handlers, in mode 1 counts D_800D2E50 down. Returns pad
@@ -2068,7 +2068,7 @@ func_8006A718
 
 Draws the two battle panels into ot[4] of main()'s OTs: D_80104C88 (while unk_24 counts down;
 flag 0x2 holds it at 127) with its text centred by width unk_28 (or 248 from x 8) and, with
-flag 0x4, the icon of entry unk_3 beside it, closed by flag 0x1 when ctx->unk_752C has 0x80;
+flag 0x4, the icon of entry unk_3 beside it, closed by flag 0x1 when ctx->pressed has 0x80;
 then D_80114CD0 over a grey semi-transparent backdrop (buffer buf's second D_800EB948)
 ================
 */
@@ -2321,7 +2321,7 @@ void func_8006AC30( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
 ================
 func_8006B530
 
-Draws the number records ctx->unk_7120 into ot[4] of main()'s OTs (sprites from btlNumPrims):
+Draws the number records ctx->nums into ot[4] of main()'s OTs (sprites from btlNumPrims):
 first counts the live ones per btlObjs record (D_800DCA40) and lists them, the party's
 (records 0..2, units in partyList) and the others', for func_8006AC30 to stack; then kind 0
 fades out by 0x10 a frame, kinds 4..6 are drawn at their record's screen position, scaled by
@@ -2466,8 +2466,8 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
 Btl_PadCamera
 
 Moves the camera by the buttons in pad, unless system flag 0x4 is set: bits 0x1..0x200 move the
-point of ctx->unk_7024.unk_24[0], bits 0x10..0x800 the one of ctx->unk_7024.unk_24[1], by
-ctx->unk_7520 / 32 per frame; both of 0xC00 put unk_7024.unk_24[1] back at unk_7024.unk_4[1]
+point of ctx->cam.moves[0], bits 0x10..0x800 the one of ctx->cam.moves[1], by
+ctx->clockStep / 32 per frame; both of 0xC00 put cam.moves[1] back at cam.home[1]
 ================
 */
 void Btl_PadCamera( s32 pad, btlCtx_t *ctx )
@@ -2525,7 +2525,7 @@ void Btl_PadCamera( s32 pad, btlCtx_t *ctx )
 Btl_PrintCamera
 
 With system flag 0x40000000, prints the battle's D_800D2EAA, D_800D2EC4 and D_800D2E74 and the two
-camera points (ctx->unk_7024.unk_24[0] and unk_7024.unk_24[1]) into ot from prim; returns the next
+camera points (ctx->cam.moves[0] and cam.moves[1]) into ot from prim; returns the next
 free primitive. The distance and the two angles between the points are computed and dropped
 ================
 */

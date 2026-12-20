@@ -1224,7 +1224,7 @@ s32 func_8006E84C( btlCtx_t *ctx )
 ================
 func_8006EB1C
 
-Builds the turn order in ctx->unk_10 (unk_C entries, group << 8 | slot): the units of the groups in
+Builds the turn order in ctx->order (unk_C entries, group << 8 | slot): the units of the groups in
 use sorted by speed (unk_DE[3]), the party merged in in its own order (unk_150), then neighbours
 whose speeds lie close swap at random (D_800C8E60, D_800C8E88). Unit 1 of the party goes first
 with unk_F9 1; with unk_F9 4 and its second command of kind 2 its two commands swap
@@ -3469,8 +3469,8 @@ s32 func_800730C0( btlCtx_t *ctx )
 ================
 func_80073150
 
-Battle state handler 0 (btlStateHandlers[0]): step 0 sets the camera moves unk_7024.unk_24[0] and
-unk_7024.unk_24[1] up and the two camera handlers to 4; step 1 waits for handler unk_7024.unk_E4[0]
+Battle state handler 0 (btlStateHandlers[0]): step 0 sets the camera moves cam.moves[0] and
+cam.moves[1] up and the two camera handlers to 4; step 1 waits for handler cam.handler[0]
 to reach 0; step 2 takes the picture (func_8006E06C) and goes on to state 1. An int that returns no
 value, like 62670's handlers; its state change is two plain stores (Btl_SetState's parameter makes
 GCC keep the dispatch's constant 1 in a saved register instead)

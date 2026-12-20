@@ -720,7 +720,7 @@ func_80086880
 
 Handler of a unit's special command (the rays of func_80086620, func_80088728/func_80088870,
 then the fade): on its own it starts the rays and ends with func_800890F8 shrinking obj; with
-unk_88 bit 0x8000 for group 0 it ends every unit's step instead (ctx->unk_38 bit 0x10) or runs
+unk_88 bit 0x8000 for group 0 it ends every unit's step instead (ctx->flags bit 0x10) or runs
 func_80079824. The last step books the unit's results into ctx
 ================
 */
@@ -1028,7 +1028,7 @@ s32 func_80087484( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 func_80087520
 
-Step 0: func_8007D660 effect 2 for the acting unit, both handlers of ctx->unk_7024 to 1; 1: once
+Step 0: func_8007D660 effect 2 for the acting unit, both handlers of ctx->cam to 1; 1: once
 D_80104C88 clears, state bit 9 and sound 0x44; 2: the model shrinks by a tenth a frame in x and
 z, turns and rises until both are below 0x80, then func_8006F600 ends it
 ================
@@ -1077,7 +1077,7 @@ s32 func_80087520( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_800876C4
 
 First step: func_8006DCA0 and func_8007D660 effect 0x29 for the acting unit, both handlers of
-ctx->unk_7024 to 1; then waits for D_80104C88 to clear
+ctx->cam to 1; then waits for D_80104C88 to clear
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)

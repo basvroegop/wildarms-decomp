@@ -560,7 +560,7 @@ void func_80088804( btlCtx_t *ctx )
 ================
 func_80088870
 
-Sets column 2 of the colour matrix unk_6EE4.unk_78 (kind 2) or the colour unk_6EE4.unk_B8 (kind 4)
+Sets column 2 of the colour matrix light.color (kind 2) or the colour light.back (kind 4)
 to r, g, b (added to it when relative): at once, over frames, or at once and then back over -frames
 (func_800889E8)
 ================
@@ -628,7 +628,7 @@ void func_80088870( btlCtx_t *ctx, s32 r, s32 g, s32 b, s32 frames, s32 relative
 ================
 func_800889E8
 
-Moves what kinds selects (func_80088870) back to unk_6EE4.unk_98 and unk_6EE4.unk_BC over frames
+Moves what kinds selects (func_80088870) back to light.colorHome and light.backHome over frames
 ================
 */
 void func_800889E8( btlCtx_t *ctx, s32 frames, s32 kinds )
@@ -2055,7 +2055,7 @@ s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                     for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                         slot = ctx->groups.group[group].ids[j];
                         // R36: target is not used in this step: the loop head as in steps 0 and 1
-                        // (only with it does the loop keep &ctx->unk_50.unk_4[i] unreduced, as
+                        // (only with it does the loop keep &ctx->groups.ids[i] unreduced, as
                         // retail)
                         target = &ctx->groups.group[group].unit[slot];
                         if ( D_80104458[n].unk_4 != NULL ) {

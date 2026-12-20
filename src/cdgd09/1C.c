@@ -16,7 +16,7 @@ scale 0 and plays its first animation of D_8017D254, step 1 grows it to 0x1000, 
 side, or on every unit of every group, steps 2-4 play the animations of the table one after the
 other, step 5 fades to white once no effect is left, step 6 waits for the fade and returns 1.
 Each frame plays the sound of the loaded animation's D_8017D274 row on its cue frames. The loop
-over every unit names each unit as &ctx->unk_50.unk_14[k].unk_1C[...] (as main's func_8008225C),
+over every unit names each unit as &ctx->groups.group[k].unit[...] (as main's func_8008225C),
 which gives retail's second copy of group
 ================
 */

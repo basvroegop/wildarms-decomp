@@ -75,12 +75,12 @@ typedef struct {
     s32     unk_24;
     s32     unk_28;
     UnkFileGroup_800D2FB0 unk_2C[4];    // the groups, unk_6 of them (Btl_InitGroups); guess: 4,
-                                        // since the party is ctx->unk_50.unk_14[4]
+                                        // since the party is ctx->groups.group[GROUP_PARTY]
 } UnkFile_800D2FB0;
 
 // .data
 extern UnkBar_80066330  D_800C8B2C[8];
-extern VECTOR           D_800C8B7C;         // copied whole into ctx->unk_7540 (Btl_InitCtx)
+extern VECTOR           D_800C8B7C;         // copied whole into ctx->centre (Btl_InitCtx)
 extern MATRIX           D_800C8B8C;
 extern MATRIX           D_800C8BAC;
 extern UnkBg_800C8BCC   D_800C8BCC[67];
@@ -99,7 +99,7 @@ extern s32      D_800D2744;         // func_80066800
 extern CVECTOR  D_800D2748;         // locals of Btl_InitCtx
 extern CVECTOR  D_800D274C;
 extern CVECTOR  D_800D2750;
-extern SVECTOR  D_800D2754;         // copied whole into ctx->unk_7550 (Btl_InitCtx)
+extern SVECTOR  D_800D2754;         // copied whole into ctx->turn (Btl_InitCtx)
 extern CVECTOR  D_800D275C;         // the colour of Btl_InitLight
 
 // the file tables of func_8006760C
@@ -188,7 +188,7 @@ u_long *func_8006760C( s32 kind, s32 id );          // the loaded file id of kin
 void func_80067698( void );
 void func_80067714( btlCtx_t *ctx );
 void func_800677E8( btlCtx_t *ctx );
-void Btl_ResetScreen( btlCtx_t *ctx );          // sets ctx->unk_7514..unk_751C from gameSettings
+void Btl_ResetScreen( btlCtx_t *ctx );          // sets ctx->offsetX..projDist from gameSettings
 void Btl_InitCtx( btlCtx_t *ctx );              // clears all of ctx, sets up its pools (btl_local.h)
 s32  Btl_InitField( btlCtx_t *ctx );            // sets up the field model
 void func_80067CB4( void );

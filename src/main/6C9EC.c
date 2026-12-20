@@ -242,7 +242,7 @@ u8 D_800D2874 = 0;
 func_8007DDBC
 
 Takes a free number record of the context (none: nothing) for kind: 0 the turn counter
-(ctx->unk_8, one or two digits after a 64 x 16 word, at the settings' screen offset), 4..6 the
+(ctx->rounds, one or two digits after a 64 x 16 word, at the settings' screen offset), 4..6 the
 unk_154 of the unit of group and slot (kinds 4 and 5 without its sign) through func_8007DB28
 ================
 */
@@ -361,7 +361,7 @@ void func_8007E088( u_long *ot, menuPanel_t *panel, s32 id, s32 arg3 )
 ================
 func_8007E160
 
-Lists every unit of the groups in ctx->unk_50.unk_4 as a group (its place in unk_4) and a slot;
+Lists every unit of the groups in ctx->groups.ids as a group (its place in unk_4) and a slot;
 the four entries of each list start as 0xFF
 ================
 */
@@ -1200,7 +1200,7 @@ void func_8007F710( btlUnit_t *unit )
 func_8007FA2C
 
 Runs func_8007F5E0 and func_80080284 with flag on every party unit (and func_8007054C) and on
-every unit of the groups in ctx->unk_50.unk_4
+every unit of the groups in ctx->groups.ids
 
 ================
 */
@@ -1862,7 +1862,7 @@ s32 func_80080BD4( btlCtx_t *ctx, btlUnit_t *unit, s32 flags )
 func_80080D0C
 
 func_80080BD4 with kind for the unit of group and slot: every unit of the group with slot -1,
-every unit of the groups in ctx->unk_50.unk_4 with group -1
+every unit of the groups in ctx->groups.ids with group -1
 ================
 */
 void func_80080D0C( btlCtx_t *ctx, s32 group, s32 slot, s32 kind )

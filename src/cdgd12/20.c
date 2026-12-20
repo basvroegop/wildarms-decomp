@@ -641,7 +641,7 @@ func_8017D3BC
 Effect handler. Step 1: the record moves on and each entry with an object shows it (kind unk_1,
 1) on a circle around its start unk_4.unk_C in x and z: angle unk_4.unk_0, radius unk_4.unk_8
 (in 1/256 units). Step 2: the record's unk_6 counts up; each object keeps its place on the
-circle while it rises by 0x300 a frame and its scale (unk_50.unk_20 x and y) shrinks by 0x80;
+circle while it rises by 0x300 a frame and its scale (anim.scale x and y) shrinks by 0x80;
 the angle moves by unk_4.unk_4 and the radius narrows by 2 down to 0. An object goes once its
 scale y is 0 or it has risen above 0. When nothing is left the record ends and takes one from
 D_800D3034

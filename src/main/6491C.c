@@ -340,7 +340,7 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_StepQuadAnim);
 // Probably a pseudo holding 1, set in the D_800D2D78 block, that cse reuses for the compare;
 // the || as a value (local or static inline helper) keeps its 0/1 test (341 words for 336, worse)
 // Lane 92: the li is filled from before the D_800D2D78 branch (a2 = 1 on both paths), so its source
-// sits between the unk_15 and D_800D2D78 tests. No-change: ctx->unk_5D2C read in the test and
+// sits between the unk_15 and D_800D2D78 tests. No-change: ctx->quadCount read in the test and
 // quad set in the else (EU reloads it there; cdk still merges); worse: run flag set in the
 // condition (340), helpers returning the test as if/return (338..341). Decisions V/W need US or
 // EU exact first: neither is (EU also 1 word plus the 5D2C reload and the loop's register swap)
@@ -348,9 +348,9 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_StepQuadAnim);
 ================
 Btl_StepQuadAnim
 
-Steps the animation of mdl and, on pass 0 when it is drawn (unk_16), queues the quads of its
+Steps the animation of mdl and, on pass 0 when it is drawn (shown), queues the quads of its
 current part as the next POLY_FT4s of D_800E1140[0] (frame buffer buf), with their corners in
-ctx->unk_5D30, up to 256. A new entry (unk_18 differs from unk_1A) loads the file again (6, 8
+ctx->quads, up to 256. A new entry (entry differs from entrySet) loads the file again (6, 8
 for flag 0x8, else 1, 1) and starts it. Frames held at 0x8000 do not count down
 ================
 */
@@ -475,8 +475,8 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_DrawQuadAnim);
 ================
 Btl_DrawMesh
 
-Draws model id's tex into ot: per group (a part) not hidden by bit 0 of ctx->unk_5A20, its
-matrix base times the part's (in ctx->unk_5620), the light matrix and the camera's, then the
+Draws model id's tex into ot: per group (a part) not hidden by bit 0 of ctx->partFlags, its
+matrix base times the part's (in ctx->drawMatrices), the light matrix and the camera's, then the
 group's blocks of kind 0xA (lit by normals unless flag 0x8) and 0xE, unless tex flag 0x2
 
 The three stack arguments are copied into locals at entry (decision P): byte-exact in US (2.7.2)
@@ -556,9 +556,9 @@ void Btl_DrawMesh( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MA
 Btl_DrawShadow
 
 Draws the shadow of model id's tex into ot: per group (a part) not hidden by bit 0 of
-ctx->unk_5A20, the shadow blocks (kind 0xC) in the part's matrix (ctx->unk_5620), their vertices
-cast along the light ctx->unk_6D30 onto the ground (func_8006751C) and drawn in the camera turned
-by ctx->unk_7558 (func_80067354, depth 9)
+ctx->partFlags, the shadow blocks (kind 0xC) in the part's matrix (ctx->drawMatrices), their
+vertices cast along the light ctx->lightDir onto the ground (func_8006751C) and drawn in the
+camera turned by ctx->shadowMatrix (func_80067354, depth 9)
 
 Out and view are copied into locals at entry (decision P, as Btl_DrawMesh's stack arguments),
 and an unused MATRIX sits among the locals (B3: EU keeps the same 0x20): byte-exact in US (2.7.2)
@@ -667,7 +667,7 @@ Btl_DrawFieldMesh
 
 Draws the first block of each group of tex's model (kind 0x8, func_80067158) at the depth of pos,
 into ot[0] at 11 when D_800C9064 flags the background D_800D2EC4, else into ot[2] at 14, in the
-colour ctx->unk_6DE4
+colour ctx->fieldColor
 ================
 */
 void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VECTOR *pos )
@@ -738,9 +738,10 @@ Btl_DrawTmd
 Draws the first object of rec's TMD model (its matrix set on the GTE) from the primitives at
 *ft3 and *f3: first its run of mode 0x25 packets (textured, flat, not lit) as POLY_FT3s, then
 its run of mode 0x21 (flat, not lit) as POLY_F3s, each one facing the camera (or two-sided,
-mode bit 0x2) and in front (depth below 0x800) into ot at its depth (layer 2) or its depth / 32.
-rec's flag 0x8 takes the colour from unk_6C, 0x10 makes the textured ones opaque, 0x4 puts them
-on CLUT row unk_2 (8: black and opaque); *ft3 and *f3 are left at the next free primitives
+mode bit 0x2) and in front (depth below BTL_OT_LEN) into ot at its depth (layer 2) or its
+depth / 32. MDLF_COLOR takes the colour from rec's unk_6C, MDLF_OPAQUE makes the textured ones
+opaque, MDLF_CLUT puts them on CLUT row unk_2 (8: black and opaque); *ft3 and *f3 are left at the
+next free primitives
 
 NON_MATCHING: same size, CFG and instructions; 30 of 348 words differ, all register numbers
 (retail: tmd $a2, i $t8, ctx $t7; here $t9, $t7, $t6). Declaration order does not move them;
@@ -878,8 +879,8 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
 Btl_DrawLines
 
 Draws part's lines (its records at data) into ot from the LINE_G2s at *cursor: each one in front
-(depth below 0x800) at its depth (flag 0x4), at its depth / 32 (flag 0x2) or at the back,
-semi-transparent with flag 0x8, which also adds the DR_MODE of mode unk_2 at the back; *cursor is
+(depth below BTL_OT_LEN) at its depth (LSF_SORTED), at its depth / 32 (LSF_WORLD) or at the back,
+semi-transparent with LSF_SEMI, which also adds the DR_MODE of mode at the back; *cursor is
 left at the next free LINE_G2. m, the part's matrix that its only caller Btl_DrawLineSets passes,
 is not read
 ================
@@ -925,9 +926,9 @@ void Btl_DrawLines( btlLineSet_t *part, LINE_G2 **cursor, btlLine_t *data,
 ================
 Btl_SetCamera
 
-Sets the GTE up for the camera of ctx->unk_7024 (move 0 looking at move 1): offset and screen from
-ctx->unk_7514, rot the turn towards move 1, out its offset turned by it, then ctx->unk_7024.unk_A4
-the camera's rotation and ctx->unk_7024.unk_C4 that times the turn of ctx->unk_7550; v is scratch
+Sets the GTE up for the camera of ctx->cam (move 0 looking at move 1): offset and screen from
+ctx->offsetX, rot the turn towards move 1, out its offset turned by it, then ctx->cam.matrix
+the camera's rotation and ctx->cam.turnMatrix that times the turn of ctx->turn; v is scratch
 ================
 */
 void Btl_SetCamera( btlCtx_t *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot )
@@ -968,7 +969,7 @@ void Btl_SetCamera( btlCtx_t *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot )
 ================
 Btl_AnimateObjs
 
-Advances the animation clock ctx->unk_7524 by unk_7520 (unless system flag 0x4 is set) and runs
+Advances the animation clock ctx->clock by clockStep (unless system flag 0x4 is set) and runs
 the animations of the models in use (btlObjs records with flag 0x1): every one each frame in
 mode 1 of D_800D3024, else two of each three at the clock's steps 0x200, 0x400 and 0x600
 ================
@@ -1045,15 +1046,15 @@ s32 Btl_AnimateObjs( btlCtx_t *ctx )
 ================
 Btl_DrawObjs
 
-Draws the 12 btlObjs records in use (flag 0x1): the record's matrix in the camera (kept in
-btlObjViews), its screen position and depth (0 off screen, and then it is not drawn), the light
-(the record's own colour with flag 0x10, else the field's light turned towards it), its model
-(Btl_DrawMesh; flag 0x4 blinks flag 0x2), and with unk_A55 flag 0x1 its shadow
-(Btl_DrawShadow) when the light is high enough
+Draws the 12 btlObjs records in use (OBJF_LIVE): the record's matrix in the camera (kept in
+btlObjViews), its screen position and depth (0 when off screen or at BTL_OT_LEN and beyond, and
+then it is not drawn), the light (the record's own colour with OBJF_OWN_LIGHT, else the field's
+light turned towards it), its model (Btl_DrawMesh; OBJF_BLINK flips OBJF_HIDDEN), and with shadow
+flag 0x1 its shadow (Btl_DrawShadow) when the light is high enough
 
-US and EU (cdk) are exact only with this spelling (make why): tex set twice keeps &obj->unk_8C
-from being the loop's last giv, so the record's address givs are reduced to &obj->unk_A55; layerOt
-and normals load ot[2], ot[1] and unk_88 before the unk_2B store and the vertex loop; light is
+US and EU (cdk) are exact only with this spelling (make why): tex set twice keeps &obj->shadowMesh
+from being the loop's last giv, so the record's address givs are reduced to &obj->shadow; layerOt
+and normals load ot[2], ot[1] and normals before the unk_2B store and the vertex loop; light is
 EU's hoisted pointer; otz gives the sign extension before the flag test
 ================
 */
@@ -1177,8 +1178,8 @@ void Btl_DrawObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
 ================
 Btl_DrawField
 
-Draws the battle's field model ctx->unk_6D68 (Btl_DrawFieldMesh), then the backdrop D_800EB948 of
-buffer buf at the back of ot[0], in ctx->unk_6DE4 times the field's colour ctx->unk_6DE8
+Draws the battle's field model ctx->fieldView (Btl_DrawFieldMesh), then the backdrop D_800EB948 of
+buffer buf at the back of ot[0], in ctx->fieldColor times the field's colour ctx->backdropColor
 ================
 */
 void Btl_DrawField( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
@@ -1243,10 +1244,10 @@ static inline void Btl_DrawModelLayer( unk800E1140_t *dst, btlQuadAnim_t *mdl, u
 ================
 Btl_DrawAnimObjs
 
-Draws the 72 btlAnimObjs objects in use (flag 0x1 of unk_0): first their quads (Btl_StepQuadAnim,
-two passes), then each in the camera (flag 0x4: in the world, shifted back by ctx->unk_751C)
+Draws the 72 btlAnimObjs objects in use (AOF_USED): first their quads (Btl_StepQuadAnim,
+two passes), then each in the camera (flag 0x4: in the world, shifted back by ctx->projDist)
 into ot[3] (flag 0x2) or ot[2] (Btl_DrawQuadAnim). p is set only inside the wait loop on D_800D3024
-(volatile, decision H), as retail: s4 is not set when the loop does not run. obj = &rec->unk_4
+(volatile, decision H), as retail: s4 is not set when the loop does not run. obj = &rec->view
 is EU's pointer in s0 (it spills &m2, EU's 8 extra frame bytes)
 ================
 */
@@ -1340,8 +1341,8 @@ static inline void Btl_DrawModelPolys( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 
 ================
 Btl_DrawModels
 
-Draws the 72 btlModels models in use (unk_0 set, flag 0x1 of unk_1): the model's matrix in
-the camera (flag 0x20: the camera turned by ctx->unk_7550), its screen position, and its
+Draws the 72 btlModels models in use (used set, MDLF_SHOWN): the model's matrix in
+the camera (flag 0x20: the camera turned by ctx->turn), its screen position, and its
 polygons into ot[3] (flag 0x2) or ot[2] from buffer buf's primitives (Btl_DrawTmd)
 ================
 */
@@ -1441,7 +1442,7 @@ void Btl_SetModel( s32 idx, s32 id )
 ================
 Btl_SetModelFlags
 
-Btl_SetModel, but sets unk_1 to flags unless they are negative
+Btl_SetModel, but sets flags to flags unless they are negative
 ================
 */
 void Btl_SetModelFlags( s32 idx, s32 id, s32 flags )
@@ -1459,8 +1460,8 @@ void Btl_SetModelFlags( s32 idx, s32 id, s32 flags )
 ================
 Btl_DrawLineSets
 
-Draws the 16 btlLineSets parts in use (unk_0 set, flag 0x1 of unk_1): the part's matrix in the
-camera (flag 0x2) or in the world, shifted back by ctx->unk_751C, and its lines into ot[2]
+Draws the 16 btlLineSets parts in use (used set, LSF_SHOWN): the part's matrix in the
+camera (flag 0x2) or in the world, shifted back by ctx->projDist, and its lines into ot[2]
 (flag 0x4) or ot[3] from buffer buf's LINE_G2s (Btl_DrawLines)
 ================
 */

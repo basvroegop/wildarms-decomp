@@ -507,7 +507,7 @@ s32 func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_80083078
 
 A unit's turn under state 0x28 (a handler of the unit table). Step 0: the unit's target is
-ctx->unk_50.unk_14[unk_12C].unk_1C[unk_12E]; when the target's command is none (0xFF) and the unit
+ctx->groups.group[unk_12C].unit[unk_12E]; when the target's command is none (0xFF) and the unit
 has state 0x28, the state's value unk_5C[0x28] drops by Btl_Vary of twice the target's stat
 unk_DE[4] (10 percent); at 0 the state goes and func_800A33B0 runs for the unit alone, else
 against the target; then the unit's next handler is 0x15. Otherwise, with flag 0x100 or a none
@@ -824,7 +824,7 @@ void func_80083B1C( btlCtx_t *ctx, btlCmd_t *cmd )
 ================
 func_80083C74
 
-A party member's own command, by the acting character (ctx->unk_30). Character 0: func_8007D660
+A party member's own command, by the acting character (ctx->slot). Character 0: func_8007D660
 effect 0x24, a move of 3 frames, then waits for D_80104C88. Character 1: an entry of its list
 unk_3A4 of kind 0x10 or more may fail (func_8006FFB4: kind kept, unk_3 set); else the effect at
 its target, func_8006DE08 or func_80083B1C by states 3 and 8, and func_8006F100. Otherwise the
@@ -1026,7 +1026,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 func_8008457C
 
-Runs unit's effect command: by the unit's group (ctx->unk_30; 2 when unit flag 0x40 or 0x400 is
+Runs unit's effect command: by the unit's group (ctx->slot; 2 when unit flag 0x40 or 0x400 is
 set) func_8008A670, func_8008BB90 or func_8008E064. A result of 2 from the first two goes to
 handler 4. When it is done, the view is reset and the unit, unless flag 0x400 sends it to
 handler 21, back to handler 0

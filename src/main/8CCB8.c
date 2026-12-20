@@ -1099,7 +1099,7 @@ s32 func_8009F660( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 func_8009F76C
 
 Steals for unit: collects the inventory slots whose entry is one of the 16 kinds of
-D_800CA704 and has a count left after the items the party's later commands (from ctx->unk_28
+D_800CA704 and has a count left after the items the party's later commands (from ctx->orderPos
 on) will use up; unless unit already holds one (unk_10C), takes one at random into unk_10B
 (unk_10C 100) and message 0x41, else message 0x3F; then func_8009F188
 ================
@@ -3461,7 +3461,7 @@ a model shows it (Btl_SetModel, flag 0x1) at its place, one with an object shows
 unk_1, 0) on a circle around its place at angle i * 0x1000 / n - 0xA66 and the first entry's
 radius (Btl_CircleMoveXY). Step 2: the timer counts down (below 0x7D00); each entry falls by 0x4000
 a frame down to height -0x1400. Once it is down, a model shakes by up to 7 units on each axis and
-an object plays (unk_50.unk_16). When the timer runs out each model is dropped and leaves effect
+an object plays (anim.shown). When the timer runs out each model is dropped and leaves effect
 0x64 (one entry of kind 0x42 at its place), each object is dropped; until then the objects
 move round their circle, their scale flickering between 0x2000 and 0x1000 every two frames. The
 record ends when no entry is left, and takes one from D_800D3034

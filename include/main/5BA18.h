@@ -166,7 +166,7 @@ s32  func_80072E98( btlCtx_t *ctx, btlUnit_t *unit );
 s16  func_80073064( btlUnit_t *unit, s16 bit );
 s32  func_800730C0( btlCtx_t *ctx );
 s32  func_80073150( btlCtx_t *ctx );            // battle state handler 0 (6491C's btlStateHandlers)
-// func_80071184: ctx->unk_6EE4's unk_78 = unk_98, unk_B8 = unk_BC
+// func_80071184: ctx->light's unk_78 = unk_98, unk_B8 = unk_BC
 void func_80071184( btlCtx_t *ctx );
 void func_8007001C( btlCtx_t *ctx, btlUnit_t *unit );
 s32  func_8006FC2C( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
@@ -180,7 +180,7 @@ VECTOR           *func_80071AA4( btlUnit_t *unit );            // &unit->unk_178
 // this unit's .data (still assembly)
 //
 extern s32 D_800C8E04[5];               // per VSync mode of D_800D3024: the battle's frame step
-                                        // (func_8006C638 puts it in ctx->unk_7520)
+                                        // (func_8006C638 puts it in ctx->clockStep)
 extern UnkEntry_8001C8D8 **D_800C8FAC[6];  // per kind, the entry lists by index (func_80071740)
 extern s32 D_800C8E18[6];               // level differences: func_8006E4D8 takes the first above
 extern s32 D_800C8E30[7];               // added to the rank, by that difference

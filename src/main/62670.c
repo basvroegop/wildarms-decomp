@@ -846,7 +846,7 @@ s32 func_80074DA8( btlCtx_t *ctx )
 ================
 func_80074F0C
 
-Battle state handler, the end of a won battle: step 0 shares the experience ctx->unk_3C among the
+Battle state handler, the end of a won battle: step 0 shares the experience ctx->exp among the
 living party (doubled with state bit 6) and shows message 9; steps 2, 4, 6 give it to party
 member (step - 2) / 2 and show message 11 for a level gained (else skip to the next member);
 step 8 adds the gold unk_40 (doubled with state bit 6 or, for the first unit with bit 12 in

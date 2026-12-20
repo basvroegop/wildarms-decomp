@@ -2445,7 +2445,7 @@ Effect handler. Step 1: the record moves on and each entry's model shows (Btl_Se
 Steps 2 and 3: each model turns on by 0xAA and out by 4 a frame, its height scale is the radius
 times 0x80 and its width grows by the move's unk_4; at step 2 an entry reaching 0x2000 turns its
 growth round, at step 3 one reaching 0 goes. When none counts as left, step 2 hits each unit of
-the groups in ctx->unk_50.unk_4 (func_800A1C3C), runs func_8017CC44 kinds 0x50 and 0x51 at the place
+the groups in ctx->groups.ids (func_800A1C3C), runs func_8017CC44 kinds 0x50 and 0x51 at the place
 func_8006FC2C gives for the unit's command target and moves on to 3; step 3 ends the record
 and takes one from D_800D3034
 ================

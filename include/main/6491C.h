@@ -6,7 +6,7 @@
 #include "common.h"
 #include "main/btl_local.h"
 
-// this unit's .data (still asm): the battle state handlers, by ctx->unk_2 (62670's, and 5BA18's
+// this unit's .data (still asm): the battle state handlers, by ctx->state (62670's, and 5BA18's
 // func_80073150 first)
 extern s32 (*btlStateHandlers[21])( btlCtx_t *ctx );
 
