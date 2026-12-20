@@ -199,8 +199,8 @@ s32 func_8009DB60( UnkCtx_80071C48 *ctx, s32 kind, s32 i, s32 group, s32 slot, s
 ================
 func_8009DC80
 
-Runs the D_800CA690 handler of kind D_800D2C58->unk_E[0] on the character in party slot
-D_800D2C58->unk_4, or on -1 when the kind's target field has bit 3 (func_8009D888)
+Runs the D_800CA690 handler of kind menuState->unk_E[0] on the character in party slot
+menuState->unk_4, or on -1 when the kind's target field has bit 3 (func_8009D888)
 ================
 */
 // R36: falls off the end, as retail
@@ -209,11 +209,11 @@ s32 func_8009DC80( void )
     s32 kind;
     s32 target;
 
-    kind = D_800D2C58->unk_E[0];
+    kind = menuState->unk_E[0];
     if ( func_8009D888( kind ) & 8 ) {
         target = -1;
     } else {
-        target = gameState.party.ids[D_800D2C58->unk_4];
+        target = gameState.party.ids[menuState->unk_4];
     }
     if ( D_800CA690[kind] != NULL ) {
         D_800CA690[kind]( kind, target );
@@ -702,8 +702,8 @@ s32 func_8009EAB4( UnkCtx_80071C48 *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 ================
 func_8009EB60
 
-Runs the D_800CA6C4 handler of id D_800D2C58->unk_E[1] on the character in party slot
-D_800D2C58->unk_4, or on -1 when the id's target field has bit 3 (func_8009E040)
+Runs the D_800CA6C4 handler of id menuState->unk_E[1] on the character in party slot
+menuState->unk_4, or on -1 when the id's target field has bit 3 (func_8009E040)
 ================
 */
 // R36: falls off the end, as retail
@@ -712,11 +712,11 @@ s32 func_8009EB60( void )
     s32 id;
     s32 target;
 
-    id = D_800D2C58->unk_E[1];
+    id = menuState->unk_E[1];
     if ( func_8009E040( id ) & 8 ) {
         target = -1;
     } else {
-        target = gameState.party.ids[D_800D2C58->unk_4];
+        target = gameState.party.ids[menuState->unk_4];
     }
     if ( D_800CA6C4[id] != NULL ) {
         D_800CA6C4[id]( id, target );

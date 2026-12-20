@@ -20,7 +20,7 @@ void func_8005EE40( menuWindow_t *win )
 {
     win->mode = 500;
     Menu_OpenWindow( win, D_800DC998, 4 );
-    func_800458D0( D_800D2C58->slot );
+    func_800458D0( menuState->slot );
 }
 
 /*
@@ -56,7 +56,7 @@ s32 func_8005EEB0( menuWindow_t *win )
     refresh = 0;
     result = 0;
     if ( ( D_800D2C5C & 1 ) && ( ( pad = func_80026520() ) & 0x1000 ) ) {
-        id = gameState.party.ids[D_800D2C58->slot];
+        id = gameState.party.ids[menuState->slot];
         ch = &gameState.chars[id];
         levels = D_800187A4[id];
         if ( pad & 0x8000000 ) {
@@ -106,17 +106,17 @@ s32 func_8005EEB0( menuWindow_t *win )
             result = WINR_CLOSE;
             break;
         case 5:
-            D_800D2C58->slot = Menu_NextIndex( D_800D2C58->slot, D_800D2E68 );
+            menuState->slot = Menu_NextIndex( menuState->slot, D_800D2E68 );
             refresh = 1;
             break;
         case 6:
-            D_800D2C58->slot = Menu_PrevIndex( D_800D2C58->slot, D_800D2E68 );
+            menuState->slot = Menu_PrevIndex( menuState->slot, D_800D2E68 );
             refresh = 1;
             break;
         }
     }
     if ( refresh ) {
-        func_800458D0( D_800D2C58->slot );
+        func_800458D0( menuState->slot );
     }
     return result;
 }
@@ -148,7 +148,7 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
                             // faces per row, three 24-pixel poses each)
     s32             tool;
 
-    id = gameState.party.ids[D_800D2C58->slot];
+    id = gameState.party.ids[menuState->slot];
     ch = &gameState.chars[id];
     levels = D_800187A4[id];
     if ( win->panel.state == PANEL_OPEN ) {
@@ -254,7 +254,8 @@ menuWindowHandler_t D_800C8AA0[6] = {
 ================
 Menu_StatusWindow
 
-Message dispatcher of the Status window, D_8012F738[MENU_STATUS]; runs handler msg of D_800C8AA0
+Message dispatcher of the Status window, mainMenuWindows[MENU_STATUS]; runs handler msg of
+D_800C8AA0
 ================
 */
 void Menu_StatusWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
@@ -273,9 +274,9 @@ void func_8005FA78( menuWindow_t *win )
 {
     win->mode = 400;
     win->top = 0;
-    win->cursor[0] = gameState.chars[gameState.party.ids[D_800D2C58->slot]].unk_2E;
+    win->cursor[0] = gameState.chars[gameState.party.ids[menuState->slot]].unk_2E;
     Menu_OpenWindow( win, D_800D29E0_panels, 0 );
-    func_800458BC( D_800D2C58->slot );
+    func_800458BC( menuState->slot );
 }
 
 /*
@@ -320,7 +321,7 @@ s32 func_8005FB30( menuWindow_t *win )
         }
         break;
     case 1:
-        ch = &gameState.chars[gameState.party.ids[D_800D2C58->slot]];
+        ch = &gameState.chars[gameState.party.ids[menuState->slot]];
         if ( ( ch->unk_1 & 0x10 ) || ( D_800D2C86 != 0 && win->cursor[0] != 0 ) ) {
             D_800D2C88 = 3;
         } else {
@@ -335,22 +336,22 @@ s32 func_8005FB30( menuWindow_t *win )
         refresh = 1;
         break;
     case 5:
-        D_800D2C58->slot = Menu_NextIndex( D_800D2C58->slot, D_800D2E68 );
+        menuState->slot = Menu_NextIndex( menuState->slot, D_800D2E68 );
         refresh = 1;
-        win->cursor[0] = gameState.chars[gameState.party.ids[D_800D2C58->slot]].unk_2E;
+        win->cursor[0] = gameState.chars[gameState.party.ids[menuState->slot]].unk_2E;
         break;
     case 6:
-        D_800D2C58->slot = Menu_PrevIndex( D_800D2C58->slot, D_800D2E68 );
+        menuState->slot = Menu_PrevIndex( menuState->slot, D_800D2E68 );
         refresh = 1;
-        win->cursor[0] = gameState.chars[gameState.party.ids[D_800D2C58->slot]].unk_2E;
+        win->cursor[0] = gameState.chars[gameState.party.ids[menuState->slot]].unk_2E;
         break;
     }
     if ( refresh ) {
-        func_800458BC( D_800D2C58->slot );
+        func_800458BC( menuState->slot );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
-        D_8010DFB8.unk_0[0].n = D_80017BC4[gameState.party.ids[D_800D2C58->slot]];
-        Menu_OpenHelp( D_80017ACC[gameState.party.ids[D_800D2C58->slot] * 6 + win->cursor[0]],
+        D_8010DFB8.unk_0[0].n = D_80017BC4[gameState.party.ids[menuState->slot]];
+        Menu_OpenHelp( D_80017ACC[gameState.party.ids[menuState->slot] * 6 + win->cursor[0]],
                        changed, 24, 190, 272, 32, PANELF_INSTANT );
     } else {
         Menu_CloseHelp();
@@ -377,7 +378,7 @@ void func_8005FE24( menuWindow_t *win, u_long *ot )
     // the reload slot of panel; the window functions use RECTs. R36: declared, unused
     RECT rect;
 
-    id = gameState.party.ids[D_800D2C58->slot];
+    id = gameState.party.ids[menuState->slot];
     ch = &gameState.chars[id];
     panel = &win->panel;
     if ( win->panel.state == PANEL_OPEN ) {
@@ -420,7 +421,7 @@ menuWindowHandler_t D_800C8AB8[6] = {
 ================
 Menu_AutoBattleWindow
 
-Message dispatcher of the Auto Battle window, D_8012F738[MENU_AUTO_BATTLE]; runs handler msg of
+Message dispatcher of the Auto Battle window, mainMenuWindows[MENU_AUTO_BATTLE]; runs handler msg of
 D_800C8AB8 (no panels, no rects)
 ================
 */
@@ -583,8 +584,8 @@ menuWindowHandler_t D_800C8AD0[6] = {
 ================
 Menu_OptionsWindow
 
-Message dispatcher of the Options window, D_8012F738[MENU_OPTIONS]; runs handler msg of D_800C8AD0
-(no panels, no rects)
+Message dispatcher of the Options window, mainMenuWindows[MENU_OPTIONS]; runs handler msg of
+D_800C8AD0 (no panels, no rects)
 ================
 */
 void Menu_OptionsWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )

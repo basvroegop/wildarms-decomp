@@ -370,7 +370,7 @@ Shows string i of D_8010DFB8.unk_DC in the text box.
 */
 void func_800A9D50( s16 i )
 {
-    Menu_OpenTextBox( &D_8012CC18, D_8010DFB8.unk_DC[i], NULL, D_800D2558 | 0x300 );
+    Menu_OpenTextBox( &textBox, D_8010DFB8.unk_DC[i], NULL, D_800D2558 | 0x300 );
 }
 
 /*
@@ -610,7 +610,7 @@ void func_800A9FBC( s32 pad )
             }
         }
     } else if ( D_800D2B58 == 100 ) {
-        if ( D_8012CC18.unk_9E == 1 || D_8012CC18.unk_9E == 4 ) {
+        if ( textBox.unk_9E == 1 || textBox.unk_9E == 4 ) {
             func_800641E0( 24 );
             D_800D2B58 = 101;
             D_800D2974.x = 24;
@@ -666,7 +666,7 @@ void func_800A9FBC( s32 pad )
             D_800D2B68 = 1;
         }
     } else if ( D_800D2B58 == 102 ) {
-        if ( D_8012CC18.unk_9E == 1 || D_8012CC18.unk_9E == 4 ) {
+        if ( textBox.unk_9E == 1 || textBox.unk_9E == 4 ) {
             func_800641E0( 24 );
             D_800D2B58 = 103;
             D_800D2974.x = 24;
@@ -1676,7 +1676,7 @@ void func_800AD978( void )
     D_8010DFB8.unk_0[9].str = D_8010DFB8.unk_DC[D_800D2B76 + 3];
     Menu_DrawText( D_8010DFB8.unk_DC[2], 224, 500, 14, 0, D_800D2558 | 0x300 );
     D_8010DFB8.unk_0[7].str = D_80016D18[D_80019938[D_800D2B7C][D_800D2B78][D_800D2B74][D_800D2B76]];
-    Menu_OpenTextBox( &D_8012CC18, D_8010DFB8.unk_DC[15], NULL, D_800D2558 | 0x300 );
+    Menu_OpenTextBox( &textBox, D_8010DFB8.unk_DC[15], NULL, D_800D2558 | 0x300 );
 }
 
 /*
@@ -1782,7 +1782,7 @@ void func_800ADA68( s32 pad )
         break;
 
     case 3:
-        if ( D_8012CC18.unk_9E == 1 || D_8012CC18.unk_9E == 4 ) {
+        if ( textBox.unk_9E == 1 || textBox.unk_9E == 4 ) {
             func_800641E0( 24 );
             D_800D2B58 = 4;
             D_800D297C.x = 24;
@@ -2055,7 +2055,7 @@ void func_800AE788( void )
     D_8010DFB8.unk_0[0].n *= 10;
     Menu_DrawText( D_8010DFB8.unk_DC[5], 192, 500, 5, 0, D_800D2558 | 0x300 );
     Menu_DrawText( D_8010DFB8.unk_DC[6], 256, 500, 5, 0, D_800D2558 | 0x300 );
-    Menu_OpenPanel( &D_8012CC18.panel, &D_800D29AC, 0 );
+    Menu_OpenPanel( &textBox.panel, &D_800D29AC, 0 );
     if ( D_8010DFB8.unk_0[0].n ) {
         D_800D2B58 = 0;
         func_800A9D50( 0 );
@@ -2078,8 +2078,8 @@ func_800AE92C
 */
 void func_800AE92C( void )
 {
-    Menu_ClosePanel( &D_8012CC18.panel );
-    Menu_CloseTextBox( &D_8012CC18 );
+    Menu_ClosePanel( &textBox.panel );
+    Menu_CloseTextBox( &textBox );
     Menu_ClosePanel( &D_800DD4F4 );
 }
 
@@ -2094,7 +2094,7 @@ void func_800AE974( s32 pad )
 
     switch ( D_800D2B58 ) {
     case 0:
-        if ( D_8012CC18.unk_9E == 1 || D_8012CC18.unk_9E == 4 ) {
+        if ( textBox.unk_9E == 1 || textBox.unk_9E == 4 ) {
             func_800641E0( 24 );
             D_800D2B58 = 1;
             D_800D295C.x = 184;
@@ -2156,7 +2156,7 @@ void func_800AE974( s32 pad )
         break;
 
     case 3:
-        if ( D_8012CC18.unk_9E == 4 ) {
+        if ( textBox.unk_9E == 4 ) {
             func_800641E0( 25 );
             func_800A6DE8();
         }

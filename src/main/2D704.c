@@ -1,7 +1,7 @@
 // 2D704.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
 #define D_800D2CA0_AS_ARRAY     /* decision R: see 13CAC.h */
-#define D_800D2E04_AS_FIELDS    /* decision N: see 472B0.h */
+#define MAIN_MENU_RING_AS_FIELDS /* decision N: see 472B0.h */
 #include "common.h"
 #include "main/main.h"
 #include <rand.h>
@@ -11,7 +11,7 @@
 // keeps its address in a register (func_80041AE8), which GCC 2.7 does only for an object that is
 // not small data; 13CAC reaches the same RECT through $gp. US and EU exact with this view
 extern RECT D_800D2CA0[];   // RULE-EXCEPTION: R2, decision R
-// BUG: the loose field D_800D2E0A (unk_6 of the menu record D_800D2E04), not the record
+// BUG: the loose field D_800D2E0A (unk_6 of the menu record mainMenuRing), not the record
 // (decision N): func_80041AE8 stores it as a scalar of its own (EU orders that store so)
 extern s16  D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see above)
 

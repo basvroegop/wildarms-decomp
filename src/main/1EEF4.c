@@ -1,6 +1,6 @@
 // 1EEF4.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
-#define D_800D2E04_AS_FIELDS    /* decision N: see 472B0.h */
+#define MAIN_MENU_RING_AS_FIELDS /* decision N: see 472B0.h */
 #define D_80117A38_AS_ARRAY     /* decision R: see 1EEF4.h */
 #define D_800D3048_AS_ARRAY     /* decision R: see 33EE8.h */
 #include "common.h"
@@ -10,7 +10,7 @@
 #include "main/main.h"
 
 // BUG: this unit was compiled against the loose field D_800D2E0A (the field unk_6 of the menu
-// record D_800D2E04), not the record (decision N in AGENTS.md): Fld_MoveLeader reads it as a
+// record mainMenuRing), not the record (decision N in AGENTS.md): Fld_MoveLeader reads it as a
 // scalar of its own (with the struct member: 164 words off and 8 bytes longer)
 extern s16              D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see above)
 

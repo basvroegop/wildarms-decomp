@@ -35,17 +35,17 @@ extern u8           D_800D2AF8[];
 extern u8           D_800D2B00[];
 
 // the menu record of the battle menus (.sbss common). Units compiled against loose fields of it
-// (decision N in AGENTS.md: 712B4, 74684 read +6 as D_800D2DFA) define D_800D2DF4_AS_FIELDS and
-// declare the field themselves
-#ifndef D_800D2DF4_AS_FIELDS
-extern menuRing_t D_800D2DF4;
+// (decision N in AGENTS.md: 712B4, 74684 read +6 as battleMenuRingSound) define
+// BATTLE_MENU_RING_AS_FIELDS and declare the field themselves
+#ifndef BATTLE_MENU_RING_AS_FIELDS
+extern menuRing_t battleMenuRing;
 #endif
 extern menuIconDesc_t D_800CA2F4[10];     // still asm data
 extern menuSpritePrims_t D_800DCCE8[10];    // this unit's .bss
 extern gameParty_t      D_800DD2D8;         // this unit's .bss: the party, saved
 
 // read only by this unit's C so far (owners open)
-extern menuSprite_t D_8012F390[10];   // ten 0x1C-byte sprites right before D_8012F4A8
+extern menuSprite_t D_8012F390[10];   // ten 0x1C-byte sprites right before mainMenuSprites
 extern menuWindow_t      D_8012F550[11];     // the battle menus' windows
 
 //

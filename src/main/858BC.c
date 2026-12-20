@@ -27,7 +27,7 @@ void func_8009648C( menuWindow_t *win )
     win->top = 0;
     win->cursor[0] = 0;
     Menu_OpenWindow( win, D_800D2B20_panels, 0 );
-    func_800458BC( D_800D2C58->slot );
+    func_800458BC( menuState->slot );
 }
 
 /*
@@ -65,7 +65,7 @@ s32 func_80096504( menuWindow_t *win )
     cursor = -1;
     result = 0;
     changed = 0;
-    id = D_80134BD8.ids[D_800D2C58->slot];
+    id = D_80134BD8.ids[menuState->slot];
     unit = &D_800D2DB8->unk_25E8->unk_1C[id];
     win->panel.rect.x = 88;
     unit->unk_FB = ( win->cursor[0] + 1 ) * 25;
@@ -102,7 +102,7 @@ s32 func_80096504( menuWindow_t *win )
                 break;
             case 1:
                 if ( ch->equip[4] >= 0 ) {
-                    func_8007EE0C( win, D_800D2C58->slot, ch->equip[4] - 181, 0 );
+                    func_8007EE0C( win, menuState->slot, ch->equip[4] - 181, 0 );
                     result = WINR_CLOSE | WINR_ACTION;
                     func_800641E0( 1 );
                 } else {
@@ -114,7 +114,7 @@ s32 func_80096504( menuWindow_t *win )
             case 2:
                 switch ( id ) {
                 case 0:
-                    func_8007EB3C( win, D_800D2C58->slot, 2 );
+                    func_8007EB3C( win, menuState->slot, 2 );
                     result = WINR_CLOSE | WINR_ACTION;
                     func_800641E0( 1 );
                     break;
@@ -122,13 +122,13 @@ s32 func_80096504( menuWindow_t *win )
                     win->panel.rect.x = 640;
                     // RULE-EXCEPTION: R25, called without 6C9EC's prototype and without its
                     // third argument (retail sets no $a2 for this call; decision A)
-                    func_8007EA84( win, D_800D2C58->slot );
+                    func_8007EA84( win, menuState->slot );
                     result = WINR_OPEN | 0x200 | 8;
                     func_800641E0( 1 );
                     break;
                 case 2:
                     if ( ch->equip[4] >= 0 ) {
-                        func_8007EE0C( win, D_800D2C58->slot, ch->equip[4] - 181, 3 );
+                        func_8007EE0C( win, menuState->slot, ch->equip[4] - 181, 3 );
                         result = WINR_CLOSE | WINR_ACTION;
                         func_800641E0( 1 );
                     } else {
@@ -199,7 +199,7 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
     // frame's placement type (unkWindowFrame_t.unk_8). R36: declared, unused
     RECT                rect;
     UnkCtx_80071C48     *ctx = D_800D2DB8;
-    s32                 id = D_80134BD8.ids[D_800D2C58->slot];
+    s32                 id = D_80134BD8.ids[menuState->slot];
     s32                 clut[4] = { 8, 1, 6, 6 };
     // func_80096504 sets ch the same way and reads its tool (decision O); EU (cdk) forms cmds
     // from this base + 0x400 and is exact with it only (make eucheck). R36: dead here
@@ -680,7 +680,7 @@ void func_80097844( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
             unit->unk_128->unk_1 = 0;
             unit->unk_128->unk_2 = i;
             if ( unit->unk_4 != NULL || unit->unk_8->unk_2C[0][5] == 0 ) {
-                D_800D2DF4.sound = -1;
+                battleMenuRing.sound = -1;
             }
             return;
         }
@@ -910,7 +910,7 @@ s32 func_80098010( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
             unit->unk_128->unk_0 = 0xFF;
             unit->unk_128->unk_1 = 0;
             if ( unit->unk_4 != NULL || unit->unk_8->unk_2C[0][5] == 0 ) {
-                D_800D2DF4.sound = -1;
+                battleMenuRing.sound = -1;
             }
         }
         ok = 1;

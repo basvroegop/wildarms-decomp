@@ -11,8 +11,8 @@
 #include <stdarg.h>
 
 // The panel states (invented names, R7): a panel opens through 1, 2 (fading in) to 3 and closes
-// through 4, 5 (fading out) to 6. Menu_StepPanels runs the handlers D_800C87D4 of states below 6;
-// state 0 has no handler and a closed panel rests.
+// through 4, 5 (fading out) to 6. Menu_StepPanels runs the handlers panelStateHandlers of states
+// below 6; state 0 has no handler and a closed panel rests.
 enum {
     PANEL_OPENING = 1,      // Menu_PanelOpening: start opening (at once with PANELF_INSTANT)
     PANEL_FADE_IN,          // Menu_PanelFadeIn: brightness up to 0x80
@@ -30,7 +30,7 @@ enum {
 #define PANELF_START_OPEN   0x0010  // Menu_SetupPanel strips it: the panel does not start closed
 #define PANELF_CLIP         0x0020  // limits drawing to the inside of the frame (a DR_AREA)
 #define PANELF_BG_HALF      0x0040  // no frame sprites; the background at half
-#define PANELF_STYLE_SHIFT  14      // bits 14-15: the frame style, D_800C87BC
+#define PANELF_STYLE_SHIFT  14      // bits 14-15: the frame style, panelStyles
 #define PANELF_STYLE( n )   ( ( n ) << PANELF_STYLE_SHIFT )
 #define PANELF_HIDDEN       ( PANELF_NO_BODY | PANELF_NO_SHADOW )   // nothing to fade
 #define PANELF_BG_DIM       ( PANELF_BG_THIRD | PANELF_BG_HALF )
@@ -71,7 +71,7 @@ enum {
 #define WINF_SHOWN          0x80000000  // gets WINMSG_DRAW; cleared once its panel is closed
 
 // The result bits of WINMSG_UPDATE (invented names, R7; Menu_RunMainMenu acts on them)
-#define WINR_WINDOW_MASK    0x000000FF  // with WINR_OPEN: the window to open (D_8012F738)
+#define WINR_WINDOW_MASK    0x000000FF  // with WINR_OPEN: the window to open (mainMenuWindows)
 #define WINR_BACK           0x00010000  // give the focus back to the window under it
 #define WINR_CLOSE          0x00020000  // and close (WINMSG_CLOSE)
 #define WINR_OPEN           0x00040000  // open window WINR_WINDOW_MASK on top, with focus
@@ -88,9 +88,10 @@ typedef void (*menuWindowHandler_t)();
 // The menus of the field menu's six icons (menuSprite_t menu, handed on as menuWindow_t menu).
 // Named after the icon captions D_80011B74 ("Item: Use item", "Skill: Use innate skill", "Equip:
 // Equip weapons and armor", "Auto Battle: Form battle plans", "Status: Display status", "Options:
-// Adjust options"), by the menu each icon of D_800C87F0 opens. The value is also the index of the
-// menu's window in D_8012F738: Item and Options open theirs directly, the others through the party
-// window D_8012F738[0] (func_8005A208 returns WINR_OPEN | menu). 2 and 5 are other windows
+// Adjust options"), by the menu each icon of mainMenuIcons opens. The value is also the index of
+// the menu's window in mainMenuWindows: Item and Options open theirs directly, the others through
+// the party window mainMenuWindows[0] (func_8005A208 returns WINR_OPEN | menu). 2 and 5 are other
+// windows
 enum {
     MENU_ITEM = 1,
     MENU_SKILL = 3,
@@ -118,8 +119,8 @@ typedef struct menuWindow_s {
                             // opened it, handed on to the windows it opens (Menu_RunMainMenu)
 } menuWindow_t;
 
-// A window descriptor (0x10 bytes; invented name, R7): 472B0's D_800C885C, one per D_8012F738
-// window; 7EDCC's D_800CA3A8
+// A window descriptor (0x10 bytes; invented name, R7): 472B0's mainMenuWindowDescs, one per
+// mainMenuWindows window; 7EDCC's D_800CA3A8
 typedef struct {
     RECT    rect;               // the window's placement (Menu_SetPanelRect copies it)
     u16     flags;              // its panel's PANELF_*; Menu_InitMainMenu adds PANELF_INSTANT
@@ -127,8 +128,8 @@ typedef struct {
     s32     (*dispatch)();      // the window's message dispatcher (menuWindow_t dispatch)
 } menuWindowDesc_t;
 
-// A menu icon descriptor (0x12 bytes; invented name, R7): 472B0's D_800C87F0, one per D_8012F4A8
-// icon; 7EDCC's D_800CA2F4
+// A menu icon descriptor (0x12 bytes; invented name, R7): 472B0's mainMenuIcons, one per
+// mainMenuSprites icon; 7EDCC's D_800CA2F4
 typedef struct {
     s16     pos[4];             // x, y (Menu_AddSprite reads pos[0], pos[1])
     s16     tex[4];             // u, v, then the CLUT's x, y (Menu_AddSprite)
@@ -156,16 +157,16 @@ typedef struct {
 } menuSpriteFrame_t;
 
 // A menu sprite's primitives in both frame buffers (0x98 bytes; invented name, R7): 472B0's
-// D_800DC548, 7EDCC's D_800DCCE8
+// mainMenuSpritePrims, 7EDCC's D_800DCCE8
 typedef struct {
     menuSpriteFrame_t   frame[2];
 } menuSpritePrims_t;
 
-// A menu sprite (0x1C bytes; invented name, R7), set up by Menu_AddSprite: 472B0's D_8012F4A8,
+// A menu sprite (0x1C bytes; invented name, R7), set up by Menu_AddSprite: 472B0's mainMenuSprites,
 // the six icons of the main menu that Menu_RunMainMenu cycles through; 7EDCC's D_8012F390
 typedef struct {
-    s16     x;                  // x, y: Menu_SetSpritePos stores them relative to D_800D2CB0,
-    s16     y;                  // D_800D2CB8
+    s16     x;                  // x, y: Menu_SetSpritePos stores them relative to spriteX,
+    s16     y;                  // spriteY
     s16     w;                  // size (Menu_SetSpriteSize; 16, 16 by default)
     s16     h;
     menuSpriteFrame_t *prims[2];    // per frame buffer
@@ -202,7 +203,7 @@ typedef struct {
     DR_MODE     edgeMode;
 } menuPanelPrims_t;
 
-// A panel frame style (6 bytes; invented name, R7): 41554's D_800C87BC, by PANELF_STYLE
+// A panel frame style (6 bytes; invented name, R7): 41554's panelStyles, by PANELF_STYLE
 typedef struct {
     s16     tpage;              // texture page
     u16     clut;
@@ -267,16 +268,16 @@ typedef struct {
 extern menuPanel_t  D_800D29E0_panels[];
 
 // the window list of Menu_AddWindow (41554 owns the count, it reaches it through $gp), in the
-// order of D_8012FA18, and the stack of windows under the active one (lists: owner open)
-extern s16          D_800D2660;         /* windows in D_8012F978 */
-extern menuWindow_t *D_8012F978[];
-extern s16          D_8012FA18[];
-extern s16          D_800D2F60;         /* windows on D_801044F8 */
-extern menuWindow_t *D_801044F8[];
+// order of windowOrder, and the stack of windows under the active one (lists: owner open)
+extern s16          windowCount;        /* windows in windowList */
+extern menuWindow_t *windowList[];
+extern s16          windowOrder[];
+extern s16          windowStackDepth;   /* windows on windowStack */
+extern menuWindow_t *windowStack[];
 
-extern menuWindow_t D_8012F738[];       /* the main menu's windows, 0x2C-byte stride (472B0,
+extern menuWindow_t mainMenuWindows[];  /* the main menu's windows, 0x2C-byte stride (472B0,
                                            4F968); owner open */
-extern menuTextBox_t D_8012CC18;        // the text box (33EE8, 41554, 97C70, 9E058, 9EC7C); owner
+extern menuTextBox_t textBox;           // the text box (33EE8, 41554, 97C70, 9E058, 9EC7C); owner
                                         // open
 extern menuPanel_t  D_800DFF40;         // a panel (97C70, 9E058, 9EC7C); owner open
 
@@ -289,8 +290,8 @@ extern s32          D_800D2644;
 extern s32          D_800D2648;
 extern s32          D_800D264C;
 extern u8           D_800D2655;         /* the font of D_8001F110 (Menu_GetGlyph) */
-extern s32          D_800D2658;         /* panels in D_8012CF20 */
-extern s32          D_800D265C;         /* sprites in D_8012F2C0 */
+extern s32          panelCount;         /* panels in panelList */
+extern s32          spriteCount;        /* sprites in spriteList */
 extern s32          D_800D2664;
 extern s32          D_800D2668;
 extern s32          D_800D266C;
@@ -303,22 +304,22 @@ extern RECT             D_800C872C[9];
 extern RECT             D_800C8774[9];      /* the frame sprites' places and sizes on a panel: a
                                                negative value counts from the far edge
                                                (Menu_PlacePanelPrims) */
-extern menuPanelStyle_t D_800C87BC[4];
+extern menuPanelStyle_t panelStyles[4];
 
 // 41554 .data: the panel state handlers, by state (Menu_StepPanels runs them below PANEL_CLOSED;
 // 0 is unused)
-extern void             (*D_800C87D4[7])( menuPanel_t *panel );
+extern void             (*panelStateHandlers[7])( menuPanel_t *panel );
 
 // 41554 .sbss: the OT and panel the draw helpers use (Menu_SetDrawTarget)
-extern u_long           *D_800D29D8;
-extern menuPanel_t      *D_800D29DC;
+extern u_long           *drawOt;
+extern menuPanel_t      *drawPanel;
 
 // .sbss commons 41554 reaches through $gp (owners open)
 extern s32              D_800D2D64;
-extern s32              D_800D2CB0;         /* sprite origin x, y (Menu_SetSpritePos) */
-extern s32              D_800D2CB8;
-extern s32              D_800D2CF0;         /* window origin x, y (Menu_MoveWindow) */
-extern s32              D_800D2CFC;
+extern s32              spriteX;            /* sprite origin x, y (Menu_SetSpritePos) */
+extern s32              spriteY;
+extern s32              windowX;            /* window origin x, y (Menu_MoveWindow) */
+extern s32              windowY;
 
 // 41554 .bss: the panel records (12 per frame buffer), then the primitive pools, one half per
 // frame buffer (Menu_InitPrimPools sets them up, Menu_BeginFrame rewinds the cursors below to the
@@ -342,12 +343,12 @@ extern DR_MODE          *D_800D2DC8;
 
 // the glyph layout in VRAM (Menu_SetGlyphLayout) and the text state: .sbss commons 41554 reaches
 // through $gp (owners open)
-extern s16              D_800D2EE2;         /* VRAM x, y of the first line */
-extern s16              D_800D2EE4;
-extern s16              D_800D2F82;         /* glyph height: 16 or 12 */
-extern s16              D_800D2EC6;         /* VRAM x, y step per line */
-extern s16              D_800D2ED8;
-extern s16              D_800D2F94;         /* glyph width */
+extern s16              glyphVramX;         /* VRAM x, y of the first line */
+extern s16              glyphVramY;
+extern s16              glyphH;             /* glyph height: 16 or 12 */
+extern s16              glyphStepX;         /* VRAM x, y step per line */
+extern s16              glyphStepY;
+extern s16              glyphW;             /* glyph width */
 extern s16              D_800D2F98;
 extern menuTextDelay_t  D_800D2E38;
 extern s32              D_800D2E44;
@@ -364,10 +365,10 @@ extern s32              D_8010E154;         /* Menu_DrawTextBoxes shows the mone
 extern char             *D_801064E8[20];    /* Menu_RunTextCode's return stack of strings */
 extern u8               *D_8010EB10[4];     /* Menu_LoadText's return stack of strings */
 extern char             D_8012F310[0x30];   /* Menu_LoadText's number text */
-extern menuTextBox_t    *D_8012CB50[];      /* the text box list (Menu_SetupTextBox) */
+extern menuTextBox_t    *textBoxList[];     /* the text box list (Menu_SetupTextBox) */
 extern char             D_8012D2B0[];       /* Menu_Printf's text buffer */
-extern menuPanel_t      *D_8012CF20[];      /* the panel list (Menu_AddPanel) */
-extern menuSprite_t     *D_8012F2C0[];      /* the sprite list (Menu_AddSprite) */
+extern menuPanel_t      *panelList[];       /* the panel list (Menu_AddPanel) */
+extern menuSprite_t     *spriteList[];      /* the sprite list (Menu_AddSprite) */
 extern s32              D_8012F340[];       /* the sprite list's indices */
 
 // The function names below are invented from what the code does (R7): the text box, the panels,

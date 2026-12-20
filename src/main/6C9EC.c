@@ -519,7 +519,7 @@ s32 func_8007E554( s32 id )
 func_8007E640
 
 The count of entry list slot slot, less one for each command of kind 4 for its entry the party
-members before the current one (D_800D2C58->unk_2) hold, when the entry is used up by use
+members before the current one (menuState->unk_2) hold, when the entry is used up by use
 (D_800139CC flag 0x1 of unk_2); character 1's second command counts too, also for the current
 member with D_800D2F08 2
 
@@ -542,7 +542,7 @@ s32 func_8007E640( s32 slot )
     n = D_80104E00[slot];
     ctx = D_800D2DB8;
     entry = func_8004702C( id );
-    for ( i = 0; i < D_800D2C58->slot; i++ ) {
+    for ( i = 0; i < menuState->slot; i++ ) {
         chr = D_80134BD8.ids[i];
         cmd = ctx->unk_25E8->unk_1C[chr].unk_110;
         if ( ( cmd[0].unk_0 & 0xF ) == 4 && id == cmd[0].unk_1 ) {
@@ -552,7 +552,7 @@ s32 func_8007E640( s32 slot )
             n -= entry->unk_2.half & 1;
         }
     }
-    chr = D_80134BD8.ids[D_800D2C58->slot];
+    chr = D_80134BD8.ids[menuState->slot];
     if ( chr == 1 && D_800D2F08 == 2
          && ( ctx->unk_25E8->unk_1C[1].unk_110[1].unk_0 & 0xF ) == 4
          && id == ctx->unk_25E8->unk_1C[1].unk_110[1].unk_1 ) {

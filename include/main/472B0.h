@@ -8,8 +8,8 @@
 #include "main/menu_window.h"
 #include "main/game_state.h"
 
-// the help panel at D_801176F8 (invented name, R7): the line under the menu that explains the
-// icon or entry under the cursor (D_800D2C64 points at it; Menu_OpenHelp opens it)
+// the help panel at mainMenuHelp (invented name, R7): the line under the menu that explains the
+// icon or entry under the cursor (menuHelp points at it; Menu_OpenHelp opens it)
 typedef struct {
     s16         shown;      // 1 while open, -1 closed (Menu_CloseHelp); Menu_DrawWindows draws
                             // it while above 0
@@ -19,25 +19,25 @@ typedef struct {
 } menuHelp_t;
 
 // this unit's .data and .bss
-extern menuIconDesc_t       D_800C87F0[6];
-extern menuWindowDesc_t     D_800C885C[13];
-extern menuSpritePrims_t    D_800DC548[6];
+extern menuIconDesc_t       mainMenuIcons[6];
+extern menuWindowDesc_t     mainMenuWindowDescs[13];
+extern menuSpritePrims_t    mainMenuSpritePrims[6];
 
 // this unit's .sbss commons (it reaches them through $gp). Units compiled against loose fields of
-// a record (decision N in AGENTS.md: 1EEF4 and 2D704 use D_800D2E04's +6 as D_800D2E0A, 33EE8
-// and 515FC D_800D2E0C's low byte at +6 as D_800D2E12) define D_800D2E04_AS_FIELDS or
-// D_800D2E0C_AS_FIELDS and declare the field themselves
-#ifndef D_800D2E04_AS_FIELDS
-extern menuRing_t          D_800D2E04;
+// a record (decision N in AGENTS.md: 1EEF4 and 2D704 use mainMenuRing's +6 as D_800D2E0A, 33EE8
+// and 515FC partyMenuRing's low byte at +6 as D_800D2E12) define MAIN_MENU_RING_AS_FIELDS or
+// PARTY_MENU_RING_AS_FIELDS and declare the field themselves
+#ifndef MAIN_MENU_RING_AS_FIELDS
+extern menuRing_t          mainMenuRing;
 #endif
-#ifndef D_800D2E0C_AS_FIELDS
-extern menuRing_t          D_800D2E0C;
+#ifndef PARTY_MENU_RING_AS_FIELDS
+extern menuRing_t          partyMenuRing;
 #endif
 
 // read only by this unit's C so far (owners open)
-extern menuSprite_t         D_8012F4A8[];
-extern menuHelp_t           D_801176F8;
-extern menuHelp_t           *D_800D2C64;
+extern menuSprite_t         mainMenuSprites[];
+extern menuHelp_t           mainMenuHelp;
+extern menuHelp_t           *menuHelp;
 
 // tested or set by Menu_RunMainMenu (owners open)
 extern s16 D_800D2C38;

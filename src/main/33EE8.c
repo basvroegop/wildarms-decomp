@@ -1,13 +1,13 @@
 // 33EE8.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
 
-#define D_800D2E0C_AS_FIELDS    /* decision N: see 472B0.h */
+#define PARTY_MENU_RING_AS_FIELDS /* decision N: see 472B0.h */
 #define D_800D3048_AS_ARRAY     /* decision R: see 33EE8.h */
 #include "common.h"
 #include "main/main.h"
 
-// BUG: this unit was compiled against a loose byte at D_800D2E0C + 6 (the low byte of the record's
-// sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it with
-// lbu/sb, which no access to the s16 member gives
+// BUG: this unit was compiled against a loose byte at partyMenuRing + 6 (the low byte of the
+// record's sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it
+// with lbu/sb, which no access to the s16 member gives
 extern u8               D_800D2E12;     // RULE-EXCEPTION: R2, decision N (see above)
 // BUG: 2D704's ground value, declared here as a larger object of unknown size (decision R): this
 // unit keeps its address in a register over the probes (func_80047928), which GCC 2.7 does only
@@ -1366,14 +1366,14 @@ s32 func_80047090( s32 id )
 ================
 func_800470BC
 
-Takes one of the current list slot (D_800D2C58->unk_C) when rec's flag bit 0 is set; returns
+Takes one of the current list slot (menuState->unk_C) when rec's flag bit 0 is set; returns
 how many are left
 ================
 */
 s32 func_800470BC( UnkStruct_800139CC *rec )
 {
-    gameState.unk_274[D_800D2C58->unk_C] -= rec->unk_2.half & 1;
-    return gameState.unk_274[D_800D2C58->unk_C];
+    gameState.unk_274[menuState->unk_C] -= rec->unk_2.half & 1;
+    return gameState.unk_274[menuState->unk_C];
 }
 
 /*
@@ -1553,9 +1553,9 @@ s32 func_80047718( s32 id, s32 mode, s32 target )
 
     rec = func_8004702C( id );
     if ( D_800D2C50 & 0x40000000 ) {
-        result = func_800ABA18( D_800D2C58->unk_E[0] );
+        result = func_800ABA18( menuState->unk_E[0] );
     } else {
-        result = func_800ABA18( D_800D2C58->unk_1A[0] );
+        result = func_800ABA18( menuState->unk_1A[0] );
     }
     if ( result != 0 && func_800470BC( rec ) == 0 ) {
         result = 2;
@@ -1581,9 +1581,9 @@ s32 func_800477B4( s32 id, s32 mode, s32 target )
 
     rec = func_8004702C( id );
     if ( D_800D2C50 & 0x40000000 ) {
-        slot = D_800D2C58->unk_E[1];
+        slot = menuState->unk_E[1];
     } else {
-        slot = D_800D2C58->unk_1A[1];
+        slot = menuState->unk_1A[1];
     }
     e = &gameState.unk_3A4[slot & 0xF];
     result = 0;
@@ -1794,8 +1794,8 @@ s32 func_80047D0C( s32 id, s32 mode, s32 target )
 ================
 func_80047D58
 
-Uses the entry of the current list slot (D_800D2C58->unk_C): runs its D_800C7F9C handler in
-mode 4, on the character in party slot D_800D2C58->unk_4 unless the entry's flags have bit 3
+Uses the entry of the current list slot (menuState->unk_C): runs its D_800C7F9C handler in
+mode 4, on the character in party slot menuState->unk_4 unless the entry's flags have bit 3
 (target -1); 0 when the slot is empty, -1 when the entry has no handler
 ================
 */
@@ -1804,14 +1804,14 @@ s32 func_80047D58( void )
     s32 id;
     s32 target;
 
-    if ( gameState.unk_274[D_800D2C58->unk_C] == 0 ) {
+    if ( gameState.unk_274[menuState->unk_C] == 0 ) {
         return 0;
     }
-    id = D_800D2C58->unk_8;
+    id = menuState->unk_8;
     if ( func_80047090( id ) & 8 ) {
         target = -1;
     } else {
-        target = gameState.party.ids[D_800D2C58->unk_4];
+        target = gameState.party.ids[menuState->unk_4];
     }
     if ( D_800C7F9C[id] == NULL ) {
         return -1;
@@ -1846,10 +1846,10 @@ s32 func_80047E08( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     id = unit->unk_128->unk_1;
     group = unit->unk_128->unk_4;
     slot = unit->unk_128->unk_6;
-    savedSlot = D_800D2C58->unk_C;
-    D_800D2C58->unk_C = unit->unk_128->unk_2;
-    savedChar = D_800D2C58->unk_E[0];
-    D_800D2C58->unk_E[0] = unit->unk_128->unk_3;
+    savedSlot = menuState->unk_C;
+    menuState->unk_C = unit->unk_128->unk_2;
+    savedChar = menuState->unk_E[0];
+    menuState->unk_E[0] = unit->unk_128->unk_3;
     if ( group == -3 ) {
         result = D_800C7F9C[id]( id, -3, 0 );
     } else if ( group == 4 ) {
@@ -1857,8 +1857,8 @@ s32 func_80047E08( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit )
     } else {
         result = D_800C7F9C[id]( id, group, slot );
     }
-    D_800D2C58->unk_C = savedSlot;
-    D_800D2C58->unk_E[0] = savedChar;
+    menuState->unk_C = savedSlot;
+    menuState->unk_E[0] = savedChar;
     return result;
 }
 #endif
@@ -3216,8 +3216,8 @@ void func_8004A338( UnkUnit_80071C48 *unit, s32 id, s32 group, s32 slot )
 ================
 func_8004A3B4
 
-Uses entry D_800D2C58->unk_E[2] from the menu with its D_800C839C handler (no unit, mode 4) on
-the character in party slot D_800D2C58->unk_4 unless the entry's flags have bit 3 (target
+Uses entry menuState->unk_E[2] from the menu with its D_800C839C handler (no unit, mode 4) on
+the character in party slot menuState->unk_4 unless the entry's flags have bit 3 (target
 -1); 0 when func_80047F74 refuses it, -1 when the entry has no handler
 ================
 */
@@ -3226,14 +3226,14 @@ s32 func_8004A3B4( void )
     s32 id;
     s32 target;
 
-    id = D_800D2C58->unk_E[2];
+    id = menuState->unk_E[2];
     if ( !func_80047F74( id ) ) {
         return 0;
     }
     if ( func_80047F48( id ) & 8 ) {
         target = -1;
     } else {
-        target = gameState.party.ids[D_800D2C58->unk_4];
+        target = gameState.party.ids[menuState->unk_4];
     }
     if ( D_800C839C[id] == NULL ) {
         return -1;
@@ -3963,13 +3963,13 @@ void func_8004BD4C( void )
 ================
 func_8004BF6C
 
-Sets up the script's text box: D_8012CC18 with the panel rects of D_800C85A4, its colour
+Sets up the script's text box: textBox with the panel rects of D_800C85A4, its colour
 D_800D2558 | 0x300, and the panel D_80117A18 at rect 4
 ================
 */
 void func_8004BF6C( void )
 {
-    D_8012D108.unk_4 = &D_8012CC18;
+    D_8012D108.unk_4 = &textBox;
     D_800D2F90 = D_800C85A4;
     D_800D2FB8 = 0;
     D_800D2F9C = D_800D2558 | 0x300;
@@ -4164,7 +4164,7 @@ s32 func_8004C454( void )
         break;
     }
     if ( D_800D2F90->h != h ) {
-        D_8012CC18.lineCount = 0;
+        textBox.lineCount = 0;
     }
     if ( D_8012D108.unk_4->panel.state == PANEL_OPEN ) {
         Menu_OpenPanel( &D_8012D108.unk_4->panel, D_800D2F90, D_800D2FB8 | 0x30 );
@@ -4220,30 +4220,30 @@ s32 func_8004C6DC( s32 op )
             break;
         case 2:
         case 3:
-            if ( D_8012CC18.unk_B0 == 0 ) {
-                D_8012CC18.unk_B2 = func_8005403C( D_800D2F9C );
-                D_8012CC18.unk_B2 = ( D_8012CC18.unk_B2 / 16 + ( ( D_8012CC18.unk_B2 % 16 ) != 0 ) ) * 16;
-                D_800C85A4[3].w = D_8012CC18.unk_B2 + 16;
-                Menu_OpenPanel( &D_8012CC18.unk_20, &D_800C85A4[3], 0 );
+            if ( textBox.unk_B0 == 0 ) {
+                textBox.unk_B2 = func_8005403C( D_800D2F9C );
+                textBox.unk_B2 = ( textBox.unk_B2 / 16 + ( ( textBox.unk_B2 % 16 ) != 0 ) ) * 16;
+                D_800C85A4[3].w = textBox.unk_B2 + 16;
+                Menu_OpenPanel( &textBox.unk_20, &D_800C85A4[3], 0 );
                 if ( D_8010E154 != 0 ) {
                     Menu_OpenPanel( &D_80117A18, &D_800C85A4[6], PANELF_INSTANT );
                 }
-                D_8012CC18.unk_B0 = D_8012D108.unk_4->unk_9E - 1;
+                textBox.unk_B0 = D_8012D108.unk_4->unk_9E - 1;
                 func_800641E0( 24 );
                 break;
             }
             sound = -1;
             pad = func_80026520();
-            if ( ( pad & 0x4000 ) && D_8012CC18.unk_B0 == 2 ) {
-                D_8012CC18.unk_B0 = 1;
+            if ( ( pad & 0x4000 ) && textBox.unk_B0 == 2 ) {
+                textBox.unk_B0 = 1;
                 sound = 0;
-            } else if ( ( pad & 0x8000 ) && D_8012CC18.unk_B0 == 1 ) {
-                D_8012CC18.unk_B0 = 2;
+            } else if ( ( pad & 0x8000 ) && textBox.unk_B0 == 1 ) {
+                textBox.unk_B0 = 2;
                 sound = 0;
             }
             if ( pad & 0x200000 ) {
                 sound = 1;
-                D_800D2D98 = D_8012CC18.unk_B0 - 1;
+                D_800D2D98 = textBox.unk_B0 - 1;
             }
             if ( pad & 0x80000 ) {
                 D_800D2D98 = 2;
@@ -4257,21 +4257,21 @@ s32 func_8004C6DC( s32 op )
             }
             break;
         case 4:
-            switch ( D_8012CC18.unk_B0 ) {
+            switch ( textBox.unk_B0 ) {
             case 0:
                 op = -2;
                 break;
             case 1:
             case 2:
-                Menu_ClosePanel( &D_8012CC18.unk_20 );
+                Menu_ClosePanel( &textBox.unk_20 );
                 if ( D_8010E154 != 0 ) {
                     Menu_ClosePanel( &D_80117A18 );
                 }
-                D_8012CC18.unk_B0 = 3;
+                textBox.unk_B0 = 3;
                 break;
             case 3:
-                if ( Menu_IsPanelClosed( &D_8012CC18.unk_20 ) ) {
-                    D_8012CC18.unk_B0 = 4;
+                if ( Menu_IsPanelClosed( &textBox.unk_20 ) ) {
+                    textBox.unk_B0 = 4;
                     op = -2;
                 }
                 break;

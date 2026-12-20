@@ -846,10 +846,10 @@ void func_801BD84C( void )
     func_801B98AC();
     Menu_OpenPanel( &D_8012DB20, &D_800D28DC, PANELF_NO_SHADOW | PANELF_INSTANT );
     Menu_OpenPanel( &D_8012DB78, &D_800D28E4, PANELF_NO_SHADOW | PANELF_INSTANT );
-    D_800C87BC[1].tpage = 0x36;
-    D_800C87BC[1].clut = getClut( 0x1A0, 0x1E6 );
-    D_800C87BC[1].twX = 8;
-    D_800C87BC[1].twY = 8;
+    panelStyles[1].tpage = 0x36;
+    panelStyles[1].clut = getClut( 0x1A0, 0x1E6 );
+    panelStyles[1].twX = 8;
+    panelStyles[1].twY = 8;
     Menu_OpenPanel( &D_8012DB90, &D_800D28EC,
                     PANELF_NO_SHADOW | PANELF_INSTANT | PANELF_STYLE( 1 ) );
     for ( i = 0; i < 4; i++ ) {

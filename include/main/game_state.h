@@ -178,8 +178,8 @@ typedef struct {
 } fldLayer_t;
 
 
-// The menu state: the target of D_800D2C58 (records D_801176B8 for the main menu, D_80117698 for
-// the battle menus; used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 83188, 858BC, 8CCB8; type, icon
+// The menu state: the target of menuState (records mainMenuState for the main menu, battleMenuState
+// for the battle menus; used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 83188, 858BC, 8CCB8; type, icon
 // and slot invented, R7)
 typedef struct {
     s16     icon;       // the ring's selected icon, kept while its window is open (7EDCC)
@@ -195,10 +195,11 @@ typedef struct {
 } menuState_t;
 
 // An icon ring menu (invented names, R7): 8-byte records for the field menu (472B0, 48D0C's
-// func_80059A3C, still asm) and the battle command rings (7EDCC); D_800D2C6C points at the
+// func_80059A3C, still asm) and the battle command rings (7EDCC); menuRing points at the
 // current one. .sbss commons: each unit that reaches them through $gp defines them.
 // Units compiled against loose fields of a record (decision N) hide its extern with a guard
-// (D_800D2DF4_AS_FIELDS in 7EDCC.h, D_800D2E04_/D_800D2E0C_AS_FIELDS in 472B0.h)
+// (BATTLE_MENU_RING_AS_FIELDS in 7EDCC.h, MAIN_MENU_RING_/PARTY_MENU_RING_AS_FIELDS in
+// 472B0.h)
 typedef struct {
     u16 state;                  /* 0..2 in the field menu (Menu_RunMainMenu switches on it
                                    unsigned); 7EDCC's rings have more */
@@ -1068,10 +1069,10 @@ extern unk8010DFB8_t    D_8010DFB8;
 #endif
 
 // the menu state
-extern menuState_t      *D_800D2C58;        // D_801176B8 or D_80117698
-extern menuState_t      D_801176B8;         // the main menu's state
-extern menuState_t      D_80117698;         // the battle menus' state
-extern menuRing_t *D_800D2C6C;
+extern menuState_t      *menuState;         // mainMenuState or battleMenuState
+extern menuState_t      mainMenuState;      // the main menu's state
+extern menuState_t      battleMenuState;    // the battle menus' state
+extern menuRing_t *menuRing;
 
 // the entry list the item windows show (4A38C, 4F968, 83188, 97C70)
 extern u8               D_8010E6C0[];       // filled by func_80098BBC (858BC)

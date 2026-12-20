@@ -258,10 +258,10 @@ void func_801B6BCC( u8 arg0 )
     D_800D2DF0 = arg0;
     func_801B1DB4();
     Menu_OpenPanel( &D_800DFE48, &D_800D2914, PANELF_INSTANT );
-    D_800C87BC[1].tpage = 0x36;
-    D_800C87BC[1].clut = getClut( 0x3D0, 0x100 );
-    D_800C87BC[1].twX = 8;
-    D_800C87BC[1].twY = 8;
+    panelStyles[1].tpage = 0x36;
+    panelStyles[1].clut = getClut( 0x3D0, 0x100 );
+    panelStyles[1].twX = 8;
+    panelStyles[1].twY = 8;
     Menu_OpenPanel( &D_800DFE60, &D_800D291C, PANELF_INSTANT | PANELF_STYLE( 1 ) );
     Menu_OpenPanel( &D_800DFE80, &D_800D2924, PANELF_INSTANT );
     for ( i = 0; i < 3; i++ ) {
@@ -682,7 +682,7 @@ void func_801B6F28( s32 pad )
             D_801BFA02 = 1;
             func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
             func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
-            D_800C87BC[1].clut = getClut( 0x3D0, 0x100 );
+            panelStyles[1].clut = getClut( 0x3D0, 0x100 );
         }
     } else if ( D_801BFA02 == 3 ) {
         if ( pad & 0x10000 ) {
@@ -795,11 +795,11 @@ void func_801B8430( void )
         func_800A735C( D_800D3000, x, y, 8, 32 );
         // RULE-EXCEPTION: R16, the CLUT of column 0x180 + card * 16: retail has no '& 0x3f', so
         // getClut (and setClut) adds an andi (40 of 97 words differ)
-        D_800C87BC[1].clut = ( ( 0x180 + D_800D2C4A * 16 ) >> 4 )
+        panelStyles[1].clut = ( ( 0x180 + D_800D2C4A * 16 ) >> 4 )
                             | ( ( 0x1E6 + D_800D2C40 ) << 6 );
     } else {
         func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
-        D_800C87BC[1].clut = getClut( 0x3D0, 0x100 );
+        panelStyles[1].clut = getClut( 0x3D0, 0x100 );
     }
     func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
 }

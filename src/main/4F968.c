@@ -153,8 +153,8 @@ void func_8006062C( menuWindow_t *win )
         D_800D2710 = 1;
         D_800D2714 = 1;
         D_800D270C = 0;
-        D_8012F738[0].flags &= ~WINF_SHOWN;
-        D_8012F738[8].flags &= ~WINF_SHOWN;
+        mainMenuWindows[0].flags &= ~WINF_SHOWN;
+        mainMenuWindows[8].flags &= ~WINF_SHOWN;
         win->panel.rect.x = 96;
         win->panel.rect.y = 96;
         win->panel.rect.w = 128;
@@ -340,8 +340,8 @@ s32 func_80060B94( menuWindow_t *win )
             break;
         case 2:
             D_800D26F4 = 0;
-            D_8012F738[0].flags |= WINF_SHOWN;
-            D_8012F738[8].flags |= WINF_SHOWN;
+            mainMenuWindows[0].flags |= WINF_SHOWN;
+            mainMenuWindows[8].flags |= WINF_SHOWN;
             ret = WINR_CLOSE;
             break;
         case 3:
