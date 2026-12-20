@@ -307,7 +307,8 @@ void func_801B0AD4( u_long *ot, s32 buf )
     D_801BE4A4 = ( D_801BE4A4 + 0x10 ) & 0xFFF;
     D_801BE4A8 = ( D_801BE4A8 + 0x18 ) & 0xFFF;
     D_801BE4AC = ( D_801BE4AC + 0x18 ) & 0xFFF;
-    setXY4( poly, D_80134268.screenX, D_80134268.screenY, D_80134268.screenX + 320, D_80134268.screenY,
+    setXY4( poly, D_80134268.screenX, D_80134268.screenY,
+            D_80134268.screenX + 320, D_80134268.screenY,
             D_80134268.screenX, D_80134268.screenY + 240,
             D_80134268.screenX + 320, D_80134268.screenY + 240 );
     AddPrim( ot + 1, poly );

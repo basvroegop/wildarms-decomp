@@ -13,7 +13,8 @@
 // member of the same object
 typedef struct {
     u32     unk_0;                  // VSyncs; unsigned: its readers shift and divide it with
-                                    // srl/divu (Fld_RunPlayer, 2D704's func_8003E754, func_800A8D44)
+                                    // srl/divu (Fld_RunPlayer, 2D704's func_8003E754,
+                                    // func_800A8D44)
     u8      unk_4[0x4];
     u32     unk_8;                  // VSyncs since the main loop last took them; the type of
                                     // unk_0: func_8002298C (11D28) clears both in one chained

@@ -79,14 +79,15 @@ typedef struct {
 
 /* The two 0x60-byte layers at D_80120280 (D_801202E0 is element 1). The 4F968 page 5 test reads
    element 1 through the table (retail keeps &D_80120280[1] for the call). Two: the loops of
-   Fld_InitLayers, Fld_InitLayerPrims and 1EEF4's Fld_ScrollView stop at 2, and 0x80120340 is a record
-   of halfwords only (D_80120340, game_state.h), never read as flags' word (invented names, R7) */
+   Fld_InitLayers, Fld_InitLayerPrims and 1EEF4's Fld_ScrollView stop at 2, and 0x80120340 is a
+   record of halfwords only (D_80120340, game_state.h), never read as flags' word (invented
+   names, R7) */
 /* What a layer's grid points at: a flag word and the grid's points. A struct: Gfx_ResetView keeps
    its loop bound D_800D2D14 in a register across the store, which GCC does only for a member
    store. 0xB08 bytes: Fld_InitLayerPrims steps D_801136C0 by that (invented names, R7) */
 typedef struct {
-    s32     dirty;                  // set to 1 by Gfx_ResetView and Fld_RedrawLayers; Fld_ProjectLayer
-                                    // projects the points once after it is set
+    s32     dirty;                  // set to 1 by Gfx_ResetView and Fld_RedrawLayers;
+                                    // Fld_ProjectLayer projects the points once after it is set
     SVECTOR pts[352];               // the layer grid's points, FLD_GRID_COLS a row (as many as
                                     // the grid has; Fld_ProjectLayer)
     u8      unk_B04[0x4];
@@ -99,8 +100,8 @@ typedef struct {
 } fldBorderBar_t;
 
 /* The two 400-byte records at D_80104748, one per layer (its border; Fld_InitLayers): four bars
-   that Fld_SetLayerBorder lays round a rectangle, the top and bottom one and the two sides (invented
-   names, R7) */
+   that Fld_SetLayerBorder lays round a rectangle, the top and bottom one and the two sides
+   (invented names, R7) */
 typedef struct {
     s16             count;          // 4, the bars
     s16             unk_2;          // 5
@@ -135,8 +136,9 @@ typedef struct {
     s16             rows;           // places wrap round it (Fld_UpdateLayers, func_80042D68)
     s32             scrollX;        // the map pixel at the view's top left corner: the leader's
     s32             scrollY;        // place less half the view (Fld_PlaceLayer)
-    u16             tileX;          // the scroll in tiles, x and y (Fld_UpdateLayers; Fld_DrawLayer,
-    u16             tileY;          // Fld_DrawLayerGlow and Fld_DrawWorldLayer read them with lhu)
+    u16             tileX;          // the scroll in tiles, x, y (Fld_UpdateLayers; Fld_DrawLayer,
+    u16             tileY;          // Fld_DrawLayerGlow and Fld_DrawWorldLayer read them with
+                                    // lhu)
     u16             fineX;          // and the pixels into the tile, 0..15 (Fld_ProjectLayer;
     u16             fineY;          // Fld_DrawLayer draws a column more while fineX is set)
     u16             tileCount;      // from resource 202: the tiles in the set, the row length of
@@ -522,12 +524,12 @@ typedef struct {
     s32     z;
 } gameVehicle_t;
 
-// The game state at D_80133DD8 (type and member names invented, R7). Its members are reached only as members (R2): the symbols
-// D_80133DE0, D_80133DEC, D_80133EBC.., D_80133F4C, D_8013404C, D_801341E0, D_801341E8,
-// D_801341EC, D_801341F8, D_80134208, D_8013420C, D_80134212 and D_80134218.. that the asm still
-// uses are addresses inside it. Member addressing is also what
-// retail shows: 48D0C's frames need it (the separate D_80133DE0 spelling leaves GCC one stack
-// slot short), and 55710/83188 reach unk_8 and unk_420 from one base
+// The game state at D_80133DD8 (type and member names invented, R7). Its members are reached only
+// as members (R2): the symbols D_80133DE0, D_80133DEC, D_80133EBC.., D_80133F4C, D_8013404C,
+// D_801341E0, D_801341E8, D_801341EC, D_801341F8, D_80134208, D_8013420C, D_80134212 and
+// D_80134218.. that the asm still uses are addresses inside it. Member addressing is also what
+// retail shows: 48D0C's frames need it (the separate D_80133DE0 spelling leaves GCC one stack slot
+// short), and 55710/83188 reach party and unk_420 from one base
 typedef struct {
     s32                 playTime;       // in frames: counted up by the VSync callback
                                         // (func_800213D8), up to 0x14996FE (just under 100 hours at
@@ -793,8 +795,8 @@ typedef struct {
 } UnkActorDef_800588A4;
 
 // A 0x20-byte actor kind record (placeholder names, R7): the records of file 0xCD, one per kind
-// (Fld_SetupActorKind), and the vehicles' at D_80019B80 (Fld_PlaceVehicle). Fld_SetupActor sets an actor's
-// body up from it
+// (Fld_SetupActorKind), and the vehicles' at D_80019B80 (Fld_PlaceVehicle). Fld_SetupActor sets an
+// actor's body up from it
 typedef struct {
     s8      unk_0;          // x in the tile, - 8
     s8      unk_1;          // z in the tile, - 16

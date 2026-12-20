@@ -55,8 +55,10 @@ void func_8002298C( void )
     D_80134268.screenX = 0;
     D_80134268.screenY = 0;
     SetDefDrawEnv( &D_80104D20[0].draw, 0, 0, SCREEN_W, SCREEN_H );
-    SetDefDrawEnv( &D_80104D20[1].draw, 0, D_80134268.screenH, D_80134268.screenW, D_80134268.screenH );
-    SetDefDispEnv( &D_80104D20[0].disp, 0, D_80134268.screenH, D_80134268.screenW, D_80134268.screenH );
+    SetDefDrawEnv( &D_80104D20[1].draw, 0, D_80134268.screenH, D_80134268.screenW,
+                   D_80134268.screenH );
+    SetDefDispEnv( &D_80104D20[0].disp, 0, D_80134268.screenH, D_80134268.screenW,
+                   D_80134268.screenH );
     SetDefDispEnv( &D_80104D20[1].disp, 0, 0, D_80134268.screenW, D_80134268.screenH );
     D_80104D20[0].draw.isbg = D_80104D20[1].draw.isbg = 1;
     D_80104D20[0].draw.dtd = D_80104D20[1].draw.dtd = 0;

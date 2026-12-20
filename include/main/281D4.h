@@ -114,7 +114,8 @@ extern void (*D_800C7DB8[64])( fldActor_t *actor );
 extern s16  D_800D2600;                 // frames the leader has stood idle, up to 0x708
                                         // (Fld_PickLeaderAnim)
 extern s16  D_800D2602;                 // 1EEF4 clears it (func_80033300)
-extern s32  D_800D2604;                 // the step sound (Fld_PickLeaderAnim); 33EE8 sets and clears it
+extern s32  D_800D2604;                 // the step sound (Fld_PickLeaderAnim); 33EE8 sets and
+                                        // clears it
 extern s16  D_800D2608;                 // steps counted for D_800D2604's sound (Fld_PickLeaderAnim)
 extern s32  D_800D260C;                 // a sound id (1EEF4: func_800346DC)
 extern s16  D_800D2610;                 // 1 while it plays

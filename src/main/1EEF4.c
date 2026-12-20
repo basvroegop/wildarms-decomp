@@ -1274,15 +1274,15 @@ s32 func_8003214C( gameState_t *game, s32 v, s32 *p )
         actor->body.z = z;
         actor->body.y = -( lift->height << 5 );
         actor->body.layer = game->leader->body.layer;
-        D_800E05C0.pos.vx = D_800D2FB4 ? ( ( ( actor->body.x
-                                                  - game->player->layer->scrollX ) & FLD_WORLD_MASK )
-                                                - D_800D3064 / 2 ) * D_800D2C48
-                                            : ( actor->body.x - game->player->layer->scrollX
-                                                - D_800D3064 / 2 ) * D_800D2C48;
+        D_800E05C0.pos.vx = D_800D2FB4 ? ( ( ( actor->body.x - game->player->layer->scrollX )
+                                               & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48
+                                       : ( actor->body.x - game->player->layer->scrollX
+                                           - D_800D3064 / 2 ) * D_800D2C48;
         D_800E05C0.pos.vy = ( D_800D2FB4
                                  ? ( D_800D2FB4 & WORLDF_FLYING
                                      ? -rsin( 0x400 - ( ( actor->body.z
-                                                          - game->player->layer->scrollY ) & FLD_WORLD_MASK )
+                                                          - game->player->layer->scrollY )
+                                                        & FLD_WORLD_MASK )
                                                       * ( 0x400 / D_800D3058 ) / 16 )
                                            * D_800D3066 / 4096 + D_800D3066 / 2 - 24
                                      : ( ( actor->body.z - game->player->layer->scrollY )
@@ -3714,7 +3714,8 @@ s32 Fld_RunPlayer( s32 v )
     }
     if ( pl->anim.flags & 0x2 ) {
         if ( D_800D2FB4 ) {
-            sx = ( ( ( body->x - pl->layer->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48;
+            sx = ( ( ( body->x - pl->layer->scrollX ) & FLD_WORLD_MASK )
+                   - D_800D3064 / 2 ) * D_800D2C48;
         } else {
             sx = ( body->x - pl->layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
         }
@@ -3726,7 +3727,8 @@ s32 Fld_RunPlayer( s32 v )
                       * ( 0x400 / D_800D3058 ) / 16;
                 sy = ( -rsin( 0x400 - row ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale;
             } else {
-                sy = ( ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale;
+                sy = ( ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK )
+                       - D_800D3066 / 2 ) * scale;
             }
         } else {
             sy = ( body->z - pl->layer->scrollY - D_800D3066 / 2 ) * scale;
@@ -3748,7 +3750,8 @@ s32 Fld_RunPlayer( s32 v )
                        * ( 0x400 / D_800D3058 ) / 16;
                 sy = ( -rsin( 0x400 - row1 ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale1;
             } else {
-                sy = ( ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale1;
+                sy = ( ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK )
+                       - D_800D3066 / 2 ) * scale1;
             }
         } else {
             sy = ( body->z - pl->layer->scrollY - D_800D3066 / 2 ) * scale1;
@@ -3756,7 +3759,8 @@ s32 Fld_RunPlayer( s32 v )
         pl->anim.pos.vy = sy;
     }
     if ( D_800D2FB4 ) {
-        sx = ( ( ( body->x - pl->layer->scrollX ) & FLD_WORLD_MASK ) - D_800D3064 / 2 ) * D_800D2C48;
+        sx = ( ( ( body->x - pl->layer->scrollX ) & FLD_WORLD_MASK )
+               - D_800D3064 / 2 ) * D_800D2C48;
     } else {
         sx = ( body->x - pl->layer->scrollX - D_800D3064 / 2 ) * D_800D2C48;
     }
@@ -3764,10 +3768,12 @@ s32 Fld_RunPlayer( s32 v )
     scale2 = D_800D2C4C;
     if ( D_800D2FB4 ) {
         if ( D_800D2FB4 & WORLDF_FLYING ) {
-            row2 = ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK ) * ( 0x400 / D_800D3058 ) / 16;
+            row2 = ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK )
+                   * ( 0x400 / D_800D3058 ) / 16;
             sy = ( -rsin( 0x400 - row2 ) * D_800D3066 / 4096 + D_800D3066 / 2 - 24 ) * scale2;
         } else {
-            sy = ( ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK ) - D_800D3066 / 2 ) * scale2;
+            sy = ( ( ( body->z - pl->layer->scrollY ) & FLD_WORLD_MASK )
+                   - D_800D3066 / 2 ) * scale2;
         }
     } else {
         sy = ( body->z - pl->layer->scrollY - D_800D3066 / 2 ) * scale2;

@@ -181,8 +181,9 @@ s32 func_8005DA60( menuWindow_t *win, u_long *ot )
         Menu_SetTPage( 0x380, 0x100 );
         for ( i = 0; i < 5; i++ ) {
             if ( ch->equip[i] >= 0 ) {
-                Menu_DrawSprt( 38, i * 16 + 12, 12, 12, ch->equip[i] % 20 * 12, ch->equip[i] / 20 * 12,
-                               D_80011C3C[ch->equip[i]]->unk_0 * 16, 0x1F3 );
+                Menu_DrawSprt( 38, i * 16 + 12, 12, 12, ch->equip[i] % 20 * 12,
+                               ch->equip[i] / 20 * 12, D_80011C3C[ch->equip[i]]->unk_0 * 16,
+                               0x1F3 );
             }
         }
         Menu_SetTPage( 0x340, 0x100 );

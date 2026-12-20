@@ -1907,7 +1907,8 @@ void func_8003CFCC( void )
 
     for ( actor = D_80120350, i = 0; i < D_800D2D1C; i++, actor++ ) {
         if ( actor->flags & 0x8000 ) {
-            Fld_SetupActorKind( actor, actor->spawn->unk_0, actor->spawn->unk_2, actor->spawn->unk_4 );
+            Fld_SetupActorKind( actor, actor->spawn->unk_0, actor->spawn->unk_2,
+                                actor->spawn->unk_4 );
         }
     }
 }

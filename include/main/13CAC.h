@@ -142,8 +142,8 @@ extern DR_AREA          D_80120268[2];      // the draw areas of func_8002E9D8, 
 extern unk8012D288_t    D_8012D288[];
 extern fldBorder_t      D_80104748[2];      // per D_80120280 record
 // per D_80120280 record and frame buffer ([layer][buf]): counts of the layer drawing
-// (Fld_DrawLayer, Fld_DrawLayerGlow, Fld_DrawWorldLayer); Fld_PlaceWindowGrid clears layer 1's (placeholder
-// names, R7; owners open: rest_bss)
+// (Fld_DrawLayer, Fld_DrawLayerGlow, Fld_DrawWorldLayer); Fld_PlaceWindowGrid clears layer 1's
+// (placeholder names, R7; owners open: rest_bss)
 extern s32              D_8012D750[2][2];
 extern s32              D_8012D780[2][2];
 // D_8012D790: 13CAC's layer counts. The dead battle functions 55710 func_80067714 and 6491C
@@ -169,8 +169,8 @@ extern s16              D_800D2EBC;         // the actor name's width (func_8002
 extern SPRT             D_8012D088[2];      // the actor name, per frame buffer
 extern DR_MODE          D_8012CED0[2];
 // the layers' primitive pools, per frame buffer and layer, and their flags (also 55710, 6824C).
-// guess: [buf][layer][n]. Fld_InitLayerPrims sets them up per layer, but the draws index a layer from
-// its start in the buffer (D_8012D800, D_8012D848, D_8012DB00; layer 1 starts where layer 0
+// guess: [buf][layer][n]. Fld_InitLayerPrims sets them up per layer, but the draws index a layer
+// from its start in the buffer (D_8012D800, D_8012D848, D_8012DB00; layer 1 starts where layer 0
 // ends), as [buf][0][start + k]; [2][630] is byte-identical for every user (lane main-11)
 extern POLY_FT4         D_800EB9D8[2][2][315];
 extern u8               D_80104F70[2][2][315];

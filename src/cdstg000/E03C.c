@@ -467,7 +467,8 @@ void func_8015E028( unk800D2D38_t *rec )
         rec->unk_0->pos.vy = -edge;
     }
     limit = 256;
-    if ( D_8015F634->unk_18->player->vehicle != 0 && D_8015F634->unk_18->player->vehicleKind == 1 ) {
+    if ( D_8015F634->unk_18->player->vehicle != 0
+         && D_8015F634->unk_18->player->vehicleKind == 1 ) {
         limit = 352;
     }
     if ( rec->unk_0->pos.vx < -limit ) {
@@ -635,7 +636,8 @@ void func_8015E910( unk800D2D38_t *rec )
         rec->unk_4 = 0;
         return;
     }
-    if ( D_8015F634->unk_18->player->vehicle != 0 && D_8015F634->unk_18->player->vehicleKind == 1 ) {
+    if ( D_8015F634->unk_18->player->vehicle != 0
+         && D_8015F634->unk_18->player->vehicleKind == 1 ) {
         rec->unk_0->pos.vx = 208;
         rec->unk_0->pos.vy = 120;
         return;

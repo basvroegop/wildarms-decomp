@@ -34,8 +34,8 @@ void func_801B9E5C( u_long *ot, s32 buf )
     s16 b;
 
     if ( D_801BF9BC >= 5 ) {
-        setRECT( &rect, D_80134268.screenX, D_80134268.screenY + D_80104F00.unk_8 * D_80134268.screenH, 320,
-                 240 );
+        setRECT( &rect, D_80134268.screenX,
+                 D_80134268.screenY + D_80104F00.unk_8 * D_80134268.screenH, 320, 240 );
         SetDrawArea( &D_801BF9A8->unk_2A0[buf][0], &rect );
         AddPrim( ot, &D_801BF9A8->unk_2A0[buf][0] );
     }
@@ -154,9 +154,12 @@ void func_801B9E5C( u_long *ot, s32 buf )
                 Menu_Printf( 38, 178, D_800D2558, 1, "%2d", g );
                 Menu_Printf( 38, 187, D_800D2558, 1, "%2d", b );
                 Menu_SetTPage( 0x3C0, 0x100 );
-                setXY0( &D_801BF9A8->unk_470[buf], D_80134268.screenX + 67, D_80134268.screenY + 187 );
-                setXY0( &D_801BF9A8->unk_490[buf], D_80134268.screenX + 67, D_80134268.screenY + 196 );
-                setXY0( &D_801BF9A8->unk_4B0[buf], D_80134268.screenX + 67, D_80134268.screenY + 205 );
+                setXY0( &D_801BF9A8->unk_470[buf], D_80134268.screenX + 67,
+                        D_80134268.screenY + 187 );
+                setXY0( &D_801BF9A8->unk_490[buf], D_80134268.screenX + 67,
+                        D_80134268.screenY + 196 );
+                setXY0( &D_801BF9A8->unk_4B0[buf], D_80134268.screenX + 67,
+                        D_80134268.screenY + 205 );
                 setWH( &D_801BF9A8->unk_470[buf], ( ( colour & 0x1F ) + 1 ) * 3 >> 1, 4 );
                 setWH( &D_801BF9A8->unk_490[buf], ( ( ( colour & 0x3E0 ) >> 5 ) + 1 ) * 3 >> 1, 4 );
                 setWH( &D_801BF9A8->unk_4B0[buf], ( ( ( colour & 0x7C00 ) >> 10 ) + 1 ) * 3 >> 1, 4 );

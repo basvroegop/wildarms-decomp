@@ -664,7 +664,8 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
                 prim = line->prims[buf];
                 mode = &prim->mode;
                 prim->sprt.w = ( line->unk_8 != 0 ) ? line->unk_8 - 1 : line->glyphs * D_800D2F94;
-                prim->sprt.x0 = box->panel.rect.x + D_80134268.screenX + 10 + ABS( D_8012CC18.unk_AC );
+                prim->sprt.x0 = box->panel.rect.x + D_80134268.screenX + 10
+                                + ABS( D_8012CC18.unk_AC );
                 prim->sprt.y0 = box->panel.rect.y + D_80134268.screenY + 8
                                + ( ( prim->sprt.h != 16 ) ? 2 : 0 ) + y - box->unk_AA;
                 if ( line->unk_8 == 0 ) {
@@ -1215,9 +1216,11 @@ void Menu_PlacePanelPrims( menuPanelPrims_t *rec, RECT *rect, s32 buf )
     sprt = rec->frame;
     for ( i = 0; i < 9; i++, sprt++ ) {
         sprt->x0 = ( ( D_800C8774[i].x >= 0 ) ? rect->x + D_800C8774[i].x
-                                              : rect->x + rect->w + D_800C8774[i].x ) + D_80134268.screenX;
+                                              : rect->x + rect->w + D_800C8774[i].x )
+                   + D_80134268.screenX;
         sprt->y0 = ( ( D_800C8774[i].y >= 0 ) ? rect->y + D_800C8774[i].y
-                                              : rect->y + rect->h + D_800C8774[i].y ) + D_80134268.screenY;
+                                              : rect->y + rect->h + D_800C8774[i].y )
+                   + D_80134268.screenY;
         sprt->w = ( D_800C8774[i].w < 0 ) ? rect->w + D_800C8774[i].w : D_800C8774[i].w;
         sprt->h = ( D_800C8774[i].h < 0 ) ? rect->h + D_800C8774[i].h : D_800C8774[i].h;
     }
@@ -1234,7 +1237,8 @@ void Menu_PlacePanelPrims( menuPanelPrims_t *rec, RECT *rect, s32 buf )
             rect->x + rect->w + D_80134268.screenX, rect->y + 16 + D_80134268.screenY,
             rect->x + rect->w + 8 + D_80134268.screenX, rect->y + 16 + D_80134268.screenY,
             rect->x + rect->w + D_80134268.screenX, rect->y + rect->h + D_80134268.screenY,
-            rect->x + rect->w + 8 + D_80134268.screenX, rect->y + rect->h + 8 + D_80134268.screenY );
+            rect->x + rect->w + 8 + D_80134268.screenX,
+            rect->y + rect->h + 8 + D_80134268.screenY );
     setXY4( &rec->edges[2],
             rect->x + 8 + D_80134268.screenX, rect->y + rect->h + D_80134268.screenY,
             rect->x + 16 + D_80134268.screenX, rect->y + rect->h + D_80134268.screenY,
@@ -1244,7 +1248,8 @@ void Menu_PlacePanelPrims( menuPanelPrims_t *rec, RECT *rect, s32 buf )
             rect->x + 16 + D_80134268.screenX, rect->y + rect->h + D_80134268.screenY,
             rect->x + rect->w + D_80134268.screenX, rect->y + rect->h + D_80134268.screenY,
             rect->x + 16 + D_80134268.screenX, rect->y + rect->h + 8 + D_80134268.screenY,
-            rect->x + rect->w + 8 + D_80134268.screenX, rect->y + rect->h + 8 + D_80134268.screenY );
+            rect->x + rect->w + 8 + D_80134268.screenX,
+            rect->y + rect->h + 8 + D_80134268.screenY );
 }
 
 /*
@@ -1819,10 +1824,10 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", Menu_DrawSprites);
 // (decl, 15 min) only gets closer with a fake do-while round du = 15 (more loop-depth weight
 // for du); du placement, ?:, du--, u8 widths and setUVWH tried. Open.
 // Lane 70 (make why): du (8 refs / 28, 8571) and dy (8380) fix dx's window: dx needs a live length
-// of 103..105 (now 102; 22 refs). x3 of the shade written D_80134268.screenX + ( ... + 3 ) gives 105
-// and retail's du/dx/dy registers (27 words), but changes x3's own code (7 words); dy/dx order,
-// prim after dy, dv = 16 earlier (moves du to 35) do not. Independent of that: loop 2's head
-// temporaries (prim's address $a0, the unk_4/unk_6 loads) differ in local-alloc (19 words)
+// of 103..105 (now 102; 22 refs). x3 of the shade written D_80134268.screenX + ( ... + 3 ) gives
+// 105 and retail's du/dx/dy registers (27 words), but changes x3's own code (7 words); dy/dx
+// order, prim after dy, dv = 16 earlier (moves du to 35) do not. Independent of that: loop 2's
+// head temporaries (prim's address $a0, the unk_4/unk_6 loads) differ in local-alloc (19 words)
 // Lane 102: EU (cdk) also gives du its register before dx (du $a1, dy $a2, dx $a3), so the order
 // is source. dv = 16 before the dx test: worse (du's life 35); dx/dy declared per loop body
 // (separate pseudos for the shade loop): worse (45)

@@ -614,7 +614,8 @@ s32 func_8008F688( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_18D++;
         if ( all ) {
             for ( i = 0; i < D_800D2E68; i++ ) {
-                func_8017C5FC( ctx, &ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]], unit->unk_128->unk_1 );
+                func_8017C5FC( ctx, &ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]],
+                               unit->unk_128->unk_1 );
             }
         } else {
             func_8017C5FC( ctx, &ctx->unk_25E8->unk_1C[unit->unk_128->unk_6],
@@ -646,7 +647,8 @@ s32 func_8008F7D4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_18D++;
         if ( unit->unk_128->unk_6 == -1 ) {
             for ( i = 0; i < D_800D2E68; i++ ) {
-                func_8017C628( ctx, &ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]], unit->unk_128->unk_1 );
+                func_8017C628( ctx, &ctx->unk_25E8->unk_1C[D_80134BD8.ids[i]],
+                               unit->unk_128->unk_1 );
             }
         } else {
             func_8017C628( ctx, &ctx->unk_25E8->unk_1C[unit->unk_128->unk_6],

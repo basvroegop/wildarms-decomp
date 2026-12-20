@@ -925,7 +925,8 @@ void Gfx_ResetViewMove( view_t *view )
 ================
 Gfx_IsViewMoved
 
-Returns 1 when the view is turned or moved from its reset state (Gfx_ResetViewTurn, Gfx_ResetViewMove)
+Returns 1 when the view is turned or moved from its reset state (Gfx_ResetViewTurn,
+Gfx_ResetViewMove)
 ================
 */
 s32 Gfx_IsViewMoved( view_t *view )
@@ -1496,10 +1497,10 @@ void Fld_SetLayerBorder( fldLayer_t *rec, s32 x, s32 y )
 
 /* Copies four screen points of a layer grid into quad p (invented name, R7). Retail moves each
    point as one word (lw/sw). */
-// RULE-EXCEPTION: R4, decision K: a word copy of each DVECTOR point. Measured in Fld_DrawWorldLayer:
-// halfword assignments (x0 = a->vx, y0 = a->vy, ...) give 0xA04 bytes and a DVECTOR assignment
-// 0x96C (lwl/lwr), retail 0x898; a union cannot stand in, as the destination is libgpu's
-// POLY_FT4 (R6)
+// RULE-EXCEPTION: R4, decision K: a word copy of each DVECTOR point. Measured in
+// Fld_DrawWorldLayer: halfword assignments (x0 = a->vx, y0 = a->vy, ...) give 0xA04 bytes and a
+// DVECTOR assignment 0x96C (lwl/lwr), retail 0x898; a union cannot stand in, as the destination
+// is libgpu's POLY_FT4 (R6)
 #define setTileXY4( p, a, b, c, d )                                                             \
     ( *(u_long *)&( p )->x0 = *(u_long *)( a ), *(u_long *)&( p )->x1 = *(u_long *)( b ),      \
       *(u_long *)&( p )->x2 = *(u_long *)( c ), *(u_long *)&( p )->x3 = *(u_long *)( d ) )
@@ -2431,10 +2432,11 @@ void Fld_PlaceWindows( void )
 ================
 Fld_UpdateLayers
 
-On the scratchpad stack: fades each layer of D_80120280 in or out (unk_1E, by flag 0x20000000),
-places its scroll (unk_14..unk_1A) and, when the view has moved (Gfx_IsViewMoved, flags 0x40) or
-a redraw is due for this frame buffer, draws it (Fld_DrawWorldLayer, Fld_DrawLayerGlow or Fld_DrawLayer)
-and keeps its counts; then the D_8012D288 windows of layer 1 (Fld_PlaceWindowGrid). Returns arg0
+On the scratchpad stack: fades each layer of D_80120280 in or out (bright, by LAYERF_FADE_OUT),
+places its scroll (tileX..fineY) and, when the view has moved (Gfx_IsViewMoved, LAYERF_MOVED) or
+a redraw is due for this frame buffer, draws it (Fld_DrawWorldLayer, Fld_DrawLayerGlow or
+Fld_DrawLayer) and keeps its counts; then the D_8012D288 windows of layer 1 (Fld_PlaceWindowGrid).
+Returns arg0
 ================
 */
 s32 Fld_UpdateLayers( s32 arg0 )
@@ -2864,8 +2866,10 @@ s32 func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pr
         return 0x1C0 - h;
     }
     // the screen centre as a short: retail adds the settings' offset and 160 before x
-    v.vx = D_800C7620[D_80120240.shakeX.half.step] + ( x + (s16)( D_80134268.screenX + SCREEN_CENTRE_X ) );
-    v.vy = D_800C7620[D_80120240.shakeY.half.step] + ( y + dy + (s16)( D_80134268.screenY + SCREEN_CENTRE_Y ) );
+    v.vx = D_800C7620[D_80120240.shakeX.half.step]
+           + ( x + (s16)( D_80134268.screenX + SCREEN_CENTRE_X ) );
+    v.vy = D_800C7620[D_80120240.shakeY.half.step]
+           + ( y + dy + (s16)( D_80134268.screenY + SCREEN_CENTRE_Y ) );
     p->x0 = xy[0].vx + v.vx;
     p->y0 = xy[0].vy + v.vy;
     p->x1 = xy[1].vx + v.vx;
@@ -2936,8 +2940,10 @@ s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pro
         return 0x1C0 - h;
     }
     // the screen centre as a short, as in func_8002B7E8
-    v.vx = D_800C7620[D_80120240.shakeX.half.step] + ( x + (s16)( D_80134268.screenX + SCREEN_CENTRE_X ) );
-    v.vy = D_800C7620[D_80120240.shakeY.half.step] + ( y + dy + (s16)( D_80134268.screenY + SCREEN_CENTRE_Y ) );
+    v.vx = D_800C7620[D_80120240.shakeX.half.step]
+           + ( x + (s16)( D_80134268.screenX + SCREEN_CENTRE_X ) );
+    v.vy = D_800C7620[D_80120240.shakeY.half.step]
+           + ( y + dy + (s16)( D_80134268.screenY + SCREEN_CENTRE_Y ) );
     p->x0 = xy[0].vx + v.vx;
     p->y0 = xy[0].vy + v.vy;
     p->x1 = xy[2].vx + v.vx;
@@ -3772,8 +3778,9 @@ void func_8002EC48( u_long *ot, s32 buf )
     }
     if ( D_80133DD8.player->unk_F2 == 0 && D_800D2EBE != 0 ) {
         if ( D_800D2EBE > 0 ) {
-            D_800D2EBC = Menu_DrawText( (u8 *)D_80018198[Fld_GetActor( D_800D2EBE - 1 )->def->unk_6], 320,
-                                        500, 15, 0, D_800D2558 | 0x300 );
+            D_800D2EBC = Menu_DrawText(
+                (u8 *)D_80018198[Fld_GetActor( D_800D2EBE - 1 )->def->unk_6], 320, 500, 15, 0,
+                D_800D2558 | 0x300 );
             D_800D2EBE = -D_800D2EBE;
         }
         if ( D_800D2E9C != 0 && D_800D2E9C < 56 ) {

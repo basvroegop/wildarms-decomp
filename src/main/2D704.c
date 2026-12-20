@@ -1805,8 +1805,8 @@ void func_800428E0( fldBody_t *body, fldActor_t *actor, s32 kind )
         height = 24;
         sound = 44;
         for ( i = 0; i < 6; i++ ) {
-            Fld_SpawnEffect( 4, res, entry + i, x + D_800C7F54[i], z, body->y + ( D_800C7F5C[i] << 5 ),
-                           -1, body->layer, -1 );
+            Fld_SpawnEffect( 4, res, entry + i, x + D_800C7F54[i], z,
+                             body->y + ( D_800C7F5C[i] << 5 ), -1, body->layer, -1 );
         }
         break;
     case 3:

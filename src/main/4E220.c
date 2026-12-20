@@ -350,8 +350,8 @@ s32 func_8005FB30( menuWindow_t *win )
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         D_8010DFB8.unk_0[0].n = D_80017BC4[D_80133DD8.party.ids[D_800D2C58->slot]];
-        Menu_OpenHelp( D_80017ACC[D_80133DD8.party.ids[D_800D2C58->slot] * 6 + win->cursor[0]], changed, 24, 190, 272,
-                       32, PANELF_INSTANT );
+        Menu_OpenHelp( D_80017ACC[D_80133DD8.party.ids[D_800D2C58->slot] * 6 + win->cursor[0]],
+                       changed, 24, 190, 272, 32, PANELF_INSTANT );
     } else {
         Menu_CloseHelp();
     }

@@ -650,7 +650,8 @@ void func_80022684( u_long *ot, void *prim )
             prim = func_800647A0( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
                                   D_800D2FB4 ? D_800D2FB6 : D_800D2FC0, pos->body.x, pos->body.z,
                                   game->player->dir, pos->touched, id );
-            setRECT( &rect, 0, D_80104F00.unk_8 * D_80134268.screenH, D_80134268.screenW, D_80134268.screenH );
+            setRECT( &rect, 0, D_80104F00.unk_8 * D_80134268.screenH, D_80134268.screenW,
+                     D_80134268.screenH );
             SetDrawArea( prim, &rect );
             AddPrim( ot, prim );
         }
