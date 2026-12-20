@@ -235,6 +235,12 @@ modules en alle workers:
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
   Het raakt veel headers: één lane tegelijk, eigenaar van de headers die ze hernoemt.
+  Eerste ronde (lane 110): het veld en het venstersysteem (`gameState`, `fldPlayer`, `gameSettings`, `fldView`,
+  `fldLayers`, `viewW`/`viewH`, `scaleX`/`scaleY`, `cull*`, `worldMode`, `menuState`, `menuRing`, `mainMenuWindows`,
+  `textBox`, de venster-, panel- en spritelijsten, ...), in het blok "Game globals with invented names (R7)" van
+  `symbols.main.txt`, zonder grootte (de asm houdt zijn labels binnen de objecten). Een guard-macro van besluit I/N/R
+  volgt de global in UPPER_SNAKE (`BATTLE_MENU_RING_AS_FIELDS`). Een nieuwe naam mag geen local of parameter
+  overschaduwen in een functie die de global gebruikt (daarom `fldPlayer`, niet `player`).
 - **Lay-out:** K&R-accolades, 4 spaties, max. 100 kolommen, `/* ===== Naam ===== */`-banners (R33), en elke unit
   begint met `// unit.c -- doel` (R32).
 - **Regelinformatie (R23):** de retail-binary heeft geen debugdata en er zijn geen `assert`/`__LINE__`-strings.
@@ -453,7 +459,8 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   losse `s16` lezen (1EEF4 `func_80036AFC`: `D_800D2E0A`; 712B4 `func_8008225C`, 74684 `func_800871B4`: `D_800D2DFA`;
   `D_800D2E12` waar dat geldt) verbergen de struct-declaratie met een guard-macro in de header en declareren de losse
   global zelf, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision N` op de declaratieregel. Elke unit alleen als de
-  bytes het tonen.
+  bytes het tonen. (Nu `battleMenuRing`/`mainMenuRing`/`partyMenuRing` met de guards `BATTLE_MENU_RING_AS_FIELDS`,
+  `MAIN_MENU_RING_AS_FIELDS`, `PARTY_MENU_RING_AS_FIELDS`; `D_800D2DFA` is nu `battleMenuRingSound`, lane 110.)
 - **O. Een dode regel uit een zusterstap (besluit van de gebruiker, 2026-12-12).** Een toewijzing die in deze stap niet
   gelezen wordt, telt als echte bron (R17-genuine, R36-label) als (1) dezelfde regel letterlijk zo in een zusterstap of
   zusterfunctie staat waar hij wel gebruikt wordt (gekopieerde code), en (2) EU onder cdk met de regel exact is. Het

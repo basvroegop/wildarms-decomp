@@ -35,6 +35,11 @@ header the units of one subsystem share. Unit headers take the unit's placeholde
 (`48D0C.h` for `48D0C.c`), so a unit and its header are renamed together once the unit gets
 its `prefix_topic.c` name.
 
+Globals with a clear role have invented lowerCamel names without prefix (R7; `gameState`,
+`fldView`, `mainMenuWindows`), given in `config/symbols.main.txt` ("Game globals with invented
+names") so that the asm, the overlays and the boot/opening stand-ins use them too. The others
+keep their `D_` placeholder until their role is clear.
+
 ## The headers
 
 | header | holds | owner |
