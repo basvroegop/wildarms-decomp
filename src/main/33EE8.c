@@ -5225,7 +5225,7 @@ s32 func_8004E418( void )
             D_80120240.unk_0.vz = 0;
         }
         if ( D_80120240.unk_0.vx == 0 && D_80120240.unk_0.vy == 0 && D_80120240.unk_0.vz == 0 ) {
-            func_800267D0( &D_8012CD38 );
+            Gfx_ResetViewMove( &D_8012CD38 );
             func_80026980( 60 );
         }
         break;
@@ -5249,7 +5249,7 @@ s32 func_8004E418( void )
             D_80120240.unk_10.vz = 0;
         }
         if ( D_80120240.unk_10.vx == 0 && D_80120240.unk_10.vy == 0 && D_80120240.unk_10.vz == 0 ) {
-            func_80026798( &D_8012CD38 );
+            Gfx_ResetViewTurn( &D_8012CD38 );
             func_80026980( 60 );
         }
         break;

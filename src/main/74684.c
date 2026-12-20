@@ -78,7 +78,7 @@ s32 func_80085324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             func_8007F4C0( ctx, unit, &move );
         }
         // RULE-EXCEPTION: R25, undeclared (5BA18.h): its result goes to a halfword anyway
-        obj->unk_0.unk_4.vy = func_8006C6A0( unit->unk_194.unk_2C.vz, unit->unk_194.unk_2C.vx,
+        obj->unk_0.rot.vy = func_8006C6A0( unit->unk_194.unk_2C.vz, unit->unk_194.unk_2C.vx,
                                               move.unk_2C.vz, move.unk_2C.vx );
         unit->unk_194.unk_C = unit->unk_194.unk_2C;
         unit->unk_194.unk_1C = move.unk_2C;
@@ -86,7 +86,7 @@ s32 func_80085324( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         switch ( unit->unk_128->unk_0 ) {
         case 0xFD:
             if ( unit->unk_128->unk_1 == 0x22 ) {
-                obj->unk_0.unk_4.vy = 0;
+                obj->unk_0.rot.vy = 0;
             }
             // fall through
         case 0xFE:
@@ -317,7 +317,7 @@ s32 func_8008560C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 ================
 func_80085B98
 
-Moves unit from unit->unk_158 in 4 frames (func_8006C250), then func_80026798 and the next step
+Moves unit from unit->unk_158 in 4 frames (func_8006C250), then Gfx_ResetViewTurn and the next step
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -332,7 +332,7 @@ s32 func_80085B98( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_194.unk_4 = 4;
         unit->unk_194.unk_8 = 0;
     } else if ( !func_8006C250( &unit->unk_194 ) ) {
-        func_80026798( &obj->unk_0 );
+        Gfx_ResetViewTurn( &obj->unk_0 );
         unit->unk_18D = 0;
         unit->unk_18E = 0;
     }
@@ -628,7 +628,7 @@ s32 func_80086408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_194.unk_1C.vy = 0;
             unit->unk_194.unk_1C.vx -= 0x2800;
             unit->unk_194.unk_1C.vz += 0x2800;
-            func_80026770( &obj->unk_0, 0, -0x200, 0 );
+            Gfx_TurnView( &obj->unk_0, 0, -0x200, 0 );
             unit->unk_194.unk_0 = 4;
             unit->unk_194.unk_4 = 4;
         } else {
@@ -641,7 +641,7 @@ s32 func_80086408( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_154 = -1;
             func_8007DDBC( 6, ctx->unk_2C, ctx->unk_30 );
             unit->unk_194.unk_2C = unit->unk_194.unk_C;
-            func_80026770( &obj->unk_0, 0, 0x200, 0 );
+            Gfx_TurnView( &obj->unk_0, 0, 0x200, 0 );
             unit->unk_18E = 9;
             unit->unk_18D = 0;
             unit->unk_100 &= ~0x20;
@@ -793,7 +793,7 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         } else {
             unit->unk_18D = 11;
             obj->unk_A55 &= ~0x1;
-            obj->unk_0.unk_0 = 0;
+            obj->unk_0.heading = 0;
             func_800641E0( 0x34 );
         }
         D_8010DFB8.unk_194++;
@@ -844,7 +844,7 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         if ( obj->unk_A38.unk_C & 0x1 ) {
             unit->unk_18D = 11;
             obj->unk_A55 &= ~0x1;
-            obj->unk_0.unk_0 = 0;
+            obj->unk_0.heading = 0;
             func_800641E0( 0x34 );
         }
         break;
@@ -865,23 +865,23 @@ s32 func_80086880( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             pair = D_800D287C;
             for ( i = 0; i < 3; i++ ) {
                 for ( j = 0; j < 3; j++ ) {
-                    shape.m[i][j] *= obj->unk_0.unk_1C.vy;
+                    shape.m[i][j] *= obj->unk_0.scale.vy;
                 }
             }
             func_800890F8( obj, shape, pair );
         }
-        obj->unk_0.unk_1C.vy -= 0x100;
-        if ( obj->unk_0.unk_1C.vy > 0 ) {
+        obj->unk_0.scale.vy -= 0x100;
+        if ( obj->unk_0.scale.vy > 0 ) {
             break;
         }
-        obj->unk_0.unk_1C.vy = 0;
-        obj->unk_0.unk_1C.vx -= 0x100;
-        obj->unk_0.unk_1C.vz -= 0x100;
-        if ( obj->unk_0.unk_1C.vz > 0 ) {
+        obj->unk_0.scale.vy = 0;
+        obj->unk_0.scale.vx -= 0x100;
+        obj->unk_0.scale.vz -= 0x100;
+        if ( obj->unk_0.scale.vz > 0 ) {
             break;
         }
-        obj->unk_0.unk_1C.vz = 0;
-        obj->unk_0.unk_1C.vx = 0;
+        obj->unk_0.scale.vz = 0;
+        obj->unk_0.scale.vx = 0;
         unit->unk_18D++;
         break;
     case 12:
@@ -1011,7 +1011,7 @@ s32 func_80087484( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     if ( done ) {               // retail tests 0 before the switch (US and EU)
         switch ( done ) {
         case 1:
-            func_80026798( &obj->unk_0 );
+            Gfx_ResetViewTurn( &obj->unk_0 );
             func_8006DCA0( ctx, unit->unk_1D0, 0, 0 );
             unit->unk_18D = 0;
             unit->unk_18E = 0;
@@ -1052,17 +1052,17 @@ s32 func_80087520( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         }
         break;
     case 2:
-        obj->unk_0.unk_1C.vx = obj->unk_0.unk_1C.vx * 9 / 10;
-        if ( obj->unk_0.unk_1C.vx < 0 ) {
-            obj->unk_0.unk_1C.vx = 0;
+        obj->unk_0.scale.vx = obj->unk_0.scale.vx * 9 / 10;
+        if ( obj->unk_0.scale.vx < 0 ) {
+            obj->unk_0.scale.vx = 0;
         }
-        obj->unk_0.unk_1C.vz = obj->unk_0.unk_1C.vz * 9 / 10;
-        if ( obj->unk_0.unk_1C.vz < 0 ) {
-            obj->unk_0.unk_1C.vz = 0;
+        obj->unk_0.scale.vz = obj->unk_0.scale.vz * 9 / 10;
+        if ( obj->unk_0.scale.vz < 0 ) {
+            obj->unk_0.scale.vz = 0;
         }
-        obj->unk_0.unk_4.vy += 0x180;
+        obj->unk_0.rot.vy += 0x180;
         unit->unk_194.unk_2C.vy -= 0x600;
-        if ( obj->unk_0.unk_1C.vx < 0x80 && obj->unk_0.unk_1C.vz < 0x80 ) {
+        if ( obj->unk_0.scale.vx < 0x80 && obj->unk_0.scale.vz < 0x80 ) {
             obj->unk_A54 = 0;
             func_8006F600( ctx->unk_2C, ctx->unk_30 );
             unit->unk_18D = 0;

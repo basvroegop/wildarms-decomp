@@ -836,31 +836,31 @@ void func_80026538( u_long *ot, s32 i )
 
 /*
 ================
-func_80026674
+Gfx_ResetView
 
 Resets the view: no turn, translation (0, 0, 0x200), scale 1.0; then, unless D_800D2C50 bit 30
 is set, takes D_800D2D9C/D_800D2D9E while D_800D2FB4 bit 7 is set, and flags every D_80120280
 record (bits 0-1)
 ================
 */
-void func_80026674( unk8012CD38_t *view )
+void Gfx_ResetView( view_t *view )
 {
     unk80120280_t   *rec;
     s32             i;
 
     rec = D_80120280;
-    view->unk_C.vz = 0x200;
-    view->unk_1C.vx = 0x1000;
-    view->unk_1C.vy = 0x1000;
-    view->unk_1C.vz = 0x1000;
-    view->unk_4.vx = view->unk_4.vy = view->unk_4.vz = 0;
-    view->unk_C.vx = view->unk_C.vy = 0;
+    view->trans.vz = 0x200;
+    view->scale.vx = 0x1000;
+    view->scale.vy = 0x1000;
+    view->scale.vz = 0x1000;
+    view->rot.vx = view->rot.vy = view->rot.vz = 0;
+    view->trans.vx = view->trans.vy = 0;
     if ( D_800D2C50 & 0x40000000 ) {
         return;
     }
     if ( D_800D2FB4 & 0x80 ) {
-        view->unk_4.vx = D_800D2D9C[0] / 2;
-        view->unk_C.vz = D_800D2D9C[1] / 2 + 184;
+        view->rot.vx = D_800D2D9C[0] / 2;
+        view->trans.vz = D_800D2D9C[1] / 2 + 184;
     }
     for ( i = 0; i < D_800D2D14; i++, rec++ ) {
         rec->unk_0 |= 0x3;
@@ -870,70 +870,70 @@ void func_80026674( unk8012CD38_t *view )
 
 /*
 ================
-func_80026770
+Gfx_TurnView
 
 Turns the view: adds to its rotation
 ================
 */
-void func_80026770( unk8012CD38_t *view, s32 x, s32 y, s32 z )
+void Gfx_TurnView( view_t *view, s32 x, s32 y, s32 z )
 {
-    view->unk_4.vx += x;
-    view->unk_4.vy += y;
-    view->unk_4.vz += z;
+    view->rot.vx += x;
+    view->rot.vy += y;
+    view->rot.vz += z;
 }
 
 /*
 ================
-func_80026798
+Gfx_ResetViewTurn
 
-Resets the view's rotation (see func_800267E4)
+Resets the view's rotation (see Gfx_IsViewMoved)
 ================
 */
-void func_80026798( unk8012CD38_t *view )
+void Gfx_ResetViewTurn( view_t *view )
 {
-    view->unk_4.vx = view->unk_4.vy = view->unk_4.vz = 0;
+    view->rot.vx = view->rot.vy = view->rot.vz = 0;
 }
 
 /*
 ================
-func_800267A8
+Gfx_MoveView
 
 Moves the view: adds to its translation
 ================
 */
-void func_800267A8( unk8012CD38_t *view, s32 x, s32 y, s32 z )
+void Gfx_MoveView( view_t *view, s32 x, s32 y, s32 z )
 {
-    view->unk_C.vx += x;
-    view->unk_C.vy += y;
-    view->unk_C.vz += z;
+    view->trans.vx += x;
+    view->trans.vy += y;
+    view->trans.vz += z;
 }
 
 /*
 ================
-func_800267D0
+Gfx_ResetViewMove
 
-Resets the view's translation (see func_800267E4)
+Resets the view's translation (see Gfx_IsViewMoved)
 ================
 */
-void func_800267D0( unk8012CD38_t *view )
+void Gfx_ResetViewMove( view_t *view )
 {
-    view->unk_C.vx = view->unk_C.vy = 0;
-    view->unk_C.vz = 0x200;
+    view->trans.vx = view->trans.vy = 0;
+    view->trans.vz = 0x200;
 }
 
 /*
 ================
-func_800267E4
+Gfx_IsViewMoved
 
-Returns 1 when the view is turned or moved from its reset state (func_80026798, func_800267D0)
+Returns 1 when the view is turned or moved from its reset state (Gfx_ResetViewTurn, Gfx_ResetViewMove)
 ================
 */
-s32 func_800267E4( unk8012CD38_t *view )
+s32 Gfx_IsViewMoved( view_t *view )
 {
     s32 ret = 0;
 
-    if ( ( view->unk_4.vx | view->unk_4.vy | view->unk_4.vz | view->unk_C.vx | view->unk_C.vy )
-         || view->unk_C.vz != 0x200 ) {
+    if ( ( view->rot.vx | view->rot.vy | view->rot.vz | view->trans.vx | view->trans.vy )
+         || view->trans.vz != 0x200 ) {
         ret = 1;
     }
     return ret;
@@ -1341,7 +1341,7 @@ void func_80027654( void )
     rec = D_80120280;
     for ( i = 0; i < D_800D2D14; i++, rec++ ) {
         rec->unk_4 = &D_8012CD38;
-        func_80026674( &D_8012CD38 );
+        Gfx_ResetView( &D_8012CD38 );
         rec->unk_1C = res202[0];
         rec->unk_20 = res7 + 2;
         rec->unk_24 = (unkTile_t *)( res202 + 2 );
@@ -1636,7 +1636,7 @@ void func_80027B58( unk80120280_t *rec, s32 buf, u32 n )
         y = rec->unk_16;
         cols = rec->unk_18 ? 21 : 20;
         rows = rec->unk_1A ? 15 : 14;
-        size = func_800267E4( rec->unk_4 ) ? 15 : 16;
+        size = Gfx_IsViewMoved( rec->unk_4 ) ? 15 : 16;
     }
     if ( wrapX ) {
         for ( col = 0; x0 >= wrapX; col++ ) {
@@ -1875,7 +1875,7 @@ void func_800286F4( unk80120280_t *rec, s32 buf, u32 n )
         half = 0;
         cols = rec->unk_18 ? 21 : 20;
         rows = rec->unk_1A ? 15 : 14;
-        size = func_800267E4( rec->unk_4 ) ? 15 : 16;
+        size = Gfx_IsViewMoved( rec->unk_4 ) ? 15 : 16;
     }
     if ( rec->unk_0 & 0x10000 ) {
         y = win->unk_2;
@@ -2432,7 +2432,7 @@ void func_8002A6F4( void )
 func_8002A83C
 
 On the scratchpad stack: fades each layer of D_80120280 in or out (unk_1E, by flag 0x20000000),
-places its scroll (unk_14..unk_1A) and, when the view has moved (func_800267E4, flags 0x40) or
+places its scroll (unk_14..unk_1A) and, when the view has moved (Gfx_IsViewMoved, flags 0x40) or
 a redraw is due for this frame buffer, draws it (func_80029854, func_800286F4 or func_80027B58)
 and keeps its counts; then the D_8012D288 windows of layer 1 (func_8002A49C). Returns arg0
 ================
@@ -2473,7 +2473,7 @@ s32 func_8002A83C( s32 arg0 )
                 rec->unk_16 = ( y + rec->unk_42 ) >> 4;
                 rec->unk_18 = ( rec->unk_40 + x ) & 0xF;
                 rec->unk_1A = ( rec->unk_42 + y ) & 0xF;
-                if ( func_800267E4( rec->unk_4 ) ) {
+                if ( Gfx_IsViewMoved( rec->unk_4 ) ) {
                     if ( !( rec->unk_0 & 0x40 ) ) {
                         rec->unk_0 |= 3;
                     }
@@ -2487,7 +2487,7 @@ s32 func_8002A83C( s32 arg0 )
                     rec->unk_0 &= ~0x40;
                 }
                 if ( rec->unk_0 & ( 0x15 << buf ) ) {
-                    func_80021644( rec->unk_4 );
+                    Gfx_SetView( rec->unk_4 );
                     rec->unk_0 |= 0x10 << buf;
                     func_8002A0EC( rec, i );
                     if ( !( rec->unk_0 & 0x30000 ) ) {
@@ -2659,7 +2659,7 @@ void func_8002B368( void )
 {
     VECTOR          *move;
     SVECTOR         *turn;
-    unk8012CD38_t   *view;
+    view_t   *view;
     s32             x;
     s32             y;
 
@@ -2679,11 +2679,11 @@ void func_8002B368( void )
         func_80026980( 60 );
     }
     if ( move->vx || move->vy || move->vz ) {
-        func_800267A8( view, move->vx, move->vy, move->vz );
+        Gfx_MoveView( view, move->vx, move->vy, move->vz );
         func_80026980( 60 );
     }
     if ( turn->vx || turn->vy || turn->vz ) {
-        func_80026770( view, turn->vx, turn->vy, turn->vz );
+        Gfx_TurnView( view, turn->vx, turn->vy, turn->vz );
         func_80026980( 60 );
     }
 }
@@ -2806,7 +2806,7 @@ two edge heights
 ================
 */
 s32 func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
-                   unk8012CD38_t *view )
+                   view_t *view )
 {
     SVECTOR v;
     VECTOR  trans;
@@ -2822,7 +2822,7 @@ s32 func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pr
         v.vy = y;
         v.vz = z >> 3;
         gte_ldv0( &v );
-        trans.vz = view->unk_C.vz + z - D_800D2EE8;
+        trans.vz = view->trans.vz + z - D_800D2EE8;
         trans.vx = xy[0].vx;
         trans.vy = xy[0].vy + dy;
         TransMatrix( &m, &trans );
@@ -2890,7 +2890,7 @@ func_8002B7E8 for a LINE_F2 from xy[0] to xy[2]
 ================
 */
 s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
-                   unk8012CD38_t *view )
+                   view_t *view )
 {
     SVECTOR v;
     VECTOR  trans;
@@ -2906,7 +2906,7 @@ s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pro
         v.vy = y;
         v.vz = z >> 3;
         gte_ldv0( &v );
-        trans.vz = view->unk_C.vz + z - D_800D2EE8;
+        trans.vz = view->trans.vz + z - D_800D2EE8;
         trans.vx = xy[0].vx;
         trans.vy = xy[0].vy + dy;
         TransMatrix( &m, &trans );
@@ -2959,7 +2959,7 @@ D_800E1140[n / 2], placed by func_8002B7E8 at the anim's offsets; its depth goes
 for odd n
 ================
 */
-void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD38_t *view )
+void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view )
 {
     unk800E1140_t *list;
     POLY_FT4 *p;
@@ -3009,7 +3009,7 @@ moving view goes through the GTE; flag 4 cuts the cell into 1-pixel strips (rows
 D_800D2CA0 instead. Returns 1 when unk_1C runs out (with unk_18 0x8000)
 ================
 */
-s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
+s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view )
 {
     s32                 amp;
     s32                 count;
@@ -3033,7 +3033,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
     s16                 f200;
     s16                 f400;
     s16                 f800;
-    unk8012CD38_t       *cur;
+    view_t       *cur;
     unk8012D288_t       *w;
     s16                 x;
     s16                 yy;
@@ -3062,7 +3062,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
         cur = &D_8012CD38;
     }
     project = 0;
-    if ( func_800267E4( cur )
+    if ( Gfx_IsViewMoved( cur )
          || ( D_80120240.unk_1C.half.unk_2 | D_80120240.unk_20.half.unk_2 ) != 0
          || id != -1 || D_800D2EE8 != 0 ) {
         project = 1;
@@ -3139,11 +3139,11 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
         entry = &list->unk_4[list->unk_0];
         depth = &list->unk_5004[list->unk_0];
         if ( view != NULL ) {
-            sx = cur->unk_1C.vx;
+            sx = cur->scale.vx;
             if ( f1 ) {
                 sx = -sx;
             }
-            sy = cur->unk_1C.vy;
+            sy = cur->scale.vy;
         } else {
             sx = 0x1000;
             if ( f1 ) {
@@ -3209,7 +3209,7 @@ s32 func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view )
             c2 = &cell->unk_8[2];
             c3 = &cell->unk_8[3];
             if ( f2 && project ) {
-                func_8002175C( cur );
+                Gfx_SetViewOwnScale( cur );
                 sv[0].vx = x + ( ( cell->unk_8[0].vx * sx ) >> 12 );
                 sv[1].vx = x + ( ( cell->unk_8[1].vx * sx ) >> 12 );
                 sv[2].vx = x + ( ( cell->unk_8[2].vx * sx ) >> 12 );

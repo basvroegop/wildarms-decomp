@@ -34,12 +34,12 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
     case 0:
         unit->unk_18D++;
         func_8006D258( 1, 0xB, ctx );
-        obj->unk_0.unk_C.vx = 0;
-        obj->unk_0.unk_C.vy = -0x64;
-        obj->unk_0.unk_C.vz = -0xFA;
-        obj->unk_0.unk_1C.vx = 0;
-        obj->unk_0.unk_1C.vy = 0;
-        obj->unk_0.unk_1C.vz = 0;
+        obj->unk_0.trans.vx = 0;
+        obj->unk_0.trans.vy = -0x64;
+        obj->unk_0.trans.vz = -0xFA;
+        obj->unk_0.scale.vx = 0;
+        obj->unk_0.scale.vy = 0;
+        obj->unk_0.scale.vz = 0;
         func_8006DCA0( ctx, 0xB, D_8017D3E8[D_8017D438][0], 4 );
         if ( !D_8017D438 ) {
             func_8017C6AC( ctx, obj );
@@ -49,10 +49,10 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     case 1:
         func_8006DCEC( ctx, 0xB, 1 );
-        obj->unk_0.unk_1C.vx += 0x100;
-        obj->unk_0.unk_1C.vy += 0x100;
-        obj->unk_0.unk_1C.vz += 0x100;
-        if ( obj->unk_0.unk_1C.vx >= 0x1000 ) {
+        obj->unk_0.scale.vx += 0x100;
+        obj->unk_0.scale.vy += 0x100;
+        obj->unk_0.scale.vz += 0x100;
+        if ( obj->unk_0.scale.vx >= 0x1000 ) {
             unit->unk_18D++;
             if ( !D_8017D438 ) {
                 func_8017C70C( ctx, obj );
@@ -69,7 +69,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                  obj->unk_A38.unk_14 == 43 || obj->unk_A38.unk_14 == 45 ) {
                 func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             } else if ( obj->unk_A38.unk_14 == 20 ) {
-                func_8017C974( ctx, unit, NULL, &obj->unk_0.unk_C, -0x118, -0x136 );
+                func_8017C974( ctx, unit, NULL, &obj->unk_0.trans, -0x118, -0x136 );
             } else if ( obj->unk_A38.unk_14 == 40 ) {
                 if ( !D_8017D43C ) {
                     D_8017D43C = 1;
@@ -81,7 +81,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                         for ( j = 0; j < group->unk_A; j++ ) {
                             func_8017CC28( ctx, unit,
                                            &ctx->unk_50.unk_14[k].unk_1C[group->unk_C[j]],
-                                           &obj->unk_0.unk_C );
+                                           &obj->unk_0.trans );
                         }
                     }
                 }
@@ -92,7 +92,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                  obj->unk_A38.unk_14 == 38 || obj->unk_A38.unk_14 == 42 ) {
                 func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             } else if ( obj->unk_A38.unk_14 == 10 ) {
-                func_8017C974( ctx, unit, NULL, &obj->unk_0.unk_C, -0xB4, -0xB4 );
+                func_8017C974( ctx, unit, NULL, &obj->unk_0.trans, -0xB4, -0xB4 );
                 func_8017C8B0( ctx, obj );
             } else if ( obj->unk_A38.unk_14 == 30 ) {
                 func_8017C930( ctx, obj );
@@ -106,7 +106,7 @@ s32 func_8017C01C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
                 }
             }
             if ( obj->unk_A38.unk_14 >= 25 && obj->unk_A38.unk_14 < 55 ) {
-                obj->unk_0.unk_C.vz += 0x48;
+                obj->unk_0.trans.vz += 0x48;
             }
         }
     case 3:
@@ -167,9 +167,9 @@ void func_8017C6AC( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
     ctx->unk_7024.unk_24[0].unk_2C.vy = -0x10600;
     ctx->unk_7024.unk_24[0].unk_2C.vz = 0x2EA00;
     ctx->unk_7024.unk_E4[0] = 0;
-    ctx->unk_7024.unk_24[1].unk_2C.vx = obj->unk_0.unk_C.vx << 8;
-    ctx->unk_7024.unk_24[1].unk_2C.vy = obj->unk_0.unk_C.vy << 8;
-    ctx->unk_7024.unk_24[1].unk_2C.vz = ((obj->unk_0.unk_C.vz + 0xFA) << 8);
+    ctx->unk_7024.unk_24[1].unk_2C.vx = obj->unk_0.trans.vx << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vy = obj->unk_0.trans.vy << 8;
+    ctx->unk_7024.unk_24[1].unk_2C.vz = ((obj->unk_0.trans.vz + 0xFA) << 8);
     ctx->unk_7024.unk_E4[1] = 0;
 }
 
@@ -189,9 +189,9 @@ void func_8017C70C( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
     ctx->unk_7024.unk_24[0].unk_4 = 16;
     ctx->unk_7024.unk_24[0].unk_8 = 0;
     ctx->unk_7024.unk_E4[0] = 4;
-    ctx->unk_7024.unk_24[1].unk_1C.vx = obj->unk_0.unk_C.vx << 8;
-    ctx->unk_7024.unk_24[1].unk_1C.vy = (( obj->unk_0.unk_C.vy - 0x86 ) << 8);
-    ctx->unk_7024.unk_24[1].unk_1C.vz = obj->unk_0.unk_C.vz << 8;
+    ctx->unk_7024.unk_24[1].unk_1C.vx = obj->unk_0.trans.vx << 8;
+    ctx->unk_7024.unk_24[1].unk_1C.vy = (( obj->unk_0.trans.vy - 0x86 ) << 8);
+    ctx->unk_7024.unk_24[1].unk_1C.vz = obj->unk_0.trans.vz << 8;
     ctx->unk_7024.unk_24[1].unk_0 = 16;
     ctx->unk_7024.unk_24[1].unk_4 = 16;
     ctx->unk_7024.unk_24[1].unk_8 = 0;
@@ -258,9 +258,9 @@ void func_8017C830( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
     ctx->unk_7024.unk_24[0].unk_4 = 16;
     ctx->unk_7024.unk_24[0].unk_8 = 0;
     ctx->unk_7024.unk_E4[0] = 4;
-    ctx->unk_7024.unk_24[1].unk_1C.vx = obj->unk_0.unk_C.vx << 8;
-    ctx->unk_7024.unk_24[1].unk_1C.vy = (( obj->unk_0.unk_C.vy - 0x40 ) << 8);
-    ctx->unk_7024.unk_24[1].unk_1C.vz = ((obj->unk_0.unk_C.vz + 0x28) << 8);
+    ctx->unk_7024.unk_24[1].unk_1C.vx = obj->unk_0.trans.vx << 8;
+    ctx->unk_7024.unk_24[1].unk_1C.vy = (( obj->unk_0.trans.vy - 0x40 ) << 8);
+    ctx->unk_7024.unk_24[1].unk_1C.vz = ((obj->unk_0.trans.vz + 0x28) << 8);
     ctx->unk_7024.unk_24[1].unk_0 = 16;
     ctx->unk_7024.unk_24[1].unk_4 = 16;
     ctx->unk_7024.unk_24[1].unk_8 = 0;
@@ -283,9 +283,9 @@ void func_8017C8B0( UnkCtx_80071C48 *ctx, UnkObj_8008E14C *obj )
     ctx->unk_7024.unk_24[0].unk_4 = 16;
     ctx->unk_7024.unk_24[0].unk_8 = 0;
     ctx->unk_7024.unk_E4[0] = 4;
-    ctx->unk_7024.unk_24[1].unk_1C.vx = obj->unk_0.unk_C.vx << 8;
-    ctx->unk_7024.unk_24[1].unk_1C.vy = (( obj->unk_0.unk_C.vy - 0x50 ) << 8);
-    ctx->unk_7024.unk_24[1].unk_1C.vz = ((obj->unk_0.unk_C.vz + 0x38) << 8);
+    ctx->unk_7024.unk_24[1].unk_1C.vx = obj->unk_0.trans.vx << 8;
+    ctx->unk_7024.unk_24[1].unk_1C.vy = (( obj->unk_0.trans.vy - 0x50 ) << 8);
+    ctx->unk_7024.unk_24[1].unk_1C.vz = ((obj->unk_0.trans.vz + 0x38) << 8);
     ctx->unk_7024.unk_24[1].unk_0 = 16;
     ctx->unk_7024.unk_24[1].unk_4 = 16;
     ctx->unk_7024.unk_24[1].unk_8 = 0;
@@ -367,8 +367,8 @@ void func_8017CA30( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 func_80078A7C( entry->unk_2, entry->unk_1 );
                 model->unk_1 |= 0x1;
                 func_8006CF9C( move, &model->unk_4 );
-                model->unk_4.unk_1C.vx = 0xAAA;
-                model->unk_4.unk_1C.vy = 0x2000;
+                model->unk_4.scale.vx = 0xAAA;
+                model->unk_4.scale.vy = 0x2000;
                 entry->unk_4.unk_4 = 10;
             }
         }
@@ -380,7 +380,7 @@ void func_8017CA30( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->unk_4;
                 func_8006CF9C( move, &model->unk_4 );
-                model->unk_4.unk_4.vy = rand() & 0xFFF;
+                model->unk_4.rot.vy = rand() & 0xFFF;
                 if ( entry->unk_4.unk_4 > 0 ) {
                     entry->unk_4.unk_4--;
                     live++;
@@ -459,10 +459,10 @@ void func_8017CD4C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 func_80078A7C( entry->unk_2, entry->unk_1 );
                 model->unk_1 |= 0x1;
                 func_8006CF9C( move, &model->unk_4 );
-                model->unk_4.unk_1C.vy = ( rec->unk_6 << 12 ) / 300;
-                model->unk_4.unk_1C.vx = 0x400;
+                model->unk_4.scale.vy = ( rec->unk_6 << 12 ) / 300;
+                model->unk_4.scale.vx = 0x400;
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (5BA18.h)
-                model->unk_4.unk_4.vy = func_8006C6A0( entry->unk_4.unk_C.vz, entry->unk_4.unk_C.vx,
+                model->unk_4.rot.vy = func_8006C6A0( entry->unk_4.unk_C.vz, entry->unk_4.unk_C.vx,
                                                        entry->unk_4.unk_1C.vz,
                                                        entry->unk_4.unk_1C.vx );
                 entry->unk_4.unk_4 = 0x28;
@@ -476,21 +476,21 @@ void func_8017CD4C( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->unk_4;
                 func_8006CF9C( move, &model->unk_4 );
-                model->unk_4.unk_1C.vx = ( rand() & 0x1FF ) + 0x400;
+                model->unk_4.scale.vx = ( rand() & 0x1FF ) + 0x400;
                 if ( move->unk_4 & 1 ) {
-                    model->unk_4.unk_4.vy += 0x400;
-                    model->unk_4.unk_4.vx = func_8006C7B8( move->unk_C.vy,
+                    model->unk_4.rot.vy += 0x400;
+                    model->unk_4.rot.vx = func_8006C7B8( move->unk_C.vy,
                                                            move->unk_C.vz,
                                                            move->unk_1C.vy,
                                                            move->unk_1C.vz ) + 0x800;
-                    model->unk_4.unk_4.vz = 0;
+                    model->unk_4.rot.vz = 0;
                 } else {
-                    model->unk_4.unk_4.vy -= 0x400;
-                    model->unk_4.unk_4.vz = func_8006C7B8( move->unk_C.vy,
+                    model->unk_4.rot.vy -= 0x400;
+                    model->unk_4.rot.vz = func_8006C7B8( move->unk_C.vy,
                                                            move->unk_C.vz,
                                                            move->unk_1C.vy,
                                                            move->unk_1C.vz );
-                    model->unk_4.unk_4.vx = 0x800;
+                    model->unk_4.rot.vx = 0x800;
                 }
                 if ( move->unk_4 == 40 || move->unk_4 == 20 ) {
                     func_800A2194( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4, 0x10, 2, 4, 0x6D,
@@ -569,7 +569,7 @@ void func_8017D180( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 func_80078A7C( entry->unk_2, entry->unk_1 );
                 model->unk_1 |= 0x1;
                 func_8006CF9C( move, &model->unk_4 );
-                model->unk_4.unk_1C.vy = 0x2000;
+                model->unk_4.scale.vy = 0x2000;
                 entry->unk_4.unk_4 = 0x20;
             }
         }
@@ -581,7 +581,7 @@ void func_8017D180( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
             if ( ( entry->unk_0 & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
                 move = &entry->unk_4;
                 func_8006CF9C( move, &model->unk_4 );
-                model->unk_4.unk_4.vy = rand() & 0xFFF;
+                model->unk_4.rot.vy = rand() & 0xFFF;
                 if ( entry->unk_4.unk_4 == 0x10 ) {
                     func_800A2194( ctx, D_8012D3F0[rec - D_800D2CDC].unk_4, 0x10,
                                    2, 7, 0x6D, 0x5A );

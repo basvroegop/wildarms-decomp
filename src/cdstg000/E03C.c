@@ -226,7 +226,7 @@ others by address, as retail), the texture u as one expression per pair
 void func_8015D4B4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 {
     unk80120280_t   *layer;
-    unk8012CD38_t   *view;
+    view_t   *view;
     unk801341E8_t   *player;
     POLY_G4         *band;
     POLY_FT4        *poly;
@@ -267,12 +267,12 @@ void func_8015D4B4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         gte_rtps();
         gte_stsxy( &band->x1 );
         v.vx = p->vx;
-        v.vy = p->vy - view->unk_4.vx / 4;
+        v.vy = p->vy - view->rot.vx / 4;
         gte_ldv0( &v );
         gte_rtps();
         gte_stsxy( &band->x2 );
         v.vx = p->vx + 400;
-        v.vy = p->vy - view->unk_4.vx / 4;
+        v.vy = p->vy - view->rot.vx / 4;
         gte_ldv0( &v );
         gte_rtps();
         gte_stsxy( &band->x3 );

@@ -151,63 +151,63 @@ void func_80021604( void )
 
 /*
 ================
-func_80021644
+Gfx_SetView
 
 Sets the GTE rotation and translation from view; its scale is D_800C7640 while D_800D2FB4 bit 0x80
 is set
 ================
 */
-void func_80021644( unk8012CD38_t *view )
+void Gfx_SetView( view_t *view )
 {
     VECTOR  trans;
 
     if ( D_800D2C50 & 0x40000000 ) {
         return;
     }
-    view->unk_0 = ( view->unk_4.vz % 4096 ) / 170;
-    if ( view->unk_0 < 0 ) {
-        view->unk_0 += 24;
+    view->heading = ( view->rot.vz % 4096 ) / 170;
+    if ( view->heading < 0 ) {
+        view->heading += 24;
     }
-    trans.vx = view->unk_C.vx;
-    trans.vy = view->unk_C.vy;
-    trans.vz = view->unk_C.vz - D_800D2EE8;
-    RotMatrix( &view->unk_4, &view->unk_2C );
+    trans.vx = view->trans.vx;
+    trans.vy = view->trans.vy;
+    trans.vz = view->trans.vz - D_800D2EE8;
+    RotMatrix( &view->rot, &view->matrix );
     if ( D_800D2FB4 & 0x80 ) {
-        ScaleMatrix( &view->unk_2C, &D_800C7640 );
+        ScaleMatrix( &view->matrix, &D_800C7640 );
     } else {
-        ScaleMatrix( &view->unk_2C, &view->unk_1C );
+        ScaleMatrix( &view->matrix, &view->scale );
     }
-    TransMatrix( &view->unk_2C, &trans );
-    SetRotMatrix( &view->unk_2C );
-    SetTransMatrix( &view->unk_2C );
+    TransMatrix( &view->matrix, &trans );
+    SetRotMatrix( &view->matrix );
+    SetTransMatrix( &view->matrix );
 }
 
 /*
 ================
-func_8002175C
+Gfx_SetViewOwnScale
 
-func_80021644 without the D_800D2FB4 scale
+Gfx_SetView with the view's own scale also on the world map (no D_800C7640)
 ================
 */
-void func_8002175C( unk8012CD38_t *view )
+void Gfx_SetViewOwnScale( view_t *view )
 {
     VECTOR  trans;
 
     if ( D_800D2C50 & 0x40000000 ) {
         return;
     }
-    view->unk_0 = ( view->unk_4.vz % 4096 ) / 170;
-    if ( view->unk_0 < 0 ) {
-        view->unk_0 += 24;
+    view->heading = ( view->rot.vz % 4096 ) / 170;
+    if ( view->heading < 0 ) {
+        view->heading += 24;
     }
-    trans.vx = view->unk_C.vx;
-    trans.vy = view->unk_C.vy;
-    trans.vz = view->unk_C.vz - D_800D2EE8;
-    RotMatrix( &view->unk_4, &view->unk_2C );
-    ScaleMatrix( &view->unk_2C, &view->unk_1C );
-    TransMatrix( &view->unk_2C, &trans );
-    SetRotMatrix( &view->unk_2C );
-    SetTransMatrix( &view->unk_2C );
+    trans.vx = view->trans.vx;
+    trans.vy = view->trans.vy;
+    trans.vz = view->trans.vz - D_800D2EE8;
+    RotMatrix( &view->rot, &view->matrix );
+    ScaleMatrix( &view->matrix, &view->scale );
+    TransMatrix( &view->matrix, &trans );
+    SetRotMatrix( &view->matrix );
+    SetTransMatrix( &view->matrix );
 }
 
 /*
@@ -497,7 +497,7 @@ void main( void )
         func_80054A9C();
         Menu_BeginFrame();
         func_8002B7AC();
-        func_80021644( &D_8012CD38 );
+        Gfx_SetView( &D_8012CD38 );
         if ( !( D_800D2C50 & 0x60000000 ) && D_800D2F58 >= D_800D2F5C ) {
             func_800A67B0( 13, 0, 0 );
         }

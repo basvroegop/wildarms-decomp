@@ -1306,6 +1306,16 @@ Menu_EquipWindow = 0x8005DDB0; // type:func
 Menu_AutoBattleWindow = 0x80060060; // type:func
 Menu_StatusWindow = 0x8005FA18; // type:func
 Menu_OptionsWindow = 0x8006052C; // type:func
+// the view (game_state.h view_t), shared by the field and the battle: its GTE matrix, reset, turn and
+// move
+Gfx_SetView = 0x80021644; // type:func
+Gfx_SetViewOwnScale = 0x8002175C; // type:func
+Gfx_ResetView = 0x80026674; // type:func
+Gfx_TurnView = 0x80026770; // type:func
+Gfx_ResetViewTurn = 0x80026798; // type:func
+Gfx_MoveView = 0x800267A8; // type:func
+Gfx_ResetViewMove = 0x800267D0; // type:func
+Gfx_IsViewMoved = 0x800267E4; // type:func
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.

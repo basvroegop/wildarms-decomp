@@ -183,15 +183,15 @@ void func_8017F5D8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 func_8006CF9C( move, &model->unk_4 );
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                 // (5BA18.h)
-                model->unk_4.unk_4.vy = func_8006C6A0( entry->unk_4.unk_C.vz,
+                model->unk_4.rot.vy = func_8006C6A0( entry->unk_4.unk_C.vz,
                                                        entry->unk_4.unk_C.vx,
                                                        entry->unk_4.unk_1C.vz,
                                                        entry->unk_4.unk_1C.vx );
-                model->unk_4.unk_4.vx = func_8006C7B8( entry->unk_4.unk_C.vy,
+                model->unk_4.rot.vx = func_8006C7B8( entry->unk_4.unk_C.vy,
                                                        entry->unk_4.unk_C.vz,
                                                        entry->unk_4.unk_1C.vy,
                                                        entry->unk_4.unk_1C.vz );
-                model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vy = model->unk_4.unk_1C.vz = 0x400;
+                model->unk_4.scale.vx = model->unk_4.scale.vy = model->unk_4.scale.vz = 0x400;
                 entry->unk_4.unk_0 = 32;
                 entry->unk_4.unk_4 = 32;
             }

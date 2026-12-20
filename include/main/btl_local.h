@@ -11,7 +11,7 @@
 
 #include "common.h"
 #include "main/menu_window.h"
-#include "main/game_state.h"     // unk8012CD38_t, the GTE view the battle objects carry too
+#include "main/game_state.h"     // view_t, the GTE view the battle objects carry too
 
 typedef struct UnkUnit_80071C48 UnkUnit_80071C48;
 typedef struct UnkCtx_80071C48 UnkCtx_80071C48;
@@ -393,16 +393,16 @@ struct UnkCtx_80071C48 {
                                            55710); pad is a flag, func_80068708 clears it */
     s32                 unk_6D64;       /* flags; bit 0x2: unk_6DEC runs (7762C), waited on by
                                            712B4, 74684 */
-    unk8012CD38_t       unk_6D68;       /* a view, reset by func_80067B5C (55710) */
+    view_t       unk_6D68;       /* a view, reset by func_80067B5C (55710) */
     UnkTex_8006C95C     unk_6DB4;       /* set up by func_8006CBB8 (func_80067B5C) */
     CVECTOR             unk_6DE0;       /* colour func_800887AC returns unk_6DE4 to */
     CVECTOR             unk_6DE4;       /* current colour, moved by unk_6DEC (7762C) */
     CVECTOR             unk_6DE8;
     UnkMove_8006C250    unk_6DEC;       /* from unk_C to unk_1C, current in unk_2C (7762C) */
     u8                  unk_6E28[0x4];
-    unk8012CD38_t       unk_6E2C;       /* a view, reset by func_800677E8 (55710) */
+    view_t       unk_6E2C;       /* a view, reset by func_800677E8 (55710) */
     u32                 unk_6E78;       /* flags; func_80067714 sets 0x3 */
-    unk8012CD38_t       *unk_6E7C;      /* &unk_6E2C */
+    view_t       *unk_6E7C;      /* &unk_6E2C */
     s16                 unk_6E80;       /* the two halfwords of file 0x3F (func_800677E8) */
     s16                 unk_6E82;
     u8                  unk_6E84[0x10];
@@ -509,7 +509,7 @@ typedef union {
 // (7762C) reads the translation at +0xC and the word after the view, and 62670 counts the view's
 // unk_0 and grows its scale
 typedef struct {
-    unk8012CD38_t   unk_0;      /* 62670: unk_0 < 0 counts up, 0 starts, then grows the scale
+    view_t   unk_0;      /* 62670: unk_0 < 0 counts up, 0 starts, then grows the scale
                                    unk_1C; 74684 sets the facing unk_4.vy (func_8006C6A0) */
     SVECTOR unk_4C;             /* added to the translation by func_800890F8 (7762C); the
                                    point func_80077D08 (6491C) projects with RotTransPers */
@@ -570,7 +570,7 @@ typedef struct {
     u8                      unk_0;      /* in use */
     u8                      unk_1;      /* flags 0x1, 0x2, 0x4 (func_80078B18) */
     s16                     unk_2;
-    unk8012CD38_t           unk_4;      /* func_8006CE70 resets it */
+    view_t           unk_4;      /* func_8006CE70 resets it */
     s16                     unk_50;     /* first record of D_800D2CEC */
     s16                     unk_52;     /* records */
     UnkPartData_80078DB0    *unk_54;    /* &D_800D2CEC[unk_50] */
@@ -593,7 +593,7 @@ typedef struct {
     u8              unk_1;              /* flags; bit 0 set by the effect handlers */
     u8              unk_2;
     u8              unk_3;              /* the model id of unk_54 */
-    unk8012CD38_t   unk_4;
+    view_t   unk_4;
     long            unk_50;             /* screen position: RotTransPers's sxy
                                            (func_800787E0, 6491C) */
     UnkTmd_800789BC unk_54;
@@ -632,7 +632,7 @@ typedef struct {
 // The 0x8C-byte records at D_800D2C60 (func_800A1778, func_800A17F0, func_800718F0)
 typedef struct {
     s32             unk_0;              /* flags, 0 when free; 0x2, 0x4, 0x8 (func_800A17F0) */
-    unk8012CD38_t   unk_4;
+    view_t   unk_4;
     UnkMdl_800761D4 unk_50;
 } UnkObj_800A17F0;
 

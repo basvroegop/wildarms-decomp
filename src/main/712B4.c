@@ -175,7 +175,7 @@ s32 func_8008225C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             func_8007F4C0( ctx, unit, &move );
         }
         // RULE-EXCEPTION: R25, no declaration in scope (5BA18.h): the result is stored as an int
-        obj->unk_0.unk_4.vy = func_8006C6A0( unit->unk_194.unk_2C.vz, unit->unk_194.unk_2C.vx,
+        obj->unk_0.rot.vy = func_8006C6A0( unit->unk_194.unk_2C.vz, unit->unk_194.unk_2C.vx,
                                              move.unk_2C.vz, move.unk_2C.vx );
         unit->unk_194.unk_C = unit->unk_194.unk_2C;
         unit->unk_194.unk_1C = move.unk_2C;
@@ -414,7 +414,7 @@ s32 func_800829C4( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
 func_80082DE0
 
 func_80080800, then moves unit from unit->unk_158 in 4 frames (func_8006C250); then
-func_80026798, func_80026770, func_8006D880 and the next step
+Gfx_ResetViewTurn, Gfx_TurnView, func_8006D880 and the next step
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -430,8 +430,8 @@ s32 func_80082DE0( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_194.unk_4 = 4;
         unit->unk_194.unk_8 = 0;
     } else if ( !func_8006C250( &unit->unk_194 ) ) {
-        func_80026798( &obj->unk_0 );
-        func_80026770( &obj->unk_0, 0, 0x800, 0 );
+        Gfx_ResetViewTurn( &obj->unk_0 );
+        Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
         func_8006D880( ctx, ctx->unk_30 );
         unit->unk_18D = 0;
         unit->unk_18E = 0;
@@ -698,7 +698,7 @@ s32 func_80083580( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         unit->unk_194.unk_1C.vy = 0;
         unit->unk_194.unk_1C.vx -= 0x2800;
         unit->unk_194.unk_1C.vz -= 0x2800;
-        func_80026770( &obj->unk_0, 0, 0x200, 0 );
+        Gfx_TurnView( &obj->unk_0, 0, 0x200, 0 );
         unit->unk_194.unk_0 = 4;
         unit->unk_194.unk_4 = 4;
         func_800808A8( unit, 7 );
@@ -708,7 +708,7 @@ s32 func_80083580( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
             unit->unk_154 = -1;
             func_8007DDBC( 6, ctx->unk_2C, ctx->unk_30 );
             unit->unk_194.unk_2C = unit->unk_194.unk_C;
-            func_80026770( &obj->unk_0, 0, -0x200, 0 );
+            Gfx_TurnView( &obj->unk_0, 0, -0x200, 0 );
             unit->unk_18E = 9;
             unit->unk_18D = 0;
             unit->unk_100 &= ~0x20;
@@ -1066,8 +1066,8 @@ s32 func_8008457C( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         break;
     }
     if ( done ) {
-        func_80026798( &obj->unk_0 );
-        func_80026770( &obj->unk_0, 0, 0x800, 0 );
+        Gfx_ResetViewTurn( &obj->unk_0 );
+        Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
         func_8006DCA0( ctx, unit->unk_1D0, 0, 0 );
         if ( unit->unk_100 & 0x40 ) {
             unit->unk_100 &= ~0x40;
@@ -1238,7 +1238,7 @@ s32 func_80084A88( UnkCtx_80071C48 *ctx, UnkUnit_80071C48 *unit, UnkObj_8008E14C
         rec->unk_4C.vx = 0;
         rec->unk_4C.vy = 0;
         rec->unk_4C.vz = 0;
-        func_80026770( &rec->unk_0, 0, 0x800, 0 );
+        Gfx_TurnView( &rec->unk_0, 0, 0x800, 0 );
         break;
     case 5:
         unit->unk_18E = 18;

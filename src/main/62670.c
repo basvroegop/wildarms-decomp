@@ -261,10 +261,10 @@ s32 func_80073934( UnkCtx_80071C48 *ctx )
             func_8006CF34( &unit->unk_194, &unit->unk_158 );
             if ( unit->unk_8->unk_88 & 0x8000 ) {
                 func_8006D258( 1, unit->unk_1D0, ctx );
-                rec->unk_0.unk_0 = 1;
+                rec->unk_0.heading = 1;
             } else {
-                rec->unk_0.unk_1C.vx = rec->unk_0.unk_1C.vy = rec->unk_0.unk_1C.vz = 0;
-                rec->unk_0.unk_0 = -( D_800D2A68 * 3 );
+                rec->unk_0.scale.vx = rec->unk_0.scale.vy = rec->unk_0.scale.vz = 0;
+                rec->unk_0.heading = -( D_800D2A68 * 3 );
             }
             D_800D2A68++;
         } else {
@@ -301,20 +301,20 @@ s32 func_80073C2C( UnkCtx_80071C48 *ctx )
             for ( j = 0; j < group->unk_A; j++ ) {
                 unit = &group->unk_1C[group->unk_C[j]];
                 obj = &D_800D2C3C[unit->unk_1D0];
-                if ( obj->unk_0.unk_0 == 0 ) {
+                if ( obj->unk_0.heading == 0 ) {
                     func_800641E0( 0x44 );
                     func_8006D258( 1, unit->unk_1D0, ctx );
-                    obj->unk_0.unk_0 = 1;
-                } else if ( obj->unk_0.unk_0 < 0 ) {
-                    obj->unk_0.unk_0++;
+                    obj->unk_0.heading = 1;
+                } else if ( obj->unk_0.heading < 0 ) {
+                    obj->unk_0.heading++;
                 } else {
-                    obj->unk_0.unk_1C.vx += 0x400;
-                    obj->unk_0.unk_1C.vz += 0x400;
-                    if ( obj->unk_0.unk_1C.vz >= unit->unk_1D2 ) {
-                        obj->unk_0.unk_1C.vx = obj->unk_0.unk_1C.vz = unit->unk_1D2;
-                        obj->unk_0.unk_1C.vy += 0x200;
-                        if ( obj->unk_0.unk_1C.vy >= unit->unk_1D2 ) {
-                            obj->unk_0.unk_1C.vy = unit->unk_1D2;
+                    obj->unk_0.scale.vx += 0x400;
+                    obj->unk_0.scale.vz += 0x400;
+                    if ( obj->unk_0.scale.vz >= unit->unk_1D2 ) {
+                        obj->unk_0.scale.vx = obj->unk_0.scale.vz = unit->unk_1D2;
+                        obj->unk_0.scale.vy += 0x200;
+                        if ( obj->unk_0.scale.vy >= unit->unk_1D2 ) {
+                            obj->unk_0.scale.vy = unit->unk_1D2;
                             done++;
                         }
                     }
@@ -511,7 +511,7 @@ s32 func_80074360( UnkCtx_80071C48 *ctx )
             unit->unk_194.unk_1C.vz = -0x38400;
             unit->unk_194.unk_0 = 21;
             unit->unk_194.unk_4 = 21;
-            func_80026770( &obj->unk_0, 0, 0x800, 0 );
+            Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
         }
         break;
     case 1:

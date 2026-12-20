@@ -290,14 +290,14 @@ func_8006CE70
 Resets view: no rotation, no translation, unit scale
 ================
 */
-void func_8006CE70( unk8012CD38_t *view )
+void func_8006CE70( view_t *view )
 {
-    view->unk_4.vx = view->unk_4.vy = view->unk_4.vz = 0;
-    view->unk_C.vx = view->unk_C.vy = 0;
-    view->unk_C.vz = 0;
-    view->unk_1C.vx = 0x1000;
-    view->unk_1C.vy = 0x1000;
-    view->unk_1C.vz = 0x1000;
+    view->rot.vx = view->rot.vy = view->rot.vz = 0;
+    view->trans.vx = view->trans.vy = 0;
+    view->trans.vz = 0;
+    view->scale.vx = 0x1000;
+    view->scale.vy = 0x1000;
+    view->scale.vz = 0x1000;
 }
 
 /*
@@ -382,11 +382,11 @@ s32 func_8006CF68( UnkMove_8006C250 *move, VECTOR *pos )
 func_8006CF9C
 ================
 */
-void func_8006CF9C( UnkMove_8006C250 *move, unk8012CD38_t *view )
+void func_8006CF9C( UnkMove_8006C250 *move, view_t *view )
 {
-    view->unk_C.vx = move->unk_2C.vx / 256;
-    view->unk_C.vy = move->unk_2C.vy / 256;
-    view->unk_C.vz = move->unk_2C.vz / 256;
+    view->trans.vx = move->unk_2C.vx / 256;
+    view->trans.vy = move->unk_2C.vy / 256;
+    view->trans.vz = move->unk_2C.vz / 256;
 }
 
 /*
@@ -568,8 +568,8 @@ void func_8006D420( UnkCtx_80071C48 *ctx )
             unit->unk_194.unk_4 = -1 - i * 5;
             unit->unk_194.unk_0 = 10;
         }
-        func_80026798( &obj->unk_0 );
-        func_80026770( &obj->unk_0, 0, 0x800, 0 );
+        Gfx_ResetViewTurn( &obj->unk_0 );
+        Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
     }
 }
 
@@ -2310,7 +2310,7 @@ void func_80070FEC( UnkUnit_80071C48 *unit, s32 keep )
     UnkObj_8008E14C *obj;
 
     obj = &D_800D2C3C[unit->unk_1D0];
-    obj->unk_0.unk_1C.vx = obj->unk_0.unk_1C.vy = obj->unk_0.unk_1C.vz = unit->unk_1D2;
+    obj->unk_0.scale.vx = obj->unk_0.scale.vy = obj->unk_0.scale.vz = unit->unk_1D2;
     if ( !keep ) {
         unit->unk_168.vx = unit->unk_168.vx * unit->unk_1D2 / 4096;
         unit->unk_168.vy = unit->unk_168.vy * unit->unk_1D2 / 4096;

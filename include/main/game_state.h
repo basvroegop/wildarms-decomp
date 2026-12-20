@@ -36,17 +36,19 @@ typedef struct unk8012D0B0_t unk8012D0B0_t;             // 13CAC.h
         } \
     }
 
-// A GTE view: a rotation, translation and scale and the matrix built from them (placeholder
-// names, R7). Main's is D_8012CD38 (13CAC), which it hands to func_80021644 (10770); the battle
-// records (btl_local.h: UnkObj_8008E14C, UnkPart_80078DB0, UnkModel_800789BC, UnkObj_800A17F0)
-// start with or carry one, and 13CAC's func_80026674..func_800267E4 work on any of them
+// A view (0x4C bytes; invented names, R7): a rotation, translation and scale, and the GTE matrix
+// built from them (RotMatrix, ScaleMatrix, TransMatrix: Gfx_SetView). The field's is D_8012CD38
+// (13CAC), which main hands to Gfx_SetView (10770) each frame; the battle records (btl_local.h:
+// UnkObj_8008E14C, UnkPart_80078DB0, UnkModel_800789BC, UnkObj_800A17F0) start with or carry one,
+// and 13CAC's Gfx_ResetView..Gfx_IsViewMoved work on any of them
 typedef struct {
-    s32     unk_0;                  // unk_4.vz in 24 steps, 0..23
-    SVECTOR unk_4;                  // rotation
-    VECTOR  unk_C;                  // translation
-    VECTOR  unk_1C;                 // scale
-    MATRIX  unk_2C;                 // built from the three
-} unk8012CD38_t;
+    s32     heading;                // rot.vz in 24 steps, 0..23 (4096 / 170; Gfx_SetView)
+    SVECTOR rot;                    // RotMatrix's angles
+    VECTOR  trans;                  // TransMatrix's offset; z is 0x200 at rest (Gfx_ResetView),
+                                    // and Gfx_SetView subtracts D_800D2EE8 from it
+    VECTOR  scale;                  // ScaleMatrix's factors, 0x1000 = 1.0
+    MATRIX  matrix;                 // built from the three
+} view_t;
 
 // one 8-byte tile of a layer's table (unk80120280_t.unk_24, from resource 202; placeholder names,
 // R7)
@@ -64,11 +66,11 @@ typedef struct {
    of halfwords only (D_80120340, game_state.h), never read as unk_0's word (placeholder names,
    R7) */
 /* What the unk_38 of a D_80120280 record points at: a flag word and the grid's points. A struct:
-   func_80026674 keeps its loop bound D_800D2D14 in a register across the store, which GCC does
+   Gfx_ResetView keeps its loop bound D_800D2D14 in a register across the store, which GCC does
    only for a member store. 0xB08 bytes: func_800272C4 steps D_801136C0 by that (placeholder
    names, R7) */
 typedef struct {
-    s32     unk_0;                  // set to 1 by func_80026674 and func_80026980; func_8002A0EC
+    s32     unk_0;                  // set to 1 by Gfx_ResetView and func_80026980; func_8002A0EC
                                     // projects the points once after it is set
     SVECTOR unk_4[352];             // the layer grid's points, a row after the other (as many as
                                     // the grid has; func_8002A0EC)
@@ -92,7 +94,7 @@ typedef struct {
 
 typedef struct {
     u32             unk_0;          // flags; func_8002A488 sets 0xC000
-    unk8012CD38_t   *unk_4;         // the view (func_80027654: D_8012CD38)
+    view_t   *unk_4;         // the view (func_80027654: D_8012CD38)
     s16             unk_8;          // from resource -7 (func_80027654)
     s16             unk_A;
     s32             unk_C;          // x, set from the view's place (func_80026EF0)
@@ -430,7 +432,7 @@ typedef struct {
     s16                 unk_F6;
     s16                 unk_F8;
     u8                  unk_FA[0x2];
-    unk8012CD38_t       unk_FC;     // a copy of the layer's view (func_800387CC)
+    view_t       unk_FC;     // a copy of the layer's view (func_800387CC)
     s16                 unk_148;
     unk801341E8Act_t    unk_14A;
     s16                 unk_14E;
@@ -592,8 +594,8 @@ typedef union {
 // placeholder names, R7). One object: func_8002B368 (13CAC) reaches its start from the address
 // of unk_1C, and func_8002775C clears it member by member
 typedef struct {
-    VECTOR  unk_0;          // moves the view each frame (func_8002B368: func_800267A8)
-    SVECTOR unk_10;         // turns the view each frame (func_80026770)
+    VECTOR  unk_0;          // moves the view each frame (func_8002B368: Gfx_MoveView)
+    SVECTOR unk_10;         // turns the view each frame (Gfx_TurnView)
     s8      *unk_18;        // the shake offsets (D_800C7620; func_8002298C)
     unkShake_t unk_1C;      // the x shake (func_80022D28)
     unkShake_t unk_20;      // the y shake
@@ -950,7 +952,7 @@ extern u8               D_800D2CAC[2];      // what func_80080B90 (6C9EC) copies
 extern s32              D_8012DA28[16];
 extern s32              D_8012DA68[16];
 
-// Three halfwords set by 33EE8's func_8004BD4C (owner open). One object: func_80026674 (13CAC)
+// Three halfwords set by 33EE8's func_8004BD4C (owner open). One object: Gfx_ResetView (13CAC)
 // does not move the load of [1] above its store, func_800313FC (1EEF4) steps all three against
 // a table of 6-byte records (D_800C75E8), and 1EEF4's handlers load [2] after their member
 // stores, as for an array element. func_800313FC moves each one step a frame towards its

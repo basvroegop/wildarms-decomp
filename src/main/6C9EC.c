@@ -1608,9 +1608,9 @@ void func_800805CC( UnkUnit_80071C48 *unit, s32 bit )
         }
         if ( bit == 0x19 ) {
             obj = &D_800D2C3C[unit->unk_1D0];
-            obj->unk_0.unk_1C.vx = obj->unk_0.unk_1C.vy = obj->unk_0.unk_1C.vz = unit->unk_1D2;
+            obj->unk_0.scale.vx = obj->unk_0.scale.vy = obj->unk_0.scale.vz = unit->unk_1D2;
             if ( func_800705D0( unit->unk_1D, 0x20 ) ) {
-                obj->unk_0.unk_1C.vy = unit->unk_1D2 / 2;
+                obj->unk_0.scale.vy = unit->unk_1D2 / 2;
             }
         }
     } else {
@@ -2063,7 +2063,7 @@ s32 func_80081074( UnkCtx_80071C48 *ctx, s32 mode )
         case 7:
             unit->unk_100 |= 0x200;
             if ( func_8006F734( unit ) ) {
-                func_80026770( &obj->unk_0, 0, 0x800, 0 );
+                Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
                 func_8006DCA0( ctx, unit->unk_1D0, 0, 4 );
             } else {
                 func_8006DCA0( ctx, unit->unk_1D0, 4, 4 );
@@ -2071,7 +2071,7 @@ s32 func_80081074( UnkCtx_80071C48 *ctx, s32 mode )
             break;
         case 9:
             if ( func_8006F734( unit ) ) {
-                func_80026770( &obj->unk_0, 0, 0x800, 0 );
+                Gfx_TurnView( &obj->unk_0, 0, 0x800, 0 );
             }
             break;
         case 11:

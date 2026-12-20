@@ -529,8 +529,8 @@ s32 func_8017D1D8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 move->unk_1C.vz = 0x32;
                 func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
                                &model->unk_4 );
-                model->unk_4.unk_4.vy = -move->unk_1C.vy + 0x400;
-                model->unk_4.unk_1C.vy = 0;
+                model->unk_4.rot.vy = -move->unk_1C.vy + 0x400;
+                model->unk_4.scale.vy = 0;
                 if ( rec->unk_6 >= 0 ) {
                     model->unk_2 = rec->unk_6;
                 } else {
@@ -558,8 +558,8 @@ s32 func_8017D1D8( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     move->unk_1C.vy -= 0x80;
                     func_8006CF9C( func_800A1918( move, move->unk_1C.vy, move->unk_1C.vz ),
                                    &model->unk_4 );
-                    model->unk_4.unk_4.vy = -move->unk_1C.vy + 0x400;
-                    model->unk_4.unk_1C.vy += 0x100;
+                    model->unk_4.rot.vy = -move->unk_1C.vy + 0x400;
+                    model->unk_4.scale.vy += 0x100;
                     if ( model->unk_6C[0] ) {
                         model->unk_6C[0] += move->unk_4;
                     }
@@ -708,8 +708,8 @@ void func_8017D984( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                     func_80078A7C( entry->unk_2, entry->unk_1 );
                     model->unk_1 |= 0x1;
                     func_8006CF9C( &entry->unk_4, &model->unk_4 );
-                    model->unk_4.unk_1C.vy = 0x1000;
-                    model->unk_4.unk_1C.vx = model->unk_4.unk_1C.vz = 0;
+                    model->unk_4.scale.vy = 0x1000;
+                    model->unk_4.scale.vx = model->unk_4.scale.vz = 0;
                     model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = entry->unk_4.unk_4;
                     model->unk_1 |= 0x8;
                 } else {
@@ -733,12 +733,12 @@ void func_8017D984( UnkCtx_80071C48 *ctx, UnkEffect_800877E8 *rec )
                 if ( func_800A1778( entry, &model, &obj ) ) {
                     move = &entry->unk_4;
                     if ( rec->unk_6 != 0 || move->unk_4 != 0 ) {
-                        model->unk_4.unk_4.vy += 0x40;
-                        model->unk_4.unk_1C.vx += 0x400;
-                        model->unk_4.unk_1C.vz += 0x400;
-                        if ( model->unk_4.unk_1C.vz >= rec->unk_8[0].unk_4.unk_8 << 6 ) {
-                            model->unk_4.unk_1C.vx = rec->unk_8[0].unk_4.unk_8 << 6;
-                            model->unk_4.unk_1C.vz = rec->unk_8[0].unk_4.unk_8 << 6;
+                        model->unk_4.rot.vy += 0x40;
+                        model->unk_4.scale.vx += 0x400;
+                        model->unk_4.scale.vz += 0x400;
+                        if ( model->unk_4.scale.vz >= rec->unk_8[0].unk_4.unk_8 << 6 ) {
+                            model->unk_4.scale.vx = rec->unk_8[0].unk_4.unk_8 << 6;
+                            model->unk_4.scale.vz = rec->unk_8[0].unk_4.unk_8 << 6;
                         }
                         func_8006CF9C( move, &model->unk_4 );
                         if ( move->unk_4 != 0 ) {

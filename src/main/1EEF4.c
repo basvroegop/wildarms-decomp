@@ -147,7 +147,7 @@ void func_8002FD50( u_long **ot, s32 buf )
         D_80011420.unk_28 = D_800D2D1C;
         D_80011420.unk_30 = D_800D2FC0;
         D_80011420.unk_68 = func_8002652C();
-        func_80021644( D_80133DD8.unk_410->unk_24->unk_4 );
+        Gfx_SetView( D_80133DD8.unk_410->unk_24->unk_4 );
         if ( D_8012D108.unk_4C != NULL ) {
             for ( rec = D_800D2D38, i = 0; i < 32; i++, rec++ ) {
                 if ( rec->unk_4 == 0 ) {
@@ -209,7 +209,7 @@ func_8002FFBC
 */
 s32 func_8002FFBC( s32 dir )
 {
-    return ( dir + D_80133DD8.unk_410->unk_24->unk_4->unk_0 ) % 24;
+    return ( dir + D_80133DD8.unk_410->unk_24->unk_4->heading ) % 24;
 }
 
 /*
@@ -954,8 +954,8 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
                         func_80030F18();
                         func_8004BB0C( 0x81 );
                         func_80026EF0( game->unk_410->unk_24 );
-                        func_80026674( &D_8012CD38 );
-                        func_80021644( &D_8012CD38 );
+                        Gfx_ResetView( &D_8012CD38 );
+                        Gfx_SetView( &D_8012CD38 );
                         func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 2, -12 );
                         func_80044F64();
                     } else if ( D_800D2D9C[2] == D_800C75E8[1][2]
@@ -996,13 +996,13 @@ s32 func_800313FC( unkGame_t *game, s32 v, s32 *p )
                         game->unk_440[pl->unk_14E].unk_2 = actor->unk_3C.unk_22;
                         func_8004BB0C( 1 );
                         func_80026EF0( game->unk_410->unk_24 );
-                        func_80026674( &D_8012CD38 );
-                        func_80021644( &D_8012CD38 );
+                        Gfx_ResetView( &D_8012CD38 );
+                        Gfx_SetView( &D_8012CD38 );
                         func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 2, -12 );
                     }
                 }
                 func_80022D28();
-                func_80026674( &D_8012CD38 );
+                Gfx_ResetView( &D_8012CD38 );
                 func_80026980( 60 );
             }
         }
@@ -3848,14 +3848,14 @@ void func_800387CC( u_long **ot, s32 buf )
     s32             draw;
     s32             y;
     // R36: declared, unused; EU (cdk) keeps the same 0x50 (make eucheck: mixed, EU's part)
-    unk8012CD38_t   view;
+    view_t   view;
 
     game = &D_80133DD8;
-    func_8002175C( &D_8012CD38 );
+    Gfx_SetViewOwnScale( &D_8012CD38 );
     D_800D2CE0 = ( D_800D2C50 & 0x60000104 ) == 0;
     func_800427B8();
     pl = game->unk_410;
-    func_80021644( &D_8012CD38 );
+    Gfx_SetView( &D_8012CD38 );
     if ( !( game->unk_408->unk_0.unk_0 & 1 ) ) {
         return;
     }
@@ -3890,14 +3890,14 @@ void func_800387CC( u_long **ot, s32 buf )
         y = game->unk_408->unk_0.unk_C >> 5;
         if ( game->unk_408->unk_0.unk_0 & 0x80 ) {
             pl->unk_FC = *pl->unk_24->unk_4;
-            pl->unk_FC.unk_1C.vx = game->unk_40C->unk_1A;
-            pl->unk_FC.unk_1C.vy = game->unk_40C->unk_1C;
+            pl->unk_FC.scale.vx = game->unk_40C->unk_1A;
+            pl->unk_FC.scale.vy = game->unk_40C->unk_1C;
             func_8002C0F8( &pl->unk_28, y, game->unk_40C->unk_18 ? 0x1FA : 0x1F8,
                            &pl->unk_FC );
         } else if ( game->unk_408->unk_0.unk_0 & 0x40 ) {
             pl->unk_FC = *pl->unk_24->unk_4;
-            pl->unk_FC.unk_1C.vx = game->unk_40C->unk_C.unk_4;
-            pl->unk_FC.unk_1C.vy = game->unk_40C->unk_C.unk_8;
+            pl->unk_FC.scale.vx = game->unk_40C->unk_C.unk_4;
+            pl->unk_FC.scale.vy = game->unk_40C->unk_C.unk_8;
             func_8002C0F8( &pl->unk_28, y, -1, &pl->unk_FC );
         } else {
             func_8002C0F8( &pl->unk_28, y, -1, pl->unk_24->unk_4 );

@@ -2206,7 +2206,7 @@ void func_8003DD70( u_long *ot, s32 buf )
     UnkActor_8003ADE8   *actor;
     unkActorBody_t      *body;
     unkActorAnim_t      *anim;
-    unk8012CD38_t       *view;
+    view_t       *view;
     unk8012D288_t       *win0;
     unk8012D288_t       *win1;
     u32                 flags;
@@ -2272,8 +2272,8 @@ void func_8003DD70( u_long *ot, s32 buf )
         y = body->unk_C >> 5;
         if ( ABS( actor->unk_8C ) == 8 ) {
             D_80117998 = *D_80133DD8.unk_410->unk_24->unk_4;
-            D_80117998.unk_1C.vx = actor->unk_86;
-            D_80117998.unk_1C.vy = actor->unk_88;
+            D_80117998.scale.vx = actor->unk_86;
+            D_80117998.scale.vy = actor->unk_88;
             func_8002C0F8( anim, y, actor->unk_84 ? 0x1FA : 0x1F8, &D_80117998 );
         } else {
             if ( flags & 0x40 ) {
@@ -2287,8 +2287,8 @@ void func_8003DD70( u_long *ot, s32 buf )
                 if ( actor->unk_80 < 0 ) {
                     actor->unk_80 = 0;
                 }
-                view->unk_1C.vx = actor->unk_7C;
-                view->unk_1C.vy = actor->unk_80;
+                view->scale.vx = actor->unk_7C;
+                view->scale.vy = actor->unk_80;
             } else {
                 view = NULL;
             }

@@ -181,7 +181,7 @@ extern u8               D_8010EB20[2][2][196];
 extern unk80120280Ref_t D_801136C0[2];      // the layers' grid points (unk80120280_t.unk_38)
 extern DVECTOR          D_800E05F0[2][353]; // their screen points (unk80120280_t.unk_3C)
 extern unk8010E7C0_t    D_8010E7C0[2];      // .bss: per frame buffer
-extern unk8012CD38_t    D_8012CD38;         // the view main hands to func_80021644 (10770)
+extern view_t    D_8012CD38;         // the view main hands to Gfx_SetView (10770)
 extern u16              *D_800D2EDC;        // .sbss common; 123A8 reaches it through $gp
 extern s16              D_800D2C70;         // .sbss commons: the layer grid's columns,
 extern s16              D_800D2C78;         // its rows - 1
@@ -207,12 +207,12 @@ s32  func_800258F4( void );         // reads the controllers; returns D_800D2EF0
                                    // falling off the end (main tests it)
 s32  func_80026520( void );
 void func_80026538( u_long *ot, s32 i );
-void func_80026674( unk8012CD38_t *view );
-void func_80026770( unk8012CD38_t *view, s32 x, s32 y, s32 z );
-void func_80026798( unk8012CD38_t *view );
-void func_800267A8( unk8012CD38_t *view, s32 x, s32 y, s32 z );
-void func_800267D0( unk8012CD38_t *view );
-s32  func_800267E4( unk8012CD38_t *view );
+void Gfx_ResetView( view_t *view );
+void Gfx_TurnView( view_t *view, s32 x, s32 y, s32 z );
+void Gfx_ResetViewTurn( view_t *view );
+void Gfx_MoveView( view_t *view, s32 x, s32 y, s32 z );
+void Gfx_ResetViewMove( view_t *view );
+s32  Gfx_IsViewMoved( view_t *view );
 void func_800268DC( s32 r, s32 g, s32 b );
 void func_80026838( s32 flags );
 void func_80026938( void );
@@ -243,11 +243,11 @@ void func_8002B6A4( unkActorAnim_t *rec );
 void func_8002B6B4( unkActorAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 );
 void func_8002B7AC( void );
 s32  func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
-                    unk8012CD38_t *view );
+                    view_t *view );
 s32  func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
-                    unk8012CD38_t *view );
-void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, unk8012CD38_t *view );
-s32  func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, unk8012CD38_t *view );    // 1 when
+                    view_t *view );
+void func_8002BE88( unkActorAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view );
+s32  func_8002C0F8( unkActorAnim_t *anim, s32 y, s32 id, view_t *view );    // 1 when
                                     // the countdown unk_1C runs out (with unk_18 0x8000), else 0
 void func_8002DAC4( void );
 void func_8002DB64( s32 mode );

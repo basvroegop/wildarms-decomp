@@ -298,7 +298,7 @@ D_8012CD38 (D_800D2744 counts a step of 8 frames); then func_80026980 rebuilds i
 */
 u32 func_80066800( u32 pad )
 {
-    unk8012CD38_t   *view;
+    view_t   *view;
     s32             moved;
 
     moved = 0;
@@ -337,15 +337,15 @@ u32 func_80066800( u32 pad )
         view = &D_8012CD38;
         if ( !( D_800D2C50 & 0x60000000 ) && ( D_800D2C4E & 0x22 ) && ( pad & 0x2000 ) ) {
             if ( pad & 0x4000000 ) {
-                func_80026674( view );
+                Gfx_ResetView( view );
                 moved = -1;
             }
-            if ( ( pad & 0x1 ) && view->unk_4.vx > -1024 ) {
-                func_80026770( view, -32, 0, 0 );
+            if ( ( pad & 0x1 ) && view->rot.vx > -1024 ) {
+                Gfx_TurnView( view, -32, 0, 0 );
                 moved = -1;
             }
-            if ( ( pad & 0x2 ) && view->unk_4.vx < 0 ) {
-                func_80026770( view, 32, 0, 0 );
+            if ( ( pad & 0x2 ) && view->rot.vx < 0 ) {
+                Gfx_TurnView( view, 32, 0, 0 );
                 moved = -1;
             }
             if ( D_800D2744 == 0 ) {
@@ -357,21 +357,21 @@ u32 func_80066800( u32 pad )
                 }
             }
             if ( pad & 0x100 ) {
-                func_800267A8( view, 0, 0, -8 );
+                Gfx_MoveView( view, 0, 0, -8 );
                 moved = -1;
             }
             if ( pad & 0x200 ) {
-                func_800267A8( view, 0, 0, 8 );
+                Gfx_MoveView( view, 0, 0, 8 );
                 moved = -1;
             }
         }
         if ( D_800D2744 > 0 ) {
-            func_80026770( view, 0, 0, 64 );
+            Gfx_TurnView( view, 0, 0, 64 );
             moved = -1;
             D_800D2744--;
         }
         if ( D_800D2744 < 0 ) {
-            func_80026770( view, 0, 0, -64 );
+            Gfx_TurnView( view, 0, 0, -64 );
             moved = -1;
             D_800D2744++;
         }
@@ -578,7 +578,7 @@ void func_800677E8( UnkCtx_80071C48 *ctx )
     file1 = func_8006760C( 0, 0x3F );
     ctx->unk_6E7C = &ctx->unk_6E2C;
     func_8006CE70( &ctx->unk_6E2C );
-    ctx->unk_6E7C->unk_1C.vx = ctx->unk_6E7C->unk_1C.vy = 0x1120;
+    ctx->unk_6E7C->scale.vx = ctx->unk_6E7C->scale.vy = 0x1120;
     hdr0 = (u16 *)file0;
     hdr1 = (u16 *)file1;
     ctx->unk_6E94 = hdr0[0];
@@ -2225,10 +2225,10 @@ void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
             for ( j = 0; j < group->unk_A; j++ ) {
                 unit = &group->unk_1C[group->unk_C[j]];
                 obj = &D_800D2C3C[unit->unk_1D0];
-                if ( obj->unk_0.unk_1C.vy != 0 ) {
+                if ( obj->unk_0.scale.vy != 0 ) {
                     count++;
                     box[1].pad += obj->unk_4C.vy
-                                  + ( obj->unk_0.unk_C.vy << 12 ) / obj->unk_0.unk_1C.vy;
+                                  + ( obj->unk_0.trans.vy << 12 ) / obj->unk_0.scale.vy;
                 }
             }
         }
@@ -2241,12 +2241,12 @@ void func_8006AC30( UnkCtx_80071C48 *ctx, u8 *list, u8 n, s32 kind )
             for ( j = 0; j < group->unk_A; j++ ) {
                 unit = &group->unk_1C[group->unk_C[j]];
                 obj = &D_800D2C3C[unit->unk_1D0];
-                if ( obj->unk_0.unk_1C.vy != 0 ) {
+                if ( obj->unk_0.scale.vy != 0 ) {
                     SetRotMatrix( &D_8012DBA8[unit->unk_1D0].unk_20 );
                     SetTransMatrix( &D_8012DBA8[unit->unk_1D0].unk_0 );
                     pos.vx = obj->unk_4C.vx;
-                    pos.vy = ( -obj->unk_0.unk_C.vy << 12 ) / obj->unk_0.unk_1C.vy
-                             + ( avg << 12 ) / obj->unk_0.unk_1C.vy;
+                    pos.vy = ( -obj->unk_0.trans.vy << 12 ) / obj->unk_0.scale.vy
+                             + ( avg << 12 ) / obj->unk_0.scale.vy;
                     pos.vz = obj->unk_4C.vz;
                     obj->unk_58 = RotTransPers( &pos, &obj->unk_54.sxy, &p, &flag );
                     if ( obj->unk_54.xy.vx < box[0].vx ) {

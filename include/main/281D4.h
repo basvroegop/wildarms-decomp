@@ -123,7 +123,7 @@ extern s32  D_800D2D1C;                 // actors in D_80120350
 // read only by this unit's C so far (owner open: .bss)
 extern UnkActor_8003ADE8 D_80120350[];
 extern unkActorAnim_t   D_80104610;         // set up by func_8003B964 (resource 602)
-extern unk8012CD38_t    D_80117998;         // the view an actor is drawn with (func_8003DD70)
+extern view_t    D_80117998;         // the view an actor is drawn with (func_8003DD70)
 
 //
 // 281D4.c
