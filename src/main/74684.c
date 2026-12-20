@@ -1040,7 +1040,7 @@ s32 func_80087520( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 0:
         unit->step++;
         // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
-        func_8007D660( 2, ctx->group, ctx->slot, 0, 0, 0, 0 );
+        func_8007D660( BTL_MSG_RUNS_AWAY, ctx->group, ctx->slot, 0, 0, 0, 0 );
         ctx->cam.handler[CAM_EYE] = CAMH_HOME;
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
         break;

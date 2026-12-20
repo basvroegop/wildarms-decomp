@@ -85,12 +85,12 @@ void func_8009D958( void )
 ================
 func_8009D960
 
-Btl_Chance with chance raised by D_800CA688 of party unit 0's unk_DE[8]
+Btl_Chance with chance raised by D_800CA688 of party unit 0's stats[STAT_LUCK]
 ================
 */
 s32 func_8009D960( btlCtx_t *ctx, s32 range, s32 chance )
 {
-    return Btl_Chance( range, chance + D_800CA688[ctx->party->unit[0].stats[8]] );
+    return Btl_Chance( range, chance + D_800CA688[ctx->party->unit[0].stats[STAT_LUCK]] );
 }
 
 /*
@@ -98,8 +98,8 @@ s32 func_8009D960( btlCtx_t *ctx, s32 range, s32 chance )
 func_8009D99C
 
 One try of list slot i for party unit 0: by the chance of Game_GetArmHit( i ) in 100 (always for
-unk_F9 1 or 4), Game_GetArmAttack( i ) * 10 plus 15 a level (unk_1C + 1), three times that for
-unk_F9 4, at most 0x7FFF; -1 when the try fails
+force 1 or 4), Game_GetArmAttack( i ) * 10 plus 15 a level (unk_1C + 1), three times that for
+force 4, at most 0x7FFF; -1 when the try fails
 ================
 */
 s32 func_8009D99C( btlCtx_t *ctx, btlUnit_t *target, s32 i )
@@ -109,9 +109,9 @@ s32 func_8009D99C( btlCtx_t *ctx, btlUnit_t *target, s32 i )
 
     unit = &ctx->party->unit[0];
     // RULE-EXCEPTION: R25, both undeclared: retail uses their s16 results unextended (97C70.h)
-    if ( Btl_Chance( 100, Game_GetArmHit( i ) ) || unit->unk_F9 == 1 || unit->unk_F9 == 4 ) {
-        value = Game_GetArmAttack( i ) * 10 + ( unit->unk_1C + 1 ) * 15;
-        if ( unit->unk_F9 == 4 ) {
+    if ( Btl_Chance( 100, Game_GetArmHit( i ) ) || unit->force == 1 || unit->force == 4 ) {
+        value = Game_GetArmAttack( i ) * 10 + ( unit->level + 1 ) * 15;
+        if ( unit->force == 4 ) {
             value *= 3;
         }
         if ( value > 0x7FFF ) {
@@ -127,7 +127,7 @@ s32 func_8009D99C( btlCtx_t *ctx, btlUnit_t *target, s32 i )
 ================
 func_8009DA64
 
-The target's unk_154: n tries of func_8009D99C on list slot i, less the target's unk_DE[5] (at
+The target's unk_154: n tries of func_8009D99C on list slot i, less the target's stats[STAT_DEFENCE] (at
 least 0); a failed try is kept, -1 with nothing done
 ================
 */
@@ -150,7 +150,7 @@ s32 func_8009DA64( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n )
         try++;
     }
     if ( total != 0 ) {
-        value = total - target->stats[5];
+        value = total - target->stats[STAT_DEFENCE];
         if ( value < 0 ) {
             value = 0;
         }
@@ -165,7 +165,7 @@ s32 func_8009DA64( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n )
 ================
 func_8009DB60
 
-The target's unk_154: n tries of func_8009D99C on list slot i, each less the target's unk_DE[5]
+The target's unk_154: n tries of func_8009D99C on list slot i, each less the target's stats[STAT_DEFENCE]
 and divided by 6; a failed try is kept, -1 with nothing done
 ================
 */
@@ -182,8 +182,8 @@ s32 func_8009DB60( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n )
         value = func_8009D99C( ctx, target, i );
         if ( value < 0 ) {
             target->unk_154 = value;
-        } else if ( value - target->stats[5] >= 0 ) {
-            total += ( value - target->stats[5] ) / 6;
+        } else if ( value - target->stats[STAT_DEFENCE] >= 0 ) {
+            total += ( value - target->stats[STAT_DEFENCE] ) / 6;
         }
         try++;
     }
@@ -390,24 +390,24 @@ void func_8009E15C( void )
 ================
 func_8009E164
 
-Btl_Chance with chance raised by D_800CA6B0 of party unit 1's unk_DE[8]
+Btl_Chance with chance raised by D_800CA6B0 of party unit 1's stats[STAT_LUCK]
 ================
 */
 s32 func_8009E164( btlCtx_t *ctx, s32 range, s32 chance )
 {
-    return Btl_Chance( range, chance + D_800CA6B0[ctx->party->unit[1].stats[8]] );
+    return Btl_Chance( range, chance + D_800CA6B0[ctx->party->unit[1].stats[STAT_LUCK]] );
 }
 
 /*
 ================
 func_8009E1A0
 
-percent of twice party unit 1's unk_DE[4] less target's unk_DE[5], 0 when that is negative
+percent of twice party unit 1's stats[STAT_ATTACK] less target's stats[STAT_DEFENCE], 0 when that is negative
 ================
 */
 s32 func_8009E1A0( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
 {
-    s32 value = ctx->party->unit[1].stats[4] * 2 - target->stats[5];
+    s32 value = ctx->party->unit[1].stats[STAT_ATTACK] * 2 - target->stats[STAT_DEFENCE];
 
     if ( value < 0 ) {
         return 0;
@@ -419,12 +419,12 @@ s32 func_8009E1A0( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
 ================
 func_8009E1F0
 
-percent of twice party unit 1's unk_DE[4]
+percent of twice party unit 1's stats[STAT_ATTACK]
 ================
 */
 s32 func_8009E1F0( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
 {
-    return ctx->party->unit[1].stats[4] * ( percent << 1 ) / 100;
+    return ctx->party->unit[1].stats[STAT_ATTACK] * ( percent << 1 ) / 100;
 }
 
 /*
@@ -560,7 +560,7 @@ s32 func_8009E614( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     if ( !( target->flags & 0x4000 ) && target->def->unk_80[3] != 0 ) {
         if ( Btl_Chance( 100, target->def->unk_80[3] )
              && !Game_ChangeItem( target->def->unk_80[2], 1 ) ) {
-            func_8007D660( 13, 0, target->def->unk_80[2], 0, 0, 0 );
+            func_8007D660( BTL_MSG_ITEM, 0, target->def->unk_80[2], 0, 0, 0 );
             target->flags |= 0x4000;
         } else {
             func_8007D660( 0x3F, 0, target->def->unk_80[2], 0, 0, 0 );
@@ -602,7 +602,7 @@ s32 func_8009E754( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
 func_8009E814
 
 At id's fastDrawDefs chance, sets the target's state bit 9 (its unk_154 its unk_C), unless its
-unk_8 has flag 0x8000 or it has bit 0xB of unk_F5 or state bit 0x1E; -1 otherwise
+unk_8 has flag 0x8000 or it has bit 0xB of abilities or state bit 0x1E; -1 otherwise
 ================
 */
 s32 func_8009E814( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -611,7 +611,7 @@ s32 func_8009E814( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
     fastDrawDef_t   *entry = &fastDrawDefs[id];
 
     if ( !( target->def->unk_88 & 0x8000 ) && func_8009E164( ctx, 100, entry->chance )
-         && !Btl_TestBit( target->unk_F5, 0xB ) && !Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) ) {
+         && !Btl_TestBit( target->abilities, 0xB ) && !Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) ) {
         Btl_SetBit( target, target->stateBits, UST_DOWN );
         target->unk_154 = target->hp;
     } else {
@@ -829,7 +829,7 @@ s32 func_8009EF1C( s32 id )
 func_8009EF48
 
 At id's enemySkillDefs chance, sets state bit of the unit of group and slot (bit 9 not on one with
-state bit 0x1E or bit 0xB of unk_F5), with its count and side effects for bits 3, 4 and 8;
+state bit 0x1E or bit 0xB of abilities), with its count and side effects for bits 3, 4 and 8;
 returns whether the bit is set
 ================
 */
@@ -840,7 +840,7 @@ s32 func_8009EF48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
     btlUnit_t           *target = &ctx->groups.group[group].unit[slot];
 
     if ( bit == 9
-         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->unk_F5, 0xB ) ) ) {
+         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->abilities, 0xB ) ) ) {
         return 0;
     }
     if ( Btl_Chance( 100, entry->unk_5 ) && !Btl_ResistsState( target, bit ) ) {
@@ -879,8 +879,8 @@ s32 func_8009EF48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
 ================
 func_8009F188
 
-The target's unk_154: id's enemySkillDefs percentage of Btl_Vary on twice unit's unk_DE[4] less
-the target's unk_DE[5]
+The target's unk_154: id's enemySkillDefs percentage of Btl_Vary on twice unit's stats[STAT_ATTACK] less
+the target's stats[STAT_DEFENCE]
 ================
 */
 s32 func_8009F188( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -888,7 +888,7 @@ s32 func_8009F188( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 value;
 
-    value = Btl_Vary( unit->stats[4] * 2 - target->stats[5], 10, 0 );
+    value = Btl_Vary( unit->stats[STAT_ATTACK] * 2 - target->stats[STAT_DEFENCE], 10, 0 );
     return target->unk_154 = value * Btl_GetEnemySkillDef( id )->unk_0 / 100;
 }
 
@@ -896,7 +896,7 @@ s32 func_8009F188( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_8009F244
 
-The target's unk_154: id's enemySkillDefs percentage of Btl_Vary on twice unit's unk_DE[4]
+The target's unk_154: id's enemySkillDefs percentage of Btl_Vary on twice unit's stats[STAT_ATTACK]
 ================
 */
 s32 func_8009F244( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -904,7 +904,7 @@ s32 func_8009F244( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 value;
 
-    value = Btl_Vary( unit->stats[4] * 2, 10, 0 );
+    value = Btl_Vary( unit->stats[STAT_ATTACK] * 2, 10, 0 );
     return target->unk_154 = value * Btl_GetEnemySkillDef( id )->unk_0 / 100;
 }
 
@@ -927,16 +927,16 @@ s32 func_8009F2F8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_8009F398
 
-The target's unk_154: Btl_Vary on unit's unk_DE[2] times id's enemySkillDefs value, less the
-target's unk_DE[6]
+The target's unk_154: Btl_Vary on unit's stats[STAT_SORCERY] times id's enemySkillDefs value, less the
+target's stats[STAT_RESISTANCE]
 ================
 */
 s32 func_8009F398( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
-    return target->unk_154 = Btl_Vary( unit->stats[2] * Btl_GetEnemySkillDef( id )->unk_0
-                                            - target->stats[6], 10, 0 );
+    return target->unk_154 = Btl_Vary( unit->stats[STAT_SORCERY] * Btl_GetEnemySkillDef( id )->unk_0
+                                            - target->stats[STAT_RESISTANCE], 10, 0 );
 }
 
 /*
@@ -1253,7 +1253,7 @@ s32 func_8009FC08( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_8009FC98
 
-Lowers the target's unk_14 by id's enemySkillDefs percentage of unit's unk_DE[4] (to 0 at most) and
+Lowers the target's unk_14 by id's enemySkillDefs percentage of unit's stats[STAT_ATTACK] (to 0 at most) and
 shows the change
 ================
 */
@@ -1262,7 +1262,7 @@ s32 func_8009FC98( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 old = target->mp;
 
-    target->mp = old - unit->stats[4] * enemySkillDefs[id].unk_0 / 100;
+    target->mp = old - unit->stats[STAT_ATTACK] * enemySkillDefs[id].unk_0 / 100;
     if ( target->mp < 0 ) {
         target->mp = 0;
     }
@@ -1695,7 +1695,7 @@ s32 func_800A0D48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
 
     if ( bit == 9
-         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->unk_F5, 0xB ) ) ) {
+         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->abilities, 0xB ) ) ) {
         return 0;
     }
     if ( Btl_Chance( 100, entry->chance ) && !Btl_ResistsState( target, bit ) ) {
@@ -1708,7 +1708,7 @@ s32 func_800A0D48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
 ================
 func_800A0E40
 
-The target's unk_154: Btl_Vary on unit's unk_DE[2] times id's guardianDefs value, at most 9999
+The target's unk_154: Btl_Vary on unit's stats[STAT_SORCERY] times id's guardianDefs value, at most 9999
 ================
 */
 s32 func_800A0E40( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1716,7 +1716,7 @@ s32 func_800A0E40( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 value;
 
-    value = Btl_Vary( unit->stats[2] * Btl_GetGuardianDef( id )->power, 10, 0 );
+    value = Btl_Vary( unit->stats[STAT_SORCERY] * Btl_GetGuardianDef( id )->power, 10, 0 );
     if ( value >= 10000 ) {
         value = 9999;
     }
@@ -1779,7 +1779,7 @@ s32 func_800A0F88( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_800A10E8
 
-Heals the target by id's guardianDefs amount times unit's unk_DE[2] (nothing with state bit 9,
+Heals the target by id's guardianDefs amount times unit's stats[STAT_SORCERY] (nothing with state bit 9,
 which ids from 21 clear first) and sets its state bit 0x1F with a count of -3
 ================
 */
@@ -1795,7 +1795,7 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( id >= 21 ) {
         Btl_ClearBit( target, target->stateBits, UST_DOWN );
     }
-    heal = entry->power * unit->stats[2];
+    heal = entry->power * unit->stats[STAT_SORCERY];
     if ( Btl_TestBit( target->stateBits, UST_DOWN ) ) {
         heal = 0;
     }
@@ -1820,7 +1820,7 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_800A1264
 
-Heals the target by id's guardianDefs amount times unit's unk_DE[2]; ids from 21 first give every
+Heals the target by id's guardianDefs amount times unit's stats[STAT_SORCERY]; ids from 21 first give every
 unit of the groups in use the share Btl_Vary takes of that amount (at most 9999), and heal
 by their sum over partySize instead. Units whose record has flag 0x10 in unk_87 take state bit
 9 instead. Nothing with state bit 9 or 1
@@ -1851,7 +1851,7 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
                     target->unk_154 = target->hp;
                     Btl_SetBit( target, target->stateBits, UST_DOWN );
                 } else {
-                    value = unit->stats[2] * entry->power;
+                    value = unit->stats[STAT_SORCERY] * entry->power;
                     if ( value >= 10000 ) {
                         value = 9999;
                     }
@@ -1862,7 +1862,7 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         }
     }
     if ( id < 21 ) {
-        heal = entry->power * unit->stats[2];
+        heal = entry->power * unit->stats[STAT_SORCERY];
     } else {
         heal = sum / partySize;
     }

@@ -676,7 +676,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   dot-vorm; cdef07 `func_8017F510` (1 woord) en tweeling cdef10 `func_8017F028`; cdef06 `func_8017D4F0` en tweelingen
   (spill-muur, geen B3).
 - **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
-  `func_80073934` matched. R4 vangt nu ook `((T *)&x)[i]`.
+  `Btl_StateLoadMonsters` (was `func_80073934`) matched. R4 vangt nu ook `((T *)&x)[i]`.
 - **Header-lane ronde 17 (2026-12-07):** de verzoeken uit ut0 (lanes 26, 27, 29, 32) zijn verwerkt: `D_80019978[3]` staat
   in `game_tables.h`, `D_800D2C5E` in `10770.h` (rest_sbss-common; 10770 leest hem absoluut), `D_800DFF28[2]` in `8CCB8.h`
   (rest_bss, direct na 41554's glyphschaduw `D_800DFE98`, die `D_800D2F82 * 9` = 0x90 bytes is; main heeft geen gebruiker).
@@ -1001,8 +1001,8 @@ Open:
     locals (`n`, `i`, `id`). Elke uitzondering blijft bewijs uit de bytes nodig hebben.
 11. ~~`827E4` meerdere bronbestanden~~: gesplitst (2026-12-03): `827E4` | `83188` (0x80093DA8); `858BC` begint nu op
     0x8009648C (`D_800CA518` noemt `func_8009648C` als open-handler).
-12. **Tabel `D_800C8FD0`** (battle-state-handlers) staat in de `.data` van `6491C`, maar noemt `func_80073150`
-    (`5BA18`) en alle 20 functies van `62670`. Waarschijnlijk hoort hij bij `62670`, en is `func_80073150` daar de
+12. **Tabel `D_800C8FD0`** (battle-state-handlers) staat in de `.data` van `6491C`, maar noemt `Btl_StateStart` (was `func_80073150`)
+    (`5BA18`) en alle 20 functies van `62670`. Waarschijnlijk hoort hij bij `62670`, en is `Btl_StateStart` (was `func_80073150`) daar de
     eerste functie.
 13. ~~Niet-additieve typewijzigingen~~: klaar (`unk_110[2]`, party als struct van 12 bytes, `unk_408`).
 14. ~~Sibling binaries~~: EU en JP verzameld (2026-12-02), geen symbolen; EU is een cdk-build (Cygnus 2.7.2-970404) van dezelfde

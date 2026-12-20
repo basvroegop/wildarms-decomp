@@ -622,7 +622,7 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
     }
 
-    if ( func_80071C48( ctx, &group, &slot, 0 )->def->unk_58 >= unit->chr->level + 5 ) {
+    if ( func_80071C48( ctx, &group, &slot, 0 )->def->level >= unit->chr->level + 5 ) {
         func_8009CA04( ctx, unit, arg2, arg3, 1 );
     } else {
         if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {

@@ -7,8 +7,8 @@
 #include "main/btl_local.h"
 
 // this unit's .data (still asm): the battle state handlers, by ctx->state (62670's, and 5BA18's
-// func_80073150 first)
-extern s32 (*btlStateHandlers[21])( btlCtx_t *ctx );
+// Btl_StateStart first)
+extern s32 (*btlStateHandlers[BTL_STATE_COUNT])( btlCtx_t *ctx );  // by BTL_STATE_*
 
 // the bodies of the TMD packets Btl_DrawTmd draws, after their header word
 // (UnkTmdHdr_8006C864); the member names are those of the PsyQ libgs TMD_P_TNF3 and TMD_P_NF3

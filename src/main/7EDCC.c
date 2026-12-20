@@ -159,7 +159,7 @@ s32 func_8008FCA4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_8008FCF8
 
 Command handler: runs the D_800C9FCC handler of the command, for all targets when the unit is
-character 2 with unk_F9 set
+character 2 with force set
 ================
 */
 s32 func_8008FCF8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -167,7 +167,7 @@ s32 func_8008FCF8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         Snd_Play( 0x180000 );
     }
-    if ( unit->unk_F9 == 1 && unit->slot == 2 ) {
+    if ( unit->force == 1 && unit->slot == 2 ) {
         return D_800C9FCC[unit->cmd->action]( ctx, unit, obj, 1 );
     }
     return D_800C9FCC[unit->cmd->action]( ctx, unit, obj, 0 );
@@ -746,7 +746,7 @@ void func_80090C0C( s32 pad )
                                        || menuHelp->shown == 0,
                                    24, 190, 272, 32, PANELF_INSTANT );
                 } else if ( menuRing->icon == 4 && noRun ) {
-                    Menu_OpenHelp( btlMessages[noRun == 1 ? 28 : 6], 1, 24, 190, 272, 32,
+                    Menu_OpenHelp( btlMessages[noRun == 1 ? BTL_MSG_NO_RUN : BTL_MSG_CANT_RUN], 1, 24, 190, 272, 32,
                                    PANELF_INSTANT );
                 } else {
                     Menu_CloseHelp();
@@ -836,7 +836,7 @@ void func_80090C0C( s32 pad )
         if ( i != menuRing->icon ) {
             menuRing->blink = 0;
         }
-        if ( menuRing->icon == 6 && ctx->party->unit[id].unk_FB ) {
+        if ( menuRing->icon == 6 && ctx->party->unit[id].forceCost ) {
             menuHelp->shown = 0;
         }
         menuRing->blink = ( menuRing->blink + D_800D300C ) & 0x1F;
@@ -894,7 +894,7 @@ void func_80090C0C( s32 pad )
                 win = &battleMenuWindows[7];
                 win->flags = WINF_SHOWN | WINF_FOCUS;
                 win->dispatch( WINMSG_OPEN, win );
-            } else if ( menuRing->icon == 6 && ctx->party->unit[id].unk_FB ) {
+            } else if ( menuRing->icon == 6 && ctx->party->unit[id].forceCost ) {
                 Snd_Play( 3 );
                 break;
             } else {
@@ -928,7 +928,7 @@ void func_80090C0C( s32 pad )
         }
         if ( pad & 0x80000 ) {
             Menu_CloseHelp();
-            if ( ctx->party->unit[id].unk_FB && D_800D2F08 != 2 ) {
+            if ( ctx->party->unit[id].forceCost && D_800D2F08 != 2 ) {
                 func_8006DE08( win, 4, partyList.ids[menuState->slot] );
                 func_8006DEA4( win, 4, partyList.ids[menuState->slot] );
                 D_800D2F08 = 0;
@@ -978,7 +978,7 @@ void func_80090C0C( s32 pad )
                 Menu_OpenHelp( btlCmdCaptions[D_8012F390[menuRing->icon].help],
                                menuState->icon != menuRing->icon || menuHelp->shown == 0,
                                24, 190, 272, 32, PANELF_INSTANT );
-            } else if ( menuRing->icon == 6 && ctx->party->unit[id].unk_FB ) {
+            } else if ( menuRing->icon == 6 && ctx->party->unit[id].forceCost ) {
                 Menu_OpenHelp( D_8001D5F4, 1, 24, 190, 272, 32, PANELF_INSTANT );
             } else {
                 Menu_CloseHelp();
@@ -1236,7 +1236,7 @@ s32 func_80092A38( menuWindow_t *win )
             result = WINR_ACTION | WINR_EXIT;
             switch ( win->menu ) {
             case 10:
-                if ( id == 2 && ctx->party->unit[2].unk_F9 == 4 && !( win->flags & 0x1000 ) ) {
+                if ( id == 2 && ctx->party->unit[2].force == 4 && !( win->flags & 0x1000 ) ) {
                     result = WINR_OPEN | 0x1200 | 3;
                     func_8007EFE8( win, D_800D2AF8, D_800D2B00, menuState->slot, 1 );
                 } else {

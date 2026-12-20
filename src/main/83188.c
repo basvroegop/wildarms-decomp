@@ -402,7 +402,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         p = D_800DD370[buf];
         func_800808E0( &ctx->party->unit[id], 5 );
         i = ctx->party->unit[id].gauge;
-        level = i - ctx->party->unit[id].unk_FB;
+        level = i - ctx->party->unit[id].forceCost;
         if ( level < 0 ) {
             level = i;
         }
@@ -426,7 +426,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
             addPrim( ot, p );
         }
         Menu_DrawSprt( rx + 40, ry + 40, 128, 12, 0, 176, 976, 257 );
-        level = ctx->party->unit[id].unk_FA;
+        level = ctx->party->unit[id].forceLevel;
         for ( i = 0; i < level; i++ ) {
             Menu_DrawSprt( rx + ( 40 + i * 32 ), ry + 52, 32, 8, 128, 176, 992, 268 );
         }
@@ -507,7 +507,7 @@ itemDef_t *Menu_GetItemDef( s32 id )
 func_800950E4
 
 Tests a flag of entry id: bit 0 of the pair chosen by D_800D2C50 bit 30, from unk_1C when the
-current character is character 2 with unk_F9 set, else from unk_2
+current character is character 2 with force set, else from unk_2
 ================
 */
 s32 func_800950E4( s32 id )
@@ -516,7 +516,7 @@ s32 func_800950E4( s32 id )
     u32 flags;
 
     ctx = btlCtx;
-    if ( partyList.ids[menuState->slot] == 2 && ctx->party->unit[2].unk_F9 == 1 ) {
+    if ( partyList.ids[menuState->slot] == 2 && ctx->party->unit[2].force == 1 ) {
         flags = Menu_GetItemDef( id )->unk_1C.half >> 9;
         return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
     } else {
@@ -529,7 +529,7 @@ s32 func_800950E4( s32 id )
 ================
 func_800951A8
 
-A 5-bit field of entry id: from unk_1C when the current character is character 2 with unk_F9
+A 5-bit field of entry id: from unk_1C when the current character is character 2 with force
 set, else from unk_2
 ================
 */
@@ -538,7 +538,7 @@ s32 func_800951A8( s32 id )
     btlCtx_t *ctx;
 
     ctx = btlCtx;
-    if ( partyList.ids[menuState->slot] == 2 && ctx->party->unit[2].unk_F9 == 1 ) {
+    if ( partyList.ids[menuState->slot] == 2 && ctx->party->unit[2].force == 1 ) {
         return Menu_GetItemDef( id )->unk_1C.half >> 11;
     }
     return ( Menu_GetItemDef( id )->unk_2.half >> 3 ) & 0x1F;
@@ -626,7 +626,7 @@ s32 func_800952EC( menuWindow_t *win )
             break;
         case 2:
             result = WINR_CLOSE_STACK;
-            if ( id == 2 && ctx->party->unit[2].unk_F9 == 1 ) {
+            if ( id == 2 && ctx->party->unit[2].force == 1 ) {
                 result = WINR_CLOSE;
             }
             break;
@@ -933,7 +933,7 @@ s32 func_80095BF4( menuWindow_t *win )
                         result |= 0x800;
                     }
                     win->panel.rect.x = 640;
-                } else if ( id == 2 && ctx->party->unit[2].unk_F9 == 4 ) {
+                } else if ( id == 2 && ctx->party->unit[2].force == 4 ) {
                     win->mode = 201;
                     win->flags |= 0x1000;
                     win->cursor[1] = win->cursor[0];

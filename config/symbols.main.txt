@@ -1492,6 +1492,8 @@ fldMap = 0x8012D108;
 currentArea = 0x800D2630;
 nextArea = 0x800D2634;
 areaGlow = 0x800D2638;
+// 62670, 5BA18, 7762C (lane 115): the battle logic
+// @@L115G
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -2066,6 +2068,31 @@ Fld_UpdateArea = 0x8004CEF8; // type:func
 Fld_GetArea = 0x8004CF6C; // type:func
 Fld_PlaceParty = 0x8004CF78; // type:func
 Fld_EnterLeaderRect = 0x8004D000; // type:func
+// 62670, 5BA18, 7762C (lane 115): the battle state handlers, turn order, commands, hits and damage,
+// the effect system
+Btl_StateStart = 0x80073150; // type:func
+Btl_StateLoadParty = 0x80073290; // type:func
+Btl_StatePartyEnter = 0x800735B4; // type:func
+Btl_StateCameraHome = 0x80073878; // type:func
+Btl_StateLoadMonsters = 0x80073934; // type:func
+Btl_StateMonstersAppear = 0x80073C2C; // type:func
+Btl_StateEncounter = 0x80073ED4; // type:func
+Btl_StateInput = 0x80073FB4; // type:func
+Btl_StateRunFailed = 0x80074178; // type:func
+Btl_StateRun = 0x80074360; // type:func
+Btl_StateEnd = 0x800745E4; // type:func
+Btl_StateTurn = 0x80074674; // type:func
+Btl_StateNextUnit = 0x80074728; // type:func
+Btl_StatePartyAct = 0x80074780; // type:func
+Btl_StateMonsterAct = 0x800748D0; // type:func
+Btl_StateActed = 0x800749F4; // type:func
+Btl_StateTurnEnd = 0x80074C7C; // type:func
+Btl_StateWonNoExp = 0x80074D44; // type:func
+Btl_StateVictory = 0x80074DA8; // type:func
+Btl_StateRewards = 0x80074F0C; // type:func
+Btl_StateEventEnd = 0x80075358; // type:func
+Btl_StateWaitButtons = 0x800754FC; // type:func
+// @@L115F
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

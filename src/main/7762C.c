@@ -2024,7 +2024,7 @@ s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                         target = &ctx->groups.group[group].unit[slot];
                         if ( D_80104458[n].unk_4 == NULL && target->hp != 0
                              && !Btl_TestBit( target->stateBits, UST_SUCTION )
-                             && !Btl_TestBit( target->unk_F5, 14 ) && actAll != NULL ) {
+                             && !Btl_TestBit( target->abilities, 14 ) && actAll != NULL ) {
                             actAll( ctx, unit, target );
                         }
                     }
@@ -2032,7 +2032,7 @@ s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             } else {
                 target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
                 if ( D_80104458[0].unk_4 == NULL && !Btl_TestBit( target->stateBits, UST_SUCTION )
-                     && !Btl_TestBit( target->unk_F5, 14 ) && actAll != NULL ) {
+                     && !Btl_TestBit( target->abilities, 14 ) && actAll != NULL ) {
                     actAll( ctx, unit, target );
                 }
             }

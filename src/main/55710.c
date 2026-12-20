@@ -986,7 +986,7 @@ s32 Btl_InitParty( btlCtx_t *ctx )
         unit->slot = i;
         unit->group = GROUP_PARTY;
         unit->def = NULL;
-        unit->unk_1C = unit->chr->level;
+        unit->level = unit->chr->level;
         func_800700E4( unit );
         func_80070160( unit );
         func_800701DC( unit, 0 );
@@ -1087,7 +1087,7 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             unit->group = g;
             unit->chr = NULL;
             unit->def = &rec->unk_0;
-            unit->unk_1C = rec->unk_0.unk_58;
+            unit->level = rec->unk_0.level;
             slot = &rec->unk_8C[n];
             func_800700E4( unit );
             func_80070160( unit );
@@ -1350,7 +1350,7 @@ void Btl_Start( s32 arg0 )
     Btl_ResetCamera( ctx );
     Btl_InitLight( ctx );
     func_800680DC( ctx );
-    // RULE-EXCEPTION: R25, as in 62670's func_80073FB4: func_800995D8 is an empty void (void) in
+    // RULE-EXCEPTION: R25, as in 62670's Btl_StateInput: func_800995D8 is an empty void (void) in
     // 858BC, but retail passes (ctx, 0); its prototype is open, so the call has none
     func_800995D8( ctx, 0 );
     D_800D2CAA = 0;

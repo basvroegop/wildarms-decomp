@@ -26,7 +26,7 @@ s32 D_800D2AA8;
 func_80081ED4
 
 For an entry id with unk_D set: 1 when unit slot of group has bit 17 of unk_1D or bit 14 of
-unk_F5 set
+abilities set
 ================
 */
 s32 func_80081ED4( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
@@ -37,7 +37,7 @@ s32 func_80081ED4( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
     ret = 0;
     if ( spellDefs[id].unk_D ) {
         unit = &ctx->groups.group[group].unit[slot];
-        if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->unk_F5, 14 ) ) {
+        if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->abilities, 14 ) ) {
             ret = 1;
         }
         return ret;
@@ -145,7 +145,7 @@ func_8008225C
 
 An attack or a counter. Step 0 turns the unit to its target (func_8006F900 into a move of its
 own; for kind 1 with state bit 4, at 75 in 100 the target is picked again, flag 0x2) and sets
-the move up. Step 1 takes the unit's kind D_800D2AA0 from D_800C9558 (by ctx's unit and unk_F9)
+the move up. Step 1 takes the unit's kind D_800D2AA0 from D_800C9558 (by ctx's unit and force)
 and with one starts it: func_80071864, func_8007D660 effect 0x2A, func_8007D11C and by its size
 the sound and func_8006DCA0. Step 2 waits for the animation, then runs the overlay's hit on
 every target of the command (func_8017C000 for kind 1, else func_8017C0B4), func_80078E6C for
@@ -183,15 +183,15 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 1:
         next = 4;
-        if ( !( unit->flags & 0x4 ) && unit->unk_F9 != 0 && unit->unk_FB != 0 ) {
-            D_800D2AA0 = D_800C9558[ctx->slot][unit->unk_F9 - 1];
+        if ( !( unit->flags & 0x4 ) && unit->force != 0 && unit->forceCost != 0 ) {
+            D_800D2AA0 = D_800C9558[ctx->slot][unit->force - 1];
             if ( D_800D2AA0 != 0 ) {
                 battleMenuRingSound = -1;
                 if ( D_800D2AA0 > 0 ) {
-                    func_80071864( (s32)ctx, ctx->slot, unit->unk_F9 - 1, 0 );
+                    func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 0 );
                 }
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-                func_8007D660( 0x2A, 0, ctx->slot, unit->unk_F9 - 1, 0, 0 );
+                func_8007D660( 0x2A, 0, ctx->slot, unit->force - 1, 0, 0 );
                 func_8007D11C( ctx, unit );
                 switch ( abs( D_800D2AA0 ) ) {
                 case 1:
@@ -216,12 +216,12 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 2:
         if ( D_800D2AA0 > 0 ) {
-            func_80071864( (s32)ctx, ctx->slot, unit->unk_F9 - 1, 1 );
+            func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 1 );
         }
         if ( D_80104C88.unk_0 == 0 && ( obj->anim.flags & 0x1 ) ) {
             unit->step++;
             if ( D_800D2AA0 > 0 ) {
-                func_80071864( (s32)ctx, ctx->slot, unit->unk_F9 - 1, 2 );
+                func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 2 );
             }
             func_8007C504( ctx, unit );
             Snd_Play( 0x180000 );
@@ -453,7 +453,7 @@ s32 func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     s32 flag;
 
     if ( !( unit->flags & 0x10 ) ) {
-        if ( ( ctx->slot == 1 && unit->unk_F9 == 3 )
+        if ( ( ctx->slot == 1 && unit->force == 3 )
              || ( ctx->slot != 0 && Btl_TestBit( ctx->party->unit[0].stateBits, 43 ) )
              || Btl_TestBit( unit->stateBits, UST_HIDE ) ) {
             flag = 1;
@@ -509,7 +509,7 @@ func_80083078
 A unit's turn under state 0x28 (a handler of the unit table). Step 0: the unit's target is
 ctx->groups.group[unk_12C].unit[unk_12E]; when the target's command is none (0xFF) and the unit
 has state 0x28, the state's value unk_5C[0x28] drops by Btl_Vary of twice the target's stat
-unk_DE[4] (10 percent); at 0 the state goes and func_800A33B0 runs for the unit alone, else
+stats[STAT_ATTACK] (10 percent); at 0 the state goes and func_800A33B0 runs for the unit alone, else
 against the target; then the unit's next handler is 0x15. Otherwise, with flag 0x100 or a none
 command of the target with unk_6 set, an idle unit (unk_0 0) and state 0x2B, the model plays
 (func_8006DCA0); with the target's command none the unit's effects follow (func_800A2D5C,
@@ -530,7 +530,7 @@ s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         target = &ctx->groups.group[unit->unk_12C].unit[unit->unk_12E];
         if ( target->cmd->kind == 0xFF && Btl_TestBit( unit->stateBits, UST_DUMMY_DOLL ) ) {
-            unit->stateValues[UST_DUMMY_DOLL] -= Btl_Vary( target->stats[4] * 2, 10, 0 );
+            unit->stateValues[UST_DUMMY_DOLL] -= Btl_Vary( target->stats[STAT_ATTACK] * 2, 10, 0 );
             if ( unit->stateValues[UST_DUMMY_DOLL] > 0 ) {
                 func_800A33B0( ctx, target, unit );
             } else {
@@ -721,7 +721,7 @@ s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_80083874
 
 Step 0, unless func_8007DAF4: with state bit 26 the bit and bit 9 go and the unit heals by three
-times its stat unk_DE[1] (func_8007DDBC kind 5), one step further; with bit 15 of unk_F5 the
+times its stat stats[STAT_VITALITY] (func_8007DDBC kind 5), one step further; with bit 15 of abilities the
 same, plus func_8007D660 effect 0x3D for the unit's entry unk_24[1], which is used up; else the
 unit steps back (bit 43: func_8006D880, Btl_SetMovePos and bits 43, 44) and func_8006DCA0,
 func_80079BF8 run. Steps 1 and 2 wait for the animation and D_80104C88, then end the command
@@ -739,15 +739,15 @@ s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( Btl_TestBit( unit->stateBits, UST_LIFE_GUARD ) ) {
             Btl_ClearBit( unit, unit->stateBits, UST_LIFE_GUARD );
             Btl_ClearBit( unit, unit->stateBits, UST_DOWN );
-            unit->unk_154 = unit->stats[1] * 3;
+            unit->unk_154 = unit->stats[STAT_VITALITY] * 3;
             unit->hp = ( unit->maxHp < unit->unk_154 ) ? unit->maxHp : unit->unk_154;
             func_8007012C( unit );
             func_8007DDBC( 5, ctx->group, ctx->slot );
             unit->step++;
-        } else if ( Btl_TestBit( unit->unk_F5, 15 ) ) {
-            Btl_ClearBit( unit, unit->unk_F5, 15 );
+        } else if ( Btl_TestBit( unit->abilities, 15 ) ) {
+            Btl_ClearBit( unit, unit->abilities, 15 );
             Btl_ClearBit( unit, unit->stateBits, UST_DOWN );
-            unit->unk_154 = unit->stats[1] * 3;
+            unit->unk_154 = unit->stats[STAT_VITALITY] * 3;
             unit->hp = ( unit->maxHp < unit->unk_154 ) ? unit->maxHp : unit->unk_154;
             func_8007012C( unit );
             func_8007DDBC( 5, ctx->group, ctx->slot );
@@ -956,7 +956,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         switch ( unit->step ) {
         case 0:
             unit->step++;
-            if ( unit->unk_F9 == 1 ) {
+            if ( unit->force == 1 ) {
                 battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 0 );
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 2 );
@@ -985,7 +985,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 2:
             if ( btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
                 btlEffectsLeft = 0;
-                if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
+                if ( unit->force != 1 || unit->slot != 2 ) {
                     id = Btl_TestBit( unit->stateBits, 41 ) ? 0x36 : unit->cmd->action;
                     cost = spellDefs[id].cost;
                     if ( gameState.chars[CHAR_CECILIA].mp - cost < 0 ) {
@@ -1091,7 +1091,7 @@ s32 func_8008457C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_800846F4
 
 Step 0: the unit moves back to its place (unk_194), func_8007D11C, the menu record's sound
-battleMenuRingSound (0x2F, or -1 for entries 0x15 and 0x21; for character 2 with unk_F9 by bit 10
+battleMenuRingSound (0x2F, or -1 for entries 0x15 and 0x21; for character 2 with force by bit 10
 of the entry) and func_80071740 mode 0. Step 1: mode 1, func_8006DCA0, func_8007D660 effect 0x1B
 (0x23 for that character) and func_800A2C5C. Step 2: mode 1 until D_80104C88, btlEffectsLeft and the
 animation are done, then mode 2, func_8006DA24, func_8007D1B8 (not for that character's entries
@@ -1112,7 +1112,7 @@ s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->move.to = unit->move.pos;
         unit->move.from = unit->move.to;
         func_8007D11C( ctx, unit );
-        if ( unit->slot == 2 && unit->unk_F9 == 1 ) {
+        if ( unit->slot == 2 && unit->force == 1 ) {
             battleMenuRingSound = ( itemDefs[unit->cmd->action].unk_1C.half >> 9 & 2 )
                                   ? 0x2F : -1;
         } else {
@@ -1127,7 +1127,7 @@ s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         func_8006DCA0( ctx, unit->objId, 8, 4 );
         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-        func_8007D660( ( unit->slot == 2 && unit->unk_F9 == 1 ) ? 0x23 : 0x1B, 4, unit->cmd->action,
+        func_8007D660( ( unit->slot == 2 && unit->force == 1 ) ? 0x23 : 0x1B, 4, unit->cmd->action,
                        0, 0, 0 );
         func_800A2C5C( ctx, unit, unit->cmd->action );
         break;
@@ -1136,7 +1136,7 @@ s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             btlEffectsLeft = 0;
             func_80071740( (s32)ctx, 5, unit->cmd->action, 2 );
             func_8006DA24( ctx, ctx->slot );
-            if ( unit->slot != 2 || unit->unk_F9 != 1
+            if ( unit->slot != 2 || unit->force != 1
                  || ( itemDefs[unit->cmd->action].unk_1C.half >> 9 & 2 ) ) {
                 func_8007D1B8( ctx, unit );
             }

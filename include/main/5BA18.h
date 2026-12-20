@@ -71,7 +71,7 @@ void func_8006DDBC( menuWindow_t *win, s32 group, s32 slot, s32 i );
 void func_8006DE08( menuWindow_t *win, s32 group, s32 slot );
 void func_8006DEA4( menuWindow_t *win, s32 group, s32 slot );
 s32  func_8006DF14( void );          // the picture for D_800D2EC4
-s32  func_8006E06C( btlCtx_t *ctx );            // ctx is not read (func_80073150 passes it)
+s32  func_8006E06C( btlCtx_t *ctx );            // ctx is not read (Btl_StateStart passes it)
 void func_8006E1AC( void );
 s32  func_8006E36C( void );
 s32  func_8006E3D0( btlCtx_t *ctx, s32 mean );
@@ -165,7 +165,7 @@ btlUnit_t *func_80072D1C( btlCtx_t *ctx, s16 group, s16 *slot );
 s32  func_80072E98( btlCtx_t *ctx, btlUnit_t *unit );
 s16  func_80073064( btlUnit_t *unit, s16 bit );
 s32  func_800730C0( btlCtx_t *ctx );
-s32  func_80073150( btlCtx_t *ctx );            // battle state handler 0 (6491C's btlStateHandlers)
+s32  Btl_StateStart( btlCtx_t *ctx );            // battle state handler 0 (6491C's btlStateHandlers)
 // func_80071184: ctx->light's unk_78 = unk_98, unk_B8 = unk_BC
 void func_80071184( btlCtx_t *ctx );
 void func_8007001C( btlCtx_t *ctx, btlUnit_t *unit );
@@ -187,11 +187,11 @@ extern s32 D_800C8E30[7];               // added to the rank, by that difference
 extern s32 D_800C8E4C[5];               // percent chance per rank (func_8006E4D8)
 extern s32 orderSpeedDiffs[10];         // speed differences: Btl_BuildOrder takes the first above
 extern s32 orderSwapChances[11];        // percent chance of a swap, by that difference
-extern u8  D_800C8EB4[5][16];           // a row of D_800C8F08 per unit unk_DE[8], 16 to draw
+extern u8  D_800C8EB4[5][16];           // a row of D_800C8F08 per unit stats[STAT_LUCK], 16 to draw
 extern u8  D_800C8F04[4];               // entries used in each row of D_800C8F08
 extern u8  D_800C8F08[4][20];           // command ids (func_8006F100)
 extern s16 D_800C8F58[3][7];            // state bits per kind of func_800708E0, -1 ends
-extern s32 D_800C8F84[5];               // percent chance per unk_DE[8] (func_800709D0)
+extern s32 D_800C8F84[5];               // percent chance per stats[STAT_LUCK] (func_800709D0)
 extern s16 statusSlotX[3][3];           // x of each slot of the status window, per party size - 1
 
 //

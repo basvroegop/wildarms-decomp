@@ -25,10 +25,10 @@ typedef struct {
                             // (Game_CalcMaxHpMp walks the column with a byte pointer, so a
                             // byte, not a field)
     u8      mp;             // ... the MP, likewise
-    u32     unk_4_16 : 4;   // ... added to unk_C (Game_RaiseLevelStats)
-    u32     unk_4_20 : 4;   // ... unk_E
-    u32     unk_4_24 : 4;   // ... unk_10
-    u32     unk_4_28 : 4;   // ... unk_12
+    u32     strength : 4;   // ... added to gameChar_t strength (Game_RaiseLevelStats)
+    u32     vitality : 4;   // ... vitality
+    u32     sorcery : 4;    // ... sorcery
+    u32     response : 4;   // ... response
 } charLevel_t;
 
 // A halfword of itemDef_t that retail reads both whole (lhu, flag bits and fields above bit 7)
@@ -61,19 +61,19 @@ typedef struct {
     u8              unk_5;
     u8              unk_6;
     u8              unk_7;
-    u16             stats[9];       // per stat, as UnkStruct_800A8950.unk_C: what it adds when
-                                    // equipped (Game_GetEquipStat; Game_UseStatItem adds [0..3]
-                                    // and [8] to a character's unk_C..unk_12 and unk_1C for
+    u16             stats[STAT_COUNT]; // by STAT_*, as UnkStruct_800A8950.unk_C: what it adds
+                                    // when equipped (Game_GetEquipStat; Game_UseStatItem adds
+                                    // the first four and STAT_LUCK to a character's stats for
                                     // good); for a healing item [0] is the HP and [1] the MP it
                                     // restores
     u16             price;          // in Gella; the shop pays 3/4 of it (Menu_ShopSellInput),
                                     // 0 = cannot be sold
     itemDefHalf_t   unk_1C;         // byte[0]: a percentage (Game_AddHpMpBonus); half: bits 9-10
                                     // and 11-15 as unk_2's bits 1-2 and 3-7, for character 2 with
-                                    // unk_F9 set (83188, 712B4)
+                                    // force set (83188, 712B4)
     u8              unk_1E;
     u8              sortKey;        // the order of "Arrange" (Menu_SortItems)
-    u8              unk_20[4];      // copied to a battle unit's unk_F5 (func_800703AC);
+    u8              unk_20[4];      // copied to a battle unit's abilities (func_800703AC);
                                     // [1], [2]: flags (Fld_CountSteps, Game_AddHpMpBonus)
 } itemDef_t;
 
@@ -138,7 +138,7 @@ typedef struct {
     u8  cost;                   /* the MP it takes (Game_PaySpell, Btl_CanPaySpell): "Heal" 3,
                                    "Revive" 12 */
     u16 unk_2;
-    u16 power;                  /* multiplies a unit's unk_DE[2] (func_80081D3C, 6C9EC: lhu);
+    u16 power;                  /* multiplies a unit's stats[STAT_SORCERY] (func_80081D3C, 6C9EC: lhu);
                                    the amount of a healing spell ("Heal" 100, "Hi-Heal" 9999) */
     u16 unk_6_0 : 2;
     u16 unk_6_2 : 5;            /* 5BA18 tests 0x18, 8B14C tests 0x1 and 0x2 */
@@ -366,7 +366,7 @@ extern char             *forceNames[13];    // the Force commands, four per char
                                             // .. (Cecilia); [12] the missing one (858BC); also
                                             // message arguments (func_8007D660)
 extern s16              D_8001D7CC[];       // func_800808A8 (6C9EC)
-extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's unk_FA (5BA18,
+extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's forceLevel (5BA18,
                                             // 6C9EC)
 extern char             *D_8001D7F8[];      // texts, the first character skipped
                                             // (func_8007D660)

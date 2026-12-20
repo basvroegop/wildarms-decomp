@@ -229,6 +229,26 @@ typedef struct {
 #define EQUIP_SLOTS             5
 #define EQUIP_BIT( slot )       ( 0x10 >> ( slot ) )
 
+// The nine stats (invented names, R7): the index of a character's stat members strength ..
+// condition, of itemDef_t.stats, D_801064C0 and a battle unit's baseStats and stats. The names
+// follow the items' help lines ("Increase Strength 1 point.", .. "Increase Response 1 point."
+// for the stat items' stats[0..3], "Increase luck one level." for stats[8]) and the battle's
+// messages ("Defense power raised", "Magic resistance raised", "Parry rate raised"): the states
+// that raise them (6C9EC's func_8007F710: UST_SHIELD, UST_PROTECT, UST_QUICK, UST_AIR_SCREEN) are
+// the spells whose help lines say "Increase defense", "MGR", "response", "parry rate". The four
+// derived stats start from the first four (Game_CalcStats: attack from strength, defence and
+// resistance from half of vitality and sorcery, parry from a tenth of response)
+#define STAT_STRENGTH           0
+#define STAT_VITALITY           1       // a party unit's HP back a turn: 3 times it (33EE8)
+#define STAT_SORCERY            2       // times a spell's power (6C9EC)
+#define STAT_RESPONSE           3       // the turn order (Btl_BuildOrder)
+#define STAT_ATTACK             4       // twice it less the target's defence: the damage
+#define STAT_DEFENCE            5
+#define STAT_RESISTANCE         6       // MGR, taken off magic damage
+#define STAT_PARRY              7       // the chance in 100 of parrying a blow, 0..99
+#define STAT_LUCK               8       // 0..4, shown as conditionNames ("WORST" .. "BEST")
+#define STAT_COUNT              9
+
 // The 0x34-byte character records at gameState.chars, indexed by character id (0..2; type and
 // member names invented, R7). A party battle unit's unk_4 (btl_local.h) points at its
 // character's: 33EE8's Game_Equip passes its record to Btl_SyncCharUnit, which finds the unit
@@ -241,16 +261,17 @@ typedef struct {
     s16     maxHp;      // ("Recover HP/battle turn, step"), 48D0C prints them "%4d/%4d"; in
     s16     mp;         // battle the unit's unk_C is kept in hp/maxHp and its unk_14 in
     s16     maxMp;      // mp/maxMp (func_800700E4..func_800701A8)
-    s16     unk_C;
-    s16     unk_E;
-    s16     unk_10;
-    s16     unk_12;
-    s16     unk_14;
-    s16     unk_16;
-    s16     unk_18;
-    s16     unk_1A;
-    s16     condition;  // 0..4, conditionNames ("WORST" .. "BEST", the status window, stat 8);
-                        // moves by a random step each level (Game_RaiseLevelStats)
+    s16     strength;   // the stats STAT_STRENGTH .. STAT_LUCK, in that order (Game_CalcStats
+    s16     vitality;   // reads them as an array). The first four rise by level
+    s16     sorcery;    // (Game_RaiseLevelStats) and with the stat items (Game_UseStatItem),
+    s16     response;   // which derive the next four from them
+    s16     attack;
+    s16     defence;
+    s16     resistance;
+    s16     parry;
+    s16     condition;  // the luck, STAT_LUCK: 0..4, shown as conditionNames ("WORST" ..
+                        // "BEST", the status window); moves by a random step each level
+                        // (Game_RaiseLevelStats)
     s16     unk_1E;
     s32     exp;        // experience, at most 9999999 (Game_AddExp); a level starts at its
                         // charLevel_t.exp

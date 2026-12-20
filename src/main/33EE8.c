@@ -1002,27 +1002,27 @@ void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list )
             }
         }
     }
-    for ( i = 0; i < 9; i++ ) {
+    for ( i = 0; i < STAT_COUNT; i++ ) {
         for ( k = 0; k < 2; k++ ) {
             switch ( i ) {
-            case 4:
-                D_801064C0[k][i] += D_801064C0[k][0];
+            case STAT_ATTACK:
+                D_801064C0[k][i] += D_801064C0[k][STAT_STRENGTH];
                 break;
-            case 5:
-                D_801064C0[k][i] += D_801064C0[k][1] / 2;
+            case STAT_DEFENCE:
+                D_801064C0[k][i] += D_801064C0[k][STAT_VITALITY] / 2;
                 break;
-            case 6:
-                D_801064C0[k][i] += D_801064C0[k][2] / 2;
+            case STAT_RESISTANCE:
+                D_801064C0[k][i] += D_801064C0[k][STAT_SORCERY] / 2;
                 break;
-            case 7:
-                D_801064C0[k][i] += D_801064C0[k][3] / 10;
+            case STAT_PARRY:
+                D_801064C0[k][i] += D_801064C0[k][STAT_RESPONSE] / 10;
                 break;
             default:
                 D_801064C0[k][i] += ( (UnkStruct_800A8950 *)ch )->unk_C[i];
                 break;
             }
             switch ( i ) {
-            case 8:
+            case STAT_LUCK:
                 if ( D_801064C0[k][i] < 0 ) {
                     D_801064C0[k][i] = 0;
                 }
@@ -1030,7 +1030,7 @@ void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list )
                     D_801064C0[k][i] = 4;
                 }
                 break;
-            case 7:
+            case STAT_PARRY:
                 if ( D_801064C0[k][i] < 0 ) {
                     D_801064C0[k][i] = 0;
                 }
@@ -1069,14 +1069,14 @@ void Game_RaiseLevelStats( s32 id, s32 level )
     ch->maxHp += levels[level].hp;
     ch->mp += levels[level].mp;
     ch->maxMp += levels[level].mp;
-    ch->unk_C += levels[level].unk_4_16;
-    ch->unk_E += levels[level].unk_4_20;
-    ch->unk_10 += levels[level].unk_4_24;
-    ch->unk_12 += levels[level].unk_4_28;
-    ch->unk_14 = ch->unk_C;
-    ch->unk_16 = ch->unk_E / 2;
-    ch->unk_18 = ch->unk_10 / 2;
-    ch->unk_1A = ch->unk_12 / 10;
+    ch->strength += levels[level].strength;
+    ch->vitality += levels[level].vitality;
+    ch->sorcery += levels[level].sorcery;
+    ch->response += levels[level].response;
+    ch->attack = ch->strength;
+    ch->defence = ch->vitality / 2;
+    ch->resistance = ch->sorcery / 2;
+    ch->parry = ch->response / 10;
     row = ch->condition == 4 ? 0 : ch->condition == 0 ? 1 : 2;
     ch->condition += conditionSteps[row][rand() & 0xF];
     if ( ch->condition > 4 ) {
@@ -1404,7 +1404,7 @@ Game_UseCureItem
 
 itemUseFns handler, a healing entry used on character target (all three when target < 0):
 takes the states its masks clear off (ids 0x48..0x4F: the bits of unk_20[0], unk_20[1] are
-cleared instead), then heals unk_4 by unk_8[0] (0xFFFF: three times the unit's unk_DE[1],
+cleared instead), then heals unk_4 by unk_8[0] (0xFFFF: three times the unit's stats[STAT_VITALITY],
 clearing state bit 9) and unk_8 by unk_8[1], up to unk_6 and unk_A. In battle the party units
 follow and show it (not while state bit 9, or 1 for unk_4, is set); elsewhere ids 0..2 skip a
 character with flag 0x40. Then the entry is used up (2 once none are left) and the item list
@@ -1448,7 +1448,7 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
             oldHp = unit->chr->hp;
             if ( e->stats[0] != 0 ) {
                 if ( e->stats[0] == 0xFFFF ) {
-                    n = unit->stats[1] * 3;
+                    n = unit->stats[STAT_VITALITY] * 3;
                     Btl_ClearBit( unit, unit->stateBits, UST_DOWN );
                 } else {
                     n = e->stats[0];
@@ -1524,8 +1524,8 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
 ================
 Game_UseStatItem
 
-itemUseFns handler: adds item id's stats to character target (stats[0..3] to unk_C..unk_12,
-stats[8] to condition, which stops at 4), and derives unk_14..unk_1A from them; uses up the item
+itemUseFns handler: adds item id's stats to character target (strength .. response, and
+STAT_LUCK to condition, which stops at 4), and derives attack .. parry from them; uses up the item
 then (2 once none are left). 0 when condition was already full
 ================
 */
@@ -1537,15 +1537,15 @@ s32 Game_UseStatItem( s32 id, s32 mode, s32 target )
 
     ch = &gameState.chars[target];
     rec = Game_GetItemDef( id );
-    ch->unk_C += rec->stats[0];
-    ch->unk_E += rec->stats[1];
-    ch->unk_10 += rec->stats[2];
-    ch->unk_12 += rec->stats[3];
-    ch->unk_14 = ch->unk_C;
-    ch->unk_16 = ch->unk_E / 2;
-    ch->unk_18 = ch->unk_10 / 2;
-    ch->unk_1A = ch->unk_12 / 10;
-    ch->condition += rec->stats[8];
+    ch->strength += rec->stats[STAT_STRENGTH];
+    ch->vitality += rec->stats[STAT_VITALITY];
+    ch->sorcery += rec->stats[STAT_SORCERY];
+    ch->response += rec->stats[STAT_RESPONSE];
+    ch->attack = ch->strength;
+    ch->defence = ch->vitality / 2;
+    ch->resistance = ch->sorcery / 2;
+    ch->parry = ch->response / 10;
+    ch->condition += rec->stats[STAT_LUCK];
     result = 1;
     if ( ch->condition > 4 ) {
         ch->condition = 4;
@@ -1748,7 +1748,7 @@ s32 Game_UseLuckyCard( s32 id, s32 arg1, s32 arg2 )
 ================
 Game_UseSpellItem
 
-itemUseFns handler: when the battle's current party unit has unk_F9 1 and unk_0 2, its command
+itemUseFns handler: when the battle's current party unit has force 1 and unk_0 2, its command
 becomes kind 3 with the entry's unk_1E (func_8006F100) and func_8007D660 effect 0x26 shows it,
 else effect 0x25; uses up the entry; how many are left
 ================
@@ -1762,7 +1762,7 @@ s32 Game_UseSpellItem( s32 id, s32 mode, s32 target )
     rec = Game_GetItemDef( id );
     ctx = btlCtx;
     unit = &ctx->party->unit[ctx->slot];
-    if ( unit->unk_F9 == 1 && unit->slot == 2 ) {
+    if ( unit->force == 1 && unit->slot == 2 ) {
         unit->cmd->kind = 3;
         unit->cmd->action = rec->unk_1E;
         func_8006F100( ctx, unit, 3 );
@@ -1779,7 +1779,7 @@ s32 Game_UseSpellItem( s32 id, s32 mode, s32 target )
 func_80047C88
 
 Shaped as an item handler, but in no table (nothing in the binary refers to it): when the
-battle's current party unit has unk_F9 1 and unk_0 2, clears its state bit 0 (UST_POISON) and runs
+battle's current party unit has force 1 and unk_0 2, clears its state bit 0 (UST_POISON) and runs
 func_8007FA2C( 1 ). Looks item id up first (Game_GetItemDef) and drops it
 ================
 */
@@ -1791,7 +1791,7 @@ s32 func_80047C88( s32 id )
     Game_GetItemDef( id );
     ctx = btlCtx;
     unit = &ctx->party->unit[ctx->slot];
-    if ( unit->unk_F9 == 1 && unit->slot == 2 ) {
+    if ( unit->force == 1 && unit->slot == 2 ) {
         Btl_ClearBit( unit, unit->stateBits, UST_POISON );
         func_8007FA2C( 1 );
     }
@@ -1995,7 +1995,7 @@ Spell_Heal
 
 spellFns handler, a healing entry: takes the states the entry's masks clear off unit (in
 battle) or off the characters from slot (all three when slot < 0). In battle the unit heals by
-unk_8[0] times the acting unit's unk_DE[2] (ids 0x24, 0x25, 0x57: fully; not while its state
+unk_8[0] times the acting unit's stats[STAT_SORCERY] (ids 0x24, 0x25, 0x57: fully; not while its state
 bit 9 or 1 is set; 0x27, 0x58 do not heal) and its slot is updated; 1. Elsewhere each
 character heals unk_4 by unk_8[0] times character 2's stat 2 (0x25, 0x57: fully; 5, 0x25,
 0x26, 0x57 skip a character with flag 0x40), then the entry is paid (Game_PaySpell); 0 when
@@ -2048,7 +2048,7 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         if ( id == SPELL_HI_REVIVE || id == SPELL_HI_HEAL || id == SPELL_HI_REMEDY ) {
             result = unit->maxHp - unit->hp;
         } else {
-            result = e->unk_8[0] * actor->stats[2];
+            result = e->unk_8[0] * actor->stats[STAT_SORCERY];
         }
         if ( Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
             result = 0;
@@ -2238,7 +2238,7 @@ s32 Spell_Hide( btlUnit_t *unit )
 Spell_Revive
 
 spellFns handler: clears state bit 9 of the unit and heals it by three times its stat
-unk_DE[1], up to unk_10; shows the amount healed (func_8007DDBC kind 5 at group, slot); 1
+stats[STAT_VITALITY], up to unk_10; shows the amount healed (func_8007DDBC kind 5 at group, slot); 1
 ================
 */
 s32 Spell_Revive( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -2249,7 +2249,7 @@ s32 Spell_Revive( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     ctx = btlCtx;
     Btl_ClearBit( unit, unit->stateBits, UST_DOWN );
     old = unit->hp;
-    unit->hp += unit->stats[1] * 3;
+    unit->hp += unit->stats[STAT_VITALITY] * 3;
     if ( unit->hp > unit->maxHp ) {
         unit->hp = unit->maxHp;
     }
@@ -2669,7 +2669,7 @@ s32 Spell_Dispell( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Spell_Prison
 
-spellFns handler: unless the unit's stats have flag 0x8000 or its unk_F5 bit 25 is set, sets
+spellFns handler: unless the unit's stats have flag 0x8000 or its abilities bit 25 is set, sets
 its state bit 25 by the chance in the spellDefs entry of id, with the entry's counter; 1
 ================
 */
@@ -2678,7 +2678,7 @@ s32 Spell_Prison( btlUnit_t *unit, s32 id )
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_TestBit( unit->unk_F5, 25 )
+    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_TestBit( unit->abilities, 25 )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_PRISON );
         unit->stateTimers[UST_PRISON] = e->unk_8[0];
@@ -2964,7 +2964,7 @@ s32 Spell_LifeDrain( btlUnit_t *unit, s32 id, s32 group )
 ================
 Spell_Banish
 
-spellFns handler: unless the unit's stats have flag 0x8000, its unk_F5 bit 24 or its state
+spellFns handler: unless the unit's stats have flag 0x8000, its abilities bit 24 or its state
 bit 32 is set, sets state bit 32 by the chance in the spellDefs entry of id and quarters its
 unk_14 and unk_C (unk_C at least 1); 1
 ================
@@ -2974,7 +2974,7 @@ s32 Spell_Banish( btlUnit_t *unit, s32 id )
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_TestBit( unit->unk_F5, 24 )
+    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_TestBit( unit->abilities, 24 )
          && !Btl_TestBit( unit->stateBits, UST_BANISH ) && Btl_Chance( 100, e->unk_8[1] ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_BANISH );
         unit->mp /= 4;
@@ -3041,7 +3041,7 @@ Spell_TryState
 
 Sets state bit mode of unit by the chance in the spellDefs entry of id (unless Btl_ResistsState
 refuses it), with the follow-up of modes 3, 4 and 8; mode 9 fails while unit has state bit 30
-or its unk_F5 bit 11. Returns whether the bit is set
+or its abilities bit 11. Returns whether the bit is set
 ================
 */
 s32 Spell_TryState( btlUnit_t *unit, s32 id, s32 mode )
@@ -3053,7 +3053,7 @@ s32 Spell_TryState( btlUnit_t *unit, s32 id, s32 mode )
     e = &spellDefs[id];
     ctx = btlCtx;
     if ( mode == UST_DOWN && ( Btl_TestBit( unit->stateBits, UST_SOUL_GUARD )
-                               || Btl_TestBit( unit->unk_F5, 11 ) ) ) {
+                               || Btl_TestBit( unit->abilities, 11 ) ) ) {
         return 0;
     }
     if ( Btl_Chance( 100, e->unk_8[1] ) && !Btl_ResistsState( unit, mode ) ) {
@@ -3281,7 +3281,7 @@ s32 Game_CastSpell( void )
 ================
 Btl_IsMagicBlocked
 
-1 while the battle's state bit 2 is set, except for unit 2 with unk_F9 at 1 in group 4: any unit
+1 while the battle's state bit 2 is set, except for unit 2 with force at 1 in group 4: any unit
 of another group counts, and in group 4 every other one
 ================
 */
@@ -3293,7 +3293,7 @@ s32 Btl_IsMagicBlocked( btlCtx_t *ctx, btlUnit_t *unit )
     if ( Btl_TestBit( ctx->states.bits, BST_ANTI_MAGIC ) ) {
         if ( ctx->group != GROUP_PARTY ) {
             result = 1;
-        } else if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
+        } else if ( unit->force != 1 || unit->slot != 2 ) {
             result = 1;
         }
     }

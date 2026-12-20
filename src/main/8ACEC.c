@@ -15,7 +15,7 @@ s32 func_8009B90C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s16 group;
     s16 slot;
 
-    if ( func_80071C48( ctx, &group, &slot, 0 )->def->unk_58 >= unit->chr->level + 3 ) {
+    if ( func_80071C48( ctx, &group, &slot, 0 )->def->level >= unit->chr->level + 3 ) {
         func_8009B500( ctx, unit, arg2, arg3, 1 );
         return 1;
     }
@@ -77,10 +77,10 @@ void func_8009BA8C( btlCtx_t *ctx, btlUnit_t *unit )
             break;
         }
     }
-    if ( unit->unk_F9 != 1 && unit->unk_F9 != 3 ) {
+    if ( unit->force != 1 && unit->force != 3 ) {
         unit->cmds[0].kind = 0;
-        unit->unk_FB = 0;
-        unit->unk_F9 = 0;
+        unit->forceCost = 0;
+        unit->force = 0;
     }
 }
 
@@ -95,7 +95,7 @@ void func_8009BBFC( btlCtx_t *ctx, btlUnit_t *unit )
     s32 var2;
     s32 var3;
 
-    if ( unit->cmd->kind == 2 || unit->unk_F9 == 1 || unit->step == 3 ) {
+    if ( unit->cmd->kind == 2 || unit->force == 1 || unit->step == 3 ) {
         return;
     }
     var2 = 1;

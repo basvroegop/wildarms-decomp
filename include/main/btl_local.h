@@ -65,6 +65,99 @@ typedef struct btlCtx_t btlCtx_t;
 // command at the party
 #define GROUP_PARTY             4
 
+// The battle's states (btlCtx_t.state, Btl_SetState; invented names, R7): the entries of
+// btlStateHandlers (6491C's .data), run once a frame by Btl_RunState. Handler 0 is 5BA18's last
+// function, 1..20 are 62670's
+enum {
+    BTL_STATE_START,            // the camera sweeps in; the encounter D_800D2EAA is picked
+    BTL_STATE_LOAD_PARTY,       // the party's models, one a frame
+    BTL_STATE_PARTY_ENTER,      // the party walks in; then the battle file and the groups load
+    BTL_STATE_CAMERA_HOME,      // the camera goes home
+    BTL_STATE_LOAD_MONSTERS,    // the monsters' models, one a frame
+    BTL_STATE_MONSTERS_APPEAR,  // they grow in, then the map script's battle start
+    BTL_STATE_ENCOUNTER,        // a new round: "Preemptive Strike!!!" or "Ambushed!!!"
+    BTL_STATE_INPUT,            // the party's commands (the battle menu, 7EDCC); running away
+    BTL_STATE_RUN_FAILED,       // back after a failed escape
+    BTL_STATE_RUN,              // the party runs away (step 10 on: and fails)
+    BTL_STATE_END,              // the screen fades out and the battle ends (func_80068BF4)
+    BTL_STATE_TURN,             // a turn starts: the turn order (Btl_BuildOrder)
+    BTL_STATE_NEXT_UNIT,        // the next unit in the order
+    BTL_STATE_PARTY_ACT,        // a party unit starts its command
+    BTL_STATE_MONSTER_ACT,      // a monster picks and starts its command
+    BTL_STATE_ACTED,            // the command is done: won, lost, or the next unit
+    BTL_STATE_TURN_END,         // every unit has acted: back to BTL_STATE_INPUT
+    BTL_STATE_WON_NO_EXP,       // won, nothing to share out
+    BTL_STATE_VICTORY,          // won: the victory poses
+    BTL_STATE_REWARDS,          // experience, levels, gella and items
+    BTL_STATE_EVENT_END,        // an event battle won (BTLF_EVENT): the map script, the last
+                                // monster falls
+    BTL_STATE_COUNT
+};
+
+// btlCtx_t.flags (invented names, R7). func_800689A4 (55710) sets them as a battle starts:
+// BTLF_SURPRISE one time in ten, then BTLF_FIRST by a chance (func_8006E4D8; the accessory
+// ABIL_NO_SURPRISE takes the surprise back); a battle of the map (D_800D2C50 bit 0x2) has
+// BTLF_FIRST | BTLF_NO_RUN, and BTLF_EVENT for the encounters (D_800D2EAA) listed in D_800C8CD8
+#define BTLF_FIRST              0x1     // the party moves first: with BTLF_SURPRISE
+                                        // "Preemptive Strike!!!" (the monsters wait a round)
+#define BTLF_SURPRISE           0x2     // a surprise round; without BTLF_FIRST "Ambushed!!!"
+                                        // (the party waits); cleared at the round's end
+#define BTLF_INPUT              0x4     // the battle menu takes the party's commands (7EDCC)
+#define BTLF_NO_RUN             0x8     // running away fails at once (func_8006E84C)
+#define BTLF_EVENT              0x10    // an event battle: won, it ends through the map script
+                                        // (BTL_STATE_EVENT_END), and it pays no gella
+#define BTLF_EVENT_GELLA        0x20    // ... except with this (74684)
+#define BTLF_SURPRISE_MASK      ( BTLF_FIRST | BTLF_SURPRISE )
+
+// The battle's messages (invented names, R7): the ids of func_8007D660 (6C9EC), which builds
+// btlMessages[id] ("Preemptive Strike!!!", ..; for a party of two or more the next entry, "'s
+// party runs away.") with the names and numbers its kind (D_800C9420[id]) puts in
+#define BTL_MSG_PREEMPTIVE      0       // "Preemptive Strike!!!"
+#define BTL_MSG_AMBUSHED        1       // "Ambushed!!!"
+#define BTL_MSG_RUNS_AWAY       2       // " runs away."
+#define BTL_MSG_RUN_FAILED      4       // " failed to run away!"
+#define BTL_MSG_CANT_RUN        6       // " Unable to run!!!"
+#define BTL_MSG_EXHAUSTED       7       // " is exhausted...": the party is beaten
+#define BTL_MSG_EXP             9       // "<n> EXP received."
+#define BTL_MSG_LEVEL_UP        11      // " has gone up a level!!!"
+#define BTL_MSG_GELLA           12      // "<n> gella received."
+#define BTL_MSG_ITEM            13      // "<item> acquired."
+#define BTL_MSG_MASTERED        15      // " has been mastered!!"
+#define BTL_MSG_NO_RUN          28      // "Can't run from this battle!"
+
+// A party unit's Force commands (btlUnit_t.force, 1..4; invented names, R7, from forceNames, four
+// per character: forceNames[slot * 4 + force - 1]). The second is every character's "Summon
+// Guardian"
+#define FORCE_LOCK_ON           1       // Rudy's "ARM Lock On": the ARM always hits (8CCB8)
+#define FORCE_PROTECTOR         3       // Rudy's "Protector"
+#define FORCE_FURY_SHOT         4       // Rudy's "Fury Shot": the ARM's attack times three
+#define FORCE_ACCELERATOR       1       // Jack's "Accelerator": he acts first (Btl_BuildOrder)
+#define FORCE_SONIC_VISION      3       // Jack's "Sonic Vision"
+#define FORCE_DOUBLE_ATTACK     4       // Jack's "Double Attack": two commands a turn
+#define FORCE_MYSTIC            1       // Cecilia's "Mystic": an item's hidden power
+#define FORCE_DUAL_CAST         4       // Cecilia's "Dual Cast": two spells a turn
+#define FORCE_SUMMON            2
+
+// A unit's ability bits (btlUnit_t.abilities, tested with Btl_TestBit; invented names, R7): a
+// party unit's come from its accessory (its itemDef_t.unk_20), named by the accessories' help
+// lines; a monster's from its kind's flags (func_80070404). Bits 0..7 refuse the ailments
+// UST_POISON .. UST_FLASH (the "Nullify ~Poison^." .. "Nullify ~Flash^." items; Btl_ResistsState)
+#define ABIL_NO_AILMENTS        8       // "Nullify all abnormal status." (with 0..7)
+#define ABIL_REGEN_HP           9       // "Recover HP/battle turn, step."
+#define ABIL_FORCE_UP           10      // "Enhance Force increase."
+#define ABIL_NO_FATAL           11      // "Resist fatal attacks."
+#define ABIL_DOUBLE_GELLA       12      // "2x Gella 25% of the time."
+#define ABIL_NO_SURPRISE        13      // "Avoid surprise attacks 100%."
+#define ABIL_ABSORB_MAGIC       14      // "Absorb enemy's magic as MP."
+#define ABIL_SACRIFICE          15      // "Sacrifice to revive ally."
+#define ABIL_REGEN_MP           16      // "Recover MP/battle turn, step."
+#define ABIL_MAX_HP_25          17      // "Increase MAX HP 25%."
+#define ABIL_MAX_HP_50          18
+#define ABIL_MAX_MP_25          19
+#define ABIL_MAX_MP_50          20
+#define ABIL_DOUBLE_ATTACK      22      // "2x attack 75% of the time."
+#define ABIL_LEFT_WEAPON        23      // "Weapon for the left hand."
+
 // A unit's state bits (stateBits, with stateTimers and stateValues per bit; Btl_TestBit,
 // Btl_SetBit, Btl_ClearBit), named after the spells that set them: their spellFns handlers
 // (33EE8), by spellNames id (invented names, R7). The ailments 0..8 are the modes of
@@ -137,14 +230,14 @@ typedef struct {
     s32 maxHp;
     s16 mp;                     /* its mp and maxMp (func_80070160) */
     s16 maxMp;
-    u8  unk_58;
+    u8  level;                  /* the unit's level (Btl_InitGroups, 55710) */
     u8  unk_59[0x5];
-    u16 unk_5E;                 /* unk_5E..unk_68: six stats func_8007F588 (6C9EC) copies to */
-    u16 unk_60;                 /* a unit's baseStats[4], [2], [5], [3], [7] and [6] */
-    u16 unk_62;
-    u16 unk_64;
-    u16 unk_66;
-    u16 unk_68;
+    u16 attack;                 /* six stats func_8007F588 (6C9EC) copies to a unit's */
+    u16 sorcery;                /* baseStats (STAT_*); its STAT_LUCK is always 2 */
+    u16 defence;
+    u16 response;
+    u16 parry;
+    u16 resistance;
     u8  unk_6A[2];              /* copied to D_800DD450 (func_80097AC8, 858BC) */
     u8  unk_6C[8];              /* func_8006F3B4 takes the last slot i with unk_74[i] set and
                                    unk_6C[i] 0xFF (or i 7) as the command's unk_2 */
@@ -235,31 +328,32 @@ struct btlUnit_t {
     s32                     maxHp;          /* unit (func_800700E4..func_800701A8) */
     s32                     mp;
     s32                     maxMp;
-    u8                      unk_1C;
+    u8                      level;          /* a party unit's chr->level, a monster's
+                                               def->level (55710) */
     u8                      stateBits[7];   /* state bits, tested with Btl_TestBit; the
                                                first byte is kept in chr->unk_1 */
     s8                      stateTimers[0x38]; /* a counter per state bit (func_800701DC) */
     s16                     stateValues[0x38]; /* a value per state bit (func_80073064) */
-    s16                     baseStats[9];   /* nine stats: func_8007F5E0 (6C9EC) fills them
-                                               from D_801064C0 or the def record
+    s16                     baseStats[STAT_COUNT]; /* by STAT_*: func_8007F5E0 (6C9EC) fills
+                                               them from D_801064C0 or the def record
                                                (func_8007F588) */
-    s16                     stats[9];       /* the stats in use: func_8007F5E0 copies baseStats
-                                               here in a loop of nine. [2] times the
-                                               enemySkillDefs percentage (8CCB8); [3] func_8006E1AC
-                                               orders the party by it; [4] doubled, less a
-                                               target's [5] (8CCB8); [6] taken from
-                                               func_8009F398's damage; [8] 62670 tests >= 4
-                                               for character 2 */
+    s16                     stats[STAT_COUNT]; /* the stats in use, by STAT_*: func_8007F5E0
+                                               copies baseStats here, func_8007F710 adds the
+                                               states' boosts */
     u8                      unk_F0;
     u8                      unk_F1;
     u8                      unk_F2;
     u8                      unk_F3;         /* tested with a mask by func_80072488 */
     u8                      unk_F4;
-    u8                      unk_F5[0x4];    /* bit array, tested with Btl_TestBit; extent open */
-    u8                      unk_F9;
-    u8                      unk_FA;         /* the gauge's level, one per 25 */
-    u8                      unk_FB;
-    s16                     gauge;          /* 0..100 (func_800808E0, 6C9EC) */
+    u8                      abilities[4];   /* the ABIL_* bits of the accessory (its
+                                               itemDef_t.unk_20, func_800703AC) or of the
+                                               monster kind (func_80070404); Btl_TestBit */
+    u8                      force;          /* the Force command in use, 1..4 (FORCE_*), 0 for
+                                               none: forceNames[slot * 4 + force - 1] */
+    u8                      forceLevel;     /* the Force gauge's level, one per 25 (0..4) */
+    u8                      forceCost;      /* the gauge points the Force command in use takes
+                                               (25 a level, func_80072C18) */
+    s16                     gauge;          /* the Force gauge, 0..100 (func_800808E0, 6C9EC) */
     u8                      unk_FE[2];
     u32                     flags;          /* 7D52C tests 0x2 */
     u16                     unk_104;        /* passed to func_8006FF60 (74684) */
@@ -552,7 +646,7 @@ struct btlCtx_t {
     s32                 clockStep;      /* the animation clock (Btl_AnimateObjs): its step a */
     s32                 clock;          /* frame by the frame rate (5BA18), and its time */
     s32                 buttons;        /* the controller's buttons (Btl_Frame); bits 8-11 tested
-                                           by func_800754FC */
+                                           by Btl_StateWaitButtons */
     s32                 pressed;        /* the ones new this frame */
     u8                  unk_7530[0x4];
     CVECTOR             unk_7534;       /* the three from D_800D2748.. (Btl_InitCtx, 55710) */

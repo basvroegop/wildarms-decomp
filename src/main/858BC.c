@@ -47,7 +47,7 @@ void func_800964DC( menuWindow_t *win )
 func_80096504
 
 Window handler 3 (update): the four commands of the current party member (bits of its
-gameState.unk_414 entry; no more than the unit's unk_FA). A pick sets the unit's unk_F9 and
+gameState.unk_414 entry; no more than the unit's forceLevel). A pick sets the unit's force and
 the result by command and member; the help text of the command under the cursor (forceHelp)
 ================
 */
@@ -68,7 +68,7 @@ s32 func_80096504( menuWindow_t *win )
     id = partyList.ids[menuState->slot];
     unit = &btlCtx->party->unit[id];
     win->panel.rect.x = 88;
-    unit->unk_FB = ( win->cursor[0] + 1 ) * 25;
+    unit->forceCost = ( win->cursor[0] + 1 ) * 25;
     D_800D2CB4 &= ~0x2;
     prev = win->cursor[0];
     ch = &gameState.chars[id];
@@ -81,8 +81,8 @@ s32 func_80096504( menuWindow_t *win )
         }
         break;
     case 1:
-        if ( ( cmds->unk_0 >> win->cursor[0] & 1 ) && win->cursor[0] < unit->unk_FA ) {
-            unit->unk_F9 = win->cursor[0] + 1;
+        if ( ( cmds->unk_0 >> win->cursor[0] & 1 ) && win->cursor[0] < unit->forceLevel ) {
+            unit->force = win->cursor[0] + 1;
             switch ( win->cursor[0] ) {
             case 0:
                 Snd_Play( 1 );
@@ -107,8 +107,8 @@ s32 func_80096504( menuWindow_t *win )
                     result = WINR_CLOSE | WINR_ACTION;
                     Snd_Play( 1 );
                 } else {
-                    unit->unk_F9 = 0;
-                    unit->unk_FB = 0;
+                    unit->force = 0;
+                    unit->forceCost = 0;
                     Snd_Play( 3 );
                 }
                 break;
@@ -133,8 +133,8 @@ s32 func_80096504( menuWindow_t *win )
                         result = WINR_CLOSE | WINR_ACTION;
                         Snd_Play( 1 );
                     } else {
-                        unit->unk_F9 = 0;
-                        unit->unk_FB = 0;
+                        unit->force = 0;
+                        unit->forceCost = 0;
                         Snd_Play( 3 );
                     }
                     break;
@@ -164,8 +164,8 @@ s32 func_80096504( menuWindow_t *win )
         break;
     case 2:
         result = WINR_CLOSE;
-        unit->unk_F9 = 0;
-        unit->unk_FB = 0;
+        unit->force = 0;
+        unit->forceCost = 0;
         break;
     case 0:
     case 3:
@@ -190,7 +190,7 @@ func_8009693C
 
 Window handler 4 (draw): the icons and names of the four commands of the current party member
 (func_80096504). A command it lacks shows forceNames[12]; a command it has is grey (6) when its
-tool is missing (command 1, or 2 of member 2) or it is past the unit's unk_FA, else in the text
+tool is missing (command 1, or 2 of member 2) or it is past the unit's forceLevel, else in the text
 colour textColour. In mode 400 it also draws the cursor box on the selected row
 ================
 */
@@ -223,7 +223,7 @@ void func_8009693C( menuWindow_t *win, u_long *ot )
                     Menu_Printf( 22, i * 16 + 11, 6, 0, forceNames[id * 4 + i] );
                 } else {
                     colour = 6;
-                    if ( i < ctx->party->unit[id].unk_FA ) {
+                    if ( i < ctx->party->unit[id].forceLevel ) {
                         colour = textColour;
                     }
                     Menu_Printf( 22, i * 16 + 11, colour, 0, forceNames[id * 4 + i] );
@@ -799,7 +799,7 @@ D_800CA530 handler 1
 */
 s32 func_80097CA0( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( func_80097B30( unit->def->unk_58, 10 ) ) {
+    if ( func_80097B30( unit->def->level, 10 ) ) {
         D_800DD450[0] = 50;
         D_800DD450[1] = 75;
     }
@@ -818,7 +818,7 @@ s32 func_80097CEC( btlCtx_t *ctx, btlUnit_t *unit )
     s32 ok;
 
     ok = 0;
-    if ( func_80097B30( unit->def->unk_58, 2 ) ) {
+    if ( func_80097B30( unit->def->level, 2 ) ) {
         ok = func_80097BD0( unit, 0, 50 );
     }
     return ok;
@@ -1471,7 +1471,7 @@ s32 func_80098E9C( s32 id )
 ================
 func_80098F48
 
-arg2 when the unit's unk_FA reaches it and bit arg2 - 1 of arg1 is set, else 0
+arg2 when the unit's forceLevel reaches it and bit arg2 - 1 of arg1 is set, else 0
 ================
 */
 s32 func_80098F48( btlUnit_t *unit, s32 arg1, s32 arg2 )
@@ -1479,7 +1479,7 @@ s32 func_80098F48( btlUnit_t *unit, s32 arg1, s32 arg2 )
     s32 ret;
 
     ret = 0;
-    if ( unit->unk_FA >= arg2 ) {
+    if ( unit->forceLevel >= arg2 ) {
         ret = ( arg1 >> ( arg2 - 1 ) ) & 1 ? arg2 : 0;
     }
     return ret;
@@ -2136,7 +2136,7 @@ s32 func_8009A490( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 ================
 func_8009A534
 
-Kind 3 of func_8009A784: func_8009A078 when the unit func_80071C48 picks has an unk_8->unk_58
+Kind 3 of func_8009A784: func_8009A078 when the unit func_80071C48 picks has a def->level
 of at least the unit's unk_4->unk_2 + 5; else an attack on a unit of the unit's unk_F0 mask
 (func_800724FC), or on the one func_80071C48 picks
 ================
@@ -2148,7 +2148,7 @@ s32 func_8009A534( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     btlUnit_t *target;
 
     target = func_80071C48( ctx, &group, &slot, 0 );
-    if ( target->def->unk_58 >= unit->chr->level + 5 ) {
+    if ( target->def->level >= unit->chr->level + 5 ) {
         return func_8009A078( ctx, unit, arg2, arg3, 1 );
     }
     if ( !func_800724FC( ctx, &group, &slot, unit->unk_F0 ) ) {
@@ -2200,8 +2200,8 @@ void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit )
     }
     n = func_8009A078( ctx, unit, 0, 0, 0 );
     unit->cmds[0].kind = 0;
-    unit->unk_FB = 0;
-    unit->unk_F9 = 0;
+    unit->forceCost = 0;
+    unit->force = 0;
     if ( n == kind && !Btl_TestBit( unit->stateBits, 43 ) ) {
         n = func_80098F48( unit, gameState.unk_414[0].unk_0, 3 );
         if ( n != 0 ) {
@@ -2214,7 +2214,7 @@ void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 func_8009A784
 
-Picks the command of a unit of kind unk_4->autoBattle unless it has one (unk_0 2) or its unk_F9 is
+Picks the command of a unit of kind unk_4->autoBattle unless it has one (unk_0 2) or its force is
 3: func_80099954 first, then by the kind func_80099BF4, func_8009A078, func_8009A490,
 func_8009A534 or func_8009A620
 ================
@@ -2225,7 +2225,7 @@ void func_8009A784( btlCtx_t *ctx, btlUnit_t *unit )
     s32 arg2;
     s32 arg3;
 
-    if ( unit->cmd->kind == 2 || unit->unk_F9 == 3 ) {
+    if ( unit->cmd->kind == 2 || unit->force == 3 ) {
         return;
     }
     arg2 = 0;
@@ -2302,7 +2302,7 @@ s16 D_800CA634[5][3] = {
 func_8009AA2C
 
 As func_80099954 for the party ids in the order D_800D28C8, with entry 4 of character 1's list
-(func_800989F0) tried before entry 7 or func_800992A8; then, unless the unit's unk_F9 or arg4 is
+(func_800989F0) tried before entry 7 or func_800992A8; then, unless the unit's force or arg4 is
 set, a command from bit 1 of the gameState.unk_414 entry of arg2
 ================
 */
@@ -2386,7 +2386,7 @@ s32 func_8009AA2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
     }
 
-    if ( ret != 0 && unit->unk_F9 == 0 && arg4 == 0 ) {
+    if ( ret != 0 && unit->force == 0 && arg4 == 0 ) {
         entry = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 1 );
         if ( entry != 0 ) {
             func_80072C18( ctx, arg2, entry - 1 );

@@ -1066,18 +1066,18 @@ void func_8007F4C0( btlCtx_t *ctx, btlUnit_t *unit, btlMove_t *move )
 ================
 func_8007F588
 
-Copies six stats of the unit's unk_8 record into unk_CC[2..7]; unk_CC[8] becomes 2
+Copies six stats of the unit's unk_8 record into unk_CC[2..7]; baseStats[STAT_LUCK] becomes 2
 ================
 */
 void func_8007F588( btlUnit_t *unit )
 {
-    unit->baseStats[4] = unit->def->unk_5E;
-    unit->baseStats[2] = unit->def->unk_60;
-    unit->baseStats[5] = unit->def->unk_62;
-    unit->baseStats[3] = unit->def->unk_64;
-    unit->baseStats[7] = unit->def->unk_66;
-    unit->baseStats[6] = unit->def->unk_68;
-    unit->baseStats[8] = 2;
+    unit->baseStats[STAT_ATTACK] = unit->def->attack;
+    unit->baseStats[STAT_SORCERY] = unit->def->sorcery;
+    unit->baseStats[STAT_DEFENCE] = unit->def->defence;
+    unit->baseStats[STAT_RESPONSE] = unit->def->response;
+    unit->baseStats[STAT_PARRY] = unit->def->parry;
+    unit->baseStats[STAT_RESISTANCE] = unit->def->resistance;
+    unit->baseStats[STAT_LUCK] = 2;
 }
 
 /*
@@ -1135,7 +1135,7 @@ void func_8007F5E0( btlUnit_t *unit, s32 mode )
 func_8007F710
 
 Applies the unit's state bits to the stats in use (unk_DE, by func_8008046C within 9990, 990
-for [7]): the D_800C94EC bits by their values (character 1 with unk_F9 3 gets the D_800C9504
+for [7]): the D_800C94EC bits by their values (character 1 with force 3 gets the D_800C9504
 bonus even without the bit), bit 0x16 to [4], [2], [3], bit 0x18 adds to [7], bit 7 clears it,
 bit 0x20 quarters [4], [5], [2], [3], [6], bits 0x22 and 0x2B add 100 percent; a command of
 kind 2 adds 50 to [5], [6], [7]
@@ -1149,50 +1149,50 @@ void func_8007F710( btlUnit_t *unit )
     for ( i = 0; i < 5; i++ ) {
         if ( Btl_TestBit( unit->stateBits, D_800C94EC[i] ) ) {
             n = unit->stateValues[D_800C94EC[i]];
-            if ( unit->slot == 1 && unit->unk_F9 == 3 ) {
+            if ( unit->slot == 1 && unit->force == 3 ) {
                 n += D_800C9504[i];
             }
             func_8008046C( &unit->stats[D_800C94F8[i]], n, 9990 );
-        } else if ( unit->slot == 1 && unit->unk_F9 == 3 ) {
+        } else if ( unit->slot == 1 && unit->force == 3 ) {
             func_8008046C( &unit->stats[D_800C94F8[i]], D_800C9504[i], 9990 );
         }
     }
     if ( Btl_TestBit( unit->stateBits, UST_RAGE ) ) {
-        func_8008046C( &unit->stats[4], unit->stateValues[UST_RAGE], 9990 );
-        func_8008046C( &unit->stats[2], unit->stateValues[UST_RAGE], 9990 );
-        func_8008046C( &unit->stats[3], unit->stateValues[UST_RAGE], 9990 );
+        func_8008046C( &unit->stats[STAT_ATTACK], unit->stateValues[UST_RAGE], 9990 );
+        func_8008046C( &unit->stats[STAT_SORCERY], unit->stateValues[UST_RAGE], 9990 );
+        func_8008046C( &unit->stats[STAT_RESPONSE], unit->stateValues[UST_RAGE], 9990 );
     }
     if ( Btl_TestBit( unit->stateBits, UST_AIR_SCREEN ) ) {
-        unit->stats[7] += unit->stateValues[UST_AIR_SCREEN];
-        if ( unit->stats[7] > 990 ) {
-            unit->stats[7] = 990;
+        unit->stats[STAT_PARRY] += unit->stateValues[UST_AIR_SCREEN];
+        if ( unit->stats[STAT_PARRY] > 990 ) {
+            unit->stats[STAT_PARRY] = 990;
         }
     }
     if ( Btl_TestBit( unit->stateBits, UST_FLASH ) ) {
-        unit->stats[7] = 0;
+        unit->stats[STAT_PARRY] = 0;
     }
     if ( Btl_TestBit( unit->stateBits, UST_BANISH ) ) {
-        unit->stats[4] /= 4;
-        unit->stats[5] /= 4;
-        unit->stats[2] /= 4;
-        unit->stats[3] /= 4;
-        unit->stats[6] /= 4;
+        unit->stats[STAT_ATTACK] /= 4;
+        unit->stats[STAT_DEFENCE] /= 4;
+        unit->stats[STAT_SORCERY] /= 4;
+        unit->stats[STAT_RESPONSE] /= 4;
+        unit->stats[STAT_RESISTANCE] /= 4;
     }
     if ( Btl_TestBit( unit->stateBits, 0x22 ) ) {
-        func_8008046C( &unit->stats[5], 100, 9990 );
+        func_8008046C( &unit->stats[STAT_DEFENCE], 100, 9990 );
     }
     if ( Btl_TestBit( unit->stateBits, 0x2B ) ) {
-        func_8008046C( &unit->stats[5], 100, 9990 );
-        func_8008046C( &unit->stats[6], 100, 9990 );
-        func_8008046C( &unit->stats[7], 100, 990 );
+        func_8008046C( &unit->stats[STAT_DEFENCE], 100, 9990 );
+        func_8008046C( &unit->stats[STAT_RESISTANCE], 100, 9990 );
+        func_8008046C( &unit->stats[STAT_PARRY], 100, 990 );
         return;
     }
     // a loop over the first command alone (retail keeps it)
     for ( i = 0; i < 1; i++ ) {
         if ( ( unit->cmds[i].kind & 0xF ) == 2 ) {
-            func_8008046C( &unit->stats[5], 50, 9990 );
-            func_8008046C( &unit->stats[6], 50, 9990 );
-            func_8008046C( &unit->stats[7], 50, 990 );
+            func_8008046C( &unit->stats[STAT_DEFENCE], 50, 9990 );
+            func_8008046C( &unit->stats[STAT_RESISTANCE], 50, 9990 );
+            func_8008046C( &unit->stats[STAT_PARRY], 50, 990 );
         }
     }
 }
@@ -1238,9 +1238,9 @@ void func_8007FA2C( s32 flag )
 ================
 func_8007FBAC
 
-The party's state effects at a turn's end: state bit 0x16 (not with bit 1) and bit 9 of unk_F5
+The party's state effects at a turn's end: state bit 0x16 (not with bit 1) and bit 9 of abilities
 each restore a tenth of the character's maxHp (bit 0x16's value grows by 10, to 10000); bit
-0x10 of unk_F5 raises unk_14 by one up to unk_18; state bit 0 takes 10 percent (not below 1)
+0x10 of abilities raises unk_14 by one up to unk_18; state bit 0 takes 10 percent (not below 1)
 with the screen flash. Each change is shown (func_8007DDBC); the battle's state value 5 is
 cleared without its bit
 ================
@@ -1275,7 +1275,7 @@ void func_8007FBAC( void )
             }
         }
         if ( unit->hp != 0 ) {
-            if ( Btl_TestBit( unit->unk_F5, 9 ) && !Btl_TestBit( unit->stateBits, UST_DISEASE ) ) {
+            if ( Btl_TestBit( unit->abilities, 9 ) && !Btl_TestBit( unit->stateBits, UST_DISEASE ) ) {
                 before = unit->hp;
                 unit->chr->hp += unit->chr->maxHp / 10;
                 if ( unit->chr->hp > unit->chr->maxHp ) {
@@ -1289,7 +1289,7 @@ void func_8007FBAC( void )
                 func_8007DDBC( 5, 4, id );
                 unit->unk_154 = 0;
             }
-            if ( Btl_TestBit( unit->unk_F5, 0x10 ) && unit->mp < unit->maxMp ) {
+            if ( Btl_TestBit( unit->abilities, 0x10 ) && unit->mp < unit->maxMp ) {
                 unit->mp++;
                 func_800701A8( unit );
                 unit->unk_154 = 1;
@@ -1321,8 +1321,8 @@ void func_8007FBAC( void )
 ================
 Btl_ResistsState
 
-Whether the unit is closed to mode (0..9): any mode with state bit 0x1F; with bit 8 of unk_F5
-modes 2, 3, 4, 8 and 9; else mode's own bit of unk_F5 for modes below 8, bit 0x1A for 8 and
+Whether the unit is closed to mode (0..9): any mode with state bit 0x1F; with bit 8 of abilities
+modes 2, 3, 4, 8 and 9; else mode's own bit of abilities for modes below 8, bit 0x1A for 8 and
 bit 0xB for 9
 ================
 */
@@ -1334,18 +1334,18 @@ s32 Btl_ResistsState( btlUnit_t *unit, s32 mode )
             return 1;
         }
     }
-    if ( Btl_TestBit( unit->unk_F5, 8 ) ) {
+    if ( Btl_TestBit( unit->abilities, 8 ) ) {
         if ( mode == 8 || mode == 3 || mode == 4 || mode == 2 || mode == 9 ) {
             return 1;
         }
     }
-    if ( mode < 8 && Btl_TestBit( unit->unk_F5, mode ) ) {
+    if ( mode < 8 && Btl_TestBit( unit->abilities, mode ) ) {
         return 1;
     }
-    if ( mode == 8 && Btl_TestBit( unit->unk_F5, 0x1A ) ) {
+    if ( mode == 8 && Btl_TestBit( unit->abilities, 0x1A ) ) {
         return 1;
     }
-    if ( mode == 9 && Btl_TestBit( unit->unk_F5, 0xB ) ) {
+    if ( mode == 9 && Btl_TestBit( unit->abilities, 0xB ) ) {
         return 1;
     }
     return 0;
@@ -1710,10 +1710,10 @@ void func_800808A8( btlUnit_t *unit, s32 arg1 )
 ================
 func_800808E0
 
-The unit's gauge unk_FC (0..100) and its level unk_FA (0..4, one per 25) by kind: 0 starts it
-from the party slot's gameState.unk_414 entry, 99 from 0, 2 clears unk_F9 and unk_FB, 3 takes
-unk_FB off it (a unit without unk_8 record), 5 sets the level (and returns the gauge), 4 adds
-D_800D2870 (double for a command of kind 2 or bit 0xA of unk_F5) to a party unit that is not
+The unit's gauge unk_FC (0..100) and its level forceLevel (0..4, one per 25) by kind: 0 starts it
+from the party slot's gameState.unk_414 entry, 99 from 0, 2 clears force and forceCost, 3 takes
+forceCost off it (a unit without unk_8 record), 5 sets the level (and returns the gauge), 4 adds
+D_800D2870 (double for a command of kind 2 or bit 0xA of abilities) to a party unit that is not
 out (state bits 9 and 0xF) and returns it; a new level runs func_8007171C, level 4 also
 state bit 0x12's test, counter 8 and func_80088680
 ================
@@ -1733,29 +1733,29 @@ s32 func_800808E0( btlUnit_t *unit, s32 kind )
         func_800808E0( unit, 5 );
         break;
     case 2:
-        unit->unk_F9 = 0;
-        unit->unk_FB = 0;
+        unit->force = 0;
+        unit->forceCost = 0;
         break;
     case 5:
         n = unit->gauge;
-        unit->unk_FA = 0;
+        unit->forceLevel = 0;
         if ( n >= 25 ) {
-            unit->unk_FA = 1;
+            unit->forceLevel = 1;
         }
         if ( n >= 50 ) {
-            unit->unk_FA++;
+            unit->forceLevel++;
         }
         if ( n >= 75 ) {
-            unit->unk_FA++;
+            unit->forceLevel++;
         }
         if ( n >= 100 ) {
-            unit->unk_FA++;
+            unit->forceLevel++;
         }
         break;
     case 3:
         if ( unit->def == NULL ) {
-            unit->gauge -= unit->unk_FB;
-            unit->unk_FB = 0;
+            unit->gauge -= unit->forceCost;
+            unit->forceCost = 0;
             func_800808E0( unit, 5 );
         }
         break;
@@ -1767,7 +1767,7 @@ s32 func_800808E0( btlUnit_t *unit, s32 kind )
             break;
         }
         n = D_800D2870;
-        if ( unit->cmd->kind == 2 || Btl_TestBit( unit->unk_F5, 0xA ) ) {
+        if ( unit->cmd->kind == 2 || Btl_TestBit( unit->abilities, 0xA ) ) {
             n *= 2;
         }
         unit->gauge += n;
@@ -1777,11 +1777,11 @@ s32 func_800808E0( btlUnit_t *unit, s32 kind )
         if ( unit->gauge < 0 ) {
             unit->gauge = 0;
         }
-        level = unit->unk_FA;
+        level = unit->forceLevel;
         func_800808E0( unit, 5 );
-        if ( level < unit->unk_FA ) {
+        if ( level < unit->forceLevel ) {
             func_8007171C( unit->slot, 1 );
-            if ( unit->unk_FA == 4 ) {
+            if ( unit->forceLevel == 4 ) {
                 // the test's result is dropped (as retail; setting the bit would be
                 // Btl_SetBit)
                 Btl_TestBit( unit->stateBits, UST_HIDE );
@@ -1823,7 +1823,7 @@ void func_80080B90( void )
 func_80080BD4
 
 Puts the unit in handler 5 (step 0), unless it is in handler 8 or has state bit 9 (or, with
-flag 0x2, state bit 0x11 or bit 0xE of unk_F5); it targets D_800D2A90, D_800D2A94 with flag
+flag 0x2, state bit 0x11 or bit 0xE of abilities); it targets D_800D2A90, D_800D2A94 with flag
 0x4, else the context's group and unit. Flag 0x1 counts unk_152 up, clears unk_154 and unk_100
 flag 0x8, which it sets without; flag 0x8 sets unk_100 flag 0x100, which it clears without
 ================
@@ -1832,7 +1832,7 @@ s32 func_80080BD4( btlCtx_t *ctx, btlUnit_t *unit, s32 flags )
 {
     if ( unit->handler != 8 && !Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
         if ( !( flags & 0x2 )
-             || ( !Btl_TestBit( unit->stateBits, UST_SUCTION ) && !Btl_TestBit( unit->unk_F5, 0xE ) ) ) {
+             || ( !Btl_TestBit( unit->stateBits, UST_SUCTION ) && !Btl_TestBit( unit->abilities, 0xE ) ) ) {
             unit->handler = 5;
             unit->step = 0;
             if ( flags & 0x4 ) {
@@ -2040,7 +2040,7 @@ s32 func_80081074( btlCtx_t *ctx, s32 mode )
             handler = unit->handler;
             func_800852A4( handler, ctx, unit );
             if ( handler != unit->handler && unit->step == 0 && unit->handler == 0
-                 && unit->unk_F9 == 4 && unit->cmd == &unit->cmds[1] ) {
+                 && unit->force == 4 && unit->cmd == &unit->cmds[1] ) {
                 D_800D2874 = slot + 1;
             }
             break;
@@ -2167,8 +2167,8 @@ func_80081634
 
 Whether the unit's move against the target of its unk_12C, unk_12E succeeds: never with unk_100
 flag 0x1, when func_800708E0 (kind 1) refuses the unit, or against a target whose command is
-not 1 or 0xFF or that has unk_100 flag 0x4. Else at a chance in 100 of (unk_DE[3] + the unk_1C
-difference) / 10, D_800C9544[unk_DE[8]], state bit 0x1C's value and D_8001D7EA[unk_FA], times
+not 1 or 0xFF or that has unk_100 flag 0x4. Else at a chance in 100 of (stats[STAT_RESPONSE] + the unk_1C
+difference) / 10, D_800C9544[stats[STAT_LUCK]], state bit 0x1C's value and D_8001D7EA[forceLevel], times
 1.5 for a command of kind 2
 ================
 */
@@ -2190,12 +2190,12 @@ s32 func_80081634( btlCtx_t *ctx, btlUnit_t *unit )
     if ( target->flags & 0x4 ) {
         return 0;
     }
-    chance = ( unit->stats[3] + ( unit->unk_1C - target->unk_1C ) ) / 10;
-    chance += D_800C9544[unit->stats[8]];
+    chance = ( unit->stats[STAT_RESPONSE] + ( unit->level - target->level ) ) / 10;
+    chance += D_800C9544[unit->stats[STAT_LUCK]];
     if ( Btl_TestBit( unit->stateBits, UST_COUNTER_UP ) ) {
         chance += unit->stateValues[UST_COUNTER_UP];
     }
-    chance += D_8001D7EA[unit->unk_FA];
+    chance += D_8001D7EA[unit->forceLevel];
     if ( ( unit->cmd->kind & 0xF ) == 2 ) {
         chance = chance * 150 / 100;
     }
@@ -2208,7 +2208,7 @@ func_800817D4
 
 Uses up the spellDefs entry of the unit's command (entry 0x36 instead, once, with state bit
 0x29): for unit kind 4 through Game_PaySpell and func_80070160, unless it is a kind-2 unit with
-unk_F9 1; otherwise by taking its unk_1 off the unit's unk_14 (not below 0)
+force 1; otherwise by taking its unk_1 off the unit's unk_14 (not below 0)
 ================
 */
 void func_800817D4( btlCtx_t *ctx, btlUnit_t *unit )
@@ -2223,7 +2223,7 @@ void func_800817D4( btlCtx_t *ctx, btlUnit_t *unit )
     }
     entry = &spellDefs[id];
     if ( unit->group == GROUP_PARTY ) {
-        if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
+        if ( unit->force != 1 || unit->slot != 2 ) {
             Game_PaySpell( entry );
             func_80070160( unit );
         }
@@ -2405,7 +2405,7 @@ func_80081D3C
 
 The acting unit's amount against target: with flag, a unit with flag 0x40 gives its command's
 unk_2 * 100 + unk_3 (and marks the target 0x80), and one with 0x400 marks the target 0x800;
-otherwise its unk_DE[2] times the unk_4 of its command's spellDefs entry
+otherwise its stats[STAT_SORCERY] times the unk_4 of its command's spellDefs entry
 ================
 */
 s32 func_80081D3C( btlCtx_t *ctx, btlUnit_t *target, s32 flag )
@@ -2422,14 +2422,14 @@ s32 func_80081D3C( btlCtx_t *ctx, btlUnit_t *target, s32 flag )
             target->flags |= 0x800;
         }
     }
-    return unit->stats[2] * spellDefs[unit->cmd->action].power;
+    return unit->stats[STAT_SORCERY] * spellDefs[unit->cmd->action].power;
 }
 
 /*
 ================
 func_80081E2C
 
-With state bit 0x11 or bit 0xE of unk_F5, the unit acts: func_800A2F24 on itself for bit 0x11,
+With state bit 0x11 or bit 0xE of abilities, the unit acts: func_800A2F24 on itself for bit 0x11,
 then func_800891F4 on its model; 1 when it acted, else 0
 ================
 */
@@ -2438,7 +2438,7 @@ s32 func_80081E2C( btlCtx_t *ctx, btlUnit_t *unit )
     s32 done;
 
     done = 0;
-    if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->unk_F5, 0xE ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->abilities, 0xE ) ) {
         if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) ) {
             func_800A2F24( ctx, unit, unit );
         }

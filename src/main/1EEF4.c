@@ -322,8 +322,8 @@ void func_80030058( void )
         game->places[i].body.dir = D_80011A94[i].unk_6;
         game->unk_43A[i] = 0;
         ch = &game->chars[i];
-        ch->hp = ch->maxHp = ch->mp = ch->maxMp = ch->unk_C = ch->unk_E = ch->unk_10 =
-            ch->unk_12 = ch->exp = 0;
+        ch->hp = ch->maxHp = ch->mp = ch->maxMp = ch->strength = ch->vitality = ch->sorcery =
+            ch->response = ch->exp = 0;
         ch->condition = 2;
         ch->unk_1 = flags[i];
         ch->level = levels[i] - 1;

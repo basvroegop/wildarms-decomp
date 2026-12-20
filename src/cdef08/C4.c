@@ -353,7 +353,7 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
         break;
     case 35:
         if ( D_80104C88.unk_0 == 0 ) {
-            func_8007D660( msg + 1, 0, 0, target->unk_1C, 0, 1 );
+            func_8007D660( msg + 1, 0, 0, target->level, 0, 1 );
             unit->step++;
         }
         break;
