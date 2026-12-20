@@ -232,19 +232,24 @@ typedef struct {
     u8  unk_6[0x4];
 } enemySkillDef_t;
 
-// 0xA-byte entries (used by 858BC, 8B14C, 8CCB8, 712B4; func_800A0D2C returns one). Retail
-// reads every byte from +4 on as its own u8 (func_80084A88, func_800A152C, func_800A0D48)
+// The Guardians: 0xA-byte records guardianDefs by rune index (the Guardian rune in the EQUIP_RUNE
+// slot less ITEM_FIRST_RUNE, Btl_GetRuneIndex; used by 858BC, 8B14C, 8CCB8, 712B4;
+// Btl_GetGuardianDef returns one). The element follows the rune: "Earth Rune" ELEM_EARTH,
+// "Water Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder Rune"
+// ELEM_THUNDER. Retail reads every byte from +4 on as its own u8 (func_80084A88, func_800A152C,
+// func_800A0D48). Type and member names invented (R7)
 typedef struct {
-    u16 unk_0;                  /* an amount (func_800A0F88, func_800A10E8) */
-    u8  unk_2;                  /* passed to func_80072460 as its mask */
+    u16 power;                  /* an amount (func_800A0F88, func_800A10E8) */
+    u8  element;                /* ELEM_*: passed to func_80072460 as its mask, copied to the
+                                   unit's unk_10E (func_80070B78) */
     u8  unk_3;                  /* no reader seen */
-    u8  unk_4;                  /* a chance in percent (func_800A0D48) */
+    u8  chance;                 /* in percent (func_800A0D48) */
     u8  unk_5;
     u8  unk_6;
     u8  unk_7;
     u8  unk_8;
     u8  unk_9;                  /* tested by func_800A152C */
-} UnkEntry_8001DA30;
+} guardianDef_t;
 
 // in address order
 extern s16              D_80011AB0[3];      // 10, 100, 500 (func_800345E4)
@@ -330,7 +335,7 @@ extern s16              armAttackUps[][8];  // the attack an ARM's attack level 
 extern u16              armUpgradeCosts[][7][3]; // the Gella of the next level, per ARM id,
                                             // level and stat (Menu_ArmUpgradeInput)
 extern u8               D_80019938[][2][4][4];
-extern char             *D_80019978[3];     // [1], [2] the Shift-JIS titles of a save
+extern char             *saveTitles[3];     // [1], [2] the Shift-JIS titles of a save
                                             // (UT0.OVR's func_801B8794); [0] holds its own
                                             // address
 extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
@@ -365,9 +370,9 @@ extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's
                                             // 6C9EC)
 extern char             *D_8001D7F8[];      // texts, the first character skipped
                                             // (func_8007D660)
-extern UnkEntry_8001C8D8 *D_8001D930[21];   // by summonPlace, the place of a summon
-                                            // (func_80084A88); 21 like the Guardian runes
-extern UnkEntry_8001DA30 D_8001DA30[];
+extern UnkEntry_8001C8D8 *D_8001D930[RUNE_COUNT]; // by summonPlace, the Guardian summoned
+                                            // (func_80084A88)
+extern guardianDef_t    guardianDefs[];     // by rune index
 extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,
                                             // 0x801B0000 (func_80025130, 55710)
 

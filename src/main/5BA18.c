@@ -2267,7 +2267,7 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
         break;
     case 5:
         value = Btl_Vary( unit->unk_154 - unit->stats[6], 10, 0 );
-        unit->unk_10E[0] = D_8001DA30[id].unk_2;
+        unit->unk_10E[0] = guardianDefs[id].element;
         break;
     case 0xFE:
         if ( actor->cmd->action == 0x33 ) {

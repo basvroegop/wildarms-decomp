@@ -1411,13 +1411,13 @@ s32 func_80098D48( s32 id )
 
 /*
 ================
-func_80098DEC
+Btl_GetRuneIndex
 
 The unit's Guardian rune (equip[EQUIP_RUNE]) as a rune index, less ITEM_FIRST_RUNE; -1 for none
 and for the Castle, Life and Love runes, and for the Death rune while func_80072C58 holds
 ================
 */
-s32 func_80098DEC( btlUnit_t *unit )
+s32 Btl_GetRuneIndex( btlUnit_t *unit )
 {
     s32 ret;
 
@@ -1864,8 +1864,8 @@ func_80099BF4
 
 As func_8009AF2C, for character 0's list (func_800987B8), taking its first entry: masks 4, 1
 and 2 when func_8006E36C is 1; else mask 2 (with at least two units, ctx->groups.count), mask 1, and
-mask 4 when the func_80098DEC slot gives no command. The target comes from the bits and the
-mask (unk_5) of id's armDefs record; id is dropped when no unit fits. With an id, also the
+mask 4 when the Btl_GetRuneIndex slot gives no command. The target comes from the bits and the
+mask (element) of id's armDefs record; id is dropped when no unit fits. With an id, also the
 command of list entry 4 (else 1)
 ================
 */
@@ -1901,8 +1901,8 @@ s32 func_80099BF4( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             }
         }
         if ( id < 0 ) {
-            n = func_80098DEC( unit );
-            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 ) ) {
+            n = Btl_GetRuneIndex( unit );
+            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
                 j = func_80098F48( unit, list, 2 );
                 if ( j != 0 ) {
                     entry = j;
@@ -1922,8 +1922,8 @@ s32 func_80099BF4( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             }
         }
         if ( id < 0 ) {
-            n = func_80098DEC( unit );
-            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 )
+            n = Btl_GetRuneIndex( unit );
+            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 )
                  && ( j = func_80098F48( unit, list, 2 ) ) != 0 ) {
                 entry = j;
                 cmd = n;
@@ -1999,8 +1999,8 @@ u8 D_800CA624[] = { 4, 1, 2, 0 };
 func_8009A078
 
 As func_80099BF4, with the list scans of D_800CA624: first the entry of each mask whose target
-(the mask unk_5 of its armDefs record) func_800724FC finds, then the first entry of any mask,
-then the command of the func_80098DEC slot. The target comes from the bits of id's record
+(the mask element of its armDefs record) func_800724FC finds, then the first entry of any mask,
+then the command of the Btl_GetRuneIndex slot. The target comes from the bits of id's record
 ================
 */
 s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
@@ -2044,8 +2044,8 @@ s32 func_8009A078( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
         if ( id < 0 ) {
             // RULE-EXCEPTION: R30, as func_8009B500: the slot in n's register, the entry in j's
-            n = func_80098DEC( unit );
-            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 ) ) {
+            n = Btl_GetRuneIndex( unit );
+            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
                 j = func_80098F48( unit, list, 2 );
                 if ( j != 0 ) {
                     entry = j;
@@ -2432,8 +2432,8 @@ s16 func_8009AE34( btlCtx_t *ctx, btlUnit_t *unit, s16 id )
 func_8009AF2C
 
 As func_8009B500, with the list scans in a fixed order: masks 4, 1 and 2 when func_8006E36C is 1;
-else mask 2 (with at least two units, ctx->groups.count), mask 1, and mask 4 when the func_80098DEC
-slot gives no command. A scan keeps the last entry when func_8009AE34 allows none, so only an
+else mask 2 (with at least two units, ctx->groups.count), mask 1, and mask 4 when the rune
+(Btl_GetRuneIndex) gives no command. A scan keeps the last entry when func_8009AE34 allows none, so only an
 empty list leaves id at -1. The target bits come from the record of id's kind (id % 16)
 ================
 */
@@ -2488,8 +2488,8 @@ s32 func_8009AF2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
         if ( id < 0 ) {
             // RULE-EXCEPTION: R30, as func_8009B500: the slot in n's register, the entry in j's
-            n = func_80098DEC( unit );
-            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 ) ) {
+            n = Btl_GetRuneIndex( unit );
+            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
                 j = func_80098F48( unit, list, 2 );
                 if ( j != 0 ) {
                     entry = j;
@@ -2522,8 +2522,8 @@ s32 func_8009AF2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         }
         if ( id < 0 ) {
             // RULE-EXCEPTION: R30, as above
-            n = func_80098DEC( unit );
-            if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 )
+            n = Btl_GetRuneIndex( unit );
+            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 )
                  && ( j = func_80098F48( unit, list, 2 ) ) != 0 ) {
                 entry = j;
                 cmd = n;
@@ -2592,7 +2592,7 @@ func_8009B500
 
 Picks a command of character 1's list (func_800989F0) for the masks D_800CA654, the first entry
 func_8009AE34 allows, with its target by the bits of its fastDrawDefs record; else the command of
-the func_80098DEC slot (func_80072BE0), else a plain one (func_80072AF0). Returns 3, 4, or 1
+the Btl_GetRuneIndex slot (func_80072BE0), else a plain one (func_80072AF0). Returns 3, 4, or 1
 or 2 by how it found the target. Unless arg4 is set, also the command of the list entry of arg2
 (func_80098F48)
 ================
@@ -2626,8 +2626,8 @@ s32 func_8009B500( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( id < 0 ) {
         // RULE-EXCEPTION: R30, retail keeps the slot in the register of n ($s2) and the entry in
         // that of j ($s0); separate locals take other registers and change the code
-        n = func_80098DEC( unit );
-        if ( n >= 0 && !func_80072460( ctx, D_8001DA30[n].unk_2, 4 ) ) {
+        n = Btl_GetRuneIndex( unit );
+        if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
             j = func_80098F48( unit, list, 2 );
             if ( j != 0 ) {
                 entry = j;

@@ -158,7 +158,7 @@ s32  func_800989F0( s32 mask );
 s32  func_80098B30( s32 id );
 s32  func_80098BBC( s32 arg0 );
 s32  func_80098D48( s32 id );
-s32  func_80098DEC( btlUnit_t *unit );
+s32  Btl_GetRuneIndex( btlUnit_t *unit );
 s32  func_80098E9C( s32 arg0 );
 s32  func_80098F48( btlUnit_t *unit, s32 arg1, s32 arg2 );
 s32  func_80098F78( btlCtx_t *ctx, s32 arg1, s32 arg2, s32 arg3, s32 id, s32 entry );

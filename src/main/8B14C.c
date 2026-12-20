@@ -236,8 +236,8 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s32 ret;
 
     key = gameState.unk_414[arg2].unk_0;
-    idx = func_80098DEC( unit );
-    if ( idx >= 0 && !func_80072460( ctx, D_8001DA30[idx].unk_2, 4 ) ) {
+    idx = Btl_GetRuneIndex( unit );
+    if ( idx >= 0 && !func_80072460( ctx, guardianDefs[idx].element, 4 ) ) {
         n = func_80098F48( unit, key, 3 );
         if ( n != 0 ) {
             uses = n;
@@ -369,8 +369,8 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s32 ret;
 
     key = gameState.unk_414[arg2].unk_0;
-    idx = func_80098DEC( unit );
-    if ( idx >= 0 && !func_80072460( ctx, D_8001DA30[idx].unk_2, 4 ) ) {
+    idx = Btl_GetRuneIndex( unit );
+    if ( idx >= 0 && !func_80072460( ctx, guardianDefs[idx].element, 4 ) ) {
         i = func_80098F48( unit, key, 3 );
         if ( i != 0 ) {
             uses = i;

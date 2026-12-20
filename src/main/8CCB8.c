@@ -1672,33 +1672,33 @@ s32 func_800A0A54( btlCtx_t *ctx )
 
 /*
 ================
-func_800A0D2C
+Btl_GetGuardianDef
 
-The D_8001DA30 entry of id
+The guardianDefs entry of id
 ================
 */
-UnkEntry_8001DA30 *func_800A0D2C( s32 id )
+guardianDef_t *Btl_GetGuardianDef( s32 id )
 {
-    return &D_8001DA30[id];
+    return &guardianDefs[id];
 }
 
 /*
 ================
 func_800A0D48
 
-func_8009EF48 by id's D_8001DA30 chance
+func_8009EF48 by id's guardianDefs chance
 ================
 */
 s32 func_800A0D48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
 {
-    UnkEntry_8001DA30   *entry = func_800A0D2C( id );
+    guardianDef_t   *entry = Btl_GetGuardianDef( id );
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
 
     if ( bit == 9
          && ( func_800705D0( target->stateBits, 0x1E ) || func_800705D0( target->unk_F5, 0xB ) ) ) {
         return 0;
     }
-    if ( Btl_Chance( 100, entry->unk_4 ) && !func_8007FEF0( target, bit ) ) {
+    if ( Btl_Chance( 100, entry->chance ) && !func_8007FEF0( target, bit ) ) {
         func_80070600( target, target->stateBits, bit );
     }
     return func_800705D0( target->stateBits, bit );
@@ -1708,7 +1708,7 @@ s32 func_800A0D48( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
 ================
 func_800A0E40
 
-The target's unk_154: Btl_Vary on unit's unk_DE[2] times id's D_8001DA30 value, at most 9999
+The target's unk_154: Btl_Vary on unit's unk_DE[2] times id's guardianDefs value, at most 9999
 ================
 */
 s32 func_800A0E40( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1716,7 +1716,7 @@ s32 func_800A0E40( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 value;
 
-    value = Btl_Vary( unit->stats[2] * func_800A0D2C( id )->unk_0, 10, 0 );
+    value = Btl_Vary( unit->stats[2] * Btl_GetGuardianDef( id )->power, 10, 0 );
     if ( value >= 10000 ) {
         value = 9999;
     }
@@ -1744,19 +1744,19 @@ s32 func_800A0EE8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_800A0F88
 
-Raises the target's state value 0xC by id's D_8001DA30 amount (to 999) and shows the change;
+Raises the target's state value 0xC by id's guardianDefs amount (to 999) and shows the change;
 then state bit 0x2E (ids below 21) or 0x2F, with a count of -4, the other cleared
 ================
 */
 s32 func_800A0F88( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    UnkEntry_8001DA30   *entry = func_800A0D2C( id );
+    guardianDef_t   *entry = Btl_GetGuardianDef( id );
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 old;
 
     func_80070600( target, target->stateBits, 0xC );
     old = target->stateValues[0xC];
-    target->stateValues[0xC] += entry->unk_0;
+    target->stateValues[0xC] += entry->power;
     if ( target->stateValues[0xC] >= 1000 ) {
         target->stateValues[0xC] = 999;
     }
@@ -1779,13 +1779,13 @@ s32 func_800A0F88( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_800A10E8
 
-Heals the target by id's D_8001DA30 amount times unit's unk_DE[2] (nothing with state bit 9,
+Heals the target by id's guardianDefs amount times unit's unk_DE[2] (nothing with state bit 9,
 which ids from 21 clear first) and sets its state bit 0x1F with a count of -3
 ================
 */
 s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    UnkEntry_8001DA30   *entry = func_800A0D2C( id );
+    guardianDef_t   *entry = Btl_GetGuardianDef( id );
     btlCtx_t            *ctx = btlCtx;
     btlUnit_t           *target = &ctx->groups.group[group].unit[slot];
     s32                 heal;
@@ -1795,7 +1795,7 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( id >= 21 ) {
         func_80070670( target, target->stateBits, 9 );
     }
-    heal = entry->unk_0 * unit->stats[2];
+    heal = entry->power * unit->stats[2];
     if ( func_800705D0( target->stateBits, 9 ) ) {
         heal = 0;
     }
@@ -1820,7 +1820,7 @@ s32 func_800A10E8( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 func_800A1264
 
-Heals the target by id's D_8001DA30 amount times unit's unk_DE[2]; ids from 21 first give every
+Heals the target by id's guardianDefs amount times unit's unk_DE[2]; ids from 21 first give every
 unit of the groups in use the share Btl_Vary takes of that amount (at most 9999), and heal
 by their sum over partySize instead. Units whose record has flag 0x10 in unk_87 take state bit
 9 instead. Nothing with state bit 9 or 1
@@ -1828,7 +1828,7 @@ by their sum over partySize instead. Units whose record has flag 0x10 in unk_87 
 */
 s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    UnkEntry_8001DA30   *entry;
+    guardianDef_t   *entry;
     btlCtx_t            *ctx = btlCtx;
     btlGroup_t          *grp;
     btlUnit_t           *target;    // RULE-EXCEPTION: R30, also each unit of the loop: retail
@@ -1841,7 +1841,7 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     s32                 heal;
     s32                 old;
 
-    entry = func_800A0D2C( id );
+    entry = Btl_GetGuardianDef( id );
     if ( id >= 21 ) {
         for ( i = 0, sum = 0; i < ctx->groups.count; i++ ) {
             grp = &ctx->groups.group[ctx->groups.ids[i]];
@@ -1851,7 +1851,7 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
                     target->unk_154 = target->hp;
                     func_80070600( target, target->stateBits, 9 );
                 } else {
-                    value = unit->stats[2] * entry->unk_0;
+                    value = unit->stats[2] * entry->power;
                     if ( value >= 10000 ) {
                         value = 9999;
                     }
@@ -1862,7 +1862,7 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         }
     }
     if ( id < 21 ) {
-        heal = entry->unk_0 * unit->stats[2];
+        heal = entry->power * unit->stats[2];
     } else {
         heal = sum / partySize;
     }
@@ -1893,7 +1893,7 @@ s32 func_800A1264( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 func_800A152C
 
 Runs the D_800CAA84 handler of the acting unit's command id (mod 21) with the id: on every party
-member in the fight (with an unk_C, or any for id 0x25) when id's D_8001DA30 entry has unk_9 set,
+member in the fight (with an unk_C, or any for id 0x25) when id's guardianDefs entry has unk_9 set,
 else on every unit of the groups in use; then updates every unit (func_8007FA2C). Returns the
 last handler's result
 ================
@@ -1910,7 +1910,7 @@ s32 func_800A152C( btlCtx_t *ctx )
     s32                 result;     // BUG: unset when no handler runs (retail returns its stack
                                     // slot as is); the callers ignore it
 
-    if ( func_800A0D2C( unit->cmd->action )->unk_9 ) {
+    if ( Btl_GetGuardianDef( unit->cmd->action )->unk_9 ) {
         for ( i = 0; i < partySize; i++ ) {
             target = &ctx->groups.group[GROUP_PARTY].unit[partyList.ids[i]];
             if ( target->hp != 0 || unit->cmd->action == 0x25 ) {

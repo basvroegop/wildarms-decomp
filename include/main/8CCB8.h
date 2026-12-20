@@ -214,7 +214,7 @@ s32  func_800A0458( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  func_800A0514( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  func_800A05C8( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  func_800A0A54( btlCtx_t *ctx );            // the last handler's result
-UnkEntry_8001DA30 *func_800A0D2C( s32 id );
+guardianDef_t *Btl_GetGuardianDef( s32 id );
 s32  func_800A0674( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  func_800A0788( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  func_800A091C( btlUnit_t *unit, s32 id, s32 group, s32 slot );

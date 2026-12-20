@@ -1405,6 +1405,7 @@ forceNames = 0x8001D4E4;
 forceHelp = 0x8001D5C0;
 btlMessages = 0x80019DAC;
 toolNames = 0x80017FD0;
+guardianDefs = 0x8001DA30;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -1707,6 +1708,8 @@ Menu_DrawShopSell = 0x800AAB04; // type:func
 Menu_ShopSellInput = 0x800AB3B0; // type:func
 Menu_DrawArmUpgrade = 0x800ABA94; // type:func
 Menu_ArmUpgradeInput = 0x800AC2B0; // type:func
+Btl_GetGuardianDef = 0x800A0D2C; // type:func
+Btl_GetRuneIndex = 0x80098DEC; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====
@@ -1719,7 +1722,7 @@ D_800195B0 = 0x800195B0; // size:0x58
 // a name table (game_tables.h); UT0.OVR's func_801B8794 saves name [7]
 armNames = 0x80015DD0;
 // three pointers: [1], [2] the Shift-JIS titles of a save (UT0.OVR's func_801B8794)
-D_80019978 = 0x80019978; // size:0xC
+saveTitles = 0x80019978; // size:0xC
 
 // ===== Battle overlay (loaded at 0x8017C000, not split yet) =====
 // Functions that 7762C's command handlers pass to its drivers as callbacks (called through the

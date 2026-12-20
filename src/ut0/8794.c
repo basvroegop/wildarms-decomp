@@ -69,12 +69,12 @@ void func_801B8794( void )
         D_801BE4C0.unk_2 = 0x13;
         D_801BE4C0.unk_3 = 1;
         if ( D_800D2C86 == 0 ) {
-            memcpy( D_801BE4C0.unk_4, D_80019978[1], 0x40 );
+            memcpy( D_801BE4C0.unk_4, saveTitles[1], 0x40 );
             func_801B86CC( &D_801BE4C0.unk_4[0x1C], D_801BE4B4 + 1, 0 );
             func_801B86CC( &D_801BE4C0.unk_4[0x26],
                            gameState.chars[gameState.party.ids[0]].level, 1 );
         } else {
-            memcpy( D_801BE4C0.unk_4, D_80019978[2], 0x40 );
+            memcpy( D_801BE4C0.unk_4, saveTitles[2], 0x40 );
             func_801B86CC( &D_801BE4C0.unk_4[0x1C], D_801BE4B4 + 1, 0 );
         }
         memset( D_801BE4C0.unk_44, 0, 0x1C );

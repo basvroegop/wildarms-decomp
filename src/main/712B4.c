@@ -1188,7 +1188,7 @@ command with the camera on MVS_MOTION (gameSettings.battleView kept in D_800D287
 s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlObj_t            *rec;
-    UnkEntry_8001DA30   *e;
+    guardianDef_t   *e;
     btlMesh_t           *tex;
 
     rec = &btlObjs[11];
@@ -1205,7 +1205,7 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
             func_8006D290( 0, ctx );
-            e = func_800A0D2C( unit->cmd->action );
+            e = Btl_GetGuardianDef( unit->cmd->action );
             battleMenuRingSound = e->unk_5;
             func_80069604( 6, 0 );
             func_80088728( ctx, e->unk_6, e->unk_7, e->unk_8, 16, 0 );
