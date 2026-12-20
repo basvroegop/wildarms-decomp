@@ -111,7 +111,7 @@ void func_8015A2F8( void )
 ================
 func_8015A39C
 
-Sets flag n of the game's flag words (D_80104570)
+Sets flag n of the game's flag words (gameFlags)
 ================
 */
 void func_8015A39C( s32 n )
@@ -123,7 +123,7 @@ void func_8015A39C( s32 n )
 ================
 func_8015A3E4
 
-Clears flag n of the game's flag words (D_80104570)
+Clears flag n of the game's flag words (gameFlags)
 ================
 */
 void func_8015A3E4( s32 n )
@@ -135,7 +135,7 @@ void func_8015A3E4( s32 n )
 ================
 func_8015A430
 
-Flag n of the game's flag words (D_80104570): -1 if set, else 0
+Flag n of the game's flag words (gameFlags): -1 if set, else 0
 ================
 */
 s32 func_8015A430( s32 n )

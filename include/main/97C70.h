@@ -48,7 +48,7 @@ extern menuPanel_t D_800DD554;
 extern UnkStruct_800DD56C D_800DD56C[3];
 
 // read only by this unit's C so far (owners open)
-extern s32  D_800D2D98;
+extern s32  scriptResult;
 
 //
 // 97C70.c

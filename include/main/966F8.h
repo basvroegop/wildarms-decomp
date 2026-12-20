@@ -42,7 +42,7 @@ extern char             D_800DD4B0[0x18];   // .bss: the name, padded with space
 extern u_long           *D_800D3000;        // image data for func_800A7318 (D_80110630)
 extern u_long           D_80110630[];
 extern s16              D_80111AE2;
-extern s32              D_80104570[40];     // copied from D_80110630 by func_800A73A0
+extern s32              gameFlags[40];     // copied from D_80110630 by func_800A73A0
 extern char             D_800193FC[];       // shared .rodata: the name screen's letters, 15 a row
 
 //

@@ -53,28 +53,28 @@ typedef struct {
     u8              slots;          // the equipment slots it fits: bit EQUIP_BIT( slot ), 0 for
                                     // none (Game_CanEquip, 97C70). EQUIP_RUNE's bit 0 also makes
                                     // stats percentages (Game_GetEquipStat)
-    itemDefHalf_t   unk_2;          // half: bit 0 used up (func_800470BC), bits 1-2 tested by
+    itemDefHalf_t   unk_2;          // half: bit 0 used up (Game_UseUpItem), bits 1-2 tested by
                                     // func_800950E4, bits 3-7 a field; byte[1]: a status mask
-                                    // (func_800487F0), with unk_4..unk_7 or-ed into a battle
+                                    // (Spell_Field), with unk_4..unk_7 or-ed into a battle
                                     // unit's unk_F0..unk_F4 (func_80080018)
     u8              unk_4;
     u8              unk_5;
     u8              unk_6;
     u8              unk_7;
     u16             stats[9];       // per stat, as UnkStruct_800A8950.unk_C: what it adds when
-                                    // equipped (Game_GetEquipStat; func_800475B8 adds [0..3]
+                                    // equipped (Game_GetEquipStat; Game_UseStatItem adds [0..3]
                                     // and [8] to a character's unk_C..unk_12 and unk_1C for
                                     // good); for a healing item [0] is the HP and [1] the MP it
                                     // restores
     u16             price;          // in Gella; the shop pays 3/4 of it (Menu_ShopSellInput),
                                     // 0 = cannot be sold
-    itemDefHalf_t   unk_1C;         // byte[0]: a percentage (func_80046BFC); half: bits 9-10 and
-                                    // 11-15 as unk_2's bits 1-2 and 3-7, for character 2 with
+    itemDefHalf_t   unk_1C;         // byte[0]: a percentage (Game_AddHpMpBonus); half: bits 9-10
+                                    // and 11-15 as unk_2's bits 1-2 and 3-7, for character 2 with
                                     // unk_F9 set (83188, 712B4)
     u8              unk_1E;
     u8              sortKey;        // the order of "Arrange" (Menu_SortItems)
     u8              unk_20[4];      // copied to a battle unit's unk_F5 (func_800703AC);
-                                    // [1], [2]: flags (func_80046908, func_80046BFC)
+                                    // [1], [2]: flags (Fld_CountSteps, Game_AddHpMpBonus)
 } itemDef_t;
 
 // The elements of an attack, the bits of the element members below (armDef_t, fastDrawDef_t,
@@ -144,7 +144,7 @@ typedef struct {
     u16 unk_6_2 : 5;            /* 5BA18 tests 0x18, 8B14C tests 0x1 and 0x2 */
     u16 unk_6_7 : 1;
     u8  mask;                   /* an attack's ELEM_* (passed to func_800724FC, copied to the unit's
-                                   unk_10E); a cure's: the states it keeps (func_80048038) */
+                                   unk_10E); a cure's: the states it keeps (Spell_Heal) */
     u8  unk_8[0x5];
     u8  unk_D;                  /* read by 712B4 and 74684 */
 } spellDef_t;
@@ -205,7 +205,7 @@ typedef struct {
 } itemName_t;
 
 // 0x0E-byte records, 15 entries scanned by 4F968's page 10; 1EEF4's func_800349A4 reads the six
-// halfwords of record D_800D2D0C as three pairs: the first goes to func_8004CF78, the other two
+// halfwords of record D_800D2D0C as three pairs: the first goes to Fld_PlaceParty, the other two
 // to records 0 and 1 at gameState.vehicles (their x, z)
 typedef struct {
     u8  unk_0;
@@ -341,7 +341,7 @@ extern char             *saveTitles[3];     // [1], [2] the Shift-JIS titles of 
 extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
 extern char             D_80019AF2[];       // "Best 5 Runners!!", the title of the five
                                             // names in D_80019A98 (func_800B02A0, 9EC7C)
-extern u8               *D_80019B08[];      // scripts func_800502E0 starts by number
+extern u8               *D_80019B08[];      // scripts Fld_StartCommonScript starts by number
 extern UnkActorDef_800588A4 D_80019B34[4];  // the vehicles' actor definitions, [v + 1]
 extern unkActorKind_t   D_80019B80[4];      // their kind records alike (Fld_PlaceVehicle,
                                             // the only user)

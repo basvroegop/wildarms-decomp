@@ -254,7 +254,7 @@ void func_800AF580( u_long *ot, s32 buf )
     AddPrim( ot, tile );
     tile = D_80104B88;
     for ( i = 0; i < 15; i++ ) {
-        if ( ( func_80050E4C( i + 460 ) || ( sysFlags & 0x22 ) )
+        if ( ( Game_TestFlag( i + 460 ) || ( sysFlags & 0x22 ) )
              && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
             tile->x0 = D_800DFF40.rect.x + D_800186CC[i].unk_2 / scale + gameSettings.screenX + dx;
             tile->y0 = D_800DFF40.rect.y + D_800186CC[i].unk_4 / scale + gameSettings.screenY + dy;

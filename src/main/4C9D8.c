@@ -79,7 +79,7 @@ s32 func_8005D658( menuWindow_t *win )
                 if ( win->cursor[0] == 5 ) {
                     for ( slot = 0; slot < 5; slot++ ) {
                         if ( slot != 1 && slot != 4 ) {
-                            func_80045BC0( win, gameState.party.ids[menuState->slot], slot );
+                            Menu_FillEquipList( win, gameState.party.ids[menuState->slot], slot );
                             Menu_SortItems();
                             while ( D_800D2D5A != 0 ) {
                                 D_800D2D5A--;
@@ -249,7 +249,7 @@ void func_8005DE0C( menuWindow_t *win )
     win->cursor[0] = 0;
     win->top = 0;
     Menu_OpenWindow( win, D_800DC968, 2 );
-    func_80045BC0( win, gameState.party.ids[menuState->slot], menuState->unk_6 );
+    Menu_FillEquipList( win, gameState.party.ids[menuState->slot], menuState->unk_6 );
     D_800D2F88 = 14;
 }
 
@@ -320,7 +320,7 @@ s32 func_8005DEA8( menuWindow_t *win )
         break;
     }
     if ( refresh ) {
-        func_80045BC0( win, gameState.party.ids[menuState->slot], menuState->unk_6 );
+        Menu_FillEquipList( win, gameState.party.ids[menuState->slot], menuState->unk_6 );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         if ( D_80104E00[cursor] != 0 ) {
@@ -347,9 +347,9 @@ s32 func_8005DEA8( menuWindow_t *win )
 func_8005E17C
 
 Window handler 4 (draw): the status of the current character beside the D_8010E6C0 list. The
-frame pieces, the face (func_80045F84, func_80045FB0), the state icons of unk_1, the icon of
+frame pieces, the face (func_80045F84, Menu_WarnColour), the state icons of unk_1, the icon of
 equipment slot menuState->unk_6, the changed-stat markers of D_801064C0, the list icons from
-row unk_22; then the name, level, the two value pairs coloured by func_8004600C, the stats with
+row unk_22; then the name, level, the two value pairs coloured by Menu_ValueColour, the stats with
 the new values beside the changed ones, the slot's entry name, the character's autoBattleNames text
 (unk_1 clear), the counts and names of the list, and the cursors
 ================
@@ -390,7 +390,7 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
         Menu_DrawSprt( 16, 172, 24, 8, 56, 0, 0x3C0, 0x107 );
         Menu_SetTPage( 0x380, 0x100 );
         n = func_80045F84( id );
-        pose = func_80045FB0( ch->hp, ch->maxHp, ch->unk_1 );
+        pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->unk_1 );
         col = n % 2 * 9;
         Menu_DrawSprt( 16, 8, 24, 32, ( pose * 3 + col ) * 8, n / 2 * 32 + 192, n * 16,
                        0x1EC );
@@ -437,13 +437,13 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
         }
         Menu_SetTPage( 0x340, 0x100 );
         textSpacing.unk_0 = -8;
-        Menu_Printf( 52, 7, func_80045FEC( ch ), 0, "%8s", charNames[id] );
+        Menu_Printf( 52, 7, Menu_CharColour( ch ), 0, "%8s", charNames[id] );
         textSpacing.unk_0 = 8;
         Menu_Printf( 30, 42, textColour, 0, "%2d", ch->level + 1 );
         textSpacing.unk_0 = 6;
-        Menu_Printf( 62, 19, func_8004600C( ch->hp, ch->maxHp ), 0, "%4d/%4d", ch->hp,
+        Menu_Printf( 62, 19, Menu_ValueColour( ch->hp, ch->maxHp ), 0, "%4d/%4d", ch->hp,
                      ch->maxHp );
-        Menu_Printf( 62, 29, func_8004600C( ch->mp, ch->maxMp ), 0, "%4d/%4d", ch->mp,
+        Menu_Printf( 62, 29, Menu_ValueColour( ch->mp, ch->maxMp ), 0, "%4d/%4d", ch->mp,
                      ch->maxMp );
         textSpacing.unk_0 = 7;
         for ( i = 0; i < 7; i++ ) {

@@ -216,7 +216,7 @@ INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D310);
 ================
 func_8015D310
 
-How far the actor main's D_8015F634->unk_48->unk_20 names is from the spot (0x250, 0x48), in
+How far the actor main's D_8015F634->unk_48->actor names is from the spot (0x250, 0x48), in
 rings: 0 below 4, 1 below 12, 2 below 20, 3 below 36, else 4
 
 Parked, 15 words off: the actor's base loaded first and the index added after (actor =
@@ -235,7 +235,7 @@ s32 func_8015D310( void )
     s32                 ring;
 
     actor = D_8015F634->unk_2C;
-    actor += D_8015F634->unk_48->unk_20;
+    actor += D_8015F634->unk_48->actor;
     dx = 0x250 - actor->body.x;
     dz = 0x48 - actor->body.z;
     dist = func_8015D28C( dx * dx + dz * dz );
@@ -275,7 +275,7 @@ INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D3E8);
 ================
 func_8015D3E8
 
-The time unk_58 of main's record D_8012D108 (frames, rounded down to tenths of a second) into
+The time unk_58 of main's record fldMap (frames, rounded down to tenths of a second) into
 script variables 0..2 (hours, minutes, tenths); its rank among the five best times unk_130: the
 later ones and their names (main's 18-byte name slots, func_8015D3C0) move down one, the time
 takes its place, and script variable 9 gets the rank; 1, or 0 and -1 when it is not among them
@@ -294,12 +294,12 @@ s32 func_8015D3E8( void )
     s32 rank;
     s32 i;
 
-    D_8015F634->unk_48->unk_58 = D_8015F634->unk_48->unk_58 / 6 * 6;
-    *(s32 *)D_8015F634->unk_44 = D_8015F634->unk_48->unk_58 / 3600;
-    D_8015F634->unk_44->unk_0[1].n = D_8015F634->unk_48->unk_58 / 60 % 60;
-    D_8015F634->unk_44->unk_0[2].n = D_8015F634->unk_48->unk_58 % 60 / 6;
+    D_8015F634->unk_48->timer = D_8015F634->unk_48->timer / 6 * 6;
+    *(s32 *)D_8015F634->unk_44 = D_8015F634->unk_48->timer / 3600;
+    D_8015F634->unk_44->unk_0[1].n = D_8015F634->unk_48->timer / 60 % 60;
+    D_8015F634->unk_44->unk_0[2].n = D_8015F634->unk_48->timer % 60 / 6;
     for ( rank = 0; rank < 5; rank++ ) {
-        if ( D_8015F634->unk_44->unk_130[rank] >= D_8015F634->unk_48->unk_58 ) {
+        if ( D_8015F634->unk_44->unk_130[rank] >= D_8015F634->unk_48->timer ) {
             break;
         }
     }
@@ -310,7 +310,7 @@ s32 func_8015D3E8( void )
                 func_8015D3C0( D_8015F634->unk_74 + ( i + 1 ) * 18, D_8015F634->unk_74 + i * 18 );
             }
         }
-        D_8015F634->unk_44->unk_130[rank] = D_8015F634->unk_48->unk_58;
+        D_8015F634->unk_44->unk_130[rank] = D_8015F634->unk_48->timer;
         D_8015F634->unk_44->unk_0[9].n = rank;
         return 1;
     }

@@ -174,7 +174,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
             win->cursor[0] = 0;
             win->panel.rect.h = 176;
             for ( i = 0; i < 15; i++ ) {
-                if ( ( func_80050E4C( i + 460 ) || ( sysFlags & 0x22 ) )
+                if ( ( Game_TestFlag( i + 460 ) || ( sysFlags & 0x22 ) )
                      && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
                     D_8010E6C0[PAGE_LIST_FIRST + count] = D_800186CC[i].unk_0;
                     D_80104E00[PAGE_LIST_FIRST + count] = i + 1;

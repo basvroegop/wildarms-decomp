@@ -491,7 +491,7 @@ s32 func_8017D49C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     D_80182458.records = 1;
     D_80182458.left = 0x10;
     D_80182458.frames = 0x10;
-    if ( func_800705D0( target->stateBits, 3 ) ) {
+    if ( Btl_TestBit( target->stateBits, UST_NULLIFY ) ) {
         D_80182458.arg = 0x5B;
     } else {
         D_80182458.arg = 0x3D;
@@ -1926,7 +1926,7 @@ s32 func_80180974( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         pos = &entry->move.from;
         if ( i == rec->count - 1 ) {
             Snd_Play( 0x1F );
-            if ( !func_800705D0( target->stateBits, 3 ) ) {
+            if ( !Btl_TestBit( target->stateBits, UST_NULLIFY ) ) {
                 func_8017CC44( ctx, pos, 0x3D, 6, 0x20, 0x7222, 0 );
                 func_8017CC44( ctx, pos, 0x3D, 4, 0x20, 0x7222, 0 );
             } else {

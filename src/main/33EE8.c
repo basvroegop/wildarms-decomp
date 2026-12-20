@@ -1,4 +1,5 @@
-// 33EE8.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 33EE8.c -- the field's contact tests, items and spells, the field tools and the field script
+// interpreter (placeholder unit name, R7; probably several source files, reports/units.md, 5)
 
 #define PARTY_MENU_RING_AS_FIELDS /* decision N: see 472B0.h */
 #define D_800D3048_AS_ARRAY     /* decision R: see 33EE8.h */
@@ -10,7 +11,7 @@
 // with lbu/sb, which no access to the s16 member gives
 extern u8               D_800D2E12;     // RULE-EXCEPTION: R2, decision N (see above)
 // BUG: 2D704's ground value, declared here as a larger object of unknown size (decision R): this
-// unit keeps its address in a register over the probes (func_80047928), which GCC 2.7 does only
+// unit keeps its address in a register over the probes (Game_UseOcarina), which GCC 2.7 does only
 // for an object that is not small data; 2D704 reaches the same u16 through $gp. US and EU exact
 // with this view
 extern u16              D_800D3048[];   // RULE-EXCEPTION: R2, decision R
@@ -24,9 +25,9 @@ s32 D_800D2624 = 0;
 s16 D_800D2628 = 0;
 s16 D_800D262A = 0;
 s16 D_800D262C = 0;
-s32 D_800D2630 = -1;
-s32 D_800D2634 = -1;
-s32 D_800D2638 = 0;
+s32 currentArea = -1;
+s32 nextArea = -1;
+s32 areaGlow = 0;
 s32 D_800D263C = -1;
 s32 D_800D2640 = 0;
 
@@ -65,15 +66,20 @@ unk800D2D38_t *D_800D2D38;
 u8 *D_800D2C80;
 u8 *D_800D2C74;
 
+/* ===== Field: bodies against the party leader and the actors ===== */
+
+/* Collision of a moving body with the leader and the other actors, the world map's zoom towards
+   nearby places, and which actor the leader touches */
+
 /*
 ================
-func_80044B08
+Fld_StopAtLeader
 
 Stops the move *dx, *dz of body (sets both to 0) when it would end inside the party leader's
 extent on the same layer
 ================
 */
-void func_80044B08( fldBody_t *body, s32 *dx, s32 *dz )
+void Fld_StopAtLeader( fldBody_t *body, s32 *dx, s32 *dz )
 {
     s32 x;
     s32 z;
@@ -108,17 +114,17 @@ void func_80044B08( fldBody_t *body, s32 *dx, s32 *dz )
 
 /*
 ================
-func_80044BF4
+Fld_MoveAgainstActors
 
 Moves body by *dx, *dz against the other actors (flag 2, one of 0x30001, none of 0x40000188,
-and 0x2000 too without mask, kind on in D_8012D108.unk_40, the same layer). The player's body
+and 0x2000 too without mask, kind on in fldMap.kindScripts, the same layer). The player's body
 slides along an actor it would end inside (none with actor flag 1, nor with 0x1000 while
 D_800D2C50 bit 1 is set); any other body stops at the first one, which gets flag 0x10000000
 as body does. *dx, *dz get the move left; 1 + the actor that stopped it, -1 when the player
 was stopped, else 0
 ================
 */
-s32 func_80044BF4( fldBody_t *body, s32 mask, s32 *dx, s32 *dz )
+s32 Fld_MoveAgainstActors( fldBody_t *body, s32 mask, s32 *dx, s32 *dz )
 {
     fldActor_t *actor;
     fldBody_t *other;
@@ -164,7 +170,7 @@ s32 func_80044BF4( fldBody_t *body, s32 mask, s32 *dx, s32 *dz )
     layer = body->layer;
     w = body->width;
     d = body->depth;
-    kinds = D_8012D108.unk_40;
+    kinds = fldMap.kindScripts;
     x = baseX + moveX;
     z = baseZ + moveZ;
     for ( actor = D_80120350, i = 0; i < n; i++, actor++ ) {
@@ -357,7 +363,7 @@ void func_80044F88( fldBody_t *body )
 
 /*
 ================
-func_800452BC
+Fld_TouchActors
 
 Tests the leader's record against the actors on its layer. Actors with flag 9 in unk_90 block
 where they overlap the leader; the others only when the player faces dir (a multiple of 6) and
@@ -367,7 +373,7 @@ pushable actor (flag 2) that the leader keeps walking into for 20 frames is move
 (func_8003CB6C). Returns 1 when the actor hit does not have flag 1
 ================
 */
-s32 func_800452BC( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push )
+s32 Fld_TouchActors( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push )
 {
     fldPlace_t *self;
     fldActor_t *actor;
@@ -485,7 +491,7 @@ s32 func_800452BC( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push )
         }
     }
     if ( found != 0 ) {
-        if ( D_8012D108.unk_40[D_80120350[found - 1].def->unk_A] != 0 ) {
+        if ( fldMap.kindScripts[D_80120350[found - 1].def->unk_A] != 0 ) {
             self->touched = found;
         }
         self->unk_2C = hitFlags;
@@ -500,13 +506,13 @@ s32 func_800452BC( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push )
 
 /*
 ================
-func_800457C8
+Fld_FindActorAt
 
 1 + the actor standing at body's place (same layer, same x and z), or 0. Only visible actors
-(flag 2, one of 0x30001, none of 0x60000188) whose kind is on in D_8012D108.unk_40 count
+(flag 2, one of 0x30001, none of 0x60000188) whose kind is on in fldMap.kindScripts count
 ================
 */
-s32 func_800457C8( fldBody_t *body )
+s32 Fld_FindActorAt( fldBody_t *body )
 {
     fldActor_t *actor;
     fldBody_t *other;
@@ -525,7 +531,7 @@ s32 func_800457C8( fldBody_t *body )
     x = body->x;
     z = body->z;
     n = D_800D2D1C;
-    kinds = D_8012D108.unk_40;
+    kinds = fldMap.kindScripts;
     found = 0;
     for ( ; i < n; i++, actor++ ) {
         other = &actor->body;
@@ -539,6 +545,11 @@ s32 func_800457C8( fldBody_t *body )
     }
     return found;
 }
+
+/* ===== Menus: the item windows' list and the text colours ===== */
+
+/* The list the item, skill and equipment windows show (D_8010E6C0 with its counts D_80104E00),
+   filled from the character's ARMs, Fast Draws or spells or from the item list */
 
 /*
 ================
@@ -554,22 +565,22 @@ void func_800458BC( s32 slot )
 
 /*
 ================
-func_800458D0
+Menu_DrawCharName
 
 Draws the name of the character in party slot slot, coloured by its state
 ================
 */
-void func_800458D0( s32 slot )
+void Menu_DrawCharName( s32 slot )
 {
     s32 id;
 
     id = gameState.party.ids[slot];
-    Menu_DrawText( charNames[id], 0, 500, 12, 0, func_80045FEC( &gameState.chars[id] ) | 0x300 );
+    Menu_DrawText( charNames[id], 0, 500, 12, 0, Menu_CharColour( &gameState.chars[id] ) | 0x300 );
 }
 
 /*
 ================
-func_80045954
+Menu_FillSkillList
 
 Fills the list the item windows show with the list of the character in party slot: character
 0's eight arms records, character 1's sixteen fastDraws records or character 2's 64 spells
@@ -582,7 +593,7 @@ into it. R36: an implicit-int definition that falls off its end (no return value
 // (exact in US and EU only then). guess: this callee (decision T); func_8005C054 or
 // Menu_OpenWindow as s32 gives the same bytes everywhere. Chosen because it builds the list and
 // its count D_800D2D5A, which its callers read, the most likely of the three to have returned one
-s32 func_80045954( menuWindow_t *win, s32 slot )
+s32 Menu_FillSkillList( menuWindow_t *win, s32 slot )
 {
     s32 i;
 
@@ -624,13 +635,13 @@ s32 func_80045954( menuWindow_t *win, s32 slot )
 
 /*
 ================
-func_80045B58
+Menu_FillItemList
 
 Copies the entry list gameState.items and its counts into the list the item windows show;
 win is not read
 ================
 */
-void func_80045B58( menuWindow_t *win )
+void Menu_FillItemList( menuWindow_t *win )
 {
     s32 i;
 
@@ -644,14 +655,14 @@ void func_80045B58( menuWindow_t *win )
 
 /*
 ================
-func_80045BC0
+Menu_FillEquipList
 
 Fills the list the item windows show with the entries of gameState.items that character ch
 can put in slot (Game_CanEquip), plus one empty row, and moves win's cursor and first row
 back into it
 ================
 */
-void func_80045BC0( menuWindow_t *win, s32 ch, s32 slot )
+void Menu_FillEquipList( menuWindow_t *win, s32 ch, s32 slot )
 {
     s32 i;
 
@@ -679,13 +690,13 @@ void func_80045BC0( menuWindow_t *win, s32 ch, s32 slot )
 
 /*
 ================
-func_80045D3C
+Menu_FillHeldItems
 
 Copies the entries of gameState.items that are held (count not 0) and their counts into the
 list the item windows show
 ================
 */
-void func_80045D3C( void )
+void Menu_FillHeldItems( void )
 {
     s32 i;
 
@@ -701,13 +712,13 @@ void func_80045D3C( void )
 
 /*
 ================
-func_80045DC8
+Menu_StoreItemList
 
 Copies the item windows' list back into gameState.items and its counts, clearing the counts
 past its end
 ================
 */
-void func_80045DC8( void )
+void Menu_StoreItemList( void )
 {
     s32 i;
 
@@ -770,12 +781,12 @@ s32 func_80045F84( s32 n )
 
 /*
 ================
-func_80045FB0
+Menu_WarnColour
 
 Text colour of a value out of max: 2 at or below a tenth of max or when status is set, else 0
 ================
 */
-s32 func_80045FB0( s32 value, s32 max, s32 status )
+s32 Menu_WarnColour( s32 value, s32 max, s32 status )
 {
     if ( value <= max / 10 ) {
         return 2;
@@ -785,12 +796,12 @@ s32 func_80045FB0( s32 value, s32 max, s32 status )
 
 /*
 ================
-func_80045FEC
+Menu_CharColour
 
 Text colour for ch: 3, or textColour when its autoBattle plan is 0 ("Manual")
 ================
 */
-s32 func_80045FEC( gameChar_t *ch )
+s32 Menu_CharColour( gameChar_t *ch )
 {
     s32 colour;
 
@@ -803,13 +814,13 @@ s32 func_80045FEC( gameChar_t *ch )
 
 /*
 ================
-func_8004600C
+Menu_ValueColour
 
 Text colour of value out of max: 6 at 0, 5 at max, 2 at or below a tenth of max, else the
 text colour
 ================
 */
-s32 func_8004600C( s32 value, s32 max )
+s32 Menu_ValueColour( s32 value, s32 max )
 {
     if ( value == 0 ) {
         return 6;
@@ -822,6 +833,11 @@ s32 func_8004600C( s32 value, s32 max )
     }
     return 2;
 }
+
+/* ===== Items, equipment, levels and walking ===== */
+
+/* The item list, equipment and the stats it adds, levels and experience, and what each step of
+   walking does to the party */
 
 /*
 ================
@@ -1038,7 +1054,7 @@ Game_RaiseLevelStats
 
 Raises character id's stats by its level record: unk_4..unk_12 grow by the record's fields,
 unk_14..unk_1A follow from them (unk_C, half of unk_E and unk_10, a tenth of unk_12), and
-condition moves by a random step of D_800C7F6C, kept within 0..4
+condition moves by a random step of conditionSteps, kept within 0..4
 ================
 */
 void Game_RaiseLevelStats( s32 id, s32 level )
@@ -1062,7 +1078,7 @@ void Game_RaiseLevelStats( s32 id, s32 level )
     ch->unk_18 = ch->unk_10 / 2;
     ch->unk_1A = ch->unk_12 / 10;
     row = ch->condition == 4 ? 0 : ch->condition == 0 ? 1 : 2;
-    ch->condition += D_800C7F6C[row][rand() & 0xF];
+    ch->condition += conditionSteps[row][rand() & 0xF];
     if ( ch->condition > 4 ) {
         ch->condition = 4;
     }
@@ -1101,19 +1117,19 @@ s32 Game_AddExp( s32 id, s32 exp )
     }
     if ( ch->equip[EQUIP_ACCESSORY] >= 0 ) {
         Game_CalcMaxHpMp( ch, ch->equip[EQUIP_ACCESSORY], 0 );
-        func_80046BFC( ch, ch->equip[EQUIP_ACCESSORY] );
+        Game_AddHpMpBonus( ch, ch->equip[EQUIP_ACCESSORY] );
     }
     return n;
 }
 
 /*
 ================
-func_800468F8
+Fld_ResetSteps
 
 Clears D_800D2628 and D_800D262A
 ================
 */
-void func_800468F8( void )
+void Fld_ResetSteps( void )
 {
     D_800D262A = 0;
     D_800D2628 = 0;
@@ -1121,7 +1137,7 @@ void func_800468F8( void )
 
 /*
 ================
-func_80046908
+Fld_CountSteps
 
 Per frame of walking: adds the player's step to the distance D_800D2628, D_800D262A; each 32 of
 it is a step (D_800D262C counts four). Each step a party member may lose its flags 8 (1 in 8)
@@ -1130,7 +1146,7 @@ its equipment (itemDefs flags), and with flag 0x80 loses D_80011AB0[0] of unk_4 
 a screen flash
 ================
 */
-void func_80046908( void )
+void Fld_CountSteps( void )
 {
     gameState_t *game = &gameState;
     fldPlayer_t *player = gameState.player;
@@ -1140,7 +1156,7 @@ void func_80046908( void )
     s32 i;
 
     if ( D_800D2C50 & 2 ) {
-        func_800468F8();
+        Fld_ResetSteps();
         D_800D262C = 0;
     } else {
         dx = abs( player->stepX );
@@ -1178,7 +1194,7 @@ void func_80046908( void )
                         }
                     }
                 }
-                func_800468F8();
+                Fld_ResetSteps();
                 if ( D_800D262C >= 4 ) {
                     D_800D262C = 0;
                 }
@@ -1189,13 +1205,13 @@ void func_80046908( void )
 
 /*
 ================
-func_80046BFC
+Game_AddHpMpBonus
 
 Raises ch's maxHp (unk_20[2] flags 0x60) and maxMp (flags 0x18) by the percentage of entry id,
 at most 9999
 ================
 */
-void func_80046BFC( gameChar_t *ch, s32 id )
+void Game_AddHpMpBonus( gameChar_t *ch, s32 id )
 {
     itemDef_t *e;
     u8 flags;
@@ -1259,13 +1275,13 @@ void Game_CalcMaxHpMp( gameChar_t *ch, s32 id, s32 clamp )
 
 /*
 ================
-func_80046E1C
+Btl_SyncCharUnit
 
 With D_800D2C50 bit 30 set: copies ch's hp..maxMp to unk_C..unk_18 of the party unit that
 ch belongs to
 ================
 */
-void func_80046E1C( gameChar_t *ch )
+void Btl_SyncCharUnit( gameChar_t *ch )
 {
     btlCtx_t *ctx;
     s32 i;
@@ -1305,15 +1321,15 @@ void Game_Equip( gameChar_t *ch, s32 slot, s32 list )
         gameState.itemCounts[i]++;
         if ( slot == 1 ) {
             Game_CalcMaxHpMp( ch, gameState.items[i], 1 );
-            func_80046E1C( ch );
+            Btl_SyncCharUnit( ch );
         }
     }
     if ( list >= 0 && gameState.itemCounts[list] != 0 ) {
         ch->equip[slot] = gameState.items[list];
         gameState.itemCounts[list]--;
         if ( slot == 1 ) {
-            func_80046BFC( ch, gameState.items[list] );
-            func_80046E1C( ch );
+            Game_AddHpMpBonus( ch, gameState.items[list] );
+            Btl_SyncCharUnit( ch );
         }
     } else {
         ch->equip[slot] = -1;
@@ -1334,12 +1350,12 @@ itemDef_t *Game_GetItemDef( s32 id )
 
 /*
 ================
-func_80047048
+Game_IsItemUsable
 
 Flag bit 1 (bit 2 when D_800D2C50 bit 30 is clear) of entry id's itemDefs record
 ================
 */
-s32 func_80047048( s32 id )
+s32 Game_IsItemUsable( s32 id )
 {
     u32 flags;
 
@@ -1352,35 +1368,41 @@ s32 func_80047048( s32 id )
 
 /*
 ================
-func_80047090
+Game_GetItemTarget
 
 The 5-bit field at bit 3 of entry id's itemDefs flags
 ================
 */
-s32 func_80047090( s32 id )
+s32 Game_GetItemTarget( s32 id )
 {
     return ( Game_GetItemDef( id )->unk_2.half >> 3 ) & 0x1F;
 }
 
 /*
 ================
-func_800470BC
+Game_UseUpItem
 
 Takes one of the current list slot (menuState->unk_C) when rec's flag bit 0 is set; returns
 how many are left
 ================
 */
-s32 func_800470BC( itemDef_t *rec )
+s32 Game_UseUpItem( itemDef_t *rec )
 {
     gameState.itemCounts[menuState->unk_C] -= rec->unk_2.half & 1;
     return gameState.itemCounts[menuState->unk_C];
 }
 
+/* ===== Item use: the handlers of the item table ===== */
+
+/* itemUseFns, by item id (itemNames): the berries and cures, the apples, the Bullet Clip, the
+   Secret Sign, the Magic Map, the Gella Coin, the Ocarina, the Lucky Card and the equipment that
+   casts a spell */
+
 /*
 ================
-func_80047114
+Game_UseCureItem
 
-D_800C7F9C handler, a healing entry used on character target (all three when target < 0):
+itemUseFns handler, a healing entry used on character target (all three when target < 0):
 takes the states its masks clear off (ids 0x48..0x4F: the bits of unk_20[0], unk_20[1] are
 cleared instead), then heals unk_4 by unk_8[0] (0xFFFF: three times the unit's unk_DE[1],
 clearing state bit 9) and unk_8 by unk_8[1], up to unk_6 and unk_A. In battle the party units
@@ -1389,7 +1411,7 @@ character with flag 0x40. Then the entry is used up (2 once none are left) and t
 redone; 0 when nothing changed. oldHp/oldMp: invented names (guess: unk_4/unk_8 are HP and MP)
 ================
 */
-s32 func_80047114( s32 id, s32 mode, s32 target )
+s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
 {
     btlCtx_t *ctx;
     itemDef_t *e;
@@ -1427,14 +1449,14 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
             if ( e->stats[0] != 0 ) {
                 if ( e->stats[0] == 0xFFFF ) {
                     n = unit->stats[1] * 3;
-                    func_80070670( unit, unit->stateBits, 9 );
+                    Btl_ClearBit( unit, unit->stateBits, UST_DOWN );
                 } else {
                     n = e->stats[0];
                 }
-                if ( func_800705D0( unit->stateBits, 9 ) ) {
+                if ( Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
                     n = 0;
                 }
-                if ( func_800705D0( unit->stateBits, 1 ) ) {
+                if ( Btl_TestBit( unit->stateBits, UST_DISEASE ) ) {
                     n = 0;
                 }
                 if ( ( unit->chr->hp += n ) > unit->chr->maxHp ) {
@@ -1447,7 +1469,7 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
             oldMp = unit->chr->mp;
             if ( e->stats[1] != 0 ) {
                 n = e->stats[1];
-                if ( func_800705D0( unit->stateBits, 9 ) ) {
+                if ( Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
                     n = 0;
                 }
                 if ( ( unit->chr->mp += n ) > unit->chr->maxMp ) {
@@ -1490,24 +1512,24 @@ s32 func_80047114( s32 id, s32 mode, s32 target )
         }
     }
     if ( result != 0 ) {
-        if ( !func_800470BC( e ) ) {
+        if ( !Game_UseUpItem( e ) ) {
             result = 2;
         }
-        func_80045B58( NULL );
+        Menu_FillItemList( NULL );
     }
     return result;
 }
 
 /*
 ================
-func_800475B8
+Game_UseStatItem
 
-D_800C7F9C handler: adds item id's stats to character target (stats[0..3] to unk_C..unk_12,
+itemUseFns handler: adds item id's stats to character target (stats[0..3] to unk_C..unk_12,
 stats[8] to condition, which stops at 4), and derives unk_14..unk_1A from them; uses up the item
 then (2 once none are left). 0 when condition was already full
 ================
 */
-s32 func_800475B8( s32 id, s32 mode, s32 target )
+s32 Game_UseStatItem( s32 id, s32 mode, s32 target )
 {
     gameChar_t *ch;
     itemDef_t *rec;
@@ -1530,24 +1552,24 @@ s32 func_800475B8( s32 id, s32 mode, s32 target )
         result = 0;
     }
     if ( result != 0 ) {
-        if ( func_800470BC( rec ) == 0 ) {
+        if ( Game_UseUpItem( rec ) == 0 ) {
             result = 2;
         }
-        func_80045B58( NULL );
+        Menu_FillItemList( NULL );
     }
     return result;
 }
 
 /*
 ================
-func_80047718
+Game_UseBulletClip
 
-D_800C7F9C handler: Game_UpdateArmBullets for the menu's choice (unk_E[0], or unk_1A[0] when
+itemUseFns handler: Game_UpdateArmBullets for the menu's choice (unk_E[0], or unk_1A[0] when
 D_800D2C50 bit 30 is clear); when that succeeds, uses up the entry and returns 2 once none are
 left
 ================
 */
-s32 func_80047718( s32 id, s32 mode, s32 target )
+s32 Game_UseBulletClip( s32 id, s32 mode, s32 target )
 {
     itemDef_t *rec;
     s32 result;
@@ -1558,7 +1580,7 @@ s32 func_80047718( s32 id, s32 mode, s32 target )
     } else {
         result = Game_UpdateArmBullets( menuState->unk_1A[0] );
     }
-    if ( result != 0 && func_800470BC( rec ) == 0 ) {
+    if ( result != 0 && Game_UseUpItem( rec ) == 0 ) {
         result = 2;
     }
     return result;
@@ -1566,14 +1588,14 @@ s32 func_80047718( s32 id, s32 mode, s32 target )
 
 /*
 ================
-func_800477B4
+Game_UseSecretSign
 
-D_800C7F9C handler: takes one from the unk_1 of character 1's list record chosen in the menu
+itemUseFns handler: takes one from the unk_1 of character 1's list record chosen in the menu
 (unk_E[1], or unk_1A[1] when D_800D2C50 bit 30 is clear; low four bits) while more than one is
 left; then uses up the entry, 2 once none are left. 0 when nothing was taken
 ================
 */
-s32 func_800477B4( s32 id, s32 mode, s32 target )
+s32 Game_UseSecretSign( s32 id, s32 mode, s32 target )
 {
     itemDef_t *rec;
     fastDrawSlot_t *e;
@@ -1592,7 +1614,7 @@ s32 func_800477B4( s32 id, s32 mode, s32 target )
         e->cost--;
         result = 1;
     }
-    if ( result != 0 && func_800470BC( rec ) == 0 ) {
+    if ( result != 0 && Game_UseUpItem( rec ) == 0 ) {
         result = 2;
     }
     return result;
@@ -1600,10 +1622,10 @@ s32 func_800477B4( s32 id, s32 mode, s32 target )
 
 /*
 ================
-func_80047874
+Game_UseMagicMap
 ================
 */
-s32 func_80047874( s32 arg0, s32 arg1, s32 arg2 )
+s32 Game_UseMagicMap( s32 arg0, s32 arg1, s32 arg2 )
 {
     func_800A67B0( 12, ( worldMode & WORLD_MAP_MASK ) - 1, 0 );
     return 1;
@@ -1611,13 +1633,13 @@ s32 func_80047874( s32 arg0, s32 arg1, s32 arg2 )
 
 /*
 ================
-func_800478AC
+Game_UseGellaCoin
 
-D_800C7F9C handler: in battle (D_800D2C50 bit 30) caps the battle's state value 5 at 3 and
+itemUseFns handler: in battle (D_800D2C50 bit 30) caps the battle's state value 5 at 3 and
 sets its state bit 5 once it gets there; elsewhere starts script 7 or 8 at random; 1
 ================
 */
-s32 func_800478AC( void )
+s32 Game_UseGellaCoin( void )
 {
     btlCtx_t *ctx;
     u8 *bits;
@@ -1625,28 +1647,28 @@ s32 func_800478AC( void )
     ctx = btlCtx;
     if ( D_800D2C50 & 0x40000000 ) {
         bits = ctx->states.bits;
-        if ( ctx->states.values[5] >= 3 ) {
-            ctx->states.values[5] = 3;
-            func_80070600( NULL, bits, 5 );
+        if ( ctx->states.values[BST_GELLA_COIN] >= 3 ) {
+            ctx->states.values[BST_GELLA_COIN] = 3;
+            Btl_SetBit( NULL, bits, BST_GELLA_COIN );
         }
     } else {
-        func_800502E0( ( rand() & 1 ) + 7 );
+        Fld_StartCommonScript( ( rand() & 1 ) + 7 );
     }
     return 1;
 }
 
 /*
 ================
-func_80047928
+Game_UseOcarina
 
-D_800C7F9C handler: probes the ground (func_80043024) at four points in front of the party
+itemUseFns handler: probes the ground (func_80043024) at four points in front of the party
 leader (x +- 7, z - 8 and z - 24); flag 0x1ED is cleared when one is ground 0x1000, 0x3000 or
 0x4000 or an actor stands 16 ahead, else set. Flag 0x1EE follows flag 1 of the Fld_FindVehicle
 actor of kind 2, if there is one; then starts the map's script 1; 1
 
 ================
 */
-s32 func_80047928( void )
+s32 Game_UseOcarina( void )
 {
     gameState_t *game;
     fldPlace_t *leader;
@@ -1684,39 +1706,39 @@ s32 func_80047928( void )
          || ground[2] == 0x1000 || ground[2] == 0x3000 || ground[2] == 0x4000
          || ground[3] == 0x1000 || ground[3] == 0x3000 || ground[3] == 0x4000
          || func_800449B0( 0, -16 ) ) {
-        func_80050E04( 0x1ED );
+        Game_ClearFlag( 0x1ED );
     } else {
-        func_80050DC0( 0x1ED );
+        Game_SetFlag( 0x1ED );
     }
     n = Fld_FindVehicle( 2 );
     if ( n != 0 ) {
         if ( Fld_GetActor( n - 1 )->body.flags & 1 ) {
-            func_80050DC0( 0x1EE );
+            Game_SetFlag( 0x1EE );
         } else {
-            func_80050E04( 0x1EE );
+            Game_ClearFlag( 0x1EE );
         }
     }
-    func_80050354( 1 );
+    Fld_StartMapScript( 1 );
     return 1;
 }
 
 /*
 ================
-func_80047B24
+Game_UseLuckyCard
 
-D_800C7F9C handler: sets the battle's state bit 6, then uses up the entry; 1, or 2 when none
+itemUseFns handler: sets the battle's state bit 6, then uses up the entry; 1, or 2 when none
 are left
 ================
 */
-s32 func_80047B24( s32 id, s32 arg1, s32 arg2 )
+s32 Game_UseLuckyCard( s32 id, s32 arg1, s32 arg2 )
 {
     itemDef_t *rec;
     s32 result;
 
     rec = Game_GetItemDef( id );
     result = 1;
-    func_80070600( NULL, btlCtx->states.bits, 6 );
-    if ( func_800470BC( rec ) == 0 ) {
+    Btl_SetBit( NULL, btlCtx->states.bits, BST_LUCKY_CARD );
+    if ( Game_UseUpItem( rec ) == 0 ) {
         result = 2;
     }
     return result;
@@ -1724,14 +1746,14 @@ s32 func_80047B24( s32 id, s32 arg1, s32 arg2 )
 
 /*
 ================
-func_80047B88
+Game_UseSpellItem
 
-D_800C7F9C handler: when the battle's current party unit has unk_F9 1 and unk_0 2, its command
+itemUseFns handler: when the battle's current party unit has unk_F9 1 and unk_0 2, its command
 becomes kind 3 with the entry's unk_1E (func_8006F100) and func_8007D660 effect 0x26 shows it,
 else effect 0x25; uses up the entry; how many are left
 ================
 */
-s32 func_80047B88( s32 id, s32 mode, s32 target )
+s32 Game_UseSpellItem( s32 id, s32 mode, s32 target )
 {
     itemDef_t *rec;
     btlCtx_t *ctx;
@@ -1749,15 +1771,16 @@ s32 func_80047B88( s32 id, s32 mode, s32 target )
     } else {
         func_8007D660( 0x25, 0, 0, 0, 0, 0 );
     }
-    return func_800470BC( rec );
+    return Game_UseUpItem( rec );
 }
 
 /*
 ================
 func_80047C88
 
-D_800C7F9C handler: when the battle's current party unit has unk_F9 1 and unk_0 2, clears its
-state bit 0 and runs func_8007FA2C( 1 ). Looks entry id up first (Game_GetItemDef) and drops it
+Shaped as an item handler, but in no table (nothing in the binary refers to it): when the
+battle's current party unit has unk_F9 1 and unk_0 2, clears its state bit 0 (UST_POISON) and runs
+func_8007FA2C( 1 ). Looks item id up first (Game_GetItemDef) and drops it
 ================
 */
 s32 func_80047C88( s32 id )
@@ -1769,7 +1792,7 @@ s32 func_80047C88( s32 id )
     ctx = btlCtx;
     unit = &ctx->party->unit[ctx->slot];
     if ( unit->unk_F9 == 1 && unit->slot == 2 ) {
-        func_80070670( unit, unit->stateBits, 0 );
+        Btl_ClearBit( unit, unit->stateBits, UST_POISON );
         func_8007FA2C( 1 );
     }
     // R36: no return; it falls off the end with $v0 live, as retail (a K&R implicit int)
@@ -1777,30 +1800,30 @@ s32 func_80047C88( s32 id )
 
 /*
 ================
-func_80047D0C
+Game_UseSheriffWhop
 
-D_800C7F9C handler: starts func_8007D660 effect 0x25 and uses up the entry; how many are left
+itemUseFns handler: starts func_8007D660 effect 0x25 and uses up the entry; how many are left
 ================
 */
-s32 func_80047D0C( s32 id, s32 mode, s32 target )
+s32 Game_UseSheriffWhop( s32 id, s32 mode, s32 target )
 {
     itemDef_t *rec;
 
     rec = Game_GetItemDef( id );
     func_8007D660( 0x25, 0, 0, 0, 0, 0 );
-    return func_800470BC( rec );
+    return Game_UseUpItem( rec );
 }
 
 /*
 ================
-func_80047D58
+Game_UseItem
 
-Uses the entry of the current list slot (menuState->unk_C): runs its D_800C7F9C handler in
+Uses the entry of the current list slot (menuState->unk_C): runs its itemUseFns handler in
 mode 4, on the character in party slot menuState->unk_4 unless the entry's flags have bit 3
 (target -1); 0 when the slot is empty, -1 when the entry has no handler
 ================
 */
-s32 func_80047D58( void )
+s32 Game_UseItem( void )
 {
     s32 id;
     s32 target;
@@ -1809,33 +1832,33 @@ s32 func_80047D58( void )
         return 0;
     }
     id = menuState->unk_8;
-    if ( func_80047090( id ) & 8 ) {
+    if ( Game_GetItemTarget( id ) & 8 ) {
         target = -1;
     } else {
         target = gameState.party.ids[menuState->unk_4];
     }
-    if ( D_800C7F9C[id] == NULL ) {
+    if ( itemUseFns[id] == NULL ) {
         return -1;
     }
-    return D_800C7F9C[id]( id, 4, target );
+    return itemUseFns[id]( id, 4, target );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80047E08);
+INCLUDE_ASM("asm/main/nonmatchings/33EE8", Btl_UseItem);
 #ifdef NON_MATCHING
 /*
 ================
-func_80047E08
+Btl_UseItem
 
-Uses the entry of unit's command from battle: runs its D_800C7F9C handler with the command's
+Uses the entry of unit's command from battle: runs its itemUseFns handler with the command's
 list slot and character in the menu state, which is restored after; ctx is not read
 
 NON_MATCHING: only the frame: retail reserves 0x20 more bytes below the saved registers
 that nothing reads or writes (an unused stack area, AGENTS.md deferred decisions). make eucheck:
 source (EU the same 0x20), but no type of the function or its family fills 0x20 as one type or
-an array of one (the D_800C7F9C handlers declare only s32 ground[4]), so decision Q does not apply
+an array of one (the itemUseFns handlers declare only s32 ground[4]), so decision Q does not apply
 ================
 */
-s32 func_80047E08( btlCtx_t *ctx, btlUnit_t *unit )
+s32 Btl_UseItem( btlCtx_t *ctx, btlUnit_t *unit )
 {
     s32 id;
     s32 group;
@@ -1852,17 +1875,23 @@ s32 func_80047E08( btlCtx_t *ctx, btlUnit_t *unit )
     savedChar = menuState->unk_E[0];
     menuState->unk_E[0] = unit->cmd->unk_3;
     if ( group == -3 ) {
-        result = D_800C7F9C[id]( id, -3, 0 );
+        result = itemUseFns[id]( id, -3, 0 );
     } else if ( group == 4 ) {
-        result = D_800C7F9C[id]( id, 4, slot );
+        result = itemUseFns[id]( id, 4, slot );
     } else {
-        result = D_800C7F9C[id]( id, group, slot );
+        result = itemUseFns[id]( id, group, slot );
     }
     menuState->unk_C = savedSlot;
     menuState->unk_E[0] = savedChar;
     return result;
 }
 #endif
+
+/* ===== Spells: the handlers of the spell table and casting ===== */
+
+/* spellFns, by spell id (spellNames): one handler per spell or per family (the attacks share
+   one, the states the last ten ids inflict share another), and the casting from the menu and
+   from a battle command */
 
 /*
 ================
@@ -1878,12 +1907,12 @@ spellDef_t *Game_GetSpellDef( s32 id )
 
 /*
 ================
-func_80047F00
+Game_IsSpellUsable
 
 Bit 0 (bit 1 when D_800D2C50 bit 30 is clear) of the spellDefs entry of id
 ================
 */
-s32 func_80047F00( s32 id )
+s32 Game_IsSpellUsable( s32 id )
 {
     u32 flags;
 
@@ -1896,12 +1925,12 @@ s32 func_80047F00( s32 id )
 
 /*
 ================
-func_80047F48
+Game_GetSpellTarget
 
 The 5-bit field at bit 2 of the spellDefs entry of id
 ================
 */
-s32 func_80047F48( s32 id )
+s32 Game_GetSpellTarget( s32 id )
 {
     return Game_GetSpellDef( id )->unk_6_2;
 }
@@ -1941,12 +1970,12 @@ s32 Game_PaySpell( spellDef_t *e )
 
 /*
 ================
-func_80047FFC
+Btl_AddHp
 
 Adds n to unit->unk_C, at most up to unit->unk_10 and at most 9999; returns what was added
 ================
 */
-s32 func_80047FFC( btlUnit_t *unit, s32 n )
+s32 Btl_AddHp( btlUnit_t *unit, s32 n )
 {
     if ( unit->hp + n > unit->maxHp ) {
         n = unit->maxHp - unit->hp;
@@ -1958,13 +1987,13 @@ s32 func_80047FFC( btlUnit_t *unit, s32 n )
     return n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80048038);
+INCLUDE_ASM("asm/main/nonmatchings/33EE8", Spell_Heal);
 #ifdef NON_MATCHING
 /*
 ================
-func_80048038
+Spell_Heal
 
-D_800C839C handler, a healing entry: takes the states the entry's masks clear off unit (in
+spellFns handler, a healing entry: takes the states the entry's masks clear off unit (in
 battle) or off the characters from slot (all three when slot < 0). In battle the unit heals by
 unk_8[0] times the acting unit's unk_DE[2] (ids 0x24, 0x25, 0x57: fully; not while its state
 bit 9 or 1 is set; 0x27, 0x58 do not heal) and its slot is updated; 1. Elsewhere each
@@ -1990,7 +2019,7 @@ much worse), end as if/else, a separate amount local (R30 split: 63 words), a po
 US keeps 8 unread frame bytes (artefact; EU 0). Open
 ================
 */
-s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
+s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     spellDef_t *e;
     btlCtx_t *ctx;
@@ -2021,14 +2050,14 @@ s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         } else {
             result = e->unk_8[0] * actor->stats[2];
         }
-        if ( func_800705D0( unit->stateBits, 9 ) ) {
+        if ( Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
             result = 0;
         }
-        if ( func_800705D0( unit->stateBits, 1 ) ) {
+        if ( Btl_TestBit( unit->stateBits, UST_DISEASE ) ) {
             result = 0;
         }
         if ( id != 0x27 && id != 0x58 ) {
-            unit->unk_154 = func_80047FFC( unit, result );
+            unit->unk_154 = Btl_AddHp( unit, result );
             func_8007DDBC( 5, group, slot );
             func_8007012C( unit );
         }
@@ -2074,13 +2103,13 @@ s32 func_80048038( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
 /*
 ================
-func_800483A0
+Spell_Curse
 
-D_800C839C handler: func_800350A8 on the game state, then pays the spellDefs entry of id
+spellFns handler: func_800350A8 on the game state, then pays the spellDefs entry of id
 (Game_PaySpell); 1
 ================
 */
-s32 func_800483A0( btlUnit_t *unit, s32 id )
+s32 Spell_Curse( btlUnit_t *unit, s32 id )
 {
     spellDef_t *e;
 
@@ -2092,13 +2121,13 @@ s32 func_800483A0( btlUnit_t *unit, s32 id )
 
 /*
 ================
-func_800483F4
+Spell_Escape
 
-D_800C839C handler: func_80034914 on the game state, then pays the spellDefs entry of id
+spellFns handler: func_80034914 on the game state, then pays the spellDefs entry of id
 (Game_PaySpell); 1
 ================
 */
-s32 func_800483F4( btlUnit_t *unit, s32 id )
+s32 Spell_Escape( btlUnit_t *unit, s32 id )
 {
     spellDef_t *e;
 
@@ -2110,13 +2139,13 @@ s32 func_800483F4( btlUnit_t *unit, s32 id )
 
 /*
 ================
-func_80048444
+Spell_Invisible
 
-D_800C839C handler: func_80034DAC on the game state, then pays the spellDefs entry of id
+spellFns handler: func_80034DAC on the game state, then pays the spellDefs entry of id
 (Game_PaySpell); 1
 ================
 */
-s32 func_80048444( btlUnit_t *unit, s32 id )
+s32 Spell_Invisible( btlUnit_t *unit, s32 id )
 {
     spellDef_t *e;
 
@@ -2128,97 +2157,97 @@ s32 func_80048444( btlUnit_t *unit, s32 id )
 
 /*
 ================
-func_80048494
+Spell_Shield
 
-D_800C839C handler: sets state bit 12 of unit and raises its value by the spellDefs entry of
+spellFns handler: sets state bit 12 of unit and raises its value by the spellDefs entry of
 id, to 1000 at most; func_8007D660 effect 0x2C shows the rise; 1
 ================
 */
-s32 func_80048494( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_Shield( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
     s32 old;
 
     e = &spellDefs[id];
-    func_80070600( unit, unit->stateBits, 12 );
-    old = unit->stateValues[12];
-    unit->stateValues[12] += e->power;
-    if ( unit->stateValues[12] > 1000 ) {
-        unit->stateValues[12] = 1000;
+    Btl_SetBit( unit, unit->stateBits, UST_SHIELD );
+    old = unit->stateValues[UST_SHIELD];
+    unit->stateValues[UST_SHIELD] += e->power;
+    if ( unit->stateValues[UST_SHIELD] > 1000 ) {
+        unit->stateValues[UST_SHIELD] = 1000;
     }
-    func_8007D660( 0x2C, arg2, arg3, unit->stateValues[12] - old, 0, 0 );
+    func_8007D660( 0x2C, arg2, arg3, unit->stateValues[UST_SHIELD] - old, 0, 0 );
     return 1;
 }
 
 /*
 ================
-func_8004854C
+Spell_Protect
 
-D_800C839C handler: sets state bit 16 of unit and raises its value by the spellDefs entry of
+spellFns handler: sets state bit 16 of unit and raises its value by the spellDefs entry of
 id, to 1000 at most; func_8007D660 effect 0x2B shows the rise; 1
 ================
 */
-s32 func_8004854C( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_Protect( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
     s32 old;
 
     e = &spellDefs[id];
-    func_80070600( unit, unit->stateBits, 16 );
-    old = unit->stateValues[16];
-    unit->stateValues[16] += e->power;
-    if ( unit->stateValues[16] > 1000 ) {
-        unit->stateValues[16] = 1000;
+    Btl_SetBit( unit, unit->stateBits, UST_PROTECT );
+    old = unit->stateValues[UST_PROTECT];
+    unit->stateValues[UST_PROTECT] += e->power;
+    if ( unit->stateValues[UST_PROTECT] > 1000 ) {
+        unit->stateValues[UST_PROTECT] = 1000;
     }
-    func_8007D660( 0x2B, arg2, arg3, unit->stateValues[16] - old, 0, 0 );
+    func_8007D660( 0x2B, arg2, arg3, unit->stateValues[UST_PROTECT] - old, 0, 0 );
     return 1;
 }
 
 /*
 ================
-func_80048604
+Spell_Suction
 
-D_800C839C handler: sets state bit 17 of unit, its counter from the spellDefs entry of id; 1
+spellFns handler: sets state bit 17 of unit, its counter from the spellDefs entry of id; 1
 ================
 */
-s32 func_80048604( btlUnit_t *unit, s32 id )
+s32 Spell_Suction( btlUnit_t *unit, s32 id )
 {
     spellDef_t *e;
 
     e = &spellDefs[id];
-    func_80070600( unit, unit->stateBits, 17 );
-    unit->stateTimers[17] = e->unk_8[0];
+    Btl_SetBit( unit, unit->stateBits, UST_SUCTION );
+    unit->stateTimers[UST_SUCTION] = e->unk_8[0];
     return 1;
 }
 
 /*
 ================
-func_80048660
+Spell_Hide
 
-D_800C839C handler: sets state bit 18 of the unit (func_80070600); 1
+spellFns handler: sets state bit 18 of the unit (Btl_SetBit); 1
 ================
 */
-s32 func_80048660( btlUnit_t *unit )
+s32 Spell_Hide( btlUnit_t *unit )
 {
-    func_80070600( unit, unit->stateBits, 18 );
+    Btl_SetBit( unit, unit->stateBits, UST_HIDE );
     return 1;
 }
 
 /*
 ================
-func_80048684
+Spell_Revive
 
-D_800C839C handler: clears state bit 9 of the unit and heals it by three times its stat
+spellFns handler: clears state bit 9 of the unit and heals it by three times its stat
 unk_DE[1], up to unk_10; shows the amount healed (func_8007DDBC kind 5 at group, slot); 1
 ================
 */
-s32 func_80048684( btlUnit_t *unit, s32 id, s32 group, s32 slot )
+s32 Spell_Revive( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlCtx_t *ctx;
     s32 old;
 
     ctx = btlCtx;
-    func_80070670( unit, unit->stateBits, 9 );
+    Btl_ClearBit( unit, unit->stateBits, UST_DOWN );
     old = unit->hp;
     unit->hp += unit->stats[1] * 3;
     if ( unit->hp > unit->maxHp ) {
@@ -2235,38 +2264,38 @@ s32 func_80048684( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
 /*
 ================
-func_8004874C
+Spell_Awaken
 
-D_800C839C handler: sets the battle's state bit 0 and clears state bit 8 of every unit of
+spellFns handler: sets the battle's state bit 0 and clears state bit 8 of every unit of
 group 4; 1
 ================
 */
-s32 func_8004874C( btlUnit_t *unit, s32 id )
+s32 Spell_Awaken( btlUnit_t *unit, s32 id )
 {
     btlCtx_t *ctx;
     btlUnit_t *u;
     s32 i;
 
     ctx = btlCtx;
-    func_80070600( NULL, ctx->states.bits, 0 );
+    Btl_SetBit( NULL, ctx->states.bits, BST_AWAKEN );
     for ( i = 0; i < ctx->groups.group[GROUP_PARTY].count; i++ ) {
         u = &ctx->groups.group[GROUP_PARTY].unit[ctx->groups.group[GROUP_PARTY].ids[i]];
-        func_80070670( u, u->stateBits, 8 );
+        Btl_ClearBit( u, u->stateBits, UST_SLEEP );
     }
     return 1;
 }
 
 /*
 ================
-func_800487F0
+Spell_Field
 
-D_800C839C handler: sets one of the battle's flag bits 1..7 (value 1 of the battle's state
+spellFns handler: sets one of the battle's flag bits 1..7 (value 1 of the battle's state
 record): the one of the status mask of the unit's entry (itemDefs unk_2.byte[1]) when the
 current unit has a definition and that bit is still clear, else a random clear one;
 func_8007D660 effect 0x36 shows it; 1
 ================
 */
-s32 func_800487F0( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_Field( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     btlCtx_t *ctx;
     btlUnit_t *cur;
@@ -2311,202 +2340,202 @@ s32 func_800487F0( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 
 /*
 ================
-func_800489BC
+Spell_DarkBlow
 
-D_800C839C handler: clears state bit 21 of unit, sets bit 20, and starts func_8007D660 effect
+spellFns handler: clears state bit 21 of unit, sets bit 20, and starts func_8007D660 effect
 0x2E; 1
 ================
 */
-s32 func_800489BC( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_DarkBlow( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    func_80070670( unit, unit->stateBits, 21 );
-    func_80070600( unit, unit->stateBits, 20 );
+    Btl_ClearBit( unit, unit->stateBits, UST_LIGHT_BLOW );
+    Btl_SetBit( unit, unit->stateBits, UST_DARK_BLOW );
     func_8007D660( 0x2E, arg2, arg3, 0, 0, 0 );
     return 1;
 }
 
 /*
 ================
-func_80048A40
+Spell_LightBlow
 
-D_800C839C handler: clears state bit 20 of unit, sets bit 21, and starts func_8007D660 effect
+spellFns handler: clears state bit 20 of unit, sets bit 21, and starts func_8007D660 effect
 0x2D; 1
 ================
 */
-s32 func_80048A40( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_LightBlow( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    func_80070670( unit, unit->stateBits, 20 );
-    func_80070600( unit, unit->stateBits, 21 );
+    Btl_ClearBit( unit, unit->stateBits, UST_DARK_BLOW );
+    Btl_SetBit( unit, unit->stateBits, UST_LIGHT_BLOW );
     func_8007D660( 0x2D, arg2, arg3, 0, 0, 0 );
     return 1;
 }
 
 /*
 ================
-func_80048AC4
+Spell_Rage
 
-D_800C839C handler: sets state bit 22 of unit and raises its value by the spellDefs entry of
+spellFns handler: sets state bit 22 of unit and raises its value by the spellDefs entry of
 id, to 10000 at most; func_8007D660 effect 0x2F shows the rise; 1
 ================
 */
-s32 func_80048AC4( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_Rage( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
     s32 old;
 
     e = &spellDefs[id];
-    func_80070600( unit, unit->stateBits, 22 );
-    old = unit->stateValues[22];
-    unit->stateValues[22] += e->power;
-    if ( unit->stateValues[22] > 10000 ) {
-        unit->stateValues[22] = 10000;
+    Btl_SetBit( unit, unit->stateBits, UST_RAGE );
+    old = unit->stateValues[UST_RAGE];
+    unit->stateValues[UST_RAGE] += e->power;
+    if ( unit->stateValues[UST_RAGE] > 10000 ) {
+        unit->stateValues[UST_RAGE] = 10000;
     }
-    func_8007D660( 0x2F, arg2, arg3, unit->stateValues[22] - old, 0, 0 );
+    func_8007D660( 0x2F, arg2, arg3, unit->stateValues[UST_RAGE] - old, 0, 0 );
     return 1;
 }
 
 /*
 ================
-func_80048B7C
+Spell_Reflect
 
-D_800C839C handler: sets state bit 23 of unit, its counter from the spellDefs entry of id; 1
+spellFns handler: sets state bit 23 of unit, its counter from the spellDefs entry of id; 1
 ================
 */
-s32 func_80048B7C( btlUnit_t *unit, s32 id )
+s32 Spell_Reflect( btlUnit_t *unit, s32 id )
 {
     spellDef_t *e;
 
     e = &spellDefs[id];
-    func_80070600( unit, unit->stateBits, 23 );
-    unit->stateTimers[23] = e->unk_8[0];
+    Btl_SetBit( unit, unit->stateBits, UST_REFLECT );
+    unit->stateTimers[UST_REFLECT] = e->unk_8[0];
     return 1;
 }
 
 /*
 ================
-func_80048BD8
+Spell_AirScreen
 
-D_800C839C handler: sets state bit 24 of unit and raises its value by the spellDefs entry of
+spellFns handler: sets state bit 24 of unit and raises its value by the spellDefs entry of
 id, to 100 at most; func_8007D660 effect 0x31 shows the rise; 1
 ================
 */
-s32 func_80048BD8( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_AirScreen( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
     s32 old;
 
     e = &spellDefs[id];
-    func_80070600( unit, unit->stateBits, 24 );
-    old = unit->stateValues[24];
-    unit->stateValues[24] += e->power;
-    if ( unit->stateValues[24] > 100 ) {
-        unit->stateValues[24] = 100;
+    Btl_SetBit( unit, unit->stateBits, UST_AIR_SCREEN );
+    old = unit->stateValues[UST_AIR_SCREEN];
+    unit->stateValues[UST_AIR_SCREEN] += e->power;
+    if ( unit->stateValues[UST_AIR_SCREEN] > 100 ) {
+        unit->stateValues[UST_AIR_SCREEN] = 100;
     }
-    func_8007D660( 0x31, arg2, arg3, unit->stateValues[24] - old, 0, 0 );
+    func_8007D660( 0x31, arg2, arg3, unit->stateValues[UST_AIR_SCREEN] - old, 0, 0 );
     return 1;
 }
 
 /*
 ================
-func_80048C90
+Spell_Quick
 
-D_800C839C handler: sets state bit 14 of unit and raises its value by the spellDefs entry of
+spellFns handler: sets state bit 14 of unit and raises its value by the spellDefs entry of
 id, to 1000 at most; func_8007D660 effect 0x30 shows the rise; 1
 ================
 */
-s32 func_80048C90( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_Quick( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
     s32 old;
 
     e = &spellDefs[id];
-    func_80070600( unit, unit->stateBits, 14 );
-    old = unit->stateValues[14];
-    unit->stateValues[14] += e->power;
-    if ( unit->stateValues[14] > 1000 ) {
-        unit->stateValues[14] = 1000;
+    Btl_SetBit( unit, unit->stateBits, UST_QUICK );
+    old = unit->stateValues[UST_QUICK];
+    unit->stateValues[UST_QUICK] += e->power;
+    if ( unit->stateValues[UST_QUICK] > 1000 ) {
+        unit->stateValues[UST_QUICK] = 1000;
     }
-    func_8007D660( 0x30, arg2, arg3, unit->stateValues[14] - old, 0, 0 );
+    func_8007D660( 0x30, arg2, arg3, unit->stateValues[UST_QUICK] - old, 0, 0 );
     return 1;
 }
 
 /*
 ================
-func_80048D48
+Spell_ArmDown
 
-D_800C839C handler: by the chance in the spellDefs entry of id, sets state bit 12 of unit and
+spellFns handler: by the chance in the spellDefs entry of id, sets state bit 12 of unit and
 lowers its value by the entry's amount, to -100 at least; func_8007D660 effect 0x33 shows the
 drop; 1
 ================
 */
-s32 func_80048D48( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_ArmDown( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
     s32 old;
 
     e = &spellDefs[id];
     if ( Btl_Chance( 100, e->unk_8[1] ) ) {
-        func_80070600( unit, unit->stateBits, 12 );
-        old = unit->stateValues[12];
-        unit->stateValues[12] -= e->power;
-        if ( unit->stateValues[12] < -100 ) {
-            unit->stateValues[12] = -100;
+        Btl_SetBit( unit, unit->stateBits, UST_SHIELD );
+        old = unit->stateValues[UST_SHIELD];
+        unit->stateValues[UST_SHIELD] -= e->power;
+        if ( unit->stateValues[UST_SHIELD] < -100 ) {
+            unit->stateValues[UST_SHIELD] = -100;
         }
-        func_8007D660( 0x33, arg2, arg3, old - unit->stateValues[12], 0, 0 );
+        func_8007D660( 0x33, arg2, arg3, old - unit->stateValues[UST_SHIELD], 0, 0 );
     }
     return 1;
 }
 
 /*
 ================
-func_80048E14
+Spell_SlowDown
 
-D_800C839C handler: by the chance in the spellDefs entry of id, sets state bit 14 of unit and
+spellFns handler: by the chance in the spellDefs entry of id, sets state bit 14 of unit and
 lowers its value by the entry's amount, to -100 at least; func_8007D660 effect 0x32 shows the
 drop; 1
 ================
 */
-s32 func_80048E14( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_SlowDown( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
     s32 old;
 
     e = &spellDefs[id];
     if ( Btl_Chance( 100, e->unk_8[1] ) ) {
-        func_80070600( unit, unit->stateBits, 14 );
-        old = unit->stateValues[14];
-        unit->stateValues[14] -= e->power;
-        if ( unit->stateValues[14] < -100 ) {
-            unit->stateValues[14] = -100;
+        Btl_SetBit( unit, unit->stateBits, UST_QUICK );
+        old = unit->stateValues[UST_QUICK];
+        unit->stateValues[UST_QUICK] -= e->power;
+        if ( unit->stateValues[UST_QUICK] < -100 ) {
+            unit->stateValues[UST_QUICK] = -100;
         }
-        func_8007D660( 0x32, arg2, arg3, old - unit->stateValues[14], 0, 0 );
+        func_8007D660( 0x32, arg2, arg3, old - unit->stateValues[UST_QUICK], 0, 0 );
     }
     return 1;
 }
 
 /*
 ================
-func_80048EE0
+Spell_Sleep
 
-D_800C839C handler: unless the unit's stats have flag 0x8000 or func_8007FEF0 refuses mode 8,
+spellFns handler: unless the unit's stats have flag 0x8000 or Btl_ResistsState refuses mode 8,
 sets its state bit 8 by the chance in the spellDefs entry of id, with the entry's counter, as
-func_80049EFC does for mode 8; 1
+Spell_TryState does for mode 8; 1
 ================
 */
-s32 func_80048EE0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
+s32 Spell_Sleep( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlCtx_t *ctx;
     spellDef_t *e;
 
     ctx = btlCtx;
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !func_8007FEF0( unit, 8 )
+    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_ResistsState( unit, UST_SLEEP )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
-        func_80070600( unit, unit->stateBits, 8 );
-        unit->stateTimers[8] = e->unk_8[0];
+        Btl_SetBit( unit, unit->stateBits, UST_SLEEP );
+        unit->stateTimers[UST_SLEEP] = e->unk_8[0];
         func_8006DE08( 0, group, slot );
         func_8006DEA4( 0, group, slot );
-        func_80070670( unit, unit->stateBits, 0x2B );
+        Btl_ClearBit( unit, unit->stateBits, 0x2B );
         func_8006DCA0( ctx, unit->objId, -1, 1 );
     }
     return 1;
@@ -2514,120 +2543,122 @@ s32 func_80048EE0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
 /*
 ================
-func_80048FF0
+Spell_Analyze
 
 Returns 1
 ================
 */
-s32 func_80048FF0( void )
+s32 Spell_Analyze( void )
 {
     return 1;
 }
 
 /*
 ================
-func_80048FF8
+Btl_ClearBoosts
 
 Clears a fixed set of unit's state bits: 11..14, 16, 24 and 28 only while their value is not
 negative, 17, 22, 23, 30, 31, 46, 47 with their counter, 40 with its value, 18 with its
 model record (func_80080800); and the battle's state bit 1
 ================
 */
-void func_80048FF8( btlUnit_t *unit )
+void Btl_ClearBoosts( btlUnit_t *unit )
 {
     btlStates_t *state;
 
     state = &btlCtx->states;
-    if ( func_800705D0( unit->stateBits, 12 ) && unit->stateValues[12] >= 0 ) {
-        func_80070670( unit, unit->stateBits, 12 );
+    if ( Btl_TestBit( unit->stateBits, UST_SHIELD ) && unit->stateValues[UST_SHIELD] >= 0 ) {
+        Btl_ClearBit( unit, unit->stateBits, UST_SHIELD );
     }
-    if ( func_800705D0( unit->stateBits, 16 ) && unit->stateValues[16] >= 0 ) {
-        func_80070670( unit, unit->stateBits, 16 );
+    if ( Btl_TestBit( unit->stateBits, UST_PROTECT ) && unit->stateValues[UST_PROTECT] >= 0 ) {
+        Btl_ClearBit( unit, unit->stateBits, UST_PROTECT );
     }
-    if ( func_800705D0( unit->stateBits, 11 ) && unit->stateValues[11] >= 0 ) {
-        func_80070670( unit, unit->stateBits, 11 );
+    if ( Btl_TestBit( unit->stateBits, UST_HYPER ) && unit->stateValues[UST_HYPER] >= 0 ) {
+        Btl_ClearBit( unit, unit->stateBits, UST_HYPER );
     }
-    if ( func_800705D0( unit->stateBits, 14 ) && unit->stateValues[14] >= 0 ) {
-        func_80070670( unit, unit->stateBits, 14 );
+    if ( Btl_TestBit( unit->stateBits, UST_QUICK ) && unit->stateValues[UST_QUICK] >= 0 ) {
+        Btl_ClearBit( unit, unit->stateBits, UST_QUICK );
     }
-    if ( func_800705D0( unit->stateBits, 24 ) && unit->stateValues[24] >= 0 ) {
-        func_80070670( unit, unit->stateBits, 24 );
+    if ( Btl_TestBit( unit->stateBits, UST_AIR_SCREEN )
+         && unit->stateValues[UST_AIR_SCREEN] >= 0 ) {
+        Btl_ClearBit( unit, unit->stateBits, UST_AIR_SCREEN );
     }
-    if ( func_800705D0( unit->stateBits, 13 ) && unit->stateValues[13] >= 0 ) {
-        func_80070670( unit, unit->stateBits, 13 );
+    if ( Btl_TestBit( unit->stateBits, 13 ) && unit->stateValues[13] >= 0 ) {
+        Btl_ClearBit( unit, unit->stateBits, 13 );
     }
     // BUG: clears bit 13 again where the counter is bit 17's
-    if ( func_800705D0( unit->stateBits, 17 ) ) {
-        unit->stateTimers[17] = 0;
-        func_80070670( unit, unit->stateBits, 13 );
+    if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) ) {
+        unit->stateTimers[UST_SUCTION] = 0;
+        Btl_ClearBit( unit, unit->stateBits, 13 );
     }
-    if ( func_800705D0( unit->stateBits, 20 ) ) {
-        func_80070670( unit, unit->stateBits, 20 );
+    if ( Btl_TestBit( unit->stateBits, UST_DARK_BLOW ) ) {
+        Btl_ClearBit( unit, unit->stateBits, UST_DARK_BLOW );
     }
-    if ( func_800705D0( unit->stateBits, 21 ) ) {
-        func_80070670( unit, unit->stateBits, 21 );
+    if ( Btl_TestBit( unit->stateBits, UST_LIGHT_BLOW ) ) {
+        Btl_ClearBit( unit, unit->stateBits, UST_LIGHT_BLOW );
     }
-    if ( func_800705D0( unit->stateBits, 22 ) ) {
-        unit->stateTimers[22] = 0;
-        func_80070670( unit, unit->stateBits, 22 );
+    if ( Btl_TestBit( unit->stateBits, UST_RAGE ) ) {
+        unit->stateTimers[UST_RAGE] = 0;
+        Btl_ClearBit( unit, unit->stateBits, UST_RAGE );
     }
-    if ( func_800705D0( unit->stateBits, 23 ) ) {
-        unit->stateTimers[23] = 0;
-        func_80070670( unit, unit->stateBits, 23 );
+    if ( Btl_TestBit( unit->stateBits, UST_REFLECT ) ) {
+        unit->stateTimers[UST_REFLECT] = 0;
+        Btl_ClearBit( unit, unit->stateBits, UST_REFLECT );
     }
-    if ( func_800705D0( unit->stateBits, 26 ) ) {
-        func_80070670( unit, unit->stateBits, 26 );
+    if ( Btl_TestBit( unit->stateBits, UST_LIFE_GUARD ) ) {
+        Btl_ClearBit( unit, unit->stateBits, UST_LIFE_GUARD );
     }
-    if ( func_800705D0( unit->stateBits, 30 ) ) {
-        unit->stateTimers[30] = 0;
-        func_80070670( unit, unit->stateBits, 30 );
+    if ( Btl_TestBit( unit->stateBits, UST_SOUL_GUARD ) ) {
+        unit->stateTimers[UST_SOUL_GUARD] = 0;
+        Btl_ClearBit( unit, unit->stateBits, UST_SOUL_GUARD );
     }
-    if ( func_800705D0( unit->stateBits, 28 ) && unit->stateValues[28] >= 0 ) {
-        func_80070670( unit, unit->stateBits, 28 );
+    if ( Btl_TestBit( unit->stateBits, UST_COUNTER_UP )
+         && unit->stateValues[UST_COUNTER_UP] >= 0 ) {
+        Btl_ClearBit( unit, unit->stateBits, UST_COUNTER_UP );
     }
-    if ( func_800705D0( unit->stateBits, 29 ) ) {
-        func_80070670( unit, unit->stateBits, 29 );
+    if ( Btl_TestBit( unit->stateBits, UST_BOMB ) ) {
+        Btl_ClearBit( unit, unit->stateBits, UST_BOMB );
     }
-    if ( func_800705D0( unit->stateBits, 31 ) ) {
-        unit->stateTimers[31] = 0;
-        func_80070670( unit, unit->stateBits, 31 );
+    if ( Btl_TestBit( unit->stateBits, UST_LOCK_STATE ) ) {
+        unit->stateTimers[UST_LOCK_STATE] = 0;
+        Btl_ClearBit( unit, unit->stateBits, UST_LOCK_STATE );
     }
-    if ( func_800705D0( unit->stateBits, 40 ) ) {
-        unit->stateValues[40] = 0;
-        func_80070670( unit, unit->stateBits, 40 );
+    if ( Btl_TestBit( unit->stateBits, UST_DUMMY_DOLL ) ) {
+        unit->stateValues[UST_DUMMY_DOLL] = 0;
+        Btl_ClearBit( unit, unit->stateBits, UST_DUMMY_DOLL );
     }
-    if ( func_800705D0( unit->stateBits, 18 ) ) {
-        func_80070670( unit, unit->stateBits, 18 );
+    if ( Btl_TestBit( unit->stateBits, UST_HIDE ) ) {
+        Btl_ClearBit( unit, unit->stateBits, UST_HIDE );
         func_80080800( unit, &btlObjs[unit->objId] );
     }
-    if ( func_800705D0( state->bits, 1 ) ) {
-        func_80070670( NULL, state->bits, 1 );
+    if ( Btl_TestBit( state->bits, 1 ) ) {
+        Btl_ClearBit( NULL, state->bits, 1 );
     }
-    if ( func_800705D0( unit->stateBits, 46 ) ) {
+    if ( Btl_TestBit( unit->stateBits, 46 ) ) {
         unit->stateTimers[46] = 0;
-        func_80070670( unit, unit->stateBits, 46 );
+        Btl_ClearBit( unit, unit->stateBits, 46 );
     }
-    if ( func_800705D0( unit->stateBits, 47 ) ) {
+    if ( Btl_TestBit( unit->stateBits, 47 ) ) {
         unit->stateTimers[47] = 0;
-        func_80070670( unit, unit->stateBits, 47 );
+        Btl_ClearBit( unit, unit->stateBits, 47 );
     }
 }
 
 /*
 ================
-func_800493C4
+Spell_Dispell
 
-D_800C839C handler: by the spellDefs chance of id, clears a set of the unit's states
-(func_80048FF8) and starts func_8007D660 effect 0x35; 1
+spellFns handler: by the spellDefs chance of id, clears a set of the unit's states
+(Btl_ClearBoosts) and starts func_8007D660 effect 0x35; 1
 ================
 */
-s32 func_800493C4( btlUnit_t *unit, s32 id, s32 group, s32 slot )
+s32 Spell_Dispell( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlCtx_t *ctx;
 
     ctx = btlCtx;
     if ( Btl_Chance( 100, spellDefs[id].unk_8[1] ) ) {
-        func_80048FF8( unit );
+        Btl_ClearBoosts( unit );
         func_8007D660( 0x35, group, slot, 0, 0, 0 );
         func_8006D7B4( ctx, unit );
     }
@@ -2636,43 +2667,43 @@ s32 func_800493C4( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
 /*
 ================
-func_8004946C
+Spell_Prison
 
-D_800C839C handler: unless the unit's stats have flag 0x8000 or its unk_F5 bit 25 is set, sets
+spellFns handler: unless the unit's stats have flag 0x8000 or its unk_F5 bit 25 is set, sets
 its state bit 25 by the chance in the spellDefs entry of id, with the entry's counter; 1
 ================
 */
-s32 func_8004946C( btlUnit_t *unit, s32 id )
+s32 Spell_Prison( btlUnit_t *unit, s32 id )
 {
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !func_800705D0( unit->unk_F5, 25 )
+    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_TestBit( unit->unk_F5, 25 )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
-        func_80070600( unit, unit->stateBits, 25 );
-        unit->stateTimers[25] = e->unk_8[0];
+        Btl_SetBit( unit, unit->stateBits, UST_PRISON );
+        unit->stateTimers[UST_PRISON] = e->unk_8[0];
     }
     return 1;
 }
 
 /*
 ================
-func_80049508
+Spell_Flash
 
-D_800C839C handler: unless func_8007FEF0 refuses mode 7, sets state bit 7 of unit by the
+spellFns handler: unless Btl_ResistsState refuses mode 7, sets state bit 7 of unit by the
 chance in the spellDefs entry of id, then func_8006D880 for its slot when it has a definition
 and func_8007D660 effect 0x45; 1
 ================
 */
-s32 func_80049508( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_Flash( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     btlCtx_t *ctx;
     spellDef_t *e;
 
     ctx = btlCtx;
     e = &spellDefs[id];
-    if ( !func_8007FEF0( unit, 7 ) && Btl_Chance( 100, e->unk_8[1] ) ) {
-        func_80070600( unit, unit->stateBits, 7 );
+    if ( !Btl_ResistsState( unit, UST_FLASH ) && Btl_Chance( 100, e->unk_8[1] ) ) {
+        Btl_SetBit( unit, unit->stateBits, UST_FLASH );
         if ( unit->chr != NULL ) {
             func_8006D880( ctx, unit->slot );
         }
@@ -2683,25 +2714,26 @@ s32 func_80049508( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 
 /*
 ================
-func_800495E0
+Spell_Confusion
 
-D_800C839C handler: unless the unit's stats have flag 0x8000 or func_8007FEF0 refuses mode 4,
+spellFns handler: unless the unit's stats have flag 0x8000 or Btl_ResistsState refuses mode 4,
 sets its state bit 4 by the chance in the spellDefs entry of id, with the entry's counter, as
-func_80049EFC does for mode 4; 1
+Spell_TryState does for mode 4; 1
 ================
 */
-s32 func_800495E0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
+s32 Spell_Confusion( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlCtx_t *ctx;
     spellDef_t *e;
 
     ctx = btlCtx;
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !func_8007FEF0( unit, 4 )
+    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_ResistsState( unit, UST_CONFUSION )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
-        func_80070600( unit, unit->stateBits, 4 );
-        unit->stateTimers[4] = e->unk_8[0];
-        if ( func_800705D0( unit->stateBits, 3 ) || func_800705D0( unit->stateBits, 8 ) ) {
+        Btl_SetBit( unit, unit->stateBits, UST_CONFUSION );
+        unit->stateTimers[UST_CONFUSION] = e->unk_8[0];
+        if ( Btl_TestBit( unit->stateBits, UST_NULLIFY )
+             || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
             func_8006DE08( 0, unit->group, unit->slot );
         } else {
             func_80083B1C( ctx, unit->cmds );
@@ -2714,21 +2746,21 @@ s32 func_800495E0( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
 /*
 ================
-func_80049704
+Spell_Silence
 
-D_800C839C handler: unless the unit's stats have flag 0x8000 or func_8007FEF0 refuses mode 2,
+spellFns handler: unless the unit's stats have flag 0x8000 or Btl_ResistsState refuses mode 2,
 sets its state bit 2 by the chance in the spellDefs entry of id and starts func_8007D660
 effect 0x34; 1
 ================
 */
-s32 func_80049704( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_Silence( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !func_8007FEF0( unit, 2 )
+    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_ResistsState( unit, UST_SILENCE )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
-        func_80070600( unit, unit->stateBits, 2 );
+        Btl_SetBit( unit, unit->stateBits, UST_SILENCE );
         func_8007D660( 0x34, arg2, arg3, 0, 0, 0 );
     }
     return 1;
@@ -2736,38 +2768,38 @@ s32 func_80049704( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 
 /*
 ================
-func_800497C8
+Spell_LifeGuard
 
-D_800C839C handler: sets state bit 26 of the unit (func_80070600); 1
+spellFns handler: sets state bit 26 of the unit (Btl_SetBit); 1
 ================
 */
-s32 func_800497C8( btlUnit_t *unit )
+s32 Spell_LifeGuard( btlUnit_t *unit )
 {
-    func_80070600( unit, unit->stateBits, 26 );
+    Btl_SetBit( unit, unit->stateBits, UST_LIFE_GUARD );
     return 1;
 }
 
 /*
 ================
-func_800497EC
+Spell_Hyper
 
-D_800C839C handler: unless state bit 11 of unit is set, sets it, raises its value by the
+spellFns handler: unless state bit 11 of unit is set, sets it, raises its value by the
 spellDefs entry of id (to 100 at most), takes its counter from the entry and starts
 func_8007D660 effect 0x39; 1
 ================
 */
-s32 func_800497EC( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_Hyper( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !func_800705D0( unit->stateBits, 11 ) ) {
-        func_80070600( unit, unit->stateBits, 11 );
-        unit->stateValues[11] += e->power;
-        if ( unit->stateValues[11] > 100 ) {
-            unit->stateValues[11] = 100;
+    if ( !Btl_TestBit( unit->stateBits, UST_HYPER ) ) {
+        Btl_SetBit( unit, unit->stateBits, UST_HYPER );
+        unit->stateValues[UST_HYPER] += e->power;
+        if ( unit->stateValues[UST_HYPER] > 100 ) {
+            unit->stateValues[UST_HYPER] = 100;
         }
-        unit->stateTimers[11] = e->unk_8[0];
+        unit->stateTimers[UST_HYPER] = e->unk_8[0];
         func_8007D660( 0x39, arg2, arg3, 0, 0, 0 );
     }
     return 1;
@@ -2775,120 +2807,120 @@ s32 func_800497EC( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 
 /*
 ================
-func_800498CC
+Spell_CounterUp
 
-D_800C839C handler: sets state bit 28 of unit and raises its value by the spellDefs entry of
+spellFns handler: sets state bit 28 of unit and raises its value by the spellDefs entry of
 id, to 100 at most; func_8007D660 effect 0x3A shows the rise; 1
 ================
 */
-s32 func_800498CC( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_CounterUp( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
     s32 old;
 
     e = &spellDefs[id];
-    func_80070600( unit, unit->stateBits, 28 );
-    old = unit->stateValues[28];
-    unit->stateValues[28] += e->power;
-    if ( unit->stateValues[28] > 100 ) {
-        unit->stateValues[28] = 100;
+    Btl_SetBit( unit, unit->stateBits, UST_COUNTER_UP );
+    old = unit->stateValues[UST_COUNTER_UP];
+    unit->stateValues[UST_COUNTER_UP] += e->power;
+    if ( unit->stateValues[UST_COUNTER_UP] > 100 ) {
+        unit->stateValues[UST_COUNTER_UP] = 100;
     }
-    func_8007D660( 0x3A, arg2, arg3, unit->stateValues[28] - old, 0, 0 );
+    func_8007D660( 0x3A, arg2, arg3, unit->stateValues[UST_COUNTER_UP] - old, 0, 0 );
     return 1;
 }
 
 /*
 ================
-func_80049984
+Spell_AntiMagic
 
-D_800C839C handler: sets the battle's state bit 2, its counter from the spellDefs entry of id; 1
+spellFns handler: sets the battle's state bit 2, its counter from the spellDefs entry of id; 1
 ================
 */
-s32 func_80049984( btlUnit_t *unit, s32 id )
+s32 Spell_AntiMagic( btlUnit_t *unit, s32 id )
 {
     spellDef_t *e;
     btlCtx_t *ctx;
 
     e = &spellDefs[id];
     ctx = btlCtx;
-    func_80070600( NULL, ctx->states.bits, 2 );
-    ctx->states.timers[2] = e->unk_8[0];
+    Btl_SetBit( NULL, ctx->states.bits, BST_ANTI_MAGIC );
+    ctx->states.timers[BST_ANTI_MAGIC] = e->unk_8[0];
     return 1;
 }
 
 /*
 ================
-func_800499E8
+Spell_Bomb
 
-D_800C839C handler: sets state bit 29 of the unit (func_80070600); 1
+spellFns handler: sets state bit 29 of the unit (Btl_SetBit); 1
 ================
 */
-s32 func_800499E8( btlUnit_t *unit )
+s32 Spell_Bomb( btlUnit_t *unit )
 {
-    func_80070600( unit, unit->stateBits, 29 );
+    Btl_SetBit( unit, unit->stateBits, UST_BOMB );
     return 1;
 }
 
 /*
 ================
-func_80049A0C
+Spell_SoulGuard
 
-D_800C839C handler: sets state bit 30 of unit, its counter from the spellDefs entry of id; 1
+spellFns handler: sets state bit 30 of unit, its counter from the spellDefs entry of id; 1
 ================
 */
-s32 func_80049A0C( btlUnit_t *unit, s32 id )
-{
-    spellDef_t *e;
-
-    e = &spellDefs[id];
-    func_80070600( unit, unit->stateBits, 30 );
-    unit->stateTimers[30] = e->unk_8[0];
-    return 1;
-}
-
-/*
-================
-func_80049A68
-
-D_800C839C handler: sets state bit 31 of unit, its counter from the spellDefs entry of id; 1
-================
-*/
-s32 func_80049A68( btlUnit_t *unit, s32 id )
+s32 Spell_SoulGuard( btlUnit_t *unit, s32 id )
 {
     spellDef_t *e;
 
     e = &spellDefs[id];
-    func_80070600( unit, unit->stateBits, 31 );
-    unit->stateTimers[31] = e->unk_8[0];
+    Btl_SetBit( unit, unit->stateBits, UST_SOUL_GUARD );
+    unit->stateTimers[UST_SOUL_GUARD] = e->unk_8[0];
     return 1;
 }
 
 /*
 ================
-func_80049AC4
+Spell_LockState
+
+spellFns handler: sets state bit 31 of unit, its counter from the spellDefs entry of id; 1
+================
+*/
+s32 Spell_LockState( btlUnit_t *unit, s32 id )
+{
+    spellDef_t *e;
+
+    e = &spellDefs[id];
+    Btl_SetBit( unit, unit->stateBits, UST_LOCK_STATE );
+    unit->stateTimers[UST_LOCK_STATE] = e->unk_8[0];
+    return 1;
+}
+
+/*
+================
+Spell_DummyDoll
 
 Sets state bit 0x28 of unit, with unit->unk_10 as its value
 ================
 */
-s32 func_80049AC4( btlUnit_t *unit )
+s32 Spell_DummyDoll( btlUnit_t *unit )
 {
-    func_80070600( unit, unit->stateBits, 0x28 );
-    unit->stateValues[0x28] = unit->maxHp;
+    Btl_SetBit( unit, unit->stateBits, UST_DUMMY_DOLL );
+    unit->stateValues[UST_DUMMY_DOLL] = unit->maxHp;
     return 1;
 }
 
 /*
 ================
-func_80049B00
+Spell_Eraser
 
-D_800C839C handler: unless the unit's stats have flag 0x8000, sets its state bit 42 and starts
+spellFns handler: unless the unit's stats have flag 0x8000, sets its state bit 42 and starts
 func_8007D660 effect 0x3E; 1
 ================
 */
-s32 func_80049B00( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_Eraser( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     if ( !( unit->def->unk_88 & 0x8000 ) ) {
-        func_80070600( unit, unit->stateBits, 42 );
+        Btl_SetBit( unit, unit->stateBits, UST_ERASER );
         func_8007D660( 0x3E, arg2, arg3, 0, 0, 0 );
     }
     return 1;
@@ -2896,13 +2928,13 @@ s32 func_80049B00( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 
 /*
 ================
-func_80049B70
+Spell_LifeDrain
 
-D_800C839C handler: gives unit a share of what the acting unit lacks of its unk_10 (half of it
+spellFns handler: gives unit a share of what the acting unit lacks of its unk_10 (half of it
 over group's unit count, plus 1, at most unit->unk_C), kept in both units' unk_154; 1
 ================
 */
-s32 func_80049B70( btlUnit_t *unit, s32 id, s32 group )
+s32 Spell_LifeDrain( btlUnit_t *unit, s32 id, s32 group )
 {
     btlCtx_t *ctx;
     btlGroup_t *grp;
@@ -2930,21 +2962,21 @@ s32 func_80049B70( btlUnit_t *unit, s32 id, s32 group )
 
 /*
 ================
-func_80049C64
+Spell_Banish
 
-D_800C839C handler: unless the unit's stats have flag 0x8000, its unk_F5 bit 24 or its state
+spellFns handler: unless the unit's stats have flag 0x8000, its unk_F5 bit 24 or its state
 bit 32 is set, sets state bit 32 by the chance in the spellDefs entry of id and quarters its
 unk_14 and unk_C (unk_C at least 1); 1
 ================
 */
-s32 func_80049C64( btlUnit_t *unit, s32 id )
+s32 Spell_Banish( btlUnit_t *unit, s32 id )
 {
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !func_800705D0( unit->unk_F5, 24 )
-         && !func_800705D0( unit->stateBits, 32 ) && Btl_Chance( 100, e->unk_8[1] ) ) {
-        func_80070600( unit, unit->stateBits, 32 );
+    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_TestBit( unit->unk_F5, 24 )
+         && !Btl_TestBit( unit->stateBits, UST_BANISH ) && Btl_Chance( 100, e->unk_8[1] ) ) {
+        Btl_SetBit( unit, unit->stateBits, UST_BANISH );
         unit->mp /= 4;
         unit->hp /= 4;
         if ( unit->hp <= 0 ) {
@@ -2956,13 +2988,13 @@ s32 func_80049C64( btlUnit_t *unit, s32 id )
 
 /*
 ================
-func_80049D50
+Spell_MpDrain
 
-D_800C839C handler: takes from unit's unk_14 a random share (10..30 over group's unit count,
+spellFns handler: takes from unit's unk_14 a random share (10..30 over group's unit count,
 plus 1, at most unit->unk_14) for the acting unit, up to what it lacks of its unk_18; 1
 ================
 */
-s32 func_80049D50( btlUnit_t *unit, s32 id, s32 group )
+s32 Spell_MpDrain( btlUnit_t *unit, s32 id, s32 group )
 {
     btlCtx_t *ctx;
     btlGroup_t *grp;
@@ -2992,12 +3024,12 @@ s32 func_80049D50( btlUnit_t *unit, s32 id, s32 group )
 
 /*
 ================
-func_80049EBC
+Spell_Attack
 
 D_800C83xx handler: the unit's unk_154 from func_80081D3C with flag 1; 1
 ================
 */
-s32 func_80049EBC( btlUnit_t *unit )
+s32 Spell_Attack( btlUnit_t *unit )
 {
     unit->unk_154 = func_80081D3C( btlCtx, unit, 1 );
     return 1;
@@ -3005,14 +3037,14 @@ s32 func_80049EBC( btlUnit_t *unit )
 
 /*
 ================
-func_80049EFC
+Spell_TryState
 
-Sets state bit mode of unit by the chance in the spellDefs entry of id (unless func_8007FEF0
+Sets state bit mode of unit by the chance in the spellDefs entry of id (unless Btl_ResistsState
 refuses it), with the follow-up of modes 3, 4 and 8; mode 9 fails while unit has state bit 30
 or its unk_F5 bit 11. Returns whether the bit is set
 ================
 */
-s32 func_80049EFC( btlUnit_t *unit, s32 id, s32 mode )
+s32 Spell_TryState( btlUnit_t *unit, s32 id, s32 mode )
 {
     spellDef_t *e;
     btlCtx_t *ctx;
@@ -3020,22 +3052,23 @@ s32 func_80049EFC( btlUnit_t *unit, s32 id, s32 mode )
 
     e = &spellDefs[id];
     ctx = btlCtx;
-    if ( mode == 9 && ( func_800705D0( unit->stateBits, 30 ) || func_800705D0( unit->unk_F5, 11 ) ) ) {
+    if ( mode == UST_DOWN && ( Btl_TestBit( unit->stateBits, UST_SOUL_GUARD )
+                               || Btl_TestBit( unit->unk_F5, 11 ) ) ) {
         return 0;
     }
-    if ( Btl_Chance( 100, e->unk_8[1] ) && !func_8007FEF0( unit, mode ) ) {
+    if ( Btl_Chance( 100, e->unk_8[1] ) && !Btl_ResistsState( unit, mode ) ) {
         bits = unit->stateBits;
-        func_80070600( unit, bits, mode );
+        Btl_SetBit( unit, bits, mode );
         switch ( mode ) {
-        case 3:
-            unit->stateTimers[3] = -6;
+        case UST_NULLIFY:
+            unit->stateTimers[UST_NULLIFY] = -6;
             func_8006DE08( 0, unit->group, unit->slot );
             func_8006DEA4( 0, unit->group, unit->slot );
-            func_80070670( unit, bits, 0x2B );
+            Btl_ClearBit( unit, bits, 0x2B );
             break;
-        case 4:
-            unit->stateTimers[4] = -4;
-            if ( func_800705D0( bits, 3 ) || func_800705D0( bits, 8 ) ) {
+        case UST_CONFUSION:
+            unit->stateTimers[UST_CONFUSION] = -4;
+            if ( Btl_TestBit( bits, UST_NULLIFY ) || Btl_TestBit( bits, UST_SLEEP ) ) {
                 func_8006DE08( 0, unit->group, unit->slot );
             } else {
                 func_80083B1C( ctx, unit->cmds );
@@ -3043,32 +3076,32 @@ s32 func_80049EFC( btlUnit_t *unit, s32 id, s32 mode )
             unit->unk_10D = 0;
             func_8006DEA4( 0, unit->group, unit->slot );
             break;
-        case 8:
-            unit->stateTimers[8] = -3;
+        case UST_SLEEP:
+            unit->stateTimers[UST_SLEEP] = -3;
             func_8006DE08( 0, unit->group, unit->slot );
             func_8006DEA4( 0, unit->group, unit->slot );
-            func_80070670( unit, bits, 0x2B );
+            Btl_ClearBit( unit, bits, 0x2B );
             func_8006DCA0( ctx, unit->objId, -1, 1 );
             break;
         }
     }
-    return func_800705D0( unit->stateBits, mode );
+    return Btl_TestBit( unit->stateBits, mode );
 }
 
 /*
 ================
-func_8004A0F4
+Spell_Poison
 
-D_800C839C handler: func_80049EFC with mode 0, then func_8006D880 for the unit's slot when it has
+spellFns handler: Spell_TryState with mode 0, then func_8006D880 for the unit's slot when it has
 a definition; 1
 ================
 */
-s32 func_8004A0F4( btlUnit_t *unit, s32 id )
+s32 Spell_Poison( btlUnit_t *unit, s32 id )
 {
     btlCtx_t *ctx;
 
     ctx = btlCtx;
-    func_80049EFC( unit, id, 0 );
+    Spell_TryState( unit, id, UST_POISON );
     if ( unit->chr != NULL ) {
         func_8006D880( ctx, unit->slot );
     }
@@ -3077,66 +3110,66 @@ s32 func_8004A0F4( btlUnit_t *unit, s32 id )
 
 /*
 ================
-func_8004A150
+Spell_Nullify
 
-D_800C839C handler: func_80049EFC with mode 3
+spellFns handler: Spell_TryState with mode 3
 ================
 */
-s32 func_8004A150( btlUnit_t *unit, s32 id )
+s32 Spell_Nullify( btlUnit_t *unit, s32 id )
 {
-    return func_80049EFC( unit, id, 3 );
+    return Spell_TryState( unit, id, UST_NULLIFY );
 }
 
 /*
 ================
-func_8004A170
+Spell_SleepState
 
-D_800C839C handler: func_80049EFC with mode 8
+spellFns handler: Spell_TryState with mode 8
 ================
 */
-s32 func_8004A170( btlUnit_t *unit, s32 id )
+s32 Spell_SleepState( btlUnit_t *unit, s32 id )
 {
-    return func_80049EFC( unit, id, 8 );
+    return Spell_TryState( unit, id, UST_SLEEP );
 }
 
 /*
 ================
-func_8004A190
+Spell_ConfusionState
 
-D_800C839C handler: func_80049EFC with mode 4
+spellFns handler: Spell_TryState with mode 4
 ================
 */
-s32 func_8004A190( btlUnit_t *unit, s32 id )
+s32 Spell_ConfusionState( btlUnit_t *unit, s32 id )
 {
-    return func_80049EFC( unit, id, 4 );
+    return Spell_TryState( unit, id, UST_CONFUSION );
 }
 
 /*
 ================
-func_8004A1B0
+Spell_Amnesia
 
-D_800C839C handler: func_80049EFC with mode 5
+spellFns handler: Spell_TryState with mode 5
 ================
 */
-s32 func_8004A1B0( btlUnit_t *unit, s32 id )
+s32 Spell_Amnesia( btlUnit_t *unit, s32 id )
 {
-    return func_80049EFC( unit, id, 5 );
+    return Spell_TryState( unit, id, UST_AMNESIA );
 }
 
 /*
 ================
-func_8004A1D0
+Spell_Disease
 
-D_800C839C handler: func_80049EFC with mode 1, then func_8006D880 for the unit's slot when it has
+spellFns handler: Spell_TryState with mode 1, then func_8006D880 for the unit's slot when it has
 a definition; 1
 ================
 */
-s32 func_8004A1D0( btlUnit_t *unit, s32 id )
+s32 Spell_Disease( btlUnit_t *unit, s32 id )
 {
     btlCtx_t *ctx;
 
     ctx = btlCtx;
-    func_80049EFC( unit, id, 1 );
+    Spell_TryState( unit, id, UST_DISEASE );
     if ( unit->chr != NULL ) {
         func_8006D880( ctx, unit->slot );
     }
@@ -3145,51 +3178,51 @@ s32 func_8004A1D0( btlUnit_t *unit, s32 id )
 
 /*
 ================
-func_8004A22C
+Spell_SilenceState
 
-D_800C839C handler: func_80049EFC with mode 2
+spellFns handler: Spell_TryState with mode 2
 ================
 */
-s32 func_8004A22C( btlUnit_t *unit, s32 id )
+s32 Spell_SilenceState( btlUnit_t *unit, s32 id )
 {
-    return func_80049EFC( unit, id, 2 );
+    return Spell_TryState( unit, id, UST_SILENCE );
 }
 
 /*
 ================
-func_8004A24C
+Spell_BadOmen
 
-D_800C839C handler: func_80049EFC with mode 6
+spellFns handler: Spell_TryState with mode 6
 ================
 */
-s32 func_8004A24C( btlUnit_t *unit, s32 id )
+s32 Spell_BadOmen( btlUnit_t *unit, s32 id )
 {
-    return func_80049EFC( unit, id, 6 );
+    return Spell_TryState( unit, id, UST_BAD_OMEN );
 }
 
 /*
 ================
-func_8004A26C
+Spell_Heavy
 
-D_800C839C handler: by the chance in the spellDefs entry of id, sets state bit 14 of unit and
+spellFns handler: by the chance in the spellDefs entry of id, sets state bit 14 of unit and
 lowers its value by the entry's amount, to -100 at least; func_8007D660 effect 0x32 shows the
 drop; 1
 ================
 */
-s32 func_8004A26C( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_Heavy( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
     s32 old;
 
     e = &spellDefs[id];
     if ( Btl_Chance( 100, e->unk_8[1] ) ) {
-        func_80070600( unit, unit->stateBits, 14 );
-        old = unit->stateValues[14];
-        unit->stateValues[14] -= e->power;
-        if ( unit->stateValues[14] < -100 ) {
-            unit->stateValues[14] = -100;
+        Btl_SetBit( unit, unit->stateBits, UST_QUICK );
+        old = unit->stateValues[UST_QUICK];
+        unit->stateValues[UST_QUICK] -= e->power;
+        if ( unit->stateValues[UST_QUICK] < -100 ) {
+            unit->stateValues[UST_QUICK] = -100;
         }
-        func_8007D660( 0x32, arg2, arg3, old - unit->stateValues[14], 0, 0 );
+        func_8007D660( 0x32, arg2, arg3, old - unit->stateValues[UST_QUICK], 0, 0 );
     }
     return 1;
 }
@@ -3198,7 +3231,7 @@ s32 func_8004A26C( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 ================
 func_8004A338
 
-D_800C839C handler: when func_80049EFC sets state bit 9 of unit, func_80080EC4 shows it and
+spellFns handler: when Spell_TryState sets state bit 9 of unit, func_80080EC4 shows it and
 unk_154 takes the unit's unk_C, else -1
 ================
 */
@@ -3207,7 +3240,7 @@ void func_8004A338( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlCtx_t *ctx;
 
     ctx = btlCtx;
-    if ( func_80049EFC( unit, id, 9 ) ) {
+    if ( Spell_TryState( unit, id, UST_DOWN ) ) {
         func_80080EC4( ctx, group, slot );
         unit->unk_154 = unit->hp;
     } else {
@@ -3217,14 +3250,14 @@ void func_8004A338( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
 /*
 ================
-func_8004A3B4
+Game_CastSpell
 
-Uses entry menuState->unk_E[2] from the menu with its D_800C839C handler (no unit, mode 4) on
+Uses entry menuState->unk_E[2] from the menu with its spellFns handler (no unit, mode 4) on
 the character in party slot menuState->unk_4 unless the entry's flags have bit 3 (target
 -1); 0 when Game_CanCastSpell refuses it, -1 when the entry has no handler
 ================
 */
-s32 func_8004A3B4( void )
+s32 Game_CastSpell( void )
 {
     s32 id;
     s32 target;
@@ -3233,31 +3266,31 @@ s32 func_8004A3B4( void )
     if ( !Game_CanCastSpell( id ) ) {
         return 0;
     }
-    if ( func_80047F48( id ) & 8 ) {
+    if ( Game_GetSpellTarget( id ) & 8 ) {
         target = -1;
     } else {
         target = gameState.party.ids[menuState->unk_4];
     }
-    if ( D_800C839C[id] == NULL ) {
+    if ( spellFns[id] == NULL ) {
         return -1;
     }
-    return D_800C839C[id]( NULL, id, 4, target );
+    return spellFns[id]( NULL, id, 4, target );
 }
 
 /*
 ================
-func_8004A45C
+Btl_IsMagicBlocked
 
 1 while the battle's state bit 2 is set, except for unit 2 with unk_F9 at 1 in group 4: any unit
 of another group counts, and in group 4 every other one
 ================
 */
-s32 func_8004A45C( btlCtx_t *ctx, btlUnit_t *unit )
+s32 Btl_IsMagicBlocked( btlCtx_t *ctx, btlUnit_t *unit )
 {
     s32 result;
 
     result = 0;
-    if ( func_800705D0( ctx->states.bits, 2 ) ) {
+    if ( Btl_TestBit( ctx->states.bits, BST_ANTI_MAGIC ) ) {
         if ( ctx->group != GROUP_PARTY ) {
             result = 1;
         } else if ( unit->unk_F9 != 1 || unit->slot != 2 ) {
@@ -3269,18 +3302,18 @@ s32 func_8004A45C( btlCtx_t *ctx, btlUnit_t *unit )
 
 /*
 ================
-func_8004A4E4
+Btl_CastSpell
 
-Runs the acting unit's entry command (its unk_128) through the D_800C839C handlers: ids 6, 7
+Runs the acting unit's entry command (its unk_128) through the spellFns handlers: ids 6, 7
 and 0x29 once, on the acting unit; the others on the target (group unk_4, slot unk_6), or on
 every unit of the target groups when the slot is negative (every group in ctx->groups.ids when the
 group is too). A target must be alive (unk_C) unless the id is 4, 0x24 or 0x47; a target
 with flag 0x40 only shows the effect when func_80081ED4 lets it through, which otherwise gives
-func_8004A964 instead of the handler. Ids 0x33 and 0x3C then show what the acting unit gained.
-Nothing while func_8004A45C holds the battle (1); else the last handler's result
+Spell_AbsorbMp instead of the handler. Ids 0x33 and 0x3C then show what the acting unit gained.
+Nothing while Btl_IsMagicBlocked holds the battle (1); else the last handler's result
 ================
 */
-s32 func_8004A4E4( btlCtx_t *ctx )
+s32 Btl_CastSpell( btlCtx_t *ctx )
 {
     btlUnit_t *actor;
     btlUnit_t *unit;
@@ -3295,14 +3328,14 @@ s32 func_8004A4E4( btlCtx_t *ctx )
 
     actor = &ctx->groups.group[ctx->group].unit[ctx->slot];
     id = actor->cmd->action;
-    if ( func_8004A45C( ctx, actor ) ) {
+    if ( Btl_IsMagicBlocked( ctx, actor ) ) {
         return 1;
     }
     if ( id == 0x33 || id == 0x3C ) {
         actor->unk_154 = 0;
     }
     if ( id == 6 || id == 7 || id == 0x29 ) {
-        result = D_800C839C[id]( actor, id, actor->cmd->targetGroup, actor->cmd->targetSlot );
+        result = spellFns[id]( actor, id, actor->cmd->targetGroup, actor->cmd->targetSlot );
     } else {
         if ( actor->cmd->targetSlot < 0 ) {
             if ( actor->cmd->targetGroup < 0 ) {
@@ -3320,9 +3353,9 @@ s32 func_8004A4E4( btlCtx_t *ctx )
                     if ( unit->hp != 0 || id == 4 || id == 0x24 || id == 0x47 ) {
                         if ( !( unit->flags & 0x40 ) ) {
                             if ( func_80081ED4( ctx, group, slot, id ) ) {
-                                result = func_8004A964( unit, id, group, slot );
+                                result = Spell_AbsorbMp( unit, id, group, slot );
                             } else {
-                                result = D_800C839C[id]( unit, id, group, slot );
+                                result = spellFns[id]( unit, id, group, slot );
                             }
                         } else if ( func_80081ED4( ctx, group, slot, id ) ) {
                             func_80089394( func_80071AAC( unit ) );
@@ -3337,9 +3370,9 @@ s32 func_8004A4E4( btlCtx_t *ctx )
             if ( unit->hp != 0 || id == 4 || id == 0x24 || id == 0x47 ) {
                 if ( !( unit->flags & 0x40 ) ) {
                     if ( func_80081ED4( ctx, group, slot, id ) ) {
-                        result = func_8004A964( unit, id, group, slot );
+                        result = Spell_AbsorbMp( unit, id, group, slot );
                     } else {
-                        result = D_800C839C[id]( unit, id, group, slot );
+                        result = spellFns[id]( unit, id, group, slot );
                     }
                 } else if ( func_80081ED4( ctx, group, slot, id ) ) {
                     func_80089394( func_80071AAC( unit ) );
@@ -3369,14 +3402,14 @@ s32 func_8004A4E4( btlCtx_t *ctx )
 
 /*
 ================
-func_8004A964
+Spell_AbsorbMp
 
-D_800C839C handler: raises unit's unk_14 by the spellDefs entry of id, to its unk_18 at most;
+spellFns handler: raises unit's unk_14 by the spellDefs entry of id, to its unk_18 at most;
 func_8007DDBC kind 5 shows the rise (unk_154 for the call), then func_800701A8 and
 func_80089394 on its btlObjs record; 1
 ================
 */
-s32 func_8004A964( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
+s32 Spell_AbsorbMp( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
     spellDef_t *e;
     s32 old;
@@ -3395,14 +3428,18 @@ s32 func_8004A964( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     return 1;
 }
 
+/* ===== Field: the tools ===== */
+
+/* The player's tool action (fldPlayer_t.act, kind = toolNames id: Bombs .. Wand) */
+
 /*
 ================
-func_8004A9F8
+Fld_ResetTools
 
 Clears D_800D2F1E..D_800D2F6E
 ================
 */
-void func_8004A9F8( void )
+void Fld_ResetTools( void )
 {
     D_800D2F26 = 0;
     D_800D2F38 = 0;
@@ -3417,13 +3454,13 @@ void func_8004A9F8( void )
 
 /*
 ================
-func_8004AA24
+Fld_StartToolScript
 
-When the actor rec touches has flag 0x80000: sets its unk_64 and calls func_800500F4 with its
+When the actor rec touches has flag 0x80000: sets its unk_64 and calls Fld_StartActorScript with its
 kind and 0x1E7; 1 when it did
 ================
 */
-s32 func_8004AA24( fldPlace_t *rec )
+s32 Fld_StartToolScript( fldPlace_t *rec )
 {
     fldActor_t *actor;
     s32 result;
@@ -3434,7 +3471,7 @@ s32 func_8004AA24( fldPlace_t *rec )
         if ( actor->flags & 0x80000 ) {
             result = 1;
             actor->held = 1;
-            func_800500F4( actor->def->unk_A, 0x1E7, actor );
+            Fld_StartActorScript( actor->def->unk_A, 0x1E7, actor );
         }
     }
     return result;
@@ -3442,15 +3479,15 @@ s32 func_8004AA24( fldPlace_t *rec )
 
 /*
 ================
-func_8004AA90
+Fld_StartTool
 
 Starts the player's action unk_14A with kind when nothing else holds the player: no menu
 (worldMode, D_800D2C38), kind not 0xFF, the player idle (no action, func_8003126C, unk_58,
-unk_60, the leader's flag 0x80, unk_18 0x8E000) and, for kind 4, no D_8012DEA8 record of kind
+unk_60, the leader's flag 0x80, unk_18 0x8E000) and, for the Hanpan, no D_8012DEA8 record of kind
 0x10; otherwise clears D_800D2D44
 ================
 */
-void func_8004AA90( gameState_t *game, s32 kind )
+void Fld_StartTool( gameState_t *game, s32 kind )
 {
     fldPlayer_t *player;
 
@@ -3458,7 +3495,7 @@ void func_8004AA90( gameState_t *game, s32 kind )
     if ( worldMode == 0 && D_800D2C38 == 0 && kind != 0xFF && player->act.state == 0
          && !func_8003126C() && player->dash.state == 0 && player->lift.actor == 0
          && !( game->leader->body.flags & 0x80 ) && !( player->attr & 0x8E000 )
-         && ( player->act.kind != 4 || !func_80042870( 0x10 ) ) ) {
+         && ( player->act.kind != TOOL_HANPAN || !func_80042870( 0x10 ) ) ) {
         player->act.state = 1;
         player->act.kind = kind;
         return;
@@ -3471,7 +3508,7 @@ void func_8004AA90( gameState_t *game, s32 kind )
 Fld_ActorDefFlagOff
 
 Whether def's flag unk_0 is clear, or def has none (invented name, R7). Retail materialises the
-result (1 on the branch, the call's == 0 after it) before func_8004AB98 tests it, as an inlined
+result (1 on the branch, the call's == 0 after it) before Fld_RunTool tests it, as an inlined
 return value is; an || in the test itself branches instead
 ================
 */
@@ -3480,22 +3517,22 @@ static inline s32 Fld_ActorDefFlagOff( UnkActorDef_800588A4 *def )
     if ( def->unk_0 < 0 ) {
         return 1;
     }
-    return !func_80050E4C( def->unk_0 );
+    return !Game_TestFlag( def->unk_0 );
 }
 
 /*
 ================
-func_8004AB98
+Fld_RunTool
 
-One step of Fld_RunPlayer's chain: runs the player's action unk_14A (func_8004AA90 starts it)
+One step of Fld_RunPlayer's chain: runs the player's action unk_14A (Fld_StartTool starts it)
 by its kind, with its sound (kind + 10). State 1 starts the action; -1 and -2 run it; on 1 or 3
 afterwards it ends, starting the script of the actor the leader touches when the kind asks for
-it (func_8004AA24), and 1 then goes on to 2, which waits for the player's animation to end
-(kind 7 then takes the map's exit, func_800657C8). Kind 2 also holds the player and the party
+it (Fld_StartToolScript), and 1 then goes on to 2, which waits for the player's animation to end
+(the Guitar then takes the map's exit, func_800657C8). The Skates also hold the player and the party
 (flags | 0x30000000). D_800D2D44 is cleared once the action is over
 ================
 */
-s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
+s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t         *pl;
     fldPlace_t          *leader;
@@ -3519,13 +3556,13 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
     }
     D_8010DFB8.unk_0[13].n = act->kind;
     switch ( act->kind ) {
-    case 0:
+    case TOOL_BOMBS:
         Fld_SpawnEffect( 3, 0x25A, 2, leader->body.x, leader->body.z, leader->body.y,
                        pl->knock.state != 0 ? -1 : leader->body.dir, leader->body.layer,
                        -1 );
         act->state = 0;
         break;
-    case 1:
+    case TOOL_RADAR:
         if ( act->state == 1 ) {
             Snd_Play( act->kind + 10 );
             x = game->leader->body.x;
@@ -3557,7 +3594,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             act->state = 0;
         }
         break;
-    case 2:
+    case TOOL_SKATES:
         v |= 0x30000000;
         switch ( act->state ) {
         case 1:
@@ -3590,7 +3627,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             break;
         }
         break;
-    case 3:
+    case TOOL_P_GLOVE:
         if ( act->state == 1 ) {
             act->state = -1;
             D_800D2F2C = 0;
@@ -3622,7 +3659,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             }
         }
         break;
-    case 4:
+    case TOOL_HANPAN:
         if ( act->state == 1 ) {
             Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
             x = game->leader->body.x
@@ -3643,7 +3680,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             }
         }
         break;
-    case 5:
+    case TOOL_LIGHTER:
         if ( act->state == 1 ) {
             D_800D2F34 = 0;
             act->state = -1;
@@ -3661,7 +3698,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             }
         }
         break;
-    case 6:
+    case TOOL_GRAPPLE:
         if ( act->state == 1 ) {
             Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
             game->leader->body.flags &= ~4;
@@ -3680,7 +3717,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             act->state = 0;
         }
         break;
-    case 7:
+    case TOOL_GUITAR:
         if ( act->state == 1 ) {
             Snd_PlayPanned( 0x11, D_800D2FD8 );
         } else if ( ( D_801322B8.unk_0 & 0xF ) == 0xF ) {
@@ -3692,7 +3729,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
                                           -1 ) )->unk_0.loops = 0;
         }
         break;
-    case 8:
+    case TOOL_TEAR:
         if ( act->state == 1 ) {
             Snd_Play( act->kind + 10 );
             D_800D2F36 = 60;
@@ -3714,14 +3751,14 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             }
         }
         break;
-    case 9:
+    case TOOL_WATCH:
         if ( act->state == 1 ) {
             Snd_Play( act->kind + 10 );
             D_800D2F1C = 60;
             act->state = -1;
         } else if ( act->state == -1 ) {
             if ( --D_800D2F1C == 0 ) {
-                func_800502E0( 1 );
+                Fld_StartCommonScript( 1 );
                 act->state = -2;
             }
         } else if ( act->state == -2 ) {
@@ -3730,7 +3767,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             }
         }
         break;
-    case 10:
+    case TOOL_VASE:
         if ( act->state == 1 ) {
             D_800D2F6C = 0;
             act->state = -1;
@@ -3747,7 +3784,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
             act->state = 1;
         }
         break;
-    case 11:
+    case TOOL_WAND:
         if ( act->state == 1 ) {
             D_800D2F6E = 0;
             act->state = -1;
@@ -3771,7 +3808,7 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
     case 1:
     case 3:
         if ( touched ) {
-            func_8004AA24( leader );
+            Fld_StartToolScript( leader );
         }
         act->state = act->state == 1 ? 2 : 0;
         break;
@@ -3781,13 +3818,13 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
         if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count && anim->loops == 1 )
              || anim->hold >= 0x7000 ) {
             act->state = 0;
-            if ( act->kind == 7 ) {
+            if ( act->kind == TOOL_GUITAR ) {
                 Snd_PlayPanned( 0x20011, D_800D2FD8 );
                 switch ( func_800657C8() ) {
                 case 0:
                     break;
                 case 2:
-                    func_80050354( 2 );
+                    Fld_StartMapScript( 2 );
                     break;
                 default:
                     func_800656DC( -1, -1, 0, 0, 1 );
@@ -3802,6 +3839,8 @@ s32 func_8004AB98( gameState_t *game, s32 v, s32 *p )
     }
     return v;
 }
+
+/* ===== Field: the view size and the map start ===== */
 
 /*
 ================
@@ -3845,86 +3884,86 @@ void Fld_SetViewSize( s32 flags )
 
 /*
 ================
-func_8004BBC4
+Fld_ResetAreaMove
 
-Resets D_800D2630..D_800D2640
+Resets currentArea..D_800D2640
 ================
 */
-void func_8004BBC4( void )
+void Fld_ResetAreaMove( void )
 {
-    D_800D2630 = -1;
-    D_800D2634 = -1;
-    D_800D2638 = 0;
+    currentArea = -1;
+    nextArea = -1;
+    areaGlow = 0;
     D_800D263C = -1;
     D_800D2640 = 0;
 }
 
 /*
 ================
-func_8004BBE4
+Fld_LoadMapData
 
-Takes the map data (func_80025208 buffer -4): its pointer table at +0x40 gives D_8012D108's
+Takes the map data (func_80025208 buffer -4): its pointer table at +0x40 gives fldMap's
 map record pointers, D_800D2D38, D_800D2C80 and D_800D2C74; then unk_24 becomes the buffer's
 64K base. The exec header (a buffer -4 too) only when the map's unk_2 is set
 ================
 */
-void func_8004BBE4( void )
+void Fld_LoadMapData( void )
 {
-    D_8012D108.unk_24 = (void **)func_80025208( -4 ) + 16;
-    D_8012D108.unk_28 = D_8012D108.unk_24[0];
-    D_8012D108.unk_2C = D_8012D108.unk_24[1];
-    D_8012D108.unk_30 = D_8012D108.unk_24[2];
-    D_8012D108.unk_34 = D_8012D108.unk_24[3];
-    D_8012D108.unk_38 = D_8012D108.unk_24[4];
-    D_8012D108.unk_3C = D_8012D108.unk_24[5];
-    D_8012D108.unk_40 = D_8012D108.unk_24[6];
-    D_8012D108.unk_44 = D_8012D108.unk_24[7];
-    D_8012D108.unk_50 = D_8012D108.unk_24[8];
-    D_8012D108.soundBanks = D_8012D108.unk_24[9];
-    D_8012D108.sounds = D_8012D108.unk_24[10];
-    D_8012D108.unk_74.unk_0 = D_8012D108.unk_24[11];
-    D_8012D108.unk_7C = D_8012D108.unk_24[12];
-    D_8012D108.unk_70 = D_8012D108.unk_24[13];
-    D_8012D108.unk_48 = D_8012D108.unk_24[14];
-    D_800D2D38 = D_8012D108.unk_24[15];
-    D_800D2C80 = D_8012D108.unk_24[16];
-    D_800D2C74 = D_8012D108.unk_24[17];
-    D_8012D108.unk_24 = (void **)( (u32)func_80025208( -4 ) & 0xFFFF0000 );
-    if ( D_8012D108.unk_28->unk_2 != 0 ) {
-        D_8012D108.unk_4C = func_80025208( -4 );
-        D_8012D108.unk_4C->s_addr = 0;
+    fldMap.base = (void **)func_80025208( -4 ) + 16;
+    fldMap.header = fldMap.base[0];
+    fldMap.rects = fldMap.base[1];
+    fldMap.areas = fldMap.base[2];
+    fldMap.unk_34 = fldMap.base[3];
+    fldMap.unk_38 = fldMap.base[4];
+    fldMap.actorDefs = fldMap.base[5];
+    fldMap.kindScripts = fldMap.base[6];
+    fldMap.rectScripts = fldMap.base[7];
+    fldMap.scripts = fldMap.base[8];
+    fldMap.soundBanks = fldMap.base[9];
+    fldMap.sounds = fldMap.base[10];
+    fldMap.unk_74.unk_0 = fldMap.base[11];
+    fldMap.unk_7C = fldMap.base[12];
+    fldMap.unk_70 = fldMap.base[13];
+    fldMap.unk_48 = fldMap.base[14];
+    D_800D2D38 = fldMap.base[15];
+    D_800D2C80 = fldMap.base[16];
+    D_800D2C74 = fldMap.base[17];
+    fldMap.base = (void **)( (u32)func_80025208( -4 ) & 0xFFFF0000 );
+    if ( fldMap.header->unk_2 != 0 ) {
+        fldMap.exec = func_80025208( -4 );
+        fldMap.exec->s_addr = 0;
     } else {
-        D_8012D108.unk_4C = NULL;
+        fldMap.exec = NULL;
     }
     D_800D2E9C = 0;
 }
 
 /*
 ================
-func_8004BD4C
+Fld_StartMap
 
-Starts the map: loads its data (func_8004BBE4), takes the leader's place from the map header
+Starts the map: loads its data (Fld_LoadMapData), takes the leader's place from the map header
 unless D_800D2F0C keeps the old one, clears the script state, the timer and the waiting
 starts, sets D_800D2D9C from D_800C75E8[0], clears the flags and script variables when
 D_800D2DE0 asks for it, sets flag 0x1EB and resets the screen record D_80120340
 ================
 */
-void func_8004BD4C( void )
+void Fld_StartMap( void )
 {
-    func_8004BBE4();
+    Fld_LoadMapData();
     if ( D_800D2F0C == 0 ) {
-        gameState.unk_470 = D_8012D108.unk_28->unk_A;
-        gameState.unk_474 = D_8012D108.unk_28->unk_C;
-        gameState.unk_478 = D_8012D108.unk_28->unk_E;
+        gameState.unk_470 = fldMap.header->unk_A;
+        gameState.unk_474 = fldMap.header->unk_C;
+        gameState.unk_478 = fldMap.header->unk_E;
     }
-    D_8012D108.unk_14 = 0;
-    D_8012D108.unk_18 = 0;
-    D_8012D108.unk_1C = 0;
-    D_8012D108.unk_54 = 0;
-    D_8012D108.unk_5C = 0;
-    D_8012D108.unk_58 = 0;
+    fldMap.scrollX = 0;
+    fldMap.scrollZ = 0;
+    fldMap.scrollTime = 0;
+    fldMap.timerStep = 0;
+    fldMap.timerEnd = 0;
+    fldMap.timer = 0;
     D_800D2E2C = 0;
-    Fld_SetViewSize( D_8012D108.unk_28->unk_0 );
+    Fld_SetViewSize( fldMap.header->unk_0 );
     Fld_SetCullBounds();
     D_800D2D9C[0] = D_800C75E8[D_800D2E2C][0];
     D_800D2D9C[1] = D_800C75E8[D_800D2E2C][1];
@@ -3932,23 +3971,23 @@ void func_8004BD4C( void )
     D_800D2EE8 = 0;
     D_800D2EBE = 0;
     pendingStartCount = 0;
-    D_800D2D98 = 0;
+    scriptResult = 0;
     D_800D2E54 = 0;
     D_800D2E40 = 0;
     D_800D2E12 = 0;
     D_800D2E24 = -1;
-    D_8012D108.unk_0 = NULL;
-    D_8012D108.unk_C = 0;
-    D_8012D108.unk_10 = 0;
+    fldMap.script = NULL;
+    fldMap.callDepth = 0;
+    fldMap.loopDepth = 0;
     if ( D_800D2DE0 != 0 ) {
-        memset( D_80104570, 0, sizeof( D_80104570 ) );
+        memset( gameFlags, 0, sizeof( gameFlags ) );
         // 0x200 bytes, as func_800A73A0 copies over the block (more than unk8010DFB8_t)
         memset( &D_8010DFB8, 0, 0x200 );
         D_8010E150 = -1;
         D_800D2F0C = 0;
     }
-    func_80050DC0( 0x1EB );
-    func_8004BBC4();
+    Game_SetFlag( 0x1EB );
+    Fld_ResetAreaMove();
     D_800D2618 = 0x37;
     D_800D2604 = 0;
     D_800D2614 = 0;
@@ -3964,87 +4003,93 @@ void func_8004BD4C( void )
 
 /*
 ================
-func_8004BF6C
+Fld_SetupScriptTextBox
 
 Sets up the script's text box: textBox with the panel rects of D_800C85A4, its colour
 textColour | 0x300, and the panel D_80117A18 at rect 4
 ================
 */
-void func_8004BF6C( void )
+void Fld_SetupScriptTextBox( void )
 {
-    D_8012D108.unk_4 = &textBox;
+    fldMap.textBox = &textBox;
     textBoxRects = D_800C85A4;
     D_800D2FB8 = 0;
     textBoxColour = textColour | 0x300;
     Menu_AddPanel( &D_80117A18, 0, &D_800C85A4[4], PANELF_INSTANT );
 }
 
+/* ===== Script: the text helpers and the commands ===== */
+
+/* The field script: a byte code at fldMap.script, run by Fld_RunScript through the command table
+   scriptCmds (by opcode). A command returns -2 to go on, -1 to stop for this frame, or its
+   opcode to run again next frame */
+
 /*
 ================
-func_8004BFCC
+Fld_ScrSkipText
 
 Moves the script cursor past the text at it, which ends on 0, 0xFE, 0xFF or 0xFD (Shift-JIS
 lead bytes take their second byte along); 1 when the text holds a 0x1B
 ================
 */
-s32 func_8004BFCC( void )
+s32 Fld_ScrSkipText( void )
 {
     s32 found;
     u8 c;
 
     found = 0;
-    while ( *D_8012D108.unk_0 != 0 && *D_8012D108.unk_0 != 0xFE && *D_8012D108.unk_0 != 0xFF
-            && ( c = *D_8012D108.unk_0 ) != 0xFD ) {
+    while ( *fldMap.script != 0 && *fldMap.script != 0xFE && *fldMap.script != 0xFF
+            && ( c = *fldMap.script ) != 0xFD ) {
         if ( c == 0x1B ) {
             found = 1;
         }
         if ( ( c >= 0x81 && c <= 0x9F ) || ( c >= 0xE0 && c <= 0xFC ) ) {
-            D_8012D108.unk_0++;
+            fldMap.script++;
         }
-        D_8012D108.unk_0++;
+        fldMap.script++;
     }
-    D_8012D108.unk_0++;
+    fldMap.script++;
     return found;
 }
 
 /*
 ================
-func_8004C0BC
+Fld_ScrSkipMoves
 
 Moves the script cursor past the next 0xFE or 0xFF byte
 ================
 */
-void func_8004C0BC( void )
+void Fld_ScrSkipMoves( void )
 {
-    while ( *D_8012D108.unk_0 != 0xFE && *D_8012D108.unk_0 != 0xFF ) {
-        D_8012D108.unk_0++;
+    while ( *fldMap.script != 0xFE && *fldMap.script != 0xFF ) {
+        fldMap.script++;
     }
-    D_8012D108.unk_0++;
+    fldMap.script++;
 }
 
 /*
 ================
-func_8004C140
+Fld_ScrGetActor
 
-D_8012D108.unk_20
+fldMap.actor
 ================
 */
-s32 func_8004C140( void )
+s32 Fld_ScrGetActor( void )
 {
-    return D_8012D108.unk_20;
+    return fldMap.actor;
 }
 
 /*
 ================
-func_8004C150
+Fld_ScrReturn
 
 Script command, return: back to the caller on the call stack, if there is one (-2). Else the
 script ends: the actor the leader touches is released, the leader's place is kept in
 gameState.unk_470..unk_478 (when D_800D2F0C asks for it), and the first waiting script start
-goes on (func_800500F4); with none, flag 0x1FE is cleared; -1
+goes on (Fld_StartActorScript); with none, flag 0x1FE is cleared; -1
 ================
 */
-s32 func_8004C150( void )
+s32 Fld_ScrReturn( void )
 {
     fldActor_t *actor;
     s32 kind;
@@ -4052,14 +4097,14 @@ s32 func_8004C150( void )
     s32 result;
     s32 i;
 
-    if ( D_8012D108.unk_C != 0 ) {
-        D_8012D108.unk_0 = scriptReturnStack[--D_8012D108.unk_C];
-        result = -2;
+    if ( fldMap.callDepth != 0 ) {
+        fldMap.script = scriptReturnStack[--fldMap.callDepth];
+        result = SCR_NEXT;
     } else {
         if ( D_800D2C4F != 0 ) {
             func_80024F48();
         }
-        D_8012D108.unk_0 = NULL;
+        fldMap.script = NULL;
         D_800D2C50 &= ~2;
         if ( gameState.leader->touched != 0 ) {
             Fld_GetActor( gameState.leader->touched - 1 )->held = 0;
@@ -4067,7 +4112,7 @@ s32 func_8004C150( void )
         if ( D_800D2C38 == 0 && D_800D2F0C != 0 ) {
             gameState.unk_470 = gameState.leader->body.x;
             gameState.unk_474 = gameState.leader->body.z;
-            D_8010E150 = D_800D2634;
+            D_8010E150 = nextArea;
             gameState.unk_478 = (s16)( gameState.player->dir / 3 );
         }
         if ( pendingStartCount != 0 ) {
@@ -4080,58 +4125,58 @@ s32 func_8004C150( void )
                 pendingStartActors[i] = pendingStartActors[i + 1];
             }
             pendingStartCount--;
-            func_800500F4( kind, flag, actor );
+            Fld_StartActorScript( kind, flag, actor );
         } else {
-            func_80050E04( 0x1FE );
+            Game_ClearFlag( 0x1FE );
         }
-        result = -1;
+        result = SCR_YIELD;
     }
     return result;
 }
 
 /*
 ================
-func_8004C34C
+Fld_ScrCall
 
 Script command: calls the script at the 16-bit offset after the opcode (0xFFFE: the script of
 the current rectangle currentRect), returning after the offset; the call stack
 scriptReturnStack keeps at most 10
 ================
 */
-s32 func_8004C34C( void )
+s32 Fld_ScrCall( void )
 {
-    if ( D_8012D108.unk_C >= 10 ) {
-        D_8012D108.unk_C--;
+    if ( fldMap.callDepth >= 10 ) {
+        fldMap.callDepth--;
     }
-    scriptReturnStack[D_8012D108.unk_C++] = D_8012D108.unk_0 + 2;
-    if ( ( D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) ) == 0xFFFE ) {
-        D_8012D108.unk_0 =
-            func_80050BD4( (u8 *)D_8012D108.unk_24 + D_8012D108.unk_44[currentRect] );
+    scriptReturnStack[fldMap.callDepth++] = fldMap.script + 2;
+    if ( ( fldMap.script[0] | ( fldMap.script[1] << 8 ) ) == 0xFFFE ) {
+        fldMap.script =
+            Fld_MapPtr( (u8 *)fldMap.base + fldMap.rectScripts[currentRect] );
     } else {
-        D_8012D108.unk_0 = func_80050C14( D_8012D108.unk_0 );
+        fldMap.script = Fld_ScrTarget( fldMap.script );
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004C41C
+Fld_ScrEnd
 
 Script command: ends the script
 ================
 */
-s32 func_8004C41C( void )
+s32 Fld_ScrEnd( void )
 {
-    D_8012D108.unk_0 = NULL;
-    D_8012D108.unk_C = 0;
-    D_8012D108.unk_10 = 0;
+    fldMap.script = NULL;
+    fldMap.callDepth = 0;
+    fldMap.loopDepth = 0;
     D_800D2C50 &= ~2;
-    return -1;
+    return SCR_YIELD;
 }
 
 /*
 ================
-func_8004C454
+Fld_ScrPlaceTextBox
 
 Script command: places the text box by the byte after it: 0 the first rect of D_800C85A4 (the
 second while the player's draw offset unk_28.unk_28 is 19 or more), 1 and 2 that rect, 3 the
@@ -4139,13 +4184,13 @@ third, with the 16-bit flags and its x, y, w, h after it. A new height clears th
 lines; then the box's panel is set to the rect (flags | 0x30 while it is in state 3, else 0x20)
 ================
 */
-s32 func_8004C454( void )
+s32 Fld_ScrPlaceTextBox( void )
 {
     RECT *rect;
     s16 h;
 
     h = textBoxRects->h;
-    switch ( *D_8012D108.unk_0++ ) {
+    switch ( *fldMap.script++ ) {
     case 0:
         D_800D2FB8 = 0;
         textBoxRects = gameState.player->anim.pos.vy >= 19 ? &D_800C85A4[1] : &D_800C85A4[0];
@@ -4153,71 +4198,71 @@ s32 func_8004C454( void )
     case 1:
     case 2:
         D_800D2FB8 = 0;
-        textBoxRects = &D_800C85A4[D_8012D108.unk_0[-1] - 1];
+        textBoxRects = &D_800C85A4[fldMap.script[-1] - 1];
         break;
     case 3:
-        D_800D2FB8 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        rect = &D_800C85A4[D_8012D108.unk_0[-1] - 1];
+        D_800D2FB8 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        rect = &D_800C85A4[fldMap.script[-1] - 1];
         textBoxRects = rect;
-        rect->x = D_8012D108.unk_0[2] | ( D_8012D108.unk_0[3] << 8 );
-        rect->y = D_8012D108.unk_0[4] | ( D_8012D108.unk_0[5] << 8 );
-        rect->w = D_8012D108.unk_0[6] | ( D_8012D108.unk_0[7] << 8 );
-        rect->h = D_8012D108.unk_0[8] | ( D_8012D108.unk_0[9] << 8 );
-        D_8012D108.unk_0 += 10;
+        rect->x = fldMap.script[2] | ( fldMap.script[3] << 8 );
+        rect->y = fldMap.script[4] | ( fldMap.script[5] << 8 );
+        rect->w = fldMap.script[6] | ( fldMap.script[7] << 8 );
+        rect->h = fldMap.script[8] | ( fldMap.script[9] << 8 );
+        fldMap.script += 10;
         break;
     }
     if ( textBoxRects->h != h ) {
         textBox.lineCount = 0;
     }
-    if ( D_8012D108.unk_4->panel.state == PANEL_OPEN ) {
-        Menu_OpenPanel( &D_8012D108.unk_4->panel, textBoxRects, D_800D2FB8 | 0x30 );
+    if ( fldMap.textBox->panel.state == PANEL_OPEN ) {
+        Menu_OpenPanel( &fldMap.textBox->panel, textBoxRects, D_800D2FB8 | 0x30 );
     } else {
-        Menu_OpenPanel( &D_8012D108.unk_4->panel, textBoxRects, D_800D2FB8 | 0x20 );
+        Menu_OpenPanel( &fldMap.textBox->panel, textBoxRects, D_800D2FB8 | 0x20 );
     }
-    return -1;
+    return SCR_YIELD;
 }
 
 /*
 ================
-func_8004C660
+Fld_ScrCloseTextBox
 
 Script commands 4 and 5: opens the panel of the script's text box (state 5 next), then waits
 for it to close and closes the box (-1, done)
 ================
 */
-s32 func_8004C660( s32 op )
+s32 Fld_ScrCloseTextBox( s32 op )
 {
-    if ( op == 5 ) {
-        if ( Menu_IsPanelClosed( &D_8012D108.unk_4->panel ) ) {
-            Menu_CloseTextBox( D_8012D108.unk_4 );
-            op = -1;
+    if ( op == SCR_CLOSE_TEXTBOX_WAIT ) {
+        if ( Menu_IsPanelClosed( &fldMap.textBox->panel ) ) {
+            Menu_CloseTextBox( fldMap.textBox );
+            op = SCR_YIELD;
         }
     } else {
-        Menu_ClosePanel( &D_8012D108.unk_4->panel );
-        op = 5;
+        Menu_ClosePanel( &fldMap.textBox->panel );
+        op = SCR_CLOSE_TEXTBOX_WAIT;
     }
     return op;
 }
 
 /*
 ================
-func_8004C6DC
+Fld_ScrText
 
 Script command, the text with a choice: op 7 goes on while the text box shows it. The box's
 unk_9E picks the stage: at 2 and 3 the choice panel (the text box's unk_20, D_800C85A4[3]
 widened to the lines func_8005403C draws, and the money panel while D_8010E154 is set) opens
 with unk_B0 at unk_9E - 1, then up and down (0x4000, 0x8000) move unk_B0 between 1 and 2 and
-0x200000 picks it (D_800D2D98 = unk_B0 - 1; 0x80000 cancels with 2); at 4 the panels close and
+0x200000 picks it (scriptResult = unk_B0 - 1; 0x80000 cancels with 2); at 4 the panels close and
 the command ends (-2). Else the text starts: 7, or -2 when it is the last
 ================
 */
-s32 func_8004C6DC( s32 op )
+s32 Fld_ScrText( s32 op )
 {
     s32 pad;
     s32 sound;
 
-    if ( op == 7 ) {
-        switch ( D_8012D108.unk_4->unk_9E ) {
+    if ( op == SCR_TEXT_WAIT ) {
+        switch ( fldMap.textBox->unk_9E ) {
         case 1:
             // retail tests this stage as a case of its own
             break;
@@ -4231,7 +4276,7 @@ s32 func_8004C6DC( s32 op )
                 if ( D_8010E154 != 0 ) {
                     Menu_OpenPanel( &D_80117A18, &D_800C85A4[6], PANELF_INSTANT );
                 }
-                textBox.unk_B0 = D_8012D108.unk_4->unk_9E - 1;
+                textBox.unk_B0 = fldMap.textBox->unk_9E - 1;
                 Snd_Play( 24 );
                 break;
             }
@@ -4246,23 +4291,23 @@ s32 func_8004C6DC( s32 op )
             }
             if ( pad & 0x200000 ) {
                 sound = 1;
-                D_800D2D98 = textBox.unk_B0 - 1;
+                scriptResult = textBox.unk_B0 - 1;
             }
             if ( pad & 0x80000 ) {
-                D_800D2D98 = 2;
+                scriptResult = 2;
                 sound = 2;
             }
             if ( sound >= 0 ) {
                 Snd_Play( sound );
                 if ( sound != 0 ) {
-                    func_800526B0( D_8012D108.unk_4 );
+                    func_800526B0( fldMap.textBox );
                 }
             }
             break;
         case 4:
             switch ( textBox.unk_B0 ) {
             case 0:
-                op = -2;
+                op = SCR_NEXT;
                 break;
             case 1:
             case 2:
@@ -4275,17 +4320,17 @@ s32 func_8004C6DC( s32 op )
             case 3:
                 if ( Menu_IsPanelClosed( &textBox.unk_20 ) ) {
                     textBox.unk_B0 = 4;
-                    op = -2;
+                    op = SCR_NEXT;
                 }
                 break;
             }
             break;
         }
     } else {
-        Menu_OpenTextBox( D_8012D108.unk_4, (char *)D_8012D108.unk_0, textBoxRects, textBoxColour );
-        op = 7;
-        if ( func_8004BFCC() ) {
-            op = -2;
+        Menu_OpenTextBox( fldMap.textBox, (char *)fldMap.script, textBoxRects, textBoxColour );
+        op = SCR_TEXT_WAIT;
+        if ( Fld_ScrSkipText() ) {
+            op = SCR_NEXT;
         }
     }
     return op;
@@ -4293,108 +4338,113 @@ s32 func_8004C6DC( s32 op )
 
 /*
 ================
-func_8004C9E0
+Fld_ScrLet
 
-Script command: evaluates an assignment into D_800D2D98
+Script command: evaluates an assignment into scriptResult
 ================
 */
-s32 func_8004C9E0( void )
+s32 Fld_ScrLet( void )
 {
-    D_800D2D98 = func_80052128( &D_8012D108.unk_0, 1 );
-    return -2;
+    scriptResult = Fld_ScrEvalSet( &fldMap.script, 1 );
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004CA10
+Fld_ScrJump
 
 Script command: jumps to the 16-bit offset after it
 ================
 */
-s32 func_8004CA10( void )
+s32 Fld_ScrJump( void )
 {
-    D_8012D108.unk_0 = func_80050C4C( D_8012D108.unk_0, -1 );
-    return -2;
+    fldMap.script = Fld_ScrBranch( fldMap.script, -1 );
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004CA4C
+Fld_ScrBreak
 
-Script command: jumps to the 16-bit offset after it, leaving one level of D_8012D108.unk_10
+Script command: jumps to the 16-bit offset after it, leaving one level of fldMap.loopDepth
 ================
 */
-s32 func_8004CA4C( void )
+s32 Fld_ScrBreak( void )
 {
-    D_8012D108.unk_0 = func_80050C4C( D_8012D108.unk_0, -1 );
-    if ( D_8012D108.unk_10 != 0 ) {
-        D_8012D108.unk_10--;
+    fldMap.script = Fld_ScrBranch( fldMap.script, -1 );
+    if ( fldMap.loopDepth != 0 ) {
+        fldMap.loopDepth--;
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004CAA4
+Fld_ScrIf
 
 Script command: if; evaluates the expression after it and jumps to the 16-bit offset after
 that when it is 0
 ================
 */
-s32 func_8004CAA4( void )
+s32 Fld_ScrIf( void )
 {
     s32 value;
 
-    value = func_80052128( &D_8012D108.unk_0, 0 );
-    D_8012D108.unk_0 = func_80050C4C( D_8012D108.unk_0, value == 0 );
-    return -2;
+    value = Fld_ScrEvalSet( &fldMap.script, 0 );
+    fldMap.script = Fld_ScrBranch( fldMap.script, value == 0 );
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004CAEC
+Fld_ScrWhile
 
 Script command: a loop while the condition after the opcode holds. The first pass pushes the
 loop's start and end on the loop stack (at most 20); when the condition fails, the script goes
 on after the loop and the level is popped
 ================
 */
-s32 func_8004CAEC( void )
+s32 Fld_ScrWhile( void )
 {
     u8 *start;
     s32 cond;
 
-    start = D_8012D108.unk_0;
-    cond = func_80052128( &D_8012D108.unk_0, 0 );
-    if ( D_8012D108.unk_10 == 0 || start - 1 != D_8012D108.unk_80[D_8012D108.unk_10 - 1].unk_0 ) {
-        if ( D_8012D108.unk_10 >= 20 ) {
-            D_8012D108.unk_10--;
+    start = fldMap.script;
+    cond = Fld_ScrEvalSet( &fldMap.script, 0 );
+    if ( fldMap.loopDepth == 0 || start - 1 != fldMap.loops[fldMap.loopDepth - 1].start ) {
+        if ( fldMap.loopDepth >= 20 ) {
+            fldMap.loopDepth--;
         }
-        D_8012D108.unk_80[D_8012D108.unk_10].unk_0 = start - 1;
-        D_8012D108.unk_80[D_8012D108.unk_10].unk_4 = func_80050C14( D_8012D108.unk_0 );
-        D_8012D108.unk_10++;
+        fldMap.loops[fldMap.loopDepth].start = start - 1;
+        fldMap.loops[fldMap.loopDepth].end = Fld_ScrTarget( fldMap.script );
+        fldMap.loopDepth++;
     }
-    D_8012D108.unk_0 = func_80050C4C( D_8012D108.unk_0, cond == 0 );
-    if ( cond == 0 && D_8012D108.unk_10 != 0 ) {
-        D_8012D108.unk_10--;
+    fldMap.script = Fld_ScrBranch( fldMap.script, cond == 0 );
+    if ( cond == 0 && fldMap.loopDepth != 0 ) {
+        fldMap.loopDepth--;
     }
-    return -2;
+    return SCR_NEXT;
 }
+
+/* ===== Script: areas and party placement ===== */
+
+/* The map's areas (tile rectangles copied to where they are placed) and placing the party, for
+   the go-to command after them */
 
 /*
 ================
-func_8004CBFC
+Fld_SelectArea
 
-Makes area (of D_8012D108.unk_30) the current one: its tile rectangle in areaLeft, areaTop
+Makes area (of fldMap.areas) the current one: its tile rectangle in areaLeft, areaTop
 and areaCols x areaRows, where it is placed in D_800D2CC0, D_800D2CC8. Nothing for area < 0
 ================
 */
-void func_8004CBFC( s32 area )
+void Fld_SelectArea( s32 area )
 {
     UnkArea_8012D138 *rec;
 
     if ( area >= 0 ) {
-        rec = &D_8012D108.unk_30[area];
+        rec = &fldMap.areas[area];
         D_800D2CC0 = rec->unk_8;
         D_800D2CC8 = rec->unk_A;
         areaLeft = rec->unk_0;
@@ -4406,13 +4456,13 @@ void func_8004CBFC( s32 area )
 
 /*
 ================
-func_8004CC68
+Fld_SaveAreaTiles
 
 Copies the layer's tiles of the current area's rectangle (n < 0), or of where it is placed, row
 by row into D_800D2540
 ================
 */
-void func_8004CC68( s32 n )
+void Fld_SaveAreaTiles( s32 n )
 {
     u16             *buf;
     fldLayer_t      *layer;
@@ -4436,13 +4486,13 @@ void func_8004CC68( s32 n )
 
 /*
 ================
-func_8004CD30
+Fld_RestoreAreaTiles
 
-Puts the tiles func_8004CC68 saved in D_800D2540 back where area is placed, without their bit
+Puts the tiles Fld_SaveAreaTiles saved in D_800D2540 back where area is placed, without their bit
 15; nothing for area < 0
 ================
 */
-void func_8004CD30( s32 area )
+void Fld_RestoreAreaTiles( s32 area )
 {
     u16             *buf;
     fldLayer_t      *layer;
@@ -4463,12 +4513,12 @@ void func_8004CD30( s32 area )
 
 /*
 ================
-func_8004CDD0
+Fld_CopyAreaTiles
 
 Copies the layer's tiles of the current area's rectangle to where it is placed (n is not read)
 ================
 */
-void func_8004CDD0( s32 n )
+void Fld_CopyAreaTiles( s32 n )
 {
     fldLayer_t      *layer;
     s32             x;
@@ -4488,20 +4538,20 @@ void func_8004CDD0( s32 n )
 
 /*
 ================
-func_8004CE8C
+Fld_ChangeArea
 
-Moves to the area D_800D2634: with none (< 0) the current one D_800D2630 is put back first
-(func_8004CD30, func_8003B11C); then the pending func_8003B1B0 of D_800D263C, if any
+Moves to the area nextArea: with none (< 0) the current one currentArea is put back first
+(Fld_RestoreAreaTiles, func_8003B11C); then the pending func_8003B1B0 of D_800D263C, if any
 ================
 */
-void func_8004CE8C( void )
+void Fld_ChangeArea( void )
 {
-    if ( D_800D2634 < 0 ) {
-        func_8004CD30( D_800D2630 );
-        func_8003B11C( D_800D2630 );
+    if ( nextArea < 0 ) {
+        Fld_RestoreAreaTiles( currentArea );
+        func_8003B11C( currentArea );
     }
-    D_800D2630 = D_800D2634;
-    func_8004CBFC( D_800D2630 );
+    currentArea = nextArea;
+    Fld_SelectArea( currentArea );
     if ( D_800D263C >= 0 ) {
         func_8003B1B0( D_800D263C );
         D_800D263C = -1;
@@ -4510,21 +4560,21 @@ void func_8004CE8C( void )
 
 /*
 ================
-func_8004CEF8
+Fld_UpdateArea
 
-Per frame: counts D_800D2638 down by 8 (not while D_800D2C50 has 0x60000004); at the end it runs
-func_8004CE8C, and func_8004BBC4 with D_800D2640 set. Then Fld_RedrawLayers( 15 )
+Per frame: counts areaGlow down by 8 (not while D_800D2C50 has 0x60000004); at the end it runs
+Fld_ChangeArea, and Fld_ResetAreaMove with D_800D2640 set. Then Fld_RedrawLayers( 15 )
 ================
 */
-void func_8004CEF8( void )
+void Fld_UpdateArea( void )
 {
-    if ( D_800D2638 != 0 && !( D_800D2C50 & 0x60000004 ) ) {
-        D_800D2638 -= 8;
-        if ( D_800D2638 <= 0 ) {
-            D_800D2638 = 0;
-            func_8004CE8C();
+    if ( areaGlow != 0 && !( D_800D2C50 & 0x60000004 ) ) {
+        areaGlow -= 8;
+        if ( areaGlow <= 0 ) {
+            areaGlow = 0;
+            Fld_ChangeArea();
             if ( D_800D2640 != 0 ) {
-                func_8004BBC4();
+                Fld_ResetAreaMove();
             }
         }
     }
@@ -4533,25 +4583,25 @@ void func_8004CEF8( void )
 
 /*
 ================
-func_8004CF6C
+Fld_GetArea
 
-D_800D2630
+currentArea
 ================
 */
-s32 func_8004CF6C( void )
+s32 Fld_GetArea( void )
 {
-    return D_800D2630;
+    return currentArea;
 }
 
 /*
 ================
-func_8004CF78
+Fld_PlaceParty
 
 Puts every party member at x, z, facing dir unless dir is -1 (also the player record's
 direction)
 ================
 */
-void func_8004CF78( s32 x, s32 z, s32 dir )
+void Fld_PlaceParty( s32 x, s32 z, s32 dir )
 {
     gameState_t *game;
     s32 i;
@@ -4573,14 +4623,14 @@ void func_8004CF78( s32 x, s32 z, s32 dir )
 
 /*
 ================
-func_8004D000
+Fld_EnterLeaderRect
 
 Moves to the leader's rectangle (Fld_EnterRect) and sets the two layer records up for it; each
 party member's place loses the second part's offset of the layer (and moves for op 0xFB and
 0xFA)
 ================
 */
-void func_8004D000( s32 op )
+void Fld_EnterLeaderRect( s32 op )
 {
     gameState_t *game = &gameState;
     fldLayer_t *rec;
@@ -4609,18 +4659,20 @@ void func_8004D000( s32 op )
     }
 }
 
+/* ===== Script: the commands (continued) ===== */
+
 /*
 ================
-func_8004D174
+Fld_ScrGoTo
 
 Script command, go to a place: kind, x, z (16-bit; 0xFFFE keeps the leader's, from the place
 kept in gameState.unk_470) and a direction byte (-2 keeps the leader's). Kinds below 0x80
-change the map (func_800309A0); the others place the party on this map (func_8004CF78),
+change the map (func_800309A0); the others place the party on this map (Fld_PlaceParty),
 taking the kept area back when the place is the leader's. 0xFD and 0xFE then enter the area
 in the byte after it, 0xFC marks the area in the byte after it; 0 for x and z only does that
 ================
 */
-s32 func_8004D174( void )
+s32 Fld_ScrGoTo( void )
 {
     gameState_t *game;
     s32 kept;
@@ -4632,11 +4684,11 @@ s32 func_8004D174( void )
 
     kept = 0;
     game = &gameState;
-    dir = (s8)D_8012D108.unk_0[5];
-    kind = D_8012D108.unk_0[0];
-    x = D_8012D108.unk_0[1] | ( D_8012D108.unk_0[2] << 8 );
-    z = D_8012D108.unk_0[3] | ( D_8012D108.unk_0[4] << 8 );
-    D_8012D108.unk_0 += 6;
+    dir = (s8)fldMap.script[5];
+    kind = fldMap.script[0];
+    x = fldMap.script[1] | ( fldMap.script[2] << 8 );
+    z = fldMap.script[3] | ( fldMap.script[4] << 8 );
+    fldMap.script += 6;
     if ( x == 0xFFFE ) {
         kept = 1;
         x = gameState.unk_470 + gameState.player->layer->srcX;
@@ -4655,7 +4707,7 @@ s32 func_8004D174( void )
         }
         if ( kind < 0x80 ) {
             D_800D2E9C = 1;
-            D_8012D108.unk_1C = -1;
+            fldMap.scrollTime = -1;
             game->unk_470 = x;
             game->unk_474 = z;
             game->unk_478 = dir;
@@ -4668,34 +4720,34 @@ s32 func_8004D174( void )
             redraw = 1;
             if ( kept ) {
                 if ( D_8010E150 >= 0 ) {
-                    if ( D_800D2630 >= 0 ) {
-                        func_8004CD30( D_800D2630 );
-                        func_8003B11C( D_800D2630 );
+                    if ( currentArea >= 0 ) {
+                        Fld_RestoreAreaTiles( currentArea );
+                        func_8003B11C( currentArea );
                         func_8003B1B0( D_800D263C );
                         func_8003CFCC();
                         D_800D263C = -1;
                     } else {
                         func_8003CFCC();
                     }
-                    D_800D2638 = 1;
-                    D_800D2634 = D_8010E150;
+                    areaGlow = 1;
+                    nextArea = D_8010E150;
                     redraw = 0;
-                    func_8004CBFC( D_800D2634 );
-                    func_8004CC68( D_800D2634 );
-                    func_8003AEB4( D_800D2634, 1 );
-                    func_8004CDD0( D_800D2634 );
-                } else if ( D_800D2630 >= 0 ) {
-                    D_800D2638 = 0x80;
-                    D_800D2634 = -1;
-                    func_8003B11C( D_800D2630 );
+                    Fld_SelectArea( nextArea );
+                    Fld_SaveAreaTiles( nextArea );
+                    func_8003AEB4( nextArea, 1 );
+                    Fld_CopyAreaTiles( nextArea );
+                } else if ( currentArea >= 0 ) {
+                    areaGlow = 0x80;
+                    nextArea = -1;
+                    func_8003B11C( currentArea );
                 }
             }
             if ( kept && gameState.player->lift.actor != 0 ) {
                 gameState.player->lift.actor = 0;
             }
             func_8003E324( 1 );
-            func_8004CF78( x, z, dir );
-            func_8004D000( kind );
+            Fld_PlaceParty( x, z, dir );
+            Fld_EnterLeaderRect( kind );
             if ( redraw ) {
                 func_8003CFCC();
             }
@@ -4705,40 +4757,40 @@ s32 func_8004D174( void )
         Fld_GetActor( game->leader->touched - 1 )->held = 0;
     }
     if ( kind == 0xFD || kind == 0xFE ) {
-        if ( D_800D2638 != 0 ) {
-            func_8004CE8C();
+        if ( areaGlow != 0 ) {
+            Fld_ChangeArea();
         }
-        D_800D2638 = ( x | z ) ? 1 : 0x80;
-        D_800D2634 = (s8)*D_8012D108.unk_0++;
-        func_8004CBFC( D_800D2634 );
-        if ( D_800D2634 < 0 ) {
-            func_8003B11C( D_800D2630 );
+        areaGlow = ( x | z ) ? 1 : 0x80;
+        nextArea = (s8)*fldMap.script++;
+        Fld_SelectArea( nextArea );
+        if ( nextArea < 0 ) {
+            func_8003B11C( currentArea );
         } else {
             if ( kind == 0xFD ) {
                 D_800D2640 = 1;
             }
-            if ( D_800D2630 < 0 ) {
-                func_8004CC68( D_800D2634 );
-                func_8003AEB4( D_800D2634, 1 );
-                func_8004CDD0( D_800D2634 );
+            if ( currentArea < 0 ) {
+                Fld_SaveAreaTiles( nextArea );
+                func_8003AEB4( nextArea, 1 );
+                Fld_CopyAreaTiles( nextArea );
             } else {
                 func_8003E324( 1 );
-                func_8003B11C( D_800D2630 );
-                func_8003AEB4( D_800D2634, 1 );
-                func_8004CDD0( D_800D2634 );
-                func_8004CBFC( D_800D2630 );
+                func_8003B11C( currentArea );
+                func_8003AEB4( nextArea, 1 );
+                Fld_CopyAreaTiles( nextArea );
+                Fld_SelectArea( currentArea );
             }
         }
     }
     if ( kind == 0xFC ) {
-        D_800D2634 = (s8)*D_8012D108.unk_0++;
-        func_8004CBFC( D_800D2634 );
-        func_8003AEB4( D_800D2634, 0 );
-        func_8004CDD0( D_800D2634 );
-        D_800D2634 = -1;
+        nextArea = (s8)*fldMap.script++;
+        Fld_SelectArea( nextArea );
+        func_8003AEB4( nextArea, 0 );
+        Fld_CopyAreaTiles( nextArea );
+        nextArea = -1;
     }
     Fld_RedrawLayers( 15 );
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
@@ -4759,7 +4811,7 @@ s32 func_8004D5E0( s32 arg0 )
 
 /*
 ================
-func_8004D5FC
+Fld_ScrWait
 
 Script command, wait (D_800D2E54 holds what for): first the 16-bit kind after it, with an
 actor id (as func_8004F394 reads it, 0 none) for kinds -4, -7, -13 and -14 (D_800D2E40); then
@@ -4769,7 +4821,7 @@ counter, an actor's animation or move, the party, the tiles, the leader, the scr
 target place, D_800D2E12 or the sound; a positive kind counts frames down
 ================
 */
-s32 func_8004D5FC( s32 op )
+s32 Fld_ScrWait( s32 op )
 {
     s16 id;
     s32 result;
@@ -4789,11 +4841,11 @@ s32 func_8004D5FC( s32 op )
         } else {
             timed = 0;
             if ( D_800D2E54 == -3 ) {
-                result = D_8012D108.unk_1C == 0;
+                result = fldMap.scrollTime == 0;
             } else if ( D_800D2E54 == -4 ) {
                 result = func_8003B3A0( D_800D2E40 );
             } else if ( D_800D2E54 == -6 ) {
-                result = D_800D2638 == 0;
+                result = areaGlow == 0;
             } else if ( D_800D2E54 == -7 || D_800D2E54 == -14 ) {
                 if ( D_800D2E40 != 0 ) {
                     result = func_8003B8A0( D_800D2E40 );
@@ -4819,7 +4871,7 @@ s32 func_8004D5FC( s32 op )
                 timed = 1;
                 if ( D_800D2E54 <= 0 ) {
                     D_800D2E54 = 0;
-                    result = -1;
+                    result = SCR_YIELD;
                 } else {
                     result = op;
                 }
@@ -4827,22 +4879,22 @@ s32 func_8004D5FC( s32 op )
             if ( !timed ) {
                 if ( result ) {
                     D_800D2E54 = 0;
-                    result = -2;
+                    result = SCR_NEXT;
                 } else {
                     result = op;
                 }
             }
         }
     } else {
-        D_800D2E54 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        D_8012D108.unk_0 += 2;
+        D_800D2E54 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        fldMap.script += 2;
         if ( D_800D2E54 == -4 || D_800D2E54 == -7 || D_800D2E54 == -14 || D_800D2E54 == -13 ) {
-            id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
+            id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
             if ( id == 0 ) {
                 D_800D2E40 = 0;
             } else if ( id == -1 ) {
-                D_800D2E40 = func_8004C140();
+                D_800D2E40 = Fld_ScrGetActor();
             } else {
                 if ( id < 0 ) {
                     id = ( &D_8010DFB8.unk_0[20] )[id].n;
@@ -4851,7 +4903,7 @@ s32 func_8004D5FC( s32 op )
             }
         }
         if ( D_800D2E54 == 0 ) {
-            result = -1;
+            result = SCR_YIELD;
         } else {
             result = op;
         }
@@ -4861,69 +4913,69 @@ s32 func_8004D5FC( s32 op )
 
 /*
 ================
-func_8004D968
+Fld_ScrShowActor
 
 Script command op (0xF or 0x10) on the 16-bit id after it: 1000 frees the D_8012DEA8 records
 of kind 0x10; 0 sets (0xF) or clears (0x10) the leader's flag 1; else the actor (-1
-func_8004C140's, a negative id a script variable, else the func_8003AE04 actor of that kind,
+Fld_ScrGetActor's, a negative id a script variable, else the func_8003AE04 actor of that kind,
 -id when there is none) gets func_8003B418 (0xF) or func_8003B528 (0x10)
 ================
 */
-s32 func_8004D968( s32 op )
+s32 Fld_ScrShowActor( s32 op )
 {
     s16 id;
     s16 index;
 
-    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
+    id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
     if ( id == 1000 ) {
         func_800428A8( 0x10 );
-        return -2;
+        return SCR_NEXT;
     }
     if ( id == 0 ) {
-        if ( op == 0xF ) {
+        if ( op == SCR_SHOW_ACTOR ) {
             gameState.leader->body.flags |= 1;
-        } else if ( op == 0x10 ) {
+        } else if ( op == SCR_HIDE_ACTOR ) {
             gameState.leader->body.flags &= ~1;
         }
-        return -2;
+        return SCR_NEXT;
     }
     if ( id == -1 ) {
-        index = func_8004C140();
+        index = Fld_ScrGetActor();
     } else {
         if ( id < 0 ) {
             id = ( &D_8010DFB8.unk_0[20] )[id].n;
         }
-        if ( op == 0xF ) {
+        if ( op == SCR_SHOW_ACTOR ) {
             index = func_8003AE04( id, 0 );
-        } else if ( op == 0x10 ) {
+        } else if ( op == SCR_HIDE_ACTOR ) {
             index = func_8003AE04( id, 2 );
         }
         if ( index < 0 ) {
             index = -id;
         }
     }
-    if ( op == 0xF ) {
+    if ( op == SCR_SHOW_ACTOR ) {
         func_8003B418( index, 2 );
-    } else if ( op == 0x10 ) {
+    } else if ( op == SCR_HIDE_ACTOR ) {
         func_8003B528( index, 0xF0000102 );
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004DB04
+Fld_ScrPlaceActors
 
 Script command, place actors: a 16-bit id, x, z, a direction and a layer byte, a 16-bit value
 and a state byte, each kept unless -1. Id 0 places every party member (their gameState.places
 records; the layer also picks the player's fldLayers record, x and z are taken relative to
-it); else the actors of kind id (-1 func_8004C140's, a negative one a script variable) start
+it); else the actors of kind id (-1 Fld_ScrGetActor's, a negative one a script variable) start
 there (Fld_PlaceActor). x, z -2 are the leader's (z -3 16 nearer), -4 the actor of kind 2's
 while worldMode bit 0 is set
 ================
 */
-s32 func_8004DB04( void )
+s32 Fld_ScrPlaceActors( void )
 {
     fldActor_t *actor;
     s16 id;
@@ -4937,17 +4989,17 @@ s32 func_8004DB04( void )
     s32 c;
     s32 i;
 
-    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    x = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    z = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    dir = (s8)*D_8012D108.unk_0++;
-    layer = (s8)*D_8012D108.unk_0++;
-    n = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    state = (s8)*D_8012D108.unk_0++;
+    id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    x = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    z = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    dir = (s8)*fldMap.script++;
+    layer = (s8)*fldMap.script++;
+    n = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    state = (s8)*fldMap.script++;
     if ( id == 0 ) {
         for ( i = 0; i < partySize; i++ ) {
             c = gameState.party.ids[i];
@@ -4968,7 +5020,7 @@ s32 func_8004DB04( void )
                 gameState.places[c].body.dir = gameState.player->dir = dir * 3 % 24;
             }
         }
-        return -2;
+        return SCR_NEXT;
     }
     if ( worldMode & 1 ) {
         c = Fld_FindVehicle( 2 );
@@ -4992,9 +5044,9 @@ s32 func_8004DB04( void )
         z = gameState.leader->body.z - 16;
     }
     if ( id == -1 ) {
-        index = func_8004C140();
+        index = Fld_ScrGetActor();
         Fld_PlaceActor( index, x, z, dir, layer, n, state );
-        return -2;
+        return SCR_NEXT;
     }
     if ( id < 0 ) {
         id = ( &D_8010DFB8.unk_0[20] )[id].n;
@@ -5005,32 +5057,32 @@ s32 func_8004DB04( void )
             Fld_PlaceActor( i, x, z, dir, layer, n, state );
         }
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004DFDC
+Fld_ScrAnimate
 
 Script command: the 16-bit id after it, a 16-bit animation and a byte n. Id 0 is the party,
 for which the animation picks an action of 1EEF4 (0..8; 5, 7 and 8 take n); else the actor
-(-1 func_8004C140's, a negative id a script variable, else the func_8003AE04 actor of that
+(-1 Fld_ScrGetActor's, a negative id a script variable, else the func_8003AE04 actor of that
 kind with mask 2) starts the animation (-1 and -2: its definition's unk_4 and unk_6) with n,
 unless its flag 0x80000000 is set
 ================
 */
-s32 func_8004DFDC( void )
+s32 Fld_ScrAnimate( void )
 {
     s16 id;
     s16 index;
     s16 anim;
     u8 n;
 
-    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    anim = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    n = *D_8012D108.unk_0++;
+    id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    anim = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    n = *fldMap.script++;
     if ( id == 0 ) {
         if ( anim == 0 ) {
             func_80034898( &gameState );
@@ -5059,10 +5111,10 @@ s32 func_8004DFDC( void )
         if ( anim == 8 ) {
             func_80033518( &gameState, 0, 0, n * 16 );
         }
-        return -2;
+        return SCR_NEXT;
     }
     if ( id == -1 ) {
-        index = func_8004C140();
+        index = Fld_ScrGetActor();
     } else {
         if ( id < 0 ) {
             id = ( &D_8010DFB8.unk_0[20] )[id].n;
@@ -5077,20 +5129,20 @@ s32 func_8004DFDC( void )
         }
         func_8003B330( index, anim, n );
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004E264
+Fld_ScrMoves
 
-Script command: gives the byte script after the 16-bit id to an actor (-1 func_8004C140's, a
+Script command: gives the byte script after the 16-bit id to an actor (-1 Fld_ScrGetActor's, a
 negative id a script variable, else the func_8003AE04 actor of that kind with mask 2), or for
 id 0 to the leader through D_8012F9F8: leading 0xFD bytes toggle the leader's flag 4, an 0xF0
 pair sets the player's unk_7E.unk_0, and the first step's frames and direction are taken
 ================
 */
-s32 func_8004E264( void )
+s32 Fld_ScrMoves( void )
 {
     fldPlace_t *leader;
     unk8012F9F8_t *walk;
@@ -5098,14 +5150,14 @@ s32 func_8004E264( void )
     s16 id;
     s16 index;
 
-    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
+    id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
     if ( id == 0 ) {
         leader = gameState.leader;
         walk = gameState.unk_40C;
         player = gameState.player;
         leader->body.flags = ( leader->body.flags & ~4 ) | 0x100;
-        walk->unk_0 = walk->unk_4 = D_8012D108.unk_0;
+        walk->unk_0 = walk->unk_4 = fldMap.script;
         while ( *walk->unk_4 == 0xFD ) {
             leader->body.flags ^= 4;
             walk->unk_4++;
@@ -5122,31 +5174,31 @@ s32 func_8004E264( void )
         }
     } else {
         if ( id == -1 ) {
-            index = func_8004C140();
+            index = Fld_ScrGetActor();
         } else {
             if ( id < 0 ) {
                 id = ( &D_8010DFB8.unk_0[20] )[id].n;
             }
             index = func_8003AE04( id, 2 );
         }
-        func_8003B770( index, D_8012D108.unk_0 );
+        func_8003B770( index, fldMap.script );
     }
-    func_8004C0BC();
-    return -2;
+    Fld_ScrSkipMoves();
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004E418
+Fld_ScrScreen
 
 Script command, screen effects, by the signed sub-op byte after it: 0 and 1 a fade
 (func_8002DB64), -1 a colour fade from eight bytes (func_8002DC34), -3 three 16-bit values to
-D_8012D108.unk_14..unk_1C, -5 the x and y shake on or off, -10 the view's move and -11 its turn
+fldMap.scrollX..unk_1C, -5 the x and y shake on or off, -10 the view's move and -11 its turn
 (three signed bytes; all 0 resets the view), -12 the colour fade D_8011FB28 (a target colour,
 16-bit frames and a byte; 0 frames sets it at once), -15 the D_80120340 record
 ================
 */
-s32 func_8004E418( void )
+s32 Fld_ScrScreen( void )
 {
     s16 op;
     s16 x;
@@ -5166,36 +5218,36 @@ s32 func_8004E418( void )
     s32 n;
     s32 m;
 
-    op = (s8)*D_8012D108.unk_0++;
+    op = (s8)*fldMap.script++;
     switch ( op ) {
     case 0:
     case 1:
         func_8002DB64( op );
         break;
     case -1:
-        fromR = *D_8012D108.unk_0++;
-        fromG = *D_8012D108.unk_0++;
-        fromB = *D_8012D108.unk_0++;
-        toR = *D_8012D108.unk_0++;
-        toG = *D_8012D108.unk_0++;
-        toB = *D_8012D108.unk_0++;
-        arg6 = *D_8012D108.unk_0++;
-        arg7 = *D_8012D108.unk_0++;
+        fromR = *fldMap.script++;
+        fromG = *fldMap.script++;
+        fromB = *fldMap.script++;
+        toR = *fldMap.script++;
+        toG = *fldMap.script++;
+        toB = *fldMap.script++;
+        arg6 = *fldMap.script++;
+        arg7 = *fldMap.script++;
         func_8002DC34( fromR, fromG, fromB, toR, toG, toB, arg6, arg7 );
         break;
     case -3:
-        D_8012D108.unk_14 = (s16)( D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) );
-        D_8012D108.unk_0 += 2;
-        D_8012D108.unk_18 = (s16)( D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) );
-        D_8012D108.unk_0 += 2;
-        D_8012D108.unk_1C = (s16)( D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) );
-        D_8012D108.unk_0 += 2;
-        D_8012D108.unk_60 = 0;
-        D_8012D108.unk_64 = 0;
+        fldMap.scrollX = (s16)( fldMap.script[0] | ( fldMap.script[1] << 8 ) );
+        fldMap.script += 2;
+        fldMap.scrollZ = (s16)( fldMap.script[0] | ( fldMap.script[1] << 8 ) );
+        fldMap.script += 2;
+        fldMap.scrollTime = (s16)( fldMap.script[0] | ( fldMap.script[1] << 8 ) );
+        fldMap.script += 2;
+        fldMap.scrollSumX = 0;
+        fldMap.scrollSumZ = 0;
         break;
     case -5:
-        x = *D_8012D108.unk_0++;
-        y = *D_8012D108.unk_0++;
+        x = *fldMap.script++;
+        y = *fldMap.script++;
         if ( x != 0 ) {
             viewMotion.shakeX.half.start = 3;
         } else {
@@ -5211,9 +5263,9 @@ s32 func_8004E418( void )
         Fld_RedrawLayers( 48 );
         break;
     case -10:
-        x = (s8)*D_8012D108.unk_0++;
-        y = (s8)*D_8012D108.unk_0++;
-        z = (s8)*D_8012D108.unk_0++;
+        x = (s8)*fldMap.script++;
+        y = (s8)*fldMap.script++;
+        z = (s8)*fldMap.script++;
         if ( x != 0 ) {
             viewMotion.move.vx = x;
         } else {
@@ -5235,9 +5287,9 @@ s32 func_8004E418( void )
         }
         break;
     case -11:
-        x = (s8)*D_8012D108.unk_0++;
-        y = (s8)*D_8012D108.unk_0++;
-        z = (s8)*D_8012D108.unk_0++;
+        x = (s8)*fldMap.script++;
+        y = (s8)*fldMap.script++;
+        z = (s8)*fldMap.script++;
         if ( x != 0 ) {
             viewMotion.turn.vx = x;
         } else {
@@ -5259,12 +5311,12 @@ s32 func_8004E418( void )
         }
         break;
     case -12:
-        D_8011FB28.unk_8 = r = *D_8012D108.unk_0++;
-        D_8011FB28.unk_C = g = *D_8012D108.unk_0++;
-        D_8011FB28.unk_10 = b = *D_8012D108.unk_0++;
-        D_8011FB28.unk_2 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        D_8012D108.unk_0 += 2;
-        D_8011FB28.unk_4 = *D_8012D108.unk_0++;
+        D_8011FB28.unk_8 = r = *fldMap.script++;
+        D_8011FB28.unk_C = g = *fldMap.script++;
+        D_8011FB28.unk_10 = b = *fldMap.script++;
+        D_8011FB28.unk_2 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        fldMap.script += 2;
+        D_8011FB28.unk_4 = *fldMap.script++;
         if ( D_8011FB28.unk_2 != 0 ) {
             D_8011FB28.unk_0 = 1;
         } else {
@@ -5276,11 +5328,11 @@ s32 func_8004E418( void )
         }
         break;
     case -15:
-        D_80120340.unk_6 = n = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        D_8012D108.unk_0 += 2;
-        D_80120340.unk_A = m = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        D_8012D108.unk_0 += 2;
-        D_80120340.unk_2 = (s8)*D_8012D108.unk_0++;
+        D_80120340.unk_6 = n = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        fldMap.script += 2;
+        D_80120340.unk_A = m = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        fldMap.script += 2;
+        D_80120340.unk_2 = (s8)*fldMap.script++;
         if ( D_80120340.unk_2 > 0 ) {
             D_80120340.unk_0 = 1;
         } else if ( D_80120340.unk_2 < 0 ) {
@@ -5292,7 +5344,7 @@ s32 func_8004E418( void )
         }
         break;
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
@@ -5300,7 +5352,7 @@ s32 func_8004E418( void )
 func_8004E9F0
 
 Script command: func_800656DC with the signed byte, the 16-bit value, the byte and the 24-bit
-value after it, unless D_800D2638 is set or func_8004CF6C has one; D_800D2D98 tells whether it
+value after it, unless areaGlow is set or Fld_GetArea has one; scriptResult tells whether it
 ran
 ================
 */
@@ -5311,24 +5363,24 @@ s32 func_8004E9F0( void )
     s32 b;
     s32 c;
 
-    kind = (s8)*D_8012D108.unk_0++;
-    a = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    b = *D_8012D108.unk_0++;
-    c = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) | ( D_8012D108.unk_0[2] << 16 );
-    D_8012D108.unk_0 += 3;
-    if ( D_800D2638 == 0 && func_8004CF6C() < 0 ) {
+    kind = (s8)*fldMap.script++;
+    a = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    b = *fldMap.script++;
+    c = fldMap.script[0] | ( fldMap.script[1] << 8 ) | ( fldMap.script[2] << 16 );
+    fldMap.script += 3;
+    if ( areaGlow == 0 && Fld_GetArea() < 0 ) {
         func_800656DC( kind, a, b, c, 0 );
-        D_800D2D98 = 1;
+        scriptResult = 1;
     } else {
-        D_800D2D98 = 0;
+        scriptResult = 0;
     }
-    return -1;
+    return SCR_YIELD;
 }
 
 /*
 ================
-func_8004EAF0
+Fld_ScrOpenMenu
 
 Script command: opens menu kind (the signed byte after it; D_800D2E12 is set instead when it
 is negative). Kinds 8 and 9 take a byte, 2 a byte and a script variable, 3 an entry list ended
@@ -5336,7 +5388,7 @@ by 0xFF (into D_8010E6C0, one each). Kinds 1 and 9 go to func_80025130, the othe
 func_800A67B0
 ================
 */
-s32 func_8004EAF0( void )
+s32 Fld_ScrOpenMenu( void )
 {
     s16 kind;
     u8 a;
@@ -5345,12 +5397,12 @@ s32 func_8004EAF0( void )
     s32 i;
 
     a = 0;
-    kind = (s8)*D_8012D108.unk_0++;
+    kind = (s8)*fldMap.script++;
     D_800D2E5C = kind;
     b = 0;
     if ( kind < 0 ) {
         D_800D2E12 = 1;
-        return -1;
+        return SCR_YIELD;
     }
     switch ( kind ) {
     case 1:
@@ -5362,15 +5414,15 @@ s32 func_8004EAF0( void )
         break;
     case 8:
     case 9:
-        a = *D_8012D108.unk_0++;
+        a = *fldMap.script++;
         break;
     case 2:
-        a = *D_8012D108.unk_0++;
-        b = D_8010DFB8.unk_0[*D_8012D108.unk_0++].n;
+        a = *fldMap.script++;
+        b = D_8010DFB8.unk_0[*fldMap.script++].n;
         break;
     case 3:
         D_800D2D5A = 0;
-        for ( i = 0; ( id = *D_8012D108.unk_0++ ) != 0xFF; i++ ) {
+        for ( i = 0; ( id = *fldMap.script++ ) != 0xFF; i++ ) {
             D_8010E6C0[i] = id;
             D_80104E00[i] = 1;
             D_800D2D5A++;
@@ -5383,7 +5435,7 @@ s32 func_8004EAF0( void )
     } else {
         func_800A67B0( D_800D2E5C, a, b );
     }
-    return -1;
+    return SCR_YIELD;
 }
 
 /*
@@ -5397,49 +5449,49 @@ s32 func_8004ECB0( void )
 {
     s32 n;
 
-    n = (s8)*D_8012D108.unk_0++;
+    n = (s8)*fldMap.script++;
     if ( n != 0 ) {
         func_8002FB14( n );
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004ECF8
+Fld_ScrCallCode
 
 Script command: calls the code at the 32-bit address after it, with the actor count in the lead
-block (unk_28) and the address in its unk_0; the result goes to D_800D2D98. Then the setup the
+block (unk_28) and the address in its unk_0; the result goes to scriptResult. Then the setup the
 called code asked for in the lead block's unk_60 (func_8002FC1C)
 ================
 */
-s32 func_8004ECF8( void )
+s32 Fld_ScrCallCode( void )
 {
     u32 addr;
 
     D_80011420.unk_28 = D_800D2D1C;
-    addr = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) | ( D_8012D108.unk_0[2] << 16 )
-         | ( D_8012D108.unk_0[3] << 24 );
-    D_8012D108.unk_0 += 4;
+    addr = fldMap.script[0] | ( fldMap.script[1] << 8 ) | ( fldMap.script[2] << 16 )
+         | ( fldMap.script[3] << 24 );
+    fldMap.script += 4;
     D_80011420.unk_0 = addr;
-    D_800D2D98 = ( (s32 (*)( void ))addr )();
+    scriptResult = ( (s32 (*)( void ))addr )();
     if ( D_80011420.unk_60 != 0 ) {
         func_8002FC1C( D_80011420.unk_60 );
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004ED94
+Fld_ScrTint
 
 Script command op (0x19 sets the flag): the 16-bit id after it and a signed mode byte, which
--1 follows with three colour bytes. Id 0 is the party (func_80034530), -1 func_8004C140's
+-1 follows with three colour bytes. Id 0 is the party (func_80034530), -1 Fld_ScrGetActor's
 actor, a negative one a script variable, else the func_8003AE04 actor of that kind with mask 2
 (func_8003B83C)
 ================
 */
-s32 func_8004ED94( s32 op )
+s32 Fld_ScrTint( s32 op )
 {
     s16 id;
     s16 index;
@@ -5448,34 +5500,34 @@ s32 func_8004ED94( s32 op )
     u8 g;
     u8 b;
 
-    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    mode = (s8)*D_8012D108.unk_0++;
+    id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    mode = (s8)*fldMap.script++;
     // r, g and b are left unset for the other modes, which do not read them
     if ( mode == -1 ) {
-        r = *D_8012D108.unk_0++;
-        g = *D_8012D108.unk_0++;
-        b = *D_8012D108.unk_0++;
+        r = *fldMap.script++;
+        g = *fldMap.script++;
+        b = *fldMap.script++;
     }
     if ( id == 0 ) {
-        func_80034530( &gameState, mode, op == 0x19, r, g, b );
-        return -2;
+        func_80034530( &gameState, mode, op == SCR_TINT_SET, r, g, b );
+        return SCR_NEXT;
     }
     if ( id == -1 ) {
-        index = func_8004C140();
+        index = Fld_ScrGetActor();
     } else {
         if ( id < 0 ) {
             id = ( &D_8010DFB8.unk_0[20] )[id].n;
         }
         index = func_8003AE04( id, 2 );
     }
-    func_8003B83C( index, mode, op == 0x19, r, g, b );
-    return -2;
+    func_8003B83C( index, mode, op == SCR_TINT_SET, r, g, b );
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004EEE8
+Fld_ScrTiles
 
 Script command, by the byte after it: 0xFF copies map tiles (pairs of 16-bit destination and
 source tiles for func_8002F130, ended by 0xFFFF); 0xFE loads images (16-bit resource ids past
@@ -5483,7 +5535,7 @@ source tiles for func_8002F130, ended by 0xFFFF); 0xFE loads images (16-bit reso
 follows them); else it is a state for func_8002F2F4 with each byte after it, ended by 0xFF
 ================
 */
-s32 func_8004EEE8( void )
+s32 Fld_ScrTiles( void )
 {
     RECT rect;
     u16 *image;
@@ -5494,66 +5546,66 @@ s32 func_8004EEE8( void )
     s32 id;
     s32 mode;
 
-    mode = *D_8012D108.unk_0++;
+    mode = *fldMap.script++;
     if ( mode == 0xFF ) {
         while ( 1 ) {
-            id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
+            id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
             if ( id == 0xFFFF ) {
                 break;
             }
-            src = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
+            src = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
             // RULE-EXCEPTION: R25, no parameter list in scope: id and src go unextended (1E30C.h)
             func_8002F130( gameState.player->layer, id, src );
         }
     } else if ( mode == 0xFE ) {
         while ( 1 ) {
-            id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
+            id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
             if ( id == 0xFFFF ) {
                 break;
             }
             image = func_80025208( id + 206 );
-            rect.x = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
-            rect.y = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
-            rect.w = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
-            rect.h = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
+            rect.x = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
+            rect.y = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
+            rect.w = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
+            rect.h = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
             LoadImage( &rect, (u_long *)image );
             image += rect.w * rect.h;
-            rect.x = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
-            rect.y = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
-            rect.w = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
-            rect.h = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-            D_8012D108.unk_0 += 2;
+            rect.x = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
+            rect.y = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
+            rect.w = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
+            rect.h = fldMap.script[0] | ( fldMap.script[1] << 8 );
+            fldMap.script += 2;
             Sys_LzLoadImage( &rect, (u8 *)image );
         }
     } else {
-        while ( ( id = *D_8012D108.unk_0++ ) != 0xFF ) {
+        while ( ( id = *fldMap.script++ ) != 0xFF ) {
             func_8002F2F4( id, mode );
         }
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004F1B0
+Fld_ScrMoveActor
 
 Script command: the 16-bit id after it, a signed mode byte and four 16-bit values (a place x, z
-unless -1, and a speed); id 0 sets them on the party (func_80034074), -1 on func_8004C140's
+unless -1, and a speed); id 0 sets them on the party (func_80034074), -1 on Fld_ScrGetActor's
 actor, a negative one names a script variable, else the func_8003AE04 actor of that kind with
 mask 2 (func_8003B8DC)
 ================
 */
-s32 func_8004F1B0( void )
+s32 Fld_ScrMoveActor( void )
 {
     s16 id;
     s16 index;
@@ -5563,23 +5615,23 @@ s32 func_8004F1B0( void )
     s16 vx;
     s16 vz;
 
-    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    mode = (s8)*D_8012D108.unk_0++;
-    x = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    z = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    vx = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    vz = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
+    id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    mode = (s8)*fldMap.script++;
+    x = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    z = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    vx = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    vz = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
     if ( id == 0 ) {
         func_80034074( &gameState, mode, x, z, vx, vz );
-        return -2;
+        return SCR_NEXT;
     }
     if ( id == -1 ) {
-        index = func_8004C140();
+        index = Fld_ScrGetActor();
     } else {
         if ( id < 0 ) {
             id = ( &D_8010DFB8.unk_0[20] )[id].n;
@@ -5587,7 +5639,7 @@ s32 func_8004F1B0( void )
         index = func_8003AE04( id, 2 );
     }
     func_8003B8DC( index, mode, x, z, vx, vz );
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
@@ -5595,7 +5647,7 @@ s32 func_8004F1B0( void )
 func_8004F394
 
 Script command: func_800428E0 of the given kind (the byte) on an actor: the 16-bit id after the
-command, -1 for func_8004C140's actor, a negative one for a script variable; then the
+command, -1 for Fld_ScrGetActor's actor, a negative one for a script variable; then the
 func_8003AE04 actor of that kind with mask 2. Nothing for id 0
 ================
 */
@@ -5606,12 +5658,12 @@ s32 func_8004F394( void )
     s16 index;
     u8 kind;
 
-    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    kind = *D_8012D108.unk_0++;
+    id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    kind = *fldMap.script++;
     if ( id != 0 ) {
         if ( id == -1 ) {
-            index = func_8004C140();
+            index = Fld_ScrGetActor();
         } else {
             if ( id < 0 ) {
                 // counted back from the end of the 20 variables; retail folds the 20 into the
@@ -5623,15 +5675,15 @@ s32 func_8004F394( void )
         actor = Fld_GetActor( index );
         func_800428E0( &actor->body, actor, kind );
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004F458
+Fld_ScrSetTarget
 
 Script command: the 16-bit id, x and z after it. Sets flags 0x1100 on the leader (id 0) or on
-an actor (-1 func_8004C140's, a negative id a script variable, else the func_8003AE04 actor of
+an actor (-1 Fld_ScrGetActor's, a negative id a script variable, else the func_8003AE04 actor of
 that kind with mask 2), which also gets state 2; x and z (-1: the actor's, -2: the leader's)
 go to the target place D_8011FB08, whose timer is cleared.
 Each arm stores the target place itself: one store sequence after the if leaves the five stores
@@ -5639,7 +5691,7 @@ and the return value in one block, where sched1 puts v0 = -2 first; per arm, jum
 two identical tails after sched1 (US and EU exact)
 ================
 */
-s32 func_8004F458( void )
+s32 Fld_ScrSetTarget( void )
 {
     fldActor_t *actor;
     s16 id;
@@ -5647,12 +5699,12 @@ s32 func_8004F458( void )
     s16 x;
     s16 z;
 
-    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    x = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    z = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
+    id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    x = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    z = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
     if ( id == 0 ) {
         gameState.leader->body.flags |= 0x1100;
         D_8011FB08.unk_C = x;
@@ -5662,7 +5714,7 @@ s32 func_8004F458( void )
         D_8011FB08.unk_0 = 0;
     } else {
         if ( id == -1 ) {
-            index = func_8004C140();
+            index = Fld_ScrGetActor();
         } else {
             if ( id < 0 ) {
                 id = ( &D_8010DFB8.unk_0[20] )[id].n;
@@ -5690,12 +5742,12 @@ s32 func_8004F458( void )
         D_8011FB08.unk_A = z;
         D_8011FB08.unk_0 = 0;
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004F618
+Fld_ScrWindow
 
 Script command on the second layer's windows (D_8012D288, bits 16 and 17 of fldLayers[1]):
 a mode byte and a 16-bit value. Mode 1 or 2 opens window mode - 1 at the place and size after
@@ -5703,7 +5755,7 @@ it (-1, -2 close it); the layer is drawn with them while one is open (D_800D2DC0
 opens the next free window on the actor of that kind, when the map allows it (unk_9)
 ================
 */
-s32 func_8004F618( void )
+s32 Fld_ScrWindow( void )
 {
     fldActor_t *actor;
     unk8012D288_t *win;
@@ -5711,22 +5763,22 @@ s32 func_8004F618( void )
     s16 mode;
     s32 i;
 
-    mode = (s8)*D_8012D108.unk_0++;
-    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
+    mode = (s8)*fldMap.script++;
+    id = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
     if ( mode != 0 ) {
         win = &D_8012D288[ABS( mode ) - 1];
         win->unk_0 = id;
-        win->unk_2 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        D_8012D108.unk_0 += 2;
-        win->unk_4 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        D_8012D108.unk_0 += 2;
-        win->unk_6 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        D_8012D108.unk_0 += 2;
-        win->unk_8 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        D_8012D108.unk_0 += 2;
-        win->unk_A = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        D_8012D108.unk_0 += 2;
+        win->unk_2 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        fldMap.script += 2;
+        win->unk_4 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        fldMap.script += 2;
+        win->unk_6 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        fldMap.script += 2;
+        win->unk_8 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        fldMap.script += 2;
+        win->unk_A = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        fldMap.script += 2;
         if ( mode == 1 ) {
             fldLayers[1].flags |= LAYERF_WINDOW0;
         }
@@ -5751,7 +5803,7 @@ s32 func_8004F618( void )
             D_800D2DC0 = 0;
         }
     } else {
-        if ( D_8012D108.unk_28->unk_9 != 0 ) {
+        if ( fldMap.header->unk_9 != 0 ) {
             actor = Fld_GetActor( func_8003AE04( id, 0 ) );
             i = ( fldLayers[1].flags >> 16 ) & 1;
             win = &D_8012D288[i];
@@ -5773,20 +5825,20 @@ s32 func_8004F618( void )
             Fld_RedrawWindows( &fldLayers[1] );
         }
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004F9D8
+Fld_ScrTimer
 
-Script command: starts the on-screen timer D_8012D108.unk_58 (frames) at the minutes and
+Script command: starts the on-screen timer fldMap.timer (frames) at the minutes and
 seconds after it, towards the minutes and seconds after those (unk_5C), counting up (unk_54
 1, to the end of that second) or down (-1); the fifth value hides the tenths. Equal times
 close the timer's panel
 ================
 */
-s32 func_8004F9D8( void )
+s32 Fld_ScrTimer( void )
 {
     s16 minutes;
     s16 seconds;
@@ -5796,31 +5848,31 @@ s32 func_8004F9D8( void )
     s32 start;
     s32 end;
 
-    minutes = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    seconds = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    endMinutes = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    endSeconds = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    noTenths = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
+    minutes = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    seconds = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    endMinutes = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    endSeconds = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    noTenths = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
     start = minutes * 3600 + seconds * 60;
     end = endMinutes * 3600 + endSeconds * 60;
-    D_8012D108.unk_58 = start;
-    D_8012D108.unk_5C = end;
-    D_8012D108.unk_56 = noTenths;
+    fldMap.timer = start;
+    fldMap.timerEnd = end;
+    fldMap.timerScript = noTenths;
     if ( start == end ) {
-        D_8012D108.unk_54 = 0;
+        fldMap.timerStep = 0;
         Menu_ClosePanel( &D_80117A18 );
     } else {
         if ( start < end ) {
-            D_8012D108.unk_54 = 1;
-            D_8012D108.unk_5C = end + 59;
+            fldMap.timerStep = 1;
+            fldMap.timerEnd = end + 59;
         }
-        if ( D_8012D108.unk_5C < start ) {
-            D_8012D108.unk_54 = -1;
+        if ( fldMap.timerEnd < start ) {
+            fldMap.timerStep = -1;
             // BUG (decision V): retail reloads unk_5C and stores it back unchanged here (lw, sw);
             // the statement that compiled to it is unknown (the up branch adds 59 to the end).
             // Not setVector or another SDK macro: retail stores only this one word, not the
@@ -5828,7 +5880,7 @@ s32 func_8004F9D8( void )
             // and `= end` is 3 words off in US and 9 in EU (lane 77): the original had a
             // statement here that stores unk_5C unchanged; its spelling is open
             // RULE-EXCEPTION: R17, decision V: EU proves a statement here; its spelling is open
-            D_8012D108.unk_5C = D_8012D108.unk_5C;
+            fldMap.timerEnd = fldMap.timerEnd;
         }
         if ( noTenths ) {
             Menu_OpenPanel( &D_80117A18, &D_800C85A4[4], PANELF_INSTANT );
@@ -5836,23 +5888,23 @@ s32 func_8004F9D8( void )
             Menu_OpenPanel( &D_80117A18, &D_800C85A4[5], PANELF_INSTANT );
         }
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004FBC4
+Fld_ScrSound
 
 Script command: the 24-bit id after it: with bit 23 set, kept (without that bit) in
 D_800D2E24; with bit 12, Snd_SetupSfxTables with its low 12 bits; else played with Snd_Play
 ================
 */
-s32 func_8004FBC4( void )
+s32 Fld_ScrSound( void )
 {
     s32 id;
 
-    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) | ( D_8012D108.unk_0[2] << 16 );
-    D_8012D108.unk_0 += 3;
+    id = fldMap.script[0] | ( fldMap.script[1] << 8 ) | ( fldMap.script[2] << 16 );
+    fldMap.script += 3;
     if ( id & 0x800000 ) {
         id &= ~0x800000;
         D_800D2E24 = id;
@@ -5861,33 +5913,33 @@ s32 func_8004FBC4( void )
     } else {
         Snd_Play( id );
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004FC5C
+Fld_ScrMusic
 
 Script command: Snd_PlayMusic with the 24-bit id after it, which also goes to D_800D2D18 when
 none of its bits 0xF3F000 are set
 ================
 */
-s32 func_8004FC5C( void )
+s32 Fld_ScrMusic( void )
 {
     s32 id;
 
-    id = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 ) | ( D_8012D108.unk_0[2] << 16 );
-    D_8012D108.unk_0 += 3;
+    id = fldMap.script[0] | ( fldMap.script[1] << 8 ) | ( fldMap.script[2] << 16 );
+    fldMap.script += 3;
     Snd_PlayMusic( id );
     if ( !( id & 0xF3F000 ) ) {
         D_800D2D18 = id;
     }
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
 ================
-func_8004FCD8
+Fld_ScrVehicle
 
 Script command on vehicle c's record gameState.vehicles[c] (the signed bytes after it: c, then
 a state): a state of 0 or more takes the highest flight level, x, z (16-bit; -2 the leader's, z
@@ -5896,7 +5948,7 @@ a state): a state of 0 or more takes the highest flight level, x, z (16-bit; -2 
 flag 0x2 of its actor, any other negative one puts the player on it
 ================
 */
-s32 func_8004FCD8( void )
+s32 Fld_ScrVehicle( void )
 {
     fldActor_t *actor;
     gameVehicle_t *rec;
@@ -5907,15 +5959,15 @@ s32 func_8004FCD8( void )
     s16 z;
     s16 dir;
 
-    c = (s8)*D_8012D108.unk_0++;
-    state = (s8)*D_8012D108.unk_0++;
+    c = (s8)*fldMap.script++;
+    state = (s8)*fldMap.script++;
     if ( state >= 0 ) {
-        b = (s8)*D_8012D108.unk_0++;
-        x = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        D_8012D108.unk_0 += 2;
-        z = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-        D_8012D108.unk_0 += 2;
-        dir = (s8)*D_8012D108.unk_0++;
+        b = (s8)*fldMap.script++;
+        x = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        fldMap.script += 2;
+        z = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        fldMap.script += 2;
+        dir = (s8)*fldMap.script++;
         if ( x == -2 ) {
             x = gameState.leader->body.x;
         }
@@ -5948,21 +6000,21 @@ s32 func_8004FCD8( void )
                 Fld_PlaceVehicle( c );
             }
         }
-        return -2;
+        return SCR_NEXT;
     }
     if ( state == -2 ) {
         func_8003B528( Fld_FindVehicle( c ) - 1, 2 );
-        return -2;
+        return SCR_NEXT;
     }
     gameState.player->vehicle = Fld_FindVehicle( c );
     actor = Fld_GetActor( gameState.player->vehicle - 1 );
     gameState.player->vehicleKind = actor->def->unk_6;
     func_8003B528( gameState.player->vehicle - 1, 2 );
-    func_8004CF78( actor->body.x, actor->body.z, actor->body.facing );
-    func_8004D000( 0 );
+    Fld_PlaceParty( actor->body.x, actor->body.z, actor->body.facing );
+    Fld_EnterLeaderRect( 0 );
     gameState.leader->body.speed = c != 2 ? leaderSpeed * 2 : leaderSpeed;
     D_800D25EC = 1;
-    return -2;
+    return SCR_NEXT;
 }
 
 /*
@@ -5989,50 +6041,52 @@ unk_468 and unk_46C
 */
 s32 func_80050014( void )
 {
-    gameState.unk_464 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    gameState.unk_468 = D_8012D108.unk_0[0] | ( D_8012D108.unk_0[1] << 8 );
-    D_8012D108.unk_0 += 2;
-    gameState.unk_46C = (s8)*D_8012D108.unk_0++;
-    return -2;
+    gameState.unk_464 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    gameState.unk_468 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+    fldMap.script += 2;
+    gameState.unk_46C = (s8)*fldMap.script++;
+    return SCR_NEXT;
 }
 
-void func_80050084(void) {
+void Fld_ScrNop(void) {
 }
 
 /*
 ================
-func_8005008C
+Fld_ScrRestart
 
 func_80021D14 (back to main's setjmp)
 ================
 */
-void func_8005008C( void )
+void Fld_ScrRestart( void )
 {
     func_80021D14();
 }
 
 /*
 ================
-func_800500AC
+Fld_ScrAnimTile
 
 Script command: func_8002F5D0 with the two bytes after it
 ================
 */
-s32 func_800500AC( void )
+s32 Fld_ScrAnimTile( void )
 {
     s32 i;
     s32 set;
 
-    i = *D_8012D108.unk_0++;
-    set = *D_8012D108.unk_0++;
+    i = *fldMap.script++;
+    set = *fldMap.script++;
     func_8002F5D0( i, set );
-    return -2;
+    return SCR_NEXT;
 }
+
+/* ===== Script: starting scripts and the interpreter ===== */
 
 /*
 ================
-func_800500F4
+Fld_StartActorScript
 
 Starts the map's script for actor kind kind, as actor (-1 for none), after clearing flags
 0x1E0..0x1EA (not 0x1E3) and setting flag (unless negative). While a script runs the start
@@ -6040,16 +6094,16 @@ waits in pendingStartKinds (four at most); nothing while D_800D2C38 is set or th
 of kind 9
 ================
 */
-void func_800500F4( s32 kind, s32 flag, fldActor_t *actor )
+void Fld_StartActorScript( s32 kind, s32 flag, fldActor_t *actor )
 {
     if ( D_800D2C38 != 0 ) {
         return;
     }
-    if ( gameState.player->act.state != 0 && gameState.player->act.kind == 9 ) {
+    if ( gameState.player->act.state != 0 && gameState.player->act.kind == TOOL_WATCH ) {
         return;
     }
     D_800D2D44 = 0;
-    if ( D_8012D108.unk_0 != NULL ) {
+    if ( fldMap.script != NULL ) {
         if ( pendingStartCount < 4 ) {
             pendingStartKinds[pendingStartCount] = kind;
             pendingStartFlags[pendingStartCount] = flag;
@@ -6060,104 +6114,104 @@ void func_800500F4( s32 kind, s32 flag, fldActor_t *actor )
     }
     D_800D2DC0 = 0;
     D_800D2C50 |= 2;
-    func_80050E04( 0x1E0 );
-    func_80050E04( 0x1E1 );
-    func_80050E04( 0x1E2 );
-    func_80050E04( 0x1E4 );
-    func_80050E04( 0x1E5 );
-    func_80050E04( 0x1E6 );
-    func_80050E04( 0x1E7 );
-    func_80050E04( 0x1E8 );
-    func_80050E04( 0x1E9 );
-    func_80050E04( 0x1EA );
+    Game_ClearFlag( 0x1E0 );
+    Game_ClearFlag( 0x1E1 );
+    Game_ClearFlag( 0x1E2 );
+    Game_ClearFlag( 0x1E4 );
+    Game_ClearFlag( 0x1E5 );
+    Game_ClearFlag( 0x1E6 );
+    Game_ClearFlag( 0x1E7 );
+    Game_ClearFlag( 0x1E8 );
+    Game_ClearFlag( 0x1E9 );
+    Game_ClearFlag( 0x1EA );
     if ( flag >= 0 ) {
-        func_80050DC0( flag );
+        Game_SetFlag( flag );
     }
-    D_8012D108.unk_0 = func_80050BD4( (u8 *)D_8012D108.unk_24 + D_8012D108.unk_40[kind] );
-    D_8012D108.unk_8 = -1;
+    fldMap.script = Fld_MapPtr( (u8 *)fldMap.base + fldMap.kindScripts[kind] );
+    fldMap.resumeOp = -1;
     if ( actor == (fldActor_t *)-1 ) {
-        D_8012D108.unk_20 = -1;
+        fldMap.actor = -1;
     } else {
-        D_8012D108.unk_20 = actor - Fld_GetActor( 0 );
+        fldMap.actor = actor - Fld_GetActor( 0 );
     }
     D_800D2F0C = 0;
 }
 
 /*
 ================
-func_800502E0
+Fld_StartCommonScript
 
 Starts script i of D_80019B08 (not while D_800D2C38 is set): no command pending, D_800D2C50
 bit 1 set, and its number in D_8010DFB8.unk_CC
 ================
 */
-void func_800502E0( s32 i )
+void Fld_StartCommonScript( s32 i )
 {
     u8 *script;
 
     if ( D_800D2C38 == 0 ) {
         script = D_80019B08[i];
-        D_8012D108.unk_8 = -1;
+        fldMap.resumeOp = -1;
         D_800D2DC0 = 0;
-        D_8012D108.unk_20 = -1;
+        fldMap.actor = -1;
         D_800D2F0C = 0;
         D_8010DFB8.unk_CC = i;
         D_800D2C50 |= 2;
-        D_8012D108.unk_0 = script;
+        fldMap.script = script;
     }
 }
 
 /*
 ================
-func_80050354
+Fld_StartMapScript
 
-Starts the map's script i (D_8012D108.unk_50), unless a script runs or the map has none
+Starts the map's script i (fldMap.scripts), unless a script runs or the map has none
 ================
 */
-void func_80050354( s32 i )
+void Fld_StartMapScript( s32 i )
 {
-    if ( D_8012D108.unk_50 != NULL && D_8012D108.unk_0 == NULL ) {
+    if ( fldMap.scripts != NULL && fldMap.script == NULL ) {
         D_800D2DC0 = 0;
         D_800D2C50 |= 2;
-        D_8012D108.unk_0 = func_80050BD4( (u8 *)D_8012D108.unk_24 + D_8012D108.unk_50[i] );
-        D_8012D108.unk_8 = -1;
-        D_8012D108.unk_20 = -1;
+        fldMap.script = Fld_MapPtr( (u8 *)fldMap.base + fldMap.scripts[i] );
+        fldMap.resumeOp = -1;
+        fldMap.actor = -1;
         D_800D2F0C = 0;
     }
 }
 
 /*
 ================
-func_800503F0
+Fld_StartTimerScript
 
-Starts the map's script D_8012D108.unk_56, if it has one
+Starts the map's script fldMap.timerScript, if it has one
 ================
 */
-void func_800503F0( void )
+void Fld_StartTimerScript( void )
 {
-    if ( D_8012D108.unk_56 != 0 ) {
+    if ( fldMap.timerScript != 0 ) {
         D_800D2DC0 = 0;
         D_800D2C50 |= 2;
-        D_8012D108.unk_0 = func_80050BD4( (u8 *)D_8012D108.unk_24 + D_8012D108.unk_56 );
-        D_8012D108.unk_8 = -1;
-        D_8012D108.unk_20 = -1;
+        fldMap.script = Fld_MapPtr( (u8 *)fldMap.base + fldMap.timerScript );
+        fldMap.resumeOp = -1;
+        fldMap.actor = -1;
         D_800D2F0C = 0;
     }
 }
 
 /*
 ================
-func_80050464
+Fld_RunScript
 
-The map's part of a frame, given the pad word. Counts the script timer D_8012D108.unk_58 up
-(a tick sound every 60 frames, func_800503F0 at its end); handles the actor the leader touches
-(its script starts with func_800500F4: 0x1E5 for flag 0x40000, 0x1E1 for 0x80004000, else
-0x1E0; flag 4 is a way out, func_8003205C) and the one it stopped touching (0x1E6); then runs
-the script commands while D_800D2C50 has flag 2. Returns pad, without 0x20340000 once the
-script has ended
+The map's part of a frame, given the pad word. Counts the script timer fldMap.timer up (a
+tick sound every 60 frames, Fld_StartTimerScript at its end); handles the actor the leader
+touches (its script starts with Fld_StartActorScript: 0x1E5 for flag 0x40000, 0x1E1 for
+0x80004000, else 0x1E0; flag 4 is a way out, func_8003205C) and the one it stopped touching
+(0x1E6); then runs the script commands while D_800D2C50 has flag 2. Returns pad, without
+0x20340000 once the script has ended
 ================
 */
-s32 func_80050464( s32 pad )
+s32 Fld_RunScript( s32 pad )
 {
     fldActor_t *actor;
     fldPlayer_t *pl;
@@ -6173,17 +6227,17 @@ s32 func_80050464( s32 pad )
     touch = 0;
     gameState.player->unk_10 = 0;
     if ( !( D_800D2C50 & 0x60000006 ) ) {
-        if ( D_8012D108.unk_54 != 0
-             && ( gameState.player->act.state == 0 || gameState.player->act.kind != 9 )
+        if ( fldMap.timerStep != 0
+             && ( gameState.player->act.state == 0 || gameState.player->act.kind != TOOL_WATCH )
              && gameState.player->unk_F2 == 0 && !( gameState.leader->body.flags & 0x80 )
-             && D_8012D108.unk_58 >= 0 && D_8012D108.unk_58 <= 215998 ) {
-            D_8012D108.unk_58 += D_8012D108.unk_54;
-            if ( D_8012D108.unk_58 % 60 == 0 && D_8010E15C != 0 ) {
+             && fldMap.timer >= 0 && fldMap.timer <= 215998 ) {
+            fldMap.timer += fldMap.timerStep;
+            if ( fldMap.timer % 60 == 0 && D_8010E15C != 0 ) {
                 Snd_Play( D_8010E15C | 0x40000 );
             }
-            if ( D_8012D108.unk_58 == D_8012D108.unk_5C ) {
-                D_8012D108.unk_54 = 0;
-                func_800503F0();
+            if ( fldMap.timer == fldMap.timerEnd ) {
+                fldMap.timerStep = 0;
+                Fld_StartTimerScript();
             }
         }
         game = &gameState;
@@ -6243,9 +6297,9 @@ s32 func_80050464( s32 pad )
                                 }
                             }
                         }
-                        if ( D_8012D108.unk_40[kind] >= 2 ) {
+                        if ( fldMap.kindScripts[kind] >= 2 ) {
                             actor->held = 1;
-                            func_800500F4( kind, flag, actor );
+                            Fld_StartActorScript( kind, flag, actor );
                         }
                         game->leader->unk_2A = game->leader->touched;
                     } else if ( worldMode != 0 && pl->vehicle == 0 ) {
@@ -6255,7 +6309,7 @@ s32 func_80050464( s32 pad )
                             D_800D2604 = 0x40002;
                         }
                         if ( pl->vehicleKind == 0 || pl->vehicleKind == 2 ) {
-                            func_800502E0( abs( pl->dir ) % 24 / 6 + 3 );
+                            Fld_StartCommonScript( abs( pl->dir ) % 24 / 6 + 3 );
                         }
                         pl->unk_F4 = 0;
                         pl->anim.flags &= ~4;
@@ -6271,7 +6325,7 @@ s32 func_80050464( s32 pad )
                 if ( actor->flags & 0x40000 ) {
                     kind = actor->def->unk_A;
                     D_8010DFB8.unk_0[15].n = -1;
-                    func_800500F4( kind, 0x1E6, actor );
+                    Fld_StartActorScript( kind, 0x1E6, actor );
                 }
             }
             game->leader->unk_2A = 0;
@@ -6282,16 +6336,16 @@ s32 func_80050464( s32 pad )
     }
     if ( D_800D2C50 & 2 ) {
         do {
-            op = D_8012D108.unk_8;
+            op = fldMap.resumeOp;
             if ( op < 0 ) {
-                if ( D_8012D108.unk_10 != 0
-                     && D_8012D108.unk_0 == D_8012D108.unk_80[D_8012D108.unk_10 - 1].unk_4 ) {
-                    D_8012D108.unk_0 = D_8012D108.unk_80[D_8012D108.unk_10 - 1].unk_0;
+                if ( fldMap.loopDepth != 0
+                     && fldMap.script == fldMap.loops[fldMap.loopDepth - 1].end ) {
+                    fldMap.script = fldMap.loops[fldMap.loopDepth - 1].start;
                 }
-                op = *D_8012D108.unk_0++;
+                op = *fldMap.script++;
             }
-            D_8012D108.unk_8 = D_800C85DC[op]( op, pad );
-        } while ( D_8012D108.unk_8 == -2 );
+            fldMap.resumeOp = scriptCmds[op]( op, pad );
+        } while ( fldMap.resumeOp == SCR_NEXT );
         if ( !( D_800D2C50 & 2 ) ) {
             pad &= 0xDFCBFFFF;
         }
@@ -6299,14 +6353,19 @@ s32 func_80050464( s32 pad )
     return pad;
 }
 
+/* ===== Script: map offsets, expressions, variables and flags ===== */
+
+/* The expression evaluator: an operator byte (exprOps) and its operands; the operands that
+   name a variable take a new value with set > 0. The flag bits gameFlags */
+
 /*
 ================
-func_80050BD4
+Fld_MapPtr
 
 p, moved up 64 KiB when it lies below the buffer of resource -4
 ================
 */
-u8 *func_80050BD4( u8 *p )
+u8 *Fld_MapPtr( u8 *p )
 {
     if ( p < (u8 *)func_80025208( -4 ) ) {
         p += 0x10000;
@@ -6316,52 +6375,52 @@ u8 *func_80050BD4( u8 *p )
 
 /*
 ================
-func_80050C14
+Fld_ScrTarget
 
 The map data at the 16-bit offset at p (low byte first)
 ================
 */
-u8 *func_80050C14( u8 *p )
+u8 *Fld_ScrTarget( u8 *p )
 {
-    return func_80050BD4( (u8 *)D_8012D108.unk_24 + ( p[0] | ( p[1] << 8 ) ) );
+    return Fld_MapPtr( (u8 *)fldMap.base + ( p[0] | ( p[1] << 8 ) ) );
 }
 
 /*
 ================
-func_80050C4C
+Fld_ScrBranch
 
 Past the 16-bit offset at p when cond is 0, else its target
 ================
 */
-u8 *func_80050C4C( u8 *p, s32 cond )
+u8 *Fld_ScrBranch( u8 *p, s32 cond )
 {
     if ( cond != 0 ) {
-        return func_80050C14( p );
+        return Fld_ScrTarget( p );
     }
     return p + 2;
 }
 
 /*
 ================
-func_80050C78
+Fld_ScrEval
 
 Evaluates the script expression at *cursor: runs the operator its first byte names
-(D_800C8680), which reads its operands past it
+(exprOps), which reads its operands past it
 ================
 */
-s32 func_80050C78( u8 **cursor )
+s32 Fld_ScrEval( u8 **cursor )
 {
-    return D_800C8680[*( *cursor )++]( cursor, 0 );
+    return exprOps[*( *cursor )++]( cursor, 0 );
 }
 
 /*
 ================
-func_80050CC4
+Fld_ExprConst
 
 Script operand: a 16-bit signed constant (low byte first)
 ================
 */
-s32 func_80050CC4( u8 **cursor, s32 set )
+s32 Fld_ExprConst( u8 **cursor, s32 set )
 {
     u8 *p;
 
@@ -6372,104 +6431,104 @@ s32 func_80050CC4( u8 **cursor, s32 set )
 
 /*
 ================
-func_80050CF0
+Fld_ExprResult
 
-Script variable D_800D2D98: set from the next expression when set > 0
+Script variable scriptResult: set from the next expression when set > 0
 ================
 */
-s32 func_80050CF0( u8 **cursor, s32 set )
+s32 Fld_ExprResult( u8 **cursor, s32 set )
 {
     if ( set > 0 ) {
-        D_800D2D98 = func_80050C78( cursor );
+        scriptResult = Fld_ScrEval( cursor );
     }
-    return D_800D2D98;
+    return scriptResult;
 }
 
 /*
 ================
-func_80050D24
+Fld_ExprRand
 
 Script operand: a random number
 ================
 */
-s32 func_80050D24( u8 **cursor, s32 set )
+s32 Fld_ExprRand( u8 **cursor, s32 set )
 {
     return rand();
 }
 
 /*
 ================
-func_80050D44
+Fld_ExprVar
 
 Script operand: a variable of D_8010DFB8 (a negative number n is variable n + 20); with set > 0
 it first takes the value of the expression after it
 ================
 */
-s32 func_80050D44( u8 **cursor, s32 set )
+s32 Fld_ExprVar( u8 **cursor, s32 set )
 {
     s32 i;
 
-    i = func_80050C78( cursor );
+    i = Fld_ScrEval( cursor );
     if ( i < 0 ) {
         i += 20;
     }
     if ( set > 0 ) {
-        D_8010DFB8.unk_0[i].n = func_80050C78( cursor );
+        D_8010DFB8.unk_0[i].n = Fld_ScrEval( cursor );
     }
     return D_8010DFB8.unk_0[i].n;
 }
 
 /*
 ================
-func_80050DC0
+Game_SetFlag
 
-Sets flag i of D_80104570
+Sets flag i of gameFlags
 ================
 */
-void func_80050DC0( s32 i )
+void Game_SetFlag( s32 i )
 {
-    D_80104570[i / 32] |= 1 << ( i % 32 );
+    gameFlags[i / 32] |= 1 << ( i % 32 );
 }
 
 /*
 ================
-func_80050E04
+Game_ClearFlag
 
-Clears flag i of D_80104570
+Clears flag i of gameFlags
 ================
 */
-void func_80050E04( s32 i )
+void Game_ClearFlag( s32 i )
 {
-    D_80104570[i / 32] &= ~( 1 << ( i % 32 ) );
+    gameFlags[i / 32] &= ~( 1 << ( i % 32 ) );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/33EE8", func_80050E4C);
+INCLUDE_ASM("asm/main/nonmatchings/33EE8", Game_TestFlag);
 #ifdef NON_MATCHING
 /*
 ================
-func_80050E4C
+Game_TestFlag
 
-Flag i of D_80104570: -1 when set, else 0
+Flag i of gameFlags: -1 when set, else 0
 
 NON_MATCHING (exact, parked): byte-exact only with the single-use locals word and bit, which
-keep GCC from folding the test into (word >> r) & 1; its siblings func_80050DC0 and
-func_80050E04 match only without them. A temp that steers codegen (Section F), so open
+keep GCC from folding the test into (word >> r) & 1; its siblings Game_SetFlag and
+Game_ClearFlag match only without them. A temp that steers codegen (Section F), so open
 Sweep 2 (2026-12-02): an if with return -1 / return 0, a ?:, the plain -( ( ... ) != 0 ), and a word
 or a bit local alone all fold into the shift (850..1190 against 0); only both locals keep the and
 Reviewed 2026-12-12: still parked; EU@cdk is 1 word off with these locals (counterpart ratio 0.70)
 Lane 79: the EU counterpart is right (neighbours map 1:1, DC0/E04/E90 exact; the 0.70 is cdk's
-branch for the != 0). EU's one word: it sets up D_80104570's address before the sll; the same with
-?:, a bit = *word & mask local or D_80104570 + i / 32 (an if/return: EU 19 words), so still parked
-Lane 106: word = D_80104570 then word += i / 32 (US 8, EU 7), word as a value local (US 3, EU 5),
+branch for the != 0). EU's one word: it sets up gameFlags's address before the sll; the same with
+?:, a bit = *word & mask local or gameFlags + i / 32 (an if/return: EU 19 words), so still parked
+Lane 106: word = gameFlags then word += i / 32 (US 8, EU 7), word as a value local (US 3, EU 5),
 bit declared first, u32 bit: none better than EU 1 word, so still parked
 ================
 */
-s32 func_80050E4C( s32 i )
+s32 Game_TestFlag( s32 i )
 {
     s32 *word;
     s32 bit;
 
-    word = &D_80104570[i / 32];
+    word = &gameFlags[i / 32];
     bit = 1 << ( i % 32 );
     return -( ( *word & bit ) != 0 );
 }
@@ -6477,85 +6536,85 @@ s32 func_80050E4C( s32 i )
 
 /*
 ================
-func_80050E90
+Fld_ExprFlag
 
-Script variable: flag n of D_80104570 (-1 and -2: the current actor's two flag ids), set or
+Script variable: flag n of gameFlags (-1 and -2: the current actor's two flag ids), set or
 cleared from the next expression when set > 0; flags from 0x500 on read as 0
 ================
 */
-s32 func_80050E90( u8 **cursor, s32 set )
+s32 Fld_ExprFlag( u8 **cursor, s32 set )
 {
     s32 n;
     s32 value;
 
-    n = func_80050C78( cursor );
+    n = Fld_ScrEval( cursor );
     if ( n == -1 ) {
-        n = Fld_GetActor( func_8004C140() )->def->unk_0;
+        n = Fld_GetActor( Fld_ScrGetActor() )->def->unk_0;
     } else if ( n == -2 ) {
-        n = Fld_GetActor( func_8004C140() )->def->unk_2;
+        n = Fld_GetActor( Fld_ScrGetActor() )->def->unk_2;
     }
     if ( set > 0 ) {
-        value = func_80050C78( cursor );
+        value = Fld_ScrEval( cursor );
     }
     if ( (u32)n < 0x500 ) {
         if ( set > 0 ) {
             if ( value != 0 ) {
-                func_80050DC0( n );
+                Game_SetFlag( n );
             } else {
-                func_80050E04( n );
+                Game_ClearFlag( n );
             }
         }
-        return func_80050E4C( n );
+        return Game_TestFlag( n );
     }
     return 0;
 }
 
 /*
 ================
-func_80050F88
+Fld_ExprAddr
 
 Script operand: the address of the map data at a 16-bit offset
 ================
 */
-s32 func_80050F88( u8 **cursor, s32 set )
+s32 Fld_ExprAddr( u8 **cursor, s32 set )
 {
     u8 *p;
 
     p = *cursor;
     *cursor = p + 2;
-    return (s32)func_80050BD4( (u8 *)D_8012D108.unk_24 + ( p[0] | ( p[1] << 8 ) ) );
+    return (s32)Fld_MapPtr( (u8 *)fldMap.base + ( p[0] | ( p[1] << 8 ) ) );
 }
 
 /*
 ================
-func_80050FD0
+Fld_ExprPartySize
 
 The party size partySize
 ================
 */
-s16 func_80050FD0( void )
+s16 Fld_ExprPartySize( void )
 {
     return partySize;
 }
 
 /*
 ================
-func_80050FDC
+Fld_ExprGella
 
 Script variable gameState.gella: set from the next expression when set > 0
 ================
 */
-s32 func_80050FDC( u8 **cursor, s32 set )
+s32 Fld_ExprGella( u8 **cursor, s32 set )
 {
     if ( set > 0 ) {
-        gameState.gella = func_80050C78( cursor );
+        gameState.gella = Fld_ScrEval( cursor );
     }
     return gameState.gella;
 }
 
 /*
 ================
-func_80051010
+Fld_ExprParty
 
 Script variable: party slot n (set <= 0). With set > 0, n = -1 adds the character of the next
 expression to the party at the leader's place (-1 when the party is full or has it), and
@@ -6563,7 +6622,7 @@ n = -2 takes it out (-1 when it was not in the party); the leader's record and
 Fld_SetLeader follow the new first slot
 ================
 */
-s32 func_80051010( u8 **cursor, s32 set )
+s32 Fld_ExprParty( u8 **cursor, s32 set )
 {
     s32 id;
     s32 x;
@@ -6573,10 +6632,10 @@ s32 func_80051010( u8 **cursor, s32 set )
     s32 j;
     s32 ch;
 
-    id = func_80050C78( cursor );
+    id = Fld_ScrEval( cursor );
     if ( set > 0 ) {
         if ( id == -1 ) {
-            id = func_80050C78( cursor );
+            id = Fld_ScrEval( cursor );
             if ( partySize == 3 ) {
                 id = -1;
             } else {
@@ -6611,7 +6670,7 @@ s32 func_80051010( u8 **cursor, s32 set )
                 }
             }
         } else if ( id == -2 ) {
-            id = func_80050C78( cursor );
+            id = Fld_ScrEval( cursor );
             for ( i = 0; i < partySize; i++ ) {
                 if ( gameState.party.ids[i] == id ) {
                     for ( j = i; j < partySize - 1; j++ ) {
@@ -6641,68 +6700,68 @@ s32 func_80051010( u8 **cursor, s32 set )
 
 /*
 ================
-func_800513C4
+Fld_ExprLevel
 
 Script variable: unk_2 of character n (level), set from the next expression when set > 0
 ================
 */
-s32 func_800513C4( u8 **cursor, s32 set )
+s32 Fld_ExprLevel( u8 **cursor, s32 set )
 {
     s32 n;
 
-    n = func_80050C78( cursor );
+    n = Fld_ScrEval( cursor );
     if ( set > 0 ) {
-        gameState.chars[n].level = func_80050C78( cursor );
+        gameState.chars[n].level = Fld_ScrEval( cursor );
     }
     return gameState.chars[n].level;
 }
 
 /*
 ================
-func_80051450
+Fld_ExprExp
 
 Script variable: unk_20 of character n, set from the next expression when set > 0
 ================
 */
-s32 func_80051450( u8 **cursor, s32 set )
+s32 Fld_ExprExp( u8 **cursor, s32 set )
 {
     s32 n;
 
-    n = func_80050C78( cursor );
+    n = Fld_ScrEval( cursor );
     if ( set > 0 ) {
-        gameState.chars[n].exp = func_80050C78( cursor );
+        gameState.chars[n].exp = Fld_ScrEval( cursor );
     }
     return gameState.chars[n].exp;
 }
 
 /*
 ================
-func_800514DC
+Fld_ExprCharFlags
 
 Script variable: unk_1 of character n (flags), set from the next expression when set > 0
 ================
 */
-s32 func_800514DC( u8 **cursor, s32 set )
+s32 Fld_ExprCharFlags( u8 **cursor, s32 set )
 {
     s32 n;
 
-    n = func_80050C78( cursor );
+    n = Fld_ScrEval( cursor );
     if ( set > 0 ) {
-        gameState.chars[n].unk_1 = func_80050C78( cursor );
+        gameState.chars[n].unk_1 = Fld_ScrEval( cursor );
     }
     return gameState.chars[n].unk_1;
 }
 
 /*
 ================
-func_80051568
+Game_ChangeItem
 
 The entry list gameState.items for the scripts: n 0 asks whether entry id is held (-1 when
 it is, else 0); n > 0 adds one (up to 99 with the ones equipped, or into a free slot), n < 0
 takes one away. 0 when that was done, else -1
 ================
 */
-s32 func_80051568( s32 id, s32 n )
+s32 Game_ChangeItem( s32 id, s32 n )
 {
     s32 result;
     s32 full;
@@ -6751,50 +6810,50 @@ s32 func_80051568( s32 id, s32 n )
 
 /*
 ================
-func_80051714
+Fld_ExprItem
 
-Script variable: whether the entry named by the next expression is held (func_80051568). With
+Script variable: whether the entry named by the next expression is held (Game_ChangeItem). With
 set, that expression is followed by an entry id: one of it is added, or taken away when the
 first value was -2
 ================
 */
-s32 func_80051714( u8 **cursor, s32 set )
+s32 Fld_ExprItem( u8 **cursor, s32 set )
 {
     s32 value;
 
-    value = func_80050C78( cursor );
+    value = Fld_ScrEval( cursor );
     if ( set != 0 ) {
         if ( value == -2 ) {
             set = -set;
         }
-        return func_80051568( func_80050C78( cursor ), set );
+        return Game_ChangeItem( Fld_ScrEval( cursor ), set );
     }
-    return func_80051568( value, 0 );
+    return Game_ChangeItem( value, 0 );
 }
 
 /*
 ================
-func_80051780
+Fld_ExprSpell
 
 Script variable: whether character 2's list gameState.spells holds the entry named by the
 next expression (-1 when it does). With set, that expression is followed by an entry id: it
 is added into a free place (0xFF), or taken out when the first value was -2
 ================
 */
-s32 func_80051780( u8 **cursor, s32 set )
+s32 Fld_ExprSpell( u8 **cursor, s32 set )
 {
     s32 result;
     s32 value;
     s32 i;
 
-    value = func_80050C78( cursor );
+    value = Fld_ScrEval( cursor );
     if ( set != 0 ) {
         if ( value == -2 ) {
             set = -set;
         }
         // RULE-EXCEPTION: R30, retail keeps the first value and the entry id in one register
         // (a2)
-        value = func_80050C78( cursor );
+        value = Fld_ScrEval( cursor );
         result = -1;
         for ( i = 0; i < 64; i++ ) {
             if ( gameState.spells[i] == value ) {
@@ -6831,7 +6890,7 @@ s32 func_80051780( u8 **cursor, s32 set )
 
 /*
 ================
-func_800518B8
+Fld_ExprArm
 
 Script variable: whether character 0's list gameState.arms holds the entry named by the
 next expression (-1 when it does). With set, that expression is followed by an entry id: it
@@ -6839,20 +6898,20 @@ is added into a free place (0xFF), its unk_4 from armDefs, or taken out when the
 value was -2
 ================
 */
-s32 func_800518B8( u8 **cursor, s32 set )
+s32 Fld_ExprArm( u8 **cursor, s32 set )
 {
     s32 result;
     s32 value;
     s32 i;
 
-    value = func_80050C78( cursor );
+    value = Fld_ScrEval( cursor );
     if ( set != 0 ) {
         if ( value == -2 ) {
             set = -set;
         }
         // RULE-EXCEPTION: R30, retail keeps the first value and the entry id in one register
-        // (a2), as in func_80051780
-        value = func_80050C78( cursor );
+        // (a2), as in Fld_ExprSpell
+        value = Fld_ScrEval( cursor );
         result = -1;
         for ( i = 0; i < 8; i++ ) {
             if ( gameState.arms[i].id == value ) {
@@ -6891,7 +6950,7 @@ s32 func_800518B8( u8 **cursor, s32 set )
 
 /*
 ================
-func_80051A20
+Fld_ExprFastDraw
 
 Script variable: whether character 1's list gameState.fastDraws holds the entry named by the
 next expression (-1 when it does). With set, that expression is followed by an entry id: it
@@ -6899,20 +6958,20 @@ is added into a free place (0xFF) with its fastDrawDefs count, or taken out when
 was -2
 ================
 */
-s32 func_80051A20( u8 **cursor, s32 set )
+s32 Fld_ExprFastDraw( u8 **cursor, s32 set )
 {
     s32 value;
     s32 result;
     s32 i;
 
-    value = func_80050C78( cursor );
+    value = Fld_ScrEval( cursor );
     if ( set != 0 ) {
         if ( value == -2 ) {
             set = -set;
         }
         // RULE-EXCEPTION: R30, retail keeps the first value and the entry id in one register
         // (a1); a separate id local moves 18 words
-        value = func_80050C78( cursor );
+        value = Fld_ScrEval( cursor );
         result = -1;
         for ( i = 0; i < 16; i++ ) {
             if ( gameState.fastDraws[i].id == value ) {
@@ -6950,7 +7009,7 @@ s32 func_80051A20( u8 **cursor, s32 set )
 
 /*
 ================
-func_80051B80
+Fld_ExprTool
 
 Script variable: whether a character holds tool id (the next expression; tools, 0xFF for an
 empty place), -1 when one does. With set, that expression is followed by the tool: it is given
@@ -6958,7 +7017,7 @@ to its owner (character id / 4) in a free place, or taken away when the first va
 (the others move up, and tool with them); 0 once done, else -1
 ================
 */
-s32 func_80051B80( u8 **cursor, s32 set )
+s32 Fld_ExprTool( u8 **cursor, s32 set )
 {
     gameChar_t *ch;
     s32 id;
@@ -6967,12 +7026,12 @@ s32 func_80051B80( u8 **cursor, s32 set )
     s32 j;
     s32 k;
 
-    id = func_80050C78( cursor );
+    id = Fld_ScrEval( cursor );
     if ( set != 0 ) {
         if ( id == -2 ) {
             set = -set;
         }
-        id = func_80050C78( cursor );
+        id = Fld_ScrEval( cursor );
         result = -1;
         for ( i = 0; i < 3; i++ ) {
             ch = &gameState.chars[i];
@@ -7026,262 +7085,262 @@ s32 func_80051B80( u8 **cursor, s32 set )
 
 /*
 ================
-func_80051D7C
+Fld_ExprEq
 
 Script operator: a == b (-1 for true)
 ================
 */
-s32 func_80051D7C( u8 **cursor, s32 set )
+s32 Fld_ExprEq( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return -( a == b );
 }
 
 /*
 ================
-func_80051DBC
+Fld_ExprNe
 
 Script operator: a != b (-1 for true)
 ================
 */
-s32 func_80051DBC( u8 **cursor, s32 set )
+s32 Fld_ExprNe( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return -( a != b );
 }
 
 /*
 ================
-func_80051DFC
+Fld_ExprGt
 
 Script operator: a > b (-1 for true)
 ================
 */
-s32 func_80051DFC( u8 **cursor, s32 set )
+s32 Fld_ExprGt( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return -( a > b );
 }
 
 /*
 ================
-func_80051E38
+Fld_ExprGe
 
 Script operator: a >= b (-1 for true)
 ================
 */
-s32 func_80051E38( u8 **cursor, s32 set )
+s32 Fld_ExprGe( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return -( a >= b );
 }
 
 /*
 ================
-func_80051E78
+Fld_ExprLt
 
 Script operator: a < b (-1 for true)
 ================
 */
-s32 func_80051E78( u8 **cursor, s32 set )
+s32 Fld_ExprLt( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return -( a < b );
 }
 
 /*
 ================
-func_80051EB4
+Fld_ExprLe
 
 Script operator: a <= b (-1 for true)
 ================
 */
-s32 func_80051EB4( u8 **cursor, s32 set )
+s32 Fld_ExprLe( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return -( a <= b );
 }
 
 /*
 ================
-func_80051EF4
+Fld_ExprAnd
 
 Script operator: a & b
 ================
 */
-s32 func_80051EF4( u8 **cursor, s32 set )
+s32 Fld_ExprAnd( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return a & b;
 }
 
 /*
 ================
-func_80051F2C
+Fld_ExprOr
 
 Script operator: a | b
 ================
 */
-s32 func_80051F2C( u8 **cursor, s32 set )
+s32 Fld_ExprOr( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return a | b;
 }
 
 /*
 ================
-func_80051F64
+Fld_ExprXor
 
 Script operator: a ^ b
 ================
 */
-s32 func_80051F64( u8 **cursor, s32 set )
+s32 Fld_ExprXor( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return a ^ b;
 }
 
 /*
 ================
-func_80051F9C
+Fld_ExprNot
 
 Script operator: !a (1 for true, unlike the comparisons)
 ================
 */
-s32 func_80051F9C( u8 **cursor, s32 set )
+s32 Fld_ExprNot( u8 **cursor, s32 set )
 {
-    return func_80050C78( cursor ) == 0;
+    return Fld_ScrEval( cursor ) == 0;
 }
 
 /*
 ================
-func_80051FBC
+Fld_ExprAdd
 
 Script operator: a + b
 ================
 */
-s32 func_80051FBC( u8 **cursor, s32 set )
+s32 Fld_ExprAdd( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return a + b;
 }
 
 /*
 ================
-func_80051FF4
+Fld_ExprSub
 
 Script operator: a - b
 ================
 */
-s32 func_80051FF4( u8 **cursor, s32 set )
+s32 Fld_ExprSub( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return a - b;
 }
 
 /*
 ================
-func_8005202C
+Fld_ExprMul
 
 Script operator: a * b
 ================
 */
-s32 func_8005202C( u8 **cursor, s32 set )
+s32 Fld_ExprMul( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return a * b;
 }
 
 /*
 ================
-func_80052068
+Fld_ExprDiv
 
 Script operator: a / b
 ================
 */
-s32 func_80052068( u8 **cursor, s32 set )
+s32 Fld_ExprDiv( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return a / b;
 }
 
 /*
 ================
-func_800520C8
+Fld_ExprMod
 
 Script operator: a % b
 ================
 */
-s32 func_800520C8( u8 **cursor, s32 set )
+s32 Fld_ExprMod( u8 **cursor, s32 set )
 {
     s32 a;
     s32 b;
 
-    a = func_80050C78( cursor );
-    b = func_80050C78( cursor );
+    a = Fld_ScrEval( cursor );
+    b = Fld_ScrEval( cursor );
     return a % b;
 }
 
 /*
 ================
-func_80052128
+Fld_ScrEvalSet
 
-Evaluates the script expression at *cursor like func_80050C78, passing set to its operator
+Evaluates the script expression at *cursor like Fld_ScrEval, passing set to its operator
 ================
 */
-s32 func_80052128( u8 **cursor, s32 set )
+s32 Fld_ScrEvalSet( u8 **cursor, s32 set )
 {
-    return D_800C8680[*( *cursor )++]( cursor, set );
+    return exprOps[*( *cursor )++]( cursor, set );
 }

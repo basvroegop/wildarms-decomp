@@ -87,7 +87,7 @@ void func_800A73A0( void )
     memcpy( armNames[7], D_800D3000 + 0x525, 0x16 );
     memcpy( &gameState, D_800D3000 + 0x52B, 0x47C );
     memcpy( &gameSettings, D_800D3000 + 0x64A, 0x10 );
-    memcpy( D_80104570, D_800D3000 + 0x64E, 0xA0 );
+    memcpy( gameFlags, D_800D3000 + 0x64E, 0xA0 );
     memcpy( &D_8010DFB8, D_800D3000 + 0x676, 0x200 );
     memcpy( D_800C7654, D_800D3000 + 0x6F6, 0xA0 );
     memcpy( D_80019A98, D_800D3000 + 0x71E, 0x5A );

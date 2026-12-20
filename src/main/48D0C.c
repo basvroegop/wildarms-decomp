@@ -31,7 +31,7 @@ s32 func_8005992C( void )
     n = 0;
     leader = 0;
     for ( id = 0; id < 3; id++ ) {
-        if ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 ) {
+        if ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 ) {
             D_800D2D00[n++] = id;
             leader = gameState.party.ids[0];
         } else {
@@ -74,7 +74,7 @@ s32 func_80059A3C( s32 pad )
     s32 ok;
 
     if ( !( D_800D2C50 & 0x20000000 ) ) {
-        if ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 ) {
+        if ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 ) {
             n = 3;
         } else {
             n = partySize;
@@ -87,7 +87,7 @@ s32 func_80059A3C( s32 pad )
             }
             if ( D_800D2E12 == 0
                  && ( ( D_800D2C50 & 0x60000006 ) || D_800D2C38 != 0 || D_8010DFB8.unk_D4 != 0
-                      || ( D_800D25FA | D_800D25FC ) != 0 || D_800D2638 != 0
+                      || ( D_800D25FA | D_800D25FC ) != 0 || areaGlow != 0
                       || gameState.player->act.state != 0 || D_800D2D44 != 0
                       || gameState.player->unk_F2 != 0
                       || ( gameState.player->lift.actor != 0
@@ -111,10 +111,10 @@ s32 func_80059A3C( s32 pad )
                 // both). The row is dereferenced (*row): written [n - 1][0], GCC keeps an addiu -1
                 // that retail folds into the table address
                 win->panel.rect.x = mainMenuWindowDescs[9 + i].rect.x
-                                     + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
+                                     + ( ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 )
                                              ? 0 : *D_800C892C[n - 1] );
                 win->panel.rect.y = mainMenuWindowDescs[9 + i].rect.y
-                                     + ( ( D_800D2E12 != 0 || func_80050E4C( 0x1F7 ) != 0 )
+                                     + ( ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 )
                                              ? 0 : *D_800C892C[n - 1] );
             }
             Snd_Play( 0x18 );
@@ -130,7 +130,7 @@ s32 func_80059A3C( s32 pad )
                 if ( pad & 0x8280000 ) {
                     ok = 1;
                     if ( pad & 0x8200000 ) {
-                        if ( func_80050E4C( D_800D2D00[menuRing->icon] + 0x1F4 ) != 0 ) {
+                        if ( Game_TestFlag( D_800D2D00[menuRing->icon] + 0x1F4 ) != 0 ) {
                             Snd_Play( 3 );
                             ok = 0;
                         } else {
@@ -304,7 +304,7 @@ s32 func_8005A208( menuWindow_t *win )
 func_8005A3EC
 
 Window handler 4 (draw): the party status window. Per member the frame pieces, the face
-(func_80045F84, func_80045FB0), the state icons of unk_1, the name, level and the two value
+(func_80045F84, Menu_WarnColour), the state icons of unk_1, the name, level and the two value
 pairs; the tool of the leader; then, while picking (modes 902 and 903), the four stats of
 D_801064C0 or the conditionNames word (item 0xF0 under the cursor) with their markers, else the
 value of unk_404; last the cursors
@@ -365,7 +365,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
             id = gameState.party.ids[i];
             ch = &gameState.chars[id];
             face = func_80045F84( id );
-            pose = func_80045FB0( ch->hp, ch->maxHp, ch->unk_1 );
+            pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->unk_1 );
             col = face % 2 * 9;
             Menu_DrawSprt( 16, i * 48 + 8, 24, 32, ( pose * 3 + col ) * 8,
                            face / 2 * 32 + 192, face * 16, 0x1EC );
@@ -392,13 +392,13 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
             id = gameState.party.ids[i];
             textSpacing.unk_0 = -8;
             ch = &gameState.chars[id];
-            Menu_Printf( 52, i * 48 + 7, func_80045FEC( ch ), 0, "%8s", charNames[id] );
+            Menu_Printf( 52, i * 48 + 7, Menu_CharColour( ch ), 0, "%8s", charNames[id] );
             textSpacing.unk_0 = 8;
             Menu_Printf( 30, i * 48 + 42, textColour, 0, "%2d", ch->level + 1 );
             textSpacing.unk_0 = 6;
-            Menu_Printf( 62, i * 48 + 19, func_8004600C( ch->hp, ch->maxHp ), 0, "%4d/%4d",
+            Menu_Printf( 62, i * 48 + 19, Menu_ValueColour( ch->hp, ch->maxHp ), 0, "%4d/%4d",
                          ch->hp, ch->maxHp );
-            Menu_Printf( 62, i * 48 + 29, func_8004600C( ch->mp, ch->maxMp ), 0, "%4d/%4d",
+            Menu_Printf( 62, i * 48 + 29, Menu_ValueColour( ch->mp, ch->maxMp ), 0, "%4d/%4d",
                          ch->mp, ch->maxMp );
             textSpacing.unk_0 = -8;
             if ( ch->unk_1 == 0 ) {

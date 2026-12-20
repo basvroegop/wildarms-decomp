@@ -474,7 +474,7 @@ void func_8015FF0C( void )
 ================
 func_8015FF20
 
-Keeps the unk_19 of the map's first 31 rectangles (D_8012D108.unk_2C) in D_80160E98
+Keeps the unk_19 of the map's first 31 rectangles (fldMap.rects) in D_80160E98
 ================
 */
 void func_8015FF20( void )
@@ -483,7 +483,7 @@ void func_8015FF20( void )
     s32             i;
 
     for ( i = 0; i < 31; i++ ) {
-        tile = &D_8015F634->unk_48->unk_2C[i];
+        tile = &D_8015F634->unk_48->rects[i];
         D_80160E98[i] = tile->unk_19;
     }
 }
@@ -503,10 +503,10 @@ void func_8015FF74( void )
 
     for ( i = 0; i < 31; i++ ) {
         if ( D_8015F634->unk_44->unk_0[0].n == 0 ) {
-            tile = &D_8015F634->unk_48->unk_2C[i];
+            tile = &D_8015F634->unk_48->rects[i];
             tile->unk_19 = 0;
         } else {
-            tile = &D_8015F634->unk_48->unk_2C[i];
+            tile = &D_8015F634->unk_48->rects[i];
             tile->unk_19 = D_80160E98[i];
         }
     }

@@ -146,8 +146,8 @@ void func_800654CC( void )
 ================
 func_800654E0
 
-While D_800E10F8.unk_1 is set and the map has tables at D_8012D108.unk_74: takes the record of
-the party leader's place into D_8012D108.unk_78 (on the world map that of the first region of
+While D_800E10F8.unk_1 is set and the map has tables at fldMap.unk_74: takes the record of
+the party leader's place into fldMap.unk_78 (on the world map that of the first region of
 unk_7C it stands in, worldRegion; elsewhere that of rectangle currentRect), counts its list into
 D_800E10F8.unk_6 and clears unk_1
 ================
@@ -163,9 +163,9 @@ void func_800654E0( void )
     if ( p->unk_1 == 0 ) {
         return;
     }
-    if ( D_8012D108.unk_74.unk_0 != NULL ) {
+    if ( fldMap.unk_74.unk_0 != NULL ) {
         if ( worldMode ) {
-            region = D_8012D108.unk_7C[gameState.player->vehicle != 0];
+            region = fldMap.unk_7C[gameState.player->vehicle != 0];
             worldRegion = 0;
             x = gameState.leader->body.x >> 4;
             z = gameState.leader->body.z >> 4;
@@ -174,13 +174,13 @@ void func_800654E0( void )
                 worldRegion++;
                 region++;
             }
-            D_8012D108.unk_78 =
-                D_8012D108.unk_74.unk_1[gameState.player->vehicle != 0][worldRegion];
-            for ( p->unk_6 = 0; D_8012D108.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
+            fldMap.unk_78 =
+                fldMap.unk_74.unk_1[gameState.player->vehicle != 0][worldRegion];
+            for ( p->unk_6 = 0; fldMap.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
             }
         } else {
-            D_8012D108.unk_78 = D_8012D108.unk_74.unk_0[currentRect];
-            for ( p->unk_6 = 0; D_8012D108.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
+            fldMap.unk_78 = fldMap.unk_74.unk_0[currentRect];
+            for ( p->unk_6 = 0; fldMap.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
             }
         }
     }
@@ -191,7 +191,7 @@ void func_800654E0( void )
 ================
 func_800656DC
 
-Sets up D_800E10F8 for a start; a negative arg0 takes D_8012D108.unk_78's unk_1, a negative arg1 a
+Sets up D_800E10F8 for a start; a negative arg0 takes fldMap.unk_78's unk_1, a negative arg1 a
 random entry of its list
 ================
 */
@@ -201,11 +201,11 @@ void func_800656DC( s16 arg0, s16 arg1, u8 arg2, s32 arg3, s32 arg4 )
 
     p = &D_800E10F8;
     p->unk_0 = ( arg4 << 1 ) | 1;
-    p->unk_2 = ( arg0 < 0 ) ? D_8012D108.unk_78->unk_1 : arg0;
+    p->unk_2 = ( arg0 < 0 ) ? fldMap.unk_78->unk_1 : arg0;
     if ( arg1 >= 0 ) {
         p->unk_4 = arg1;
     } else {
-        p->unk_4 = D_8012D108.unk_78->unk_2[rand() % p->unk_6];
+        p->unk_4 = fldMap.unk_78->unk_2[rand() % p->unk_6];
     }
     p->unk_10 = arg2;
     D_800D2CCC = arg3;
@@ -226,7 +226,7 @@ s32 func_800657C8( void )
     if ( D_800D2C50 & 0x60000006 ) {
         return 0;
     }
-    if ( D_800D2C38 != 0 || D_800D2C7C != 0 || D_800D2638 != 0 || func_8004CF6C() >= 0
+    if ( D_800D2C38 != 0 || D_800D2C7C != 0 || areaGlow != 0 || Fld_GetArea() >= 0
          || D_8010DFB8.unk_D4 != 0 || D_800D2C94 == 0 || D_800D2EBE != 0
          || ( D_800D25FA | D_800D25FC ) != 0 || D_800D2D3C != 0 || D_800D2620 != 0
          || D_800E10F8.unk_0 != 0 || ( gameState.leader->body.flags & 0x80 ) ) {
@@ -280,7 +280,7 @@ void func_800659B0( void )
     }
     p->unk_8 += dx;
     p->unk_C += dy;
-    steps = ( p->unk_8 + p->unk_C ) / 16 * D_8012D108.unk_78->unk_0;
+    steps = ( p->unk_8 + p->unk_C ) / 16 * fldMap.unk_78->unk_0;
     if ( pl->unk_F6 != 0 ) {
         steps *= 8;
     }

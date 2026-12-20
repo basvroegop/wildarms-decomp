@@ -233,7 +233,7 @@ Command callback: unless target has state bit 0xB at 100 or more, and when it ha
 */
 void func_8017C874( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    if ( ( func_800705D0( target->stateBits, 0xB ) == 0 || target->stateValues[0xB] < 100 )
+    if ( ( Btl_TestBit( target->stateBits, UST_HYPER ) == 0 || target->stateValues[UST_HYPER] < 100 )
          && target->hp != 0 ) {
         func_8017C328( ctx, unit, target, 0x65, 4, func_80071AE8( target ) / 256 * 4, 0x18 );
     }

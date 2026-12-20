@@ -151,21 +151,21 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
         hold = D_800C7C9C[pl->act.kind];
         flags = D_800C7C6C[pl->act.kind][dir];
         switch ( pl->act.kind ) {
-        case 2:
+        case TOOL_SKATES:
             if ( !( pl->dash.state < 2 && pl->dash.stage == 2 )
                  && pl->dash.speed < D_800D2D16 ) {
                 pose = D_800C787C[dir];
                 flags = D_800C7894[dir];
             }
             break;
-        case 3:
+        case TOOL_P_GLOVE:
             if ( !D_800D2F1A ) {
                 pose += 3;
             } else if ( Fld_GetActor( D_800D2F1A - 1 )->flags & 1 ) {
                 pose += 3;
             }
             break;
-        case 6:
+        case TOOL_GRAPPLE:
             if ( D_800D2F18 == 2 ) {
                 pose = D_800C778C[dir];
                 flags = D_800C77A4[dir];
@@ -295,17 +295,17 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
     }
     if ( mode == 2 || mode == 3 ) {
         reset = 0;
-        if ( D_8012D108.unk_0 == NULL ) {
+        if ( fldMap.script == NULL ) {
             if ( lead->touched ) {
-                if ( pl->act.kind != 6 ) {
+                if ( pl->act.kind != TOOL_GRAPPLE ) {
                     reset = ( lead->unk_2C & 1 ) ? 0 : -1;
                 }
-            } else if ( pl->act.kind != 6 || D_800D2F18 != 2 ) {
+            } else if ( pl->act.kind != TOOL_GRAPPLE || D_800D2F18 != 2 ) {
                 reset = -1;
             }
             if ( reset ) {
                 func_80033AF4( &gameState );
-                func_800502E0( 0 );
+                Fld_StartCommonScript( 0 );
                 gameState.leader->touched = gameState.leader->unk_2A =
                     gameState.leader->unk_2C = 0;
             }
@@ -379,7 +379,7 @@ Fld_MoveActor
 
 Moves actor a frame along its direction (one of 8, the direction / 3) at its speed unk_24, in
 1/4096 tiles: the whole part is the step, which the collision tests (func_80044360, and with
-flags 0x40000200 func_80044BF4) may cut; the fraction is kept
+flags 0x40000200 Fld_MoveAgainstActors) may cut; the fraction is kept
 ================
 */
 void Fld_MoveActor( fldActor_t *actor )
@@ -399,7 +399,7 @@ void Fld_MoveActor( fldActor_t *actor )
             if ( actor->body.flags & 0x10000000 ) {
                 actor->stepX = actor->stepZ = 0;
             } else {
-                func_80044BF4( &actor->body, 0, &actor->stepX, &actor->stepZ );
+                Fld_MoveAgainstActors( &actor->body, 0, &actor->stepX, &actor->stepZ );
             }
         }
     }
@@ -604,23 +604,23 @@ s32 Fld_SetupActor( fldActor_t *actor, s32 x, s32 z, unkActorKind_t *kind,
         } else {
             Fld_FaceActor( actor, 0 );
             if ( actor->flags & 0x4000 ) {
-                if ( def->unk_0 >= 0 && func_80050E4C( def->unk_0 ) ) {
+                if ( def->unk_0 >= 0 && Game_TestFlag( def->unk_0 ) ) {
                     Fld_InitAnim( &actor->anim, def->unk_6 / 100 + 400, def->unk_6 % 100, 0,
                                    ( actor->flags & 0x20 ) ? 2 : 0, 0 );
                     actor->anim.baseEntry = def->unk_6 % 100;
                     Fld_FaceActor( actor, 0 );
                 }
-                if ( def->unk_2 >= 0 && func_80050E4C( def->unk_2 ) ) {
+                if ( def->unk_2 >= 0 && Game_TestFlag( def->unk_2 ) ) {
                     actor->body.flags = 0;
                 }
             }
         }
     }
     if ( !( actor->flags & 0x4000 ) ) {
-        if ( def->unk_0 >= 0 && !func_80050E4C( def->unk_0 ) ) {
+        if ( def->unk_0 >= 0 && !Game_TestFlag( def->unk_0 ) ) {
             actor->body.flags = 0;
         }
-        if ( def->unk_2 >= 0 && func_80050E4C( def->unk_2 ) ) {
+        if ( def->unk_2 >= 0 && Game_TestFlag( def->unk_2 ) ) {
             actor->body.flags = 0;
         }
     }
@@ -727,7 +727,7 @@ Fld_PlaceActors
 
 Places the map's actors: the spawn records of file 0xCC in set 0, first those whose definition
 has flag 0x1, then the others; with worldMode bit 0 the party (Fld_PlaceVehicle); then each
-character outside the party that stands on this map, as its kind of D_8012D108.unk_28, with
+character outside the party that stands on this map, as its kind of fldMap.header, with
 the D_8012D288 windows centred on the first two of them
 ================
 */
@@ -778,11 +778,11 @@ void Fld_PlaceActors( void )
         if ( func_8003050C( i ) == 0 && gameState.unk_434[i] == gameState.unk_6
              && gameState.unk_43A[i] != 1 ) {
             actor = Fld_GetActor( D_800D2D1C );
-            D_800D2D1C = Fld_SetupActorKind( actor, 0, 0, D_8012D108.unk_28->unk_6[i] );
+            D_800D2D1C = Fld_SetupActorKind( actor, 0, 0, fldMap.header->unk_6[i] );
             actor->body.x = gameState.places[i].body.x;
             actor->body.z = gameState.places[i].body.z;
             actor->body.dir = actor->body.facing = gameState.places[i].body.dir;
-            if ( D_8012D108.unk_28->unk_9 != 0 ) {
+            if ( fldMap.header->unk_9 != 0 ) {
                 win = &D_8012D288[n];
                 win->unk_0 = actor->body.x / 16 - win->unk_4 / 2;
                 win->unk_2 = actor->body.z / 16 - win->unk_6 / 2;
@@ -848,7 +848,7 @@ s32 func_8003AE7C( s32 kind )
     UnkActorDef_800588A4 *def;
     s32 i;
 
-    for ( i = 0, def = D_8012D108.unk_3C; i < 320; i++, def++ ) {
+    for ( i = 0, def = fldMap.actorDefs; i < 320; i++, def++ ) {
         if ( def->unk_A == kind ) {
             break;
         }
@@ -880,7 +880,7 @@ void func_8003AEB4( s32 area, s32 mark )
     s32 bottom;
 
     i = 0;
-    rec = &D_8012D108.unk_30[area];
+    rec = &fldMap.areas[area];
     tileLeft = rec->unk_0 * 16;
     tileTop = rec->unk_2 * 16;
     tileRight = rec->unk_4 * 16 + 31;
@@ -922,7 +922,7 @@ void func_8003B068( fldActor_t *actor, s32 area )
     s32 right;
     s32 bottom;
 
-    rec = &D_8012D108.unk_30[area];
+    rec = &fldMap.areas[area];
     left = rec->unk_8 * 16;
     top = rec->unk_A * 16;
     right = left + ( rec->unk_4 - rec->unk_0 + 2 ) * 16 - 1;
@@ -974,7 +974,7 @@ void func_8003B1B0( s32 area )
     s32                 z;
     s32                 i;
 
-    rec = &D_8012D108.unk_30[area];
+    rec = &fldMap.areas[area];
     x = rec->unk_0 * 16;
     z = rec->unk_2 * 16;
     actor = D_80120350;
@@ -1161,8 +1161,8 @@ void Fld_PlaceActor( s32 id, s32 x, s32 z, s16 dir, s16 layer, s16 arg5, s16 sta
             actor->state = state;
         }
         actor->timer = 0;
-        if ( func_8004CF6C() >= 0 && ( x != -1 || z != -1 ) ) {
-            func_8003B068( actor, func_8004CF6C() );
+        if ( Fld_GetArea() >= 0 && ( x != -1 || z != -1 ) ) {
+            func_8003B068( actor, Fld_GetArea() );
         }
     }
 }
@@ -1685,7 +1685,7 @@ Unless flag 0x1: moves the actor by speed unk_88 (spent one per frame) along dir
 the steps adding up in unk_7C, unk_80 (1/4096 units) and checked by func_80044360. Then the
 bounce state unk_8D: 0 climbs, 1 falls back to the ground and halves unk_9E on landing, 2 once
 it is spent: the actor takes its definition's state and animation, and with flag 0x200000 calls
-func_800500F4 (0x1E2) with script variable 14 set to the kind of the actor it lands on, or 0
+Fld_StartActorScript (0x1E2) with script variable 14 set to the kind of the actor it lands on, or 0
 ================
 */
 void func_8003C7CC( fldActor_t *actor )
@@ -1734,14 +1734,14 @@ void func_8003C7CC( fldActor_t *actor )
                     actor->timer = 0;
                     Fld_SetActorAnim( actor, actor->def->unk_4, 0 );
                     if ( ( actor->flags & 0x200000 ) && actor->def->unk_A != 0
-                         && D_8012D108.unk_0 == NULL ) {
+                         && fldMap.script == NULL ) {
                         hit = func_80039FEC( &actor->body, 0, 0, 0 );
                         if ( hit != 0 ) {
                             D_8010DFB8.unk_0[14].n = Fld_GetActor( hit - 1 )->def->unk_A;
                         } else {
                             D_8010DFB8.unk_0[14].n = 0;
                         }
-                        func_800500F4( actor->def->unk_A, 0x1E2, actor );
+                        Fld_StartActorScript( actor->def->unk_A, 0x1E2, actor );
                     }
                 }
             }
@@ -1807,8 +1807,8 @@ With timer unk_8E set: counts a positive one down, sets the step size unk_24 (0x
 0x400 by flag 0x20000000 while negative), steps through Fld_MoveActor and applies unk_94, unk_98
 (sound 0x36 at count 7). Then, unless flag 0x40000000 holds it, it tests the four corner tiles:
 with all four 0x20 or 0x30 the actor takes its definition's animation unk_6; else the actor it
-touches (func_800457C8) gets func_800500F4 0x1E5 (script variable 15 this actor's kind), and
-0x1E6 once it leaves. A finished actor takes its definition's state and step size again
+touches (Fld_FindActorAt) gets Fld_StartActorScript 0x1E5 (script variable 15 this actor's
+kind), and 0x1E6 once it leaves. A finished actor takes its definition's state and step size again
 ================
 */
 void func_8003CBCC( fldActor_t *actor )
@@ -1870,12 +1870,12 @@ void func_8003CBCC( fldActor_t *actor )
             func_8003BADC( actor );
             Fld_SetActorAnim( actor, actor->def->unk_6, 0 );
         } else if ( gameState.player->act.state == 0
-                    || gameState.player->act.kind != 9 ) {
-            hit = func_800457C8( &actor->body );
+                    || gameState.player->act.kind != TOOL_WATCH ) {
+            hit = Fld_FindActorAt( &actor->body );
             if ( hit != 0 ) {
                 D_800D2620 = 0;
                 D_8010DFB8.unk_0[15].n = actor->def->unk_A;
-                func_800500F4( D_80120350[hit - 1].def->unk_A, 0x1E5, &D_80120350[hit - 1] );
+                Fld_StartActorScript( D_80120350[hit - 1].def->unk_A, 0x1E5, &D_80120350[hit - 1] );
                 actor->unk_68 = hit;
                 if ( actor->timer < 0 ) {
                     actor->flags &= ~0x40000000;
@@ -1883,7 +1883,7 @@ void func_8003CBCC( fldActor_t *actor )
             } else {
                 if ( actor->unk_68 != 0 ) {
                     D_8010DFB8.unk_0[15].n = actor->def->unk_A;
-                    func_800500F4( D_80120350[actor->unk_68 - 1].def->unk_A, 0x1E6,
+                    Fld_StartActorScript( D_80120350[actor->unk_68 - 1].def->unk_A, 0x1E6,
                                    &D_80120350[actor->unk_68 - 1] );
                 }
                 actor->unk_68 = 0;
@@ -2045,7 +2045,7 @@ void Fld_UpdateActors( void )
         }
         if ( state >= 64 ) {
             // the map program gets the actor as its argv
-            Exec( D_8012D108.unk_4C, 64 - state, (char **)actor );
+            Exec( fldMap.exec, 64 - state, (char **)actor );
             if ( D_80011420.unk_60 != 0 ) {
                 func_8002FC1C( D_80011420.unk_60 );
             }
@@ -2059,7 +2059,7 @@ void Fld_UpdateActors( void )
         }
         if ( ( state == 1 || state == 3 ) && !( flags & 0x100 )
              && ( actor->stepX | actor->stepZ ) != 0 ) {
-            func_80044B08( &actor->body, &actor->stepX, &actor->stepZ );
+            Fld_StopAtLeader( &actor->body, &actor->stepX, &actor->stepZ );
         }
         if ( actor->body.flags & 0x1000 ) {
             if ( D_8011FB08.unk_8 != 0 ) {
@@ -2201,7 +2201,7 @@ s32 Fld_RunActors( s32 arg0 )
 Fld_DrawActors
 
 Draws the actors: each shown one (body flags 0x2 and one of 0x30001, not 0x40000000, playing an
-entry) gets its layer, its fade colour (D_800D2638) or func_800343C8's, and moves the
+entry) gets its layer, its fade colour (areaGlow) or func_800343C8's, and moves the
 D_8012D288 window it carries (0x10000, 0x20000); state 8 draws with the layer's view scaled by
 unk_86/unk_88, flag 0x40 with it scaled by the growing unk_7C/unk_80; state 4 draws D_80104610
 over it
@@ -2222,9 +2222,9 @@ void Fld_DrawActors( u_long *ot, s32 buf )
     s32                 i;
     s32                 y;
 
-    fade = D_800D2638;
+    fade = areaGlow;
     n = D_800D2D1C;
-    t = D_800D2634;
+    t = nextArea;
     win0 = &D_8012D288[0];
     win1 = &D_8012D288[1];
     for ( i = 0, actor = D_80120350; i < n; i++, actor++ ) {

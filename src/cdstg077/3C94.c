@@ -156,7 +156,7 @@ void func_80153170( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     for ( k = 0; k < 1; k++ ) {
         tile = &D_801545E0[buf][k];
         if ( !( D_8015F634->unk_10 & 0x80000000 ) ) {
-            rec->unk_14 += ABS( D_8015F634->unk_48->unk_14 );
+            rec->unk_14 += ABS( D_8015F634->unk_48->scrollX );
             rec->unk_1A += rec->unk_14 >> 4;
             rec->unk_14 &= 0xF;
         }
@@ -217,7 +217,7 @@ void func_80153328( unk800D2D38_t *rec )
     if ( D_8015F634->unk_10 & 0x80000000 ) {
         return;
     }
-    rec->unk_1C += rec->unk_16 - D_8015F634->unk_48->unk_18;
+    rec->unk_1C += rec->unk_16 - D_8015F634->unk_48->scrollZ;
     rec->unk_0->pos.vy += rec->unk_1C >> 4;
     rec->unk_1C &= 0xF;
     if ( rec->unk_0->pos.vy > 176 ) {

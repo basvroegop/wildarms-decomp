@@ -133,7 +133,7 @@ typedef struct {
     u8                  unk_14AA[0x2];
     u_long              game[0x11F];        // gameState, the game state
     u_long              settings[4];        // gameSettings, the settings
-    s32                 unk_1938[40];       // D_80104570
+    s32                 unk_1938[40];       // gameFlags
     u_long              unk_19D8[0x80];     // D_8010DFB8
     s32                 unk_1BD8[20][2];    // D_800C7654
     u8                  unk_1C78[0x5A];     // D_80019A98

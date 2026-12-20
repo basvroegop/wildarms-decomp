@@ -586,7 +586,7 @@ func_8006D714
 */
 s32 func_8006D714( btlUnit_t *unit )
 {
-    return func_8004600C( unit->hp, unit->maxHp ) == 2;
+    return Menu_ValueColour( unit->hp, unit->maxHp ) == 2;
 }
 
 /*
@@ -596,7 +596,7 @@ func_8006D744
 */
 void func_8006D744( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( func_8006D714( unit ) || func_800705D0( unit->stateBits, 1 ) ) {
+    if ( func_8006D714( unit ) || Btl_TestBit( unit->stateBits, UST_DISEASE ) ) {
         func_8006DCA0( ctx, unit->objId, 6, 0 );
     }
     func_8006D7B4( ctx, unit );
@@ -614,13 +614,13 @@ void func_8006D7B4( btlCtx_t *ctx, btlUnit_t *unit )
     s32 mode;
 
     mode = 0;
-    if ( func_800705D0( unit->stateBits, 0x12 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_HIDE ) ) {
         mode = 4;
-    } else if ( func_800705D0( unit->stateBits, 0 ) ) {
+    } else if ( Btl_TestBit( unit->stateBits, UST_POISON ) ) {
         mode = 1;
-    } else if ( func_800705D0( unit->stateBits, 1 ) ) {
+    } else if ( Btl_TestBit( unit->stateBits, UST_DISEASE ) ) {
         mode = 2;
-    } else if ( func_800705D0( unit->stateBits, 7 ) ) {
+    } else if ( Btl_TestBit( unit->stateBits, UST_FLASH ) ) {
         mode = 3;
     }
     if ( !( unit->flags & 0x8000 ) ) {
@@ -647,7 +647,7 @@ void func_8006D880( btlCtx_t *ctx, s32 slot )
         id = unit->objId;
         if ( unit->unk_10D ) {
             func_8006DCA0( ctx, id, 7, 4 );
-        } else if ( func_800705D0( unit->stateBits, 8 ) ) {
+        } else if ( Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
             func_8006DCA0( ctx, unit->objId, -1, 1 );
         } else {
             func_8006DCA0( ctx, unit->objId, 0, 0 );
@@ -675,7 +675,7 @@ void func_8006D938( btlCtx_t *ctx )
             func_800808A8( unit, 8 );
             if ( unit->slot == 0 && unit->unk_F9 == 3 ) {
                 func_800808E0( unit, 3 );
-                func_80070600( unit, unit->stateBits, 0x2B );
+                Btl_SetBit( unit, unit->stateBits, 0x2B );
             }
         }
     }
@@ -691,7 +691,7 @@ void func_8006DA24( btlCtx_t *ctx, s32 slot )
     btlUnit_t *unit;
 
     unit = &ctx->party->unit[slot];
-    if ( func_800705D0( unit->stateBits, 8 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
         func_8006DCA0( ctx, unit->objId, -1, 1 );
     } else {
         func_8006DCA0( ctx, unit->objId, 0, 0 );
@@ -1153,7 +1153,7 @@ void func_8006E4D8( btlCtx_t *ctx )
     for ( i = 0; i < partySize; i++ ) {
         id = partyList.ids[i];
         unit = &ctx->groups.group[GROUP_PARTY].unit[id];
-        if ( unit->hp != 0 && func_800705D0( unit->unk_F5, 13 ) ) {
+        if ( unit->hp != 0 && Btl_TestBit( unit->unk_F5, 13 ) ) {
             ctx->flags &= ~0x2;
             return;
         }
@@ -1197,7 +1197,7 @@ s32 func_8006E84C( btlCtx_t *ctx )
             unit = &ctx->party->unit[partyList.ids[i]];
             level[0] += unit->unk_1C;
             chance += bonus[unit->stats[8]];
-            if ( func_800705D0( unit->stateBits, 0x12 ) ) {
+            if ( Btl_TestBit( unit->stateBits, UST_HIDE ) ) {
                 state += 10;
             }
         }
@@ -1388,7 +1388,7 @@ void func_8006F100( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd )
             unit->cmd->action = id;
             unit->cmd->targetGroup = ( spellDefs[id].unk_6_2 & 0x18 ) ? 4 : -1;
             unit->cmd->targetSlot = -1;
-            func_80070600( unit, unit->stateBits, 41 );
+            Btl_SetBit( unit, unit->stateBits, 41 );
         }
         break;
     case 4:
@@ -1431,8 +1431,8 @@ func_800996D8 (858BC) for a unit whose unk_4->autoBattle is set or that has stat
 */
 s32 func_8006F330( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( unit->chr->autoBattle != 0 || func_800705D0( unit->stateBits, 4 )
-         || func_800705D0( unit->stateBits, 22 ) ) {
+    if ( unit->chr->autoBattle != 0 || Btl_TestBit( unit->stateBits, UST_CONFUSION )
+         || Btl_TestBit( unit->stateBits, UST_RAGE ) ) {
         return func_800996D8( ctx, unit );
     }
     return -1;
@@ -1472,16 +1472,16 @@ flag 0x2 three times in four) and 2; else func_80098264 (858BC) picks it
 */
 void func_8006F464( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( func_800705D0( unit->stateBits, 25 ) || func_800705D0( unit->stateBits, 8 )
-         || func_800705D0( unit->stateBits, 3 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_PRISON ) || Btl_TestBit( unit->stateBits, UST_SLEEP )
+         || Btl_TestBit( unit->stateBits, UST_NULLIFY ) ) {
         unit->cmd->kind = 0;
         unit->cmd->action = 0;
-    } else if ( func_800705D0( unit->stateBits, 4 ) ) {
+    } else if ( Btl_TestBit( unit->stateBits, UST_CONFUSION ) ) {
         func_8006F3B4( unit );
         if ( Btl_Chance( 100, 75 ) ) {
             unit->flags |= 0x2;
         }
-    } else if ( func_800705D0( unit->stateBits, 2 ) ) {
+    } else if ( Btl_TestBit( unit->stateBits, UST_SILENCE ) ) {
         func_8006F3B4( unit );
     } else {
         func_80098264( ctx, unit );
@@ -1504,7 +1504,7 @@ s32 func_8006F554( btlCtx_t *ctx )
     found = -1;
     for ( i = 0; i < partySize; i++ ) {
         id = partyList.ids[i];
-        if ( func_800705D0( ctx->party->unit[id].stateBits, 6 ) ) {
+        if ( Btl_TestBit( ctx->party->unit[id].stateBits, UST_BAD_OMEN ) ) {
             found = id;
         }
     }
@@ -1564,7 +1564,7 @@ func_8006F734
 */
 s32 func_8006F734( btlUnit_t *unit )
 {
-    if ( func_800705D0( unit->stateBits, 9 ) || unit->hp <= 0 ) {
+    if ( Btl_TestBit( unit->stateBits, UST_DOWN ) || unit->hp <= 0 ) {
         return 0;
     }
     return 1;
@@ -1890,11 +1890,11 @@ void func_800701DC( btlUnit_t *unit, s32 mode )
             memset( unit->stateTimers, 0, sizeof( unit->stateTimers ) );
             memset( unit->stateValues, 0, sizeof( unit->stateValues ) );
             unit->stateBits[0] = unit->chr->unk_1;
-            if ( func_800705D0( unit->stateBits, 4 ) ) {
-                unit->stateTimers[4] = -( ( rand() & 8 ) + 1 );
+            if ( Btl_TestBit( unit->stateBits, UST_CONFUSION ) ) {
+                unit->stateTimers[UST_CONFUSION] = -( ( rand() & 8 ) + 1 );
             }
-            if ( func_800705D0( unit->stateBits, 3 ) ) {
-                unit->stateTimers[3] = -1 - ( rand() & 3 );
+            if ( Btl_TestBit( unit->stateBits, UST_NULLIFY ) ) {
+                unit->stateTimers[UST_NULLIFY] = -1 - ( rand() & 3 );
             }
             break;
         case 6:
@@ -1906,10 +1906,10 @@ void func_800701DC( btlUnit_t *unit, s32 mode )
         case 8:
             memset( unit->stateBits, 0, 1 );
             memset( unit->stateTimers, 0, 8 );
-            memset( unit->stateValues, 0, 8 * sizeof( unit->stateValues[0] ) );
+            memset( unit->stateValues, 0, 8 * sizeof( unit->stateValues[UST_POISON] ) );
             unit->chr->unk_1 = 0;
-            func_80070670( unit, unit->stateBits, 8 );
-            unit->stateTimers[8] = 0;
+            Btl_ClearBit( unit, unit->stateBits, UST_SLEEP );
+            unit->stateTimers[UST_SLEEP] = 0;
             break;
         }
     } else if ( mode == 0 || mode == 6 ) {
@@ -1947,23 +1947,23 @@ Sets the state bits of unk_F5 that the flags of unk_8->unk_88 give
 void func_80070404( btlUnit_t *unit )
 {
     if ( unit->def->unk_88 & 0x4000 ) {
-        func_80070600( unit, unit->unk_F5, 8 );
-        func_80070600( unit, unit->unk_F5, 0x1A );
-        func_80070600( unit, unit->unk_F5, 3 );
-        func_80070600( unit, unit->unk_F5, 4 );
-        func_80070600( unit, unit->unk_F5, 2 );
-        func_80070600( unit, unit->unk_F5, 0x19 );
-        func_80070600( unit, unit->unk_F5, 0x18 );
-        func_80070600( unit, unit->unk_F5, 0xB );
+        Btl_SetBit( unit, unit->unk_F5, 8 );
+        Btl_SetBit( unit, unit->unk_F5, 0x1A );
+        Btl_SetBit( unit, unit->unk_F5, 3 );
+        Btl_SetBit( unit, unit->unk_F5, 4 );
+        Btl_SetBit( unit, unit->unk_F5, 2 );
+        Btl_SetBit( unit, unit->unk_F5, 0x19 );
+        Btl_SetBit( unit, unit->unk_F5, 0x18 );
+        Btl_SetBit( unit, unit->unk_F5, 0xB );
     }
     if ( unit->def->unk_88 & 0x2000 ) {
-        func_80070600( unit, unit->unk_F5, 0x1A );
-        func_80070600( unit, unit->unk_F5, 3 );
-        func_80070600( unit, unit->unk_F5, 4 );
-        func_80070600( unit, unit->unk_F5, 0xB );
+        Btl_SetBit( unit, unit->unk_F5, 0x1A );
+        Btl_SetBit( unit, unit->unk_F5, 3 );
+        Btl_SetBit( unit, unit->unk_F5, 4 );
+        Btl_SetBit( unit, unit->unk_F5, 0xB );
     }
     if ( unit->def->unk_88 & 0x1 ) {
-        func_80070600( unit, unit->unk_F5, 0x19 );
+        Btl_SetBit( unit, unit->unk_F5, 0x19 );
     }
 }
 
@@ -1991,28 +1991,28 @@ void func_8007054C( btlUnit_t *unit, s32 arg1 )
 
 /*
 ================
-func_800705D0
+Btl_TestBit
 
 Bit bit of the bit array bits, most significant first
 ================
 */
-s32 func_800705D0( u8 *bits, s32 bit )
+s32 Btl_TestBit( u8 *bits, s32 bit )
 {
     return bits[bit / 8] & ( 0x80 >> ( bit % 8 ) );
 }
 
 /*
 ================
-func_80070600
+Btl_SetBit
 
 Sets bit bit of the bit array bits; the first byte of unit's unk_1D also goes to its unk_4.
 R36: an implicit-int definition that falls off its end (no return value)
 ================
 */
 // RULE-EXCEPTION: R25, an int with no return value: the callers that ignore the result (33EE8's
-// D_800C839C handlers, func_80049AC4) set their own $v0 after the call as GCC does only for a
+// spellFns handlers, Spell_DummyDoll) set their own $v0 after the call as GCC does only for a
 // call that returns a value
-s32 func_80070600( btlUnit_t *unit, u8 *bits, s32 bit )
+s32 Btl_SetBit( btlUnit_t *unit, u8 *bits, s32 bit )
 {
     bits[bit / 8] |= 0x80 >> ( bit % 8 );
     if ( unit && unit->chr && unit->stateBits == bits && bit < 8 ) {
@@ -2022,12 +2022,12 @@ s32 func_80070600( btlUnit_t *unit, u8 *bits, s32 bit )
 
 /*
 ================
-func_80070670
+Btl_ClearBit
 
-Clears bit bit of the bit array bits, as func_80070600
+Clears bit bit of the bit array bits, as Btl_SetBit
 ================
 */
-void func_80070670( btlUnit_t *unit, u8 *bits, s32 bit )
+void Btl_ClearBit( btlUnit_t *unit, u8 *bits, s32 bit )
 {
     bits[bit / 8] &= ~( 0x80 >> ( bit % 8 ) );
     if ( unit && unit->chr && unit->stateBits == bits && bit < 8 ) {
@@ -2063,11 +2063,11 @@ s32 func_800706E0( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
     if ( sure ) {
         return sure;
     }
-    if ( func_800705D0( unit->stateBits, 8 ) || func_800705D0( unit->stateBits, 3 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_SLEEP ) || Btl_TestBit( unit->stateBits, UST_NULLIFY ) ) {
         return 0;
     }
     chance = unit->stats[7];
-    if ( func_800705D0( unit->stateBits, 7 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_FLASH ) ) {
         return 0;
     }
     return Btl_Chance( 100, chance );
@@ -2112,7 +2112,7 @@ s32 func_800708E0( btlCtx_t *ctx, s32 group, s32 slot, s32 kind )
         if ( D_800C8F58[kind][i] == -1 ) {
             break;
         }
-        if ( func_800705D0( unit->stateBits, D_800C8F58[kind][i] ) ) {
+        if ( Btl_TestBit( unit->stateBits, D_800C8F58[kind][i] ) ) {
             ok = 0;
         }
     }
@@ -2128,7 +2128,7 @@ func_800709D0
 
 Whether the target (group, slot) blocks unit's command: only a group-4 target whose current
 command is of kind 1 can, by the D_800C8F84 chance of its unk_DE[8], state bit 0x12, bit 0x15 of
-unk_F5 with its unk_C at colour 2 of its unk_10 (func_8004600C), the battle's state bit 5, or,
+unk_F5 with its unk_C at colour 2 of its unk_10 (Menu_ValueColour), the battle's state bit 5, or,
 for a target of kind 1, unk_F9 3 or a command 15 at full unk_C. Sets or clears unit's flag 0x1
 by it, and a blocking target gets func_800808A8( 8 )
 ================
@@ -2148,14 +2148,14 @@ s32 func_800709D0( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
     kind1 = target->cmd->kind == 1;
     if ( kind1 ) {
         block = Btl_Chance( 100, D_800C8F84[target->stats[8]] );
-        if ( func_800705D0( target->stateBits, 0x12 ) ) {
+        if ( Btl_TestBit( target->stateBits, UST_HIDE ) ) {
             block = 1;
         }
-        if ( func_800705D0( target->unk_F5, 0x15 )
-             && func_8004600C( target->hp, target->maxHp ) == 2 ) {
+        if ( Btl_TestBit( target->unk_F5, 0x15 )
+             && Menu_ValueColour( target->hp, target->maxHp ) == 2 ) {
             block = 1;
         }
-        if ( func_800705D0( ctx->states.bits, 5 ) ) {
+        if ( Btl_TestBit( ctx->states.bits, BST_GELLA_COIN ) ) {
             block = 1;
         }
         if ( target->slot == 1 ) {
@@ -2214,7 +2214,7 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
     actor = &ctx->groups.group[unit->unk_12C].unit[slot];
     kind = actor->cmd->kind;
     id = actor->cmd->action;
-    if ( func_800705D0( unit->stateBits, 9 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
         unit->unk_152 = 0;
         return unit->hp;
     }
@@ -2231,7 +2231,7 @@ s32 func_80070B78( btlCtx_t *ctx, btlUnit_t *unit )
     case 1:
         value = Btl_Vary( Btl_Vary( actor->stats[4] * 2 - def, 10, 0 ),
                                D_8001D7EA[actor->unk_FA], 1 );
-        if ( func_800705D0( actor->unk_F5, 0x16 ) && Btl_Chance( 100, 75 ) ) {
+        if ( Btl_TestBit( actor->unk_F5, 0x16 ) && Btl_Chance( 100, 75 ) ) {
             value *= 2;
         }
         unit->unk_10E[0] = actor->unk_F0;
@@ -2421,7 +2421,7 @@ void func_800711E0( menuPanel_t *panel, u_long *ot, s32 buf )
         ch = &gameState.chars[id];
         if ( D_80114CFC[id] == 0 ) {
             textSpacing.unk_0 = -8;
-            colour = func_80045FEC( ch );
+            colour = Menu_CharColour( ch );
             if ( ch->autoBattle != 0 && ( D_800D2EDA & 0x1 ) && ( D_800D2EDA & 0x6 ) != 0x6
                  && ( D_800D2A50 & 1 ) ) {
                 colour = textColour;
@@ -2445,7 +2445,7 @@ func_800716BC
 */
 s32 func_800716BC( s32 a, s32 b )
 {
-    return func_8004600C( a, b );
+    return Menu_ValueColour( a, b );
 }
 
 /*
@@ -2957,7 +2957,7 @@ btlUnit_t *func_80072048( btlCtx_t *ctx, s16 *group, s16 *slot, u8 min )
 func_800721F0
 
 Counts the units of all groups that pass test kind: 0 unk_DE[4] at least value, 1 a bit of
-mask in unk_F1, 2 open to mode value (func_8007FEF0), 3 a bit of mask in unk_F2, unk_F4 or
+mask in unk_F1, 2 open to mode value (Btl_ResistsState), 3 a bit of mask in unk_F2, unk_F4 or
 unk_F3, 4 in unk_F4 or unk_F3
 ================
 */
@@ -3005,7 +3005,7 @@ s32 func_800721F0( btlCtx_t *ctx, s16 value, u8 mask, s32 kind )
                 }
                 break;
             case 2:
-                if ( !func_8007FEF0( unit, mode ) ) {
+                if ( !Btl_ResistsState( unit, mode ) ) {
                     n++;
                 }
                 break;
@@ -3162,7 +3162,7 @@ btlUnit_t *func_800724FC( btlCtx_t *ctx, s16 *group, s16 *slot, u8 mask )
 ================
 func_8007281C
 
-One of the units of all groups open to mode (func_8007FEF0), at random; its group and slot go
+One of the units of all groups open to mode (Btl_ResistsState), at random; its group and slot go
 to *group and *slot. NULL when there is none
 ================
 */
@@ -3183,7 +3183,7 @@ btlUnit_t *func_8007281C( btlCtx_t *ctx, s16 *group, s16 *slot, s16 mode )
         grp = &ctx->groups.group[g];
         for ( j = 0; j < grp->count; j++ ) {
             k = grp->ids[j];
-            if ( !func_8007FEF0( &grp->unit[k], mode ) ) {
+            if ( !Btl_ResistsState( &grp->unit[k], mode ) ) {
                 groups[n] = g;
                 slots[n] = k;
                 n++;
@@ -3439,7 +3439,7 @@ unk_5C[bit] while bit bit of unk_1D is set, else 0
 */
 s16 func_80073064( btlUnit_t *unit, s16 bit )
 {
-    return func_800705D0( unit->stateBits, bit ) ? unit->stateValues[bit] : 0;
+    return Btl_TestBit( unit->stateBits, bit ) ? unit->stateValues[bit] : 0;
 }
 
 /*

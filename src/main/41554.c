@@ -624,16 +624,17 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
 
     width = -1;
     row = -1;
-    if ( !( D_800D2C50 & 0x60000006 ) && D_8012D108.unk_54 != 0 && ( D_800D2C38 | D_800D2C7C ) == 0 ) {
+    if ( !( D_800D2C50 & 0x60000006 ) && fldMap.timerStep != 0
+         && ( D_800D2C38 | D_800D2C7C ) == 0 ) {
         textSpacing.unk_0 = 8;
-        hours = D_8012D108.unk_58 / 3600;
-        minutes = D_8012D108.unk_58 / 60 % 60;
+        hours = fldMap.timer / 3600;
+        minutes = fldMap.timer / 60 % 60;
         Menu_SetDrawTarget( ot, &D_80117A18 );
-        if ( D_8012D108.unk_56 != 0 ) {
+        if ( fldMap.timerScript != 0 ) {
             Menu_Printf( 12, 10, textColour, 0, "%02d:%02d", hours, minutes );
         } else {
             Menu_Printf( 12, 10, textColour, 0, "%02d:%02d.%d", hours, minutes,
-                         D_8012D108.unk_58 % 60 / 6 );
+                         fldMap.timer % 60 / 6 );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
         Menu_DrawPanel( &D_80117A18, ot, buf, 1 );

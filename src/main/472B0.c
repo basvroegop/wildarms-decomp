@@ -369,7 +369,7 @@ s32 func_800588A4( menuWindow_t *win )
     fldActor_t *actor;
 
     D_8010DFB8.unk_0[13].n = gameState.items[menuState->unk_C];
-    ret = func_80047D58();
+    ret = Game_UseItem();
     switch ( ret ) {
     case 2:
         ret = 0;
@@ -382,7 +382,7 @@ s32 func_800588A4( menuWindow_t *win )
             actor = Fld_GetActor( gameState.leader->touched - 1 );
             if ( actor->flags & 0x800000 ) {
                 actor->held = 1;
-                func_800500F4( actor->def->unk_A, 0x1E4, actor );
+                Fld_StartActorScript( actor->def->unk_A, 0x1E4, actor );
                 break;
             }
         }
@@ -402,7 +402,7 @@ func_80058998
 */
 s32 func_80058998( menuWindow_t *win )
 {
-    s32 ret = func_8004A3B4();
+    s32 ret = Game_CastSpell();
 
     switch ( ret ) {
     case 2:
@@ -463,7 +463,7 @@ s32 Menu_RunMainMenu( s32 pad )
         switch ( menuRing->state ) {
         case 0:
             if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010DFB8.unk_D4 == 0
-                 && ( D_800D25FA | D_800D25FC ) == 0 && D_800D2638 == 0
+                 && ( D_800D25FA | D_800D25FC ) == 0 && areaGlow == 0
                  && gameState.player->act.state == 0 && D_800D2D44 == 0
                  && gameState.player->unk_F2 == 0
                  && ( gameState.player->lift.actor == 0
@@ -497,7 +497,7 @@ s32 Menu_RunMainMenu( s32 pad )
                     pad = 0x1000;
                     if ( Game_CountItem( 0x14 ) ) {
                         D_800D2D8C = 0;
-                        func_80047874( -1, -1, -1 );
+                        Game_UseMagicMap( -1, -1, -1 );
                     }
                 }
             }

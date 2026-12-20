@@ -140,8 +140,8 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 7:
             if ( obj->anim.flags & 0x1 ) {
                 unit->step++;
-                if ( unit->cmd->targetGroup == GROUP_PARTY && func_800705D0( ctx->states.bits, 0 )
-                     && func_800705D0( target->stateBits, 8 ) ) {
+                if ( unit->cmd->targetGroup == GROUP_PARTY && Btl_TestBit( ctx->states.bits, BST_AWAKEN )
+                     && Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
                     unit->step++;
                     func_8008C35C( ctx );
                 }
@@ -234,8 +234,8 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             if ( obj->anim.flags & 0x1 ) {
                 unit->step++;
                 Btl_StopCamera( ctx, 2 );
-                if ( unit->cmd->targetGroup == GROUP_PARTY && func_800705D0( ctx->states.bits, 0 )
-                     && func_800705D0( target->stateBits, 8 ) ) {
+                if ( unit->cmd->targetGroup == GROUP_PARTY && Btl_TestBit( ctx->states.bits, BST_AWAKEN )
+                     && Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
                     unit->step++;
                     func_8008C35C( ctx );
                 }
@@ -346,13 +346,13 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 unit->step++;
                 Btl_StopCamera( ctx, 2 );
                 if ( unit->cmd->targetGroup == GROUP_PARTY
-                     && func_800705D0( ctx->states.bits, 0 ) ) {
+                     && Btl_TestBit( ctx->states.bits, BST_AWAKEN ) ) {
                     for ( i = 0; i < ctx->groups.group[GROUP_PARTY].count; i++ ) {
                         // RULE-EXCEPTION: R30, retail keeps this slot index in $s0, the register
                         // of the inner counter j; a separate local lands in a scratch register
                         j = ctx->groups.group[GROUP_PARTY].ids[i];
                         target = &ctx->groups.group[GROUP_PARTY].unit[j];
-                        if ( func_800705D0( target->stateBits, 8 ) ) {
+                        if ( Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
                             func_8008C35C( ctx );
                             unit->step++;
                             break;

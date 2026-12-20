@@ -368,7 +368,7 @@ s16 func_8015E15C( void )
 ================
 func_8015E184
 
-Loads the map's CLUTs unchanged: for each of the 18 rects of D_8012D108's unk_38 in use (x not
+Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap's unk_38 in use (x not
 negative), the next 256-entry CLUT of the map data is copied to D_8015E7E0 and loaded into it
 (func_8015DD48 loads them faded to grey)
 ================

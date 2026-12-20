@@ -1938,7 +1938,7 @@ void func_8008BC58( void )
 func_8008BC8C
 
 Command driver: func_8008CC7C with func_80081E2C on each live target, and actAll after the
-first frame wait on the targets func_800705D0 did not list
+first frame wait on the targets Btl_TestBit did not list
 ================
 */
 s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
@@ -1976,7 +1976,7 @@ s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                     slot = ctx->groups.group[group].ids[j];
                     target = &ctx->groups.group[group].unit[slot];
-                    if ( !( unit->flags & 0x40 ) && func_800705D0( target->stateBits, 23 ) ) {
+                    if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                         func_800A3060( ctx, unit, target );
                         D_80104458[n].unk_0 = unit;
                         D_80104458[n].unk_4 = target;
@@ -1992,7 +1992,7 @@ s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
         } else {
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
-            if ( !( unit->flags & 0x40 ) && func_800705D0( target->stateBits, 23 ) ) {
+            if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                 func_800A3060( ctx, unit, target );
                 D_80104458[0].unk_0 = unit;
                 D_80104458[0].unk_4 = target;
@@ -2023,16 +2023,16 @@ s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                         slot = ctx->groups.group[group].ids[j];
                         target = &ctx->groups.group[group].unit[slot];
                         if ( D_80104458[n].unk_4 == NULL && target->hp != 0
-                             && !func_800705D0( target->stateBits, 17 )
-                             && !func_800705D0( target->unk_F5, 14 ) && actAll != NULL ) {
+                             && !Btl_TestBit( target->stateBits, UST_SUCTION )
+                             && !Btl_TestBit( target->unk_F5, 14 ) && actAll != NULL ) {
                             actAll( ctx, unit, target );
                         }
                     }
                 }
             } else {
                 target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
-                if ( D_80104458[0].unk_4 == NULL && !func_800705D0( target->stateBits, 17 )
-                     && !func_800705D0( target->unk_F5, 14 ) && actAll != NULL ) {
+                if ( D_80104458[0].unk_4 == NULL && !Btl_TestBit( target->stateBits, UST_SUCTION )
+                     && !Btl_TestBit( target->unk_F5, 14 ) && actAll != NULL ) {
                     actAll( ctx, unit, target );
                 }
             }
@@ -2070,7 +2070,7 @@ s32 func_8008BC8C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             } else if ( slotFn != NULL ) {
                 slotFn( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
-            func_8004A4E4( ctx );
+            Btl_CastSpell( ctx );
             ret = 1;
         }
         break;
@@ -2112,7 +2112,7 @@ void func_8008C3B0( btlCtx_t *ctx )
 func_8008C438
 
 Command driver: step 0 runs start, then on the command's target (no slot: on every unit of the
-groups) notes bit 32 in D_800D2ADC, lists in D_80104458 each target func_800705D0 finds with bit
+groups) notes bit 32 in D_800D2ADC, lists in D_80104458 each target Btl_TestBit finds with bit
 23 (func_800A3060, once per unit) and runs act and func_80081E2C on the live ones; step 1, after
 the frame counter, runs actAll on each unlisted live target that has bit flags (for flags 32 only
 without bit 32 before; flags 8 counts group 4's in D_800D2AD8) and act2 on the others; step 2
@@ -2156,8 +2156,8 @@ s32 func_8008C438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                     slot = ctx->groups.group[group].ids[j];
                     target = &ctx->groups.group[group].unit[slot];
-                    D_800D2ADC[n] = func_800705D0( target->stateBits, 32 );
-                    if ( !( unit->flags & 0x40 ) && func_800705D0( target->stateBits, 23 ) ) {
+                    D_800D2ADC[n] = Btl_TestBit( target->stateBits, UST_BANISH );
+                    if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                         func_800A3060( ctx, unit, target );
                         D_80104458[n].unk_0 = unit;
                         D_80104458[n].unk_4 = target;
@@ -2173,8 +2173,8 @@ s32 func_8008C438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
         } else {
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
-            D_800D2ADC[0] = func_800705D0( target->stateBits, 32 );
-            if ( !( unit->flags & 0x40 ) && func_800705D0( target->stateBits, 23 ) ) {
+            D_800D2ADC[0] = Btl_TestBit( target->stateBits, UST_BANISH );
+            if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                 func_800A3060( ctx, unit, target );
                 D_80104458[0].unk_0 = unit;
                 D_80104458[0].unk_4 = target;
@@ -2191,7 +2191,7 @@ s32 func_8008C438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             btlEffectsLeft = 0;
             unit->step++;
             D_800D2AD8 = 0;
-            func_8004A4E4( ctx );
+            Btl_CastSpell( ctx );
             n = 0;
             if ( unit->cmd->targetSlot < 0 ) {
                 first = unit->cmd->targetGroup;
@@ -2208,7 +2208,7 @@ s32 func_8008C438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                         slot = ctx->groups.group[group].ids[j];
                         target = &ctx->groups.group[group].unit[slot];
                         if ( D_80104458[n].unk_4 == NULL && target->hp != 0 ) {
-                            if ( func_800705D0( target->stateBits, flags ) || flags == 0 ) {
+                            if ( Btl_TestBit( target->stateBits, flags ) || flags == 0 ) {
                                 if ( flags == 32 ) {
                                     if ( D_800D2ADC[n] == 0 && actAll != NULL ) {
                                         actAll( ctx, unit, target );
@@ -2230,7 +2230,7 @@ s32 func_8008C438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             } else {
                 target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
                 if ( D_80104458[0].unk_4 == NULL ) {
-                    if ( func_800705D0( target->stateBits, flags ) || flags == 0 ) {
+                    if ( Btl_TestBit( target->stateBits, flags ) || flags == 0 ) {
                         if ( flags == 32 ) {
                             if ( D_800D2ADC[0] == 0 && actAll != NULL ) {
                                 actAll( ctx, unit, target );
@@ -2255,7 +2255,7 @@ s32 func_8008C438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
             unit->step++;
-            if ( D_800D2AD8 != 0 && func_800705D0( ctx->states.bits, 0 ) ) {
+            if ( D_800D2AD8 != 0 && Btl_TestBit( ctx->states.bits, BST_AWAKEN ) ) {
                 unit->step++;
                 func_8008C35C( ctx );
             }
@@ -2308,7 +2308,7 @@ s32 func_8008C438( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
 func_8008CC7C
 
 Command driver: runs start and act on the command's target (no slot: on every live unit of the
-groups), listing in D_80104458 each target func_800705D0 finds with bit 23 (func_800A3060, once
+groups), listing in D_80104458 each target Btl_TestBit finds with bit 23 (func_800A3060, once
 per unit); then, after the frame counter, runs func_80081C1C on the listed ones and slotFn on
 the others
 ================
@@ -2349,7 +2349,7 @@ s32 func_8008CC7C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                     // BUG: indexes the command's group, not group (func_8008BC8C and func_8008C438
                     // use group); the two differ when the command names no group (unk_4 < 0)
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
-                    if ( !( unit->flags & 0x40 ) && func_800705D0( target->stateBits, 23 ) ) {
+                    if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                         func_800A3060( ctx, unit, target );
                         D_80104458[n].unk_0 = unit;
                         D_80104458[n].unk_4 = target;
@@ -2362,7 +2362,7 @@ s32 func_8008CC7C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
         } else {
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
-            if ( !( unit->flags & 0x40 ) && func_800705D0( target->stateBits, 23 ) ) {
+            if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                 func_800A3060( ctx, unit, target );
                 D_80104458[0].unk_0 = unit;
                 D_80104458[0].unk_4 = target;
@@ -2404,7 +2404,7 @@ s32 func_8008CC7C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             } else if ( slotFn != NULL ) {
                 slotFn( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
-            func_8004A4E4( ctx );
+            Btl_CastSpell( ctx );
             ret = 1;
         }
         break;
@@ -2418,7 +2418,7 @@ func_8008D10C
 
 Command driver: runs start, then act on the command's target (with all and no slot: on every
 live unit of the groups, or every unit for command 0x47), then waits for the frame counter
-(func_8004A4E4) and for D_80104C88
+(Btl_CastSpell) and for D_80104C88
 ================
 */
 s32 func_8008D10C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
@@ -2468,7 +2468,7 @@ s32 func_8008D10C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
             unit->step++;
-            func_8004A4E4( ctx );
+            Btl_CastSpell( ctx );
         }
         break;
     case 2:
@@ -2522,7 +2522,7 @@ s32 func_8008D470( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
     target = &ctx->party->unit[unit->cmd->targetSlot];
     ret = func_8008D10C( ctx, unit, obj, func_8007D564, func_8017C9A8, 1 );
-    if ( ret && target->hp && !func_8004A45C( ctx, unit ) ) {
+    if ( ret && target->hp && !Btl_IsMagicBlocked( ctx, unit ) ) {
         btlObjs[target->objId].flags |= 0x2;
     }
     return ret;

@@ -119,7 +119,7 @@ Totals: 1648 functions. (At the first split: 1628 `INCLUDE_ASM`, 2 C functions i
 
 | region | range | why it is not split or not attributed |
 |---|---|---|
-| rodata lead | 80011420-80011498 | Ten small tables before `main`'s strings; nine start with a word that holds its own address, followed by function and data pointers (`rsin`, `rcos`, `rand`, `RotMatrix`, `LoadImage`...). Code writes to them (`func_8002FD50`, `func_8004ECF8`), so they are not ordinary GCC rodata. Either `10770.c`'s first const data or a separate object linked first; kept as its own `rodata` subsegment. |
+| rodata lead | 80011420-80011498 | Ten small tables before `main`'s strings; nine start with a word that holds its own address, followed by function and data pointers (`rsin`, `rcos`, `rand`, `RotMatrix`, `LoadImage`...). Code writes to them (`func_8002FD50`, `Fld_ScrCallCode` (was `func_8004ECF8`)), so they are not ordinary GCC rodata. Either `10770.c`'s first const data or a separate object linked first; kept as its own `rodata` subsegment. |
 | rodata tables | 80011A90-8001E50C | 0x4A7C bytes of const game tables (item, spell, monster, place names and descriptions, stat tables) referenced from all over the program, between the J-phase of `53710` and the S-phase of `55710`. 64 blocks start with a self-address word, like the lead tables; that is a plausible object boundary per block (data-only objects), but not proven, so it stays one `rodata` subsegment. It could also be the head of `55710`'s S-phase. |
 | rodata tail | 8001F110-80020910 | A 0x1800-byte all-zero table indexed as 16-byte cells by `func_80054A38` (unit `41554`), after the last unit's strings. Could be the last unit's data or a separate object; own `rodata` subsegment. |
 | `rest_sbss` | 800D2B98-800D30B0 | PsyQ .sbss (first referenced 800D2B98) and the .sbss commons, where game and library commons are interleaved in linker order. |
@@ -133,6 +133,28 @@ No evidence splits these further, so each is reported as one unit: `33EE8.c` (21
 is invisible to these methods. Signals that could split them later: a function that becomes C and whose
 declarations then prove a `$gp`/absolute split, static-function call clusters, and the self-address
 word hypothesis for data.
+
+**`33EE8` by subsystem (lane 114, 2026-12-20; no boundary moved).** Its 216 functions fall into groups
+that follow one another in the text, each with its data in the same order in `.data`:
+
+| group | text | what | data |
+|---|---|---|---|
+| field contact | 80044B08-800458BC | bodies against the leader and the actors, the world map's zoom towards places, the actor the leader touches | .sdata 800D2620, 800D2624 |
+| menu lists | 800458BC-80046058 | the list the item, skill and equipment windows show, its text colours | - |
+| items | 80046058-80047114 | the item list, equipment, stats, levels and experience, walking steps | .data 800C7F6C (the level step table); .sdata 800D2628-800D262C |
+| item use | 80047114-80047EE4 | the handlers of the item table, by item id | .data 800C7F9C (the item table) |
+| spells | 80047EE4-8004A9F8 | the handlers of the spell table, by spell id, and casting | .data 800C839C (the spell table) |
+| tools | 8004A9F8-8004BB0C | the player's tools (Bombs .. Wand, by `toolNames` id) | .data 800C8554-800C85A0 (the Radar's offsets); the `$gp` counters D_800D2F1E .. D_800D2F38 |
+| map start | 8004BB0C-8004BFCC | the view size, loading the map data, starting the map, the script's text box | .data 800C85A4 (the text box rects) |
+| script commands | 8004BFCC-80050BD4 | the commands of the field script (with the map's areas and party placement between them), starting scripts, the per-frame interpreter | .data 800C85DC (the command table); .sdata 800D2630-800D2640 |
+| expressions | 80050BD4-80052174 | map offsets, the expression evaluator and its operators, the script's variables, the flag bits | .data 800C8680 (the operator table) |
+
+Suggested source files (not split: the boundaries are not proven, and a split is the user's decision):
+the expression evaluator from 0x80050BD4 on (the strongest boundary of the five candidates in
+AGENTS.md; its operator table is the unit's last `.data` object); the script interpreter with the map start from 0x8004BB0C; the tools
+(their counters are the `$gp`/absolute conflict in section 3: this unit reaches them through `$gp`,
+2D704 absolutely, so a file of this unit defines them); items, item use and spells together (their data are one run, 800C7F6C-800C8554); the
+field contact and menu lists before them.
 
 ## 6. Config and source layout
 
@@ -236,7 +258,7 @@ in `include/main/<unit>.h`, named by its main file offset). Boot's and opening's
   give main's placeholder names to the objects and functions the shared files define or reach, at the
   module's addresses (derived from the relocations of main's objects: the same instruction or data word
   in both programs). Functions of boot and opening that stand in for main functions the shared files
-  call (empty stubs at the start of `8F70.c` and `3B9C.c`) carry those names: `func_8004CF6C`,
+  call (empty stubs at the start of `8F70.c` and `3B9C.c`) carry those names: `Fld_GetArea` (was `func_8004CF6C`),
   `func_800248B8`, `func_800248CC`, `func_80025208`, and in opening also `func_80026980`, `func_800542C0`.
 - **INCLUDE_ASM** in a shared file names main's asm (`asm/main/nonmatchings/<unit>`), in every program:
   the instructions are the same and so are the names.

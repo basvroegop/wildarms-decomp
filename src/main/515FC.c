@@ -27,8 +27,8 @@ void func_8006210C( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *panels, 
     win->cursor[1] = -1;
     Menu_OpenWindow( win, D_800D29E0_panels, 0 );
 
-    func_80050E4C( win->mode + 500 );
-    if ( func_80050E4C( win->mode + 500 ) ) {
+    Game_TestFlag( win->mode + 500 );
+    if ( Game_TestFlag( win->mode + 500 ) ) {
         str = D_80017FAC[1];
     } else {
         str = placeNames[gameState.unk_434[win->mode]];
@@ -103,7 +103,7 @@ func_800623DC
 
 Draws the window of page win->unk_20 (a character id): with func_8003050C set, the selected
 tool's name (toolNames) and the character's four tools with the cursor, else a bar; then the
-portrait, dimmed to a quarter by the func_80050E4C / func_8003050C tests.
+portrait, dimmed to a quarter by the Game_TestFlag / func_8003050C tests.
 ================
 */
 void func_800623DC( menuWindow_t *win, u_long *ot )
@@ -161,8 +161,8 @@ void func_800623DC( menuWindow_t *win, u_long *ot )
             }
         }
         face = func_80045F84( win->mode );
-        if ( D_800D2E12 || func_80050E4C( 0x1F7 ) ) {
-            panel->bright = func_80050E4C( win->mode + 500 ) ? shade / 4 : shade;
+        if ( D_800D2E12 || Game_TestFlag( 0x1F7 ) ) {
+            panel->bright = Game_TestFlag( win->mode + 500 ) ? shade / 4 : shade;
         } else {
             panel->bright = func_8003050C( win->mode ) ? shade : shade / 4;
         }

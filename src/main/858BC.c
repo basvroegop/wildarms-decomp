@@ -1082,7 +1082,7 @@ void func_800982E0( btlCtx_t *ctx, btlUnit_t *unit )
 func_8009856C
 
 Picks the target group (unk_4) of the unit's command by the target bits of its entry
-(func_80047F48 for 0xFE, func_8009EF1C for 0xFD): the party (4), the unit's own side (-1), or
+(Game_GetSpellTarget for 0xFE, func_8009EF1C for 0xFD): the party (4), the unit's own side (-1), or
 half the time the current group and else a random one of ctx->groups.ids; then its slot
 (func_800982E0), or -1 for the whole group. R36: an implicit-int definition that falls off its
 end, as retail does: it keeps $v0 live at the exits (the switch's default branch leaves its
@@ -1100,7 +1100,7 @@ s32 func_8009856C( btlCtx_t *ctx, btlUnit_t *unit )
         func_800982E0( ctx, unit );
         break;
     case 0xFE:
-        bits = func_80047F48( unit->cmd->action );
+        bits = Game_GetSpellTarget( unit->cmd->action );
         if ( bits & 0x7 ) {
             unit->cmd->targetGroup = 4;
         } else if ( bits & 0x18 ) {
@@ -1682,8 +1682,8 @@ implicit-int definition that falls off its end, as retail does: it keeps $v0 liv
 s32 func_800995E0( btlCtx_t *ctx, btlUnit_t *unit )
 {
     func_8006DE08( 0, 4, unit->slot );
-    if ( func_800705D0( unit->stateBits, 3 ) || func_800705D0( unit->stateBits, 8 )
-         || func_800705D0( unit->stateBits, 4 ) || func_800705D0( unit->stateBits, 22 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_NULLIFY ) || Btl_TestBit( unit->stateBits, UST_SLEEP )
+         || Btl_TestBit( unit->stateBits, UST_CONFUSION ) || Btl_TestBit( unit->stateBits, UST_RAGE ) ) {
         return;
     }
     switch ( unit->slot ) {
@@ -1715,15 +1715,15 @@ s32 func_800996D8( btlCtx_t *ctx, btlUnit_t *unit )
     s16 group;
     s16 slot;
 
-    if ( func_800705D0( unit->stateBits, 3 ) || func_800705D0( unit->stateBits, 8 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_NULLIFY ) || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
         return;
     }
-    if ( func_800705D0( unit->stateBits, 4 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_CONFUSION ) ) {
         func_80071C48( ctx, &group, &slot, 0 );
         func_80072AF0( ctx, unit->slot, 0, group, slot );
         return;
     }
-    if ( func_800705D0( unit->stateBits, 22 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_RAGE ) ) {
         if ( unit->cmd->kind == 0 ) {
             func_80071C48( ctx, &group, &slot, 0 );
             func_80072AF0( ctx, unit->slot, 0, group, slot );
@@ -1842,7 +1842,7 @@ s32 func_80099954( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( pct == 0 || target->hp == 0 || target->maxHp * pct / 100 < target->hp ) {
             continue;
         }
-        if ( func_800705D0( target->stateBits, 1 ) ) {
+        if ( Btl_TestBit( target->stateBits, UST_DISEASE ) ) {
             ret = func_80099430( ctx, unit, arg2, id, arg3, kind, ret );
             if ( ret == 0 && func_80098F78( ctx, arg2, arg3, 4, id, 7 ) ) {
                 ret = 1;
@@ -2202,7 +2202,7 @@ void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit )
     unit->cmds[0].kind = 0;
     unit->unk_FB = 0;
     unit->unk_F9 = 0;
-    if ( n == kind && !func_800705D0( unit->stateBits, 43 ) ) {
+    if ( n == kind && !Btl_TestBit( unit->stateBits, 43 ) ) {
         n = func_80098F48( unit, gameState.unk_414[0].unk_0, 3 );
         if ( n != 0 ) {
             func_80072C18( ctx, 0, n - 1 );
@@ -2352,7 +2352,7 @@ s32 func_8009AA2C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( pct == 0 || target->hp == 0 || target->maxHp * pct / 100 < target->hp ) {
             continue;
         }
-        if ( func_800705D0( target->stateBits, 1 ) ) {
+        if ( Btl_TestBit( target->stateBits, UST_DISEASE ) ) {
             ret = func_80099430( ctx, unit, arg2, id, arg3, kind, ret );
             if ( ret != 0 ) {
                 break;

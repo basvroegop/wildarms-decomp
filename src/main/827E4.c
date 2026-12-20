@@ -154,8 +154,8 @@ s32 func_800934A8( menuWindow_t *win )
 ================
 func_80093834
 
-Window handler 4 (draw): per party member the name (coloured by func_80045FEC) and the two
-value pairs coloured by func_8004600C, the cursor box of modes 900-902 and the cursor sprites
+Window handler 4 (draw): per party member the name (coloured by Menu_CharColour) and the two
+value pairs coloured by Menu_ValueColour, the cursor box of modes 900-902 and the cursor sprites
 over the members it points at
 ================
 */
@@ -188,11 +188,11 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
         id = partyList.ids[i];
         textSpacing.unk_0 = -8;
         ch = &gameState.chars[id];
-        Menu_Printf( 12, i * 21 + 7, func_80045FEC( ch ), 0, "%8s", charNames[id] );
+        Menu_Printf( 12, i * 21 + 7, Menu_CharColour( ch ), 0, "%8s", charNames[id] );
         textSpacing.unk_0 = 6;
-        Menu_Printf( 24, i * 21 + 20, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",
+        Menu_Printf( 24, i * 21 + 20, Menu_ValueColour( ch->hp, ch->maxHp ), 1, "%4d",
                      ch->hp );
-        Menu_Printf( 64, i * 21 + 20, func_8004600C( ch->mp, ch->maxMp ), 1, "%4d",
+        Menu_Printf( 64, i * 21 + 20, Menu_ValueColour( ch->mp, ch->maxMp ), 1, "%4d",
                      ch->mp );
     }
     Menu_SetTPage( 0x3C0, 0x100 );

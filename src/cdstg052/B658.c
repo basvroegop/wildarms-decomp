@@ -26,7 +26,7 @@ void func_8015A678( void )
     s32 i;
 
     for ( i = 0; i < 17; i++ ) {
-        tile = &D_8015F634->unk_48->unk_2C[i];
+        tile = &D_8015F634->unk_48->rects[i];
         tile->unk_19 = 0;
     }
 }

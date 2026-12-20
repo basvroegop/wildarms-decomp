@@ -260,7 +260,7 @@ void func_80094570( s32 slot )
     s32 id;
 
     id = partyList.ids[slot];
-    Menu_DrawText( charNames[id], 64, 500, 12, 0, func_80045FEC( &gameState.chars[id] ) | 0x300 );
+    Menu_DrawText( charNames[id], 64, 500, 12, 0, Menu_CharColour( &gameState.chars[id] ) | 0x300 );
 }
 
 /*
@@ -443,20 +443,20 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         }
         Menu_SetTPage( 896, 256 );
         textSpacing.unk_0 = 6;
-        Menu_Printf( rx + 28, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",
+        Menu_Printf( rx + 28, ry + 28, Menu_ValueColour( ch->hp, ch->maxHp ), 1, "%4d",
                      ch->hp );
         textSpacing.unk_0 = 8;
-        Menu_Printf( rx + 52, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "/" );
+        Menu_Printf( rx + 52, ry + 28, Menu_ValueColour( ch->hp, ch->maxHp ), 1, "/" );
         textSpacing.unk_0 = 6;
-        Menu_Printf( rx + 60, ry + 28, func_8004600C( ch->hp, ch->maxHp ), 1, "%4d",
+        Menu_Printf( rx + 60, ry + 28, Menu_ValueColour( ch->hp, ch->maxHp ), 1, "%4d",
                      ch->maxHp );
         textSpacing.unk_0 = 6;
-        Menu_Printf( rx + 108, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "%4d",
+        Menu_Printf( rx + 108, ry + 28, Menu_ValueColour( ch->mp, ch->maxMp ), 1, "%4d",
                      ch->mp );
         textSpacing.unk_0 = 8;
-        Menu_Printf( rx + 132, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "/" );
+        Menu_Printf( rx + 132, ry + 28, Menu_ValueColour( ch->mp, ch->maxMp ), 1, "/" );
         textSpacing.unk_0 = 6;
-        Menu_Printf( rx + 140, ry + 28, func_8004600C( ch->mp, ch->maxMp ), 1, "%4d",
+        Menu_Printf( rx + 140, ry + 28, Menu_ValueColour( ch->mp, ch->maxMp ), 1, "%4d",
                      ch->maxMp );
         Menu_SetTPage( 960, 256 );
     }
@@ -557,7 +557,7 @@ void func_80095234( menuWindow_t *win )
     win->top = menuState->unk_A;
     win->cursor[0] = menuState->unk_C;
     Menu_OpenWindow( win, D_800D2B18_panels, 0 );
-    func_80045B58( win );
+    Menu_FillItemList( win );
     D_800D2F88 = D_800D2E80 = ( win->panel.rect.h - 16 ) / 12 * 2;
 }
 
@@ -735,7 +735,7 @@ s32 func_800952EC( menuWindow_t *win )
         break;
     }
     if ( refresh ) {
-        func_80045B58( win );
+        Menu_FillItemList( win );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         if ( D_80104E00[cursor] != 0 ) {
@@ -841,7 +841,7 @@ void func_80095A08( menuWindow_t *win )
                                     ? menuState->unk_1A[0]
                                     : menuState->unk_1A[partyList.ids[menuState->slot]];
     Menu_OpenWindow( win, D_800DD400, 2 );
-    func_80045954( win, ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : menuState->slot );
+    Menu_FillSkillList( win, ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : menuState->slot );
     D_800D2EC0 = -1;
     D_800D2EAC = -1;
     D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * cols;
@@ -878,7 +878,7 @@ s32 func_80095BF4( menuWindow_t *win )
     RECT rects[2];  // R36: declared, unused (see above)
     btlCtx_t *ctx;
     s32 refresh;    // set to 0 at entry and never again: retail zeroes $s7 after
-                    // func_8005C05C and only tests it before func_80045954 (a dead test, as
+                    // func_8005C05C and only tests it before Menu_FillSkillList (a dead test, as
                     // func_800952EC's flag, which its swap path does set)
     s32 cursor;
     s32 changed;
@@ -1074,7 +1074,8 @@ s32 func_80095BF4( menuWindow_t *win )
         break;
     }
     if ( refresh ) {
-        func_80045954( win, ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : menuState->slot );
+        Menu_FillSkillList( win,
+                            ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : menuState->slot );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         texts = D_800C7608[id];

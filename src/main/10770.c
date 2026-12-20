@@ -263,7 +263,7 @@ void func_80021904( void )
     func_80067698();
     func_80026938();
     func_80030058();
-    func_8004BF6C();
+    Fld_SetupScriptTextBox();
     func_8002DAC4();
 }
 
@@ -334,7 +334,7 @@ void func_8002198C( void )
             Snd_PlayMusic( 0x20000 );
             Snd_CloseMapVabs();
             func_800246CC();
-            func_8004BD4C();
+            Fld_StartMap();
             func_800247AC( 0 );
             func_8002B670();
             func_8002FAA8();
@@ -344,26 +344,26 @@ void func_8002198C( void )
         case 1:
             func_800A73A0();
             D_800D2C5E = 0;
-            func_80050DC0( 0x1FE );
+            Game_SetFlag( 0x1FE );
             break;
         case 2:
             D_800D2C5E = 0;
             break;
         }
         if ( sysFlags & 1 ) {
-            func_80050DC0( 0x1FF );
+            Game_SetFlag( 0x1FF );
         } else {
-            func_80050E04( 0x1FF );
+            Game_ClearFlag( 0x1FF );
         }
         if ( demoMode & 1 ) {
-            func_80050DC0( 0x1FD );
+            Game_SetFlag( 0x1FD );
         } else {
-            func_80050E04( 0x1FD );
+            Game_ClearFlag( 0x1FD );
         }
         if ( demoMode & 2 ) {
-            func_80050DC0( 0x1FC );
+            Game_SetFlag( 0x1FC );
         } else {
-            func_80050E04( 0x1FC );
+            Game_ClearFlag( 0x1FC );
         }
         if ( demoMode != 0 ) {
             D_800D2D50 = 9;
@@ -372,7 +372,7 @@ void func_8002198C( void )
         }
         func_8003000C();
         Fld_Init( 1 );
-        func_8004A9F8();
+        Fld_ResetTools();
         if ( D_800D2DD0 & 2 ) {
             func_800248B8();
             func_800248CC();
@@ -394,7 +394,7 @@ void func_8002198C( void )
         D_800D2DD0 = 0;
         D_800D2DE0 = 0;
         Snd_PlayMusic( 0x2000 );
-        func_800500F4( 0, -1, (fldActor_t *)-1 );
+        Fld_StartActorScript( 0, -1, (fldActor_t *)-1 );
         break;
     }
 }
@@ -550,7 +550,7 @@ void main( void )
                     }
                     func_8002F42C();
                     func_8002F934();
-                    pad = func_80050464( pad );
+                    pad = Fld_RunScript( pad );
                     pad = Menu_RunMainMenu( pad );
                     pad = func_80059A3C( pad );
                     func_80090C0C( pad );
