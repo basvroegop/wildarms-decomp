@@ -2,7 +2,7 @@
 // (config/symbols.main.txt, filtered to main's own range by make split into build/symbols.main_ext.txt).
 
 // ===== Entry points main calls (invented names, R7) =====
-// func_800A67B0 / func_800A6DE8 / func_800A6FB0 / func_800A7128 (8CCB8) each call one function of
+// Menu_EnterScreen / Menu_LeaveScreen / Menu_ScreenInput / Menu_DrawScreen (8CCB8) each call one function of
 // four groups; func_800258F4 (13CAC) calls the pad reader in the utility modes.
 Card_DrawFileScreen = 0x801B0AD4; // type:func
 Card_OpenFileScreen = 0x801B20A0; // type:func

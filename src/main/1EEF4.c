@@ -3454,7 +3454,7 @@ Fld_RunPlayer
 
 The player's frame on the field, v the pad. Keeps the field music playing (0x40002, or the
 player's unk_14E on an actor), and does nothing more while system flag 0x20000000 holds the
-view (D_801136AC entry 13). Otherwise clears the frame's step and, with flag 0x4, takes it
+view (screenStack entry 13). Otherwise clears the frame's step and, with flag 0x4, takes it
 from Fld_ScrollView; else runs the turn (a scripted leader through func_80031188 or
 Fld_StepLeaderScript), the ground under the leader, the input and the chain of steps, the walk
 (Fld_MoveLeader) and the carried actor, decides whether the windows may show (D_800D2D8C, after
@@ -3521,7 +3521,7 @@ s32 Fld_RunPlayer( s32 v )
             Snd_PlayMusic( id );
         }
     }
-    if ( ( D_800D2C50 & 0x20000000 ) && D_801136AC[D_800D2C84] == 13 ) {
+    if ( ( D_800D2C50 & 0x20000000 ) && screenStack[screenDepth] == 13 ) {
         return v;
     }
     pl->stepX = pl->stepZ = 0;
@@ -3614,7 +3614,7 @@ s32 Fld_RunPlayer( s32 v )
         if ( ( D_800D2C50 & 0x2 ) && D_800D2DC0 ) {
             D_800D2D8C = 1;
         }
-        if ( ( D_800D2C50 & 0x20000000 ) && D_801136AC[D_800D2C84] == 13 ) {
+        if ( ( D_800D2C50 & 0x20000000 ) && screenStack[screenDepth] == 13 ) {
             D_800D2D8C = 0;
         }
         if ( D_800D2D8C ) {

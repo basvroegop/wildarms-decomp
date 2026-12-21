@@ -75,7 +75,7 @@ extern s16              D_800D2CA8;         // .sbss common; main reads it absol
 extern s16              scaleX;             // .sbss common; main reaches it through $gp
                                             // (1EEF4, 281D4 absolutely)
 extern s16              D_800D2C5E;         // .sbss common; 1..3, set by UT0.OVR before
-                                            // func_800A6DE8; main reads it absolutely
+                                            // Menu_LeaveScreen; main reads it absolutely
                                             // (func_8002198C, main), so another unit defines it
 // the frame step: main copies it from the VSync counter D_801322B8.unk_8 each frame. Retail
 // loads it twice for the two arguments of one Menu_SetSpriteSize call in Menu_RunMainMenu (472B0),
@@ -119,7 +119,7 @@ extern u_long           D_80114E40[2][250];         // func_80022684's primitive
 
 // main()'s OTs (decision F): a local array u_long *ot[5] of main, which it fills each frame with
 // ClearOTagR and hands to the draw functions as u_long **ot with the buffer buf (Fld_AddLayers,
-// Fld_Frame, Btl_Draw, func_8002FD50, func_800A7128, func_8002D518): [0] and [2] OTs of
+// Fld_Frame, Btl_Draw, func_8002FD50, Menu_DrawScreen, func_8002D518): [0] and [2] OTs of
 // 0x800 entries (the second at D_8011BAA0), [1] and [3] of 0x200 (the second at D_80116698), [4]
 // the 10 entries of D_80117A48 for the buffer (55710's func_80066BBC draws into it). guess: 5
 // words; main writes words 0..4, and the word after them is the frame's padding either way

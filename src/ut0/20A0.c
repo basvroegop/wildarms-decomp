@@ -534,7 +534,7 @@ void Card_FileScreenFrame( s32 pad )
                         break;
                     case 5:
                         Snd_Play( 1 );
-                        func_800A6DE8();
+                        Menu_LeaveScreen();
                         return;
                     }
                 }

@@ -318,7 +318,8 @@ typedef struct {
 // btlEffectFns on each record in use (Btl_ListEffects: step not 0)
 typedef struct {
     s16                     step;       /* the handler's step; 0 free */
-    s16                     kind;       /* the btlEffectFns handler, below 100 */
+    s16                     kind;       /* the handler: btlEffectFns below 100, from 100 8CCB8's
+                                           Btl_RunUpperEffects */
     s16                     count;      /* entries used */
     s16                     timer;      /* 7762C sets 60, 7EDCC 0x7D00, func_80090054 1 */
     btlEffectEntry_t        entries[16];
@@ -692,8 +693,8 @@ struct btlCtx_t {
 // Btl_RunAttackSpell, Btl_RunStateSpell and Btl_RunDrainSpell): start runs once when the command starts, act
 // and actAll on a target, slotFn on the target's group and slot
 typedef void (*btlUnitFn_t)( btlCtx_t *ctx, btlUnit_t *unit );
-// RULE-EXCEPTION: R25, act returns int: the callbacks with C bodies (8CCB8's func_800A3170,
-// func_800A32A4, func_800A33B0) are int functions that return no value (retail keeps $v0 live
+// RULE-EXCEPTION: R25, act returns int: the callbacks with C bodies (8CCB8's Btl_StartAwakenEffect,
+// func_800A32A4, Btl_StartDummyDollEffect) are int functions that return no value (retail keeps $v0 live
 // at their exits: implicit int); the drivers ignore the result
 typedef s32 (*btlActFn_t)( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 typedef void (*btlSlotFn_t)( btlCtx_t *ctx, s32 group, s32 slot );
@@ -866,7 +867,7 @@ typedef struct {
 #define MDLF_TURNED             0x20    // through cam.turnMatrix instead of cam.matrix
 
 // A model (0x70 bytes; invented names, R7): the 72 records at btlModels (Btl_SetModel,
-// func_800A1778)
+// Btl_GetEntryObj)
 typedef struct {
     u8              used;
     u8              flags;              /* MDLF_* */
@@ -899,7 +900,7 @@ typedef struct {
     u16                 unk_1C;         /* records stepped in the entry */
     u16                 quadEnd;        /* ctx->quadCount after its quads (Btl_DrawAnimObjs) */
     VECTOR              scale;          /* the scale for ScaleMatrix (Btl_DrawAnimObjs); vx and
-                                           vy 0x1000 from Btl_SetAnimObj and func_800A1C6C, set
+                                           vy 0x1000 from Btl_SetAnimObj and Btl_StartUpperEffect, set
                                            by func_80067D60 and the effect overlays */
     u16                 entryLeft;      /* frames left in the entry (its count) */
     u16                 frame;          /* the record of frames playing */
@@ -916,9 +917,9 @@ typedef struct {
                                         // else in the world, through the camera
 
 // An animated sprite object (0x8C bytes; invented names, R7): the 72 records at btlAnimObjs
-// (func_800A1778, func_800A17F0, Btl_SetAnimObj)
+// (Btl_GetEntryObj, Btl_StartEntryAnim, Btl_SetAnimObj)
 typedef struct {
-    s32             flags;              /* AOF_*, 0 when free; 0x8 (func_800A17F0) */
+    s32             flags;              /* AOF_*, 0 when free; 0x8 (Btl_StartEntryAnim) */
     view_t          view;
     btlQuadAnim_t   anim;
 } btlAnimObj_t;
@@ -1084,7 +1085,7 @@ typedef struct {
     s32     arg2;           /* to btlEffectArgs[id].arg2 */
     s16     fromLift;       /* SPAWNF_LIFT_FROM */
     s16     toLift;         /* SPAWNF_LIFT_TO */
-    s32     kind;           /* the effect kind for func_800A1C6C (8CCB8) */
+    s32     kind;           /* the effect kind for Btl_StartUpperEffect (8CCB8) */
     VECTOR  *from;          /* SPAWNF_POINTS: where the entries start */
     VECTOR  *to;            /* SPAWNF_POINTS: where they go */
 } btlSpawn_t;

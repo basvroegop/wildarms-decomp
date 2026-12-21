@@ -1488,7 +1488,7 @@ s32 Btl_Frame( u32 pad )
         }
         ctx->stateFn( ctx->state, ctx );
         Btl_ListEffects();
-        func_800A1F24( ctx );
+        Btl_RunUpperEffects( ctx );
         Btl_RunEffects( ctx );
         Btl_StepFieldColor( ctx );
         Btl_StepLightColor( ctx );

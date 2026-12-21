@@ -659,7 +659,7 @@ void func_80097844( btlCtx_t *ctx, btlUnit_t *unit )
         return;
     }
     if ( D_800D2D34 >= 0 ) {
-        unit->cmd->kind = func_8009EEF8( D_800D2D34 ) ? 0xFE : 0xFD;
+        unit->cmd->kind = Btl_IsEnemySkillSpell( D_800D2D34 ) ? 0xFE : 0xFD;
         unit->cmd->action = D_800D2D34;
         for ( i = 0; i < 8; i++ ) {
             if ( unit->def->unk_6C[i] == D_800D2D34 ) {
@@ -688,7 +688,7 @@ void func_80097844( btlCtx_t *ctx, btlUnit_t *unit )
         if ( sum < roll ) {
             continue;
         }
-        if ( func_8009EEF8( id ) ) {
+        if ( Btl_IsEnemySkillSpell( id ) ) {
             if ( !Btl_CanPaySpell( unit, id ) ) {
                 continue;
             }
@@ -750,7 +750,7 @@ s32 func_80097B30( u8 arg0, u8 arg1 )
 func_80097BD0
 
 With a chance in 100, makes the unit's command entry slot of unk_6C: 0xFD when the entry has
-no flag 0x2 (func_8009EEF8), 0xFE when it has and the unit can pay for it; 1 when it did
+no flag 0x2 (Btl_IsEnemySkillSpell), 0xFE when it has and the unit can pay for it; 1 when it did
 ================
 */
 s32 func_80097BD0( btlUnit_t *unit, s32 slot, s32 chance )
@@ -761,7 +761,7 @@ s32 func_80097BD0( btlUnit_t *unit, s32 slot, s32 chance )
     ok = 0;
     id = unit->def->unk_6C[slot];
     if ( Btl_Chance( 100, chance ) ) {
-        if ( func_8009EEF8( id ) ) {
+        if ( Btl_IsEnemySkillSpell( id ) ) {
             if ( Btl_CanPaySpell( unit, id ) ) {
                 ok = 1;
                 unit->cmd->kind = 0xFE;
@@ -1082,7 +1082,7 @@ void func_800982E0( btlCtx_t *ctx, btlUnit_t *unit )
 func_8009856C
 
 Picks the target group (unk_4) of the unit's command by the target bits of its entry
-(Game_GetSpellTarget for 0xFE, func_8009EF1C for 0xFD): the party (4), the unit's own side (-1), or
+(Game_GetSpellTarget for 0xFE, Btl_GetEnemySkillTarget for 0xFD): the party (4), the unit's own side (-1), or
 half the time the current group and else a random one of ctx->groups.ids; then its slot
 (func_800982E0), or -1 for the whole group. R36: an implicit-int definition that falls off its
 end, as retail does: it keeps $v0 live at the exits (the switch's default branch leaves its
@@ -1121,7 +1121,7 @@ s32 func_8009856C( btlCtx_t *ctx, btlUnit_t *unit )
         }
         break;
     case 0xFD:
-        bits = func_8009EF1C( unit->cmd->action );
+        bits = Btl_GetEnemySkillTarget( unit->cmd->action );
         if ( bits & 0x2 ) {
             unit->cmd->targetGroup = -1;
         } else if ( bits & 0x5 ) {

@@ -693,7 +693,7 @@ Menu_IconEditorFrame
 
 The icon editor's frame: the mouse and buttons (Menu_EditorInput), then on a click the colour
 under the mouse is picked, and the buttons act: 0 takes the picked colour, 1 puts it back, 2
-copies it, 3 puts all colours back and leaves (func_800A6DE8)
+copies it, 3 puts all colours back and leaves (Menu_LeaveScreen)
 ================
 */
 void Menu_IconEditorFrame( s32 pad )
@@ -763,7 +763,7 @@ void Menu_IconEditorFrame( s32 pad )
                     func_800A7318( cardPrims->unk_604.w, 0x380 + ( j - 6 ) * 4, 0x140, 4, 16 );
                     func_800A7318( cardPrims->unk_6A4, 0x3E0, 0x100 + ( j - 6 ), 16, 1 );
                 }
-                func_800A6DE8();
+                Menu_LeaveScreen();
                 return;
             }
         }
@@ -891,7 +891,7 @@ Menu_WindowEditorFrame
 The window editor's frame: the mouse and buttons (Menu_EditorInput), then on a click the button
 under the mouse is picked, and the buttons act: 0 takes the picked button's image, 1 puts it
 back; then 2 steps the switch D_801BF9F4, 3 copies the image, 4 puts all back and leaves
-(func_800A6DE8)
+(Menu_LeaveScreen)
 ================
 */
 void Menu_WindowEditorFrame( s32 pad )
@@ -978,7 +978,7 @@ void Menu_WindowEditorFrame( s32 pad )
                                    16 );
                 }
                 func_800A7318( cardPrims->unk_684, 0x3D0, 0x100, 16, 1 );
-                func_800A6DE8();
+                Menu_LeaveScreen();
                 return;
             }
         }

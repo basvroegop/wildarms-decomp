@@ -369,7 +369,7 @@ s32 func_8017C97C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
             entries[i].move.frames = entries[i].move.left = D_8017DA80 ? ( rand() & 3 ) + 16 : 8;
             entries[i].move.ease = i * 2 + j;
         }
-        id = func_800A1C6C( ctx, 0x5E3, n, entries );
+        id = Btl_StartUpperEffect( ctx, 0x5E3, n, entries );
         if ( id >= 0 ) {
             btlEffectArgs[id].unit = unit;
             btlEffectArgs[id].target = target;
@@ -411,7 +411,7 @@ s32 func_8017CC58( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 move = &entry->move;
@@ -435,7 +435,7 @@ s32 func_8017CC58( btlCtx_t *ctx, btlEffect_t *rec )
                 if ( entry->move.ease != 0 ) {
                     entry->move.ease--;
                     live++;
-                } else if ( func_800A1778( entry, &model, &obj ) ) {
+                } else if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
                     move = &entry->move;
                     Btl_StepMove( move );
                     Btl_PlaceView( move, &model->view );
@@ -502,7 +502,7 @@ void func_8017D018( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay )
         entries[i].move.left = delay;
     }
     for ( i = 0; i < D_8017DA80 + 1; i++ ) {
-        id = func_800A1C6C( ctx, 0x5E4, 10, entries );
+        id = Btl_StartUpperEffect( ctx, 0x5E4, 10, entries );
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 5;
@@ -540,7 +540,7 @@ void func_8017D100( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         pos = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 if ( entry->move.left >= 0 ) {
@@ -550,7 +550,7 @@ void func_8017D100( btlCtx_t *ctx, btlEffect_t *rec )
                 model->view.scale.vx = model->view.scale.vy = model->view.scale.vz = 0x6000;
                 model->view.rot.vx = model->view.rot.vy = model->view.rot.vz =
                     rand() & 0xFFF;
-                func_800A385C( entry, pos, i, 1 );
+                Btl_ScatterEntry( entry, pos, i, 1 );
                 entry->move.frames = 20;
                 entry->move.left = 20;
                 Btl_PlaceView( &entry->move, &model->view );
@@ -566,7 +566,7 @@ void func_8017D100( btlCtx_t *ctx, btlEffect_t *rec )
             rec->timer--;
         }
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 model->view.rot.vx += ( rand() % 4 + 4 ) * 8 + rec->timer * 6;
                 model->view.rot.vy += ( rand() % 4 + 4 ) * 8 + rec->timer * 6;
                 model->view.rot.vz += ( rand() % 4 + 4 ) * 8 + rec->timer * 6;
@@ -621,7 +621,7 @@ s32 func_8017D518( btlCtx_t *ctx, btlUnit_t *unit )
         }
         entries[i].move.frames = 0;
     }
-    id = func_800A1C6C( ctx, 0x61A, 4, entries );
+    id = Btl_StartUpperEffect( ctx, 0x61A, 4, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 8;
@@ -662,7 +662,7 @@ s32 func_8017D630( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 move = &entry->move;
                 model->flags |= 0x1;
@@ -681,7 +681,7 @@ s32 func_8017D630( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 model->view.rot.vy += move->ease;
                 model->view.scale.vx += 0x2AA;

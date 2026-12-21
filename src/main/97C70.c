@@ -523,7 +523,7 @@ void Menu_ShopBuyInput( s32 pad )
             }
             break;
         case 2:
-            func_800A6DE8();
+            Menu_LeaveScreen();
             return;
         }
     } else if ( D_800D2B58 == 1 ) {
@@ -931,7 +931,7 @@ void Menu_ShopSellInput( s32 pad )
             }
             break;
         case 2:
-            func_800A6DE8();
+            Menu_LeaveScreen();
             return;
         }
     } else if ( D_800D2B58 == 1 ) {
@@ -1252,7 +1252,7 @@ void Menu_ArmUpgradeInput( s32 pad )
             break;
         case 2:
             scriptResult = 1;
-            func_800A6DE8();
+            Menu_LeaveScreen();
             return;
         }
     } else if ( D_800D2B58 == 1 ) {
@@ -1352,7 +1352,7 @@ void Menu_ArmUpgradeInput( s32 pad )
                     D_8010DFB8.unk_0[2].n = 1;
                     break;
                 }
-                func_800A6DE8();
+                Menu_LeaveScreen();
                 return;
             }
         }
@@ -1977,7 +1977,7 @@ void func_800AE180( s32 pad )
                 D_800D2B58 = 1;
                 Menu_DrawText( D_8010DFB8.unk_DC[1], 192, 500, 63, 0, textColour | 0x300 );
             } else {
-                func_800A6DE8();
+                Menu_LeaveScreen();
             }
         }
     } else if ( D_800D2B58 >= 1 && D_800D2B58 <= 4 ) {
@@ -1996,7 +1996,7 @@ void func_800AE180( s32 pad )
         }
     } else {
         scriptResult = D_800D2B6C;
-        func_800A6DE8();
+        Menu_LeaveScreen();
     }
 }
 
@@ -2158,7 +2158,7 @@ void func_800AE974( s32 pad )
     case 3:
         if ( textBox.unk_9E == 4 ) {
             Snd_Play( 25 );
-            func_800A6DE8();
+            Menu_LeaveScreen();
         }
         break;
     }

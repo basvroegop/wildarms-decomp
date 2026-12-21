@@ -1627,7 +1627,7 @@ Game_UseMagicMap
 */
 s32 Game_UseMagicMap( s32 arg0, s32 arg1, s32 arg2 )
 {
-    func_800A67B0( 12, ( worldMode & WORLD_MAP_MASK ) - 1, 0 );
+    Menu_EnterScreen( 12, ( worldMode & WORLD_MAP_MASK ) - 1, 0 );
     return 1;
 }
 
@@ -5385,7 +5385,7 @@ Fld_ScrOpenMenu
 Script command: opens menu kind (the signed byte after it; D_800D2E12 is set instead when it
 is negative). Kinds 8 and 9 take a byte, 2 a byte and a script variable, 3 an entry list ended
 by 0xFF (into D_8010E6C0, one each). Kinds 1 and 9 go to func_80025130, the others to
-func_800A67B0
+Menu_EnterScreen
 ================
 */
 s32 Fld_ScrOpenMenu( void )
@@ -5433,7 +5433,7 @@ s32 Fld_ScrOpenMenu( void )
     if ( D_800D2E5C == 1 || D_800D2E5C == 9 ) {
         func_80025130( D_800D2E5C, a, b );
     } else {
-        func_800A67B0( D_800D2E5C, a, b );
+        Menu_EnterScreen( D_800D2E5C, a, b );
     }
     return SCR_YIELD;
 }

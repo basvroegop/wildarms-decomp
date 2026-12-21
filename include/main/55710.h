@@ -33,7 +33,7 @@ typedef struct {
     s16 unk_2;                  /* flag */
 } UnkPair_800689A4;
 
-// copied whole by func_80069CE0 and func_800A5EAC (8CCB8)
+// copied whole by func_80069CE0 and Btl_EffectFadeOut (8CCB8)
 typedef struct {
     s16 unk_0;                  /* VRAM x? */
     s16 unk_2;                  /* VRAM y? */

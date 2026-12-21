@@ -219,7 +219,7 @@ s32 func_8017C600( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].move.from.vy = 0;
         entries[i].move.left = 0x10;
     }
-    id = func_800A1C6C( ctx, 0x613, 1, entries );
+    id = Btl_StartUpperEffect( ctx, 0x613, 1, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 0x14;
@@ -284,7 +284,7 @@ s32 func_8017C844( btlCtx_t *ctx, VECTOR *pos )
         entries[i].move.ease = 0x40;
         entries[i].move.frames = -1;
     }
-    id = func_800A1C6C( ctx, 0x614, 1, entries );
+    id = Btl_StartUpperEffect( ctx, 0x614, 1, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 8;
@@ -325,7 +325,7 @@ s32 func_8017C8FC( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 move = &entry->move;
                 model->flags |= 0x1;
@@ -350,7 +350,7 @@ s32 func_8017C8FC( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 model->view.rot.vy += move->ease;
                 model->view.scale.vx += move->left << 8;
@@ -439,7 +439,7 @@ s32 func_8017CD24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
             entries[i].move.frames = 8;
             entries[i].move.ease = j * 12 + i;
         }
-        id = func_800A1C6C( ctx, 0x61F, 12, entries );
+        id = Btl_StartUpperEffect( ctx, 0x61F, 12, entries );
         if ( id >= 0 ) {
             btlEffectArgs[id].unit = unit;
             btlEffectArgs[id].target = target;
@@ -458,7 +458,7 @@ colour slot 6, and the colour D_8017D2C8 starts at 0x1000. Step 2: an entry whos
 unk_4.unk_8 runs turns its model on (flag 0x1) when the delay runs out; any other steps its
 move, narrows by 0x200 and deepens by 0x100; once its frames run out the model goes. Each frame
 of step 2 raises the colour by 0x80 up to 0x4000 and sets it (Btl_SetLightColor). When nothing is
-left the record ends, takes one from btlEffectsLeft and hits the record's target (func_800A2194)
+left the record ends, takes one from btlEffectsLeft and hits the record's target (Btl_StartBurst)
 ================
 */
 void func_8017CF0C( btlCtx_t *ctx, btlEffect_t *rec )
@@ -478,7 +478,7 @@ void func_8017CF0C( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
@@ -502,7 +502,7 @@ void func_8017CF0C( btlCtx_t *ctx, btlEffect_t *rec )
                         model->flags |= 0x1;
                     }
                     live++;
-                } else if ( func_800A1778( entry, &model, &obj ) ) {
+                } else if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
                     move = &entry->move;
                     Btl_StepMove( move );
                     Btl_PlaceView( move, &model->view );
@@ -526,7 +526,7 @@ void func_8017CF0C( btlCtx_t *ctx, btlEffect_t *rec )
         if ( !live ) {
             rec->step = 0;
             btlEffectsLeft--;
-            func_800A2194( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 2, 7, 0x91, 0x88 );
+            Btl_StartBurst( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 2, 7, 0x91, 0x88 );
         }
         break;
     }

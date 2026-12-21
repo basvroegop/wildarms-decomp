@@ -391,7 +391,7 @@ void func_8007E160( u8 *groups, u8 *slots, btlCtx_t *ctx )
 ================
 func_8007E220
 
-By member (0..2): func_8009D840, func_8009DFF8 of id % 16, or Game_IsSpellUsable of id
+By member (0..2): func_8009D840, Game_IsFastDrawUsable of id % 16, or Game_IsSpellUsable of id
 ================
 */
 s32 func_8007E220( s32 id, s32 member )
@@ -400,7 +400,7 @@ s32 func_8007E220( s32 id, s32 member )
     case 0:
         return func_8009D840( id );
     case 1:
-        return func_8009DFF8( id % 16 );
+        return Game_IsFastDrawUsable( id % 16 );
     case 2:
         return Game_IsSpellUsable( id );
     }
@@ -411,7 +411,7 @@ s32 func_8007E220( s32 id, s32 member )
 ================
 func_8007E2B0
 
-By member (0..2): func_8009D888, func_8009E040 of id % 16, or Game_GetSpellTarget of id
+By member (0..2): func_8009D888, Game_GetFastDrawTarget of id % 16, or Game_GetSpellTarget of id
 ================
 */
 s32 func_8007E2B0( s32 id, s32 member )
@@ -420,7 +420,7 @@ s32 func_8007E2B0( s32 id, s32 member )
     case 0:
         return func_8009D888( id );
     case 1:
-        return func_8009E040( id % 16 );
+        return Game_GetFastDrawTarget( id % 16 );
     case 2:
         return Game_GetSpellTarget( id );
     }
@@ -2430,7 +2430,7 @@ s32 func_80081D3C( btlCtx_t *ctx, btlUnit_t *target, s32 flag )
 ================
 Btl_TryAbsorbMagic
 
-With state bit 0x11 or bit 0xE of abilities, the unit acts: func_800A2F24 on itself for bit 0x11,
+With state bit 0x11 or bit 0xE of abilities, the unit acts: Btl_StartAbsorbEffect on itself for bit 0x11,
 then Btl_SetObjAbsorbLight on its model; 1 when it acted, else 0
 ================
 */
@@ -2441,7 +2441,7 @@ s32 Btl_TryAbsorbMagic( btlCtx_t *ctx, btlUnit_t *unit )
     done = 0;
     if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->abilities, ABIL_ABSORB_MAGIC ) ) {
         if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) ) {
-            func_800A2F24( ctx, unit, unit );
+            Btl_StartAbsorbEffect( ctx, unit, unit );
         }
         Btl_SetObjAbsorbLight( Btl_GetUnitObj( unit ) );
         done = 1;
