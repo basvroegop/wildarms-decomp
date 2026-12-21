@@ -2867,7 +2867,7 @@ s32 Btl_StartAwakenEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_800A32A4
 
-Starts a one-entry effect of kind 0x6D from unit to target, at ground level
+Starts a one-entry effect of kind 109 (func_800A5AC4) from unit to target, at ground level
 
 R36: falls off the end, like retail ($v0 stays live at the exit)
 ================
@@ -3086,12 +3086,12 @@ void Btl_ScatterEntry( btlEffectEntry_t *entry, VECTOR pos, s32 far, s32 spread 
 ================
 Btl_EffectBurst
 
-The handler of the effects of kind 101: after the timer, on its first step it shows each entry
-around the first entry's start (Btl_ScatterEntry; by fours when the record's btlEffectArgs word
-unk_8 is below 16), the models at three times their size with a random frame, each starting one
-frame after the one before; with unk_8 2 the unit's object takes Btl_SetObjPlainLight. Then it turns
-the models (the faster the less time is left), shrinks them and moves the entries, freeing the done
-ones; below 16 it also shrinks the unit's object back
+The handler of the effects of kind 101 (the bursts of Btl_StartBurst; invented name, R7): after the
+timer, on its first step it shows each entry around the first entry's start (Btl_ScatterEntry; by
+fours when the record's btlEffectArgs word unk_8 is below 16), the models at three times their size
+with a random frame, each starting one frame after the one before; with unk_8 2 the unit's object
+takes Btl_SetObjPlainLight. Then it turns the models (the faster the less time is left), shrinks
+them and moves the entries, freeing the done ones; below 16 it also shrinks the unit's object back
 ================
 */
 void Btl_EffectBurst( btlCtx_t *ctx, btlEffect_t *rec )
@@ -3228,10 +3228,11 @@ void Btl_EffectBurst( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_EffectModelBurst
 
-The handler of the effects of kind 102: after the timer, on its first step it shows each entry's
-model at three times its size, turned at random, and places it around the first entry's end
-(Btl_ScatterEntry), each 20 frames long; then it turns the models a little more each frame (the
-faster the less time is left), shrinks them and moves them, freeing them at the end
+The handler of the effects of kind 102 (Btl_StartModelBurst; invented name, R7): after the timer, on
+its first step it shows each entry's model at three times its size, turned at random, and places it
+around the first entry's end (Btl_ScatterEntry), each 20 frames long; then it turns the models a
+little more each frame (the faster the less time is left), shrinks them and moves them, freeing them
+at the end
 ================
 */
 void Btl_EffectModelBurst( btlCtx_t *ctx, btlEffect_t *rec )
@@ -3313,13 +3314,13 @@ void Btl_EffectModelBurst( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_EffectSpiral
 
-The handler of the effects of kind 103: from timer 60 down it waits, then shows the entries
-32 frames long, the models stretched in y and the objects on a circle around the first entry
-(Btl_CircleMoveXZ), evenly spaced; then it spins the models, and the objects circle inwards and
-rise, with a trail of Btl_StartPlainEffect, freeing them at the centre
+The handler of the effects of kind 103 (Btl_StartSpiral; invented name, R7): from timer 60 down it
+waits, then shows the entries 32 frames long, the models stretched in y and the objects on a circle
+around the first entry (Btl_CircleMoveXZ), evenly spaced; then it spins the models, and the objects
+circle inwards and rise, with a trail of Btl_StartPlainEffect, freeing them at the centre
 
-The unused 0x40 bytes at sp+0x20 are a declared entry (decision B2: its twin Btl_EffectAwaken
-fills one at sp+0x10, the same slot among its locals)
+The unused 0x40 bytes at sp+0x20 are a declared entry (decision B2: its twin Btl_EffectAwaken fills
+one at sp+0x10, the same slot among its locals)
 ================
 */
 void Btl_EffectSpiral( btlCtx_t *ctx, btlEffect_t *rec )
@@ -3425,12 +3426,12 @@ void Btl_EffectSpiral( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_EffectRing
 
-Effect handler: step 1 shows the entries' objects (kind unk_1, 1) on a circle around the first entry
-(Btl_CircleMoveXZ), evenly spaced from a quarter turn, and sets the colours; later steps turn each
-shown object further round, with a trail of Btl_StartPlainEffect (kind unk_6), until it has gone
-once round; when none is left the record ends, takes one from btlEffectsLeft, is freed
-(Btl_FreeEffectObjs) and the colours go back. While the record runs, the camera looks at the first
-entry's place
+The handler of the effects of kind 104 (Btl_StartRing; invented name, R7): step 1 shows the entries'
+objects (kind unk_1, 1) on a circle around the first entry (Btl_CircleMoveXZ), evenly spaced from a
+quarter turn, and sets the colours; later steps turn each shown object further round, with a trail
+of Btl_StartPlainEffect (kind unk_6), until it has gone once round; when none is left the record
+ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and the colours go back. While
+the record runs, the camera looks at the first entry's place
 ================
 */
 void Btl_EffectRing( btlCtx_t *ctx, btlEffect_t *rec )
@@ -3500,13 +3501,13 @@ void Btl_EffectRing( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_EffectAbsorb
 
-Effect handler: shows the model of each entry in use, turned half a turn about y, in the record's
-colour: the first at its place on the ground, the others hidden and scattered at random around
-it (x -0x40..0x3F, y up to 0x3F higher, z 0..0x7F, in << 9 units) with a delay of their index and
-4..11 << 10 frames. Then each model waits out its delay and shows; all but the first fall by
-unk_4.unk_4 a frame; the colours fade by the record's step unk_6: up to 0x80 (step 2), then,
-with the step negated, down to 0 (step 3), when the record ends and takes one from btlEffectsLeft.
-The template of cdgd06 func_8017D0B4
+The handler of the effects of kind 105 (Btl_StartAbsorbEffect; invented name, R7): shows the model
+of each entry in use, turned half a turn about y, in the record's colour: the first at its place on
+the ground, the others hidden and scattered at random around it (x -0x40..0x3F, y up to 0x3F higher,
+z 0..0x7F, in << 9 units) with a delay of their index and 4..11 << 10 frames. Then each model waits
+out its delay and shows; all but the first fall by unk_4.unk_4 a frame; the colours fade by the
+record's step unk_6: up to 0x80 (step 2), then, with the step negated, down to 0 (step 3), when the
+record ends and takes one from btlEffectsLeft. The template of cdgd06 func_8017D0B4
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -3611,15 +3612,16 @@ s32 Btl_EffectAbsorb( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_EffectAwaken
 
-Effect handler (byte twin of cdef11 func_8017CA8C). Step 1: the record moves on; an entry with
-a model shows it (Btl_SetModel, flag 0x1) at its place, one with an object shows it (kind
-unk_1, 0) on a circle around its place at angle i * 0x1000 / n - 0xA66 and the first entry's
-radius (Btl_CircleMoveXY). Step 2: the timer counts down (below 0x7D00); each entry falls by 0x4000
-a frame down to height -0x1400. Once it is down, a model shakes by up to 7 units on each axis and
-an object plays (anim.shown). When the timer runs out each model is dropped and leaves effect
-0x64 (one entry of kind 0x42 at its place), each object is dropped; until then the objects
-move round their circle, their scale flickering between 0x2000 and 0x1000 every two frames. The
-record ends when no entry is left, and takes one from btlEffectsLeft
+The handler of the effects of kind 106 (Btl_StartAwakenEffect; invented name, R7; byte twin of
+cdef11 func_8017CA8C). Step 1: the record moves on; an entry with a model shows it (Btl_SetModel,
+flag 0x1) at its place, one with an object shows it (kind unk_1, 0) on a circle around its place at
+angle i * 0x1000 / n - 0xA66 and the first entry's radius (Btl_CircleMoveXY). Step 2: the timer
+counts down (below 0x7D00); each entry falls by 0x4000 a frame down to height -0x1400. Once it is
+down, a model shakes by up to 7 units on each axis and an object plays (anim.shown). When the timer
+runs out each model is dropped and leaves effect 0x64 (one entry of kind 0x42 at its place), each
+object is dropped; until then the objects move round their circle, their scale flickering between
+0x2000 and 0x1000 every two frames. The record ends when no entry is left, and takes one from
+btlEffectsLeft
 ================
 */
 void Btl_EffectAwaken( btlCtx_t *ctx, btlEffect_t *rec )
@@ -3874,11 +3876,12 @@ void Btl_EffectReflect( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_EffectDummyDoll
 
-Effect handler: shows the model of each entry in use (Btl_SetModel, flags 0x1, 0x4 and 0x8,
-colour slot 2) at its place at scale (0x1800, 0x1000, 0x1800), turned half a turn about y, in
-the record's colour; then fades the colours by the record's step unk_6: up to 0x80 (step 2),
-then, with the step negated, down to 0 (step 3), when the record ends, takes one from
-btlEffectsLeft and, without a unit of its own, hits the record's target (Btl_StartModelBurst)
+The handler of the effects of kind 108 (Btl_StartDummyDollEffect; invented name, R7): shows the
+model of each entry in use (Btl_SetModel, flags 0x1, 0x4 and 0x8, colour slot 2) at its place at
+scale (0x1800, 0x1000, 0x1800), turned half a turn about y, in the record's colour; then fades the
+colours by the record's step unk_6: up to 0x80 (step 2), then, with the step negated, down to 0
+(step 3), when the record ends, takes one from btlEffectsLeft and, without a unit of its own, hits
+the record's target (Btl_StartModelBurst)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -3971,13 +3974,14 @@ s32 Btl_EffectDummyDoll( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_800A5AC4
 
-Effect handler, as cdef05's func_8017E8B0: plays sound 0xF every third frame. Step 1: the record
-moves on and each entry with an object shows it (kind unk_1, 1) as a 32-frame move; the colour
-D_800D2B20 starts at 0x20. Step 2: each object steps and places its move, shows
-Btl_StartPlainEffect's kind 0, 0x67 at its place every other frame, and when its frames run out
-plays sound 9 and hits the record's target (Btl_StartBurst, func_800A1C3C); when none is left the
-record ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and the colours go back.
-After either step, while the record runs, the camera looks at the first entry's place
+The handler of the effects of kind 109 (func_800A32A4), as cdef05's func_8017E8B0: plays sound 0xF
+every third frame. Step 1: the record moves on and each entry with an object shows it (kind unk_1,
+1) as a 32-frame move; the colour D_800D2B20 starts at 0x20. Step 2: each object steps and places
+its move, shows Btl_StartPlainEffect's kind 0, 0x67 at its place every other frame, and when its
+frames run out plays sound 9 and hits the record's target (Btl_StartBurst, func_800A1C3C); when none
+is left the record ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and the
+colours go back. After either step, while the record runs, the camera looks at the first entry's
+place
 ================
 */
 void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
@@ -4055,13 +4059,13 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_EffectFadeOut
 
-Effect handler that fades the target unit's two CLUT rows (D_800C8DEC's place, down by the unit's
-unk_0) through the buffer at 0x8017C000 (rows 0 and 1 saved, rows 2 and 3 the work rows). Step 1
-saves the rows (StoreImage). Step 2 moves each colour's r, g and b by the timer (unk_6, +2 a frame)
-toward 0x1F minus itself until 0x20, with Btl_StartScatteredBurst every 8. Step 3 fades the
-complement to black by half the timer (+1 a frame); past 0x3D the record ends, takes one from
-btlEffectsLeft, fades the screen (func_8002DC34) and clears the unit's scale. The template of cdef05
-func_8018087C
+The handler of the effects of kind 110 (Btl_StartFadeOut; invented name, R7): fades the target
+unit's two CLUT rows (D_800C8DEC's place, down by the unit's unk_0) through the buffer at 0x8017C000
+(rows 0 and 1 saved, rows 2 and 3 the work rows). Step 1 saves the rows (StoreImage). Step 2 moves
+each colour's r, g and b by the timer (unk_6, +2 a frame) toward 0x1F minus itself until 0x20, with
+Btl_StartScatteredBurst every 8. Step 3 fades the complement to black by half the timer (+1 a
+frame); past 0x3D the record ends, takes one from btlEffectsLeft, fades the screen (func_8002DC34)
+and clears the unit's scale. The template of cdef05 func_8018087C
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: $v0 is live at the exit,

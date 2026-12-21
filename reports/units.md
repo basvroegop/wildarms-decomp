@@ -205,6 +205,32 @@ Suggested source files (not split): `btl_effect.c` (effects, colours, tints: 800
 The data follows the text group by group, so the boundaries would hold, but no byte evidence proves
 them.
 
+**`8CCB8` by subsystem (lane 116, 2026-12-21; no boundary moved).** Its 142 functions are the hits
+behind the battle's commands, the effects from kind 100 and the menu screen stack (banners in
+`8CCB8.c`):
+
+| group | text | what | data |
+|---|---|---|---|
+| ARMs | 8009D8D8-8009DFD8 | Rudy's guns: `armDefs`, bullets, chance and damage, `armFns` (by `armNames` id: shot, rocket), `Game_UseArm`, `Btl_FireArm` | .data 800CA688 (`armLuckBonus`), 800CA690 (`armFns`) |
+| Fast Draws | 8009DFD8-8009EEB8 | Jack's techniques: `fastDrawDefs`, class, chance, damage, the hits of `fastDrawFns` (by `fastDrawNames` kind: Psycho Crack .. Slash Rave, `trumpCardLevel`), `Game_UseFastDraw`, `Btl_UseFastDraw` | .data 800CA6B0 (`fastDrawLuckBonus`), 800CA6B8 (`trumpCardPowers`), 800CA6C4 (`fastDrawFns`); .sdata 800D28D8 (`trumpCardLevel`), 800D28DA (`slashRaveHits`) |
+| enemy skills | 8009EEB8-800A0D2C | the monsters' skills: `enemySkillDefs`, `enemySkillFns` (214, by `enemySkillNames` id: `Btl_Skill*`), `Btl_UseEnemySkill` | .data 800CA704 (`pickpocketItems`), 800CA714 (`gasCloudStates`), 800CA724 (`shriekStates`), 800CA72C (`enemySkillFns`) |
+| Guardians | 800A0D2C-800A1778 | `guardianDefs`, `guardianFns` (by rune: attack, Death, Castle, Life, Love), `Btl_SummonGuardian` | .data 800CAA84 (`guardianFns`) |
+| effects from kind 100: entries, helpers, runner | 800A1778-800A2194 | effect entries' objects and animations, angles, the Bézier step, `Btl_StartUpperEffect`, `Btl_RunUpperEffects` | .data 800CAAF8 (`btlUpperEffectFns`), 800CAB24 (`btlOverlayEffectFns`) |
+| effects from kind 100: starters | 800A2194-800A3620 | bursts, rings, spirals, element bursts, the absorb, reflect, Awaken and Dummy Doll effects, the fade-out | .data 800CAAD8 (`elementBurstFrames`) |
+| effects from kind 100: handlers | 800A3620-800A6510 | `btlUpperEffectFns` 0..10 (kinds 100..110: `Btl_Effect*`) | .sbss 800D2B20 (a static colour), 800D2B24 (unused, decision U) |
+| menu screens | 800A6510-800A7318 | the screen images, `Menu_InitScreens`, the screen stack (`Menu_EnterScreen`, `Menu_LeaveScreen`, `Menu_ScreenInput`, `Menu_DrawScreen`; `MSCREEN_*`) | rodata 8001EFC0; .data 800CAC6C (panel rects); .sdata 800D28DC-800D2924 (rects); .sbss 800D2B28 (`screenReenter`); .bss 800DD454 (`screenArgs`); `screenStack`/`screenDepth` are 11D28's |
+
+Suggested source files (not split: no byte evidence for the boundaries): `btl_arm.c`,
+`btl_fastdraw.c`, `btl_skill.c` and `btl_guardian.c` (each with its table; the tables follow one
+another in `.data` in the same order as the text, 800CA688-800CAAD8), `btl_effect2.c` for the effects
+from kind 100 (800A1778-800A6510, their three tables after the Guardians' and the unit's `.sbss`), and
+`menu_screen.c` from 0x800A6510. The candidate boundary in AGENTS.md lies at 0x800A6548; it leaves
+`Menu_GetScreenImage` (800A6510, only called by `Menu_EnterScreen`) behind, so 0x800A6510 fits the
+group better. The menu group's data is the unit's last in every section (`.rodata`, `.data`, the
+`.sdata` rects, `screenReenter`), which supports a file there. 7762C's drivers (`armCmds`,
+`fastDrawCmds`, `spellCmds`) call this unit's hits, so the ARM and Fast Draw files may also have been
+one with 7762C's: open.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`

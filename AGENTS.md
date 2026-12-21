@@ -245,6 +245,17 @@ modules en alle workers:
   `spellNames`-id, `Btl_SpellCmd*`), met de drivers `Btl_Run{Support,Attack,State,Drain}Spell`; verder `btlEffectFns`,
   `btlReflects` (`UST_REFLECT`), `btlEncounter`, `btlBackdropId`, `btlRemovals`. Open: de muur van `Btl_CalcDamage`
   (registerprioriteit, geen type verklaart hem); de grens `5BA18 | 62670` misschien op 0x80073150 (punt 12).
+- **Naamronde 116 (lane 116, 2026-12-21): unit 8CCB8.** Acht banners in zes groepen, met een kaart en voorgestelde bestanden
+  in `reports/units.md` (§5); geen grens verlegd. De treffers achter de gevechtscommando's, naar de speltabellen: `armFns`
+  (per `armNames`-id, `Btl_ArmHit*`; `Game_UseArm`, `Btl_FireArm`), `fastDrawFns` (per `fastDrawNames`,
+  `Btl_FastDrawHit*`, want 7762C's drivers heten al `Btl_FastDraw*`; `Btl_UseFastDraw`, `trumpCardLevel`, `slashRaveHits`,
+  `FASTDRAW_*` in `game_tables.h`), `enemySkillFns` (alle 214 entries van `enemySkillNames`, `Btl_Skill*`;
+  `Btl_UseEnemySkill`) en `guardianFns` (per rune, `Btl_Guardian*Rune`; `Btl_SummonGuardian`). De effecten vanaf kind 100
+  (`btlUpperEffectFns`, `Btl_StartUpperEffect`, `Btl_RunUpperEffects`, de starters `Btl_Start*` en de handlers
+  `Btl_Effect*`, genoemd naar de spreuk of toestand die ze start: absorb, reflect, Awaken, Dummy Doll). De menuschermstapel
+  (`Menu_EnterScreen`/`LeaveScreen`/`ScreenInput`/`DrawScreen`, `screenStack`, `screenDepth`, `screenArgs`; `MSCREEN_*` naar
+  de schermen die de cases openen). Typen `armFn_t`, `fastDrawFn_t`, `skillFn_t`, `btlEffectFn_t`. Kind 109 (spreuk 80,
+  zonder naam), lege functies en presets zonder duidelijke rol houden `func_`.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -404,9 +415,9 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
 De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane.
 - **A. Ontbrekende prototypes en impliciete `int`: geaccepteerd.**
   - **Om welke gevallen het gaat:** de ariteit van `func_8007D660`, `Btl_GetUnitObj` (was `func_80071AAC`) en `func_8003B270`; de
-    returntypen van `Btl_SetBit` (was `func_80070600`), `Btl_AngleTo` (was `func_8006C6A0`), `func_800AB91C` en `func_8009D8D8`; welke callee bij
+    returntypen van `Btl_SetBit` (was `func_80070600`), `Btl_AngleTo` (was `func_8006C6A0`), `func_800AB91C` en `Btl_GetArmBulletsLeft` (was `func_8009D8D8`); welke callee bij
     `func_8005C130` een waarde teruggeeft; het returntype van de callback `UnkActFn_8008E25C`; het type van de
-    handlertabel `D_800CA690`/`D_800CA6C4`; `flags` in `func_80056510`.
+    handlertabel `armFns` (was `D_800CA690`)/`fastDrawFns` (was `D_800CA6C4`); `flags` in `func_80056510`.
   - **Hoe:** een aanroep zonder prototype in scope, of een definitie met impliciete `int`, precies zoals de bytes
     laten zien. Elke plek krijgt `// RULE-EXCEPTION: R25, <bewijs uit de bytes>`.
   - **Voorwaarde:** het patroon moet voor die functie bewezen zijn. Een gok wordt het niet.
@@ -582,8 +593,8 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
   **Derde bron (CDSTG deel 7, 2026-11-30):** een geketende toewijzing met een conditionele waarde,
   `a->x = a->y = c ? 240 : 160;`, laat GCC 2.7 zelf het binnenste veld herladen en terugschrijven. Zo sloten de vijf
   CDSTG-gevallen, zonder macro.
-- **Al beslist en uitgevoerd, van de lijst gehaald:** de handlertabel `D_800CA690`/`D_800CA6C4`, `UnkActFn_8008E25C`,
-  `Btl_SetBit` (was `func_80070600`), `Btl_GetUnitObj` (was `func_80071AAC`), `Btl_AngleTo` (was `func_8006C6A0`), `func_800AB91C`/`func_8009D8D8` en `func_8007D660` (besluit A); de
+- **Al beslist en uitgevoerd, van de lijst gehaald:** de handlertabel `armFns` (was `D_800CA690`)/`fastDrawFns` (was `D_800CA6C4`), `UnkActFn_8008E25C`,
+  `Btl_SetBit` (was `func_80070600`), `Btl_GetUnitObj` (was `func_80071AAC`), `Btl_AngleTo` (was `func_8006C6A0`), `func_800AB91C`/`Btl_GetArmBulletsLeft` (was `func_8009D8D8`) en `func_8007D660` (besluit A); de
   twee woordvergelijkingen (besluit C); de muisfuncties en de libsnd-namen (besluit E); `D_800D2554` (open punt 9).
   Hun gebruikers zijn C en halen de rules. Wat daar nog asm is (`func_8007B744`, `func_8007E340`, `func_8008225C`,
   `func_80085EA8`, ...), is gewoon werk of valt onder een ander open punt (groep B).
@@ -634,7 +645,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Header-lane ronde 10 (2026-11-29):** de verzoeken uit main-lane 3 zijn verwerkt; `D_800D2B20` is 8CCB8's
   `CVECTOR` (8CCB8's `.sbss` begint nu op 0x800D2B20).
 - **Header-lane ronde 11 (2026-11-30):** de verzoeken uit main-lane 4 en 5 zijn verwerkt (`UnkMdl_800761D4`,
-  `func_8009E300( ctx, s32 arg1 )` met ongelezen arg1, `D_800D2DB0` in 55710). Open: `D_800D2E98` (55710 definieert hem,
+  `Btl_SetTrumpCardLevel( ctx, s32 arg1 )` (was `func_8009E300`) met ongelezen arg1, `D_800D2DB0` in 55710). Open: `D_800D2E98` (55710 definieert hem,
   extern staat in `5BA18.h`).
 - **Header-lane ronde 12 (2026-11-30):** de verzoeken uit main-lane 6b zijn verwerkt (`D_8012D108.unk_74` als union
   van de twee views, besluit C; `D_800C892C` hoort bij 48D0C). Open: 7EDCC's `.sdata` naar de dot-vorm zodra
@@ -646,7 +657,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `D_800D2EE8` blijft signed (main's `func_80044F88` bewijst het); de unsigned view hoort bij cdstg's interfaceveld `unk_64`.
   De `<rand.h>`- en prototypegaten in cdef06, cdgd18, cdgd01 en cdgd06 zijn gedicht (overlays deel 10).
 - **Header-lane ronde 14 (2026-12-01):** de verzoeken uit main-lane 8 en overlays deel 11 zijn verwerkt (dash- en
-  lift-sub-structs, `VSYNC_EVERY( mask )` in `10770.h` (verzonnen naam), `func_800A17F0( …, s32, s32 )`). Open: de draft van
+  lift-sub-structs, `VSYNC_EVERY( mask )` in `10770.h` (verzonnen naam), `Btl_StartEntryAnim( …, s32, s32 )` (was `func_800A17F0`)). Open: de draft van
   55710 `func_80067D60` gebruikt membernamen die niet meer bestaan (al stuk vóór deze ronde).
 - **Header-lane ronde 15 (2026-12-01):** de verzoeken uit main-lane 10, 11 en 12 zijn verwerkt: `UnkTex_8006C95C.unk_24`,
   `unk80120280_t.unk_14`/`unk_16` als `u16` (alle drie de lezers `lhu`), `D_80011B00`/`D_80011B4C` in `game_tables.h`,
@@ -742,9 +753,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   arm (6C9EC `func_8007DDBC`). `( a + i )->f` in plaats van `a[i].f` draait de operanden van de adresoptelling om
   (`func_8007DB28`). 5BA18 `func_8006EB1C` wacht op het sub-object op `ctx + 0x50` (`btl_local.h`, header-lane ronde 9).
 - **Bekende spellingen (lane 64):** een `?:` naar een nieuwe local (`target = ( slot == -1 ) ? cmd->unk_6 : slot;`) breekt
-  cse's hergebruik van een constante over de join (8CCB8 `func_8009DD08`). Eén gedeelde store na de takken in plaats van
-  een store per tak verlaagt de registerprioriteit van de pointer (`func_8009FC08`). 8CCB8 `func_800A5730` gebruikt een
-  dode `move = &entry->unk_4;` uit zijn sjabloon `func_800A4AA8` onder besluit O (EU exact).
+  cse's hergebruik van een constante over de join (8CCB8 `Btl_FireArm` (was `func_8009DD08`)). Eén gedeelde store na de takken in plaats van
+  een store per tak verlaagt de registerprioriteit van de pointer (`Btl_SkillDangerousObject` (was `func_8009FC08`)). 8CCB8 `Btl_EffectDummyDoll` (was `func_800A5730`) gebruikt een
+  dode `move = &entry->unk_4;` uit zijn sjabloon `Btl_EffectAbsorb` (was `func_800A4AA8`) onder besluit O (EU exact).
 - **Lokalen met een betekenis (orchestrator, 2026-12-12):** een single-use local is geen Section F-temp als hij een eigen
   betekenis heeft en de functie ook tegen EU exact is (33EE8 `func_8004BB0C`: `scale`, `dist` naast `w`, `h`). Zonder
   EU-bevestiging blijft zo'n functie geparkeerd (`Game_TestFlag` (was `func_80050E4C`): EU 1 woord af, zusterfuncties zonder die locals).
@@ -804,7 +815,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   een helper).
 - **Bekende spellingen (lane 101):** `s16`-locals voor tabelwaarden (palet, schaduw) geven retails kopieën per lus; één
   `return` na het werk binnen één `if` verlaagt de referenties van een pointerparameter (41554 `func_800546A4`). In een groepslus
-  een verse local als eerste in de body en een eigen pointer-local per lus (8CCB8 `func_800A0A54`). `x * 64` naar een `u8` houdt
+  een verse local als eerste in de body en een eigen pointer-local per lus (8CCB8 `Btl_UseEnemySkill` (was `func_800A0A54`)). `x * 64` naar een `u8` houdt
   de afgekapte waarde, `x << 6` niet; `angle += step, line++` in de `for`-kop (6824C `func_80078E6C`, US exact, EU niet: lijst L;
   6824C's `.sbss` staat in C, met `6824C_tail`). In tekstprinters het teken als `s32` en de kleur eerst in de lusbody. Open:
   41554 `func_80057704` (20 woorden: 8 frame-bytes, 2.7.2-artefact, en een kopie van `D_800D2554.unk_0`), 33EE8 `Spell_Heal` (was `func_80048038`)
@@ -829,7 +840,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   In `w + ( sum )` tegenover `sum + w` beslist de evaluatievolgorde waar de index geladen wordt (cdstg020). Alleen een store via
   een gewone scalaire pointer op offset 0 laat GCC 2.7.2 gecachte globals vergeten; member- en array-stores niet (cdstg005).
 - **Bekende spellingen (lane 106):** `ptr[i + 2]` wordt `(ptr + 2) + i` met een extra lusvariabele; een platte pointer met
-  `buf + ( i + 2 ) * N` niet (8CCB8 `func_800A5EAC`). Houdt retail `$v0` levend bij de exit, dan blijven de branch-slots onderaan
+  `buf + ( i + 2 ) * N` niet (8CCB8 `Btl_EffectFadeOut` (was `func_800A5EAC`)). Houdt retail `$v0` levend bij de exit, dan blijven de branch-slots onderaan
   de lus leeg: los eerst het returntype op (besluit A), dan de lusvorm. Een clamp test tegen de constante zelf (`r < 0`). Een
   store via een pointer laat 2.7.2 via pointers gelezen waarden vergeten: zet de vlag-`|=` vóór de andere stores als retail
   een veld herlaadt; zet een pointer-local vóór zijn eigen veldtest (281D4 `func_8003DD70`). `*dst = ...; src++; dst++;` en
@@ -838,7 +849,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
-  - binnen 8CCB8 het menublok vanaf 0x800A6548;
+  - binnen 8CCB8 het menublok vanaf 0x800A6548 (lane 116: eerder vanaf 0x800A6510, `Menu_GetScreenImage`; `reports/units.md` §5);
   - `6491C | 6824C`;
   - `func_8002FAA8` (unit 1EE88) hoort waarschijnlijk in 1EEF4.
 - **Overlays:** `0x8017C654` is in geen enkele entry een functiestart; de `.data` van CDSTG is nog niet aan
