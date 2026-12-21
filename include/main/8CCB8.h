@@ -23,43 +23,63 @@ typedef struct {
 
 extern btlEffectArg_t btlEffectArgs[32];
 
-// the handlers of the kinds of party unit 0's command (armFns): kind, its list slot i, the
-// target's group and slot, n tries.
-// RULE-EXCEPTION: R25, no parameter list: Btl_FireArm calls the handlers with those six
-// arguments, Game_UseArm with two (kind, target)
-typedef s32 (*UnkItemFn_800CA690)();
+// The skill handlers (invented names, R7). The ARMs' (armFns, by ARM id: armNames) take the ARM
+// id, its list slot i, the target's group and slot and n shots; the Fast Draws' (fastDrawFns, by
+// kind: fastDrawNames) the kind, the list slot, the target's group and slot.
+// RULE-EXCEPTION: R25, no parameter list: Btl_FireArm calls the ARM handlers with six arguments,
+// Btl_UseFastDraw the Fast Draw handlers with five, Game_UseArm and Game_UseFastDraw both with two
+// (id, target)
+typedef s32 (*armFn_t)();
+typedef s32 (*fastDrawFn_t)();
 
-// the handlers of the items by id (fastDrawFns): id, arg2, the target's group and slot.
-// RULE-EXCEPTION: R25, no parameter list: Btl_UseFastDraw calls them with five arguments,
-// Game_UseFastDraw with two (id, target)
-typedef s32 (*UnkItemFn_800CA6C4)();
+// an enemy skill handler (enemySkillFns, by enemySkillNames id) or a Guardian handler
+// (guardianFns, by rune index): unit acts with id on the unit of group and slot (invented names,
+// R7)
+typedef s32 (*skillFn_t)( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 
-// the handlers of enemySkillFns and guardianFns, by id: unit acts with id on the unit of group and
-// slot (placeholder name, R7)
-typedef s32 (*UnkUnitFn_800CA72C)( btlUnit_t *unit, s32 id, s32 group, s32 slot );
+// an effect handler of the kinds from 100 (Btl_RunUpperEffects), as 7762C's btlEffectFns below 100
+// (invented name, R7)
+typedef void (*btlEffectFn_t)( btlCtx_t *ctx, btlEffect_t *rec );
 
-// the handlers of the effect records by kind (Btl_RunUpperEffects), as 7762C's btlEffectFns below 100
-typedef void (*UnkEffectFn_800A1F24)( btlCtx_t *ctx, btlEffect_t *rec );
+// The menu screens of the screen stack (Menu_EnterScreen, by screenStack entry; invented names,
+// R7, only where the screen's functions say what it is: UT0.OVR's card screens and editors, 966F8's
+// name entry, 97C70's shops and ARM upgrade, the "Magic Map" (33EE8's Game_UseMagicMap))
+#define MSCREEN_CARD_FILES      1       // Card_OpenFileScreen (UT0.OVR)
+#define MSCREEN_NAME            2       // the name entry (966F8)
+#define MSCREEN_SHOP_BUY        3       // Menu_ShopBuyInput (97C70)
+#define MSCREEN_SHOP_SELL       4       // Menu_ShopSellInput (97C70)
+#define MSCREEN_ICON_EDITOR     5       // Menu_OpenIconEditor (UT0.OVR)
+#define MSCREEN_WINDOW_EDITOR   6       // Menu_OpenWindowEditor (UT0.OVR)
+#define MSCREEN_ARM_UPGRADE     7       // Menu_ArmUpgradeInput (97C70)
+#define MSCREEN_CARD_SAVE       9       // Card_OpenSaveScreen (UT0.OVR)
+#define MSCREEN_MAGIC_MAP       12      // opened by Game_UseMagicMap (9EC7C's func_800AF89C)
 
-// .data
-extern s8               armLuckBonus[8];      // added to a chance, by unit 0's stats[STAT_LUCK]
-extern UnkItemFn_800CA690 armFns[8];  // by kind (Btl_FireArm)
-extern s8               fastDrawLuckBonus[8];      // the same, by unit 1's stats[STAT_LUCK]
-extern s16              trumpCardPowers[6];      // Btl_FastDrawHitSonicBuster's amount for id 15, by trumpCardLevel
-extern UnkItemFn_800CA6C4 fastDrawFns[16]; // by id (Btl_UseFastDraw)
-extern u8               pickpocketItems[16];     // the entry ids Btl_SkillPickpocket can steal
-extern s16              gasCloudStates[8];      // the bits Btl_SkillGasCloud tries (7 used)
-extern s16              shriekStates[4];      // the bits Btl_SkillShriek tries
-extern UnkUnitFn_800CA72C enemySkillFns[41]; // by command id (Btl_UseEnemySkill)
-extern UnkUnitFn_800CA72C guardianFns[21]; // by command id mod 21 (Btl_SummonGuardian)
-extern s32              elementBurstFrames[8];      // per bit of Btl_StartElementBurst's bits
-extern UnkEffectFn_800A1F24 btlUpperEffectFns[11]; // kinds 100..110, this unit's
-extern UnkEffectFn_800A1F24 btlOverlayEffectFns[82]; // kinds 1500.., the battle overlays' (0x8017C000)
+// .data (still asm)
+extern s8               armLuckBonus[8];        // added to an ARM's chance, by Rudy's luck
+                                                // (STAT_LUCK, "WORST" .. "BEST": -20 .. 20)
+extern armFn_t          armFns[8];              // by ARM id (Btl_FireArm)
+extern s8               fastDrawLuckBonus[8];   // the same for a Fast Draw, by Jack's luck
+extern s16              trumpCardPowers[6];     // the power of "Trump Card" by trumpCardLevel
+                                                // (1000 for Jack's hp below a tenth)
+extern fastDrawFn_t     fastDrawFns[16];        // by Fast Draw kind (Btl_UseFastDraw)
+extern u8               pickpocketItems[16];    // the items "Pickpocket!" can take
+extern s16              gasCloudStates[8];      // the states "Gas Cloud!" tries (7 used)
+extern s16              shriekStates[4];        // the states "Shriek!" tries
+// by enemy skill id (Btl_UseEnemySkill; the 214 entries of enemySkillNames, 0x358 bytes: the asm
+// labels D_800CA7D0 and D_800CA968 inside it are rsin's and rcos's offset bases, not objects)
+extern skillFn_t        enemySkillFns[214];
+extern skillFn_t        guardianFns[RUNE_COUNT];  // by rune index (Btl_SummonGuardian)
+extern s32              elementBurstFrames[8];  // the model frame by element bit
+                                                // (Btl_StartElementBurst)
+extern btlEffectFn_t    btlUpperEffectFns[11];  // kinds 100..110, this unit's
+extern btlEffectFn_t    btlOverlayEffectFns[82];  // kinds 1500.., the battle overlays'
+                                                  // (0x8017C000)
 extern RECT             D_800CAC6C[3];      // the rects of the panels D_80114DF0 (Menu_InitScreens)
 
 // .sdata
-extern s16              trumpCardLevel;
-extern s16              slashRaveHits;         // Btl_RollSlashRaveHit's count, up to 10
+extern s16              trumpCardLevel;     // 0..4 by Jack's hp (Btl_SetTrumpCardLevel)
+extern s16              slashRaveHits;      // the hits of "Slash Rave" (Btl_RollSlashRaveHit),
+                                            // up to 10
 extern RECT             D_800D28DC;         // the rects of Menu_InitScreens
 extern RECT             D_800D28E4;
 extern RECT             D_800D28EC;
@@ -71,31 +91,31 @@ extern RECT             D_800D2914;
 extern RECT             D_800D291C;
 extern RECT             D_800D2924;
 
-// the battle overlays' effect handler tables, one per hundred kinds from 200 (Btl_RunUpperEffects): each
-// at a fixed address in the overlay that holds those kinds (config/symbols.main.txt)
-extern UnkEffectFn_800A1F24 D_8017DE40[100];
-extern UnkEffectFn_800A1F24 D_8017CA88[100];
-extern UnkEffectFn_800A1F24 D_8017FCAC[100];
-extern UnkEffectFn_800A1F24 D_8017F974[100];
-extern UnkEffectFn_800A1F24 D_8017F6EC[100];
-extern UnkEffectFn_800A1F24 D_8017D708[100];
-extern UnkEffectFn_800A1F24 D_80181474[100];
-extern UnkEffectFn_800A1F24 D_80180538[100];
-extern UnkEffectFn_800A1F24 D_80180B60[100];
-extern UnkEffectFn_800A1F24 D_80180B10[100];
-extern UnkEffectFn_800A1F24 D_8017DCE0[100];
-extern UnkEffectFn_800A1F24 D_80182440[100];
-extern UnkEffectFn_800A1F24 D_80180CCC[100];
+// the battle overlays' effect handler tables, one per hundred kinds from 200 (Btl_RunUpperEffects):
+// each at a fixed address in the overlay that holds those kinds (config/symbols.main.txt)
+extern btlEffectFn_t D_8017DE40[100];
+extern btlEffectFn_t D_8017CA88[100];
+extern btlEffectFn_t D_8017FCAC[100];
+extern btlEffectFn_t D_8017F974[100];
+extern btlEffectFn_t D_8017F6EC[100];
+extern btlEffectFn_t D_8017D708[100];
+extern btlEffectFn_t D_80181474[100];
+extern btlEffectFn_t D_80180538[100];
+extern btlEffectFn_t D_80180B60[100];
+extern btlEffectFn_t D_80180B10[100];
+extern btlEffectFn_t D_8017DCE0[100];
+extern btlEffectFn_t D_80182440[100];
+extern btlEffectFn_t D_80180CCC[100];
 
-// .bss commons the menu block sets up (owners open; UT0.OVR's Card_DrawFileScreen draws them)
+// .bss commons the menu screens set up (owners open; UT0.OVR's Card_DrawFileScreen draws them)
 extern POLY_G4          D_8011FAA8[2];      // a colour square, per frame
 extern lineF5_t         D_80113630[2][2];   // outlines, per frame
 
 // .bss
-extern s32              screenArgs[5];      // the menu stack's second argument per level (the
-                                            // menu ids are 11D28's screenStack); a byte
+extern s32              screenArgs[5];      // the screen stack's second argument per level (the
+                                            // screen ids are screenStack, 11D28.h); a byte
 
-// Main's view of the UT0.OVR menu functions the menu stack runs (the prototypes of
+// Main's view of the UT0.OVR menu functions the screen stack runs (the prototypes of
 // include/ut0/ut0.h, which declares them for the overlay's own units)
 void Card_DrawFileScreen( u_long *ot, s32 buf );
 void Card_OpenFileScreen( void );
@@ -114,10 +134,10 @@ void Menu_WindowEditorFrame( s32 pad );
 void Menu_CloseIconEditor( void );
 void Menu_CloseWindowEditor( void );
 
-// the menu block from Menu_InitScreens: its panels and the file and card of the load and save menus,
-// which UT0.OVR uses as well (.sbss/.bss commons, owners open; Menu_InitScreens reaches
+// the panels of the menu screens (Menu_InitScreens) and the file and card of the load and save
+// screens, which UT0.OVR uses as well (.sbss/.bss commons, owners open; Menu_InitScreens reaches
 // saveSlot and saveCard through $gp, so the unit that holds it defines them)
-extern s16              saveSlot;           // the file of the menus (ut0's 5A48)
+extern s16              saveSlot;           // the file of the screens (ut0's 5A48)
 extern s16              saveCard;           // and the card
 extern menuPanel_t       D_800DFE48;
 extern menuPanel_t       D_800DFE60;
@@ -138,45 +158,55 @@ extern menuPanel_t       D_8012F2A8;
 //
 // 8CCB8.c
 //
+/* ARMs */
 // RULE-EXCEPTION: R25, Btl_GetArmBulletsLeft (u16) has no declaration: 6C9EC's func_8007E340
 // returns its result without masking it, as an undeclared (int) call
 u16  Btl_UseArmBullet( btlCtx_t *ctx );            // returns the count left
-s32  Btl_RollArmShot( btlCtx_t *ctx, btlUnit_t *target, s32 i );
-// the handlers listed by armFns, by kind (Btl_FireArm)
+void func_8009D950( void );                         // empty
+void func_8009D958( void );                         // empty
+s32  Btl_ArmChance( btlCtx_t *ctx, s32 range, s32 chance );
+s32  Btl_RollArmShot( btlCtx_t *ctx, btlUnit_t *target, s32 i );   // -1: a miss
+// armFns handlers (Btl_FireArm)
 s32  Btl_ArmHit( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n );
 s32  Btl_ArmHitRocket( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n );
-s32  Btl_ArmChance( btlCtx_t *ctx, s32 range, s32 chance );
-s32  Game_UseArm( void );         // the armFns handler of the menu's kind
+s32  Game_UseArm( void );                           // no value (falls off the end)
 s32  Btl_FireArm( btlCtx_t *ctx, s32 slot, s32 n );
+
+/* Fast Draws */
 fastDrawDef_t *Btl_GetFastDrawDef( s32 id );
-s32  Game_IsFastDrawUsable( s32 id );       // flag 0x1 (in battle) or 0x2 of id's fastDrawDefs record
+s32  Game_IsFastDrawUsable( s32 id );   // flag 0x1 (D_800D2C50 bit 30) or 0x2 of the record
 s32  Game_GetFastDrawTarget( s32 id );
-s32  Btl_GetFastDrawClass( s32 id );       // the first byte of id's fastDrawDefs record
-                                    // (Btl_GetFastDrawDef)
-s32  func_8009E090( s32 id );
+s32  Btl_GetFastDrawClass( s32 id );    // the first byte of id's fastDrawDefs record
+s32  func_8009E090( s32 id );           // the unk_8 of id's record
 s32  Btl_CanPayFastDraw( s32 i );
-void Btl_SetTrumpCardLevel( btlCtx_t *ctx, s32 arg1 );          // arg1: Btl_FastDrawTrickster passes 0, unread
-s32  Btl_RollSlashRaveHit( btlCtx_t *ctx, s32 tries );
-// the handlers listed by fastDrawFns, by id (Btl_UseFastDraw)
-s32  Btl_FastDrawHitPsychoCrack( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
-s32  Btl_FastDrawHitSonicBuster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
-s32  Btl_FastDrawHitHealBlade( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
-s32  Btl_FastDrawHitSoulBreaker( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
-s32  Btl_FastDrawHitShadowBind( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
-s32  Btl_FastDrawHitDivideShot( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
-s32  Btl_FastDrawHitSlashRave( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
-s32  Game_UseFastDraw( void );         // the fastDrawFns handler of the menu's id
 s32  Btl_PayFastDraw( btlUnit_t *unit, s32 i );
+void func_8009E154( void );                         // empty
+void func_8009E15C( void );                         // empty
 s32  Btl_FastDrawChance( btlCtx_t *ctx, s32 range, s32 chance );
 s32  Btl_FastDrawDamage( btlCtx_t *ctx, btlUnit_t *target, s32 percent );
 s32  Btl_FastDrawFullDamage( btlCtx_t *ctx, btlUnit_t *target, s32 percent );
-s32  Btl_UseFastDraw( btlCtx_t *ctx );            // the last handler's result
+void Btl_SetTrumpCardLevel( btlCtx_t *ctx, s32 arg1 );  // arg1: Btl_FastDrawTrickster passes 0,
+                                                        // unread
+s32  Btl_RollSlashRaveHit( btlCtx_t *ctx, s32 tries );
+// fastDrawFns handlers (Btl_UseFastDraw)
+s32  Btl_FastDrawHitPsychoCrack( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
+s32  Btl_FastDrawHitSonicBuster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
+s32  Btl_FastDrawHitHealBlade( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
+s32  Btl_FastDrawHitTrickster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
+s32  Btl_FastDrawHitDivideShot( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
+s32  Btl_FastDrawHitSoulBreaker( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
+s32  Btl_FastDrawHitShadowBind( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
+s32  Btl_FastDrawHitSlashRave( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot );
+s32  Game_UseFastDraw( void );                      // no value (falls off the end)
+s32  Btl_UseFastDraw( btlCtx_t *ctx );              // the last handler's result
+
+/* Enemy skills */
 enemySkillDef_t *Btl_GetEnemySkillDef( s32 id );
-s32  func_8009EED4( s32 id );       // flag 0x1 of id's record
-s32  Btl_IsEnemySkillSpell( s32 id );       // flag 0x2 of id's record (Btl_GetEnemySkillDef)
-s32  Btl_GetEnemySkillTarget( s32 id );       // bits 2..6 of id's record: the target kinds
-// the handlers listed by enemySkillFns, by id: unit acts on the unit of group and slot
+s32  func_8009EED4( s32 id );           // flag 0x1 of id's record
+s32  Btl_IsEnemySkillSpell( s32 id );   // flag 0x2 of id's record
+s32  Btl_GetEnemySkillTarget( s32 id ); // bits 2..6 of id's record: the target kinds
 s32  Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit );
+// enemySkillFns handlers (Btl_UseEnemySkill)
 s32  Btl_SkillHit( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillHitNoDefence( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillMaxHpHit( btlUnit_t *unit, s32 id, s32 group, s32 slot );
@@ -188,10 +218,11 @@ s32  Btl_SkillConfusion( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillPoison( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillSilence( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillFlash( btlUnit_t *unit, s32 id, s32 group, s32 slot );
-s32  func_8009F62C( btlUnit_t *unit, s32 id, s32 group, s32 slot );
+s32  func_8009F62C( btlUnit_t *unit, s32 id, s32 group, s32 slot );    // in no table
 s32  Btl_SkillNone( void );
-s32  Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillPowerSurge( void );
+s32  Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot );
+s32  Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillGuard( btlUnit_t *unit );
 s32  Btl_SkillGellaEater( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillBearHug( btlUnit_t *unit, s32 id, s32 group, s32 slot );
@@ -213,67 +244,87 @@ s32  Btl_SkillYashaIchimonji( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillFatalBlow( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillPhatimasMiracle( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillFreezingZone( btlUnit_t *unit, s32 id, s32 group, s32 slot );
-s32  Btl_UseEnemySkill( btlCtx_t *ctx );            // the last handler's result
-guardianDef_t *Btl_GetGuardianDef( s32 id );
 s32  Btl_SkillShriek( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillUnbalanceZone( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillBustis( btlUnit_t *unit, s32 id, s32 group, s32 slot );
+s32  Btl_UseEnemySkill( btlCtx_t *ctx );            // the last handler's result
+
+/* Guardians */
+guardianDef_t *Btl_GetGuardianDef( s32 id );
 s32  Btl_GuardianSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit );
+// guardianFns handlers (Btl_SummonGuardian)
 s32  Btl_GuardianAttack( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_GuardianDeathRune( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_GuardianCastleRune( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_GuardianLifeRune( btlUnit_t *unit, s32 id, s32 group, s32 slot );
-s32  Btl_SummonGuardian( btlCtx_t *ctx );            // the last handler's result
+s32  Btl_GuardianLoveRune( btlUnit_t *unit, s32 id, s32 group, s32 slot );
+s32  Btl_SummonGuardian( btlCtx_t *ctx );           // the last handler's result
+
+/* Effects from kind 100: entries, helpers and the runner */
 s32  Btl_GetEntryObj( btlEffectEntry_t *entry, btlModel_t **model,
-                    btlAnimObj_t **obj );       // 1: the entry is a model, 0: an obj
+                      btlAnimObj_t **obj );         // 1: the entry is a model, 0: an obj
+void Btl_StartEntryAnim( btlEffectEntry_t *entry, btlAnimObj_t *obj, s32 arg2, s32 arg3 );
+void Btl_FreeEffectObjs( btlEffect_t *effect );
 btlMove_t *Btl_CircleMoveXZ( btlMove_t *move, s32 angle, s32 r );
 btlMove_t *Btl_CircleMoveXY( btlMove_t *move, s32 angle, s32 r );
 s32  Btl_AngleToPoint( s32 x0, s32 y0, s32 x1, s32 y1 );
 s32  Btl_Bezier( s32 p0, s32 p1, s32 p2, s32 t );
-void Btl_FreeEffectObjs( btlEffect_t *effect );
-// arg2 is no u8: the callers pass it untruncated (lh of an s16 in Btl_EffectSpiral and Btl_EffectRing,
-// lbu + 1 in the battle overlays), where a u8 parameter gives an andi/lbu. guess: s32; an s16
-// gives the same bytes at every call and in the body, which stores it as a byte
+// arg2 is no u8: the callers pass it untruncated (lh of an s16 in Btl_EffectSpiral and
+// Btl_EffectRing, lbu + 1 in the battle overlays), where a u8 parameter gives an andi/lbu. guess:
+// s32; an s16 gives the same bytes at every call and in the body, which stores it as a byte
 void Btl_StartPlainEffect( btlCtx_t *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 time );
 void func_800A1C3C( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit );
 s32  Btl_StartUpperEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries );
-void Btl_StartEntryAnim( btlEffectEntry_t *entry, btlAnimObj_t *obj, s32 arg2, s32 arg3 );
-s32  Btl_RunUpperEffects( btlCtx_t *ctx );             // the btlEffectList records' handlers; no value
+s32  Btl_RunUpperEffects( btlCtx_t *ctx );          // no value (falls off the end)
+
+/* Effects from kind 100: their starters */
 s32  Btl_StartBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
-                    s32 arg5, s32 arg6 );
+                     s32 arg5, s32 arg6 );
 s32  Btl_StartFadingBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
-                    s32 arg5 );
+                           s32 arg5 );
 s32  Btl_StartModelBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n );
+s32  Btl_StartScatteredBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
+                              s32 arg5, s32 arg6 );
 void func_800A287C( btlCtx_t *ctx, btlUnit_t *unit );
 void func_800A28E0( btlCtx_t *ctx, btlUnit_t *unit );
 void func_800A2968( btlCtx_t *ctx, btlUnit_t *unit );
 s32  func_800A29F4( btlCtx_t *ctx, btlUnit_t *unit );
-s32  Btl_StartSpiral( btlCtx_t *ctx, btlUnit_t *unit, s32 id );                 // id: not read (func_800846F4 passes the command's entry)
-void func_800A2D5C( btlCtx_t *ctx, btlUnit_t *unit );
-s32  Btl_StartElementBurst( btlCtx_t *ctx, btlUnit_t *unit, u8 bits );
 s32  Btl_StartRing( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3 );
 void func_800A2BBC( btlCtx_t *ctx, btlUnit_t *unit );
 void func_800A2C08( btlCtx_t *ctx, btlUnit_t *unit );
+void func_800A2C54( void );                         // empty
+s32  Btl_StartSpiral( btlCtx_t *ctx, btlUnit_t *unit, s32 id );    // id: not read
+                                                    // (func_800846F4 passes the command's entry)
+void func_800A2D5C( btlCtx_t *ctx, btlUnit_t *unit );
+s32  Btl_StartElementBurst( btlCtx_t *ctx, btlUnit_t *unit, u8 bits );
 void func_800A2E04( btlCtx_t *ctx, btlUnit_t *unit );
-s32  Btl_StartAbsorbEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_800A2E80( btlCtx_t *ctx, btlUnit_t *unit );
+s32  Btl_StartAbsorbEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  Btl_StartReflectEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  Btl_StartAwakenEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  func_800A32A4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  Btl_StartDummyDollEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_800A34B0( btlCtx_t *ctx, btlUnit_t *unit );
-void Btl_EffectPlain( btlCtx_t *ctx, btlEffect_t *rec );
 s32  Btl_StartFadeOut( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+
+/* Effects from kind 100: the handlers (btlUpperEffectFns, kinds 100..110) */
+void Btl_EffectPlain( btlCtx_t *ctx, btlEffect_t *rec );
 void Btl_ScatterEntry( btlEffectEntry_t *entry, VECTOR pos, s32 far, s32 spread );
-// the handlers of btlUpperEffectFns after Btl_EffectPlain, kinds 101..110
 void Btl_EffectBurst( btlCtx_t *ctx, btlEffect_t *rec );
 void Btl_EffectModelBurst( btlCtx_t *ctx, btlEffect_t *rec );
 void Btl_EffectSpiral( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectRing( btlCtx_t *ctx, btlEffect_t *rec );
+s32  Btl_EffectAbsorb( btlCtx_t *ctx, btlEffect_t *rec );          // no value (falls off the end)
 void Btl_EffectAwaken( btlCtx_t *ctx, btlEffect_t *rec );
 void Btl_EffectReflect( btlCtx_t *ctx, btlEffect_t *rec );
+s32  Btl_EffectDummyDoll( btlCtx_t *ctx, btlEffect_t *rec );       // no value (falls off the end)
+void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec );
+s32  Btl_EffectFadeOut( btlCtx_t *ctx, btlEffect_t *rec );         // no value (falls off the end)
+
+/* Menu screens */
 void *Menu_GetScreenImage( s32 i );
 void Menu_InitScreens( void );
-void Menu_EnterScreen( s16 arg0, u8 arg1, u8 arg2 );
+void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 );   // id: MSCREEN_*
 void Menu_LeaveScreen( void );
 s32  Menu_ScreenInput( s32 pad );
 void Menu_DrawScreen( u_long **ot, s32 buf );

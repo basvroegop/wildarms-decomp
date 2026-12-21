@@ -318,7 +318,8 @@ typedef struct {
 // btlEffectFns on each record in use (Btl_ListEffects: step not 0)
 typedef struct {
     s16                     step;       /* the handler's step; 0 free */
-    s16                     kind;       /* the btlEffectFns handler, below 100 */
+    s16                     kind;       /* the handler: btlEffectFns below 100, from 100 8CCB8's
+                                           Btl_RunUpperEffects */
     s16                     count;      /* entries used */
     s16                     timer;      /* 7762C sets 60, 7EDCC 0x7D00, func_80090054 1 */
     btlEffectEntry_t        entries[16];

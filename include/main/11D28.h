@@ -50,8 +50,10 @@ extern s16              cullWin1Left;       // window 1: left
 extern s16              cullWin1Right;      // right
 extern s16              cullWin1Top;        // top
 extern s16              cullWin1Bottom;     // bottom
-extern s16              screenDepth;         // indexes screenStack
-extern s32              screenStack[];       // 13: the geometry offset is not shaken
+extern s16              screenDepth;        // the menu screens open, indexes screenStack (8CCB8)
+extern s32              screenStack[];      // the menu screen ids (MSCREEN_*) by depth, from 1
+                                            // (Menu_EnterScreen); 13: the geometry offset is not
+                                            // shaken
 extern s16              projDist;           // GTE projection distance (Fld_SetViewSize: 0x200, the
                                             // large layout 0x80; Gfx_SetScreenOffset)
 

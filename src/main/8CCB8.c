@@ -1,4 +1,6 @@
-// 8CCB8.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 8CCB8.c -- the hits of the battle skills (Rudy's ARMs, Jack's Fast Draws, the enemies' skills,
+// the Guardians), the battle effects from kind 100 and the menu screen stack (placeholder unit
+// name, R7; boundaries and a map in reports/units.md)
 
 #include "common.h"
 #include "main/main.h"
@@ -30,7 +32,9 @@ static CVECTOR D_800D2B20;  // a colour, r = g = b (Btl_EffectRing, func_800A5AC
 // R36: declared, unused; nothing reads or writes these 4 bytes, and EU's .sbss has the same gap
 // between the colour and the flag (gp + 0x9E4, make eucheck's counterparts of the users)
 static s32     D_800D2B24;
-static s16     D_800D2B28;  // set while Menu_LeaveScreen enters the menu below again
+static s16     screenReenter;  // set while Menu_LeaveScreen enters the screen below again
+
+/* ===== ARMs: Rudy's guns (armDefs; armFns by armNames) ===== */
 
 /*
 ================
@@ -85,7 +89,8 @@ void func_8009D958( void )
 ================
 Btl_ArmChance
 
-Btl_Chance with chance raised by armLuckBonus of party unit 0's stats[STAT_LUCK]
+Btl_Chance for an ARM (invented name, R7): chance raised by armLuckBonus of Rudy's luck
+(party unit 0's stats[STAT_LUCK])
 ================
 */
 s32 Btl_ArmChance( btlCtx_t *ctx, s32 range, s32 chance )
@@ -97,9 +102,9 @@ s32 Btl_ArmChance( btlCtx_t *ctx, s32 range, s32 chance )
 ================
 Btl_RollArmShot
 
-One try of list slot i for party unit 0: by the chance of Game_GetArmHit( i ) in 100 (always for
-force 1 or 4), Game_GetArmAttack( i ) * 10 plus 15 a level (unk_1C + 1), three times that for
-force 4, at most 0x7FFF; -1 when the try fails
+One shot of the ARM in list slot i for Rudy (party unit 0; invented name, R7): by the chance of
+Game_GetArmHit( i ) in 100 (always under force 1 or 4), Game_GetArmAttack( i ) * 10 plus 15 a
+level (level + 1), three times that under force 4, at most 0x7FFF; -1 when the shot misses
 ================
 */
 s32 Btl_RollArmShot( btlCtx_t *ctx, btlUnit_t *target, s32 i )
@@ -127,8 +132,9 @@ s32 Btl_RollArmShot( btlCtx_t *ctx, btlUnit_t *target, s32 i )
 ================
 Btl_ArmHit
 
-The target's hitAmount: n tries of Btl_RollArmShot on list slot i, less the target's stats[STAT_DEFENCE] (at
-least 0); a failed try is kept, -1 with nothing done
+The armFns handler of every ARM but "Rocket L." (invented name, R7): the target's hitAmount is
+the sum of n shots (Btl_RollArmShot) of list slot i less the target's stats[STAT_DEFENCE] (at
+least 0); a miss is stored on the way, -1 when every shot misses
 ================
 */
 s32 Btl_ArmHit( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n )
@@ -165,8 +171,9 @@ s32 Btl_ArmHit( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n )
 ================
 Btl_ArmHitRocket
 
-The target's hitAmount: n tries of Btl_RollArmShot on list slot i, each less the target's stats[STAT_DEFENCE]
-and divided by 6; a failed try is kept, -1 with nothing done
+The armFns handler of "Rocket L." (ARM 2; invented name, R7): the target's hitAmount is the sum
+of n shots (Btl_RollArmShot), each less the target's stats[STAT_DEFENCE] and divided by 6; a miss
+is stored on the way, -1 when nothing hits
 ================
 */
 s32 Btl_ArmHitRocket( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n )
@@ -199,8 +206,10 @@ s32 Btl_ArmHitRocket( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n
 ================
 Game_UseArm
 
-Runs the armFns handler of kind menuState->unk_E[0] on the character in party slot
-menuState->unk_4, or on -1 when the kind's target field has bit 3 (func_8009D888)
+Uses ARM menuState->unk_E[0] from the menu (invented name, R7; the ARM counterpart of 33EE8's
+Game_CastSpell, which nothing calls): runs its armFns handler on the character in party slot
+menuState->unk_4, or on -1 when the ARM's target field has bit 3 (func_8009D888). The handler
+gets two of its six arguments
 ================
 */
 // R36: falls off the end, as retail
@@ -224,10 +233,11 @@ s32 Game_UseArm( void )
 ================
 Btl_FireArm
 
-Runs the armFns handler of the kind of party unit 0's command on its targets: the unit of
-slot, or with slot -1 the command's slot; slot -1 there means every unit of the group, and group
--1 every unit of every group in use (target: the slot in effect). Returns the last handler's
-result
+Fires Rudy's ARM (invented name, R7; the ARM counterpart of 33EE8's Btl_CastSpell): runs the
+armFns handler of the ARM id of party unit 0's command on its targets: the unit of slot, or with
+slot -1 the command's slot; slot -1 there means every unit of the group, and group -1 every unit
+of every group in use (target: the slot in effect). n is the number of shots (7762C's armCmds
+drivers). Returns the last handler's result
 ================
 */
 s32 Btl_FireArm( btlCtx_t *ctx, s32 slot, s32 n )
@@ -248,13 +258,13 @@ s32 Btl_FireArm( btlCtx_t *ctx, s32 slot, s32 n )
     i = cmd->unk_2;
     group = cmd->targetGroup;
     target = ( slot == -1 ) ? cmd->targetSlot : slot;
-    if ( group == 4 ) {
+    if ( group == GROUP_PARTY ) {
         if ( target == -1 ) {
             for ( g = 0; g < partySize; g++ ) {
-                result = armFns[kind]( ctx, kind, i, 4, ctx->groups.group[group].ids[g], n );
+                result = armFns[kind]( ctx, kind, i, GROUP_PARTY, ctx->groups.group[group].ids[g], n );
             }
         } else {
-            result = armFns[kind]( ctx, kind, i, 4, target, n );
+            result = armFns[kind]( ctx, kind, i, GROUP_PARTY, target, n );
         }
     } else if ( group == -1 ) {
         for ( g = 0; g < ctx->groups.count; g++ ) {
@@ -275,6 +285,8 @@ s32 Btl_FireArm( btlCtx_t *ctx, s32 slot, s32 n )
     return result;
 }
 
+/* ===== Fast Draws: Jack's techniques (fastDrawDefs; fastDrawFns by fastDrawNames) ===== */
+
 /*
 ================
 Btl_GetFastDrawDef
@@ -291,7 +303,8 @@ fastDrawDef_t *Btl_GetFastDrawDef( s32 id )
 ================
 Game_IsFastDrawUsable
 
-Flag 0x1 or 0x2 of id's fastDrawDefs record, by D_800D2C50 bit 30
+Flag 0x1 (D_800D2C50 bit 30 set) or 0x2 of id's fastDrawDefs record (invented name, R7: the
+Fast Draw counterpart of 33EE8's Game_IsSpellUsable; 6C9EC picks one of the three)
 ================
 */
 s32 Game_IsFastDrawUsable( s32 id )
@@ -305,7 +318,8 @@ s32 Game_IsFastDrawUsable( s32 id )
 ================
 Game_GetFastDrawTarget
 
-The 5-bit target field of id's fastDrawDefs record
+The 5-bit target field of id's fastDrawDefs record (invented name, R7: the Fast Draw counterpart
+of Game_GetSpellTarget)
 ================
 */
 s32 Game_GetFastDrawTarget( s32 id )
@@ -317,7 +331,8 @@ s32 Game_GetFastDrawTarget( s32 id )
 ================
 Btl_GetFastDrawClass
 
-The chance class (unk_0) of id's fastDrawDefs record
+The chance class (unk_0, 0..4) of id's fastDrawDefs record (5BA18's Btl_RollFastDraw;
+invented name, R7)
 ================
 */
 s32 Btl_GetFastDrawClass( s32 id )
@@ -390,7 +405,8 @@ void func_8009E15C( void )
 ================
 Btl_FastDrawChance
 
-Btl_Chance with chance raised by fastDrawLuckBonus of party unit 1's stats[STAT_LUCK]
+Btl_Chance for a Fast Draw (invented name, R7): chance raised by fastDrawLuckBonus of Jack's luck
+(party unit 1's stats[STAT_LUCK])
 ================
 */
 s32 Btl_FastDrawChance( btlCtx_t *ctx, s32 range, s32 chance )
@@ -402,7 +418,8 @@ s32 Btl_FastDrawChance( btlCtx_t *ctx, s32 range, s32 chance )
 ================
 Btl_FastDrawDamage
 
-percent of twice party unit 1's stats[STAT_ATTACK] less target's stats[STAT_DEFENCE], 0 when that is negative
+A Fast Draw's damage (invented name, R7): percent of twice Jack's (party unit 1's)
+stats[STAT_ATTACK] less the target's stats[STAT_DEFENCE], 0 when that is negative
 ================
 */
 s32 Btl_FastDrawDamage( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
@@ -419,7 +436,8 @@ s32 Btl_FastDrawDamage( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
 ================
 Btl_FastDrawFullDamage
 
-percent of twice party unit 1's stats[STAT_ATTACK]
+A Fast Draw's damage past the defence (invented name, R7): percent of twice Jack's (party unit
+1's) stats[STAT_ATTACK]
 ================
 */
 s32 Btl_FastDrawFullDamage( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
@@ -431,8 +449,9 @@ s32 Btl_FastDrawFullDamage( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
 ================
 Btl_FastDrawHitPsychoCrack
 
-At id's fastDrawDefs chance, sets the target's state bit 4 with the record's count; the
-target's hitAmount is Btl_FastDrawDamage on the record's amount
+The fastDrawFns handler of "Psycho Crack" (invented name, R7): at the record's chance (unless
+the target resists) sets the target's UST_CONFUSION with the record's unk_6 as its timer; the
+target's hitAmount is Btl_FastDrawDamage on the record's power
 ================
 */
 s32 Btl_FastDrawHitPsychoCrack( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -452,8 +471,9 @@ s32 Btl_FastDrawHitPsychoCrack( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
 ================
 Btl_SetTrumpCardLevel
 
-trumpCardLevel: party unit 1's unk_C as a share of its unk_10, 0 below a tenth, then 1..4 at 40, 70
-and 99 percent. arg1 is never read (its only caller, Btl_FastDrawTrickster, passes 0)
+trumpCardLevel (invented name, R7): Jack's (party unit 1's) hp as a share of its maxHp, 0
+below a tenth, then 1..4 at 40, 70 and 99 percent. Run by 7762C's Btl_FastDrawTrickster for
+flag 0x20 ("Trump Card" only). arg1 is never read (its only caller passes 0)
 ================
 */
 void Btl_SetTrumpCardLevel( btlCtx_t *ctx, s32 arg1 )
@@ -477,9 +497,11 @@ void Btl_SetTrumpCardLevel( btlCtx_t *ctx, s32 arg1 )
 ================
 Btl_FastDrawHitSonicBuster
 
-At id's fastDrawDefs chance, the target's hitAmount is Btl_FastDrawDamage on the record's amount: for id
-6 its unk_6 unless the target is the one of D_800D3050 and D_800D303C, for id 15 the
-trumpCardPowers entry of trumpCardLevel; -1 otherwise
+The fastDrawFns handler of "Sonic Buster", "Meteor Dive", "Blast Charge", "Guilty Blade",
+"Magnum Fang", "Phazer Zapp", "Cosmic Nova" and "Trump Card" (invented name, R7): at the
+record's chance the target's hitAmount is Btl_FastDrawDamage on the record's power; for
+FASTDRAW_BLAST_CHARGE its unk_6 unless the target is the one D_800D3050/D_800D303C kept, for
+FASTDRAW_TRUMP_CARD the trumpCardPowers entry of trumpCardLevel; -1 otherwise
 ================
 */
 s32 Btl_FastDrawHitSonicBuster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -490,10 +512,10 @@ s32 Btl_FastDrawHitSonicBuster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
 
     if ( Btl_Chance( 100, entry->chance ) ) {
         switch ( id ) {
-        case 15:
+        case FASTDRAW_TRUMP_CARD:
             amount = trumpCardPowers[trumpCardLevel];
             break;
-        case 6:
+        case FASTDRAW_BLAST_CHARGE:
             if ( D_800D3050 != group || D_800D303C != slot ) {
                 amount = entry->unk_6;
                 break;
@@ -513,8 +535,9 @@ s32 Btl_FastDrawHitSonicBuster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
 ================
 Btl_FastDrawHitHealBlade
 
-Raises a target above 0 by id's fastDrawDefs percentage of its unk_10 (up to it) and shows the
-gain
+The fastDrawFns handler of "Heal Blade" (invented name, R7): clears the target's states of
+mask 8 and raises a living target's hp by the record's power in percent of its maxHp (up to
+it), and shows the gain
 ================
 */
 s32 Btl_FastDrawHitHealBlade( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -546,10 +569,11 @@ s32 Btl_FastDrawHitHealBlade( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
 ================
 Btl_FastDrawHitTrickster
 
-An item handler: target's hitAmount is Btl_FastDrawDamage of id's fastDrawDefs amount. Before that,
-once per target (unit flag 0x4000), with the chance unk_80[3] of its unk_8 the party gets one
-of entry unk_80[2] (Game_ChangeItem, when there is room): message 13; else message 0x3F (the
-chance or the room failed) or 0x44 (taken before, or no chance)
+The fastDrawFns handler of "Trickster" (invented name, R7): steals the monster's item. Once per
+target (unit flag 0x4000), with the chance def->unk_80[3] the party gets one of item
+def->unk_80[2] (Game_ChangeItem, when there is room): message BTL_MSG_ITEM; else message 0x3F
+(the chance or the room failed) or 0x44 (taken before, or nothing to take). The target's
+hitAmount is Btl_FastDrawDamage on the record's power
 ================
 */
 s32 Btl_FastDrawHitTrickster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -576,8 +600,9 @@ s32 Btl_FastDrawHitTrickster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
 ================
 Btl_FastDrawHitDivideShot
 
-The target's hitAmount: half its unk_C (at least 1) at id's fastDrawDefs chance, unless its
-unk_8 has flag 0x8000; -1 otherwise
+The fastDrawFns handler of "Divide Shot" (invented name, R7): the target's hitAmount is half its
+hp (at least 1) at the record's chance (Btl_FastDrawChance), unless its def->unk_88 has flag
+0x8000; -1 otherwise
 ================
 */
 s32 Btl_FastDrawHitDivideShot( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -601,8 +626,9 @@ s32 Btl_FastDrawHitDivideShot( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 s
 ================
 Btl_FastDrawHitSoulBreaker
 
-At id's fastDrawDefs chance, sets the target's state bit 9 (its hitAmount its unk_C), unless its
-unk_8 has flag 0x8000 or it has bit 0xB of abilities or state bit 0x1E; -1 otherwise
+The fastDrawFns handler of "Soul Breaker" and "Void" (invented name, R7): at the record's chance
+(Btl_FastDrawChance) sets the target's UST_DOWN (its hitAmount its hp), unless its def->unk_88
+has flag 0x8000, it has ABIL_NO_FATAL or UST_SOUL_GUARD; -1 otherwise
 ================
 */
 s32 Btl_FastDrawHitSoulBreaker( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -611,7 +637,7 @@ s32 Btl_FastDrawHitSoulBreaker( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
     fastDrawDef_t   *entry = &fastDrawDefs[id];
 
     if ( !( target->def->unk_88 & 0x8000 ) && Btl_FastDrawChance( ctx, 100, entry->chance )
-         && !Btl_TestBit( target->abilities, 0xB ) && !Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) ) {
+         && !Btl_TestBit( target->abilities, ABIL_NO_FATAL ) && !Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) ) {
         Btl_SetBit( target, target->stateBits, UST_DOWN );
         target->hitAmount = target->hp;
     } else {
@@ -624,8 +650,10 @@ s32 Btl_FastDrawHitSoulBreaker( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
 ================
 Btl_FastDrawHitShadowBind
 
-Clears the target's state bit 3 (its hitAmount then Btl_FastDrawFullDamage on id's amount), or sets it
-at id's fastDrawDefs chance with a count of 0 or the record's unk_6; -1 otherwise
+The fastDrawFns handler of "Shadow Bind" (invented name, R7): clears the target's UST_NULLIFY
+(its hitAmount then Btl_FastDrawFullDamage on the record's power), or sets it at the record's
+chance with a timer of 0 or the record's unk_6; -1 otherwise, and for a target whose def->unk_88
+has flag 0x8000
 ================
 */
 s32 Btl_FastDrawHitShadowBind( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -654,8 +682,9 @@ s32 Btl_FastDrawHitShadowBind( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 s
 ================
 Btl_RollSlashRaveHit
 
-The chance of fastDrawDefs[7]: unk_7 on the first try (which resets the count), then unk_8 for up
-to ten more; counts the hits
+One more hit of "Slash Rave" (invented name, R7; 7762C's Btl_FastDrawTrickster asks for flag
+0x10): the first try (tries 0) resets slashRaveHits and hits at the record's chance, the later
+ones at its unk_8 (Btl_FastDrawChance) up to ten hits; counts the hits
 ================
 */
 s32 Btl_RollSlashRaveHit( btlCtx_t *ctx, s32 tries )
@@ -664,12 +693,12 @@ s32 Btl_RollSlashRaveHit( btlCtx_t *ctx, s32 tries )
 
     if ( tries == 0 ) {
         slashRaveHits = 0;
-        if ( Btl_Chance( 100, fastDrawDefs[7].chance ) ) {
+        if ( Btl_Chance( 100, fastDrawDefs[FASTDRAW_SLASH_RAVE].chance ) ) {
             slashRaveHits++;
             result = 1;
         }
     } else if ( slashRaveHits < 10 ) {
-        if ( Btl_FastDrawChance( ctx, 100, fastDrawDefs[7].unk_8 ) ) {
+        if ( Btl_FastDrawChance( ctx, 100, fastDrawDefs[FASTDRAW_SLASH_RAVE].unk_8 ) ) {
             slashRaveHits++;
             result = 1;
         }
@@ -681,8 +710,8 @@ s32 Btl_RollSlashRaveHit( btlCtx_t *ctx, s32 tries )
 ================
 Btl_FastDrawHitSlashRave
 
-The target's hitAmount: Btl_FastDrawDamage on id's fastDrawDefs amount times the count of
-Btl_RollSlashRaveHit, or -1 with no hits
+The fastDrawFns handler of "Slash Rave" (invented name, R7): the target's hitAmount is
+Btl_FastDrawDamage on the record's power times slashRaveHits, or -1 with no hits
 ================
 */
 s32 Btl_FastDrawHitSlashRave( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -702,8 +731,10 @@ s32 Btl_FastDrawHitSlashRave( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
 ================
 Game_UseFastDraw
 
-Runs the fastDrawFns handler of id menuState->unk_E[1] on the character in party slot
-menuState->unk_4, or on -1 when the id's target field has bit 3 (Game_GetFastDrawTarget)
+Uses Fast Draw menuState->unk_E[1] from the menu (invented name, R7; the counterpart of 33EE8's
+Game_CastSpell, which nothing calls): runs its fastDrawFns handler on the character in party slot
+menuState->unk_4, or on -1 when its target field has bit 3 (Game_GetFastDrawTarget). The
+handler gets two of its five arguments
 ================
 */
 // R36: falls off the end, as retail
@@ -727,9 +758,10 @@ s32 Game_UseFastDraw( void )
 ================
 Btl_UseFastDraw
 
-Runs the fastDrawFns handler of the item id (its low four bits) of party unit 1's command on its
-targets: the unit of the command's group and slot, every party member (slot -1 of group 4),
-every unit of the groups in use (group -1) or of the group (slot -1); then updates every unit
+Uses Jack's Fast Draw (invented name, R7; the counterpart of 33EE8's Btl_CastSpell): runs the
+fastDrawFns handler of the kind (low four bits) of party unit 1's command on its targets: the
+unit of the command's group and slot, every party member (slot -1 of GROUP_PARTY), every unit
+of the groups in use (group -1) or of the group (slot -1); then updates every unit
 (func_8007FA2C) and pays for the list slot (Btl_PayFastDraw). Returns the last handler's result
 ================
 */
@@ -753,13 +785,13 @@ s32 Btl_UseFastDraw( btlCtx_t *ctx )
     i = cmd->unk_2;
     group = cmd->targetGroup;
     slot = cmd->targetSlot;
-    if ( group == 4 ) {
+    if ( group == GROUP_PARTY ) {
         if ( slot == -1 ) {
             for ( g = 0; g < partySize; g++ ) {
-                result = fastDrawFns[id]( ctx, id, i, 4, ctx->groups.group[group].ids[g] );
+                result = fastDrawFns[id]( ctx, id, i, GROUP_PARTY, ctx->groups.group[group].ids[g] );
             }
         } else {
-            result = fastDrawFns[id]( ctx, id, i, 4, slot );
+            result = fastDrawFns[id]( ctx, id, i, GROUP_PARTY, slot );
         }
     } else if ( group == -1 ) {
         for ( g = 0; g < ctx->groups.count; g++ ) {
@@ -782,6 +814,8 @@ s32 Btl_UseFastDraw( btlCtx_t *ctx )
     return result;
 }
 
+/* ===== Enemy skills (enemySkillDefs; enemySkillFns by enemySkillNames) ===== */
+
 /*
 ================
 Btl_GetEnemySkillDef
@@ -797,6 +831,8 @@ enemySkillDef_t *Btl_GetEnemySkillDef( s32 id )
 /*
 ================
 func_8009EED4
+
+Flag 0x1 of id's enemySkillDefs record
 ================
 */
 s32 func_8009EED4( s32 id )
@@ -807,6 +843,10 @@ s32 func_8009EED4( s32 id )
 /*
 ================
 Btl_IsEnemySkillSpell
+
+Flag 0x2 of id's enemySkillDefs record (invented name, R7): the skill is a spell, which 858BC
+gives command kind 0xFE and has the unit pay for (Btl_CanPaySpell); 0xFD otherwise. The ids
+of the spells come first in enemySkillNames ("Shield", "Revive", "Heal", ..)
 ================
 */
 s32 Btl_IsEnemySkillSpell( s32 id )
@@ -817,6 +857,9 @@ s32 Btl_IsEnemySkillSpell( s32 id )
 /*
 ================
 Btl_GetEnemySkillTarget
+
+The 5-bit target field of id's enemySkillDefs record (invented name, R7; 858BC's
+func_8009856C reads it as Game_GetSpellTarget for the spells)
 ================
 */
 s32 Btl_GetEnemySkillTarget( s32 id )
@@ -828,9 +871,10 @@ s32 Btl_GetEnemySkillTarget( s32 id )
 ================
 Btl_SkillSetState
 
-At id's enemySkillDefs chance, sets state bit of the unit of group and slot (bit 9 not on one with
-state bit 0x1E or bit 0xB of abilities), with its count and side effects for bits 3, 4 and 8;
-returns whether the bit is set
+Sets state bit of the unit of group and slot at id's enemySkillDefs chance (unk_5) unless it
+resists (invented name, R7): never UST_DOWN on one with UST_SOUL_GUARD or ABIL_NO_FATAL; with
+a timer and side effects for UST_NULLIFY, UST_CONFUSION and UST_SLEEP. Returns whether the bit
+is set
 ================
 */
 s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
@@ -839,20 +883,20 @@ s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
     btlCtx_t            *ctx = btlCtx;
     btlUnit_t           *target = &ctx->groups.group[group].unit[slot];
 
-    if ( bit == 9
-         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->abilities, 0xB ) ) ) {
+    if ( bit == UST_DOWN
+         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->abilities, ABIL_NO_FATAL ) ) ) {
         return 0;
     }
     if ( Btl_Chance( 100, entry->unk_5 ) && !Btl_ResistsState( target, bit ) ) {
         Btl_SetBit( target, target->stateBits, bit );
         switch ( bit ) {
-        case 3:
+        case UST_NULLIFY:
             target->stateTimers[UST_NULLIFY] = -6;
             Btl_ClearCmds( 0, group, slot );
             Btl_CancelForce( 0, group, slot );
             Btl_ClearBit( target, target->stateBits, 0x2B );
             break;
-        case 4:
+        case UST_CONFUSION:
             target->stateTimers[UST_CONFUSION] = -4;
             if ( Btl_TestBit( target->stateBits, UST_NULLIFY ) || Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
                 Btl_ClearCmds( 0, group, slot );
@@ -863,7 +907,7 @@ s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
             }
             Btl_CancelForce( 0, group, slot );
             break;
-        case 8:
+        case UST_SLEEP:
             target->stateTimers[UST_SLEEP] = -3;
             Btl_ClearCmds( 0, group, slot );
             Btl_CancelForce( 0, group, slot );
@@ -879,8 +923,9 @@ s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
 ================
 Btl_SkillHit
 
-The target's hitAmount: id's enemySkillDefs percentage of Btl_Vary on twice unit's stats[STAT_ATTACK] less
-the target's stats[STAT_DEFENCE]
+The physical enemy skill ("Brutal Attack!", "Powerful Blow!", .. 39 entries of enemySkillFns;
+invented name, R7): the target's hitAmount is id's enemySkillDefs percentage (unk_0) of
+Btl_Vary on twice unit's stats[STAT_ATTACK] less the target's stats[STAT_DEFENCE]
 ================
 */
 s32 Btl_SkillHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -896,7 +941,8 @@ s32 Btl_SkillHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillHitNoDefence
 
-The target's hitAmount: id's enemySkillDefs percentage of Btl_Vary on twice unit's stats[STAT_ATTACK]
+The enemySkillFns handler of "Zero Armor Attack!" (invented name, R7): Btl_SkillHit without the
+target's stats[STAT_DEFENCE]
 ================
 */
 s32 Btl_SkillHitNoDefence( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -912,7 +958,8 @@ s32 Btl_SkillHitNoDefence( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillMaxHpHit
 
-The target's hitAmount: Btl_Vary on id's enemySkillDefs percentage of the target's unk_10
+The enemySkillFns handler of "Oxygen Destroyer!" and "Rotten Breath!" (invented name, R7): the
+target's hitAmount is Btl_Vary on id's enemySkillDefs percentage of the target's maxHp
 ================
 */
 s32 Btl_SkillMaxHpHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -927,8 +974,9 @@ s32 Btl_SkillMaxHpHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillMagicHit
 
-The target's hitAmount: Btl_Vary on unit's stats[STAT_SORCERY] times id's enemySkillDefs value, less the
-target's stats[STAT_RESISTANCE]
+The magic enemy skill ("Fire Breath!", "Blizzard Breath!", .. 62 entries of enemySkillFns;
+invented name, R7): the target's hitAmount is Btl_Vary on unit's stats[STAT_SORCERY] times id's
+enemySkillDefs value, less the target's stats[STAT_RESISTANCE]
 ================
 */
 s32 Btl_SkillMagicHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -942,19 +990,21 @@ s32 Btl_SkillMagicHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_SkillDisease
+
+The enemySkillFns handler of "Disease!" and "Disease Breath!" (invented name, R7)
 ================
 */
 s32 Btl_SkillDisease( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    return Btl_SkillSetState( unit, id, group, slot, 1 );
+    return Btl_SkillSetState( unit, id, group, slot, UST_DISEASE );
 }
 
 /*
 ================
 Btl_SkillGravityGas
 
-With state bit 0xE set, lowers the target's value of that bit by id's enemySkillDefs amount (to
--100 at most) and shows the change
+The enemySkillFns handler of "Gravity Gas!" (invented name, R7): with UST_QUICK set, lowers the
+target's value of it by id's enemySkillDefs amount (to -100 at most) and shows the change
 ================
 */
 s32 Btl_SkillGravityGas( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -965,7 +1015,7 @@ s32 Btl_SkillGravityGas( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     // for the result, slot and group trade $s1/$s2 against retail
     s32                 n;
 
-    n = Btl_SkillSetState( unit, id, group, slot, 0xE );
+    n = Btl_SkillSetState( unit, id, group, slot, UST_QUICK );
     if ( n ) {
         target = &ctx->groups.group[group].unit[slot];
         n = target->stateValues[UST_QUICK];
@@ -981,51 +1031,62 @@ s32 Btl_SkillGravityGas( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_SkillParalysis
+
+The enemySkillFns handler of "Paralysis!", "Stun Cloud!", "Evil Eye!" and "Paralysis Thorn!"
+(invented name, R7)
 ================
 */
 s32 Btl_SkillParalysis( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    return Btl_SkillSetState( unit, id, group, slot, 3 );
+    return Btl_SkillSetState( unit, id, group, slot, UST_NULLIFY );
 }
 
 /*
 ================
 Btl_SkillConfusion
+
+The enemySkillFns handler of "Confusion!", "Mycelium!" and "Charm!" (invented name, R7)
 ================
 */
 s32 Btl_SkillConfusion( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    return Btl_SkillSetState( unit, id, group, slot, 4 );
+    return Btl_SkillSetState( unit, id, group, slot, UST_CONFUSION );
 }
 
 /*
 ================
 Btl_SkillPoison
+
+The enemySkillFns handler of "Poison!" and "Poison Breath!" (invented name, R7)
 ================
 */
 s32 Btl_SkillPoison( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    return Btl_SkillSetState( unit, id, group, slot, 0 );
+    return Btl_SkillSetState( unit, id, group, slot, UST_POISON );
 }
 
 /*
 ================
 Btl_SkillSilence
+
+The enemySkillFns handler of "Silence!" (invented name, R7)
 ================
 */
 s32 Btl_SkillSilence( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    return Btl_SkillSetState( unit, id, group, slot, 2 );
+    return Btl_SkillSetState( unit, id, group, slot, UST_SILENCE );
 }
 
 /*
 ================
 Btl_SkillFlash
+
+The enemySkillFns handler of "Flash!" (invented name, R7): UST_FLASH, with message 0x45
 ================
 */
 s32 Btl_SkillFlash( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    if ( Btl_SkillSetState( unit, id, group, slot, 7 ) ) {
+    if ( Btl_SkillSetState( unit, id, group, slot, UST_FLASH ) ) {
         func_8007D660( 0x45, group, slot, 0, 0, 0 );
     }
     return 1;
@@ -1034,18 +1095,21 @@ s32 Btl_SkillFlash( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 func_8009F62C
+
+UST_BAD_OMEN by Btl_SkillSetState; no entry of enemySkillFns names it
 ================
 */
 s32 func_8009F62C( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    return Btl_SkillSetState( unit, id, group, slot, 6 );
+    return Btl_SkillSetState( unit, id, group, slot, UST_BAD_OMEN );
 }
 
 /*
 ================
 Btl_SkillNone
 
-Returns 1
+The enemySkillFns handler of the "Unregistered." skills and "Come and get me!" (invented name,
+R7): does nothing
 ================
 */
 s32 Btl_SkillNone( void )
@@ -1057,7 +1121,7 @@ s32 Btl_SkillNone( void )
 ================
 Btl_SkillPowerSurge
 
-Returns 1
+The enemySkillFns handler of "<name>'s magic power surges!" (invented name, R7): does nothing
 ================
 */
 s32 Btl_SkillPowerSurge( void )
@@ -1069,8 +1133,8 @@ s32 Btl_SkillPowerSurge( void )
 ================
 Btl_SkillBodyPowerSteal
 
-unit takes id's enemySkillDefs percentage of the target's unk_10 into its unk_C, up to its
-unk_10, and shows the gain
+The enemySkillFns handler of "Body Power Steal!" (invented name, R7): unit takes id's
+enemySkillDefs percentage of the target's maxHp into its hp, up to its maxHp, and shows the gain
 ================
 */
 s32 Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1099,10 +1163,11 @@ s32 Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillPickpocket
 
-Steals for unit: collects the inventory slots whose entry is one of the 16 kinds of
-pickpocketItems and has a count left after the items the party's later commands (from ctx->orderPos
-on) will use up; unless unit already holds one (unk_10C), takes one at random into unk_10B
-(unk_10C 100) and message 0x41, else message 0x3F; then Btl_SkillHit
+The enemySkillFns handler of "Pickpocket!" (invented name, R7): collects the inventory slots
+whose item is one of the 16 of pickpocketItems and has a count left after the items the party's
+later commands (from ctx->orderPos on) will use up; unless unit already holds one (unk_10C),
+takes one at random into unk_10B (unk_10C 100: it drops it again) and message 0x41, else
+message 0x3F; then Btl_SkillHit
 ================
 */
 s32 Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1129,7 +1194,7 @@ s32 Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         for ( k = ctx->orderPos + 1; k < ctx->orderLen; k++ ) {
             g = ctx->order[k] >> 8;
             s = ctx->order[k] & 0xFF;
-            if ( g != 4 ) {
+            if ( g != GROUP_PARTY ) {
                 continue;
             }
             rec = Game_GetItemDef( entry );
@@ -1171,7 +1236,8 @@ s32 Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillGuard
 
-Sets state bit 0x22 of unit, with a zero count
+The enemySkillFns handler of "Guard!" (invented name, R7): sets state bit 0x22 of unit, with a
+zero timer
 ================
 */
 s32 Btl_SkillGuard( btlUnit_t *unit )
@@ -1185,8 +1251,9 @@ s32 Btl_SkillGuard( btlUnit_t *unit )
 ================
 Btl_SkillGellaEater
 
-Takes half the damage of Btl_SkillHit from the money (gameState.gella), as much as there
-is, to unit's unk_1D4; the target's hitAmount is halved
+The enemySkillFns handler of "Gella Eater!" (invented name, R7): takes half the damage of
+Btl_SkillHit from the money (gameState.gella), as much as there is, to unit's unk_1D4 (the
+battle gives it back, 74684); the target's hitAmount is halved
 ================
 */
 s32 Btl_SkillGellaEater( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1211,11 +1278,14 @@ s32 Btl_SkillGellaEater( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_SkillBearHug
+
+The enemySkillFns handler of "Bear Hug!" (invented name, R7): UST_NULLIFY, then
+Btl_SkillHitNoDefence
 ================
 */
 s32 Btl_SkillBearHug( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    Btl_SkillSetState( unit, id, group, slot, 3 );
+    Btl_SkillSetState( unit, id, group, slot, UST_NULLIFY );
     return Btl_SkillHitNoDefence( unit, id, group, slot );
 }
 
@@ -1223,7 +1293,8 @@ s32 Btl_SkillBearHug( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillDangerousObject
 
-The target's hitAmount: its unk_C less its last digit (at least 1), or less 1 below 10
+The enemySkillFns handler of "Dangerous Object 666!" (invented name, R7): the target's hitAmount
+is its hp less its last digit (at least 1), or less 1 below 10
 
 R36: falls off the end, like retail
 ================
@@ -1253,8 +1324,8 @@ s32 Btl_SkillDangerousObject( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillMindDamage
 
-Lowers the target's unk_14 by id's enemySkillDefs percentage of unit's stats[STAT_ATTACK] (to 0 at most) and
-shows the change
+The enemySkillFns handler of "Mind Damage!" (invented name, R7): lowers the target's mp by id's
+enemySkillDefs percentage of unit's stats[STAT_ATTACK] (to 0 at most) and shows the change
 ================
 */
 s32 Btl_SkillMindDamage( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1276,11 +1347,14 @@ s32 Btl_SkillMindDamage( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_SkillInfraSonic
+
+The enemySkillFns handler of "Infra Sonic!", "Maelstrom!" and "Direct Voice!" (invented name,
+R7): UST_CONFUSION, then Btl_SkillMagicHit
 ================
 */
 s32 Btl_SkillInfraSonic( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    Btl_SkillSetState( unit, id, group, slot, 4 );
+    Btl_SkillSetState( unit, id, group, slot, UST_CONFUSION );
     return Btl_SkillMagicHit( unit, id, group, slot );
 }
 
@@ -1288,7 +1362,8 @@ s32 Btl_SkillInfraSonic( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillGasCloud
 
-Btl_SkillSetState with each bit of gasCloudStates, at one chance in eight
+The enemySkillFns handler of "Gas Cloud!" (invented name, R7): Btl_SkillSetState with each state
+of gasCloudStates, at one chance in eight
 
 R36: falls off the end, like retail
 ================
@@ -1307,24 +1382,30 @@ s32 Btl_SkillGasCloud( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_SkillEmStunner
+
+The enemySkillFns handler of "EM Stunner!", "Blaster Howling!", "Hermes Toris Megistos!" and
+"Capture Web!" (invented name, R7): UST_NULLIFY, then Btl_SkillMagicHit
 ================
 */
 s32 Btl_SkillEmStunner( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    Btl_SkillSetState( unit, id, group, slot, 3 );
+    Btl_SkillSetState( unit, id, group, slot, UST_NULLIFY );
     return Btl_SkillMagicHit( unit, id, group, slot );
 }
 
 /*
 ================
 Btl_SkillInvade
+
+The enemySkillFns handler of "Invade!" (invented name, R7): UST_DOWN; the target's hitAmount is its
+hp, or -1
 ================
 */
 s32 Btl_SkillInvade( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
-    if ( Btl_SkillSetState( unit, id, group, slot, 9 ) ) {
+    if ( Btl_SkillSetState( unit, id, group, slot, UST_DOWN ) ) {
         target->hitAmount = target->hp;
     } else {
         target->hitAmount = -1;
@@ -1335,11 +1416,14 @@ s32 Btl_SkillInvade( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_SkillFlashBomb
+
+The enemySkillFns handler of "Flash Bomb!" (invented name, R7): UST_FLASH (message 0x45), then
+Btl_SkillMagicHit
 ================
 */
 s32 Btl_SkillFlashBomb( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    if ( Btl_SkillSetState( unit, id, group, slot, 7 ) ) {
+    if ( Btl_SkillSetState( unit, id, group, slot, UST_FLASH ) ) {
         func_8007D660( 0x45, group, slot, 0, 0, 0 );
     }
     return Btl_SkillMagicHit( unit, id, group, slot );
@@ -1348,6 +1432,9 @@ s32 Btl_SkillFlashBomb( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_SkillBladeBreath
+
+The enemySkillFns handler of "High Frequency Blade Breath!" and "Storm Blade!" (invented name,
+R7): UST_DOWN (the target's hitAmount its hp), else Btl_SkillMagicHit
 ================
 */
 s32 Btl_SkillBladeBreath( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1355,7 +1442,7 @@ s32 Btl_SkillBladeBreath( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlCtx_t            *ctx = btlCtx;
     btlUnit_t           *target;
 
-    if ( Btl_SkillSetState( unit, id, group, slot, 9 ) ) {
+    if ( Btl_SkillSetState( unit, id, group, slot, UST_DOWN ) ) {
         target = &ctx->groups.group[group].unit[slot];
         target->hitAmount = target->hp;
     } else {
@@ -1367,6 +1454,9 @@ s32 Btl_SkillBladeBreath( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_SkillFlyingSaucer
+
+The enemySkillFns handler of "Flying Saucer!" (invented name, R7): UST_DOWN (the target's
+hitAmount its hp), else Btl_SkillHit
 ================
 */
 s32 Btl_SkillFlyingSaucer( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1374,7 +1464,7 @@ s32 Btl_SkillFlyingSaucer( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlCtx_t            *ctx = btlCtx;
     btlUnit_t           *target;
 
-    if ( Btl_SkillSetState( unit, id, group, slot, 9 ) ) {
+    if ( Btl_SkillSetState( unit, id, group, slot, UST_DOWN ) ) {
         target = &ctx->groups.group[group].unit[slot];
         target->hitAmount = target->hp;
     } else {
@@ -1386,34 +1476,42 @@ s32 Btl_SkillFlyingSaucer( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_SkillForgetfulPollen
+
+The enemySkillFns handler of "Forgetful Pollen!" (invented name, R7): UST_AMNESIA, then
+Btl_SkillHit
 ================
 */
 s32 Btl_SkillForgetfulPollen( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    Btl_SkillSetState( unit, id, group, slot, 5 );
+    Btl_SkillSetState( unit, id, group, slot, UST_AMNESIA );
     return Btl_SkillHit( unit, id, group, slot );
 }
 
 /*
 ================
 Btl_SkillUncertainTheory
+
+The enemySkillFns handler of "Uncertain Theory!" and "Human experimentation!" (invented name,
+R7): every ailment of UST_POISON .. UST_FLASH but UST_AMNESIA, then Btl_SkillMagicHit
 ================
 */
 s32 Btl_SkillUncertainTheory( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    Btl_SkillSetState( unit, id, group, slot, 3 );
-    Btl_SkillSetState( unit, id, group, slot, 4 );
-    Btl_SkillSetState( unit, id, group, slot, 2 );
-    Btl_SkillSetState( unit, id, group, slot, 1 );
-    Btl_SkillSetState( unit, id, group, slot, 7 );
-    Btl_SkillSetState( unit, id, group, slot, 0 );
-    Btl_SkillSetState( unit, id, group, slot, 6 );
+    Btl_SkillSetState( unit, id, group, slot, UST_NULLIFY );
+    Btl_SkillSetState( unit, id, group, slot, UST_CONFUSION );
+    Btl_SkillSetState( unit, id, group, slot, UST_SILENCE );
+    Btl_SkillSetState( unit, id, group, slot, UST_DISEASE );
+    Btl_SkillSetState( unit, id, group, slot, UST_FLASH );
+    Btl_SkillSetState( unit, id, group, slot, UST_POISON );
+    Btl_SkillSetState( unit, id, group, slot, UST_BAD_OMEN );
     return Btl_SkillMagicHit( unit, id, group, slot );
 }
 
 /*
 ================
 Btl_SkillDontForgetMe
+
+The enemySkillFns handler of "Don't forget me!" and "I will never forget you!" (invented name, R7)
 
 BUG: target is never set: retail stores through whatever the caller left in $s0 (the
 function never computes the unit of group and slot, as Btl_SkillMaxHpHit does)
@@ -1431,6 +1529,8 @@ s32 Btl_SkillDontForgetMe( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_SkillGuiltyBlade
+
+The enemySkillFns handler of "Guilty Blade!" (invented name, R7): Btl_SkillHit
 ================
 */
 s32 Btl_SkillGuiltyBlade( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1441,31 +1541,40 @@ s32 Btl_SkillGuiltyBlade( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_SkillKajinEisatsu
+
+The enemySkillFns handler of "Higi Kajin-Eisatsu!" and "Cold Sleep!" (invented name, R7):
+UST_SLEEP, then Btl_SkillMagicHit
 ================
 */
 s32 Btl_SkillKajinEisatsu( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    Btl_SkillSetState( unit, id, group, slot, 8 );
+    Btl_SkillSetState( unit, id, group, slot, UST_SLEEP );
     return Btl_SkillMagicHit( unit, id, group, slot );
 }
 
 /*
 ================
 Btl_SkillYashaIchimonji
+
+The enemySkillFns handler of "Kinjite Yasha-Ichimonji!" (invented name, R7): UST_NULLIFY,
+UST_POISON, UST_DISEASE and UST_CONFUSION, then Btl_SkillHit
 ================
 */
 s32 Btl_SkillYashaIchimonji( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
-    Btl_SkillSetState( unit, id, group, slot, 3 );
-    Btl_SkillSetState( unit, id, group, slot, 0 );
-    Btl_SkillSetState( unit, id, group, slot, 1 );
-    Btl_SkillSetState( unit, id, group, slot, 4 );
+    Btl_SkillSetState( unit, id, group, slot, UST_NULLIFY );
+    Btl_SkillSetState( unit, id, group, slot, UST_POISON );
+    Btl_SkillSetState( unit, id, group, slot, UST_DISEASE );
+    Btl_SkillSetState( unit, id, group, slot, UST_CONFUSION );
     return Btl_SkillHit( unit, id, group, slot );
 }
 
 /*
 ================
 Btl_SkillFatalBlow
+
+The enemySkillFns handler of "Fatal Blow!", "Zero count execution!" and "Death Wing!" (invented
+name, R7): UST_DOWN (the target's hitAmount its hp), else Btl_SkillHit
 ================
 */
 s32 Btl_SkillFatalBlow( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1473,7 +1582,7 @@ s32 Btl_SkillFatalBlow( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlCtx_t            *ctx = btlCtx;
     btlUnit_t           *target;
 
-    if ( Btl_SkillSetState( unit, id, group, slot, 9 ) ) {
+    if ( Btl_SkillSetState( unit, id, group, slot, UST_DOWN ) ) {
         target = &ctx->groups.group[group].unit[slot];
         target->hitAmount = target->hp;
     } else {
@@ -1486,8 +1595,8 @@ s32 Btl_SkillFatalBlow( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillPhatimasMiracle
 
-Clears the fixed state bits of the unit of group and slot (Btl_ClearBoosts), starts func_8007D660
-0x35 for it, then Btl_SkillMagicHit
+The enemySkillFns handler of "Phatima's Miracle!" (invented name, R7): clears the boosts of the
+unit of group and slot (Btl_ClearBoosts), message 0x35 for it, then Btl_SkillMagicHit
 ================
 */
 s32 Btl_SkillPhatimasMiracle( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1501,7 +1610,8 @@ s32 Btl_SkillPhatimasMiracle( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillFreezingZone
 
-Sets the context's state bit 1, with a count of -10 and flag 0x20
+The enemySkillFns handler of "Freezing Zone!" (invented name, R7): sets the battle's state bit 1
+with a timer of -10 and flag 0x20 (message 0x36), then Btl_SkillMagicHit
 ================
 */
 s32 Btl_SkillFreezingZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1519,8 +1629,8 @@ s32 Btl_SkillFreezingZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillShriek
 
-Btl_SkillSetState with each bit of shriekStates, at one chance in eight; the target's hitAmount is
-1..9
+The enemySkillFns handler of "Shriek!" and "Als Magna!" (invented name, R7): Btl_SkillSetState
+with each state of shriekStates, at one chance in eight; the target's hitAmount is 1..9
 
 R36: falls off the end, like retail
 ================
@@ -1544,8 +1654,8 @@ s32 Btl_SkillShriek( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillUnbalanceZone
 
-Sets unit's state bit 0xB once (count -5, value raised by id's enemySkillDefs unk_5 to 100), then
-bits 0xC, 0x10 and 0x18 as Btl_SkillBustis does
+The enemySkillFns handler of "Unbalance Zone!" (invented name, R7): sets unit's UST_HYPER once
+(timer -5, value raised by id's enemySkillDefs unk_5 to 100), then the boosts of Btl_SkillBustis
 ================
 */
 s32 Btl_SkillUnbalanceZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1583,8 +1693,9 @@ s32 Btl_SkillUnbalanceZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillBustis
 
-Sets unit's state bits 0xC, 0x10 and 0x18 and raises their values by id's enemySkillDefs unk_5
-(to 10000, 10000 and 100)
+The enemySkillFns handler of "Bustis!" (invented name, R7): sets unit's UST_SHIELD, UST_PROTECT and
+UST_AIR_SCREEN and raises their values by id's enemySkillDefs unk_5 (to 10000, 10000 and 100),
+message 0x3C
 ================
 */
 s32 Btl_SkillBustis( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1614,9 +1725,10 @@ s32 Btl_SkillBustis( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_UseEnemySkill
 
-Runs the enemySkillFns handler of the command's id of the acting unit on its targets: the unit of
-the command's group and slot, every party member in the fight whose unk_C is set (slot -1 of
-group 4), every unit of the groups in use (group -1) or of the group (slot -1); then updates
+Uses the acting unit's enemy skill (invented name, R7; the counterpart of 33EE8's
+Btl_CastSpell): runs the enemySkillFns handler of its command's id on its targets: the unit of
+the command's group and slot, every party member in the fight with hp left (slot -1 of
+GROUP_PARTY), every unit of the groups in use (group -1) or of the group (slot -1); then updates
 every unit (func_8007FA2C). Returns the last handler's result
 ================
 */
@@ -1638,17 +1750,17 @@ s32 Btl_UseEnemySkill( btlCtx_t *ctx )
     id = unit->cmd->action;
     group = unit->cmd->targetGroup;
     slot = unit->cmd->targetSlot;
-    if ( group == 4 ) {
+    if ( group == GROUP_PARTY ) {
         if ( slot == -1 ) {
             for ( g = 0; g < partySize; g++ ) {
                 member = partyList.ids[g];
                 party = &ctx->groups.group[group];
                 if ( ( party->unit + member )->hp != 0 ) {
-                    result = enemySkillFns[id]( unit, id, 4, member );
+                    result = enemySkillFns[id]( unit, id, GROUP_PARTY, member );
                 }
             }
         } else {
-            result = enemySkillFns[id]( unit, id, 4, slot );
+            result = enemySkillFns[id]( unit, id, GROUP_PARTY, slot );
         }
     } else if ( group == -1 ) {
         for ( g = 0; g < ctx->groups.count; g++ ) {
@@ -1670,6 +1782,8 @@ s32 Btl_UseEnemySkill( btlCtx_t *ctx )
     return result;
 }
 
+/* ===== Guardians (guardianDefs; guardianFns by rune) ===== */
+
 /*
 ================
 Btl_GetGuardianDef
@@ -1686,7 +1800,8 @@ guardianDef_t *Btl_GetGuardianDef( s32 id )
 ================
 Btl_GuardianSetState
 
-Btl_SkillSetState by id's guardianDefs chance
+Sets state bit of the unit of group and slot at id's guardianDefs chance, as Btl_SkillSetState
+without its side effects (invented name, R7)
 ================
 */
 s32 Btl_GuardianSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
@@ -1694,8 +1809,8 @@ s32 Btl_GuardianSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit 
     guardianDef_t   *entry = Btl_GetGuardianDef( id );
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
 
-    if ( bit == 9
-         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->abilities, 0xB ) ) ) {
+    if ( bit == UST_DOWN
+         && ( Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) || Btl_TestBit( target->abilities, ABIL_NO_FATAL ) ) ) {
         return 0;
     }
     if ( Btl_Chance( 100, entry->chance ) && !Btl_ResistsState( target, bit ) ) {
@@ -1708,7 +1823,9 @@ s32 Btl_GuardianSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit 
 ================
 Btl_GuardianAttack
 
-The target's hitAmount: Btl_Vary on unit's stats[STAT_SORCERY] times id's guardianDefs value, at most 9999
+The guardianFns handler of every Guardian rune but the "Death", "Castle", "Life" and "Love Rune"
+(invented name, R7): the target's hitAmount is Btl_Vary on unit's stats[STAT_SORCERY] times id's
+guardianDefs power, at most 9999
 ================
 */
 s32 Btl_GuardianAttack( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1727,6 +1844,9 @@ s32 Btl_GuardianAttack( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 /*
 ================
 Btl_GuardianDeathRune
+
+The guardianFns handler of the "Death Rune" (invented name, R7): UST_DOWN by Btl_GuardianSetState
+(the target's hitAmount its hp), unless its def->unk_88 has flag 0x8000; -1 otherwise
 ================
 */
 s32 Btl_GuardianDeathRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1734,7 +1854,7 @@ s32 Btl_GuardianDeathRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
     target->hitAmount = -1;
-    if ( !( target->def->unk_88 & 0x8000 ) && Btl_GuardianSetState( target, id, group, slot, 9 ) ) {
+    if ( !( target->def->unk_88 & 0x8000 ) && Btl_GuardianSetState( target, id, group, slot, UST_DOWN ) ) {
         target->hitAmount = target->hp;
     }
     return 1;
@@ -1744,8 +1864,9 @@ s32 Btl_GuardianDeathRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_GuardianCastleRune
 
-Raises the target's state value 0xC by id's guardianDefs amount (to 999) and shows the change;
-then state bit 0x2E (ids below 21) or 0x2F, with a count of -4, the other cleared
+The guardianFns handler of the "Castle Rune" (invented name, R7): raises the target's UST_SHIELD
+value by id's guardianDefs power (to 999) and shows the change; then state bit 0x2E (the first
+RUNE_COUNT ids) or 0x2F with a timer of -4, the other cleared
 ================
 */
 s32 Btl_GuardianCastleRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1765,7 +1886,7 @@ s32 Btl_GuardianCastleRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     target->stateTimers[0x2E] = 0;
     Btl_ClearBit( target, target->stateBits, 0x2F );
     target->stateTimers[0x2F] = 0;
-    if ( id < 21 ) {
+    if ( id < RUNE_COUNT ) {
         Btl_SetBit( target, target->stateBits, 0x2E );
         target->stateTimers[0x2E] = -4;
     } else {
@@ -1779,8 +1900,9 @@ s32 Btl_GuardianCastleRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_GuardianLifeRune
 
-Heals the target by id's guardianDefs amount times unit's stats[STAT_SORCERY] (nothing with state bit 9,
-which ids from 21 clear first) and sets its state bit 0x1F with a count of -3
+The guardianFns handler of the "Life Rune" (invented name, R7): heals the target by id's
+guardianDefs power times unit's stats[STAT_SORCERY] (nothing under UST_DOWN, which ids from
+RUNE_COUNT on clear first) and sets its UST_LOCK_STATE with a timer of -3
 ================
 */
 s32 Btl_GuardianLifeRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1792,7 +1914,7 @@ s32 Btl_GuardianLifeRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     s32                 old;
 
     Btl_ClearStates( target, 8 );
-    if ( id >= 21 ) {
+    if ( id >= RUNE_COUNT ) {
         Btl_ClearBit( target, target->stateBits, UST_DOWN );
     }
     heal = entry->power * unit->stats[STAT_SORCERY];
@@ -1820,10 +1942,11 @@ s32 Btl_GuardianLifeRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_GuardianLoveRune
 
-Heals the target by id's guardianDefs amount times unit's stats[STAT_SORCERY]; ids from 21 first give every
-unit of the groups in use the share Btl_Vary takes of that amount (at most 9999), and heal
-by their sum over partySize instead. Units whose record has flag 0x10 in unk_87 take state bit
-9 instead. Nothing with state bit 9 or 1
+The guardianFns handler of the "Love Rune" (invented name, R7): heals the target by id's
+guardianDefs power times unit's stats[STAT_SORCERY]; ids from RUNE_COUNT on first hit every unit
+of the groups in use by that amount (at most 9999; UST_DOWN for monsters whose def->unk_87 has
+flag 0x10) and heal by the sum of Btl_Vary over partySize instead. Nothing under UST_DOWN or
+UST_DISEASE
 ================
 */
 s32 Btl_GuardianLoveRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1842,7 +1965,7 @@ s32 Btl_GuardianLoveRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     s32                 old;
 
     entry = Btl_GetGuardianDef( id );
-    if ( id >= 21 ) {
+    if ( id >= RUNE_COUNT ) {
         for ( i = 0, sum = 0; i < ctx->groups.count; i++ ) {
             grp = &ctx->groups.group[ctx->groups.ids[i]];
             for ( j = 0; j < grp->count; j++ ) {
@@ -1861,7 +1984,7 @@ s32 Btl_GuardianLoveRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
             }
         }
     }
-    if ( id < 21 ) {
+    if ( id < RUNE_COUNT ) {
         heal = entry->power * unit->stats[STAT_SORCERY];
     } else {
         heal = sum / partySize;
@@ -1892,10 +2015,10 @@ s32 Btl_GuardianLoveRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SummonGuardian
 
-Runs the guardianFns handler of the acting unit's command id (mod 21) with the id: on every party
-member in the fight (with an unk_C, or any for id 0x25) when id's guardianDefs entry has unk_9 set,
-else on every unit of the groups in use; then updates every unit (func_8007FA2C). Returns the
-last handler's result
+Summons the acting unit's Guardian (invented name, R7): runs the guardianFns handler of its
+command id (mod RUNE_COUNT, the rune index) with the id: on every party member in the fight (with
+hp left, or any for id 0x25) when id's guardianDefs entry has unk_9 set, else on every unit of
+the groups in use; then updates every unit (func_8007FA2C). Returns the last handler's result
 ================
 */
 s32 Btl_SummonGuardian( btlCtx_t *ctx )
@@ -1903,7 +2026,7 @@ s32 Btl_SummonGuardian( btlCtx_t *ctx )
     btlUnit_t           *unit = &ctx->groups.group[ctx->group].unit[ctx->slot];
     btlGroup_t          *grp;
     btlUnit_t           *target;
-    s32                 id = (u8)( unit->cmd->action % 21 );       // as 712B4's func_80084A88
+    s32                 id = (u8)( unit->cmd->action % RUNE_COUNT );       // as 712B4's func_80084A88
     s32                 group;
     s32                 i;
     s32                 j;
@@ -1914,7 +2037,7 @@ s32 Btl_SummonGuardian( btlCtx_t *ctx )
         for ( i = 0; i < partySize; i++ ) {
             target = &ctx->groups.group[GROUP_PARTY].unit[partyList.ids[i]];
             if ( target->hp != 0 || unit->cmd->action == 0x25 ) {
-                result = guardianFns[id]( unit, unit->cmd->action, 4, partyList.ids[i] );
+                result = guardianFns[id]( unit, unit->cmd->action, GROUP_PARTY, partyList.ids[i] );
             }
         }
     } else {
@@ -1930,11 +2053,14 @@ s32 Btl_SummonGuardian( btlCtx_t *ctx )
     return result;
 }
 
+/* ===== Effects from kind 100: entries, helpers and the runner ===== */
+
 /*
 ================
 Btl_GetEntryObj
 
-The btlModels model (flag 0x2) or the btlAnimObjs object an effect entry names
+The btlModels model (flag 0x2) or the btlAnimObjs object an effect entry names (invented name,
+R7); 1 for a model
 ================
 */
 s32 Btl_GetEntryObj( btlEffectEntry_t *entry, btlModel_t **model,
@@ -1958,7 +2084,8 @@ s32 Btl_GetEntryObj( btlEffectEntry_t *entry, btlModel_t **model,
 ================
 Btl_StartEntryAnim
 
-Sets up obj for an effect entry
+Starts the animation of obj for an effect entry: entry arg2, shown arg3, loops by the entry's
+flags (invented name, R7)
 ================
 */
 void Btl_StartEntryAnim( btlEffectEntry_t *entry, btlAnimObj_t *obj, s32 arg2, s32 arg3 )
@@ -1986,7 +2113,7 @@ void Btl_StartEntryAnim( btlEffectEntry_t *entry, btlAnimObj_t *obj, s32 arg2, s
 ================
 Btl_FreeEffectObjs
 
-Frees the btlAnimObjs objects of an effect's entries in use
+Frees the btlAnimObjs objects of an effect's entries in use (invented name, R7)
 ================
 */
 void Btl_FreeEffectObjs( btlEffect_t *effect )
@@ -2036,7 +2163,8 @@ btlMove_t *Btl_CircleMoveXY( btlMove_t *move, s32 angle, s32 r )
 ================
 Btl_AngleToPoint
 
-The angle from (x0, y0) to (x1, y1), by catan (the form of 5BA18's Btl_AngleTo)
+The angle from (x0, y0) to (x1, y1), by catan (the form of 5BA18's Btl_AngleTo; invented name,
+R7). Nothing calls it
 ================
 */
 s32 Btl_AngleToPoint( s32 x0, s32 y0, s32 x1, s32 y1 )
@@ -2063,7 +2191,7 @@ s32 Btl_AngleToPoint( s32 x0, s32 y0, s32 x1, s32 y1 )
 ================
 Btl_Bezier
 
-The quadratic Bezier of p0, p1 and p2 at t (0..512)
+The quadratic Bezier of p0, p1 and p2 at t (0..512; invented name, R7)
 ================
 */
 s32 Btl_Bezier( s32 p0, s32 p1, s32 p2, s32 t )
@@ -2083,7 +2211,8 @@ s32 Btl_Bezier( s32 p0, s32 p1, s32 p2, s32 t )
 ================
 Btl_StartPlainEffect
 
-Starts a one-entry effect of kind 100 at pos, its timer set to time
+Starts a one-entry effect of kind 100 (Btl_EffectPlain) at pos, its timer set to time (invented
+name, R7)
 ================
 */
 void Btl_StartPlainEffect( btlCtx_t *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 time )
@@ -2116,10 +2245,12 @@ void func_800A1C3C( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit )
 ================
 Btl_StartUpperEffect
 
-Starts an effect of kind with the n entries: takes the first free one of the 32 effect records
-(btlEffects), copies the entries in (marked in use, each with its place from Btl_FindFreeObjUp, its
-move starting where it starts) and resets their models or objects (Btl_GetEntryObj); returns the
-record's index, or -1 when none is free or Btl_FindFreeObjUp has no place
+Starts an effect of kind (from 100: btlUpperEffectFns and the battle overlays' tables) with the
+n entries (invented name, R7): takes the first free one of the 32 effect records (btlEffects),
+copies the entries in (marked in use, each with its place from Btl_FindFreeObjUp, its move
+starting where it starts) and resets their models or objects (Btl_GetEntryObj); returns the
+record's index, or -1 when none is free or Btl_FindFreeObjUp has no place. The counterpart of
+7762C's Btl_StartEffect
 ================
 */
 s32 Btl_StartUpperEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries )
@@ -2178,9 +2309,10 @@ s32 Btl_StartUpperEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entr
 ================
 Btl_RunUpperEffects
 
-Runs the handler of each effect record in the list btlEffectList (up to 32, -1 ends) by its kind:
-100..110 this unit's btlUpperEffectFns, from 200 on the battle overlay's table of its hundred, from
-1500 btlOverlayEffectFns; kinds below 100 are 7762C's (Btl_RunEffects)
+Runs the handler of each effect record in the list btlEffectList (up to 32, -1 ends) by its kind
+(invented name, R7): 100..110 this unit's btlUpperEffectFns, from 200 on the battle overlay's
+table of its hundred, from 1500 btlOverlayEffectFns; kinds below 100 are 7762C's
+(Btl_RunEffects)
 ================
 */
 // R36: falls off the end, as retail ($v0 is live at the exit), like 7762C's Btl_RunEffects
@@ -2228,12 +2360,14 @@ s32 Btl_RunUpperEffects( btlCtx_t *ctx )
     }
 }
 
+/* ===== Effects from kind 100: their starters ===== */
+
 /*
 ================
 Btl_StartBurst
 
-Starts count effects of kind 0x65, n entries each at unit (arg5 on every fourth below kind 16,
-arg6 on the rest), four frames apart
+Starts count effects of kind 101 (Btl_EffectBurst), n entries each at unit (arg5 on every fourth
+below kind 16, arg6 on the rest), four frames apart (invented name, R7)
 ================
 */
 s32 Btl_StartBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
@@ -2271,8 +2405,8 @@ s32 Btl_StartBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
 ================
 Btl_StartFadingBurst
 
-Starts count effects of kind 0x65 at unit, the first with n entries and each later one with
-one less, five frames apart
+Starts count effects of kind 101 (Btl_EffectBurst) at unit, the first with n entries and each
+later one with one less, five frames apart (invented name, R7)
 ================
 */
 s32 Btl_StartFadingBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
@@ -2305,7 +2439,8 @@ s32 Btl_StartFadingBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s
 ================
 Btl_StartModelBurst
 
-Starts count effects of kind 0x66, n entries each at unit, five frames apart
+Starts count effects of kind 102 (Btl_EffectModelBurst), n entries each at unit with model frame
+arg2, five frames apart (invented name, R7)
 ================
 */
 s32 Btl_StartModelBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n )
@@ -2336,10 +2471,10 @@ s32 Btl_StartModelBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s3
 ================
 Btl_StartScatteredBurst
 
-Starts count effects of kind 0x65, n entries each, scattered at random around unit's start
-position plus slot 3 of the battle file's first group (by the size of the unit's
+Starts count effects of kind 101 (Btl_EffectBurst), n entries each, scattered at random around
+unit's start position plus slot 3 of the battle file's first group (by the size of the unit's
 func_80071B0C, and up by its func_80071AF4 over 4); entries alternate arg6 and arg5. With one
-started, sound 9 (Snd_Play)
+started, sound 9 (Snd_Play; invented name, R7)
 ================
 */
 s32 Btl_StartScatteredBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
@@ -2453,7 +2588,7 @@ s32 func_800A29F4( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_StartRing
 
-Starts a one-entry effect of kind 0x68 at unit
+Starts a one-entry effect of kind 104 (Btl_EffectRing) at unit (invented name, R7)
 ================
 */
 s32 Btl_StartRing( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 time )
@@ -2513,7 +2648,8 @@ void func_800A2C54( void )
 ================
 Btl_StartSpiral
 
-Starts a one-entry effect of kind 0x67 at unit's top
+Starts a one-entry effect of kind 103 (Btl_EffectSpiral) at unit's top, with sound 0x31 (invented
+name, R7)
 ================
 */
 s32 Btl_StartSpiral( btlCtx_t *ctx, btlUnit_t *unit, s32 id )
@@ -2556,7 +2692,8 @@ void func_800A2D5C( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_StartElementBurst
 
-Btl_StartModelBurst with the elementBurstFrames entry of the lowest bit set in bits
+Btl_StartModelBurst with the elementBurstFrames entry of the lowest element bit set in bits (the
+attackElements of the unit that hit; invented name, R7)
 
 R36: falls off the end, like retail ($v0 stays live at the exit)
 ================
@@ -2615,7 +2752,8 @@ s32 func_800A2E80( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_StartAbsorbEffect
 
-Starts an effect of kind 0x69 with 16 entries at target, the first nearer
+Starts an effect of kind 105 (Btl_EffectAbsorb) with 16 entries at target, the first nearer
+(invented name, R7): 6C9EC's Btl_TryAbsorbMagic (ABIL_ABSORB_MAGIC) and UST_SUCTION
 ================
 */
 s32 Btl_StartAbsorbEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -2644,7 +2782,8 @@ s32 Btl_StartAbsorbEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_StartReflectEffect
 
-Starts a three-entry effect of kind 0x6B at target: its centre, above and below
+Starts a three-entry effect of kind 107 (Btl_EffectReflect) at target: its centre, above and
+below (invented name, R7): 7762C's spells show it once per unit under UST_REFLECT
 ================
 */
 s32 Btl_StartReflectEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -2674,7 +2813,8 @@ s32 Btl_StartReflectEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_StartAwakenEffect
 
-Starts two effects of kind 0x6A: one entry high above, then five
+Starts two effects of kind 106 (Btl_EffectAwaken): one entry high above, then five (invented
+name, R7): the act of 7762C's Btl_SpellCmdAwaken
 
 R36: falls off the end, like retail ($v0 stays live at the exit)
 ================
@@ -2748,7 +2888,9 @@ s32 func_800A32A4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_StartDummyDollEffect
 
-Starts a one-entry effect of kind 0x6C above target, for 12 frames, from unit
+Starts a one-entry effect of kind 108 (Btl_EffectDummyDoll) above target, for 12 frames, from
+unit (invented name, R7): the act of 7762C's Btl_SpellCmdDummyDoll, and 712B4's func_80083078
+each time the doll takes a hit (unit NULL once its UST_DUMMY_DOLL value is used up)
 ================
 */
 s32 Btl_StartDummyDollEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -2787,7 +2929,8 @@ void func_800A34B0( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_StartFadeOut
 
-Starts a one-entry effect of kind 0x6E from unit to target, at ground level
+Starts a one-entry effect of kind 110 (Btl_EffectFadeOut) from unit to target, at ground level
+(invented name, R7): 74684's func_80086880 for a unit whose def->unk_88 has flag 0x8000
 
 R36: falls off the end, like retail ($v0 stays live at the exit)
 ================
@@ -2813,13 +2956,15 @@ s32 Btl_StartFadeOut( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     }
 }
 
+/* ===== Effects from kind 100: the handlers (btlUpperEffectFns) ===== */
+
 /*
 ================
 Btl_EffectPlain
 
-The handler of the effects of kind 100: on its first step it shows each entry in use; then it
-counts the timer down and frees the entries whose objects are done, ending the effect when none
-is left
+The handler of the effects of kind 100 (invented name, R7): on its first step it shows each entry
+in use; then it counts the timer down and frees the entries whose objects are done, ending the
+effect when none is left
 ================
 */
 void Btl_EffectPlain( btlCtx_t *ctx, btlEffect_t *rec )
@@ -2885,8 +3030,8 @@ void Btl_EffectPlain( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_ScatterEntry
 
-Places an entry at pos, moved by a random step of up to 31 << 8 per axis times spread; its
-second point is a further step of 4 (or 0/1 by spread) times that
+Places an entry at pos, moved by a random step of up to 31 << 8 per axis times spread; its second
+point is a further step of 4 (or 0/1 by spread) times that (invented name, R7)
 ================
 */
 void Btl_ScatterEntry( btlEffectEntry_t *entry, VECTOR pos, s32 far, s32 spread )
@@ -3591,11 +3736,10 @@ void Btl_EffectAwaken( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_EffectReflect
 
-The handler of the effects of kind 108: step 1 sets up each entry's model, step 2 shows them
-flat and bright (the third one turned), step 3 turns the second and third ones opposite ways and
-grows them to full height, step 4 (after the timer 60) shrinks the first one back and fades the
-others out, ending the effect when none is left
-
+The handler of the effects of kind 107 (Btl_StartReflectEffect; invented name, R7): step 1 sets
+up each entry's model, step 2 shows them flat and bright (the third one turned), step 3 turns
+the second and third ones opposite ways and grows them to full height, step 4 (after the timer
+60) shrinks the first one back and fades the others out, ending the effect when none is left
 ================
 */
 void Btl_EffectReflect( btlCtx_t *ctx, btlEffect_t *rec )
@@ -4085,12 +4229,14 @@ s32 Btl_EffectFadeOut( btlCtx_t *ctx, btlEffect_t *rec )
     }
 }
 
+/* ===== Menu screens: the screen stack ===== */
+
 /*
 ================
 Menu_GetScreenImage
 
-Entry i of the buffer func_80025208 keeps for -3: a table of the menus' images, LZSS data
-(Sys_LzLoadImage) or raw (LoadImage)
+Entry i of the buffer func_80025208 keeps for -3: a table of the menu screens' images, LZSS data
+(Sys_LzLoadImage) or raw (LoadImage; invented name, R7)
 ================
 */
 void *Menu_GetScreenImage( s32 i )
@@ -4104,9 +4250,9 @@ void *Menu_GetScreenImage( s32 i )
 ================
 Menu_InitScreens
 
-Sets up the menu block: its panels (Menu_AddPanel) and those of 966F8 and 97C70, the file and
-card of the load and save menus, the colour square D_8011FAA8 and the outlines D_80113630 of
-both frames; the menu stack starts empty
+Sets up the menu screens (invented name, R7): their panels (Menu_AddPanel) and those of 966F8 and
+97C70, the file and card of the load and save screens, the colour square D_8011FAA8 and the
+outlines D_80113630 of both frames; the screen stack starts empty
 ================
 */
 void Menu_InitScreens( void )
@@ -4146,7 +4292,7 @@ void Menu_InitScreens( void )
     }
     func_800AEC44();
     screenDepth = 0;
-    D_800D2B28 = 0;
+    screenReenter = 0;
 }
 
 INCLUDE_RODATA("asm/main/nonmatchings/8CCB8", D_8001EFC0);
@@ -4155,9 +4301,10 @@ INCLUDE_RODATA("asm/main/nonmatchings/8CCB8", D_8001EFC0);
 ================
 Menu_EnterScreen
 
-Enters menu id: unless D_800D2B28 is set (the menu below is entered again, Menu_LeaveScreen),
-pushes it on the menu stack with arg1. Then runs the menu's own entry function, most after the
-menu screen is set up: the screen faded (func_80024950, Fld_ShowLayers) and the menu's images of
+Enters menu screen id (MSCREEN_*; invented name, R7): unless screenReenter is set (the screen
+below is entered again, Menu_LeaveScreen), pushes it on the screen stack (screenStack,
+screenDepth) with arg1 (screenArgs). Then runs the screen's own open function, most after the
+screen is set up: the field faded (func_80024950, Fld_ShowLayers) and the screen's images of
 Menu_GetScreenImage loaded to VRAM
 ================
 */
@@ -4166,14 +4313,14 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
     RECT rect;
 
     D_800D2C50 |= 0x28000000;
-    if ( D_800D2B28 == 0 ) {
+    if ( screenReenter == 0 ) {
         screenStack[screenDepth + 1] = id;
         screenArgs[screenDepth + 1] = arg1;
         screenDepth++;
     }
-    D_800D2B28 = 0;
+    screenReenter = 0;
     switch ( screenStack[screenDepth] ) {
-    case 1:
+    case MSCREEN_CARD_FILES:
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
@@ -4183,7 +4330,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         DrawSync( 0 );
         Card_OpenFileScreen();
         break;
-    case 2:
+    case MSCREEN_NAME:
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
@@ -4194,15 +4341,15 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         func_80024C40( 0x20000000 );
         func_800A7D28( arg1, arg2 );
         break;
-    case 3:
+    case MSCREEN_SHOP_BUY:
         Fld_ShowLayers( 1 );
         func_800A9ED4();
         break;
-    case 4:
+    case MSCREEN_SHOP_SELL:
         Fld_ShowLayers( 1 );
         func_800AB288();
         break;
-    case 5:
+    case MSCREEN_ICON_EDITOR:
         D_800D2C50 |= 0x200;
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
@@ -4216,7 +4363,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         func_80022948( 0, 0, 0 );
         Menu_OpenIconEditor();
         break;
-    case 6:
+    case MSCREEN_WINDOW_EDITOR:
         D_800D2C50 |= 0x200;
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
@@ -4228,7 +4375,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         func_80022948( 0, 0, 0 );
         Menu_OpenWindowEditor();
         break;
-    case 7:
+    case MSCREEN_ARM_UPGRADE:
         Fld_ShowLayers( 1 );
         func_800AC0B8();
         break;
@@ -4236,7 +4383,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         Fld_ShowLayers( 1 );
         func_800AD6F8( arg1 );
         break;
-    case 9:
+    case MSCREEN_CARD_SAVE:
         func_80024950( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
@@ -4268,7 +4415,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         Fld_ShowLayers( 1 );
         func_800AEFD8();
         break;
-    case 12:
+    case MSCREEN_MAGIC_MAP:
         func_80024950( 0x20000000, arg1 + 1 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x20, 0x80 );
@@ -4297,42 +4444,42 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
 ================
 Menu_LeaveScreen
 
-Leaves the menu on top of the menu stack: its own leave function, with the screen colour put
-back (func_800268DC) for menus 5, 6, 12 and 13; then pops it, and either clears the menu flags
-of D_800D2C50 when the stack is empty or enters the menu below again (Menu_EnterScreen, with
-D_800D2B28 set); the buttons read are cleared
+Leaves the menu screen on top of the screen stack (invented name, R7): its own close function,
+with the screen colour put back (func_800268DC) for screens 5, 6, 12 and 13; then pops it, and
+either clears the menu flags of D_800D2C50 when the stack is empty or enters the screen below
+again (Menu_EnterScreen, with screenReenter set); the buttons read are cleared
 ================
 */
 void Menu_LeaveScreen( void )
 {
     switch ( screenStack[screenDepth] ) {
-    case 1:
+    case MSCREEN_CARD_FILES:
         Card_CloseFileScreen();
         break;
-    case 2:
+    case MSCREEN_NAME:
         func_800A7FA0();
         break;
-    case 3:
+    case MSCREEN_SHOP_BUY:
         func_800A9F74();
         break;
-    case 4:
+    case MSCREEN_SHOP_SELL:
         func_800AB368();
         break;
-    case 5:
+    case MSCREEN_ICON_EDITOR:
         Menu_CloseIconEditor();
         func_800268DC( -1, -1, -1 );
         break;
-    case 6:
+    case MSCREEN_WINDOW_EDITOR:
         Menu_CloseWindowEditor();
         func_800268DC( -1, -1, -1 );
         break;
-    case 7:
+    case MSCREEN_ARM_UPGRADE:
         func_800AC268();
         break;
     case 8:
         func_800AD900();
         break;
-    case 9:
+    case MSCREEN_CARD_SAVE:
         Card_CloseSaveScreen();
         break;
     case 10:
@@ -4341,7 +4488,7 @@ void Menu_LeaveScreen( void )
     case 11:
         func_800AF0CC();
         break;
-    case 12:
+    case MSCREEN_MAGIC_MAP:
         func_800AF9A0();
         func_800268DC( -1, -1, -1 );
         break;
@@ -4357,7 +4504,7 @@ void Menu_LeaveScreen( void )
         D_800D2C50 &= ~0x28000200;
         Fld_ShowLayers( 1 );
     } else {
-        D_800D2B28 = 1;
+        screenReenter = 1;
         Menu_EnterScreen( screenStack[screenDepth], screenArgs[screenDepth], 0 );
     }
     padHeld = 0;
@@ -4368,9 +4515,9 @@ void Menu_LeaveScreen( void )
 ================
 Menu_ScreenInput
 
-The pad step of the menu on top of the menu stack, while D_800D2C50 bit 29 (a menu is open) is
-set: each menu's own pad function gets pad; after the UT0.OVR menus (1, 5, 6, 9) bit 29 is set
-again if they cleared it (func_80024C40). Returns pad
+The pad step of the menu screen on top of the screen stack, while D_800D2C50 bit 29 (a screen is
+open) is set (invented name, R7): each screen's own input function gets pad; after the UT0.OVR
+screens (1, 5, 6, 9) bit 29 is set again if they cleared it (func_80024C40). Returns pad
 ================
 */
 s32 Menu_ScreenInput( s32 pad )
@@ -4379,40 +4526,40 @@ s32 Menu_ScreenInput( s32 pad )
         return pad;
     }
     switch ( screenStack[screenDepth] ) {
-    case 1:
+    case MSCREEN_CARD_FILES:
         Card_FileScreenFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
             func_80024C40( 0x20000000 );
         }
         return pad;
-    case 2:
+    case MSCREEN_NAME:
         func_800A8224( pad );
         return pad;
-    case 3:
+    case MSCREEN_SHOP_BUY:
         Menu_ShopBuyInput( pad );
         return pad;
-    case 4:
+    case MSCREEN_SHOP_SELL:
         Menu_ShopSellInput( pad );
         return pad;
-    case 5:
+    case MSCREEN_ICON_EDITOR:
         Menu_IconEditorFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
             func_80024C40( 0x20000000 );
         }
         return pad;
-    case 6:
+    case MSCREEN_WINDOW_EDITOR:
         Menu_WindowEditorFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
             func_80024C40( 0x20000000 );
         }
         return pad;
-    case 7:
+    case MSCREEN_ARM_UPGRADE:
         Menu_ArmUpgradeInput( pad );
         return pad;
     case 8:
         func_800AE180( pad );
         return pad;
-    case 9:
+    case MSCREEN_CARD_SAVE:
         Card_SaveScreenFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
             func_80024C40( 0x20000000 );
@@ -4424,7 +4571,7 @@ s32 Menu_ScreenInput( s32 pad )
     case 11:
         func_800AF0F4( pad );
         return pad;
-    case 12:
+    case MSCREEN_MAGIC_MAP:
         func_800AF9C8( pad );
         return pad;
     case 13:
@@ -4441,8 +4588,9 @@ s32 Menu_ScreenInput( s32 pad )
 ================
 Menu_DrawScreen
 
-Draws the menu on top of the menu stack, while D_800D2C50 bit 29 is set: each menu's own draw
-function into main()'s OT 4 (ot[4] + 1 for menus 1, 5, 6, 9 and 11, else ot[4] + 2) with buf
+Draws the menu screen on top of the screen stack, while D_800D2C50 bit 29 is set (invented name,
+R7): each screen's own draw function into main()'s OT 4 (ot[4] + 1 for screens 1, 5, 6, 9 and
+11, else ot[4] + 2) with buf
 ================
 */
 void Menu_DrawScreen( u_long **ot, s32 buf )
@@ -4450,36 +4598,37 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
     u_long  *menuOt;
     s32     id = screenStack[screenDepth];
 
-    menuOt = ot[4] + ( ( id == 11 || id == 1 || id == 5 || id == 6 || id == 9 ) ? 1 : 2 );
+    menuOt = ot[4] + ( ( id == 11 || id == MSCREEN_CARD_FILES || id == MSCREEN_ICON_EDITOR
+                         || id == MSCREEN_WINDOW_EDITOR || id == MSCREEN_CARD_SAVE ) ? 1 : 2 );
     if ( !( D_800D2C50 & 0x20000000 ) ) {
         return;
     }
     switch ( screenStack[screenDepth] ) {
-    case 1:
+    case MSCREEN_CARD_FILES:
         Card_DrawFileScreen( menuOt, buf );
         break;
-    case 2:
+    case MSCREEN_NAME:
         func_800A7998( menuOt, buf );
         break;
-    case 3:
+    case MSCREEN_SHOP_BUY:
         Menu_DrawShopBuy( menuOt, buf );
         break;
-    case 4:
+    case MSCREEN_SHOP_SELL:
         Menu_DrawShopSell( menuOt, buf );
         break;
-    case 5:
+    case MSCREEN_ICON_EDITOR:
         Menu_DrawIconEditor( menuOt, buf );
         break;
-    case 6:
+    case MSCREEN_WINDOW_EDITOR:
         Menu_DrawWindowEditor( menuOt, buf );
         break;
-    case 7:
+    case MSCREEN_ARM_UPGRADE:
         Menu_DrawArmUpgrade( menuOt, buf );
         break;
     case 8:
         func_800AD4A4( menuOt, buf );
         break;
-    case 9:
+    case MSCREEN_CARD_SAVE:
         Card_DrawSaveScreen( menuOt, buf );
         break;
     case 10:
@@ -4488,7 +4637,7 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
     case 11:
         func_800AEC78( menuOt, buf );
         break;
-    case 12:
+    case MSCREEN_MAGIC_MAP:
         func_800AF580( menuOt, buf );
         break;
     case 13:

@@ -180,6 +180,11 @@ typedef struct {
     u8  unk_9[0x3];
 } fastDrawDef_t;
 
+// Fast Draw kinds the code tests (fastDrawNames; invented names, R7)
+#define FASTDRAW_BLAST_CHARGE   6           // "Blast Charge"
+#define FASTDRAW_SLASH_RAVE     7           // "Slash Rave": up to ten hits (Btl_RollSlashRaveHit)
+#define FASTDRAW_TRUMP_CARD     15          // "Trump Card": power by Jack's hp (trumpCardLevel)
+
 // the 8-byte records the pointers of D_8001C8D8 point at (D_8001B10C, D_8001CC30, ...): a count
 // and up to six ids, 0xFF = none. func_80071740 (5BA18) tests unk_0 and takes unk_2[0];
 // func_80069CE0 (55710) reads unk_2[1] and unk_2[2]. Placeholder names, R7
