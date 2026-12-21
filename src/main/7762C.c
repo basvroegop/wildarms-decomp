@@ -70,7 +70,7 @@ s32 Btl_StartEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *src )
         }
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( func_800A1778( entry, &model, &obj ) ) {
+            if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
                 model->used = 1;
                 model->flags &= ~0x1;
                 model->flags &= ~0x4;
@@ -118,12 +118,12 @@ void Btl_MoveEffectEntries( btlCtx_t *ctx, btlEffect_t *rec, s32 flag )
                     Btl_GetUnitPos( &entry->move.pos, unit, entry->move.frames );
                 }
             }
-            if ( func_800A1778( entry, &model, &obj ) ) {
+            if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 Btl_PlaceView( &entry->move, &model->view );
             } else {
-                func_800A17F0( entry, obj, entry->unk_1, 1 );
+                Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
                 Btl_PlaceView( &entry->move, &obj->view );
             }
         }
@@ -144,7 +144,7 @@ void Btl_MoveEffectEntries( btlCtx_t *ctx, btlEffect_t *rec, s32 flag )
                     Btl_GetUnitPos( &entry->move.pos, unit, entry->move.frames );
                 }
             }
-            if ( func_800A1778( entry, &model, &obj ) ) {
+            if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_PlaceView( &entry->move, &model->view );
                 if ( model->used ) {
                     if ( rec->timer <= 0 ) {
@@ -212,7 +212,7 @@ void Btl_EffectSpin( btlCtx_t *ctx, btlEffect_t *rec )
 
     if ( rec->step == 1 ) {
         rec->step++;
-        func_800A1778( &rec->entries[0], &model, &obj );
+        Btl_GetEntryObj( &rec->entries[0], &model, &obj );
         Btl_SetModel( rec->entries[0].unk_2, rec->entries[0].unk_1 );
         model->flags |= 0x1;
         Btl_PlaceView( &rec->entries[0].move, &model->view );
@@ -220,7 +220,7 @@ void Btl_EffectSpin( btlCtx_t *ctx, btlEffect_t *rec )
         if ( rec->timer < 0x7D00 ) {
             rec->timer--;
         }
-        func_800A1778( &rec->entries[0], &model, &obj );
+        Btl_GetEntryObj( &rec->entries[0], &model, &obj );
         model->view.rot.vy += rec->entries[0].unk_3;
         if ( rec->timer <= 0 ) {
             model->used = 0;
@@ -247,14 +247,14 @@ void Btl_EffectTrail( btlCtx_t *ctx, btlEffect_t *rec )
 
     if ( rec->step == 1 ) {
         rec->step++;
-        func_800A1778( &rec->entries[0], &model, &obj );
-        func_800A17F0( &rec->entries[0], obj, rec->entries[0].unk_1, 0 );
+        Btl_GetEntryObj( &rec->entries[0], &model, &obj );
+        Btl_StartEntryAnim( &rec->entries[0], obj, rec->entries[0].unk_1, 0 );
         Btl_PlaceView( &rec->entries[0].move, &obj->view );
     } else {
         if ( rec->timer < 0x7D00 ) {
             rec->timer--;
         }
-        func_800A1778( &rec->entries[0], &model, &obj );
+        Btl_GetEntryObj( &rec->entries[0], &model, &obj );
         if ( ( rec->entries[0].unk_3++ & 0xF ) == 0 ) {
             entry.flags = 0;
             entry.unk_1 = rec->entries[0].unk_1;
@@ -316,13 +316,13 @@ void Btl_EffectRise( btlCtx_t *ctx, btlEffect_t *rec )
 
     if ( rec->step == 1 ) {
         rec->step++;
-        func_800A1778( &rec->entries[0], &model, &obj );
-        func_800A17F0( &rec->entries[0], obj, rec->entries[0].unk_1, 1 );
+        Btl_GetEntryObj( &rec->entries[0], &model, &obj );
+        Btl_StartEntryAnim( &rec->entries[0], obj, rec->entries[0].unk_1, 1 );
         rec->entries[0].move.from.vx = 0;
         rec->entries[0].move.from.vz = 0;
         Btl_PlaceView( &rec->entries[0].move, &obj->view );
     } else {
-        func_800A1778( &rec->entries[0], &model, &obj );
+        Btl_GetEntryObj( &rec->entries[0], &model, &obj );
         rec->entries[0].move.pos.vy -= 0x300;
         rec->entries[0].move.pos.vx += rec->entries[0].move.from.vx * 64;
         rec->entries[0].move.from.vx = Btl_Sway( rec->entries[0].move.from.vx );
@@ -368,8 +368,8 @@ void Btl_EffectCircle( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            func_800A1778( entry, &model, &obj );
-            func_800A17F0( entry, obj, entry->unk_1, 1 );
+            Btl_GetEntryObj( entry, &model, &obj );
+            Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
             Btl_GetUnitAimPos( &pos, unit, -0x1400 );
             entry->move.pos.vx =
                 pos.vx + ( rsin( entry->move.left ) * entry->move.frames / 4096 << 8 );
@@ -387,7 +387,7 @@ void Btl_EffectCircle( btlCtx_t *ctx, btlEffect_t *rec )
             if ( !( entry->flags & 0x1 ) ) {
                 continue;
             }
-            func_800A1778( entry, &model, &obj );
+            Btl_GetEntryObj( entry, &model, &obj );
             Btl_GetUnitAimPos( &pos, unit, -0x1400 );
             entry->move.left += entry->move.ease;
             entry->move.pos.vx =
@@ -1056,7 +1056,7 @@ s32 Btl_ArmShot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             } else {
                 func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
-            func_8009DD08( ctx, -1, 1 );
+            Btl_FireArm( ctx, -1, 1 );
             Btl_UseArmBullet( ctx );
             if ( target->hitAmount != -1 && act3 != NULL ) {
                 act3( ctx, unit, target, 0 );
@@ -1080,7 +1080,7 @@ Btl_ArmRocket
 
 armCmds driver of "Rocket L." (invented name, R7): Btl_ArmShot's shot with six hits. With flag
 0x200 act2 hits every unit of the target's group once and the rest of the six at random ones,
-counted per unit in D_8012D860, which func_8009DD08 gets at the end
+counted per unit in D_8012D860, which Btl_FireArm gets at the end
 ================
 */
 s32 Btl_ArmRocket( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
@@ -1159,10 +1159,10 @@ s32 Btl_ArmRocket( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             if ( flags & 0x200 ) {
                 group = &ctx->groups.group[unit->cmd->targetGroup];
                 for ( i = 0; i < group->count; i++ ) {
-                    func_8009DD08( ctx, group->ids[i], D_8012D860[i] );
+                    Btl_FireArm( ctx, group->ids[i], D_8012D860[i] );
                 }
             } else {
-                func_8009DD08( ctx, -1, 1 );
+                Btl_FireArm( ctx, -1, 1 );
             }
             Btl_UseArmBullet( ctx );
             if ( target->hitAmount != -1 && act3 != NULL ) {
@@ -1220,7 +1220,7 @@ s32 Btl_ArmTwinOrbs( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
             func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
-            func_8009DD08( ctx, -1, D_8012D860[0] );
+            Btl_FireArm( ctx, -1, D_8012D860[0] );
             Btl_UseArmBullet( ctx );
             Btl_ReturnFieldColor( ctx, 8 );
             done = 1;
@@ -1269,7 +1269,7 @@ s32 Btl_ArmBazooka( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             } else {
                 func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
-            func_8009DD08( ctx, -1, 1 );
+            Btl_FireArm( ctx, -1, 1 );
             Btl_UseArmBullet( ctx );
             Btl_ReturnFieldColor( ctx, 8 );
             done = 1;
@@ -1345,7 +1345,7 @@ s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             } else {
                 func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
-            func_8009DD08( ctx, -1, 1 );
+            Btl_FireArm( ctx, -1, 1 );
             Btl_UseArmBullet( ctx );
         }
         break;
@@ -1446,7 +1446,7 @@ s32 Btl_FastDrawPsychoCrack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
             unit->step++;
             Btl_PlayAnim( ctx, unit->objId, -1, 4 );
             func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
-            func_8009EBE8( ctx );
+            Btl_UseFastDraw( ctx );
             func_8017CDE4( ctx, unit, target );
             func_8007BE14( ctx, unit, target );
             func_8007BEAC( ctx, unit );
@@ -1538,7 +1538,7 @@ s32 Btl_FastDrawMeteorDive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 f
             btlEffectsLeft = 0;
             unit->step++;
             func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
-            func_8009EBE8( ctx );
+            Btl_UseFastDraw( ctx );
             Btl_ShowMastered( ctx, unit );
             obj->anim.flags &= ~0x1;
         }
@@ -1596,7 +1596,7 @@ s32 Btl_FastDrawHealBlade( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
             unit->step++;
-            func_8009EBE8( ctx );
+            Btl_UseFastDraw( ctx );
             Btl_ShowMastered( ctx, unit );
             Btl_ReturnFieldColor( ctx, 8 );
             Btl_ReturnLightColor( ctx, 8, 6 );
@@ -1677,14 +1677,14 @@ s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
                 unit->cmd->targetGroup = -1;
                 unit->cmd->targetSlot = -1;
                 func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
-                func_8009EBE8( ctx );
+                Btl_UseFastDraw( ctx );
             } else if ( flags & 0x200 ) {
                 if ( flags & 0x40 ) {
                     func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
                 } else {
                     func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
                 }
-                func_8009EBE8( ctx );
+                Btl_UseFastDraw( ctx );
                 if ( act3 != NULL ) {
                     group = unit->cmd->targetGroup;
                     grp = &ctx->groups.group[group];
@@ -1698,7 +1698,7 @@ s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
                 } else {
                     func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
                 }
-                func_8009EBE8( ctx );
+                Btl_UseFastDraw( ctx );
             }
         }
         break;
@@ -1739,9 +1739,9 @@ Breaker", "Magnum Fang", "Phazer Zapp" and "Trump Card" (invented name, R7): an 
 by the record's frames (D_800C9724[0], or [2] then [1] from step 5 on with flag 0x10). Starts
 animation 1 (moving to the target with flag 0x80) and act2; marks the record at the first frame
 and waits for the frame counter; then moves the unit over the frames up to the third; at the
-step's frame (with flag 0x10 only while func_8009EA30 lets it, else on to step 5) runs act on the
+step's frame (with flag 0x10 only while Btl_RollSlashRaveHit lets it, else on to step 5) runs act on the
 target (flag 0x2: on every unit of its group, listing their slots in D_800DCCC8); repeats act
-while func_8009EA30( ctx, 1 ) allows; runs act3, waits, ends with func_80080F24 (flag 0x40) or
+while Btl_RollSlashRaveHit( ctx, 1 ) allows; runs act3, waits, ends with func_80080F24 (flag 0x40) or
 func_80080F04 (flag 0x4 first clears the command's target into D_800D3050/D_800D303C), and
 returns 2 once the record's animation is done
 ================
@@ -1787,7 +1787,7 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
             }
             Btl_PlayAnim( ctx, unit->objId, 1, 4 );
             if ( flags & 0x20 ) {
-                func_8009E300( ctx, 0 );
+                Btl_SetTrumpCardLevel( ctx, 0 );
             }
             if ( act2 == NULL ) {
                 unit->step++;
@@ -1825,7 +1825,7 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
         if ( obj->anim.frame == frames[unit->step - 2] ) {
             if ( flags & 0x10 ) {
                 Snd_Play( 0x1F );
-                if ( func_8009EA30( ctx, 0 ) ) {
+                if ( Btl_RollSlashRaveHit( ctx, 0 ) ) {
                     Btl_PlayAnim( ctx, unit->objId, 12, 4 );
                     unit->step++;
                 } else {
@@ -1864,7 +1864,7 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
             Snd_Play( 0x1F );
         }
         if ( obj->anim.flags & 0x1 ) {
-            if ( func_8009EA30( ctx, 1 ) ) {
+            if ( Btl_RollSlashRaveHit( ctx, 1 ) ) {
                 Btl_PlayAnim( ctx, unit->objId, 12, 4 );
                 act( ctx, unit, target, 0 );
             } else {
@@ -1906,7 +1906,7 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
             } else {
                 func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
-            func_8009EBE8( ctx );
+            Btl_UseFastDraw( ctx );
         }
         break;
     case 7:
@@ -2018,7 +2018,7 @@ s32 Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                     slot = ctx->groups.group[group].ids[j];
                     target = &ctx->groups.group[group].unit[slot];
                     if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
-                        func_800A3060( ctx, unit, target );
+                        Btl_StartReflectEffect( ctx, unit, target );
                         btlReflects[n].caster = unit;
                         btlReflects[n].target = target;
                         target->flags |= 0x40;
@@ -2034,7 +2034,7 @@ s32 Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         } else {
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
             if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
-                func_800A3060( ctx, unit, target );
+                Btl_StartReflectEffect( ctx, unit, target );
                 btlReflects[0].caster = unit;
                 btlReflects[0].target = target;
                 target->flags |= 0x40;
@@ -2131,7 +2131,7 @@ void func_8008C35C( btlCtx_t *ctx )
     func_80090540();
     Snd_Play( 0x180000 );
     func_8007CBD8( ctx );
-    func_800A3170( ctx, NULL, NULL );
+    Btl_StartAwakenEffect( ctx, NULL, NULL );
 }
 
 /*
@@ -2157,7 +2157,7 @@ spellCmds driver of the spells that set a state (flags: the UST_* bit, 0: every 
 Down", "Slow Down", "Sleep", "Dispell", "Flash", "Confusion", "Silence", "Banish" and the
 monsters' ailments; invented name, R7): step 0 runs start, then on the command's target (no
 slot: on every unit of the groups) notes UST_BANISH in D_800D2ADC, lists in btlReflects each
-target under UST_REFLECT (func_800A3060, once per unit) and runs act and Btl_TryAbsorbMagic on
+target under UST_REFLECT (Btl_StartReflectEffect, once per unit) and runs act and Btl_TryAbsorbMagic on
 the live ones; step 1, after the frame counter, runs actAll on each unreflected live target that
 has the state flags (for UST_BANISH only without it before; UST_SLEEP counts the party's in
 D_800D2AD8) and act2 on the others; step 2 ends early through func_8008C35C when D_800D2AD8
@@ -2203,7 +2203,7 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                     target = &ctx->groups.group[group].unit[slot];
                     D_800D2ADC[n] = Btl_TestBit( target->stateBits, UST_BANISH );
                     if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
-                        func_800A3060( ctx, unit, target );
+                        Btl_StartReflectEffect( ctx, unit, target );
                         btlReflects[n].caster = unit;
                         btlReflects[n].target = target;
                         target->flags |= 0x40;
@@ -2220,7 +2220,7 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
             D_800D2ADC[0] = Btl_TestBit( target->stateBits, UST_BANISH );
             if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
-                func_800A3060( ctx, unit, target );
+                Btl_StartReflectEffect( ctx, unit, target );
                 btlReflects[0].caster = unit;
                 btlReflects[0].target = target;
                 target->flags |= 0x40;
@@ -2354,7 +2354,7 @@ Btl_RunDrainSpell
 
 spellCmds driver of "Life Drain" and "MP Drain" (invented name, R7): runs start and act on the
 command's target (no slot: on every live unit of the groups), listing in btlReflects each target
-under UST_REFLECT (func_800A3060, once per unit); then, after the frame counter, bounces the
+under UST_REFLECT (Btl_StartReflectEffect, once per unit); then, after the frame counter, bounces the
 listed ones (func_80081C1C) and runs slotFn on the others
 ================
 */
@@ -2395,7 +2395,7 @@ s32 Btl_RunDrainSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                     // use group); the two differ when the command names no group (unk_4 < 0)
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
                     if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
-                        func_800A3060( ctx, unit, target );
+                        Btl_StartReflectEffect( ctx, unit, target );
                         btlReflects[n].caster = unit;
                         btlReflects[n].target = target;
                         target->flags |= 0x40;
@@ -2408,7 +2408,7 @@ s32 Btl_RunDrainSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         } else {
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
             if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
-                func_800A3060( ctx, unit, target );
+                Btl_StartReflectEffect( ctx, unit, target );
                 btlReflects[0].caster = unit;
                 btlReflects[0].target = target;
                 target->flags |= 0x40;
@@ -2619,7 +2619,7 @@ spellCmds handler of "Awaken": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdAwaken( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007CBD8, func_800A3170, 0 );
+    return Btl_RunSupportSpell( ctx, unit, obj, func_8007CBD8, Btl_StartAwakenEffect, 0 );
 }
 
 /*
@@ -3041,7 +3041,7 @@ spellCmds handler of "Dummy Doll": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdDummyDoll( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_800A33B0, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, Btl_StartDummyDollEffect, 1 );
 }
 
 /*

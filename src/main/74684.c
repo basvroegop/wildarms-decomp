@@ -343,7 +343,7 @@ s32 func_80085B98( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 func_80085C4C
 
 712B4's func_80082ED0 for this unit's handlers: bit 25 of unk_1D ends the command at once
-(func_8002DC34, func_80082084, func_800A2470), bit 8 may run func_8008086C, and a negative
+(func_8002DC34, func_80082084, Btl_StartModelBurst), bit 8 may run func_8008086C, and a negative
 hitAmount skips Btl_RollCritical
 ================
 */
@@ -366,7 +366,7 @@ s32 func_80085C4C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step = 11;
             unit->handler = 10;
             unit->flags |= 0x1000;
-            func_800A2470( ctx, unit, 2, 2, 10 );
+            Btl_StartModelBurst( ctx, unit, 2, 2, 10 );
         } else if ( !( unit->flags & 0x20 ) ) {
             if ( Btl_TestBit( unit->stateBits, UST_SLEEP ) && Btl_Chance( 100, 25 ) ) {
                 func_8008086C( ctx, unit );
@@ -432,7 +432,7 @@ The party member's answer to unit (target: the party slot hitBySlot). Step 0: Bt
 flag 0x100 (not for command 5), the sound of the unit's first frame list for commands 1 and 5
 (command 5 then waits at step 11); for command 3 D_800D2AB0 is 0x20 after func_8009D8B4 or
 func_8009E090 (by the target's kind, 2 with flag 0x880), else -1 and the effects func_800A2D5C,
-func_800A2D98 and, with flag 0x1, func_800707F4, func_800A2E04 and func_8007D2EC (then step 1, or
+Btl_StartElementBurst and, with flag 0x1, func_800707F4, func_800A2E04 and func_8007D2EC (then step 1, or
 func_8007D660 effect 0x1D with the side view on). Steps 1-5 run func_8007C624 twice; steps 10
 and 11 end the command (step 7 unless flag 0x8)
 ================
@@ -482,7 +482,7 @@ s32 func_80085EA8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         } else {
             func_800A2D5C( ctx, unit );
             if ( target->attackElements != 0 ) {
-                func_800A2D98( ctx, unit, target->attackElements );
+                Btl_StartElementBurst( ctx, unit, target->attackElements );
             }
             if ( unit->flags & 0x1 ) {
                 func_800707F4( ctx, &Btl_GetUnitMove( unit )->pos );
@@ -854,7 +854,7 @@ s32 func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         }
         if ( ( unit->def->unk_88 & 0x8000 ) && ctx->group == 0 ) {
-            func_800A3514( ctx, unit, unit );
+            Btl_StartFadeOut( ctx, unit, unit );
             unit->step = 14;
             break;
         }

@@ -269,7 +269,7 @@ s32 func_8017C728( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].move.from.vy = -0x2800;
         entries[i].move.left = 0x10;
     }
-    id = func_800A1C6C( ctx, 0x612, 1, entries );
+    id = Btl_StartUpperEffect( ctx, 0x612, 1, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 0x3C;
@@ -331,7 +331,7 @@ s32 func_8017C978( btlCtx_t *ctx, VECTOR *pos )
         entries[i].move.from.vz = pos->vz;
     }
     for ( i = 0; i < 1; i++ ) {
-        id = func_800A1C6C( ctx, 0x65, 4, entries );
+        id = Btl_StartUpperEffect( ctx, 0x65, 4, entries );
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 4;
@@ -366,7 +366,7 @@ s32 func_8017CA78( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].move.from.vy = i * -200;
         entries[i].move.from.vx = 0;
     }
-    id = func_800A1C6C( ctx, 0x61D, 1, entries );
+    id = Btl_StartUpperEffect( ctx, 0x61D, 1, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 0x1E;
@@ -413,7 +413,7 @@ s32 func_8017CB88( btlCtx_t *ctx, btlEffect_t *rec )
         angle = 0;
         step = 0x1000 / rec->count;
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 move = &entry->move;
@@ -432,7 +432,7 @@ s32 func_8017CB88( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 move->to.vy += 0x40;
                 if ( rec->step == 2 ) {
@@ -493,7 +493,7 @@ s32 func_8017CE9C( btlCtx_t *ctx, VECTOR *pos )
         entries[i].move.left = i * 3 + 1;
         entries[i].move.ease = 0x118;
     }
-    func_800A1C6C( ctx, 0x61E, 10, entries );
+    Btl_StartUpperEffect( ctx, 0x61E, 10, entries );
     return 0;
 }
 
@@ -528,8 +528,8 @@ s32 func_8017CF34( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
-                func_800A17F0( entry, obj, entry->unk_1, 0 );
+            if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
+                Btl_StartEntryAnim( entry, obj, entry->unk_1, 0 );
                 move = &entry->move;
                 move->pos.vx = move->from.vx
                                   + ( ( rcos( move->frames ) * move->ease / 4096 ) << 8 );
@@ -544,12 +544,12 @@ s32 func_8017CF34( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 if ( move->left != 0 ) {
                     live++;
                     if ( --move->left == 0 ) {
-                        func_800A17F0( entry, obj, entry->unk_1, 1 );
+                        Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
                     }
                 } else {
                     move->pos.vx = move->from.vx

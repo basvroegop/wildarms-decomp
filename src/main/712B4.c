@@ -509,11 +509,11 @@ func_80083078
 A unit's turn under state 0x28 (a handler of the unit table). Step 0: the unit's target is
 ctx->groups.group[hitByGroup].unit[hitBySlot]; when the target's command is none (0xFF) and the unit
 has state 0x28, the state's value unk_5C[0x28] drops by Btl_Vary of twice the target's stat
-stats[STAT_ATTACK] (10 percent); at 0 the state goes and func_800A33B0 runs for the unit alone, else
+stats[STAT_ATTACK] (10 percent); at 0 the state goes and Btl_StartDummyDollEffect runs for the unit alone, else
 against the target; then the unit's next handler is 0x15. Otherwise, with flag 0x100 or a none
 command of the target with unk_6 set, an idle unit (unk_0 0) and state 0x2B, the model plays
 (Btl_PlayAnim); with the target's command none the unit's effects follow (func_800A2D5C,
-func_800A2D98 with the target's attackElements, and with flag 0x1 func_800707F4 at its place and
+Btl_StartElementBurst with the target's attackElements, and with flag 0x1 func_800707F4 at its place and
 func_800A2E04). Later steps wait for the animation (obj->unk_A38.unk_C bit 0x1): the next
 handler is 0 with flag 0x8, else 7
 ================
@@ -532,10 +532,10 @@ s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( target->cmd->kind == 0xFF && Btl_TestBit( unit->stateBits, UST_DUMMY_DOLL ) ) {
             unit->stateValues[UST_DUMMY_DOLL] -= Btl_Vary( target->stats[STAT_ATTACK] * 2, 10, 0 );
             if ( unit->stateValues[UST_DUMMY_DOLL] > 0 ) {
-                func_800A33B0( ctx, target, unit );
+                Btl_StartDummyDollEffect( ctx, target, unit );
             } else {
                 Btl_ClearBit( unit, unit->stateBits, UST_DUMMY_DOLL );
-                func_800A33B0( ctx, NULL, unit );
+                Btl_StartDummyDollEffect( ctx, NULL, unit );
             }
             unit->step = 0;
             unit->handler = 0x15;
@@ -549,7 +549,7 @@ s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( target->cmd->kind == 0xFF ) {
             func_800A2D5C( ctx, unit );
             if ( target->attackElements ) {
-                func_800A2D98( ctx, unit, target->attackElements );
+                Btl_StartElementBurst( ctx, unit, target->attackElements );
             }
             if ( unit->flags & 0x1 ) {
                 func_800707F4( ctx, &Btl_GetUnitMove( unit )->pos );
@@ -1093,7 +1093,7 @@ func_800846F4
 Step 0: the unit moves back to its place (unk_194), func_8007D11C, the menu record's sound
 battleMenuRingSound (0x2F, or -1 for entries 0x15 and 0x21; for character 2 with force by bit 10
 of the entry) and func_80071740 mode 0. Step 1: mode 1, Btl_PlayAnim, func_8007D660 effect 0x1B
-(0x23 for that character) and func_800A2C5C. Step 2: mode 1 until D_80104C88, btlEffectsLeft and the
+(0x23 for that character) and Btl_StartSpiral. Step 2: mode 1 until D_80104C88, btlEffectsLeft and the
 animation are done, then mode 2, Btl_IdlePartyUnit, func_8007D1B8 (not for that character's entries
 without bit 10) and step 15
 ================
@@ -1129,7 +1129,7 @@ s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
         func_8007D660( ( unit->slot == 2 && unit->force == 1 ) ? 0x23 : 0x1B, 4, unit->cmd->action,
                        0, 0, 0 );
-        func_800A2C5C( ctx, unit, unit->cmd->action );
+        Btl_StartSpiral( ctx, unit, unit->cmd->action );
         break;
     case 2:
         if ( D_80104C88.unk_0 == 0 && btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
@@ -1259,7 +1259,7 @@ func_80084DD4
 
 Runs the command through func_8008FDC0 each time record 11 moves to a new frame (or has bit 0x1
 of unk_A38.unk_C); once done: Btl_SetObjFlags, the textures of records 0..2, a fade
-(func_8002DC34) and func_800A152C, then waits for D_80104C88
+(func_8002DC34) and Btl_SummonGuardian, then waits for D_80104C88
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1338,7 +1338,7 @@ s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_80080F04( ctx, -1, -1 );
                 break;
             }
-            func_800A152C( ctx );
+            Btl_SummonGuardian( ctx );
         }
         break;
     case 105:

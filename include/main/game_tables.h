@@ -167,15 +167,15 @@ typedef struct {
 // 5-bit field at bit 2, and 5BA18's Btl_CalcDamage reads +5 as a byte, next to spellDef_t's
 // element. Type and member names invented (R7)
 typedef struct {
-    u8  unk_0;                  /* 0..4: the chance class of func_8009E06C */
+    u8  unk_0;                  /* 0..4: the chance class of Btl_GetFastDrawClass */
     u8  cost;                   /* copied to fastDrawSlot_t.cost */
-    u16 power;                  /* the amount passed to func_8009E1A0 (8CCB8) */
+    u16 power;                  /* the amount passed to Btl_FastDrawDamage (8CCB8) */
     u16 unk_4_0 : 2;
     u16 unk_4_2 : 5;            /* 858BC tests 0x1 and 0x2 */
     u16 unk_4_7 : 1;
     u8  element;                /* ELEM_*; copied to the unit's unk_10E (Btl_CalcDamage) */
     u8  unk_6;                  /* 8CCB8 stores it in unk_24[3] or unk_24[4] */
-    u8  chance;                 /* out of 100 (Btl_Chance, func_8009E164) */
+    u8  chance;                 /* out of 100 (Btl_Chance, Btl_FastDrawChance) */
     u8  unk_8;                  /* (func_8009E090) */
     u8  unk_9[0x3];
 } fastDrawDef_t;
@@ -222,13 +222,13 @@ typedef struct {
 // 0xA-byte records enemySkillDefs by the action of a command of kind 0xFD (214; used by 5BA18,
 // 6C9EC, 8CCB8; Btl_GetEnemySkillDef returns one). Type and member names invented (R7)
 typedef struct {
-    u16 unk_0;                  /* a percentage of the target's (func_8009F188, func_8009F660) */
-    u16 unk_2_0 : 2;            /* flags 0x1, 0x2 (func_8009EED4, func_8009EEF8) */
-    u16 unk_2_2 : 5;            /* a 5-bit value (func_8009EF1C) */
+    u16 unk_0;                  /* a percentage of the target's (Btl_SkillHit, Btl_SkillBodyPowerSteal) */
+    u16 unk_2_0 : 2;            /* flags 0x1, 0x2 (func_8009EED4, Btl_IsEnemySkillSpell) */
+    u16 unk_2_2 : 5;            /* a 5-bit value (Btl_GetEnemySkillTarget) */
     u16 unk_2_7 : 1;
     u8  element;                /* ELEM_*: copied to the unit's unk_10E (Btl_CalcDamage) */
     u8  unk_4;
-    u8  unk_5;                  /* a chance out of 100 (func_8009EF48); an amount (func_800A091C) */
+    u8  unk_5;                  /* a chance out of 100 (Btl_SkillSetState); an amount (Btl_SkillBustis) */
     u8  unk_6[0x4];
 } enemySkillDef_t;
 
@@ -236,19 +236,19 @@ typedef struct {
 // slot less ITEM_FIRST_RUNE, Btl_GetRuneIndex; used by 858BC, 8B14C, 8CCB8, 712B4;
 // Btl_GetGuardianDef returns one). The element follows the rune: "Earth Rune" ELEM_EARTH,
 // "Water Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder Rune"
-// ELEM_THUNDER. Retail reads every byte from +4 on as its own u8 (func_80084A88, func_800A152C,
-// func_800A0D48). Type and member names invented (R7)
+// ELEM_THUNDER. Retail reads every byte from +4 on as its own u8 (func_80084A88, Btl_SummonGuardian,
+// Btl_GuardianSetState). Type and member names invented (R7)
 typedef struct {
-    u16 power;                  /* an amount (func_800A0F88, func_800A10E8) */
+    u16 power;                  /* an amount (Btl_GuardianCastleRune, Btl_GuardianLifeRune) */
     u8  element;                /* ELEM_*: passed to func_80072460 as its mask, copied to the
                                    unit's unk_10E (Btl_CalcDamage) */
     u8  unk_3;                  /* no reader seen */
-    u8  chance;                 /* in percent (func_800A0D48) */
+    u8  chance;                 /* in percent (Btl_GuardianSetState) */
     u8  unk_5;
     u8  unk_6;
     u8  unk_7;
     u8  unk_8;
-    u8  unk_9;                  /* tested by func_800A152C */
+    u8  unk_9;                  /* tested by Btl_SummonGuardian */
 } guardianDef_t;
 
 // in address order

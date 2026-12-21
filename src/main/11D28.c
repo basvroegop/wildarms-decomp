@@ -127,7 +127,7 @@ void Gfx_SetScreenOffset( void )
     s32     h;
 
     if ( ( D_800D2C50 & 0x40000000 )
-         || ( ( D_800D2C50 & 0x20000000 ) && D_801136AC[D_800D2C84] == 13 ) ) {
+         || ( ( D_800D2C50 & 0x20000000 ) && screenStack[screenDepth] == 13 ) ) {
         SetGeomOffset( gameSettings.screenX + SCREEN_CENTRE_X,
                        gameSettings.screenY + SCREEN_CENTRE_Y );
         h = 512;

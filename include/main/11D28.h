@@ -50,8 +50,8 @@ extern s16              cullWin1Left;       // window 1: left
 extern s16              cullWin1Right;      // right
 extern s16              cullWin1Top;        // top
 extern s16              cullWin1Bottom;     // bottom
-extern s16              D_800D2C84;         // indexes D_801136AC
-extern s32              D_801136AC[];       // 13: the geometry offset is not shaken
+extern s16              screenDepth;         // indexes screenStack
+extern s32              screenStack[];       // 13: the geometry offset is not shaken
 extern s16              projDist;           // GTE projection distance (Fld_SetViewSize: 0x200, the
                                             // large layout 0x80; Gfx_SetScreenOffset)
 

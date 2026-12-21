@@ -216,7 +216,7 @@ void func_800AF0F4( s32 pad )
         } else {
             Snd_Play( 2 );
         }
-        func_800A6DE8();
+        Menu_LeaveScreen();
     }
 }
 

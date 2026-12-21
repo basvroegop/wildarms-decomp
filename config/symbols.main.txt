@@ -1120,9 +1120,9 @@ D_800D276C = 0x800D276C; // size:0x4
 D_800D2770 = 0x800D2770; // size:0x4
 D_800D2774 = 0x800D2774; // size:0x4
 // 97C70 .data and .sdata
-D_800CAAD8 = 0x800CAAD8; // size:0x20
-D_800CAAF8 = 0x800CAAF8; // size:0x2C
-D_800CAB24 = 0x800CAB24; // size:0x148
+elementBurstFrames = 0x800CAAD8; // size:0x20
+btlUpperEffectFns = 0x800CAAF8; // size:0x2C
+btlOverlayEffectFns = 0x800CAB24; // size:0x148
 D_800CAD08 = 0x800CAD08; // size:0xC
 D_800D2954 = 0x800D2954; // size:0x8
 D_800D295C = 0x800D295C; // size:0x8
@@ -1501,6 +1501,22 @@ btlReflects = 0x80104458;
 btlEncounter = 0x800D2EAA;
 btlBackdropId = 0x800D2EC4;
 btlRemovals = 0x801179E8;
+// 8CCB8 (lane 116): the skill handler tables, the Fast Draw counters, the effect tables, the menu screen stack
+armLuckBonus = 0x800CA688;
+armFns = 0x800CA690;
+fastDrawLuckBonus = 0x800CA6B0;
+trumpCardPowers = 0x800CA6B8;
+fastDrawFns = 0x800CA6C4;
+pickpocketItems = 0x800CA704;
+gasCloudStates = 0x800CA714;
+shriekStates = 0x800CA724;
+enemySkillFns = 0x800CA72C;
+guardianFns = 0x800CAA84;
+trumpCardLevel = 0x800D28D8;
+slashRaveHits = 0x800D28DA;
+screenStack = 0x801136AC;
+screenDepth = 0x800D2C84;
+screenArgs = 0x800DD454;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -2308,6 +2324,119 @@ Btl_RunSpellCmd = 0x8008E064; // type:func
 Btl_IsAnimAt = 0x8008E11C; // type:func
 Btl_TryAbsorbMagic = 0x80081E2C; // type:func
 Btl_RunSkillCmd = 0x8008457C; // type:func
+// 8CCB8 (lane 116): the ARM, Fast Draw, enemy skill and Guardian handlers, the effect kinds from 100,
+// the menu screen stack
+Btl_ArmChance = 0x8009D960; // type:func
+Btl_RollArmShot = 0x8009D99C; // type:func
+Btl_ArmHit = 0x8009DA64; // type:func
+Btl_ArmHitRocket = 0x8009DB60; // type:func
+Game_UseArm = 0x8009DC80; // type:func
+Btl_FireArm = 0x8009DD08; // type:func
+Game_IsFastDrawUsable = 0x8009DFF8; // type:func
+Game_GetFastDrawTarget = 0x8009E040; // type:func
+Btl_GetFastDrawClass = 0x8009E06C; // type:func
+Btl_FastDrawChance = 0x8009E164; // type:func
+Btl_FastDrawDamage = 0x8009E1A0; // type:func
+Btl_FastDrawFullDamage = 0x8009E1F0; // type:func
+Btl_FastDrawHitPsychoCrack = 0x8009E228; // type:func
+Btl_SetTrumpCardLevel = 0x8009E300; // type:func
+Btl_FastDrawHitSonicBuster = 0x8009E3A4; // type:func
+Btl_FastDrawHitHealBlade = 0x8009E4E0; // type:func
+Btl_FastDrawHitTrickster = 0x8009E614; // type:func
+Btl_FastDrawHitDivideShot = 0x8009E754; // type:func
+Btl_FastDrawHitSoulBreaker = 0x8009E814; // type:func
+Btl_FastDrawHitShadowBind = 0x8009E908; // type:func
+Btl_RollSlashRaveHit = 0x8009EA30; // type:func
+Btl_FastDrawHitSlashRave = 0x8009EAB4; // type:func
+Game_UseFastDraw = 0x8009EB60; // type:func
+Btl_UseFastDraw = 0x8009EBE8; // type:func
+Btl_IsEnemySkillSpell = 0x8009EEF8; // type:func
+Btl_GetEnemySkillTarget = 0x8009EF1C; // type:func
+Btl_SkillSetState = 0x8009EF48; // type:func
+Btl_SkillHit = 0x8009F188; // type:func
+Btl_SkillHitNoDefence = 0x8009F244; // type:func
+Btl_SkillMaxHpHit = 0x8009F2F8; // type:func
+Btl_SkillMagicHit = 0x8009F398; // type:func
+Btl_SkillDisease = 0x8009F430; // type:func
+Btl_SkillGravityGas = 0x8009F454; // type:func
+Btl_SkillParalysis = 0x8009F540; // type:func
+Btl_SkillConfusion = 0x8009F564; // type:func
+Btl_SkillPoison = 0x8009F588; // type:func
+Btl_SkillSilence = 0x8009F5A8; // type:func
+Btl_SkillFlash = 0x8009F5CC; // type:func
+Btl_SkillNone = 0x8009F650; // type:func
+Btl_SkillPowerSurge = 0x8009F658; // type:func
+Btl_SkillBodyPowerSteal = 0x8009F660; // type:func
+Btl_SkillPickpocket = 0x8009F76C; // type:func
+Btl_SkillGuard = 0x8009FA58; // type:func
+Btl_SkillGellaEater = 0x8009FA90; // type:func
+Btl_SkillBearHug = 0x8009FBA0; // type:func
+Btl_SkillDangerousObject = 0x8009FC08; // type:func
+Btl_SkillMindDamage = 0x8009FC98; // type:func
+Btl_SkillInfraSonic = 0x8009FD78; // type:func
+Btl_SkillGasCloud = 0x8009FDE0; // type:func
+Btl_SkillEmStunner = 0x8009FE80; // type:func
+Btl_SkillInvade = 0x8009FEE8; // type:func
+Btl_SkillFlashBomb = 0x8009FF68; // type:func
+Btl_SkillBladeBreath = 0x8009FFF0; // type:func
+Btl_SkillFlyingSaucer = 0x800A00AC; // type:func
+Btl_SkillForgetfulPollen = 0x800A0168; // type:func
+Btl_SkillUncertainTheory = 0x800A01D0; // type:func
+Btl_SkillDontForgetMe = 0x800A02DC; // type:func
+Btl_SkillGuiltyBlade = 0x800A0318; // type:func
+Btl_SkillKajinEisatsu = 0x800A0338; // type:func
+Btl_SkillYashaIchimonji = 0x800A03A0; // type:func
+Btl_SkillFatalBlow = 0x800A0458; // type:func
+Btl_SkillPhatimasMiracle = 0x800A0514; // type:func
+Btl_SkillFreezingZone = 0x800A05C8; // type:func
+Btl_SkillShriek = 0x800A0674; // type:func
+Btl_SkillUnbalanceZone = 0x800A0788; // type:func
+Btl_SkillBustis = 0x800A091C; // type:func
+Btl_UseEnemySkill = 0x800A0A54; // type:func
+Btl_GuardianSetState = 0x800A0D48; // type:func
+Btl_GuardianAttack = 0x800A0E40; // type:func
+Btl_GuardianDeathRune = 0x800A0EE8; // type:func
+Btl_GuardianCastleRune = 0x800A0F88; // type:func
+Btl_GuardianLifeRune = 0x800A10E8; // type:func
+Btl_GuardianLoveRune = 0x800A1264; // type:func
+Btl_SummonGuardian = 0x800A152C; // type:func
+Btl_GetEntryObj = 0x800A1778; // type:func
+Btl_StartEntryAnim = 0x800A17F0; // type:func
+Btl_FreeEffectObjs = 0x800A189C; // type:func
+Btl_AngleToPoint = 0x800A1A50; // type:func
+Btl_Bezier = 0x800A1B10; // type:func
+Btl_StartPlainEffect = 0x800A1BB0; // type:func
+Btl_StartUpperEffect = 0x800A1C6C; // type:func
+Btl_RunUpperEffects = 0x800A1F24; // type:func
+Btl_StartBurst = 0x800A2194; // type:func
+Btl_StartFadingBurst = 0x800A2310; // type:func
+Btl_StartModelBurst = 0x800A2470; // type:func
+Btl_StartScatteredBurst = 0x800A25B0; // type:func
+Btl_StartRing = 0x800A2ACC; // type:func
+Btl_StartSpiral = 0x800A2C5C; // type:func
+Btl_StartElementBurst = 0x800A2D98; // type:func
+Btl_StartAbsorbEffect = 0x800A2F24; // type:func
+Btl_StartReflectEffect = 0x800A3060; // type:func
+Btl_StartAwakenEffect = 0x800A3170; // type:func
+Btl_StartDummyDollEffect = 0x800A33B0; // type:func
+Btl_StartFadeOut = 0x800A3514; // type:func
+Btl_EffectPlain = 0x800A3620; // type:func
+Btl_ScatterEntry = 0x800A385C; // type:func
+Btl_EffectBurst = 0x800A39A4; // type:func
+Btl_EffectModelBurst = 0x800A3FEC; // type:func
+Btl_EffectSpiral = 0x800A43C8; // type:func
+Btl_EffectRing = 0x800A4794; // type:func
+Btl_EffectAbsorb = 0x800A4AA8; // type:func
+Btl_EffectAwaken = 0x800A4EB4; // type:func
+Btl_EffectReflect = 0x800A52C4; // type:func
+Btl_EffectDummyDoll = 0x800A5730; // type:func
+Btl_EffectFadeOut = 0x800A5EAC; // type:func
+Menu_GetScreenImage = 0x800A6510; // type:func
+Menu_InitScreens = 0x800A6548; // type:func
+Menu_EnterScreen = 0x800A67B0; // type:func
+Menu_LeaveScreen = 0x800A6DE8; // type:func
+Menu_ScreenInput = 0x800A6FB0; // type:func
+Menu_DrawScreen = 0x800A7128; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====
@@ -2380,7 +2509,7 @@ func_8017D408 = 0x8017D408; // type:func
 func_8017D468 = 0x8017D468; // type:func
 func_8017D4FC = 0x8017D4FC; // type:func
 
-// The effect handler tables of the battle overlays, by effect kind (func_800A1F24, 8CCB8): one per
+// The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, 8CCB8): one per
 // hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds
 D_8017DE40 = 0x8017DE40; // size:0x190
 D_8017CA88 = 0x8017CA88; // size:0x190
@@ -2397,7 +2526,7 @@ D_80182440 = 0x80182440; // size:0x190
 D_80180CCC = 0x80180CCC; // size:0x190
 
 // ===== UT0.OVR (loaded at 0x801B0000; module ut0, reports/overlays.md) =====
-// The entry points main calls: func_800A67B0, func_800A6DE8, func_800A6FB0 and func_800A7128 (8CCB8) one
+// The entry points main calls: Menu_EnterScreen, Menu_LeaveScreen, Menu_ScreenInput and Menu_DrawScreen (8CCB8) one
 // of each group of four (the file screen, the icon and window editors, the save screen), func_800258F4
 // (13CAC) the event poll. Invented names (R7), as in config/symbols.ut0.txt. (The battle callbacks at
 // 0x8017C000 above are functions of the CDEF effect overlays, modules cdef00-cdef12.)

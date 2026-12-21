@@ -1833,14 +1833,14 @@ s32 func_8006FF60( btlCtx_t *ctx, s32 group, s32 slot, s32 arg3 )
 Btl_RollFastDraw
 
 1 with a chance of 16, 8, 4, 2 or 1 in 16, by the chance class of Fast Draw id (its
-fastDrawDefs record's first byte, func_8009E06C; invented name, R7)
+fastDrawDefs record's first byte, Btl_GetFastDrawClass; invented name, R7)
 ================
 */
 s32 Btl_RollFastDraw( s32 id )
 {
     s32 chance[5] = { 16, 8, 4, 2, 1 };
 
-    return Btl_Chance( 16, chance[func_8009E06C( id )] );
+    return Btl_Chance( 16, chance[Btl_GetFastDrawClass( id )] );
 }
 
 /*

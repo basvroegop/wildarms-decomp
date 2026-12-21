@@ -76,7 +76,7 @@ typedef struct {
 
 // Sets up a lineF5_t the way the SDK's setLineF4 does its type: the length word (7), command
 // 0x48 and the end word. An invented name (R7) after the SDK's (Fld_InitLayers, 8CCB8's
-// func_800A6548)
+// Menu_InitScreens)
 #define setLineF5( p )  ( ( p )->tag = 0x07000000, ( p )->code = 0x48, ( p )->unk_1C = 0x50005000 )
 
 /* The mouse cursor's primitives at D_8010E7C0, one set per frame buffer (placeholder names,

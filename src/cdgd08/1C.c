@@ -224,7 +224,7 @@ s32 func_8017C598( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, VECTOR *po
         entries[i].move.from.vy = pos->vy << 8;
         entries[i].move.from.vz = pos->vz << 8;
     }
-    id = func_800A1C6C( ctx, 0x5E8, 1, entries );
+    id = Btl_StartUpperEffect( ctx, 0x5E8, 1, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 8;
@@ -262,7 +262,7 @@ s32 func_8017C644( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 entry->move.frames = 0;
@@ -278,7 +278,7 @@ s32 func_8017C644( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 model->view.rot.vy += 0x40;
                 model->view.scale.vx += 0x400;
                 model->view.scale.vz += 0x400;
@@ -358,7 +358,7 @@ s32 func_8017C9DC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].move.from.vx = 0;
         entries[i].move.from.vy = 0;
     }
-    id = func_800A1C6C( ctx, 0x5E9, 1, entries );
+    id = Btl_StartUpperEffect( ctx, 0x5E9, 1, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 4;
@@ -396,7 +396,7 @@ s32 func_8017CAD0( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 entry->move.frames = 0;
@@ -413,7 +413,7 @@ s32 func_8017CAD0( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 model->view.rot.vy += 0x40;
                 model->view.scale.vx += 0x100;
                 model->view.scale.vz += 0x100;
@@ -492,7 +492,7 @@ s32 func_8017CE7C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, VECTOR *po
         entries[i].move.from.vy = pos->vy << 8;
         entries[i].move.from.vz = ( pos->vz - 0x320 ) << 8;
     }
-    id = func_800A1C6C( ctx, 0x5EA, 1, entries );
+    id = Btl_StartUpperEffect( ctx, 0x5EA, 1, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 2;
@@ -530,7 +530,7 @@ s32 func_8017CF28( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 entry->move.frames = 0;
@@ -548,7 +548,7 @@ s32 func_8017CF28( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 model->view.scale.vx += 0x80;
                 model->view.scale.vz += 0x100;
                 move = &entry->move;

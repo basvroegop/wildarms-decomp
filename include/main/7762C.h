@@ -97,7 +97,7 @@ typedef struct {
 extern s32  D_800C970C[3];          // frames of Btl_FastDrawPsychoCrack's attack (this unit's .data, asm)
 extern s32  D_800C9718[3];          // frames of Btl_FastDrawMeteorDive's attack (this unit's .data, asm)
 extern btlReflect_t btlReflects[20];     // cleared by Btl_ClearReflects, set by the drivers
-extern s32  D_8012D860[4];          // hits per unit of a group (Btl_ArmRocket), for func_8009DD08
+extern s32  D_8012D860[4];          // hits per unit of a group (Btl_ArmRocket), for Btl_FireArm
 
 //
 // 7762C.c

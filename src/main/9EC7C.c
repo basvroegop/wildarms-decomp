@@ -13,7 +13,7 @@ UnkFx_800AF9F4      *D_800D2E70;    /* .sbss common */
 func_800AF89C
 
 Sets up the 16 semi-transparent 2x2 tiles of D_80104B88 (the last one red, the others grey) and
-opens the panel at 96, 56, 48 x 48. arg0, the menu stack's second argument (func_800A67B0 passes
+opens the panel at 96, 56, 48 x 48. arg0, the menu stack's second argument (Menu_EnterScreen passes
 it in $a0), is not used
 ================
 */
@@ -57,13 +57,13 @@ void func_800AF9A0( void )
 ================
 func_800AF9C8
 
-Leaves (func_800A6DE8) on any of the buttons 0x4280000
+Leaves (Menu_LeaveScreen) on any of the buttons 0x4280000
 ================
 */
 void func_800AF9C8( s32 pad )
 {
     if ( pad & 0x4280000 ) {
-        func_800A6DE8();
+        Menu_LeaveScreen();
     }
 }
 
@@ -239,7 +239,7 @@ func_800B00C0
 
 The letter effect's frame: turns every letter's three angles by 8, places its quad by them
 (z 0x200 + rcos / 8, x by rsin * 180, y by rsin * 140) and gives a letter that is 0x400 or
-farther a new random glyph; then leaves (func_800A6DE8) if done
+farther a new random glyph; then leaves (Menu_LeaveScreen) if done
 ================
 */
 void func_800B00C0( s32 done )
@@ -279,7 +279,7 @@ void func_800B00C0( s32 done )
         }
     }
     if ( done ) {
-        func_800A6DE8();
+        Menu_LeaveScreen();
     }
 }
 
@@ -389,6 +389,6 @@ void func_800B05B4( s32 pad )
         list->unk_0 += 8;
         list->unk_2 -= 8;
     } else if ( pad & 0x280000 ) {
-        func_800A6DE8();
+        Menu_LeaveScreen();
     }
 }

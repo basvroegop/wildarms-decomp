@@ -321,7 +321,7 @@ The name screen's input (pad: the buttons): up, down, left and right move the cu
 letter rows (15 columns) and the button row 6 (buttons 3..5; D_800CACFC maps a button to the
 column above it); select types the letter at the name's text cursor or presses a button (3, 4
 move the text cursor, 5 ends: trailing spaces cut, the name stored by its type, then
-func_800A6DE8); 0x80000 deletes the last letter, 0x400000 and 0x1000000 move the text cursor,
+Menu_LeaveScreen); 0x80000 deletes the last letter, 0x400000 and 0x1000000 move the text cursor,
 0x8000000 jumps to button 5. The first call only arms it
 ================
 */
@@ -449,7 +449,7 @@ void func_800A8224( s32 pad )
                         strcpy( (char *)&D_80019A98[D_8010DFB8.unk_0[9].n * 18], D_800DD4B0 );
                         break;
                     }
-                    func_800A6DE8();
+                    Menu_LeaveScreen();
                 }
                 break;
             }

@@ -723,7 +723,7 @@ s32 Menu_RunMainMenu( s32 pad )
                         } else {
                             switch ( win->cursor[0] ) {
                             case 0:
-                                func_800A67B0( 11, 0, 0 );
+                                Menu_EnterScreen( 11, 0, 0 );
                                 break;
                             case 6:
                             case 7:

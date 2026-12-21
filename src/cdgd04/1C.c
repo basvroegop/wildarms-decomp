@@ -332,7 +332,7 @@ s32 func_8017C974( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
     entry.move.from.vx = pos->vx;
     entry.move.from.vy = pos->vy + ( dy << 8 ) - 0x25800;
     entry.move.from.vz = pos->vz + ( dz << 8 );
-    id = func_800A1C6C( ctx, 0x5F3, 1, &entry );
+    id = Btl_StartUpperEffect( ctx, 0x5F3, 1, &entry );
     if ( id >= 0 ) {
         btlEffectArgs[id].unit = unit;
         btlEffectArgs[id].target = target;
@@ -362,7 +362,7 @@ void func_8017CA30( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
@@ -377,7 +377,7 @@ void func_8017CA30( btlCtx_t *ctx, btlEffect_t *rec )
         live = 0;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
                 model->view.rot.vy = rand() & 0xFFF;
@@ -420,7 +420,7 @@ void func_8017CC28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
     entry.move.from.vz = pos->vz - 0x7800;
     entry.move.to = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.to, Btl_GetUnitOffset( target ) );
-    id = func_800A1C6C( ctx, 0x5F4, 1, &entry );
+    id = Btl_StartUpperEffect( ctx, 0x5F4, 1, &entry );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = Btl_MoveLength( &entry.move );
@@ -436,7 +436,7 @@ func_8017CD4C
 Effect handler. Step 1: shows each entry's model (0x1), placed, 0x400 wide and as tall as the
 record's timer / 300, turned to face along its move, for 40 frames. Step 2: each model flickers
 in width and rocks from side to side by its frames; at 40 and 20 frames left runs
-func_800A2194 on the record target, and when the frames run out drops the model; the record
+Btl_StartBurst on the record target, and when the frames run out drops the model; the record
 ends when no entry is left, and takes one from btlEffectsLeft
 ================
 */
@@ -454,7 +454,7 @@ void func_8017CD4C( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
@@ -473,7 +473,7 @@ void func_8017CD4C( btlCtx_t *ctx, btlEffect_t *rec )
         live = 0;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
                 model->view.scale.vx = ( rand() & 0x1FF ) + 0x400;
@@ -493,7 +493,7 @@ void func_8017CD4C( btlCtx_t *ctx, btlEffect_t *rec )
                     model->view.rot.vx = 0x800;
                 }
                 if ( move->left == 40 || move->left == 20 ) {
-                    func_800A2194( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 2, 4, 0x6D,
+                    Btl_StartBurst( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 2, 4, 0x6D,
                                    0x5A );
                 }
                 if ( move->left > 0 ) {
@@ -533,7 +533,7 @@ s32 func_8017D0A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.move.from = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     entry.move.from.vy = -0x25800;
-    id = func_800A1C6C( ctx, 0x5F5, 1, &entry );
+    id = Btl_StartUpperEffect( ctx, 0x5F5, 1, &entry );
     if ( id >= 0 ) {
         btlEffectArgs[id].unit = unit;
         btlEffectArgs[id].target = target;
@@ -545,7 +545,7 @@ s32 func_8017D0A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017D180
 
 Effect handler. Step 1: shows each entry's model, placed, at height scale 0x2000, for 0x20
-frames. Step 2: places each model, turned to a random y angle, with func_800A2194's hit on the
+frames. Step 2: places each model, turned to a random y angle, with Btl_StartBurst's hit on the
 record's target at 16 frames left, until its frames run out, then drops it; the record ends
 when no entry is left, and takes one from btlEffectsLeft
 ================
@@ -564,7 +564,7 @@ void func_8017D180( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
@@ -578,12 +578,12 @@ void func_8017D180( btlCtx_t *ctx, btlEffect_t *rec )
         live = 0;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
                 model->view.rot.vy = rand() & 0xFFF;
                 if ( entry->move.left == 0x10 ) {
-                    func_800A2194( ctx, btlEffectArgs[rec - btlEffects].target, 0x10,
+                    Btl_StartBurst( ctx, btlEffectArgs[rec - btlEffects].target, 0x10,
                                    2, 7, 0x6D, 0x5A );
                 }
                 if ( entry->move.left > 0 ) {

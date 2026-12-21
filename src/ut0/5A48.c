@@ -613,7 +613,7 @@ void Card_SaveScreenFrame( s32 pad )
                  || ( D_800D2DF0 == 2 && D_801BF3E8 == 1 ) ) {
                 Snd_Play( 1 );
                 Card_CloseSaveScreen();
-                func_800A67B0( 1, 0, 0 );
+                Menu_EnterScreen( 1, 0, 0 );
                 return;
             }
             if ( D_800D2DF0 == 0 && D_801BF3E8 == 1 ) {
@@ -635,7 +635,7 @@ void Card_SaveScreenFrame( s32 pad )
             if ( D_800D2DF0 == 2 ) {
                 D_800D2C5E = 3;
             }
-            func_800A6DE8();
+            Menu_LeaveScreen();
             return;
         }
     } else if ( D_801BFA02 == 2 ) {
@@ -757,7 +757,7 @@ void Card_SaveScreenFrame( s32 pad )
         if ( pad & 0x200000 ) {
             Snd_Play( 1 );
             D_800D2C5E = 2;
-            func_800A6DE8();
+            Menu_LeaveScreen();
             return;
         }
         if ( ( pad & 0x80000 ) && !( demoMode & 2 ) ) {
@@ -768,7 +768,7 @@ void Card_SaveScreenFrame( s32 pad )
         if ( D_800D2DF0 != 1 ) {
             D_800D2C5E = 1;
         }
-        func_800A6DE8();
+        Menu_LeaveScreen();
         return;
     }
     pulseFrame++;

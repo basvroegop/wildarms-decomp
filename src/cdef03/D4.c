@@ -65,7 +65,7 @@ s32 func_8017C0D4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].move.ease = D_80182458.ease;
     }
     for ( j = 0; j < D_80182458.records; j++ ) {
-        id = func_800A1C6C( ctx, D_80182458.kind, D_80182458.count, entries );
+        id = Btl_StartUpperEffect( ctx, D_80182458.kind, D_80182458.count, entries );
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             if ( D_80182458.flags & SPAWNF_TIMER_STEP ) {
@@ -84,7 +84,7 @@ s32 func_8017C0D4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
                 // both in one register, so after a record with models the loop goes on from its
                 // entry count)
                 for ( j = 0; j < effect->count; j++, entry++ ) {
-                    if ( func_800A1778( entry, &model, &obj ) ) {
+                    if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
                         if ( D_80182458.flags & SPAWNF_TURN ) {
                             model->view.rot.vx = D_80182384.vx;
                             model->view.rot.vy = D_80182384.vy;
@@ -400,7 +400,7 @@ Command callback
 */
 void func_8017D21C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_800A2470( ctx, target, 0, 2, 0xA );
+    Btl_StartModelBurst( ctx, target, 0, 2, 0xA );
 }
 
 /*
@@ -455,8 +455,8 @@ Command callback
 void func_8017D3C4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x1D );
-    func_800A2194( ctx, target, 0x10, 3, 4, 0x6B, 0x24 );
-    func_800A2310( ctx, target, 0x10, 2, 0xA, 0x50 );
+    Btl_StartBurst( ctx, target, 0x10, 3, 4, 0x6B, 0x24 );
+    Btl_StartFadingBurst( ctx, target, 0x10, 2, 0xA, 0x50 );
 }
 
 /*
@@ -615,7 +615,7 @@ void func_8017D850( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017D924
 
 Command callback: light vectors D_80182374 (0x1000, 0x1000, 0x1000), spawns effect 0x517 from unit to target,
-then func_800A2194 and func_800A1C3C on target
+then Btl_StartBurst and func_800A1C3C on target
 ================
 */
 void func_8017D924( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -635,7 +635,7 @@ void func_8017D924( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     D_80182458.fromLift = 0;
     D_80182458.toLift = 0;
     func_8017C0D4( ctx, unit, target );
-    func_800A2194( ctx, target, 0x10, 1, 8, 0xA, 0xA );
+    Btl_StartBurst( ctx, target, 0x10, 1, 8, 0xA, 0xA );
     func_800A1C3C( ctx, target, unit );
 }
 
@@ -657,7 +657,7 @@ s32 func_8017DA54( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.move.from = Btl_GetUnitMove( target )->pos;
     entry.move.left = 0x10;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
-    id = func_800A1C6C( ctx, 0x518, 1, &entry );
+    id = Btl_StartUpperEffect( ctx, 0x518, 1, &entry );
     if ( id >= 0 ) {
         btlEffectArgs[id].arg = func_80071B0C( func_80071B00( target ) ) / 256;
         btlEffectArgs[id].unit = unit;
@@ -676,8 +676,8 @@ Command callback
 void func_8017DB58( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x1D );
-    func_800A2194( ctx, target, 0x10, 3, 4, 0x6C, 0x6C );
-    func_800A2470( ctx, target, 6, 2, 0xA );
+    Btl_StartBurst( ctx, target, 0x10, 3, 4, 0x6C, 0x6C );
+    Btl_StartModelBurst( ctx, target, 6, 2, 0xA );
     func_800A1C3C( ctx, target, unit );
 }
 
@@ -691,7 +691,7 @@ Command callback
 void func_8017DBF0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x1D );
-    func_800A2194( ctx, target, 0x10, 4, 8, 0x50, 0x50 );
+    Btl_StartBurst( ctx, target, 0x10, 4, 8, 0x50, 0x50 );
     func_800A1C3C( ctx, target, unit );
 }
 
@@ -700,7 +700,7 @@ void func_8017DBF0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017DC6C
 
 Command callback: light vectors D_80182374 (0, 0, 0), spawns effect 0x517 from unit to target,
-then func_800A2194 and func_800A1C3C on target
+then Btl_StartBurst and func_800A1C3C on target
 ================
 */
 void func_8017DC6C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -720,7 +720,7 @@ void func_8017DC6C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     D_80182458.fromLift = 0;
     D_80182458.toLift = 0;
     func_8017C0D4( ctx, unit, target );
-    func_800A2194( ctx, target, 0x10, 1, 8, 0x67, 0x67 );
+    Btl_StartBurst( ctx, target, 0x10, 1, 8, 0x67, 0x67 );
     func_800A1C3C( ctx, target, unit );
 }
 
@@ -729,7 +729,7 @@ void func_8017DC6C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017DD94
 
 Command callback: light vectors D_80182374 (0x1000, 0x2000, 0x1000), spawns effect 0x517 from unit to target,
-then func_800A2194 and func_800A1C3C on target
+then Btl_StartBurst and func_800A1C3C on target
 ================
 */
 void func_8017DD94( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -749,7 +749,7 @@ void func_8017DD94( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     D_80182458.fromLift = 0;
     D_80182458.toLift = 0;
     func_8017C0D4( ctx, unit, target );
-    func_800A2194( ctx, target, 0x10, 1, 8, 0x6D, 0x6D );
+    Btl_StartBurst( ctx, target, 0x10, 1, 8, 0x6D, 0x6D );
     func_800A1C3C( ctx, target, unit );
 }
 
@@ -763,7 +763,7 @@ Command callback
 void func_8017DEBC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x1D );
-    func_800A2194( ctx, target, 0x10, 4, 8, 0x91, 0x91 );
+    Btl_StartBurst( ctx, target, 0x10, 4, 8, 0x91, 0x91 );
     func_800A1C3C( ctx, target, unit );
 }
 
@@ -777,7 +777,7 @@ Command callback
 void func_8017DF38( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x1D );
-    func_800A2194( ctx, target, 0x10, 4, 8, 0x90, 0x90 );
+    Btl_StartBurst( ctx, target, 0x10, 4, 8, 0x90, 0x90 );
     func_800A1C3C( ctx, target, unit );
 }
 
@@ -791,7 +791,7 @@ Command callback
 void func_8017DFB4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x1D );
-    func_800A2194( ctx, target, 0x11, 4, 8, 0xA, 0x3C );
+    Btl_StartBurst( ctx, target, 0x11, 4, 8, 0xA, 0x3C );
     func_800A1C3C( ctx, target, unit );
 }
 
@@ -845,7 +845,7 @@ s32 func_8017E128( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
             entries[j].move.from = D_801823AC[i];
             entries[j].move.left = 0x100;
         }
-        id = func_800A1C6C( ctx, 0x519, 8, entries );
+        id = Btl_StartUpperEffect( ctx, 0x519, 8, entries );
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = 3;
@@ -861,7 +861,7 @@ s32 func_8017E128( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017E264
 
 Spawns two effect 0x516 pairs, twice, at unit's place plus its offset, of the kinds
-D_801823DC and D_801823E4 give for D_800D28D8, with colour scale (func_8017C6A8). arg2 is not
+D_801823DC and D_801823E4 give for trumpCardLevel, with colour scale (func_8017C6A8). arg2 is not
 read
 ================
 */
@@ -874,8 +874,8 @@ void func_8017E264( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 scal
     Btl_AddPos( &pos[0], Btl_GetUnitOffset( unit ) );
     func_8017C6A8( scale, scale, 0, 0, 0, 0 );
     for ( i = 0; i < 2; i++ ) {
-        func_8017CC44( ctx, pos, D_801823DC[D_800D28D8], 0x10, arg3, 0x7212, 0x08000000 );
-        func_8017CC44( ctx, pos, D_801823E4[D_800D28D8], 0x10, arg3, 0x7212, 0x08000000 );
+        func_8017CC44( ctx, pos, D_801823DC[trumpCardLevel], 0x10, arg3, 0x7212, 0x08000000 );
+        func_8017CC44( ctx, pos, D_801823E4[trumpCardLevel], 0x10, arg3, 0x7212, 0x08000000 );
     }
 }
 
@@ -966,7 +966,7 @@ void func_8017E4CC( btlCtx_t *ctx, btlEffect_t *rec )
         }
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 move = &entry->move;
                 if ( flags & 0x1 ) {
@@ -1026,7 +1026,7 @@ void func_8017E4CC( btlCtx_t *ctx, btlEffect_t *rec )
     case 2:
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
                 if ( btlEffectsLeft == 1 ) {
@@ -1192,8 +1192,8 @@ s32 func_8017EDD8( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
-                func_800A17F0( entry, obj, entry->unk_1, 0 );
+            if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
+                Btl_StartEntryAnim( entry, obj, entry->unk_1, 0 );
                 live += func_8017EB3C( ctx, rec, entry, i );
             }
         }
@@ -1205,14 +1205,14 @@ s32 func_8017EDD8( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && !func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 if ( move->left != 0 ) {
                     move->left--;
                 }
                 if ( move->left < move->frames ) {
                     if ( move->left == move->frames - 1 ) {
-                        func_800A17F0( entry, obj, entry->unk_1, 1 );
+                        Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
                     }
                     n = rec - btlEffects;
                     if ( btlEffectArgs[n].flags & 0x1000 ) {
@@ -1260,7 +1260,7 @@ its model in colour slot 2 for the first entry, else 6 (flags 0x4, 0x20), and th
 sets bit 0x80 of the record's flags and moves the record on; steps 2-4 (16 frames each) run
 func_8017E264 on target with kinds 0, 1, 2 (step 2 first clears flag bit 0x1 and model bit
 0x1 and sets the colour scale 0x2000) and func_800A1C3C from the unit, which also ends the
-entry at step 2 or 3 when D_800D28D8 allows no more steps (0 more at kind 0, 1 at 4, else 2);
+entry at step 2 or 3 when trumpCardLevel allows no more steps (0 more at kind 0, 1 at 4, else 2);
 step 5 drops the entry. Returns 1 while the entry lives (nothing for other steps)
 ================
 */
@@ -1275,7 +1275,7 @@ s32 func_8017F158( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
     s32                     steps;
     s32                     live;
 
-    switch ( D_800D28D8 ) {
+    switch ( trumpCardLevel ) {
     case 0:
         steps = 2;
         break;
@@ -1456,7 +1456,7 @@ func_8017F8D4
 
 Entry step: at step 1 (12 frames) turns the model (func_8017C8AC), and the last entry sets bit
 0x80 of the record's flags and moves the record on; at step 2 (16 frames) the last entry shows
-func_800A1BB0's kind 0, 0x49 at its place and moves the record on; at step 3 (12 frames) the
+Btl_StartPlainEffect's kind 0, 0x49 at its place and moves the record on; at step 3 (12 frames) the
 entry starts from its end toward the place Btl_GetTargetPos gives for unit's command (at height
 0), turns the model, and the last sets bit 0x200 and moves the record on; at step 4 (8 frames)
 the entry starts from its end, and the last moves its start to that place, spawns kinds 0x6C
@@ -1490,7 +1490,7 @@ s32 func_8017F8D4( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->left = 16;
         live = 1;
         if ( i == rec->count - 1 ) {
-            func_800A1BB0( ctx, 0, 0x49, move->pos, 0x7D00 );
+            Btl_StartPlainEffect( ctx, 0, 0x49, move->pos, 0x7D00 );
             rec->step++;
         }
         break;
@@ -2106,7 +2106,7 @@ void func_80180FC0( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( !( entry->flags & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
+            if ( !( entry->flags & 0x1 ) || !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 continue;
             }
             Btl_SetModel( entry->unk_2, entry->unk_1 );
@@ -2201,7 +2201,7 @@ void func_80180FC0( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( !( entry->flags & 0x1 ) || !func_800A1778( entry, &model, &obj ) ) {
+            if ( !( entry->flags & 0x1 ) || !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 continue;
             }
             move = &entry->move;
@@ -2256,12 +2256,12 @@ void func_80180FC0( btlCtx_t *ctx, btlEffect_t *rec )
             Btl_PlaceView( &entry->move, &model->view );
             if ( flags & ( 0x200 | 0x40000 ) ) {
                 if ( ( flags & 0x200 ) || !( move->left % 3 ) ) {
-                    func_800A1BB0( ctx, 0, btlEffectArgs[rec - btlEffects].arg, move->pos,
+                    Btl_StartPlainEffect( ctx, 0, btlEffectArgs[rec - btlEffects].arg, move->pos,
                                    0x7D00 );
                 }
             }
             if ( ( flags & 0x400 ) && move->left == 3 ) {
-                func_800A1BB0( ctx, 0, btlEffectArgs[rec - btlEffects].arg, move->pos, 0x7D00 );
+                Btl_StartPlainEffect( ctx, 0, btlEffectArgs[rec - btlEffects].arg, move->pos, 0x7D00 );
             }
             if ( move->left > 0 ) {
                 live++;
@@ -2385,7 +2385,7 @@ void func_80181BB8( btlCtx_t *ctx, btlEffect_t *rec )
     case 1:
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 if ( entry->move.left == 16 ) {
                     Btl_SetModel( entry->unk_2, entry->unk_1 );
                     model->flags |= 0x1;
@@ -2410,7 +2410,7 @@ void func_80181BB8( btlCtx_t *ctx, btlEffect_t *rec )
         live = 0;
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_PlaceView( &entry->move, &model->view );
                 scale = entry->move.ease;
                 model->view.scale.vx -= scale;
@@ -2476,7 +2476,7 @@ s32 func_80181EE4( btlCtx_t *ctx, btlEffect_t *rec )
         angle = 0;
         step = 0x1000 / rec->count;
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->unk_2, entry->unk_1 );
                 model->flags |= 0x1;
                 move = &entry->move;
@@ -2498,7 +2498,7 @@ s32 func_80181EE4( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
-            if ( ( entry->flags & 0x1 ) && func_800A1778( entry, &model, &obj ) ) {
+            if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 move->to.vy += 0xAA;
                 move->to.vz += 4;

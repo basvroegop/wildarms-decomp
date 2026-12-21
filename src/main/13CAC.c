@@ -282,7 +282,7 @@ void func_80024F48( void )
 func_80025130
 
 Loads 0x10800 bytes to D_8001E508 (UT0.OVR from the CD, or the PCsim file
-D_800C7614[0] in directory "UT0"), then runs func_800A67B0 on them
+D_800C7614[0] in directory "UT0"), then runs Menu_EnterScreen on them
 ================
 */
 void func_80025130( s32 arg0, s32 arg1, s32 arg2 )
@@ -297,7 +297,7 @@ void func_80025130( s32 arg0, s32 arg1, s32 arg2 )
     } else {
         Cd_ReadHost( D_800D25AC, D_800C7614[0], D_8001E508, 0x10800 );
     }
-    func_800A67B0( arg0, arg1, arg2 );
+    Menu_EnterScreen( arg0, arg1, arg2 );
 }
 
 /*
@@ -623,7 +623,7 @@ s32 func_800258F4( void )
 
     // RULE-EXCEPTION: R30, retail keeps the game mode in the port index's register (a mode local
     // of its own moves 21 words)
-    i = D_801136AC[D_800D2C84];
+    i = screenStack[screenDepth];
     D_800D2EF0 = 0;
     if ( ( D_800D2C50 & 0x20000000 ) && ( i == 1 || i == 9 ) ) {
         done = Card_PollEvents();
@@ -757,7 +757,7 @@ s32 func_800258F4( void )
     }
     if ( demoMode & 2 ) {
         if ( ( padHeld & 0x900 ) == 0x900 ) {
-            i = D_801136AC[D_800D2C84];
+            i = screenStack[screenDepth];
             if ( i != 1 && i != 9 ) {
                 D_800D2EF0 = -1;
             }
@@ -769,7 +769,7 @@ s32 func_800258F4( void )
             D_800D25E0[0] = 0;
         }
         if ( D_800D25E0[0] >= 30 ) {
-            i = D_801136AC[D_800D2C84];
+            i = screenStack[screenDepth];
             if ( i == 1 || i == 9 ) {
                 D_800D25E0[0] = 0;
             } else {
@@ -2334,7 +2334,7 @@ Fld_PlaceWindowGrid
 
 Places the grid points of layer rec (frame buffer buf) under the D_8012D288 windows its flags 0x10000 and
 0x20000 show, and draws them (Fld_DrawLayer); flags 0xC0000000 then say whether any was. Does
-nothing while the geometry offset is held (D_800D2C50 bit 29 with D_801136AC 13)
+nothing while the geometry offset is held (D_800D2C50 bit 29 with screenStack 13)
 ================
 */
 void Fld_PlaceWindowGrid( fldLayer_t *rec, s32 buf )
@@ -2354,7 +2354,7 @@ void Fld_PlaceWindowGrid( fldLayer_t *rec, s32 buf )
     D_8012DAA8[1][buf] = 0;
     D_8012D790[1][buf] = 0;
     n = 0;
-    if ( ( D_800D2C50 & 0x20000000 ) && D_801136AC[D_800D2C84] == 13 ) {
+    if ( ( D_800D2C50 & 0x20000000 ) && screenStack[screenDepth] == 13 ) {
         return;
     }
     if ( rec->flags & LAYERF_WINDOW0 ) {

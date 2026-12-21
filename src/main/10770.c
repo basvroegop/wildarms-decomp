@@ -259,7 +259,7 @@ void func_80021904( void )
     Menu_ClearSprites();
     Menu_InitMainMenu();
     func_80090A9C();
-    func_800A6548();
+    Menu_InitScreens();
     func_80067698();
     func_80026938();
     func_80030058();
@@ -499,7 +499,7 @@ void main( void )
         func_8002B7AC();
         Gfx_SetView( &fldView );
         if ( !( D_800D2C50 & 0x60000000 ) && saverIdle >= saverDelay ) {
-            func_800A67B0( 13, 0, 0 );
+            Menu_EnterScreen( 13, 0, 0 );
         }
         if ( !( D_800D2C50 & 0x80000000 ) ) {
             if ( D_800D2C50 & 0x4000000 ) {
@@ -569,10 +569,10 @@ void main( void )
                 Menu_SortWindows();
                 Menu_TypeText();
                 Menu_StepSprites();
-                func_800A6FB0( pad );
+                Menu_ScreenInput( pad );
                 Menu_StepPanels();
                 func_80026538( root + 1, D_80104F00.unk_8 );
-                func_800A7128( ot, D_80104F00.unk_8 );
+                Menu_DrawScreen( ot, D_80104F00.unk_8 );
                 Menu_DrawTextBoxes( root + 1, D_80104F00.unk_8 );
                 Menu_DrawSprites( root + 1, D_80104F00.unk_8 );
                 Menu_DrawWindows( root + 1, D_80104F00.unk_8 );

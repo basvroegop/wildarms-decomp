@@ -128,7 +128,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             if ( slotFn != NULL ) {
                 slotFn( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
-            func_800A0A54( ctx );
+            Btl_UseEnemySkill( ctx );
             unit->step++;
             break;
         case 6:
@@ -227,7 +227,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             if ( slotFn != NULL ) {
                 slotFn( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
-            func_800A0A54( ctx );
+            Btl_UseEnemySkill( ctx );
             unit->step++;
             break;
         case 7:
@@ -338,7 +338,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             if ( slotFn != NULL ) {
                 slotFn( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
-            func_800A0A54( ctx );
+            Btl_UseEnemySkill( ctx );
             unit->step++;
             break;
         case 5:
