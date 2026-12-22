@@ -1781,7 +1781,7 @@ hiddenMaps = 0x8001879E;
 dimTextColour = 0x800D255C;
 teleportPlace = 0x800D2D0C;
 fldMusic = 0x800D2D18;
-// lane 124: the save data and the name entry (menu_name)
+// lane 124: the save data (game_save) and the name entry (menu_name)
 // and the race's five names (menu_saver)
 nameLetters = 0x800193FC;
 runnerNames = 0x80019A98;
@@ -3690,7 +3690,7 @@ Menu_AddScreenPanel = 0x800AEC44; // type:func
 // the Teleport places and the field's music
 Menu_GetMapLetter = 0x80060588; // type:func
 Menu_GetMapNumber = 0x800605D8; // type:func
-// lane 124: the save data and the name entry (menu_name)
+// lane 124: the save data (game_save) and the name entry (menu_name)
 // and the race's five names (menu_saver)
 Gfx_LoadImage = 0x800A7318; // type:func
 Gfx_StoreImage = 0x800A735C; // type:func

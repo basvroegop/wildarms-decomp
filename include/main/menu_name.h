@@ -1,5 +1,4 @@
-// menu_name.h -- what menu_name.c defines: the save data put back in place, and the name entry
-// screen
+// menu_name.h -- what menu_name.c defines: the name entry screen
 
 #ifndef MAIN_MENU_NAME_H
 #define MAIN_MENU_NAME_H
@@ -8,23 +7,6 @@
 #include "main/menu_window.h"
 
 // Invented names (R7) in this header
-
-/* ===== The save data ===== */
-
-// read only by this unit's C and UT0.OVR's so far (owners open: .bss commons)
-extern u_long           *saveBlock;         // the save data, in workBuffer (UT0.OVR's SAVE_DATA)
-extern u_long           workBuffer[];       // a buffer users share: the save data, UT0.OVR's card
-                                            // screen, menu_saver's effects
-extern s16              savedMap;           // in workBuffer: the map of the saved game state
-extern s32              gameFlags[40];      // copied from workBuffer by Game_RestoreSave
-
-// RULE-EXCEPTION: R25, Gfx_LoadImage and Gfx_StoreImage (u_long *data, s16 x, s16 y, s16 w, s16 h)
-// have no declaration: ut0 passes halfwords and computed ints into their s16 parameters
-// unextended, in 12 functions, which is a call with no prototype in scope. menu_name's own calls
-// follow the definitions. (An empty parameter list cannot stand here: it conflicts with the
-// s16 parameters of the definitions.)
-void Game_RestoreSave( void );
-s32  Game_GetSavedMap( void );
 
 /* ===== The name entry (MSCREEN_NAME) ===== */
 

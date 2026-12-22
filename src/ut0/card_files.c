@@ -272,7 +272,7 @@ void Card_WatchCards( s32 inMenu )
                     cardCursorRow = 0;
                     cardMode = CARDMODE_MENU;
                 } else {
-                    // RULE-EXCEPTION: R25, no prototype in scope (menu_name.h); the arguments are
+                    // RULE-EXCEPTION: R25, no prototype in scope (game_save.h); the arguments are
                     // constants, so the bytes are the same either way
                     Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
                     Gfx_LoadImage( saveBlock, 0x182, 0x108, 8, 32 );
@@ -295,7 +295,7 @@ void Card_WatchCards( s32 inMenu )
                     Card_ShowMessage( CARDMSG_EXIT, 0, 0 );
                 } else {
                     cardScreenState = CARDSTATE_MENU;
-                    // RULE-EXCEPTION: R25, no prototype in scope (menu_name.h); the arguments are
+                    // RULE-EXCEPTION: R25, no prototype in scope (game_save.h); the arguments are
                     // constants, so the bytes are the same either way
                     Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
                     Gfx_LoadImage( saveBlock, 0x182, 0x108, 8, 32 );

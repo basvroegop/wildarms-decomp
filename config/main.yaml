@@ -231,7 +231,9 @@ segments:
       - [0x90B58, c, btl_upperstart]
       - [0x92A00, c, btl_uppereffect]
       - [0x958F0, c, menu_screen]
-      - [0x966F8, c, menu_name]
+      # menu_name: started with game_save until lane 140 (reports/units.md, section 11)
+      - [0x966F8, c, game_save]
+      - [0x96D0C, c, menu_name]
       - [0x97C70, c, menu_shop]
       - [0x9E058, c, menu_controller]
       # menu_map: menu_controller's last function and menu_saver's first three (from 0x9EC7C) until lane 140

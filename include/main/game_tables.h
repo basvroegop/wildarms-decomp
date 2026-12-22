@@ -361,7 +361,7 @@ extern char             charNames[][17];    // by character id (CHAR_*): "Rudy",
                                             // "Cecilia", "Hanpan"; 17 bytes each (also read by
                                             // menu_list, menu_text, menu_party, menu_skill,
                                             // btl_status, btl_unit, btl_partywin, btl_memberwin,
-                                            // menu_name, menu_shop)
+                                            // game_save, menu_name, menu_shop)
 extern char             classNames[4][19];  // the class names ("Outcast", "Swordsman",
                                             // "Magician", "Mouse"; menu_status's
                                             // Menu_StatusWinDraw)
