@@ -312,6 +312,23 @@ modules en alle workers:
   `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_80030ED8` (geen caller), `func_80032964`
   (leeg), `D_800D2D0C`, `D_80117A34`/`D_80117A38` (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
   moeten) en de geluiden van 281D4 die `Fld_DoMapRequests` zet (`D_800D2604` ..).
+- **Naamronde 121 (lane 121, 2026-12-22): units 55710, 6491C, 6824C.** Het frame, het tekenen en de camera van het
+  gevecht, in 12 + 7 + 12 banners (R33). 55710: de debugmeter van main (`Sys_InitMeter` .. `Sys_DebugKeys`, `meterBar_t`),
+  `Fld_DrawModeChars`, de zeven handgeschreven GTE-tekenaars (ORIGINAL-ASM, naar hun primitive: `Btl_DrawBlockGT3`,
+  `Btl_DrawFieldBlock`, `Btl_CastShadow`, ...), de bestanden (`Btl_GetFile` met `fieldFiles` .. `guardianFiles` naar
+  CDFLR/CDPL/CDEN/CDEF/CDGD; `btlFile_t`/`btlFileGroup_t`/`btlFileSlot_t`; `Btl_StepRead`, `Btl_LoadFile`,
+  `Btl_LoadImages`, `btlImageArea_t`, `effectFileNames`/`guardianFileNames`), de opzet (`fieldDefs`/`btlFieldDef_t`,
+  `eventEncounters`, `Btl_Reset`, `Btl_CountRounds`; `gameState.rounds`/`escapes`/`battles` waren `unk_42C`/`430`/`432`),
+  `Btl_Enter`/`Btl_Leave`, de berichtvakken (`btlBox_t`, `BOXF_*` in `btl_local.h`; `btlMsgBox`, `btlStatusBox`) en de
+  getallen (`Btl_StackNums`, `Btl_DrawNums`, `btlNumCount_t`). 6491C: `Btl_PosePart`/`Btl_PosePartAt` (commando's 1 en 10
+  van het modelscript, `poseCmdSizes`/`poseAtCmdSizes`), `Btl_MarkGroundFaces`, `fieldInBack`. 6824C: de ringen van lijnen
+  (`Btl_ForceRings`, Jack's Force; `Btl_StepLineRing`), de camera (`Btl_Cam*`, `camFixed*`, `camPresets`) en de shots naar
+  hun soort in `camShotKind` (`Btl_Shot*` 0-12, de vervolgen `Btl_Shot*Next`, `Btl_Pick*Shot`, `Btl_SupportSpellShot`/
+  `Btl_AttackSpellShot`, `unitShotTurns`, `targetShotTurns`, `camShotStep`). Kaart, voorgestelde bestanden en het bewijs
+  voor de grens `6491C | 6824C` in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol of caller:
+  `func_80066BB4`, `func_80068394`, `func_8006C04C`, `func_80076104` (leeg), `func_80067074` (ORIGINAL-ASM, geen caller),
+  `func_80067714`/`func_800677E8`/`func_800770C4` (onbereikbaar, besluit I), `func_800799D0` (geen caller); globals
+  `D_800D2748`..`D_800D2750`, `D_800D3020` en de `.sbss`-commons die `Btl_Start`/`Btl_Enter` wissen.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.

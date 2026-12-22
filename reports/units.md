@@ -370,6 +370,63 @@ does, and fits as its first function (section 9 leaves the boundary open). Sugge
 `Fld_StepLeader` .. `Fld_MoveLeader`), `fld_frame.c` (the field's frame). Not moved: no byte
 evidence for a boundary inside the unit.
 
+**`55710`, `6491C`, `6824C`: the battle's frame, drawing and camera (lane 121, 2026-12-22; no
+boundary moved).** Banners in the three `.c` files and their headers:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 55710 | the debug meter and keys | 80066330-80066BBC | `Sys_InitMeter`, `Sys_HoldMeterPeak`, `Sys_DrawMeter` (main's frame meter), `Sys_ResetMeter`, `Sys_DebugKeys` (the debug view's turn); `func_80066BB4` (empty) | .data 800C8B2C (`meterBars`); .sdata `viewTurnSteps`; commons `meterHolds`, `meterPeaks`, `meterPrims`, `meterTextPrims` |
+| 55710 | the player's mode characters | 80066BBC-80066DC8 | `Fld_DrawModeChars` | common `modeCharPrims` |
+| 55710 | the model block drawers | 80066DC8-8006760C | handwritten GTE, ORIGINAL-ASM, named by the primitive they build: `Btl_DrawBlockGT3`, `Btl_DrawBlockGT3Lit`, `func_80067074` (POLY_FT3, no caller), `Btl_DrawFieldBlock`, `Btl_DrawShadowBlock`, `Btl_DrawBlockG3`, `Btl_CastShadow` | - |
+| 55710 | the battle's files | 8006760C-80067698 | `Btl_GetFile` (kinds 1-6: field, party, the encounter's two parts, effect overlay, Guardian) | .sdata `fieldFiles` .. `guardianFiles` |
+| 55710 | start-up | 80067698-800678BC | `Btl_Init`; `func_80067714`, `func_800677E8` (unreachable, decision I) | - |
+| 55710 | setting up a battle | 800678BC-80068C64 | `Btl_ResetScreen`, `Btl_InitCtx`, `Btl_InitField`, `Btl_StartFieldClutAnim`, `Btl_StopFieldClutAnim`, `Btl_InitAnimObjs`, `Btl_ResetCamera`, `Btl_InitLight`, `Btl_ClearEffects`, `Btl_BuildPartyList`, `Btl_InitParty`, `Btl_InitGroups`, `Btl_LoadCameraHome`, `Btl_ResetRecords`, `Btl_Reset` (`eventEncounters`), `Btl_CountRounds` (`gameState.rounds`/`escapes`/`battles`); `func_80068394` (empty) | .data 800C8B7C-800C8D34 (`btlCentreInit`, `btlShadowInit`, `btlColorMatrixInit`, `fieldDefs`, `eventEncounters`); .sdata `D_800D2748`..`D_800D2750`, `btlTurnInit`, `btlLightColor`; .sbss `fieldClutAnim` |
+| 55710 | entering, running and leaving a battle | 80068C64-8006933C | `Btl_Start`, `Btl_Enter`, `Btl_RestoreFieldQuads`, `Btl_Leave`, `Btl_Frame`, `Btl_Draw`, `Btl_ListEffects` | - |
+| 55710 | reading the files | 8006933C-8006A590 | `Btl_StepRead`, `Btl_LoadFile` (`btlLoadState`), `Btl_LoadImages` | .data 800C8D34-800C8E04 (`effectFileNames`, `guardianFileNames`, the six image areas); .sbss `readState`, `imageStep`; .bss `imageAreas` |
+| 55710 | the message and status boxes | 8006A590-8006AAB4 | `Btl_AddBoxes`, `Btl_OpenBoxes`, `Btl_CloseBoxes`, `Btl_DrawBoxes` (`btlBox_t`, `BOXF_*`) | commons `btlMsgBox`, `btlStatusBox` |
+| 55710 | the numbers | 8006AAB4-8006BCCC | `Btl_SetNumSprite`, `Btl_StackNums`, `Btl_DrawNums` | .sbss `partyNumCount`, `otherNumCount`, `partyNums`, `otherNums`; .bss `numCounts`, `numOffsets` |
+| 55710 | the debug camera | 8006BCCC-8006C04C | `Btl_PadCamera`, `Btl_PrintCamera` | - |
+| 55710 | chances, moves and helpers | 8006C04C-8006C638 | `Btl_Chance`, `Btl_PickWeighted`, `Btl_Vary`, `Btl_StepMove`, `Btl_EaseMove`, `Btl_RunMove`, `Btl_SwapShorts`, `Btl_LowestBit`, `Btl_MulMovePos`, `Btl_DivMovePos`; `func_8006C04C` (empty) | - |
+| 6491C | the battle states | 8007553C-80075704 | `Btl_RunState` | .data 800C8FD0 (`btlStateHandlers`: 5BA18's `Btl_StateStart` and 62670's states, section 6 point 12) |
+| 6491C | the models' animation scripts | 80075704-800761D4 | `Btl_AnimateObj`, `Btl_PosePartAt` (command 10), `Btl_PosePart` (command 1), `Btl_ComposePart`; `func_80076104` (empty, command 9) | .data `poseCmdSizes`, `poseAtCmdSizes`; rodata 8001E858 (a jump table) |
+| 6491C | the animated sprites | 800761D4-80076908 | `Btl_StepQuadAnim` (asm), `Btl_DrawQuadAnim` | - |
+| 6491C | the meshes | 80076908-80077180 | `Btl_DrawMesh`, `Btl_DrawShadow`, `Btl_MarkGroundFaces` (asm), `Btl_DrawFieldMesh`; `func_800770C4` (unreachable, decision I) | .data `fieldInBack` (to 800C9174) |
+| 6491C | the TMD models and the lines | 80077180-8007790C | `Btl_DrawTmd` (asm), `Btl_DrawLines` | - |
+| 6491C | the camera, the frame's animation, the draw passes | 8007790C-800789BC | `Btl_SetCamera`, `Btl_AnimateObjs`, `Btl_DrawObjs`, `Btl_DrawField`, `Btl_DrawAnimObjs`, `Btl_DrawModels` | - |
+| 6491C | the models and the line sets | 800789BC-80078E6C | `Btl_OpenModel`, `Btl_SetModel`, `Btl_SetModelFlags`, `Btl_DrawLineSets`, `Btl_FreeLineSets`, `Btl_NewLineSet` | common `btlLinesUsed` |
+| 6824C | the rings of lines | 80078E6C-80079324 | `Btl_ForceRings` (Jack's Force, 712B4), `Btl_StepLineRing` (an effect step of cdef00-03) | .sbss 800D2A80 (`ringFrame`, `ringInner`, `ringOuter`; `6824C_tail`) |
+| 6824C | placing the camera | 80079324-80079FA8 | `Btl_StopCamera`, `Btl_PlaceCamera` (asm), `Btl_CamSummon`, `Btl_CamFixedOnUnit`, `Btl_CamFixedShot` (kind 17), `Btl_CamEyeToward`/`By`, `Btl_CamFollowUnit`, `Btl_CamCloseIn`, `Btl_CamLookAt`, `Btl_CamOrbit`; `func_800799D0` (no caller) | .data 800C9174-800C9324 (`summonEyes`, `summonAt`, `camFixedEye`, `camFixedPlaces`); common `camPresets` |
+| 6824C | moving the light | 80079FA8-8007A1A0 | `Btl_PlaceLight`, `Btl_StopLight`, `Btl_ReturnLight`, `Btl_OrbitLight`, `Btl_MoveLight` | - |
+| 6824C | the handlers of the eye, the point looked at, the light | 8007A1A0-8007B000 | `Btl_CamEye*` and `Btl_RunCamEye` (`CAMH_*`), `Btl_CamAt*` and `Btl_RunCamAt`, `Btl_Light*` and `Btl_RunLight` (`LIGHTH_*`) | .data `camEyeHandlers`, `camAtHandlers`, `lightHandlers` |
+| 6824C | the shake | 8007B000-8007B138 | `Btl_ShakeCamera` | - |
+| 6824C | the shots and their follow-ups | 8007B138-8007C8B0 | one starter per kind of `camShotKind` (`Btl_ShotOverMove` 0, `Btl_ShotBesideUnit` 1, `Btl_ShotAboveUnit` 2, `Btl_ShotOverview` 3, `Btl_ShotSpiral` 4, `Btl_ShotCircle` 5, `Btl_ShotUnitAndTarget` 7, `Btl_ShotBesideUnitWide` 9, `Btl_ShotDropDown` 10, `Btl_ShotCircleHigh` 11, `Btl_StepShotTurns` 12), the drivers `Btl_ShotNearUnit`, `Btl_CamLookAtUnit`, the follow-ups `Btl_Shot*Next` (`Btl_ShotTurnDue`), `Btl_CamToCmdTarget` | .data `unitShotTurns`, `unitShotFollowTurns`, `targetShotTurns`; common `camShotStep` |
+| 6824C | shots on a place | 8007C8B0-8007CF18 | `Btl_CamDropToPos`, `Btl_CamHighCentre`, `Btl_CamWideCentre`, `Btl_CamDropToPosSide` | - |
+| 6824C | picking a shot | 8007CF18-8007D60C | `Btl_PickCamShot` (by `camShotChances`), `Btl_PickUnitShot`, `Btl_PickAttackShot`, `Btl_PickFastDrawShot`, `Btl_ShotCmdTarget`/`Side`, `Btl_StartShotTurns`, `Btl_ShotTurnsDone`, `Btl_PickMagicShot`, `Btl_SupportSpellShot`, `Btl_AttackSpellShot` (7762C's spell drivers) | .data `camShotChances`; common `camShotKind` |
+
+55710 holds three themes. Its head (the debug meter and keys, the mode characters) is main's and
+the field's, not the battle's; section 3 already allows the unit's start anywhere from 80066330 to
+8006760C. The seven block drawers between them are assembly: if they were a separate assembler
+object (the usual PsyQ way), 55710 is at least three files, with cuts at 80066DC8 and 8006760C;
+top-level `asm` in a C file would keep them inside, so the bytes do not decide it. The small
+helpers at its end (8006C04C-) fall in 5BA18's feasible start (8006C04C..8006C638) and are used
+all over the battle, so they could open 5BA18's file. 6491C draws (its `.data` follows its text:
+the state handlers, the script's sizes, the fields). 6824C is the camera and the light, with the
+two rings of lines first.
+
+**The boundary `6491C | 6824C` (no boundary moved).** The rings of lines that open 6824C draw
+through 6491C's line sets (`Btl_NewLineSet`, `Btl_FreeLineSets`, `btlLines`), and 6824C's `.sbss`
+statics are theirs; the camera group starts at 80079324 with `Btl_StopCamera`, and 6824C's `.data`
+starts with the camera's (`summonEyes`). So the rings end 6491C's line-set group or begin 6824C's
+file: rodata (8001E880, J→D) and data give no cut between 80078E6C and 80079324, and the bytes
+fit both.
+
+Suggested files: `sys_meter.c` (the debug meter and keys), `fld_modechar.c` (the mode characters),
+`btl_block.s` (the drawers), `btl_main.c` (the battle's files .. leaving it), `btl_load.c` (reading
+the files), `btl_box.c` (the boxes and the numbers), `btl_debug.c` (the debug camera), `btl_util.c`
+(chances, moves; or 5BA18's head), `btl_anim.c` (6491C's states and scripts), `btl_draw.c`
+(6491C's sprites .. line sets), `btl_ring.c` (the rings), `btl_camera.c` (placing the camera and
+the light, the handlers, the shake), `btl_shot.c` (the shots and picking them).
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`
@@ -427,8 +484,8 @@ boundaries stay where they are and are only noted.
   `281D4` reaches `D_800D25EC` absolutely. `D_800D2618` (absolute users only) lies between `281D4`'s
   `D_800D2614` and `2D704`'s `D_800D261C`, so it is `281D4`'s too. Split as an asm `sdata` subsegment
   (`1EEF4` 800D25EC-800D2600, `281D4` 800D2600-800D261C); the text boundary is unchanged.
-- **Weak, not moved:** `6491C | 6824C` (the pool functions `func_800789BC`-`func_80078DB0` just before
-  `6824C` use the same pools). The weak boundary inside `515FC` at 0x80062804 was moved in section 9, on
+- **Weak, not moved:** `6491C | 6824C` (the line-set functions `Btl_OpenModel`-`Btl_NewLineSet` (were
+  `func_800789BC`-`func_80078DB0`) just before `6824C` use the same pools; section 5, lane 121). The weak boundary inside `515FC` at 0x80062804 was moved in section 9, on
   the evidence of boot and opening.
 
 ## 9. Units shared with SCUS_946.08 and OPENING.EXE (structural lane, 2026-11-27)
