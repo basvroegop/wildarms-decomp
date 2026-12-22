@@ -1,18 +1,23 @@
-// 0.c -- BIN\CDEF.BIN entry 4, a battle effect overlay; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 0.c -- the effects of the Force commands ARM Lock On, Fury Shot and Mystic (the overlay is also
+// loaded for Accelerator and Sonic Vision, which draw main's Btl_ForceRings) (BIN\CDEF.BIN entry
+// 4, loaded at 0x8017C000). All names are invented (R7): the skills' own names come from main's
+// tables, the other names say what the code does. Map and evidence: reports/overlays.md, section
+// 4. The unit name is a placeholder.
 
 #include "common.h"
 #include "cdef04/0.h"
 
+/* ===== The Force commands' effects ===== */
+
 /*
 ================
-func_8017C000
+Btl_FxLockOn
 
-Starts effect 0x12C on target: five entries (flags 0x1C) of kind 0x54, the last of kind 0x56;
-the record keeps target and the words 0x55 (unk_C) and 0x57 (unk_10)
+Rudy's Force command "ARM Lock On" (712B4's Btl_PartyAim, for each target): four marks (0x54) that
+close in on target and a centre (0x56), then drawn as 0x55 and 0x57 (FXKIND_LOCK_ON)
 ================
 */
-s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxLockOn( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entries[5];
     s32 i;
@@ -22,7 +27,7 @@ s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 0x1C;
         entries[i].gfxId = ( i != 4 ) ? 0x54 : 0x56;
     }
-    id = Btl_StartUpperEffect( ctx, 0x12C, 5, entries );
+    id = Btl_StartUpperEffect( ctx, FXKIND_LOCK_ON, 5, entries );
     if ( id >= 0 ) {
         btlEffectArgs[id].arg = 0x55;
         btlEffectArgs[id].target = target;
@@ -33,13 +38,13 @@ s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017C0B4
+Btl_FxFuryShot
 
-Starts effect 0x12C on target: five entries (flags 0x1C) of kind 0x54, the last of kind 0x94;
-the record keeps target and the words 0x95 (unk_C) and 0x94 (unk_10)
+Rudy's Force command "Fury Shot" (712B4's Btl_PartyAim, for each target): Btl_FxLockOn with the
+centre 0x94, then drawn as 0x95 and the centre as 0x94
 ================
 */
-s32 func_8017C0B4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxFuryShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entries[5];
     s32 i;
@@ -49,7 +54,7 @@ s32 func_8017C0B4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].flags = 0x1C;
         entries[i].gfxId = ( i != 4 ) ? 0x54 : 0x94;
     }
-    id = Btl_StartUpperEffect( ctx, 0x12C, 5, entries );
+    id = Btl_StartUpperEffect( ctx, FXKIND_LOCK_ON, 5, entries );
     if ( id >= 0 ) {
         btlEffectArgs[id].arg = 0x95;
         btlEffectArgs[id].target = target;
@@ -62,7 +67,8 @@ s32 func_8017C0B4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017C168
 
-Command callback that does nothing
+Command callback that does nothing. Main uses this address only for another overlay's effect
+(cdef12, 7762C), so its role is open and it keeps its placeholder
 ================
 */
 s32 func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -72,13 +78,13 @@ s32 func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017C170
+Btl_FxMystic
 
-Starts effect 0x12E on unit: one entry of kind 0x58 at its place plus its offset, 64 frames,
-sized by its Btl_SizeKindRadius value and its height; sound 5
+Cecilia's Force command "Mystic" (712B4's Btl_PartyAim): one sprite (0x58) that spirals in and up
+around unit for 64 frames, as wide and as high as unit (FXKIND_MYSTIC); sound 5
 ================
 */
-s32 func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxMystic( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entry;
 
@@ -91,42 +97,43 @@ s32 func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.move.left = 0x40;
     entry.move.frames = ( Btl_GetUnitHeight( unit ) + 0xA00 ) / 64;
     entry.move.ease = entry.move.to.vx / 64;
-    Btl_StartUpperEffect( ctx, 0x12E, 1, &entry );
+    Btl_StartUpperEffect( ctx, FXKIND_MYSTIC, 1, &entry );
     Snd_Play( 5 );
     return 0;
 }
 
+/* ===== Their handlers ===== */
+
 /*
 ================
-func_8017C270
+Btl_EffectLockOn
 
-Effect handler. Step 1: the record moves on; each entry shows its object (kind unk_1, flag 0
-for entry 4) and moves 32 frames from the target's screen position (Btl_GetUnitObj) plus its
-offset (D_8017CA40/D_8017CA4C) to the position itself, with the object's scale
-D_8017CA58/D_8017CA64. Step 2: the entries step, their scales shrink by D_8017CA70/D_8017CA7C;
-on every even frame above 2 (not entry 4) a burst of kind 0x64 starts at the entry's place with
-the entry's scale; the step ends when no entry has frames left. Step 3: the entries count their
-frames back up to 32, showing model btlEffectArgs's unk_C (entry 4: unk_10), flag 1 on even
-frames; then the record takes one from btlEffectsLeft and is freed (Btl_FreeEffectObjs)
+The handler of FXKIND_LOCK_ON ("ARM Lock On", "Fury Shot"), on the screen. Step 1: each entry gets
+its sprite (the centre, entry 4, hidden) and 32 frames from beside the target's screen position
+(lockOnFromX, lockOnFromY) to that position, as large as lockOnScaleX and lockOnScaleY say. Step 2:
+the marks close in and shrink by lockOnShrinkX and lockOnShrinkY a frame; on even frames each
+leaves a plain effect of its own size for 8 frames. Step 3: for 32 frames the sprites blink as arg
+(the centre: arg2) of the record's btlEffectArgs; then the record takes one from btlEffectsLeft and
+is freed (Btl_FreeEffectObjs)
 ================
 */
-void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectLockOn( btlCtx_t *ctx, btlEffect_t *rec )
 {
     btlEffectEntry_t burst;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
-    btlModel_t              *partModel;
-    btlAnimObj_t            *partObj;
-    btlObj_t                *view;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
+    btlModel_t *partModel;
+    btlAnimObj_t *partObj;
+    btlObj_t *view;
     btlEffectEntry_t *entry;
     btlEffectEntry_t *part;
-    btlMove_t        *move;
-    s32                     x;
-    s32                     y;
-    s32                     i;
-    s32                     j;
-    s32                     id;
-    s32                     live;
+    btlMove_t *move;
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 j;
+    s32 id;
+    s32 live;
 
     switch ( rec->step ) {
     case 1:
@@ -139,8 +146,8 @@ void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_StartEntryAnim( entry, obj, entry->gfxId, i != 4 );
                 move = &entry->move;
-                move->from.vx = x + D_8017CA40[i];
-                move->from.vy = y + D_8017CA4C[i];
+                move->from.vx = x + lockOnFromX[i];
+                move->from.vy = y + lockOnFromY[i];
                 move->from.vz = 0;
                 move->to.vx = x;
                 move->to.vy = y;
@@ -148,8 +155,8 @@ void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
                 move->pos = move->from;
                 Btl_MulMovePos( move, 0x100 );
                 Btl_PlaceView( move, &obj->view );
-                obj->anim.scale.vx = D_8017CA58[i];
-                obj->anim.scale.vy = D_8017CA64[i];
+                obj->anim.scale.vx = lockOnScaleX[i];
+                obj->anim.scale.vy = lockOnScaleY[i];
                 move->frames = 0x20;
                 move->left = 0x20;
             }
@@ -164,14 +171,14 @@ void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_StepMove( move );
                 Btl_MulMovePos( move, 0x100 );
                 Btl_PlaceView( move, &obj->view );
-                obj->anim.scale.vx -= D_8017CA70[i];
-                obj->anim.scale.vy -= D_8017CA7C[i];
+                obj->anim.scale.vx -= lockOnShrinkX[i];
+                obj->anim.scale.vy -= lockOnShrinkY[i];
                 if ( move->left >= 3 ) {
                     if ( i != 4 && !( move->left & 0x1 ) ) {
                         burst.flags = 0x1C;
                         burst.gfxId = entry->gfxId;
                         burst.move.from = move->pos;
-                        id = Btl_StartUpperEffect( ctx, 0x64, 1, &burst );
+                        id = Btl_StartUpperEffect( ctx, FXKIND_PLAIN, 1, &burst );
                         if ( id >= 0 ) {
                             btlEffects[id].timer = 8;
                             part = btlEffects[id].entries;
@@ -230,27 +237,25 @@ void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017C7F4
+Btl_EffectMystic
 
-Effect handler. Step 1: the record moves on and each entry shows its object (kind unk_1, 1) at
-angle 0 and its radius (unk_1C.vz) around its place (Btl_CircleMoveXZ). Step 2: each entry's
-radius follows unk_1C.vx, which shrinks by unk_8 a frame (in 1/256), while its angle turns by
-0x60 and its place sinks by unk_0; every fourth frame shows Btl_StartPlainEffect's kind 0, unk_1 at its
-place; the record ends when every entry's frames are out, takes one from btlEffectsLeft and is freed
-(Btl_FreeEffectObjs)
+The handler of FXKIND_MYSTIC ("Mystic"). Step 1 shows each sprite on a circle around its place
+(Btl_CircleMoveXZ). Step 2: the circle shrinks by move.ease a frame while the sprite goes round and
+rises by move.frames, with a plain effect of its own animation every fourth frame. When the frames
+are out the record takes one from btlEffectsLeft and is freed (Btl_FreeEffectObjs)
 ================
 */
-void func_8017C7F4( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectMystic( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x20,
     // above the outgoing arguments). R36: declared, unused
     btlEffectEntry_t burst;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
     btlEffectEntry_t *entry;
-    btlMove_t        *move;
-    s32                     i;
-    s32                     live;
+    btlMove_t *move;
+    s32 i;
+    s32 live;
 
     switch ( rec->step ) {
     case 1:
@@ -261,8 +266,7 @@ void func_8017C7F4( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                 entry->move.to.vy = 0;
                 Btl_PlaceView( Btl_CircleMoveXZ( &entry->move, entry->move.to.vy,
-                                              entry->move.to.vz ),
-                               &obj->view );
+                                                 entry->move.to.vz ), &obj->view );
             }
         }
         break;
@@ -276,8 +280,7 @@ void func_8017C7F4( btlCtx_t *ctx, btlEffect_t *rec )
                 move->to.vx -= move->ease;
                 move->to.vz = move->to.vx / 256;
                 move->pos.vy -= move->frames;
-                Btl_PlaceView( Btl_CircleMoveXZ( move, move->to.vy, move->to.vz ),
-                               &obj->view );
+                Btl_PlaceView( Btl_CircleMoveXZ( move, move->to.vy, move->to.vz ), &obj->view );
                 if ( !( move->left & 3 ) ) {
                     Btl_StartPlainEffect( ctx, 0, entry->gfxId, move->pos, 0x7D00 );
                 }
