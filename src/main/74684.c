@@ -117,7 +117,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->handler = UNITH_ATTACK;
             break;
         case CMD_ENEMY_SKILL:
-            if ( ( unit->def->unk_87 & 0x80 ) && !Btl_TestBit( unit->stateBits, 45 )
+            if ( ( unit->def->traits & MONT_WALKS ) && !Btl_TestBit( unit->stateBits, 45 )
                  && !Btl_GetMonsterMoveKind( unit ) ) {
                 Btl_SetBit( unit, unit->stateBits, 45 );
                 dist = Btl_GetTouchDist( ctx, GROUP_PARTY, unit->cmd->targetSlot, unit->radius );
@@ -154,7 +154,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     VECTOR          pos;
     s32             hit;
 
-    frames = unit->def->unk_2C[0];
+    frames = unit->def->animFrames[0];
     switch ( Btl_GetMonsterMoveKind( unit ) ) {
     case 0:
         switch ( unit->step ) {
@@ -164,8 +164,8 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             unit->step++;
             Btl_PlayAnim( ctx, unit->objId, 1, 4 );
-            if ( unit->def->unk_2C[0][6] >= 0x39 && unit->def->unk_2C[0][6] < 0x44 ) {
-                Snd_Play( unit->def->unk_2C[0][6] );
+            if ( unit->def->animFrames[0][6] >= 0x39 && unit->def->animFrames[0][6] < 0x44 ) {
+                Snd_Play( unit->def->animFrames[0][6] );
             }
             Snd_Play( SND_XA | SND_HOLD );
             break;
@@ -219,8 +219,8 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             unit->step++;
             Btl_PlayAnim( ctx, unit->objId, 1, 4 );
-            if ( unit->def->unk_2C[0][6] >= 0x39 && unit->def->unk_2C[0][6] < 0x44 ) {
-                Snd_Play( unit->def->unk_2C[0][6] );
+            if ( unit->def->animFrames[0][6] >= 0x39 && unit->def->animFrames[0][6] < 0x44 ) {
+                Snd_Play( unit->def->animFrames[0][6] );
             }
             Snd_Play( SND_XA | SND_HOLD );
             break;
@@ -289,8 +289,8 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             unit->step++;
             Btl_PlayAnim( ctx, unit->objId, 1, 4 );
-            if ( unit->def->unk_2C[0][6] >= 0x39 && unit->def->unk_2C[0][6] < 0x44 ) {
-                Snd_Play( unit->def->unk_2C[0][6] );
+            if ( unit->def->animFrames[0][6] >= 0x39 && unit->def->animFrames[0][6] < 0x44 ) {
+                Snd_Play( unit->def->animFrames[0][6] );
             }
             Snd_Play( SND_XA | SND_HOLD );
             break;
@@ -475,8 +475,8 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_PlayAnim( ctx, unit->objId, 2, 4 );
         }
         if ( target->cmd->kind == CMD_ATTACK || target->cmd->kind == CMD_GUARDIAN ) {
-            if ( unit->def->unk_2C[0][7] >= 0x3A && unit->def->unk_2C[0][7] < 0x44 ) {
-                Snd_Play( unit->def->unk_2C[0][7] );
+            if ( unit->def->animFrames[0][7] >= 0x3A && unit->def->animFrames[0][7] < 0x44 ) {
+                Snd_Play( unit->def->animFrames[0][7] );
             }
             if ( target->cmd->kind == CMD_GUARDIAN ) {
                 unit->step = 11;
@@ -586,7 +586,7 @@ s32 Btl_MonsterDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Btl_SetDown( ctx, unit );
         unit->step = 0;
         unit->handler = UNITH_DOWN;
-        if ( unit->def->unk_88 & 0x8000 ) {
+        if ( unit->def->flags & MONF_BOSS ) {
             battleMenuRingSound = 0x2A;
             Btl_CueSkillSound();
         }
@@ -615,7 +615,7 @@ UNITH_IDLE
 s32 Btl_MonsterCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
-        if ( ( unit->def->unk_87 & 0x2 ) && Btl_TryCounter( ctx, unit ) ) {
+        if ( ( unit->def->traits & MONT_COUNTERS ) && Btl_TryCounter( ctx, unit ) ) {
             unit->step++;
             // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_COUNTER, 0, 0, 0, 0, 0, 0 );
@@ -648,7 +648,7 @@ s32 Btl_MonsterDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
         unit->step++;
-        if ( unit->def->unk_87 & 0x1 ) {
+        if ( unit->def->traits & MONT_DODGES ) {
             unit->move.from = unit->move.pos;
             unit->move.to = unit->move.pos;
             unit->move.to.vy = 0;
@@ -661,7 +661,7 @@ s32 Btl_MonsterDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->hitAmount = -1;
             Btl_ShowNum( BTLNUM_MISS, ctx->group, ctx->slot );
         }
-    } else if ( unit->def->unk_87 & 0x1 ) {
+    } else if ( unit->def->traits & MONT_DODGES ) {
         Btl_StepMove( &unit->move );
         if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == UNITH_RETURN ) {
             unit->hitAmount = -1;
@@ -782,7 +782,7 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( Btl_CountNums( ctx ) ) {
             break;
         }
-        if ( ( unit->def->unk_88 & 0x8000 ) && ctx->group == 0 ) {
+        if ( ( unit->def->flags & MONF_BOSS ) && ctx->group == 0 ) {
             if ( ctx->flags & 0x10 ) {
                 for ( i = 0; i < ctx->groups.count; i++ ) {
                     g = ctx->groups.ids[i];
@@ -873,7 +873,7 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 8:
         unit->step++;
-        Btl_PlayAnim( ctx, unit->objId, unit->unk_18C - 1, 4 );
+        Btl_PlayAnim( ctx, unit->objId, unit->beatenAnim - 1, 4 );
         Snd_Play( 0x34 );
         break;
     case 9:
@@ -889,7 +889,7 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             break;
         }
-        if ( ( unit->def->unk_88 & 0x8000 ) && ctx->group == 0 ) {
+        if ( ( unit->def->flags & MONF_BOSS ) && ctx->group == 0 ) {
             Btl_StartFadeOut( ctx, unit, unit );
             unit->step = 14;
             break;
@@ -927,20 +927,20 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         other = &ctx->party->unit[unit->hitBySlot];
         cmd = other->cmd;
         if ( cmd->kind == CMD_SKILL && ( cmd->action == 0x3E || cmd->action == 0x5F )
-             && unit->def->unk_85 ) {
-            unit->unk_10C = 100;
+             && unit->def->dropChance ) {
+            unit->dropChance = 100;
         }
         Btl_QueueRemoval( ctx->group, ctx->slot );
         ctx->exp += unit->def->exp;
         ctx->gella += unit->def->gella;
-        ctx->extraGella += unit->unk_1D4;
+        ctx->extraGella += unit->stolenGella;
         if ( ctx->flags & 0x10 ) {
             if ( !( ctx->flags & 0x20 ) ) {
                 ctx->gella = 0;
             }
         }
-        if ( Btl_Chance( 100, unit->unk_10C ) && ctx->dropCount < 6 ) {
-            ctx->drops[ctx->dropCount] = unit->unk_10B;
+        if ( Btl_Chance( 100, unit->dropChance ) && ctx->dropCount < 6 ) {
+            ctx->drops[ctx->dropCount] = unit->dropItem;
             ctx->dropCount++;
         }
         unit->step = 0;

@@ -328,7 +328,7 @@ s32 func_8017C974( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
     s32 id;
 
     entry.flags = 2;
-    entry.unk_1 = 0x5D;
+    entry.gfxId = 0x5D;
     entry.move.from.vx = pos->vx;
     entry.move.from.vy = pos->vy + ( dy << 8 ) - 0x25800;
     entry.move.from.vz = pos->vz + ( dz << 8 );
@@ -364,7 +364,7 @@ void func_8017CA30( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags |= 0x1;
                 Btl_PlaceView( move, &model->view );
                 model->view.scale.vx = 0xAAA;
@@ -414,7 +414,7 @@ void func_8017CC28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
     s32 id;
 
     entry.flags = 2;
-    entry.unk_1 = 0x5D;
+    entry.gfxId = 0x5D;
     entry.move.from.vx = pos->vx;
     entry.move.from.vy = pos->vy - 0x8200;
     entry.move.from.vz = pos->vz - 0x7800;
@@ -456,7 +456,7 @@ void func_8017CD4C( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags |= 0x1;
                 Btl_PlaceView( move, &model->view );
                 model->view.scale.vy = ( rec->timer << 12 ) / 300;
@@ -529,7 +529,7 @@ s32 func_8017D0A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     s32 id;
 
     entry.flags = 2;
-    entry.unk_1 = 0x5D;
+    entry.gfxId = 0x5D;
     entry.move.from = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     entry.move.from.vy = -0x25800;
@@ -566,7 +566,7 @@ void func_8017D180( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags |= 0x1;
                 Btl_PlaceView( move, &model->view );
                 model->view.scale.vy = 0x2000;

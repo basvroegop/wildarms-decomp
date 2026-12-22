@@ -188,7 +188,7 @@ void Btl_PlaceCamera( btlCtx_t *ctx )
         group = &ctx->groups.group[ctx->groups.ids[i]];
         if ( group->count != 0 ) {
             unit = &group->unit[group->ids[0]];
-            if ( unit->def->unk_88 & 0x8000 ) {
+            if ( unit->def->flags & MONF_BOSS ) {
                 break;
             }
         }
@@ -906,7 +906,7 @@ s32 Btl_CamAtUnit( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
     } else {
         unit = cam->follow[idx];
         cam->moves[idx] = unit->move;
-        Btl_AddPos( &cam->moves[idx].pos, &unit->unk_178 );
+        Btl_AddPos( &cam->moves[idx].pos, &unit->camOffset );
     }
     return 0;
 }
@@ -1187,7 +1187,7 @@ void Btl_ShotAboveUnit( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
 
     if ( again == 0 ) {
         ctx->cam.moves[CAM_AT].to = unit->move.pos;
-        Btl_AddPos( &ctx->cam.moves[CAM_AT].to, &unit->unk_178 );
+        Btl_AddPos( &ctx->cam.moves[CAM_AT].to, &unit->camOffset );
         ctx->cam.moves[CAM_AT].frames = 16;
         ctx->cam.moves[CAM_AT].left = 16;
         ctx->cam.moves[CAM_AT].ease = 0;
@@ -1333,7 +1333,7 @@ void Btl_ShotUnitAndTarget( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         break;
     case 1:
         ctx->cam.moves[CAM_AT].pos = unit->move.pos;
-        Btl_AddPos( &ctx->cam.moves[CAM_AT].pos, &unit->unk_178 );
+        Btl_AddPos( &ctx->cam.moves[CAM_AT].pos, &unit->camOffset );
         ctx->cam.follow[CAM_AT] = unit;
         ctx->cam.handler[CAM_AT] = CAMH_AT_UNIT;
         angle = Btl_GetUnitObj( unit )->view.rot.vy;
@@ -1646,7 +1646,7 @@ void Btl_ShotDropDown( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
 
     if ( again == 0 ) {
         ctx->cam.moves[CAM_AT].pos = unit->move.pos;
-        Btl_AddPos( &ctx->cam.moves[CAM_AT].pos, &unit->unk_178 );
+        Btl_AddPos( &ctx->cam.moves[CAM_AT].pos, &unit->camOffset );
         ctx->cam.moves[CAM_AT].to = ctx->cam.moves[CAM_AT].pos;
         ctx->cam.moves[CAM_AT].from = ctx->cam.moves[CAM_AT].to;
         ctx->cam.handler[CAM_AT] = CAMH_STOP;
@@ -1680,7 +1680,7 @@ void Btl_ShotCircleHigh( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
 
     if ( again == 0 ) {
         ctx->cam.moves[CAM_AT].pos = unit->move.pos;
-        Btl_AddPos( &ctx->cam.moves[CAM_AT].pos, &unit->unk_178 );
+        Btl_AddPos( &ctx->cam.moves[CAM_AT].pos, &unit->camOffset );
         ctx->cam.moves[CAM_AT].to = ctx->cam.moves[CAM_AT].pos;
         ctx->cam.moves[CAM_AT].from = ctx->cam.moves[CAM_AT].to;
         ctx->cam.handler[CAM_AT] = CAMH_STOP;
@@ -2021,7 +2021,7 @@ void Btl_PickAttackShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( unit->flags & 0x404 ) {
         kind = 1;
     }
-    if ( target->def->unk_88 & 0x8000 ) {
+    if ( target->def->flags & MONF_BOSS ) {
         kind += 2;
     }
     Btl_PickCamShot( ctx, unit, target, kind + 1 );
@@ -2037,7 +2037,7 @@ set
 */
 void Btl_PickFastDrawShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    Btl_PickCamShot( ctx, unit, target, ( target->def->unk_88 >> 15 ) + 5 );
+    Btl_PickCamShot( ctx, unit, target, ( target->def->flags >> 15 ) + 5 );
 }
 
 /*

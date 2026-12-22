@@ -362,7 +362,7 @@ typedef struct {
 
 /* one 4-byte record of section 2 of an animation (invented names, R7) */
 typedef struct {
-    u16     unk_0;
+    u16     firstCell;
     u16     cell;                   // its cell in section 3 (Fld_PickLeaderAnim)
 } fldAnimPart_t;
 

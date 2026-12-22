@@ -171,24 +171,24 @@ void Btl_SetMeshTexture( btlMesh_t *tex, s32 tx, s32 ty, s32 cx, s32 cy, s32 tp 
             tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
             tex->cursor++;
             // BUG: the records count with the blocks' i, as in Btl_SetFieldTexture
-            switch ( tex->block->unk_2 & 0xF ) {
+            switch ( tex->block->kind & 0xF ) {
             case 0x8:
                 tex->ft3 = (btlMeshFT3_t *)( tex->block + 1 );
-                for ( i = 0; i < tex->block->unk_0; i++ ) {
-                    tex->ft3->unk_0[0].tpage = tpage | ( tex->ft3->unk_0[0].tpage & 0xFE60 );
-                    tex->ft3->unk_0[0].clut = clut | ( tex->ft3->unk_0[0].clut & 0x803F );
-                    tex->ft3->unk_0[1].tpage = tpage | ( tex->ft3->unk_0[1].tpage & 0xFE60 );
-                    tex->ft3->unk_0[1].clut = clut | ( tex->ft3->unk_0[1].clut & 0x803F );
+                for ( i = 0; i < tex->block->count; i++ ) {
+                    tex->ft3->poly[0].tpage = tpage | ( tex->ft3->poly[0].tpage & 0xFE60 );
+                    tex->ft3->poly[0].clut = clut | ( tex->ft3->poly[0].clut & 0x803F );
+                    tex->ft3->poly[1].tpage = tpage | ( tex->ft3->poly[1].tpage & 0xFE60 );
+                    tex->ft3->poly[1].clut = clut | ( tex->ft3->poly[1].clut & 0x803F );
                     tex->ft3++;
                 }
                 break;
             case 0xA:
                 tex->gt3 = (btlMeshGT3_t *)( tex->block + 1 );
-                for ( i = 0; i < tex->block->unk_0; i++ ) {
-                    tex->gt3->unk_0[0].tpage = tpage | ( tex->gt3->unk_0[0].tpage & 0xFE60 );
-                    tex->gt3->unk_0[0].clut = clut | ( tex->gt3->unk_0[0].clut & 0x803F );
-                    tex->gt3->unk_0[1].tpage = tpage | ( tex->gt3->unk_0[1].tpage & 0xFE60 );
-                    tex->gt3->unk_0[1].clut = clut | ( tex->gt3->unk_0[1].clut & 0x803F );
+                for ( i = 0; i < tex->block->count; i++ ) {
+                    tex->gt3->poly[0].tpage = tpage | ( tex->gt3->poly[0].tpage & 0xFE60 );
+                    tex->gt3->poly[0].clut = clut | ( tex->gt3->poly[0].clut & 0x803F );
+                    tex->gt3->poly[1].tpage = tpage | ( tex->gt3->poly[1].tpage & 0xFE60 );
+                    tex->gt3->poly[1].clut = clut | ( tex->gt3->poly[1].clut & 0x803F );
                     tex->gt3++;
                 }
                 break;
@@ -225,26 +225,26 @@ void Btl_SetFieldTexture( btlMesh_t *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp
         for ( i = 0; i < tex->blocksLeft; i++ ) {
             tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
             tex->cursor++;
-            if ( ( tex->block->unk_2 & 0xF ) != 8 ) {
+            if ( ( tex->block->kind & 0xF ) != 8 ) {
                 continue;
             }
             tex->ft3 = (btlMeshFT3_t *)( tex->block + 1 );
             // BUG: the records count with the blocks' i, so the walk of the group ends early
-            for ( i = 0; i < tex->block->unk_0; i++ ) {
-                if ( ( tex->ft3->unk_0[0].tpage & 0x1F ) == 0x15 ) {
-                    tex->ft3->unk_0[0].tpage = tpage | ( tex->ft3->unk_0[0].tpage & 0xFE60 );
-                    tex->ft3->unk_0[0].clut = clut | ( tex->ft3->unk_0[0].clut & 0x803F );
-                    tex->ft3->unk_0[1].tpage = tpage | ( tex->ft3->unk_0[1].tpage & 0xFE60 );
-                    tex->ft3->unk_0[1].clut = clut | ( tex->ft3->unk_0[1].clut & 0x803F );
-                } else if ( ( tex->ft3->unk_0[0].tpage & 0x1F ) == 0x16 ) {
-                    tex->ft3->unk_0[0].tpage =
-                        ( tex->ft3->unk_0[0].tpage & 0xFE60 ) | ( tpage + 1 );
-                    tex->ft3->unk_0[0].clut =
-                        ( tex->ft3->unk_0[0].clut & 0x803F ) | ( clut + 0x40 );
-                    tex->ft3->unk_0[1].tpage =
-                        ( tex->ft3->unk_0[1].tpage & 0xFE60 ) | ( tpage + 1 );
-                    tex->ft3->unk_0[1].clut =
-                        ( tex->ft3->unk_0[1].clut & 0x803F ) | ( clut + 0x40 );
+            for ( i = 0; i < tex->block->count; i++ ) {
+                if ( ( tex->ft3->poly[0].tpage & 0x1F ) == 0x15 ) {
+                    tex->ft3->poly[0].tpage = tpage | ( tex->ft3->poly[0].tpage & 0xFE60 );
+                    tex->ft3->poly[0].clut = clut | ( tex->ft3->poly[0].clut & 0x803F );
+                    tex->ft3->poly[1].tpage = tpage | ( tex->ft3->poly[1].tpage & 0xFE60 );
+                    tex->ft3->poly[1].clut = clut | ( tex->ft3->poly[1].clut & 0x803F );
+                } else if ( ( tex->ft3->poly[0].tpage & 0x1F ) == 0x16 ) {
+                    tex->ft3->poly[0].tpage =
+                        ( tex->ft3->poly[0].tpage & 0xFE60 ) | ( tpage + 1 );
+                    tex->ft3->poly[0].clut =
+                        ( tex->ft3->poly[0].clut & 0x803F ) | ( clut + 0x40 );
+                    tex->ft3->poly[1].tpage =
+                        ( tex->ft3->poly[1].tpage & 0xFE60 ) | ( tpage + 1 );
+                    tex->ft3->poly[1].clut =
+                        ( tex->ft3->poly[1].clut & 0x803F ) | ( clut + 0x40 );
                 }
                 tex->ft3++;
             }
@@ -1507,12 +1507,12 @@ void Btl_SetMonsterAttack( btlUnit_t *unit )
 
     unit->cmd->kind = CMD_ENEMY_ATTACK;
     unit->cmd->action = 0;
-    if ( unit->chr != NULL || unit->def->unk_2C[0][5] == 0 ) {
+    if ( unit->chr != NULL || unit->def->animFrames[0][5] == 0 ) {
         battleMenuRing.sound = -1;
     }
     for ( i = 0; i < 8; i++ ) {
         if ( unit->def->skillRates[i] != 0 && ( unit->def->skills[i] == 0xFF || i == 7 ) ) {
-            unit->cmd->unk_2 = i;
+            unit->cmd->entry = i;
         }
     }
 }
@@ -1858,10 +1858,10 @@ BTL_MSG_MASTERED for the context's unit and the Fast Draw, and clears unk_3 (inv
 */
 void Btl_ShowMastered( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( unit->cmd->unk_3 != 0 ) {
+    if ( unit->cmd->arg != 0 ) {
         // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
         Btl_ShowMessage( BTL_MSG_MASTERED, 0, ctx->slot, unit->cmd->action & 0xF, 0, 0, 0 );
-        unit->cmd->unk_3 = 0;
+        unit->cmd->arg = 0;
     }
 }
 
@@ -2030,24 +2030,24 @@ Sets the ability bits that the flags of the monster's kind (def->unk_88) give (i
 */
 void Btl_LoadMonsterAbilities( btlUnit_t *unit )
 {
-    if ( unit->def->unk_88 & 0x4000 ) {
-        Btl_SetBit( unit, unit->abilities, 8 );
-        Btl_SetBit( unit, unit->abilities, 0x1A );
+    if ( unit->def->flags & MONF_NO_STATES ) {
+        Btl_SetBit( unit, unit->abilities, ABIL_NO_AILMENTS );
+        Btl_SetBit( unit, unit->abilities, ABIL_NO_SLEEP );
         Btl_SetBit( unit, unit->abilities, 3 );
         Btl_SetBit( unit, unit->abilities, 4 );
         Btl_SetBit( unit, unit->abilities, 2 );
-        Btl_SetBit( unit, unit->abilities, 0x19 );
-        Btl_SetBit( unit, unit->abilities, 0x18 );
-        Btl_SetBit( unit, unit->abilities, 0xB );
+        Btl_SetBit( unit, unit->abilities, ABIL_NO_PRISON );
+        Btl_SetBit( unit, unit->abilities, ABIL_NO_BANISH );
+        Btl_SetBit( unit, unit->abilities, ABIL_NO_FATAL );
     }
-    if ( unit->def->unk_88 & 0x2000 ) {
-        Btl_SetBit( unit, unit->abilities, 0x1A );
+    if ( unit->def->flags & 0x2000 ) {
+        Btl_SetBit( unit, unit->abilities, ABIL_NO_SLEEP );
         Btl_SetBit( unit, unit->abilities, 3 );
         Btl_SetBit( unit, unit->abilities, 4 );
-        Btl_SetBit( unit, unit->abilities, 0xB );
+        Btl_SetBit( unit, unit->abilities, ABIL_NO_FATAL );
     }
-    if ( unit->def->unk_88 & 0x1 ) {
-        Btl_SetBit( unit, unit->abilities, 0x19 );
+    if ( unit->def->flags & MONF_NO_PRISON ) {
+        Btl_SetBit( unit, unit->abilities, ABIL_NO_PRISON );
     }
 }
 
@@ -2423,9 +2423,9 @@ void Btl_ScaleUnit( btlUnit_t *unit, s32 keep )
         unit->offset.vx = unit->offset.vx * unit->scale / 4096;
         unit->offset.vy = unit->offset.vy * unit->scale / 4096;
         unit->offset.vz = unit->offset.vz * unit->scale / 4096;
-        unit->unk_178.vx = unit->unk_178.vx * unit->scale / 4096;
-        unit->unk_178.vy = unit->unk_178.vy * unit->scale / 4096;
-        unit->unk_178.vz = unit->unk_178.vz * unit->scale / 4096;
+        unit->camOffset.vx = unit->camOffset.vx * unit->scale / 4096;
+        unit->camOffset.vy = unit->camOffset.vy * unit->scale / 4096;
+        unit->camOffset.vz = unit->camOffset.vz * unit->scale / 4096;
         unit->radius = unit->radius * unit->scale / 4096;
         unit->height = unit->height * unit->scale / 4096;
         unit->sizeKind = unit->sizeKind * unit->scale / 4096;
@@ -2655,7 +2655,7 @@ A monster whose kind has flag 0x8 in unk_87 shakes the screen as it moves (inven
 */
 void Btl_ShakeForUnit( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    if ( unit->def->unk_87 & 0x8 ) {
+    if ( unit->def->traits & MONT_SHAKES ) {
         Btl_StartShake( ctx, 0, 0x10 );
     }
 }
@@ -2727,7 +2727,7 @@ The unit's position plus unk_178, raised by dy (invented name, R7)
 void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy )
 {
     *pos = unit->move.pos;
-    Btl_AddPos( pos, &unit->unk_178 );
+    Btl_AddPos( pos, &unit->camOffset );
     pos->vy += dy;
 }
 
@@ -2806,7 +2806,7 @@ The unit's unk_178 (invented name, R7)
 */
 VECTOR *Btl_GetUnitAim( btlUnit_t *unit )
 {
-    return &unit->unk_178;
+    return &unit->camOffset;
 }
 
 /*
@@ -3414,10 +3414,10 @@ void Btl_SetPartyCmd( btlCtx_t *ctx, s32 slot, s32 which, s32 kind, s32 arg4, s3
     }
     cmd->kind = kind;
     cmd->action = arg4;
-    cmd->unk_2 = arg5;
+    cmd->entry = arg5;
     cmd->targetGroup = group;
     cmd->targetSlot = target;
-    cmd->unk_3 = arg8;
+    cmd->arg = arg8;
     if ( which == 2 ) {
         cmd->kind += 0x10;
     }
@@ -3527,7 +3527,7 @@ s32 Btl_CountInstantUnits( btlCtx_t *ctx )
         group = &ctx->groups.group[ctx->groups.ids[i]];
         for ( j = 0; j < group->count; j++ ) {
             unit = &group->unit[group->ids[j]];
-            if ( unit->def->unk_88 & 0x8000 ) {
+            if ( unit->def->flags & MONF_BOSS ) {
                 n++;
             }
         }

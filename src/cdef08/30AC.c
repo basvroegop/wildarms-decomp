@@ -98,7 +98,7 @@ void func_8017F2B8( btlCtx_t *ctx, btlEffect_t *rec )
         step = 0x1000 / rec->count;
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                 move = &entry->move;
                 move->to.vy = angle;
                 move->to.vz = 0;
@@ -178,7 +178,7 @@ void func_8017F5D8( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             move = &entry->move;
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags |= 0x1;
                 Btl_PlaceView( move, &model->view );
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended

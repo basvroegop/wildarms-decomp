@@ -61,19 +61,19 @@ s32 Btl_StateLoadParty( btlCtx_t *ctx )
             anim = &rec->anim;
             tex = &rec->mesh;
             tex->data = (u8 *)Btl_GetFile( 2, pos->files[0] );
-            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->recs = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             Btl_SetMeshTexture( tex, pos->tx, pos->ty, pos->cx, pos->cy, 0 );
             rec->normals = Btl_GetFile( 2, pos->files[1] );
             tex = &rec->shadowMesh;
             tex->data = (u8 *)Btl_GetFile( 2, pos->files[2] );
-            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->recs = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             tex->cursor = (u_long *)( tex->data + 0xC );
-            tex->unk_24 = (u8 *)ctx->shadowVerts;
+            tex->shadowVerts = (u8 *)ctx->shadowVerts;
             rec->shadow |= 0x1;
             anim->loaded = 0xFF;
-            anim->unk_19 = pos->files[3];
+            anim->firstFile = pos->files[3];
             anim->next = 5;
             anim->flags = 4;
             Btl_AnimateObj( i, ctx );
@@ -243,31 +243,31 @@ s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
             rec = &btlObjs[unit->objId];
             tex = &rec->mesh;
             tex->data = (u8 *)Btl_GetFile( 4, slot->files.file[0] );
-            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->recs = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
-            if ( group->monster.unk_1[0] != 0xFF ) {
-                Btl_SetMeshTexture( tex, ( group->monster.unk_1[0] << 6 ) + 0x140, 0, 0,
-                               group->monster.unk_1[1] + 0x1E0, group->monster.unk_1[2] );
+            if ( group->monster.texPage != 0xFF ) {
+                Btl_SetMeshTexture( tex, ( group->monster.texPage << 6 ) + 0x140, 0, 0,
+                               group->monster.clutRow + 0x1E0, group->monster.texMode );
             }
             rec->normals = Btl_GetFile( 4, slot->files.file[1] );
             tex = &rec->shadowMesh;
             tex->data = (u8 *)Btl_GetFile( 4, slot->files.file[2] );
-            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->recs = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             tex->cursor = (u_long *)( tex->data + 0xC );
-            tex->unk_24 = (u8 *)ctx->shadowVerts;
+            tex->shadowVerts = (u8 *)ctx->shadowVerts;
             rec->shadow |= 0x1;
             anim = &rec->anim;
             anim->next = 0;
             anim->loaded = 0xFF;
-            anim->unk_19 = slot->files.file[3];
+            anim->firstFile = slot->files.file[3];
             anim->flags = 0;
             Btl_AnimateObj( unit->objId, ctx );
             Btl_ResetView( &rec->view );
             Btl_SetObjAnchor( rec, unit );
             Btl_ScaleUnit( unit, 0 );
             Btl_SetMovePos( &unit->move, &unit->home );
-            if ( unit->def->unk_88 & 0x8000 ) {
+            if ( unit->def->flags & MONF_BOSS ) {
                 Btl_SetObjFlags( 1, unit->objId, ctx );
                 rec->view.heading = 1;
             } else {
@@ -430,7 +430,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
             autoBattleFlags &= ~1;
         }
         ctx->flags &= ~BTLF_INPUT;
-        leader = ctx->party->unk_6;
+        leader = ctx->party->menuChoice;
         if ( leader == 2 ) {
             if ( Btl_TryRun( ctx ) == leader ) {
                 Btl_ShowMessage( BTL_MSG_RUNS_AWAY, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
@@ -1041,7 +1041,7 @@ s32 Btl_StateEventEnd( btlCtx_t *ctx )
                 group = &ctx->groups.group[ctx->groups.ids[0]];
                 slot = group->ids[0];
                 unit = &group->unit[slot];
-                Btl_PlayAnim( ctx, unit->objId, unit->unk_18C - 1, 4 );
+                Btl_PlayAnim( ctx, unit->objId, unit->beatenAnim - 1, 4 );
             } else {
                 Btl_SetState( ctx, BTL_STATE_REWARDS );
             }

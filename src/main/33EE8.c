@@ -1879,9 +1879,9 @@ s32 Btl_UseItem( btlCtx_t *ctx, btlUnit_t *unit )
     group = unit->cmd->targetGroup;
     slot = unit->cmd->targetSlot;
     savedSlot = menuState->itemSlot;
-    menuState->itemSlot = unit->cmd->unk_2;
+    menuState->itemSlot = unit->cmd->entry;
     savedChar = menuState->skillId[0];
-    menuState->skillId[0] = unit->cmd->unk_3;
+    menuState->skillId[0] = unit->cmd->arg;
     if ( group == -3 ) {
         result = itemUseFns[id]( id, -3, 0 );
     } else if ( group == 4 ) {
@@ -2538,7 +2538,7 @@ s32 Spell_Sleep( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
     ctx = btlCtx;
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_ResistsState( unit, UST_SLEEP )
+    if ( !( unit->def->flags & MONF_BOSS ) && !Btl_ResistsState( unit, UST_SLEEP )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_SLEEP );
         unit->stateTimers[UST_SLEEP] = e->unk_8[0];
@@ -2687,7 +2687,7 @@ s32 Spell_Prison( btlUnit_t *unit, s32 id )
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_TestBit( unit->abilities, 25 )
+    if ( !( unit->def->flags & MONF_BOSS ) && !Btl_TestBit( unit->abilities, ABIL_NO_PRISON )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_PRISON );
         unit->stateTimers[UST_PRISON] = e->unk_8[0];
@@ -2737,7 +2737,7 @@ s32 Spell_Confusion( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
     ctx = btlCtx;
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_ResistsState( unit, UST_CONFUSION )
+    if ( !( unit->def->flags & MONF_BOSS ) && !Btl_ResistsState( unit, UST_CONFUSION )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_CONFUSION );
         unit->stateTimers[UST_CONFUSION] = e->unk_8[0];
@@ -2767,7 +2767,7 @@ s32 Spell_Silence( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_ResistsState( unit, UST_SILENCE )
+    if ( !( unit->def->flags & MONF_BOSS ) && !Btl_ResistsState( unit, UST_SILENCE )
          && Btl_Chance( 100, e->unk_8[1] ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_SILENCE );
         Btl_ShowMessage( 0x34, arg2, arg3, 0, 0, 0 );
@@ -2928,7 +2928,7 @@ Btl_ShowMessage effect 0x3E; 1
 */
 s32 Spell_Eraser( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    if ( !( unit->def->unk_88 & 0x8000 ) ) {
+    if ( !( unit->def->flags & MONF_BOSS ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_ERASER );
         Btl_ShowMessage( 0x3E, arg2, arg3, 0, 0, 0 );
     }
@@ -2983,7 +2983,7 @@ s32 Spell_Banish( btlUnit_t *unit, s32 id )
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_TestBit( unit->abilities, 24 )
+    if ( !( unit->def->flags & MONF_BOSS ) && !Btl_TestBit( unit->abilities, ABIL_NO_BANISH )
          && !Btl_TestBit( unit->stateBits, UST_BANISH ) && Btl_Chance( 100, e->unk_8[1] ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_BANISH );
         unit->mp /= 4;

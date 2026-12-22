@@ -473,7 +473,7 @@ s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
         n = gameState.chars[member].mp;
         if ( doubleAttackStep == 2
              && ( ctx->party->unit[member].cmds[1].kind & 0xF ) == CMD_SKILL ) {
-            n -= gameState.fastDraws[ctx->party->unit[member].cmds[1].unk_2].cost;
+            n -= gameState.fastDraws[ctx->party->unit[member].cmds[1].entry].cost;
         }
         ok = 0;
         if ( !( gameState.chars[member].states & 0x30 ) ) {
@@ -516,7 +516,7 @@ s32 Btl_GetMpLeft( s32 id )
     case CHAR_JACK:
         n = gameState.chars[id].mp;
         if ( doubleAttackStep == 2 && ( ctx->party->unit[id].cmds[1].kind & 0xF ) == CMD_SKILL ) {
-            n -= gameState.fastDraws[ctx->party->unit[id].cmds[1].unk_2].cost;
+            n -= gameState.fastDraws[ctx->party->unit[id].cmds[1].entry].cost;
         }
         break;
     case CHAR_CECILIA:
@@ -653,7 +653,7 @@ void Btl_PickRun( menuWindow_t *win )
     for ( i = 0; i < partySize; i++ ) {
         Btl_ClearCmds( win, GROUP_PARTY, partyList.ids[i] );
     }
-    ctx->party->unk_6 = 2;
+    ctx->party->menuChoice = 2;
 }
 
 /*
@@ -673,7 +673,7 @@ void Btl_PickFight( menuWindow_t *win )
     for ( i = 0; i < partySize; i++ ) {
         Btl_ClearCmds( win, GROUP_PARTY, partyList.ids[i] );
     }
-    ctx->party->unk_6 = 0;
+    ctx->party->menuChoice = 0;
     Btl_Reset( ctx, 2 );
 }
 
@@ -748,8 +748,8 @@ void Btl_PickSkill( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 kind )
     which = kind == 0;
     unit->cmds[which].kind = CMD_SKILL;
     unit->cmds[which].action = id;
-    unit->cmds[which].unk_2 = target;
-    unit->cmds[which].unk_3 = 0;
+    unit->cmds[which].entry = target;
+    unit->cmds[which].arg = 0;
     if ( kind == 2 ) {
         unit->cmds[which].kind += CMD_SECOND;
     }
@@ -771,9 +771,9 @@ void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which )
     ctx = btlCtx;
     i = partyList.ids[slot];
     if ( which ) {
-        ctx->party->unit[i].cmds[0].unk_3 = id;
+        ctx->party->unit[i].cmds[0].arg = id;
     } else {
-        ctx->party->unit[i].cmds[1].unk_3 = id;
+        ctx->party->unit[i].cmds[1].arg = id;
     }
 }
 
@@ -796,7 +796,7 @@ void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s
     if ( which ) {
         ctx->party->unit[i].cmds[0].kind = CMD_ITEM;
         ctx->party->unit[i].cmds[0].action = id;
-        ctx->party->unit[i].cmds[0].unk_2 = target;
+        ctx->party->unit[i].cmds[0].entry = target;
         ctx->party->unit[i].cmds[0].targetGroup = group;
         if ( which == 2 ) {
             ctx->party->unit[i].cmds[0].kind += CMD_SECOND;
@@ -804,7 +804,7 @@ void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s
     } else {
         ctx->party->unit[i].cmds[1].kind = CMD_ITEM;
         ctx->party->unit[i].cmds[1].action = id;
-        ctx->party->unit[i].cmds[1].unk_2 = target;
+        ctx->party->unit[i].cmds[1].entry = target;
         ctx->party->unit[i].cmds[1].targetGroup = group;
     }
     if ( group == GROUP_PARTY || group == -1 ) {
@@ -1370,7 +1370,7 @@ s32 Btl_ResistsState( btlUnit_t *unit, s32 mode )
     if ( mode < 8 && Btl_TestBit( unit->abilities, mode ) ) {
         return 1;
     }
-    if ( mode == 8 && Btl_TestBit( unit->abilities, 0x1A ) ) {
+    if ( mode == 8 && Btl_TestBit( unit->abilities, ABIL_NO_SLEEP ) ) {
         return 1;
     }
     if ( mode == 9 && Btl_TestBit( unit->abilities, ABIL_NO_FATAL ) ) {
@@ -1407,11 +1407,11 @@ void Btl_LoadElements( btlUnit_t *unit )
     } else {
         // the loop of the equipment case, kept around one record: each pass ors the same bytes
         for ( i = 0; i < 5; i++ ) {
-            unit->attackElements |= unit->def->unk_59[0];
-            unit->weakElements |= unit->def->unk_59[1];
-            unit->resistElements |= unit->def->unk_59[2];
-            unit->absorbElements |= unit->def->unk_59[3];
-            unit->nullElements |= unit->def->unk_59[4];
+            unit->attackElements |= unit->def->attackElements;
+            unit->weakElements |= unit->def->weakElements;
+            unit->resistElements |= unit->def->resistElements;
+            unit->absorbElements |= unit->def->absorbElements;
+            unit->nullElements |= unit->def->nullElements;
         }
     }
 }
@@ -2204,7 +2204,7 @@ s32 Btl_ForEachUnit( btlCtx_t *ctx, s32 mode )
                 obj->anim.flags &= ~0x8;
                 break;
             case UNITS_COUNT_BOSSES:
-                if ( unit->def->unk_88 & 0x8000 ) {
+                if ( unit->def->flags & MONF_BOSS ) {
                     count++;
                 }
                 break;
@@ -2304,8 +2304,8 @@ s32 Btl_GetMonsterAnim( btlUnit_t *unit )
 {
     s32 slot;
 
-    slot = unit->cmd->unk_2;
-    return unit->def->unk_8[slot];
+    slot = unit->cmd->entry;
+    return unit->def->anims[slot];
 }
 
 /*
@@ -2323,13 +2323,13 @@ u8 *Btl_GetMonsterAnimFrames( btlUnit_t *unit )
 
     switch ( lists[kind] ) {
     case 0:
-        return unit->def->unk_2C[0];
+        return unit->def->animFrames[0];
     case 1:
-        return unit->def->unk_2C[1];
+        return unit->def->animFrames[1];
     case 2:
-        return unit->def->unk_2C[2];
+        return unit->def->animFrames[2];
     case 3:
-        return unit->def->unk_2C[3];
+        return unit->def->animFrames[3];
     case -1:
         return NULL;
     }
@@ -2349,13 +2349,13 @@ s32 Btl_GetMonsterMoveKind( btlUnit_t *unit )
     switch ( Btl_GetMonsterAnim( unit ) ) {
     case 1:
     case 99:
-        return unit->def->unk_8B & 3;
+        return unit->def->moveKinds & 3;
     case 3:
-        return ( unit->def->unk_8B >> 2 ) & 3;
+        return ( unit->def->moveKinds >> 2 ) & 3;
     case 4:
-        return ( unit->def->unk_8B >> 4 ) & 3;
+        return ( unit->def->moveKinds >> 4 ) & 3;
     case 5:
-        return unit->def->unk_8B >> 6;
+        return unit->def->moveKinds >> 6;
     }
     return 0;
 }
@@ -2375,16 +2375,16 @@ s32 Btl_GetMonsterCmdMoveKind( btlUnit_t *unit )
     switch ( Btl_GetMonsterAnim( unit ) ) {
     case 1:
     case 99:
-        n = unit->def->unk_8B & 3;
+        n = unit->def->moveKinds & 3;
         break;
     case 3:
-        n = ( unit->def->unk_8B >> 2 ) & 3;
+        n = ( unit->def->moveKinds >> 2 ) & 3;
         break;
     case 4:
-        n = ( unit->def->unk_8B >> 4 ) & 3;
+        n = ( unit->def->moveKinds >> 4 ) & 3;
         break;
     case 5:
-        n = unit->def->unk_8B >> 6;
+        n = unit->def->moveKinds >> 6;
         break;
     default:
         n = 0;
@@ -2452,8 +2452,8 @@ s32 Btl_TryReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         target->cmd->targetSlot = ctx->slot;
         n = Btl_GetSpellAmount( ctx, unit, 0 );
         answered = 1;
-        target->cmd->unk_2 = n / 100;
-        target->cmd->unk_3 = n % 100;
+        target->cmd->entry = n / 100;
+        target->cmd->arg = n % 100;
         target->step = 0;
         target->handler = UNITH_START;
         target->flags |= 0x40;
@@ -2480,7 +2480,7 @@ s32 Btl_GetSpellAmount( btlCtx_t *ctx, btlUnit_t *target, s32 flag )
     if ( flag ) {
         if ( unit->flags & 0x40 ) {
             target->flags |= 0x80;
-            return unit->cmd->unk_2 * 100 + unit->cmd->unk_3;
+            return unit->cmd->entry * 100 + unit->cmd->arg;
         }
         if ( unit->flags & 0x400 ) {
             target->flags |= 0x800;

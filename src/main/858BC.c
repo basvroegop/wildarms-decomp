@@ -421,15 +421,15 @@ void Btl_TmdConvF3( s32 code )
     tmdF3_t   *src = (tmdF3_t *)tmdConv->prim;
     btlMeshF3_t         *rec = (btlMeshF3_t *)tmdConv->rec;
 
-    rec->unk_0[0].tag = 4 << 24;
-    rec->unk_0[0].code = code;
-    rec->unk_0[1].tag = 4 << 24;
-    rec->unk_0[1].code = code;
-    setRGB0( &rec->unk_0[0], src->r0, src->g0, src->b0 );
-    setRGB0( &rec->unk_0[1], src->r0, src->g0, src->b0 );
-    rec->unk_28[0] = tmdConv->objVerts + src->v0 * 8;
-    rec->unk_28[1] = tmdConv->objVerts + src->v1 * 8;
-    rec->unk_28[2] = tmdConv->objVerts + src->v2 * 8;
+    rec->poly[0].tag = 4 << 24;
+    rec->poly[0].code = code;
+    rec->poly[1].tag = 4 << 24;
+    rec->poly[1].code = code;
+    setRGB0( &rec->poly[0], src->r0, src->g0, src->b0 );
+    setRGB0( &rec->poly[1], src->r0, src->g0, src->b0 );
+    rec->vertOffsets[0] = tmdConv->objVerts + src->v0 * 8;
+    rec->vertOffsets[1] = tmdConv->objVerts + src->v1 * 8;
+    rec->vertOffsets[2] = tmdConv->objVerts + src->v2 * 8;
     tmdConv->prim += sizeof( tmdF3_t );
     tmdConv->rec += sizeof( btlMeshF3_t );
 }
@@ -450,20 +450,20 @@ void Btl_TmdConvFT3( s32 code )
     u16                 tpage;
     u16                 clut;
 
-    rec->unk_0[0].tag = 7 << 24;
-    rec->unk_0[0].code = code;
-    rec->unk_0[1].tag = 7 << 24;
-    rec->unk_0[1].code = code;
+    rec->poly[0].tag = 7 << 24;
+    rec->poly[0].code = code;
+    rec->poly[1].tag = 7 << 24;
+    rec->poly[1].code = code;
     tpage = Btl_TmdMoveTPage( src->tpage, tmdConv->tpageX, tmdConv->tpageY );
     clut = Btl_TmdMoveClut( src->tpage, src->clut, tmdConv->clutX, tmdConv->clutY );
-    rec->unk_0[0].tpage = tpage;
-    rec->unk_0[1].tpage = tpage;
-    rec->unk_0[0].clut = clut;
-    rec->unk_0[1].clut = clut;
-    setUV3( &rec->unk_0[0], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
-    setUV3( &rec->unk_0[1], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
-    setRGB0( &rec->unk_0[0], 0x80, 0x80, 0x80 );
-    setRGB0( &rec->unk_0[1], 0x80, 0x80, 0x80 );
+    rec->poly[0].tpage = tpage;
+    rec->poly[1].tpage = tpage;
+    rec->poly[0].clut = clut;
+    rec->poly[1].clut = clut;
+    setUV3( &rec->poly[0], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
+    setUV3( &rec->poly[1], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
+    setRGB0( &rec->poly[0], 0x80, 0x80, 0x80 );
+    setRGB0( &rec->poly[1], 0x80, 0x80, 0x80 );
     tmdConv->prim += sizeof( tmdFT3_t );
     tmdConv->rec += sizeof( btlMeshFT3_t );
 }
@@ -481,19 +481,19 @@ void Btl_TmdConvG3( s32 code )
     tmdG3_t   *src = (tmdG3_t *)tmdConv->prim;
     btlMeshG3_t         *rec = (btlMeshG3_t *)tmdConv->rec;
 
-    rec->unk_0[0].tag = 6 << 24;
-    rec->unk_0[0].code = code;
-    rec->unk_0[1].tag = 6 << 24;
-    rec->unk_0[1].code = code;
-    setRGB0( &rec->unk_0[0], src->r0, src->g0, src->b0 );
-    setRGB1( &rec->unk_0[0], src->r1, src->g1, src->b1 );
-    setRGB2( &rec->unk_0[0], src->r2, src->g2, src->b2 );
-    setRGB0( &rec->unk_0[1], src->r0, src->g0, src->b0 );
-    setRGB1( &rec->unk_0[1], src->r1, src->g1, src->b1 );
-    setRGB2( &rec->unk_0[1], src->r2, src->g2, src->b2 );
-    rec->unk_38[0] = tmdConv->objVerts + src->v0 * 8;
-    rec->unk_38[1] = tmdConv->objVerts + src->v1 * 8;
-    rec->unk_38[2] = tmdConv->objVerts + src->v2 * 8;
+    rec->poly[0].tag = 6 << 24;
+    rec->poly[0].code = code;
+    rec->poly[1].tag = 6 << 24;
+    rec->poly[1].code = code;
+    setRGB0( &rec->poly[0], src->r0, src->g0, src->b0 );
+    setRGB1( &rec->poly[0], src->r1, src->g1, src->b1 );
+    setRGB2( &rec->poly[0], src->r2, src->g2, src->b2 );
+    setRGB0( &rec->poly[1], src->r0, src->g0, src->b0 );
+    setRGB1( &rec->poly[1], src->r1, src->g1, src->b1 );
+    setRGB2( &rec->poly[1], src->r2, src->g2, src->b2 );
+    rec->vertOffsets[0] = tmdConv->objVerts + src->v0 * 8;
+    rec->vertOffsets[1] = tmdConv->objVerts + src->v1 * 8;
+    rec->vertOffsets[2] = tmdConv->objVerts + src->v2 * 8;
     tmdConv->prim += sizeof( tmdG3_t );
     tmdConv->rec += sizeof( btlMeshG3_t );
 }
@@ -514,27 +514,27 @@ void Btl_TmdConvGT3( s32 code )
     u16                 tpage;
     u16                 clut;
 
-    rec->unk_0[0].tag = 9 << 24;
-    rec->unk_0[0].code = code;
-    rec->unk_0[1].tag = 9 << 24;
-    rec->unk_0[1].code = code;
+    rec->poly[0].tag = 9 << 24;
+    rec->poly[0].code = code;
+    rec->poly[1].tag = 9 << 24;
+    rec->poly[1].code = code;
     tpage = Btl_TmdMoveTPage( src->tpage, tmdConv->tpageX, tmdConv->tpageY );
     clut = Btl_TmdMoveClut( src->tpage, src->clut, tmdConv->clutX, tmdConv->clutY );
-    rec->unk_0[0].tpage = tpage;
-    rec->unk_0[1].tpage = tpage;
-    rec->unk_0[0].clut = clut;
-    rec->unk_0[1].clut = clut;
-    setUV3( &rec->unk_0[0], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
-    setUV3( &rec->unk_0[1], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
-    setRGB0( &rec->unk_0[0], 0x80, 0x80, 0x80 );
-    setRGB1( &rec->unk_0[0], 0x80, 0x80, 0x80 );
-    setRGB2( &rec->unk_0[0], 0x80, 0x80, 0x80 );
-    setRGB0( &rec->unk_0[1], 0x80, 0x80, 0x80 );
-    setRGB1( &rec->unk_0[1], 0x80, 0x80, 0x80 );
-    setRGB2( &rec->unk_0[1], 0x80, 0x80, 0x80 );
-    rec->unk_50[0] = tmdConv->objVerts + src->v0 * 8;
-    rec->unk_50[1] = tmdConv->objVerts + src->v1 * 8;
-    rec->unk_50[2] = tmdConv->objVerts + src->v2 * 8;
+    rec->poly[0].tpage = tpage;
+    rec->poly[1].tpage = tpage;
+    rec->poly[0].clut = clut;
+    rec->poly[1].clut = clut;
+    setUV3( &rec->poly[0], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
+    setUV3( &rec->poly[1], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
+    setRGB0( &rec->poly[0], 0x80, 0x80, 0x80 );
+    setRGB1( &rec->poly[0], 0x80, 0x80, 0x80 );
+    setRGB2( &rec->poly[0], 0x80, 0x80, 0x80 );
+    setRGB0( &rec->poly[1], 0x80, 0x80, 0x80 );
+    setRGB1( &rec->poly[1], 0x80, 0x80, 0x80 );
+    setRGB2( &rec->poly[1], 0x80, 0x80, 0x80 );
+    rec->vertOffsets[0] = tmdConv->objVerts + src->v0 * 8;
+    rec->vertOffsets[1] = tmdConv->objVerts + src->v1 * 8;
+    rec->vertOffsets[2] = tmdConv->objVerts + src->v2 * 8;
     tmdConv->prim += sizeof( tmdGT3_t );
     tmdConv->rec += sizeof( btlMeshGT3_t );
 }
@@ -566,29 +566,29 @@ void Btl_TmdConvPrims( void )
                 tmdConv->blockCursor++;
                 mode = tmdConv->primHdr[3];
                 tmdConv->block = (btlMeshBlock_t *)tmdConv->rec;
-                tmdConv->block->unk_0 = 0;
+                tmdConv->block->count = 0;
                 tmdConv->rec += sizeof( btlMeshBlock_t );
             }
             tmdConv->prim += 4;
             switch ( mode & 0xFC ) {
             case 0x20:
-                tmdConv->block->unk_2 = 0xC;
+                tmdConv->block->kind = 0xC;
                 Btl_TmdConvF3( mode );
                 break;
             case 0x24:
-                tmdConv->block->unk_2 = 0x8;
+                tmdConv->block->kind = 0x8;
                 Btl_TmdConvFT3( mode );
                 break;
             case 0x30:
-                tmdConv->block->unk_2 = 0xE;
+                tmdConv->block->kind = 0xE;
                 Btl_TmdConvG3( mode );
                 break;
             case 0x34:
-                tmdConv->block->unk_2 = 0xA;
+                tmdConv->block->kind = 0xA;
                 Btl_TmdConvGT3( mode );
                 break;
             }
-            tmdConv->block->unk_0++;
+            tmdConv->block->count++;
         }
         tmdConv->objVerts += tmdConv->obj->vern * 8;
         tmdConv->obj++;
@@ -672,7 +672,7 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
             unit->cmd->kind = CMD_RESTLESS;
         }
         unit->cmd->action = 0;
-        unit->cmd->unk_2 = 0xFF;
+        unit->cmd->entry = 0xFF;
         return;
     }
     if ( forcedEnemySkill >= 0 ) {
@@ -681,7 +681,7 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
         unit->cmd->action = forcedEnemySkill;
         for ( i = 0; i < 8; i++ ) {
             if ( unit->def->skills[i] == forcedEnemySkill ) {
-                unit->cmd->unk_2 = i;
+                unit->cmd->entry = i;
                 return;
             }
         }
@@ -697,8 +697,8 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
         if ( id == 0xFF || i == 7 ) {
             unit->cmd->kind = CMD_ENEMY_ATTACK;
             unit->cmd->action = 0;
-            unit->cmd->unk_2 = i;
-            if ( unit->chr != NULL || unit->def->unk_2C[0][5] == 0 ) {
+            unit->cmd->entry = i;
+            if ( unit->chr != NULL || unit->def->animFrames[0][5] == 0 ) {
                 battleMenuRing.sound = -1;
             }
             return;
@@ -715,7 +715,7 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
             unit->cmd->kind = CMD_ENEMY_SKILL;
         }
         unit->cmd->action = unit->def->skills[i];
-        unit->cmd->unk_2 = i;
+        unit->cmd->entry = i;
         return;
     }
 }
@@ -792,7 +792,7 @@ s32 Btl_TryMonsterSkill( btlUnit_t *unit, s32 slot, s32 chance )
         }
         if ( ok ) {
             unit->cmd->action = id;
-            unit->cmd->unk_2 = slot;
+            unit->cmd->entry = slot;
         }
     }
     return ok;
@@ -891,7 +891,7 @@ s32 Btl_AiTargetWeakest( btlCtx_t *ctx, btlUnit_t *unit )
     for ( i = j; i < n; i++ ) {
         if ( Btl_IsStandingAt( ctx, GROUP_PARTY, ids[i] ) ) {
             unit->cmd->targetSlot = ids[i];
-            unit->cmd->unk_3 |= 1;
+            unit->cmd->arg |= 1;
             break;
         }
     }
@@ -930,7 +930,7 @@ s32 Btl_AiHalfHpSkill( btlCtx_t *ctx, btlUnit_t *unit )
         if ( !Btl_TryMonsterSkill( unit, 0, 80 ) ) {
             unit->cmd->kind = CMD_ENEMY_ATTACK;
             unit->cmd->action = 0;
-            if ( unit->chr != NULL || unit->def->unk_2C[0][5] == 0 ) {
+            if ( unit->chr != NULL || unit->def->animFrames[0][5] == 0 ) {
                 battleMenuRing.sound = -1;
             }
         }
@@ -1036,14 +1036,14 @@ monsterAiFn_t monsterAiFns[10] = {
 Btl_RunMonsterAi
 
 Picks a monster's command: resets the AI (Btl_LoadMonsterAi), runs its kind's handler
-(monsterAiFns by def->unk_80[0]), and when that picks none, Btl_PickMonsterSkill
+(monsterAiFns by def->ai), and when that picks none, Btl_PickMonsterSkill
 ================
 */
 void Btl_RunMonsterAi( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    unit->cmd->unk_3 = 0;
+    unit->cmd->arg = 0;
     Btl_LoadMonsterAi( unit );
-    if ( !monsterAiFns[unit->def->unk_80[0]]( ctx, unit ) ) {
+    if ( !monsterAiFns[unit->def->ai]( ctx, unit ) ) {
         Btl_PickMonsterSkill( ctx, unit );
     }
 }
@@ -1066,7 +1066,7 @@ void Btl_TargetMonsterCmdSlot( btlCtx_t *ctx, btlUnit_t *unit )
     s32 i;
     s32 slot;
 
-    if ( unit->cmd->unk_3 & 1 ) {
+    if ( unit->cmd->arg & 1 ) {
         return;
     }
     if ( unit->cmd->targetGroup == GROUP_PARTY ) {

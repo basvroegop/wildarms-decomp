@@ -226,8 +226,8 @@ btlEffect_t *Btl_ShowStateEffect( btlCtx_t *ctx, btlUnit_t *unit, s32 slot, s32 
     if ( unit->effects[slot] == NULL ) {
         for ( i = 0; i < n; i++ ) {
             entries[i].flags = flags;
-            entries[i].unk_1 = arg5;
-            entries[i].unk_3 = arg6;
+            entries[i].gfxId = arg5;
+            entries[i].arg = arg6;
             if ( mode == 0 ) {
                 Btl_GetUnitPos( &entries[i].move.from, unit, 0 );
             } else if ( mode == 1 ) {

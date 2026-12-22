@@ -904,11 +904,11 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         switch ( unit->step ) {
         case 0:
             unit->step++;
-            if ( gameState.fastDraws[unit->cmd->unk_2].id >= 0x10 ) {
+            if ( gameState.fastDraws[unit->cmd->entry].id >= 0x10 ) {
                 if ( !Btl_RollFastDraw( unit->cmd->action ) ) {
                     goto miss;
                 }
-                unit->cmd->unk_3 = 1;
+                unit->cmd->arg = 1;
             }
             battleMenuRingSound = (s8)Btl_GetFastDrawDef( unit->cmd->action & 0xF )->unk_9[1];
             Btl_LoadActionFiles( (s32)ctx, AFILES_FAST_DRAW, unit->cmd->action & 0xF,
@@ -925,12 +925,12 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     }
                 }
             } else {
-                kind = gameState.fastDraws[unit->cmd->unk_2].id;
+                kind = gameState.fastDraws[unit->cmd->entry].id;
             }
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, kind, 0, 0, 0 );
             btlMsgBox.timer = 20;
-            gameState.fastDraws[unit->cmd->unk_2].id &= 0xF;
+            gameState.fastDraws[unit->cmd->entry].id &= 0xF;
             unit->cmd->action &= 0xF;
             break;
         miss:
@@ -948,7 +948,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 1:
             if ( btlMsgBox.state == 0 ) {
                 Btl_LoadActionFiles( (s32)ctx, AFILES_FAST_DRAW, unit->cmd->action, AFMODE_FINISH );
-                if ( gameState.chars[CHAR_JACK].mp - gameState.fastDraws[unit->cmd->unk_2].cost
+                if ( gameState.chars[CHAR_JACK].mp - gameState.fastDraws[unit->cmd->entry].cost
                      < 0 ) {
                     msg = BTL_MSG_NO_MP;
                 } else if ( Btl_TestBit( unit->stateBits, UST_SILENCE ) ) {
@@ -1268,7 +1268,7 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         tex = &rec->mesh;
         tex->data = (u8 *)Btl_GetFile( 6, guardianModel.files[0] );
-        tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+        tex->recs = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
         tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
         Btl_SetMeshTexture( tex, guardianModel.tx, guardianModel.ty, guardianModel.cx,
                             guardianModel.cy, 1 );
@@ -1276,7 +1276,7 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         rec->anim.next = 0;
         rec->anim.loaded = 0xFF;
         rec->shadow &= ~0x1;
-        rec->anim.unk_19 = guardianModel.files[3];
+        rec->anim.firstFile = guardianModel.files[3];
         rec->anim.flags = 0;
         Btl_AnimateObj( 11, ctx );
         Btl_ResetView( &rec->view );

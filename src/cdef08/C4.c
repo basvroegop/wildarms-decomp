@@ -23,7 +23,7 @@ s32 func_8017C0C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
 
     for ( i = 0; i < 5; i++ ) {
         entries[i].flags = 4;
-        entries[i].unk_1 = kind;
+        entries[i].gfxId = kind;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
@@ -55,7 +55,7 @@ s32 func_8017C1F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     s32 n;      // BUG: never set; retail stores whatever $s4 holds into unk_C
 
     entry.flags = 2;
-    entry.unk_1 = 0x5E;
+    entry.gfxId = 0x5E;
     entry.move.from = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     D_800D2D30 = &entry.move.from;
@@ -145,7 +145,7 @@ s32 func_8017C4D8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
     for ( i = 0; i < 12; i++ ) {
         entries[i].flags = 4;
-        entries[i].unk_1 = 0x7F;
+        entries[i].gfxId = 0x7F;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.from.vy -= Btl_GetUnitHeight( target );
@@ -219,7 +219,7 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
     pos.vx = obj->screen.xy.vx - 160;
     pos.vy = obj->screen.xy.vy - 120;
     pos.vz = 0;
-    if ( target->def->unk_88 & 0x8000 ) {
+    if ( target->def->flags & MONF_BOSS ) {
         msg = 0x16;
     } else {
         msg = 0x10;
@@ -405,10 +405,10 @@ s32 func_8017CC60( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     for ( i = 0; i < 2; i++ ) {
         if ( i == 0 ) {
             entries[i].flags = 4;
-            entries[i].unk_1 = 0x60;
+            entries[i].gfxId = 0x60;
         } else {
             entries[i].flags = 2;
-            entries[i].unk_1 = 0x4F;
+            entries[i].gfxId = 0x4F;
         }
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         entries[i].move.to = Btl_GetUnitMove( target )->pos;
@@ -437,7 +437,7 @@ s32 func_8017CDA4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     s32 id;
 
     entry.flags = 2;
-    entry.unk_1 = 0x5F;
+    entry.gfxId = 0x5F;
     entry.move.from = Btl_GetUnitMove( target )->pos;
     entry.move.left = 0x10;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
@@ -477,7 +477,7 @@ s32 func_8017CF28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     s32 id;
 
     entry.flags = 4;
-    entry.unk_1 = 0x60;
+    entry.gfxId = 0x60;
     entry.move.left = 0x40;
     id = Btl_StartUpperEffect( ctx, 0x1F9, 1, &entry );
     if ( id >= 0 ) {
@@ -502,7 +502,7 @@ s32 func_8017CF98( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     for ( i = 0; i < 16; i++ ) {
         entry = &entries[i];
         entry->flags = 4;
-        entry->unk_1 = 0x48;
+        entry->gfxId = 0x48;
         entry->move.from = Btl_GetUnitMove( target )->pos;
         Btl_AddPos( &entry->move.from, Btl_GetUnitOffset( target ) );
         entry->move.left = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256 + 0x14;
@@ -526,7 +526,7 @@ s32 func_8017D090( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     s32 id;
 
     entry.flags = 2;
-    entry.unk_1 = 0x5C;
+    entry.gfxId = 0x5C;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     entry.move.to = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
@@ -715,7 +715,7 @@ void func_8017DA18( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags |= 0x1;
                 model->view.rot.vx = 0x400;
                 model->view.rot.vy = 0x1000;
@@ -827,7 +827,7 @@ void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
         angle = rand() & 0xFFF;
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                 entry->move.to.vy = angle;
                 entry->move.to.vz = 0;
                 Btl_PlaceView( Btl_CircleMoveXZ( &entry->move, entry->move.to.vy,
@@ -928,7 +928,7 @@ void func_8017E45C( btlCtx_t *ctx, btlEffect_t *rec )
         step = 0x1000 / rec->count;
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                 entry->move.to.vy = angle;
                 entry->move.to.vz = 0;
                 Btl_PlaceView( Btl_CircleMoveXZ( &entry->move, entry->move.to.vy,
@@ -1025,10 +1025,10 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
             move = &entry->move;
             if ( entry->flags & 0x1 ) {
                 if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
-                    Btl_SetModel( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->objId, entry->gfxId );
                     model->flags |= 0x1;
                     model->flags |= 0x4;
-                    model->unk_2 = 6;
+                    model->clutRow = 6;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                     // (5BA18.h)
@@ -1046,7 +1046,7 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
                     entry->move.frames = 16;
                     entry->move.left = 16;
                 } else {
-                    Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
+                    Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                     entry->move.frames = 16;
                     entry->move.left = 16;
                     Btl_PlaceView( move, &obj->view );
@@ -1141,7 +1141,7 @@ void func_8017EDDC( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 if ( entry->move.left == 0x10 ) {
-                    Btl_SetModel( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->objId, entry->gfxId );
                     model->flags |= 0x1;
                     n = rec - btlEffects;
                     scale = ( btlEffectArgs[n].arg << 12 ) / 60;

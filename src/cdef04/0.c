@@ -20,7 +20,7 @@ s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
     for ( i = 0; i < 5; i++ ) {
         entries[i].flags = 0x1C;
-        entries[i].unk_1 = ( i != 4 ) ? 0x54 : 0x56;
+        entries[i].gfxId = ( i != 4 ) ? 0x54 : 0x56;
     }
     id = Btl_StartUpperEffect( ctx, 0x12C, 5, entries );
     if ( id >= 0 ) {
@@ -47,7 +47,7 @@ s32 func_8017C0B4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
     for ( i = 0; i < 5; i++ ) {
         entries[i].flags = 0x1C;
-        entries[i].unk_1 = ( i != 4 ) ? 0x54 : 0x94;
+        entries[i].gfxId = ( i != 4 ) ? 0x54 : 0x94;
     }
     id = Btl_StartUpperEffect( ctx, 0x12C, 5, entries );
     if ( id >= 0 ) {
@@ -83,7 +83,7 @@ s32 func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     btlEffectEntry_t entry;
 
     entry.flags = 4;
-    entry.unk_1 = 0x58;
+    entry.gfxId = 0x58;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.to.vx = Btl_SizeKindRadius( Btl_GetUnitSizeKind( unit ) );
@@ -137,7 +137,7 @@ void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
         y = view->screen.xy.vy - 120;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_StartEntryAnim( entry, obj, entry->unk_1, i != 4 );
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, i != 4 );
                 move = &entry->move;
                 move->from.vx = x + D_8017CA40[i];
                 move->from.vy = y + D_8017CA4C[i];
@@ -169,7 +169,7 @@ void func_8017C270( btlCtx_t *ctx, btlEffect_t *rec )
                 if ( move->left >= 3 ) {
                     if ( i != 4 && !( move->left & 0x1 ) ) {
                         burst.flags = 0x1C;
-                        burst.unk_1 = entry->unk_1;
+                        burst.gfxId = entry->gfxId;
                         burst.move.from = move->pos;
                         id = Btl_StartUpperEffect( ctx, 0x64, 1, &burst );
                         if ( id >= 0 ) {
@@ -258,7 +258,7 @@ void func_8017C7F4( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                 entry->move.to.vy = 0;
                 Btl_PlaceView( Btl_CircleMoveXZ( &entry->move, entry->move.to.vy,
                                               entry->move.to.vz ),
@@ -279,7 +279,7 @@ void func_8017C7F4( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_PlaceView( Btl_CircleMoveXZ( move, move->to.vy, move->to.vz ),
                                &obj->view );
                 if ( !( move->left & 3 ) ) {
-                    Btl_StartPlainEffect( ctx, 0, entry->unk_1, move->pos, 0x7D00 );
+                    Btl_StartPlainEffect( ctx, 0, entry->gfxId, move->pos, 0x7D00 );
                 }
                 if ( move->left > 0 ) {
                     move->left--;

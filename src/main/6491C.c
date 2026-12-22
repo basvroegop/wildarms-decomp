@@ -84,20 +84,20 @@ void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
     if ( obj->anim.next != obj->anim.loaded ) {
         obj->anim.loaded = obj->anim.next;
         if ( id < 3 ) {
-            Sys_LzExpand( (s32 *)Btl_GetFile( 2, obj->anim.next + obj->anim.unk_19 ),
+            Sys_LzExpand( (s32 *)Btl_GetFile( 2, obj->anim.next + obj->anim.firstFile ),
                            ctx->animBufs[id], 0 );
             obj->anim.file = ctx->animBufs[id];
         } else if ( id == 11 ) {
             obj->anim.file =
-                (u8 *)Btl_GetFile( 6, obj->anim.next + obj->anim.unk_19 );
+                (u8 *)Btl_GetFile( 6, obj->anim.next + obj->anim.firstFile );
         } else {
             obj->anim.file =
-                (u8 *)Btl_GetFile( 4, obj->anim.next + obj->anim.unk_19 );
+                (u8 *)Btl_GetFile( 4, obj->anim.next + obj->anim.firstFile );
         }
         anim->frame = 0;
         anim->partCount = 0;
-        anim->unk_4 = anim->file + 2;
-        anim->cursor = anim->unk_4 + 4;
+        anim->frameData = anim->file + 2;
+        anim->cursor = anim->frameData + 4;
         anim->unk_10 = anim->cursor + 2;
         anim->flags &= 0xC;
     }
@@ -110,7 +110,7 @@ void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
     }
     for ( pass = 0; pass < passes; pass++ ) {
         n = 0;
-        count = anim->unk_4[1];
+        count = anim->frameData[1];
         for ( i = 0; i < count; ) {
             kind = anim->cursor[1] & 0xF;
             if ( kind == 1 ) {
@@ -177,17 +177,17 @@ void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
             ctx->partMatrices[id][obj->parts[i].id] = obj->parts[i].matrix;
             ctx->partFlags[id][obj->parts[i].id] = obj->parts[i].flags;
         }
-        if ( *(u16 *)( anim->unk_4 + 2 ) < *(u16 *)anim->file - 1 ) {
-            anim->unk_4 += anim->unk_4[0] * 4;
+        if ( *(u16 *)( anim->frameData + 2 ) < *(u16 *)anim->file - 1 ) {
+            anim->frameData += anim->frameData[0] * 4;
             anim->frame++;
         } else {
-            anim->unk_4 = anim->file + 2;
+            anim->frameData = anim->file + 2;
             anim->frame = 0;
             if ( anim->flags & 0x4 ) {
                 anim->flags |= 0x2;
             }
         }
-        anim->cursor = anim->unk_4 + 4;
+        anim->cursor = anim->frameData + 4;
         if ( anim->flags & 0x2 ) {
             anim->flags |= 0x1;
         }
@@ -385,7 +385,7 @@ void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
         mdl->parts = (fldAnimPart_t *)( (u8 *)mdl->file + ( mdl->file[2] + 16 ) );
         mdl->cells = (fldAnimCell_t *)( (u8 *)mdl->file + ( mdl->file[3] + 16 ) );
         mdl->entrySet = mdl->entry;
-        mdl->unk_1C = 0;
+        mdl->stepped = 0;
         mdl->entryLeft = mdl->entries[mdl->entry].count;
         mdl->frame = mdl->entries[mdl->entry].first;
         mdl->frameLeft = mdl->frames[mdl->frame].hold;
@@ -394,23 +394,23 @@ void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
         }
         mdl->part = mdl->frames[mdl->frame].part;
         if ( mdl->part != 0xFFFF ) {
-            mdl->partCells = mdl->parts[mdl->part].unk_0;
+            mdl->partCells = mdl->parts[mdl->part].firstCell;
         }
-        mdl->unk_15 = 0;
+        mdl->paused = 0;
     }
-    if ( mdl->frameLeft != 0x8000 && mdl->unk_15 == 0
+    if ( mdl->frameLeft != 0x8000 && mdl->paused == 0
          && ( !( btlFrameMode & BTLMODE_CAMERA ) || D_800D2D5C == 4 ) ) {
         if ( mdl->frameLeft-- == 0 ) {
             if ( --mdl->entryLeft != 0 ) {
                 mdl->frame++;
-                mdl->unk_1C++;
+                mdl->stepped++;
             } else {
                 mdl->entryLeft = mdl->entries[mdl->entry].count;
                 mdl->frame = mdl->entries[mdl->entry].first;
-                mdl->unk_1C = 0;
+                mdl->stepped = 0;
                 if ( mdl->loops != 0 && --mdl->loops == 1 ) {
                     mdl->shown = 0;
-                    mdl->unk_15 = 0;
+                    mdl->paused = 0;
                 }
             }
             mdl->frameLeft = mdl->frames[mdl->frame].hold;
@@ -421,7 +421,7 @@ void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
             }
             mdl->part = mdl->frames[mdl->frame].part;
             if ( mdl->part != 0xFFFF ) {
-                mdl->partCells = mdl->parts[mdl->part].unk_0;
+                mdl->partCells = mdl->parts[mdl->part].firstCell;
             }
             if ( mdl->frameLeft == 0x8000 ) {
                 goto held;
@@ -546,7 +546,7 @@ void Btl_DrawMesh( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MA
             if ( tex->flags & OBJF_HIDDEN ) {
                 continue;
             }
-            switch ( tex->block->unk_2 & 0xF ) {
+            switch ( tex->block->kind & 0xF ) {
             case 0xA:
                 if ( tex->flags & OBJF_UNLIT ) {
                     Btl_DrawBlockGT3( tex->block, tex->verts, ot, 14, flag );
@@ -615,11 +615,11 @@ void Btl_DrawShadow( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
             SetTransMatrix( &ctx->drawMatrices[g] );
             tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
             tex->cursor++;
-            if ( ( tex->block->unk_2 & 0xF ) == 0xC ) {
+            if ( ( tex->block->kind & 0xF ) == 0xC ) {
                 Btl_CastShadow( tex, o, w, dx, dz );
                 SetRotMatrix( &ctx->shadowCamMatrix );
                 SetTransMatrix( &ctx->cam.matrix );
-                Btl_DrawShadowBlock( tex->block, tex->unk_24, ot, 9, flag );
+                Btl_DrawShadowBlock( tex->block, tex->shadowVerts, ot, 9, flag );
             }
         }
     }
@@ -658,12 +658,12 @@ void Btl_MarkGroundFaces( btlMesh_t *tex )
         tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
         tex->cursor++;
         rec = (btlMeshFT3_t *)( tex->block + 1 );
-        for ( i = 0; i < tex->block->unk_0; i++ ) {
-            v[0] = (SVECTOR *)( tex->verts + ( rec[i].unk_40[0] & 0x7FFF ) );
-            v[1] = (SVECTOR *)( tex->verts + ( rec[i].unk_40[1] & 0x7FFF ) );
-            v[2] = (SVECTOR *)( tex->verts + ( rec[i].unk_40[2] & 0x7FFF ) );
+        for ( i = 0; i < tex->block->count; i++ ) {
+            v[0] = (SVECTOR *)( tex->verts + ( rec[i].vertOffsets[0] & 0x7FFF ) );
+            v[1] = (SVECTOR *)( tex->verts + ( rec[i].vertOffsets[1] & 0x7FFF ) );
+            v[2] = (SVECTOR *)( tex->verts + ( rec[i].vertOffsets[2] & 0x7FFF ) );
             if ( v[0]->vy >= -10 && v[1]->vy >= -10 && v[2]->vy >= -10 ) {
-                rec[i].unk_40[0] |= 0x8000;
+                rec[i].vertOffsets[0] |= 0x8000;
             }
         }
     }
@@ -819,7 +819,7 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
                         pft3->code = ctx->tmdColor.cd & 0xFE;
                     }
                     if ( rec->flags & MDLF_COLOR ) {
-                        setRGB0( pft3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
+                        setRGB0( pft3, rec->color[0], rec->color[1], rec->color[2] );
                     } else {
                         setRGB0( pft3, tnf3->r0, tnf3->g0, tnf3->b0 );
                     }
@@ -829,11 +829,11 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
                     pft3->clut = tnf3->clut;
                     if ( rec->flags & MDLF_CLUT ) {
                         pft3->clut &= 0xFFC0;
-                        if ( rec->unk_2 == 8 ) {
+                        if ( rec->clutRow == 8 ) {
                             setRGB0( pft3, 0, 0, 0 );
                             setSemiTrans( pft3, 0 );
                         } else {
-                            pft3->clut |= rec->unk_2;
+                            pft3->clut |= rec->clutRow;
                         }
                     }
                     if ( layer == 2 ) {
@@ -867,7 +867,7 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
                 if ( otz < BTL_OT_LEN ) {
                     pf3->code = ctx->tmdColor.cd & 0xF0;
                     if ( rec->flags & MDLF_COLOR ) {
-                        setRGB0( pf3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
+                        setRGB0( pf3, rec->color[0], rec->color[1], rec->color[2] );
                     } else {
                         setRGB0( pf3, nf3->r0, nf3->g0, nf3->b0 );
                     }

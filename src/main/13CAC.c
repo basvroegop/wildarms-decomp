@@ -3216,7 +3216,7 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                 count = 0;
             }
         } else {
-            count = part->unk_0;
+            count = part->firstCell;
         }
         for ( i = 0; i < count; i++, entry++, depth++ ) {
             poly = &entry->poly[displayState.buffer];
