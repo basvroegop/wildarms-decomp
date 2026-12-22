@@ -865,7 +865,7 @@ typedef struct {
 } mapTint_t;
 
 // The place a script sends the leader or an actor to, moveTarget (owner open: .bss; set by
-// fld_script's Fld_ScrSetTarget, read by fld_player's Fld_FaceTarget and fld_actor's
+// fld_script's Fld_ScrSetTarget, read by fld_player's Fld_FaceTarget and fld_actorstate's
 // Fld_ActorMoves; invented names, R7). One record: both readers test toX and toZ as one word (lw),
 // which GCC makes of the two compares only within one object
 typedef struct {
@@ -958,8 +958,8 @@ typedef struct {
 } mapImages_t;
 
 // An actor definition (0x12 bytes): the map's records at fldMap.actorDefs, one per actor kind, and
-// the vehicles' at vehicleDefs; an actor's def points at its own (used by fld_actor, fld_script,
-// menu_main, sys_main; invented names, R7)
+// the vehicles' at vehicleDefs; an actor's def points at its own (used by fld_actor,
+// fld_actorstate, fld_script, menu_main, sys_main; invented names, R7)
 typedef struct {
     s16     showFlag;       // flag ids for Game_TestFlag (Fld_SetupActor), < 0 none: showFlag not
     s16     hideFlag;       // set or hideFlag set hides the actor
@@ -1075,12 +1075,13 @@ typedef struct {
     u8                  *end;       // where the script goes on after it (Fld_ScrTarget)
 } scriptLoop_t;
 
-// The field map block fldMap (used by sys_main, fld_load, fld_layer, fld_player, fld_actor,
-// fld_effect, fld_script, menu_window, menu_skill, menu_tools, sys_print, btl_state and the map
-// programs; invented names, R7): the state of the field script, then pointers into the loaded map
-// data, most of them set by Fld_LoadMapData (fld_script) from the table at base. One object:
-// Fld_LoadMapData and Fld_LoadMapImages (fld_load) hold a member's address in a register and reach
-// it through that. It ends at padBlock (after the loop stack).
+// The field map block fldMap (used by sys_main, fld_load, fld_layer, fld_player,
+// fld_leaderanim, fld_actor, fld_actorstate, fld_effect, fld_script, menu_window, menu_skill,
+// menu_tools, sys_print, btl_state and the map programs; invented names, R7): the state of the
+// field script, then pointers into the loaded map data, most of them set by Fld_LoadMapData
+// (fld_script) from the table at base. One object: Fld_LoadMapData and Fld_LoadMapImages (fld_load)
+// hold a member's address in a register and reach it through that. It ends at padBlock (after the
+// loop stack).
 // The pointers whose targets no recovered code reads yet are u8 *
 typedef struct {
     u8                  *script;    // the script cursor (NULL: no script runs), read byte by
@@ -1260,18 +1261,19 @@ extern s32              leaderTrailZ[16];
 // its flightViews value: [0] by 8, [1] by 1, [2] by 0x40
 extern s16              flightView[3];
 
-// The party leader's shadow, an animation record of the .bss (owner open; fld_player, fld_actor,
-// fld_script; invented name, R7): fld_player's Fld_Init sets it up with Fld_InitAnim (fld_layer),
-// Fld_RunPlayer places it at the leader's place and Fld_RunFrame draws it on the ground (also under
-// the flying vehicle, not while the leader jumps or falls); Fld_StepInvisible fades its colour r..b
-// down to 3 or 4 and back up to 0x80. The asm still reaches flags, depth..b, pos.vx and pos.vy as
-// D_800E1126, D_800E112D..D_800E1130, D_800E1136 and D_800E1138
+// The party leader's shadow, an animation record of the .bss (owner open; fld_player,
+// fld_leaderanim, fld_script; invented name, R7): fld_player's Fld_Init sets it up with
+// Fld_InitAnim (fld_layer), Fld_RunPlayer places it at the leader's place and Fld_RunFrame draws it
+// on the ground (also under the flying vehicle, not while the leader jumps or falls);
+// Fld_StepInvisible fades its colour r..b down to 3 or 4 and back up to 0x80. The asm still reaches
+// flags, depth..b, pos.vx and pos.vy as D_800E1126, D_800E112D..D_800E1130, D_800E1136 and
+// D_800E1138
 extern fldAnim_t        leaderShadow;
 
 // The lead block (mapIface_t). Owner open (AGENTS.md, decision J): a data-only object linked
 // before sys_main (reading A) or sys_main.c's first const datum (reading B); it is .rodata, so a C
 // definition would be const. Its data stays asm (the lead rodata subsegment) until that is decided.
-// Written by fld_program, fld_player and fld_script, read by fld_actor
+// Written by fld_program, fld_player and fld_script, read by fld_actorstate
 extern mapIface_t       mapIface;
 
 // the mouse and the controllers (owner open: .bss)

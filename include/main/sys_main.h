@@ -130,7 +130,7 @@ extern volatile u32     frameStep;          // .sbss common; volatile: two loads
 
 // the view
 extern s16              scaleX;             // .sbss common; main reaches it through $gp
-                                            // (fld_player, fld_actor absolutely)
+                                            // (fld_player, fld_actorstate absolutely)
 extern s8               shakeOffsets[];     // .data: screen shake offsets
 extern s32              viewZoom;           // how much nearer the view is, near a place of the
                                             // world map (fld_script)

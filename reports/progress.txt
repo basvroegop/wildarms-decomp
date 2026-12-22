@@ -28,9 +28,15 @@ module main (extracted/WILDARMS.EXE)
  unit src/main/fld_player.c
   matched under the rules     78 / 80    functions ( 97.5%)      33928 / 37600    bytes ( 90.2%)
   bytes matched               78 / 80    functions ( 97.5%)      33928 / 37600    bytes ( 90.2%)
+ unit src/main/fld_leaderanim.c
+  matched under the rules      1 / 1     functions (100.0%)       3728 / 3728     bytes (100.0%)
+  bytes matched                1 / 1     functions (100.0%)       3728 / 3728     bytes (100.0%)
  unit src/main/fld_actor.c
-  matched under the rules     46 / 46    functions (100.0%)      21808 / 21808    bytes (100.0%)
-  bytes matched               46 / 46    functions (100.0%)      21808 / 21808    bytes (100.0%)
+  matched under the rules     28 / 28    functions (100.0%)       7392 / 7392     bytes (100.0%)
+  bytes matched               28 / 28    functions (100.0%)       7392 / 7392     bytes (100.0%)
+ unit src/main/fld_actorstate.c
+  matched under the rules     17 / 17    functions (100.0%)      10688 / 10688    bytes (100.0%)
+  bytes matched               17 / 17    functions (100.0%)      10688 / 10688    bytes (100.0%)
  unit src/main/fld_effect.c
   matched under the rules     42 / 44    functions ( 95.5%)      24168 / 26596    bytes ( 90.9%)
   bytes matched               42 / 44    functions ( 95.5%)      24168 / 26596    bytes ( 90.9%)

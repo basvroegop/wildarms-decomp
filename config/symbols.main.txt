@@ -1811,7 +1811,7 @@ controllerCol = 0x800D2B80;
 controllerRow = 0x800D2B84;
 controllerButtons = 0x800DD5D0;
 mapDots = 0x80104B88;
-// lane 125: the actors of a map and the leader's animation tables (fld_actor)
+// lane 125: the actors of a map and the leader's animation tables (fld_leaderanim, fld_actor)
 standAnims = 0x800C772C;
 standFlags = 0x800C7744;
 walkAnims = 0x800C775C;
@@ -2293,7 +2293,7 @@ Fld_StepViewMotion = 0x8002B368; // type:func
 Fld_SetCullBounds = 0x80022BB8; // type:func
 Gfx_SetScreenOffset = 0x80022D28; // type:func
 Fld_ScrollView = 0x800365D8; // type:func
-// the field's actors (fld_actor), the player and the field's frame (fld_player), the field effects (fld_effect)
+// the field's actors (fld_leaderanim, fld_actor, fld_actorstate), the player and the field's frame (fld_player), the field effects (fld_effect)
 // and the view size (fld_script)
 Fld_PickLeaderAnim = 0x80038DF4; // type:func
 Fld_MoveActor = 0x80039C84; // type:func
@@ -3702,7 +3702,7 @@ Menu_OpenController = 0x800AEFD8; // type:func
 Menu_CloseController = 0x800AF0CC; // type:func
 Menu_ControllerInput = 0x800AF0F4; // type:func
 Menu_DrawMagicMap = 0x800AF580; // type:func
-// fld_actor (lane 125): the actors of a map
+// fld_actor, fld_actorstate (lane 125): the actors of a map
 Fld_FindHitActor = 0x80039FEC; // type:func
 Fld_FindBreakable = 0x8003A130; // type:func
 Fld_HideVehicle = 0x8003A998; // type:func

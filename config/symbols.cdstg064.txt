@@ -2,7 +2,7 @@
 // outside it are WILDARMS.EXE's (config/symbols.main.txt, filtered by make split into build/symbols.main_ext.txt).
 
 // ===== Entry point main calls =====
-// Fld_CallMapProgram and Fld_RunMapProgram (fld_player, argc n and 0) and Fld_UpdateActors (fld_actor, argc
+// Fld_CallMapProgram and Fld_RunMapProgram (fld_player, argc n and 0) and Fld_UpdateActors (fld_actorstate, argc
 // 0x40 - s for an actor in state s above 0x40) run the program with Exec(0x8014F000, argc, argv): the
 // BIOS calls pc0, __SN_ENTRY_POINT, which sets $gp and jumps to main. main dispatches through
 // mapHandlers (include/cdstg/cdstg.h).

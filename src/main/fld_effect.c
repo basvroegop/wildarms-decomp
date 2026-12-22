@@ -802,8 +802,8 @@ worldMode set and, with its flag 0x80, on a sine wave in y (period viewRows); wi
 workC counts down and, once at or below the animation's r, the colour fades by one a frame until
 the record ends below 2
 
-Each arm computes the whole product, as in fld_actor's Fld_ActorWander: GCC 2.7 cross-jumps the two
-arms' common tail (the halving, the scale load, the multiply), which gives retail's registers
+Each arm computes the whole product, as in fld_actorstate's Fld_ActorWander: GCC 2.7 cross-jumps the
+two arms' common tail (the halving, the scale load, the multiply), which gives retail's registers
 and schedule. The fade is written with -= 1 (x-- gives another store order)
 ================
 */

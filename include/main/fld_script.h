@@ -36,8 +36,8 @@ extern s32              breakSound;         // .sbss common: the sound of the ne
 // .sbss commons this unit reaches through $gp (fld_effect reaches some of them absolutely); cleared
 // together by Fld_ResetTools: the counters of Fld_RunTool's actions, after the tools of toolNames
 // (invented names, R7)
-extern s16              gloveTouched;       // also fld_actor: 1 + the actor the leader touched as
-                                            // the P-Glove struck
+extern s16              gloveTouched;       // also fld_leaderanim: 1 + the actor the leader
+                                            // touched as the P-Glove struck
 extern s16              watchTime;          // frames until the Watch starts its script
 extern s16              tearDropCount;      // the FLDFX_TEAR drops still falling (fld_effect)
 extern s16              radarRunning;       // the FLDFX_RADAR sparks still run (fld_effect)

@@ -193,7 +193,7 @@ void Fld_RunMapProgram( u_long **ot, s32 buf )
 Fld_IsDebugWalk
 
 With SYSF_DEBUG, bit 0x20 of Sys_GetPadActions's word: the leader then walks without the ground's
-effects (Fld_StepLeader, Fld_MoveLeader, the floors; fld_actor's ground kind)
+effects (Fld_StepLeader, Fld_MoveLeader, the floors; fld_leaderanim's ground kind)
 ================
 */
 s32 Fld_IsDebugWalk( void )
@@ -1934,7 +1934,7 @@ s32 Fld_StepBounce( gameState_t *game, s32 v, s32 *p )
 Fld_StartFall
 
 Starts the party leader's fall (flag 0x80) into a hole, with sound 7, and ends the player's
-action; fld_actor starts it on ground kinds 2 and 3
+action; fld_leaderanim starts it on ground kinds 2 and 3
 ================
 */
 void Fld_StartFall( gameState_t *game )

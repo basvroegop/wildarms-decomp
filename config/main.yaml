@@ -50,7 +50,7 @@ segments:
       - [0x8C4, .rodata, cd_file]
       - [0x8D4, .rodata, fld_layer]
       - [0x950, .rodata, fld_player]
-      - [0x98C, .rodata, fld_actor]
+      - [0x98C, .rodata, fld_leaderanim]
       - [0x9A0, .rodata, fld_effect]
       - [0x9DC, .rodata, fld_script]
       - [0xA7C, .rodata, menu_window]
@@ -116,7 +116,11 @@ segments:
       # func_8002FB14 and func_8002FD50 do)
       - [0x1EE88, c, fld_program]
       - [0x1EEF4, c, fld_player]
-      - [0x281D4, c, fld_actor]
+      # fld_leaderanim, fld_actor, fld_actorstate: one file until lane 135; no evidence for or against the two
+      # cuts between them (reports/units.md, section 11)
+      - [0x281D4, c, fld_leaderanim]
+      - [0x29064, c, fld_actor]
+      - [0x2AD44, c, fld_actorstate]
       - [0x2D704, c, fld_effect]
       - [0x33EE8, c, fld_script]
       - [0x41554, c, menu_window]
@@ -402,7 +406,9 @@ segments:
       - [0xB6A30, .data, sys_init] # the BIOS reset vector D_800C7650
       - [0xB6A34, data, fld_layer]
       - [0xB6B04, data, fld_player]
-      - [0xB6B0C, data, fld_actor]
+      - [0xB6B0C, data, fld_leaderanim]
+      - [0xB7140, data, fld_actor]
+      - [0xB7198, data, fld_actorstate]
       - [0xB71C4, data, fld_effect]
       - [0xB734C, data, fld_script]
       - [0xB7B0C, data, menu_window]
@@ -456,11 +462,11 @@ segments:
       - [0xC198C, .sdata, fld_layer]
       - [0xC19C8, .sdata, gfx_vram]
       - [0xC19CC, .sdata, fld_player]
-      # fld_player's .sdata ends on a short (0x12 bytes); retail starts fld_actor's .sdata 4-aligned, which
+      # fld_player's .sdata ends on a short (0x12 bytes); retail starts fld_leaderanim's .sdata 4-aligned, which
       # the SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
-      # fld_actor's .sdata: func_80038DF4 reaches leaderIdleTime..footprintStepSound through $gp, fld_player and
+      # fld_leaderanim's .sdata: Fld_PickLeaderAnim reaches leaderIdleTime..footprintStepSound through $gp, fld_player and
       # fld_script reach them only absolutely (fld_player reaches D_800D25EC..D_800D25FC through $gp)
-      - [0xC19E0, .sdata, fld_actor]
+      - [0xC19E0, .sdata, fld_leaderanim]
       - [0xC19FC, .sdata, fld_effect]
       - [0xC1A00, .sdata, fld_script]
       - [0xC1A24, .sdata, menu_window]

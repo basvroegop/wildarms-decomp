@@ -1098,7 +1098,7 @@ cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
    descriptor from 0x8012D130 on), and keeps 0x8014F000 in `fldMap.exec` when byte 2 of the first record
    is set.
 5. Fld_RunMapProgram (fld_player, argc 0), Fld_CallMapProgram (fld_player, argc > 0: the script command and the
-   rectangles of the map that start an effect) and Fld_UpdateActors (fld_actor) then run the program with
+   rectangles of the map that start an effect) and Fld_UpdateActors (fld_actorstate) then run the program with
    BIOS `Exec( fldMap.exec, argc, argv )`. Fld_UpdateActors does so for an actor in state ACTS_PROGRAM
    (0x40) or higher, with argc 0x40 - state; the states below go through main's own table actorStateFns.
 
