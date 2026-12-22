@@ -1643,6 +1643,31 @@ static int wild(u32 a, u32 n)
     return 0;
 }
 
+/* The words of retail's frame that hold a register: stored and loaded as such, and no array starts right there.
+   An index past the end of a local array reads these, and our frame has something else in that place. */
+static uint8_t g_spill[1024];
+
+static void find_spills(const u32 *w, int n)
+{
+    static uint8_t ld[1024], st[1024];
+    memset(ld, 0, sizeof(ld));
+    memset(st, 0, sizeof(st));
+    memset(g_spill, 0, sizeof(g_spill));
+    for (int i = 0; i < n; i++) {
+        u32 op = w[i] >> 26, o = w[i] & 0xFFFF;
+        if ((w[i] >> 21 & 31) == 29 && o < 4096 && !(o & 3) && (op == 35 || op == 43))
+            (op == 35 ? ld : st)[o / 4] = 1;
+    }
+    for (int k = 0; k < 1024; k++)
+        g_spill[k] = ld[k] & st[k];
+    for (int i = 0; i < n; i++) {
+        u32 op = w[i] >> 26, o = w[i] & 0xFFFF;
+        if (op == 9 && (w[i] >> 21 & 31) == 29 && (w[i] >> 16 & 31) != 29 && o < 4096)
+            for (u32 k = o / 4; k < o / 4 + 4 && k < 1024; k++)
+                g_spill[k] = 0;
+    }
+}
+
 static int check_addr(side_t *s, u32 a, u32 u, u32 n, int w, u32 pc)
 {
     if (u) {
@@ -2058,6 +2083,11 @@ static int do_call(side_t *s, u32 t, u32 pc)
             g_node[g_nnode] = (node_t){.op = N_INPUT, .w = 4, .val = s->v[2], .key = key, .pc = s->draft ? 0 : pc};
             s->nd[2] = g_nnode++;
         }
+        const char *nm = fname(t);
+        if (nm && !strcmp(nm, "rand")) { /* never negative: the game takes it % a count, as an index */
+            s->nd[2] = mk(N_AND, s->nd[2], 0, s->v[2], 0x7FFF, s->v[2] & 0x7FFF);
+            s->v[2] &= 0x7FFF;
+        }
         if (!known || sm->gte)
             for (int r = 0; r < 32; r++)
                 gte_out(s, r, hash2(idx, 0x6E7E), pc);
@@ -2362,6 +2392,8 @@ static int run_side(side_t *s, int maxstep, int trace)
             if (s->gpabs && s->gpabs[i])
                 ad = s->gpabs[i], na = 0;
             st = check_addr(s, ad, ua, na, len, cur);
+            if (st == ST_DONE && rs != 29 && !s->draft && ad - V[29] < 4096 && g_spill[(ad - V[29]) / 4])
+                st = bad_address(s, ad, na, cur);
             if (st != ST_DONE)
                 return st;
             if (imm && na)
@@ -2394,6 +2426,8 @@ static int run_side(side_t *s, int maxstep, int trace)
             if (s->gpabs && s->gpabs[i])
                 ad = s->gpabs[i], na = 0;
             st = check_addr(s, ad, ua, na, len, cur);
+            if (st == ST_DONE && rs != 29 && !s->draft && ad - V[29] < 4096 && g_spill[(ad - V[29]) / 4])
+                st = bad_address(s, ad, na, cur);
             if (st != ST_DONE)
                 return st;
             if (is_text(ad)) {
@@ -3129,6 +3163,7 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
         s->edge = xcalloc(s->n + 2, 1);
     }
     learn_reset();
+    find_spills(rw, n);
     make_pool(rw, n);
     g_rng = 12345;
     if (!g_q)
