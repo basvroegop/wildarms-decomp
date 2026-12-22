@@ -1,12 +1,19 @@
-// 8B14C.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 8B14C.c -- Cecilia's Auto Battle (her plans by autoBattleNames) and the ARM accessors
 
 #include "common.h"
 #include "main/main.h"
 #include <rand.h>
 
+/* ===== Cecilia's Auto Battle: helpers ===== */
+
 /*
 ================
 Btl_CeciliaCast
+
+Sets Cecilia's command which of party member member to spell id at the unit of group and
+target, when she knows it and can pay for it (858BC's func_80098D48); a spell whose target bits
+(spellDef_t.unk_6_2) have 0x1 takes the whole group, 0x2 every group. 1 when set, else 0
+(invented name, R7)
 ================
 */
 s32 Btl_CeciliaCast( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 group,
@@ -35,6 +42,10 @@ s32 Btl_CeciliaCast( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 
 /*
 ================
 Btl_AutoDefendMember
+
+Btl_CeciliaAutoDefend for the party member ward and command which: has member defend when ward
+is down to ceciliaDefendPcts of the plan, the party has no Mega, Potion or Heal Berry and
+Cecilia cannot pay for "Heal". No caller (invented name, R7)
 ================
 */
 s32 Btl_AutoDefendMember( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 ward, s32 which )
@@ -63,6 +74,11 @@ s32 Btl_AutoDefendMember( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 ward, 
 /*
 ================
 Btl_CeciliaAutoDefend
+
+Has Cecilia (member) defend when she is down to ceciliaDefendPcts of her plan, the party has no
+Mega, Potion or Heal Berry and she cannot pay for "Heal" herself; 1 when it did. 858BC's
+func_80099810 and func_8009A8E8 are Rudy's and Jack's: they defend while Cecilia can heal them
+(invented name, R7)
 ================
 */
 s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -91,6 +107,14 @@ s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which
 /*
 ================
 Btl_CeciliaAutoRecover
+
+Cecilia looks after the party, in the order ceciliaHealOrder, counting the members at 3/4 of
+their HP or less. A member that is down: the Life Rune's Guardian at Force level 3, else (not
+under "Reserve") "Revive" or a Revive Fruit. A member at ceciliaHealPcts of the plan or less:
+diseased (UST_DISEASE) the Life Rune (858BC's func_80099430), "Restore" or Medicine; else
+func_8009953C and "Heal" or an item (func_800992A8), the item first when two or more are low.
+With an item and two or more low, the Force at level 1 for every target. Returns 1 (an item), 2
+(a Guardian), 3 (a spell) or 0 (invented name, R7)
 ================
 */
 s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -121,7 +145,8 @@ s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 whic
         if ( unit->chr->equip[EQUIP_RUNE] == ITEM_LIFE_RUNE ) {
             n = func_80098F48( unit, gameState.unk_414[member].unk_0, 3 );
             if ( n != 0 ) {
-                Btl_SetGuardianCmd( ctx, member, which, 0x25 );
+                Btl_SetGuardianCmd( ctx, member, which,
+                                    RUNE_COUNT + ITEM_LIFE_RUNE - ITEM_FIRST_RUNE );
                 Btl_SetForce( ctx, member, n - 1 );
                 ret = 2;
             }
@@ -187,6 +212,11 @@ s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 whic
 /*
 ================
 Btl_CeciliaPickSpell
+
+The first spell of Cecilia's list with target bits mask (858BC's func_80098BBC: those she can
+pay for, in a random order) that the group of a unit weak to its element does not shrug off
+(Btl_GroupIgnores), or, when no unit is weak to it, that no unit nullifies or absorbs
+(func_80072460); -1 for none (invented name, R7)
 ================
 */
 s32 Btl_CeciliaPickSpell( btlCtx_t *ctx, s32 mask )
@@ -216,11 +246,17 @@ s32 Btl_CeciliaPickSpell( btlCtx_t *ctx, s32 mask )
     return id;
 }
 
+/* ===== Cecilia's Auto Battle: the plans (autoBattleNames) ===== */
+
 /*
 ================
 Btl_CeciliaAllOut
 
-Handler 1 of Btl_CeciliaAutoCmd
+Plan 0, "All Out" ("Fight with maximum power."): the Guardian of her rune at Force level 3 (the
+id from RUNE_COUNT on) or 2, unless a unit nullifies or absorbs its element; else an attack spell
+(Btl_CeciliaPickSpell: against one monster the kinds 4, 1, 2, else 2 with two groups or more,
+then 1) aimed by its target bits; else a plain attack on a weak unit or the one Btl_PickUnitByHp
+picks. Returns 1 or 2 (an attack), 3 (a spell) or 4 (a Guardian) (invented name, R7)
 ================
 */
 s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -243,7 +279,7 @@ s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s3
         n = func_80098F48( unit, key, 3 );
         if ( n != 0 ) {
             uses = n;
-            item = idx + 0x15;
+            item = idx + RUNE_COUNT;
         } else {
             n = func_80098F48( unit, key, 2 );
             if ( n != 0 ) {
@@ -353,7 +389,9 @@ s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s3
 ================
 Btl_CeciliaBalanced
 
-Handler 2 of Btl_CeciliaAutoCmd
+Plan 1, "Balanced" ("Balanced offense and defense."): as Btl_CeciliaAllOut, with the first spell
+of the kinds ceciliaBalancedKinds (4, 1, 2) that a weak unit's group does not shrug off (invented
+name, R7)
 ================
 */
 s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -376,7 +414,7 @@ s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
         i = func_80098F48( unit, key, 3 );
         if ( i != 0 ) {
             uses = i;
-            item = idx + 0x15;
+            item = idx + RUNE_COUNT;
         } else {
             i = func_80098F48( unit, key, 2 );
             if ( i != 0 ) {
@@ -461,7 +499,9 @@ INCLUDE_ASM("asm/main/nonmatchings/8B14C", Btl_CeciliaBalanced);
 ================
 Btl_CeciliaDefense
 
-Handler 3 of Btl_CeciliaAutoCmd
+Plan 2, "Defense": "Balanced" when no monster is five levels or more above Cecilia, else "All
+Out". The help lines give this as "Survival" ("Combines All Out and Balanced."); Rudy's plan 2
+(858BC's func_8009A490) does the same (invented name, R7)
 ================
 */
 s32 Btl_CeciliaDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -481,7 +521,12 @@ s32 Btl_CeciliaDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s
 ================
 Btl_CeciliaSurvival
 
-Handler 4 of Btl_CeciliaAutoCmd: tries six options in random order
+Plan 3, "Survival": with more than half her MP, six support spells in a random order:
+"Hi-Shield" (or "Shield" per member) when the strongest hit reaches a third of the HP, "Dark
+Blow" and "Light Blow" on Rudy and Jack when monsters are weak to evil or holy, "Sleep" on a
+unit of a group of two or more, "Confusion" on a lone one, "Hyper" when a monster has as much HP
+as the whole party. Else "Balanced" against a monster five levels above her, or a plain attack.
+The help lines give this as "Defense" ("Focus on defense and recovery.") (invented name, R7)
 ================
 */
 s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -551,7 +596,7 @@ s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
                 break;
 
             case 1:
-                if ( !func_80072438( ctx, 2 ) ) {
+                if ( !func_80072438( ctx, ELEM_EVIL ) ) {
                     break;
                 }
                 target = Btl_GetCharUnit( 0 );
@@ -567,7 +612,7 @@ s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
                 break;
 
             case 2:
-                if ( !func_80072438( ctx, 4 ) ) {
+                if ( !func_80072438( ctx, ELEM_HOLY ) ) {
                     break;
                 }
                 target = Btl_GetCharUnit( 0 );
@@ -583,14 +628,14 @@ s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
                 break;
 
             case 3:
-                if ( Btl_PickOpenUnit( ctx, &group, &slot, 8 ) && ctx->groups.group[group].count >= 2
+                if ( Btl_PickOpenUnit( ctx, &group, &slot, UST_SLEEP ) && ctx->groups.group[group].count >= 2
                      && Btl_CeciliaCast( ctx, unit, member, which, group, slot, SPELL_SLEEP ) ) {
                     return 1;
                 }
                 break;
 
             case 4:
-                if ( Btl_PickOpenUnit( ctx, &group, &slot, 4 ) && ctx->groups.group[group].count == 1
+                if ( Btl_PickOpenUnit( ctx, &group, &slot, UST_CONFUSION ) && ctx->groups.group[group].count == 1
                      && Btl_CeciliaCast( ctx, unit, member, which, group, slot, SPELL_CONFUSION ) ) {
                     return 1;
                 }
@@ -639,7 +684,8 @@ s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
 ================
 Btl_CeciliaReserve
 
-Handler 5 of Btl_CeciliaAutoCmd
+Plan 4, "Reserve" ("Don't use magic or force."): a plain attack on a weak unit or the one
+Btl_PickUnitByHp picks (invented name, R7)
 ================
 */
 s32 Btl_CeciliaReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -657,6 +703,9 @@ s32 Btl_CeciliaReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s
 /*
 ================
 Btl_CeciliaAutoTurn
+
+Cecilia's early pick at the start of her turn (858BC's func_800995E0): Btl_CeciliaAutoDefend
+(invented name, R7)
 ================
 */
 void Btl_CeciliaAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
@@ -667,6 +716,10 @@ void Btl_CeciliaAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
 /*
 ================
 Btl_CeciliaAutoCmd
+
+Cecilia's command on Auto Battle (858BC's func_800996D8, by party slot): none while she defends;
+else Btl_CeciliaAutoRecover, then the handler of her plan (autoBattle - 1: Btl_CeciliaAllOut ..
+Btl_CeciliaReserve) (invented name, R7)
 ================
 */
 void Btl_CeciliaAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
@@ -675,7 +728,7 @@ void Btl_CeciliaAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
     s32 member;
     s32 which;
 
-    if ( unit->cmd->kind == 2 ) {
+    if ( unit->cmd->kind == CMD_DEFEND ) {
         return;
     }
     member = 2;
@@ -703,9 +756,13 @@ void Btl_CeciliaAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
     }
 }
 
+/* ===== The ARM accessors (armDefs) ===== */
+
 /*
 ================
 Btl_GetArmDef
+
+The armDefs record of ARM id
 ================
 */
 armDef_t *Btl_GetArmDef( s32 id )
@@ -716,6 +773,10 @@ armDef_t *Btl_GetArmDef( s32 id )
 /*
 ================
 Game_IsArmUsable
+
+Flag 0x1 (D_800D2C50 bit 30 set) or 0x2 of ARM id's armDefs record (invented name, R7: the ARM
+counterpart of 8CCB8's Game_IsFastDrawUsable and 33EE8's Game_IsSpellUsable; 6C9EC picks one of
+the three by party slot)
 ================
 */
 s32 Game_IsArmUsable( s32 id )
@@ -728,6 +789,9 @@ s32 Game_IsArmUsable( s32 id )
 /*
 ================
 Game_GetArmTarget
+
+The 5-bit target field of ARM id's armDefs record (invented name, R7: the ARM counterpart of
+Game_GetFastDrawTarget and Game_GetSpellTarget; 8CCB8 tests its bit 3)
 ================
 */
 s32 Game_GetArmTarget( s32 id )
@@ -738,6 +802,9 @@ s32 Game_GetArmTarget( s32 id )
 /*
 ================
 func_8009D8B4
+
+The unk_8 of ARM id's armDefs record (as 8CCB8's func_8009E090 for the Fast Draws; 74684's
+Btl_MonsterReact reads it for nothing)
 ================
 */
 u8 func_8009D8B4( s32 id )
