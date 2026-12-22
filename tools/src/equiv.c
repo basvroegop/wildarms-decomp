@@ -82,6 +82,7 @@ static u64 hash2(u64 a, u64 b) { return mix(a * 0x9E3779B97F4A7C15ull + mix(b + 
 
 typedef struct {
     u32 lo, hi;             /* addresses the bytes cover */
+    u32 wlo, whi;           /* mapIface: in the rodata, but the game fills it in */
     const uint8_t *b;
     u32 text_lo, const_hi;  /* rodata, from text_lo text, from const_hi initialised data */
 } region_t;
@@ -161,6 +162,9 @@ static mod_t *mod_get(const char *name)
         x->syms[x->nsyms++].n = s->name;
     }
     qsort(x->syms, x->nsyms, sizeof(*x->syms), cmp_sym);
+    for (int i = 0; i < x->nsyms; i++)
+        if (!strcmp(x->syms[i].n, "mapIface"))
+            x->reg.wlo = x->syms[i].a, x->reg.whi = x->reg.wlo + 0x78; /* mapIface_t */
     char *y = (char *)read_file(m->yaml_path, NULL), *g = y ? strstr(y, "gp_value:") : NULL;
     x->gp = g ? strtoul(g + 9, NULL, 0) : 0;
     free(y);
@@ -186,7 +190,7 @@ static const uint8_t *img_at(u32 a, int *isconst)
         const region_t *r = &g_vis[i]->reg;
         if (a >= r->lo && a < r->hi) {
             if (isconst)
-                *isconst = a < r->const_hi;
+                *isconst = a < r->const_hi && !(a >= r->wlo && a < r->whi);
             return r->b + (a - r->lo);
         }
     }
@@ -1031,7 +1035,8 @@ static u32 input_val(u64 key, int w, u32 pc)
         if (b && !p) {
             u32 iv = rd32(b);
             /* in some runs other numbers; pointers stay */
-            if (!((g_in->seed & 3) == 1 && iv + 0x10000 < 0x20000 && !(r >> 50 & 3)))
+            if (iv != (u32)key /* mapIface's numbers, before the game fills them in */
+                && !((g_in->seed & 3) == 1 && iv + 0x10000 < 0x20000 && !(r >> 50 & 3)))
                 v = iv;
         }
     }
@@ -1127,6 +1132,13 @@ static int add_ov(input_t *in, u64 key, u32 mask, u32 val)
     return 1;
 }
 
+/* A pointer that is what it is in retail's initialised data: other numbers would make no address of it. */
+static int is_ptr(const node_t *n)
+{
+    return n->w == 4 && KKIND(n->key) == K_MEM && n->val >= 0x80010000u && n->val < 0x80200000u
+           && n->val != (u32)n->key && img_at((u32)n->key, NULL);
+}
+
 /* Make node n (value cur) have value t by fixing one input; 0 if no way is seen. */
 static int invert(input_t *in, u32 ni, u32 cur, u32 t, int depth)
 {
@@ -1138,7 +1150,7 @@ static int invert(input_t *in, u32 ni, u32 cur, u32 t, int depth)
     switch (n->op) {
     case N_INPUT: {
         u32 m = n->w == 1 ? 0xFF : n->w == 2 ? 0xFFFF : FULL;
-        if (ext(t, n->w, n->sgn) != t)
+        if (ext(t, n->w, n->sgn) != t || (is_ptr(n) && t && ((t & 3) || !img_at(t, NULL))))
             return 0;
         return add_ov(in, n->key, m << n->off * 8, (t & m) << n->off * 8);
     }
@@ -1337,6 +1349,8 @@ static int solve(input_t *in, int rel, u32 na, u32 va, u32 nb, u32 vb)
         case 5: c = n->val ^ rnd() >> (rnd() & 31); break;
         default: c = rnd() >> (rnd() & 31);
         }
+        if (is_ptr(n) && c)
+            continue;
         kv_t *kv = kv_get(&g_val, n->key, 0);
         u32 w0 = kv ? kv->a : 0, w1 = (w0 & ~(m << n->off * 8)) | (c & m) << n->off * 8;
         sub_eval(&s, n->key, w1);
@@ -2139,6 +2153,13 @@ static int run_side(side_t *s, int maxstep, int trace)
         u32 a = V[rs], b = V[rt], ua = U[rs], ub = U[rt], na = N[rs], nb = N[rt];
         int br = -1, rel = 0;       /* br: 0 not taken, 1 taken */
         u32 bb = 0, nbb = 0, ubb = 0, tgt = 0;
+/* a comparison kept in a register: a condition like a branch's */
+#define CMP(rel, x, y, vx, vy, t) do { \
+        int t_ = (t); \
+        s->edge[i] |= 1 << t_; \
+        if (((x) || (y)) && s->nbr < MAXBR) \
+            s->br[s->nbr++] = (br_t){cur, (x), (y), (vx), (vy), (rel), t_}; \
+    } while (0)
 #define SET(r, x, y, z) do { u32 r_ = (r); if (r_) { V[r_] = (x); U[r_] = (y); N[r_] = (z); } } while (0)
         switch (op) {
         case 0:
@@ -2277,8 +2298,8 @@ static int run_side(side_t *s, int maxstep, int trace)
                 break;
             case 38: SET(rd, a ^ b, ua | ub, mk(N_XOR, na, nb, a, b, a ^ b)); break;
             case 39: SET(rd, ~(a | b), (ua & ub) | (ua & ~b) | (ub & ~a), mk(N_NOR, na, nb, a, b, ~(a | b))); break;
-            case 42: SET(rd, (s32)a < (s32)b, ua | ub ? 1 : 0, mk(N_SLT, na, nb, a, b, (s32)a < (s32)b)); break;
-            case 43: SET(rd, a < b, ua | ub ? 1 : 0, mk(N_SLTU, na, nb, a, b, a < b)); break;
+            case 42: CMP(R_LT, na, nb, a, b, (s32)a < (s32)b); SET(rd, (s32)a < (s32)b, ua | ub ? 1 : 0, mk(N_SLT, na, nb, a, b, (s32)a < (s32)b)); break;
+            case 43: CMP(R_LTU, na, nb, a, b, a < b); SET(rd, a < b, ua | ub ? 1 : 0, mk(N_SLTU, na, nb, a, b, a < b)); break;
             default:
                 s->badpc = cur;
                 snprintf(s->why, sizeof(s->why), "unknown instruction");
@@ -2312,8 +2333,8 @@ static int run_side(side_t *s, int maxstep, int trace)
             else
                 SET(rt, a + imm, uadd(ua), imm ? mk(N_ADD, na, 0, a, (u32)imm, a + imm) : na);
             break;
-        case 10: SET(rt, (s32)a < imm, ua ? 1 : 0, mk(N_SLT, na, 0, a, (u32)imm, (s32)a < imm)); break;
-        case 11: SET(rt, a < (u32)imm, ua ? 1 : 0, mk(N_SLTU, na, 0, a, (u32)imm, a < (u32)imm)); break;
+        case 10: CMP(R_LT, na, 0, a, (u32)imm, (s32)a < imm); SET(rt, (s32)a < imm, ua ? 1 : 0, mk(N_SLT, na, 0, a, (u32)imm, (s32)a < imm)); break;
+        case 11: CMP(R_LTU, na, 0, a, (u32)imm, a < (u32)imm); SET(rt, a < (u32)imm, ua ? 1 : 0, mk(N_SLTU, na, 0, a, (u32)imm, a < (u32)imm)); break;
         case 12: SET(rt, a & (w & 0xFFFF), ua & w & 0xFFFF, mk(N_AND, na, 0, a, w & 0xFFFF, a & (w & 0xFFFF))); break;
         case 13: SET(rt, a | (w & 0xFFFF), ua & ~(w & 0xFFFF), mk(N_OR, na, 0, a, w & 0xFFFF, a | (w & 0xFFFF))); break;
         case 14: SET(rt, a ^ (w & 0xFFFF), ua, mk(N_XOR, na, 0, a, w & 0xFFFF, a ^ (w & 0xFFFF))); break;
@@ -2725,7 +2746,7 @@ static int bios_args(u32 a, int *rd)
 /* The arguments of a call of unknown arity: how many a format string asks for, else -1. */
 static int format_args(const ev_t *e, int *first)
 {
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 8; i++) {
         uint8_t c;
         int n = 0, k = 0;
         if (e->u[i] || !const_byte(&R, e->v[i], &c))
@@ -2999,6 +3020,43 @@ static void explore(side_t *s, const u32 *code)
     }
 }
 
+/* How often a run passes each side of a branch: more than ever before counts as something new, so that a loop
+   that has to go round five times is reached one round at a time. */
+static int deeper(side_t *s)
+{
+    static kvmap_t cnt;
+    int found = 0;
+    kv_clear(&cnt);
+    for (int k = 0; k < s->nbr; k++) {
+        const br_t *b = &s->br[k];
+        if (b->rel == 0xFF)
+            continue;
+        u64 key = (u64)b->pc << 1 | b->taken;
+        kv_t *c = kv_get(&cnt, key, 1);
+        if (++c->a > 40)
+            continue;
+        kv_t *m = kv_get(&g_att, KEY(11 + s->draft, key), 1);
+        if (c->a > m->a)
+            m->a = c->a, found = 1;
+    }
+    return found;
+}
+
+/* One condition of the run, any, turned around. */
+static int flip(side_t *s, input_t *in)
+{
+    static const uint8_t neg[] = {R_NE, R_EQ, R_GE, R_LT, R_GEU, R_LTU};
+    for (int k = 0; k < 4 && s->nbr; k++) {
+        const br_t *b = &s->br[rnd() % 3 ? (u32)s->nbr - 1 - rnd() % (s->nbr < 6 ? s->nbr : 6) : rnd() % s->nbr];
+        if (b->rel == 0xFF)
+            continue;
+        *in = *g_in;
+        if (solve(in, b->taken ? neg[b->rel] : b->rel, b->na, b->va, b->nb, b->vb))
+            return 1;
+    }
+    return 0;
+}
+
 static int covered(const side_t *s)
 {
     int n = 0;
@@ -3078,7 +3136,7 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
     if (!g_node)
         g_node = xcalloc(MAXNODE, sizeof(node_t));
     static input_t corpus[256];
-    int ncorp = 0, last = 0;
+    int ncorp = 0, last = 0, flipped = 0;
     u64 insns = 0;
     u64 budget = (u64)maxruns * 60000;
     int maxtry = maxruns * 5;
@@ -3095,8 +3153,10 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
                 in.ov[rnd() % in.nov] = in.ov[in.nov - 1], in.nov--;
         } else
             in.seed = rnd(), in.nov = 0;
-        if (res->runs > maxruns / 2 && res->runs - last > maxruns / 2 && !g_nq)
+        if (res->runs > maxruns / 2 && res->runs - last > maxruns / 2 && g_nq <= flipped)
             break;
+        if (flipped > g_nq)
+            flipped = g_nq;
         g_in = &in;
         g_strict = R.strict = D.strict = (in.seed & 3) == 3;
         int st = 0, sd = 0, tries = 0, endless = 0, drestart = 0;
@@ -3133,11 +3193,15 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
         static int lastcov;
         if (!g_run)
             lastcov = 0;
-        int now = covered(&R) + covered(&D);
+        int now = covered(&R) + covered(&D), deep = st != ST_RESTART && deeper(&R);
         if (st != ST_RESTART) {
             explore(&R, rw);
             if (st == ST_DONE)
                 explore(&D, d->w);
+            if (st == ST_DONE)
+                for (int k = deep ? 4 : !g_nq && (g_run & 1); k > 0 && g_nq < MAXQ; k--)
+                    if (flip(&R, &g_q[g_nq]))
+                        g_nq++, flipped++;
         }
         if (st != ST_DONE) {
             res->invalid += st == ST_INVALID || st == ST_RESTART;
@@ -3149,8 +3213,9 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
                 printf("retail: %s at +0x%X\n", R.why, R.badpc - R.base);
             continue;
         }
-        if (now > lastcov) {
-            last = res->runs;
+        if (now > lastcov || deep) {
+            if (now > lastcov)
+                last = res->runs;
             corpus[ncorp < 256 ? ncorp++ : (int)(rnd() & 255)] = in;
             lastcov = now;
         }
