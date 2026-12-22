@@ -2293,7 +2293,8 @@ Fld_StepViewMotion = 0x8002B368; // type:func
 Fld_SetCullBounds = 0x80022BB8; // type:func
 Gfx_SetScreenOffset = 0x80022D28; // type:func
 Fld_ScrollView = 0x800365D8; // type:func
-// the field's actors (fld_leaderanim, fld_actor, fld_actorstate), the player and the field's frame (fld_player), the field effects (fld_effect)
+// the field's actors (fld_leaderanim, fld_actor, fld_actorstate), the player and the field's frame (fld_player), the field effects (fld_effect,
+// fld_ground)
 // and the view size (fld_script)
 Fld_PickLeaderAnim = 0x80038DF4; // type:func
 Fld_MoveActor = 0x80039C84; // type:func
@@ -3466,7 +3467,7 @@ Btl_ShotTurnsDone = 0x8007D3AC; // type:func
 Btl_PickMagicShot = 0x8007D3D8; // type:func
 Btl_SupportSpellShot = 0x8007D564; // type:func
 Btl_AttackSpellShot = 0x8007D5B8; // type:func
-// fld_layer, fld_effect (lane 122): reloading and resuming the field, resources, the controllers and the
+// fld_layer, fld_effect, fld_ground (lane 122): reloading and resuming the field, resources, the controllers and the
 // mouse, the quad lists and the animations, the fades, the draw areas, the place name; the field
 // effects (Fld_Start*/Fld_Effect*, named by the tool or the kind that spawns them), the quarter
 // tiles, slopes and steps

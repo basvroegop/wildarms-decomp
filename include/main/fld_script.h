@@ -76,12 +76,6 @@ extern s32              encounterSound;     // script variable 104: a map sound 
                                             // battle, 0 for the common one (Fld_RunEncounter)
 extern s32              timerSound;         // script variable 105: a map sound each second of the
                                             // on-screen timer, 0 for none (invented names, R7)
-// groundAhead: fld_script was compiled against another declaration, a larger object (decision R in
-// AGENTS.md): fld_script.c defines GROUND_AHEAD_AS_ARRAY and declares it itself
-#ifndef GROUND_AHEAD_AS_ARRAY
-extern u16              groundAhead;        // the ground Fld_ReadTileAhead found (fld_effect
-                                            // reaches it through $gp)
-#endif
 extern s16              pendingStartCount;  // .sbss common defined here: how many script
                                             // starts wait (at most 4, Fld_StartActorScript)
 extern s32              pendingStartKinds[4];   // the waiting starts: actor kind,

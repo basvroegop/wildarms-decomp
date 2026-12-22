@@ -7,7 +7,7 @@
 
 #define MAIN_MENU_RING_AS_FIELDS /* decision N: see menu_main.h */
 #define GROUND_SLIPPERY_LAST_AS_ARRAY  /* decision R: see fld_player.h */
-#define GROUND_AHEAD_AS_ARRAY     /* decision R: see fld_script.h */
+#define GROUND_AHEAD_AS_ARRAY     /* decision R: see fld_ground.h */
 #include "common.h"
 #include <abs.h>
 #include <libapi.h>
@@ -25,9 +25,9 @@ extern s16              grappleStepZ;   // RULE-EXCEPTION: R2, decision N (see a
 // other source (frame 48, 98 words off), though it too reaches groundSlippery and the last frame's
 // from one register
 extern s32              groundSlipperyLast[];  // RULE-EXCEPTION: R2, decision R
-// BUG: fld_effect's ground value, declared here as a larger object of unknown size (decision R), as
+// BUG: fld_ground's ground value, declared here as a larger object of unknown size (decision R), as
 // in fld_script: Fld_StepLeader keeps its address in a register over each probe pair, which GCC 2.7
-// does only for an object that is not small data; fld_effect reaches the same u16 through $gp
+// does only for an object that is not small data; fld_ground reaches the same u16 through $gp
 extern u16              groundAhead[];   // RULE-EXCEPTION: R2, decision R
 
 /* ===== This unit's .sdata and commons ===== */

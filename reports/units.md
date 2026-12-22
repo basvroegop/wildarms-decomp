@@ -1,6 +1,6 @@
 # Translation units of the game code (WILDARMS.EXE)
 
-The game text (0x80021390-0x800B0654, 1648 functions) is split into **47 units**, one C file each
+The game text (0x80021390-0x800B0654, 1648 functions) is split into **48 units**, one C file each
 (`src/main/<prefix>_<topic>.c`; invented names, R7). Until lane 134 (2026-12-22) a unit was called after its file
 offset: section 12 has the old names, which sections 8 and 10 still use, and section 11 the plan of the files to come.
 Six of the units are also linked into SCUS_946.08 and OPENING.EXE (section 9). Each unit's rodata is a paired `.rodata`
@@ -80,7 +80,8 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `fld_leaderanim.c` | 80038DF4-80039C84 | 800115AC-800115C0 | 800C772C-800C7D60 | 800D2600-800D261C | - | - | 1 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on vehicleBoarded, footprintStepCount, stepSound, footprintStepSound +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
 | `fld_actor.c` | 80039C84-8003B964 | - | 800C7D60-800C7DB8 | - | - | - | 28 | group boundary, split in lane 135 (section 11) | existence: a choice (section 11) |
 | `fld_actorstate.c` | 8003B964-8003E324 | - | 800C7DB8-800C7DE4 | - | - | - | 17 | group boundary, split in lane 135 (section 11) | existence: a choice (section 11) |
-| `fld_effect.c` | 8003E324-80044B08 | 800115C0-800115FC | 800C7DE4-800C7F6C | 800D261C-800D2620 | - | - | 44 | rodata 800115C0 jtbl residue 4→0; $gp/abs conflict on actorCount; start feasible 8003E2AC..8003E754 (6 positions) | existence high, position medium |
+| `fld_effect.c` | 8003E324-80042D68 | 800115C0-800115E8 | 800C7DE4-800C7F64 | 800D261C-800D2620 | - | - | 36 | rodata 800115C0 jtbl residue 4→0; $gp/abs conflict on actorCount; start feasible 8003E2AC..8003E754 (6 positions) | existence high, position medium |
+| `fld_ground.c` | 80042D68-80044B08 | 800115E8-800115FC | 800C7F64-800C7F6C | - | - | - | 8 | group boundary, split in lane 135 (section 11) | existence: a choice (section 11) |
 | `fld_script.c` | 80044B08-80052174 | 800115FC-8001169C | 800C7F6C-800C872C | 800D2620-800D2644 | - | - | 216 | rodata 800115FC jtbl residue 0→4; $gp/abs conflict on tearDropCount, radarRunning, grappleIndex, hanpanIndex; start feasible 80044360..8004A9F8 (114 positions) | existence high, position low |
 | `menu_window.c` | 80052174-80057ED0 | 8001169C-80011774 | 800C872C-800C87F0 | 800D2644-800D267C | 800D29D8-800D29E0 | 800D30B0-800DC548 | 79 | rodata 8001169C J→S; start feasible 8004ECB0..80052814 (73 positions) | existence high, position medium |
 | `menu_main.c` | 80057ED0-8005992C | 80011774-800117B8 | 800C87F0-800C8928 | - | - | 800DC548-800DC8D8 | 13 | $gp/abs conflict on windowCount, windowStackDepth; start feasible 80056BE0..80058A98 (34 positions) | existence medium, position low |
@@ -447,8 +448,8 @@ fit both.
 | fld_effect | the handlers by kind | 8003E3BC-800426A0 | a start and an update handler per kind of `effectKinds` (`FLDFX_*`), `Fld_Start*`/`Fld_Effect*`: an animation (1, 20), scattered (2, 6..11), the Bombs (3), the pieces (4; the P-Glove's 13, 21), the footprints (5; `Fld_SetFootprints`, `Fld_GetFootprints`), circling the leader (12), `Fld_PlaceAnim`, the Guitar (14), the Skates (15), the Hanpan (16), the Grapple (17), the Tear Drop (18), the Radar (19) | .data 800C7DE4-800C7F54 (`footprintAnims`/`Flips`/`DX`/`DZ`, `hanpanAnims`/`Flips`, `grappleAnims`/`Flips`, `effectKinds`); commons `footprintTime`, `footprintSide`, `bombCount`, `footprintCount`, `grappleReachX`, `grappleReachZ` |
 | fld_effect | spawning and running the effects | 800426A0-800428E0 | `Fld_SpawnEffect`, `Fld_RunEffects`, `Fld_CountEffects`, `Fld_FreeEffects` | .sdata `effectFrames`; common `effectsMade`; `fldEffects` (owner open) |
 | fld_effect | breaking an actor | 800428E0-80042D68 | `Fld_BreakActor` (a thrown actor lands; the script's command) | .data `shardDX`, `shardDY` |
-| fld_effect | the ground: quarter tiles and tiles | 80042D68-80043E34 | `Fld_GetQuarterAttr`, `Fld_ReadTileAhead`, `Fld_GetActorTileWord`, `Fld_GetActorTile`, `Fld_LoadQuarterAttrs` | .data `vehicleAttrs`; .bss `quarterAttrs` |
-| fld_effect | slopes, steps and the actors in the way | 80043E34-80044B08 | `Fld_FindSlope` (asm), `Fld_BlockStep`, `Fld_LeaderHitsActor` | - |
+| fld_ground | the ground: quarter tiles and tiles | 80042D68-80043E34 | `Fld_GetQuarterAttr`, `Fld_ReadTileAhead`, `Fld_GetActorTileWord`, `Fld_GetActorTile`, `Fld_LoadQuarterAttrs` | .data `vehicleAttrs`; .bss `quarterAttrs` |
+| fld_ground | slopes, steps and the actors in the way | 80043E34-80044B08 | `Fld_FindSlope` (asm), `Fld_BlockStep`, `Fld_LeaderHitsActor` | - |
 
 fld_layer holds the field's frame around the layers: everything the field's frame (fld_player's `Fld_Frame`,
 sys_main's main loop) calls to set up, draw and finish a frame, with the controllers and the resources
@@ -457,8 +458,8 @@ start anywhere from 800248B8 to 80025208: `Fld_Resume` calls fld_load's map read
 close fld_load's file instead. The effect kinds of fld_effect follow `effectKinds`' order (1-5, 12, 14-19;
 the handlers of 13 and 21 follow the pieces of 4, which they share), with `Fld_PlaceAnim` between
 12 and 14, so the handlers read as one file written kind by kind. The ground group (the quarter
-tiles, the tile ahead, slopes and steps) is used by fld_player's steps and fld_actor's actors and could be a
-file of its own; no rodata, data or `$gp` evidence cuts it from the effects.
+tiles, the tile ahead, slopes and steps) is used by fld_player's steps and the actors, and is a
+file of its own since lane 135 (`fld_ground`); no rodata, data or `$gp` evidence cuts it from the effects.
 
 **`menu_main`, `menu_party`, `menu_skill`, `menu_equip`, `menu_status`, `menu_tools`, `fld_encounter`: the
 main menu's windows and the random encounters (lane 123, 2026-12-22; no boundary moved).** Banners in the `.c`
@@ -965,8 +966,8 @@ of the file above its first function. "Present file" gives the file that holds t
 | `fld_leaderanim.c` | 80038DF4-80039C84 | done (from `fld_actor`, 281D4) | 1 | 352 | proven |
 | `fld_actor.c` | 80039C84-8003B964 | done (`fld_actor`, 281D4) | 28 | 907 | group |
 | `fld_actorstate.c` | 8003B964-8003E324 | done (from `fld_actor`, 281D4) | 17 | 1067 | group |
-| `fld_effect.c` | 8003E324-80042D68 | `fld_effect` (2D704) | 36 | 1861 | proven, position medium |
-| `fld_ground.c` | 80042D68-80044B08 | `fld_effect` (2D704) | 8 | 652 | group |
+| `fld_effect.c` | 8003E324-80042D68 | done (`fld_effect`, 2D704) | 36 | 1861 | proven, position medium |
+| `fld_ground.c` | 80042D68-80044B08 | done (from `fld_effect`, 2D704) | 8 | 652 | group |
 | `fld_contact.c` | 80044B08-800458BC | `fld_script` (33EE8) | 7 | 486 | unit boundary, position low (window A) |
 | `menu_list.c` | 800458BC-80046058 | `fld_script` (33EE8) | 12 | 289 | group (window A) |
 | `game_item.c` | 80046058-80047EE4 | `fld_script` (33EE8) | 31 | 1054 | group (items and item use, two groups; window A) |
@@ -1058,6 +1059,7 @@ possible, not that the original had it.
 | old file | lane | new files (lines) | what the bytes said |
 |---|---|---|---|
 | `fld_actor` (281D4) | 135 | `fld_leaderanim` (376), `fld_actor` (917), `fld_actorstate` (1092) | Byte-exact at the first try. The common `actorCount` is reached through `$gp` from both `fld_actor` and `fld_actorstate`: both define it tentatively. Nothing else is shared as small data, no `static` crosses a cut. |
+| `fld_effect` (2D704) | 135 | `fld_effect` (1891), `fld_ground` (676) | Byte-exact at the first try. No small data is shared: of the commons only `groundAhead` is `fld_ground`'s, reached through `$gp` there alone. The guards of `grappleRope` and `grappleStepZ` stay with `fld_effect`. |
 
 **What may stop a planned split.** Every split has these in common: a data subsegment that is still asm (`data`, `sdata`,
 `sbss`, `bss` in `config/main.yaml`) is cut by address there; one in C (`.data`, ...) needs its definitions moved to the
@@ -1071,7 +1073,7 @@ The byte gate decides. Per split:
 | `fld_layer` (13CAC) | The `.sdata` in C: 800D25AC-800D25DC is `sys_res`'s, 800D25E0 `sys_pad`'s. `.sbss` in C: `ropePending`, `ropeDepth` go to `fld_anim`, with the asm tail `13CAC_tail` behind them. `.rodata`: all of it is `sys_res`'s. Asm `.data`: `sys_pad` up to 800C7714, then `fld_anim`. |
 | `fld_player` (1EEF4), `fld_program` (1EE88) | The `.rodata`, `.data` and `.sdata` are all `fld_player`'s, so `fld_program` and `fld_party` are text only. Both reach some globals absolutely that `fld_player` reaches through `$gp`: check that no definition moves with them. |
 | `fld_actor` (281D4), done | `fld_leaderanim` takes the `.rodata`, all of the `.sdata` and 0x634 bytes of the `.data`; the rest of the `.data` follows the text (800C7D60 `fld_actor`, 800C7DB8 `fld_actorstate`). |
-| `fld_effect` (2D704) | One jump table each (800115C0, 800115E8), both 8-aligned, no pad between them; `.data` from 800C7F64 is `fld_ground`'s. |
+| `fld_effect` (2D704), done | One jump table each (800115C0, 800115E8), both 8-aligned, no pad between them; `.data` from 800C7F64 is `fld_ground`'s. |
 | `fld_script` (33EE8) | Seven files. `.sdata` in C: 800D2620-24 `fld_contact`, 800D2628-2C `game_item`, 800D2630-40 `fld_script`. Jump tables: 800115FC `fld_tool`, the rest `fld_script`. `.data` is asm and follows the text. The static inline `Fld_ActorDefFlagOff` stands in `fld_tool`'s range. `game_item` and `game_spell` share handler types: they belong in `game_tables.h`. |
 | `menu_window` (41554) | `.sdata` in C, contiguous per file (800D2644, 800D2658, 800D265C, 800D2660). All of the `.data` is `menu_panel`'s, all of the `.sbss` `menu_window`'s. `.bss`: 800D30B0-800D5F30 `menu_panel`, the rest `menu_window`. The file has no header of its own: its prototypes stand in `menu_window.h`, which stays the header of all four. |
 | `menu_skill` (4A38C) | `.data` and `.sdata` in C, both contiguous. The string copies agree: "%2d" is `menu_item`'s, the other four `menu_skill`'s. |
@@ -1097,7 +1099,7 @@ gate.
 | lane | present files | new files | risk |
 |---|---|---|---|
 | field 1 | `fld_layer` (13CAC); `fld_program` + `fld_player` (1EE88, 1EEF4) | `sys_res`, `sys_pad`, `fld_layerinit`, `fld_anim`, `gfx_fade`; `fld_party` | medium: 13CAC's small data in C |
-| field 2 | `fld_actor` (281D4); `fld_effect` (2D704) | `fld_leaderanim`, `fld_actorstate`; `fld_ground` | low |
+| field 2, done (lane 135) | `fld_actor` (281D4); `fld_effect` (2D704) | `fld_leaderanim`, `fld_actorstate`; `fld_ground` | low |
 | field 3 | `fld_script` (33EE8) | `fld_contact`, `menu_list`, `game_item`, `game_spell`, `fld_tool`, `fld_expr` | medium: seven files, a large header |
 | battle 1 | `btl_main` (55710); `btl_turn` + `btl_state` (5BA18, 62670) | `sys_meter`, `btl_util`; `btl_model`, `btl_status`, `btl_target` | medium: 55710's data in C |
 | battle 2 | `btl_draw` (6491C); `btl_camera` (6824C); `btl_party` + `btl_monster` (712B4, 74684) | `btl_anim`; `btl_shot`; none (one function moves) | low |
@@ -1114,7 +1116,7 @@ Until this lane a unit was called after the file offset of its text (R7: a place
 the name of its unit (`include/<module>/<unit>.h`), and so has the asm (`asm/<module>/nonmatchings/<unit>/`).
 
 **Split since:** an old name below then stands for several files (section 11, "Done"). `281D4`: `fld_leaderanim`,
-`fld_actor`, `fld_actorstate`.
+`fld_actor`, `fld_actorstate`. `2D704`: `fld_effect`, `fld_ground`.
 
 **WILDARMS.EXE** (`src/main/`). Three old names were not the offset the text starts at: 515FC (0x514EC), 7762C (0x76BC8)
 and 858BC (0x8586C).

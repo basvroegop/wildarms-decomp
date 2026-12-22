@@ -139,7 +139,7 @@ extern s16              flightViews[][3];   // .data: per flightLevel the view's
                                             // height, where flightView goes (fld_script's
                                             // Fld_StartMap, fld_player's Fld_StepInput, which
                                             // reaches [i][2] as D_800C75EC); [1][2] is the
-                                            // flightView[2] threshold of fld_effect's
+                                            // flightView[2] threshold of fld_ground's
                                             // Fld_LoadQuarterAttrs
 
 // the text and the files

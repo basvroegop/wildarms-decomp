@@ -275,7 +275,7 @@ void Map_ReadGroundKinds( fldBody_t *body, s32 x, s32 z )
     s32             j;
 
     layer = mainIface->layers[0];
-    row = 0;    // main's own lookup (fld_effect) takes the body's layer here
+    row = 0;    // main's own lookup (fld_ground) takes the body's layer here
     z = ( ( z + layer->srcY ) >> 4 ) - 1;
     x = ( ( x + layer->srcX ) >> 4 ) - 1;
     // BUG: the row wraps by the layer's width and the column by its height (the loops below

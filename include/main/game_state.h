@@ -148,7 +148,7 @@ typedef struct {
     u8              unk_1F;
     u16             *cells;         // the map: a tile id per cell, rows x cols (resource -7 after
                                     // its two halfwords); bits 0-11 the tile, 0x1000 mirrored,
-                                    // 0x7000 the kind (fld_effect's Fld_GetQuarterAttr)
+                                    // 0x7000 the kind (fld_ground's Fld_GetQuarterAttr)
     fldTile_t       *tiles;         // the tile set of resource 202, after its two halfwords
     u32             *attrs;         // resource 203: a word per tile and height level, tileCount
                                     // words a level (Fld_CopyTile); each quarter tile has a
@@ -1075,13 +1075,12 @@ typedef struct {
     u8                  *end;       // where the script goes on after it (Fld_ScrTarget)
 } scriptLoop_t;
 
-// The field map block fldMap (used by sys_main, fld_load, fld_layer, fld_player,
-// fld_leaderanim, fld_actor, fld_actorstate, fld_effect, fld_script, menu_window, menu_skill,
-// menu_tools, sys_print, btl_state and the map programs; invented names, R7): the state of the
-// field script, then pointers into the loaded map data, most of them set by Fld_LoadMapData
-// (fld_script) from the table at base. One object: Fld_LoadMapData and Fld_LoadMapImages (fld_load)
-// hold a member's address in a register and reach it through that. It ends at padBlock (after the
-// loop stack).
+// The field map block fldMap (used by sys_main, fld_load, fld_layer, fld_player, fld_leaderanim,
+// fld_actor, fld_actorstate, fld_effect, fld_script, menu_window, menu_skill, menu_tools,
+// sys_print, btl_state and the map programs; invented names, R7): the state of the field script,
+// then pointers into the loaded map data, most of them set by Fld_LoadMapData (fld_script) from the
+// table at base. One object: Fld_LoadMapData and Fld_LoadMapImages (fld_load) hold a member's
+// address in a register and reach it through that. It ends at padBlock (after the loop stack).
 // The pointers whose targets no recovered code reads yet are u8 *
 typedef struct {
     u8                  *script;    // the script cursor (NULL: no script runs), read byte by
