@@ -330,22 +330,6 @@ void Btl_ComposePart( btlObj_t *obj, s32 idx )
 
 /* ===== The animated sprites (quad animations) ===== */
 
-INCLUDE_ASM("asm/main/nonmatchings/btl_anim", Btl_StepQuadAnim);
-#ifdef NON_MATCHING
-// NON_MATCHING: one instruction: retail has the constant 1 of "--mdl->loops == 1" in a2 from
-// the top of the tick block (filled into the delay slot of the btlFrameMode test); here it is
-// loaded at the compare. EU (cdk) holds it in a register too, so it is source: a variable set to
-// 1 there whose other uses fold away (a flag "run = 1" gives the a2 but not the CFG). Permuter
-// (temps, 600 s): nothing below the base. The two "== 0x8000 ? 0x8000" stores of frameLeft are
-// retail's (a no-op store in the set-up) and still want their source form
-// Lane near-55 (make why): the only residue is that 1 (temporaries; EU the same, so source).
-// Probably a pseudo holding 1, set in the btlFrameMode block, that cse reuses for the compare;
-// the || as a value (local or static inline helper) keeps its 0/1 test (341 words for 336, worse)
-// Lane 92: the li is filled from before the btlFrameMode branch (a2 = 1 on both paths), so its
-// source sits between the paused and btlFrameMode tests. No-change: ctx->quadCount read in the test
-// and quad set in the else (EU reloads it there; cdk still merges); worse: run flag set in the
-// condition (340), helpers returning the test as if/return (338..341). Decisions V/W need US or
-// EU exact first: neither is (EU also 1 word plus the 5D2C reload and the loop's register swap)
 /*
 ================
 Btl_StepQuadAnim
@@ -365,6 +349,7 @@ void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
     s16                 (*xy)[2];
     s32                 n;
     s32                 quad;
+    s32                 step;   // the frames the entry goes on by
 
     ctx = btlCtx;
     if ( mdl->entry != mdl->entrySet ) {
@@ -382,7 +367,10 @@ void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
         mdl->entryLeft = mdl->entries[mdl->entry].count;
         mdl->frame = mdl->entries[mdl->entry].first;
         mdl->frameLeft = mdl->frames[mdl->frame].hold;
+        // BUG (decision V): writes the held mark back unchanged, the first half of the same lines
+        // below; US and EU (cdk) are exact with it and 4 and 5 instructions short without
         if ( mdl->frameLeft == 0x8000 ) {
+            // RULE-EXCEPTION: R17, decision V
             mdl->frameLeft = 0x8000;
         }
         mdl->part = mdl->frames[mdl->frame].part;
@@ -391,46 +379,53 @@ void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
         }
         mdl->paused = 0;
     }
-    if ( mdl->frameLeft != 0x8000 && mdl->paused == 0
-         && ( !( btlFrameMode & BTLMODE_CAMERA ) || D_800D2D5C == 4 ) ) {
-        if ( mdl->frameLeft-- == 0 ) {
-            if ( --mdl->entryLeft != 0 ) {
-                mdl->frame++;
-                mdl->stepped++;
-            } else {
-                mdl->entryLeft = mdl->entries[mdl->entry].count;
-                mdl->frame = mdl->entries[mdl->entry].first;
-                mdl->stepped = 0;
-                if ( mdl->loops != 0 && --mdl->loops == 1 ) {
-                    mdl->shown = 0;
-                    mdl->paused = 0;
-                }
-            }
-            mdl->frameLeft = mdl->frames[mdl->frame].hold;
-            if ( mdl->frameLeft == 0x8000 ) {
-                mdl->frameLeft = 0x8000;
-            } else {
-                mdl->frameLeft--;
-            }
-            mdl->part = mdl->frames[mdl->frame].part;
-            if ( mdl->part != 0xFFFF ) {
-                mdl->partCells = mdl->parts[mdl->part].firstCell;
-            }
-            if ( mdl->frameLeft == 0x8000 ) {
-                goto held;
+    if ( mdl->frameLeft == 0x8000 || mdl->paused != 0 ) {
+        goto held;
+    }
+    // guess: US and EU both hold a 1 in a register from here on, so the source set a variable here;
+    // its name and uses are the plainest ones that are exact in both
+    step = 1;
+    if ( ( btlFrameMode & BTLMODE_CAMERA ) && D_800D2D5C != 4 ) {
+        goto held;
+    }
+    if ( mdl->frameLeft-- == 0 ) {
+        if ( --mdl->entryLeft != 0 ) {
+            mdl->frame += step;
+            mdl->stepped += step;
+        } else {
+            mdl->entryLeft = mdl->entries[mdl->entry].count;
+            mdl->frame = mdl->entries[mdl->entry].first;
+            mdl->stepped = 0;
+            if ( mdl->loops != 0 && --mdl->loops == 1 ) {
+                mdl->shown = 0;
+                mdl->paused = 0;
             }
         }
-        if ( mdl->part == 0xFFFF ) {
-            return;
+        mdl->frameLeft = mdl->frames[mdl->frame].hold;
+        if ( mdl->frameLeft == 0x8000 ) {
+            mdl->frameLeft = 0x8000;
+        } else {
+            mdl->frameLeft--;
         }
-    } else {
-held:
-        if ( mdl->part == 0xFFFF ) {
-            mdl->entryLeft = 1;
-            mdl->frameLeft = 0;
-            return;
+        mdl->part = mdl->frames[mdl->frame].part;
+        if ( mdl->part != 0xFFFF ) {
+            mdl->partCells = mdl->parts[mdl->part].firstCell;
+        }
+        if ( mdl->frameLeft == 0x8000 ) {
+            goto held;
         }
     }
+    if ( mdl->part == 0xFFFF ) {
+        return;
+    }
+    goto draw;
+held:
+    if ( mdl->part == 0xFFFF ) {
+        mdl->entryLeft = 1;
+        mdl->frameLeft = 0;
+        return;
+    }
+draw:
     if ( mdl->shown == 0 || ( pass & 1 ) ) {
         return;
     }
@@ -469,7 +464,6 @@ held:
         }
     }
 }
-#endif
 
 /*
 ================
