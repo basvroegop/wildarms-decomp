@@ -277,7 +277,7 @@ func_8017CA80
 
 Starts effect 0x25E on target: eight entries of kind 0x3D at its place plus its offset, timer
 0x60; the record keeps target's Btl_SizeKindRadius value and its height (Btl_GetUnitHeight), each
-/ 2560; then func_8017C940 from unit on target (cdef06's func_8017C494 with effect 0x25E)
+/ 2560; then func_8017C940 from unit on target (cdef06's Btl_FxFullRevive with effect 0x25E)
 ================
 */
 void func_8017CA80( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -685,7 +685,7 @@ is left and takes one from btlEffectsLeft (as cdef07's func_8017DD20)
 */
 void func_8017D984( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // R36: declared, unused; cdef06 func_8017CB60 uses it at sp+0x10
+    // R36: declared, unused; cdef06 Btl_EffectBulletClip uses it at sp+0x10
     btlEffectEntry_t burst;
     btlModel_t              *model;
     btlAnimObj_t            *obj;
@@ -790,20 +790,20 @@ void func_8017D984( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017DD8C
 
 Effect handler. Step 1: the record moves on and each entry shows its object (kind gfxId, 1) on a
-circle around its place: angle i * 0x1000 / n (to.vy) at the first entry's radius
-(to.vz), Btl_CircleMoveXZ; the light goes to 0x40 and the camera looks at the first entry's
-place. Step 2: each entry whose object plays widens its radius by 4 a frame up to the first
-entry's move.ease, then waits out its frames; then it rises by 0x600 a frame to its place, where its
-object stops, and one entry picked at random shows Btl_StartPlainEffect's kind 0, gfxId + 1 at its
-place (while the record's timer is not negative). The camera follows the first entry still
-playing; the record ends when none is left, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs)
-and the colours and view go back. B2 holds for the unused 0x40 (cdef06 func_8017CB60's burst).
-A byte twin of cdef06 func_8017C798 (and of cdef07 func_8017E128)
+circle around its place: angle i * 0x1000 / n (to.vy) at the first entry's radius (to.vz),
+Btl_CircleMoveXZ; the light goes to 0x40 and the camera looks at the first entry's place. Step 2:
+each entry whose object plays widens its radius by 4 a frame up to the first entry's move.ease,
+then waits out its frames; then it rises by 0x600 a frame to its place, where its object stops, and
+one entry picked at random shows Btl_StartPlainEffect's kind 0, gfxId + 1 at its place (while the
+record's timer is not negative). The camera follows the first entry still playing; the record ends
+when none is left, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and the colours and
+view go back. B2 holds for the unused 0x40 (cdef06 Btl_EffectBulletClip's burst). A byte twin of
+cdef06 func_8017C798 (and of cdef07 func_8017E128)
 ================
 */
 void func_8017DD8C( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x20,
+    // cdef06 Btl_EffectBulletClip uses it at sp+0x10, the same slot among its locals (here sp+0x20,
     // above the outgoing arguments). R36: declared, unused
     btlEffectEntry_t burst;
     btlModel_t              *model;
@@ -1136,7 +1136,7 @@ btlEffectsLeft and is freed (Btl_FreeEffectObjs). cdef04's Btl_EffectMystic is t
 */
 void func_8017F490( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x20,
+    // cdef06 Btl_EffectBulletClip uses it at sp+0x10, the same slot among its locals (here sp+0x20,
     // above the outgoing arguments). R36: declared, unused
     btlEffectEntry_t burst;
     btlModel_t              *model;

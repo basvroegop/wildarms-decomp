@@ -3925,6 +3925,15 @@ Btl_FxHealBlade = 0x8017D214; // type:func
 Btl_FxWildBunchStart = 0x8017CE20; // type:func
 Btl_FxWildBunch = 0x8017CEB0; // type:func
 Btl_FxWildBunchSpray = 0x8017CFD0; // type:func
+// cdef06
+Btl_FxHealBerry = 0x8017C290; // type:func
+Btl_FxMegaBerry = 0x8017C2D8; // type:func
+Btl_FxMagicCarrot = 0x8017C2FC; // type:func
+Btl_FxReviveFruit = 0x8017C474; // type:func
+Btl_FxFullRevive = 0x8017C494; // type:func
+Btl_FxCure = 0x8017C5FC; // type:func
+Btl_FxNectar = 0x8017C628; // type:func
+Btl_FxSheriffWhop = 0x8017C654; // type:func
 
 // The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, 8CCB8): one per
 // hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds

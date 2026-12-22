@@ -299,7 +299,7 @@ cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
   The same spelling closed cdgd03, 04, 11, 14, 17 and 19. Where k is also the animation row of
   the sound cue (cdgd09, 17, 19, 14, 04, 03) one local is needed (RULE-EXCEPTION: R30); cdgd11
   needs two. The camera setups of those overlays take (ctx, obj).
-- **One local for two meanings** (the permuter's lead): cdef06 func_8017CF60 keeps the scatter
+- **One local for two meanings** (the permuter's lead): cdef06 Btl_EffectGather keeps the scatter
   offset of step 1 and the live count of step 2 in one saved register (R30), and so do its
   twins cdef07 func_8017E4F0 and cdef10 func_8017EA98.
 - **Declaration order:** a `move = &entry->unk_4` pointer declared before the flags pointer
@@ -311,7 +311,7 @@ cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
   Btl_SpawnEffects and cdef03 Btl_SpawnEffects add the objects' scale): the record loop and the
   model loop share one counter (BUG, R36).
 - **Others:** cdef00 Btl_EffectScatter (MIN/MAX in the form a < b ? a : b; `( flags & 0x20 ) != 0`)
-  and its twins cdef01 Btl_EffectScatter, cdef02 Btl_EffectScatter; cdef06 func_8017DA38 (twin cdef10
+  and its twins cdef01 Btl_EffectScatter, cdef02 Btl_EffectScatter; cdef06 Btl_EffectSparkle (twin cdef10
   func_8017E69C), func_8017CB60 (implicit int: retail keeps $v0 live at the exit, so a
   delay slot stays empty); cdef05 Btl_EffectMissile.
 
@@ -335,9 +335,9 @@ of the named type is declared first (compiled in the real unit, then removed aga
   - 0x20 above entry's VECTOR (sp+0x30): cdef00 Btl_FxPrismRayMuzzle (the draft's note: code exact).
 - **Group B and something else:** cdgd19 func_8017CEE8 (shared shrink tail), cdgd06
   func_8017D0B4 and its twins cdgd12 func_8017CA9C, cdgd16 func_8017CB94 (loop pointer), cdgd20
-  func_8017C960 (R25: &pos to func_80079FA8), cdef06 func_8017D4F0 and twins cdef07 func_8017EFC8,
+  func_8017C960 (R25: &pos to func_80079FA8), cdef06 Btl_EffectRevive and twins cdef07 func_8017EFC8,
   cdef10 func_8017E154 (unused VECTOR at sp+0x20 below pos; registers and frame still open;
-  cdef06 func_8017CF60 has its never-read center VECTOR at the same offset).
+  cdef06 Btl_EffectGather has its never-read center VECTOR at the same offset).
 - **Not yet drafted, same layouts (candidates):**
   - VECTOR below model (sp+0x20, model sp+0x30, frame 0x78): cdgd13 func_8017D9A0, cdgd15
     func_8017D46C, cdgd18 func_8017CCC0, cdgd20 func_8017CFC8, cdef05 Btl_EffectFireBreath; matched
@@ -346,9 +346,9 @@ of the named type is declared first (compiled in the real unit, then removed aga
     Also VECTOR below model at sp+0x28 (model sp+0x38): cdef02 Btl_EffectGlow, cdef03
     Btl_EffectGlow (larger siblings of cdef00 Btl_EffectGlow).
   - 0x40 at sp+0x10, model sp+0x50: cdgd18 func_8017C760, cdef07 func_8017DD20, cdef10
-    func_8017D984; matched sibling cdef06 func_8017CB60 has a real `UnkEffectEntry_80087A74 burst`
+    func_8017D984; matched sibling cdef06 Btl_EffectBulletClip has a real `UnkEffectEntry_80087A74 burst`
     at sp+0x10 and model at sp+0x50 (frame 0x98).
-  - 0x40 at sp+0x20 above the outgoing arguments, model sp+0x60: cdef06 func_8017C798 (twins
+  - 0x40 at sp+0x20 above the outgoing arguments, model sp+0x60: cdef06 Btl_EffectHeal (twins
     cdef07 func_8017E128, cdef10 func_8017DD8C), cdef09 func_8017EDA8, func_8017E9F0,
     func_8017F53C, func_8018074C, func_8017D4D8, cdef04 Btl_EffectMystic, cdef10 func_8017F490;
     cdef09 func_8017DD28 has 0x40 at sp+0x28 (model sp+0x90).
@@ -395,10 +395,10 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
   template) writes `unk_0 = unk_4 = n` and `D_8012D3F0[id].unk_0` before `.unk_4`.
 - **B2 (relative reading), new:** cdef04 Btl_EffectMystic and its twin-in-all-but-constants cdef10
   func_8017F490 (turn 0xC0, kind rec->unk_6) have the unused 0x40 at sp+0x20, directly below model
-  and above the outgoing arguments: cdef06 func_8017CB60's burst holds the same slot among its
-  locals (its sp+0x10). The same layout and sibling hold for cdef06 func_8017C798 (twins cdef07
+  and above the outgoing arguments: cdef06 Btl_EffectBulletClip's burst holds the same slot among its
+  locals (its sp+0x10). The same layout and sibling hold for cdef06 Btl_EffectHeal (twins cdef07
   func_8017E128, cdef10 func_8017DD8C) and cdef09 func_8017F53C, parked with drafts.
-- **Parked with drafts (reason in each banner):** cdef06 func_8017C798 (17 words: the step-2
+- **Parked with drafts (reason in each banner):** cdef06 Btl_EffectHeal (17 words: the step-2
   loop's strength reduction base), cdef09 func_8017F53C (22 words: angle / move against entry
   registers; the permuter is exact only with a `do { } while ( 0 )` around a step body).
 - **Tried, still open:**
@@ -464,8 +464,8 @@ draft.
   `setVector( &entry->unk_4.unk_1C, angle, angle, rec->unk_6 )` (retail reloads vy for the call
   and stores vz in its delay slot, which the three plain stores do not give), counts live after
   func_8006CF9C (the permuter's lead), and keeps the angle step of step 1 and the live count of
-  step 2 in one local n (RULE-EXCEPTION R30, as cdef06 func_8017CF60). The same sharing does not
-  move cdef08 func_8017E45C, func_8017F2B8 or cdef06 func_8017C798.
+  step 2 in one local n (RULE-EXCEPTION R30, as cdef06 Btl_EffectGather). The same sharing does not
+  move cdef08 func_8017E45C, func_8017F2B8 or cdef06 Btl_EffectHeal.
 - **Tried, still open:**
   - cdef03 Btl_StepTrumpCard: retail keeps live in $s6 and spills unit; that needs live to cross a
     call, which `live = 1` at the start of each case gives (scheduling then sinks it, as
@@ -505,7 +505,7 @@ cdef/cdgd under the rules: 548 -> 554 of 655 (cdef 303 -> 309, cdgd 245).
   register from the struct copy on (as main's Btl_LoadImages does with its copies of fieldImageArea0):
   a pointer to the copy. Step 1 clears its row count before the step's stores.
 - **cdef09, group B under B2** (the unused 0x40 above the outgoing arguments is cdef06
-  func_8017CB60's burst slot, first among the locals): func_8018074C (same template as cdef08
+  Btl_EffectBulletClip's burst slot, first among the locals): func_8018074C (same template as cdef08
   func_8017F2B8: entry set first, the angle step in the for header, live counted after the
   place call), func_8017E9F0 (move set first in each body, used for every field),
   func_8017DD28 (its colour MATRIX and CVECTOR are local initialisers: the unit's rodata
@@ -536,7 +536,7 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
 - **The loop pointer is whatever the calls take.** GCC strength-reduces the entry loop from the
   address the source spells most: writing the place call as `func_800A1918( &entry->unk_4, ... )`
   (fields still through `move`) makes `&entry->unk_4` the loop pointer with `move` a copy, as
-  retail has it. Closed: cdgd18 func_8017C760; cdef06 func_8017C798 (also `move` set after the
+  retail has it. Closed: cdgd18 func_8017C760; cdef06 Btl_EffectHeal (also `move` set after the
   radius step and `live++` after the call) and its byte twins cdef07 func_8017E128 and cdef10
   func_8017DD8C (twinport); cdef01 Btl_EffectModels (`func_8006CF9C( &entry->unk_4, ... )`).
   Conversely cdef09 func_8017F53C needed `move` in step 1 too, which drops entry's references
@@ -646,7 +646,7 @@ cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
   - step 3: retail walks `&entry->unk_4.unk_8`; that comes out when step 3 reads its fields
     through `entry->unk_4`, with `move` (set before the timer test) only for func_8006C250 and
     after the place call, and the place call takes `&entry->unk_4` (part 10's lever);
-  - the empty last delay slot is the implicit int (s32, R36), as cdef06 func_8017CB60;
+  - the empty last delay slot is the implicit int (s32, R36), as cdef06 Btl_EffectBulletClip;
   - left: retail increments unk_0 before loading unk_4 for the step and loads unk_4 again for
     the loop test. GCC 2.7's CSE drops every struct-field entry on a struct store
     (`nonscalar` in note_mem_written), so the reload means a struct store between the division

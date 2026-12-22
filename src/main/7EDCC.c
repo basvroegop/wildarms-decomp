@@ -113,7 +113,7 @@ Btl_ItemCmdNullify
 
 The command of the eight accessories "Nullify ~Poison^." .. "Nullify ~Flash^." (itemCmds;
 ITEM_FIRST_CHARM on): starts the battle overlay's effect of the item that cures the same state
-(func_8017C5FC takes ITEM_ANTIDOTE on) on the target member, then waits until no effect is left
+(Btl_FxCure takes ITEM_ANTIDOTE on) on the target member, then waits until no effect is left
 ================
 */
 s32 Btl_ItemCmdNullify( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -124,8 +124,8 @@ s32 Btl_ItemCmdNullify( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        func_8017C5FC( ctx, &ctx->party->unit[unit->cmd->targetSlot],
-                       unit->cmd->action - ( ITEM_FIRST_CHARM - ITEM_ANTIDOTE ) );
+        Btl_FxCure( ctx, &ctx->party->unit[unit->cmd->targetSlot],
+                    unit->cmd->action - ( ITEM_FIRST_CHARM - ITEM_ANTIDOTE ) );
         break;
     case 1:
         if ( btlEffectsLeft <= 0 ) {

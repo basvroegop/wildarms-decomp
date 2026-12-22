@@ -910,7 +910,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   - `rec->unk_6 *= -1` geeft retails `lh`, `= -rec->unk_6` geeft `lhu`;
   - EU's code beslist tussen entry- en move-toegang (cdgd01 D4A4, cdgd06 C7D8, cdgd14 C79C, cdgd00 C580).
 - **Open uit de B3-lane:** 7EDCC `Btl_MonsterWinDraw` (was `func_80092E0C`) (8 bytes, waarschijnlijk een `RECT`) wacht op 7EDCC's `.sdata` in de
-  dot-vorm; cdef07 `func_8017F510` (1 woord) en tweeling cdef10 `func_8017F028`; cdef06 `func_8017D4F0` en tweelingen
+  dot-vorm; cdef07 `func_8017F510` (1 woord) en tweeling cdef10 `func_8017F028`; cdef06 `Btl_EffectRevive` (was `func_8017D4F0`) en tweelingen
   (spill-muur, geen B3).
 - **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
   `Btl_StateLoadMonsters` (was `func_80073934`) matched. R4 vangt nu ook `((T *)&x)[i]`.
@@ -1047,7 +1047,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   apart, zet dan `live = 1;` in de andere cases ná de staptest (cdef03 `Btl_StepTrumpCard` (was `func_8017F158`), US en EU exact; ook de declaratievolgorde
   `move`, `unit`, `target`, `flags` telde voor EU). Blijft een constante store na een call bij ons naar beneden schuiven, dan helpt
   geen plaatsing: zoek een echte lus of macro (cdef03 `Btl_StepCosmicNova` (was `func_80180C04`), open). Besluit Y toegepast op zes spawn-wrappers (ook
-  cdef02 `Btl_SpawnGlow` (was `func_8017CAAC`), cdef03 `Btl_SpawnGlow` (was `func_8017CB70`)). Open: cdef06 `func_8017D4F0` en tweelingen cdef10 `func_8017E154`, cdef07
+  cdef02 `Btl_SpawnGlow` (was `func_8017CAAC`), cdef03 `Btl_SpawnGlow` (was `func_8017CB70`)). Open: cdef06 `Btl_EffectRevive` (was `func_8017D4F0`) en tweelingen cdef10 `func_8017E154`, cdef07
   `func_8017EFC8` (retail geeft `&entry->unk_4` een eigen register in de step-1-lus; `step` naar de stack, `unit` in `$fp`).
 - **Bekende spellingen (lane 105, CDSTG):** de luspass haalt constanten alleen uit de lus zolang het budget het toelaat, en
   dat krimpt per verplaatste waarde: de volgorde van de verplaatsbare waarden bepaalt welke constanten in de lus blijven

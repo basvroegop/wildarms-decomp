@@ -534,7 +534,7 @@ When none is left: sound 0x1D, Btl_FlinchTargetBy on the target, four func_8017C
 */
 void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x20,
+    // cdef06 Btl_EffectBulletClip uses it at sp+0x10, the same slot among its locals (here sp+0x20,
     // above the outgoing arguments). R36: declared, unused
     btlEffectEntry_t burst;
     btlModel_t              *model;
@@ -655,7 +655,7 @@ scene and the target's light go back (Btl_ReturnFieldColor, Btl_ClearObjLight)
 */
 void func_8017DD28( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x28,
+    // cdef06 Btl_EffectBulletClip uses it at sp+0x10, the same slot among its locals (here sp+0x28,
     // above the outgoing arguments). R36: declared, unused
     btlEffectEntry_t burst;
     MATRIX                  colours = { { { 0x800, 0x400, 0x200 },
@@ -904,7 +904,7 @@ camera looks at the first entry
 */
 void func_8017E9F0( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x20,
+    // cdef06 Btl_EffectBulletClip uses it at sp+0x10, the same slot among its locals (here sp+0x20,
     // above the outgoing arguments). R36: declared, unused
     btlEffectEntry_t burst;
     btlModel_t              *model;
@@ -990,7 +990,7 @@ Btl_FlinchTargetBy on the target, and the record ends, takes one from btlEffects
 */
 void func_8017EDA8( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x20,
+    // cdef06 Btl_EffectBulletClip uses it at sp+0x10, the same slot among its locals (here sp+0x20,
     // above the outgoing arguments). R36: declared, unused
     btlEffectEntry_t burst;
     btlModel_t              *model;
@@ -1153,7 +1153,7 @@ place; the record ends when every entry's frames are out, takes one from btlEffe
 */
 void func_8017F53C( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x20,
+    // cdef06 Btl_EffectBulletClip uses it at sp+0x10, the same slot among its locals (here sp+0x20,
     // above the outgoing arguments). R36: declared, unused
     btlEffectEntry_t burst;
     btlModel_t              *model;
@@ -1589,7 +1589,7 @@ and the colours and camera return over 32 frames. While it runs the camera looks
 */
 void func_8018074C( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x20,
+    // cdef06 Btl_EffectBulletClip uses it at sp+0x10, the same slot among its locals (here sp+0x20,
     // above the outgoing arguments). R36: declared, unused
     btlEffectEntry_t burst;
     btlModel_t              *model;

@@ -2676,9 +2676,9 @@ name, R7)
 s32 Btl_StartSpiral( btlCtx_t *ctx, btlUnit_t *unit, s32 id )
 {
     btlEffectEntry_t    entry;
-    // decision B2: cdef06 func_8017C000 is the same template (entries at the unit's top, then
+    // decision B2: cdef06 Btl_SpawnHeal is the same template (entries at the unit's top, then
     // the record's timer and Btl_GetUnitRadius / 256)
-    // R36: declared, unused; cdef06 func_8017C000 uses its entries[1] at sp+0x50
+    // R36: declared, unused; cdef06 Btl_SpawnHeal uses its entries[1] at sp+0x50
     btlEffectEntry_t    next;
     s32                 i;
     btlEffect_t         *effect;

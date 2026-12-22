@@ -1147,15 +1147,15 @@ extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches
 //
 s32  Card_PollEvents( void );         // reads the controllers in battle; 0 lets Sys_ReadPads
                                     // (13CAC) read them
-void func_8017C290( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxHealBerry( btlCtx_t *ctx, btlUnit_t *target );
 void func_8017C2B4( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C2D8( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C2FC( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C474( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C494( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C5FC( btlCtx_t *ctx, btlUnit_t *target, s32 arg2 );
-void func_8017C628( btlCtx_t *ctx, btlUnit_t *target, u8 arg2 );
-void func_8017C654( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxMegaBerry( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxMagicCarrot( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxReviveFruit( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxFullRevive( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxCure( btlCtx_t *ctx, btlUnit_t *target, s32 arg2 );
+void Btl_FxNectar( btlCtx_t *ctx, btlUnit_t *target, u8 arg2 );
+void Btl_FxSheriffWhop( btlCtx_t *ctx, btlUnit_t *target );
 void func_8017C65C( btlCtx_t *ctx, btlUnit_t *target );
 
 

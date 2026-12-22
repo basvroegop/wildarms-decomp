@@ -1,4 +1,5 @@
-// 0.h -- what cdef06's 0.c defines (BIN\CDEF.BIN entry 6; placeholder unit name, R7)
+// 0.h -- what cdef06's 0.c defines: the effects of the items used in battle (BIN\CDEF.BIN entry 6).
+// Names invented (R7); the unit name is a placeholder
 
 #ifndef CDEF06_0_H
 #define CDEF06_0_H
@@ -8,23 +9,39 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly: asm/cdef06/data/1E34.data.s)
-extern u8 D_8017DE34[];         // effect kinds by id, from id 6 (func_8017C5FC) or 7 (func_8017C628)
-extern CVECTOR D_8017DE54;      // the light colour of func_8017CF60
+// the effect kinds of cdef06EffectFns
+#define FXKIND_HEAL             ( FXKIND_CDEF06 + 0 )     // Btl_EffectHeal
+#define FXKIND_BULLET_CLIP      ( FXKIND_CDEF06 + 1 )     // Btl_EffectBulletClip
+#define FXKIND_GATHER           ( FXKIND_CDEF06 + 2 )     // Btl_EffectGather
+#define FXKIND_REVIVE           ( FXKIND_CDEF06 + 3 )     // Btl_EffectRevive
+#define FXKIND_SPARKLE          ( FXKIND_CDEF06 + 4 )     // Btl_EffectSparkle
 
-s32  func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time );
-s32  func_8017C14C( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 count, s32 arg4 );
-void func_8017C290( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C2B4( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C2D8( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C2FC( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C328( btlCtx_t *ctx, btlUnit_t *unit, s16 time );
-void func_8017C474( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C494( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C5FC( btlCtx_t *ctx, btlUnit_t *target, s32 arg2 );
-void func_8017C628( btlCtx_t *ctx, btlUnit_t *target, s32 arg2 );
-s32  func_8017CB60( btlCtx_t *ctx, btlEffect_t *rec );
-void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec );
-void func_8017DA38( btlCtx_t *ctx, btlEffect_t *rec );
+// .data (still assembly: asm/cdef06/data/1E34.data.s)
+extern u8          cureSprites[];           // the sprites of the cures, by item id - ITEM_ANTIDOTE,
+                                            // then of "Nectar" and "Ambrosia" (by item id - 7)
+extern CVECTOR     lightBackColor;          // the back colour Btl_EffectGather sets
+
+/* ===== The shared effects ===== */
+
+s32  Btl_SpawnHeal( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 timer );
+s32  Btl_SpawnGather( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 count, s32 scale );
+void Btl_SpawnRevive( btlCtx_t *ctx, btlUnit_t *unit, s16 timer );
+
+/* ===== The items' effects ===== */
+
+void Btl_FxHealBerry( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxPotionBerry( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxMegaBerry( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxMagicCarrot( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxReviveFruit( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxFullRevive( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxCure( btlCtx_t *ctx, btlUnit_t *target, s32 item );
+void Btl_FxNectar( btlCtx_t *ctx, btlUnit_t *target, s32 item );
+
+/* ===== Their handlers ===== */
+
+s32  Btl_EffectBulletClip( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectGather( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectSparkle( btlCtx_t *ctx, btlEffect_t *rec );
 
 #endif /* CDEF06_0_H */

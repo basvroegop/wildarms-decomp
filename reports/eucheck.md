@@ -301,7 +301,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | source | cdef05 | Btl_EffectBlast | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
 | source | cdef05 | func_80180114 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
 | source | cdef05 | func_801804E4 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
-| source | cdef06 | func_8017D4F0 | draft | frame | 176 | 168 | -1 | 152 | 144 | -1 | 0.95 |
+| source | cdef06 | Btl_EffectRevive | draft | frame | 176 | 168 | -1 | 152 | 144 | -1 | 0.95 |
 | source | cdef07 | func_8017D59C | asm | gap | 176 | - | 68 | 160 | - | 68 | 0.93 |
 | source | cdef07 | func_8017EA80 | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.88 |
 | source | cdef07 | func_8017F510 | asm | gap | 192 | - | 84 | 160 | - | 84 | 0.94 |

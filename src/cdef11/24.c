@@ -552,7 +552,7 @@ void func_8017D394( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         // RULE-EXCEPTION: R30, n is the angle step here and the count of what is left in
-        // step 2: retail keeps both in one saved register (as cdef06 func_8017CF60)
+        // step 2: retail keeps both in one saved register (as cdef06 Btl_EffectGather)
         n = 0x1000 / rec->count;
         angle = rand() & 0xFFF;
         for ( i = 0; i < rec->count; i++, entry++, angle += n ) {

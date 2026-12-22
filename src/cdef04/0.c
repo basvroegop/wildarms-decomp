@@ -247,7 +247,7 @@ are out the record takes one from btlEffectsLeft and is freed (Btl_FreeEffectObj
 */
 void Btl_EffectMystic( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x20,
+    // cdef06 Btl_EffectBulletClip uses it at sp+0x10, the same slot among its locals (here sp+0x20,
     // above the outgoing arguments). R36: declared, unused
     btlEffectEntry_t burst;
     btlModel_t *model;
