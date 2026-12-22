@@ -1,5 +1,4 @@
-// 827E4.h -- what 827E4.c defines: one menu window (the rest of the old 827E4 is 83188.c,
-// reports/units.md)
+// 827E4.h -- what 827E4.c defines: the battle menu's party window (battleMenuWindows[0])
 
 #ifndef MAIN_827E4_H
 #define MAIN_827E4_H
@@ -11,13 +10,17 @@
 // next .sbss variable, 83188's formationLeft)
 extern menuPanel_t   D_800D2B08_panels[];
 
+/* ===== The party window ===== */
+
 // this unit's .data: the rect list and the handler table of its window
 extern RECT                 btlPartyWinRects[];
 extern menuWindowHandler_t   btlPartyWinHandlers[6];
 
 // read only by this unit's C so far (owners open)
-extern s32  D_800D2F08;
-extern s32  D_800D2F28;             // set while the window picks a slot
+extern s32  D_800D2F08;             // the battle menu's second command (7EDCC sets it: 1 a member
+                                    // gets two commands, as Jack's Double Attack; 2 picking the
+                                    // second); with 1 a pick here and in 83188 is the first of two
+extern s32  D_800D2F28;             // set while the window picks a member
 
 //
 // 827E4.c

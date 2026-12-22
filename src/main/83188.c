@@ -1,8 +1,12 @@
-// 83188.c -- purpose open (placeholder unit name, R7): menu windows split off 827E4 by their own
-// copies of "%8s" and "%4d" (boundary evidence in reports/units.md)
+// 83188.c -- the battle menu's windows for a member (invented names, R7; reports/units.md section
+// 5): the unit formation window (battleMenuWindows[9], "Unit: Change unit formation."), the status
+// window (battleMenuWindows[7]), the item checks, the item window (battleMenuWindows[1]) and the
+// skill window (battleMenuWindows[3]: Rudy's ARMs, Jack's Fast Draws, Cecilia's spells)
 
 #include "common.h"
 #include "main/main.h"
+
+/* ===== Commons and this unit's .sbss ===== */
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 partySize;
@@ -18,11 +22,13 @@ s32 statusOrderPlace;
 u8  skillTargetBits;
 
 
+/* ===== The unit formation window ===== */
+
 /*
 ================
 Btl_FormationWinOpen
 
-Window handler 1 (open): copies the party into formationOld and clears the new order
+WINMSG_OPEN: copies the party into formationOld and clears the new order
 ================
 */
 void Btl_FormationWinOpen( menuWindow_t *win )
@@ -44,7 +50,7 @@ void Btl_FormationWinOpen( menuWindow_t *win )
 ================
 Btl_FormationWinClose
 
-Window handler 2 (release): releases the window and its 2 panels
+WINMSG_CLOSE: releases the window and its 2 panels
 ================
 */
 void Btl_FormationWinClose( menuWindow_t *win )
@@ -56,7 +62,7 @@ void Btl_FormationWinClose( menuWindow_t *win )
 ================
 Btl_FormationWinUpdate
 
-Window handler 3 (update): the party order window. Steps 0-2 pick the member for each new slot
+WINMSG_UPDATE: the party order window. Steps 0-2 pick the member for each new slot
 (formationOld holds those left to pick, formationNew the new order, formationCursors the cursor of each
 step); step 3 confirms and reorders the party. Cancel takes back the last pick, or leaves the
 window on step 0
@@ -169,7 +175,7 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
 ================
 Btl_FormationWinDraw
 
-Window handler 4 (draw): the slot numbers, the party in its old order (or "OK?" in mode 3),
+WINMSG_DRAW: the slot numbers, the party in its old order (or "OK?" in mode 3),
 the new order so far, and the cursor. Each list row is at y = row * 16 + 10, like the slot
 numbers: retail keeps that y in a register of its own (a reduced induction variable), so the
 row is counted, not the y
@@ -240,7 +246,7 @@ menuWindowHandler_t btlFormationWinHandlers[6] = {
 ================
 Btl_FormationWindow
 
-Window message dispatcher: runs handler msg of btlFormationWinHandlers
+battleMenuWindows[9]'s dispatcher: runs handler msg of btlFormationWinHandlers
 ================
 */
 void Btl_FormationWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
@@ -248,11 +254,13 @@ void Btl_FormationWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
     btlFormationWinHandlers[msg]( win, arg2, arg3, btlFormationWinPanels, btlFormationWinRects, 2, 2 );
 }
 
+/* ===== The status window ===== */
+
 /*
 ================
 Btl_ShowMemberName
 
-Prints the name of the character in party slot slot
+Prints the name of the character in party slot slot (coloured by Menu_CharColour)
 ================
 */
 void Btl_ShowMemberName( s32 slot )
@@ -267,7 +275,7 @@ void Btl_ShowMemberName( s32 slot )
 ================
 Btl_StatusWinSetup
 
-Window handler 0 (set up): the four gouraud quads of statusGaugePolys (the first of each pair
+WINMSG_SETUP: the four gouraud quads of statusGaugePolys (the first of each pair
 grey), then the panels at their rects
 ================
 */
@@ -298,7 +306,7 @@ void Btl_StatusWinSetup( menuPanel_t *base )
 ================
 Btl_StatusWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: mode 500 on the current member, with its place in the order and its name
 ================
 */
 void Btl_StatusWinOpen( menuWindow_t *win )
@@ -316,7 +324,7 @@ void Btl_StatusWinOpen( menuWindow_t *win )
 ================
 Btl_StatusWinClose
 
-Window handler 2 (release): releases the window and its 2 panels
+WINMSG_CLOSE: releases the window and its 2 panels
 ================
 */
 void Btl_StatusWinClose( menuWindow_t *win )
@@ -328,7 +336,8 @@ void Btl_StatusWinClose( menuWindow_t *win )
 ================
 Btl_StatusWinUpdate
 
-Window handler 3 (update)
+WINMSG_UPDATE: in mode 500 a pick swaps the current member's place in the order
+(Btl_SwapOrderPlace with statusOrderPlace)
 ================
 */
 s32 Btl_StatusWinUpdate( menuWindow_t *win )
@@ -358,7 +367,7 @@ s32 Btl_StatusWinUpdate( menuWindow_t *win )
 ================
 Btl_StatusWinDraw
 
-Window handler 4 (draw): the current character's status panel: the gauge (two gouraud quads of
+WINMSG_DRAW: the current character's status panel: the gauge (two gouraud quads of
 statusGaugePolys[buf], the part still to come and the whole), its level boxes, the state icons and the
 two value pairs of ch
 ================
@@ -482,7 +491,7 @@ menuWindowHandler_t btlStatusWinHandlers[6] = {
 ================
 Btl_StatusWindow
 
-Window message dispatcher: runs handler msg of btlStatusWinHandlers
+battleMenuWindows[7]'s dispatcher: runs handler msg of btlStatusWinHandlers
 ================
 */
 void Btl_StatusWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
@@ -490,11 +499,13 @@ void Btl_StatusWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
     btlStatusWinHandlers[msg]( win, arg2, arg3, btlStatusWinPanels, btlStatusWinRects, 2, 2 );
 }
 
+/* ===== Item checks ===== */
+
 /*
 ================
 Menu_GetItemDef
 
-Entry id of itemDefs
+Item id's itemDefs entry
 ================
 */
 itemDef_t *Menu_GetItemDef( s32 id )
@@ -506,8 +517,8 @@ itemDef_t *Menu_GetItemDef( s32 id )
 ================
 Menu_CanUseItem
 
-Tests a flag of entry id: bit 0 of the pair chosen by D_800D2C50 bit 30, from unk_1C when the
-current character is character 2 with force set, else from unk_2
+Whether item id can be used now: in battle (D_800D2C50 bit 30) or outside it, by its itemDef_t
+unk_2 bits, or by its unk_1C bits while the current member is Cecilia using FORCE_MYSTIC
 ================
 */
 s32 Menu_CanUseItem( s32 id )
@@ -516,7 +527,8 @@ s32 Menu_CanUseItem( s32 id )
     u32 flags;
 
     ctx = btlCtx;
-    if ( partyList.ids[menuState->slot] == 2 && ctx->party->unit[2].force == 1 ) {
+    if ( partyList.ids[menuState->slot] == CHAR_CECILIA
+         && ctx->party->unit[CHAR_CECILIA].force == FORCE_MYSTIC ) {
         flags = Menu_GetItemDef( id )->unk_1C.half >> 9;
         return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
     } else {
@@ -529,8 +541,8 @@ s32 Menu_CanUseItem( s32 id )
 ================
 Menu_GetItemTarget
 
-A 5-bit field of entry id: from unk_1C when the current character is character 2 with force
-set, else from unk_2
+Item id's target field (5 bits): from itemDef_t unk_1C while the current member is Cecilia
+using FORCE_MYSTIC, else from unk_2
 ================
 */
 s32 Menu_GetItemTarget( s32 id )
@@ -538,17 +550,20 @@ s32 Menu_GetItemTarget( s32 id )
     btlCtx_t *ctx;
 
     ctx = btlCtx;
-    if ( partyList.ids[menuState->slot] == 2 && ctx->party->unit[2].force == 1 ) {
+    if ( partyList.ids[menuState->slot] == CHAR_CECILIA
+         && ctx->party->unit[CHAR_CECILIA].force == FORCE_MYSTIC ) {
         return Menu_GetItemDef( id )->unk_1C.half >> 11;
     }
     return ( Menu_GetItemDef( id )->unk_2.half >> 3 ) & 0x1F;
 }
 
+/* ===== The item window ===== */
+
 /*
 ================
 Btl_ItemWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: mode 100 at the list's last place (menuState itemTop, itemSlot), the list filled
 ================
 */
 void Btl_ItemWinOpen( menuWindow_t *win )
@@ -565,7 +580,7 @@ void Btl_ItemWinOpen( menuWindow_t *win )
 ================
 Btl_ItemWinClose
 
-Window handler 2 (release): releases the window (no panels)
+WINMSG_CLOSE: releases the window (no panels)
 ================
 */
 void Btl_ItemWinClose( menuWindow_t *win )
@@ -577,7 +592,7 @@ void Btl_ItemWinClose( menuWindow_t *win )
 ================
 Btl_ItemWinUpdate
 
-Window handler 3 (update): the D_8010E6C0 list. Mode 100 picks an entry, mode 101 picks a
+WINMSG_UPDATE: the item list (D_8010E6C0). Mode 100 picks an entry, mode 101 picks a
 second one: the same entry uses it on the current character (Btl_PickItem), another one swaps
 the two entries
 ================
@@ -626,7 +641,7 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
             break;
         case 2:
             result = WINR_CLOSE_STACK;
-            if ( id == 2 && ctx->party->unit[2].force == 1 ) {
+            if ( id == CHAR_CECILIA && ctx->party->unit[CHAR_CECILIA].force == FORCE_MYSTIC ) {
                 result = WINR_CLOSE;
             }
             break;
@@ -651,7 +666,7 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                 win->mode = 102;
                 if ( Btl_GetItemCountLeft( win->cursor[0] ) != 0
                      && Menu_CanUseItem( D_8010E6C0[win->cursor[0]] ) != 0 ) {
-                    if ( D_8010E6C0[win->cursor[0]] == 25 ) {
+                    if ( D_8010E6C0[win->cursor[0]] == ITEM_BULLET_CLIP ) {
                         if ( func_8003050C( 0 ) != 0 ) {
                             Snd_Play( 1 );
                             result = WINR_CLOSE | WINR_OPEN | 0x8000 | 3;
@@ -677,9 +692,9 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                             kind = 0;
                         } else {
                             result = WINR_ACTION | WINR_EXIT;
-                            if ( D_8010E6C0[win->cursor[0]] == 25 ) {
+                            if ( D_8010E6C0[win->cursor[0]] == ITEM_BULLET_CLIP ) {
                                 kind = -3;
-                            } else if ( D_8010E6C0[win->cursor[0]] == 71 ) {
+                            } else if ( D_8010E6C0[win->cursor[0]] == ITEM_DIST_DIMS ) {
                                 kind = -1;
                             } else {
                                 kind = 4;
@@ -762,7 +777,7 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
 ================
 Menu_SetItemBright
 
-Sets panel->unk_6 to value, or to half of it unless slot is usable (Btl_GetItemCountLeft) and its
+Sets panel->bright to value, or to half of it unless slot is usable (Btl_GetItemCountLeft) and its
 entry passes Menu_CanUseItem; returns Btl_GetItemCountLeft's result
 ================
 */
@@ -783,7 +798,7 @@ s32 Menu_SetItemBright( s32 slot, s32 value, menuPanel_t *panel )
 ================
 Btl_ItemWinDraw
 
-Window handler 4 (draw): draws with func_8005B5F8
+WINMSG_DRAW: draws the list with func_8005B5F8
 ================
 */
 void Btl_ItemWinDraw( menuWindow_t *win, u_long *ot )
@@ -805,7 +820,7 @@ menuWindowHandler_t btlItemWinHandlers[6] = {
 ================
 Btl_ItemWindow
 
-Window message dispatcher: runs handler msg of btlItemWinHandlers (no panels, no rects)
+battleMenuWindows[1]'s dispatcher: runs handler msg of btlItemWinHandlers (no panels, no rects)
 ================
 */
 void Btl_ItemWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
@@ -813,11 +828,14 @@ void Btl_ItemWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
     btlItemWinHandlers[msg]( win, arg2, arg3, D_800D2B18_panels, btlItemWinRects, 0, 2 );
 }
 
+/* ===== The skill window ===== */
+
 /*
 ================
 Btl_SkillWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: with window flag 0x100 mode 200 (a new Dual Cast pick), else 201; at the list's
+last place for the member (with flag 0x8000 at entry 0's), the list filled
 ================
 */
 void Btl_SkillWinOpen( menuWindow_t *win )
@@ -851,7 +869,7 @@ void Btl_SkillWinOpen( menuWindow_t *win )
 ================
 Btl_SkillWinClose
 
-Window handler 2 (release): releases the window and its 2 panels
+WINMSG_CLOSE: releases the window and its 2 panels
 ================
 */
 void Btl_SkillWinClose( menuWindow_t *win )
@@ -863,7 +881,7 @@ void Btl_SkillWinClose( menuWindow_t *win )
 ================
 Btl_SkillWinUpdate
 
-Window handler 3 (update): the list of character id's entries (D_8010E6C0), in one or two
+WINMSG_UPDATE: the list of character id's skills (D_8010E6C0), in one or two
 columns. Mode 200 picks an entry and uses it (Btl_PickSkill); with window flag 0x8000 mode 201
 only picks the entry for func_8007EC70, else mode 201 picks the target of the entry
 
@@ -1093,7 +1111,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
 ================
 Btl_SkillWinDraw
 
-Window handler 4 (draw): draws with func_8005CBB8
+WINMSG_DRAW: draws the list with func_8005CBB8
 ================
 */
 void Btl_SkillWinDraw( menuWindow_t *win, u_long *ot )
@@ -1119,7 +1137,7 @@ menuWindowHandler_t btlSkillWinHandlers[6] = {
 ================
 Btl_SkillWindow
 
-Window message dispatcher: runs handler msg of btlSkillWinHandlers
+battleMenuWindows[3]'s dispatcher: runs handler msg of btlSkillWinHandlers
 ================
 */
 void Btl_SkillWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )

@@ -1,4 +1,5 @@
-// 83188.h -- what 83188.c defines: menu windows (split off 827E4, reports/units.md)
+// 83188.h -- what 83188.c defines: the battle menu's unit formation, status, item and skill
+// windows, and the item checks
 
 #ifndef MAIN_83188_H
 #define MAIN_83188_H
@@ -7,21 +8,23 @@
 #include "main/menu_window.h"
 #include "main/game_tables.h"
 
+/* ===== Data ===== */
+
 // this unit's .sbss: the empty panel list of its window without panels (a zero-length list at the
 // address of the .sbss variable after it), and its .sbss variables
 extern menuPanel_t   D_800D2B18_panels[];
 extern s32          formationLeft;
-extern s32          formationLastStep;
-extern s32          statusOrderPlace;
-extern u8           skillTargetBits;
+extern s32          formationLastStep;  // the step Btl_FormationWinUpdate left on
+extern s32          statusOrderPlace;   // the shown member's place in the order (Btl_StatusWinOpen)
+extern u8           skillTargetBits;    // the target bits of the picked skill (Btl_SkillWinUpdate)
 
 // this unit's .bss: the panels of its windows and the party order lists of Btl_FormationWinUpdate
 extern menuPanel_t   btlFormationWinPanels[2];
 extern s32          formationOld[3];      // party, in the old order
 extern s32          formationNew[3];      // party, in the new order (-1: not placed yet)
-extern s32          formationCursors[4];
+extern s32          formationCursors[4]; // the cursor of each step
 extern menuPanel_t   btlStatusWinPanels[2];
-extern POLY_G4      statusGaugePolys[2][2];
+extern POLY_G4      statusGaugePolys[2][2]; // per buffer: the status gauge's two quads
 extern menuPanel_t   btlSkillWinPanels[2];
 
 // this unit's .data: the rect lists and the handler tables of its windows
@@ -34,15 +37,15 @@ extern menuWindowHandler_t   btlItemWinHandlers[6];
 extern RECT                 btlSkillWinRects[2];
 extern menuWindowHandler_t   btlSkillWinHandlers[6];
 
-extern s32  dualCastPicked;             // .sdata
+extern s32  dualCastPicked;             // .sdata: Cecilia picked the first spell of Dual Cast
+                                        // (Btl_SkillWinUpdate; 6C9EC reads it)
 
 // .sbss commons this unit reaches through $gp
 extern s32  D_800D2EAC;
 extern s32  D_800D2EC0;
 
-//
-// 83188.c
-//
+/* ===== Item checks ===== */
+
 itemDef_t *Menu_GetItemDef( s32 id );
 s32  Menu_CanUseItem( s32 id );
 s32  Menu_GetItemTarget( s32 id );

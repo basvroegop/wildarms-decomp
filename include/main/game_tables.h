@@ -53,8 +53,9 @@ typedef struct {
     u8              slots;          // the equipment slots it fits: bit EQUIP_BIT( slot ), 0 for
                                     // none (Game_CanEquip, 97C70). EQUIP_RUNE's bit 0 also makes
                                     // stats percentages (Game_GetEquipStat)
-    itemDefHalf_t   unk_2;          // half: bit 0 used up (Game_UseUpItem), bits 1-2 tested by
-                                    // Menu_CanUseItem, bits 3-7 a field; byte[1]: a status mask
+    itemDefHalf_t   unk_2;          // half: bit 0 used up (Game_UseUpItem), bit 1 usable in
+                                    // battle and bit 2 outside it (Menu_CanUseItem), bits 3-7 its
+                                    // target (Menu_GetItemTarget); byte[1]: a status mask
                                     // (Spell_Field), with unk_4..unk_7 or-ed into a battle
                                     // unit's attackElements..nullElements (Btl_LoadElements)
     u8              unk_4;
@@ -69,8 +70,8 @@ typedef struct {
     u16             price;          // in Gella; the shop pays 3/4 of it (Menu_ShopSellInput),
                                     // 0 = cannot be sold
     itemDefHalf_t   unk_1C;         // byte[0]: a percentage (Game_AddHpMpBonus); half: bits 9-10
-                                    // and 11-15 as unk_2's bits 1-2 and 3-7, for character 2 with
-                                    // force set (83188, 712B4)
+                                    // and 11-15 as unk_2's bits 1-2 and 3-7 while Cecilia uses
+                                    // FORCE_MYSTIC, the item's hidden power (83188, 712B4)
     u8              unk_1E;
     u8              sortKey;        // the order of "Arrange" (Menu_SortItems)
     u8              unk_20[4];      // copied to a battle unit's abilities (Btl_LoadAccessoryAbilities);
@@ -94,7 +95,8 @@ typedef struct {
 // Item ids the code names (itemNames; invented names, R7): the berries that do not wake a
 // fallen character (33EE8), the items the field allows only on the world map (4A38C's
 // Menu_CanUseItemHere), the two coins of the battle's item sound (712B4), the items of the Auto
-// Battle (858BC's Btl_FindAutoItem, 8B14C), and the 21 Guardian runes
+// Battle (858BC's Btl_FindAutoItem, 8B14C), the battle item window's two special cases (83188),
+// and the 21 Guardian runes
 // "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on, worn in the EQUIP_RUNE slot (a rune index is
 // id - ITEM_FIRST_RUNE; 6C9EC, 858BC, 8B14C)
 #define ITEM_HEAL_BERRY         0x00        // "Heal Berry"
@@ -104,7 +106,10 @@ typedef struct {
 #define ITEM_MEDICINE           0x07        // "Medicine"
 #define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
+#define ITEM_BULLET_CLIP        0x19        // "Bullet Clip": "Supply ARMs' ammo to MAX." (83188's
+                                            // item window opens Rudy's ARM list for it)
 #define ITEM_LUCKY_CARD         0x21        // "Lucky Card"
+#define ITEM_DIST_DIMS          0x47        // "Dist Dims": "Weapon for the right arm." (83188)
 #define ITEM_FIRST_RUNE         0xB5        // "Earth Rune"
 #define ITEM_DEATH_RUNE         0xBC
 #define ITEM_CASTLE_RUNE        0xC4

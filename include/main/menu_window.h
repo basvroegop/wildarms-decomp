@@ -101,6 +101,19 @@ enum {
     MENU_OPTIONS
 };
 
+// The battle ring's other menus (menuIconDesc_t menu of 7EDCC's D_800CA2F4; invented names, R7,
+// after btlCmdCaptions: "Fight", "Unit: Change unit formation.", "Force", "Attack", "Defend",
+// "Run"). Item, Skill, Equip and Auto Battle use the values above; a menu below 50 is also the
+// index of its window in battleMenuWindows
+enum {
+    MENU_UNIT = 9,          // the unit formation window (83188)
+    MENU_FORCE,             // the Force window (858BC)
+    MENU_FIGHT = 50,        // the first ring: on to the second
+    MENU_ATTACK = 60,
+    MENU_DEFEND,
+    MENU_RUN = 99
+};
+
 // A menu window (invented name, R7): a panel with a message dispatcher, a mode and a cursor (used
 // by 472B0, 48D0C, 4A38C, 4E220, 4F968, 515FC, 53710, 7EDCC, 827E4, 83188, 97C70)
 typedef struct menuWindow_s {
