@@ -46,7 +46,7 @@ extern s32  guardianFrame;          // the frame Btl_PartyGuardian last ran the 
 //
 s32  Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id );
 // RULE-EXCEPTION: R25, no parameter list: the definition takes (VECTOR *out, VECTOR *base, s16
-// angle, u8 kind, s32 turn, s32 scale) and narrows angle and kind itself; btl_camera's
+// angle, u8 kind, s32 turn, s32 scale) and narrows angle and kind itself; btl_shot's
 // Btl_ShotNearUnit and Btl_ShotDropDown pass angle as a full int, which only an unprototyped call
 // does
 void Btl_PosAround();

@@ -1,8 +1,8 @@
 // btl_local.h -- the battle subsystem: context, groups, units, commands and the shared battle
 // objects
 //
-// Owner: the battle units together (btl_turn, btl_state, btl_anim, btl_draw, btl_camera, btl_unit,
-// btl_party, btl_monster, btl_spellcmd, btl_enemycmd, btl_menu, btl_partywin, btl_auto,
+// Owner: the battle units together (btl_turn, btl_state, btl_anim, btl_draw, btl_camera, btl_shot,
+// btl_unit, btl_party, btl_monster, btl_spellcmd, btl_enemycmd, btl_menu, btl_partywin, btl_auto,
 // btl_auto_jack, btl_auto_cecilia, btl_uppereffect). The battle context btlCtx and the other
 // objects here are commons whose defining unit is open, so the shared-headers lane keeps this
 // header; each battle unit's own prototypes and data are in its unit header.

@@ -56,7 +56,7 @@ s32 Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
 Btl_PosAround
 
 out = base plus a step on the x/z plane in the direction angle + turn, of length
-Btl_SizeKindShotDist( kind ) / 256 * scale / 4096 (by the unit's size kind): btl_camera puts the
+Btl_SizeKindShotDist( kind ) / 256 * scale / 4096 (by the unit's size kind): btl_shot puts the
 camera's eye around a unit with it (invented name, R7)
 ================
 */

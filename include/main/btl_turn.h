@@ -31,7 +31,8 @@
 // btl_turn.c
 //
 // RULE-EXCEPTION: R25, Btl_AngleTo (the angle from 1 to 0) is defined s16 here but has no
-// declaration: btl_camera uses its result without sign-extending it, as an undeclared (int) call
+// declaration: btl_camera and btl_shot use its result without sign-extending it, as an
+// undeclared (int) call
 s16  Btl_NegAngleTo( s32 z0, s32 x0, s32 z1, s32 x1 );  // minus Btl_AngleTo
 void Btl_SetVSyncMode( s32 mode );     // DrawSync, then vsyncMode = mode
 void Btl_SetTmdTexture( btlTmd_t *tmd, u_short x, u_long y, u_short cx, u_short cy );
@@ -126,7 +127,7 @@ void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from
 void Btl_GetUnitPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->offset
 void Btl_LoadDefaultEffects( void );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads only the unit (arg0), nine callers
-// (game_spell, btl_camera, btl_unit) pass the unit alone and btl_state passes (unit, group); no one
+// (game_spell, btl_shot, btl_unit) pass the unit alone and btl_state passes (unit, group); no one
 // prototype fits
 btlObj_t *Btl_GetUnitObj();
 s32  Btl_GetUnitRadius( btlUnit_t *unit );      // radius << 8

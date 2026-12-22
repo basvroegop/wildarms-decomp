@@ -148,6 +148,8 @@ extern DR_MODE  *btlDrModes[2];     // the DR_MODEs per buffer (Btl_Draw starts 
                                     // one)
 extern s32      btlLinesUsed;       // .sbss common: btlLines records the line sets use (btl_draw,
                                     // btl_camera)
+extern s32      camShotKind;        // .sbss common: the kind of shot Btl_PickCamShot drew
+                                    // (btl_shot; btl_camera's fixed shot sets 17)
 extern s16      btlEncounter;       // .sbss common: the encounter, -1 none (btl_turn, btl_camera)
 extern s16      summonPlace;        // .sbss common btl_main reaches through $gp: indexes
                                     // btl_camera's summonEyes (btl_party sets it)

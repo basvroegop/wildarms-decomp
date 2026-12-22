@@ -63,6 +63,7 @@
 #include "main/btl_anim.h"
 #include "main/btl_draw.h"
 #include "main/btl_camera.h"
+#include "main/btl_shot.h"
 #include "main/btl_unit.h"
 #include "main/btl_party.h"
 #include "main/btl_monster.h"

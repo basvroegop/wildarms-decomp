@@ -66,11 +66,11 @@ extern s32              layerTileStarts[3][2];
 extern s32              layerUpperStarts[3][2];
 extern s32              layerGlowStarts[3][2];
 
-// the layers' primitive pools, per frame buffer and layer, and their flags (also btl_main,
-// btl_camera). guess: [buf][layer][n]. Fld_InitLayerPrims sets them up per layer, but the draws
-// index a layer from its start in the buffer (layerTileStarts, layerGlowStarts, layerUpperStarts;
-// layer 1 starts where layer 0 ends), as [buf][0][start + k]; [2][630] is byte-identical for every
-// user (lane main-11)
+// the layers' primitive pools, per frame buffer and layer, and their flags (also fld_encounter,
+// btl_main, btl_draw). guess: [buf][layer][n]. Fld_InitLayerPrims sets them up per layer, but the
+// draws index a layer from its start in the buffer (layerTileStarts, layerGlowStarts,
+// layerUpperStarts; layer 1 starts where layer 0 ends), as [buf][0][start + k]; [2][630] is
+// byte-identical for every user (lane main-11)
 extern POLY_FT4         layerTilePrims[2][2][315];
 extern u8               layerTileFlags[2][2][315];
 extern POLY_FT4         layerGlowPrims[2][2][315];  // semi-transparent
