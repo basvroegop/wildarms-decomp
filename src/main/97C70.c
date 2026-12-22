@@ -67,8 +67,8 @@ void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part )
                 statTotals[0][i] += Game_GetEquipStat( rec, i, rec->unk_24[j] );
             }
             if ( part == j ) {
-                if ( D_80104E00[idx] ) {
-                    statTotals[1][i] += Game_GetEquipStat( rec, i, D_8010E6C0[idx] );
+                if ( menuListCounts[idx] ) {
+                    statTotals[1][i] += Game_GetEquipStat( rec, i, menuListIds[idx] );
                 }
             } else if ( rec->unk_24[j] >= 0 ) {
                 statTotals[1][i] += Game_GetEquipStat( rec, i, rec->unk_24[j] );
@@ -135,7 +135,7 @@ void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part )
 ================
 Menu_DrawShopBuy
 
-Draws the buy menu: per party member whether entry D_8010E6C0[cursor] fits (D_800D2B50: 1000
+Draws the buy menu: per party member whether entry menuListIds[cursor] fits (D_800D2B50: 1000
 equipped, 0x7FFF cannot use it, 0x7FFE not equipment), the stats before and after it, the list
 or the count to buy, the price and the money.
 ================
@@ -154,7 +154,7 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
     s32 colour;
     gameChar_t *ch;
 
-    i = D_8010E6C0[D_800DD4C8.cursor[0]];
+    i = menuListIds[D_800DD4C8.cursor[0]];
     for ( slot = 0; slot < 3; slot++ ) {
         if ( gameState.party.ids[slot] != -1 ) {
             D_800D2B50[slot] = 0;
@@ -283,8 +283,8 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
     if ( D_800D2B58 == 0 || D_800D2B58 >= 102 ) {
         Menu_SetDrawTarget( ot, &D_800DD4C8.panel );
         for ( i = 0; i < 9; i++ ) {
-            if ( i < D_800D2D5A && D_80104E00[i + D_800DD4C8.top] != 0 ) {
-                id = D_8010E6C0[i + D_800DD4C8.top];
+            if ( i < menuListLen && menuListCounts[i + D_800DD4C8.top] != 0 ) {
+                id = menuListIds[i + D_800DD4C8.top];
                 textSpacing.unk_0 = -7;
                 Menu_Printf( 24, i * 13 + 13, textColour, 0, "%10s", itemNames[id]->name );
                 textSpacing.unk_0 = 8;
@@ -293,7 +293,7 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
         }
     } else {
         Menu_SetDrawTarget( ot, &D_800DD50C );
-        id = D_8010E6C0[D_800DD4C8.cursor[0]];
+        id = menuListIds[D_800DD4C8.cursor[0]];
         textSpacing.unk_0 = -7;
         Menu_Printf( 33, 24, textColour, 0, "%10s", itemNames[id]->name );
         Menu_Printf( 8, 80, 4, 0, D_800195B0[21] );
@@ -301,7 +301,7 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
         Menu_Printf( 80, 92, 4, 0, ":" );
         Menu_Printf( 72, 44, textColour, 0, "%2d", D_800D2B5C );
         Menu_Printf( 32, 64, textColour, 0, "%7ld", D_800D2B5C * itemDefs[id].price );
-        Menu_Printf( 88, 92, 4, 0, "%2d", Game_CountItem( D_8010E6C0[D_800DD4C8.cursor[0]] ) );
+        Menu_Printf( 88, 92, 4, 0, "%2d", Game_CountItem( menuListIds[D_800DD4C8.cursor[0]] ) );
     }
 
     Menu_SetDrawTarget( ot, &D_800DD4F4 );
@@ -312,15 +312,15 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
     if ( D_800D2B58 == 0 || D_800D2B58 >= 102 ) {
         Menu_SetDrawTarget( ot, &D_800DD4C8.panel );
         for ( i = 0; i < 9; i++ ) {
-            if ( i < D_800D2D5A && D_80104E00[i + D_800DD4C8.top] != 0 ) {
-                id = D_8010E6C0[i + D_800DD4C8.top];
+            if ( i < menuListLen && menuListCounts[i + D_800DD4C8.top] != 0 ) {
+                id = menuListIds[i + D_800DD4C8.top];
                 Menu_DrawSprt( 12, i * 13 + 12, 12, 12, id % 20 * 12, id / 20 * 12,
                                itemNames[id]->palette * 16, 499 );
             }
         }
     } else {
         Menu_SetDrawTarget( ot, &D_800DD50C );
-        id = D_8010E6C0[D_800DD4C8.cursor[0]];
+        id = menuListIds[D_800DD4C8.cursor[0]];
         Menu_DrawSprt( 20, 24, 12, 12, id % 20 * 12, id / 20 * 12, itemNames[id]->palette * 16, 499 );
     }
     Menu_SetTPage( 832, 256 );
@@ -489,7 +489,7 @@ void Menu_ShopBuyInput( s32 pad )
         }
         win = &D_800DD4C8;
         prev = win->cursor[0];
-        switch ( Menu_MoveCursor( win, D_800D2D5A, 9, 1, 0 ) ) {
+        switch ( Menu_MoveCursor( win, menuListLen, 9, 1, 0 ) ) {
         case CURSOR_HELP:
             D_800D2B64 = win->cursor[0];
             if ( prev != D_800D2B64 || Menu_IsPanelClosed( &D_800DD524 ) ) {
@@ -497,7 +497,7 @@ void Menu_ShopBuyInput( s32 pad )
             }
             break;
         case CURSOR_PICK:
-            id = D_8010E6C0[win->cursor[0]];
+            id = menuListIds[win->cursor[0]];
             if ( gameState.gella < itemDefs[id].price ) {
                 func_800A9D50( 2 );
                 D_800D2B60 = 90;
@@ -527,7 +527,7 @@ void Menu_ShopBuyInput( s32 pad )
             return;
         }
     } else if ( D_800D2B58 == 1 ) {
-        id = D_8010E6C0[D_800DD4C8.cursor[0]];
+        id = menuListIds[D_800DD4C8.cursor[0]];
         max = 99 - Game_CountItem( id ) - Game_CountEquipped( id );
         afford = gameState.gella / itemDefs[id].price;
         if ( afford < max ) {
@@ -563,7 +563,7 @@ void Menu_ShopBuyInput( s32 pad )
         }
         if ( pad & 0x200000 ) {
             Snd_Play( 1 );
-            id = D_8010E6C0[D_800DD4C8.cursor[0]];
+            id = menuListIds[D_800DD4C8.cursor[0]];
             D_800D2B58 = 2;
             func_800A9D50( 4 );
             gameState.gella -= D_800D2B5C * itemDefs[id].price;
@@ -573,7 +573,7 @@ void Menu_ShopBuyInput( s32 pad )
         }
     } else if ( D_800D2B58 >= 2 && D_800D2B58 < 100 ) {
         if ( ++D_800D2B58 >= 62 ) {
-            id = D_8010E6C0[D_800DD4C8.cursor[0]];
+            id = menuListIds[D_800DD4C8.cursor[0]];
             for ( slot = 0; slot < 5; slot++ ) {
                 if ( ( itemDefs[id].slots >> ( 4 - slot ) ) & 1 ) {
                     break;
@@ -643,7 +643,7 @@ void Menu_ShopBuyInput( s32 pad )
         }
         if ( Menu_IsPanelClosed( &D_800DD53C ) ) {
             if ( D_800D2B6C == 0 ) {
-                id = D_8010E6C0[D_800DD4C8.cursor[0]];
+                id = menuListIds[D_800DD4C8.cursor[0]];
                 for ( i = 0; i < 3; i++ ) {
                     if ( gameState.party.ids[i] != -1 ) {
                         ch = &gameState.chars[gameState.party.ids[i]];
@@ -729,7 +729,7 @@ void Menu_ShopBuyInput( s32 pad )
     }
     if ( D_800D2B64 >= 0 ) {
         if ( redraw ) {
-            Menu_DrawText( itemHelp[D_8010E6C0[D_800D2B64]], 256, 500, 30, 0,
+            Menu_DrawText( itemHelp[menuListIds[D_800D2B64]], 256, 500, 30, 0,
                            textColour | 0x300 );
             D_800D296C.x = 16;
             D_800D296C.y = 168;
@@ -759,15 +759,15 @@ void Menu_DrawShopSell( u_long *ot, s32 arg1 )
     if ( D_800D2B58 == 0 ) {
         Menu_SetDrawTarget( ot, &D_800DD4C8.panel );
         for ( i = 0; i < 14; i++ ) {
-            if ( D_80104E00[i + D_800DD4C8.top] != 0 ) {
-                id = D_8010E6C0[i + D_800DD4C8.top];
+            if ( menuListCounts[i + D_800DD4C8.top] != 0 ) {
+                id = menuListIds[i + D_800DD4C8.top];
                 Menu_DrawSprt( ( ( i % 2 ) << 7 ) | 20, i / 2 * 13 + 12, 12, 12, id % 20 * 12,
                                id / 20 * 12, itemNames[id]->palette * 16, 499 );
             }
         }
     } else {
         Menu_SetDrawTarget( ot, &D_800DD50C );
-        id = D_8010E6C0[D_800DD4C8.cursor[0]];
+        id = menuListIds[D_800DD4C8.cursor[0]];
         Menu_DrawSprt( 12, 24, 12, 12, id % 20 * 12, id / 20 * 12, itemNames[id]->palette * 16,
                        499 );
     }
@@ -776,12 +776,12 @@ void Menu_DrawShopSell( u_long *ot, s32 arg1 )
     if ( D_800D2B58 == 0 ) {
         Menu_SetDrawTarget( ot, &D_800DD4C8.panel );
         for ( i = 0; i < 14; i++ ) {
-            if ( D_80104E00[i + D_800DD4C8.top] != 0 ) {
-                id = D_8010E6C0[i + D_800DD4C8.top];
+            if ( menuListCounts[i + D_800DD4C8.top] != 0 ) {
+                id = menuListIds[i + D_800DD4C8.top];
                 textSpacing.unk_0 = -7;
                 Menu_Printf( ( ( i % 2 ) << 7 ) | 32, i / 2 * 13 + 13, textColour, 0, "%10s",
                              itemNames[id]->name );
-                id = D_80104E00[i + D_800DD4C8.top];
+                id = menuListCounts[i + D_800DD4C8.top];
                 textSpacing.unk_0 = 8;
                 Menu_Printf( ( ( i % 2 ) << 7 ) | 124, i / 2 * 13 + 13, textColour, 0, "%2d",
                              id );
@@ -789,7 +789,7 @@ void Menu_DrawShopSell( u_long *ot, s32 arg1 )
         }
     } else {
         Menu_SetDrawTarget( ot, &D_800DD50C );
-        id = D_8010E6C0[D_800DD4C8.cursor[0]];
+        id = menuListIds[D_800DD4C8.cursor[0]];
         textSpacing.unk_0 = -7;
         Menu_Printf( 25, 24, textColour, 0, "%10s", itemNames[id]->name );
         Menu_Printf( 8, 80, 4, 0, D_800195B0[21] );
@@ -798,7 +798,7 @@ void Menu_DrawShopSell( u_long *ot, s32 arg1 )
         Menu_Printf( 68, 44, textColour, 0, "%2d", D_800D2B5C );
         Menu_Printf( 28, 64, textColour, 0, "%7ld",
                      D_800D2B5C * ( itemDefs[id].price * 3 / 4 ) );
-        Menu_Printf( 84, 92, 4, 0, "%2d", Game_CountItem( D_8010E6C0[D_800DD4C8.cursor[0]] ) );
+        Menu_Printf( 84, 92, 4, 0, "%2d", Game_CountItem( menuListIds[D_800DD4C8.cursor[0]] ) );
     }
 
     Menu_SetDrawTarget( ot, &D_800DD4F4 );
@@ -817,7 +817,7 @@ void Menu_DrawShopSell( u_long *ot, s32 arg1 )
         Menu_SetDrawTarget( ot, &D_800DD4C8.panel );
         Menu_DrawCursor( ( ( ( D_800DD4C8.cursor[0] - D_800DD4C8.top ) % 2 ) << 7 ) | 18,
                          ( D_800DD4C8.cursor[0] - D_800DD4C8.top ) / 2 * 13 + 12, 124, 12, 2 );
-        Menu_DrawScrollMark( D_800DD4C8.cursor[0] * 78 / ( D_800D2D5A - 1 ) + 12 );
+        Menu_DrawScrollMark( D_800DD4C8.cursor[0] * 78 / ( menuListLen - 1 ) + 12 );
     } else {
         Menu_SetDrawTarget( ot, &D_800DD50C );
         Menu_DrawCursor( 10, 24, 107, 12, 1 );
@@ -883,7 +883,7 @@ void func_800AB368( void )
 ================
 Menu_ShopSellInput
 
-Sell menu input. Mode 0 moves the cursor over D_8010E6C0 and picks an entry that has a price,
+Sell menu input. Mode 0 moves the cursor over menuListIds and picks an entry that has a price,
 mode 1 sets the count to sell (D_800D2B5C, 1 to the count owned) and on confirm pays 3/4 of the
 price per entry and takes the entries out of the lists. The description panel D_800DD524 is
 redrawn when the cursor moves.
@@ -910,7 +910,7 @@ void Menu_ShopSellInput( s32 pad )
         }
         win = &D_800DD4C8;
         prev = win->cursor[0];
-        switch ( Menu_MoveCursor( win, D_800D2D5A, 7, 2, 0 ) ) {
+        switch ( Menu_MoveCursor( win, menuListLen, 7, 2, 0 ) ) {
         case CURSOR_HELP:
             D_800D2B64 = win->cursor[0];
             if ( prev != D_800D2B64 || Menu_IsPanelClosed( &D_800DD524 ) ) {
@@ -918,8 +918,8 @@ void Menu_ShopSellInput( s32 pad )
             }
             break;
         case CURSOR_PICK:
-            if ( D_80104E00[win->cursor[0]] != 0 ) {
-                id = D_8010E6C0[win->cursor[0]];
+            if ( menuListCounts[win->cursor[0]] != 0 ) {
+                id = menuListIds[win->cursor[0]];
                 if ( itemDefs[id].price == 0 ) {
                     func_800A9D50( 7 );
                     D_800D2B60 = 90;
@@ -935,7 +935,7 @@ void Menu_ShopSellInput( s32 pad )
             return;
         }
     } else if ( D_800D2B58 == 1 ) {
-        owned = D_80104E00[D_800DD4C8.cursor[0]];
+        owned = menuListCounts[D_800DD4C8.cursor[0]];
         if ( pad & 0x10000 ) {
             if ( --D_800D2B5C <= 0 ) {
                 D_800D2B5C = 1;
@@ -966,7 +966,7 @@ void Menu_ShopSellInput( s32 pad )
         }
         if ( pad & 0x300000 ) {
             Snd_Play( 1 );
-            id = D_8010E6C0[D_800DD4C8.cursor[0]];
+            id = menuListIds[D_800DD4C8.cursor[0]];
             D_800D2B58 = 2;
             func_800A9D50( 4 );
             gameState.gella += D_800D2B5C * ( itemDefs[id].price * 3 / 4 );
@@ -976,7 +976,7 @@ void Menu_ShopSellInput( s32 pad )
             owned = Game_FindItemSlot( id );
             gameState.items[owned] = id;
             gameState.itemCounts[owned] -= D_800D2B5C;
-            D_80104E00[D_800DD4C8.cursor[0]] -= D_800D2B5C;
+            menuListCounts[D_800DD4C8.cursor[0]] -= D_800D2B5C;
         }
     } else if ( ++D_800D2B58 >= 62 ) {
         D_800D2B58 = 0;
@@ -993,8 +993,8 @@ void Menu_ShopSellInput( s32 pad )
     }
     if ( D_800D2B64 >= 0 ) {
         if ( redraw ) {
-            if ( D_80104E00[D_800D2B64] != 0 ) {
-                text = itemHelp[D_8010E6C0[D_800D2B64]];
+            if ( menuListCounts[D_800D2B64] != 0 ) {
+                text = itemHelp[menuListIds[D_800D2B64]];
             } else {
                 text = NULL;
             }
@@ -1079,9 +1079,9 @@ void Menu_DrawArmUpgrade( u_long *ot, s32 arg1 )
 
     Menu_SetDrawTarget( ot, &D_800DD4C8.panel );
     if ( D_800D2B58 != 2 ) {
-        for ( i = 0; i < D_800D2D5A; i++ ) {
-            n = D_8010E6C0[i];
-            id = D_80104E00[i];
+        for ( i = 0; i < menuListLen; i++ ) {
+            n = menuListIds[i];
+            id = menuListCounts[i];
             textSpacing.unk_0 = -7;
             Menu_Printf( 24, i * 16 + 11, textColour, 0, "%10s", armNames[n] + 1 );
             textSpacing.unk_0 = 6;
@@ -1091,13 +1091,13 @@ void Menu_DrawArmUpgrade( u_long *ot, s32 arg1 )
                          Game_GetArmBullets( id ) );
         }
         Menu_SetTPage( 960, 256 );
-        for ( i = 0; i < D_800D2D5A; i++ ) {
+        for ( i = 0; i < menuListLen; i++ ) {
             n = 260;
             id = 2;
             Menu_DrawSprt( 11, i * 16 + 10, 12, 12, n % 20 * 12, n / 20 * 12, id * 16, 499 );
         }
         Menu_SetTPage( 832, 256 );
-        for ( i = 0; i < D_800D2D5A; i++ ) {
+        for ( i = 0; i < menuListLen; i++ ) {
             Menu_DrawSprt( 104, i * 16 + 12, 24, 8, 144, 0, 960, 263 );
             Menu_DrawSprt( 148, i * 16 + 12, 24, 8, 112, 48, 960, 263 );
             Menu_DrawSprt( 192, i * 16 + 12, 32, 8, 144, 48, 960, 263 );
@@ -1161,12 +1161,12 @@ void func_800AC0B8( void )
 {
     s32 i;
 
-    D_800D2D5A = 0;
+    menuListLen = 0;
     for ( i = 0; i < 8; i++ ) {
         if ( gameState.arms[i].id != 0xFF ) {
-            D_8010E6C0[D_800D2D5A] = gameState.arms[i].id;
-            D_80104E00[D_800D2D5A] = i;
-            D_800D2D5A++;
+            menuListIds[menuListLen] = gameState.arms[i].id;
+            menuListCounts[menuListLen] = i;
+            menuListLen++;
         }
     }
     D_800D2954.x = 24;
@@ -1238,9 +1238,9 @@ void Menu_ArmUpgradeInput( s32 pad )
         }
         win = &D_800DD4C8;
         n = win->cursor[0];
-        switch ( Menu_MoveCursor( win, D_800D2D5A, 8, 1, 0 ) ) {
+        switch ( Menu_MoveCursor( win, menuListLen, 8, 1, 0 ) ) {
         case CURSOR_HELP:
-            D_800D2B64 = D_8010E6C0[win->cursor[0]];
+            D_800D2B64 = menuListIds[win->cursor[0]];
             if ( n != win->cursor[0] || Menu_IsPanelClosed( &D_800DD524 ) ) {
                 redraw = 1;
             }
@@ -1282,8 +1282,8 @@ void Menu_ArmUpgradeInput( s32 pad )
             }
         }
         if ( pad & 0x200000 ) {
-            n = D_80104E00[D_800DD4C8.cursor[0]];
-            id = D_8010E6C0[D_800DD4C8.cursor[0]];
+            n = menuListCounts[D_800DD4C8.cursor[0]];
+            id = menuListIds[D_800DD4C8.cursor[0]];
             if ( gameState.arms[n].levels[D_800D2B5C] >= 7 ) {
                 Snd_Play( 3 );
                 D_800D2B60 = 90;
@@ -1318,8 +1318,8 @@ void Menu_ArmUpgradeInput( s32 pad )
             }
         }
         if ( pad & 0x200000 ) {
-            id = D_8010E6C0[D_800DD4C8.cursor[0]];
-            n = D_80104E00[D_800DD4C8.cursor[0]];
+            id = menuListIds[D_800DD4C8.cursor[0]];
+            n = menuListCounts[D_800DD4C8.cursor[0]];
             if ( D_800D2B6C == 1 ) {
                 Snd_Play( 1 );
                 D_800D2B58 = 1;
@@ -1505,8 +1505,8 @@ void func_800AD114( u_long *ot, s32 arg1 )
     Menu_SetDrawTarget( ot, &D_800DD4C8.panel );
     for ( i = 0; i < 18; i++ ) {
         row = i + D_800DD4C8.top;
-        if ( row < D_800D2D5A ) {
-            n = D_8010E6C0[row];
+        if ( row < menuListLen ) {
+            n = menuListIds[row];
             if ( n != 0xFF ) {
                 textSpacing.unk_0 = -7;
                 Menu_Printf( i % 2 * 104 + 24, i / 2 * 12 + 11, textColour, 0, "%10s",
@@ -1518,8 +1518,8 @@ void func_800AD114( u_long *ot, s32 arg1 )
 
     for ( i = 0; i < 18; i++ ) {
         row = i + D_800DD4C8.top;
-        if ( row < D_800D2D5A ) {
-            id = D_8010E6C0[row];
+        if ( row < menuListLen ) {
+            id = menuListIds[row];
             if ( id != 0xFF ) {
                 if ( id / 16 & 1 ) {
                     n = 263;
@@ -1537,12 +1537,12 @@ void func_800AD114( u_long *ot, s32 arg1 )
 
     Menu_DrawCursor( ( D_800DD4C8.cursor[0] - D_800DD4C8.top ) % 2 * 104 + 10,
                      ( D_800DD4C8.cursor[0] - D_800DD4C8.top ) / 2 * 12 + 10, 96, 12, 2 );
-    Menu_DrawScrollMark( D_800DD4C8.cursor[0] * 96 / ( D_800D2D5A - 1 ) + 10 );
+    Menu_DrawScrollMark( D_800DD4C8.cursor[0] * 96 / ( menuListLen - 1 ) + 10 );
     Menu_DrawPanel( &D_800DD4C8.panel, ot, arg1, 0 );
 
     Menu_SetDrawTarget( ot - 1, &D_800DD554 );
     if ( D_800D2B64 >= 0 ) {
-        if ( D_8010E6C0[D_800D2B64] != 0xFF ) {
+        if ( menuListIds[D_800D2B64] != 0xFF ) {
             Menu_DrawSprt( 10, 10, 240, 12, 0, 244, 960, 271 );
             Menu_SetTPage( 256, 500 );
         }
@@ -1831,7 +1831,7 @@ void func_800ADA68( s32 pad )
 ================
 func_800ADF9C
 
-Item list input: moves the cursor over D_8010E6C0, picks the entry under it (mode 5) or backs out
+Item list input: moves the cursor over menuListIds, picks the entry under it (mode 5) or backs out
 (mode 0, text 7), and redraws the description panel D_800DD554 when the cursor moves.
 ================
 */
@@ -1847,7 +1847,7 @@ void func_800ADF9C( s32 pad )
     redraw = 0;
     n = win->cursor[0];
     D_800D2B64 = -1;
-    switch ( Menu_MoveCursor( win, D_800D2D5A, 9, 2, 0 ) ) {
+    switch ( Menu_MoveCursor( win, menuListLen, 9, 2, 0 ) ) {
     case CURSOR_HELP:
         D_800D2B64 = win->cursor[0];
         if ( n != D_800D2B64 || Menu_IsPanelClosed( &D_800DD554 ) ) {
@@ -1855,7 +1855,7 @@ void func_800ADF9C( s32 pad )
         }
         break;
     case CURSOR_PICK:
-        n = D_8010E6C0[win->cursor[0]];
+        n = menuListIds[win->cursor[0]];
         if ( n != 0xFF ) {
             D_800D2B58 = 5;
             D_8010DFB8.unk_0[0].str = spellNames[n] + 1;
@@ -1870,7 +1870,7 @@ void func_800ADF9C( s32 pad )
 
     if ( D_800D2B64 >= 0 ) {
         if ( redraw ) {
-            item = D_8010E6C0[D_800D2B64];
+            item = menuListIds[D_800D2B64];
             if ( item != 0xFF ) {
                 Menu_DrawText( spellHelp[item], 256, 500, 30, 0, textColour | 0x300 );
             }
@@ -1941,11 +1941,11 @@ void func_800AE180( s32 pad )
                     break;
                 case 1:
                 case 2:
-                    D_800D2D5A = 0;
+                    menuListLen = 0;
                     for ( i = 0; i < 64; i++ ) {
-                        D_8010E6C0[D_800D2D5A] = gameState.spells[i];
-                        D_80104E00[D_800D2D5A] = i;
-                        D_800D2D5A++;
+                        menuListIds[menuListLen] = gameState.spells[i];
+                        menuListCounts[menuListLen] = i;
+                        menuListLen++;
                         if ( gameState.spells[i] != 0xFF ) {
                             found++;
                         }

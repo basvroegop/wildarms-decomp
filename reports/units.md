@@ -479,6 +479,9 @@ table of six handlers and a dispatcher; `mainMenuWindows` gives the numbers (`MA
 | 472B0 | the main menu | 800585CC-8005992C | `Menu_ClearState`, `Menu_InitMainMenu`, `Menu_UseItem`, `Menu_CastSpell`, `Menu_IsPlayerFree`, `Menu_RunMainMenu` | .data `mainMenuWindows`; commons `mainMenuRing`, `menuSound` |
 | 48D0C | the party menu | 8005992C-8005A164 | `Menu_ListPartyChars`, `Menu_RunPartyMenu` (the leader, and each character's tools) | .data 800C892C (`partyMenuOffsets`); commons `partyMenuChars`, `partyMenuRing`/`partyMenuRequest` |
 | 48D0C | the party window (0) | 8005A164-8005AFAC | `Menu_PartyWin*`, `Menu_PartyWindow` | .data `partyWinRects`, `partyWinHandlers`; .bss `partyWinPanels` |
+| 4A38C | the Item window (1) | 8005AFAC-8005BBC8 | `Menu_CanUseItemHere`, `Menu_GetItemBright`, `Menu_ItemWin*`, `Menu_ItemWindow` | .data `itemWinHandlers`; common `itemWinEntries` |
+| 4A38C | the item menu (2): "Use/Trade", "Arrange" | 8005BBC8-8005BF58 | `Menu_ItemMenuWin*`, `Menu_ItemMenuWindow` | .data `itemMenuWinHandlers` |
+| 4A38C | the Skill window (3) | 8005BF58-8005D5F8 | `Menu_CanCastSpellHere`, `func_8005C054` (empty), `Menu_GetSkillWinChar`, `Menu_GetSkillBright`, `Menu_SkillWin*` (`Menu_SkillWinUpdate` asm), `Menu_SkillWindow` | .data `skillWinRects`, `skillWinHandlers`; .bss `skillWinPanels`; commons `skillWinEntries`, `skillHelpShown` |
 | 515FC | the Tools windows (9-11) | 8006210C-80062804 | `Menu_ToolsWin*`, `Menu_ToolsWindow` (`toolNames`, `toolHelp`) | .data `toolsWinHandlers` |
 
 ## 6. Config and source layout
@@ -607,7 +610,7 @@ built from the same source). What differs is outside them:
 boot's `8F70` and opening's `3B9C` end with the same four functions (func_800227EC-func_80022920, the system
 start-up and shut-down) and the same last .data word, `0xBFC00000` (`D_800C7650`, the BIOS reset that
 func_80022920 jumps to). Their first .data table (0x94 bytes) has the same layout, but its pointers differ
-(main's `D_800C75FC` points at three game tables, boot's at one .sbss word three times, opening's at two),
+(main's `skillNameTables` points at three game tables, boot's at one .sbss word three times, opening's at two),
 and so do the next 0x10 bytes (`D_800C7640`). Decision G3 (AGENTS.md): the four functions and the word are
 one file, `11BCC.c`, linked after each program's own first file; the tables stay in `10770`/`8F70`/`3B9C`.
 - **-G0.** The word sits in .data in all three programs and func_80022920 reaches it with `lui`/`lw`; at
@@ -627,8 +630,8 @@ one string are in two files. The .sdata of the old `48D0C` holds four sets, in l
 | .sdata | strings | user |
 |---|---|---|
 | 800D267C-800D2698 | "%8s" "%2d" "%4d/%4d" "%3d" "%7ld" | Menu_PartyWinDraw (window partyWinHandlers) |
-| 800D2698 | "%2d" | func_8005B5F8 (window D_800C8960) |
-| 800D269C-800D26B8 | "%10s" "%3d" "%2d%%" "%3d/%d" | func_8005CBB8 (window D_800C89A0) |
+| 800D2698 | "%2d" | Menu_ItemWinDraw (window itemWinHandlers) |
+| 800D269C-800D26B8 | "%10s" "%3d" "%2d%%" "%3d/%d" | Menu_SkillWinDraw (window skillWinHandlers) |
 | 800D26B8-800D26D4 | "%8s" "%2d" "%4d/%4d" "%3d" "%2d%%" | func_8005E17C (window D_800C89F0) |
 | 800D26D4-800D26F4 | "%2d" "%4d/%4d" "%3d" "%2d%%" "%7ld" | func_8005F278 (window D_800C8AA0) |
 
@@ -642,7 +645,7 @@ update, draw] [its rect list and handler table] [its dispatcher], and every hand
 its own window's handlers. None of the needed cuts can fall inside a window without splitting a table
 from the handlers it lists or from the dispatcher that reads it, so each cut falls between two windows:
 - **`4A38C` at 0x8005AFAC**: after `48D0C`'s table partyWinHandlers and dispatcher func_8005AF50.
-  func_8005AFAC is called only by func_8005B0E0 and func_8005B55C (window D_800C8960), so it opens the
+  func_8005AFAC is called only by Menu_ItemWinUpdate and Menu_GetItemBright (window itemWinHandlers), so it opens the
   new file; at 0x8005B028 it would be a helper of the other file. Medium.
 - **`4E220` at 0x8005EE40**: the only window boundary between func_8005E17C and func_8005F278. High.
 - **`83188` at 0x80093DA8**: the only window boundary between func_80093834 and func_800942A8. High.
@@ -652,11 +655,11 @@ from the handlers it lists or from the dispatcher that reads it, so each cut fal
 
 The rodata (jump tables, all 0x20 bytes and 8-aligned), the .data (rects and tables, multiples of 8),
 the gp/absolute accesses (no conflicts) and the bss give no further cuts and no contradiction. The .bss
-panels follow the files: partyWinPanels (`48D0C`), D_800DC908/938/968 (`4A38C`), D_800DC998 (`4E220`), and
+panels follow the files: partyWinPanels (`48D0C`), skillWinPanels/938/968 (`4A38C`), D_800DC998 (`4E220`), and
 all of the old `827E4`'s .sbss/.bss is `83188`'s (`827E4`'s window uses the empty list at 0x800D2B08, a
 zero-length object that ends up at the next file's first .sbss variable).
 
-**Not cut (two-way): CBB8 | E17C.** func_8005CBB8 (window D_800C89A0) and func_8005E17C (window
+**Not cut (two-way): CBB8 | E17C.** Menu_SkillWinDraw (window skillWinHandlers) and func_8005E17C (window
 D_800C89F0) share "%3d" and "%2d%%", so they are two files, but the window between them (D_800C89C8:
 func_8005D5F8..func_8005DDB0, mode 300, no strings, no file-local data or calls with either side;
 its helper func_8005D9F4 is also called from `4E220`'s func_8005FE24) fits either. Both stay in
@@ -668,10 +671,10 @@ depend on it. The cut must be placed before the second of them becomes C: at 0x8
   8-aligned. No fill at either cut.
 - .data: rect lists and tables are multiples of 8, so there is no fill at 0x800C89B8 or at
   0x800C89E0.
-- .bss: the window panels D_800DC908/938/968 follow the windows in order, with no gap.
+- .bss: the window panels skillWinPanels/938/968 follow the windows in order, with no gap.
 - .sdata: the window has no literals.
 - $gp/absolute access: D_800D2E68 goes through $gp in all three windows, and D_800D2554,
-  D_800D2558, D_800D2C58, menuSound and D_800D2D5A are absolute in all three. That is
+  D_800D2558, D_800D2C58, menuSound and menuListLen are absolute in all three. That is
   consistent with either cut.
 - JP: the windows' code differs too much to find there (no masked-opcode hits).
 - A semantic lean only, not byte evidence: the window between them (id 4 in 472B0's D_800C8868)
@@ -682,7 +685,7 @@ depend on it. The cut must be placed before the second of them becomes C: at 0x8
 Both variants pass the US gate (165 OK), the [match] rules and `make drafts`, and with either
 one func_8005E17C matches. The choice is left to the user.
 
-**Not cut (no evidence):** the windows without strings (D_800C8978 after func_8005B5F8's window;
+**Not cut (no evidence):** the windows without strings (itemMenuWinHandlers after Menu_ItemWinDraw's window;
 D_800C8AB8 and D_800C8AD0 after func_8005F278's; the 827E4 windows D_800CA4C0, D_800CA4D8, D_800CA500)
 may be files of their own (AGENTS.md: probably one file per window), but nothing in the binary shows it.
 The .sbss word D_800D29E0 stays in `48D0C`'s subsegment; its only user is `546B4` (through $gp), so it

@@ -1219,23 +1219,23 @@ s32 Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         }
         for ( j = 0; j < 16; j++ ) {
             if ( gameState.items[i] == pickpocketItems[j] ) {
-                D_8010E6C0[n++] = i;
+                menuListIds[n++] = i;
             }
         }
     }
     if ( n != 0 && unit->unk_10C == 0 ) {
         i = rand() % n;
-        unit->unk_10B = gameState.items[D_8010E6C0[i]];
+        unit->unk_10B = gameState.items[menuListIds[i]];
         unit->unk_10C = 100;
-        gameState.itemCounts[D_8010E6C0[i]]--;
+        gameState.itemCounts[menuListIds[i]]--;
         msg = 0x41;
     } else {
         msg = 0x3F;
     }
     // BUG: with nothing stolen i is still 256, past the slots: the message
-    // names whatever entry D_8010E6C0[256] holds (message 0x3F presumably does not show it)
+    // names whatever entry menuListIds[256] holds (message 0x3F presumably does not show it)
     // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-    Btl_ShowMessage( msg, 0, gameState.items[D_8010E6C0[i]], 0, 0, 0 );
+    Btl_ShowMessage( msg, 0, gameState.items[menuListIds[i]], 0, 0, 0 );
     return Btl_SkillHit( unit, id, group, slot );
 }
 

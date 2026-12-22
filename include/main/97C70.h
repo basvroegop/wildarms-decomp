@@ -68,7 +68,7 @@ void Menu_ShopSellInput( s32 pad );
 // RULE-EXCEPTION: R25, Game_GetArmAttack and Game_GetArmHit (s16 here) have no declaration: 858BC's
 // Btl_ListAutoArms and 8CCB8's Btl_RollArmShot use their results without sign-extending them, as
 // undeclared (int) calls
-// 4A38C calls it without this prototype: its func_8005CBB8 stores the result unextended
+// 4A38C calls it without this prototype: its Menu_SkillWinDraw stores the result unextended
 #ifndef FUNC_800AB9D0_UNPROTOTYPED
 s16  Game_GetArmBullets( s32 i );
 #endif

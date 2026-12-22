@@ -323,7 +323,7 @@ cursors
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail leaves the slot of
-// the mode test's beq empty because $v0 is live at the exit; decision A, as func_8005B5F8)
+// the mode test's beq empty because $v0 is live at the exit; decision A, as Menu_ItemWinDraw)
 s32 Menu_PartyWinDraw( menuWindow_t *win, u_long *ot )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.

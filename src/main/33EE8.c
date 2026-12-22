@@ -548,19 +548,19 @@ s32 Fld_FindActorAt( fldBody_t *body )
 
 /* ===== Menus: the item windows' list and the text colours ===== */
 
-/* The list the item, skill and equipment windows show (D_8010E6C0 with its counts D_80104E00),
+/* The list the item, skill and equipment windows show (menuListIds with its counts menuListCounts),
    filled from the character's ARMs, Fast Draws or spells or from the item list */
 
 /*
 ================
 func_800458BC
 
-Sets the list length D_800D2D5A to 6 (slot is not read)
+Sets the list length menuListLen to 6 (slot is not read)
 ================
 */
 void func_800458BC( s32 slot )
 {
-    D_800D2D5A = 6;
+    menuListLen = 6;
 }
 
 /*
@@ -588,44 +588,44 @@ entries (counts from spellDefs), then 0xFF up to 64; moves win's cursor and firs
 into it. R36: an implicit-int definition that falls off its end (no return value)
 ================
 */
-// RULE-EXCEPTION: R25, an int with no return value: 4A38C's func_8005C130 schedules its
-// func_8005C05C call and the scale stores only as GCC does when a later callee returns a value
-// (exact in US and EU only then). guess: this callee (decision T); func_8005C054 or
+// RULE-EXCEPTION: R25, an int with no return value: 4A38C's Menu_SkillWinOpen schedules its
+// Menu_GetSkillWinChar call and the scale stores only as GCC does when a later callee returns a
+// value (exact in US and EU only then). guess: this callee (decision T); func_8005C054 or
 // Menu_OpenWindow as s32 gives the same bytes everywhere. Chosen because it builds the list and
-// its count D_800D2D5A, which its callers read, the most likely of the three to have returned one
+// its count menuListLen, which its callers read, the most likely of the three to have returned one
 s32 Menu_FillSkillList( menuWindow_t *win, s32 slot )
 {
     s32 i;
 
-    D_800D2D5A = 0;
+    menuListLen = 0;
     switch ( gameState.party.ids[slot] ) {
     case CHAR_RUDY:
         for ( i = 0; i < 8; i++ ) {
-            D_8010E6C0[i] = gameState.arms[i].id;
-            D_80104E00[i] = gameState.arms[i].bullets;
-            D_800D2D5A++;
+            menuListIds[i] = gameState.arms[i].id;
+            menuListCounts[i] = gameState.arms[i].bullets;
+            menuListLen++;
         }
         break;
     case CHAR_JACK:
         for ( i = 0; i < 16; i++ ) {
-            D_8010E6C0[i] = gameState.fastDraws[i].id;
-            D_80104E00[i] = gameState.fastDraws[i].cost;
-            D_800D2D5A++;
+            menuListIds[i] = gameState.fastDraws[i].id;
+            menuListCounts[i] = gameState.fastDraws[i].cost;
+            menuListLen++;
         }
         break;
     case CHAR_CECILIA:
         for ( i = 0; i < 64; i++ ) {
-            D_8010E6C0[i] = gameState.spells[i];
-            D_80104E00[i] = spellDefs[gameState.spells[i]].cost;
-            D_800D2D5A++;
+            menuListIds[i] = gameState.spells[i];
+            menuListCounts[i] = spellDefs[gameState.spells[i]].cost;
+            menuListLen++;
         }
         break;
     }
     // BUG: i is not set for any other character id
     for ( ; i < 64; i++ ) {
-        D_8010E6C0[i] = 0xFF;
+        menuListIds[i] = 0xFF;
     }
-    while ( D_800D2D5A <= win->cursor[0] ) {
+    while ( menuListLen <= win->cursor[0] ) {
         win->cursor[0]--;
         if ( win->top != 0 ) {
             win->top--;
@@ -645,11 +645,11 @@ void Menu_FillItemList( menuWindow_t *win )
 {
     s32 i;
 
-    D_800D2D5A = 0;
+    menuListLen = 0;
     for ( i = 0; i < 0x100; i++ ) {
-        D_8010E6C0[i] = gameState.items[i];
-        D_80104E00[i] = gameState.itemCounts[i];
-        D_800D2D5A++;
+        menuListIds[i] = gameState.items[i];
+        menuListCounts[i] = gameState.itemCounts[i];
+        menuListLen++;
     }
 }
 
@@ -666,21 +666,21 @@ void Menu_FillEquipList( menuWindow_t *win, s32 ch, s32 slot )
 {
     s32 i;
 
-    D_800D2D5A = 0;
+    menuListLen = 0;
     for ( i = 0; i < 0x100; i++ ) {
         if ( gameState.itemCounts[i] != 0 && Game_CanEquip( ch, slot, i ) ) {
-            D_8010E6C0[D_800D2D5A] = i;
-            D_80104E00[D_800D2D5A] = gameState.itemCounts[i];
-            D_800D2D5A++;
+            menuListIds[menuListLen] = i;
+            menuListCounts[menuListLen] = gameState.itemCounts[i];
+            menuListLen++;
         }
     }
-    for ( i = D_800D2D5A; i < 0x100; i++ ) {
-        D_80104E00[i] = 0;
+    for ( i = menuListLen; i < 0x100; i++ ) {
+        menuListCounts[i] = 0;
     }
-    if ( D_800D2D5A < 0x100 ) {
-        D_800D2D5A++;
+    if ( menuListLen < 0x100 ) {
+        menuListLen++;
     }
-    while ( D_800D2D5A <= win->cursor[0] ) {
+    while ( menuListLen <= win->cursor[0] ) {
         win->cursor[0]--;
         if ( win->top != 0 ) {
             win->top--;
@@ -700,12 +700,12 @@ void Menu_FillHeldItems( void )
 {
     s32 i;
 
-    D_800D2D5A = 0;
+    menuListLen = 0;
     for ( i = 0; i < 0x100; i++ ) {
         if ( gameState.itemCounts[i] != 0 ) {
-            D_8010E6C0[D_800D2D5A] = gameState.items[i];
-            D_80104E00[D_800D2D5A] = gameState.itemCounts[i];
-            D_800D2D5A++;
+            menuListIds[menuListLen] = gameState.items[i];
+            menuListCounts[menuListLen] = gameState.itemCounts[i];
+            menuListLen++;
         }
     }
 }
@@ -722,13 +722,13 @@ void Menu_StoreItemList( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_800D2D5A; i++ ) {
-        gameState.items[i] = D_8010E6C0[i];
-        gameState.itemCounts[i] = D_80104E00[i];
+    for ( i = 0; i < menuListLen; i++ ) {
+        gameState.items[i] = menuListIds[i];
+        gameState.itemCounts[i] = menuListCounts[i];
     }
-    for ( i = D_800D2D5A; i < 0x100; i++ ) {
+    for ( i = menuListLen; i < 0x100; i++ ) {
         gameState.itemCounts[i] = 0;
-        D_80104E00[i] = 0;
+        menuListCounts[i] = 0;
     }
 }
 
@@ -748,17 +748,17 @@ void Menu_SortItems( void )
     s32 n;
     s32 m;
 
-    for ( i = 0; i < D_800D2D5A - 1; i++ ) {
-        for ( j = i + 1; j < D_800D2D5A; j++ ) {
-            a = D_8010E6C0[i];
-            b = D_8010E6C0[j];
+    for ( i = 0; i < menuListLen - 1; i++ ) {
+        for ( j = i + 1; j < menuListLen; j++ ) {
+            a = menuListIds[i];
+            b = menuListIds[j];
             if ( itemDefs[a].sortKey > itemDefs[b].sortKey ) {
-                D_8010E6C0[i] = b;
-                D_8010E6C0[j] = a;
-                n = D_80104E00[i];
-                m = D_80104E00[j];
-                D_80104E00[i] = m;
-                D_80104E00[j] = n;
+                menuListIds[i] = b;
+                menuListIds[j] = a;
+                n = menuListCounts[i];
+                m = menuListCounts[j];
+                menuListCounts[i] = m;
+                menuListCounts[j] = n;
             }
         }
     }
@@ -993,9 +993,9 @@ void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list )
                 statTotals[0][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
             }
             if ( slot == j ) {
-                if ( D_80104E00[list] ) {
+                if ( menuListCounts[list] ) {
                     statTotals[1][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i,
-                                                       gameState.items[D_8010E6C0[list]] );
+                                                       gameState.items[menuListIds[list]] );
                 }
             } else if ( ch->equip[j] >= 0 ) {
                 statTotals[1][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
@@ -5385,7 +5385,7 @@ Fld_ScrOpenMenu
 
 Script command: opens menu kind (the signed byte after it; when it is negative, partyMenuRequest is
 set instead, for the party menu). Kinds 8 and 9 take a byte, 2 a byte and a script variable, 3 an
-entry list ended by 0xFF (into D_8010E6C0, one each). Kinds 1 and 9 go to Menu_EnterOverlayScreen,
+entry list ended by 0xFF (into menuListIds, one each). Kinds 1 and 9 go to Menu_EnterOverlayScreen,
 the others to Menu_EnterScreen
 ================
 */
@@ -5422,13 +5422,13 @@ s32 Fld_ScrOpenMenu( void )
         b = D_8010DFB8.unk_0[*fldMap.script++].n;
         break;
     case 3:
-        D_800D2D5A = 0;
+        menuListLen = 0;
         for ( i = 0; ( id = *fldMap.script++ ) != 0xFF; i++ ) {
-            D_8010E6C0[i] = id;
-            D_80104E00[i] = 1;
-            D_800D2D5A++;
+            menuListIds[i] = id;
+            menuListCounts[i] = 1;
+            menuListLen++;
         }
-        D_80104E00[i] = 0;
+        menuListCounts[i] = 0;
         break;
     }
     if ( D_800D2E5C == 1 || D_800D2E5C == 9 ) {

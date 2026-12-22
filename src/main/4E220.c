@@ -313,7 +313,7 @@ s32 func_8005FB30( menuWindow_t *win )
     changed = 0;
     result = 0;
     prev = win->cursor[0];
-    switch ( Menu_MoveCursor( win, D_800D2D5A, 6, 1, 0 ) ) {
+    switch ( Menu_MoveCursor( win, menuListLen, 6, 1, 0 ) ) {
     case CURSOR_HELP:
         cursor = win->cursor[0];
         if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {

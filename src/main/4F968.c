@@ -3,7 +3,7 @@
 #include "common.h"
 #include "main/main.h"
 
-// pages 9 and 10 build their row list from this slot of D_8010E6C0/D_80104E00 on
+// pages 9 and 10 build their row list from this slot of menuListIds/menuListCounts on
 #define PAGE_LIST_FIRST 64
 
 u8 D_800D26F4 = 0;
@@ -176,8 +176,8 @@ void Menu_OptionPageOpen( menuWindow_t *win )
             for ( i = 0; i < 15; i++ ) {
                 if ( ( Game_TestFlag( i + 460 ) || ( sysFlags & 0x22 ) )
                      && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
-                    D_8010E6C0[PAGE_LIST_FIRST + count] = D_800186CC[i].unk_0;
-                    D_80104E00[PAGE_LIST_FIRST + count] = i + 1;
+                    menuListIds[PAGE_LIST_FIRST + count] = D_800186CC[i].unk_0;
+                    menuListCounts[PAGE_LIST_FIRST + count] = i + 1;
                     count++;
                 }
             }
@@ -188,15 +188,15 @@ void Menu_OptionPageOpen( menuWindow_t *win )
             win->panel.rect.w = 176;
             win->panel.rect.h = 176;
             for ( i = 0; i < 128; i++ ) {
-                D_8010E6C0[PAGE_LIST_FIRST + count] = i;
-                D_80104E00[PAGE_LIST_FIRST + count] = i + 1;
+                menuListIds[PAGE_LIST_FIRST + count] = i;
+                menuListCounts[PAGE_LIST_FIRST + count] = i + 1;
                 for ( j = 0; D_8001879E[j] != 0xFF; j++ ) {
                     if ( D_8001879E[j] == i ) {
-                        D_80104E00[PAGE_LIST_FIRST + count] = 0;
+                        menuListCounts[PAGE_LIST_FIRST + count] = 0;
                         break;
                     }
                 }
-                if ( D_80104E00[PAGE_LIST_FIRST + count] ) {
+                if ( menuListCounts[PAGE_LIST_FIRST + count] ) {
                     if ( gameState.map == i ) {
                         win->cursor[0] = count;
                     }
@@ -214,7 +214,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
                 Menu_DrawText( D_800D2718, 320, ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
                                textColour | 0x300 );
             } else {
-                Menu_DrawText( placeNames[D_8010E6C0[PAGE_LIST_FIRST + i + win->top]], 320,
+                Menu_DrawText( placeNames[menuListIds[PAGE_LIST_FIRST + i + win->top]], 320,
                                ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
                                textColour | 0x300 );
             }
@@ -325,7 +325,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
             case 9:
             case 10:
                 if ( D_800D270C > 0 ) {
-                    n = D_80104E00[PAGE_LIST_FIRST + win->cursor[0]];
+                    n = menuListCounts[PAGE_LIST_FIRST + win->cursor[0]];
                     if ( n != 0 ) {
                         i = -n;
                         if ( win->mode == 9 ) {
@@ -346,12 +346,12 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
             break;
         case CURSOR_SCROLL:
             if ( win->mode == 9 || win->mode == 10 ) {
-                if ( D_80104E00[PAGE_LIST_FIRST + win->cursor[0]] != 0 ) {
+                if ( menuListCounts[PAGE_LIST_FIRST + win->cursor[0]] != 0 ) {
                     color = textColour;
                 } else {
                     color = D_800D255C;
                 }
-                Menu_DrawText( placeNames[D_8010E6C0[PAGE_LIST_FIRST + win->cursor[0]]], 320,
+                Menu_DrawText( placeNames[menuListIds[PAGE_LIST_FIRST + win->cursor[0]]], 320,
                                win->cursor[0] % D_800D2710 * 16 + 288, 17, 0, color | 0x300 );
             }
             break;
@@ -362,7 +362,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                     Menu_DrawText( D_800D2718, 320, ( i + win->top ) % D_800D2710 * 16 + 288, 17,
                                    0, textColour | 0x300 );
                 } else {
-                    Menu_DrawText( placeNames[D_8010E6C0[PAGE_LIST_FIRST + i + win->top]], 320,
+                    Menu_DrawText( placeNames[menuListIds[PAGE_LIST_FIRST + i + win->top]], 320,
                                    ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
                                    textColour | 0x300 );
                 }
@@ -489,7 +489,7 @@ time on page 3, the offsets and positions on page 5, the 9/10 lists) and the cur
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail leaves the jump
-// table's delay slot empty because $v0 is live at the exit; decision A, as func_8005B5F8)
+// table's delay slot empty because $v0 is live at the exit; decision A, as Menu_ItemWinDraw)
 s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
 {
     s32 x;
@@ -631,7 +631,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
                 if ( i >= D_800D270C ) {
                     break;
                 }
-                if ( D_80104E00[PAGE_LIST_FIRST + i + win->top] != 0 ) {
+                if ( menuListCounts[PAGE_LIST_FIRST + i + win->top] != 0 ) {
                     color = textColour;
                 } else {
                     color = D_800D255C;
@@ -642,8 +642,8 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
                 } else {
                     Menu_Printf(
                         x, y + i * 16, color, 0, "%s%02d",
-                        func_80060588( D_80104E00[PAGE_LIST_FIRST + i + win->top] - 1 ),
-                        func_800605D8( D_80104E00[PAGE_LIST_FIRST + i + win->top] - 1 ) );
+                        func_80060588( menuListCounts[PAGE_LIST_FIRST + i + win->top] - 1 ),
+                        func_800605D8( menuListCounts[PAGE_LIST_FIRST + i + win->top] - 1 ) );
                     Menu_SetTPage( 960, 256 );
                     Menu_DrawSprt( x + 28, y + i * 16, 132, 12, 0,
                                    ( i + win->top ) % D_800D2710 * 16 + 32, 960, 271 );

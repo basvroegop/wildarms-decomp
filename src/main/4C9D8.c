@@ -39,7 +39,7 @@ void func_8005D630( menuWindow_t *win )
 func_8005D658
 
 Window handler 3 (update): the five equipment slots of the current character; entry 5 fills the
-slots other than 1 and 4 from D_8010E6C0, left/right step through the party
+slots other than 1 and 4 from menuListIds, left/right step through the party
 
 Its stack frame has bytes no instruction touches: GCC 2.7.2 gives a stack slot to every pseudo
 that combine leaves dead (a folded slt or sign extension, or the address of a member of
@@ -81,10 +81,10 @@ s32 func_8005D658( menuWindow_t *win )
                         if ( slot != 1 && slot != 4 ) {
                             Menu_FillEquipList( win, gameState.party.ids[menuState->slot], slot );
                             Menu_SortItems();
-                            while ( D_800D2D5A != 0 ) {
-                                D_800D2D5A--;
-                                if ( D_80104E00[D_800D2D5A] != 0 ) {
-                                    id = D_8010E6C0[D_800D2D5A];
+                            while ( menuListLen != 0 ) {
+                                menuListLen--;
+                                if ( menuListCounts[menuListLen] != 0 ) {
+                                    id = menuListIds[menuListLen];
                                     if ( ch->equip[slot] < gameState.items[id] ) {
                                         Game_Equip( ch, slot, id );
                                     }
@@ -250,7 +250,7 @@ void func_8005DE0C( menuWindow_t *win )
     win->top = 0;
     Menu_OpenWindow( win, D_800DC968, 2 );
     Menu_FillEquipList( win, gameState.party.ids[menuState->slot], menuState->equipSlot );
-    D_800D2F88 = 14;
+    menuListShown = 14;
 }
 
 /*
@@ -269,7 +269,7 @@ void func_8005DE80( menuWindow_t *win )
 ================
 func_8005DEA8
 
-Window handler 3 (update): picks an entry of D_8010E6C0 for the current character and shows its
+Window handler 3 (update): picks an entry of menuListIds for the current character and shows its
 itemHelp text; left/right step through the party
 ================
 */
@@ -290,7 +290,7 @@ s32 func_8005DEA8( menuWindow_t *win )
     result = 0;
     ch = &gameState.chars[gameState.party.ids[menuState->slot]];
     prev = win->cursor[0];
-    switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88, 1, 0 ) ) {
+    switch ( Menu_MoveCursor( win, menuListLen, menuListShown, 1, 0 ) ) {
     case CURSOR_HELP:
         cursor = win->cursor[0];
         if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
@@ -300,7 +300,7 @@ s32 func_8005DEA8( menuWindow_t *win )
     case CURSOR_PICK:
         slot = win->cursor[0];
         menuSound = 1;
-        Game_Equip( ch, menuState->equipSlot, D_80104E00[slot] != 0 ? D_8010E6C0[slot] : -1 );
+        Game_Equip( ch, menuState->equipSlot, menuListCounts[slot] != 0 ? menuListIds[slot] : -1 );
         refresh = 1;
         // fall through
     case CURSOR_CANCEL:
@@ -323,21 +323,21 @@ s32 func_8005DEA8( menuWindow_t *win )
         Menu_FillEquipList( win, gameState.party.ids[menuState->slot], menuState->equipSlot );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
-        if ( D_80104E00[cursor] != 0 ) {
-            text = itemHelp[gameState.items[D_8010E6C0[cursor]]];
+        if ( menuListCounts[cursor] != 0 ) {
+            text = itemHelp[gameState.items[menuListIds[cursor]]];
         } else {
             text = NULL;
         }
         Menu_OpenHelp( text, changed, win->panel.rect.x,
                        win->panel.rect.y + win->panel.rect.h - 32, win->panel.rect.w, 32,
                        PANELF_NO_SHADOW | PANELF_INSTANT );
-        D_800D2F88 = 12;
+        menuListShown = 12;
         if ( cursor - win->top >= 12 ) {
             win->top++;
         }
     } else {
         Menu_CloseHelp();
-        D_800D2F88 = 14;
+        menuListShown = 14;
     }
     return result;
 }
@@ -346,7 +346,7 @@ s32 func_8005DEA8( menuWindow_t *win )
 ================
 func_8005E17C
 
-Window handler 4 (draw): the status of the current character beside the D_8010E6C0 list. The
+Window handler 4 (draw): the status of the current character beside the menuListIds list. The
 frame pieces, the face (func_80045F84, Menu_WarnColour), the state icons of unk_1, the icon of
 equipment slot menuState->equipSlot, the changed-stat markers of statTotals, the list icons from
 row unk_22; then the name, level, the two value pairs coloured by Menu_ValueColour, the stats with
@@ -372,9 +372,9 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
     ch = &gameState.chars[id];
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
-        if ( D_800D2F88 < D_800D2D5A ) {
+        if ( menuListShown < menuListLen ) {
             y = win->cursor[0] * 12;
-            Menu_DrawScrollMark( y * ( D_800D2F88 - 1 ) / ( D_800D2D5A - 1 ) + 12 );
+            Menu_DrawScrollMark( y * ( menuListShown - 1 ) / ( menuListLen - 1 ) + 12 );
         }
         Game_CalcStats( ch, menuState->equipSlot, win->cursor[0] );
         Menu_DrawSprt( 14, 44, 16, 8, 40, 16, 0x3C0, 0x107 );
@@ -428,9 +428,9 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
                            statTotals[0][i] > statTotals[1][i] ? 20 : 8, 0x3D0, 0x109 );
         }
         Menu_SetTPage( 0x380, 0x100 );
-        for ( i = 0; i < D_800D2F88; i++ ) {
-            if ( D_80104E00[i + win->top] != 0 && i + win->top < 64 ) {
-                n = gameState.items[D_8010E6C0[i + win->top]];
+        for ( i = 0; i < menuListShown; i++ ) {
+            if ( menuListCounts[i + win->top] != 0 && i + win->top < 64 ) {
+                n = gameState.items[menuListIds[i + win->top]];
                 Menu_DrawSprt( 140, i * 12 + 12, 12, 12, n % 20 * 12, n / 20 * 12,
                                itemNames[n]->palette * 16, 0x1F3 );
             }
@@ -472,16 +472,16 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
             Menu_Printf( 52, 42, textColour, 0, autoBattleNames[id * 6 + ch->autoBattle] );
         }
         textSpacing.unk_0 = 8;
-        for ( i = 0; i < D_800D2F88; i++ ) {
-            count = D_80104E00[i + win->top];
+        for ( i = 0; i < menuListShown; i++ ) {
+            count = menuListCounts[i + win->top];
             if ( count != 0 && i + win->top < 64 ) {
                 Menu_Printf( 244, i * 12 + 13, textColour, 0, "%2d", count );
             }
         }
         textSpacing.unk_0 = -7;
-        for ( i = 0; i < D_800D2F88; i++ ) {
-            if ( D_80104E00[i + win->top] != 0 && i + win->top < 64 ) {
-                n = gameState.items[D_8010E6C0[i + win->top]];
+        for ( i = 0; i < menuListShown; i++ ) {
+            if ( menuListCounts[i + win->top] != 0 && i + win->top < 64 ) {
+                n = gameState.items[menuListIds[i + win->top]];
                 Menu_Printf( 152, i * 12 + 13, textColour, 0, itemNames[n]->name );
             }
         }

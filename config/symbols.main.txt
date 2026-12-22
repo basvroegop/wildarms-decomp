@@ -1140,12 +1140,12 @@ D_800D29A4 = 0x800D29A4; // size:0x5
 D_800D29AC = 0x800D29AC; // size:0x8
 // 4A38C and 4E220 .data: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each), and the RECT[2] whose fields
-// func_8005CBB8 (4A38C) reads
-D_800C8960_rects = 0x800C8960; // type:RECT size:0x0
-D_800C8978_rects = 0x800C8978; // type:RECT size:0x0
+// Menu_SkillWinDraw (4A38C) reads
+itemWinRects = 0x800C8960; // type:RECT size:0x0
+itemMenuWinRects = 0x800C8978; // type:RECT size:0x0
 D_800C8AB8_rects = 0x800C8AB8; // type:RECT size:0x0
 D_800C8AD0_rects = 0x800C8AD0; // type:RECT size:0x0
-D_800C8990 = 0x800C8990; // size:0x10
+skillWinRects = 0x800C8990; // size:0x10
 // in 472B0_tail, after mainMenuWindowDescs[12]: three offsets by party size that Menu_RunPartyMenu (48D0C) adds
 partyMenuOffsets = 0x800C892C; // size:0xC
 // 827E4 and 83188 .data and .sdata: the empty rect lists of the windows without panels (zero-length RECT
@@ -1687,6 +1687,19 @@ partyMenuChars = 0x800D2D00;
 partyMenuRequest = 0x800D2E12;
 partyWinPanels = 0x800DC8D8;
 statTotals = 0x801064C0;
+// 4A38C (lane 123): the Item and Skill windows of the main menu, and the entry list
+// the list windows share (also 4E220, 4F968, 83188, 858BC, 97C70)
+skillNameTables = 0x800C75FC;
+skillHelpTables = 0x800C7608;
+skillWinHandlers = 0x800C89A0;
+menuListLen = 0x800D2D5A;
+itemWinEntries = 0x800D2E80;
+skillWinEntries = 0x800D2E94;
+skillHelpShown = 0x800D2F4C;
+menuListShown = 0x800D2F88;
+skillWinPanels = 0x800DC908;
+menuListCounts = 0x80104E00;
+menuListIds = 0x8010E6C0;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3086,6 +3099,24 @@ Menu_ToolsWinClose = 0x800621F4; // type:func
 Menu_ToolsWinUpdate = 0x8006221C; // type:func
 Menu_ToolsWinDraw = 0x800623DC; // type:func
 Menu_ToolsWindow = 0x800627A0; // type:func
+// 4A38C (lane 123): the Item and Skill windows of the main menu, and the entry list
+// the list windows share (also 4E220, 4F968, 83188, 858BC, 97C70)
+Menu_ItemWinOpen = 0x8005B028; // type:func
+Menu_ItemWinClose = 0x8005B0B8; // type:func
+Menu_ItemWinUpdate = 0x8005B0E0; // type:func
+Menu_GetItemBright = 0x8005B55C; // type:func
+Menu_ItemWinDraw = 0x8005B5F8; // type:func
+Menu_ItemMenuWinOpen = 0x8005BBC8; // type:func
+Menu_ItemMenuWinClose = 0x8005BC00; // type:func
+Menu_ItemMenuWinUpdate = 0x8005BC28; // type:func
+Menu_ItemMenuWinDraw = 0x8005BDA8; // type:func
+Menu_ItemMenuWindow = 0x8005BF18; // type:func
+Menu_GetSkillWinChar = 0x8005C05C; // type:func
+Menu_SkillWinOpen = 0x8005C130; // type:func
+Menu_SkillWinClose = 0x8005C278; // type:func
+Menu_SkillWinUpdate = 0x8005C2A0; // type:func
+Menu_GetSkillBright = 0x8005CA40; // type:func
+Menu_SkillWinDraw = 0x8005CBB8; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

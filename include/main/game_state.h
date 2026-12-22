@@ -1204,9 +1204,12 @@ extern menuState_t      mainMenuState;      // the main menu's state
 extern menuState_t      battleMenuState;    // the battle menus' state
 extern menuRing_t *menuRing;
 
-// the entry list the item windows show (4A38C, 4F968, 83188, 97C70)
-extern u8               D_8010E6C0[];       // filled by Btl_ListAutoSpells (858BC)
-extern u8               D_80104E00[];       // count per D_8010E6C0 slot
+// the entry list the item, skill and equipment windows and the shops show (invented names, R7),
+// filled by 33EE8 (Menu_FillItemList, Menu_FillSkillList, ...), and by the Auto Battle for its own
+// choice (858BC). An entry is an item, ARM, Fast Draw or spell id, 0xFF for none; its count is the
+// items held, an ARM's bullets, a skill's cost, or in 97C70's ARM lists the index in gameState.arms
+extern u8               menuListIds[];
+extern u8               menuListCounts[];
 
 // a character's nine stats (STAT_*) with the equipment added, two rows: [0] as it stands, [1] with
 // a candidate item in one slot (the equipment list, the shop). 33EE8's Game_CalcStats and 97C70's
@@ -1225,10 +1228,10 @@ extern s16              menuSound;          // the sound a window's WINMSG_UPDAT
                                             // none: 1 a pick, 3 refused. Menu_RunMainMenu clears
                                             // it before and plays it after (48D0C .. 4F968 set it)
 extern u8               cursorSounds;       // the sounds Menu_MoveCursor plays itself, CURSND_*
-extern s16              D_800D2D5A;         // 4A38C, 4E220, 83188, 97C70: entries in the list
-extern s32              D_800D2E80;         // 4A38C, 83188: rows of the list window (.sbss
-extern s32              D_800D2E94;         // commons, defined by both)
-extern s32              D_800D2F88;         // 4A38C, 83188: rows shown
+extern s16              menuListLen;        // the entries of menuListIds (4E220: of its own list)
+extern s32              itemWinEntries;     // the entries that fit in the Item and the Skill window
+extern s32              skillWinEntries;    // (.sbss commons, defined by 4A38C and 83188)
+extern s32              menuListShown;      // the entries shown: less while the help line is
 // The world map mode (472B0, 4A38C, 4F968; the field units): 0 on the other maps; bits 0-6 the
 // world map's number + 1 ((worldMode & WORLD_MAP_MASK) - 1 indexes D_800186CC; 9E058, 33EE8),
 // and WORLDF_FLYING the flight view: 1EEF4 sets it with the altitude D_800D2D9C[2] leaving 0. It
