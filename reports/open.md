@@ -52,7 +52,6 @@ table. State of 2026-12-22 (lane 141).
 | cdstg020 | `Map_StepSpriteField` | `map_020_curan_abbey.c` | 664 | 137 (36) | - | byte twin of cdstg003's: the same wall | equal, 758 | all |
 | cdstg035 | `Map_StepWaveStrips` | `map_035_berry_cave.c` | 1240 | 10 (10) | - | loop: `i + 1` in v2 is combined with the lines' and reduced | equal, 846 | all |
 | cdstg036 | `Map_StepWaveStrips` | `map_036_memory_temple.c` | 1196 | 34 (34) | - | loop: as cdstg035's; and rec and odd swapped | equal, 1500 | 299/299, 23/24 |
-| cdstg038 | `Map_StartHorizon` | `map_038_mountain_pass.c` | 1528 | 287 (189) | - | registers: which constants the loops hoist; a spill (frame 8 bytes short) | equal, 850 | 376/382, 20/26 |
 | cdstg038 | `Map_StepHorizon` | `map_038_mountain_pass.c` | 2376 | 3 (3) | - | 3 words: the layer loaded into another register; also an unread VECTOR of no proven type | equal, 756 | all |
 | cdstg046 | `Map_ActorRoute` | `map_046_pleasing_garden.c` | 1988 | 462 (156) | - | registers in state 0, and an early load of mainIface | equal, 847 | 488/491, 64/67 |
 | cdstg047 | `Map_StepWaveStrips` | `map_047_ghost_ship.c` | 1244 | 10 (10) | - | loop: as cdstg035's | equal, 901 | all |
