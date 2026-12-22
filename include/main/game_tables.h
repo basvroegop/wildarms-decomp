@@ -129,7 +129,7 @@ typedef struct {
 #define ITEM_MEGA_BERRY         0x02        // "Mega Berry"
 #define ITEM_REVIVE_FRUIT       0x04        // "Revive Fruit"
 #define ITEM_ANTIDOTE           0x06        // "Antidote": "Cure ~Poison^.", the first of the
-                                            // eight items that cure a state (btl_menu)
+                                            // eight items that cure a state (btl_itemcmd)
 #define ITEM_MEDICINE           0x07        // "Medicine"
 #define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
@@ -148,7 +148,8 @@ typedef struct {
                                             // (btl_memberwin)
 #define ITEM_FIRST_CHARM        0x48        // "Moon Stone": "Nullify ~Poison^.", the first of the
                                             // eight accessories that keep a state off, in the
-                                            // order of the cures from ITEM_ANTIDOTE (btl_menu)
+                                            // order of the cures from ITEM_ANTIDOTE
+                                            // (btl_itemcmd)
 #define ITEM_FIRST_RUNE         0xB5        // "Earth Rune"
 #define ITEM_DEATH_RUNE         0xBC
 #define ITEM_CASTLE_RUNE        0xC4

@@ -1734,8 +1734,8 @@ encounterDelay = 0x800D2D3C;
 placeActor = 0x800D2EBE;
 wipeMatrix = 0x800DCA08;
 fldEncounter = 0x800E10F8;
-// btl_menu (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
-// commands, the states' effects; btl_partywin's two flags of the menu
+// btl_itemcmd, btl_stateeffect, btl_menu (lane 124): the battle menu (the rings, the monsters' window),
+// the item and Guardian commands, the states' effects; btl_partywin's two flags of the menu
 itemCmds = 0x800C9FCC;
 guardianCmds = 0x800CA2A0;
 battleMenuIcons = 0x800CA2F4;
@@ -3631,8 +3631,8 @@ Btl_DrawWipe = 0x80065B20; // type:func
 // menu_list (lane 123): the face and sprites the status windows, the shop and the map loader take
 // for a character
 Game_GetCharLook = 0x80045F84; // type:func
-// btl_menu (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
-// commands, the states' effects; btl_partywin's two flags of the menu
+// btl_itemcmd, btl_stateeffect, btl_menu (lane 124): the battle menu (the rings, the monsters' window),
+// the item and Guardian commands, the states' effects; btl_partywin's two flags of the menu
 Btl_ItemCmdBulletClip = 0x8008F9EC; // type:func
 Btl_ItemCmdGellaCoin = 0x8008FA74; // type:func
 Btl_ItemCmdLuckyCard = 0x8008FB5C; // type:func
@@ -3786,7 +3786,8 @@ Gfx_SetClearColour = 0x80022948; // type:func
 Gfx_InitScreen = 0x8002298C; // type:func
 Gfx_UpdateDrawArea = 0x80022E0C; // type:func
 Gfx_PutEnvs = 0x80022EE0; // type:func
-// btl_enemycmd (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they start with
+// btl_enemycmd, btl_itemcmd (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they
+// start with, the items' commands
 Btl_GetMonsterHitIndex = 0x80081BA0; // type:func
 Btl_StartAwaken = 0x8008C35C; // type:func
 Btl_WakeParty = 0x8008C3B0; // type:func
@@ -3885,7 +3886,7 @@ func_8017C07C = 0x8017C07C; // type:func
 func_8017CBF4 = 0x8017CBF4; // type:func
 func_8017CF28 = 0x8017CF28; // type:func
 func_8017D368 = 0x8017D368; // type:func
-// Overlay functions with invented names (R7) that btl_spellcmd, btl_party, btl_enemycmd and btl_menu call: addresses
+// Overlay functions with invented names (R7) that btl_spellcmd, btl_party, btl_enemycmd and btl_itemcmd call: addresses
 // main uses for one overlay only, so they have its name (config/symbols.cdefNN.txt). cdef04
 Btl_FxFuryShot = 0x8017C0B4; // type:func
 Btl_FxMystic = 0x8017C170; // type:func

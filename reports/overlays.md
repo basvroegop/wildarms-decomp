@@ -155,7 +155,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   - from Btl_ArmWildBunch (btl_spellcmd): Btl_FxWildBunchStart (0x8017CE20), Btl_FxWildBunch (0x8017CEB0) and
     Btl_FxWildBunchSpray (0x8017CFD0).
 
-  The battle command handlers in btl_spellcmd, btl_enemycmd and btl_menu also pass constants into 0x8017C000 as
+  The battle command handlers in btl_spellcmd, btl_enemycmd and btl_itemcmd also pass constants into 0x8017C000 as
   callbacks (`config/symbols.main.txt`, "Battle overlays"). Main refers to 80 distinct addresses there.
   Each of them is a function start in at least one CDEF or CDGD module:
 
@@ -170,7 +170,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 
   14 of cdgd00-cdgd20 hold 1 to 3 each. The overlays are effect programs with a common calling convention, and
   which entry is loaded decides which addresses are valid. 0x8017C654 was long listed here as no function
-  start: it is cdef06's empty Btl_FxSheriffWhop, which btl_enemycmd calls for the Sheriff Whop.
+  start: it is cdef06's empty Btl_FxSheriffWhop, which btl_itemcmd calls for the Sheriff Whop.
 - **Libraries:** none.
 - **Shared code:**
   - cdef00-cdef03 share a set of functions: 0x40, 0x4C, 0x100 and two 0x1C4-byte functions, and in cdef00
@@ -182,8 +182,8 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 ### What cdef00-cdef12 serve, and their names (naming rounds 128 and 129, 2026-12-22)
 
 All names are invented (R7). **Which skill an entry serves is strong evidence:** main's action files name the
-entry (actionFiles_t.ids[0], by action), btl_spellcmd's armCmds, fastDrawCmds and spellCmds, btl_enemycmd's
-and btl_menu's itemCmds, btl_enemycmd's enemySkillKinds and btl_party's Btl_PartyAim name the callbacks, and
+entry (actionFiles_t.ids[0], by action), btl_spellcmd's armCmds, fastDrawCmds and spellCmds, btl_itemcmd's
+itemCmds, btl_enemycmd's enemySkillKinds and btl_party's Btl_PartyAim name the callbacks, and
 armNames, fastDrawNames, spellNames, itemNames, enemySkillNames and the Force texts name the skill. **What a
 helper does is behaviour only**: Scatter, Glow, Spray, Models, SkyBeam, CirclingOrbs, StretchIn (cdef00-03);
 Aura, Motes, Spread, Swell, Gather, Sparkle, Coil, RiseRing, TargetLight, BlastRise, FreezeModel, FlashRing
@@ -264,7 +264,7 @@ Further rules of the pattern:
 | The shared effects (FXKIND_SCATTER, _GLOW, _SPRAY) | 7CA10 Btl_SpawnScatter, 7CAAC Btl_SpawnGlow, 7CB80 Btl_SpawnSpray |
 | The Fast Draws' effects | 7CC44 Btl_FxPsychoCrack, 7CDE4 Btl_FxFastDrawHit, 7CE6C Btl_FxSonicBuster, 7CFC8 Btl_FxMeteorDiveStart, 7D040 Btl_FxMeteorDiveHit, 7D104 Btl_FxTrickster, 7D214 Btl_FxHealBlade, 7D2C8 Btl_FxHealBladeRing, 7D408 Btl_FxDivideShot, 7D54C func_8017D54C, 7D554 Btl_FxBlastCharge, 7D5FC Btl_FxSlashRave |
 | The shared effects' handlers | 7D674 Btl_ScatterMove, 7D7F0 Btl_EffectScatter, 7DCDC Btl_EffectGlow, 7E32C Btl_SetSprayMove, 7E5C8 Btl_EffectSpray |
-| The steps of the models (FXKIND_MODELS) | 7E8B8 Btl_StepSonicBuster, 7E9D0 Btl_StepTrickster, btl_menu Btl_MoveTrickster, 7EF64 Btl_StepBlastCharge, 7F198 Btl_MoveBlastCharge, 7F280 Btl_StepPhazerZapp, 7F4A0 Btl_StepHealBlade, 7F718 Btl_MoveHealBlade |
+| The steps of the models (FXKIND_MODELS) | 7E8B8 Btl_StepSonicBuster, 7E9D0 Btl_StepTrickster, 7EDCC Btl_MoveTrickster, 7EF64 Btl_StepBlastCharge, 7F198 Btl_MoveBlastCharge, 7F280 Btl_StepPhazerZapp, 7F4A0 Btl_StepHealBlade, 7F718 Btl_MoveHealBlade |
 | The models' handler | 7F7E0 Btl_EffectModels |
 | The effects of their own kind: "Heal Blade", "Divide Shot", "Psycho Crack" | 800EC Btl_EffectHealBladeRing, 80484 Btl_EffectDivideShot, 8082C Btl_EffectPsychoCrack |
 | .data | 80AFC objColorMatrix, 80B1C objBackColor, 80B20 lightBackColor, 80B24 spawnScale, 80B34 spawnTurn, 80B5C spraySoundFrames, 80B7C spawn, 80BA0 modelsFrames |
@@ -401,8 +401,8 @@ enemy skills and Guardians) also starts there, so main keeps the address and a c
 |---|---|
 | 0x8017C000 | cdef04 Btl_FxLockOn (btl_party), cdef12 Btl_FxRainbow (btl_spellcmd), cdef05 Btl_FxEnemyAttack (enemySkillKinds) |
 | 0x8017C07C | cdef09 Btl_FxFlash (btl_spellcmd), cdef05 Btl_FxEnemyAilment (enemySkillKinds) |
-| 0x8017C2B4 | cdef06 Btl_FxPotionBerry (btl_enemycmd), cdef05 Btl_FxEnemyBolt (enemySkillKinds) |
-| 0x8017C65C | cdef06 Btl_FxBulletClip (btl_menu), cdgd15 Btl_EffectRays |
+| 0x8017C2B4 | cdef06 Btl_FxPotionBerry (btl_itemcmd), cdef05 Btl_FxEnemyBolt (enemySkillKinds) |
+| 0x8017C65C | cdef06 Btl_FxBulletClip (btl_itemcmd), cdgd15 Btl_EffectRays |
 | 0x8017CBF4 | cdef10 Btl_FxHiHeal (btl_spellcmd), cdgd01 Btl_EffectShots |
 | 0x8017CF28 | cdef08 Btl_FxDispell (btl_spellcmd), cdgd08 Btl_EffectSurge |
 | 0x8017CFC8 | cdef02 Btl_FxMeteorDiveStart (btl_spellcmd), cdgd11 Btl_EffectFreeze, cdgd20 Btl_EffectGather |
@@ -428,7 +428,7 @@ The cdgd functions are entries of btl_uppereffect's table of Guardian effects, b
 ### What cdgd00-cdgd20 serve, and their names (naming round 130, 2026-12-22)
 
 All names are invented (R7). **Which Guardian an entry serves is strong evidence:** Btl_PartySummon loads entry
-`summonPlace` (= action % RUNE_COUNT), btl_menu's guardianCmds[n] is the entry's command, guardianFileNames[n] its
+`summonPlace` (= action % RUNE_COUNT), btl_itemcmd's guardianCmds[n] is the entry's command, guardianFileNames[n] its
 model file, and main's name tables give the rune and the Guardian. An action of RUNE_COUNT and up is Cecilia's Force
 "High Guardian": the overlay's flag `highGuardian` picks its second attack (cdgd07 keeps the opposite,
 `plainGuardian`). **What an effect is called rests on behaviour only**; main has no text for any of them.
@@ -655,7 +655,7 @@ rise around it; as the High Guardian sprites gather at it, then puffs and whirls
 |---|---|
 | The command | 7C01C Btl_RunRaftinaCmd |
 | The camera | 7C49C Btl_CamEnter, 7C52C Btl_CamGrown, 7C568 Btl_CamAttack, 7C5C8 Btl_CamAttackHigh |
-| The effects | 7C628 Btl_SpawnRiseRing, 7C760 Btl_EffectRiseRing (+35), 7CBB4 Btl_SpawnGather, 7CCC0 Btl_EffectGather (+36), 7D0E8 Btl_SpawnPuffs, 7D1E0 Btl_EffectPuffs (+37), 7D480 Btl_SpawnWhirl, btl_enemycmd Btl_EffectWhirl (+77) |
+| The effects | 7C628 Btl_SpawnRiseRing, 7C760 Btl_EffectRiseRing (+35), 7CBB4 Btl_SpawnGather, 7CCC0 Btl_EffectGather (+36), 7D0E8 Btl_SpawnPuffs, 7D1E0 Btl_EffectPuffs (+37), 7D480 Btl_SpawnWhirl, 7D52C Btl_EffectWhirl (+77) |
 | .data | 7D8EC guardianAnims, 7D90C guardianSounds, 7D93C highGuardian |
 
 **cdgd19** (`src/cdgd19/btl_guardian_courage.c`): Justine, the Courage Rune. It dashes forward and leaves

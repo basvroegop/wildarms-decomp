@@ -1225,8 +1225,8 @@ extern gameParty_t      partyList;          // party list; Btl_GetCharUnit (btl_
 extern s16              partySize;          // party size, entries used in partyList; a .sbss
                                             // common, defined by each unit that reaches it through
                                             // $gp (menu_main, menu_party, menu_skill, menu_status,
-                                            // btl_state, btl_unit, btl_enemycmd, btl_menu,
-                                            // btl_partywin, btl_memberwin)
+                                            // btl_state, btl_unit, btl_itemcmd, btl_stateeffect,
+                                            // btl_menu, btl_partywin, btl_memberwin)
 
 // the settings
 extern gameSettings_t   gameSettings;

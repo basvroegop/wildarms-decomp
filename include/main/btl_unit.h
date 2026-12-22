@@ -94,9 +94,9 @@ extern char btlMessageText[0x30];
 /* ===== Messages ===== */
 void Btl_PrintMessage( btlBox_t *box, s32 arg1 );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads six arguments (arg4 a word at 0x40,
-// arg5 a halfword at 0x44 of its caller's frame); btl_state, btl_menu and btl_uppereffect pass six,
-// btl_party and btl_monster seven, and game_item's Game_UseSpellItem seven on one path and six on
-// the other
+// arg5 a halfword at 0x44 of its caller's frame); btl_state, btl_itemcmd and btl_uppereffect pass
+// six, btl_party and btl_monster seven, and game_item's Game_UseSpellItem seven on one path and six
+// on the other
 void Btl_ShowMessage();
 
 /* ===== Numbers ===== */

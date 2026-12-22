@@ -186,7 +186,12 @@ segments:
       # btl_spellcmd starts at func_800877E8 (0x800877E8): the effect system its D_800C9614 dispatches
       - [0x76BC8, c, btl_spellcmd]
       - [0x7D52C, c, btl_enemycmd]
-      - [0x7EDCC, c, btl_menu]
+      # btl_itemcmd: btl_enemycmd's end (from Btl_ItemCmdHealBerry) and btl_menu's start (from
+      # Btl_ItemCmdBulletClip, 0x7EDCC) until lane 138; btl_stateeffect: from btl_menu (section 11: group
+      # boundaries)
+      - [0x7E318, c, btl_itemcmd]
+      - [0x7F258, c, btl_stateeffect]
+      - [0x7F920, c, btl_menu]
       - [0x827E4, c, btl_partywin]
       # btl_memberwin has its own copies of btl_partywin's "%8s" and "%4d" (reports/units.md section 10)
       - [0x83188, c, btl_memberwin]
@@ -481,7 +486,8 @@ segments:
       - [0xB89B4, data, btl_monster]
       - [0xB89F4, data, btl_spellcmd]
       - [0xB8E44, data, btl_enemycmd]
-      - [0xB93AC, data, btl_menu]
+      - [0xB93AC, data, btl_itemcmd]
+      - [0xB96D4, data, btl_menu]
       - [0xB9850, .data, btl_partywin]
       - [0xB9868, .data, btl_memberwin]
       - [0xB98F8, .data, btl_auto]
