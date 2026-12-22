@@ -33,7 +33,6 @@ table. State of 2026-12-22 (lane 141).
 | main | `Fld_StepViewMotion` | `fld_layer.c` | 424 | 103 (46) | 25 | the base the addresses are formed from; a phantom 8-byte slot | equal, 828 | all |
 | main | `Game_InitNewGame` | `fld_player.c` | 1204 | 267 (170) | 168 | registers and frame: what is spilled (four section pointers); a first draft | equal, 756 | 301/301, 27/28 |
 | main | `Game_TestFlag` | `fld_expr.c` | 68 | 0 | 1 | none: byte-exact, but only with two locals that steer the compiler (R17) | equal, 753 | all |
-| main | `Gfx_UpdateDrawArea` | `gfx_screen.c` | 212 | 31 (27) | 0 | schedule of 2.7.2 only; EU exact | equal, 754 | all |
 | main | `Menu_DrawSprites` | `menu_sprite.c` | 1176 | 32 (29) | 66 | registers: du and dx swapped | equal, 796 | all |
 | main | `Menu_MoveCursor` | `menu_main.c` | 1208 | 18 (17) | 17 | registers: scroll and step swapped in the page keys | equal, 911 | 292/293, 89/90 |
 | main | `Menu_OptionPageUpdate` | `menu_optionpage.c` | 2300 | 7 (5) | 193 | the first test: the shift of sel's sign extension split over the branch | equal, 1500 | all |
