@@ -224,7 +224,7 @@ s32  Btl_SkillConfusion( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillPoison( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillSilence( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillFlash( btlUnit_t *unit, s32 id, s32 group, s32 slot );
-s32  func_8009F62C( btlUnit_t *unit, s32 id, s32 group, s32 slot );    // in no table
+s32  Btl_SkillSetBadOmen( btlUnit_t *unit, s32 id, s32 group, s32 slot );    // in no table
 s32  Btl_SkillNone( void );
 s32  Btl_SkillPowerSurge( void );
 s32  Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot );
@@ -279,7 +279,7 @@ s32  Btl_Bezier( s32 p0, s32 p1, s32 p2, s32 t );
 // Btl_EffectRing, lbu + 1 in the battle overlays), where a u8 parameter gives an andi/lbu. guess:
 // s32; an s16 gives the same bytes at every call and in the body, which stores it as a byte
 void Btl_StartPlainEffect( btlCtx_t *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 time );
-void func_800A1C3C( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit );
+void Btl_FlinchTargetBy( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit );
 s32  Btl_StartUpperEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries );
 s32  Btl_RunUpperEffects( btlCtx_t *ctx );          // no value (falls off the end)
 
@@ -291,20 +291,20 @@ s32  Btl_StartFadingBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, 
 s32  Btl_StartModelBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n );
 s32  Btl_StartScatteredBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
                               s32 arg5, s32 arg6 );
-void func_800A287C( btlCtx_t *ctx, btlUnit_t *unit );
-void func_800A28E0( btlCtx_t *ctx, btlUnit_t *unit );
-void func_800A2968( btlCtx_t *ctx, btlUnit_t *unit );
-s32  func_800A29F4( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartRudyFinish( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartJackFinish( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartCeciliaFinish( btlCtx_t *ctx, btlUnit_t *unit );
+s32  Btl_StartRunFailedMark( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_StartRing( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3 );
-void func_800A2BBC( btlCtx_t *ctx, btlUnit_t *unit );
-void func_800A2C08( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartCastRing( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartAbsorbableCastRing( btlCtx_t *ctx, btlUnit_t *unit );
 void func_800A2C54( void );                         // empty
 s32  Btl_StartSpiral( btlCtx_t *ctx, btlUnit_t *unit, s32 id );    // id: not read
                                                     // (Btl_PartyUseItem passes the command's entry)
-void func_800A2D5C( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartHitBurst( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_StartElementBurst( btlCtx_t *ctx, btlUnit_t *unit, u8 bits );
-void func_800A2E04( btlCtx_t *ctx, btlUnit_t *unit );
-s32  func_800A2E80( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartCriticalBurst( btlCtx_t *ctx, btlUnit_t *unit );
+s32  Btl_StartEnterEffect( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_StartAbsorbEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  Btl_StartReflectEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  Btl_StartAwakenEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );

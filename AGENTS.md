@@ -789,7 +789,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
     `include/cdstg/cdstg.h`. Zodra het leadblok een eigenaar heeft (uitgestelde lijst), neemt main het type over.
 - **Header-lane ronde 8 (2026-11-29):** de verzoeken uit ut0, battle-overlays deel 5, main 55710 en CDSTG deel 4
   zijn verwerkt. Niet toegepast: gedeelde helpers voor de groepsindexering in `btl_local.h` (kosten bytes in
-  `Btl_CountMonsters` (was `func_8006E36C`), `Btl_SetMonsterObjFlags` (was `func_8006D32C`), `func_8006E3D0`). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `Fld_SetMode` (was `func_80033FA0`) matched). Open: `func_800647A0` zonder prototype bij `Fld_DrawModeChars` (was `func_80066BBC`).
+  `Btl_CountMonsters` (was `func_8006E36C`), `Btl_SetMonsterObjFlags` (was `func_8006D32C`), `Btl_GetMonstersSizeKind` (was `func_8006E3D0`)). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `Fld_SetMode` (was `func_80033FA0`) matched). Open: `func_800647A0` zonder prototype bij `Fld_DrawModeChars` (was `func_80066BBC`).
 - **Header-lane ronde 9 (2026-11-29):** de verzoeken uit main-lane 2 zijn verwerkt. `D_800C75EC` bleek een member
   (`flightViews[i][2]`, was `D_800C75E8`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Opgelost 2026-12-12 (lane 76): het sub-object
   `UnkGroups_80071C48` op `ctx + 0x50` (0x2598 bytes; `func_8006839C` matched). Open:
@@ -798,7 +798,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Header-lane ronde 10 (2026-11-29):** de verzoeken uit main-lane 3 zijn verwerkt; `D_800D2B20` is 8CCB8's
   `CVECTOR` (8CCB8's `.sbss` begint nu op 0x800D2B20).
 - **Header-lane ronde 11 (2026-11-30):** de verzoeken uit main-lane 4 en 5 zijn verwerkt (`UnkMdl_800761D4`,
-  `Btl_SetTrumpCardLevel( ctx, s32 arg1 )` (was `func_8009E300`) met ongelezen arg1, `D_800D2DB0` in 55710). Open: `D_800D2E98` (55710 definieert hem,
+  `Btl_SetTrumpCardLevel( ctx, s32 arg1 )` (was `func_8009E300`) met ongelezen arg1, `effectHostOverlay` (was `D_800D2DB0`) in 55710). Open: `D_800D2E98` (55710 definieert hem,
   extern staat in `5BA18.h`).
 - **Header-lane ronde 12 (2026-11-30):** de verzoeken uit main-lane 6b zijn verwerkt (`D_8012D108.unk_74` als union
   van de twee views, besluit C; `partyMenuOffsets` (was `D_800C892C`) hoort bij 48D0C). Open: 7EDCC's `.sdata` naar de dot-vorm zodra

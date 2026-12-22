@@ -98,7 +98,7 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `6C9EC.c` | 8007D60C-80081ED4 | 8001E990-8001EADC | 800C9420-800C9558 | 800D2868-800D2878 | 800D2A90-800D2A9C | 800DCA98-800DCAC8 | 74 | rodata 8001E990 J→D; start feasible 8007D11C..8007D660 (12 positions) | existence high, position medium |
 | `712B4.c` | 80081ED4-800852A4 | 8001EADC-8001EC08 | 800C9558-800C957C | 800D2878-800D287C | 800D2A9C-800D2AB0 | - | 24 | rodata 8001EADC J→D; start feasible 800819B4..8008225C (12 positions) | existence high, position medium |
 | `74684.c` | 800852A4-800877E8 | 8001EC08-8001ECCC | 800C957C-800C9614 | 800D287C-800D2880 | 800D2AB0-800D2AD0 | 800DCAC8-800DCCC8 | 18 | rodata 8001EC08 J→D; start feasible 80085138..8008560C (7 positions) | existence high, position medium |
-| `7762C.c` | 800877E8-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCC8-800DCCE8 | 106 | rodata 8001ECCC J→D; start moved to Btl_StartEffect (was func_800877E8) (2026-11-26, section 8): 74684's handler table D_800C95D4 ends at func_800876C4, and Btl_StartEffect (was func_800877E8) on is the effect system this unit's btlEffectFns (was D_800C9614) dispatches; bss from D_800DCCC8, used only here | existence high, position high |
+| `7762C.c` | 800877E8-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCC8-800DCCE8 | 106 | rodata 8001ECCC J→D; start moved to Btl_StartEffect (was func_800877E8) (2026-11-26, section 8): 74684's handler table D_800C95D4 ends at func_800876C4, and Btl_StartEffect (was func_800877E8) on is the effect system this unit's btlEffectFns (was D_800C9614) dispatches; bss from tricksterSlots, used only here | existence high, position high |
 | `7D52C.c` | 8008E14C-8008F9EC | 8001EDB8-8001EE28 | 800C9A64-800C9FCC | - | - | - | 15 | rodata 8001EDB8 jtbl residue 4→0; start feasible 8008CC7C..8008E25C (64 positions) | existence high, position low |
 | `7EDCC.c` | 8008F9EC-80093404 | 8001EE28-8001EE64 | 800C9FCC-800CA470 | 800D289C-800D28A0 | 800D2AE8-800D2B08 | 800DCCE8-800DD2E8 | 24 | rodata 8001EE28 J→D; start feasible 8008EE10..80090810 (29 positions) | existence high, position low |
 | `827E4.c` | 80093404-80093DA8 | - | 800CA470-800CA488 | 800D28A0-800D28A8 | - | - | 5 | rodata 8001EE64 jtbl residue 0→4 (now `83188`'s first table); start feasible 80092928..80093E68 (13 positions) | existence high, position medium |
@@ -724,7 +724,7 @@ boundaries stay where they are and are only noted.
   `func_80087778`) ends at `func_800876C4`. `Btl_StartEffect` (was `func_800877E8`) and the handlers after it
   (`Btl_MoveEffectEntries` (was `func_80087A74`)..`Btl_EffectRise` (was `func_800880A4`)) are the effect system that `7762C`'s table `btlEffectFns` (was `D_800C9614`) dispatches.
   Moved: the text 800877E8-8008824C (8 functions, 7 of them C), their prototypes (`74684.h` to
-  `7762C.h`) and `<rand.h>`. bss: `D_800DCCC8` (0x1C bytes) and `D_800DCCE4` are used only by `7762C`
+  `7762C.h`) and `<rand.h>`. bss: `tricksterSlots` (0x1C bytes) and `D_800DCCE4` are used only by `7762C`
   (`Btl_FastDrawTrickster` (was `func_8008B468`)); `74684`'s last object is the 64 x 8-byte ray array `D_800DCAC8`, whose end
   `D_800DCCCA` (`&D_800DCAC8[64].unk_2`) is only a loop bound of `func_80086880`. So `7762C`'s bss
   starts at 0x800DCCC8. No rodata, .data, .sdata or .sbss of the moved functions (their data all

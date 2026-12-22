@@ -147,17 +147,16 @@ void Btl_StopCamera( btlCtx_t *ctx, s32 mask )
 #ifdef NON_MATCHING
 // NON_MATCHING: exact but for the unused search loop: here it leaves an 8-byte phantom slot
 // (frame 0x48, retail 0x40) and swaps i and the unk_54 cursor ($a1/$a2). The unit local (as in
-// func_8006E3D0) gives retail's address order in its index. The slot is the pseudo of the
+// Btl_GetMonstersSizeKind) gives retail's address order in its index. The slot is the pseudo of the
 // loop's copied entry test (i < ctx->groups.count): combine folds i = 0 into it (blez) and leaves a
 // USE of the dead pseudo after the code label that ends the early-return block, and reload
-// gives it a slot (func_8006E3D0 has no label before its loop). Tried: while, goto, continue,
-// nested ifs, an if/else instead of the return, a local bound, ctx->groups.count > i, ++i, the
-// unit taken before the unk_A test, local order. Permuter (2026-12-01, decl and control with
-// stack diffs, 10 minutes): only do { } while ( 0 ) around the group (fixes the swap, not the
-// slot; Section F).
-// Lane 69: an id local for ctx->groups.ids[i], ctx->groups.group + index, a while with i++
-// first, unk_A > 0: none removes the slot. EU (cdk) has the same 72-byte frame as ours, so US's
-// source differs here
+// gives it a slot (Btl_GetMonstersSizeKind has no label before its loop). Tried: while, goto,
+// continue, nested ifs, an if/else instead of the return, a local bound, ctx->groups.count > i,
+// ++i, the unit taken before the unk_A test, local order. Permuter (2026-12-01, decl and control
+// with stack diffs, 10 minutes): only do { } while ( 0 ) around the group (fixes the swap, not the
+// slot; Section F). Lane 69: an id local for ctx->groups.ids[i], ctx->groups.group + index, a while
+// with i++ first, unk_A > 0: none removes the slot. EU (cdk) has the same 72-byte frame as ours, so
+// US's source differs here
 /*
 ================
 Btl_PlaceCamera
@@ -1194,7 +1193,7 @@ void Btl_ShotAboveUnit( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         ctx->cam.moves[CAM_AT].ease = 0;
         ctx->cam.handler[CAM_AT] = CAMH_MOVE;
         angle = Btl_GetUnitObj( unit )->view.rot.vy;
-        Btl_PosAround( &ctx->cam.moves[CAM_EYE].to, &unit->move.pos, angle, unit->unk_108,
+        Btl_PosAround( &ctx->cam.moves[CAM_EYE].to, &unit->move.pos, angle, unit->sizeKind,
                        turns[rand() % 4], 0x300 );
         ctx->cam.moves[CAM_EYE].to.vy = -0x2000;
         ctx->cam.moves[CAM_EYE].to.vz = 0;
@@ -1339,7 +1338,7 @@ void Btl_ShotUnitAndTarget( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         ctx->cam.handler[CAM_AT] = CAMH_AT_UNIT;
         angle = Btl_GetUnitObj( unit )->view.rot.vy;
         turn = unitShotFollowTurns[rand() % 4];     // as Btl_ShotNearUnit picks its turn
-        Btl_PosAround( &ctx->cam.moves[CAM_EYE].pos, &unit->move.pos, angle, unit->unk_108,
+        Btl_PosAround( &ctx->cam.moves[CAM_EYE].pos, &unit->move.pos, angle, unit->sizeKind,
                        turn, 0x200 );
         ctx->cam.moves[CAM_EYE].pos.vy = -0x2000;
         ctx->cam.moves[CAM_EYE].pos.vz = 0;
@@ -1377,12 +1376,12 @@ void Btl_ShotNearUnit( btlCtx_t *ctx, btlUnit_t *unit, s32 frames, s32 step,
     if ( again == 0 ) {
         angle = Btl_GetUnitObj( unit )->view.rot.vy;
         turn = turns[rand() % count];
-        Btl_PosAround( &ctx->cam.moves[CAM_EYE].from, &unit->move.pos, angle, unit->unk_108,
+        Btl_PosAround( &ctx->cam.moves[CAM_EYE].from, &unit->move.pos, angle, unit->sizeKind,
                        turn, dist );
         ctx->cam.moves[CAM_EYE].from.vy = 0;
         Btl_AddPos( &ctx->cam.moves[CAM_EYE].from, &unit->offset );
         ctx->cam.moves[CAM_EYE].pos = ctx->cam.moves[CAM_EYE].from;
-        Btl_PosAround( &ctx->cam.moves[CAM_EYE].to, &unit->move.pos, angle, unit->unk_108,
+        Btl_PosAround( &ctx->cam.moves[CAM_EYE].to, &unit->move.pos, angle, unit->sizeKind,
                        turn, 0x100 );
         ctx->cam.moves[CAM_EYE].to.vy = 0;
         Btl_AddPos( &ctx->cam.moves[CAM_EYE].to, &unit->offset );
@@ -1653,11 +1652,11 @@ void Btl_ShotDropDown( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         ctx->cam.handler[CAM_AT] = CAMH_STOP;
         angle = Btl_GetUnitObj( unit )->view.rot.vy;
         turn = turns[rand() % 7];
-        Btl_PosAround( &ctx->cam.moves[CAM_EYE].from, &unit->move.pos, angle, unit->unk_108,
+        Btl_PosAround( &ctx->cam.moves[CAM_EYE].from, &unit->move.pos, angle, unit->sizeKind,
                        turn, 0x200 );
         ctx->cam.moves[CAM_EYE].from.vy = -300 << 8;
         ctx->cam.moves[CAM_EYE].pos = ctx->cam.moves[CAM_EYE].from;
-        Btl_PosAround( &ctx->cam.moves[CAM_EYE].to, &unit->move.pos, angle, unit->unk_108,
+        Btl_PosAround( &ctx->cam.moves[CAM_EYE].to, &unit->move.pos, angle, unit->sizeKind,
                        turn, 0x200 );
         ctx->cam.moves[CAM_EYE].to.vy = -0x2000;
         ctx->cam.moves[CAM_EYE].frames = 32;
@@ -1768,7 +1767,7 @@ void Btl_StepShotTurns( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     ctx->cam.handler[CAM_AT] = CAMH_STOP;
     height = rand() % 3;
     turn = turns[camShotStep++];
-    Btl_PosAround( &move0->from, &unit->move.pos, 0, unit->unk_108, turn, 0x200 );
+    Btl_PosAround( &move0->from, &unit->move.pos, 0, unit->sizeKind, turn, 0x200 );
     move0->from.vy = -0x800;
     switch ( height ) {
     case 0:
@@ -1782,7 +1781,7 @@ void Btl_StepShotTurns( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         break;
     }
     move0->pos = move0->from;
-    Btl_PosAround( &move0->to, &unit->move.pos, 0, unit->unk_108, turn, 0x100 );
+    Btl_PosAround( &move0->to, &unit->move.pos, 0, unit->sizeKind, turn, 0x100 );
     move0->to.vy = -0x800;
     switch ( height ) {
     case 0:
@@ -1936,7 +1935,7 @@ void Btl_CamDropToPosSide( btlCtx_t *ctx, VECTOR pos, s32 again )
 Btl_PickCamShot
 
 Draws the kind (camShotKind) from row row of camShotChances, the percent chance of each, and starts
-it: kind 0 runs unit's move through Btl_ShotOverMove, over the mean of the two unk_104 / 10
+it: kind 0 runs unit's move through Btl_ShotOverMove, over the mean of the two radius / 10
 ================
 */
 void Btl_PickCamShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
@@ -1960,7 +1959,7 @@ void Btl_PickCamShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
     camShotStep = 0;
     switch ( kind ) {
     case 0:
-        Btl_ShotOverMove( ctx, &unit->move, ( unit->unk_104 + target->unk_104 ) / 20 );
+        Btl_ShotOverMove( ctx, &unit->move, ( unit->radius + target->radius ) / 20 );
         break;
     case 1:
         Btl_ShotBesideUnit( ctx, unit, 0 );
@@ -2146,7 +2145,8 @@ void Btl_PickMagicShot( btlCtx_t *ctx, btlUnit_t *unit )
     case 0:
         camShotKind = 0;
         if ( ( unit->cmd->action >> 4 ) & 1 ) {
-            dist = func_8006FF60( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot, unit->unk_104 );
+            dist = Btl_GetTouchDist( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot,
+                                     unit->radius );
             Btl_ShortenMove( &unit->move, dist );
             Btl_ShotOverMove( ctx, &unit->move, dist / 20 );
         } else {

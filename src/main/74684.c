@@ -68,7 +68,7 @@ up (Btl_SetMoveToTarget; for a plain attack, CMD_ENEMY_ATTACK, Btl_PickConfusedS
 skill or spell starts the camera (Btl_ShotOverMove). Then a plain attack shortens the move to the
 target (Btl_GetMonsterMoveKind kind 0), moves in target's distance / 20 frames and goes to
 UNITH_ATTACK; a skill (flag 0x80 of unk_87: once, state bit 45, the same approach) or a spell
-goes to UNITH_SKILL once the camera stops (Btl_IsCameraMoving). Each func_8006FF60 result goes
+goes to UNITH_SKILL once the camera stops (Btl_IsCameraMoving). Each Btl_GetTouchDist result goes
 through one local, dist: retail divides it in $a2, which only global allocation (a local used in
 more than one block) gives; US and EU (cdk) are exact with it
 ================
@@ -105,13 +105,13 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         switch ( unit->cmd->kind ) {
         case CMD_ENEMY_ATTACK:
             if ( !Btl_GetMonsterMoveKind( unit ) ) {
-                dist = func_8006FF60( ctx, GROUP_PARTY, unit->cmd->targetSlot, unit->unk_104 );
+                dist = Btl_GetTouchDist( ctx, GROUP_PARTY, unit->cmd->targetSlot, unit->radius );
                 Btl_ShortenMove( &unit->move, dist );
             }
             move = unit->move;
             Btl_AddPos( &move.from, &unit->offset );
-            dist = func_8006FF60( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot,
-                                  unit->unk_104 );
+            dist = Btl_GetTouchDist( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot,
+                                  unit->radius );
             Btl_ShotOverMove( ctx, &move, dist / 20 );
             unit->step = 0;
             unit->handler = UNITH_ATTACK;
@@ -120,7 +120,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( ( unit->def->unk_87 & 0x80 ) && !Btl_TestBit( unit->stateBits, 45 )
                  && !Btl_GetMonsterMoveKind( unit ) ) {
                 Btl_SetBit( unit, unit->stateBits, 45 );
-                dist = func_8006FF60( ctx, GROUP_PARTY, unit->cmd->targetSlot, unit->unk_104 );
+                dist = Btl_GetTouchDist( ctx, GROUP_PARTY, unit->cmd->targetSlot, unit->radius );
                 Btl_ShortenMove( &unit->move, dist );
             }
             // fall through
@@ -452,7 +452,7 @@ UNITH_REACT for a monster, the hit's reaction (invented name, R7); target is the
 that hit it (hitBySlot). Step 0: the hurt animation (flag 0x100, not for a Guardian) and, for a
 plain attack or a Guardian, the sound of its row (a Guardian then ends at step 11). A skill
 (CMD_SKILL) by Rudy reads his ARM's (func_8009D8B4), by Jack his Fast Draw's (func_8009E090) and
-D_800D2AB0 becomes 0x20 (Cecilia, or flag 0x880: nothing). Any other hit: func_800A2D5C, the
+D_800D2AB0 becomes 0x20 (Cecilia, or flag 0x880: nothing). Any other hit: Btl_StartHitBurst, the
 attacker's elements (Btl_StartElementBurst) and, for a critical hit (flag 0x1), its effects;
 then "A Critical Hit!!!" (BTL_MSG_CRITICAL), with the battle view MVS_MOTION only after steps
 1-5 (Btl_ShotTurnsDone and Btl_StepShotTurns twice). Steps 10 and 11: UNITH_IDLE with flag 0x8, else
@@ -502,13 +502,13 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 break;
             }
         } else {
-            func_800A2D5C( ctx, unit );
+            Btl_StartHitBurst( ctx, unit );
             if ( target->attackElements != 0 ) {
                 Btl_StartElementBurst( ctx, unit, target->attackElements );
             }
             if ( unit->flags & 0x1 ) {
-                func_800707F4( ctx, &Btl_GetUnitMove( unit )->pos );
-                func_800A2E04( ctx, unit );
+                Btl_FlashCritical( ctx, &Btl_GetUnitMove( unit )->pos );
+                Btl_StartCriticalBurst( ctx, unit );
                 Btl_StartShotTurns( ctx, target, unit );
                 if ( gameSettings.battleView == MVS_MOTION ) {
                     unit->step = 1;
@@ -525,7 +525,7 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( Btl_ShotTurnsDone( ctx ) ) {
             D_800D2D78 = 1;
             D_800D2E50 = 12;
-            func_800A2E04( ctx, unit );
+            Btl_StartCriticalBurst( ctx, unit );
             unit->step++;
         }
         break;
@@ -536,7 +536,7 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 5:
         if ( Btl_ShotTurnsDone( ctx ) ) {
-            func_800A2E04( ctx, unit );
+            Btl_StartCriticalBurst( ctx, unit );
             if ( btlMsgBox.state == 0 ) {
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
                 Btl_ShowMessage( BTL_MSG_CRITICAL, 0, 0, 0, 0, 0 );
@@ -752,11 +752,12 @@ left: a boss (flag 0x8000 of unk_88) in group 0 either ends every unit at once (
 0x10; step 13) or dies in rays (Btl_CamFixedOnUnit, music, steps 1-2: the 64 rays of
 Btl_StepBeatenRays, the field and lights darkened, then a fade and its last animation, steps 8-9).
 Otherwise by the hit that beat it: a party skill (CMD_SKILL) starts the slot's finishing effect
-(func_800A287C Rudy, func_800A28E0 Jack, func_800A2968 Cecilia, also for a Guardian), waited for
-at step 10; a plain attack goes to step 11. Step 11 shrinks the model away (Btl_SetObjLight; a
-boss fades out instead, step 14). The last step books exp, gella and the drop (unk_10B at
-unk_10C in 100, at most 6) into ctx and removes the unit (Btl_QueueRemoval). Each call counts
-D_800D2AB8 up; step 0 of a monster that is not such a boss counts scriptBlock.monstersBeaten up
+(Btl_StartRudyFinish, Btl_StartJackFinish, Btl_StartCeciliaFinish, also for a
+Guardian), waited for at step 10; a plain attack goes to step 11. Step 11 shrinks the model away
+(Btl_SetObjLight; a boss fades out instead, step 14). The last step books exp, gella and the drop
+(unk_10B at unk_10C in 100, at most 6) into ctx and removes the unit (Btl_QueueRemoval). Each call
+counts D_800D2AB8 up; step 0 of a monster that is not such a boss counts scriptBlock.monstersBeaten
+up
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -813,18 +814,18 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             switch ( kind ) {
             case CHAR_RUDY:
-                func_800A287C( ctx, unit );
+                Btl_StartRudyFinish( ctx, unit );
                 break;
             case CHAR_JACK:
-                func_800A28E0( ctx, unit );
+                Btl_StartJackFinish( ctx, unit );
                 break;
             case CHAR_CECILIA:
-                func_800A2968( ctx, unit );
+                Btl_StartCeciliaFinish( ctx, unit );
                 break;
             }
         } else if ( other->cmd->kind == CMD_GUARDIAN ) {
             unit->step = 10;
-            func_800A2968( ctx, unit );
+            Btl_StartCeciliaFinish( ctx, unit );
         } else {
             unit->step = 11;
             obj->shadow &= ~0x1;
@@ -963,10 +964,10 @@ Btl_MonsterStartSkill
 
 UNITH_SKILL for a monster: the skill's name (BTL_MSG_ENEMY_SKILL) and the menu record's sound
 from its enemy-skill entry (invented name, R7). A spell (CMD_ENEMY_SPELL): animation 3,
-func_80071740 kind 2, at the hit frame (Btl_IsMonsterAtHitFrame) func_800A2C08 for an absorbable spell
-(spellDef_t.absorbable) or func_800A2BBC, then once the effects and the animation are done
-Btl_PaySpell. A skill: the name at the target, func_80071740 kind 3 until btlMsgBox clears.
-Both go to UNITH_RUN_SKILL
+Btl_LoadActionFiles kind 2, at the hit frame (Btl_IsMonsterAtHitFrame) Btl_StartAbsorbableCastRing
+for an absorbable spell (spellDef_t.absorbable) or Btl_StartCastRing, then once the effects and the
+animation are done Btl_PaySpell. A skill: the name at the target, Btl_LoadActionFiles kind 3 until
+btlMsgBox clears. Both go to UNITH_RUN_SKILL
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -983,28 +984,28 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_ShowMessage( BTL_MSG_ENEMY_SKILL, 0, 0, unit->cmd->action, 0, 0, 0 );
             Btl_PlayAnim( ctx, unit->objId, 3, 4 );
             battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->unk_6[2];
-            func_80071740( (s32)ctx, 2, unit->cmd->action, 0 );
+            Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_START );
             break;
         case 1:
-            func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
+            Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_POLL );
             if ( Btl_IsMonsterAtHitFrame( obj, unit ) ) {
                 unit->step++;
                 if ( spellDefs[unit->cmd->action].absorbable ) {
-                    func_800A2C08( ctx, unit );
+                    Btl_StartAbsorbableCastRing( ctx, unit );
                 } else {
-                    func_800A2BBC( ctx, unit );
+                    Btl_StartCastRing( ctx, unit );
                 }
             }
             break;
         case 2:
             if ( btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
                 btlEffectsLeft = 0;
-                func_80071740( (s32)ctx, 2, unit->cmd->action, 2 );
+                Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_FINISH );
                 Btl_PaySpell( ctx, unit );
                 unit->step = 0;
                 unit->handler = UNITH_RUN_SKILL;
             } else {
-                func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
+                Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_POLL );
             }
             break;
         }
@@ -1016,15 +1017,16 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_ShowMessage( BTL_MSG_ENEMY_SKILL, unit->group, unit->cmd->targetSlot,
                            unit->cmd->action, 0, 0, 0 );
             battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->unk_6[2];
-            func_80071740( (s32)ctx, 3, unit->cmd->action, 0 );
+            Btl_LoadActionFiles( (s32)ctx, AFILES_ENEMY_SKILL, unit->cmd->action, AFMODE_START );
             break;
         case 1:
             if ( btlMsgBox.state == 0 ) {
-                func_80071740( (s32)ctx, 3, unit->cmd->action, 2 );
+                Btl_LoadActionFiles( (s32)ctx, AFILES_ENEMY_SKILL, unit->cmd->action,
+                                     AFMODE_FINISH );
                 unit->step = 0;
                 unit->handler = UNITH_RUN_SKILL;
             } else {
-                func_80071740( (s32)ctx, 3, unit->cmd->action, 1 );
+                Btl_LoadActionFiles( (s32)ctx, AFILES_ENEMY_SKILL, unit->cmd->action, AFMODE_POLL );
             }
             break;
         }

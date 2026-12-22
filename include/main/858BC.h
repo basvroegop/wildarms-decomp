@@ -10,47 +10,6 @@
 
 /* ===== The TMD converter ===== */
 
-// TMD primitives as Btl_TmdConvPrims reads them, after their 4-byte header (out, in, flag, mode);
-// the member names are those of the PsyQ libgs TMD_P_F3, TMD_P_TF3, TMD_P_G3G and TMD_P_TG3,
-// whose layouts these are less that header
-typedef struct {
-    u8  r0, g0, b0, code;
-    u16 n0, v0;
-    u16 v1, v2;
-} tmdF3_t;                        /* mode 0x20 */
-
-typedef struct {
-    u8  tu0, tv0;
-    u16 clut;
-    u8  tu1, tv1;
-    u16 tpage;
-    u8  tu2, tv2;
-    u16 p;
-    u16 n0, v0;
-    u16 v1, v2;
-} tmdFT3_t;                       /* mode 0x24 */
-
-typedef struct {
-    u8  r0, g0, b0, code;
-    u8  r1, g1, b1, dummy1;
-    u8  r2, g2, b2, dummy2;
-    u16 n0, v0;
-    u16 n1, v1;
-    u16 n2, v2;
-} tmdG3_t;                        /* mode 0x30 */
-
-typedef struct {
-    u8  tu0, tv0;
-    u16 clut;
-    u8  tu1, tv1;
-    u16 tpage;
-    u8  tu2, tv2;
-    u16 p;
-    u16 n0, v0;
-    u16 n1, v1;
-    u16 n2, v2;
-} tmdGT3_t;                       /* mode 0x34 */
-
 // the header of the model data Btl_ConvertTmd writes (btlMesh_t.data; member names invented, R7:
 // Btl_SetMeshTexture (712B4) and 62670 set btlMesh_t.unk_8 and verts from the two offsets)
 typedef struct {

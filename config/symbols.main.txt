@@ -1082,12 +1082,12 @@ pushZ = 0x800D25FC; // size:0x2
 
 // 7762C .data (still asm): the offsets of func_800893A8 (two records) and the frame tables of
 // func_80089688 and func_80089A50 after them
-D_800C963C = 0x800C963C; // size:0x10
-D_800C964C = 0x800C964C; // size:0x10
+armMuzzles = 0x800C963C; // size:0x10
+armFireFrames = 0x800C964C; // size:0x10
 // 7762C .sdata
 D_800D2880 = 0x800D2880; // size:0x4
 D_800D2884 = 0x800D2884; // size:0x4
-D_800D2888 = 0x800D2888; // size:0x4
+aimPitch = 0x800D2888; // size:0x4
 D_800D288C = 0x800D288C; // size:0x8
 D_800D2894 = 0x800D2894; // size:0x8
 
@@ -1943,6 +1943,19 @@ breakScriptForced = 0x8010E160;
 mapTint = 0x8011FB28;
 viewClip = 0x80120340;
 padBlock = 0x8012D228;
+// 5BA18, 7762C, 8CCB8: the sizes of a unit, the action files, aiming, bursts (lane 126)
+enemySkillFiles = 0x8001C8D8;
+summonFiles = 0x8001D930;
+actionFileLists = 0x800C8FAC;
+muzzlePos = 0x800C962C;
+effectHostBin = 0x800D2D60;
+effectHostOverlay = 0x800D2DB0;
+actionFiles = 0x800D2DC4;
+effectOverlay = 0x800D2EA8;
+effectBin = 0x800D2EB6;
+mainTargetSlot = 0x800D303C;
+mainTargetGroup = 0x800D3050;
+tricksterSlots = 0x800DCCC8;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3589,6 +3602,33 @@ Menu_CloseBestRunners = 0x800B058C; // type:func
 Menu_BestRunnersInput = 0x800B05B4; // type:func
 // 41554 (lane 126)
 Menu_DrawTextLines = 0x8005403C; // type:func
+// 5BA18, 7762C, 8CCB8: the sizes of a unit, the action files, aiming, bursts (lane 126)
+Btl_GetMonstersSizeKind = 0x8006E3D0; // type:func
+Btl_GetTouchDist = 0x8006FF60; // type:func
+Btl_FlashCritical = 0x800707F4; // type:func
+Btl_ValueColour = 0x800716BC; // type:func
+Btl_LoadActionFiles = 0x80071740; // type:func
+Btl_LoadForceFiles = 0x80071864; // type:func
+Btl_LoadDefaultEffects = 0x80071A54; // type:func
+Btl_GetUnitRadius = 0x80071AE8; // type:func
+Btl_GetUnitHeight = 0x80071AF4; // type:func
+Btl_GetUnitSizeKind = 0x80071B00; // type:func
+Btl_SizeKindRadius = 0x80071B0C; // type:func
+Btl_SizeKindShotDist = 0x80071B7C; // type:func
+Btl_CountByAttack = 0x8007240C; // type:func
+Btl_CountWeakTo = 0x80072438; // type:func
+Btl_CountByElements = 0x80072460; // type:func
+Btl_SkillSetBadOmen = 0x8009F62C; // type:func
+Btl_FlinchTargetBy = 0x800A1C3C; // type:func
+Btl_StartRudyFinish = 0x800A287C; // type:func
+Btl_StartJackFinish = 0x800A28E0; // type:func
+Btl_StartCeciliaFinish = 0x800A2968; // type:func
+Btl_StartRunFailedMark = 0x800A29F4; // type:func
+Btl_StartCastRing = 0x800A2BBC; // type:func
+Btl_StartAbsorbableCastRing = 0x800A2C08; // type:func
+Btl_StartHitBurst = 0x800A2D5C; // type:func
+Btl_StartCriticalBurst = 0x800A2E04; // type:func
+Btl_StartEnterEffect = 0x800A2E80; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

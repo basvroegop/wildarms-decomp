@@ -415,7 +415,7 @@ s32 func_8017CBF8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 func_8017CD2C
 
 Starts effect 0x5ED from unit on target: one entry of kind 0x5F at target's place plus its
-offset, for 16 frames; the record keeps both units and target's func_80071B0C value
+offset, for 16 frames; the record keeps both units and target's Btl_SizeKindRadius value
 ================
 */
 s32 func_8017CD2C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -430,7 +430,7 @@ s32 func_8017CD2C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     id = Btl_StartUpperEffect( ctx, 0x5ED, 1, &entry );
     if ( id >= 0 ) {
-        btlEffectArgs[id].arg = func_80071B0C( func_80071B00( target ) ) / 256;
+        btlEffectArgs[id].arg = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256;
         btlEffectArgs[id].unit = unit;
         btlEffectArgs[id].target = target;
     }

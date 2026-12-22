@@ -776,9 +776,9 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
 {
     btlCtx_t            *ctx;
     btlTmd_t            *tmd;
-    UnkTmdHdr_8006C864  *hdr;
-    UnkTmdTNF3_80077180 *tnf3;
-    UnkTmdNF3_80077180  *nf3;
+    tmdHeader_t         *hdr;
+    tmdTNF3_t           *tnf3;
+    tmdNF3_t            *nf3;
     POLY_FT3            *pft3;
     POLY_F3             *pf3;
     long                opz;
@@ -792,7 +792,7 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
     tmd->primTop = tmd->top + tmd->obj[4];
     i = 0;
     ctx = btlCtx;
-    hdr = (UnkTmdHdr_8006C864 *)tmd->primTop;
+    hdr = (tmdHeader_t *)tmd->primTop;
     pft3 = *ft3;
     pf3 = *f3;
     if ( ( hdr->mode & 0x25 ) == 0x25 ) {
@@ -802,7 +802,7 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
             }
             ctx->unk_7534.cd = hdr->mode;
             hdr++;
-            tnf3 = (UnkTmdTNF3_80077180 *)hdr;
+            tnf3 = (tmdTNF3_t *)hdr;
             gte_ldv3( (SVECTOR *)tmd->vertTop + tnf3->v0, (SVECTOR *)tmd->vertTop + tnf3->v1,
                       (SVECTOR *)tmd->vertTop + tnf3->v2 );
             gte_rtpt();
@@ -844,7 +844,7 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
                     pft3++;
                 }
             }
-            hdr = (UnkTmdHdr_8006C864 *)( tnf3 + 1 );
+            hdr = (tmdHeader_t *)( tnf3 + 1 );
         }
     }
     if ( ( hdr->mode & 0x25 ) == 0x21 ) {
@@ -854,7 +854,7 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
             }
             ctx->unk_7534.cd = hdr->mode;
             hdr++;
-            nf3 = (UnkTmdNF3_80077180 *)hdr;
+            nf3 = (tmdNF3_t *)hdr;
             gte_ldv3( (SVECTOR *)tmd->vertTop + nf3->v0, (SVECTOR *)tmd->vertTop + nf3->v1,
                       (SVECTOR *)tmd->vertTop + nf3->v2 );
             gte_rtpt();
@@ -879,7 +879,7 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
                     pf3++;
                 }
             }
-            hdr = (UnkTmdHdr_8006C864 *)( nf3 + 1 );
+            hdr = (tmdHeader_t *)( nf3 + 1 );
         }
     }
     *ft3 = pft3;

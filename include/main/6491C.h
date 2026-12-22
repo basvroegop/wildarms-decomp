@@ -10,26 +10,6 @@
 // Btl_StateStart first)
 extern s32 (*btlStateHandlers[BTL_STATE_COUNT])( btlCtx_t *ctx );  // by BTL_STATE_*
 
-// the bodies of the TMD packets Btl_DrawTmd draws, after their header word
-// (UnkTmdHdr_8006C864); the member names are those of the PsyQ libgs TMD_P_TNF3 and TMD_P_NF3
-typedef struct {
-    u_char  tu0, tv0;
-    u_short clut;
-    u_char  tu1, tv1;
-    u_short tpage;
-    u_char  tu2, tv2;
-    u_short p;
-    u_char  r0, g0, b0, p0;
-    u_short v0, v1;
-    u_short v2, p1;
-} UnkTmdTNF3_80077180;                  /* mode 0x25: textured, flat, not lit */
-
-typedef struct {
-    u_char  r0, g0, b0, code;
-    u_short v0, v1;
-    u_short v2, p;
-} UnkTmdNF3_80077180;                   /* mode 0x21: flat, not lit */
-
 //
 // 6491C.c
 //

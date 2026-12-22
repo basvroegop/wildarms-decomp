@@ -114,7 +114,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 
 ## 4. BIN\CDEF.BIN: modules cdef00-cdef12 (part 1)
 
-- **Load:** Btl_LoadFile (55710), state 7, reads entry D_800D2EA8 (0x7000 bytes at 0x7000 * n) whole to
+- **Load:** Btl_LoadFile (55710), state 7, reads entry effectOverlay (0x7000 bytes at 0x7000 * n) whole to
   0x8017C000.
 - **Layout:** no header. Each entry is rodata, text and data from 0x8017C000.
 - **Size per entry** (offsets of the .data / of the stale tail):
@@ -448,7 +448,7 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
   initialiser has no pad word).
 - **Cross-jumped tails show where a statement sits.** cdef00 func_8017ED20 (the swing entry
   step of mode 1): retail merges the tails of the i == 0 / else arms, which only happens when the
-  vy update is in both arms (after vx, before vz for the dx/dz arms; with the func_80071AF4 call
+  vy update is in both arms (after vx, before vz for the dx/dz arms; with the Btl_GetUnitHeight call
   for the unit arms); `move` set before the two size calls fixes the switch index's register.
 - **Locals for values the switch carries:** cdef08 func_8017C6F4 keeps group and slot in a1/a2
   until step 34's message call (locals, not re-reads), the square's bounds in two stack arrays

@@ -1963,7 +1963,7 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
         }
         if ( id < 0 ) {
             n = Btl_GetRuneIndex( unit );
-            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
+            if ( n >= 0 && !Btl_CountByElements( ctx, guardianDefs[n].element, COUNT_NULLIFY ) ) {
                 j = Btl_GetAutoForce( unit, list, FORCE_SUMMON );
                 if ( j != 0 ) {
                     entry = j;
@@ -1984,7 +1984,7 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
         }
         if ( id < 0 ) {
             n = Btl_GetRuneIndex( unit );
-            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 )
+            if ( n >= 0 && !Btl_CountByElements( ctx, guardianDefs[n].element, COUNT_NULLIFY )
                  && ( j = Btl_GetAutoForce( unit, list, FORCE_SUMMON ) ) != 0 ) {
                 entry = j;
                 cmd = n;
@@ -1998,7 +1998,7 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
     if ( id >= 0 ) {
         mask = armDefs[id].element;
         if ( armDefs[id].unk_4_2 & 2 ) {
-            if ( !func_80072460( ctx, mask, 4 ) ) {
+            if ( !Btl_CountByElements( ctx, mask, COUNT_NULLIFY ) ) {
                 slot = -1;
                 group = -1;
             } else {
@@ -2106,7 +2106,7 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
         if ( id < 0 ) {
             // RULE-EXCEPTION: R30, as Btl_JackBalanced: the slot in n's register, the entry in j's
             n = Btl_GetRuneIndex( unit );
-            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
+            if ( n >= 0 && !Btl_CountByElements( ctx, guardianDefs[n].element, COUNT_NULLIFY ) ) {
                 j = Btl_GetAutoForce( unit, list, FORCE_SUMMON );
                 if ( j != 0 ) {
                     entry = j;
@@ -2118,7 +2118,7 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
     if ( id >= 0 ) {
         mask = armDefs[id].element;
         if ( armDefs[id].unk_4_2 & 2 ) {
-            if ( !func_80072460( ctx, mask, 3 ) ) {
+            if ( !Btl_CountByElements( ctx, mask, COUNT_RESIST ) ) {
                 slot = -1;
                 group = -1;
             } else {
@@ -2562,7 +2562,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
         if ( id < 0 ) {
             // RULE-EXCEPTION: R30, as Btl_JackBalanced: the slot in n's register, the entry in j's
             n = Btl_GetRuneIndex( unit );
-            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
+            if ( n >= 0 && !Btl_CountByElements( ctx, guardianDefs[n].element, COUNT_NULLIFY ) ) {
                 j = Btl_GetAutoForce( unit, list, FORCE_SUMMON );
                 if ( j != 0 ) {
                     entry = j;
@@ -2596,7 +2596,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
         if ( id < 0 ) {
             // RULE-EXCEPTION: R30, as above
             n = Btl_GetRuneIndex( unit );
-            if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 )
+            if ( n >= 0 && !Btl_CountByElements( ctx, guardianDefs[n].element, COUNT_NULLIFY )
                  && ( j = Btl_GetAutoForce( unit, list, FORCE_SUMMON ) ) != 0 ) {
                 entry = j;
                 cmd = n;
@@ -2701,7 +2701,7 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
         // RULE-EXCEPTION: R30, retail keeps the slot in the register of n ($s2) and the entry in
         // that of j ($s0); separate locals take other registers and change the code
         n = Btl_GetRuneIndex( unit );
-        if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
+        if ( n >= 0 && !Btl_CountByElements( ctx, guardianDefs[n].element, COUNT_NULLIFY ) ) {
             j = Btl_GetAutoForce( unit, list, FORCE_SUMMON );
             if ( j != 0 ) {
                 entry = j;

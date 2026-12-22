@@ -75,7 +75,7 @@ s32 func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C170
 
 Starts effect 0x12E on unit: one entry of kind 0x58 at its place plus its offset, 64 frames,
-sized by its func_80071B0C value and its height; sound 5
+sized by its Btl_SizeKindRadius value and its height; sound 5
 ================
 */
 s32 func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -86,10 +86,10 @@ s32 func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.unk_1 = 0x58;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
-    entry.move.to.vx = func_80071B0C( func_80071B00( unit ) );
+    entry.move.to.vx = Btl_SizeKindRadius( Btl_GetUnitSizeKind( unit ) );
     entry.move.to.vz = entry.move.to.vx / 256;
     entry.move.left = 0x40;
-    entry.move.frames = ( func_80071AF4( unit ) + 0xA00 ) / 64;
+    entry.move.frames = ( Btl_GetUnitHeight( unit ) + 0xA00 ) / 64;
     entry.move.ease = entry.move.to.vx / 64;
     Btl_StartUpperEffect( ctx, 0x12E, 1, &entry );
     Snd_Play( 5 );

@@ -106,7 +106,7 @@ Btl_StatePartyEnter
 
 BTL_STATE_PARTY_ENTER (invented name, R7): steps 0..2 run the party units' moves (a move that
 counts up from below 0 restarts the record's animation at its end, and marks D_800D2A70[id]; a
-mark at frame 18 plays sound 0x16 and calls func_800A2E80) until every record's animation is
+mark at frame 18 plays sound 0x16 and calls Btl_StartEnterEffect) until every record's animation is
 done; step 3 loads the battle file and sets up the groups and the camera, then
 BTL_STATE_CAMERA_HOME
 ================
@@ -145,7 +145,7 @@ s32 Btl_StatePartyEnter( btlCtx_t *ctx )
                 if ( rec->anim.frame == 18 && D_800D2A70[id] ) {
                     Snd_Play( 0x16 );
                     D_800D2A70[id] = 0;
-                    func_800A2E80( ctx, unit );
+                    Btl_StartEnterEffect( ctx, unit );
                 }
                 if ( rec->anim.flags & 0x1 ) {
                     done++;
@@ -190,7 +190,7 @@ s32 Btl_StateCameraHome( btlCtx_t *ctx )
         ctx->step++;
         if ( Btl_CountInstantUnits( ctx ) != 0 ) {
             Btl_LoadFile( 40, 1 );
-            func_80071A54();
+            Btl_LoadDefaultEffects();
             Btl_SetState( ctx, BTL_STATE_LOAD_MONSTERS );
         } else {
             Btl_LoadFile( 4, 1 );
@@ -199,7 +199,7 @@ s32 Btl_StateCameraHome( btlCtx_t *ctx )
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_LoadFile( 40, 1 );
-        func_80071A54();
+        Btl_LoadDefaultEffects();
         Btl_SetState( ctx, BTL_STATE_LOAD_MONSTERS );
     } else {
         Btl_LoadFile( 4, 1 );
@@ -453,8 +453,8 @@ s32 Btl_StateInput( btlCtx_t *ctx )
 Btl_StateRunFailed
 
 BTL_STATE_RUN_FAILED (invented name, R7): after a failed escape, waits for the message box, fades
-the screen in (Gfx_StartFade), turns the party units back (func_800A29F4) and waits for their
-effects; then the monsters' turn, BTL_STATE_TURN
+the screen in (Gfx_StartFade), turns the party units back (Btl_StartRunFailedMark) and waits for
+their effects; then the monsters' turn, BTL_STATE_TURN
 ================
 */
 s32 Btl_StateRunFailed( btlCtx_t *ctx )
@@ -481,7 +481,7 @@ s32 Btl_StateRunFailed( btlCtx_t *ctx )
             id = partyList.ids[i];
             unit = &ctx->party->unit[id];
             if ( Btl_IsStanding( unit ) != 0 ) {
-                func_800A29F4( ctx, unit );
+                Btl_StartRunFailedMark( ctx, unit );
             }
         }
         break;
@@ -609,7 +609,7 @@ s32 Btl_StateTurn( btlCtx_t *ctx )
         Btl_Reset( ctx, 2 );
         Btl_ApplyTurnStates();
         Btl_BuildOrder();
-        btlRemovals.unk_0 = 0;
+        btlRemovals.count = 0;
         Btl_PlaceCamera( ctx );
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_ReadyParty( ctx );
@@ -740,10 +740,10 @@ s32 Btl_StateActed( btlCtx_t *ctx )
         ctx->group = 4;
         Btl_ForEachUnit( ctx, UNITS_RUN );
         if ( Btl_ForEachUnit( ctx, UNITS_BUSY ) == 0 ) {
-            for ( i = 0; i < btlRemovals.unk_0; i++ ) {
-                Btl_RemoveUnit( ctx, btlRemovals.unk_4[i], btlRemovals.unk_C[i] );
+            for ( i = 0; i < btlRemovals.count; i++ ) {
+                Btl_RemoveUnit( ctx, btlRemovals.groups[i], btlRemovals.slots[i] );
             }
-            btlRemovals.unk_0 = 0;
+            btlRemovals.count = 0;
             ctx->step++;
             if ( secondCmdMember != 0 ) {
                 if ( ctx->groups.count != 0 ) {

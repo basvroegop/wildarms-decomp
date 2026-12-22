@@ -23,20 +23,15 @@ extern btlModelTex_t guardianModel; // .data (still asm): the Guardian's model, 
                                     // (Btl_PartySummon); files[0], [1] two kind-6 files
 extern s32  D_800C9570[3];          // .data (still asm)
 
-// the 0x2000-byte table of file pointers of one Btl_GetFile kind (55710's partyFiles and
-// effectFiles point at two of them); Btl_PartySummon copies one over the other
-typedef struct {
-    u_long  *unk_0[0x800];
-} UnkFileTable_80084A88;
-
 // read only by this unit's C so far (owners open)
-extern UnkEntry_8001C8D8 *D_800D2DC4;   // .sbss common: the entry list func_80071740 (5BA18) uses
+extern actionFiles_t *actionFiles;  // .sbss common: the files of the action under way
+                                    // (Btl_LoadActionFiles, 5BA18; invented name, R7)
 
 // this unit's data (invented names, R7)
 extern u8   forceStartKinds[3][4];  // .data (still asm): the start sequence of each Force, by
                                     // party slot and force - 1 (FORCE_*): 1 "ARM Lock On", 4 "Fury
                                     // Shot", 2 Jack's, 3 "Mystic", 0 none (Btl_PartyAim; below 0:
-                                    // no func_80071864)
+                                    // no Btl_LoadForceFiles)
 extern s8   savedBattleView;        // .sdata: gameSettings.battleView while a Guardian is out
                                     // (Btl_PartySummon, Btl_PartyGuardian; 5BA18); -1 none
 

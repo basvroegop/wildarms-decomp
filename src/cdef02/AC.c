@@ -41,10 +41,10 @@ s32 func_8017C0AC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
             Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
             Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
             if ( D_80180B7C.flags & SPAWNF_LIFT_FROM ) {
-                entries[i].move.from.vy += func_80071AF4( unit ) * D_80180B7C.fromLift;
+                entries[i].move.from.vy += Btl_GetUnitHeight( unit ) * D_80180B7C.fromLift;
             }
             if ( D_80180B7C.flags & SPAWNF_LIFT_TO ) {
-                entries[i].move.to.vy += func_80071AF4( target ) * D_80180B7C.toLift;
+                entries[i].move.to.vy += Btl_GetUnitHeight( target ) * D_80180B7C.toLift;
             }
         } else {
             entries[i].move.from = *D_80180B7C.from;
@@ -419,7 +419,7 @@ s32 func_8017D040( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     func_8017CAAC( ctx, target, 0, 0, 4 );
     Btl_StartBurst( ctx, target, 0x10, 1, 5, 0x50, 0x51 );
     func_8017CA10( ctx, target, 5, 0 );
-    func_800A1C3C( ctx, target, unit );
+    Btl_FlinchTargetBy( ctx, target, unit );
     return 0;
 }
 
@@ -428,7 +428,7 @@ s32 func_8017D040( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017D104
 
 Command callback: light vectors D_80180B24 (0x2000, 0x2000, 0x2000), spawns effect 0x3EB from
-unit to target, func_800A1C3C, sound 0x1F
+unit to target, Btl_FlinchTargetBy, sound 0x1F
 ================
 */
 void func_8017D104( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -448,7 +448,7 @@ void func_8017D104( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     D_80180B7C.fromLift = 0;
     D_80180B7C.toLift = 0;
     func_8017C0AC( ctx, unit, target );
-    func_800A1C3C( ctx, target, unit );
+    Btl_FlinchTargetBy( ctx, target, unit );
     Snd_Play( 0x1F );
 }
 
@@ -1111,7 +1111,7 @@ Entry step: at step 1 makes the entry a 16-frame move (i + 16 left) from unit's 
 Btl_GetUnitAim offset) to target's place (plus its offset) at target's height; the first entry's
 model gets bit 0x10, and the last entry sets bit 0x80 of the record's flags and moves the record
 on. Steps 2-4 chain 16-frame moves from where the last one ended: to target's place, shifted by
-its func_80071AE8 width (step 2; after the last entry the light vectors (func_8017C680) and
+its Btl_GetUnitRadius width (step 2; after the last entry the light vectors (func_8017C680) and
 func_8017CB80 kind 0x14 at the move's start), then to unit's place shifted by twice unit's
 width in z (step 3), then to unit's Btl_GetUnitAim point (step 4); the last entry moves the
 record on. Step 5 drops the entry. Then places the model, turned 0x800. Returns 1 while the
@@ -1137,7 +1137,7 @@ s32 func_8017E9D0( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->to = Btl_GetUnitMove( target )->pos;
         Btl_AddPos( &move->from, Btl_GetUnitAim( unit ) );
         Btl_AddPos( &move->to, Btl_GetUnitOffset( target ) );
-        move->to.vy -= func_80071AF4( target );
+        move->to.vy -= Btl_GetUnitHeight( target );
         if ( i == 0 ) {
             model->flags |= 0x10;
         }
@@ -1152,8 +1152,8 @@ s32 func_8017E9D0( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->left = 16;
         move->from = move->to;
         move->to = Btl_GetUnitMove( target )->pos;
-        move->to.vx += func_80071AE8( target );
-        move->to.vz -= func_80071AE8( target );
+        move->to.vx += Btl_GetUnitRadius( target );
+        move->to.vz -= Btl_GetUnitRadius( target );
         if ( i == rec->count - 1 ) {
             func_8017C680( 0x800, 0x800, 0, 0, 0, 0 );
             func_8017CB80( ctx, &move->from, 0x14, 1, 0xC, 0x90, 0x08000000 );
@@ -1166,7 +1166,7 @@ s32 func_8017E9D0( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->left = 16;
         move->from = move->to;
         move->to = Btl_GetUnitMove( unit )->pos;
-        move->to.vz += func_80071AE8( unit ) * 2;
+        move->to.vz += Btl_GetUnitRadius( unit ) * 2;
         if ( i == rec->count - 1 ) {
             rec->step++;
         }
@@ -1207,8 +1207,8 @@ void func_8017EDCC( btlEffect_t *rec, s32 i, btlEffectEntry_t *entry,
     btlMove_t *move = &entry->move;
     s32 n = rec - btlEffects;
     btlUnit_t *target = btlEffectArgs[n].target;
-    s32 rise = func_80071AF4( btlEffectArgs[n].unit );
-    s32 fall = func_80071AF4( target );
+    s32 rise = Btl_GetUnitHeight( btlEffectArgs[n].unit );
+    s32 fall = Btl_GetUnitHeight( target );
 
     switch ( rec->step - 1 ) {
     case 1:
@@ -1283,7 +1283,7 @@ s32 func_8017EF64( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
 ================
 func_8017F198
 
-The two func_80071AF4 calls are kept for nothing: their results are never used
+The two Btl_GetUnitHeight calls are kept for nothing: their results are never used
 ================
 */
 void func_8017F198( btlEffect_t *rec, s32 arg1, btlEffectEntry_t *entry,
@@ -1293,8 +1293,8 @@ void func_8017F198( btlEffect_t *rec, s32 arg1, btlEffectEntry_t *entry,
     btlUnit_t *unit = btlEffectArgs[n].unit;
     btlUnit_t *target = btlEffectArgs[n].target;
 
-    func_80071AF4( unit );
-    func_80071AF4( target );
+    Btl_GetUnitHeight( unit );
+    Btl_GetUnitHeight( target );
     if ( rec->step - 1 == 1 ) {
         model->view.scale.vy = 0x1000;
         model->view.scale.vx += 0x500;

@@ -7,27 +7,25 @@
 #include "common.h"
 #include "main/btl_local.h"
 
-// a TMD primitive packet as Btl_SetTmdTexture walks it: a header word, then a body whose size the
-// mode gives
-typedef struct {
-    u_char  olen;
-    u_char  ilen;
-    u_char  flag;
-    u_char  mode;               /* 0x34: a lit, gouraud, textured triangle */
-} UnkTmdHdr_8006C864;
+// what Btl_LoadActionFiles loads for: the kind of action, an index of actionFileLists, and the mode
+// (invented names, R7)
+#define AFILES_ARM              0
+#define AFILES_FAST_DRAW        1
+#define AFILES_SPELL            2
+#define AFILES_ENEMY_SKILL      3
+#define AFILES_FORCE            4
+#define AFILES_ITEM             5
 
-// the body of a mode 0x34 packet (the fields of libgs's TMD_P_TG3 after its header word)
-typedef struct {
-    u_char  tu0, tv0;
-    u_short clut;
-    u_char  tu1, tv1;
-    u_short tpage;
-    u_char  tu2, tv2;
-    u_short p;
-    u_short n0, v0;
-    u_short n1, v1;
-    u_short n2, v2;
-} UnkTmdTG3_8006C864;
+#define AFMODE_START            0
+#define AFMODE_POLL             1
+#define AFMODE_FINISH           2
+
+// Btl_CountUnits' tests (invented names, R7)
+#define COUNT_ATTACK            0
+#define COUNT_WEAK              1
+#define COUNT_OPEN              2
+#define COUNT_RESIST            3
+#define COUNT_NULLIFY           4
 
 //
 // 5BA18.c
@@ -75,11 +73,11 @@ s32  Btl_GetBackdrop( void );          // the battle's backdrop (btlBackdropId)
 s32  Btl_PickEncounter( btlCtx_t *ctx );            // ctx is not read (Btl_StateStart passes it)
 void Btl_RankPartyBySpeed( void );
 s32  Btl_CountMonsters( void );
-s32  func_8006E3D0( btlCtx_t *ctx, s32 mean );
+s32  Btl_GetMonstersSizeKind( btlCtx_t *ctx, s32 mean );
 s32  Btl_TryRun( btlCtx_t *ctx );
 void Btl_RollSurprise( btlCtx_t *ctx );
 void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf ); // the party's status window
-s32  func_800716BC( s32 value, s32 max );                // Menu_ValueColour (33EE8)
+s32  Btl_ValueColour( s32 value, s32 max );                // Menu_ValueColour (33EE8)
 s32  Btl_BuildOrder( void );                             // implicit int: $v0 live at the exit
 s32  Btl_NextInOrder( btlCtx_t *ctx );
 void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd );                // its handler, by command kind (CMD_*)
@@ -95,7 +93,7 @@ void Btl_QueueRemoval( s32 group, s32 slot );           // appends to btlRemoval
 void Btl_RetargetCmd( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_SetMoveToTarget( btlCtx_t *ctx, btlUnit_t *unit, btlMove_t *move,
                     s32 group, s32 slot );       // R36: falls off its end (implicit int)
-s32  func_8006FF60( btlCtx_t *ctx, s32 group, s32 slot, s32 arg3 );
+s32  Btl_GetTouchDist( btlCtx_t *ctx, s32 group, s32 slot, s32 radius );
 s32  Btl_RollFastDraw( s32 id );
 s32  Btl_ClearBattleStates( btlCtx_t *ctx, s32 mode );
 void Btl_LoadHp( btlUnit_t *unit );
@@ -107,7 +105,7 @@ void Btl_LoadAccessoryAbilities( btlUnit_t *unit );
 void Btl_LoadMonsterAbilities( btlUnit_t *unit );
 void Btl_ResetAbilities( btlUnit_t *unit, s32 arg1 );
 s32  Btl_TestBit( u8 *bits, s32 bit );
-void func_800707F4( btlCtx_t *ctx, VECTOR *pos );
+void Btl_FlashCritical( btlCtx_t *ctx, VECTOR *pos );
 s32  Btl_CanTakeCmd( btlCtx_t *ctx, s32 group, s32 slot, s32 kind );
 s32  Btl_SetBit( btlUnit_t *unit, u8 *bits, s32 bit );           // sets bit; implicit int
 void Btl_ClearBit( btlUnit_t *unit, u8 *bits, s32 bit );           // clears bit in bits
@@ -118,23 +116,23 @@ s32  Btl_CalcDamage( btlCtx_t *ctx, btlUnit_t *unit );
 void Btl_ScaleUnit( btlUnit_t *unit, s32 keep );
 void Btl_ClearStatusPanels( s32 arg0 );                     // the callee does not read arg0
 void Btl_ShowStatusPanel( s32 i, u8 arg1 );
-s32  func_80071740( s32 arg0, s32 kind, s32 idx, s32 mode );
-s32  func_80071864( s32 arg0, s32 arg1, s32 arg2, s32 arg3 );
+s32  Btl_LoadActionFiles( s32 ctx, s32 kind, s32 idx, s32 mode );   // AFILES_*, AFMODE_*
+s32  Btl_LoadForceFiles( s32 ctx, s32 slot, s32 force, s32 mode );
 void Btl_StartShake( btlCtx_t *ctx, s32 arg1, s16 arg2 );
 void Btl_SetAnimEntry( btlAnimObj_t *obj, s32 arg1 );
 s32  Btl_SetAnimObj( btlAnimObj_t *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4, s32 scale );
 void Btl_ShakeForUnit( btlCtx_t *ctx, btlUnit_t *unit );
 void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->unk_178
 void Btl_GetUnitPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->offset
-void func_80071A54( void );
+void Btl_LoadDefaultEffects( void );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads only the unit (arg0), nine callers
 // (33EE8, 6824C, 6C9EC) pass the unit alone and 62670 passes (unit, group); no one prototype fits
 btlObj_t *Btl_GetUnitObj();
-s32  func_80071AE8( btlUnit_t *unit );             // unk_104 << 8
-s32  func_80071AF4( btlUnit_t *unit );             // unk_106 << 8
-s32  func_80071B00( btlUnit_t *unit );             // unk_108
-s32  func_80071B0C( u8 i );
-s32  func_80071B7C( u8 kind );
+s32  Btl_GetUnitRadius( btlUnit_t *unit );      // radius << 8
+s32  Btl_GetUnitHeight( btlUnit_t *unit );      // height << 8
+s32  Btl_GetUnitSizeKind( btlUnit_t *unit );
+s32  Btl_SizeKindRadius( u8 kind );
+s32  Btl_SizeKindShotDist( u8 kind );
 s32  Btl_GetUnitGroup( btlUnit_t *unit );             // unit->group
 s16  Btl_GetUnitSlot( btlUnit_t *unit );             // unit->slot (the overlay callers sign-extend it)
 s16  Btl_GetUnitObjId( btlUnit_t *unit );             // unit->objId (the overlay callers sign-extend it)
@@ -143,10 +141,10 @@ btlUnit_t *Btl_PickUnitByHp( btlCtx_t *ctx, s16 *group, s16 *slot, s32 highest )
 s32  Btl_GetGroupMeanHp( btlCtx_t *ctx, btlGroup_t *group );                  // mean HP
 btlGroup_t *Btl_PickGroup( btlCtx_t *ctx, s16 *group );
 btlUnit_t *Btl_PickUnitByLevel( btlCtx_t *ctx, s16 *group, s16 *slot, u8 min );
-s32  Btl_CountUnits( btlCtx_t *ctx, s16 value, u8 mask, s32 kind );          // counts units
-s32  func_8007240C( btlCtx_t *ctx, s32 group );
-s32  func_80072438( btlCtx_t *ctx, u8 arg1 );
-s32  func_80072460( btlCtx_t *ctx, s32 mask, s32 arg2 );
+s32  Btl_CountUnits( btlCtx_t *ctx, s16 value, u8 mask, s32 kind );  // COUNT_*
+s32  Btl_CountByAttack( btlCtx_t *ctx, s32 level );
+s32  Btl_CountWeakTo( btlCtx_t *ctx, u8 elements );
+s32  Btl_CountByElements( btlCtx_t *ctx, s32 elements, s32 kind );
 s32  Btl_GroupIgnores( btlCtx_t *ctx, s16 group, u8 mask );
 btlUnit_t *Btl_PickWeakUnit( btlCtx_t *ctx, s16 *group, s16 *slot, u8 mask );
 btlUnit_t *Btl_PickOpenUnit( btlCtx_t *ctx, s16 *group, s16 *slot, s16 mode );
@@ -182,7 +180,7 @@ VECTOR           *Btl_GetUnitAim( btlUnit_t *unit );            // &unit->unk_17
 //
 extern s32 btlFrameSteps[5];            // per VSync mode of vsyncMode: the battle's frame step
                                         // (Btl_SetVSyncMode puts it in ctx->clockStep)
-extern UnkEntry_8001C8D8 **D_800C8FAC[6];  // per kind, the entry lists by index (func_80071740)
+extern actionFiles_t **actionFileLists[6]; // per AFILES_*, the lists by the action's id
 extern s32 D_800C8E18[6];               // response differences: Btl_RollSurprise takes the first above
 extern s32 D_800C8E30[7];               // added to the rank, by that difference
 extern s32 D_800C8E4C[5];               // percent chance per rank (Btl_RollSurprise)
@@ -209,9 +207,11 @@ extern u8  D_800D2A50;                  // Btl_DrawPartyStatus's frame counter (
 //
 // read only by this unit's C so far (owners open: .sbss commons)
 //
-extern s16 D_800D2EA8;
-extern s32 D_800D2D60;                  // .sbss: func_80071740's last entry index (mode 2)
-extern s16 D_800D2EB6;
+// the effect overlay Btl_LoadFile reads (Btl_LoadActionFiles sets them): its index in the archive
+// BIN_CDEF + effectBin, and for a read from the development kit's host the same two
+extern s16 effectOverlay;
+extern s16 effectBin;
+extern s32 effectHostBin;               // set, never read
 extern u8  D_80114CFC[4];               // .bss commons: set by Btl_ShowStatusPanel, the next object
 extern u8  D_80114D00[4];               // after btlStatusBox; 0x40 when D_80114CFC is set
 
