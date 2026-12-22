@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include <abs.h>
+#include <inline_c.h>
 #include "cdstg125/map_125_malduke.h"
 
 // the map data (main reads it through the descriptor at its start); the literals of the C
@@ -310,6 +311,102 @@ void Map_StartTwinGrids( s32 n )
 }
 
 INCLUDE_ASM("asm/cdstg125/nonmatchings/map_125_malduke", Map_StepTwinGrids);
+
+#ifdef NON_MATCHING
+/*
+================
+Map_StepTwinGrids
+
+Step handler of Map_StartTwinGrids' record: unless a battle is on (a record turned off is freed),
+projects both grids (each quad 128 wide and deep, the first one stepping down by 16, the second
+up) into entry 1 of the first ordering table, inside their texture windows; the texture scrolls by
+scriptBlock.unk_50 a frame (the frame count gridTicks)
+NON_MATCHING: a byte twin of cdstg073's Map_StepTwinGrids, and its draft: the wall is noted there
+================
+*/
+void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
+{
+    SVECTOR     v;
+    u_long      *ot;
+    POLY_FT4    *poly;
+    SVECTOR     *p;
+    s32         speed;
+    s32         row;
+    s32         col;
+    s32         u;
+
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
+        return;
+    }
+    if ( rec->id < 0 ) {
+        rec->id = 0;
+        return;
+    }
+    speed = mainIface->script->unk_50;
+    ot = arg->ot[0];
+    addPrim( &ot[1], &gridWindows1[buf][1] );
+    for ( row = 0; row < 8; row++ ) {
+        u = row % 2 * 64;
+        for ( col = 0; col < 8; col++ ) {
+            p = &gridPoints1[row * 8 + col];
+            poly = &gridQuads1[buf][row * 8 + col];
+            setVector( &v, p->vx - 512, p->vy, p->vz );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x0 );
+            setVector( &v, p->vx - 384, p->vy, p->vz );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x1 );
+            setVector( &v, p->vx - 512, p->vy - 16, p->vz - 128 );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x2 );
+            setVector( &v, p->vx - 384, p->vy - 16, p->vz - 128 );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x3 );
+            poly->u0 = poly->u2 = u;
+            poly->u1 = poly->u3 = u + 64;
+            poly->v0 = poly->v1 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64;
+            poly->v2 = poly->v3 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64 + 64;
+            addPrim( &ot[1], poly );
+        }
+    }
+    addPrim( &ot[1], &gridWindows1[buf][0] );
+    addPrim( &ot[1], &gridWindows2[buf][1] );
+    for ( row = 0; row < 8; row++ ) {
+        u = row % 2 * 64;
+        for ( col = 0; col < 8; col++ ) {
+            p = &gridPoints2[row * 8 + col];
+            poly = &gridQuads2[buf][row * 8 + col];
+            setVector( &v, p->vx - 512, p->vy, p->vz );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x0 );
+            setVector( &v, p->vx - 384, p->vy, p->vz );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x1 );
+            setVector( &v, p->vx - 512, p->vy + 16, p->vz - 128 );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x2 );
+            setVector( &v, p->vx - 384, p->vy + 16, p->vz - 128 );
+            gte_ldv0( &v );
+            gte_rtps();
+            gte_stsxy( &poly->x3 );
+            poly->u0 = poly->u2 = u;
+            poly->u1 = poly->u3 = u + 64;
+            poly->v0 = poly->v1 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64;
+            poly->v2 = poly->v3 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64 + 64;
+            addPrim( &ot[1], poly );
+        }
+    }
+    addPrim( &ot[1], &gridWindows2[buf][0] );
+    gridTicks++;
+}
+#endif
 
 /*
 ================

@@ -487,9 +487,8 @@ INCLUDE_RODATA("asm/opening/nonmatchings/title_main", D_80142064);
 //   byte-exact it is MATCH-PENDING (R17).
 // - runFlags must be unsigned: retail switches on runFlags & 0x7F with equality tests only
 //   and compares runFlags < 100 with sltiu. Both come out so only from an unsigned object;
-//   main's sys_main.h declares it s32 (main itself only tests bits of it). With u32 in sys_main.h
-//   and
-//   sys_main.c every C function of main still matches (tried); a request for the header lane.
+//   main's sys_main.h declares it s32, and with u32 there main's byte gate fails. The cast at the
+//   comparison keeps the draft's behaviour retail's (make equiv).
 // - Register walls: the first block (retail keeps bootSettings in $v1 and stores semi first, in
 //   the load delay); the tile search (retail has k in $s3 and &promptTiles in $s1, mine the other
 //   way round, and fills the delay slot of the promptTilesLit test from the fall-through).
@@ -873,7 +872,7 @@ void main( void )
                 }
                 break;
             }
-            if ( !( runFlags & OPSTEP_MOVIE ) && runFlags < 100 ) {
+            if ( !( runFlags & OPSTEP_MOVIE ) && (u32)runFlags < 100 ) {
                 if ( *debugSetting & 0x1 ) {
                     Sys_Print( 216, 336, ot, prim, "DEBUG MODE %d", 0 );
                 }

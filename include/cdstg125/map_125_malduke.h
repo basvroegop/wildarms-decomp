@@ -13,7 +13,7 @@ void Map_StepCentreAnim( progRec_t *rec );
 void Map_StartCentreSlide( s32 n );
 void Map_StepCentreSlide( progRec_t *rec );
 void Map_StartTwinGrids( s32 n );
-void Map_StepTwinGrids( progRec_t *rec, char **argv, u32 arg );
+void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_StartSparkBurst( s32 id );
 void Map_StepSparkBurst( progRec_t *rec );
 void Map_StepBurstSpark( progRec_t *rec );
@@ -23,6 +23,7 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[6]; // the program's effects, by number
 
 // this unit's .data (still asm)
+extern s32                  gridTicks;      // the frames Map_StepTwinGrids has drawn
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
 extern DR_MODE              scrollScreenModes[2]; // per buffer: the draw mode of scrollScreens

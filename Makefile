@@ -242,9 +242,12 @@ check: all
 #   make why F=<function> [M=<module>] [V=1]  one-shot wall diagnosis of a draft: first divergence against
 #                                  US, the EU residue and verdict, register map with global-alloc priorities,
 #                                  the loop pass's giv decisions, frames (tools/src/why.c)
+#   make equiv [F="f1 f2"] [M=<modules>] [V=1] [A="-c -M 5"]  does a draft behave like retail? Runs both in
+#                                  an R3000 interpreter from the same made-up states and compares calls,
+#                                  memory and results; without F every parked draft (tools/src/equiv.c)
 HOSTCC     := gcc
 HOSTCFLAGS := -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
-TOOL_MAINS := fdiff rulecheck progress dmpsx twins twinport eucheck isoextract why
+TOOL_MAINS := fdiff rulecheck progress dmpsx twins twinport eucheck isoextract why equiv
 TOOL_LIB   := $(filter-out $(TOOL_MAINS:%=tools/src/%.c),$(wildcard tools/src/*.c))
 
 build/tools/%: tools/src/%.c $(TOOL_LIB) tools/src/common.h
@@ -298,6 +301,14 @@ why: build/tools/why build/tools/dmpsx blobs blobs-eu $(EU_CC1)
 	  || echo "why: some objects did not compile (build/why/make.log)"; \
 	  build/tools/why $(if $(M),-m $(M)) $(if $(V),-v) $(F)
 
+# make equiv [F="f1 f2"] [M="main cdef08"] [V=1] [A="-c"]: do the drafts behave like retail? The tool
+# (tools/src/equiv.c) names the objects it needs (-t: the modules' elfs, the units with their drafts).
+equiv: build/tools/equiv build/tools/dmpsx blobs
+	@t=$$(build/tools/equiv -t $(foreach m,$(M),-m $(m)) $(A) $(F)) || { echo "$$t"; exit 1; }; \
+	  $(MAKE) --no-print-directory -k $$t >build/equiv-compile.log 2>&1 \
+	  || echo "equiv: some objects did not compile (build/equiv-compile.log)"; \
+	  build/tools/equiv $(foreach m,$(M),-m $(m)) $(if $(V),-v) $(A) $(F)
+
 # The EU compiler for an image that predates it (decompals/old-gcc, as in docker/Dockerfile).
 build/cc/%/cc1:
 	mkdir -p $(dir $@)
@@ -306,4 +317,4 @@ build/cc/%/cc1:
 clean:
 	rm -rf build/*/ build/*.elf build/*.exe build/*.map
 
-.PHONY: all blobs blobs-eu split check clean tools diff rules progress drafts twins twinport eucheck eu-objs why
+.PHONY: all blobs blobs-eu split check clean tools diff rules progress drafts twins twinport eucheck eu-objs why equiv
