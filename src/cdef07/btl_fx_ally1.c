@@ -1385,8 +1385,6 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
 }
 #endif
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/btl_fx_ally1", Btl_EffectField);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_EffectField
@@ -1400,18 +1398,6 @@ each model by 0x100 up to 0x3000 while its radius grows by 4 up to the first ent
 step 3 waits out the record's timer and then sets the colours and the light back, step 4 fades the
 models by 2 a frame and drops them. When no entry is left in a step, the next one starts; after
 step 4 the record ends and takes one from btlEffectsLeft
-NON_MATCHING: one word: retail computes move as entry + 4 ($s5 = $s1 + 4); this spelling copies
-the loop's &entry->move register. The frame is exact with the B3 view. EU (cdk) agrees with
-move-> for every access and &entry->move as the two calls' first argument (EU differs only in
-which of $s4/$s5 holds rec). Tried (2026-12-03): move set per step, one nested call, move as the
-first argument; a permuter run (15 min) found no exact state
-Lane 43 (cc1 -dL): in steps 2-4 move's giv (add 4, not replaceable) is combined with the giv of
-the calls' &entry->move and copied from it; retail leaves move unreduced ($s1 + 4) while that
-giv still carries the field addresses. move as the calls' argument (9 words; then nothing is
-left to combine with), move set at the loop top, the step accesses through entry->move:
-unchanged
-Lane 45: exact (US) with a second, dead `move = &entry->move` in both for headers (move set
-twice per loop, so not a giv); EU (cdk) gets worse (55 -> 66 words): a dead store, not taken
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -1499,7 +1485,9 @@ s32 Btl_EffectField( btlCtx_t *ctx, btlEffect_t *rec )
                     }
                 }
                 Btl_CircleMoveXZ( &entry->move, move->to.vy, move->to.vz );
-                Btl_PlaceView( &entry->move, &model->view );
+                // move once more, as at the top of the loop: US and EU both compute it here again
+                move = &entry->move;
+                Btl_PlaceView( move, &model->view );
             }
         }
         if ( !live ) {
@@ -1511,7 +1499,6 @@ s32 Btl_EffectField( btlCtx_t *ctx, btlEffect_t *rec )
         break;
     }
 }
-#endif
 
 /*
 ================

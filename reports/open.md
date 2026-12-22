@@ -46,14 +46,12 @@ table. State of 2026-12-22 (lane 141).
 | cdef03 | `Btl_StepCosmicNova` | `btl_fx_fastdraw2.c` | 812 | 159 (74) | 45 | schedule: `live = 1` sinks past a call, which moves the registers | equal, 774 | all |
 | cdef05 | `Btl_EffectEmLaser` | `btl_fx_enemy.c` | 2336 | 261 (104) | 191 | registers: move and the loop pointer swapped in step 1; order of the `ofs` stores | equal, 785 | 582/584, 49/50 |
 | cdef06 | `Btl_EffectRevive` | `btl_fx_item.c` | 1352 | 313 (159) | 164 | registers: `&entry->move` gets no loop register of its own; frame 8 bytes short | equal, 764 | 331/334, 37/39 |
-| cdef07 | `Btl_EffectField` | `btl_fx_ally1.c` | 1128 | 1 (1) | 55 | one word: move copied from the loop register, not entry + 4 | equal, 853 | all |
 | cdef07 | `Btl_EffectRevive` | `btl_fx_ally1.c` | 1352 | 313 (159) | 164 | byte twin of cdef06's: the same wall | equal, 764 | 331/334, 37/39 |
 | cdef08 | `Btl_EffectDispell` | `btl_fx_dispell.c` | 800 | 53 (53) | 32 | registers: `&entry->move` gets no loop register of its own; frame 8 bytes too large | equal, 760 | all |
 | cdef09 | `Btl_EffectFlame` | `btl_fx_foe2.c` | 2140 | 478 (144) | 141 | step 1's head: a reload of move.left and the place of the increment | equal, 949 | all |
 | cdef09 | `Btl_EffectFlashRing` | `btl_fx_foe2.c` | 608 | 60 (20) | 5 | registers: step 2's line and radius pointer | equal, 763 | all |
 | cdef09 | `Btl_FxSpark` | `btl_fx_foe2.c` | 344 | 43 (15) | 15 | schedule: the loop tail loads to.vz too early | equal, 752 | all |
 | cdef09 | `Btl_RunValkyrieSpell` | `btl_fx_foe2.c` | 1052 | 233 (125) | 76 | registers and frame: what is spilled (ret, count, the hoisted party pointer) | equal, 918 | all |
-| cdef10 | `Btl_EffectField` | `btl_fx_ally2.c` | 1128 | 1 (1) | 55 | byte twin of cdef07's: the same word | equal, 853 | all |
 | cdef10 | `Btl_EffectRevive` | `btl_fx_ally2.c` | 1352 | 313 (159) | 164 | byte twin of cdef06's: the same wall | equal, 764 | 331/334, 37/39 |
 | cdgd00 | `Btl_RunGurdijeffCmd` | `btl_guardian_earth.c` | 852 | 47 (47) | 47 | frame: 0x18 unread bytes of no known type; ctx and obj swapped | equal, 1035 | all |
 | cdstg000 | `Map_StartFlightSky` | `map_000_filgaia.c` | 1052 | 203 (133) | - | registers: the quads' -16 kept in s0 across loops | equal, 843 | 259/263, 17/22 |
