@@ -32,7 +32,7 @@ table. State of 2026-12-22 (lane 141).
 | main | `Fld_FindSlope` | `fld_ground.c` | 1324 | 157 (51) | 70 | the distances: `\|d\|` in two arms, retail with a copy | equal, 1500 | 303/303, 84/86 |
 | main | `Fld_MoveLeader` | `fld_player.c` | 2468 | 46 (46) | 43 | registers: pl and x swapped (priorities 0.228 and 0.237) | equal, 1428 | all |
 | main | `Fld_StepViewMotion` | `fld_layer.c` | 424 | 103 (46) | 25 | the base the addresses are formed from; a phantom 8-byte slot | equal, 828 | all |
-| main | `Game_InitNewGame` | `fld_party.c` | 1204 | 267 (170) | 168 | registers and frame: what is spilled (four section pointers); a first draft | equal, 756 | 301/301, 27/28 |
+| main | `Game_InitNewGame` | `fld_player.c` | 1204 | 267 (170) | 168 | registers and frame: what is spilled (four section pointers); a first draft | equal, 756 | 301/301, 27/28 |
 | main | `Game_TestFlag` | `fld_expr.c` | 68 | 0 | 1 | none: byte-exact, but only with two locals that steer the compiler (R17) | equal, 753 | all |
 | main | `Gfx_UpdateDrawArea` | `gfx_screen.c` | 212 | 31 (27) | 0 | schedule of 2.7.2 only; EU exact | equal, 754 | all |
 | main | `Menu_DrawSprites` | `menu_sprite.c` | 1176 | 32 (29) | 66 | registers: du and dx swapped | equal, 796 | all |

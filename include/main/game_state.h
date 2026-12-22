@@ -294,7 +294,7 @@ typedef struct {
                         // "All Out", ..); 1..5 select the btl_auto_rudy, btl_auto_jack or
                         // btl_auto_cecilia handler
     u8      tools[4];   // the character's four tools, toolNames ids ("Bombs", .. "Wand"),
-                        // 0xFF = none (menu_tools, fld_party, fld_player)
+                        // 0xFF = none (menu_tools, fld_player)
     u8      unk_33;
 } gameChar_t;
 
@@ -479,7 +479,7 @@ typedef struct {
 // character stands. leader points at the party leader's (Game_InitNewGame, Fld_Init form
 // &places[party.ids[0]]), so the records and leader's target are one type; its first 0x28 bytes are
 // read as an actor's body (the extent at centreX..depth, the layer). Fld_PlaceActors (fld_actor)
-// places its actor there, Fld_SetLeader (fld_party) copies body.x, body.z and body.dir / 3 to
+// places its actor there, Fld_SetLeader (fld_player) copies body.x, body.z and body.dir / 3 to
 // D_80134248..D_80134250, fld_script sets them
 typedef struct {
     fldBody_t       body;
@@ -820,7 +820,7 @@ typedef struct {
 // only for a member of an object that is not small data, and EU's code (cdk) adds +0x194 to the
 // address of scriptBlock (Btl_MonsterBeaten). Those units define SCRIPT_BLOCK_AS_EXT and declare it
 // themselves; the rest sees variables 100 to 106 as loose words: wonMap (btl_state.h),
-// monstersBeaten (btl_monster.h), returnArea (fld_party.h; Fld_ScrReturn), showGella
+// monstersBeaten (btl_monster.h), returnArea (fld_player.h; Fld_ScrReturn), showGella
 // (menu_window.h), encounterSound, timerSound (fld_script.h) and breakScriptForced (fld_effect.h)
 typedef struct {
     scriptBlock_t   block;
@@ -1233,7 +1233,7 @@ extern s16              partySize;          // party size, entries used in party
 // the settings
 extern gameSettings_t   gameSettings;
 extern s32              saverDelay;         // the screen saver's delay in frames, 3599..324000
-                                            // on page 3 (sys_main, fld_party; invented name, R7)
+                                            // on page 3 (sys_main, fld_player; invented name, R7)
 
 // the script and map block (owner open: .bss)
 extern fldMap_t    fldMap;
@@ -1253,7 +1253,7 @@ extern s16              scriptWindows;      // the script keeps the windows open
 
 extern u8               startForce[2];      // what Game_InitForces (btl_unit) copies into each
                                             // gameState.forces entry; a .sbss common, defined by
-                                            // fld_party (Game_InitNewGame sets [0] through $gp and
+                                            // fld_player (Game_InitNewGame sets [0] through $gp and
                                             // [1] by symbol, as aspsx does in a common)
 
 // the party leader's last places, x and z (owner open: .bss; fld_player's Fld_Init fills them,

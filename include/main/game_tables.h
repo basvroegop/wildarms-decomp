@@ -160,14 +160,14 @@ typedef struct {
 #define ITEM_OCARINA            0xF2        // "Ocarina"
 
 // The ARMs, Rudy's guns ("Hand Cann.", "Prism Ray", .. armNames): 0xC-byte records armDefs by ARM
-// id (8). Used by fld_party, fld_expr, btl_turn, btl_auto, btl_auto_rudy, btl_armhit,
+// id (8). Used by fld_player, fld_expr, btl_turn, btl_auto, btl_auto_rudy, btl_armhit,
 // menu_shop; Btl_GetArmDef returns one. The upgrade shop (menu_shop) adds a level per stat:
 // Game_GetArmAttack, Game_GetArmHit and Game_GetArmBullets. Type and member names invented (R7)
 typedef struct {
     u8  hit;                    // accuracy: 85 for the "Hand Cann."; +2 per level
                                 // (Game_GetArmHit)
     u8  bullets;                // the ammo: 8, 8, 5, 5, 5, 8, 3; +1 per level, refilled into
-                                // armSlot_t.bullets (Game_GetArmBullets, fld_party)
+                                // armSlot_t.bullets (Game_GetArmBullets, fld_player)
     u16 attack;                 // with armAttackUps per level (Game_GetArmAttack)
     u16 usable : 2;             // USABLE_* (Game_IsArmUsable)
     u16 targets : 5;            // TARGET_* (Game_GetArmTarget)
@@ -241,7 +241,7 @@ typedef struct {
 
 // The Fast Draws, Jack's techniques ("Psycho Crack", "Sonic Buster", .. fastDrawNames): the
 // 0xC-byte records fastDrawDefs, one per kind (the low four bits of an id of Jack's list,
-// gameState.fastDraws; Btl_GetFastDrawDef returns one). Read by fld_party, fld_expr, btl_turn,
+// gameState.fastDraws; Btl_GetFastDrawDef returns one). Read by fld_player, fld_expr, btl_turn,
 // btl_auto, btl_auto_jack and btl_fastdrawhit. The halfword at +4 is split like spellDef_t's at +6:
 // btl_auto and btl_auto_jack read it with lhu as a 5-bit field at bit 2, and btl_turn's
 // Btl_CalcDamage reads +5 as a byte, next to spellDef_t's element. Type and member names
