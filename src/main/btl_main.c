@@ -862,7 +862,7 @@ Sets up the field's light: the point ctx->light.home (and the move light.move at
 colour matrix light.colorHome and the colour light.backHome, by the field btlBackdropId (2, 5, 8, 9
 and 10 have their own), then the light's handler state
 
-Btl_SetMovePos returns an int (implicit, see there) that this ignores; which of the three btl_turn
+Btl_SetMovePos returns an int (implicit, see there) that this ignores; which of the three btl_model
 callees before the handler stores returned one is a guess (decision T)
 ================
 */

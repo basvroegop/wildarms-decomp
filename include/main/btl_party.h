@@ -34,7 +34,7 @@ extern u8   forceStartKinds[3][4];  // .data (still asm): the start sequence of 
                                     // Shot", 2 Jack's, 3 "Mystic", 0 none (Btl_PartyAim; below 0:
                                     // no Btl_LoadForceFiles)
 extern s8   savedBattleView;        // .sdata: gameSettings.battleView while a Guardian is out
-                                    // (Btl_PartySummon, Btl_PartyGuardian; btl_turn); -1 none
+                                    // (Btl_PartySummon, Btl_PartyGuardian; btl_status); -1 none
 
 // this unit's .sbss (tentative definitions in btl_party.c)
 extern s32  *attackFrames;          // the frame row Btl_PartyAttack waits on: move, hit, end

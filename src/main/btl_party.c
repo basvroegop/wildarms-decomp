@@ -195,7 +195,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->flags |= 0x2;
             Btl_PickConfusedSpot( ctx, unit, &move );
         }
-        // RULE-EXCEPTION: R25, no declaration in scope (btl_turn.h): the result is stored as an int
+        // RULE-EXCEPTION: R25, no declaration in scope (btl_model.h): the result is stored as an int
         obj->view.rot.vy = Btl_AngleTo( unit->move.pos.vz, unit->move.pos.vx,
                                              move.pos.vz, move.pos.vx );
         unit->move.from = unit->move.pos;

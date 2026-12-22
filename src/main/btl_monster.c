@@ -70,7 +70,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( unit->cmd->kind == CMD_ENEMY_ATTACK ) {
             Btl_PickConfusedSpot( ctx, unit, &move );
         }
-        // RULE-EXCEPTION: R25, undeclared (btl_turn.h): its result goes to a halfword anyway
+        // RULE-EXCEPTION: R25, undeclared (btl_model.h): its result goes to a halfword anyway
         obj->view.rot.vy = Btl_AngleTo( unit->move.pos.vz, unit->move.pos.vx,
                                               move.pos.vz, move.pos.vx );
         unit->move.from = unit->move.pos;

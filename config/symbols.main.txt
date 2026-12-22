@@ -1493,7 +1493,7 @@ fldMap = 0x8012D108;
 currentArea = 0x800D2630;
 nextArea = 0x800D2634;
 areaGlow = 0x800D2638;
-// btl_state, btl_turn, btl_spellcmd (lane 115): the battle logic
+// btl_model, btl_turn, btl_status, btl_target, btl_state, btl_spellcmd (lane 115): the battle logic
 armCmds = 0x800C966C;
 fastDrawCmds = 0x800C976C;
 spellCmds = 0x800C98AC;
@@ -1950,7 +1950,7 @@ breakScriptForced = 0x8010E160;
 mapTint = 0x8011FB28;
 viewClip = 0x80120340;
 padBlock = 0x8012D228;
-// btl_turn, btl_spellcmd, btl_uppereffect: the sizes of a unit, the action files, aiming, bursts (lane 126)
+// btl_status, btl_spellcmd, btl_uppereffect: the action files, aiming, bursts (lane 126)
 enemySkillFiles = 0x8001C8D8;
 summonFiles = 0x8001D930;
 actionFileLists = 0x800C8FAC;
@@ -2328,7 +2328,7 @@ Fld_InitAnim = 0x8002B6B4; // type:func
 Fld_FindVehicle = 0x8003A7D8; // type:func
 Fld_PlaceVehicle = 0x8003A850; // type:func
 
-// Battle moves (btlMove_t, btl_local.h): btl_main, btl_turn, btl_uppereffect
+// Battle moves (btlMove_t, btl_local.h): btl_main, btl_model, btl_uppereffect
 Btl_StepMove = 0x8006C250; // type:func
 Btl_EaseMove = 0x8006C37C; // type:func
 Btl_RunMove = 0x8006C4BC; // type:func
@@ -2627,7 +2627,7 @@ Game_CastSpell = 0x8004A3B4; // type:func
 Btl_IsMagicBlocked = 0x8004A45C; // type:func
 Btl_CastSpell = 0x8004A4E4; // type:func
 Spell_AbsorbMp = 0x8004A964; // type:func
-// btl_turn/btl_unit (lane 114): the state bit helpers (UST_*/BST_* in btl_local.h)
+// btl_turn, btl_unit (lane 114): the state bit helpers (UST_*/BST_* in btl_local.h)
 Btl_TestBit = 0x800705D0; // type:func
 Btl_SetBit = 0x80070600; // type:func
 Btl_ClearBit = 0x80070670; // type:func
@@ -2737,8 +2737,8 @@ Fld_UpdateArea = 0x8004CEF8; // type:func
 Fld_GetArea = 0x8004CF6C; // type:func
 Fld_PlaceParty = 0x8004CF78; // type:func
 Fld_EnterLeaderRect = 0x8004D000; // type:func
-// btl_state, btl_turn, btl_spellcmd (lane 115): the battle state handlers, turn order, commands, hits and damage,
-// the effect system
+// btl_model, btl_turn, btl_status, btl_target, btl_state, btl_spellcmd (lane 115): the battle state handlers, turn
+// order, commands, hits and damage, the effect system
 Btl_StateStart = 0x80073150; // type:func
 Btl_StateLoadParty = 0x80073290; // type:func
 Btl_StatePartyEnter = 0x800735B4; // type:func
@@ -3816,7 +3816,7 @@ Menu_CloseBestRunners = 0x800B058C; // type:func
 Menu_BestRunnersInput = 0x800B05B4; // type:func
 // menu_window (lane 126)
 Menu_DrawTextLines = 0x8005403C; // type:func
-// btl_turn, btl_spellcmd, btl_uppereffect: the sizes of a unit, the action files, aiming, bursts (lane 126)
+// btl_turn, btl_status, btl_target, btl_spellcmd, btl_uppereffect: the sizes of a unit, the action files, aiming, bursts (lane 126)
 Btl_GetMonstersSizeKind = 0x8006E3D0; // type:func
 Btl_GetTouchDist = 0x8006FF60; // type:func
 Btl_FlashCritical = 0x800707F4; // type:func

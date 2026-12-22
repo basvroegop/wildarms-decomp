@@ -7,8 +7,7 @@
 #include "common.h"
 #include "main/btl_local.h"
 
-// this unit's .data (still asm): the battle state handlers, by ctx->state (btl_state's, and
-// btl_turn's Btl_StateStart first)
+// this unit's .data (still asm): the battle state handlers, by ctx->state (btl_state's)
 extern s32 (*btlStateHandlers[BTL_STATE_COUNT])( btlCtx_t *ctx );  // by BTL_STATE_*
 // this unit's .data (still asm): the argument sizes of the model script's commands 1 and 10, in
 // halfwords, by bits 5-7 of their second byte (Btl_AnimateObj)

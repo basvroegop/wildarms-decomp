@@ -1,6 +1,8 @@
 // btl_state.c -- the battle's states: its start, the party's input and escape, the turn's units,
-// victory and rewards (boundary evidence in reports/units.md)
-// Starts at file offset 0x62670 of WILDARMS.EXE, formerly 62670.c; the file name is invented (R7).
+// victory and rewards
+// Starts at file offset 0x62530 of WILDARMS.EXE, formerly 62670.c. A unit boundary is proven near
+// its start, not its place: lane 137 put the first state handler here, until then the end of
+// btl_turn.c (formerly 5BA18.c), see reports/units.md, section 11. The file name is invented (R7).
 
 #include "common.h"
 #include "main/main.h"
@@ -20,6 +22,58 @@ u_long  *D_800D2A6C;
 u8      enterMarks[3];
 s32     expShare;
 s32     levelsGained;
+
+/* ===== The first battle state (btlStateHandlers 0) ===== */
+
+/*
+================
+Btl_StateStart
+
+BTL_STATE_START, btlStateHandlers[0] (invented name, R7): step 0 sets the camera's two moves
+(CAM_EYE, CAM_AT) up and their handlers to CAMH_MOVE; step 1 waits for the eye to stop; step 2 picks
+the encounter btlEncounter (Btl_PickEncounter) and goes on to BTL_STATE_LOAD_PARTY. An int that
+returns no value, like the handlers below; its state change is two plain stores (Btl_SetState's
+parameter makes GCC keep the dispatch's constant 1 in a saved register instead)
+================
+*/
+s32 Btl_StateStart( btlCtx_t *ctx )
+{
+    secondCmdMember = 0;
+    switch ( ctx->step ) {
+    case 0:
+        Btl_LoadFile( 2, 0 );
+        ctx->cam.moves[CAM_EYE].to.vx = -0x2FB00;
+        ctx->cam.moves[CAM_EYE].to.vy = -0x5700;
+        ctx->cam.moves[CAM_EYE].to.vz = 0x3000;
+        ctx->cam.moves[CAM_AT].to.vx = 0;
+        ctx->cam.moves[CAM_AT].to.vy = -0x3200;
+        ctx->cam.moves[CAM_AT].to.vz = -0xFC00;
+        ctx->cam.moves[CAM_EYE].frames = 48;
+        ctx->cam.moves[CAM_EYE].left = 48;
+        ctx->cam.moves[CAM_EYE].ease = 0xE0;
+        ctx->cam.moves[CAM_AT].frames = 48;
+        ctx->cam.moves[CAM_AT].left = 48;
+        ctx->cam.moves[CAM_AT].ease = 0xE0;
+        ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
+        ctx->cam.handler[CAM_AT] = CAMH_MOVE;
+        ctx->step++;
+        break;
+    case 1:
+        Btl_LoadFile( 2, 1 );
+        if ( ctx->cam.handler[CAM_EYE] == CAMH_STOP ) {
+            Btl_LoadFile( 20, 1 );
+            ctx->step++;
+        }
+        break;
+    case 2:
+        btlEncounter = Btl_PickEncounter( ctx );
+        Btl_LoadFile( 3, 0 );
+        Btl_LoadImages( 2 );
+        ctx->step = 0;
+        ctx->state = BTL_STATE_LOAD_PARTY;
+        break;
+    }
+}
 
 /* ===== The battle state handlers (btlStateHandlers 1..20, BTL_STATE_*) ===== */
 
@@ -1052,7 +1106,8 @@ s32 Btl_StateEventEnd( btlCtx_t *ctx )
     case 3:
         group = &ctx->groups.group[ctx->groups.ids[0]];
         slot = group->ids[0];
-        // RULE-EXCEPTION: R25, retail passes group too; the callee reads only the unit (btl_turn.h)
+        // RULE-EXCEPTION: R25, retail passes group too, the callee reads only the unit
+        // (btl_target.h)
         if ( Btl_GetUnitObj( &group->unit[slot], group )->anim.flags & 1 ) {
             Btl_SetState( ctx, BTL_STATE_REWARDS );
         }

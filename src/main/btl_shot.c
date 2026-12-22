@@ -210,7 +210,7 @@ void Btl_ShotCircle( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         ctx->cam.moves[CAM_EYE].from = ctx->cam.moves[CAM_AT].pos;
         ctx->cam.moves[CAM_EYE].to = ctx->cam.moves[CAM_EYE].pos;
         radius = Btl_MoveLength( move );
-        // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (btl_turn.h)
+        // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (btl_model.h)
         angle = Btl_AngleTo( ctx->cam.moves[CAM_EYE].to.vz / 256,
                                ctx->cam.moves[CAM_EYE].to.vx / 256,
                                ctx->cam.moves[CAM_EYE].from.vz / 256,

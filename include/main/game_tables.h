@@ -271,7 +271,7 @@ typedef struct {
 #define FASTDRAW_TRUMP_CARD     15          // "Trump Card": power by Jack's hp (trumpCardLevel)
 
 // The files an action of the battle needs from the disc (invented names, R7): the lists
-// actionFileLists (btl_turn), one per kind of action, by the action's id. Btl_LoadActionFiles reads
+// actionFileLists (btl_status), one per kind of action, by the action's id. Btl_LoadActionFiles reads
 // the effect overlay, Btl_LoadImages (btl_main) loads its images
 typedef struct {
     u16 bin;                    /* 0: none; else the archive BIN_CDEF + bin - 1 (1 in every list) */
@@ -358,7 +358,7 @@ extern s16              knockBackDamage;    // 8 (Fld_KnockBack)
 extern char             charNames[][17];    // by character id (CHAR_*): "Rudy", "Jack",
                                             // "Cecilia", "Hanpan"; 17 bytes each (also read by
                                             // menu_list, menu_window, menu_party, menu_skill,
-                                            // btl_turn, btl_unit, btl_partywin, btl_memberwin,
+                                            // btl_status, btl_unit, btl_partywin, btl_memberwin,
                                             // menu_name, menu_shop)
 extern char             classNames[4][19];  // the class names ("Outcast", "Swordsman",
                                             // "Magician", "Mouse"; menu_status's
@@ -482,7 +482,7 @@ extern char             *forceNames[13];    // the Force commands, four per char
                                             // message arguments (Btl_ShowMessage)
 extern s16              forceGains[];       // Btl_GainForce (btl_unit)
 extern s16              forceLevelPcts[5];  // 0, 10, ... 40, by a battle unit's forceLevel
-                                            // (btl_turn, btl_unit)
+                                            // (btl_turn, btl_target, btl_unit)
 extern char             *guardianNames[RUNE_COUNT]; // "Gurdijeff", ..; the first byte is skipped
                                             // (Btl_ShowMessage)
 extern actionFiles_t    *summonFiles[RUNE_COUNT]; // by summonPlace, the Guardian summoned

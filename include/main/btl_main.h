@@ -138,22 +138,23 @@ extern u8       otherNums[12];      // .sbss: the number records of the others (
 extern btlNumCount_t numCounts[11]; // .bss: per btlObjs record (Btl_DrawNums, Btl_StackNums)
 extern s32      numOffsets[12];     // .bss: per number record, added to its y (Btl_StackNums
                                     // sets it; size: to the end of .bss)
-extern DR_MODE  *btlNextDrMode;     // .sbss common: the next free DR_MODE (btl_turn's
+extern DR_MODE  *btlNextDrMode;     // .sbss common: the next free DR_MODE (btl_model's
                                     // Btl_AddDrMode)
 
 // read only by this unit's C so far (owners open)
 extern s32      debugEncounter;     // .sbss common: the encounter picked with the buttons in
-                                    // debug mode (btl_turn)
+                                    // debug mode (btl_model)
 extern DR_MODE  *btlDrModes[2];     // the DR_MODEs per buffer (Btl_Draw starts btlNextDrMode at
                                     // one)
 extern s32      btlLinesUsed;       // .sbss common: btlLines records the line sets use (btl_draw,
                                     // btl_camera)
 extern s32      camShotKind;        // .sbss common: the kind of shot Btl_PickCamShot drew
                                     // (btl_shot; btl_camera's fixed shot sets 17)
-extern s16      btlEncounter;       // .sbss common: the encounter, -1 none (btl_turn, btl_camera)
+extern s16      btlEncounter;       // .sbss common: the encounter, -1 none (btl_model,
+                                    // btl_state, btl_camera)
 extern s16      summonPlace;        // .sbss common btl_main reaches through $gp: indexes
                                     // btl_camera's summonEyes (btl_party sets it)
-extern s16      btlBackdropId;      // .sbss common: indexes fieldDefs (btl_turn, btl_draw,
+extern s16      btlBackdropId;      // .sbss common: indexes fieldDefs (btl_model, btl_draw,
                                     // btl_camera)
 extern s16      D_800D2EE0;         // .sbss common: cleared by Btl_Start
 extern u8       D_800D2CAA;         // .sbss common: cleared by Btl_Start
@@ -169,11 +170,17 @@ extern s32      D_800D2D7C;
 extern s32      btlHoldFrames;      // .sbss common: the frames left of BTLMODE_HOLD (btl_monster's
                                     // Btl_MonsterReact: 12)
 extern actionFiles_t *actionFiles;  // .sbss common: the files of the action under way
-                                    // (Btl_LoadActionFiles, btl_turn; btl_party; invented name, R7)
+                                    // (btl_status's Btl_LoadActionFiles; btl_party; invented, R7)
+// the effect overlay Btl_LoadFile reads (Btl_LoadActionFiles sets them): its index in the archive
+// BIN_CDEF + effectBin
+extern s16      effectOverlay;
+extern s16      effectBin;
 extern s32      effectHostOverlay;  // the effect overlay Btl_LoadFile reads by name
                                     // (effectFileNames; Btl_LoadActionFiles; invented, R7)
 extern s16      meterHolds[2];      // .sbss common: frames meterPeaks[i] is held
                                     // (Sys_HoldMeterPeak)
+extern s32      actingObjId;        // .sbss common: the objId of the unit whose command starts
+                                    // (btl_state); no reader
 extern btlFile_t *btlFile;          // .sbss common: the battle file (btl_state sets it)
 extern s16      meterPeaks[2];      // .sbss common: peak levels (Sys_HoldMeterPeak)
 extern POLY_G4  btlBackdrops[2][2]; // .bss common: per buffer, set up by Btl_ResetRecords; [0] the
@@ -259,7 +266,7 @@ void Btl_ListEffects( void );
 
 // reading the files
 s32  Btl_StepRead( s32 mode, s32 i, s32 offset, u_long *buf, s32 size );
-s32  Btl_LoadFile( s32 arg0, s32 arg1 );        // Btl_LoadActionFiles (btl_turn) returns its result
+s32  Btl_LoadFile( s32 arg0, s32 arg1 );        // Btl_LoadActionFiles (btl_status) returns it
 s32  Btl_LoadImages( s32 kind );                // kind 1..7 (a jump table); the callers drop
                                                 // the result
 

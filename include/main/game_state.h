@@ -1221,7 +1221,7 @@ typedef struct {
 extern gameState_t    gameState;
 extern fldPlayer_t      fldPlayer;           // the player record (gameState.player)
 extern fldLeaderMove_t  fldLeaderMove;      // gameState.leaderMove
-extern gameParty_t      partyList;          // party list; Btl_GetCharUnit (btl_turn)
+extern gameParty_t      partyList;          // party list; Btl_GetCharUnit (btl_target)
 extern s16              partySize;          // party size, entries used in partyList; a .sbss
                                             // common, defined by each unit that reaches it through
                                             // $gp (menu_main, menu_party, menu_skill, menu_status,

@@ -479,7 +479,7 @@ void Btl_CamOrbit( btlCtx_t *ctx, s32 step )
     ctx->cam.moves[CAM_EYE].from = ctx->cam.moves[CAM_AT].pos;
     ctx->cam.moves[CAM_EYE].to = ctx->cam.moves[CAM_EYE].pos;
     radius = Btl_MoveLength( &ctx->cam.moves[CAM_EYE] );
-    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (btl_turn.h)
+    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (btl_model.h)
     angle = Btl_AngleTo( ctx->cam.moves[CAM_EYE].to.vz / 256,
                            ctx->cam.moves[CAM_EYE].to.vx / 256,
                            ctx->cam.moves[CAM_EYE].from.vz / 256,
@@ -553,7 +553,7 @@ void Btl_OrbitLight( btlCtx_t *ctx, s32 step, VECTOR from, VECTOR to )
     ctx->light.move.from = from;
     ctx->light.move.to = to;
     radius = Btl_MoveLength( &ctx->light.move );
-    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (btl_turn.h)
+    // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (btl_model.h)
     angle = Btl_AngleTo( ctx->light.move.to.vz / 256,
                            ctx->light.move.to.vx / 256,
                            ctx->light.move.from.vz / 256,
