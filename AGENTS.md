@@ -433,6 +433,23 @@ modules en alle workers:
   `func_8009E154`/`E15C`, `func_8009EED4`, `func_800A2C54`, `func_800A32A4`, `func_800A34B0`, `func_800A5AC4` (spreuk 80
   zonder naam), `func_800A72C0`; `scriptBlock.unk_50`..`unk_C0` en `unk_D4`. Zo'n 220 `D_`-globals van main wachten nog,
   de meeste in 13CAC, 8CCB8, 55710, 1EEF4, 7762C en 5BA18.
+- **Naamronde 127 (lane 127, 2026-12-22): de laatste globals en members van main.** De `unk_XX`-members van de
+  gevechts- en veldtypen en de `D_`-globals die main's C nog gebruikte. Tabellen (bewijs: de eigen spelteksten, sterk): de
+  bitvelden `usable` en `targets` van items, spreuken, ARMs, Fast Draws en skills (`USABLE_*`, `TARGET_*`/`TARGETS_*`; de helpregels
+  eindigen op "/enemy", "/group", "/all enemies", "/ally", "/party"), `itemDef_t.mysticUse`, `spell`, `abilities`, `*Elements`,
+  `spellDef_t.guild`/`crests` (herhalen `bindSpells`; geen lezer), `elementNames`, `guardianNames`, `cardMessages` en de
+  tekstlijsten van UT0.OVR. Het gevecht: `btlMonster_t` (`ai`, `traits` met `MONT_*`, `flags` met `MONF_*`, `dropItem`,
+  `stealItem`, `skills`), `btlCmd_t.entry`/`arg`, `btlEffectEntry_t.gfxId`/`objId`/`arg`, de meshrecords, `btlCtx_t.layerView`/
+  `layer`, `btlFrameMode` (`BTLMODE_*`), `cdef00EffectFns` .. `cdef12EffectFns` (de effecttabel per CDEF-overlay), de tabellen van
+  5BA18 (`firstStrikeChances`, `randomizer*`, `criticalChances`), de frametabellen van 7762C. Het veld: de vaste buffers van
+  `Sys_GetResource` (`syBuffer` .. `utBuffer`), de tekenlijsten van de lagen (`layerTile*`, `layerUpper*`, `layerGlow*`), de stappen van
+  `fldPlayer_t` (`drop`, `jump`, `bounce`, ...). De panelen van de kaart- en opslagschermen (`card*`, `save*`, `editor*`,
+  `startChar*`). Guards: `LAYER_GLOW_COUNTS_AS_POINTER` (I), `GROUND_SLIPPERY_LAST_AS_ARRAY` (R). Alleen op gedrag berusten
+  `actingObjId`, `btlWorkFree`, `debugEncounter`, `padHook*`, `noCarryQuarters`, `groundSlippery`, `walkOnly`, `fallBehind`,
+  `workA`/`workB`, `MONT_*`. Houden hun placeholder: `fldEffect_t.unk_64`..`unk_7C` (werkwoorden met per soort een eigen
+  betekenis), members zonder lezer (`enemySkillDef_t.unk_4`, `armDef_t.unk_8`, `fldMap_t.unk_48`, ...), en globals die alleen
+  gewist of gezet worden (`D_800D29F8`..`D_800D2A14`, `D_800D2CF4`..`D_800D2D7C`, `D_800D2EAC`, `D_800D2EC0`, ...; `D_800D2D5C`
+  wordt alleen met 4 vergeleken). Het commentaar van de overlays noemt nog oude `unk_XX`-namen van main's typen: werk voor de overlay-lanes. Geen grens verlegd.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.

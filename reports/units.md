@@ -68,19 +68,19 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | unit | text | rodata | .data | .sdata | .sbss | .bss | funcs | start-boundary evidence | confidence |
 |---|---|---|---|---|---|---|---|---|---|
 | `10770.c` | 80021390-800227EC | 80011498-800114E4 | 800C75AC-800C7650 | 800D2540-800D2580 | - | - | 15 | module start (first game function after the rodata/text split) | high |
-| `11BCC.c` | 800227EC-80022948 | - | 800C7650-800C7654 | - | - | - | 4 | boot and opening end their own code with func_800227EC-func_80022920 and the .data word D_800C7650 (section 9); compiled at -G0 | existence high, position high |
-| `11D28.c` | 80022948-80022FC8 | - | - | - | - | - | 7 | $gp/abs conflict on runFlags, frameStep, vsyncMode, D_800D3064; start feasible 800227EC..8002298C (7 positions), chosen by hand; end: section 9 | existence high, position medium |
+| `11BCC.c` | 800227EC-80022948 | - | 800C7650-800C7654 | - | - | - | 4 | boot and opening end their own code with func_800227EC-func_80022920 and the .data word biosReset (section 9); compiled at -G0 | existence high, position high |
+| `11D28.c` | 80022948-80022FC8 | - | - | - | - | - | 7 | $gp/abs conflict on runFlags, frameStep, vsyncMode, viewW; start feasible 800227EC..8002298C (7 positions), chosen by hand; end: section 9 | existence high, position medium |
 | `123A8.c` | 80022FC8-80023754 | 800114E4-800114F4 | - | 800D2580-800D25AC | - | - | 13 | boot and opening hold func_80022FC8-func_800236A0 as one file (section 9); rodata 800114E4 J→S | existence high, position high |
-| `12B34.c` | 80023754-800248CC | - | - | - | - | - | 14 | $gp/abs conflict on D_800D2EB8, D_800D2EEC; start feasible 80023314..80023754 (8 positions) | existence medium, position medium |
-| `13CAC.c` | 800248CC-8002EF2C | 800114F4-80011570 | 800C7654-800C7724 | 800D25AC-800D25E8 | 800D29C8-800D29D8 | - | 66 | $gp/abs conflict on mapImagesEnd, D_800D3038; start feasible 800248B8..80025208 (8 positions); end: section 9 | existence medium, position medium |
+| `12B34.c` | 80023754-800248CC | - | - | - | - | - | 14 | $gp/abs conflict on stgFileIds, sysFileIds; start feasible 80023314..80023754 (8 positions) | existence medium, position medium |
+| `13CAC.c` | 800248CC-8002EF2C | 800114F4-80011570 | 800C7654-800C7724 | 800D25AC-800D25E8 | 800D29C8-800D29D8 | - | 66 | $gp/abs conflict on mapImagesEnd, leaderId; start feasible 800248B8..80025208 (8 positions); end: section 9 | existence medium, position medium |
 | `1E30C.c` | 8002EF2C-8002FAA8 | - | - | 800D25E8-800D25EC | - | - | 17 | opening holds func_8002EF2C-Gfx_StepClutAnims as one file (section 9) | existence high, position high |
 | `1EE88.c` | 8002FAA8-8002FB14 | - | - | - | - | - | 1 | outside `1E30C`'s file (section 9); may be `1EEF4`'s first function | existence high, position low |
-| `1EEF4.c` | 8002FB14-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D2600 | - | - | 80 | rodata 80011570 J→D; $gp/abs conflict on D_800D2D8C, D_800D2E88; start feasible 8002DAC4..80030A14 (40 positions) | existence high, position low |
-| `281D4.c` | 80038DF4-8003E324 | 800115AC-800115C0 | 800C772C-800C7DE4 | 800D2600-800D261C | - | - | 46 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on D_800D25EC, footprintStepCount, stepSound, footprintStepSound +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
+| `1EEF4.c` | 8002FB14-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D2600 | - | - | 80 | rodata 80011570 J→D; $gp/abs conflict on windowsOn, scrollBounds; start feasible 8002DAC4..80030A14 (40 positions) | existence high, position low |
+| `281D4.c` | 80038DF4-8003E324 | 800115AC-800115C0 | 800C772C-800C7DE4 | 800D2600-800D261C | - | - | 46 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on vehicleBoarded, footprintStepCount, stepSound, footprintStepSound +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
 | `2D704.c` | 8003E324-80044B08 | 800115C0-800115FC | 800C7DE4-800C7F6C | 800D261C-800D2620 | - | - | 44 | rodata 800115C0 jtbl residue 4→0; $gp/abs conflict on actorCount; start feasible 8003E2AC..8003E754 (6 positions) | existence high, position medium |
 | `33EE8.c` | 80044B08-80052174 | 800115FC-8001169C | 800C7F6C-800C872C | 800D2620-800D2644 | - | - | 216 | rodata 800115FC jtbl residue 0→4; $gp/abs conflict on tearDropCount, radarRunning, grappleIndex, hanpanIndex; start feasible 80044360..8004A9F8 (114 positions) | existence high, position low |
 | `41554.c` | 80052174-80057ED0 | 8001169C-80011774 | 800C872C-800C87F0 | 800D2644-800D267C | 800D29D8-800D29E0 | 800D30B0-800DC548 | 79 | rodata 8001169C J→S; start feasible 8004ECB0..80052814 (73 positions) | existence high, position medium |
-| `472B0.c` | 80057ED0-8005992C | 80011774-800117B8 | 800C87F0-800C8928 | - | - | 800DC548-800DC8D8 | 13 | $gp/abs conflict on D_800D2660, D_800D2F60; start feasible 80056BE0..80058A98 (34 positions) | existence medium, position low |
+| `472B0.c` | 80057ED0-8005992C | 80011774-800117B8 | 800C87F0-800C8928 | - | - | 800DC548-800DC8D8 | 13 | $gp/abs conflict on windowCount, windowStackDepth; start feasible 80056BE0..80058A98 (34 positions) | existence medium, position low |
 | `48D0C.c` | 8005992C-8005AFAC | - | 800C892C-800C8960 | 800D267C-800D2698 | 800D29E0-800D29E4 | 800DC8D8-800DC908 | 7 | rodata 800117B8 jtbl residue 4→0 (now `4A38C`'s first table); start feasible 8005992C..8005B0E0 (11 positions); end: section 10 | existence high, position medium |
 | `4A38C.c` | 8005AFAC-8005EE40 | 800117B8-80011878 | 800C8960-800C8A08 | 800D2698-800D26D4 | - | 800DC908-800DC998 | 32 | own copy of `48D0C`'s "%2d" (section 10); start at the first window after `48D0C`'s handler table and dispatcher | existence high, position medium |
 | `4E220.c` | 8005EE40-80060588 | 80011878-800118D8 | 800C8A08-800C8AE8 | 800D26D4-800D26F4 | - | 800DC998-800DC9F8 | 15 | own copies of `4A38C`'s "%2d", "%4d/%4d", "%3d", "%2d%%" (section 10); feasible range one position under window integrity | existence high, position high |
@@ -91,14 +91,14 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `53D38.c` | 80064958-800652D4 | - | - | 800D273C-800D2740 | - | - | 5 | boot and opening hold func_80064958-func_80065010 as one file, linked before `53710`'s (section 9) | existence high, position high |
 | `546B4.c` | 800652D4-80066330 | - | - | - | 800D29E4-800D2A28 | 800DCA08-800DCA28 | 10 | the end of `53D38`'s file (section 9) | existence high, position high |
 | `55710.c` | 80066330-8006C638 | 8001E50C-8001E6C0 | 800C8B2C-800C8E04 | 800D2740-800D2854 | 800D2A28-800D2A50 | 800DCA28-800DCA88 | 65 | rodata 80011A90 J→D (end of `53710` J-phase, start of the table block); $gp/abs conflict on btlLoadState; start feasible 80066330..8006760C (15 positions) | existence high, position medium |
-| `5BA18.c` | 8006C638-80073290 | 8001E6C0-8001E7D4 | 800C8E04-800C8FC4 | 800D2854-800D2868 | 800D2A50-800D2A58 | - | 135 | rodata 8001E6C0 J→D; $gp/abs conflict on D_800D2DB8; start feasible 8006C04C..8006C638 (12 positions) | existence high, position medium |
+| `5BA18.c` | 8006C638-80073290 | 8001E6C0-8001E7D4 | 800C8E04-800C8FC4 | 800D2854-800D2868 | 800D2A50-800D2A58 | - | 135 | rodata 8001E6C0 J→D; $gp/abs conflict on btlCtx; start feasible 8006C04C..8006C638 (12 positions) | existence high, position medium |
 | `62670.c` | 80073290-8007553C | 8001E7D4-8001E858 | 800C8FC4-800C8FD0 | - | 800D2A58-800D2A80 | 800DCA88-800DCA98 | 21 | rodata 8001E7D4 J→D; $gp/abs conflict on autoBattleFlags; start feasible 8007240C..80073290 (21 positions) | existence high, position low |
 | `6491C.c` | 8007553C-80078E6C | 8001E858-8001E880 | 800C8FD0-800C9174 | - | - | - | 27 | rodata 8001E858 jtbl residue 4→0; start feasible 80075358..80075704 (4 positions) | existence high, position medium |
 | `6824C.c` | 80078E6C-8007D60C | 8001E880-8001E990 | 800C9174-800C9420 | - | 800D2A80-800D2A90 | - | 80 | rodata 8001E880 J→D; start feasible 80075D00..8007B138 (67 positions) | existence high, position low |
 | `6C9EC.c` | 8007D60C-80081ED4 | 8001E990-8001EADC | 800C9420-800C9558 | 800D2868-800D2878 | 800D2A90-800D2A9C | 800DCA98-800DCAC8 | 74 | rodata 8001E990 J→D; start feasible 8007D11C..8007D660 (12 positions) | existence high, position medium |
 | `712B4.c` | 80081ED4-800852A4 | 8001EADC-8001EC08 | 800C9558-800C957C | 800D2878-800D287C | 800D2A9C-800D2AB0 | - | 24 | rodata 8001EADC J→D; start feasible 800819B4..8008225C (12 positions) | existence high, position medium |
 | `74684.c` | 800852A4-800877E8 | 8001EC08-8001ECCC | 800C957C-800C9614 | 800D287C-800D2880 | 800D2AB0-800D2AD0 | 800DCAC8-800DCCC8 | 18 | rodata 8001EC08 J→D; start feasible 80085138..8008560C (7 positions) | existence high, position medium |
-| `7762C.c` | 800877E8-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCC8-800DCCE8 | 106 | rodata 8001ECCC J→D; start moved to Btl_StartEffect (was func_800877E8) (2026-11-26, section 8): 74684's handler table D_800C95D4 ends at func_800876C4, and Btl_StartEffect (was func_800877E8) on is the effect system this unit's btlEffectFns (was D_800C9614) dispatches; bss from tricksterSlots, used only here | existence high, position high |
+| `7762C.c` | 800877E8-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCC8-800DCCE8 | 106 | rodata 8001ECCC J→D; start moved to Btl_StartEffect (was func_800877E8) (2026-11-26, section 8): 74684's handler table monsterHandlers ends at func_800876C4, and Btl_StartEffect (was func_800877E8) on is the effect system this unit's btlEffectFns (was D_800C9614) dispatches; bss from tricksterSlots, used only here | existence high, position high |
 | `7D52C.c` | 8008E14C-8008F9EC | 8001EDB8-8001EE28 | 800C9A64-800C9FCC | - | - | - | 15 | rodata 8001EDB8 jtbl residue 4→0; start feasible 8008CC7C..8008E25C (64 positions) | existence high, position low |
 | `7EDCC.c` | 8008F9EC-80093404 | 8001EE28-8001EE64 | 800C9FCC-800CA470 | 800D289C-800D28A0 | 800D2AE8-800D2B08 | 800DCCE8-800DD2E8 | 24 | rodata 8001EE28 J→D; start feasible 8008EE10..80090810 (29 positions) | existence high, position low |
 | `827E4.c` | 80093404-80093DA8 | - | 800CA470-800CA488 | 800D28A0-800D28A8 | - | - | 5 | rodata 8001EE64 jtbl residue 0→4 (now `83188`'s first table); start feasible 80092928..80093E68 (13 positions) | existence high, position medium |
@@ -266,7 +266,7 @@ tells the two placements apart. Suggested files: `btl_party.c` (712B4 with `Btl_
 |---|---|---|---|
 | helpers | 8009BD6C-8009C654 | `Btl_CeciliaCast` (a spell for a member, if she can pay), `Btl_AutoDefendMember` (no caller), `Btl_CeciliaAutoDefend`, `Btl_CeciliaAutoRecover` (Revive, Restore, Heal; Revive Fruit, Medicine), `Btl_CeciliaPickSpell` | .data 800CA658 (`ceciliaDefendPcts`), 800CA664 (`ceciliaHealPcts`); .sdata 800D28D0 (`ceciliaHealOrder`) |
 | the plans | 8009C654-8009D824 | one per `autoBattleNames` entry: `Btl_CeciliaAllOut`, `Btl_CeciliaBalanced` (asm, register wall), `Btl_CeciliaDefense`, `Btl_CeciliaSurvival`, `Btl_CeciliaReserve`; `Btl_CeciliaAutoTurn`, `Btl_CeciliaAutoCmd` (by `unit->chr->autoBattle`) | .data 800CA684 (`ceciliaBalancedKinds`); rodata 8001EF94 (jump table) |
-| the ARM accessors | 8009D824-8009D8D8 | `Btl_GetArmDef`, `Game_IsArmUsable`, `Game_GetArmTarget`, `func_8009D8B4` (armDef `unk_8`) | - |
+| the ARM accessors | 8009D824-8009D8D8 | `Btl_GetArmDef`, `Game_IsArmUsable`, `Game_GetArmTarget`, `func_8009D8B4` (`armDef_t.unk_8`, no use found) | - |
 
 Rudy's and Jack's plans are 858BC's and 8ACEC's (858BC's dispatchers pick them by party slot); the
 help lines of "Defense" and "Survival" read swapped against what the two plans do (doc comments in
@@ -319,7 +319,7 @@ descriptors; these units hold five of its windows. Banners in the four `.c` file
 | 83188 | the skill window | 80095A08-8009648C | `battleMenuWindows[3]` (ARMs, Fast Draws, spells): `Btl_SkillWin*`, `Btl_SkillWindow` | .data 800CA4F0 (`btlSkillWinRects`, `btlSkillWinHandlers`); .sdata 800D28BC (`dualCastPicked`); .sbss `skillTargetBits`; .bss `btlSkillWinPanels` |
 | 858BC | the Force window | 8009648C-80096C44 | `battleMenuWindows[10]`: `Btl_ForceWin*`, `Btl_ForceWindow` (by `forceNames`, `forceHelp`) | .data 800CA518 (`btlForceWinRects`, `btlForceWinHandlers`) |
 | 858BC | the TMD converter | 80096C44-80097814 | `Btl_TmdConvBegin`, `Btl_TmdConvCount`, `Btl_TmdMoveTPage`, `Btl_TmdMoveClut`, `Btl_TmdConvF3`/`FT3`/`G3`/`GT3`, `Btl_TmdConvPrims`, `Btl_ConvertTmd` (no caller): a TMD into the battle's model records (`tmdConv_t`, `btlMeshHeader_t`, `tmdF3_t` ..) | .sbss 800D2F84 (`tmdConv`, rest_sbss) |
-| 858BC | the monsters' AI | 80097814-800987B8 | `Btl_CanPaySpell`, `Btl_PickMonsterSkill` (weighted by `skillRates`), `Btl_LoadMonsterAi`, `Btl_PartyOutlevels`, `Btl_TryMonsterSkill`, the ten handlers `Btl_Ai*` (`monsterAiFns`, by `btlMonster_t unk_80[0]`), `Btl_RunMonsterAi`, `Btl_TargetMonsterCmdSlot`, `Btl_TargetMonsterCmd` | .data 800CA530 (`monsterAiFns`); .bss 800DD430 (`aiSkillRates`, `aiRunRates`) |
+| 858BC | the monsters' AI | 80097814-800987B8 | `Btl_CanPaySpell`, `Btl_PickMonsterSkill` (weighted by `skillRates`), `Btl_LoadMonsterAi`, `Btl_PartyOutlevels`, `Btl_TryMonsterSkill`, the ten handlers `Btl_Ai*` (`monsterAiFns`, by `btlMonster_t.ai`), `Btl_RunMonsterAi`, `Btl_TargetMonsterCmdSlot`, `Btl_TargetMonsterCmd` | .data 800CA530 (`monsterAiFns`); .bss 800DD430 (`aiSkillRates`, `aiRunRates`) |
 | 858BC | Auto Battle: the lists | 800987B8-80098F48 | `Btl_ListAutoArms`, `Btl_FindAutoArm`, `Btl_ListAutoFastDraws` (asm), `Btl_FindAutoFastDraw`, `Btl_ListAutoSpells`, `Btl_FindAutoSpell`, `Btl_GetRuneIndex`, `Btl_FindAutoItem` | .data 800CA558 (`autoArmOrder`), 800CA564 (`autoFastDrawOrder`), 800CA5A0 (`autoSpellOrder`), 800CA5E8 (no user) |
 | 858BC | Auto Battle: Forces, items and runes | 80098F48-800995D0 | `Btl_GetAutoForce`, `Btl_AutoUseItem`, the berries (`Btl_AutoHealBerry`, `...Defense`, `...Reserve`, `...ByPlan`), the healing runes' Guardians (`Btl_AutoLoveRune`, `Btl_AutoLifeRune`, `Btl_AutoHealRunes`) | - |
 | 858BC | Auto Battle: the turn | 800995D0-80099810 | `func_800995D0`, `func_800995D8` (empty), `Btl_AutoTurn`, `Btl_PickAutoCmd` (by party slot) | - |
@@ -344,7 +344,7 @@ the walk and the field's frame. Banners in `1EEF4.c`:
 
 | group | text | what | data |
 |---|---|---|---|
-| the map programs | 8002FAA8-8002FF34 | `Fld_ResetMapProgram` (1EE88), `Fld_CallMapProgram` (script command, 13CAC's rectangles), `Fld_DoMapRequests` (the lead block's unk_60: a sound, a knock-down, system flags, 281D4's step and push sounds), `Fld_RunMapProgram` (each progRecs record, from 10770's frame) | - |
+| the map programs | 8002FAA8-8002FF34 | `Fld_ResetMapProgram` (1EE88), `Fld_CallMapProgram` (script command, 13CAC's rectangles), `Fld_DoMapRequests` (`mapIface`'s requests: a sound, a knock-down, system flags, 281D4's step and push sounds), `Fld_RunMapProgram` (each progRecs record, from 10770's frame) | - |
 | the party, a new game, the map | 8002FF34-80030F18 | `Fld_IsDebugWalk`, `Fld_SetLeaderLayer`, `Fld_ViewDir`, `Sys_ResetSaver`, `Game_InitNewGame` (asm), `Game_FindInParty`, `Fld_SetLeader`, `Game_SetTool`, `Fld_SetMap` (`gameState.map`, `charMaps`), `Fld_Init`; `func_80030ED8` (no caller) | rodata `charStarts` (owner open); .sbss `leaderId`, `partySize`, `teleportPlace` |
 | momentum | 80030F18-80031010 | the leader's speed per direction on ground with attribute 0x40000 and in the flying vehicle: `Fld_ClearMomentum` .. `Fld_AnyMomentum` | .bss `momentum` (owner open) |
 | steps: script, turn, input | 80031010-8003203C | `Fld_StepLeaderScript` (`fldLeaderMove`), `Fld_FaceTarget`, `Fld_IsPlayerBusy`, `Fld_ShuffleDirPads`, `Fld_StepInput` (the pad, the vehicles, the lift), `Fld_StepTurn` | .data 800C7724 (`sectorDirs`); .sdata `vehicleBoarded`, `dirPadBits`; .sbss `turnFrame` |
@@ -720,24 +720,24 @@ Unit names stay the placeholders of their original start offset (`7762C.c` now s
 0x76BC8), so the names in AGENTS.md and the lane reports still point at the same units. Weak
 boundaries stay where they are and are only noted.
 
-- **`74684 | 7762C` at 0x800877E8 (strong).** `74684`'s handler table `D_800C95D4` (dispatched by
+- **`74684 | 7762C` at 0x800877E8 (strong).** `74684`'s handler table `monsterHandlers` (dispatched by
   `func_80087778`) ends at `func_800876C4`. `Btl_StartEffect` (was `func_800877E8`) and the handlers after it
   (`Btl_MoveEffectEntries` (was `func_80087A74`)..`Btl_EffectRise` (was `func_800880A4`)) are the effect system that `7762C`'s table `btlEffectFns` (was `D_800C9614`) dispatches.
   Moved: the text 800877E8-8008824C (8 functions, 7 of them C), their prototypes (`74684.h` to
   `7762C.h`) and `<rand.h>`. bss: `tricksterSlots` (0x1C bytes) and `D_800DCCE4` are used only by `7762C`
-  (`Btl_FastDrawTrickster` (was `func_8008B468`)); `74684`'s last object is the 64 x 8-byte ray array `D_800DCAC8`, whose end
-  `D_800DCCCA` (`&D_800DCAC8[64].unk_2`) is only a loop bound of `func_80086880`. So `7762C`'s bss
+  (`Btl_FastDrawTrickster` (was `func_8008B468`)); `74684`'s last object is the 64 x 8-byte ray array `beatenRays`, whose end
+  `D_800DCCCA` (`&beatenRays[64].unk_2`) is only a loop bound of `func_80086880`. So `7762C`'s bss
   starts at 0x800DCCC8. No rodata, .data, .sdata or .sbss of the moved functions (their data all
   belongs to `7762C` or to shared battle objects).
 - **`4F968 | 515FC` at 0x8006210C (strong).** `515FC`'s first .data object, the window handler table
   `toolsWinHandlers`, lists `Menu_ToolsWinOpen` and `Menu_ToolsWinClose`, which sat at the end of `4F968`. Moved: the two
   C functions and their prototypes (`4F968.h` to `515FC.h`); the extern of `D_8013420C`, which only
   `Menu_ToolsWinOpen` reads in C, went with them. They have no rodata or data of their own; `515FC`'s
-  .data and .sdata already started at `toolsWinHandlers`/`D_800D2728`.
+  .data and .sdata already started at `toolsWinHandlers`/`vabCount`.
 - **`281D4`'s .sdata from 0x800D2600 (strong).** The block 0x800D25EC-0x800D261C was one `1EEF4`
   subsegment. `func_80038DF4` (`281D4`) reaches `leaderIdleTime`..`footprintStepSound` through `$gp`, while `1EEF4`
-  and `33EE8` reach them only absolutely; `1EEF4` reaches `D_800D25EC`..`D_800D25FC` through `$gp`, and
-  `281D4` reaches `D_800D25EC` absolutely. `hurtSound` (absolute users only) lies between `281D4`'s
+  and `33EE8` reach them only absolutely; `1EEF4` reaches `vehicleBoarded`..`pushZ` through `$gp`, and
+  `281D4` reaches `vehicleBoarded` absolutely. `hurtSound` (absolute users only) lies between `281D4`'s
   `footprintStepSound` and `2D704`'s `effectFrames`, so it is `281D4`'s too. Split as an asm `sdata` subsegment
   (`1EEF4` 800D25EC-800D2600, `281D4` 800D2600-800D261C); the text boundary is unchanged.
 - **Weak, not moved:** `6491C | 6824C` (the line-set functions `Btl_OpenModel`-`Btl_NewLineSet` (were
@@ -755,19 +755,19 @@ source file, linked into each program that has it:
 
 | file | functions | main | SCUS_946.08 | OPENING.EXE | its data |
 |---|---|---|---|---|---|
-| `11BCC.c` | func_800227EC-func_80022920 (4), the system start-up and shut-down | after `10770` | at 0x9F5C, after `8F70` | at 0x6440, after `3B9C` | .data `D_800C7650` (the BIOS reset vector) |
+| `11BCC.c` | func_800227EC-func_80022920 (4), the system start-up and shut-down | after `10770` | at 0x9F5C, after `8F70` | at 0x6440, after `3B9C` | .data `biosReset` (the BIOS reset vector) |
 | `123A8.c` | func_80022FC8-func_800236A0 (13), the file layer | after `11D28` | at file 0xBBE4 | at file 0x80C8 | "sim:\AF_E.CD"; .sdata 0x29 bytes |
 | `1E30C.c` | func_8002EF2C-Gfx_StepClutAnims (17), the VRAM queue, animated tiles and colours | after `13CAC` | - | at 0x91D0 | .sdata `cursorPatternStep` |
 | `51BE4.c` | func_80062804-func_80064200 (32), the sound driver | after `515FC` | at 0xA0B8 | at 0x659C | a jump table; .sdata 0xE bytes |
-| `53D38.c` | func_80064958-func_80065010 (5), the LZSS expander | after `53710` | at 0xC370 | at 0x8854 | .sdata `D_800D273C` |
-| `53710.c` | func_80064330-func_800647A0 (5), the number and text printer | before `53D38` | at 0xCCEC, after `53D38` | at 0x9D4C, after `53D38` and `1E30C` | strings, a jump table, .sdata `D_800D2738`, .bss 0x10 bytes |
+| `53D38.c` | func_80064958-func_80065010 (5), the LZSS expander | after `53710` | at 0xC370 | at 0x8854 | .sdata `lzStreaming` |
+| `53710.c` | func_80064330-func_800647A0 (5), the number and text printer | before `53D38` | at 0xCCEC, after `53D38` | at 0x9D4C, after `53D38` and `1E30C` | strings, a jump table, .sdata `hexDigits`, .bss 0x10 bytes |
 
 **Boundaries this moved in main** (all text cuts; every data symbol was checked for its users and
 whether they reach it through `$gp`; no symbol is reached through `$gp` from both sides of a cut):
 - `11D28 | 123A8` at func_80022FC8. `11D28` keeps Gfx_SetClearColour-Gfx_PutEnvs and has no rodata or .sdata
   left; the string, the .sdata and the file-id commons are `123A8`'s.
 - `13CAC | 1E30C` at func_8002EF2C; `1E30C | 1EE88` at func_8002FAA8, since opening's file ends with
-  Gfx_StepClutAnims. `1E30C` takes `13CAC`'s last .sdata word and the commons `tileAnimCount`, `D_800D2E58`.
+  Gfx_StepClutAnims. `1E30C` takes `13CAC`'s last .sdata word and the commons `tileAnimCount`, `vramQueueCount`.
   **Open:** where func_8002FAA8 belongs. It is its own unit for now; it reaches `progRecs` through `$gp`
   and writes the lead block, as `1EEF4`'s func_8002FB14 and func_8002FD50 do, so it may be `1EEF4`'s first
   function (whose start has low confidence, section 3).
@@ -807,7 +807,7 @@ built from the same source). What differs is outside them:
 
 **`11BCC`: the common tail of `10770`, `8F70` and `3B9C` (structure lane, 2026-11-29).** Main's `10770`,
 boot's `8F70` and opening's `3B9C` end with the same four functions (func_800227EC-func_80022920, the system
-start-up and shut-down) and the same last .data word, `0xBFC00000` (`D_800C7650`, the BIOS reset that
+start-up and shut-down) and the same last .data word, `0xBFC00000` (`biosReset`, the BIOS reset that
 func_80022920 jumps to). Their first .data table (0x94 bytes) has the same layout, but its pointers differ
 (main's `skillNameTables` points at three game tables, boot's at one .sbss word three times, opening's at two),
 and so do the next 0x10 bytes (`flightScale`). Decision G3 (AGENTS.md): the four functions and the word are
@@ -835,7 +835,7 @@ one string are in two files. The .sdata of the old `48D0C` holds four sets, in l
 | 800D26D4-800D26F4 | "%2d" "%4d/%4d" "%3d" "%2d%%" "%7ld" | Menu_StatusWinDraw (window statusWinHandlers) |
 
 and the old `827E4` two: "%8s" "%4d" (func_80093834, window D_800CA470) | "%d" "%8s" "OK?"
-(func_800942A8) "%4d" "/" (func_8009488C) and the word D_800D28BC. The EU release has the same
+(func_800942A8) "%4d" "/" (func_8009488C) and the word dualCastPicked. The EU release has the same
 .sdata, byte for byte. Needed cuts: A3EC | B5F8, CBB8 | E17C and E17C | F278 in 48D0C (B5F8 and CBB8 share no
 string; A3EC and CBB8 share "%3d", which the first cut separates), 93834 | 942A8 in 827E4.
 
@@ -872,20 +872,20 @@ depend on it. The cut must be placed before the second of them becomes C: at 0x8
   0x800C89E0.
 - .bss: the window panels skillWinPanels/938/968 follow the windows in order, with no gap.
 - .sdata: the window has no literals.
-- $gp/absolute access: D_800D2E68 goes through $gp in all three windows, and D_800D2554,
-  D_800D2558, D_800D2C58, menuSound and menuListLen are absolute in all three. That is
+- $gp/absolute access: partySize goes through $gp in all three windows, and textSpacing,
+  textColour, menuState, menuSound and menuListLen are absolute in all three. That is
   consistent with either cut.
 - JP: the windows' code differs too much to find there (no masked-opcode hits).
 - A semantic lean only, not byte evidence: the window between them (id 4 in 472B0's D_800C8868)
   is opened from 48D0C's party picker, like windows 3 (CBB8), 6 and 7. Window 5 (E17C) is opened
   only by window 4, through result 0x40005, and edits the slot that window 4 stores in
-  D_800D2C58->unk_6. That pairs the slot window with the picker, which favours 0x8005D5F8.
+  menuState->equipSlot. That pairs the slot window with the picker, which favours 0x8005D5F8.
 
 Both variants pass the US gate (165 OK), the [match] rules and `make drafts`, and with either
 one Menu_EquipListWinDraw matches. The choice is left to the user.
 
 **Not cut (no evidence):** the windows without strings (itemMenuWinHandlers after Menu_ItemWinDraw's window;
-autoBattleWinHandlers and optionsWinHandlers after Menu_StatusWinDraw's; the 827E4 windows D_800CA4C0, D_800CA4D8, D_800CA500)
+autoBattleWinHandlers and optionsWinHandlers after Menu_StatusWinDraw's; the 827E4 windows btlStatusWinHandlers, D_800CA4D8, btlSkillWinHandlers)
 may be files of their own (AGENTS.md: probably one file per window), but nothing in the binary shows it.
 The .sbss word wipeMode stays in `48D0C`'s subsegment; its only user is `546B4` (through $gp), so it
 is probably `546B4`'s first .sbss variable (open).
