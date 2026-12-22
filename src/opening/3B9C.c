@@ -5,8 +5,8 @@
 // program file WILDARMS.EXE to 0x80011420 and runs it through Exec; a button combination leaves
 // through LoadExec of MAINMENU, or through the BIOS reset (Sys_Reset). WILDARMS.EXE comes back here
 // for the ending movie.
-// Main's 11BCC (the system start-up and shut-down) is linked right after it. This file's .sdata
-// has the layout of 10770's. The small functions at its start stand in for main's functions;
+// Main's sys_init (the system start-up and shut-down) is linked right after it. This file's .sdata
+// has the layout of sys_main's. The small functions at its start stand in for main's functions;
 // those that the units it shares with main call carry main's names (reports/units.md, section 9).
 
 #include "common.h"
@@ -15,7 +15,7 @@
 #include <memory.h>
 #include "opening/3B9C.h"
 
-// .sdata, in the order and with the values of 10770's .sdata in main, then this program's own.
+// .sdata, in the order and with the values of sys_main's .sdata in main, then this program's own.
 // The strings are named arrays: the .data (still assembly) points at them. D_801767C8 has no user,
 // in main either
 u8              *lzRing = (u8 *)0x80010000;
@@ -491,8 +491,9 @@ INCLUDE_RODATA("asm/opening/nonmatchings/3B9C", D_80142064);
 //   byte-exact it is MATCH-PENDING (R17).
 // - runFlags must be unsigned: retail switches on runFlags & 0x7F with equality tests only
 //   and compares runFlags < 100 with sltiu. Both come out so only from an unsigned object;
-//   main's 10770.h declares it s32 (main itself only tests bits of it). With u32 in 10770.h and
-//   10770.c every C function of main still matches (tried); a request for the header lane.
+//   main's sys_main.h declares it s32 (main itself only tests bits of it). With u32 in sys_main.h
+//   and
+//   sys_main.c every C function of main still matches (tried); a request for the header lane.
 // - Register walls: the first block (retail keeps bootSettings in $v1 and stores semi first, in
 //   the load delay); the tile search (retail has k in $s3 and &promptTiles in $s1, mine the other
 //   way round, and fills the delay slot of the promptTilesLit test from the fall-through).

@@ -38,7 +38,7 @@
    C partner is kept.
 
    Output, one line per pair (largest first, then by score), then one line per difference:
-     P0001 0x01A0 tmpl 1.000  asm main:func_8002B000 (src/main/13CAC.c)  C main:func_8002A000 (src/main/13CAC.c)  imm 2 call 1 data 1 stack 3 ops 0
+     P0001 0x01A0 tmpl 1.000  asm main:func_8002B000 (src/main/fld_layer.c)  C main:func_8002A000 (src/main/fld_layer.c)  imm 2 call 1 data 1 stack 3 ops 0
      P0001   +0x0014 addiu      imm   0x10 -> 0x20
      P0001   +0x0040 jal        call  func_80012345 -> func_80054321
      P0001   +0x0050 lw         data  D_800C0000 -> D_800C0010

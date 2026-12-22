@@ -989,7 +989,7 @@ timeout = 0x8015EF8C; // type:func size:0x130
 DecDCTvlcSize = 0x8015F0C0; // type:func size:0x30
 DecDCTvlc = 0x8015F0F0; // type:func size:0x364
 
-// ===== Main's units linked into this program (11BCC, 51BE4, 123A8, 53D38, 1E30C and 53710: src/main/<unit>.c) =====
+// ===== Main's units linked into this program (sys_init, snd_driver, cd_file, sys_lz, gfx_vram and sys_print: src/main/<unit>.c) =====
 // One name per object in every program: what these units define, and the objects and functions
 // they reach outside themselves, carry main's placeholder names here too. The addresses come
 // from the units' relocations: the same instruction or data word in this module and in main.
@@ -1162,5 +1162,5 @@ fldMap = 0x801DD6D8;
 charStr = 0x801DD7E0;
 numBufEnd = 0x801DD7F4;
 clutAnims = 0x801EDA48;
-gameState = 0x801F1AF8; // main's game record (1E30C Fld_StepTileAnims reads its unk_410, D_801341E8)
+gameState = 0x801F1AF8; // main's game record (gfx_vram Fld_StepTileAnims reads its unk_410, D_801341E8)
 D_801341E8 = 0x801F1F08;

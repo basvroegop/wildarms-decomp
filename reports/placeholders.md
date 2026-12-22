@@ -23,7 +23,7 @@ what it is, and then remove its row here.
 | reason | functions |
 |---|---|
 | Empty, no caller | main `func_80032964`, `func_80068394`, `func_8006C04C`, `func_8007E92C`, `func_8005523C`, `func_800885C0`, `func_8009D950`, `func_8009D958`, `func_8009E154`, `func_8009E15C`, `func_800A2C54`; ut0 `func_801B5A40`, `func_801B9E54`; opening `func_8014596C`; cdef02 `func_8017D54C`; cdef11 `func_8017C200`, `func_8017C500`; cdgd12 `func_8017C504`, `func_8017C50C`; cdstg002 `func_8015E090`; cdstg036 `func_8015C1C8` |
-| Empty, but called or in a table: the place is known, the job is not | main `func_8005C054` (the Skill window, with a character and a row), `func_80066BB4` (the main loop, with ot[4]), `func_80076104` (command 9 of the model script), `func_800995D0`, `func_800995D8` (the start of a battle and 62670, one with arguments); cdef03 `func_8017E4C4` (the handler of `FXKIND_CDEF03` + 0); cdef11 `func_8017D700` (of `FXKIND_CDEF11` + 5) |
+| Empty, but called or in a table: the place is known, the job is not | main `func_8005C054` (the Skill window, with a character and a row), `func_80066BB4` (the main loop, with ot[4]), `func_80076104` (command 9 of the model script), `func_800995D0`, `func_800995D8` (the start of a battle and btl_state, one with arguments); cdef03 `func_8017E4C4` (the handler of `FXKIND_CDEF03` + 0); cdef11 `func_8017D700` (of `FXKIND_CDEF11` + 5) |
 | Only returns a constant or its arguments, no caller | main `func_8008A668`; cdstg037 `func_8015E25C`; cdstg119 `func_8015BA30`; cdef04 `func_8017C168` (a command callback that does nothing) |
 | No caller: what it does is in its doc, what it is for nothing says | main `func_80030ED8`, `func_80047C88`, `func_8004D5E0`, `func_800799D0`, `func_8007E064`, `func_8007F42C`, `func_80085288`, `func_8008775C`, `func_8008E1CC`, `func_8009EED4`, `func_800A34B0`; cdef01 `func_8017D178`; cdef05 `func_8017CAE4` with its handler `func_8017ECB0` |
 | No caller, and what it sets is never read | cdef00 `func_8017C690`, cdef01 `func_8017C6AC`, cdef02 `func_8017C700` |
@@ -41,7 +41,7 @@ what it is, and then remove its row here.
 | Cleared only | main `D_800D2CAA`, `D_800D2EE0` (the start of a battle), `D_800D2CF4`, `D_800D2CF8`, `D_800D2D2C`, `D_800D2D54`, `D_800D2D7C` (entering one), `D_800D2CC4` (the Trickster); boot `D_80034860`; ut0 `D_801BF3FC`, `D_801BF400`, `D_801BF404` |
 | Set once to a value, never read | main `D_800D2D40` (0x40) |
 | Counts, and only it reads itself | main `D_800D2AB8` (up, each frame of a beaten monster); opening `D_801769BC` (down from 255 on the title) |
-| Cleared, and tested for a value that nothing sets | main `D_800D2D5C` (4, in 6491C) |
+| Cleared, and tested for a value that nothing sets | main `D_800D2D5C` (4, in btl_draw) |
 | Of a function without a caller | main `D_800C9468` (the four states of `func_8007F42C`) |
 | A string whose data is still assembly, or whose user is: it becomes a literal again | main `D_800D2854` ("%8s"), `D_800D2858` ("%4d"), `D_800D2718` ("", `Menu_OptionPageUpdate`) |
 
@@ -62,4 +62,4 @@ what it is, and then remove its row here.
   `D_800D2550` with its copies in boot and opening (`D_80034794`, `D_801767C8`), a zero word without a user.
 - The labels of data that is still assembly (the `INCLUDE_RODATA` blocks, the `.data` of the map programs
   and of UT0.OVR), and the names inside the libraries.
-- The unit names (`7762C.c`): the suggested files are in `reports/units.md`, section 5.
+- The unit names (`btl_spellcmd.c`): the suggested files are in `reports/units.md`, section 5.

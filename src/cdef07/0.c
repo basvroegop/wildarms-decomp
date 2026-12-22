@@ -227,8 +227,8 @@ s32 Btl_SpawnGather( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 count, s32 s
 ================
 Btl_FxShield
 
-The spells "Shield", "Hi-Shield" (7762C's Btl_SpellCmdShield): four sprites (0x61) that spread out
-over target if it has hp (Btl_SpawnSpread), and the aura of CLUT row 2
+The spells "Shield", "Hi-Shield" (btl_spellcmd's Btl_SpellCmdShield): four sprites (0x61) that
+spread out over target if it has hp (Btl_SpawnSpread), and the aura of CLUT row 2
 ================
 */
 void Btl_FxShield( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -243,8 +243,8 @@ void Btl_FxShield( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxProtect
 
-The spell "Protect" (7762C's Btl_SpellCmdProtect): four sprites (0x62) that spread out over target
-if it has hp (Btl_SpawnSpread), and the aura of CLUT row 3
+The spell "Protect" (btl_spellcmd's Btl_SpellCmdProtect): four sprites (0x62) that spread out over
+target if it has hp (Btl_SpawnSpread), and the aura of CLUT row 3
 ================
 */
 void Btl_FxProtect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -259,7 +259,7 @@ void Btl_FxProtect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxSuction
 
-The spell "Suction" (7762C's Btl_SpellCmdSuction): main's absorb effect
+The spell "Suction" (btl_spellcmd's Btl_SpellCmdSuction): main's absorb effect
 ================
 */
 void Btl_FxSuction( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -271,8 +271,8 @@ void Btl_FxSuction( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxHide
 
-The spell "Hide" (7762C's Btl_SpellCmdHide): a model (0x53) at target's place that opens, takes
-target's tint away and closes (FXKIND_HIDE), and motes (0x22) around it
+The spell "Hide" (btl_spellcmd's Btl_SpellCmdHide): a model (0x53) at target's place that opens,
+takes target's tint away and closes (FXKIND_HIDE), and motes (0x22) around it
 ================
 */
 s32 Btl_FxHide( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -335,7 +335,7 @@ void Btl_SpawnRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxRevive
 
-The spell "Revive" (7762C's Btl_SpellCmdRevive): Btl_SpawnRevive
+The spell "Revive" (btl_spellcmd's Btl_SpellCmdRevive): Btl_SpawnRevive
 ================
 */
 void Btl_FxRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -347,7 +347,8 @@ void Btl_FxRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxHeal
 
-The spells "Heal", "Remedy" (7762C's Btl_SpellCmdHeal): the healing sprites 0x15 (Btl_SpawnHeal)
+The spells "Heal", "Remedy" (btl_spellcmd's Btl_SpellCmdHeal): the healing sprites 0x15
+(Btl_SpawnHeal)
 ================
 */
 void Btl_FxHeal( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -359,7 +360,7 @@ void Btl_FxHeal( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxAwaken
 
-The spell "Awaken": main's awaken effect. Nothing calls it: 7762C's Btl_SpellCmdAwaken starts
+The spell "Awaken": main's awaken effect. Nothing calls it: btl_spellcmd's Btl_SpellCmdAwaken starts
 main's effect itself
 ================
 */
@@ -372,8 +373,8 @@ void Btl_FxAwaken( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxField
 
-The spell "Field" ("50% attribute field"; 7762C's Btl_SpellCmdField): seven models (0x54), each in
-its own CLUT row, that circle around the middle of the field (FXKIND_FIELD)
+The spell "Field" ("50% attribute field"; btl_spellcmd's Btl_SpellCmdField): seven models (0x54),
+each in its own CLUT row, that circle around the middle of the field (FXKIND_FIELD)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int, as Btl_SpawnSpread)
@@ -428,8 +429,8 @@ Btl_StepBlowRays
 
 Sets up the n lines from the rays of blowRays around obj's screen position: black at the inner end,
 grey at the outer end, the outer end shrinking and the ray turning each frame. Returns the rays
-still running. Main's Btl_StepBeatenRays (74684) is this function with its own rays, turning 16 a
-frame instead of 32
+still running. Main's Btl_StepBeatenRays (btl_monster) is this function with its own rays, turning
+16 a frame instead of 32
 ================
 */
 s32 Btl_StepBlowRays( btlLine_t *line, s32 n, btlObj_t *obj )
@@ -488,11 +489,11 @@ s32 Btl_StepBlowRays( btlLine_t *line, s32 n, btlObj_t *obj )
 ================
 Btl_RunBlowSpell
 
-The command handler of the spells "Dark Blow" and "Light Blow" (7762C's Btl_SpellCmdBlow): step 0
-turns the camera, starts the spell's aura (Btl_FxDarkBlow, Btl_FxLightBlow) and a set of 64 lines,
-blowRays with random lengths, angles and start delays around the target; step 1 redraws them,
+The command handler of the spells "Dark Blow" and "Light Blow" (btl_spellcmd's Btl_SpellCmdBlow):
+step 0 turns the camera, starts the spell's aura (Btl_FxDarkBlow, Btl_FxLightBlow) and a set of 64
+lines, blowRays with random lengths, angles and start delays around the target; step 1 redraws them,
 restarting each ray that ran out, until no effect is left, then frees the lines and casts the spell
-(Btl_CastSpell); step 2 waits for btlMsgBox. As main's 74684 handler around Btl_StepBeatenRays
+(Btl_CastSpell); step 2 waits for btlMsgBox. As main's btl_monster handler around Btl_StepBeatenRays
 ================
 */
 s32 Btl_RunBlowSpell( btlCtx_t *ctx, btlUnit_t *unit )
@@ -554,8 +555,8 @@ s32 Btl_RunBlowSpell( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_FxRage
 
-The spells "Rage", "Anger" (7762C's Btl_SpellCmdRage): motes (0x52) and a flat model (0x51) that
-grows under target
+The spells "Rage", "Anger" (btl_spellcmd's Btl_SpellCmdRage): motes (0x52) and a flat model (0x51)
+that grows under target
 ================
 */
 void Btl_FxRage( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -568,7 +569,7 @@ void Btl_FxRage( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxReflect
 
-The spells "Reflect", "Hi-Reflect" (7762C's Btl_SpellCmdReflect): main's reflect effect
+The spells "Reflect", "Hi-Reflect" (btl_spellcmd's Btl_SpellCmdReflect): main's reflect effect
 ================
 */
 void Btl_FxReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -580,8 +581,8 @@ void Btl_FxReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxAirScreen
 
-The spells "Air Screen", "Hi-Screen" (7762C's Btl_SpellCmdAirScreen): motes (0xC) and a whirling
-model (0x47) at target's place (FXKIND_AIR_SCREEN)
+The spells "Air Screen", "Hi-Screen" (btl_spellcmd's Btl_SpellCmdAirScreen): motes (0xC) and a
+whirling model (0x47) at target's place (FXKIND_AIR_SCREEN)
 ================
 */
 s32 Btl_FxAirScreen( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -608,8 +609,8 @@ s32 Btl_FxAirScreen( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxQuick
 
-The spell "Quick" (7762C's Btl_SpellCmdQuick): four sprites (0x64) that spread out over target if
-it has hp (Btl_SpawnSpread), and the aura of CLUT row 6
+The spell "Quick" (btl_spellcmd's Btl_SpellCmdQuick): four sprites (0x64) that spread out over
+target if it has hp (Btl_SpawnSpread), and the aura of CLUT row 6
 ================
 */
 void Btl_FxQuick( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )

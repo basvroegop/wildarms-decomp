@@ -11,19 +11,19 @@ Status after this lane: 165 byte gates OK after `rm -rf build asm && make split 
 
 - **File ids.** SCUS_946.08 holds the file table at 0x800114B0: `struct { u8 dir, ext, ?, ?; char *name; }`,
   one entry per file id, with the directory names `\EXE\ \SYS\ \BIN\ \IXA\ \STR\` and the extensions
-  `.BIN .EXE .STR .IXA .OVR` just before it. Main looks files up by id: func_80023220 (123A8) points
+  `.BIN .EXE .STR .IXA .OVR` just before it. Main looks files up by id: func_80023220 (cd_file) points
   D_800D2EA4 at id 0, D_800D2EEC at id 2, D_800D2EB8 at id 16, D_800D2EA0 at id 17 and D_800D2EDC at
   id 23. The CD positions of the ids are the CdlLOC table at 0x80011020, which boot fills in.
-- **Loaders.** Each file was followed from its id to the read call (func_8002356C in 123A8, the read state
-  machine Btl_StepRead in 55710), its destination and size. The destination buffers are the fixed
-  blocks of Sys_GetResource (13CAC): block -1 0x80164000, -2 0x8013F000, -3 0x801A8000, -4 0x8014F000,
-  -5 0x80164000, -6 0x801C8000, -7 0x801A7FFC, -11 0x801A8000 (13CAC .sdata).
+- **Loaders.** Each file was followed from its id to the read call (func_8002356C in cd_file, the read state
+  machine Btl_StepRead in btl_main), its destination and size. The destination buffers are the fixed
+  blocks of Sys_GetResource (fld_layer): block -1 0x80164000, -2 0x8013F000, -3 0x801A8000, -4 0x8014F000,
+  -5 0x80164000, -6 0x801C8000, -7 0x801A7FFC, -11 0x801A8000 (fld_layer .sdata).
 - **Load addresses, checked in the data.** Every resource file starts with a table of absolute pointers
   into its own load address (for example SY0.BIN: 0x80164100, 0x80164F00, ...), which confirms the
   address the loader gives.
 - **Code or data.** Code markers were counted per file: `jr $ra` words, `addiu $sp,$sp,-n` prologues, and
   `sw $ra,n($sp)` words. Compiled code has many of each. Random data has roughly one `jr $ra` per 4G
-  words and one prologue per 128K words. CH_*.BIN is LZSS-packed (func_80064DA8, 53D38) and was counted
+  words and one prologue per 128K words. CH_*.BIN is LZSS-packed (func_80064DA8, sys_lz) and was counted
   after unpacking it with the same algorithm.
 - **Calls from main.** These are the `jal` targets in main outside main, the function pointers main passes
   as callbacks (constants into 0x8017C000), and the BIOS `Exec` calls on a loaded header.
@@ -36,22 +36,22 @@ Status after this lane: 165 byte gates OK after `rm -rf build asm && make split 
 
 | id | file | kind | loaded at | bytes loaded | loader (main) | module(s) |
 |---|---|---|---|---|---|---|
-| 2 | SYS\SY0.BIN | data (resource table) | 0x80164000 (block -1) | 0x51000 | Sys_LoadSyBin (12B34) | - |
+| 2 | SYS\SY0.BIN | data (resource table) | 0x80164000 (block -1) | 0x51000 | Sys_LoadSyBin (fld_load) | - |
 | 3 | SYS\SY1.BIN | data (resource table) | 0x80164000 (block -1) | 0x5B000 | Sys_LoadSyBin, when attractMode is set | - |
-| 4 | SYS\PC0.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | Sys_LoadPcBin (12B34) | - |
+| 4 | SYS\PC0.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | Sys_LoadPcBin (fld_load) | - |
 | 5 | SYS\PC1.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | Sys_LoadPcBin, when attractMode is set | - |
-| 6 | SYS\UT0.OVR | **code** | 0x801B0000 | 0x10800 (file 0xFA20) | Menu_EnterOverlayScreen (13CAC) | ut0 |
-| 7 | SYS\UT0.BIN | data (resource table) | 0x801A8000 (block -3) | 0x7000 | Sys_LoadUtBin (13CAC), which 0 | - |
+| 6 | SYS\UT0.OVR | **code** | 0x801B0000 | 0x10800 (file 0xFA20) | Menu_EnterOverlayScreen (fld_layer) | ut0 |
+| 7 | SYS\UT0.BIN | data (resource table) | 0x801A8000 (block -3) | 0x7000 | Sys_LoadUtBin (fld_layer), which 0 | - |
 | 8 | SYS\UT1.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | Sys_LoadUtBin, which 1 | - |
 | 9 | SYS\UT2.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | Sys_LoadUtBin, which 2 | - |
 | 10 | SYS\OP0.BIN | data (image data) | 0x80080000 | 0x40000 | OPENING.EXE func_80143C8C (not main) | - |
-| 11-15 | SYS\CH_R/Z/T/S/H.BIN | data (LZSS-packed) | 0x801A7FFC (block -7), unpacked to 0x801C8000 (block -6) | 0x16000 | Sys_LoadChBin (12B34) | - |
-| 16 | BIN\CDSTG.BIN | **code** + data, 128 entries of 0x91000 | 0x8014F000 (block -4 / -5) | 0x91000 | Fld_SeekMap, Fld_ReadMap, Fld_MoveMap (12B34) | cdstg000-cdstg127 (not 025) |
-| 17 | BIN\CDFLR.BIN | data, 67 entries of 0x3A000 | 0x80183000 | 0x3A000 | Btl_LoadFile state 1 (55710) | - |
+| 11-15 | SYS\CH_R/Z/T/S/H.BIN | data (LZSS-packed) | 0x801A7FFC (block -7), unpacked to 0x801C8000 (block -6) | 0x16000 | Sys_LoadChBin (fld_load) | - |
+| 16 | BIN\CDSTG.BIN | **code** + data, 128 entries of 0x91000 | 0x8014F000 (block -4 / -5) | 0x91000 | Fld_SeekMap, Fld_ReadMap, Fld_MoveMap (fld_load) | cdstg000-cdstg127 (not 025) |
+| 17 | BIN\CDFLR.BIN | data, 67 entries of 0x3A000 | 0x80183000 | 0x3A000 | Btl_LoadFile state 1 (btl_main) | - |
 | 18 | BIN\CDPL00.BIN | data (resource table) | 0x801A3000 | 0x2D000 / 0x35800 | Btl_LoadFile states 2, 5, 20, 50 | - |
 | 19 | BIN\CDPL01.BIN | data (resource table) | 0x801A3000 | as CDPL00 | the same states, when D_8010E004 is set | - |
 | 20 | BIN\CDEN.BIN | data, 420 entries of 0x47800 | 0x801D0000 / 0x801D0800 | 0x20000 + 0x27800 | Btl_LoadFile states 3, 4, 30, 40 | - |
-| 21 | BIN\CDGD.BIN | **code** + data, 21 entries of 0x2D000 | 0x801A3000; first 0x2000 copied to 0x8017C000 | 0x2D000 | Btl_LoadFile state 6, Btl_PartySummon (712B4) | cdgd00-cdgd20 |
+| 21 | BIN\CDGD.BIN | **code** + data, 21 entries of 0x2D000 | 0x801A3000; first 0x2000 copied to 0x8017C000 | 0x2D000 | Btl_LoadFile state 6, Btl_PartySummon (btl_party) | cdgd00-cdgd20 |
 | 22 | BIN\CDEF.BIN | **code**, 13 entries of 0x7000 | 0x8017C000 | 0x7000 | Btl_LoadFile state 7 | cdef00-cdef12 |
 
 So there are 165 code modules for the overlays: 1 + 13 + 21 + 127. In each of them the
@@ -60,7 +60,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 
 ## 3. SYS\UT0.OVR: module ut0 (part 1)
 
-- **Load:** Menu_EnterOverlayScreen (13CAC) reads 0x10800 bytes of file id 6 (`sysFileIds[4]`) to
+- **Load:** Menu_EnterOverlayScreen (fld_layer) reads 0x10800 bytes of file id 6 (`sysFileIds[4]`) to
   ut0Buffer (= 0x801B0000). On the PCsim host it reads the file of the same name from directory "UT0".
   Then it calls Menu_EnterScreen.
 - **Layout:** there is no header. The file is .rodata, .text and .data from offset 0, 0xFA20 bytes in all.
@@ -78,14 +78,14 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 - **Entry points main calls:** 16 `jal` targets in four groups of four, one of each per screen
   (`MSCREEN_CARD_FILES`, `MSCREEN_CARD_SAVE`, `MSCREEN_ICON_EDITOR`, `MSCREEN_WINDOW_EDITOR`):
 
-  | 8CCB8 | file screen | save screen | icon editor | window editor |
+  | btl_uppereffect | file screen | save screen | icon editor | window editor |
   |---|---|---|---|---|
   | Menu_EnterScreen | Card_OpenFileScreen | Card_OpenSaveScreen | Menu_OpenIconEditor | Menu_OpenWindowEditor |
   | Menu_LeaveScreen | Card_CloseFileScreen | Card_CloseSaveScreen | Menu_CloseIconEditor | Menu_CloseWindowEditor |
   | Menu_ScreenInput | Card_FileScreenFrame | Card_SaveScreenFrame | Menu_IconEditorFrame | Menu_WindowEditorFrame |
   | Menu_DrawScreen | Card_DrawFileScreen | Card_DrawSaveScreen | Menu_DrawIconEditor | Menu_DrawWindowEditor |
 
-  Sys_ReadPads (13CAC) calls Card_PollEvents as well. All 17 are in `config/symbols.ut0.txt` and
+  Sys_ReadPads (fld_layer) calls Card_PollEvents as well. All 17 are in `config/symbols.ut0.txt` and
   `config/symbols.main.txt`.
 - **Libraries:** none (`config/original_asm.ut0.txt`). Every libapi/libgpu/libc call (`_card_*`,
   `open`/`read`/`erase`, `TestEvent`, `SetPolyFT4`, `sprintf`, ...) goes to WILDARMS.EXE's copy.
@@ -100,7 +100,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   `addons/etc/CARD/MAX/CARD.C`, Card_WaitHwEvent), and the kanji sample's `ascii2sjis` (Card_AsciiToSjis,
   the int-returning `sample/kanji/ASC2SJIS/ASC2SJIS.C`, statement for statement; its two tables are
   asciiTable/asciiKTable). They are compiled into the overlay, not library objects.
-- **Calls without a prototype:** UT0's source had no prototype of Gfx_LoadImage/Gfx_StoreImage (966F8)
+- **Calls without a prototype:** UT0's source had no prototype of Gfx_LoadImage/Gfx_StoreImage (menu_name)
   in scope: 12 functions pass lhu-loaded halfwords and computed ints unextended into their s16
   parameters.
 - **Unit evidence found while matching:**
@@ -121,7 +121,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 
 ## 4. BIN\CDEF.BIN: modules cdef00-cdef12 (part 1)
 
-- **Load:** Btl_LoadFile (55710), state 7, reads entry effectOverlay (0x7000 bytes at 0x7000 * n) whole to
+- **Load:** Btl_LoadFile (btl_main), state 7, reads entry effectOverlay (0x7000 bytes at 0x7000 * n) whole to
   0x8017C000.
 - **Layout:** no header. Each entry is rodata, text and data from 0x8017C000.
 - **Size per entry** (offsets of the .data / of the stale tail):
@@ -147,11 +147,11 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 - **Units:** one per entry, except cdef08 (text cut at 0x30AC), from the rodata breaks. cdef02 was cut at
   0x34A0 until lane 77: its pad word at 0x34 is the 8-alignment of a jump table within one object.
 - **Entry points main calls:** main calls these at 0x8017C000 directly:
-  - from Btl_PartyAim (712B4): func_8017C000, Btl_FxFuryShot (0x8017C0B4) and Btl_FxMystic (0x8017C170);
-  - from Btl_ArmWildBunch (7762C): Btl_FxWildBunchStart (0x8017CE20), Btl_FxWildBunch (0x8017CEB0) and
+  - from Btl_PartyAim (btl_party): func_8017C000, Btl_FxFuryShot (0x8017C0B4) and Btl_FxMystic (0x8017C170);
+  - from Btl_ArmWildBunch (btl_spellcmd): Btl_FxWildBunchStart (0x8017CE20), Btl_FxWildBunch (0x8017CEB0) and
     Btl_FxWildBunchSpray (0x8017CFD0).
 
-  The battle command handlers in 7762C, 7D52C and 7EDCC also pass constants into 0x8017C000 as
+  The battle command handlers in btl_spellcmd, btl_enemycmd and btl_menu also pass constants into 0x8017C000 as
   callbacks (`config/symbols.main.txt`, "Battle overlays"). Main refers to 80 distinct addresses there.
   Each of them is a function start in at least one CDEF or CDGD module:
 
@@ -165,9 +165,8 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   | cdef06 | 10 | cdef12 | 8 |
 
   14 of cdgd00-cdgd20 hold 1 to 3 each. The overlays are effect programs with a common calling convention, and
-  which entry is loaded decides which addresses are valid. 0x8017C654 was
-  long listed here as no function start: it is cdef06's empty Btl_FxSheriffWhop, which 7D52C calls for the Sheriff
-  Whop.
+  which entry is loaded decides which addresses are valid. 0x8017C654 was long listed here as no function
+  start: it is cdef06's empty Btl_FxSheriffWhop, which btl_enemycmd calls for the Sheriff Whop.
 - **Libraries:** none.
 - **Shared code:**
   - cdef00-cdef03 share a set of functions: 0x40, 0x4C, 0x100 and two 0x1C4-byte functions, and in cdef00
@@ -179,13 +178,13 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 ### What cdef00-cdef12 serve, and their names (naming rounds 128 and 129, 2026-12-22)
 
 All names are invented (R7). **Which skill an entry serves is strong evidence:** main's action files name the
-entry (actionFiles_t.ids[0], by action), 7762C's armCmds, fastDrawCmds and spellCmds, 7D52C's and 7EDCC's itemCmds,
-7D52C's enemySkillKinds and 712B4's Btl_PartyAim name the callbacks, and armNames, fastDrawNames, spellNames,
-itemNames, enemySkillNames and the Force texts name the skill. **What a helper does is behaviour only**: Scatter,
-Glow, Spray, Models, SkyBeam, CirclingOrbs, StretchIn (cdef00-03); Aura, Motes, Spread, Swell, Gather, Sparkle, Coil,
-RiseRing, TargetLight, BlastRise, FreezeModel, FlashRing (cdef06-11); and in cdef05, where one kind serves many
-skills, Attack, Ailment, Magic, Bolt, Blast, Missile, Beam, Breath, Fireball, Invert.
-The tables below give each address less 0x80100000.
+entry (actionFiles_t.ids[0], by action), btl_spellcmd's armCmds, fastDrawCmds and spellCmds, btl_enemycmd's
+and btl_menu's itemCmds, btl_enemycmd's enemySkillKinds and btl_party's Btl_PartyAim name the callbacks, and
+armNames, fastDrawNames, spellNames, itemNames, enemySkillNames and the Force texts name the skill. **What a
+helper does is behaviour only**: Scatter, Glow, Spray, Models, SkyBeam, CirclingOrbs, StretchIn (cdef00-03);
+Aura, Motes, Spread, Swell, Gather, Sparkle, Coil, RiseRing, TargetLight, BlastRise, FreezeModel, FlashRing
+(cdef06-11); and in cdef05, where one kind serves many skills, Attack, Ailment, Magic, Bolt, Blast, Missile,
+Beam, Breath, Fireball, Invert. The tables below give each address less 0x80100000.
 
 | entry | kinds | serves |
 |---|---|---|
@@ -261,7 +260,7 @@ Further rules of the pattern:
 | The shared effects (FXKIND_SCATTER, _GLOW, _SPRAY) | 7CA10 Btl_SpawnScatter, 7CAAC Btl_SpawnGlow, 7CB80 Btl_SpawnSpray |
 | The Fast Draws' effects | 7CC44 Btl_FxPsychoCrack, 7CDE4 Btl_FxFastDrawHit, 7CE6C Btl_FxSonicBuster, 7CFC8 Btl_FxMeteorDiveStart, 7D040 Btl_FxMeteorDiveHit, 7D104 Btl_FxTrickster, 7D214 Btl_FxHealBlade, 7D2C8 Btl_FxHealBladeRing, 7D408 Btl_FxDivideShot, 7D54C func_8017D54C, 7D554 Btl_FxBlastCharge, 7D5FC Btl_FxSlashRave |
 | The shared effects' handlers | 7D674 Btl_ScatterMove, 7D7F0 Btl_EffectScatter, 7DCDC Btl_EffectGlow, 7E32C Btl_SetSprayMove, 7E5C8 Btl_EffectSpray |
-| The steps of the models (FXKIND_MODELS) | 7E8B8 Btl_StepSonicBuster, 7E9D0 Btl_StepTrickster, 7EDCC Btl_MoveTrickster, 7EF64 Btl_StepBlastCharge, 7F198 Btl_MoveBlastCharge, 7F280 Btl_StepPhazerZapp, 7F4A0 Btl_StepHealBlade, 7F718 Btl_MoveHealBlade |
+| The steps of the models (FXKIND_MODELS) | 7E8B8 Btl_StepSonicBuster, 7E9D0 Btl_StepTrickster, btl_menu Btl_MoveTrickster, 7EF64 Btl_StepBlastCharge, 7F198 Btl_MoveBlastCharge, 7F280 Btl_StepPhazerZapp, 7F4A0 Btl_StepHealBlade, 7F718 Btl_MoveHealBlade |
 | The models' handler | 7F7E0 Btl_EffectModels |
 | The effects of their own kind: "Heal Blade", "Divide Shot", "Psycho Crack" | 800EC Btl_EffectHealBladeRing, 80484 Btl_EffectDivideShot, 8082C Btl_EffectPsychoCrack |
 | .data | 80AFC objColorMatrix, 80B1C objBackColor, 80B20 lightBackColor, 80B24 spawnScale, 80B34 spawnTurn, 80B5C spraySoundFrames, 80B7C spawn, 80BA0 modelsFrames |
@@ -396,21 +395,21 @@ enemy skills and Guardians) also starts there, so main keeps the address and a c
 
 | address | main's use |
 |---|---|
-| 0x8017C000 | cdef04 Btl_FxLockOn (712B4), cdef12 Btl_FxRainbow (7762C), cdef05 Btl_FxEnemyAttack (enemySkillKinds) |
-| 0x8017C07C | cdef09 Btl_FxFlash (7762C), cdef05 Btl_FxEnemyAilment (enemySkillKinds) |
-| 0x8017C2B4 | cdef06 Btl_FxPotionBerry (7D52C), cdef05 Btl_FxEnemyBolt (enemySkillKinds) |
-| 0x8017C65C | cdef06 Btl_FxBulletClip (7EDCC), cdgd15 Btl_EffectRays |
-| 0x8017CBF4 | cdef10 Btl_FxHiHeal (7762C), cdgd01 Btl_EffectShots |
-| 0x8017CF28 | cdef08 Btl_FxDispell (7762C), cdgd08 Btl_EffectSurge |
-| 0x8017CFC8 | cdef02 Btl_FxMeteorDiveStart (7762C), cdgd11 Btl_EffectFreeze, cdgd20 Btl_EffectGather |
-| 0x8017D368 | cdef07 Btl_FxRage (7762C), cdgd17 Btl_EffectShotTrail |
+| 0x8017C000 | cdef04 Btl_FxLockOn (btl_party), cdef12 Btl_FxRainbow (btl_spellcmd), cdef05 Btl_FxEnemyAttack (enemySkillKinds) |
+| 0x8017C07C | cdef09 Btl_FxFlash (btl_spellcmd), cdef05 Btl_FxEnemyAilment (enemySkillKinds) |
+| 0x8017C2B4 | cdef06 Btl_FxPotionBerry (btl_enemycmd), cdef05 Btl_FxEnemyBolt (enemySkillKinds) |
+| 0x8017C65C | cdef06 Btl_FxBulletClip (btl_menu), cdgd15 Btl_EffectRays |
+| 0x8017CBF4 | cdef10 Btl_FxHiHeal (btl_spellcmd), cdgd01 Btl_EffectShots |
+| 0x8017CF28 | cdef08 Btl_FxDispell (btl_spellcmd), cdgd08 Btl_EffectSurge |
+| 0x8017CFC8 | cdef02 Btl_FxMeteorDiveStart (btl_spellcmd), cdgd11 Btl_EffectFreeze, cdgd20 Btl_EffectGather |
+| 0x8017D368 | cdef07 Btl_FxRage (btl_spellcmd), cdgd17 Btl_EffectShotTrail |
 
-The cdgd functions are entries of 8CCB8's table of Guardian effects, btlOverlayEffectFns.
+The cdgd functions are entries of btl_uppereffect's table of Guardian effects, btlOverlayEffectFns.
 
 ## 5. BIN\CDGD.BIN: modules cdgd00-cdgd20 (part 1)
 
 - **Load:** Btl_LoadFile, state 6, reads entry summonPlace (0x2D000 bytes at 0x2D000 * n) to 0x801A3000.
-  Btl_PartySummon (712B4) copies its first 0x2000 bytes, the overlay, to 0x8017C000. The rest of the entry
+  Btl_PartySummon (btl_party) copies its first 0x2000 bytes, the overlay, to 0x8017C000. The rest of the entry
   stays at 0x801A5000 as data. That part has no code markers (no `jr $ra` in any of the 21 entries) and is
   not part of the module.
 - **Layout:** each overlay is rodata from 0, one C unit from 0x1C or 0x20, and .data from 0x13E8-0x1E28,
@@ -425,7 +424,7 @@ The cdgd functions are entries of 8CCB8's table of Guardian effects, btlOverlayE
 ### What cdgd00-cdgd20 serve, and their names (naming round 130, 2026-12-22)
 
 All names are invented (R7). **Which Guardian an entry serves is strong evidence:** Btl_PartySummon loads entry
-`summonPlace` (= action % RUNE_COUNT), 7EDCC's guardianCmds[n] is the entry's command, guardianFileNames[n] its
+`summonPlace` (= action % RUNE_COUNT), btl_menu's guardianCmds[n] is the entry's command, guardianFileNames[n] its
 model file, and main's name tables give the rune and the Guardian. An action of RUNE_COUNT and up is Cecilia's Force
 "High Guardian": the overlay's flag `highGuardian` picks its second attack (cdgd07 keeps the opposite,
 `plainGuardian`). **What an effect is called rests on behaviour only**; main has no text for any of them.
@@ -436,7 +435,7 @@ The pattern is that of section 4, with these additions:
 |---|---|
 | `Btl_Run<Guardian>Cmd` | the command, the entry function: guardianCmds[n] |
 | `Btl_Cam<Moment>[High]` | the camera the command sets at a moment: Enter (step 0), Grown (the model has its full size), Charge, Attack, Hit; High is the High Guardian's own |
-| `Btl_Spawn<Name>`, `Btl_Effect<Name>` | the starter and the handler of `FXKIND_<NAME>`, which is FXKIND_OVERLAY (1500) + its index in 8CCB8's btlOverlayEffectFns |
+| `Btl_Spawn<Name>`, `Btl_Effect<Name>` | the starter and the handler of `FXKIND_<NAME>`, which is FXKIND_OVERLAY (1500) + its index in btl_uppereffect's btlOverlayEffectFns |
 | `guardianAnims`, `guardianSounds` | the animation per step and the sound with its cue frames per animation, for both forms |
 
 **The shared templates.** One name per template in every overlay; the copies differ in constants (count, model, colour,
@@ -628,7 +627,7 @@ frames) and in what they start:
 |---|---|
 | The command | 7C01C Btl_RunRaftinaCmd |
 | The camera | 7C49C Btl_CamEnter, 7C52C Btl_CamGrown, 7C568 Btl_CamAttack, 7C5C8 Btl_CamAttackHigh |
-| The effects | 7C628 Btl_SpawnRiseRing, 7C760 Btl_EffectRiseRing (+35), 7CBB4 Btl_SpawnGather, 7CCC0 Btl_EffectGather (+36), 7D0E8 Btl_SpawnPuffs, 7D1E0 Btl_EffectPuffs (+37), 7D480 Btl_SpawnWhirl, 7D52C Btl_EffectWhirl (+77) |
+| The effects | 7C628 Btl_SpawnRiseRing, 7C760 Btl_EffectRiseRing (+35), 7CBB4 Btl_SpawnGather, 7CCC0 Btl_EffectGather (+36), 7D0E8 Btl_SpawnPuffs, 7D1E0 Btl_EffectPuffs (+37), 7D480 Btl_SpawnWhirl, btl_enemycmd Btl_EffectWhirl (+77) |
 | .data | 7D8EC guardianAnims, 7D90C guardianSounds, 7D93C highGuardian |
 
 **cdgd19** (`src/cdgd19/1C.c`): Justine, the Courage Rune. It dashes forward and leaves copies of itself behind. Its attack: eight shots at every enemy, with a trail; as the High Guardian whirls in all colours around the first, and a big one to end it.
@@ -1060,14 +1059,14 @@ cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
 
 ### Load and run
 
-1. Fld_SeekMap (12B34) seeks to entry `gameState.map`, at 0x91000 * n in file id 16.
+1. Fld_SeekMap (fld_load) seeks to entry `gameState.map`, at 0x91000 * n in file id 16.
 2. Fld_ReadMap reads the 0x91000 bytes to block -4 + 0x15000 (0x80164000).
 3. Fld_MoveMap moves them down to block -4, so the entry sits at 0x8014F000-0x801E0000.
-4. Fld_LoadMapData (33EE8) reads the 18-word descriptor at 0x8014F040 into `fldMap` (0x8012D108; the
+4. Fld_LoadMapData (fld_script) reads the 18-word descriptor at 0x8014F040 into `fldMap` (0x8012D108; the
    descriptor from 0x8012D130 on), and keeps 0x8014F000 in `fldMap.exec` when byte 2 of the first record
    is set.
-5. Fld_RunMapProgram (1EEF4, argc 0), Fld_CallMapProgram (1EEF4, argc > 0: the script command and the
-   rectangles of the map that start an effect) and Fld_UpdateActors (281D4) then run the program with
+5. Fld_RunMapProgram (fld_player, argc 0), Fld_CallMapProgram (fld_player, argc > 0: the script command and the
+   rectangles of the map that start an effect) and Fld_UpdateActors (fld_actor) then run the program with
    BIOS `Exec( fldMap.exec, argc, argv )`. Fld_UpdateActors does so for an actor in state ACTS_PROGRAM
    (0x40) or higher, with argc 0x40 - state; the states below go through main's own table actorStateFns.
 

@@ -76,8 +76,9 @@ s32 Btl_RunGurdijeffCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_CamAttack( ctx, obj );
             Btl_SetFieldColor( ctx, 0, 0, 0, 0x20, 0 );
             setVector( &pos, 0, 0x3E8, 0 );
-            // BUG: passes &pos where Btl_PlaceLight (6824C) takes the VECTOR by value (as cdgd20's
-            // Btl_EffectBarrage). RULE-EXCEPTION: R25, called without 6824C's prototype
+            // BUG: passes &pos where Btl_PlaceLight (btl_camera) takes the VECTOR by value (as
+            // cdgd20's Btl_EffectBarrage). RULE-EXCEPTION: R25, called without btl_camera's
+            // prototype
             Btl_PlaceLight( ctx, &pos );
             setVector( &pos, 0, 0x7D0, 0 );
             Btl_MoveLight( ctx, &ctx->light.move.pos, &pos, 0x10 );

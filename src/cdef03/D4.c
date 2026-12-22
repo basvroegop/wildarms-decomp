@@ -203,8 +203,8 @@ void Btl_TurnAlongMoveNeg( btlEffectEntry_t *entry, btlModel_t *model, s32 rx, s
 ================
 Btl_PlaceMove
 
-Sets a move's pos between its from and its to, by the frames left: what Btl_StepMove (55710) does,
-without counting the frame
+Sets a move's pos between its from and its to, by the frames left: what Btl_StepMove (btl_main)
+does, without counting the frame
 ================
 */
 void Btl_PlaceMove( btlMove_t *move )

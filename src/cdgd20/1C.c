@@ -388,12 +388,12 @@ void Btl_EffectBarrage( btlCtx_t *ctx, btlEffect_t *rec )
     pos.vx = 0;
     pos.vy = 0x7D0;
     pos.vz = 0;
-    // BUG: passes &pos where Btl_PlaceLight (6824C) takes the VECTOR by value: main's callers
+    // BUG: passes &pos where Btl_PlaceLight (btl_camera) takes the VECTOR by value: main's callers
     // pass the four words in a1-a3 and at sp+0x10, retail here passes a1 = sp+0x60 (the
     // callee stores the address as vx and a2, a3, sp+0x10 as vy..pad). As cdgd00's
     // Btl_RunGurdijeffCmd.
-    // RULE-EXCEPTION: R25, the overlay called it without 6824C's prototype (the bytes: a1 = &pos,
-    // nothing in a2, a3, sp+0x10)
+    // RULE-EXCEPTION: R25, the overlay called it without btl_camera's prototype (the bytes: a1 =
+    // &pos, nothing in a2, a3, sp+0x10)
     Btl_PlaceLight( ctx, &pos );
     if ( lightColor.vx < 0x1000 ) {
         lightColor.vx += 0x40;

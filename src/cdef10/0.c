@@ -226,7 +226,7 @@ s32 Btl_SpawnGather( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 count, s32 s
 ================
 Btl_FxLifeGuard
 
-The spell "Life Guard" (7762C's Btl_SpellCmdLifeGuard): the aura of CLUT row 4
+The spell "Life Guard" (btl_spellcmd's Btl_SpellCmdLifeGuard): the aura of CLUT row 4
 ================
 */
 void Btl_FxLifeGuard( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -238,9 +238,9 @@ void Btl_FxLifeGuard( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxHyper
 
-The spells "Hyper", "Hyper Plus" (7762C's Btl_SpellCmdHyper): four sprites (0x65) that spread out
-over target if it has hp and is not at full Hyper yet (UST_HYPER at 100 or more), and the aura of
-CLUT row 5
+The spells "Hyper", "Hyper Plus" (btl_spellcmd's Btl_SpellCmdHyper): four sprites (0x65) that spread
+out over target if it has hp and is not at full Hyper yet (UST_HYPER at 100 or more), and the aura
+of CLUT row 5
 ================
 */
 void Btl_FxHyper( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -288,8 +288,8 @@ void Btl_SpawnRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxHiRevive
 
-The spells "Hi-Revive", "Regenerate" (7762C's Btl_SpellCmdHiRevive): eight sparkling sprites (0x3D)
-all over target after 0x60 frames (FXKIND_SPARKLE), and Btl_SpawnRevive (as cdef06's
+The spells "Hi-Revive", "Regenerate" (btl_spellcmd's Btl_SpellCmdHiRevive): eight sparkling sprites
+(0x3D) all over target after 0x60 frames (FXKIND_SPARKLE), and Btl_SpawnRevive (as cdef06's
 Btl_FxFullRevive)
 ================
 */
@@ -320,8 +320,8 @@ void Btl_FxHiRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxHiHeal
 
-The spells "Hi-Heal", "Hi-Remedy" (7762C's Btl_SpellCmdHiHeal): the healing sprites 0x58 without
-sparks (Btl_SpawnHeal)
+The spells "Hi-Heal", "Hi-Remedy" (btl_spellcmd's Btl_SpellCmdHiHeal): the healing sprites 0x58
+without sparks (Btl_SpawnHeal)
 ================
 */
 void Btl_FxHiHeal( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -333,7 +333,7 @@ void Btl_FxHiHeal( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxRestore
 
-The spells "Restore", "Hi-Restore" (7762C's Btl_SpellCmdRestore): eight healing sprites, each
+The spells "Restore", "Hi-Restore" (btl_spellcmd's Btl_SpellCmdRestore): eight healing sprites, each
 another one (restoreSprites), each two frames after the one before (FXKIND_HEAL)
 ================
 */
@@ -367,8 +367,8 @@ s32 Btl_FxRestore( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxCounterUp
 
-The spells "Counter Up", "Hi-Cntr Up" (7762C's Btl_SpellCmdCounterUp): sprites (0x1C) that fly
-together to target (Btl_SpawnGather)
+The spells "Counter Up", "Hi-Cntr Up" (btl_spellcmd's Btl_SpellCmdCounterUp): sprites (0x1C) that
+fly together to target (Btl_SpawnGather)
 ================
 */
 void Btl_FxCounterUp( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -380,9 +380,9 @@ void Btl_FxCounterUp( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxAntiMagic
 
-The spell "Anti Magic" ("An anti magic field"; 7762C's Btl_SpellCmdAntiMagic, also the enemy skill
-"Anti Magic"): seven models (0x53), each in its own CLUT row, that circle around the middle of the
-field (FXKIND_FIELD)
+The spell "Anti Magic" ("An anti magic field"; btl_spellcmd's Btl_SpellCmdAntiMagic, also the enemy
+skill "Anti Magic"): seven models (0x53), each in its own CLUT row, that circle around the middle of
+the field (FXKIND_FIELD)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int, as Btl_SpawnSpread)
@@ -411,8 +411,8 @@ s32 Btl_FxAntiMagic( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxBomb
 
-The spell "Bomb" (7762C's Btl_SpellCmdBomb): one sprite (0x68) that winds up around target in 48
-frames and leaves sprites 0x7F behind (FXKIND_COIL)
+The spell "Bomb" (btl_spellcmd's Btl_SpellCmdBomb): one sprite (0x68) that winds up around target in
+48 frames and leaves sprites 0x7F behind (FXKIND_COIL)
 ================
 */
 s32 Btl_FxBomb( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -443,8 +443,8 @@ s32 Btl_FxBomb( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxSoulGuard
 
-The spells "Soul Guard", "Soul Shield" (7762C's Btl_SpellCmdSoulGuard): one sprite (0x8C) that
-winds up around target in 48 frames and leaves sprites 0x2F behind (FXKIND_COIL)
+The spells "Soul Guard", "Soul Shield" (btl_spellcmd's Btl_SpellCmdSoulGuard): one sprite (0x8C)
+that winds up around target in 48 frames and leaves sprites 0x2F behind (FXKIND_COIL)
 ================
 */
 s32 Btl_FxSoulGuard( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -475,8 +475,8 @@ s32 Btl_FxSoulGuard( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxLockState
 
-The spell "Lock State" (7762C's Btl_SpellCmdLockState): the aura (Btl_SpawnAura) with each model in
-its own CLUT row (auraCluts)
+The spell "Lock State" (btl_spellcmd's Btl_SpellCmdLockState): the aura (Btl_SpawnAura) with each
+model in its own CLUT row (auraCluts)
 ================
 */
 s32 Btl_FxLockState( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )

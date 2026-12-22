@@ -164,7 +164,7 @@ static void map_units(module_t *m)
         elf_t *o = elf_load(objs.v[i]);
         if (!o)
             continue;
-        /* build/main/src/main/10770.o -> src/main/10770.c (or .s / .bin by what exists) */
+        /* build/main/src/main/sys_main.o -> src/main/sys_main.c (or .s / .bin by what exists) */
         char *rel = xstrdup(objs.v[i] + bl + 1);
         rel[strlen(rel) - 2] = 0;
         char *unit = NULL;

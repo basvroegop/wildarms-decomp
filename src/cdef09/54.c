@@ -16,7 +16,7 @@
 ================
 Btl_FxFlashStart
 
-The start of the spell "Flash" (7762C's Btl_SpellCmdFlash) and the enemy skill "Flash Bomb!"
+The start of the spell "Flash" (btl_spellcmd's Btl_SpellCmdFlash) and the enemy skill "Flash Bomb!"
 (enemySkillKinds[25]): FXKIND_FLASH_RING, which has no entries
 ================
 */
@@ -81,7 +81,7 @@ void Btl_FxEnemyAilment( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxBlast
 
-The spells "Blast", "Hi-Blast" (7762C's Btl_SpellCmdBlast): one model (0x4F) from unit to the
+The spells "Blast", "Hi-Blast" (btl_spellcmd's Btl_SpellCmdBlast): one model (0x4F) from unit to the
 ground at target (FXKIND_BLAST)
 ================
 */
@@ -148,7 +148,7 @@ s32 Btl_FxBlastRise( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 ================
 Btl_FxFlame
 
-The spells "Flame", "Hi-Flame", "Inferno", "Mega Flame" (7762C's Btl_SpellCmdFlame, also
+The spells "Flame", "Hi-Flame", "Inferno", "Mega Flame" (btl_spellcmd's Btl_SpellCmdFlame, also
 enemySkillKinds[14]): twice eight sprites (0x68) that circle unit and then fly to target
 (FXKIND_FLAME); each record keeps both units, unit's height + 0x1400 (arg) and a random phase
 (arg2), the second's half a turn on; timers 100 (which also colours the scene) and 2
@@ -207,8 +207,8 @@ void Btl_FxFlameHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxConfusion
 
-The spells "Confusion", "Chaos" (7762C's Btl_SpellCmdConfusion): one sprite (0x18) that spirals
-from unit to target in 0x80 frames (FXKIND_CONFUSION), and sound 0x22
+The spells "Confusion", "Chaos" (btl_spellcmd's Btl_SpellCmdConfusion): one sprite (0x18) that
+spirals from unit to target in 0x80 frames (FXKIND_CONFUSION), and sound 0x22
 ================
 */
 s32 Btl_FxConfusion( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -297,7 +297,7 @@ INCLUDE_ASM("asm/cdef09/nonmatchings/54", Btl_RunValkyrieSpell);
 ================
 Btl_RunValkyrieSpell
 
-The command handler of the spell "Valkyrie" ("A spiritual attack/random"; 7762C's
+The command handler of the spell "Valkyrie" ("A spiritual attack/random"; btl_spellcmd's
 Btl_SpellCmdValkyrie): step 0 lists the live party slots (when unit has no character), then picks 8
 targets, each a random unit of a random group (or a random listed party slot), noted in
 valkyrieGroups / valkyrieSlots; each target with UST_REFLECT is listed in btlReflects
@@ -392,18 +392,16 @@ INCLUDE_ASM("asm/cdef09/nonmatchings/54", Btl_FxSpark);
 ================
 Btl_FxSpark
 
-The spells "Spark", "Hi-Spark", "Plasma" (7762C's Btl_SpellCmdSpark): two crossed models (0x5D)
-that fly from above unit (at height 0x258) over target and as far past it (FXKIND_SPARK)
-NON_MATCHING: scheduling wall in the loop tail. Retail loads the destination's vz only after
-it stores the new vx (as if the two could alias), and fills the loop branch's delay slot with
-the next iteration's first move; this build hoists the load. Tried: index form, x + (x - c)
-Lane 12: from / to pointer locals (other base registers for the alias test), the indexed
-entries[i] form, and to.vy copied from from.vy: no change or worse; the order is sched1's
-priority, not a memory dependence
-Lane 67: the vy store between vx and vz, vz before vx, every mix of x + (x - c), -c + x and
-x -= c - x: 11..15 words (EU the same); x * 2 - c gives retail's word count but an sll. The
-permuter's best (55) loads from.vx and from.vz into temporaries first: retail reads both from
-values before to.vz
+The spells "Spark", "Hi-Spark", "Plasma" (btl_spellcmd's Btl_SpellCmdSpark): two crossed models
+(0x5D) that fly from above unit (at height 0x258) over target and as far past it (FXKIND_SPARK)
+NON_MATCHING: scheduling wall in the loop tail. Retail loads the destination's vz only after it
+stores the new vx (as if the two could alias), and fills the loop branch's delay slot with the next
+iteration's first move; this build hoists the load. Tried: index form, x + (x - c) Lane 12: from /
+to pointer locals (other base registers for the alias test), the indexed entries[i] form, and to.vy
+copied from from.vy: no change or worse; the order is sched1's priority, not a memory dependence
+Lane 67: the vy store between vx and vz, vz before vx, every mix of x + (x - c), -c + x and x -= c -
+x: 11..15 words (EU the same); x * 2 - c gives retail's word count but an sll. The permuter's best
+(55) loads from.vx and from.vz into temporaries first: retail reads both from values before to.vz
 ================
 */
 s32 Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -439,8 +437,8 @@ s32 Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxSilence
 
-The spells "Silence", "Mute" (7762C's Btl_SpellCmdSilence): two sprites (0x23) that wind around
-target in 0x80 frames, one down from its head, one up from as far below (FXKIND_SILENCE)
+The spells "Silence", "Mute" (btl_spellcmd's Btl_SpellCmdSilence): two sprites (0x23) that wind
+around target in 0x80 frames, one down from its head, one up from as far below (FXKIND_SILENCE)
 ================
 */
 s32 Btl_FxSilence( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -505,9 +503,9 @@ s32 Btl_FxSilenceHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxVortex
 
-The spells "Vortex", "Hi-Vortex", "Keen Silf", "Twister" (7762C's Btl_SpellCmdVortex) and the enemy
-skill "Death Wing!" (enemySkillKinds[15]): one whirling model (0x47) that moves over the ground
-from unit to target (FXKIND_VORTEX)
+The spells "Vortex", "Hi-Vortex", "Keen Silf", "Twister" (btl_spellcmd's Btl_SpellCmdVortex) and the
+enemy skill "Death Wing!" (enemySkillKinds[15]): one whirling model (0x47) that moves over the
+ground from unit to target (FXKIND_VORTEX)
 ================
 */
 s32 Btl_FxVortex( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -589,7 +587,7 @@ void Btl_EffectBlast( btlCtx_t *ctx, btlEffect_t *rec )
                 model->clutRow = 6;
                 Btl_PlaceView( move, &model->view );
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                // (5BA18.h)
+                // (btl_turn.h)
                 model->view.rot.vy = Btl_AngleTo( move->from.vz, move->from.vx,
                                                        move->to.vz, move->to.vx );
                 model->view.rot.vx = Btl_NegAngleTo( move->from.vy, move->from.vz,
@@ -622,7 +620,7 @@ void Btl_EffectBlast( btlCtx_t *ctx, btlEffect_t *rec )
                 move->to.vz += ofs << 8;
                 Btl_PlaceView( move, &model->view );
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                // (5BA18.h)
+                // (btl_turn.h)
                 model->view.rot.vy = Btl_AngleTo( move->from.vz, move->from.vx,
                                                        move->to.vz, move->to.vx );
                 model->view.rot.vx = Btl_NegAngleTo( move->from.vy, move->from.vz,

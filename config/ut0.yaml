@@ -1,5 +1,5 @@
 # SYS\UT0.OVR (file id 6): the utility overlay, at 0x801B0000 (reports/overlays.md).
-# Load: Menu_EnterOverlayScreen (13CAC) reads 0x10800 bytes of file id 6 to ut0Buffer (= 0x801B0000) and
+# Load: Menu_EnterOverlayScreen (fld_layer) reads 0x10800 bytes of file id 6 to ut0Buffer (= 0x801B0000) and
 # calls Menu_EnterScreen, which (like Menu_LeaveScreen, Menu_ScreenInput and Menu_DrawScreen) calls into it.
 # No header: rodata, text and data straight from offset 0; it links against WILDARMS.EXE (calls
 # and data outside it are main's symbols: build/symbols.main_ext.txt, made by make split).

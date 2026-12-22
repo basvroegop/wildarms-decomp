@@ -11,7 +11,7 @@
 
 // what MouseRead fills: three words, the position (the SetMouse position over the SenseMouse
 // sensitivity) and the buttons (0x4 and 0x8, from the inverted fourth byte of the port's buffer).
-// The position is unsigned: 966F8's Menu_NameEntryMouse compares it with signed bounds unsigned
+// The position is unsigned: menu_name's Menu_NameEntryMouse compares it with signed bounds unsigned
 // (sltu)
 typedef struct {
     u_long  x;

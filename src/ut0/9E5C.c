@@ -288,7 +288,7 @@ void Menu_OpenIconEditor( void )
     Menu_OpenPanel( &editorTilePanel, &editorTileRect, PANELF_NO_SHADOW | PANELF_INSTANT );
     Menu_OpenPanel( &editorPickPanel, &editorPickRect, PANELF_NO_SHADOW | PANELF_INSTANT );
     for ( i = 0; i < 6; i++ ) {
-        // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
+        // RULE-EXCEPTION: R25, no prototype in scope (menu_name.h): retail passes the computed
         // x and y unextended into the s16 parameters
         Gfx_StoreImage( editorPrims->icon.w, 0x380 + i * 4, 0x128, 4, 16 );
         Gfx_StoreImage( editorPrims->clut, 0x3D0, 0x102 + i, 16, 1 );
@@ -745,8 +745,8 @@ void Menu_IconEditorFrame( s32 pad )
             Snd_Play( 1 );
             switch ( i ) {
             case 0:
-                // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
-                // x and y unextended into the s16 parameters
+                // RULE-EXCEPTION: R25, no prototype in scope (menu_name.h): retail passes the
+                // computed x and y unextended into the s16 parameters
                 Gfx_StoreImage( editorPrims->icon.w, 0x180 + editorPick % 4 * 4,
                                0x128 + editorPick / 4 * 16, 4, 16 );
                 Gfx_StoreImage( editorPrims->clut, 0x180, 0x1E6 + editorPick, 16, 1 );
@@ -883,7 +883,7 @@ void Menu_OpenWindowEditor( void )
     Menu_OpenPanel( &editorFramePanel, &editorFrameRect,
                     PANELF_NO_SHADOW | PANELF_INSTANT | PANELF_STYLE( 1 ) );
     for ( i = 0; i < 4; i++ ) {
-        // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
+        // RULE-EXCEPTION: R25, no prototype in scope (menu_name.h): retail passes the computed
         // x and y unextended into the s16 parameters
         Gfx_StoreImage( editorPrims->icon.w, 0x382 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
         Gfx_LoadImage( editorPrims->icon.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
@@ -951,9 +951,9 @@ void Menu_WindowEditorFrame( s32 pad )
     for ( i = 0; i < 2; i++ ) {
         if ( editorButtonHover[i] == 1 ) {
             Snd_Play( 1 );
-            // RULE-EXCEPTION: R25, no prototype of Gfx_StoreImage/Gfx_LoadImage in scope (966F8.h):
-            // here and below retail passes the halfwords and computed ints unextended into
-            // their s16 parameters
+            // RULE-EXCEPTION: R25, no prototype of Gfx_StoreImage/Gfx_LoadImage in scope
+            // (menu_name.h): here and below retail passes the halfwords and computed ints
+            // unextended into their s16 parameters
             switch ( i ) {
             case 0:
                 Gfx_StoreImage( editorPrims->work.w, 0x180 + windowParts[editorPick].u / 4,

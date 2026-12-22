@@ -1,8 +1,9 @@
 // menu_window.h -- the window system: panels, windows, menu sprites and the text box
 //
-// Owner: 41554, the unit that defines the panel, window, sprite, text and text box helpers
-// declared at the end. Every menu unit (472B0, 48D0C, 4A38C, 4E220, 4F968, 515FC, 53710, 7EDCC,
-// 827E4, 83188, 97C70, 9E058, 9EC7C) builds on these types.
+// Owner: menu_window, the unit that defines the panel, window, sprite, text and text box helpers
+// declared at the end. Every menu unit (menu_main, menu_party, menu_skill, menu_status,
+// menu_optionpage, menu_tools, sys_print, btl_menu, btl_partywin, btl_memberwin, menu_shop,
+// menu_controller, menu_saver) builds on these types.
 
 #ifndef MAIN_MENU_WINDOW_H
 #define MAIN_MENU_WINDOW_H
@@ -35,9 +36,10 @@ enum {
 #define PANELF_HIDDEN       ( PANELF_NO_BODY | PANELF_NO_SHADOW )   // nothing to fade
 #define PANELF_BG_DIM       ( PANELF_BG_THIRD | PANELF_BG_HALF )
 
-// A menu panel (0x18 bytes; invented name, R7): a framed box that fades in and out. Used by 33EE8,
-// 41554, 472B0, 4F968, 515FC, 53710, 97C70, 9E058, 9EC7C; a window starts with one, and the 41554
-// helpers step through arrays of them
+// A menu panel (0x18 bytes; invented name, R7): a framed box that fades in and out. Used by
+// fld_script, menu_window, menu_main, menu_optionpage, menu_tools, sys_print, menu_shop,
+// menu_controller, menu_saver; a window starts with one, and the menu_window helpers step through
+// arrays of them
 typedef struct {
     s16     state;      // PANEL_OPENING..PANEL_CLOSED
     s16     flags;      // PANELF_*
@@ -80,9 +82,9 @@ enum {
 #define WINR_EXIT           0x00200000  // close the menu
 #define WINR_PASS_MASK      0x0F008700  // the bits a WINR_OPEN result hands on as WINF_ flags
 
-// A window message handler (the dispatchers of 472B0's D_800C8868 and of the menu units: message
-// 0..5 indexes a six-entry handler table; invented name, R7). Unprototyped: each handler takes the
-// leading arguments it uses of (window, arg, arg, panels, rects, panel count, arg6)
+// A window message handler (the dispatchers of menu_main's D_800C8868 and of the menu units:
+// message 0..5 indexes a six-entry handler table; invented name, R7). Unprototyped: each handler
+// takes the leading arguments it uses of (window, arg, arg, panels, rects, panel count, arg6)
 typedef void (*menuWindowHandler_t)();
 
 // The menus of the field menu's six icons (menuSprite_t menu, handed on as menuWindow_t menu).
@@ -91,7 +93,7 @@ typedef void (*menuWindowHandler_t)();
 // Adjust options"), by the menu each icon of mainMenuIcons opens. The value is also the index of
 // the menu's window in mainMenuWindows: Item and Options open theirs directly, the others through
 // the party window MAINWIN_PARTY (Menu_PartyWinUpdate returns WINR_OPEN | menu). The windows the
-// menus open further are MAINWIN_* (472B0.h)
+// menus open further are MAINWIN_* (menu_main.h)
 enum {
     MENU_ITEM = 1,
     MENU_SKILL = 3,
@@ -101,13 +103,13 @@ enum {
     MENU_OPTIONS
 };
 
-// The battle rings' other menus (menuIconDesc_t menu of 7EDCC's battleMenuIcons; invented names,
+// The battle rings' other menus (menuIconDesc_t menu of btl_menu's battleMenuIcons; invented names,
 // R7, after btlCmdCaptions: "Fight", "Unit: Change unit formation.", "Force", "Attack", "Defend",
 // "Run"). Item, Skill, Equip and Auto Battle use the values above; a menu below 50 is also the
 // index of its window in battleMenuWindows
 enum {
-    MENU_UNIT = 9,          // the unit formation window (83188)
-    MENU_FORCE,             // the Force window (858BC)
+    MENU_UNIT = 9,          // the unit formation window (btl_memberwin)
+    MENU_FORCE,             // the Force window (btl_auto)
     MENU_FIGHT = 50,        // the first ring: on to the second
     MENU_ATTACK = 60,
     MENU_DEFEND,
@@ -115,16 +117,18 @@ enum {
 };
 
 // A menu window (invented name, R7): a panel with a message dispatcher, a mode and a cursor (used
-// by 472B0, 48D0C, 4A38C, 4E220, 4F968, 515FC, 53710, 7EDCC, 827E4, 83188, 97C70)
+// by menu_main, menu_party, menu_skill, menu_status, menu_optionpage, menu_tools, sys_print,
+// btl_menu, btl_partywin, btl_memberwin, menu_shop)
 typedef struct menuWindow_s {
     menuPanel_t panel;
     s32         (*dispatch)();  // message dispatcher (WINMSG_*). Unprototyped: Menu_AddWindow and
                                 // Menu_RunMainMenu call it with (msg, win) and use the result of
                                 // WINMSG_UPDATE; the drawing callers also pass the OT
-    u32         flags;      // WINF_*. One word, not a bitfield: 48D0C and 4A38C test it with
-                            // word masks, and GCC reads the page ( >> 24 & 0xF ) with the same lbu
-    u16         mode;       // the window's own state (100, 101, ... or 900, ...; 4F968: the
-                            // page); always read unsigned
+    u32         flags;      // WINF_*. One word, not a bitfield: menu_party and menu_skill test it
+                            // with word masks, and GCC reads the page ( >> 24 & 0xF ) with the same
+                            // lbu
+    u16         mode;       // the window's own state (100, 101, ... or 900, ...; menu_optionpage:
+                            // the page); always read unsigned
     s16         top;        // first visible row
     s16         cursor[2];  // [0] the cursor, [1] the second cursor (the first pick of a swap);
                             // Menu_MoveCursor moves the one its idx names
@@ -132,8 +136,8 @@ typedef struct menuWindow_s {
                             // opened it, handed on to the windows it opens (Menu_RunMainMenu)
 } menuWindow_t;
 
-// A window descriptor (0x10 bytes; invented name, R7): 472B0's mainMenuWindowDescs, one per
-// mainMenuWindows window; 7EDCC's battleMenuWindowDescs
+// A window descriptor (0x10 bytes; invented name, R7): menu_main's mainMenuWindowDescs, one per
+// mainMenuWindows window; btl_menu's battleMenuWindowDescs
 typedef struct {
     RECT    rect;               // the window's placement (Menu_SetPanelRect copies it)
     u16     flags;              // its panel's PANELF_*; Menu_InitMainMenu adds PANELF_INSTANT
@@ -141,8 +145,8 @@ typedef struct {
     s32     (*dispatch)();      // the window's message dispatcher (menuWindow_t dispatch)
 } menuWindowDesc_t;
 
-// A menu icon descriptor (0x12 bytes; invented name, R7): 472B0's mainMenuIcons, one per
-// mainMenuSprites icon; 7EDCC's battleMenuIcons
+// A menu icon descriptor (0x12 bytes; invented name, R7): menu_main's mainMenuIcons, one per
+// mainMenuSprites icon; btl_menu's battleMenuIcons
 typedef struct {
     s16     pos[4];             // x, y (Menu_AddSprite reads pos[0], pos[1])
     s16     tex[4];             // u, v, then the CLUT's x, y (Menu_AddSprite)
@@ -169,14 +173,15 @@ typedef struct {
     POLY_F4     shadow;         // semi-transparent, grey 0x20, 3 right and 2 down of the icon
 } menuSpriteFrame_t;
 
-// A menu sprite's primitives in both frame buffers (0x98 bytes; invented name, R7): 472B0's
-// mainMenuSpritePrims, 7EDCC's battleMenuSpritePrims
+// A menu sprite's primitives in both frame buffers (0x98 bytes; invented name, R7): menu_main's
+// mainMenuSpritePrims, btl_menu's battleMenuSpritePrims
 typedef struct {
     menuSpriteFrame_t   frame[2];
 } menuSpritePrims_t;
 
-// A menu sprite (0x1C bytes; invented name, R7), set up by Menu_AddSprite: 472B0's mainMenuSprites,
-// the six icons of the main menu that Menu_RunMainMenu cycles through; 7EDCC's battleMenuSprites
+// A menu sprite (0x1C bytes; invented name, R7), set up by Menu_AddSprite: menu_main's
+// mainMenuSprites, the six icons of the main menu that Menu_RunMainMenu cycles through; btl_menu's
+// battleMenuSprites
 typedef struct {
     s16     x;                  // x, y: Menu_SetSpritePos stores them relative to spriteX,
     s16     y;                  // spriteY
@@ -216,7 +221,7 @@ typedef struct {
     DR_MODE     edgeMode;
 } menuPanelPrims_t;
 
-// A panel frame style (6 bytes; invented name, R7): 41554's panelStyles, by PANELF_STYLE
+// A panel frame style (6 bytes; invented name, R7): menu_window's panelStyles, by PANELF_STYLE
 typedef struct {
     s16     tpage;              // texture page
     u16     clut;
@@ -245,22 +250,22 @@ typedef struct {
 #define TEXT_POS( line )    ( ( line )->text + ( line )->pos )
 
 // The typing speed of the text box (code 21 of Menu_RunTextCode; invented names, R7). One object:
-// 41554 reaches count absolutely (a common's sym+4, AGENTS.md section 2, aspsx 2.6x), and
+// menu_window reaches count absolutely (a common's sym+4, AGENTS.md section 2, aspsx 2.6x), and
 // stores to rate are ordered like struct stores
 typedef struct {
     s32     rate;           // frames per character
     s32     count;          // frames since the last character (Menu_TypeText)
 } menuTextDelay_t;
 
-// menuTextBox_t state (invented names, R7): a choice is answered in 33EE8's Fld_ScrText
+// menuTextBox_t state (invented names, R7): a choice is answered in fld_script's Fld_ScrText
 #define TEXTBOX_TYPING      0
 #define TEXTBOX_ENDED       1   // all of the text is there; it waits for a button
 #define TEXTBOX_ASK_FIRST   2   // the two answers follow, the cursor on the first
 #define TEXTBOX_ASK_SECOND  3   // or on the second
 #define TEXTBOX_DONE        4   // read, or answered (Menu_EndText)
 
-// The text box (invented names, R7), driven by Menu_OpenTextBox / Menu_CloseTextBox (used by 33EE8,
-// 41554, 97C70, 9E058, 9EC7C)
+// The text box (invented names, R7), driven by Menu_OpenTextBox / Menu_CloseTextBox (used by
+// fld_script, menu_window, menu_shop, menu_controller, menu_saver)
 typedef struct {
     RECT            glyphRect;  // the VRAM rectangle of the next glyph (Menu_LoadGlyph)
     menuPanel_t     panel;
@@ -285,12 +290,12 @@ typedef struct {
     s16             dropped;    // the lines scrolled out without a new one (code 15)
 } menuTextBox_t;
 
-// the empty panel list passed by the windows without panels (used by 4A38C, 4E220, 4F968,
-// 515FC; invented name, R7): a zero-length list at the address of the .sbss
-// variable wipeMode (546B4.h)
+// the empty panel list passed by the windows without panels (used by menu_skill, menu_status,
+// menu_optionpage, menu_tools; invented name, R7): a zero-length list at the address of the .sbss
+// variable wipeMode (fld_encounter.h)
 extern menuPanel_t  noPanels[];
 
-// the window list of Menu_AddWindow (41554 owns the count, it reaches it through $gp), in the
+// the window list of Menu_AddWindow (menu_window owns the count, it reaches it through $gp), in the
 // order of windowOrder, and the stack of windows under the active one (lists: owner open)
 extern s16          windowCount;        /* windows in windowList */
 extern menuWindow_t *windowList[];
@@ -298,18 +303,19 @@ extern s16          windowOrder[];
 extern s16          windowStackDepth;   /* windows on windowStack */
 extern menuWindow_t *windowStack[];
 
-extern menuWindow_t mainMenuWindows[];  /* the main menu's windows, 0x2C-byte stride (472B0,
-                                           4F968); owner open */
-extern menuTextBox_t textBox;           // the text box (33EE8, 41554, 97C70, 9E058, 9EC7C); owner
-                                        // open
-extern menuPanel_t  screenPanel;        // a panel of the menu screens (97C70: the Crest Graphs
-                                        // left; 9E058, 9EC7C: the screen's own); owner open
+extern menuWindow_t mainMenuWindows[];  /* the main menu's windows, 0x2C-byte stride (menu_main,
+                                           menu_optionpage); owner open */
+extern menuTextBox_t textBox;           // the text box (fld_script, menu_window, menu_shop,
+                                        // menu_controller, menu_saver); owner open
+extern menuPanel_t  screenPanel;        // a panel of the menu screens (menu_shop: the Crest Graphs
+                                        // left; menu_controller, menu_saver: the screen's own);
+                                        // owner open
 
 //
-// 41554.c
+// menu_window.c
 //
 
-// 41554 .sdata
+// menu_window .sdata
 extern s32          textBoxCount;   /* boxes in textBoxList */
 extern s32          textReturnDepth; /* strings on textReturns */
 extern s32          loadReturnDepth; /* strings on loadReturns */
@@ -323,29 +329,29 @@ extern s32          cursorCount;
 extern s32          semiSprtCount;
 extern s32          semiTPageCount;
 
-// 41554 .data: the frame sprites' texture windows (Menu_DrawPanel) and the frame styles
+// menu_window .data: the frame sprites' texture windows (Menu_DrawPanel) and the frame styles
 extern RECT             frameTwRects[9];
 extern RECT             framePlaces[9];     /* the frame sprites' places and sizes on a panel: a
                                                negative value counts from the far edge
                                                (Menu_PlacePanelPrims) */
 extern menuPanelStyle_t panelStyles[4];
 
-// 41554 .data: the panel state handlers, by state (Menu_StepPanels runs them below PANEL_CLOSED;
-// 0 is unused)
+// menu_window .data: the panel state handlers, by state (Menu_StepPanels runs them below
+// PANEL_CLOSED; 0 is unused)
 extern void             (*panelStateHandlers[7])( menuPanel_t *panel );
 
-// 41554 .sbss: the OT and panel the draw helpers use (Menu_SetDrawTarget)
+// menu_window .sbss: the OT and panel the draw helpers use (Menu_SetDrawTarget)
 extern u_long           *drawOt;
 extern menuPanel_t      *drawPanel;
 
-// .sbss commons 41554 reaches through $gp (owners open)
+// .sbss commons menu_window reaches through $gp (owners open)
 extern s32              panelPrimCount;     /* records of panelPrims used this frame */
 extern s32              spriteX;            /* sprite origin x, y (Menu_SetSpritePos) */
 extern s32              spriteY;
 extern s32              windowX;            /* window origin x, y (Menu_MoveWindow) */
 extern s32              windowY;
 
-// 41554 .bss: the panel records (12 per frame buffer), then the primitive pools, one half per
+// menu_window .bss: the panel records (12 per frame buffer), then the primitive pools, one half per
 // frame buffer (Menu_InitPrimPools sets them up, Menu_BeginFrame rewinds the cursors below to the
 // current half)
 extern menuPanelPrims_t panelPrims[2][12];
@@ -357,7 +363,7 @@ extern menuCursorPrims_t cursorPool[2][4];  /* Menu_DrawCursor */
 extern SPRT             semiSprtPool[2][2]; /* Menu_DrawSemiSprt */
 extern DR_MODE          semiTPagePool[2][2]; /* Menu_SetSemiTPage */
 
-// the pool cursors: .sbss commons 41554 reaches through $gp (owners open)
+// the pool cursors: .sbss commons menu_window reaches through $gp (owners open)
 extern SPRT             *nextTextSprt;
 extern SPRT             *nextSprt;
 extern DR_MODE          *nextTPage;
@@ -365,8 +371,8 @@ extern menuCursorPrims_t *nextCursor;
 extern SPRT             *nextSemiSprt;
 extern DR_MODE          *nextSemiTPage;
 
-// the glyph layout in VRAM (Menu_SetGlyphLayout) and the text state: .sbss commons 41554 reaches
-// through $gp (owners open)
+// the glyph layout in VRAM (Menu_SetGlyphLayout) and the text state: .sbss commons menu_window
+// reaches through $gp (owners open)
 extern s16              glyphVramX;         /* VRAM x, y of the first line */
 extern s16              glyphVramY;
 extern s16              glyphH;             /* glyph height: 16 or 12 */
@@ -377,14 +383,14 @@ extern s16              textLineH;          /* line height of the text box: 16 *
 extern menuTextDelay_t  typeSpeed;
 extern s32              textWait;           /* frames left of a wait (code 22) */
 
-// read only by 41554 so far (owners open: commons and bss without an owner)
+// read only by menu_window so far (owners open: commons and bss without an owner)
 extern u_long           savedSp;            /* the stack pointer Menu_DrawWindows saves */
 extern DR_MODE          spriteTw[2];        /* the sprites' texture window, per frame buffer */
 extern menuGlyphPrim_t  textBoxPrims[];     /* the text box's glyph sprites, 2 per line */
 extern u_long           glyphBuf[];         /* glyph buffers (Menu_ResetGlyphs clears them) */
 extern u_long           glyphShadow[];      /* the glyph's shadow (Menu_RenderGlyph) */
 extern menuPanel_t      infoPanel;          /* the play time and money panel (Menu_DrawTextBoxes);
-                                               also the text box's panel (33EE8) */
+                                               also the text box's panel (fld_script) */
 extern s32              showGella;          /* script variable 103: the text box shows the money
                                                panel too (Menu_DrawTextBoxes; invented, R7) */
 extern char             *textReturns[20];   /* Menu_RunTextCode's return stack of strings */
@@ -448,7 +454,7 @@ s32  Menu_HitSprite( s32 x, s32 y );
 void Menu_StepSprites( void );
 void Menu_DrawSprites( u_long *ot, s32 buf );
 void Menu_ClearWindows( void );
-#ifndef FUNC_80056510_UNPROTOTYPED    // 41554 defines it with an int flags (see there)
+#ifndef FUNC_80056510_UNPROTOTYPED    // menu_window defines it with an int flags (see there)
 s32  Menu_AddWindow( menuWindow_t *win, s32 (*fn)(), RECT *rect, s16 flags );
 #endif
 void Menu_UnhoverWindow( s32 i );

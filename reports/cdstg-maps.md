@@ -2,7 +2,7 @@
 
 Source: the location-name table at 0x80018198 in WILDARMS.EXE: 128 pointers into the strings at
 0x80018398-0x800186C7 ("Filgaia", "Elw World", "Surf Village", ...). The index is the map id
-`D_80133DD8.unk_6`, which Fld_SeekMap (12B34) uses as the entry number in CDSTG.BIN (reports/overlays.md
+`D_80133DD8.unk_6`, which Fld_SeekMap (fld_load) uses as the entry number in CDSTG.BIN (reports/overlays.md
 section 6), so entry n of CDSTG.BIN is the program of the map named by entry n of this table.
 
 **Evidence** (2026-11-28):

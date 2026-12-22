@@ -16,10 +16,10 @@
 ================
 Btl_FxRainbow
 
-The spells "Rainbow", "Hi Rainbow" ("All 7 attr. attack"; 7762C's Btl_SpellCmdRainbow): seven pairs
-of a sprite (rainbowSprites) and a beam (model 0x4F, on the pair's CLUT row, rainbowCluts) that
-start on a circle around unit and fly to target, the colours from a random one on (FXKIND_RAINBOW),
-and sound 0x1A
+The spells "Rainbow", "Hi Rainbow" ("All 7 attr. attack"; btl_spellcmd's Btl_SpellCmdRainbow): seven
+pairs of a sprite (rainbowSprites) and a beam (model 0x4F, on the pair's CLUT row, rainbowCluts)
+that start on a circle around unit and fly to target, the colours from a random one on
+(FXKIND_RAINBOW), and sound 0x1A
 ================
 */
 s32 Btl_FxRainbow( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -77,10 +77,10 @@ void Btl_FxRainbowHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxDarkness
 
-The spells "Darkness", "Dark Ray", "Hi Dark" (7762C's Btl_SpellCmdDarkness) and the enemy skills of
-darkness (enemySkillKinds[18]: "Evil Quasar!", "The 7th Moon!", "Graviton!", "Resonance Wave!"): a
-sprite (0x92) that flies from unit to target, with a beam (model 0x4F) stretched out behind it
-(FXKIND_DARKNESS), and sound 0x1A
+The spells "Darkness", "Dark Ray", "Hi Dark" (btl_spellcmd's Btl_SpellCmdDarkness) and the enemy
+skills of darkness (enemySkillKinds[18]: "Evil Quasar!", "The 7th Moon!", "Graviton!", "Resonance
+Wave!"): a sprite (0x92) that flies from unit to target, with a beam (model 0x4F) stretched out
+behind it (FXKIND_DARKNESS), and sound 0x1A
 ================
 */
 s32 Btl_FxDarkness( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -129,8 +129,8 @@ void Btl_FxDarknessHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxMpDrain
 
-The spell "MP Drain" (7762C's Btl_SpellCmdMpDrain): 16 models (0x50) that fly one after the other
-from target to unit (FXKIND_MP_DRAIN; as cdef11's Btl_FxLifeDrain)
+The spell "MP Drain" (btl_spellcmd's Btl_SpellCmdMpDrain): 16 models (0x50) that fly one after the
+other from target to unit (FXKIND_MP_DRAIN; as cdef11's Btl_FxLifeDrain)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -160,8 +160,8 @@ s32 Btl_FxMpDrain( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxLuckyShot
 
-The spells "Lucky Shot", "Best Shot" (7762C's Btl_SpellCmdLuckyShot): twice a model (0x4F) with
-five after-images, thrown from unit to target in an arc through a random point (move.ease in x,
+The spells "Lucky Shot", "Best Shot" (btl_spellcmd's Btl_SpellCmdLuckyShot): twice a model (0x4F)
+with five after-images, thrown from unit to target in an arc through a random point (move.ease in x,
 -200..199, move.frames in y, -320..-161; FXKIND_LUCKY_SHOT); timer 0x80, the after-images' colour
 ================
 */
@@ -255,7 +255,7 @@ void Btl_EffectRainbow( btlCtx_t *ctx, btlEffect_t *rec )
                     model->clutRow = entry->move.ease;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;
@@ -384,7 +384,7 @@ void Btl_EffectDarkness( btlCtx_t *ctx, btlEffect_t *rec )
                     model->clutRow = 8;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;
@@ -585,7 +585,7 @@ void Btl_EffectLuckyShot( btlCtx_t *ctx, btlEffect_t *rec )
                     model->clutRow = rand() & 0x7;
                     move->pos = move->from;
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     angle = Btl_AngleTo( move->pos.vz, move->pos.vx,
                                            move->to.vz, move->to.vx );
                     model->view.rot.vy = angle;

@@ -4,8 +4,8 @@
 // Media.Vision's logo while it looks up the CD position of every file of the game for WILDARMS.EXE
 // (the table at 0x80011020), writes the setting bytes at 0x80011018, and then starts OPENING.EXE,
 // or WILDARMS.EXE with START held, through LoadExec.
-// Main's 11BCC (the system start-up and shut-down) is linked right after it. This file's .sdata
-// has the layout of 10770's. The small functions at its start stand in for main's functions;
+// Main's sys_init (the system start-up and shut-down) is linked right after it. This file's .sdata
+// has the layout of sys_main's. The small functions at its start stand in for main's functions;
 // those that the units it shares with main call carry main's names (reports/units.md, section 9).
 
 #include "common.h"
@@ -14,7 +14,7 @@
 #include <memory.h>
 #include "boot/8F70.h"
 
-// .sdata, in the order and with the values of 10770's .sdata in main. The strings are named
+// .sdata, in the order and with the values of sys_main's .sdata in main. The strings are named
 // arrays: the .data (still assembly) points at them. Only lzRing, bootSettings, noTexWindow and
 // cdDevice have users in this program; D_80034794 has none in main either
 u8              *lzRing = (u8 *)0x80010000;

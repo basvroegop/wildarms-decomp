@@ -15,8 +15,8 @@
 ================
 Btl_FxSaint
 
-The spells "Saint", "Glow Blast", "Hi Saint" (7762C's Btl_SpellCmdSaint): a sprite (0x70) that
-flies from unit to target, with a beam (model 0x4F) stretched out behind it (FXKIND_SAINT), and
+The spells "Saint", "Glow Blast", "Hi Saint" (btl_spellcmd's Btl_SpellCmdSaint): a sprite (0x70)
+that flies from unit to target, with a beam (model 0x4F) stretched out behind it (FXKIND_SAINT), and
 sound 0x1A
 ================
 */
@@ -77,8 +77,8 @@ void func_8017C200( void )
 ================
 Btl_FxLifeDrain
 
-The spell "Life Drain" (7762C's Btl_SpellCmdLifeDrain) and the enemy skill "Body Power Steal!"
-(enemySkillKinds[21]): 16 models (0x50) that fly one after the other from target to unit
+The spell "Life Drain" (btl_spellcmd's Btl_SpellCmdLifeDrain) and the enemy skill "Body Power
+Steal!" (enemySkillKinds[21]): 16 models (0x50) that fly one after the other from target to unit
 (FXKIND_LIFE_DRAIN)
 ================
 */
@@ -109,8 +109,8 @@ s32 Btl_FxLifeDrain( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxBanish
 
-The start of the spells "Banish", "Hi Vanish" (7762C's Btl_SpellCmdBanish): target in a light of
-its own for 64 frames (FXKIND_TARGET_LIGHT; as cdef08's Btl_FxDispell)
+The start of the spells "Banish", "Hi Vanish" (btl_spellcmd's Btl_SpellCmdBanish): target in a light
+of its own for 64 frames (FXKIND_TARGET_LIGHT; as cdef08's Btl_FxDispell)
 ================
 */
 s32 Btl_FxBanish( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -213,7 +213,7 @@ void Btl_EffectSaint( btlCtx_t *ctx, btlEffect_t *rec )
                     model->clutRow = 2;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;

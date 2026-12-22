@@ -13,8 +13,8 @@
 ================
 Btl_FxLockOn
 
-Rudy's Force command "ARM Lock On" (712B4's Btl_PartyAim, for each target): four marks (0x54) that
-close in on target and a centre (0x56), then drawn as 0x55 and 0x57 (FXKIND_LOCK_ON)
+Rudy's Force command "ARM Lock On" (btl_party's Btl_PartyAim, for each target): four marks (0x54)
+that close in on target and a centre (0x56), then drawn as 0x55 and 0x57 (FXKIND_LOCK_ON)
 ================
 */
 s32 Btl_FxLockOn( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -40,7 +40,7 @@ s32 Btl_FxLockOn( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxFuryShot
 
-Rudy's Force command "Fury Shot" (712B4's Btl_PartyAim, for each target): Btl_FxLockOn with the
+Rudy's Force command "Fury Shot" (btl_party's Btl_PartyAim, for each target): Btl_FxLockOn with the
 centre 0x94, then drawn as 0x95 and the centre as 0x94
 ================
 */
@@ -68,7 +68,7 @@ s32 Btl_FxFuryShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C168
 
 Command callback that does nothing. Main uses this address only for another overlay's effect
-(cdef11's Btl_FxSaintHit, 7762C), so its role is open and it keeps its placeholder
+(cdef11's Btl_FxSaintHit, btl_spellcmd), so its role is open and it keeps its placeholder
 ================
 */
 s32 func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -80,8 +80,8 @@ s32 func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxMystic
 
-Cecilia's Force command "Mystic" (712B4's Btl_PartyAim): one sprite (0x58) that spirals in and up
-around unit for 64 frames, as wide and as high as unit (FXKIND_MYSTIC); sound 5
+Cecilia's Force command "Mystic" (btl_party's Btl_PartyAim): one sprite (0x58) that spirals in and
+up around unit for 64 frames, as wide and as high as unit (FXKIND_MYSTIC); sound 5
 ================
 */
 s32 Btl_FxMystic( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )

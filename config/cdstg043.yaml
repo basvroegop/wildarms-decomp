@@ -1,5 +1,5 @@
 # BIN\CDSTG.BIN (file id 16) entry 43 of 128: the program of map 43, at 0x8014F000 (reports/overlays.md).
-# Load: Fld_SeekMap/Fld_ReadMap (12B34) read entry gameState.map (0x91000 bytes at 0x91000 * n) to
+# Load: Fld_SeekMap/Fld_ReadMap (fld_load) read entry gameState.map (0x91000 bytes at 0x91000 * n) to
 # block -4 + 0x15000, and Fld_MoveMap moves it down to block -4 (0x8014F000). The program is the
 # first 0x40 + t_size = 0xC040 bytes: a struct EXEC (pc0, t_addr 0x8014F040, t_size; "Sony" at +0x3C)
 # and the image linked at 0x8014F040 with its own $gp. Main runs it with Exec(header, argc, argv)

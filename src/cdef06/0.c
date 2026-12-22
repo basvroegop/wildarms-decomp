@@ -83,7 +83,8 @@ s32 Btl_SpawnGather( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 count, s32 s
 ================
 Btl_FxHealBerry
 
-The item "Heal Berry" (7D52C's Btl_ItemCmdHealBerry): the healing sprites 0x15 (Btl_SpawnHeal)
+The item "Heal Berry" (btl_enemycmd's Btl_ItemCmdHealBerry): the healing sprites 0x15
+(Btl_SpawnHeal)
 ================
 */
 void Btl_FxHealBerry( btlCtx_t *ctx, btlUnit_t *target )
@@ -95,8 +96,8 @@ void Btl_FxHealBerry( btlCtx_t *ctx, btlUnit_t *target )
 ================
 Btl_FxPotionBerry
 
-The item "Potion Berry" (7D52C's Btl_ItemCmdPotionBerry): the healing sprites 0x17 without sparks
-(Btl_SpawnHeal)
+The item "Potion Berry" (btl_enemycmd's Btl_ItemCmdPotionBerry): the healing sprites 0x17 without
+sparks (Btl_SpawnHeal)
 ================
 */
 void Btl_FxPotionBerry( btlCtx_t *ctx, btlUnit_t *target )
@@ -108,7 +109,7 @@ void Btl_FxPotionBerry( btlCtx_t *ctx, btlUnit_t *target )
 ================
 Btl_FxMegaBerry
 
-The item "Mega Berry" (7D52C's Btl_ItemCmdMegaBerry): the healing sprites 0x58 without sparks
+The item "Mega Berry" (btl_enemycmd's Btl_ItemCmdMegaBerry): the healing sprites 0x58 without sparks
 (Btl_SpawnHeal)
 ================
 */
@@ -121,8 +122,8 @@ void Btl_FxMegaBerry( btlCtx_t *ctx, btlUnit_t *target )
 ================
 Btl_FxMagicCarrot
 
-The item "Magic Carrot" (7D52C's Btl_ItemCmdMagicCarrot): sprites 0x58 that fly together to target
-(Btl_SpawnGather)
+The item "Magic Carrot" (btl_enemycmd's Btl_ItemCmdMagicCarrot): sprites 0x58 that fly together to
+target (Btl_SpawnGather)
 ================
 */
 void Btl_FxMagicCarrot( btlCtx_t *ctx, btlUnit_t *target )
@@ -165,7 +166,7 @@ void Btl_SpawnRevive( btlCtx_t *ctx, btlUnit_t *unit, s16 timer )
 ================
 Btl_FxReviveFruit
 
-The item "Revive Fruit" (7D52C's Btl_ItemCmdReviveFruit): Btl_SpawnRevive
+The item "Revive Fruit" (btl_enemycmd's Btl_ItemCmdReviveFruit): Btl_SpawnRevive
 ================
 */
 void Btl_FxReviveFruit( btlCtx_t *ctx, btlUnit_t *target )
@@ -177,8 +178,8 @@ void Btl_FxReviveFruit( btlCtx_t *ctx, btlUnit_t *target )
 ================
 Btl_FxFullRevive
 
-The item "Full Revive" (7D52C's Btl_ItemCmdFullRevive): eight sparkling sprites (0x3D) all over
-target after 0x60 frames (FXKIND_SPARKLE), and Btl_SpawnRevive
+The item "Full Revive" (btl_enemycmd's Btl_ItemCmdFullRevive): eight sparkling sprites (0x3D) all
+over target after 0x60 frames (FXKIND_SPARKLE), and Btl_SpawnRevive
 ================
 */
 void Btl_FxFullRevive( btlCtx_t *ctx, btlUnit_t *target )
@@ -208,9 +209,9 @@ void Btl_FxFullRevive( btlCtx_t *ctx, btlUnit_t *target )
 ================
 Btl_FxCure
 
-The items that cure an ailment (7D52C's Btl_ItemCmdCure, ITEM_ANTIDOTE on: "Antidote", "Medicine",
-"Violet Rose", "Heat Salve", "Pin Wheel", "Toy Hammer", "Holy Symbol", "Light Shroom"): the healing
-sprites of the item (cureSprites)
+The items that cure an ailment (btl_enemycmd's Btl_ItemCmdCure, ITEM_ANTIDOTE on: "Antidote",
+"Medicine", "Violet Rose", "Heat Salve", "Pin Wheel", "Toy Hammer", "Holy Symbol", "Light Shroom"):
+the healing sprites of the item (cureSprites)
 ================
 */
 void Btl_FxCure( btlCtx_t *ctx, btlUnit_t *target, s32 item )
@@ -222,8 +223,8 @@ void Btl_FxCure( btlCtx_t *ctx, btlUnit_t *target, s32 item )
 ================
 Btl_FxNectar
 
-The items "Nectar" and "Ambrosia" (7D52C's Btl_ItemCmdNectar): the healing sprites of the item
-(cureSprites, whose last two are theirs: item id 14 has no sprite)
+The items "Nectar" and "Ambrosia" (btl_enemycmd's Btl_ItemCmdNectar): the healing sprites of the
+item (cureSprites, whose last two are theirs: item id 14 has no sprite)
 ================
 */
 void Btl_FxNectar( btlCtx_t *ctx, btlUnit_t *target, s32 item )
@@ -235,8 +236,8 @@ void Btl_FxNectar( btlCtx_t *ctx, btlUnit_t *target, s32 item )
 ================
 Btl_FxSheriffWhop
 
-The item "Sheriff Whop" (7D52C's Btl_ItemCmdSheriffWhop): nothing. The item's action files name no
-overlay, so main calls it in whichever overlay is loaded
+The item "Sheriff Whop" (btl_enemycmd's Btl_ItemCmdSheriffWhop): nothing. The item's action files
+name no overlay, so main calls it in whichever overlay is loaded
 ================
 */
 void Btl_FxSheriffWhop( void )
@@ -247,7 +248,7 @@ void Btl_FxSheriffWhop( void )
 ================
 Btl_FxBulletClip
 
-The item "Bullet Clip" (7EDCC's Btl_ItemCmdBulletClip): 12 sprites (0x40) in a circle around unit
+The item "Bullet Clip" (btl_menu's Btl_ItemCmdBulletClip): 12 sprites (0x40) in a circle around unit
 that close in on it, each a frame after the one before (FXKIND_BULLET_CLIP); the timer is the
 record's own number
 ================

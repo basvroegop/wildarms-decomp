@@ -291,7 +291,7 @@ void Card_OpenSaveScreen( u8 mode )
     }
     cardsToCheck = 3;
     saveBlock = workBuffer;
-    // RULE-EXCEPTION: R25, no prototype in scope (966F8.h); the arguments are
+    // RULE-EXCEPTION: R25, no prototype in scope (menu_name.h); the arguments are
     // constants, so the bytes are the same either way
     Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
     Gfx_LoadImage( saveBlock, 0x182, 0x108, 8, 32 );
@@ -806,7 +806,7 @@ void Card_ShowSave( void )
                        17, 0, textColour | 0x300 );
         x = 0x140 + saveSlot % 8 * 8;
         y = 0x180 + saveCard * 64 + saveSlot / 8 * 32;
-        // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
+        // RULE-EXCEPTION: R25, no prototype in scope (menu_name.h): retail passes the computed
         // x and y unextended into the s16 parameters
         Gfx_StoreImage( saveBlock, x, y, 8, 32 );
         // RULE-EXCEPTION: R16, the CLUT of column 0x180 + card * 16: retail has no '& 0x3f', so

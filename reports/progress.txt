@@ -1,139 +1,139 @@
 module main (extracted/WILDARMS.EXE)
   matched under the rules   1614 / 1641  functions ( 98.4%)     556492 / 584320   bytes ( 95.2%)
   bytes matched             1614 / 1641  functions ( 98.4%)     556492 / 584320   bytes ( 95.2%)
- unit src/main/10770.c
+ unit src/main/sys_main.c
   matched under the rules     15 / 15    functions (100.0%)       5212 / 5212     bytes (100.0%)
   bytes matched               15 / 15    functions (100.0%)       5212 / 5212     bytes (100.0%)
- unit src/main/11BCC.c
+ unit src/main/sys_init.c
   matched under the rules      4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
- unit src/main/11D28.c
+ unit src/main/gfx_screen.c
   matched under the rules      6 / 7     functions ( 85.7%)       1452 / 1664     bytes ( 87.3%)
   bytes matched                6 / 7     functions ( 85.7%)       1452 / 1664     bytes ( 87.3%)
- unit src/main/123A8.c
+ unit src/main/cd_file.c
   matched under the rules     13 / 13    functions (100.0%)       1932 / 1932     bytes (100.0%)
   bytes matched               13 / 13    functions (100.0%)       1932 / 1932     bytes (100.0%)
- unit src/main/12B34.c
+ unit src/main/fld_load.c
   matched under the rules     14 / 14    functions (100.0%)       4472 / 4472     bytes (100.0%)
   bytes matched               14 / 14    functions (100.0%)       4472 / 4472     bytes (100.0%)
- unit src/main/13CAC.c
+ unit src/main/fld_layer.c
   matched under the rules     63 / 66    functions ( 95.5%)      38708 / 42592    bytes ( 90.9%)
   bytes matched               63 / 66    functions ( 95.5%)      38708 / 42592    bytes ( 90.9%)
- unit src/main/1E30C.c
+ unit src/main/gfx_vram.c
   matched under the rules     17 / 17    functions (100.0%)       2940 / 2940     bytes (100.0%)
   bytes matched               17 / 17    functions (100.0%)       2940 / 2940     bytes (100.0%)
- unit src/main/1EE88.c
+ unit src/main/fld_program.c
   matched under the rules      1 / 1     functions (100.0%)        108 / 108      bytes (100.0%)
   bytes matched                1 / 1     functions (100.0%)        108 / 108      bytes (100.0%)
- unit src/main/1EEF4.c
+ unit src/main/fld_player.c
   matched under the rules     78 / 80    functions ( 97.5%)      33928 / 37600    bytes ( 90.2%)
   bytes matched               78 / 80    functions ( 97.5%)      33928 / 37600    bytes ( 90.2%)
- unit src/main/281D4.c
+ unit src/main/fld_actor.c
   matched under the rules     46 / 46    functions (100.0%)      21808 / 21808    bytes (100.0%)
   bytes matched               46 / 46    functions (100.0%)      21808 / 21808    bytes (100.0%)
- unit src/main/2D704.c
+ unit src/main/fld_effect.c
   matched under the rules     42 / 44    functions ( 95.5%)      24168 / 26596    bytes ( 90.9%)
   bytes matched               42 / 44    functions ( 95.5%)      24168 / 26596    bytes ( 90.9%)
- unit src/main/33EE8.c
+ unit src/main/fld_script.c
   matched under the rules    213 / 216   functions ( 98.6%)      53732 / 54892    bytes ( 97.9%)
   bytes matched              213 / 216   functions ( 98.6%)      53732 / 54892    bytes ( 97.9%)
- unit src/main/41554.c
+ unit src/main/menu_window.c
   matched under the rules     77 / 79    functions ( 97.5%)      21836 / 23900    bytes ( 91.4%)
   bytes matched               77 / 79    functions ( 97.5%)      21836 / 23900    bytes ( 91.4%)
- unit src/main/472B0.c
+ unit src/main/menu_main.c
   matched under the rules     12 / 13    functions ( 92.3%)       5540 / 6748     bytes ( 82.1%)
   bytes matched               12 / 13    functions ( 92.3%)       5540 / 6748     bytes ( 82.1%)
- unit src/main/48D0C.c
+ unit src/main/menu_party.c
   matched under the rules      7 / 7     functions (100.0%)       5760 / 5760     bytes (100.0%)
   bytes matched                7 / 7     functions (100.0%)       5760 / 5760     bytes (100.0%)
- unit src/main/4A38C.c
+ unit src/main/menu_skill.c
   matched under the rules     20 / 21    functions ( 95.2%)       7852 / 9804     bytes ( 80.1%)
   bytes matched               20 / 21    functions ( 95.2%)       7852 / 9804     bytes ( 80.1%)
- unit src/main/4C9D8.c
+ unit src/main/menu_equip.c
   matched under the rules     11 / 11    functions (100.0%)       6216 / 6216     bytes (100.0%)
   bytes matched               11 / 11    functions (100.0%)       6216 / 6216     bytes (100.0%)
- unit src/main/4E220.c
+ unit src/main/menu_status.c
   matched under the rules     15 / 15    functions (100.0%)       5960 / 5960     bytes (100.0%)
   bytes matched               15 / 15    functions (100.0%)       5960 / 5960     bytes (100.0%)
- unit src/main/4F968.c
+ unit src/main/menu_optionpage.c
   matched under the rules      6 / 7     functions ( 85.7%)       4744 / 7044     bytes ( 67.3%)
   bytes matched                6 / 7     functions ( 85.7%)       4744 / 7044     bytes ( 67.3%)
- unit src/main/515FC.c
+ unit src/main/menu_tools.c
   matched under the rules      5 / 5     functions (100.0%)       1784 / 1784     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       1784 / 1784     bytes (100.0%)
- unit src/main/51BE4.c
+ unit src/main/snd_driver.c
   matched under the rules     31 / 32    functions ( 96.9%)       6316 / 6956     bytes ( 90.8%)
   bytes matched               31 / 32    functions ( 96.9%)       6316 / 6956     bytes ( 90.8%)
- unit src/main/53710.c
+ unit src/main/sys_print.c
   matched under the rules      5 / 5     functions (100.0%)       1576 / 1576     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       1576 / 1576     bytes (100.0%)
- unit src/main/53D38.c
+ unit src/main/sys_lz.c
   matched under the rules      5 / 5     functions (100.0%)       2428 / 2428     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       2428 / 2428     bytes (100.0%)
- unit src/main/546B4.c
+ unit src/main/fld_encounter.c
   matched under the rules     10 / 10    functions (100.0%)       4188 / 4188     bytes (100.0%)
   bytes matched               10 / 10    functions (100.0%)       4188 / 4188     bytes (100.0%)
- unit src/main/55710.c
+ unit src/main/btl_main.c
   matched under the rules     57 / 58    functions ( 98.3%)      22848 / 23236    bytes ( 98.3%)
   bytes matched               57 / 58    functions ( 98.3%)      22848 / 23236    bytes ( 98.3%)
- unit src/main/5BA18.c
+ unit src/main/btl_turn.c
   matched under the rules    134 / 135   functions ( 99.3%)      26596 / 27736    bytes ( 95.9%)
   bytes matched              134 / 135   functions ( 99.3%)      26596 / 27736    bytes ( 95.9%)
- unit src/main/62670.c
+ unit src/main/btl_state.c
   matched under the rules     21 / 21    functions (100.0%)       8876 / 8876     bytes (100.0%)
   bytes matched               21 / 21    functions (100.0%)       8876 / 8876     bytes (100.0%)
- unit src/main/6491C.c
+ unit src/main/btl_draw.c
   matched under the rules     23 / 27    functions ( 85.2%)      11068 / 14640    bytes ( 75.6%)
   bytes matched               23 / 27    functions ( 85.2%)      11068 / 14640    bytes ( 75.6%)
- unit src/main/6824C.c
+ unit src/main/btl_camera.c
   matched under the rules     79 / 80    functions ( 98.8%)      17264 / 18336    bytes ( 94.2%)
   bytes matched               79 / 80    functions ( 98.8%)      17264 / 18336    bytes ( 94.2%)
- unit src/main/6C9EC.c
+ unit src/main/btl_unit.c
   matched under the rules     74 / 74    functions (100.0%)      18632 / 18632    bytes (100.0%)
   bytes matched               74 / 74    functions (100.0%)      18632 / 18632    bytes (100.0%)
- unit src/main/712B4.c
+ unit src/main/btl_party.c
   matched under the rules     24 / 24    functions (100.0%)      13264 / 13264    bytes (100.0%)
   bytes matched               24 / 24    functions (100.0%)      13264 / 13264    bytes (100.0%)
- unit src/main/74684.c
+ unit src/main/btl_monster.c
   matched under the rules     17 / 18    functions ( 94.4%)       8696 / 9540     bytes ( 91.2%)
   bytes matched               17 / 18    functions ( 94.4%)       8696 / 9540     bytes ( 91.2%)
- unit src/main/7762C.c
+ unit src/main/btl_spellcmd.c
   matched under the rules    106 / 106   functions (100.0%)      26980 / 26980    bytes (100.0%)
   bytes matched              106 / 106   functions (100.0%)      26980 / 26980    bytes (100.0%)
- unit src/main/7D52C.c
+ unit src/main/btl_enemycmd.c
   matched under the rules     15 / 15    functions (100.0%)       6304 / 6304     bytes (100.0%)
   bytes matched               15 / 15    functions (100.0%)       6304 / 6304     bytes (100.0%)
- unit src/main/7EDCC.c
+ unit src/main/btl_menu.c
   matched under the rules     24 / 24    functions (100.0%)      14872 / 14872    bytes (100.0%)
   bytes matched               24 / 24    functions (100.0%)      14872 / 14872    bytes (100.0%)
- unit src/main/827E4.c
+ unit src/main/btl_partywin.c
   matched under the rules      5 / 5     functions (100.0%)       2468 / 2468     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       2468 / 2468     bytes (100.0%)
- unit src/main/83188.c
+ unit src/main/btl_memberwin.c
   matched under the rules     26 / 26    functions (100.0%)       9956 / 9956     bytes (100.0%)
   bytes matched               26 / 26    functions (100.0%)       9956 / 9956     bytes (100.0%)
- unit src/main/858BC.c
+ unit src/main/btl_auto.c
   matched under the rules     68 / 69    functions ( 98.6%)      21312 / 21632    bytes ( 98.5%)
   bytes matched               68 / 69    functions ( 98.6%)      21312 / 21632    bytes ( 98.5%)
- unit src/main/8ACEC.c
+ unit src/main/btl_auto_jack.c
   matched under the rules      4 / 4     functions (100.0%)       1120 / 1120     bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)       1120 / 1120     bytes (100.0%)
- unit src/main/8B14C.c
+ unit src/main/btl_auto_cecilia.c
   matched under the rules     15 / 16    functions ( 93.8%)       6048 / 7020     bytes ( 86.2%)
   bytes matched               15 / 16    functions ( 93.8%)       6048 / 7020     bytes ( 86.2%)
- unit src/main/8CCB8.c
+ unit src/main/btl_uppereffect.c
   matched under the rules    142 / 142   functions (100.0%)      39488 / 39488    bytes (100.0%)
   bytes matched              142 / 142   functions (100.0%)      39488 / 39488    bytes (100.0%)
- unit src/main/966F8.c
+ unit src/main/menu_name.c
   matched under the rules     10 / 10    functions (100.0%)       5496 / 5496     bytes (100.0%)
   bytes matched               10 / 10    functions (100.0%)       5496 / 5496     bytes (100.0%)
- unit src/main/97C70.c
+ unit src/main/menu_shop.c
   matched under the rules     36 / 36    functions (100.0%)      25576 / 25576    bytes (100.0%)
   bytes matched               36 / 36    functions (100.0%)      25576 / 25576    bytes (100.0%)
- unit src/main/9E058.c
+ unit src/main/menu_controller.c
   matched under the rules      6 / 6     functions (100.0%)       3108 / 3108     bytes (100.0%)
   bytes matched                6 / 6     functions (100.0%)       3108 / 3108     bytes (100.0%)
- unit src/main/9EC7C.c
+ unit src/main/menu_saver.c
   matched under the rules     12 / 12    functions (100.0%)       3512 / 3512     bytes (100.0%)
   bytes matched               12 / 12    functions (100.0%)       3512 / 3512     bytes (100.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
@@ -659,19 +659,19 @@ module boot (extracted/SCUS_946.08)
  unit src/boot/8F70.c
   matched under the rules     12 / 13    functions ( 92.3%)       1060 / 4076     bytes ( 26.0%)
   bytes matched               13 / 13    functions (100.0%)       4076 / 4076     bytes (100.0%)
- unit src/main/11BCC.c
+ unit src/main/sys_init.c
   matched under the rules      4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
- unit src/main/51BE4.c
+ unit src/main/snd_driver.c
   matched under the rules     31 / 32    functions ( 96.9%)       6316 / 6956     bytes ( 90.8%)
   bytes matched               31 / 32    functions ( 96.9%)       6316 / 6956     bytes ( 90.8%)
- unit src/main/123A8.c
+ unit src/main/cd_file.c
   matched under the rules     13 / 13    functions (100.0%)       1932 / 1932     bytes (100.0%)
   bytes matched               13 / 13    functions (100.0%)       1932 / 1932     bytes (100.0%)
- unit src/main/53D38.c
+ unit src/main/sys_lz.c
   matched under the rules      5 / 5     functions (100.0%)       2428 / 2428     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       2428 / 2428     bytes (100.0%)
- unit src/main/53710.c
+ unit src/main/sys_print.c
   matched under the rules      5 / 5     functions (100.0%)       1576 / 1576     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       1576 / 1576     bytes (100.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 1
@@ -1116,22 +1116,22 @@ module opening (extracted/OPENING.EXE)
  unit src/opening/3B9C.c
   matched under the rules     34 / 35    functions ( 97.1%)       4248 / 10404    bytes ( 40.8%)
   bytes matched               34 / 35    functions ( 97.1%)       4248 / 10404    bytes ( 40.8%)
- unit src/main/11BCC.c
+ unit src/main/sys_init.c
   matched under the rules      4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)        348 / 348      bytes (100.0%)
- unit src/main/51BE4.c
+ unit src/main/snd_driver.c
   matched under the rules     31 / 32    functions ( 96.9%)       6316 / 6956     bytes ( 90.8%)
   bytes matched               31 / 32    functions ( 96.9%)       6316 / 6956     bytes ( 90.8%)
- unit src/main/123A8.c
+ unit src/main/cd_file.c
   matched under the rules     13 / 13    functions (100.0%)       1932 / 1932     bytes (100.0%)
   bytes matched               13 / 13    functions (100.0%)       1932 / 1932     bytes (100.0%)
- unit src/main/53D38.c
+ unit src/main/sys_lz.c
   matched under the rules      5 / 5     functions (100.0%)       2428 / 2428     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       2428 / 2428     bytes (100.0%)
- unit src/main/1E30C.c
+ unit src/main/gfx_vram.c
   matched under the rules     17 / 17    functions (100.0%)       2940 / 2940     bytes (100.0%)
   bytes matched               17 / 17    functions (100.0%)       2940 / 2940     bytes (100.0%)
- unit src/main/53710.c
+ unit src/main/sys_print.c
   matched under the rules      5 / 5     functions (100.0%)       1576 / 1576     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       1576 / 1576     bytes (100.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0

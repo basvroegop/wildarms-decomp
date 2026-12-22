@@ -187,8 +187,8 @@ void func_8017C6AC( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 )
 ================
 Btl_PlaceMove
 
-Sets a move's pos between its from and its to, by the frames left: what Btl_StepMove (55710) does,
-without counting the frame
+Sets a move's pos between its from and its to, by the frames left: what Btl_StepMove (btl_main)
+does, without counting the frame
 ================
 */
 void Btl_PlaceMove( btlMove_t *move )
@@ -1547,7 +1547,7 @@ void Btl_EffectSkyBeam( btlCtx_t *ctx, btlEffect_t *rec )
                     model->clutRow = 6;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     model->view.rot.vy = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                                       entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vx = Btl_NegAngleTo( entry->move.from.vy, entry->move.from.vz,
@@ -1709,7 +1709,7 @@ void Btl_EffectPhaser( btlCtx_t *ctx, btlEffect_t *rec )
                     model->clutRow = 6;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     model->view.rot.vy = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                                       entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vx = Btl_NegAngleTo( entry->move.from.vy, entry->move.from.vz,

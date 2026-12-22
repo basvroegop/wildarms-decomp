@@ -48,8 +48,8 @@ s32 Btl_SpawnRiseRing( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 trailGfxId
 ================
 Btl_FxBreak
 
-The spells "Break", "Hi-Break", "Gaia Crash", "Mega Break" (7762C's Btl_SpellCmdBreak) and the
-enemy skills of rocks (enemySkillKinds[10]: "Stardust!", "Rock Gazer!", "Geo Storm!"): six rocks
+The spells "Break", "Hi-Break", "Gaia Crash", "Mega Break" (btl_spellcmd's Btl_SpellCmdBreak) and
+the enemy skills of rocks (enemySkillKinds[10]: "Stardust!", "Rock Gazer!", "Geo Storm!"): six rocks
 (model 0x5E), four frames apart, that fall on target (FXKIND_BREAK)
 ================
 */
@@ -100,7 +100,7 @@ void Btl_FxBreakHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxArmDown
 
-The spell "Arm. Down" (7762C's Btl_SpellCmdArmDown): the rising ring of sprites 0x49
+The spell "Arm. Down" (btl_spellcmd's Btl_SpellCmdArmDown): the rising ring of sprites 0x49
 ================
 */
 void Btl_FxArmDown( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -112,7 +112,7 @@ void Btl_FxArmDown( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxSlowDown
 
-The spell "Slow Down" and the ailments "Poison" .. "Senseless" (7762C's Btl_SpellCmdSlowDown,
+The spell "Slow Down" and the ailments "Poison" .. "Senseless" (btl_spellcmd's Btl_SpellCmdSlowDown,
 Btl_SpellCmdAilment): the rising ring of sprites 0x4B
 ================
 */
@@ -127,8 +127,8 @@ void Btl_FxSlowDown( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxSleepStart
 
-The start of the spell "Sleep" (7762C's Btl_SpellCmdSleep): a plain effect of kind 4 (0x3D) over
-target
+The start of the spell "Sleep" (btl_spellcmd's Btl_SpellCmdSleep): a plain effect of kind 4 (0x3D)
+over target
 ================
 */
 s32 Btl_FxSleepStart( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -200,7 +200,7 @@ s32 Btl_FxSleepHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_RunAnalyzeSpell
 
-The command handler of the spell "Analyze" (7762C's Btl_SpellCmdAnalyze): a frame of 16 line
+The command handler of the spell "Analyze" (btl_spellcmd's Btl_SpellCmdAnalyze): a frame of 16 line
 squares that closes on the target, then what there is to know about it. Step 0 turns the camera
 (Btl_SupportSpellShot), sets the squares' delays (analyzeDelays: the first 0, the rest 1) and plays
 sound 0x22. Steps 1-16 each, once its delay has run out, set up line set k (4 lines): a square from
@@ -409,10 +409,10 @@ s32 Btl_RunAnalyzeSpell( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_FxFreeze
 
-The spells "Freeze", "Hi-Freeze", "Ice Needle", "Blizard" (7762C's Btl_SpellCmdFreeze) and the
-enemy skills of ice and water (enemySkillKinds[16]: "Blizzard Breath!", "Water Gun!", "Cold Sleep!"
-and the like): a sprite (0x60) that flies from unit to target, with a model (0x4F) stretched out
-behind it (FXKIND_FREEZE), and sound 0x1A
+The spells "Freeze", "Hi-Freeze", "Ice Needle", "Blizard" (btl_spellcmd's Btl_SpellCmdFreeze) and
+the enemy skills of ice and water (enemySkillKinds[16]: "Blizzard Breath!", "Water Gun!", "Cold
+Sleep!" and the like): a sprite (0x60) that flies from unit to target, with a model (0x4F) stretched
+out behind it (FXKIND_FREEZE), and sound 0x1A
 ================
 */
 s32 Btl_FxFreeze( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -490,8 +490,8 @@ void Btl_FxFreezeHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxDispell
 
-The start of the spells "Dispell", "Eraser", "Hi-Dispell" (7762C's Btl_SpellCmdDispell): target in
-a light of its own for 64 frames (FXKIND_TARGET_LIGHT)
+The start of the spells "Dispell", "Eraser", "Hi-Dispell" (btl_spellcmd's Btl_SpellCmdDispell):
+target in a light of its own for 64 frames (FXKIND_TARGET_LIGHT)
 ================
 */
 s32 Btl_FxDispell( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -581,13 +581,14 @@ void Btl_FxPrisonHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_RunPrisonSpell
 
-The command handler of the spells "Prison", "Hi-Prison" (7762C's Btl_SpellCmdPrison), the template
-of 7762C's Btl_RunAttackSpell for one group: step 0 starts Btl_FxPrison on each live target of the
-command's group (or its one slot) and lists each target with UST_REFLECT in btlReflects
-(Btl_StartReflectEffect, once per unit). Step 1, once btlEffectsLeft is down, runs Btl_FxPrisonHit
-on the targets not listed. Step 2, once btlEffectsLeft is down again, casts the spell
-(Btl_CastSpell), then runs Btl_TryReflect on a listed pair or shrinks a target with UST_PRISON: its
-model's scale from its scale and radius (half the height with UST_BANISH); returns 1 when done
+The command handler of the spells "Prison", "Hi-Prison" (btl_spellcmd's Btl_SpellCmdPrison), the
+template of btl_spellcmd's Btl_RunAttackSpell for one group: step 0 starts Btl_FxPrison on each live
+target of the command's group (or its one slot) and lists each target with UST_REFLECT in
+btlReflects (Btl_StartReflectEffect, once per unit). Step 1, once btlEffectsLeft is down, runs
+Btl_FxPrisonHit on the targets not listed. Step 2, once btlEffectsLeft is down again, casts the
+spell (Btl_CastSpell), then runs Btl_TryReflect on a listed pair or shrinks a target with
+UST_PRISON: its model's scale from its scale and radius (half the height with UST_BANISH); returns 1
+when done
 ================
 */
 s32 Btl_RunPrisonSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -1058,7 +1059,7 @@ void Btl_EffectFreeze( btlCtx_t *ctx, btlEffect_t *rec )
                     model->clutRow = 6;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;

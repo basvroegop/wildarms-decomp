@@ -1,5 +1,5 @@
 # BIN\CDEF.BIN (file id 22) entry 2 of 13: a battle effect overlay, at 0x8017C000 (reports/overlays.md).
-# Load: func_80069604 (55710) state 7 reads entry effectOverlay (0x7000 bytes at 0x7000 * n) to 0x8017C000.
+# Load: func_80069604 (btl_main) state 7 reads entry effectOverlay (0x7000 bytes at 0x7000 * n) to 0x8017C000.
 # The overlay (rodata, text, data) is 0x4BA4 bytes; the rest of the slot is stale bytes left in the
 # archive builder's buffer. Cut out of the archive by make blobs; links against WILDARMS.EXE.
 name: CDEF_02.BIN
@@ -47,7 +47,7 @@ segments:
       # One unit, like the other CDEF entries: Btl_EffectModels's jump tables follow
       # Btl_StepPhazerZapp's kinds at 0x38, 8-aligned within the same object (the pad word at 0x34).
       # As separate objects they would sit at 0x34: PSYLINK starts objects 4-aligned, and
-      # main's 13CAC, 281D4, 33EE8 and 83188 begin with a jump table at 4 mod 8 (lane 77)
+      # main's fld_layer, fld_actor, fld_script and btl_memberwin begin with a jump table at 4 mod 8 (lane 77)
       - [0x0, .rodata, AC]
       - [0xAC, c, AC]
       - [0x4AFC, data] # not attributed to the units yet

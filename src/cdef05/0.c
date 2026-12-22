@@ -1,9 +1,9 @@
-// 0.c -- the effects of most enemy skills (7D52C's enemySkillKinds: "Brutal Attack!", "Poison!",
-// "Megid Flame!", "Absolute Zero!", "Holy Light!", "Thunderbolt!", "Earth Shaker!", "Organism
-// Missle!", "Gamma Ray!", "Fireball!", "Fire Breath!", "EM Laser!", "Mind Damage!", "Crimson
-// Storm!", "Negative Rainbow!" and more) (BIN\CDEF.BIN entry 5, loaded at 0x8017C000). All names
-// are invented (R7): the skills' own names come from main's tables, the other names say what the
-// code does. Map and evidence: reports/overlays.md, section 4. The unit name is a placeholder.
+// 0.c -- the effects of most enemy skills (btl_enemycmd's enemySkillKinds: "Brutal Attack!",
+// "Poison!", "Megid Flame!", "Absolute Zero!", "Holy Light!", "Thunderbolt!", "Earth Shaker!",
+// "Organism Missle!", "Gamma Ray!", "Fireball!", "Fire Breath!", "EM Laser!", "Mind Damage!",
+// "Crimson Storm!", "Negative Rainbow!" and more) (BIN\CDEF.BIN entry 5, loaded at 0x8017C000). All
+// names are invented (R7): the skills' own names come from main's tables, the other names say what
+// the code does. Map and evidence: reports/overlays.md, section 4. The unit name is a placeholder.
 
 #include "common.h"
 #include "cdef05/0.h"
@@ -792,7 +792,8 @@ void Btl_EffectMissile( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags |= MDLF_SHOWN;
                 Btl_PlaceView( move, &model->view );
-                // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (5BA18.h)
+                // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
+                // (btl_turn.h)
                 model->view.rot.vy = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                                        entry->move.to.vz,
                                                        entry->move.to.vx ) + 0x800;
@@ -892,7 +893,7 @@ void Btl_EffectBeam( btlCtx_t *ctx, btlEffect_t *rec )
                     model->clutRow = 0;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;
@@ -1242,7 +1243,8 @@ void Btl_EffectMindDamage( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_PlaceView( move, &model->view );
                 entry->move.left = i * 8 + 0x40;
                 entry->move.frames = 0x40;
-                // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended (5BA18.h)
+                // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
+                // (btl_turn.h)
                 angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                        entry->move.to.vz, entry->move.to.vx );
                 model->view.rot.vy = angle;
@@ -1361,7 +1363,7 @@ void Btl_EffectEmLaser( btlCtx_t *ctx, btlEffect_t *rec )
                     entry->move.from.vy = 0;
                     entry->move.from.vz = 0;
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     angle = Btl_AngleTo( aim.pos.vz, aim.pos.vx, entry->move.from.vz,
                                            entry->move.from.vx );
                     model->view.rot.vy = angle;
@@ -1404,7 +1406,7 @@ void Btl_EffectEmLaser( btlCtx_t *ctx, btlEffect_t *rec )
                     entry->move.pos.vy += ( rand() % 6 - 3 ) * 0xA00;
                     entry->move.pos.vz += ( rand() % 6 - 3 ) * 0xA00;
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     angle = Btl_AngleTo( aim.pos.vz, aim.pos.vx, entry->move.pos.vz,
                                            entry->move.pos.vx );
                     model->view.rot.vy = angle;
@@ -1503,7 +1505,7 @@ void Btl_EffectCrimsonStorm( btlCtx_t *ctx, btlEffect_t *rec )
                     model->clutRow = 0;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;
@@ -2022,7 +2024,7 @@ void Btl_EffectNegativeRainbow( btlCtx_t *ctx, btlEffect_t *rec )
                     model->clutRow = entry->move.ease;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (5BA18.h)
+                    // (btl_turn.h)
                     angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;

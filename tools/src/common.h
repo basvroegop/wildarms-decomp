@@ -93,7 +93,7 @@ typedef struct {
     uint32_t baddr, bsize;  /* built address and size (build/<m>.elf) */
     uint32_t raddr, rsize;  /* retail address and size */
     int has_raddr;
-    const char *unit;       /* source of the object that defines it, e.g. src/main/10770.c */
+    const char *unit;       /* source of the object that defines it, e.g. src/main/sys_main.c */
     const char *obj;        /* build/<m>/....o */
     int orig_asm;           /* listed in the module's ORIGINAL-ASM list (orig_asm_path) */
 } func_t;

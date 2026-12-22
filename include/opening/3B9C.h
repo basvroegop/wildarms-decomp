@@ -11,16 +11,16 @@
 #include <libsnd.h>
 // The objects opening shares with WILDARMS.EXE keep main's declarations: the system flags and
 // settings (sysFlags, runFlags, sndFlags, cdAudio, frameStep), the LZSS ring buffer
-// lzRing and the texture window noTexWindow (3B9C's .sdata has the layout of 10770's), and
+// lzRing and the texture window noTexWindow (3B9C's .sdata has the layout of sys_main's), and
 // the objects of the units linked into this program
-#include "main/10770.h"
-#include "main/11BCC.h"         // the system start-up and shut-down, linked after this file
-#include "main/11D28.h"         // frameEnv_t, frameEnvs: this program has its own
-#include "main/123A8.h"         // the file layer
-#include "main/1E30C.h"         // the VRAM queue and the animated colours
-#include "main/51BE4.h"         // the sound driver
-#include "main/53710.h"         // the printer
-#include "main/53D38.h"         // the LZSS expander
+#include "main/sys_main.h"
+#include "main/sys_init.h"         // the system start-up and shut-down, linked after this file
+#include "main/gfx_screen.h"         // frameEnv_t, frameEnvs: this program has its own
+#include "main/cd_file.h"         // the file layer
+#include "main/gfx_vram.h"         // the VRAM queue and the animated colours
+#include "main/snd_driver.h"         // the sound driver
+#include "main/sys_print.h"         // the printer
+#include "main/sys_lz.h"         // the LZSS expander
 
 /* ===== The stand-ins for main's functions ===== */
 
