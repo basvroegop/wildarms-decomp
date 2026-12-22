@@ -57,25 +57,25 @@ INCLUDE_ASM("asm/cdef08/nonmatchings/30AC", func_8017F2B8);
 ================
 func_8017F2B8
 
-Effect handler. Step 1: shows each entry's obj (kind unk_1, 1) on a circle around its place,
-a turn split evenly between the entries, moving out from radius 0 to its unk_4.unk_4 over 24
+Effect handler. Step 1: shows each entry's obj (kind gfxId, 1) on a circle around its place,
+a turn split evenly between the entries, moving out from radius 0 to its move.left over 24
 frames after 0xE0, colours the scene (0x2000 grey, then D_8017F9D4, grey 0x20) and points the
 camera at the first entry. Step 2: steps each move (Btl_EaseMove) while its frames last; when
 none is left the record ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs), and the
 colours and camera return over 32 frames
 NON_MATCHING: register/frame. The overlays build at -G0 now, which gives retail's hoisted
 &D_8017F9D4; still open: retail's frame is 8 bytes smaller and its loop pointer is
-&entry->unk_4 (this build: &entry->unk_4.unk_1C.vz); 56 of 200 words differ (53 with the angle
+&entry->move (this build: &entry->move.to.vz); 56 of 200 words differ (53 with the angle
 step in the for header, kept here as cdef09 func_8018074C, the same template, has it; move set at
-the loop top, move from rec->unk_8[i], or step 2 without move: worse). Retail reduces move to a
+the loop top, move from rec->entries[i], or step 2 without move: worse). Retail reduces move to a
 register of its own (rec + 0xC, 0x40 a pass) and copies it after Btl_StartEntryAnim
 Lane 12: the 8 frame bytes are one dead-pseudo slot (combine leaves the copied entry tests of
 both loops and the switch index's sign extension; retail has one fewer, as cdef08 E45C)
-Lane 43 (cc1 -dL): retail's step-1 accesses stay on move ($s0) and only entry->unk_1 is a giv,
+Lane 43 (cc1 -dL): retail's step-1 accesses stay on move ($s0) and only entry->gfxId is a giv,
 so move's giv takes it (-3($s1)) and is reduced; here CSE folds every move-> access into an
-entry address, the last one takes all and move is not worth while. move->unk_4 in step 2, move
-set before Btl_StartEntryAnim: unchanged; move->unk_4 for step 1's rec->unk_8[i] read: worse
-Lane 67: a second move = &entry->unk_4 (loop top or before the call), i or live per case block:
+entry address, the last one takes all and move is not worth while. move->left in step 2, move
+set before Btl_StartEntryAnim: unchanged; move->left for step 1's rec->entries[i] read: worse
+Lane 67: a second move = &entry->move (loop top or before the call), i or live per case block:
 worse (55..77 words)
 ================
 */

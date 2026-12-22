@@ -1139,6 +1139,8 @@ extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches
 // Card_PollEvents in UT0.OVR). Each CDEF/CDGD overlay holds its own functions there, and two
 // overlays can hold different functions at one address, so the overlay units (which define
 // BTL_OVERLAY, include/<module>/<unit>.h) declare their functions in their own headers instead.
+// Only an address that main uses for one overlay has that overlay's name here (Btl_Fx*, invented,
+// R7); the rest keep func_8017xxxx, with the overlay's name in a comment where it has one.
 #ifndef BTL_OVERLAY
 //
 // the battle overlay (not split yet)
@@ -1157,13 +1159,15 @@ void func_8017C654( btlCtx_t *ctx, btlUnit_t *target );
 void func_8017C65C( btlCtx_t *ctx, btlUnit_t *target );
 
 
-// the hits Btl_PartyAim (712B4) runs on a target
-void func_8017C0B4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+// cdef04's effects of the Force commands "Fury Shot" and "Mystic", which Btl_PartyAim (712B4)
+// starts on a target
+void Btl_FxFuryShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxMystic( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 // command callbacks (btlActFn_t) that 7762C's handlers pass to its drivers, and that
 // 7D52C's enemySkillKinds lists
 void func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+                                    // cdef04: Btl_FxLockOn, which Btl_PartyAim (712B4) calls
 void func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C054( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C07C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -1219,17 +1223,20 @@ void func_8017D3E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017D408( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017D468( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017D4FC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D214( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CDE4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC44( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017CFC8( btlCtx_t *ctx, btlUnit_t *unit );
-void func_8017D040( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
-// cdef01's effect functions that Btl_ArmWildBunch (7762C) calls; retail passes no target to CE20
-// and CFD0 (cdef01 defines them as command callbacks whose target they never read)
-void func_8017CE20( btlCtx_t *ctx, btlUnit_t *unit );
-void func_8017CEB0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CFD0( btlCtx_t *ctx, btlUnit_t *unit );
+// cdef02's effects that the drivers of the Fast Draws (7762C) call
+void Btl_FxHealBlade( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxFastDrawHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxPsychoCrack( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017CFC8( btlCtx_t *ctx, btlUnit_t *unit );   // cdef02: Btl_FxMeteorDiveStart
+void Btl_FxMeteorDiveHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+
+// cdef01's effect functions that Btl_ArmWildBunch (7762C) calls; retail passes no target to
+// Btl_FxWildBunchStart and Btl_FxWildBunchSpray (cdef01 defines them as command callbacks whose
+// target they never read)
+void Btl_FxWildBunchStart( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_FxWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxWildBunchSpray( btlCtx_t *ctx, btlUnit_t *unit );
 
 // command handlers that 7762C's spellCmds handlers hand on to
 s32  func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
@@ -1245,7 +1252,7 @@ s32  func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 //
 
 // The 0x24-byte spawn record of the effect overlays (invented names, R7): the setup functions fill
-// it, and the spawner (func_8017C070 in cdef00..03) starts `records` effect records of `count`
+// it, and the spawner (Btl_SpawnEffects in cdef00..03) starts `records` effect records of `count`
 // entries each from it, each entry a btlMove_t from the unit to the target (or from *from to *to)
 typedef struct {
     s32     flags;          /* SPAWNF_*; the low bits go to btlEffectArgs[id].flags */
@@ -1275,5 +1282,53 @@ typedef struct {
 #define SPAWNF_LIFT_TO          0x20000000  // the end raised by toLift times the target's height
 #define SPAWNF_STAGGER          0x40000000  // entry i waits frames + left * i + a random part
 #define SPAWNF_TIMER_STEP       0x80000000  // the records' timer is timer times the entry count
+
+// the effect kinds from 100 on (btlEffect_t.kind, invented names, R7): Btl_RunUpperEffects (8CCB8)
+// runs kind FXKIND_CDEFnn + i with cdefnnEffectFns[i], and FXKIND_OVERLAY + i with
+// btlOverlayEffectFns[i] (the guardians, cdgd00..20). Each overlay's header names its own
+// kinds after the handler (FXKIND_GLOW: Btl_EffectGlow)
+#define FXKIND_PLAIN            100     // Btl_EffectPlain, and so on: btlUpperEffectFns
+#define FXKIND_BURST            101
+#define FXKIND_MODEL_BURST      102
+#define FXKIND_SPIRAL           103
+#define FXKIND_RING             104
+#define FXKIND_ABSORB           105
+#define FXKIND_AWAKEN           106
+#define FXKIND_REFLECT          107
+#define FXKIND_DUMMY_DOLL       108     // 109 is func_800A5AC4 (a spell without a name)
+#define FXKIND_FADE_OUT         110
+#define FXKIND_CDEF06           200
+#define FXKIND_CDEF04           300
+#define FXKIND_CDEF07           400
+#define FXKIND_CDEF08           500
+#define FXKIND_CDEF10           600
+#define FXKIND_CDEF11           700
+#define FXKIND_CDEF05           800
+#define FXKIND_CDEF00           900
+#define FXKIND_CDEF02           1000
+#define FXKIND_CDEF09           1100
+#define FXKIND_CDEF12           1200
+#define FXKIND_CDEF03           1300
+#define FXKIND_CDEF01           1400
+#define FXKIND_OVERLAY          1500
+
+// btlEffectArg_t.flags of the effects cdef00..03 share: the low bits of spawn.flags, which
+// Btl_SpawnEffects hands on (invented names, R7). An overlay's header names the bits only it has
+#define FXF_SHOWN               0x1     // the obj or model is shown from the start
+#define FXF_LIGHT               0x2     // the scene's light goes along, to the effect's colour
+#define FXF_OBJ_LIGHT           0x4     // glow: the unit's own light goes along
+#define FXF_SCATTER_REVERSE     0x8     // scatter: from where it ends back to where it starts
+#define FXF_SCATTER_RISE        0x10    // scatter: straight up (down with FXF_SCATTER_REVERSE)
+#define FXF_SCATTER_SPREAD      0x20    // scatter: the pieces spread over the unit's size
+#define FXF_MOVE                0x80    // models: the mode's Btl_Move* runs every frame
+#define FXF_TRAIL               0x200   // models: sprites stay behind (animation 0x91)
+#define FXF_PUFF                0x400   // models: a puff at the end of a move
+#define FXF_LINE_RING           0x800   // models: a ring of lines there
+#define FXF_LATE_LIGHT          0x1000  // the light goes along only once the wait is over
+#define FXF_KEEP_LIGHT          0x2000  // the light is left where it went
+#define FXF_RED                 0x4000  // the light's colour
+#define FXF_GREEN               0x8000
+#define FXF_BLUE                0x10000
+#define FXF_GREY                0x20000
 
 #endif /* MAIN_BTL_LOCAL_H */

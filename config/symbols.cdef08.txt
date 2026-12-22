@@ -18,7 +18,6 @@ func_8017C634 = 0x8017C634; // type:func
 func_8017C6F4 = 0x8017C6F4; // type:func
 func_8017CC60 = 0x8017CC60; // type:func
 func_8017CDA4 = 0x8017CDA4; // type:func
-func_8017CE90 = 0x8017CE90; // type:func
 func_8017CF28 = 0x8017CF28; // type:func
 func_8017CF98 = 0x8017CF98; // type:func
 func_8017D1D8 = 0x8017D1D8; // type:func
@@ -27,3 +26,6 @@ func_8017D1D8 = 0x8017D1D8; // type:func
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
 D_800D2D30 = 0x800D2D30; // size:0x4
+
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_FxFreezeHit = 0x8017CE90; // type:func

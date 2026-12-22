@@ -258,8 +258,8 @@ func_8017C780
 Effect handler. Step 1: the record moves on; each entry with a model turns it on (Btl_SetModel,
 flags 0x1 and 0x8) at its place at size 0x4000 (0x6000 with D_8017DB18), turned at random (the
 same angle about all three axes), grey 4; an entry with an object places it at scale 0. The
-colour D_8017DB1C starts at 0x1000. Step 2: an entry counts down its delay unk_4.unk_8, and an
-object shows (kind unk_1, 1) when it runs out; then each entry steps its move: a model turns by
+colour D_8017DB1C starts at 0x1000. Step 2: an entry counts down its delay move.ease, and an
+object shows (kind gfxId, 1) when it runs out; then each entry steps its move: a model turns by
 0x80 a frame and brightens by 4 up to 0x80, an object grows by 0x400 a frame up to 0x4000; either
 goes when its frames run out. Each frame of step 2 raises the colour by 0x80 up to 0x4000 and
 sets it (Btl_SetLightColor); when nothing is left the record ends and takes one from btlEffectsLeft
@@ -270,7 +270,7 @@ sets it (Btl_SetLightColor); when nothing is left the record ends and takes one 
 s32 func_8017C780( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps 0x50 below model and obj (make eucheck: mixed; the rest of the US gap is
-    // 2.7.2's own): one view, the type of model->unk_4. R36: declared, unused
+    // 2.7.2's own): one view, the type of model->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;
@@ -471,7 +471,7 @@ s32 func_8017CEA0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
     }
     for ( i = 0; i < 1; i++ ) {
-        id = Btl_StartUpperEffect( ctx, 0x65, 12, entries );
+        id = Btl_StartUpperEffect( ctx, FXKIND_BURST, 12, entries );
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 4;
@@ -486,8 +486,8 @@ s32 func_8017CEA0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017CFC8
 
-Effect handler, as cdef01 func_8017F90C (with the models facing half a turn more when the record
-target is a party unit) but without the light, the camera and the objects' trail; when nothing
+Effect handler, as cdef01's Btl_EffectSkyBeam (with the models facing half a turn more when the
+record target is a party unit) but without the light, the camera and the objects' trail; when nothing
 is left, func_8017CD2C and func_8017CEA0 run from the unit on the target and the record ends,
 takes one from btlEffectsLeft and is freed
 ================
@@ -596,7 +596,7 @@ void func_8017CFC8( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017D490
 
 Effect handler. Step 1: at 16 frames left shows each entry's model (0x1) at a scale of the
-record's btlEffectArgs word unk_C / 60, a quarter of it as the shrink step, and runs
+record's btlEffectArgs word arg / 60, a quarter of it as the shrink step, and runs
 Btl_PlayAnim on the record target's Btl_GetUnitObjId id; counts the frames down, and when they
 run out moves the record on with 4 more. Step 2: each model shrinks by its step while its
 frames last, then is dropped; when no entry is left, runs func_8017CE30 on the record's units,
@@ -707,7 +707,7 @@ s32 func_8017D7B0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017D8A8
 
 Effect handler: while its timer runs, on every other frame moves the first entry's place to a
-random point around its start (x and z within its spread unk_4.unk_4, which then grows by 0x20)
+random point around its start (x and z within its spread move.left, which then grows by 0x20)
 and starts func_8017C62C; then the record ends, takes one from btlEffectsLeft and hits every unit of
 every group (Btl_StartModelBurst). The pattern of cdgd07's func_8017C82C
 ================

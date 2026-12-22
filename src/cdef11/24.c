@@ -151,7 +151,7 @@ void func_8017C500(void) {
 ================
 func_8017C508
 
-Effect handler, as cdef12 func_8017CE3C (models flagged unk_2 = 2; objects show kind 0x70): as
+Effect handler, as cdef12 func_8017CE3C (models flagged clutRow = 2; objects show kind 0x70): as
 cdef05 func_8017DEB0, but a model that has shrunk to 0 only goes. Each step ends with the camera
 on the first entry's place, unless step 2 found nothing left: then the screen fades
 (Gfx_SetFade), the record ends, takes one from btlEffectsLeft, is freed and the colours go back
@@ -273,7 +273,7 @@ func_8017CA8C
 
 Effect handler (byte twin of main's Btl_EffectAwaken). Step 1: the record moves on; an entry with
 a model shows it (Btl_SetModel, flag 0x1) at its place, one with an object shows it (kind
-unk_1, 0) on a circle around its place at angle i * 0x1000 / n - 0xA66 and the first entry's
+gfxId, 0) on a circle around its place at angle i * 0x1000 / n - 0xA66 and the first entry's
 radius (Btl_CircleMoveXY). Step 2: the timer counts down (below 0x7D00); each entry falls by 0x4000
 a frame down to height -0x1400. Once it is down, a model shakes by up to 7 units on each axis and
 an object plays (anim.shown). When the timer runs out each model is dropped and leaves effect
@@ -351,7 +351,7 @@ void func_8017CA8C( btlCtx_t *ctx, btlEffect_t *rec )
                     spawn.flags = 0;
                     spawn.gfxId = 0x42;
                     spawn.move.from = move->pos;
-                    Btl_StartUpperEffect( ctx, 0x64, 1, &spawn );
+                    Btl_StartUpperEffect( ctx, FXKIND_PLAIN, 1, &spawn );
                 } else {
                     x = move->from.vx;
                     if ( !ground ) {
@@ -527,8 +527,8 @@ void func_8017D188( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017D394
 
-Effect handler. Step 1: shows each entry's obj (kind unk_1, 1) on a circle of radius
-rec->unk_6 around its place, a turn split evenly between the entries from a random start,
+Effect handler. Step 1: shows each entry's obj (kind gfxId, 1) on a circle of radius
+rec->timer around its place, a turn split evenly between the entries from a random start,
 colours the unit's Btl_GetUnitObj object (Btl_SetObjPlainLight) and sets D_8017D728 to its height
 step. Step 2: each obj spirals in by 2 a frame, swaying up and down, until its radius runs
 out; while the last one is still in its outer half the object sinks by D_8017D728. When no

@@ -6,11 +6,23 @@
 
 // ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
 // same address is a function start in this overlay; reports/overlays.md) =====
-func_8017C000 = 0x8017C000; // type:func
-func_8017C0B4 = 0x8017C0B4; // type:func
 func_8017C168 = 0x8017C168; // type:func
-func_8017C170 = 0x8017C170; // type:func
 
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
+
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_FxLockOn = 0x8017C000; // type:func
+Btl_FxFuryShot = 0x8017C0B4; // type:func
+Btl_FxMystic = 0x8017C170; // type:func
+Btl_EffectLockOn = 0x8017C270; // type:func
+Btl_EffectMystic = 0x8017C7F4; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+lockOnFromX = 0x8017CA40; // size:0xC
+lockOnFromY = 0x8017CA4C; // size:0xC
+lockOnScaleX = 0x8017CA58; // size:0xC
+lockOnScaleY = 0x8017CA64; // size:0xC
+lockOnShrinkX = 0x8017CA70; // size:0xC
+lockOnShrinkY = 0x8017CA7C; // size:0xC

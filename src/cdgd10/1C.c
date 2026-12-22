@@ -261,8 +261,8 @@ s32 func_8017C66C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 func_8017C79C
 
 Effect handler. Step 1: the record moves on; each entry with a model turns it on (Btl_SetModel,
-flags 0x1 and 0x4, unk_2 = 2) facing along its move (Btl_AngleTo, pitched by Btl_NegAngleTo),
-flat (unk_1C.vy 0), over 8 frames. Step 2 counts each entry's delay down first; then the model
+flags 0x1 and 0x4, clutRow = 2) facing along its move (Btl_AngleTo, pitched by Btl_NegAngleTo),
+flat (scale.vy 0), over 8 frames. Step 2 counts each entry's delay down first; then the model
 steps its move but stays at the place before the step and stretches to the length of the step
 (from its start's height, Btl_MoveLength). At the end of the move it starts func_8017CB98 at the
 move's end, 2 frames later, and marks its frames -1; from then on it narrows by 0x100 a frame and
@@ -475,7 +475,8 @@ void func_8017CC2C( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017D044
 
 Starts effect 0x5FE 4 times from unit to target: 16 entries of kind 0x4F at pos moved by (0,
--0xFA00, -0x12C00), their unk_0 the round and their unk_8 a quarter of their index, plus one
+-0xFA00, -0x12C00), their move.frames the round and their move.ease a quarter of their index,
+plus one
 ================
 */
 s32 func_8017D044( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
@@ -509,10 +510,10 @@ s32 func_8017D044( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 func_8017D16C
 
 Effect handler. Step 1: each entry with a model turns it on (Btl_SetModel, flags 0x1, 0x4 and
-0x8, unk_2 = 2, colour 0x80 grey) at its move's place, turned about z by its share of a circle
-plus a quarter share per frame of its move, flat (unk_1C.vx 0); the colour (D_8017DAB0)
+0x8, clutRow = 2, colour 0x80 grey) at its move's place, turned about z by its share of a circle
+plus a quarter share per frame of its move, flat (scale.vx 0); the colour (D_8017DAB0)
 starts at 0x1000. Step 2 counts each entry's delay down first, then opens the model out
-(unk_1C 0x6000 by a random height). Every frame the model shows a random frame (unk_2 0..7),
+(view.scale 0x6000 by a random height). Every frame the model shows a random frame (clutRow 0..7),
 turns 16 more, grows by 0x100 and narrows by 0x100 while wide, and fades by 2; it goes when
 black. The colour rises by 0x80 a frame to 0x4000 (Btl_SetLightColor). When nothing is left the
 record ends and takes one from btlEffectsLeft
@@ -635,7 +636,7 @@ s32 func_8017D554( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017D64C
 
 Effect handler: while its timer runs, on every other frame starts func_8017D798 at a random
-place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
+place around the first entry's start (x and z within its spread move.left, which then grows
 by 0x20); then the record ends and takes one from btlEffectsLeft
 ================
 */

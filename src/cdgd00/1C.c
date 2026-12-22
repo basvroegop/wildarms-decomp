@@ -25,7 +25,7 @@ bytes above pos that nothing reads are not one type (make eucheck: source, gap 2
 so no B3 local, nor an array (decision Q); a VECTOR plus a RECT there closes the frame (probe
 only). (2) With that frame
 the only difference is ctx and obj swapped between s0 and s1. The tail is exact with the
-template's row variable k (cdgd10/cdgd20 read it from obj->unk_A38.unk_18; here it is 0); a
+template's row variable k (cdgd10/cdgd20 read it from obj->anim.loaded; here it is 0); a
 constant [0] index lets cse keep the table's address in a register. The &pos call is proven
 (see func_8017C960 in cdgd20)
 ================
@@ -205,7 +205,7 @@ func_8017C580
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
 (Btl_SetModel, flags 0x1 and 0x8) at its place at size 0x4000, turned at random (the same angle
 about all three axes), grey 4; the colour D_8017D604 starts at 0x1000. Step 2: each entry counts
-down its delay unk_4.unk_8, then steps its move, turns by 0x80 a frame and brightens by 4 up to
+down its delay move.ease, then steps its move, turns by 0x80 a frame and brightens by 4 up to
 0x80; once its frames run out the model goes and the entry starts func_8017C938 (delay 7) there.
 Each frame of step 2 raises the colour by 0x80 up to 0x4000 and sets it (Btl_SetLightColor); when
 nothing is left the record ends and takes one from btlEffectsLeft
@@ -216,7 +216,7 @@ nothing is left the record ends and takes one from btlEffectsLeft
 s32 func_8017C580( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;
@@ -461,7 +461,7 @@ s32 func_8017CEC4( btlCtx_t *ctx, VECTOR *pos )
         entries[i].move.from.vz = pos->vz;
     }
     for ( i = 0; i < 4; i++ ) {
-        id = Btl_StartUpperEffect( ctx, 0x65, 4, entries );
+        id = Btl_StartUpperEffect( ctx, FXKIND_BURST, 4, entries );
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 4;
@@ -476,7 +476,7 @@ s32 func_8017CEC4( btlCtx_t *ctx, VECTOR *pos )
 func_8017CFB4
 
 Effect handler: while its timer runs, on every other frame starts func_8017CEC4 at a random
-place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
+place around the first entry's start (x and z within its spread move.left, which then grows
 by 0x10), and on every eighth frame func_8017D140 at that start and, with D_8017D600 set,
 func_8017C468; then the record ends and takes one from btlEffectsLeft
 ================
@@ -549,10 +549,10 @@ func_8017D1EC
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
 (Btl_SetModel, flag 0x1) at its place at scale 0, grey 8, and gives the entry the record's
-unk_6 as its count. Steps 2 and 3: each model turns by unk_4.unk_8, widens by unk_4.unk_4 << 10
-and grows by 0x200; its count and its lit colours move by unk_6. In step 2 a count reaching 0x80
+timer as its count. Steps 2 and 3: each model turns by move.ease, widens by move.left << 10
+and grows by 0x200; its count and its lit colours move by timer. In step 2 a count reaching 0x80
 holds the colours at 0x80; in step 3 a count reaching 0 drops the model. When nothing is left
-step 2 moves on to step 3 with unk_6 negated, and step 3 ends the record and takes one from
+step 2 moves on to step 3 with timer negated, and step 3 ends the record and takes one from
 btlEffectsLeft
 ================
 */
@@ -561,7 +561,7 @@ btlEffectsLeft
 s32 func_8017D1EC( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;

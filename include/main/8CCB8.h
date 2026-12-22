@@ -11,7 +11,7 @@
 
 // An effect's arguments (0x14 bytes; invented names, R7): btlEffectArgs[i] belongs to effect
 // record i of btlEffects (a .bss common, owner open). The spawners fill it (8CCB8, the overlays'
-// func_8017C070), the effect handlers read it
+// Btl_SpawnEffects), the effect handlers read it
 typedef struct {
     btlUnit_t           *unit;      /* the unit the effect comes from */
     btlUnit_t           *target;    /* its target */

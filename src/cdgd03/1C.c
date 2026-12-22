@@ -385,7 +385,7 @@ func_8017CC58
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
 (Btl_SetModel, flag 0x1) at its place, turned half a turn (0x800) about y, at size 0x1000 (0x2000
 for kind D_8017DA80), and for that kind grey 0x80 (flag 0x8); the colour D_8017DA84 starts at
-0x1000. Step 2: an entry counts down its delay unk_4.unk_8; then it steps its move and grows by
+0x1000. Step 2: an entry counts down its delay move.ease; then it steps its move and grows by
 0x100 a frame; once its frames run out its model goes, for kind D_8017DA80 only after fading by 8
 a frame. Each frame of step 2 raises the colour by 0x80 up to 0x4000 and sets it
 (Btl_SetLightColor). When nothing is left the record ends, takes one from btlEffectsLeft and, for kind
@@ -397,7 +397,7 @@ a frame. Each frame of step 2 raises the colour by 0x80 up to 0x4000 and sets it
 s32 func_8017CC58( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;
@@ -635,11 +635,11 @@ func_8017D630
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
 (Btl_SetModel, flag 0x1) at its place at scale 0, green 8, and gives the entry the record's
-unk_6 as its count. Steps 2 and 3: each model turns by unk_4.unk_8 and grows (0x2AA wide,
-0x200 high); its count moves by unk_6. In step 2 its lit colours move by unk_6 too, and a
+timer as its count. Steps 2 and 3: each model turns by move.ease and grows (0x2AA wide,
+0x200 high); its count moves by timer. In step 2 its lit colours move by timer too, and a
 count reaching 0x80 holds them at 0x80; in step 3 the model shrinks in height by 0x400 and
-sinks by unk_4.unk_4 * 0xC00, and a count reaching 0 drops it. When nothing is left step 2
-moves on to step 3 with unk_6 negated, and step 3 ends the record and takes one from
+sinks by move.left * 0xC00, and a count reaching 0 drops it. When nothing is left step 2
+moves on to step 3 with timer negated, and step 3 ends the record and takes one from
 btlEffectsLeft
 ================
 */
@@ -648,7 +648,7 @@ btlEffectsLeft
 s32 func_8017D630( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;

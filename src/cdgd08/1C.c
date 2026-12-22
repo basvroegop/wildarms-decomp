@@ -237,8 +237,8 @@ s32 func_8017C598( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, VECTOR *po
 func_8017C644
 
 Effect handler: shows the model of each entry in use at height 0 and the record's colour; then
-widens the models (0x400 a frame) and turns them by 0x40, each after its delay unk_4.unk_0,
-lowering all but the first, and fades their colours by the record's step unk_6: up to 0x80 while
+widens the models (0x400 a frame) and turns them by 0x40, each after its delay move.frames,
+lowering all but the first, and fades their colours by the record's timer: up to 0x80 while
 they grow in height by 0x155 (step 2), then, with the step negated, down to 0 while they shrink
 again (step 3), when the record ends and takes one from btlEffectsLeft
 ================
@@ -248,7 +248,7 @@ again (step 3), when the record ends and takes one from btlEffectsLeft
 s32 func_8017C644( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlEffectEntry_t *entry;
     btlModel_t              *model;
@@ -371,8 +371,8 @@ s32 func_8017C9DC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017CAD0
 
 Effect handler: shows the model of each entry in use at width 0 and the record's colour; then
-widens the models (0x100 a frame) and turns them by 0x40, each after its delay unk_4.unk_0,
-lowering all but the first, and fades their colours by the record's step unk_6: up to 0x80 (step
+widens the models (0x100 a frame) and turns them by 0x40, each after its delay move.frames,
+lowering all but the first, and fades their colours by the record's timer: up to 0x80 (step
 2), then, with the step negated, down to 0 (step 3, lowering their height by 0x100 a frame while
 it lasts), when the record ends and takes one from btlEffectsLeft
 ================
@@ -382,7 +382,7 @@ it lasts), when the record ends and takes one from btlEffectsLeft
 s32 func_8017CAD0( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlEffectEntry_t *entry;
     btlModel_t              *model;
@@ -506,8 +506,8 @@ func_8017CF28
 
 Effect handler: shows the model of each entry in use turned half a turn (0x800) at height and
 depth 0 and the record's colour; then widens the models (0x80 wide, 0x100 deep a frame), each
-after its delay unk_4.unk_0, lowering all but the first, and fades their colours by the record's
-step unk_6: up to 0x80 while they grow in height by 0x40 (step 2), then, with the step negated,
+after its delay move.frames, lowering all but the first, and fades their colours by the record's
+step timer: up to 0x80 while they grow in height by 0x40 (step 2), then, with the step negated,
 down to 0 while they shrink again (step 3), when the record ends and takes one from btlEffectsLeft
 ================
 */
@@ -516,7 +516,7 @@ down to 0 while they shrink again (step 3), when the record ends and takes one f
 s32 func_8017CF28( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlEffectEntry_t *entry;
     btlModel_t              *model;

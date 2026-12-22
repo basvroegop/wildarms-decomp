@@ -7,3 +7,47 @@
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
+
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_SpawnEffects = 0x8017C070; // type:func
+Btl_SetObjColorMatrix = 0x8017C598; // type:func
+Btl_SetSpawnScale = 0x8017C610; // type:func
+Btl_SetSpawnTurn = 0x8017C650; // type:func
+Btl_PlaceMove = 0x8017C6DC; // type:func
+Btl_SpawnScatter = 0x8017C7DC; // type:func
+Btl_SpawnGlow = 0x8017C8AC; // type:func
+Btl_SpawnSpray = 0x8017C980; // type:func
+Btl_FxHandCannon = 0x8017CA40; // type:func
+Btl_FxShotHit = 0x8017CC10; // type:func
+Btl_FxPrismRayMuzzle = 0x8017CC70; // type:func
+Btl_FxPrismRay = 0x8017CD4C; // type:func
+Btl_FxRocketLauncher = 0x8017CF30; // type:func
+Btl_FxTwinOrbs = 0x8017D110; // type:func
+Btl_FxCirclingOrbs = 0x8017D204; // type:func
+Btl_TurnAlongMove = 0x8017D2EC; // type:func
+Btl_TurnAlongMoveNeg = 0x8017D4B0; // type:func
+Btl_ScatterMove = 0x8017D674; // type:func
+Btl_EffectScatter = 0x8017D7F0; // type:func
+Btl_EffectGlow = 0x8017DCDC; // type:func
+Btl_SetSprayMove = 0x8017E1FC; // type:func
+Btl_EffectSpray = 0x8017E4E0; // type:func
+Btl_StepPrismRay = 0x8017E758; // type:func
+Btl_MovePrismRay = 0x8017E9D8; // type:func
+Btl_StepRocket = 0x8017EA28; // type:func
+Btl_MoveRocket = 0x8017EB90; // type:func
+Btl_StepTwinOrbs = 0x8017ED20; // type:func
+Btl_MoveTwinOrbs = 0x8017F4D8; // type:func
+Btl_StepCirclingOrbs = 0x8017F7A0; // type:func
+Btl_MoveCirclingOrbs = 0x8017F940; // type:func
+Btl_EffectModels = 0x8017FAF4; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+objColorMatrix = 0x801804A8; // size:0x20
+objBackColor = 0x801804C8; // size:0x4
+lightBackColor = 0x801804CC; // size:0x4
+spawnScale = 0x801804D0; // size:0x8
+spawnTurn = 0x801804E0; // size:0x8
+rocketSwaysX = 0x80180508; // size:0x18
+rocketSwaysY = 0x80180520; // size:0x18
+spawn = 0x80180548; // size:0x24
+modelsFrames = 0x8018056C; // size:0x4

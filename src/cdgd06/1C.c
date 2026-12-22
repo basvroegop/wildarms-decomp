@@ -278,7 +278,7 @@ func_8017C7D8
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
 (Btl_SetModel, flag 0x1) at its place; the colour D_8017D49C starts at 0x1000. Step 2: each
-entry counts down its delay unk_4.unk_8, then steps its move; when its frames run out it starts
+entry counts down its delay move.ease, then steps its move; when its frames run out it starts
 func_8017CAD8 (and, for D_8017D498, func_8017D028) at its place and its delay becomes -1, after
 which its model narrows by 0x200 a frame and goes. Each frame of step 2 raises the colour by
 0x80 up to 0x4000 and sets it (Btl_SetLightColor); when nothing is left the record ends and takes
@@ -290,7 +290,7 @@ one from btlEffectsLeft
 s32 func_8017C7D8( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;
@@ -516,8 +516,8 @@ s32 func_8017D028( btlCtx_t *ctx, s32 x, s32 y, s32 z )
 func_8017D0B4
 
 Effect handler: shows the model of each entry in use at scale 0 and the record's colour; then
-grows the models, each after its delay unk_4.unk_0, lowering all but the first, and fades
-their colours by the record's step unk_6: up to 0x80 (step 2), then, with the step negated,
+grows the models, each after its delay move.frames, lowering all but the first, and fades
+their colours by the record's timer: up to 0x80 (step 2), then, with the step negated,
 down to 0 (step 3), when the record ends and takes one from btlEffectsLeft
 ================
 */
@@ -526,7 +526,7 @@ down to 0 (step 3), when the record ends and takes one from btlEffectsLeft
 s32 func_8017D0B4( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlEffectEntry_t *entry;
     btlModel_t              *model;

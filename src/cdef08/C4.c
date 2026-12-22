@@ -42,8 +42,8 @@ s32 func_8017C0C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
 func_8017C1F0
 
 Starts effect 0x1F4 from unit on target six times: one entry of kind 0x5E at target's place
-plus its offset, at height 0, its unk_1C.vz target's Btl_SizeKindRadius value / 256, D_800D2D30
-pointed at that place; record i keeps both units and i (unk_10), its timer i * 4
+plus its offset, at height 0, its to.vz target's Btl_SizeKindRadius value / 256, D_800D2D30
+pointed at that place; record i keeps both units and i (arg2), its timer i * 4
 ================
 */
 s32 func_8017C1F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -52,7 +52,7 @@ s32 func_8017C1F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     btlEffect_t *effect;
     s32 i;
     s32 id;
-    s32 n;      // BUG: never set; retail stores whatever $s4 holds into unk_C
+    s32 n;      // BUG: never set; retail stores whatever $s4 holds into arg
 
     entry.flags = 2;
     entry.gfxId = 0x5E;
@@ -192,8 +192,8 @@ kind 1): a square from (-150, -110)..(150, 110) about the screen centre towards 
 screen place in 16 steps, its corners white and black in turn. Step 17 sets the delays again
 (the first 8, the rest 0); steps 18-33 drop the parts one by one, and step 18 + k jumps to step
 39 when Btl_IsMagicBlocked says the command is over. Steps 34-38 show the battle messages
-msg..msg + 4 (0x10, or 0x16 for a target with stats flag 0x8000) with the target's name, unk_1C,
-unk_C / unk_10, unk_14 / unk_18 and its Btl_LowestBit rank, each once btlMsgBox is idle; step
+msg..msg + 4 (0x10, or 0x16 for a target with stats flag 0x8000) with the target's name, level,
+hp / maxHp, mp / maxMp and its Btl_LowestBit rank, each once btlMsgBox is idle; step
 39 frees the parts, runs Btl_CastSpell and returns 1
 ================
 */
@@ -451,12 +451,14 @@ s32 func_8017CDA4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017CE90
+Btl_FxFreezeHit
 
-Command callback
+The ice hit, of the spells "Freeze", "Hi-Freeze", "Ice Needle" and "Blizard" (7762C's
+Btl_SpellCmdFreeze) and, in cdef03, of "Phazer Zapp" with ELEM_WATER (invented name, R7): sound
+0x1D, a burst, a model burst and a flinch
 ================
 */
-void func_8017CE90( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+void Btl_FxFreezeHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x1D );
     Btl_StartBurst( ctx, target, 0x10, 3, 4, 0x6C, 0x6C );
@@ -560,7 +562,7 @@ func_8017D090 on each live target of the command's group (or its one slot) and l
 target Btl_TestBit finds with bit 23 in btlReflects (Btl_StartReflectEffect, once per unit). Step 1,
 once btlEffectsLeft is down, runs func_8017D18C on the targets not listed. Step 2, once
 btlEffectsLeft is down again, runs Btl_CastSpell, then Btl_TryReflect on a listed pair or, for a
-target with bit 25, sets its model's scale from its unk_1D2 and radius (half the height with
+target with bit 25, sets its model's scale from its scale and radius (half the height with
 bit 32); returns 1 when done
 ================
 */
@@ -685,13 +687,13 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 func_8017DA18
 
-Effect handler. Step 1 waits out the record's timer unk_6, then moves on; each entry's model
+Effect handler. Step 1 waits out the record's timer, then moves on; each entry's model
 turns on (Btl_SetModel, flag 0x1) at turn 0x400, 0x1000, 0x1000 and starts a random point
 (-10..9 times 0xA00 in x and z) that arcs to the record target's place (plus its offset): the
-arc's peak height (move unk_0) is 0x12C00 above the target's height, and Btl_StartPlainEffect's kind 0,
-0x67 shows at the start. Step 2 moves each model along the arc (Btl_Bezier per axis, the time
-unk_4 counting up by 0x10), spinning it by 0x3C a frame (the other way for a party target); at
-0x200 it plays sound 6, runs Btl_FlinchTargetBy and Btl_StartBurst's hit on the target and is
+arc's peak height (move.frames) is 0x12C00 above the target's height, and Btl_StartPlainEffect's
+kind 0, 0x67 shows at the start. Step 2 moves each model along the arc (Btl_Bezier per axis, the
+time move.left counting up by 0x10), spinning it by 0x3C a frame (the other way for a party target);
+at 0x200 it plays sound 6, runs Btl_FlinchTargetBy and Btl_StartBurst's hit on the target and is
 dropped. The record ends when no entry is left, and takes one from btlEffectsLeft
 ================
 */
@@ -780,7 +782,7 @@ void func_8017DA18( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017E008
 
 Every eighth frame of the record's first entry, shows Btl_StartPlainEffect's kind 0, the record's
-unk_6, at the entry's place
+timer, at the entry's place
 ================
 */
 void func_8017E008( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *entry )
@@ -798,10 +800,10 @@ void func_8017E008( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *entry )
 ================
 func_8017E06C
 
-Effect handler; the first entry's unk_0 counts the frames (func_8017E008). Step 1: the record
-moves on and each entry shows its object (kind unk_1, 1) at the centre of a circle, a turn split
-evenly between the entries from a random start (unk_1C.vy, Btl_CircleMoveXZ); the light D_8017F9D4
-starts at 0x20. Step 2: each radius grows by 5 a frame up to the first entry's unk_4; then the
+Effect handler; the first entry's move.frames counts the frames (func_8017E008). Step 1: the record
+moves on and each entry shows its object (kind gfxId, 1) at the centre of a circle, a turn split
+evenly between the entries from a random start (to.vy, Btl_CircleMoveXZ); the light D_8017F9D4
+starts at 0x20. Step 2: each radius grows by 5 a frame up to the first entry's move.left; then the
 record moves on. Step 3: the circle turns by 0x10 a frame while each entry sinks by 0x500 to
 -0x12C00; the record ends when every entry is there, takes one from btlEffectsLeft, is freed and the
 colours go back. Steps 1 and 3 point the camera at the first entry's place
@@ -894,9 +896,9 @@ void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017E45C
 
 Effect handler; plays sound 9 every 24 frames. Step 1: the record moves on and each entry
-shows its object (kind unk_1, 1) at the centre of a circle, angle i * 0x1000 / n (unk_1C.vy,
+shows its object (kind gfxId, 1) at the centre of a circle, angle i * 0x1000 / n (to.vy,
 Btl_CircleMoveXZ). Step 2: each entry waits out its frames, then its radius grows by 10 a frame
-up to the first entry's unk_4, when it gets a random 16..30 frame wait; once every radius is
+up to the first entry's move.left, when it gets a random 16..30 frame wait; once every radius is
 out the record moves on. Step 3: each entry waits again, then rises by 0xA00 a frame and goes
 once its height is no longer below 0; the record ends when none is left, takes one from
 btlEffectsLeft and is freed (Btl_FreeEffectObjs)
@@ -997,7 +999,7 @@ void func_8017E45C( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017E82C
 
-Effect handler, as cdef01 func_8017F90C but the models face half a turn more when the record
+Effect handler, as cdef01's Btl_EffectSkyBeam but the models face half a turn more when the record
 target is a party unit, and when nothing is left func_8017CDA4 runs from the unit on the target
 before the record ends
 ================
@@ -1118,7 +1120,7 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017EDDC
 
 Effect handler. Step 1: each model entry, on its first frame (16 frames left), shows its model,
-scales it by the record's btlEffectArgs word unk_C (in 1/60 steps, a quarter of it kept as the
+scales it by the record's btlEffectArgs word arg (in 1/60 steps, a quarter of it kept as the
 entry's shrink step) and runs Btl_PlayAnim on the record unit's Btl_GetUnitObjId; it places the
 model, and when the delay runs out moves the record on with 4 frames left. Step 2: each model
 shrinks by its step until its frames run out, then is dropped; the record ends when no entry

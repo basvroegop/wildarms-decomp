@@ -151,7 +151,7 @@ s32 func_8017C4AC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C5F0
 
 Starts effect 0x4B3 from unit to target twice: six entries of kind 0x4F from unit's place to
-target's (each plus its offset), each with a random unk_8 (-200..199) and frame count
+target's (each plus its offset), each with a random move.ease (-200..199) and frame count
 (-320..-161); each record keeps both units, timer 0x80
 ================
 */
@@ -205,10 +205,10 @@ void func_8017C7EC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C854
 
 Effect handler, as cdef05 func_80180E80: step 1 turns each entry's model on (scale 0x8000, 0;
-its unk_2 is the entry's delay) or shows its object, over 12 frames after a delay of i / 2 * 4.
+its clutRow is the entry's delay) or shows its object, over 12 frames after a delay of i / 2 * 4.
 The light D_8017DCF0 starts at 0x20. Step 2 counts each entry's delay down first (a waiting
 entry does not count as left); a model then aims along its step and shrinks by 0x800 to 0, an
-object steps, shows Btl_StartPlainEffect's kind 0, unk_1 every fourth frame and goes once its frames
+object steps, shows Btl_StartPlainEffect's kind 0, gfxId every fourth frame and goes once its frames
 run out. When nothing is left, the screen fades (Gfx_SetFade), the record ends, takes one from
 btlEffectsLeft, is freed and the colours go back; otherwise the camera looks at the first entry's
 place
@@ -335,7 +335,7 @@ void func_8017C854( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017CE3C
 
-Effect handler, as cdef05 func_8017DEB0 (models flagged unk_2 = 8; objects show kind 0x92) but
+Effect handler, as cdef05 func_8017DEB0 (models flagged clutRow = 8; objects show kind 0x92) but
 a model that has shrunk to 0 only goes. Each step ends with the camera on the first entry's
 place, unless step 2 found nothing left: then the screen fades (Gfx_SetFade), the record ends,
 takes one from btlEffectsLeft, is freed and the colours go back
@@ -532,11 +532,11 @@ void func_8017D3C0( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017D6AC
 
 Effect handler. Step 1 plays sound 0x1B and moves on; each entry's model shows (Btl_SetModel).
-Entry 0 (flags 0x1, 0x4, a random model 0..7) starts its arc at unk_C, faces unk_1C (turned
-half round when the record's target has unk_4 set) at scale 0x4000, 0x1000; every later entry
-(flags 0x4, 0x8, model 6, colour rec->unk_6) waits i * 6 frames. Step 2 flies entry 0 along the
-arc from unk_C to unk_1C (Btl_Bezier per axis; the peak is unk_8 in x, unk_0 in y and 0 in
-z), the time counting up by 0x10 to 0x200, facing its way and shrinking by 1/32 a frame; each
+Entry 0 (flags 0x1, 0x4, a random model 0..7) starts its arc at move.from, faces move.to (turned
+half round when the record's target has chr set) at scale 0x4000, 0x1000; every later entry
+(flags 0x4, 0x8, model 6, colour rec->timer) waits i * 6 frames. Step 2 flies entry 0 along the
+arc from move.from to move.to (Btl_Bezier per axis; the peak is move.ease in x, move.frames in y and
+0 in z), the time counting up by 0x10 to 0x200, facing its way and shrinking by 1/32 a frame; each
 later entry, once its wait runs out, shows at entry 0's place with its facing and scale, then
 fades by 4 a frame and goes at 0. The record ends when no entry is left, and takes one from
 btlEffectsLeft

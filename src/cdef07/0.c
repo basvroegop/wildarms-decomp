@@ -187,7 +187,7 @@ s32 func_8017C5C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 arg3 )
 func_8017C704
 
 Starts effect 0x195 count times on unit, four frames apart: 16 entries of the given kind at its
-place plus its offset; the records' btlEffectArgs word unk_C is arg4
+place plus its offset; the records' btlEffectArgs word arg is arg4
 ================
 */
 s32 func_8017C704( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 count, s32 arg4 )
@@ -218,7 +218,7 @@ s32 func_8017C704( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 count, s32 arg4
 ================
 func_8017C848
 
-Command callback: when target has unk_C, effect 0x192 with four entries of kind 0x61; then 0x190
+Command callback: when target has hp, effect 0x192 with four entries of kind 0x61; then 0x190
 for 2 frames
 ================
 */
@@ -234,7 +234,7 @@ void func_8017C848( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017C8E8
 
-Command callback: when target has unk_C, effect 0x192 with four entries of kind 0x62; then 0x190
+Command callback: when target has hp, effect 0x192 with four entries of kind 0x62; then 0x190
 for 3 frames
 ================
 */
@@ -582,7 +582,7 @@ s32 func_8017D408( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017D4FC
 
-Command callback: when target has unk_C, effect 0x192 with four entries of kind 0x64; then 0x190
+Command callback: when target has hp, effect 0x192 with four entries of kind 0x64; then 0x190
 for 6 frames
 ================
 */
@@ -599,11 +599,11 @@ void func_8017D4FC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017D59C
 
 Effect handler. Step 1: the record moves on and each entry's model shows (Btl_SetModel, flags
-0x1, 0x4, 0x8, model rec->unk_6, colour its frames unk_4) on a circle around its place: angle
-i * 0x1000 / n (unk_1C.vy) at radius 0x32 (unk_1C.vz), Btl_CircleMoveXZ, turned 0x400 - angle, at
+0x1, 0x4, 0x8, model rec->timer, colour its move.left) on a circle around its place: angle
+i * 0x1000 / n (to.vy) at radius 0x32 (to.vz), Btl_CircleMoveXZ, turned 0x400 - angle, at
 height scale 0; the light fades to 0x40 over 16 frames, the colour goes to the last model's and
 the camera looks at the record's unit. Steps 2 and 3: each model turns back by 0x80 a frame,
-grows by 0x100 in height and brightens each lit colour channel by its unk_4 and shows that
+grows by 0x100 in height and brightens each lit colour channel by its move.left and shows that
 colour; at step 2 an entry reaching 0x80 turns its step round, at step 3 one reaching 0 goes.
 When no entry counts as left, step 2 moves on to 3, and step 3 ends the record and takes one
 from btlEffectsLeft; the last one sets the colours and view back
@@ -717,7 +717,7 @@ s32 func_8017D59C( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017DB0C
 
 Effect handler: shows the obj of each entry in use; then, per entry, counts down its delay
-unk_4.unk_4 while unk_4.unk_8 is set (and restarts it as a 16-frame move when it runs out),
+move.left while move.ease is set (and restarts it as a 16-frame move when it runs out),
 or moves the obj until it ends. The record ends when no entry is left; it takes one from
 btlEffectsLeft
 ================
@@ -777,12 +777,12 @@ void func_8017DB0C( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017DD20
 
 Effect handler. Step 1: the record moves on; each entry with a model turns it on
-(Btl_SetModel, flags 0x1 and 0x8) at scale (0, 0x1000, 0) in the grey unk_4.unk_4, and each
-one with an object shows it (kind unk_1, 1) on a circle around its place, angle
-i * 0x1000 / n (unk_1C.vy) at the first entry's radius (unk_1C.vz). Step 2, while the
-record's timer runs or an entry's unk_4.unk_4 is set: each model turns by 0x40 and grows by
-0x400 a frame in x and z up to the first entry's unk_8 * 64, fading by 4 a frame while
-unk_4.unk_4 is set; each object's radius grows by 4 up to the first entry's unk_8
+(Btl_SetModel, flags 0x1 and 0x8) at scale (0, 0x1000, 0) in the grey move.left, and each
+one with an object shows it (kind gfxId, 1) on a circle around its place, angle
+i * 0x1000 / n (to.vy) at the first entry's radius (to.vz). Step 2, while the
+record's timer runs or an entry's move.left is set: each model turns by 0x40 and grows by
+0x400 a frame in x and z up to the first entry's move.ease * 64, fading by 4 a frame while
+move.left is set; each object's radius grows by 4 up to the first entry's move.ease
 (Btl_CircleMoveXZ), and once the timer has run out the objects go. The record ends when nothing
 is left and takes one from btlEffectsLeft (the template of cdef06's func_8017CB60)
 ================
@@ -893,13 +893,13 @@ void func_8017DD20( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017E128
 
-Effect handler. Step 1: the record moves on and each entry shows its object (kind unk_1, 1) on a
-circle around its place: angle i * 0x1000 / n (unk_1C.vy) at the first entry's radius
-(unk_1C.vz), Btl_CircleMoveXZ; the light goes to 0x40 and the camera looks at the first entry's
+Effect handler. Step 1: the record moves on and each entry shows its object (kind gfxId, 1) on a
+circle around its place: angle i * 0x1000 / n (to.vy) at the first entry's radius
+(to.vz), Btl_CircleMoveXZ; the light goes to 0x40 and the camera looks at the first entry's
 place. Step 2: each entry whose object plays widens its radius by 4 a frame up to the first
-entry's unk_8, then waits out its frames; then it rises by 0x600 a frame to its place, where its
-object stops, and one entry picked at random shows Btl_StartPlainEffect's kind 0, unk_1 + 1 at its place
-(while the record's timer unk_6 is not negative). The camera follows the first entry still
+entry's move.ease, then waits out its frames; then it rises by 0x600 a frame to its place, where its
+object stops, and one entry picked at random shows Btl_StartPlainEffect's kind 0, gfxId + 1 at its
+place (while the record's timer is not negative). The camera follows the first entry still
 playing; the record ends when none is left, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs)
 and the colours and view go back. B2 holds for the unused 0x40 (cdef06 func_8017CB60's burst).
 A byte twin of cdef06 func_8017C798 (and of cdef10 func_8017DD8C)
@@ -988,8 +988,8 @@ void func_8017E128( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017E4F0
 
 Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model
-turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind unk_1, 1)
-at the record's btlEffectArgs size unk_C and moves it from its place to a random point up to 7
+turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind gfxId, 1)
+at the record's btlEffectArgs size arg and moves it from its place to a random point up to 7
 units off on each axis, times the entry's number, in 12..43 frames; the light D_8017FED4 starts
 at 0x20 and the camera looks at the first entry's start (at height 0). Step 2: the models go
 when the record's timer runs out; each object moves and shrinks with its frames left and goes
@@ -1136,10 +1136,10 @@ Effect handler. Step 1: the record moves on and each entry's model shows (Btl_Se
 0x1) at its place with no width or depth scale; the light D_8017FED8 starts at 0x20 and the
 camera looks at the first entry's place. Step 2: each model grows by 0x100 in width and depth
 until 0x1000. Step 3: waits while the record's target object still has its colour mode on
-(unk_A54 0x20). Step 4: each model shrinks by 0x100 and goes at 0, while the light dims to
+(flags 0x20). Step 4: each model shrinks by 0x100 and goes at 0, while the light dims to
 0x20; in steps 2 and 3 it brightens to 0x80. When nothing counts as left the record moves on;
 after step 2 the target gets colour mode 4 (Btl_SetObjTint) unless it has no character, no
-unk_C or its command is over (Btl_IsMagicBlocked), else step 3 is skipped; after step 4 the record
+hp or its command is over (Btl_IsMagicBlocked), else step 3 is skipped; after step 4 the record
 ends, takes one from btlEffectsLeft and sets the colours and view back
 ================
 */
@@ -1245,24 +1245,24 @@ func_8017F510
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
 (Btl_SetModel, flags 0x1, 0x4 and 0x8, colour slot i, grey 0x80) at its place with no width or
-depth, at an angle i * 0x1000 / n and the first entry's unk_4.unk_1C.vz; the screen fades to
+depth, at an angle i * 0x1000 / n and the first entry's move.to.vz; the screen fades to
 grey (Btl_SetFieldColor), the light goes to 0x2000 and 0x80 and the camera looks at the first
 entry's start. Then every frame each entry turns by 0x40 on its circle (Btl_CircleMoveXZ); step 2
 widens each model by 0x100 up to 0x3000 while its radius grows by 4 up to the first entry's
-unk_4.unk_8, step 3 waits out the record's unk_6 and then fades the colours back, step 4 fades
+move.ease, step 3 waits out the record's timer and then fades the colours back, step 4 fades
 the models by 2 a frame and drops them. When no entry is left in a step, the next one starts;
 after step 4 the record ends and takes one from btlEffectsLeft
 NON_MATCHING: one word: retail computes move as entry + 4 ($s5 = $s1 + 4); this spelling copies
-the loop's &entry->unk_4 register. The frame is exact with the B3 view. EU (cdk) agrees with
-move-> for every access and &entry->unk_4 as the two calls' first argument (EU differs only in
+the loop's &entry->move register. The frame is exact with the B3 view. EU (cdk) agrees with
+move-> for every access and &entry->move as the two calls' first argument (EU differs only in
 which of $s4/$s5 holds rec). Tried (2026-12-03): move set per step, one nested call, move as the
 first argument; a permuter run (15 min) found no exact state
 Lane 43 (cc1 -dL): in steps 2-4 move's giv (add 4, not replaceable) is combined with the giv of
-the calls' &entry->unk_4 and copied from it; retail leaves move unreduced ($s1 + 4) while that
+the calls' &entry->move and copied from it; retail leaves move unreduced ($s1 + 4) while that
 giv still carries the field addresses. move as the calls' argument (9 words; then nothing is
-left to combine with), move set at the loop top, the step accesses through entry->unk_4:
+left to combine with), move set at the loop top, the step accesses through entry->move:
 unchanged
-Lane 45: exact (US) with a second, dead `move = &entry->unk_4` in both for headers (move set
+Lane 45: exact (US) with a second, dead `move = &entry->move` in both for headers (move set
 twice per loop, so not a giv); EU (cdk) gets worse (55 -> 66 words): a dead store, not taken
 ================
 */
@@ -1271,7 +1271,7 @@ twice per loop, so not a giv); EU (cdk) gets worse (55 -> 66 words): a dead stor
 s32 func_8017F510( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;
@@ -1370,8 +1370,8 @@ s32 func_8017F510( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017F978
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
-(Btl_SetModel, flags 0x1 and 0x4, colour slot 1) at its place at scale 0, red unk_4.unk_4.
-Steps 2 and 3: each model turns by -0x200 a frame and its red moves by unk_4.unk_4; in step 2
+(Btl_SetModel, flags 0x1 and 0x4, colour slot 1) at its place at scale 0, red move.left.
+Steps 2 and 3: each model turns by -0x200 a frame and its red moves by move.left; in step 2
 it grows by 0x80 a frame and a red of 0x80 turns the fade around; in step 3 the entry sinks by
 0x2000 and its model narrows by 0x100 a frame, and a model whose red is 0 goes. When nothing is
 left step 2 moves on to step 3, and step 3 ends the record and takes one from btlEffectsLeft
@@ -1382,7 +1382,7 @@ left step 2 moves on to step 3, and step 3 ends the record and takes one from bt
 s32 func_8017F978( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;
