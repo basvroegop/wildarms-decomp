@@ -1,4 +1,4 @@
-// 8B14C.h -- what 8B14C.c defines: the battle action handlers
+// 8B14C.h -- what 8B14C.c defines: Cecilia's Auto Battle and the ARM accessors
 
 #ifndef MAIN_8B14C_H
 #define MAIN_8B14C_H
@@ -7,31 +7,37 @@
 #include "main/btl_local.h"
 #include "main/game_tables.h"
 
-// this unit's .data and .sdata (still asm data)
-extern s16 D_800CA658[6];       /* per unit kind: percentage, 0 = never */
-extern s16 D_800CA664[5][3];
-extern u8  D_800CA684[4];
-extern s16 D_800D28D0[4];
+// this unit's .data and .sdata (still asm data; invented names, R7). A plan is the character's
+// autoBattle - 1: 0 "All Out", 1 "Balanced", 2 "Defense", 3 "Survival", 4 "Reserve"
+// (autoBattleNames)
+extern s16 ceciliaDefendPcts[6];    /* by plan: the HP percentage under which Cecilia defends when
+                                       nothing can heal her (Btl_CeciliaAutoDefend); 0 never */
+extern s16 ceciliaHealPcts[5][3];   /* by plan and party slot: the HP percentage under which
+                                       Cecilia heals the member (Btl_CeciliaAutoRecover); 0 never */
+extern u8  ceciliaBalancedKinds[4]; /* the spellDef_t.unk_6_2 bits "Balanced" looks for, in turn
+                                       (Btl_CeciliaBalanced) */
+extern s16 ceciliaHealOrder[4];     /* the party slots in the order Cecilia looks after them:
+                                       Rudy, Cecilia, Jack (Btl_CeciliaAutoRecover) */
 
 //
 // 8B14C.c
 //
-s32 func_8009BD6C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
-                   s32 arg5, s32 id );
-s32 func_8009BE4C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 func_8009BF70( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 func_8009C564( btlCtx_t *ctx, s32 arg1 );
-s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 func_8009CDD0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 func_8009D60C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-void func_8009D6A0( btlCtx_t *ctx, btlUnit_t *unit );
-void func_8009D6CC( btlCtx_t *ctx, btlUnit_t *unit );
+s32 Btl_CeciliaCast( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
+                     s32 arg5, s32 id );
+s32 Btl_AutoDefendMember( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32 Btl_CeciliaPickSpell( btlCtx_t *ctx, s32 arg1 );
+s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32 Btl_CeciliaDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32 Btl_CeciliaReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+void Btl_CeciliaAutoTurn( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_CeciliaAutoCmd( btlCtx_t *ctx, btlUnit_t *unit );
 armDef_t *Btl_GetArmDef( s32 id );
-s32 func_8009D840( s32 id );
-s32 func_8009D888( s32 id );
+s32 Game_IsArmUsable( s32 id );
+s32 Game_GetArmTarget( s32 id );
 u8 func_8009D8B4( s32 id );
 
 #endif /* MAIN_8B14C_H */

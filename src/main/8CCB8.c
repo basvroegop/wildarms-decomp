@@ -208,7 +208,7 @@ Game_UseArm
 
 Uses ARM menuState->unk_E[0] from the menu (invented name, R7; the ARM counterpart of 33EE8's
 Game_CastSpell, which nothing calls): runs its armFns handler on the character in party slot
-menuState->unk_4, or on -1 when the ARM's target field has bit 3 (func_8009D888). The handler
+menuState->unk_4, or on -1 when the ARM's target field has bit 3 (Game_GetArmTarget). The handler
 gets two of its six arguments
 ================
 */
@@ -219,7 +219,7 @@ s32 Game_UseArm( void )
     s32 target;
 
     kind = menuState->unk_E[0];
-    if ( func_8009D888( kind ) & 8 ) {
+    if ( Game_GetArmTarget( kind ) & 8 ) {
         target = -1;
     } else {
         target = gameState.party.ids[menuState->unk_4];
@@ -908,7 +908,7 @@ s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
                 Btl_ClearCmds( 0, group, slot );
                 target->unk_10D = 0;
             } else {
-                func_80083B1C( ctx, target->cmds );
+                Btl_SetRandomAttack( ctx, target->cmds );
                 target->unk_10D = 0;
             }
             Btl_CancelForce( 0, group, slot );
@@ -2035,7 +2035,7 @@ s32 Btl_SummonGuardian( btlCtx_t *ctx )
     btlUnit_t           *unit = &ctx->groups.group[ctx->group].unit[ctx->slot];
     btlGroup_t          *grp;
     btlUnit_t           *target;
-    s32                 id = (u8)( unit->cmd->action % RUNE_COUNT );   // as 712B4's func_80084A88
+    s32                 id = (u8)( unit->cmd->action % RUNE_COUNT );   // as 712B4's Btl_PartySummon
     s32                 group;
     s32                 i;
     s32                 j;
@@ -2898,7 +2898,7 @@ s32 func_800A32A4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 Btl_StartDummyDollEffect
 
 Starts a one-entry effect of kind 108 (Btl_EffectDummyDoll) above target, for 12 frames, from
-unit (invented name, R7): the act of 7762C's Btl_SpellCmdDummyDoll, and 712B4's func_80083078
+unit (invented name, R7): the act of 7762C's Btl_SpellCmdDummyDoll, and 712B4's Btl_PartyReact
 each time the doll takes a hit (unit NULL once its UST_DUMMY_DOLL value is used up)
 ================
 */
@@ -2939,7 +2939,7 @@ void func_800A34B0( btlCtx_t *ctx, btlUnit_t *unit )
 Btl_StartFadeOut
 
 Starts a one-entry effect of kind 110 (Btl_EffectFadeOut) from unit to target, at ground level
-(invented name, R7): 74684's func_80086880 for a unit whose def->unk_88 has flag 0x8000
+(invented name, R7): 74684's Btl_MonsterBeaten for a unit whose def->unk_88 has flag 0x8000
 
 R36: falls off the end, like retail ($v0 stays live at the exit)
 ================

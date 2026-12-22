@@ -2470,7 +2470,7 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf )
 
     ctx = btlCtx;
     Menu_SetDrawTarget( ot, panel );
-    order = D_800D2878 >= 0 ? D_800D2878 : gameSettings.battleView;
+    order = savedBattleView >= 0 ? savedBattleView : gameSettings.battleView;
     last = partySize - 1;
     if ( order == MVS_FRONT || order == MVS_QUARTER ) {
         first = last;

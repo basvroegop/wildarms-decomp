@@ -949,7 +949,7 @@ void func_80068108( void )
     }
 }
 
-// Retail keeps the address of func_800852A4 in $s5 from the prologue (loop-invariant, frame
+// Retail keeps the address of Btl_RunPartyHandler in $s5 from the prologue (loop-invariant, frame
 // 0x30); with the address in the store GCC loads it in the loop (frame 0x28). Byte-exact only
 // with the local step, as func_80068D1C with its handler (decision S: EU (cdk) is exact with it
 // too). Tried: the store at the top of the body, an up-counting clear loop
@@ -958,7 +958,7 @@ void func_80068108( void )
 Btl_InitParty
 
 Sets up the party group ctx->groups.group[GROUP_PARTY]: partySize members, then per member i its
-unit for character i of gameState (stats, states, gauges; step handler func_800852A4,
+unit for character i of gameState (stats, states, gauges; step handler Btl_RunPartyHandler,
 offsets (0, -50, 0) and (0, -70, -15))
 ================
 */
@@ -971,7 +971,7 @@ s32 Btl_InitParty( btlCtx_t *ctx )
     // decision S: the handler's address in a local, set at the top; US and EU (cdk) exact only so
     s32                 (*step)( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
 
-    step = func_800852A4;
+    step = Btl_RunPartyHandler;
     group = &ctx->groups.group[GROUP_PARTY];
     group->index = GROUP_PARTY;
     group->unk_6 = 0;
@@ -1037,7 +1037,7 @@ void func_80068394( void )
 }
 
 // One pointer to the groups (ctx + 0x50) reaches the count, the list, the groups and unk_2594,
-// spilled to the stack, as retail. func_80087778's address is loaded in the loop into $a2, a
+// spilled to the stack, as retail. Btl_RunMonsterHandler's address is loaded in the loop into $a2, a
 // reload register: a pseudo with no register, rematerialised, as for a local set at the top
 /*
 ================
@@ -1046,7 +1046,7 @@ Btl_InitGroups
 Sets up the groups of the battle file btlFile as ctx->groups.group[0..]: their list
 ctx->groups.ids, then per group its record's units, each pointing at the record (unk_8), with
 its stats, states and gauges (99), its start from its slot (y at most 0), its offsets from the
-record, step handler func_80087778 and model id 3
+record, step handler Btl_RunMonsterHandler and model id 3
 ================
 */
 s32 Btl_InitGroups( btlCtx_t *ctx )
@@ -1063,7 +1063,7 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
     // decision S: the handler's address in a local, set at the top; US and EU (cdk) exact only so
     s32                     (*step)( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
 
-    step = func_80087778;
+    step = Btl_RunMonsterHandler;
     list = &ctx->groups;
     list->count = btlFile->unk_6;
     for ( i = 0; i < list->count; i++ ) {

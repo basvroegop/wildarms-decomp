@@ -10,26 +10,26 @@
 
 // BUG: this unit was compiled against the loose field battleMenuRingSound (the sound field unk_6 of
 // the battle-menu record battleMenuRing), not the record (decision N in AGENTS.md): only a scalar
-// of its own gives retail's store order in func_8008225C and func_800871B4 (GCC's alias rule, a
+// of its own gives retail's store order in Btl_PartyAim and Btl_MonsterStartSkill (GCC's alias rule, a
 // fixed scalar against a varying struct reference)
 extern s16              battleMenuRingSound; // RULE-EXCEPTION: R2, decision N (see above)
 
-s8  D_800D2878 = -1;                  /* -1: none */
+s8  savedBattleView = -1;                  /* -1: none */
 
-s32 *D_800D2AA4;                    /* .sbss: this unit reaches them through $gp */
-s32 D_800D2A9C;
-s8  D_800D2AA0;
-s32 D_800D2AA8;
+s32 *attackFrames;                    /* .sbss: this unit reaches them through $gp */
+s32 attackSound;
+s8  forceStartKind;
+s32 guardianFrame;
 
 /*
 ================
-func_80081ED4
+Btl_AbsorbsSpell
 
 For an entry id with unk_D set: 1 when unit slot of group has bit 17 of unk_1D or bit 14 of
 abilities set
 ================
 */
-s32 func_80081ED4( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
+s32 Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
 {
     btlUnit_t           *unit;
     s32                 ret;
@@ -47,14 +47,14 @@ s32 func_80081ED4( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
 
 /*
 ================
-func_80081F84
+Btl_PosAround
 
 out = base plus the offset of length func_80071B7C( kind ) / 256 * scale / 4096 in the direction
 angle + turn, on the x/z plane
 ================
 */
 // RULE-EXCEPTION: R25, a K&R definition of the declaration without a parameter list (712B4.h)
-void func_80081F84( out, base, angle, kind, turn, scale )
+void Btl_PosAround( out, base, angle, kind, turn, scale )
     VECTOR *out;
     VECTOR *base;
     s16 angle;
@@ -75,10 +75,10 @@ void func_80081F84( out, base, angle, kind, turn, scale )
 
 /*
 ================
-func_80082084
+Btl_SetDown
 ================
 */
-void func_80082084( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_SetDown( btlCtx_t *ctx, btlUnit_t *unit )
 {
     Btl_ClearStates( unit, 6 );
     Btl_SetBit( unit, unit->stateBits, UST_DOWN );
@@ -87,12 +87,12 @@ void func_80082084( btlCtx_t *ctx, btlUnit_t *unit )
 
 /*
 ================
-func_800820D4
+Btl_PartyIdle
 
 Runs Btl_ResetPartyPose when obj->unk_A38.unk_17 is 4 and Btl_IsStandingAt agrees, and starts the next step
 ================
 */
-s32 func_800820D4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( obj->anim.next == 4 && Btl_IsStandingAt( ctx, ctx->group, ctx->slot ) ) {
         Btl_ResetPartyPose( ctx, ctx->slot );
@@ -104,14 +104,14 @@ s32 func_800820D4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80082140
+Btl_PartyStart
 
 Step 0: Btl_RetargetCmd unless the command targets group -2 or 4 or Btl_IsStandingAt agrees. Step 1:
 waits once more for a command of kind 3 with unk_100 0x440. Step 2: waits for btlEffectsLeft
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80082140( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyStart( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     switch ( unit->step ) {
     case 0:
@@ -141,11 +141,11 @@ s32 func_80082140( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_8008225C
+Btl_PartyAim
 
 An attack or a counter. Step 0 turns the unit to its target (Btl_SetMoveToTarget into a move of its
 own; for kind 1 with state bit 4, at 75 in 100 the target is picked again, flag 0x2) and sets
-the move up. Step 1 takes the unit's kind D_800D2AA0 from D_800C9558 (by ctx's unit and force)
+the move up. Step 1 takes the unit's kind forceStartKind from forceStartKinds (by ctx's unit and force)
 and with one starts it: func_80071864, func_8007D660 effect 0x2A, func_8007D11C and by its size
 the sound and Btl_PlayAnim. Step 2 waits for the animation, then runs the overlay's hit on
 every target of the command (func_8017C000 for kind 1, else func_8017C0B4), func_80078E6C for
@@ -153,7 +153,7 @@ kind 2 or func_8017C170 for kind 3. Step 3 waits for that, step 4 ends the comma
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlMove_t    move;
     btlGroup_t          *group;
@@ -184,16 +184,16 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 1:
         next = 4;
         if ( !( unit->flags & 0x4 ) && unit->force != 0 && unit->forceCost != 0 ) {
-            D_800D2AA0 = D_800C9558[ctx->slot][unit->force - 1];
-            if ( D_800D2AA0 != 0 ) {
+            forceStartKind = forceStartKinds[ctx->slot][unit->force - 1];
+            if ( forceStartKind != 0 ) {
                 battleMenuRingSound = -1;
-                if ( D_800D2AA0 > 0 ) {
+                if ( forceStartKind > 0 ) {
                     func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 0 );
                 }
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
                 func_8007D660( 0x2A, 0, ctx->slot, unit->force - 1, 0, 0 );
                 func_8007D11C( ctx, unit );
-                switch ( abs( D_800D2AA0 ) ) {
+                switch ( abs( forceStartKind ) ) {
                 case 1:
                 case 4:
                     battleMenuRingSound = 0x3E;
@@ -215,17 +215,17 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step = next;
         break;
     case 2:
-        if ( D_800D2AA0 > 0 ) {
+        if ( forceStartKind > 0 ) {
             func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 1 );
         }
         if ( D_80104C88.unk_0 == 0 && ( obj->anim.flags & 0x1 ) ) {
             unit->step++;
-            if ( D_800D2AA0 > 0 ) {
+            if ( forceStartKind > 0 ) {
                 func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 2 );
             }
             func_8007C504( ctx, unit );
             Snd_Play( 0x180000 );
-            switch ( abs( D_800D2AA0 ) ) {
+            switch ( abs( forceStartKind ) ) {
             case 1:
             case 4:
                 if ( unit->cmd->targetGroup == -1 ) {
@@ -234,7 +234,7 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                         group = &ctx->groups.group[k];
                         for ( j = 0; j < group->count; j++ ) {
                             target = &ctx->groups.group[k].unit[group->ids[j]];
-                            if ( D_800D2AA0 == 1 ) {
+                            if ( forceStartKind == 1 ) {
                                 func_8017C000( ctx, unit, target );
                             } else {
                                 func_8017C0B4( ctx, unit, target );
@@ -246,7 +246,7 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     group = &ctx->groups.group[k];
                     for ( j = 0; j < group->count; j++ ) {
                         target = &ctx->groups.group[k].unit[group->ids[j]];
-                        if ( D_800D2AA0 == 1 ) {
+                        if ( forceStartKind == 1 ) {
                             func_8017C000( ctx, unit, target );
                         } else {
                             func_8017C0B4( ctx, unit, target );
@@ -254,7 +254,7 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     }
                 } else {
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
-                    if ( D_800D2AA0 == 1 ) {
+                    if ( forceStartKind == 1 ) {
                         func_8017C000( ctx, unit, target );
                     } else {
                         func_8017C0B4( ctx, unit, target );
@@ -272,7 +272,7 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 3:
-        switch ( abs( D_800D2AA0 ) ) {
+        switch ( abs( forceStartKind ) ) {
         case 1:
         case 3:
         case 4:
@@ -316,7 +316,7 @@ s32 func_8008225C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_800829C4
+Btl_PartyAttack
 
 Runs the unit's attack: starts animation 1 (5 when unk_4->unk_24[0] is negative) and takes the
 frame row of the slot from the matching table, then starts the move at the row's first frame,
@@ -324,7 +324,7 @@ hits the target at its second and ends with the move; then waits for bit 0x1 of 
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // invented names: per slot, the frames of obj->unk_A38.unk_14 to start, hit and end at, and
     // the id for Snd_Play (515FC, the sound unit)
@@ -346,18 +346,18 @@ s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_PlayAnim( ctx, unit->objId, 5, 4 );
             // BUG: keeps a pointer into this frame; the next calls rebuild the tables at the
             // same place, so the row still reads right
-            D_800D2AA4 = framesAlt[slot];
-            D_800D2A9C = 32;
+            attackFrames = framesAlt[slot];
+            attackSound = 32;
         } else {
             Btl_PlayAnim( ctx, unit->objId, 1, 4 );
-            D_800D2AA4 = frames[slot];
-            D_800D2A9C = sounds[slot];
+            attackFrames = frames[slot];
+            attackSound = sounds[slot];
         }
         break;
     case 1:
-        if ( obj->anim.frame == D_800D2AA4[0] ) {
+        if ( obj->anim.frame == attackFrames[0] ) {
             unit->step++;
-            unit->move.left = unit->move.frames = ( D_800D2AA4[2] - D_800D2AA4[0] ) * 3 / 2;
+            unit->move.left = unit->move.frames = ( attackFrames[2] - attackFrames[0] ) * 3 / 2;
             if ( !( unit->flags & 0x2 ) ) {
                 func_8007BD78( ctx, unit );
                 func_8007BEAC( ctx, unit );
@@ -370,13 +370,13 @@ s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 2:
         Btl_StepMove( &unit->move );
-        if ( obj->anim.frame == D_800D2AA4[1] ) {
+        if ( obj->anim.frame == attackFrames[1] ) {
             unit->step++;
             if ( unit->flags & 0x2 ) {
                 break;
             }
             func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
-            Snd_Play( D_800D2A9C );
+            Snd_Play( attackSound );
             func_8007C06C( ctx, unit, target );
         }
         if ( func_8007BD34( ctx, unit->move.left, unit->move.frames ) ) {
@@ -411,14 +411,14 @@ s32 func_800829C4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80082DE0
+Btl_PartyReturn
 
 func_80080800, then moves unit from unit->unk_158 in 4 frames (Btl_StepMove); then
 Gfx_ResetViewTurn, Gfx_TurnView, Btl_ResetPartyPose and the next step
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80082DE0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyReturn( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
         unit->step++;
@@ -440,7 +440,7 @@ s32 func_80082DE0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80082ED0
+Btl_PartyTakeHit
 
 Once per command (unk_100 bit 0x10): Btl_TryParry on the target, which sets or clears unk_100
 bit 0x20. Then, unless bit 0x8 or 0x20 is set, Btl_RollCritical and Btl_CalcDamage: a negative
@@ -448,7 +448,7 @@ result is added to unk_C (at most unk_10)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 flag;
 
@@ -504,7 +504,7 @@ s32 func_80082ED0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80083078
+Btl_PartyReact
 
 A unit's turn under state 0x28 (a handler of the unit table). Step 0: the unit's target is
 ctx->groups.group[hitByGroup].unit[hitBySlot]; when the target's command is none (0xFF) and the unit
@@ -518,10 +518,10 @@ func_800A2E04). Later steps wait for the animation (obj->unk_A38.unk_C bit 0x1):
 handler is 0 with flag 0x8, else 7
 ================
 */
-// R36: falls off the end, as retail (a handler: the s32 of its table's type, as func_80083C74)
-s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+// R36: falls off the end, as retail (a handler: the s32 of its table's type, as Btl_PartyStartSkill)
+s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    // EU (cdk) keeps the same 0x40 (make eucheck: source); one move, as func_80083C74's.
+    // EU (cdk) keeps the same 0x40 (make eucheck: source); one move, as Btl_PartyStartSkill's.
     // R36: declared, unused
     btlMove_t    move;
     btlUnit_t           *target;
@@ -569,7 +569,7 @@ s32 func_80083078( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_800832AC
+Btl_PartyDamage
 
 Step 0: func_8007DDBC( 4 ) unless unk_154 < 0 or bit 9 of unk_1D is set, and func_800808A8( 5 )
 unless the target unit's command has a slot, for unit 0 with bit 43. Then the next step, after 10 or 9
@@ -577,7 +577,7 @@ frames by func_80080F94
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_800832AC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlGroup_t *group;
 
@@ -604,7 +604,7 @@ s32 func_800832AC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_800833C8
+Btl_PartyCounter
 
 First step: when the target's command is 0xFF and the unit has state bit 29, the bit goes and
 the unit's counter command (unk_120) becomes kind 3, 0x50 at the target (flag 0x400); else with
@@ -613,7 +613,7 @@ Btl_SetMovePos) and the command ends. Next step the counter command becomes kind
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_800833C8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlGroup_t *group;
 
@@ -653,15 +653,15 @@ s32 func_800833C8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80083580
+Btl_PartyDodge
 
 When the target's command has a slot and party unit 0 has bit 43: the unit steps back in 4
 frames and hands party unit 0 step 20 at ctx's unit, coming back once that is done (or bit 44).
-Otherwise as func_80086408 (74684): off in 4 frames, back when the target reaches step 4
+Otherwise as Btl_MonsterDodge (74684): off in 4 frames, back when the target reaches step 4
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlGroup_t *group;
     btlGroup_t *party;
@@ -718,7 +718,7 @@ s32 func_80083580( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80083874
+Btl_PartyDown
 
 Step 0, unless func_8007DAF4: with state bit 26 the bit and bit 9 go and the unit heals by three
 times its stat stats[STAT_VITALITY] (func_8007DDBC kind 5), one step further; with bit 15 of abilities the
@@ -729,7 +729,7 @@ func_80079BF8 run. Steps 1 and 2 wait for the animation and D_80104C88, then end
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     switch ( unit->step ) {
     case 0:
@@ -759,11 +759,11 @@ s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( Btl_TestBit( unit->stateBits, 43 ) ) {
                 Btl_ResetPartyPose( ctx, ctx->slot );
                 Btl_SetMovePos( &unit->move, &unit->home );
-                func_80082084( ctx, unit );
+                Btl_SetDown( ctx, unit );
                 Btl_SetBit( unit, unit->stateBits, 43 );
                 Btl_SetBit( unit, unit->stateBits, 44 );
             } else {
-                func_80082084( ctx, unit );
+                Btl_SetDown( ctx, unit );
             }
             Btl_PlayAnim( ctx, unit->objId, 4, 4 );
             func_80079BF8( ctx, unit, 0x40 );
@@ -774,7 +774,7 @@ s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 2:
         if ( ( obj->anim.flags & 0x1 ) && D_80104C88.unk_0 == 0 ) {
             if ( unit->step == 1 ) {
-                func_80082084( ctx, unit );
+                Btl_SetDown( ctx, unit );
             }
             if ( Btl_TestBit( unit->stateBits, 43 ) ) {
                 unit->step = 0;
@@ -790,13 +790,13 @@ s32 func_80083874( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80083B1C
+Btl_SetRandomAttack
 
 Resolves the target of cmd: a negative group (or group 4) becomes one of ctx's groups and a
 negative slot one of that group's units, both at random
 ================
 */
-void func_80083B1C( btlCtx_t *ctx, btlCmd_t *cmd )
+void Btl_SetRandomAttack( btlCtx_t *ctx, btlCmd_t *cmd )
 {
     s32 group;
     s32 slot;
@@ -822,12 +822,12 @@ void func_80083B1C( btlCtx_t *ctx, btlCmd_t *cmd )
 
 /*
 ================
-func_80083C74
+Btl_PartyStartSkill
 
 A party member's own command, by the acting character (ctx->slot). Character 0: func_8007D660
 effect 0x24, a move of 3 frames, then waits for D_80104C88. Character 1: an entry of its list
 fastDraws of kind 0x10 or more may fail (Btl_RollFastDraw: kind kept, unk_3 set); else the effect at
-its target, Btl_ClearCmds or func_80083B1C by states 3 and 8, and Btl_StartCmd. Otherwise the
+its target, Btl_ClearCmds or Btl_SetRandomAttack by states 3 and 8, and Btl_StartCmd. Otherwise the
 entry's sound and effect (kind 0xB: 0x20 when a unit of the group has state 3) and its kind bits
 go; step 1 pays the cost from unk_8 (effect 0x42 when short, 0x43 with state 2) and moves to the
 target. Character 2: the same with spellDefs (entry 0x36 with state 41), the hit at frame
@@ -835,9 +835,9 @@ frames[0] (func_800A2C08 or func_800A2BBC) and func_800817D4
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    // decision B2: func_80085324 (74684) uses it at sp+0x18, the same slot among its locals
+    // decision B2: Btl_MonsterAim (74684) uses it at sp+0x18, the same slot among its locals
     btlMove_t    move;       // R36: declared, unused
     s32                 frames[3] = { 3, 0x1C, 0x19 };
     btlCmd_t            *cmd;
@@ -908,7 +908,7 @@ s32 func_80083C74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( Btl_TestBit( unit->stateBits, UST_NULLIFY ) || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
                 Btl_ClearCmds( 0, unit->group, unit->slot );
             } else {
-                func_80083B1C( ctx, unit->cmd );
+                Btl_SetRandomAttack( ctx, unit->cmd );
             }
             Btl_StartCmd( ctx, unit, unit->cmd->kind );
             break;
@@ -1088,7 +1088,7 @@ s32 Btl_RunSkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_800846F4
+Btl_PartyUseItem
 
 Step 0: the unit moves back to its place (unk_194), func_8007D11C, the menu record's sound
 battleMenuRingSound (0x2F, or -1 for entries 0x15 and 0x21; for character 2 with force by bit 10
@@ -1099,11 +1099,11 @@ without bit 10) and step 15
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    // step 0 is the end of func_80085324's step 0 (a move set up in move), with the unit's own
+    // step 0 is the end of Btl_MonsterAim's step 0 (a move set up in move), with the unit's own
     // place as the target
-    // R36: declared, unused; func_80085324 (74684) uses it at sp+0x18
+    // R36: declared, unused; Btl_MonsterAim (74684) uses it at sp+0x18
     btlMove_t    move;
 
     switch ( unit->step ) {
@@ -1151,14 +1151,14 @@ s32 func_800846F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80084A00
+Btl_PartyRunItem
 
 Runs the command's handler (func_8008FCF8); once it is done, Btl_UseItem, func_800808A8 and
 func_8007C504, then the next step unless the command is of kind 3
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80084A00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyRunItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( func_8008FCF8( ctx, unit, obj ) ) {
         Btl_UseItem( ctx, unit );
@@ -1174,18 +1174,18 @@ s32 func_80084A00( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80084A88
+Btl_PartySummon
 
 A summon (record 11): step 0 picks its place summonPlace (the entry id mod 21), Btl_CamSummon,
 func_8007D660 effect 0x38 and func_800808E0. Step 1 waits for Btl_IsCameraMoving, then
 Btl_SetPartyObjFlags, the entry's sound and a fade to its colour (Btl_SetFieldColor). Step 2 waits for the
 screen (func_80069604), step 3 loads kind 4 (func_80069CE0) and copies the kind-6 file table
-over the kind-1 one, step 4 loads the model of record 11 (D_800C9564) and step 5 ends the
-command with the camera on MVS_MOTION (gameSettings.battleView kept in D_800D2878)
+over the kind-1 one, step 4 loads the model of record 11 (guardianModel) and step 5 ends the
+command with the camera on MVS_MOTION (gameSettings.battleView kept in savedBattleView)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlObj_t            *rec;
     guardianDef_t   *e;
@@ -1227,15 +1227,15 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 4:
         unit->step++;
         tex = &rec->mesh;
-        tex->data = (u8 *)func_8006760C( 6, D_800C9564.unk_8[0] );
+        tex->data = (u8 *)func_8006760C( 6, guardianModel.files[0] );
         tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
         tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
-        Btl_SetMeshTexture( tex, D_800C9564.unk_0, D_800C9564.unk_2, D_800C9564.unk_4, D_800C9564.unk_6, 1 );
-        rec->normals = func_8006760C( 6, D_800C9564.unk_8[1] );
+        Btl_SetMeshTexture( tex, guardianModel.tx, guardianModel.ty, guardianModel.cx, guardianModel.cy, 1 );
+        rec->normals = func_8006760C( 6, guardianModel.files[1] );
         rec->anim.next = 0;
         rec->anim.loaded = 0xFF;
         rec->shadow &= ~0x1;
-        rec->anim.unk_19 = D_800C9564.unk_8[3];
+        rec->anim.unk_19 = guardianModel.files[3];
         rec->anim.flags = 0;
         Btl_AnimateObj( 11, ctx );
         Btl_ResetView( &rec->view );
@@ -1247,7 +1247,7 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 5:
         unit->handler = 18;
         unit->step = 0;
-        D_800D2878 = gameSettings.battleView;
+        savedBattleView = gameSettings.battleView;
         gameSettings.battleView = MVS_MOTION;
         break;
     }
@@ -1255,7 +1255,7 @@ s32 func_80084A88( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80084DD4
+Btl_PartyGuardian
 
 Runs the command through func_8008FDC0 each time record 11 moves to a new frame (or has bit 0x1
 of unk_A38.unk_C); once done: Btl_SetObjFlags, the textures of records 0..2, a fade
@@ -1263,9 +1263,9 @@ of unk_A38.unk_C); once done: Btl_SetObjFlags, the textures of records 0..2, a f
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    UnkTexPos_80084DD4  pos = { 0x340, 0, 0, 0x1E8, { 0, 1, 2, 3 } };
+    btlModelTex_t  pos = { 0x340, 0, 0, 0x1E8, { 0, 1, 2, 3 } };
     btlObj_t            *rec;
     s32                 done;
     s32                 i;
@@ -1274,12 +1274,12 @@ s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     rec = &btlObjs[11];
     if ( unit->step < 100 ) {
         if ( unit->step == 0 ) {
-            D_800D2AA8 = 0;
+            guardianFrame = 0;
             done = func_8008FDC0( ctx, unit, rec );
-        } else if ( rec->anim.frame == D_800D2AA8 && !( rec->anim.flags & 0x1 ) ) {
+        } else if ( rec->anim.frame == guardianFrame && !( rec->anim.flags & 0x1 ) ) {
             done = 0;
         } else {
-            D_800D2AA8 = rec->anim.frame;
+            guardianFrame = rec->anim.frame;
             done = func_8008FDC0( ctx, unit, rec );
         }
         if ( done ) {
@@ -1303,20 +1303,20 @@ s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 102:
         unit->step++;
         for ( i = 0; i < 3; i++ ) {
-            Btl_SetMeshTexture( &btlObjs[i].mesh, pos.unk_0, pos.unk_2, pos.unk_4, pos.unk_6, 0 );
-            pos.unk_6++;
-            pos.unk_0 += 0x40;
+            Btl_SetMeshTexture( &btlObjs[i].mesh, pos.tx, pos.ty, pos.cx, pos.cy, 0 );
+            pos.cy++;
+            pos.tx += 0x40;
             add = D_800C9570[i];
-            pos.unk_8[0] += add;
-            pos.unk_8[1] += add;
-            pos.unk_8[2] += add;
-            pos.unk_8[3] += add;
+            pos.files[0] += add;
+            pos.files[1] += add;
+            pos.files[2] += add;
+            pos.files[3] += add;
         }
         Btl_SetPartyObjFlags( 1, ctx );
         ctx->cam.handler[CAM_EYE] = CAMH_HOME;
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
-        gameSettings.battleView = D_800D2878;
-        D_800D2878 = -1;
+        gameSettings.battleView = savedBattleView;
+        savedBattleView = -1;
         break;
     case 103:
         if ( !Btl_IsCameraMoving( ctx ) ) {
@@ -1353,13 +1353,13 @@ s32 func_80084DD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80085138
+Btl_PartyProtect
 
 Moves unit to the party unit hitBySlot in 2 frames, then takes over its hitByGroup, hitBySlot
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80085138( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyProtect( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlUnit_t *target;
 
@@ -1383,14 +1383,14 @@ s32 func_80085138( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_80085238
+Btl_PartyGoHome
 
 Once the frame counter btlEffectsLeft has run out: Btl_ResetPartyPose, restarts unit->unk_194 from
 unit->unk_158 and starts the next step
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
-s32 func_80085238( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_PartyGoHome( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( btlEffectsLeft <= 0 ) {
         Btl_ResetPartyPose( ctx, ctx->slot );

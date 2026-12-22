@@ -1674,7 +1674,7 @@ void func_800995D8(void) {
 func_800995E0
 
 Starts the unit's turn (Btl_ClearCmds) and, without state bits 3, 8, 4 or 22, picks its
-command by its unk_0: func_8009A6B4, func_8009BA8C (8ACEC) or func_8009D6A0 (8B14C). R36: an
+command by its unk_0: func_8009A6B4, func_8009BA8C (8ACEC) or Btl_CeciliaAutoTurn (8B14C). R36: an
 implicit-int definition that falls off its end, as retail does: it keeps $v0 live at the exits
 (the early-out branch leaves its delay slot empty), so it is written s32 with no return value
 ================
@@ -1694,7 +1694,7 @@ s32 func_800995E0( btlCtx_t *ctx, btlUnit_t *unit )
         func_8009BA8C( ctx, unit );
         break;
     case 2:
-        func_8009D6A0( ctx, unit );
+        Btl_CeciliaAutoTurn( ctx, unit );
         break;
     }
 }
@@ -1705,7 +1705,7 @@ func_800996D8
 
 Picks the command of a unit without its own picker (Btl_AutoCmd, 5BA18): none with state bit
 3 or 8; with bit 4, or bit 22 and no command yet, an attack on the unit Btl_PickUnitByHp picks;
-else by the unit's unk_0: func_8009A784, func_8009BBFC (8ACEC) or func_8009D6CC (8B14C).
+else by the unit's unk_0: func_8009A784, func_8009BBFC (8ACEC) or Btl_CeciliaAutoCmd (8B14C).
 R36: an implicit-int definition that falls off its end, as retail does: Btl_AutoCmd returns
 what is left in $v0
 ================
@@ -1738,7 +1738,7 @@ s32 func_800996D8( btlCtx_t *ctx, btlUnit_t *unit )
         func_8009BBFC( ctx, unit );
         break;
     case 2:
-        func_8009D6CC( ctx, unit );
+        Btl_CeciliaAutoCmd( ctx, unit );
         break;
     }
 }
@@ -2261,7 +2261,7 @@ func_8009A8E8
 
 When the party's unit 1 is down to D_800CA628[kind] percent of its unk_10, the list has none
 of entries 0..2 and unit 2 can pay for spell 5: has the unit at arg2, arg3 cast it (as
-func_8009BE4C, 8B14C)
+Btl_AutoDefendMember, 8B14C)
 ================
 */
 s32 func_8009A8E8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )

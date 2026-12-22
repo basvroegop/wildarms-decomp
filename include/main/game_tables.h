@@ -120,8 +120,8 @@ typedef struct {
     u8  bullets;                // the ammo: 8, 8, 5, 5, 5, 8, 3; +1 per level, refilled into
                                 // armSlot_t.bullets (Game_GetArmBullets, 1EEF4)
     u16 attack;                 // with armAttackUps per level (Game_GetArmAttack)
-    u16 unk_4_0 : 2;            // flags 0x1, 0x2 (func_8009D840)
-    u16 unk_4_2 : 5;            // a 5-bit value (func_8009D888; 858BC tests it against a mask)
+    u16 unk_4_0 : 2;            // flags 0x1, 0x2 (Game_IsArmUsable)
+    u16 unk_4_2 : 5;            // a 5-bit value (Game_GetArmTarget; 858BC tests it against a mask)
     u16 unk_4_7 : 1;
     u8  element;                // ELEM_* (Btl_CalcDamage, 858BC)
     u8  unk_6[0x2];
@@ -241,7 +241,7 @@ typedef struct {
 // slot less ITEM_FIRST_RUNE, Btl_GetRuneIndex; used by 858BC, 8B14C, 8CCB8, 712B4;
 // Btl_GetGuardianDef returns one). The element follows the rune: "Earth Rune" ELEM_EARTH,
 // "Water Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder Rune"
-// ELEM_THUNDER. Retail reads every byte from +4 on as its own u8 (func_80084A88, Btl_SummonGuardian,
+// ELEM_THUNDER. Retail reads every byte from +4 on as its own u8 (Btl_PartySummon, Btl_SummonGuardian,
 // Btl_GuardianSetState). Type and member names invented (R7)
 typedef struct {
     u16 power;                  /* an amount (Btl_GuardianCastleRune, Btl_GuardianLifeRune) */
@@ -376,7 +376,7 @@ extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's
 extern char             *D_8001D7F8[];      // texts, the first character skipped
                                             // (func_8007D660)
 extern UnkEntry_8001C8D8 *D_8001D930[RUNE_COUNT]; // by summonPlace, the Guardian summoned
-                                            // (func_80084A88)
+                                            // (Btl_PartySummon)
 extern guardianDef_t    guardianDefs[];     // by rune index
 extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,
                                             // 0x801B0000 (func_80025130, 55710)

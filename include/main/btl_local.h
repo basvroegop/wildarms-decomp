@@ -326,13 +326,14 @@ typedef struct {
     btlUnit_t               *unit;      /* the unit the effect belongs to */
 } btlEffect_t;
 
-// one ray of a burst (used by 74684's func_80086620 and cdef07's func_8017CD74)
+// one ray of a burst (used by 74684's Btl_StepBeatenRays and cdef07's func_8017CD74; invented
+// names, R7): drawn from outer - length to outer, grey at the outer end
 typedef struct {
-    s16 unk_0;                  /* inner end; the ray is drawn from unk_0 to unk_2 */
-    s16 unk_2;                  /* outer end, shrinks by 24 a frame */
-    s16 unk_4;                  /* angle, turns by 16 a frame */
-    s16 unk_6;                  /* frames before the ray starts */
-} UnkRay_80086620;
+    s16 length;                 /* the ray's length (100..149) */
+    s16 outer;                  /* its outer end, shrinks by 24 a frame */
+    s16 angle;                  /* its angle, turns by 16 a frame (cdef07: 32) */
+    s16 delay;                  /* frames before the ray starts */
+} btlRay_t;
 
 /* ===== Units and groups ===== */
 
@@ -401,7 +402,7 @@ struct btlUnit_t {
     s16                     hits;           /* hits taken and not yet counted: a factor of
                                                Btl_CalcDamage, which clears it */
     s32                     hitAmount;      /* the hit's amount before Btl_CalcDamage (a skill's
-                                               power), then its damage (func_80085138) */
+                                               power), then its damage (Btl_PartyProtect) */
     VECTOR                  home;           /* Btl_SetMovePos starts move from it */
     VECTOR                  offset;         /* added by Btl_GetUnitPos and Btl_GetUnitAimPos;
                                                Btl_CamAtUnitMid aims at move.pos plus it */
@@ -411,10 +412,10 @@ struct btlUnit_t {
     u8                      unk_18C;        /* 62670 passes unk_18C - 1 to Btl_PlayAnim */
     u8                      step;           /* step of the unit's handler (712B4, 74684) */
     u16                     handler;        /* func_80081074 (6C9EC) runs entry handler of
-                                               D_800C957C or D_800C95D4; lhu everywhere */
+                                               partyHandlers or monsterHandlers; lhu everywhere */
     s32                     (*stepFn)( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
                                             /* the step handler: Btl_InitParty (55710) sets
-                                               74684's func_800852A4 */
+                                               74684's Btl_RunPartyHandler */
     btlMove_t               move;           /* where the unit is (Btl_RunState puts its view
                                                there each frame) */
     s16                     objId;          /* its btlObjs record */
@@ -740,14 +741,14 @@ typedef struct {
     u8      *unk_10;            /* file + 8 */
     s16     frame;              /* the frame (62670, 712B4, 7D52C, 7762C) */
     u8      partCount;          /* parts from 5 on that are copied to ctx->partMatrices */
-    u8      next;               /* the animation to load (5BA18); func_800820D4 waits for 4 */
+    u8      next;               /* the animation to load (5BA18); Btl_PartyIdle waits for 4 */
     u8      loaded;             /* the one loaded; 0xFF none (5BA18), Btl_AnimateObj loads next
                                    when they differ */
     u8      unk_19;
 } btlObjAnim_t;
 
 // a screen position two ways (invented type name, R7): RotTransPers stores both halves at once
-// into the word (Btl_DrawObjs, 6491C); 74684's func_80086620 reads x and y
+// into the word (Btl_DrawObjs, 6491C); 74684's Btl_StepBeatenRays reads x and y
 typedef union {
     DVECTOR xy;
     long    sxy;
@@ -776,7 +777,7 @@ typedef struct {
     s16 depth;                  /* RotTransPers's result (Btl_DrawObjs); 0 off screen */
     u8  unk_5A[0x2];
     btlMesh_t mesh;             /* set up by Btl_SetMeshTexture (712B4) */
-    u_long  *normals;           /* a second kind-6 file of the model (func_80084A88) */
+    u_long  *normals;           /* a second kind-6 file of the model (Btl_PartySummon) */
     btlMesh_t shadowMesh;       /* a second set of cursors: Btl_DrawShadow walks it */
     btlObjPart_t parts[32];     /* the parts of its model (func_80075F38, Btl_ComposePart) */
     btlObjAnim_t anim;          /* its animation (Btl_AnimateObj, func_80075D00) */
@@ -981,7 +982,7 @@ void func_8017C654( btlCtx_t *ctx, btlUnit_t *target );
 void func_8017C65C( btlCtx_t *ctx, btlUnit_t *target );
 
 
-// the hits func_8008225C (712B4) runs on a target
+// the hits Btl_PartyAim (712B4) runs on a target
 void func_8017C0B4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 

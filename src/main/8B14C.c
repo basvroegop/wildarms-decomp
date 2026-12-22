@@ -6,10 +6,10 @@
 
 /*
 ================
-func_8009BD6C
+Btl_CeciliaCast
 ================
 */
-s32 func_8009BD6C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
+s32 Btl_CeciliaCast( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 id )
 {
     s32 ret = 0;
@@ -34,18 +34,18 @@ s32 func_8009BD6C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
 
 /*
 ================
-func_8009BE4C
+Btl_AutoDefendMember
 ================
 */
-s32 func_8009BE4C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_AutoDefendMember( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s32 kind = unit->chr->autoBattle - 1;
     btlUnit_t *target = Btl_GetCharUnit( arg3 );
 
-    if ( target == NULL || D_800CA658[kind] == 0 ) {
+    if ( target == NULL || ceciliaDefendPcts[kind] == 0 ) {
         return 0;
     }
-    if ( target->maxHp * D_800CA658[kind] / 100 < target->hp ) {
+    if ( target->maxHp * ceciliaDefendPcts[kind] / 100 < target->hp ) {
         return 0;
     }
     if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
@@ -61,18 +61,18 @@ s32 func_8009BE4C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
 /*
 ================
-func_8009BF70
+Btl_CeciliaAutoDefend
 ================
 */
-s32 func_8009BF70( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s32 kind = unit->chr->autoBattle - 1;
     btlUnit_t *target = Btl_GetCharUnit( 2 );
 
-    if ( target == NULL || D_800CA658[kind] == 0 ) {
+    if ( target == NULL || ceciliaDefendPcts[kind] == 0 ) {
         return 0;
     }
-    if ( target->maxHp * D_800CA658[kind] / 100 < target->hp ) {
+    if ( target->maxHp * ceciliaDefendPcts[kind] / 100 < target->hp ) {
         return 0;
     }
     if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
@@ -88,10 +88,10 @@ s32 func_8009BF70( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
 /*
 ================
-func_8009C0A0
+Btl_CeciliaAutoRecover
 ================
 */
-s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s32 lowCount = 0;
     s32 ret = 0;
@@ -105,7 +105,7 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     kind = unit->chr->autoBattle - 1;
 
     for ( i = 0; i < 3; i++ ) {
-        id = D_800D28D0[i];
+        id = ceciliaHealOrder[i];
         if ( !func_8003050C( id ) ) {
             continue;
         }
@@ -124,7 +124,7 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 ret = 2;
             }
         }
-        if ( kind != 4 && ret == 0 && func_8009BD6C( ctx, unit, arg2, arg3, 4, id, 4 ) ) {
+        if ( kind != 4 && ret == 0 && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, id, 4 ) ) {
             ret = 3;
         }
         if ( kind != 4 && ret == 0 && func_80098F78( ctx, arg2, arg3, 4, id, 4 ) ) {
@@ -133,7 +133,7 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     }
 
     for ( i = 0; i < 3; i++ ) {
-        id = D_800D28D0[i];
+        id = ceciliaHealOrder[i];
         if ( !func_8003050C( id ) ) {
             continue;
         }
@@ -141,13 +141,13 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( target == NULL ) {
             continue;
         }
-        pct = D_800CA664[kind][id];
+        pct = ceciliaHealPcts[kind][id];
         if ( pct == 0 || target->hp == 0 || target->maxHp * pct / 100 < target->hp ) {
             continue;
         }
         if ( Btl_TestBit( target->stateBits, UST_DISEASE ) ) {
             ret = func_80099430( ctx, unit, arg2, id, arg3, kind, ret );
-            if ( ret == 0 && func_8009BD6C( ctx, unit, arg2, arg3, 4, id, 0x27 ) ) {
+            if ( ret == 0 && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, id, 0x27 ) ) {
                 ret = 3;
             }
             if ( ret == 0 && func_80098F78( ctx, arg2, arg3, 4, id, 7 ) ) {
@@ -157,11 +157,11 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             ret = func_8009953C( ctx, unit, arg2, id, arg3, kind, ret );
             if ( lowCount >= 2 && func_80098F48( unit, gameState.unk_414[arg2].unk_0, 1 ) ) {
                 ret = func_800992A8( ctx, target, arg2, id, arg3, kind, ret );
-                if ( kind != 4 && ret == 0 && func_8009BD6C( ctx, unit, arg2, arg3, 4, id, 5 ) ) {
+                if ( kind != 4 && ret == 0 && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, id, 5 ) ) {
                     ret = 3;
                 }
             } else {
-                if ( kind != 4 && ret == 0 && func_8009BD6C( ctx, unit, arg2, arg3, 4, id, 5 ) ) {
+                if ( kind != 4 && ret == 0 && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, id, 5 ) ) {
                     ret = 3;
                 }
                 ret = func_800992A8( ctx, target, arg2, id, arg3, kind, ret );
@@ -184,10 +184,10 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
 /*
 ================
-func_8009C564
+Btl_CeciliaPickSpell
 ================
 */
-s32 func_8009C564( btlCtx_t *ctx, s32 arg1 )
+s32 Btl_CeciliaPickSpell( btlCtx_t *ctx, s32 arg1 )
 {
     s16 group;
     s16 slot;
@@ -216,12 +216,12 @@ s32 func_8009C564( btlCtx_t *ctx, s32 arg1 )
 
 /*
 ================
-func_8009C654
+Btl_CeciliaAllOut
 
-Handler 1 of func_8009D6CC
+Handler 1 of Btl_CeciliaAutoCmd
 ================
 */
-s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -253,19 +253,19 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
     if ( item < 0 ) {
         if ( Btl_CountMonsters() == 1 ) {
-            spell = func_8009C564( ctx, 4 );
+            spell = Btl_CeciliaPickSpell( ctx, 4 );
             if ( spell < 0 ) {
-                spell = func_8009C564( ctx, 1 );
+                spell = Btl_CeciliaPickSpell( ctx, 1 );
                 if ( spell < 0 ) {
-                    spell = func_8009C564( ctx, 2 );
+                    spell = Btl_CeciliaPickSpell( ctx, 2 );
                 }
             }
         } else {
             if ( ctx->groups.count >= 2 ) {
-                spell = func_8009C564( ctx, 2 );
+                spell = Btl_CeciliaPickSpell( ctx, 2 );
             }
             if ( spell < 0 ) {
-                spell = func_8009C564( ctx, 1 );
+                spell = Btl_CeciliaPickSpell( ctx, 1 );
             }
         }
     }
@@ -349,12 +349,12 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 // preheader (so EU's outer loop differs; a separate count local is worse in US and EU)
 /*
 ================
-func_8009CA04
+Btl_CeciliaBalanced
 
-Handler 2 of func_8009D6CC
+Handler 2 of Btl_CeciliaAutoCmd
 ================
 */
-s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -386,7 +386,7 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
     if ( item < 0 ) {
         for ( j = 0; j < 3; j++ ) {
-            idx = func_80098BBC( D_800CA684[j] );
+            idx = func_80098BBC( ceciliaBalancedKinds[j] );
             for ( i = 0; i < idx; i++ ) {
                 spell = D_8010E6C0[i];
                 if ( Btl_PickWeakUnit( ctx, &group, &slot, spellDefs[spell].mask )
@@ -452,37 +452,37 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     return ret;
 }
 #else
-INCLUDE_ASM("asm/main/nonmatchings/8B14C", func_8009CA04);
+INCLUDE_ASM("asm/main/nonmatchings/8B14C", Btl_CeciliaBalanced);
 #endif
 
 /*
 ================
-func_8009CDD0
+Btl_CeciliaDefense
 
-Handler 3 of func_8009D6CC
+Handler 3 of Btl_CeciliaAutoCmd
 ================
 */
-s32 func_8009CDD0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
 
     if ( !Btl_PickUnitByLevel( ctx, &group, &slot, unit->chr->level + 5 ) ) {
-        func_8009CA04( ctx, unit, arg2, arg3, 1 );
+        Btl_CeciliaBalanced( ctx, unit, arg2, arg3, 1 );
         return 1;
     }
-    func_8009C654( ctx, unit, arg2, arg3, 1 );
+    Btl_CeciliaAllOut( ctx, unit, arg2, arg3, 1 );
     return 1;
 }
 
 /*
 ================
-func_8009CE78
+Btl_CeciliaSurvival
 
-Handler 4 of func_8009D6CC: tries six options in random order
+Handler 4 of Btl_CeciliaAutoCmd: tries six options in random order
 ================
 */
-s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     u8 tried[6];
     s16 group;
@@ -527,23 +527,23 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                     if ( target != NULL && Btl_GetStateValue( target, 0xC ) > 0 ) {
                         found |= 1;
                     }
-                    if ( !found && func_8009BD6C( ctx, unit, arg2, arg3, 4, -1, 0x20 ) ) {
+                    if ( !found && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, -1, 0x20 ) ) {
                         return 1;
                     }
                 }
                 target = Btl_GetCharUnit( 0 );
                 if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, 0xC ) <= 0
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 0 ) ) {
+                     && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, 0, 0 ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 2 );
                 if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, 0xC ) <= 0
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 2, 0 ) ) {
+                     && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, 2, 0 ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 1 );
                 if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, 0xC ) <= 0
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 0 ) ) {
+                     && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, 1, 0 ) ) {
                     return 1;
                 }
                 break;
@@ -554,12 +554,12 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 }
                 target = Btl_GetCharUnit( 0 );
                 if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 9 ) ) {
+                     && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, 0, 9 ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 1 );
                 if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 9 ) ) {
+                     && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, 1, 9 ) ) {
                     return 1;
                 }
                 break;
@@ -570,26 +570,26 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 }
                 target = Btl_GetCharUnit( 0 );
                 if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 0xA ) ) {
+                     && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, 0, 0xA ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 1 );
                 if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 0xA ) ) {
+                     && Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, 1, 0xA ) ) {
                     return 1;
                 }
                 break;
 
             case 3:
                 if ( Btl_PickOpenUnit( ctx, &group, &slot, 8 ) && ctx->groups.group[group].count >= 2
-                     && func_8009BD6C( ctx, unit, arg2, arg3, group, slot, 0x13 ) ) {
+                     && Btl_CeciliaCast( ctx, unit, arg2, arg3, group, slot, 0x13 ) ) {
                     return 1;
                 }
                 break;
 
             case 4:
                 if ( Btl_PickOpenUnit( ctx, &group, &slot, 4 ) && ctx->groups.group[group].count == 1
-                     && func_8009BD6C( ctx, unit, arg2, arg3, group, slot, 0x1B ) ) {
+                     && Btl_CeciliaCast( ctx, unit, arg2, arg3, group, slot, 0x1B ) ) {
                     return 1;
                 }
                 break;
@@ -613,7 +613,7 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                          && target->stateValues[UST_HYPER] >= 100 ) {
                         continue;
                     }
-                    if ( func_8009BD6C( ctx, unit, arg2, arg3, 4, j, 0x22 ) ) {
+                    if ( Btl_CeciliaCast( ctx, unit, arg2, arg3, 4, j, 0x22 ) ) {
                         return 1;
                     }
                 }
@@ -623,7 +623,7 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     }
 
     if ( Btl_PickUnitByHp( ctx, &group, &slot, 0 )->def->level >= unit->chr->level + 5 ) {
-        func_8009CA04( ctx, unit, arg2, arg3, 1 );
+        Btl_CeciliaBalanced( ctx, unit, arg2, arg3, 1 );
     } else {
         if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             Btl_PickUnitByHp( ctx, &group, &slot, 0 );
@@ -635,12 +635,12 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
 /*
 ================
-func_8009D60C
+Btl_CeciliaReserve
 
-Handler 5 of func_8009D6CC
+Handler 5 of Btl_CeciliaAutoCmd
 ================
 */
-s32 func_8009D60C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -654,20 +654,20 @@ s32 func_8009D60C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
 /*
 ================
-func_8009D6A0
+Btl_CeciliaAutoTurn
 ================
 */
-void func_8009D6A0( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_CeciliaAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_8009BF70( ctx, unit, 2, 0, 1 );
+    Btl_CeciliaAutoDefend( ctx, unit, 2, 0, 1 );
 }
 
 /*
 ================
-func_8009D6CC
+Btl_CeciliaAutoCmd
 ================
 */
-void func_8009D6CC( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_CeciliaAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
 {
     s32 kind;
     s32 var2;
@@ -679,24 +679,24 @@ void func_8009D6CC( btlCtx_t *ctx, btlUnit_t *unit )
     var2 = 2;
     var3 = 0;
     kind = unit->chr->autoBattle - 1;
-    if ( func_8009C0A0( ctx, unit, var2, var3, 1 ) ) {
+    if ( Btl_CeciliaAutoRecover( ctx, unit, var2, var3, 1 ) ) {
         return;
     }
     switch ( kind ) {
     case 0:
-        func_8009C654( ctx, unit, var2, var3, 1 );
+        Btl_CeciliaAllOut( ctx, unit, var2, var3, 1 );
         break;
     case 1:
-        func_8009CA04( ctx, unit, var2, var3, 1 );
+        Btl_CeciliaBalanced( ctx, unit, var2, var3, 1 );
         break;
     case 2:
-        func_8009CDD0( ctx, unit, var2, var3, 1 );
+        Btl_CeciliaDefense( ctx, unit, var2, var3, 1 );
         break;
     case 3:
-        func_8009CE78( ctx, unit, var2, var3, 1 );
+        Btl_CeciliaSurvival( ctx, unit, var2, var3, 1 );
         break;
     case 4:
-        func_8009D60C( ctx, unit, var2, var3, 1 );
+        Btl_CeciliaReserve( ctx, unit, var2, var3, 1 );
         break;
     }
 }
@@ -713,10 +713,10 @@ armDef_t *Btl_GetArmDef( s32 id )
 
 /*
 ================
-func_8009D840
+Game_IsArmUsable
 ================
 */
-s32 func_8009D840( s32 id )
+s32 Game_IsArmUsable( s32 id )
 {
     u16 flags = Btl_GetArmDef( id )->unk_4_0;
 
@@ -725,10 +725,10 @@ s32 func_8009D840( s32 id )
 
 /*
 ================
-func_8009D888
+Game_GetArmTarget
 ================
 */
-s32 func_8009D888( s32 id )
+s32 Game_GetArmTarget( s32 id )
 {
     return Btl_GetArmDef( id )->unk_4_2;
 }

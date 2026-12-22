@@ -16,8 +16,8 @@ extern u8       D_800D2A70[3];      // .sbss (asm still): per party id, a sound 
 extern s32      expShare;           // .sbss (asm still): each party member's experience
 extern s32      levelsGained;       // .sbss (asm still): levels gained (Game_AddExp)
 
-extern UnkTexPos_80084DD4 D_800C8FC4;   // .data (asm still): the first record's texture positions
-extern UnkTexPos_80084DD4 D_800DCA88;   // .bss (asm still): the next record's (Btl_StateLoadParty)
+extern btlModelTex_t D_800C8FC4;   // .data (asm still): the first record's texture positions
+extern btlModelTex_t D_800DCA88;   // .bss (asm still): the next record's (Btl_StateLoadParty)
 
 // read only by this unit's C so far (owners open)
 extern s32  D_800D2CCC;
