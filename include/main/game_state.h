@@ -514,7 +514,7 @@ typedef struct {
     u8                  unk_1E[0x2];
 } fldLeaderMove_t;
 
-// one of the eight 0xC-byte records at fldPlayer_t.mode.chars (stepped by btl_main's
+// one of the eight 0xC-byte records at fldPlayer_t.mode.chars (stepped by sys_meter's
 // Fld_DrawModeChars; invented names, R7)
 typedef struct {
     char    text[2];        // a one-character text: the character and its NUL (Fld_InitModeChar
@@ -556,7 +556,7 @@ typedef struct {
 } fldKnock_t;
 
 // the record at fldPlayer_t.mode (invented names, R7): the mode and the eight one-character records
-// it runs. fld_player's Fld_SetMode and btl_main's Fld_DrawModeChars keep a pointer to +0x7E and
+// it runs. fld_player's Fld_SetMode and sys_meter's Fld_DrawModeChars keep a pointer to +0x7E and
 // reach both from it. menu_main and fld_encounter test drop and this state together for 0, which
 // GCC merges into one word compare
 typedef struct {
@@ -573,7 +573,7 @@ typedef struct {
 } fldAct_t;
 
 // The 0x150-byte player record fldPlayer, the target of gameState.player (Fld_Init points it there;
-// it ends at btl_main's meterPrims; invented names, R7): the party leader's state on the field
+// it ends at sys_meter's meterPrims; invented names, R7): the party leader's state on the field
 // besides its place (gameState.leader). Menu_IsPlayerFree and Menu_RunMainMenu test lift to act
 typedef struct {
     s16                 dir;        // direction, 0..23 (Fld_StepFall)

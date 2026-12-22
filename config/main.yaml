@@ -161,7 +161,10 @@ segments:
       - [0x53710, c, sys_print]
       - [0x53D38, c, sys_lz]
       - [0x546B4, c, fld_encounter]
-      - [0x55710, c, btl_main]
+      # btl_main (55710.c) was one unit until lane 137; the cuts are group boundaries (section 11)
+      - [0x55710, c, sys_meter]
+      - [0x561A8, c, btl_main]
+      - [0x5B42C, c, btl_util]
       # btl_turn (5BA18.c) was one unit until lane 137; the cuts are group boundaries (section 11)
       - [0x5BA18, c, btl_model]
       - [0x5D58C, c, btl_turn]
@@ -463,7 +466,8 @@ segments:
       - [0xB7DE8, .data, menu_status]
       - [0xB7EC8, .data, menu_optionpage]
       - [0xB7EF4, .data, menu_tools]
-      - [0xB7F0C, .data, btl_main]
+      - [0xB7F0C, .data, sys_meter]
+      - [0xB7F5C, .data, btl_main]
       - [0xB81E4, data, btl_model]
       - [0xB81F8, data, btl_turn]
       - [0xB8378, data, btl_status]
@@ -528,7 +532,8 @@ segments:
       - [0xC1B08, .sdata, snd_driver]
       - [0xC1B18, .sdata, sys_print]
       - [0xC1B1C, .sdata, sys_lz]
-      - [0xC1B20, .sdata, btl_main]
+      - [0xC1B20, .sdata, sys_meter]
+      - [0xC1B28, .sdata, btl_main]
       # btl_main's .sdata ends on "BGD00" (0x112 bytes); retail starts btl_status's .sdata 4-aligned,
       # which the SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
       - [0xC1C34, sdata, btl_status]

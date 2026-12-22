@@ -188,7 +188,7 @@ void func_8017C690( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5 )
 ================
 Btl_PlaceMove
 
-Sets a move's pos between its from and its to, by the frames left: what Btl_StepMove (btl_main)
+Sets a move's pos between its from and its to, by the frames left: what Btl_StepMove (btl_util)
 does, without counting the frame
 ================
 */

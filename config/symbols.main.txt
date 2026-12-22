@@ -1091,8 +1091,9 @@ aimPitch = 0x800D2888; // size:0x4
 bazookaFrames = 0x800D288C; // size:0x8
 sonicBusterFrames = 0x800D2894; // size:0x8
 
-// btl_main .data
+// sys_meter .data
 meterBars = 0x800C8B2C; // size:0x50
+// btl_main .data
 btlCentreInit = 0x800C8B7C; // size:0x10
 btlShadowInit = 0x800C8B8C; // size:0x20
 btlColorMatrixInit = 0x800C8BAC; // size:0x20
@@ -1106,8 +1107,9 @@ fieldImageArea2 = 0x800C8DD4; // size:0xC
 partyImageArea = 0x800C8DE0; // size:0xC
 encounterImageArea = 0x800C8DEC; // size:0xC
 overlayImageArea = 0x800C8DF8; // size:0xC
-// btl_main .sdata
+// sys_meter .sdata
 viewTurnSteps = 0x800D2744; // size:0x4
+// btl_main .sdata
 btlTmdColorInit = 0x800D2748; // size:0x4
 btlColorGT3Init = 0x800D274C; // size:0x4
 btlColorG3Init = 0x800D2750; // size:0x4
@@ -1597,8 +1599,8 @@ stripSpeeds = 0x80104CC0;
 stripOffsets = 0x80106460;
 // @@GLOBALS112
 
-// btl_main, btl_anim, btl_draw, btl_camera, btl_shot (lane 121): the debug meter, the battle's reads and images, the numbers,
-// the message and status boxes, the model script, the camera shots
+// sys_meter, btl_main, btl_anim, btl_draw, btl_camera, btl_shot (lane 121): the debug meter, the battle's
+// reads and images, the numbers, the message and status boxes, the model script, the camera shots
 imageAreas = 0x800DCA28;
 fieldClutAnim = 0x800D2A28;
 readState = 0x800D2A2C;
@@ -1710,7 +1712,7 @@ equipListWinHandlers = 0x800C89F0;
 equipWinPanels = 0x800DC938;
 equipListWinPanels = 0x800DC968;
 // menu_status (lane 123): the Status, Auto Battle and Options windows of the main menu, the
-// level cap (sys_main, game_item) and the debug flags (sys_main, btl_main)
+// level cap (sys_main, game_item) and the debug flags (sys_main, sys_meter, btl_main)
 statusWinRects = 0x800C8A08;
 statusSprtX = 0x800C8A28;
 statusSprtY = 0x800C8A3C;
@@ -2328,7 +2330,7 @@ Fld_InitAnim = 0x8002B6B4; // type:func
 Fld_FindVehicle = 0x8003A7D8; // type:func
 Fld_PlaceVehicle = 0x8003A850; // type:func
 
-// Battle moves (btlMove_t, btl_local.h): btl_main, btl_model, btl_uppereffect
+// Battle moves (btlMove_t, btl_local.h): btl_util, btl_model, btl_target, btl_uppereffect
 Btl_StepMove = 0x8006C250; // type:func
 Btl_EaseMove = 0x8006C37C; // type:func
 Btl_RunMove = 0x8006C4BC; // type:func
@@ -3384,9 +3386,10 @@ Fld_StepCurse = 0x80035150; // type:func
 Fld_StartStrips = 0x800351B0; // type:func
 Fld_StepStrips = 0x80035238; // type:func
 Fld_PlayerFrame = 0x80038778; // type:func
-// btl_main, btl_anim, btl_draw, btl_camera, btl_shot (lane 121): the debug meter and keys, the GTE block drawers (ORIGINAL-ASM),
-// the battle's files, set-up and frame, the message and status boxes, the numbers; the model
-// script's part poses; the camera shots (Btl_PickCamShot's kinds), their follow-ups and starters
+// sys_meter, btl_main, btl_util, btl_anim, btl_draw, btl_camera, btl_shot (lane 121): the debug meter and
+// keys, the GTE block drawers (ORIGINAL-ASM), the battle's files, set-up and frame, the message and status
+// boxes, the numbers; the model script's part poses; the camera shots (Btl_PickCamShot's kinds), their
+// follow-ups and starters
 Sys_InitMeter = 0x80066330; // type:func
 Sys_HoldMeterPeak = 0x800664B4; // type:func
 Sys_DrawMeter = 0x8006656C; // type:func
@@ -3598,7 +3601,7 @@ Menu_EquipListWinUpdate = 0x8005DEA8; // type:func
 Menu_EquipListWinDraw = 0x8005E17C; // type:func
 Menu_EquipListWindow = 0x8005EDE4; // type:func
 // menu_status (lane 123): the Status, Auto Battle and Options windows of the main menu, the
-// level cap (sys_main, game_item) and the debug flags (sys_main, btl_main)
+// level cap (sys_main, game_item) and the debug flags (sys_main, sys_meter, btl_main)
 Menu_StatusWinOpen = 0x8005EE40; // type:func
 Menu_StatusWinClose = 0x8005EE88; // type:func
 Menu_StatusWinUpdate = 0x8005EEB0; // type:func

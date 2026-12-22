@@ -1,17 +1,10 @@
-// btl_main.h -- what btl_main.c defines
+// btl_main.h -- what btl_main.c defines: the battle's frame, its files, set-up, boxes and numbers
 
 #ifndef MAIN_BTL_MAIN_H
 #define MAIN_BTL_MAIN_H
 
 #include "common.h"
 #include "main/btl_local.h"
-
-// one of the eight time bars of the debug meter (invented names, R7)
-typedef struct {
-    s16 first;                  /* first row */
-    s16 last;                   /* last row */
-    s16 color[3];
-} meterBar_t;
 
 // per btlObjs record, its number records in this frame (invented names, R7)
 typedef struct {
@@ -82,7 +75,6 @@ typedef struct {
 } btlFile_t;
 
 // .data
-extern meterBar_t       meterBars[8];       // the debug meter's bars (Sys_InitMeter)
 extern VECTOR           btlCentreInit;      // copied whole into ctx->centre (Btl_InitCtx)
 extern MATRIX           btlShadowInit;      // copied into ctx->shadowMatrix (identity)
 extern MATRIX           btlColorMatrixInit; // copied into ctx->light.colorHome (Btl_InitLight)
@@ -101,7 +93,6 @@ extern btlImageArea_t   encounterImageArea;
 extern btlImageArea_t   overlayImageArea;
 
 // .sdata
-extern s32      viewTurnSteps;      // the debug view's turn, frames left (Sys_DebugKeys)
 extern CVECTOR  btlTmdColorInit;    // the colours of ctx's tmdColor, colorGT3 and
                                     // colorG3 (Btl_InitCtx)
 extern CVECTOR  btlColorGT3Init;
@@ -177,34 +168,15 @@ extern s16      effectOverlay;
 extern s16      effectBin;
 extern s32      effectHostOverlay;  // the effect overlay Btl_LoadFile reads by name
                                     // (effectFileNames; Btl_LoadActionFiles; invented, R7)
-extern s16      meterHolds[2];      // .sbss common: frames meterPeaks[i] is held
-                                    // (Sys_HoldMeterPeak)
 extern s32      actingObjId;        // .sbss common: the objId of the unit whose command starts
                                     // (btl_state); no reader
 extern btlFile_t *btlFile;          // .sbss common: the battle file (btl_state sets it)
-extern s16      meterPeaks[2];      // .sbss common: peak levels (Sys_HoldMeterPeak)
 extern POLY_G4  btlBackdrops[2][2]; // .bss common: per buffer, set up by Btl_ResetRecords; [0] the
                                     // battle's backdrop (Btl_DrawField, btl_draw)
-extern POLY_F4  meterPrims[2][8];   // .bss common: the debug meter's bars, per buffer
-extern u8       meterTextPrims[2][0x50];    // .bss common: the debug meter's text primitives,
-                                            // per buffer
-extern u8       modeCharPrims[2][0x140];    // .bss common: Fld_DrawModeChars's text primitives,
-                                            // per buffer
 
 //
 // btl_main.c
 //
-
-// the debug meter and keys
-void Sys_InitMeter( void );
-void Sys_HoldMeterPeak( s32 value, s32 i, s32 div );
-void Sys_DrawMeter( u_long *ot, s32 buf );
-void Sys_ResetMeter( void );
-u32  Sys_DebugKeys( u32 pad );                  // returns pad, 0 once used
-void func_80066BB4( u_long *ot, s32 buf );      // empty; main passes ot[4] + 1 and the buffer
-
-// the player's mode characters
-void Fld_DrawModeChars( u_long **ot, s32 buf ); // draws into ot[4] (main()'s OTs, sys_main.h)
 
 // the model block drawers: handwritten GTE routines (ORIGINAL-ASM), each draws one block of a
 // model's records (the kind in the comment; the primitive from its tag length) into the OT; the
@@ -284,17 +256,5 @@ void Btl_DrawNums( btlCtx_t *ctx, u_long **ot, s32 buf );
 // the debug camera
 void Btl_PadCamera( s32 pad, btlCtx_t *ctx );   // moves the camera by the pad
 void *Btl_PrintCamera( u_long *ot, void *prim );    // returns the next free primitive
-
-// chances, moves and small helpers
-s32  Btl_Chance( s32 range, s32 chance );       // 1 when rand() % range < chance
-s32  Btl_PickWeighted( s32 *weights, s32 n, s32 total );
-s32  Btl_Vary( s32 value, s32 percent, s32 dir );
-s32  Btl_StepMove( btlMove_t *move );
-s32  Btl_EaseMove( btlMove_t *move );
-void Btl_RunMove( btlMove_t *move );
-void Btl_SwapShorts( s16 *a, s16 *b );
-s32  Btl_LowestBit( s32 flags, s32 n );
-void Btl_MulMovePos( btlMove_t *move, s32 scale );
-void Btl_DivMovePos( btlMove_t *move, s32 scale );
 
 #endif /* MAIN_BTL_MAIN_H */
