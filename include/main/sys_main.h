@@ -111,6 +111,8 @@ extern s16              mapChange;          // .sbss common: the state of Fld_St
 extern u8               mapChangeFlags;     // .sbss common: MAPCHGF_*
 extern u8               reloadMap;          // .sbss common; Fld_ReloadMap has work to do
                                             // (Fld_RequestReload; a battle clears it)
+extern u8               newGame;            // .sbss common: nonzero clears the flags and script
+                                            // variables when a map starts (Fld_StartMap)
 extern s32              saverIdle;          // .sbss common: frames without input, counted up to
                                             // saverDelay (fld_party's Sys_ResetSaver clears it
                                             // absolutely; invented name, R7)
@@ -136,7 +138,7 @@ extern s16              scaleX;             // .sbss common; main reaches it thr
                                             // (fld_player, fld_actorstate absolutely)
 extern s8               shakeOffsets[];     // .data: screen shake offsets
 extern s32              viewZoom;           // how much nearer the view is, near a place of the
-                                            // world map (fld_script)
+                                            // world map (fld_contact)
 extern VECTOR           flightScale;        // .data: the view's scale in flight (WORLDF_FLYING)
 extern s16              flightViews[][3];   // .data: per flightLevel the view's tilt, distance and
                                             // height, where flightView goes (fld_script's

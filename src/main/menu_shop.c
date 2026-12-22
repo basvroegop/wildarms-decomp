@@ -183,7 +183,7 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
             } else {
                 buyFits[slot] = BUYFIT_CANT_WEAR;
             }
-            // ch is read as the charEquip_t Menu_CalcBuyStats takes (see fld_script's
+            // ch is read as the charEquip_t Menu_CalcBuyStats takes (see game_item's
             // Game_CalcStats)
             Menu_CalcBuyStats( (charEquip_t *)ch, slot, shopListWin.cursor[0], part );
         }

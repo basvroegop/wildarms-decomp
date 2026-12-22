@@ -207,7 +207,7 @@ s32 Btl_ArmHitRocket( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n
 ================
 Game_UseArm
 
-Uses ARM menuState->skillId[0] from the menu (invented name, R7; the ARM counterpart of fld_script's
+Uses ARM menuState->skillId[0] from the menu (invented name, R7; the ARM counterpart of game_spell's
 Game_CastSpell, which nothing calls): runs its armFns handler on the character in party slot
 menuState->target, or on -1 when the ARM's target field has bit 3 (Game_GetArmTarget). The handler
 gets two of its six arguments
@@ -234,7 +234,7 @@ s32 Game_UseArm( void )
 ================
 Btl_FireArm
 
-Fires Rudy's ARM (invented name, R7; the ARM counterpart of fld_script's Btl_CastSpell): runs the
+Fires Rudy's ARM (invented name, R7; the ARM counterpart of game_spell's Btl_CastSpell): runs the
 armFns handler of the ARM id of party unit 0's command on its targets: the unit of slot, or with
 slot -1 the command's slot; slot -1 there means every unit of the group, and group -1 every unit
 of every group in use (target: the slot in effect). n is the number of shots (btl_spellcmd's armCmds
@@ -306,7 +306,7 @@ fastDrawDef_t *Btl_GetFastDrawDef( s32 id )
 Game_IsFastDrawUsable
 
 Flag 0x1 (RUNF_BATTLE set) or 0x2 of id's fastDrawDefs record (invented name, R7: the
-Fast Draw counterpart of fld_script's Game_IsSpellUsable; btl_unit picks one of the three)
+Fast Draw counterpart of game_spell's Game_IsSpellUsable; btl_unit picks one of the three)
 ================
 */
 s32 Game_IsFastDrawUsable( s32 id )
@@ -736,7 +736,7 @@ s32 Btl_FastDrawHitSlashRave( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
 Game_UseFastDraw
 
 Uses Fast Draw menuState->skillId[1] from the menu (invented name, R7; the counterpart of
-fld_script's Game_CastSpell, which nothing calls): runs its fastDrawFns handler on the character in
+game_spell's Game_CastSpell, which nothing calls): runs its fastDrawFns handler on the character in
 party slot menuState->target, or on -1 when its target field has bit 3 (Game_GetFastDrawTarget). The
 handler gets two of its five arguments
 ================
@@ -762,7 +762,7 @@ s32 Game_UseFastDraw( void )
 ================
 Btl_UseFastDraw
 
-Uses Jack's Fast Draw (invented name, R7; the counterpart of fld_script's Btl_CastSpell): runs the
+Uses Jack's Fast Draw (invented name, R7; the counterpart of game_spell's Btl_CastSpell): runs the
 fastDrawFns handler of the kind (low four bits) of party unit 1's command on its targets: the
 unit of the command's group and slot, every party member (slot -1 of GROUP_PARTY), every unit
 of the groups in use (group -1) or of the group (slot -1); then updates every unit
@@ -1733,7 +1733,7 @@ s32 Btl_SkillBustis( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_UseEnemySkill
 
-Uses the acting unit's enemy skill (invented name, R7; the counterpart of fld_script's
+Uses the acting unit's enemy skill (invented name, R7; the counterpart of game_spell's
 Btl_CastSpell): runs the enemySkillFns handler of its command's id on its targets: the unit of
 the command's group and slot, every party member in the fight with hp left (slot -1 of
 GROUP_PARTY), every unit of the groups in use (group -1) or of the group (slot -1); then updates

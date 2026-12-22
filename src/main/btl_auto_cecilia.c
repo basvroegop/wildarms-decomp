@@ -803,7 +803,7 @@ armDef_t *Btl_GetArmDef( s32 id )
 Game_IsArmUsable
 
 Flag 0x1 (RUNF_BATTLE set) or 0x2 of ARM id's armDefs record (invented name, R7: the ARM counterpart
-of btl_uppereffect's Game_IsFastDrawUsable and fld_script's Game_IsSpellUsable; btl_unit picks one
+of btl_uppereffect's Game_IsFastDrawUsable and game_spell's Game_IsSpellUsable; btl_unit picks one
 of the three by party slot)
 ================
 */

@@ -77,7 +77,7 @@ s32  Btl_GetMonstersSizeKind( btlCtx_t *ctx, s32 mean );
 s32  Btl_TryRun( btlCtx_t *ctx );
 void Btl_RollSurprise( btlCtx_t *ctx );
 void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf ); // the party's status window
-s32  Btl_ValueColour( s32 value, s32 max );                // Menu_ValueColour (fld_script)
+s32  Btl_ValueColour( s32 value, s32 max );                // Menu_ValueColour (menu_list)
 s32  Btl_BuildOrder( void );                             // implicit int: $v0 live at the exit
 s32  Btl_NextInOrder( btlCtx_t *ctx );
 void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd ); // its handler, by kind (CMD_*)
@@ -126,7 +126,7 @@ void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from
 void Btl_GetUnitPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->offset
 void Btl_LoadDefaultEffects( void );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads only the unit (arg0), nine callers
-// (fld_script, btl_camera, btl_unit) pass the unit alone and btl_state passes (unit, group); no one
+// (game_spell, btl_camera, btl_unit) pass the unit alone and btl_state passes (unit, group); no one
 // prototype fits
 btlObj_t *Btl_GetUnitObj();
 s32  Btl_GetUnitRadius( btlUnit_t *unit );      // radius << 8

@@ -180,9 +180,9 @@ typedef struct {
 
 
 // The menu state: the target of menuState (records mainMenuState for the main menu, battleMenuState
-// for the battle menus; used by fld_script, menu_main, menu_party .. menu_status, btl_unit,
-// btl_menu, btl_partywin, btl_memberwin, btl_auto, btl_uppereffect; type and member names invented,
-// R7)
+// for the battle menus; used by game_item, game_spell, menu_main, menu_party .. menu_status,
+// btl_unit, btl_menu, btl_partywin, btl_memberwin, btl_auto, btl_uppereffect; type and member names
+// invented, R7)
 typedef struct {
     s16     icon;       // the ring's selected icon, kept while its window is open (btl_menu)
     s16     slot;       // party slot, indexes gameState.party
@@ -244,7 +244,8 @@ typedef struct {
 // strength, defence and resistance from half of vitality and sorcery, parry from a tenth of
 // response)
 #define STAT_STRENGTH           0
-#define STAT_VITALITY           1       // a party unit's HP back a turn: 3 times it (fld_script)
+#define STAT_VITALITY           1       // a party unit's HP back a turn: 3 times it
+                                        // (game_item, game_spell)
 #define STAT_SORCERY            2       // times a spell's power (btl_unit)
 #define STAT_RESPONSE           3       // the turn order (Btl_BuildOrder)
 #define STAT_ATTACK             4       // twice it less the target's defence: the damage
@@ -256,7 +257,7 @@ typedef struct {
 
 // The 0x34-byte character records at gameState.chars, indexed by character id (0..2; type and
 // member names invented, R7). A party battle unit's chr (btl_local.h) points at its
-// character's: fld_script's Game_Equip passes its record to Btl_SyncCharUnit, which finds the unit
+// character's: game_item's Game_Equip passes its record to Btl_SyncCharUnit, which finds the unit
 // whose chr it is
 typedef struct {
     u8      tool;       // the selected tool: an index into tools (menu_tools's tool window)
@@ -266,7 +267,7 @@ typedef struct {
                         // (Btl_SetBit). 0x10 (UST_NULLIFY) locks the equipment and the Auto
                         // Battle plan (menu_equip, menu_status)
     s16     level;
-    s16     hp;         // HP and MP, now and at most: fld_script refills them a step at a time
+    s16     hp;         // HP and MP, now and at most: game_item refills them a step at a time
     s16     maxHp;      // ("Recover HP/battle turn, step"), menu_party prints them "%4d/%4d"; in
     s16     mp;         // battle the unit's hp is kept in hp/maxHp and its mp in
     s16     maxMp;      // mp/maxMp (Btl_LoadHp..Btl_SaveMp)
@@ -312,7 +313,7 @@ enum {
     TOOL_WAND
 };
 
-// Record passed to Menu_CalcBuyStats (menu_shop) and Game_GetEquipStat (fld_script; invented name,
+// Record passed to Menu_CalcBuyStats (menu_shop) and Game_GetEquipStat (game_item; invented name,
 // R7): the stats and the equipment of a character. Its offsets are those of gameChar_t; whether it
 // is one is open
 typedef struct {
@@ -335,7 +336,7 @@ typedef struct {
 } armSlot_t;
 
 // Jack's Fast Draws, gameState.fastDraws: 2-byte records; every retail user reads both bytes
-// with lbu (fld_script, btl_unit, btl_party, btl_auto, btl_uppereffect)
+// with lbu (menu_list, game_item, fld_expr, btl_unit, btl_party, btl_auto, btl_uppereffect)
 typedef struct {
     u8      id;             // the low four bits are its kind, the fastDrawDefs record (btl_auto);
                             // 0xFF = empty
@@ -838,9 +839,9 @@ typedef union {
 } fldShake_t;
 
 // The view's motion and the screen shake at viewMotion (used by gfx_screen, fld_layerinit,
-// fld_layer, fld_anim, fld_player, fld_script; invented names, R7). One object: Fld_StepViewMotion
-// (fld_layer) reaches its start from the address of shakeX, and Fld_InitLayers clears it member by
-// member
+// fld_layer, fld_anim, fld_player, fld_tool, fld_script; invented names, R7). One object:
+// Fld_StepViewMotion (fld_layer) reaches its start from the address of shakeX, and Fld_InitLayers
+// clears it member by member
 typedef struct {
     VECTOR  move;           // moves the view each frame (Fld_StepViewMotion: Gfx_MoveView)
     SVECTOR turn;           // turns the view each frame (Gfx_TurnView)
@@ -962,7 +963,8 @@ typedef struct {
 
 // An actor definition (0x12 bytes): the map's records at fldMap.actorDefs, one per actor kind, and
 // the vehicles' at vehicleDefs; an actor's def points at its own (used by fld_actor,
-// fld_actorstate, fld_script, menu_main, sys_main; invented names, R7)
+// fld_actorstate, fld_contact, fld_tool, fld_script, fld_expr, menu_main, sys_main; invented names,
+// R7)
 typedef struct {
     s16     showFlag;       // flag ids for Game_TestFlag (Fld_SetupActor), < 0 none: showFlag not
     s16     hideFlag;       // set or hideFlag set hides the actor
@@ -1079,12 +1081,13 @@ typedef struct {
 } scriptLoop_t;
 
 // The field map block fldMap (used by sys_main, fld_load, sys_res, fld_layerinit, fld_layer,
-// fld_player, fld_leaderanim, fld_actor, fld_actorstate, fld_effect, fld_script, menu_window,
-// menu_skill, menu_tools, sys_print, btl_state and the map programs; invented names, R7): the state
-// of the field script, then pointers into the loaded map data, most of them set by Fld_LoadMapData
-// (fld_script) from the table at base. One object: Fld_LoadMapData and Fld_LoadMapImages (fld_load)
-// hold a member's address in a register and reach it through that. It ends at padBlock (after the
-// loop stack). The pointers whose targets no recovered code reads yet are u8 *
+// fld_player, fld_leaderanim, fld_actor, fld_actorstate, fld_effect, fld_contact, fld_script,
+// fld_expr, menu_window, menu_skill, menu_tools, sys_print, btl_state and the map programs;
+// invented names, R7): the state of the field script, then pointers into the loaded map data, most
+// of them set by Fld_LoadMapData (fld_script) from the table at base. One object: Fld_LoadMapData
+// and Fld_LoadMapImages (fld_load) hold a member's address in a register and reach it through that.
+// It ends at padBlock (after the loop stack). The pointers whose targets no recovered code reads
+// yet are u8 *
 typedef struct {
     u8                  *script;    // the script cursor (NULL: no script runs), read byte by
                                     // byte by the commands
@@ -1302,7 +1305,7 @@ extern menuState_t      battleMenuState;    // the battle menus' state
 extern menuRing_t *menuRing;
 
 // the entry list the item, skill and equipment windows and the shops show (invented names, R7),
-// filled by fld_script (Menu_FillItemList, Menu_FillSkillList, ...), and by the Auto Battle for its
+// filled by menu_list (Menu_FillItemList, Menu_FillSkillList, ...), and by the Auto Battle for its
 // own choice (btl_auto). An entry is an item, ARM, Fast Draw or spell id, 0xFF for none; its count
 // is the items held, an ARM's bullets, a skill's cost, or in menu_shop's ARM lists the index in
 // gameState.arms
@@ -1310,13 +1313,13 @@ extern u8               menuListIds[];
 extern u8               menuListCounts[];
 
 // a character's nine stats (STAT_*) with the equipment added, two rows: [0] as it stands, [1] with
-// a candidate item in one slot (the equipment list, the shop). fld_script's Game_CalcStats and
+// a candidate item in one slot (the equipment list, the shop). game_item's Game_CalcStats and
 // menu_shop's Menu_CalcBuyStats fill them; menu_party, menu_equip, menu_status and btl_unit read
 // them (.bss, owner open)
 extern s16              statTotals[2][9];
 
 // the highest level a character reaches, from 0: 98, in a demo 9 (.sbss common: set by sys_main's
-// Fld_StepMapChange; fld_script and menu_status reach it through $gp)
+// Fld_StepMapChange; game_item and menu_status reach it through $gp)
 extern s16              levelCap;
 
 // menu globals shared by the menu units
@@ -1336,7 +1339,7 @@ extern s32              skillWinEntries;    // (.sbss commons, defined by menu_s
 extern s32              menuListShown;      // the entries shown: less while the help line is
 // The world map mode (menu_main, menu_skill, menu_optionpage; the field units): 0 on the other
 // maps; bits 0-6 the world map's number + 1 ((worldMode & WORLD_MAP_MASK) - 1 indexes
-// teleportPlaces; menu_controller, fld_script), and WORLDF_FLYING the flight view: fld_player sets
+// teleportPlaces; menu_controller, game_item), and WORLDF_FLYING the flight view: fld_player sets
 // it with the altitude flightView[2] leaving 0. It takes the large view (FLD_VIEW_COLS_LARGE x
 // FLD_VIEW_ROWS_LARGE at half scale, Fld_SetViewSize), tilts the view by flightView (Gfx_ResetView)
 // and bends the map's rows on a sine curve (Fld_EffectFootprint). The map's header passes it in

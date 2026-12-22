@@ -7,7 +7,7 @@
 #include "main/game_state.h"
 
 /* The screen fade at screenFade (Gfx_StartFade, Gfx_SetFade; used by sys_main, fld_player,
-   fld_script and the map programs; invented names, R7) */
+   game_item, fld_tool, fld_script and the map programs; invented names, R7) */
 struct screenFade_t {
     s16     mode;                   // 0: off; 1 up, 2 down, 0x101/0x201 either way; + 0x80
                                     // once held at the target (Gfx_RunFades, Gfx_IsFading)

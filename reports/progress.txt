@@ -61,9 +61,27 @@ module main (extracted/WILDARMS.EXE)
  unit src/main/fld_ground.c
   matched under the rules      7 / 8     functions ( 87.5%)       6260 / 7584     bytes ( 82.5%)
   bytes matched                7 / 8     functions ( 87.5%)       6260 / 7584     bytes ( 82.5%)
+ unit src/main/fld_contact.c
+  matched under the rules      7 / 7     functions (100.0%)       3508 / 3508     bytes (100.0%)
+  bytes matched                7 / 7     functions (100.0%)       3508 / 3508     bytes (100.0%)
+ unit src/main/menu_list.c
+  matched under the rules     12 / 12    functions (100.0%)       1948 / 1948     bytes (100.0%)
+  bytes matched               12 / 12    functions (100.0%)       1948 / 1948     bytes (100.0%)
+ unit src/main/game_item.c
+  matched under the rules     30 / 31    functions ( 96.8%)       7600 / 7820     bytes ( 97.2%)
+  bytes matched               30 / 31    functions ( 96.8%)       7600 / 7820     bytes ( 97.2%)
+ unit src/main/game_spell.c
+  matched under the rules     60 / 61    functions ( 98.4%)      10156 / 11028    bytes ( 92.1%)
+  bytes matched               60 / 61    functions ( 98.4%)      10156 / 11028    bytes ( 92.1%)
+ unit src/main/fld_tool.c
+  matched under the rules      4 / 4     functions (100.0%)       4372 / 4372     bytes (100.0%)
+  bytes matched                4 / 4     functions (100.0%)       4372 / 4372     bytes (100.0%)
  unit src/main/fld_script.c
-  matched under the rules    213 / 216   functions ( 98.6%)      53732 / 54892    bytes ( 97.9%)
-  bytes matched              213 / 216   functions ( 98.6%)      53732 / 54892    bytes ( 97.9%)
+  matched under the rules     60 / 60    functions (100.0%)      20680 / 20680    bytes (100.0%)
+  bytes matched               60 / 60    functions (100.0%)      20680 / 20680    bytes (100.0%)
+ unit src/main/fld_expr.c
+  matched under the rules     40 / 41    functions ( 97.6%)       5468 / 5536     bytes ( 98.8%)
+  bytes matched               40 / 41    functions ( 97.6%)       5468 / 5536     bytes ( 98.8%)
  unit src/main/menu_window.c
   matched under the rules     77 / 79    functions ( 97.5%)      21836 / 23900    bytes ( 91.4%)
   bytes matched               77 / 79    functions ( 97.5%)      21836 / 23900    bytes ( 91.4%)

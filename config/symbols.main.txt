@@ -1478,11 +1478,11 @@ vramQueueRects = 0x8012CDD0;
 // the memory card menus (btl_uppereffect, ut0)
 saveSlot = 0x800D2C40;
 saveCard = 0x800D2C4A;
-// fld_script (lane 114): the item and spell handler tables (by itemNames and spellNames id)
+// game_item, game_spell (lane 114): the item and spell handler tables (by itemNames and spellNames id)
 itemUseFns = 0x800C7F9C;
 spellFns = 0x800C839C;
 conditionSteps = 0x800C7F6C;
-// fld_script (lane 114): the field script's tables, its result variable and the flag bits
+// fld_script, fld_expr (lane 114): the field script's tables, its result variable and the flag bits
 scriptCmds = 0x800C85DC;
 exprOps = 0x800C8680;
 scriptResult = 0x800D2D98;
@@ -1710,7 +1710,7 @@ equipListWinHandlers = 0x800C89F0;
 equipWinPanels = 0x800DC938;
 equipListWinPanels = 0x800DC968;
 // menu_status (lane 123): the Status, Auto Battle and Options windows of the main menu, the
-// level cap (sys_main, fld_script) and the debug flags (sys_main, btl_main)
+// level cap (sys_main, game_item) and the debug flags (sys_main, btl_main)
 statusWinRects = 0x800C8A08;
 statusSprtX = 0x800C8A28;
 statusSprtY = 0x800C8A3C;
@@ -1725,7 +1725,7 @@ optionCount = 0x800D2E28;
 statusWinPanels = 0x800DC998;
 // fld_encounter (lane 123): the random encounters of the field and the wipe that opens a battle; the script command
 // that sets one (fld_script), the battle's music (btl_main, btl_state), the place name's actor (gfx_fade,
-// fld_script)
+// fld_contact)
 encountersOn = 0x800D2C94;
 btlMusic = 0x800D2CCC;
 encounterDelay = 0x800D2D3C;
@@ -1963,7 +1963,7 @@ effectBin = 0x800D2EB6;
 mainTargetSlot = 0x800D303C;
 mainTargetGroup = 0x800D3050;
 tricksterSlots = 0x800DCCC8;
-// fld_script and menu_window: the leftovers (lane 126)
+// fld_contact .. fld_expr and menu_window: the leftovers (lane 126)
 floorDamage = 0x80011AB0;
 knockBackDamage = 0x80011AB6;
 commonScripts = 0x80019B08;
@@ -2540,8 +2540,8 @@ Sys_LzStepStream = 0x80065010; // type:func
 Gfx_ClearVramQueue = 0x8002EF2C; // type:func
 Gfx_QueueVram = 0x8002EF54; // type:func
 Gfx_RunVramQueue = 0x8002EFC0; // type:func
-// fld_script (lane 114): the menu lists, items, item use (itemUseFns, by item id: itemNames) and spells (spellFns, by
-// spell id: spellNames)
+// menu_list, game_item, game_spell (lane 114): the menu lists, items, item use (itemUseFns, by item id: itemNames)
+// and spells (spellFns, by spell id: spellNames)
 Menu_DrawCharName = 0x800458D0; // type:func
 Menu_FillSkillList = 0x80045954; // type:func
 Menu_FillItemList = 0x80045B58; // type:func
@@ -2632,8 +2632,8 @@ Btl_TestBit = 0x800705D0; // type:func
 Btl_SetBit = 0x80070600; // type:func
 Btl_ClearBit = 0x80070670; // type:func
 Btl_ResistsState = 0x8007FEF0; // type:func
-// fld_script (lane 114): the field script (commands scriptCmds by opcode, SCR_*; expression operators exprOps) and
-// the flags
+// fld_script, fld_expr (lane 114): the field script (commands scriptCmds by opcode, SCR_*; expression operators
+// exprOps) and the flags
 Fld_ScrSkipText = 0x8004BFCC; // type:func
 Fld_ScrSkipMoves = 0x8004C0BC; // type:func
 Fld_ScrGetActor = 0x8004C140; // type:func
@@ -2715,7 +2715,7 @@ Game_ChangeItem = 0x80051568; // type:func
 Game_SetFlag = 0x80050DC0; // type:func
 Game_ClearFlag = 0x80050E04; // type:func
 Game_TestFlag = 0x80050E4C; // type:func
-// fld_script (lane 114): the field's contact tests, the tools, the map start and the areas
+// fld_contact, fld_tool, fld_script (lane 114): the field's contact tests, the tools, the map start and the areas
 Fld_StopAtLeader = 0x80044B08; // type:func
 Fld_MoveAgainstActors = 0x80044BF4; // type:func
 Fld_TouchActors = 0x800452BC; // type:func
@@ -3598,7 +3598,7 @@ Menu_EquipListWinUpdate = 0x8005DEA8; // type:func
 Menu_EquipListWinDraw = 0x8005E17C; // type:func
 Menu_EquipListWindow = 0x8005EDE4; // type:func
 // menu_status (lane 123): the Status, Auto Battle and Options windows of the main menu, the
-// level cap (sys_main, fld_script) and the debug flags (sys_main, btl_main)
+// level cap (sys_main, game_item) and the debug flags (sys_main, btl_main)
 Menu_StatusWinOpen = 0x8005EE40; // type:func
 Menu_StatusWinClose = 0x8005EE88; // type:func
 Menu_StatusWinUpdate = 0x8005EEB0; // type:func
@@ -3613,7 +3613,7 @@ Menu_OptionsWinUpdate = 0x80060154; // type:func
 Menu_OptionsWinDraw = 0x800602F8; // type:func
 // fld_encounter (lane 123): the random encounters of the field and the wipe that opens a battle; the script command
 // that sets one (fld_script), the battle's music (btl_main, btl_state), the place name's actor (gfx_fade,
-// fld_script)
+// fld_contact)
 Fld_ScrEncounter = 0x8004E9F0; // type:func
 Fld_ResetEncounter = 0x800652D4; // type:func
 Btl_StartWipe = 0x80065310; // type:func
@@ -3625,7 +3625,7 @@ Fld_SetEncounter = 0x800656DC; // type:func
 Fld_GetEncounterKind = 0x800657C8; // type:func
 Fld_StepEncounters = 0x800659B0; // type:func
 Btl_DrawWipe = 0x80065B20; // type:func
-// fld_script (lane 123): the face and sprites the status windows, the shop and the map loader take
+// menu_list (lane 123): the face and sprites the status windows, the shop and the map loader take
 // for a character
 Game_GetCharLook = 0x80045F84; // type:func
 // btl_menu (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
@@ -3843,7 +3843,7 @@ Btl_StartAbsorbableCastRing = 0x800A2C08; // type:func
 Btl_StartHitBurst = 0x800A2D5C; // type:func
 Btl_StartCriticalBurst = 0x800A2E04; // type:func
 Btl_StartEnterEffect = 0x800A2E80; // type:func
-// fld_script and menu_window: the leftovers (lane 126)
+// fld_contact .. fld_expr and menu_window: the leftovers (lane 126)
 Fld_StartViewZoom = 0x80044F64; // type:func
 Fld_ClearViewZoom = 0x80044F78; // type:func
 Fld_StepViewZoom = 0x80044F88; // type:func
