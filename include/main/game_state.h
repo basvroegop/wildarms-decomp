@@ -451,28 +451,33 @@ typedef struct {
     s32             unk_2C;
 } fldPlace_t;
 
-// the motion in D_8012F9F8 (placeholder names, R7). A struct: Fld_SetPartyScale sets it through a
-// pointer to it
+// The party leader's sprite scale in fldLeaderMove.scale (invented names, R7): Fld_RunFrame
+// draws the leader with x and y as its view's scale while the leader has flag 0x40 (Fld_Init
+// sets both to 0x1000, 0xC00 on a world map); the script sets them and their speeds
+// (Fld_ScrMoveActor, Fld_SetPartyScale), Fld_StepPartyScale moves them. A struct:
+// Fld_SetPartyScale sets it through a pointer to it
 typedef struct {
-    s16     unk_0;          // added to unk_4, unk_8 per frame, times D_800D300C (Fld_StepPartyScale)
-    s16     unk_2;
-    s32     unk_4;          // not below 0
-    s32     unk_8;
-} unk8012F9F8Move_t;
+    s16     speedX;         // added to x, y per frame, times D_800D300C (Fld_StepPartyScale)
+    s16     speedY;
+    s32     x;              // not below 0
+    s32     y;
+} fldScale_t;
 
-// target of gameState.unk_40C: the 0x20-byte record D_8012F9F8 (Fld_Init points it there;
-// placeholder names, R7)
+// The 0x20-byte record fldLeaderMove, the target of gameState.leaderMove (Fld_Init points it
+// there; invented names, R7): the byte script that moves the party leader (Fld_ScrMoves gives it
+// one, Fld_StepLeaderScript steps it) and the leader's sprite scales
 typedef struct {
-    u8                  *unk_0;     // a byte script: its start (0xFE loops back to it)
-    u8                  *unk_4;     // the step Fld_StepLeaderScript is on
-    s16                 unk_8;      // frames left in the current step (Fld_StepLeaderScript)
+    u8                  *script;    // a byte script: its start (0xFE loops back to it)
+    u8                  *step;      // the step Fld_StepLeaderScript is on
+    s16                 frames;     // frames left in the current step (Fld_StepLeaderScript)
     u8                  unk_A[0x2];
-    unk8012F9F8Move_t   unk_C;
-    s16                 unk_18;
-    s16                 unk_1A;     // 0x1000 = 1 (Fld_Init, Fld_EndFall)
-    s16                 unk_1C;
+    fldScale_t          scale;      // the scale while the leader has flag 0x40
+    s16                 unk_18;     // not 0: the fall's other sprite entry (0x1FA, not 0x1F8;
+                                    // Fld_RunFrame), set on ground kind 3 (Fld_PickLeaderAnim)
+    s16                 fallScaleX; // the scale while the leader falls (flag 0x80): 0x1000 = 1
+    s16                 fallScaleY; // (Fld_Init, Fld_EndFall), shrinking (Fld_StepFall)
     u8                  unk_1E[0x2];
-} unk8012F9F8_t;
+} fldLeaderMove_t;
 
 // one of the eight 0xC-byte records at fldPlayer_t.mode.chars (stepped by 55710's
 // func_80066BBC; invented names, R7)
@@ -491,7 +496,7 @@ typedef struct {
 typedef struct {
     s16     state;          // 0 off, 1 building up, 2 slowing down
     s16     stage;          // its stage: 1 started, 2 or 3 running at speed
-    s16     speed;          // its speed, up to D_800D2D16
+    s16     speed;          // its speed, up to dashMaxSpeed
     s16     dir;            // the direction it runs in
 } fldDash_t;
 
@@ -611,8 +616,10 @@ typedef struct {
                                         // (func_800213D8), up to 0x14996FE (just under 100 hours at
                                         // 60 Hz)
     s16                 unk_4;          // cleared for a new game (Game_InitNewGame, sh)
-    s16                 unk_6;          // 4F968 page 9: the entry the cursor starts on; 62670
-                                        // sets it
+    s16                 map;            // the map the party is on (invented name, R7): 12B34
+                                        // seeks its block of the map file, 0 is the world map
+                                        // (Fld_RunPlayer's music); Fld_SetMap and Fld_SetLeader
+                                        // set it, 4F968 page 9's cursor starts on it, 62670 sets it
     gameParty_t         party;          // the party (= D_80133DE0)
     gameChar_t          chars[3];       // per character id (= D_80133DEC)
     u8                  unk_B0[0x34];
@@ -629,7 +636,7 @@ typedef struct {
     s32                 gella;          // the money ("Gella"): 97C70 pays and charges it, capped
                                         // at 9999999
     fldPlace_t          *leader;        // the party leader's places record (= D_801341E0)
-    unk8012F9F8_t       *unk_40C;       // D_8012F9F8 (= D_801341E4)
+    fldLeaderMove_t     *leaderMove;    // fldLeaderMove (= D_801341E4)
     fldPlayer_t         *player;        // the player record fldPlayer (= D_801341E8)
     forceRecord_t       forces[3];      // per party slot (= D_801341EC; 858BC reads [2] as
                                         // D_801341F4)
@@ -640,7 +647,10 @@ typedef struct {
     u16                 unk_430;        // counted up by 62670 (capped at 9999 by 55710;
                                         // = D_80134208)
     u16                 unk_432;        // (= D_8013420A; 55710)
-    s16                 unk_434[3];     // per character id (= D_8013420C; 1EEF4, 515FC)
+    s16                 charMaps[3];    // per character id: the map the character is on
+                                        // (charStarts; Fld_SetLeader changes to the new
+                                        // leader's; 515FC shows its placeNames entry; invented
+                                        // name, R7; = D_8013420C)
     s16                 unk_43A[3];     // per character id (= D_80134212; 1EEF4, 33EE8)
     gameVehicle_t       vehicles[3];    // (= D_80134218)
     s32                 unk_464;        // (= D_8013423C..D_80134244; 33EE8's func_80050014
@@ -801,7 +811,7 @@ typedef struct {
 typedef struct {
     s16     unk_0;          // frames until the next turn: 30 (Fld_FaceTarget), 0 (Fld_ScrSetTarget)
     u8      unk_2[0x2];
-    s32     unk_4;          // the last direction (a D_800C7724 entry)
+    s32     unk_4;          // the last direction (a sectorDirs entry)
     s16     unk_8;          // x
     s16     unk_A;          // z
     s16     unk_C;          // x and z again: what Fld_Direction8 aims at
@@ -1107,7 +1117,7 @@ typedef struct {
 // the game state and the party
 extern gameState_t    gameState;
 extern fldPlayer_t      fldPlayer;           // the player record (gameState.player)
-extern unk8012F9F8_t    D_8012F9F8;         // gameState.unk_40C
+extern fldLeaderMove_t  fldLeaderMove;      // gameState.leaderMove
 extern gameParty_t      partyList;          // party list; Btl_GetCharUnit (5BA18)
 extern s16              partySize;          // party size, entries used in partyList; a .sbss
                                             // common, defined by each unit that reaches it
@@ -1153,7 +1163,7 @@ extern s16              D_800D2D9C[3];
 // it up with Fld_InitAnim (13CAC), and Fld_StepInvisible fades its colour unk_1E..unk_20 down to 3
 // or 4 and back up to 0x80. The asm still reaches unk_16, unk_1D..unk_20, unk_26 and unk_28 as
 // D_800E1126, D_800E112D..D_800E1130, D_800E1136 and D_800E1138
-extern fldAnim_t        D_800E1110;
+extern fldAnim_t        leaderShadow;
 
 // The lead block (unk80011420_t). Owner open (AGENTS.md, decision J): a data-only object linked
 // before 10770 (reading A) or 10770.c's first const datum (reading B); it is .rodata, so a C

@@ -2566,7 +2566,7 @@ rectangle, ot[unk_44 * 2] and the one after it (a primitive whose flag byte, les
 set goes to the second): the textured quads of D_800EB9D8 last to first at entry 0x1F9, the
 semi-transparent ones of D_800F7F28 at entry 1, and those of D_80106538 at 0x1F8 (flag 0x80) or
 2. The window outlines (Fld_AddWindow) go first: the one D_800D26F4 names, and a windowed
-layer's own while D_800D2D8C is set; without D_800D2D8C, or with D_800D26F4, a windowed layer
+layer's own while windowsOn is set; without windowsOn, or with D_800D26F4, a windowed layer
 is not drawn
 ================
 */
@@ -2593,7 +2593,7 @@ void Fld_AddLayers( u_long **ot, s32 buf )
         ot0 = ot[rec->otPair * 2];
         ot1 = ot[rec->otPair * 2 + 1];
         if ( rec->flags & LAYERF_WINDOWS ) {
-            if ( D_800D2D8C == 0 || D_800D26F4 != 0 ) {
+            if ( windowsOn == 0 || D_800D26F4 != 0 ) {
                 continue;
             }
             if ( rec->flags & LAYERF_WINDOW0 ) {
@@ -3418,7 +3418,7 @@ void func_8002D518( u_long **ot, s32 buf )
         top = ot[4];
         ot0 = ot[i * 2];
         ot1 = ot[i * 2 + 1];
-        if ( ( fldLayers[i].flags & LAYERF_WINDOWS ) && D_800D2D8C == 0 ) {
+        if ( ( fldLayers[i].flags & LAYERF_WINDOWS ) && windowsOn == 0 ) {
             continue;
         }
         if ( D_80120340.unk_0 == 0 ) {

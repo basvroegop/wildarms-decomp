@@ -27,7 +27,7 @@ Picks the party leader's animation for the frame from its state, by its view-rel
 (Fld_ViewDir, unless the record's flag 2 holds it): the fall of D_800D2D9C[2], the carrying,
 dash and lift states, the actions of unk_14A (D_800C7C3C..), knock-back, pushing, walking
 (arg2) or standing, after 0x708 idle frames (D_800D2600) the idle pose. Sets the record and
-D_800E1110 up when the choice or the ground kind ((unk_18 >> 4) & 0x3F) changed, starts the
+leaderShadow up when the choice or the ground kind ((unk_18 >> 4) & 0x3F) changed, starts the
 step sounds every 16 or 32 frames, and loads the sheet of the frame's cell into VRAM when it
 changed (D_800D302C, D_800D3030)
 ================
@@ -112,10 +112,10 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
             pl->unk_10 = 8;
         }
         pl->anim.flags |= 2;
-    } else if ( pl->vehicle && pl->vehicleKind == 0 && D_800D25EC == 1 ) {
+    } else if ( pl->vehicle && pl->vehicleKind == 0 && vehicleBoarded == 1 ) {
         pose = D_800C7CF0[dir];
         flags = D_800C7D08[dir];
-    } else if ( pl->vehicle && pl->vehicleKind == 2 && D_800D25EC == 1 ) {
+    } else if ( pl->vehicle && pl->vehicleKind == 2 && vehicleBoarded == 1 ) {
         if ( arg2 ) {
             pose = D_800C7D20[dir];
             flags = D_800C7D38[dir];
@@ -153,7 +153,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
         switch ( pl->act.kind ) {
         case TOOL_SKATES:
             if ( !( pl->dash.state < 2 && pl->dash.stage == 2 )
-                 && pl->dash.speed < D_800D2D16 ) {
+                 && pl->dash.speed < dashMaxSpeed ) {
                 pose = D_800C787C[dir];
                 flags = D_800C7894[dir];
             }
@@ -215,7 +215,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
             pl->unk_10 = 1;
         }
     } else if ( pl->dash.state ) {
-        if ( ( pl->dash.state < 2 && pl->dash.stage == 2 ) || pl->dash.speed >= D_800D2D16 ) {
+        if ( ( pl->dash.state < 2 && pl->dash.stage == 2 ) || pl->dash.speed >= dashMaxSpeed ) {
             pose = D_800C784C[dir];
             flags = D_800C7864[dir];
         } else {
@@ -311,7 +311,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
             }
         }
         if ( ( lead->body.flags & 0x80 ) && mode == 3 ) {
-            game->unk_40C->unk_18 = 1;
+            game->leaderMove->unk_18 = 1;
         }
     }
     id = D_800C7D50[flags >> 1];
@@ -324,15 +324,15 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
     if ( changed || mode != prev ) {
         if ( pl->vehicle ) {
             if ( pl->vehicleKind == 1 ) {
-                Fld_InitAnim( &D_800E1110, id, anim2, flags, D_800E1110.flags, 0 );
+                Fld_InitAnim( &leaderShadow, id, anim2, flags, leaderShadow.flags, 0 );
             }
         } else if ( mode == 1 && pl->knock.state == 0 ) {
-            D_800E1110.flags &= ~0x102;
-            Fld_InitAnim( &D_800E1110, 602, 18, 0, D_800E1110.flags, 0 );
+            leaderShadow.flags &= ~0x102;
+            Fld_InitAnim( &leaderShadow, 602, 18, 0, leaderShadow.flags, 0 );
             func_80040018( 0 );
         } else {
-            D_800E1110.flags |= 0x102;
-            Fld_InitAnim( &D_800E1110, 602, 0, 0, D_800E1110.flags, 0 );
+            leaderShadow.flags |= 0x102;
+            Fld_InitAnim( &leaderShadow, 602, 0, 0, leaderShadow.flags, 0 );
             if ( prev == 1 ) {
                 func_80040018( 0x60 );
             }
@@ -344,7 +344,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
             mask = 0x1F;
         }
         if ( mode == 1 ) {
-            if ( ( pl->dash.state == 0 || pl->dash.speed < D_800D2D16 / 2 )
+            if ( ( pl->dash.state == 0 || pl->dash.speed < dashMaxSpeed / 2 )
                  && ( D_800D2602 & mask ) == 1 && D_800D2614 ) {
                 Snd_PlayPanned( D_800D2614, pl->anim.pos.vx );
             }
@@ -775,7 +775,7 @@ void Fld_PlaceActors( void )
     }
     n = 0;
     for ( i = 0; i < 3; i++ ) {
-        if ( Game_FindInParty( i ) == 0 && gameState.unk_434[i] == gameState.unk_6
+        if ( Game_FindInParty( i ) == 0 && gameState.charMaps[i] == gameState.map
              && gameState.unk_43A[i] != 1 ) {
             actor = Fld_GetActor( D_800D2D1C );
             D_800D2D1C = Fld_SetupActorKind( actor, 0, 0, fldMap.header->unk_6[i] );
@@ -1452,7 +1452,7 @@ void Fld_ActorWander( fldActor_t *actor )
     if ( cullLeft < sx && sx < cullRight && cullTop < sy && sy < cullBottom ) {
         return;
     }
-    if ( D_800D2D8C != 0 && ( fldLayers[1].flags & LAYERF_WINDOWS ) ) {
+    if ( windowsOn != 0 && ( fldLayers[1].flags & LAYERF_WINDOWS ) ) {
         in = 0;
         if ( fldLayers[1].flags & LAYERF_WINDOW0 ) {
             sx = place.body.x - D_8012D288[0].unk_0 * 16 + D_8012D288[0].unk_8
@@ -1977,7 +1977,7 @@ void Fld_UpdateActors( void )
     lz = gameState.leader->body.z + gameState.leader->body.centreZ;
     lw = gameState.leader->body.width;
     ld = gameState.leader->body.depth;
-    if ( D_800D2D8C != 0 ) {
+    if ( windowsOn != 0 ) {
         win1 = fldLayers[1].flags & LAYERF_WINDOW0;
         win2 = fldLayers[1].flags & LAYERF_WINDOW1;
     } else {
@@ -2259,7 +2259,7 @@ void Fld_DrawActors( u_long *ot, s32 buf )
         } else {
             Fld_StepTint( body, anim );
         }
-        if ( D_800D2D8C != 0 ) {
+        if ( windowsOn != 0 ) {
             if ( flags & 0x10000 ) {
                 win0->unk_C = win0->unk_8
                                       + ( body->x - win0->unk_0 * 16 )

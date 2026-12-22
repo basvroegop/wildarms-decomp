@@ -431,7 +431,7 @@ void main( void )
     s32     i;
 
     sysFlags = D_800D2544->unk_0;
-    gameState.unk_6 = D_800D2544->unk_1;
+    gameState.map = D_800D2544->unk_1;
     sndFlags = D_800D2544->unk_2;
     D_800D2C4F = D_800D2544->unk_3;
     cdAudio = D_800D2544->unk_4;
@@ -439,7 +439,7 @@ void main( void )
     D_800D2CAB = D_800D2544->unk_6;
     demoMode = D_800D2544->unk_7;
     if ( D_800D2C4F ) {
-        gameState.unk_6 = 76;
+        gameState.map = 76;
     }
     func_8002184C();
     func_800218A4();
@@ -522,11 +522,11 @@ void main( void )
                         rand();
                         if ( !( D_800D2C50 & 0x20000000 ) ) {
                             if ( D_800D2C5E == 1 ) {
-                                gameState.unk_6 = func_800A7910();
+                                gameState.map = func_800A7910();
                             }
                             if ( D_800D2C5E == 2 ) {
                                 D_800D2DE0 = 1;
-                                gameState.unk_6 = D_80011A94[D_800D2CA8].unk_0;
+                                gameState.map = charStarts[D_800D2CA8].map;
                             }
                             if ( D_800D2C5E == 3 ) {
                                 D_800D2C7C = 0;

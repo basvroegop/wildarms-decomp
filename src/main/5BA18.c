@@ -935,7 +935,7 @@ void Btl_SetEncounter( s16 arg0, s16 arg1 )
 Btl_GetBackdrop
 
 The battle's backdrop (its entry of 55710's D_800C8BCC; invented name, R7). Without flag 0x80 of
-sysFlags, the byte at 0x801F8000; 0xFF and 0xFE pick by gameState.unk_6 (below 2: by the
+sysFlags, the byte at 0x801F8000; 0xFF and 0xFE pick by gameState.map (below 2: by the
 player's unk_18 low nibble, though pics has eight entries; 0xFE then 11 below 32, else 8 or 9 at
 random); 0xFF from 2 on is 0, and an id past 66 wraps to 0. An int: retail returns the table word
 and the random pick unextended. 0x801F8000 is the buffer 13CAC loads an EXE header into
@@ -951,16 +951,16 @@ s32 Btl_GetBackdrop( void )
         return *given;
     }
     if ( btlBackdropId == 0xFF ) {
-        if ( gameState.unk_6 >= 2 ) {
+        if ( gameState.map >= 2 ) {
             return 0;
         }
         return pics[gameState.player->attr & 0xF];
     }
     if ( btlBackdropId == 0xFE ) {
-        if ( gameState.unk_6 < 2 ) {
+        if ( gameState.map < 2 ) {
             return pics[gameState.player->attr & 0xF];
         }
-        if ( gameState.unk_6 < 32 ) {
+        if ( gameState.map < 32 ) {
             return 11;
         }
         return rand() % 2 + 8;

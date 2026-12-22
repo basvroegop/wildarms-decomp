@@ -134,7 +134,7 @@ func_80159F28
 */
 void func_80159F28( void )
 {
-    D_8015F634->unk_18->unk_434[0] = 0x10;
+    D_8015F634->unk_18->charMaps[0] = 0x10;
     D_8015F634->unk_18->places[0].body.x = 0x230;
     D_8015F634->unk_18->places[0].body.z = 0x64;
     D_8015F634->unk_18->places[0].body.dir = 0xC;
@@ -147,7 +147,7 @@ func_80159F68
 */
 void func_80159F68( void )
 {
-    D_8015F634->unk_18->unk_434[1] = 0x10;
+    D_8015F634->unk_18->charMaps[1] = 0x10;
     D_8015F634->unk_18->places[1].body.x = 0xA0;
     D_8015F634->unk_18->places[1].body.z = 0x1DC;
     D_8015F634->unk_18->places[1].body.dir = 0;

@@ -871,7 +871,7 @@ func_80160434
 */
 void func_80160434( void )
 {
-    D_8015F634->unk_18->unk_434[2] = 6;
+    D_8015F634->unk_18->charMaps[2] = 6;
     D_8015F634->unk_18->places[2].body.x = 0xC8;
     D_8015F634->unk_18->places[2].body.z = 0x980;
     D_8015F634->unk_18->places[2].body.dir = 0xC;
@@ -1169,7 +1169,7 @@ void func_80160D78( void )
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
         if ( D_8015F634->unk_2C[i].def->unk_A == 0x8B ) {
-            D_8015F634->unk_18->unk_434[2] = 29;
+            D_8015F634->unk_18->charMaps[2] = 29;
             D_8015F634->unk_18->places[2].body.x = D_8015F634->unk_2C[i].body.x;
             D_8015F634->unk_18->places[2].body.z = D_8015F634->unk_2C[i].body.z;
             D_8015F634->unk_18->places[2].body.dir = 12;

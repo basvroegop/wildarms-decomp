@@ -182,7 +182,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
                 }
             }
         } else {
-            win->cursor[0] = gameState.unk_6;
+            win->cursor[0] = gameState.map;
             win->panel.rect.x = 114;
             win->panel.rect.y = 32;
             win->panel.rect.w = 176;
@@ -197,7 +197,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
                     }
                 }
                 if ( D_80104E00[PAGE_LIST_FIRST + count] ) {
-                    if ( gameState.unk_6 == i ) {
+                    if ( gameState.map == i ) {
                         win->cursor[0] = count;
                     }
                     count++;

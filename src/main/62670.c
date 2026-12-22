@@ -757,7 +757,7 @@ s32 Btl_StateActed( btlCtx_t *ctx )
     } else {
         if ( ctx->groups.count == 0 ) {
             if ( D_8010E148 != 0 ) {
-                gameState.unk_6 = D_8010E148;
+                gameState.map = D_8010E148;
                 func_8002425C();
             } else {
                 func_80024560();

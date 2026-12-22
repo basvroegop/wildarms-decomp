@@ -31,7 +31,7 @@ void func_8006210C( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *panels, 
     if ( Game_TestFlag( win->mode + 500 ) ) {
         str = D_80017FAC[1];
     } else {
-        str = placeNames[gameState.unk_434[win->mode]];
+        str = placeNames[gameState.charMaps[win->mode]];
     }
     Menu_DrawText( str, 320, win->mode * 16 + 288, 15, 0, 0x303 );
 }

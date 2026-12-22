@@ -89,7 +89,7 @@ extern u8   *D_800C7C3C[12];            // by the action kind (unk_14A.unk_2): e
 extern u8   *D_800C7C6C[12];
 extern u8   D_800C7C9C[12];             // Fld_InitAnim's last argument
 extern u8   D_800C7CA8[24];
-extern u8   D_800C7CC0[24];             // the entry of D_800E1110
+extern u8   D_800C7CC0[24];             // the entry of leaderShadow
 extern u8   D_800C7CD8[24];
 extern u8   D_800C7CF0[24];
 extern u8   D_800C7D08[24];

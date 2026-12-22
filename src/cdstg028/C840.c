@@ -22,7 +22,7 @@ func_8015B860
 */
 void func_8015B860( void )
 {
-    D_8015F634->unk_18->unk_434[2] = 0x1C;
+    D_8015F634->unk_18->charMaps[2] = 0x1C;
     D_8015F634->unk_18->places[2].body.x = 0xC8;
     D_8015F634->unk_18->places[2].body.z = 0x980;
     D_8015F634->unk_18->places[2].body.dir = 0xC;

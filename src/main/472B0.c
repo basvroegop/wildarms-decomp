@@ -463,8 +463,8 @@ s32 Menu_RunMainMenu( s32 pad )
         switch ( menuRing->state ) {
         case 0:
             if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010DFB8.unk_D4 == 0
-                 && ( D_800D25FA | D_800D25FC ) == 0 && areaGlow == 0
-                 && gameState.player->act.state == 0 && D_800D2D44 == 0
+                 && ( pushX | pushZ ) == 0 && areaGlow == 0
+                 && gameState.player->act.state == 0 && toolRequest == 0
                  && gameState.player->unk_F2 == 0
                  && ( gameState.player->lift.actor == 0
                       || gameState.player->lift.state == 3 )
@@ -492,11 +492,11 @@ s32 Menu_RunMainMenu( s32 pad )
                     win->flags = WINF_SHOWN;
                     win->dispatch( WINMSG_OPEN, win );
                     Snd_Play( 0x18 );
-                    D_800D2D8C = 0;
+                    windowsOn = 0;
                 } else if ( worldMode != 0 && pad == 0x4001000 ) {
                     pad = 0x1000;
                     if ( Game_CountItem( 0x14 ) ) {
-                        D_800D2D8C = 0;
+                        windowsOn = 0;
                         Game_UseMagicMap( -1, -1, -1 );
                     }
                 }

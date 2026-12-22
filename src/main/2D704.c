@@ -102,7 +102,7 @@ func_8003E4C0
 
 Update handler: follows actor unk_7C when it has one (kind 20: 12 above it, and ends once the
 actor's flag 0x2 is clear), places the draw area as func_80040140 does, and ends when
-func_8002C0F8 says so; counts unk_18 while D_800D2CE0 is clear
+func_8002C0F8 says so; counts unk_18 while fldRunning is clear
 ================
 */
 void func_8003E4C0( unk8012DEA8_t *rec )
@@ -151,7 +151,7 @@ void func_8003E4C0( unk8012DEA8_t *rec )
     if ( func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL ) ) {
         rec->unk_60 = 0;
     }
-    if ( D_800D2CE0 == 0 ) {
+    if ( fldRunning == 0 ) {
         rec->unk_0.hold++;
     }
 }
@@ -251,7 +251,7 @@ func_8003EC40
 Update handler: kinds 6 and 10 fall by unk_68 (counted down each frame), kind 11 too until it
 is back at -32 and ends; then circles round unk_70, unk_74 at half the radius unk_64 in its
 direction, places the draw area as func_80040140 does, ends when func_8002C0F8 says so and
-otherwise turns (unk_64 counts up) while it has a direction; counts unk_18 while D_800D2CE0 is
+otherwise turns (unk_64 counts up) while it has a direction; counts unk_18 while fldRunning is
 clear
 ================
 */
@@ -273,13 +273,13 @@ void func_8003EC40( unk8012DEA8_t *rec )
     switch ( rec->unk_60 ) {
     case 6:
     case 10:
-        if ( D_800D2CE0 ) {
+        if ( fldRunning ) {
             rec->unk_68--;
             body->y += rec->unk_68;
         }
         break;
     case 11:
-        if ( D_800D2CE0 ) {
+        if ( fldRunning ) {
             rec->unk_68--;
             body->y += rec->unk_68;
             if ( body->y >= -32 ) {
@@ -313,10 +313,10 @@ void func_8003EC40( unk8012DEA8_t *rec )
     anim->pos.vy = sy;
     if ( func_8002C0F8( anim, body->y >> 5, -1, NULL ) ) {
         rec->unk_60 = 0;
-    } else if ( D_800D2CE0 && body->dir >= 0 ) {
+    } else if ( fldRunning && body->dir >= 0 ) {
         rec->unk_64++;
     }
-    if ( D_800D2CE0 == 0 ) {
+    if ( fldRunning == 0 ) {
         anim->hold++;
     }
 }
@@ -357,7 +357,7 @@ Update handler: places the draw area as func_80040140 does; when func_8002C0F8 s
 landed, the first time (body unk_0 0) starts animation entry 3 of 0x25A at height -0x100 with
 sound 9 and sets up every actor func_8003A130 finds under it (its own animation, the splash of
 func_800428E0), and the second time ends the record; until then D_800E0590 follows it. Counts
-unk_18 while D_800D2CE0 is clear, with D_800D2C50 flag 0x2 before the landing, or while the
+unk_18 while fldRunning is clear, with D_800D2C50 flag 0x2 before the landing, or while the
 player runs action 9
 
 The counter's increment stands in both arms of the last test: GCC 2.7 cross-jumps the two after
@@ -427,7 +427,7 @@ void func_8003F0B0( unk8012DEA8_t *rec )
         D_800E0590.pos.vz = anim->pos.vz;
         func_8002C0F8( &D_800E0590, 0, -1, NULL );
     }
-    if ( D_800D2CE0 == 0 ) {
+    if ( fldRunning == 0 ) {
         anim->hold++;
     } else if ( ( ( D_800D2C50 & 0x2 ) && body->flags == 0 )
                 || ( gameState.player->act.state != 0
@@ -474,7 +474,7 @@ func_8003F5D8
 Update handler: circles round unk_70, unk_74 at half the radius unk_64 in the body's direction,
 held back by func_80044360 (the circle stops growing while it is), places the draw area as
 func_80040140 does, and on odd counts of unk_6C draws itself and D_800E0590 at its place. While
-D_800D2CE0 is set it rises (body unk_0 0: by unk_68, slowing by 4), then falls back to the
+fldRunning is set it rises (body unk_0 0: by unk_68, slowing by 4), then falls back to the
 ground (1, 2: speeding up by 4) and bounces with half the speed unk_78, shrinking the circle on
 odd counts once bouncing; it ends when the bounce speed is 0
 ================
@@ -533,7 +533,7 @@ void func_8003F5D8( unk8012DEA8_t *rec )
         D_800E0590.pos.vz = rec->unk_0.pos.vz;
         func_8002C0F8( &D_800E0590, 0, -1, NULL );
     }
-    if ( D_800D2CE0 ) {
+    if ( fldRunning ) {
         if ( !moved ) {
             rec->unk_64++;
         }
@@ -685,7 +685,7 @@ void func_8003FBC8( unk8012DEA8_t *rec )
     if ( draw ) {
         func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
     }
-    if ( D_800D2CE0 ) {
+    if ( fldRunning ) {
         if ( !moved ) {
             rec->unk_64++;
         }
@@ -780,7 +780,7 @@ func_80040140
 
 Update handler: places the draw area like Fld_PlaceAnim, but wrapped to the 0x1000 map with
 worldMode set and, with its flag 0x80, on a sine wave in y (period viewRows); with
-D_800D2CE0 set unk_6C counts down and, once at or below unk_1E, the colour fades by one a frame
+fldRunning set unk_6C counts down and, once at or below unk_1E, the colour fades by one a frame
 until the record ends below 2
 
 Each arm computes the whole product, as in 281D4's Fld_ActorWander: GCC 2.7 cross-jumps the two
@@ -818,7 +818,7 @@ void func_80040140( unk8012DEA8_t *rec )
     }
     rec->unk_0.pos.vy = sy;
     func_8002C0F8( &rec->unk_0, 0, -1, NULL );
-    if ( D_800D2CE0 != 0 && --rec->unk_6C <= rec->unk_0.r ) {
+    if ( fldRunning != 0 && --rec->unk_6C <= rec->unk_0.r ) {
         rec->unk_0.r -= 1;
         rec->unk_0.g -= 1;
         rec->unk_0.b -= 1;
@@ -853,7 +853,7 @@ func_80040420
 
 Update handler: circles at radius unk_64 round the leader's place unk_68 frames back (leaderTrailX,
 leaderTrailZ), on the leader's layer, and places the draw area as func_80040140 does, drawn while
-the leader has flag 0x1. While D_800D2CE0 is set it turns its angles by 0x40 and falls one
+the leader has flag 0x1. While fldRunning is set it turns its angles by 0x40 and falls one
 place further back every eighth frame (at most 15) while the leader is not at the place before
 its own, else comes one place nearer (at least 1); while the player's unk_F0 is positive or
 unk_F6 negative the circle shrinks to 8 (16 with worldMode clear), then counts unk_F0 down
@@ -898,7 +898,7 @@ void func_80040420( unk8012DEA8_t *rec )
     if ( gameState.leader->body.flags & 0x1 ) {
         func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
     }
-    if ( D_800D2CE0 ) {
+    if ( fldRunning ) {
         body->centreX = ( body->centreX + 0x40 ) & 0xFFF;
         body->centreZ = ( body->centreZ + 0x40 ) & 0xFFF;
         if ( leaderTrailX[rec->unk_68 - 1] != gameState.leader->body.x
@@ -975,7 +975,7 @@ void func_80040910( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 func_800409CC
 
 Update handler: the body's place from unk_18 + unk_14 / 64 and unk_1A / 2 - unk_10 / 32, on the
-leader's layer, drawn at height unk_C / 32. With D_800D2CE0 set, unk_14 grows by unk_74, which
+leader's layer, drawn at height unk_C / 32. With fldRunning set, unk_14 grows by unk_74, which
 counts down to the end of the record; meanwhile unk_1A falls and unk_10 sways by unk_70, which
 turns round at 0 to a random 8..23 the other way
 ================
@@ -990,7 +990,7 @@ void func_800409CC( unk8012DEA8_t *rec )
     Fld_PlaceAnim( &rec->unk_0, &rec->unk_30.body, layer );
     rec->unk_0.depth = rec->unk_30.body.layer;
     func_8002C0F8( &rec->unk_0, rec->unk_30.body.y >> 5, -1, NULL );
-    if ( D_800D2CE0 != 0 ) {
+    if ( fldRunning != 0 ) {
         rec->unk_30.body.fracZ += rec->unk_74;
         if ( --rec->unk_74 == 0 ) {
             rec->unk_60 = 0;
@@ -1101,7 +1101,7 @@ void func_80040C64( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 func_80040D98
 
 Update handler of the pushed block and the blocks that follow it in a train (unk_6C, their place
-in it; func_80040C64 sets them up). The first (unk_6C 0) steps by state unk_68 while D_800D2CE0
+in it; func_80040C64 sets them up). The first (unk_6C 0) steps by state unk_68 while fldRunning
 is set: 0 slides by its speed unk_24 in its direction, the remainder in unk_10 and unk_14,
 stops at an actor it hits (unk_58; with flag 0x80004000 the actor's script id goes to
 D_8010DFB8 slot 12 and it plays sound 0x1E1, with flag 0x8000000 the block snaps onto it, sound
@@ -1141,7 +1141,7 @@ void func_80040D98( unk8012DEA8_t *rec )
         step = 0;
         switch ( rec->unk_68 ) {
         case 0:
-            if ( D_800D2CE0 ) {
+            if ( fldRunning ) {
                 place->body.fracX += ( rsin( place->body.dir / 3 << 9 ) << 4 )
                                      * place->body.speed / 4096;
                 place->body.fracZ += ( rcos( place->body.dir / 3 << 9 ) << 4 )
@@ -1235,7 +1235,7 @@ void func_80040D98( unk8012DEA8_t *rec )
             }
             break;
         case 1:
-            if ( D_800D2CE0 ) {
+            if ( fldRunning ) {
                 rec->unk_78 -= place->body.speed;
                 if ( rec->unk_78 > 0 ) {
                     dx = place->body.x - gameState.leader->body.x;
@@ -1260,7 +1260,7 @@ void func_80040D98( unk8012DEA8_t *rec )
             }
             break;
         case 2:
-            if ( D_800D2CE0 ) {
+            if ( fldRunning ) {
                 place->body.x = gameState.leader->body.x;
                 place->body.z = gameState.leader->body.z;
                 if ( rec->unk_7C != 0 ) {
@@ -1291,7 +1291,7 @@ void func_80040D98( unk8012DEA8_t *rec )
     } else if ( D_8012DAC0[15 - rec->unk_6C * 4] == 0 ) {
         rec->unk_60 = 0;
         draw = 0;
-    } else if ( D_800D2CE0 ) {
+    } else if ( fldRunning ) {
         place->body.x = D_8012DAC0[15 - rec->unk_6C * 4];
         place->body.z = D_8012DB38[15 - rec->unk_6C * 4];
         if ( rec->unk_0.entry != D_8012D828[15 - rec->unk_6C * 4]
@@ -1302,7 +1302,7 @@ void func_80040D98( unk8012DEA8_t *rec )
         }
         rec->unk_0.flags |= 0x18;
     }
-    if ( D_800D2CE0 && rec->unk_6C == 0 ) {
+    if ( fldRunning && rec->unk_6C == 0 ) {
         for ( i = 0; i < rec->unk_7C; i++ ) {
             D_8012DAC0[i] = D_8012DAC0[i + 1];
             D_8012DB38[i] = D_8012DB38[i + 1];
@@ -1388,7 +1388,7 @@ void func_800419D8( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 func_80041AE8
 
 Update handler of a block on the D_800D2F18 slide (the record that leads, unk_6C 0, and the ones
-that follow it). While D_800D2CE0 is set: the leader swings out by its speed unk_24 in its
+that follow it). While fldRunning is set: the leader swings out by its speed unk_24 in its
 direction for 30 frames (unk_68 0), back again until unk_64 is 0 (1, then it ends), or waits for
 D_800D2F18 3 (2). While it runs it moves by whole tiles of the swing, the remainder kept in
 unk_10 and unk_14: an actor with flag 0x2000000 that it hits starts the slide (state 2, sound
@@ -1424,7 +1424,7 @@ void func_80041AE8( unk8012DEA8_t *rec )
     moved = 0;
     layer = gameState.player->layer;
     place = &rec->unk_30;
-    if ( D_800D2CE0 ) {
+    if ( fldRunning ) {
         vx = ( rsin( place->body.dir / 3 << 9 ) << 4 ) * place->body.speed / 4096;
         vz = ( rcos( place->body.dir / 3 << 9 ) << 4 ) * place->body.speed / 4096;
         if ( rec->unk_6C == 0 ) {
@@ -1569,7 +1569,7 @@ void func_80042230( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 ================
 func_800422DC
 
-Update handler (D_800C7EA4): while D_800D2CE0 is set, places the record at distance unk_64 in
+Update handler (D_800C7EA4): while fldRunning is set, places the record at distance unk_64 in
 direction unk_6C from its start (unk_70, unk_74), the distance shrinking by unk_24 a frame;
 draws it on the map's layer, and frees it (counting D_800D2F1E down) at distance 0
 ================
@@ -1581,7 +1581,7 @@ void func_800422DC( unk8012DEA8_t *rec )
 
     layer = gameState.player->layer;
     body = &rec->unk_30.body;
-    if ( D_800D2CE0 ) {
+    if ( fldRunning ) {
         body->x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
         body->z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
         rec->unk_64 -= body->speed;
@@ -1628,7 +1628,7 @@ void func_80042400( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 ================
 func_80042550
 
-Update handler (D_800C7EA4) for func_80042400's records: while D_800D2CE0 is set, spirals out
+Update handler (D_800C7EA4) for func_80042400's records: while fldRunning is set, spirals out
 from the start (the distance grows by unk_68 / 64 a frame, the direction turns 0x20); draws it
 on the map's layer and frees it after 60 frames, clearing D_800D2F24
 ================
@@ -1640,7 +1640,7 @@ void func_80042550( unk8012DEA8_t *rec )
 
     layer = gameState.player->layer;
     body = &rec->unk_30.body;
-    if ( D_800D2CE0 ) {
+    if ( fldRunning ) {
         body->x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
         body->z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
         rec->unk_78 += rec->unk_68;
@@ -1699,7 +1699,7 @@ s32 Fld_SpawnEffect( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
 ================
 Fld_RunEffects
 
-Each frame: counts D_800D2DCC down (with D_800D2CE0 set, on odd VSyncs), runs the update
+Each frame: counts D_800D2DCC down (with fldRunning set, on odd VSyncs), runs the update
 handler of every used record of D_8012DEA8 and counts the frame in D_800D261C
 ================
 */
@@ -1708,7 +1708,7 @@ void Fld_RunEffects( void )
     unk8012DEA8_t *rec;
     s32 i;
 
-    if ( D_800D2CE0 != 0 && D_800D2DCC != 0 && ( D_801322B8.unk_0 & 1 ) ) {
+    if ( fldRunning != 0 && D_800D2DCC != 0 && ( D_801322B8.unk_0 & 1 ) ) {
         D_800D2DCC--;
     }
     for ( rec = D_8012DEA8, i = 0; i < 40; i++, rec++ ) {

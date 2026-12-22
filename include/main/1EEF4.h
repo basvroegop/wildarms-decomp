@@ -7,26 +7,26 @@
 #include "main/281D4.h"
 
 // .data
-extern u8               D_800C7724[8];      // a direction per Fld_Direction8 sector
+extern u8               sectorDirs[8];      // a direction per Fld_Direction8 sector
 
 // .sdata
-extern u8               D_800D25EC;         // also 281D4, 33EE8
-extern u8               D_800D25F0[4][2];   // shuffled by Fld_ShuffleDirPads
-extern s16              D_800D25F8;
-extern s16              D_800D25FA;         // also 48D0C, 53710
-extern s16              D_800D25FC;
+extern u8               vehicleBoarded;         // also 281D4, 33EE8
+extern u8               dirPadBits[4][2];   // shuffled by Fld_ShuffleDirPads
+extern s16              liftThrowDir;
+extern s16              pushX;         // also 48D0C, 53710
+extern s16              pushZ;
 
 // .sbss commons this unit reaches through $gp (defined here)
-extern s32              D_800D2D08;         // also 33EE8
+extern s32              dropTimer;         // also 33EE8
 extern s16              D_800D2D0C;
-extern s16              D_800D2D16;         // also 281D4
+extern s16              dashMaxSpeed;         // also 281D4
 extern s16              leaderSpeed;        // also 33EE8; the leader's speed unk_24 (0x200,
                                             // 0x400: Fld_Init), compared signed
                                             // (Fld_RunPlayer)
-extern s32              D_800D2FA0;         // frame counter of Fld_StepTurn
-extern s32              D_800D2F3C;         // the player's unk_F0, kept while func_80035238
+extern s32              turnFrame;         // frame counter of Fld_StepTurn
+extern s32              savedInvisibleTime;         // the player's unk_F0, kept while func_80035238
                                             // flashes
-extern s16              D_800D2D4C;         // cleared by Fld_Init
+extern s16              windowsDelay;         // cleared by Fld_Init
 extern s32              leaderId;           // the party leader (Fld_SetLeader); passed to
                                             // func_80045F84 by 12B34's func_80024024
 
@@ -36,7 +36,7 @@ extern s32              saverIdle;          // frames without input, counted up 
 extern s16              D_800D2F18;         // also 281D4, 2D704, 33EE8
 extern s32              D_800D2FD8;
 extern u16              D_800D304E;
-extern s32              D_8012CCD8[24];
+extern s32              momentum[24];
 extern s16              D_800D2DFC;         // read with D_800D2E0A as a place (Fld_MoveLeader)
 extern s32              D_80117A34;         // ground attribute 0x40000 under the leader this
 // D_80117A38: 1EEF4.c was compiled against another declaration, a larger object (decision R in
@@ -44,22 +44,23 @@ extern s32              D_80117A34;         // ground attribute 0x40000 under th
 #ifndef D_80117A38_AS_ARRAY
 extern s32              D_80117A38;         // frame and the one before (Fld_StepDash)
 #endif
-extern fldAnim_t        D_800E05C0;         // set up like D_800E1110 (Fld_Init)
+extern fldAnim_t        liftShadow;         // set up like leaderShadow (Fld_Init)
 extern s32              D_80104CC0[24];     // also 13CAC
 extern s32              D_80106460[24];     // also 13CAC
 extern s32              D_8010E150;         // set to -1 by Fld_SetLeader (also 33EE8)
 
 // read only by this unit's C so far (owner open: the game tables, rodata)
-// The three 8-byte records at D_80011A94: where each character starts a new game
-// (Game_InitNewGame; placeholder names, R7)
+// The three 8-byte records at charStarts, by character id: where each character starts a new
+// game (Game_InitNewGame); 10770 starts the game on the map of the character picked (invented
+// names, R7)
 typedef struct {
-    s16 unk_0;                      // to gameState.unk_434
-    u16 unk_2;                      // x
-    u16 unk_4;                      // z
-    s16 unk_6;                      // direction
-} unk80011A94_t;
+    s16 map;                        // to gameState.charMaps
+    u16 x;
+    u16 z;
+    s16 dir;                        // direction
+} charStart_t;
 
-extern unk80011A94_t    D_80011A94[3];
+extern charStart_t      charStarts[3];
 
 //
 // 1EEF4.c

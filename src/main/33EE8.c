@@ -3485,7 +3485,7 @@ Fld_StartTool
 Starts the player's action unk_14A with kind when nothing else holds the player: no menu
 (worldMode, D_800D2C38), kind not 0xFF, the player idle (no action, Fld_IsPlayerBusy, unk_58,
 unk_60, the leader's flag 0x80, unk_18 0x8E000) and, for the Hanpan, no D_8012DEA8 record of kind
-0x10; otherwise clears D_800D2D44
+0x10; otherwise clears toolRequest
 ================
 */
 void Fld_StartTool( gameState_t *game, s32 kind )
@@ -3501,7 +3501,7 @@ void Fld_StartTool( gameState_t *game, s32 kind )
         player->act.kind = kind;
         return;
     }
-    D_800D2D44 = 0;
+    toolRequest = 0;
 }
 
 /*
@@ -3530,7 +3530,7 @@ by its kind, with its sound (kind + 10). State 1 starts the action; -1 and -2 ru
 afterwards it ends, starting the script of the actor the leader touches when the kind asks for
 it (Fld_StartToolScript), and 1 then goes on to 2, which waits for the player's animation to end
 (the Guitar then takes the map's exit, func_800657C8). The Skates also hold the player and the party
-(flags | 0x30000000). D_800D2D44 is cleared once the action is over
+(flags | 0x30000000). toolRequest is cleared once the action is over
 ================
 */
 s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
@@ -3836,7 +3836,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
         break;
     }
     if ( act->state == 0 ) {
-        D_800D2D44 = 0;
+        toolRequest = 0;
     }
     return v;
 }
@@ -5139,14 +5139,14 @@ Fld_ScrMoves
 
 Script command: gives the byte script after the 16-bit id to an actor (-1 Fld_ScrGetActor's, a
 negative id a script variable, else the func_8003AE04 actor of that kind with mask 2), or for
-id 0 to the leader through D_8012F9F8: leading 0xFD bytes toggle the leader's flag 4, an 0xF0
+id 0 to the leader through fldLeaderMove: leading 0xFD bytes toggle the leader's flag 4, an 0xF0
 pair sets the player's unk_7E.unk_0, and the first step's frames and direction are taken
 ================
 */
 s32 Fld_ScrMoves( void )
 {
     fldPlace_t *leader;
-    unk8012F9F8_t *walk;
+    fldLeaderMove_t *walk;
     fldPlayer_t *player;
     s16 id;
     s16 index;
@@ -5155,21 +5155,21 @@ s32 Fld_ScrMoves( void )
     fldMap.script += 2;
     if ( id == 0 ) {
         leader = gameState.leader;
-        walk = gameState.unk_40C;
+        walk = gameState.leaderMove;
         player = gameState.player;
         leader->body.flags = ( leader->body.flags & ~4 ) | 0x100;
-        walk->unk_0 = walk->unk_4 = fldMap.script;
-        while ( *walk->unk_4 == 0xFD ) {
+        walk->script = walk->step = fldMap.script;
+        while ( *walk->step == 0xFD ) {
             leader->body.flags ^= 4;
-            walk->unk_4++;
+            walk->step++;
         }
-        if ( walk->unk_4[0] == 0xF0 ) {
-            player->mode.state = walk->unk_4[1];
-            walk->unk_4 += 2;
+        if ( walk->step[0] == 0xF0 ) {
+            player->mode.state = walk->step[1];
+            walk->step += 2;
         }
-        walk->unk_8 = walk->unk_4[1];
-        if ( walk->unk_4[0] & 0x80 ) {
-            leader->body.facing = ( ( walk->unk_4[0] >> 4 ) & 7 ) * 3;
+        walk->frames = walk->step[1];
+        if ( walk->step[0] & 0x80 ) {
+            leader->body.facing = ( ( walk->step[0] >> 4 ) & 7 ) * 3;
         } else {
             leader->body.facing = -1;
         }
@@ -5982,7 +5982,7 @@ s32 Fld_ScrVehicle( void )
         rec->placed = state;
         if ( gameState.player->vehicle == c ) {
             gameState.player->vehicle = 0;
-            D_800D25EC = 0;
+            vehicleBoarded = 0;
         }
         if ( state != 0 ) {
             if ( b != -1 ) {
@@ -6014,7 +6014,7 @@ s32 Fld_ScrVehicle( void )
     Fld_PlaceParty( actor->body.x, actor->body.z, actor->body.facing );
     Fld_EnterLeaderRect( 0 );
     gameState.leader->body.speed = c != 2 ? leaderSpeed * 2 : leaderSpeed;
-    D_800D25EC = 1;
+    vehicleBoarded = 1;
     return SCR_NEXT;
 }
 
@@ -6103,7 +6103,7 @@ void Fld_StartActorScript( s32 kind, s32 flag, fldActor_t *actor )
     if ( gameState.player->act.state != 0 && gameState.player->act.kind == TOOL_WATCH ) {
         return;
     }
-    D_800D2D44 = 0;
+    toolRequest = 0;
     if ( fldMap.script != NULL ) {
         if ( pendingStartCount < 4 ) {
             pendingStartKinds[pendingStartCount] = kind;
@@ -6246,7 +6246,7 @@ s32 Fld_RunScript( s32 pad )
         if ( gameState.leader->touched != 0 ) {
             actor = Fld_GetActor( gameState.leader->touched - 1 );
             ok = 1;
-            if ( pl->vehicle != 0 && pl->vehicleKind == 2 && D_800D25EC != 0
+            if ( pl->vehicle != 0 && pl->vehicleKind == 2 && vehicleBoarded != 0
                  && ( !( actor->flags & 0x800 ) || actor->def->unk_C < 0 ) ) {
                 ok = 0;
             }
@@ -6315,7 +6315,7 @@ s32 Fld_RunScript( s32 pad )
                         pl->unk_F4 = 0;
                         pl->anim.flags &= ~4;
                         func_80040018( 0 );
-                        D_800E1110.r = D_800E1110.g = D_800E1110.b = 0x80;
+                        leaderShadow.r = leaderShadow.g = leaderShadow.b = 0x80;
                     }
                 }
             }

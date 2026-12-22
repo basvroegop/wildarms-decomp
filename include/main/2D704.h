@@ -61,7 +61,7 @@ extern s32  D_800D3060;
 
 // read only by this unit's C so far (owners open: .bss, .sbss)
 extern unk8012DEA8_t D_8012DEA8[40];
-extern s32  D_800D2CE0;
+extern s32  fldRunning;
 extern u16  D_800D304A;             // the low half of func_80043024's attribute word
 extern fldAnim_t D_800E0590;
 extern s16  D_8012D828[];           // a trail (func_80040C64 fills 16 entries): animation entry,

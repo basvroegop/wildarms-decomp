@@ -113,7 +113,7 @@ void Card_Save( void )
         }
         SAVE_DATA->save.minutes = gameState.playTime / 3600 % 60;
         SAVE_DATA->save.hours = gameState.playTime / 216000;
-        SAVE_DATA->save.place = gameState.unk_6;
+        SAVE_DATA->save.place = gameState.map;
         SAVE_DATA->save.unk_2C = D_8010DFB8.unk_0[19].n;
         memset( SAVE_DATA->save.name, 0, 0x12 );
         memcpy( SAVE_DATA->save.name, charNames[gameState.party.ids[0]],
