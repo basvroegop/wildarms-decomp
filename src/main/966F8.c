@@ -163,7 +163,7 @@ void func_800A7998( u_long *ot, s32 buf )
     if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {
         // RULE-EXCEPTION: R30, retail keeps the portrait in $s1, the loop counter's register (a
         // local of its own is allocated to $v0)
-        i = func_80045F84( D_800D2B44 );
+        i = Game_GetCharLook( D_800D2B44 );
         Menu_DrawSprt( 12, 8, 24, 32, i % 2 * 72, i / 2 * 32 + 192, i * 16, 0x1EC );
         Menu_SetTPage( 0x3C0, 0x1C0 );
     }

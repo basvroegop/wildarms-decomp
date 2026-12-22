@@ -148,7 +148,7 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
                 // never lives across a call
     s32 part;
     s32 id;     // RULE-EXCEPTION: R30, also the stat row of the stat loops and the portrait
-                // (func_80045F84); retail keeps them in $s2 with the entry id, the portrait too
+                // (Game_GetCharLook); retail keeps them in $s2 with the entry id, the portrait too
     s32 x;      // RULE-EXCEPTION: R30, also the colour of a changed stat and the arrow's u; retail
                 // computes all three in $t1, separate locals give $a2, $v1 and $a0
     s32 colour;
@@ -259,7 +259,7 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
     for ( slot = 0; slot < 3; slot++ ) {
         if ( gameState.party.ids[slot] != -1 ) {
             D_800DD50C.bright = 128;
-            id = func_80045F84( gameState.party.ids[slot] );
+            id = Game_GetCharLook( gameState.party.ids[slot] );
             if ( D_800D2B50[slot] == 0x7FFF ) {
                 i = 48;
                 D_800DD50C.bright = 64;

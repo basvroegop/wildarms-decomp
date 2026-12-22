@@ -145,7 +145,7 @@ void Menu_FillEquipList( menuWindow_t *win, s32 ch, s32 slot );
 void Menu_FillHeldItems( void );
 void Menu_StoreItemList( void );
 void Menu_SortItems( void );
-s32  func_80045F84( s32 n );
+s32  Game_GetCharLook( s32 n );
 s32  Menu_WarnColour( s32 value, s32 max, s32 status );   // 2 when value <= max / 10 or status
 s32  Menu_CharColour( gameChar_t *ch );           // text colour flags for ch
 s32  Menu_ValueColour( s32 value, s32 max );       // text colour of value out of max: 6 at 0, 5 at

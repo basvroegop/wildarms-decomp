@@ -734,7 +734,7 @@ typedef struct {
                                     // [10], [11]
                                     // the two text lines func_8005403C draws at rows 3, 4; [13]
                                     // a gameState.items entry (Menu_UseItem); [19] tested
-                                    // by func_80045F84
+                                    // by Game_GetCharLook
     s32             unk_50;         // the map programs read +0x50 and +0x54 as words
     s32             unk_54;         // (cdstg073, 084, 095, 125); cdstg073 tests unk_54 for 0
     s32             unk_58;         // read by the map programs (BIN\CDSTG.BIN): cdstg040 tests

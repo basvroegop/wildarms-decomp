@@ -348,6 +348,23 @@ modules en alle workers:
   Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_800258EC`
   (lege hook), `func_8002652C` (geeft de kopie `D_800D2F30`); de soorten 6..11 en 13 van de effecten (geen naam, geen
   bewijs); globals `D_800D25B0`..`D_800D25DC` (de vaste buffers), `D_800D305C`/`D_800D3060`, `D_800D2F48`.
+- **Naamronde 123 (lane 123, 2026-12-22): units 48D0C, 4A38C, 4C9D8, 4E220, 546B4 (en 472B0, 515FC).** De vensters van het
+  hoofdmenu, parallel aan de gevechtsvensters van ronde 119: per venster `Menu_XxxWinOpen/Close/Update/Draw` met
+  `xxxWinPanels`/`Rects`/`Handlers`: party (`Menu_PartyWin*`, met het partymenu `Menu_RunPartyMenu`), Item en het itemmenu
+  ("Use/Trade", "Arrange"; `Menu_ItemMenuWin*`), Skill, Equip en de uitrustingslijst (`Menu_EquipListWin*`), Status
+  (`statusSprtX`..`V`), Auto Battle, Options (`OPTION_*` naar `optionEntries`, ook de pagina's van 4F968) en Tools. De
+  vensternummers van `mainMenuWindows` zijn `MAINWIN_*` naast `MENU_*`; de resultaten van `Menu_MoveCursor` `CURSOR_*` (in
+  alle menu-units), `cursorSounds` met `CURSND_*`, `menuSound`. De lijst die de item-, skill- en winkelvensters tonen:
+  `menuListIds`/`Counts`/`Len`/`Shown` (was `D_8010E6C0`/`D_80104E00`/`D_800D2D5A`/`D_800D2F88`), `skillNameTables`,
+  `skillHelpTables`, `statTotals`. `partyMenuRequest` (was `D_800D2E12`) is de losse byte van besluit N. Members:
+  `menuState_t.target`/`equipSlot`, `gameChar_t.states`. Verder `levelCap`, `debugFlags`, `Game_GetCharLook` (33EE8).
+  546B4 zijn de willekeurige gevechten van het veld (`fldEncounter`, `ENCF_*`, `Fld_StepEncounters`, `Fld_SetEncounter`,
+  `Fld_ScrEncounter`; de maptabellen `encounterSet_t`/`encounterTables_t`/`mapRegion_t` in `fldMap_t`, en `encounters` in het
+  rechthoekrecord, dat zes mapprogramma's zetten) en de overgang naar het gevecht (`Btl_StartWipe`, `Btl_DrawWipe`,
+  `wipe*`). Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. De vensteropties (0x100, 0x1000,
+  0x8000) en de modes (100.., 200..) blijven getallen. Zonder duidelijke rol: `func_8005C054` (leeg), `func_800458BC` (zet
+  alleen de lijstlengte op 6), `D_80017FAC`, `D_8010E158` (het geluid van een gevecht, maar in het bereik van `D_8010DFB8`)
+  en zeven statics van de overgang die gezet maar nooit gelezen worden (`D_800D29F8`..`D_800D2A0C`, `D_800D2A14`).
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.

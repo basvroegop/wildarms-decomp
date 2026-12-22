@@ -766,14 +766,15 @@ void Menu_SortItems( void )
 
 /*
 ================
-func_80045F84
+Game_GetCharLook
 
-n, but 3 for 2 while script variable 19 is 0
+Returns the look of character n, the index of their face and their sprites: n, but 3 for Cecilia
+while script variable 19 is 0
 ================
 */
-s32 func_80045F84( s32 n )
+s32 Game_GetCharLook( s32 n )
 {
-    if ( n == 2 && D_8010DFB8.unk_0[19].n == 0 ) {
+    if ( n == CHAR_CECILIA && D_8010DFB8.unk_0[19].n == 0 ) {
         n = 3;
     }
     return n;

@@ -315,7 +315,7 @@ s32 Menu_PartyWinUpdate( menuWindow_t *win )
 ================
 Menu_PartyWinDraw
 
-WINMSG_DRAW: per member the frame pieces, the face (func_80045F84, Menu_WarnColour), the state
+WINMSG_DRAW: per member the frame pieces, the face (Game_GetCharLook, Menu_WarnColour), the state
 icons, the name, level, HP, MP and Auto Battle plan; the leader's tool. While a target is picked
 (modes 902 and 903), the first four stats of the member under the cursor, or for a Small Flower
 its luck word (conditionNames), with a mark on the one the item raises; else the gella. Last the
@@ -376,7 +376,7 @@ s32 Menu_PartyWinDraw( menuWindow_t *win, u_long *ot )
         for ( i = 0; i < partySize; i++ ) {
             id = gameState.party.ids[i];
             ch = &gameState.chars[id];
-            face = func_80045F84( id );
+            face = Game_GetCharLook( id );
             pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->states );
             col = face % 2 * 9;
             Menu_DrawSprt( 16, i * 48 + 8, 24, 32, ( pose * 3 + col ) * 8,

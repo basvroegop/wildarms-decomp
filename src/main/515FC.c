@@ -164,7 +164,7 @@ void Menu_ToolsWinDraw( menuWindow_t *win, u_long *ot )
                 Menu_DrawCursor( 8, 28, 128, 12, 1 );
             }
         }
-        face = func_80045F84( win->mode );
+        face = Game_GetCharLook( win->mode );
         if ( partyMenuRequest || Game_TestFlag( 0x1F7 ) ) {
             panel->bright = Game_TestFlag( win->mode + 500 ) ? shade / 4 : shade;
         } else {

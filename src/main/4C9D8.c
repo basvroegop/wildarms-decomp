@@ -358,7 +358,7 @@ s32 Menu_EquipListWinUpdate( menuWindow_t *win )
 ================
 Menu_EquipListWinDraw
 
-WINMSG_DRAW: the member's status beside the list: the face (func_80045F84, Menu_WarnColour), the
+WINMSG_DRAW: the member's status beside the list: the face (Game_GetCharLook, Menu_WarnColour), the
 icons of their states, name, level, HP and MP, Auto Battle (without states), the stats of
 statTotals with an arrow and the new value at the ones the entry under the cursor changes, what the
 slot holds now; then the icons, names and counts of the list from win->top, and the cursors
@@ -399,7 +399,7 @@ void Menu_EquipListWinDraw( menuWindow_t *win, u_long *ot )
         }
         Menu_DrawSprt( 16, 172, 24, 8, 56, 0, 0x3C0, 0x107 );
         Menu_SetTPage( 0x380, 0x100 );
-        n = func_80045F84( id );
+        n = Game_GetCharLook( id );
         pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->states );
         col = n % 2 * 9;
         Menu_DrawSprt( 16, 8, 24, 32, ( pose * 3 + col ) * 8, n / 2 * 32 + 192, n * 16,

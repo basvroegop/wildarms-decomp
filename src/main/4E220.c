@@ -128,8 +128,8 @@ s32 Menu_StatusWinUpdate( menuWindow_t *win )
 ================
 Menu_StatusWinDraw
 
-WINMSG_DRAW: the member's status: the captions (statusSprtX ..), the name, the face (func_80045F84,
-Menu_WarnColour), the icons of their states; level, class, HP and MP, the stats with the equipment
+WINMSG_DRAW: the member's status: the captions (statusSprtX ..), the name, the face
+(Game_GetCharLook, Menu_WarnColour), the icons of their states; level, class, HP and MP, the stats with the equipment
 (Game_CalcStats), the experience and what the next level needs (charLevels; none at levelCap), the
 equipment, the tool in use, and the Auto Battle setting while the member has no states
 ================
@@ -162,7 +162,7 @@ void Menu_StatusWinDraw( menuWindow_t *win, u_long *ot )
         Menu_SetTPage( 0x380, 0x100 );
         Menu_DrawSprt( 20, 10, 96, 12, 0, 244, 0x3C0, 0x10F );
         Menu_SetTPage( 0, 0x1F4 );
-        face = func_80045F84( id );
+        face = Game_GetCharLook( id );
         pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->states );
         col = face % 2 * 9;
         Menu_DrawSprt( 136, 8, 24, 32, ( pose * 3 + col ) * 8, face / 2 * 32 + 192,

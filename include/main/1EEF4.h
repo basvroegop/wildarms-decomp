@@ -40,7 +40,7 @@ extern s32              savedInvisibleTime; // the player's unk_F0 (Invisible's 
 extern s16              windowsDelay;       // frames before windowsOn may be set again (30;
                                             // cleared by Fld_Init; invented name, R7)
 extern s32              leaderId;           // the party leader (Fld_SetLeader); passed to
-                                            // func_80045F84 by 12B34's func_80024024
+                                            // Game_GetCharLook by 12B34's func_80024024
 
 // read only by this unit's C so far (owners open: .sbss, .bss)
 extern s32              saverIdle;          // frames without input, counted up to

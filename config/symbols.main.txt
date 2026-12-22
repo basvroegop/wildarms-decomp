@@ -3184,6 +3184,9 @@ Fld_SetEncounter = 0x800656DC; // type:func
 Fld_GetEncounterKind = 0x800657C8; // type:func
 Fld_StepEncounters = 0x800659B0; // type:func
 Btl_DrawWipe = 0x80065B20; // type:func
+// 33EE8 (lane 123): the face and sprites the status windows, the shop and the map loader take
+// for a character
+Game_GetCharLook = 0x80045F84; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====
