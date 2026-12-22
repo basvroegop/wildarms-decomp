@@ -266,6 +266,19 @@ modules en alle workers:
   `BTL_MSG_*` uit `btlMessages` en `SPELL_*`/`ITEM_*` waar de code ze test. Kaarten in `reports/units.md` (§5); geen grens
   verlegd (de symmetrie wijst op `712B4 | 74684` bij 0x80085314; de ARM-accessors openen waarschijnlijk 8CCB8). De twee
   lege handlers buiten de tabellen en `func_8009D8B4` houden `func_`.
+- **Naamronde 118 (lane 118, 2026-12-22): unit 6C9EC.** Dertien banners (R33) in drie thema's, met een kaart en
+  voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. De berichten en getallen van het gevecht
+  (`Btl_ShowMessage` naar `btlMessages`/`BTL_MSG_*`, `btlMessageKinds`, `btlMessageText`; `Btl_ShowNum` met `BTLNUM_*`),
+  de keuzes van het gevechtsmenu (`Btl_Pick*`: de ring-iconen vluchten/vechten en de commando's `CMD_*`, doelen,
+  beurtvolgorde; `Btl_IsSkillUsable`, `Btl_CanAffordSkill` per partylid: ARM, Fast Draw, spreuk), de stats, toestanden en
+  elementen van een unit (`Btl_SetupStats`, `Btl_ApplyStateStats` met `boostStates`/`sonicVisionBoosts`,
+  `Btl_ElementFactor`, de timers `Btl_Step*State*` met `timedStates`/`stateEndChances`), de Force-meter
+  (`Btl_UpdateGauge` met `GAUGE_*`, `Btl_GainForce` met `forceGains` in `game_tables.h`, `Game_InitForces`), de klappen
+  (`Btl_StartTakeHit(s)` met `HITF_*`, de zes wrappers `Btl_HitTargets` .. `Btl_FlinchTargetsBy`, `nextHitByGroup`/`Slot`,
+  `Btl_TakeDamage`), `Btl_ForEachUnit` met `UNITS_*`, `Btl_TryCounter`, `Btl_TryReflect` en de animatiehelpers van de
+  monsters (`Btl_GetMonsterAnim*`, `Btl_GetMonster*MoveKind`). Members: `btlUnit_t.defends` (was `unk_10D`) en
+  `gauge` (was `unk_1`) van het Force-record op `gameState.unk_414`. Vijf functies zonder caller of zonder duidelijke
+  rol houden `func_`: `func_8007E064`, `func_8007E92C` (leeg), `func_8007F42C`, `func_8007EC70`, `func_80081BA0`.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -424,7 +437,7 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
 
 De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane.
 - **A. Ontbrekende prototypes en impliciete `int`: geaccepteerd.**
-  - **Om welke gevallen het gaat:** de ariteit van `func_8007D660`, `Btl_GetUnitObj` (was `func_80071AAC`) en `func_8003B270`; de
+  - **Om welke gevallen het gaat:** de ariteit van `Btl_ShowMessage` (was `func_8007D660`), `Btl_GetUnitObj` (was `func_80071AAC`) en `func_8003B270`; de
     returntypen van `Btl_SetBit` (was `func_80070600`), `Btl_AngleTo` (was `func_8006C6A0`), `func_800AB91C` en `Btl_GetArmBulletsLeft` (was `func_8009D8D8`); welke callee bij
     `func_8005C130` een waarde teruggeeft; het returntype van de callback `UnkActFn_8008E25C`; het type van de
     handlertabel `armFns` (was `D_800CA690`)/`fastDrawFns` (was `D_800CA6C4`); `flags` in `func_80056510`.
@@ -576,7 +589,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
     bewijst zo'n samengevoegde vergelijking dat de velden in één object liggen (bijvoorbeeld `D_8011FB08`).
   - **Nog open uit A:**
     - `func_8005C130`, `func_80056510`: uitgevoerd onder besluit T (2026-12-12);
-    - zeven grote callers van `func_8007D660`: nog niet geschreven.
+    - zeven grote callers van `Btl_ShowMessage` (was `func_8007D660`): nog niet geschreven.
   - **Nog open uit C:** `func_8002A0EC`. Alleen de cast-pun houdt de positie op de stack.
 - **C. Twee kijken op hetzelfde geheugen: als `union`.** Retail gebruikt beide kijken, dus een union is de eerlijke
   C-vorm, en die haalt R4. Een cast-pun doet dat niet.
@@ -604,9 +617,9 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
   `a->x = a->y = c ? 240 : 160;`, laat GCC 2.7 zelf het binnenste veld herladen en terugschrijven. Zo sloten de vijf
   CDSTG-gevallen, zonder macro.
 - **Al beslist en uitgevoerd, van de lijst gehaald:** de handlertabel `armFns` (was `D_800CA690`)/`fastDrawFns` (was `D_800CA6C4`), `UnkActFn_8008E25C`,
-  `Btl_SetBit` (was `func_80070600`), `Btl_GetUnitObj` (was `func_80071AAC`), `Btl_AngleTo` (was `func_8006C6A0`), `func_800AB91C`/`Btl_GetArmBulletsLeft` (was `func_8009D8D8`) en `func_8007D660` (besluit A); de
+  `Btl_SetBit` (was `func_80070600`), `Btl_GetUnitObj` (was `func_80071AAC`), `Btl_AngleTo` (was `func_8006C6A0`), `func_800AB91C`/`Btl_GetArmBulletsLeft` (was `func_8009D8D8`) en `Btl_ShowMessage` (was `func_8007D660`) (besluit A); de
   twee woordvergelijkingen (besluit C); de muisfuncties en de libsnd-namen (besluit E); `D_800D2554` (open punt 9).
-  Hun gebruikers zijn C en halen de rules. Wat daar nog asm is (`func_8007B744`, `func_8007E340`, `Btl_PartyAim` (was `func_8008225C`),
+  Hun gebruikers zijn C en halen de rules. Wat daar nog asm is (`func_8007B744`, `Btl_CanAffordSkill` (was `func_8007E340`), `Btl_PartyAim` (was `func_8008225C`),
   `Btl_MonsterReact` (was `func_80085EA8`), ...), is gewoon werk of valt onder een ander open punt (groep B).
 - **G1. Het gat in `unkGame_t`:** blijft `unk_B0[0x34]` plus drie records van 0x30 op `unk_E4`, met een
   `guess:`-commentaar (besluit D: layout zonder byte-effect).
@@ -672,7 +685,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Header-lane ronde 15 (2026-12-01):** de verzoeken uit main-lane 10, 11 en 12 zijn verwerkt: `UnkTex_8006C95C.unk_24`,
   `unk80120280_t.unk_14`/`unk_16` als `u16` (alle drie de lezers `lhu`), `D_80011B00`/`D_80011B4C` in `game_tables.h`,
   `UnkCmd_8008EE10` met `__attribute__(( aligned( 4 ) ))` (een `u32`-bitfield voor de vier bytes verschuift main's data), de
-  tabellen van `func_8007D660` (`D_800C9420` in `6C9EC.h`, `D_800C75FC` in `10770.h`). `unk8012DEA8_t.unk_30` is een hele
+  tabellen van `Btl_ShowMessage` (was `func_8007D660`) (`btlMessageKinds` (was `D_800C9420`) in `6C9EC.h`, `D_800C75FC` in `10770.h`). `unk8012DEA8_t.unk_30` is een hele
   `unk80133EBC_t` (2D704 schrijft het geraakte actor-id via place + 0x28).
 - **Bekende spelling (header-lane ronde 15): de plaatsingsmuur.** Retail berekent het hele product in elke tak:
   `sx = ( ( ( x - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;` in de ene, zonder `& 0xFFF` in de andere. GCC
@@ -760,8 +773,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   benoemen (`target = &group->unk_1C[...]; act( ctx, unit, target, 0 );`) verhoogt de prioriteit van die local
   (`Btl_ArmShot` (was `func_80089688`)). Retail indexeert `D_8001D4E4` als één array (`slot * 4 + arg3`) en `D_80019E00[0]` als records van 8.
 - **Bekende spellingen (lane 58):** een local die in elke arm van een `if` apart gedeclareerd wordt, krijgt local-alloc per
-  arm (6C9EC `func_8007DDBC`). `( a + i )->f` in plaats van `a[i].f` draait de operanden van de adresoptelling om
-  (`func_8007DB28`). 5BA18 `func_8006EB1C` wacht op het sub-object op `ctx + 0x50` (`btl_local.h`, header-lane ronde 9).
+  arm (6C9EC `Btl_ShowNum` (was `func_8007DDBC`)). `( a + i )->f` in plaats van `a[i].f` draait de operanden van de adresoptelling om
+  (`Btl_SetNumDigits` (was `func_8007DB28`)). 5BA18 `func_8006EB1C` wacht op het sub-object op `ctx + 0x50` (`btl_local.h`, header-lane ronde 9).
 - **Bekende spellingen (lane 64):** een `?:` naar een nieuwe local (`target = ( slot == -1 ) ? cmd->unk_6 : slot;`) breekt
   cse's hergebruik van een constante over de join (8CCB8 `Btl_FireArm` (was `func_8009DD08`)). Eén gedeelde store na de takken in plaats van
   een store per tak verlaagt de registerprioriteit van de pointer (`Btl_SkillDangerousObject` (was `func_8009FC08`)). 8CCB8 `Btl_EffectDummyDoll` (was `func_800A5730`) gebruikt een

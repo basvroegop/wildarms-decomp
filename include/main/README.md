@@ -69,7 +69,7 @@ keep their `D_` placeholder until their role is clear.
 | `62670.h` | the data of the battle state handlers (`Btl_State*`, by `BTL_STATE_*`) | 62670 |
 | `7762C.h` | the battle effects (`btlEffectFns`), the command tables `armCmds`, `fastDrawCmds`, `spellCmds` (`btlSkillCmd_t`), `btlReflects` | 7762C |
 | `8CCB8.h` | the hit tables `armFns`, `fastDrawFns`, `enemySkillFns`, `guardianFns` (`armFn_t`, `fastDrawFn_t`, `skillFn_t`), the effects from kind 100 (`btlUpperEffectFns`, `btlEffectFn_t`), the menu screens (`MSCREEN_*`, `Menu_EnterScreen`) | 8CCB8 |
-| `6C9EC.h` | its prototypes, `D_800D2874` | 6C9EC |
+| `6C9EC.h` | the battle's messages and numbers (`BTLNUM_*`), the battle menu's picks, a unit's stats, elements, state timers and Force gauge (`GAUGE_*`), the hits taken (`HITF_*`), `Btl_ForEachUnit` (`UNITS_*`); its data (`btlMessageKinds`, `confusedSpots`, `boostStates`, `timedStates`, `forceGain`, `secondCmdMember`, `nextHitByGroup`, `btlMessageText`, ...) | 6C9EC |
 | `7D52C.h` | the command handler types and tables, its prototypes | 7D52C |
 | `7EDCC.h` | the battle menus: sprites, windows, tables, the saved party `D_800DD2D8` | 7EDCC |
 | `827E4.h`, `83188.h` | their windows (827E4 was split into these two files): panels, rect lists, handler tables, the party order lists | the unit |
