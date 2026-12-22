@@ -1,6 +1,6 @@
 /* equiv.c -- does a draft behave like retail? make equiv [F="f1 f2"] [M=<module>] [A=<options>].
 
-   usage: equiv [-t] [-v] [-c] [-n runs] [-j procs] [-m module]... [-M n] [-S n] [-r run] [function...]
+   usage: equiv [-t] [-v] [-L] [-c] [-n runs] [-j procs] [-m module]... [-M n] [-S n] [-r run] [function...]
 
    A differential tester. It runs retail's code of a function (from the retail file) and ours (the unit
    compiled with its drafts, build/us-nm/<m>/<unit>.o, GCC 2.7.2) in an R3000 interpreter, from the same
@@ -36,7 +36,7 @@
    -t: print the objects needed and stop. -v: also the branches never taken and more differences. -c: check
    the functions of the modules that are in C (validation: they must come out equal). -M n: mutate each of
    those functions n times (a constant, a branch, a store, a callee, ...) and count the mutants caught.
-   -S n: with -c or -M, only every n-th function. -r run: print both sides' trace of that run.
+   -S n: with -c or -M, only every n-th function. -L: what was learned (pointers, indexes, the callees). -r run: print both sides' trace of that run.
    Exit status: 1 if a function differs. */
 #include "common.h"
 
@@ -66,7 +66,7 @@ typedef int32_t s32;
 #define MAXSTEP 60000
 #define FULL    0xFFFFFFFFu
 
-static int opt_v, opt_runs = 1500, opt_trace = -1;
+static int opt_v, opt_learned, opt_runs = 1500, opt_trace = -1;
 
 static u64 mix(u64 x)
 {
@@ -598,6 +598,8 @@ static void sum_insn(sum_t *s, ast_t *t, u32 w, u32 gp)
         default:
             demand(s, a, FULL), demand(s, b, FULL);
         }
+        if (rd == 29)
+            demand(s, n, FULL);
         if (rd)
             t->r[rd] = n;
         return;
@@ -736,7 +738,8 @@ static sum_t *summary(u32 addr, int depth)
     int n = f ? f->rsize / 4 : 0;
     /* a BIOS stub (li $t2,0xA0; jr $t2) or no code */
     if (!code || n < 1 || n > 6000 || depth > 12
-        || (n <= 4 && (rd32(code) & 0xFFFF0000) == 0x240A0000)) {
+        || (n <= 4 && ((rd32(code) & 0xFFFF0000) == 0x240A0000 || (n > 1 && (rd32(code + 4) & 0xFC1FFFFF) == 8
+                                                                   && rd32(code + 4) != 0x03E00008)))) {
         s->unknown = 1;
         return s;
     }
@@ -809,6 +812,8 @@ static sum_t *summary(u32 addr, int depth)
                     if (!ra)
                         demand(s, t.r[w >> 21 & 31], FULL);
                     sum_insn(s, &t, ds, gp);
+                    if (ra) /* what it returns may be made of an argument */
+                        demand(s, t.r[2], FULL);
                     if (!ra) {
                         jrst = t;
                         hasjr = 1;
@@ -1582,6 +1587,11 @@ static int bad_address(side_t *s, u32 a, u32 n, u32 pc)
         }
         return ST_INVALID;
     }
+    int fixed = 0;
+    for (int i = 0; i < sub.n; i++)
+        fixed |= g_node[sub.id[i]].op == N_INPUT && overridden(g_node[sub.id[i]].key);
+    u64 worst = 0; /* the largest is to blame */
+    u32 wpc = 0, wabs = 0;
     for (int i = 0; i < sub.n; i++) {
         node_t *x = &g_node[sub.id[i]];
         if (x->op != N_INPUT || overridden(x->key) || (x->w == 4 && valid(x->val) && x->val >= 0x80000000u))
@@ -1589,15 +1599,19 @@ static int bad_address(side_t *s, u32 a, u32 n, u32 pc)
         u64 k = plain_key(x->key);
         if (KKIND(k) == K_MEM && img_at((u32)k, NULL))
             continue;
-        kv_t *sm = kv_get(&l_small, k, 1);
-        if (sm->a >= 3)
-            continue;
-        sm->a++;
-        if (x->pc)
-            kv_get(&l_smallpc, x->pc, 1)->a = 1;
-        return ST_RESTART;
+        kv_t *sm = kv_get(&l_small, k, 0);
+        u32 v = (s32)x->val < 0 ? -x->val : x->val;
+        if (sm && (sm->a >= 3 || (sm->a && fixed)))
+            continue; /* not this one's fault, when a condition fixed another */
+        if (!wpc || v > wabs)
+            worst = k, wabs = v, wpc = x->pc | 1;
     }
-    return ST_INVALID;
+    if (!worst)
+        return ST_INVALID;
+    kv_get(&l_small, worst, 1)->a++;
+    if (wpc > 1)
+        kv_get(&l_smallpc, wpc & ~1u, 1)->a = 1;
+    return ST_RESTART;
 }
 
 /* Far from the global it indexes: an index that was made up too large. */
@@ -3234,6 +3248,37 @@ static void report(func_t *f, const draft_t *d, result_t *res)
                 out(res, "        %s +0x%X  %s\n", s ? "ours  " : "retail", o, b);
             }
         }
+    if (opt_learned) {
+        for (u32 i = 0; i < l_ptr.cap; i++) {
+            kv_t *k = &l_ptr.t[i];
+            char a[200];
+            if (k->gen != l_ptr.gen)
+                continue;
+            desc_key(a, sizeof(a), k->key, 0);
+            out(res, "    pointer: %s%s\n", a, k->c ? " (into an array)" : "");
+        }
+        for (u32 i = 0; i < l_small.cap; i++) {
+            kv_t *k = &l_small.t[i];
+            char a[200];
+            if (k->gen != l_small.gen)
+                continue;
+            desc_key(a, sizeof(a), k->key, 0);
+            out(res, "    index: %s, level %d\n", a, k->a);
+        }
+        for (int i = 0; i < 4096; i++) {
+            sum_t *q = g_sums[i];
+            if (!q)
+                continue;
+            out(res, "    callee %s:%s%s%s%s%s%s", fname(q->addr) ? fname(q->addr) : "?", q->unknown ? " unknown" : "",
+                q->variadic ? " variadic" : "", q->runk ? " reads anything" : "", q->wunk ? " writes anything" : "",
+                q->gte ? " gte" : "", q->gtectl ? " gte control" : "");
+            for (int a = 0; a < 16; a++)
+                if (q->demand[a])
+                    out(res, " arg%d %X%s%s", a, q->demand[a], q->nrd[a] || q->rdunk[a] ? " read" : "",
+                        q->nwr[a] || q->wrunk[a] ? " written" : "");
+            out(res, "\n");
+        }
+    }
     if (!opt_v)
         return;
     out(res, "    never taken in retail's code:\n");
@@ -3315,7 +3360,7 @@ static void collect(const strvec_t *mods, const strvec_t *names, int all)
             continue;
         char *t = (char *)read_file(files.v[i], NULL);
         int has = t && strstr(t, "\nINCLUDE_ASM(");
-        if (!has && !all) {
+        if (!has && !all && !names->n) {
             free(t);
             continue;
         }
@@ -3485,18 +3530,19 @@ int main(int argc, char **argv)
 {
     int targets = 0, all = 0, procs = 8, mutants = 0, step = 1, c;
     strvec_t mods = {0}, names = {0};
-    while ((c = getopt(argc, argv, "tvcn:j:m:M:S:r:")) != -1)
+    while ((c = getopt(argc, argv, "tvcLn:j:m:M:S:r:")) != -1)
         switch (c) {
         case 't': targets = 1; break;
         case 'v': opt_v = 1; break;
         case 'c': all = 1; break;
+        case 'L': opt_learned = 1; break;
         case 'n': opt_runs = atoi(optarg); break;
         case 'j': procs = atoi(optarg); break;
         case 'm': sv_push(&mods, optarg); break;
         case 'M': mutants = atoi(optarg); all = 1; break;
         case 'S': step = atoi(optarg); break;
         case 'r': opt_trace = atoi(optarg); procs = 1; break;
-        default: fprintf(stderr, "usage: equiv [-t] [-v] [-c] [-n runs] [-j procs] [-m module]... [-M mutants] [-S step] [-r run] [function...]\n"); return 2;
+        default: fprintf(stderr, "usage: equiv [-t] [-v] [-L] [-c] [-n runs] [-j procs] [-m module]... [-M mutants] [-S step] [-r run] [function...]\n"); return 2;
         }
     for (int i = optind; i < argc; i++)
         sv_push(&names, argv[i]);
