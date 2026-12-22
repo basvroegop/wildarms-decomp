@@ -110,7 +110,7 @@ void Fld_DoMapRequests( s32 flags )
         Fld_KnockBack( &gameState, 0, 0, -1 );
     }
     if ( flags & 0x4000000 ) {
-        D_800D2C50 ^= flags & 0xFFFFFF;
+        runFlags ^= flags & 0xFFFFFF;
     }
     if ( flags & 0x8000000 ) {
         encountersOn = 0;
@@ -139,7 +139,7 @@ Fld_RunMapProgram
 Runs the map's exec (fldMap.exec) with argc 0 and main()'s OTs as argv, on the
 scratchpad stack, for each D_800D2D38 record in use, after filling in the lead block (the system
 flags, buf, the actors, the rectangle the view is in, func_8002652C's result); then the setup
-the program asked for (Fld_DoMapRequests) and the record's animation. Not while D_800D2C50 has
+the program asked for (Fld_DoMapRequests) and the record's animation. Not while runFlags has
 0x40000100
 ================
 */
@@ -148,9 +148,9 @@ void Fld_RunMapProgram( u_long **ot, s32 buf )
     unk800D2D38_t   *rec;
     s32             i;
 
-    if ( !( D_800D2C50 & 0x40000100 ) ) {
+    if ( !( runFlags & ( RUNF_BATTLE | RUNF_FIELD_HELD ) ) ) {
         savedSp = SetSp( 0x1F8003C0 );
-        D_80011420.unk_10 = D_800D2C50;
+        D_80011420.unk_10 = runFlags;
         D_80011420.unk_14 = buf;
         D_80011420.unk_28 = actorCount;
         D_80011420.unk_30 = currentRect;
@@ -174,7 +174,7 @@ void Fld_RunMapProgram( u_long **ot, s32 buf )
                     Fld_InitAnim( rec->unk_0, rec->unk_0->resId, rec->unk_0->entry,
                                    rec->unk_0->flags & 1, rec->unk_0->flags, 0 );
                 }
-                if ( D_800D2C50 & 0x20000004 ) {
+                if ( runFlags & ( RUNF_SCREEN | RUNF_MENU ) ) {
                     rec->unk_0->hold++;
                 }
                 Fld_RunAnim( rec->unk_0, 0, -1, NULL );
@@ -190,13 +190,13 @@ void Fld_RunMapProgram( u_long **ot, s32 buf )
 ================
 Fld_IsDebugWalk
 
-With the debug flags (sysFlags & 0x22), bit 0x20 of Sys_GetPadActions's word: the leader then walks
-without the ground's effects (Fld_StepLeader, Fld_MoveLeader, the floors; 281D4's ground kind)
+With SYSF_DEBUG, bit 0x20 of Sys_GetPadActions's word: the leader then walks without the ground's
+effects (Fld_StepLeader, Fld_MoveLeader, the floors; 281D4's ground kind)
 ================
 */
 s32 Fld_IsDebugWalk( void )
 {
-    if ( sysFlags & 0x22 ) {
+    if ( sysFlags & SYSF_DEBUG ) {
         return Sys_GetPadActions() & 0x20;
     }
     return 0;
@@ -469,13 +469,13 @@ void Fld_SetLeader( s32 id )
     gameState.unk_470 = gameState.places[id].body.x;
     gameState.unk_474 = gameState.places[id].body.z;
     D_800D2F0C = 1;
-    D_800D2C38 = -1;
+    mapChange = -1;
     gameState.unk_478 = (s16)( gameState.places[id].body.dir / 3 );
     if ( gameState.map != gameState.charMaps[id] ) {
         gameState.map = gameState.charMaps[id];
-        D_800D2DD0 = 3;
+        mapChangeFlags = MAPCHGF_SET | MAPCHGF_LOAD;
     } else {
-        D_800D2DD0 = 1;
+        mapChangeFlags = MAPCHGF_SET;
     }
     D_8010E150 = -1;
 }
@@ -524,7 +524,7 @@ void Fld_SetMap( s32 n )
 ================
 Fld_Init
 
-Sets up the field state: mode 0 for a new party (from the map's header when D_800D2DE0 is set),
+Sets up the field state: mode 0 for a new party (from the map's header when newGame is set),
 then the characters' places; otherwise the player record, the leader's trail and the animations
 ================
 */
@@ -540,7 +540,7 @@ void Fld_Init( s32 mode )
     vehicleBoarded = 0;
     game = &gameState;
     if ( mode == 0 ) {
-        if ( D_800D2DE0 != 0 ) {
+        if ( newGame != 0 ) {
             partySize = 0;
             for ( i = 0; i < 3; i++ ) {
                 gameState.party.ids[i] = fldMap.header->party[i];
@@ -869,7 +869,7 @@ Unless the player is busy, the pad turns the player per dirPadBits (the plain co
 leader is in flag 0x100, the message block is up or the leader lacks character flag 8, else the
 shuffled one). On vehicle kind 0 or 2 the leader is put on the vehicle actor once
 (vehicleBoarded); in the flying vehicle (kind 1) 0x200000 and 0x80000 raise and lower the flight
-level D_800D2E2C, D_800D2D9C steps towards D_800C75E8's record of it, and on its way up or down
+level flightLevel, flightView steps towards flightViews's record of it, and on its way up or down
 the party takes off or lands. Then 0x200000 lifts the touched actor (lift) or throws it
 ================
 */
@@ -889,7 +889,7 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
 
     pl = game->player;
     lift = &pl->lift;
-    if ( !( D_800D2C50 & 0x60000004 ) && ( v & 0x80000 ) ) {
+    if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) && ( v & 0x80000 ) ) {
         SetMouse( 1, 0x138, 0x18 );
     }
     if ( Fld_IsPlayerBusy() ) {
@@ -929,7 +929,7 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
     }
     if ( pl->vehicle != 0 ) {
         if ( pl->vehicleKind == 0 || pl->vehicleKind == 2 ) {
-            if ( vehicleBoarded == 0 && !( D_800D2C50 & 0x2 ) ) {
+            if ( vehicleBoarded == 0 && !( runFlags & RUNF_SCRIPT ) ) {
                 n = ABS( pl->vehicle );
                 actor = Fld_GetActor( n - 1 );
                 game->leader->body.dir = actor->body.facing;
@@ -942,55 +942,55 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
                 Fld_HideVehicle( pl->vehicleKind );
             }
         } else if ( pl->vehicleKind == 1 ) {
-            prev = D_800D2D9C[2];
+            prev = flightView[2];
             moved = 0;
             if ( v & 0x200000 ) {
-                if ( D_800D2E2C < game->vehicles[1].maxLevel + 1 ) {
-                    D_800D2E2C++;
+                if ( flightLevel < game->vehicles[1].maxLevel + 1 ) {
+                    flightLevel++;
                     v &= ~0x200000;
-                    if ( D_800D2E2C == 1 ) {
+                    if ( flightLevel == 1 ) {
                         Snd_Play( 0x40003 );
                     }
                 }
             }
             if ( v & 0x80000 ) {
-                if ( D_800D2E2C > 0 ) {
-                    D_800D2E2C--;
+                if ( flightLevel > 0 ) {
+                    flightLevel--;
                     v &= ~0x80000;
-                    if ( D_800D2E2C == 0 ) {
+                    if ( flightLevel == 0 ) {
                         Snd_Play( 0x40004 );
                     }
                 }
             }
-            if ( D_800D2D9C[0] < D_800C75E8[D_800D2E2C][0] ) {
+            if ( flightView[0] < flightViews[flightLevel][0] ) {
                 moved = 1;
-                D_800D2D9C[0] += 8;
+                flightView[0] += 8;
             }
-            if ( D_800D2D9C[0] > D_800C75E8[D_800D2E2C][0] ) {
+            if ( flightView[0] > flightViews[flightLevel][0] ) {
                 moved = 1;
-                D_800D2D9C[0] -= 8;
+                flightView[0] -= 8;
             }
-            if ( D_800D2D9C[1] < D_800C75E8[D_800D2E2C][1] ) {
+            if ( flightView[1] < flightViews[flightLevel][1] ) {
                 moved = 1;
-                D_800D2D9C[1] += 1;
+                flightView[1] += 1;
             }
-            if ( D_800D2D9C[1] > D_800C75E8[D_800D2E2C][1] ) {
+            if ( flightView[1] > flightViews[flightLevel][1] ) {
                 moved = 1;
-                D_800D2D9C[1] -= 1;
+                flightView[1] -= 1;
             }
-            if ( D_800D2D9C[2] < D_800C75E8[D_800D2E2C][2] ) {
+            if ( flightView[2] < flightViews[flightLevel][2] ) {
                 moved = 1;
-                D_800D2D9C[2] += 0x40;
+                flightView[2] += 0x40;
             }
-            if ( D_800D2D9C[2] > D_800C75E8[D_800D2E2C][2] ) {
+            if ( flightView[2] > flightViews[flightLevel][2] ) {
                 moved = 1;
-                D_800D2D9C[2] -= 0x40;
+                flightView[2] -= 0x40;
             }
             if ( moved ) {
                 n = ABS( pl->vehicle );
                 actor = Fld_GetActor( n - 1 );
-                game->leader->body.y = D_800D2D9C[2] / 2;
-                if ( D_800D2D9C[2] != 0 ) {
+                game->leader->body.y = flightView[2] / 2;
+                if ( flightView[2] != 0 ) {
                     if ( prev == 0 ) {
                         game->leader->body.layer = 1;
                         game->leader->body.x = actor->body.x;
@@ -1004,12 +1004,12 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
                         Gfx_SetView( &fldView );
                         Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0, 0, 0, 2, -12 );
                         func_80044F64();
-                    } else if ( D_800D2D9C[2] == D_800C75E8[1][2]
+                    } else if ( flightView[2] == flightViews[1][2]
                                 && game->vehicles[pl->vehicleKind].maxLevel != 0 ) {
                         Fld_ReadTileAhead( game, 0, 0 );
                         if ( D_800D3048[0] == 0x3000 ) {
-                            D_800D2E2C = 2;
-                            D_800D2D9C[2] -= 0x40;
+                            flightLevel = 2;
+                            flightView[2] -= 0x40;
                         }
                     }
                 } else {
@@ -1026,9 +1026,9 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
                     Fld_ReadTileAhead( game, 0, 0 );
                     if ( ( hits & 0xFFF00000 ) || D_800D3048[0] == 0x1000
                          || Fld_LeaderHitsActor( 0, 0 ) ) {
-                        D_800D2E2C = 1;
+                        flightLevel = 1;
                         Snd_Play( 0x40003 );
-                        D_800D2D9C[2] -= 0x40;
+                        flightView[2] -= 0x40;
                     } else {
                         game->leader->body.layer = 0;
                         Fld_ShowActor( n - 1, BODYF_SHOWN );
@@ -1099,7 +1099,7 @@ s32 Fld_StepTurn( gameState_t *game, s32 v, s32 *p )
     pos = game->leader;
     turn = 0;
     if ( pl->dir != pos->body.dir ) {
-        if ( D_800D2D9C[2] != 0 && pl->vehicle != 0 ) {
+        if ( flightView[2] != 0 && pl->vehicle != 0 ) {
             turn = ( ++turnFrame % 4 ) == 0;
         } else if ( pl->dash.state == 0 || ++turnFrame % 2 == 0 ) {
             turn = 1;
@@ -1161,7 +1161,7 @@ void Fld_GrabActor( gameState_t *game )
 {
     if ( !( Fld_GetActor( game->leader->touched - 1 )->flags & ACTF_LOOSE ) && D_800D304E == 0 ) {
         game->player->lift.actor = game->leader->touched;
-        Snd_PlayPanned( 0x2B, D_800D2FD8 );
+        Snd_PlayPanned( 0x2B, leaderScreenX );
     }
 }
 
@@ -1215,7 +1215,7 @@ s32 Fld_StepLift( gameState_t *game, s32 v, s32 *p )
     s32                 done;
 
     lift = &game->player->lift;
-    if ( D_800D2C50 & 0x60000004 ) {
+    if ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return v;
     }
     id = ABS( lift->actor );
@@ -1456,7 +1456,7 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
         if ( Fld_AnyMomentum() != 0 ) {
             *p = -1;
             if ( worldMode & 1 ) {
-                if ( D_800D2D9C[2] < D_800C75E8[1][2] ) {
+                if ( flightView[2] < flightViews[1][2] ) {
                     if ( !( rand() & 7 ) ) {
                         pl->unk_10 = 2;
                     }
@@ -1544,10 +1544,10 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
              && VSYNC_EVERY( 7 ) ) {
             if ( ( ( pl->attr >> 4 ) & 0x3F ) == 1 ) {
                 if ( footprintStepSound != 0 ) {
-                    Snd_PlayPanned( footprintStepSound, D_800D2FD8 );
+                    Snd_PlayPanned( footprintStepSound, leaderScreenX );
                 }
             } else {
-                Snd_PlayPanned( stepSound ? stepSound : 0x16, D_800D2FD8 );
+                Snd_PlayPanned( stepSound ? stepSound : 0x16, leaderScreenX );
             }
         }
     }
@@ -1570,7 +1570,7 @@ void Fld_HurtParty( gameState_t *game, s32 amount, s32 time )
     s32             i;
 
     pl = game->player;
-    Snd_PlayPanned( hurtSound, D_800D2FD8 );
+    Snd_PlayPanned( hurtSound, leaderScreenX );
     pl->unk_148 = time;
     Gfx_SetFade( 0x60, 0, 0, 0, 0, 0, 1, -16 );
     for ( i = 0; i < partySize; i++ ) {
@@ -1628,7 +1628,7 @@ void Fld_KnockBack( gameState_t *game, s32 shakeX, s32 shakeY, s32 n )
         if ( knock->state < 0 ) {
             Fld_HurtParty( game, D_80011AB6, 90 );
         } else {
-            Snd_PlayPanned( 6, D_800D2FD8 );
+            Snd_PlayPanned( 6, leaderScreenX );
         }
     } else {
         pl->unk_10 = 1;
@@ -1652,7 +1652,7 @@ void Fld_EndKnock( gameState_t *game )
         pl->dir = pl->knock.prevDir;
         pl->knock.state = 0;
         pl->unk_10 = 1;
-        game->leader->body.y = D_800D2D9C[2];
+        game->leader->body.y = flightView[2];
         footprintStepCount = 0;
         game->leader->body.speed = leaderSpeed;
     }
@@ -1666,7 +1666,7 @@ Fld_IsDashFull
 */
 s32 Fld_IsDashFull( gameState_t *game )
 {
-    if ( D_800D2C50 & 0x2 ) {
+    if ( runFlags & RUNF_SCRIPT ) {
         return game->player->dash.state != 0 && game->player->dash.stage >= 2;
     }
     return game->player->dash.state != 0 && game->player->dash.stage >= 2
@@ -1707,7 +1707,7 @@ s32 Fld_StepKnock( gameState_t *game, s32 v, s32 *p )
         }
         game->leader->body.y += pl->knock.speed;
         pl->knock.speed += 2;
-        if ( game->leader->body.y >= D_800D2D9C[2] ) {
+        if ( game->leader->body.y >= flightView[2] ) {
             Fld_EndKnock( game );
         }
     }
@@ -1760,7 +1760,7 @@ void Fld_EndJump( gameState_t *game )
     if ( pl->unk_E0 != 0 ) {
         pl->unk_E0 = 0;
         pl->unk_E2 = 0;
-        game->leader->body.y = D_800D2D9C[2];
+        game->leader->body.y = flightView[2];
     }
 }
 
@@ -1769,7 +1769,7 @@ void Fld_EndJump( gameState_t *game )
 Fld_StepJump
 
 One step of Fld_RunPlayer's chain: the player's jump (unk_E0): 1 rises by unk_E4 (falling by
-2), 2 falls back to D_800D2D9C[2] and moves the leader down by unk_E2, 3 drops faster and lands
+2), 2 falls back to flightView[2] and moves the leader down by unk_E2, 3 drops faster and lands
 with a sound, 4 waits unk_E2 frames before Fld_EndJump ends it
 ================
 */
@@ -1794,9 +1794,9 @@ s32 Fld_StepJump( gameState_t *game, s32 v, s32 *p )
         *p = -1;
         game->leader->body.y += pl->unk_E4;
         pl->unk_E4 += 2;
-        if ( game->leader->body.y >= D_800D2D9C[2] ) {
+        if ( game->leader->body.y >= flightView[2] ) {
             game->leader->body.z
-                += pl->unk_E2 - ( game->leader->body.y - D_800D2D9C[2] );
+                += pl->unk_E2 - ( game->leader->body.y - flightView[2] );
             game->leader->body.y -= pl->unk_E2 * 32;
             pl->unk_E0++;
         }
@@ -1805,10 +1805,10 @@ s32 Fld_StepJump( gameState_t *game, s32 v, s32 *p )
         *p = -1;
         game->leader->body.y += pl->unk_E4;
         pl->unk_E4 += 4;
-        if ( game->leader->body.y >= D_800D2D9C[2] ) {
+        if ( game->leader->body.y >= flightView[2] ) {
             Snd_Play( 0x16 );
             pl->unk_E2 = 30;
-            game->leader->body.y = D_800D2D9C[2];
+            game->leader->body.y = flightView[2];
             game->player->unk_10 = 1;
             pl->unk_E0++;
         }
@@ -1864,7 +1864,7 @@ void Fld_EndBounce( gameState_t *game )
     if ( pl->unk_E8 != 0 ) {
         pl->unk_E8 = 0;
         pl->unk_EA = 0;
-        game->leader->body.y = D_800D2D9C[2];
+        game->leader->body.y = flightView[2];
     }
 }
 
@@ -1873,7 +1873,7 @@ void Fld_EndBounce( gameState_t *game )
 Fld_StepBounce
 
 One step of Fld_RunPlayer's chain: the player's bounce (unk_E8): 1 rises by unk_EC (falling by
-2), 2 falls back to D_800D2D9C[2], 3 drops faster and on landing bounces again lower (unk_EA
+2), 2 falls back to flightView[2], 3 drops faster and on landing bounces again lower (unk_EA
 counts the bounces; the third ends it, Fld_EndBounce), with sound 0x16
 ================
 */
@@ -1898,7 +1898,7 @@ s32 Fld_StepBounce( gameState_t *game, s32 v, s32 *p )
         *p = -1;
         game->leader->body.y += pl->unk_EC;
         pl->unk_EC += 2;
-        if ( game->leader->body.y >= D_800D2D9C[2] ) {
+        if ( game->leader->body.y >= flightView[2] ) {
             game->leader->body.y -= pl->unk_EA * 32;
             pl->unk_E8++;
         }
@@ -1907,7 +1907,7 @@ s32 Fld_StepBounce( gameState_t *game, s32 v, s32 *p )
         *p = -1;
         game->leader->body.y += pl->unk_EC;
         pl->unk_EC += 4;
-        if ( game->leader->body.y >= D_800D2D9C[2] ) {
+        if ( game->leader->body.y >= flightView[2] ) {
             if ( ++pl->unk_EA >= 3 ) {
                 Fld_EndBounce( game );
             } else {
@@ -1991,7 +1991,7 @@ s32 Fld_StepFall( gameState_t *game, s32 v, s32 *p )
     rec->fallScaleX -= 0x30;
     rec->fallScaleY -= 0x30;
     game->player->dir = ( game->player->dir + 1 ) % 24;
-    game->leader->body.z += D_801322B8.unk_0 & 1;
+    game->leader->body.z += frameTimer.vsyncs & 1;
     return v;
 }
 
@@ -2010,7 +2010,7 @@ void Fld_StartDrop( gameState_t *game )
     if ( pl->unk_7C == 0 ) {
         pl->unk_7C = 1;
         dropTimer = 60;
-        game->leader->body.y = D_800D2D9C[2] - 0x1700;
+        game->leader->body.y = flightView[2] - 0x1700;
     }
 }
 
@@ -2028,7 +2028,7 @@ void Fld_EndDrop( gameState_t *game )
     pl = game->player;
     if ( pl->unk_7C != 0 ) {
         pl->unk_7C = 0;
-        game->leader->body.y = D_800D2D9C[2];
+        game->leader->body.y = flightView[2];
     }
 }
 
@@ -2037,7 +2037,7 @@ void Fld_EndDrop( gameState_t *game )
 Fld_StepDrop
 
 One step of Fld_RunPlayer's chain for the drop (unk_7C): 1 lowers the party leader (body.y)
-and turns the player until it reaches D_800D2D9C[2], then shakes the screen; later the
+and turns the player until it reaches flightView[2], then shakes the screen; later the
 countdown dropTimer ends it (Fld_EndDrop)
 ================
 */
@@ -2049,9 +2049,9 @@ s32 Fld_StepDrop( gameState_t *game, s32 v, s32 *p )
     if ( pl->unk_7C != 0 ) {
         if ( pl->unk_7C == 1 ) {
             game->leader->body.y += 0x100;
-            if ( game->leader->body.y >= D_800D2D9C[2] ) {
+            if ( game->leader->body.y >= flightView[2] ) {
                 Snd_Play( 8 );
-                game->leader->body.y = D_800D2D9C[2];
+                game->leader->body.y = flightView[2];
                 pl->unk_7C = 2;
                 game->player->unk_10 = 1;
                 viewMotion.shakeY.half.step = 31;
@@ -2209,8 +2209,8 @@ s32 Fld_StepPartyScale( gameState_t *game, s32 v, s32 *p )
 
     rec = game->leaderMove;
     if ( game->leader->body.flags & BODYF_SCALED ) {
-        rec->scale.x += rec->scale.speedX * D_800D300C;
-        rec->scale.y += rec->scale.speedY * D_800D300C;
+        rec->scale.x += rec->scale.speedX * frameStep;
+        rec->scale.y += rec->scale.speedY * frameStep;
         if ( rec->scale.x < 0 ) {
             rec->scale.x = 0;
         }
@@ -2339,7 +2339,7 @@ void Fld_StepTint( fldBody_t *body, fldAnim_t *anim )
         } else {
             anim->flags |= 0x8;
         }
-        if ( !( D_800D2C50 & 0x20000004 ) ) {
+        if ( !( runFlags & ( RUNF_SCREEN | RUNF_MENU ) ) ) {
             if ( anim->r != 0 ) {
                 anim->r -= 4;
             }
@@ -2356,7 +2356,7 @@ void Fld_StepTint( fldBody_t *body, fldAnim_t *anim )
         } else {
             anim->flags |= 0x8;
         }
-        if ( !( D_800D2C50 & 0x20000004 ) ) {
+        if ( !( runFlags & ( RUNF_SCREEN | RUNF_MENU ) ) ) {
             if ( anim->r < 0x80 ) {
                 anim->r += 4;
             }
@@ -2609,7 +2609,7 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
         }
         break;
     case 3:
-        if ( D_800D2C50 & 0x2 ) {
+        if ( runFlags & RUNF_SCRIPT ) {
             break;
         }
         if ( worldMode != 0 ) {
@@ -2747,7 +2747,7 @@ s32 Fld_StepInvisible( gameState_t *game, s32 v, s32 *p )
         }
         break;
     case 2:
-        if ( !( D_800D2C50 & 0x2 ) && --game->player->spellTime <= 0 ) {
+        if ( !( runFlags & RUNF_SCRIPT ) && --game->player->spellTime <= 0 ) {
             game->player->invisible = 3;
         }
         break;
@@ -3042,7 +3042,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
     rec = game->leader;
     pl = game->player;
     if ( Fld_IsDebugWalk() == 0 ) {
-        if ( D_800D2D9C[2] >= D_800C75E8[1][2] && ( rec->body.flags & BODYF_SOLID )
+        if ( flightView[2] >= flightViews[1][2] && ( rec->body.flags & BODYF_SOLID )
              && pl->unk_E0 == 0 ) {
             moved = Fld_BlockStep( &rec->body, dx, dz, 0 );
             if ( moved ) {
@@ -3154,7 +3154,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
             }
         }
     }
-    if ( pl->vehicle != 0 && pl->vehicleKind == 2 && vehicleBoarded != 0 && D_800D2C50 == 0
+    if ( pl->vehicle != 0 && pl->vehicleKind == 2 && vehicleBoarded != 0 && runFlags == 0
          && ( v & 0x80000 ) ) {
         Fld_ReadTileAhead( game, 0, 0 );
         hit[0] = D_800D3048[0];
@@ -3441,7 +3441,7 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
 
     pl = game->player;
     pos = game->leader;
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         return v;
     }
     x = pos->body.fracX;
@@ -3468,7 +3468,7 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
             tx = x / 4096;
             tz = -z / 4096;
             if ( !Fld_IsDebugWalk() ) {
-                if ( D_800D2D9C[2] == 0 && ( pos->body.flags & BODYF_SOLID ) && pl->unk_E0 == 0
+                if ( flightView[2] == 0 && ( pos->body.flags & BODYF_SOLID ) && pl->unk_E0 == 0
                      && ( slope = Fld_FindSlope( &pos->body, &tx, &tz ) ) >= 0 ) {
                     if ( slope == 99 ) {
                         if ( Fld_IsDashFull( game ) ) {
@@ -3511,7 +3511,7 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
                         hit[2] = Fld_GetQuarterAttr( &pos->body, tx, tz + 7 );
                     }
                     hit[3] = hit[0] | hit[1] | hit[2];
-                    if ( hit[3] == 7 && !( D_800D2C50 & 0x2 )
+                    if ( hit[3] == 7 && !( runFlags & RUNF_SCRIPT )
                          && ( pos->body.flags & BODYF_SOLID ) ) {
                         side = -1;
                         if ( pl->dir == 0 || pl->dir == 12 ) {
@@ -3562,7 +3562,8 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
             dz = pos->body.z - moveTarget.toZ;
         }
     }
-    if ( pl->act.kind == TOOL_GRAPPLE && D_800D2F18 == 2 && !( D_800D2C50 & 0x60000006 ) ) {
+    if ( pl->act.kind == TOOL_GRAPPLE && D_800D2F18 == 2
+         && !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) ) ) {
         pl->stepX = D_800D2DFC;
         pl->stepZ = D_800D2E0A;
     }
@@ -3657,7 +3658,7 @@ s32 Fld_RunPlayer( s32 v )
     pl = gameState.player;
     anim = &leaderShadow;
     walk = 0;
-    if ( !( D_800D2C50 & 0x40000000 ) && gameState.map == 0 && fldMusic == 0x40FFF ) {
+    if ( !( runFlags & RUNF_BATTLE ) && gameState.map == 0 && fldMusic == 0x40FFF ) {
         n = 2;
         if ( pl->vehicle ) {
             n = pl->vehicleKind;
@@ -3667,15 +3668,15 @@ s32 Fld_RunPlayer( s32 v )
             Snd_PlayMusic( id );
         }
     }
-    if ( ( D_800D2C50 & 0x20000000 ) && screenStack[screenDepth] == 13 ) {
+    if ( ( runFlags & RUNF_SCREEN ) && screenStack[screenDepth] == 13 ) {
         return v;
     }
     pl->stepX = pl->stepZ = 0;
     pushX = pushZ = 0;
-    if ( D_800D2C50 & 0x4 ) {
+    if ( runFlags & RUNF_MENU ) {
         Fld_ScrollView( game, &pl->stepX, &pl->stepZ );
     } else {
-        if ( !( D_800D2C50 & 0x40000000 ) ) {
+        if ( !( runFlags & RUNF_BATTLE ) ) {
             found = 0;
             for ( i = 0; i < partySize; i++ ) {
                 found |= gameState.chars[gameState.party.ids[i]].states & 0x2;
@@ -3704,7 +3705,7 @@ s32 Fld_RunPlayer( s32 v )
         } else {
             pl->anim.flags &= ~0x800;
         }
-        if ( D_800D2C50 == 0 || ( body->flags & BODYF_SCRIPTED ) ) {
+        if ( runFlags == 0 || ( body->flags & BODYF_SCRIPTED ) ) {
             v = Fld_StepInput( game, v, &walk );
             if ( ( body->flags & ( BODYF_SCRIPTED | BODYF_TO_TARGET ) ) == BODYF_SCRIPTED
                  && *move->step == 0xFF ) {
@@ -3714,8 +3715,8 @@ s32 Fld_RunPlayer( s32 v )
                 }
             }
         }
-        if ( !( D_800D2C50 & 0x60000004 ) ) {
-            if ( D_800D2C50 & 0x2 ) {
+        if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) ) {
+            if ( runFlags & RUNF_SCRIPT ) {
                 v = 0;
             }
             ch = &game->chars[game->party.ids[0]];
@@ -3749,7 +3750,7 @@ s32 Fld_RunPlayer( s32 v )
             v = Fld_StepCurse( game, v, &walk );
             v = Fld_StepStrips( game, v, &walk );
         }
-        if ( !( D_800D2C50 & 0x40000004 ) ) {
+        if ( !( runFlags & ( RUNF_BATTLE | RUNF_MENU ) ) ) {
             Fld_PickLeaderAnim( game, v, walk );
         }
         v = Fld_MoveLeader( game, v, walk );
@@ -3757,17 +3758,17 @@ s32 Fld_RunPlayer( s32 v )
         func_80044F88( body );
         windowsOn = fldMap.header->windows && walk == 0 && pl->dash.state == 0
                      && pl->act.state == 0 && screenFade.mode == 0
-                     && !( D_800D2C50 & 0x40000006 );
-        if ( ( D_800D2C50 & 0x2 ) && D_800D2DC0 ) {
+                     && !( runFlags & ( RUNF_BATTLE | RUNF_MENU | RUNF_SCRIPT ) );
+        if ( ( runFlags & RUNF_SCRIPT ) && D_800D2DC0 ) {
             windowsOn = 1;
         }
-        if ( ( D_800D2C50 & 0x20000000 ) && screenStack[screenDepth] == 13 ) {
+        if ( ( runFlags & RUNF_SCREEN ) && screenStack[screenDepth] == 13 ) {
             windowsOn = 0;
         }
         if ( windowsOn ) {
             if ( windowsDelay ) {
                 windowsOn = 0;
-                if ( !( D_800D2C50 & 0x60000004 ) ) {
+                if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) ) {
                     windowsDelay--;
                     if ( windowsDelay == 0 && ( fldLayers[1].flags & LAYERF_WINDOWS ) ) {
                         Fld_RedrawWindows( &fldLayers[1] );
@@ -3777,11 +3778,11 @@ s32 Fld_RunPlayer( s32 v )
         } else {
             windowsDelay = 30;
         }
-        if ( !( D_800D2C50 & 0x60000004 ) ) {
+        if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) ) {
             if ( ( gameState.leader->body.flags & BODYF_IN_VIEW ) && pl->knock.state == 0
                  && !( gameState.leader->body.flags & BODYF_FALLING ) && Fld_GetFootprints()
                  && VSYNC_EVERY( 7 ) ) {
-                Fld_SpawnEffect( FLDFX_FOOTPRINT, 0x25A, ( ( D_801322B8.unk_0 & 0xF ) >> 3 ) + 7,
+                Fld_SpawnEffect( FLDFX_FOOTPRINT, 0x25A, ( ( frameTimer.vsyncs & 0xF ) >> 3 ) + 7,
                                  body->x, body->z, body->y, body->dir, body->layer, -1 );
             }
             if ( pl->unk_10 ) {
@@ -3927,7 +3928,7 @@ s32 Fld_RunPlayer( s32 v )
         sy = ( body->z - pl->layer->scrollY - viewH / 2 ) * scale2;
     }
     anim->pos.vy = sy;
-    if ( D_800D2EE8 ) {
+    if ( viewZoom ) {
         leaderShadow.pos.vy += 5;
     }
     body->flags &= ~( BODYF_IN_WINDOW0 | BODYF_IN_WINDOW1 );
@@ -3961,7 +3962,7 @@ s32 Fld_RunPlayer( s32 v )
         fldMap.scrollSumX %= 16;
         fldMap.scrollSumZ %= 16;
     }
-    if ( !( D_800D2C50 & 0x60000004 ) ) {
+    if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) ) {
         for ( i = 0; i < 15; i++ ) {
             leaderTrailX[i] = leaderTrailX[i + 1];
             leaderTrailZ[i] = leaderTrailZ[i + 1];
@@ -4012,20 +4013,20 @@ void Fld_RunFrame( u_long **ot, s32 buf )
 
     game = &gameState;
     Gfx_SetViewOwnScale( &fldView );
-    fldRunning = ( D_800D2C50 & 0x60000104 ) == 0;
+    fldRunning = ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_FIELD_HELD | RUNF_MENU ) ) == 0;
     Fld_RunEffects();
     pl = game->player;
     Gfx_SetView( &fldView );
     if ( !( game->leader->body.flags & BODYF_IN_VIEW ) ) {
         return;
     }
-    if ( D_800D2C50 & 0x20000004 ) {
+    if ( runFlags & ( RUNF_SCREEN | RUNF_MENU ) ) {
         pl->anim.hold++;
     }
     pl->anim.depth = liftShadow.depth = game->leader->body.layer;
     leaderShadow.depth = pl->vehicle == 0 ? game->leader->body.layer : 0;
     draw = !( pl->anim.flags & 0x4 ) || pl->anim.unk_22 < 0xC0;
-    if ( draw && pl->unk_148 != 0 && !( D_800D2C50 & 0x60000004 ) ) {
+    if ( draw && pl->unk_148 != 0 && !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) ) {
         pl->unk_148--;
         if ( !( viewMotion.shakeX.half.step | viewMotion.shakeY.half.step )
              && ( pl->unk_148 & 1 ) ) {
@@ -4089,7 +4090,7 @@ Fld_DrawModeChars into main()'s OTs ot of buffer buf
 */
 void Fld_Frame( u_long **ot, s32 buf )
 {
-    if ( !( D_800D2C50 & 0x40000100 ) ) {
+    if ( !( runFlags & ( RUNF_BATTLE | RUNF_FIELD_HELD ) ) ) {
         savedSp = SetSp( 0x1F8003C0 );
         Fld_RunFrame( ot, buf );
         SetSp( savedSp );

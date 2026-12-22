@@ -367,7 +367,7 @@ void Btl_DrawTargetCursor( u_long *ot, menuPanel_t *panel, s32 id, s32 arg3 )
     Menu_SetDrawTarget( ot, panel );
     Menu_DrawSprt( obj->screen.xy.vx - gameSettings.screenX - panel->rect.x - 8,
                    obj->screen.xy.vy - gameSettings.screenY - panel->rect.y - 32, 16, 16,
-                   ( ( D_801322B8.unk_0 * 4 ) & 0x30 ) + 0xA0, 0xA0, 0x3D0, 0x109 );
+                   ( ( frameTimer.vsyncs * 4 ) & 0x30 ) + 0xA0, 0xA0, 0x3D0, 0x109 );
 }
 
 /*

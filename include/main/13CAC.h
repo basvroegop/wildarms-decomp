@@ -203,7 +203,7 @@ extern s16              viewRows;           // and the period of Fld_ProjectLaye
 /* ===== Resuming the field, another program and the resources ===== */
 void  Fld_ReloadMap( void );
 void  Sys_LoadUtBin( s32 flag, s32 which );
-void  Fld_Resume( s32 flag );               // flag: 0x40000000 or 0x20000000 (a D_800D2C50 bit)
+void  Fld_Resume( s32 flag );               // flag: RUNF_BATTLE or RUNF_SCREEN
 void  Sys_SeekStream( void );
 void  Sys_ExecOpening( void );              // starts with ResetGraph and StopRCnt (main, 33EE8,
                                             // 48D0C)

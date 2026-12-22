@@ -48,7 +48,9 @@ extern s32              leaderCellShown;    // (281D4 loads it, Sys_LoadChBin re
 extern s32              saverIdle;          // frames without input, counted up to
                                             // saverDelay (10770; invented name, R7)
 extern s16              D_800D2F18;         // also 281D4, 2D704, 33EE8
-extern s32              D_800D2FD8;
+extern s32              leaderScreenX;      // the leader's x from the screen's centre (10770),
+                                            // where the leader's sounds are heard
+                                            // (Snd_PlayPanned)
 extern u16              D_800D304E;
 extern s32              momentum[24];       // the leader's speed per direction on ground
                                             // with attribute 0x40000 and in the flying vehicle

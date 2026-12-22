@@ -80,7 +80,7 @@ struct fldActor_s {
     u8                      *step;      // at (Fld_ActorMoves)
     s16                     frames;     // frames left of the step
     u8                      unk_76[0x2];
-    s16                     scaleSpeedX; // added to scaleX, scaleY per frame, times D_800D300C
+    s16                     scaleSpeedX; // added to scaleX, scaleY per frame, times frameStep
     s16                     scaleSpeedY; // (Fld_DrawActors)
     s32                     scaleX;     // the sprite's scale with BODYF_SCALED, 0x1000 = 1;
     s32                     scaleY;     // Fld_ActorBounce keeps the parts of its steps below a

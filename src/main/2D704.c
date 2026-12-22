@@ -219,7 +219,7 @@ void Fld_StartScatter( fldEffect_t *rec, s32 id, s32 arg2 )
         break;
     case 9:
         if ( VSYNC_EVERY( 0 ) ) {
-            body->dir = D_801322B8.unk_0 % 24;
+            body->dir = frameTimer.vsyncs % 24;
         }
         angle = body->dir * 170;
         rec->unk_70 -= rsin( angle ) / 512;
@@ -228,7 +228,7 @@ void Fld_StartScatter( fldEffect_t *rec, s32 id, s32 arg2 )
         break;
     case 10:
         if ( VSYNC_EVERY( 0 ) ) {
-            body->dir = D_801322B8.unk_0 % 24;
+            body->dir = frameTimer.vsyncs % 24;
         }
         angle = body->dir * 170;
         rec->unk_70 -= rsin( angle ) / 1024;
@@ -239,7 +239,7 @@ void Fld_StartScatter( fldEffect_t *rec, s32 id, s32 arg2 )
         break;
     case 11:
         if ( VSYNC_EVERY( 0 ) ) {
-            body->dir = D_801322B8.unk_0 % 24;
+            body->dir = frameTimer.vsyncs % 24;
         }
         angle = body->dir * 170;
         rec->unk_70 -= rsin( angle ) / 1024;
@@ -346,7 +346,7 @@ the record is freed otherwise
 void Fld_StartBombs( fldEffect_t *rec, s32 id, s32 arg2 )
 {
     if ( bombCount < 8 ) {
-        Snd_PlayPanned( 10, D_800D2FD8 );
+        Snd_PlayPanned( 10, leaderScreenX );
         rec->unk_64 = 0;
         bombCount++;
         Fld_InitAnim( &rec->anim, 0x25A, 2, 0, 0, 1 );
@@ -370,7 +370,7 @@ Update handler: places the draw area as Fld_EffectFootprint does; when Fld_RunAn
 landed, the first time (body unk_0 0) starts animation entry 3 of 0x25A at height -0x100 with
 sound 9 and sets up every actor Fld_FindBreakable finds under it (its own animation, the splash of
 Fld_BreakActor), and the second time ends the record; until then effectShadow follows it. Counts
-unk_18 while fldRunning is clear, with D_800D2C50 flag 0x2 before the landing, or while the
+unk_18 while fldRunning is clear, with RUNF_SCRIPT before the landing, or while the
 player runs action 9
 
 The counter's increment stands in both arms of the last test: GCC 2.7 cross-jumps the two after
@@ -442,7 +442,7 @@ void Fld_EffectBombs( fldEffect_t *rec )
     }
     if ( fldRunning == 0 ) {
         anim->hold++;
-    } else if ( ( ( D_800D2C50 & 0x2 ) && body->flags == 0 )
+    } else if ( ( ( runFlags & RUNF_SCRIPT ) && body->flags == 0 )
                 || ( gameState.player->act.state != 0
                      && gameState.player->act.kind == TOOL_WATCH ) ) {
         anim->hold++;
@@ -1186,7 +1186,7 @@ void Fld_EffectHanpan( fldEffect_t *rec )
                         actor = Fld_GetActor( hit - 1 );
                         if ( actor->flags & ( ACTF_CHEST | ACTF_LOOSE ) ) {
                             if ( ( actor->flags & ACTF_CHEST ) || actor->def->item != -1 ) {
-                                if ( D_800D2C50 & 0x2 ) {
+                                if ( runFlags & RUNF_SCRIPT ) {
                                     moved = 1;
                                 } else {
                                     D_8010DFB8.unk_0[12].n = actor->def->item;
@@ -1198,7 +1198,7 @@ void Fld_EffectHanpan( fldEffect_t *rec )
                                 }
                             }
                         } else if ( actor->flags & ACTF_HANPAN ) {
-                            if ( D_800D2C50 & 0x2 ) {
+                            if ( runFlags & RUNF_SCRIPT ) {
                                 moved = 1;
                             } else {
                                 place->body.x = actor->body.x;
@@ -1744,7 +1744,7 @@ void Fld_RunEffects( void )
     fldEffect_t *rec;
     s32 i;
 
-    if ( fldRunning != 0 && footprintTime != 0 && ( D_801322B8.unk_0 & 1 ) ) {
+    if ( fldRunning != 0 && footprintTime != 0 && ( frameTimer.vsyncs & 1 ) ) {
         footprintTime--;
     }
     for ( rec = fldEffects, i = 0; i < 40; i++, rec++ ) {
@@ -1980,7 +1980,7 @@ s32 Fld_ReadTileAhead( gameState_t *game, s32 mask, s32 flag )
     u32             tile;
     u32             *attr;
 
-    if ( !( D_800D2C50 & 0x60000000 ) ) {
+    if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) ) {
         body = &game->leader->body;
         row = worldMode ? 0 : body->layer;
         layer = game->player->layer;
@@ -2015,7 +2015,7 @@ s32 Fld_ReadTileAhead( gameState_t *game, s32 mask, s32 flag )
         D_800D304A = *attr;
         return *attr;
     }
-    // R36: falls off the end as retail does, which leaves the flags D_800D2C50 & 0x60000000 in $v0
+    // R36: falls off the end as retail does, which leaves the tested runFlags bits in $v0
 }
 
 /*
@@ -2082,8 +2082,8 @@ Fld_LoadQuarterAttrs
 Fills quarterAttrs with the quarter-tile attributes (3 bits each) of the 3 x 3 tiles around the
 place x, z of body's layer, wrapped around the map. For the party leader on a wrapped map
 (worldMode), the player record's mode then clears the quarters of other tiles: with unk_12 clear
-those of kinds 1 and 7; else by unk_14E 0 maps them through D_800C7F64, 1 (once D_800D2D9C[2] has
-reached D_800C75E8[1][2]) clears all but kind 3, 2 those of kinds 5 and 7
+those of kinds 1 and 7; else by unk_14E 0 maps them through D_800C7F64, 1 (once flightView[2] has
+reached flightViews[1][2]) clears all but kind 3, 2 those of kinds 5 and 7
 ================
 */
 void Fld_LoadQuarterAttrs( fldBody_t *body, s32 x, s32 z )
@@ -2137,7 +2137,7 @@ void Fld_LoadQuarterAttrs( fldBody_t *body, s32 x, s32 z )
                 }
                 break;
             case 1:
-                if ( D_800D2D9C[2] < D_800C75E8[1][2] ) {
+                if ( flightView[2] < flightViews[1][2] ) {
                     break;
                 }
                 for ( cz = tz, i = 0; i < 3; i++ ) {

@@ -11,7 +11,7 @@
 ================
 Sys_LoadSyBin
 
-Loads SY0.BIN into resources -1 (the windows' images) and -10 (sounds); with D_800D2C4F set
+Loads SY0.BIN into resources -1 (the windows' images) and -10 (sounds); with attractMode set
 SY1.BIN, whose -10 is longer. Without the disc's files both come from the development unit's memory
 ================
 */
@@ -22,11 +22,11 @@ void Sys_LoadSyBin( void )
 
     if ( sysFlags & SYSF_FILES ) {
         id = sysFileIds;
-        if ( D_800D2C4F ) {
+        if ( attractMode ) {
             id++;
         }
         size = 0x51000;
-        if ( D_800D2C4F ) {
+        if ( attractMode ) {
             size = 0x5B000;
         }
         do {
@@ -38,7 +38,7 @@ void Sys_LoadSyBin( void )
         return;
     }
     memcpy( Sys_GetResource( -1 ), Sys_GetDevBuffer( -1 ), 0xB000 );
-    if ( D_800D2C4F ) {
+    if ( attractMode ) {
         memcpy( Sys_GetResource( -10 ), (void *)0x806E0000, 0x50000 );
         return;
     }
@@ -89,7 +89,7 @@ void Sys_LoadSyImages( void )
 ================
 Sys_LoadPcBin
 
-Loads PC0.BIN (PC1.BIN with D_800D2C4F set) into resources -2 (the common field images), -15 (the
+Loads PC0.BIN (PC1.BIN with attractMode set) into resources -2 (the common field images), -15 (the
 start of a new game, Game_InitNewGame) and -8 (sounds), one after the other.
 Without the disc's files they come from the development unit's memory
 ================
@@ -99,7 +99,7 @@ void Sys_LoadPcBin( void )
     u16     *id;
 
     if ( sysFlags & SYSF_FILES ) {
-        if ( D_800D2C4F ) {
+        if ( attractMode ) {
             id = &sysFileIds[SYS_PC1];
         } else {
             id = &sysFileIds[SYS_PC0];
@@ -114,7 +114,7 @@ void Sys_LoadPcBin( void )
     }
     memcpy( Sys_GetResource( -2 ), Sys_GetDevBuffer( -2 ), 0x5E00 );
     memcpy( Sys_GetResource( -15 ), Sys_GetDevBuffer( -15 ), 0x200 );
-    if ( D_800D2C4F ) {
+    if ( attractMode ) {
         memcpy( Sys_GetResource( -8 ), (void *)0x80688000, 0x6C00 );
         return;
     }

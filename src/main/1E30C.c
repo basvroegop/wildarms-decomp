@@ -211,7 +211,7 @@ s32 Fld_IsTileAnimRunning( void )
 ================
 Menu_StepCursorPattern
 
-While windows are in use (D_800D2C50: a text box, a script or a menu): queues a move of the
+While windows are in use (runFlags: a text box, a script or a menu): queues a move of the
 pattern's next cell (16 of 32x16 at 4 bits, eight to a row from (0x340, 0x1E0)) to (0x340, 0x1D0),
 the texture window that the cursor's bar repeats (menuCursorPrims_t), a new cell every two frames
 ================
@@ -220,11 +220,11 @@ void Menu_StepCursorPattern( void )
 {
     s32 cell;
 
-    if ( D_800D2C50 & 0x20000006 ) {
+    if ( runFlags & ( RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) ) {
         cell = ( cursorPatternStep & 0x1F ) >> 1;
         Gfx_QueueVram( VRAMQ_MOVE, ( cell % 8 ) * 8 + 0x340, ( cell / 8 ) * 16 + 0x1E0, 8, 16,
                        (char *)( ( 0x1D0 << 16 ) | 0x340 ) );
-        cursorPatternStep = ( cursorPatternStep + D_800D300C ) & 0x1F;
+        cursorPatternStep = ( cursorPatternStep + frameStep ) & 0x1F;
     }
 }
 
@@ -246,7 +246,7 @@ void Fld_StepTileAnims( void )
     s32             i;
     s32             shown;
 
-    if ( D_800D2C50 & 0x40000004 ) {
+    if ( runFlags & ( RUNF_BATTLE | RUNF_MENU ) ) {
         return;
     }
     shown = 0;
@@ -308,7 +308,7 @@ s32 Gfx_StepColourAnim( colourAnim_t *e )
 {
     s32 wrapped;
 
-    e->time -= D_800D300C;
+    e->time -= frameStep;
     wrapped = 0;
     if ( e->time <= 0 || e->frame < 0 ) {
         e->frame++;
@@ -348,7 +348,7 @@ s32 Gfx_StartClutAnim( u8 *data, s16 x, s16 y, s16 w, s16 h )
         if ( rec->flags & CLUTF_USED ) {
             continue;
         }
-        rec->flags = ( D_800D2C50 & 0x40000000 ) ? CLUTF_USED | CLUTF_BATTLE
+        rec->flags = ( runFlags & RUNF_BATTLE ) ? CLUTF_USED | CLUTF_BATTLE
                                                 : CLUTF_USED | CLUTF_FIELD;
         e = rec->colours;
         rect = &rec->rect;
@@ -453,7 +453,7 @@ void Gfx_StepClutAnims( void )
     s32                 j;
 
     run = CLUTF_FIELD;
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         run = CLUTF_BATTLE;
     }
     rec = clutAnims;

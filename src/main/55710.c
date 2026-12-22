@@ -148,8 +148,8 @@ void Sys_HoldMeterPeak( s32 value, s32 i, s32 div )
 ================
 Sys_DrawMeter
 
-Draws the debug meter into buffer buf: the horizontal-sync counts of D_801322B8 as bars (the
-first two with a held peak), the frame step D_800D300C as a number
+Draws the debug meter into buffer buf: the horizontal-sync counts of frameTimer as bars (the
+first two with a held peak), the frame step frameStep as a number
 ================
 */
 void Sys_DrawMeter( u_long *ot, s32 buf )
@@ -160,33 +160,33 @@ void Sys_DrawMeter( u_long *ot, s32 buf )
     u32 div;
     u32 mode;
 
-    if ( sysFlags & 0x4 ) {
+    if ( sysFlags & SYSF_METER ) {
         div = 1;
-        if ( ( mode = D_800D3024 ) != 0 ) {
+        if ( ( mode = vsyncMode ) != 0 ) {
             div = mode;
         }
 
         bar = &meterPrims[buf][0];
-        bar->x1 = bar->x3 = ( D_801322B8.unk_18 + 24 ) / div;
+        bar->x1 = bar->x3 = ( frameTimer.workLine + 24 ) / div;
         AddPrim( ot, bar++ );
-        Sys_HoldMeterPeak( D_801322B8.unk_18, 0, div );
+        Sys_HoldMeterPeak( frameTimer.workLine, 0, div );
         bar->x0 = bar->x2 = meterPeaks[0] - 1;
         bar->x1 = bar->x3 = meterPeaks[0];
         AddPrim( ot, bar );
 
         bar = &meterPrims[buf][2];
-        bar->x1 = bar->x3 = ( D_801322B8.unk_20 + 24 ) / div;
+        bar->x1 = bar->x3 = ( frameTimer.drawLine + 24 ) / div;
         AddPrim( ot, bar++ );
-        Sys_HoldMeterPeak( D_801322B8.unk_20, 1, div );
+        Sys_HoldMeterPeak( frameTimer.drawLine, 1, div );
         bar->x0 = bar->x2 = meterPeaks[1] - 1;
         bar->x1 = bar->x3 = meterPeaks[1];
         AddPrim( ot, bar );
 
         bar = &meterPrims[buf][6];
-        bar->x1 = bar->x3 = ( D_801322B8.unk_10 + 24 ) / div;
+        bar->x1 = bar->x3 = ( frameTimer.vsyncLine + 24 ) / div;
         AddPrim( ot, bar );
 
-        area = Sys_Print( 8, 220, ot, meterTextPrims[buf], "%d", D_800D300C );
+        area = Sys_Print( 8, 220, ot, meterTextPrims[buf], "%d", frameStep );
         rect.x = 0;
         rect.y = buf * gameSettings.screenH;
         rect.w = gameSettings.screenW;
@@ -300,11 +300,11 @@ void Sys_ResetMeter( void )
 Sys_DebugKeys
 
 The debug view keys, with debug flag 0x1 of debugFlags: key 0x1000 turns the free view
-(D_800D2C50 bit 31) on, else off. While it is on, 0x1000000 ends it; in flags 0x22 of
-sysFlags, 0x8000000 starts an encounter (Fld_SetEncounter) where Fld_GetEncounterKind allows one
-(and swallows pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles flag 0x20 of
-sysFlags.
-Without flags 0x60000000, in flags 0x22 and with 0x2000 held, the keys turn and move the view
+(RUNF_DEBUG_VIEW) on, else off. While it is on, 0x1000000 ends it; with
+SYSF_DEBUG, 0x8000000 starts an encounter (Fld_SetEncounter) where Fld_GetEncounterKind allows one
+(and swallows pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles
+SYSF_DEBUG_KEY.
+On the field, with SYSF_DEBUG and with 0x2000 held, the keys turn and move the view
 fldView (viewTurnSteps counts a step of 8 frames); then Fld_RedrawLayers rebuilds it
 ================
 */
@@ -315,39 +315,40 @@ u32 Sys_DebugKeys( u32 pad )
 
     moved = 0;
     if ( debugFlags & 0x1 ) {
-        if ( !( D_800D2C50 & 0x60000004 ) ) {
+        if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) ) {
             if ( pad & 0x1000 ) {
-                D_800D2C50 |= 0x80000000;
+                runFlags |= RUNF_DEBUG_VIEW;
             } else {
-                D_800D2C50 &= 0x7FFFFFFF;
+                runFlags &= ~RUNF_DEBUG_VIEW;
             }
         }
-        if ( D_800D2C50 < 0 ) {
+        if ( runFlags < 0 ) {
             if ( pad & 0x1000000 ) {
-                D_800D2C50 &= 0x7FFFFFFF;
-            } else if ( sysFlags & 0x22 ) {
+                runFlags &= ~RUNF_DEBUG_VIEW;
+            } else if ( sysFlags & SYSF_DEBUG ) {
                 if ( pad & 0x8000000 ) {
                     if ( Fld_GetEncounterKind() ) {
                         Fld_SetEncounter( -1, -1, 0, 0, 0 );
                         pad = 0;
-                        D_800D2C50 &= 0x7FFFFFFF;
+                        runFlags &= ~RUNF_DEBUG_VIEW;
                     }
                 } else if ( pad & 0x2000000 ) {
                     gameState.leader->body.layer = ( gameState.leader->body.layer + 1 ) & 3;
                     gameState.player->anim.depth = gameState.leader->body.layer;
-                    D_800D2C50 &= 0x7FFFFFFF;
+                    runFlags &= ~RUNF_DEBUG_VIEW;
                     gameState.player->layer = &fldLayers[gameState.leader->body.layer / 2];
                 }
             }
         }
         if ( pad & 0x4000000 ) {
             if ( ( pad & 0x500 ) == 0x500 ) {
-                sysFlags ^= 0x20;
-                D_800D2C50 &= 0x7FFFFFFF;
+                sysFlags ^= SYSF_DEBUG_KEY;
+                runFlags &= ~RUNF_DEBUG_VIEW;
             }
         }
         view = &fldView;
-        if ( !( D_800D2C50 & 0x60000000 ) && ( sysFlags & 0x22 ) && ( pad & 0x2000 ) ) {
+        if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) && ( sysFlags & SYSF_DEBUG )
+             && ( pad & 0x2000 ) ) {
             if ( pad & 0x4000000 ) {
                 Gfx_ResetView( view );
                 moved = -1;
@@ -1284,7 +1285,7 @@ void Btl_Reset( btlCtx_t *ctx, s32 what )
         ctx->flags = 0;
         ctx->rounds = 0;
         D_8010E14C = 0;
-        if ( D_800D2C50 & 0x2 ) {
+        if ( runFlags & RUNF_SCRIPT ) {
             ctx->unk_A = 0;
             ctx->flags |= 0x9;
             for ( i = 0; eventEncounters[i].id >= 0; i++ ) {
@@ -1373,7 +1374,7 @@ void Btl_Start( s32 arg0 )
 
     ctx = btlCtx;
     Btl_InitCtx( ctx );
-    D_800D2C50 |= 0x40000000;
+    runFlags |= RUNF_BATTLE;
     Fld_ShowLayers( 0 );
     btlLoadState = 0;
     if ( gameState.battles < 0xFFFF ) {
@@ -1483,9 +1484,9 @@ void Btl_Leave( void )
     btlBackdropId = 0xFE;
     DrawSync( 0 );
     D_8012D228.unk_1A &= ~0x80;
-    D_800D2C50 &= ~0x40000000;
+    runFlags &= ~RUNF_BATTLE;
     Fld_ShowLayers( 1 );
-    Fld_Resume( 0x40000000 );
+    Fld_Resume( RUNF_BATTLE );
 }
 
 /*
@@ -1504,7 +1505,7 @@ s32 Btl_Frame( u32 pad )
 
     ctx = btlCtx;
     btlButtons = pad;
-    if ( !( D_800D2C50 & 0x40000000 ) ) {
+    if ( !( runFlags & RUNF_BATTLE ) ) {
         return pad;
     }
     if ( btlLoadState != -1 ) {
@@ -1544,9 +1545,9 @@ s32 Btl_Frame( u32 pad )
         }
         break;
     }
-    if ( !( D_800D2C50 & 0x4 ) ) {
+    if ( !( runFlags & RUNF_MENU ) ) {
         if ( ( ctx->step & 0x8000 )
-             || ( ( sysFlags & 0x22 ) && ( pad & 0x04000A00 ) == 0x04000A00 ) ) {
+             || ( ( sysFlags & SYSF_DEBUG ) && ( pad & 0x04000A00 ) == 0x04000A00 ) ) {
             Btl_Leave();
         }
     }
@@ -1571,7 +1572,7 @@ void Btl_Draw( u_long **ot, s32 buf )
     VECTOR          out;
 
     ctx = btlCtx;
-    if ( ( D_800D2C50 & 0x40000000 ) && btlLoadState == -1 ) {
+    if ( ( runFlags & RUNF_BATTLE ) && btlLoadState == -1 ) {
         btlNextDrMode = btlDrModes[buf];
         Btl_DivMovePos( &ctx->cam.moves[CAM_EYE], 0x100 );
         Btl_DivMovePos( &ctx->cam.moves[CAM_AT], 0x100 );
@@ -1713,7 +1714,7 @@ Btl_LoadFile
 Loads one of the battle's files, by kind: 1 the field (btlBackdropId) to 0x80183000, 2 and 5 the
 monsters to 0x801A3000 (file 2 with D_8010DFB8's variable 19 set, else 1), 3 and 4 the two
 parts of btlEncounter's file to 0x801D0000 and 0x801D0800, 6 the summon place summonPlace, 7 file
-D_800D2EB6 + 5 to 0x8017C000. With sysFlags bit 0x80 the file is read from the disc a step
+D_800D2EB6 + 5 to 0x8017C000. With SYSF_FILES the file is read from the disc a step
 per call (Btl_StepRead; kind 1 by its own state btlLoadState), and kind 10 * k first polls the
 read in progress; without it kind 10 * k copies the file from the development kit's memory at
 0x80200000.. or reads it by name (Cd_ReadHost). cont 0 starts a new read. Returns 1 once
@@ -1834,8 +1835,8 @@ s32 Btl_LoadFile( s32 kind, s32 cont )
             strcpy( path[0], guardianFileNames[summonPlace] );
             strcpy( path[1], "BATL\\BIN\\" );
             strcat( path[1], guardianFileNames[summonPlace] + 1 );
-            Cd_ReadHost( path[0], D_800C7614[0], (void *)0x801A3000, 0x2000 );
-            Cd_ReadHost( path[1], D_800C7614[2], (void *)0x801A5000, 0x2B000 );
+            Cd_ReadHost( path[0], fileExts[0], (void *)0x801A3000, 0x2000 );
+            Cd_ReadHost( path[1], fileExts[2], (void *)0x801A5000, 0x2B000 );
         }
         // fall through
     case 6:
@@ -1853,7 +1854,7 @@ s32 Btl_LoadFile( s32 kind, s32 cont )
         if ( sysFlags & SYSF_FILES ) {
             Btl_StepRead( 0, 0, 0, NULL, 0 );
         } else {
-            Cd_ReadHost( effectFileNames[D_800D2DB0], D_800C7614[0], (void *)0x8017C000, 0x7000 );
+            Cd_ReadHost( effectFileNames[D_800D2DB0], fileExts[0], (void *)0x8017C000, 0x7000 );
         }
         // fall through
     case 7:
@@ -2483,7 +2484,7 @@ void Btl_DrawNums( btlCtx_t *ctx, u_long **ot, s32 buf )
                     setXY4( prim, x, y + numOffsets[i], x + c * 2, y + numOffsets[i],
                             x, y + numOffsets[i] + h, x + c * 2, y + numOffsets[i] + h );
                     if ( num->kind == 6 ) {
-                        prim->clut = GetClut( 0x3C0, D_800C75C8[textColour] + 0x100 );
+                        prim->clut = GetClut( 0x3C0, fontClutRows[textColour] + 0x100 );
                         prim->tpage = GetTPage( 0, 1, 0x3C0, 0x100 );
                     } else {
                         prim->clut = GetClut( 0x3E0, clut + 0x100 );
@@ -2523,7 +2524,7 @@ void Btl_PadCamera( s32 pad, btlCtx_t *ctx )
     VECTOR  pos;    // R36: declared, unused; EU (cdk) keeps the same 0x10 (make eucheck: source)
     s32     step;
 
-    if ( !( D_800D2C50 & 0x4 ) ) {
+    if ( !( runFlags & RUNF_MENU ) ) {
         step = ctx->clockStep / 32;
         if ( pad & 0x1 ) {
             ctx->cam.moves[CAM_EYE].pos.vz += step << 8;
@@ -2583,7 +2584,7 @@ void *Btl_PrintCamera( u_long *ot, void *prim )
     btlMove_t    move;
 
     ctx = btlCtx;
-    if ( !( D_800D2C50 & 0x40000000 ) ) {
+    if ( !( runFlags & RUNF_BATTLE ) ) {
         return prim;
     }
     move.from = ctx->cam.moves[CAM_AT].pos;

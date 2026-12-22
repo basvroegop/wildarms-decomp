@@ -137,7 +137,7 @@ void Menu_ToolsWinDraw( menuWindow_t *win, u_long *ot )
             Menu_DrawSprt( 36, 12, 32, 8, 112, 0, 0x3C0, 0x107 );
             Menu_SetTPage( 0x380, 0x100 );
             if ( count ) {
-                textSpacing.unk_0 = -8;
+                textSpacing.advance = -8;
                 Menu_Printf( 68, 9, textColour, 0, toolNames[chr->tools[win->cursor[0]]] );
                 Menu_SetTPage( 0x3C0, 0x100 );
             }

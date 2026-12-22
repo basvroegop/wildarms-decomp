@@ -149,7 +149,7 @@ void Menu_DrawEditor( u_long *ot, s32 buf )
         if ( i == D_801BF9C4 ) {
             x2 = D_801BF9C8;
             if ( x2 == 1 ) {
-                textSpacing.unk_0 = 5;
+                textSpacing.advance = 5;
                 Menu_Printf( 38, 169, textColour, 1, "%2d", r );
                 Menu_Printf( 38, 178, textColour, 1, "%2d", g );
                 Menu_Printf( 38, 187, textColour, 1, "%2d", b );
@@ -543,9 +543,9 @@ void Menu_EditorInput( s32 pad )
             Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
         }
         if ( pad & 0x200000 ) {
-            D_801BF9F8 = D_801322B8.unk_0 & 7;
+            D_801BF9F8 = frameTimer.vsyncs & 7;
         }
-        if ( ( D_801322B8.unk_0 & 7 ) == D_801BF9F8 && D_801BF9C8 == 1 ) {
+        if ( ( frameTimer.vsyncs & 7 ) == D_801BF9F8 && D_801BF9C8 == 1 ) {
             r = cardPrims->unk_684[D_801BF9C4 + 1] & 0x1F;
             g = ( cardPrims->unk_684[D_801BF9C4 + 1] & 0x3E0 ) >> 5;
             b = ( cardPrims->unk_684[D_801BF9C4 + 1] & 0x7C00 ) >> 10;

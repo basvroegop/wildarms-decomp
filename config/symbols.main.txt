@@ -1888,6 +1888,39 @@ tileAnims = 0x80104648;
 tileAnimTimes = 0x80104A88;
 tileAnimFrames = 0x80104B08;
 clutAnims = 0x8012FA58;
+// 10770 (lane 125): the flags and the timing of the main loop, the map change, the start, the OTs
+textPalette = 0x800C75AC;
+fontClutRows = 0x800C75C8;
+flightViews = 0x800C75E8;
+fileExts = 0x800C7614;
+flightScale = 0x800C7640;
+lzRing = 0x800D2540;
+bootSettings = 0x800D2544;
+noTexWindow = 0x800D2548;
+emptyText = 0x800D2564;
+mapChange = 0x800D2C38;
+attractMode = 0x800D2C4F;
+runFlags = 0x800D2C50;
+startChoice = 0x800D2C5E;
+startState = 0x800D2C7C;
+startChar = 0x800D2CA8;
+showEnding = 0x800D2CAB;
+flightView = 0x800D2D9C;
+mapChangeFlags = 0x800D2DD0;
+newGame = 0x800D2DE0;
+flightLevel = 0x800D2E2C;
+viewZoom = 0x800D2EE8;
+leaderScreenX = 0x800D2FD8;
+frameStep = 0x800D300C;
+otMask = 0x800D3010;
+nextOtMask = 0x800D3014;
+vsyncMode = 0x800D3024;
+debugPrims = 0x80114E40;
+smallOts = 0x80115698;
+rootOts = 0x80117A48;
+bigOts = 0x80117AA0;
+frameTimer = 0x801322B8;
+// @@GLOBALS125
 // @@GLOBALS125
 // @@GLOBALS125
 // @@GLOBALS125
@@ -3485,6 +3518,20 @@ Gfx_StopClutAnim = 0x8002F844; // type:func
 Fld_StartClutAnims = 0x8002F878; // type:func
 Gfx_ClearClutAnims = 0x8002F8F4; // type:func
 Gfx_StepClutAnims = 0x8002F934; // type:func
+// 10770 (lane 125): the frame callbacks, the start-up, the map change
+Sys_SetVSyncCallback = 0x80021390; // type:func
+Sys_ClearVSyncCallback = 0x800213B8; // type:func
+Sys_VSyncCallback = 0x800213D8; // type:func
+Sys_SetDrawSyncCallback = 0x800215B0; // type:func
+Sys_MarkWorkEnd = 0x800215D8; // type:func
+Sys_DrawSyncCallback = 0x80021604; // type:func
+Sys_StartUp = 0x8002184C; // type:func
+Sys_LoadCommonFiles = 0x800218A4; // type:func
+Game_Init = 0x80021904; // type:func
+Fld_StepMapChange = 0x8002198C; // type:func
+Game_Restart = 0x80021D14; // type:func
+Sys_DrawDebugLine = 0x80022684; // type:func
+Fld_ScrEnding = 0x8004FFDC; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

@@ -37,9 +37,9 @@ Status after this lane: 165 byte gates OK after `rm -rf build asm && make split 
 | id | file | kind | loaded at | bytes loaded | loader (main) | module(s) |
 |---|---|---|---|---|---|---|
 | 2 | SYS\SY0.BIN | data (resource table) | 0x80164000 (block -1) | 0x51000 | Sys_LoadSyBin (12B34) | - |
-| 3 | SYS\SY1.BIN | data (resource table) | 0x80164000 (block -1) | 0x5B000 | Sys_LoadSyBin, when D_800D2C4F is set | - |
+| 3 | SYS\SY1.BIN | data (resource table) | 0x80164000 (block -1) | 0x5B000 | Sys_LoadSyBin, when attractMode is set | - |
 | 4 | SYS\PC0.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | Sys_LoadPcBin (12B34) | - |
-| 5 | SYS\PC1.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | Sys_LoadPcBin, when D_800D2C4F is set | - |
+| 5 | SYS\PC1.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | Sys_LoadPcBin, when attractMode is set | - |
 | 6 | SYS\UT0.OVR | **code** | 0x801B0000 | 0x10800 (file 0xFA20) | Menu_EnterOverlayScreen (13CAC) | ut0 |
 | 7 | SYS\UT0.BIN | data (resource table) | 0x801A8000 (block -3) | 0x7000 | Sys_LoadUtBin (13CAC), which 0 | - |
 | 8 | SYS\UT1.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | Sys_LoadUtBin, which 1 | - |
@@ -980,7 +980,7 @@ From the merge commit (the lane was stopped before writing this section):
   tables, primitives and draw modes declared (in .data or past the image, by address).
 - **Parked / left:** 059 `func_801550CC` (the wave update: 035's strength-reduction wall; 047
   `func_8015A268`, 036 `func_8015BD1C`, 118 `func_80156C9C` are the same family); 076
-  `func_80154A5C` (four quads, not drafted); 000 `func_8015E028` (grey from `D_800D2EE8` with
+  `func_80154A5C` (four quads, not drafted); 000 `func_8015E028` (grey from `viewZoom` with
   `srl`: retail shifts it unsigned, main declares it `s32`; constants in saved registers).
 - **Blocked on main's headers (done in header lane 13):** 046 `func_8015A070`, `func_8015A104`,
   `func_8015A198` read and write `D_8010DFB8` +0xBC / +0xC0 as words (now `unk_BC`, `unk_C0` of
@@ -1064,7 +1064,7 @@ From the merge commit (the lane was stopped before writing this section):
   `[0xDFBC, .rodata, DFF4]` and the unit's INCLUDE_RODATA list is gone. In cdstg000 the
   INCLUDE_RODATA list moved to the top of the unit, so that `func_8015D098`'s RECT initializer
   (D_8015D024, the last rodata before the text) can follow it once that function is C.
-- **cdstg.h:** the interface's `unk_64` (main's D_800D2EE8) is `u32 *`: the map programs shift it
+- **cdstg.h:** the interface's `unk_64` (main's viewZoom) is `u32 *`: the map programs shift it
   with `srl` (000 `func_8015E028`); main keeps its own `s32` declaration. No other map C reads it.
 - **Prototypes:** the update handlers 046 `func_80158EAC`, 049 `func_8015A824` /
   `func_8015B454`, 005 `func_8015EBB8`, 076 `func_80154A5C` take `( rec, unkStageArg_t *arg,

@@ -67,11 +67,11 @@ void func_8002298C( void )
     D_80104D20[0].disp.screen.w = D_80104D20[1].disp.screen.w = 256;
     D_80104D20[0].disp.screen.h = D_80104D20[1].disp.screen.h = gameSettings.screenH;
     func_80022948( 0, 0, 0 );
-    D_800D3024 = 0;
-    D_800D300C = 0;
-    D_801322B8.unk_0 = D_801322B8.unk_8 = 0;
+    vsyncMode = 0;
+    frameStep = 0;
+    frameTimer.vsyncs = frameTimer.frameVsyncs = 0;
     D_80104F00.unk_0 = 1;
-    D_800D3014 = 15;
+    nextOtMask = 15;
     D_80104F00.unk_4 = 0;
     D_80104F00.unk_8 = 0;
     setRECT( &rect, 0, 0, 1024, gameSettings.screenH * 2 );
@@ -126,8 +126,8 @@ void Gfx_SetScreenOffset( void )
     s32     y;
     s32     h;
 
-    if ( ( D_800D2C50 & 0x40000000 )
-         || ( ( D_800D2C50 & 0x20000000 ) && screenStack[screenDepth] == 13 ) ) {
+    if ( ( runFlags & RUNF_BATTLE )
+         || ( ( runFlags & RUNF_SCREEN ) && screenStack[screenDepth] == 13 ) ) {
         SetGeomOffset( gameSettings.screenX + SCREEN_CENTRE_X,
                        gameSettings.screenY + SCREEN_CENTRE_Y );
         h = 512;
@@ -192,19 +192,19 @@ INCLUDE_ASM("asm/main/nonmatchings/11D28", func_80022E0C);
 func_80022EE0
 
 Puts the display and draw environments of frame buffer frame (both of frame buffer 0 and 1 while
-D_800D2C50 bit 0x4000000 is set) and applies the display mask
+RUNF_WIPE is set) and applies the display mask
 ================
 */
 void func_80022EE0( u_long *ot, s32 frame )
 {
-    if ( D_800D2C50 & 0x4000000 ) {
+    if ( runFlags & RUNF_WIPE ) {
         D_80104D20[0].draw.isbg = 0;
         D_80104D20[1].draw.isbg = 0;
         PutDispEnv( &D_80104D20[1].disp );
         PutDrawEnv( &D_80104D20[0].draw );
     } else {
-        D_80104D20[0].draw.dtd = D_80104D20[1].draw.dtd = ( D_800D2C50 & 0x40000000 ) != 0;
-        D_80104D20[0].draw.isbg = D_80104D20[1].draw.isbg = !( D_800D2C50 & 0x80000000 );
+        D_80104D20[0].draw.dtd = D_80104D20[1].draw.dtd = ( runFlags & RUNF_BATTLE ) != 0;
+        D_80104D20[0].draw.isbg = D_80104D20[1].draw.isbg = !( runFlags & RUNF_DEBUG_VIEW );
         PutDispEnv( &D_80104D20[frame].disp );
         PutDrawEnv( &D_80104D20[frame].draw );
     }

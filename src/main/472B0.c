@@ -97,7 +97,7 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
             sound = 2;
         }
     } else if ( !( win->flags & WINF_SELECT_ALL ) && count != 0 ) {
-        if ( D_800D2C50 & 0x2000000 ) {
+        if ( runFlags & RUNF_TARGET_KEYS ) {
             if ( pad & 0x10000 ) {
                 pad |= 0x8000;
             }
@@ -457,7 +457,7 @@ s32 Menu_IsPlayerFree( void )
     if ( ( gameState.leader->body.flags & BODYF_FALLING ) || gameState.player->knock.state != 0
          || gameState.player->unk_7C != 0 || gameState.player->mode.state != 0
          || gameState.player->unk_E0 != 0
-         || D_800D2D9C[2] != 0 ) {
+         || flightView[2] != 0 ) {
         return 0;
     }
     return Fld_IsEncounterPending() == 0;
@@ -483,12 +483,13 @@ s32 Menu_RunMainMenu( s32 pad )
     s32 handled;
     s32 depth;
 
-    if ( !( D_800D2C50 & 0x20000000 ) ) {
+    if ( !( runFlags & RUNF_SCREEN ) ) {
         menuRing = &mainMenuRing;
         menuState = &mainMenuState;
         switch ( menuRing->state ) {
         case 0:
-            if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010DFB8.unk_D4 == 0
+            if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) )
+                 && mapChange == 0 && D_8010DFB8.unk_D4 == 0
                  && ( pushX | pushZ ) == 0 && areaGlow == 0
                  && gameState.player->act.state == 0 && toolRequest == 0
                  && gameState.player->escape == 0
@@ -504,7 +505,7 @@ s32 Menu_RunMainMenu( s32 pad )
                         Menu_ClearState( menuState );
                     }
                     Menu_CloseHelp();
-                    D_800D2C50 |= 0x8000004;
+                    runFlags |= RUNF_KEY_REPEAT | RUNF_MENU;
                     for ( i = 0; i < 6; i++ ) {
                         mainMenuSprites[i].flags |= SPRF_SHOWN | SPRF_GROW_H | SPRF_GROW_W
                                                     | SPRF_FADE;
@@ -535,8 +536,8 @@ s32 Menu_RunMainMenu( s32 pad )
             mainMenuSprites[menuRing->icon].flags |= SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
             if ( menuRing->blink < 0x10 ) {
                 Menu_SetSpriteBright( &mainMenuSprites[menuRing->icon], 0xFF, 0 );
-                Menu_SetSpriteSize( &mainMenuSprites[menuRing->icon], D_800D300C + 0x12,
-                                    D_800D300C + 0x12 );
+                Menu_SetSpriteSize( &mainMenuSprites[menuRing->icon], frameStep + 0x12,
+                                    frameStep + 0x12 );
             }
             mainMenuSprites[menuRing->icon].flags |= SPRF_RAISE;
             if ( pad & 0x4000 ) {
@@ -585,7 +586,7 @@ s32 Menu_RunMainMenu( s32 pad )
                     for ( i = 0; i < 6; i++ ) {
                         mainMenuSprites[i].flags &= ~SPRF_SHOWN;
                     }
-                    D_800D2C50 &= ~0x8000005;
+                    runFlags &= ~( RUNF_KEY_REPEAT | RUNF_MENU | RUNF_TEXTBOX );
                     for ( i = 0; i < windowCount; i++ ) {
                         win = windowList[windowOrder[i]];
                         if ( win->flags & WINF_SHOWN ) {
@@ -657,7 +658,7 @@ s32 Menu_RunMainMenu( s32 pad )
                     for ( i = 0; i < 6; i++ ) {
                         mainMenuSprites[i].flags &= ~SPRF_SHOWN;
                     }
-                    D_800D2C50 &= ~0x8000005;
+                    runFlags &= ~( RUNF_KEY_REPEAT | RUNF_MENU | RUNF_TEXTBOX );
                     for ( i = 0; i < windowCount; i++ ) {
                         other = windowList[windowOrder[i]];
                         if ( other->flags & WINF_SHOWN ) {
@@ -739,12 +740,12 @@ s32 Menu_RunMainMenu( s32 pad )
                     case MENU_OPTIONS:
                         if ( ret & WINR_EXIT ) {
                             if ( ret & 0x400000 ) {
-                                Menu_EnterOverlayScreen( 9, 2, 0 );
-                                D_800D2C7C = 2;
+                                Menu_EnterOverlayScreen( MSCREEN_CARD_SAVE, 2, 0 );
+                                startState = 2;
                             } else {
-                                D_800D2C38 = -1;
+                                mapChange = -1;
                                 D_800D2F0C = 0;
-                                D_800D2DD0 = 3;
+                                mapChangeFlags = MAPCHGF_SET | MAPCHGF_LOAD;
                             }
                         } else {
                             switch ( win->cursor[0] ) {
@@ -756,7 +757,7 @@ s32 Menu_RunMainMenu( s32 pad )
                                 Menu_EnterOverlayScreen( win->cursor[0] - 1, 0, 0 );
                                 break;
                             case OPTION_LOAD:
-                                D_800D2C7C = 1;
+                                startState = 1;
                                 break;
                             }
                         }
@@ -776,8 +777,8 @@ s32 Menu_RunMainMenu( s32 pad )
             cursorSounds |= CURSND_PICK;
             break;
         }
-        if ( D_800D2C50 & 0x4 ) {
-            D_800D2C50 |= 0x8000000;
+        if ( runFlags & RUNF_MENU ) {
+            runFlags |= RUNF_KEY_REPEAT;
         }
     }
     return pad;

@@ -1,4 +1,5 @@
-// 10770.c -- boot, the frame callbacks and the main loop (main); placeholder unit name (R7)
+// 10770.c -- the main loop (main), the frame callbacks, the view, the start-up and the map change;
+// placeholder unit name (R7)
 
 #include "common.h"
 #include <libapi.h>
@@ -6,27 +7,27 @@
 #include <rand.h>
 #include "main/main.h"
 
-// .sdata, in retail order (boot's 8F70 has the same layout). main reaches D_800D2544 through $gp.
+// .sdata, in retail order (boot's 8F70 has the same layout). main reaches bootSettings through $gp.
 // The strings are named arrays: the .data (still assembly) points at them. D_800D2550 and
 // D_800D2560 have no users found yet
-u8              *D_800D2540 = (u8 *)0x80010000;
-unk80011018_t   *D_800D2544 = (unk80011018_t *)0x80011018;
-RECT            D_800D2548 = { 0, 0, 0, 0 };
+u8              *lzRing = (u8 *)0x80010000;
+bootSettings_t  *bootSettings = (bootSettings_t *)0x80011018;
+RECT            noTexWindow = { 0, 0, 0, 0 };
 s32             D_800D2550 = 0;
-unk800D2554_t   textSpacing = { 8, 10 };
+textSpacing_t   textSpacing = { 8, 10 };
 s32             textColour = 1;
 s32             dimTextColour = 6;
 char            D_800D2560[] = "";
-char            *D_800D2564 = D_800D2560;
+char            *emptyText = D_800D2560;
 char            D_800D2568[] = ".BIN";
 char            D_800D2570[] = ".ADR";
 char            D_800D2578[] = ".OVR";
 
-s16 D_800D2C38;                     /* .sbss commons: this unit reaches them through $gp */
-s32 D_800D2C50;
+s16 mapChange;                      /* .sbss commons: this unit reaches them through $gp */
+s32 runFlags;
 u8  sysFlags;
-u8  D_800D2C4F;
-s32 D_800D2EE8;
+u8  attractMode;
+s32 viewZoom;
 s32 saverIdle;
 u8  worldMode;
 s16 worldRegion;
@@ -34,48 +35,50 @@ s16 currentRect;
 u8  sndFlags;
 u8  cdAudio;
 u8  debugFlags;
-u8  D_800D2CAB;
+u8  showEnding;
 u8  demoMode;
-u8  D_800D2C7C;
+u8  startState;
 u8  reloadMap;
 s16 levelCap;
-u8  D_800D2DD0;
-u8  D_800D2DE0;
-u32 D_800D3010;
+u8  mapChangeFlags;
+u8  newGame;
+u32 otMask;
 u32 padHeld;
 s16 viewW;
 s16 scaleX;
-s32 D_800D2FD8;
-volatile s32 D_800D3024;           // volatile: see 11D28.h (decision H)
-volatile u32 D_800D300C;           // volatile: two loads in one argument list (Menu_RunMainMenu)
+s32 leaderScreenX;
+volatile s32 vsyncMode;           // volatile: see 11D28.h (decision H)
+volatile u32 frameStep;           // volatile: two loads in one argument list (Menu_RunMainMenu)
+
+/* ===== The frame callbacks ===== */
 
 /*
 ================
-func_80021390
+Sys_SetVSyncCallback
 
-Installs func_800213D8 as the VSync callback
+Installs Sys_VSyncCallback
 ================
 */
-void func_80021390( void )
+void Sys_SetVSyncCallback( void )
 {
-    VSyncCallback( func_800213D8 );
+    VSyncCallback( Sys_VSyncCallback );
 }
 
 /*
 ================
-func_800213B8
+Sys_ClearVSyncCallback
 
 Removes the VSync callback
 ================
 */
-void func_800213B8( void )
+void Sys_ClearVSyncCallback( void )
 {
     VSyncCallback( NULL );
 }
 
 /*
 ================
-func_800213D8
+Sys_VSyncCallback
 
 The VSync callback: takes the horizontal-sync count and counts the VSync, runs the sound timers
 (Snd_Tick), counts the play time and, with the settings' screenSaver on, saverIdle up to saverDelay;
@@ -83,18 +86,19 @@ unless D_8012D228's flag 0x80 is set, puts the mouse back (flag 0x2) and reads t
 port whose controller is one (type 0x12), setting flag 0x1
 ================
 */
-void func_800213D8( void )
+void Sys_VSyncCallback( void )
 {
     s32 i;
 
-    D_801322B8.unk_10 = GetRCnt( RCntCNT1 );
-    D_801322B8.unk_0++;
-    D_801322B8.unk_8++;
+    frameTimer.vsyncLine = GetRCnt( RCntCNT1 );
+    frameTimer.vsyncs++;
+    frameTimer.frameVsyncs++;
     Snd_Tick();
-    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x80000004 ) && gameState.playTime <= 0x14996FE ) {
+    if ( mapChange == 0 && !( runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) )
+         && gameState.playTime <= 0x14996FE ) {
         gameState.playTime++;
     }
-    if ( D_800D2C38 == 0 && !( D_800D2C50 & 0x60000000 ) && gameSettings.screenSaver
+    if ( mapChange == 0 && !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) && gameSettings.screenSaver
          && saverIdle < saverDelay ) {
         saverIdle++;
     }
@@ -115,53 +119,57 @@ void func_800213D8( void )
 
 /*
 ================
-func_800215B0
+Sys_SetDrawSyncCallback
 
-Installs func_80021604 as the DrawSync callback
+Installs Sys_DrawSyncCallback
 ================
 */
-void func_800215B0( void )
+void Sys_SetDrawSyncCallback( void )
 {
-    DrawSyncCallback( func_80021604 );
+    DrawSyncCallback( Sys_DrawSyncCallback );
 }
 
 /*
 ================
-func_800215D8
+Sys_MarkWorkEnd
+
+Takes the horizontal-sync count at the end of the frame's work, for the debug meter
 ================
 */
-void func_800215D8( void )
+void Sys_MarkWorkEnd( void )
 {
-    D_801322B8.unk_18 = GetRCnt( RCntCNT1 );
+    frameTimer.workLine = GetRCnt( RCntCNT1 );
 }
 
 /*
 ================
-func_80021604
+Sys_DrawSyncCallback
 
 The DrawSync callback: takes the horizontal-sync count at the first DrawSync of a frame
 ================
 */
-void func_80021604( void )
+void Sys_DrawSyncCallback( void )
 {
-    if ( D_801322B8.unk_24 == 0 ) {
-        D_801322B8.unk_20 = GetRCnt( RCntCNT1 );
+    if ( frameTimer.drawn == 0 ) {
+        frameTimer.drawLine = GetRCnt( RCntCNT1 );
     }
 }
+
+/* ===== The view ===== */
 
 /*
 ================
 Gfx_SetView
 
-Sets the GTE rotation and translation from view; its scale is D_800C7640 while worldMode bit 0x80
-is set
+Sets the GTE rotation and translation from view, nearer by viewZoom; its scale is flightScale while
+the leader flies (WORLDF_FLYING)
 ================
 */
 void Gfx_SetView( view_t *view )
 {
     VECTOR  trans;
 
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         return;
     }
     view->heading = ( view->rot.vz % 4096 ) / 170;
@@ -170,10 +178,10 @@ void Gfx_SetView( view_t *view )
     }
     trans.vx = view->trans.vx;
     trans.vy = view->trans.vy;
-    trans.vz = view->trans.vz - D_800D2EE8;
+    trans.vz = view->trans.vz - viewZoom;
     RotMatrix( &view->rot, &view->matrix );
     if ( worldMode & WORLDF_FLYING ) {
-        ScaleMatrix( &view->matrix, &D_800C7640 );
+        ScaleMatrix( &view->matrix, &flightScale );
     } else {
         ScaleMatrix( &view->matrix, &view->scale );
     }
@@ -186,14 +194,14 @@ void Gfx_SetView( view_t *view )
 ================
 Gfx_SetViewOwnScale
 
-Gfx_SetView with the view's own scale also on the world map (no D_800C7640)
+Gfx_SetView with the view's own scale also in flight (no flightScale)
 ================
 */
 void Gfx_SetViewOwnScale( view_t *view )
 {
     VECTOR  trans;
 
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         return;
     }
     view->heading = ( view->rot.vz % 4096 ) / 170;
@@ -202,7 +210,7 @@ void Gfx_SetViewOwnScale( view_t *view )
     }
     trans.vx = view->trans.vx;
     trans.vy = view->trans.vy;
-    trans.vz = view->trans.vz - D_800D2EE8;
+    trans.vz = view->trans.vz - viewZoom;
     RotMatrix( &view->rot, &view->matrix );
     ScaleMatrix( &view->matrix, &view->scale );
     TransMatrix( &view->matrix, &trans );
@@ -210,28 +218,34 @@ void Gfx_SetViewOwnScale( view_t *view )
     SetTransMatrix( &view->matrix );
 }
 
+/* ===== Starting up ===== */
+
 /*
 ================
-func_8002184C
+Sys_StartUp
+
+Starts the libraries, the screen, the mouse and the frame callbacks
 ================
 */
-void func_8002184C( void )
+void Sys_StartUp( void )
 {
-    Sys_Init( 0, D_800D2C4F );
+    Sys_Init( 0, attractMode );
     ResetGraph( 0 );
     func_8002298C();
     Sys_InitMouse();
-    func_80021390();
-    func_800215B0();
+    Sys_SetVSyncCallback();
+    Sys_SetDrawSyncCallback();
     Sys_SetFontPage( 960, 256 );
 }
 
 /*
 ================
-func_800218A4
+Sys_LoadCommonFiles
+
+Loads what stays in memory for the whole game: the common files, their images and their sounds
 ================
 */
-void func_800218A4( void )
+void Sys_LoadCommonFiles( void )
 {
     Cd_InitFiles();
     Sys_LoadSyBin();
@@ -246,10 +260,13 @@ void func_800218A4( void )
 
 /*
 ================
-func_80021904
+Game_Init
+
+Sets the game up from nothing, at the start and after each Game_Restart: the windows, the menus, the
+battle, the new game
 ================
 */
-void func_80021904( void )
+void Game_Init( void )
 {
     Fld_InitQuadLists();
     Menu_InitPanelPrims();
@@ -267,54 +284,57 @@ void func_80021904( void )
     Gfx_InitFade();
 }
 
+/* ===== The map change ===== */
+
 /*
 ================
-func_8002198C
+Fld_StepMapChange
 
-Steps the map change, one state per frame: below 0 counts up to 1, then 1-5 load the map (the CD
-steps only while D_800D2DD0 bit 2 is set) and 5 sets the field up and ends it at 0
+Steps the change to the map gameState.map (mapChange), one state per frame: below 0 it waits and
+starts the fade out, 1..4 read the map from the CD (only with MAPCHGF_LOAD) once the screen is
+dark, and 5 sets the field up, takes the save or the new game over and fades in
 ================
 */
-void func_8002198C( void )
+void Fld_StepMapChange( void )
 {
     s32 result;
 
-    if ( D_800D2C38 < 0 ) {
-        if ( ++D_800D2C38 == 0 ) {
-            D_800D2C38 = 1;
+    if ( mapChange < 0 ) {
+        if ( ++mapChange == 0 ) {
+            mapChange = 1;
             if ( ( screenFade.mode & 0x7F ) != 1 ) {
                 Gfx_StartFade( 0 );
             }
         }
         return;
     }
-    switch ( D_800D2C38 ) {
+    switch ( mapChange ) {
     case 1:
-        if ( D_800D2DD0 & 2 ) {
+        if ( mapChangeFlags & MAPCHGF_LOAD ) {
             Fld_SeekMap();
         }
-        D_801322B8.unk_8 = 0;
-        D_800D2C38++;
+        frameTimer.frameVsyncs = 0;
+        mapChange++;
         // fall through
     case 2:
-        if ( D_800D2DD0 & 2 ) {
+        if ( mapChangeFlags & MAPCHGF_LOAD ) {
             result = Cd_Poll();
         } else {
             result = 0;
         }
         if ( result < 0 ) {
-            D_800D2C38 = 1;
+            mapChange = 1;
         } else if ( result == 0 ) {
-            D_800D2C38++;
+            mapChange++;
         }
         break;
     case 3:
         if ( Gfx_IsFading() == 0 ) {
-            D_800D2C38++;
+            mapChange++;
         }
         break;
     case 4:
-        if ( D_800D2DD0 & 2 ) {
+        if ( mapChangeFlags & MAPCHGF_LOAD ) {
             Snd_PlayMusic( 0x10000 );
             Fld_ReadMap();
             do {
@@ -324,13 +344,13 @@ void func_8002198C( void )
             result = 0;
         }
         if ( result < 0 ) {
-            D_800D2C38 = 1;
+            mapChange = 1;
         } else if ( result == 0 ) {
-            D_800D2C38++;
+            mapChange++;
         }
         // fall through
     case 5:
-        if ( D_800D2DD0 & 2 ) {
+        if ( mapChangeFlags & MAPCHGF_LOAD ) {
             Snd_PlayMusic( 0x20000 );
             Snd_CloseMapVabs();
             Fld_MoveMap();
@@ -340,14 +360,14 @@ void func_8002198C( void )
             Fld_ResetMapProgram();
         }
         Fld_Init( 0 );
-        switch ( D_800D2C5E ) {
-        case 1:
+        switch ( startChoice ) {
+        case START_LOAD:
             Game_RestoreSave();
-            D_800D2C5E = 0;
+            startChoice = 0;
             Game_SetFlag( 0x1FE );
             break;
-        case 2:
-            D_800D2C5E = 0;
+        case START_NEW:
+            startChoice = 0;
             break;
         }
         if ( sysFlags & 1 ) {
@@ -373,7 +393,7 @@ void func_8002198C( void )
         Sys_ResetSaver();
         Fld_Init( 1 );
         Fld_ResetTools();
-        if ( D_800D2DD0 & 2 ) {
+        if ( mapChangeFlags & MAPCHGF_LOAD ) {
             Fld_RequestReload();
             Fld_ReloadMap();
         }
@@ -388,11 +408,11 @@ void func_8002198C( void )
         if ( screenFade.mode <= 256 ) {
             Gfx_StartFade( 1 );
         }
-        D_801322B8.unk_8 = 0;
-        D_800D2C38 = 0;
-        D_800D2C7C = 0;
-        D_800D2DD0 = 0;
-        D_800D2DE0 = 0;
+        frameTimer.frameVsyncs = 0;
+        mapChange = 0;
+        startState = 0;
+        mapChangeFlags = 0;
+        newGame = 0;
         Snd_PlayMusic( 0x2000 );
         Fld_StartActorScript( 0, -1, (fldActor_t *)-1 );
         break;
@@ -401,16 +421,18 @@ void func_8002198C( void )
 
 /*
 ================
-func_80021D14
+Game_Restart
 
-Sets sysFlags bit 0x10 and returns to the setjmp in main
+Starts again from main's setjmp, at the memory card's screen (SYSF_CARD_SCREEN)
 ================
 */
-void func_80021D14( void )
+void Game_Restart( void )
 {
-    sysFlags |= 0x10;
+    sysFlags |= SYSF_CARD_SCREEN;
     longjmp( mainJmpBuf, 0 );
 }
+
+/* ===== The main loop ===== */
 
 /*
 ================
@@ -419,7 +441,7 @@ main
 Copies the setting bytes, sets the system up, then runs one frame per pass until the controllers
 return -1 (the reset): clears the OTs of this buffer, runs the field (or the battle), draws into
 the OTs, links them into the root OT ot[4] and draws it after the VSync. On the reset, shuts down
-and starts MAINMENU (demo build) or resets
+and starts MAINMENU (demo build) or OPENING.EXE
 ================
 */
 void main( void )
@@ -430,67 +452,67 @@ void main( void )
     s32     state;
     s32     i;
 
-    sysFlags = D_800D2544->unk_0;
-    gameState.map = D_800D2544->unk_1;
-    sndFlags = D_800D2544->unk_2;
-    D_800D2C4F = D_800D2544->unk_3;
-    cdAudio = D_800D2544->unk_4;
-    debugFlags = D_800D2544->unk_5;
-    D_800D2CAB = D_800D2544->unk_6;
-    demoMode = D_800D2544->unk_7;
-    if ( D_800D2C4F ) {
+    sysFlags = bootSettings->sysFlags;
+    gameState.map = bootSettings->map;
+    sndFlags = bootSettings->sndFlags;
+    attractMode = bootSettings->attract;
+    cdAudio = bootSettings->cdAudio;
+    debugFlags = bootSettings->debug;
+    showEnding = bootSettings->ending;
+    demoMode = bootSettings->demo;
+    if ( attractMode ) {
         gameState.map = 76;
     }
-    func_8002184C();
-    func_800218A4();
+    Sys_StartUp();
+    Sys_LoadCommonFiles();
     setjmp( mainJmpBuf );
-    func_80021904();
-    D_800D2C50 = 0;
-    D_800D2C38 = 0;
-    D_800D2C7C = 1;
+    Game_Init();
+    runFlags = 0;
+    mapChange = 0;
+    startState = 1;
     reloadMap = 0;
-    D_800D2DD0 = 0;
-    D_800D2DE0 = 1;
+    mapChangeFlags = 0;
+    newGame = 1;
     while ( ( pad = Sys_ReadPads() ) != -1 ) {
-        if ( D_800D2C38 != 0 ) {
+        if ( mapChange != 0 ) {
             pad = 0;
         }
-        if ( pad != 0 || ( D_800D2C50 & 0x60000002 ) ) {
+        if ( pad != 0 || ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_SCRIPT ) ) ) {
             saverIdle = 0;
         }
-        if ( !( D_800D2C50 & 0x80000000 ) ) {
+        if ( !( runFlags & RUNF_DEBUG_VIEW ) ) {
             D_80104F00.unk_8 ^= 1;
         }
-        D_800D3010 = D_800D3014;
+        otMask = nextOtMask;
         pad = Sys_DebugKeys( pad );
         Fld_RunEncounter();
-        if ( D_800D2C50 & 0x40000000 ) {
-            ot[0] = D_80117AA0[0][D_80104F00.unk_8];
+        if ( runFlags & RUNF_BATTLE ) {
+            ot[0] = bigOts[0][D_80104F00.unk_8];
             ClearOTagR( ot[0], 0x800 );
-            ot[1] = D_80115698[0][D_80104F00.unk_8];
+            ot[1] = smallOts[0][D_80104F00.unk_8];
             ClearOTagR( ot[1], 0x200 );
-            ot[2] = D_80117AA0[1][D_80104F00.unk_8];
+            ot[2] = bigOts[1][D_80104F00.unk_8];
             ClearOTagR( ot[2], 0x800 );
-            ot[3] = D_80115698[1][D_80104F00.unk_8];
+            ot[3] = smallOts[1][D_80104F00.unk_8];
             ClearOTagR( ot[3], 0x200 );
         } else {
             for ( i = 0; i < 4; i += 2 ) {
-                if ( D_800D3010 & ( 1 << i ) ) {
-                    ot[i] = D_80117AA0[i / 2][D_80104F00.unk_8];
+                if ( otMask & ( 1 << i ) ) {
+                    ot[i] = bigOts[i / 2][D_80104F00.unk_8];
                     ClearOTagR( ot[i], 0x200 );
                 }
             }
             for ( i = 1; i < 4; i += 2 ) {
-                if ( D_800D3010 & ( 1 << i ) ) {
-                    ot[i] = D_80115698[i / 2][D_80104F00.unk_8];
+                if ( otMask & ( 1 << i ) ) {
+                    ot[i] = smallOts[i / 2][D_80104F00.unk_8];
                     ClearOTagR( ot[i], 0x200 );
                 }
             }
         }
-        root = D_80117A48[D_80104F00.unk_8];
+        root = rootOts[D_80104F00.unk_8];
         ot[4] = root;
         ClearOTagR( root, 10 );
-        func_8002198C();
+        Fld_StepMapChange();
         Snd_StepXaTracks();
         func_80022E0C( D_80104F00.unk_8 );
         Gfx_ClearVramQueue();
@@ -498,53 +520,53 @@ void main( void )
         Menu_BeginFrame();
         Fld_ClearQuadLists();
         Gfx_SetView( &fldView );
-        if ( !( D_800D2C50 & 0x60000000 ) && saverIdle >= saverDelay ) {
+        if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) && saverIdle >= saverDelay ) {
             Menu_EnterScreen( 13, 0, 0 );
         }
-        if ( !( D_800D2C50 & 0x80000000 ) ) {
-            if ( D_800D2C50 & 0x4000000 ) {
+        if ( !( runFlags & RUNF_DEBUG_VIEW ) ) {
+            if ( runFlags & RUNF_WIPE ) {
                 Btl_Frame( pad );
                 Btl_Draw( ot, D_80104F00.unk_8 );
                 Btl_DrawWipe( root, D_80104F00.unk_8 );
             } else {
                 Menu_StepCursorPattern();
-                state = D_800D2C7C;
+                state = startState;
                 if ( state != 0 ) {
                     if ( state == 1 ) {
-                        if ( D_800D2C4F == 0 ) {
-                            if ( ( padHeld & 0x40 ) || ( sysFlags & 0x10 ) ) {
-                                Menu_EnterOverlayScreen( 9, 0, 0 );
+                        if ( attractMode == 0 ) {
+                            if ( ( padHeld & 0x40 ) || ( sysFlags & SYSF_CARD_SCREEN ) ) {
+                                Menu_EnterOverlayScreen( MSCREEN_CARD_SAVE, 0, 0 );
                             }
-                            sysFlags &= ~0x10;
+                            sysFlags &= ~SYSF_CARD_SCREEN;
                         }
-                        D_800D2C7C++;
+                        startState++;
                     } else if ( state == 2 ) {
                         rand();
-                        if ( !( D_800D2C50 & 0x20000000 ) ) {
-                            if ( D_800D2C5E == 1 ) {
+                        if ( !( runFlags & RUNF_SCREEN ) ) {
+                            if ( startChoice == START_LOAD ) {
                                 gameState.map = Game_GetSavedMap();
                             }
-                            if ( D_800D2C5E == 2 ) {
-                                D_800D2DE0 = 1;
-                                gameState.map = charStarts[D_800D2CA8].map;
+                            if ( startChoice == START_NEW ) {
+                                newGame = 1;
+                                gameState.map = charStarts[startChar].map;
                             }
-                            if ( D_800D2C5E == 3 ) {
-                                D_800D2C7C = 0;
+                            if ( startChoice == START_NONE ) {
+                                startState = 0;
                             } else {
                                 Fld_ShowLayers( 0 );
-                                D_800D2C38 = 1;
-                                D_800D2DD0 = 3;
-                                D_800D2C7C++;
+                                mapChange = 1;
+                                mapChangeFlags = MAPCHGF_SET | MAPCHGF_LOAD;
+                                startState++;
                             }
                         }
                     }
-                } else if ( D_800D2C38 < 4 ) {
+                } else if ( mapChange < 4 ) {
                     if ( worldMode ) {
-                        D_800D2FD8 = ( ( ( gameState.leader->body.x
+                        leaderScreenX = ( ( ( gameState.leader->body.x
                                            - gameState.player->layer->scrollX ) & FLD_WORLD_MASK )
                                        - viewW / 2 ) * scaleX;
                     } else {
-                        D_800D2FD8 = ( gameState.leader->body.x
+                        leaderScreenX = ( gameState.leader->body.x
                                        - gameState.player->layer->scrollX
                                        - viewW / 2 ) * scaleX;
                     }
@@ -584,39 +606,39 @@ void main( void )
         Gfx_RunFades( root + 1, D_80104F00.unk_8 );
         Gfx_AddScreenArea( root + 3, D_80104F00.unk_8 );
         Gfx_AddDrawArea( root + 8, D_80104F00.unk_8 );
-        if ( D_800D2C50 & 0x40000000 ) {
+        if ( runFlags & RUNF_BATTLE ) {
             AddPrims( root + 7, ot[0] + 0x7FF, ot[0] );
             AddPrims( root + 6, ot[1] + 0x1FF, ot[1] );
             AddPrims( root + 5, ot[2] + 0x7FF, ot[2] );
             AddPrims( root + 4, ot[3] + 0x1FF, ot[3] );
         } else {
             for ( i = 0; i < 4; i++ ) {
-                if ( D_800D3010 & ( 1 << i ) ) {
+                if ( otMask & ( 1 << i ) ) {
                     AddPrims( root + 6 - i, ot[i] + 0x1FF, ot[i] );
                 }
             }
         }
-        func_80022684( root, D_80114E40[D_80104F00.unk_8] );
-        func_800215D8();
+        Sys_DrawDebugLine( root, debugPrims[D_80104F00.unk_8] );
+        Sys_MarkWorkEnd();
         DrawSync( 0 );
-        D_801322B8.unk_24 = 1;
+        frameTimer.drawn = 1;
         Sys_LzStepStream();
         Gfx_RunVramQueue();
-        VSync( D_800D3024 );
+        VSync( vsyncMode );
         Sys_DrawMeter( root, D_80104F00.unk_8 );
         Sys_ResetMeter();
         func_80022EE0( root + 9, D_80104F00.unk_8 );
         Fld_StepViewMotion();
-        D_800D300C = D_801322B8.unk_8 ? D_801322B8.unk_8 : 1;
-        D_801322B8.unk_8 = 0;
-        D_801322B8.unk_24 = 0;
+        frameStep = frameTimer.frameVsyncs ? frameTimer.frameVsyncs : 1;
+        frameTimer.frameVsyncs = 0;
+        frameTimer.drawn = 0;
         DrawOTag( root + 9 );
     }
     Snd_CloseVabs();
-    func_800213B8();
+    Sys_ClearVSyncCallback();
     if ( demoMode & 0x2 ) {
         ResetGraph( 3 );
-        Sys_Quit( 0, D_800D2C4F );
+        Sys_Quit( 0, attractMode );
         _96_init();
         LoadExec( "cdrom:\\MAINMENU.;1", 0x801FFFF0, 0 );
     } else {
@@ -626,13 +648,13 @@ void main( void )
 
 /*
 ================
-func_80022684
+Sys_DrawDebugLine
 
-While sysFlags has 0x22: prints the debug line (the position at gameState.leader, the
-actor's id) over the whole screen, then the overlays of Btl_PrintCamera and func_800A72C0
+With SYSF_DEBUG: prints the debug line (the rectangle or region, the leader's place, the actor the
+leader touches) over the whole screen, then the overlays of Btl_PrintCamera and func_800A72C0
 ================
 */
-void func_80022684( u_long *ot, void *prim )
+void Sys_DrawDebugLine( u_long *ot, void *prim )
 {
     fldPlace_t          *pos;
     gameState_t         *game;
@@ -641,8 +663,8 @@ void func_80022684( u_long *ot, void *prim )
 
     game = &gameState;
     pos = game->leader;
-    if ( sysFlags & 0x22 ) {
-        if ( !( D_800D2C50 & 0x60000000 ) ) {
+    if ( sysFlags & SYSF_DEBUG ) {
+        if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) ) {
             id = 0;
             if ( pos->touched != 0 ) {
                 id = Fld_GetActor( pos->touched - 1 )->def->kind;

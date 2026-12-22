@@ -986,7 +986,7 @@ Btl_AnimateObjs
 
 Advances the animation clock ctx->clock by clockStep (unless system flag 0x4 is set) and runs
 the animations of the models in use (btlObjs records with flag 0x1): every one each frame in
-mode 1 of D_800D3024, else two of each three at the clock's steps 0x200, 0x400 and 0x600
+mode 1 of vsyncMode, else two of each three at the clock's steps 0x200, 0x400 and 0x600
 ================
 */
 s32 Btl_AnimateObjs( btlCtx_t *ctx )
@@ -994,9 +994,9 @@ s32 Btl_AnimateObjs( btlCtx_t *ctx )
     btlObj_t *obj;
     s32             i;
 
-    if ( !( D_800D2C50 & 0x4 ) ) {
+    if ( !( runFlags & RUNF_MENU ) ) {
         ctx->clock += ctx->clockStep;
-        if ( D_800D3024 & 0x1 ) {
+        if ( vsyncMode & 0x1 ) {
             obj = btlObjs;
             for ( i = 0; i < 12; i++, obj++ ) {
                 if ( obj->flags & OBJF_LIVE ) {
@@ -1166,7 +1166,7 @@ void Btl_DrawObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
         layerOt = ot[2];
         tex->flags = obj->flags;
         normals = (u8 *)obj->normals;
-        if ( ( obj->flags & OBJF_BLINK ) && ( D_801322B8.unk_0 & 0x2 ) ) {
+        if ( ( obj->flags & OBJF_BLINK ) && ( frameTimer.vsyncs & 0x2 ) ) {
             obj->flags ^= OBJF_HIDDEN;
         }
         Btl_DrawMesh( tex, i, layerOt, buf, normals, &m2, &m, obj->flags );
@@ -1261,7 +1261,7 @@ Btl_DrawAnimObjs
 
 Draws the 72 btlAnimObjs objects in use (AOF_USED): first their quads (Btl_StepQuadAnim,
 two passes), then each in the camera (flag 0x4: in the world, shifted back by ctx->projDist)
-into ot[3] (flag 0x2) or ot[2] (Btl_DrawQuadAnim). p is set only inside the wait loop on D_800D3024
+into ot[3] (flag 0x2) or ot[2] (Btl_DrawQuadAnim). p is set only inside the wait loop on vsyncMode
 (volatile, decision H), as retail: s4 is not set when the loop does not run. obj = &rec->view
 is EU's pointer in s0 (it spills &m2, EU's 8 extra frame bytes)
 ================
@@ -1292,7 +1292,7 @@ void Btl_DrawAnimObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             continue;
         }
         mdl = &rec->anim;
-        for ( j = 0; j < D_800D3024 - 1; j++ ) {
+        for ( j = 0; j < vsyncMode - 1; j++ ) {
             p = &btlAnimObjs[i].anim;
         }
         Btl_StepQuadAnim( p, buf, 1, rec->flags );

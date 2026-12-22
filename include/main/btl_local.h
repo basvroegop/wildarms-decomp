@@ -96,7 +96,7 @@ enum {
 
 // btlCtx_t.flags (invented names, R7). Btl_Reset (55710) sets them as a battle starts:
 // BTLF_SURPRISE one time in ten, then BTLF_FIRST by a chance (Btl_RollSurprise; the accessory
-// ABIL_NO_SURPRISE takes the surprise back); a battle of the map (D_800D2C50 bit 0x2) has
+// ABIL_NO_SURPRISE takes the surprise back); a battle of the map (RUNF_SCRIPT) has
 // BTLF_FIRST | BTLF_NO_RUN, and BTLF_EVENT for the encounters (btlEncounter) listed in eventEncounters
 #define BTLF_FIRST              0x1     // the party moves first: with BTLF_SURPRISE
                                         // "Preemptive Strike!!!" (the monsters wait a round)

@@ -178,7 +178,7 @@ s32  Btl_FireArm( btlCtx_t *ctx, s32 slot, s32 n );
 
 /* Fast Draws */
 fastDrawDef_t *Btl_GetFastDrawDef( s32 id );
-s32  Game_IsFastDrawUsable( s32 id );   // flag 0x1 (D_800D2C50 bit 30) or 0x2 of the record
+s32  Game_IsFastDrawUsable( s32 id );   // flag 0x1 (RUNF_BATTLE) or 0x2 of the record
 s32  Game_GetFastDrawTarget( s32 id );
 s32  Btl_GetFastDrawClass( s32 id );    // the first byte of id's fastDrawDefs record
 s32  func_8009E090( s32 id );           // the unk_8 of id's record

@@ -98,7 +98,7 @@ s32 Menu_StatusWinUpdate( menuWindow_t *win )
         case CURSOR_HELP:
             break;
         case CURSOR_PICK:
-            if ( sysFlags & 0x22 ) {
+            if ( sysFlags & SYSF_DEBUG ) {
                 // R36 guess: retail counts an empty three-pass loop here (a body compiled out,
                 // such as a debug macro that expands to nothing); without the loop it does not match
                 for ( i = 0; i < 3; i++ ) {
@@ -188,13 +188,13 @@ void Menu_StatusWinDraw( menuWindow_t *win, u_long *ot )
             Menu_DrawSprt( 40, 152, 16, 16, tool * 16, 104, 0x3F0, tool + 0x100 );
             Menu_SetTPage( 0x380, 0x100 );
         }
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         Menu_Printf( 28, 28, textColour, 0, "%2d", ch->level + 1 );
         Menu_Printf( 184, 6, Menu_ValueColour( ch->hp, ch->maxHp ), 0, "%4d/%4d", ch->hp,
                      ch->maxHp );
         Menu_Printf( 184, 16, Menu_ValueColour( ch->mp, ch->maxMp ), 0, "%4d/%4d", ch->mp,
                      ch->maxMp );
-        textSpacing.unk_0 = 7;
+        textSpacing.advance = 7;
         for ( i = 0; i < STAT_ATTACK; i++ ) {
             Menu_Printf( 192, i * 18 + 56, textColour, 0, "%3d", statTotals[0][i] );
         }
@@ -209,15 +209,15 @@ void Menu_StatusWinDraw( menuWindow_t *win, u_long *ot )
         } else {
             Menu_Printf( 208, 158, textColour, 0, "%7ld", levels[ch->level + 1].exp - ch->exp );
         }
-        textSpacing.unk_0 = -8;
+        textSpacing.advance = -8;
         Menu_Printf( 48, 28, textColour, 0, classNames[id] );
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         for ( i = 0; i < EQUIP_SLOTS; i++ ) {
             if ( ch->equip[i] >= 0 ) {
                 Menu_Printf( 56, i * 16 + 57, textColour, 0, itemNames[ch->equip[i]]->name );
             }
         }
-        textSpacing.unk_0 = -8;
+        textSpacing.advance = -8;
         if ( tool != 0xFF ) {
             Menu_Printf( 60, 156, textColour, 0, toolNames[tool] );
         }
@@ -413,7 +413,7 @@ void Menu_AutoBattleWinDraw( menuWindow_t *win, u_long *ot )
             Menu_DrawSprt( 10, i * 16 + 10, 12, 12, 12, 180, 48, 0x1F3 );
         }
         Menu_SetTPage( 0x340, 0x100 );
-        textSpacing.unk_0 = -8;
+        textSpacing.advance = -8;
         for ( i = 0; i < 6; i++ ) {
             if ( i == 0 || demoMode == 0 ) {
                 colour = textColour;
@@ -460,7 +460,7 @@ void Menu_AutoBattleWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 Menu_OptionsWinOpen
 
 WINMSG_OPEN: mode 600 at the first entry; sizes the window to its entries (optionCount: with
-sysFlags 0x22 also OPTION_MAP)
+SYSF_DEBUG also OPTION_MAP)
 ================
 */
 void Menu_OptionsWinOpen( menuWindow_t *win )
@@ -472,7 +472,7 @@ void Menu_OptionsWinOpen( menuWindow_t *win )
     win->top = 0;
     Menu_OpenWindow( win, noPanels, 0 );
     rows = 9;
-    if ( sysFlags & 0x22 ) {
+    if ( sysFlags & SYSF_DEBUG ) {
         rows = 10;
     }
     optionCount = rows;
@@ -580,7 +580,7 @@ void Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot )
         }
         Menu_SetTPage( 0x340, 0x100 );
         panel->bright = shade;
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         for ( i = 0; i < optionCount; i++ ) {
             if ( i != OPTION_LOAD || Game_TestFlag( 0x1FC ) == 0 ) {
                 colour = textColour;

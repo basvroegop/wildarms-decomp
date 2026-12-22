@@ -154,7 +154,7 @@ The 22 entries with a ratio under 0.80 (`?`) may have the wrong counterpart, or 
   is needed (B: "expressievormen").
   - Drafts: `func_8002B368`, `8003DD70`, `800542C0`, `80057704`, `80063804` (also boot and opening), `8006C37C`,
     `8007DB28`, `80089688`, `8008C438`, ut0 `801B5A48`, cdef09 `8017CBCC`.
-  - asm: for example `func_8002198C`, `80031E64`, `800329B8`, `80047114`, `80057FF0`.
+  - asm: for example `Fld_StepMapChange`, `80031E64`, `800329B8`, `80047114`, `80057FF0`.
 - **Mixed: 28.** Part of the room survives under cdk and part goes. Example: the 0x50-family twin cdgd07 `func_8017CF34`,
   with a gap of 104 in US and 80 in EU. Read these as "declared object of the EU size, plus 2.7.2 artefacts".
   - The frame-classed mixed cases are `80026A40`, `80030058`, `80066330`, `80067B5C` and `80089A50`.
@@ -376,7 +376,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | mixed | cdgd12 | func_8017C79C | asm | gap | 168 | - | 112 | 136 | - | 80 | 0.96 |
 | mixed | cdgd12 | func_8017D3BC | asm | gap | 160 | - | 104 | 128 | - | 80 | 0.96 |
 | mixed | cdgd16 | func_8017D044 | asm | gap | 160 | - | 104 | 136 | - | 80 | 0.98 |
-| artefact | main | func_8002198C | asm | gap | 32 | - | 8 | 24 | - | 0 | 0.96 |
+| artefact | main | Fld_StepMapChange | asm | gap | 32 | - | 8 | 24 | - | 0 | 0.96 |
 | artefact | main | func_8002B368 | draft | frame | 48 | 40 | 16 | 32 | 32 | 0 | 0.88 |
 | artefact | main | func_8003DD70 | draft | frame | 80 | 72 | 16 | 64 | 64 | 0 | 0.92 |
 | artefact | main | func_800542C0 | draft | frame | 88 | 80 | 14 | 72 | 72 | 2 | 0.95 |

@@ -36,7 +36,7 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     }
     if ( D_801BFA02 == 5 ) {
         for ( i = 0; i < 3; i++ ) {
-            j = D_801BE3E0[D_800D2CA8][i];
+            j = D_801BE3E0[startChar][i];
             Menu_SetDrawTarget( ot, &D_80114DF0[j] );
             D_80114DF0[j].bright = ( i == 0 ) ? 0x80 : 0x40;
             Menu_DrawSprt( 0xC, 0x1C, 0xA8, 0xC, 0x40, j * 12, 0x3C0, 0x10F );
@@ -53,7 +53,7 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
             Menu_DrawPanel( &D_80114DF0[j], ot, buf, 0 );
             if ( j == 1 ) {
                 D_80114DF0[1].bright = 0x80;
-                textSpacing.unk_0 = -8;
+                textSpacing.advance = -8;
                 Menu_Printf( -8, 0x66, textColour, 0, D_800195B0[8] );
                 Menu_SetTPage( 0x3C0, 0x100 );
                 Menu_SetTPage( 0x180, 0x100 );
@@ -142,7 +142,7 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     }
     Menu_SetTPage( 0x180, 0x100 );
     D_800DFE48.bright = 0x80;
-    textSpacing.unk_0 = 6;
+    textSpacing.advance = 6;
     for ( i = 0; i < 2; i++ ) {
         for ( j = 0; j < CARD_FILES; j++ ) {
             if ( cardSaves[i][j].state != -2 && D_801BFA08[i] == CARD_READY ) {
@@ -217,10 +217,10 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
                 }
             }
             Menu_SetTPage( 0x380, 0x100 );
-            textSpacing.unk_0 = -8;
+            textSpacing.advance = -8;
             Menu_Printf( 0xC, 0xA, textColour, 0, "%8s",
                          cardSaves[saveCard][saveSlot].name );
-            textSpacing.unk_0 = 8;
+            textSpacing.advance = 8;
             Menu_Printf( 0x68, 0xA, textColour, 0, "%02d",
                          cardSaves[saveCard][saveSlot].hours );
             Menu_Printf( 0x78, 0xA, textColour, 0, ":" );
@@ -267,7 +267,7 @@ void Card_OpenSaveScreen( u8 mode )
     for ( i = 0; i < 3; i++ ) {
         Menu_OpenPanel( &D_80114DF0[i], &D_800CAC6C[i], PANELF_INSTANT );
     }
-    D_800D2CA8 = 0;
+    startChar = 0;
     if ( demoMode & 2 ) {
         D_801BFA02 = 5;
     } else {
@@ -619,7 +619,7 @@ void Card_SaveScreenFrame( s32 pad )
             if ( D_800D2DF0 == 0 && D_801BF3E8 == 1 ) {
                 Snd_Play( 1 );
                 D_801BFA02 = 5;
-                D_800D2C5E = 1;
+                startChoice = 1;
                 Card_CopyNames();
                 return;
             }
@@ -633,7 +633,7 @@ void Card_SaveScreenFrame( s32 pad )
         if ( ( pad & 0x80000 ) && D_800D2DF0 != 0 ) {
             Snd_Play( 2 );
             if ( D_800D2DF0 == 2 ) {
-                D_800D2C5E = 3;
+                startChoice = START_NONE;
             }
             Menu_LeaveScreen();
             return;
@@ -707,7 +707,7 @@ void Card_SaveScreenFrame( s32 pad )
             if ( D_800D2DF0 != 1 && D_801BFA02 == 4
                  && cardSaves[saveCard][saveSlot].state == 0 ) {
                 D_801BFA02 = 5;
-                D_800D2C5E = 3;
+                startChoice = 3;
             }
             if ( D_801BFA02 == 4 ) {
                 if ( D_800D2DF0 == 1 ) {
@@ -741,32 +741,32 @@ void Card_SaveScreenFrame( s32 pad )
         }
     } else if ( D_801BFA02 == 5 ) {
         if ( pad & 0x4000 ) {
-            if ( --D_800D2CA8 < 0 ) {
-                D_800D2CA8 = 0;
+            if ( --startChar < 0 ) {
+                startChar = 0;
             } else {
                 Snd_Play( 0 );
             }
         }
         if ( pad & 0x8000 ) {
-            if ( ++D_800D2CA8 >= 3 ) {
-                D_800D2CA8 = 2;
+            if ( ++startChar >= 3 ) {
+                startChar = 2;
             } else {
                 Snd_Play( 0 );
             }
         }
         if ( pad & 0x200000 ) {
             Snd_Play( 1 );
-            D_800D2C5E = 2;
+            startChoice = START_NEW;
             Menu_LeaveScreen();
             return;
         }
         if ( ( pad & 0x80000 ) && !( demoMode & 2 ) ) {
             Snd_Play( 2 );
-            D_801BFA02 = D_800D2C5E;
+            D_801BFA02 = startChoice;
         }
     } else if ( D_801BFA02 == CARD_STEP_DONE ) {
         if ( D_800D2DF0 != 1 ) {
-            D_800D2C5E = 1;
+            startChoice = START_LOAD;
         }
         Menu_LeaveScreen();
         return;

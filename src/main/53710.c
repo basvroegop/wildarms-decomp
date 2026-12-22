@@ -234,7 +234,7 @@ void *Sys_Print( u16 x, s16 y, u_long *ot, void *prim, char *fmt, ... )
         }
     }
     mode = (DR_MODE *)sprt;
-    SetDrawMode( mode, 0, 0, fontPage.tpage, &D_800D2548 );
+    SetDrawMode( mode, 0, 0, fontPage.tpage, &noTexWindow );
     AddPrim( ot, mode );
     return mode + 1;
 }

@@ -80,7 +80,7 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
 
     ret = 0;
     ctx = btlCtx;
-    D_800D2C50 &= ~0x8000000;
+    runFlags &= ~RUNF_KEY_REPEAT;
     switch ( Menu_MoveCursor( win, formationLeft, formationLeft, 1, 0 ) ) {
     case CURSOR_PICK:
         switch ( win->mode ) {
@@ -123,7 +123,7 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
             gameState.party = partyList;
             Btl_CopyPartyList();
             Btl_PlaceParty( ctx );
-            D_800D2C50 |= 0x8000000;
+            runFlags |= RUNF_KEY_REPEAT;
             break;
         }
         break;
@@ -131,7 +131,7 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
         switch ( win->mode ) {
         case 0:
             ret = WINR_CLOSE;
-            D_800D2C50 |= 0x8000000;
+            runFlags |= RUNF_KEY_REPEAT;
             break;
         case 1:
         case 2:
@@ -192,12 +192,12 @@ void Btl_FormationWinDraw( menuWindow_t *win, u_long *ot )
 
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         for ( i = 0; i < partySize; i++ ) {
             Menu_Printf( 12, ( i << 4 ) | 10, textColour, 0, "%d", i + 1 );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
-        textSpacing.unk_0 = -8;
+        textSpacing.advance = -8;
         if ( win->mode != 3 ) {
             row = 0;
             for ( i = 0; i < partySize; i++ ) {
@@ -208,10 +208,10 @@ void Btl_FormationWinDraw( menuWindow_t *win, u_long *ot )
                 }
             }
         } else {
-            textSpacing.unk_0 = 8;
+            textSpacing.advance = 8;
             Menu_Printf( 152, 42, textColour, 0, "OK?" );
         }
-        textSpacing.unk_0 = -8;
+        textSpacing.advance = -8;
         for ( i = 0; i < partySize; i++ ) {
             id = formationNew[i];
             if ( id == -1 ) {
@@ -344,7 +344,7 @@ WINMSG_UPDATE: in mode 500 a pick swaps the current member's place in the order
 */
 s32 Btl_StatusWinUpdate( menuWindow_t *win )
 {
-    D_800D2C50 &= ~0x08000000;
+    runFlags &= ~RUNF_KEY_REPEAT;
     cursorSounds &= ~CURSND_PICK;
     if ( win->mode == 500 ) {
         switch ( Menu_MoveCursor( win, 1, 1, 1, 0 ) ) {
@@ -453,20 +453,20 @@ void Btl_StatusWinDraw( menuWindow_t *win, u_long *ot, s32 buf )
             }
         }
         Menu_SetTPage( 896, 256 );
-        textSpacing.unk_0 = 6;
+        textSpacing.advance = 6;
         Menu_Printf( rx + 28, ry + 28, Menu_ValueColour( ch->hp, ch->maxHp ), 1, "%4d",
                      ch->hp );
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         Menu_Printf( rx + 52, ry + 28, Menu_ValueColour( ch->hp, ch->maxHp ), 1, "/" );
-        textSpacing.unk_0 = 6;
+        textSpacing.advance = 6;
         Menu_Printf( rx + 60, ry + 28, Menu_ValueColour( ch->hp, ch->maxHp ), 1, "%4d",
                      ch->maxHp );
-        textSpacing.unk_0 = 6;
+        textSpacing.advance = 6;
         Menu_Printf( rx + 108, ry + 28, Menu_ValueColour( ch->mp, ch->maxMp ), 1, "%4d",
                      ch->mp );
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         Menu_Printf( rx + 132, ry + 28, Menu_ValueColour( ch->mp, ch->maxMp ), 1, "/" );
-        textSpacing.unk_0 = 6;
+        textSpacing.advance = 6;
         Menu_Printf( rx + 140, ry + 28, Menu_ValueColour( ch->mp, ch->maxMp ), 1, "%4d",
                      ch->maxMp );
         Menu_SetTPage( 960, 256 );
@@ -519,7 +519,7 @@ itemDef_t *Menu_GetItemDef( s32 id )
 ================
 Menu_CanUseItem
 
-Whether item id can be used now: in battle (D_800D2C50 bit 30) or outside it, by its itemDef_t
+Whether item id can be used now: in battle (RUNF_BATTLE) or outside it, by its itemDef_t
 unk_2 bits, or by its unk_1C bits while the current member is Cecilia using FORCE_MYSTIC
 ================
 */
@@ -532,10 +532,10 @@ s32 Menu_CanUseItem( s32 id )
     if ( partyList.ids[menuState->slot] == CHAR_CECILIA
          && ctx->party->unit[CHAR_CECILIA].force == FORCE_MYSTIC ) {
         flags = Menu_GetItemDef( id )->unk_1C.half >> 9;
-        return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
+        return ( runFlags & RUNF_BATTLE ) ? flags & 1 : flags & 2;
     } else {
         flags = Menu_GetItemDef( id )->unk_2.half >> 1;
-        return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
+        return ( runFlags & RUNF_BATTLE ) ? flags & 1 : flags & 2;
     }
 }
 

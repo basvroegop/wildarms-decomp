@@ -334,7 +334,7 @@ void Btl_UpdateStateEffects( btlCtx_t *ctx, btlUnit_t *unit )
 Btl_RunStateEffects
 
 Keeps the state effects of every party member and every monster up to date
-(Btl_UpdateStateEffects), in a battle (D_800D2C50 bit 30) whose field file is in (btlLoadState -1),
+(Btl_UpdateStateEffects), in a battle (RUNF_BATTLE) whose field file is in (btlLoadState -1),
 from BTL_STATE_ENCOUNTER on
 ================
 */
@@ -346,7 +346,7 @@ void Btl_RunStateEffects( u_long **ot, s32 buf )
     s32 j;
 
     ctx = btlCtx;
-    if ( ( D_800D2C50 & 0x40000000 ) && btlLoadState == -1 && ctx->state >= BTL_STATE_ENCOUNTER ) {
+    if ( ( runFlags & RUNF_BATTLE ) && btlLoadState == -1 && ctx->state >= BTL_STATE_ENCOUNTER ) {
         for ( i = 0; i < partySize; i++ ) {
             Btl_UpdateStateEffects( ctx, &ctx->party->unit[partyList.ids[i]] );
         }
@@ -454,7 +454,7 @@ void Btl_CloseMenu( menuWindow_t *win, s32 flags )
 
     if ( flags & MENUCLOSE_WINDOWS ) {
         menuRing->state = 0;
-        D_800D2C50 &= ~0x8000005;
+        runFlags &= ~( RUNF_KEY_REPEAT | RUNF_MENU | RUNF_TEXTBOX );
         for ( i = 0; i < windowCount; i++ ) {
             open = windowList[windowOrder[i]];
             if ( open->flags & WINF_SHOWN ) {
@@ -587,7 +587,7 @@ btlCmdCaptions), 2 runs the window of that command, 3 picks a command of the sec
 window of that command and moves on to the next member. doubleAttackStep is 1 while Jack's Force
 "Double Attack" picks the first of two commands, 2 for the second. The pad bits 0x1..0x8 hold a
 direction, 0x200000 selects, 0x80000 goes back, 0x10 shows the caption. noRun is 1 when the
-battle cannot be run from (D_800D2C50 bit 1, "Can't run from this battle!"), 2 when every party
+battle cannot be run from (RUNF_SCRIPT, "Can't run from this battle!"), 2 when every party
 member is asleep, down or under Nullify (" Unable to run!!!")
 ================
 */
@@ -606,13 +606,13 @@ void Btl_RunMenu( s32 pad )
     s32 depth;
 
     ctx = btlCtx;
-    if ( !( D_800D2C50 & 0x40000000 ) ) {
+    if ( !( runFlags & RUNF_BATTLE ) ) {
         return;
     }
     menuRing = &battleMenuRing;
     menuState = &battleMenuState;
     noRun = 0;
-    if ( D_800D2C50 & 0x2 ) {
+    if ( runFlags & RUNF_SCRIPT ) {
         noRun = 1;
     } else {
         // RULE-EXCEPTION: R30, j counts here and holds a window index in the window loops:
@@ -650,7 +650,7 @@ void Btl_RunMenu( s32 pad )
                 Menu_ClearState( menuState );
             }
             Menu_CloseHelp();
-            D_800D2C50 |= 0x4;
+            runFlags |= RUNF_MENU;
             Btl_ShowMenuRing( 1, 1 );
             Btl_ShowMenuRing( 2, 0 );
             menuRing->state = 1;
@@ -668,7 +668,7 @@ void Btl_RunMenu( s32 pad )
         break;
 
     case 1:
-        D_800D2C50 &= ~0x8000000;
+        runFlags &= ~RUNF_KEY_REPEAT;
         menuState->icon = menuRing->icon;
         // RULE-EXCEPTION: R30, i keeps the previous command until the loop below: retail holds
         // it in the loop counter's register ($s3); a separate local (any declaration order, s16
@@ -696,14 +696,14 @@ void Btl_RunMenu( s32 pad )
         if ( menuRing->icon == 4 && noRun ) {
             menuHelp->shown = 0;
         }
-        menuRing->blink = ( menuRing->blink + D_800D300C ) & 0x1F;
+        menuRing->blink = ( menuRing->blink + frameStep ) & 0x1F;
         for ( i = 0; i < 5; i++ ) {
             if ( i == menuRing->icon ) {
                 battleMenuSprites[i].flags |= SPRF_RAISE;
                 if ( menuRing->blink < 0x10 ) {
                     Menu_SetSpriteBright( &battleMenuSprites[i], 0xFF, 0 );
-                    Menu_SetSpriteSize( &battleMenuSprites[i], D_800D300C + 0x12,
-                                        D_800D300C + 0x12 );
+                    Menu_SetSpriteSize( &battleMenuSprites[i], frameStep + 0x12,
+                                        frameStep + 0x12 );
                 }
             } else {
                 Menu_SetSpriteBright( &battleMenuSprites[i], 0x70, 0 );
@@ -750,7 +750,7 @@ void Btl_RunMenu( s32 pad )
                 break;
             }
             menuRing->state = 2;
-            D_800D2C50 |= 0x8000000;
+            runFlags |= RUNF_KEY_REPEAT;
             Btl_ShowMenuRing( 1, 0 );
             switch ( battleMenuSprites[menuRing->icon].menu ) {
             case MENU_EQUIP:
@@ -842,7 +842,7 @@ void Btl_RunMenu( s32 pad )
         break;
 
     case 3:
-        D_800D2C50 &= ~0x8000000;
+        runFlags &= ~RUNF_KEY_REPEAT;
         menuState->icon = menuRing->icon;
         id = partyList.ids[menuState->slot];
         i = menuRing->icon;        // the previous command, as in state 1
@@ -868,14 +868,14 @@ void Btl_RunMenu( s32 pad )
         if ( menuRing->icon == 6 && ctx->party->unit[id].forceCost ) {
             menuHelp->shown = 0;
         }
-        menuRing->blink = ( menuRing->blink + D_800D300C ) & 0x1F;
+        menuRing->blink = ( menuRing->blink + frameStep ) & 0x1F;
         for ( i = 5; i < 10; i++ ) {
             if ( i == menuRing->icon ) {
                 battleMenuSprites[i].flags |= SPRF_RAISE;
                 if ( menuRing->blink < 0x10 ) {
                     Menu_SetSpriteBright( &battleMenuSprites[i], 0xFF, 0 );
-                    Menu_SetSpriteSize( &battleMenuSprites[i], D_800D300C + 0x12,
-                                        D_800D300C + 0x12 );
+                    Menu_SetSpriteSize( &battleMenuSprites[i], frameStep + 0x12,
+                                        frameStep + 0x12 );
                 }
             } else {
                 Menu_SetSpriteBright( &battleMenuSprites[i], 0x70, 0 );
@@ -932,7 +932,7 @@ void Btl_RunMenu( s32 pad )
                 Snd_Play( 1 );
                 Menu_CloseHelp();
                 menuRing->state = 4;
-                D_800D2C50 |= 0x8000000;
+                runFlags |= RUNF_KEY_REPEAT;
                 Btl_ShowMenuRing( 2, 0 );
                 switch ( battleMenuSprites[menuRing->icon].menu ) {
                 case MENU_ITEM:
@@ -1053,7 +1053,7 @@ void Btl_RunMenu( s32 pad )
             }
             if ( ret & WINR_EXIT ) {
                 Menu_CloseHelp();
-                D_800D2C50 &= ~0x8000000;
+                runFlags &= ~RUNF_KEY_REPEAT;
                 for ( i = 0; i < windowCount; i++ ) {
                     j = windowOrder[i];
                     other = windowList[j];
@@ -1221,7 +1221,7 @@ s32 Btl_MonsterWinUpdate( menuWindow_t *win )
     pickingTarget = 1;
     id = partyList.ids[menuState->slot];
     ctx = btlCtx;
-    D_800D2C50 |= 0x02000000;
+    runFlags |= RUNF_TARGET_KEYS;
     result = 0;
     switch ( win->mode ) {
     case 800:
@@ -1229,7 +1229,7 @@ s32 Btl_MonsterWinUpdate( menuWindow_t *win )
         switch ( Menu_MoveCursor( win, monsterWinCount, monsterWinRows, 1, 0 ) ) {
         case CURSOR_PICK:
             pickingTarget = 0;
-            D_800D2C50 &= ~0x02000000;
+            runFlags &= ~RUNF_TARGET_KEYS;
             switch ( win->menu ) {
             case MENU_SKILL:
                 result = WINR_OPEN | MENU_SKILL;
@@ -1254,7 +1254,7 @@ s32 Btl_MonsterWinUpdate( menuWindow_t *win )
         case CURSOR_CANCEL:
             pickingTarget = 0;
             win->mode = 0;
-            D_800D2C50 &= ~0x02000000;
+            runFlags &= ~RUNF_TARGET_KEYS;
             result = WINR_BACK;
             break;
         case CURSOR_SCROLL:
@@ -1270,7 +1270,7 @@ s32 Btl_MonsterWinUpdate( menuWindow_t *win )
         case CURSOR_PICK:
             pickingTarget = 0;
             win->mode = 803;
-            D_800D2C50 &= ~0x02000000;
+            runFlags &= ~RUNF_TARGET_KEYS;
             result = WINR_ACTION | WINR_EXIT;
             switch ( win->menu ) {
             case MENU_FORCE:
@@ -1299,7 +1299,7 @@ s32 Btl_MonsterWinUpdate( menuWindow_t *win )
         case CURSOR_CANCEL:
             result = WINR_BACK;
             pickingTarget = 0;
-            D_800D2C50 &= ~0x02000000;
+            runFlags &= ~RUNF_TARGET_KEYS;
             menuState->target = -1;
             win->mode = 0;
             if ( win->menu == MENU_FORCE && ( win->flags & 0x1000 ) ) {
@@ -1354,9 +1354,9 @@ s32 Btl_MonsterWinDraw( menuWindow_t *win, u_long *ot )
     for ( i = 0; i < ctx->groups.count; i++ ) {
         g = ctx->groups.ids[i];
         group = &ctx->groups.group[g];
-        textSpacing.unk_0 = -8;
+        textSpacing.advance = -8;
         Menu_Printf( 10, i * 12 + 9, textColour, 0, monsterNames[group->name] );
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         Menu_Printf( 94, i * 12 + 9, textColour, 0, "%1d", group->count );
     }
     Menu_SetTPage( 0x3C0, 0x100 );

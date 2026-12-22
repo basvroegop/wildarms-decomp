@@ -6,9 +6,9 @@
 #include "common.h"
 #include <libcd.h>
 // The objects boot shares with WILDARMS.EXE keep main's declarations: the setting bytes at
-// 0x80011018 that boot writes and main reads (unk80011018_t), the system flags sysFlags and
-// demoMode that the file layer reads, the LZSS ring buffer D_800D2540 and the texture window
-// D_800D2548 (8F70's .sdata has the layout of 10770's), and the STEP_UP/STEP_DOWN fades
+// 0x80011018 that boot writes and main reads (bootSettings_t), the system flags sysFlags and
+// demoMode that the file layer reads, the LZSS ring buffer lzRing and the texture window
+// noTexWindow (8F70's .sdata has the layout of 10770's), and the STEP_UP/STEP_DOWN fades
 #include "main/10770.h"
 #include "main/11BCC.h"         // the system start-up and shut-down, linked after this file
 #include "main/123A8.h"         // the file layer, linked into this program too
@@ -50,7 +50,7 @@ extern RECT             D_800326A8[2];      // the draw areas: [0] the logo, [1]
                                             // which GCC 2.7 does only for an object above small data)
 
 // .sdata
-extern unk80011018_t    *D_80034788;        // the setting bytes at 0x80011018
+extern bootSettings_t    *bootSettings;        // the setting bytes at 0x80011018
 extern char             D_800347C4[];       // "cdrom:"
 
 // .sbss commons this unit reaches through $gp (placeholder names, R7)

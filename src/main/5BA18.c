@@ -16,7 +16,7 @@ s16 partySize;                      /* .sbss common: this unit reaches it throug
 ================
 Btl_SetVSyncMode
 
-Waits for the GPU, sets the VSync mode D_800D3024 and the battle's frame step for it
+Waits for the GPU, sets the VSync mode vsyncMode and the battle's frame step for it
 (btlFrameSteps; invented name, R7)
 ================
 */
@@ -26,8 +26,8 @@ void Btl_SetVSyncMode( s32 mode )
 
     ctx = btlCtx;
     DrawSync( 0 );
-    D_800D3024 = mode;
-    ctx->clockStep = btlFrameSteps[D_800D3024];
+    vsyncMode = mode;
+    ctx->clockStep = btlFrameSteps[vsyncMode];
     ctx->clock = 0;
 }
 
@@ -858,7 +858,7 @@ void Btl_AddDrMode( u_long *ot, s32 abr )
     DR_MODE *mode;
 
     mode = btlNextDrMode;
-    SetDrawMode( mode, 0, 0, GetTPage( 0, abr, 0, 0 ), &D_800D2548 );
+    SetDrawMode( mode, 0, 0, GetTPage( 0, abr, 0, 0 ), &noTexWindow );
     AddPrim( ot, mode++ );
     btlNextDrMode = mode;
 }
@@ -2520,14 +2520,14 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf )
         id = partyList.ids[slot];
         ch = &gameState.chars[id];
         if ( D_80114CFC[id] == 0 ) {
-            textSpacing.unk_0 = -8;
+            textSpacing.advance = -8;
             colour = Menu_CharColour( ch );
             if ( ch->autoBattle != 0 && ( D_800D2EDA & 0x1 ) && ( D_800D2EDA & 0x6 ) != 0x6
                  && ( D_800D2A50 & 1 ) ) {
                 colour = textColour;
             }
             Menu_Printf( statusSlotX[last][i] + 4, 1, colour, 0, D_800D2854, charNames[id] );
-            textSpacing.unk_0 = 6;
+            textSpacing.advance = 6;
             Menu_Printf( statusSlotX[last][i] + 16, 14, func_800716BC( ch->hp, ch->maxHp ), 1,
                          D_800D2858, ch->hp );
             Menu_Printf( statusSlotX[last][i] + 56, 14, func_800716BC( ch->mp, ch->maxMp ), 1,

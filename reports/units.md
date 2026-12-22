@@ -69,7 +69,7 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 |---|---|---|---|---|---|---|---|---|---|
 | `10770.c` | 80021390-800227EC | 80011498-800114E4 | 800C75AC-800C7650 | 800D2540-800D2580 | - | - | 15 | module start (first game function after the rodata/text split) | high |
 | `11BCC.c` | 800227EC-80022948 | - | 800C7650-800C7654 | - | - | - | 4 | boot and opening end their own code with func_800227EC-func_80022920 and the .data word D_800C7650 (section 9); compiled at -G0 | existence high, position high |
-| `11D28.c` | 80022948-80022FC8 | - | - | - | - | - | 7 | $gp/abs conflict on D_800D2C50, D_800D300C, D_800D3024, D_800D3064; start feasible 800227EC..8002298C (7 positions), chosen by hand; end: section 9 | existence high, position medium |
+| `11D28.c` | 80022948-80022FC8 | - | - | - | - | - | 7 | $gp/abs conflict on runFlags, frameStep, vsyncMode, D_800D3064; start feasible 800227EC..8002298C (7 positions), chosen by hand; end: section 9 | existence high, position medium |
 | `123A8.c` | 80022FC8-80023754 | 800114E4-800114F4 | - | 800D2580-800D25AC | - | - | 13 | boot and opening hold func_80022FC8-func_800236A0 as one file (section 9); rodata 800114E4 J→S | existence high, position high |
 | `12B34.c` | 80023754-800248CC | - | - | - | - | - | 14 | $gp/abs conflict on D_800D2EB8, D_800D2EEC; start feasible 80023314..80023754 (8 positions) | existence medium, position medium |
 | `13CAC.c` | 800248CC-8002EF2C | 800114F4-80011570 | 800C7654-800C7724 | 800D25AC-800D25E8 | 800D29C8-800D29D8 | - | 66 | $gp/abs conflict on mapImagesEnd, D_800D3038; start feasible 800248B8..80025208 (8 positions); end: section 9 | existence medium, position medium |
@@ -631,6 +631,20 @@ title), whose symbols follow.
 
 Suggested files: `gfx_queue.c` for the queue, `gfx_anim.c` for the rest; opening links them as one.
 
+**`10770`: the program's frame (lane 125, 2026-12-22; no boundary moved).** Five banners in the `.c`
+(R33). Boot's 8F70 and opening's 3B9C are the same place in their programs (the `.data` before the shared
+tail 11BCC), with their own `main`.
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 10770 | the frame callbacks | 80021390-80021644 | the VSync and DrawSync callbacks and the marks of the debug meter: `Sys_VSyncCallback`, `Sys_DrawSyncCallback`, `Sys_MarkWorkEnd` and their setters | .bss `frameTimer` (`frameTimer_t`); .sbss `vsyncMode`, `frameStep` (both `volatile`, see AGENTS.md) |
+| 10770 | the view | 80021644-8002184C | `Gfx_SetView`, `Gfx_SetViewOwnScale` | .data `flightScale`, `flightViews`; `flightView`, `flightLevel`, `viewZoom` |
+| 10770 | starting up | 8002184C-8002198C | `Sys_StartUp`, `Sys_LoadCommonFiles`, `Game_Init` | .sdata `bootSettings` (`bootSettings_t`), `lzRing`; `startState` (`START_*`), `startChoice`, `startChar`, `attractMode`, `showEnding`, `newGame` |
+| 10770 | the map change | 8002198C-80021D48 | `Fld_StepMapChange` (the steps of `mapChange`), `Game_Restart` | `mapChange`, `mapChangeFlags` (`MAPCHGF_*`) |
+| 10770 | the main loop | 80021D48-800227EC | `main`, `Sys_DrawDebugLine` | `runFlags` (`RUNF_*`), the ordering tables `bigOts`, `smallOts`, `rootOts` with `otMask`/`nextOtMask`, `debugPrims` |
+
+Suggested file: one, `main.c`.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`
@@ -758,7 +772,7 @@ boot's `8F70` and opening's `3B9C` end with the same four functions (func_800227
 start-up and shut-down) and the same last .data word, `0xBFC00000` (`D_800C7650`, the BIOS reset that
 func_80022920 jumps to). Their first .data table (0x94 bytes) has the same layout, but its pointers differ
 (main's `skillNameTables` points at three game tables, boot's at one .sbss word three times, opening's at two),
-and so do the next 0x10 bytes (`D_800C7640`). Decision G3 (AGENTS.md): the four functions and the word are
+and so do the next 0x10 bytes (`flightScale`). Decision G3 (AGENTS.md): the four functions and the word are
 one file, `11BCC.c`, linked after each program's own first file; the tables stay in `10770`/`8F70`/`3B9C`.
 - **-G0.** The word sits in .data in all three programs and func_80022920 reaches it with `lui`/`lw`; at
   -G8 cc1 puts a 4-byte initialised object in .sdata (measured: the link fails on the discarded

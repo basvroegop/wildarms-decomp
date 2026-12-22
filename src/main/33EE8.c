@@ -119,7 +119,7 @@ Fld_MoveAgainstActors
 Moves body by *dx, *dz against the other actors (flag 2, one of 0x30001, none of 0x40000188,
 and 0x2000 too without mask, kind on in fldMap.kindScripts, the same layer). The player's body
 slides along an actor it would end inside (none with actor flag 1, nor with 0x1000 while
-D_800D2C50 bit 1 is set); any other body stops at the first one, which gets flag 0x10000000
+RUNF_SCRIPT is set); any other body stops at the first one, which gets flag 0x10000000
 as body does. *dx, *dz get the move left; 1 + the actor that stopped it, -1 when the player
 was stopped, else 0
 ================
@@ -191,7 +191,7 @@ s32 Fld_MoveAgainstActors( fldBody_t *body, s32 mask, s32 *dx, s32 *dz )
         }
         actorFlags = actor->flags;
         if ( isPlayer ) {
-            if ( ( actorFlags & ACTF_VEHICLE ) && ( D_800D2C50 & 2 ) ) {
+            if ( ( actorFlags & ACTF_VEHICLE ) && ( runFlags & RUNF_SCRIPT ) ) {
                 continue;
             }
         } else if ( ( actorFlags & ACTF_PASSABLE ) && !( actorFlags & mask ) ) {
@@ -251,24 +251,24 @@ s32 Fld_MoveAgainstActors( fldBody_t *body, s32 mask, s32 *dx, s32 *dz )
 ================
 func_80044F64
 
-Sets D_800D2EE8 (subtracted from the view's translation z) to 32
+Sets viewZoom (subtracted from the view's translation z) to 32
 ================
 */
 void func_80044F64( void )
 {
-    D_800D2EE8 = 32;
+    viewZoom = 32;
 }
 
 /*
 ================
 func_80044F78
 
-Clears D_800D2EE8
+Clears viewZoom
 ================
 */
 void func_80044F78( void )
 {
-    D_800D2EE8 = 0;
+    viewZoom = 0;
 }
 
 /*
@@ -278,7 +278,7 @@ func_80044F88
 While worldMode is set: finds the nearest actor with body flag 2 and actor flag 0x800 within
 96 of body (with flag 1; not those whose definition's unk_C is negative while the player
 holds a character in mode 2), and keeps in placeActor 1 + the one body stands inside (0 for
-none). Unless the player holds one in mode 1, D_800D2EE8 moves by 2 towards three times how
+none). Unless the player holds one in mode 1, viewZoom moves by 2 towards three times how
 much nearer than 96 it is (0 without one), with Fld_RedrawLayers( 60 ) on each step
 ================
 */
@@ -306,7 +306,7 @@ void func_80044F88( fldBody_t *body )
     D_800D2624 = 0;
     x = body->x + body->centreX;
     z = body->z + body->centreZ;
-    if ( D_800D2E2C == 0 && ( body->flags & BODYF_IN_VIEW ) ) {
+    if ( flightLevel == 0 && ( body->flags & BODYF_IN_VIEW ) ) {
         for ( i = 0, actor = fldActors; i < n; i++, actor++ ) {
             if ( !( actor->body.flags & BODYF_SHOWN ) || !( actor->flags & ACTF_PLACE ) ) {
                 continue;
@@ -339,24 +339,24 @@ void func_80044F88( fldBody_t *body )
     }
     if ( near != 0 ) {
         D_800D2624 = ( 96 - best ) * 3;
-        if ( D_800D2EE8 < D_800D2624 ) {
-            D_800D2EE8 += 2;
-            if ( D_800D2EE8 > D_800D2624 ) {
-                D_800D2EE8 = D_800D2624;
+        if ( viewZoom < D_800D2624 ) {
+            viewZoom += 2;
+            if ( viewZoom > D_800D2624 ) {
+                viewZoom = D_800D2624;
             }
             Fld_RedrawLayers( 60 );
-        } else if ( D_800D2EE8 > D_800D2624 ) {
-            D_800D2EE8 -= 2;
-            if ( D_800D2EE8 < 0 ) {
-                D_800D2EE8 = 0;
+        } else if ( viewZoom > D_800D2624 ) {
+            viewZoom -= 2;
+            if ( viewZoom < 0 ) {
+                viewZoom = 0;
             }
             Fld_RedrawLayers( 60 );
         }
     } else {
-        if ( D_800D2EE8 != 0 ) {
-            D_800D2EE8 -= 2;
-            if ( D_800D2EE8 < 0 ) {
-                D_800D2EE8 = 0;
+        if ( viewZoom != 0 ) {
+            viewZoom -= 2;
+            if ( viewZoom < 0 ) {
+                viewZoom = 0;
             }
             Fld_RedrawLayers( 60 );
         }
@@ -407,7 +407,7 @@ s32 Fld_TouchActors( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push )
     layer = self->body.layer;
     w = self->body.width;
     d = self->body.depth;
-    if ( D_800D2C50 & 2 ) {
+    if ( runFlags & RUNF_SCRIPT ) {
         return 0;
     }
     angle = ( dir / 3 ) << 9;
@@ -1160,7 +1160,7 @@ void Fld_CountSteps( void )
     s32 dx;
     s32 i;
 
-    if ( D_800D2C50 & 2 ) {
+    if ( runFlags & RUNF_SCRIPT ) {
         Fld_ResetSteps();
         D_800D262C = 0;
     } else {
@@ -1282,7 +1282,7 @@ void Game_CalcMaxHpMp( gameChar_t *ch, s32 id, s32 clamp )
 ================
 Btl_SyncCharUnit
 
-With D_800D2C50 bit 30 set: copies ch's hp..maxMp to unk_C..unk_18 of the party unit that
+With RUNF_BATTLE set: copies ch's hp..maxMp to unk_C..unk_18 of the party unit that
 ch belongs to
 ================
 */
@@ -1292,7 +1292,7 @@ void Btl_SyncCharUnit( gameChar_t *ch )
     s32 i;
     s32 id;
 
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         ctx = btlCtx;
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
@@ -1357,7 +1357,7 @@ itemDef_t *Game_GetItemDef( s32 id )
 ================
 Game_IsItemUsable
 
-Flag bit 1 (bit 2 when D_800D2C50 bit 30 is clear) of entry id's itemDefs record
+Flag bit 1 (bit 2 when RUNF_BATTLE is clear) of entry id's itemDefs record
 ================
 */
 s32 Game_IsItemUsable( s32 id )
@@ -1365,7 +1365,7 @@ s32 Game_IsItemUsable( s32 id )
     u32 flags;
 
     flags = Game_GetItemDef( id )->unk_2.half >> 1;
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         return flags & 1;
     }
     return flags & 2;
@@ -1437,7 +1437,7 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
         first = 0;
     }
     end = target < 0 ? 3 : target + 1;
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         result = 1;
         for ( i = first; i < end; i++ ) {
             unit = &ctx->party->unit[i];
@@ -1570,7 +1570,7 @@ s32 Game_UseStatItem( s32 id, s32 mode, s32 target )
 Game_UseBulletClip
 
 itemUseFns handler: Game_UpdateArmBullets for the menu's choice (unk_E[0], or unk_1A[0] when
-D_800D2C50 bit 30 is clear); when that succeeds, uses up the entry and returns 2 once none are
+RUNF_BATTLE is clear); when that succeeds, uses up the entry and returns 2 once none are
 left
 ================
 */
@@ -1580,7 +1580,7 @@ s32 Game_UseBulletClip( s32 id, s32 mode, s32 target )
     s32 result;
 
     rec = Game_GetItemDef( id );
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         result = Game_UpdateArmBullets( menuState->skillId[0] );
     } else {
         result = Game_UpdateArmBullets( menuState->skillSlot[0] );
@@ -1596,7 +1596,7 @@ s32 Game_UseBulletClip( s32 id, s32 mode, s32 target )
 Game_UseSecretSign
 
 itemUseFns handler: takes one from the unk_1 of character 1's list record chosen in the menu
-(unk_E[1], or unk_1A[1] when D_800D2C50 bit 30 is clear; low four bits) while more than one is
+(unk_E[1], or unk_1A[1] when RUNF_BATTLE is clear; low four bits) while more than one is
 left; then uses up the entry, 2 once none are left. 0 when nothing was taken
 ================
 */
@@ -1608,7 +1608,7 @@ s32 Game_UseSecretSign( s32 id, s32 mode, s32 target )
     s32 result;
 
     rec = Game_GetItemDef( id );
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         slot = menuState->skillId[1];
     } else {
         slot = menuState->skillSlot[1];
@@ -1640,7 +1640,7 @@ s32 Game_UseMagicMap( s32 arg0, s32 arg1, s32 arg2 )
 ================
 Game_UseGellaCoin
 
-itemUseFns handler: in battle (D_800D2C50 bit 30) caps the battle's state value 5 at 3 and
+itemUseFns handler: in battle (RUNF_BATTLE) caps the battle's state value 5 at 3 and
 sets its state bit 5 once it gets there; elsewhere starts script 7 or 8 at random; 1
 ================
 */
@@ -1650,7 +1650,7 @@ s32 Game_UseGellaCoin( void )
     u8 *bits;
 
     ctx = btlCtx;
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         bits = ctx->states.bits;
         if ( ctx->states.values[BST_GELLA_COIN] >= 3 ) {
             ctx->states.values[BST_GELLA_COIN] = 3;
@@ -1914,7 +1914,7 @@ spellDef_t *Game_GetSpellDef( s32 id )
 ================
 Game_IsSpellUsable
 
-Bit 0 (bit 1 when D_800D2C50 bit 30 is clear) of the spellDefs entry of id
+Bit 0 (bit 1 when RUNF_BATTLE is clear) of the spellDefs entry of id
 ================
 */
 s32 Game_IsSpellUsable( s32 id )
@@ -1922,7 +1922,7 @@ s32 Game_IsSpellUsable( s32 id )
     u32 flags;
 
     flags = Game_GetSpellDef( id )->unk_6_0;
-    if ( !( D_800D2C50 & 0x40000000 ) ) {
+    if ( !( runFlags & RUNF_BATTLE ) ) {
         return flags & 2;
     }
     return flags & 1;
@@ -2042,7 +2042,7 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     }
     end = slot < 0 ? 3 : slot + 1;
     result = 0;
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         if ( unit->chr != NULL ) {
             unit->chr->states &= e->mask;
         }
@@ -3488,7 +3488,7 @@ s32 Fld_StartToolScript( fldPlace_t *rec )
 Fld_StartTool
 
 Starts the player's action unk_14A with kind when nothing else holds the player: no menu
-(worldMode, D_800D2C38), kind not 0xFF, the player idle (no action, Fld_IsPlayerBusy, unk_58,
+(worldMode, mapChange), kind not 0xFF, the player idle (no action, Fld_IsPlayerBusy, unk_58,
 unk_60, the leader's flag 0x80, unk_18 0x8E000) and, for the Hanpan, no fldEffects record of kind
 0x10; otherwise clears toolRequest
 ================
@@ -3498,7 +3498,7 @@ void Fld_StartTool( gameState_t *game, s32 kind )
     fldPlayer_t *player;
 
     player = game->player;
-    if ( worldMode == 0 && D_800D2C38 == 0 && kind != 0xFF && player->act.state == 0
+    if ( worldMode == 0 && mapChange == 0 && kind != 0xFF && player->act.state == 0
          && !Fld_IsPlayerBusy() && player->dash.state == 0 && player->lift.actor == 0
          && !( game->leader->body.flags & BODYF_FALLING ) && !( player->attr & 0x8E000 )
          && ( player->act.kind != TOOL_HANPAN || !Fld_CountEffects( FLDFX_HANPAN ) ) ) {
@@ -3640,7 +3640,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             D_800D2F1A = leader->touched;
         } else if ( act->state == -1 ) {
             if ( ++D_800D2F2C == 16 ) {
-                Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
+                Snd_PlayPanned( act->kind + 10, leaderScreenX );
                 x = game->leader->body.x + rsin( (s16)( game->player->dir / 3 ) << 9 ) / 512;
                 z = game->leader->body.z - rcos( (s16)( game->player->dir / 3 ) << 9 ) / 512;
                 if ( leader->touched != 0 ) {
@@ -3667,7 +3667,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
         break;
     case TOOL_HANPAN:
         if ( act->state == 1 ) {
-            Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
+            Snd_PlayPanned( act->kind + 10, leaderScreenX );
             x = game->leader->body.x
                 + rsin( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
             z = game->leader->body.z
@@ -3692,7 +3692,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             act->state = -1;
         } else if ( act->state == -1 ) {
             if ( ++D_800D2F34 == 1 ) {
-                Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
+                Snd_PlayPanned( act->kind + 10, leaderScreenX );
                 x = game->leader->body.x
                     + rsin( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
                 z = game->leader->body.z
@@ -3706,7 +3706,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
         break;
     case TOOL_GRAPPLE:
         if ( act->state == 1 ) {
-            Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
+            Snd_PlayPanned( act->kind + 10, leaderScreenX );
             game->leader->body.flags &= ~BODYF_SOLID;
             x = game->leader->body.x + rsin( (s16)( game->player->dir / 3 ) << 9 ) / 1024;
             z = game->leader->body.z - rcos( (s16)( game->player->dir / 3 ) << 9 ) / 1024;
@@ -3725,8 +3725,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
         break;
     case TOOL_GUITAR:
         if ( act->state == 1 ) {
-            Snd_PlayPanned( 0x11, D_800D2FD8 );
-        } else if ( ( D_801322B8.unk_0 & 0xF ) == 0xF ) {
+            Snd_PlayPanned( 0x11, leaderScreenX );
+        } else if ( ( frameTimer.vsyncs & 0xF ) == 0xF ) {
             act->state = 2;
             x = game->leader->body.x;
             z = game->leader->body.z;
@@ -3778,7 +3778,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             D_800D2F6C = 0;
             act->state = -1;
         } else if ( act->state == -1 ) {
-            Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
+            Snd_PlayPanned( act->kind + 10, leaderScreenX );
             x = game->leader->body.x
                 + rsin( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
             z = game->leader->body.z
@@ -3797,7 +3797,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             act->state = -1;
         } else if ( act->state == -1 ) {
             if ( ++D_800D2F6E == 20 ) {
-                Snd_PlayPanned( act->kind + 10, D_800D2FD8 );
+                Snd_PlayPanned( act->kind + 10, leaderScreenX );
                 act->state = 1;
                 touched = 1;
                 if ( leader->touched != 0 ) {
@@ -3826,7 +3826,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
              || anim->hold >= 0x7000 ) {
             act->state = 0;
             if ( act->kind == TOOL_GUITAR ) {
-                Snd_PlayPanned( 0x20011, D_800D2FD8 );
+                Snd_PlayPanned( 0x20011, leaderScreenX );
                 switch ( Fld_GetEncounterKind() ) {
                 case 0:
                     break;
@@ -3951,8 +3951,8 @@ Fld_StartMap
 
 Starts the map: loads its data (Fld_LoadMapData), takes the leader's place from the map header
 unless D_800D2F0C keeps the old one, clears the script state, the timer and the waiting
-starts, sets D_800D2D9C from D_800C75E8[0], clears the flags and script variables when
-D_800D2DE0 asks for it, sets flag 0x1EB and resets the screen record D_80120340
+starts, sets flightView from flightViews[0], clears the flags and script variables when
+newGame asks for it, sets flag 0x1EB and resets the screen record D_80120340
 ================
 */
 void Fld_StartMap( void )
@@ -3969,13 +3969,13 @@ void Fld_StartMap( void )
     fldMap.timerStep = 0;
     fldMap.timerEnd = 0;
     fldMap.timer = 0;
-    D_800D2E2C = 0;
+    flightLevel = 0;
     Fld_SetViewSize( fldMap.header->worldMode );
     Fld_SetCullBounds();
-    D_800D2D9C[0] = D_800C75E8[D_800D2E2C][0];
-    D_800D2D9C[1] = D_800C75E8[D_800D2E2C][1];
-    D_800D2D9C[2] = D_800C75E8[D_800D2E2C][2];
-    D_800D2EE8 = 0;
+    flightView[0] = flightViews[flightLevel][0];
+    flightView[1] = flightViews[flightLevel][1];
+    flightView[2] = flightViews[flightLevel][2];
+    viewZoom = 0;
     placeActor = 0;
     pendingStartCount = 0;
     scriptResult = 0;
@@ -3986,7 +3986,7 @@ void Fld_StartMap( void )
     fldMap.script = NULL;
     fldMap.callDepth = 0;
     fldMap.loopDepth = 0;
-    if ( D_800D2DE0 != 0 ) {
+    if ( newGame != 0 ) {
         memset( gameFlags, 0, sizeof( gameFlags ) );
         // 0x200 bytes, as Game_RestoreSave copies over the block (more than unk8010DFB8_t)
         memset( &D_8010DFB8, 0, 0x200 );
@@ -4108,15 +4108,15 @@ s32 Fld_ScrReturn( void )
         fldMap.script = scriptReturnStack[--fldMap.callDepth];
         result = SCR_NEXT;
     } else {
-        if ( D_800D2C4F != 0 ) {
+        if ( attractMode != 0 ) {
             Sys_ExecOpening();
         }
         fldMap.script = NULL;
-        D_800D2C50 &= ~2;
+        runFlags &= ~RUNF_SCRIPT;
         if ( gameState.leader->touched != 0 ) {
             Fld_GetActor( gameState.leader->touched - 1 )->held = 0;
         }
-        if ( D_800D2C38 == 0 && D_800D2F0C != 0 ) {
+        if ( mapChange == 0 && D_800D2F0C != 0 ) {
             gameState.unk_470 = gameState.leader->body.x;
             gameState.unk_474 = gameState.leader->body.z;
             D_8010E150 = nextArea;
@@ -4177,7 +4177,7 @@ s32 Fld_ScrEnd( void )
     fldMap.script = NULL;
     fldMap.callDepth = 0;
     fldMap.loopDepth = 0;
-    D_800D2C50 &= ~2;
+    runFlags &= ~RUNF_SCRIPT;
     return SCR_YIELD;
 }
 
@@ -4466,7 +4466,7 @@ void Fld_SelectArea( s32 area )
 Fld_SaveAreaTiles
 
 Copies the layer's tiles of the current area's rectangle (n < 0), or of where it is placed, row
-by row into D_800D2540
+by row into lzRing
 ================
 */
 void Fld_SaveAreaTiles( s32 n )
@@ -4477,7 +4477,7 @@ void Fld_SaveAreaTiles( s32 n )
     s32             y;
     s32             i;
 
-    buf = (u16 *)D_800D2540;
+    buf = (u16 *)lzRing;
     layer = gameState.player->layer;
     for ( y = 0; y < areaRows; y++ ) {
         for ( x = 0; x < areaCols; x++ ) {
@@ -4495,7 +4495,7 @@ void Fld_SaveAreaTiles( s32 n )
 ================
 Fld_RestoreAreaTiles
 
-Puts the tiles Fld_SaveAreaTiles saved in D_800D2540 back where area is placed, without their bit
+Puts the tiles Fld_SaveAreaTiles saved in lzRing back where area is placed, without their bit
 15; nothing for area < 0
 ================
 */
@@ -4507,7 +4507,7 @@ void Fld_RestoreAreaTiles( s32 area )
     s32             y;
 
     if ( area >= 0 ) {
-        buf = (u16 *)D_800D2540;
+        buf = (u16 *)lzRing;
         layer = gameState.player->layer;
         for ( y = 0; y < areaRows; y++ ) {
             for ( x = 0; x < areaCols; x++ ) {
@@ -4570,13 +4570,13 @@ void Fld_ChangeArea( void )
 ================
 Fld_UpdateArea
 
-Per frame: counts areaGlow down by 8 (not while D_800D2C50 has 0x60000004); at the end it runs
+Per frame: counts areaGlow down by 8 (not in a battle or while a menu is open); at the end it runs
 Fld_ChangeArea, and Fld_ResetAreaMove with D_800D2640 set. Then Fld_RedrawLayers( 15 )
 ================
 */
 void Fld_UpdateArea( void )
 {
-    if ( areaGlow != 0 && !( D_800D2C50 & 0x60000004 ) ) {
+    if ( areaGlow != 0 && !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) ) {
         areaGlow -= 8;
         if ( areaGlow <= 0 ) {
             areaGlow = 0;
@@ -4721,8 +4721,8 @@ s32 Fld_ScrGoTo( void )
             game->unk_478 = dir;
             D_8010E150 = -1;
             Fld_SetMap( kind );
-            D_800D2C38 = -1;
-            D_800D2DD0 = 3;
+            mapChange = -1;
+            mapChangeFlags = MAPCHGF_SET | MAPCHGF_LOAD;
         } else {
             encounterDelay = 2;
             redraw = 1;
@@ -4875,7 +4875,7 @@ s32 Fld_ScrWait( s32 op )
             } else if ( D_800D2E54 == -18 ) {
                 result = Snd_GetXaState() >= 4;
             } else {
-                D_800D2E54 -= D_800D300C;
+                D_800D2E54 -= frameStep;
                 timed = 1;
                 if ( D_800D2E54 <= 0 ) {
                     D_800D2E54 = 0;
@@ -6028,15 +6028,15 @@ s32 Fld_ScrVehicle( void )
 
 /*
 ================
-func_8004FFDC
+Fld_ScrEnding
 
-Script command: sets setting byte 6 and D_800D2CAB, then runs Sys_ExecOpening
+Script command: the end of the game; OPENING.EXE plays the ending movie (its third, WAEND)
 ================
 */
-void func_8004FFDC( void )
+void Fld_ScrEnding( void )
 {
-    D_800D2544->unk_6 = 1;
-    D_800D2CAB = 1;
+    bootSettings->ending = 1;
+    showEnding = 1;
     Sys_ExecOpening();
 }
 
@@ -6065,12 +6065,12 @@ void Fld_ScrNop(void) {
 ================
 Fld_ScrRestart
 
-func_80021D14 (back to main's setjmp)
+Game_Restart (back to main's setjmp)
 ================
 */
 void Fld_ScrRestart( void )
 {
-    func_80021D14();
+    Game_Restart();
 }
 
 /*
@@ -6100,13 +6100,13 @@ Fld_StartActorScript
 
 Starts the map's script for actor kind kind, as actor (-1 for none), after clearing flags
 0x1E0..0x1EA (not 0x1E3) and setting flag (unless negative). While a script runs the start
-waits in pendingStartKinds (four at most); nothing while D_800D2C38 is set or the player's action is
+waits in pendingStartKinds (four at most); nothing while mapChange is set or the player's action is
 of kind 9
 ================
 */
 void Fld_StartActorScript( s32 kind, s32 flag, fldActor_t *actor )
 {
-    if ( D_800D2C38 != 0 ) {
+    if ( mapChange != 0 ) {
         return;
     }
     if ( gameState.player->act.state != 0 && gameState.player->act.kind == TOOL_WATCH ) {
@@ -6123,7 +6123,7 @@ void Fld_StartActorScript( s32 kind, s32 flag, fldActor_t *actor )
         return;
     }
     D_800D2DC0 = 0;
-    D_800D2C50 |= 2;
+    runFlags |= RUNF_SCRIPT;
     Game_ClearFlag( 0x1E0 );
     Game_ClearFlag( 0x1E1 );
     Game_ClearFlag( 0x1E2 );
@@ -6151,7 +6151,7 @@ void Fld_StartActorScript( s32 kind, s32 flag, fldActor_t *actor )
 ================
 Fld_StartCommonScript
 
-Starts script i of D_80019B08 (not while D_800D2C38 is set): no command pending, D_800D2C50
+Starts script i of D_80019B08 (not while mapChange is set): no command pending, runFlags
 bit 1 set, and its number in D_8010DFB8.unk_CC
 ================
 */
@@ -6159,14 +6159,14 @@ void Fld_StartCommonScript( s32 i )
 {
     u8 *script;
 
-    if ( D_800D2C38 == 0 ) {
+    if ( mapChange == 0 ) {
         script = D_80019B08[i];
         fldMap.resumeOp = -1;
         D_800D2DC0 = 0;
         fldMap.actor = -1;
         D_800D2F0C = 0;
         D_8010DFB8.unk_CC = i;
-        D_800D2C50 |= 2;
+        runFlags |= RUNF_SCRIPT;
         fldMap.script = script;
     }
 }
@@ -6182,7 +6182,7 @@ void Fld_StartMapScript( s32 i )
 {
     if ( fldMap.scripts != NULL && fldMap.script == NULL ) {
         D_800D2DC0 = 0;
-        D_800D2C50 |= 2;
+        runFlags |= RUNF_SCRIPT;
         fldMap.script = Fld_MapPtr( (u8 *)fldMap.base + fldMap.scripts[i] );
         fldMap.resumeOp = -1;
         fldMap.actor = -1;
@@ -6201,7 +6201,7 @@ void Fld_StartTimerScript( void )
 {
     if ( fldMap.timerScript != 0 ) {
         D_800D2DC0 = 0;
-        D_800D2C50 |= 2;
+        runFlags |= RUNF_SCRIPT;
         fldMap.script = Fld_MapPtr( (u8 *)fldMap.base + fldMap.timerScript );
         fldMap.resumeOp = -1;
         fldMap.actor = -1;
@@ -6217,7 +6217,7 @@ The map's part of a frame, given the pad word. Counts the script timer fldMap.ti
 tick sound every 60 frames, Fld_StartTimerScript at its end); handles the actor the leader
 touches (its script starts with Fld_StartActorScript: 0x1E5 with ACTF_TOUCH_SCRIPT, 0x1E1
 for a chest or a loose item, else 0x1E0; an ACTF_LIFTABLE one is lifted, Fld_GrabActor) and the
-one it stopped touching (0x1E6); then runs the script commands while D_800D2C50 has flag 2.
+one it stopped touching (0x1E6); then runs the script commands while RUNF_SCRIPT on.
 Returns pad, without 0x20340000 once the script has ended
 ================
 */
@@ -6236,7 +6236,7 @@ s32 Fld_RunScript( s32 pad )
 
     touch = 0;
     gameState.player->unk_10 = 0;
-    if ( !( D_800D2C50 & 0x60000006 ) ) {
+    if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) ) ) {
         if ( fldMap.timerStep != 0
              && ( gameState.player->act.state == 0 || gameState.player->act.kind != TOOL_WATCH )
              && gameState.player->escape == 0 && !( gameState.leader->body.flags & BODYF_FALLING )
@@ -6342,10 +6342,10 @@ s32 Fld_RunScript( s32 pad )
             game->leader->lastTouched = 0;
         }
     }
-    if ( ( D_800D2C50 & 0x60000004 ) && D_8010DFB8.unk_D8 == 0 ) {
+    if ( ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) && D_8010DFB8.unk_D8 == 0 ) {
         return pad;
     }
-    if ( D_800D2C50 & 2 ) {
+    if ( runFlags & RUNF_SCRIPT ) {
         do {
             op = fldMap.resumeOp;
             if ( op < 0 ) {
@@ -6357,7 +6357,7 @@ s32 Fld_RunScript( s32 pad )
             }
             fldMap.resumeOp = scriptCmds[op]( op, pad );
         } while ( fldMap.resumeOp == SCR_NEXT );
-        if ( !( D_800D2C50 & 2 ) ) {
+        if ( !( runFlags & RUNF_SCRIPT ) ) {
             pad &= 0xDFCBFFFF;
         }
     }

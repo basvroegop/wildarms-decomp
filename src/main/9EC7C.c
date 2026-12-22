@@ -305,7 +305,7 @@ void func_800B02A0( u_long *ot )
     s32 i;
 
     Menu_SetDrawTarget( ot, &screenPanel );
-    textSpacing.unk_0 = 8;
+    textSpacing.advance = 8;
     Menu_Printf( 96, 8, 3, 0, runnersTitle );
     rank = 1;
     for ( i = 0, y = 32; i < 5; y += 16, i++ ) {
@@ -325,9 +325,9 @@ void func_800B02A0( u_long *ot )
         } else {
             x = D_800D2B88->unk_2;
         }
-        textSpacing.unk_0 = -8;
+        textSpacing.advance = -8;
         Menu_Printf( x + 0x70, y, colour, 0, "%s", &runnerNames[i * 18] );
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         Menu_Printf( x, y, colour, 0, "No%d  %02d:%02d.%d", rank, min, sec, tenth );
     }
     Menu_SetTPage( 0x3C0, 0x100 );

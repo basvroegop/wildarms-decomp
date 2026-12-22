@@ -10,8 +10,8 @@
 #include <libpress.h>
 #include <libsnd.h>
 // The objects opening shares with WILDARMS.EXE keep main's declarations: the system flags and
-// settings (sysFlags, D_800D2C50, sndFlags, cdAudio, D_800D300C), the LZSS ring buffer
-// D_800D2540 and the texture window D_800D2548 (3B9C's .sdata has the layout of 10770's), and
+// settings (sysFlags, runFlags, sndFlags, cdAudio, frameStep), the LZSS ring buffer
+// lzRing and the texture window noTexWindow (3B9C's .sdata has the layout of 10770's), and
 // the objects of the units linked into this program
 #include "main/10770.h"
 #include "main/11BCC.h"         // the system start-up and shut-down, linked after this file
@@ -65,7 +65,7 @@ extern s32              D_8015F4E8[3];      // the last frame of each movie (fun
 extern s32              D_8015F4F4[1][30];
 
 // .sdata
-extern unk80011018_t    *D_801767BC;        // the setting bytes at 0x80011018
+extern bootSettings_t    *bootSettings;        // the setting bytes at 0x80011018
 extern s32              D_801767F8[1];      // the next button of each D_8015F4F4 sequence
 extern s32              D_801767FC[1];      // what each sequence returns
 extern char             D_80176800[];       // "OP0", the file of the images and the sounds

@@ -164,7 +164,7 @@ void Menu_DrawNameEntry( u_long *ot, s32 buf )
     if ( nameCursor < nameMax ) {
         Menu_DrawCursor( nameCursor * 8 + 16, 9, 8, 14, 1 );
     }
-    textSpacing.unk_0 = -8;
+    textSpacing.advance = -8;
     Menu_Printf( 16, 10, textColour, 0, "%10s", nameText );
     Menu_SetTPage( 0x3C0, 0x100 );
     Menu_SetDrawTarget( ot, &nameFacePanel );

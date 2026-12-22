@@ -45,7 +45,7 @@ typedef struct {
     s32     heading;                // rot.vz in 24 steps, 0..23 (4096 / 170; Gfx_SetView)
     SVECTOR rot;                    // RotMatrix's angles
     VECTOR  trans;                  // TransMatrix's offset; z is 0x200 at rest (Gfx_ResetView),
-                                    // and Gfx_SetView subtracts D_800D2EE8 from it
+                                    // and Gfx_SetView subtracts viewZoom from it
     VECTOR  scale;                  // ScaleMatrix's factors, 0x1000 = 1.0
     MATRIX  matrix;                 // built from the three
 } view_t;
@@ -487,7 +487,7 @@ typedef struct {
 // (Fld_ScrMoveActor, Fld_SetPartyScale), Fld_StepPartyScale moves them. A struct:
 // Fld_SetPartyScale sets it through a pointer to it
 typedef struct {
-    s16     speedX;         // added to x, y per frame, times D_800D300C (Fld_StepPartyScale)
+    s16     speedX;         // added to x, y per frame, times frameStep (Fld_StepPartyScale)
     s16     speedY;
     s32     x;              // not below 0
     s32     y;
@@ -632,7 +632,7 @@ typedef struct {
 // one (Fld_PlaceVehicle); getting off stores the actor's place back (1EEF4)
 typedef struct {
     u8      placed;         // the script's state (Fld_ScrVehicle); not 0: on the world map
-    u8      maxLevel;       // vehicle 1's highest flight level (D_800D2E2C, 1EEF4)
+    u8      maxLevel;       // vehicle 1's highest flight level (flightLevel, 1EEF4)
     s16     dir;
     s32     x;
     s32     z;
@@ -646,8 +646,8 @@ typedef struct {
 // short), and 55710/83188 reach party and unk_420 from one base
 typedef struct {
     s32                 playTime;       // in frames: counted up by the VSync callback
-                                        // (func_800213D8), up to 0x14996FE (just under 100 hours at
-                                        // 60 Hz)
+                                        // (Sys_VSyncCallback), up to 0x14996FE (just under
+                                        // 100 hours at 60 Hz)
     s16                 unk_4;          // cleared for a new game (Game_InitNewGame, sh)
     s16                 map;            // the map the party is on (invented name, R7): 12B34
                                         // seeks its block of the map file, 0 is the world map
@@ -894,7 +894,7 @@ typedef struct {
     s16     unk_4;
     s16     unk_6;
     u16     unk_8;          // nibbles: 4-7 the second rectangle, 8-11 Fld_CallMapProgram, 12-15
-                            // D_800D3014 (0: 15); Fld_SetupLayer picks one by its arg1
+                            // nextOtMask (0: 15); Fld_SetupLayer picks one by its arg1
     u16     unk_A;
     u16     unk_C;
     u8      unk_E;          // Fld_PlaceLayer
@@ -1108,7 +1108,7 @@ typedef struct {
     int                 (*rsin)( int a );
     int                 (*rcos)( int a );
     int                 (*rand)( void );
-    u32                 unk_10;                             // D_800D2C50 (Fld_RunMapProgram)
+    u32                 unk_10;                             // runFlags (Fld_RunMapProgram)
     u32                 unk_14;                             // Fld_RunMapProgram's second argument;
                                                             // main passes it to the handler
     gameState_t         *unk_18;                            // gameState
@@ -1135,7 +1135,7 @@ typedef struct {
     fldMotion_t         *unk_5C;                            // viewMotion
     u32                 unk_60;                             // flags the map program sets; main
                                                             // clears them (Fld_ResetMapProgram)
-    u32                 *unk_64;                            // D_800D2EE8; the map programs read
+    u32                 *unk_64;                            // viewZoom; the map programs read
                                                             // it unsigned (cdstg000's func_8015E028
                                                             // shifts it with srl), main as s32
     u32                 unk_68;                             // func_8002652C's result
@@ -1146,11 +1146,11 @@ typedef struct {
 } unk80011420_t;
 
 // The mouse and controller block at D_8012D228 (used by 10770, 13CAC, 55710, 966F8; placeholder
-// names, R7). One object: func_800213D8 passes MouseRead the block's address, formed from that of
-// unk_1A, and Sys_ReadPads reaches the controller buffers from the address of unk_8
+// names, R7). One object: Sys_VSyncCallback passes MouseRead the block's address, formed from that
+// of unk_1A, and Sys_ReadPads reaches the controller buffers from the address of unk_8
 typedef struct {
-    mouseRead_t unk_0;          // MouseRead's record; func_800213D8 puts the mouse back at its x
-                                // and y (SetMouse) with flag 0x2
+    mouseRead_t unk_0;          // MouseRead's record; Sys_VSyncCallback puts the mouse back at
+                                // its x and y (SetMouse) with flag 0x2
     u8      unk_C[0xC];
     s16     unk_18;
     u8      unk_1A;             // flags: 0x80 (13CAC, 55710), 0x2, bit 0 while a mouse is read
@@ -1198,10 +1198,10 @@ extern s32              leaderTrailZ[16];
 
 // Three halfwords set by 33EE8's Fld_StartMap (owner open). One object: Gfx_ResetView (13CAC)
 // does not move the load of [1] above its store, Fld_StepInput (1EEF4) steps all three against
-// a table of 6-byte records (D_800C75E8), and 1EEF4's handlers load [2] after their member
+// a table of 6-byte records (flightViews), and 1EEF4's handlers load [2] after their member
 // stores, as for an array element. Fld_StepInput moves each one step a frame towards its
-// D_800C75E8 value: [0] by 8, [1] by 1, [2] by 0x40
-extern s16              D_800D2D9C[3];
+// flightViews value: [0] by 8, [1] by 1, [2] by 0x40
+extern s16              flightView[3];
 
 // The party leader's shadow, an animation record of the .bss (owner open; 1EEF4, 281D4, 33EE8;
 // invented name, R7): 1EEF4's Fld_Init sets it up with Fld_InitAnim (13CAC), Fld_RunPlayer
@@ -1253,13 +1253,13 @@ extern u8               menuListCounts[];
 extern s16              statTotals[2][9];
 
 // the highest level a character reaches, from 0: 98, in a demo 9 (.sbss common: set by 10770's
-// func_8002198C; 33EE8 and 4E220 reach it through $gp)
+// Fld_StepMapChange; 33EE8 and 4E220 reach it through $gp)
 extern s16              levelCap;
 
 // menu globals shared by the menu units
 extern u8               sysFlags;           // boot's setting byte 0: the file source
                                             // (SYSF_FILES, SYSF_CD, 123A8.h); 4E220,
-                                            // 4F968: flags 0x22
+                                            // 4F968: SYSF_DEBUG
 extern s16              menuSound;          // the sound a window's WINMSG_UPDATE asks for, -1 for
                                             // none: 1 a pick, 3 refused. Menu_RunMainMenu clears
                                             // it before and plays it after (48D0C .. 4F968 set it)
@@ -1270,16 +1270,16 @@ extern s32              skillWinEntries;    // (.sbss commons, defined by 4A38C 
 extern s32              menuListShown;      // the entries shown: less while the help line is
 // The world map mode (472B0, 4A38C, 4F968; the field units): 0 on the other maps; bits 0-6 the
 // world map's number + 1 ((worldMode & WORLD_MAP_MASK) - 1 indexes teleportPlaces; 9E058, 33EE8),
-// and WORLDF_FLYING the flight view: 1EEF4 sets it with the altitude D_800D2D9C[2] leaving 0. It
+// and WORLDF_FLYING the flight view: 1EEF4 sets it with the altitude flightView[2] leaving 0. It
 // takes the large view (FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE at half scale, Fld_SetViewSize),
-// tilts the view by D_800D2D9C (Gfx_ResetView) and bends the map's rows on a sine curve
+// tilts the view by flightView (Gfx_ResetView) and bends the map's rows on a sine curve
 // (Fld_EffectFootprint). The map's header passes it in (fldMap.header->unk_0; invented names, R7)
 #define WORLD_MAP_MASK          0x7F
 #define WORLDF_FLYING           0x80
 extern u8               worldMode;
 extern s16              worldRegion;        // the world map's region the party leader is in
                                             // (Fld_FindEncounters, 546B4); the debug line's first
-                                            // number with worldMode set (func_80022684, 10770)
+                                            // number with worldMode set (Sys_DrawDebugLine, 10770)
 
 // .sbss commons in main's range that only the overlays use so far
 extern s16              D_800D2DF0;         // UT0.OVR: the save screen's mode

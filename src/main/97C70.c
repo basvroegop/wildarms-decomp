@@ -200,7 +200,7 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
 
     Menu_SetDrawTarget( ot, &shopEntryPanel );
     if ( shopMode > 0 && shopMode < 102 ) {
-        textSpacing.unk_0 = 5;
+        textSpacing.advance = 5;
         for ( slot = 0; slot < 3; slot++ ) {
             if ( gameState.party.ids[slot] != -1 ) {
                 for ( id = 0; id < 7; id++ ) {
@@ -226,7 +226,7 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
             if ( gameState.party.ids[slot] != -1 ) {
                 for ( id = 0; id < 8; id++ ) {
                     if ( buyStats[slot].now[id] != buyStats[slot].after[id] ) {
-                        x = D_801322B8.unk_0 / 4 % 4 * 8 + 208;
+                        x = frameTimer.vsyncs / 4 % 4 * 8 + 208;
                         colour = buyStats[slot].now[id] < buyStats[slot].after[id] ? 8 : 16;
                         Menu_DrawSprt( slot * 38 + 183, id * 8 + 40, 6, 8, x, colour, 976, 265 );
                     }
@@ -259,8 +259,8 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
             } else {
                 x = slot * 38 + 191;
             }
-            Menu_DrawSprt( x, 6, 8, 12, wornMarkFrames[D_801322B8.unk_0 / 6 % 6] * 8 + 176, 32, 976,
-                           265 );
+            Menu_DrawSprt( x, 6, 8, 12, wornMarkFrames[frameTimer.vsyncs / 6 % 6] * 8 + 176, 32,
+                           976, 265 );
         }
     }
     Menu_SetTPage( 896, 256 );
@@ -294,19 +294,19 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
         for ( i = 0; i < 9; i++ ) {
             if ( i < menuListLen && menuListCounts[i + shopListWin.top] != 0 ) {
                 id = menuListIds[i + shopListWin.top];
-                textSpacing.unk_0 = -7;
+                textSpacing.advance = -7;
                 Menu_Printf( 24, i * 13 + 13, textColour, 0, "%10s", itemNames[id]->name );
-                textSpacing.unk_0 = 8;
+                textSpacing.advance = 8;
                 Menu_Printf( 108, i * 13 + 13, textColour, 0, "%5d", itemDefs[id].price );
             }
         }
     } else {
         Menu_SetDrawTarget( ot, &shopEntryPanel );
         id = menuListIds[shopListWin.cursor[0]];
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         Menu_Printf( 33, 24, textColour, 0, "%10s", itemNames[id]->name );
         Menu_Printf( 8, 80, 4, 0, D_800195B0[21] );
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         Menu_Printf( 80, 92, 4, 0, ":" );
         Menu_Printf( 72, 44, textColour, 0, "%2d", shopCount );
         Menu_Printf( 32, 64, textColour, 0, "%7ld", shopCount * itemDefs[id].price );
@@ -314,7 +314,7 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
     }
 
     Menu_SetDrawTarget( ot, &shopMoneyPanel );
-    textSpacing.unk_0 = 8;
+    textSpacing.advance = 8;
     Menu_Printf( 28, 10, textColour, 0, "%7ld", gameState.gella );
     Menu_SetTPage( 960, 256 );
 
@@ -797,11 +797,11 @@ void Menu_DrawShopSell( u_long *ot, s32 arg1 )
         for ( i = 0; i < 14; i++ ) {
             if ( menuListCounts[i + shopListWin.top] != 0 ) {
                 id = menuListIds[i + shopListWin.top];
-                textSpacing.unk_0 = -7;
+                textSpacing.advance = -7;
                 Menu_Printf( ( ( i % 2 ) << 7 ) | 32, i / 2 * 13 + 13, textColour, 0, "%10s",
                              itemNames[id]->name );
                 id = menuListCounts[i + shopListWin.top];
-                textSpacing.unk_0 = 8;
+                textSpacing.advance = 8;
                 Menu_Printf( ( ( i % 2 ) << 7 ) | 124, i / 2 * 13 + 13, textColour, 0, "%2d",
                              id );
             }
@@ -809,10 +809,10 @@ void Menu_DrawShopSell( u_long *ot, s32 arg1 )
     } else {
         Menu_SetDrawTarget( ot, &shopEntryPanel );
         id = menuListIds[shopListWin.cursor[0]];
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         Menu_Printf( 25, 24, textColour, 0, "%10s", itemNames[id]->name );
         Menu_Printf( 8, 80, 4, 0, D_800195B0[21] );
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         Menu_Printf( 76, 92, 4, 0, ":" );
         Menu_Printf( 68, 44, textColour, 0, "%2d", shopCount );
         Menu_Printf( 28, 64, textColour, 0, "%7ld",
@@ -821,7 +821,7 @@ void Menu_DrawShopSell( u_long *ot, s32 arg1 )
     }
 
     Menu_SetDrawTarget( ot, &shopMoneyPanel );
-    textSpacing.unk_0 = 8;
+    textSpacing.advance = 8;
     Menu_Printf( 28, 10, textColour, 0, "%7ld", gameState.gella );
     Menu_SetTPage( 960, 256 );
     Menu_DrawSprt( 88, 13, 24, 8, 144, 32, 960, 263 );
@@ -1113,9 +1113,9 @@ void Menu_DrawArmUpgrade( u_long *ot, s32 arg1 )
         for ( i = 0; i < menuListLen; i++ ) {
             n = menuListIds[i];
             id = menuListCounts[i];
-            textSpacing.unk_0 = -7;
+            textSpacing.advance = -7;
             Menu_Printf( 24, i * 16 + 11, textColour, 0, "%10s", armNames[n] + 1 );
-            textSpacing.unk_0 = 6;
+            textSpacing.advance = 6;
             Menu_Printf( 128, i * 16 + 13, textColour, 1, "%3d", Game_GetArmAttack( id ) );
             Menu_Printf( 172, i * 16 + 13, textColour, 1, "%2d%%", Game_GetArmHit( id ) );
             Menu_Printf( 224, i * 16 + 13, textColour, 1, "%2ld/%2d", gameState.arms[id].bullets,
@@ -1155,7 +1155,7 @@ void Menu_DrawArmUpgrade( u_long *ot, s32 arg1 )
         Menu_DrawCursor( 11, ( shopListWin.cursor[0] - shopListWin.top ) * 16 | 10, 92, 12, 1 );
     } else {
         Menu_SetDrawTarget( ot, &shopMoneyPanel );
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         Menu_Printf( 16, 10, textColour, 0, "%7ld", gameState.gella );
         Menu_SetTPage( 960, 256 );
         Menu_DrawSprt( 76, 13, 24, 8, 144, 32, 960, 263 );
@@ -1550,7 +1550,7 @@ void Menu_DrawSpellList( u_long *ot, s32 arg1 )
         if ( row < menuListLen ) {
             n = menuListIds[row];
             if ( n != 0xFF ) {
-                textSpacing.unk_0 = -7;
+                textSpacing.advance = -7;
                 Menu_Printf( i % 2 * 104 + 24, i / 2 * 12 + 11, textColour, 0, "%10s",
                              spellNames[n] + 1 );
             }
@@ -1616,10 +1616,10 @@ void Menu_DrawMagicGuild( u_long *ot, s32 arg1 )
         Menu_DrawPanel( &shopMoneyPanel, ot, arg1, 0 );
 
         Menu_SetDrawTarget( ot, &screenPanel );
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         Menu_Printf( 8, 10, 4, 0, D_800195B0[20] );
         n = Game_CountItem( ITEM_CREST_GRAPH );
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         Menu_Printf( 88, 10, 4, 0, ":" );
         Menu_Printf( 104, 10, textColour, 0, "%2d", n );
         Menu_SetTPage( 960, 256 );
@@ -2090,7 +2090,7 @@ void Menu_DrawReload( u_long *ot, s32 arg1 )
     Menu_SetDrawTarget( ot, &shopMoneyPanel );
     if ( shopMode > 0 ) {
         if ( shopMoneyPanel.state == PANEL_OPEN ) {
-            textSpacing.unk_0 = 8;
+            textSpacing.advance = 8;
             Menu_Printf( 16, 10, textColour, 0, "%7ld", gameState.gella );
             Menu_SetTPage( 960, 256 );
             Menu_DrawSprt( 76, 13, 24, 8, 144, 32, 960, 263 );

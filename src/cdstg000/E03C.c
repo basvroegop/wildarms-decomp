@@ -427,7 +427,7 @@ void func_8015DD98( s32 n )
 func_8015E028
 
 Update handler of func_8015DD98's records: unless main's flags 0xE0000004, the animation's grey
-follows main's D_800D2EE8 (0x90 less half of it); after the delay unk_1E it drifts by unk_14 /
+follows main's viewZoom (0x90 less half of it); after the delay unk_1E it drifts by unk_14 /
 unk_16 (in 1/128) against the player's step; leaving the band y -184..184 it comes back at the
 other edge at a random x, leaving x -256..256 (-352..352 while the player record's unk_12 is set
 and its unk_14E is 1) at the other side at a random y, and then takes a new random drift

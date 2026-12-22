@@ -28,7 +28,7 @@ Fld_PickLeaderAnim
 
 Picks the party leader's animation for the frame from its state, by its view-relative direction
 (Fld_ViewDir, unless the animation's flag 2 holds it). In this order: in flight (the altitude
-D_800D2D9C[2]), riding vehicle 0 or 2, the mode, the tool in use (toolAnims..), climbing (attribute
+flightView[2]), riding vehicle 0 or 2, the mode, the tool in use (toolAnims..), climbing (attribute
 0x80000), falling, dropped, knocked, hanging on the Grapple, jumping, dashing, lifting, pushing,
 walking or sliding, standing, and after 0x708 idle frames (leaderIdleTime) the idle pose. Sets the
 animation and leaderShadow up when the choice or the ground kind (attr's bits 4-9) changed, starts
@@ -77,8 +77,8 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
         dir = Fld_ViewDir( lead->body.dir );
     }
     pl->anim.flags &= ~2;
-    if ( D_800D2D9C[2] ) {
-        if ( D_800D2E2C ) {
+    if ( flightView[2] ) {
+        if ( flightLevel ) {
             anim = &pl->anim;
             if ( anim->resId != 400 ) {
                 flags = flightFlags[dir];
@@ -113,7 +113,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
             pose = flightAnims[dir] + 52;
             shadow = flightShadowAnims[dir] + 52;
         }
-        if ( D_800D2D9C[2] > D_800C75E8[1][2] && ( D_801322B8.unk_0 & 1 ) ) {
+        if ( flightView[2] > flightViews[1][2] && ( frameTimer.vsyncs & 1 ) ) {
             pl->unk_10 = 8;
         }
         pl->anim.flags |= 2;
@@ -268,11 +268,11 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
             pose = standAnims[dir];
             flags = standFlags[dir];
         }
-        if ( !pad && !D_800D2C50 && leaderIdleTime < 0x708 ) {
+        if ( !pad && !runFlags && leaderIdleTime < 0x708 ) {
             leaderIdleTime++;
         }
     }
-    if ( pad || D_800D2C50 ) {
+    if ( pad || runFlags ) {
         leaderIdleTime = 0;
     }
     if ( Fld_IsDebugWalk() ) {
@@ -2216,13 +2216,14 @@ void Fld_UpdateActors( void )
 ================
 Fld_RunActors
 
-Runs Fld_UpdateActors on the scratchpad stack, unless D_800D2C50 has any of 0x60000504; returns
+Runs Fld_UpdateActors on the scratchpad stack, while the field runs (runFlags); returns
 the pad word.
 ================
 */
 s32 Fld_RunActors( s32 pad )
 {
-    if ( !( D_800D2C50 & 0x60000504 ) ) {
+    if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_ACTORS_HELD | RUNF_FIELD_HELD
+                         | RUNF_MENU ) ) ) {
         PushMatrix();
         savedSp = SetSp( 0x1F8003C0 );
         Fld_UpdateActors();
@@ -2274,7 +2275,7 @@ void Fld_DrawActors( u_long *ot, s32 buf )
         if ( anim->entry < 0 ) {
             continue;
         }
-        if ( D_800D2C50 & 0x20000404 ) {
+        if ( runFlags & ( RUNF_SCREEN | RUNF_ACTORS_HELD | RUNF_MENU ) ) {
             anim->hold++;
         }
         if ( actor->held != 0 && ( actor->flags & ACTF_HOLDS_STILL ) ) {
@@ -2322,8 +2323,8 @@ void Fld_DrawActors( u_long *ot, s32 buf )
             if ( flags & BODYF_SCALED ) {
                 view = &actorView;
                 *view = *gameState.player->layer->view;
-                actor->scaleX += actor->scaleSpeedX * D_800D300C;
-                actor->scaleY += actor->scaleSpeedY * D_800D300C;
+                actor->scaleX += actor->scaleSpeedX * frameStep;
+                actor->scaleY += actor->scaleSpeedY * frameStep;
                 if ( actor->scaleX < 0 ) {
                     actor->scaleX = 0;
                 }
@@ -2350,12 +2351,13 @@ void Fld_DrawActors( u_long *ot, s32 buf )
 ================
 Fld_RunDrawActors
 
-Runs Fld_DrawActors on the scratchpad stack, unless D_800D2C50 has any of 0x40000100.
+Runs Fld_DrawActors on the scratchpad stack, unless RUNF_BATTLE or RUNF_FIELD_HELD is
+set.
 ================
 */
 void Fld_RunDrawActors( u_long *ot, s32 buf )
 {
-    if ( !( D_800D2C50 & 0x40000100 ) ) {
+    if ( !( runFlags & ( RUNF_BATTLE | RUNF_FIELD_HELD ) ) ) {
         savedSp = SetSp( 0x1F8003C0 );
         Fld_DrawActors( ot, buf );
         SetSp( savedSp );

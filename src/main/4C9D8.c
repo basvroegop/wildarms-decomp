@@ -194,7 +194,7 @@ s32 Menu_EquipWinDraw( menuWindow_t *win, u_long *ot )
         Menu_SetTPage( 0x340, 0x100 );
         Menu_DrawSprt( 36, 108, 72, 8, 176, 0, 0x3C0, 0x107 );
         Menu_SetTPage( 0x380, 0x100 );
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         for ( i = 0; i < EQUIP_SLOTS; i++ ) {
             if ( ch->equip[i] >= 0 ) {
                 Menu_Printf( 50, i * 16 + 13, textColour, 0, itemNames[ch->equip[i]]->name );
@@ -421,7 +421,7 @@ void Menu_EquipListWinDraw( menuWindow_t *win, u_long *ot )
         Menu_SetTPage( 0x340, 0x100 );
         for ( i = 0; i < STAT_LUCK; i++ ) {
             if ( statTotals[0][i] != statTotals[1][i] ) {
-                Menu_DrawSprt( 68, i * 10 + 91, 8, 12, ( D_801322B8.unk_0 << 1 & 0x18 ) + 176,
+                Menu_DrawSprt( 68, i * 10 + 91, 8, 12, ( frameTimer.vsyncs << 1 & 0x18 ) + 176,
                                statTotals[0][i] > statTotals[1][i] ? 20 : 8, 0x3D0, 0x109 );
             }
         }
@@ -434,7 +434,7 @@ void Menu_EquipListWinDraw( menuWindow_t *win, u_long *ot )
                     break;
                 }
             }
-            Menu_DrawSprt( n * 8 + 48, i * 10 + 91, 8, 12, ( D_801322B8.unk_0 << 1 & 0x18 ) + 176,
+            Menu_DrawSprt( n * 8 + 48, i * 10 + 91, 8, 12, ( frameTimer.vsyncs << 1 & 0x18 ) + 176,
                            statTotals[0][i] > statTotals[1][i] ? 20 : 8, 0x3D0, 0x109 );
         }
         Menu_SetTPage( 0x380, 0x100 );
@@ -446,16 +446,16 @@ void Menu_EquipListWinDraw( menuWindow_t *win, u_long *ot )
             }
         }
         Menu_SetTPage( 0x340, 0x100 );
-        textSpacing.unk_0 = -8;
+        textSpacing.advance = -8;
         Menu_Printf( 52, 7, Menu_CharColour( ch ), 0, "%8s", charNames[id] );
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         Menu_Printf( 30, 42, textColour, 0, "%2d", ch->level + 1 );
-        textSpacing.unk_0 = 6;
+        textSpacing.advance = 6;
         Menu_Printf( 62, 19, Menu_ValueColour( ch->hp, ch->maxHp ), 0, "%4d/%4d", ch->hp,
                      ch->maxHp );
         Menu_Printf( 62, 29, Menu_ValueColour( ch->mp, ch->maxMp ), 0, "%4d/%4d", ch->mp,
                      ch->maxMp );
-        textSpacing.unk_0 = 7;
+        textSpacing.advance = 7;
         for ( i = 0; i < STAT_PARRY; i++ ) {
             Menu_Printf( 40, i * 10 + 90, textColour, 0, "%3d", statTotals[0][i] );
         }
@@ -473,7 +473,7 @@ void Menu_EquipListWinDraw( menuWindow_t *win, u_long *ot )
         } else if ( statTotals[0][STAT_PARRY] < statTotals[1][STAT_PARRY] ) {
             Menu_Printf( 80, 160, 3, 0, "%2d%%", statTotals[1][STAT_PARRY] );
         }
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         i = menuState->equipSlot;
         if ( ch->equip[i] >= 0 ) {
             Menu_Printf( 32, 69, textColour, 0, itemNames[ch->equip[i]]->name );
@@ -481,14 +481,14 @@ void Menu_EquipListWinDraw( menuWindow_t *win, u_long *ot )
         if ( ch->states == 0 ) {
             Menu_Printf( 52, 42, textColour, 0, autoBattleNames[id * 6 + ch->autoBattle] );
         }
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         for ( i = 0; i < menuListShown; i++ ) {
             count = menuListCounts[i + win->top];
             if ( count != 0 && i + win->top < 64 ) {
                 Menu_Printf( 244, i * 12 + 13, textColour, 0, "%2d", count );
             }
         }
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         for ( i = 0; i < menuListShown; i++ ) {
             if ( menuListCounts[i + win->top] != 0 && i + win->top < 64 ) {
                 n = gameState.items[menuListIds[i + win->top]];

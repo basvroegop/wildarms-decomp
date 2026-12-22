@@ -398,7 +398,7 @@ Btl_StateInput
 BTL_STATE_INPUT (invented name, R7): step 0 readies the party units (Btl_IdleParty) and the
 battle menu (Btl_ForEachUnit UNITS_MARK_DOWN); steps 1, 2 wait two frames, then open the menu
 (BTLF_INPUT), unless every unit fights on Auto Battle (D_800D2EDA bits 0 and 1: BTL_STATE_TURN
-at once). Once the menu is done (D_800D2C50 bit 2 clear): the party's choice 2 (party->unk_6)
+at once). Once the menu is done (RUNF_MENU clear): the party's choice 2 (party->unk_6)
 runs away (BTL_MSG_RUNS_AWAY; Btl_TryRun says whether it works: BTL_STATE_RUN, or its failed
 part at step 10; gameState.escapes counts the escapes), anything else starts the turn
 ================
@@ -423,7 +423,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
                 Btl_SetState( ctx, BTL_STATE_TURN );
             }
         }
-    } else if ( !( D_800D2C50 & 4 ) ) {
+    } else if ( !( runFlags & RUNF_MENU ) ) {
         if ( Btl_IsAllAuto( ctx ) != 0 ) {
             D_800D2EDA |= 1;
         } else {
@@ -789,7 +789,7 @@ s32 Btl_StateActed( btlCtx_t *ctx )
             Snd_PlayMusic( 1 );
             btlStatusBox.state = 0;
             Btl_SetState( ctx, BTL_STATE_END );
-            D_800D2C50 |= 0x8000;
+            runFlags |= RUNF_DEFEATED;
             Btl_ShowMessage( BTL_MSG_EXHAUSTED, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
         }
     }

@@ -43,7 +43,7 @@ void Sys_LzLoadImage( RECT *r, u8 *src )
     s32     c;
 
     if ( r->w != 0 ) {
-        bzero( D_800D2540, 0xFEE );
+        bzero( lzRing, 0xFEE );
         rect.x = r->x;
         rect.y = r->y;
         rect.w = r->w;
@@ -53,7 +53,7 @@ void Sys_LzLoadImage( RECT *r, u8 *src )
         in = src + 4;
         out = lzBuf;
         left = r->w * r->h * 2;
-        ring = D_800D2540 + 0xFEE;
+        ring = lzRing + 0xFEE;
         chunk = rect.w * rect.h * 2;
         while ( left > 0 ) {
             if ( ( ( flags >>= 1 ) & 0x100 ) == 0 ) {
@@ -78,7 +78,7 @@ void Sys_LzLoadImage( RECT *r, u8 *src )
                 j = *in++;
                 i |= ( j & 0xF0 ) << 4;
                 j = ( j & 0x0F ) + 2;
-                from = D_800D2540 + i;
+                from = lzRing + i;
                 while ( j-- >= 0 ) {
                     c = *from++;
                     from = (u8 *)( (u32)from & 0xFFFF0FFF );
@@ -125,12 +125,12 @@ void Sys_LzLoadSmallImage( RECT *rect, u8 *src )
     s16 j;
 
     if ( rect->w != 0 ) {
-        bzero( D_800D2540, 0x3EE );
+        bzero( lzRing, 0x3EE );
         flags = 0;
         in = src + 4;
         out = lzBuf;
         size = rect->w * rect->h * 2;
-        ring = D_800D2540 + 0x3EE;
+        ring = lzRing + 0x3EE;
         while ( size != 0 ) {
             if ( ( ( flags >>= 1 ) & 0x100 ) == 0 ) {
                 flags = *in++ | 0xFF00;
@@ -148,7 +148,7 @@ void Sys_LzLoadSmallImage( RECT *rect, u8 *src )
                 j = *in++;
                 i |= ( j & 0xF0 ) << 4;
                 j = ( j & 0x0F ) + 2;
-                from = (u8 *)( (u32)( D_800D2540 + i ) & 0xFFFF03FF );
+                from = (u8 *)( (u32)( lzRing + i ) & 0xFFFF03FF );
                 while ( j-- >= 0 ) {
                     u8 c;
 
@@ -170,7 +170,7 @@ void Sys_LzLoadSmallImage( RECT *rect, u8 *src )
 Sys_LzExpand
 
 Expands the LZSS data at src (a byte count, then flag bytes and codes) into dst, through the
-4 KB ring buffer at D_800D2540; size 0 takes the count from src
+4 KB ring buffer at lzRing; size 0 takes the count from src
 ================
 */
 void Sys_LzExpand( s32 *src, u8 *dst, s32 size )
@@ -183,14 +183,14 @@ void Sys_LzExpand( s32 *src, u8 *dst, s32 size )
     s32 i;
     s32 j;
 
-    bzero( D_800D2540, 0xFEE );
+    bzero( lzRing, 0xFEE );
     flags = 0;
     if ( size == 0 ) {
         size = *src;
     }
     in = (u8 *)( src + 1 );
     out = dst;
-    ring = D_800D2540 + 0xFEE;
+    ring = lzRing + 0xFEE;
     while ( size != 0 ) {
         if ( ( ( flags >>= 1 ) & 0x100 ) == 0 ) {
             flags = *in++ | 0xFF00;
@@ -204,7 +204,7 @@ void Sys_LzExpand( s32 *src, u8 *dst, s32 size )
             j = *in++;
             i |= ( j & 0xF0 ) << 4;
             j = ( j & 0x0F ) + 2;
-            from = D_800D2540 + i;
+            from = lzRing + i;
             while ( j-- >= 0 ) {
                 *out++ = *ring++ = *from++;
                 from = (u8 *)( (u32)from & 0xFFFF0FFF );
@@ -226,7 +226,7 @@ Sys_LzStepStream)
 void Sys_LzStartStream( RECT *rect, u8 *src, s32 size )
 {
     if ( rect->w != 0 ) {
-        bzero( D_800D2540, 0xFEE );
+        bzero( lzRing, 0xFEE );
         lzRect.x = rect->x;
         lzRect.y = rect->y;
         lzRect.w = rect->w;
@@ -236,7 +236,7 @@ void Sys_LzStartStream( RECT *rect, u8 *src, s32 size )
         lzIn = src + 4;
         lzOut = lzBuf;
         lzStreaming = 1;
-        lzRingPos = D_800D2540 + 0xFEE;
+        lzRingPos = lzRing + 0xFEE;
         lzChunk = lzRect.w * lzRect.h * 2;
         lzLeft = rect->w * rect->h * 2;
     }
@@ -305,7 +305,7 @@ s32 Sys_LzStepStream( void )
             j = *in++;
             i |= ( j & 0xF0 ) << 4;
             j = ( j & 0x0F ) + 2;
-            from = D_800D2540 + i;
+            from = lzRing + i;
             while ( j-- >= 0 ) {
                 c = *from++;
                 from = (u8 *)( (u32)from & 0xFFFF0FFF );

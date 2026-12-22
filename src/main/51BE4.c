@@ -76,7 +76,7 @@ void Snd_SetMono( s32 mono )
 ================
 Snd_OpenVabs
 
-Opens the sound banks: one VAB (header from file -8, body from file -10) when D_800D2C4F is set,
+Opens the sound banks: one VAB (header from file -8, body from file -10) when attractMode is set,
 else two; the other slots of vabIds are marked unused.
 ================
 */
@@ -91,7 +91,7 @@ void Snd_OpenVabs( void )
     body = Sys_GetResource( -10 );
     count = 2;
     vabCount = 0;
-    if ( D_800D2C4F ) {
+    if ( attractMode ) {
         count = 1;
     }
     for ( i = 0; i < count; i++ ) {
@@ -169,7 +169,7 @@ Snd_OpenMapVabs
 
 Opens the map's sound banks after the common ones: the VABs its flags (fldMap.soundBanks) name
 in bits 0-1 (headers in file -16 by the table of file -9, bodies in file -11), and with bit 7
-counts its sequences. Without map flags, D_800D2C4F makes VAB 2 an alias of VAB 0.
+counts its sequences. Without map flags, attractMode makes VAB 2 an alias of VAB 0.
 ================
 */
 void Snd_OpenMapVabs( void )
@@ -187,7 +187,7 @@ void Snd_OpenMapVabs( void )
     mapVabCount = 0;
     mapSeqCount = 0;
     if ( fldMap.soundBanks == NULL ) {
-        if ( D_800D2C4F ) {
+        if ( attractMode ) {
             mapVabCount = 1;
             vabIds[2] = vabIds[0];
         }

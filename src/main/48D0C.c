@@ -80,7 +80,7 @@ s32 Menu_RunPartyMenu( s32 pad )
     s32 i;
     s32 ok;
 
-    if ( !( D_800D2C50 & 0x20000000 ) ) {
+    if ( !( runFlags & RUNF_SCREEN ) ) {
         if ( partyMenuRequest != 0 || Game_TestFlag( 0x1F7 ) != 0 ) {
             n = 3;
         } else {
@@ -93,13 +93,14 @@ s32 Menu_RunPartyMenu( s32 pad )
                 break;
             }
             if ( partyMenuRequest == 0
-                 && ( ( D_800D2C50 & 0x60000006 ) || D_800D2C38 != 0 || D_8010DFB8.unk_D4 != 0
+                 && ( ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) )
+                      || mapChange != 0 || D_8010DFB8.unk_D4 != 0
                       || ( pushX | pushZ ) != 0 || areaGlow != 0
                       || gameState.player->act.state != 0 || toolRequest != 0
                       || gameState.player->escape != 0
                       || ( gameState.player->lift.actor != 0
                            && gameState.player->lift.state != 3 ) ) ) {
-                if ( D_800D2C4F != 0 && ( pad & 0x8000000 ) ) {
+                if ( attractMode != 0 && ( pad & 0x8000000 ) ) {
                     Sys_ExecOpening();
                 }
                 break;
@@ -108,7 +109,7 @@ s32 Menu_RunPartyMenu( s32 pad )
                 break;
             }
             menuRing->icon = Menu_ListPartyChars();
-            D_800D2C50 |= 0x8000004;
+            runFlags |= RUNF_KEY_REPEAT | RUNF_MENU;
             menuRing->state = 1;
             for ( i = 0; i < n; i++ ) {
                 win = &mainMenuWindows[MAINWIN_TOOLS + i];
@@ -152,7 +153,7 @@ s32 Menu_RunPartyMenu( s32 pad )
                     }
                     if ( ok ) {
                         menuRing->state = 0;
-                        D_800D2C50 &= ~0x8000005;
+                        runFlags &= ~( RUNF_KEY_REPEAT | RUNF_MENU | RUNF_TEXTBOX );
                         for ( i = 0; i < windowCount; i++ ) {
                             win = windowList[windowOrder[i]];
                             if ( win->flags & WINF_SHOWN ) {
@@ -191,8 +192,8 @@ s32 Menu_RunPartyMenu( s32 pad )
             cursorSounds |= CURSND_CANCEL;
             break;
         }
-        if ( D_800D2C50 & 0x4 ) {
-            D_800D2C50 |= 0x8000000;
+        if ( runFlags & RUNF_MENU ) {
+            runFlags |= RUNF_KEY_REPEAT;
         }
     }
     return pad;
@@ -402,22 +403,22 @@ s32 Menu_PartyWinDraw( menuWindow_t *win, u_long *ot )
         Menu_SetTPage( 0x380, 0x100 );
         for ( i = 0; i < partySize; i++ ) {
             id = gameState.party.ids[i];
-            textSpacing.unk_0 = -8;
+            textSpacing.advance = -8;
             ch = &gameState.chars[id];
             Menu_Printf( 52, i * 48 + 7, Menu_CharColour( ch ), 0, "%8s", charNames[id] );
-            textSpacing.unk_0 = 8;
+            textSpacing.advance = 8;
             Menu_Printf( 30, i * 48 + 42, textColour, 0, "%2d", ch->level + 1 );
-            textSpacing.unk_0 = 6;
+            textSpacing.advance = 6;
             Menu_Printf( 62, i * 48 + 19, Menu_ValueColour( ch->hp, ch->maxHp ), 0, "%4d/%4d",
                          ch->hp, ch->maxHp );
             Menu_Printf( 62, i * 48 + 29, Menu_ValueColour( ch->mp, ch->maxMp ), 0, "%4d/%4d",
                          ch->mp, ch->maxMp );
-            textSpacing.unk_0 = -8;
+            textSpacing.advance = -8;
             if ( ch->states == 0 ) {
                 Menu_Printf( 52, i * 48 + 42, textColour, 0, autoBattleNames[id * 6 + ch->autoBattle] );
             }
         }
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         if ( pick ) {
             id = gameState.party.ids[win->cursor[1]];
             Game_CalcStats( &gameState.chars[id], -1, -1 );
@@ -434,7 +435,7 @@ s32 Menu_PartyWinDraw( menuWindow_t *win, u_long *ot )
                     if ( statTotals[0][STAT_LUCK] < 4 ) {
                         Menu_SetTPage( 0x3C0, 0x100 );
                         Menu_DrawSprt( i * 8 + 40, 172, 6, 8,
-                                       ( D_801322B8.unk_0 << 1 & 0x18 ) + 208, 8, 0x3D0, 0x109 );
+                                       ( frameTimer.vsyncs << 1 & 0x18 ) + 208, 8, 0x3D0, 0x109 );
                         Menu_SetTPage( 0x380, 0x100 );
                     }
                 } else {
@@ -444,7 +445,7 @@ s32 Menu_PartyWinDraw( menuWindow_t *win, u_long *ot )
                         if ( statTotals[0][i] < 999 ) {
                             Menu_SetTPage( 0x3C0, 0x100 );
                             Menu_DrawSprt( i % 2 * 56 + 60, i / 2 * 12 + 166, 6, 8,
-                                           ( D_801322B8.unk_0 << 1 & 0x18 ) + 208, 8, 0x3D0,
+                                           ( frameTimer.vsyncs << 1 & 0x18 ) + 208, 8, 0x3D0,
                                            0x109 );
                             Menu_SetTPage( 0x380, 0x100 );
                         }
