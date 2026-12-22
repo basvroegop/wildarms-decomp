@@ -646,18 +646,21 @@ to 0x20, the light to the first entry's end and the unit's object takes colour m
 (Btl_SetObjTint). Step 2: each entry counts down, then moves and leaves a plain effect (0x3C) at
 its place every eighth frame; once its frames run out it goes; the record ends when no entry is
 left, takes one from btlEffectsLeft and the colours go back
-NON_MATCHING: first draft (315 words; frame 8 bytes short, registers). Also group B: retail's
-frame has 16 bytes at sp+0x20, below pos (sp+0x30), that nothing touches (the unused VECTOR
-here); Btl_EffectGather has its center VECTOR (written, never read) at the same offset. Open:
-retail spills the angle step (sp+0x68) and keeps unit in $fp. cdef07 func_8017EFC8 and cdef10
-func_8017E154 are the same function
-Lane 104: on opcodes only 8 of 336 differ; the rest is colouring. Retail reduces &entry->move in
-the step-1 loop to its own register ($s2, +0x40 a pass; entry->gfxId is -3($s2)) and copies it to
-move ($s0) for the stores: one more register live over the loop, hence the step spill and unit in
-$fp. Here CSE folds move = &entry->move into entry+N addresses (entry is the class leader), so
-loop.c finds that giv not worth while. Tried, same or worse: move in step 1 (set before or after
-Btl_StartEntryAnim, with or without move in step 2, block-scoped), &rec->entries[i] instead of
-entry++, step before entry (EU's order)
+NON_MATCHING: 47 of 338 words off after alignment (EU 82), frame and registers as retail. Lane 142
+found what was missing: the shuffle's second index and live are one variable (retail keeps both in
+$s3, which gives the frame and the spilled step), move->left takes move->frames in one expression,
+and every access goes through move. Two walls are left:
+1. Step 1's loop: the source below reads as retail does, but CSE turns every access through move into
+entry's own addresses, which it cannot do when two paths join between move's assignment and the
+stores: with a conditional there EU is exact in this loop. No such conditional is known. With move
+taken from Btl_CircleMoveXZ's result the loop is 3 instructions off, but retail passes that result
+on without keeping it
+2. The head: retail sets entry, angle and i after the division, which needs one more instruction after
+it when GCC schedules the block. With the count read into i first (i = rec->count) the order is
+right, but then the count sits in $s1 instead of $v1
+Also group B: retail's frame has 16 bytes at sp+0x20, below pos (sp+0x30), that nothing touches (the
+unused VECTOR here); Btl_EffectGather has its center VECTOR (written, never read) at the same offset
+Excluded: move set at the loop top, in the for header, twice; every order of the head
 ================
 */
 void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
@@ -672,7 +675,6 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
     btlMove_t *move;
     s32 i;
     s32 a;
-    s32 b;
     s32 t;
     s32 angle;
     s32 step;
@@ -681,30 +683,30 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
     switch ( rec->step ) {
     case 1:
         rec->step++;
+        step = 0x1000 / rec->count;
         entry = rec->entries;
         angle = 0;
-        step = 0x1000 / rec->count;
         for ( i = 15; i >= 0; i-- ) {
             order[i] = i;
         }
         for ( i = 0; i < 16; i++ ) {
             a = rand() % 16;
-            b = rand() % 16;
+            live = rand() % 16;
             t = order[a];
-            order[a] = order[b];
-            order[b] = t;
+            order[a] = order[live];
+            order[live] = t;
         }
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
-                Btl_PlaceView( Btl_CircleMoveXZ( &entry->move, angle,
+                move = &entry->move;
+                Btl_PlaceView( Btl_CircleMoveXZ( move, angle,
                                               btlEffectArgs[rec - btlEffects].arg ),
                                &obj->view );
-                entry->move.from = entry->move.pos;
-                entry->move.to = entry->move.pos;
-                entry->move.to.vy = -0x9600;
-                entry->move.frames = 32;
-                entry->move.left = order[i] * 4 + 32;
+                move->from = move->pos;
+                move->to = move->pos;
+                move->to.vy = -0x9600;
+                move->left = order[i] * 4 + ( move->frames = 32 );
             }
         }
         Btl_SetFieldColor( ctx, 0x20, 0x20, 0x20, 0x20, 0 );
@@ -731,7 +733,7 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
                     } else {
                         move->left--;
                     }
-                    if ( entry->move.left > 0 ) {
+                    if ( move->left > 0 ) {
                         live++;
                     } else {
                         entry->flags &= ~0x1;

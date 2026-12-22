@@ -1304,7 +1304,6 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
     btlMove_t *move;
     s32 i;
     s32 a;
-    s32 b;
     s32 t;
     s32 angle;
     s32 step;
@@ -1313,30 +1312,30 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
     switch ( rec->step ) {
     case 1:
         rec->step++;
+        step = 0x1000 / rec->count;
         entry = rec->entries;
         angle = 0;
-        step = 0x1000 / rec->count;
         for ( i = 15; i >= 0; i-- ) {
             order[i] = i;
         }
         for ( i = 0; i < 16; i++ ) {
             a = rand() % 16;
-            b = rand() % 16;
+            live = rand() % 16;
             t = order[a];
-            order[a] = order[b];
-            order[b] = t;
+            order[a] = order[live];
+            order[live] = t;
         }
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
-                Btl_PlaceView( Btl_CircleMoveXZ( &entry->move, angle,
+                move = &entry->move;
+                Btl_PlaceView( Btl_CircleMoveXZ( move, angle,
                                               btlEffectArgs[rec - btlEffects].arg ),
                                &obj->view );
-                entry->move.from = entry->move.pos;
-                entry->move.to = entry->move.pos;
-                entry->move.to.vy = -0x9600;
-                entry->move.frames = 32;
-                entry->move.left = order[i] * 4 + 32;
+                move->from = move->pos;
+                move->to = move->pos;
+                move->to.vy = -0x9600;
+                move->left = order[i] * 4 + ( move->frames = 32 );
             }
         }
         Btl_SetFieldColor( ctx, 0x20, 0x20, 0x20, 0x20, 0 );
@@ -1363,7 +1362,7 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
                     } else {
                         move->left--;
                     }
-                    if ( entry->move.left > 0 ) {
+                    if ( move->left > 0 ) {
                         live++;
                     } else {
                         entry->flags &= ~0x1;
