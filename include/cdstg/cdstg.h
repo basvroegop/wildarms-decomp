@@ -15,7 +15,7 @@
 
 // What main runs a map program with as argv: Fld_RunMapProgram's first argument, the object in
 // main()'s frame, which is an array of ordering-table pointers (AGENTS.md, decision F: main fills
-// words 0-3 with ClearOTagR, and func_80066BBC uses word 4 as an ordering table as well). The map
+// words 0-3 with ClearOTagR, and Fld_DrawModeChars uses word 4 as an ordering table as well). The map
 // programs add their primitives to tables 0 (entry 511, cdstg074), 2 (entry 1, cdstg098), 3
 // (entry 1, cdstg027) and 4 (entry 4, cdstg035). guess: 5 entries; main's object may be larger
 typedef struct {

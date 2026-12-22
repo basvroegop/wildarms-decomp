@@ -759,10 +759,10 @@ SpuSetCommonAttr
 # ===== Game code written in assembly (55710; lane 55710, 2026-11-26) =====
 # Evidence: trapping add/addi/sub, which GCC 2.7.2 never emits here (it uses addu/addiu/subu),
 # and $t7-$t9 used with no stack frame.
-func_80066DC8
-func_80066EC8
+Btl_DrawBlockGT3
+Btl_DrawBlockGT3Lit
 func_80067074
-func_80067158
-func_80067354
-func_80067438
-func_8006751C
+Btl_DrawFieldBlock
+Btl_DrawShadowBlock
+Btl_DrawBlockG3
+Btl_CastShadow

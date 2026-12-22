@@ -241,7 +241,7 @@ void func_800218A4( void )
     Snd_OpenVabs();
     func_8002423C();
     Snd_InitTables();
-    func_80066330();
+    Sys_InitMeter();
 }
 
 /*
@@ -260,7 +260,7 @@ void func_80021904( void )
     Menu_InitMainMenu();
     func_80090A9C();
     Menu_InitScreens();
-    func_80067698();
+    Btl_Init();
     func_80026938();
     Game_InitNewGame();
     Fld_SetupScriptTextBox();
@@ -462,7 +462,7 @@ void main( void )
             D_80104F00.unk_8 ^= 1;
         }
         D_800D3010 = D_800D3014;
-        pad = func_80066800( pad );
+        pad = Sys_DebugKeys( pad );
         func_800653E0();
         if ( D_800D2C50 & 0x40000000 ) {
             ot[0] = D_80117AA0[0][D_80104F00.unk_8];
@@ -603,8 +603,8 @@ void main( void )
         Sys_LzStepStream();
         Gfx_RunVramQueue();
         VSync( D_800D3024 );
-        func_8006656C( root, D_80104F00.unk_8 );
-        func_800667CC();
+        Sys_DrawMeter( root, D_80104F00.unk_8 );
+        Sys_ResetMeter();
         func_80022EE0( root + 9, D_80104F00.unk_8 );
         Fld_StepViewMotion();
         D_800D300C = D_801322B8.unk_8 ? D_801322B8.unk_8 : 1;

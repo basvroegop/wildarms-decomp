@@ -15,7 +15,7 @@ Status after this lane: 165 byte gates OK after `rm -rf build asm && make split 
   D_800D2EA4 at id 0, D_800D2EEC at id 2, D_800D2EB8 at id 16, D_800D2EA0 at id 17 and D_800D2EDC at
   id 23. The CD positions of the ids are the CdlLOC table at 0x80011020, which boot fills in.
 - **Loaders.** Each file was followed from its id to the read call (func_8002356C in 123A8, the read state
-  machine func_8006933C in 55710), its destination and size. The destination buffers are the fixed
+  machine Btl_StepRead in 55710), its destination and size. The destination buffers are the fixed
   blocks of func_80025208 (13CAC): block -1 0x80164000, -2 0x8013F000, -3 0x801A8000, -4 0x8014F000,
   -5 0x80164000, -6 0x801C8000, -7 0x801A7FFC, -11 0x801A8000 (13CAC .sdata).
 - **Load addresses, checked in the data.** Every resource file starts with a table of absolute pointers
@@ -47,12 +47,12 @@ Status after this lane: 165 byte gates OK after `rm -rf build asm && make split 
 | 10 | SYS\OP0.BIN | data (image data) | 0x80080000 | 0x40000 | OPENING.EXE func_80143C8C (not main) | - |
 | 11-15 | SYS\CH_R/Z/T/S/H.BIN | data (LZSS-packed) | 0x801A7FFC (block -7), unpacked to 0x801C8000 (block -6) | 0x16000 | func_80024024 (12B34) | - |
 | 16 | BIN\CDSTG.BIN | **code** + data, 128 entries of 0x91000 | 0x8014F000 (block -4 / -5) | 0x91000 | func_8002425C, func_800242AC, func_800246CC (12B34) | cdstg000-cdstg127 (not 025) |
-| 17 | BIN\CDFLR.BIN | data, 67 entries of 0x3A000 | 0x80183000 | 0x3A000 | func_80069604 state 1 (55710) | - |
-| 18 | BIN\CDPL00.BIN | data (resource table) | 0x801A3000 | 0x2D000 / 0x35800 | func_80069604 states 2, 5, 20, 50 | - |
+| 17 | BIN\CDFLR.BIN | data, 67 entries of 0x3A000 | 0x80183000 | 0x3A000 | Btl_LoadFile state 1 (55710) | - |
+| 18 | BIN\CDPL00.BIN | data (resource table) | 0x801A3000 | 0x2D000 / 0x35800 | Btl_LoadFile states 2, 5, 20, 50 | - |
 | 19 | BIN\CDPL01.BIN | data (resource table) | 0x801A3000 | as CDPL00 | the same states, when D_8010E004 is set | - |
-| 20 | BIN\CDEN.BIN | data, 420 entries of 0x47800 | 0x801D0000 / 0x801D0800 | 0x20000 + 0x27800 | func_80069604 states 3, 4, 30, 40 | - |
-| 21 | BIN\CDGD.BIN | **code** + data, 21 entries of 0x2D000 | 0x801A3000; first 0x2000 copied to 0x8017C000 | 0x2D000 | func_80069604 state 6, func_80084A88 (712B4) | cdgd00-cdgd20 |
-| 22 | BIN\CDEF.BIN | **code**, 13 entries of 0x7000 | 0x8017C000 | 0x7000 | func_80069604 state 7 | cdef00-cdef12 |
+| 20 | BIN\CDEN.BIN | data, 420 entries of 0x47800 | 0x801D0000 / 0x801D0800 | 0x20000 + 0x27800 | Btl_LoadFile states 3, 4, 30, 40 | - |
+| 21 | BIN\CDGD.BIN | **code** + data, 21 entries of 0x2D000 | 0x801A3000; first 0x2000 copied to 0x8017C000 | 0x2D000 | Btl_LoadFile state 6, func_80084A88 (712B4) | cdgd00-cdgd20 |
+| 22 | BIN\CDEF.BIN | **code**, 13 entries of 0x7000 | 0x8017C000 | 0x7000 | Btl_LoadFile state 7 | cdef00-cdef12 |
 
 So there are 165 code modules for the overlays: 1 + 13 + 21 + 127. In each of them the
 signature set finds at most one library object (NONE2.OBJ in the CDSTG programs). The overlays reach
@@ -114,7 +114,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 
 ## 4. BIN\CDEF.BIN: modules cdef00-cdef12 (part 1)
 
-- **Load:** func_80069604 (55710), state 7, reads entry D_800D2EA8 (0x7000 bytes at 0x7000 * n) whole to
+- **Load:** Btl_LoadFile (55710), state 7, reads entry D_800D2EA8 (0x7000 bytes at 0x7000 * n) whole to
   0x8017C000.
 - **Layout:** no header. Each entry is rodata, text and data from 0x8017C000.
 - **Size per entry** (offsets of the .data / of the stale tail):
@@ -169,7 +169,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 
 ## 5. BIN\CDGD.BIN: modules cdgd00-cdgd20 (part 1)
 
-- **Load:** func_80069604, state 6, reads entry D_800D2EB4 (0x2D000 bytes at 0x2D000 * n) to 0x801A3000.
+- **Load:** Btl_LoadFile, state 6, reads entry D_800D2EB4 (0x2D000 bytes at 0x2D000 * n) to 0x801A3000.
   func_80084A88 (712B4) copies its first 0x2000 bytes, the overlay, to 0x8017C000. The rest of the entry
   stays at 0x801A5000 as data. That part has no code markers (no `jr $ra` in any of the 21 entries) and is
   not part of the module.
@@ -395,7 +395,7 @@ cdef/cdgd under the rules: 548 -> 554 of 655 (cdef 303 -> 309, cdgd 245).
 - **cdef05 func_8018087C** (CLUT fade to the complement and back): D_801814B0 is one
   u16[4][256] (rows 0..2 saved, row 3 the work row; retail addresses row 3 as base + 0x600), so
   the two splat labels are one object (config/symbols.cdef05.txt). Retail keeps &area in one
-  register from the struct copy on (as main's func_80069CE0 does with its copies of D_800C8DBC):
+  register from the struct copy on (as main's Btl_LoadImages does with its copies of D_800C8DBC):
   a pointer to the copy. Step 1 clears its row count before the step's stores.
 - **cdef09, group B under B2** (the unused 0x40 above the outgoing arguments is cdef06
   func_8017CB60's burst slot, first among the locals): func_8018074C (same template as cdef08
@@ -440,7 +440,7 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
   `case 8`), which is why the tables are 9 (13, 6) words long and why GCC hoists `mode * 4` out of
   step 2's loop. The colour steps are plain `if ( c < 0x80 ) c += 8; else-if ( c ) c -= 8;`;
   cdef03 sets the matrix per branch, and `if ( !live ) ... else if ( flags & 0x800 )` gives
-  retail's shared func_80079158 tail.
+  retail's shared Btl_StepLineRing tail.
 - **cdef02's units:** func_8017F280 and its kinds initialiser (with the pad word) end AC.c's
   .rodata; func_8017F7E0's jump tables start 34A0.c's (renamed from 3280.c, text cut at 0x34A0),
   8-aligned at 0x8017C038, as GCC aligns them within the object. That was the evidence of the

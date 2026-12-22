@@ -35,8 +35,8 @@ typedef struct {
 //
 s32  Btl_RunState( s32 state, btlCtx_t *ctx );
 void Btl_AnimateObj( s32 id, btlCtx_t *ctx );
-void func_80075D00( btlObj_t *obj, s32 idx, s32 flags, btlObjAnim_t *anim );
-void func_80075F38( btlObj_t *obj, s32 idx, s32 flags, s16 *data );
+void Btl_PosePartAt( btlObj_t *obj, s32 idx, s32 flags, btlObjAnim_t *anim );
+void Btl_PosePart( btlObj_t *obj, s32 idx, s32 flags, s16 *data );
 void func_80076104( btlObj_t *obj, s32 idx, s32 flags );          // empty: command 9
 void Btl_ComposePart( btlObj_t *obj, s32 idx );
 // a btlAnimObjs record's model (its unk_50): its quads, in two passes (Btl_DrawAnimObjs)
@@ -58,7 +58,7 @@ void Btl_DrawField( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void Btl_DrawAnimObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void Btl_DrawModels( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void Btl_DrawLineSets( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
-void func_80076DF0( btlMesh_t *tex );
+void Btl_MarkGroundFaces( btlMesh_t *tex );
 void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VECTOR *pos );
 void Btl_OpenModel( btlModel_t *rec, s32 id );
 void Btl_SetModel( s32 idx, s32 id );

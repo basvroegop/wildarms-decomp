@@ -660,7 +660,7 @@ void Btl_PickRun( menuWindow_t *win )
 Btl_PickFight
 
 The battle menu's fight (the ring's icon 50; invented name, R7): Btl_ClearCmds for every party
-member; the party group's unk_6 becomes 0 and func_800689A4( ctx, 2 ) runs
+member; the party group's unk_6 becomes 0 and Btl_Reset( ctx, 2 ) runs
 ================
 */
 void Btl_PickFight( menuWindow_t *win )
@@ -673,7 +673,7 @@ void Btl_PickFight( menuWindow_t *win )
         Btl_ClearCmds( win, GROUP_PARTY, partyList.ids[i] );
     }
     ctx->party->unk_6 = 0;
-    func_800689A4( ctx, 2 );
+    Btl_Reset( ctx, 2 );
 }
 
 /*
@@ -948,7 +948,7 @@ void Btl_PickPartyTarget( menuWindow_t *win, s32 slot, s32 arg2 )
 Btl_SwapOrderPlace
 
 Swaps the orderPlace of the party member in slot with that of the first member whose orderPlace
-is value (func_8006C4FC; invented name, R7)
+is value (Btl_SwapShorts; invented name, R7)
 ================
 */
 void Btl_SwapOrderPlace( s32 slot, s32 value )
@@ -964,7 +964,7 @@ void Btl_SwapOrderPlace( s32 slot, s32 value )
     for ( i = 0; i < partySize; i++ ) {
         id = partyList.ids[i];
         if ( value == ctx->party->unit[id].orderPlace ) {
-            func_8006C4FC( &unit->orderPlace, &ctx->party->unit[id].orderPlace );
+            Btl_SwapShorts( &unit->orderPlace, &ctx->party->unit[id].orderPlace );
             return;
         }
     }

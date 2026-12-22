@@ -484,7 +484,7 @@ s32 func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        func_8007D564( ctx, unit );
+        Btl_SupportSpellShot( ctx, unit );
         if ( unit->cmd->action == 9 ) {
             func_8017CD34( ctx, unit, target );
             lines = Btl_NewLineSet( 0, 64, 9, 2 )->lines;

@@ -493,10 +493,10 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   ongebruikte bytes, precies de grootte van één `UnkEffectEntry_80087A74`. Negen daarvan zijn verder byte-exact, en
   in cdgd20 ligt de 0x40 direct onder een VECTOR die wel gebruikt wordt. Nog 48 handlers hebben dezelfde layout.
 - **F. Het stackobject van `main()` (besluit van de gebruiker, 2026-11-28): een array van OT-pointers.** Bewijs: main
-  vult woorden 0-3 met `ClearOTagR`, en `func_80066BBC` gebruikt woord 4 als OT. Typ het als `u_long *ot[N]` (of een
+  vult woorden 0-3 met `ClearOTagR`, en `Fld_DrawModeChars` (was `func_80066BBC`) gebruikt woord 4 als OT. Typ het als `u_long *ot[N]` (of een
   struct die met zo'n array begint, als de bytes meer velden tonen). N en de rest van het object volgen uit main
   (`func_80038D70`, 1EEF4) en zijn gebruikers; wat niet bewezen is, krijgt een `guess:`-commentaar (D). Het
-  ontgrendelt `func_80069128`, `func_80066BBC` (55710) en de tekenfuncties van 6491C.
+  ontgrendelt `func_80069128`, `Fld_DrawModeChars` (was `func_80066BBC`) (55710) en de tekenfuncties van 6491C.
 - **B2. Ongebruikte stackruimte als gedeclareerde, ongebruikte local (besluit van de gebruiker, 2026-11-29).** Een
   gedeclareerde local die nergens gebruikt wordt, telt als echt (R17-genuine, met een R36-label) als aan **alle vier**
   voorwaarden voldaan is:
@@ -513,7 +513,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   **Uitgevoerd (2026-11-29):** 18 functies (16 overlays, `func_80065010`, `func_80054AA8`). Afgewezen (voorwaarde 3):
   48D0C `func_8005FE24`, `func_800602F8`, `func_8005DA60` (`func_80064958` is een ander sjabloon) en de 0x50-familie.
   Kandidaten onder de relatieve lezing (nog uit te voeren): cdef08 `func_8017E008`, 6491C `func_80078280`/`784E4`/
-  `787E0`/`78B18`, 51BE4 `func_80063C94`, 6824C `func_8007B744`, cdef00/01 `func_8017DCDC`/`func_8017DBC8`.
+  `787E0`/`78B18`, 51BE4 `func_80063C94`, 6824C `Btl_ShotCircle` (was `func_8007B744`), cdef00/01 `func_8017DCDC`/`func_8017DBC8`.
   Het label noemt de zuster en de offset: `// R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10`
   (bij een andere `sp`-offset: `... uses it at sp+0x40, the same slot among its locals`).
   Gevallen zonder zuster met een echte local op die plek blijven open. De checker verandert niet (een R36-label laat
@@ -521,7 +521,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **H. `volatile` op `D_800D3024` (besluit van de gebruiker, 2026-11-30): geaccepteerd**, zoals `D_800D300C`. Bewijs:
   `Btl_SetVSyncMode` (was `func_8006C638`) leest hem direct na zijn eigen store terug, de lege wachtlus in `func_800784E4` laadt hem elke ronde,
   en `func_8002298C` zet de store vóór die van `D_800D300C`. Met `volatile` blijven alle C-functies exact; 55710's
-  `func_8006656C` leest hem één keer (`if ( ( mode = D_800D3024 ) != 0 ) div = mode;`), zoals retail.
+  `Sys_DrawMeter` (was `func_8006656C`) leest hem één keer (`if ( ( mode = D_800D3024 ) != 0 ) div = mode;`), zoals retail.
 - **I. `D_8012D790`: twee declaraties in het origineel (besluit van de gebruiker, 2026-12-01).** 13CAC gebruikt de
   global als laagaantallen (`s32[2][2]`); de onbereikbare functies 55710 `func_80067714` en 6491C `func_800770C4` zijn
   alleen exact met `extern s32 *D_8012D790;`. Die twee units definiëren `D_8012D790_AS_POINTER` (verbergt 13CAC.h's
@@ -549,7 +549,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **L. Gematcht maar niet EU (besluit van de gebruiker, 2026-12-02): blijft matched, wel herwerken.** De 303 functies
   uit lijst (a) van `reports/eucheck.md` tellen als matched (US-bytes en rules kloppen). Ze staan op een herwerklijst;
   lanes zoeken met EU de echte spelling, eerst de vier waar EU's bytes gelijk zijn aan US (`func_80063F48`,
-  `func_80064DA8`, `func_8007BD34`, `func_80092928`). Een herschrijving moet de US-gate en de rules blijven halen.
+  `func_80064DA8`, `Btl_ShotTurnDue` (was `func_8007BD34`), `func_80092928`). Een herschrijving moet de US-gate en de rules blijven halen.
 - **K. Woordkopie via een cast (besluit van de gebruiker, 2026-12-02): toegestaan, smal.** `*(u_long *)&x` (twee
   halfwords of een `DVECTOR`/`CVECTOR` als één woord, retail `lw`/`sw`) mag alleen (1) binnen één benoemde macro per
   patroon, nooit los in een functie, (2) als per patroon is aangetoond dat een gewone toewijzing en een union andere
@@ -585,7 +585,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   2026-12-13):** R geldt ook voor de eigenaar zelf als er maar één view is, mits US en EU het object als groot behandelen
   (6C9EC `D_800C9468_AS_ARRAY`, `func_8007F42C`).
 - **S. Een local met een handleradres (besluit van de gebruiker, 2026-12-12): geaccepteerd als EU het bevestigt.** 55710
-  `func_80068D1C`, `func_800681C8`, `func_8006839C`: de local die bovenaan het adres van `Btl_RunPartyHandler` (was `func_800852A4`) krijgt, telt als echt
+  `Btl_Enter` (was `func_80068D1C`), `func_800681C8`, `func_8006839C`: de local die bovenaan het adres van `Btl_RunPartyHandler` (was `func_800852A4`) krijgt, telt als echt
   als de functie onder cdk EU's code exact geeft (`make eucheck`); anders blijft hij open.
 - **T. Besluit A met een keuze zonder byte-effect (besluit van de gebruiker, 2026-12-12).** Is het patroon van A voor een
   functie bewezen (een callee geeft een waarde terug, een parameter is `int`), maar geven twee of meer kandidaten overal
@@ -652,7 +652,7 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
 - **Al beslist en uitgevoerd, van de lijst gehaald:** de handlertabel `armFns` (was `D_800CA690`)/`fastDrawFns` (was `D_800CA6C4`), `UnkActFn_8008E25C`,
   `Btl_SetBit` (was `func_80070600`), `Btl_GetUnitObj` (was `func_80071AAC`), `Btl_AngleTo` (was `func_8006C6A0`), `func_800AB91C`/`Btl_GetArmBulletsLeft` (was `func_8009D8D8`) en `Btl_ShowMessage` (was `func_8007D660`) (besluit A); de
   twee woordvergelijkingen (besluit C); de muisfuncties en de libsnd-namen (besluit E); `D_800D2554` (open punt 9).
-  Hun gebruikers zijn C en halen de rules. Wat daar nog asm is (`func_8007B744`, `Btl_CanAffordSkill` (was `func_8007E340`), `Btl_PartyAim` (was `func_8008225C`),
+  Hun gebruikers zijn C en halen de rules. Wat daar nog asm is (`Btl_ShotCircle` (was `func_8007B744`), `Btl_CanAffordSkill` (was `func_8007E340`), `Btl_PartyAim` (was `func_8008225C`),
   `Btl_MonsterReact` (was `func_80085EA8`), ...), is gewoon werk of valt onder een ander open punt (groep B).
 - **G1. Het gat in `unkGame_t`:** blijft `unk_B0[0x34]` plus drie records van 0x30 op `unk_E4`, met een
   `guess:`-commentaar (besluit D: layout zonder byte-effect).
@@ -692,7 +692,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
     `include/cdstg/cdstg.h`. Zodra het leadblok een eigenaar heeft (uitgestelde lijst), neemt main het type over.
 - **Header-lane ronde 8 (2026-11-29):** de verzoeken uit ut0, battle-overlays deel 5, main 55710 en CDSTG deel 4
   zijn verwerkt. Niet toegepast: gedeelde helpers voor de groepsindexering in `btl_local.h` (kosten bytes in
-  `Btl_CountMonsters` (was `func_8006E36C`), `Btl_SetMonsterObjFlags` (was `func_8006D32C`), `func_8006E3D0`). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `Fld_SetMode` (was `func_80033FA0`) matched). Open: `func_800647A0` zonder prototype bij `func_80066BBC`.
+  `Btl_CountMonsters` (was `func_8006E36C`), `Btl_SetMonsterObjFlags` (was `func_8006D32C`), `func_8006E3D0`). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `Fld_SetMode` (was `func_80033FA0`) matched). Open: `func_800647A0` zonder prototype bij `Fld_DrawModeChars` (was `func_80066BBC`).
 - **Header-lane ronde 9 (2026-11-29):** de verzoeken uit main-lane 2 zijn verwerkt. `D_800C75EC` bleek een member
   (`D_800C75E8[i][2]`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Opgelost 2026-12-12 (lane 76): het sub-object
   `UnkGroups_80071C48` op `ctx + 0x50` (0x2598 bytes; `func_8006839C` matched). Open:
@@ -714,7 +714,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   De `<rand.h>`- en prototypegaten in cdef06, cdgd18, cdgd01 en cdgd06 zijn gedicht (overlays deel 10).
 - **Header-lane ronde 14 (2026-12-01):** de verzoeken uit main-lane 8 en overlays deel 11 zijn verwerkt (dash- en
   lift-sub-structs, `VSYNC_EVERY( mask )` in `10770.h` (verzonnen naam), `Btl_StartEntryAnim( …, s32, s32 )` (was `func_800A17F0`)). Open: de draft van
-  55710 `func_80067D60` gebruikt membernamen die niet meer bestaan (al stuk vóór deze ronde).
+  55710 `Btl_InitAnimObjs` (was `func_80067D60`) gebruikt membernamen die niet meer bestaan (al stuk vóór deze ronde).
 - **Header-lane ronde 15 (2026-12-01):** de verzoeken uit main-lane 10, 11 en 12 zijn verwerkt: `UnkTex_8006C95C.unk_24`,
   `unk80120280_t.unk_14`/`unk_16` als `u16` (alle drie de lezers `lhu`), `D_80011B00`/`D_80011B4C` in `game_tables.h`,
   `UnkCmd_8008EE10` met `__attribute__(( aligned( 4 ) ))` (een `u32`-bitfield voor de vier bytes verschuift main's data), de
@@ -738,7 +738,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Open uit CDSTG deel 12 (2026-12-02):** `game_state.h` `unk8010DFB8_t`: `s32 unk_B8` op +0xB8 (nu in `unk_A0[0x1C]`); cdstg046 `func_80159500` leest en wist hem als woord.
 - **Open uit main-lane 14 (2026-12-02):** `btl_local.h`: misschien een sub-object op `UnkCtx_80071C48` +0x6D64
   (`unk_6D64`..`unk_6DE8`); EU's code van `func_80067B5C` houdt een pointer naar `ctx + 0x6D64` in `$s3`. Opgelost (lane 98):
-  de aanroep van `func_800647A0` zonder prototype in `func_80066BBC`.
+  de aanroep van `func_800647A0` zonder prototype in `Fld_DrawModeChars` (was `func_80066BBC`).
 - **Bekende spelling (main-lane 14): de lusdrempel van strength reduction.** `cc1 -dL` toont per lus "giv ... not
   worth while, X vs Y": GCC 2.7.2 reduceert een adres als `&a[i - 1]` niet meer zodra de lus ±63 instructies heeft.
   Een extra statement in de lus (`x = src->y; x |= 1;` in plaats van één expressie) kan zo de vorm van retail geven
@@ -850,9 +850,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   (`Fld_StepTurn` (was `func_80031E64`)). `% 2^n == 0` op een signed teller geeft de temp een eigen register, `!( x & 3 )` niet. Een gedeelde
   `||`-test in aparte armen met elk dezelfde toewijzing geeft de variabele een referentie extra, zoals een staart per tak
   (`func_800365D8`). `func_80036AFC` is alleen exact met een `do { } while ( 0 )` om één call: open.
-- **Lane 98 (55710):** `func_80066BBC` matched: de aanroep van `func_800647A0` zonder prototype (besluit A, guard
+- **Lane 98 (55710):** `Fld_DrawModeChars` (was `func_80066BBC`) matched: de aanroep van `func_800647A0` zonder prototype (besluit A, guard
   `FUNC_800647A0_UNPROTOTYPED` in `53710.h`; de enige aanroeper met niet-constante coördinaten toont het, geen `andi`/`sll/sra`).
-  `func_80066330` is byte-exact alleen met adresrekenkunde op `D_800C8B2C[j]` (fakematch, MATCH-PENDING-draft); open spoor: het
+  `Sys_InitMeter` (was `func_80066330`) is byte-exact alleen met adresrekenkunde op `D_800C8B2C[j]` (fakematch, MATCH-PENDING-draft); open spoor: het
   gedeclareerde type van het record. Houdt retail een tabelbasis in een register en rekent hij `base + j*size + k` per veld, dan
   waren de reads adresrekenkunde; `cc1 -dL` ("move-insn forces N") toont welke. De zeven kleine 55710-functies zijn ORIGINAL-ASM.
 - **Bekende spellingen (lane 99):** maskeert de callee een argument zelf (`andi 0xFF`, `sll/sra 16`) en geven de callers
@@ -861,7 +861,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `for ( i = first; ...)` (281D4 `func_8003A130`). Absolute `lui`-toegang tot twee members, gelezen en geschreven: `p = &D_x;
   p->a += ...;` (546B4 `func_800659B0`; EU houdt de basis in een register). Herlaadt EU een net opgeslagen waarde, dan
   switcht de bron op het veld zelf (41554 `func_80054950`). In een cijferlus de store vóór `n /= base` (53710 `func_80064330`).
-  Open: 6491C `func_80076DF0` (twee recordpointers met stap 0x4C; US 24, EU 23 woorden).
+  Open: 6491C `Btl_MarkGroundFaces` (was `func_80076DF0`) (twee recordpointers met stap 0x4C; US 24, EU 23 woorden).
 - **Bekende spellingen (lane 100):** een lopende pointer die ook op offset 0 gelezen wordt, kost een register; indexeer bij
   elk gebruik (`Fld_GetRect( i )->`, 13CAC `func_80026A40`). Stores in hetzelfde blok als een constante returnwaarde komen na
   `v0 = const`; zet ze aan het eind van elke arm (33EE8 `Fld_ScrSetTarget` (was `func_8004F458`)). `setRECT` laadt x, y, w, h vóór elke store (13CAC
@@ -872,7 +872,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spellingen (lane 101):** `s16`-locals voor tabelwaarden (palet, schaduw) geven retails kopieën per lus; één
   `return` na het werk binnen één `if` verlaagt de referenties van een pointerparameter (41554 `func_800546A4`). In een groepslus
   een verse local als eerste in de body en een eigen pointer-local per lus (8CCB8 `Btl_UseEnemySkill` (was `func_800A0A54`)). `x * 64` naar een `u8` houdt
-  de afgekapte waarde, `x << 6` niet; `angle += step, line++` in de `for`-kop (6824C `func_80078E6C`, US exact, EU niet: lijst L;
+  de afgekapte waarde, `x << 6` niet; `angle += step, line++` in de `for`-kop (6824C `Btl_ForceRings` (was `func_80078E6C`), US exact, EU niet: lijst L;
   6824C's `.sbss` staat in C, met `6824C_tail`). In tekstprinters het teken als `s32` en de kleur eerst in de lusbody. Open:
   41554 `func_80057704` (20 woorden: 8 frame-bytes, 2.7.2-artefact, en een kopie van `D_800D2554.unk_0`), 33EE8 `Spell_Heal` (was `func_80048038`)
   (US 23, EU 25: `slot`/`first` en `ch` een register verschoven; bronspelling).

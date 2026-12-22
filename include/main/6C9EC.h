@@ -10,7 +10,7 @@
 #include "main/btl_local.h"
 
 // The kinds of a number record (btlNum_t.kind; invented names, R7): what Btl_ShowNum puts up and
-// 55710's func_8006B530 draws (kind 0 fades out, 4..6 stand at the unit, kind 5 in CLUT row 14,
+// 55710's Btl_DrawNums draws (kind 0 fades out, 4..6 stand at the unit, kind 5 in CLUT row 14,
 // kind 6 in the font's)
 #define BTLNUM_TURN             0       // the turn counter: a 64 x 16 word and ctx->rounds
 #define BTLNUM_DAMAGE           4       // a unit's hitAmount, without its sign

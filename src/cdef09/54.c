@@ -309,7 +309,7 @@ s32 func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 0:
         unit->step++;
         Btl_ClearReflects();
-        func_8007D5B8( ctx, unit );
+        Btl_AttackSpellShot( ctx, unit );
         if ( unit->chr == NULL ) {
             count = 0;
             for ( i = 0; i < ctx->groups.group[GROUP_PARTY].count; i++ ) {

@@ -1780,7 +1780,7 @@ void func_8018087C( btlCtx_t *ctx, btlEffect_t *rec )
 {
     UnkArea_80069CE0 area;
     UnkArea_80069CE0 *pa;   // retail keeps &area in one register from the copy on (so does
-                            // func_80069CE0 with its copies of D_800C8DBC)
+                            // Btl_LoadImages with its copies of D_800C8DBC)
     RECT             rect;
     btlUnit_t *unit;
     u16              *src;

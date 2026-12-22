@@ -480,10 +480,10 @@ typedef struct {
 } fldLeaderMove_t;
 
 // one of the eight 0xC-byte records at fldPlayer_t.mode.chars (stepped by 55710's
-// func_80066BBC; invented names, R7)
+// Fld_DrawModeChars; invented names, R7)
 typedef struct {
     char    text[2];        // a one-character text: the character and its NUL (Fld_InitModeChar
-                            // sets it, func_80066BBC prints it)
+                            // sets it, Fld_DrawModeChars prints it)
     s16     wait;           // frames to wait, < 0 off
     s16     unk_4;
     s16     unk_6;          // frames left of unk_4's step
@@ -521,7 +521,7 @@ typedef struct {
 } fldKnock_t;
 
 // the record at fldPlayer_t.mode (invented names, R7): the mode and the eight
-// one-character records it runs. 1EEF4's Fld_SetMode and 55710's func_80066BBC keep a pointer to
+// one-character records it runs. 1EEF4's Fld_SetMode and 55710's Fld_DrawModeChars keep a pointer to
 // +0x7E and reach both from it. 472B0 and 546B4 test unk_7C and this state together for 0, which
 // GCC merges into one word compare
 typedef struct {

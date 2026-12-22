@@ -65,7 +65,7 @@ Btl_MonsterAim
 
 UNITH_AIM for a monster (invented name, R7). Step 0 faces the command's target and sets the move
 up (Btl_SetMoveToTarget; for a plain attack, CMD_ENEMY_ATTACK, Btl_PickConfusedSpot too); a
-skill or spell starts the camera (func_8007B138). Then a plain attack shortens the move to the
+skill or spell starts the camera (Btl_ShotOverMove). Then a plain attack shortens the move to the
 target (Btl_GetMonsterMoveKind kind 0), moves in target's distance / 20 frames and goes to
 UNITH_ATTACK; a skill (flag 0x80 of unk_87: once, state bit 45, the same approach) or a spell
 goes to UNITH_SKILL once the camera stops (Btl_IsCameraMoving). Each func_8006FF60 result goes
@@ -98,7 +98,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             // fall through
         case CMD_ENEMY_SPELL:
-            func_8007B138( ctx, &unit->move, 7 );
+            Btl_ShotOverMove( ctx, &unit->move, 7 );
             break;
         }
     } else {
@@ -112,7 +112,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_AddPos( &move.from, &unit->offset );
             dist = func_8006FF60( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot,
                                   unit->unk_104 );
-            func_8007B138( ctx, &move, dist / 20 );
+            Btl_ShotOverMove( ctx, &move, dist / 20 );
             unit->step = 0;
             unit->handler = UNITH_ATTACK;
             break;
@@ -177,7 +177,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->move.left = unit->move.frames = ( frames[2] - frames[0] ) * 3 / 2;
             if ( !( unit->flags & 0x2 ) ) {
                 Btl_CamFollowUnit( ctx, unit );
-                func_80079AA8( ctx, &unit->move.to, 32 );
+                Btl_CamEyeToward( ctx, &unit->move.to, 32 );
             }
             Snd_Play( 0x16 );
             break;
@@ -232,7 +232,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->move.left = unit->move.frames = ( frames[1] - frames[0] ) * 3 / 2;
             if ( !( unit->flags & 0x2 ) ) {
                 Btl_CamFollowUnit( ctx, unit );
-                func_80079AA8( ctx, &unit->move.to, 32 );
+                Btl_CamEyeToward( ctx, &unit->move.to, 32 );
             }
             break;
         case 2:
@@ -455,7 +455,7 @@ plain attack or a Guardian, the sound of its row (a Guardian then ends at step 1
 D_800D2AB0 becomes 0x20 (Cecilia, or flag 0x880: nothing). Any other hit: func_800A2D5C, the
 attacker's elements (Btl_StartElementBurst) and, for a critical hit (flag 0x1), its effects;
 then "A Critical Hit!!!" (BTL_MSG_CRITICAL), with the battle view MVS_MOTION only after steps
-1-5 (func_8007D3AC and func_8007C624 twice). Steps 10 and 11: UNITH_IDLE with flag 0x8, else
+1-5 (Btl_ShotTurnsDone and Btl_StepShotTurns twice). Steps 10 and 11: UNITH_IDLE with flag 0x8, else
 UNITH_DAMAGE
 ================
 */
@@ -509,7 +509,7 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( unit->flags & 0x1 ) {
                 func_800707F4( ctx, &Btl_GetUnitMove( unit )->pos );
                 func_800A2E04( ctx, unit );
-                func_8007D2EC( ctx, target, unit );
+                Btl_StartShotTurns( ctx, target, unit );
                 if ( gameSettings.battleView == MVS_MOTION ) {
                     unit->step = 1;
                 } else {
@@ -522,7 +522,7 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 1:
     case 3:
-        if ( func_8007D3AC( ctx ) ) {
+        if ( Btl_ShotTurnsDone( ctx ) ) {
             D_800D2D78 = 1;
             D_800D2E50 = 12;
             func_800A2E04( ctx, unit );
@@ -532,10 +532,10 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 2:
     case 4:
         unit->step++;
-        func_8007C624( ctx, target, unit );
+        Btl_StepShotTurns( ctx, target, unit );
         break;
     case 5:
-        if ( func_8007D3AC( ctx ) ) {
+        if ( Btl_ShotTurnsDone( ctx ) ) {
             func_800A2E04( ctx, unit );
             if ( D_80104C88.unk_0 == 0 ) {
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
@@ -749,7 +749,7 @@ Btl_MonsterBeaten
 
 UNITH_DOWN for a monster: beaten (invented name, R7). Step 0, once Btl_CountNums has no number
 left: a boss (flag 0x8000 of unk_88) in group 0 either ends every unit at once (ctx->flags
-0x10; step 13) or dies in rays (func_80079824, music, steps 1-2: the 64 rays of
+0x10; step 13) or dies in rays (Btl_CamFixedOnUnit, music, steps 1-2: the 64 rays of
 Btl_StepBeatenRays, the field and lights darkened, then a fade and its last animation, steps 8-9).
 Otherwise by the hit that beat it: a party skill (CMD_SKILL) starts the slot's finishing effect
 (func_800A287C Rudy, func_800A28E0 Jack, func_800A2968 Cecilia, also for a Guardian), waited for
@@ -798,7 +798,7 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 unit->handler = UNITH_DOWN;
             } else {
                 unit->step = 1;
-                func_80079824( ctx, unit );
+                Btl_CamFixedOnUnit( ctx, unit );
                 Snd_PlayMusic( 0x20000 );
                 Snd_Play( 0x180000 );
             }

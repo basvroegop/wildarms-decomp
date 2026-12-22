@@ -77,15 +77,15 @@ void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
     if ( obj->anim.next != obj->anim.loaded ) {
         obj->anim.loaded = obj->anim.next;
         if ( id < 3 ) {
-            Sys_LzExpand( (s32 *)func_8006760C( 2, obj->anim.next + obj->anim.unk_19 ),
+            Sys_LzExpand( (s32 *)Btl_GetFile( 2, obj->anim.next + obj->anim.unk_19 ),
                            ctx->animBufs[id], 0 );
             obj->anim.file = ctx->animBufs[id];
         } else if ( id == 11 ) {
             obj->anim.file =
-                (u8 *)func_8006760C( 6, obj->anim.next + obj->anim.unk_19 );
+                (u8 *)Btl_GetFile( 6, obj->anim.next + obj->anim.unk_19 );
         } else {
             obj->anim.file =
-                (u8 *)func_8006760C( 4, obj->anim.next + obj->anim.unk_19 );
+                (u8 *)Btl_GetFile( 4, obj->anim.next + obj->anim.unk_19 );
         }
         anim->frame = 0;
         anim->partCount = 0;
@@ -119,7 +119,7 @@ void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
             part = anim->cursor[0];
             switch ( anim->cursor[1] & 0xF ) {
             case 1:
-                func_80075F38( obj, part, anim->cursor[1], (s16 *)( anim->cursor + 2 ) );
+                Btl_PosePart( obj, part, anim->cursor[1], (s16 *)( anim->cursor + 2 ) );
                 break;
             case 3:
                 obj->parts[part].id = n;
@@ -142,7 +142,7 @@ void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
                 func_80076104( obj, part, anim->cursor[1] );
                 break;
             case 10:
-                func_80075D00( obj, part, anim->cursor[1], anim );
+                Btl_PosePartAt( obj, part, anim->cursor[1], anim );
                 break;
             }
             i++;
@@ -189,13 +189,13 @@ void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
 
 /*
 ================
-func_80075D00
+Btl_PosePartAt
 
-func_80075F38 for command 10 of the model script at anim->unk_8: the three halfwords after the
+Btl_PosePart for command 10 of the model script at anim->unk_8: the three halfwords after the
 command's first two bytes are offsets into anim's file of the rotation, scale and translation
 ================
 */
-void func_80075D00( btlObj_t *obj, s32 idx, s32 flags, btlObjAnim_t *anim )
+void Btl_PosePartAt( btlObj_t *obj, s32 idx, s32 flags, btlObjAnim_t *anim )
 {
     u16 *offs;
     s16 *data;
@@ -246,13 +246,13 @@ void func_80075D00( btlObj_t *obj, s32 idx, s32 flags, btlObjAnim_t *anim )
 
 /*
 ================
-func_80075F38
+Btl_PosePart
 
 Sets part idx of obj's model from data by flags (0x10: add to it instead): 0x20 its rotation,
 0x40 its scale (multiplied, 4096 = 1), 0x80 its translation, three halfwords each
 ================
 */
-void func_80075F38( btlObj_t *obj, s32 idx, s32 flags, s16 *data )
+void Btl_PosePart( btlObj_t *obj, s32 idx, s32 flags, s16 *data )
 {
     if ( flags & 0x10 ) {
         obj->parts[idx].dirty = 2;
@@ -367,9 +367,9 @@ void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
     ctx = btlCtx;
     if ( mdl->entry != mdl->entrySet ) {
         if ( flags & 0x8 ) {
-            mdl->file = func_8006760C( 6, 8 );
+            mdl->file = Btl_GetFile( 6, 8 );
         } else {
-            mdl->file = func_8006760C( 1, 1 );
+            mdl->file = Btl_GetFile( 1, 1 );
         }
         mdl->entries = (fldAnimEntry_t *)( (u8 *)mdl->file + ( mdl->file[0] + 16 ) );
         mdl->frames = (fldAnimFrame_t *)( (u8 *)mdl->file + ( mdl->file[1] + 16 ) );
@@ -538,13 +538,13 @@ void Btl_DrawMesh( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MA
             switch ( tex->block->unk_2 & 0xF ) {
             case 0xA:
                 if ( tex->flags & OBJF_UNLIT ) {
-                    func_80066DC8( tex->block, tex->verts, ot, 14, flag );
+                    Btl_DrawBlockGT3( tex->block, tex->verts, ot, 14, flag );
                 } else {
-                    func_80066EC8( tex->block, tex->verts, n, &ctx->unk_7538, ot, 14, flag );
+                    Btl_DrawBlockGT3Lit( tex->block, tex->verts, n, &ctx->unk_7538, ot, 14, flag );
                 }
                 break;
             case 0xE:
-                func_80067438( tex->block, tex->verts, ot, 14, flag );
+                Btl_DrawBlockG3( tex->block, tex->verts, ot, 14, flag );
                 break;
             }
         }
@@ -557,8 +557,8 @@ Btl_DrawShadow
 
 Draws the shadow of model id's tex into ot: per group (a part) not hidden by bit 0 of
 ctx->partFlags, the shadow blocks (kind 0xC) in the part's matrix (ctx->drawMatrices), their
-vertices cast along the light ctx->lightDir onto the ground (func_8006751C) and drawn in the
-camera turned by ctx->shadowMatrix (func_80067354, depth 9)
+vertices cast along the light ctx->lightDir onto the ground (Btl_CastShadow) and drawn in the
+camera turned by ctx->shadowMatrix (Btl_DrawShadowBlock, depth 9)
 
 Out and view are copied into locals at entry (decision P, as Btl_DrawMesh's stack arguments),
 and an unused MATRIX sits among the locals (B3: EU keeps the same 0x20): byte-exact in US (2.7.2)
@@ -605,10 +605,10 @@ void Btl_DrawShadow( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
             tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
             tex->cursor++;
             if ( ( tex->block->unk_2 & 0xF ) == 0xC ) {
-                func_8006751C( tex, o, w, dx, dz );
+                Btl_CastShadow( tex, o, w, dx, dz );
                 SetRotMatrix( &ctx->shadowCamMatrix );
                 SetTransMatrix( &ctx->cam.matrix );
-                func_80067354( tex->block, tex->unk_24, ot, 9, flag );
+                Btl_DrawShadowBlock( tex->block, tex->unk_24, ot, 9, flag );
             }
         }
     }
@@ -625,13 +625,13 @@ void Btl_DrawShadow( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
 // default 15 min: 965 -> 795, only by reusing g as a temp (not source). Open
 /*
 ================
-func_80076DF0
+Btl_MarkGroundFaces
 
 Marks (bit 15 of its first vertex offset) every record of the first block of each group of tex's
 model whose three vertices all lie at a height of -10 or more
 ================
 */
-void func_80076DF0( btlMesh_t *tex )
+void Btl_MarkGroundFaces( btlMesh_t *tex )
 {
     btlMeshFT3_t        *rec;
     SVECTOR             *v[3];
@@ -658,14 +658,14 @@ void func_80076DF0( btlMesh_t *tex )
     }
 }
 #else
-INCLUDE_ASM("asm/main/nonmatchings/6491C", func_80076DF0);
+INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_MarkGroundFaces);
 #endif
 
 /*
 ================
 Btl_DrawFieldMesh
 
-Draws the first block of each group of tex's model (kind 0x8, func_80067158) at the depth of pos,
+Draws the first block of each group of tex's model (kind 0x8, Btl_DrawFieldBlock) at the depth of pos,
 into ot[0] at 11 when D_800C9064 flags the background btlBackdropId, else into ot[2] at 14, in the
 colour ctx->fieldColor
 ================
@@ -692,10 +692,10 @@ void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VEC
         v.vz = pos->vz;
         otz = RotTransPers( &v, &sxy, &p, &flag );
         if ( D_800C9064[btlBackdropId] ) {
-            func_80067158( tex->block, tex->verts, ot[0], 11, ot[0], 11, buf, &ctx->fieldColor,
+            Btl_DrawFieldBlock( tex->block, tex->verts, ot[0], 11, ot[0], 11, buf, &ctx->fieldColor,
                            otz );
         } else {
-            func_80067158( tex->block, tex->verts, ot[2], 14, ot[0], 11, buf, &ctx->fieldColor,
+            Btl_DrawFieldBlock( tex->block, tex->verts, ot[2], 14, ot[0], 11, buf, &ctx->fieldColor,
                            otz );
         }
     }
@@ -1411,9 +1411,9 @@ void Btl_OpenModel( btlModel_t *rec, s32 id )
 
     tmd = &rec->tmd;
     if ( id >= 64 ) {
-        rec->tmd.file = func_8006760C( 1, id - 62 );
+        rec->tmd.file = Btl_GetFile( 1, id - 62 );
     } else {
-        rec->tmd.file = func_8006760C( 6, id + 9 );
+        rec->tmd.file = Btl_GetFile( 6, id + 9 );
     }
     top = tmd->file + 3;
     tmd->top = (u_long)top;

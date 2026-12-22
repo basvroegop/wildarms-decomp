@@ -119,7 +119,7 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
                 }
             }
             ret = WINR_CLOSE;
-            func_80068108();
+            Btl_BuildPartyList();
             gameState.party = partyList;
             Btl_CopyPartyList();
             Btl_PlaceParty( ctx );

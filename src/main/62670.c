@@ -60,13 +60,13 @@ s32 Btl_StateLoadParty( btlCtx_t *ctx )
             rec = &btlObjs[i];
             anim = &rec->anim;
             tex = &rec->mesh;
-            tex->data = (u8 *)func_8006760C( 2, pos->files[0] );
+            tex->data = (u8 *)Btl_GetFile( 2, pos->files[0] );
             tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             Btl_SetMeshTexture( tex, pos->tx, pos->ty, pos->cx, pos->cy, 0 );
-            rec->normals = func_8006760C( 2, pos->files[1] );
+            rec->normals = Btl_GetFile( 2, pos->files[1] );
             tex = &rec->shadowMesh;
-            tex->data = (u8 *)func_8006760C( 2, pos->files[2] );
+            tex->data = (u8 *)Btl_GetFile( 2, pos->files[2] );
             tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             tex->cursor = (u_long *)( tex->data + 0xC );
@@ -97,7 +97,7 @@ s32 Btl_StateLoadParty( btlCtx_t *ctx )
             Btl_SetState( ctx, BTL_STATE_PARTY_ENTER );
         }
     }
-    func_80069604( 3, 1 );
+    Btl_LoadFile( 3, 1 );
 }
 
 /*
@@ -156,16 +156,16 @@ s32 Btl_StatePartyEnter( btlCtx_t *ctx )
             ctx->step++;
         }
         if ( D_800D2A58 == 0 ) {
-            D_800D2A58 = func_80069604( 3, 1 );
+            D_800D2A58 = Btl_LoadFile( 3, 1 );
         }
         break;
     case 3:
-        func_80069604( 0x1E, 1 );
-        btlFile = (UnkFile_800D2FB0 *)func_8006760C( 3, 0 );
+        Btl_LoadFile( 0x1E, 1 );
+        btlFile = (UnkFile_800D2FB0 *)Btl_GetFile( 3, 0 );
         if ( sysFlags & SYSF_FILES ) {
-            func_80069604( 4, 0 );
+            Btl_LoadFile( 4, 0 );
         }
-        func_80069CE0( 3 );
+        Btl_LoadImages( 3 );
         Btl_InitGroups( ctx );
         Btl_LoadCameraHome( ctx );
         Btl_SetMovePos( &ctx->light.move, &ctx->light.home );
@@ -189,20 +189,20 @@ s32 Btl_StateCameraHome( btlCtx_t *ctx )
     if ( ctx->step == 0 ) {
         ctx->step++;
         if ( Btl_CountInstantUnits( ctx ) != 0 ) {
-            func_80069604( 40, 1 );
+            Btl_LoadFile( 40, 1 );
             func_80071A54();
             Btl_SetState( ctx, BTL_STATE_LOAD_MONSTERS );
         } else {
-            func_80069604( 4, 1 );
+            Btl_LoadFile( 4, 1 );
         }
         ctx->cam.handler[CAM_EYE] = CAMH_HOME;
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
-        func_80069604( 40, 1 );
+        Btl_LoadFile( 40, 1 );
         func_80071A54();
         Btl_SetState( ctx, BTL_STATE_LOAD_MONSTERS );
     } else {
-        func_80069604( 4, 1 );
+        Btl_LoadFile( 4, 1 );
     }
 }
 
@@ -242,16 +242,16 @@ s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
             unit->objId = D_800D2A64++;
             rec = &btlObjs[unit->objId];
             tex = &rec->mesh;
-            tex->data = (u8 *)func_8006760C( 4, slot->unk_0.file[0] );
+            tex->data = (u8 *)Btl_GetFile( 4, slot->unk_0.file[0] );
             tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             if ( group->unk_0.unk_1[0] != 0xFF ) {
                 Btl_SetMeshTexture( tex, ( group->unk_0.unk_1[0] << 6 ) + 0x140, 0, 0,
                                group->unk_0.unk_1[1] + 0x1E0, group->unk_0.unk_1[2] );
             }
-            rec->normals = func_8006760C( 4, slot->unk_0.file[1] );
+            rec->normals = Btl_GetFile( 4, slot->unk_0.file[1] );
             tex = &rec->shadowMesh;
-            tex->data = (u8 *)func_8006760C( 4, slot->unk_0.file[2] );
+            tex->data = (u8 *)Btl_GetFile( 4, slot->unk_0.file[2] );
             tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             tex->cursor = (u_long *)( tex->data + 0xC );
@@ -289,7 +289,7 @@ s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
 Btl_StateMonstersAppear
 
 BTL_STATE_MONSTERS_APPEAR (invented name, R7): step 0 grows the btlObjs record of every unit in the
-groups until all Btl_CountMonsters of them are done; step 1 resets the round (func_800689A4) and, in
+groups until all Btl_CountMonsters of them are done; step 1 resets the round (Btl_Reset) and, in
 a battle of the map with a script (BTLF_FIRST alone), starts the script's battle part
 (D_8010DFB8.unk_D8), step 2 waits for it; then BTL_STATE_ENCOUNTER
 ================
@@ -339,7 +339,7 @@ s32 Btl_StateMonstersAppear( btlCtx_t *ctx )
         D_800D2EDA = 0;
         if ( Btl_IsCameraMoving( ctx ) == 0 ) {
             ctx->step++;
-            func_800689A4( ctx, 0xFFFF );
+            Btl_Reset( ctx, 0xFFFF );
             if ( ( ctx->flags & BTLF_SURPRISE_MASK ) == BTLF_FIRST && fldMap.script != NULL ) {
                 D_8010DFB8.unk_D8 = 1;
             } else {
@@ -571,8 +571,8 @@ s32 Btl_StateRun( btlCtx_t *ctx )
 Btl_StateEnd
 
 BTL_STATE_END (invented name, R7): waits for the message box and fades out, then books the
-battle's counts (func_80068BF4: the rounds into gameState.unk_42C) and fades in; bit 0x8000 of
-step makes Btl_Frame (55710) leave the battle (func_80068E98)
+battle's counts (Btl_CountRounds: the rounds into gameState.unk_42C) and fades in; bit 0x8000 of
+step makes Btl_Frame (55710) leave the battle (Btl_Leave)
 ================
 */
 s32 Btl_StateEnd( btlCtx_t *ctx )
@@ -583,7 +583,7 @@ s32 Btl_StateEnd( btlCtx_t *ctx )
             func_8002DB64( 0 );
         }
     } else if ( func_8002DCCC() == 0 ) {
-        func_80068BF4( ctx );
+        Btl_CountRounds( ctx );
         func_8002DB64( 1 );
         ctx->step |= 0x8000;
     }
@@ -606,7 +606,7 @@ s32 Btl_StateTurn( btlCtx_t *ctx )
         if ( ( ctx->flags & BTLF_SURPRISE_MASK ) != BTLF_SURPRISE ) {
             Btl_ForEachUnit( ctx, UNITS_AUTO_CMDS );
         }
-        func_800689A4( ctx, 2 );
+        Btl_Reset( ctx, 2 );
         Btl_ApplyTurnStates();
         Btl_BuildOrder();
         btlRemovals.unk_0 = 0;
@@ -800,7 +800,7 @@ s32 Btl_StateActed( btlCtx_t *ctx )
 Btl_StateTurnEnd
 
 BTL_STATE_TURN_END (invented name, R7): the surprise round is over, the round's handlers run
-(func_800689A4 12), the round counts (at most 99) and the camera goes home (unless every unit is
+(Btl_Reset 12), the round counts (at most 99) and the camera goes home (unless every unit is
 on Auto Battle); then BTL_STATE_INPUT
 ================
 */
@@ -811,7 +811,7 @@ s32 Btl_StateTurnEnd( btlCtx_t *ctx )
         if ( ctx->flags & BTLF_SURPRISE ) {
             ctx->flags &= ~BTLF_SURPRISE_MASK;
         }
-        func_800689A4( ctx, 12 );
+        Btl_Reset( ctx, 12 );
         ctx->rounds = ( ++ctx->rounds > 99 ) ? 99 : ctx->rounds;
         if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
             ctx->cam.handler[CAM_EYE] = CAMH_HOME;
@@ -857,7 +857,7 @@ s32 Btl_StateVictory( btlCtx_t *ctx )
 
     if ( ctx->step == 0 ) {
         ctx->step++;
-        func_800798F4( ctx );
+        Btl_CamFixedShot( ctx );
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_CamOrbit( ctx, ( ctx->cam.moves[CAM_EYE].pos.vx < 0 ) ? 8 : -8 );
         ctx->cam.moves[CAM_EYE].frames = -1;
