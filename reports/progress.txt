@@ -118,30 +118,51 @@ module main (extracted/WILDARMS.EXE)
  unit src/main/fld_encounter.c
   matched under the rules     10 / 10    functions (100.0%)       4188 / 4188     bytes (100.0%)
   bytes matched               10 / 10    functions (100.0%)       4188 / 4188     bytes (100.0%)
+ unit src/main/sys_meter.c
+  matched under the rules      6 / 7     functions ( 85.7%)       2324 / 2712     bytes ( 85.7%)
+  bytes matched                6 / 7     functions ( 85.7%)       2324 / 2712     bytes ( 85.7%)
  unit src/main/btl_main.c
-  matched under the rules     57 / 58    functions ( 98.3%)      22848 / 23236    bytes ( 98.3%)
-  bytes matched               57 / 58    functions ( 98.3%)      22848 / 23236    bytes ( 98.3%)
+  matched under the rules     40 / 40    functions (100.0%)      19008 / 19008    bytes (100.0%)
+  bytes matched               40 / 40    functions (100.0%)      19008 / 19008    bytes (100.0%)
+ unit src/main/btl_util.c
+  matched under the rules     11 / 11    functions (100.0%)       1516 / 1516     bytes (100.0%)
+  bytes matched               11 / 11    functions (100.0%)       1516 / 1516     bytes (100.0%)
+ unit src/main/btl_model.c
+  matched under the rules     41 / 41    functions (100.0%)       7028 / 7028     bytes (100.0%)
+  bytes matched               41 / 41    functions (100.0%)       7028 / 7028     bytes (100.0%)
  unit src/main/btl_turn.c
-  matched under the rules    134 / 135   functions ( 99.3%)      26596 / 27736    bytes ( 95.9%)
-  bytes matched              134 / 135   functions ( 99.3%)      26596 / 27736    bytes ( 95.9%)
+  matched under the rules     39 / 40    functions ( 97.5%)      10700 / 11840    bytes ( 90.4%)
+  bytes matched               39 / 40    functions ( 97.5%)      10700 / 11840    bytes ( 90.4%)
+ unit src/main/btl_status.c
+  matched under the rules     12 / 12    functions (100.0%)       2448 / 2448     bytes (100.0%)
+  bytes matched               12 / 12    functions (100.0%)       2448 / 2448     bytes (100.0%)
+ unit src/main/btl_target.c
+  matched under the rules     41 / 41    functions (100.0%)       6100 / 6100     bytes (100.0%)
+  bytes matched               41 / 41    functions (100.0%)       6100 / 6100     bytes (100.0%)
  unit src/main/btl_state.c
-  matched under the rules     21 / 21    functions (100.0%)       8876 / 8876     bytes (100.0%)
-  bytes matched               21 / 21    functions (100.0%)       8876 / 8876     bytes (100.0%)
+  matched under the rules     22 / 22    functions (100.0%)       9196 / 9196     bytes (100.0%)
+  bytes matched               22 / 22    functions (100.0%)       9196 / 9196     bytes (100.0%)
+ unit src/main/btl_anim.c
+  matched under the rules      6 / 8     functions ( 75.0%)       3224 / 5068     bytes ( 63.6%)
+  bytes matched                6 / 8     functions ( 75.0%)       3224 / 5068     bytes ( 63.6%)
  unit src/main/btl_draw.c
-  matched under the rules     23 / 27    functions ( 85.2%)      11068 / 14640    bytes ( 75.6%)
-  bytes matched               23 / 27    functions ( 85.2%)      11068 / 14640    bytes ( 75.6%)
+  matched under the rules     17 / 19    functions ( 89.5%)       7844 / 9572     bytes ( 81.9%)
+  bytes matched               17 / 19    functions ( 89.5%)       7844 / 9572     bytes ( 81.9%)
  unit src/main/btl_camera.c
-  matched under the rules     79 / 80    functions ( 98.8%)      17264 / 18336    bytes ( 94.2%)
-  bytes matched               79 / 80    functions ( 98.8%)      17264 / 18336    bytes ( 94.2%)
+  matched under the rules     41 / 42    functions ( 97.6%)       7836 / 8908     bytes ( 88.0%)
+  bytes matched               41 / 42    functions ( 97.6%)       7836 / 8908     bytes ( 88.0%)
+ unit src/main/btl_shot.c
+  matched under the rules     38 / 38    functions (100.0%)       9428 / 9428     bytes (100.0%)
+  bytes matched               38 / 38    functions (100.0%)       9428 / 9428     bytes (100.0%)
  unit src/main/btl_unit.c
   matched under the rules     74 / 74    functions (100.0%)      18632 / 18632    bytes (100.0%)
   bytes matched               74 / 74    functions (100.0%)      18632 / 18632    bytes (100.0%)
  unit src/main/btl_party.c
-  matched under the rules     24 / 24    functions (100.0%)      13264 / 13264    bytes (100.0%)
-  bytes matched               24 / 24    functions (100.0%)      13264 / 13264    bytes (100.0%)
+  matched under the rules     25 / 25    functions (100.0%)      13376 / 13376    bytes (100.0%)
+  bytes matched               25 / 25    functions (100.0%)      13376 / 13376    bytes (100.0%)
  unit src/main/btl_monster.c
-  matched under the rules     17 / 18    functions ( 94.4%)       8696 / 9540     bytes ( 91.2%)
-  bytes matched               17 / 18    functions ( 94.4%)       8696 / 9540     bytes ( 91.2%)
+  matched under the rules     16 / 17    functions ( 94.1%)       8584 / 9428     bytes ( 91.0%)
+  bytes matched               16 / 17    functions ( 94.1%)       8584 / 9428     bytes ( 91.0%)
  unit src/main/btl_spellcmd.c
   matched under the rules    106 / 106   functions (100.0%)      26980 / 26980    bytes (100.0%)
   bytes matched              106 / 106   functions (100.0%)      26980 / 26980    bytes (100.0%)
