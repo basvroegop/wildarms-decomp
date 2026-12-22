@@ -224,7 +224,20 @@ typedef struct {
     int n;
     uint8_t *sec[64];       /* section contents, relocated */
     u32 seclen[64];
+    int lit;                /* the section (.sdata, .data) with a literal of the function, 0 if none */
 } draft_t;
+
+static const draft_t *g_draft; /* the one under test */
+
+/* Is v a word of our object's literals? They are constants on our side, so on retail's too. */
+static int in_literals(u32 v)
+{
+    const draft_t *d = g_draft;
+    for (u32 o = 0; d && d->lit && o < d->seclen[d->lit]; o += 4)
+        if (rd32(d->sec[d->lit] + o) == v)
+            return 1;
+    return 0;
+}
 
 
 static u32 sym_addr(mod_t *m, const char *name)
@@ -361,6 +374,10 @@ static draft_t *draft_load(mod_t *m, const char *path, const char *name, char *e
             d->gpabs[k] = link_sym(m, e, fs, r[i].sym, (int16_t)(w & 0xFFFF), err);
         if (*err)
             return NULL;
+        u32 t = r[i].type == 7 ? d->gpabs[k] : r[i].type == 5 ? d->w[k] << 16 : 0;
+        int sec = t >> 24 == DSECT >> 24 ? t >> 20 & 15 : 0;
+        if (sec && strcmp(e->sec[sec].name, ".rodata") != 0)
+            d->lit = sec;
     }
     free(r);
     for (int s = 0; s < e->nsec && s < 64; s++) {
@@ -888,7 +905,7 @@ static sum_t *summary(u32 addr, int depth)
 
 /* ================================ inputs ================================ */
 
-enum { K_MEM = 1, K_ARG, K_SARG, K_RET, K_FILL, K_HAVOC, K_GTE, K_HW };
+enum { K_MEM = 1, K_ARG, K_SARG, K_RET, K_FILL, K_HAVOC, K_GTE, K_HW, K_UNSET };
 #define KEY(k, d) ((u64)(k) << 56 | (u64)(d))
 #define KKIND(k) ((int)((k) >> 56))
 
@@ -949,7 +966,7 @@ static void kv_clear(kvmap_t *m)
 
 /* Learned about the function under test, kept over its runs. */
 static kvmap_t l_ptr;       /* key -> slot + 1; b, c: not a slot but c + 0..3 times b, an element of an array */
-static kvmap_t l_small;     /* key -> level */
+static kvmap_t l_small;     /* key -> level; b: an offset in bytes, added to a pointer as it is */
 static kvmap_t l_hint;      /* key -> narrowest access */
 static kvmap_t l_touch;     /* memory words retail touched: address -> 1 */
 static kvmap_t l_ptrpc, l_smallpc; /* the instruction that loads such a value */
@@ -963,6 +980,9 @@ static int g_npool;
 /* This run's. */
 static input_t *g_in;
 static kvmap_t g_val;       /* input key -> value */
+/* In some runs everything that is not set at the entry (registers, the stack) holds one and the same number, so that
+   the paths where retail itself uses an unset local can be compared too. What only differs there is a perhaps. */
+static int g_fill;
 static u64 *g_order;        /* keys in order of first use */
 static int g_norder, g_caporder;
 
@@ -1029,6 +1049,8 @@ static u32 input_val(u64 key, int w, u32 pc)
     u64 r = hash2(g_in->seed, key);
     if (p)
         v = ptr_val(p, lk);
+    else if (sm && sm->b && sm->a <= 3)
+        v = r & (sm->a == 1 ? 0x3FC : sm->a == 2 ? 0x3C : 0);
     else if (sm) {
         u32 m = sm->a > 2 ? 0 : sm->a == 2 ? 1 : (r >> 40 & 3) ? 3 : 7;
         v = h->a == 1 ? r & (m * 0x01010101u) : h->a == 2 ? r & (m * 0x00010001u) : r & m;
@@ -1044,7 +1066,7 @@ static u32 input_val(u64 key, int w, u32 pc)
             u32 iv = rd32(b);
             /* in some runs other numbers; pointers stay */
             if (iv != (u32)key /* mapIface's numbers, before the game fills them in */
-                && !((g_in->seed & 3) == 1 && iv + 0x10000 < 0x20000 && !(r >> 50 & 3)))
+                && !((g_in->seed & 3) == 1 && iv + 0x10000 < 0x20000 && !(r >> 50 & 3) && !in_literals(iv)))
                 v = iv;
             /* in some runs a table that starts out clear is full, so that a search for a free entry fails */
             if (!iv && (g_in->seed >> 4 & 31) == 1)
@@ -1430,6 +1452,7 @@ typedef struct {
     uint8_t *cov, *edge;    /* per instruction: run; bit 0 fell through, bit 1 taken */
     u32 *lastbr;
     int strict;
+    u32 fill;               /* the node of the number in what is not set (g_fill) */
 } side_t;
 
 static side_t R, D;
@@ -1465,7 +1488,12 @@ static cell_t *cell(side_t *s, u32 wa, int w, u32 pc, u32 st)
     memset(c, 0, sizeof(*c));
     c->addr = wa;
     c->gen = s->mgen;
-    if (in_stack(wa)) {
+    if (in_stack(wa) && g_fill) {
+        c->val = input_val(KEY(K_UNSET, 0), 4, 0);
+        c->undef = 0;
+        c->node[0] = s->fill;
+        c->nw[0] = s->fill ? 4 : 0;
+    } else if (in_stack(wa)) {
         c->undef = FULL;
         c->val = 0xDEAD0000u + (wa & 0xFFFF);
     } else if (wa >= STK_TOP && wa < STK_TOP + 0x100)
@@ -1633,7 +1661,11 @@ static int bad_address(side_t *s, u32 a, u32 n, u32 pc)
     }
     if (!worst)
         return ST_INVALID;
-    kv_get(&l_small, worst, 1)->a++;
+    kv_t *sm = kv_get(&l_small, worst, 1);
+    sm->a++;
+    for (int i = 0; i < nl; i++) /* added to the address as it is: an offset in bytes */
+        if (plain_key(g_node[leaf[i]].key) == worst)
+            sm->b = 1;
     if (wpc > 1)
         kv_get(&l_smallpc, wpc & ~1u, 1)->a = 1;
     return ST_RESTART;
@@ -2146,6 +2178,18 @@ static void side_reset(side_t *s)
             s->nd[4 + i] = g_nnode++;
         }
     }
+    if (g_fill) {
+        u64 key = KEY(K_UNSET, 0);
+        u32 v = input_val(key, 4, 0);
+        s->fill = 0;
+        if (g_nnode < MAXNODE) {
+            g_node[g_nnode] = (node_t){.op = N_INPUT, .w = 4, .val = v, .key = key};
+            s->fill = g_nnode++;
+        }
+        for (int i = 1; i < 31; i++)
+            if (i < 4 || (i > 7 && i < 28) || i == 30)
+                s->v[i] = v, s->u[i] = 0, s->nd[i] = s->fill;
+    }
     for (int r = 0; r < 32; r++) {
         s->gdu[r] = s->gcu[r] = 0;
         s->gdn[r] = 0;
@@ -2532,6 +2576,7 @@ typedef struct {
     int runs, tried, soft;
     int ninsn, cinsn, nedge, cedge, trapedge;
     int dninsn, dcinsn;
+    char uwhy[160];         /* the first place where retail itself uses an undefined value */
     int invalid, undef, timeout, trapped, endless;
     int mut, caught, maybe;
     u32 calls;
@@ -2562,6 +2607,7 @@ static void desc_key(char *b, size_t n, u64 k, int depth)
     char t[100];
     switch (KKIND(k)) {
     case K_MEM: desc_addr(t, sizeof(t), (u32)k, depth + 1); snprintf(b, n, "[%s]", t); break;
+    case K_UNSET: snprintf(b, n, "what is not set"); break;
     case K_ARG: snprintf(b, n, "arg%d", (int)(k & 7)); break;
     case K_SARG: snprintf(b, n, "arg%d", (int)(k & 0xFFFF) / 4); break;
     case K_RET: snprintf(b, n, "call#%d()", (int)(k & 0xFFFFFFFF)); break;
@@ -2666,9 +2712,11 @@ static int g_strict;
 
 static void add_diff(int kind, int soft, u32 rpc, u32 dpc, const char *fmt, ...)
 {
+    soft |= g_fill;
     for (int i = 0; i < g_ndiff; i++)
         if (g_diff[i].kind == kind && g_diff[i].rpc == rpc && g_diff[i].dpc == dpc) {
             g_diff[i].count++;
+            g_diff[i].soft &= soft;
             return;
         }
     if (g_ndiff == MAXDIFF)
@@ -2895,7 +2943,7 @@ static int compare(func_t *f, u32 retmask, int endless)
                 dm = FULL;
             else if (!known || sm->variadic) {
                 /* unknown arity: compare what both sides have set since the last call */
-                if (re->u[a])
+                if (re->u[a] || g_fill)
                     continue;
                 if (a >= 4 && a > 4 && re->u[a - 1])
                     break; /* past the last stack argument there can be */
@@ -3153,6 +3201,20 @@ static int one_side(side_t *s, int maxstep)
     return run_side(s, maxstep, opt_trace == g_run);
 }
 
+/* Instruction i belongs to the assembler's checks after a division (a zero divisor, 0x80000000 / -1), not to the
+   source: what never runs there is no gap. */
+static int div_check(const uint8_t *b, int n, int i)
+{
+#define W(k) ((k) >= 0 && (k) < n ? rd32(b + (k) * 4) : 0)
+    if ((W(i) & 0xFC00003F) == 0xD)
+        return 1;
+    for (int k = i - 3; k <= i; k++) /* li at,-1; bne r,at; lui at,0x8000; bne r,at; nop; break 6 */
+        if (W(k) >> 16 == 0x2401 && (W(k) & 0xFFFF) == 0xFFFF && W(k + 2) == 0x3C018000 && k != i)
+            return k == i - 1 || k == i - 3;
+    return 0;
+#undef W
+}
+
 /* Test function f (retail) against d; retmask: the bits of $v0 that count. Stops after maxruns finished
    runs, or early when stop is set and a difference is found. */
 static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns, int stop, result_t *res)
@@ -3169,6 +3231,7 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
     R.n = n, D.n = d->n;
     R.gp = D.gp = m->gp;
     R.d = D.d = d;
+    g_draft = d;
     for (int k = 0; k < 2; k++) {
         side_t *s = k ? &D : &R;
         free(s->cov);
@@ -3208,6 +3271,7 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
             flipped = g_nq;
         g_in = &in;
         g_strict = R.strict = D.strict = (in.seed & 3) == 3;
+        g_fill = (in.seed >> 9 & 7) == 5;
         int st = 0, sd = 0, tries = 0, endless = 0, drestart = 0;
         do {
             sd = 0;
@@ -3256,7 +3320,8 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
         }
         if (st != ST_DONE) {
             res->invalid += st == ST_INVALID || st == ST_RESTART;
-            res->undef += st == ST_UNDEF;
+            if (st == ST_UNDEF && !res->undef++)
+                snprintf(res->uwhy, sizeof(res->uwhy), "+0x%X: %s", R.badpc - R.base, R.why);
             res->timeout += st == ST_TIMEOUT;
             res->trapped += st == ST_TRAP;
             lastcov = now;
@@ -3315,6 +3380,8 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
     /* coverage; a branch around a break (a division's checks) counts only its live side */
     for (int i = 0; i < n; i++) {
         u32 w = rw[i], op = w >> 26;
+        if (div_check((const uint8_t *)rw, n, i))
+            continue;
         if (w || R.cov[i])
             res->ninsn++, res->cinsn += R.cov[i];
         if (!(op == 1 || (op >= 4 && op <= 7)) || (op == 4 && !(w >> 16 & 0x3FF)))
@@ -3331,7 +3398,7 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
         }
     }
     for (int i = 0; i < d->n; i++)
-        if (d->w[i] || D.cov[i])
+        if ((d->w[i] || D.cov[i]) && !div_check((const uint8_t *)d->w, d->n, i))
             res->dninsn++, res->dcinsn += D.cov[i];
     for (int k = 0; k < g_ndiff; k++)
         if (g_diff[k].soft)
@@ -3397,11 +3464,14 @@ static void report(func_t *f, const draft_t *d, result_t *res)
     }
     if (!opt_v)
         return;
+    if (res->undef)
+        out(res, "    left out because retail uses an undefined value, first at %s\n", res->uwhy);
     out(res, "    never taken in retail's code:\n");
     int any = 0;
     for (u32 i = 0; i < f->rsize / 4; i++) {
         u32 w = rd32(rb + i * 4), op = w >> 26;
-        if (!(op == 1 || (op >= 4 && op <= 7)) || (op == 4 && !(w >> 16 & 0x3FF)) || (R.edge[i] & 3) == 3)
+        if (!(op == 1 || (op >= 4 && op <= 7)) || (op == 4 && !(w >> 16 & 0x3FF)) || (R.edge[i] & 3) == 3
+            || div_check(rb, f->rsize / 4, i))
             continue;
         int t = i + 1 + (int16_t)w;
         char b[80];
@@ -3416,6 +3486,16 @@ static void report(func_t *f, const draft_t *d, result_t *res)
     }
     if (!any)
         out(res, "        none\n");
+    any = 0;
+    for (int i = 0; i < d->n; i++) {
+        int k = i;
+        while (k < d->n && !D.cov[k] && d->w[k] && !div_check((const uint8_t *)d->w, d->n, k))
+            k++;
+        if (k > i)
+            out(res, "%s +0x%X..+0x%X", any++ ? "," : "    never run in our code:", i * 4, k * 4), i = k;
+    }
+    if (any)
+        out(res, "\n");
 }
 
 /* ================================ which functions ================================ */
