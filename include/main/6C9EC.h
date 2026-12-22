@@ -192,7 +192,7 @@ s32  Btl_GetMonsterAnim( btlUnit_t *unit );
 u8   *Btl_GetMonsterAnimFrames( btlUnit_t *unit );
 s32  Btl_GetMonsterMoveKind( btlUnit_t *unit );
 s32  Btl_GetMonsterCmdMoveKind( btlUnit_t *unit );
-s32  func_80081BA0( btlUnit_t *unit );
+s32  Btl_GetMonsterHitIndex( btlUnit_t *unit );
 
 /* ===== Spells: reflect, amount, absorb ===== */
 s32  Btl_TryReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );

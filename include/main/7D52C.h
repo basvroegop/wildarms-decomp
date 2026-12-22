@@ -1,4 +1,5 @@
-// 7D52C.h -- what 7D52C.c defines: the battle command handlers
+// 7D52C.h -- what 7D52C.c defines: the battle commands of the monsters' skills, and of the items
+// "Heal Berry" to "Sheriff Whop"
 
 #ifndef MAIN_7D52C_H
 #define MAIN_7D52C_H
@@ -6,44 +7,47 @@
 #include "common.h"
 #include "main/btl_local.h"
 
+/* ===== The monsters' skills ===== */
+
+// Invented names (R7) in this header, unless marked. A kind of enemy skill, the first byte of its
+// entry in enemySkillNames: what Btl_RunEnemySkill does with the target. The kinds follow the effect
+// the skills show: 3 "Megid Flame!", 5 "Wind Edge!", 6 "Thunderbolt!", 16 "Blizzard Breath!", ..
 typedef struct {
-    btlActFn_t          unk_0;
-    btlActFn_t          unk_4;
-    btlSlotFn_t         unk_8;
-    s32                 unk_C;          /* flags */
-} UnkEntry_800C9A64;
+    btlActFn_t      act;            // at the hit frame: the battle overlay's effect
+    btlActFn_t      actAll;         // once those effects are done: a second one
+    btlSlotFn_t     slotFn;         // then: how the targets take it (Btl_HitTargetsStill, ..)
+    s32             flags;          // ESKF_*
+} enemySkillKind_t;
 
-extern UnkEntry_800C9A64 D_800C9A64[];
-extern s32 (*D_800C9C74[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+// enemySkillKind_t.flags
+#define ESKF_HOLD_ANIM      0x1     // the monster's animation held at the hit frame until the
+                                    // effects of act are done (Btl_SetAnimDone)
+#define ESKF_ACT_ONCE       0x2     // act once, not for every unit of the group
 
-//
-// 7D52C.c
-//
-s32 func_8008E14C( btlObj_t *obj, btlUnit_t *unit );
-s32 func_8008E1CC( btlObj_t *obj, btlUnit_t *unit );
-s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   btlActFn_t act, btlActFn_t actAll, btlSlotFn_t slotFn,
-                   s32 flags );
-s32 func_8008EE10( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32 func_8008EE90( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32 func_8008EEBC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32 func_8008EF38( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   s32 all );
-s32 func_8008F070( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   s32 all );
-s32 func_8008F1A8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   s32 all );
-s32 func_8008F2E0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   s32 all );
-s32 func_8008F418( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   s32 all );
-s32 func_8008F550( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   s32 all );
-s32 func_8008F688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   s32 all );
-s32 func_8008F7D4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   s32 all );
-s32 func_8008F924( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   s32 all );
+// this unit's .data (still asm): the kinds, and the commands by enemy skill id (enemySkillNames; a
+// CMD_ENEMY_SPELL's ids are spellNames', whose handlers it shares with spellCmds)
+extern enemySkillKind_t enemySkillKinds[33];
+extern s32 (*enemySkillCmds[214])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+s32  Btl_IsMonsterAtHitFrame( btlObj_t *obj, btlUnit_t *unit );
+s32  func_8008E1CC( btlObj_t *obj, btlUnit_t *unit );                  // no caller
+s32  Btl_RunEnemySkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
+                        btlActFn_t act, btlActFn_t actAll, btlSlotFn_t slotFn, s32 flags );
+s32  Btl_EnemySkillCmdByKind( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_EnemySkillCmdNoEffect( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_RunEnemySkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The items' commands ===== */
+
+// itemCmds' handlers (7EDCC), named for the items at their entries; all = 1: on the whole party
+s32  Btl_ItemCmdHealBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
+s32  Btl_ItemCmdPotionBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
+s32  Btl_ItemCmdMegaBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
+s32  Btl_ItemCmdMagicCarrot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
+s32  Btl_ItemCmdReviveFruit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
+s32  Btl_ItemCmdFullRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
+s32  Btl_ItemCmdCure( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
+s32  Btl_ItemCmdNectar( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
+s32  Btl_ItemCmdSheriffWhop( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
 
 #endif /* MAIN_7D52C_H */

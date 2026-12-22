@@ -278,7 +278,7 @@ modules en alle workers:
   `Btl_TakeDamage`), `Btl_ForEachUnit` met `UNITS_*`, `Btl_TryCounter`, `Btl_TryReflect` en de animatiehelpers van de
   monsters (`Btl_GetMonsterAnim*`, `Btl_GetMonster*MoveKind`). Members: `btlUnit_t.defends` (was `unk_10D`) en
   `gauge` (was `unk_1`) van het Force-record op `gameState.forces` (was `unk_414`). Vijf functies zonder caller of zonder duidelijke
-  rol houden `func_`: `func_8007E064`, `func_8007E92C` (leeg), `func_8007F42C`, `func_8007EC70`, `func_80081BA0`.
+  rol houden `func_`: `func_8007E064`, `func_8007E92C` (leeg), `func_8007F42C`, `func_8007EC70`, `func_80081BA0` (nu `Btl_GetMonsterHitIndex`).
 - **Naamronde 119 (lane 119, 2026-12-22): units 827E4, 83188, 858BC (en 8ACEC).** De vensters van het gevechtsmenu naar
   hun plaats in `battleMenuWindows` en de ring-iconen (`MENU_UNIT`, `MENU_FORCE`, `MENU_FIGHT`, `MENU_ATTACK`,
   `MENU_DEFEND`, `MENU_RUN` in `menu_window.h`, uit `btlCmdCaptions`): het partyvenster (`Btl_PartyWin*`, 827E4), de

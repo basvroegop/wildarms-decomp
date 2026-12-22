@@ -240,7 +240,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 2 );
             }
             Btl_ShotCircleHighNext( ctx, unit );
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             switch ( abs( forceStartKind ) ) {
             case 1:
             case 4:

@@ -312,7 +312,7 @@ typedef struct {
 // than modelled by a guessed member
 typedef struct {
     u8  kind;                   /* 2 tested by 5BA18 and 712B4; 0xFB, 0xFC set by 6C9EC */
-    u8  action;                 /* the handler: index into enemySkillNames and D_800C9C74 */
+    u8  action;                 /* the handler: index into enemySkillNames and enemySkillCmds */
     u8  unk_2;
     u8  unk_3;
     s16 targetGroup;            /* the target's group (GROUP_PARTY: the party) */
@@ -754,7 +754,7 @@ struct btlCtx_t {
     MATRIX              shadowMatrix;   /* from btlShadowInit (identity) */
 };
 
-// the callbacks of the command drivers (7D52C's func_8008E25C, 7762C's Btl_RunSupportSpell,
+// the callbacks of the command drivers (7D52C's Btl_RunEnemySkill, 7762C's Btl_RunSupportSpell,
 // Btl_RunAttackSpell, Btl_RunStateSpell and Btl_RunDrainSpell): start runs once when the command starts, act
 // and actAll on a target, slotFn on the target's group and slot
 typedef void (*btlUnitFn_t)( btlCtx_t *ctx, btlUnit_t *unit );
@@ -827,7 +827,7 @@ typedef union {
                                         // (Btl_SetObjLight) instead of ctx->light
 
 // A unit's model (0xA94 bytes; type and member names invented, R7): the records btlObjs points
-// at, one per unit objId; the third argument of the D_800C9C74 handlers (used by 13CAC, 62670,
+// at, one per unit objId; the third argument of the enemySkillCmds handlers (used by 13CAC, 62670,
 // 74684, 7D52C, 7EDCC). It starts with the unit's view: Btl_RunState (6491C) hands the record to
 // the view functions as a view, Btl_SetObjLight (7762C) reads the translation at +0xC and the word
 // after the view, and 62670 counts the view's heading and grows its scale
@@ -1058,7 +1058,7 @@ void func_8017C0B4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 // command callbacks (btlActFn_t) that 7762C's handlers pass to its drivers, and that
-// 7D52C's D_800C9A64 lists
+// 7D52C's enemySkillKinds lists
 void func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C054( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );

@@ -1026,7 +1026,7 @@ s32 Btl_ArmShot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             } else {
                 D_800D2884 = flags & 0xFF;
             }
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             if ( act != NULL ) {
                 act( ctx, unit, target, 0 );
             }
@@ -1121,7 +1121,7 @@ s32 Btl_ArmRocket( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             } else {
                 D_800D2884 = flags & 0xFF;
             }
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             if ( act != NULL ) {
                 act( ctx, unit, target, 0 );
             }
@@ -1204,7 +1204,7 @@ s32 Btl_ArmTwinOrbs( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( act2 != NULL ) {
             D_8012D860[0] = 1;
             unit->step++;
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             Btl_CamCloseIn( ctx, unit, 0x40 );
             if ( flags & 0x200 ) {
                 group = &ctx->groups.group[unit->cmd->targetGroup];
@@ -1252,7 +1252,7 @@ s32 Btl_ArmBazooka( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         unit->step++;
         Btl_PlayAnim( ctx, unit->objId, 12, 4 );
         Btl_CamCloseIn( ctx, unit, 0x40 );
-        Snd_Play( 0x180000 );
+        Snd_Play( SND_XA | SND_HOLD );
         break;
     case 1:
         if ( obj->anim.frame == D_800D288C[0] ) {
@@ -1315,7 +1315,7 @@ s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             unit->move.ease = 0xE0;
             Btl_CamCloseIn( ctx, unit, 0x40 );
             func_8017CE20( ctx, unit );
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
         }
         break;
     case 2:
@@ -1431,7 +1431,7 @@ s32 Btl_FastDrawPsychoCrack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
         if ( obj->anim.frame == D_800C970C[1] ) {
             unit->step++;
             Btl_ShotUnitAndTargetNext( ctx, unit, target );
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             Btl_PlayAnim( ctx, unit->objId, -1, 1 );
             func_8017CC44( ctx, target );
         }
@@ -1496,7 +1496,7 @@ s32 Btl_FastDrawMeteorDive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 f
             unit->step++;
             Btl_CamCloseIn( ctx, unit, 0x40 );
             func_8017CFC8( ctx, unit );
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
         }
         break;
     case 1:
@@ -1589,7 +1589,7 @@ s32 Btl_FastDrawHealBlade( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
         if ( obj->anim.flags & 0x1 ) {
             unit->step++;
             func_8017D214( ctx, unit, target );
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
         }
         break;
     case 2:
@@ -1665,7 +1665,7 @@ s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
         } else {
             act( ctx, unit, target, 0 );
         }
-        Snd_Play( 0x180000 );
+        Snd_Play( SND_XA | SND_HOLD );
         break;
     case 4:
         if ( btlEffectsLeft <= 0 ) {
@@ -1793,7 +1793,7 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
                 unit->step++;
             } else {
                 act2( ctx, unit, target, 0 );
-                Snd_Play( 0x180000 );
+                Snd_Play( SND_XA | SND_HOLD );
             }
             D_800D2CC4 = 0;
         }
@@ -1849,7 +1849,7 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
                 act( ctx, unit, target, 0 );
             }
             if ( act2 == NULL ) {
-                Snd_Play( 0x180000 );
+                Snd_Play( SND_XA | SND_HOLD );
             }
             if ( flags & 0x80 ) {
                 Btl_ShotUnitAndTargetNext( ctx, unit, target );
@@ -2122,30 +2122,36 @@ s32 Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
 
 /*
 ================
-func_8008C35C
+Btl_StartAwaken
+
+Starts the wake-up of the party under BST_AWAKEN after a hit that put a member to sleep (invented
+name, R7): sound 16, the camera wide on the centre and Btl_StartAwakenEffect
 ================
 */
-void func_8008C35C( btlCtx_t *ctx )
+void Btl_StartAwaken( btlCtx_t *ctx )
 {
     battleMenuRing.sound = 16;
     Btl_CueSkillSound();
-    Snd_Play( 0x180000 );
+    Snd_Play( SND_XA | SND_HOLD );
     Btl_CamWideCentre( ctx );
     Btl_StartAwakenEffect( ctx, NULL, NULL );
 }
 
 /*
 ================
-func_8008C3B0
+Btl_WakeParty
+
+Wakes up every member of the party (Btl_WakeUp), once Btl_StartAwaken's effect is done (invented
+name, R7)
 ================
 */
-void func_8008C3B0( btlCtx_t *ctx )
+void Btl_WakeParty( btlCtx_t *ctx )
 {
     s32 i;
 
     for ( i = 0; i < ctx->groups.group[GROUP_PARTY].count; i++ ) {
         Btl_WakeUp( ctx,
-                       &ctx->groups.group[GROUP_PARTY].unit[ctx->groups.group[GROUP_PARTY].ids[i]] );
+                    &ctx->groups.group[GROUP_PARTY].unit[ctx->groups.group[GROUP_PARTY].ids[i]] );
     }
 }
 
@@ -2160,7 +2166,7 @@ slot: on every unit of the groups) notes UST_BANISH in D_800D2ADC, lists in btlR
 target under UST_REFLECT (Btl_StartReflectEffect, once per unit) and runs act and Btl_TryAbsorbMagic on
 the live ones; step 1, after the frame counter, runs actAll on each unreflected live target that
 has the state flags (for UST_BANISH only without it before; UST_SLEEP counts the party's in
-D_800D2AD8) and act2 on the others; step 2 ends early through func_8008C35C when D_800D2AD8
+D_800D2AD8) and act2 on the others; step 2 ends early through Btl_StartAwaken when D_800D2AD8
 counted any and the battle has BST_AWAKEN; step 3 bounces the reflected ones (Btl_TryReflect);
 returns 1 when done
 ================
@@ -2302,7 +2308,7 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             unit->step++;
             if ( D_800D2AD8 != 0 && Btl_TestBit( ctx->states.bits, BST_AWAKEN ) ) {
                 unit->step++;
-                func_8008C35C( ctx );
+                Btl_StartAwaken( ctx );
             }
         }
         break;
@@ -2340,7 +2346,7 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
     case 4:
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
-            func_8008C3B0( ctx );
+            Btl_WakeParty( ctx );
             ret = 1;
         }
         break;
@@ -3258,7 +3264,7 @@ s32 Btl_RunSpellCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( spellCmds[unit->cmd->action] != NULL ) {
         if ( unit->step == 0 ) {
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
         }
         return spellCmds[unit->cmd->action]( ctx, unit, obj );
     }

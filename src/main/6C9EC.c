@@ -2398,13 +2398,14 @@ s32 Btl_GetMonsterCmdMoveKind( btlUnit_t *unit )
 
 /*
 ================
-func_80081BA0
+Btl_GetMonsterHitIndex
 
-0 when Btl_GetMonsterAnim gives 3..5; else by the move kind of Btl_GetMonsterMoveKind: 1 for 0,
-2 for 1 or 2, 0 for 3 (an index into Btl_GetMonsterAnimFrames' list, 7D52C)
+Which entry of Btl_GetMonsterAnimFrames' list is the frame the monster's hit lands at (invented
+name, R7; 7D52C's Btl_RunEnemySkill acts at the same ones): 0 for animations 3..5; else by
+Btl_GetMonsterMoveKind 1 for 0, 2 for 1 or 2, 0 for 3
 ================
 */
-s32 func_80081BA0( btlUnit_t *unit )
+s32 Btl_GetMonsterHitIndex( btlUnit_t *unit )
 {
     switch ( Btl_GetMonsterAnim( unit ) ) {
     case 3:

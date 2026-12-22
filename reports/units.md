@@ -291,7 +291,7 @@ help lines of "Defense" and "Survival" read swapped against what the two plans d
 | hits taken | 80080BD4-80081074 | `Btl_StartTakeHit`, `Btl_StartTakeHits` (`HITF_*`) and its six wrappers (`Btl_HitTargets`, `Btl_SpellHitTargets`, `Btl_FlinchTargets`, ...), `Btl_TakeDamage` | .sbss 800D2A90-800D2A9C (`nextHitByGroup`, `nextHitBySlot`) |
 | every unit | 80081074-80081634 | `Btl_ForEachUnit` (`UNITS_*`) | rodata (two jump tables) |
 | counters and spell costs | 80081634-800818B8 | `Btl_TryCounter`, `Btl_PaySpell` | .data 800C9544 (`counterLuckChances`) |
-| the monsters' animations | 800818B8-80081C1C | `Btl_GetMonsterAnim`, `Btl_GetMonsterAnimFrames`, `Btl_GetMonsterMoveKind`, `Btl_GetMonsterCmdMoveKind`, `func_80081BA0` (an index into the frame list) | rodata (the `lists` initializer, a jump table) |
+| the monsters' animations | 800818B8-80081C1C | `Btl_GetMonsterAnim`, `Btl_GetMonsterAnimFrames`, `Btl_GetMonsterMoveKind`, `Btl_GetMonsterCmdMoveKind`, `Btl_GetMonsterHitIndex` (an index into the frame list) | rodata (the `lists` initializer, a jump table) |
 | spells | 80081C1C-80081ED4 | `Btl_TryReflect`, `Btl_GetSpellAmount`, `Btl_TryAbsorbMagic` | - |
 
 The unit's `.data` follows its text group by group (the message kinds, then the stats' tables, the
@@ -501,6 +501,19 @@ interleaved (`Btl_StartWipe` sits between the encounter's first two functions), 
 Suggested files: `menu_main.c` (472B0), `menu_party.c` (48D0C), `menu_item.c` and `menu_skill.c`
 (4A38C), `menu_equip.c` (4C9D8), `menu_status.c`, `menu_autobattle.c` and `menu_options.c` (4E220),
 `menu_tools.c` (515FC), `fld_encounter.c` (546B4).
+
+**`7D52C`: the commands of the monsters' skills and of the healing items (lane 126, 2026-12-22; no
+boundary moved).** Two banners in the `.c` file and its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 7D52C | the monsters' skills | 8008E14C-8008EF38 | `Btl_RunEnemySkill` (the driver: by how the monster moves), its commands `Btl_EnemySkillCmdByKind` and `Btl_EnemySkillCmdNoEffect`, `Btl_RunEnemySkillCmd` (74684's `Btl_MonsterRunSkill` calls it); `func_8008E1CC` has no caller | .data `enemySkillKinds` (33 kinds: the first byte of an `enemySkillNames` entry), `enemySkillCmds` (by enemy skill id, sharing `spellCmds`' handlers) |
+| 7D52C | the items' commands | 8008EF38-8008F9EC | `Btl_ItemCmdHealBerry` .. `Btl_ItemCmdFullRevive`, `Btl_ItemCmdCure`, `Btl_ItemCmdNectar`, `Btl_ItemCmdSheriffWhop` (run by `Btl_RunItemCmd`) | `itemCmds` (7EDCC's .data) |
+
+All the unit's own data belongs to the first group; the second is one run with 7EDCC's first five
+functions (see below), so `7D52C | 7EDCC` may lie at 8008EF38 (section 3 lets 7EDCC start there).
+
+Suggested files: `btl_enemyskill.c`; the items' commands with 7EDCC's (`btl_itemcmd.c`).
 
 **`7EDCC`: the battle menu (lane 124, 2026-12-22; no boundary moved).** Banners in the `.c` file and
 its header:

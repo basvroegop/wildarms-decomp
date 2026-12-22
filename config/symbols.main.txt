@@ -1923,6 +1923,9 @@ frameTimer = 0x801322B8;
 // 11D28: the draw and display environments, the draw areas
 frameEnvs = 0x80104D20;
 drawAreas = 0x80120230;
+// 7D52C (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they start with
+enemySkillKinds = 0x800C9A64;
+enemySkillCmds = 0x800C9C74;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3536,6 +3539,24 @@ Gfx_SetClearColour = 0x80022948; // type:func
 Gfx_InitScreen = 0x8002298C; // type:func
 Gfx_UpdateDrawArea = 0x80022E0C; // type:func
 Gfx_PutEnvs = 0x80022EE0; // type:func
+// 7D52C (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they start with
+Btl_GetMonsterHitIndex = 0x80081BA0; // type:func
+Btl_StartAwaken = 0x8008C35C; // type:func
+Btl_WakeParty = 0x8008C3B0; // type:func
+Btl_IsMonsterAtHitFrame = 0x8008E14C; // type:func
+Btl_RunEnemySkill = 0x8008E25C; // type:func
+Btl_EnemySkillCmdByKind = 0x8008EE10; // type:func
+Btl_EnemySkillCmdNoEffect = 0x8008EE90; // type:func
+Btl_RunEnemySkillCmd = 0x8008EEBC; // type:func
+Btl_ItemCmdHealBerry = 0x8008EF38; // type:func
+Btl_ItemCmdPotionBerry = 0x8008F070; // type:func
+Btl_ItemCmdMegaBerry = 0x8008F1A8; // type:func
+Btl_ItemCmdMagicCarrot = 0x8008F2E0; // type:func
+Btl_ItemCmdReviveFruit = 0x8008F418; // type:func
+Btl_ItemCmdFullRevive = 0x8008F550; // type:func
+Btl_ItemCmdCure = 0x8008F688; // type:func
+Btl_ItemCmdNectar = 0x8008F7D4; // type:func
+Btl_ItemCmdSheriffWhop = 0x8008F924; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

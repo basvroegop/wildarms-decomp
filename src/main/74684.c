@@ -167,7 +167,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( unit->def->unk_2C[0][6] >= 0x39 && unit->def->unk_2C[0][6] < 0x44 ) {
                 Snd_Play( unit->def->unk_2C[0][6] );
             }
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             break;
         case 1:
             if ( !Btl_IsAnimAt( obj, frames[0] ) ) {
@@ -222,7 +222,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( unit->def->unk_2C[0][6] >= 0x39 && unit->def->unk_2C[0][6] < 0x44 ) {
                 Snd_Play( unit->def->unk_2C[0][6] );
             }
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             break;
         case 1:
             if ( !Btl_IsAnimAt( obj, frames[0] ) ) {
@@ -292,7 +292,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( unit->def->unk_2C[0][6] >= 0x39 && unit->def->unk_2C[0][6] < 0x44 ) {
                 Snd_Play( unit->def->unk_2C[0][6] );
             }
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             break;
         case 1:
         case 2:
@@ -800,7 +800,7 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 unit->step = 1;
                 Btl_CamFixedOnUnit( ctx, unit );
                 Snd_PlayMusic( 0x20000 );
-                Snd_Play( 0x180000 );
+                Snd_Play( SND_XA | SND_HOLD );
             }
             break;
         }
@@ -963,7 +963,7 @@ Btl_MonsterStartSkill
 
 UNITH_SKILL for a monster: the skill's name (BTL_MSG_ENEMY_SKILL) and the menu record's sound
 from its enemy-skill entry (invented name, R7). A spell (CMD_ENEMY_SPELL): animation 3,
-func_80071740 kind 2, at the hit frame (func_8008E14C) func_800A2C08 for an absorbable spell
+func_80071740 kind 2, at the hit frame (Btl_IsMonsterAtHitFrame) func_800A2C08 for an absorbable spell
 (spellDef_t.absorbable) or func_800A2BBC, then once the effects and the animation are done
 Btl_PaySpell. A skill: the name at the target, func_80071740 kind 3 until btlMsgBox clears.
 Both go to UNITH_RUN_SKILL
@@ -987,7 +987,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         case 1:
             func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
-            if ( func_8008E14C( obj, unit ) ) {
+            if ( Btl_IsMonsterAtHitFrame( obj, unit ) ) {
                 unit->step++;
                 if ( spellDefs[unit->cmd->action].absorbable ) {
                     func_800A2C08( ctx, unit );
@@ -1035,7 +1035,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterRunSkill
 
-UNITH_RUN_SKILL for a monster: runs the skill's effect (func_8008EEBC) (invented name, R7).
+UNITH_RUN_SKILL for a monster: runs the skill's effect (Btl_RunEnemySkillCmd) (invented name, R7).
 Done (1): the view and pose back, UNITH_IDLE; 2: UNITH_RETURN
 ================
 */
@@ -1046,7 +1046,7 @@ s32 Btl_MonsterRunSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     btlEffectEntry_t        entries[17];           // R36: declared, unused
     s32                     done;
 
-    done = func_8008EEBC( ctx, unit, obj );
+    done = Btl_RunEnemySkillCmd( ctx, unit, obj );
     if ( done ) {               // retail tests 0 before the switch (US and EU)
         switch ( done ) {
         case 1:

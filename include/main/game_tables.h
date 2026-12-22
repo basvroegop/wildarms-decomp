@@ -405,7 +405,7 @@ extern char             *btlMessages[];     // by message id: "Preemptive Strike
 extern char             (*D_80019E00[])[8]; // [0]: names of 8 bytes each, copied whole
 extern char             *monsterNames[256]; // the enemies' names ("Gagison", "Flurity", ..),
                                             // by a battle group's unk_8 (6C9EC, 7EDCC)
-extern u8               *enemySkillNames[214]; // by skill id: a kind byte (indexes D_800C9A64,
+extern u8               *enemySkillNames[214]; // by skill id: a kind byte (indexes enemySkillKinds,
                                             // 7D52C), then the name ("Brutal Attack!", ..)
 extern UnkEntry_8001C8D8 *D_8001C8D8[214];  // by skill id; func_80071740 takes [0] when its
                                             // own list is empty

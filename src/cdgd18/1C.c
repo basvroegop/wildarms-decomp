@@ -10,7 +10,7 @@
 ================
 func_8017C01C
 
-The guardian's command handler (a D_800C9C74 handler), as cdgd05's: step 0 loads model 0xB at
+The guardian's command handler (a guardianCmds handler), as cdgd05's: step 0 loads model 0xB at
 scale 0 and plays its first animation of D_8017D8EC, step 1 grows it to 0xC00 and fades the
 colour back over 0x20 frames, steps 2-4 play the animations of the table one after the other
 (at step 2 the effect cues, by D_8017D93C, and the model turning to face back; at step 3 of the

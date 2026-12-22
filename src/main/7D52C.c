@@ -1,21 +1,27 @@
-// 7D52C.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 7D52C.c -- the battle commands of the monsters' skills, and of the items "Heal Berry" to "Sheriff
+// Whop" (invented names, R7; reports/units.md section 5)
 
 #include "common.h"
 #include "main/main.h"
 
 s16 partySize;                      /* .sbss common: this unit reaches it through $gp */
 
+/* ===== The monsters' skills ===== */
+
 /*
 ================
-func_8008E14C
+Btl_IsMonsterAtHitFrame
+
+Whether the monster's animation is at its hit frame (Btl_GetMonsterHitIndex in the list of
+Btl_GetMonsterAnimFrames) or done (invented name, R7)
 ================
 */
-s32 func_8008E14C( btlObj_t *obj, btlUnit_t *unit )
+s32 Btl_IsMonsterAtHitFrame( btlObj_t *obj, btlUnit_t *unit )
 {
     u8 *table = Btl_GetMonsterAnimFrames( unit );
     s32 ret = 0;
 
-    if ( obj->anim.frame == table[func_80081BA0( unit )] || ( obj->anim.flags & 0x1 ) ) {
+    if ( obj->anim.frame == table[Btl_GetMonsterHitIndex( unit )] || ( obj->anim.flags & 0x1 ) ) {
         ret = 1;
     }
     return ret;
@@ -24,6 +30,8 @@ s32 func_8008E14C( btlObj_t *obj, btlUnit_t *unit )
 /*
 ================
 func_8008E1CC
+
+As Btl_IsMonsterAtHitFrame, and at frame 0 as well. No caller
 ================
 */
 s32 func_8008E1CC( btlObj_t *obj, btlUnit_t *unit )
@@ -31,7 +39,7 @@ s32 func_8008E1CC( btlObj_t *obj, btlUnit_t *unit )
     u8 *table = Btl_GetMonsterAnimFrames( unit );
     s32 ret = 0;
 
-    if ( obj->anim.frame == table[func_80081BA0( unit )] || obj->anim.frame == 0
+    if ( obj->anim.frame == table[Btl_GetMonsterHitIndex( unit )] || obj->anim.frame == 0
          || ( obj->anim.flags & 0x1 ) ) {
         ret = 1;
     }
@@ -40,14 +48,22 @@ s32 func_8008E1CC( btlObj_t *obj, btlUnit_t *unit )
 
 /*
 ================
-func_8008E25C
+Btl_RunEnemySkill
 
-Steps unit->unk_18D through the states of one command, by the kind Btl_GetMonsterCmdMoveKind returns
+The driver of a monster's skill (invented name, R7): steps the unit through its animation
+(Btl_GetMonsterAnim) by how it moves for the command (Btl_GetMonsterCmdMoveKind). 0 moves to the
+target from frame table[0] to table[2] and acts at table[1]; 1 and 2 move from table[0] to
+table[1], the camera looking up (1 from half of the move on, 2 for its last fifth), and act at
+table[2]; 3 stays and acts at the hit frame, on every live unit of the target's group (or
+groups) when the command has no slot. Acting runs act, once its effects are done actAll, then
+slotFn on the target's group and slot and the skill itself (Btl_UseEnemySkill); a NULL one is
+left out. flags are ESKF_*. Under BST_AWAKEN a party hit to sleep wakes up (Btl_StartAwaken,
+Btl_WakeParty). Returns 0 until done, then 2 when the unit has left its place (UNITH_RETURN),
+1 when it has not
 ================
 */
-s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
-                   btlActFn_t act, btlActFn_t actAll, btlSlotFn_t slotFn,
-                   s32 flags )
+s32 Btl_RunEnemySkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
+                       btlActFn_t act, btlActFn_t actAll, btlSlotFn_t slotFn, s32 flags )
 {
     VECTOR pos;
     u8 *table;
@@ -143,7 +159,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 if ( unit->cmd->targetGroup == GROUP_PARTY && Btl_TestBit( ctx->states.bits, BST_AWAKEN )
                      && Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
                     unit->step++;
-                    func_8008C35C( ctx );
+                    Btl_StartAwaken( ctx );
                 }
             }
             break;
@@ -155,7 +171,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 9:
             if ( btlEffectsLeft <= 0 ) {
                 btlEffectsLeft = 0;
-                func_8008C3B0( ctx );
+                Btl_WakeParty( ctx );
                 ret = 2;
             }
             break;
@@ -237,7 +253,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 if ( unit->cmd->targetGroup == GROUP_PARTY && Btl_TestBit( ctx->states.bits, BST_AWAKEN )
                      && Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
                     unit->step++;
-                    func_8008C35C( ctx );
+                    Btl_StartAwaken( ctx );
                 }
             }
             break;
@@ -249,7 +265,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 9:
             if ( btlEffectsLeft <= 0 ) {
                 btlEffectsLeft = 0;
-                func_8008C3B0( ctx );
+                Btl_WakeParty( ctx );
                 ret = 2;
             }
             break;
@@ -265,13 +281,13 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
             break;
         case 1:
-            if ( func_8008E14C( obj, unit ) ) {
+            if ( Btl_IsMonsterAtHitFrame( obj, unit ) ) {
                 unit->step++;
-                if ( flags & 0x1 ) {
+                if ( flags & ESKF_HOLD_ANIM ) {
                     Btl_SetAnimDone( ctx, unit->objId, 1 );
                 }
                 cmd = unit->cmd;
-                if ( cmd->targetSlot < 0 && !( flags & 0x2 ) ) {
+                if ( cmd->targetSlot < 0 && !( flags & ESKF_ACT_ONCE ) ) {
                     start = cmd->targetGroup;
                     end = start + 1;
                     if ( start < 0 ) {
@@ -298,7 +314,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             if ( btlEffectsLeft <= 0 ) {
                 btlEffectsLeft = 0;
                 unit->step++;
-                if ( flags & 0x1 ) {
+                if ( flags & ESKF_HOLD_ANIM ) {
                     Btl_SetAnimDone( ctx, unit->objId, 0 );
                 }
                 cmd = unit->cmd;
@@ -353,7 +369,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                         j = ctx->groups.group[GROUP_PARTY].ids[i];
                         target = &ctx->groups.group[GROUP_PARTY].unit[j];
                         if ( Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
-                            func_8008C35C( ctx );
+                            Btl_StartAwaken( ctx );
                             unit->step++;
                             break;
                         }
@@ -369,7 +385,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 7:
             if ( btlEffectsLeft <= 0 ) {
                 btlEffectsLeft = 0;
-                func_8008C3B0( ctx );
+                Btl_WakeParty( ctx );
                 ret = 1;
             }
             break;
@@ -381,45 +397,63 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
 
 /*
 ================
-func_8008EE10
+Btl_EnemySkillCmdByKind
+
+The command of most skills (enemySkillCmds; invented name, R7): Btl_RunEnemySkill with the
+callbacks of the skill's kind, the first byte of its entry in enemySkillNames
 ================
 */
-s32 func_8008EE10( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_EnemySkillCmdByKind( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    UnkEntry_800C9A64 *entry = &D_800C9A64[*enemySkillNames[unit->cmd->action]];
+    enemySkillKind_t *kind = &enemySkillKinds[*enemySkillNames[unit->cmd->action]];
 
-    return func_8008E25C( ctx, unit, obj, entry->unk_0, entry->unk_4, entry->unk_8, entry->unk_C );
+    return Btl_RunEnemySkill( ctx, unit, obj, kind->act, kind->actAll, kind->slotFn, kind->flags );
 }
 
 /*
 ================
-func_8008EE90
+Btl_EnemySkillCmdNoEffect
+
+The command of the skills without an effect of their own (enemySkillCmds; invented name, R7):
+" is watching.", "Guard!", "'s magic power surges!", "Unbalance Zone!", "Come and get me!",
+"Bustis!" and the "Unregistered." ones
 ================
 */
-s32 func_8008EE90( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_EnemySkillCmdNoEffect( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return func_8008E25C( ctx, unit, obj, NULL, NULL, NULL, 0 );
+    return Btl_RunEnemySkill( ctx, unit, obj, NULL, NULL, NULL, 0 );
 }
 
 /*
 ================
-func_8008EEBC
+Btl_RunEnemySkillCmd
+
+Runs the monster's skill or spell for its UNITH_RUN_SKILL (invented name, R7): the
+enemySkillCmds handler of the command's id. The first step lets the held XA sound go
+(Btl_CueSkillSound)
 ================
 */
-s32 func_8008EEBC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_RunEnemySkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
-        Snd_Play( 0x180000 );
+        Snd_Play( SND_XA | SND_HOLD );
     }
-    return D_800C9C74[unit->cmd->action]( ctx, unit, obj );
+    return enemySkillCmds[unit->cmd->action]( ctx, unit, obj );
 }
+
+/* ===== The items' commands ===== */
 
 /*
 ================
-func_8008EF38
+Btl_ItemCmdHealBerry
+
+The Heal Berry's command (itemCmds; invented name, R7, as the others below: each is named for its
+item in itemNames): starts the battle overlay's effect func_8017C290 on the target member, or on
+the whole party with all (Cecilia's Force "Mystic"), then waits until no effect is left
+(btlEffectsLeft). What the item does is Btl_UseItem's (33EE8)
 ================
 */
-s32 func_8008EF38( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
+s32 Btl_ItemCmdHealBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -447,10 +481,12 @@ s32 func_8008EF38( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 
 /*
 ================
-func_8008F070
+Btl_ItemCmdPotionBerry
+
+The Potion Berry's command (itemCmds): as the Heal Berry's, with effect func_8017C2B4
 ================
 */
-s32 func_8008F070( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
+s32 Btl_ItemCmdPotionBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -478,10 +514,12 @@ s32 func_8008F070( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 
 /*
 ================
-func_8008F1A8
+Btl_ItemCmdMegaBerry
+
+The Mega Berry's command (itemCmds): as the Heal Berry's, with effect func_8017C2D8
 ================
 */
-s32 func_8008F1A8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
+s32 Btl_ItemCmdMegaBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -509,10 +547,12 @@ s32 func_8008F1A8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 
 /*
 ================
-func_8008F2E0
+Btl_ItemCmdMagicCarrot
+
+The Magic Carrot's command (itemCmds): as the Heal Berry's, with effect func_8017C2FC
 ================
 */
-s32 func_8008F2E0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
+s32 Btl_ItemCmdMagicCarrot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -540,10 +580,12 @@ s32 func_8008F2E0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 
 /*
 ================
-func_8008F418
+Btl_ItemCmdReviveFruit
+
+The Revive Fruit's command (itemCmds): as the Heal Berry's, with effect func_8017C474
 ================
 */
-s32 func_8008F418( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
+s32 Btl_ItemCmdReviveFruit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -571,10 +613,12 @@ s32 func_8008F418( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 
 /*
 ================
-func_8008F550
+Btl_ItemCmdFullRevive
+
+The Full Revive's command (itemCmds): as the Heal Berry's, with effect func_8017C494
 ================
 */
-s32 func_8008F550( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
+s32 Btl_ItemCmdFullRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -602,10 +646,13 @@ s32 func_8008F550( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 
 /*
 ================
-func_8008F688
+Btl_ItemCmdCure
+
+The command of the eight items that cure a state, "Antidote" to "Light Shroom" (itemCmds;
+ITEM_ANTIDOTE on): as the Heal Berry's, with effect func_8017C5FC of the item's id
 ================
 */
-s32 func_8008F688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
+s32 Btl_ItemCmdCure( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -635,10 +682,13 @@ s32 func_8008F688( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 
 /*
 ================
-func_8008F7D4
+Btl_ItemCmdNectar
+
+The command of "Nectar" and "Ambrosia" (itemCmds): effect func_8017C628 of the item's id, on
+the whole party when the command has no slot ("Recover status & MAX HP/All.")
 ================
 */
-s32 func_8008F7D4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
+s32 Btl_ItemCmdNectar( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
     s32 i;
@@ -668,10 +718,13 @@ s32 func_8008F7D4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 
 /*
 ================
-func_8008F924
+Btl_ItemCmdSheriffWhop
+
+The Sheriff Whop's command (itemCmds; "Arrest outlaws."): the overlay's func_8017C654 (empty in
+cdef06) on the target, a unit of any group
 ================
 */
-s32 func_8008F924( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
+s32 Btl_ItemCmdSheriffWhop( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 {
     s32 done = 0;
 

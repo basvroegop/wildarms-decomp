@@ -8,7 +8,7 @@
 ================
 func_8017C01C
 
-The guardian's command handler (a D_800C9C74 handler), as cdgd05's: step 0 loads model 0xB at
+The guardian's command handler (a guardianCmds handler), as cdgd05's: step 0 loads model 0xB at
 full size, plays its first animation of D_8017D2BC and starts func_8017C598 at its place, step 1
 waits for frame 70 (camera moves on 30 and 70), step 2 starts on frame 130 the effect of the
 kind (D_8017D30C) on the first unit of the side, steps 2-4 play the animations of the table one

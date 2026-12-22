@@ -157,8 +157,8 @@ void Btl_ClearReflects( void );
 s32  Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                          btlUnitFn_t start, btlActFn_t act, btlActFn_t actAll,
                          btlSlotFn_t slotFn );
-void func_8008C35C( btlCtx_t *ctx );
-void func_8008C3B0( btlCtx_t *ctx );
+void Btl_StartAwaken( btlCtx_t *ctx );
+void Btl_WakeParty( btlCtx_t *ctx );
 s32  Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                         btlUnitFn_t start, btlActFn_t act, btlActFn_t actAll,
                         btlActFn_t act2, s32 flags );
