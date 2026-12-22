@@ -113,17 +113,17 @@ s32 func_800934A8( menuWindow_t *win )
             case 10:
                 if ( id == 2 && ctx->party->unit[2].force == 4 && !( win->flags & 0x1000 ) ) {
                     result = WINR_OPEN | 0x1200 | 3;
-                    func_8007F12C( win, menuState->slot, 1 );
+                    Btl_PickPartyTarget( win, menuState->slot, 1 );
                 } else {
-                    func_8007F12C( win, menuState->slot, 0 );
+                    Btl_PickPartyTarget( win, menuState->slot, 0 );
                 }
                 break;
             case 1:
             case 3:
                 if ( D_800D2F08 == 1 ) {
-                    func_8007F12C( win, menuState->slot, 1 );
+                    Btl_PickPartyTarget( win, menuState->slot, 1 );
                 } else {
-                    func_8007F12C( win, menuState->slot, 0 );
+                    Btl_PickPartyTarget( win, menuState->slot, 0 );
                 }
                 break;
             }
@@ -219,22 +219,22 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
         if ( win->mode == 900 ) {
             if ( win->flags & WINF_SELECT_ALL ) {
                 for ( i = 0; i < partySize; i++ ) {
-                    func_8007E088( ot, panel, partyList.ids[i], 0 );
+                    Btl_DrawTargetCursor( ot, panel, partyList.ids[i], 0 );
                 }
             } else {
-                func_8007E088( ot, panel, partyList.ids[win->cursor[0]], 0 );
+                Btl_DrawTargetCursor( ot, panel, partyList.ids[win->cursor[0]], 0 );
             }
         }
         if ( win->mode == 901 ) {
-            func_8007E088( ot, panel, partyList.ids[win->cursor[0]], 0 );
+            Btl_DrawTargetCursor( ot, panel, partyList.ids[win->cursor[0]], 0 );
         }
         if ( win->mode == 902 ) {
             if ( win->flags & WINF_SELECT_ALL ) {
                 for ( i = 0; i < partySize; i++ ) {
-                    func_8007E088( ot, panel, partyList.ids[i], 0 );
+                    Btl_DrawTargetCursor( ot, panel, partyList.ids[i], 0 );
                 }
             } else {
-                func_8007E088( ot, panel, partyList.ids[win->cursor[1]], 0 );
+                Btl_DrawTargetCursor( ot, panel, partyList.ids[win->cursor[1]], 0 );
             }
         }
         Menu_SetTPage( 0x380, 0x100 );

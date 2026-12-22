@@ -1052,9 +1052,9 @@ s32 Btl_ArmShot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             btlEffectsLeft = 0;
             obj->anim.flags &= ~0x1;
             if ( flags & 0x2000 ) {
-                func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargetsStill( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             } else {
-                func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
             Btl_FireArm( ctx, -1, 1 );
             Btl_UseArmBullet( ctx );
@@ -1152,9 +1152,9 @@ s32 Btl_ArmRocket( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             btlEffectsLeft = 0;
             obj->anim.flags &= ~0x1;
             if ( flags & 0x2000 ) {
-                func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargetsStill( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             } else {
-                func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
             if ( flags & 0x200 ) {
                 group = &ctx->groups.group[unit->cmd->targetGroup];
@@ -1186,7 +1186,7 @@ s32 Btl_ArmRocket( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
 Btl_ArmTwinOrbs
 
 armCmds driver of "Twin Orbs" (invented name, R7): runs act2 once on the target (flag 0x200: on
-every unit of its group), then waits for the frame counter and ends with func_80080F24
+every unit of its group), then waits for the frame counter and ends with Btl_HitTargetsStill
 ================
 */
 s32 Btl_ArmTwinOrbs( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
@@ -1219,7 +1219,7 @@ s32 Btl_ArmTwinOrbs( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     case 1:
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
-            func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+            Btl_HitTargetsStill( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             Btl_FireArm( ctx, -1, D_8012D860[0] );
             Btl_UseArmBullet( ctx );
             Btl_ReturnFieldColor( ctx, 8 );
@@ -1236,7 +1236,7 @@ Btl_ArmBazooka
 
 armCmds driver of "Bazooka" and "Arch Smash" (invented name, R7): starts the unit's animation,
 then at frame D_800D288C[0] of the record runs act2 on the target, then waits for the frame
-counter and ends with func_80080F24 (flag 0x2000) or func_80080F04
+counter and ends with Btl_HitTargetsStill (flag 0x2000) or Btl_HitTargets
 ================
 */
 s32 Btl_ArmBazooka( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
@@ -1265,9 +1265,9 @@ s32 Btl_ArmBazooka( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             btlEffectsLeft = 0;
             unit->step++;
             if ( flags & 0x2000 ) {
-                func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargetsStill( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             } else {
-                func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
             Btl_FireArm( ctx, -1, 1 );
             Btl_UseArmBullet( ctx );
@@ -1288,7 +1288,7 @@ armCmds driver of "Wild Bunch" (invented name, R7): once the battle is ready
 D_800C965C[0] of the record starts the unit's move for the frames up to D_800C965C[1] (half
 again) and the overlay's effect func_8017CE20; at frame [1] the overlay's func_8017CEB0 on the
 target and func_8017CFD0; at frame [2] the move back home; then waits for the move and the frame
-counter, ends with func_80080F24 (flag 0x2000) or func_80080F04, and returns 2 once the record's
+counter, ends with Btl_HitTargetsStill (flag 0x2000) or Btl_HitTargets, and returns 2 once the record's
 animation is done
 ================
 */
@@ -1341,9 +1341,9 @@ s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             btlEffectsLeft = 0;
             unit->step++;
             if ( flags & 0x2000 ) {
-                func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargetsStill( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             } else {
-                func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
             Btl_FireArm( ctx, -1, 1 );
             Btl_UseArmBullet( ctx );
@@ -1445,7 +1445,7 @@ s32 Btl_FastDrawPsychoCrack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
             btlEffectsLeft = 0;
             unit->step++;
             Btl_PlayAnim( ctx, unit->objId, -1, 4 );
-            func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+            Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             Btl_UseFastDraw( ctx );
             func_8017CDE4( ctx, unit, target );
             func_8007BE14( ctx, unit, target );
@@ -1537,7 +1537,7 @@ s32 Btl_FastDrawMeteorDive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 f
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
             unit->step++;
-            func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+            Btl_HitTargetsStill( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             Btl_UseFastDraw( ctx );
             Btl_ShowMastered( ctx, unit );
             obj->anim.flags &= ~0x1;
@@ -1676,13 +1676,13 @@ s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
                 D_800D303C = unit->cmd->targetSlot;
                 unit->cmd->targetGroup = -1;
                 unit->cmd->targetSlot = -1;
-                func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
                 Btl_UseFastDraw( ctx );
             } else if ( flags & 0x200 ) {
                 if ( flags & 0x40 ) {
-                    func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                    Btl_HitTargetsStill( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
                 } else {
-                    func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                    Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
                 }
                 Btl_UseFastDraw( ctx );
                 if ( act3 != NULL ) {
@@ -1694,9 +1694,9 @@ s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
                 }
             } else {
                 if ( flags & 0x40 ) {
-                    func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                    Btl_HitTargetsStill( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
                 } else {
-                    func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                    Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
                 }
                 Btl_UseFastDraw( ctx );
             }
@@ -1741,8 +1741,8 @@ animation 1 (moving to the target with flag 0x80) and act2; marks the record at 
 and waits for the frame counter; then moves the unit over the frames up to the third; at the
 step's frame (with flag 0x10 only while Btl_RollSlashRaveHit lets it, else on to step 5) runs act on the
 target (flag 0x2: on every unit of its group, listing their slots in D_800DCCC8); repeats act
-while Btl_RollSlashRaveHit( ctx, 1 ) allows; runs act3, waits, ends with func_80080F24 (flag 0x40) or
-func_80080F04 (flag 0x4 first clears the command's target into D_800D3050/D_800D303C), and
+while Btl_RollSlashRaveHit( ctx, 1 ) allows; runs act3, waits, ends with Btl_HitTargetsStill (flag 0x40) or
+Btl_HitTargets (flag 0x4 first clears the command's target into D_800D3050/D_800D303C), and
 returns 2 once the record's animation is done
 ================
 */
@@ -1897,14 +1897,14 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
                 unit->cmd->targetGroup = -1;
                 unit->cmd->targetSlot = -1;
                 if ( flags & 0x40 ) {
-                    func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                    Btl_HitTargetsStill( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
                 } else {
-                    func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                    Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
                 }
             } else if ( flags & 0x40 ) {
-                func_80080F24( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargetsStill( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             } else {
-                func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
             Btl_UseFastDraw( ctx );
         }
@@ -2101,14 +2101,14 @@ s32 Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                         // retail)
                         target = &ctx->groups.group[group].unit[slot];
                         if ( btlReflects[n].target != NULL ) {
-                            func_80081C1C( ctx, btlReflects[n].caster, btlReflects[n].target );
+                            Btl_TryReflect( ctx, btlReflects[n].caster, btlReflects[n].target );
                         } else if ( slotFn != NULL ) {
                             slotFn( ctx, group, slot );
                         }
                     }
                 }
             } else if ( btlReflects[0].target != NULL ) {
-                func_80081C1C( ctx, btlReflects[0].caster, btlReflects[0].target );
+                Btl_TryReflect( ctx, btlReflects[0].caster, btlReflects[0].target );
             } else if ( slotFn != NULL ) {
                 slotFn( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
@@ -2144,7 +2144,7 @@ void func_8008C3B0( btlCtx_t *ctx )
     s32 i;
 
     for ( i = 0; i < ctx->groups.group[GROUP_PARTY].count; i++ ) {
-        func_8008086C( ctx,
+        Btl_WakeUp( ctx,
                        &ctx->groups.group[GROUP_PARTY].unit[ctx->groups.group[GROUP_PARTY].ids[i]] );
     }
 }
@@ -2161,7 +2161,7 @@ target under UST_REFLECT (Btl_StartReflectEffect, once per unit) and runs act an
 the live ones; step 1, after the frame counter, runs actAll on each unreflected live target that
 has the state flags (for UST_BANISH only without it before; UST_SLEEP counts the party's in
 D_800D2AD8) and act2 on the others; step 2 ends early through func_8008C35C when D_800D2AD8
-counted any and the battle has BST_AWAKEN; step 3 bounces the reflected ones (func_80081C1C);
+counted any and the battle has BST_AWAKEN; step 3 bounces the reflected ones (Btl_TryReflect);
 returns 1 when done
 ================
 */
@@ -2327,12 +2327,12 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                         slot = ctx->groups.group[group].ids[j];
                         target = &ctx->groups.group[group].unit[slot];
                         if ( btlReflects[n].target != NULL ) {
-                            func_80081C1C( ctx, btlReflects[n].caster, btlReflects[n].target );
+                            Btl_TryReflect( ctx, btlReflects[n].caster, btlReflects[n].target );
                         }
                     }
                 }
             } else if ( btlReflects[0].target != NULL ) {
-                func_80081C1C( ctx, btlReflects[0].caster, btlReflects[0].target );
+                Btl_TryReflect( ctx, btlReflects[0].caster, btlReflects[0].target );
             }
             ret = 1;
         }
@@ -2355,7 +2355,7 @@ Btl_RunDrainSpell
 spellCmds driver of "Life Drain" and "MP Drain" (invented name, R7): runs start and act on the
 command's target (no slot: on every live unit of the groups), listing in btlReflects each target
 under UST_REFLECT (Btl_StartReflectEffect, once per unit); then, after the frame counter, bounces the
-listed ones (func_80081C1C) and runs slotFn on the others
+listed ones (Btl_TryReflect) and runs slotFn on the others
 ================
 */
 s32 Btl_RunDrainSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
@@ -2438,14 +2438,14 @@ s32 Btl_RunDrainSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                         // it is the loop big enough that GCC leaves its addresses in it, as retail)
                         target = &ctx->groups.group[group].unit[slot];
                         if ( btlReflects[n].target != NULL ) {
-                            func_80081C1C( ctx, btlReflects[n].caster, btlReflects[n].target );
+                            Btl_TryReflect( ctx, btlReflects[n].caster, btlReflects[n].target );
                         } else if ( slotFn != NULL ) {
                             slotFn( ctx, group, slot );
                         }
                     }
                 }
             } else if ( btlReflects[0].target != NULL ) {
-                func_80081C1C( ctx, btlReflects[0].caster, btlReflects[0].target );
+                Btl_TryReflect( ctx, btlReflects[0].caster, btlReflects[0].target );
             } else if ( slotFn != NULL ) {
                 slotFn( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
@@ -2706,7 +2706,7 @@ spellCmds handler of "Break", "Hi-Break", "Gaia Crash", "Mega Break": runs Btl_R
 s32 Btl_SpellCmdBreak( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C1F0, func_8017C354,
-                          func_80080EE4 );
+                          Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -2769,7 +2769,7 @@ spellCmds handler of "Freeze", "Hi-Freeze", "Ice Needle", "Blizard": runs Btl_Ru
 s32 Btl_SpellCmdFreeze( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017CC60, func_8017CE90,
-                          func_80080EE4 );
+                          Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -2821,7 +2821,7 @@ spellCmds handler of "Blast", "Hi-Blast": runs Btl_RunAttackSpell (invented name
 */
 s32 Btl_SpellCmdBlast( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C23C, NULL, func_80080EE4 );
+    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C23C, NULL, Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -2835,7 +2835,7 @@ spellCmds handler of "Flame", "Hi-Flame", "Inferno", "Mega Flame": runs Btl_RunA
 s32 Btl_SpellCmdFlame( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C528, func_8017C6E8,
-                          func_80080EE4 );
+                          Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -2871,7 +2871,7 @@ spellCmds handler of "Spark", "Hi-Spark", "Plasma": runs Btl_RunAttackSpell (inv
 */
 s32 Btl_SpellCmdSpark( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017CFE8, NULL, func_80080EE4 );
+    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017CFE8, NULL, Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -2897,7 +2897,7 @@ spellCmds handler of "Vortex", "Hi-Vortex", "Keen Silf", "Twister": runs Btl_Run
 s32 Btl_SpellCmdVortex( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017D398, func_8017D468,
-                          func_80080EE4 );
+                          Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -3005,7 +3005,7 @@ spellCmds handler of spell 0x50 (no name in spellNames): runs Btl_RunAttackSpell
 */
 s32 func_8008DD28( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_800A32A4, NULL, func_80080EE4 );
+    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_800A32A4, NULL, Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -3054,7 +3054,7 @@ spellCmds handler of "Saint", "Glow Blast", "Hi Saint": runs Btl_RunAttackSpell 
 s32 Btl_SpellCmdSaint( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C024, func_8017C168,
-                          func_80080EE4 );
+                          Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -3066,7 +3066,7 @@ spellCmds handler of "Life Drain": runs Btl_RunDrainSpell (invented name, R7)
 */
 s32 Btl_SpellCmdLifeDrain( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunDrainSpell( ctx, unit, obj, func_8007CBD8, func_8017C208, func_80080EE4 );
+    return Btl_RunDrainSpell( ctx, unit, obj, func_8007CBD8, func_8017C208, Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -3091,7 +3091,7 @@ spellCmds handler of "Rainbow", "Hi Rainbow": runs Btl_RunAttackSpell (invented 
 s32 Btl_SpellCmdRainbow( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C000, func_8017C258,
-                          func_80080EE4 );
+                          Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -3104,7 +3104,7 @@ spellCmds handler of "Darkness", "Dark Ray", "Hi Dark": runs Btl_RunAttackSpell 
 s32 Btl_SpellCmdDarkness( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C2D0, func_8017C414,
-                          func_80080EE4 );
+                          Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -3129,7 +3129,7 @@ spellCmds handler of "Lucky Shot", "Best Shot": runs Btl_RunAttackSpell (invente
 s32 Btl_SpellCmdLuckyShot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C5F0, func_8017C7EC,
-                          func_80080EE4 );
+                          Btl_SpellHitTargetsStill );
 }
 
 /*

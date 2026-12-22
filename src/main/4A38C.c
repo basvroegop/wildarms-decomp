@@ -226,7 +226,7 @@ s32 func_8005B55C( s32 index, s32 value )
 
     id = D_8010E6C0[index];
     if ( D_800D2C50 & 0x40000000 ) {
-        if ( func_8007E640( index ) == 0 || func_800950E4( id ) == 0 ) {
+        if ( Btl_GetItemCountLeft( index ) == 0 || func_800950E4( id ) == 0 ) {
             value /= 2;
             return value;
         }
@@ -290,7 +290,7 @@ s32 func_8005B5F8( menuWindow_t *win, u_long *ot )
             if ( D_80104E00[i + win->top] != 0 && i + win->top < 256 ) {
                 panel->bright = func_8005B55C( i + win->top, shade );
                 if ( D_800D2C50 & 0x40000000 ) {
-                    id = func_8007E640( i + win->top );
+                    id = Btl_GetItemCountLeft( i + win->top );
                 } else {
                     id = D_80104E00[i + win->top];
                 }
@@ -844,8 +844,8 @@ s32 func_8005CA40( menuWindow_t *win, s32 index, s32 value )
         }
         ok = 1;
         if ( !( win->flags & 0x8000 ) ) {
-            ok = func_8007E220( id, member );
-            if ( ok != 0 && func_8007E340( index, id, member ) == 0 ) {
+            ok = Btl_IsSkillUsable( id, member );
+            if ( ok != 0 && Btl_CanAffordSkill( index, id, member ) == 0 ) {
                 ok = 0;
             }
         }
@@ -1038,7 +1038,7 @@ void func_8005CBB8( menuWindow_t *win, u_long *ot )
             textSpacing.unk_0 = -8;
             D_8010DFB8.unk_0[0].n = D_80104E00[row];
             if ( list != 0 ) {
-                D_8010DFB8.unk_0[1].n = func_8007E554( list );
+                D_8010DFB8.unk_0[1].n = Btl_GetMpLeft( list );
             } else {
                 D_8010DFB8.unk_0[1].n = Game_GetArmBullets( row );
             }

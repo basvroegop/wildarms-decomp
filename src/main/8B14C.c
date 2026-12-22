@@ -67,7 +67,7 @@ s32 Btl_AutoDefendMember( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 ward, 
         return 0;
     }
     Btl_SetDefendCmd( ctx, member, which );
-    func_8007EF14( ctx, member );
+    Btl_CountDefends( ctx, member );
     return 1;
 }
 
@@ -100,7 +100,7 @@ s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which
         return 0;
     }
     Btl_SetDefendCmd( ctx, member, which );
-    func_8007EF14( ctx, member );
+    Btl_CountDefends( ctx, member );
     return 1;
 }
 

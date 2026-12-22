@@ -275,7 +275,7 @@ void func_80030058( void )
     entry = (u16 *)( (u8 *)res + res[10] );
     D_800D2CAC[0] = bytes[0];
     D_800D2CAC[1] = bytes[1];
-    func_80080B90();
+    Game_InitForces();
     D_800D2D34 = *entry;
     func_8003000C();
     gameState.player = &fldPlayer;

@@ -371,10 +371,10 @@ s32 Btl_StateEncounter( btlCtx_t *ctx )
         ctx->rounds = ( ++ctx->rounds > 99 ) ? 99 : ctx->rounds;
         switch ( ctx->flags & BTLF_SURPRISE_MASK ) {
         case BTLF_FIRST | BTLF_SURPRISE:
-            func_8007D660( BTL_MSG_PREEMPTIVE, 0, 0, 0, 0, 1 );
+            Btl_ShowMessage( BTL_MSG_PREEMPTIVE, 0, 0, 0, 0, 1 );
             break;
         case BTLF_SURPRISE:
-            func_8007D660( BTL_MSG_AMBUSHED, 0, 0, 0, 0, 1 );
+            Btl_ShowMessage( BTL_MSG_AMBUSHED, 0, 0, 0, 0, 1 );
             break;
         case 0:
             Btl_SetState( ctx, BTL_STATE_INPUT );
@@ -396,7 +396,7 @@ s32 Btl_StateEncounter( btlCtx_t *ctx )
 Btl_StateInput
 
 BTL_STATE_INPUT (invented name, R7): step 0 readies the party units (Btl_IdleParty) and the
-battle menu (func_80081074 13); steps 1, 2 wait two frames, then open the menu (BTLF_INPUT),
+battle menu (Btl_ForEachUnit 13); steps 1, 2 wait two frames, then open the menu (BTLF_INPUT),
 unless every unit fights on Auto Battle (D_800D2EDA bits 0 and 1: BTL_STATE_TURN at once). Once
 the menu is done (D_800D2C50 bit 2 clear): the party's choice 2 (party->unk_6) runs away
 (BTL_MSG_RUNS_AWAY; Btl_TryRun says whether it works: BTL_STATE_RUN, or its failed part at
@@ -413,7 +413,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
         // RULE-EXCEPTION: R25, func_800995D8 is defined in 858BC as an empty void (void), but
         // retail passes (ctx, 1): its real prototype is open, so the call has none
         func_800995D8( ctx, 1 );
-        func_80081074( ctx, 13 );
+        Btl_ForEachUnit( ctx, 13 );
     } else if ( ctx->step < 3 ) {
         if ( ++ctx->step == 3 ) {
             if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
@@ -433,11 +433,11 @@ s32 Btl_StateInput( btlCtx_t *ctx )
         leader = ctx->party->unk_6;
         if ( leader == 2 ) {
             if ( Btl_TryRun( ctx ) == leader ) {
-                func_8007D660( BTL_MSG_RUNS_AWAY, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
+                Btl_ShowMessage( BTL_MSG_RUNS_AWAY, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
                 gameState.unk_430++;
                 Btl_SetState( ctx, BTL_STATE_RUN );
             } else {
-                func_8007D660( BTL_MSG_RUNS_AWAY, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
+                Btl_ShowMessage( BTL_MSG_RUNS_AWAY, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
                 ctx->step = 10;
                 ctx->state = BTL_STATE_RUN;
             }
@@ -471,7 +471,7 @@ s32 Btl_StateRunFailed( btlCtx_t *ctx )
         }
         break;
     case 1:
-        if ( func_8002DCCC() == 0 && func_80081074( ctx, 8 ) == 0 ) {
+        if ( func_8002DCCC() == 0 && Btl_ForEachUnit( ctx, 8 ) == 0 ) {
             ctx->step++;
         }
         break;
@@ -488,10 +488,10 @@ s32 Btl_StateRunFailed( btlCtx_t *ctx )
     case 3:
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
-            func_80081074( ctx, 9 );
+            Btl_ForEachUnit( ctx, 9 );
             for ( i = 0; i < partySize; i++ ) {
                 id = partyList.ids[i];
-                func_800808A8( &ctx->party->unit[id], 1 );
+                Btl_GainForce( &ctx->party->unit[id], 1 );
             }
             Btl_SetState( ctx, BTL_STATE_TURN );
         }
@@ -538,7 +538,7 @@ s32 Btl_StateRun( btlCtx_t *ctx )
         break;
     case 1:
     case 11:
-        if ( func_80081074( ctx, 6 ) == 0 ) {
+        if ( Btl_ForEachUnit( ctx, 6 ) == 0 ) {
             ctx->step++;
         }
         break;
@@ -556,8 +556,8 @@ s32 Btl_StateRun( btlCtx_t *ctx )
     case 13:
         if ( func_8002DCCC() == 0 ) {
             Btl_PlaceParty( ctx );
-            func_80081074( ctx, 7 );
-            func_8007D660( BTL_MSG_RUN_FAILED, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
+            Btl_ForEachUnit( ctx, 7 );
+            Btl_ShowMessage( BTL_MSG_RUN_FAILED, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
             Snd_Play( 0x30 );
             Snd_PlayMusic( D_800D2CCC );
             Btl_SetState( ctx, BTL_STATE_RUN_FAILED );
@@ -594,7 +594,7 @@ s32 Btl_StateEnd( btlCtx_t *ctx )
 Btl_StateTurn
 
 BTL_STATE_TURN (invented name, R7): the turn starts: the units' commands are set
-(Btl_ClearStatusPanels, func_8007FBAC), the turn order built (Btl_BuildOrder) and the camera placed;
+(Btl_ClearStatusPanels, Btl_ApplyTurnStates), the turn order built (Btl_BuildOrder) and the camera placed;
 then BTL_STATE_NEXT_UNIT
 ================
 */
@@ -604,10 +604,10 @@ s32 Btl_StateTurn( btlCtx_t *ctx )
         ctx->step++;
         Btl_ClearStatusPanels( 1 );
         if ( ( ctx->flags & BTLF_SURPRISE_MASK ) != BTLF_SURPRISE ) {
-            func_80081074( ctx, 12 );
+            Btl_ForEachUnit( ctx, 12 );
         }
         func_800689A4( ctx, 2 );
-        func_8007FBAC();
+        Btl_ApplyTurnStates();
         Btl_BuildOrder();
         btlRemovals.unk_0 = 0;
         Btl_PlaceCamera( ctx );
@@ -723,7 +723,7 @@ s32 Btl_StateMonsterAct( btlCtx_t *ctx )
 ================
 Btl_StateActed
 
-BTL_STATE_ACTED (invented name, R7): runs the command's handlers (func_80081074 0 and 1) to their
+BTL_STATE_ACTED (invented name, R7): runs the command's handlers (Btl_ForEachUnit 0 and 1) to their
 end and takes the beaten units out (btlRemovals). With no group left the battle is won:
 BTL_STATE_EVENT_END for an event battle, BTL_STATE_VICTORY with experience to share (victory
 music 2), else BTL_STATE_WON_NO_EXP. Else the next unit or the turn's end. With no party unit
@@ -737,19 +737,19 @@ s32 Btl_StateActed( btlCtx_t *ctx )
 
     if ( ctx->step == 0 ) {
         ctx->group = 4;
-        func_80081074( ctx, 0 );
-        if ( func_80081074( ctx, 1 ) == 0 ) {
+        Btl_ForEachUnit( ctx, 0 );
+        if ( Btl_ForEachUnit( ctx, 1 ) == 0 ) {
             for ( i = 0; i < btlRemovals.unk_0; i++ ) {
                 Btl_RemoveUnit( ctx, btlRemovals.unk_4[i], btlRemovals.unk_C[i] );
             }
             btlRemovals.unk_0 = 0;
             ctx->step++;
-            if ( D_800D2874 != 0 ) {
+            if ( secondCmdMember != 0 ) {
                 if ( ctx->groups.count != 0 ) {
                     Btl_SetState( ctx, BTL_STATE_NEXT_UNIT );
-                    func_800808E0( &ctx->groups.group[GROUP_PARTY].unit[D_800D2874 - 1], 3 );
+                    Btl_UpdateGauge( &ctx->groups.group[GROUP_PARTY].unit[secondCmdMember - 1], 3 );
                 }
-                D_800D2874 = 0;
+                secondCmdMember = 0;
             }
         }
     } else {
@@ -788,7 +788,7 @@ s32 Btl_StateActed( btlCtx_t *ctx )
             D_80114CD0.unk_0 = 0;
             Btl_SetState( ctx, BTL_STATE_END );
             D_800D2C50 |= 0x8000;
-            func_8007D660( BTL_MSG_EXHAUSTED, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
+            Btl_ShowMessage( BTL_MSG_EXHAUSTED, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
         }
     }
 }
@@ -923,7 +923,7 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
             if ( Btl_TestBit( state->bits, BST_LUCKY_CARD ) ) {
                 expShare *= 2;
             }
-            func_8007D660( BTL_MSG_EXP, 0, 0, expShare, 0, 3 );
+            Btl_ShowMessage( BTL_MSG_EXP, 0, 0, expShare, 0, 3 );
         } else {
             ctx->step = 8;
         }
@@ -941,7 +941,7 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
         if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id ) && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
             levelsGained = Game_AddExp( id, expShare );
             if ( levelsGained != 0 ) {
-                func_8007D660( BTL_MSG_LEVEL_UP, GROUP_PARTY, id, 0, 0, 3 );
+                Btl_ShowMessage( BTL_MSG_LEVEL_UP, GROUP_PARTY, id, 0, 0, 3 );
                 ctx->step++;
                 break;
             }
@@ -977,7 +977,7 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
             if ( gameState.gella > 9999999 ) {
                 gameState.gella = 9999999;
             }
-            func_8007D660( BTL_MSG_GELLA, 0, 0, ctx->gella + ctx->extraGella, 0, 3 );
+            Btl_ShowMessage( BTL_MSG_GELLA, 0, 0, ctx->gella + ctx->extraGella, 0, 3 );
             ctx->step++;
         } else {
             ctx->step = 10;
@@ -987,7 +987,7 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
         if ( ctx->dropCount != 0 ) {
             i = --ctx->dropCount;
             if ( !Game_ChangeItem( ctx->drops[i], 1 ) ) {
-                func_8007D660( BTL_MSG_ITEM, 0, ctx->drops[i], 0, 0, 3 );
+                Btl_ShowMessage( BTL_MSG_ITEM, 0, ctx->drops[i], 0, 0, 3 );
                 ctx->step++;
             }
         } else {

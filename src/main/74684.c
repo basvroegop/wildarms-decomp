@@ -64,9 +64,9 @@ s32 Btl_MonsterIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 Btl_MonsterAim
 
 UNITH_AIM for a monster (invented name, R7). Step 0 faces the command's target and sets the
-move up (Btl_SetMoveToTarget; for a plain attack, CMD_ENEMY_ATTACK, func_8007F4C0 too); a skill
+move up (Btl_SetMoveToTarget; for a plain attack, CMD_ENEMY_ATTACK, Btl_PickConfusedSpot too); a skill
 or spell starts the camera (func_8007B138). Then a plain attack shortens the move to the target
-(func_800819B4 kind 0), moves in target's distance / 20 frames and goes to UNITH_ATTACK; a skill
+(Btl_GetMonsterMoveKind kind 0), moves in target's distance / 20 frames and goes to UNITH_ATTACK; a skill
 (flag 0x80 of unk_87: once, state bit 45, the same approach) or a spell goes to UNITH_SKILL once
 the camera stops (Btl_IsCameraMoving). Each func_8006FF60 result goes through one local, dist:
 retail divides it in $a2, which only global allocation (a local used in more than one block)
@@ -83,7 +83,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         Btl_SetMoveToTarget( ctx, unit, &move, unit->cmd->targetGroup, unit->cmd->targetSlot );
         if ( unit->cmd->kind == CMD_ENEMY_ATTACK ) {
-            func_8007F4C0( ctx, unit, &move );
+            Btl_PickConfusedSpot( ctx, unit, &move );
         }
         // RULE-EXCEPTION: R25, undeclared (5BA18.h): its result goes to a halfword anyway
         obj->view.rot.vy = Btl_AngleTo( unit->move.pos.vz, unit->move.pos.vx,
@@ -104,7 +104,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     } else {
         switch ( unit->cmd->kind ) {
         case CMD_ENEMY_ATTACK:
-            if ( !func_800819B4( unit ) ) {
+            if ( !Btl_GetMonsterMoveKind( unit ) ) {
                 dist = func_8006FF60( ctx, GROUP_PARTY, unit->cmd->targetSlot, unit->unk_104 );
                 Btl_ShortenMove( &unit->move, dist );
             }
@@ -118,7 +118,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         case CMD_ENEMY_SKILL:
             if ( ( unit->def->unk_87 & 0x80 ) && !Btl_TestBit( unit->stateBits, 45 )
-                 && !func_800819B4( unit ) ) {
+                 && !Btl_GetMonsterMoveKind( unit ) ) {
                 Btl_SetBit( unit, unit->stateBits, 45 );
                 dist = func_8006FF60( ctx, GROUP_PARTY, unit->cmd->targetSlot, unit->unk_104 );
                 Btl_ShortenMove( &unit->move, dist );
@@ -141,7 +141,7 @@ Btl_MonsterAttack
 
 UNITH_ATTACK for a monster, the plain attack (invented name, R7): animation 1 and the sound of
 its attack row (unk_2C[0]), stepping at the row's frames (Btl_IsAnimAt) by the kind
-func_800819B4 returns: kind 0 one hit (func_80080F04) after a move, kinds 1 and 2 up to four
+Btl_GetMonsterMoveKind returns: kind 0 one hit (Btl_HitTargets) after a move, kinds 1 and 2 up to four
 hits after a jump (Btl_CamLookAt), kind 3 up to four hits in place; the hits stop at a frame 99
 or 0xFF. Then UNITH_RETURN once the animation is done. Flag 0x2 plays the attack without hits
 ================
@@ -154,7 +154,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     s32             hit;
 
     frames = unit->def->unk_2C[0];
-    switch ( func_800819B4( unit ) ) {
+    switch ( Btl_GetMonsterMoveKind( unit ) ) {
     case 0:
         switch ( unit->step ) {
         case 0:
@@ -189,7 +189,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( unit->flags & 0x2 ) {
                 break;
             }
-            func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+            Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             Snd_Play( 0x20 );
             Btl_ShakeForUnit( ctx, unit );
             break;
@@ -236,7 +236,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         case 2:
             Btl_StepMove( &unit->move );
-            if ( func_800819B4( unit ) == 1 ) {
+            if ( Btl_GetMonsterMoveKind( unit ) == 1 ) {
                 if ( unit->move.frames / 2 < unit->move.left ) {
                     break;
                 }
@@ -263,9 +263,9 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 break;
             }
             if ( unit->step == 6 ) {
-                func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             } else {
-                func_80080F44( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+                Btl_FlinchTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             }
             Snd_Play( 0x20 );
             Btl_ShakeForUnit( ctx, unit );
@@ -308,7 +308,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( unit->flags & 0x2 ) {
                 break;
             }
-            func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+            Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             Snd_Play( 0x20 );
             break;
         case 5:
@@ -359,7 +359,7 @@ Btl_MonsterTakeHit
 UNITH_TAKE_HIT for a monster, a hit taken (invented name, R7): 712B4's Btl_PartyTakeHit for
 the monsters. Once per hit (flag 0x10) Btl_TryParry, told to parry under UST_HIDE. UST_PRISON
 ends the unit at once (a flash, Btl_SetDown, Btl_StartModelBurst; UNITH_DOWN at step 11).
-Otherwise an unparried hit may wake it from UST_SLEEP (25 in 100, func_8008086C), then
+Otherwise an unparried hit may wake it from UST_SLEEP (25 in 100, Btl_WakeUp), then
 Btl_RollCritical and Btl_CalcDamage: a negative hitAmount heals (UNITH_DAMAGE), else UNITH_REACT;
 a "miss" (hitAmount below 0 on arrival) shows its number and goes to UNITH_DAMAGE. A parried
 hit goes to UNITH_DODGE
@@ -387,7 +387,7 @@ s32 Btl_MonsterTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_StartModelBurst( ctx, unit, 2, 2, 10 );
         } else if ( !( unit->flags & 0x20 ) ) {
             if ( Btl_TestBit( unit->stateBits, UST_SLEEP ) && Btl_Chance( 100, 25 ) ) {
-                func_8008086C( ctx, unit );
+                Btl_WakeUp( ctx, unit );
             }
             unit->flags &= ~0x1;
             if ( unit->hitAmount >= 0 ) {
@@ -399,7 +399,7 @@ s32 Btl_MonsterTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                         unit->hp = unit->maxHp;
                     }
                     Btl_SaveHp( unit );
-                    func_8007DDBC( 5, ctx->group, ctx->slot );
+                    Btl_ShowNum( 5, ctx->group, ctx->slot );
                     unit->step = 0;
                     unit->handler = UNITH_DAMAGE;
                 } else {
@@ -407,7 +407,7 @@ s32 Btl_MonsterTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     unit->handler = UNITH_REACT;
                 }
             } else {
-                func_8007DDBC( 6, ctx->group, ctx->slot );
+                Btl_ShowNum( 6, ctx->group, ctx->slot );
                 unit->hits = 0;
                 unit->step = 0;
                 unit->handler = UNITH_DAMAGE;
@@ -514,7 +514,7 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 } else {
                     // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
                     // (6C9EC.h)
-                    func_8007D660( BTL_MSG_CRITICAL, 0, 0, 0, 0, 0 );
+                    Btl_ShowMessage( BTL_MSG_CRITICAL, 0, 0, 0, 0, 0 );
                 }
             }
         }
@@ -538,7 +538,7 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_800A2E04( ctx, unit );
             if ( D_80104C88.unk_0 == 0 ) {
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-                func_8007D660( BTL_MSG_CRITICAL, 0, 0, 0, 0, 0 );
+                Btl_ShowMessage( BTL_MSG_CRITICAL, 0, 0, 0, 0, 0 );
             }
             unit->step = 10;
         }
@@ -565,8 +565,8 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterDamage
 
-UNITH_DAMAGE for a monster (invented name, R7). Step 0: the damage's number (func_8007DDBC
-kind 4) unless it heals or the unit is down. Step 1 takes it off the HP (func_80080F94): at 0
+UNITH_DAMAGE for a monster (invented name, R7). Step 0: the damage's number (Btl_ShowNum
+kind 4) unless it heals or the unit is down. Step 1 takes it off the HP (Btl_TakeDamage): at 0
 the unit is down (Btl_SetDown) and goes to UNITH_DOWN, to be beaten (a boss, flag 0x8000 of
 unk_88: battleMenuRingSound 0x2A and func_80090540); else back to its pose (asleep: still) and
 UNITH_COUNTER
@@ -578,9 +578,9 @@ s32 Btl_MonsterDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         unit->step++;
         if ( unit->hitAmount >= 0 && !Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
-            func_8007DDBC( 4, ctx->group, ctx->slot );
+            Btl_ShowNum( 4, ctx->group, ctx->slot );
         }
-    } else if ( func_80080F94( ctx, unit, ctx->group, ctx->slot ) ) {
+    } else if ( Btl_TakeDamage( ctx, unit, ctx->group, ctx->slot ) ) {
         Btl_PlayAnim( ctx, unit->objId, -1, 1 );
         Btl_SetDown( ctx, unit );
         unit->step = 0;
@@ -604,7 +604,7 @@ s32 Btl_MonsterDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterCounter
 
-UNITH_COUNTER for a monster (invented name, R7): with flag 0x2 of unk_87 and func_80081634,
+UNITH_COUNTER for a monster (invented name, R7): with flag 0x2 of unk_87 and Btl_TryCounter,
 "Counterattack!" (BTL_MSG_COUNTER), then its counter command (counterCmd) becomes a plain
 attack (Btl_SetMonsterAttack) at the unit that hit it, from UNITH_AIM (flag 0x4). Otherwise
 UNITH_IDLE
@@ -614,10 +614,10 @@ UNITH_IDLE
 s32 Btl_MonsterCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
-        if ( ( unit->def->unk_87 & 0x2 ) && func_80081634( ctx, unit ) ) {
+        if ( ( unit->def->unk_87 & 0x2 ) && Btl_TryCounter( ctx, unit ) ) {
             unit->step++;
             // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
-            func_8007D660( BTL_MSG_COUNTER, 0, 0, 0, 0, 0, 0 );
+            Btl_ShowMessage( BTL_MSG_COUNTER, 0, 0, 0, 0, 0, 0 );
         } else {
             unit->step = 0;
             unit->handler = UNITH_IDLE;
@@ -638,7 +638,7 @@ s32 Btl_MonsterCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 Btl_MonsterDodge
 
 UNITH_DODGE for a monster, a parried hit (invented name, R7). With flag 0x1 of unk_87 the unit
-steps off in 4 frames and comes back with "miss" (hitAmount -1, func_8007DDBC kind 6) when the
+steps off in 4 frames and comes back with "miss" (hitAmount -1, Btl_ShowNum kind 6) when the
 attacker reaches UNITH_RETURN; without it, "miss" at once. Then UNITH_COUNTER
 ================
 */
@@ -658,13 +658,13 @@ s32 Btl_MonsterDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->move.left = 4;
         } else {
             unit->hitAmount = -1;
-            func_8007DDBC( 6, ctx->group, ctx->slot );
+            Btl_ShowNum( 6, ctx->group, ctx->slot );
         }
     } else if ( unit->def->unk_87 & 0x1 ) {
         Btl_StepMove( &unit->move );
         if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == UNITH_RETURN ) {
             unit->hitAmount = -1;
-            func_8007DDBC( 6, ctx->group, ctx->slot );
+            Btl_ShowNum( 6, ctx->group, ctx->slot );
             unit->move.pos = unit->move.from;
             Gfx_TurnView( &obj->view, 0, 0x200, 0 );
             unit->handler = UNITH_COUNTER;
@@ -746,7 +746,7 @@ s32 Btl_StepBeatenRays( btlLine_t *line, s32 n, btlObj_t *obj )
 ================
 Btl_MonsterBeaten
 
-UNITH_DOWN for a monster: beaten (invented name, R7). Step 0, once func_8007DAF4 has no number
+UNITH_DOWN for a monster: beaten (invented name, R7). Step 0, once Btl_CountNums has no number
 left: a boss (flag 0x8000 of unk_88) in group 0 either ends every unit at once (ctx->flags
 0x10; step 13) or dies in rays (func_80079824, music, steps 1-2: the 64 rays of
 Btl_StepBeatenRays, the field and lights darkened, then a fade and its last animation, steps 8-9).
@@ -777,7 +777,7 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     D_800D2AB8++;
     switch ( unit->step ) {
     case 0:
-        if ( func_8007DAF4( ctx ) ) {
+        if ( Btl_CountNums( ctx ) ) {
             break;
         }
         if ( ( unit->def->unk_88 & 0x8000 ) && ctx->group == 0 ) {
@@ -964,7 +964,7 @@ UNITH_SKILL for a monster: the skill's name (BTL_MSG_ENEMY_SKILL) and the menu r
 from its enemy-skill entry (invented name, R7). A spell (CMD_ENEMY_SPELL): animation 3,
 func_80071740 kind 2, at the hit frame (func_8008E14C) func_800A2C08 for an absorbable spell
 (spellDef_t.absorbable) or func_800A2BBC, then once the effects and the animation are done
-func_800817D4. A skill: the name at the target, func_80071740 kind 3 until D_80104C88 clears.
+Btl_PaySpell. A skill: the name at the target, func_80071740 kind 3 until D_80104C88 clears.
 Both go to UNITH_RUN_SKILL
 ================
 */
@@ -979,7 +979,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 0:
             unit->step++;
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( BTL_MSG_ENEMY_SKILL, 0, 0, unit->cmd->action, 0, 0, 0 );
+            Btl_ShowMessage( BTL_MSG_ENEMY_SKILL, 0, 0, unit->cmd->action, 0, 0, 0 );
             Btl_PlayAnim( ctx, unit->objId, 3, 4 );
             battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->unk_6[2];
             func_80071740( (s32)ctx, 2, unit->cmd->action, 0 );
@@ -999,7 +999,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
                 btlEffectsLeft = 0;
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 2 );
-                func_800817D4( ctx, unit );
+                Btl_PaySpell( ctx, unit );
                 unit->step = 0;
                 unit->handler = UNITH_RUN_SKILL;
             } else {
@@ -1012,7 +1012,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 0:
             unit->step++;
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( BTL_MSG_ENEMY_SKILL, unit->group, unit->cmd->targetSlot,
+            Btl_ShowMessage( BTL_MSG_ENEMY_SKILL, unit->group, unit->cmd->targetSlot,
                            unit->cmd->action, 0, 0, 0 );
             battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->unk_6[2];
             func_80071740( (s32)ctx, 3, unit->cmd->action, 0 );
@@ -1079,7 +1079,7 @@ s32 Btl_MonsterRunAway( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 0:
         unit->step++;
         // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
-        func_8007D660( BTL_MSG_RUNS_AWAY, ctx->group, ctx->slot, 0, 0, 0, 0 );
+        Btl_ShowMessage( BTL_MSG_RUNS_AWAY, ctx->group, ctx->slot, 0, 0, 0, 0 );
         ctx->cam.handler[CAM_EYE] = CAMH_HOME;
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
         break;
@@ -1126,7 +1126,7 @@ s32 Btl_MonsterRestless( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         Btl_PlayAnim( ctx, unit->objId, -1, 8 );
         // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
-        func_8007D660( BTL_MSG_RESTLESS, ctx->group, ctx->slot, 0, 0, 0, 0 );
+        Btl_ShowMessage( BTL_MSG_RESTLESS, ctx->group, ctx->slot, 0, 0, 0, 0 );
         ctx->cam.handler[CAM_EYE] = CAMH_HOME;
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
     } else if ( D_80104C88.unk_0 == 0 ) {

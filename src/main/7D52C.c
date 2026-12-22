@@ -12,7 +12,7 @@ func_8008E14C
 */
 s32 func_8008E14C( btlObj_t *obj, btlUnit_t *unit )
 {
-    u8 *table = func_800818DC( unit );
+    u8 *table = Btl_GetMonsterAnimFrames( unit );
     s32 ret = 0;
 
     if ( obj->anim.frame == table[func_80081BA0( unit )] || ( obj->anim.flags & 0x1 ) ) {
@@ -28,7 +28,7 @@ func_8008E1CC
 */
 s32 func_8008E1CC( btlObj_t *obj, btlUnit_t *unit )
 {
-    u8 *table = func_800818DC( unit );
+    u8 *table = Btl_GetMonsterAnimFrames( unit );
     s32 ret = 0;
 
     if ( obj->anim.frame == table[func_80081BA0( unit )] || obj->anim.frame == 0
@@ -42,7 +42,7 @@ s32 func_8008E1CC( btlObj_t *obj, btlUnit_t *unit )
 ================
 func_8008E25C
 
-Steps unit->unk_18D through the states of one command, by the kind func_80081A90 returns
+Steps unit->unk_18D through the states of one command, by the kind Btl_GetMonsterCmdMoveKind returns
 ================
 */
 s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
@@ -62,17 +62,17 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
     s32 j;
     s32 slot;
 
-    table = func_800818DC( unit );
+    table = Btl_GetMonsterAnimFrames( unit );
     ret = 0;
     target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
 
-    switch ( func_80081A90( unit ) ) {
+    switch ( Btl_GetMonsterCmdMoveKind( unit ) ) {
     case 0:
         switch ( unit->step ) {
         case 0:
             if ( !Btl_IsCameraMoving( ctx ) ) {
                 unit->step++;
-                Btl_PlayAnim( ctx, unit->objId, func_800818B8( unit ), 4 );
+                Btl_PlayAnim( ctx, unit->objId, Btl_GetMonsterAnim( unit ), 4 );
             }
             break;
         case 1:
@@ -168,7 +168,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 0:
             if ( !Btl_IsCameraMoving( ctx ) ) {
                 unit->step++;
-                Btl_PlayAnim( ctx, unit->objId, func_800818B8( unit ), 4 );
+                Btl_PlayAnim( ctx, unit->objId, Btl_GetMonsterAnim( unit ), 4 );
             }
             break;
         case 1:
@@ -184,7 +184,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             break;
         case 2:
             Btl_StepMove( &unit->move );
-            if ( func_80081A90( unit ) == 1 ) {
+            if ( Btl_GetMonsterCmdMoveKind( unit ) == 1 ) {
                 busy = unit->move.left > unit->move.frames / 2;
             } else {
                 busy = unit->move.left > unit->move.frames / 5;
@@ -261,7 +261,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 0:
             if ( !Btl_IsCameraMoving( ctx ) ) {
                 unit->step++;
-                Btl_PlayAnim( ctx, unit->objId, func_800818B8( unit ), 4 );
+                Btl_PlayAnim( ctx, unit->objId, Btl_GetMonsterAnim( unit ), 4 );
             }
             break;
         case 1:

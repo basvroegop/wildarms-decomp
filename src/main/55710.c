@@ -516,7 +516,7 @@ void func_80067698( void )
     for ( i = 2; i >= 0; i-- ) {
         gameState.unk_420[i] = i;
     }
-    func_80080B90();
+    Game_InitForces();
     gameState.unk_430 = 0;
     gameState.unk_42C = 0;
     func_8006A590();
@@ -978,7 +978,7 @@ s32 Btl_InitParty( btlCtx_t *ctx )
     group->name = 0;
     group->count = partySize;
     func_80068108();
-    func_8007E934();
+    Btl_CopyPartyList();
     group->unk_77C = 0;
     for ( i = 0; i < 3; i++ ) {
         unit = &group->unit[i];
@@ -990,9 +990,9 @@ s32 Btl_InitParty( btlCtx_t *ctx )
         Btl_LoadHp( unit );
         Btl_LoadMp( unit );
         Btl_ClearStates( unit, 0 );
-        func_8007F5E0( unit, 0 );
-        func_80080284( unit, 0 );
-        func_800808E0( unit, 0 );
+        Btl_SetupStats( unit, 0 );
+        Btl_SetupElements( unit, 0 );
+        Btl_UpdateGauge( unit, 0 );
         Btl_ResetAbilities( unit, 0 );
         unit->unk_104 = 50;
         unit->unk_106 = 50;
@@ -1092,9 +1092,9 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             Btl_LoadHp( unit );
             Btl_LoadMp( unit );
             Btl_ClearStates( unit, 0 );
-            func_8007F5E0( unit, 0 );
-            func_80080284( unit, 0 );
-            func_800808E0( unit, 99 );
+            Btl_SetupStats( unit, 0 );
+            Btl_SetupElements( unit, 0 );
+            Btl_UpdateGauge( unit, 99 );
             Btl_ResetAbilities( unit, 0 );
             unit->unk_109[0] = rec->unk_0.unk_80[2];
             unit->unk_109[1] = rec->unk_0.unk_80[3];
@@ -1287,18 +1287,18 @@ void func_800689A4( btlCtx_t *ctx, s32 what )
         }
     }
     if ( what & 0x2 ) {
-        func_8007FA2C( 1 );
+        Btl_RefreshUnits( 1 );
         Btl_RankPartyBySpeed();
     }
     if ( what & 0x4 ) {
-        func_80081074( ctx, 2 );
-        func_80081074( ctx, 3 );
-        func_80081074( ctx, 10 );
+        Btl_ForEachUnit( ctx, 2 );
+        Btl_ForEachUnit( ctx, 3 );
+        Btl_ForEachUnit( ctx, 10 );
     }
     if ( what & 0x8 ) {
         ctx->orderPos = 0;
-        func_800807C4();
-        func_80081074( ctx, 11 );
+        Btl_StepAllStates();
+        Btl_ForEachUnit( ctx, 11 );
     }
 }
 

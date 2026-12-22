@@ -348,30 +348,30 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
         }
         break;
     case 34:
-        func_8007D660( msg, group, slot, 0, 0, 1 );
+        Btl_ShowMessage( msg, group, slot, 0, 0, 1 );
         unit->step++;
         break;
     case 35:
         if ( D_80104C88.unk_0 == 0 ) {
-            func_8007D660( msg + 1, 0, 0, target->level, 0, 1 );
+            Btl_ShowMessage( msg + 1, 0, 0, target->level, 0, 1 );
             unit->step++;
         }
         break;
     case 36:
         if ( D_80104C88.unk_0 == 0 ) {
-            func_8007D660( msg + 2, 0, 0, target->hp, target->maxHp, 1 );
+            Btl_ShowMessage( msg + 2, 0, 0, target->hp, target->maxHp, 1 );
             unit->step++;
         }
         break;
     case 37:
         if ( D_80104C88.unk_0 == 0 ) {
-            func_8007D660( msg + 3, 0, 0, target->mp, target->maxMp, 1 );
+            Btl_ShowMessage( msg + 3, 0, 0, target->mp, target->maxMp, 1 );
             unit->step++;
         }
         break;
     case 38:
         if ( D_80104C88.unk_0 == 0 ) {
-            func_8007D660( msg + 4, 0, 0, Btl_LowestBit( target->weakElements, 8 ) + 1, 0, 1 );
+            Btl_ShowMessage( msg + 4, 0, 0, Btl_LowestBit( target->weakElements, 8 ) + 1, 0, 1 );
             unit->step++;
         }
         break;
@@ -557,7 +557,7 @@ Command driver (the template of 7762C's Btl_RunAttackSpell for one group): step 
 func_8017D090 on each live target of the command's group (or its one slot) and lists each
 target Btl_TestBit finds with bit 23 in btlReflects (Btl_StartReflectEffect, once per unit). Step 1,
 once btlEffectsLeft is down, runs func_8017D18C on the targets not listed. Step 2, once
-btlEffectsLeft is down again, runs Btl_CastSpell, then func_80081C1C on a listed pair or, for a
+btlEffectsLeft is down again, runs Btl_CastSpell, then Btl_TryReflect on a listed pair or, for a
 target with bit 25, sets its model's scale from its unk_1D2 and unk_104 (half the height with
 bit 32); returns 1 when done
 ================
@@ -640,7 +640,7 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     slot = ctx->groups.group[group].ids[j];
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
                     if ( btlReflects[n].target != NULL ) {
-                        func_80081C1C( ctx, btlReflects[n].caster, btlReflects[n].target );
+                        Btl_TryReflect( ctx, btlReflects[n].caster, btlReflects[n].target );
                     } else if ( Btl_TestBit( target->stateBits, UST_PRISON ) ) {
                         // the full scale in 48ths, less one 48th per 10 of unk_104 (retail
                         // truncates the step to s16 and the count to u16)
@@ -658,7 +658,7 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             } else {
                 target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
                 if ( btlReflects[0].target != NULL ) {
-                    func_80081C1C( ctx, btlReflects[0].caster, btlReflects[0].target );
+                    Btl_TryReflect( ctx, btlReflects[0].caster, btlReflects[0].target );
                 } else if ( Btl_TestBit( target->stateBits, UST_PRISON ) ) {
                     view = &btlObjs[target->objId];
                     view->view.scale.vx = view->view.scale.vy = view->view.scale.vz =

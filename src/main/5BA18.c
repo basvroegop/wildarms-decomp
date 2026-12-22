@@ -654,7 +654,7 @@ void Btl_SetStateTint( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_ResetPartyPose
 
-For the party unit in slot with HP: Btl_PlayAnim with 7, 4 when unk_10D is set, else -1, 1 with
+For the party unit in slot with HP: Btl_PlayAnim with 7, 4 when defends is set, else -1, 1 with
 UST_SLEEP, else 0, 0 (its idle pose); then Btl_ShowCondition. Only the first call takes the id
 read before the test (retail loads it there); the other two read objId again, as
 Btl_IdlePartyUnit does (invented name, R7)
@@ -668,7 +668,7 @@ void Btl_ResetPartyPose( btlCtx_t *ctx, s32 slot )
     unit = &ctx->party->unit[slot];
     if ( unit->hp ) {
         id = unit->objId;
-        if ( unit->unk_10D ) {
+        if ( unit->defends ) {
             Btl_PlayAnim( ctx, id, 7, 4 );
         } else if ( Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
             Btl_PlayAnim( ctx, unit->objId, -1, 1 );
@@ -683,8 +683,8 @@ void Btl_ResetPartyPose( btlCtx_t *ctx, s32 slot )
 ================
 Btl_ReadyParty
 
-The standing party units take their poses and their turn's Force (func_800808A8 8); Rudy's
-FORCE_PROTECTOR takes its gauge (func_800808E0 3) and sets state bit 0x2B (invented name, R7)
+The standing party units take their poses and their turn's Force (Btl_GainForce 8); Rudy's
+FORCE_PROTECTOR takes its gauge (Btl_UpdateGauge 3) and sets state bit 0x2B (invented name, R7)
 ================
 */
 void Btl_ReadyParty( btlCtx_t *ctx )
@@ -698,9 +698,9 @@ void Btl_ReadyParty( btlCtx_t *ctx )
         if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id ) ) {
             Btl_ResetPartyPose( ctx, id );
             unit = &ctx->party->unit[id];
-            func_800808A8( unit, 8 );
+            Btl_GainForce( unit, 8 );
             if ( unit->slot == CHAR_RUDY && unit->force == FORCE_PROTECTOR ) {
-                func_800808E0( unit, 3 );
+                Btl_UpdateGauge( unit, 3 );
                 Btl_SetBit( unit, unit->stateBits, UST_PROTECTOR );
             }
         }
@@ -886,7 +886,7 @@ void Btl_ClearCmd( menuWindow_t *win, s32 group, s32 slot, s32 i )
 ================
 Btl_ClearCmds
 
-A battle menu callback: clears both commands of the unit and its unk_10D (invented name, R7)
+A battle menu callback: clears both commands of the unit and its defends (invented name, R7)
 ================
 */
 void Btl_ClearCmds( menuWindow_t *win, s32 group, s32 slot )
@@ -900,20 +900,20 @@ void Btl_ClearCmds( menuWindow_t *win, s32 group, s32 slot )
     Btl_ClearCmd( win, group, slot, 1 );
     grp = &ctx->groups.group[group];
     unit = &grp->unit[slot];
-    unit->unk_10D = 0;
+    unit->defends = 0;
 }
 
 /*
 ================
 Btl_CancelForce
 
-A battle menu callback: the unit's Force command is taken back (func_800808E0 2; invented name,
+A battle menu callback: the unit's Force command is taken back (Btl_UpdateGauge 2; invented name,
 R7)
 ================
 */
 void Btl_CancelForce( menuWindow_t *win, s32 group, s32 slot )
 {
-    func_800808E0( &btlCtx->groups.group[group].unit[slot], 2 );
+    Btl_UpdateGauge( &btlCtx->groups.group[group].unit[slot], 2 );
 }
 
 /*
@@ -1214,7 +1214,7 @@ Btl_TryRun
 
 Whether the party gets away (invented name, R7): 2 when it does, by a Btl_Chance chance from the
 party's and the groups' mean level, the luck bonus of the party and its units in UST_HIDE
-(always after a "Preemptive Strike!!!", or once func_80081074 counts every unit); 4 when it
+(always after a "Preemptive Strike!!!", or once Btl_ForEachUnit counts every unit); 4 when it
 does not, 6 with BTLF_NO_RUN. The chance is built up in one local: the mean bonus, then the level
 difference and state added to it (a separate sum swaps ctx and the bonus in s2/s3)
 ================
@@ -1237,7 +1237,7 @@ s32 Btl_TryRun( btlCtx_t *ctx )
     }
     n = Btl_CountMonsters();
     if ( ( ctx->flags & BTLF_SURPRISE_MASK ) == ( BTLF_FIRST | BTLF_SURPRISE )
-        || n == func_80081074( ctx, 5 ) ) {
+        || n == Btl_ForEachUnit( ctx, 5 ) ) {
         ok = 1;
     } else {
         state = 0;
@@ -1429,7 +1429,7 @@ void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd )
     unit->handler = UNITH_IDLE;
     switch ( cmd ) {
     case CMD_ATTACK:
-        func_800808A8( unit, 0 );
+        Btl_GainForce( unit, 0 );
     case CMD_SKILL:
         unit->handler = UNITH_START;
         if ( unit->chr == NULL ) {
@@ -1856,7 +1856,7 @@ void Btl_ShowMastered( btlCtx_t *ctx, btlUnit_t *unit )
 {
     if ( unit->cmd->unk_3 != 0 ) {
         // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-        func_8007D660( BTL_MSG_MASTERED, 0, ctx->slot, unit->cmd->action & 0xF, 0, 0, 0 );
+        Btl_ShowMessage( BTL_MSG_MASTERED, 0, ctx->slot, unit->cmd->action & 0xF, 0, 0, 0 );
         unit->cmd->unk_3 = 0;
     }
 }
@@ -2221,7 +2221,7 @@ Whether the party unit at group, slot hits unit critically ("A Critical Hit!!!";
 R7): only a plain attack (CMD_ATTACK) can, by the D_800C8F84 chance of its luck, always under
 UST_HIDE, with ability 21 at low HP (Menu_ValueColour 2), under BST_GELLA_COIN, and for Jack under
 FORCE_SONIC_VISION or with his skill 15 at full HP. Sets or clears unit's flag 0x1 by it (no
-defence then, Btl_CalcDamage), and the striker gets func_800808A8( 8 )
+defence then, Btl_CalcDamage), and the striker gets Btl_GainForce( 8 )
 ================
 */
 s32 Btl_RollCritical( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
@@ -2266,7 +2266,7 @@ s32 Btl_RollCritical( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
         unit->flags &= ~1;
     }
     if ( block ) {
-        func_800808A8( target, 8 );
+        Btl_GainForce( target, 8 );
     }
     return block;
 }
@@ -2282,7 +2282,7 @@ hit), spread by 10 percent and by the D_8001D7EA percentage of the striker's (or
 CMD_ENEMY_ATTACK the unit's) forceLevel, doubled three times in four with ABIL_DOUBLE_ATTACK; a
 skill, Guardian or spell the hitAmount computed before, less unit's resistance for the magic. The
 command's element goes to hitElements; times hits (then cleared), not below 0, times the element
-factor of func_80080284( unit, 7 ) / 16 and at most 9999. Under UST_DOWN its HP; the command ids
+factor of Btl_SetupElements( unit, 7 ) / 16 and at most 9999. Under UST_DOWN its HP; the command ids
 0x33 (CMD_ENEMY_SPELL, and CMD_SKILL for Cecilia) and 0xE, 0x47, 0x48 (CMD_ENEMY_SKILL) give
 hitAmount as it is (retail cross-jumps the three returns)
 
@@ -2388,7 +2388,7 @@ s32 Btl_CalcDamage( btlCtx_t *ctx, btlUnit_t *unit )
     if ( value < 0 ) {
         value = 0;
     }
-    value = value * func_80080284( unit, 7 ) / 16;
+    value = value * Btl_SetupElements( unit, 7 ) / 16;
     if ( value >= 10000 ) {
         value = 9999;
     }
@@ -3640,7 +3640,7 @@ parameter makes GCC keep the dispatch's constant 1 in a saved register instead)
 */
 s32 Btl_StateStart( btlCtx_t *ctx )
 {
-    D_800D2874 = 0;
+    secondCmdMember = 0;
     switch ( ctx->step ) {
     case 0:
         func_80069604( 2, 0 );

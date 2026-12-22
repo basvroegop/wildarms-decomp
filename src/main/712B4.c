@@ -158,7 +158,7 @@ Btl_PartyAim
 
 UNITH_AIM (invented name, R7). Step 0 turns the unit to its target (Btl_SetMoveToTarget into a
 move of its own; a plain attack under UST_CONFUSION, at 75 in 100, goes to another target:
-flag 0x2, func_8007F4C0) and sets its move up; not for CMD_ITEM. Step 1, with a Force command
+flag 0x2, Btl_PickConfusedSpot) and sets its move up; not for CMD_ITEM. Step 1, with a Force command
 paid for (forceCost), plays its start sequence forceStartKind (forceStartKinds, by party slot
 and Force): BTL_MSG_FORCE, func_8007D11C, the sound and the animation; else step 4. Step 2 waits
 for the animation, then runs the sequence on the command's targets: the battle overlay's
@@ -188,7 +188,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( unit->cmd->kind == CMD_ATTACK && Btl_TestBit( unit->stateBits, UST_CONFUSION )
              && Btl_Chance( 100, 75 ) ) {
             unit->flags |= 0x2;
-            func_8007F4C0( ctx, unit, &move );
+            Btl_PickConfusedSpot( ctx, unit, &move );
         }
         // RULE-EXCEPTION: R25, no declaration in scope (5BA18.h): the result is stored as an int
         obj->view.rot.vy = Btl_AngleTo( unit->move.pos.vz, unit->move.pos.vx,
@@ -207,7 +207,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 0 );
                 }
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-                func_8007D660( BTL_MSG_FORCE, 0, ctx->slot, unit->force - 1, 0, 0 );
+                Btl_ShowMessage( BTL_MSG_FORCE, 0, ctx->slot, unit->force - 1, 0, 0 );
                 func_8007D11C( ctx, unit );
                 switch ( abs( forceStartKind ) ) {
                 case 1:
@@ -226,7 +226,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 }
                 next = 2;
             }
-            func_800808E0( unit, 3 );
+            Btl_UpdateGauge( unit, 3 );
         }
         unit->step = next;
         break;
@@ -336,7 +336,7 @@ Btl_PartyAttack
 
 UNITH_ATTACK, the plain attack (invented name, R7): animation 1 (5 and the second rows without
 a weapon, EQUIP_WEAPON) and the frame row of the party slot (attackFrames) and its sound
-(attackSound). The move starts at the row's first frame, the hit (func_80080F04) comes at its
+(attackSound). The move starts at the row's first frame, the hit (Btl_HitTargets) comes at its
 second, the move ends at its third; then UNITH_RETURN once the animation is done
 ================
 */
@@ -392,7 +392,7 @@ s32 Btl_PartyAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( unit->flags & 0x2 ) {
                 break;
             }
-            func_80080F04( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
+            Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             Snd_Play( attackSound );
             func_8007C06C( ctx, unit, target );
         }
@@ -418,7 +418,7 @@ s32 Btl_PartyAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 4:
         if ( obj->anim.flags & 0x1 ) {
             unit->flags &= ~0x2;
-            func_800808A8( unit, 2 );
+            Btl_GainForce( unit, 2 );
             unit->step = 0;
             unit->handler = UNITH_RETURN;
         }
@@ -430,7 +430,7 @@ s32 Btl_PartyAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyReturn
 
-UNITH_RETURN (invented name, R7): func_80080800, then the unit moves back to its home in 4
+UNITH_RETURN (invented name, R7): Btl_EndHide, then the unit moves back to its home in 4
 frames (Btl_StepMove); then its view turned back, Btl_ResetPartyPose and UNITH_IDLE
 ================
 */
@@ -439,7 +439,7 @@ s32 Btl_PartyReturn( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
         unit->step++;
-        func_80080800( unit, obj );
+        Btl_EndHide( unit, obj );
         Btl_PlayAnim( ctx, unit->objId, 0, 4 );
         Btl_SetMoveTo( &unit->move, &unit->home );
         unit->move.from = unit->move.pos;
@@ -500,7 +500,7 @@ s32 Btl_PartyTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     unit->hp = unit->maxHp;
                 }
                 Btl_SaveHp( unit );
-                func_8007DDBC( 5, ctx->group, ctx->slot );
+                Btl_ShowNum( 5, ctx->group, ctx->slot );
                 unit->step = 0;
                 unit->handler = UNITH_DAMAGE;
             } else {
@@ -592,9 +592,9 @@ s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyDamage
 
-UNITH_DAMAGE (invented name, R7). Step 0: the damage's number (func_8007DDBC kind 4) unless it
-heals or the unit is down, and func_800808A8 kind 5 (not for Rudy taking a blow under
-UST_PROTECTOR). Step 1 takes it off the HP (func_80080F94): at 0 UNITH_DOWN, else UNITH_COUNTER
+UNITH_DAMAGE (invented name, R7). Step 0: the damage's number (Btl_ShowNum kind 4) unless it
+heals or the unit is down, and Btl_GainForce kind 5 (not for Rudy taking a blow under
+UST_PROTECTOR). Step 1 takes it off the HP (Btl_TakeDamage): at 0 UNITH_DOWN, else UNITH_COUNTER
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -605,15 +605,15 @@ s32 Btl_PartyDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         unit->step++;
         if ( unit->hitAmount >= 0 && !Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
-            func_8007DDBC( 4, ctx->group, ctx->slot );
+            Btl_ShowNum( 4, ctx->group, ctx->slot );
         }
         group = &ctx->groups.group[unit->hitByGroup];
         if ( ( group->unit + unit->hitBySlot )->cmd->targetSlot == 0
              || unit->slot != CHAR_RUDY || !Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
-            func_800808A8( unit, 5 );
+            Btl_GainForce( unit, 5 );
         }
     } else {
-        if ( func_80080F94( ctx, unit, ctx->group, ctx->slot ) ) {
+        if ( Btl_TakeDamage( ctx, unit, ctx->group, ctx->slot ) ) {
             unit->step = 0;
             unit->handler = UNITH_DOWN;
         } else {
@@ -629,7 +629,7 @@ Btl_PartyCounter
 
 UNITH_COUNTER (invented name, R7). After a monster's plain attack UST_BOMB goes off: it is
 cleared and the counter command (counterCmd) becomes CMD_SKILL 0x50 at the attacker (flag
-0x400), from UNITH_START. Else, when func_80081634 allows, "Counterattack!" (BTL_MSG_COUNTER),
+0x400), from UNITH_START. Else, when Btl_TryCounter allows, "Counterattack!" (BTL_MSG_COUNTER),
 then a plain attack at the attacker from UNITH_AIM (flag 0x4). Else the unit goes back to its
 place and UNITH_IDLE
 ================
@@ -652,10 +652,10 @@ s32 Btl_PartyCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->cmd->targetSlot = unit->hitBySlot;
             unit->step = 0;
             unit->handler = UNITH_START;
-        } else if ( func_80081634( ctx, unit ) ) {
+        } else if ( Btl_TryCounter( ctx, unit ) ) {
             unit->step++;
             // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
-            func_8007D660( BTL_MSG_COUNTER, 0, 0, 0, 0, 0, 0 );
+            Btl_ShowMessage( BTL_MSG_COUNTER, 0, 0, 0, 0, 0, 0 );
         } else {
             Btl_ResetPartyPose( ctx, ctx->slot );
             Btl_SetMovePos( &unit->move, &unit->home );
@@ -680,7 +680,7 @@ Btl_PartyDodge
 UNITH_DODGE, a parried hit (invented name, R7). When the attacker aimed at another member than
 Rudy and Rudy has UST_PROTECTOR: the unit steps back in 4 frames and hands Rudy UNITH_PROTECT for
 the hit; it comes back when Rudy is idle again (or has state 44). Otherwise as 74684's
-Btl_MonsterDodge: off in 4 frames, back with "miss" (hitAmount -1, func_8007DDBC kind 6) when
+Btl_MonsterDodge: off in 4 frames, back with "miss" (hitAmount -1, Btl_ShowNum kind 6) when
 the attacker reaches UNITH_RETURN, then UNITH_COUNTER
 ================
 */
@@ -726,12 +726,12 @@ s32 Btl_PartyDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Gfx_TurnView( &obj->view, 0, 0x200, 0 );
         unit->move.frames = 4;
         unit->move.left = 4;
-        func_800808A8( unit, 7 );
+        Btl_GainForce( unit, 7 );
     } else {
         Btl_StepMove( &unit->move );
         if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == UNITH_RETURN ) {
             unit->hitAmount = -1;
-            func_8007DDBC( 6, ctx->group, ctx->slot );
+            Btl_ShowNum( 6, ctx->group, ctx->slot );
             unit->move.pos = unit->move.from;
             Gfx_TurnView( &obj->view, 0, -0x200, 0 );
             unit->handler = UNITH_COUNTER;
@@ -745,7 +745,7 @@ s32 Btl_PartyDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyDown
 
-UNITH_DOWN, HP 0 (invented name, R7). Step 0, once func_8007DAF4 has no number left: "Life
+UNITH_DOWN, HP 0 (invented name, R7). Step 0, once Btl_CountNums has no number left: "Life
 Guard" (UST_LIFE_GUARD) or an accessory with ABIL_SACRIFICE ("<item> takes the blow!", the
 accessory used up) brings the unit back with three times its STAT_VITALITY; else it falls
 (Btl_SetDown; Rudy under UST_PROTECTOR first back at his place, keeping UST_PROTECTOR and state
@@ -758,7 +758,7 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     switch ( unit->step ) {
     case 0:
-        if ( func_8007DAF4( ctx ) ) {
+        if ( Btl_CountNums( ctx ) ) {
             break;
         }
         if ( Btl_TestBit( unit->stateBits, UST_LIFE_GUARD ) ) {
@@ -767,7 +767,7 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->hitAmount = unit->stats[STAT_VITALITY] * 3;
             unit->hp = ( unit->maxHp < unit->hitAmount ) ? unit->maxHp : unit->hitAmount;
             Btl_SaveHp( unit );
-            func_8007DDBC( 5, ctx->group, ctx->slot );
+            Btl_ShowNum( 5, ctx->group, ctx->slot );
             unit->step++;
         } else if ( Btl_TestBit( unit->abilities, ABIL_SACRIFICE ) ) {
             Btl_ClearBit( unit, unit->abilities, ABIL_SACRIFICE );
@@ -775,9 +775,9 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->hitAmount = unit->stats[STAT_VITALITY] * 3;
             unit->hp = ( unit->maxHp < unit->hitAmount ) ? unit->maxHp : unit->hitAmount;
             Btl_SaveHp( unit );
-            func_8007DDBC( 5, ctx->group, ctx->slot );
+            Btl_ShowNum( 5, ctx->group, ctx->slot );
             // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( BTL_MSG_TAKES_BLOW, 0, unit->chr->equip[EQUIP_ACCESSORY], 0, 0, 0 );
+            Btl_ShowMessage( BTL_MSG_TAKES_BLOW, 0, unit->chr->equip[EQUIP_ACCESSORY], 0, 0, 0 );
             unit->chr->equip[EQUIP_ACCESSORY] = -1;
             unit->step++;
         } else {
@@ -862,7 +862,7 @@ against Jack's MP, "Silenced!" under UST_SILENCE (step 2 ends the command); else
 the target and UNITH_RUN_SKILL. Cecilia: under FORCE_MYSTIC straight on; else the spell's name,
 animation 9 and the cast at frame frames[0] (func_800A2C08 for an absorbable spell, else
 func_800A2BBC), then the cost (SPELL_RANDOMIZER's under UST_RANDOMIZER) against her MP and
-UST_SILENCE as Jack's, func_800817D4 and UNITH_RUN_SKILL
+UST_SILENCE as Jack's, Btl_PaySpell and UNITH_RUN_SKILL
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -890,7 +890,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_80071740( (s32)ctx, 0, unit->cmd->action, 0 );
             func_8007B138( ctx, &unit->move, 3 );
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
+            Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
             D_80104C88.unk_24 = 20;
         } else if ( D_80104C88.unk_0 == 0 ) {
             func_80071740( (s32)ctx, 0, unit->cmd->action, 2 );
@@ -927,14 +927,14 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 kind = gameState.fastDraws[unit->cmd->unk_2].id;
             }
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( BTL_MSG_SKILL, 0, ctx->slot, kind, 0, 0, 0 );
+            Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, kind, 0, 0, 0 );
             D_80104C88.unk_24 = 20;
             gameState.fastDraws[unit->cmd->unk_2].id &= 0xF;
             unit->cmd->action &= 0xF;
             break;
         miss:
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
+            Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
             D_80104C88.unk_24 = 20;
             if ( Btl_TestBit( unit->stateBits, UST_NULLIFY )
                  || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
@@ -971,7 +971,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 }
                 unit->step++;
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-                func_8007D660( msg, 0, 0, 0, 0, 0 );
+                Btl_ShowMessage( msg, 0, 0, 0, 0, 0 );
                 battleMenuRingSound = -1;
             } else {
                 func_80071740( (s32)ctx, 1, unit->cmd->action, 1 );
@@ -997,7 +997,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 unit->handler = UNITH_RUN_SKILL;
             } else {
                 // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list
-                func_8007D660( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
+                Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
                 Btl_PlayAnim( ctx, unit->objId, 9, 4 );
                 func_8007D3D8( ctx, unit );
                 battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
@@ -1025,20 +1025,20 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     if ( gameState.chars[CHAR_CECILIA].mp - cost < 0 ) {
                         unit->step++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
-                        func_8007D660( BTL_MSG_NO_MP, 0, 0, 0, 0, 0 );
+                        Btl_ShowMessage( BTL_MSG_NO_MP, 0, 0, 0, 0, 0 );
                         battleMenuRingSound = -1;
                         break;
                     }
                     if ( Btl_TestBit( unit->stateBits, UST_SILENCE ) ) {
                         unit->step++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
-                        func_8007D660( BTL_MSG_SILENCED, 0, 0, 0, 0, 0 );
+                        Btl_ShowMessage( BTL_MSG_SILENCED, 0, 0, 0, 0, 0 );
                         battleMenuRingSound = -1;
                         break;
                     }
                 }
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 2 );
-                func_800817D4( ctx, unit );
+                Btl_PaySpell( ctx, unit );
                 unit->step = 0;
                 unit->handler = UNITH_RUN_SKILL;
             } else {
@@ -1112,7 +1112,7 @@ s32 Btl_RunSkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->flags &= ~0x400;
             return;
         } else {
-            func_800808A8( unit, 4 );
+            Btl_GainForce( unit, 4 );
         }
         Btl_ResetPartyPose( ctx, unit->slot );
         unit->step = 0;
@@ -1161,7 +1161,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         Btl_PlayAnim( ctx, unit->objId, 8, 4 );
         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-        func_8007D660( ( unit->slot == CHAR_CECILIA && unit->force == FORCE_MYSTIC )
+        Btl_ShowMessage( ( unit->slot == CHAR_CECILIA && unit->force == FORCE_MYSTIC )
                        ? BTL_MSG_POWER_RELEASED : BTL_MSG_ITEM_USED,
                        4, unit->cmd->action, 0, 0, 0 );
         Btl_StartSpiral( ctx, unit, unit->cmd->action );
@@ -1189,7 +1189,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 Btl_PartyRunItem
 
 UNITH_RUN_ITEM (invented name, R7): runs the item's handler (7EDCC's func_8008FCF8); once it is
-done Btl_UseItem, func_800808A8 and func_8007C504, then UNITH_IDLE unless the command is
+done Btl_UseItem, Btl_GainForce and func_8007C504, then UNITH_IDLE unless the command is
 CMD_SKILL
 ================
 */
@@ -1198,7 +1198,7 @@ s32 Btl_PartyRunItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( func_8008FCF8( ctx, unit, obj ) ) {
         Btl_UseItem( ctx, unit );
-        func_800808A8( unit, 3 );
+        Btl_GainForce( unit, 3 );
         func_8007C504( ctx, unit );
         if ( unit->cmd->kind != CMD_SKILL ) {
             Btl_ResetPartyPose( ctx, ctx->slot );
@@ -1216,7 +1216,7 @@ Btl_PartySummon
 
 UNITH_SUMMON, where Btl_StartCmd starts CMD_GUARDIAN (invented name, R7). Step 0: summonPlace
 (the Guardian id mod RUNE_COUNT), Btl_CamSummon, the Guardian's name (BTL_MSG_GUARDIAN) and
-func_800808E0. Step 1, once the camera stops: Btl_SetPartyObjFlags, the Guardian's sound and a
+Btl_UpdateGauge. Step 1, once the camera stops: Btl_SetPartyObjFlags, the Guardian's sound and a
 fade to its colour (Btl_SetFieldColor). Step 2 waits for the screen (func_80069604), step 3
 loads kind 4 (func_80069CE0) and copies the kind-6 file table over the kind-1 one, step 4 loads
 the Guardian's model into btlObjs[11] (guardianModel), and step 5 goes to UNITH_GUARDIAN with
@@ -1237,8 +1237,8 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         summonPlace = (u8)( unit->cmd->action % 21 );
         Btl_CamSummon( ctx );
         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-        func_8007D660( BTL_MSG_GUARDIAN, 0, 0, summonPlace, 0, 0 );
-        func_800808E0( unit, 3 );
+        Btl_ShowMessage( BTL_MSG_GUARDIAN, 0, 0, summonPlace, 0, 0 );
+        Btl_UpdateGauge( unit, 3 );
         break;
     case 1:
         if ( !Btl_IsCameraMoving( ctx ) ) {
@@ -1301,7 +1301,7 @@ UNITH_GUARDIAN, the Guardian's attack (invented name, R7): runs the command thro
 func_8008FDC0 (the battle overlay's handler) each time btlObjs[11] reaches a new frame (or ends
 its animation). Once it is done: Btl_SetObjFlags, the colour back, the party's textures again
 (records 0..2), the camera home and savedBattleView back, a white fade (func_8002DC34) and
-Btl_SummonGuardian (after func_80080F04, except for Guardians 15, 16, 18, 36 and 37), then
+Btl_SummonGuardian (after Btl_HitTargets, except for Guardians 15, 16, 18, 36 and 37), then
 UNITH_IDLE once D_80104C88 is done
 ================
 */
@@ -1378,7 +1378,7 @@ s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             case 37:
                 break;
             default:
-                func_80080F04( ctx, -1, -1 );
+                Btl_HitTargets( ctx, -1, -1 );
                 break;
             }
             Btl_SummonGuardian( ctx );
