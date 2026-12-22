@@ -24,7 +24,6 @@ table. State of 2026-12-22 (lane 141).
 | main | `Btl_UseItem` | `game_item.c` | 220 | 8 (8) | frame | frame only: 0x20 unread bytes of no known type | equal, 753 | all |
 | main | `Fld_DrawLayer` | `fld_layer.c` | 2972 | 17 (16) | 16 | registers: 16 words | equal, 1011 | 743/743, 81/82 |
 | main | `Fld_EffectPGlove` | `fld_effect.c` | 1104 | 0 | 0 | none: byte-exact, but only with a flag that means nothing (R17) | equal, 892 | all |
-| main | `Fld_FindSlope` | `fld_ground.c` | 1324 | 157 (51) | 70 | the distances: `\|d\|` in two arms, retail with a copy | equal, 1500 | 303/303, 84/86 |
 | main | `Fld_MoveLeader` | `fld_player.c` | 2468 | 46 (46) | 43 | registers: pl and x swapped (priorities 0.228 and 0.237) | equal, 1428 | all |
 | main | `Fld_StepViewMotion` | `fld_layer.c` | 424 | 103 (46) | 25 | the base the addresses are formed from; a phantom 8-byte slot | equal, 828 | all |
 | main | `Game_InitNewGame` | `fld_player.c` | 1204 | 267 (170) | 168 | registers and frame: what is spilled (four section pointers); a first draft | equal, 756 | 301/301, 27/28 |
