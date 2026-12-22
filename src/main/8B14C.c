@@ -151,10 +151,12 @@ s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 whic
                 ret = 2;
             }
         }
-        if ( plan != 4 && ret == 0 && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_REVIVE ) ) {
+        if ( plan != 4 && ret == 0
+             && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_REVIVE ) ) {
             ret = 3;
         }
-        if ( plan != 4 && ret == 0 && func_80098F78( ctx, member, which, GROUP_PARTY, id, ITEM_REVIVE_FRUIT ) ) {
+        if ( plan != 4 && ret == 0
+             && func_80098F78( ctx, member, which, GROUP_PARTY, id, ITEM_REVIVE_FRUIT ) ) {
             ret = 1;
         }
     }
@@ -174,7 +176,8 @@ s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 whic
         }
         if ( Btl_TestBit( target->stateBits, UST_DISEASE ) ) {
             ret = func_80099430( ctx, unit, member, id, which, plan, ret );
-            if ( ret == 0 && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_RESTORE ) ) {
+            if ( ret == 0
+                 && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_RESTORE ) ) {
                 ret = 3;
             }
             if ( ret == 0 && func_80098F78( ctx, member, which, GROUP_PARTY, id, ITEM_MEDICINE ) ) {
@@ -184,11 +187,13 @@ s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 whic
             ret = func_8009953C( ctx, unit, member, id, which, plan, ret );
             if ( lowCount >= 2 && func_80098F48( unit, gameState.unk_414[member].unk_0, 1 ) ) {
                 ret = func_800992A8( ctx, target, member, id, which, plan, ret );
-                if ( plan != 4 && ret == 0 && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_HEAL ) ) {
+                if ( plan != 4 && ret == 0
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_HEAL ) ) {
                     ret = 3;
                 }
             } else {
-                if ( plan != 4 && ret == 0 && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_HEAL ) ) {
+                if ( plan != 4 && ret == 0
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_HEAL ) ) {
                     ret = 3;
                 }
                 ret = func_800992A8( ctx, target, member, id, which, plan, ret );
@@ -383,8 +388,9 @@ s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s3
 // Lane 102: EU (cdk) reads the unk_6_2 bits with no `& 0x1F` and tests 2 and 1 on one shifted
 // value: two direct field tests (now in place; US unchanged, EU exact there, the extra spell
 // reference is cse'd, so its priority does not move). EU's remaining differences are all in the
-// search loops (+0x100..+0x198; before, they ran to the end): cdk hoists &spellDefs out of the outer loop here, EU only to the inner loop's
-// preheader (so EU's outer loop differs; a separate count local is worse in US and EU)
+// search loops (+0x100..+0x198; before, they ran to the end): cdk hoists &spellDefs out of the
+// outer loop here, EU only to the inner loop's preheader (so EU's outer loop differs; a separate
+// count local is worse in US and EU)
 /*
 ================
 Btl_CeciliaBalanced
@@ -574,23 +580,31 @@ s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
                     if ( target != NULL && Btl_GetStateValue( target, UST_SHIELD ) > 0 ) {
                         found |= 1;
                     }
-                    if ( !found && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, -1, SPELL_HI_SHIELD ) ) {
+                    if ( !found
+                         && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, -1,
+                                             SPELL_HI_SHIELD ) ) {
                         return 1;
                     }
                 }
                 target = Btl_GetCharUnit( 0 );
-                if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, UST_SHIELD ) <= 0
-                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 0, SPELL_SHIELD ) ) {
+                if ( target != NULL && target->hp != 0
+                     && Btl_GetStateValue( target, UST_SHIELD ) <= 0
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 0,
+                                         SPELL_SHIELD ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 2 );
-                if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, UST_SHIELD ) <= 0
-                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 2, SPELL_SHIELD ) ) {
+                if ( target != NULL && target->hp != 0
+                     && Btl_GetStateValue( target, UST_SHIELD ) <= 0
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 2,
+                                         SPELL_SHIELD ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 1 );
-                if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, UST_SHIELD ) <= 0
-                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 1, SPELL_SHIELD ) ) {
+                if ( target != NULL && target->hp != 0
+                     && Btl_GetStateValue( target, UST_SHIELD ) <= 0
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 1,
+                                         SPELL_SHIELD ) ) {
                     return 1;
                 }
                 break;
@@ -600,13 +614,17 @@ s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
                     break;
                 }
                 target = Btl_GetCharUnit( 0 );
-                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
-                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 0, SPELL_DARK_BLOW ) ) {
+                if ( target != NULL && target->hp != 0
+                     && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 0,
+                                         SPELL_DARK_BLOW ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 1 );
-                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
-                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 1, SPELL_DARK_BLOW ) ) {
+                if ( target != NULL && target->hp != 0
+                     && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 1,
+                                         SPELL_DARK_BLOW ) ) {
                     return 1;
                 }
                 break;
@@ -616,27 +634,34 @@ s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
                     break;
                 }
                 target = Btl_GetCharUnit( 0 );
-                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
-                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 0, SPELL_LIGHT_BLOW ) ) {
+                if ( target != NULL && target->hp != 0
+                     && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 0,
+                                         SPELL_LIGHT_BLOW ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 1 );
-                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
-                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 1, SPELL_LIGHT_BLOW ) ) {
+                if ( target != NULL && target->hp != 0
+                     && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 1,
+                                         SPELL_LIGHT_BLOW ) ) {
                     return 1;
                 }
                 break;
 
             case 3:
-                if ( Btl_PickOpenUnit( ctx, &group, &slot, UST_SLEEP ) && ctx->groups.group[group].count >= 2
+                if ( Btl_PickOpenUnit( ctx, &group, &slot, UST_SLEEP )
+                     && ctx->groups.group[group].count >= 2
                      && Btl_CeciliaCast( ctx, unit, member, which, group, slot, SPELL_SLEEP ) ) {
                     return 1;
                 }
                 break;
 
             case 4:
-                if ( Btl_PickOpenUnit( ctx, &group, &slot, UST_CONFUSION ) && ctx->groups.group[group].count == 1
-                     && Btl_CeciliaCast( ctx, unit, member, which, group, slot, SPELL_CONFUSION ) ) {
+                if ( Btl_PickOpenUnit( ctx, &group, &slot, UST_CONFUSION )
+                     && ctx->groups.group[group].count == 1
+                     && Btl_CeciliaCast( ctx, unit, member, which, group, slot,
+                                         SPELL_CONFUSION ) ) {
                     return 1;
                 }
                 break;
@@ -660,7 +685,8 @@ s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
                          && target->stateValues[UST_HYPER] >= 100 ) {
                         continue;
                     }
-                    if ( Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, j, SPELL_HYPER ) ) {
+                    if ( Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, j,
+                                          SPELL_HYPER ) ) {
                         return 1;
                     }
                 }

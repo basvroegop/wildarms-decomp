@@ -403,10 +403,10 @@ void func_8017CD54( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017CD74
 
-Sets up the n lines from the rays of D_8017FCD4 around obj's screen position: grey to black
-from the inner to the outer end, the outer end shrinking and the ray turning each frame. Returns
-the rays still running. Main's Btl_StepBeatenRays (74684) is this function with its own rays, turning
-16 a frame instead of 32
+Sets up the n lines from the rays of D_8017FCD4 around obj's screen position: grey to black from the
+inner to the outer end, the outer end shrinking and the ray turning each frame. Returns the rays
+still running. Main's Btl_StepBeatenRays (74684) is this function with its own rays, turning 16 a
+frame instead of 32
 ================
 */
 s32 func_8017CD74( btlLine_t *line, s32 n, btlObj_t *obj )

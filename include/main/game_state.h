@@ -741,10 +741,10 @@ typedef struct {
 } unk8010DFB8_t;
 
 // The same block as 13CAC and 74684 saw it, larger (decision R in AGENTS.md): retail reaches
-// D_8010E148 and D_8010E14C from one register holding their address, which GCC 2.7 does only for
-// a member of an object that is not small data, and EU's code (cdk) adds +0x194 to the address of
-// D_8010DFB8 (Btl_MonsterBeaten). Those units define D_8010DFB8_AS_EXT and declare it themselves; the
-// rest sees D_8010E150 (+0x198) as a loose word (Fld_ScrReturn). Placeholder names, R7
+// D_8010E148 and D_8010E14C from one register holding their address, which GCC 2.7 does only for a
+// member of an object that is not small data, and EU's code (cdk) adds +0x194 to the address of
+// D_8010DFB8 (Btl_MonsterBeaten). Those units define D_8010DFB8_AS_EXT and declare it themselves;
+// the rest sees D_8010E150 (+0x198) as a loose word (Fld_ScrReturn). Placeholder names, R7
 typedef struct {
     unk8010DFB8_t   unk_0;
     u8              unk_144[0x4C];

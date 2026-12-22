@@ -1037,8 +1037,8 @@ void func_80068394( void )
 }
 
 // One pointer to the groups (ctx + 0x50) reaches the count, the list, the groups and unk_2594,
-// spilled to the stack, as retail. Btl_RunMonsterHandler's address is loaded in the loop into $a2, a
-// reload register: a pseudo with no register, rematerialised, as for a local set at the top
+// spilled to the stack, as retail. Btl_RunMonsterHandler's address is loaded in the loop into $a2,
+// a reload register: a pseudo with no register, rematerialised, as for a local set at the top
 /*
 ================
 Btl_InitGroups

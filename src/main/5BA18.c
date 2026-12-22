@@ -1418,8 +1418,8 @@ Btl_StartCmd
 
 Starts command kind cmd of unit: its handler (UNITH_START for CMD_ATTACK and CMD_SKILL, UNITH_AIM,
 UNITH_SUMMON, UNITH_RUN_AWAY, UNITH_RESTLESS for the others), no hit pending. Cecilia's
-SPELL_RANDOMIZER draws its spell anew: a row
-of D_800C8F08 by her luck (D_800C8EB4), then an entry of the row (invented name, R7)
+SPELL_RANDOMIZER draws its spell anew: a row of D_800C8F08 by her luck (D_800C8EB4), then an
+entry of the row (invented name, R7)
 ================
 */
 void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd )

@@ -10,8 +10,8 @@
 
 // BUG: this unit was compiled against the loose field battleMenuRingSound (the sound field unk_6 of
 // the battle-menu record battleMenuRing), not the record (decision N in AGENTS.md): only a scalar
-// of its own gives retail's store order in Btl_PartyAim and Btl_MonsterStartSkill (GCC's alias rule, a
-// fixed scalar against a varying struct reference)
+// of its own gives retail's store order in Btl_PartyAim and Btl_MonsterStartSkill (GCC's alias
+// rule, a fixed scalar against a varying struct reference)
 extern s16              battleMenuRingSound; // RULE-EXCEPTION: R2, decision N (see above)
 
 s8  savedBattleView = -1;                  /* -1: none */
@@ -40,7 +40,8 @@ s32 Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
     ret = 0;
     if ( spellDefs[id].absorbable ) {
         unit = &ctx->groups.group[group].unit[slot];
-        if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->abilities, ABIL_ABSORB_MAGIC ) ) {
+        if ( Btl_TestBit( unit->stateBits, UST_SUCTION )
+             || Btl_TestBit( unit->abilities, ABIL_ABSORB_MAGIC ) ) {
             ret = 1;
         }
         return ret;
@@ -184,7 +185,8 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         }
         Btl_SetMoveToTarget( ctx, unit, &move, unit->cmd->targetGroup, unit->cmd->targetSlot );
-        if ( unit->cmd->kind == CMD_ATTACK && Btl_TestBit( unit->stateBits, UST_CONFUSION ) && Btl_Chance( 100, 75 ) ) {
+        if ( unit->cmd->kind == CMD_ATTACK && Btl_TestBit( unit->stateBits, UST_CONFUSION )
+             && Btl_Chance( 100, 75 ) ) {
             unit->flags |= 0x2;
             func_8007F4C0( ctx, unit, &move );
         }
@@ -535,7 +537,8 @@ effects (func_800A2D5C, Btl_StartElementBurst; a critical hit, flag 0x1: func_80
 func_800A2E04). Once the animation is done: UNITH_IDLE with flag 0x8, else UNITH_DAMAGE
 ================
 */
-// R36: falls off the end, as retail (a handler: the s32 of its table's type, as Btl_PartyStartSkill)
+// R36: falls off the end, as retail (a handler: the s32 of its table's type, as
+// Btl_PartyStartSkill)
 s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // EU (cdk) keeps the same 0x40 (make eucheck: source); one move, as Btl_PartyStartSkill's.
@@ -546,7 +549,8 @@ s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         unit->step++;
         target = &ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot];
-        if ( target->cmd->kind == CMD_ENEMY_ATTACK && Btl_TestBit( unit->stateBits, UST_DUMMY_DOLL ) ) {
+        if ( target->cmd->kind == CMD_ENEMY_ATTACK
+             && Btl_TestBit( unit->stateBits, UST_DUMMY_DOLL ) ) {
             unit->stateValues[UST_DUMMY_DOLL] -= Btl_Vary( target->stats[STAT_ATTACK] * 2, 10, 0 );
             if ( unit->stateValues[UST_DUMMY_DOLL] > 0 ) {
                 Btl_StartDummyDollEffect( ctx, target, unit );
@@ -704,7 +708,8 @@ s32 Btl_PartyDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->move.left = 4;
         } else {
             Btl_StepMove( &unit->move );
-            if ( party->unit[0].handler == UNITH_IDLE || Btl_TestBit( party->unit[0].stateBits, 44 ) ) {
+            if ( party->unit[0].handler == UNITH_IDLE
+                 || Btl_TestBit( party->unit[0].stateBits, 44 ) ) {
                 unit->move.pos = unit->move.from;
                 unit->step = 0;
                 unit->handler = UNITH_IDLE;
@@ -931,7 +936,8 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             func_8007D660( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
             D_80104C88.unk_24 = 20;
-            if ( Btl_TestBit( unit->stateBits, UST_NULLIFY ) || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
+            if ( Btl_TestBit( unit->stateBits, UST_NULLIFY )
+                 || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
                 Btl_ClearCmds( 0, unit->group, unit->slot );
             } else {
                 Btl_SetRandomAttack( ctx, unit->cmd );
@@ -954,7 +960,8 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                         Btl_ShortenMove( &unit->move, dist );
                         func_8007D184( ctx, unit, target );
                     } else {
-                        dist = func_8006FF60( ctx, cmd->targetGroup, cmd->targetSlot, unit->unk_104 );
+                        dist = func_8006FF60( ctx, cmd->targetGroup, cmd->targetSlot,
+                                              unit->unk_104 );
                         Btl_ShortenMove( &unit->move, dist );
                         func_8007B138( ctx, &unit->move, dist / 20 );
                     }
@@ -1012,7 +1019,8 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
                 btlEffectsLeft = 0;
                 if ( unit->force != FORCE_MYSTIC || unit->slot != CHAR_CECILIA ) {
-                    id = Btl_TestBit( unit->stateBits, UST_RANDOMIZER ) ? SPELL_RANDOMIZER : unit->cmd->action;
+                    id = Btl_TestBit( unit->stateBits, UST_RANDOMIZER ) ? SPELL_RANDOMIZER
+                                                                         : unit->cmd->action;
                     cost = spellDefs[id].cost;
                     if ( gameState.chars[CHAR_CECILIA].mp - cost < 0 ) {
                         unit->step++;
@@ -1261,7 +1269,8 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         tex->data = (u8 *)func_8006760C( 6, guardianModel.files[0] );
         tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
         tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
-        Btl_SetMeshTexture( tex, guardianModel.tx, guardianModel.ty, guardianModel.cx, guardianModel.cy, 1 );
+        Btl_SetMeshTexture( tex, guardianModel.tx, guardianModel.ty, guardianModel.cx,
+                            guardianModel.cy, 1 );
         rec->normals = func_8006760C( 6, guardianModel.files[1] );
         rec->anim.next = 0;
         rec->anim.loaded = 0xFF;

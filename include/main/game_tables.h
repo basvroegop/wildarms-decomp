@@ -255,9 +255,9 @@ typedef struct {
 
 // The Guardians: 0xA-byte records guardianDefs by rune index (the Guardian rune in the EQUIP_RUNE
 // slot less ITEM_FIRST_RUNE, Btl_GetRuneIndex; used by 858BC, 8B14C, 8CCB8, 712B4;
-// Btl_GetGuardianDef returns one). The element follows the rune: "Earth Rune" ELEM_EARTH,
-// "Water Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder Rune"
-// ELEM_THUNDER. Retail reads every byte from +4 on as its own u8 (Btl_PartySummon, Btl_SummonGuardian,
+// Btl_GetGuardianDef returns one). The element follows the rune: "Earth Rune" ELEM_EARTH, "Water
+// Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder Rune" ELEM_THUNDER.
+// Retail reads every byte from +4 on as its own u8 (Btl_PartySummon, Btl_SummonGuardian,
 // Btl_GuardianSetState). Type and member names invented (R7)
 typedef struct {
     u16 power;                  /* an amount (Btl_GuardianCastleRune, Btl_GuardianLifeRune) */

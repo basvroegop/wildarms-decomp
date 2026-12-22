@@ -635,9 +635,9 @@ s32 Btl_CanPaySpell( btlUnit_t *unit, s32 id )
 ================
 func_80097844
 
-The default command pick: with the chance D_800DD450[0] in 100 a command CMD_RUN_AWAY (with
-the chance D_800DD450[1]) or CMD_RESTLESS; else entry D_800D2D34 when it is set; else a slot of unk_6C by a
-roll weighted with D_800DD430, the unit paying for a spell; an empty slot or slot 7 ends it
+The default command pick: with the chance D_800DD450[0] in 100 a command CMD_RUN_AWAY (with the
+chance D_800DD450[1]) or CMD_RESTLESS; else entry D_800D2D34 when it is set; else a slot of unk_6C
+by a roll weighted with D_800DD430, the unit paying for a spell; an empty slot or slot 7 ends it
 with a command 0xFF
 ================
 */

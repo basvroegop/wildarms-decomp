@@ -10,13 +10,13 @@
 
 // BUG: this unit was compiled against the loose field battleMenuRingSound (the sound field unk_6 of
 // the battle-menu record battleMenuRing), not the record (decision N in AGENTS.md): only a scalar
-// of its own gives retail's store order in Btl_PartyAim and Btl_MonsterStartSkill (GCC's alias rule, a
-// fixed scalar against a varying struct reference)
+// of its own gives retail's store order in Btl_PartyAim and Btl_MonsterStartSkill (GCC's alias
+// rule, a fixed scalar against a varying struct reference)
 extern s16              battleMenuRingSound; // RULE-EXCEPTION: R2, decision N (see above)
-// BUG: this unit was compiled against a larger D_8010DFB8 that holds D_8010E14C at +0x194
-// (decision R): Btl_MonsterBeaten increments it through a register holding its address, which GCC 2.7
-// does only for a member of an object that is not small data (loose: lw/sw on the symbol), and
-// EU's code adds +0x194 to the address of D_8010DFB8
+// BUG: this unit was compiled against a larger D_8010DFB8 that holds D_8010E14C at +0x194 (decision
+// R): Btl_MonsterBeaten increments it through a register holding its address, which GCC 2.7 does
+// only for a member of an object that is not small data (loose: lw/sw on the symbol), and EU's code
+// adds +0x194 to the address of D_8010DFB8
 extern unk8010DFB8Ext_t D_8010DFB8;     // RULE-EXCEPTION: R2, decision R
 
 CVECTOR D_800D287C = { 0x20, 0x00, 0x40, 0x00 };
@@ -110,7 +110,8 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             move = unit->move;
             Btl_AddPos( &move.from, &unit->offset );
-            dist = func_8006FF60( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot, unit->unk_104 );
+            dist = func_8006FF60( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot,
+                                  unit->unk_104 );
             func_8007B138( ctx, &move, dist / 20 );
             unit->step = 0;
             unit->handler = UNITH_ATTACK;
@@ -438,7 +439,8 @@ INCLUDE_ASM("asm/main/nonmatchings/74684", Btl_MonsterReact);
 // pseudo of its block (cc1 -dl), which local-alloc gives $v0 when nothing else is live; retail's
 // $a2 means the value lived where $v0..$a1 were taken, or had a copy preference for $a2 (obj's
 // register, dead on that path)
-// Lane 78: a cmd local for target->unk_128 is flat (2); reading unk_0 into kind before the store: 141
+// Lane 78: a cmd local for target->unk_128 is flat (2); reading unk_0 into kind before the store:
+// 141
 // Lane 102: no template siblings (make twins -t). In cc1 -dl the -1 is reg 118, set and stored in
 // one block (REG_EQUIV to D_800D2AB0), so local-alloc takes $v0; $a2 needs the value global or tied
 /*
@@ -510,7 +512,8 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 if ( gameSettings.battleView == MVS_MOTION ) {
                     unit->step = 1;
                 } else {
-                    // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
+                    // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
+                    // (6C9EC.h)
                     func_8007D660( BTL_MSG_CRITICAL, 0, 0, 0, 0, 0 );
                 }
             }
@@ -668,7 +671,8 @@ s32 Btl_MonsterDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step = 0;
             unit->flags &= ~0x20;
         }
-    } else if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == UNITH_RETURN ) {
+    } else if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler
+                == UNITH_RETURN ) {
         unit->handler = UNITH_COUNTER;
         unit->step = 0;
         unit->flags &= ~0x20;
@@ -1008,7 +1012,8 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 0:
             unit->step++;
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( BTL_MSG_ENEMY_SKILL, unit->group, unit->cmd->targetSlot, unit->cmd->action, 0, 0, 0 );
+            func_8007D660( BTL_MSG_ENEMY_SKILL, unit->group, unit->cmd->targetSlot,
+                           unit->cmd->action, 0, 0, 0 );
             battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->unk_6[2];
             func_80071740( (s32)ctx, 3, unit->cmd->action, 0 );
             break;
