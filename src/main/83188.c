@@ -400,7 +400,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         Menu_DrawSprt( rx + 8, ry + 44, 32, 8, 112, 40, 960, 263 );
         Menu_SetTPage( 896, 256 );
         p = D_800DD370[buf];
-        Btl_UpdateGauge( &ctx->party->unit[id], 5 );
+        Btl_UpdateGauge( &ctx->party->unit[id], GAUGE_LEVEL );
         i = ctx->party->unit[id].gauge;
         level = i - ctx->party->unit[id].forceCost;
         if ( level < 0 ) {

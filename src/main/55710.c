@@ -992,7 +992,7 @@ s32 Btl_InitParty( btlCtx_t *ctx )
         Btl_ClearStates( unit, 0 );
         Btl_SetupStats( unit, 0 );
         Btl_SetupElements( unit, 0 );
-        Btl_UpdateGauge( unit, 0 );
+        Btl_UpdateGauge( unit, GAUGE_LOAD );
         Btl_ResetAbilities( unit, 0 );
         unit->unk_104 = 50;
         unit->unk_106 = 50;
@@ -1094,7 +1094,7 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             Btl_ClearStates( unit, 0 );
             Btl_SetupStats( unit, 0 );
             Btl_SetupElements( unit, 0 );
-            Btl_UpdateGauge( unit, 99 );
+            Btl_UpdateGauge( unit, GAUGE_RESET );
             Btl_ResetAbilities( unit, 0 );
             unit->unk_109[0] = rec->unk_0.unk_80[2];
             unit->unk_109[1] = rec->unk_0.unk_80[3];
@@ -1291,14 +1291,14 @@ void func_800689A4( btlCtx_t *ctx, s32 what )
         Btl_RankPartyBySpeed();
     }
     if ( what & 0x4 ) {
-        Btl_ForEachUnit( ctx, 2 );
-        Btl_ForEachUnit( ctx, 3 );
-        Btl_ForEachUnit( ctx, 10 );
+        Btl_ForEachUnit( ctx, UNITS_CLEAR_CMDS );
+        Btl_ForEachUnit( ctx, UNITS_CANCEL_FORCE );
+        Btl_ForEachUnit( ctx, UNITS_CLEAR_FLAGS );
     }
     if ( what & 0x8 ) {
         ctx->orderPos = 0;
         Btl_StepAllStates();
-        Btl_ForEachUnit( ctx, 11 );
+        Btl_ForEachUnit( ctx, UNITS_ANIM_FLAG );
     }
 }
 

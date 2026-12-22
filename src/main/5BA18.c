@@ -684,7 +684,7 @@ void Btl_ResetPartyPose( btlCtx_t *ctx, s32 slot )
 Btl_ReadyParty
 
 The standing party units take their poses and their turn's Force (Btl_GainForce 8); Rudy's
-FORCE_PROTECTOR takes its gauge (Btl_UpdateGauge 3) and sets state bit 0x2B (invented name, R7)
+FORCE_PROTECTOR takes its gauge (Btl_UpdateGauge GAUGE_PAY) and sets state bit 0x2B (invented name, R7)
 ================
 */
 void Btl_ReadyParty( btlCtx_t *ctx )
@@ -700,7 +700,7 @@ void Btl_ReadyParty( btlCtx_t *ctx )
             unit = &ctx->party->unit[id];
             Btl_GainForce( unit, 8 );
             if ( unit->slot == CHAR_RUDY && unit->force == FORCE_PROTECTOR ) {
-                Btl_UpdateGauge( unit, 3 );
+                Btl_UpdateGauge( unit, GAUGE_PAY );
                 Btl_SetBit( unit, unit->stateBits, UST_PROTECTOR );
             }
         }
@@ -907,13 +907,13 @@ void Btl_ClearCmds( menuWindow_t *win, s32 group, s32 slot )
 ================
 Btl_CancelForce
 
-A battle menu callback: the unit's Force command is taken back (Btl_UpdateGauge 2; invented name,
+A battle menu callback: the unit's Force command is taken back (Btl_UpdateGauge GAUGE_CLEAR_FORCE; invented name,
 R7)
 ================
 */
 void Btl_CancelForce( menuWindow_t *win, s32 group, s32 slot )
 {
-    Btl_UpdateGauge( &btlCtx->groups.group[group].unit[slot], 2 );
+    Btl_UpdateGauge( &btlCtx->groups.group[group].unit[slot], GAUGE_CLEAR_FORCE );
 }
 
 /*
@@ -1237,7 +1237,7 @@ s32 Btl_TryRun( btlCtx_t *ctx )
     }
     n = Btl_CountMonsters();
     if ( ( ctx->flags & BTLF_SURPRISE_MASK ) == ( BTLF_FIRST | BTLF_SURPRISE )
-        || n == Btl_ForEachUnit( ctx, 5 ) ) {
+        || n == Btl_ForEachUnit( ctx, UNITS_COUNT_HELPLESS ) ) {
         ok = 1;
     } else {
         state = 0;

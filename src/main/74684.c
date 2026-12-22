@@ -399,7 +399,7 @@ s32 Btl_MonsterTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                         unit->hp = unit->maxHp;
                     }
                     Btl_SaveHp( unit );
-                    Btl_ShowNum( 5, ctx->group, ctx->slot );
+                    Btl_ShowNum( BTLNUM_HEAL, ctx->group, ctx->slot );
                     unit->step = 0;
                     unit->handler = UNITH_DAMAGE;
                 } else {
@@ -407,7 +407,7 @@ s32 Btl_MonsterTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     unit->handler = UNITH_REACT;
                 }
             } else {
-                Btl_ShowNum( 6, ctx->group, ctx->slot );
+                Btl_ShowNum( BTLNUM_MISS, ctx->group, ctx->slot );
                 unit->hits = 0;
                 unit->step = 0;
                 unit->handler = UNITH_DAMAGE;
@@ -578,7 +578,7 @@ s32 Btl_MonsterDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         unit->step++;
         if ( unit->hitAmount >= 0 && !Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
-            Btl_ShowNum( 4, ctx->group, ctx->slot );
+            Btl_ShowNum( BTLNUM_DAMAGE, ctx->group, ctx->slot );
         }
     } else if ( Btl_TakeDamage( ctx, unit, ctx->group, ctx->slot ) ) {
         Btl_PlayAnim( ctx, unit->objId, -1, 1 );
@@ -638,7 +638,7 @@ s32 Btl_MonsterCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 Btl_MonsterDodge
 
 UNITH_DODGE for a monster, a parried hit (invented name, R7). With flag 0x1 of unk_87 the unit
-steps off in 4 frames and comes back with "miss" (hitAmount -1, Btl_ShowNum kind 6) when the
+steps off in 4 frames and comes back with "miss" (hitAmount -1, Btl_ShowNum BTLNUM_MISS) when the
 attacker reaches UNITH_RETURN; without it, "miss" at once. Then UNITH_COUNTER
 ================
 */
@@ -658,13 +658,13 @@ s32 Btl_MonsterDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->move.left = 4;
         } else {
             unit->hitAmount = -1;
-            Btl_ShowNum( 6, ctx->group, ctx->slot );
+            Btl_ShowNum( BTLNUM_MISS, ctx->group, ctx->slot );
         }
     } else if ( unit->def->unk_87 & 0x1 ) {
         Btl_StepMove( &unit->move );
         if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == UNITH_RETURN ) {
             unit->hitAmount = -1;
-            Btl_ShowNum( 6, ctx->group, ctx->slot );
+            Btl_ShowNum( BTLNUM_MISS, ctx->group, ctx->slot );
             unit->move.pos = unit->move.from;
             Gfx_TurnView( &obj->view, 0, 0x200, 0 );
             unit->handler = UNITH_COUNTER;

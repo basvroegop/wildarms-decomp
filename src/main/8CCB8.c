@@ -561,7 +561,7 @@ s32 Btl_FastDrawHitHealBlade( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
     } else {
         target->hitAmount = 0;
     }
-    Btl_ShowNum( 5, group, slot );
+    Btl_ShowNum( BTLNUM_HEAL, group, slot );
     Btl_SaveHp( target );
     return 1;
 }
@@ -1160,7 +1160,7 @@ s32 Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         unit->hp = unit->maxHp;
     }
     unit->hitAmount = target->hitAmount = unit->hp - old;
-    Btl_ShowNum( 5, unit->group, unit->slot );
+    Btl_ShowNum( BTLNUM_HEAL, unit->group, unit->slot );
     unit->hitAmount = 0;
     Btl_SaveHp( unit );
     return 1;
@@ -1345,7 +1345,7 @@ s32 Btl_SkillMindDamage( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         target->mp = 0;
     }
     target->hitAmount = target->mp - old;
-    Btl_ShowNum( 4, group, slot );
+    Btl_ShowNum( BTLNUM_DAMAGE, group, slot );
     target->hitAmount = 0;
     Btl_SaveMp( target );
     return 1;
@@ -1936,7 +1936,7 @@ s32 Btl_GuardianLifeRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         target->hp = target->maxHp;
     }
     target->hitAmount = target->hp - old;
-    Btl_ShowNum( 5, group, slot );
+    Btl_ShowNum( BTLNUM_HEAL, group, slot );
     target->hitAmount = 0;
     Btl_SaveHp( target );
     if ( target->chr != NULL ) {
@@ -2011,7 +2011,7 @@ s32 Btl_GuardianLoveRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         target->hp = target->maxHp;
     }
     target->hitAmount = target->hp - old;
-    Btl_ShowNum( 5, group, slot );
+    Btl_ShowNum( BTLNUM_HEAL, group, slot );
     target->hitAmount = 0;
     Btl_SaveHp( target );
     if ( target->chr != NULL ) {

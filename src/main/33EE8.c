@@ -1464,7 +1464,7 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
                 }
                 Btl_LoadHp( unit );
                 ctx->party->unit[i].hitAmount = unit->chr->hp - oldHp;
-                Btl_ShowNum( 5, 4, i );
+                Btl_ShowNum( BTLNUM_HEAL, 4, i );
             }
             oldMp = unit->chr->mp;
             if ( e->stats[1] != 0 ) {
@@ -1478,7 +1478,7 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
                 Btl_LoadMp( unit );
                 if ( e->stats[0] == 0 ) {
                     ctx->party->unit[i].hitAmount = unit->chr->mp - oldMp;
-                    Btl_ShowNum( 5, 4, i );
+                    Btl_ShowNum( BTLNUM_HEAL, 4, i );
                 }
             }
             Btl_ResetPartyPose( ctx, i );
@@ -2058,7 +2058,7 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         }
         if ( id != 0x27 && id != 0x58 ) {
             unit->hitAmount = Btl_AddHp( unit, result );
-            Btl_ShowNum( 5, group, slot );
+            Btl_ShowNum( BTLNUM_HEAL, group, slot );
             Btl_SaveHp( unit );
         }
         if ( unit->chr != NULL ) {
@@ -2238,7 +2238,7 @@ s32 Spell_Hide( btlUnit_t *unit )
 Spell_Revive
 
 spellFns handler: clears state bit 9 of the unit and heals it by three times its stat
-stats[STAT_VITALITY], up to unk_10; shows the amount healed (Btl_ShowNum kind 5 at group, slot); 1
+stats[STAT_VITALITY], up to unk_10; shows the amount healed (Btl_ShowNum BTLNUM_HEAL at group, slot); 1
 ================
 */
 s32 Spell_Revive( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -2254,7 +2254,7 @@ s32 Spell_Revive( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         unit->hp = unit->maxHp;
     }
     unit->hitAmount = unit->hp - old;
-    Btl_ShowNum( 5, group, slot );
+    Btl_ShowNum( BTLNUM_HEAL, group, slot );
     Btl_SaveHp( unit );
     if ( unit->chr != NULL ) {
         Btl_ResetPartyPose( ctx, unit->slot );
@@ -3014,7 +3014,7 @@ s32 Spell_MpDrain( btlUnit_t *unit, s32 id, s32 group )
         share = actor->maxMp - actor->mp - actor->hitAmount;
     }
     unit->hitAmount = share;
-    Btl_ShowNum( 4, unit->group, unit->slot );
+    Btl_ShowNum( BTLNUM_DAMAGE, unit->group, unit->slot );
     unit->mp -= unit->hitAmount;
     Btl_SaveMp( unit );
     unit->hitAmount = 0;
@@ -3380,7 +3380,7 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
             }
         }
         if ( id == 0x33 ) {
-            Btl_ShowNum( 5, actor->group, actor->slot );
+            Btl_ShowNum( BTLNUM_HEAL, actor->group, actor->slot );
             actor->hp += actor->hitAmount;
             actor->hitAmount = 0;
             Btl_SaveHp( actor );
@@ -3389,7 +3389,7 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
             }
         }
         if ( id == 0x3C ) {
-            Btl_ShowNum( 5, actor->group, actor->slot );
+            Btl_ShowNum( BTLNUM_HEAL, actor->group, actor->slot );
             actor->mp += actor->hitAmount;
             actor->hitAmount = 0;
             Btl_SaveMp( actor );
@@ -3405,7 +3405,7 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
 Spell_AbsorbMp
 
 spellFns handler: raises unit's unk_14 by the spellDefs entry of id, to its unk_18 at most;
-Btl_ShowNum kind 5 shows the rise (hitAmount for the call), then Btl_SaveMp and
+Btl_ShowNum BTLNUM_HEAL shows the rise (hitAmount for the call), then Btl_SaveMp and
 Btl_ClearObjLight on its btlObjs record; 1
 ================
 */
@@ -3421,7 +3421,7 @@ s32 Spell_AbsorbMp( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
         unit->mp = unit->maxMp;
     }
     unit->hitAmount = unit->mp - old;
-    Btl_ShowNum( 5, arg2, arg3 );
+    Btl_ShowNum( BTLNUM_HEAL, arg2, arg3 );
     unit->hitAmount = 0;
     Btl_SaveMp( unit );
     Btl_ClearObjLight( Btl_GetUnitObj( unit ) );

@@ -707,8 +707,8 @@ void func_80090C0C( s32 pad )
                 menuRing->blink = 0;
                 menuState->slot = Btl_FindReadyMember( win, 0, 1 );
                 if ( menuState->slot == -1 ) {
-                    Btl_ForEachUnit( ctx, 2 );
-                    Btl_ForEachUnit( ctx, 3 );
+                    Btl_ForEachUnit( ctx, UNITS_CLEAR_CMDS );
+                    Btl_ForEachUnit( ctx, UNITS_CANCEL_FORCE );
                     func_800906C8( win, 7 );
                 } else {
                     win = &battleMenuWindows[7];

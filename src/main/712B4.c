@@ -226,7 +226,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 }
                 next = 2;
             }
-            Btl_UpdateGauge( unit, 3 );
+            Btl_UpdateGauge( unit, GAUGE_PAY );
         }
         unit->step = next;
         break;
@@ -500,7 +500,7 @@ s32 Btl_PartyTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     unit->hp = unit->maxHp;
                 }
                 Btl_SaveHp( unit );
-                Btl_ShowNum( 5, ctx->group, ctx->slot );
+                Btl_ShowNum( BTLNUM_HEAL, ctx->group, ctx->slot );
                 unit->step = 0;
                 unit->handler = UNITH_DAMAGE;
             } else {
@@ -592,7 +592,7 @@ s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyDamage
 
-UNITH_DAMAGE (invented name, R7). Step 0: the damage's number (Btl_ShowNum kind 4) unless it
+UNITH_DAMAGE (invented name, R7). Step 0: the damage's number (Btl_ShowNum BTLNUM_DAMAGE) unless it
 heals or the unit is down, and Btl_GainForce kind 5 (not for Rudy taking a blow under
 UST_PROTECTOR). Step 1 takes it off the HP (Btl_TakeDamage): at 0 UNITH_DOWN, else UNITH_COUNTER
 ================
@@ -605,7 +605,7 @@ s32 Btl_PartyDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         unit->step++;
         if ( unit->hitAmount >= 0 && !Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
-            Btl_ShowNum( 4, ctx->group, ctx->slot );
+            Btl_ShowNum( BTLNUM_DAMAGE, ctx->group, ctx->slot );
         }
         group = &ctx->groups.group[unit->hitByGroup];
         if ( ( group->unit + unit->hitBySlot )->cmd->targetSlot == 0
@@ -680,7 +680,7 @@ Btl_PartyDodge
 UNITH_DODGE, a parried hit (invented name, R7). When the attacker aimed at another member than
 Rudy and Rudy has UST_PROTECTOR: the unit steps back in 4 frames and hands Rudy UNITH_PROTECT for
 the hit; it comes back when Rudy is idle again (or has state 44). Otherwise as 74684's
-Btl_MonsterDodge: off in 4 frames, back with "miss" (hitAmount -1, Btl_ShowNum kind 6) when
+Btl_MonsterDodge: off in 4 frames, back with "miss" (hitAmount -1, Btl_ShowNum BTLNUM_MISS) when
 the attacker reaches UNITH_RETURN, then UNITH_COUNTER
 ================
 */
@@ -731,7 +731,7 @@ s32 Btl_PartyDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Btl_StepMove( &unit->move );
         if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == UNITH_RETURN ) {
             unit->hitAmount = -1;
-            Btl_ShowNum( 6, ctx->group, ctx->slot );
+            Btl_ShowNum( BTLNUM_MISS, ctx->group, ctx->slot );
             unit->move.pos = unit->move.from;
             Gfx_TurnView( &obj->view, 0, -0x200, 0 );
             unit->handler = UNITH_COUNTER;
@@ -767,7 +767,7 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->hitAmount = unit->stats[STAT_VITALITY] * 3;
             unit->hp = ( unit->maxHp < unit->hitAmount ) ? unit->maxHp : unit->hitAmount;
             Btl_SaveHp( unit );
-            Btl_ShowNum( 5, ctx->group, ctx->slot );
+            Btl_ShowNum( BTLNUM_HEAL, ctx->group, ctx->slot );
             unit->step++;
         } else if ( Btl_TestBit( unit->abilities, ABIL_SACRIFICE ) ) {
             Btl_ClearBit( unit, unit->abilities, ABIL_SACRIFICE );
@@ -775,7 +775,7 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->hitAmount = unit->stats[STAT_VITALITY] * 3;
             unit->hp = ( unit->maxHp < unit->hitAmount ) ? unit->maxHp : unit->hitAmount;
             Btl_SaveHp( unit );
-            Btl_ShowNum( 5, ctx->group, ctx->slot );
+            Btl_ShowNum( BTLNUM_HEAL, ctx->group, ctx->slot );
             // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_TAKES_BLOW, 0, unit->chr->equip[EQUIP_ACCESSORY], 0, 0, 0 );
             unit->chr->equip[EQUIP_ACCESSORY] = -1;
@@ -1238,7 +1238,7 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Btl_CamSummon( ctx );
         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
         Btl_ShowMessage( BTL_MSG_GUARDIAN, 0, 0, summonPlace, 0, 0 );
-        Btl_UpdateGauge( unit, 3 );
+        Btl_UpdateGauge( unit, GAUGE_PAY );
         break;
     case 1:
         if ( !Btl_IsCameraMoving( ctx ) ) {
