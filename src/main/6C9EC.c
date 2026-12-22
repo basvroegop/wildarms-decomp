@@ -561,17 +561,17 @@ s32 Btl_GetItemCountLeft( s32 slot )
         chr = partyList.ids[i];
         cmd = ctx->party->unit[chr].cmds;
         if ( ( cmd[0].kind & 0xF ) == CMD_ITEM && id == cmd[0].action ) {
-            n -= entry->unk_2.half & 1;
+            n -= entry->use.half & ITEMF_USED_UP;
         }
         if ( chr == CHAR_JACK && ( cmd[1].kind & 0xF ) == CMD_ITEM && id == cmd[1].action ) {
-            n -= entry->unk_2.half & 1;
+            n -= entry->use.half & ITEMF_USED_UP;
         }
     }
     chr = partyList.ids[menuState->slot];
     if ( chr == CHAR_JACK && doubleAttackStep == 2
          && ( ctx->party->unit[CHAR_JACK].cmds[1].kind & 0xF ) == CMD_ITEM
          && id == ctx->party->unit[CHAR_JACK].cmds[1].action ) {
-        n -= entry->unk_2.half & 1;
+        n -= entry->use.half & ITEMF_USED_UP;
     }
     return n;
 }
@@ -1397,11 +1397,11 @@ void Btl_LoadElements( btlUnit_t *unit )
         for ( i = 0; i < 5; i++ ) {
             id = unit->chr->equip[i];
             if ( id >= 0 ) {
-                unit->attackElements |= itemDefs[id].unk_2.byte[1];
-                unit->weakElements |= itemDefs[id].unk_4;
-                unit->resistElements |= itemDefs[id].unk_5;
-                unit->absorbElements |= itemDefs[id].unk_6;
-                unit->nullElements |= itemDefs[id].unk_7;
+                unit->attackElements |= itemDefs[id].use.byte[1];
+                unit->weakElements |= itemDefs[id].weakElements;
+                unit->resistElements |= itemDefs[id].resistElements;
+                unit->absorbElements |= itemDefs[id].absorbElements;
+                unit->nullElements |= itemDefs[id].nullElements;
             }
         }
     } else {
@@ -2390,7 +2390,7 @@ s32 Btl_GetMonsterCmdMoveKind( btlUnit_t *unit )
         n = 0;
         break;
     }
-    if ( enemySkillDefs[unit->cmd->action].unk_2_2 & 0xB ) {
+    if ( enemySkillDefs[unit->cmd->action].targets & TARGETS_MANY ) {
         n = 3;
     }
     return n;

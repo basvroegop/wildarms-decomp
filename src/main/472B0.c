@@ -455,8 +455,8 @@ knock-back, script, mode, jump or flight, and no pending encounter
 s32 Menu_IsPlayerFree( void )
 {
     if ( ( gameState.leader->body.flags & BODYF_FALLING ) || gameState.player->knock.state != 0
-         || gameState.player->unk_7C != 0 || gameState.player->mode.state != 0
-         || gameState.player->unk_E0 != 0
+         || gameState.player->drop != 0 || gameState.player->mode.state != 0
+         || gameState.player->jump != 0
          || flightView[2] != 0 ) {
         return 0;
     }
@@ -489,7 +489,7 @@ s32 Menu_RunMainMenu( s32 pad )
         switch ( menuRing->state ) {
         case 0:
             if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) )
-                 && mapChange == 0 && scriptBlock.unk_D4 == 0
+                 && mapChange == 0 && scriptBlock.walkOnly == 0
                  && ( pushX | pushZ ) == 0 && areaGlow == 0
                  && gameState.player->act.state == 0 && toolRequest == 0
                  && gameState.player->escape == 0

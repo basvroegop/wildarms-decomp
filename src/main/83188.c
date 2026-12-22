@@ -531,11 +531,11 @@ s32 Menu_CanUseItem( s32 id )
     ctx = btlCtx;
     if ( partyList.ids[menuState->slot] == CHAR_CECILIA
          && ctx->party->unit[CHAR_CECILIA].force == FORCE_MYSTIC ) {
-        flags = Menu_GetItemDef( id )->unk_1C.half >> 9;
-        return ( runFlags & RUNF_BATTLE ) ? flags & 1 : flags & 2;
+        flags = Menu_GetItemDef( id )->mysticUse.half >> 9;
+        return ( runFlags & RUNF_BATTLE ) ? flags & USABLE_IN_BATTLE : flags & USABLE_ON_FIELD;
     } else {
-        flags = Menu_GetItemDef( id )->unk_2.half >> 1;
-        return ( runFlags & RUNF_BATTLE ) ? flags & 1 : flags & 2;
+        flags = Menu_GetItemDef( id )->use.half >> 1;
+        return ( runFlags & RUNF_BATTLE ) ? flags & USABLE_IN_BATTLE : flags & USABLE_ON_FIELD;
     }
 }
 
@@ -554,9 +554,9 @@ s32 Menu_GetItemTarget( s32 id )
     ctx = btlCtx;
     if ( partyList.ids[menuState->slot] == CHAR_CECILIA
          && ctx->party->unit[CHAR_CECILIA].force == FORCE_MYSTIC ) {
-        return Menu_GetItemDef( id )->unk_1C.half >> 11;
+        return Menu_GetItemDef( id )->mysticUse.half >> 11;
     }
-    return ( Menu_GetItemDef( id )->unk_2.half >> 3 ) & 0x1F;
+    return ( Menu_GetItemDef( id )->use.half >> 3 ) & 0x1F;
 }
 
 /* ===== The item window ===== */
@@ -682,12 +682,12 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                         val = Menu_GetItemTarget( menuListIds[win->cursor[0]] );
                         if ( val != 0 ) {
                             result = WINR_OPEN | 0x200;
-                            if ( val & 7 ) {
+                            if ( val & TARGETS_FOES ) {
                                 result = WINR_OPEN | 0x200 | BTLWIN_MONSTERS;
                             }
-                            if ( val & 0xA ) {
+                            if ( val & ( TARGET_PARTY | TARGET_ENEMIES ) ) {
                                 result |= 0x400;
-                            } else if ( val & 1 ) {
+                            } else if ( val & TARGET_GROUP ) {
                                 result |= 0x800;
                             }
                             win->panel.rect.x = 640;
@@ -945,12 +945,12 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                 skillTargetBits = flags = Btl_GetSkillTarget( menuState->skillId[id], id );
                 if ( flags != 0 ) {
                     result = WINR_OPEN | 0x200;
-                    if ( flags & 7 ) {
+                    if ( flags & TARGETS_FOES ) {
                         result = WINR_OPEN | 0x200 | BTLWIN_MONSTERS;
                     }
-                    if ( flags & 0xA ) {
+                    if ( flags & ( TARGET_PARTY | TARGET_ENEMIES ) ) {
                         result |= 0x400;
-                    } else if ( flags & 1 ) {
+                    } else if ( flags & TARGET_GROUP ) {
                         result |= 0x800;
                     }
                     win->panel.rect.x = 640;
@@ -1022,12 +1022,12 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                 flags = Btl_GetSkillTarget( menuState->skillId[id], id );
                 if ( flags != 0 ) {
                     result = WINR_OPEN | 0x200;
-                    if ( flags & 7 ) {
+                    if ( flags & TARGETS_FOES ) {
                         result = WINR_OPEN | 0x200 | BTLWIN_MONSTERS;
                     }
-                    if ( flags & 0xA ) {
+                    if ( flags & ( TARGET_PARTY | TARGET_ENEMIES ) ) {
                         result |= 0x400;
-                    } else if ( flags & 1 ) {
+                    } else if ( flags & TARGET_GROUP ) {
                         result |= 0x800;
                     }
                     win->panel.rect.x = 640;

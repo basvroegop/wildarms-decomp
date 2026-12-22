@@ -2007,7 +2007,7 @@ s32 Fld_ReadTileAhead( gameState_t *game, s32 mask, s32 flag )
             attr = &layer->attrs[( tile & 0xFFF ) + layer->tileCount * ( row % 2 )];
             if ( flag ) {
                 game->player->tile = tile & 0xFFF;
-                game->player->unk_14 = tile & 0x7000;
+                game->player->ground = tile & 0x7000;
                 game->player->prevAttr = game->player->attr;
                 game->player->attr = *attr;
             }

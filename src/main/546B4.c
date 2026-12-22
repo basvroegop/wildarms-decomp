@@ -248,13 +248,13 @@ s32 Fld_GetEncounterKind( void )
         return 0;
     }
     if ( mapChange != 0 || startState != 0 || areaGlow != 0 || Fld_GetArea() >= 0
-         || scriptBlock.unk_D4 != 0 || encountersOn == 0 || placeActor != 0
+         || scriptBlock.walkOnly != 0 || encountersOn == 0 || placeActor != 0
          || ( pushX | pushZ ) != 0 || encounterDelay != 0 || pushFrames != 0
          || fldEncounter.flags != 0 || ( gameState.leader->body.flags & BODYF_FALLING ) ) {
         return 0;
     }
     p = gameState.player;
-    if ( p->knock.state != 0 || p->unk_7C != 0 || p->mode.state != 0 || p->unk_E0 != 0 ) {
+    if ( p->knock.state != 0 || p->drop != 0 || p->mode.state != 0 || p->jump != 0 ) {
         return 0;
     }
     if ( p->act.state != 0 && ( p->act.kind == 2 || p->act.kind == 6 ) ) {

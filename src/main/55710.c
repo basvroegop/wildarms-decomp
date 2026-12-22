@@ -437,8 +437,8 @@ void Fld_DrawModeChars( u_long **ot, s32 buf )
                 e->wait = -1;
             }
         } else if ( e->wait == 0 ) {
-            e->unk_4 += e->unk_6;
-            if ( --e->unk_6 == 0 ) {
+            e->rise += e->riseSpeed;
+            if ( --e->riseSpeed == 0 ) {
                 if ( mode->state == 3 ) {
                     Fld_InitModeChar( e, 7 );
                 } else {
@@ -446,14 +446,14 @@ void Fld_DrawModeChars( u_long **ot, s32 buf )
                 }
             }
             if ( e->wait == 0 ) {
-                e->unk_8 += e->unk_A;
-                if ( e->unk_A > 0 ) {
-                    if ( --e->unk_A == 0 ) {
-                        e->unk_A = -( ( rand() & 0xF ) + 8 );
+                e->sway += e->swaySpeed;
+                if ( e->swaySpeed > 0 ) {
+                    if ( --e->swaySpeed == 0 ) {
+                        e->swaySpeed = -( ( rand() & 0xF ) + 8 );
                     }
                 } else {
-                    if ( ++e->unk_A == 0 ) {
-                        e->unk_A = ( rand() & 0xF ) + 8;
+                    if ( ++e->swaySpeed == 0 ) {
+                        e->swaySpeed = ( rand() & 0xF ) + 8;
                     }
                 }
                 // the record's offset from the screen centre as a short (AGENTS.md, lane 89): US
@@ -465,8 +465,8 @@ void Fld_DrawModeChars( u_long **ot, s32 buf )
                 // FUNC_800647A0_UNPROTOTYPED): retail passes both sums unnarrowed into its u16 and
                 // s16 parameters; the prototype adds andi 0xFFFF and sll/sra 16 (US and EU)
                 prim = Sys_Print(
-                    pl->anim.pos.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + gameSettings.screenX,
-                    pl->anim.pos.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + gameSettings.screenY,
+                    pl->anim.pos.vx + (s16)( ( e->sway >> 5 ) + 160 ) + gameSettings.screenX,
+                    pl->anim.pos.vy - (s16)( ( e->rise >> 5 ) - 120 ) - 32 + gameSettings.screenY,
                     ot[4] + 1, prim, e->text );
             }
         }

@@ -114,7 +114,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
             shadow = flightShadowAnims[dir] + 52;
         }
         if ( flightView[2] > flightViews[1][2] && ( frameTimer.vsyncs & 1 ) ) {
-            pl->unk_10 = 8;
+            pl->effects = 8;
         }
         pl->anim.flags |= 2;
     } else if ( pl->vehicle && pl->vehicleKind == 0 && vehicleBoarded == 1 ) {
@@ -190,7 +190,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
     } else if ( lead->body.flags & BODYF_FALLING ) {
         pose = fallAnims[dir];
         flags = fallFlags[dir];
-    } else if ( pl->unk_7C ) {
+    } else if ( pl->drop ) {
         pose = landAnims[dir];
         flags = landFlags[dir];
     } else if ( pl->knock.state < 0 ) {
@@ -199,25 +199,25 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
     } else if ( pl->knock.state > 0 ) {
         pose = knockBackAnims[dir];
         flags = knockBackFlags[dir];
-    } else if ( pl->unk_E8 ) {
+    } else if ( pl->bounce ) {
         pose = bounceAnims[dir];
         flags = bounceFlags[dir];
-    } else if ( pl->unk_E0 ) {
-        if ( pl->unk_E0 < 4 ) {
+    } else if ( pl->jump ) {
+        if ( pl->jump < 4 ) {
             pose = jumpAnims[dir];
             flags = jumpFlags[dir];
         } else {
             pose = landAnims[dir];
             flags = landFlags[dir];
         }
-    } else if ( pl->unk_E2 ) {
+    } else if ( pl->jumpCount ) {
         pose = dashAnims[dir];
         flags = dashFlags[dir];
     } else if ( ( lead->body.flags & BODYF_SCRIPTED ) && lead->body.speed > 0x200 ) {
         pose = fullDashAnims[dir];
         flags = fullDashFlags[dir];
         if ( !( rand() & 0xF ) ) {
-            pl->unk_10 = 1;
+            pl->effects = 1;
         }
     } else if ( pl->dash.state ) {
         if ( ( pl->dash.state < 2 && pl->dash.stage == 2 ) || pl->dash.speed >= dashMaxSpeed ) {
@@ -316,7 +316,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
             }
         }
         if ( ( lead->body.flags & BODYF_FALLING ) && mode == 3 ) {
-            game->leaderMove->unk_18 = 1;
+            game->leaderMove->fallBehind = 1;
         }
     }
     id = leaderAnimRes[flags >> 1];
@@ -582,7 +582,7 @@ s32 Fld_SetupActor( fldActor_t *actor, s32 x, s32 z, actorKind_t *kind, actorDef
     actor->held = actor->touched = 0;
     actor->body.fracX = actor->body.fracZ = 0;
     actor->script = actor->step = NULL;
-    actor->unk_84 = 0;
+    actor->fallBehind = 0;
     actor->fallScaleX = actor->fallScaleY = 0x1000;
     actor->scaleSpeedX = actor->scaleSpeedY = 0;
     actor->layer = &fldLayers[actor->body.layer / 2];
@@ -597,7 +597,7 @@ s32 Fld_SetupActor( fldActor_t *actor, s32 x, s32 z, actorKind_t *kind, actorDef
     actor->state = def->state;
     actor->flags = def->flagsLo | ( def->flagsHi << 16 );
     actor->timer = rand() & 0x3F;
-    actor->unk_9C = actor->unk_9E = 0;
+    actor->workA = actor->workB = 0;
     actor->stage = 0;
     actor->body.facing = kind->dir;
     if ( def->anim < 0 ) {
@@ -1322,8 +1322,8 @@ void Fld_StartActorBounce( fldActor_t *actor, s32 x, s32 z, s32 y, s32 layer, s3
         actor->body.centreX = 0;
         actor->body.dir = -1;
     }
-    actor->unk_9C = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
-    actor->unk_9E = actor->unk_9C - 0xC0;
+    actor->workA = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
+    actor->workB = actor->workA - 0xC0;
     actor->body.x = x;
     actor->body.y = y;
     actor->body.layer = layer;
@@ -1344,7 +1344,7 @@ void Fld_StartActorFall( fldActor_t *actor )
     actor->fallScaleX = 0x1000;
     actor->fallScaleY = 0x1000;
     actor->timer = 60;
-    actor->unk_84 = 0;
+    actor->fallBehind = 0;
     actor->anim.b = 0x80;
     actor->anim.g = 0x80;
     actor->anim.r = 0x80;
@@ -1741,19 +1741,19 @@ void Fld_ActorBounce( fldActor_t *actor )
     }
     switch ( actor->stage ) {
     case 0:
-        actor->unk_9C -= 4;
-        actor->body.y -= actor->unk_9C;
-        if ( actor->unk_9C <= 0 ) {
+        actor->workA -= 4;
+        actor->body.y -= actor->workA;
+        if ( actor->workA <= 0 ) {
             actor->stage++;
         }
         break;
     case 1:
-        actor->unk_9C += 4;
-        actor->body.y += actor->unk_9C;
+        actor->workA += 4;
+        actor->body.y += actor->workA;
         if ( actor->body.y >= 0 ) {
             actor->body.y = 0;
-            actor->unk_9C = actor->unk_9E = actor->unk_9E / 2;
-            if ( actor->unk_9C == 0 ) {
+            actor->workA = actor->workB = actor->workB / 2;
+            if ( actor->workA == 0 ) {
                 actor->stage = 2;
                 if ( !( actor->flags & ACTF_PASSABLE ) ) {
                     actor->flags &= ~ACTF_LOOSE;
@@ -1793,7 +1793,7 @@ void Fld_ActorFall( fldActor_t *actor )
     actor->fallScaleY -= 0x40;
     actor->body.z++;
     if ( ( Fld_GetActorTileWord( actor ) & 0x3F0 ) == 0x30 ) {
-        actor->unk_84 = 1;
+        actor->fallBehind = 1;
     }
     if ( --actor->timer == 0 ) {
         actor->body.flags &= ~BODYF_SHOWN;
@@ -2299,17 +2299,17 @@ void Fld_DrawActors( u_long *ot, s32 buf )
         }
         if ( windowsOn != 0 ) {
             if ( flags & BODYF_IN_WINDOW0 ) {
-                win0->unk_C = win0->x
+                win0->actorX = win0->x
                                       + ( body->x - win0->tileX * 16 )
                                       - viewW / 2;
-                win0->unk_E = body->z - win0->tileZ * 16 - 8 + win0->y
+                win0->actorY = body->z - win0->tileZ * 16 - 8 + win0->y
                                       - viewH / 2;
             }
             if ( flags & BODYF_IN_WINDOW1 ) {
-                win1->unk_C = win1->x
+                win1->actorX = win1->x
                                       + ( body->x - win1->tileX * 16 )
                                       - viewW / 2;
-                win1->unk_E = body->z - win1->tileZ * 16 - 8 + win1->y
+                win1->actorY = body->z - win1->tileZ * 16 - 8 + win1->y
                                       - viewH / 2;
             }
         }
@@ -2318,7 +2318,7 @@ void Fld_DrawActors( u_long *ot, s32 buf )
             actorView = *gameState.player->layer->view;
             actorView.scale.vx = actor->fallScaleX;
             actorView.scale.vy = actor->fallScaleY;
-            Fld_RunAnim( anim, y, actor->unk_84 ? 0x1FA : 0x1F8, &actorView );
+            Fld_RunAnim( anim, y, actor->fallBehind ? 0x1FA : 0x1F8, &actorView );
         } else {
             if ( flags & BODYF_SCALED ) {
                 view = &actorView;

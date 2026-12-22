@@ -157,7 +157,7 @@ s32 Menu_ItemWinUpdate( menuWindow_t *win )
                     } else if ( Game_GetItemTarget( id ) != 0 ) {
                         menuSound = 1;
                         result = WINR_OPEN | 0x200;
-                        if ( Game_GetItemTarget( id ) & 8 ) {
+                        if ( Game_GetItemTarget( id ) & TARGET_PARTY ) {
                             result = WINR_OPEN | 0x600;
                         }
                     } else {
@@ -743,7 +743,7 @@ s32 Menu_SkillWinUpdate( menuWindow_t *win )
                         menuSound = 1;
                         if ( Game_GetSpellTarget( id ) != 0 ) {
                             result = WINR_OPEN | 0x200;
-                            if ( Game_GetSpellTarget( id ) & 8 ) {
+                            if ( Game_GetSpellTarget( id ) & TARGET_PARTY ) {
                                 result = WINR_OPEN | 0x600;
                             }
                         } else {

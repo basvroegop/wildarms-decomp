@@ -25,11 +25,11 @@ s32 Btl_CeciliaCast( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 
 
     found = Btl_FindAutoSpell( id );
     if ( found >= 0 ) {
-        bits = spellDefs[id].unk_6_2;
-        if ( bits & 0x1 ) {
+        bits = spellDefs[id].targets;
+        if ( bits & TARGET_GROUP ) {
             target = -1;
         }
-        if ( bits & 0x2 ) {
+        if ( bits & TARGET_ENEMIES ) {
             target = -1;
             group = -1;
         }
@@ -315,16 +315,16 @@ s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s3
     }
 
     if ( spell >= 0 ) {
-        bits = spellDefs[spell].unk_6_2;
+        bits = spellDefs[spell].targets;
         mask = spellDefs[spell].mask;
-        if ( bits & 0x2 ) {
+        if ( bits & TARGET_ENEMIES ) {
             if ( !Btl_CountByElements( ctx, mask, COUNT_NULLIFY ) ) {
                 slot = -1;
                 group = -1;
             } else {
                 spell = -1;
             }
-        } else if ( bits & 0x1 ) {
+        } else if ( bits & TARGET_GROUP ) {
             if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) ) {
                 slot = -1;
             } else {
@@ -448,14 +448,14 @@ s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
 
     if ( spell >= 0 ) {
         mask = spellDefs[spell].mask;
-        if ( spellDefs[spell].unk_6_2 & 0x2 ) {
+        if ( spellDefs[spell].targets & TARGET_ENEMIES ) {
             if ( !Btl_CountByElements( ctx, mask, COUNT_RESIST ) ) {
                 slot = -1;
                 group = -1;
             } else {
                 spell = -1;
             }
-        } else if ( spellDefs[spell].unk_6_2 & 0x1 ) {
+        } else if ( spellDefs[spell].targets & TARGET_GROUP ) {
             if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) ) {
                 slot = -1;
             } else {
@@ -808,9 +808,9 @@ the three by party slot)
 */
 s32 Game_IsArmUsable( s32 id )
 {
-    u16 flags = Btl_GetArmDef( id )->unk_4_0;
+    u16 flags = Btl_GetArmDef( id )->usable;
 
-    return ( runFlags & RUNF_BATTLE ) ? ( flags & 0x1 ) : ( flags & 0x2 );
+    return ( runFlags & RUNF_BATTLE ) ? ( flags & USABLE_IN_BATTLE ) : ( flags & USABLE_ON_FIELD );
 }
 
 /*
@@ -823,7 +823,7 @@ Game_GetFastDrawTarget and Game_GetSpellTarget; 8CCB8 tests its bit 3)
 */
 s32 Game_GetArmTarget( s32 id )
 {
-    return Btl_GetArmDef( id )->unk_4_2;
+    return Btl_GetArmDef( id )->targets;
 }
 
 /*

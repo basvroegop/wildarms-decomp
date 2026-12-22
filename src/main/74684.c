@@ -983,7 +983,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_ENEMY_SKILL, 0, 0, unit->cmd->action, 0, 0, 0 );
             Btl_PlayAnim( ctx, unit->objId, 3, 4 );
-            battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->unk_6[2];
+            battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->sound;
             Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_START );
             break;
         case 1:
@@ -1016,7 +1016,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_ENEMY_SKILL, unit->group, unit->cmd->targetSlot,
                            unit->cmd->action, 0, 0, 0 );
-            battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->unk_6[2];
+            battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->sound;
             Btl_LoadActionFiles( (s32)ctx, AFILES_ENEMY_SKILL, unit->cmd->action, AFMODE_START );
             break;
         case 1:

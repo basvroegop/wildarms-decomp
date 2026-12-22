@@ -38,6 +38,23 @@ typedef union {
     u8  byte[2];
 } itemDefHalf_t;
 
+// Where an item or skill can be used and on whom: the halfword of itemDefs, armDefs, spellDefs and
+// fastDrawDefs that holds both as bit fields (invented names, R7; the targets are those of the
+// spells' help lines, "Increase defense/ally", "Make enemy sleep/group", "Blind all enemies",
+// ..). enemySkillDefs has the targets too, but seen from the party: the monsters' Heal has
+// TARGET_ENEMY, their blows TARGET_ALLY
+#define ITEMF_USED_UP           0x1     // itemDef_t.use: one less after its use (Game_UseUpItem)
+#define USABLE_IN_BATTLE        0x1
+#define USABLE_ON_FIELD         0x2
+#define TARGET_GROUP            0x01    // "/group": every enemy of a group
+#define TARGET_ENEMIES          0x02    // "/all enemies": every group
+#define TARGET_ENEMY            0x04    // "/enemy"
+#define TARGET_PARTY            0x08    // "/party"
+#define TARGET_ALLY             0x10    // "/ally"
+#define TARGETS_FOES            ( TARGET_GROUP | TARGET_ENEMIES | TARGET_ENEMY )
+#define TARGETS_ALLIES          ( TARGET_PARTY | TARGET_ALLY )
+#define TARGETS_MANY            ( TARGET_GROUP | TARGET_ENEMIES | TARGET_PARTY )  // no single unit
+
 // The item records itemDefs, 0x24 bytes per item id (256; the ids of itemNames, gameState.items
 // and gameChar_t.equip). Read by 33EE8, 5BA18, 6C9EC, 712B4, 83188, 97C70; Game_GetItemDef and
 // 83188's Menu_GetItemDef return one. Type and member names invented (R7) from the bytes next to
@@ -53,33 +70,40 @@ typedef struct {
     u8              slots;          // the equipment slots it fits: bit EQUIP_BIT( slot ), 0 for
                                     // none (Game_CanEquip, 97C70). EQUIP_RUNE's bit 0 also makes
                                     // stats percentages (Game_GetEquipStat)
-    itemDefHalf_t   unk_2;          // half: bit 0 used up (Game_UseUpItem), bit 1 usable in
-                                    // battle and bit 2 outside it (Menu_CanUseItem), bits 3-7 its
-                                    // target (Menu_GetItemTarget); byte[1]: a status mask
-                                    // (Spell_Field), with unk_4..unk_7 or-ed into a battle
-                                    // unit's attackElements..nullElements (Btl_LoadElements)
-    u8              unk_4;
-    u8              unk_5;
-    u8              unk_6;
-    u8              unk_7;
-    u16             stats[STAT_COUNT]; // by STAT_*, as charEquip_t.unk_C: what it adds
+    itemDefHalf_t   use;            // half: ITEMF_USED_UP, from bit 1 where it can be used
+                                    // (USABLE_*, Menu_CanUseItem), from bit 3 its target
+                                    // (TARGET_*, Menu_GetItemTarget); byte[1] of what is worn:
+                                    // the elements of its attack (ELEM_*, Btl_LoadElements,
+                                    // Spell_Field), of a cure: the states it keeps, the first
+                                    // eight UST_* (Game_UseCureItem)
+    u8              weakElements;   // or-ed into the wearer's (Btl_LoadElements); of a cure: the
+                                    // states it keeps, the second eight
+    u8              resistElements;
+    u8              absorbElements;
+    u8              nullElements;
+    u16             stats[STAT_COUNT]; // by STAT_*, as charEquip_t.stats: what it adds
                                     // when equipped (Game_GetEquipStat; Game_UseStatItem adds
                                     // the first four and STAT_LUCK to a character's stats for
                                     // good); for a healing item [0] is the HP and [1] the MP it
                                     // restores
     u16             price;          // in Gella; the shop pays 3/4 of it (Menu_ShopSellInput),
                                     // 0 = cannot be sold
-    itemDefHalf_t   unk_1C;         // byte[0]: a percentage (Game_AddHpMpBonus); half: bits 9-10
-                                    // and 11-15 as unk_2's bits 1-2 and 3-7 while Cecilia uses
-                                    // FORCE_MYSTIC, the item's hidden power (83188, 712B4)
-    u8              unk_1E;
+    itemDefHalf_t   mysticUse;      // byte[0] of an accessory: the percentage it adds to the HP
+                                    // or MP (Game_AddHpMpBonus); half: from bit 9 and from bit
+                                    // 11 USABLE_* and TARGET_* while Cecilia uses FORCE_MYSTIC,
+                                    // the item's hidden power (83188). Bit 10 is clear for the
+                                    // ones that cast their spell, set for the berries, cures
+                                    // and charms (712B4)
+    u8              spell;          // the spell it casts under FORCE_MYSTIC (Game_UseSpellItem)
     u8              sortKey;        // the order of "Arrange" (Menu_SortItems)
-    u8              unk_20[4];      // copied to a battle unit's abilities (Btl_LoadAccessoryAbilities);
-                                    // [1], [2]: flags (Fld_CountSteps, Game_AddHpMpBonus)
+    u8              abilities[4];   // bits ABIL_*, copied to a battle unit's abilities
+                                    // (Btl_LoadAccessoryAbilities); in the field ABIL_REGEN_HP and
+                                    // the like are tested by their byte and bit (Fld_CountSteps,
+                                    // Game_AddHpMpBonus)
 } itemDef_t;
 
 // The elements of an attack, the bits of the element members below (armDef_t, fastDrawDef_t,
-// spellDef_t, ...; copied to a battle unit's unk_10E, matched against the targets by
+// spellDef_t, ...; copied to a battle unit's hitElements, matched against the targets by
 // Btl_PickWeakUnit). From the spells and their help lines: "Break" ("Earth magic") has 0x80,
 // "Freeze" ("Water") 0x40, "Flame" ("Fire") 0x20, "Vortex" ("Wind") 0x10, "Spark" ("Thunder")
 // 0x08, "Saint" ("Holy") 0x04, "Darkness" ("Evil") 0x02, and "Rainbow" ("All 7 attr.") 0xFE.
@@ -142,13 +166,17 @@ typedef struct {
     u8  bullets;                // the ammo: 8, 8, 5, 5, 5, 8, 3; +1 per level, refilled into
                                 // armSlot_t.bullets (Game_GetArmBullets, 1EEF4)
     u16 attack;                 // with armAttackUps per level (Game_GetArmAttack)
-    u16 unk_4_0 : 2;            // flags 0x1, 0x2 (Game_IsArmUsable)
-    u16 unk_4_2 : 5;            // a 5-bit value (Game_GetArmTarget; 858BC tests it against a mask)
+    u16 usable : 2;             // USABLE_* (Game_IsArmUsable)
+    u16 targets : 5;            // TARGET_* (Game_GetArmTarget)
     u16 unk_4_7 : 1;
     u8  element;                // ELEM_* (Btl_CalcDamage, 858BC)
     u8  unk_6[0x2];
-    u8  unk_8;
-    u8  unk_9[0x3];
+    u8  unk_8;                  // 81, 1 or 7; only func_8009D8B4 reads it
+    u8  unk_9;
+    u8  sound;                  // the voice of the skill (battleMenuRingSound,
+                                // Btl_CueSkillSound), as in the three tables below, which number
+                                // the sounds alike; 0xFF none
+    u8  unk_B;
 } armDef_t;
 
 // The spells, Cecilia's magic ("Shield", "Protect", .. spellNames, with their help lines
@@ -156,19 +184,30 @@ typedef struct {
 // "Senseless", are the states that items and enemies cast). Used by 33EE8, 5BA18, 6C9EC, 712B4,
 // 74684, 858BC, 8B14C; Game_GetSpellDef returns one. Type and member names invented (R7)
 typedef struct {
-    u8  unk_0;
+    u8  guild;                  /* 0, 1: the Magic Guild that binds it (the row of bindSpells);
+                                   0x10 for the spells no guild has. No reader */
     u8  cost;                   /* the MP it takes (Game_PaySpell, Btl_CanPaySpell): "Heal" 3,
                                    "Revive" 12 */
-    u16 unk_2;
+    u16 crests;                 /* the two crests that bind it, 0x80, 0x20, 0x10, 0x40 for
+                                   crest 0..3 (Geo, Fray, Wing, Muse): the first in the low
+                                   byte, the second in the high (bindSpells has the same, but for
+                                   "Dummy Doll" and "Eraser"). No reader */
     u16 power;                  /* multiplies a unit's stats[STAT_SORCERY] (Btl_GetSpellAmount,
                                    6C9EC: lhu);
                                    the amount of a healing spell ("Heal" 100, "Hi-Heal" 9999) */
-    u16 unk_6_0 : 2;
-    u16 unk_6_2 : 5;            /* 5BA18 tests 0x18, 8B14C tests 0x1 and 0x2 */
+    u16 usable : 2;             /* USABLE_* (Game_IsSpellUsable) */
+    u16 targets : 5;            /* TARGET_* (Game_GetSpellTarget) */
     u16 unk_6_7 : 1;
-    u8  mask;                   /* an attack's ELEM_* (passed to Btl_PickWeakUnit, copied to the unit's
-                                   unk_10E); a cure's: the states it keeps (Spell_Heal) */
-    u8  unk_8[0x5];
+    u8  mask;                   /* an attack's ELEM_* (passed to Btl_PickWeakUnit, copied to the
+                                   unit's hitElements); a cure's: the states it keeps, the first
+                                   eight UST_* (Spell_Heal) */
+    u8  timer;                  /* a state's stateTimers value, negative as the states count
+                                   (Spell_Sleep, ..); a healing spell's HP per point of
+                                   STAT_SORCERY (Spell_Heal) */
+    u8  chance;                 /* out of 100 (Btl_Chance) */
+    u8  keepStates;             /* a cure's: the states it keeps, the second eight */
+    u8  unk_B;
+    u8  sound;                  /* as armDef_t.sound */
     u8  absorbable;             /* set: UST_SUCTION and ABIL_ABSORB_MAGIC turn the spell
                                    into MP (712B4's Btl_AbsorbsSpell); also picks the cast's
                                    ring (Btl_StartAbsorbableCastRing or Btl_StartCastRing) */
@@ -203,17 +242,23 @@ typedef struct {
 // 5-bit field at bit 2, and 5BA18's Btl_CalcDamage reads +5 as a byte, next to spellDef_t's
 // element. Type and member names invented (R7)
 typedef struct {
-    u8  unk_0;                  /* 0..4: the chance class of Btl_GetFastDrawClass */
+    u8  chanceClass;            /* 0..4: how hard it is to learn (Btl_GetFastDrawClass,
+                                   Btl_RollFastDraw) */
     u8  cost;                   /* copied to fastDrawSlot_t.cost */
     u16 power;                  /* the amount passed to Btl_FastDrawDamage (8CCB8) */
-    u16 unk_4_0 : 2;
-    u16 unk_4_2 : 5;            /* 858BC tests 0x1 and 0x2 */
+    u16 usable : 2;             /* USABLE_* (Game_IsFastDrawUsable) */
+    u16 targets : 5;            /* TARGET_* (Game_GetFastDrawTarget) */
     u16 unk_4_7 : 1;
-    u8  element;                /* ELEM_*; copied to the unit's unk_10E (Btl_CalcDamage) */
-    u8  unk_6;                  /* 8CCB8 stores it in unk_24[3] or unk_24[4] */
+    u8  element;                /* ELEM_*; copied to the unit's hitElements (Btl_CalcDamage) */
+    u8  timer;                  /* the stateTimers value of UST_CONFUSION ("Psycho Crack") or
+                                   UST_NULLIFY ("Shadow Bind"); of FASTDRAW_BLAST_CHARGE an
+                                   amount (8CCB8) */
     u8  chance;                 /* out of 100 (Btl_Chance, Btl_FastDrawChance) */
-    u8  unk_8;                  /* (func_8009E090) */
-    u8  unk_9[0x3];
+    u8  unk_8;                  /* 100, but 50 for FASTDRAW_SLASH_RAVE: its chance of each further
+                                   hit; func_8009E090 returns it for any */
+    u8  unk_9;
+    u8  sound;                  /* as armDef_t.sound */
+    u8  unk_B;
 } fastDrawDef_t;
 
 // Fast Draw kinds the code tests (fastDrawNames; invented names, R7)
@@ -268,14 +313,19 @@ typedef struct {
 // 0xA-byte records enemySkillDefs by the action of a command of kind 0xFD (214; used by 5BA18,
 // 6C9EC, 8CCB8; Btl_GetEnemySkillDef returns one). Type and member names invented (R7)
 typedef struct {
-    u16 unk_0;                  /* a percentage of the target's (Btl_SkillHit, Btl_SkillBodyPowerSteal) */
-    u16 unk_2_0 : 2;            /* flags 0x1, 0x2 (func_8009EED4, Btl_IsEnemySkillSpell) */
-    u16 unk_2_2 : 5;            /* a 5-bit value (Btl_GetEnemySkillTarget) */
+    u16 power;                  /* a percentage of the damage (Btl_SkillHit) or of the target's
+                                   maxHp (Btl_SkillMaxHpHit); times STAT_SORCERY for magic
+                                   (Btl_SkillMagicHit) */
+    u16 kind : 2;               /* 0x1 a skill, 0x2 a spell (Btl_IsEnemySkillSpell) */
+    u16 targets : 5;            /* TARGET_*, seen from the party (Btl_GetEnemySkillTarget) */
     u16 unk_2_7 : 1;
-    u8  element;                /* ELEM_*: copied to the unit's unk_10E (Btl_CalcDamage) */
-    u8  unk_4;
-    u8  unk_5;                  /* a chance out of 100 (Btl_SkillSetState); an amount (Btl_SkillBustis) */
-    u8  unk_6[0x4];
+    u8  element;                /* ELEM_*: copied to the unit's hitElements (Btl_CalcDamage) */
+    u8  unk_4;                  /* the spells': as spellDef_t.timer; no reader */
+    u8  chance;                 /* out of 100 (Btl_SkillSetState); the amount of a boost
+                                   (Btl_SkillBustis) */
+    u8  unk_6[0x2];
+    u8  sound;                  /* as armDef_t.sound */
+    u8  unk_9;
 } enemySkillDef_t;
 
 // The Guardians: 0xA-byte records guardianDefs by rune index (the Guardian rune in the EQUIP_RUNE
@@ -287,14 +337,15 @@ typedef struct {
 typedef struct {
     u16 power;                  /* an amount (Btl_GuardianCastleRune, Btl_GuardianLifeRune) */
     u8  element;                /* ELEM_*: passed to Btl_CountByElements as its mask, copied to the
-                                   unit's unk_10E (Btl_CalcDamage) */
+                                   unit's hitElements (Btl_CalcDamage) */
     u8  unk_3;                  /* no reader seen */
     u8  chance;                 /* in percent (Btl_GuardianSetState) */
-    u8  unk_5;
-    u8  unk_6;
-    u8  unk_7;
-    u8  unk_8;
-    u8  unk_9;                  /* tested by Btl_SummonGuardian */
+    u8  sound;                  /* as armDef_t.sound (Btl_PartySummon) */
+    u8  fieldR;                 /* the field's colour while it is there (Btl_PartySummon) */
+    u8  fieldG;
+    u8  fieldB;
+    u8  onParty;                /* not 0: works on the party, not on the monsters
+                                   (Btl_SummonGuardian): the Life Rune, .. */
 } guardianDef_t;
 
 // in address order

@@ -448,7 +448,7 @@ held:
             return;
         }
         cell = &mdl->cells[mdl->cell];
-        if ( cell->unk_19 ) {
+        if ( cell->hidden ) {
             mdl->cell++;
         } else {
             quad = ctx->quadCount;

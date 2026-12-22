@@ -85,7 +85,7 @@ struct fldActor_s {
     s32                     scaleX;     // the sprite's scale with BODYF_SCALED, 0x1000 = 1;
     s32                     scaleY;     // Fld_ActorBounce keeps the parts of its steps below a
                                         // pixel here instead
-    s16                     unk_84;     // set over ground kind 3 (Fld_ActorFall): the other
+    s16                     fallBehind; // set over ground kind 3 (Fld_ActorFall): the other
                                         // depth, as fldLeaderMove_t.unk_18
     s16                     fallScaleX; // the scale of a falling actor, 0x1000 = 1
     s16                     fallScaleY; // (Fld_StartActorFall); of a bouncing one, its direction
@@ -100,9 +100,9 @@ struct fldActor_s {
     u32                     flags;      // ACTF_*
     s32                     stepX;      // the step of the frame, x and z (Fld_MoveActor)
     s32                     stepZ;
-    s16                     unk_9C;     // the handler's own: the bounce's speed up or down, 64..88
-    s16                     unk_9E;     // at its start (Fld_StartActorBounce), and the speed of
-                                        // the next bounce, unk_9C - 0xC0; the map programs keep
+    s16                     workA;      // the handler's own: the bounce's speed up or down, 64..88
+    s16                     workB;      // at its start (Fld_StartActorBounce), and the speed of
+                                        // the next bounce, workA - 0xC0; the map programs keep
                                         // offsets and frames in them
 };
 

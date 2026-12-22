@@ -158,7 +158,7 @@ void Sys_LoadChBin( void )
     s32     n;
 
     n = leaderId;
-    if ( scriptBlock.unk_D4 ) {
+    if ( scriptBlock.walkOnly ) {
         n = 4;
     } else {
         n = Game_GetCharLook( n );

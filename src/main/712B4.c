@@ -886,7 +886,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 0:
         if ( unit->step == 0 ) {
             unit->step++;
-            battleMenuRingSound = (s8)Btl_GetArmDef( unit->cmd->action )->unk_9[1];
+            battleMenuRingSound = (s8)Btl_GetArmDef( unit->cmd->action )->sound;
             Btl_LoadActionFiles( (s32)ctx, AFILES_ARM, unit->cmd->action, AFMODE_START );
             Btl_ShotOverMove( ctx, &unit->move, 3 );
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
@@ -910,7 +910,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 }
                 unit->cmd->arg = 1;
             }
-            battleMenuRingSound = (s8)Btl_GetFastDrawDef( unit->cmd->action & 0xF )->unk_9[1];
+            battleMenuRingSound = (s8)Btl_GetFastDrawDef( unit->cmd->action & 0xF )->sound;
             Btl_LoadActionFiles( (s32)ctx, AFILES_FAST_DRAW, unit->cmd->action & 0xF,
                                  AFMODE_START );
             if ( unit->cmd->action == 0xB ) {
@@ -991,7 +991,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 0:
             unit->step++;
             if ( unit->force == FORCE_MYSTIC ) {
-                battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
+                battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->sound;
                 Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_START );
                 Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_FINISH );
                 unit->step = 0;
@@ -1001,7 +1001,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
                 Btl_PlayAnim( ctx, unit->objId, 9, 4 );
                 Btl_PickMagicShot( ctx, unit );
-                battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
+                battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->sound;
                 Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_START );
             }
             break;
@@ -1148,7 +1148,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->move.from = unit->move.to;
         Btl_PickUnitShot( ctx, unit );
         if ( unit->slot == CHAR_CECILIA && unit->force == FORCE_MYSTIC ) {
-            battleMenuRingSound = ( itemDefs[unit->cmd->action].unk_1C.half >> 9 & 2 )
+            battleMenuRingSound = ( itemDefs[unit->cmd->action].mysticUse.half >> 9 & 2 )
                                   ? 0x2F : -1;
         } else {
             battleMenuRingSound = ( unit->cmd->action == ITEM_GELLA_COIN
@@ -1173,7 +1173,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_LoadActionFiles( (s32)ctx, AFILES_ITEM, unit->cmd->action, AFMODE_FINISH );
             Btl_IdlePartyUnit( ctx, ctx->slot );
             if ( unit->slot != CHAR_CECILIA || unit->force != FORCE_MYSTIC
-                 || ( itemDefs[unit->cmd->action].unk_1C.half >> 9 & 2 ) ) {
+                 || ( itemDefs[unit->cmd->action].mysticUse.half >> 9 & 2 ) ) {
                 Btl_ShotCmdTarget( ctx, unit );
             }
             unit->step = 0;
@@ -1246,9 +1246,9 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             Btl_SetPartyObjFlags( 0, ctx );
             e = Btl_GetGuardianDef( unit->cmd->action );
-            battleMenuRingSound = e->unk_5;
+            battleMenuRingSound = e->sound;
             Btl_LoadFile( 6, 0 );
-            Btl_SetFieldColor( ctx, e->unk_6, e->unk_7, e->unk_8, 16, 0 );
+            Btl_SetFieldColor( ctx, e->fieldR, e->fieldG, e->fieldB, 16, 0 );
         }
         break;
     case 2:

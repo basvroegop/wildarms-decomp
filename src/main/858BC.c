@@ -1126,9 +1126,9 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
         break;
     case CMD_ENEMY_SPELL:
         bits = Game_GetSpellTarget( unit->cmd->action );
-        if ( bits & 0x7 ) {
+        if ( bits & TARGETS_FOES ) {
             unit->cmd->targetGroup = GROUP_PARTY;
-        } else if ( bits & 0x18 ) {
+        } else if ( bits & TARGETS_ALLIES ) {
             if ( Btl_Chance( 100, 50 ) ) {
                 group = ctx->group;
             } else {
@@ -1139,7 +1139,7 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
             }
             unit->cmd->targetGroup = group;
         }
-        if ( bits & 0xB ) {
+        if ( bits & TARGETS_MANY ) {
             unit->cmd->targetSlot = -1;
         } else {
             Btl_TargetMonsterCmdSlot( ctx, unit );
@@ -1147,9 +1147,9 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
         break;
     case CMD_ENEMY_SKILL:
         bits = Btl_GetEnemySkillTarget( unit->cmd->action );
-        if ( bits & 0x2 ) {
+        if ( bits & TARGET_ENEMIES ) {
             unit->cmd->targetGroup = -1;
-        } else if ( bits & 0x5 ) {
+        } else if ( bits & ( TARGET_ENEMY | TARGET_GROUP ) ) {
             if ( Btl_Chance( 100, 50 ) ) {
                 group = ctx->group;
             } else {
@@ -1157,10 +1157,10 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
                 group = ctx->groups.ids[group];
             }
             unit->cmd->targetGroup = group;
-        } else if ( bits & 0x18 ) {
+        } else if ( bits & TARGETS_ALLIES ) {
             unit->cmd->targetGroup = GROUP_PARTY;
         }
-        if ( bits & 0xB ) {
+        if ( bits & TARGETS_MANY ) {
             unit->cmd->targetSlot = -1;
         } else {
             Btl_TargetMonsterCmdSlot( ctx, unit );
@@ -1203,7 +1203,7 @@ s32 Btl_ListAutoArms( s32 mask )
             }
             menuListIds[n] = id;
             menuListCounts[n] = gameState.arms[i].bullets;
-            if ( menuListCounts[n] == 0 || !( armDefs[menuListIds[n]].unk_4_2 & mask ) ) {
+            if ( menuListCounts[n] == 0 || !( armDefs[menuListIds[n]].targets & mask ) ) {
                 continue;
             }
             // RULE-EXCEPTION: R25, undeclared: retail uses the s16 result unextended (97C70.h)
@@ -1405,7 +1405,7 @@ s32 Btl_ListAutoSpells( s32 mask )
                 menuListIds[n] = id;
                 menuListCounts[n] = spellDefs[gameState.spells[i]].cost;
                 if ( menuListCounts[n] <= gameState.chars[CHAR_CECILIA].mp
-                     && ( spellDefs[menuListIds[n]].unk_6_2 & mask ) ) {
+                     && ( spellDefs[menuListIds[n]].targets & mask ) ) {
                     n++;
                 }
             }
@@ -1998,14 +1998,14 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
     }
     if ( id >= 0 ) {
         mask = armDefs[id].element;
-        if ( armDefs[id].unk_4_2 & 2 ) {
+        if ( armDefs[id].targets & TARGET_ENEMIES ) {
             if ( !Btl_CountByElements( ctx, mask, COUNT_NULLIFY ) ) {
                 slot = -1;
                 group = -1;
             } else {
                 id = -1;
             }
-        } else if ( armDefs[id].unk_4_2 & 1 ) {
+        } else if ( armDefs[id].targets & TARGET_GROUP ) {
             if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) != NULL ) {
                 slot = -1;
             } else {
@@ -2118,14 +2118,14 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
     }
     if ( id >= 0 ) {
         mask = armDefs[id].element;
-        if ( armDefs[id].unk_4_2 & 2 ) {
+        if ( armDefs[id].targets & TARGET_ENEMIES ) {
             if ( !Btl_CountByElements( ctx, mask, COUNT_RESIST ) ) {
                 slot = -1;
                 group = -1;
             } else {
                 id = -1;
             }
-        } else if ( armDefs[id].unk_4_2 & 1 ) {
+        } else if ( armDefs[id].targets & TARGET_GROUP ) {
             if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) != NULL ) {
                 slot = -1;
             } else {
@@ -2616,10 +2616,10 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
     }
     if ( id >= 0 ) {
         kind = id % 16;
-        if ( fastDrawDefs[kind].unk_4_2 & 2 ) {
+        if ( fastDrawDefs[kind].targets & TARGET_ENEMIES ) {
             slot = -1;
             group = -1;
-        } else if ( fastDrawDefs[kind].unk_4_2 & 1 ) {
+        } else if ( fastDrawDefs[kind].targets & TARGET_GROUP ) {
             Btl_PickGroup( ctx, &group );
             slot = -1;
         } else if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
@@ -2711,10 +2711,10 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
         }
     }
     if ( id >= 0 ) {
-        if ( fastDrawDefs[id].unk_4_2 & 2 ) {
+        if ( fastDrawDefs[id].targets & TARGET_ENEMIES ) {
             slot = -1;
             group = -1;
-        } else if ( fastDrawDefs[id].unk_4_2 & 1 ) {
+        } else if ( fastDrawDefs[id].targets & TARGET_GROUP ) {
             Btl_PickGroup( ctx, &group );
             slot = -1;
         } else if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {

@@ -11,7 +11,7 @@ func_8015D4E4
 */
 s32 func_8015D4E4( void )
 {
-    return mainIface->gameState->player->unk_E0;
+    return mainIface->gameState->player->jump;
 }
 
 /*

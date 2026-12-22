@@ -21,8 +21,8 @@ typedef struct {
     s16 h;                          // height in 16-pixel units
     s16 x;                          // 0..223 on OPTION_SCREEN
     s16 y;                          // 8..167 on OPTION_SCREEN
-    s16 unk_C;                      // the view's offset into it (Fld_DrawActors)
-    s16 unk_E;
+    s16 actorX;                     // the view's offset into it (Fld_DrawActors)
+    s16 actorY;
     u8  unk_10[0x4];
 } fldWindow_t;
 
@@ -76,13 +76,13 @@ typedef struct {
     short   x2, y2;
     short   x3, y3;
     short   x4, y4;
-    u_long  unk_1C;                 // the end word 0x50005000
+    u_long  end;                    // the end word 0x50005000
 } lineF5_t;
 
 // Sets up a lineF5_t the way the SDK's setLineF4 does its type: the length word (7), command
 // 0x48 and the end word. An invented name (R7) after the SDK's (Fld_InitLayers, 8CCB8's
 // Menu_InitScreens)
-#define setLineF5( p )  ( ( p )->tag = 0x07000000, ( p )->code = 0x48, ( p )->unk_1C = 0x50005000 )
+#define setLineF5( p )  ( ( p )->tag = 0x07000000, ( p )->code = 0x48, ( p )->end = 0x50005000 )
 
 /* The mouse cursor's primitives at mouseCursor, one set per frame buffer (invented names, R7) */
 typedef struct {

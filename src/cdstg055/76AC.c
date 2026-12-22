@@ -12,7 +12,7 @@ func_801566AC
 */
 s32 func_801566AC( void )
 {
-    return mainIface->gameState->player->unk_E0;
+    return mainIface->gameState->player->jump;
 }
 
 /*

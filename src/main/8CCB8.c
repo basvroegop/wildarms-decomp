@@ -219,7 +219,7 @@ s32 Game_UseArm( void )
     s32 target;
 
     kind = menuState->skillId[0];
-    if ( Game_GetArmTarget( kind ) & 8 ) {
+    if ( Game_GetArmTarget( kind ) & TARGET_PARTY ) {
         target = -1;
     } else {
         target = gameState.party.ids[menuState->target];
@@ -310,9 +310,10 @@ Fast Draw counterpart of 33EE8's Game_IsSpellUsable; 6C9EC picks one of the thre
 */
 s32 Game_IsFastDrawUsable( s32 id )
 {
-    u16 flags = Btl_GetFastDrawDef( id )->unk_4_0;
+    u16 flags = Btl_GetFastDrawDef( id )->usable;
 
-    return ( runFlags & RUNF_BATTLE ) ? ( flags & 0x1 ) : ( flags & 0x2 );
+    return ( runFlags & RUNF_BATTLE ) ? ( flags & USABLE_IN_BATTLE )
+                                       : ( flags & USABLE_ON_FIELD );
 }
 
 /*
@@ -325,7 +326,7 @@ of Game_GetSpellTarget)
 */
 s32 Game_GetFastDrawTarget( s32 id )
 {
-    return Btl_GetFastDrawDef( id )->unk_4_2;
+    return Btl_GetFastDrawDef( id )->targets;
 }
 
 /*
@@ -338,7 +339,7 @@ invented name, R7)
 */
 s32 Btl_GetFastDrawClass( s32 id )
 {
-    return Btl_GetFastDrawDef( id )->unk_0;
+    return Btl_GetFastDrawDef( id )->chanceClass;
 }
 
 /*
@@ -462,7 +463,7 @@ s32 Btl_FastDrawHitPsychoCrack( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
 
     if ( Btl_Chance( 100, entry->chance ) && !Btl_ResistsState( target, UST_CONFUSION ) ) {
         Btl_SetBit( target, target->stateBits, UST_CONFUSION );
-        target->stateTimers[UST_CONFUSION] = entry->unk_6;
+        target->stateTimers[UST_CONFUSION] = entry->timer;
     }
     target->hitAmount = Btl_FastDrawDamage( ctx, target, entry->power );
     return 1;
@@ -518,7 +519,7 @@ s32 Btl_FastDrawHitSonicBuster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
             break;
         case FASTDRAW_BLAST_CHARGE:
             if ( mainTargetGroup != group || mainTargetSlot != slot ) {
-                amount = entry->unk_6;
+                amount = entry->timer;
                 break;
             }
         default:
@@ -668,7 +669,7 @@ s32 Btl_FastDrawHitShadowBind( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 s
         if ( !Btl_TestBit( target->stateBits, UST_NULLIFY ) ) {
             if ( Btl_FastDrawChance( ctx, 100, entry->chance ) ) {
                 Btl_SetBit( target, target->stateBits, UST_NULLIFY );
-                target->stateTimers[UST_NULLIFY] = ( rand() & 1 ) ? 0 : entry->unk_6;
+                target->stateTimers[UST_NULLIFY] = ( rand() & 1 ) ? 0 : entry->timer;
                 return 1;
             }
         } else {
@@ -747,7 +748,7 @@ s32 Game_UseFastDraw( void )
     s32 target;
 
     id = menuState->skillId[1];
-    if ( Game_GetFastDrawTarget( id ) & 8 ) {
+    if ( Game_GetFastDrawTarget( id ) & TARGET_PARTY ) {
         target = -1;
     } else {
         target = gameState.party.ids[menuState->target];
@@ -841,7 +842,7 @@ Flag 0x1 of id's enemySkillDefs record
 */
 s32 func_8009EED4( s32 id )
 {
-    return Btl_GetEnemySkillDef( id )->unk_2_0 & 0x1;
+    return Btl_GetEnemySkillDef( id )->kind & 0x1;
 }
 
 /*
@@ -855,7 +856,7 @@ of the spells come first in enemySkillNames ("Shield", "Revive", "Heal", ..)
 */
 s32 Btl_IsEnemySkillSpell( s32 id )
 {
-    return Btl_GetEnemySkillDef( id )->unk_2_0 & 0x2;
+    return Btl_GetEnemySkillDef( id )->kind & 0x2;
 }
 
 /*
@@ -868,7 +869,7 @@ Btl_TargetMonsterCmd reads it as Game_GetSpellTarget for the spells)
 */
 s32 Btl_GetEnemySkillTarget( s32 id )
 {
-    return Btl_GetEnemySkillDef( id )->unk_2_2;
+    return Btl_GetEnemySkillDef( id )->targets;
 }
 
 /*
@@ -892,7 +893,7 @@ s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
               || Btl_TestBit( target->abilities, ABIL_NO_FATAL ) ) ) {
         return 0;
     }
-    if ( Btl_Chance( 100, entry->unk_5 ) && !Btl_ResistsState( target, bit ) ) {
+    if ( Btl_Chance( 100, entry->chance ) && !Btl_ResistsState( target, bit ) ) {
         Btl_SetBit( target, target->stateBits, bit );
         switch ( bit ) {
         case UST_NULLIFY:
@@ -940,7 +941,7 @@ s32 Btl_SkillHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     s32                 value;
 
     value = Btl_Vary( unit->stats[STAT_ATTACK] * 2 - target->stats[STAT_DEFENCE], 10, 0 );
-    return target->hitAmount = value * Btl_GetEnemySkillDef( id )->unk_0 / 100;
+    return target->hitAmount = value * Btl_GetEnemySkillDef( id )->power / 100;
 }
 
 /*
@@ -957,7 +958,7 @@ s32 Btl_SkillHitNoDefence( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     s32                 value;
 
     value = Btl_Vary( unit->stats[STAT_ATTACK] * 2, 10, 0 );
-    return target->hitAmount = value * Btl_GetEnemySkillDef( id )->unk_0 / 100;
+    return target->hitAmount = value * Btl_GetEnemySkillDef( id )->power / 100;
 }
 
 /*
@@ -972,7 +973,7 @@ s32 Btl_SkillMaxHpHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
-    return target->hitAmount = Btl_Vary( target->maxHp * Btl_GetEnemySkillDef( id )->unk_0 / 100,
+    return target->hitAmount = Btl_Vary( target->maxHp * Btl_GetEnemySkillDef( id )->power / 100,
                                          10, 0 );
 }
 
@@ -990,7 +991,7 @@ s32 Btl_SkillMagicHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
     return target->hitAmount = Btl_Vary( unit->stats[STAT_SORCERY]
-                                         * Btl_GetEnemySkillDef( id )->unk_0
+                                         * Btl_GetEnemySkillDef( id )->power
                                             - target->stats[STAT_RESISTANCE], 10, 0 );
 }
 
@@ -1026,7 +1027,7 @@ s32 Btl_SkillGravityGas( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( n ) {
         target = &ctx->groups.group[group].unit[slot];
         n = target->stateValues[UST_QUICK];
-        target->stateValues[UST_QUICK] -= Btl_GetEnemySkillDef( id )->unk_0;
+        target->stateValues[UST_QUICK] -= Btl_GetEnemySkillDef( id )->power;
         if ( target->stateValues[UST_QUICK] < -100 ) {
             target->stateValues[UST_QUICK] = -100;
         }
@@ -1150,7 +1151,7 @@ s32 Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 old = unit->hp;
     s32                 gain = unit->maxHp - old;
-    s32                 take = target->maxHp * entry->unk_0 / 100;
+    s32                 take = target->maxHp * entry->power / 100;
 
     if ( take < gain ) {
         gain = take;
@@ -1207,11 +1208,11 @@ s32 Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot )
             rec = Game_GetItemDef( entry );
             member = &ctx->groups.group[g].unit[s];
             if ( ( member->cmds[0].kind & 0xF ) == 4 && member->cmds[0].action == entry ) {
-                count -= rec->unk_2.half & 0x1;
+                count -= rec->use.half & ITEMF_USED_UP;
             }
             if ( s == 1 && ( member->cmds[1].kind & 0xF ) == 4
                  && member->cmds[1].action == entry ) {
-                count -= rec->unk_2.half & 0x1;
+                count -= rec->use.half & ITEMF_USED_UP;
             }
         }
         if ( count == 0 ) {
@@ -1340,7 +1341,7 @@ s32 Btl_SkillMindDamage( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 old = target->mp;
 
-    target->mp = old - unit->stats[STAT_ATTACK] * enemySkillDefs[id].unk_0 / 100;
+    target->mp = old - unit->stats[STAT_ATTACK] * enemySkillDefs[id].power / 100;
     if ( target->mp < 0 ) {
         target->mp = 0;
     }
@@ -1672,27 +1673,27 @@ s32 Btl_SkillUnbalanceZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( !Btl_TestBit( unit->stateBits, UST_HYPER ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_HYPER );
         unit->stateTimers[UST_HYPER] = -5;
-        unit->stateValues[UST_HYPER] += entry->unk_5;
+        unit->stateValues[UST_HYPER] += entry->chance;
         if ( unit->stateValues[UST_HYPER] > 100 ) {
             unit->stateValues[UST_HYPER] = 100;
         }
     }
     Btl_SetBit( unit, unit->stateBits, UST_SHIELD );
-    unit->stateValues[UST_SHIELD] += entry->unk_5;
+    unit->stateValues[UST_SHIELD] += entry->chance;
     if ( unit->stateValues[UST_SHIELD] > 10000 ) {
         unit->stateValues[UST_SHIELD] = 10000;
     }
     Btl_SetBit( unit, unit->stateBits, UST_PROTECT );
-    unit->stateValues[UST_PROTECT] += entry->unk_5;
+    unit->stateValues[UST_PROTECT] += entry->chance;
     if ( unit->stateValues[UST_PROTECT] > 10000 ) {
         unit->stateValues[UST_PROTECT] = 10000;
     }
     Btl_SetBit( unit, unit->stateBits, UST_AIR_SCREEN );
-    unit->stateValues[UST_AIR_SCREEN] += entry->unk_5;
+    unit->stateValues[UST_AIR_SCREEN] += entry->chance;
     if ( unit->stateValues[UST_AIR_SCREEN] > 100 ) {
         unit->stateValues[UST_AIR_SCREEN] = 100;
     }
-    Btl_ShowMessage( 0x3B, group, slot, entry->unk_5, 0, 0 );
+    Btl_ShowMessage( 0x3B, group, slot, entry->chance, 0, 0 );
     return 1;
 }
 
@@ -1710,21 +1711,21 @@ s32 Btl_SkillBustis( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     enemySkillDef_t *entry = &enemySkillDefs[id];
 
     Btl_SetBit( unit, unit->stateBits, UST_SHIELD );
-    unit->stateValues[UST_SHIELD] += entry->unk_5;
+    unit->stateValues[UST_SHIELD] += entry->chance;
     if ( unit->stateValues[UST_SHIELD] > 10000 ) {
         unit->stateValues[UST_SHIELD] = 10000;
     }
     Btl_SetBit( unit, unit->stateBits, UST_PROTECT );
-    unit->stateValues[UST_PROTECT] += entry->unk_5;
+    unit->stateValues[UST_PROTECT] += entry->chance;
     if ( unit->stateValues[UST_PROTECT] > 10000 ) {
         unit->stateValues[UST_PROTECT] = 10000;
     }
     Btl_SetBit( unit, unit->stateBits, UST_AIR_SCREEN );
-    unit->stateValues[UST_AIR_SCREEN] += entry->unk_5;
+    unit->stateValues[UST_AIR_SCREEN] += entry->chance;
     if ( unit->stateValues[UST_AIR_SCREEN] > 100 ) {
         unit->stateValues[UST_AIR_SCREEN] = 100;
     }
-    Btl_ShowMessage( 0x3C, group, slot, entry->unk_5, 0, 0 );
+    Btl_ShowMessage( 0x3C, group, slot, entry->chance, 0, 0 );
     return 1;
 }
 
@@ -2042,7 +2043,7 @@ s32 Btl_SummonGuardian( btlCtx_t *ctx )
     s32                 result;     // BUG: unset when no handler runs (retail returns its stack
                                     // slot as is); the callers ignore it
 
-    if ( Btl_GetGuardianDef( unit->cmd->action )->unk_9 ) {
+    if ( Btl_GetGuardianDef( unit->cmd->action )->onParty ) {
         for ( i = 0; i < partySize; i++ ) {
             target = &ctx->groups.group[GROUP_PARTY].unit[partyList.ids[i]];
             if ( target->hp != 0 || unit->cmd->action == 0x25 ) {

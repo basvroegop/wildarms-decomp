@@ -2137,7 +2137,7 @@ void Fld_DrawWorldLayer( fldLayer_t *rec, s32 buf, s32 layer )
     ft4Flag = &layerTileFlags[buf][0][layerTileStarts[layer][buf]];
     top = &layerUpperPrims[buf][0][layerUpperStarts[layer][buf]];
     topFlag = &layerUpperFlags[buf][0][layerUpperStarts[layer][buf]];
-    mask = fldMap.unk_70;
+    mask = fldMap.flightMask;
     r = mapTint.r;
     g = mapTint.g;
     b = mapTint.b;
@@ -3171,8 +3171,8 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
             cell = cell0;
             n = 2;
             w = &fldWindows[pass - 1];
-            x = w->unk_C;
-            yy = w->unk_E;
+            x = w->actorX;
+            yy = w->actorY;
             z = anim->pos.vz;
             if ( orig & 1 ) {
                 n = 3;
@@ -3211,7 +3211,7 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
             } else {
                 count = cell->w;
             }
-            amp = anim->unk_24 <= anim->unk_22 / 3 ? anim->unk_24 : anim->unk_22 / 3;
+            amp = anim->waveMax <= anim->waveLevel / 3 ? anim->waveMax : anim->waveLevel / 3;
             if ( anim == &gameState.player->anim && gameState.player->invisible == 2 ) {
                 count = 0;
             }
@@ -3291,10 +3291,10 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                         xy[2].vy = xy[3].vy = ( ( c0->vy + ( i + 1 ) ) * sy ) >> 12;
                         a = rsin( ( ( frameTimer.vsyncs * 4 + i * 4 ) & 0xFFF ) << 5 )
                             * ( amp & 0xFF ) / 4096;
-                        xy[0].vx = ( ( c0->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
-                        xy[1].vx = ( ( c1->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
-                        xy[2].vx = ( ( c2->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
-                        xy[3].vx = ( ( c3->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
+                        xy[0].vx = ( ( c0->vx + a + anim->waveLevel / 4 ) * sx ) >> 12;
+                        xy[1].vx = ( ( c1->vx + a - anim->waveLevel / 4 ) * sx ) >> 12;
+                        xy[2].vx = ( ( c2->vx + a + anim->waveLevel / 4 ) * sx ) >> 12;
+                        xy[3].vx = ( ( c3->vx + a - anim->waveLevel / 4 ) * sx ) >> 12;
                         break;
                     case 1:
                         poly->v2 = poly->v3 = poly->v0 + i;
@@ -3308,23 +3308,23 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                             a = -rsin( ( ( frameTimer.vsyncs * 4 + i * 4 ) & 0xFFF ) << 5 )
                                 * ( amp & 0xFF ) / 4096;
                         }
-                        xy[0].vx = ( ( c0->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
-                        xy[1].vx = ( ( c1->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
-                        xy[2].vx = ( ( c2->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
-                        xy[3].vx = ( ( c3->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
+                        xy[0].vx = ( ( c0->vx + a + anim->waveLevel / 4 ) * sx ) >> 12;
+                        xy[1].vx = ( ( c1->vx + a - anim->waveLevel / 4 ) * sx ) >> 12;
+                        xy[2].vx = ( ( c2->vx + a + anim->waveLevel / 4 ) * sx ) >> 12;
+                        xy[3].vx = ( ( c3->vx + a - anim->waveLevel / 4 ) * sx ) >> 12;
                         break;
                     case 2:
-                        amp = anim->unk_22 / 3;
+                        amp = anim->waveLevel / 3;
                         poly->u1 = poly->u3 = poly->u0 + i;
                         poly->u0 = poly->u2 = poly->u0 + i;
                         xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
                         xy[1].vx = xy[3].vx = ( ( c0->vx + ( i + 1 ) ) * sx ) >> 12;
                         a = rsin( ( ( frameTimer.vsyncs * 4 + i * 4 ) & 0xFFF ) << 5 )
                             * ( amp & 0xFF ) / 4096;
-                        xy[0].vy = ( ( c0->vy + a + anim->unk_22 / 4 ) * sy ) >> 12;
-                        xy[1].vy = ( ( c1->vy + a + anim->unk_22 / 4 ) * sy ) >> 12;
-                        xy[2].vy = ( ( c2->vy + a - anim->unk_22 / 4 ) * sy ) >> 12;
-                        xy[3].vy = ( ( c3->vy + a - anim->unk_22 / 4 ) * sy ) >> 12;
+                        xy[0].vy = ( ( c0->vy + a + anim->waveLevel / 4 ) * sy ) >> 12;
+                        xy[1].vy = ( ( c1->vy + a + anim->waveLevel / 4 ) * sy ) >> 12;
+                        xy[2].vy = ( ( c2->vy + a - anim->waveLevel / 4 ) * sy ) >> 12;
+                        xy[3].vy = ( ( c3->vy + a - anim->waveLevel / 4 ) * sy ) >> 12;
                         break;
                     case 3:
                         poly->u1 = poly->u3 = poly->u0 + i;

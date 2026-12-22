@@ -1441,7 +1441,7 @@ void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd )
             id = randomizerRows[unit->stats[STAT_LUCK]][rand() & 0xF];
             id = randomizerSpells[id][rand() % randomizerCounts[id]];
             unit->cmd->action = id;
-            unit->cmd->targetGroup = ( spellDefs[id].unk_6_2 & 0x18 ) ? GROUP_PARTY : -1;
+            unit->cmd->targetGroup = ( spellDefs[id].targets & TARGETS_ALLIES ) ? GROUP_PARTY : -1;
             unit->cmd->targetSlot = -1;
             Btl_SetBit( unit, unit->stateBits, UST_RANDOMIZER );
         }
@@ -2016,7 +2016,7 @@ void Btl_LoadAccessoryAbilities( btlUnit_t *unit )
 
     for ( i = 0; i < 4; i++ ) {
         if ( unit->chr->equip[EQUIP_ACCESSORY] >= 0 ) {
-            unit->abilities[i] = itemDefs[unit->chr->equip[EQUIP_ACCESSORY]].unk_20[i];
+            unit->abilities[i] = itemDefs[unit->chr->equip[EQUIP_ACCESSORY]].abilities[i];
         }
     }
 }

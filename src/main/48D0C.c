@@ -94,7 +94,7 @@ s32 Menu_RunPartyMenu( s32 pad )
             }
             if ( partyMenuRequest == 0
                  && ( ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) )
-                      || mapChange != 0 || scriptBlock.unk_D4 != 0
+                      || mapChange != 0 || scriptBlock.walkOnly != 0
                       || ( pushX | pushZ ) != 0 || areaGlow != 0
                       || gameState.player->act.state != 0 || toolRequest != 0
                       || gameState.player->escape != 0

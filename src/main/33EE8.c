@@ -476,7 +476,7 @@ s32 Fld_TouchActors( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push )
             hitFlags = actor->flags;
             found = i + 1;
             if ( ( hitFlags & ACTF_PUSHABLE ) && game->player->knock.state == 0
-                 && game->player->unk_E8 == 0 ) {
+                 && game->player->bounce == 0 ) {
                 hitFlags |= ACTF_PUSHED;
                 if ( push != 0 && ( ( dz != 0 && distX < halfW / 2 && halfD >= distZ )
                                     || ( dx != 0 && halfW >= distX && distZ < halfD / 2 ) ) ) {
@@ -1174,7 +1174,7 @@ void Fld_CountSteps( void )
             stateWalkZ += dz;
             if ( ( stateWalkX + stateWalkZ ) / 32 != 0 ) {
                 stateWalkSteps++;
-                if ( scriptBlock.unk_D4 == 0 ) {
+                if ( scriptBlock.walkOnly == 0 ) {
                     for ( i = 0; i < partySize; i++ ) {
                         ch = &game->chars[game->party.ids[i]];
                         if ( ( ch->states & 8 ) && !( rand() & 7 ) ) {
@@ -1183,11 +1183,11 @@ void Fld_CountSteps( void )
                         if ( ( ch->states & 0x10 ) && !( rand() & 0xF ) ) {
                             ch->states &= ~0x10;
                         }
-                        if ( ( itemDefs[ch->equip[EQUIP_ACCESSORY]].unk_20[1] & 0x40 )
+                        if ( ( itemDefs[ch->equip[EQUIP_ACCESSORY]].abilities[1] & 0x40 )
                              && ch->hp < ch->maxHp ) {
                             ch->hp++;
                         }
-                        if ( ( itemDefs[ch->equip[EQUIP_ACCESSORY]].unk_20[2] & 0x80 )
+                        if ( ( itemDefs[ch->equip[EQUIP_ACCESSORY]].abilities[2] & 0x80 )
                              && stateWalkSteps >= 4 && ch->mp < ch->maxMp ) {
                             ch->mp++;
                         }
@@ -1225,15 +1225,15 @@ void Game_AddHpMpBonus( gameChar_t *ch, s32 id )
     u8 flags;
 
     e = &itemDefs[id];
-    flags = e->unk_20[2];
+    flags = e->abilities[2];
     if ( flags & 0x60 ) {
-        ch->maxHp += ch->maxHp * e->unk_1C.byte[0] / 100;
+        ch->maxHp += ch->maxHp * e->mysticUse.byte[0] / 100;
         if ( ch->maxHp > 9999 ) {
             ch->maxHp = 9999;
         }
     }
     if ( flags & 0x18 ) {
-        ch->maxMp += ch->maxMp * e->unk_1C.byte[0] / 100;
+        ch->maxMp += ch->maxMp * e->mysticUse.byte[0] / 100;
         if ( ch->maxMp > 9999 ) {
             ch->maxMp = 9999;
         }
@@ -1258,7 +1258,7 @@ void Game_CalcMaxHpMp( gameChar_t *ch, s32 id, s32 clamp )
     s32 i;
 
     levels = charLevels[ch - gameState.chars];
-    flags = itemDefs[id].unk_20[2];
+    flags = itemDefs[id].abilities[2];
     if ( flags & 0x60 ) {
         stat = &ch->hp;
         ch->maxHp = 0;
@@ -1367,11 +1367,11 @@ s32 Game_IsItemUsable( s32 id )
 {
     u32 flags;
 
-    flags = Game_GetItemDef( id )->unk_2.half >> 1;
+    flags = Game_GetItemDef( id )->use.half >> 1;
     if ( runFlags & RUNF_BATTLE ) {
-        return flags & 1;
+        return flags & USABLE_IN_BATTLE;
     }
-    return flags & 2;
+    return flags & USABLE_ON_FIELD;
 }
 
 /*
@@ -1383,7 +1383,7 @@ The 5-bit field at bit 3 of entry id's itemDefs flags
 */
 s32 Game_GetItemTarget( s32 id )
 {
-    return ( Game_GetItemDef( id )->unk_2.half >> 3 ) & 0x1F;
+    return ( Game_GetItemDef( id )->use.half >> 3 ) & 0x1F;
 }
 
 /*
@@ -1396,7 +1396,7 @@ how many are left
 */
 s32 Game_UseUpItem( itemDef_t *rec )
 {
-    gameState.itemCounts[menuState->itemSlot] -= rec->unk_2.half & 1;
+    gameState.itemCounts[menuState->itemSlot] -= rec->use.half & ITEMF_USED_UP;
     return gameState.itemCounts[menuState->itemSlot];
 }
 
@@ -1445,13 +1445,13 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
         for ( i = first; i < end; i++ ) {
             unit = &ctx->party->unit[i];
             if ( id >= 0x48 && id < 0x50 ) {
-                unit->chr->states &= ~e->unk_20[0];
-                unit->stateBits[0] &= ~e->unk_20[0];
-                unit->stateBits[1] &= ~e->unk_20[1];
+                unit->chr->states &= ~e->abilities[0];
+                unit->stateBits[0] &= ~e->abilities[0];
+                unit->stateBits[1] &= ~e->abilities[1];
             } else {
-                unit->chr->states &= e->unk_2.byte[1];
-                unit->stateBits[0] &= e->unk_2.byte[1];
-                unit->stateBits[1] &= e->unk_4;
+                unit->chr->states &= e->use.byte[1];
+                unit->stateBits[0] &= e->use.byte[1];
+                unit->stateBits[1] &= e->weakElements;
             }
             oldHp = unit->chr->hp;
             if ( e->stats[0] != 0 ) {
@@ -1495,8 +1495,8 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
         result = 0;
         for ( i = first; i < end; i++ ) {
             ch = &gameState.chars[i];
-            if ( ch->states & ~e->unk_2.byte[1] ) {
-                ch->states &= e->unk_2.byte[1];
+            if ( ch->states & ~e->use.byte[1] ) {
+                ch->states &= e->use.byte[1];
                 result = 1;
             }
             if ( ( id == ITEM_HEAL_BERRY || id == ITEM_POTION_BERRY || id == ITEM_MEGA_BERRY )
@@ -1756,9 +1756,9 @@ s32 Game_UseLuckyCard( s32 id, s32 arg1, s32 arg2 )
 ================
 Game_UseSpellItem
 
-itemUseFns handler: when the battle's current party unit has force 1 and unk_0 2, its command
-becomes kind 3 with the entry's unk_1E (Btl_StartCmd) and Btl_ShowMessage effect 0x26 shows it,
-else effect 0x25; uses up the entry; how many are left
+itemUseFns handler: when the battle's current party unit is Cecilia using FORCE_MYSTIC, its command
+becomes CMD_SKILL with the item's spell (Btl_StartCmd) and message 0x26 shows it, else message
+0x25; uses up the entry; how many are left
 ================
 */
 s32 Game_UseSpellItem( s32 id, s32 mode, s32 target )
@@ -1770,10 +1770,10 @@ s32 Game_UseSpellItem( s32 id, s32 mode, s32 target )
     rec = Game_GetItemDef( id );
     ctx = btlCtx;
     unit = &ctx->party->unit[ctx->slot];
-    if ( unit->force == 1 && unit->slot == 2 ) {
-        unit->cmd->kind = 3;
-        unit->cmd->action = rec->unk_1E;
-        Btl_StartCmd( ctx, unit, 3 );
+    if ( unit->force == FORCE_MYSTIC && unit->slot == CHAR_CECILIA ) {
+        unit->cmd->kind = CMD_SKILL;
+        unit->cmd->action = rec->spell;
+        Btl_StartCmd( ctx, unit, CMD_SKILL );
         // RULE-EXCEPTION: R25, seven arguments here and six below, in one function (6C9EC.h)
         Btl_ShowMessage( 0x26, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
     } else {
@@ -1840,7 +1840,7 @@ s32 Game_UseItem( void )
         return 0;
     }
     id = menuState->itemId;
-    if ( Game_GetItemTarget( id ) & 8 ) {
+    if ( Game_GetItemTarget( id ) & TARGET_PARTY ) {
         target = -1;
     } else {
         target = gameState.party.ids[menuState->target];
@@ -1924,11 +1924,11 @@ s32 Game_IsSpellUsable( s32 id )
 {
     u32 flags;
 
-    flags = Game_GetSpellDef( id )->unk_6_0;
+    flags = Game_GetSpellDef( id )->usable;
     if ( !( runFlags & RUNF_BATTLE ) ) {
-        return flags & 2;
+        return flags & USABLE_ON_FIELD;
     }
-    return flags & 1;
+    return flags & USABLE_IN_BATTLE;
 }
 
 /*
@@ -1940,7 +1940,7 @@ The 5-bit field at bit 2 of the spellDefs entry of id
 */
 s32 Game_GetSpellTarget( s32 id )
 {
-    return Game_GetSpellDef( id )->unk_6_2;
+    return Game_GetSpellDef( id )->targets;
 }
 
 /*
@@ -2050,13 +2050,13 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
             unit->chr->states &= e->mask;
         }
         unit->stateBits[0] &= e->mask;
-        unit->stateBits[1] &= e->unk_8[2];
+        unit->stateBits[1] &= e->keepStates;
         ctx = btlCtx;
         actor = &ctx->groups.group[ctx->group].unit[ctx->slot];
         if ( id == SPELL_HI_REVIVE || id == SPELL_HI_HEAL || id == SPELL_HI_REMEDY ) {
             result = unit->maxHp - unit->hp;
         } else {
-            result = e->unk_8[0] * actor->stats[STAT_SORCERY];
+            result = e->timer * actor->stats[STAT_SORCERY];
         }
         if ( Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
             result = 0;
@@ -2092,7 +2092,7 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
                 if ( id == SPELL_HI_HEAL || id == SPELL_HI_REMEDY ) {
                     result = ch->maxHp - ch->hp;
                 } else {
-                    result = e->unk_8[0] * statTotals[0][2];
+                    result = e->timer * statTotals[0][2];
                 }
                 ch->hp += result;
                 if ( ch->hp > ch->maxHp ) {
@@ -2224,7 +2224,7 @@ s32 Spell_Suction( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     Btl_SetBit( unit, unit->stateBits, UST_SUCTION );
-    unit->stateTimers[UST_SUCTION] = e->unk_8[0];
+    unit->stateTimers[UST_SUCTION] = e->timer;
     return 1;
 }
 
@@ -2320,7 +2320,7 @@ s32 Spell_Field( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     if ( cur->chr != NULL ) {
         i = unit->chr->equip[EQUIP_ACCESSORY];
         if ( i >= 0 ) {
-            n = itemDefs[i].unk_2.byte[1];
+            n = itemDefs[i].use.byte[1];
         }
     }
     if ( n == 0 || ( state->values[1] & n ) ) {
@@ -2416,7 +2416,7 @@ s32 Spell_Reflect( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     Btl_SetBit( unit, unit->stateBits, UST_REFLECT );
-    unit->stateTimers[UST_REFLECT] = e->unk_8[0];
+    unit->stateTimers[UST_REFLECT] = e->timer;
     return 1;
 }
 
@@ -2483,7 +2483,7 @@ s32 Spell_ArmDown( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     s32 old;
 
     e = &spellDefs[id];
-    if ( Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_SHIELD );
         old = unit->stateValues[UST_SHIELD];
         unit->stateValues[UST_SHIELD] -= e->power;
@@ -2510,7 +2510,7 @@ s32 Spell_SlowDown( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     s32 old;
 
     e = &spellDefs[id];
-    if ( Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_QUICK );
         old = unit->stateValues[UST_QUICK];
         unit->stateValues[UST_QUICK] -= e->power;
@@ -2539,9 +2539,9 @@ s32 Spell_Sleep( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     ctx = btlCtx;
     e = &spellDefs[id];
     if ( !( unit->def->flags & MONF_BOSS ) && !Btl_ResistsState( unit, UST_SLEEP )
-         && Btl_Chance( 100, e->unk_8[1] ) ) {
+         && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_SLEEP );
-        unit->stateTimers[UST_SLEEP] = e->unk_8[0];
+        unit->stateTimers[UST_SLEEP] = e->timer;
         Btl_ClearCmds( 0, group, slot );
         Btl_CancelForce( 0, group, slot );
         Btl_ClearBit( unit, unit->stateBits, UST_PROTECTOR );
@@ -2666,7 +2666,7 @@ s32 Spell_Dispell( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlCtx_t *ctx;
 
     ctx = btlCtx;
-    if ( Btl_Chance( 100, spellDefs[id].unk_8[1] ) ) {
+    if ( Btl_Chance( 100, spellDefs[id].chance ) ) {
         Btl_ClearBoosts( unit );
         Btl_ShowMessage( 0x35, group, slot, 0, 0, 0 );
         Btl_SetStateTint( ctx, unit );
@@ -2688,9 +2688,9 @@ s32 Spell_Prison( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     if ( !( unit->def->flags & MONF_BOSS ) && !Btl_TestBit( unit->abilities, ABIL_NO_PRISON )
-         && Btl_Chance( 100, e->unk_8[1] ) ) {
+         && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_PRISON );
-        unit->stateTimers[UST_PRISON] = e->unk_8[0];
+        unit->stateTimers[UST_PRISON] = e->timer;
     }
     return 1;
 }
@@ -2711,7 +2711,7 @@ s32 Spell_Flash( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 
     ctx = btlCtx;
     e = &spellDefs[id];
-    if ( !Btl_ResistsState( unit, UST_FLASH ) && Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( !Btl_ResistsState( unit, UST_FLASH ) && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_FLASH );
         if ( unit->chr != NULL ) {
             Btl_ResetPartyPose( ctx, unit->slot );
@@ -2738,9 +2738,9 @@ s32 Spell_Confusion( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     ctx = btlCtx;
     e = &spellDefs[id];
     if ( !( unit->def->flags & MONF_BOSS ) && !Btl_ResistsState( unit, UST_CONFUSION )
-         && Btl_Chance( 100, e->unk_8[1] ) ) {
+         && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_CONFUSION );
-        unit->stateTimers[UST_CONFUSION] = e->unk_8[0];
+        unit->stateTimers[UST_CONFUSION] = e->timer;
         if ( Btl_TestBit( unit->stateBits, UST_NULLIFY )
              || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
             Btl_ClearCmds( 0, unit->group, unit->slot );
@@ -2768,7 +2768,7 @@ s32 Spell_Silence( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 
     e = &spellDefs[id];
     if ( !( unit->def->flags & MONF_BOSS ) && !Btl_ResistsState( unit, UST_SILENCE )
-         && Btl_Chance( 100, e->unk_8[1] ) ) {
+         && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_SILENCE );
         Btl_ShowMessage( 0x34, arg2, arg3, 0, 0, 0 );
     }
@@ -2808,7 +2808,7 @@ s32 Spell_Hyper( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
         if ( unit->stateValues[UST_HYPER] > 100 ) {
             unit->stateValues[UST_HYPER] = 100;
         }
-        unit->stateTimers[UST_HYPER] = e->unk_8[0];
+        unit->stateTimers[UST_HYPER] = e->timer;
         Btl_ShowMessage( 0x39, arg2, arg3, 0, 0, 0 );
     }
     return 1;
@@ -2853,7 +2853,7 @@ s32 Spell_AntiMagic( btlUnit_t *unit, s32 id )
     e = &spellDefs[id];
     ctx = btlCtx;
     Btl_SetBit( NULL, ctx->states.bits, BST_ANTI_MAGIC );
-    ctx->states.timers[BST_ANTI_MAGIC] = e->unk_8[0];
+    ctx->states.timers[BST_ANTI_MAGIC] = e->timer;
     return 1;
 }
 
@@ -2883,7 +2883,7 @@ s32 Spell_SoulGuard( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     Btl_SetBit( unit, unit->stateBits, UST_SOUL_GUARD );
-    unit->stateTimers[UST_SOUL_GUARD] = e->unk_8[0];
+    unit->stateTimers[UST_SOUL_GUARD] = e->timer;
     return 1;
 }
 
@@ -2900,7 +2900,7 @@ s32 Spell_LockState( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     Btl_SetBit( unit, unit->stateBits, UST_LOCK_STATE );
-    unit->stateTimers[UST_LOCK_STATE] = e->unk_8[0];
+    unit->stateTimers[UST_LOCK_STATE] = e->timer;
     return 1;
 }
 
@@ -2984,7 +2984,7 @@ s32 Spell_Banish( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     if ( !( unit->def->flags & MONF_BOSS ) && !Btl_TestBit( unit->abilities, ABIL_NO_BANISH )
-         && !Btl_TestBit( unit->stateBits, UST_BANISH ) && Btl_Chance( 100, e->unk_8[1] ) ) {
+         && !Btl_TestBit( unit->stateBits, UST_BANISH ) && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_BANISH );
         unit->mp /= 4;
         unit->hp /= 4;
@@ -3065,7 +3065,7 @@ s32 Spell_TryState( btlUnit_t *unit, s32 id, s32 mode )
                                || Btl_TestBit( unit->abilities, 11 ) ) ) {
         return 0;
     }
-    if ( Btl_Chance( 100, e->unk_8[1] ) && !Btl_ResistsState( unit, mode ) ) {
+    if ( Btl_Chance( 100, e->chance ) && !Btl_ResistsState( unit, mode ) ) {
         bits = unit->stateBits;
         Btl_SetBit( unit, bits, mode );
         switch ( mode ) {
@@ -3224,7 +3224,7 @@ s32 Spell_Heavy( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     s32 old;
 
     e = &spellDefs[id];
-    if ( Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_QUICK );
         old = unit->stateValues[UST_QUICK];
         unit->stateValues[UST_QUICK] -= e->power;
@@ -3276,7 +3276,7 @@ s32 Game_CastSpell( void )
     if ( !Game_CanCastSpell( id ) ) {
         return 0;
     }
-    if ( Game_GetSpellTarget( id ) & 8 ) {
+    if ( Game_GetSpellTarget( id ) & TARGET_PARTY ) {
         target = -1;
     } else {
         target = gameState.party.ids[menuState->target];
@@ -3934,7 +3934,7 @@ void Fld_LoadMapData( void )
     fldMap.sounds = fldMap.base[10];
     fldMap.encounterTables.byRect = fldMap.base[11];
     fldMap.regions = fldMap.base[12];
-    fldMap.unk_70 = fldMap.base[13];
+    fldMap.flightMask = fldMap.base[13];
     fldMap.unk_48 = fldMap.base[14];
     progRecs = fldMap.base[15];
     mapSoundOffsets = fldMap.base[16];
@@ -6242,7 +6242,7 @@ s32 Fld_RunScript( s32 pad )
     s32 i;
 
     touch = 0;
-    gameState.player->unk_10 = 0;
+    gameState.player->effects = 0;
     if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) ) ) {
         if ( fldMap.timerStep != 0
              && ( gameState.player->act.state == 0 || gameState.player->act.kind != TOOL_WATCH )
@@ -6269,7 +6269,7 @@ s32 Fld_RunScript( s32 pad )
             // the test for a new actor under ACTF_ON_TOUCH is written in both branches: retail
             // jumps from the first into the one copy GCC keeps (cross-jumping)
             if ( ( pad & 0x200000 ) && pl->escape == 0 && pl->strips == 0 && pl->act.state == 0
-                 && pl->knock.state == 0 && pl->unk_E0 == 0 && pl->unk_E8 == 0
+                 && pl->knock.state == 0 && pl->jump == 0 && pl->bounce == 0
                  && pl->lift.actor == 0 && Fld_CountEffects( FLDFX_HANPAN ) == 0 && ok ) {
                 if ( !( game->leader->touchedFlags & ACTF_ON_TOUCH ) ) {
                     touch = 1;

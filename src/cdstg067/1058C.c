@@ -264,7 +264,7 @@ void func_8015F948( s32 n, fldActor_t *actor )
             actor->fallScaleY = 0x1000;
             actor->timer = 60;
             actor->anim.r = actor->anim.g = actor->anim.b = 0x80;
-            actor->unk_84 = 0;
+            actor->fallBehind = 0;
             actor->body.flags |= BODYF_FADE_OUT_BLEND | BODYF_FALLING;
             actor->anim.flags |= 0x1000;
             actor->anim.resId = actor->def->altAnim / 100 + 400;
@@ -356,62 +356,62 @@ void func_8015FBEC( s32 n, fldActor_t *actor )
     body = &actor->body;
     switch ( actor->stage ) {
     case 0:
-        actor->unk_9E = 216;
+        actor->workB = 216;
         actor->stage++;
         break;
     case 1:
         body->z -= 4;
-        if ( ( actor->unk_9E -= 4 ) == 0 ) {
-            actor->unk_9E = 272;
+        if ( ( actor->workB -= 4 ) == 0 ) {
+            actor->workB = 272;
             actor->stage++;
         }
         break;
     case 2:
         body->x -= 4;
-        if ( ( actor->unk_9E -= 4 ) == 0 ) {
-            actor->unk_9E = 336;
+        if ( ( actor->workB -= 4 ) == 0 ) {
+            actor->workB = 336;
             actor->stage++;
         }
         break;
     case 3:
         body->z -= 4;
-        if ( ( actor->unk_9E -= 4 ) == 0 ) {
-            actor->unk_9E = 272;
+        if ( ( actor->workB -= 4 ) == 0 ) {
+            actor->workB = 272;
             actor->stage++;
         }
         break;
     case 4:
         body->x += 4;
-        if ( ( actor->unk_9E -= 4 ) == 0 ) {
-            actor->unk_9E = 336;
+        if ( ( actor->workB -= 4 ) == 0 ) {
+            actor->workB = 336;
             actor->stage++;
         }
         break;
     case 5:
         body->z += 4;
-        if ( ( actor->unk_9E -= 4 ) == 0 ) {
-            actor->unk_9E = 272;
+        if ( ( actor->workB -= 4 ) == 0 ) {
+            actor->workB = 272;
             actor->stage++;
         }
         break;
     case 6:
         body->x -= 4;
-        if ( ( actor->unk_9E -= 4 ) == 0 ) {
-            actor->unk_9E = 216;
+        if ( ( actor->workB -= 4 ) == 0 ) {
+            actor->workB = 216;
             actor->stage++;
         }
         break;
     case 7:
         body->z += 4;
-        if ( ( actor->unk_9E -= 4 ) == 0 ) {
-            actor->unk_9E = 272;
+        if ( ( actor->workB -= 4 ) == 0 ) {
+            actor->workB = 272;
             actor->stage++;
         }
         break;
     case 8:
         body->x += 4;
-        if ( ( actor->unk_9E -= 4 ) == 0 ) {
-            actor->unk_9E = 216;
+        if ( ( actor->workB -= 4 ) == 0 ) {
+            actor->workB = 216;
             actor->stage = 1;
         }
         break;

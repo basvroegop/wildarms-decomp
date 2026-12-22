@@ -12,7 +12,7 @@ func_80158510
 */
 s32 func_80158510( void )
 {
-    return mainIface->gameState->player->unk_E0;
+    return mainIface->gameState->player->jump;
 }
 
 /*

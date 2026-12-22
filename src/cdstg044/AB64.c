@@ -287,7 +287,7 @@ void func_8015A0A8( s32 n, fldActor_t *actor )
             actor->fallScaleY = 0x1000;
             actor->timer = 60;
             actor->anim.r = actor->anim.g = actor->anim.b = 0x80;
-            actor->unk_84 = 0;
+            actor->fallBehind = 0;
             actor->body.flags |= BODYF_FADE_OUT_BLEND | BODYF_FALLING;
             actor->anim.flags |= 0x1000;
             actor->anim.resId = actor->def->altAnim / 100 + 400;

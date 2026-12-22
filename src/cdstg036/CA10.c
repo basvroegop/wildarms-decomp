@@ -165,7 +165,7 @@ s32 func_8015C1D0( void )
     game = mainIface->gameState;
     result = 0;
     if ( ( game->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) ) == BODYF_IN_VIEW ) {
-        result = game->player->unk_7C == 0;
+        result = game->player->drop == 0;
     }
     return result;
 }
@@ -197,30 +197,30 @@ void func_8015C21C( s32 n, fldActor_t *actor )
             if ( dx <= actor->body.width / 2 ) {
                 mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x4;
                 actor->timer = 12;
-                actor->unk_9C = 0;
+                actor->workA = 0;
                 actor->stage++;
                 actor->body.fracZ = actor->body.z;
             }
         }
         break;
     case 1:
-        actor->unk_9C += 6;
-        actor->body.z = actor->body.fracZ + actor->unk_9C;
+        actor->workA += 6;
+        actor->body.z = actor->body.fracZ + actor->workA;
         if ( --actor->timer == 0 ) {
             actor->timer = 30;
             actor->stage++;
         }
         break;
     case 2:
-        actor->body.z = actor->body.fracZ + actor->unk_9C;
+        actor->body.z = actor->body.fracZ + actor->workA;
         if ( --actor->timer == 0 ) {
             actor->timer = 24;
             actor->stage++;
         }
         break;
     case 3:
-        actor->unk_9C -= 3;
-        actor->body.z = actor->body.fracZ + actor->unk_9C;
+        actor->workA -= 3;
+        actor->body.z = actor->body.fracZ + actor->workA;
         if ( --actor->timer == 0 ) {
             actor->stage = 0;
         }
@@ -270,7 +270,7 @@ void func_8015C4DC( s32 n, char **argv )
         dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
         if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
             actor->timer = 30;
-            actor->unk_9C = 0;
+            actor->workA = 0;
             actor->stage++;
             actor->body.fracZ = actor->body.z;
             mainIface->requests = MAPREQ_NO_ENCOUNTERS;
@@ -386,7 +386,7 @@ void func_8015CA00( s32 n, fldActor_t *actor )
             actor->fallScaleY = 0x1000;
             actor->timer = 60;
             actor->anim.r = actor->anim.g = actor->anim.b = 0x80;
-            actor->unk_84 = 0;
+            actor->fallBehind = 0;
             actor->body.flags |= BODYF_FADE_OUT_BLEND | BODYF_FALLING;
             actor->anim.flags |= 0x1000;
             actor->anim.resId = actor->def->altAnim / 100 + 400;

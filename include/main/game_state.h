@@ -377,7 +377,7 @@ typedef struct {
     u16     tpage;                  // the tpage
     DVECTOR corners[4];             // the quad's corners around the anchor
     u8      flags;                  // 2 semi-transparent
-    u8      unk_19;
+    u8      hidden;
 } fldAnimCell_t;
 
 /* An animation (invented names, R7): Fld_InitAnim (13CAC) sets it up from a resource of four
@@ -406,8 +406,8 @@ typedef struct {
     s8      wave;                   // 1, -3 (1EEF4's Fld_StartEscape..Fld_StepStrips): flag 0x4's
                                     // strips are rows (>= 0) or columns, |wave| pixels each;
                                     // Fld_RunAnim reads it signed
-    s16     unk_22;
-    s16     unk_24;
+    s16     waveLevel;
+    s16     waveMax;
     SVECTOR pos;                    // vx, vy: where it is drawn, from the screen's centre
                                     // (Fld_PlaceAnim: the place less the scroll and half the view,
                                     // scaled; Gfx_AddDrawArea; Fld_ScrPlaceTextBox;
@@ -502,7 +502,7 @@ typedef struct {
     s16                 frames;     // frames left in the current step (Fld_StepLeaderScript)
     u8                  unk_A[0x2];
     fldScale_t          scale;      // the scale while the leader has flag 0x40
-    s16                 unk_18;     // not 0: the fall's other sprite entry (0x1FA, not 0x1F8;
+    s16                 fallBehind;  // not 0: the fall's other sprite entry (0x1FA, not 0x1F8;
                                     // Fld_RunFrame), set on ground kind 3 (Fld_PickLeaderAnim)
     s16                 fallScaleX; // the scale while the leader falls (flag 0x80): 0x1000 = 1
     s16                 fallScaleY; // (Fld_Init, Fld_EndFall), shrinking (Fld_StepFall)
@@ -515,10 +515,10 @@ typedef struct {
     char    text[2];        // a one-character text: the character and its NUL (Fld_InitModeChar
                             // sets it, Fld_DrawModeChars prints it)
     s16     wait;           // frames to wait, < 0 off
-    s16     unk_4;
-    s16     unk_6;          // frames left of unk_4's step
-    s16     unk_8;
-    s16     unk_A;
+    s16     rise;
+    s16     riseSpeed;      // frames left of unk_4's step
+    s16     sway;
+    s16     swaySpeed;
 } fldPlayerChar_t;
 
 // the dash in fldPlayer_t.dash (invented names, R7). A struct: Fld_StepDash reaches all
@@ -572,15 +572,15 @@ typedef struct {
 // besides its place (gameState.leader). Menu_IsPlayerFree and Menu_RunMainMenu test lift to act
 typedef struct {
     s16                 dir;        // direction, 0..23 (Fld_StepFall)
-    s16                 unk_2;
+    s16                 prevDir;
     s32                 stepX;      // the step x and z of the frame (Fld_StepEncounters)
     s32                 stepZ;
     s16                 tileX;      // x and z in tiles: leader's x, z / 16
     s16                 tileZ;      // (Fld_Init)
-    s16                 unk_10;
+    s16                 effects;
     s16                 vehicle;    // 1 + the actor the party rides, 0 on foot; negated while it
                                     // flies (Fld_PickLeaderAnim, 1EEF4's Fld_StepInput)
-    s32                 unk_14;
+    s32                 ground;
     s32                 attr;       // the attribute word of the tile it stands on
                                     // (Fld_ReadTileAhead)
     s32                 prevAttr;   // and the one before it (Fld_ReadTileAhead)
@@ -591,14 +591,14 @@ typedef struct {
     fldDash_t           dash;
     fldLift_t           lift;
     fldKnock_t          knock;
-    s16                 unk_7C;     // Fld_StepLeaderScript
+    s16                 drop;       // Fld_StepLeaderScript
     fldPlayerMode_t     mode;
-    s16                 unk_E0;     // the jump (Fld_StepJump)
-    s16                 unk_E2;
-    s32                 unk_E4;
-    s16                 unk_E8;     // the bounce (Fld_StepBounce)
-    s16                 unk_EA;
-    s32                 unk_EC;
+    s16                 jump;       // the jump (Fld_StepJump)
+    s16                 jumpCount;
+    s32                 jumpSpeed;
+    s16                 bounce;     // the bounce (Fld_StepBounce)
+    s16                 bounceCount;
+    s32                 bounceSpeed;
     s16                 spellTime;  // frames left of Invisible or the curse, 1800 at the start
                                     // (Fld_StepInvisible, Fld_StepCurse, Fld_EffectOrbit)
     s16                 escape;     // the spell Escape in five states, 0 for none (Fld_StepEscape)
@@ -609,7 +609,7 @@ typedef struct {
     s16                 strips;     // the strips of the sprite, 0 for none (Fld_StepStrips)
     u8                  unk_FA[0x2];
     view_t              view;       // a copy of the layer's view (Fld_RunFrame)
-    s16                 unk_148;
+    s16                 hurtTime;
     fldAct_t            act;
     s16                 vehicleKind; // which of the three vehicles (gameState.vehicles), while
                                      // vehicle is set
@@ -789,7 +789,7 @@ typedef struct {
     u8              unk_C4[0x8];
     s32             commonScript;   // the number of the script Fld_StartCommonScript started
     u8              unk_D0[0x4];
-    s32             unk_D4;         // not 0: the leader wears look 4, CH_H.BIN (Sys_LoadChBin),
+    s32             walkOnly;       // not 0: the leader wears look 4, CH_H.BIN (Sys_LoadChBin),
                                     // and the main and party menus, the tools, the dash buttons,
                                     // the random encounters and the states' steps are off
     s32             battleScript;   // the map's script runs during a battle (Fld_RunScript): set
@@ -1114,7 +1114,7 @@ typedef struct {
     sndSfx_t            *sounds;    // the map's sounds, sound bank 2 (51BE4)
     u8                  *soundBanks; // bits 0-1: the map's VABs, bit 7: its sequences
                                     // (Snd_OpenMapVabs)
-    u8                  *unk_70;
+    u8                  *flightMask;
     encounterTables_t   encounterTables; // the random encounters of the map
     encounterSet_t      *encounterSet; // those of the leader's place (Fld_FindEncounters)
     mapRegion_t         **regions;  // the world map's two region lists, picked like

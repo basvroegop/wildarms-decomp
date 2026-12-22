@@ -155,7 +155,7 @@ func_8015D208
 */
 s32 func_8015D208( void )
 {
-    return mainIface->gameState->player->unk_E0;
+    return mainIface->gameState->player->jump;
 }
 
 /*
