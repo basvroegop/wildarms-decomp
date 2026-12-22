@@ -1,4 +1,5 @@
-// 20.h -- what cdgd01's 20.c defines (BIN\CDGD.BIN entry 1; placeholder unit name, R7)
+// 20.h -- what cdgd01's 20.c defines: the attack of Stoldark, the Guardian of the Water Rune
+// (BIN\CDGD.BIN entry 1). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDGD01_20_H
 #define CDGD01_20_H
@@ -8,30 +9,44 @@
 #include "common.h"
 #include "main/main.h"
 
+// its effect kinds (btlOverlayEffectFns)
+#define FXKIND_SHOTS            ( FXKIND_OVERLAY + 2 )   // Btl_EffectShots
+#define FXKIND_SHARDS           ( FXKIND_OVERLAY + 3 )   // Btl_EffectShards
+#define FXKIND_JETS             ( FXKIND_OVERLAY + 59 )  // Btl_EffectJets
+#define FXKIND_WHIRL            ( FXKIND_OVERLAY + 60 )  // Btl_EffectWhirl
+
 // .data (still assembly: asm/cdgd01/data/1B40.data.s)
-extern s32                  D_8017DB40[2][5];   // the animations of func_8017C020's steps, per
-                                                // D_8017DB98; -1 ends a row
-extern s32                  D_8017DB68[3][4];   // per loaded animation: a sound id (-1 none),
-                                                // then up to 3 cue frames (-1 ends)
-extern s32                  D_8017DBAC;     // func_8017C020's frame count, from step 0
-extern u8                   D_8017DB98;     // the repeat count of the effect starts, less one
-extern VECTOR               D_8017DB9C;     // guess: a colour for Btl_SetLightColor (r, g, b in
-                                            // vx..vz), raised by func_8017CBF4
+extern s32     guardianAnims[2][5];         // per highGuardian the animations of
+                                            // Btl_RunStoldarkCmd's steps; -1 ends a row
+extern s32     guardianSounds[3][4];        // per animation a sound id (-1 none), then up to 3 cue
+                                            // frames (-1 ends)
+extern u8      highGuardian;                // the command is Cecilia's Force High Guardian (action
+                                            // RUNE_COUNT and up), not Summon Guardian
+extern VECTOR  lightColor;                  // guess: the light's colour (r, g, b in vx..vz), which
+                                            // grows during the attack
+extern s32     cmdFrames;                   // frames since step 0 of Btl_RunStoldarkCmd
 
-// the camera moves of func_8017C020: it passes all of them its model obj (retail sets a1), which
-// only func_8017C838 and func_8017C958 read
-void func_8017C8BC( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C9DC( btlCtx_t *ctx );
-void func_8017C8FC( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017CA1C( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C838( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C958( btlCtx_t *ctx, btlObj_t *obj );
+/* ===== The command ===== */
 
-s32  func_8017C020( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8017CA80( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos );
-void func_8017CEBC( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay );
-s32  func_8017D3BC( btlCtx_t *ctx, VECTOR *pos, SVECTOR *rot );
-s32  func_8017D6C0( btlCtx_t *ctx, VECTOR *pos );
+s32  Btl_RunStoldarkCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The camera ===== */
+
+// the command passes all of them obj (retail sets a1), which only Btl_CamEnter and
+// Btl_CamEnterHigh read
+void Btl_CamGrown( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamGrownHigh( btlCtx_t *ctx );
+void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttackHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamEnterHigh( btlCtx_t *ctx, btlObj_t *obj );
+
+/* ===== The effects ===== */
+
+s32  Btl_SpawnShots( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                     VECTOR *pos );
+void Btl_SpawnShards( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay );
+s32  Btl_SpawnJets( btlCtx_t *ctx, VECTOR *pos, SVECTOR *rot );
+s32  Btl_SpawnWhirl( btlCtx_t *ctx, VECTOR *pos );
 
 #endif /* CDGD01_20_H */
