@@ -65,7 +65,6 @@ table. State of 2026-12-22 (lane 141).
 | cdstg047 | `Map_StepWaveStrips` | `map_047_ghost_ship.c` | 1244 | 10 (10) | - | loop: as cdstg035's | equal, 901 | all |
 | cdstg049 | `Map_StepWaveStrips` | `map_049_tripillar.c` | 1288 | 10 (10) | - | loop: as cdstg035's | equal, 1328 | all |
 | cdstg059 | `Map_StepWaveStrips` | `map_059_forest_prison.c` | 1244 | 10 (10) | - | loop: as cdstg035's | equal, 901 | all |
-| cdstg062 | `Map_ClipActorStep` | `map_062_heaven_corridor.c` | 1128 | 14 (14) | - | registers: ddx and its absolute value; ddz and the row pointer | equal, 1348 | all |
 | cdstg073 | `Map_StepTwinGrids` | `map_073_malduke.c` | 1568 | 251 (130) | - | frame: 16 unread bytes of no proven type; then registers | equal, 754 | all |
 | cdstg076 | `Map_StepRushBand` | `map_076.c` | 428 | 59 (50) | - | registers: all one off from the layer's scrollY on | equal, 754 | all |
 | cdstg083 | `Map_StartRisingStrips` | `map_083_adlehyde_sky.c` | 264 | 35 (13) | - | loop: which constants are hoisted | equal, 818 | all |

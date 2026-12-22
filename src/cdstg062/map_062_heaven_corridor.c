@@ -304,9 +304,6 @@ void Map_ReadGroundKinds( fldBody_t *body, s32 x, s32 z )
     }
 }
 
-INCLUDE_ASM("asm/cdstg062/nonmatchings/map_062_heaven_corridor", Map_ClipActorStep);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_ClipActorStep
@@ -314,12 +311,6 @@ Map_ClipActorStep
 Clips the step (*dx, *dz) of the body against the half tiles of kind 5 and from 7 on about it
 (Map_ReadGroundKinds): where the body's extent (width, depth, plus 8, halved) overlaps one, the
 step is pushed out along the axis of the smaller overlap. 1 when the step is then (0, 0), else 0
-
-Parked: registers only (14 words): retail keeps ddx in its own register and copies it for the
-absolute value, this source the other way round (and the inner loop's pointer and ddz swap
-registers). ABS(), a ternary and if-forms, declaration orders: no change (lane 68: six abs forms, each
-right after its difference or both after both: no change; ddz / ddx / the row pointer are within
-1% in global-alloc's priorities)
 ================
 */
 s32 Map_ClipActorStep( fldBody_t *body, s32 *dx, s32 *dz )
@@ -371,9 +362,17 @@ s32 Map_ClipActorStep( fldBody_t *body, s32 *dx, s32 *dz )
         for ( j = 0; j < 6; j++ ) {
             if ( groundKinds[i][j] >= 5 && groundKinds[i][j] != 6 ) {
                 ddx = x - ( cx + 4 );
-                adx = ddx < 0 ? -ddx : ddx;
+                if ( ddx >= 0 ) {
+                    adx = ddx;
+                } else {
+                    adx = -ddx;
+                }
                 ddz = z - ( cz + 12 );
-                adz = ddz < 0 ? -ddz : ddz;
+                if ( ddz >= 0 ) {
+                    adz = ddz;
+                } else {
+                    adz = -ddz;
+                }
                 hw = ( body->width + 8 ) / 2;
                 hd = ( body->depth + 8 ) / 2;
                 if ( adx <= hw && adz <= hd && adx < hw && adz < hd ) {
@@ -405,7 +404,6 @@ s32 Map_ClipActorStep( fldBody_t *body, s32 *dx, s32 *dz )
     }
     return blocked;
 }
-#endif
 
 /*
 ================
