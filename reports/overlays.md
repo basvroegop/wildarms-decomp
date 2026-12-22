@@ -51,7 +51,7 @@ Status after this lane: 165 byte gates OK after `rm -rf build asm && make split 
 | 18 | BIN\CDPL00.BIN | data (resource table) | 0x801A3000 | 0x2D000 / 0x35800 | Btl_LoadFile states 2, 5, 20, 50 | - |
 | 19 | BIN\CDPL01.BIN | data (resource table) | 0x801A3000 | as CDPL00 | the same states, when D_8010E004 is set | - |
 | 20 | BIN\CDEN.BIN | data, 420 entries of 0x47800 | 0x801D0000 / 0x801D0800 | 0x20000 + 0x27800 | Btl_LoadFile states 3, 4, 30, 40 | - |
-| 21 | BIN\CDGD.BIN | **code** + data, 21 entries of 0x2D000 | 0x801A3000; first 0x2000 copied to 0x8017C000 | 0x2D000 | Btl_LoadFile state 6, func_80084A88 (712B4) | cdgd00-cdgd20 |
+| 21 | BIN\CDGD.BIN | **code** + data, 21 entries of 0x2D000 | 0x801A3000; first 0x2000 copied to 0x8017C000 | 0x2D000 | Btl_LoadFile state 6, Btl_PartySummon (712B4) | cdgd00-cdgd20 |
 | 22 | BIN\CDEF.BIN | **code**, 13 entries of 0x7000 | 0x8017C000 | 0x7000 | Btl_LoadFile state 7 | cdef00-cdef12 |
 
 So there are 165 code modules for the overlays: 1 + 13 + 21 + 127. In each of them the
@@ -392,18 +392,18 @@ enemy skills and Guardians) also starts there, so main keeps the address and a c
 | 0x8017C000 | cdef04 Btl_FxLockOn (712B4), cdef12 Btl_FxRainbow (7762C), cdef05 Btl_FxEnemyAttack (enemySkillKinds) |
 | 0x8017C07C | cdef09 Btl_FxFlash (7762C), cdef05 Btl_FxEnemyAilment (enemySkillKinds) |
 | 0x8017C2B4 | cdef06 Btl_FxPotionBerry (7D52C), cdef05 Btl_FxEnemyBolt (enemySkillKinds) |
-| 0x8017C65C | cdef06 Btl_FxBulletClip (7EDCC) |
-| 0x8017CBF4 | cdef10 Btl_FxHiHeal (7762C) |
-| 0x8017CF28 | cdef08 Btl_FxDispell (7762C) |
-| 0x8017CFC8 | cdef02 Btl_FxMeteorDiveStart (7762C) |
-| 0x8017D368 | cdef07 Btl_FxRage (7762C) |
+| 0x8017C65C | cdef06 Btl_FxBulletClip (7EDCC), cdgd15 Btl_EffectRays |
+| 0x8017CBF4 | cdef10 Btl_FxHiHeal (7762C), cdgd01 Btl_EffectShots |
+| 0x8017CF28 | cdef08 Btl_FxDispell (7762C), cdgd08 Btl_EffectSurge |
+| 0x8017CFC8 | cdef02 Btl_FxMeteorDiveStart (7762C), cdgd11 Btl_EffectFreeze, cdgd20 Btl_EffectGather |
+| 0x8017D368 | cdef07 Btl_FxRage (7762C), cdgd17 Btl_EffectShotTrail |
 
-The last five are also entries of 8CCB8's table of Guardian effects.
+The cdgd functions are entries of 8CCB8's table of Guardian effects, btlOverlayEffectFns.
 
 ## 5. BIN\CDGD.BIN: modules cdgd00-cdgd20 (part 1)
 
-- **Load:** Btl_LoadFile, state 6, reads entry D_800D2EB4 (0x2D000 bytes at 0x2D000 * n) to 0x801A3000.
-  func_80084A88 (712B4) copies its first 0x2000 bytes, the overlay, to 0x8017C000. The rest of the entry
+- **Load:** Btl_LoadFile, state 6, reads entry summonPlace (0x2D000 bytes at 0x2D000 * n) to 0x801A3000.
+  Btl_PartySummon (712B4) copies its first 0x2000 bytes, the overlay, to 0x8017C000. The rest of the entry
   stays at 0x801A5000 as data. That part has no code markers (no `jr $ra` in any of the 21 entries) and is
   not part of the module.
 - **Layout:** each overlay is rodata from 0, one C unit from 0x1C or 0x20, and .data from 0x13E8-0x1E28,
@@ -415,11 +415,255 @@ The last five are also entries of 8CCB8's table of Guardian effects.
   cdgd03/07.
 - **Progress:** 2 of 292 functions in C (the empty functions).
 
+### What cdgd00-cdgd20 serve, and their names (naming round 130, 2026-12-22)
+
+All names are invented (R7). **Which Guardian an entry serves is strong evidence:** Btl_PartySummon loads entry
+`summonPlace` (= action % RUNE_COUNT), 7EDCC's guardianCmds[n] is the entry's command, guardianFileNames[n] its
+model file, and main's name tables give the rune and the Guardian. An action of RUNE_COUNT and up is Cecilia's Force
+"High Guardian": the overlay's flag `highGuardian` picks its second attack (cdgd07 keeps the opposite,
+`plainGuardian`). **What an effect is called rests on behaviour only**; main has no text for any of them.
+
+The pattern is that of section 4, with these additions:
+
+| form | meaning |
+|---|---|
+| `Btl_Run<Guardian>Cmd` | the command, the entry function: guardianCmds[n] |
+| `Btl_Cam<Moment>[High]` | the camera the command sets at a moment: Enter (step 0), Grown (the model has its full size), Charge, Attack, Hit; High is the High Guardian's own |
+| `Btl_Spawn<Name>`, `Btl_Effect<Name>` | the starter and the handler of `FXKIND_<NAME>`, which is FXKIND_OVERLAY (1500) + its index in 8CCB8's btlOverlayEffectFns |
+| `guardianAnims`, `guardianSounds` | the animation per step and the sound with its cue frames per animation, for both forms |
+
+**The shared templates.** One name per template in every overlay; the copies differ in constants (count, model, colour,
+frames) and in what they start:
+
+| template | overlays | what it does |
+|---|---|---|
+| Btl_EffectShards | 00, 01, 02, 03, 05, 06, 10, 13 | models that fly apart from one point, spinning, and shrink to nothing |
+| Btl_EffectWhirl | 00, 01, 02, 03, 05, 09, 17, 18, 19, 20 | models on the ground that turn, widen and light up, then fade |
+| Btl_EffectBarrage | 00, 05, 07, 09, 10, 11, 15, 17, 19, 20 | no picture of its own: starts another effect at random places, further out each time |
+| Btl_EffectBlast | 05, 06, 08, 12, 15, 16 | one model that grows from nothing and lights up, then fades |
+| Btl_EffectPuffs | 02, 05, 14, 16, 18 | sprites that appear around a point one after the other and play once |
+| Btl_EffectGather | 13, 15, 18, 20 | sprites that come together at a point, shrinking (cdef06 Btl_EffectGather) |
+| Btl_EffectFall | 00, 06, 11, 13, 16 | models or sprites that come down over the field one after the other |
+| Btl_EffectShots | 01, 02, 03, 09, 14, 17, 19 | models or sprites that go to the target one after the other |
+| Btl_EffectShotTrail | 14, 17, 19 | the copy a shot leaves behind, which fades |
+| Btl_EffectRays | 10, 15 | models that stretch along their way (no caller in either) |
+| Btl_EffectPillar | 10, 15 | a tall column that narrows until it is gone |
+| Btl_EffectPortal | 07, 12 | a ring of models that opens, stays and closes, turning |
+| Btl_EffectThrow | 12, 14 | one thing thrown at the target |
+
+**Per overlay** (addresses less 0x80100000, + n: the kind less FXKIND_OVERLAY):
+
+**cdgd00** (`src/cdgd00/1C.c`): Gurdijeff, the Earth Rune. Its attack: bursts and whirls at random places around it, further out each time (Btl_SpawnBarrage); as the High Guardian also models that fall and break into shards.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunGurdijeffCmd |
+| The camera | 7C370 Btl_CamEnter, 7C428 Btl_CamAttack |
+| The effects | 7C468 Btl_SpawnFall, 7C580 Btl_EffectFall (+0), 7C938 Btl_SpawnShards, 7CA00 Btl_EffectShards (+1), 7CE18 Btl_SpawnBarrage, 7CEC4 Btl_SpawnBurst, 7CFB4 Btl_EffectBarrage (+57), 7D140 Btl_SpawnWhirl, 7D1EC Btl_EffectWhirl (+58) |
+| .data | 7D5B0 guardianAnims, 7D5D0 guardianSounds, 7D600 highGuardian, 7D604 lightColor |
+
+**cdgd01** (`src/cdgd01/20.c`): Stoldark, the Water Rune. Its attack: sprites that fly at every enemy and break into shards; as the High Guardian it spins forward through the field between jets of sprites and breaks shards off every enemy.
+
+| group | functions |
+|---|---|
+| The command | 7C020 Btl_RunStoldarkCmd |
+| The camera | 7C838 Btl_CamEnter, 7C8BC Btl_CamGrown, 7C8FC Btl_CamAttack, 7C958 Btl_CamEnterHigh, 7C9DC Btl_CamGrownHigh, 7CA1C Btl_CamAttackHigh |
+| The effects | 7CA80 Btl_SpawnShots, 7CBF4 Btl_EffectShots (+2), 7CEBC Btl_SpawnShards, 7CFA4 Btl_EffectShards (+3), 7D3BC Btl_SpawnJets, 7D4A4 Btl_EffectJets (+59), 7D6C0 Btl_SpawnWhirl, 7D788 Btl_EffectWhirl (+60) |
+| .data | 7DB40 guardianAnims, 7DB68 guardianSounds, 7DB98 highGuardian, 7DB9C lightColor, 7DBAC cmdFrames |
+
+**cdgd02** (`src/cdgd02/1C.c`): Moa Gault, the Fire Rune. Its attack: three volleys of sprites at the first enemy; as the High Guardian it rises, dives and shoots all the way, up to a whirl at the enemy.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunMoaGaultCmd |
+| The camera | 7C610 Btl_CamEnter, 7C660 Btl_CamEnterHigh, 7C6A4 Btl_CamGrown, 7C730 Btl_CamGrownHigh, 7C7B8 Btl_CamAttack, 7C820 Btl_CamFollow, 7C854 Btl_CamHitHigh |
+| The effects | 7C880 Btl_SpawnShots, 7CA50 Btl_EffectShots (+4), 7CD60 Btl_SpawnShards, 7CE48 Btl_EffectShards (+5), 7D260 Btl_SpawnPuffs, 7D34C Btl_EffectPuffs (+6), 7D5D4 Btl_SpawnWhirl, 7D69C Btl_EffectWhirl (+61) |
+| .data | 7DA94 guardianAnims, 7DAB4 guardianSounds, 7DAE8 bobBaseY, 7DAF4 highGuardian, 7DAF8 lightColor |
+
+**cdgd03** (`src/cdgd03/1C.c`): Fengalon, the Wind Rune. Its attack: models that fly from it at every enemy; as the High Guardian it flies back and then over the field, and models rise under every enemy, with a whirl at the first.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunFengalonCmd |
+| The camera | 7C708 Btl_CamEnter, 7C794 Btl_CamGrown, 7C7F8 Btl_CamAttack, 7C860 Btl_CamEnterHigh, 7C8A8 Btl_CamGrownHigh, 7C910 Btl_CamAttackHigh |
+| The effects | 7C97C Btl_SpawnShots, 7CC58 Btl_EffectShots (+7), 7D018 Btl_SpawnShards, 7D100 Btl_EffectShards (+8), 7D518 Btl_SpawnWhirl, 7D630 Btl_EffectWhirl (+62) |
+| .data | 7DA30 guardianAnims, 7DA50 guardianSounds, 7DA80 highGuardian, 7DA84 lightColor |
+
+**cdgd04** (`src/cdgd04/1C.c`): Nua Shakks, the Thunder Rune. Its attack: a bolt on itself, then arcs to every enemy; as the High Guardian it flies forward and a bolt strikes every enemy.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunNuaShakksCmd |
+| The camera | 7C6AC Btl_CamEnter, 7C70C Btl_CamGrown, 7C780 Btl_CamAttack, 7C7E8 Btl_CamEnterHigh, 7C830 Btl_CamGrownHigh, 7C8B0 Btl_CamChargeHigh, 7C930 Btl_CamAttackHigh |
+| The effects | 7C974 Btl_SpawnCharge, 7CA30 Btl_EffectCharge (+23), 7CC28 Btl_SpawnArc, 7CD4C Btl_EffectArc (+24), 7D0A8 Btl_SpawnBolt, 7D180 Btl_EffectBolt (+25) |
+| .data | 7D3E8 guardianAnims, 7D408 guardianSounds, 7D438 highGuardian, 7D43C arcsStarted |
+
+**cdgd05** (`src/cdgd05/1C.c`): Denogenos, the Summit Rune. Its attack: models that come out of the ground around the enemies with whirls; as the High Guardian a blast ends it.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunDenogenosCmd |
+| The camera | 7C3BC Btl_CamEnter, 7C444 Btl_CamGrown, 7C480 Btl_CamAttack, 7C4E4 Btl_CamHit |
+| The effects | 7C528 Btl_SpawnBarrage, 7C620 Btl_EffectBarrage (+50), 7C79C Btl_SpawnEmerge, 7C818 Btl_EffectEmerge (+51), 7CA98 Btl_SpawnShards, 7CB20 Btl_EffectShards (+52), 7CF24 Btl_SpawnPuffs, 7CFEC Btl_EffectPuffs (+53), 7D280 Btl_SpawnWhirl, 7D32C Btl_EffectWhirl (+63), 7D6EC Btl_SpawnBlast, 7D78C Btl_EffectBlast (+64) |
+| .data | 7DB2C guardianAnims, 7DB4C guardianSounds, 7DB7C highGuardian |
+
+**cdgd06** (`src/cdgd06/1C.c`): Stare Roe, the Flash Rune. Its attack: sixteen models that fall on the first enemy and break into shards; as the High Guardian one that falls straight on it, with a blast.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunStareRoeCmd |
+| The camera | 7C428 Btl_CamEnter, 7C4B0 Btl_CamGrown, 7C4F0 Btl_CamCharge, 7C558 Btl_CamAttack |
+| The effects | 7C5A4 Btl_SpawnFall, 7C7D8 Btl_EffectFall (+9), 7CAD8 Btl_SpawnShards, 7CB9C Btl_EffectShards (+10), 7D028 Btl_SpawnBlast, 7D0B4 Btl_EffectBlast (+11) |
+| .data | 7D448 guardianAnims, 7D468 guardianSounds, 7D498 highGuardian, 7D49C lightColor |
+
+**cdgd07** (`src/cdgd07/1C.c`): Ge Ramtos, the Death Rune. Its attack: a circle of ten sprites around it; as the High Guardian a portal over the enemies, with bursts around it.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunGeRamtosCmd |
+| The camera | 7C578 Btl_CamEnterHigh, 7C5BC Btl_CamGrownHigh, 7C620 Btl_CamAttackHigh, 7C680 Btl_CamEnter, 7C6C4 Btl_CamGrown |
+| The effects | 7C728 Btl_SpawnBarrage, 7C82C Btl_EffectBarrage (+54), 7C978 Btl_SpawnBurst, 7CA78 Btl_SpawnPortal, 7CB88 Btl_EffectPortal (+65), 7CE9C Btl_SpawnSpriteCircle, 7CF34 Btl_EffectSpriteCircle (+66) |
+| .data | 7D218 guardianAnims, 7D238 guardianSounds, 7D268 plainGuardian, 7D27C cueFrames |
+
+**cdgd08** (`src/cdgd08/1C.c`): Lucadia, the Triton Rune. It comes in with a ripple. Its attack: a blast at the first enemy; as the High Guardian a surge from behind it over the field.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunLucadiaCmd |
+| The camera | 7C3EC Btl_CamEnter, 7C448 Btl_CamAbove, 7C474 Btl_CamBelow, 7C4D4 Btl_CamAttack, 7C544 Btl_CamAttackHigh |
+| The effects | 7C598 Btl_SpawnRipple, 7C644 Btl_EffectRipple (+12), 7C9DC Btl_SpawnBlast, 7CAD0 Btl_EffectBlast (+13), 7CE7C Btl_SpawnSurge, 7CF28 Btl_EffectSurge (+14) |
+| .data | 7D2BC guardianAnims, 7D2DC guardianSounds, 7D30C highGuardian |
+
+**cdgd09** (`src/cdgd09/1C.c`): Ione Paua, the Saint Rune. Its attack: twelve shots at every enemy; as the High Guardian whirls in all colours around the first.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunIonePauaCmd |
+| The camera | 7C4AC Btl_CamEnter, 7C534 Btl_CamGrown, 7C598 Btl_CamAttack |
+| The effects | 7C600 Btl_SpawnBarrage, 7C6F8 Btl_EffectBarrage (+55), 7C844 Btl_SpawnWhirl, 7C8FC Btl_EffectWhirl (+56), 7CD24 Btl_SpawnShots, 7CF0C Btl_EffectShots (+67) |
+| .data | 7D254 guardianAnims, 7D274 guardianSounds, 7D2A4 whirlColors, 7D2C4 highGuardian, 7D2C8 lightColor |
+
+**cdgd10** (`src/cdgd10/1C.c`): Solus Emsu, the Heavens Rune. Its attack: rays that fan out around it (Btl_SpawnHalo); as the High Guardian also pillars of light around the first enemy.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunSolusEmsuCmd |
+| The camera | 7C4A4 Btl_CamEnter, 7C528 Btl_CamGrown, 7C598 Btl_CamAttack, 7C604 Btl_CamAttackHigh |
+| The effects | 7C66C Btl_SpawnRays, 7C79C Btl_EffectRays (+32), 7CB98 Btl_SpawnShards, 7CC2C Btl_EffectShards (+33), 7D044 Btl_SpawnHalo, 7D16C Btl_EffectHalo (+34), 7D554 Btl_SpawnBarrage, 7D64C Btl_EffectBarrage (+68), 7D798 Btl_SpawnPillar, 7D7E4 Btl_EffectPillar (+69) |
+| .data | 7DA38 guardianAnims, 7DA58 guardianSounds, 7DA88 pillarColors, 7DAA8 highGuardian, 7DAAC attackStarted, 7DAB0 lightColor |
+
+**cdgd11** (`src/cdgd11/1C.c`): Aru Sulato, the Ice Rune. Its attack: models that fall all over the field and burst on every enemy; as the High Guardian a freezing beam at every enemy.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunAruSulatoCmd |
+| The camera | 7C4A4 Btl_CamEnter, 7C52C Btl_CamGrown, 7C590 Btl_CamAttack, 7C5CC Btl_CamAttackHigh |
+| The effects | 7C62C Btl_SpawnFall, 7C780 Btl_EffectFall (+15), 7CBF8 Btl_SpawnFreeze, 7CD2C Btl_SpawnFreezeModel, 7CE30 Btl_FxFreezeBurst, 7CEA0 Btl_SpawnBurst, 7CFC8 Btl_EffectFreeze (+16), 7D490 Btl_EffectFreezeModel (+17), 7D7B0 Btl_SpawnBarrage, 7D8A8 Btl_EffectBarrage (+70) |
+| .data | 7DAC8 guardianAnims, 7DAE8 guardianSounds, 7DB18 highGuardian, 7DB1C lightColor |
+
+**cdgd12** (`src/cdgd12/20.c`): Dan Dairam, the Chrono Rune. Its attack: a portal at the enemies that draws sprites in; as the High Guardian it throws something at them that ends in a blast.
+
+| group | functions |
+|---|---|
+| The command | 7C020 Btl_RunDanDairamCmd |
+| The camera | 7C47C Btl_CamEnter, 7C514 Btl_CamAttackHigh, 7C57C Btl_CamEnterHigh, 7C604 Btl_CamAttack |
+| The effects | 7C668 Btl_SpawnThrow, 7C79C Btl_EffectThrow (+26), 7CA14 Btl_SpawnBlast, 7CA9C Btl_EffectBlast (+27), 7CE30 Btl_SpawnPortal, 7CF40 Btl_EffectPortal (+28), 7D270 Btl_SpawnSwirl, 7D3BC Btl_EffectSwirl (+29) |
+| .data | 7D6BC guardianAnims, 7D6DC guardianSounds, 7D70C highGuardian |
+
+**cdgd13** (`src/cdgd13/20.c`): Rigdobrite, the Star Rune. Its attack: twenty models that fall on the field and break into shards; as the High Guardian sprites gather at it and a beam shoots over the enemies.
+
+| group | functions |
+|---|---|
+| The command | 7C020 Btl_RunRigdobriteCmd |
+| The camera | 7C538 Btl_CamEnter, 7C5BC Btl_CamGrown, 7C628 Btl_CamAttackHigh, 7C68C Btl_CamAttack, 7C6F0 Btl_CamLeave |
+| The effects | 7C72C Btl_SpawnBeam, 7C844 Btl_FxBeamHit, 7C8B4 Btl_EffectBeam (+18), 7CD24 Btl_SpawnFall, 7CE84 Btl_SpawnBurst, 7CF70 Btl_EffectFall (+19), 7D34C Btl_SpawnShards, 7D444 Btl_EffectShards (+20), 7D880 Btl_SpawnGather, 7D9A0 Btl_EffectGather (+71) |
+| .data | 7DE28 guardianAnims, 7DE50 guardianSounds, 7DE80 highGuardian, 7DE84 lightColor |
+
+**cdgd14** (`src/cdgd14/1C.c`): Equitess, the Sword Rune. Its attack: it throws a model at every enemy, which ends in puffs; as the High Guardian eight shots at every enemy, with a trail.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunEquitessCmd |
+| The camera | 7C4F0 Btl_CamEnter, 7C578 Btl_CamGrown, 7C5DC Btl_CamAttack |
+| The effects | 7C63C Btl_SpawnThrow, 7C79C Btl_EffectThrow (+43), 7CAB8 Btl_SpawnPuffs, 7CB80 Btl_EffectPuffs (+44), 7CE14 Btl_SpawnShots, 7CFF0 Btl_EffectShots (+72), 7D354 Btl_SpawnShotTrail, 7D444 Btl_EffectShotTrail (+73) |
+| .data | 7D6BC guardianAnims, 7D6DC guardianSounds, 7D70C highGuardian, 7D710 lightColor |
+
+**cdgd15** (`src/cdgd15/1C.c`): Zeldukes, the Castle Rune. Its effect, for the party: sprites gather at it and pillars of light come down around it; as the High Guardian a blast ends it.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunZeldukesCmd |
+| The camera | 7C39C Btl_CamEnter, 7C424 Btl_CamGrown, 7C490 Btl_CamAttack |
+| The effects | 7C4FC Btl_SpawnRays, 7C65C Btl_EffectRays (+45), 7CA80 Btl_SpawnBlast, 7CB10 Btl_EffectBlast (+46), 7CEBC Btl_SpawnBarrage, 7CF58 Btl_EffectBarrage (+47), 7D0C0 Btl_SpawnPillar, 7D114 Btl_EffectPillar (+48), 7D360 Btl_SpawnGather, 7D46C Btl_EffectGather (+49) |
+| .data | 7D894 guardianAnims, 7D8B4 guardianSounds, 7D8E4 pillarColors, 7D904 highGuardian |
+
+**cdgd16** (`src/cdgd16/1C.c`): Odoryuk, the Life Rune. Its effect, for the party: puffs, then sprites that drift down all over the field; as the High Guardian the drifting sprites and a blast.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunOdoryukCmd |
+| The camera | 7C430 Btl_CamEnterHigh, 7C478 Btl_CamGrownHigh, 7C4F8 Btl_CamCharge, 7C534 Btl_CamAttack, 7C578 Btl_CamEnter, 7C5F4 Btl_CamGrown, 7C68C Btl_CamAttackHigh, 7C6F8 Btl_CamBlastHigh |
+| The effects | 7C758 Btl_SpawnPuffs, 7C838 Btl_EffectPuffs (+30), 7CAEC Btl_SpawnBlast, 7CB94 Btl_EffectBlast (+31), 7CF28 Btl_SpawnFall, 7D044 Btl_EffectFall (+74) |
+| .data | 7D420 guardianAnims, 7D440 guardianSounds, 7D470 highGuardian |
+
+**cdgd17** (`src/cdgd17/1C.c`): Duras Drum, the Hades Rune. Its attack: eight shots at every enemy, with a trail; as the High Guardian whirls in all colours around the first, and a big one to end it.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunDurasDrumCmd |
+| The camera | 7C4A0 Btl_CamEnter, 7C524 Btl_CamGrown, 7C594 Btl_CamAttack |
+| The effects | 7C604 Btl_SpawnBarrage, 7C6FC Btl_EffectBarrage (+41), 7C854 Btl_SpawnWhirl, 7C90C Btl_SpawnBigWhirl, 7C9C0 Btl_EffectWhirl (+42), 7CDE8 Btl_SpawnShots, 7CFC4 Btl_EffectShots (+75), 7D278 Btl_SpawnShotTrail, 7D368 Btl_EffectShotTrail (+76) |
+| .data | 7D5E0 guardianAnims, 7D600 guardianSounds, 7D630 whirlColors, 7D650 highGuardian |
+
+**cdgd18** (`src/cdgd18/1C.c`): Raftina, the Love Rune. Its effect, for the party: rings that rise around it; as the High Guardian sprites gather at it, then puffs and whirls come out.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunRaftinaCmd |
+| The camera | 7C49C Btl_CamEnter, 7C52C Btl_CamGrown, 7C568 Btl_CamAttack, 7C5C8 Btl_CamAttackHigh |
+| The effects | 7C628 Btl_SpawnRiseRing, 7C760 Btl_EffectRiseRing (+35), 7CBB4 Btl_SpawnGather, 7CCC0 Btl_EffectGather (+36), 7D0E8 Btl_SpawnPuffs, 7D1E0 Btl_EffectPuffs (+37), 7D480 Btl_SpawnWhirl, 7D52C Btl_EffectWhirl (+77) |
+| .data | 7D8EC guardianAnims, 7D90C guardianSounds, 7D93C highGuardian |
+
+**cdgd19** (`src/cdgd19/1C.c`): Justine, the Courage Rune. It dashes forward and leaves copies of itself behind. Its attack: eight shots at every enemy, with a trail; as the High Guardian whirls in all colours around the first, and a big one to end it.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunJustineCmd |
+| The camera | 7C514 Btl_CamEnter, 7C594 Btl_CamCharge, 7C608 Btl_CamAttackHigh |
+| The effects | 7C678 Btl_SpawnBarrage, 7C770 Btl_EffectBarrage (+38), 7C8C8 Btl_SpawnWhirl, 7C980 Btl_SpawnBigWhirl, 7CA30 Btl_EffectWhirl (+39), 7CE58 Btl_SpawnDash, 7CEE8 Btl_EffectDash (+40), 7D0EC Btl_SpawnShots, 7D2C8 Btl_EffectShots (+78), 7D57C Btl_SpawnShotTrail, 7D66C Btl_EffectShotTrail (+79) |
+| .data | 7D8E4 guardianAnims, 7D904 guardianSounds, 7D934 whirlColors, 7D954 highGuardian |
+
+**cdgd20** (`src/cdgd20/1C.c`): Zephyr, the Hope Rune. Its attack: sprites gather at it, then bursts around the first enemy under a red light, and a whirl to end it; as the High Guardian a crack in the air instead of the gathering.
+
+| group | functions |
+|---|---|
+| The command | 7C01C Btl_RunZephyrCmd |
+| The camera | 7C4BC Btl_CamEnter, 7C544 Btl_CamGrown, 7C5A8 Btl_CamCharge, 7C610 Btl_CamAttack, 7C674 Btl_CamChargeHigh, 7C6DC Btl_CamAttackHigh |
+| The effects | 7C744 Btl_SpawnBarrage, 7C874 Btl_SpawnBurst, 7C960 Btl_EffectBarrage (+21), 7CB20 Btl_SpawnCrack, 7CBDC Btl_EffectCrack (+22), 7CE9C Btl_SpawnGather, 7CFC8 Btl_EffectGather (+80), 7D3CC Btl_SpawnWhirl, 7D49C Btl_EffectWhirl (+81) |
+| .data | 7D894 guardianAnims, 7D8B4 guardianSounds, 7D8E4 highGuardian, 7D8E8 lightColor |
+
+Placeholders that stay, and names without a caller:
+- cdgd12 func_8017C504 and func_8017C50C are empty and nothing calls them.
+- Named although nothing calls them, by their place in the sequence of cameras or as a copy of a named function:
+  Btl_CamGrownHigh in cdgd01, Btl_CamGrown in cdgd10, cdgd13, cdgd15 and cdgd18, Btl_SpawnRays in cdgd10 and cdgd15
+  (so their handlers never run), Btl_FxBeamHit in cdgd13.
+- What is left as `D_` in the .data is read by nothing: the padding behind the flags, the words on either side of
+  cdgd02's bobBaseY, six bytes behind cdgd07's plainGuardian, and in every entry the stale tail up to 0x2000.
+
+What the naming showed:
+- cdgd10's and cdgd13's Btl_CamGrown took a btlUnit_t and read its hp, maxHp and mp as a place; it is the model
+  (btlObj_t, view.trans), as in every other camera. The bytes are the same.
+- The placeholder struct on cdgd20's 8017D8E8 is the VECTOR lightColor of the other overlays.
+- Some starters take the Guardian's view.trans (whole units) to 1/256 units (`<< 8`), others add their offsets to it as
+  if it already were: there only the constants count. Retail does this; nothing in the bytes says whether it was meant.
+- Btl_EffectShots, Btl_EffectSurge, Btl_EffectFreeze, Btl_EffectRays, Btl_EffectShotTrail and Btl_EffectGather start at
+  the five addresses main also calls for a cdef overlay (section 4), so main's tables keep func_8017xxxx there.
+
 ### Part 6 (2026-11-29): what closed, and why
 
 cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
 
-- **The guardian loop wall** (cdgd09 func_8017C01C): retail's second copy of group is cse2's copy
+- **The guardian loop wall** (cdgd09 Btl_RunIonePauaCmd): retail's second copy of group is cse2's copy
   of the group address recomputed from the index inside the inner loop, spelled
   `&ctx->unk_64[k].unk_1C[group->unk_C[j]]` with `k = ctx->unk_54[i]` (as main's func_8008225C).
   The same spelling closed cdgd03, 04, 11, 14, 17 and 19. Where k is also the animation row of
@@ -431,7 +675,7 @@ cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
 - **Declaration order:** a `move = &entry->unk_4` pointer declared before the flags pointer
   fixes the prologue schedule of the entry steps (cdef03 Btl_StepGuiltyBlade; cdef01 Btl_StepBazookaBlast
   down to 34 words).
-- **Jump tables decide case labels:** cdgd19 func_8017C01C's case 4 enters after the step-3
+- **Jump tables decide case labels:** cdgd19 Btl_RunJustineCmd's case 4 enters after the step-3
   block, which only the gate shows (fdiff compares the function, not its table).
 - **The spawner** (cdef00 Btl_SpawnEffects and its twin cdef01 Btl_SpawnEffects; cdef02
   Btl_SpawnEffects and cdef03 Btl_SpawnEffects add the objects' scale): the record loop and the
@@ -446,55 +690,55 @@ cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
 Offsets are retail's (`sp+`); "tested" means the parked draft is byte-exact once an unused local
 of the named type is declared first (compiled in the real unit, then removed again).
 
-- **Blocked only by group B (13; 10 retested 2026-11-29, cdgd01 func_8017D4A4 and cdef00 Btl_FxPrismRayMuzzle from the earlier lanes' notes, cdef01 Btl_EffectGlow by its twin):**
+- **Blocked only by group B (13; 10 retested 2026-11-29, cdgd01 Btl_EffectJets and cdef00 Btl_FxPrismRayMuzzle from the earlier lanes' notes, cdef01 Btl_EffectGlow by its twin):**
   - 0x40 = one `UnkEffectEntry_80087A74`, at sp+0x10 (frame 0x68, no other locals): cdgd00
-    func_8017CFB4, cdgd05 func_8017C620, cdgd07 func_8017C82C, cdgd09 func_8017C6F8, cdgd10
-    func_8017D64C, cdgd15 func_8017CF58, cdgd17 func_8017C6FC, cdgd19 func_8017C770; at sp+0x20,
+    Btl_EffectBarrage, cdgd05 Btl_EffectBarrage, cdgd07 Btl_EffectBarrage, cdgd09 Btl_EffectBarrage, cdgd10
+    Btl_EffectBarrage, cdgd15 Btl_EffectBarrage, cdgd17 Btl_EffectBarrage, cdgd19 Btl_EffectBarrage; at sp+0x20,
     above the outgoing arguments (frame 0x68): cdef08 Btl_LeaveRingTrail. Siblings with a real
     `UnkEffectEntry_80087A74 entry` at sp+0x10 in a 0x68 frame: cdef08 Btl_FxBreak, cdef09
     Btl_FxFlash (spawners).
   - 16 bytes = one `VECTOR`, directly below model (sp+0x28, model sp+0x38): cdef00 Btl_EffectGlow
     and its byte twin cdef01 Btl_EffectGlow. Sibling: cdef00 Btl_EffectScatter keeps a VECTOR it
     writes and never reads directly below its model (sp+0x18, model sp+0x28).
-  - 0x50 below model and obj (sp+0x10, model sp+0x60): cdgd01 func_8017D4A4 (tested by an
+  - 0x50 below model and obj (sp+0x10, model sp+0x60): cdgd01 Btl_EffectJets (tested by an
     earlier lane). No matched overlay function has model at sp+0x60.
   - 0x20 above entry's VECTOR (sp+0x30): cdef00 Btl_FxPrismRayMuzzle (the draft's note: code exact).
-- **Group B and something else:** cdgd19 func_8017CEE8 (shared shrink tail), cdgd06
-  func_8017D0B4 and its twins cdgd12 func_8017CA9C, cdgd16 func_8017CB94 (loop pointer), cdgd20
-  func_8017C960 (R25: &pos to func_80079FA8), cdef06 Btl_EffectRevive and twins cdef07 Btl_EffectRevive,
+- **Group B and something else:** cdgd19 Btl_EffectDash (shared shrink tail), cdgd06
+  Btl_EffectBlast and its twins cdgd12 Btl_EffectBlast, cdgd16 Btl_EffectBlast (loop pointer), cdgd20
+  Btl_EffectBarrage (R25: &pos to func_80079FA8), cdef06 Btl_EffectRevive and twins cdef07 Btl_EffectRevive,
   cdef10 Btl_EffectRevive (unused VECTOR at sp+0x20 below pos; registers and frame still open;
   cdef06 Btl_EffectGather has its never-read center VECTOR at the same offset).
 - **Not yet drafted, same layouts (candidates):**
-  - VECTOR below model (sp+0x20, model sp+0x30, frame 0x78): cdgd13 func_8017D9A0, cdgd15
-    func_8017D46C, cdgd18 func_8017CCC0, cdgd20 func_8017CFC8, cdef05 Btl_EffectFireBreath; matched
+  - VECTOR below model (sp+0x20, model sp+0x30, frame 0x78): cdgd13 Btl_EffectGather, cdgd15
+    Btl_EffectGather, cdgd18 Btl_EffectGather, cdgd20 Btl_EffectGather, cdef05 Btl_EffectFireBreath; matched
     siblings with a real `VECTOR pos` at sp+0x20 and model at sp+0x30 in a 0x78 frame: cdgd13
-    func_8017D444, cdgd00 func_8017CA00, cdgd01 func_8017CFA4, cdgd02 func_8017CE48 and 8 more.
+    Btl_EffectShards, cdgd00 Btl_EffectShards, cdgd01 Btl_EffectShards, cdgd02 Btl_EffectShards and 8 more.
     Also VECTOR below model at sp+0x28 (model sp+0x38): cdef02 Btl_EffectGlow, cdef03
     Btl_EffectGlow (larger siblings of cdef00 Btl_EffectGlow).
-  - 0x40 at sp+0x10, model sp+0x50: cdgd18 func_8017C760, cdef07 Btl_EffectSpread, cdef10
+  - 0x40 at sp+0x10, model sp+0x50: cdgd18 Btl_EffectRiseRing, cdef07 Btl_EffectSpread, cdef10
     Btl_EffectSpread; matched sibling cdef06 Btl_EffectBulletClip has a real `UnkEffectEntry_80087A74 burst`
     at sp+0x10 and model at sp+0x50 (frame 0x98).
   - 0x40 at sp+0x20 above the outgoing arguments, model sp+0x60: cdef06 Btl_EffectHeal (twins
     cdef07 Btl_EffectHeal, cdef10 Btl_EffectHeal), cdef09 Btl_EffectValkyrie, Btl_EffectConfusion,
     Btl_EffectSilence, Btl_EffectFlash, Btl_EffectBlast, cdef04 Btl_EffectMystic, cdef10 Btl_EffectCoil;
     cdef09 Btl_EffectBlastRise has 0x40 at sp+0x28 (model sp+0x90).
-  - 0x50 at sp+0x10, model sp+0x60 (the 0x50 family, about 30): cdgd09 func_8017C8FC (twins
-    cdgd17 func_8017C9C0, cdgd19 func_8017CA30), cdgd02 func_8017D69C (twin cdgd20
-    func_8017D49C), cdgd03 func_8017D630, cdgd00 func_8017D1EC, cdgd01 func_8017D788, cdgd05
-    func_8017D32C, func_8017D78C, func_8017C818, cdgd07 func_8017CF34, cdgd08 func_8017C644,
-    func_8017CAD0, func_8017CF28, cdgd12 func_8017C79C, func_8017D3BC, cdgd14 func_8017C79C,
-    func_8017D444, cdgd15 func_8017CB10, cdgd16 func_8017D044, cdgd17 func_8017D368, cdgd18
-    func_8017D52C, cdgd19 func_8017D66C, cdef02 Btl_EffectHealBladeRing, Btl_EffectDivideShot, cdef05
+  - 0x50 at sp+0x10, model sp+0x60 (the 0x50 family, about 30): cdgd09 Btl_EffectWhirl (twins
+    cdgd17 Btl_EffectWhirl, cdgd19 Btl_EffectWhirl), cdgd02 Btl_EffectWhirl (twin cdgd20
+    Btl_EffectWhirl), cdgd03 Btl_EffectWhirl, cdgd00 Btl_EffectWhirl, cdgd01 Btl_EffectWhirl, cdgd05
+    Btl_EffectWhirl, Btl_EffectBlast, Btl_EffectEmerge, cdgd07 Btl_EffectSpriteCircle, cdgd08 Btl_EffectRipple,
+    Btl_EffectBlast, Btl_EffectSurge, cdgd12 Btl_EffectThrow, Btl_EffectSwirl, cdgd14 Btl_EffectThrow,
+    Btl_EffectShotTrail, cdgd15 Btl_EffectBlast, cdgd16 Btl_EffectFall, cdgd17 Btl_EffectShotTrail, cdgd18
+    Btl_EffectWhirl, cdgd19 Btl_EffectShotTrail, cdef02 Btl_EffectHealBladeRing, Btl_EffectDivideShot, cdef05
     Btl_EffectBlast, func_80180114, func_801804E4, cdef07 Btl_EffectAirScreen. No sibling with a real
     0x50-byte local there.
-  - 0x50 above the outgoing arguments, model sp+0x70 (frame 0xB0): cdgd00 func_8017C580, cdgd01
-    func_8017CBF4, cdgd02 func_8017CA50, cdgd03 func_8017CC58, cdgd06 func_8017C7D8, cdgd09
-    func_8017CF0C, cdgd11 func_8017C780, cdgd13 func_8017CF70, cdgd14 func_8017CFF0, cdgd17
-    func_8017CFC4 (twin cdgd19 func_8017D2C8), cdef07 Btl_EffectHide, cdef07 Btl_EffectField (twin
+  - 0x50 above the outgoing arguments, model sp+0x70 (frame 0xB0): cdgd00 Btl_EffectFall, cdgd01
+    Btl_EffectShots, cdgd02 Btl_EffectShots, cdgd03 Btl_EffectShots, cdgd06 Btl_EffectFall, cdgd09
+    Btl_EffectShots, cdgd11 Btl_EffectFall, cdgd13 Btl_EffectFall, cdgd14 Btl_EffectShots, cdgd17
+    Btl_EffectShots (twin cdgd19 Btl_EffectShots), cdef07 Btl_EffectHide, cdef07 Btl_EffectField (twin
     cdef10 Btl_EffectField; frame 0xC0), cdef03 Btl_EffectVoid (frame 0xC8).
-  - 0x80 at sp+0x10, model sp+0x90 (two entries' worth): cdgd07 func_8017CB88, cdgd12
-    func_8017CF40. 0x44 below model sp+0x60: cdef07 Btl_EffectAura, cdef10 Btl_EffectAura.
-- **No-op stores:** cdef01 Btl_FxBazooka (drafted, otherwise exact) and cdgd01 func_8017C020
+  - 0x80 at sp+0x10, model sp+0x90 (two entries' worth): cdgd07 Btl_EffectPortal, cdgd12
+    Btl_EffectPortal. 0x44 below model sp+0x60: cdef07 Btl_EffectAura, cdef10 Btl_EffectAura.
+- **No-op stores:** cdef01 Btl_FxBazooka (drafted, otherwise exact) and cdgd01 Btl_RunStoldarkCmd
   (not drafted; retail loads the model's turn vx and vz and stores them back unchanged beside
   vy += 0x80, in step 1). A scan of every open cdef/cdgd function for a load stored back
   unchanged finds only these two.
@@ -512,12 +756,12 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
   `do { } while ( 0 )` states of part 6.
 - **One local for scale and the shrink step** (RULE-EXCEPTION R30): cdef08 Btl_EffectFreezeModel (the
   permuter's only exact state) and cdef09 Btl_EffectSilenceHit (with move used in step 2 as in step 1).
-- **One index local in a cue** (R30): cdgd20 func_8017C01C's 123 cue loads the group's index and
+- **One index local in a cue** (R30): cdgd20 Btl_RunZephyrCmd's 123 cue loads the group's index and
   then the unit's slot into one local `n`; the 140 cue keeps the plain expression. Its flag
-  D_8017D8E4 is now declared (u8; R2 compares globals within one program only).
+  highGuardian is now declared (u8; R2 compares globals within one program only).
 - **An assignment inside an expression:** cdef01 Btl_StepWildBunch sets `d = i * 10` inside the
   first offset's product, which is where retail computes it (after the first rsin returns).
-- **Store order from chained assignments:** cdgd03 func_8017C97C (the spawner of func_8017CA80's
+- **Store order from chained assignments:** cdgd03 Btl_SpawnShots (the spawner of cdgd01 Btl_SpawnShots'
   template) writes `unk_0 = unk_4 = n` and `D_8012D3F0[id].unk_0` before `.unk_4`.
 - **B2 (relative reading), new:** cdef04 Btl_EffectMystic and its twin-in-all-but-constants cdef10
   Btl_EffectCoil (turn 0xC0, kind rec->unk_6) have the unused 0x40 at sp+0x20, directly below model
@@ -532,7 +776,7 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
     CB70): a pos pointer local with pos++ / ++pos / pos += 1, the record field read back,
     target set before the test, the else first, unit reused; the permuter (default, temps)
     finds no honest state;
-  - cdef01 Btl_StepBazookaBlast (permuter best 90 of 190, a dead copy of i), cdgd18 func_8017C760 (move
+  - cdef01 Btl_StepBazookaBlast (permuter best 90 of 190, a dead copy of i), cdgd18 Btl_EffectRiseRing (move
     set after the step's tests: worse), cdef03 Btl_StepCosmicNova (live = 1 before the call, or not
     set), cdef09 Btl_FxSpark;
   - cdef02 Btl_StepPhazerZapp is a layout matter, not code: its rodata initialiser must end AC.c's
@@ -542,7 +786,7 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
   - `tools/permute setup` finds no body when the definition's parameters wrap onto a second
     line (`grep` on one line); every overlay handler is written that way. Workaround used: a
     scratch copy with the header joined, passed as `[src.c]`.
-  - The permuter crashes on cdgd20 func_8017C01C ("No field unk_C in struct None" in its type
+  - The permuter crashes on cdgd20 Btl_RunZephyrCmd ("No field unk_C in struct None" in its type
     map, also "struct deref of non-struct s32"); its single-pass families exit at once.
   - cdef02 Btl_StepPhazerZapp: the section alignment of a C object's .rodata with a jump table (8),
     or a pad after the last object of a unit's .rodata, as aspsx may emit.
@@ -563,8 +807,8 @@ draft.
   twin Btl_EffectCrimsonStorm, by hand: twinport refuses a same-unit twin whose source calls an
   undeclared function), Btl_EffectNegativeRainbow (with a delay), cdef01 Btl_EffectSkyBeam, Btl_EffectPhaser (the
   length is called for and dropped), cdef08 Btl_EffectFreeze, cdef11 Btl_EffectSaint, cdef12
-  Btl_EffectRainbow, Btl_EffectDarkness, cdgd10 func_8017C79C, cdgd11 func_8017CFC8, cdgd13
-  func_8017C8B4, cdgd15 func_8017C65C.
+  Btl_EffectRainbow, Btl_EffectDarkness, cdgd10 Btl_EffectRays, cdgd11 Btl_EffectFreeze, cdgd13
+  Btl_EffectBeam, cdgd15 Btl_EffectRays.
 - **The camera call at the end of each step** (cdef12 Btl_EffectDarkness/C854, cdef11 Btl_EffectSaint,
   cdef05 Btl_EffectBreath, cdef08 Btl_EffectPrison): writing `func_80079FA8( ctx, ... )` in each case
   (and in step 2 as the else of the "nothing left" test) instead of once after the switch gives
@@ -577,8 +821,8 @@ draft.
   walks &entry->unk_4.unk_4 (cdef09 Btl_EffectSpark).
 - **Declaration order:** cdef02 Btl_StepTrickster (entry step) is exact with move declared first, as
   its sibling Btl_StepSonicBuster has it; with move last only the prologue's schedule differs.
-- **Statement order the scheduler keeps:** cdgd15 func_8017C65C writes the model's width before
-  its flag 0x8; cdgd10 func_8017C79C counts live after the call; cdef08 Btl_EffectBreak sets vz
+- **Statement order the scheduler keeps:** cdgd15 Btl_EffectRays writes the model's width before
+  its flag 0x8; cdgd10 Btl_EffectRays counts live after the call; cdef08 Btl_EffectBreak sets vz
   before vy = 0 and unk_0 before unk_4 = 0; cdef09 Btl_FxValkyrie stores the record's unk_C and
   unk_10 before its units.
 - **Local tables from the unit's first rodata:** cdef09 Btl_FxValkyrie's three s16[8] tables are
@@ -609,7 +853,7 @@ draft.
 - **Not attempted (large, or group B):** the F084 family (cdef00 FAF4, cdef01 F084, cdef02
   F7E0, cdef03 80FC0: one dispatcher with spilled mode and two jump tables), cdef00 ED20, cdef05
   F220, 8087C (pixel fades through StoreImage), cdef08 C6F4 (40-case switch), D1D8, cdef09 E194,
-  FAEC; cdef12 Btl_EffectLuckyShot and cdgd10 func_8017D16C have unused 0x40 / 0x20 first locals
+  FAEC; cdef12 Btl_EffectLuckyShot and cdgd10 Btl_EffectHalo have unused 0x40 / 0x20 first locals
   (group B, no sibling with a real local there yet).
 
 ### Part 9 (2026-11-30): what closed, and why
@@ -662,7 +906,7 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
 - **The loop pointer is whatever the calls take.** GCC strength-reduces the entry loop from the
   address the source spells most: writing the place call as `func_800A1918( &entry->unk_4, ... )`
   (fields still through `move`) makes `&entry->unk_4` the loop pointer with `move` a copy, as
-  retail has it. Closed: cdgd18 func_8017C760; cdef06 Btl_EffectHeal (also `move` set after the
+  retail has it. Closed: cdgd18 Btl_EffectRiseRing; cdef06 Btl_EffectHeal (also `move` set after the
   radius step and `live++` after the call) and its byte twins cdef07 Btl_EffectHeal and cdef10
   Btl_EffectHeal (twinport); cdef01 Btl_EffectModels (`func_8006CF9C( &entry->unk_4, ... )`).
   Conversely cdef09 Btl_EffectSilence needed `move` in step 1 too, which drops entry's references
@@ -703,10 +947,10 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
   from pos; CSE always folds the copy that retail keeps), cdef09 Btl_EffectFlame.
 - **Group B without a sibling (deferred):** cdef00 Btl_FxPrismRayMuzzle (0x20 above entry: no sibling
   declares a second local after entry); Btl_EffectGlow in cdef00/01/02/03 (no
-  member of the family reads the VECTOR at sp+0x28); cdgd11 func_8017D8A8 (0x58 unread bytes);
-  the 0x50 family and cdgd19 func_8017CEE8.
+  member of the family reads the VECTOR at sp+0x28); cdgd11 Btl_EffectBarrage (0x58 unread bytes);
+  the 0x50 family and cdgd19 Btl_EffectDash.
 - **R25 scan (header round 13):** `<rand.h>` in cdef06 and cdgd18, prototypes for cdgd01's
-  func_8017CA80 / CEBC / D3BC / D6C0 and cdgd06's func_8017C558; the only implicit declarations
+  Btl_SpawnShots / CEBC / D3BC / D6C0 and cdgd06's Btl_CamAttack; the only implicit declarations
   left are the decision-A calls of func_8006C6A0.
 
 ### Part 11 (2026-12-01): what closed, and why

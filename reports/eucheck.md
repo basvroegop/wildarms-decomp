@@ -139,9 +139,9 @@ The 22 entries with a ratio under 0.80 (`?`) may have the wrong counterpart, or 
 - **Source: 82.** The room is in the source as a declared local: the same shortfall or gap under cdk, which drops the
   phantom slots.
   - The overlay families in AGENTS.md "Uitgestelde besluiten" ("Ongebruikte stackgebieden zonder zuster") are source.
-    These are the 0x50 under model (for example cdgd09 `func_8017C8FC`: 80/80 bytes) and the 0x80 entries (cdgd07
-    `func_8017CB88`, cdgd12 `func_8017CF40`: 128/128).
-  - The 0x50 above the outgoing arguments (cdgd00 `func_8017C580`: 84/84) is source too.
+    These are the 0x50 under model (for example cdgd09 `Btl_EffectWhirl`: 80/80 bytes) and the 0x80 entries (cdgd07
+    `Btl_EffectPortal`, cdgd12 `Btl_EffectPortal`: 128/128).
+  - The 0x50 above the outgoing arguments (cdgd00 `Btl_EffectFall`: 84/84) is source too.
   - So are main's `func_8008457C`, whose whole 0x440-byte frame is unread in both, and `func_80083078`.
   - So are the draft shortfalls of `Fld_Resume`, `80024F48`, `800255C0`, `8002F42C`, `80047E08`, `8005529C`
     (ratio 0.67), `8005B5F8`, `8005C2A0`, `8005F278`, `80061490`, `800623DC`, `80067D60`, `8006BCCC`, `80076908`,
@@ -155,7 +155,7 @@ The 22 entries with a ratio under 0.80 (`?`) may have the wrong counterpart, or 
   - Drafts: `func_8002B368`, `8003DD70`, `800542C0`, `80057704`, `80063804` (also boot and opening), `8006C37C`,
     `8007DB28`, `80089688`, `8008C438`, ut0 `801B5A48`, cdef09 `8017CBCC`.
   - asm: for example `Fld_StepMapChange`, `80031E64`, `800329B8`, `80047114`, `80057FF0`.
-- **Mixed: 28.** Part of the room survives under cdk and part goes. Example: the 0x50-family twin cdgd07 `func_8017CF34`,
+- **Mixed: 28.** Part of the room survives under cdk and part goes. Example: the 0x50-family twin cdgd07 `Btl_EffectSpriteCircle`,
   with a gap of 104 in US and 80 in EU. Read these as "declared object of the EU size, plus 2.7.2 artefacts".
   - The frame-classed mixed cases are `80026A40`, `80030058`, `80066330`, `80067B5C` and `80089A50`.
   - Of these, `func_80067B5C` and `80026A40` need *more* room under cdk.
@@ -310,44 +310,44 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | source | cdef10 | Btl_EffectAura | asm | gap | 192 | - | 68 | 160 | - | 68 | 0.93 |
 | source | cdef10 | Btl_EffectField | asm | gap | 192 | - | 84 | 160 | - | 84 | 0.94 |
 | source | cdef12 | Btl_EffectLuckyShot | asm | gap | 160 | - | 74 | 152 | - | 74 | 0.98 |
-| source | cdgd00 | func_8017C01C | asm | gap | 96 | - | 28 | 96 | - | 28 | 0.94 |
-| source | cdgd00 | func_8017C580 | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.94 |
-| source | cdgd00 | func_8017D1EC | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
-| source | cdgd01 | func_8017D4A4 | draft | frame | 160 | 80 | 104 | 136 | 56 | 80 | 0.96 |
-| source | cdgd01 | func_8017D788 | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
-| source | cdgd02 | func_8017D69C | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
-| source | cdgd03 | func_8017CC58 | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.93 |
-| source | cdgd03 | func_8017D630 | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
-| source | cdgd05 | func_8017C818 | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.97 |
-| source | cdgd05 | func_8017D32C | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
-| source | cdgd05 | func_8017D78C | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
-| source | cdgd06 | func_8017C7D8 | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.93 |
-| source | cdgd06 | func_8017D0B4 | draft | frame | 152 | 72 | 80 | 128 | 48 | 80 | 0.95 |
-| source | cdgd07 | func_8017CB88 | asm | gap | 216 | - | 128 | 184 | - | 128 | 0.96 |
-| source | cdgd08 | func_8017C644 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
-| source | cdgd08 | func_8017CAD0 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
-| source | cdgd08 | func_8017CF28 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
-| source | cdgd09 | func_8017C8FC | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.95 |
-| source | cdgd09 | func_8017CF0C | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.88 |
-| source | cdgd10 | func_8017D16C | asm | gap | 128 | - | 36 | 104 | - | 36 | 0.93 |
-| source | cdgd12 | func_8017CA9C | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
-| source | cdgd12 | func_8017CF40 | asm | gap | 216 | - | 128 | 184 | - | 128 | 0.96 |
-| source | cdgd13 | func_8017CF70 | asm | gap | 176 | - | 80 | 152 | - | 80 | 0.94 |
-| source | cdgd14 | func_8017C79C | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.97 |
-| source | cdgd14 | func_8017CFF0 | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.89 |
-| source | cdgd14 | func_8017D444 | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.97 |
-| source | cdgd15 | func_8017CB10 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
-| source | cdgd16 | func_8017CB94 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
-| source | cdgd17 | func_8017C9C0 | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.95 |
-| source | cdgd17 | func_8017CFC4 | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.91 |
-| source | cdgd17 | func_8017D368 | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.97 |
-| source | cdgd18 | func_8017D52C | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
-| source | cdgd19 | func_8017CA30 | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.95 |
-| source | cdgd19 | func_8017CEE8 | draft | frame | 152 | 72 | 80 | 128 | 48 | 80 | 0.96 |
-| source | cdgd19 | func_8017D2C8 | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.91 |
-| source | cdgd19 | func_8017D66C | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.97 |
-| source | cdgd20 | func_8017C960 | draft | frame | 136 | 72 | 80 | 128 | 64 | 72 | 0.90 |
-| source | cdgd20 | func_8017D49C | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
+| source | cdgd00 | Btl_RunGurdijeffCmd | asm | gap | 96 | - | 28 | 96 | - | 28 | 0.94 |
+| source | cdgd00 | Btl_EffectFall | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.94 |
+| source | cdgd00 | Btl_EffectWhirl | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
+| source | cdgd01 | Btl_EffectJets | draft | frame | 160 | 80 | 104 | 136 | 56 | 80 | 0.96 |
+| source | cdgd01 | Btl_EffectWhirl | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
+| source | cdgd02 | Btl_EffectWhirl | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
+| source | cdgd03 | Btl_EffectShots | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.93 |
+| source | cdgd03 | Btl_EffectWhirl | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
+| source | cdgd05 | Btl_EffectEmerge | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.97 |
+| source | cdgd05 | Btl_EffectWhirl | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
+| source | cdgd05 | Btl_EffectBlast | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
+| source | cdgd06 | Btl_EffectFall | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.93 |
+| source | cdgd06 | Btl_EffectBlast | draft | frame | 152 | 72 | 80 | 128 | 48 | 80 | 0.95 |
+| source | cdgd07 | Btl_EffectPortal | asm | gap | 216 | - | 128 | 184 | - | 128 | 0.96 |
+| source | cdgd08 | Btl_EffectRipple | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
+| source | cdgd08 | Btl_EffectBlast | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
+| source | cdgd08 | Btl_EffectSurge | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
+| source | cdgd09 | Btl_EffectWhirl | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.95 |
+| source | cdgd09 | Btl_EffectShots | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.88 |
+| source | cdgd10 | Btl_EffectHalo | asm | gap | 128 | - | 36 | 104 | - | 36 | 0.93 |
+| source | cdgd12 | Btl_EffectBlast | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
+| source | cdgd12 | Btl_EffectPortal | asm | gap | 216 | - | 128 | 184 | - | 128 | 0.96 |
+| source | cdgd13 | Btl_EffectFall | asm | gap | 176 | - | 80 | 152 | - | 80 | 0.94 |
+| source | cdgd14 | Btl_EffectThrow | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.97 |
+| source | cdgd14 | Btl_EffectShots | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.89 |
+| source | cdgd14 | Btl_EffectShotTrail | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.97 |
+| source | cdgd15 | Btl_EffectBlast | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
+| source | cdgd16 | Btl_EffectBlast | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
+| source | cdgd17 | Btl_EffectWhirl | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.95 |
+| source | cdgd17 | Btl_EffectShots | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.91 |
+| source | cdgd17 | Btl_EffectShotTrail | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.97 |
+| source | cdgd18 | Btl_EffectWhirl | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
+| source | cdgd19 | Btl_EffectWhirl | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.95 |
+| source | cdgd19 | Btl_EffectDash | draft | frame | 152 | 72 | 80 | 128 | 48 | 80 | 0.96 |
+| source | cdgd19 | Btl_EffectShots | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.91 |
+| source | cdgd19 | Btl_EffectShotTrail | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.97 |
+| source | cdgd20 | Btl_EffectBarrage | draft | frame | 136 | 72 | 80 | 128 | 64 | 72 | 0.90 |
+| source | cdgd20 | Btl_EffectWhirl | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
 | mixed | main | func_80026A40 | draft | frame | 16 | 8 | 0 | 24 | 8 | 0 | 0.91 |
 | mixed | main | Fld_RunAnim | asm | gap | 440 | - | 214 | 328 | - | 116 | 0.94 |
 | mixed | main | func_80030058 | draft | frame | 144 | 128 | 48 | 96 | 88 | 4 | 0.94 |
@@ -368,14 +368,14 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | mixed | cdef01 | Btl_EffectGlow | asm | gap | 136 | - | 37 | 104 | - | 13 | 0.82 |
 | mixed | cdef02 | Btl_EffectGlow | asm | gap | 144 | - | 41 | 112 | - | 17 | 0.92 |
 | mixed | cdef03 | Btl_EffectGlow | asm | gap | 144 | - | 41 | 112 | - | 17 | 0.92 |
-| mixed | cdgd01 | func_8017CBF4 | asm | gap | 176 | - | 108 | 152 | - | 84 | 0.92 |
-| mixed | cdgd02 | func_8017CA50 | asm | gap | 176 | - | 104 | 152 | - | 80 | 0.93 |
-| mixed | cdgd07 | func_8017CF34 | asm | gap | 160 | - | 104 | 128 | - | 80 | 0.96 |
-| mixed | cdgd11 | func_8017C780 | asm | gap | 176 | - | 108 | 152 | - | 84 | 0.95 |
-| mixed | cdgd11 | func_8017D8A8 | asm | gap | 144 | - | 92 | 120 | - | 68 | 0.96 |
-| mixed | cdgd12 | func_8017C79C | asm | gap | 168 | - | 112 | 136 | - | 80 | 0.96 |
-| mixed | cdgd12 | func_8017D3BC | asm | gap | 160 | - | 104 | 128 | - | 80 | 0.96 |
-| mixed | cdgd16 | func_8017D044 | asm | gap | 160 | - | 104 | 136 | - | 80 | 0.98 |
+| mixed | cdgd01 | Btl_EffectShots | asm | gap | 176 | - | 108 | 152 | - | 84 | 0.92 |
+| mixed | cdgd02 | Btl_EffectShots | asm | gap | 176 | - | 104 | 152 | - | 80 | 0.93 |
+| mixed | cdgd07 | Btl_EffectSpriteCircle | asm | gap | 160 | - | 104 | 128 | - | 80 | 0.96 |
+| mixed | cdgd11 | Btl_EffectFall | asm | gap | 176 | - | 108 | 152 | - | 84 | 0.95 |
+| mixed | cdgd11 | Btl_EffectBarrage | asm | gap | 144 | - | 92 | 120 | - | 68 | 0.96 |
+| mixed | cdgd12 | Btl_EffectThrow | asm | gap | 168 | - | 112 | 136 | - | 80 | 0.96 |
+| mixed | cdgd12 | Btl_EffectSwirl | asm | gap | 160 | - | 104 | 128 | - | 80 | 0.96 |
+| mixed | cdgd16 | Btl_EffectFall | asm | gap | 160 | - | 104 | 136 | - | 80 | 0.98 |
 | artefact | main | Fld_StepMapChange | asm | gap | 32 | - | 8 | 24 | - | 0 | 0.96 |
 | artefact | main | func_8002B368 | draft | frame | 48 | 40 | 16 | 32 | 32 | 0 | 0.88 |
 | artefact | main | func_8003DD70 | draft | frame | 80 | 72 | 16 | 64 | 64 | 0 | 0.92 |

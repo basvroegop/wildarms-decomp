@@ -492,6 +492,22 @@ modules en alle workers:
   Fireball, Invert). Houden hun placeholder: cdef05 `func_8017CAE4`/`func_8017ECB0` (geen caller) en `func_8017CE34`/
   `func_80180114`, `func_8017CF2C`/`func_801804E4` (`enemySkillKinds[28]`/`[29]`, die geen skill heeft), de lege cdef11
   `func_8017C200`, `func_8017C500`, `func_8017D700`, en `D_800D2D30`. Kaart per overlay: `reports/overlays.md` §4.
+- **Naamronde 130 (lane 130, 2026-12-22): de Guardian-overlays cdgd00-cdgd20.** Volgens het patroon van ronde 128 en 129;
+  daarmee zijn alle battle-overlays benoemd. cdgdNN is de Guardian van rune NN (sterk bewijs: `summonPlace` = action %
+  `RUNE_COUNT`, `guardianCmds`, `guardianFileNames`, `guardianNames`), van Gurdijeff (Earth, 00) tot Zephyr (Hope, 20).
+  - `Btl_Run<Guardian>Cmd` is de commandohandler (`guardianCmds[NN]`), `Btl_Cam<Moment>[High]` zijn de camera's (Enter, Grown,
+    Charge, Attack, Hit), `Btl_Spawn<Naam>`/`Btl_Effect<Naam>` starter en handler van `FXKIND_<NAAM>` (`FXKIND_OVERLAY` + index
+    in `btlOverlayEffectFns`, in de header van de overlay).
+  - `highGuardian`: de Force "High Guardian" (action vanaf `RUNE_COUNT`) in plaats van "Summon Guardian", met een eigen aanval;
+    cdgd07 houdt het omgekeerde (`plainGuardian`). Verder `guardianAnims`, `guardianSounds`, `lightColor`.
+  - Alleen op gedrag berusten alle effectnamen (Shards, Whirl, Barrage, Blast, Puffs, Gather, Fall, Shots, ShotTrail, Rays,
+    Pillar, Portal, Throw, en de losse: Jets, Charge, Arc, Bolt, Emerge, SpriteCircle, Ripple, Surge, Halo, Freeze, Swirl, Beam,
+    RiseRing, Dash, Crack). Hetzelfde sjabloon heet in elke overlay hetzelfde.
+  - `Btl_CamGrown` van cdgd10 en cdgd13 kreeg een `btlUnit_t` (hp als plaats); dat is het model (`btlObj_t`), zelfde bytes.
+
+  Main roept de functies van een Guardian alleen via zijn tabellen aan (nog asm-data). Vijf adressen zijn ook van een
+  cdef-overlay en houden `func_8017xxxx` met beide namen in commentaar (C65C, CBF4, CF28, CFC8, D368). Houden hun placeholder:
+  de lege cdgd12 `func_8017C504` en `func_8017C50C`. Kaart per overlay: `reports/overlays.md` §5.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -822,9 +838,9 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
   komt exact uit `setVector` (libgpu.h) over de bestaande waarden, bijvoorbeeld `setVector( v, v->vx, v->vy + d, v->vz )`:
   `func_80078B18` is er byte-exact mee, en battle-overlays deel 5 schreef zulke draaiingen al zo. Dat is R16 (de
   PsyQ-macro herstellen), geen nieuwe rule. Pas het per functie toe op de 9 gevallen (CDSTG 027/029/117/098/109,
-  cdef01 `Btl_FxBazooka` (was `func_8017CA5C`), cdgd01 `func_8017C020`, main `func_80063B00`, `Fld_ScrTimer` (was `func_8004F9D8`)) met de SDK-macro die het
+  cdef01 `Btl_FxBazooka` (was `func_8017CA5C`), cdgd01 `Btl_RunStoldarkCmd` (was `func_8017C020`), main `func_80063B00`, `Fld_ScrTimer` (was `func_8004F9D8`)) met de SDK-macro die het
   geeft (`setVector`, `setRGB0`, `setXY0`, ...). Ook `applyVector( v, dx, dy, dz, op )` geeft het patroon (een
-  component 0 is laden-en-terugschrijven; cdef01 `Btl_FxBazooka` (was `func_8017CA5C`), cdgd01 `func_8017C020`). Waar geen SDK-macro het
+  component 0 is laden-en-terugschrijven; cdef01 `Btl_FxBazooka` (was `func_8017CA5C`), cdgd01 `Btl_RunStoldarkCmd` (was `func_8017C020`)). Waar geen SDK-macro het
   patroon geeft, blijft de functie open: `Fld_ScrTimer` (was `func_8004F9D8`) (één `s32`-woord) en `func_80063B00` (één `s16`-vlag).
   **Derde bron (CDSTG deel 7, 2026-11-30):** een geketende toewijzing met een conditionele waarde,
   `a->x = a->y = c ? 240 : 160;`, laat GCC 2.7 zelf het binnenste veld herladen en terugschrijven. Zo sloten de vijf
@@ -853,11 +869,11 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | geval | functies | wat er beslist moet worden |
 |---|---|---|
 | `encounterSound` (was `D_8010E158`)/`monstersBeaten` (was `D_8010E14C`) als members van `scriptBlock` (was `D_8010DFB8`) | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `scriptBlockExt_t` (was `unk8010DFB8Ext_t`) (guard `SCRIPT_BLOCK_AS_EXT` (was `D_8010DFB8_AS_EXT`) in `game_state.h`; EU adresseert ze als blok-offsets); `returnArea` (was `D_8010E150`) blijft los voor `Fld_ScrReturn` (was `func_8004C150`); 546B4 `Fld_RunEncounter` (was `func_800653E0`) leest `encounterSound` (was `D_8010E158`) los (zelfde bytes, besluit D) | — |
-| Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `Sys_ExecOpening` (was `func_80024F48`) (0x68), 712B4 `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
+| Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `Sys_ExecOpening` (was `func_80024F48`) (0x68), 712B4 `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `Btl_EffectHalo` (was `func_8017D16C`) (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `Btl_CalcDamage` (was `func_80070B78`): dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
 | CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `func_8015D4B4`, cdstg001 `func_80153F40`, cdstg038 `func_80157B24`, cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`. **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel) | een zuster of ander bewijs voor het type |
 | Scalaire store via `unk_44` | cdstg005 `func_8015D3E8`: alleen exact met `*(s32 *)mainIface->unk_44 = ...` (was `D_8015F634`) (GCC 2.7.2 herlaadt dan de globale pointer). **Open gelaten (gebruiker, 2026-12-17):** geen union-view in de interface op basis van één store | ander bewijs voor een `s32 *`-view |
-| `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | **opgelost 2026-12-05 onder besluit A** (orchestrator): de overlays roepen hem zonder prototype aan (`FUNC_80079FA8_UNPROTOTYPED`-guard in `6824C.h`, `BUG` + `RULE-EXCEPTION: R25`); cdgd20 `func_8017C960` matched. cdgd00 `func_8017C01C` blijft open: 0x18 ongelezen bytes (geen één type) en een `s0`/`s1`-wissel | — |
+| `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | **opgelost 2026-12-05 onder besluit A** (orchestrator): de overlays roepen hem zonder prototype aan (`FUNC_80079FA8_UNPROTOTYPED`-guard in `6824C.h`, `BUG` + `RULE-EXCEPTION: R25`); cdgd20 `Btl_EffectBarrage` (was `func_8017C960`) matched. cdgd00 `Btl_RunGurdijeffCmd` (was `func_8017C01C`) blijft open: 0x18 ongelezen bytes (geen één type) en een `s0`/`s1`-wissel | — |
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
 
