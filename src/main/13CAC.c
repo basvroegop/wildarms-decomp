@@ -3813,9 +3813,10 @@ void Gfx_AddScreenArea( u_long *ot, s32 i )
 ================
 Fld_DrawPlaceName
 
-Shows the name of the actor D_800D2EBE - 1 under the player (drawn once into VRAM by
-Menu_DrawText, then a sprite rising with placeNameRise) into ot; off while D_800D2D9C[2] is set or
-D_800D2C50 has bit 29 or 30
+Shows the place name of the actor D_800D2EBE - 1 the leader stands in (placeNames by its
+definition's unk_6; 33EE8 sets D_800D2EBE) under the player: drawn once into VRAM by
+Menu_DrawText, then a sprite rising with placeNameRise, into ot. Off while D_800D2D9C[2] is set
+or D_800D2C50 has bit 29 or 30
 ================
 */
 void Fld_DrawPlaceName( u_long *ot, s32 buf )

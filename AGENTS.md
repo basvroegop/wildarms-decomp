@@ -329,6 +329,25 @@ modules en alle workers:
   `func_80066BB4`, `func_80068394`, `func_8006C04C`, `func_80076104` (leeg), `func_80067074` (ORIGINAL-ASM, geen caller),
   `func_80067714`/`func_800677E8`/`func_800770C4` (onbereikbaar, besluit I), `func_800799D0` (geen caller); globals
   `D_800D2748`..`D_800D2750`, `D_800D3020` en de `.sbss`-commons die `Btl_Start`/`Btl_Enter` wissen.
+- **Naamronde 122 (lane 122, 2026-12-22): units 13CAC, 2D704.** 13CAC is het frame van het veld rond de lagen, in 11
+  banners (R33): het hervatten van het veld (`Fld_ReloadMap`, `Fld_Resume`), `Sys_ExecOpening` (start OPENING.EXE,
+  `exeFileIds[EXE_OPENING]`), `Menu_EnterOverlayScreen` (laadt UT0.OVR), de resources (`Sys_GetResource`,
+  `Sys_GetDevBuffer`, `Sys_LoadUtBin` naar UT0-2.BIN), de controllers en de muis (`Sys_InitPads` .. `Sys_ReadPads`,
+  `padActionMasks`, `padActions`, `padPressed`, `padReleased`, `mouseCursor`/`mouseCursor_t`), de quadlijsten en de
+  animaties (`quadLists`/`quadList_t`/`quadPair_t`, `Fld_RunAnim`, `Fld_QueueItemIcon` naar `itemNames`, `animRes_t`), de
+  fades (`screenFade`/`screenFade_t`, `Gfx_*Fade*`; ook via `unk_4C` van de interface van de mapprogramma's), de
+  tekengebieden en de plaatsnaam (`Fld_DrawPlaceName` naar `placeNames`). De vensters van het veld heten `fldWindows`
+  (`fldWindow_t`: `tileX`/`tileZ`, `w`/`h`, `x`/`y`). 2D704 zijn de veldeffecten, in 18 banners: `fldEffects`
+  (`fldEffect_t` `anim`/`place`/`kind`), `effectKinds` (`fldEffectKind_t` `start`/`run`) en de soorten `FLDFX_*`, met de
+  handlers `Fld_Start*`/`Fld_Effect*` genoemd naar het gereedschap van `toolNames` dat ze start (Bombs, P-Glove, Guitar,
+  Skates, Hanpan, Grapple, Tear Drop, Radar; bewijs: `Fld_RunTool`) of naar wat ze doen (de voetstappen, het stof
+  `Fld_StartScatter`, de stukken `Fld_StartShard`, `Fld_StartOrbit`), `Fld_BreakActor` (een gegooide actor landt) en de
+  grond (`Fld_GetQuarterAttr`, `quarterAttrs`, `Fld_ReadTileAhead`, `Fld_FindSlope`, `Fld_BlockStep`). De lijn van de
+  Grapple: `grappleRope` (was `D_800D2CA0`; de guard van besluit R heet nu `GRAPPLE_ROPE_AS_ARRAY`) en `ropeLines`.
+  Boot en opening volgen voor hun stand-ins (`Fld_ReloadMap`, `Sys_InitPads`, `Sys_StopPads`, `Sys_GetResource`).
+  Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_800258EC`
+  (lege hook), `func_8002652C` (geeft de kopie `D_800D2F30`); de soorten 6..11 en 13 van de effecten (geen naam, geen
+  bewijs); globals `D_800D25B0`..`D_800D25DC` (de vaste buffers), `D_800D305C`/`D_800D3060`, `D_800D2F48`.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.

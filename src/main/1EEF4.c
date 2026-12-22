@@ -1023,7 +1023,8 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
                     game->leader->body.z = z;
                     pl->dir = dir;
                     Fld_ReadTileAhead( game, 0, 0 );
-                    if ( ( hits & 0xFFF00000 ) || D_800D3048[0] == 0x1000 || Fld_LeaderHitsActor( 0, 0 ) ) {
+                    if ( ( hits & 0xFFF00000 ) || D_800D3048[0] == 0x1000
+                         || Fld_LeaderHitsActor( 0, 0 ) ) {
                         D_800D2E2C = 1;
                         Snd_Play( 0x40003 );
                         D_800D2D9C[2] -= 0x40;

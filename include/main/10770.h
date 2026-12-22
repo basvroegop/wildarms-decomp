@@ -88,12 +88,13 @@ extern s32              D_800C75C8[8];      // .data: the font CLUT rows (Menu_P
 extern s16              D_800C75E8[][3];    // .data: three halfwords per record for D_800D2D9C
                                             // (33EE8's Fld_StartMap, 1EEF4's Fld_StepInput,
                                             // which reaches [i][2] as D_800C75EC); [1][2] is
-                                            // the D_800D2D9C[2] threshold of 2D704's Fld_LoadQuarterAttrs
+                                            // the D_800D2D9C[2] threshold of 2D704's
+                                            // Fld_LoadQuarterAttrs
 extern char             **D_800C75FC[3];    // .data: the name tables armNames, fastDrawNames,
                                             // spellNames (Btl_ShowMessage, 4A38C's func_8005CBB8)
 extern char             *D_800C7614[3];     // .data: three names (.sdata strings; [0]: the
-                                            // PCsim file of Menu_EnterOverlayScreen; [0] and [2]: the
-                                            // files of 55710's Btl_LoadFile)
+                                            // PCsim file of Menu_EnterOverlayScreen; [0] and
+                                            // [2]: the files of 55710's Btl_LoadFile)
 extern s8               shakeOffsets[];     // .data: screen shake offsets
 extern VECTOR           D_800C7640;         // .data: the scale Gfx_SetView uses while
                                             // worldMode bit 0x80 is set

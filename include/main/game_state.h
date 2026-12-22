@@ -152,7 +152,8 @@ typedef struct {
     fldTile_t       *tiles;         // the tile set of resource 202, after its two halfwords
     u32             *attrs;         // resource 203: a word per tile and height level, tileCount
                                     // words a level (func_8002F130); each quarter tile has a
-                                    // 3-bit attribute at bits 20, 23, 26 and 29 (Fld_GetQuarterAttr)
+                                    // 3-bit attribute at bits 20, 23, 26 and 29
+                                    // (Fld_GetQuarterAttr)
     u8              unk_2C[0x8];
     fldBorder_t     *border;        // &layerBorders[the layer's index] (Fld_InitLayers)
     fldLayerGrid_t  *grid;
