@@ -255,20 +255,6 @@ void Menu_StepSprites( void )
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/menu_sprite", Menu_DrawSprites);
-#ifdef NON_MATCHING
-// not exact (draft, 32 words): registers only. global-alloc takes dx (prio 8627) before du
-// (8571), so dx gets $a1 and du $a2; retail has du $a1, dx $a2 in both loops. The permuter
-// (decl, 15 min) only gets closer with a fake do-while round du = 15 (more loop-depth weight
-// for du); du placement, ?:, du--, u8 widths and setUVWH tried. Open.
-// Lane 70 (make why): du (8 refs / 28, 8571) and dy (8380) fix dx's window: dx needs a live length
-// of 103..105 (now 102; 22 refs). x3 of the shade written gameSettings.screenX + ( ... + 3 ) gives
-// 105 and retail's du/dx/dy registers (27 words), but changes x3's own code (7 words); dy/dx
-// order, prim after dy, dv = 16 earlier (moves du to 35) do not. Independent of that: loop 2's
-// head temporaries (prim's address $a0, the unk_4/unk_6 loads) differ in local-alloc (19 words)
-// Lane 102: EU (cdk) also gives du its register before dx (du $a1, dy $a2, dx $a3), so the order
-// is source. dv = 16 before the dx test: worse (du's life 35); dx/dy declared per loop body
-// (separate pseudos for the shade loop): worse (45)
 /*
 ================
 Menu_DrawSprites
@@ -283,6 +269,7 @@ void Menu_DrawSprites( u_long *ot, s32 buf )
     menuSprite_t *sprite;
     menuSpriteFrame_t *prim;
     POLY_FT4 *poly;
+    POLY_F4 *shade;
     DR_MODE *mode;
     u_long *shadeOt;
     s32 i;
@@ -306,8 +293,7 @@ void Menu_DrawSprites( u_long *ot, s32 buf )
         if ( sprite->flags & SPRF_NO_ICON ) {
             continue;
         }
-        prim = sprite->prims[buf];
-        poly = &prim->icon;
+        poly = &sprite->prims[buf]->icon;
         SetSemiTrans( poly, sprite->flags >> 2 & 1 );     // SPRF_SEMI
         du = 16;
         dx = ( sprite->w - 16 ) / 2;
@@ -353,21 +339,21 @@ void Menu_DrawSprites( u_long *ot, s32 buf )
             continue;
         }
         prim = sprite->prims[buf];
+        shade = &prim->shadow;
         dx = ( sprite->w - 16 ) / 2;
         dy = ( sprite->h - 16 ) / 2;
-        prim->shadow.x0 = sprite->x - dx + 3 + gameSettings.screenX;
-        prim->shadow.y0 = sprite->y - dy + 2 + gameSettings.screenY;
-        prim->shadow.x1 = sprite->w + ( sprite->x - dx ) + 3 + gameSettings.screenX;
-        prim->shadow.y1 = sprite->y - dy + 2 + gameSettings.screenY;
-        prim->shadow.x2 = sprite->x - dx + 3 + gameSettings.screenX;
-        prim->shadow.y2 = sprite->h + ( sprite->y - dy ) + 2 + gameSettings.screenY;
-        prim->shadow.x3 = sprite->w + ( sprite->x - dx ) + 3 + gameSettings.screenX;
-        prim->shadow.y3 = sprite->h + ( sprite->y - dy ) + 2 + gameSettings.screenY;
+        shade->x0 = sprite->x - dx + 3 + gameSettings.screenX;
+        shade->y0 = sprite->y - dy + 2 + gameSettings.screenY;
+        shade->x1 = sprite->w + ( sprite->x - dx ) + 3 + gameSettings.screenX;
+        shade->y1 = sprite->y - dy + 2 + gameSettings.screenY;
+        shade->x2 = sprite->x - dx + 3 + gameSettings.screenX;
+        shade->y2 = sprite->h + ( sprite->y - dy ) + 2 + gameSettings.screenY;
+        shade->x3 = sprite->w + ( sprite->x - dx ) + 3 + gameSettings.screenX;
+        shade->y3 = sprite->h + ( sprite->y - dy ) + 2 + gameSettings.screenY;
         layer = !( sprite->flags & SPRF_HOVER );
         shadeOt = &ot[layer];
-        AddPrim( shadeOt, &prim->shadow );
+        AddPrim( shadeOt, shade );
         SetDrawMode( &prim->shadowMode, 1, 0, GetTPage( 0, 0, 0, 0 ), NULL );
         AddPrim( shadeOt, &prim->shadowMode );
     }
 }
-#endif
