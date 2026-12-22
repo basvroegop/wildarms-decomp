@@ -88,7 +88,7 @@ s32 func_80156768( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }

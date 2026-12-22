@@ -1206,9 +1206,9 @@ nameFaceRect = 0x800D2938; // type:RECT size:0x8
 nameTextRect = 0x800D2940; // type:RECT size:0x8
 // 9E058 .sdata (C): the panel rect; the asm users reach its members as screenPanelRect + n
 screenPanelRect = 0x800D29B4; // type:RECT size:0x8
-// rest_bss: main()'s display masks and buffer (11D28.h unk80104F00_t, decision M); named here so that
+// rest_bss: main()'s display masks and buffer (11D28.h displayState_t, decision M); named here so that
 // the overlays (ut0 func_801B9E5C) link it. No size: main's asm keeps its own labels
-D_80104F00 = 0x80104F00;
+displayState = 0x80104F00;
 
 // ===== Game globals with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols); no size,
@@ -1808,6 +1808,121 @@ controllerCol = 0x800D2B80;
 controllerRow = 0x800D2B84;
 controllerButtons = 0x800DD5D0;
 mapDots = 0x80104B88;
+// lane 125: the actors of a map and the leader's animation tables (281D4)
+standAnims = 0x800C772C;
+standFlags = 0x800C7744;
+walkAnims = 0x800C775C;
+walkFlags = 0x800C7774;
+bounceAnims = 0x800C778C;
+bounceFlags = 0x800C77A4;
+knockDownAnims = 0x800C77BC;
+knockDownFlags = 0x800C77D4;
+knockBackAnims = 0x800C77EC;
+knockBackFlags = 0x800C7804;
+throwAnims = 0x800C781C;
+throwFlags = 0x800C7834;
+fullDashAnims = 0x800C784C;
+fullDashFlags = 0x800C7864;
+dashAnims = 0x800C787C;
+dashFlags = 0x800C7894;
+jumpAnims = 0x800C78AC;
+jumpFlags = 0x800C78C4;
+fallAnims = 0x800C78DC;
+fallFlags = 0x800C78F4;
+landAnims = 0x800C790C;
+landFlags = 0x800C7924;
+slideAnims = 0x800C793C;
+slideFlags = 0x800C7954;
+grabAnims = 0x800C796C;
+grabFlags = 0x800C7984;
+carryAnims = 0x800C799C;
+carryFlags = 0x800C79B4;
+carryWalkAnims = 0x800C79CC;
+carryWalkFlags = 0x800C79E4;
+pushAnims = 0x800C79FC;
+pushFlags = 0x800C7A14;
+toolAnims = 0x800C7C3C;
+toolFlags = 0x800C7C6C;
+toolLoops = 0x800C7C9C;
+flightAnims = 0x800C7CA8;
+flightShadowAnims = 0x800C7CC0;
+flightFlags = 0x800C7CD8;
+vehicle0Anims = 0x800C7CF0;
+vehicle0Flags = 0x800C7D08;
+vehicle2Anims = 0x800C7D20;
+vehicle2Flags = 0x800C7D38;
+leaderAnimRes = 0x800C7D50;
+faceAnims4 = 0x800C7D60;
+faceFlips4 = 0x800C7D6C;
+faceAnims8 = 0x800C7D78;
+faceFlips8 = 0x800C7D90;
+faceAnims2 = 0x800C7DA8;
+faceFlips2 = 0x800C7DB0;
+actorStateFns = 0x800C7DB8;
+leaderIdleTime = 0x800D2600;
+footprintStepCount = 0x800D2602;
+stepSound = 0x800D2604;
+stepCount = 0x800D2608;
+pushFloorSound = 0x800D260C;
+pushFloorPlaying = 0x800D2610;
+footprintStepSound = 0x800D2614;
+hurtSound = 0x800D2618;
+pushFrames = 0x800D2620;
+leavingArea = 0x800D263C;
+actorCount = 0x800D2D1C;
+savedSp = 0x800D2F04;
+leaderClutShown = 0x800D302C;
+leaderCellShown = 0x800D3030;
+actorShadow = 0x80104610;
+actorView = 0x80117998;
+moveTarget = 0x8011FB08;
+fldActors = 0x80120350;
+// 12B34 (lane 125): the map's images, the request of Fld_RequestReload
+reloadMap = 0x800D2C68;
+mapImagesEnd = 0x800D2C98;
+// 1E30C (lane 125): the animated tiles and colours, the cursor's pattern
+cursorPatternStep = 0x800D25E8;
+tileAnimCount = 0x800D2D58;
+tileAnimStates = 0x800F7EE8;
+tileAnims = 0x80104648;
+tileAnimTimes = 0x80104A88;
+tileAnimFrames = 0x80104B08;
+clutAnims = 0x8012FA58;
+// 10770 (lane 125): the flags and the timing of the main loop, the map change, the start, the OTs
+textPalette = 0x800C75AC;
+fontClutRows = 0x800C75C8;
+flightViews = 0x800C75E8;
+fileExts = 0x800C7614;
+flightScale = 0x800C7640;
+lzRing = 0x800D2540;
+bootSettings = 0x800D2544;
+noTexWindow = 0x800D2548;
+emptyText = 0x800D2564;
+mapChange = 0x800D2C38;
+attractMode = 0x800D2C4F;
+runFlags = 0x800D2C50;
+startChoice = 0x800D2C5E;
+startState = 0x800D2C7C;
+startChar = 0x800D2CA8;
+showEnding = 0x800D2CAB;
+flightView = 0x800D2D9C;
+mapChangeFlags = 0x800D2DD0;
+newGame = 0x800D2DE0;
+flightLevel = 0x800D2E2C;
+viewZoom = 0x800D2EE8;
+leaderScreenX = 0x800D2FD8;
+frameStep = 0x800D300C;
+otMask = 0x800D3010;
+nextOtMask = 0x800D3014;
+vsyncMode = 0x800D3024;
+debugPrims = 0x80114E40;
+smallOts = 0x80115698;
+rootOts = 0x80117A48;
+bigOts = 0x80117AA0;
+frameTimer = 0x801322B8;
+// 11D28: the draw and display environments, the draw areas
+frameEnvs = 0x80104D20;
+drawAreas = 0x80120230;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3342,13 +3457,92 @@ Menu_OpenController = 0x800AEFD8; // type:func
 Menu_CloseController = 0x800AF0CC; // type:func
 Menu_ControllerInput = 0x800AF0F4; // type:func
 Menu_DrawMagicMap = 0x800AF580; // type:func
+// 281D4 (lane 125): the actors of a map
+Fld_FindHitActor = 0x80039FEC; // type:func
+Fld_FindBreakable = 0x8003A130; // type:func
+Fld_HideVehicle = 0x8003A998; // type:func
+Fld_FindActor = 0x8003AE04; // type:func
+Fld_FindActorDef = 0x8003AE7C; // type:func
+Fld_MoveActorsToArea = 0x8003AEB4; // type:func
+Fld_MarkActorInArea = 0x8003B068; // type:func
+Fld_MarkActorsLeaving = 0x8003B11C; // type:func
+Fld_MoveActorsBack = 0x8003B1B0; // type:func
+Fld_StartActorAnim = 0x8003B330; // type:func
+Fld_IsActorAnimDone = 0x8003B3A0; // type:func
+Fld_ShowActor = 0x8003B418; // type:func
+Fld_HideActor = 0x8003B528; // type:func
+Fld_StartActorMoves = 0x8003B770; // type:func
+Fld_IsActorMoving = 0x8003B7B4; // type:func
+Fld_SetActorTint = 0x8003B83C; // type:func
+Fld_IsActorTintDone = 0x8003B8A0; // type:func
+Fld_SetActorScale = 0x8003B8DC; // type:func
+Fld_StartActorBounce = 0x8003B964; // type:func
+Fld_StartActorFall = 0x8003BADC; // type:func
+Fld_ActorStand = 0x8003BB38; // type:func
+Fld_ActorMoves = 0x8003C3A4; // type:func
+Fld_ActorChase = 0x8003C6E0; // type:func
+Fld_ActorBounce = 0x8003C7CC; // type:func
+Fld_ActorFall = 0x8003CAD8; // type:func
+Fld_ActorCarried = 0x8003CB64; // type:func
+Fld_PushActor = 0x8003CB6C; // type:func
+Fld_ActorPushed = 0x8003CBCC; // type:func
+Fld_ResetActors = 0x8003CFCC; // type:func
+// 12B34 (lane 125): the resource files and the map's block
+Sys_LoadSyBin = 0x80023754; // type:func
+Sys_LoadSyImages = 0x80023A28; // type:func
+Sys_LoadPcBin = 0x80023C3C; // type:func
+Sys_LoadPcImages = 0x80023FA8; // type:func
+Sys_LoadChBin = 0x80024024; // type:func
+Fld_ClearLeaderImage = 0x800241F0; // type:func
+Fld_ResetLeaderImage = 0x8002423C; // type:func
+Fld_SeekMap = 0x8002425C; // type:func
+Fld_ReadMap = 0x800242AC; // type:func
+Fld_SeekMapImages = 0x80024560; // type:func
+Fld_ReadMapImages = 0x800245BC; // type:func
+Fld_MoveMap = 0x800246CC; // type:func
+Fld_LoadMapImages = 0x800247AC; // type:func
+Fld_RequestReload = 0x800248B8; // type:func
+// 1E30C (lane 125): the animated tiles and colours
+Fld_CopyTile = 0x8002F130; // type:func
+Fld_ShowTileFrame = 0x8002F200; // type:func
+Fld_InitTileAnims = 0x8002F250; // type:func
+Fld_SetTileAnim = 0x8002F2F4; // type:func
+Fld_IsTileAnimRunning = 0x8002F328; // type:func
+Menu_StepCursorPattern = 0x8002F388; // type:func
+Fld_StepTileAnims = 0x8002F42C; // type:func
+Gfx_EnableClutAnim = 0x8002F5D0; // type:func
+Gfx_StepColourAnim = 0x8002F644; // type:func
+Gfx_StartClutAnim = 0x8002F6E8; // type:func
+Gfx_StopClutAnim = 0x8002F844; // type:func
+Fld_StartClutAnims = 0x8002F878; // type:func
+Gfx_ClearClutAnims = 0x8002F8F4; // type:func
+Gfx_StepClutAnims = 0x8002F934; // type:func
+// 10770 (lane 125): the frame callbacks, the start-up, the map change
+Sys_SetVSyncCallback = 0x80021390; // type:func
+Sys_ClearVSyncCallback = 0x800213B8; // type:func
+Sys_VSyncCallback = 0x800213D8; // type:func
+Sys_SetDrawSyncCallback = 0x800215B0; // type:func
+Sys_MarkWorkEnd = 0x800215D8; // type:func
+Sys_DrawSyncCallback = 0x80021604; // type:func
+Sys_StartUp = 0x8002184C; // type:func
+Sys_LoadCommonFiles = 0x800218A4; // type:func
+Game_Init = 0x80021904; // type:func
+Fld_StepMapChange = 0x8002198C; // type:func
+Game_Restart = 0x80021D14; // type:func
+Sys_DrawDebugLine = 0x80022684; // type:func
+Fld_ScrEnding = 0x8004FFDC; // type:func
+// 11D28: the screen
+Gfx_SetClearColour = 0x80022948; // type:func
+Gfx_InitScreen = 0x8002298C; // type:func
+Gfx_UpdateDrawArea = 0x80022E0C; // type:func
+Gfx_PutEnvs = 0x80022EE0; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.
-// the party's actor definitions and kind records, by character id + 1 (func_8003A850)
-D_80019B34 = 0x80019B34; // size:0x48
-D_80019B80 = 0x80019B80; // size:0x80
+// the vehicles' actor definitions and kind records, by vehicle + 1 (Fld_PlaceVehicle)
+vehicleDefs = 0x80019B34; // size:0x48
+vehicleKinds = 0x80019B80; // size:0x80
 // the 22 message pointers (game_tables.h); 97C70 reads [20] and [21], UT0.OVR [0] and [2]..[7]
 D_800195B0 = 0x800195B0; // size:0x58
 // a name table (game_tables.h); UT0.OVR's func_801B8794 saves name [7]

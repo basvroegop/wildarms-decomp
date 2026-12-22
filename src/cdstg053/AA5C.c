@@ -116,22 +116,22 @@ void func_80159D28( s32 n, fldActor_t *actor )
     fldBody_t *body;
 
     body = &actor->body;
-    switch ( actor->unk_8D ) {
+    switch ( actor->stage ) {
     case 0:
-        actor->unk_8D = n == 2 ? 1 : 2;
+        actor->stage = n == 2 ? 1 : 2;
         actor->unk_9C = body->x;
         actor->unk_9E = 0;
         break;
     case 1:
         actor->unk_9E += 2;
         if ( actor->unk_9E > 80 ) {
-            actor->unk_8D = 2;
+            actor->stage = 2;
         }
         break;
     case 2:
         actor->unk_9E -= 2;
         if ( actor->unk_9E < -80 ) {
-            actor->unk_8D = 1;
+            actor->stage = 1;
         }
         break;
     }

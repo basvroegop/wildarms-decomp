@@ -29,7 +29,7 @@ void func_801562BC( void )
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
-    actor->flags |= 0x40000000;
+    actor->flags |= ACTF_PUSHED;
     actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 

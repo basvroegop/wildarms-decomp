@@ -227,7 +227,7 @@ void Btl_ForceWinDraw( menuWindow_t *win, u_long *ot )
             Menu_DrawSprt( 10, i * 16 + 10, 12, 12, i * 12 + 48, 156, clut[i] * 16, 499 );
         }
         Menu_SetTPage( 0x340, 0x100 );
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         for ( i = 0; i < 4; i++ ) {
             if ( force->known >> i & 1 ) {
                 if ( ( i == 1 || ( id == 2 && i == id ) )

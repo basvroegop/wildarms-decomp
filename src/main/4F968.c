@@ -126,7 +126,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
     case OPTION_SOUND:
         i = 1;
         win->cursor[0] = gameSettings.soundMode;
-        if ( sysFlags & 0x22 ) {
+        if ( sysFlags & SYSF_DEBUG ) {
             i = 3;
         }
         win->panel.rect.x = 120;
@@ -185,7 +185,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
             win->cursor[0] = 0;
             win->panel.rect.h = 176;
             for ( i = 0; i < TELEPORT_PLACES; i++ ) {
-                if ( ( Game_TestFlag( FLAG_TELEPORT + i ) || ( sysFlags & 0x22 ) )
+                if ( ( Game_TestFlag( FLAG_TELEPORT + i ) || ( sysFlags & SYSF_DEBUG ) )
                      && teleportPlaces[i].world == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
                     menuListIds[PAGE_LIST_FIRST + count] = teleportPlaces[i].map;
                     menuListCounts[PAGE_LIST_FIRST + count] = i + 1;
@@ -520,7 +520,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
     y = 11;
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         switch ( win->mode ) {
         case OPTION_CONTROLLER:
             Menu_Printf( x, y, textColour, 0, D_80017D90 + 1 );
@@ -546,7 +546,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
                 Menu_Printf( x + i * 66 + 12, y, textColour, 0, soundLabels[i] + 1 );
                 Menu_SetTPage( 960, 256 );
             }
-            if ( sysFlags & 0x22 ) {
+            if ( sysFlags & SYSF_DEBUG ) {
                 for ( i = 0; i < 2; i++ ) {
                     mx = x + 36;
                     if ( ( sndFlags >> i ) & 1 ) {
@@ -583,9 +583,9 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             if ( gameSettings.screenSaver != 0 ) {
                 i = textColour;
             }
-            textSpacing.unk_0 = -7;
+            textSpacing.advance = -7;
             Menu_Printf( x | 16, y + 16, i, 0, saverTimeLabel + 1 );
-            textSpacing.unk_0 = 8;
+            textSpacing.advance = 8;
             Menu_Printf( x | 48, y + 16, i, 0, "%2d:%02d", gameSettings.saverMinutes,
                          gameSettings.saverSeconds );
             Menu_SetTPage( 960, 256 );
@@ -622,7 +622,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             Menu_Printf( x, y, textColour, 0, screenEntryLabels[win->cursor[0]] + 1 );
             Menu_Printf( x, y + 20, textColour, 0, screenUpDownLabel + 1 );
             Menu_Printf( x, y + 32, textColour, 0, screenLeftRightLabel + 1 );
-            textSpacing.unk_0 = 8;
+            textSpacing.advance = 8;
             if ( win->cursor[0] == 0 ) {
                 Menu_Printf( x + 77, y + 20, textColour, 0, "%4d", gameSettings.screenY );
                 Menu_Printf( x + 77, y + 32, textColour, 0, "%4d", gameSettings.screenX );
@@ -642,7 +642,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
                                      / ( optionPageCount - 1 ) + y - 1 );
             }
             x = 8;
-            textSpacing.unk_0 = 8;
+            textSpacing.advance = 8;
             for ( i = 0; i < optionPageRows; i++ ) {
                 if ( i >= optionPageCount ) {
                     break;

@@ -1,6 +1,6 @@
 # BIN\CDSTG.BIN (file id 16) entry 80 of 128: the program of map 80, at 0x8014F000 (reports/overlays.md).
-# Load: func_8002425C/func_800242AC (12B34) read entry D_80133DD8.unk_6 (0x91000 bytes at 0x91000 * n) to
-# block -4 + 0x15000, and func_800246CC moves it down to block -4 (0x8014F000). The program is the
+# Load: Fld_SeekMap/Fld_ReadMap (12B34) read entry D_80133DD8.unk_6 (0x91000 bytes at 0x91000 * n) to
+# block -4 + 0x15000, and Fld_MoveMap moves it down to block -4 (0x8014F000). The program is the
 # first 0x40 + t_size = 0x6040 bytes: a struct EXEC (pc0, t_addr 0x8014F040, t_size; "Sony" at +0x3C)
 # and the image linked at 0x8014F040 with its own $gp. Main runs it with Exec(header, argc, argv)
 # (func_8002FD50, func_8003D060); the rest of the entry is map data (block -5 at 0x80164000).

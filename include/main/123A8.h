@@ -10,7 +10,12 @@
 // files come from. Under SYSF_FILES they are read by file id (Cd_Seek, Cd_Read): from the CD
 // under SYSF_CD, else from the PCsim host's copy of the disc (sim:\AF_E.CD). Without it, the
 // callers read them by name from the host (Cd_ReadHost) or copy them from memory a development
-// kit loaded (55710's battle loader) (invented names, R7)
+// kit loaded (55710's battle loader). The others are main's own (invented names, R7)
+#define SYSF_METER              0x4         // the debug meter (Sys_DrawMeter)
+#define SYSF_CARD_SCREEN        0x10        // main opens the memory card's screen as it starts
+                                            // (Game_Restart), as with a button held
+#define SYSF_DEBUG_KEY          0x20        // debugging, toggled by the pad (Sys_DebugKeys)
+#define SYSF_DEBUG              0x22        // debugging: this bit or 0x2, set by no one found
 #define SYSF_CD                 0x40
 #define SYSF_FILES              0x80
 

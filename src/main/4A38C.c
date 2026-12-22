@@ -232,7 +232,7 @@ s32 Menu_GetItemBright( s32 index, s32 value )
     s32 id;
 
     id = menuListIds[index];
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         if ( Btl_GetItemCountLeft( index ) == 0 || Menu_CanUseItem( id ) == 0 ) {
             value /= 2;
             return value;
@@ -292,11 +292,11 @@ s32 Menu_ItemWinDraw( menuWindow_t *win, u_long *ot )
         for ( ; i < itemWinEntries; i++ ) {
         }
         Menu_SetTPage( 0x340, 0x100 );
-        textSpacing.unk_0 = 8;
+        textSpacing.advance = 8;
         for ( i = 0; i < menuListShown; i++ ) {
             if ( menuListCounts[i + win->top] != 0 && i + win->top < 256 ) {
                 panel->bright = Menu_GetItemBright( i + win->top, shade );
-                if ( D_800D2C50 & 0x40000000 ) {
+                if ( runFlags & RUNF_BATTLE ) {
                     id = Btl_GetItemCountLeft( i + win->top );
                 } else {
                     id = menuListCounts[i + win->top];
@@ -304,7 +304,7 @@ s32 Menu_ItemWinDraw( menuWindow_t *win, u_long *ot )
                 Menu_Printf( ( ( i % 2 ) << 7 ) | 116, i / 2 * 12 + 13, textColour, 0, "%2d", id );
             }
         }
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         for ( i = 0; i < menuListShown; i++ ) {
             if ( menuListCounts[i + win->top] != 0 && i + win->top < 256 ) {
                 id = menuListIds[i + win->top];
@@ -460,7 +460,7 @@ void Menu_ItemMenuWinDraw( menuWindow_t *win, u_long *ot )
                            itemMenuEntries[i]->row * 12, itemMenuEntries[i]->palette * 16, 0x1F3 );
         }
         Menu_SetTPage( 0x340, 0x100 );
-        textSpacing.unk_0 = -8;
+        textSpacing.advance = -8;
         for ( i = 0; i < 2; i++ ) {
             Menu_Printf( 22, i * 20 + 17, textColour, 0, itemMenuEntries[i]->text );
         }
@@ -509,7 +509,7 @@ s32 Menu_CanCastSpellHere( s32 id )
     ok = 1;
     switch ( id ) {
     case SPELL_ESCAPE:
-        if ( fldMap.header->unk_10 == 0 ) {
+        if ( fldMap.header->canEscape == 0 ) {
             ok = 0;
         }
         if ( Menu_IsPlayerFree() == 0 ) {
@@ -557,7 +557,7 @@ s32 Menu_GetSkillWinChar( menuWindow_t *win )
 {
     s32 pos;
 
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         if ( win->mode == 200 ) {
             pos = win->cursor[0];
         } else {
@@ -861,7 +861,7 @@ s32 Menu_GetSkillBright( menuWindow_t *win, s32 index, s32 value )
     s32 result;
 
     id = menuListIds[index];
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         if ( win->flags & 0x8000 ) {
             member = 0;
         } else {
@@ -933,7 +933,7 @@ void Menu_SkillWinDraw( menuWindow_t *win, u_long *ot )
     RECT rect;
 
     split = 144;
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         split = 80;
     }
     skillWinRects[1].y = split;
@@ -985,12 +985,12 @@ void Menu_SkillWinDraw( menuWindow_t *win, u_long *ot )
         for ( ; i < skillWinEntries; i++ ) {
         }
         Menu_SetTPage( 0x340, 0x100 );
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         for ( i = 0; i < menuListShown; i++ ) {
             if ( menuListIds[i + win->top] != 0xFF && i + win->top < 64 ) {
                 id = menuListIds[i + win->top];
                 panel->bright = Menu_GetSkillBright( win, i + win->top, shade );
-                textSpacing.unk_0 = -7;
+                textSpacing.advance = -7;
                 name = names[id];
                 Menu_Printf( i % scale * 112 + 24, i / scale * 12 + 13, textColour, 0, "%10s",
                              name + 1 );
@@ -1006,7 +1006,7 @@ void Menu_SkillWinDraw( menuWindow_t *win, u_long *ot )
                 }
             }
             Menu_SetTPage( 0x380, 0x100 );
-            textSpacing.unk_0 = 6;
+            textSpacing.advance = 6;
             for ( i = 0; i < menuListShown; i++ ) {
                 if ( menuListIds[i + win->top] != 0xFF && i + win->top < 64 ) {
                     panel->bright = Menu_GetSkillBright( win, i + win->top, shade );
@@ -1033,7 +1033,7 @@ void Menu_SkillWinDraw( menuWindow_t *win, u_long *ot )
             Menu_DrawCursor( i, id, w, 12, 2 );
         }
         if ( win->mode == 201 ) {
-            if ( D_800D2C50 & 0x40000000 ) {
+            if ( runFlags & RUNF_BATTLE ) {
                 if ( win->cursor[0] >= win->top && win->cursor[0] < win->top + skillWinEntries
                      && ( win->flags & 0x1000 ) ) {
                     Menu_DrawCursor( i, id, w, 12, menuListIds[win->cursor[0]] != 0xFF
@@ -1060,7 +1060,7 @@ void Menu_SkillWinDraw( menuWindow_t *win, u_long *ot )
             } else {
                 row = win->cursor[1];
             }
-            textSpacing.unk_0 = -8;
+            textSpacing.advance = -8;
             D_8010DFB8.unk_0[0].n = menuListCounts[row];
             if ( list != 0 ) {
                 D_8010DFB8.unk_0[1].n = Btl_GetMpLeft( list );
@@ -1077,7 +1077,7 @@ void Menu_SkillWinDraw( menuWindow_t *win, u_long *ot )
                 left = skillWinRects[1].x;
                 top = skillWinRects[1].y + 10;
                 Menu_Printf( left + 16, top, textColour, 0, text );
-                textSpacing.unk_0 = 7;
+                textSpacing.advance = 7;
                 Menu_Printf( left + 160, top, textColour, 0, "%3d/%d", D_8010DFB8.unk_0[0].n,
                              D_8010DFB8.unk_0[1].n );
                 Menu_SetTPage( 0x3C0, 0x100 );

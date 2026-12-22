@@ -178,7 +178,7 @@ s32 func_80156EF4( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }
@@ -270,9 +270,9 @@ void func_80156FFC( unk800D2D38_t *rec )
                 spawn->unk_16 = D_8015F634->unk_44->unk_0[5].n * D_8015F634->rcos( angle ) / 4096;
                 spawn->unk_0 = NULL;
                 i = func_80156EF4( spawn->unk_10 + D_8015F634->unk_44->unk_0[0].n );
-                D_8015F634->unk_2C[i].body.flags |= 0x40;
-                D_8015F634->unk_2C[i].unk_7C = 0;
-                D_8015F634->unk_2C[i].unk_80 = 0;
+                D_8015F634->unk_2C[i].body.flags |= BODYF_SCALED;
+                D_8015F634->unk_2C[i].scaleX = 0;
+                D_8015F634->unk_2C[i].scaleY = 0;
                 break;
             }
         }
@@ -298,8 +298,8 @@ void func_8015724C( unk800D2D38_t *rec )
     rec->unk_C += rec->unk_16;
     D_8015F634->unk_2C[i].body.x = rec->unk_8 / 16;
     D_8015F634->unk_2C[i].body.z = rec->unk_C / 16;
-    D_8015F634->unk_2C[i].unk_7C += D_8015F634->unk_44->unk_0[1].n;
-    D_8015F634->unk_2C[i].unk_80 += D_8015F634->unk_44->unk_0[1].n;
+    D_8015F634->unk_2C[i].scaleX += D_8015F634->unk_44->unk_0[1].n;
+    D_8015F634->unk_2C[i].scaleY += D_8015F634->unk_44->unk_0[1].n;
     if ( ++rec->unk_18 >= D_8015F634->unk_44->unk_0[6].n ) {
         D_80158468[rec->unk_10] = 0;
         rec->unk_4 = 0;

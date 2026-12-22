@@ -35,18 +35,22 @@ extern s16              leaderSpeed;        // also 33EE8; the leader's speed un
                                             // 0x400: Fld_Init), compared signed
                                             // (Fld_RunPlayer)
 extern s32              turnFrame;          // frame counter of Fld_StepTurn (invented name, R7)
-extern s32              savedInvisibleTime; // the player's unk_F0 (Invisible's time), kept while
+extern s32              savedInvisibleTime; // the player's spellTime (Invisible's time), kept while
                                             // Fld_StepStrips runs (invented name, R7)
 extern s16              windowsDelay;       // frames before windowsOn may be set again (30;
                                             // cleared by Fld_Init; invented name, R7)
 extern s32              leaderId;           // the party leader (Fld_SetLeader); passed to
-                                            // Game_GetCharLook by 12B34's func_80024024
+                                            // Game_GetCharLook by 12B34's Sys_LoadChBin
 
 // read only by this unit's C so far (owners open: .sbss, .bss)
+extern s32              leaderClutShown;    // what of the leader's look is in VRAM, -1 nothing
+extern s32              leaderCellShown;    // (281D4 loads it, Sys_LoadChBin resets it)
 extern s32              saverIdle;          // frames without input, counted up to
                                             // saverDelay (10770; invented name, R7)
 extern s16              D_800D2F18;         // also 281D4, 2D704, 33EE8
-extern s32              D_800D2FD8;
+extern s32              leaderScreenX;      // the leader's x from the screen's centre (10770),
+                                            // where the leader's sounds are heard
+                                            // (Snd_PlayPanned)
 extern u16              D_800D304E;
 extern s32              momentum[24];       // the leader's speed per direction on ground
                                             // with attribute 0x40000 and in the flying vehicle
@@ -109,7 +113,7 @@ s32  Fld_AnyMomentum( void );
 
 // the player's steps (Fld_RunPlayer's chain): script, turn, input, lift, dash
 s32  Fld_StepLeaderScript( gameState_t *game, s32 v );   // v unread (Fld_RunPlayer passes it)
-s32  Fld_FaceTarget( gameState_t *game, s32 dir );   // turns the leader to D_8011FB08
+s32  Fld_FaceTarget( gameState_t *game, s32 dir );   // turns the leader to moveTarget
 s32  Fld_IsPlayerBusy( void );      // 1 while the player is busy
 void Fld_ShuffleDirPads( void );
 s32  Fld_StepInput( gameState_t *game, s32 v, s32 *p );

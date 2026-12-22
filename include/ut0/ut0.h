@@ -165,7 +165,7 @@ extern u_short          asciiTable[3][2];   // the sample's ascii_table: the Shi
                                             // '0', 'A' and 'a', and that ASCII code
 extern u_short          asciiKTable[33];    // the sample's ascii_k_table: the Shift-JIS codes
                                             // of the ASCII symbols
-extern s16              D_801BE3E0[3][3];   // the party order per D_800D2CA8 (Card_DrawSaveScreen)
+extern s16              D_801BE3E0[3][3];   // the party order per startChar (Card_DrawSaveScreen)
 extern s16              D_801BE3F4[8][3];   // the colours of the icon editor: r, g, b
 extern cardSprite_t     D_801BE424[9];      // the buttons of the window editor: the nine
                                             // parts of a window (Menu_DrawWindowEditor)

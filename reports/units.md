@@ -50,7 +50,7 @@ array initialiser, initialised and uninitialised statics, top-level `__asm__`).
 - **Position inside the feasible range** (soft evidence, so lower confidence): the cut was placed where the
   fewest calls with all callers in the two neighbouring units, and the fewest data symbols used only by
   those units, cross it, and where the .sdata, .data, .sbss and .bss orders (owner = unit of the first
-  user) need the fewest exceptions. Two were placed by hand: `11D28` starts at `func_80022948` (its only
+  user) need the fewest exceptions. Two were placed by hand: `11D28` starts at `Gfx_SetClearColour` (its only
   callers are in `11D28`, and `10770`'s data order ends with `func_80022920`'s datum), and `53710` starts at
   `func_80064330` (the pointer to its unit's string "0123456789ABCDEF" in .sdata is used only by
   `func_80064330` and `func_800643BC`).
@@ -69,15 +69,15 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 |---|---|---|---|---|---|---|---|---|---|
 | `10770.c` | 80021390-800227EC | 80011498-800114E4 | 800C75AC-800C7650 | 800D2540-800D2580 | - | - | 15 | module start (first game function after the rodata/text split) | high |
 | `11BCC.c` | 800227EC-80022948 | - | 800C7650-800C7654 | - | - | - | 4 | boot and opening end their own code with func_800227EC-func_80022920 and the .data word D_800C7650 (section 9); compiled at -G0 | existence high, position high |
-| `11D28.c` | 80022948-80022FC8 | - | - | - | - | - | 7 | $gp/abs conflict on D_800D2C50, D_800D300C, D_800D3024, D_800D3064; start feasible 800227EC..8002298C (7 positions), chosen by hand; end: section 9 | existence high, position medium |
+| `11D28.c` | 80022948-80022FC8 | - | - | - | - | - | 7 | $gp/abs conflict on runFlags, frameStep, vsyncMode, D_800D3064; start feasible 800227EC..8002298C (7 positions), chosen by hand; end: section 9 | existence high, position medium |
 | `123A8.c` | 80022FC8-80023754 | 800114E4-800114F4 | - | 800D2580-800D25AC | - | - | 13 | boot and opening hold func_80022FC8-func_800236A0 as one file (section 9); rodata 800114E4 J→S | existence high, position high |
 | `12B34.c` | 80023754-800248CC | - | - | - | - | - | 14 | $gp/abs conflict on D_800D2EB8, D_800D2EEC; start feasible 80023314..80023754 (8 positions) | existence medium, position medium |
-| `13CAC.c` | 800248CC-8002EF2C | 800114F4-80011570 | 800C7654-800C7724 | 800D25AC-800D25E8 | 800D29C8-800D29D8 | - | 66 | $gp/abs conflict on D_800D2C98, D_800D3038; start feasible 800248B8..80025208 (8 positions); end: section 9 | existence medium, position medium |
-| `1E30C.c` | 8002EF2C-8002FAA8 | - | - | 800D25E8-800D25EC | - | - | 17 | opening holds func_8002EF2C-func_8002F934 as one file (section 9) | existence high, position high |
+| `13CAC.c` | 800248CC-8002EF2C | 800114F4-80011570 | 800C7654-800C7724 | 800D25AC-800D25E8 | 800D29C8-800D29D8 | - | 66 | $gp/abs conflict on mapImagesEnd, D_800D3038; start feasible 800248B8..80025208 (8 positions); end: section 9 | existence medium, position medium |
+| `1E30C.c` | 8002EF2C-8002FAA8 | - | - | 800D25E8-800D25EC | - | - | 17 | opening holds func_8002EF2C-Gfx_StepClutAnims as one file (section 9) | existence high, position high |
 | `1EE88.c` | 8002FAA8-8002FB14 | - | - | - | - | - | 1 | outside `1E30C`'s file (section 9); may be `1EEF4`'s first function | existence high, position low |
 | `1EEF4.c` | 8002FB14-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D2600 | - | - | 80 | rodata 80011570 J→D; $gp/abs conflict on D_800D2D8C, D_800D2E88; start feasible 8002DAC4..80030A14 (40 positions) | existence high, position low |
-| `281D4.c` | 80038DF4-8003E324 | 800115AC-800115C0 | 800C772C-800C7DE4 | 800D2600-800D261C | - | - | 46 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on D_800D25EC, D_800D2602, D_800D2604, D_800D2614 +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
-| `2D704.c` | 8003E324-80044B08 | 800115C0-800115FC | 800C7DE4-800C7F6C | 800D261C-800D2620 | - | - | 44 | rodata 800115C0 jtbl residue 4→0; $gp/abs conflict on D_800D2D1C; start feasible 8003E2AC..8003E754 (6 positions) | existence high, position medium |
+| `281D4.c` | 80038DF4-8003E324 | 800115AC-800115C0 | 800C772C-800C7DE4 | 800D2600-800D261C | - | - | 46 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on D_800D25EC, footprintStepCount, stepSound, footprintStepSound +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
+| `2D704.c` | 8003E324-80044B08 | 800115C0-800115FC | 800C7DE4-800C7F6C | 800D261C-800D2620 | - | - | 44 | rodata 800115C0 jtbl residue 4→0; $gp/abs conflict on actorCount; start feasible 8003E2AC..8003E754 (6 positions) | existence high, position medium |
 | `33EE8.c` | 80044B08-80052174 | 800115FC-8001169C | 800C7F6C-800C872C | 800D2620-800D2644 | - | - | 216 | rodata 800115FC jtbl residue 0→4; $gp/abs conflict on D_800D2F1E, D_800D2F24, D_800D2F2E, D_800D2F38; start feasible 80044360..8004A9F8 (114 positions) | existence high, position low |
 | `41554.c` | 80052174-80057ED0 | 8001169C-80011774 | 800C872C-800C87F0 | 800D2644-800D267C | 800D29D8-800D29E0 | 800D30B0-800DC548 | 79 | rodata 8001169C J→S; start feasible 8004ECB0..80052814 (73 positions) | existence high, position medium |
 | `472B0.c` | 80057ED0-8005992C | 80011774-800117B8 | 800C87F0-800C8928 | - | - | 800DC548-800DC8D8 | 13 | $gp/abs conflict on D_800D2660, D_800D2F60; start feasible 80056BE0..80058A98 (34 positions) | existence medium, position low |
@@ -432,7 +432,7 @@ the light, the handlers, the shake), `btl_shot.c` (the shots and picking them).
 
 | unit | group | text | what | data |
 |---|---|---|---|---|
-| 13CAC | resuming the field, another program, the resources | 800248CC-80025504 | `Fld_ReloadMap`, `Sys_LoadUtBin` (UT0/1/2.BIN), `Fld_Resume` (after a menu or a battle), `Sys_SeekStream` (no caller), `Sys_ExecOpening` (asm; runs OPENING.EXE for good), `Menu_EnterOverlayScreen` (loads UT0.OVR), `Sys_GetResource`, `Sys_GetDevBuffer` | .sdata 800D25AC-800D25E0 (the directory "UT0", the fixed buffers); commons `lastResource`, `D_800D2C98`, `D_800D2EF8`, `D_800D2F00` |
+| 13CAC | resuming the field, another program, the resources | 800248CC-80025504 | `Fld_ReloadMap`, `Sys_LoadUtBin` (UT0/1/2.BIN), `Fld_Resume` (after a menu or a battle), `Sys_SeekStream` (no caller), `Sys_ExecOpening` (asm; runs OPENING.EXE for good), `Menu_EnterOverlayScreen` (loads UT0.OVR), `Sys_GetResource`, `Sys_GetDevBuffer` | .sdata 800D25AC-800D25E0 (the directory "UT0", the fixed buffers); commons `lastResource`, `mapImagesEnd`, `D_800D2EF8`, `D_800D2F00` |
 | 13CAC | the controllers and the mouse | 80025504-80026674 | `Sys_InitPads`, `Sys_StopPads`, `Sys_InitMouse`, `Sys_ReleasedButtons`, `Sys_PressedButtons` (with repeat), `func_800258EC` (an empty hook), `Sys_ReadPads` (the action bits), `Sys_GetPadActions`, `func_8002652C`, `Gfx_AddMouseCursor` | .data 800C7654-800C7714 (`padActionMasks`, `repeatActions`, `repeatCounts`); .sdata `resetHeld`; commons `padActions`, `D_800D2F30`; .bss `mouseCursor` |
 | 13CAC | the view | 80026674-80026838 | `Gfx_ResetView` .. `Gfx_IsViewMoved` | - |
 | 13CAC | the layers: colours, rectangles, set-up | 80026838-80027B58 | `Fld_ShowLayers`, `Fld_SetBgColour`, `Fld_ResetWindows`, `Fld_RedrawLayers`, `Fld_FindRect`, `Fld_EnterRect`, `Fld_SetupLayer`, `Fld_PlaceLayer`, `Fld_InitLayerPrims`, `Fld_LoadLayers`, `Fld_InitLayers`, `Fld_SetLayerBorder` | commons `scrollBounds`, `currentRect`, `fldLayerCount`, `bgR`/`bgG`/`bgB`, `partySize` |
@@ -584,6 +584,77 @@ data: `9E058 | 9EC7C` may lie at 800AF580, one of the four positions of section 
 
 Suggested files: `menu_controller.c`, `menu_map.c` (with 9EC7C's first three functions).
 
+**`281D4`: the actors of a map (lane 125, 2026-12-22; no boundary moved).** Eight banners in the `.c`
+file and its header. An actor (`fldActors`, `actorCount` of them) has a definition by kind
+(`actorDef_t`, with its flags `ACTF_*`), a body (`fldBody_t`, `BODYF_*`) that it shares with the
+characters' places, and a state (`ACTS_*`, the handlers of `actorStateFns`; from 64 on the map
+program's):
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 281D4 | the party leader's animation | 80038DF4-80039C84 | `Fld_PickLeaderAnim` | .data the pairs `standAnims`/`standFlags` .. `vehicle2Anims`/`vehicle2Flags`, `toolAnims`, `leaderAnimRes`; .sdata `leaderIdleTime`, `stepSound`, `footprintStepSound`, `stepCount`; commons `leaderClutShown`, `leaderCellShown` |
+| 281D4 | an actor's step and facing, touching another | 80039C84-8003A290 | `Fld_MoveActor`, `Fld_FaceActor`, `Fld_FindHitActor`, `Fld_FindBreakable` | .data `faceAnims4` .. `faceFlips2` |
+| 281D4 | setting the actors up, the vehicles, finding them | 8003A290-8003AEB4 | `Fld_SetupActor`, `Fld_PlaceActors`, `Fld_PlaceVehicle`, `Fld_FindActor`, .. | tables `vehicleDefs`, `vehicleKinds`; .bss `fldActors` |
+| 281D4 | the actors of a placed area | 8003AEB4-8003B270 | `Fld_MoveActorsToArea`, `Fld_MarkActor*`, `Fld_MoveActorsBack` (33EE8's areas) | `leavingArea` (33EE8's) |
+| 281D4 | the script's actors | 8003B270-8003B964 | animation, showing, placing, moves, tint, scale: what 33EE8's `Fld_Scr*` commands call | - |
+| 281D4 | starting a bounce or a fall | 8003B964-8003BB38 | `Fld_StartActorBounce` (a thrown actor, or the item out of a broken one), `Fld_StartActorFall` | .bss `actorShadow` |
+| 281D4 | the actor states | 8003BB38-8003D060 | `Fld_Actor*`, `Fld_Direction8`, `Fld_PushActor`, `Fld_ResetActors` | .data `actorStateFns`; .bss `moveTarget` |
+| 281D4 | the actors each frame | 8003D060-8003E324 | `Fld_UpdateActors`, `Fld_DrawActors` and their scratchpad wrappers | .bss `actorView` |
+
+`Fld_PickLeaderAnim` works on the player record, as 1EEF4's `Fld_PlayerFrame` and `Fld_RunFrame` do, and
+is the only user of the first 0x634 bytes of the `.data` and of all the `.sdata` it reaches through
+`$gp`; it may be the end of the leader's own file. The `.sdata` block starts 4-aligned after 1EEF4's,
+so the boundary before it stays.
+
+Suggested files: `fld_leaderanim.c`, `fld_actor.c`.
+
+**`12B34`: the files of the field (lane 125, 2026-12-22; no boundary moved).** Three banners in the `.c`
+(R33). `func_800248B8` has empty stand-ins in boot and opening, which carry the new name too.
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 12B34 | the common files | 80023754-80024024 | `Sys_LoadSyBin` (SY0/SY1.BIN: the windows' images and sounds), `Sys_LoadSyImages`, `Sys_LoadPcBin` (PC0/PC1.BIN), `Sys_LoadPcImages` | `sysFileIds` |
+| 12B34 | the leader's look | 80024024-8002425C | `Sys_LoadChBin` (CH_R.BIN .. CH_H.BIN), `Fld_ClearLeaderImage`, `Fld_ResetLeaderImage` | `leaderClutShown`, `leaderCellShown` (1EEF4's) |
+| 12B34 | the map's block | 8002425C-800248D0 | the block of `gameState.map` in CDSTG.BIN (data, images, sounds: `MAPDATA_SIZE`, `MAPIMAGES_SIZE`, `MAPSOUNDS_SIZE`): `Fld_SeekMap`, `Fld_ReadMap`, `Fld_MoveMap`, `Fld_LoadMapImages`; the images alone after a menu: `Fld_SeekMapImages`, `Fld_ReadMapImages`; `Fld_RequestReload` | `stgFileIds`, `fldMap.images` (`mapImages_t`), `mapImagesEnd`, `reloadMap` |
+
+Suggested file: one, `fld_load.c`.
+
+**`1E30C`: the VRAM queue and what runs through it (lane 125, 2026-12-22; no boundary moved).** Three
+banners in the `.c` (R33). Shared with opening (all functions; it starts one colour animation, on the
+title), whose symbols follow.
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 1E30C | the VRAM queue | 8002EF2C-8002F130 | `Gfx_ClearVramQueue`, `Gfx_QueueVram`, `Gfx_RunVramQueue` | `vramQueue*` |
+| 1E30C | the animated tiles, the cursor's pattern | 8002F130-8002F5D0 | the map's animated tiles, a tile copied over another (`Fld_CopyTile`, `Fld_ShowTileFrame`, `Fld_InitTileAnims`, `Fld_SetTileAnim`, `Fld_IsTileAnimRunning`, `Fld_StepTileAnims`); the moving pattern of the cursor's bar (`Menu_StepCursorPattern`, to the texture window of `menuCursorPrims_t`) | `fldMap.tileAnims`, `tileAnims` (`tileAnim_t`, `tileFrame_t`), `tileAnimStates` (`TILEANIM_*`), `tileAnimTimes`, `tileAnimFrames`, `cursorPatternStep` |
+| 1E30C | the animated colours | 8002F5D0-8002FA88 | colour tables whose colours step through frames, of the map (`Fld_StartClutAnims`), a battle field (55710) or the title: `Gfx_StartClutAnim`, `Gfx_StepClutAnims`, `Gfx_StopClutAnim`, `Gfx_EnableClutAnim`, ... | `clutAnims` (`clutAnim_t`, `colourAnim_t`, `CLUTF_*`) |
+
+Suggested files: `gfx_queue.c` for the queue, `gfx_anim.c` for the rest; opening links them as one.
+
+**`10770`: the program's frame (lane 125, 2026-12-22; no boundary moved).** Five banners in the `.c`
+(R33). Boot's 8F70 and opening's 3B9C are the same place in their programs (the `.data` before the shared
+tail 11BCC), with their own `main`.
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 10770 | the frame callbacks | 80021390-80021644 | the VSync and DrawSync callbacks and the marks of the debug meter: `Sys_VSyncCallback`, `Sys_DrawSyncCallback`, `Sys_MarkWorkEnd` and their setters | .bss `frameTimer` (`frameTimer_t`); .sbss `vsyncMode`, `frameStep` (both `volatile`, see AGENTS.md) |
+| 10770 | the view | 80021644-8002184C | `Gfx_SetView`, `Gfx_SetViewOwnScale` | .data `flightScale`, `flightViews`; `flightView`, `flightLevel`, `viewZoom` |
+| 10770 | starting up | 8002184C-8002198C | `Sys_StartUp`, `Sys_LoadCommonFiles`, `Game_Init` | .sdata `bootSettings` (`bootSettings_t`), `lzRing`; `startState`, `startChoice` (`START_*`), `startChar`, `attractMode`, `showEnding`, `newGame` |
+| 10770 | the map change | 8002198C-80021D48 | `Fld_StepMapChange` (the steps of `mapChange`), `Game_Restart` | `mapChange`, `mapChangeFlags` (`MAPCHGF_*`) |
+| 10770 | the main loop | 80021D48-800227EC | `main`, `Sys_DrawDebugLine` | `runFlags` (`RUNF_*`), the ordering tables `bigOts`, `smallOts`, `rootOts` with `otMask`/`nextOtMask`, `debugPrims` |
+
+Suggested file: one, `main.c`.
+
+**`11D28`: the screen (lane 125, 2026-12-22; no boundary moved).** Three banners in the `.c` (R33).
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 11D28 | setting up the screen | 80022948-80022BB8 | `Gfx_SetClearColour`, `Gfx_InitScreen` (also the settings' defaults); `func_80022980` sets a byte nothing reads | commons `frameEnvs` (`frameEnv_t`), `displayState` (`displayState_t`, decision M), `D_800D2EFC` |
+| 11D28 | the cull bounds and the screen offset | 80022BB8-80022E0C | `Fld_SetCullBounds`, `Gfx_SetScreenOffset` | `cull*`, `viewW`/`viewH`, `projDist` |
+| 11D28 | the environments of a frame | 80022E0C-80022FC8 | `Gfx_UpdateDrawArea` (still assembly), `Gfx_PutEnvs` | `drawAreas` |
+
+Suggested file: one, `gfx_screen.c`.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`
@@ -600,7 +671,7 @@ Suggested files: `menu_controller.c`, `menu_map.c` (with 9EC7C's first three fun
 - `include/labels.inc`: splat regenerates it on `make split`, and its default `jlabel` (local) now works,
   because every jump table sits in the same `.s` as its labels. The global `jlabel` workaround is gone.
 - `src/main/*.c`: generated by splat, then given the R32 purpose line and `#include "main/main.h"`.
-  `func_800267E4` and `func_8002F328` moved unchanged into `13CAC.c`; their prototypes in
+  `func_800267E4` and `Fld_IsTileAnimRunning` moved unchanged into `13CAC.c`; their prototypes in
   `include/main/main.h` are now under `// 13CAC.c`.
 - `.data`/`.sdata`/`.sbss`/`.bss` are attributed by name, still as asm. A unit that defines its data in
   C must switch that subsegment to the dot form (`.data`, ...).
@@ -636,10 +707,10 @@ boundaries stay where they are and are only noted.
   `Menu_ToolsWinOpen` reads in C, went with them. They have no rodata or data of their own; `515FC`'s
   .data and .sdata already started at `toolsWinHandlers`/`D_800D2728`.
 - **`281D4`'s .sdata from 0x800D2600 (strong).** The block 0x800D25EC-0x800D261C was one `1EEF4`
-  subsegment. `func_80038DF4` (`281D4`) reaches `D_800D2600`..`D_800D2614` through `$gp`, while `1EEF4`
+  subsegment. `func_80038DF4` (`281D4`) reaches `leaderIdleTime`..`footprintStepSound` through `$gp`, while `1EEF4`
   and `33EE8` reach them only absolutely; `1EEF4` reaches `D_800D25EC`..`D_800D25FC` through `$gp`, and
-  `281D4` reaches `D_800D25EC` absolutely. `D_800D2618` (absolute users only) lies between `281D4`'s
-  `D_800D2614` and `2D704`'s `effectFrames`, so it is `281D4`'s too. Split as an asm `sdata` subsegment
+  `281D4` reaches `D_800D25EC` absolutely. `hurtSound` (absolute users only) lies between `281D4`'s
+  `footprintStepSound` and `2D704`'s `effectFrames`, so it is `281D4`'s too. Split as an asm `sdata` subsegment
   (`1EEF4` 800D25EC-800D2600, `281D4` 800D2600-800D261C); the text boundary is unchanged.
 - **Weak, not moved:** `6491C | 6824C` (the line-set functions `Btl_OpenModel`-`Btl_NewLineSet` (were
   `func_800789BC`-`func_80078DB0`) just before `6824C` use the same pools; section 5, lane 121). The weak boundary inside `515FC` at 0x80062804 was moved in section 9, on
@@ -658,17 +729,17 @@ source file, linked into each program that has it:
 |---|---|---|---|---|---|
 | `11BCC.c` | func_800227EC-func_80022920 (4), the system start-up and shut-down | after `10770` | at 0x9F5C, after `8F70` | at 0x6440, after `3B9C` | .data `D_800C7650` (the BIOS reset vector) |
 | `123A8.c` | func_80022FC8-func_800236A0 (13), the file layer | after `11D28` | at file 0xBBE4 | at file 0x80C8 | "sim:\AF_E.CD"; .sdata 0x29 bytes |
-| `1E30C.c` | func_8002EF2C-func_8002F934 (17), the VRAM queue, animated tiles and colours | after `13CAC` | - | at 0x91D0 | .sdata `D_800D25E8` |
+| `1E30C.c` | func_8002EF2C-Gfx_StepClutAnims (17), the VRAM queue, animated tiles and colours | after `13CAC` | - | at 0x91D0 | .sdata `cursorPatternStep` |
 | `51BE4.c` | func_80062804-func_80064200 (32), the sound driver | after `515FC` | at 0xA0B8 | at 0x659C | a jump table; .sdata 0xE bytes |
 | `53D38.c` | func_80064958-func_80065010 (5), the LZSS expander | after `53710` | at 0xC370 | at 0x8854 | .sdata `D_800D273C` |
 | `53710.c` | func_80064330-func_800647A0 (5), the number and text printer | before `53D38` | at 0xCCEC, after `53D38` | at 0x9D4C, after `53D38` and `1E30C` | strings, a jump table, .sdata `D_800D2738`, .bss 0x10 bytes |
 
 **Boundaries this moved in main** (all text cuts; every data symbol was checked for its users and
 whether they reach it through `$gp`; no symbol is reached through `$gp` from both sides of a cut):
-- `11D28 | 123A8` at func_80022FC8. `11D28` keeps func_80022948-func_80022EE0 and has no rodata or .sdata
+- `11D28 | 123A8` at func_80022FC8. `11D28` keeps Gfx_SetClearColour-Gfx_PutEnvs and has no rodata or .sdata
   left; the string, the .sdata and the file-id commons are `123A8`'s.
 - `13CAC | 1E30C` at func_8002EF2C; `1E30C | 1EE88` at func_8002FAA8, since opening's file ends with
-  func_8002F934. `1E30C` takes `13CAC`'s last .sdata word and the commons `D_800D2D58`, `D_800D2E58`.
+  Gfx_StepClutAnims. `1E30C` takes `13CAC`'s last .sdata word and the commons `tileAnimCount`, `D_800D2E58`.
   **Open:** where func_8002FAA8 belongs. It is its own unit for now; it reaches `D_800D2D38` through `$gp`
   and writes the lead block, as `1EEF4`'s func_8002FB14 and func_8002FD50 do, so it may be `1EEF4`'s first
   function (whose start has low confidence, section 3).
@@ -687,7 +758,7 @@ in `include/main/<unit>.h`, named by its main file offset). Boot's and opening's
   module's addresses (derived from the relocations of main's objects: the same instruction or data word
   in both programs). Functions of boot and opening that stand in for main functions the shared files
   call (empty stubs at the start of `8F70.c` and `3B9C.c`) carry those names: `Fld_GetArea` (was `func_8004CF6C`),
-  `func_800248B8`, `Fld_ReloadMap`, `Sys_GetResource`, and in opening also `func_80026980`, `func_800542C0`.
+  `Fld_RequestReload`, `Fld_ReloadMap`, `Sys_GetResource`, and in opening also `func_80026980`, `func_800542C0`.
 - **INCLUDE_ASM** in a shared file names main's asm (`asm/main/nonmatchings/<unit>`), in every program:
   the instructions are the same and so are the names.
 - **R1/R2 per program:** a shared file includes `main/main.h`, as every main unit does. Each program sees
@@ -711,7 +782,7 @@ boot's `8F70` and opening's `3B9C` end with the same four functions (func_800227
 start-up and shut-down) and the same last .data word, `0xBFC00000` (`D_800C7650`, the BIOS reset that
 func_80022920 jumps to). Their first .data table (0x94 bytes) has the same layout, but its pointers differ
 (main's `skillNameTables` points at three game tables, boot's at one .sbss word three times, opening's at two),
-and so do the next 0x10 bytes (`D_800C7640`). Decision G3 (AGENTS.md): the four functions and the word are
+and so do the next 0x10 bytes (`flightScale`). Decision G3 (AGENTS.md): the four functions and the word are
 one file, `11BCC.c`, linked after each program's own first file; the tables stay in `10770`/`8F70`/`3B9C`.
 - **-G0.** The word sits in .data in all three programs and func_80022920 reaches it with `lui`/`lw`; at
   -G8 cc1 puts a 4-byte initialised object in .sdata (measured: the link fails on the discarded

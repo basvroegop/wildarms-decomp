@@ -18,7 +18,7 @@ extern s16              D_800C857C[20];     // effects Fld_RunTool starts around
 extern RECT             D_800C85A4[];       // .data: the text box panel rects (41554); [3] the
                                             // choice panel's, [4]..[6] D_80117A18's ([4] and [5]
                                             // the timer without and with tenths)
-extern s32              D_800D2620;
+extern s32              pushFrames;
 extern s32              D_800D2624;
 extern s16              D_800D2628;
 extern s16              D_800D262A;
@@ -26,7 +26,7 @@ extern s16              D_800D262C;
 extern s32              currentArea;         // returned by Fld_GetArea, -1 for none
 extern s32              nextArea;
 extern s32              areaGlow;
-extern s32              D_800D263C;         // set by func_8003B11C (281D4)
+extern s32              leavingArea;         // set by Fld_MarkActorsLeaving (281D4)
 extern s32              D_800D2640;
 extern s16              D_800D2E54;         // .sbss common
 extern s32              D_800D2E24;         // .sbss common: a sound id (Fld_ScrSound)
@@ -61,8 +61,9 @@ extern s16              drawRows;           // its rows + 1
 extern s16              viewCols;           // its columns
 extern s16              D_800D2E5C;         // the menu Fld_ScrOpenMenu opens
 extern s16              D_800D2E40;         // .sbss common defined here (Fld_ScrWait)
-extern s32              D_800D2E2C;         // indexes D_800C75E8 (Fld_StartMap)
-extern u8               D_800D2DE0;         // .sbss common: nonzero clears the flags and script
+extern s32              flightLevel;        // how high the leader flies: indexes
+                                            // flightViews (Fld_StartMap)
+extern u8               newGame;            // .sbss common: nonzero clears the flags and script
                                             // variables when a map starts (Fld_StartMap)
 extern s32              D_8010E158;         // in the range of D_8010DFB8, like 2D704's
 extern s32              D_8010E15C;         // D_8010E160
@@ -280,7 +281,7 @@ s32  func_8004F394( void );
 s32  Fld_ScrSetTarget( void );
 s32  Fld_ScrSound( void );
 s32  Fld_ScrMusic( void );
-void func_8004FFDC( void );
+void Fld_ScrEnding( void );
 s32  func_80050014( void );
 void Fld_ScrRestart( void );
 s32  Fld_ScrAnimTile( void );

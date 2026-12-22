@@ -446,7 +446,7 @@ void func_8015C7D8( s32 n )
 
     actor = 0;
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == 0xAB ) {
+        if ( D_8015F634->unk_2C[i].def->kind == 0xAB ) {
             actor = i;
         }
     }
@@ -889,7 +889,7 @@ void func_8015D698( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == 0x8B ) {
+        if ( D_8015F634->unk_2C[i].def->kind == 0x8B ) {
             D_8015F634->unk_2C[i].body.facing = 12;
         }
     }
@@ -907,7 +907,7 @@ void func_8015D714( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == 0x8B ) {
+        if ( D_8015F634->unk_2C[i].def->kind == 0x8B ) {
             D_8015F634->unk_2C[i].body.facing = -1;
         }
     }
@@ -926,7 +926,7 @@ void func_8015D790( void )
     s32 kind;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        kind = D_8015F634->unk_2C[i].def->unk_A;
+        kind = D_8015F634->unk_2C[i].def->kind;
         if ( kind == 0x89 || kind == 0x8A || kind == 0x3E ) {
             D_8015F634->unk_2C[i].body.facing = -1;
         }
@@ -946,9 +946,9 @@ void func_8015D81C( void )
     s32 kind;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        kind = D_8015F634->unk_2C[i].def->unk_A;
+        kind = D_8015F634->unk_2C[i].def->kind;
         if ( kind >= 0xA6 && kind <= 0xAA ) {
-            D_8015F634->unk_2C[i].flags |= 0x10009;
+            D_8015F634->unk_2C[i].flags |= ACTF_PASSABLE | ACTF_ANY_SIDE | ACTF_ON_TOUCH;
             D_8015F634->unk_2C[i].body.width = D_8015F634->unk_2C[i].body.width * 3 / 2;
             D_8015F634->unk_2C[i].body.depth = D_8015F634->unk_2C[i].body.depth * 3 / 2;
         }
@@ -969,9 +969,9 @@ void func_8015D904( void )
     s32 kind;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        kind = D_8015F634->unk_2C[i].def->unk_A;
+        kind = D_8015F634->unk_2C[i].def->kind;
         if ( ( kind >= 0xAB && kind <= 0xAF ) || ( kind >= 0xBF && kind <= 0xC8 ) ) {
-            D_8015F634->unk_2C[i].flags |= 0x10009;
+            D_8015F634->unk_2C[i].flags |= ACTF_PASSABLE | ACTF_ANY_SIDE | ACTF_ON_TOUCH;
             D_8015F634->unk_2C[i].body.width = D_8015F634->unk_2C[i].body.width * 3 / 2;
             D_8015F634->unk_2C[i].body.depth = D_8015F634->unk_2C[i].body.depth * 3 / 2;
         }
@@ -992,9 +992,9 @@ void func_8015D9F8( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+        if ( D_8015F634->unk_2C[i].def->kind == D_8015F634->unk_44->unk_0[18].n ) {
             actor = &D_8015F634->unk_2C[i];
-            actor->unk_78 = ( D_8015F634->rand() & 0xFF ) + 1;
+            actor->scaleSpeedX = ( D_8015F634->rand() & 0xFF ) + 1;
         }
     }
 }
@@ -1016,17 +1016,17 @@ s32 func_8015DAA8( void )
 
     done = 0;
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+        if ( D_8015F634->unk_2C[i].def->kind == D_8015F634->unk_44->unk_0[18].n ) {
             actor = &D_8015F634->unk_2C[i];
-            if ( actor->unk_7C >= 0x1000 ) {
-                actor->unk_7C = 0x1000;
+            if ( actor->scaleX >= 0x1000 ) {
+                actor->scaleX = 0x1000;
             }
-            if ( actor->unk_80 >= 0x1000 ) {
-                actor->unk_80 = 0x1000;
+            if ( actor->scaleY >= 0x1000 ) {
+                actor->scaleY = 0x1000;
             }
-            if ( actor->unk_7C == 0x1000 && actor->unk_80 == 0x1000 ) {
+            if ( actor->scaleX == 0x1000 && actor->scaleY == 0x1000 ) {
                 done = 1;
-                actor->body.flags &= ~0x40;
+                actor->body.flags &= ~BODYF_SCALED;
             }
             break;
         }
@@ -1047,7 +1047,7 @@ void func_8015DB88( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+        if ( D_8015F634->unk_2C[i].def->kind == D_8015F634->unk_44->unk_0[18].n ) {
             D_8015E2C8 = D_8015F634->unk_44->unk_68;
             D_8015F634->unk_2C[i].body.x = D_8015F634->unk_1C[0]->scrollX + D_8015E2CC[D_8015E2C8];
             D_8015F634->unk_2C[i].body.z =
@@ -1070,7 +1070,7 @@ void func_8015DC7C( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+        if ( D_8015F634->unk_2C[i].def->kind == D_8015F634->unk_44->unk_0[18].n ) {
             place = D_8015E2C8 = D_8015F634->unk_44->unk_68;
             D_8015F634->unk_2C[i].body.x = D_8015F634->unk_1C[0]->scrollX + D_8015E2CC[place];
             D_8015F634->unk_2C[i].body.z =
@@ -1093,7 +1093,7 @@ void func_8015DD64( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+        if ( D_8015F634->unk_2C[i].def->kind == D_8015F634->unk_44->unk_0[18].n ) {
             place = D_8015E2C8 = D_8015F634->unk_44->unk_68;
             D_8015F634->unk_2C[i].body.x = D_8015F634->unk_1C[0]->scrollX + D_8015E2CC[place];
             D_8015F634->unk_2C[i].body.z = D_8015F634->unk_1C[0]->scrollY + D_8015E2E4[place] - 6;
@@ -1116,7 +1116,7 @@ void func_8015DE4C( void )
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
-    actor->flags |= 0x40000000;
+    actor->flags |= ACTF_PUSHED;
     actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
@@ -1168,7 +1168,7 @@ void func_8015DF9C( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == 0x8B ) {
+        if ( D_8015F634->unk_2C[i].def->kind == 0x8B ) {
             D_8015F634->unk_18->charMaps[2] = 29;
             D_8015F634->unk_18->places[2].body.x = D_8015F634->unk_2C[i].body.x;
             D_8015F634->unk_18->places[2].body.z = D_8015F634->unk_2C[i].body.z;

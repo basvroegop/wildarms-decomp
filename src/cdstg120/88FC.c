@@ -19,7 +19,7 @@ void func_801578FC( void )
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
-    actor->flags |= 0x40000000;
+    actor->flags |= ACTF_PUSHED;
     actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
@@ -190,14 +190,14 @@ void func_80157C0C( unk800D2D38_t *rec )
 
     game = D_8015F634->unk_18;
     if ( rec->unk_4 < 0 ) {
-        game->places[0].body.flags |= 1;
+        game->places[0].body.flags |= BODYF_IN_VIEW;
         rec->unk_4 = 0;
         return;
     }
     if ( rec->unk_10 & 1 ) {
-        game->places[0].body.flags |= 1;
+        game->places[0].body.flags |= BODYF_IN_VIEW;
     } else {
-        game->places[0].body.flags &= ~1;
+        game->places[0].body.flags &= ~BODYF_IN_VIEW;
     }
     rec->unk_10++;
 }
@@ -209,7 +209,8 @@ func_80157C84
 */
 s32 func_80157C84( void )
 {
-    return ( D_8015F634->unk_18->leader->body.flags & 0x81 ) == 1;
+    return ( D_8015F634->unk_18->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) )
+           == BODYF_IN_VIEW;
 }
 
 /*
@@ -231,9 +232,9 @@ void func_80157CB8( s32 n, fldActor_t *actor )
     s32             dz;
 
     leader = D_8015F634->unk_18->leader;
-    switch ( actor->unk_8D ) {
+    switch ( actor->stage ) {
     case 0:
-        if ( !( actor->body.flags & 1 ) || !func_80157C84() ) {
+        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_80157C84() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
@@ -242,14 +243,14 @@ void func_80157CB8( s32 n, fldActor_t *actor )
         dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
         if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
             actor->timer = 1;
-            actor->unk_8D++;
+            actor->stage++;
             return;
         }
         break;
     case 1:
         if ( --actor->timer == 0 ) {
             actor->timer = 32;
-            actor->unk_8D++;
+            actor->stage++;
             actor->body.fracX = actor->body.x;
             actor->body.fracZ = actor->body.z;
             return;
@@ -258,15 +259,15 @@ void func_80157CB8( s32 n, fldActor_t *actor )
     case 2:
         if ( --actor->timer == 0 ) {
             actor->state = 8;
-            actor->unk_86 = 0x1000;
-            actor->unk_88 = 0x1000;
+            actor->fallScaleX = 0x1000;
+            actor->fallScaleY = 0x1000;
             actor->timer = 60;
             actor->anim.r = actor->anim.g = actor->anim.b = 0x80;
             actor->unk_84 = 0;
-            actor->body.flags |= 0x90;
+            actor->body.flags |= BODYF_FADE_OUT_BLEND | BODYF_FALLING;
             actor->anim.flags |= 0x1000;
-            actor->anim.resId = actor->def->unk_6 / 100 + 400;
-            actor->anim.entry = actor->def->unk_6 % 100;
+            actor->anim.resId = actor->def->altAnim / 100 + 400;
+            actor->anim.entry = actor->def->altAnim % 100;
             D_8015F634->unk_60 = 0x01040009;
             return;
         }
@@ -352,65 +353,65 @@ void func_80157F5C( s32 n, fldActor_t *actor )
     fldBody_t *body;
 
     body = &actor->body;
-    switch ( actor->unk_8D ) {
+    switch ( actor->stage ) {
     case 0:
         actor->unk_9E = 216;
-        actor->unk_8D++;
+        actor->stage++;
         break;
     case 1:
         body->z -= 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 272;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 2:
         body->x -= 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 336;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 3:
         body->z -= 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 272;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 4:
         body->x += 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 336;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 5:
         body->z += 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 272;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 6:
         body->x -= 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 216;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 7:
         body->z += 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 272;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 8:
         body->x += 4;
         if ( ( actor->unk_9E -= 4 ) == 0 ) {
             actor->unk_9E = 216;
-            actor->unk_8D = 1;
+            actor->stage = 1;
         }
         break;
     }

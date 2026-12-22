@@ -19,7 +19,7 @@ void func_8015B528( void )
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
-    actor->flags |= 0x40000000;
+    actor->flags |= ACTF_PUSHED;
     actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 
@@ -79,7 +79,7 @@ void func_8015B654( void )
     s32 kind;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        kind = D_8015F634->unk_2C[i].def->unk_A;
+        kind = D_8015F634->unk_2C[i].def->kind;
         if ( kind >= 0x2F ) {
             D_8015F634->unk_2C[i].body.centreX = 0;
             D_8015F634->unk_2C[i].body.centreZ = -4;

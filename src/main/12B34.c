@@ -1,29 +1,32 @@
-// 12B34.c -- loading the file blocks and their images into VRAM; placeholder unit name (R7)
+// 12B34.c -- loading the common files (SY, PC), the leader's look (CH) and the map's block of
+// CDSTG.BIN, and their images into VRAM; placeholder unit name (R7)
 
 #include "common.h"
 #include <memory.h>
 #include "main/main.h"
 
+/* ===== The common files ===== */
+
 /*
 ================
-func_80023754
+Sys_LoadSyBin
 
-Loads file blocks -1 and -10: from the CD, or else copies them from the development unit's
-memory (block -10 from 0x806E0000 when D_800D2C4F is set)
+Loads SY0.BIN into resources -1 (the windows' images) and -10 (sounds); with attractMode set
+SY1.BIN, whose -10 is longer. Without the disc's files both come from the development unit's memory
 ================
 */
-void func_80023754( void )
+void Sys_LoadSyBin( void )
 {
     u16     *id;
     s32     size;
 
     if ( sysFlags & SYSF_FILES ) {
         id = sysFileIds;
-        if ( D_800D2C4F ) {
+        if ( attractMode ) {
             id++;
         }
         size = 0x51000;
-        if ( D_800D2C4F ) {
+        if ( attractMode ) {
             size = 0x5B000;
         }
         do {
@@ -35,7 +38,7 @@ void func_80023754( void )
         return;
     }
     memcpy( Sys_GetResource( -1 ), Sys_GetDevBuffer( -1 ), 0xB000 );
-    if ( D_800D2C4F ) {
+    if ( attractMode ) {
         memcpy( Sys_GetResource( -10 ), (void *)0x806E0000, 0x50000 );
         return;
     }
@@ -44,12 +47,13 @@ void func_80023754( void )
 
 /*
 ================
-func_80023A28
+Sys_LoadSyImages
 
-Loads the images and colour tables of blocks 0 to 5 into VRAM
+Loads the windows' images (resources 1 to 5; 5 is the cursor's pattern) into VRAM, and their
+colour tables, all in resource 0
 ================
 */
-void func_80023A28( void )
+void Sys_LoadSyImages( void )
 {
     RECT    rect;
     u_char  *clut;
@@ -83,18 +87,19 @@ void func_80023A28( void )
 
 /*
 ================
-func_80023C3C
+Sys_LoadPcBin
 
-Loads file blocks -2, -15 and -8: from the CD (block -2 only), or else from the development
-unit's memory (block -8 from 0x80688000 when D_800D2C4F is set)
+Loads PC0.BIN (PC1.BIN with attractMode set) into resources -2 (the common field images), -15 (the
+start of a new game, Game_InitNewGame) and -8 (sounds), one after the other.
+Without the disc's files they come from the development unit's memory
 ================
 */
-void func_80023C3C( void )
+void Sys_LoadPcBin( void )
 {
     u16     *id;
 
     if ( sysFlags & SYSF_FILES ) {
-        if ( D_800D2C4F ) {
+        if ( attractMode ) {
             id = &sysFileIds[SYS_PC1];
         } else {
             id = &sysFileIds[SYS_PC0];
@@ -109,7 +114,7 @@ void func_80023C3C( void )
     }
     memcpy( Sys_GetResource( -2 ), Sys_GetDevBuffer( -2 ), 0x5E00 );
     memcpy( Sys_GetResource( -15 ), Sys_GetDevBuffer( -15 ), 0x200 );
-    if ( D_800D2C4F ) {
+    if ( attractMode ) {
         memcpy( Sys_GetResource( -8 ), (void *)0x80688000, 0x6C00 );
         return;
     }
@@ -118,12 +123,13 @@ void func_80023C3C( void )
 
 /*
 ================
-func_80023FA8
+Sys_LoadPcImages
 
-Loads the colour table of block 600 and the image of block 601 into VRAM
+Loads the image of resource 601 and its colour table (resource 600) into VRAM, at start-up and
+when the field comes back
 ================
 */
-void func_80023FA8( void )
+void Sys_LoadPcImages( void )
 {
     RECT    rect;
     void    *clut;
@@ -135,15 +141,19 @@ void func_80023FA8( void )
     Sys_LzLoadImage( &rect, Sys_GetResource( 601 ) );
 }
 
+/* ===== The leader's look ===== */
+
 /*
 ================
-func_80024024
+Sys_LoadChBin
 
-Loads part n of file block -6 (from the CD, or from the development unit's memory) into block
--7, n from Game_GetCharLook (4 while D_8010DFB8.unk_D4 is set), and unpacks it with block -6
+Loads the leader's look, CH_R.BIN .. CH_H.BIN by Game_GetCharLook (the last while
+D_8010DFB8.unk_D4 is set), and unpacks it into resource -6. The file is read into resource -7, over
+the map's cells, so Fld_ReloadMap unpacks those again. Last, the leader's cell and colours count
+as not shown
 ================
 */
-void func_80024024( void )
+void Sys_LoadChBin( void )
 {
     s32     n;
 
@@ -165,16 +175,18 @@ void func_80024024( void )
     }
     Sys_LzExpand( Sys_GetResource( -7 ), Sys_GetResource( -6 ), 0 );
     Fld_ReloadMap();
-    D_800D3030 = -1;
-    D_800D302C = -1;
+    leaderCellShown = -1;
+    leaderClutShown = -1;
 }
 
 /*
 ================
-func_800241F0
+Fld_ClearLeaderImage
+
+Clears the place of the leader's sprite cell in VRAM and what is next to it
 ================
 */
-void func_800241F0( void )
+void Fld_ClearLeaderImage( void )
 {
     RECT    rect;
 
@@ -184,98 +196,105 @@ void func_800241F0( void )
 
 /*
 ================
-func_8002423C
+Fld_ResetLeaderImage
 ================
 */
-void func_8002423C( void )
+void Fld_ResetLeaderImage( void )
 {
-    func_800241F0();
+    Fld_ClearLeaderImage();
 }
+
+/* ===== The map's block ===== */
 
 /*
 ================
-func_8002425C
+Fld_SeekMap
 
-Seeks to the 0x91000-byte block of gameState.map in file stgFileIds
+Moves the CD to the block of the map gameState.map in CDSTG.BIN
 ================
 */
-void func_8002425C( void )
+void Fld_SeekMap( void )
 {
     if ( sysFlags & SYSF_FILES ) {
-        Cd_SeekAt( stgFileIds, gameState.map * 0x91000 );
+        Cd_SeekAt( stgFileIds, gameState.map * MAPBLOCK_SIZE );
     }
 }
 
 /*
 ================
-func_800242AC
+Fld_ReadMap
 
-Loads file blocks -4, -5 and -11, each 0x15000 bytes in: from the CD (block -4 only), or else
-from the development unit's memory
+Starts reading the map's block, MAPDATA_SIZE bytes past its place (Fld_MoveMap brings it there), so
+that the old map's data stays until the read is done. Without the disc's files its three parts
+come from the development unit's memory
 ================
 */
-void func_800242AC( void )
+void Fld_ReadMap( void )
 {
     if ( sysFlags & SYSF_FILES ) {
-        Cd_Read( stgFileIds, (u_char *)Sys_GetResource( -4 ) + 0x15000, 0x91000 );
+        Cd_Read( stgFileIds, (u_char *)Sys_GetResource( -4 ) + MAPDATA_SIZE, MAPBLOCK_SIZE );
         return;
     }
-    memcpy( (u_char *)Sys_GetResource( -4 ) + 0x15000, Sys_GetDevBuffer( -4 ), 0x15000 );
-    memcpy( (u_char *)Sys_GetResource( -5 ) + 0x15000, Sys_GetDevBuffer( -5 ), 0x44000 );
-    memcpy( (u_char *)Sys_GetResource( -11 ) + 0x15000, Sys_GetDevBuffer( -11 ), 0x38000 );
+    memcpy( (u_char *)Sys_GetResource( -4 ) + MAPDATA_SIZE, Sys_GetDevBuffer( -4 ), MAPDATA_SIZE );
+    memcpy( (u_char *)Sys_GetResource( -5 ) + MAPDATA_SIZE, Sys_GetDevBuffer( -5 ),
+            MAPIMAGES_SIZE );
+    memcpy( (u_char *)Sys_GetResource( -11 ) + MAPDATA_SIZE, Sys_GetDevBuffer( -11 ),
+            MAPSOUNDS_SIZE );
 }
 
 /*
 ================
-func_80024560
+Fld_SeekMapImages
 
-Seeks to 0x15000 bytes into the block of func_8002425C
+Moves the CD to the images in the map's block
 ================
 */
-void func_80024560( void )
+void Fld_SeekMapImages( void )
 {
     if ( sysFlags & SYSF_FILES ) {
-        Cd_SeekAt( stgFileIds, gameState.map * 0x91000 + 0x15000 );
+        Cd_SeekAt( stgFileIds, gameState.map * MAPBLOCK_SIZE + MAPDATA_SIZE );
     }
 }
 
 /*
 ================
-func_800245BC
+Fld_ReadMapImages
 
-Loads file block -5: from the CD, or else copies it from the development unit's memory
+Starts reading the map's images alone: a menu or a battle used their place, the map's data is still
+there
 ================
 */
-void func_800245BC( void )
+void Fld_ReadMapImages( void )
 {
     if ( sysFlags & SYSF_FILES ) {
-        Cd_Read( stgFileIds, Sys_GetResource( -5 ), 0x44000 );
+        Cd_Read( stgFileIds, Sys_GetResource( -5 ), MAPIMAGES_SIZE );
         return;
     }
-    memcpy( Sys_GetResource( -5 ), Sys_GetDevBuffer( -5 ), 0x44000 );
+    memcpy( Sys_GetResource( -5 ), Sys_GetDevBuffer( -5 ), MAPIMAGES_SIZE );
 }
 
 /*
 ================
-func_800246CC
+Fld_MoveMap
 
-Moves block -4 down by 0x15000 bytes
+Moves the block Fld_ReadMap read to its place
 ================
 */
-void func_800246CC( void )
+void Fld_MoveMap( void )
 {
-    memcpy( Sys_GetResource( -4 ), (u_char *)Sys_GetResource( -4 ) + 0x15000, 0x91000 );
+    memcpy( Sys_GetResource( -4 ), (u_char *)Sys_GetResource( -4 ) + MAPDATA_SIZE, MAPBLOCK_SIZE );
 }
 
 /*
 ================
-func_800247AC
+Fld_LoadMapImages
 
-Loads the colour tables (from block 200) and images (blocks 206 on) of the fldMap.unk_38 records
-whose colour table is placed; the n-th placed record takes the n-th colour table
+Loads the map's images into VRAM where fldMap.images places them: the n-th record in use takes the
+n-th colour table of resource 200 and image 206 + n. Unless imagesOnly, opens the map's sounds as
+well
 ================
 */
-void func_800247AC( s32 arg0 )
+void Fld_LoadMapImages( s32 imagesOnly )
 {
     s32     i;
     s32     n;
@@ -284,15 +303,15 @@ void func_800247AC( s32 arg0 )
     clut = Sys_GetResource( 200 );
     n = 0;
     for ( i = 0; i < 18; i++ ) {
-        if ( fldMap.unk_38->unk_4[i].unk_0.x >= 0 ) {
-            LoadImage( &fldMap.unk_38->unk_4[i].unk_0, (u_long *)( clut + n * 0x200 ) );
+        if ( fldMap.images->recs[i].clut.x >= 0 ) {
+            LoadImage( &fldMap.images->recs[i].clut, (u_long *)( clut + n * 0x200 ) );
             DrawSync( 0 );
-            Sys_LzLoadImage( &fldMap.unk_38->unk_4[i].unk_8, Sys_GetResource( n + 206 ) );
+            Sys_LzLoadImage( &fldMap.images->recs[i].image, Sys_GetResource( n + 206 ) );
             n++;
         }
     }
-    D_800D2C98 = n + 6;
-    if ( !arg0 ) {
+    mapImagesEnd = n + 6;
+    if ( !imagesOnly ) {
         Snd_OpenMapVabs();
         Snd_SetupSfxTables( 7, 0 );
     }
@@ -301,10 +320,12 @@ void func_800247AC( s32 arg0 )
 
 /*
 ================
-func_800248B8
+Fld_RequestReload
+
+Lets the next Fld_ReloadMap unpack the map's cells again
 ================
 */
-void func_800248B8( void )
+void Fld_RequestReload( void )
 {
-    D_800D2C68 = 1;
+    reloadMap = 1;
 }

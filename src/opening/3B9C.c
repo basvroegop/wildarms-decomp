@@ -15,11 +15,11 @@
 
 // .sdata, in the order and with the values of 10770's .sdata in main, then this program's own.
 // The strings are named arrays: the .data (still assembly) points at them
-u8              *D_800D2540 = (u8 *)0x80010000;
-unk80011018_t   *D_801767BC = (unk80011018_t *)0x80011018;
-RECT            D_800D2548 = { 0, 0, 0, 0 };
+u8              *lzRing = (u8 *)0x80010000;
+bootSettings_t   *bootSettings = (bootSettings_t *)0x80011018;
+RECT            noTexWindow = { 0, 0, 0, 0 };
 s32             D_801767C8 = 0;
-unk800D2554_t   D_801767CC = { 8, 10 };
+textSpacing_t   D_801767CC = { 8, 10 };
 s32             D_801767D0 = 1;
 s32             D_801767D4 = 6;
 char            D_801767D8[] = "";
@@ -34,10 +34,10 @@ s32             D_80176804 = 0;
 s32             D_80176808 = 0;
 
 u8                  sysFlags;     /* .sbss commons: this unit reaches them through $gp */
-s32                 D_800D2C50;
+s32                 runFlags;     // here the step of main and of the movie, not RUNF_* flags
 u8                  sndFlags;
 u8                  cdAudio;
-volatile u32        D_800D300C;     // volatile: two loads in one argument list (Menu_RunMainMenu)
+volatile u32        frameStep;     // volatile: two loads in one argument list (Menu_RunMainMenu)
 s32                 D_80176858;     // 3B9C's own .sbss, still asm: a tentative definition so far
 u8                  *D_8017691C;
 u8                  *D_80176920;
@@ -75,12 +75,12 @@ s32 Fld_GetArea( void )
 
 /*
 ================
-func_800248B8
+Fld_RequestReload
 
-Stands in for main's func_800248B8
+Stands in for main's Fld_RequestReload
 ================
 */
-void func_800248B8( void )
+void Fld_RequestReload( void )
 {
 }
 
@@ -227,7 +227,7 @@ Starts movie id
 */
 void func_80143668( s32 id )
 {
-    D_800D2C50 = 0x80;
+    runFlags = 0x80;
     func_80145974( &streamLocs[id], D_8015F4E8[id], id );
 }
 
@@ -338,7 +338,7 @@ void func_80143904( s32 fade, s32 arg1 )
     s32     i;
     s32     j;
 
-    D_800D2C50 = 0;
+    runFlags = 0;
     setRECT( &rect, 640, 0, 256, 480 );
     Sys_LzLoadImage( &rect, D_80176934 + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 483, 256, 1 );
@@ -478,11 +478,11 @@ INCLUDE_RODATA("asm/opening/nonmatchings/3B9C", D_80142064);
 //   reads: 8 bytes below disp (as in boot's main), 0x50 bytes after title (a fifth pair of
 //   quads?) and 0x38 bytes below logo. The draft holds them with three unused locals, so even
 //   byte-exact it is MATCH-PENDING (R17).
-// - D_800D2C50 must be unsigned: retail switches on D_800D2C50 & 0x7F with equality tests only
-//   and compares D_800D2C50 < 100 with sltiu. Both come out so only from an unsigned object;
+// - runFlags must be unsigned: retail switches on runFlags & 0x7F with equality tests only
+//   and compares runFlags < 100 with sltiu. Both come out so only from an unsigned object;
 //   main's 10770.h declares it s32 (main itself only tests bits of it). With u32 in 10770.h and
 //   10770.c every C function of main still matches (tried); a request for the header lane.
-// - Register walls: the first block (retail keeps D_801767BC in $v1 and stores semi first, in
+// - Register walls: the first block (retail keeps bootSettings in $v1 and stores semi first, in
 //   the load delay); the star search (retail has k in $s3 and &D_801DCAD0 in $s1, mine the other
 //   way round, and fills the delay slot of the D_801769FC test from the fall-through).
 //   Tried: statement order of the first block and of semi = 0, declaration order of the loop
@@ -492,7 +492,7 @@ INCLUDE_RODATA("asm/opening/nonmatchings/3B9C", D_80142064);
 //   so something in retail's source ties it there. In the search retail gives the hoisted
 //   invariants (&D_801DCAD0, the row) the lower registers and the counters k, l the higher:
 //   global-alloc ranks the counters lower in retail. Tried also: k counting down.
-//   With u32 for D_800D2C50 the permuter score drops from 1335 to 530.
+//   With u32 for runFlags the permuter score drops from 1335 to 530.
 // The images and sounds in OP0.BIN, which main loads to 0x80080000 (placeholder name, R7)
 static u8 *const D_80142068[] = {
     (u8 *)0x80080000, (u8 *)0x800AED74, (u8 *)0x800AF36C, (u8 *)0x800AFCDC,
@@ -550,13 +550,13 @@ void main( void )
     s32             r;
 
     semi = 0;
-    sysFlags = D_801767BC->unk_0;
-    sndFlags = D_801767BC->unk_2;
-    cdAudio = D_801767BC->unk_4;
-    D_8017691C = &D_801767BC->unk_3;
-    D_80176920 = &D_801767BC->unk_5;
-    D_80176930 = &D_801767BC->unk_6;
-    D_80176928 = &D_801767BC->unk_7;
+    sysFlags = bootSettings->sysFlags;
+    sndFlags = bootSettings->sndFlags;
+    cdAudio = bootSettings->cdAudio;
+    D_8017691C = &bootSettings->attract;
+    D_80176920 = &bootSettings->debug;
+    D_80176930 = &bootSettings->ending;
+    D_80176928 = &bootSettings->demo;
     Sys_Init( 1, 0 );
     ResetGraph( 0 );
     Cd_InitFiles();
@@ -599,8 +599,8 @@ void main( void )
     } else {
         func_80143904( 0, 255 );
     }
-    func_8002F8F4();
-    func_8002F6E8( D_80176944, 0, 480, 16, 1 );
+    Gfx_ClearClutAnims();
+    Gfx_StartClutAnim( D_80176944, 0, 480, 16, 1 );
     for ( ;; ) {
         D_80176A20 = PadRead( 1 );
         D_801769F4 = ( D_801769D8 ^ D_80176A20 ) & D_80176A20;
@@ -680,24 +680,24 @@ void main( void )
         SetTransMatrix( &m );
         Gfx_ClearVramQueue();
 
-        if ( D_800D2C50 & 0x80 ) {
+        if ( runFlags & 0x80 ) {
             mask = 1;
-            switch ( D_800D2C50 & 0x7F ) {
+            switch ( runFlags & 0x7F ) {
             case 0:
                 func_80145A84();
-                D_800D2C50++;
+                runFlags++;
             case 1:
                 if ( func_80145B04() || ( D_801769F4 & PADstart ) ) {
                     func_801433DC( D_801769D4 );
                     Sys_ClearVram();
-                    D_800D2C50++;
+                    runFlags++;
                 }
                 break;
             case 2:
                 D_801769D4 -= 20;
                 if ( D_801769D4 <= 0 ) {
                     D_801769D4 = 0;
-                    D_800D2C50++;
+                    runFlags++;
                 }
                 func_801433DC( D_801769D4 );
                 break;
@@ -711,7 +711,7 @@ void main( void )
                 break;
             }
         }
-        if ( !( D_800D2C50 & 0x80 ) ) {
+        if ( !( runFlags & 0x80 ) ) {
             mask = 1;
             ot = D_801D2A50[buf];
             ClearOTagR( ot, 512 );
@@ -723,10 +723,10 @@ void main( void )
                     if ( *(u_long *)streamLocs == 0 ) {
                         *D_8017691C = 0;
                     }
-                    D_800D2C50 = 1;
+                    runFlags = 1;
                 }
             } else if ( ( D_801769F4 & PADstart ) && !( D_80176A20 & PADselect ) ) {
-                if ( D_800D2C50 == 0 ) {
+                if ( runFlags == 0 ) {
                     if ( D_801769FC < 128 ) {
                         count = 0;
                         D_801769FC = 128;
@@ -738,7 +738,7 @@ void main( void )
                         }
                     } else {
                         D_801769F4 = 0;
-                        D_800D2C50 = 2;
+                        runFlags = 2;
                         *D_8017691C = 0;
                         Snd_PlayMusic( 0x20000 );
                         Snd_Play( 0 );
@@ -753,11 +753,11 @@ void main( void )
                     } else {
                         *D_8017691C = 1;
                     }
-                    D_800D2C50 = 101;
+                    runFlags = 101;
                     Snd_PlayMusic( 0x20000 );
                 }
             }
-            switch ( D_800D2C50 ) {
+            switch ( runFlags ) {
             case 0:
                 if ( D_801769B8 < 128 ) {
                     D_801769B8 += 4;
@@ -774,13 +774,13 @@ void main( void )
                 break;
             case 1:
                 if ( func_80143C60() == 0 ) {
-                    D_800D2C50 += 100;
+                    runFlags += 100;
                 }
                 break;
             case 101:
                 Snd_PlayMusic( 0x20000 );
                 if ( *D_8017691C == 0 && *D_80176928 == 0 ) {
-                    D_800D2C50 = 2;
+                    runFlags = 2;
                     *D_8017691C = 1;
                 } else {
                     ResetGraph( 0 );
@@ -795,56 +795,56 @@ void main( void )
                 }
                 break;
             case 2:
-                D_800D2C50++;
+                runFlags++;
                 break;
             case 3:
                 if ( Cd_Seek( &exeFileIds[EXE_WILDARMS] ) ) {
-                    D_800D2C50++;
+                    runFlags++;
                 }
                 break;
             case 4:
                 ret = Cd_Poll();
                 if ( ret < 0 ) {
-                    D_800D2C50 = 3;
+                    runFlags = 3;
                 } else if ( ret == 0 ) {
                     Cd_Read( &exeFileIds[EXE_WILDARMS], (u_long *)0x80011420, 0x800 );
-                    D_800D2C50++;
+                    runFlags++;
                 }
                 func_80143C60();
                 break;
             case 5:
                 ret = Cd_SectorsLeft();
                 if ( ret < 0 ) {
-                    D_800D2C50 = 3;
+                    runFlags = 3;
                 } else if ( ret == 0 ) {
                     memcpy( &exec, (void *)0x80011430, sizeof( struct EXEC ) );
                     exec.s_addr = 0x801FFFF0;
                     exec.s_size = 0;
-                    D_800D2C50++;
+                    runFlags++;
                 }
                 func_80143C60();
                 break;
             case 6:
                 if ( Cd_SeekAt( &exeFileIds[EXE_WILDARMS], 0x800 ) ) {
-                    D_800D2C50++;
+                    runFlags++;
                 }
                 break;
             case 7:
                 ret = Cd_Poll();
                 if ( ret < 0 ) {
-                    D_800D2C50 = 6;
+                    runFlags = 6;
                 } else if ( ret == 0 ) {
                     Cd_Read( &exeFileIds[EXE_WILDARMS], (u_long *)0x80011420, 0xCB000 );
-                    D_800D2C50++;
+                    runFlags++;
                 }
                 func_80143C60();
                 break;
             case 8:
                 ret = Cd_SectorsLeft();
                 if ( ret < 0 ) {
-                    D_800D2C50 = 6;
+                    runFlags = 6;
                 } else if ( ret == 0 ) {
-                    D_800D2C50++;
+                    runFlags++;
                 }
                 func_80143C60();
                 break;
@@ -857,15 +857,15 @@ void main( void )
                     Exec( &exec, 0, 0 );
                     ExitCriticalSection();
                     Sys_Init( 1, 0 );
-                    D_800D2C50 = 3;
+                    runFlags = 3;
                 }
                 break;
             }
-            if ( !( D_800D2C50 & 0x80 ) && D_800D2C50 < 100 ) {
+            if ( !( runFlags & 0x80 ) && runFlags < 100 ) {
                 if ( *D_80176920 & 0x1 ) {
                     Sys_Print( 216, 336, ot, prim, "DEBUG MODE %d", 0 );
                 }
-                if ( D_800D2C50 == 0 ) {
+                if ( runFlags == 0 ) {
                     if ( D_801769B8 >= 128 && D_801769FC < 128 ) {
                         for ( k = 0; k < 2; k++ ) {
                             r = rand();
@@ -990,15 +990,15 @@ void main( void )
                 setUV4( pp, 0, 0, 224, 0, 0, 56, 224, 56 );
                 setXY4( pp, 144, 216, 368, 216, 144, 272, 368, 272 );
                 addPrim( ot, pp );
-                func_8002F934();
+                Gfx_StepClutAnims();
                 Gfx_RunVramQueue();
-                D_800D300C = 1;
+                frameStep = 1;
                 DrawSync( 0 );
             }
         }
         VSync( 0 );
         count++;
-        if ( D_800D2C50 & 0x80 ) {
+        if ( runFlags & 0x80 ) {
             func_80145BC4( &disp, &draw );
             PutDispEnv( &disp );
         } else {
@@ -1007,7 +1007,7 @@ void main( void )
             PutDrawEnv( &draw );
         }
         SetDispMask( mask );
-        if ( !( D_800D2C50 & 0x80 ) ) {
+        if ( !( runFlags & 0x80 ) ) {
             DrawOTag( ot + 511 );
         }
     }

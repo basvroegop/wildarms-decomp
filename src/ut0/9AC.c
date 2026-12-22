@@ -183,7 +183,7 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
     }
 
     if ( D_801BFA02 == 0 && D_801BFA1E == 111 ) {
-        textSpacing.unk_0 = -7;
+        textSpacing.advance = -7;
         Menu_Printf( 8, 0x10, textColour, 0, D_800195B0[18] );
         Menu_SetTPage( 0x3C0, 0x100 );
         Menu_DrawSprt( 0x43, 0x10, 0x54, 0xC, 0xC, 0xF4, 0x3C0, 0x10F );
@@ -312,7 +312,7 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
             gameSettings.screenX, gameSettings.screenY + 240,
             gameSettings.screenX + 320, gameSettings.screenY + 240 );
     AddPrim( ot + 1, poly );
-    SetDrawMode( &D_800DFF28[buf], 1, 1, GetTPage( 0, 1, 0x180, 0x100 ), &D_800D2548 );
+    SetDrawMode( &D_800DFF28[buf], 1, 1, GetTPage( 0, 1, 0x180, 0x100 ), &noTexWindow );
     AddPrim( ot + 1, &D_800DFF28[buf] );
     pulseFrame++;
 }

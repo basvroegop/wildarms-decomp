@@ -52,7 +52,7 @@ s32 func_801573FC( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }
@@ -87,7 +87,7 @@ void func_801574A0( void )
         func_80157458( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_801573FC( D_8015F634->unk_44->unk_0[1].n )];
-    actor->def->unk_C = -1;
+    actor->def->item = -1;
 }
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_8015752C);

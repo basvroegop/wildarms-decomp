@@ -19,7 +19,7 @@ Measured over main's 1475 C functions (exact against their EU counterpart):
 | 2.95.2-psx / 2.91.66-psx | 152 / 136 | | | | | | |
 
 The earlier 2.8.1 reading came from frames alone. cdk has 2.8.1's frame behaviour (no 8-byte phantom slot, for example
-`func_8002F328` has no frame; a declared unused `RECT` keeps its slot, as in `func_80065010` with 72). Its code is otherwise
+`Fld_IsTileAnimRunning` has no frame; a declared unused `RECT` keeps its slot, as in `func_80065010` with 72). Its code is otherwise
 2.7.2's. Under cdk, 2218 of 2239 C functions with a compared EU counterpart get EU's frame exactly. cdk also shares the
 stack slots of disjoint blocks: `Gfx_RunFades` has 416 bytes in US and 48 in EU, and ours@cdk gives 48.
 
@@ -131,7 +131,7 @@ The sampled cases fall into three kinds:
   hints (`unk_E0` as a struct of s16, s16 and s32). Most of the frame-differs group and the eu-only shortfalls look like
   this.
 - **Single scheduling or register differences** (1-2 words, 37 functions). Weak evidence, but cheap to try: in
-  `func_8002F200` cdk computes the index before the base.
+  `Fld_ShowTileFrame` cdk computes the index before the base.
 
 The 22 entries with a ratio under 0.80 (`?`) may have the wrong counterpart, or EU changed the code (ut0 especially).
 
@@ -154,7 +154,7 @@ The 22 entries with a ratio under 0.80 (`?`) may have the wrong counterpart, or 
   is needed (B: "expressievormen").
   - Drafts: `func_8002B368`, `8003DD70`, `800542C0`, `80057704`, `80063804` (also boot and opening), `8006C37C`,
     `8007DB28`, `80089688`, `8008C438`, ut0 `801B5A48`, cdef09 `8017CBCC`.
-  - asm: for example `func_8002198C`, `80031E64`, `800329B8`, `80047114`, `80057FF0`.
+  - asm: for example `Fld_StepMapChange`, `80031E64`, `800329B8`, `80047114`, `80057FF0`.
 - **Mixed: 28.** Part of the room survives under cdk and part goes. Example: the 0x50-family twin cdgd07 `func_8017CF34`,
   with a gap of 104 in US and 80 in EU. Read these as "declared object of the EU size, plus 2.7.2 artefacts".
   - The frame-classed mixed cases are `80026A40`, `80030058`, `80066330`, `80067B5C` and `80089A50`.
@@ -269,7 +269,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | source | main | Fld_Resume | draft | frame | 40 | 32 | 16 | 32 | 24 | 8 | 0.97 |
 | source | main | Sys_ExecOpening | draft | frame | 192 | 88 | 0 | 192 | 88 | 0 | 0.99 |
 | source | main | Sys_InitMouse | draft | frame | 48 | 40 | 12 | 48 | 40 | 12 | 0.90 |
-| source | main | func_8002F42C | draft | frame | 72 | 64 | 16 | 56 | 48 | 8 | 0.96 |
+| source | main | Fld_StepTileAnims | draft | frame | 72 | 64 | 16 | 56 | 48 | 8 | 0.96 |
 | source | main | func_80047E08 | draft | frame | 64 | 32 | 32 | 64 | 32 | 32 | 0.88 |
 | source | main | func_8005529C | draft | frame | 40 | 24 | 16 | 40 | 24 | 16 | 0.67 |
 | source | main | func_8005B5F8 | draft | frame | 96 | 88 | 32 | 80 | 72 | 8 | 0.96 |
@@ -292,7 +292,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | source | main | func_800A4AA8 | asm | gap | 160 | - | 80 | 128 | - | 80 | 0.97 |
 | source | main | func_800A5730 | asm | gap | 168 | - | 84 | 144 | - | 84 | 0.95 |
 | source | main | func_800A9FBC | asm | gap | 72 | - | 8 | 72 | - | 4 | 0.89 |
-| source | opening | func_8002F42C | draft | frame | 72 | 64 | 16 | 56 | 48 | 8 | 0.96 |
+| source | opening | Fld_StepTileAnims | draft | frame | 72 | 64 | 16 | 56 | 48 | 8 | 0.96 |
 | source | cdef00 | func_8017CC70 | draft | frame | 144 | 112 | 80 | 144 | 112 | 80 | 0.92 |
 | source | cdef01 | func_80180698 | asm | gap | 224 | - | 77 | 168 | - | 77 | 0.96 |
 | source | cdef02 | func_801800EC | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.93 |
@@ -376,7 +376,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | mixed | cdgd12 | func_8017C79C | asm | gap | 168 | - | 112 | 136 | - | 80 | 0.96 |
 | mixed | cdgd12 | func_8017D3BC | asm | gap | 160 | - | 104 | 128 | - | 80 | 0.96 |
 | mixed | cdgd16 | func_8017D044 | asm | gap | 160 | - | 104 | 136 | - | 80 | 0.98 |
-| artefact | main | func_8002198C | asm | gap | 32 | - | 8 | 24 | - | 0 | 0.96 |
+| artefact | main | Fld_StepMapChange | asm | gap | 32 | - | 8 | 24 | - | 0 | 0.96 |
 | artefact | main | func_8002B368 | draft | frame | 48 | 40 | 16 | 32 | 32 | 0 | 0.88 |
 | artefact | main | func_8003DD70 | draft | frame | 80 | 72 | 16 | 64 | 64 | 0 | 0.92 |
 | artefact | main | func_800542C0 | draft | frame | 88 | 80 | 14 | 72 | 72 | 2 | 0.95 |

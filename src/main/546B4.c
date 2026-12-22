@@ -71,7 +71,7 @@ void Fld_ResetEncounter( void )
 Btl_StartWipe
 
 Starts the wipe in mode (mode 1 starts at a half width of 0x6A and a half height of 0x50), and sets
-D_800D2C50 bit 0x4000000
+RUNF_WIPE
 ================
 */
 void Btl_StartWipe( s32 mode )
@@ -82,7 +82,7 @@ void Btl_StartWipe( s32 mode )
     wipeHalfH = 0;
     wipeHalfW = 0;
     wipeFrames = 0;
-    D_800D2C50 |= 0x4000000;
+    runFlags |= RUNF_WIPE;
     D_800D29F8 = rand() & 0x7F;
     D_800D29FC = ( rand() & 1 ) ? 1 : -1;
     D_800D2A00 = 0x200;
@@ -117,7 +117,7 @@ s32 Fld_IsEncounterPending( void )
 Fld_RunEncounter
 
 Starts the battle of a pending encounter: stops the dash, plays its sound (D_8010E158, or 0x30) and
-starts the wipe. A random one waits a frame, and is dropped when a script runs by then (D_800D2C50
+starts the wipe. A random one waits a frame, and is dropped when a script runs by then (runFlags
 bit 0x2)
 ================
 */
@@ -129,7 +129,7 @@ void Fld_RunEncounter( void )
     if ( p->flags == 0 ) {
         return;
     }
-    if ( ( p->flags & ( ENCF_RANDOM | ENCF_WAITED ) ) && ( D_800D2C50 & 2 ) ) {
+    if ( ( p->flags & ( ENCF_RANDOM | ENCF_WAITED ) ) && ( runFlags & RUNF_SCRIPT ) ) {
         p->flags = 0;
     } else if ( p->flags & ENCF_RANDOM ) {
         p->flags = ENCF_SET | ENCF_WAITED;
@@ -143,7 +143,7 @@ void Fld_RunEncounter( void )
         Btl_SetEncounter( p->backdrop, p->id );
         Btl_Start( 0 );
         Fld_ResetEncounter();
-        D_800D2C68 = 0;
+        reloadMap = 0;
         Btl_StartWipe( p->wipe );
     }
 }
@@ -244,13 +244,13 @@ s32 Fld_GetEncounterKind( void )
 {
     fldPlayer_t *p;
 
-    if ( D_800D2C50 & 0x60000006 ) {
+    if ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) ) {
         return 0;
     }
-    if ( D_800D2C38 != 0 || D_800D2C7C != 0 || areaGlow != 0 || Fld_GetArea() >= 0
+    if ( mapChange != 0 || startState != 0 || areaGlow != 0 || Fld_GetArea() >= 0
          || D_8010DFB8.unk_D4 != 0 || encountersOn == 0 || placeActor != 0
-         || ( pushX | pushZ ) != 0 || encounterDelay != 0 || D_800D2620 != 0
-         || fldEncounter.flags != 0 || ( gameState.leader->body.flags & 0x80 ) ) {
+         || ( pushX | pushZ ) != 0 || encounterDelay != 0 || pushFrames != 0
+         || fldEncounter.flags != 0 || ( gameState.leader->body.flags & BODYF_FALLING ) ) {
         return 0;
     }
     p = gameState.player;
@@ -272,7 +272,7 @@ Fld_StepEncounters
 
 One frame of the random encounters: adds up the distance walked and, once distance / 16 times the
 set's rate passes 1000 (8 times as fast under a curse, a quarter as fast with Invisible), starts one
-at 1 chance in 128 a frame. Never with sysFlags 0x22 (debug)
+at 1 chance in 128 a frame. Never with SYSF_DEBUG (debug)
 ================
 */
 void Fld_StepEncounters( void )
@@ -290,7 +290,7 @@ void Fld_StepEncounters( void )
     if ( encounterDelay != 0 ) {
         encounterDelay--;
     }
-    if ( Fld_GetEncounterKind() == 0 || ( sysFlags & 0x22 ) ) {
+    if ( Fld_GetEncounterKind() == 0 || ( sysFlags & SYSF_DEBUG ) ) {
         return;
     }
     pl = gameState.player;
@@ -303,10 +303,10 @@ void Fld_StepEncounters( void )
     p->walkedX += dx;
     p->walkedZ += dy;
     steps = ( p->walkedX + p->walkedZ ) / 16 * fldMap.encounterSet->rate;
-    if ( pl->unk_F6 != 0 ) {
+    if ( pl->curse != 0 ) {
         steps *= 8;
     }
-    if ( pl->unk_F4 != 0 ) {
+    if ( pl->invisible != 0 ) {
         steps /= 4;
     }
     if ( steps >= 1000 && ( rand() & 0x7F ) == 0 ) {
@@ -320,7 +320,7 @@ void Fld_StepEncounters( void )
 ================
 Btl_DrawWipe
 
-Draws the wipe of Btl_StartWipe while D_800D2C50 bit 30 is set: the screen copy at y 240 as
+Draws the wipe of Btl_StartWipe while RUNF_BATTLE is set: the screen copy at y 240 as
 20 x 15 tiles of 16 x 16 (POLY_FT4s at the start of the buffer's D_800EB9D8 pool, set up on the
 first two calls) into ot[3]. Mode 0 gathers them from random offsets into a growing rectangle;
 mode 1 turns each tile about its centre and lets them fly apart outside a shrinking cross. Once
@@ -340,11 +340,11 @@ void Btl_DrawWipe( u_long *ot, s32 buf )
     s32         ry;
     s32         left;       // mode 1: the tile's left edge, before the row's jitter
 
-    if ( !( D_800D2C50 & 0x40000000 ) ) {
+    if ( !( runFlags & RUNF_BATTLE ) ) {
         return;
     }
     if ( btlLoadState == -1 ) {
-        D_800D2C50 &= ~0x4000000;
+        runFlags &= ~RUNF_WIPE;
         setRECT( &rect, 0, 0, 320, 480 );
         ClearImage( &rect, 0, 0, 0 );
         return;

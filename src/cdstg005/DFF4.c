@@ -113,7 +113,7 @@ void func_8015D134( void )
     leader = game->leader;
     player = game->player;
     leader->body.speed = 0;
-    leader->body.flags &= ~0x100;
+    leader->body.flags &= ~BODYF_SCRIPTED;
     player->dash.dir = D_8015F634->unk_18->player->dir;
     D_801600EC = 0;
     player->dash.speed = 0x400;
@@ -172,7 +172,7 @@ s32 func_8015D230( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }
@@ -595,30 +595,30 @@ void func_8015E008( s32 n, fldActor_t *actor )
         actor->state = 0x44;
         actor->timer = 1;
         if ( D_8015F634->unk_44->unk_0[36].n == 3 ) {
-            actor->unk_8D = 10;
+            actor->stage = 10;
         } else {
-            actor->unk_8D = 4;
+            actor->stage = 4;
         }
     }
-    switch ( actor->unk_8D ) {
+    switch ( actor->stage ) {
     case 0:
         if ( D_8015F634->unk_44->unk_0[36].n == 1 ) {
             actor->anim.resId = 400;
             actor->anim.entry = 13;
             actor->anim.flags |= 0x1000;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 1:
         if ( func_8015DFBC( actor ) ) {
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 2:
         func_8015DF10( actor );
         actor->anim.resId = 400;
         actor->anim.entry = 11;
-        actor->unk_8D++;
+        actor->stage++;
         actor->anim.flags |= 0x1000;
         D_8015F634->unk_60 = 0x1040002;
         break;
@@ -626,11 +626,11 @@ void func_8015E008( s32 n, fldActor_t *actor )
         if ( func_8015DFBC( actor ) ) {
             actor->anim.resId = 400;
             actor->anim.entry = 12;
-            actor->body.flags |= 0x2000;
+            actor->body.flags |= BODYF_PASSES_LEADER;
             actor->anim.flags |= 0x1000;
             actor->timer = ( D_8015F634->rand() % 7 + 2 ) * 8;
             actor->body.layer = 0;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 4:
@@ -640,39 +640,39 @@ void func_8015E008( s32 n, fldActor_t *actor )
             actor->anim.entry = 13;
             actor->body.layer = 1;
             actor->anim.flags |= 0x1000;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 5:
     case 11:
         if ( func_8015DFBC( actor ) ) {
-            if ( D_8015F634->unk_44->unk_0[36].n != 3 || actor->unk_8D == 11 ) {
+            if ( D_8015F634->unk_44->unk_0[36].n != 3 || actor->stage == 11 ) {
                 actor->timer = ( D_8015F634->rand() % 8 + 1 ) * 8;
-                actor->unk_8D++;
+                actor->stage++;
             } else {
                 actor->timer = 1;
-                actor->unk_8D = 10;
+                actor->stage = 10;
             }
         }
         break;
     case 6:
         if ( --actor->timer == 0 ) {
-            actor->unk_8D = 2;
+            actor->stage = 2;
         }
         break;
     case 12:
-        actor->body.x = actor->def->unk_A * 16 - 0x3F8;
+        actor->body.x = actor->def->kind * 16 - 0x3F8;
         actor->body.z = 0x3AC;
         actor->anim.flags |= 0x1000;
         actor->anim.resId = 400;
         actor->anim.entry = 11;
-        actor->unk_8D++;
+        actor->stage++;
         break;
     case 13:
         if ( func_8015DFBC( actor ) ) {
             actor->anim.resId = 400;
             actor->anim.entry = 14;
-            actor->unk_8D = 0;
+            actor->stage = 0;
             actor->anim.flags |= 0x1000;
         }
         break;

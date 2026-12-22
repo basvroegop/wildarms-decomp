@@ -188,7 +188,7 @@ INCLUDE_ASM("asm/cdstg001/nonmatchings/4C98", func_80153F40);
 func_80153F40
 
 Update handler of func_80153C98's record: unless main's flags 0x40000000, or while the layer
-record's unk_0 is set or the player record's unk_F2 is 2 or 3, projects the grid into ordering
+record's unk_0 is set or the player record's escape is 2 or 3, projects the grid into ordering
 table 0 (entry 511) inside the tile's texture window, each quad 64 x 64 with a quarter of the
 tile, the texture scrolled by unk_8 / 16 and unk_C / 16; then, unless main's flags 4, the
 scroll moves on by 8 plus 16 times the player record's x and z steps
@@ -217,7 +217,7 @@ void func_80153F40( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     }
     u = rec->unk_8 / 16;
     w = rec->unk_C / 16;
-    if ( D_8015F634->unk_18->player->unk_F2 == 2 || D_8015F634->unk_18->player->unk_F2 == 3 ) {
+    if ( D_8015F634->unk_18->player->escape == 2 || D_8015F634->unk_18->player->escape == 3 ) {
         return;
     }
     ot = arg->unk_0[0];

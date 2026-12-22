@@ -39,7 +39,7 @@ s32 func_80158560( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }
@@ -413,9 +413,9 @@ void func_80159470( s32 n, fldActor_t *actor )
 
     leader = D_8015F634->unk_18->leader;
     body = &actor->body;
-    switch ( actor->unk_8D ) {
+    switch ( actor->stage ) {
     case 0:
-        actor->unk_8D++;
+        actor->stage++;
         D_8015A4A4 = leader->body.x;
         D_8015A4A8 = leader->body.z;
         break;

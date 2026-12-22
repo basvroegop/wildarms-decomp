@@ -304,7 +304,7 @@ fastDrawDef_t *Btl_GetFastDrawDef( s32 id )
 ================
 Game_IsFastDrawUsable
 
-Flag 0x1 (D_800D2C50 bit 30 set) or 0x2 of id's fastDrawDefs record (invented name, R7: the
+Flag 0x1 (RUNF_BATTLE set) or 0x2 of id's fastDrawDefs record (invented name, R7: the
 Fast Draw counterpart of 33EE8's Game_IsSpellUsable; 6C9EC picks one of the three)
 ================
 */
@@ -312,7 +312,7 @@ s32 Game_IsFastDrawUsable( s32 id )
 {
     u16 flags = Btl_GetFastDrawDef( id )->unk_4_0;
 
-    return ( D_800D2C50 & 0x40000000 ) ? ( flags & 0x1 ) : ( flags & 0x2 );
+    return ( runFlags & RUNF_BATTLE ) ? ( flags & 0x1 ) : ( flags & 0x2 );
 }
 
 /*
@@ -4327,7 +4327,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
 {
     RECT rect;
 
-    D_800D2C50 |= 0x28000000;
+    runFlags |= RUNF_SCREEN | RUNF_KEY_REPEAT;
     if ( screenReenter == 0 ) {
         screenStack[screenDepth + 1] = id;
         screenArgs[screenDepth + 1] = arg1;
@@ -4336,7 +4336,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
     screenReenter = 0;
     switch ( screenStack[screenDepth] ) {
     case MSCREEN_CARD_FILES:
-        Sys_LoadUtBin( 0x20000000, 0 );
+        Sys_LoadUtBin( RUNF_SCREEN, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 1 ) );
@@ -4346,14 +4346,14 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         Card_OpenFileScreen();
         break;
     case MSCREEN_NAME:
-        Sys_LoadUtBin( 0x20000000, 0 );
+        Sys_LoadUtBin( RUNF_SCREEN, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 3 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, Menu_GetScreenImage( 2 ) );
         DrawSync( 0 );
-        Fld_Resume( 0x20000000 );
+        Fld_Resume( RUNF_SCREEN );
         Menu_OpenNameEntry( arg1, arg2 );
         break;
     case MSCREEN_SHOP_BUY:
@@ -4365,8 +4365,8 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         Menu_OpenShopSell();
         break;
     case MSCREEN_ICON_EDITOR:
-        D_800D2C50 |= 0x200;
-        Sys_LoadUtBin( 0x20000000, 0 );
+        runFlags |= RUNF_NO_WINDOWS;
+        Sys_LoadUtBin( RUNF_SCREEN, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 5 ) );
@@ -4375,19 +4375,19 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         setRECT( &rect, 0x190, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, Menu_GetScreenImage( 6 ) );
         DrawSync( 0 );
-        func_80022948( 0, 0, 0 );
+        Gfx_SetClearColour( 0, 0, 0 );
         Menu_OpenIconEditor();
         break;
     case MSCREEN_WINDOW_EDITOR:
-        D_800D2C50 |= 0x200;
-        Sys_LoadUtBin( 0x20000000, 0 );
+        runFlags |= RUNF_NO_WINDOWS;
+        Sys_LoadUtBin( RUNF_SCREEN, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 5 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, Menu_GetScreenImage( 4 ) );
         DrawSync( 0 );
-        func_80022948( 0, 0, 0 );
+        Gfx_SetClearColour( 0, 0, 0 );
         Menu_OpenWindowEditor();
         break;
     case MSCREEN_ARM_UPGRADE:
@@ -4399,7 +4399,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         Menu_OpenMagicGuild( arg1 );
         break;
     case MSCREEN_CARD_SAVE:
-        Sys_LoadUtBin( 0x20000000, 0 );
+        Sys_LoadUtBin( RUNF_SCREEN, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 5 ) );
@@ -4431,21 +4431,21 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         Menu_OpenController();
         break;
     case MSCREEN_MAGIC_MAP:
-        Sys_LoadUtBin( 0x20000000, arg1 + 1 );
+        Sys_LoadUtBin( RUNF_SCREEN, arg1 + 1 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x20, 0x80 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 1 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x1 );
         LoadImage( &rect, Menu_GetScreenImage( 0 ) );
         DrawSync( 0 );
-        Fld_Resume( 0x20000000 );
-        func_80022948( 0, 0, 0 );
+        Fld_Resume( RUNF_SCREEN );
+        Gfx_SetClearColour( 0, 0, 0 );
         func_800AF89C( arg1 );
         break;
     case 13:
-        D_800D2C50 |= 0x200;
+        runFlags |= RUNF_NO_WINDOWS;
         Fld_ShowLayers( 0x10 );
-        func_80022948( 0, 0, 0 );
+        Gfx_SetClearColour( 0, 0, 0 );
         func_800AFFAC();
         break;
     case 14:
@@ -4461,7 +4461,7 @@ Menu_LeaveScreen
 
 Leaves the menu screen on top of the screen stack (invented name, R7): its own close function,
 with the screen colour put back (Fld_SetBgColour) for screens 5, 6, 12 and 13; then pops it, and
-either clears the menu flags of D_800D2C50 when the stack is empty or enters the screen below
+either clears the menu flags of runFlags when the stack is empty or enters the screen below
 again (Menu_EnterScreen, with screenReenter set); the buttons read are cleared
 ================
 */
@@ -4516,7 +4516,7 @@ void Menu_LeaveScreen( void )
         break;
     }
     if ( --screenDepth == 0 ) {
-        D_800D2C50 &= ~0x28000200;
+        runFlags &= ~( RUNF_SCREEN | RUNF_KEY_REPEAT | RUNF_NO_WINDOWS );
         Fld_ShowLayers( 1 );
     } else {
         screenReenter = 1;
@@ -4530,21 +4530,21 @@ void Menu_LeaveScreen( void )
 ================
 Menu_ScreenInput
 
-The pad step of the menu screen on top of the screen stack, while D_800D2C50 bit 29 (a screen is
+The pad step of the menu screen on top of the screen stack, while RUNF_SCREEN (a screen is
 open) is set (invented name, R7): each screen's own input function gets pad; after the UT0.OVR
 screens (1, 5, 6, 9) bit 29 is set again if they cleared it (Fld_Resume). Returns pad
 ================
 */
 s32 Menu_ScreenInput( s32 pad )
 {
-    if ( !( D_800D2C50 & 0x20000000 ) ) {
+    if ( !( runFlags & RUNF_SCREEN ) ) {
         return pad;
     }
     switch ( screenStack[screenDepth] ) {
     case MSCREEN_CARD_FILES:
         Card_FileScreenFrame( pad );
-        if ( !( D_800D2C50 & 0x20000000 ) ) {
-            Fld_Resume( 0x20000000 );
+        if ( !( runFlags & RUNF_SCREEN ) ) {
+            Fld_Resume( RUNF_SCREEN );
         }
         return pad;
     case MSCREEN_NAME:
@@ -4558,14 +4558,14 @@ s32 Menu_ScreenInput( s32 pad )
         return pad;
     case MSCREEN_ICON_EDITOR:
         Menu_IconEditorFrame( pad );
-        if ( !( D_800D2C50 & 0x20000000 ) ) {
-            Fld_Resume( 0x20000000 );
+        if ( !( runFlags & RUNF_SCREEN ) ) {
+            Fld_Resume( RUNF_SCREEN );
         }
         return pad;
     case MSCREEN_WINDOW_EDITOR:
         Menu_WindowEditorFrame( pad );
-        if ( !( D_800D2C50 & 0x20000000 ) ) {
-            Fld_Resume( 0x20000000 );
+        if ( !( runFlags & RUNF_SCREEN ) ) {
+            Fld_Resume( RUNF_SCREEN );
         }
         return pad;
     case MSCREEN_ARM_UPGRADE:
@@ -4576,8 +4576,8 @@ s32 Menu_ScreenInput( s32 pad )
         return pad;
     case MSCREEN_CARD_SAVE:
         Card_SaveScreenFrame( pad );
-        if ( !( D_800D2C50 & 0x20000000 ) ) {
-            Fld_Resume( 0x20000000 );
+        if ( !( runFlags & RUNF_SCREEN ) ) {
+            Fld_Resume( RUNF_SCREEN );
         }
         return pad;
     case MSCREEN_RELOAD:
@@ -4603,7 +4603,7 @@ s32 Menu_ScreenInput( s32 pad )
 ================
 Menu_DrawScreen
 
-Draws the menu screen on top of the screen stack, while D_800D2C50 bit 29 is set (invented name,
+Draws the menu screen on top of the screen stack, while RUNF_SCREEN is set (invented name,
 R7): each screen's own draw function into main()'s OT 4 (ot[4] + 1 for screens 1, 5, 6, 9 and
 11, else ot[4] + 2) with buf
 ================
@@ -4615,7 +4615,7 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
 
     menuOt = ot[4] + ( ( id == 11 || id == MSCREEN_CARD_FILES || id == MSCREEN_ICON_EDITOR
                          || id == MSCREEN_WINDOW_EDITOR || id == MSCREEN_CARD_SAVE ) ? 1 : 2 );
-    if ( !( D_800D2C50 & 0x20000000 ) ) {
+    if ( !( runFlags & RUNF_SCREEN ) ) {
         return;
     }
     switch ( screenStack[screenDepth] ) {
@@ -4668,12 +4668,12 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
 ================
 func_800A72C0
 
-With D_800D2C50 bit 29 set, adds D_800D292C's text at (12, 16)
+With RUNF_SCREEN set, adds D_800D292C's text at (12, 16)
 ================
 */
 void *func_800A72C0( u_long *ot, void *prim )
 {
-    if ( !( D_800D2C50 & 0x20000000 ) ) {
+    if ( !( runFlags & RUNF_SCREEN ) ) {
         return prim;
     }
     return Sys_Print( 12, 16, ot, prim, "" );

@@ -164,7 +164,7 @@ s32 func_8015C1D0( void )
 
     game = D_8015F634->unk_18;
     result = 0;
-    if ( ( game->leader->body.flags & 0x81 ) == 1 ) {
+    if ( ( game->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) ) == BODYF_IN_VIEW ) {
         result = game->player->unk_7C == 0;
     }
     return result;
@@ -189,16 +189,16 @@ void func_8015C21C( s32 n, fldActor_t *actor )
 
     leader = D_8015F634->unk_18->leader;
     body = &actor->body;
-    switch ( actor->unk_8D ) {
+    switch ( actor->stage ) {
     case 0:
-        if ( ( actor->body.flags & 1 ) && func_8015C1D0() ) {
+        if ( ( actor->body.flags & BODYF_IN_VIEW ) && func_8015C1D0() ) {
             x = leader->body.x + leader->body.centreX;
             dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
             if ( dx <= actor->body.width / 2 ) {
                 D_8015F634->unk_60 = 0x01040004;
                 actor->timer = 12;
                 actor->unk_9C = 0;
-                actor->unk_8D++;
+                actor->stage++;
                 actor->body.fracZ = actor->body.z;
             }
         }
@@ -208,25 +208,25 @@ void func_8015C21C( s32 n, fldActor_t *actor )
         actor->body.z = actor->body.fracZ + actor->unk_9C;
         if ( --actor->timer == 0 ) {
             actor->timer = 30;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 2:
         actor->body.z = actor->body.fracZ + actor->unk_9C;
         if ( --actor->timer == 0 ) {
             actor->timer = 24;
-            actor->unk_8D++;
+            actor->stage++;
         }
         break;
     case 3:
         actor->unk_9C -= 3;
         actor->body.z = actor->body.fracZ + actor->unk_9C;
         if ( --actor->timer == 0 ) {
-            actor->unk_8D = 0;
+            actor->stage = 0;
         }
         break;
     }
-    if ( ( actor->body.flags & 1 ) && func_8015C1D0() ) {
+    if ( ( actor->body.flags & BODYF_IN_VIEW ) && func_8015C1D0() ) {
         x = leader->body.x + leader->body.centreX;
         z = leader->body.z + leader->body.centreZ;
         dx = ABS( x - ( body->x + body->centreX ) );
@@ -259,9 +259,9 @@ void func_8015C4DC( s32 n, char **argv )
 
     leader = D_8015F634->unk_18->leader;
     actor = (fldActor_t *)argv;
-    switch ( actor->unk_8D ) {
+    switch ( actor->stage ) {
     case 0:
-        if ( !( actor->body.flags & 1 ) || !func_8015C1D0() ) {
+        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_8015C1D0() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
@@ -271,13 +271,13 @@ void func_8015C4DC( s32 n, char **argv )
         if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
             actor->timer = 30;
             actor->unk_9C = 0;
-            actor->unk_8D++;
+            actor->stage++;
             actor->body.fracZ = actor->body.z;
             D_8015F634->unk_60 = 0x08000000;
         }
         break;
     case 1:
-        if ( actor->body.flags & 1 ) {
+        if ( actor->body.flags & BODYF_IN_VIEW ) {
             x = leader->body.x + leader->body.centreX;
             z = leader->body.z + leader->body.centreZ;
             dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
@@ -287,10 +287,10 @@ void func_8015C4DC( s32 n, char **argv )
             }
         }
         if ( --actor->timer == 0 ) {
-            actor->unk_8D++;
+            actor->stage++;
             actor->anim.flags |= 0x1000;
-            actor->anim.resId = actor->def->unk_6 / 100 + 400;
-            actor->anim.entry = actor->def->unk_6 % 100;
+            actor->anim.resId = actor->def->altAnim / 100 + 400;
+            actor->anim.entry = actor->def->altAnim % 100;
             actor->timer = 300;
             D_8015F634->unk_60 |= 0x01040011;
         }
@@ -299,7 +299,7 @@ void func_8015C4DC( s32 n, char **argv )
         if ( actor->timer != 0 ) {
             actor->timer--;
         }
-        if ( actor->body.flags & 1 ) {
+        if ( actor->body.flags & BODYF_IN_VIEW ) {
             x = leader->body.x + leader->body.centreX;
             z = leader->body.z + leader->body.centreZ;
             dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
@@ -313,24 +313,24 @@ void func_8015C4DC( s32 n, char **argv )
             } else if ( actor->timer == 0 ) {
                 actor->anim.resId = 402;
                 actor->anim.entry = 21;
-                actor->unk_8D++;
+                actor->stage++;
                 actor->anim.flags |= 0x1000;
                 D_8015F634->unk_60 |= 0x01040011;
             }
         } else {
-            actor->unk_8D = 0;
+            actor->stage = 0;
             actor->anim.flags |= 0x1000;
-            actor->anim.resId = actor->def->unk_4 / 100 + 400;
-            actor->anim.entry = actor->def->unk_4 % 100;
+            actor->anim.resId = actor->def->anim / 100 + 400;
+            actor->anim.entry = actor->def->anim % 100;
         }
         break;
     case 3:
         entry = &actor->anim.entries[actor->anim.entry];
         if ( actor->anim.hold == 1 && actor->anim.frame + 1 == entry->count ) {
-            actor->unk_8D = 0;
+            actor->stage = 0;
             actor->anim.flags |= 0x1000;
-            actor->anim.resId = actor->def->unk_4 / 100 + 400;
-            actor->anim.entry = actor->def->unk_4 % 100;
+            actor->anim.resId = actor->def->anim / 100 + 400;
+            actor->anim.entry = actor->def->anim % 100;
         }
         break;
     }
@@ -355,9 +355,9 @@ void func_8015CA00( s32 n, fldActor_t *actor )
     s32             dz;
 
     leader = D_8015F634->unk_18->leader;
-    switch ( actor->unk_8D ) {
+    switch ( actor->stage ) {
     case 0:
-        if ( !( actor->body.flags & 1 ) || !func_8015C1D0() ) {
+        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_8015C1D0() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
@@ -366,14 +366,14 @@ void func_8015CA00( s32 n, fldActor_t *actor )
         dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
         if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
             actor->timer = 1;
-            actor->unk_8D++;
+            actor->stage++;
             return;
         }
         break;
     case 1:
         if ( --actor->timer == 0 ) {
             actor->timer = 32;
-            actor->unk_8D++;
+            actor->stage++;
             actor->body.fracX = actor->body.x;
             actor->body.fracZ = actor->body.z;
             return;
@@ -382,15 +382,15 @@ void func_8015CA00( s32 n, fldActor_t *actor )
     case 2:
         if ( --actor->timer == 0 ) {
             actor->state = 8;
-            actor->unk_86 = 0x1000;
-            actor->unk_88 = 0x1000;
+            actor->fallScaleX = 0x1000;
+            actor->fallScaleY = 0x1000;
             actor->timer = 60;
             actor->anim.r = actor->anim.g = actor->anim.b = 0x80;
             actor->unk_84 = 0;
-            actor->body.flags |= 0x90;
+            actor->body.flags |= BODYF_FADE_OUT_BLEND | BODYF_FALLING;
             actor->anim.flags |= 0x1000;
-            actor->anim.resId = actor->def->unk_6 / 100 + 400;
-            actor->anim.entry = actor->def->unk_6 % 100;
+            actor->anim.resId = actor->def->altAnim / 100 + 400;
+            actor->anim.entry = actor->def->altAnim % 100;
             D_8015F634->unk_60 = 0x0104000E;
             return;
         }
@@ -552,10 +552,10 @@ void func_8015CF28( unk800D2D38_t *rec )
     }
     loaded = 0;
     for ( i = 0; i < 18; i++ ) {
-        if ( D_8015F634->unk_48->unk_38->unk_4[i].unk_0.x < 0 ) {
+        if ( D_8015F634->unk_48->images->recs[i].clut.x < 0 ) {
             continue;
         }
-        n = D_8015F634->unk_48->unk_38->unk_4[i].unk_0.w * D_8015F634->unk_48->unk_38->unk_4[i].unk_0.h;
+        n = D_8015F634->unk_48->images->recs[i].clut.w * D_8015F634->unk_48->images->recs[i].clut.h;
         dst = D_8015D850;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         for ( k = 0; k < n; k++ ) {
@@ -601,7 +601,7 @@ void func_8015CF28( unk800D2D38_t *rec )
             }
             *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
         }
-        D_8015F634->LoadImage( &D_8015F634->unk_48->unk_38->unk_4[i].unk_0, (u_long *)D_8015D850 );
+        D_8015F634->LoadImage( &D_8015F634->unk_48->images->recs[i].clut, (u_long *)D_8015D850 );
         D_8015F634->DrawSync( 0 );
         loaded++;
     }
@@ -735,7 +735,7 @@ void func_8015D420( void )
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
-    actor->flags |= 0x40000000;
+    actor->flags |= ACTF_PUSHED;
     actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 

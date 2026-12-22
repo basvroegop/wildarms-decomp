@@ -52,7 +52,7 @@ enum {
     OPTION_ICON,            // "Icon"
     OPTION_WINDOW,          // "Window"
     OPTION_LOAD,            // "Load"
-    OPTION_MAP,             // "Map", without a help line: only with sysFlags 0x22 (debug)
+    OPTION_MAP,             // "Map", without a help line: only with SYSF_DEBUG (debug)
     OPTION_TELEPORT         // no entry: the page the spell "Teleport" opens (4A38C)
 };
 

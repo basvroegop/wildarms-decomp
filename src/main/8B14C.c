@@ -801,7 +801,7 @@ armDef_t *Btl_GetArmDef( s32 id )
 ================
 Game_IsArmUsable
 
-Flag 0x1 (D_800D2C50 bit 30 set) or 0x2 of ARM id's armDefs record (invented name, R7: the ARM
+Flag 0x1 (RUNF_BATTLE set) or 0x2 of ARM id's armDefs record (invented name, R7: the ARM
 counterpart of 8CCB8's Game_IsFastDrawUsable and 33EE8's Game_IsSpellUsable; 6C9EC picks one of
 the three by party slot)
 ================
@@ -810,7 +810,7 @@ s32 Game_IsArmUsable( s32 id )
 {
     u16 flags = Btl_GetArmDef( id )->unk_4_0;
 
-    return ( D_800D2C50 & 0x40000000 ) ? ( flags & 0x1 ) : ( flags & 0x2 );
+    return ( runFlags & RUNF_BATTLE ) ? ( flags & 0x1 ) : ( flags & 0x2 );
 }
 
 /*

@@ -60,7 +60,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
   |---|---|---|
   | 2.7.2 | 5/7 | alleen op de twee proeven die door mijn eigen declaraties nog niet klopten |
   | 2.6.3 | 4/7 | `func_800267E4` |
-  | 2.8.1 | 1/7 | de wrappers en het 8-byte-frame van `func_8002F328` |
+  | 2.8.1 | 1/7 | de wrappers en het 8-byte-frame van `Fld_IsTileAnimRunning` (was `func_8002F328`) |
 
   De aspsx-versie 2.79 werkt, maar is nog niet gediscrimineerd tegen naburige versies.
 - **PsyQ-headers [2026-11-25]:**
@@ -311,7 +311,7 @@ modules en alle workers:
   `fldRunning`, `toolRequest`, `vehicleBoarded`, `dirPadBits`, `sectorDirs`. Kaart en voorgestelde bestanden in
   `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_80030ED8` (geen caller), `func_80032964`
   (leeg), `D_80117A34`/`D_80117A38` (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
-  moeten) en de geluiden van 281D4 die `Fld_DoMapRequests` zet (`D_800D2604` ..).
+  moeten) en de geluiden van 281D4 die `Fld_DoMapRequests` zet (`stepSound` (was `D_800D2604`) ..).
 - **Naamronde 121 (lane 121, 2026-12-22): units 55710, 6491C, 6824C.** Het frame, het tekenen en de camera van het
   gevecht, in 12 + 7 + 12 banners (R33). 55710: de debugmeter van main (`Sys_InitMeter` .. `Sys_DebugKeys`, `meterBar_t`),
   `Fld_DrawModeChars`, de zeven handgeschreven GTE-tekenaars (ORIGINAL-ASM, naar hun primitive: `Btl_DrawBlockGT3`,
@@ -383,7 +383,32 @@ modules en alle workers:
   geen grens verlegd (aanwijzingen: `7D52C | 7EDCC` eerder, `966F8` vanaf 0x800A792C, `9E058 | 9EC7C` op 0x800AF580). Geen
   functie van deze units houdt `func_`. Zonder duidelijke rol: `D_80017D90` (het label "Stereo" op de pagina Controller, een
   restant), `D_800D2718` (een literal van een draft) en de gedeelde records `D_8010DFB8`, `D_80120340`, `D_8012D228`,
-  `D_801322B8`; de knopbits (0x4000, 0x200000, ..) blijven getallen.
+  `frameTimer` (was `D_801322B8`); de knopbits (0x4000, 0x200000, ..) blijven getallen.
+- **Naamronde 125 (lane 125, 2026-12-22): units 281D4, 12B34, 1E30C, 10770, 11D28.** 281D4: de actors van een map, in acht
+  banners (R33): de animatie van de leider (`Fld_PickLeaderAnim` met de tabelparen `standAnims`/`standFlags` ..
+  `vehicle2Anims`/`vehicle2Flags`, `toolAnims`), de definities (`actorDef_t`, `actorKind_t`, `actorSpawn_t`; vlaggen
+  `ACTF_*`), het lichaam dat actors en personages delen (`fldBody_t`, `BODYF_*`), de toestanden (`actorStateFns`, `ACTS_*`,
+  `Fld_Actor*`; vanaf `ACTS_PROGRAM` van het mapprogramma), de actors van een gebied (`mapArea_t`) en wat de commando's
+  `Fld_Scr*` aanroepen; `fldActors`, `moveTarget`, `vehicleDefs`. De spreuken op `fldPlayer_t`: `invisible` (was `unk_F4`)
+  en `curse` (was `unk_F6`) zijn de *toestand* van Invisible (0..3) en Curse (±1 begint, ±2 actief), geen resterende
+  stappen; `spellTime` (was `unk_F0`) is hun gedeelde resterende tijd in frames. 12B34: de bestanden van het veld
+  (`Sys_LoadSyBin`, `Sys_LoadPcBin`, `Sys_LoadChBin`) en het blok van een map in CDSTG.BIN (`Fld_SeekMap`, `Fld_ReadMap`,
+  `Fld_LoadMapImages`, `Fld_RequestReload`; `MAPDATA_SIZE`, `MAPIMAGES_SIZE`, `MAPSOUNDS_SIZE`; `fldMap.images`,
+  `mapImages_t`). 1E30C (gedeeld met opening): de bewegende tegels (`Fld_*TileAnim*`, `tileAnim_t`, `TILEANIM_*`), het
+  patroon van de cursorbalk (`Menu_StepCursorPattern`) en de bewegende kleuren (`Gfx_*ClutAnim*`, `clutAnim_t`,
+  `CLUTF_*`). 10770: `runFlags` met `RUNF_*` (in alle units die hem testen; in opening is hetzelfde woord de stap van
+  `main` en de film), `frameTimer`, `frameStep` en `vsyncMode` (beide nog `volatile`, met hun notitie), de start
+  (`Sys_StartUp`, `Game_Init`, `startState`, `startChoice` met `START_*`, `bootSettings_t`, `attractMode`, `showEnding`), de
+  mapwissel (`Fld_StepMapChange`, `mapChange`, `MAPCHGF_*`), het vliegen (`flightView`, `flightLevel`, `viewZoom`) en de
+  ordening (`bigOts`, `smallOts`, `rootOts`, `otMask`); `SYSF_METER`, `SYSF_CARD_SCREEN`, `SYSF_DEBUG_KEY`, `SYSF_DEBUG`;
+  33EE8's `Fld_ScrEnding` (start OPENING.EXE voor de eindfilm). 11D28: het scherm (`Gfx_InitScreen`, `Gfx_SetClearColour`,
+  `Gfx_UpdateDrawArea`, `Gfx_PutEnvs`; `frameEnvs`, `displayState` van besluit M, `drawAreas`). Boot, opening, ut0 en CDSTG
+  volgen. Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Alleen op gedrag berusten
+  `ACTF_LIFTABLE`, `ACTF_CHEST`, `ACTF_LOOSE`, `ACTF_HANPAN`, `ACTF_PLACE`, `ACTF_ANY_SIDE`, `BODYF_TESTED`,
+  `BODYF_PASSES_LEADER` en `BODYF_SOLID`; van `RUNF_ACTORS_HELD` is in main geen schrijver gevonden. Zonder duidelijke rol:
+  `func_80022980` (zet `D_800D2EFC`, dat niets leest), `D_800D2550`, `D_800D2560`, `D_800D2F0C`, `textSpacing.unk_2` en
+  `fldActor_t.unk_84`/`unk_9C`/`unk_9E` (werkwoorden van de mapprogramma's); de extensies `D_800D2568`/`70`/`78` en
+  33EE8's `func_80044F64`/`78`/`88` met `D_800D2624` (`viewZoom` bij een plaats op de wereldkaart) wachten op een naam.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -513,7 +538,7 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
   dood achterlaat (bijvoorbeeld de gekopieerde instaptest van een `for`-lus). Een frame van 8 bytes zonder
   stacktoegang komt dus uit echte C, vaak uit leestoegang via de juiste struct (`D_80133DD8.unk_8[...]`), en
   nooit uit een dummy-local.
-- **`volatile` op `D_800D300C` (besluit orchestrator, 2026-11-25):** geaccepteerd als origineel. Retail laadt de
+- **`volatile` op `frameStep` (was `D_800D300C`) (besluit orchestrator, 2026-11-25):** geaccepteerd als origineel. Retail laadt de
   global twee keer in één argumentenlijst (`func_80058A98`) zonder store ertussen. GCC 2.7.2 voegt twee gewone
   loads samen, en er is geen alternatieve bron gevonden. Kan de gebruiker terugdraaien naar `MATCH-PENDING`.
 - **Impliciete `int` (K&R):** functies zonder `return` waarvan retail `$v0` bij de exit levend houdt, waren
@@ -590,10 +615,10 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   (bij een andere `sp`-offset: `... uses it at sp+0x40, the same slot among its locals`).
   Gevallen zonder zuster met een echte local op die plek blijven open. De checker verandert niet (een R36-label laat
   een ongebruikte local al door); de reviewer controleert bij de merge dat het label een zuster en offset noemt.
-- **H. `volatile` op `D_800D3024` (besluit van de gebruiker, 2026-11-30): geaccepteerd**, zoals `D_800D300C`. Bewijs:
+- **H. `volatile` op `vsyncMode` (was `D_800D3024`) (besluit van de gebruiker, 2026-11-30): geaccepteerd**, zoals `frameStep` (was `D_800D300C`). Bewijs:
   `Btl_SetVSyncMode` (was `func_8006C638`) leest hem direct na zijn eigen store terug, de lege wachtlus in `func_800784E4` laadt hem elke ronde,
-  en `func_8002298C` zet de store vóór die van `D_800D300C`. Met `volatile` blijven alle C-functies exact; 55710's
-  `Sys_DrawMeter` (was `func_8006656C`) leest hem één keer (`if ( ( mode = D_800D3024 ) != 0 ) div = mode;`), zoals retail.
+  en `Gfx_InitScreen` (was `func_8002298C`) zet de store vóór die van `frameStep` (was `D_800D300C`). Met `volatile` blijven alle C-functies exact; 55710's
+  `Sys_DrawMeter` (was `func_8006656C`) leest hem één keer (`if ( ( mode = vsyncMode ) != 0 ) div = mode;`), zoals retail.
 - **I. `D_8012D790`: twee declaraties in het origineel (besluit van de gebruiker, 2026-12-01).** 13CAC gebruikt de
   global als laagaantallen (`s32[2][2]`); de onbereikbare functies 55710 `func_80067714` en 6491C `func_800770C4` zijn
   alleen exact met `extern s32 *D_8012D790;`. Die twee units definiëren `D_8012D790_AS_POINTER` (verbergt 13CAC.h's
@@ -627,9 +652,9 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   patroon, nooit los in een functie, (2) als per patroon is aangetoond dat een gewone toewijzing en een union andere
   bytes geven, en (3) met `// RULE-EXCEPTION: R4, <bewijs>` bij de macro. Toegepast (2026-12-02): `setTileXY4` en `setVertexXY` (13CAC),
   `clearCdLoc` (123A8), elk met de bytegroottes van toewijzing en union als bewijs.
-- **M. `D_80104F00`..`F08` als één object van 12 bytes (besluit van de gebruiker, 2026-12-07).** `main()` houdt
-  `&D_80104F08` over de framelus in een register, wat GCC 2.7 alleen doet voor een object groter dan small data. De drie
-  aangrenzende globals (displaymasker, vorig masker, buffer) zijn één struct `unk80104F00_t` in `11D28.h`; `main()` is matched.
+- **M. `displayState` (was `D_80104F00`..`F08`) als één object van 12 bytes (besluit van de gebruiker, 2026-12-07).** `main()` houdt
+  `&displayState.buffer` over de framelus in een register, wat GCC 2.7 alleen doet voor een object groter dan small data. De drie
+  aangrenzende globals (displaymasker, vorig masker, buffer) zijn één struct `displayState_t` (was `unk80104F00_t`) in `11D28.h`; `main()` is matched.
 - **N. De records op `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C`: twee declaraties, zoals besluit I (besluit van de gebruiker,
   2026-12-07).** De header houdt de record-struct van 8 bytes (7EDCC leest `unk_6`). Units die het veld op +6 alleen als
   losse `s16` lezen (1EEF4 `func_80036AFC`: `D_800D2E0A`; 712B4 `Btl_PartyAim` (was `func_8008225C`), 74684 `Btl_MonsterStartSkill` (was `func_800871B4`): `D_800D2DFA`;
@@ -691,7 +716,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
   - **C bleek grotendeels overbodig.** GCC 2.7 voegt twee vergelijkingen van velden van hetzelfde object samen tot
     één gemaskeerde woordvergelijking. Gewone veldvergelijkingen matchen dus, en er was geen union nodig. Omgekeerd
-    bewijst zo'n samengevoegde vergelijking dat de velden in één object liggen (bijvoorbeeld `D_8011FB08`).
+    bewijst zo'n samengevoegde vergelijking dat de velden in één object liggen (bijvoorbeeld `moveTarget` (was `D_8011FB08`)).
   - **Nog open uit A:**
     - `Menu_SkillWinOpen` (was `func_8005C130`), `func_80056510`: uitgevoerd onder besluit T (2026-12-12);
     - zeven grote callers van `Btl_ShowMessage` (was `func_8007D660`): nog niet geschreven.
@@ -704,7 +729,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   - **Muisfuncties:** zelf declareren, met de signature uit de code van `MOUSE.OBJ` en `// RULE-EXCEPTION: R6`
     (het object komt uit de 3.0-set en heeft geen SDK-header).
   - **Libsnd-namen uit de linkvolgorde:** houden, met hun markering.
-  - **Open blijven:** `volatile` op `D_800D3024`, de no-op-store in `func_80063B00`, de `u8`-helper in
+  - **Open blijven:** `volatile` op `vsyncMode` (was `D_800D3024`), de no-op-store in `func_80063B00`, de `u8`-helper in
     `Btl_ListAutoFastDraws` (was `func_800989F0`), de gemeenschappelijke staart van 10770, en het leadblok.
 
 ### Opgeschoond en beslist door de orchestrator (2026-11-29, op verzoek van de gebruiker)
@@ -733,7 +758,7 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
 - **G3 (uitgevoerd 2026-11-29: unit 11BCC). De gemeenschappelijke staart van 10770** (main, boot, opening: dezelfde vier functies en hetzelfde laatste
   `.data`-woord): een apart gedeeld bronbestand, volgens het bestaande model (`dir: ../main`, zoals 123A8 en CDSTG's
   103D0). De `.data`-tabel ervoor blijft per programma in 10770/8F70/3B9C. De gate beslist of de grens klopt.
-- **Besluit C voor `func_8003C3A4`: uitgevoerd (2026-11-29).** Gewone membervergelijkingen zijn exact (GCC voegt ze
+- **Besluit C voor `Fld_ActorMoves` (was `func_8003C3A4`): uitgevoerd (2026-11-29).** Gewone membervergelijkingen zijn exact (GCC voegt ze
   samen tot één `lw`), een union was niet nodig.
 
 ### Uitgestelde besluiten
@@ -766,9 +791,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   zijn verwerkt. Niet toegepast: gedeelde helpers voor de groepsindexering in `btl_local.h` (kosten bytes in
   `Btl_CountMonsters` (was `func_8006E36C`), `Btl_SetMonsterObjFlags` (was `func_8006D32C`), `func_8006E3D0`). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `Fld_SetMode` (was `func_80033FA0`) matched). Open: `func_800647A0` zonder prototype bij `Fld_DrawModeChars` (was `func_80066BBC`).
 - **Header-lane ronde 9 (2026-11-29):** de verzoeken uit main-lane 2 zijn verwerkt. `D_800C75EC` bleek een member
-  (`D_800C75E8[i][2]`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Opgelost 2026-12-12 (lane 76): het sub-object
+  (`flightViews[i][2]`, was `D_800C75E8`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Opgelost 2026-12-12 (lane 76): het sub-object
   `UnkGroups_80071C48` op `ctx + 0x50` (0x2598 bytes; `func_8006839C` matched). Open:
-  het commentaar "1EEF4 telt het op met 0x40" bij `D_800D2D9C[2]` in `game_state.h` (verloren bij het opvouwen van
+  het commentaar "1EEF4 telt het op met 0x40" bij `flightView[2]` (was `D_800D2D9C`) in `game_state.h` (verloren bij het opvouwen van
   `D_800D2DA0`, 2026-11-29).
 - **Header-lane ronde 10 (2026-11-29):** de verzoeken uit main-lane 3 zijn verwerkt; `D_800D2B20` is 8CCB8's
   `CVECTOR` (8CCB8's `.sbss` begint nu op 0x800D2B20).
@@ -782,7 +807,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   Retails `div + (x - 8)` komt dus uit `div - 8 + x`. Dat is gewone C, geen fakematch; herbekijk zulke muren zo.
 - **Header-lane ronde 13 (2026-12-01):** de verzoeken uit main-lane 7 en CDSTG deel 9 zijn verwerkt (`Btl_PosAround` (was `func_80081F84`)
   K&R onder besluit A, `unkActorAnim_t.unk_26` als `SVECTOR`, `unk8010DFB8_t.unk_BC`/`unk_C0`, tabelrecords met bitfields).
-  `D_800D2EE8` blijft signed (main's `func_80044F88` bewijst het); de unsigned view hoort bij cdstg's interfaceveld `unk_64`.
+  `viewZoom` (was `D_800D2EE8`) blijft signed (main's `func_80044F88` bewijst het); de unsigned view hoort bij cdstg's interfaceveld `unk_64`.
   De `<rand.h>`- en prototypegaten in cdef06, cdgd18, cdgd01 en cdgd06 zijn gedicht (overlays deel 10).
 - **Header-lane ronde 14 (2026-12-01):** de verzoeken uit main-lane 8 en overlays deel 11 zijn verwerkt (dash- en
   lift-sub-structs, `VSYNC_EVERY( mask )` in `10770.h` (verzonnen naam), `Btl_StartEntryAnim( …, s32, s32 )` (was `func_800A17F0`)). Open: de draft van
@@ -799,8 +824,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `Fld_EffectScatter` (was `func_8003EC40`) (en de nieuwe `Fld_EffectShard` (was `func_8003F5D8`), `Fld_EffectOrbit` (was `func_80040420`)); 281D4's `func_8003BC4C` heeft dezelfde vorm.
 - **Header-lane ronde 16 (2026-12-02):** de verzoeken uit main-lane 13 zijn verwerkt: de secties van een actoranimatie
   in `game_state.h` (`unkActorAnimRec_t.unk_2` als `u16`, `unk_8`/`unk_C` als `unkActorAnimPart_t *`/`unkActorAnimCell_t *`),
-  `D_800D2604`/`D_800D2614` in `281D4.h`, en `unk801322B8_t.unk_0`/`unk_8` als `u32` (de lezers schuiven en delen
-  unsigned; `unk_8` volgt omdat `func_8002298C` beide in één geketende toewijzing wist). 281D4 `func_80038DF4` matcht.
+  `stepSound` (was `D_800D2604`)/`footprintStepSound` (was `D_800D2614`) in `281D4.h`, en `unk801322B8_t.unk_0`/`unk_8` (nu `frameTimer_t.vsyncs`/`frameVsyncs`) als `u32` (de lezers schuiven en delen
+  unsigned; `unk_8` volgt omdat `Gfx_InitScreen` (was `func_8002298C`) beide in één geketende toewijzing wist). 281D4 `func_80038DF4` matcht.
 - **Bekende spelling (header-lane ronde 16): een `?:`-index.** `&p[c ? i + d : i]` laat fold de som over beide armen
   verdelen: de basis wordt vóór de test geladen, retail telt basis + index op (basis eerst), en cse volgt de join van
   de armen niet, zodat een pointer-local erna in een register blijft (`func_80038DF4`; ook de wraps in 13CAC
@@ -827,7 +852,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
   `Btl_StateLoadMonsters` (was `func_80073934`) matched. R4 vangt nu ook `((T *)&x)[i]`.
 - **Header-lane ronde 17 (2026-12-07):** de verzoeken uit ut0 (lanes 26, 27, 29, 32) zijn verwerkt: `D_80019978[3]` staat
-  in `game_tables.h`, `D_800D2C5E` in `10770.h` (rest_sbss-common; 10770 leest hem absoluut), `D_800DFF28[2]` in `8CCB8.h`
+  in `game_tables.h`, `startChoice` (was `D_800D2C5E`) in `10770.h` (rest_sbss-common; 10770 leest hem absoluut), `D_800DFF28[2]` in `8CCB8.h`
   (rest_bss, direct na 41554's glyphschaduw `D_800DFE98`, die `D_800D2F82 * 9` = 0x90 bytes is; main heeft geen gebruiker).
   `D_801BFA0C`/`D_801BFA0E` zijn `D_801BFA08[2]`/`[3]` (één object, `s16[4]`; de US-bytes zijn gelijk, een struct blijft
   een `guess:`). De opmerkingen met unitnamen in de subsysteemheaders volgen de split van 48D0C en 827E4.
@@ -848,7 +873,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   andere variabele van register als de ene stap `move` gebruikt en de andere `entry->unk_4`. `move = &entry->unk_4;` in
   elke stap en overal via `move` geeft `move` genoeg referenties (cdef03 `func_80181EE4`, cdef10 `func_8017D1D8`; US en EU
   exact). Andere handlers die beide mengen, zijn kandidaten.
-- **Opgelost (lane 45):** `D_80104F00` staat in `symbols.main.txt` (zonder grootte; main's asm blijft gelijk), ut0
+- **Opgelost (lane 45):** `displayState` (was `D_80104F00`) staat in `symbols.main.txt` (zonder grootte; main's asm blijft gelijk), ut0
   `func_801B9E5C` matched. `tools/permute` geeft ongeprototypeerde callees `int f();` in de base (besluit A).
 - **Open (lane 45):** cdef07 `func_8017F510` is alleen exact met een tweede, dode `move = &entry->unk_4` in de `for`-kop
   (bevestigt GCC's `loop.c`: `move` moet twee keer gezet worden); EU wordt er slechter van, dus niet overgenomen.
@@ -890,7 +915,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Boot (lane 66, orchestrator 2026-12-12):** `D_800326A8`/`D_800326B0` (de tekengebieden van logo en titel, beide naar
   `SetDrawArea`) zijn één `RECT D_800326A8[2]` in `include/boot/8F70.h`, net als besluit M: boot's `main` houdt het adres
   van `[1]` in een register, wat GCC 2.7 alleen bij een groter object doet. Terug te draaien. Opening's `main`: de
-  worker meldde dat `D_800D2C50` als `u32` main heel laat; dat klopt niet (main's gate faalt), dus open.
+  worker meldde dat `runFlags` (was `D_800D2C50`) als `u32` main heel laat; dat klopt niet (main's gate faalt), dus open.
 - **Bekende spellingen (lane 68, CDSTG):** één pointer-local twee keer zetten (`layer = ...[1]; ...; layer = ...[0];`)
   ordent de loads vóór de tweede toewijzing en hergebruikt het register (cdstg035 `func_8015B7CC`). Eerst de basis, dan
   `+= index` (cdstg005 `func_8015D310`). Een pointer in de `for`-init zetten verkort zijn live range en kan een bijna-gelijke
@@ -907,7 +932,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   testblok vóór de branch, dan las de bron het vóór de test in een local, ook als maar één arm hem gebruikt (`Btl_ResetPartyPose` (was `func_8006D880`)).
 - **Bekende spellingen (lane 95):** laat retail een net opgehoogde global bij de exit in `$v0`, dan geeft de functie hem terug
   (`return ++D_800D2E58;`, 1E30C `func_8002EF54`; `void` geeft hem een later register). Kopieert retail een lopende pointer pas na
-  de gehoiste lusopzet uit `$v0`, schrijf dan `base + n * size` in plaats van `p += size` (12B34 `func_800247AC`). Een `s16`-member
+  de gehoiste lusopzet uit `$v0`, schrijf dan `base + n * size` in plaats van `p += size` (12B34 `Fld_LoadMapImages` (was `func_800247AC`)). Een `s16`-member
   met `lhu` plus `sll/sra`: de eerste gebruiker is een smalle `s16`-berekening, zet die vóór het `int`-gebruik (11D28). Een
   tekentest op een `s16`: `x & 0x80000000` geeft `srl 15; beq` onder 2.7.2 en `sll 16; bgez` onder cdk; `x < 0` geeft overal
   `sll 16; bgez`.
@@ -915,7 +940,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   getekende blijft voor tekentests): `if ( d >= 0 ) a = d; else a = -d;`. De ternary, `ABS()`, `abs()` en `if ( d < 0 )` worden
   `a = d; ...; a = -a;` en cse wisselt dan de twee variabelen (2D704 `Fld_BlockStep` (was `func_80044360`), US en EU exact). Een constante per tak
   met één store in `$v0`: een if/else met een store per arm; een ternary houdt de waarde over de test levend (10770
-  `func_8002198C`).
+  `Fld_StepMapChange` (was `func_8002198C`)).
 - **Bekende spellingen (lane 97):** test retail `== k`, dan `< k+1`, dan de volgende waarde, dan had de switch nog een case
   buiten k (een no-op-case met `break`); zijn test verdwijnt maar vormt de boom (1EEF4 `Fld_StepCurse` (was `func_80035150`), de actieve toestanden
   ±2). `x = ( x != 0 ? --x : 23 ) % 24` houdt beide stores (fold duwt `% c` in de armen); `x--; x %= 24;` verliest de eerste
@@ -930,7 +955,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spellingen (lane 99):** maskeert de callee een argument zelf (`andi 0xFF`, `sll/sra 16`) en geven de callers
   `x & 0xFF` mee, dan is de parameter `u8` (`s16`) (51BE4 `func_80062A50`). `lbu`, `sll 24`, `bltz`, `sra` komt uit
   `s16 v = (s8)rec->veld;`. Zet retail iets vóór het adres uit een indexparameter, schrijf de parameter als `first` en loop met
-  `for ( i = first; ...)` (281D4 `func_8003A130`). Absolute `lui`-toegang tot twee members, gelezen en geschreven: `p = &D_x;
+  `for ( i = first; ...)` (281D4 `Fld_FindBreakable` (was `func_8003A130`)). Absolute `lui`-toegang tot twee members, gelezen en geschreven: `p = &D_x;
   p->a += ...;` (546B4 `Fld_StepEncounters` (was `func_800659B0`); EU houdt de basis in een register). Herlaadt EU een net opgeslagen waarde, dan
   switcht de bron op het veld zelf (41554 `func_80054950`). In een cijferlus de store vóór `n /= base` (53710 `func_80064330`).
   Open: 6491C `Btl_MarkGroundFaces` (was `func_80076DF0`) (twee recordpointers met stap 0x4C; US 24, EU 23 woorden).
@@ -992,7 +1017,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `// volatile: ... (psyq/addons/cd/MOVIE/TUTO0.C:439)`. De checker laat een `volatile` local alleen door met
   een `volatile:`-notitie die een `<bestand>.c:<regel>` of `<bestand>.h:<regel>` noemt. Eerste geval: opening
   `func_801458D4` (`strSync` uit de moviesample). Niet bedoeld voor `volatile` die alleen uit de bytes is
-  afgeleid (`D_800D300C`, `D_800D3024`): die volgen hun eigen besluit.
+  afgeleid (`frameStep` (was `D_800D300C`), `vsyncMode` (was `D_800D3024`)): die volgen hun eigen besluit.
 - **Verder versoepeld:** alleen besluit I (R2 voor `D_8012D790` in twee units, met notitie). R2 blijft verder streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
   is geen overgebleven bron die laat zien dat Media.Vision dat deed, en door de gp-relatieve adressering kost
   een verkeerde `extern` hier echt bytes.

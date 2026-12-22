@@ -30,7 +30,7 @@ void Menu_DrawController( u_long *ot, s32 buf )
     s32     j;
 
     Menu_SetDrawTarget( ot, &screenPanel );
-    textSpacing.unk_0 = -7;
+    textSpacing.advance = -7;
     Menu_Printf( 8, 8, textColour, 0, controllerTexts[CTRLTEXT_TITLE] );
     for ( i = 0; i < CTRLROW_RESET; i++ ) {
         Menu_Printf( 16, i * 13 + 32, textColour, 0, controllerTexts[CTRLTEXT_ACTIONS + i] );
@@ -263,13 +263,13 @@ void Menu_DrawMagicMap( u_long *ot, s32 buf )
         dy = 0;
     }
     tile = &mapDots[MAPDOT_LEADER];
-    SetSemiTrans( tile, ( D_801322B8.unk_0 >> 5 ) & 1 );
+    SetSemiTrans( tile, ( frameTimer.vsyncs >> 5 ) & 1 );
     tile->x0 = screenPanel.rect.x + gameState.leader->body.x / scale + gameSettings.screenX + dx;
     tile->y0 = screenPanel.rect.y + gameState.leader->body.z / scale + gameSettings.screenY + dy;
     AddPrim( ot, tile );
     tile = mapDots;
     for ( i = 0; i < TELEPORT_PLACES; i++ ) {
-        if ( ( Game_TestFlag( FLAG_TELEPORT + i ) || ( sysFlags & 0x22 ) )
+        if ( ( Game_TestFlag( FLAG_TELEPORT + i ) || ( sysFlags & SYSF_DEBUG ) )
              && teleportPlaces[i].world == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
             tile->x0 = screenPanel.rect.x + teleportPlaces[i].x / scale
                        + gameSettings.screenX + dx;

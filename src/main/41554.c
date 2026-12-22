@@ -52,7 +52,7 @@ primitives.
 void Menu_InitTextBox( void )
 {
     D_800D2644 = 0;
-    D_800D2C50 &= ~1;
+    runFlags &= ~RUNF_TEXTBOX;
     Menu_AddPanel( &textBox.panel, 0, &D_800C85A4[0], PANELF_CLIP );
     Menu_AddPanel( &textBox.unk_20, 0, &D_800C85A4[3], 0 );
     Menu_SetupTextBox( &textBox, D_800DFD00, textColour | 0x300, 3 );
@@ -114,7 +114,7 @@ void Menu_ResetGlyphs( menuTextBox_t *box, s32 first, s32 last )
             prim->sprt.h = glyphH;
             SetDrawMode( mode, 0, 0,
                          GetTPage( 0, 1, glyphVramX + i * glyphStepX, glyphVramY + i * glyphStepY ),
-                         &D_800D2548 );
+                         &noTexWindow );
         }
     }
     memset( D_800DFF58, 0, glyphH * 8 );
@@ -197,7 +197,7 @@ Opens the text box on str, with as many lines as rect is high (16 pixels each).
 */
 void Menu_OpenTextBox( menuTextBox_t *box, char *str, RECT *rect, s32 color )
 {
-    D_800D2C50 |= 1;
+    runFlags |= RUNF_TEXTBOX;
     Menu_StartText( box, str, color, ( rect->h - 16 ) / 16 );
     box->open = 1;
     box->unk_9E = 0;
@@ -224,7 +224,7 @@ void Menu_CloseTextBox( menuTextBox_t *box )
     box->lines[0].text = NULL;
     box->open = 0;
     box->unk_AC = 0;
-    D_800D2C50 &= ~1;
+    runFlags &= ~RUNF_TEXTBOX;
 }
 
 /*
@@ -304,12 +304,12 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         break;
     case 13:
         if ( box->unk_AA != 0 ) {
-            box->unk_AA += D_800D2F98 / 8 * D_800D300C;
+            box->unk_AA += D_800D2F98 / 8 * frameStep;
             if ( box->unk_AA > D_800D2F98 ) {
                 box->unk_AA = D_800D2F98;
             }
         } else if ( box->unk_A4 + 1 - box->unk_B8 - box->unk_A6 >= box->lineCount ) {
-            box->unk_AA = D_800D2F98 / 8 * D_800D300C;
+            box->unk_AA = D_800D2F98 / 8 * frameStep;
         }
         if ( !( box->unk_AA & ( D_800D2F98 - 1 ) ) ) {
             box->unk_A4++;
@@ -328,12 +328,12 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         break;
     case 15:
         if ( box->unk_AA != 0 ) {
-            box->unk_AA += D_800D2F98 / 8 * D_800D300C;
+            box->unk_AA += D_800D2F98 / 8 * frameStep;
             if ( box->unk_AA > D_800D2F98 ) {
                 box->unk_AA = D_800D2F98;
             }
         } else {
-            box->unk_AA = D_800D2F98 / 8 * D_800D300C;
+            box->unk_AA = D_800D2F98 / 8 * frameStep;
         }
         if ( !( box->unk_AA & ( D_800D2F98 - 1 ) ) ) {
             // RULE-EXCEPTION: R30, retail computes the top line in the loop index (a local of
@@ -387,7 +387,7 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         break;
     case 22:
         if ( D_800D2E44 != 0 ) {
-            D_800D2E44 -= D_800D300C;
+            D_800D2E44 -= frameStep;
             if ( D_800D2E44 <= 0 ) {
                 line->pos += 3;
                 box->unk_B4 = 0;
@@ -544,7 +544,7 @@ void Menu_TypeText( void )
     s32 len;
     u16 code;
 
-    if ( !( D_800D2C50 & 1 ) ) {
+    if ( !( runFlags & RUNF_TEXTBOX ) ) {
         return;
     }
     for ( i = 0; i < D_800D2644; i++ ) {
@@ -574,7 +574,7 @@ void Menu_TypeText( void )
                 continue;
             }
             if ( Menu_ReadChar( (u8 *)TEXT_POS( line ), &len, &code ) ) {
-                D_800D2E38.count += D_800D300C;
+                D_800D2E38.count += frameStep;
                 if ( D_800D2E38.rate < D_800D2E38.count ) {
                     D_800D2E38.count = 0;
                     if ( Menu_LoadGlyph( box, line, code, col, len ) ) {
@@ -624,9 +624,10 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
 
     width = -1;
     row = -1;
-    if ( !( D_800D2C50 & 0x60000006 ) && fldMap.timerStep != 0
-         && ( D_800D2C38 | D_800D2C7C ) == 0 ) {
-        textSpacing.unk_0 = 8;
+    if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) )
+         && fldMap.timerStep != 0
+         && ( mapChange | startState ) == 0 ) {
+        textSpacing.advance = 8;
         hours = fldMap.timer / 3600;
         minutes = fldMap.timer / 60 % 60;
         Menu_SetDrawTarget( ot, &D_80117A18 );
@@ -639,7 +640,7 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
         Menu_SetTPage( 0x3C0, 0x100 );
         Menu_DrawPanel( &D_80117A18, ot, buf, 1 );
     }
-    if ( !( D_800D2C50 & 1 ) ) {
+    if ( !( runFlags & RUNF_TEXTBOX ) ) {
         return;
     }
     for ( i = 0; i < D_800D2644; i++ ) {
@@ -714,7 +715,7 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
             if ( textBox.unk_B4 != 0 ) {
                 Menu_SetDrawTarget( ot - 1, panel );
                 if ( textBox.unk_B4 == 1 ) {
-                    textBox.unk_B6 += D_800D300C;
+                    textBox.unk_B6 += frameStep;
                     if ( !( textBox.unk_B6 & 0x10 ) ) {
                         top = ( box->panel.flags & PANELF_NO_BODY ) ? ( row + 1 ) * 16 + 10
                                                                     : panel->rect.h - 8;
@@ -722,11 +723,12 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
                     }
                     Menu_SetTPage( 0x340, 0x100 );
                 } else {
-                    if ( box->unk_9E == 0 && !( D_800D2C50 & 0x20000000 ) ) {
+                    if ( box->unk_9E == 0 && !( runFlags & RUNF_SCREEN ) ) {
                         Menu_DrawSprt( ( box->panel.flags & PANELF_NO_BODY ) ? ABS( textBox.unk_AC ) + 10 + width
                                                                 : panel->rect.w - 18,
                                        ( box->panel.flags & PANELF_NO_BODY ) ? row * 16 + 10 : panel->rect.h - 20,
-                                       10, 12, ( ( textBox.unk_B6 += D_800D300C ) >> 3 & 7 ) * 10 + 0xB0,
+                                       10, 12,
+                                       ( ( textBox.unk_B6 += frameStep ) >> 3 & 7 ) * 10 + 0xB0,
                                        0x2C, 0x3D0, 0x109 );
                     }
                     Menu_SetTPage( 0x380, 0x100 );
@@ -750,7 +752,7 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
         Menu_DrawPanel( &textBox.unk_20, ot, buf, 1 );
         if ( D_8010E154 != 0 && D_80117A18.state < PANEL_CLOSED ) {
             Menu_SetDrawTarget( ot, &D_80117A18 );
-            textSpacing.unk_0 = 8;
+            textSpacing.advance = 8;
             Menu_Printf( 16, 10, textColour, 0, "%7ld", gameState.gella );
             Menu_SetTPage( 0x3C0, 0x100 );
             Menu_DrawSprt( 0x4C, 13, 24, 8, 0x90, 0x20, 0x3C0, 0x107 );
@@ -816,7 +818,7 @@ s32 Menu_DrawText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     Menu_SetGlyphLayout( flags );
     // the arms differ in type (u8 * and char *): retail builds the pointer in one register,
     // which GCC does only for such a mixed conditional
-    Gfx_QueueVram( flags << 4 | VRAMQ_TEXT, x, y, max, stop, str ? str : D_800D2564 );
+    Gfx_QueueVram( flags << 4 | VRAMQ_TEXT, x, y, max, stop, str ? str : emptyText );
     for ( i = 0; i < max; i++ ) {
         printable = Menu_ReadChar( str, &len, &code );
         if ( *str ) {
@@ -994,8 +996,8 @@ u_long *Menu_RenderGlyph( u16 c, u_long *buf, s16 color )
 
     dx = (u16)color >> 8 & 1;
     dy = (u16)color >> 9 & 1;
-    fg = D_800C75AC[color & 0xF] & 0xF;
-    sh = ( D_800C75AC[color & 0xF] & 0xF0 ) >> 4;
+    fg = textPalette[color & 0xF] & 0xF;
+    sh = ( textPalette[color & 0xF] & 0xF0 ) >> 4;
     last = ( color & 0x80 ) ? 15 : 11;
     glyph = Menu_GetGlyph( c );
     shade = (u8 *)D_800DFE98;
@@ -1354,7 +1356,7 @@ void Menu_OpenPanel( menuPanel_t *panel, RECT *rect, s32 flags )
         panel->state = ( ( panel->flags & PANELF_HIDDEN ) == PANELF_HIDDEN ) ? PANEL_OPEN
                                                                              : PANEL_OPENING;
     }
-    if ( D_800D2C50 & 4 ) {
+    if ( runFlags & RUNF_MENU ) {
         panel->state = PANEL_OPEN;
     }
 }
@@ -1410,7 +1412,7 @@ PANEL_FADE_IN: fades the panel in.
 */
 void Menu_PanelFadeIn( menuPanel_t *panel )
 {
-    panel->bright = ( panel->bright + D_800D300C * 16 <= 0x80 ) ? panel->bright + D_800D300C * 16
+    panel->bright = ( panel->bright + frameStep * 16 <= 0x80 ) ? panel->bright + frameStep * 16
                                                               : 0x80;
     if ( panel->bright >= 0x80 ) {
         panel->bright = 0x80;
@@ -1457,9 +1459,9 @@ PANEL_FADE_OUT: fades the panel out.
 */
 void Menu_PanelFadeOut( menuPanel_t *panel )
 {
-    // R36: D_800D300C is unsigned, so the clamp at 0 compares unsigned and is always true (> 0
+    // R36: frameStep is unsigned, so the clamp at 0 compares unsigned and is always true (> 0
     // does not match); retail keeps only the test's volatile load. The test below clamps
-    panel->bright = ( panel->bright - D_800D300C * 16 >= 0 ) ? panel->bright - D_800D300C * 16 : 0;
+    panel->bright = ( panel->bright - frameStep * 16 >= 0 ) ? panel->bright - frameStep * 16 : 0;
     if ( panel->bright <= 0 ) {
         panel->bright = 0;
         panel->state++;
@@ -1771,7 +1773,7 @@ void Menu_StepSprites( void )
     s32 j;
     s32 id;
 
-    if ( D_800D2C50 & 0x20000000 ) {
+    if ( runFlags & RUNF_SCREEN ) {
         return;
     }
     for ( i = 0; i < spriteCount; i++ ) {
@@ -1804,16 +1806,16 @@ void Menu_StepSprites( void )
             continue;
         }
         if ( sprite->flags & SPRF_FADE ) {
-            STEP_DOWN( sprite->bright[0], sprite->bright[1], D_800D300C * 8 );
-            STEP_UP( sprite->bright[0], sprite->bright[1], D_800D300C * 8 );
+            STEP_DOWN( sprite->bright[0], sprite->bright[1], frameStep * 8 );
+            STEP_UP( sprite->bright[0], sprite->bright[1], frameStep * 8 );
         }
         if ( sprite->flags & SPRF_GROW_W ) {
-            STEP_DOWN( sprite->w, 16, D_800D300C );
-            STEP_UP( sprite->w, 16, D_800D300C );
+            STEP_DOWN( sprite->w, 16, frameStep );
+            STEP_UP( sprite->w, 16, frameStep );
         }
         if ( sprite->flags & SPRF_GROW_H ) {
-            STEP_DOWN( sprite->h, 16, D_800D300C );
-            STEP_UP( sprite->h, 16, D_800D300C );
+            STEP_DOWN( sprite->h, 16, frameStep );
+            STEP_UP( sprite->h, 16, frameStep );
         }
     }
 }
@@ -1855,7 +1857,7 @@ void Menu_DrawSprites( u_long *ot, s32 buf )
     s32 dv;
     s32 layer;
 
-    if ( D_800D2C50 & 0x200 ) {
+    if ( runFlags & RUNF_NO_WINDOWS ) {
         return;
     }
     for ( i = 0; i < spriteCount; i++ ) {
@@ -1902,7 +1904,7 @@ void Menu_DrawSprites( u_long *ot, s32 buf )
         AddPrim( ot, poly );
     }
     mode = &D_80134BC0[buf];
-    SetTexWindow( mode, &D_800D2548 );
+    SetTexWindow( mode, &noTexWindow );
     AddPrim( ot, mode );
     for ( i = 0; i < spriteCount; i++ ) {
         sprite = spriteList[D_8012F340[i]];
@@ -2061,10 +2063,10 @@ void Menu_SortWindows( void )
     s32 j;
     s32 id;
 
-    if ( D_800D2C50 & 0x20000000 ) {
+    if ( runFlags & RUNF_SCREEN ) {
         return;
     }
-    if ( D_800D2C50 & 4 ) {
+    if ( runFlags & RUNF_MENU ) {
         front = 0;
         for ( i = 0; i < windowCount; i++ ) {
             if ( windowList[windowOrder[i]]->flags & WINF_FOCUS ) {
@@ -2107,14 +2109,14 @@ void Menu_DrawWindows( u_long *ot, s32 arg1 )
     menuWindow_t *win;
     s32 i;
 
-    if ( D_800D2C50 & 0x200 ) {
+    if ( runFlags & RUNF_NO_WINDOWS ) {
         return;
     }
-    if ( D_800D2C50 & 4 ) {
+    if ( runFlags & RUNF_MENU ) {
         if ( menuHelp->shown > 0 ) {
             Menu_DrawHelp( ot, arg1 );
         }
-        D_800D2F04 = SetSp( 0x1F8003C0 );
+        savedSp = SetSp( 0x1F8003C0 );
         for ( i = 0; i < windowCount; i++ ) {
             win = windowList[windowOrder[i]];
             if ( win->flags & WINF_SHOWN ) {
@@ -2132,7 +2134,7 @@ void Menu_DrawWindows( u_long *ot, s32 arg1 )
                 win->dispatch( WINMSG_DRAW_PANELS, win, ot, arg1 );
             }
         }
-        SetSp( D_800D2F04 );
+        SetSp( savedSp );
     }
 }
 
@@ -2221,7 +2223,7 @@ void Menu_InitPrimPools( void )
         }
         mode = D_800DBD18[i];
         for ( j = 0; j < 30; j++ ) {
-            SetDrawMode( mode, 0, 0, 0, &D_800D2548 );
+            SetDrawMode( mode, 0, 0, 0, &noTexWindow );
             mode++;
         }
         frame = D_800DBFE8[i];
@@ -2254,7 +2256,7 @@ void Menu_InitPrimPools( void )
             SetShadeTex( &frame->box, 0 );
             SetSemiTrans( &frame->box, 1 );
             frame->box.r0 = frame->box.g0 = frame->box.b0 = 0x2F;
-            SetDrawMode( &frame->boxMode, 0, 0, GetTPage( 0, 1, 832, 496 ), &D_800D2548 );
+            SetDrawMode( &frame->boxMode, 0, 0, GetTPage( 0, 1, 832, 496 ), &noTexWindow );
         }
         sprt = D_800DC4C8[i];
         for ( j = 0; j < 2; j++ ) {
@@ -2265,7 +2267,7 @@ void Menu_InitPrimPools( void )
         }
         mode = D_800DC518[i];
         for ( j = 0; j < 2; j++ ) {
-            SetDrawMode( mode, 0, 0, 0, &D_800D2548 );
+            SetDrawMode( mode, 0, 0, 0, &noTexWindow );
             mode++;
         }
     }
@@ -2286,12 +2288,12 @@ void Menu_BeginFrame( void )
     D_800D2670 = 0;
     D_800D2674 = 0;
     D_800D2678 = 0;
-    D_800D2DB4 = D_800D5F30[D_80104F00.unk_8];
-    D_800D2DA4 = D_800DAD50[D_80104F00.unk_8];
-    D_800D2D84 = D_800DBD18[D_80104F00.unk_8];
-    D_800D2DAC = D_800DBFE8[D_80104F00.unk_8];
-    D_800D2DBC = D_800DC4C8[D_80104F00.unk_8];
-    D_800D2DC8 = D_800DC518[D_80104F00.unk_8];
+    D_800D2DB4 = D_800D5F30[displayState.buffer];
+    D_800D2DA4 = D_800DAD50[displayState.buffer];
+    D_800D2D84 = D_800DBD18[displayState.buffer];
+    D_800D2DAC = D_800DBFE8[displayState.buffer];
+    D_800D2DBC = D_800DC4C8[displayState.buffer];
+    D_800D2DC8 = D_800DC518[displayState.buffer];
 }
 
 /*
@@ -2387,7 +2389,7 @@ void Menu_DrawSprtFade( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32
     if ( drawPanel->bright == 0x80 ) {
         Menu_DrawSprt( x, y, w, h, u, v, clutX, clutY );
     } else {
-        Menu_SetSprt( x, y, w, h, u, v, clutX, clutY, D_800DBCF0[D_80104F00.unk_8] );
+        Menu_SetSprt( x, y, w, h, u, v, clutX, clutY, D_800DBCF0[displayState.buffer] );
     }
 }
 
@@ -2403,7 +2405,7 @@ void Menu_SetTPage( s32 x, s32 y )
     DR_MODE *mode;
 
     mode = D_800D2D84;
-    SetDrawMode( mode, 0, 0, GetTPage( 0, 1, x, y ), &D_800D2548 );
+    SetDrawMode( mode, 0, 0, GetTPage( 0, 1, x, y ), &noTexWindow );
     AddPrim( drawOt, mode );
     mode++;
     D_800D266C += mode - D_800D2D84;
@@ -2485,7 +2487,7 @@ void Menu_DrawCursor( s32 x, s32 y, s32 w, s32 h, s32 flags )
 INCLUDE_ASM("asm/main/nonmatchings/41554", Menu_Printf);
 #ifdef NON_MATCHING
 // not exact (draft, 20 words, all from two linked 2.7.2 artefacts): retail's frame is 8 bytes
-// larger (unread; make why: artefact, cdk frames agree) and it copies textSpacing.unk_0 into a
+// larger (unread; make why: artefact, cdk frames agree) and it copies textSpacing.advance into a
 // pseudo of its own ($a1, in the bgez delay slot) that both arms take step from. Lane 101: c as
 // s32 (retail's signed % 32 and / 32, range tests without masking) and the colour assignment
 // first in the body closed the rest (110 -> 20 words). Tried for the copy/slot: step = width
@@ -2511,14 +2513,14 @@ void Menu_Printf( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     s16 y0;
     u16 clut;
 
-    clut = getClut( 960, D_800C75C8[colour] + 256 );
+    clut = getClut( 960, fontClutRows[colour] + 256 );
     p = (u8 *)D_8012D2B0;
     va_start( args, fmt );
     Sys_VSprintf( (char *)p, fmt, args );
     sprt = D_800D2DB4;
     x0 = gameSettings.screenX + ( drawPanel->rect.x + x );
     y0 = gameSettings.screenY + ( drawPanel->rect.y + y );
-    step = textSpacing.unk_0;
+    step = textSpacing.advance;
     if ( step < 0 ) {
         step = -step;
         while ( *p ) {
@@ -2652,7 +2654,7 @@ void Menu_SetSemiTPage( s32 x, s32 y )
 
     mode = D_800D2DC8;
     ot = drawOt;
-    SetDrawMode( mode, 0, 0, GetTPage( 0, 1, x, y ), &D_800D2548 );
+    SetDrawMode( mode, 0, 0, GetTPage( 0, 1, x, y ), &noTexWindow );
     AddPrim( ot, mode );
     mode++;
     D_800D2678 += mode - D_800D2DC8;

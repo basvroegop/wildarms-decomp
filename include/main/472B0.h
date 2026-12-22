@@ -74,11 +74,8 @@ extern menuHelp_t           mainMenuHelp;
 extern menuHelp_t           *menuHelp;
 
 // tested or set by Menu_RunMainMenu (owners open)
-extern s16 D_800D2C38;
-extern u8  D_800D2C7C;
 extern u8  toolRequest;                 // also defined by 1EEF4 (.sbss common)
 extern s16 windowsOn;
-extern u8  D_800D2DD0;
 extern s32 D_800D2F0C;
 
 //

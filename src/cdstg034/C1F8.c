@@ -44,7 +44,7 @@ void func_8015B258( void )
     s32 kind;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        kind = D_8015F634->unk_2C[i].def->unk_A;
+        kind = D_8015F634->unk_2C[i].def->kind;
         if ( kind == 0x44 || kind == 0x4F || kind == 0x5E ) {
             D_8015F634->unk_2C[i].held = 0;
         }

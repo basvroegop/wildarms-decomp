@@ -65,7 +65,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
     pickingTarget = 1;
     id = partyList.ids[menuState->slot];
     ctx = btlCtx;
-    D_800D2C50 |= 0x02000000;
+    runFlags |= RUNF_TARGET_KEYS;
     result = 0;
     switch ( win->mode ) {
     case 900:
@@ -73,7 +73,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
         switch ( Menu_MoveCursor( win, partySize, 3, 1, 0 ) ) {
         case CURSOR_PICK:
             pickingTarget = 0;
-            D_800D2C50 &= ~0x02000000;
+            runFlags &= ~RUNF_TARGET_KEYS;
             switch ( win->menu ) {
             case MENU_SKILL:
                 result = WINR_OPEN | MENU_SKILL;
@@ -98,7 +98,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
         case CURSOR_CANCEL:
             pickingTarget = 0;
             win->mode = 0;
-            D_800D2C50 &= ~0x02000000;
+            runFlags &= ~RUNF_TARGET_KEYS;
             result = WINR_BACK;
             break;
         case CURSOR_SCROLL:
@@ -114,7 +114,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
         case CURSOR_PICK:
             pickingTarget = 0;
             win->mode = 903;
-            D_800D2C50 &= ~0x02000000;
+            runFlags &= ~RUNF_TARGET_KEYS;
             result = WINR_ACTION | WINR_EXIT;
             switch ( win->menu ) {
             case MENU_FORCE:
@@ -139,7 +139,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
         case CURSOR_CANCEL:
             result = WINR_BACK;
             pickingTarget = 0;
-            D_800D2C50 &= ~0x02000000;
+            runFlags &= ~RUNF_TARGET_KEYS;
             menuState->target = -1;
             win->mode = 0;
             if ( win->menu == MENU_FORCE && ( win->flags & 0x1000 ) ) {
@@ -194,10 +194,10 @@ s32 Btl_PartyWinDraw( menuWindow_t *win, u_long *ot )
     Menu_SetTPage( 0x380, 0x100 );
     for ( i = 0; i < partySize; i++ ) {
         id = partyList.ids[i];
-        textSpacing.unk_0 = -8;
+        textSpacing.advance = -8;
         ch = &gameState.chars[id];
         Menu_Printf( 12, i * 21 + 7, Menu_CharColour( ch ), 0, "%8s", charNames[id] );
-        textSpacing.unk_0 = 6;
+        textSpacing.advance = 6;
         Menu_Printf( 24, i * 21 + 20, Menu_ValueColour( ch->hp, ch->maxHp ), 1, "%4d",
                      ch->hp );
         Menu_Printf( 64, i * 21 + 20, Menu_ValueColour( ch->mp, ch->maxMp ), 1, "%4d",

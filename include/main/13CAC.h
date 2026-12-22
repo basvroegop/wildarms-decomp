@@ -117,7 +117,8 @@ extern s32              resetHeld[2];       // .sdata: frames the reset buttons 
 extern s16              scrollBounds[4];    // .sbss common: the bounds of Fld_EnterRect's
                                             // rectangle, x0, z0, x1, z1 ([1].. absolute)
 extern void             *lastResource;      // .sbss commons: the last result of Sys_GetResource,
-extern s32              D_800D2C98;         // the image records loaded + 6 (12B34 sets it),
+extern s32              mapImagesEnd;       // the entry of D_800D25CC after the map's images
+                                            // (Fld_LoadMapImages: the images loaded + 6),
 extern s32              D_800D2EF8;         // and the last 400..499 resource and its entry
 extern s32              D_800D2F00;
 extern u8               fldLayerCount;      // .sbss common: records used in fldLayers
@@ -202,7 +203,7 @@ extern s16              viewRows;           // and the period of Fld_ProjectLaye
 /* ===== Resuming the field, another program and the resources ===== */
 void  Fld_ReloadMap( void );
 void  Sys_LoadUtBin( s32 flag, s32 which );
-void  Fld_Resume( s32 flag );               // flag: 0x40000000 or 0x20000000 (a D_800D2C50 bit)
+void  Fld_Resume( s32 flag );               // flag: RUNF_BATTLE or RUNF_SCREEN
 void  Sys_SeekStream( void );
 void  Sys_ExecOpening( void );              // starts with ResetGraph and StopRCnt (main, 33EE8,
                                             // 48D0C)

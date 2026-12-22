@@ -35,7 +35,7 @@ typedef struct {
 // RULE-EXCEPTION: R25, Btl_AngleTo (the angle from 1 to 0) is defined s16 here but has no
 // declaration: 6824C uses its result without sign-extending it, as an undeclared (int) call
 s16  Btl_NegAngleTo( s32 z0, s32 x0, s32 z1, s32 x1 );  // minus Btl_AngleTo
-void Btl_SetVSyncMode( s32 mode );     // DrawSync, then D_800D3024 = mode
+void Btl_SetVSyncMode( s32 mode );     // DrawSync, then vsyncMode = mode
 void Btl_SetTmdTexture( btlTmd_t *tmd, u_short x, u_long y, u_short cx, u_short cy );
 void Btl_SkipEmptyOt( u_long *ot, u_long *end );     // skips the empty entries of a reverse OT
 void Btl_SetMeshTexture( btlMesh_t *tex, s32 tx, s32 ty, s32 cx, s32 cy, s32 tp );
@@ -180,7 +180,7 @@ VECTOR           *Btl_GetUnitAim( btlUnit_t *unit );            // &unit->unk_17
 //
 // this unit's .data (still assembly)
 //
-extern s32 btlFrameSteps[5];            // per VSync mode of D_800D3024: the battle's frame step
+extern s32 btlFrameSteps[5];            // per VSync mode of vsyncMode: the battle's frame step
                                         // (Btl_SetVSyncMode puts it in ctx->clockStep)
 extern UnkEntry_8001C8D8 **D_800C8FAC[6];  // per kind, the entry lists by index (func_80071740)
 extern s32 D_800C8E18[6];               // response differences: Btl_RollSurprise takes the first above

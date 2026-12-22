@@ -35,7 +35,7 @@ void Menu_DrawEditor( u_long *ot, s32 buf )
 
     if ( D_801BF9BC >= 5 ) {
         setRECT( &rect, gameSettings.screenX,
-                 gameSettings.screenY + D_80104F00.unk_8 * gameSettings.screenH, 320, 240 );
+                 gameSettings.screenY + displayState.buffer * gameSettings.screenH, 320, 240 );
         SetDrawArea( &cardPrims->unk_2A0[buf][0], &rect );
         AddPrim( ot, &cardPrims->unk_2A0[buf][0] );
     }
@@ -131,7 +131,7 @@ void Menu_DrawEditor( u_long *ot, s32 buf )
     AddPrim( ot, &cardPrims->unk_0[buf] );
     if ( D_801BF9BC >= 5 ) {
         setRECT( &rect, gameSettings.screenX + 24,
-                 D_80104F00.unk_8 * gameSettings.screenH + 32 + gameSettings.screenY, 128, 128 );
+                 displayState.buffer * gameSettings.screenH + 32 + gameSettings.screenY, 128, 128 );
         SetDrawArea( &cardPrims->unk_2A0[buf][1], &rect );
         AddPrim( ot, &cardPrims->unk_2A0[buf][1] );
     }
@@ -149,7 +149,7 @@ void Menu_DrawEditor( u_long *ot, s32 buf )
         if ( i == D_801BF9C4 ) {
             x2 = D_801BF9C8;
             if ( x2 == 1 ) {
-                textSpacing.unk_0 = 5;
+                textSpacing.advance = 5;
                 Menu_Printf( 38, 169, textColour, 1, "%2d", r );
                 Menu_Printf( 38, 178, textColour, 1, "%2d", g );
                 Menu_Printf( 38, 187, textColour, 1, "%2d", b );
@@ -543,9 +543,9 @@ void Menu_EditorInput( s32 pad )
             Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
         }
         if ( pad & 0x200000 ) {
-            D_801BF9F8 = D_801322B8.unk_0 & 7;
+            D_801BF9F8 = frameTimer.vsyncs & 7;
         }
-        if ( ( D_801322B8.unk_0 & 7 ) == D_801BF9F8 && D_801BF9C8 == 1 ) {
+        if ( ( frameTimer.vsyncs & 7 ) == D_801BF9F8 && D_801BF9C8 == 1 ) {
             r = cardPrims->unk_684[D_801BF9C4 + 1] & 0x1F;
             g = ( cardPrims->unk_684[D_801BF9C4 + 1] & 0x3E0 ) >> 5;
             b = ( cardPrims->unk_684[D_801BF9C4 + 1] & 0x7C00 ) >> 10;

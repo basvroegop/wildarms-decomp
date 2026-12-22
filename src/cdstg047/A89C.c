@@ -87,11 +87,11 @@ void func_8015989C( void )
     n = D_8015F634->unk_28;
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < n; i++, actor++ ) {
-        if ( actor->def->unk_A == 0x5C ) {
+        if ( actor->def->kind == 0x5C ) {
             break;
         }
     }
-    D_8015F634->unk_18->leader->touched = D_8015F634->unk_18->leader->unk_2A = i + 1;
+    D_8015F634->unk_18->leader->touched = D_8015F634->unk_18->leader->lastTouched = i + 1;
 }
 
 /*
@@ -505,6 +505,6 @@ void func_8015A7F4( void )
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
-    actor->flags |= 0x40000000;
+    actor->flags |= ACTF_PUSHED;
     actor->body.dir = D_8015F634->unk_18->player->dir;
 }

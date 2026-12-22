@@ -68,7 +68,7 @@ void func_8015DD0C( void )
     n = D_8015F634->unk_28;
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < n; i++, actor++ ) {
-        kind = actor->def->unk_A;
+        kind = actor->def->kind;
         if ( kind == 0x7E || kind == 0x7F || kind == 0x80 || kind == 0x81 || kind == 0x82
              || kind == 0x83 || kind == 0x84 || kind == 0x85 || kind == 0x86 || kind == 0x97
              || kind == 0x9B || kind == 0x9C ) {
@@ -93,7 +93,7 @@ void func_8015DDD4( void )
     n = D_8015F634->unk_28;
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < n; i++, actor++ ) {
-        if ( actor->def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+        if ( actor->def->kind == D_8015F634->unk_44->unk_0[18].n ) {
             actor->body.dir = -1;
             actor->body.facing = -1;
             return;
@@ -117,7 +117,7 @@ void func_8015DE40( void )
     n = D_8015F634->unk_28;
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < n; i++, actor++ ) {
-        if ( actor->def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+        if ( actor->def->kind == D_8015F634->unk_44->unk_0[18].n ) {
             actor->body.dir = 12;
             actor->body.facing = 12;
             return;
@@ -153,7 +153,7 @@ s32 func_8015DEEC( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }
@@ -202,7 +202,7 @@ void func_8015E000( void )
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
-    actor->flags |= 0x40000000;
+    actor->flags |= ACTF_PUSHED;
     actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 

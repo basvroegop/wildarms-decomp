@@ -484,7 +484,7 @@ void func_8015BACC( void )
 
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < D_8015F634->unk_28; i++, actor++ ) {
-        if ( actor->def->unk_A == D_8015F634->unk_44->unk_0[18].n ) {
+        if ( actor->def->kind == D_8015F634->unk_44->unk_0[18].n ) {
             D_8015F634->unk_2C[i].body.z += 64;
         }
     }

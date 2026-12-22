@@ -58,7 +58,7 @@ s32 func_8015BD78( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }
@@ -93,7 +93,7 @@ void func_8015BE1C( void )
         func_8015BDD4( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_8015BD78( D_8015F634->unk_44->unk_0[1].n )];
-    actor->def->unk_C = -1;
+    actor->def->item = -1;
 }
 
 /*
@@ -108,7 +108,7 @@ void func_8015BEA8( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == 0x32 ) {
+        if ( D_8015F634->unk_2C[i].def->kind == 0x32 ) {
             D_8015F634->unk_2C[i].held = 0;
         }
     }

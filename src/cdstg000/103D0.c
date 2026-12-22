@@ -40,7 +40,7 @@ func_8015F420
 */
 u32 func_8015F420( void )
 {
-    return D_8015F634->unk_2C[D_8015F634->unk_48->actor].flags & 0x4000;
+    return D_8015F634->unk_2C[D_8015F634->unk_48->actor].flags & ACTF_CHEST;
 }
 
 /*

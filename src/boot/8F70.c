@@ -14,13 +14,13 @@
 #include "boot/8F70.h"
 
 // .sdata, in the order and with the values of 10770's .sdata in main. The strings are named
-// arrays: the .data (still assembly) points at them. Only D_800D2540, D_80034788, D_800D2548 and
+// arrays: the .data (still assembly) points at them. Only lzRing, bootSettings, noTexWindow and
 // D_800347C4 have users in this program
-u8              *D_800D2540 = (u8 *)0x80010000;
-unk80011018_t   *D_80034788 = (unk80011018_t *)0x80011018;
-RECT            D_800D2548 = { 0, 0, 0, 0 };
+u8              *lzRing = (u8 *)0x80010000;
+bootSettings_t   *bootSettings = (bootSettings_t *)0x80011018;
+RECT            noTexWindow = { 0, 0, 0, 0 };
 s32             D_80034794 = 0;
-unk800D2554_t   D_80034798 = { 8, 10 };
+textSpacing_t   D_80034798 = { 8, 10 };
 s32             D_8003479C = 1;
 s32             D_800347A0 = 6;
 char            D_800347A4[] = "";
@@ -61,12 +61,12 @@ s32 Fld_GetArea( void )
 
 /*
 ================
-func_800248B8
+Fld_RequestReload
 
-Stands in for main's func_800248B8
+Stands in for main's Fld_RequestReload
 ================
 */
-void func_800248B8( void )
+void Fld_RequestReload( void )
 {
 }
 
@@ -370,16 +370,16 @@ void main( void )
 
     exec = 0;
     buf = 0;
-    D_80034788->unk_0 = 0xD8;
-    D_80034788->unk_1 = 2;
-    D_80034788->unk_2 = 3;
-    D_80034788->unk_3 = 0;
-    D_80034788->unk_4 = 1;
-    D_80034788->unk_5 = 0;
-    D_80034788->unk_6 = 0;
-    D_80034788->unk_7 = 0;
-    sysFlags = D_80034788->unk_0;
-    demoMode = D_80034788->unk_7;
+    bootSettings->sysFlags = 0xD8;
+    bootSettings->map = 2;
+    bootSettings->sndFlags = 3;
+    bootSettings->attract = 0;
+    bootSettings->cdAudio = 1;
+    bootSettings->debug = 0;
+    bootSettings->ending = 0;
+    bootSettings->demo = 0;
+    sysFlags = bootSettings->sysFlags;
+    demoMode = bootSettings->demo;
     Sys_Init( 1, 0 );
     ResetGraph( 0 );
     func_80019BC0();
@@ -443,7 +443,7 @@ void main( void )
             SetDrawArea( da, &D_800326A8[0] );
             addPrim( ot, da );
             dm = &mode[0][buf];
-            SetDrawMode( dm, 0, 0, GetTPage( 1, 1, 640, 0 ), &D_800D2548 );
+            SetDrawMode( dm, 0, 0, GetTPage( 1, 1, 640, 0 ), &noTexWindow );
             addPrim( ot, dm );
         }
 
@@ -473,7 +473,7 @@ void main( void )
             SetDrawArea( da, &D_800326A8[1] );
             addPrim( ot, da );
             dm = &mode[1][buf];
-            SetDrawMode( dm, 0, 0, GetTPage( 0, 1, 832, 0 ), &D_800D2548 );
+            SetDrawMode( dm, 0, 0, GetTPage( 0, 1, 832, 0 ), &noTexWindow );
             addPrim( ot, dm );
             for ( i = 0; i < 2; i++ ) {
                 p = &poly[i][buf];

@@ -47,7 +47,7 @@ static s32 ropeDepth[2];    // its depth
 s16 scrollBounds[4];
 s16 currentRect;
 void *lastResource;
-s32 D_800D2C98;
+s32 mapImagesEnd;
 s32 D_800D2EF8;
 s32 D_800D2F00;
 s32 padActions;
@@ -67,7 +67,7 @@ RECT grappleRope;
 ================
 Fld_ReloadMap
 
-With D_800D2C68 set: unpacks resource -7 (Sys_LzExpand), sets up the layers again
+With reloadMap set: unpacks resource -7 (Sys_LzExpand), sets up the layers again
 (Fld_LoadLayers) and, when there is one, the currentArea entry (Fld_SaveAreaTiles,
 Fld_CopyAreaTiles); then Fld_StartMapScript( 0 )
 ================
@@ -77,7 +77,7 @@ void Fld_ReloadMap( void )
     void    *src;
     s32     n;
 
-    if ( D_800D2C68 ) {
+    if ( reloadMap ) {
         src = Sys_GetDevBuffer( -7 );
         Sys_LzExpand( src, Sys_GetResource( -7 ), 0 );
         Fld_LoadLayers();
@@ -94,13 +94,13 @@ void Fld_ReloadMap( void )
 ================
 Sys_LoadUtBin
 
-On flag 0x20000000: loads resource -3 again, from the CD (UT0.BIN, UT1.BIN or UT2.BIN, 0x7000
+On RUNF_SCREEN: loads resource -3 again, from the CD (UT0.BIN, UT1.BIN or UT2.BIN, 0x7000
 bytes for which 0, else 0x2000) or by copying it from resource -3, -13 or -14
 ================
 */
 void Sys_LoadUtBin( s32 flag, s32 which )
 {
-    if ( flag == 0x20000000 ) {
+    if ( flag == RUNF_SCREEN ) {
         if ( sysFlags & SYSF_FILES ) {
             do {
                 do {
@@ -129,75 +129,76 @@ void Sys_LoadUtBin( s32 flag, s32 which )
 ================
 Fld_Resume
 
-On flag 0x40000000: sets up the field again after a menu or a battle. The mouse goes back to its
-place and the VSync mode to 0; with D_800D2C50 bit 0x8000 only the layers come back. Otherwise
-the map is read again (func_8002425C/func_800242AC after a battle, func_80024560/func_800245BC
+On RUNF_BATTLE: sets up the field again after a menu or a battle. The mouse goes back to its
+place and the VSync mode to 0; with RUNF_DEFEATED only the layers come back. Otherwise
+the map is read again (Fld_SeekMap/Fld_ReadMap after a battle, Fld_SeekMapImages/Fld_ReadMapImages
 else, each until both reads succeed), the field is restarted and every party member with no
-unk_4 left gets 1. On flag 0x20000000: only Fld_ReloadMap
+unk_4 left gets 1. On RUNF_SCREEN: only Fld_ReloadMap
 ================
 */
 void Fld_Resume( s32 flag )
 {
-    // a RECT as in func_80023FA8 and func_800241F0, which this function calls to restore the field
+    // a RECT as in Sys_LoadPcImages and Fld_ClearLeaderImage, which this function calls to restore
+    // the field
     RECT    rect;   // R36: declared, unused; EU (cdk) keeps the same 8 bytes (make eucheck: source)
     // RULE-EXCEPTION: R30: the result of the CD polls and the party index; retail keeps both in
     // $a1, and with a local of its own the poll result goes to $v0
     s32     i;
 
     switch ( flag ) {
-    case 0x40000000:
+    case RUNF_BATTLE:
         D_8012D228.unk_1A |= 0x80;
         SetMouse( 1, 312, 24 );
-        D_800D3024 = 0;
-        if ( D_800D2C50 & 0x8000 ) {
+        vsyncMode = 0;
+        if ( runFlags & RUNF_DEFEATED ) {
             D_8010DFB8.unk_190 = 0;
-            func_80023FA8();
-            func_800241F0();
-            func_80021D14();
+            Sys_LoadPcImages();
+            Fld_ClearLeaderImage();
+            Game_Restart();
             return;
         }
         if ( D_8010DFB8.unk_190 != 0 ) {
             D_8010DFB8.unk_190 = 0;
             do {
-                func_8002425C();
+                Fld_SeekMap();
                 while ( ( i = Cd_Poll() ) > 0 ) {
                 }
                 if ( i != 0 ) {
                     continue;
                 }
-                func_800242AC();
+                Fld_ReadMap();
                 while ( ( i = Cd_SectorsLeft() ) > 0 ) {
                 }
             } while ( i != 0 );
             Snd_PlayMusic( 0x18000 );
-            func_800246CC();
+            Fld_MoveMap();
             Fld_LoadMapData();
             Snd_CloseMapVabs();
-            func_800247AC( 0 );
+            Fld_LoadMapImages( 0 );
             Fld_ResetMapProgram();
         } else {
             do {
-                func_80024560();
+                Fld_SeekMapImages();
                 while ( ( i = Cd_Poll() ) > 0 ) {
                 }
                 if ( i != 0 ) {
                     continue;
                 }
-                func_800245BC();
+                Fld_ReadMapImages();
                 while ( ( i = Cd_SectorsLeft() ) > 0 ) {
                 }
             } while ( i != 0 );
             Snd_PlayMusic( 0x4000 );
             Snd_PlayMusic( 0x18000 );
-            func_800247AC( 1 );
+            Fld_LoadMapImages( 1 );
         }
-        func_80023FA8();
-        func_800248B8();
+        Sys_LoadPcImages();
+        Fld_RequestReload();
         Fld_ReloadMap();
         Snd_PlayMusic( 0x20000 );
         Snd_ClearReverb();
-        func_80024024();
-        func_8002423C();
+        Sys_LoadChBin();
+        Fld_ResetLeaderImage();
         Fld_PickLeaderAnim( &gameState, 0, 0 );
         Fld_InitLayerPrims();
         if ( fldLayers[1].flags & LAYERF_WINDOWS ) {
@@ -214,7 +215,7 @@ void Fld_Resume( s32 flag )
         Fld_ShuffleDirPads();
         scriptResult = 1;
         break;
-    case 0x20000000:
+    case RUNF_SCREEN:
         Fld_ReloadMap();
         break;
     }
@@ -259,7 +260,7 @@ void Sys_ExecOpening( void )
     VSync( 0 );
     Snd_PlayMusic( 0x20000 );
     Snd_CloseVabs();
-    func_800213B8();
+    Sys_ClearVSyncCallback();
     StopRCnt( RCntCNT1 );
     ResetGraph( 3 );
     for ( ;; ) {
@@ -278,11 +279,11 @@ void Sys_ExecOpening( void )
             } while ( Cd_Wait( 0 ) < 0 );
             Cd_Read( exeFileIds, (u_long *)0x80140000, 0x38800 );
         } while ( Cd_Wait( 1 ) < 0 );
-        Sys_Quit( 0, D_800D2C4F );
+        Sys_Quit( 0, attractMode );
         EnterCriticalSection();
         Exec( &exec, 0, NULL );
         ExitCriticalSection();
-        Sys_Init( 0, D_800D2C4F );
+        Sys_Init( 0, attractMode );
     }
 }
 #endif
@@ -292,7 +293,7 @@ void Sys_ExecOpening( void )
 Menu_EnterOverlayScreen
 
 Loads 0x10800 bytes to D_8001E508 (UT0.OVR from the CD, or the PCsim file
-D_800C7614[0] in directory "UT0"), then runs Menu_EnterScreen on them
+fileExts[0] in directory "UT0"), then runs Menu_EnterScreen on them
 ================
 */
 void Menu_EnterOverlayScreen( s32 arg0, s32 arg1, s32 arg2 )
@@ -305,7 +306,7 @@ void Menu_EnterOverlayScreen( s32 arg0, s32 arg1, s32 arg2 )
             Cd_Read( &sysFileIds[SYS_UT0_OVR], D_8001E508, 0x10800 );
         } while ( Cd_Wait( 1 ) < 0 );
     } else {
-        Cd_ReadHost( D_800D25AC, D_800C7614[0], D_8001E508, 0x10800 );
+        Cd_ReadHost( D_800D25AC, fileExts[0], D_8001E508, 0x10800 );
     }
     Menu_EnterScreen( arg0, arg1, arg2 );
 }
@@ -316,7 +317,7 @@ Sys_GetResource
 
 Returns the buffer of resource id: the fixed buffers for -16..-1, and the entries of the
 loaded tables for 0..899 (100..199 from D_800D25D8, 200..299 and 500..599 from D_800D25CC,
-300..303 through the map's image slots, 400..499 past the D_800D2C98 loaded images, 600..899
+300..303 through fldMap.images->anims, 400..499 from its entry mapImagesEnd on, 600..899
 from D_800D25B8); NULL for anything else
 ================
 */
@@ -375,13 +376,13 @@ void *Sys_GetResource( s32 id )
         } else if ( id >= 500 ) {
             lastResource = D_800D25CC[id - 500];
         } else if ( id >= 400 ) {
-            D_800D2F00 = D_800D2C98 + ( id - 400 );
+            D_800D2F00 = mapImagesEnd + ( id - 400 );
             lastResource = D_800D25CC[D_800D2F00];
             D_800D2EF8 = id - 400;
         } else if ( id >= 300 ) {
-            n = fldMap.unk_38->unk_0[id - 300];
+            n = fldMap.images->anims[id - 300];
             if ( n != 0 ) {
-                lastResource = D_800D25CC[D_800D2C98 + n];
+                lastResource = D_800D25CC[mapImagesEnd + n];
             } else {
                 lastResource = NULL;
             }
@@ -464,13 +465,13 @@ void *Sys_GetDevBuffer( s32 id )
 ================
 Sys_InitPads
 
-Starts the controllers, through libetc or the BIOS by D_800D2C4F; the BIOS fills the two
+Starts the controllers, through libetc or the BIOS by attractMode; the BIOS fills the two
 buffers of D_8012D228, which the mouse is read from too
 ================
 */
 void Sys_InitPads( void )
 {
-    if ( D_800D2C4F ) {
+    if ( attractMode ) {
         PadInit( 0 );
     } else {
         InitPAD( (char *)D_8012D228.unk_1B[0], 0x22, (char *)D_8012D228.unk_1B[1], 0x22 );
@@ -484,12 +485,12 @@ void Sys_InitPads( void )
 ================
 Sys_StopPads
 
-Stops the controllers, through libetc or the BIOS by D_800D2C4F
+Stops the controllers, through libetc or the BIOS by attractMode
 ================
 */
 void Sys_StopPads( void )
 {
-    if ( D_800D2C4F ) {
+    if ( attractMode ) {
         PadStop();
     } else {
         StopPAD();
@@ -509,10 +510,10 @@ void Sys_InitMouse( void )
 {
     s32 i;
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); one RECT, the type of the texture
-    // window D_800D2548 this function passes to SetDrawMode. R36: declared, unused
+    // window noTexWindow this function passes to SetDrawMode. R36: declared, unused
     RECT rect;
 
-    if ( !D_800D2C4F ) {
+    if ( !attractMode ) {
         SenseMouse( 2, 2 );
         SetMouse( 1, 0x138, 0x18 );
         RangeMouse( 0, gameSettings.screenW, 12, gameSettings.screenH );
@@ -526,7 +527,7 @@ void Sys_InitMouse( void )
     D_8012D228.unk_1A = 0x80;
     D_8012D228.unk_18 = 0;
     for ( i = 0; i < 2; i++ ) {
-        SetDrawMode( &mouseCursor[i].mode, 0, 0, GetTPage( 0, 1, 0x380, 0x100 ), &D_800D2548 );
+        SetDrawMode( &mouseCursor[i].mode, 0, 0, GetTPage( 0, 1, 0x380, 0x100 ), &noTexWindow );
     }
     resetHeld[0] = 0;
 }
@@ -547,7 +548,7 @@ s32 Sys_ReleasedButtons( s32 a, s32 b )
 ================
 Sys_PressedButtons
 
-The buttons pressed in cur and not in prev; while D_800D2C50 bit 27 is set, the repeatActions
+The buttons pressed in cur and not in prev; while RUNF_KEY_REPEAT is set, the repeatActions
 entries held in both repeat: after 12 frames, then every frame (by the frame step). Entry 0 and
 1 do not repeat while one of entries 4-11 shares their mask 1 or 2
 ================
@@ -563,11 +564,11 @@ s32 Sys_PressedButtons( s32 cur, s32 prev )
     s32 mask;
 
     pressed = ( prev ^ cur ) & cur;
-    if ( !( D_800D2C50 & 0x8000000 ) ) {
+    if ( !( runFlags & RUNF_KEY_REPEAT ) ) {
         return pressed;
     }
-    delay = 12 / D_800D300C;
-    rate = 1 / D_800D300C;
+    delay = 12 / frameStep;
+    rate = 1 / frameStep;
     for ( i = 0; i < 6; i++ ) {
         shared = 0;
         if ( repeatActions[i] == 0 ) {
@@ -639,13 +640,13 @@ s32 Sys_ReadPads( void )
     // of its own moves 21 words)
     i = screenStack[screenDepth];
     padActions = 0;
-    if ( ( D_800D2C50 & 0x20000000 ) && ( i == 1 || i == 9 ) ) {
+    if ( ( runFlags & RUNF_SCREEN ) && ( i == 1 || i == 9 ) ) {
         done = Card_PollEvents();
     } else {
         done = 0;
     }
     if ( done == 0 ) {
-        if ( D_800D2C4F != 0 ) {
+        if ( attractMode != 0 ) {
             padHeld = PadRead( 1 );
         } else {
             padHeld = 0;
@@ -823,7 +824,8 @@ s32 func_8002652C( void )
 Gfx_AddMouseCursor
 
 Adds the mouse cursor of frame buffer i to ot, while a mouse is read (D_8012D228.unk_1A bits
-0-1) and the cursor is not hidden (bit 7), outside D_800D2C50 bit 1 unless bit 29 or 30 is set
+0-1) and the cursor is not hidden (bit 7), outside a script unless RUNF_SCREEN or
+RUNF_BATTLE is set
 ================
 */
 void Gfx_AddMouseCursor( u_long *ot, s32 i )
@@ -834,8 +836,8 @@ void Gfx_AddMouseCursor( u_long *ot, s32 i )
     if ( !( D_8012D228.unk_1A & 3 ) || ( D_8012D228.unk_1A & 0x80 ) ) {
         return;
     }
-    if ( D_800D2C50 & 2 ) {
-        if ( !( D_800D2C50 & 0x60000000 ) ) {
+    if ( runFlags & RUNF_SCRIPT ) {
+        if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) ) {
             return;
         }
     }
@@ -859,8 +861,8 @@ void Gfx_AddMouseCursor( u_long *ot, s32 i )
 ================
 Gfx_ResetView
 
-Resets the view: no turn, translation (0, 0, 0x200), scale 1.0; then, unless D_800D2C50 bit 30
-is set, takes D_800D2D9C/D_800D2D9E while worldMode bit 7 is set, and flags every fldLayers
+Resets the view: no turn, translation (0, 0, 0x200), scale 1.0; then, unless RUNF_BATTLE
+is set, takes flightView[0]/[1] while worldMode bit 7 is set, and flags every fldLayers
 record (bits 0-1)
 ================
 */
@@ -876,12 +878,12 @@ void Gfx_ResetView( view_t *view )
     view->scale.vz = 0x1000;
     view->rot.vx = view->rot.vy = view->rot.vz = 0;
     view->trans.vx = view->trans.vy = 0;
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         return;
     }
     if ( worldMode & WORLDF_FLYING ) {
-        view->rot.vx = D_800D2D9C[0] / 2;
-        view->trans.vz = D_800D2D9C[1] / 2 + 184;
+        view->rot.vx = flightView[0] / 2;
+        view->trans.vz = flightView[1] / 2 + 184;
     }
     for ( i = 0; i < fldLayerCount; i++, rec++ ) {
         rec->flags |= LAYERF_DIRTY;
@@ -968,7 +970,7 @@ s32 Gfx_IsViewMoved( view_t *view )
 Fld_ShowLayers
 
 Low nibble of flags: sets bit 30 of the fldLayers records, else clears it; high nibble: the
-same for bit 8 of D_800D2C50
+same for RUNF_FIELD_HELD of runFlags
 ================
 */
 void Fld_ShowLayers( s32 flags )
@@ -989,9 +991,9 @@ void Fld_ShowLayers( s32 flags )
         }
     }
     if ( hi ) {
-        D_800D2C50 |= 0x100;
+        runFlags |= RUNF_FIELD_HELD;
     } else {
-        D_800D2C50 &= ~0x100;
+        runFlags &= ~RUNF_FIELD_HELD;
     }
 }
 
@@ -999,15 +1001,15 @@ void Fld_ShowLayers( s32 flags )
 ================
 Fld_SetBgColour
 
-Sets the colour func_80022948 is given and keeps it; r < 0 sets the kept colour again
+Sets the colour Gfx_SetClearColour is given and keeps it; r < 0 sets the kept colour again
 ================
 */
 void Fld_SetBgColour( s32 r, s32 g, s32 b )
 {
     if ( r < 0 ) {
-        func_80022948( bgR, bgG, bgB );
+        Gfx_SetClearColour( bgR, bgG, bgB );
     } else {
-        func_80022948( bgR = r, bgG = g, bgB = b );
+        Gfx_SetClearColour( bgR = r, bgG = g, bgB = b );
     }
 }
 
@@ -1143,7 +1145,7 @@ Fld_EnterRect
 
 Finds the fldMap.rects rectangle at (x, z) (Fld_FindRect) and keeps its bounds in
 scrollBounds, widened to at least viewW x viewH; sets up its unk_8 nibbles
-(Fld_CallMapProgram, D_800D3014) and returns its index (-1 for none, which still reads record -1)
+(Fld_CallMapProgram, nextOtMask) and returns its index (-1 for none, which still reads record -1)
 ================
 */
 s32 Fld_EnterRect( s32 x, s32 z )
@@ -1162,9 +1164,9 @@ s32 Fld_EnterRect( s32 x, s32 z )
     }
     i = found - 1;
     Fld_CallMapProgram( ( Fld_GetRect( i )->unk_8 >> 8 ) & 0xF );
-    D_800D3014 = Fld_GetRect( i )->unk_8 >> 12;
-    if ( D_800D3014 == 0 ) {
-        D_800D3014 = 15;
+    nextOtMask = Fld_GetRect( i )->unk_8 >> 12;
+    if ( nextOtMask == 0 ) {
+        nextOtMask = 15;
     }
     return i;
 }
@@ -1800,7 +1802,7 @@ rows (n 0: the scroll view, cols 20 or 21 by rows 14 or 15; n 1, 2: fldWindows w
 from the grid points rec->unk_3C into the pools after what they hold: the base tiles into
 D_800EB9D8, the upper tiles into quadLists's quads (kind 0x2000, with their depth) or
 D_80106538, and where the area D_800D2CC0.. (areaCols x areaRows) differs from its source
-(the map at areaLeft.., or the halfwords in D_800D2540) a glowing copy of the source tile into
+(the map at areaLeft.., or the halfwords in lzRing) a glowing copy of the source tile into
 D_800F7F28. Ends with the new counts (D_8012D780, D_8012DAA8, D_8012D790)
 
 Forms the bytes force (lane main-49):
@@ -1810,7 +1812,7 @@ Forms the bytes force (lane main-49):
 - the source cell as ( srcY + ( y - areaY ) ) * rec->unk_8 + ( srcX + ( x - areaX ) )
 - dim before lit (local register choice for the D_800F7F28 index)
 - half = n; n = n != 0, the reused parameter of Fld_DrawLayer (R30), and its setTileXY4 and
-  setTileEdge; D_800D2540 is the shared buffer pointer, read as halfwords as 33EE8 does
+  setTileEdge; lzRing is the shared buffer pointer, read as halfwords as 33EE8 does
 ================
 */
 void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
@@ -1934,7 +1936,7 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
                     alt = map[( srcY + ( y - areaY ) ) * rec->cols + ( srcX + ( x - areaX ) )];
                     probe = alt;
                 } else {
-                    alt = ( (u16 *)D_800D2540 )[( y - areaY ) * areaW + ( x - areaX )];
+                    alt = ( (u16 *)lzRing )[( y - areaY ) * areaW + ( x - areaX )];
                     probe = id;
                     if ( from1 < 0 ) {
             probe = alt;
@@ -2360,7 +2362,7 @@ Fld_PlaceWindowGrid
 
 Places the grid points of layer rec (frame buffer buf) under the fldWindows windows its flags
 0x10000 and 0x20000 show, and draws them (Fld_DrawLayer); flags 0xC0000000 then say whether any was.
-Does nothing while the geometry offset is held (D_800D2C50 bit 29 with screenStack 13)
+Does nothing while the geometry offset is held (RUNF_SCREEN with screenStack 13)
 ================
 */
 void Fld_PlaceWindowGrid( fldLayer_t *rec, s32 buf )
@@ -2380,7 +2382,7 @@ void Fld_PlaceWindowGrid( fldLayer_t *rec, s32 buf )
     D_8012DAA8[1][buf] = 0;
     D_8012D790[1][buf] = 0;
     n = 0;
-    if ( ( D_800D2C50 & 0x20000000 ) && screenStack[screenDepth] == 13 ) {
+    if ( ( runFlags & RUNF_SCREEN ) && screenStack[screenDepth] == 13 ) {
         return;
     }
     if ( rec->flags & LAYERF_WINDOW0 ) {
@@ -2478,9 +2480,9 @@ s32 Fld_UpdateLayers( s32 arg0 )
     s32 x;
     s32 y;
 
-    if ( !( D_800D2C50 & 0x40000000 ) ) {
-        D_800D2F04 = SetSp( 0x1F8003C0 );
-        buf = D_80104F00.unk_8;
+    if ( !( runFlags & RUNF_BATTLE ) ) {
+        savedSp = SetSp( 0x1F8003C0 );
+        buf = displayState.buffer;
         if ( areaGlow != 0 ) {
             Fld_UpdateArea();
         }
@@ -2554,7 +2556,7 @@ s32 Fld_UpdateLayers( s32 arg0 )
         if ( fldLayers[1].flags & LAYERF_WINDOWS ) {
             quadLists[1].count = D_8012D750[1][buf];
         }
-        SetSp( D_800D2F04 );
+        SetSp( savedSp );
     }
     return arg0;
 }
@@ -2575,7 +2577,7 @@ void Fld_AddWindow( u_long *ot, u_long *ots, s32 buf, s32 i )
     line = &D_8012D670[i][buf];
     addPrim( &ots[2], line );
     box = &D_8011FB40[i][buf];
-    setRGB0( box, D_80104D20[0].draw.r0, D_80104D20[0].draw.g0, D_80104D20[0].draw.b0 );
+    setRGB0( box, frameEnvs[0].draw.r0, frameEnvs[0].draw.g0, frameEnvs[0].draw.b0 );
     if ( ot != NULL ) {
         addPrim( ot, box );
     } else {
@@ -2686,7 +2688,7 @@ void Fld_AddLayers( u_long **ot, s32 buf )
 ================
 Fld_StepViewMotion
 
-Steps the screen shake and moves and turns the view by viewMotion, unless D_800D2C50 has bit 2,
+Steps the screen shake and moves and turns the view by viewMotion, unless RUNF_MENU on,
 29 or 30 set; each change redraws (Fld_RedrawLayers)
 ================
 */
@@ -2703,7 +2705,7 @@ void Fld_StepViewMotion( void )
     turn = &viewMotion.turn;
     x = viewMotion.shakeX.half.step;
     y = viewMotion.shakeY.half.step;
-    if ( D_800D2C50 & 0x60000004 ) {
+    if ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
     viewMotion.shakeX.half.step = x ? x - 1 : viewMotion.shakeX.half.start;
@@ -2825,14 +2827,14 @@ void Fld_InitAnim( fldAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 ar
 ================
 Fld_ClearQuadLists
 
-Empties both quad lists for the next frame, unless D_800D2C50 bit 30 holds the frame
+Empties both quad lists for the next frame, unless RUNF_BATTLE holds the frame
 ================
 */
 void Fld_ClearQuadLists( void )
 {
     s32 i;
 
-    if ( !( D_800D2C50 & 0x40000000 ) ) {
+    if ( !( runFlags & RUNF_BATTLE ) ) {
         for ( i = 0; i < 2; i++ ) {
             quadLists[i].count = 0;
         }
@@ -2866,7 +2868,7 @@ s32 Fld_PlaceQuad( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pr
         v.vy = y;
         v.vz = z >> 3;
         gte_ldv0( &v );
-        trans.vz = view->trans.vz + z - D_800D2EE8;
+        trans.vz = view->trans.vz + z - viewZoom;
         trans.vx = xy[0].vx;
         trans.vy = xy[0].vy + dy;
         TransMatrix( &m, &trans );
@@ -2952,7 +2954,7 @@ s32 Fld_PlaceLine( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pro
         v.vy = y;
         v.vz = z >> 3;
         gte_ldv0( &v );
-        trans.vz = view->trans.vz + z - D_800D2EE8;
+        trans.vz = view->trans.vz + z - viewZoom;
         trans.vx = xy[0].vx;
         trans.vy = xy[0].vy + dy;
         TransMatrix( &m, &trans );
@@ -3025,7 +3027,7 @@ void Fld_QueueItemIcon( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *vie
         i = list->count;
         x = anim->pos.vx;
         y = anim->pos.vy;
-        p = &list->quads[i].poly[D_80104F00.unk_8];
+        p = &list->quads[i].poly[displayState.buffer];
         z = &list->depths[i];
         setcode( p, 0x2C );
         setRGB0( p, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
@@ -3113,7 +3115,7 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
     project = 0;
     if ( Gfx_IsViewMoved( cur )
          || ( viewMotion.shakeX.half.start | viewMotion.shakeY.half.start ) != 0
-         || id != -1 || D_800D2EE8 != 0 ) {
+         || id != -1 || viewZoom != 0 ) {
         project = 1;
     }
     n = anim->depth;
@@ -3210,14 +3212,14 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                 count = cell->w;
             }
             amp = anim->unk_24 <= anim->unk_22 / 3 ? anim->unk_24 : anim->unk_22 / 3;
-            if ( anim == &gameState.player->anim && gameState.player->unk_F4 == 2 ) {
+            if ( anim == &gameState.player->anim && gameState.player->invisible == 2 ) {
                 count = 0;
             }
         } else {
             count = part->unk_0;
         }
         for ( i = 0; i < count; i++, entry++, depth++ ) {
-            poly = &entry->poly[D_80104F00.unk_8];
+            poly = &entry->poly[displayState.buffer];
             if ( ( cell->flags & 2 ) || ( flags & 0x10 ) ) {
                 setcode( poly, 0x2E );
             } else {
@@ -3287,8 +3289,8 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                         poly->v0 = poly->v1 = poly->v0 + i;
                         xy[0].vy = xy[1].vy = ( ( c0->vy + i ) * sy ) >> 12;
                         xy[2].vy = xy[3].vy = ( ( c0->vy + ( i + 1 ) ) * sy ) >> 12;
-                        a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 ) * ( amp & 0xFF )
-                            / 4096;
+                        a = rsin( ( ( frameTimer.vsyncs * 4 + i * 4 ) & 0xFFF ) << 5 )
+                            * ( amp & 0xFF ) / 4096;
                         xy[0].vx = ( ( c0->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
                         xy[1].vx = ( ( c1->vx + a - anim->unk_22 / 4 ) * sx ) >> 12;
                         xy[2].vx = ( ( c2->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
@@ -3300,10 +3302,10 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                         xy[0].vy = xy[1].vy = ( ( c0->vy + i ) * sy ) >> 12;
                         xy[2].vy = xy[3].vy = ( ( c0->vy + ( i + 1 ) ) * sy ) >> 12;
                         if ( i & 1 ) {
-                            a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 )
+                            a = rsin( ( ( frameTimer.vsyncs * 4 + i * 4 ) & 0xFFF ) << 5 )
                                 * ( amp & 0xFF ) / 4096;
                         } else {
-                            a = -rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 )
+                            a = -rsin( ( ( frameTimer.vsyncs * 4 + i * 4 ) & 0xFFF ) << 5 )
                                 * ( amp & 0xFF ) / 4096;
                         }
                         xy[0].vx = ( ( c0->vx + a + anim->unk_22 / 4 ) * sx ) >> 12;
@@ -3317,8 +3319,8 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                         poly->u0 = poly->u2 = poly->u0 + i;
                         xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
                         xy[1].vx = xy[3].vx = ( ( c0->vx + ( i + 1 ) ) * sx ) >> 12;
-                        a = rsin( ( ( D_801322B8.unk_0 * 4 + i * 4 ) & 0xFFF ) << 5 ) * ( amp & 0xFF )
-                            / 4096;
+                        a = rsin( ( ( frameTimer.vsyncs * 4 + i * 4 ) & 0xFFF ) << 5 )
+                            * ( amp & 0xFF ) / 4096;
                         xy[0].vy = ( ( c0->vy + a + anim->unk_22 / 4 ) * sy ) >> 12;
                         xy[1].vy = ( ( c1->vy + a + anim->unk_22 / 4 ) * sy ) >> 12;
                         xy[2].vy = ( ( c2->vy + a - anim->unk_22 / 4 ) * sy ) >> 12;
@@ -3351,12 +3353,12 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                         *depth += pass << 11;
                     }
                 } else if ( f20 ) {
-                    setLineF2( &ropeLines[half][D_80104F00.unk_8] );
+                    setLineF2( &ropeLines[half][displayState.buffer] );
                     xy[0].vx = ( grappleRope.x * sx ) >> 12;
                     xy[2].vx = ( grappleRope.w * sx ) >> 12;
                     xy[0].vy = ( grappleRope.y * sy ) >> 12;
                     xy[2].vy = ( grappleRope.h * sy ) >> 12;
-                    ropeDepth[half] = Fld_PlaceLine( &ropeLines[half][D_80104F00.unk_8], xy, x,
+                    ropeDepth[half] = Fld_PlaceLine( &ropeLines[half][displayState.buffer], xy, x,
                                                       yy, z, y, project, cur );
                     if ( n ) {
                         ropeDepth[half] += 0x200;
@@ -3446,7 +3448,7 @@ void Fld_AddQuadLists( u_long **ot, s32 buf )
     s32                 z;
     s32                 win;
 
-    if ( D_800D2C50 & 0x40000000 ) {
+    if ( runFlags & RUNF_BATTLE ) {
         return;
     }
     area = quadAreas[buf];
@@ -3461,7 +3463,7 @@ void Fld_AddQuadLists( u_long **ot, s32 buf )
         }
         if ( D_80120340.unk_0 == 0 ) {
             rect.x = gameSettings.screenX;
-            rect.y = gameSettings.screenY + D_80104F00.unk_8 * gameSettings.screenH;
+            rect.y = gameSettings.screenY + displayState.buffer * gameSettings.screenH;
             rect.w = gameSettings.screenW;
             rect.h = gameSettings.screenH;
             Gfx_ClipToScreen( &rect );
@@ -3642,21 +3644,21 @@ void Gfx_RunFades( u_long *ot, s32 buf )
 {
     TILE *tile;
 
-    if ( screenFade.mode != 0 && !( D_800D2C50 & 0x100 ) ) {
+    if ( screenFade.mode != 0 && !( runFlags & RUNF_FIELD_HELD ) ) {
         switch ( screenFade.mode ) {
         case 1:
-            STEP_UP( screenFade.r, screenFade.rTo, screenFade.speed * D_800D300C );
-            STEP_UP( screenFade.g, screenFade.gTo, screenFade.speed * D_800D300C );
-            STEP_UP( screenFade.b, screenFade.bTo, screenFade.speed * D_800D300C );
+            STEP_UP( screenFade.r, screenFade.rTo, screenFade.speed * frameStep );
+            STEP_UP( screenFade.g, screenFade.gTo, screenFade.speed * frameStep );
+            STEP_UP( screenFade.b, screenFade.bTo, screenFade.speed * frameStep );
             if ( screenFade.r == screenFade.rTo && screenFade.g == screenFade.gTo
                  && screenFade.b == screenFade.bTo ) {
                 screenFade.mode += 0x80;
             }
             break;
         case 2:
-            STEP_DOWN( screenFade.r, screenFade.rTo, screenFade.speed * D_800D300C );
-            STEP_DOWN( screenFade.g, screenFade.gTo, screenFade.speed * D_800D300C );
-            STEP_DOWN( screenFade.b, screenFade.bTo, screenFade.speed * D_800D300C );
+            STEP_DOWN( screenFade.r, screenFade.rTo, screenFade.speed * frameStep );
+            STEP_DOWN( screenFade.g, screenFade.gTo, screenFade.speed * frameStep );
+            STEP_DOWN( screenFade.b, screenFade.bTo, screenFade.speed * frameStep );
             if ( screenFade.r == screenFade.rTo && screenFade.g == screenFade.gTo
                  && screenFade.b == screenFade.bTo ) {
                 screenFade.mode = 0;
@@ -3664,12 +3666,12 @@ void Gfx_RunFades( u_long *ot, s32 buf )
             break;
         case 0x101:
         case 0x201:
-            STEP_DOWN( screenFade.r, screenFade.rTo, screenFade.speed * D_800D300C );
-            STEP_UP( screenFade.r, screenFade.rTo, screenFade.speed * D_800D300C );
-            STEP_DOWN( screenFade.g, screenFade.gTo, screenFade.speed * D_800D300C );
-            STEP_UP( screenFade.g, screenFade.gTo, screenFade.speed * D_800D300C );
-            STEP_DOWN( screenFade.b, screenFade.bTo, screenFade.speed * D_800D300C );
-            STEP_UP( screenFade.b, screenFade.bTo, screenFade.speed * D_800D300C );
+            STEP_DOWN( screenFade.r, screenFade.rTo, screenFade.speed * frameStep );
+            STEP_UP( screenFade.r, screenFade.rTo, screenFade.speed * frameStep );
+            STEP_DOWN( screenFade.g, screenFade.gTo, screenFade.speed * frameStep );
+            STEP_UP( screenFade.g, screenFade.gTo, screenFade.speed * frameStep );
+            STEP_DOWN( screenFade.b, screenFade.bTo, screenFade.speed * frameStep );
+            STEP_UP( screenFade.b, screenFade.bTo, screenFade.speed * frameStep );
             if ( screenFade.r == screenFade.rTo && screenFade.g == screenFade.gTo
                  && screenFade.b == screenFade.bTo ) {
                 if ( screenFade.mode == 0x201 ) {
@@ -3684,10 +3686,10 @@ void Gfx_RunFades( u_long *ot, s32 buf )
         setRGB0( tile, screenFade.r, screenFade.g, screenFade.b );
         AddPrim( ot, tile );
         SetDrawMode( &screenFade.modes[buf], 0, 0, GetTPage( 0, screenFade.abr, 0, 0 ),
-                     &D_800D2548 );
+                     &noTexWindow );
         AddPrim( ot, &screenFade.modes[buf] );
     }
-    if ( D_800D2C50 & 0x40000004 ) {
+    if ( runFlags & ( RUNF_BATTLE | RUNF_MENU ) ) {
         return;
     }
     if ( D_8011FB28.unk_0 == 1 ) {
@@ -3731,24 +3733,24 @@ void Gfx_RunFades( u_long *ot, s32 buf )
 ================
 Gfx_ClipToScreen
 
-Clips rect r to the screen D_80120230[0]
+Clips rect r to the screen drawAreas[0]
 ================
 */
 void Gfx_ClipToScreen( RECT *r )
 {
-    if ( r->x < D_80120230[0].x ) {
-        r->w -= D_80120230[0].x - r->x;
-        r->x = D_80120230[0].x;
+    if ( r->x < drawAreas[0].x ) {
+        r->w -= drawAreas[0].x - r->x;
+        r->x = drawAreas[0].x;
     }
-    if ( r->x + r->w > D_80120230[0].x + D_80120230[0].w ) {
-        r->w -= ( r->x + r->w ) - ( D_80120230[0].x + D_80120230[0].w );
+    if ( r->x + r->w > drawAreas[0].x + drawAreas[0].w ) {
+        r->w -= ( r->x + r->w ) - ( drawAreas[0].x + drawAreas[0].w );
     }
-    if ( r->y < D_80120230[0].y ) {
-        r->h -= D_80120230[0].y - r->y;
-        r->y = D_80120230[0].y;
+    if ( r->y < drawAreas[0].y ) {
+        r->h -= drawAreas[0].y - r->y;
+        r->y = drawAreas[0].y;
     }
-    if ( r->y + r->h > D_80120230[0].y + D_80120230[0].h ) {
-        r->h -= ( r->y + r->h ) - ( D_80120230[0].y + D_80120230[0].h );
+    if ( r->y + r->h > drawAreas[0].y + drawAreas[0].h ) {
+        r->h -= ( r->y + r->h ) - ( drawAreas[0].y + drawAreas[0].h );
     }
 }
 
@@ -3757,7 +3759,7 @@ void Gfx_ClipToScreen( RECT *r )
 Gfx_AddDrawArea
 
 Adds the draw area of frame buffer i to the ordering table entry ot: while D_80120340 is set
-(and D_800D2C50 bit 30 clear), the window D_80120230[1] of its size, centred on the view's
+(and RUNF_BATTLE clear), the window drawAreas[1] of its size, centred on the view's
 offset in the settings' screen place and clipped to the screen; else the screen
 ================
 */
@@ -3772,7 +3774,7 @@ void Gfx_AddDrawArea( u_long *ot, s32 i )
     s16     h;
     s16     y;
 
-    screen = D_80120230;
+    screen = drawAreas;
     sh = gameSettings.screenH - 8;
     sw = gameSettings.screenW;
     x = gameSettings.screenX;
@@ -3780,7 +3782,7 @@ void Gfx_AddDrawArea( u_long *ot, s32 i )
     win = &screen[1];
     w = D_80120340.unk_4;
     h = D_80120340.unk_8;
-    if ( D_80120340.unk_0 != 0 && !( D_800D2C50 & 0x40000000 ) ) {
+    if ( D_80120340.unk_0 != 0 && !( runFlags & RUNF_BATTLE ) ) {
         setRECT( win, x + ( gameState.player->anim.pos.vx + sw / 2 ) - w / 2,
                  y + ( gameState.player->anim.pos.vy - 16 + sh / 2 ) - h / 2, w, h );
         Gfx_ClipToScreen( win );
@@ -3795,7 +3797,7 @@ void Gfx_AddDrawArea( u_long *ot, s32 i )
 ================
 Gfx_AddScreenArea
 
-Adds draw area i (the screen, D_80120230[0]) to the ordering table entry ot
+Adds draw area i (the screen, drawAreas[0]) to the ordering table entry ot
 ================
 */
 void Gfx_AddScreenArea( u_long *ot, s32 i )
@@ -3803,7 +3805,7 @@ void Gfx_AddScreenArea( u_long *ot, s32 i )
     DR_AREA *area;
 
     area = &D_8011FE20[i];
-    SetDrawArea( area, &D_80120230[0] );
+    SetDrawArea( area, &drawAreas[0] );
     addPrim( ot, area );
 }
 
@@ -3815,8 +3817,8 @@ Fld_DrawPlaceName
 
 Shows the place name of the actor placeActor - 1 the leader stands in (placeNames by its
 definition's unk_6; 33EE8 sets placeActor) under the player: drawn once into VRAM by
-Menu_DrawText, then a sprite rising with placeNameRise, into ot. Off while D_800D2D9C[2] is set
-or D_800D2C50 has bit 29 or 30
+Menu_DrawText, then a sprite rising with placeNameRise, into ot. Off while flightView[2] is set
+or in a battle or on a menu screen
 ================
 */
 void Fld_DrawPlaceName( u_long *ot, s32 buf )
@@ -3825,14 +3827,14 @@ void Fld_DrawPlaceName( u_long *ot, s32 buf )
     SPRT *sprt;
     DR_MODE *mode;
 
-    if ( D_800D2D9C[2] != 0 || ( D_800D2C50 & 0x60000000 ) ) {
+    if ( flightView[2] != 0 || ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) ) {
         placeActor = 0;
         return;
     }
-    if ( gameState.player->unk_F2 == 0 && placeActor != 0 ) {
+    if ( gameState.player->escape == 0 && placeActor != 0 ) {
         if ( placeActor > 0 ) {
             placeNameW = Menu_DrawText(
-                (u8 *)placeNames[Fld_GetActor( placeActor - 1 )->def->unk_6], 320, 500, 15, 0,
+                (u8 *)placeNames[Fld_GetActor( placeActor - 1 )->def->altAnim], 320, 500, 15, 0,
                 textColour | 0x300 );
             placeActor = -placeActor;
         }
@@ -3854,7 +3856,7 @@ void Fld_DrawPlaceName( u_long *ot, s32 buf )
         sprt->clut = GetClut( 0x3C0, 0x10F );
         addPrim( ot, sprt );
         mode = &placeNameModes[buf];
-        SetDrawMode( mode, 0, 0, GetTPage( 0, 1, 0x140, 0x100 ), &D_800D2548 );
+        SetDrawMode( mode, 0, 0, GetTPage( 0, 1, 0x140, 0x100 ), &noTexWindow );
         addPrim( ot, mode );
     }
 }

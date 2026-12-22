@@ -19,7 +19,7 @@ s32 func_80156E74( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }
@@ -54,7 +54,7 @@ void func_80156F18( void )
         func_80156ED0( 0x1E0 );
     }
     actor = &D_8015F634->unk_2C[func_80156E74( D_8015F634->unk_44->unk_0[1].n )];
-    actor->def->unk_C = -1;
+    actor->def->item = -1;
 }
 
 /*
@@ -323,7 +323,7 @@ void func_801575EC( void )
     n = D_8015F634->unk_28;
     actor = D_8015F634->unk_2C;
     for ( i = 0; i < n; i++, actor++ ) {
-        if ( actor->def->unk_A == 0x76 ) {
+        if ( actor->def->kind == 0x76 ) {
             actor->anim.flags |= 0x400;
         }
     }
@@ -343,7 +343,7 @@ void func_80157658( void )
 
     actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
     actor->timer = -1;
-    actor->flags |= 0x40000000;
+    actor->flags |= ACTF_PUSHED;
     actor->body.dir = D_8015F634->unk_18->player->dir;
 }
 

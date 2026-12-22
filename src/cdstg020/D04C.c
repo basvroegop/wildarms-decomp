@@ -276,10 +276,10 @@ void func_8015C710( unk800D2D38_t *rec )
     }
     loaded = 0;
     for ( i = 0; i < 18; i++ ) {
-        if ( D_8015F634->unk_48->unk_38->unk_4[i].unk_0.x < 0 ) {
+        if ( D_8015F634->unk_48->images->recs[i].clut.x < 0 ) {
             continue;
         }
-        n = D_8015F634->unk_48->unk_38->unk_4[i].unk_0.w * D_8015F634->unk_48->unk_38->unk_4[i].unk_0.h;
+        n = D_8015F634->unk_48->images->recs[i].clut.w * D_8015F634->unk_48->images->recs[i].clut.h;
         dst = D_8015CF88;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         for ( k = 0; k < n; k++ ) {
@@ -325,7 +325,7 @@ void func_8015C710( unk800D2D38_t *rec )
             }
             *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
         }
-        D_8015F634->LoadImage( &D_8015F634->unk_48->unk_38->unk_4[i].unk_0, (u_long *)D_8015CF88 );
+        D_8015F634->LoadImage( &D_8015F634->unk_48->images->recs[i].clut, (u_long *)D_8015CF88 );
         D_8015F634->DrawSync( 0 );
         loaded++;
     }
@@ -403,16 +403,16 @@ void func_8015CAB0( void )
 
     loaded = 0;
     for ( i = 0; i < 18; i++ ) {
-        if ( D_8015F634->unk_48->unk_38->unk_4[i].unk_0.x < 0 ) {
+        if ( D_8015F634->unk_48->images->recs[i].clut.x < 0 ) {
             continue;
         }
-        n = D_8015F634->unk_48->unk_38->unk_4[i].unk_0.w * D_8015F634->unk_48->unk_38->unk_4[i].unk_0.h;
+        n = D_8015F634->unk_48->images->recs[i].clut.w * D_8015F634->unk_48->images->recs[i].clut.h;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         dst = D_8015D188;
         for ( k = 0; k < n; k++ ) {
             *dst++ = *src++;
         }
-        D_8015F634->LoadImage( &D_8015F634->unk_48->unk_38->unk_4[i].unk_0, (u_long *)D_8015D188 );
+        D_8015F634->LoadImage( &D_8015F634->unk_48->images->recs[i].clut, (u_long *)D_8015D188 );
         D_8015F634->DrawSync( 0 );
         loaded++;
     }
