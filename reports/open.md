@@ -1,9 +1,10 @@
 # The open functions
 
-The functions whose C does not count as matched: 37 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
-NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 38 have complete C, and for all of them
+The functions whose C does not count as matched: 31 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
+NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 32 have complete C, and for all of them
 `make equiv` finds no difference with retail's code.** What that is worth, and what it cannot show, stands below the
-table. State of 2026-12-22 (lane 142, which matched 28 of the 66 that were open).
+table. State of 2026-12-23 (lane 143, which matched `Map_StepWaveStrips` in six programs; lane 142 matched 28 of the 66 that
+were open).
 
 - **Bytes:** the size in retail.
 - **US off:** words that differ under GCC 2.7.2, by position as `make diff` counts them, and in brackets what is left
@@ -55,12 +56,12 @@ To see one: `tools/dk make equiv F=<function> M=<module> V=1`; its bytes: `tools
 
 ## What was never run
 
-Together the runs reach 99.5% of retail's instructions and 98.2% of the branch sides. The checks that the assembler
+Together the runs reach 99.4% of retail's instructions and 98.0% of the branch sides. The checks that the assembler
 puts behind a division (a zero divisor, 0x80000000 / -1) are not counted.
 
 - **Cannot happen:** a `rand()` below 0 (`Map_ActorRoute`); the last test of a switch whose other values are already
   gone (`Btl_CalcDamage`, `Menu_MoveCursor`, `Map_ActorRoute`); a loop that always has a round (`Spell_Heal`); a test
-  that repeats an earlier one (`Fld_DrawLayer`, `Map_EnterBestTime`, `Map_StepWaveStrips` of cdstg036); the copy loop
+  that repeats an earlier one (`Fld_DrawLayer`, `Map_EnterBestTime`); the copy loop
   for an unaligned destination, which is on the stack (`Sys_ExecOpening`, and opening's `main`).
 - **Can happen, and was not reached:** in opening's `main` part of the "PUSH START BUTTON" tiles, 30 instructions in
   all; in boot's `main` a few late states of the logo (its bytes are retail's).
@@ -160,17 +161,17 @@ What lane 142 left, after matching 28. The notes above each draft say what was t
 
 **Open, in the order of what a try could give:**
 
-1. **`Map_StepWaveStrips`:** one spelling closes five programs (cdstg035, 047, 049, 059, 118) and most of cdstg036.
-   About 3000 forms tried; `( i | 1 )` for `i + 1` is one word off, so the question is why the compiler does not combine
-   that index with the lines'.
-2. **`Btl_EffectDispell`:** the loop is right since lane 142, four registers rotate. `Btl_EffectRevive` and
-   `Btl_EffectEmLaser` had the same wall and are matched. **`Btl_EffectFlame`:** all but the head of step 1.
+1. **`Btl_EffectDispell`:** the loop is right since lane 142, four registers rotate. Lane 143: with one more weighted
+   reference on `live` (probe: `do { live++; } while ( 0 )`) EU is exact and US has retail's registers; what is left in
+   US is a frame 8 bytes too large (three leftovers of combine where retail has two). **`Btl_EffectFlame`:** all but
+   the head of step 1; lane 143: retail's order and its second load of the count come out when the divisor is read
+   through a pointer that the compiler cannot trace to `rec` (a probe; which pointer is unknown).
    **`Btl_EffectFlashRing`:** 5 words in EU.
-3. **`Map_StepQuadRow`** (3 words): one more insn that the loop pass counts and that leaves no code.
-4. **`Fld_DrawLayer`** (`x` is one or two references short), **`Fld_MoveLeader`**, **`Menu_MoveCursor`**,
+2. **`Map_StepQuadRow`** (3 words): one more insn that the loop pass counts and that leaves no code.
+3. **`Fld_DrawLayer`** (`x` has 21 or 22 references in the source, 17 in the draft), **`Fld_MoveLeader`**, **`Menu_MoveCursor`**,
    **`Spell_Heal`**, **`Btl_CalcDamage`:** a few variables swapped by the compiler's priorities, the same in US and EU,
    so the source counts a variable more or less often than the draft does.
-5. **`Btl_StepCosmicNova`, `Map_ActorRoute`, opening's `main`:** the wall is known, or the draft is still a first one;
+4. **`Btl_StepCosmicNova`, `Map_ActorRoute`, opening's `main`:** the wall is known, or the draft is still a first one;
    lane 142 did not work on the last two.
 
 What closed the 28 is in `AGENTS.md`, "Bekende spellingen (lane 142)".

@@ -1273,6 +1273,23 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Werkwijze (lane 142):** series varianten (volgorden, plaatsen, locals) parallel compileren tegen US én EU sloot meer dan losse
   pogingen. Zoek bij een lusmuur een gematchte functie met hetzelfde instructiepatroon en vergelijk deel 4 van `make why`. Wat open
   bleef en wat al uitgesloten is, staat in `reports/open.md` en boven elke draft.
+- **Bekende spellingen (lane 143): givs tellen.** De luspass voegt alleen givs samen met dezelfde factor en dezelfde optelling, en
+  reduceert een giv pas als zijn gebruik de lusgrootte waard is (`cc1 -dL`: "not worth while, X vs Y"). Tel dus hoe vaak retail
+  `i + 1` (of `( i + 1 ) * 2`) *opnieuw* uitrekent: elke keer dat de bron het uitschrijft, komt er een giv bij, en boven de drempel
+  wordt het één register. Een local die vóór een sprong gezet wordt (`y2 = y + 2;` vóór de `if`), is een giv die niet vervangen
+  kan worden maar wel samengaat met zijn uitgeschreven tweeling (`( i + 1 ) * 2` in de test). Zo sloot `Map_StepWaveStrips` in zes
+  programma's: `y2` voor de onderste lijn, de test uitgeschreven, en `i + 1` voor `v2` apart.
+- **Bekende spellingen (lane 143): geen local voor een waarde in een argument en een latere test.** `odd = i & 1;` bovenaan laat
+  het register van `odd` leven vanaf de eerste operand van de aanroep; `i & 1` uitgeschreven in het argument en in de test laat
+  het pas na het argument beginnen. Twee instructies korter leven is genoeg om een registerprioriteit om te draaien (cdstg036).
+- **Fantoomslots van 8 bytes, waar ze vandaan komen (lane 143).** GCC 2.7.2 maakt er een voor elke pseudo die een combine van drie
+  instructies achterlaat: de gekopieerde instaptest van een `for` waarvan de 0 nog leeft, en een `switch` op een `s16` waarvan het
+  geladen halfword daarna door `rec->step++` hergebruikt wordt. Tel ze per lus en per switch (`cc1 -dc`); cdk maakt ze niet. Is
+  ons frame 8 te groot, dan heeft retail één zo'n combine minder (cdef08 `Btl_EffectDispell`, open).
+- **Een store vóór een load die er niet van afhangt (lane 143).** De scheduler laat een store naar de branch zakken als hij
+  kan zien dat de volgende loads een ander veld lezen (zelfde pointer, andere offset), en CSE voegt twee loads van hetzelfde veld
+  samen als er geen store tussen staat. Houdt retail de store vóór de load en leest hij het veld daarna nog een keer, dan las de
+  bron het veld door een pointer die de compiler niet tot dezelfde kan herleiden (cdef09 `Btl_EffectFlame`, open: welke is onbekend).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
