@@ -17,10 +17,6 @@ extern monsterAiFn_t        monsterAiFns[10];       // Btl_RunMonsterAi
 extern s32  aiSkillRates[8];        // btlMonster_t skillRates
 extern u8   aiRunRates[2];          // btlMonster_t runRates
 
-// read only by this unit's C so far (owners open)
-extern s16  forcedEnemySkill;       // a skill every monster uses while it is set (< 0 for none),
-                                    // loaded with a new game (fld_party)
-
 //
 // btl_ai.c (the function names are invented, R7)
 //

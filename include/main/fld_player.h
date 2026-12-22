@@ -41,13 +41,19 @@ extern s32              savedInvisibleTime; // the player's spellTime (Invisible
                                             // Fld_StepStrips runs (invented name, R7)
 extern s16              windowsDelay;       // frames before windowsOn may be set again (30;
                                             // cleared by Fld_Init; invented name, R7)
+extern s16              windowsOn;          // the windows of the field may show (Fld_RunPlayer;
+                                            // also fld_layer, fld_anim, fld_actorstate; menu_main
+                                            // clears it; invented name, R7)
+extern s32              fldRunning;         // the field runs this frame: no battle, menu or screen
+                                            // and not held (Fld_RunFrame; fld_effect tests it;
+                                            // invented name, R7)
+extern u8               toolRequest;        // the leader's tool is asked for (set by Fld_RunPlayer;
+                                            // fld_tool and fld_script clear it; also menu_main,
+                                            // menu_party; invented name, R7)
 
 // read only by this unit's C so far (owners open: .sbss, .bss)
 extern s32              leaderClutShown;    // what of the leader's look is in VRAM, -1 nothing
 extern s32              leaderCellShown;    // (fld_leaderanim loads it, Sys_LoadChBin resets it)
-extern s32              leaderScreenX;      // the leader's x from the screen's centre (sys_main),
-                                            // where the leader's sounds are heard
-                                            // (Snd_PlayPanned)
 extern u16              noCarryQuarters;    // the quarter tiles of attribute 5 the leader is
                                             // on: no lifting there (Fld_BlockStep; invented
                                             // name, R7)

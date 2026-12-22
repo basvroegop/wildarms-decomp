@@ -9,6 +9,11 @@
 extern s32              leaderId;           // the party leader (Fld_SetLeader); passed to
                                             // Game_GetCharLook by fld_load's Sys_LoadChBin
 
+// .sbss common this unit reaches through $gp (defined here)
+extern s16              forcedEnemySkill;   // a skill every monster uses while it is set (< 0 for
+                                            // none; btl_ai), loaded with a new game
+                                            // (Game_InitNewGame; invented name, R7)
+
 // read by this unit's C and fld_script's (owner open: .bss)
 extern s32              returnArea;         // script variable 102: the area (Fld_SelectArea) of the
                                             // leader's kept place, gameState.partyX.., -1 for

@@ -93,6 +93,10 @@ extern u8               attractMode;        // .sbss common: the scene that open
                                             // the menu's button leads back (invented name, R7)
 extern u8               demoMode;           // .sbss common; nonzero on a demo disc (boot's
                                             // setting byte 7); bit 0x2: the \DEMO1 directory
+extern u8               debugFlags;         // .sbss common: the debug keys, from boot's setting
+                                            // byte 5: 0x1 the levels in the Status window
+                                            // (menu_status), the free view (sys_meter) and the
+                                            // debug battle camera (btl_main)
 extern u8               showEnding;         // .sbss common; main reaches it through $gp, no code
                                             // reads it (Fld_ScrEnding sets the setting byte too)
 extern s32              runFlags;           // RUNF_*
@@ -136,6 +140,9 @@ extern volatile u32     frameStep;          // .sbss common; volatile: two loads
 // the view
 extern s16              scaleX;             // .sbss common; main reaches it through $gp
                                             // (fld_player, fld_actorstate absolutely)
+extern s32              leaderScreenX;      // .sbss common: the leader's x from the screen's
+                                            // centre, where the leader's sounds are heard
+                                            // (Snd_PlayPanned: fld_player, fld_effect, fld_tool)
 extern s8               shakeOffsets[];     // .data: screen shake offsets
 extern s32              viewZoom;           // how much nearer the view is, near a place of the
                                             // world map (fld_contact)
