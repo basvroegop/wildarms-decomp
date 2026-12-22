@@ -305,6 +305,39 @@ open 712B4's file. Suggested files: `btl_message.c` (messages and numbers), `btl
 menu groups), `btl_stats.c` (stats .. the Force gauge), `btl_unit.c` (hits taken .. spells). Not
 moved: no byte evidence for a boundary inside the unit.
 
+**`827E4`, `83188`, `858BC`, `8ACEC`: the battle menu's windows and the Auto Battle (lane 119,
+2026-12-22; no boundary moved).** The battle menu (7EDCC) builds `battleMenuWindows` from its
+descriptors; these units hold five of its windows. Banners in the four `.c` files and in `858BC.h`:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 827E4 | the party window | 80093404-80093DA8 | `battleMenuWindows[0]`: `Btl_PartyWin{Open,Close,Update,Draw}`, `Btl_PartyWindow`; picks the member whose Skill, Equip, Auto Battle or Status window opens (by `MENU_*`), or a member as a target (Btl_PickPartyTarget; Cecilia's Dual Cast opens her skill window again) | .data 800CA470 (`btlPartyWinRects`, `btlPartyWinHandlers`); .sdata 800D28A0-800D28A8 ("%8s", "%4d") |
+| 83188 | the unit formation window | 80093DA8-80094570 | `battleMenuWindows[9]` ("Unit: Change unit formation."): `Btl_FormationWin*`, `Btl_FormationWindow`; writes `gameState.formation` | .data 800CA488 (`btlFormationWinRects`, `btlFormationWinHandlers`); .sbss 800D2B08 (`formationLeft`, `formationLastStep`); .bss 800DD2E8-800DD340 (`btlFormationWinPanels`, `formationOld`, `formationNew`, `formationCursors`) |
+| 83188 | the status window | 80094570-800950C8 | `battleMenuWindows[7]`: `Btl_ShowMemberName`, `Btl_StatusWin{Setup,Open,Close,Update,Draw}`, `Btl_StatusWindow` (the gauge, levels, states, hp and mp; a pick swaps the turn order place) | .data 800CA4B0 (`btlStatusWinRects`, `btlStatusWinHandlers`); .sbss `statusOrderPlace`; .bss `btlStatusWinPanels`, `statusGaugePolys` |
+| 83188 | item checks | 800950C8-80095234 | `Menu_GetItemDef`, `Menu_CanUseItem` (in or out of battle; Cecilia's Mystic reads the item's hidden power), `Menu_GetItemTarget` | - |
+| 83188 | the item window | 80095234-80095A08 | `battleMenuWindows[1]`: `Btl_ItemWin*`, `Btl_ItemWindow`, `Menu_SetItemBright` (no caller); Bullet Clip opens Rudy's ARM list, Dist Dims has its own kind | .data 800CA4D8 (`btlItemWinRects`, `btlItemWinHandlers`) |
+| 83188 | the skill window | 80095A08-8009648C | `battleMenuWindows[3]` (ARMs, Fast Draws, spells): `Btl_SkillWin*`, `Btl_SkillWindow` | .data 800CA4F0 (`btlSkillWinRects`, `btlSkillWinHandlers`); .sdata 800D28BC (`dualCastPicked`); .sbss `skillTargetBits`; .bss `btlSkillWinPanels` |
+| 858BC | the Force window | 8009648C-80096C44 | `battleMenuWindows[10]`: `Btl_ForceWin*`, `Btl_ForceWindow` (by `forceNames`, `forceHelp`) | .data 800CA518 (`btlForceWinRects`, `btlForceWinHandlers`) |
+| 858BC | the TMD converter | 80096C44-80097814 | `Btl_TmdConvBegin`, `Btl_TmdConvCount`, `Btl_TmdMoveTPage`, `Btl_TmdMoveClut`, `Btl_TmdConvF3`/`FT3`/`G3`/`GT3`, `Btl_TmdConvPrims`, `Btl_ConvertTmd` (no caller): a TMD into the battle's model records (`tmdConv_t`, `btlMeshHeader_t`, `tmdF3_t` ..) | .sbss 800D2F84 (`tmdConv`, rest_sbss) |
+| 858BC | the monsters' AI | 80097814-800987B8 | `Btl_CanPaySpell`, `Btl_PickMonsterSkill` (weighted by `skillRates`), `Btl_LoadMonsterAi`, `Btl_PartyOutlevels`, `Btl_TryMonsterSkill`, the ten handlers `Btl_Ai*` (`monsterAiFns`, by `btlMonster_t unk_80[0]`), `Btl_RunMonsterAi`, `Btl_TargetMonsterCmdSlot`, `Btl_TargetMonsterCmd` | .data 800CA530 (`monsterAiFns`); .bss 800DD430 (`aiSkillRates`, `aiRunRates`) |
+| 858BC | Auto Battle: the lists | 800987B8-80098F48 | `Btl_ListAutoArms`, `Btl_FindAutoArm`, `Btl_ListAutoFastDraws` (asm), `Btl_FindAutoFastDraw`, `Btl_ListAutoSpells`, `Btl_FindAutoSpell`, `Btl_GetRuneIndex`, `Btl_FindAutoItem` | .data 800CA558 (`autoArmOrder`), 800CA564 (`autoFastDrawOrder`), 800CA5A0 (`autoSpellOrder`), 800CA5E8 (no user) |
+| 858BC | Auto Battle: Forces, items and runes | 80098F48-800995D0 | `Btl_GetAutoForce`, `Btl_AutoUseItem`, the berries (`Btl_AutoHealBerry`, `...Defense`, `...Reserve`, `...ByPlan`), the healing runes' Guardians (`Btl_AutoLoveRune`, `Btl_AutoLifeRune`, `Btl_AutoHealRunes`) | - |
+| 858BC | Auto Battle: the turn | 800995D0-80099810 | `func_800995D0`, `func_800995D8` (empty), `Btl_AutoTurn`, `Btl_PickAutoCmd` (by party slot) | - |
+| 858BC | Rudy's Auto Battle | 80099810-8009A8E8 | `Btl_RudyAutoDefend`, `Btl_RudyAutoRecover`, one per plan (`Btl_RudyAllOut` .. `Btl_RudyReserve`), `Btl_RudyAutoTurn`, `Btl_RudyAutoCmd` | .data 800CA5F8 (`rudyDefendPcts`), 800CA604 (`rudyHealPcts`), 800CA624 (`rudyBalancedMasks`); .sdata 800D28C0 (`rudyHealOrder`) |
+| 858BC, 8ACEC | Jack's Auto Battle | 8009A8E8-8009BD6C | `Btl_JackAutoDefend`, `Btl_JackAutoRecover`, `Btl_CheckFastDrawTarget`, `Btl_JackAllOut`, `Btl_JackBalanced`, `Btl_JackDefense`; in 8ACEC `Btl_JackSurvival`, `Btl_JackReserve`, `Btl_JackAutoTurn`, `Btl_JackAutoCmd` | .data 800CA628 (`jackDefendPcts`), 800CA634 (`jackHealPcts`), 800CA654 (`jackBalancedMasks`); .sdata 800D28C8 (`jackHealOrder`); rodata 8001EF68 (8ACEC's jump table) |
+
+The switch jump tables are each unit's rodata (83188 8001EE64-8001EF24, 858BC 8001EF24-8001EF68, 8ACEC
+8001EF68-8001EF94). The three window units follow one pattern (handlers, then the rect list and handler table in
+`.data`, then the dispatcher), as the field's windows do in 472B0/4F968/515FC. 83188's item checks
+sit between two windows and read as part of the item window's file. 858BC holds four themes: the
+Force window ends the menu windows, and the TMD converter, the monsters' AI and the Auto Battle
+follow. Jack's plans run on into 8ACEC without a break in the text, and Cecilia's (8B14C) follow in
+the same shape, so Rudy's, Jack's and Cecilia's plans could be one file per character or one for the
+three. Suggested files: `btl_menu_party.c` (827E4), `btl_menu_member.c` (83188, or one per window),
+`btl_menu_force.c` (the Force window), `btl_tmd.c` (the TMD converter), `btl_ai.c` (the monsters'
+AI), `btl_auto.c` (the lists, helpers and the turn), `btl_auto_rudy.c`, `btl_auto_jack.c` (858BC's
+Jack group with 8ACEC). Not moved: no byte evidence for a boundary inside the units.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`

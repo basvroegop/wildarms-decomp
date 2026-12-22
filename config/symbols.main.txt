@@ -1153,8 +1153,8 @@ D_800C892C = 0x800C892C; // size:0xC
 btlPartyWinRects = 0x800CA470; // type:RECT size:0x0
 btlItemWinRects = 0x800CA4D8; // type:RECT size:0x0
 // 858BC .data: the empty rect list of its window (a zero-length RECT array at the address of the
-// handler table D_800CA518); the size of D_800CA564, so that the asm users reach its members as
-// D_800CA564 + n
+// handler table btlForceWinHandlers); the size of autoFastDrawOrder, so that the asm users reach
+// its members as autoFastDrawOrder + n
 btlForceWinRects = 0x800CA518; // type:RECT size:0x0
 autoFastDrawOrder = 0x800CA564; // size:0x39
 // 515FC .data: the empty rect list of its windows (a zero-length RECT array at the address of the
@@ -1180,7 +1180,7 @@ D_800D2B08_panels = 0x800D2B08; // size:0x0 allow_duplicated:True
 formationLeft = 0x800D2B08; // size:0x4 allow_duplicated:True
 D_800D2B18_panels = 0x800D2B18; // size:0x0 allow_duplicated:True
 skillTargetBits = 0x800D2B18; // size:0x1 allow_duplicated:True
-// and the empty panel list of the window of func_8009648C/func_800964DC (858BC), at the
+// and the empty panel list of the Force window (858BC, Btl_ForceWinOpen/Btl_ForceWinClose), at the
 // address of 8CCB8's first .sbss variable, the colour D_800D2B20
 D_800D2B20_panels = 0x800D2B20; // size:0x0 allow_duplicated:True
 D_800D2B20 = 0x800D2B20; // size:0x4 allow_duplicated:True

@@ -277,8 +277,24 @@ modules en alle workers:
   (`Btl_StartTakeHit(s)` met `HITF_*`, de zes wrappers `Btl_HitTargets` .. `Btl_FlinchTargetsBy`, `nextHitByGroup`/`Slot`,
   `Btl_TakeDamage`), `Btl_ForEachUnit` met `UNITS_*`, `Btl_TryCounter`, `Btl_TryReflect` en de animatiehelpers van de
   monsters (`Btl_GetMonsterAnim*`, `Btl_GetMonster*MoveKind`). Members: `btlUnit_t.defends` (was `unk_10D`) en
-  `gauge` (was `unk_1`) van het Force-record op `gameState.unk_414`. Vijf functies zonder caller of zonder duidelijke
+  `gauge` (was `unk_1`) van het Force-record op `gameState.forces` (was `unk_414`). Vijf functies zonder caller of zonder duidelijke
   rol houden `func_`: `func_8007E064`, `func_8007E92C` (leeg), `func_8007F42C`, `func_8007EC70`, `func_80081BA0`.
+- **Naamronde 119 (lane 119, 2026-12-22): units 827E4, 83188, 858BC (en 8ACEC).** De vensters van het gevechtsmenu naar
+  hun plaats in `battleMenuWindows` en de ring-iconen (`MENU_UNIT`, `MENU_FORCE`, `MENU_FIGHT`, `MENU_ATTACK`,
+  `MENU_DEFEND`, `MENU_RUN` in `menu_window.h`, uit `btlCmdCaptions`): het partyvenster (`Btl_PartyWin*`, 827E4), de
+  opstelling ("Unit: Change unit formation.", `Btl_FormationWin*`, `formationOld`/`New`/`Cursors`; `gameState.formation`
+  was `unk_420`), status, items (`Menu_CanUseItem`, `Menu_GetItemTarget`; `ITEM_BULLET_CLIP`, `ITEM_DIST_DIMS`) en skills
+  (`Btl_SkillWin*`, `dualCastPicked`, `skillTargetBits`) in 83188, en het Force-venster (`Btl_ForceWin*`; `forceRecord_t`
+  met `known`, `gameState.forces` was `unk_414`) in 858BC. `menuState_t`: `itemId`/`itemTop`/`itemSlot` en
+  `skillId`/`skillTop`/`skillSlot`. Verder in 858BC de TMD-omzetter (`Btl_TmdConv*`, `Btl_ConvertTmd` zonder caller;
+  `tmdConv_t`, `btlMeshHeader_t`, `tmdF3_t` .. `tmdGT3_t`), de AI van de monsters (`monsterAiFns`/`monsterAiFn_t`,
+  `Btl_Ai*`, `Btl_PickMonsterSkill`, `Btl_RunMonsterAi`, `Btl_TargetMonsterCmd*`; `btlMonster_t.runRates`, `skills`,
+  `skillRates`, `aiSkillRates`/`aiRunRates`) en de Auto Battle naar `autoBattleNames` en de Cecilia-namen van 8B14C
+  (`Btl_ListAuto*`/`Btl_FindAuto*`, `Btl_GetAutoForce`, `Btl_AutoHealBerry*`, `Btl_Auto{Love,Life}Rune`, `Btl_AutoTurn`,
+  `Btl_PickAutoCmd`, `Btl_Rudy*`, `Btl_Jack*` tot in 8ACEC; `autoArmOrder`, `autoFastDrawOrder`, `autoSpellOrder`,
+  `rudy*`/`jack*` `DefendPcts`/`HealPcts`/`BalancedMasks`/`HealOrder`; `FASTDRAW_HEAL_BLADE`). Kaart en voorgestelde
+  bestanden in `reports/units.md` (§5); geen grens verlegd. `func_800995D0`/`func_800995D8` (leeg) en `D_800CA5E8` (geen
+  gebruiker) houden hun naam; de vensteropties 0x100/0x200/0x1000/0x8000 blijven getallen (per venster een eigen betekenis).
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -570,7 +586,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   `func_80063B00`.
 - **W. Een inline helper met US- en EU-bewijs (besluit van de gebruiker, 2026-12-12).** Een `static inline` helper telt
   als echt als hij US en EU (cdk) exact maakt, geen gewone C-vorm zonder helper dat doet, en hij een benoembare taak heeft
-  (R16). Het label noemt het bewijs. Toegepast: 6491C `func_800784E4`; 858BC `func_800989F0` alleen als EU het bevestigt.
+  (R16). Het label noemt het bewijs. Toegepast: 6491C `func_800784E4`; 858BC `Btl_ListAutoFastDraws` (was `func_800989F0`) alleen als EU het bevestigt.
 - **X. Een generieke local hergebruikt als extra referentie (besluit van de gebruiker, 2026-12-14).** 5BA18 `func_8006EB1C`:
   `k` (het snelheidsverschil) houdt ook de wisselkans (`k = D_800C8E88[j]; if ( func_8006C054( 100, k ) )`). Direct
   meegeven laat `k` `$a3` verliezen aan de giv `&ids[k]` (17 woorden); US en EU (cdk) zijn exact met het hergebruik. Telt als
@@ -600,7 +616,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
     (het object komt uit de 3.0-set en heeft geen SDK-header).
   - **Libsnd-namen uit de linkvolgorde:** houden, met hun markering.
   - **Open blijven:** `volatile` op `D_800D3024`, de no-op-store in `func_80063B00`, de `u8`-helper in
-    `func_800989F0`, de gemeenschappelijke staart van 10770, en het leadblok.
+    `Btl_ListAutoFastDraws` (was `func_800989F0`), de gemeenschappelijke staart van 10770, en het leadblok.
 
 ### Opgeschoond en beslist door de orchestrator (2026-11-29, op verzoek van de gebruiker)
 
@@ -640,7 +656,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | geval | functies | wat er beslist moet worden |
 |---|---|---|
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `unk8010DFB8Ext_t` (guard `D_8010DFB8_AS_EXT` in `game_state.h`; EU adresseert ze als blok-offsets); `D_8010E150` blijft los voor `Fld_ScrReturn` (was `func_8004C150`); 546B4 `func_800653E0` leest `D_8010E158` los (zelfde bytes, besluit D) | — |
-| Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `func_80024F48` (0x68), 712B4 `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `func_80095BF4` (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
+| Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `func_80024F48` (0x68), 712B4 `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `Btl_CalcDamage` (was `func_80070B78`): dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
 | CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `func_8015D4B4`, cdstg001 `func_80153F40`, cdstg038 `func_80157B24`, cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`. **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel) | een zuster of ander bewijs voor het type |
 | Scalaire store via `unk_44` | cdstg005 `func_8015D3E8`: alleen exact met `*(s32 *)D_8015F634->unk_44 = ...` (GCC 2.7.2 herlaadt dan de globale pointer). **Open gelaten (gebruiker, 2026-12-17):** geen union-view in de interface op basis van één store | ander bewijs voor een `s32 *`-view |
@@ -794,7 +810,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   (`left = i * 16 - 4;` bovenaan, 546B4 `func_80065B20`). Hoogt retail `i` vóór `p` op, dan hoort `p++` in de `for`-kop.
 - **Bekende spelling (lane 89): de SDK-macro groepeert de som.** Waar retail een optelling anders associeert dan de
   draft, geeft vaak `setXYWH( p, x, y, w, h )` (of `setXY4`) de goede groepering: een `+1` in de breedte wordt
-  `( x0 + 1 ) + w` (83188 `func_8009488C`). Een smalle cast `( s16 )( ... )` op een coördinaat kan nodig zijn als beide
+  `( x0 + 1 ) + w` (83188 `Btl_StatusWinDraw` (was `func_8009488C`)). Een smalle cast `( s16 )( ... )` op een coördinaat kan nodig zijn als beide
   compilers hem tonen; noteer het gemeten bewijs.
 - **Bekende spellingen (lane 94):** houdt retail een sign-extensie (`sll/sra 16`) die elke spelling laat vallen, kijk dan hoe
   een operand eerder in de functie opgehoogd wordt: `to += 0x1000` geeft dezelfde `ori` als `to |= 0x1000`, maar combine kan dan
@@ -833,7 +849,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   elk gebruik (`Fld_GetRect( i )->`, 13CAC `func_80026A40`). Stores in hetzelfde blok als een constante returnwaarde komen na
   `v0 = const`; zet ze aan het eind van elke arm (33EE8 `Fld_ScrSetTarget` (was `func_8004F458`)). `setRECT` laadt x, y, w, h vóór elke store (13CAC
   `func_8002E9D8`). Vormt EU een memberadres als symbool + k en telt het er nog een constante bij, dan verwees de bron naar het
-  member op +k, vaak een pointer-local uit de zusterfunctie (858BC `func_8009693C`, besluiten B3 en O). Open: 13CAC
+  member op +k, vaak een pointer-local uit de zusterfunctie (858BC `Btl_ForceWinDraw` (was `func_8009693C`), besluiten B3 en O). Open: 13CAC
   `func_8002B368` (registermuur, 34 woorden), 51BE4 `func_80063804` (US-frame 68 ongelezen bytes, EU 4: artefact; waarschijnlijk
   een helper).
 - **Bekende spellingen (lane 101):** `s16`-locals voor tabelwaarden (palet, schaduw) geven retails kopieën per lus; één
@@ -1044,7 +1060,7 @@ Open:
     in één pseudo, en een tweede local verplaatst een register. Waarschijnlijk hergebruikte het team generieke
     locals (`n`, `i`, `id`). Elke uitzondering blijft bewijs uit de bytes nodig hebben.
 11. ~~`827E4` meerdere bronbestanden~~: gesplitst (2026-12-03): `827E4` | `83188` (0x80093DA8); `858BC` begint nu op
-    0x8009648C (`D_800CA518` noemt `func_8009648C` als open-handler).
+    0x8009648C (`btlForceWinHandlers` (was `D_800CA518`) noemt `Btl_ForceWinOpen` (was `func_8009648C`) als open-handler).
 12. **Tabel `D_800C8FD0`** (battle-state-handlers) staat in de `.data` van `6491C`, maar noemt `Btl_StateStart` (was `func_80073150`)
     (`5BA18`) en alle 20 functies van `62670`. Waarschijnlijk hoort hij bij `62670`, en is `Btl_StateStart` (was `func_80073150`) daar de
     eerste functie.
