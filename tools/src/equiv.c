@@ -502,6 +502,14 @@ static void sum_call(sum_t *s, ast_t *t, u32 target, int depth)
         for (int k = 0; k < c->nrd[i]; k++)
             if (v.k != AV_SP)
                 sum_mem(s, v, c->rd[i][k].off, c->rd[i][k].n, 0);
+            else /* a local of this function: what it holds is read */
+                for (s32 o = c->rd[i][k].off & ~3; o < c->rd[i][k].off + c->rd[i][k].n; o += 4)
+                    if (ss_at(t, v.off + o))
+                        demand(s, *ss_at(t, v.off + o), FULL);
+        if ((c->rdunk[i] || (c->variadic && i > 0)) && v.k == AV_SP)
+            for (s32 o = 0; o < 0x40; o += 4)
+                if (ss_at(t, v.off + o))
+                    demand(s, *ss_at(t, v.off + o), FULL);
         for (int k = 0; k < c->nwr[i]; k++)
             if (v.k != AV_SP)
                 sum_mem(s, v, c->wr[i][k].off, c->wr[i][k].n, 1);
@@ -614,7 +622,7 @@ static void sum_insn(sum_t *s, ast_t *t, u32 w, u32 gp)
             n = a;
             n.off += imm;
             n.fill = 1;
-            if (a.k == AV_SP && a.known && n.off >= 0 && n.off < 16 && rt != 29)
+            if (a.k == AV_SP && a.known && n.off >= 0 && n.off < 64 && rt != 29)
                 s->variadic = 1;
         }
         break;
@@ -1038,6 +1046,9 @@ static u32 input_val(u64 key, int w, u32 pc)
             if (iv != (u32)key /* mapIface's numbers, before the game fills them in */
                 && !((g_in->seed & 3) == 1 && iv + 0x10000 < 0x20000 && !(r >> 50 & 3)))
                 v = iv;
+            /* in some runs a table that starts out clear is full, so that a search for a free entry fails */
+            if (!iv && (g_in->seed >> 4 & 31) == 1)
+                v = 0x01010101;
         }
     }
     for (int i = 0; i < g_in->nov; i++)
@@ -1957,6 +1968,8 @@ static const char *fname(u32 a)
     return f ? f->name : NULL;
 }
 
+static u64 g_moved; /* words moved: work that no step counts */
+
 /* The functions that move memory do it. */
 static int builtin(side_t *s, const char *nm, u32 pc, int *st)
 {
@@ -1989,6 +2002,7 @@ static int builtin(side_t *s, const char *nm, u32 pc, int *st)
             mem_load(s, b + i, k, 0, 0, pc, &v, &u, &nd);
         mem_store(s, a + i, k, v, u, nd, pc);
         i += k;
+        g_moved++;
     }
     s->v[2] = s->v[4];
     s->u[2] = 0;
@@ -3222,6 +3236,8 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
             if (st == ST_RESTART && sd == ST_RESTART && ++drestart > 40)
                 st = ST_DONE, sd = ST_INVALID; /* ours keeps running into addresses that are none */
         } while (st == ST_RESTART && ++tries < 300 && insns < budget);
+        insns += g_moved * 8;
+        g_moved = 0;
         res->tried++;
         if (!res->runs && res->tried >= 400)
             break;
@@ -3577,7 +3593,7 @@ static void run_job(const job_t *j, result_t *res, int mutants)
     func_t *f = module_func(&m->m, j->name);
     char err[256];
     if (!f || !f->has_raddr || !img_at(f->raddr, NULL)) {
-        res->status = 2;
+        res->status = 4; /* an inline helper, not a function of retail */
         snprintf(res->note, sizeof(res->note), "no retail address");
         return;
     }
@@ -3698,11 +3714,13 @@ int main(int argc, char **argv)
         while (wait(NULL) > 0)
             ;
     }
-    int cnt[4] = {0}, mut = 0, caught = 0, maybe = 0, perhaps = 0;
-    static const char *const word[] = {"equal", "DIFFERS", "untested", "CRASHED"};
+    int cnt[5] = {0}, mut = 0, caught = 0, maybe = 0, perhaps = 0;
+    static const char *const word[] = {"equal", "DIFFERS", "untested", "CRASHED", "inline"};
     for (int i = 0; i < g_njob; i++) {
         result_t *r = &res[i];
         cnt[r->status]++;
+        if (r->status == 4 && !names.n)
+            continue;
         mut += r->mut;
         caught += r->caught;
         maybe += r->maybe;
@@ -3729,7 +3747,7 @@ int main(int argc, char **argv)
     long ci = 0, ni = 0, ce = 0, ne = 0;
     for (int i = 0; i < g_njob; i++)
         ci += res[i].cinsn, ni += res[i].ninsn, ce += res[i].cedge, ne += res[i].nedge;
-    printf("equiv: %d functions: %d equal, %d differ, %d untested", g_njob, cnt[0], cnt[1], cnt[2] + cnt[3]);
+    printf("equiv: %d functions: %d equal, %d differ, %d untested", g_njob - cnt[4], cnt[0], cnt[1], cnt[2] + cnt[3]);
     if (perhaps)
         printf(" (%d of the equal ones with a perhaps)", perhaps);
     if (ni && ne)
