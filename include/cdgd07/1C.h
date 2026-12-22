@@ -1,4 +1,5 @@
-// 1C.h -- what cdgd07's 1C.c defines (BIN\CDGD.BIN entry 07; placeholder unit name, R7)
+// 1C.h -- what cdgd07's 1C.c defines: the attack of Ge Ramtos, the Guardian of the Death Rune
+// (BIN\CDGD.BIN entry 7). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDGD07_1C_H
 #define CDGD07_1C_H
@@ -8,24 +9,37 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly: asm/cdgd07/data/1218.data.s)
-extern s32                  D_8017D218[2][4];   // the animations of func_8017C01C's steps, per
-                                                // D_8017D268; -1 ends a row
-extern s32                  D_8017D238[3][4];   // per loaded animation: a sound id (-1 none),
-                                                // then up to 3 cue frames (-1 ends)
-extern u8                   D_8017D268;     // set by func_8017C01C when the command kind is
-                                            // below 21
-extern s32                  D_8017D27C;     // frames since func_8017C01C's effect cue
+// its effect kinds (btlOverlayEffectFns)
+#define FXKIND_BARRAGE          ( FXKIND_OVERLAY + 54 )  // Btl_EffectBarrage
+#define FXKIND_PORTAL           ( FXKIND_OVERLAY + 65 )  // Btl_EffectPortal
+#define FXKIND_SPRITE_CIRCLE    ( FXKIND_OVERLAY + 66 )  // Btl_EffectSpriteCircle
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-void func_8017C5BC( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C578( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C680( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C620( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C6C4( btlCtx_t *ctx, btlObj_t *obj );
-s32  func_8017C728( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-s32  func_8017CA78( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-s32  func_8017C978( btlCtx_t *ctx, VECTOR *pos );
-s32  func_8017CE9C( btlCtx_t *ctx, VECTOR *pos );
+// .data (still assembly: asm/cdgd07/data/1218.data.s)
+extern s32     guardianAnims[2][4];         // per plainGuardian the animations of
+                                            // Btl_RunGeRamtosCmd's steps; -1 ends a row
+extern s32     guardianSounds[3][4];        // per animation a sound id (-1 none), then up to 3 cue
+                                            // frames (-1 ends)
+extern u8      plainGuardian;               // the command is Summon Guardian, not the Force High
+                                            // Guardian (action below RUNE_COUNT)
+extern s32     cueFrames;                   // frames since the attack started
+
+/* ===== The command ===== */
+
+s32  Btl_RunGeRamtosCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The camera ===== */
+
+void Btl_CamGrownHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamEnterHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttackHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamGrown( btlCtx_t *ctx, btlObj_t *obj );
+
+/* ===== The effects ===== */
+
+s32  Btl_SpawnBarrage( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  Btl_SpawnPortal( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  Btl_SpawnBurst( btlCtx_t *ctx, VECTOR *pos );
+s32  Btl_SpawnSpriteCircle( btlCtx_t *ctx, VECTOR *pos );
 
 #endif /* CDGD07_1C_H */
