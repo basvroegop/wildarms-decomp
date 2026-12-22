@@ -1700,6 +1700,13 @@ menuListShown = 0x800D2F88;
 skillWinPanels = 0x800DC908;
 menuListCounts = 0x80104E00;
 menuListIds = 0x8010E6C0;
+// 4C9D8 (lane 123): the Equip window of the main menu and the equipment list it opens
+equipWinRects = 0x800C89B8;
+equipWinHandlers = 0x800C89C8;
+equipListWinRects = 0x800C89E0;
+equipListWinHandlers = 0x800C89F0;
+equipWinPanels = 0x800DC938;
+equipListWinPanels = 0x800DC968;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3117,6 +3124,17 @@ Menu_SkillWinClose = 0x8005C278; // type:func
 Menu_SkillWinUpdate = 0x8005C2A0; // type:func
 Menu_GetSkillBright = 0x8005CA40; // type:func
 Menu_SkillWinDraw = 0x8005CBB8; // type:func
+// 4C9D8 (lane 123): the Equip window of the main menu and the equipment list it opens
+Menu_EquipWinOpen = 0x8005D5F8; // type:func
+Menu_EquipWinClose = 0x8005D630; // type:func
+Menu_EquipWinUpdate = 0x8005D658; // type:func
+Menu_GetMemberBright = 0x8005D9F4; // type:func
+Menu_EquipWinDraw = 0x8005DA60; // type:func
+Menu_EquipListWinOpen = 0x8005DE0C; // type:func
+Menu_EquipListWinClose = 0x8005DE80; // type:func
+Menu_EquipListWinUpdate = 0x8005DEA8; // type:func
+Menu_EquipListWinDraw = 0x8005E17C; // type:func
+Menu_EquipListWindow = 0x8005EDE4; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

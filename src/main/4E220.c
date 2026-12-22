@@ -384,7 +384,7 @@ void func_8005FE24( menuWindow_t *win, u_long *ot )
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
         shade = win->panel.bright;
-        win->panel.bright = func_8005D9F4( win, shade );
+        win->panel.bright = Menu_GetMemberBright( win, shade );
         Menu_DrawSprt( 10, ( ch->autoBattle * 16 ) | 10, 12, 12, 0, 180, 32, 0x1F3 );
         for ( i = 0; i < 6; i++ ) {
             Menu_DrawSprt( 10, i * 16 + 10, 12, 12, 12, 180, 48, 0x1F3 );
