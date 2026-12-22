@@ -1,6 +1,6 @@
 # Translation units of the game code (WILDARMS.EXE)
 
-The game text (0x80021390-0x800B0654, 1648 functions) is split into **76 units**, one C file each
+The game text (0x80021390-0x800B0654, 1648 functions) is split into **82 units**, one C file each
 (`src/main/<prefix>_<topic>.c`; invented names, R7). Until lane 134 (2026-12-22) a unit was called after its file
 offset: section 12 has the old names, which sections 8 and 10 still use, and section 11 the plan of the files to come.
 Six of the units are also linked into SCUS_946.08 and OPENING.EXE (section 9). Each unit's rodata is a paired `.rodata`
@@ -137,8 +137,14 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `btl_auto.c` | 800987B8-80099810 | - | 800CA558-800CA5F8 | - | - | - | 21 | group boundary, split in lane 138 (section 11) | existence: a choice (section 11) |
 | `btl_auto_rudy.c` | 80099810-8009A8E8 | 8001EF54-8001EF68 | 800CA5F8-800CA628 | 800D28C0-800D28C8 | - | - | 9 | group boundary, split in lane 138 (section 11) | existence: a choice (section 11) |
 | `btl_auto_jack.c` | 8009A8E8-8009BD6C | 8001EF68-8001EF94 | 800CA628-800CA658 | 800D28C8-800D28D0 | - | - | 10 | rodata 8001EF68 jtbl residue 4→0; start feasible 8009A8E8..8009BA8C (9 positions); lane 138 moved it from 8009B90C to the first of them, the start of Jack's functions (section 11) | existence high, position medium |
-| `btl_auto_cecilia.c` | 8009BD6C-8009D8D8 | 8001EF94-8001EFC0 | 800CA658-800CA688 | 800D28D0-800D28D8 | - | - | 16 | rodata 8001EF94 jtbl residue 0→4; start feasible 8009BD6C..8009CE78 (9 positions) | existence high, position medium |
-| `btl_uppereffect.c` | 8009D8D8-800A7318 | 8001EFC0-8001F0A8 | 800CA688-800CAC84 | 800D28D8-800D2930 | 800D2B20-800D2B30 | 800DD454-800DD468 | 142 | rodata 8001EFC0 J→D; start feasible 8009D824..800A67B0 (137 positions) | existence high, position low |
+| `btl_auto_cecilia.c` | 8009BD6C-8009D824 | 8001EF94-8001EFC0 | 800CA658-800CA688 | 800D28D0-800D28D8 | - | - | 12 | rodata 8001EF94 jtbl residue 0→4; start feasible 8009BD6C..8009CE78 (9 positions) | existence high, position medium |
+| `btl_armhit.c` | 8009D824-8009DFD8 | - | 800CA688-800CA6B0 | - | - | - | 14 | group boundary, split in lane 139 (section 11); the end of the old `8B14C` and the start of the old `8CCB8` | existence: a choice (section 11) |
+| `btl_fastdrawhit.c` | 8009DFD8-8009EEB8 | - | 800CA6B0-800CA704 | 800D28D8-800D28DC | - | - | 24 | group boundary, split in lane 139 (section 11) | existence: a choice (section 11) |
+| `btl_enemyhit.c` | 8009EEB8-800A0D2C | - | 800CA704-800CAA84 | - | - | - | 46 | group boundary, split in lane 139 (section 11) | existence: a choice (section 11) |
+| `btl_guardianhit.c` | 800A0D2C-800A1778 | - | 800CAA84-800CAAD8 | - | - | - | 8 | group boundary, split in lane 139 (section 11) | existence: a choice (section 11) |
+| `btl_upperstart.c` | 800A1778-800A3620 | - | 800CAAD8-800CAC6C | - | - | - | 35 | group boundary, split in lane 139 (section 11) | existence: a choice (section 11) |
+| `btl_uppereffect.c` | 800A3620-800A6510 | - | - | - | 800D2B20-800D2B28 | - | 12 | group boundary, split in lane 139 (section 11) | existence: a choice (section 11) |
+| `menu_screen.c` | 800A6510-800A7318 | 8001EFC0-8001F0A8 | 800CAC6C-800CAC84 | 800D28DC-800D2930 | 800D2B28-800D2B30 | 800DD454-800DD468 | 7 | a proven boundary (rodata 8001EFC0 J→D) lies somewhere in 8009D824..800A67B0 (137 positions); all seven cuts of lane 139 lie in it, this one is the last and fits it best (`.sbss` alignment, section 11) | existence high, position low |
 | `menu_name.c` | 800A7318-800A8890 | 8001F0A8-8001F0F0 | 800CAC84-800CAD08 | 800D2930-800D2954 | 800D2B30-800D2B50 | 800DD468-800DD4C8 | 10 | rodata 8001F0A8 J→S; start feasible 800A72C0..800A7D28 (8 positions) | existence high, position medium |
 | `menu_shop.c` | 800A8890-800AEC78 | 8001F0F0-8001F0FC | 800CAD08-800CAD14 | 800D2954-800D29B4 | 800D2B50-800D2B80 | 800DD4C8-800DD5D0 | 36 | rodata 8001F0F0 J→S; start feasible 800A8890..800A8D44 (3 positions) | existence high, position high |
 | `menu_controller.c` | 800AEC78-800AF89C | - | 800CAD14-800CADF0 | 800D29B4-800D29BC | 800D2B80-800D2B88 | 800DD5D0-800DD600 | 6 | $gp/abs conflict on screenPanelRect, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AE788..800AEFD8 (7 positions) | existence medium, position medium |
@@ -163,7 +169,7 @@ Totals: 1648 functions. (At the first split: 1628 `INCLUDE_ASM`, 2 C functions i
 below still suggests file names, section 11 replaces them. The groups themselves are the reasoning behind that plan.
 
 No evidence splits these further, so each is reported as one unit:
-`btl_uppereffect.c` (142 functions), `menu_window.c` (79), `btl_unit.c` (73). A unit without strings, const data, jump tables or a `$gp` conflict
+`menu_window.c` (79 functions), `btl_unit.c` (73). A unit without strings, const data, jump tables or a `$gp` conflict
 is invisible to these methods. Signals that could split them later: a function that becomes C and whose
 declarations then prove a `$gp`/absolute split, static-function call clusters, and the self-address
 word hypothesis for data.
@@ -233,9 +239,9 @@ The first three groups are `btl_effect`, the ARM commands `btl_armcmd`, the Fast
 last three `btl_spellcmd` (section 11). The data follows the text group by group, so the boundaries hold, but no byte
 evidence proves them.
 
-**`btl_uppereffect` by subsystem (lane 116, 2026-12-21; no boundary moved).** Its 142 functions are the hits
-behind the battle's commands, the effects from kind 100 and the menu screen stack (banners in
-`btl_uppereffect.c`):
+**The hits, the effects from kind 100 and the menu screens (lane 116, 2026-12-21; one file, `8CCB8`, until lane
+139 split it).** Its 142 functions are the hits behind the battle's commands, the effects from kind 100 and the
+menu screen stack (banners in the `.c` files `btl_armhit` .. `menu_screen`):
 
 | group | text | what | data |
 |---|---|---|---|
@@ -245,19 +251,15 @@ behind the battle's commands, the effects from kind 100 and the menu screen stac
 | Guardians | 800A0D2C-800A1778 | `guardianDefs`, `guardianFns` (by rune: attack, Death, Castle, Life, Love), `Btl_SummonGuardian` | .data 800CAA84 (`guardianFns`) |
 | effects from kind 100: entries, helpers, runner | 800A1778-800A2194 | effect entries' objects and animations, angles, the Bézier step, `Btl_StartUpperEffect`, `Btl_RunUpperEffects` | .data 800CAAF8 (`btlUpperEffectFns`), 800CAB24 (`btlOverlayEffectFns`) |
 | effects from kind 100: starters | 800A2194-800A3620 | bursts, rings, spirals, element bursts, the absorb, reflect, Awaken and Dummy Doll effects, the fade-out | .data 800CAAD8 (`elementBurstFrames`) |
-| effects from kind 100: handlers | 800A3620-800A6510 | `btlUpperEffectFns` 0..10 (kinds 100..110: `Btl_Effect*`) | .sbss 800D2B20 (a static colour), 800D2B24 (unused, decision U) |
-| menu screens | 800A6510-800A7318 | the screen images, `Menu_InitScreens`, the screen stack (`Menu_EnterScreen`, `Menu_LeaveScreen`, `Menu_ScreenInput`, `Menu_DrawScreen`; `MSCREEN_*`) | rodata 8001EFC0; .data 800CAC6C (panel rects); .sdata 800D28DC-800D2924 (rects); .sbss 800D2B28 (`screenReenter`); .bss 800DD454 (`screenArgs`); `screenStack`/`screenDepth` are gfx_screen's |
+| effects from kind 100: handlers | 800A3620-800A6510 | `btlUpperEffectFns` 0..10 (kinds 100..110: `Btl_Effect*`) | .sbss 800D2B20 (`effectLightColor`, a static) |
+| menu screens | 800A6510-800A7318 | the screen images, `Menu_InitScreens`, the screen stack (`Menu_EnterScreen`, `Menu_LeaveScreen`, `Menu_ScreenInput`, `Menu_DrawScreen`; `MSCREEN_*`) | rodata 8001EFC0; .data 800CAC6C (panel rects); .sdata 800D28DC-800D2924 (rects); .sbss 800D2B28 (`screenReenter`); .bss 800DD454 (`screenArgs`); commons `screenDepth`, `screenStack` |
 
-Suggested source files (not split: no byte evidence for the boundaries): `btl_arm.c`,
-`btl_fastdraw.c`, `btl_skill.c` and `btl_guardian.c` (each with its table; the tables follow one
-another in `.data` in the same order as the text, 800CA688-800CAAD8), `btl_effect2.c` for the effects
-from kind 100 (800A1778-800A6510, their three tables after the Guardians' and the unit's `.sbss`), and
-`menu_screen.c` from 0x800A6510. The candidate boundary in AGENTS.md lies at 0x800A6548; it leaves
-`Menu_GetScreenImage` (800A6510, only called by `Menu_EnterScreen`) behind, so 0x800A6510 fits the
-group better. The menu group's data is the unit's last in every section (`.rodata`, `.data`, the
-`.sdata` rects, `screenReenter`), which supports a file there. The drivers behind `armCmds`
-(btl_armcmd), `fastDrawCmds` (btl_fastdrawcmd) and `spellCmds` (btl_spellcmd) call this unit's hits, so
-the ARM and Fast Draw files may also have been one with theirs: open.
+The groups are the files `btl_armhit` (with the ARM accessors before it), `btl_fastdrawhit`, `btl_enemyhit`,
+`btl_guardianhit`, `btl_upperstart` (two groups), `btl_uppereffect` and `menu_screen` (section 11). Their tables follow
+one another in `.data` in the order of the text. `menu_screen` starts at `Menu_GetScreenImage` (800A6510), which only
+`Menu_EnterScreen` calls; its data was the old file's last in every section (`.rodata`, `.data`, the `.sdata` rects,
+`screenReenter`). The drivers behind `armCmds` (btl_armcmd), `fastDrawCmds` (btl_fastdrawcmd) and `spellCmds`
+(btl_spellcmd) call these hits, so the ARM and Fast Draw files may also have been one with theirs: open.
 
 **`btl_party` and `btl_monster`: the unit handlers (lane 117, 2026-12-22; their boundary moved in lane 137).** A battle unit's
 step function runs entry `btlUnit_t.handler` (`UNITH_*`) of a handler table: `partyHandlers` for the
@@ -292,14 +294,13 @@ boundary from 0x800852A4 to 0x80085314, inside the feasible range of section 3 (
 |---|---|---|---|
 | helpers | 8009BD6C-8009C654 | `Btl_CeciliaCast` (a spell for a member, if she can pay), `Btl_AutoDefendMember` (no caller), `Btl_CeciliaAutoDefend`, `Btl_CeciliaAutoRecover` (Revive, Restore, Heal; Revive Fruit, Medicine), `Btl_CeciliaPickSpell` | .data 800CA658 (`ceciliaDefendPcts`), 800CA664 (`ceciliaHealPcts`); .sdata 800D28D0 (`ceciliaHealOrder`) |
 | the plans | 8009C654-8009D824 | one per `autoBattleNames` entry: `Btl_CeciliaAllOut`, `Btl_CeciliaBalanced` (asm, register wall), `Btl_CeciliaDefense`, `Btl_CeciliaSurvival`, `Btl_CeciliaReserve`; `Btl_CeciliaAutoTurn`, `Btl_CeciliaAutoCmd` (by `unit->chr->autoBattle`) | .data 800CA684 (`ceciliaBalancedKinds`); rodata 8001EF94 (jump table) |
-| the ARM accessors | 8009D824-8009D8D8 | `Btl_GetArmDef`, `Game_IsArmUsable`, `Game_GetArmTarget`, `func_8009D8B4` (`armDef_t.unk_8`, no use found) | - |
+| the ARM accessors (btl_armhit since lane 139) | 8009D824-8009D8D8 | `Btl_GetArmDef`, `Game_IsArmUsable`, `Game_GetArmTarget`, `func_8009D8B4` (`armDef_t.unk_8`, no use found) | - |
 
 Rudy's and Jack's plans are btl_auto_rudy's and btl_auto_jack's (btl_auto's dispatchers pick them by party slot);
 the help lines of "Defense" and "Survival" read swapped against what the two plans do (doc comments in
-`btl_auto_cecilia.c`). The ARM accessors are the counterparts of btl_uppereffect's Fast Draw accessors and sit
-right before btl_uppereffect's ARM group: section 3 gives btl_uppereffect's start as feasible from 0x8009D824,
-so they more likely open btl_uppereffect's ARM file (`btl_arm.c`) than close this one. Suggested file:
-`btl_auto_cecilia.c` (8009BD6C-8009D824). Not moved: no byte evidence.
+`btl_auto_cecilia.c`). The ARM accessors are the counterparts of btl_fastdrawhit's Fast Draw accessors
+and stand right before the ARMs' hits, so lane 139 moved them to `btl_armhit`; section 3's window allowed it (the old
+`8CCB8` could start from 0x8009D824). No byte evidence.
 
 **`btl_unit`: a battle unit's bookkeeping (lane 118, 2026-12-22; no boundary moved).** Banners in
 `btl_unit.c` and `btl_unit.h`:
@@ -535,7 +536,7 @@ the other (8008EF38-8008F9EC) ahead of its own five, while `armCmds`, `fastDrawC
 handlers. Section 3 lets the boundary lie anywhere from 8008EE10, so the items' handlers can all stand with their table
 (`btl_itemcmd`); `btl_menu`'s `.sbss` starts with the ring's cursor.
 
-**`menu_shop`: the shops' menu screens (lane 124, 2026-12-22; no boundary moved).** btl_uppereffect's screen stack
+**`menu_shop`: the shops' menu screens (lane 124, 2026-12-22; no boundary moved).** menu_screen's screen stack
 opens, runs, draws and closes them (`MSCREEN_*`); the texts are the map programs' (the strings of
 CDSTG.BIN, which the scripts put in `scriptBlock.texts`), so the text constants quote them. Banners in
 the `.c` file, and by screen in its header:
@@ -572,7 +573,7 @@ the `.c` file and its header:
 | menu_name | the name entry (`MSCREEN_NAME`) | 800A792C-800A8890 | `Menu_AddNamePanels`, `Menu_*NameEntry*` | .data `nameButton*`; .sdata `name*Rect`; .sbss `nameKind`, `nameId`, `nameCursor`, ..; .bss `name*Panel`, `nameText`; tables `nameLetters`, `runnerNames` |
 
 The two themes share nothing but the names they store, and all the unit's own data is the name
-entry's, so the unit may start at 800A792C and the save functions may be the end of btl_uppereffect or a file
+entry's, so the unit may start at 800A792C and the save functions may be the end of menu_screen or a file
 of their own. Section 3 lets the start lie up to 800A7D28.
 
 **`menu_controller`: the button configuration and the Magic Map (lane 124, 2026-12-22; no boundary moved).** Two
@@ -588,7 +589,7 @@ sets up `mapDots`, its closing and its input, 800AF89C-800AF9F4), and uses none 
 data: `menu_controller | menu_saver` may lie at 800AF580, one of the four positions of section 3.
 `Menu_AddScreenPanel`, menu_shop's last function, may open this unit (see menu_shop).
 
-**`menu_saver`: three menu screens (lane 126, 2026-12-22; no boundary moved).** The last three of btl_uppereffect's
+**`menu_saver`: three menu screens (lane 126, 2026-12-22; no boundary moved).** The last three of menu_screen's
 screen stack; three banners in the `.c` file and its header:
 
 | unit | group | text | what | data |
@@ -664,7 +665,7 @@ tail sys_init), with their own `main`.
 | gfx_screen | the environments of a frame | 80022E0C-80022FC8 | `Gfx_UpdateDrawArea` (still assembly), `Gfx_PutEnvs` | `drawAreas` |
 
 **`ut0` (UT0.OVR): the memory cards and the two editors (lane 133, 2026-12-22; no boundary moved).** Not
-a part of WILDARMS.EXE, but the overlay of four of btl_uppereffect's menu screens. Banners in the `.c` files (R33);
+a part of WILDARMS.EXE, but the overlay of four of menu_screen's menu screens. Banners in the `.c` files (R33);
 one header, `ut0.h`, by group. The `.data` (801BE23C-801BFA20) is one block, still assembly.
 
 | unit | group | text | what | data |
@@ -1036,14 +1037,14 @@ of the file above its first function. "Present file" gives the file that holds t
 | `btl_auto.c` | 800987B8-80099810 | done (`btl_auto`, 858BC) | 21 | 635 | group (the lists, the helpers, the turn) |
 | `btl_auto_rudy.c` | 80099810-8009A8E8 | done (from `btl_auto`, 858BC) | 9 | 521 | group |
 | `btl_auto_jack.c` | 8009A8E8-8009BD6C | done (`btl_auto_jack`, 8ACEC, and `btl_auto`, 858BC) | 10 | 564 | proven to exist, at the start of its window (all of Jack's plans) |
-| `btl_auto_cecilia.c` | 8009BD6C-8009D824 | `btl_auto_cecilia` (8B14C) | 12 | 776 | proven, position medium |
-| `btl_armhit.c` | 8009D824-8009DFD8 | `btl_auto_cecilia` (8B14C), `btl_uppereffect` (8CCB8) | 14 | 298 | group (window G; the ARM accessors open the ARMs' hits) |
-| `btl_fastdrawhit.c` | 8009DFD8-8009EEB8 | `btl_uppereffect` (8CCB8) | 24 | 532 | group (window G) |
-| `btl_enemyhit.c` | 8009EEB8-800A0D2C | `btl_uppereffect` (8CCB8) | 46 | 971 | group (window G) |
-| `btl_guardianhit.c` | 800A0D2C-800A1778 | `btl_uppereffect` (8CCB8) | 8 | 274 | group (window G) |
-| `btl_upperstart.c` | 800A1778-800A3620 | `btl_uppereffect` (8CCB8) | 35 | 923 | group (window G; entries, helpers, runner, starters) |
-| `btl_uppereffect.c` | 800A3620-800A6510 | `btl_uppereffect` (8CCB8) | 12 | 1280 | group (window G) |
-| `menu_screen.c` | 800A6510-800A7318 | `btl_uppereffect` (8CCB8) | 7 | 425 | group (window G) |
+| `btl_auto_cecilia.c` | 8009BD6C-8009D824 | done (`btl_auto_cecilia`, 8B14C) | 12 | 776 | proven, position medium |
+| `btl_armhit.c` | 8009D824-8009DFD8 | done (from `btl_uppereffect`, 8CCB8, and `btl_auto_cecilia`, 8B14C) | 14 | 298 | group (window G; the ARM accessors open the ARMs' hits) |
+| `btl_fastdrawhit.c` | 8009DFD8-8009EEB8 | done (from `btl_uppereffect`, 8CCB8) | 24 | 532 | group (window G) |
+| `btl_enemyhit.c` | 8009EEB8-800A0D2C | done (from `btl_uppereffect`, 8CCB8) | 46 | 971 | group (window G) |
+| `btl_guardianhit.c` | 800A0D2C-800A1778 | done (from `btl_uppereffect`, 8CCB8) | 8 | 274 | group (window G) |
+| `btl_upperstart.c` | 800A1778-800A3620 | done (from `btl_uppereffect`, 8CCB8) | 35 | 923 | group (window G; entries, helpers, runner, starters) |
+| `btl_uppereffect.c` | 800A3620-800A6510 | done (`btl_uppereffect`, 8CCB8) | 12 | 1280 | group (window G) |
+| `menu_screen.c` | 800A6510-800A7318 | done (from `btl_uppereffect`, 8CCB8) | 7 | 425 | group (window G); of its cuts the best candidate for the proven one: the `.sbss` starts 8-aligned here (see "Done") |
 | `menu_name.c` | 800A7318-800A8890 | `menu_name` (966F8) | 10 | 458 | proven, position medium |
 | `menu_shop.c` | 800A8890-800AEC78 | `menu_shop` (97C70) | 36 | 2212 | proven |
 | `menu_controller.c` | 800AEC78-800AF580 | `menu_controller` (9E058) | 5 | 222 | unit boundary on `$gp` evidence, medium |
@@ -1085,6 +1086,50 @@ possible, not that the original had it.
 | `btl_enemycmd` (7D52C), `btl_menu` (7EDCC) | 138 | `btl_enemycmd` (445), `btl_itemcmd` (502), `btl_stateeffect` (168), `btl_menu` (1096) | Byte-exact at the first try. One small global crosses the cuts: the common `partySize`, reached through `$gp` from `btl_itemcmd`, `btl_stateeffect` and `btl_menu`, so those three define it; `btl_enemycmd` does not reach it and no longer defines it. `battleMenuRing` and the commons of the rings and the monsters' window are `btl_menu`'s alone. `btl_stateeffect` has no data and no rodata. |
 | `btl_spellcmd` (7762C) | 138 | `btl_effect` (929), `btl_armcmd` (476), `btl_fastdrawcmd` (584), `btl_spellcmd` (1364) | Byte-exact, all three cuts. No small global crosses them and there is no `static`: each `.sdata`, `.sbss` and `.bss` variable has users in one part only. The command record `btlSkillCmd_t` and its two function types serve `armCmds` and `fastDrawCmds`, so they stand in `btl_local.h` now. |
 | `btl_auto` (858BC), `btl_auto_jack` (8ACEC) | 138 | `btl_forcewin` (263), `btl_tmd` (370), `btl_ai` (545), `btl_auto` (646), `btl_auto_rudy` (534), `btl_auto_jack` (599) | Byte-exact at the first try, all cuts. No small global crosses them and there is no `static`: `tmdConv` is `btl_tmd`'s, `partySize` `btl_ai`'s, `rudyHealOrder` `btl_auto_rudy`'s. `jackHealOrder` is read absolutely by its own file (`Btl_JackAutoRecover`), as before. The `.data` definitions already stood in text order. `btl_auto` itself keeps `.data` only, `btl_tmd` no data at all. |
+| `btl_auto_cecilia` (8B14C), `btl_uppereffect` (8CCB8) | 139 | `btl_auto_cecilia` (787), `btl_armhit` (320), `btl_fastdrawhit` (547), `btl_enemyhit` (982), `btl_guardianhit` (283), `btl_upperstart` (932), `btl_uppereffect` (1295), `menu_screen` (461) | Byte-exact at the first try, all seven cuts. One small global crosses them: the common `partySize`, reached through `$gp` from the four files of hits, so all four define it. Every `.data` table has users in one part only, no `static` and no literal is shared. `skillFn_t` (`btl_enemyhit`, `btl_guardianhit`) and `btlEffectArgs` with its type (`btl_upperstart`, `btl_uppereffect`, the overlays) stand in `btl_local.h` now. `effectLightColor` keeps `btlForceWinPanels`, the zero-length list at its address, in front of it. The unused word 800D2B24 now ends `btl_uppereffect`'s `.sbss`: asm (`btl_uppereffect_tail`), no static any more; see below. |
+
+**The gap at 800D2B24 and what it says of the cut `btl_uppereffect | menu_screen` (lane 139).** The old file's `.sbss`
+held `effectLightColor` (800D2B20), 4 bytes nothing reads, and `screenReenter` (800D2B28).
+- *US.* Objects start their `.sbss` 8-aligned, and most files here end theirs with 4 such bytes (800D29D4, 800D2A24,
+  800D2A54, 800D2A7C, 800D2A8C, 800D2AAC, 800D2B1C, 800D2B2C). 800D2B24 is exactly the fill in front of an object that
+  starts at 800D2B28, so the gap speaks for the cut. It is no proof: three such gaps lie inside a present file (800D2A34
+  `btl_main`, 800D2AB4 `btl_monster`, 800D2B14 `btl_memberwin`).
+- *EU.* The same order and the same gap: the colour at 800D2D58, 4 unread bytes, the flag at 800D2D60, 8-aligned, with
+  `menu_screen`'s commons (`saveSlot`, `saveCard`, `screenDepth`) right behind it. Colour before flag is the order of one
+  file and equally that of two files in link order: no evidence against the cut.
+
+So of the seven cuts in window G this one is the best candidate for the proven boundary.
+
+**EU's `.sbss` and `.bss` as a tool for boundaries (lane 139).** EU's linker seems to lay out object by object, in link
+order, 8-aligned: first the object's statics, then the commons that object is the first to define. (US puts all commons
+together, in `rest_sbss`/`rest_bss`.) The rule is inferred from the layout, by pairing EU's `$gp` accesses with US's in
+the functions with the same sequence of them. The test: all six files that have both kinds (`fld_encounter`,
+`btl_main`, `btl_state`, `btl_fastdrawcmd`, `btl_memberwin`, `menu_screen`) have their statics first. Hence a static
+*behind* a common starts a new object. That happens ten times in EU's `.sbss`:
+- six times at a boundary of the present files, among them `btl_fastdrawcmd | btl_spellcmd` (commons 800D2CEC-800D2CF2,
+  then the static `sleepCount` 800D2CF8), which lane 138 cut as a choice;
+- four times inside a present file, each time where a group of section 5 or a subject ends:
+
+| present file | EU: commons, then statics | the new object starts | what US's bytes allow |
+|---|---|---|---|
+| `menu_window` | `windowX`, `windowY`, `windowStackDepth` (800D2A68-800D2A70); `drawOt`, `drawPanel` (800D2A78) | behind `Menu_WindowCovers` (80056B0C, the last user of the windows' `.sdata` 800D2660), at the latest at `Menu_BeginFrame` (8005708C); by subject at `Menu_InitPrimPools` (80056C38) | no word shared through `$gp` across the cut |
+| `btl_menu` | `battleMenuRing` (800D2D0C); `btlMonsterWinPanels`, `monsterWinRows` (800D2D18) | the monsters' window, `Btl_MonsterWinOpen` (80092928) | the same, and it is the first position section 3 gives for the start of `btl_partywin` |
+| `menu_name` | `saveBlock` (800D2D70); `namePage` .. (800D2D78) | the name entry, `Menu_AddNamePanels` (800A792C); the save data before it is 8-aligned behind `menu_screen`'s run too, so rather a file of its own than `menu_screen`'s end | the same; section 3 lets a unit start up to 800A7D28 |
+| `menu_saver` | `saverWork` (800D2DB8); `bestRunners` (800D2DC0) | "Best 5 Runners!!", `Menu_DrawBestRunners` (800B02A0) | no word shared through `$gp` across the cut |
+
+The plan above has none of these four cuts; whether to make them is a decision for the user. Two weaker signs: a common
+belongs with the objects around it (EU keeps `screenStack`, 8012F528, in one run with `screenArgs`, 8012F3F0, and the
+panels and card frames of `Menu_InitScreens`, to 8012F610, so it is `menu_screen`'s), and a gap up to an 8-aligned address
+*allows* a boundary, no more.
+
+For the planned cuts of the lane "menus": EU's commons of `menu_text` (800D2A38-800D2A50), `menu_panel` (800D2A58),
+`menu_sprite` (800D2A60-800D2A64) and `menu_window` (from 800D2A68) each start 8-aligned, the second and the third behind a
+gap, and all users of each run stand in its planned file.
+`menu_controller`'s (800D2DB0) and `menu_saver`'s (800D2DB8) runs are apart too; `menu_map` has no small data.
+
+**Open lead (lane 139).** `screenArgs` probably starts at 800DD458, not 800DD454: EU's starts 8-aligned (8012F3F0) and has
+4 entries (0x10 bytes), so 800DD454 would be fill and the source would index `screenArgs[screenDepth - 1]`. The same for
+`screenStack` (801136B0 instead of 801136AC). Not tried: it changes code inside functions.
 
 **What may stop a planned split.** Every split has these in common: a data subsegment that is still asm (`data`, `sdata`,
 `sbss`, `bss` in `config/main.yaml`) is cut by address there; one in C (`.data`, ...) needs its definitions moved to the
@@ -1110,7 +1155,7 @@ The byte gate decides. Per split:
 | `btl_spellcmd` (7762C), done | `.sdata` in C and contiguous (800D2880, 800D2884, 800D2894). `.sbss`: 800D2AD0-D7 `btl_fastdrawcmd`, 800D2AD8-DF `btl_spellcmd`. `.rodata`: two MATRIX initialisers of `btl_effect` (8001ECCC, 8001ECEC) end at `btl_armcmd`'s table, no pad. |
 | `btl_enemycmd` (7D52C), `btl_menu` (7EDCC), done | `btl_itemcmd` is the tail of one and the head of the other: 7D52C's `.data` is all `btl_enemycmd`'s, 7EDCC's up to 800CA2F4 is `btl_itemcmd`'s. All other data is `btl_menu`'s. |
 | `btl_auto` (858BC), `btl_auto_jack` (8ACEC), done | `.data` in C, in text order, for six files. `.sdata`: 800D28C0-C4 `btl_auto_rudy`, 800D28C8 `btl_auto_jack`. `.bss` 800DD430 is `btl_ai`'s. `FUNC_8007EA84_UNPROTOTYPED` goes to `btl_forcewin`. |
-| `btl_auto_cecilia` (8B14C), `btl_uppereffect` (8CCB8) | Seven files. The four ARM accessors move from 8B14C to `btl_armhit`; they have no data. `.sbss` in C: `effectLightColor` is `btl_uppereffect`'s, `screenReenter` `menu_screen`'s. The unused 4 bytes between them (decision U) then lie at the end of a file, where the rule is asm, not a static: take the label's reason along. `.sdata`: 800D28D8-DB `btl_fastdrawhit`, from 800D28DC `menu_screen`. All of the `.rodata` is `menu_screen`'s. |
+| `btl_auto_cecilia` (8B14C), `btl_uppereffect` (8CCB8), done | Seven files. The four ARM accessors move from 8B14C to `btl_armhit`; they have no data. `.sbss` in C: `effectLightColor` is `btl_uppereffect`'s, `screenReenter` `menu_screen`'s. The unused 4 bytes between them (decision U) then lie at the end of a file, where the rule is asm, not a static: take the label's reason along. `.sdata`: 800D28D8-DB `btl_fastdrawhit`, from 800D28DC `menu_screen`. All of the `.rodata` is `menu_screen`'s. |
 | `menu_controller` (9E058), `menu_saver` (9EC7C) | `menu_map` is text only (four functions, from both). `menu_controller` reaches 800D29B4-BA through `$gp`, the others absolutely. |
 
 **The other programs.** All stay one to one, except OPENING.EXE's `title_main.c`: its movie player and movies (from
@@ -1130,8 +1175,8 @@ gate.
 | battle 2, done (lane 137) | `btl_draw` (6491C); `btl_camera` (6824C); `btl_party` + `btl_monster` (712B4, 74684) | `btl_anim`; `btl_shot`; none (one function moves) | low |
 | battle 3, done (lane 138) | `btl_spellcmd` (7762C); `btl_enemycmd` + `btl_menu` (7D52C, 7EDCC) | `btl_effect`, `btl_armcmd`, `btl_fastdrawcmd`; `btl_itemcmd`, `btl_stateeffect` | medium: `.sbss` and `.bss` runs |
 | battle 4, done (lane 138) | `btl_auto` + `btl_auto_jack` (858BC, 8ACEC) | `btl_forcewin`, `btl_tmd`, `btl_ai`, `btl_auto_rudy` | medium: `.data` in C for six files |
-| battle 5 | `btl_auto_cecilia` + `btl_uppereffect` (8B14C, 8CCB8) | `btl_armhit`, `btl_fastdrawhit`, `btl_enemyhit`, `btl_guardianhit`, `btl_upperstart`, `menu_screen` | highest: `.sbss` in C with decision U's gap |
-| menus | `menu_window` (41554); `menu_skill` (4A38C); `menu_controller` + `menu_saver` (9E058, 9EC7C) | `menu_text`, `menu_panel`, `menu_sprite`; `menu_item`; `menu_map` | medium: 41554's cuts are a reading only |
+| battle 5, done (lane 139) | `btl_auto_cecilia` + `btl_uppereffect` (8B14C, 8CCB8) | `btl_armhit`, `btl_fastdrawhit`, `btl_enemyhit`, `btl_guardianhit`, `btl_upperstart`, `menu_screen` | highest: `.sbss` in C with decision U's gap |
+| menus | `menu_window` (41554); `menu_skill` (4A38C); `menu_controller` + `menu_saver` (9E058, 9EC7C) | `menu_text`, `menu_panel`, `menu_sprite`, perhaps a fifth that EU shows (see "Done"); `menu_item`; `menu_map` | medium: 41554's cuts are a reading, which EU's `.sbss` supports |
 | system | OPENING.EXE's `title_main` (3B9C) | `movie_play` | low |
 
 ## 12. Conversion table: the old and new unit names (lane 134, 2026-12-22)
