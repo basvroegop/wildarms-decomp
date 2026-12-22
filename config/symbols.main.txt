@@ -1505,8 +1505,8 @@ btlReflects = 0x80104458;
 btlEncounter = 0x800D2EAA;
 btlBackdropId = 0x800D2EC4;
 btlRemovals = 0x801179E8;
-// btl_uppereffect (lane 116): the skill handler tables, the Fast Draw counters, the effect tables, the menu screen
-// stack
+// btl_armhit .. btl_guardianhit, btl_uppereffect (lane 116): the skill handler tables, the Fast Draw counters, the
+// effect tables, the menu screen stack
 armLuckBonus = 0x800CA688;
 armFns = 0x800CA690;
 fastDrawLuckBonus = 0x800CA6B0;
@@ -2973,8 +2973,8 @@ Btl_RunSpellCmd = 0x8008E064; // type:func
 Btl_IsAnimAt = 0x8008E11C; // type:func
 Btl_TryAbsorbMagic = 0x80081E2C; // type:func
 Btl_RunSkillCmd = 0x8008457C; // type:func
-// btl_uppereffect (lane 116): the ARM, Fast Draw, enemy skill and Guardian handlers, the effect kinds from 100,
-// the menu screen stack
+// btl_armhit .. btl_guardianhit, btl_uppereffect (lane 116): the ARM, Fast Draw, enemy skill and Guardian handlers,
+// the effect kinds from 100, the menu screen stack
 Btl_ArmChance = 0x8009D960; // type:func
 Btl_RollArmShot = 0x8009D99C; // type:func
 Btl_ArmHit = 0x8009DA64; // type:func

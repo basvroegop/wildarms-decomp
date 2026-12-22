@@ -6,7 +6,7 @@
 D_8017C014 = 0x8017C014; // force_not_migration:True
 
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
-// owner open; btl_local.h, btl_uppereffect.h) =====
+// owner open; btl_local.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
 
 // ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====

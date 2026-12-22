@@ -1,5 +1,4 @@
-// btl_auto_cecilia.h -- what btl_auto_cecilia.c defines: Cecilia's Auto Battle and the ARM
-// accessors
+// btl_auto_cecilia.h -- what btl_auto_cecilia.c defines: Cecilia's Auto Battle
 
 #ifndef MAIN_BTL_AUTO_CECILIA_H
 #define MAIN_BTL_AUTO_CECILIA_H
@@ -36,9 +35,5 @@ s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
 s32 Btl_CeciliaReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 );
 void Btl_CeciliaAutoTurn( btlCtx_t *ctx, btlUnit_t *unit );
 void Btl_CeciliaAutoCmd( btlCtx_t *ctx, btlUnit_t *unit );
-armDef_t *Btl_GetArmDef( s32 id );
-s32 Game_IsArmUsable( s32 id );
-s32 Game_GetArmTarget( s32 id );
-u8 func_8009D8B4( s32 id );
 
 #endif /* MAIN_BTL_AUTO_CECILIA_H */

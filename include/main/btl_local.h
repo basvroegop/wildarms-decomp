@@ -4,7 +4,7 @@
 // Owner: the battle units together (btl_model, btl_turn, btl_status, btl_target, btl_state,
 // btl_anim, btl_draw, btl_camera, btl_shot, btl_unit, btl_party, btl_monster, btl_effect,
 // btl_armcmd, btl_fastdrawcmd, btl_spellcmd, btl_enemycmd, btl_itemcmd, btl_stateeffect, btl_menu,
-// btl_partywin, btl_forcewin .. btl_auto_cecilia, btl_uppereffect). The battle context btlCtx and
+// btl_partywin, btl_forcewin .. btl_uppereffect). The battle context btlCtx and
 // the other objects here are commons whose defining unit is open, so the shared-headers lane keeps
 // this header; each battle unit's own prototypes and data are in its unit header.
 
@@ -155,7 +155,7 @@ enum {
 // per character: forceNames[slot * 4 + force - 1]). The second is every character's "Summon
 // Guardian"
 #define FORCE_LOCK_ON           1       // Rudy's "ARM Lock On": the ARM always hits
-                                        // (btl_uppereffect)
+                                        // (btl_armhit)
 #define FORCE_PROTECTOR         3       // Rudy's "Protector"
 #define FORCE_FURY_SHOT         4       // Rudy's "Fury Shot": the ARM's attack times three
 #define FORCE_ACCELERATOR       1       // Jack's "Accelerator": he acts first (Btl_BuildOrder)
@@ -294,7 +294,7 @@ typedef struct {
     u8  ai;                     /* the AI (monsterAiFns, btl_ai) */
     u8  unk_81;
     u8  stealItem;              /* the item Jack's "Trickster" steals and the chance in 100 */
-    u8  stealChance;            /* (Btl_FastDrawHitTrickster, btl_uppereffect) */
+    u8  stealChance;            /* (Btl_FastDrawHitTrickster, btl_fastdrawhit) */
     u8  dropItem;               /* the item it leaves when beaten and the chance in 100 */
     u8  dropChance;             /* (Btl_MonsterBeaten, btl_monster) */
     u8  unk_86;
@@ -403,6 +403,18 @@ typedef struct {
     btlEffectEntry_t        entries[16];
     btlUnit_t               *unit;      /* the unit the effect belongs to */
 } btlEffect_t;
+
+// An effect's arguments (0x14 bytes; invented names, R7): btlEffectArgs[i] belongs to effect record
+// i of btlEffects. The spawners fill it (btl_uppereffect, the overlays' Btl_SpawnEffects), the
+// effect handlers read it
+typedef struct {
+    btlUnit_t           *unit;      /* the unit the effect comes from */
+    btlUnit_t           *target;    /* its target */
+    s32                 flags;      /* the spawn flags (btlSpawn_t.flags in the overlays) */
+    s32                 arg;        /* read as a word by the battle overlays */
+    s32                 arg2;       /* a word: every battle-overlay access is lw/sw (cdef04,
+                                       cdef06, cdef08, cdef09); main does not touch it */
+} btlEffectArg_t;
 
 // one ray of a burst (used by btl_monster's Btl_StepBeatenRays and cdef07's Btl_StepBlowRays;
 // invented names, R7): drawn from outer - length to outer, grey at the outer end
@@ -553,8 +565,8 @@ struct btlUnit_t {
 typedef struct {
     u8  bits[2];                /* the state bits: tested with Btl_TestBit, set with
                                    Btl_SetBit (btl_uppereffect, game_item, game_spell) */
-    s8  timers[16];             /* a counter per state bit (btl_uppereffect sets [1] to -10) */
-    u16 values[16];             /* a value per state bit: [1] flags (btl_uppereffect sets 0x20,
+    s8  timers[16];             /* a counter per state bit (btl_enemyhit sets [1] to -10) */
+    u16 values[16];             /* a value per state bit: [1] flags (btl_enemyhit sets 0x20,
                                    btl_unit reads its low byte), [5] counted up by
                                    Btl_ItemCmdGellaCoin (btl_itemcmd) and raised to 3 by
                                    game_item */
@@ -931,6 +943,11 @@ typedef struct {
     btlSkillActFn_t     act3;
 } btlSkillCmd_t;
 
+// an enemy skill handler (btl_enemyhit's enemySkillFns, by enemySkillNames id) or a Guardian
+// handler (btl_guardianhit's guardianFns, by rune index): unit acts with id on the unit of group
+// and slot (invented name, R7)
+typedef s32 (*skillFn_t)( btlUnit_t *unit, s32 id, s32 group, s32 slot );
+
 // The units to take out of the battle (invented names, R7): Btl_QueueRemoval (btl_turn) appends
 // one, Btl_StateActed (btl_state) runs Btl_RemoveUnit on each and empties it. One object: both
 // units reach the count as an in-struct reference
@@ -1148,7 +1165,8 @@ extern btlCtx_t         *btlCtx;            // the battle context (also read by 
                                             // game_spell, btl_main, btl_model, btl_turn,
                                             // btl_status, btl_target, btl_anim, btl_draw,
                                             // btl_unit, btl_stateeffect, btl_menu,
-                                            // btl_forcewin, btl_auto, btl_uppereffect)
+                                            // btl_forcewin, btl_auto, btl_enemyhit,
+                                            // btl_guardianhit)
 extern btlObj_t         *btlObjs;           // the units' models, one record per objId
 extern btlLineSet_t     *btlLineSets;       // 16 line sets (btl_draw, btl_main, btl_camera,
                                             // btl_monster)
@@ -1167,6 +1185,7 @@ extern btlRemovals_t    btlRemovals;    // the units to take out (Btl_QueueRemov
 extern btlBox_t         btlStatusBox;      // the party's status panel (Btl_DrawPartyStatus)
 extern btlEffect_t      *btlEffects;        // the 32 effect records (btl_main, btl_effect,
                                             // btl_uppereffect)
+extern btlEffectArg_t   btlEffectArgs[32];  // their arguments, record by record (.bss common)
 extern s16              btlEffectList[32];  // the indices of those in use, -1 ends (btl_main,
                                             // btl_effect, btl_uppereffect)
 extern u32              btlButtons;         // the controller's buttons; set by Btl_Frame (btl_main,

@@ -181,8 +181,8 @@ typedef struct {
 
 // The menu state: the target of menuState (records mainMenuState for the main menu, battleMenuState
 // for the battle menus; used by game_item, game_spell, menu_main, menu_party .. menu_status,
-// btl_unit, btl_menu, btl_partywin, btl_memberwin, btl_forcewin, btl_uppereffect; type and member
-// names invented, R7)
+// btl_unit, btl_menu, btl_partywin, btl_memberwin, btl_forcewin, btl_armhit, btl_fastdrawhit; type
+// and member names invented, R7)
 typedef struct {
     s16     icon;       // the ring's selected icon, kept while its window is open (btl_menu)
     s16     slot;       // party slot, indexes gameState.party
@@ -337,7 +337,7 @@ typedef struct {
 } armSlot_t;
 
 // Jack's Fast Draws, gameState.fastDraws: 2-byte records; every retail user reads both bytes
-// with lbu (menu_list, game_item, fld_expr, btl_unit, btl_party, btl_auto, btl_uppereffect)
+// with lbu (menu_list, game_item, fld_expr, btl_unit, btl_party, btl_auto, btl_fastdrawhit)
 typedef struct {
     u8      id;             // the low four bits are its kind, the fastDrawDefs record (btl_auto);
                             // 0xFF = empty

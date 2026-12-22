@@ -7,7 +7,7 @@ D_8017C0A0 = 0x8017C0A0; // force_not_migration:True
 D_8017C0C0 = 0x8017C0C0; // force_not_migration:True
 
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
-// owner open; btl_local.h, btl_uppereffect.h) =====
+// owner open; btl_local.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
 D_800D2D30 = 0x800D2D30; // size:0x4
 

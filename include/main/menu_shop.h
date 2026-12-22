@@ -104,7 +104,7 @@ enum {
 };
 
 // RULE-EXCEPTION: R25, Game_GetArmAttack and Game_GetArmHit (s16 here) have no declaration:
-// btl_auto's Btl_ListAutoArms and btl_uppereffect's Btl_RollArmShot use their results without
+// btl_auto's Btl_ListAutoArms and btl_armhit's Btl_RollArmShot use their results without
 // sign-extending them, as undeclared (int) calls menu_skill calls it without this prototype: its
 // Menu_SkillWinDraw stores the result unextended
 #ifndef FUNC_800AB9D0_UNPROTOTYPED

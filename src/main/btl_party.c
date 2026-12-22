@@ -827,7 +827,7 @@ Btl_SetRandomAttack
 
 Makes cmd a plain attack (CMD_ATTACK) on a unit at random: a negative group (or GROUP_PARTY) becomes
 one of ctx's groups, a negative slot one of that group's units. For UST_CONFUSION (game_spell,
-btl_uppereffect) and a Fast Draw that failed (invented name, R7)
+btl_enemyhit) and a Fast Draw that failed (invented name, R7)
 ================
 */
 void Btl_SetRandomAttack( btlCtx_t *ctx, btlCmd_t *cmd )
