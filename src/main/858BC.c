@@ -1,4 +1,7 @@
-// 858BC.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 858BC.c -- the battle menu's Force window (battleMenuWindows[10]), the TMD converter for battle
+// models, the monsters' AI (monsterAiFns) and the party's Auto Battle: the lists and helpers, Rudy's
+// plans and most of Jack's (the rest in 8ACEC.c, Cecilia's in 8B14C.c) (invented names, R7;
+// reports/units.md section 5)
 
 #define FUNC_8007EA84_UNPROTOTYPED  // Btl_ForceWinUpdate (R25, decision A)
 
@@ -7,18 +10,23 @@
 #include <rand.h>
 #include <libgs.h>
 
+/* ===== Commons and this unit's .sdata ===== */
+
 s16 partySize;                      /* .sbss commons: this unit reaches them through $gp */
 tmdConv_t *tmdConv;
 
-// this unit's .sdata
-s16 rudyHealOrder[4] = { 2, 1, 0, 0 };     /* party ids in the order Btl_RudyAutoRecover tries them */
+// this unit's .sdata: the party slots in the order Rudy and Jack look after them (Rudy shuffles
+// his first two each time)
+s16 rudyHealOrder[4] = { 2, 1, 0, 0 };
 s16 jackHealOrder[4] = { 1, 2, 0, 0 };
+
+/* ===== The Force window ===== */
 
 /*
 ================
 Btl_ForceWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: mode 400 on the first command, and the member's name (func_800458BC)
 ================
 */
 void Btl_ForceWinOpen( menuWindow_t *win )
@@ -34,7 +42,7 @@ void Btl_ForceWinOpen( menuWindow_t *win )
 ================
 Btl_ForceWinClose
 
-Window handler 2 (release): releases the window and its 0 panels
+WINMSG_CLOSE: releases the window (no panels)
 ================
 */
 void Btl_ForceWinClose( menuWindow_t *win )
@@ -46,9 +54,12 @@ void Btl_ForceWinClose( menuWindow_t *win )
 ================
 Btl_ForceWinUpdate
 
-Window handler 3 (update): the four commands of the current party member (bits of its
-gameState.forces entry; no more than the unit's forceLevel). A pick sets the unit's force and
-the result by command and member; the help text of the command under the cursor (forceHelp)
+WINMSG_UPDATE: the four Forces of the current member (bits of its gameState.forces record,
+usable up to the unit's forceLevel; each costs 25 more of the gauge, forceCost). A pick sets the
+unit's force and goes on by Force and member: the skill or item window for a pick (with window
+flag 0x200, or 0x100 for Cecilia's Dual Cast), the target window, a Guardian (Btl_PickGuardian)
+or a defend (Btl_PickDefend); Jack's Double Attack sets D_800D2F08. The help line of the Force
+under the cursor (forceHelp)
 ================
 */
 s32 Btl_ForceWinUpdate( menuWindow_t *win )
@@ -114,12 +125,12 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
                 break;
             case 2:
                 switch ( id ) {
-                case 0:
+                case CHAR_RUDY:
                     Btl_PickDefend( win, menuState->slot, 2 );
                     result = WINR_CLOSE | WINR_ACTION;
                     Snd_Play( 1 );
                     break;
-                case 1:
+                case CHAR_JACK:
                     win->panel.rect.x = 640;
                     // RULE-EXCEPTION: R25, called without 6C9EC's prototype and without its
                     // third argument (retail sets no $a2 for this call; decision A)
@@ -127,7 +138,7 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
                     result = WINR_OPEN | 0x200 | 8;
                     Snd_Play( 1 );
                     break;
-                case 2:
+                case CHAR_CECILIA:
                     if ( ch->equip[EQUIP_RUNE] >= 0 ) {
                         Btl_PickGuardian( win, menuState->slot,
                                           ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE, 3 );
@@ -144,15 +155,15 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
             case 3:
                 Snd_Play( 1 );
                 switch ( id ) {
-                case 0:
+                case CHAR_RUDY:
                     win->panel.rect.x = 640;
                     result = WINR_OPEN | 0x200 | 3;
                     break;
-                case 1:
+                case CHAR_JACK:
                     D_800D2F08 = 1;
                     result = WINR_CLOSE;
                     break;
-                case 2:
+                case CHAR_CECILIA:
                     win->panel.rect.x = 640;
                     result = WINR_OPEN | 0x100 | 3;
                     break;
@@ -189,10 +200,10 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
 ================
 Btl_ForceWinDraw
 
-Window handler 4 (draw): the icons and names of the four commands of the current party member
-(Btl_ForceWinUpdate). A command it lacks shows forceNames[12]; a command it has is grey (6) when its
-tool is missing (command 1, or 2 of member 2) or it is past the unit's forceLevel, else in the text
-colour textColour. In mode 400 it also draws the cursor box on the selected row
+WINMSG_DRAW: the icons and names of the current member's four Forces (Btl_ForceWinUpdate). A
+Force it lacks shows forceNames[12] ("?????"); one it has is grey (6) when its rune is missing
+(Summon Guardian, or Cecilia's High Guardian) or it is past the unit's forceLevel, else in the text
+colour textColour. In mode 400 also the cursor box on the selected row
 ================
 */
 void Btl_ForceWinDraw( menuWindow_t *win, u_long *ot )
@@ -254,13 +265,16 @@ menuWindowHandler_t btlForceWinHandlers[6] = {
 ================
 Btl_ForceWindow
 
-Window message dispatcher: runs handler msg of btlForceWinHandlers
+battleMenuWindows[10]'s dispatcher: runs handler msg of btlForceWinHandlers (no panels, no
+rects)
 ================
 */
 void Btl_ForceWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     btlForceWinHandlers[msg]( win, arg2, arg3, D_800D2B20_panels, btlForceWinRects, 0, 2 );
 }
+
+/* ===== The TMD converter ===== */
 
 /*
 ================
@@ -586,7 +600,7 @@ void Btl_TmdConvPrims( void )
 Btl_ConvertTmd
 
 Converts the TMD tmd into model data at out, with the work area conv; the texture page and
-CLUT positions override the TMD's unless -1. Sets *arg0 to the TMD's normals (after its
+CLUT positions override the TMD's unless -1. Sets *normals to the TMD's normals (after its
 vertices), or NULL. Returns the end of the records, rounded up. R36: the rounding adds
 (4 - end % 4) * 4, not 4 - end % 4
 ================
@@ -620,11 +634,13 @@ s32 Btl_ConvertTmd( u8 **normals, u_long *tmd, u8 *out, tmdConv_t *conv, s16 tpx
     return end + ( 4 - end % 4 ) * 4;
 }
 
+/* ===== The monsters' AI ===== */
+
 /*
 ================
 Btl_CanPaySpell
 
-1 when the unit's unk_14 is at least spell id's cost (spellDefs[id].cost)
+1 when the unit's mp covers spell id's cost (spellDefs[id].cost)
 ================
 */
 s32 Btl_CanPaySpell( btlUnit_t *unit, s32 id )
@@ -636,10 +652,10 @@ s32 Btl_CanPaySpell( btlUnit_t *unit, s32 id )
 ================
 Btl_PickMonsterSkill
 
-The default command pick: with the chance aiRunRates[0] in 100 a command CMD_RUN_AWAY (with the
-chance aiRunRates[1]) or CMD_RESTLESS; else entry D_800D2D34 when it is set; else a slot of unk_6C
-by a roll weighted with aiSkillRates, the unit paying for a spell; an empty slot or slot 7 ends it
-with a command 0xFF
+A monster's default command: with the chance aiRunRates[0] in 100 CMD_RUN_AWAY (with the chance
+aiRunRates[1]) or CMD_RESTLESS; else the skill D_800D2D34 when it is set; else one of its eight
+skills by a roll weighted with aiSkillRates, a spell only when the unit can pay for it; an empty
+skill (0xFF) or the last one is a plain attack (CMD_ENEMY_ATTACK)
 ================
 */
 void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
@@ -660,7 +676,7 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
         return;
     }
     if ( D_800D2D34 >= 0 ) {
-        unit->cmd->kind = Btl_IsEnemySkillSpell( D_800D2D34 ) ? 0xFE : 0xFD;
+        unit->cmd->kind = Btl_IsEnemySkillSpell( D_800D2D34 ) ? CMD_ENEMY_SPELL : CMD_ENEMY_SKILL;
         unit->cmd->action = D_800D2D34;
         for ( i = 0; i < 8; i++ ) {
             if ( unit->def->skills[i] == D_800D2D34 ) {
@@ -678,7 +694,7 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
         id = unit->def->skills[i];
         sum += aiSkillRates[i];
         if ( id == 0xFF || i == 7 ) {
-            unit->cmd->kind = 0xFF;
+            unit->cmd->kind = CMD_ENEMY_ATTACK;
             unit->cmd->action = 0;
             unit->cmd->unk_2 = i;
             if ( unit->chr != NULL || unit->def->unk_2C[0][5] == 0 ) {
@@ -693,9 +709,9 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
             if ( !Btl_CanPaySpell( unit, id ) ) {
                 continue;
             }
-            unit->cmd->kind = 0xFE;
+            unit->cmd->kind = CMD_ENEMY_SPELL;
         } else {
-            unit->cmd->kind = 0xFD;
+            unit->cmd->kind = CMD_ENEMY_SKILL;
         }
         unit->cmd->action = unit->def->skills[i];
         unit->cmd->unk_2 = i;
@@ -707,7 +723,8 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_LoadMonsterAi
 
-Copies the unit's eight unk_74 flags and its two unk_6A bytes to aiSkillRates and aiRunRates
+Copies the monster's skill weights (skillRates) and run chances (runRates) to aiSkillRates and
+aiRunRates, where the AI handlers change them for this turn
 ================
 */
 void Btl_LoadMonsterAi( btlUnit_t *unit )
@@ -726,7 +743,7 @@ void Btl_LoadMonsterAi( btlUnit_t *unit )
 ================
 Btl_PartyOutlevels
 
-1 when the highest level in the party plus 1, less arg0, is at least arg1
+1 when the highest level in the party, plus 1, is at least by above ownLevel
 ================
 */
 s32 Btl_PartyOutlevels( u8 ownLevel, u8 by )
@@ -750,8 +767,9 @@ s32 Btl_PartyOutlevels( u8 ownLevel, u8 by )
 ================
 Btl_TryMonsterSkill
 
-With a chance in 100, makes the unit's command entry slot of unk_6C: 0xFD when the entry has
-no flag 0x2 (Btl_IsEnemySkillSpell), 0xFE when it has and the unit can pay for it; 1 when it did
+With the chance chance in 100, gives the monster's command its skill slot: CMD_ENEMY_SKILL, or
+CMD_ENEMY_SPELL when the skill is a spell (Btl_IsEnemySkillSpell) and the unit can pay for it. 1
+when it did
 ================
 */
 s32 Btl_TryMonsterSkill( btlUnit_t *unit, s32 slot, s32 chance )
@@ -765,11 +783,11 @@ s32 Btl_TryMonsterSkill( btlUnit_t *unit, s32 slot, s32 chance )
         if ( Btl_IsEnemySkillSpell( id ) ) {
             if ( Btl_CanPaySpell( unit, id ) ) {
                 ok = 1;
-                unit->cmd->kind = 0xFE;
+                unit->cmd->kind = CMD_ENEMY_SPELL;
             }
         } else {
             ok = 1;
-            unit->cmd->kind = 0xFD;
+            unit->cmd->kind = CMD_ENEMY_SKILL;
         }
         if ( ok ) {
             unit->cmd->action = id;
@@ -783,7 +801,7 @@ s32 Btl_TryMonsterSkill( btlUnit_t *unit, s32 slot, s32 chance )
 ================
 Btl_AiNone
 
-monsterAiFns handler 0
+monsterAiFns 0: no AI, the default pick (Btl_PickMonsterSkill)
 ================
 */
 s32 Btl_AiNone( btlCtx_t *ctx, btlUnit_t *unit )
@@ -795,7 +813,8 @@ s32 Btl_AiNone( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_AiFleeOutleveled
 
-monsterAiFns handler 1
+monsterAiFns 1: when the party is 10 levels above the monster, it runs away half the time (and
+then flees in three of four)
 ================
 */
 s32 Btl_AiFleeOutleveled( btlCtx_t *ctx, btlUnit_t *unit )
@@ -811,7 +830,7 @@ s32 Btl_AiFleeOutleveled( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_AiSkillOutleveled
 
-monsterAiFns handler 2
+monsterAiFns 2: when the party is 2 levels above the monster, its first skill half the time
 ================
 */
 s32 Btl_AiSkillOutleveled( btlCtx_t *ctx, btlUnit_t *unit )
@@ -829,10 +848,9 @@ s32 Btl_AiSkillOutleveled( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_AiTargetWeakest
 
-monsterAiFns handler 3: lists the party ids, shuffles them and sorts them by the characters'
-unk_4 (lowest first); then, from the first (three times in four, or with one) or else the
-second, gives the unit's command the first of them Btl_IsStandingAt accepts (unk_6, flag 0x1 of
-unk_3)
+monsterAiFns 3: aims the default pick at the party: shuffles the members, sorts them by hp
+(lowest first) and takes the first that stands (Btl_IsStandingAt), from the weakest three times in
+four, else from the second (always from the weakest when there is one)
 ================
 */
 s32 Btl_AiTargetWeakest( btlCtx_t *ctx, btlUnit_t *unit )
@@ -883,7 +901,7 @@ s32 Btl_AiTargetWeakest( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_AiFleeLate
 
-monsterAiFns handler 4
+monsterAiFns 4: from round 3 on, it runs away in four of five turns (and then always flees)
 ================
 */
 s32 Btl_AiFleeLate( btlCtx_t *ctx, btlUnit_t *unit )
@@ -899,7 +917,7 @@ s32 Btl_AiFleeLate( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_AiHalfHpSkill
 
-monsterAiFns handler 5
+monsterAiFns 5: at half its hp or less, its first skill in four of five turns, else an attack
 ================
 */
 s32 Btl_AiHalfHpSkill( btlCtx_t *ctx, btlUnit_t *unit )
@@ -909,7 +927,7 @@ s32 Btl_AiHalfHpSkill( btlCtx_t *ctx, btlUnit_t *unit )
     ok = 0;
     if ( unit->maxHp / 2 >= unit->hp ) {
         if ( !Btl_TryMonsterSkill( unit, 0, 80 ) ) {
-            unit->cmd->kind = 0xFF;
+            unit->cmd->kind = CMD_ENEMY_ATTACK;
             unit->cmd->action = 0;
             if ( unit->chr != NULL || unit->def->unk_2C[0][5] == 0 ) {
                 battleMenuRing.sound = -1;
@@ -924,7 +942,8 @@ s32 Btl_AiHalfHpSkill( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_AiFullOrLowHpSkill
 
-monsterAiFns handler 6
+monsterAiFns 6: its first skill always at full hp, and in three of four turns at a fifth of it
+or less
 ================
 */
 s32 Btl_AiFullOrLowHpSkill( btlCtx_t *ctx, btlUnit_t *unit )
@@ -944,7 +963,8 @@ s32 Btl_AiFullOrLowHpSkill( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_AiLowHpBoostSkill
 
-monsterAiFns handler 7
+monsterAiFns 7: the weight of its first skill grows by 25 at half its hp and by 25 more at a
+fifth
 ================
 */
 s32 Btl_AiLowHpBoostSkill( btlCtx_t *ctx, btlUnit_t *unit )
@@ -962,7 +982,7 @@ s32 Btl_AiLowHpBoostSkill( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_AiLowHpSkill
 
-monsterAiFns handler 8
+monsterAiFns 8: its first skill at a fifth of its hp or less
 ================
 */
 s32 Btl_AiLowHpSkill( btlCtx_t *ctx, btlUnit_t *unit )
@@ -980,7 +1000,8 @@ s32 Btl_AiLowHpSkill( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_AiAmbushSkill
 
-monsterAiFns handler 9
+monsterAiFns 9: its first skill in three of four turns of a battle that ambushed the party
+(BTLF_SURPRISE without BTLF_FIRST)
 ================
 */
 s32 Btl_AiAmbushSkill( btlCtx_t *ctx, btlUnit_t *unit )
@@ -988,12 +1009,14 @@ s32 Btl_AiAmbushSkill( btlCtx_t *ctx, btlUnit_t *unit )
     s32 ok;
 
     ok = 0;
-    if ( ( ctx->flags & 3 ) == 2 ) {
+    if ( ( ctx->flags & BTLF_SURPRISE_MASK ) == BTLF_SURPRISE ) {
         ok = Btl_TryMonsterSkill( unit, 0, 75 );
     }
     return ok;
 }
 
+// the monsters' AI handlers, by btlMonster_t unk_80[0]: an early pick or a change of the weights
+// for this turn; nonzero when the handler picked the command
 monsterAiFn_t monsterAiFns[10] = {
     Btl_AiNone,
     Btl_AiFleeOutleveled,
@@ -1011,8 +1034,8 @@ monsterAiFn_t monsterAiFns[10] = {
 ================
 Btl_RunMonsterAi
 
-Picks the unit's command: resets it (Btl_LoadMonsterAi), runs the unit's monsterAiFns handler, and
-when that picks none, Btl_PickMonsterSkill
+Picks a monster's command: resets the AI (Btl_LoadMonsterAi), runs its kind's handler
+(monsterAiFns by def->unk_80[0]), and when that picks none, Btl_PickMonsterSkill
 ================
 */
 void Btl_RunMonsterAi( btlCtx_t *ctx, btlUnit_t *unit )
@@ -1028,10 +1051,10 @@ void Btl_RunMonsterAi( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_TargetMonsterCmdSlot
 
-Picks the target slot (unk_6) of the unit's command unless it has one (flag 0x1 of unk_3): for
-group 4 (the party), Btl_FindBadOmen's pick or the first of the shuffled party that
-Btl_IsStandingAt accepts; for the current group, half the time the current slot; else a random
-unit of the group
+Picks the target slot of the monster's command unless it has one (unk_3 bit 0x1): in the party,
+the member Btl_FindBadOmen names or the first of the shuffled party that stands
+(Btl_IsStandingAt); in the current group, half the time the current slot; else a random unit of
+the group
 ================
 */
 void Btl_TargetMonsterCmdSlot( btlCtx_t *ctx, btlUnit_t *unit )
@@ -1082,12 +1105,12 @@ void Btl_TargetMonsterCmdSlot( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_TargetMonsterCmd
 
-Picks the target group (unk_4) of the unit's command by the target bits of its entry
-(Game_GetSpellTarget for 0xFE, Btl_GetEnemySkillTarget for 0xFD): the party (4), the unit's own side (-1), or
-half the time the current group and else a random one of ctx->groups.ids; then its slot
-(Btl_TargetMonsterCmdSlot), or -1 for the whole group. R36: an implicit-int definition that falls off its
-end, as retail does: it keeps $v0 live at the exits (the switch's default branch leaves its
-delay slot empty), so it is written s32 with no return value
+Picks the target group of the monster's command by the target bits of its action
+(Game_GetSpellTarget for a spell, Btl_GetEnemySkillTarget for a skill): the party, the unit's own
+side (-1), or half the time the current group and else a random one of ctx->groups.ids; then its
+slot (Btl_TargetMonsterCmdSlot), or -1 for the whole group. R36: an implicit-int definition that
+falls off its end, as retail does: it keeps $v0 live at the exits (the switch's default branch
+leaves its delay slot empty), so it is written s32 with no return value
 ================
 */
 s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
@@ -1096,14 +1119,14 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
     s32 group;
 
     switch ( unit->cmd->kind ) {
-    case 0xFF:
-        unit->cmd->targetGroup = 4;
+    case CMD_ENEMY_ATTACK:
+        unit->cmd->targetGroup = GROUP_PARTY;
         Btl_TargetMonsterCmdSlot( ctx, unit );
         break;
-    case 0xFE:
+    case CMD_ENEMY_SPELL:
         bits = Game_GetSpellTarget( unit->cmd->action );
         if ( bits & 0x7 ) {
-            unit->cmd->targetGroup = 4;
+            unit->cmd->targetGroup = GROUP_PARTY;
         } else if ( bits & 0x18 ) {
             if ( Btl_Chance( 100, 50 ) ) {
                 group = ctx->group;
@@ -1121,7 +1144,7 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
             Btl_TargetMonsterCmdSlot( ctx, unit );
         }
         break;
-    case 0xFD:
+    case CMD_ENEMY_SKILL:
         bits = Btl_GetEnemySkillTarget( unit->cmd->action );
         if ( bits & 0x2 ) {
             unit->cmd->targetGroup = -1;
@@ -1134,7 +1157,7 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
             }
             unit->cmd->targetGroup = group;
         } else if ( bits & 0x18 ) {
-            unit->cmd->targetGroup = 4;
+            unit->cmd->targetGroup = GROUP_PARTY;
         }
         if ( bits & 0xB ) {
             unit->cmd->targetSlot = -1;
@@ -1145,15 +1168,20 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
     }
 }
 
+/* ===== Auto Battle: the lists ===== */
+
+// Rudy's ARMs in the order he tries them (armNames): Arch Smash, Bazooka, Prism Ray, Rocket
+// Launcher, Wild Bunch, Phaser, Twin Orbs, Hand Cannon
 u8 autoArmOrder[] = { 7, 4, 1, 2, 6, 5, 3, 0, 0xFF };
 
 /*
 ================
 Btl_ListAutoArms
 
-Lists in D_8010E6C0 (counts in D_80104E00) the entries of character 0's list
-(gameState.arms) in the order of autoArmOrder that it has and whose armDefs bits match
-mask, each kind sorted by Game_GetArmAttack (97C70), highest first; returns how many
+Lists in D_8010E6C0 (bullets in D_80104E00) Rudy's ARMs (gameState.arms) that have bullets and
+whose target bits (armDef_t unk_4_2: 4 one unit, 1 a group, 2 every group) match mask, in the
+order of autoArmOrder, ARMs of a kind by their attack (Game_GetArmAttack, 97C70), highest first;
+returns how many
 ================
 */
 s32 Btl_ListAutoArms( s32 mask )
@@ -1198,8 +1226,7 @@ s32 Btl_ListAutoArms( s32 mask )
 ================
 Btl_FindAutoArm
 
-The last slot of character 0's list (gameState.arms) that holds id with a nonzero unk_4,
--1 for none
+The last slot of Rudy's ARMs (gameState.arms) that holds ARM id with bullets left; -1 for none
 ================
 */
 s32 Btl_FindAutoArm( s32 id )
@@ -1216,6 +1243,8 @@ s32 Btl_FindAutoArm( s32 id )
     return slot;
 }
 
+// Jack's Fast Draws in the order he tries them: two columns of kinds (fastDrawNames; one picked at
+// random), and the target bits the row serves (4 one unit, 1 a group, 2 every group, 0x10 a heal)
 u8 autoFastDrawOrder[][3] = {
     { 13, 13, 0x02 },
     { 6, 6, 0x02 },
@@ -1244,9 +1273,9 @@ INCLUDE_ASM("asm/main/nonmatchings/858BC", Btl_ListAutoFastDraws);
 ================
 Btl_ListAutoFastDraws
 
-Lists in D_8010E6C0 (costs in D_80104E00) the entries of character 1's list
-(gameState.fastDraws) it can pay for, in the order of a random column of autoFastDrawOrder whose row
-bits match mask; returns how many. None when the character has flag 0x20
+Lists in D_8010E6C0 (costs in D_80104E00) Jack's Fast Draws (gameState.fastDraws) that he can
+pay for, in the order of a random column of autoFastDrawOrder, the rows whose target bits match
+mask; returns how many. None with his flag 0x20
 
 NON_MATCHING: one difference: retail masks id with 0xFF again (andi) before the 0xFF and 0xF
 tests, so id is an unpromoted QImode value there; a u8 local, an s32 local with (u8) casts and
@@ -1298,8 +1327,8 @@ s32 Btl_ListAutoFastDraws( s32 mask )
 ================
 Btl_FindAutoFastDraw
 
-The last slot of character 1's list (gameState.fastDraws) whose entry has id in its low four
-bits and a cost (unk_1) within the character's mp; -1 for none
+The last slot of Jack's Fast Draws (gameState.fastDraws) that holds kind id (low four bits) at
+a cost within his mp; -1 for none
 ================
 */
 s32 Btl_FindAutoFastDraw( s32 id )
@@ -1318,6 +1347,7 @@ s32 Btl_FindAutoFastDraw( s32 id )
     return slot;
 }
 
+// Cecilia's spells in the order she tries them (spellNames), four columns (one picked at random)
 u8 autoSpellOrder[][4] = {
     { 0x3D, 0x39, 0x3D, 0x39 },
     { 0x39, 0x3D, 0x39, 0x3D },
@@ -1339,6 +1369,7 @@ u8 autoSpellOrder[][4] = {
     { 0xFF, 0xFF, 0xFF, 0xFF }
 };
 
+// more spell ids in the shape of an autoSpellOrder column; nothing reads it
 u8 D_800CA5E8[] = {
     0x3C, 0x37, 0x36, 0x34, 0x33, 0x32, 0x1E, 0x1B, 0x18, 0x17, 0x16, 0x14, 0x13, 0x12, 0x11, 0xFF
 };
@@ -1347,9 +1378,9 @@ u8 D_800CA5E8[] = {
 ================
 Btl_ListAutoSpells
 
-Lists in D_8010E6C0 (costs in D_80104E00) the spells of character 2 (gameState.spells) that
-it can pay for and whose spellDefs bits match mask, in the order of a random column of
-autoSpellOrder; returns how many. None when the character's autoBattle is 5 ("Reserve") or it has flag 0x20
+Lists in D_8010E6C0 (costs in D_80104E00) Cecilia's spells (gameState.spells) that she can pay
+for and whose target bits (spellDef_t unk_6_2) match mask, in the order of a random column of
+autoSpellOrder; returns how many. None under "Reserve" or with her flag 0x20
 ================
 */
 s32 Btl_ListAutoSpells( s32 mask )
@@ -1386,9 +1417,8 @@ s32 Btl_ListAutoSpells( s32 mask )
 ================
 Btl_FindAutoSpell
 
-The last slot of character 2's list (gameState.spells) that holds spell id with its cost
-(spellDefs[id].cost) within the character's mp; -1 for none, and when the character's
-autoBattle is 5 ("Reserve") or it has flag 0x20
+The last slot of Cecilia's spells (gameState.spells) that holds spell id at a cost
+(spellDefs[id].cost) within her mp; -1 for none, and under "Reserve" or with her flag 0x20
 ================
 */
 s32 Btl_FindAutoSpell( s32 id )
@@ -1445,8 +1475,9 @@ s32 Btl_GetRuneIndex( btlUnit_t *unit )
 ================
 Btl_FindAutoItem
 
-Copies the entry lists gameState.items and itemCounts to D_8010E6C0 and D_80104E00, and returns
-the last slot that holds id with a nonzero count, or -1 (also when Btl_GetItemCountLeft gives none)
+Copies the item lists gameState.items and itemCounts to D_8010E6C0 and D_80104E00, and returns
+the last slot that holds item id with a count, or -1 (also when Btl_GetItemCountLeft has none
+left for it)
 ================
 */
 s32 Btl_FindAutoItem( s32 id )
@@ -1468,11 +1499,14 @@ s32 Btl_FindAutoItem( s32 id )
     return slot;
 }
 
+/* ===== Auto Battle: Forces, items and runes ===== */
+
 /*
 ================
 Btl_GetAutoForce
 
-arg2 when the unit's forceLevel reaches it and bit arg2 - 1 of arg1 is set, else 0
+Force level when the unit's forceLevel reaches it and the member knows it (bit level - 1 of
+known, its forceRecord_t), else 0
 ================
 */
 s32 Btl_GetAutoForce( btlUnit_t *unit, s32 known, s32 level )
@@ -1490,7 +1524,8 @@ s32 Btl_GetAutoForce( btlUnit_t *unit, s32 known, s32 level )
 ================
 Btl_AutoUseItem
 
-Has the unit at group, slot use entry when the list holds it (Btl_FindAutoItem); 1 when it does
+Has member's command which use item on the unit at group, id when the party has one
+(Btl_FindAutoItem); 1 when it does
 ================
 */
 s32 Btl_AutoUseItem( btlCtx_t *ctx, s32 member, s32 which, s32 group, s32 id, s32 item )
@@ -1511,17 +1546,17 @@ s32 Btl_AutoUseItem( btlCtx_t *ctx, s32 member, s32 which, s32 group, s32 id, s3
 ================
 Btl_AutoHealBerry
 
-Unless ret is set: entry 1 when the target misses 1000 or more of its unk_10, else entry 0
+Unless ret is set: a Potion Berry on target when it misses 1000 hp or more, else a Heal Berry
 ================
 */
 s32 Btl_AutoHealBerry( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 id, s32 which,
                    s32 plan, s32 ret )
 {
     if ( ret == 0 ) {
-        if ( target->maxHp - target->hp >= 1000 && Btl_AutoUseItem( ctx, member, which, 4, id, 1 ) ) {
+        if ( target->maxHp - target->hp >= 1000 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_POTION_BERRY ) ) {
             ret = 1;
         }
-        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 0 ) ) {
+        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_HEAL_BERRY ) ) {
             ret = 1;
         }
     }
@@ -1532,22 +1567,22 @@ s32 Btl_AutoHealBerry( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 id, s32
 ================
 Btl_AutoHealBerryDefense
 
-Unless ret is set: entry 2 when the target misses 3000 or more of its unk_10, entry 0 when it
-misses less than 500, else entry 1
+Unless ret is set: a Mega Berry on target when it misses 3000 hp or more, a Heal Berry when it
+misses less than 500, else a Potion Berry ("Defense")
 ================
 */
 s32 Btl_AutoHealBerryDefense( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 id, s32 which,
                    s32 plan, s32 ret )
 {
     if ( ret == 0 ) {
-        if ( target->maxHp - target->hp >= 3000 && Btl_AutoUseItem( ctx, member, which, 4, id, 2 ) ) {
+        if ( target->maxHp - target->hp >= 3000 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_MEGA_BERRY ) ) {
             ret = 1;
         }
         if ( ret == 0 && target->maxHp - target->hp < 500
-             && Btl_AutoUseItem( ctx, member, which, 4, id, 0 ) ) {
+             && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_HEAL_BERRY ) ) {
             ret = 1;
         }
-        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 1 ) ) {
+        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_POTION_BERRY ) ) {
             ret = 1;
         }
     }
@@ -1558,8 +1593,8 @@ s32 Btl_AutoHealBerryDefense( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 
 ================
 Btl_AutoHealBerryReserve
 
-Btl_AutoHealBerry for arg2 2; else, unless ret is set, entry 0 when the target misses less than
-500 of its unk_10
+Btl_AutoHealBerry when Cecilia (member 2) heals; else, unless ret is set, a Heal Berry when the
+target misses less than 500 hp ("Reserve")
 ================
 */
 s32 Btl_AutoHealBerryReserve( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 id, s32 which,
@@ -1568,7 +1603,7 @@ s32 Btl_AutoHealBerryReserve( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 
     if ( member == 2 ) {
         ret = Btl_AutoHealBerry( ctx, target, 2, id, which, plan, ret );
     } else if ( ret == 0 && target->maxHp - target->hp < 500
-                && Btl_AutoUseItem( ctx, member, which, 4, id, 0 ) ) {
+                && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_HEAL_BERRY ) ) {
         ret = 1;
     }
     return ret;
@@ -1578,7 +1613,8 @@ s32 Btl_AutoHealBerryReserve( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 
 ================
 Btl_AutoHealBerryByPlan
 
-Btl_AutoHealBerryDefense for kind 2, Btl_AutoHealBerryReserve for kind 4, else Btl_AutoHealBerry
+The berry of the plan: Btl_AutoHealBerryDefense under "Defense", Btl_AutoHealBerryReserve under
+"Reserve", else Btl_AutoHealBerry
 ================
 */
 s32 Btl_AutoHealBerryByPlan( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 id, s32 which,
@@ -1598,9 +1634,9 @@ s32 Btl_AutoHealBerryByPlan( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 i
 ================
 Btl_AutoLoveRune
 
-Unless ret is set, for a unit whose rune is ITEM_LOVE_RUNE: by bits of the gameState.forces
-entry (Btl_GetAutoForce), sets the command of the unit at arg2, arg4 (Btl_SetGuardianCmd, Btl_SetForce):
-0x27 from bit 3 of entry 2 for arg2 2, else 0x12 from bit 2 of entry arg2; then 2
+Unless ret is set, for a unit that wears the Love Rune: its Guardian through Cecilia's High
+Guardian (Force 3) when she knows and reaches it, else through Summon Guardian (FORCE_SUMMON);
+then 2
 ================
 */
 s32 Btl_AutoLoveRune( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 which,
@@ -1610,11 +1646,11 @@ s32 Btl_AutoLoveRune( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 wh
 
     if ( ret == 0 && unit->chr->equip[EQUIP_RUNE] == ITEM_LOVE_RUNE ) {
         if ( member == 2 && ( n = Btl_GetAutoForce( unit, gameState.forces[2].known, 3 ) ) != 0 ) {
-            Btl_SetGuardianCmd( ctx, 2, which, 0x27 );
+            Btl_SetGuardianCmd( ctx, 2, which, RUNE_COUNT + ITEM_LOVE_RUNE - ITEM_FIRST_RUNE );
             Btl_SetForce( ctx, 2, n - 1 );
             ret = 2;
-        } else if ( ( n = Btl_GetAutoForce( unit, gameState.forces[member].known, 2 ) ) != 0 ) {
-            Btl_SetGuardianCmd( ctx, member, which, 0x12 );
+        } else if ( ( n = Btl_GetAutoForce( unit, gameState.forces[member].known, FORCE_SUMMON ) ) != 0 ) {
+            Btl_SetGuardianCmd( ctx, member, which, ITEM_LOVE_RUNE - ITEM_FIRST_RUNE );
             Btl_SetForce( ctx, member, n - 1 );
             ret = 2;
         }
@@ -1626,9 +1662,9 @@ s32 Btl_AutoLoveRune( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 wh
 ================
 Btl_AutoLifeRune
 
-Unless ret is set, for a unit whose rune is ITEM_LIFE_RUNE: by bits of the gameState.forces
-entry (Btl_GetAutoForce), sets the command of the unit at arg2, arg4 (Btl_SetGuardianCmd, Btl_SetForce):
-0x25 from bit 3 of entry 2 for arg2 2, else 0x10 from bit 2 of entry arg2; then 2
+Unless ret is set, for a unit that wears the Life Rune: its Guardian through Cecilia's High
+Guardian (Force 3) when she knows and reaches it, else through Summon Guardian (FORCE_SUMMON);
+then 2
 ================
 */
 s32 Btl_AutoLifeRune( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 which,
@@ -1638,11 +1674,11 @@ s32 Btl_AutoLifeRune( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 wh
 
     if ( ret == 0 && unit->chr->equip[EQUIP_RUNE] == ITEM_LIFE_RUNE ) {
         if ( member == 2 && ( n = Btl_GetAutoForce( unit, gameState.forces[2].known, 3 ) ) != 0 ) {
-            Btl_SetGuardianCmd( ctx, 2, which, 0x25 );
+            Btl_SetGuardianCmd( ctx, 2, which, RUNE_COUNT + ITEM_LIFE_RUNE - ITEM_FIRST_RUNE );
             Btl_SetForce( ctx, 2, n - 1 );
             ret = 2;
-        } else if ( ( n = Btl_GetAutoForce( unit, gameState.forces[member].known, 2 ) ) != 0 ) {
-            Btl_SetGuardianCmd( ctx, member, which, 0x10 );
+        } else if ( ( n = Btl_GetAutoForce( unit, gameState.forces[member].known, FORCE_SUMMON ) ) != 0 ) {
+            Btl_SetGuardianCmd( ctx, member, which, ITEM_LIFE_RUNE - ITEM_FIRST_RUNE );
             Btl_SetForce( ctx, member, n - 1 );
             ret = 2;
         }
@@ -1654,7 +1690,7 @@ s32 Btl_AutoLifeRune( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 wh
 ================
 Btl_AutoHealRunes
 
-Btl_AutoLoveRune, then Btl_AutoLifeRune
+The healing runes' Guardians: Btl_AutoLoveRune, then Btl_AutoLifeRune
 ================
 */
 s32 Btl_AutoHealRunes( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 which,
@@ -1664,6 +1700,10 @@ s32 Btl_AutoHealRunes( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 w
     return Btl_AutoLifeRune( ctx, unit, member, id, which, plan, ret );
 }
 
+/* ===== Auto Battle: the turn ===== */
+
+// two empty functions (55710 calls the first; 55710 and 62670 call the second with arguments, so
+// its prototype is open)
 void func_800995D0(void) {
 }
 
@@ -1674,10 +1714,11 @@ void func_800995D8(void) {
 ================
 Btl_AutoTurn
 
-Starts the unit's turn (Btl_ClearCmds) and, without state bits 3, 8, 4 or 22, picks its
-command by its unk_0: Btl_RudyAutoTurn, Btl_JackAutoTurn (8ACEC) or Btl_CeciliaAutoTurn (8B14C). R36: an
-implicit-int definition that falls off its end, as retail does: it keeps $v0 live at the exits
-(the early-out branch leaves its delay slot empty), so it is written s32 with no return value
+A party member's early pick at the start of its turn on Auto Battle (Btl_ClearCmds first): none
+while nullified, asleep, confused or raging; else by party slot Btl_RudyAutoTurn,
+Btl_JackAutoTurn (8ACEC) or Btl_CeciliaAutoTurn (8B14C). R36: an implicit-int definition that
+falls off its end, as retail does: it keeps $v0 live at the exits (the early-out branch leaves its
+delay slot empty), so it is written s32 with no return value
 ================
 */
 s32 Btl_AutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
@@ -1704,11 +1745,11 @@ s32 Btl_AutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_PickAutoCmd
 
-Picks the command of a unit without its own picker (Btl_AutoCmd, 5BA18): none with state bit
-3 or 8; with bit 4, or bit 22 and no command yet, an attack on the unit Btl_PickUnitByHp picks;
-else by the unit's unk_0: Btl_RudyAutoCmd, Btl_JackAutoCmd (8ACEC) or Btl_CeciliaAutoCmd (8B14C).
-R36: an implicit-int definition that falls off its end, as retail does: Btl_AutoCmd returns
-what is left in $v0
+A party member's command on Auto Battle (Btl_AutoCmd, 5BA18): none while nullified or asleep;
+confused, or raging without a command yet, an attack on the unit Btl_PickUnitByHp picks; else by
+party slot Btl_RudyAutoCmd, Btl_JackAutoCmd (8ACEC) or Btl_CeciliaAutoCmd (8B14C). R36: an
+implicit-int definition that falls off its end, as retail does: Btl_AutoCmd returns what is left
+in $v0
 ================
 */
 s32 Btl_PickAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
@@ -1744,13 +1785,19 @@ s32 Btl_PickAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
     }
 }
 
+/* ===== Rudy's Auto Battle ===== */
+
+// by plan (autoBattle - 1: "All Out", "Balanced", "Defense", "Survival", "Reserve"): the HP
+// percentage under which Rudy defends (Btl_RudyAutoDefend); 0 never
 s16 rudyDefendPcts[6] = { 10, 20, 30, 30, 30, 0 };
 
 /*
 ================
 Btl_RudyAutoDefend
 
-As Btl_JackAutoDefend, for the party's unit 0 and the percentages rudyDefendPcts
+Has Rudy (member) defend when he is down to rudyDefendPcts of his plan, the party has no Mega,
+Potion or Heal Berry and Cecilia can pay for "Heal" (as 8B14C's Btl_CeciliaAutoDefend); 1 when
+it did
 ================
 */
 s32 Btl_RudyAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -1764,13 +1811,14 @@ s32 Btl_RudyAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s
     if ( target->maxHp * rudyDefendPcts[plan] / 100 < target->hp ) {
         return 0;
     }
-    if ( Btl_FindAutoItem( 2 ) >= 0 || Btl_FindAutoItem( 1 ) >= 0 || Btl_FindAutoItem( 0 ) >= 0 ) {
+    if ( Btl_FindAutoItem( ITEM_MEGA_BERRY ) >= 0 || Btl_FindAutoItem( ITEM_POTION_BERRY ) >= 0
+         || Btl_FindAutoItem( ITEM_HEAL_BERRY ) >= 0 ) {
         return 0;
     }
     if ( Btl_GetCharUnit( 2 ) == NULL ) {
         return 0;
     }
-    if ( Btl_GetCharUnit( 2 )->mp < spellDefs[5].cost ) {
+    if ( Btl_GetCharUnit( 2 )->mp < spellDefs[SPELL_HEAL].cost ) {
         return 0;
     }
     Btl_SetDefendCmd( ctx, member, which );
@@ -1778,6 +1826,7 @@ s32 Btl_RudyAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s
     return 1;
 }
 
+// by plan and party slot: the HP percentage under which Rudy heals the member (Btl_RudyAutoRecover)
 s16 rudyHealPcts[5][3] = {
     { 10, 20, 20 },
     { 25, 25, 25 },
@@ -1790,10 +1839,11 @@ s16 rudyHealPcts[5][3] = {
 ================
 Btl_RudyAutoRecover
 
-Puts party ids 1 and 2 in a random order before 0 (rudyHealOrder), then: for kind 3
-(unk_4->autoBattle), entry 4 on the first of them that is down (unk_C 0); else, for the first one
-down to rudyHealPcts[kind][id] percent of its unk_10, a command of Btl_AutoLifeRune or entry 7 when
-it has state bit 1, else of Btl_AutoHealRunes and Btl_AutoHealBerryByPlan. 1 or 2 when one was set
+Rudy looks after the party, Jack and Cecilia in a random order before himself (rudyHealOrder).
+Under "Defense" a Revive Fruit on the first member that is down; else for the first member at
+rudyHealPcts of the plan or less: diseased (UST_DISEASE) the Life Rune (Btl_AutoLifeRune) or
+Medicine, else Btl_AutoHealRunes and a berry (Btl_AutoHealBerryByPlan). Returns 1 (an item), 2
+(a Guardian) or 0
 ================
 */
 s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -1822,7 +1872,7 @@ s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
         if ( target == NULL || target->hp != 0 ) {
             continue;
         }
-        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 4 ) ) {
+        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_REVIVE_FRUIT ) ) {
             ret = 1;
         }
         if ( ret != 0 ) {
@@ -1845,7 +1895,7 @@ s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
         }
         if ( Btl_TestBit( target->stateBits, UST_DISEASE ) ) {
             ret = Btl_AutoLifeRune( ctx, unit, member, id, which, plan, ret );
-            if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 7 ) ) {
+            if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_MEDICINE ) ) {
                 ret = 1;
             }
         } else {
@@ -1863,11 +1913,12 @@ s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
 ================
 Btl_RudyAllOut
 
-As Btl_JackAllOut, for character 0's list (Btl_ListAutoArms), taking its first entry: masks 4, 1
-and 2 when Btl_CountMonsters is 1; else mask 2 (with at least two units, ctx->groups.count), mask 1, and
-mask 4 when the Btl_GetRuneIndex slot gives no command. The target comes from the bits and the
-mask (element) of id's armDefs record; id is dropped when no unit fits. With an id, also the
-command of list entry 4 (else 1)
+"All Out": the first ARM (Btl_ListAutoArms) for one unit, a group, then every group when one
+monster is left; else for every group (two groups or more), a group, the rune's Guardian
+(Btl_GetRuneIndex, FORCE_SUMMON) and last one unit. The target follows the ARM's target bits and
+element (Btl_PickWeakUnit); an ARM without a fitting target is dropped. With an ARM also the Force
+Fury Shot or ARM Lock On; else the Guardian, else an attack. Returns 3 (an ARM), 4 (a Guardian),
+1 or 2 (an attack on a weak unit or by hp)
 ================
 */
 s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -1904,7 +1955,7 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
         if ( id < 0 ) {
             n = Btl_GetRuneIndex( unit );
             if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
-                j = Btl_GetAutoForce( unit, list, 2 );
+                j = Btl_GetAutoForce( unit, list, FORCE_SUMMON );
                 if ( j != 0 ) {
                     entry = j;
                     cmd = n;
@@ -1925,7 +1976,7 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
         if ( id < 0 ) {
             n = Btl_GetRuneIndex( unit );
             if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 )
-                 && ( j = Btl_GetAutoForce( unit, list, 2 ) ) != 0 ) {
+                 && ( j = Btl_GetAutoForce( unit, list, FORCE_SUMMON ) ) != 0 ) {
                 entry = j;
                 cmd = n;
             } else {
@@ -1969,9 +2020,9 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
         }
     }
     if ( id >= 0 ) {
-        entry = Btl_GetAutoForce( unit, list, 4 );
+        entry = Btl_GetAutoForce( unit, list, FORCE_FURY_SHOT );
         if ( entry == 0 ) {
-            entry = Btl_GetAutoForce( unit, list, 1 );
+            entry = Btl_GetAutoForce( unit, list, FORCE_LOCK_ON );
         }
         Btl_SetSkillCmd( ctx, member, which, group, slot, id, Btl_FindAutoArm( id ) );
         ret = 3;
@@ -1993,15 +2044,15 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
     return ret;
 }
 
+// the target bits "Balanced" looks for, in turn (Btl_RudyBalanced)
 u8 rudyBalancedMasks[] = { 4, 1, 2, 0 };
 
 /*
 ================
 Btl_RudyBalanced
 
-As Btl_RudyAllOut, with the list scans of rudyBalancedMasks: first the entry of each mask whose target
-(the mask element of its armDefs record) Btl_PickWeakUnit finds, then the first entry of any mask,
-then the command of the Btl_GetRuneIndex slot. The target comes from the bits of id's record
+"Balanced": as Btl_RudyAllOut, but the ARM is the first of rudyBalancedMasks' lists whose element
+finds a weak unit (Btl_PickWeakUnit), then the first ARM of any list, then the rune's Guardian
 ================
 */
 s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -2047,7 +2098,7 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
             // RULE-EXCEPTION: R30, as Btl_JackBalanced: the slot in n's register, the entry in j's
             n = Btl_GetRuneIndex( unit );
             if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
-                j = Btl_GetAutoForce( unit, list, 2 );
+                j = Btl_GetAutoForce( unit, list, FORCE_SUMMON );
                 if ( j != 0 ) {
                     entry = j;
                     cmd = n;
@@ -2087,9 +2138,9 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
         }
     }
     if ( id >= 0 ) {
-        entry = Btl_GetAutoForce( unit, list, 4 );
+        entry = Btl_GetAutoForce( unit, list, FORCE_FURY_SHOT );
         if ( entry == 0 ) {
-            entry = Btl_GetAutoForce( unit, list, 1 );
+            entry = Btl_GetAutoForce( unit, list, FORCE_LOCK_ON );
         }
         Btl_SetSkillCmd( ctx, member, which, group, slot, id, Btl_FindAutoArm( id ) );
         ret = 3;
@@ -2115,8 +2166,8 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
 ================
 Btl_RudyDefense
 
-Kind 2 of Btl_RudyAutoCmd: Btl_RudyAllOut when Btl_PickUnitByLevel finds a unit of at least the unit's
-unk_4->unk_2 + 5, else Btl_RudyBalanced
+"Defense": Btl_RudyAllOut when a monster is 5 levels above Rudy (Btl_PickUnitByLevel), else
+Btl_RudyBalanced
 ================
 */
 s32 Btl_RudyDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -2137,9 +2188,9 @@ s32 Btl_RudyDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 
 ================
 Btl_RudySurvival
 
-Kind 3 of Btl_RudyAutoCmd: Btl_RudyBalanced when the unit Btl_PickUnitByHp picks has a def->level
-of at least the unit's unk_4->unk_2 + 5; else an attack on a unit of the unit's attackElements mask
-(Btl_PickWeakUnit), or on the one Btl_PickUnitByHp picks
+"Survival": Btl_RudyBalanced when the monster Btl_PickUnitByHp picks is 5 levels above Rudy;
+else an attack on a unit weak to his attackElements (Btl_PickWeakUnit), or on the one
+Btl_PickUnitByHp picks
 ================
 */
 s32 Btl_RudySurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -2163,8 +2214,8 @@ s32 Btl_RudySurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
 ================
 Btl_RudyReserve
 
-Kind 4 of Btl_RudyAutoCmd: an attack on a unit of the unit's attackElements mask (Btl_PickWeakUnit), or on
-the one Btl_PickUnitByHp picks
+"Reserve": an attack on a unit weak to his attackElements (Btl_PickWeakUnit), or on the one
+Btl_PickUnitByHp picks
 ================
 */
 s32 Btl_RudyReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -2183,8 +2234,9 @@ s32 Btl_RudyReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 
 ================
 Btl_RudyAutoTurn
 
-Unless Btl_RudyAutoDefend picks the command: for kind 3 (unk_4->autoBattle), Btl_RudyBalanced, and when
-that gives 2, without state bit 43, a command from bit 3 of gameState.forces[0]
+Rudy's early pick at the start of his turn (Btl_AutoTurn): Btl_RudyAutoDefend; under "Defense"
+a trial Btl_RudyBalanced (its command cleared again), and when that would attack by hp (2),
+Protector unless it is already on
 ================
 */
 void Btl_RudyAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
@@ -2204,7 +2256,7 @@ void Btl_RudyAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
     unit->forceCost = 0;
     unit->force = 0;
     if ( n == plan && !Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
-        n = Btl_GetAutoForce( unit, gameState.forces[0].known, 3 );
+        n = Btl_GetAutoForce( unit, gameState.forces[0].known, FORCE_PROTECTOR );
         if ( n != 0 ) {
             Btl_SetForce( ctx, 0, n - 1 );
         }
@@ -2215,9 +2267,9 @@ void Btl_RudyAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_RudyAutoCmd
 
-Picks the command of a unit of kind unk_4->autoBattle unless it has one (unk_0 2) or its force is
-3: Btl_RudyAutoRecover first, then by the kind Btl_RudyAllOut, Btl_RudyBalanced, Btl_RudyDefense,
-Btl_RudySurvival or Btl_RudyReserve
+Rudy's command on Auto Battle (Btl_PickAutoCmd): none while he defends or uses Protector; else
+Btl_RudyAutoRecover, then the handler of his plan (autoBattle - 1: Btl_RudyAllOut ..
+Btl_RudyReserve)
 ================
 */
 void Btl_RudyAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
@@ -2226,7 +2278,7 @@ void Btl_RudyAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
     s32 member;
     s32 which;
 
-    if ( unit->cmd->kind == 2 || unit->force == 3 ) {
+    if ( unit->cmd->kind == CMD_DEFEND || unit->force == FORCE_PROTECTOR ) {
         return;
     }
     member = 0;
@@ -2254,15 +2306,17 @@ void Btl_RudyAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
     }
 }
 
+/* ===== Jack's Auto Battle (the rest in 8ACEC.c) ===== */
+
+// by plan: the HP percentage under which Jack defends (Btl_JackAutoDefend); 0 never
 s16 jackDefendPcts[6] = { 0, 0, 30, 0, 0, 0 };
 
 /*
 ================
 Btl_JackAutoDefend
 
-When the party's unit 1 is down to jackDefendPcts[kind] percent of its unk_10, the list has none
-of entries 0..2 and unit 2 can pay for spell 5: has the unit at arg2, arg3 cast it (as
-Btl_AutoDefendMember, 8B14C)
+Has Jack (member) defend when he is down to jackDefendPcts of his plan, the party has no Mega,
+Potion or Heal Berry and Cecilia can pay for "Heal" (as Btl_RudyAutoDefend); 1 when it did
 ================
 */
 s32 Btl_JackAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -2276,13 +2330,14 @@ s32 Btl_JackAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s
     if ( target->maxHp * jackDefendPcts[plan] / 100 < target->hp ) {
         return 0;
     }
-    if ( Btl_FindAutoItem( 2 ) >= 0 || Btl_FindAutoItem( 1 ) >= 0 || Btl_FindAutoItem( 0 ) >= 0 ) {
+    if ( Btl_FindAutoItem( ITEM_MEGA_BERRY ) >= 0 || Btl_FindAutoItem( ITEM_POTION_BERRY ) >= 0
+         || Btl_FindAutoItem( ITEM_HEAL_BERRY ) >= 0 ) {
         return 0;
     }
     if ( Btl_GetCharUnit( 2 ) == NULL ) {
         return 0;
     }
-    if ( Btl_GetCharUnit( 2 )->mp < spellDefs[5].cost ) {
+    if ( Btl_GetCharUnit( 2 )->mp < spellDefs[SPELL_HEAL].cost ) {
         return 0;
     }
     Btl_SetDefendCmd( ctx, member, which );
@@ -2290,6 +2345,7 @@ s32 Btl_JackAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s
     return 1;
 }
 
+// by plan and party slot: the HP percentage under which Jack heals the member (Btl_JackAutoRecover)
 s16 jackHealPcts[5][3] = {
     { 10, 20, 10 },
     { 10, 25, 10 },
@@ -2302,9 +2358,10 @@ s16 jackHealPcts[5][3] = {
 ================
 Btl_JackAutoRecover
 
-As Btl_RudyAutoRecover for the party ids in the order jackHealOrder, with entry 4 of character 1's list
-(Btl_ListAutoFastDraws) tried before entry 7 or Btl_AutoHealBerryByPlan; then, unless the unit's force or arg4 is
-set, a command from bit 1 of the gameState.forces entry of arg2
+Jack looks after the party in the order jackHealOrder, as Btl_RudyAutoRecover, with Heal Blade
+(FASTDRAW_HEAL_BLADE, Btl_ListAutoFastDraws mask 16) before Medicine or a berry. After a pick,
+unless he has a Force or arg4 is set, also Accelerator. Returns 1 (an item), 2 (a Guardian), 3
+(Heal Blade) or 0
 ================
 */
 s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -2332,7 +2389,7 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
         if ( target == NULL || target->hp != 0 ) {
             continue;
         }
-        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 4 ) ) {
+        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_REVIVE_FRUIT ) ) {
             ret = 1;
         }
         if ( ret != 0 ) {
@@ -2360,12 +2417,13 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
             }
             n = Btl_ListAutoFastDraws( 16 );
             for ( j = 0; j < n; j++ ) {
-                if ( D_8010E6C0[j] == 4 ) {
-                    Btl_SetSkillCmd( ctx, member, which, 4, id, 4, Btl_FindAutoFastDraw( 4 ) );
+                if ( D_8010E6C0[j] == FASTDRAW_HEAL_BLADE ) {
+                    Btl_SetSkillCmd( ctx, member, which, GROUP_PARTY, id, FASTDRAW_HEAL_BLADE,
+                                     Btl_FindAutoFastDraw( FASTDRAW_HEAL_BLADE ) );
                     ret = 3;
                 }
             }
-            if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 7 ) ) {
+            if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_MEDICINE ) ) {
                 ret = 1;
             }
         } else {
@@ -2374,8 +2432,9 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
                 n = Btl_ListAutoFastDraws( 16 );
                 for ( j = 0; j < n; j++ ) {
                     listId = D_8010E6C0[j];
-                    if ( listId == 4 ) {
-                        Btl_SetSkillCmd( ctx, member, which, 4, id, listId, Btl_FindAutoFastDraw( 4 ) );
+                    if ( listId == FASTDRAW_HEAL_BLADE ) {
+                        Btl_SetSkillCmd( ctx, member, which, GROUP_PARTY, id, listId,
+                                         Btl_FindAutoFastDraw( FASTDRAW_HEAL_BLADE ) );
                         ret = 3;
                     }
                 }
@@ -2388,7 +2447,7 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
     }
 
     if ( ret != 0 && unit->force == 0 && arg4 == 0 ) {
-        entry = Btl_GetAutoForce( unit, gameState.forces[member].known, 1 );
+        entry = Btl_GetAutoForce( unit, gameState.forces[member].known, FORCE_ACCELERATOR );
         if ( entry != 0 ) {
             Btl_SetForce( ctx, member, entry - 1 );
         }
@@ -2400,8 +2459,10 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
 ================
 Btl_CheckFastDrawTarget
 
-id, or -1 when its kind (id % 16) needs a target there is none of: kinds 14, 8 and 5 mask 9,
-kind 11 mask 3 (Btl_PickOpenUnit), kind 12 a group of the unit's unk_F0 mask (Btl_GroupIgnores)
+Fast Draw id, or -1 by its kind (id % 16): kinds 14, 8 and 5 ("Void", "Soul Breaker", "Divide
+Shot") when Btl_PickOpenUnit finds a unit open to mode 9, kind 11 ("Shadow Bind") to mode 3, kind
+12 ("Phazer Zapp") when the group Btl_PickGroup picks ignores Jack's attackElements
+(Btl_GroupIgnores)
 ================
 */
 s16 Btl_CheckFastDrawTarget( btlCtx_t *ctx, btlUnit_t *unit, s16 id )
@@ -2432,10 +2493,10 @@ s16 Btl_CheckFastDrawTarget( btlCtx_t *ctx, btlUnit_t *unit, s16 id )
 ================
 Btl_JackAllOut
 
-As Btl_JackBalanced, with the list scans in a fixed order: masks 4, 1 and 2 when Btl_CountMonsters is 1;
-else mask 2 (with at least two units, ctx->groups.count), mask 1, and mask 4 when the rune
-(Btl_GetRuneIndex) gives no command. A scan keeps the last entry when Btl_CheckFastDrawTarget allows none, so only an
-empty list leaves id at -1. The target bits come from the record of id's kind (id % 16)
+"All Out": as Btl_RudyAllOut with Jack's Fast Draws (Btl_ListAutoFastDraws), in each list the
+first that Btl_CheckFastDrawTarget allows (else the list's last). The target follows the Fast
+Draw's target bits; with a Fast Draw also Accelerator, with an attack Sonic Vision (unless
+arg4)
 ================
 */
 s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -2491,7 +2552,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
             // RULE-EXCEPTION: R30, as Btl_JackBalanced: the slot in n's register, the entry in j's
             n = Btl_GetRuneIndex( unit );
             if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
-                j = Btl_GetAutoForce( unit, list, 2 );
+                j = Btl_GetAutoForce( unit, list, FORCE_SUMMON );
                 if ( j != 0 ) {
                     entry = j;
                     cmd = n;
@@ -2525,7 +2586,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
             // RULE-EXCEPTION: R30, as above
             n = Btl_GetRuneIndex( unit );
             if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 )
-                 && ( j = Btl_GetAutoForce( unit, list, 2 ) ) != 0 ) {
+                 && ( j = Btl_GetAutoForce( unit, list, FORCE_SUMMON ) ) != 0 ) {
                 entry = j;
                 cmd = n;
             } else {
@@ -2560,7 +2621,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
     }
     if ( id >= 0 ) {
         if ( arg4 == 0 ) {
-            entry = Btl_GetAutoForce( unit, list, 1 );
+            entry = Btl_GetAutoForce( unit, list, FORCE_ACCELERATOR );
         }
         Btl_SetSkillCmd( ctx, member, which, group, slot, id, Btl_FindAutoFastDraw( id ) );
         ret = 3;
@@ -2569,7 +2630,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
         ret = 4;
     } else {
         if ( arg4 == 0 ) {
-            entry = Btl_GetAutoForce( unit, list, 3 );
+            entry = Btl_GetAutoForce( unit, list, FORCE_SONIC_VISION );
         }
         if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
@@ -2585,17 +2646,17 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
     return ret;
 }
 
+// the target bits "Balanced" looks for, in turn (Btl_JackBalanced)
 u8 jackBalancedMasks[] = { 4, 1, 2, 0 };
 
 /*
 ================
 Btl_JackBalanced
 
-Picks a command of character 1's list (Btl_ListAutoFastDraws) for the masks jackBalancedMasks, the first entry
-Btl_CheckFastDrawTarget allows, with its target by the bits of its fastDrawDefs record; else the command of
-the Btl_GetRuneIndex slot (Btl_SetGuardianCmd), else a plain one (Btl_SetAttackCmd). Returns 3, 4, or 1
-or 2 by how it found the target. Unless arg4 is set, also the command of the list entry of arg2
-(Btl_GetAutoForce)
+"Balanced": the first Fast Draw of jackBalancedMasks' lists that Btl_CheckFastDrawTarget
+allows, its target by its fastDrawDefs bits; else the rune's Guardian (Btl_GetRuneIndex,
+FORCE_SUMMON), else an attack. Unless arg4 is set, also Accelerator with a Fast Draw and Sonic
+Vision with an attack. Returns 3, 4, or 1 or 2 by how it found the target
 ================
 */
 s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -2629,7 +2690,7 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
         // that of j ($s0); separate locals take other registers and change the code
         n = Btl_GetRuneIndex( unit );
         if ( n >= 0 && !func_80072460( ctx, guardianDefs[n].element, 4 ) ) {
-            j = Btl_GetAutoForce( unit, list, 2 );
+            j = Btl_GetAutoForce( unit, list, FORCE_SUMMON );
             if ( j != 0 ) {
                 entry = j;
                 cmd = n;
@@ -2654,7 +2715,7 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
     }
     if ( id >= 0 ) {
         if ( arg4 == 0 ) {
-            entry = Btl_GetAutoForce( unit, list, 1 );
+            entry = Btl_GetAutoForce( unit, list, FORCE_ACCELERATOR );
         }
         Btl_SetSkillCmd( ctx, member, which, group, slot, id, Btl_FindAutoFastDraw( id ) );
         ret = 3;
@@ -2663,7 +2724,7 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
         ret = 4;
     } else {
         if ( arg4 == 0 ) {
-            entry = Btl_GetAutoForce( unit, list, 3 );
+            entry = Btl_GetAutoForce( unit, list, FORCE_SONIC_VISION );
         }
         if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             ret = 1;
@@ -2683,7 +2744,7 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
 ================
 Btl_JackDefense
 
-Btl_JackAllOut when Btl_PickUnitByLevel finds a unit of at least the unit's unk_4->unk_2 + 3, else
+"Defense": Btl_JackAllOut when a monster is 3 levels above Jack (Btl_PickUnitByLevel), else
 Btl_JackBalanced
 ================
 */

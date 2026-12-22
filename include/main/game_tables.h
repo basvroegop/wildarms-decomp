@@ -203,6 +203,7 @@ typedef struct {
 } fastDrawDef_t;
 
 // Fast Draw kinds the code tests (fastDrawNames; invented names, R7)
+#define FASTDRAW_HEAL_BLADE     4           // "Heal Blade": Jack's heal on Auto Battle (858BC)
 #define FASTDRAW_BLAST_CHARGE   6           // "Blast Charge"
 #define FASTDRAW_SLASH_RAVE     7           // "Slash Rave": up to ten hits (Btl_RollSlashRaveHit)
 #define FASTDRAW_TRUMP_CARD     15          // "Trump Card": power by Jack's hp (trumpCardLevel)

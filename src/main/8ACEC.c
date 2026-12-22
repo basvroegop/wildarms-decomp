@@ -1,13 +1,18 @@
-// 8ACEC.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 8ACEC.c -- the rest of Jack's Auto Battle (858BC.c has the start): his last two plans and his
+// pickers (invented names, R7; reports/units.md section 5)
 
 #include "common.h"
 #include "main/main.h"
+
+/* ===== Jack's Auto Battle ===== */
 
 /*
 ================
 Btl_JackSurvival
 
-Handler 4 of Btl_JackAutoTurn/Btl_JackAutoCmd
+"Survival": Btl_JackBalanced when the monster Btl_PickUnitByHp picks is 3 levels above Jack;
+else an attack on a unit weak to his attackElements (Btl_PickWeakUnit), or on the one
+Btl_PickUnitByHp picks
 ================
 */
 s32 Btl_JackSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -30,7 +35,8 @@ s32 Btl_JackSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
 ================
 Btl_JackReserve
 
-Handler 5 of Btl_JackAutoTurn/Btl_JackAutoCmd
+"Reserve": an attack on a unit weak to his attackElements (Btl_PickWeakUnit), or on the one
+Btl_PickUnitByHp picks
 ================
 */
 s32 Btl_JackReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -48,6 +54,10 @@ s32 Btl_JackReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 
 /*
 ================
 Btl_JackAutoTurn
+
+Jack's early pick at the start of his turn (858BC's Btl_AutoTurn): Btl_JackAutoDefend, else
+Btl_JackAutoRecover or the handler of his plan (autoBattle: 1 "All Out" .. 5 "Reserve"); the
+pick is cleared again unless it set Accelerator or Sonic Vision
 ================
 */
 void Btl_JackAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
@@ -77,7 +87,7 @@ void Btl_JackAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
             break;
         }
     }
-    if ( unit->force != 1 && unit->force != 3 ) {
+    if ( unit->force != FORCE_ACCELERATOR && unit->force != FORCE_SONIC_VISION ) {
         unit->cmds[0].kind = 0;
         unit->forceCost = 0;
         unit->force = 0;
@@ -87,6 +97,10 @@ void Btl_JackAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
 /*
 ================
 Btl_JackAutoCmd
+
+Jack's command on Auto Battle (858BC's Btl_PickAutoCmd): none while he defends, uses Accelerator
+or is in step 3; else Btl_JackAutoRecover, then the handler of his plan (autoBattle - 1:
+Btl_JackAllOut .. Btl_JackReserve)
 ================
 */
 void Btl_JackAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
@@ -95,7 +109,7 @@ void Btl_JackAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
     s32 member;
     s32 which;
 
-    if ( unit->cmd->kind == 2 || unit->force == 1 || unit->step == 3 ) {
+    if ( unit->cmd->kind == CMD_DEFEND || unit->force == FORCE_ACCELERATOR || unit->step == 3 ) {
         return;
     }
     member = 1;
