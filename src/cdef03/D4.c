@@ -2468,7 +2468,7 @@ s32 Btl_EffectVoid( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // R36: declared, unused; EU (cdk) keeps the same 0x40 (make eucheck: source)
     btlEffectEntry_t burst;
-    // R36: declared, unused; cdef07 func_8017D59C uses it at sp+0x60
+    // R36: declared, unused; cdef07 Btl_EffectAura uses it at sp+0x60
     VECTOR pos;
     btlModel_t *model;
     btlAnimObj_t *obj;

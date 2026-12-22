@@ -399,7 +399,7 @@ typedef struct {
     btlUnit_t               *unit;      /* the unit the effect belongs to */
 } btlEffect_t;
 
-// one ray of a burst (used by 74684's Btl_StepBeatenRays and cdef07's func_8017CD74; invented
+// one ray of a burst (used by 74684's Btl_StepBeatenRays and cdef07's Btl_StepBlowRays; invented
 // names, R7): drawn from outer - length to outer, grey at the outer end
 typedef struct {
     s16 length;                 /* the ray's length (100..149) */
@@ -1192,20 +1192,20 @@ void func_8017C634( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C6E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C764( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C7EC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C848( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxShield( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C854( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C874( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C878( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C8E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C988( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C9A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxProtect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxSuction( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxHide( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CA80( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CBF4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CC1C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC30( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC50( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxHeal( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CC60( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC98( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxField( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CD74( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CDA4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CE40( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -1219,10 +1219,10 @@ void func_8017D140( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017D2B0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017D368( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017D398( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D3E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D408( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxAirScreen( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017D468( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D4FC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxQuick( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 // cdef02's effects that the drivers of the Fast Draws (7762C) call
 void Btl_FxHealBlade( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -1241,7 +1241,7 @@ void Btl_FxWildBunchSpray( btlCtx_t *ctx, btlUnit_t *unit );
 // command handlers that 7762C's spellCmds handlers hand on to
 s32  func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_RunBlowSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 #endif /* BTL_OVERLAY */
 

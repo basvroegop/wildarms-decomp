@@ -4,23 +4,45 @@
 // ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
 // jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
 
-// ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
-// same address is a function start in this overlay; reports/overlays.md) =====
-func_8017C000 = 0x8017C000; // type:func
-func_8017C848 = 0x8017C848; // type:func
-func_8017C8E8 = 0x8017C8E8; // type:func
-func_8017C988 = 0x8017C988; // type:func
-func_8017C9A8 = 0x8017C9A8; // type:func
-func_8017CC30 = 0x8017CC30; // type:func
-func_8017CC50 = 0x8017CC50; // type:func
-func_8017CC98 = 0x8017CC98; // type:func
-func_8017CD74 = 0x8017CD74; // type:func
-func_8017CFD4 = 0x8017CFD4; // type:func
-func_8017D368 = 0x8017D368; // type:func
-func_8017D3E8 = 0x8017D3E8; // type:func
-func_8017D408 = 0x8017D408; // type:func
-func_8017D4FC = 0x8017D4FC; // type:func
-
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
+
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_SpawnAura = 0x8017C000; // type:func
+Btl_SpawnMotes = 0x8017C120; // type:func
+Btl_SpawnSpread = 0x8017C328; // type:func
+Btl_SpawnSwell = 0x8017C488; // type:func
+Btl_SpawnHeal = 0x8017C5C4; // type:func
+Btl_SpawnGather = 0x8017C704; // type:func
+Btl_FxShield = 0x8017C848; // type:func
+Btl_FxProtect = 0x8017C8E8; // type:func
+Btl_FxSuction = 0x8017C988; // type:func
+Btl_FxHide = 0x8017C9A8; // type:func
+Btl_SpawnRevive = 0x8017CAF0; // type:func
+Btl_FxRevive = 0x8017CC30; // type:func
+Btl_FxHeal = 0x8017CC50; // type:func
+Btl_FxAwaken = 0x8017CC78; // type:func
+Btl_FxField = 0x8017CC98; // type:func
+Btl_FxDarkBlow = 0x8017CD34; // type:func
+Btl_FxLightBlow = 0x8017CD54; // type:func
+Btl_StepBlowRays = 0x8017CD74; // type:func
+Btl_RunBlowSpell = 0x8017CFD4; // type:func
+Btl_FxRage = 0x8017D368; // type:func
+Btl_FxReflect = 0x8017D3E8; // type:func
+Btl_FxAirScreen = 0x8017D408; // type:func
+Btl_FxQuick = 0x8017D4FC; // type:func
+Btl_EffectAura = 0x8017D59C; // type:func
+Btl_EffectMotes = 0x8017DB0C; // type:func
+Btl_EffectSpread = 0x8017DD20; // type:func
+Btl_EffectHeal = 0x8017E128; // type:func
+Btl_EffectGather = 0x8017E4F0; // type:func
+Btl_EffectHide = 0x8017EA80; // type:func
+Btl_EffectRevive = 0x8017EFC8; // type:func
+Btl_EffectField = 0x8017F510; // type:func
+Btl_EffectAirScreen = 0x8017F978; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+blowRays = 0x8017FCD4; // size:0x200
+lightBackColor = 0x8017FED4; // size:0x4
+hideBackColor = 0x8017FED8; // size:0x4

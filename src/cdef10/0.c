@@ -486,7 +486,7 @@ s32 func_8017D0C0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017D1D8
 
-Effect handler, as cdef07 func_8017D59C: step 1 shows each entry's model (Btl_SetModel, flags
+Effect handler, as cdef07 Btl_EffectAura: step 1 shows each entry's model (Btl_SetModel, flags
 0x1, 0x4, 0x8; model rec->timer, or entry i's kind from D_8017F6E4 when that is negative;
 colour its move.left) on a circle around its place: angle i * 0x1000 / n (to.vy) at
 radius 0x32 (to.vz), Btl_CircleMoveXZ, turned 0x400 - angle, at height scale 0; the light fades
@@ -680,7 +680,7 @@ record's timer runs or an entry's move.left is set: each model turns by 0x40 and
 0x400 a frame in x and z up to the first entry's move.ease * 64, fading by 4 a frame while
 move.left is set; each object's radius grows by 4 up to the first entry's move.ease
 (Btl_CircleMoveXZ), and once the timer has run out the objects go. The record ends when nothing
-is left and takes one from btlEffectsLeft (as cdef07's func_8017DD20)
+is left and takes one from btlEffectsLeft (as cdef07's Btl_EffectSpread)
 ================
 */
 void func_8017D984( btlCtx_t *ctx, btlEffect_t *rec )

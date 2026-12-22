@@ -1,4 +1,5 @@
-// 0.h -- what cdef07's 0.c defines (BIN\CDEF.BIN entry 7; placeholder unit name, R7)
+// 0.h -- what cdef07's 0.c defines: the effects of Cecilia's spells on allies, Shield .. Quick
+// (BIN\CDEF.BIN entry 7). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDEF07_0_H
 #define CDEF07_0_H
@@ -8,34 +9,51 @@
 #include "common.h"
 #include "main/main.h"
 
+// the effect kinds of cdef07EffectFns
+#define FXKIND_AURA             ( FXKIND_CDEF07 + 0 )     // Btl_EffectAura
+#define FXKIND_MOTES            ( FXKIND_CDEF07 + 1 )     // Btl_EffectMotes
+#define FXKIND_SPREAD           ( FXKIND_CDEF07 + 2 )     // Btl_EffectSpread, of sprites
+#define FXKIND_SWELL            ( FXKIND_CDEF07 + 3 )     // Btl_EffectSpread, of one model
+#define FXKIND_HEAL             ( FXKIND_CDEF07 + 4 )     // Btl_EffectHeal
+#define FXKIND_GATHER           ( FXKIND_CDEF07 + 5 )     // Btl_EffectGather
+#define FXKIND_HIDE             ( FXKIND_CDEF07 + 6 )     // Btl_EffectHide
+#define FXKIND_REVIVE           ( FXKIND_CDEF07 + 7 )     // Btl_EffectRevive
+#define FXKIND_FIELD            ( FXKIND_CDEF07 + 8 )     // Btl_EffectField
+#define FXKIND_AIR_SCREEN       ( FXKIND_CDEF07 + 9 )     // Btl_EffectAirScreen
+
 // .data (still assembly: asm/cdef07/data/3CAC.data.s)
-extern btlRay_t      D_8017FCD4[64]; // the rays of func_8017CD74
+extern btlRay_t    blowRays[64];            // the rays of Btl_StepBlowRays
+extern CVECTOR     lightBackColor;          // the back colour Btl_EffectGather sets
+extern CVECTOR     hideBackColor;           // the back colour Btl_EffectHide sets
 
-s32  func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 n );
-s32  func_8017C120( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 kind,
-                   s32 radius );
-s32  func_8017C328( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 kind,
-                    s32 count, s32 arg5, s32 time );
-s32  func_8017C488( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 kind,
-                    s32 arg4, s32 time );
-s32  func_8017C5C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 arg3 );
-void func_8017C988( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CAF0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC30( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC50( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC78( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-s32  func_8017CC98( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CD34( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CD54( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D3E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-s32  func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit );
-s32  func_8017CD74( btlLine_t *line, s32 n, btlObj_t *obj );
-void func_8017DB0C( btlCtx_t *ctx, btlEffect_t *rec );
-void func_8017E4F0( btlCtx_t *ctx, btlEffect_t *rec );
-void func_8017E128( btlCtx_t *ctx, btlEffect_t *rec );
+/* ===== The shared effects ===== */
 
-// this unit's .data (still asm)
-extern CVECTOR D_8017FED4;      // the light colour of func_8017E4F0
-extern CVECTOR D_8017FED8;      // the light colour of func_8017EA80
+s32  Btl_SpawnAura( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 clutRow );
+s32  Btl_SpawnMotes( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 gfxId, s32 radius );
+s32  Btl_SpawnSpread( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 gfxId, s32 count,
+                      s32 radius, s32 timer );
+s32  Btl_SpawnSwell( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 gfxId, s32 radius,
+                     s32 timer );
+s32  Btl_SpawnHeal( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 timer );
+void Btl_SpawnRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+
+/* ===== The spells' effects ===== */
+
+void Btl_FxSuction( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxHeal( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxAwaken( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  Btl_FxField( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxDarkBlow( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxLightBlow( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  Btl_StepBlowRays( btlLine_t *line, s32 n, btlObj_t *obj );
+s32  Btl_RunBlowSpell( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_FxReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+
+/* ===== Their handlers ===== */
+
+void Btl_EffectMotes( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectHeal( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectGather( btlCtx_t *ctx, btlEffect_t *rec );
 
 #endif /* CDEF07_0_H */

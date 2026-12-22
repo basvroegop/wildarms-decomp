@@ -3881,20 +3881,13 @@ func_8017C634 = 0x8017C634; // type:func
 func_8017C6E8 = 0x8017C6E8; // type:func
 func_8017C764 = 0x8017C764; // type:func
 func_8017C7EC = 0x8017C7EC; // type:func
-func_8017C848 = 0x8017C848; // type:func
 func_8017C854 = 0x8017C854; // type:func
 func_8017C874 = 0x8017C874; // type:func
 func_8017C878 = 0x8017C878; // type:func
-func_8017C8E8 = 0x8017C8E8; // type:func
-func_8017C988 = 0x8017C988; // type:func
-func_8017C9A8 = 0x8017C9A8; // type:func
 func_8017CA80 = 0x8017CA80; // type:func
 func_8017CBF4 = 0x8017CBF4; // type:func
 func_8017CC1C = 0x8017CC1C; // type:func
-func_8017CC30 = 0x8017CC30; // type:func
-func_8017CC50 = 0x8017CC50; // type:func
 func_8017CC60 = 0x8017CC60; // type:func
-func_8017CC98 = 0x8017CC98; // type:func
 func_8017CD74 = 0x8017CD74; // type:func
 func_8017CDA4 = 0x8017CDA4; // type:func
 func_8017CE40 = 0x8017CE40; // type:func
@@ -3908,10 +3901,7 @@ func_8017D140 = 0x8017D140; // type:func
 func_8017D2B0 = 0x8017D2B0; // type:func
 func_8017D368 = 0x8017D368; // type:func
 func_8017D398 = 0x8017D398; // type:func
-func_8017D3E8 = 0x8017D3E8; // type:func
-func_8017D408 = 0x8017D408; // type:func
 func_8017D468 = 0x8017D468; // type:func
-func_8017D4FC = 0x8017D4FC; // type:func
 // Overlay functions with invented names (R7) that 7762C and 712B4 call: addresses main uses for one
 // overlay only, so they have its name (config/symbols.cdefNN.txt). cdef04
 Btl_FxFuryShot = 0x8017C0B4; // type:func
@@ -3934,6 +3924,18 @@ Btl_FxFullRevive = 0x8017C494; // type:func
 Btl_FxCure = 0x8017C5FC; // type:func
 Btl_FxNectar = 0x8017C628; // type:func
 Btl_FxSheriffWhop = 0x8017C654; // type:func
+// cdef07
+Btl_FxShield = 0x8017C848; // type:func
+Btl_FxProtect = 0x8017C8E8; // type:func
+Btl_FxSuction = 0x8017C988; // type:func
+Btl_FxHide = 0x8017C9A8; // type:func
+Btl_FxRevive = 0x8017CC30; // type:func
+Btl_FxHeal = 0x8017CC50; // type:func
+Btl_FxField = 0x8017CC98; // type:func
+Btl_RunBlowSpell = 0x8017CFD4; // type:func
+Btl_FxReflect = 0x8017D3E8; // type:func
+Btl_FxAirScreen = 0x8017D408; // type:func
+Btl_FxQuick = 0x8017D4FC; // type:func
 
 // The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, 8CCB8): one per
 // hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds

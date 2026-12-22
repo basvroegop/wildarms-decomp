@@ -728,7 +728,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **O. Een dode regel uit een zusterstap (besluit van de gebruiker, 2026-12-12).** Een toewijzing die in deze stap niet
   gelezen wordt, telt als echte bron (R17-genuine, R36-label) als (1) dezelfde regel letterlijk zo in een zusterstap of
   zusterfunctie staat waar hij wel gebruikt wordt (gekopieerde code), en (2) EU onder cdk met de regel exact is. Het
-  label noemt beide. Wordt EU er slechter van (cdef07 `func_8017F510`), dan blijft het een fakematch. Toegepast: 7762C
+  label noemt beide. Wordt EU er slechter van (cdef07 `Btl_EffectField` (was `func_8017F510`)), dan blijft het een fakematch. Toegepast: 7762C
   `Btl_RunAttackSpell` (was `func_8008BC8C`), `Btl_RunStateSpell` (was `func_8008C438`), `Btl_RunDrainSpell` (was `func_8008CC7C`) (de `target = ...`-kop van steps 0/1).
 - **P. Kopieën van stack-argumenten (besluit van de gebruiker, 2026-12-12): geaccepteerd.** De locals die de 5e en volgende
   argumenten bij de entry kopiëren (6491C `func_80076908`, `func_80076B88`) tellen als echte locals, omdat US en EU exact
@@ -910,7 +910,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   - `rec->unk_6 *= -1` geeft retails `lh`, `= -rec->unk_6` geeft `lhu`;
   - EU's code beslist tussen entry- en move-toegang (cdgd01 D4A4, cdgd06 C7D8, cdgd14 C79C, cdgd00 C580).
 - **Open uit de B3-lane:** 7EDCC `Btl_MonsterWinDraw` (was `func_80092E0C`) (8 bytes, waarschijnlijk een `RECT`) wacht op 7EDCC's `.sdata` in de
-  dot-vorm; cdef07 `func_8017F510` (1 woord) en tweeling cdef10 `func_8017F028`; cdef06 `Btl_EffectRevive` (was `func_8017D4F0`) en tweelingen
+  dot-vorm; cdef07 `Btl_EffectField` (was `func_8017F510`) (1 woord) en tweeling cdef10 `func_8017F028`; cdef06 `Btl_EffectRevive` (was `func_8017D4F0`) en tweelingen
   (spill-muur, geen B3).
 - **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
   `Btl_StateLoadMonsters` (was `func_80073934`) matched. R4 vangt nu ook `((T *)&x)[i]`.
@@ -938,7 +938,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   exact). Andere handlers die beide mengen, zijn kandidaten.
 - **Opgelost (lane 45):** `displayState` (was `D_80104F00`) staat in `symbols.main.txt` (zonder grootte; main's asm blijft gelijk), ut0
   `func_801B9E5C` matched. `tools/permute` geeft ongeprototypeerde callees `int f();` in de base (besluit A).
-- **Open (lane 45):** cdef07 `func_8017F510` is alleen exact met een tweede, dode `move = &entry->unk_4` in de `for`-kop
+- **Open (lane 45):** cdef07 `Btl_EffectField` (was `func_8017F510`) is alleen exact met een tweede, dode `move = &entry->unk_4` in de `for`-kop
   (bevestigt GCC's `loop.c`: `move` moet twee keer gezet worden); EU wordt er slechter van, dus niet overgenomen.
 - **Open uit lane 44 (2026-12-07):** 4A38C `Menu_SkillWinDraw` (was `func_8005CBB8`) roept `func_800AB9D0` zonder prototype aan (retail sign-extendt
   het resultaat niet, 97C70 wel): guard `FUNC_800AB9D0_UNPROTOTYPED` in `97C70.h` onder besluit A; de aanroep heeft nog een
@@ -1048,7 +1048,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `move`, `unit`, `target`, `flags` telde voor EU). Blijft een constante store na een call bij ons naar beneden schuiven, dan helpt
   geen plaatsing: zoek een echte lus of macro (cdef03 `Btl_StepCosmicNova` (was `func_80180C04`), open). Besluit Y toegepast op zes spawn-wrappers (ook
   cdef02 `Btl_SpawnGlow` (was `func_8017CAAC`), cdef03 `Btl_SpawnGlow` (was `func_8017CB70`)). Open: cdef06 `Btl_EffectRevive` (was `func_8017D4F0`) en tweelingen cdef10 `func_8017E154`, cdef07
-  `func_8017EFC8` (retail geeft `&entry->unk_4` een eigen register in de step-1-lus; `step` naar de stack, `unit` in `$fp`).
+  `Btl_EffectRevive` (was `func_8017EFC8`) (retail geeft `&entry->unk_4` een eigen register in de step-1-lus; `step` naar de stack, `unit` in `$fp`).
 - **Bekende spellingen (lane 105, CDSTG):** de luspass haalt constanten alleen uit de lus zolang het budget het toelaat, en
   dat krimpt per verplaatste waarde: de volgorde van de verplaatsbare waarden bepaalt welke constanten in de lus blijven
   (cdstg083). Een constante die in `$a1` in de lus herbouwd wordt, is nooit verplaatst; `$a3` wijst op reload (cdstg106).
