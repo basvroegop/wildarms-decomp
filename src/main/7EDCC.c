@@ -932,7 +932,8 @@ void func_80090C0C( s32 pad )
                 Btl_ClearCmds( win, 4, partyList.ids[menuState->slot] );
                 Btl_CancelForce( win, 4, partyList.ids[menuState->slot] );
                 D_800D2F08 = 0;
-            } else if ( Btl_FindReadyMember( win, menuState->slot - 1, -1 ) == -1 && D_800D2F08 == 0 ) {
+            } else if ( Btl_FindReadyMember( win, menuState->slot - 1, -1 ) == -1
+                        && D_800D2F08 == 0 ) {
                 Snd_Play( 2 );
                 func_80090624( 1, 1 );
                 func_80090624( 2, 0 );

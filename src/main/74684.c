@@ -63,14 +63,14 @@ s32 Btl_MonsterIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterAim
 
-UNITH_AIM for a monster (invented name, R7). Step 0 faces the command's target and sets the
-move up (Btl_SetMoveToTarget; for a plain attack, CMD_ENEMY_ATTACK, Btl_PickConfusedSpot too); a skill
-or spell starts the camera (func_8007B138). Then a plain attack shortens the move to the target
-(Btl_GetMonsterMoveKind kind 0), moves in target's distance / 20 frames and goes to UNITH_ATTACK; a skill
-(flag 0x80 of unk_87: once, state bit 45, the same approach) or a spell goes to UNITH_SKILL once
-the camera stops (Btl_IsCameraMoving). Each func_8006FF60 result goes through one local, dist:
-retail divides it in $a2, which only global allocation (a local used in more than one block)
-gives; US and EU (cdk) are exact with it
+UNITH_AIM for a monster (invented name, R7). Step 0 faces the command's target and sets the move
+up (Btl_SetMoveToTarget; for a plain attack, CMD_ENEMY_ATTACK, Btl_PickConfusedSpot too); a
+skill or spell starts the camera (func_8007B138). Then a plain attack shortens the move to the
+target (Btl_GetMonsterMoveKind kind 0), moves in target's distance / 20 frames and goes to
+UNITH_ATTACK; a skill (flag 0x80 of unk_87: once, state bit 45, the same approach) or a spell
+goes to UNITH_SKILL once the camera stops (Btl_IsCameraMoving). Each func_8006FF60 result goes
+through one local, dist: retail divides it in $a2, which only global allocation (a local used in
+more than one block) gives; US and EU (cdk) are exact with it
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -141,9 +141,10 @@ Btl_MonsterAttack
 
 UNITH_ATTACK for a monster, the plain attack (invented name, R7): animation 1 and the sound of
 its attack row (unk_2C[0]), stepping at the row's frames (Btl_IsAnimAt) by the kind
-Btl_GetMonsterMoveKind returns: kind 0 one hit (Btl_HitTargets) after a move, kinds 1 and 2 up to four
-hits after a jump (Btl_CamLookAt), kind 3 up to four hits in place; the hits stop at a frame 99
-or 0xFF. Then UNITH_RETURN once the animation is done. Flag 0x2 plays the attack without hits
+Btl_GetMonsterMoveKind returns: kind 0 one hit (Btl_HitTargets) after a move, kinds 1 and 2 up
+to four hits after a jump (Btl_CamLookAt), kind 3 up to four hits in place; the hits stop at a
+frame 99 or 0xFF. Then UNITH_RETURN once the animation is done. Flag 0x2 plays the attack
+without hits
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)

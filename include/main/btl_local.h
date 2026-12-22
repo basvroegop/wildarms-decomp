@@ -232,7 +232,8 @@ typedef struct {
     u8  unk_1[0x3];
     u16 name;                   /* the group's name (btlGroup_t.name) */
     u16 unk_6;                  /* times 10: the unit's unk_104 */
-    u8  unk_8[8];               /* per command slot (the command's unk_2): Btl_GetMonsterAnim (6C9EC) */
+    u8  unk_8[8];               /* per command slot (the command's unk_2): its animation
+                                   (Btl_GetMonsterAnim, 6C9EC) */
     u8  unk_10;                 /* the unit's unk_108 */
     u8  unk_11;                 /* times 10: the unit's unk_106 */
     u16 unk_12;                 /* the unit's scale */
@@ -243,7 +244,8 @@ typedef struct {
     s32 unk_24;
     s32 unk_28;
     u8  unk_2C[4][8];           /* four frame lists of the attack animation, one per command
-                                   kind (Btl_GetMonsterAnimFrames, 6C9EC); 99 or 0xFF ends a list (74684).
+                                   kind (Btl_GetMonsterAnimFrames, 6C9EC); 99 or 0xFF ends a
+                                   list (74684).
                                    unk_2C[0][6] is an id 0x39..0x43 for Snd_Play (74684) */
     s32 hp;                     /* a monster unit's hp and maxHp (Btl_LoadHp) */
     s32 maxHp;
@@ -269,16 +271,17 @@ typedef struct {
     u8  unk_87;                 /* 7D52C tests 0x80 */
     u16 unk_88;                 /* flags; 74684 tests 0x8000 */
     u8  unk_8A;
-    u8  unk_8B;                 /* four 2-bit fields, one per command kind (Btl_GetMonsterMoveKind, 6C9EC) */
+    u8  unk_8B;                 /* four 2-bit fields, one per command kind: how the monster
+                                   moves (Btl_GetMonsterMoveKind, 6C9EC) */
 } btlMonster_t;
 
-// The kinds of a command (btlCmd_t.kind; invented names, R7): the party's from the battle menu's
-// callbacks (6C9EC's Btl_PickAttack ..) and the Auto Battle (858BC), through Btl_SetPartyCmd and
-// its wrappers; the monsters' from 858BC's picker. Btl_CalcDamage takes each kind's amount and
-// element: CMD_SKILL by the party slot an ARM (armDefs), a Fast Draw (fastDrawDefs) or a spell
-// (spellDefs), CMD_GUARDIAN guardianDefs, CMD_ENEMY_SKILL enemySkillDefs, CMD_ENEMY_SPELL
-// spellDefs. CMD_DEFEND raises defence, resistance and parry by 50 (Btl_ApplyStateStats) and the Force
-// gauge twice as fast (Btl_UpdateGauge)
+// The kinds of a command (btlCmd_t.kind; invented names, R7): the party's from the battle
+// menu's callbacks (6C9EC's Btl_PickAttack ..) and the Auto Battle (858BC), through
+// Btl_SetPartyCmd and its wrappers; the monsters' from 858BC's picker. Btl_CalcDamage takes
+// each kind's amount and element: CMD_SKILL by the party slot an ARM (armDefs), a Fast Draw
+// (fastDrawDefs) or a spell (spellDefs), CMD_GUARDIAN guardianDefs, CMD_ENEMY_SKILL
+// enemySkillDefs, CMD_ENEMY_SPELL spellDefs. CMD_DEFEND raises defence, resistance and parry by
+// 50 (Btl_ApplyStateStats) and the Force gauge twice as fast (Btl_UpdateGauge)
 #define CMD_NONE                0
 #define CMD_ATTACK              1
 #define CMD_DEFEND              2
@@ -476,11 +479,11 @@ struct btlUnit_t {
 #define UNITH_PROTECT           20      // the party: Rudy takes a hit for another (UST_PROTECTOR)
 #define UNITH_GO_HOME           21      // the party: back to its place once the effects are done
 
-// The battle's state record at btlCtx_t.states (invented names, R7), the context's counterpart of
-// a unit's stateBits, stateTimers, stateValues. One object: 6C9EC's Btl_StepAllStates passes its
-// address to Btl_StepBattleStates, which hands it with a bit number to Btl_StepBattleState; that one reaches
-// the counter at +2 and the value at +0x12 from it, and 33EE8's Spell_Field keeps it in a
-// register to reach value 1
+// The battle's state record at btlCtx_t.states (invented names, R7), the context's counterpart
+// of a unit's stateBits, stateTimers, stateValues. One object: 6C9EC's Btl_StepAllStates passes
+// its address to Btl_StepBattleStates, which hands it with a bit number to Btl_StepBattleState;
+// that one reaches the counter at +2 and the value at +0x12 from it, and 33EE8's Spell_Field
+// keeps it in a register to reach value 1
 typedef struct {
     u8  bits[2];                /* the state bits: tested with Btl_TestBit, set with
                                    Btl_SetBit (8CCB8, 33EE8) */

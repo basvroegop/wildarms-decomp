@@ -684,7 +684,8 @@ void Btl_ResetPartyPose( btlCtx_t *ctx, s32 slot )
 Btl_ReadyParty
 
 The standing party units take their poses and their turn's Force (Btl_GainForce 8); Rudy's
-FORCE_PROTECTOR takes its gauge (Btl_UpdateGauge GAUGE_PAY) and sets state bit 0x2B (invented name, R7)
+FORCE_PROTECTOR takes its gauge (Btl_UpdateGauge GAUGE_PAY) and sets state bit 0x2B (invented
+name, R7)
 ================
 */
 void Btl_ReadyParty( btlCtx_t *ctx )
@@ -907,8 +908,8 @@ void Btl_ClearCmds( menuWindow_t *win, s32 group, s32 slot )
 ================
 Btl_CancelForce
 
-A battle menu callback: the unit's Force command is taken back (Btl_UpdateGauge GAUGE_CLEAR_FORCE; invented name,
-R7)
+A battle menu callback: the unit's Force command is taken back (Btl_UpdateGauge
+GAUGE_CLEAR_FORCE; invented name, R7)
 ================
 */
 void Btl_CancelForce( menuWindow_t *win, s32 group, s32 slot )

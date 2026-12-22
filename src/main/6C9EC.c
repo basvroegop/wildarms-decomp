@@ -1,4 +1,5 @@
-// 6C9EC.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 6C9EC.c -- the battle's messages and numbers, the battle menu's picks, a unit's stats, elements,
+// state timers and Force gauge, the hits it takes, the steps over every unit
 
 #define D_800C9468_AS_ARRAY     /* decision R: see 6C9EC.h */
 #include "common.h"
@@ -14,9 +15,11 @@
 extern u8   D_800C9468[];       // RULE-EXCEPTION: R2, decision R
 
 
-s32 nextHitByGroup;                     /* .sbss: this unit reaches them through $gp */
+s32 nextHitByGroup;                 /* .sbss: this unit reaches them through $gp */
 s32 nextHitBySlot;
 s16 partySize;                      /* .sbss common */
+
+/* ===== Messages ===== */
 
 /*
 ================
@@ -138,6 +141,8 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
     }
 }
 
+/* ===== Numbers ===== */
+
 /*
 ================
 Btl_CountNums
@@ -238,7 +243,7 @@ void Btl_SetNumDigits( btlNum_t *num, btlObj_t *obj, s32 value )
     }
 }
 
-s32 forceGain = 0;                 /* .sdata: after the initializer of Btl_SetNumDigits's miss */
+s32 forceGain = 0;                  /* .sdata: after the initializer of Btl_SetNumDigits's miss */
 u8 secondCmdMember = 0;
 
 /*
@@ -342,6 +347,8 @@ void func_8007E064( s32 kind )
 {
     Btl_ShowNum( kind, 0, 0 );
 }
+
+/* ===== The battle menu: targets, skills, items ===== */
 
 /*
 ================
@@ -612,6 +619,8 @@ Empty
 void func_8007E92C( void )
 {
 }
+
+/* ===== The battle menu: the picks ===== */
 
 /*
 ================
@@ -1032,13 +1041,16 @@ s32 Btl_FindReadyMember( menuWindow_t *win, s32 slot, s32 dir )
     return -1;
 }
 
+/* ===== Stats ===== */
+
 /*
 ================
 func_8007F42C
 
-flags as the second byte of a state bit array (bits 8..15): the bits of D_800C9468 (11..14)
-whose value in the unit is not negative are cleared (Btl_ClearBit); the flags left.
-D_800C9468 is declared as a larger object: see the top of the unit (decision R)
+flags as the second byte of a state bit array (bits 8..15): the bits of D_800C9468 (11..14:
+UST_HYPER, UST_SHIELD, 13, UST_QUICK, the first four boostStates) whose value in the unit is not
+negative are cleared (Btl_ClearBit); the flags left. No caller. D_800C9468 is declared as a
+larger object: see the top of the unit (decision R)
 ================
 */
 u8 func_8007F42C( btlUnit_t *unit, u8 flags )
@@ -1287,7 +1299,8 @@ void Btl_ApplyTurnStates( void )
             }
         }
         if ( unit->hp != 0 ) {
-            if ( Btl_TestBit( unit->abilities, ABIL_REGEN_HP ) && !Btl_TestBit( unit->stateBits, UST_DISEASE ) ) {
+            if ( Btl_TestBit( unit->abilities, ABIL_REGEN_HP )
+                 && !Btl_TestBit( unit->stateBits, UST_DISEASE ) ) {
                 before = unit->hp;
                 unit->chr->hp += unit->chr->maxHp / 10;
                 if ( unit->chr->hp > unit->chr->maxHp ) {
@@ -1329,13 +1342,15 @@ void Btl_ApplyTurnStates( void )
     }
 }
 
+/* ===== States and elements ===== */
+
 /*
 ================
 Btl_ResistsState
 
-Whether the unit is closed to mode (0..9): any mode with state bit 0x1F; with bit 8 of abilities
-modes 2, 3, 4, 8 and 9; else mode's own bit of abilities for modes below 8, bit 0x1A for 8 and
-bit 0xB for 9
+Whether the unit is closed to state mode (0..9; invented name, R7): any mode under
+UST_LOCK_STATE; with ABIL_NO_AILMENTS modes 2, 3, 4, 8 and 9; else mode's own bit of abilities
+for modes below 8, ability 0x1A for 8 and ABIL_NO_FATAL for 9
 ================
 */
 s32 Btl_ResistsState( btlUnit_t *unit, s32 mode )
@@ -1557,6 +1572,8 @@ void Btl_AddPercent( s16 *value, s16 percent, s32 max )
     *value = n;
 }
 
+/* ===== State timers ===== */
+
 /*
 ================
 Btl_StepUnitStates
@@ -1710,6 +1727,8 @@ void Btl_WakeUp( btlCtx_t *ctx, btlUnit_t *unit )
     unit->stateValues[UST_SLEEP] = 0;
 }
 
+/* ===== The Force gauge ===== */
+
 /*
 ================
 Btl_GainForce
@@ -1721,9 +1740,9 @@ R7). The kinds by their callers: 0 a CMD_ATTACK starts, 1 a failed escape, 2 an 
 (Btl_ElementFactor)
 ================
 */
-void Btl_GainForce( btlUnit_t *unit, s32 arg1 )
+void Btl_GainForce( btlUnit_t *unit, s32 kind )
 {
-    forceGain = forceGains[arg1];
+    forceGain = forceGains[kind];
     Btl_UpdateGauge( unit, GAUGE_GAIN );
 }
 
@@ -1840,6 +1859,8 @@ void Game_InitForces( void )
         gameState.unk_414[i].gauge = D_800D2CAC[1];
     }
 }
+
+/* ===== Hits taken ===== */
 
 /*
 ================
@@ -2031,6 +2052,8 @@ s32 Btl_TakeDamage( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
     return 1;
 }
 
+/* ===== Every unit ===== */
+
 /*
 ================
 Btl_ForEachUnit
@@ -2107,7 +2130,8 @@ s32 Btl_ForEachUnit( btlCtx_t *ctx, s32 mode )
             obj->anim.flags &= ~0x8;
             break;
         case UNITS_AUTO_CMDS:
-            if ( Btl_IsStanding( unit ) && unit->chr->autoBattle != 0 && !( unit->flags & 0x200 ) ) {
+            if ( Btl_IsStanding( unit ) && unit->chr->autoBattle != 0
+                 && !( unit->flags & 0x200 ) ) {
                 func_800995E0( ctx, unit );
             }
             break;
@@ -2152,7 +2176,8 @@ s32 Btl_ForEachUnit( btlCtx_t *ctx, s32 mode )
                 Btl_StepUnitStates( ctx, unit );
                 break;
             case UNITS_COUNT_HELPLESS:
-                if ( Btl_TestBit( unit->stateBits, UST_SLEEP ) || Btl_TestBit( unit->stateBits, UST_NULLIFY ) ) {
+                if ( Btl_TestBit( unit->stateBits, UST_SLEEP )
+                     || Btl_TestBit( unit->stateBits, UST_NULLIFY ) ) {
                     count++;
                 }
                 break;
@@ -2187,6 +2212,8 @@ s32 Btl_ForEachUnit( btlCtx_t *ctx, s32 mode )
     }
     return count;
 }
+
+/* ===== Counters and spell costs ===== */
 
 /*
 ================
@@ -2261,6 +2288,8 @@ void Btl_PaySpell( btlCtx_t *ctx, btlUnit_t *unit )
         }
     }
 }
+
+/* ===== The monsters' animations ===== */
 
 /*
 ================
@@ -2394,6 +2423,8 @@ s32 func_80081BA0( btlUnit_t *unit )
     return 0;
 }
 
+/* ===== Spells: reflect, amount, absorb ===== */
+
 /*
 ================
 Btl_TryReflect
@@ -2460,8 +2491,9 @@ s32 Btl_GetSpellAmount( btlCtx_t *ctx, btlUnit_t *target, s32 flag )
 ================
 Btl_TryAbsorbMagic
 
-With state bit 0x11 or bit 0xE of abilities, the unit acts: Btl_StartAbsorbEffect on itself for bit 0x11,
-then Btl_SetObjAbsorbLight on its model; 1 when it acted, else 0
+Under UST_SUCTION or with ABIL_ABSORB_MAGIC the unit takes a spell in (invented name, R7):
+Btl_StartAbsorbEffect on itself for UST_SUCTION, then Btl_SetObjAbsorbLight on its model; 1 when
+it did, else 0 (Btl_StartTakeHit skips a HITF_SPELL hit for the same units)
 ================
 */
 s32 Btl_TryAbsorbMagic( btlCtx_t *ctx, btlUnit_t *unit )
@@ -2469,7 +2501,8 @@ s32 Btl_TryAbsorbMagic( btlCtx_t *ctx, btlUnit_t *unit )
     s32 done;
 
     done = 0;
-    if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->abilities, ABIL_ABSORB_MAGIC ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_SUCTION )
+         || Btl_TestBit( unit->abilities, ABIL_ABSORB_MAGIC ) ) {
         if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) ) {
             Btl_StartAbsorbEffect( ctx, unit, unit );
         }

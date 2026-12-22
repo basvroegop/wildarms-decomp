@@ -129,7 +129,8 @@ s32 func_80096504( menuWindow_t *win )
                     break;
                 case 2:
                     if ( ch->equip[EQUIP_RUNE] >= 0 ) {
-                        Btl_PickGuardian( win, menuState->slot, ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE, 3 );
+                        Btl_PickGuardian( win, menuState->slot,
+                                          ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE, 3 );
                         result = WINR_CLOSE | WINR_ACTION;
                         Snd_Play( 1 );
                     } else {

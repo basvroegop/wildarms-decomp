@@ -27,8 +27,8 @@
 #define GAUGE_RESET             99      // gauge 0 (the unit is down, Btl_TakeDamage)
 
 // The flags of a hit taken (Btl_StartTakeHit, Btl_StartTakeHits; invented names, R7)
-#define HITF_DAMAGE             0x1     // counts in hits and goes on to UNITH_DAMAGE; without it the
-                                        // unit gets flag 0x8 and goes back to UNITH_IDLE
+#define HITF_DAMAGE             0x1     // counts in hits and goes on to UNITH_DAMAGE; without it
+                                        // the unit gets flag 0x8 and goes back to UNITH_IDLE
 #define HITF_SPELL              0x2     // a spell: not taken under UST_SUCTION or ABIL_ABSORB_MAGIC
                                         // (Btl_TryAbsorbMagic takes it as MP)
 #define HITF_BY_NEXT            0x4     // the hitter is nextHitByGroup, nextHitBySlot, not ctx's
@@ -43,7 +43,7 @@
 #define UNITS_CANCEL_FORCE      3       // Btl_CancelForce
 #define UNITS_STEP_STATES       4       // the state timers (Btl_StepUnitStates)
 #define UNITS_COUNT_HELPLESS    5       // the monsters asleep or under UST_NULLIFY (Btl_TryRun)
-#define UNITS_STEP_PARTY        6       // the party's moves (running away); the moves still going
+#define UNITS_STEP_PARTY        6       // the party's moves (running away); those still going
 #define UNITS_COME_BACK         7       // after a failed escape: the party turns round, the
                                         // monsters come back in one after the other
 #define UNITS_STEP_MONSTERS     8       // the monsters' moves of UNITS_COME_BACK; those still going
@@ -91,12 +91,14 @@ extern char btlMessageText[0x30];
 // 6C9EC.c
 //
 
-/* ===== Messages and numbers ===== */
+/* ===== Messages ===== */
 void Btl_PrintMessage( UnkStruct_80114CD0 *box, s32 arg1 );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads six arguments (arg4 a word at 0x40,
 // arg5 a halfword at 0x44 of its caller's frame); 62670, 7EDCC and 8CCB8 pass six, 712B4 and
 // 74684 seven, and 33EE8's Game_UseSpellItem seven on one path and six on the other
 void Btl_ShowMessage();
+
+/* ===== Numbers ===== */
 s32  Btl_CountNums( btlCtx_t *ctx );
 void Btl_SetNumDigits( btlNum_t *num, btlObj_t *obj, s32 value );
 void Btl_ShowNum( s32 kind, s32 group, s32 slot );
@@ -181,14 +183,18 @@ s32  Btl_TakeDamage( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot );
 /* ===== Every unit ===== */
 s32  Btl_ForEachUnit( btlCtx_t *ctx, s32 mode );
 
-/* ===== Counters, spells, the monsters' animations ===== */
+/* ===== Counters and spell costs ===== */
 s32  Btl_TryCounter( btlCtx_t *ctx, btlUnit_t *unit );
 void Btl_PaySpell( btlCtx_t *ctx, btlUnit_t *unit );
+
+/* ===== The monsters' animations ===== */
 s32  Btl_GetMonsterAnim( btlUnit_t *unit );
 u8   *Btl_GetMonsterAnimFrames( btlUnit_t *unit );
 s32  Btl_GetMonsterMoveKind( btlUnit_t *unit );
 s32  Btl_GetMonsterCmdMoveKind( btlUnit_t *unit );
 s32  func_80081BA0( btlUnit_t *unit );
+
+/* ===== Spells: reflect, amount, absorb ===== */
 s32  Btl_TryReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  Btl_GetSpellAmount( btlCtx_t *ctx, btlUnit_t *target, s32 flag );
 s32  Btl_TryAbsorbMagic( btlCtx_t *ctx, btlUnit_t *unit );  // 1 when it acted

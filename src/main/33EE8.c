@@ -2238,7 +2238,8 @@ s32 Spell_Hide( btlUnit_t *unit )
 Spell_Revive
 
 spellFns handler: clears state bit 9 of the unit and heals it by three times its stat
-stats[STAT_VITALITY], up to unk_10; shows the amount healed (Btl_ShowNum BTLNUM_HEAL at group, slot); 1
+stats[STAT_VITALITY], up to unk_10; shows the amount healed (Btl_ShowNum BTLNUM_HEAL at group,
+slot); 1
 ================
 */
 s32 Spell_Revive( btlUnit_t *unit, s32 id, s32 group, s32 slot )

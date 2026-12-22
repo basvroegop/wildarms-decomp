@@ -234,10 +234,11 @@ typedef struct {
 // follow the items' help lines ("Increase Strength 1 point.", .. "Increase Response 1 point."
 // for the stat items' stats[0..3], "Increase luck one level." for stats[8]) and the battle's
 // messages ("Defense power raised", "Magic resistance raised", "Parry rate raised"): the states
-// that raise them (6C9EC's Btl_ApplyStateStats: UST_SHIELD, UST_PROTECT, UST_QUICK, UST_AIR_SCREEN) are
-// the spells whose help lines say "Increase defense", "MGR", "response", "parry rate". The four
-// derived stats start from the first four (Game_CalcStats: attack from strength, defence and
-// resistance from half of vitality and sorcery, parry from a tenth of response)
+// that raise them (6C9EC's Btl_ApplyStateStats: UST_SHIELD, UST_PROTECT, UST_QUICK,
+// UST_AIR_SCREEN) are the spells whose help lines say "Increase defense", "MGR", "response",
+// "parry rate". The four derived stats start from the first four (Game_CalcStats: attack from
+// strength, defence and resistance from half of vitality and sorcery, parry from a tenth of
+// response)
 #define STAT_STRENGTH           0
 #define STAT_VITALITY           1       // a party unit's HP back a turn: 3 times it (33EE8)
 #define STAT_SORCERY            2       // times a spell's power (6C9EC)

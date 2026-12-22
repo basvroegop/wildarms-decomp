@@ -1288,8 +1288,8 @@ armCmds driver of "Wild Bunch" (invented name, R7): once the battle is ready
 D_800C965C[0] of the record starts the unit's move for the frames up to D_800C965C[1] (half
 again) and the overlay's effect func_8017CE20; at frame [1] the overlay's func_8017CEB0 on the
 target and func_8017CFD0; at frame [2] the move back home; then waits for the move and the frame
-counter, ends with Btl_HitTargetsStill (flag 0x2000) or Btl_HitTargets, and returns 2 once the record's
-animation is done
+counter, ends with Btl_HitTargetsStill (flag 0x2000) or Btl_HitTargets, and returns 2 once the
+record's animation is done
 ================
 */
 s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
@@ -1734,16 +1734,16 @@ s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
 ================
 Btl_FastDrawTrickster
 
-fastDrawCmds driver of "Trickster", "Divide Shot", "Blast Charge", "Slash Rave", "Soul
-Breaker", "Magnum Fang", "Phazer Zapp" and "Trump Card" (invented name, R7): an attack in steps
-by the record's frames (D_800C9724[0], or [2] then [1] from step 5 on with flag 0x10). Starts
-animation 1 (moving to the target with flag 0x80) and act2; marks the record at the first frame
-and waits for the frame counter; then moves the unit over the frames up to the third; at the
-step's frame (with flag 0x10 only while Btl_RollSlashRaveHit lets it, else on to step 5) runs act on the
+fastDrawCmds driver of "Trickster", "Divide Shot", "Blast Charge", "Slash Rave", "Soul Breaker",
+"Magnum Fang", "Phazer Zapp" and "Trump Card" (invented name, R7): an attack in steps by the
+record's frames (D_800C9724[0], or [2] then [1] from step 5 on with flag 0x10). Starts animation
+1 (moving to the target with flag 0x80) and act2; marks the record at the first frame and waits
+for the frame counter; then moves the unit over the frames up to the third; at the step's frame
+(with flag 0x10 only while Btl_RollSlashRaveHit lets it, else on to step 5) runs act on the
 target (flag 0x2: on every unit of its group, listing their slots in D_800DCCC8); repeats act
-while Btl_RollSlashRaveHit( ctx, 1 ) allows; runs act3, waits, ends with Btl_HitTargetsStill (flag 0x40) or
-Btl_HitTargets (flag 0x4 first clears the command's target into D_800D3050/D_800D303C), and
-returns 2 once the record's animation is done
+while Btl_RollSlashRaveHit( ctx, 1 ) allows; runs act3, waits, ends with Btl_HitTargetsStill
+(flag 0x40) or Btl_HitTargets (flag 0x4 first clears the command's target into
+D_800D3050/D_800D303C), and returns 2 once the record's animation is done
 ================
 */
 s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
@@ -2821,7 +2821,8 @@ spellCmds handler of "Blast", "Hi-Blast": runs Btl_RunAttackSpell (invented name
 */
 s32 Btl_SpellCmdBlast( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C23C, NULL, Btl_SpellHitTargetsStill );
+    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C23C, NULL,
+                               Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -2871,7 +2872,8 @@ spellCmds handler of "Spark", "Hi-Spark", "Plasma": runs Btl_RunAttackSpell (inv
 */
 s32 Btl_SpellCmdSpark( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017CFE8, NULL, Btl_SpellHitTargetsStill );
+    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017CFE8, NULL,
+                               Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -3005,7 +3007,8 @@ spellCmds handler of spell 0x50 (no name in spellNames): runs Btl_RunAttackSpell
 */
 s32 func_8008DD28( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_800A32A4, NULL, Btl_SpellHitTargetsStill );
+    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_800A32A4, NULL,
+                               Btl_SpellHitTargetsStill );
 }
 
 /*
@@ -3066,7 +3069,8 @@ spellCmds handler of "Life Drain": runs Btl_RunDrainSpell (invented name, R7)
 */
 s32 Btl_SpellCmdLifeDrain( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunDrainSpell( ctx, unit, obj, func_8007CBD8, func_8017C208, Btl_SpellHitTargetsStill );
+    return Btl_RunDrainSpell( ctx, unit, obj, func_8007CBD8, func_8017C208,
+                              Btl_SpellHitTargetsStill );
 }
 
 /*

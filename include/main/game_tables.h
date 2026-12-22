@@ -141,7 +141,8 @@ typedef struct {
     u8  cost;                   /* the MP it takes (Game_PaySpell, Btl_CanPaySpell): "Heal" 3,
                                    "Revive" 12 */
     u16 unk_2;
-    u16 power;                  /* multiplies a unit's stats[STAT_SORCERY] (Btl_GetSpellAmount, 6C9EC: lhu);
+    u16 power;                  /* multiplies a unit's stats[STAT_SORCERY] (Btl_GetSpellAmount,
+                                   6C9EC: lhu);
                                    the amount of a healing spell ("Heal" 100, "Hi-Heal" 9999) */
     u16 unk_6_0 : 2;
     u16 unk_6_2 : 5;            /* 5BA18 tests 0x18, 8B14C tests 0x1 and 0x2 */

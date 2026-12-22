@@ -396,11 +396,11 @@ s32 Btl_StateEncounter( btlCtx_t *ctx )
 Btl_StateInput
 
 BTL_STATE_INPUT (invented name, R7): step 0 readies the party units (Btl_IdleParty) and the
-battle menu (Btl_ForEachUnit UNITS_MARK_DOWN); steps 1, 2 wait two frames, then open the menu (BTLF_INPUT),
-unless every unit fights on Auto Battle (D_800D2EDA bits 0 and 1: BTL_STATE_TURN at once). Once
-the menu is done (D_800D2C50 bit 2 clear): the party's choice 2 (party->unk_6) runs away
-(BTL_MSG_RUNS_AWAY; Btl_TryRun says whether it works: BTL_STATE_RUN, or its failed part at
-step 10; gameState.unk_430 counts the escapes), anything else starts the turn
+battle menu (Btl_ForEachUnit UNITS_MARK_DOWN); steps 1, 2 wait two frames, then open the menu
+(BTLF_INPUT), unless every unit fights on Auto Battle (D_800D2EDA bits 0 and 1: BTL_STATE_TURN
+at once). Once the menu is done (D_800D2C50 bit 2 clear): the party's choice 2 (party->unk_6)
+runs away (BTL_MSG_RUNS_AWAY; Btl_TryRun says whether it works: BTL_STATE_RUN, or its failed
+part at step 10; gameState.unk_430 counts the escapes), anything else starts the turn
 ================
 */
 s32 Btl_StateInput( btlCtx_t *ctx )
@@ -594,8 +594,8 @@ s32 Btl_StateEnd( btlCtx_t *ctx )
 Btl_StateTurn
 
 BTL_STATE_TURN (invented name, R7): the turn starts: the units' commands are set
-(Btl_ClearStatusPanels, Btl_ApplyTurnStates), the turn order built (Btl_BuildOrder) and the camera placed;
-then BTL_STATE_NEXT_UNIT
+(Btl_ClearStatusPanels, Btl_ApplyTurnStates), the turn order built (Btl_BuildOrder) and the
+camera placed; then BTL_STATE_NEXT_UNIT
 ================
 */
 s32 Btl_StateTurn( btlCtx_t *ctx )
@@ -723,11 +723,12 @@ s32 Btl_StateMonsterAct( btlCtx_t *ctx )
 ================
 Btl_StateActed
 
-BTL_STATE_ACTED (invented name, R7): runs the command's handlers (Btl_ForEachUnit UNITS_RUN and UNITS_BUSY) to their
-end and takes the beaten units out (btlRemovals). With no group left the battle is won:
-BTL_STATE_EVENT_END for an event battle, BTL_STATE_VICTORY with experience to share (victory
-music 2), else BTL_STATE_WON_NO_EXP. Else the next unit or the turn's end. With no party unit
-standing (Btl_IsStandingAt) it is lost: BTL_MSG_EXHAUSTED, music 1 and BTL_STATE_END
+BTL_STATE_ACTED (invented name, R7): runs the command's handlers (Btl_ForEachUnit UNITS_RUN and
+UNITS_BUSY) to their end and takes the beaten units out (btlRemovals). With no group left the
+battle is won: BTL_STATE_EVENT_END for an event battle, BTL_STATE_VICTORY with experience to
+share (victory music 2), else BTL_STATE_WON_NO_EXP. Else the next unit or the turn's end. With
+no party unit standing (Btl_IsStandingAt) it is lost: BTL_MSG_EXHAUSTED, music 1 and
+BTL_STATE_END
 ================
 */
 s32 Btl_StateActed( btlCtx_t *ctx )
@@ -747,7 +748,8 @@ s32 Btl_StateActed( btlCtx_t *ctx )
             if ( secondCmdMember != 0 ) {
                 if ( ctx->groups.count != 0 ) {
                     Btl_SetState( ctx, BTL_STATE_NEXT_UNIT );
-                    Btl_UpdateGauge( &ctx->groups.group[GROUP_PARTY].unit[secondCmdMember - 1], GAUGE_PAY );
+                    Btl_UpdateGauge( &ctx->groups.group[GROUP_PARTY].unit[secondCmdMember - 1],
+                                     GAUGE_PAY );
                 }
                 secondCmdMember = 0;
             }
