@@ -418,11 +418,11 @@ Btl_EmitEffects
 
 Every n frames of src (its move's frames left, move.left), starts one effect of kind 0 at
 src's end point with rec's timer as its gfxId; -1 when it starts none (or rec's timer is
-negative). No caller in retail (invented name, R7)
+negative). No caller in retail (invented name, R7).
+guess: rec and src as an effect record and one of its entries (only rec's s16 at +6 and src's
+word at +8 and VECTOR at +0x30 are read, which fits these types; nothing calls it)
 ================
 */
-// guess: rec and src as an effect record and one of its entries (only rec's s16 at +6 and src's
-// word at +8 and VECTOR at +0x30 are read, which fits these types; nothing calls it)
 s32 Btl_EmitEffects( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *src,
                      s32 n )
 {

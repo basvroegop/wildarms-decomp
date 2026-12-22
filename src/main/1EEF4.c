@@ -4002,10 +4002,10 @@ Fld_RunFrame
 
 The field's frame: the view, the records (Fld_RunEffects), then the player's animation (scaled by
 fldLeaderMove while the leader has flag 0x80 or 0x40) and the two .bss animations leaderShadow and
-liftShadow; with leader flags 0x10000 and 0x20000 the fldWindows windows follow the leader
+liftShadow; with leader flags 0x10000 and 0x20000 the fldWindows windows follow the leader.
+guess: ot and buf unused: the body reads neither, and Fld_Frame passes them
 ================
 */
-// guess: ot and buf unused: the body reads neither, and Fld_Frame passes them
 void Fld_RunFrame( u_long **ot, s32 buf )
 {
     gameState_t     *game;
