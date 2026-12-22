@@ -1,4 +1,4 @@
-// 281D4.h -- what 281D4.c defines: the actor records
+// 281D4.h -- what 281D4.c defines: the actors of a map, and the leader's animation tables
 
 #ifndef MAIN_281D4_H
 #define MAIN_281D4_H
@@ -6,176 +6,250 @@
 #include "common.h"
 #include "main/13CAC.h"
 
-// where an actor starts: the 6-byte records of file 0xCC (placeholder names, R7)
+// where an actor starts: the 6-byte records of file 0xCC (invented names, R7)
 typedef struct {
-    u16     unk_0;          // x
-    u16     unk_2;          // z
-    u8      unk_4;          // the kind (func_8003CFCC)
-    u8      unk_5;          // 0 for the actors Fld_PlaceActors places; 0xFF ends the list
-} unkActorSpawn_t;
+    u16     x;              // the tile
+    u16     z;
+    u8      kind;           // the actor kind (Fld_SetupActorKind)
+    u8      set;            // 0 for the actors Fld_PlaceActors places; 0xFF ends the list
+} actorSpawn_t;
 
-// A field actor (invented names, R7): the 0xA0-byte entries of D_80120350 that Fld_GetActor
-// returns (used by 281D4, 33EE8, 472B0; D_800D2D1C of them are used)
+// The states of a field actor (invented names, R7): the handlers of actorStateFns. Negated while
+// a wandering actor stands still
+#define ACTS_STAND              0       // Fld_ActorStand
+#define ACTS_WANDER             1       // Fld_ActorWander
+#define ACTS_MOVES              2       // Fld_ActorMoves: a script's moves
+#define ACTS_CHASE              3       // Fld_ActorChase
+#define ACTS_BOUNCE             4       // Fld_ActorBounce
+#define ACTS_FALL               8       // Fld_ActorFall
+#define ACTS_CARRIED            9       // Fld_ActorCarried
+#define ACTS_PUSHED             10      // Fld_ActorPushed
+#define ACTS_PROGRAM            64      // from here on: the map program's (fldMap.exec)
+
+// The flags of a field actor, from its definition (actorDef_t.flagsLo, flagsHi; invented names,
+// R7). The script flags name what starts the actor's script (Fld_StartActorScript) with which
+// game flag set
+#define ACTF_PASSABLE           0x00000001  // does not stop the leader, does not turn
+#define ACTF_PUSHABLE           0x00000002  // the leader pushes it (Fld_PushActor)
+#define ACTF_LIFTABLE           0x00000004  // the leader lifts it (Fld_GrabActor)
+#define ACTF_ANY_SIDE           0x00000008  // touched wherever the leader faces
+                                            // (Fld_TouchActors)
+#define ACTF_HOLDS_STILL        0x00000010  // its animation stops while it is held
+#define ACTF_PROJECTED          0x00000020  // starts with animation flag 0x2 (the GTE)
+#define ACTF_DIRS_8             0x00000040  // drawn for 8 directions (else 4; Fld_FaceActor)
+#define ACTF_DIRS_2             0x00000080  // drawn for 2
+#define ACTF_AREA_HIDES         0x00000100  // hidden while an area is placed over it
+#define ACTF_STOPS_AT_ACTORS    0x00000200  // the other actors stop it (Fld_MoveActor)
+#define ACTF_NO_TURN            0x00000400  // does not turn to the leader while held
+#define ACTF_PLACE              0x00000800  // a place of the world map (placeActor)
+#define ACTF_VEHICLE            0x00001000  // a vehicle; def->altAnim is its id
+#define ACTF_WIDE_CULL          0x00002000  // moves in a wider box than the screen
+#define ACTF_CHEST              0x00004000  // shows def->altAnim once flag def->showFlag is set,
+                                            // and gives def->item: a chest and its like
+#define ACTF_RESETS             0x00008000  // set up again when an area is left (Fld_ResetActors)
+#define ACTF_ON_TOUCH           0x00010000  // its script starts without a button
+#define ACTF_LIFT_SCRIPT        0x00020000  // lifted: 0x1E8
+#define ACTF_TOUCH_SCRIPT       0x00040000  // touched: 0x1E5, and left: 0x1E6
+#define ACTF_TOOL_SCRIPT        0x00080000  // a tool used on it: 0x1E7
+#define ACTF_BREAK_SCRIPT       0x00100000  // broken: 0x1E2
+#define ACTF_LAND_SCRIPT        0x00200000  // thrown and landed: 0x1E2, variable 14 what it hit
+#define ACTF_DASH_SCRIPT        0x00400000  // the leader dashed into it: 0x1EA
+#define ACTF_ITEM_SCRIPT        0x00800000  // an item used at it: 0x1E4
+#define ACTF_SLIDES             0x01000000  // once pushed it slides until something stops it
+#define ACTF_GRAPPLE            0x02000000  // the Grapple holds on to it
+#define ACTF_GRAPPLE_SCRIPT     0x04000000  // the Grapple hit it: 0x1E7
+#define ACTF_HANPAN             0x08000000  // Hanpan goes for it
+#define ACTF_SLIDING            0x20000000  // sliding (Fld_PushActor)
+#define ACTF_PUSHED             0x40000000  // being pushed: the state ACTS_PUSHED
+#define ACTF_LOOSE              0x80000000  // bouncing (Fld_StartActorBounce): an item to pick
+                                            // up, or a thrown actor until it lands
+
+// A field actor (invented names, R7): the 0xA0-byte entries of fldActors that Fld_GetActor
+// returns (used by 281D4, 33EE8, 472B0; actorCount of them are used)
 struct fldActor_s {
     fldLayer_t              *layer;     // the record of its layer pair (Fld_PlaceActor)
-    UnkActorDef_800588A4    *def;       // its definition (the map's, by kind)
-    unkActorSpawn_t         *spawn;     // where it started (func_8003CFCC)
+    actorDef_t              *def;       // its definition (the map's, by kind)
+    actorSpawn_t            *spawn;     // where it started (Fld_ResetActors)
     fldAnim_t               anim;
     fldBody_t               body;
     s16                     held;       // nonzero: it stops and faces the party leader
-                                        // (Fld_ActorWander, func_8003BB38)
+                                        // (Fld_ActorWander, Fld_ActorStand)
     u8                      unk_66[0x2];
-    s32                     unk_68;
-    u8                      *script;    // its script (func_8003B770)
-    u8                      *unk_70;
-    s16                     unk_74;
+    s32                     touched;    // 1 + the actor it was pushed onto (Fld_ActorPushed)
+    u8                      *script;    // its moves (Fld_StartActorMoves), and the step it is
+    u8                      *step;      // at (Fld_ActorMoves)
+    s16                     frames;     // frames left of the step
     u8                      unk_76[0x2];
-    s16                     unk_78;     // added to unk_7C, unk_80 per frame, times D_800D300C
-    s16                     unk_7A;     // (Fld_DrawActors)
-    s32                     unk_7C;
-    s32                     unk_80;
-    s16                     unk_84;
-    s16                     unk_86;     // scale, 0x1000 = 1 (func_8003BADC)
-    s16                     unk_88;
+    s16                     scaleSpeedX; // added to scaleX, scaleY per frame, times D_800D300C
+    s16                     scaleSpeedY; // (Fld_DrawActors)
+    s32                     scaleX;     // the sprite's scale with BODYF_SCALED, 0x1000 = 1;
+    s32                     scaleY;     // Fld_ActorBounce keeps the parts of its steps below a
+                                        // pixel here instead
+    s16                     unk_84;     // set over ground kind 3 (Fld_ActorFall): the other
+                                        // depth, as fldLeaderMove_t.unk_18
+    s16                     fallScaleX; // the scale of a falling actor, 0x1000 = 1
+    s16                     fallScaleY; // (Fld_StartActorFall); of a bouncing one, its direction
+                                        // (0..23) and its speed
     u8                      unk_8A[0x2];
-    s8                      state;      // its handler in D_800C7DB8 (from 64 on: the map's exec);
-                                        // negated while it stands (Fld_ActorWander)
-    u8                      unk_8D;
-    s16                     timer;      // frames to wait (Fld_ActorWander, func_8003CBCC)
-    u32                     flags;      // 0x80, 0x400, 0x1000, 0x2000 (a wider cull box),
-                                        // 0x20000000, 0x40000000, 0x80000000
+    s8                      state;      // ACTS_*: its handler in actorStateFns (from
+                                        // ACTS_PROGRAM on: the map's exec); negated while it
+                                        // stands (Fld_ActorWander)
+    u8                      stage;      // the handler's own: 0 rising, 1 falling, 2 landed
+                                        // (Fld_ActorBounce); the map programs count steps
+    s16                     timer;      // frames to wait (Fld_ActorWander, Fld_ActorPushed)
+    u32                     flags;      // ACTF_*
     s32                     stepX;      // the step of the frame, x and z (Fld_MoveActor)
     s32                     stepZ;
-    s16                     unk_9C;     // func_8003B964: 64..88
-    s16                     unk_9E;     // unk_9C - 0xC0
+    s16                     unk_9C;     // the handler's own: the bounce's speed up or down, 64..88
+    s16                     unk_9E;     // at its start (Fld_StartActorBounce), and the speed of
+                                        // the next bounce, unk_9C - 0xC0; the map programs keep
+                                        // offsets and frames in them
 };
 
 // this unit's .data (still asm): the leader's animation entry and flags (bit 0 the flip, the
-// rest / 2 picks the resource of D_800C7D50) by state, each by the view-relative direction 0..23
-// (Fld_PickLeaderAnim)
-extern u8   D_800C772C[24];             // standing ([12]: the fixed pose of unk_7C state 3)
-extern u8   D_800C7744[24];
-extern u8   D_800C775C[24];
-extern u8   D_800C7774[24];
-extern u8   D_800C778C[24];
-extern u8   D_800C77A4[24];
-extern u8   D_800C77BC[24];
-extern u8   D_800C77D4[24];
-extern u8   D_800C77EC[24];
-extern u8   D_800C7804[24];
-extern u8   D_800C781C[24];
-extern u8   D_800C7834[24];
-extern u8   D_800C784C[24];
-extern u8   D_800C7864[24];
-extern u8   D_800C787C[24];
-extern u8   D_800C7894[24];
-extern u8   D_800C78AC[24];
-extern u8   D_800C78C4[24];
-extern u8   D_800C78DC[24];
-extern u8   D_800C78F4[24];
-extern u8   D_800C790C[24];
-extern u8   D_800C7924[24];
-extern u8   D_800C793C[24];
-extern u8   D_800C7954[24];
-extern u8   D_800C796C[24];
-extern u8   D_800C7984[24];
-extern u8   D_800C799C[24];
-extern u8   D_800C79B4[24];
-extern u8   D_800C79CC[24];
-extern u8   D_800C79E4[24];
-extern u8   D_800C79FC[24];
-extern u8   D_800C7A14[24];
-extern u8   *D_800C7C3C[12];            // by the action kind (unk_14A.unk_2): entry and flags
-extern u8   *D_800C7C6C[12];
-extern u8   D_800C7C9C[12];             // Fld_InitAnim's last argument
-extern u8   D_800C7CA8[24];
-extern u8   D_800C7CC0[24];             // the entry of leaderShadow
-extern u8   D_800C7CD8[24];
-extern u8   D_800C7CF0[24];
-extern u8   D_800C7D08[24];
-extern u8   D_800C7D20[24];
-extern u8   D_800C7D38[24];
-extern u16  D_800C7D50[8];              // the animation resources
+// rest / 2 picks the resource of leaderAnimRes) by state, each by the view-relative direction
+// 0..23 (Fld_PickLeaderAnim; invented names, R7)
+extern u8   standAnims[24];             // standing ([12]: the fixed pose of mode 3)
+extern u8   standFlags[24];
+extern u8   walkAnims[24];
+extern u8   walkFlags[24];
+extern u8   bounceAnims[24];            // Fld_StartBounce, and hanging on the Grapple
+extern u8   bounceFlags[24];
+extern u8   knockDownAnims[24];         // a knock with knock.state < 0
+extern u8   knockDownFlags[24];
+extern u8   knockBackAnims[24];         // and > 0
+extern u8   knockBackFlags[24];
+extern u8   throwAnims[24];             // the lift's states 4..6
+extern u8   throwFlags[24];
+extern u8   fullDashAnims[24];          // dashing at full speed
+extern u8   fullDashFlags[24];
+extern u8   dashAnims[24];              // building up to it, or slowing down
+extern u8   dashFlags[24];
+extern u8   jumpAnims[24];
+extern u8   jumpFlags[24];
+extern u8   fallAnims[24];              // BODYF_FALLING
+extern u8   fallFlags[24];
+extern u8   landAnims[24];              // the end of a jump, and the drop
+extern u8   landFlags[24];
+extern u8   slideAnims[24];             // no direction held on attribute 0x40000 ground
+extern u8   slideFlags[24];
+extern u8   grabAnims[24];              // the lift's states 1, 2
+extern u8   grabFlags[24];
+extern u8   carryAnims[24];             // and 3: standing, walking
+extern u8   carryFlags[24];
+extern u8   carryWalkAnims[24];
+extern u8   carryWalkFlags[24];
+extern u8   pushAnims[24];              // walking against an ACTF_PUSHABLE actor
+extern u8   pushFlags[24];
+extern u8   *toolAnims[12];             // by tool (TOOL_*): entry, flags and the loops
+extern u8   *toolFlags[12];             // (Fld_InitAnim's last argument)
+extern u8   toolLoops[12];
+extern u8   flightAnims[24];            // vehicle 1, in the air: its entry, its shadow's and the
+extern u8   flightShadowAnims[24];      // flags of both
+extern u8   flightFlags[24];
+extern u8   vehicle0Anims[24];          // riding vehicle 0
+extern u8   vehicle0Flags[24];
+extern u8   vehicle2Anims[24];          // and vehicle 2
+extern u8   vehicle2Flags[24];
+extern u16  leaderAnimRes[8];           // the animation resources
 
 // this unit's .data (still asm): the animation entry and its flip, by the view-relative
-// direction (Fld_FaceActor): for 2 x 12 directions, by 2 x 2 (body flag 0x40) and 2 x 4 (0x80)
-extern u8   D_800C7D60[12];
-extern u8   D_800C7D6C[12];
-extern u8   D_800C7D78[24];
-extern u8   D_800C7D90[24];
-extern u8   D_800C7DA8[8];
-extern u8   D_800C7DB0[8];
+// direction (Fld_FaceActor), of an actor drawn for 4 directions (3 x 4 poses), for 8
+// (ACTF_DIRS_8) and for 2 (ACTF_DIRS_2)
+extern u8   faceAnims4[12];
+extern u8   faceFlips4[12];
+extern u8   faceAnims8[24];
+extern u8   faceFlips8[24];
+extern u8   faceAnims2[8];
+extern u8   faceFlips2[8];
 
-// this unit's .data (still asm): the actor state handlers, by the state (Fld_UpdateActors; states
-// from 64 on run the map's exec instead)
-extern void (*D_800C7DB8[64])( fldActor_t *actor );
+// this unit's .data (still asm): the actor state handlers, by the state, ACTS_*
+// (Fld_UpdateActors; states from ACTS_PROGRAM on run the map's exec instead). Eleven of them:
+// footprintAnims follows
+extern void (*actorStateFns[11])( fldActor_t *actor );
 
-// this unit's .sdata
-extern s16  D_800D2600;                 // frames the leader has stood idle, up to 0x708
+// this unit's .sdata (invented names, R7). The sounds are set by the map programs
+// (Fld_DoMapRequests, 1EEF4)
+extern s16  leaderIdleTime;             // frames the leader has stood idle, up to 0x708
                                         // (Fld_PickLeaderAnim)
-extern s16  D_800D2602;                 // 1EEF4 clears it (Fld_EndKnock)
-extern s32  D_800D2604;                 // the step sound (Fld_PickLeaderAnim); 33EE8 sets and
-                                        // clears it
-extern s16  D_800D2608;                 // steps counted for D_800D2604's sound (Fld_PickLeaderAnim)
-extern s32  D_800D260C;                 // a sound id (1EEF4: Fld_StepPushFloor)
-extern s16  D_800D2610;                 // 1 while it plays
-extern s32  D_800D2614;                 // the step sound of mode 1 (Fld_PickLeaderAnim)
-extern s32  D_800D2618;                 // a sound id (1EEF4: Fld_HurtParty)
+extern s16  footprintStepCount;         // frames walked on ground kind 1, the footprints'; 1EEF4
+                                        // clears it (Fld_EndKnock)
+extern s32  stepSound;                  // the step sound on other ground, 0 for none; 33EE8 sets
+                                        // it for vehicle 2 and clears it
+extern s16  stepCount;                  // frames walked, counted for it
+extern s32  pushFloorSound;             // the sound of a pushing floor (Fld_StepPushFloor)
+extern s16  pushFloorPlaying;           // 1 while it plays
+extern s32  footprintStepSound;         // the step sound on ground kind 1
+extern s32  hurtSound;                  // the sound of a damage floor (Fld_HurtParty)
 
 // .sbss common this unit reaches through $gp (defined here)
-extern s32  D_800D2D1C;                 // actors in D_80120350
+extern s32  actorCount;                 // actors in fldActors
 
 // read only by this unit's C so far (owner open: .bss)
-extern fldActor_t D_80120350[];
-extern fldAnim_t        D_80104610;         // set up by func_8003B964 (resource 602)
-extern view_t           D_80117998;         // the view an actor is drawn with (Fld_DrawActors)
+extern fldActor_t   fldActors[];
+extern fldAnim_t    actorShadow;        // the shadow under a bouncing actor (resource 602, set
+                                        // up by Fld_StartActorBounce)
+extern view_t       actorView;          // the view a scaled actor is drawn with (Fld_DrawActors)
 
 //
 // 281D4.c
 //
-// arg1 and arg2 are whole words: the callee does not extend them (it tests arg1 against the mask
-// 0x1000000F, arg2 only for zero), and 1EEF4's Fld_RunPlayer passes Fld_StepStrips's s32 and a
-// word it loads from its frame; their signedness and meaning are open
-void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 );
+// The leader's animation. pad and walking are whole words: the callee does not extend them, and
+// 1EEF4's Fld_RunPlayer passes Fld_StepStrips's s32 (the pad word: the callee tests it against the
+// directions' mask 0x1000000F) and a word it loads from its frame, tested only for zero
+void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking );
+
+// an actor's step and facing, touching another
 void Fld_MoveActor( fldActor_t *actor );
-void Fld_FaceActor( fldActor_t *actor, s32 arg1 );
-s32  func_80039FEC( fldBody_t *body, s32 dx, s32 dz, s32 mask );
-s32  func_8003A130( fldBody_t *body, s32 first );
-s32  Fld_SetupActor( fldActor_t *actor, s32 x, s32 z, unkActorKind_t *kind,
-                    UnkActorDef_800588A4 *def );
+void Fld_FaceActor( fldActor_t *actor, s32 pose );
+s32  Fld_FindHitActor( fldBody_t *body, s32 dx, s32 dz, s32 mask );
+s32  Fld_FindBreakable( fldBody_t *body, s32 first );
+
+// setting them up and finding them
+s32  Fld_SetupActor( fldActor_t *actor, s32 x, s32 z, actorKind_t *kind, actorDef_t *def );
 s32  Fld_SetupActorKind( fldActor_t *actor, s32 x, s32 z, s32 kind );
 s32  Fld_FindVehicle( s32 id );
 void Fld_PlaceVehicle( s32 v );
-void func_8003A998( s32 id );
+void Fld_HideVehicle( s32 id );
 void Fld_PlaceActors( void );
 fldActor_t *Fld_GetActor( s32 id );
-s32  func_8003AE04( s32 kind, s32 mask );
-s32  func_8003AE7C( s32 kind );
-void func_8003AEB4( s32 area, s32 mark );
-void func_8003B068( fldActor_t *actor, s32 area );
-void func_8003B11C( s32 arg0 );
-void func_8003B1B0( s32 area );
+s32  Fld_FindActor( s32 kind, s32 mask );
+s32  Fld_FindActorDef( s32 kind );
+
+// the actors of a map area (mapArea_t) that is placed over the map
+void Fld_MoveActorsToArea( s32 area, s32 mark );
+void Fld_MarkActorInArea( fldActor_t *actor, s32 area );
+void Fld_MarkActorsLeaving( s32 area );
+void Fld_MoveActorsBack( s32 area );
+
+// what the script does with an actor
 void Fld_SetActorAnim( fldActor_t *actor, s32 id, u32 flags );
-void func_8003B418( s32 id, s32 flags );
-void func_8003B330( s32 id, s32 anim, u32 flags );
-s32  func_8003B3A0( s32 id );
-void func_8003B528( s32 id, s32 flags );
-void Fld_PlaceActor( s32 id, s32 x, s32 z, s16 dir, s16 layer, s16 arg5, s16 state );
-void func_8003B770( s32 id, u8 *script );
-s32  func_8003B7B4( s32 id );
-void func_8003B83C( s32 id, s32 mode, s32 flag, u8 r, u8 g, u8 b );
-s32  func_8003B8A0( s32 id );
-void func_8003B964( fldActor_t *actor, s32 x, s32 z, s32 y, s32 layer, s32 fall );
-void func_8003B8DC( s32 id, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5 );
-void func_8003BADC( fldActor_t *actor );
-void func_8003BB38( fldActor_t *actor );
+void Fld_StartActorAnim( s32 id, s32 anim, u32 flags );
+s32  Fld_IsActorAnimDone( s32 id );
+void Fld_ShowActor( s32 id, s32 flags );
+void Fld_HideActor( s32 id, s32 flags );
+void Fld_PlaceActor( s32 id, s32 x, s32 z, s16 dir, s16 layer, s16 speed, s16 state );
+void Fld_StartActorMoves( s32 id, u8 *script );
+s32  Fld_IsActorMoving( s32 id );
+void Fld_SetActorTint( s32 id, s32 mode, s32 flag, u8 r, u8 g, u8 b );
+s32  Fld_IsActorTintDone( s32 id );
+void Fld_SetActorScale( s32 id, s16 mode, s16 x, s16 y, s16 speedX, s16 speedY );
+
+// starting a bounce or a fall
+void Fld_StartActorBounce( fldActor_t *actor, s32 x, s32 z, s32 y, s32 layer, s32 thrown );
+void Fld_StartActorFall( fldActor_t *actor );
+
+// the state handlers (actorStateFns)
+void Fld_ActorStand( fldActor_t *actor );
 s32  Fld_Direction8( s32 dx, s32 dz );
-void func_8003C6E0( fldActor_t *actor );
-void func_8003CAD8( fldActor_t *actor );
-void func_8003CB6C( fldActor_t *actor, s32 time );
-void func_8003CFCC( void );
+void Fld_ActorChase( fldActor_t *actor );
+void Fld_ActorFall( fldActor_t *actor );
+void Fld_PushActor( fldActor_t *actor, s32 time );
+void Fld_ResetActors( void );
+
+// each frame
 void Fld_UpdateActors( void );
-s32  Fld_RunActors( s32 arg0 );
+s32  Fld_RunActors( s32 pad );
 // guess: ot and buf unread (neither body reads $a0, $a1); main passes ot[1] and the buffer
 void Fld_DrawActors( u_long *ot, s32 buf );
 void Fld_RunDrawActors( u_long *ot, s32 buf );

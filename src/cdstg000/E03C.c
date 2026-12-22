@@ -211,7 +211,7 @@ func_8015D4B4
 Update handler of func_8015D098's record: unless main's flags 0x40000000, while the player
 record's unk_12 is set and its unk_14E is 1, projects the shaded bands 0 and 2 (400 wide; band
 0's height a quarter of the view's x turn, band 2 20 deep) into entry 5 of ordering table 4 with
-their draw modes; unless its unk_F2 is 2 or 3, also band 1 (64 down and 64 deep) and the six
+their draw modes; unless its escape is 2 or 3, also band 1 (64 down and 64 deep) and the six
 textured quads (64 x 48, 128 deep) into entry 1 of ordering table 0 inside their texture
 windows, the texture scrolled by the layer's place (x / 4, y / 8) and the frame count
 D_8015F638 / 2; the frame count goes up by one
@@ -305,7 +305,7 @@ void func_8015D4B4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         addPrim( &ot[1], &D_80160118[buf][2] );
     }
     player = D_8015F634->unk_18->player;
-    if ( player->unk_F2 != 2 && player->unk_F2 != 3 && player->vehicle != 0
+    if ( player->escape != 2 && player->escape != 3 && player->vehicle != 0
          && player->vehicleKind == 1 ) {
         p = &D_80160238[1];
         band = &D_80160160[buf][1];
@@ -669,7 +669,7 @@ s32 func_8015EAA0( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }

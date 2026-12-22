@@ -96,7 +96,7 @@ s32 Menu_RunPartyMenu( s32 pad )
                  && ( ( D_800D2C50 & 0x60000006 ) || D_800D2C38 != 0 || D_8010DFB8.unk_D4 != 0
                       || ( pushX | pushZ ) != 0 || areaGlow != 0
                       || gameState.player->act.state != 0 || toolRequest != 0
-                      || gameState.player->unk_F2 != 0
+                      || gameState.player->escape != 0
                       || ( gameState.player->lift.actor != 0
                            && gameState.player->lift.state != 3 ) ) ) {
                 if ( D_800D2C4F != 0 && ( pad & 0x8000000 ) ) {

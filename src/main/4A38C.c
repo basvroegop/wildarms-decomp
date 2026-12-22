@@ -509,7 +509,7 @@ s32 Menu_CanCastSpellHere( s32 id )
     ok = 1;
     switch ( id ) {
     case SPELL_ESCAPE:
-        if ( fldMap.header->unk_10 == 0 ) {
+        if ( fldMap.header->canEscape == 0 ) {
             ok = 0;
         }
         if ( Menu_IsPlayerFree() == 0 ) {

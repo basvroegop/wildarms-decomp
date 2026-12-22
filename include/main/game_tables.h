@@ -394,9 +394,9 @@ extern u8               runnerNames[0x5A];  // the names of the best five runner
 extern char             runnersTitle[];     // "Best 5 Runners!!", their title (func_800B02A0,
                                             // 9EC7C)
 extern u8               *D_80019B08[];      // scripts Fld_StartCommonScript starts by number
-extern UnkActorDef_800588A4 D_80019B34[4];  // the vehicles' actor definitions, [v + 1]
-extern unkActorKind_t   D_80019B80[4];      // their kind records alike (Fld_PlaceVehicle,
-                                            // the only user)
+extern actorDef_t       vehicleDefs[4];     // the vehicles' actor definitions, [v + 1], and
+extern actorKind_t      vehicleKinds[4];    // their kind records (Fld_PlaceVehicle, the only
+                                            // user; invented names, R7)
 // Btl_ShowMessage (6C9EC), the battle messages:
 extern char             *btlMessages[];     // by message id: "Preemptive Strike!!!",
                                             // "Ambushed!!!", " runs away.", ..; the first

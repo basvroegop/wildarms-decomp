@@ -583,7 +583,7 @@ cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
    variables, and keeps 0x8014F000 in D_8012D154 when byte 2 of the first record is set.
 5. func_8002FD50 (1EEF4, argc 0) and func_8003D060 (281D4) then run the program with BIOS `Exec(D_8012D154,
    argc, argv)`. func_8003D060 does so for an object whose behaviour id n is 0x40 or more, with argc
-   0x40 - n; ids below 0x40 go through main's own table D_800C7DB8.
+   0x40 - n; ids below 0x40 go through main's own table actorStateFns.
 
 ### Layout of an entry
 

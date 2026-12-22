@@ -94,7 +94,7 @@ void Gfx_RunVramQueue( void )
 func_8002F130
 
 Copies tile src of layer rec over tile dst: the tile record, and its word in each of the
-fldMap.header->unk_1 rows of unk_28
+fldMap.header->attrRows rows of unk_28
 ================
 */
 // RULE-EXCEPTION: R25, a K&R definition of the declaration without a parameter list (1E30C.h)
@@ -122,7 +122,7 @@ void func_8002F130( rec, dst, src )
     to->upper = from->upper;
     row = &words[dst];
     srcRow = &words[src];
-    for ( j = 0; j < fldMap.header->unk_1; j++ ) {
+    for ( j = 0; j < fldMap.header->attrRows; j++ ) {
         row[rec->tileCount * j] = srcRow[rec->tileCount * j];
     }
 }

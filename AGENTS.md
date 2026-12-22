@@ -311,7 +311,7 @@ modules en alle workers:
   `fldRunning`, `toolRequest`, `vehicleBoarded`, `dirPadBits`, `sectorDirs`. Kaart en voorgestelde bestanden in
   `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_80030ED8` (geen caller), `func_80032964`
   (leeg), `D_80117A34`/`D_80117A38` (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
-  moeten) en de geluiden van 281D4 die `Fld_DoMapRequests` zet (`D_800D2604` ..).
+  moeten) en de geluiden van 281D4 die `Fld_DoMapRequests` zet (`stepSound` (was `D_800D2604`) ..).
 - **Naamronde 121 (lane 121, 2026-12-22): units 55710, 6491C, 6824C.** Het frame, het tekenen en de camera van het
   gevecht, in 12 + 7 + 12 banners (R33). 55710: de debugmeter van main (`Sys_InitMeter` .. `Sys_DebugKeys`, `meterBar_t`),
   `Fld_DrawModeChars`, de zeven handgeschreven GTE-tekenaars (ORIGINAL-ASM, naar hun primitive: `Btl_DrawBlockGT3`,
@@ -691,7 +691,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
   - **C bleek grotendeels overbodig.** GCC 2.7 voegt twee vergelijkingen van velden van hetzelfde object samen tot
     één gemaskeerde woordvergelijking. Gewone veldvergelijkingen matchen dus, en er was geen union nodig. Omgekeerd
-    bewijst zo'n samengevoegde vergelijking dat de velden in één object liggen (bijvoorbeeld `D_8011FB08`).
+    bewijst zo'n samengevoegde vergelijking dat de velden in één object liggen (bijvoorbeeld `moveTarget` (was `D_8011FB08`)).
   - **Nog open uit A:**
     - `Menu_SkillWinOpen` (was `func_8005C130`), `func_80056510`: uitgevoerd onder besluit T (2026-12-12);
     - zeven grote callers van `Btl_ShowMessage` (was `func_8007D660`): nog niet geschreven.
@@ -733,7 +733,7 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
 - **G3 (uitgevoerd 2026-11-29: unit 11BCC). De gemeenschappelijke staart van 10770** (main, boot, opening: dezelfde vier functies en hetzelfde laatste
   `.data`-woord): een apart gedeeld bronbestand, volgens het bestaande model (`dir: ../main`, zoals 123A8 en CDSTG's
   103D0). De `.data`-tabel ervoor blijft per programma in 10770/8F70/3B9C. De gate beslist of de grens klopt.
-- **Besluit C voor `func_8003C3A4`: uitgevoerd (2026-11-29).** Gewone membervergelijkingen zijn exact (GCC voegt ze
+- **Besluit C voor `Fld_ActorMoves` (was `func_8003C3A4`): uitgevoerd (2026-11-29).** Gewone membervergelijkingen zijn exact (GCC voegt ze
   samen tot één `lw`), een union was niet nodig.
 
 ### Uitgestelde besluiten
@@ -799,7 +799,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `Fld_EffectScatter` (was `func_8003EC40`) (en de nieuwe `Fld_EffectShard` (was `func_8003F5D8`), `Fld_EffectOrbit` (was `func_80040420`)); 281D4's `func_8003BC4C` heeft dezelfde vorm.
 - **Header-lane ronde 16 (2026-12-02):** de verzoeken uit main-lane 13 zijn verwerkt: de secties van een actoranimatie
   in `game_state.h` (`unkActorAnimRec_t.unk_2` als `u16`, `unk_8`/`unk_C` als `unkActorAnimPart_t *`/`unkActorAnimCell_t *`),
-  `D_800D2604`/`D_800D2614` in `281D4.h`, en `unk801322B8_t.unk_0`/`unk_8` als `u32` (de lezers schuiven en delen
+  `stepSound` (was `D_800D2604`)/`footprintStepSound` (was `D_800D2614`) in `281D4.h`, en `unk801322B8_t.unk_0`/`unk_8` als `u32` (de lezers schuiven en delen
   unsigned; `unk_8` volgt omdat `func_8002298C` beide in één geketende toewijzing wist). 281D4 `func_80038DF4` matcht.
 - **Bekende spelling (header-lane ronde 16): een `?:`-index.** `&p[c ? i + d : i]` laat fold de som over beide armen
   verdelen: de basis wordt vóór de test geladen, retail telt basis + index op (basis eerst), en cse volgt de join van
@@ -930,7 +930,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spellingen (lane 99):** maskeert de callee een argument zelf (`andi 0xFF`, `sll/sra 16`) en geven de callers
   `x & 0xFF` mee, dan is de parameter `u8` (`s16`) (51BE4 `func_80062A50`). `lbu`, `sll 24`, `bltz`, `sra` komt uit
   `s16 v = (s8)rec->veld;`. Zet retail iets vóór het adres uit een indexparameter, schrijf de parameter als `first` en loop met
-  `for ( i = first; ...)` (281D4 `func_8003A130`). Absolute `lui`-toegang tot twee members, gelezen en geschreven: `p = &D_x;
+  `for ( i = first; ...)` (281D4 `Fld_FindBreakable` (was `func_8003A130`)). Absolute `lui`-toegang tot twee members, gelezen en geschreven: `p = &D_x;
   p->a += ...;` (546B4 `Fld_StepEncounters` (was `func_800659B0`); EU houdt de basis in een register). Herlaadt EU een net opgeslagen waarde, dan
   switcht de bron op het veld zelf (41554 `func_80054950`). In een cijferlus de store vóór `n /= base` (53710 `func_80064330`).
   Open: 6491C `Btl_MarkGroundFaces` (was `func_80076DF0`) (twee recordpointers met stap 0x4C; US 24, EU 23 woorden).

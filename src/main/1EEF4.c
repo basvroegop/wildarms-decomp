@@ -51,8 +51,8 @@ s16 windowsDelay;                     /* .sbss commons: this unit reaches them t
 s32 fldRunning;
 s16 windowsOn;
 s16 D_800D2DC0;
-s32 D_800D302C;
-s32 D_800D3030;
+s32 leaderClutShown;
+s32 leaderCellShown;
 s16 currentRect;                    /* .sbss common: this unit reaches it through $gp */
 
 /* ===== The map programs ===== */
@@ -116,18 +116,18 @@ void Fld_DoMapRequests( s32 flags )
         encountersOn = 0;
     }
     if ( flags & 0x10000000 ) {
-        D_800D2604 = flags & 0xFFFFFF;
-        D_800D2608 = 0;
+        stepSound = flags & 0xFFFFFF;
+        stepCount = 0;
     }
     if ( flags & 0x40000000 ) {
-        D_800D2614 = flags & 0xFFFFFF;
+        footprintStepSound = flags & 0xFFFFFF;
     }
     if ( flags & 0x20000000 ) {
-        D_800D260C = flags & 0xFFFFFF;
-        D_800D2610 = 0;
+        pushFloorSound = flags & 0xFFFFFF;
+        pushFloorPlaying = 0;
     }
     if ( flags & 0x80000000 ) {
-        D_800D2618 = flags & 0xFFFFFF;
+        hurtSound = flags & 0xFFFFFF;
     }
     D_80011420.unk_60 = 0;
 }
@@ -149,10 +149,10 @@ void Fld_RunMapProgram( u_long **ot, s32 buf )
     s32             i;
 
     if ( !( D_800D2C50 & 0x40000100 ) ) {
-        D_800D2F04 = SetSp( 0x1F8003C0 );
+        savedSp = SetSp( 0x1F8003C0 );
         D_80011420.unk_10 = D_800D2C50;
         D_80011420.unk_14 = buf;
-        D_80011420.unk_28 = D_800D2D1C;
+        D_80011420.unk_28 = actorCount;
         D_80011420.unk_30 = currentRect;
         D_80011420.unk_68 = func_8002652C();
         Gfx_SetView( gameState.player->layer->view );
@@ -180,7 +180,7 @@ void Fld_RunMapProgram( u_long **ot, s32 buf )
                 Fld_RunAnim( rec->unk_0, 0, -1, NULL );
             }
         }
-        SetSp( D_800D2F04 );
+        SetSp( savedSp );
     }
 }
 
@@ -431,14 +431,14 @@ void Fld_SetLeader( s32 id )
         layer = gameState.leader->body.layer;
         a24 = gameState.leader->body.speed;
         a28 = gameState.leader->touched;
-        a2C = gameState.leader->unk_2C;
-        a2A = gameState.leader->unk_2A;
+        a2C = gameState.leader->touchedFlags;
+        a2A = gameState.leader->lastTouched;
         gameState.leader = &gameState.places[gameState.party.ids[0]];
         Fld_SetLeaderLayer( layer );
         gameState.leader->body.speed = a24;
         gameState.leader->touched = a28;
-        gameState.leader->unk_2C = a2C;
-        gameState.leader->unk_2A = a2A;
+        gameState.leader->touchedFlags = a2C;
+        gameState.leader->lastTouched = a2A;
         Fld_InitAnim( &gameState.player->anim, 0x68, 0, 0, 8, 0 );
         return;
     }
@@ -543,7 +543,7 @@ void Fld_Init( s32 mode )
         if ( D_800D2DE0 != 0 ) {
             partySize = 0;
             for ( i = 0; i < 3; i++ ) {
-                gameState.party.ids[i] = fldMap.header->unk_3[i];
+                gameState.party.ids[i] = fldMap.header->party[i];
                 if ( gameState.party.ids[i] >= 0 ) {
                     partySize++;
                 }
@@ -559,7 +559,7 @@ void Fld_Init( s32 mode )
         }
         for ( i = 0; i < 3; i++ ) {
             rec = &game->places[i];
-            rec->body.flags = 0x807;
+            rec->body.flags = BODYF_IN_VIEW | BODYF_SHOWN | BODYF_SOLID | BODYF_TINTED;
             if ( Game_FindInParty( i ) ) {
                 rec->body.x = game->unk_470;
                 rec->body.z = game->unk_474;
@@ -573,8 +573,8 @@ void Fld_Init( s32 mode )
             rec->body.depth = 16;
             rec->body.fracZ = 0;
             rec->body.fracX = 0;
-            rec->unk_2C = 0;
-            rec->unk_2A = 0;
+            rec->touchedFlags = 0;
+            rec->lastTouched = 0;
             rec->touched = 0;
             rec->body.layer = 0;
             rec->body.speed = leaderSpeed;
@@ -596,7 +596,7 @@ void Fld_Init( s32 mode )
         fldLeaderMove.fallScaleX = 0x1000;
         fldLeaderMove.fallScaleY = 0x1000;
         if ( worldMode ) {
-            game->leader->body.flags |= 0x40;
+            game->leader->body.flags |= BODYF_SCALED;
             fldLeaderMove.scale.y = fldLeaderMove.scale.x = 0xC00;
         } else {
             fldLeaderMove.scale.y = fldLeaderMove.scale.x = 0x1000;
@@ -609,8 +609,8 @@ void Fld_Init( s32 mode )
             = pl->act.state = 0;
         pl->mode.chars[0].wait = -1;
         pl->unk_14 = pl->attr = pl->prevAttr = pl->tile
-            = pl->unk_10 = pl->vehicle = pl->unk_F0 = pl->unk_F2
-            = pl->unk_F4 = pl->unk_F6 = pl->unk_F8
+            = pl->unk_10 = pl->vehicle = pl->spellTime = pl->escape
+            = pl->invisible = pl->curse = pl->strips
             = pl->unk_148 = 0;
         pl->tileX = game->leader->body.x >> 4;
         pl->tileZ = game->leader->body.z >> 4;
@@ -629,8 +629,8 @@ void Fld_Init( s32 mode )
         leaderShadow.r = leaderShadow.g = leaderShadow.b = 0x80;
         Fld_InitAnim( &liftShadow, 0x25A, 0, 0, 0x10A, 0 );
         liftShadow.r = liftShadow.g = liftShadow.b = 0x80;
-        D_800D302C = -1;
-        D_800D3030 = -1;
+        leaderClutShown = -1;
+        leaderCellShown = -1;
     }
     windowsOn = 0;
     windowsDelay = 0;
@@ -647,7 +647,7 @@ caller)
 */
 s32 func_80030ED8( void )
 {
-    return ( gameState.leader->body.flags & 0x81 ) == 1
+    return ( gameState.leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) ) == BODYF_IN_VIEW
            && gameState.player->unk_7C == 0;
 }
 
@@ -757,7 +757,7 @@ s32 Fld_StepLeaderScript( gameState_t *game, s32 v )
     if ( rec->frames == 0 || --rec->frames == 0 ) {
         rec->step += 2;
         while ( *rec->step == 0xFD ) {
-            pos->body.flags ^= 0x4;
+            pos->body.flags ^= BODYF_SOLID;
             rec->step++;
         }
         if ( *rec->step == 0xF0 ) {
@@ -771,7 +771,7 @@ s32 Fld_StepLeaderScript( gameState_t *game, s32 v )
             if ( pos->body.facing >= 0 ) {
                 pos->body.dir = game->player->dir = pos->body.facing;
             }
-            pos->body.flags |= 0x4;
+            pos->body.flags |= BODYF_SOLID;
         } else {
             rec->frames = rec->step[1];
             step = *rec->step;
@@ -786,7 +786,7 @@ s32 Fld_StepLeaderScript( gameState_t *game, s32 v )
 ================
 Fld_FaceTarget
 
-Turns the party leader towards the target place D_8011FB08: every 30 frames the sectorDirs
+Turns the party leader towards the target place moveTarget: every 30 frames the sectorDirs
 direction of Fld_Direction8 to it, kept in between; without a place (x or z 0) the leader loses
 flags 0x1100 and keeps dir
 ================
@@ -796,18 +796,18 @@ s32 Fld_FaceTarget( gameState_t *game, s32 dir )
     fldPlace_t *pos;
 
     pos = game->leader;
-    if ( D_8011FB08.unk_8 == 0 || D_8011FB08.unk_A == 0 ) {
-        D_8011FB08.unk_0 = 0;
+    if ( moveTarget.toX == 0 || moveTarget.toZ == 0 ) {
+        moveTarget.turnTime = 0;
     }
-    if ( D_8011FB08.unk_0 != 0 ) {
-        dir = D_8011FB08.unk_4;
-    } else if ( D_8011FB08.unk_8 == 0 && D_8011FB08.unk_A == 0 ) {
-        pos->body.flags &= ~0x1100;
+    if ( moveTarget.turnTime != 0 ) {
+        dir = moveTarget.dir;
+    } else if ( moveTarget.toX == 0 && moveTarget.toZ == 0 ) {
+        pos->body.flags &= ~( BODYF_SCRIPTED | BODYF_TO_TARGET );
     } else {
-        dir = sectorDirs[Fld_Direction8( pos->body.x - D_8011FB08.unk_C,
-                                        pos->body.z - D_8011FB08.unk_E )];
-        D_8011FB08.unk_0 = 30;
-        D_8011FB08.unk_4 = dir;
+        dir = sectorDirs[Fld_Direction8( pos->body.x - moveTarget.x,
+                                        pos->body.z - moveTarget.z )];
+        moveTarget.turnTime = 30;
+        moveTarget.dir = dir;
     }
     return dir;
 }
@@ -827,9 +827,9 @@ s32 Fld_IsPlayerBusy( void )
     pl = gameState.player;
     busy = 0;
     if ( pl->dash.state == 1 || pl->knock.state != 0
-         || ( gameState.leader->body.flags & 0x80 ) || pl->unk_E0 != 0 || pl->unk_E8 != 0
+         || ( gameState.leader->body.flags & BODYF_FALLING ) || pl->unk_E0 != 0 || pl->unk_E8 != 0
          || pl->unk_7C != 0 || ( pl->lift.state != 0 && pl->lift.state != 3 )
-         || pl->unk_F2 != 0 || pl->unk_F4 == 1 || pl->unk_F4 == 3 ) {
+         || pl->escape != 0 || pl->invisible == 1 || pl->invisible == 3 ) {
         busy = 1;
     }
     return busy;
@@ -899,7 +899,7 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
         return 0;
     }
     alt = 0;
-    if ( ( game->leader->body.flags & 0x100 ) || D_8010DFB8.unk_D4 != 0
+    if ( ( game->leader->body.flags & BODYF_SCRIPTED ) || D_8010DFB8.unk_D4 != 0
          || !( gameState.chars[gameState.party.ids[0]].states & 0x8 ) ) {
         alt = 1;
     }
@@ -939,7 +939,7 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
                     game->player->dir = game->leader->body.dir;
                     game->leader->body.speed = leaderSpeed;
                 }
-                func_8003A998( pl->vehicleKind );
+                Fld_HideVehicle( pl->vehicleKind );
             }
         } else if ( pl->vehicleKind == 1 ) {
             prev = D_800D2D9C[2];
@@ -995,7 +995,7 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
                         game->leader->body.layer = 1;
                         game->leader->body.x = actor->body.x;
                         game->leader->body.z = actor->body.z;
-                        func_8003B528( n - 1, 2 );
+                        Fld_HideActor( n - 1, BODYF_SHOWN );
                         game->leader->body.dir = pl->dir = actor->body.facing;
                         Fld_ClearMomentum();
                         Fld_SetViewSize( WORLDF_FLYING | 1 );
@@ -1031,7 +1031,7 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
                         D_800D2D9C[2] -= 0x40;
                     } else {
                         game->leader->body.layer = 0;
-                        func_8003B418( n - 1, 2 );
+                        Fld_ShowActor( n - 1, BODYF_SHOWN );
                         Fld_PlaceActor( n - 1, game->leader->body.x,
                                        game->leader->body.z, -1,
                                        game->leader->body.layer, 0, -1 );
@@ -1062,13 +1062,13 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
             lift->state = 1;
             // always 10 here; retail still reloads unk_6 after clearing it
             lift->timer = lift->unk_6 ? 55 : 10;
-            Fld_InitAnim( &actor->anim, actor->def->unk_6 / 100 + 400,
-                           actor->def->unk_6 % 100, 0, actor->anim.flags, 0 );
-            if ( actor->flags & 0x20000 ) {
-                Fld_StartActorScript( actor->def->unk_A, 0x1E8, actor );
+            Fld_InitAnim( &actor->anim, actor->def->altAnim / 100 + 400,
+                           actor->def->altAnim % 100, 0, actor->anim.flags, 0 );
+            if ( actor->flags & ACTF_LIFT_SCRIPT ) {
+                Fld_StartActorScript( actor->def->kind, 0x1E8, actor );
             }
         } else {
-            actor->body.flags |= 0x2000;
+            actor->body.flags |= BODYF_PASSES_LEADER;
             lift->state = 4;
             lift->timer = 6;
         }
@@ -1159,7 +1159,7 @@ Grabs the actor the party leader touches (the lift), with sound 0x2B, unless its
 */
 void Fld_GrabActor( gameState_t *game )
 {
-    if ( !( Fld_GetActor( game->leader->touched - 1 )->flags & 0x80000000 ) && D_800D304E == 0 ) {
+    if ( !( Fld_GetActor( game->leader->touched - 1 )->flags & ACTF_LOOSE ) && D_800D304E == 0 ) {
         game->player->lift.actor = game->leader->touched;
         Snd_PlayPanned( 0x2B, D_800D2FD8 );
     }
@@ -1184,7 +1184,7 @@ void Fld_DropLift( gameState_t *game )
         pl->lift.state = 0;
         gameState.leader->touched = 0;
         actor->held = 0;
-        actor->body.flags &= ~0x8;
+        actor->body.flags &= ~BODYF_CARRIED;
     }
 }
 
@@ -1225,7 +1225,7 @@ s32 Fld_StepLift( gameState_t *game, s32 v, s32 *p )
     actor = Fld_GetActor( id - 1 );
     switch ( lift->state ) {
     case 1:
-        actor->body.flags |= 0x8;
+        actor->body.flags |= BODYF_CARRIED;
         lift->actor = -id;
         lift->dx = ABS( game->leader->body.x - actor->body.x );
         lift->dz = ABS( game->leader->body.z - actor->body.z );
@@ -1274,18 +1274,18 @@ s32 Fld_StepLift( gameState_t *game, s32 v, s32 *p )
         }
         break;
     case 6:
-        if ( actor->flags & 0x300000 ) {
+        if ( actor->flags & ( ACTF_BREAK_SCRIPT | ACTF_LAND_SCRIPT ) ) {
             // BUG: x and z are set only below, after the switch
-            hit = func_80039FEC( &actor->body, x - actor->body.x, z - actor->body.z,
+            hit = Fld_FindHitActor( &actor->body, x - actor->body.x, z - actor->body.z,
                                  0 );
             if ( hit != 0 ) {
-                D_8010DFB8.unk_0[14].n = Fld_GetActor( hit - 1 )->def->unk_A;
+                D_8010DFB8.unk_0[14].n = Fld_GetActor( hit - 1 )->def->kind;
             } else {
                 D_8010DFB8.unk_0[14].n = 0;
             }
         }
         Fld_DropLift( game );
-        Fld_BreakActor( &actor->body, actor, actor->def->unk_B );
+        Fld_BreakActor( &actor->body, actor, actor->def->breakKind );
         break;
     }
     if ( lift->state < 2 ) {
@@ -1303,7 +1303,7 @@ s32 Fld_StepLift( gameState_t *game, s32 v, s32 *p )
     if ( Fld_IsLiftThrown() ) {
         dx = x - actor->body.x;
         dz = z - actor->body.z;
-        if ( !( game->leader->body.flags & 0x4 ) ) {
+        if ( !( game->leader->body.flags & BODYF_SOLID ) ) {
             dx = dz = 0;
         } else {
             Fld_BlockStep( &actor->body, &dx, &dz, 1 );
@@ -1311,16 +1311,16 @@ s32 Fld_StepLift( gameState_t *game, s32 v, s32 *p )
         if ( dx != x - actor->body.x || dz != z - actor->body.z ) {
             D_8010DFB8.unk_0[14].n = 0;
             Fld_DropLift( game );
-            Fld_BreakActor( &actor->body, actor, actor->def->unk_B );
+            Fld_BreakActor( &actor->body, actor, actor->def->breakKind );
             done = 1;
         } else {
-            hit = func_80039FEC( &actor->body, dx, dz, 1 );
+            hit = Fld_FindHitActor( &actor->body, dx, dz, 1 );
             if ( hit != 0 ) {
-                if ( actor->flags & 0x300000 ) {
-                    D_8010DFB8.unk_0[14].n = Fld_GetActor( hit - 1 )->def->unk_A;
+                if ( actor->flags & ( ACTF_BREAK_SCRIPT | ACTF_LAND_SCRIPT ) ) {
+                    D_8010DFB8.unk_0[14].n = Fld_GetActor( hit - 1 )->def->kind;
                 }
                 Fld_DropLift( game );
-                Fld_BreakActor( &actor->body, actor, actor->def->unk_B );
+                Fld_BreakActor( &actor->body, actor, actor->def->breakKind );
                 done = 1;
             }
         }
@@ -1411,7 +1411,7 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
     pos = game->leader;
     dash = &pl->dash;
     if ( pl->knock.state != 0 || pl->unk_E0 != 0 || pl->unk_E8 != 0 || pl->lift.actor != 0
-         || pl->unk_F2 != 0 ) {
+         || pl->escape != 0 ) {
         return v;
     }
     if ( ( worldMode & 1 ) || ( pl->act.state != 0 && pl->act.kind == TOOL_SKATES ) ) {
@@ -1519,7 +1519,7 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
                 dash->speed = dashMaxSpeed / 2;
             }
         }
-        if ( !( pos->body.flags & 0x100 ) && pos->body.speed < leaderSpeed ) {
+        if ( !( pos->body.flags & BODYF_SCRIPTED ) && pos->body.speed < leaderSpeed ) {
             if ( dash->state != 0 ) {
                 pos->body.speed += 8;
             } else {
@@ -1527,8 +1527,8 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
             }
         }
     }
-    if ( !( pos->body.flags & 0x100 )
-         && ( ( pl->attr & 0x80000 ) || ( pos->unk_2C & 0x40000000 ) ) ) {
+    if ( !( pos->body.flags & BODYF_SCRIPTED )
+         && ( ( pl->attr & 0x80000 ) || ( pos->touchedFlags & ACTF_PUSHED ) ) ) {
         Fld_StopDash( game );
         if ( pos->body.speed < 0x100 ) {
             pos->body.speed += 8;
@@ -1543,11 +1543,11 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
         if ( pl->act.state == 0 && *p != 0 && dash->speed >= dashMaxSpeed / 2
              && VSYNC_EVERY( 7 ) ) {
             if ( ( ( pl->attr >> 4 ) & 0x3F ) == 1 ) {
-                if ( D_800D2614 != 0 ) {
-                    Snd_PlayPanned( D_800D2614, D_800D2FD8 );
+                if ( footprintStepSound != 0 ) {
+                    Snd_PlayPanned( footprintStepSound, D_800D2FD8 );
                 }
             } else {
-                Snd_PlayPanned( D_800D2604 ? D_800D2604 : 0x16, D_800D2FD8 );
+                Snd_PlayPanned( stepSound ? stepSound : 0x16, D_800D2FD8 );
             }
         }
     }
@@ -1561,7 +1561,7 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
 Fld_HurtParty
 
 Takes amount from the hp of every party member (not below 1) and holds the player for time
-frames (unk_148), with sound D_800D2618 and a red flash
+frames (unk_148), with sound hurtSound and a red flash
 ================
 */
 void Fld_HurtParty( gameState_t *game, s32 amount, s32 time )
@@ -1570,7 +1570,7 @@ void Fld_HurtParty( gameState_t *game, s32 amount, s32 time )
     s32             i;
 
     pl = game->player;
-    Snd_PlayPanned( D_800D2618, D_800D2FD8 );
+    Snd_PlayPanned( hurtSound, D_800D2FD8 );
     pl->unk_148 = time;
     Gfx_SetFade( 0x60, 0, 0, 0, 0, 0, 1, -16 );
     for ( i = 0; i < partySize; i++ ) {
@@ -1653,7 +1653,7 @@ void Fld_EndKnock( gameState_t *game )
         pl->knock.state = 0;
         pl->unk_10 = 1;
         game->leader->body.y = D_800D2D9C[2];
-        D_800D2602 = 0;
+        footprintStepCount = 0;
         game->leader->body.speed = leaderSpeed;
     }
 }
@@ -1936,15 +1936,15 @@ action; 281D4 starts it on ground kinds 2 and 3
 */
 void Fld_StartFall( gameState_t *game )
 {
-    if ( !( game->leader->body.flags & 0x80 ) ) {
+    if ( !( game->leader->body.flags & BODYF_FALLING ) ) {
         Snd_Play( 7 );
-        game->leader->body.flags |= 0x80;
-        game->player->unk_F2 = 0;
+        game->leader->body.flags |= BODYF_FALLING;
+        game->player->escape = 0;
         game->player->anim.flags &= ~0x4;
         if ( game->player->act.state != 0 ) {
             game->player->act.state = 0;
             Fld_ResetTools();
-            game->leader->body.flags |= 0x4;
+            game->leader->body.flags |= BODYF_SOLID;
         }
     }
 }
@@ -1963,8 +1963,8 @@ void Fld_EndFall( gameState_t *game )
 
     pos = game->leader;
     rec = game->leaderMove;
-    if ( pos->body.flags & 0x80 ) {
-        pos->body.flags &= ~0x80;
+    if ( pos->body.flags & BODYF_FALLING ) {
+        pos->body.flags &= ~BODYF_FALLING;
         rec->unk_18 = 0;
         rec->fallScaleX = 0x1000;
         rec->fallScaleY = 0x1000;
@@ -1985,7 +1985,7 @@ s32 Fld_StepFall( gameState_t *game, s32 v, s32 *p )
     fldLeaderMove_t *rec;
 
     rec = game->leaderMove;
-    if ( !( game->leader->body.flags & 0x80 ) ) {
+    if ( !( game->leader->body.flags & BODYF_FALLING ) ) {
         return v;
     }
     rec->fallScaleX -= 0x30;
@@ -2181,9 +2181,9 @@ void Fld_SetPartyScale( gameState_t *game, s16 mode, s16 x, s16 y, s16 speedX, s
 
     scale = &game->leaderMove->scale;
     if ( mode == -1 ) {
-        game->leader->body.flags |= 0x40;
+        game->leader->body.flags |= BODYF_SCALED;
     } else {
-        game->leader->body.flags &= ~0x40;
+        game->leader->body.flags &= ~BODYF_SCALED;
     }
     if ( x != -1 ) {
         scale->x = x;
@@ -2208,7 +2208,7 @@ s32 Fld_StepPartyScale( gameState_t *game, s32 v, s32 *p )
     fldLeaderMove_t *rec;
 
     rec = game->leaderMove;
-    if ( game->leader->body.flags & 0x40 ) {
+    if ( game->leader->body.flags & BODYF_SCALED ) {
         rec->scale.x += rec->scale.speedX * D_800D300C;
         rec->scale.y += rec->scale.speedY * D_800D300C;
         if ( rec->scale.x < 0 ) {
@@ -2234,14 +2234,14 @@ back to 0x80
 void Fld_ClearTint( fldBody_t *body, fldAnim_t *anim, s32 flag )
 {
     if ( flag ) {
-        body->flags &= ~0x30;
+        body->flags &= ~( BODYF_FADE_OUT_BLEND | BODYF_FADE_IN_BLEND );
         anim->flags &= ~0x10;
-        if ( !( body->flags & 0x800 ) ) {
+        if ( !( body->flags & BODYF_TINTED ) ) {
             anim->flags &= ~0x8;
         }
     } else {
-        body->flags &= ~0x600;
-        if ( !( body->flags & 0x800 ) ) {
+        body->flags &= ~( BODYF_FADE_IN | BODYF_FADE_OUT );
+        if ( !( body->flags & BODYF_TINTED ) ) {
             anim->flags &= ~0x8;
         }
     }
@@ -2263,24 +2263,24 @@ void Fld_SetTint( fldBody_t *body, fldAnim_t *anim, s32 mode, s32 flag, u8 r, u8
     switch ( mode ) {
     case 0:
         if ( flag ) {
-            body->flags = ( body->flags & ~0x20 ) | 0x10;
+            body->flags = ( body->flags & ~BODYF_FADE_IN_BLEND ) | BODYF_FADE_OUT_BLEND;
         } else {
-            body->flags = ( body->flags & ~0x200 ) | 0x400;
+            body->flags = ( body->flags & ~BODYF_FADE_IN ) | BODYF_FADE_OUT;
         }
         break;
     case 1:
         if ( flag ) {
-            body->flags = ( body->flags | 0x20 ) & ~0x10;
+            body->flags = ( body->flags | BODYF_FADE_IN_BLEND ) & ~BODYF_FADE_OUT_BLEND;
         } else {
-            body->flags = ( body->flags | 0x200 ) & ~0x400;
+            body->flags = ( body->flags | BODYF_FADE_IN ) & ~BODYF_FADE_OUT;
         }
         break;
     case -1:
         if ( flag ) {
-            body->flags |= 0x800;
+            body->flags |= BODYF_TINTED;
             anim->flags |= 0x18;
         } else {
-            body->flags |= 0x800;
+            body->flags |= BODYF_TINTED;
             anim->flags |= 0x8;
         }
         anim->r = r;
@@ -2306,14 +2306,14 @@ s32 Fld_IsTintDone( fldBody_t *body, fldAnim_t *anim )
     s32 done;
 
     done = 0;
-    if ( !( body->flags & 0x1 ) ) {
+    if ( !( body->flags & BODYF_IN_VIEW ) ) {
         return 1;
     }
-    if ( body->flags & 0x410 ) {
+    if ( body->flags & ( BODYF_FADE_OUT_BLEND | BODYF_FADE_OUT ) ) {
         if ( anim->r == 0 && anim->g == 0 && anim->b == 0 ) {
             done = 1;
         }
-    } else if ( body->flags & 0x220 ) {
+    } else if ( body->flags & ( BODYF_FADE_IN_BLEND | BODYF_FADE_IN ) ) {
         if ( anim->r == 0x80 && anim->g == 0x80 && anim->b == 0x80 ) {
             done = 1;
         }
@@ -2333,8 +2333,8 @@ field)
 */
 void Fld_StepTint( fldBody_t *body, fldAnim_t *anim )
 {
-    if ( body->flags & 0x410 ) {
-        if ( body->flags & 0x10 ) {
+    if ( body->flags & ( BODYF_FADE_OUT_BLEND | BODYF_FADE_OUT ) ) {
+        if ( body->flags & BODYF_FADE_OUT_BLEND ) {
             anim->flags |= 0x18;
         } else {
             anim->flags |= 0x8;
@@ -2350,8 +2350,8 @@ void Fld_StepTint( fldBody_t *body, fldAnim_t *anim )
                 anim->b -= 4;
             }
         }
-    } else if ( body->flags & 0x220 ) {
-        if ( body->flags & 0x20 ) {
+    } else if ( body->flags & ( BODYF_FADE_IN_BLEND | BODYF_FADE_IN ) ) {
+        if ( body->flags & BODYF_FADE_IN_BLEND ) {
             anim->flags |= 0x18;
         } else {
             anim->flags |= 0x8;
@@ -2369,7 +2369,7 @@ void Fld_StepTint( fldBody_t *body, fldAnim_t *anim )
         }
     } else {
         anim->flags &= ~0x10;
-        if ( !( body->flags & 0x800 ) ) {
+        if ( !( body->flags & BODYF_TINTED ) ) {
             anim->flags &= ~0x8;
         }
     }
@@ -2437,7 +2437,7 @@ s32 Fld_StepDamageFloor( gameState_t *game, s32 v, s32 *p )
             return v;
         }
         n = ( pl->attr >> 16 ) & 3;
-        if ( n == 0 || pl->knock.state != 0 || ( game->leader->body.flags & 0x80 ) ) {
+        if ( n == 0 || pl->knock.state != 0 || ( game->leader->body.flags & BODYF_FALLING ) ) {
             return v;
         }
         if ( pl->act.state == 0
@@ -2454,7 +2454,7 @@ s32 Fld_StepDamageFloor( gameState_t *game, s32 v, s32 *p )
 Fld_StepPushFloor
 
 One step of Fld_RunPlayer's chain: the direction in the ground's attribute bits 13-15 (1..4)
-pushes the leader by 4 a frame (pushX, pushZ) and starts the sound D_800D260C; with no
+pushes the leader by 4 a frame (pushX, pushZ) and starts the sound pushFloorSound; with no
 direction it stops the sound
 ================
 */
@@ -2492,14 +2492,14 @@ s32 Fld_StepPushFloor( gameState_t *game, s32 v, s32 *p )
         if ( VSYNC_EVERY( 3 ) ) {
             pl->unk_10 = 1;
         }
-        if ( D_800D2610 == 0 && D_800D260C != 0 ) {
-            Snd_Play( D_800D260C );
-            D_800D2610 = 1;
+        if ( pushFloorPlaying == 0 && pushFloorSound != 0 ) {
+            Snd_Play( pushFloorSound );
+            pushFloorPlaying = 1;
         }
     } else if ( dir == 0 ) {
-        if ( D_800D2610 != 0 && D_800D260C != 0 ) {
-            Snd_Play( D_800D260C | 0x20000 );
-            D_800D2610 = 0;
+        if ( pushFloorPlaying != 0 && pushFloorSound != 0 ) {
+            Snd_Play( pushFloorSound | 0x20000 );
+            pushFloorPlaying = 0;
         }
     }
     return v;
@@ -2535,7 +2535,7 @@ void Fld_StopPlayerActs( gameState_t *game )
 ================
 Fld_StartEscape
 
-Starts the spell Escape ("Warp to dungeon entrance", Spell_Escape): the player's unk_F2 runs
+Starts the spell Escape ("Warp to dungeon entrance", Spell_Escape): the player's escape runs
 Fld_StepEscape, the leader's sprite cut into rows (flag 0x4)
 ================
 */
@@ -2544,11 +2544,11 @@ void Fld_StartEscape( gameState_t *game )
     fldPlayer_t *pl;
 
     pl = game->player;
-    if ( pl->vehicle == 0 && pl->unk_F2 == 0 ) {
-        pl->unk_F4 = 0;
-        pl->unk_F0 = 0;
+    if ( pl->vehicle == 0 && pl->escape == 0 ) {
+        pl->invisible = 0;
+        pl->spellTime = 0;
         Fld_SetFootprints( 0 );
-        pl->unk_F2 = 1;
+        pl->escape = 1;
         pl->anim.wave = 1;
         pl->anim.unk_22 = 0;
         pl->anim.unk_24 = 2;
@@ -2561,7 +2561,7 @@ void Fld_StartEscape( gameState_t *game )
 ================
 Fld_StepEscape
 
-One step of Fld_RunPlayer's chain: Escape (unk_F2) in five states. 1 counts the anim's unk_22
+One step of Fld_RunPlayer's chain: Escape (escape) in five states. 1 counts the anim's unk_22
 up to 48 while leaderShadow fades down, then fades the screen out (state 2); 3 puts the party at
 the entrance (with worldMode set, Teleport: the place teleportPlaces[teleportPlace] and the
 vehicles' places there, else gameState.unk_464..) once the fade is done; 5 counts unk_22 back down
@@ -2576,14 +2576,14 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
     s32             z;
 
     pl = game->player;
-    if ( pl->unk_F2 == 0 ) {
+    if ( pl->escape == 0 ) {
         return v;
     }
-    switch ( pl->unk_F2 ) {
+    switch ( pl->escape ) {
     case 1:
         pl->anim.unk_22++;
         if ( pl->anim.unk_22 >= 48 ) {
-            pl->unk_F2 = 2;
+            pl->escape = 2;
             Gfx_StartFade( 0 );
         }
         if ( leaderShadow.r >= 5 ) {
@@ -2605,7 +2605,7 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
             if ( worldMode == 0 ) {
                 Fld_StartCommonScript( 2 );
             }
-            pl->unk_F2 = 3;
+            pl->escape = 3;
         }
         break;
     case 3:
@@ -2647,12 +2647,12 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
         if ( worldMode == 0 ) {
             Fld_StartCommonScript( 9 );
         }
-        pl->unk_F2 = 4;
+        pl->escape = 4;
         Gfx_StartFade( 1 );
         break;
     case 4:
         if ( Gfx_IsFading() == 0 ) {
-            pl->unk_F2 = 5;
+            pl->escape = 5;
         }
         if ( VSYNC_EVERY( 0 ) ) {
             pl->unk_10 = 32;
@@ -2661,7 +2661,7 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
     case 5:
         pl->anim.unk_22--;
         if ( pl->anim.unk_22 <= 0 ) {
-            pl->unk_F2 = 0;
+            pl->escape = 0;
             pl->dir = 12;
             pl->anim.flags &= ~0x4;
         }
@@ -2687,8 +2687,8 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
 Fld_StartInvisible
 
 Starts the spell Invisible ("Decrease encounter rate", Spell_Invisible) for 1800 frames
-(unk_F4, unk_F0; 546B4 counts the steps to an encounter a quarter as fast), the leader's sprite
-cut into waving rows
+(the player's invisible and spellTime; 546B4 counts the steps to an encounter a quarter as fast),
+the leader's sprite cut into waving rows
 ================
 */
 void Fld_StartInvisible( gameState_t *game )
@@ -2697,13 +2697,13 @@ void Fld_StartInvisible( gameState_t *game )
     s32             i;
 
     pl = game->player;
-    if ( pl->vehicle == 0 && pl->unk_F4 == 0 ) {
+    if ( pl->vehicle == 0 && pl->invisible == 0 ) {
         for ( i = 0; i < 24; i++ ) {
             stripSpeeds[i] = 0;
             stripOffsets[i] = 0;
         }
-        pl->unk_F4 = 1;
-        pl->unk_F0 = 1800;
+        pl->invisible = 1;
+        pl->spellTime = 1800;
         pl->anim.wave = 1;
         pl->anim.unk_22 = 0;
         pl->anim.unk_24 = 6;
@@ -2715,26 +2715,26 @@ void Fld_StartInvisible( gameState_t *game )
 ================
 Fld_StepInvisible
 
-One step of Fld_RunPlayer's chain: while Invisible (unk_F4) runs and the player is free, 1
-counts the anim's unk_22 up to 48 while the colour of leaderShadow fades down, 2 waits unk_F0
+One step of Fld_RunPlayer's chain: while Invisible runs and the player is free, 1
+counts the anim's unk_22 up to 48 while the colour of leaderShadow fades down, 2 waits spellTime
 frames, 3 counts unk_22 back down and fades the colour up to 0x80, then ends
 ================
 */
 s32 Fld_StepInvisible( gameState_t *game, s32 v, s32 *p )
 {
-    if ( game->player->unk_F4 == 0 ) {
+    if ( game->player->invisible == 0 ) {
         return v;
     }
-    if ( game->player->unk_F8 != 0 || game->player->unk_F2 != 0
-         || ( game->leader->body.flags & 0x80 ) ) {
+    if ( game->player->strips != 0 || game->player->escape != 0
+         || ( game->leader->body.flags & BODYF_FALLING ) ) {
         return v;
     }
     Fld_SetFootprints( 0x80 );
     game->player->anim.flags |= 0x4;
-    switch ( game->player->unk_F4 ) {
+    switch ( game->player->invisible ) {
     case 1:
         if ( ++game->player->anim.unk_22 >= 48 ) {
-            game->player->unk_F4 = 2;
+            game->player->invisible = 2;
         }
         if ( leaderShadow.r >= 5 ) {
             leaderShadow.r -= 2;
@@ -2747,13 +2747,13 @@ s32 Fld_StepInvisible( gameState_t *game, s32 v, s32 *p )
         }
         break;
     case 2:
-        if ( !( D_800D2C50 & 0x2 ) && --game->player->unk_F0 <= 0 ) {
-            game->player->unk_F4 = 3;
+        if ( !( D_800D2C50 & 0x2 ) && --game->player->spellTime <= 0 ) {
+            game->player->invisible = 3;
         }
         break;
     case 3:
         if ( --game->player->anim.unk_22 <= 0 ) {
-            game->player->unk_F4 = 0;
+            game->player->invisible = 0;
             game->player->anim.flags &= ~0x4;
             Fld_SetFootprints( 0 );
         }
@@ -2775,7 +2775,7 @@ s32 Fld_StepInvisible( gameState_t *game, s32 v, s32 *p )
 ================
 Fld_StartCurse
 
-Starts a curse (unk_F6): n > 0 the spell Curse ("Increase encounter rate", Spell_Curse; 546B4
+Starts a curse: n > 0 the spell Curse ("Increase encounter rate", Spell_Curse; 546B4
 counts the steps to an encounter 8 times as fast), n < 0 while a party member has character flag
 2 (Fld_RunPlayer); 2D704's Fld_EffectOrbit draws its circle
 ================
@@ -2783,17 +2783,17 @@ counts the steps to an encounter 8 times as fast), n < 0 while a party member ha
 void Fld_StartCurse( gameState_t *game, s32 n )
 {
     if ( n > 0 ) {
-        if ( game->player->unk_F6 == 0 ) {
-            game->player->unk_F6 = n;
-        } else if ( game->player->unk_F6 > 0 ) {
-            game->player->unk_F6 = 2;
-            game->player->unk_F0 = 1800;
+        if ( game->player->curse == 0 ) {
+            game->player->curse = n;
+        } else if ( game->player->curse > 0 ) {
+            game->player->curse = 2;
+            game->player->spellTime = 1800;
         }
     } else {
-        if ( game->player->unk_F6 == 0 ) {
-            game->player->unk_F6 = n;
-        } else if ( game->player->unk_F6 > 0 ) {
-            game->player->unk_F6 = -2;
+        if ( game->player->curse == 0 ) {
+            game->player->curse = n;
+        } else if ( game->player->curse > 0 ) {
+            game->player->curse = -2;
         }
     }
 }
@@ -2802,15 +2802,15 @@ void Fld_StartCurse( gameState_t *game, s32 n )
 ================
 Fld_EndCurse
 
-Ends a curse that came from a party member (unk_F6 < 0): Fld_RunPlayer, once no member has
+Ends a curse that came from a party member (curse < 0): Fld_RunPlayer, once no member has
 character flag 2
 ================
 */
 void Fld_EndCurse( gameState_t *game )
 {
-    if ( game->player->unk_F6 < 0 ) {
-        game->player->unk_F6 = 2;
-        game->player->unk_F0 = 0;
+    if ( game->player->curse < 0 ) {
+        game->player->curse = 2;
+        game->player->spellTime = 0;
     }
 }
 
@@ -2818,7 +2818,7 @@ void Fld_EndCurse( gameState_t *game )
 ================
 Fld_StepCurse
 
-One step of Fld_RunPlayer's chain: a pending unk_F6 of 1 or -1 (Fld_StartCurse) becomes 2 or
+One step of Fld_RunPlayer's chain: a pending curse of 1 or -1 (Fld_StartCurse) becomes 2 or
 -2, for 1800 frames, and sets unk_10 to 0x40
 ================
 */
@@ -2828,7 +2828,7 @@ s32 Fld_StepCurse( gameState_t *game, s32 v, s32 *p )
     s32             n;
 
     pl = game->player;
-    n = pl->unk_F6;
+    n = pl->curse;
     if ( n == 0 ) {
         return v;
     }
@@ -2841,8 +2841,8 @@ s32 Fld_StepCurse( gameState_t *game, s32 v, s32 *p )
         break;
     case -1:
     case 1:
-        pl->unk_F6 = n * 2;
-        game->player->unk_F0 = 1800;
+        pl->curse = n * 2;
+        game->player->spellTime = 1800;
         game->player->unk_10 = 0x40;
         break;
     }
@@ -2853,7 +2853,7 @@ s32 Fld_StepCurse( gameState_t *game, s32 v, s32 *p )
 ================
 Fld_StartStrips
 
-Starts the strips of the leader's sprite (unk_F8 = n + 1; the script's Fld_ScrAnimate, action
+Starts the strips of the leader's sprite (strips = n + 1; the script's Fld_ScrAnimate, action
 7): 3-pixel columns (anim.wave -3) that rise one by one (stripSpeeds, stripOffsets)
 ================
 */
@@ -2863,12 +2863,12 @@ void Fld_StartStrips( gameState_t *game, s32 n )
     s32             i;
 
     pl = game->player;
-    if ( pl->vehicle == 0 && pl->unk_F8 == 0 ) {
+    if ( pl->vehicle == 0 && pl->strips == 0 ) {
         for ( i = 0; i < 24; i++ ) {
             stripSpeeds[i] = 0;
             stripOffsets[i] = 0;
         }
-        pl->unk_F8 = n + 1;
+        pl->strips = n + 1;
         pl->anim.wave = -3;
         pl->anim.unk_22 = 0;
         pl->anim.unk_24 = 6;
@@ -2882,8 +2882,8 @@ Fld_StepStrips
 
 One step of Fld_RunPlayer's chain: the strips of the leader's sprite (Fld_StartStrips). State 1
 sets one strip moving at random every 16 frames and moves the moving ones up until all 24 move,
-then state 2 holds them for unk_F0 frames, state 3 brings them back and ends; the colour of
-leaderShadow drops meanwhile and comes back. unk_F8 above 100 runs the states to the end in one
+then state 2 holds them for spellTime frames, state 3 brings them back and ends; the colour of
+leaderShadow drops meanwhile and comes back. strips above 100 runs the states to the end in one
 frame
 ================
 */
@@ -2895,10 +2895,10 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
                             // 6 words)
     s32             i;
 
-    if ( pl->unk_F8 == 0 ) {
+    if ( pl->strips == 0 ) {
         return v;
     }
-    switch ( pl->unk_F8 & 3 ) {
+    switch ( pl->strips & 3 ) {
     case 1:
         for ( ;; ) {
             if ( ( ++pl->anim.unk_22 >> 4 ) & 1 ) {
@@ -2918,9 +2918,9 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
                 }
             }
             if ( n >= 24 ) {
-                savedInvisibleTime = pl->unk_F0;
-                pl->unk_F0 = 120;
-                pl->unk_F8++;
+                savedInvisibleTime = pl->spellTime;
+                pl->spellTime = 120;
+                pl->strips++;
             }
             if ( leaderShadow.r >= 5 ) {
                 leaderShadow.r -= 2;
@@ -2931,7 +2931,7 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
             if ( leaderShadow.b >= 5 ) {
                 leaderShadow.b -= 2;
             }
-            if ( pl->unk_F8 > 100 ) {
+            if ( pl->strips > 100 ) {
                 if ( n < 24 ) {
                     continue;
                 }
@@ -2940,21 +2940,21 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
             }
             break;
         }
-        if ( pl->unk_F8 < 100 ) {
+        if ( pl->strips < 100 ) {
             break;
         }
         // fall through
     case 2:
         for ( ;; ) {
-            if ( --pl->unk_F0 <= 0 ) {
-                pl->unk_F8++;
+            if ( --pl->spellTime <= 0 ) {
+                pl->strips++;
             } else {
                 for ( i = 0; i < 24; i++ ) {
                     stripOffsets[i] -= stripSpeeds[i]++ / 8;
                 }
             }
-            if ( pl->unk_F8 > 100 ) {
-                if ( --pl->unk_F0 <= 0 ) {
+            if ( pl->strips > 100 ) {
+                if ( --pl->spellTime <= 0 ) {
                     break;
                 }
                 continue;
@@ -2977,11 +2977,11 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
             }
         }
         if ( n >= 24 ) {
-            pl->unk_F8 = 0;
+            pl->strips = 0;
             pl->anim.flags &= ~0x204;
-            if ( pl->unk_F4 != 0 ) {
-                pl->unk_F0 = savedInvisibleTime;
-                pl->unk_F4 = 1;
+            if ( pl->invisible != 0 ) {
+                pl->spellTime = savedInvisibleTime;
+                pl->invisible = 1;
                 pl->anim.wave = 1;
                 pl->anim.unk_22 = 0;
                 pl->anim.unk_24 = 6;
@@ -3042,7 +3042,8 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
     rec = game->leader;
     pl = game->player;
     if ( Fld_IsDebugWalk() == 0 ) {
-        if ( D_800D2D9C[2] >= D_800C75E8[1][2] && ( rec->body.flags & 0x4 ) && pl->unk_E0 == 0 ) {
+        if ( D_800D2D9C[2] >= D_800C75E8[1][2] && ( rec->body.flags & BODYF_SOLID )
+             && pl->unk_E0 == 0 ) {
             moved = Fld_BlockStep( &rec->body, dx, dz, 0 );
             if ( moved ) {
                 momentum[pl->dir] = 0;
@@ -3075,7 +3076,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
              && Fld_IsDashFull( game ) ) {
             Fld_KnockBack( game, x, z, 1 );
         }
-        if ( ( rec->body.flags & 0x4 ) && pl->unk_E0 == 0 ) {
+        if ( ( rec->body.flags & BODYF_SOLID ) && pl->unk_E0 == 0 ) {
             if ( moved ) {
                 ground = Fld_ReadTileAhead( game, 0xC00, 0 );
             }
@@ -3121,7 +3122,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
                 vehicleBoarded = 0;
                 n = ABS( pl->vehicle ) - 1;
                 actor = Fld_GetActor( n );
-                func_8003B418( n, 2 );
+                Fld_ShowActor( n, BODYF_SHOWN );
                 Fld_PlaceActor( n, game->leader->body.x, game->leader->body.z, -1,
                                game->leader->body.layer, 0, -1 );
                 actor->body.dir = actor->body.facing = pl->dir;
@@ -3133,7 +3134,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
                 Fld_StartCommonScript( ABS( pl->dir ) % 24 / 6 + 3 );
             }
         }
-        if ( !( rec->body.flags & 0x100 ) ) {
+        if ( !( rec->body.flags & BODYF_SCRIPTED ) ) {
             if ( Fld_MoveAgainstActors( &rec->body, 0, dx, dz ) && Fld_IsDashFull( game ) ) {
                 Fld_KnockBack( game, x, z, 1 );
             }
@@ -3145,9 +3146,9 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
                     }
                 } else if ( rec->touched != 0 ) {
                     actor = Fld_GetActor( rec->touched - 1 );
-                    if ( actor->flags & 0x400000 ) {
+                    if ( actor->flags & ACTF_DASH_SCRIPT ) {
                         actor->held = 1;
-                        Fld_StartActorScript( actor->def->unk_A, 0x1EA, actor );
+                        Fld_StartActorScript( actor->def->kind, 0x1EA, actor );
                     }
                 }
             }
@@ -3206,7 +3207,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
                 vehicleBoarded = 0;
                 n = ABS( pl->vehicle ) - 1;
                 actor = Fld_GetActor( n );
-                func_8003B418( n, 2 );
+                Fld_ShowActor( n, BODYF_SHOWN );
                 Fld_PlaceActor( n, game->leader->body.x, game->leader->body.z, -1,
                                game->leader->body.layer, 0, -1 );
                 actor->body.dir = actor->body.facing = pl->dir;
@@ -3216,14 +3217,16 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
                 game->vehicles[pl->vehicleKind].z = actor->body.z;
                 game->vehicles[pl->vehicleKind].dir = actor->body.facing;
                 Fld_StartCommonScript( ABS( game->player->dir ) % 24 / 6 + 3 );
-                D_800D2604 = 0;
+                stepSound = 0;
             }
         }
     }
-    if ( rec->touched != 0 && ( rec->unk_2C & 3 ) != 1 && pl->knock.state != 0 ) {
+    if ( rec->touched != 0
+         && ( rec->touchedFlags & ( ACTF_PASSABLE | ACTF_PUSHABLE ) ) != ACTF_PASSABLE
+         && pl->knock.state != 0 ) {
         Fld_GetActor( rec->touched - 1 )->held = 0;
         rec->touched = 0;
-        rec->unk_2A = 0;
+        rec->lastTouched = 0;
     }
     nx = rec->body.x + *dx;
     nz = rec->body.z + *dz;
@@ -3417,7 +3420,7 @@ Moves the party leader for the frame: by the momentum counters on attribute 0x40
 (or the debug walk), else by its speed in its direction (plus the dash) and the screen push
 pushX/pushZ; down a slope (Fld_FindSlope) it slides, and walking into a wall it
 side-steps round a corner. Then the step goes to Fld_StepLeader and Fld_ScrollView, and with flag
-0x1000 the leader stops on the D_8011FB08 place
+0x1000 the leader stops on the moveTarget place
 ================
 */
 s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
@@ -3465,7 +3468,7 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
             tx = x / 4096;
             tz = -z / 4096;
             if ( !Fld_IsDebugWalk() ) {
-                if ( D_800D2D9C[2] == 0 && ( pos->body.flags & 0x4 ) && pl->unk_E0 == 0
+                if ( D_800D2D9C[2] == 0 && ( pos->body.flags & BODYF_SOLID ) && pl->unk_E0 == 0
                      && ( slope = Fld_FindSlope( &pos->body, &tx, &tz ) ) >= 0 ) {
                     if ( slope == 99 ) {
                         if ( Fld_IsDashFull( game ) ) {
@@ -3508,7 +3511,8 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
                         hit[2] = Fld_GetQuarterAttr( &pos->body, tx, tz + 7 );
                     }
                     hit[3] = hit[0] | hit[1] | hit[2];
-                    if ( hit[3] == 7 && !( D_800D2C50 & 0x2 ) && ( pos->body.flags & 0x4 ) ) {
+                    if ( hit[3] == 7 && !( D_800D2C50 & 0x2 )
+                         && ( pos->body.flags & BODYF_SOLID ) ) {
                         side = -1;
                         if ( pl->dir == 0 || pl->dir == 12 ) {
                             if ( Fld_GetQuarterAttr( &pos->body, tx - 8, tz ) == 0 ) {
@@ -3550,12 +3554,12 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
         pos->body.fracX %= 4096;
         pos->body.fracZ %= 4096;
     }
-    if ( pos->body.flags & 0x1000 ) {
-        if ( D_8011FB08.unk_8 != 0 ) {
-            dx = pos->body.x - D_8011FB08.unk_8;
+    if ( pos->body.flags & BODYF_TO_TARGET ) {
+        if ( moveTarget.toX != 0 ) {
+            dx = pos->body.x - moveTarget.toX;
         }
-        if ( D_8011FB08.unk_A != 0 ) {
-            dz = pos->body.z - D_8011FB08.unk_A;
+        if ( moveTarget.toZ != 0 ) {
+            dz = pos->body.z - moveTarget.toZ;
         }
     }
     if ( pl->act.kind == TOOL_GRAPPLE && D_800D2F18 == 2 && !( D_800D2C50 & 0x60000006 ) ) {
@@ -3566,22 +3570,22 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
     Fld_StepEncounters();
     Fld_CountSteps();
     Fld_ScrollView( game, &pl->stepX, &pl->stepZ );
-    if ( pos->body.flags & 0x1000 ) {
-        if ( D_8011FB08.unk_8 != 0 ) {
-            if ( dx * ( pos->body.x - D_8011FB08.unk_8 ) <= 0 ) {
-                pos->body.x = D_8011FB08.unk_8;
-                D_8011FB08.unk_8 = 0;
+    if ( pos->body.flags & BODYF_TO_TARGET ) {
+        if ( moveTarget.toX != 0 ) {
+            if ( dx * ( pos->body.x - moveTarget.toX ) <= 0 ) {
+                pos->body.x = moveTarget.toX;
+                moveTarget.toX = 0;
             }
         } else {
-            pos->body.x = D_8011FB08.unk_C;
+            pos->body.x = moveTarget.x;
         }
-        if ( D_8011FB08.unk_A != 0 ) {
-            if ( dz * ( pos->body.z - D_8011FB08.unk_A ) <= 0 ) {
-                pos->body.z = D_8011FB08.unk_A;
-                D_8011FB08.unk_A = 0;
+        if ( moveTarget.toZ != 0 ) {
+            if ( dz * ( pos->body.z - moveTarget.toZ ) <= 0 ) {
+                pos->body.z = moveTarget.toZ;
+                moveTarget.toZ = 0;
             }
         } else {
-            pos->body.z = D_8011FB08.unk_E;
+            pos->body.z = moveTarget.z;
         }
     }
     return v;
@@ -3682,8 +3686,8 @@ s32 Fld_RunPlayer( s32 v )
                 Fld_EndCurse( &gameState );
             }
         }
-        if ( body->flags & 0x100 ) {
-            if ( body->flags & 0x1000 ) {
+        if ( body->flags & BODYF_SCRIPTED ) {
+            if ( body->flags & BODYF_TO_TARGET ) {
                 v = Fld_FaceTarget( game, v );
             } else {
                 v = Fld_StepLeaderScript( game, v );
@@ -3700,10 +3704,11 @@ s32 Fld_RunPlayer( s32 v )
         } else {
             pl->anim.flags &= ~0x800;
         }
-        if ( D_800D2C50 == 0 || ( body->flags & 0x100 ) ) {
+        if ( D_800D2C50 == 0 || ( body->flags & BODYF_SCRIPTED ) ) {
             v = Fld_StepInput( game, v, &walk );
-            if ( ( body->flags & 0x1100 ) == 0x100 && *move->step == 0xFF ) {
-                body->flags &= ~0x100;
+            if ( ( body->flags & ( BODYF_SCRIPTED | BODYF_TO_TARGET ) ) == BODYF_SCRIPTED
+                 && *move->step == 0xFF ) {
+                body->flags &= ~BODYF_SCRIPTED;
                 if ( worldMode ) {
                     body->speed = pl->vehicle ? leaderSpeed * 2 : leaderSpeed;
                 }
@@ -3750,7 +3755,7 @@ s32 Fld_RunPlayer( s32 v )
         v = Fld_MoveLeader( game, v, walk );
         v = Fld_StepLift( game, v, &walk );
         func_80044F88( body );
-        windowsOn = fldMap.header->unk_9 && walk == 0 && pl->dash.state == 0
+        windowsOn = fldMap.header->windows && walk == 0 && pl->dash.state == 0
                      && pl->act.state == 0 && screenFade.mode == 0
                      && !( D_800D2C50 & 0x40000006 );
         if ( ( D_800D2C50 & 0x2 ) && D_800D2DC0 ) {
@@ -3773,8 +3778,8 @@ s32 Fld_RunPlayer( s32 v )
             windowsDelay = 30;
         }
         if ( !( D_800D2C50 & 0x60000004 ) ) {
-            if ( ( gameState.leader->body.flags & 0x1 ) && pl->knock.state == 0
-                 && !( gameState.leader->body.flags & 0x80 ) && Fld_GetFootprints()
+            if ( ( gameState.leader->body.flags & BODYF_IN_VIEW ) && pl->knock.state == 0
+                 && !( gameState.leader->body.flags & BODYF_FALLING ) && Fld_GetFootprints()
                  && VSYNC_EVERY( 7 ) ) {
                 Fld_SpawnEffect( FLDFX_FOOTPRINT, 0x25A, ( ( D_801322B8.unk_0 & 0xF ) >> 3 ) + 7,
                                  body->x, body->z, body->y, body->dir, body->layer, -1 );
@@ -3925,7 +3930,7 @@ s32 Fld_RunPlayer( s32 v )
     if ( D_800D2EE8 ) {
         leaderShadow.pos.vy += 5;
     }
-    body->flags &= ~0x30000;
+    body->flags &= ~( BODYF_IN_WINDOW0 | BODYF_IN_WINDOW1 );
     pl->anim.flags &= 0x3FFF;
     leaderShadow.flags &= 0x3FFF;
     if ( windowsOn ) {
@@ -3934,7 +3939,7 @@ s32 Fld_RunPlayer( s32 v )
             wz = body->z - fldWindows[0].tileZ * 16 - 8 + fldWindows[0].y - viewH / 2;
             if ( cullWin0Left < wx && wx < cullWin0Right
                  && cullWin0Top < wz && wz < cullWin0Bottom ) {
-                body->flags |= 0x10000;
+                body->flags |= BODYF_IN_WINDOW0;
                 pl->anim.flags |= 0x4000;
                 leaderShadow.flags |= 0x4000;
             }
@@ -3944,7 +3949,7 @@ s32 Fld_RunPlayer( s32 v )
             wz = body->z - fldWindows[1].tileZ * 16 - 8 + fldWindows[1].y - viewH / 2;
             if ( cullWin1Left < wx && wx < cullWin1Right
                  && cullWin1Top < wz && wz < cullWin1Bottom ) {
-                body->flags |= 0x20000;
+                body->flags |= BODYF_IN_WINDOW1;
                 pl->anim.flags |= 0x8000;
                 leaderShadow.flags |= 0x8000;
             }
@@ -3978,9 +3983,9 @@ s32 Fld_PlayerFrame( s32 v )
 {
     s32 ret;
 
-    D_800D2F04 = SetSp( 0x1F8003C0 );
+    savedSp = SetSp( 0x1F8003C0 );
     ret = Fld_RunPlayer( v );
-    SetSp( D_800D2F04 );
+    SetSp( savedSp );
     return ret;
 }
 
@@ -4011,7 +4016,7 @@ void Fld_RunFrame( u_long **ot, s32 buf )
     Fld_RunEffects();
     pl = game->player;
     Gfx_SetView( &fldView );
-    if ( !( game->leader->body.flags & 1 ) ) {
+    if ( !( game->leader->body.flags & BODYF_IN_VIEW ) ) {
         return;
     }
     if ( D_800D2C50 & 0x20000004 ) {
@@ -4027,14 +4032,14 @@ void Fld_RunFrame( u_long **ot, s32 buf )
             draw = 0;
         }
     }
-    if ( game->leader->body.flags & 0x10000 ) {
+    if ( game->leader->body.flags & BODYF_IN_WINDOW0 ) {
         fldWindows[0].unk_C = fldWindows[0].x
                               + ( game->leader->body.x - fldWindows[0].tileX * 16 )
                               - viewW / 2;
         fldWindows[0].unk_E = game->leader->body.z - fldWindows[0].tileZ * 16 - 8
                               + fldWindows[0].y - viewH / 2;
     }
-    if ( game->leader->body.flags & 0x20000 ) {
+    if ( game->leader->body.flags & BODYF_IN_WINDOW1 ) {
         fldWindows[1].unk_C = fldWindows[1].x
                               + ( game->leader->body.x - fldWindows[1].tileX * 16 )
                               - viewW / 2;
@@ -4043,13 +4048,13 @@ void Fld_RunFrame( u_long **ot, s32 buf )
     }
     if ( draw ) {
         y = game->leader->body.y >> 5;
-        if ( game->leader->body.flags & 0x80 ) {
+        if ( game->leader->body.flags & BODYF_FALLING ) {
             pl->view = *pl->layer->view;
             pl->view.scale.vx = game->leaderMove->fallScaleX;
             pl->view.scale.vy = game->leaderMove->fallScaleY;
             Fld_RunAnim( &pl->anim, y, game->leaderMove->unk_18 ? 0x1FA : 0x1F8,
                          &pl->view );
-        } else if ( game->leader->body.flags & 0x40 ) {
+        } else if ( game->leader->body.flags & BODYF_SCALED ) {
             pl->view = *pl->layer->view;
             pl->view.scale.vx = game->leaderMove->scale.x;
             pl->view.scale.vy = game->leaderMove->scale.y;
@@ -4058,18 +4063,18 @@ void Fld_RunFrame( u_long **ot, s32 buf )
             Fld_RunAnim( &pl->anim, y, -1, pl->layer->view );
         }
     }
-    if ( ( pl->vehicle == 0 && !( game->leader->body.flags & 0x80 )
+    if ( ( pl->vehicle == 0 && !( game->leader->body.flags & BODYF_FALLING )
            && ( pl->unk_E0 == 0 || pl->unk_E0 == 3 || pl->unk_E0 == 4 )
            && !( pl->attr & 0x80000 ) )
          || ( pl->vehicle != 0 && pl->vehicleKind == 1 ) ) {
-        if ( game->leader->body.flags & 0x40 ) {
+        if ( game->leader->body.flags & BODYF_SCALED ) {
             Fld_RunAnim( &leaderShadow, 0, -1, &pl->view );
         } else {
             Fld_RunAnim( &leaderShadow, 0, -1, pl->layer->view );
         }
     }
     if ( pl->lift.actor != 0 && pl->lift.state >= 2
-         && !( game->leader->body.flags & 0x80 ) ) {
+         && !( game->leader->body.flags & BODYF_FALLING ) ) {
         Fld_RunAnim( &liftShadow, 0, -1, pl->layer->view );
     }
 }
@@ -4085,9 +4090,9 @@ Fld_DrawModeChars into main()'s OTs ot of buffer buf
 void Fld_Frame( u_long **ot, s32 buf )
 {
     if ( !( D_800D2C50 & 0x40000100 ) ) {
-        D_800D2F04 = SetSp( 0x1F8003C0 );
+        savedSp = SetSp( 0x1F8003C0 );
         Fld_RunFrame( ot, buf );
-        SetSp( D_800D2F04 );
+        SetSp( savedSp );
         Fld_DrawModeChars( ot, buf );
     }
 }

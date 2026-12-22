@@ -1808,6 +1808,76 @@ controllerCol = 0x800D2B80;
 controllerRow = 0x800D2B84;
 controllerButtons = 0x800DD5D0;
 mapDots = 0x80104B88;
+// lane 125: the actors of a map and the leader's animation tables (281D4)
+standAnims = 0x800C772C;
+standFlags = 0x800C7744;
+walkAnims = 0x800C775C;
+walkFlags = 0x800C7774;
+bounceAnims = 0x800C778C;
+bounceFlags = 0x800C77A4;
+knockDownAnims = 0x800C77BC;
+knockDownFlags = 0x800C77D4;
+knockBackAnims = 0x800C77EC;
+knockBackFlags = 0x800C7804;
+throwAnims = 0x800C781C;
+throwFlags = 0x800C7834;
+fullDashAnims = 0x800C784C;
+fullDashFlags = 0x800C7864;
+dashAnims = 0x800C787C;
+dashFlags = 0x800C7894;
+jumpAnims = 0x800C78AC;
+jumpFlags = 0x800C78C4;
+fallAnims = 0x800C78DC;
+fallFlags = 0x800C78F4;
+landAnims = 0x800C790C;
+landFlags = 0x800C7924;
+slideAnims = 0x800C793C;
+slideFlags = 0x800C7954;
+grabAnims = 0x800C796C;
+grabFlags = 0x800C7984;
+carryAnims = 0x800C799C;
+carryFlags = 0x800C79B4;
+carryWalkAnims = 0x800C79CC;
+carryWalkFlags = 0x800C79E4;
+pushAnims = 0x800C79FC;
+pushFlags = 0x800C7A14;
+toolAnims = 0x800C7C3C;
+toolFlags = 0x800C7C6C;
+toolLoops = 0x800C7C9C;
+flightAnims = 0x800C7CA8;
+flightShadowAnims = 0x800C7CC0;
+flightFlags = 0x800C7CD8;
+vehicle0Anims = 0x800C7CF0;
+vehicle0Flags = 0x800C7D08;
+vehicle2Anims = 0x800C7D20;
+vehicle2Flags = 0x800C7D38;
+leaderAnimRes = 0x800C7D50;
+faceAnims4 = 0x800C7D60;
+faceFlips4 = 0x800C7D6C;
+faceAnims8 = 0x800C7D78;
+faceFlips8 = 0x800C7D90;
+faceAnims2 = 0x800C7DA8;
+faceFlips2 = 0x800C7DB0;
+actorStateFns = 0x800C7DB8;
+leaderIdleTime = 0x800D2600;
+footprintStepCount = 0x800D2602;
+stepSound = 0x800D2604;
+stepCount = 0x800D2608;
+pushFloorSound = 0x800D260C;
+pushFloorPlaying = 0x800D2610;
+footprintStepSound = 0x800D2614;
+hurtSound = 0x800D2618;
+pushFrames = 0x800D2620;
+leavingArea = 0x800D263C;
+actorCount = 0x800D2D1C;
+savedSp = 0x800D2F04;
+leaderClutShown = 0x800D302C;
+leaderCellShown = 0x800D3030;
+actorShadow = 0x80104610;
+actorView = 0x80117998;
+moveTarget = 0x8011FB08;
+fldActors = 0x80120350;
+// @@GLOBALS125
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3342,13 +3412,43 @@ Menu_OpenController = 0x800AEFD8; // type:func
 Menu_CloseController = 0x800AF0CC; // type:func
 Menu_ControllerInput = 0x800AF0F4; // type:func
 Menu_DrawMagicMap = 0x800AF580; // type:func
+// 281D4 (lane 125): the actors of a map
+Fld_FindHitActor = 0x80039FEC; // type:func
+Fld_FindBreakable = 0x8003A130; // type:func
+Fld_HideVehicle = 0x8003A998; // type:func
+Fld_FindActor = 0x8003AE04; // type:func
+Fld_FindActorDef = 0x8003AE7C; // type:func
+Fld_MoveActorsToArea = 0x8003AEB4; // type:func
+Fld_MarkActorInArea = 0x8003B068; // type:func
+Fld_MarkActorsLeaving = 0x8003B11C; // type:func
+Fld_MoveActorsBack = 0x8003B1B0; // type:func
+Fld_StartActorAnim = 0x8003B330; // type:func
+Fld_IsActorAnimDone = 0x8003B3A0; // type:func
+Fld_ShowActor = 0x8003B418; // type:func
+Fld_HideActor = 0x8003B528; // type:func
+Fld_StartActorMoves = 0x8003B770; // type:func
+Fld_IsActorMoving = 0x8003B7B4; // type:func
+Fld_SetActorTint = 0x8003B83C; // type:func
+Fld_IsActorTintDone = 0x8003B8A0; // type:func
+Fld_SetActorScale = 0x8003B8DC; // type:func
+Fld_StartActorBounce = 0x8003B964; // type:func
+Fld_StartActorFall = 0x8003BADC; // type:func
+Fld_ActorStand = 0x8003BB38; // type:func
+Fld_ActorMoves = 0x8003C3A4; // type:func
+Fld_ActorChase = 0x8003C6E0; // type:func
+Fld_ActorBounce = 0x8003C7CC; // type:func
+Fld_ActorFall = 0x8003CAD8; // type:func
+Fld_ActorCarried = 0x8003CB64; // type:func
+Fld_PushActor = 0x8003CB6C; // type:func
+Fld_ActorPushed = 0x8003CBCC; // type:func
+Fld_ResetActors = 0x8003CFCC; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.
-// the party's actor definitions and kind records, by character id + 1 (func_8003A850)
-D_80019B34 = 0x80019B34; // size:0x48
-D_80019B80 = 0x80019B80; // size:0x80
+// the vehicles' actor definitions and kind records, by vehicle + 1 (Fld_PlaceVehicle)
+vehicleDefs = 0x80019B34; // size:0x48
+vehicleKinds = 0x80019B80; // size:0x80
 // the 22 message pointers (game_tables.h); 97C70 reads [20] and [21], UT0.OVR [0] and [2]..[7]
 D_800195B0 = 0x800195B0; // size:0x58
 // a name table (game_tables.h); UT0.OVR's func_801B8794 saves name [7]

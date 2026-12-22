@@ -2479,7 +2479,7 @@ s32 Fld_UpdateLayers( s32 arg0 )
     s32 y;
 
     if ( !( D_800D2C50 & 0x40000000 ) ) {
-        D_800D2F04 = SetSp( 0x1F8003C0 );
+        savedSp = SetSp( 0x1F8003C0 );
         buf = D_80104F00.unk_8;
         if ( areaGlow != 0 ) {
             Fld_UpdateArea();
@@ -2554,7 +2554,7 @@ s32 Fld_UpdateLayers( s32 arg0 )
         if ( fldLayers[1].flags & LAYERF_WINDOWS ) {
             quadLists[1].count = D_8012D750[1][buf];
         }
-        SetSp( D_800D2F04 );
+        SetSp( savedSp );
     }
     return arg0;
 }
@@ -3210,7 +3210,7 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                 count = cell->w;
             }
             amp = anim->unk_24 <= anim->unk_22 / 3 ? anim->unk_24 : anim->unk_22 / 3;
-            if ( anim == &gameState.player->anim && gameState.player->unk_F4 == 2 ) {
+            if ( anim == &gameState.player->anim && gameState.player->invisible == 2 ) {
                 count = 0;
             }
         } else {
@@ -3829,10 +3829,10 @@ void Fld_DrawPlaceName( u_long *ot, s32 buf )
         placeActor = 0;
         return;
     }
-    if ( gameState.player->unk_F2 == 0 && placeActor != 0 ) {
+    if ( gameState.player->escape == 0 && placeActor != 0 ) {
         if ( placeActor > 0 ) {
             placeNameW = Menu_DrawText(
-                (u8 *)placeNames[Fld_GetActor( placeActor - 1 )->def->unk_6], 320, 500, 15, 0,
+                (u8 *)placeNames[Fld_GetActor( placeActor - 1 )->def->altAnim], 320, 500, 15, 0,
                 textColour | 0x300 );
             placeActor = -placeActor;
         }

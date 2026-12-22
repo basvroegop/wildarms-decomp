@@ -93,13 +93,13 @@ void Fld_StartAnimEffect( fldEffect_t *rec, s32 id, s32 arg2 )
     if ( rec->unk_7C >= 0 ) {
         actor = Fld_GetActor( rec->unk_7C );
         if ( D_8010E160 ) {
-            if ( ( actor->flags & 0x100000 ) && actor->def->unk_A ) {
-                Fld_StartActorScript( actor->def->unk_A, 0x1E2, actor );
+            if ( ( actor->flags & ACTF_BREAK_SCRIPT ) && actor->def->kind ) {
+                Fld_StartActorScript( actor->def->kind, 0x1E2, actor );
             }
         } else {
-            if ( ( actor->flags & 0x100000 ) && actor->def->unk_A
+            if ( ( actor->flags & ACTF_BREAK_SCRIPT ) && actor->def->kind
                  && fldMap.script == NULL ) {
-                Fld_StartActorScript( actor->def->unk_A, 0x1E2, actor );
+                Fld_StartActorScript( actor->def->kind, 0x1E2, actor );
             }
         }
     }
@@ -135,7 +135,7 @@ void Fld_EffectAnim( fldEffect_t *rec )
             z -= 12;
         }
         rec->place.body.z = z;
-        if ( rec->kind == FLDFX_RADAR_MARK && !( actor->body.flags & 0x2 ) ) {
+        if ( rec->kind == FLDFX_RADAR_MARK && !( actor->body.flags & BODYF_SHOWN ) ) {
             rec->kind = 0;
         }
     }
@@ -368,7 +368,7 @@ Fld_EffectBombs
 
 Update handler: places the draw area as Fld_EffectFootprint does; when Fld_RunAnim says the drop has
 landed, the first time (body unk_0 0) starts animation entry 3 of 0x25A at height -0x100 with
-sound 9 and sets up every actor func_8003A130 finds under it (its own animation, the splash of
+sound 9 and sets up every actor Fld_FindBreakable finds under it (its own animation, the splash of
 Fld_BreakActor), and the second time ends the record; until then effectShadow follows it. Counts
 unk_18 while fldRunning is clear, with D_800D2C50 flag 0x2 before the landing, or while the
 player runs action 9
@@ -420,15 +420,15 @@ void Fld_EffectBombs( fldEffect_t *rec )
             Snd_PlayPanned( 9, anim->pos.vx );
             i = 0;
             for ( ;; ) {
-                i = func_8003A130( body, i );
+                i = Fld_FindBreakable( body, i );
                 if ( i == 0 ) {
                     break;
                 }
                 actor = Fld_GetActor( i - 1 );
-                Fld_InitAnim( &actor->anim, actor->def->unk_6 / 100 + 400,
-                               actor->def->unk_6 % 100, 0, actor->anim.flags, 0 );
+                Fld_InitAnim( &actor->anim, actor->def->altAnim / 100 + 400,
+                               actor->def->altAnim % 100, 0, actor->anim.flags, 0 );
                 D_8010DFB8.unk_0[14].n = -1;
-                Fld_BreakActor( body, actor, actor->def->unk_B );
+                Fld_BreakActor( body, actor, actor->def->breakKind );
             }
         } else {
             rec->kind = 0;
@@ -874,9 +874,9 @@ Update handler: circles at radius unk_64 round the leader's place unk_68 frames 
 leaderTrailZ), on the leader's layer, and places the draw area as Fld_EffectFootprint does, drawn
 while the leader has flag 0x1. While fldRunning is set it turns its angles by 0x40 and falls one
 place further back every eighth frame (at most 15) while the leader is not at the place before its
-own, else comes one place nearer (at least 1); while the player's unk_F0 is positive or unk_F6
-negative the circle shrinks to 8 (16 with worldMode clear), then counts unk_F0 down while unk_F6 is
-positive; otherwise it grows and ends past 160, clearing unk_F6
+own, else comes one place nearer (at least 1); while the player's spellTime is positive or curse
+negative the circle shrinks to 8 (16 with worldMode clear), then counts spellTime down while curse
+is positive; otherwise it grows and ends past 160, clearing curse
 ================
 */
 void Fld_EffectOrbit( fldEffect_t *rec )
@@ -914,7 +914,7 @@ void Fld_EffectOrbit( fldEffect_t *rec )
     }
     rec->anim.pos.vy = sy;
     rec->anim.depth = body->layer;
-    if ( gameState.leader->body.flags & 0x1 ) {
+    if ( gameState.leader->body.flags & BODYF_IN_VIEW ) {
         Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
     }
     if ( fldRunning ) {
@@ -928,17 +928,17 @@ void Fld_EffectOrbit( fldEffect_t *rec )
         } else if ( rec->unk_68 >= 2 ) {
             rec->unk_68--;
         }
-        if ( gameState.player->unk_F0 > 0 || gameState.player->unk_F6 < 0 ) {
+        if ( gameState.player->spellTime > 0 || gameState.player->curse < 0 ) {
             if ( rec->unk_64 > ( worldMode ? 8 : 16 ) ) {
                 rec->unk_64--;
-            } else if ( gameState.player->unk_F6 > 0 ) {
-                gameState.player->unk_F0--;
+            } else if ( gameState.player->curse > 0 ) {
+                gameState.player->spellTime--;
             }
         } else {
             rec->unk_64++;
             if ( rec->unk_64 > 160 ) {
                 rec->kind = 0;
-                gameState.player->unk_F6 = 0;
+                gameState.player->curse = 0;
             }
         }
     } else {
@@ -1179,35 +1179,35 @@ void Fld_EffectHanpan( fldEffect_t *rec )
                 z = dz;
                 place->body.fracX %= 16;
                 place->body.fracZ %= 16;
-                if ( gameState.player->unk_F2 == 0 ) {
+                if ( gameState.player->escape == 0 ) {
                     hit = Fld_MoveAgainstActors( &place->body, 0x88000000, &dx, &dz );
                     if ( hit > 0 ) {
                         place->touched = hit;
                         actor = Fld_GetActor( hit - 1 );
-                        if ( actor->flags & 0x80004000 ) {
-                            if ( ( actor->flags & 0x4000 ) || actor->def->unk_C != -1 ) {
+                        if ( actor->flags & ( ACTF_CHEST | ACTF_LOOSE ) ) {
+                            if ( ( actor->flags & ACTF_CHEST ) || actor->def->item != -1 ) {
                                 if ( D_800D2C50 & 0x2 ) {
                                     moved = 1;
                                 } else {
-                                    D_8010DFB8.unk_0[12].n = actor->def->unk_C;
+                                    D_8010DFB8.unk_0[12].n = actor->def->item;
                                     sound = 0x1E1;
-                                    Fld_StartActorScript( actor->def->unk_A, sound, actor );
+                                    Fld_StartActorScript( actor->def->kind, sound, actor );
                                     moved = 3;
                                     Game_SetFlag( 0x1E7 );
                                     rec->unk_68 = 3;
                                 }
                             }
-                        } else if ( actor->flags & 0x8000000 ) {
+                        } else if ( actor->flags & ACTF_HANPAN ) {
                             if ( D_800D2C50 & 0x2 ) {
                                 moved = 1;
                             } else {
                                 place->body.x = actor->body.x;
                                 place->body.z = actor->body.z;
                                 sound = -1;
-                                if ( actor->flags & 0x40000 ) {
+                                if ( actor->flags & ACTF_TOUCH_SCRIPT ) {
                                     sound = 0x1E5;
                                 }
-                                Fld_StartActorScript( actor->def->unk_A, sound, actor );
+                                Fld_StartActorScript( actor->def->kind, sound, actor );
                                 moved = 3;
                                 Game_SetFlag( 0x1E7 );
                                 rec->unk_68 = 3;
@@ -1303,9 +1303,9 @@ void Fld_EffectHanpan( fldEffect_t *rec )
                 step = 5;
                 rec->unk_68 = 1;
                 actor = Fld_GetActor( place->touched - 1 );
-                if ( ( actor->flags & 0x8000000 )
-                     && ( ( actor->flags & 0x40000 ) && fldMap.script == NULL ) ) {
-                    Fld_StartActorScript( actor->def->unk_A, 0x1E6, actor );
+                if ( ( actor->flags & ACTF_HANPAN )
+                     && ( ( actor->flags & ACTF_TOUCH_SCRIPT ) && fldMap.script == NULL ) ) {
+                    Fld_StartActorScript( actor->def->kind, 0x1E6, actor );
                     Game_SetFlag( 0x1E7 );
                 }
             }
@@ -1492,15 +1492,15 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                     if ( hit > 0 ) {
                         place->touched = hit;
                         actor = Fld_GetActor( hit - 1 );
-                        if ( actor->flags & 0x2000000 ) {
+                        if ( actor->flags & ACTF_GRAPPLE ) {
                             moved = 1;
                             rec->unk_68 = 2;
                             D_800D2F18 = 2;
                             Snd_PlayPanned( 0x10, place->body.x - layer->scrollX
                                                  - viewW / 2 );
                         }
-                        if ( ( actor->flags & 0x4000000 ) && fldMap.script == NULL ) {
-                            Fld_StartActorScript( actor->def->unk_A, 0x1E7, actor );
+                        if ( ( actor->flags & ACTF_GRAPPLE_SCRIPT ) && fldMap.script == NULL ) {
+                            Fld_StartActorScript( actor->def->kind, 0x1E7, actor );
                         }
                     }
                     Fld_BlockStep( &place->body, &dx, &dz, 2 );
@@ -1802,11 +1802,11 @@ void Fld_FreeEffects( s32 kind )
 ================
 Fld_BreakActor
 
-What the ground of kind does to an actor's body (body is actor's unk_3C): 1 and 3 six
-fldEffects records of kind 4 at it (3 on layer 1), 2 six at the offsets shardDX/shardDY,
-4 func_8003B964 (fall 1) when its definition has a falling entry, 5 and 99 keep the body's flag
-0x2 (99 also starts the actor's script); then a record of kind 1 for the actor, the sound
-D_800D2E24 (or 44) at its screen x, and func_8003B964 (fall 0) when it has no falling entry
+Breaks a thrown or bombed actor (body is its body) by its breakKind: 1 and 3 into six
+fldEffects shards (3 on layer 1), 2 into six at the offsets shardDX/shardDY; 4 bounces it instead
+(Fld_StartActorBounce, thrown) unless it holds an item, 5 and 99 leave it standing (99 also starts
+its script). Then an animation where it was, the sound D_800D2E24 (or 44) at its screen x, and the
+item in it, if any, which bounces out of it (Fld_StartActorBounce)
 ================
 */
 void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
@@ -1826,7 +1826,7 @@ void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
     z = actor->body.z;
     res = actor->anim.resId;
     entry = actor->anim.entry + 1;
-    actor->body.flags &= ~0x2;
+    actor->body.flags &= ~BODYF_SHOWN;
     id = actor - Fld_GetActor( 0 );
     frames = 0;
     switch ( kind ) {
@@ -1857,20 +1857,21 @@ void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
         }
         break;
     case 4:
-        if ( actor->def->unk_C < 0 && !( actor->flags & 0x80000000 ) ) {
-            func_8003B964( actor, x, z, actor->body.y, body->layer, 1 );
+        if ( actor->def->item < 0 && !( actor->flags & ACTF_LOOSE ) ) {
+            Fld_StartActorBounce( actor, x, z, actor->body.y, body->layer, 1 );
         }
         break;
     case 5:
         frames = 6;
         height = 24;
-        actor->body.flags |= 0x2;
+        actor->body.flags |= BODYF_SHOWN;
         break;
     case 99:
-        if ( ( actor->flags & 0x100000 ) && actor->def->unk_A != 0 && fldMap.script == NULL ) {
-            Fld_StartActorScript( actor->def->unk_A, 0x1E2, actor );
+        if ( ( actor->flags & ACTF_BREAK_SCRIPT ) && actor->def->kind != 0
+             && fldMap.script == NULL ) {
+            Fld_StartActorScript( actor->def->kind, 0x1E2, actor );
         }
-        actor->body.flags |= 0x2;
+        actor->body.flags |= BODYF_SHOWN;
         break;
     }
     if ( frames != 0 ) {
@@ -1883,8 +1884,8 @@ void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
     } else if ( sound != 0 ) {
         Snd_PlayPanned( sound, actor->body.x - actor->layer->scrollX - viewW / 2 );
     }
-    if ( actor->def->unk_C >= 0 && !( actor->flags & 0x80000000 ) ) {
-        func_8003B964( actor, x, z, actor->body.y - 0x200, body->layer, 0 );
+    if ( actor->def->item >= 0 && !( actor->flags & ACTF_LOOSE ) ) {
+        Fld_StartActorBounce( actor, x, z, actor->body.y - 0x200, body->layer, 0 );
     }
 }
 
@@ -2439,7 +2440,7 @@ s32 Fld_BlockStep( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
                 if ( quarterAttrs[i][j] == 6 || quarterAttrs[i][j] == 0 ) {
                     continue;
                 }
-                if ( !( body->flags & 0x8 ) && quarterAttrs[i][j] < 5 ) {
+                if ( !( body->flags & BODYF_CARRIED ) && quarterAttrs[i][j] < 5 ) {
                     continue;
                 }
             }
@@ -2522,7 +2523,7 @@ s32 Fld_LeaderHitsActor( s32 dx, s32 dz )
     leader = gameState.leader;
     x = leader->body.x + leader->body.centreX + dx;
     z = leader->body.z + leader->body.centreZ + dz;
-    n = D_800D2D1C;
+    n = actorCount;
     found = 0;
     if ( gameState.player->vehicle && gameState.player->vehicleKind == 1 ) {
         w = leader->body.width * 2;
@@ -2531,9 +2532,9 @@ s32 Fld_LeaderHitsActor( s32 dx, s32 dz )
         w = leader->body.width;
         d = leader->body.depth;
     }
-    actor = D_80120350;
+    actor = fldActors;
     for ( i = 0; i < n; i++, actor++ ) {
-        if ( ( actor->body.flags & 0x2 ) && ( actor->body.flags & 0x30001 ) ) {
+        if ( ( actor->body.flags & BODYF_SHOWN ) && ( actor->body.flags & BODYF_DRAWN ) ) {
             ax = x - ( actor->body.x + actor->body.centreX );
             if ( ax < 0 ) {
                 ax = ( actor->body.x + actor->body.centreX ) - x;

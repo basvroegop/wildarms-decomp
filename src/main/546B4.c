@@ -249,8 +249,8 @@ s32 Fld_GetEncounterKind( void )
     }
     if ( D_800D2C38 != 0 || D_800D2C7C != 0 || areaGlow != 0 || Fld_GetArea() >= 0
          || D_8010DFB8.unk_D4 != 0 || encountersOn == 0 || placeActor != 0
-         || ( pushX | pushZ ) != 0 || encounterDelay != 0 || D_800D2620 != 0
-         || fldEncounter.flags != 0 || ( gameState.leader->body.flags & 0x80 ) ) {
+         || ( pushX | pushZ ) != 0 || encounterDelay != 0 || pushFrames != 0
+         || fldEncounter.flags != 0 || ( gameState.leader->body.flags & BODYF_FALLING ) ) {
         return 0;
     }
     p = gameState.player;
@@ -303,10 +303,10 @@ void Fld_StepEncounters( void )
     p->walkedX += dx;
     p->walkedZ += dy;
     steps = ( p->walkedX + p->walkedZ ) / 16 * fldMap.encounterSet->rate;
-    if ( pl->unk_F6 != 0 ) {
+    if ( pl->curse != 0 ) {
         steps *= 8;
     }
-    if ( pl->unk_F4 != 0 ) {
+    if ( pl->invisible != 0 ) {
         steps /= 4;
     }
     if ( steps >= 1000 && ( rand() & 0x7F ) == 0 ) {

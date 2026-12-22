@@ -157,7 +157,7 @@ s32 func_80159E58( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }
@@ -199,7 +199,7 @@ void func_80159EFC( void )
     s32 id;
 
     id = func_80159E58( 0x73 );
-    if ( func_80159E0C( 0x271 ) == 0 && ( D_8015F634->unk_2C[id].body.flags & 0x80 ) ) {
+    if ( func_80159E0C( 0x271 ) == 0 && ( D_8015F634->unk_2C[id].body.flags & BODYF_FALLING ) ) {
         D_8015F634->unk_2C[id].state = 8;
         func_80159D78( 0x271 );
     }

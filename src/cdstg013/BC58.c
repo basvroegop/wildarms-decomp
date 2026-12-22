@@ -26,7 +26,7 @@ void func_8015AC6C( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == 0x21 ) {
+        if ( D_8015F634->unk_2C[i].def->kind == 0x21 ) {
             D_8015F634->unk_2C[i].held = 0;
         }
     }

@@ -165,8 +165,8 @@ void func_80024024( void )
     }
     Sys_LzExpand( Sys_GetResource( -7 ), Sys_GetResource( -6 ), 0 );
     Fld_ReloadMap();
-    D_800D3030 = -1;
-    D_800D302C = -1;
+    leaderCellShown = -1;
+    leaderClutShown = -1;
 }
 
 /*

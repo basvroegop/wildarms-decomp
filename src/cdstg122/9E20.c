@@ -105,7 +105,7 @@ s32 func_80158E20( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }
@@ -234,7 +234,8 @@ func_80159330
 */
 s32 func_80159330( void )
 {
-    return ( D_8015F634->unk_18->leader->body.flags & 0x81 ) == 1;
+    return ( D_8015F634->unk_18->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) )
+           == BODYF_IN_VIEW;
 }
 
 /*
@@ -256,9 +257,9 @@ void func_80159364( s32 n, fldActor_t *actor )
     s32             dz;
 
     leader = D_8015F634->unk_18->leader;
-    switch ( actor->unk_8D ) {
+    switch ( actor->stage ) {
     case 0:
-        if ( !( actor->body.flags & 1 ) || !func_80159330() ) {
+        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_80159330() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
@@ -267,14 +268,14 @@ void func_80159364( s32 n, fldActor_t *actor )
         dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
         if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
             actor->timer = 1;
-            actor->unk_8D++;
+            actor->stage++;
             return;
         }
         break;
     case 1:
         if ( --actor->timer == 0 ) {
             actor->timer = 32;
-            actor->unk_8D++;
+            actor->stage++;
             actor->body.fracX = actor->body.x;
             actor->body.fracZ = actor->body.z;
             return;
@@ -283,15 +284,15 @@ void func_80159364( s32 n, fldActor_t *actor )
     case 2:
         if ( --actor->timer == 0 ) {
             actor->state = 8;
-            actor->unk_86 = 0x1000;
-            actor->unk_88 = 0x1000;
+            actor->fallScaleX = 0x1000;
+            actor->fallScaleY = 0x1000;
             actor->timer = 60;
             actor->anim.r = actor->anim.g = actor->anim.b = 0x80;
             actor->unk_84 = 0;
-            actor->body.flags |= 0x90;
+            actor->body.flags |= BODYF_FADE_OUT_BLEND | BODYF_FALLING;
             actor->anim.flags |= 0x1000;
-            actor->anim.resId = actor->def->unk_6 / 100 + 400;
-            actor->anim.entry = actor->def->unk_6 % 100;
+            actor->anim.resId = actor->def->altAnim / 100 + 400;
+            actor->anim.entry = actor->def->altAnim % 100;
             D_8015F634->unk_60 = 0x01040003;
             return;
         }

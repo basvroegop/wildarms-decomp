@@ -400,7 +400,7 @@ typedef struct {
     s16     frame;                  // the frame of the entry
     u8      loops;                  // counted down at each stop; Fld_RunAnim returns 1 at 0
     u8      depth;                  // its quadLists record, depth / 2 (odd: 0x200 deeper)
-    u8      r;                      // colour r, g, b (0x80 by default, func_8003BADC)
+    u8      r;                      // colour r, g, b (0x80 by default, Fld_StartActorFall)
     u8      g;
     u8      b;
     s8      wave;                   // 1, -3 (1EEF4's Fld_StartEscape..Fld_StepStrips): flag 0x4's
@@ -417,27 +417,51 @@ typedef struct {
     u8      unk_2E[0x2];
 } fldAnim_t;
 
+// The flags of an actor's body, fldBody_t.flags (invented names, R7)
+#define BODYF_IN_VIEW           0x00000001  // on the screen (Fld_UpdateActors); the leader's: shown
+#define BODYF_SHOWN             0x00000002  // there at all: updated, drawn and touched
+#define BODYF_SOLID             0x00000004  // the leader's: the ground and the walls stop it
+#define BODYF_CARRIED           0x00000008  // on the leader's head (Fld_StepLift)
+#define BODYF_FADE_OUT_BLEND    0x00000010  // Fld_SetTint's fades: out and in, drawn
+#define BODYF_FADE_IN_BLEND     0x00000020  // semi-transparent
+#define BODYF_SCALED            0x00000040  // drawn with its own scale
+#define BODYF_FALLING           0x00000080  // falling down a hole
+#define BODYF_SCRIPTED          0x00000100  // a script moves it (Fld_ActorMoves)
+#define BODYF_FADE_IN           0x00000200  // Fld_SetTint's fades, drawn opaque
+#define BODYF_FADE_OUT          0x00000400
+#define BODYF_TINTED            0x00000800  // keeps the colour Fld_SetTint gave it
+#define BODYF_TO_TARGET         0x00001000  // with BODYF_SCRIPTED: on its way to moveTarget
+#define BODYF_PASSES_LEADER     0x00002000  // the leader does not stop it until they are apart
+#define BODYF_IN_WINDOW0        0x00010000  // in the fldWindows window 0 or 1
+#define BODYF_IN_WINDOW1        0x00020000
+#define BODYF_HAS_WINDOW0       0x00040000  // window 0 or 1 is centred on it
+#define BODYF_HAS_WINDOW1       0x00080000
+#define BODYF_TESTED            0x10000000  // Fld_MoveAgainstActors has had it this frame
+#define BODYF_LEAVING_AREA      0x20000000  // in a placed area that goes away
+#define BODYF_UNDER_AREA        0x40000000  // hidden: an area is placed over it (ACTF_AREA_HIDES)
+#define BODYF_IN_AREA           0x80000000  // moved with an area to where it is placed
+#define BODYF_DRAWN             ( BODYF_IN_VIEW | BODYF_IN_WINDOW0 | BODYF_IN_WINDOW1 )
+#define BODYF_NO_TOUCH          ( BODYF_CARRIED | BODYF_FALLING | BODYF_SCRIPTED \
+                                  | BODYF_LEAVING_AREA | BODYF_UNDER_AREA )
+
 // An actor's body (281D4's actors at +0x3C, the character records at gameState.places at +0;
 // invented names, R7): its place in the world, in pixels (16 to a tile; x and z on the ground,
-// y the height) and its extent. One record: the collision test func_80039FEC takes it by address
-// and compares it with each actor's, and Fld_SetTint / Fld_IsTintDone (1EEF4) take it with the
-// animation
+// y the height) and its extent. One record: the collision test Fld_FindHitActor takes it by
+// address and compares it with each actor's, and Fld_SetTint / Fld_IsTintDone (1EEF4) take it with
+// the animation
 typedef struct {
-    s32     flags;          // 0x1 in view and 0x10000 / 0x20000 in a fldWindows window
-                            // (Fld_UpdateActors), 0x2, 0x40, 0x100 (0x102: func_8003B7B4),
-                            // 0x20000000 (func_8003B1B0), 0x80000000 (func_8003B068); a
-                            // character's 0x80 (472B0, 53710)
+    s32     flags;          // BODYF_*
     s32     x;
     s32     z;
     s32     y;              // the height, up < 0 (2D704's Fld_StartOrbit starts it at -0x300);
                             // drawn y >> 5 above the place (Fld_EffectOrbit)
     s32     fracX;          // the parts of a step below a pixel, in 4096ths (Fld_MoveActor)
     s32     fracZ;
-    s16     centreX;        // offsets of the extent's centre (func_80039FEC)
+    s16     centreX;        // offsets of the extent's centre (Fld_FindHitActor)
     s16     centreZ;
     s16     width;          // the extent's width and depth
     s16     depth;
-    s16     dir;            // direction, 0..23 (func_8003C6E0)
+    s16     dir;            // direction, 0..23
     s16     facing;         // the facing the animation shows (Fld_FaceActor)
     s16     speed;          // per frame, in 256ths of a pixel (Fld_MoveActor)
     s16     layer;          // the layer; / 2 the fldLayers record, % 2 the height level of its
@@ -453,8 +477,8 @@ typedef struct {
 typedef struct {
     fldBody_t       body;
     s16             touched;        // 1 + the actor touched (Fld_GrabActor), 0 for none
-    s16             unk_2A;
-    s32             unk_2C;
+    s16             lastTouched;    // the one before it whose script it started
+    s32             touchedFlags;   // the touched actor's flags, ACTF_* (Fld_TouchActors)
 } fldPlace_t;
 
 // The party leader's sprite scale in fldLeaderMove.scale (invented names, R7): Fld_RunFrame
@@ -575,11 +599,14 @@ typedef struct {
     s16                 unk_E8;     // the bounce (Fld_StepBounce)
     s16                 unk_EA;
     s32                 unk_EC;
-    s16                 unk_F0;
-    s16                 unk_F2;     // a map change in five states (Fld_StepEscape)
-    s16                 unk_F4;
-    s16                 unk_F6;
-    s16                 unk_F8;
+    s16                 spellTime;  // frames left of Invisible or the curse, 1800 at the start
+                                    // (Fld_StepInvisible, Fld_StepCurse, Fld_EffectOrbit)
+    s16                 escape;     // the spell Escape in five states, 0 for none (Fld_StepEscape)
+    s16                 invisible;  // the spell Invisible: 0 none, 1 fading out, 2 active, 3
+                                    // fading in (Fld_StepInvisible)
+    s16                 curse;      // the curse: 1 starting, 2 active; negative from a party
+                                    // member's state 0x2 (Fld_StartCurse, Fld_StepCurse)
+    s16                 strips;     // the strips of the sprite, 0 for none (Fld_StepStrips)
     u8                  unk_FA[0x2];
     view_t              view;       // a copy of the layer's view (Fld_RunFrame)
     s16                 unk_148;
@@ -813,22 +840,22 @@ typedef struct {
     s16     unk_10;
 } unk8011FB28_t;
 
-// The target place at D_8011FB08 (owner open: .bss; set by 33EE8's Fld_ScrSetTarget, read by
-// 1EEF4's Fld_FaceTarget and 281D4's func_8003C3A4; placeholder names, R7). One record: both
-// readers test unk_8 and unk_A as one word (lw), which GCC makes of the two compares only
-// within one object
+// The place a script sends the leader or an actor to, moveTarget (owner open: .bss; set by 33EE8's
+// Fld_ScrSetTarget, read by 1EEF4's Fld_FaceTarget and 281D4's Fld_ActorMoves; invented names,
+// R7). One record: both readers test toX and toZ as one word (lw), which GCC makes of the two
+// compares only within one object
 typedef struct {
-    s16     unk_0;          // frames until the next turn: 30 (Fld_FaceTarget), 0 (Fld_ScrSetTarget)
+    s16     turnTime;       // frames until the next turn: 30 (Fld_FaceTarget), 0 (Fld_ScrSetTarget)
     u8      unk_2[0x2];
-    s32     unk_4;          // the last direction (a sectorDirs entry)
-    s16     unk_8;          // x
-    s16     unk_A;          // z
-    s16     unk_C;          // x and z again: what Fld_Direction8 aims at
-    s16     unk_E;
-} unk8011FB08_t;
+    s32     dir;            // the last direction (a sectorDirs entry)
+    s16     toX;            // the place, x and z: each 0 once it is reached
+    s16     toZ;
+    s16     x;              // x and z again: what Fld_Direction8 aims at
+    s16     z;
+} moveTarget_t;
 
 // The 0x10-byte record at D_80120340, between the two fldLayers records (13CAC.h) and 281D4's
-// table D_80120350 (used by 13CAC, 33EE8, 966F8; placeholder names, R7). Every access is a
+// table fldActors (used by 13CAC, 33EE8, 966F8; placeholder names, R7). Every access is a
 // halfword: 966F8 sets unk_0 to 2 and clears unk_4..unk_A, 13CAC reads unk_0 with lh
 typedef struct {
     s16     unk_0;          // 0 or 2 (Menu_OpenNameEntry, Menu_CloseNameEntry)
@@ -840,21 +867,23 @@ typedef struct {
     u8      unk_C[0x4];
 } unk80120340_t;
 
-// target of fldMap.header: the map's header (placeholder names, R7)
+// target of fldMap.header: the map's header (invented names, R7)
 typedef struct {
-    u8      unk_0;          // passed to Fld_SetViewSize (Fld_StartMap)
-    u8      unk_1;          // words per entry of a layer's unk_28 (func_8002F130)
-    u8      unk_2;          // nonzero: the map has resource -4's second part (Fld_LoadMapData)
-    s8      unk_3[3];       // per party slot: the character id a new party starts with, < 0
+    u8      worldMode;      // the map's worldMode (Fld_SetViewSize, Fld_StartMap)
+    u8      attrRows;       // words per entry of a layer's unk_28 (func_8002F130)
+    u8      hasProgram;     // nonzero: resource -4 starts with the map program's exec header
+                            // (Fld_LoadMapData)
+    s8      party[3];       // per party slot: the character id a new party starts with, < 0
                             // for none (Fld_Init)
-    u8      unk_6[3];       // per character id: the actor kind of a character not in the party
+    u8      charKinds[3];   // per character id: the actor kind of a character not in the party
                             // (Fld_PlaceActors)
-    u8      unk_9;          // Fld_PlaceActors, Fld_RunPlayer, Fld_ScrWindow
-    u16     unk_A;          // copied to D_80134248..D_80134250 (Fld_StartMap)
-    u16     unk_C;
-    u16     unk_E;
-    u8      unk_10;         // 4A38C tests it for 0
-} unk8012D130_t;
+    u8      windows;        // nonzero: the characters outside the party get a fldWindows window
+                            // (Fld_PlaceActors, Fld_RunPlayer, Fld_ScrWindow)
+    u16     startX;         // the leader's place in a new map, x, z and direction / 3: copied to
+    u16     startZ;         // gameState.unk_470..unk_478 (Fld_StartMap)
+    u16     startDir;
+    u8      canEscape;      // nonzero: the Escape spell works here (Menu_CanCastSpellHere)
+} mapHeader_t;
 
 // the 0x1A-byte records fldMap.rects points at, 64 of them (Fld_FindRect; placeholder
 // names, R7): a tile rectangle unk_0..unk_4, unk_2..unk_6 (with bits 12-15 set, unk_4 and unk_6
@@ -896,49 +925,53 @@ typedef struct {
     RECT            unk_124[4];     // where the images of resources 300..303 go (func_8002F878)
 } unk8012D140_t;
 
-// An actor definition (0x12 bytes): the map's records at fldMap.actorDefs, one per actor kind;
-// an actor's unk_4 points at its own (used by 281D4, 33EE8, 472B0, 10770; placeholder names, R7)
+// An actor definition (0x12 bytes): the map's records at fldMap.actorDefs, one per actor kind, and
+// the vehicles' at vehicleDefs; an actor's def points at its own (used by 281D4, 33EE8, 472B0,
+// 10770; invented names, R7)
 typedef struct {
-    s16     unk_0;          // flag ids for Game_TestFlag (Fld_SetupActor), < 0 none: unk_0 not
-    s16     unk_2;          // set or unk_2 set takes the actor's body flags away
-    s16     unk_4;          // the animation: resource 400 + unk_4 / 100, entry unk_4 % 100;
+    s16     showFlag;       // flag ids for Game_TestFlag (Fld_SetupActor), < 0 none: showFlag not
+    s16     hideFlag;       // set or hideFlag set hides the actor
+    s16     anim;           // the animation: resource 400 + anim / 100, entry anim % 100;
                             // < 0 none
-    s16     unk_6;          // the id Fld_FindVehicle and func_8003A998 look for; also the
-                            // animation once flag unk_0 is set (flag 0x4000)
-    u8      unk_8;          // the actor's starting state (unk_8C)
-    u8      unk_9;          // its body's unk_24, / 16
-    u8      unk_A;          // the kind (func_8003AE04, func_8003AE7C)
-    u8      unk_B;          // 0: not touched (func_8003A130)
-    s16     unk_C;          // the animation entry of a falling actor (func_8003B964)
-    u16     unk_E;          // the actor's flags (unk_90), low and high halves
-    u16     unk_10;
-} UnkActorDef_800588A4;
+    s16     altAnim;        // the other animation: lifted (Fld_GrabActor), fallen
+                            // (Fld_ActorPushed), with ACTF_CHEST once flag showFlag is set; an
+                            // ACTF_VEHICLE actor's vehicle id (Fld_FindVehicle)
+    u8      state;          // the actor's starting state, ACTS_*
+    u8      speed;          // its body's speed, / 16
+    u8      kind;           // the kind (Fld_FindActor, Fld_FindActorDef), 0 for none
+    u8      breakKind;      // how it breaks when it is thrown or bombed (Fld_BreakActor); 0: a
+                            // bomb does not break it (Fld_FindBreakable)
+    s16     item;           // the item in it, < 0 for none: a chest gives it, a broken actor
+                            // drops it (its icon, resource 900: Fld_StartActorBounce)
+    u16     flagsLo;        // the actor's flags, ACTF_*: low and high halves
+    u16     flagsHi;
+} actorDef_t;
 
-// A 0x20-byte actor kind record (placeholder names, R7): the records of file 0xCD, one per kind
-// (Fld_SetupActorKind), and the vehicles' at D_80019B80 (Fld_PlaceVehicle). Fld_SetupActor sets an
-// actor's body up from it
+// A 0x20-byte actor kind record (invented names, R7): the records of file 0xCD, one per kind
+// (Fld_SetupActorKind), and the vehicles' at vehicleKinds (Fld_PlaceVehicle). Fld_SetupActor sets
+// an actor's body up from it
 typedef struct {
-    s8      unk_0;          // x in the tile, - 8
-    s8      unk_1;          // z in the tile, - 16
-    s8      unk_2;          // the body's extent: centre offsets (unk_18, unk_1A)
-    s8      unk_3;
-    u8      unk_4;          // width and depth (unk_1C, unk_1E)
-    u8      unk_5;
-    u8      unk_6;          // layer (unk_26)
-    s8      unk_7;          // direction (unk_20, unk_22); Fld_PlaceVehicle sets it
+    s8      dx;             // x in the tile, - 8
+    s8      dz;             // z in the tile, - 16
+    s8      centreX;        // the body's extent: its centre's offsets
+    s8      centreZ;
+    u8      width;          // and its width and depth
+    u8      depth;
+    u8      layer;
+    s8      dir;            // direction and facing; Fld_PlaceVehicle sets it
     u8      unk_8[0x18];
-} unkActorKind_t;
+} actorKind_t;
 
-// a 0xC-byte area record of the map, at fldMap.areas (placeholder names, R7): the tile
-// rectangle unk_0..unk_4, unk_2..unk_6 and where it is placed, unk_8, unk_A
+// a 0xC-byte area record of the map, at fldMap.areas (invented names, R7): a rectangle of tiles
+// that is copied to another place on the map when the leader comes near (Fld_SelectArea)
 typedef struct {
-    s16     unk_0;
-    s16     unk_2;
-    s16     unk_4;
-    s16     unk_6;
-    s16     unk_8;
-    s16     unk_A;
-} UnkArea_8012D138;
+    s16     x0;             // the rectangle, both edges inside
+    s16     z0;
+    s16     x1;
+    s16     z1;
+    s16     toX;            // where it is placed: the tile of its first corner
+    s16     toZ;
+} mapArea_t;
 
 // An 8-byte sound record (the common table sfxTable, the map's at fldMap.sounds), ended by
 // tones 0xFF: a sound is tones records in a row, one per voice. Snd_SetupSfx reads a tone's VAG
@@ -1025,13 +1058,13 @@ typedef struct {
     u8                  unk_22[0x2];
     void                **base;     // the map data's pointer table (Fld_LoadMapData), then the
                                     // map data's 64K base that the scripts' offsets count from
-    unk8012D130_t       *header;    // the map's header
+    mapHeader_t       *header;    // the map's header
     unk8012D134_t       *rects;     // its 64 rectangles (Fld_FindRect)
-    UnkArea_8012D138    *areas;     // its areas (Fld_SelectArea)
+    mapArea_t    *areas;     // its areas (Fld_SelectArea)
     u16                 *unk_34;    // byte offsets from base, 64 at most, 0xFFFF ends
                                     // (func_8002F250)
     unk8012D140_t       *unk_38;
-    UnkActorDef_800588A4 *actorDefs; // one per actor kind
+    actorDef_t *actorDefs; // one per actor kind
     u16                 *kindScripts; // byte offsets from base, per actor kind: the script an
                                     // actor of that kind starts (Fld_StartActorScript; the
                                     // contact tests skip a kind with 0, Fld_RunScript one below 2)
@@ -1084,8 +1117,8 @@ typedef struct {
                                                             // (cdstg067's func_8015FFF4)
     unk800D2D38_t       *unk_24;                            // the record main runs the program for
                                                             // (Fld_RunMapProgram)
-    s32                 unk_28;                             // D_800D2D1C: actors in unk_2C
-    fldActor_t          *unk_2C;                            // D_80120350
+    s32                 unk_28;                             // actorCount: actors in unk_2C
+    fldActor_t          *unk_2C;                            // fldActors
     s32                 unk_30;                             // currentRect (Fld_RunMapProgram)
     unk8011FB28_t       *unk_34;                            // D_8011FB28
     unk80120340_t       *unk_38;                            // D_80120340
@@ -1191,7 +1224,7 @@ extern RECT             D_80120230[2];      // the draw areas: func_80022E0C set
                                             // settings, Gfx_ClipToScreen (13CAC) clips [1] to it
 extern fldMotion_t      viewMotion;
 extern unk80120340_t    D_80120340;
-extern unk8011FB08_t    D_8011FB08;
+extern moveTarget_t    moveTarget;
 extern unk8011FB28_t    D_8011FB28;
 
 // the message block
@@ -1271,7 +1304,7 @@ The map's definition of actor kind (invented name, R7). Like Fld_GetRect: Fld_Pl
 the address with the table base as the first operand, which only the helper gives
 ================
 */
-static inline UnkActorDef_800588A4 *Fld_GetActorDef( s32 kind )
+static inline actorDef_t *Fld_GetActorDef( s32 kind )
 {
     return &fldMap.actorDefs[kind];
 }

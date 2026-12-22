@@ -19,7 +19,7 @@ s32 func_80159800( s32 kind )
 
     n = D_8015F634->unk_28;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == kind ) {
+        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
             break;
         }
     }
@@ -94,7 +94,7 @@ void func_801599CC( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == 0x6E ) {
+        if ( D_8015F634->unk_2C[i].def->kind == 0x6E ) {
             D_8015F634->unk_2C[i].body.layer = 1;
         }
     }
@@ -112,7 +112,7 @@ void func_80159A48( void )
     s32 i;
 
     for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->unk_A == 0x6E ) {
+        if ( D_8015F634->unk_2C[i].def->kind == 0x6E ) {
             D_8015F634->unk_2C[i].body.layer = 0;
         }
     }

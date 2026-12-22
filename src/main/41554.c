@@ -2114,7 +2114,7 @@ void Menu_DrawWindows( u_long *ot, s32 arg1 )
         if ( menuHelp->shown > 0 ) {
             Menu_DrawHelp( ot, arg1 );
         }
-        D_800D2F04 = SetSp( 0x1F8003C0 );
+        savedSp = SetSp( 0x1F8003C0 );
         for ( i = 0; i < windowCount; i++ ) {
             win = windowList[windowOrder[i]];
             if ( win->flags & WINF_SHOWN ) {
@@ -2132,7 +2132,7 @@ void Menu_DrawWindows( u_long *ot, s32 arg1 )
                 win->dispatch( WINMSG_DRAW_PANELS, win, ot, arg1 );
             }
         }
-        SetSp( D_800D2F04 );
+        SetSp( savedSp );
     }
 }
 

@@ -645,7 +645,7 @@ void func_80022684( u_long *ot, void *prim )
         if ( !( D_800D2C50 & 0x60000000 ) ) {
             id = 0;
             if ( pos->touched != 0 ) {
-                id = Fld_GetActor( pos->touched - 1 )->def->unk_A;
+                id = Fld_GetActor( pos->touched - 1 )->def->kind;
             }
             prim = Sys_Print( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
                                   worldMode ? worldRegion : currentRect, pos->body.x, pos->body.z,

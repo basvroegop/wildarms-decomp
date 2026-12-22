@@ -401,9 +401,9 @@ s32 Menu_UseItem( menuWindow_t *win )
     case -1:
         if ( gameState.leader->touched != 0 ) {
             actor = Fld_GetActor( gameState.leader->touched - 1 );
-            if ( actor->flags & 0x800000 ) {
+            if ( actor->flags & ACTF_ITEM_SCRIPT ) {
                 actor->held = 1;
-                Fld_StartActorScript( actor->def->unk_A, 0x1E4, actor );
+                Fld_StartActorScript( actor->def->kind, 0x1E4, actor );
                 break;
             }
         }
@@ -454,7 +454,7 @@ knock-back, script, mode, jump or flight, and no pending encounter
 */
 s32 Menu_IsPlayerFree( void )
 {
-    if ( ( gameState.leader->body.flags & 0x80 ) || gameState.player->knock.state != 0
+    if ( ( gameState.leader->body.flags & BODYF_FALLING ) || gameState.player->knock.state != 0
          || gameState.player->unk_7C != 0 || gameState.player->mode.state != 0
          || gameState.player->unk_E0 != 0
          || D_800D2D9C[2] != 0 ) {
@@ -491,7 +491,7 @@ s32 Menu_RunMainMenu( s32 pad )
             if ( !( D_800D2C50 & 0x60000006 ) && D_800D2C38 == 0 && D_8010DFB8.unk_D4 == 0
                  && ( pushX | pushZ ) == 0 && areaGlow == 0
                  && gameState.player->act.state == 0 && toolRequest == 0
-                 && gameState.player->unk_F2 == 0
+                 && gameState.player->escape == 0
                  && ( gameState.player->lift.actor == 0
                       || gameState.player->lift.state == 3 )
                  && Fld_IsEncounterPending() == 0 ) {

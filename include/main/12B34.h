@@ -6,8 +6,8 @@
 #include "common.h"
 
 // read only by this unit's C so far (owners open: .bss commons)
-extern s32              D_800D302C;         // set to -1 by func_80024024
-extern s32              D_800D3030;
+extern s32              leaderClutShown;         // set to -1 by func_80024024
+extern s32              leaderCellShown;
 
 //
 // 12B34.c

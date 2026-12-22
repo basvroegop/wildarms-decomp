@@ -76,8 +76,8 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `1E30C.c` | 8002EF2C-8002FAA8 | - | - | 800D25E8-800D25EC | - | - | 17 | opening holds func_8002EF2C-func_8002F934 as one file (section 9) | existence high, position high |
 | `1EE88.c` | 8002FAA8-8002FB14 | - | - | - | - | - | 1 | outside `1E30C`'s file (section 9); may be `1EEF4`'s first function | existence high, position low |
 | `1EEF4.c` | 8002FB14-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D2600 | - | - | 80 | rodata 80011570 J→D; $gp/abs conflict on D_800D2D8C, D_800D2E88; start feasible 8002DAC4..80030A14 (40 positions) | existence high, position low |
-| `281D4.c` | 80038DF4-8003E324 | 800115AC-800115C0 | 800C772C-800C7DE4 | 800D2600-800D261C | - | - | 46 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on D_800D25EC, D_800D2602, D_800D2604, D_800D2614 +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
-| `2D704.c` | 8003E324-80044B08 | 800115C0-800115FC | 800C7DE4-800C7F6C | 800D261C-800D2620 | - | - | 44 | rodata 800115C0 jtbl residue 4→0; $gp/abs conflict on D_800D2D1C; start feasible 8003E2AC..8003E754 (6 positions) | existence high, position medium |
+| `281D4.c` | 80038DF4-8003E324 | 800115AC-800115C0 | 800C772C-800C7DE4 | 800D2600-800D261C | - | - | 46 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on D_800D25EC, footprintStepCount, stepSound, footprintStepSound +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
+| `2D704.c` | 8003E324-80044B08 | 800115C0-800115FC | 800C7DE4-800C7F6C | 800D261C-800D2620 | - | - | 44 | rodata 800115C0 jtbl residue 4→0; $gp/abs conflict on actorCount; start feasible 8003E2AC..8003E754 (6 positions) | existence high, position medium |
 | `33EE8.c` | 80044B08-80052174 | 800115FC-8001169C | 800C7F6C-800C872C | 800D2620-800D2644 | - | - | 216 | rodata 800115FC jtbl residue 0→4; $gp/abs conflict on D_800D2F1E, D_800D2F24, D_800D2F2E, D_800D2F38; start feasible 80044360..8004A9F8 (114 positions) | existence high, position low |
 | `41554.c` | 80052174-80057ED0 | 8001169C-80011774 | 800C872C-800C87F0 | 800D2644-800D267C | 800D29D8-800D29E0 | 800D30B0-800DC548 | 79 | rodata 8001169C J→S; start feasible 8004ECB0..80052814 (73 positions) | existence high, position medium |
 | `472B0.c` | 80057ED0-8005992C | 80011774-800117B8 | 800C87F0-800C8928 | - | - | 800DC548-800DC8D8 | 13 | $gp/abs conflict on D_800D2660, D_800D2F60; start feasible 80056BE0..80058A98 (34 positions) | existence medium, position low |
@@ -584,6 +584,30 @@ data: `9E058 | 9EC7C` may lie at 800AF580, one of the four positions of section 
 
 Suggested files: `menu_controller.c`, `menu_map.c` (with 9EC7C's first three functions).
 
+**`281D4`: the actors of a map (lane 125, 2026-12-22; no boundary moved).** Eight banners in the `.c`
+file and its header. An actor (`fldActors`, `actorCount` of them) has a definition by kind
+(`actorDef_t`, with its flags `ACTF_*`), a body (`fldBody_t`, `BODYF_*`) that it shares with the
+characters' places, and a state (`ACTS_*`, the handlers of `actorStateFns`; from 64 on the map
+program's):
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 281D4 | the party leader's animation | 80038DF4-80039C84 | `Fld_PickLeaderAnim` | .data the pairs `standAnims`/`standFlags` .. `vehicle2Anims`/`vehicle2Flags`, `toolAnims`, `leaderAnimRes`; .sdata `leaderIdleTime`, `stepSound`, `footprintStepSound`, `stepCount`; commons `leaderClutShown`, `leaderCellShown` |
+| 281D4 | an actor's step and facing, touching another | 80039C84-8003A290 | `Fld_MoveActor`, `Fld_FaceActor`, `Fld_FindHitActor`, `Fld_FindBreakable` | .data `faceAnims4` .. `faceFlips2` |
+| 281D4 | setting the actors up, the vehicles, finding them | 8003A290-8003AEB4 | `Fld_SetupActor`, `Fld_PlaceActors`, `Fld_PlaceVehicle`, `Fld_FindActor`, .. | tables `vehicleDefs`, `vehicleKinds`; .bss `fldActors` |
+| 281D4 | the actors of a placed area | 8003AEB4-8003B270 | `Fld_MoveActorsToArea`, `Fld_MarkActor*`, `Fld_MoveActorsBack` (33EE8's areas) | `leavingArea` (33EE8's) |
+| 281D4 | the script's actors | 8003B270-8003B964 | animation, showing, placing, moves, tint, scale: what 33EE8's `Fld_Scr*` commands call | - |
+| 281D4 | starting a bounce or a fall | 8003B964-8003BB38 | `Fld_StartActorBounce` (a thrown actor, or the item out of a broken one), `Fld_StartActorFall` | .bss `actorShadow` |
+| 281D4 | the actor states | 8003BB38-8003D060 | `Fld_Actor*`, `Fld_Direction8`, `Fld_PushActor`, `Fld_ResetActors` | .data `actorStateFns`; .bss `moveTarget` |
+| 281D4 | the actors each frame | 8003D060-8003E324 | `Fld_UpdateActors`, `Fld_DrawActors` and their scratchpad wrappers | .bss `actorView` |
+
+`Fld_PickLeaderAnim` works on the player record, as 1EEF4's `Fld_PlayerFrame` and `Fld_RunFrame` do, and
+is the only user of the first 0x634 bytes of the `.data` and of all the `.sdata` it reaches through
+`$gp`; it may be the end of the leader's own file. The `.sdata` block starts 4-aligned after 1EEF4's,
+so the boundary before it stays.
+
+Suggested files: `fld_leaderanim.c`, `fld_actor.c`.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`
@@ -636,10 +660,10 @@ boundaries stay where they are and are only noted.
   `Menu_ToolsWinOpen` reads in C, went with them. They have no rodata or data of their own; `515FC`'s
   .data and .sdata already started at `toolsWinHandlers`/`D_800D2728`.
 - **`281D4`'s .sdata from 0x800D2600 (strong).** The block 0x800D25EC-0x800D261C was one `1EEF4`
-  subsegment. `func_80038DF4` (`281D4`) reaches `D_800D2600`..`D_800D2614` through `$gp`, while `1EEF4`
+  subsegment. `func_80038DF4` (`281D4`) reaches `leaderIdleTime`..`footprintStepSound` through `$gp`, while `1EEF4`
   and `33EE8` reach them only absolutely; `1EEF4` reaches `D_800D25EC`..`D_800D25FC` through `$gp`, and
-  `281D4` reaches `D_800D25EC` absolutely. `D_800D2618` (absolute users only) lies between `281D4`'s
-  `D_800D2614` and `2D704`'s `effectFrames`, so it is `281D4`'s too. Split as an asm `sdata` subsegment
+  `281D4` reaches `D_800D25EC` absolutely. `hurtSound` (absolute users only) lies between `281D4`'s
+  `footprintStepSound` and `2D704`'s `effectFrames`, so it is `281D4`'s too. Split as an asm `sdata` subsegment
   (`1EEF4` 800D25EC-800D2600, `281D4` 800D2600-800D261C); the text boundary is unchanged.
 - **Weak, not moved:** `6491C | 6824C` (the line-set functions `Btl_OpenModel`-`Btl_NewLineSet` (were
   `func_800789BC`-`func_80078DB0`) just before `6824C` use the same pools; section 5, lane 121). The weak boundary inside `515FC` at 0x80062804 was moved in section 9, on

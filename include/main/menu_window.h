@@ -369,7 +369,7 @@ extern menuTextDelay_t  D_800D2E38;
 extern s32              D_800D2E44;
 
 // read only by 41554 so far (owners open: commons and bss without an owner)
-extern u_long           D_800D2F04;         /* the stack pointer Menu_DrawWindows saves */
+extern u_long           savedSp;         /* the stack pointer Menu_DrawWindows saves */
 extern DR_MODE          D_80134BC0[2];      /* the sprites' texture window, per frame buffer */
 extern menuGlyphPrim_t  D_800DFD00[];       /* the text box's glyph sprites, 2 per line */
 extern u_long           D_800DFF58[];       /* glyph buffers (Menu_ResetGlyphs clears them) */

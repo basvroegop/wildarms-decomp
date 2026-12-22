@@ -35,7 +35,7 @@ extern s16              leaderSpeed;        // also 33EE8; the leader's speed un
                                             // 0x400: Fld_Init), compared signed
                                             // (Fld_RunPlayer)
 extern s32              turnFrame;          // frame counter of Fld_StepTurn (invented name, R7)
-extern s32              savedInvisibleTime; // the player's unk_F0 (Invisible's time), kept while
+extern s32              savedInvisibleTime; // the player's spellTime (Invisible's time), kept while
                                             // Fld_StepStrips runs (invented name, R7)
 extern s16              windowsDelay;       // frames before windowsOn may be set again (30;
                                             // cleared by Fld_Init; invented name, R7)
@@ -109,7 +109,7 @@ s32  Fld_AnyMomentum( void );
 
 // the player's steps (Fld_RunPlayer's chain): script, turn, input, lift, dash
 s32  Fld_StepLeaderScript( gameState_t *game, s32 v );   // v unread (Fld_RunPlayer passes it)
-s32  Fld_FaceTarget( gameState_t *game, s32 dir );   // turns the leader to D_8011FB08
+s32  Fld_FaceTarget( gameState_t *game, s32 dir );   // turns the leader to moveTarget
 s32  Fld_IsPlayerBusy( void );      // 1 while the player is busy
 void Fld_ShuffleDirPads( void );
 s32  Fld_StepInput( gameState_t *game, s32 v, s32 *p );
