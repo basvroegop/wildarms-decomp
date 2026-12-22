@@ -635,8 +635,8 @@ s32 Btl_CanPaySpell( btlUnit_t *unit, s32 id )
 ================
 func_80097844
 
-The default command pick: with the chance D_800DD450[0] in 100 a command 0xFC (with the
-chance D_800DD450[1]) or 0xFB; else entry D_800D2D34 when it is set; else a slot of unk_6C by a
+The default command pick: with the chance D_800DD450[0] in 100 a command CMD_RUN_AWAY (with
+the chance D_800DD450[1]) or CMD_RESTLESS; else entry D_800D2D34 when it is set; else a slot of unk_6C by a
 roll weighted with D_800DD430, the unit paying for a spell; an empty slot or slot 7 ends it
 with a command 0xFF
 ================
@@ -650,9 +650,9 @@ void func_80097844( btlCtx_t *ctx, btlUnit_t *unit )
 
     if ( Btl_Chance( 100, D_800DD450[0] ) ) {
         if ( Btl_Chance( 100, D_800DD450[1] ) ) {
-            unit->cmd->kind = 0xFC;
+            unit->cmd->kind = CMD_RUN_AWAY;
         } else {
-            unit->cmd->kind = 0xFB;
+            unit->cmd->kind = CMD_RESTLESS;
         }
         unit->cmd->action = 0;
         unit->cmd->unk_2 = 0xFF;
@@ -2202,7 +2202,7 @@ void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit )
     unit->cmds[0].kind = 0;
     unit->forceCost = 0;
     unit->force = 0;
-    if ( n == kind && !Btl_TestBit( unit->stateBits, 43 ) ) {
+    if ( n == kind && !Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
         n = func_80098F48( unit, gameState.unk_414[0].unk_0, 3 );
         if ( n != 0 ) {
             Btl_SetForce( ctx, 0, n - 1 );

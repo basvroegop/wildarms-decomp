@@ -701,7 +701,7 @@ void Btl_ReadyParty( btlCtx_t *ctx )
             func_800808A8( unit, 8 );
             if ( unit->slot == CHAR_RUDY && unit->force == FORCE_PROTECTOR ) {
                 func_800808E0( unit, 3 );
-                Btl_SetBit( unit, unit->stateBits, 0x2B );
+                Btl_SetBit( unit, unit->stateBits, UST_PROTECTOR );
             }
         }
     }
@@ -1416,8 +1416,9 @@ s32 Btl_NextInOrder( btlCtx_t *ctx )
 ================
 Btl_StartCmd
 
-Starts command kind cmd of unit: its handler (1 for CMD_ATTACK and CMD_SKILL, 2, 0x11, 0xF, 0xE
-for the others), no hit pending. Cecilia's spell 0x36 ("Randomizer") draws its spell anew: a row
+Starts command kind cmd of unit: its handler (UNITH_START for CMD_ATTACK and CMD_SKILL, UNITH_AIM,
+UNITH_SUMMON, UNITH_RUN_AWAY, UNITH_RESTLESS for the others), no hit pending. Cecilia's
+SPELL_RANDOMIZER draws its spell anew: a row
 of D_800C8F08 by her luck (D_800C8EB4), then an entry of the row (invented name, R7)
 ================
 */
@@ -1425,43 +1426,43 @@ void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd )
 {
     s32 id;
 
-    unit->handler = 0;
+    unit->handler = UNITH_IDLE;
     switch ( cmd ) {
     case CMD_ATTACK:
         func_800808A8( unit, 0 );
     case CMD_SKILL:
-        unit->handler = 1;
+        unit->handler = UNITH_START;
         if ( unit->chr == NULL ) {
             break;
         }
-        if ( unit->slot == CHAR_CECILIA && unit->cmd->action == 0x36 ) {
+        if ( unit->slot == CHAR_CECILIA && unit->cmd->action == SPELL_RANDOMIZER ) {
             // RULE-EXCEPTION: R30, retail keeps the row and the id in one register (s0)
             id = D_800C8EB4[unit->stats[STAT_LUCK]][rand() & 0xF];
             id = D_800C8F08[id][rand() % D_800C8F04[id]];
             unit->cmd->action = id;
             unit->cmd->targetGroup = ( spellDefs[id].unk_6_2 & 0x18 ) ? GROUP_PARTY : -1;
             unit->cmd->targetSlot = -1;
-            Btl_SetBit( unit, unit->stateBits, 41 );
+            Btl_SetBit( unit, unit->stateBits, UST_RANDOMIZER );
         }
         break;
     case CMD_ITEM:
-        unit->handler = 2;
+        unit->handler = UNITH_AIM;
         break;
     case CMD_GUARDIAN:
-        unit->handler = 0x11;
+        unit->handler = UNITH_SUMMON;
         break;
-    case 0xFC:
-        unit->handler = 0xE;
+    case CMD_RUN_AWAY:
+        unit->handler = UNITH_RUN_AWAY;
         break;
     case CMD_ENEMY_SKILL:
     case CMD_ENEMY_SPELL:
-        unit->handler = 2;
+        unit->handler = UNITH_AIM;
         break;
-    case CMD_ENEMY_ATTACK:      // its own label: retail's case tree splits at 0xFB
-        unit->handler = 2;
+    case CMD_ENEMY_ATTACK:      // its own label: retail's case tree splits at CMD_RESTLESS
+        unit->handler = UNITH_AIM;
         break;
-    case 0xFB:
-        unit->handler = 0xF;
+    case CMD_RESTLESS:
+        unit->handler = UNITH_RESTLESS;
         break;
     }
     unit->hitBySlot = 0xFF;

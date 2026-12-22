@@ -93,12 +93,15 @@ typedef struct {
 
 // Item ids the code names (itemNames; invented names, R7): the berries that do not wake a
 // fallen character (33EE8), the items the field allows only on the world map (4A38C's
-// Menu_CanUseItemHere), the two coins of the battle's item sound (712B4), and the 21 Guardian runes
+// Menu_CanUseItemHere), the two coins of the battle's item sound (712B4), the items of the Auto
+// Battle (858BC's func_80098E9C, 8B14C), and the 21 Guardian runes
 // "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on, worn in the EQUIP_RUNE slot (a rune index is
 // id - ITEM_FIRST_RUNE; 6C9EC, 858BC, 8B14C)
 #define ITEM_HEAL_BERRY         0x00        // "Heal Berry"
 #define ITEM_POTION_BERRY       0x01        // "Potion Berry"
 #define ITEM_MEGA_BERRY         0x02        // "Mega Berry"
+#define ITEM_REVIVE_FRUIT       0x04        // "Revive Fruit"
+#define ITEM_MEDICINE           0x07        // "Medicine"
 #define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
 #define ITEM_LUCKY_CARD         0x21        // "Lucky Card"
@@ -146,18 +149,31 @@ typedef struct {
     u8  mask;                   /* an attack's ELEM_* (passed to Btl_PickWeakUnit, copied to the unit's
                                    unk_10E); a cure's: the states it keeps (Spell_Heal) */
     u8  unk_8[0x5];
-    u8  unk_D;                  /* read by 712B4 and 74684 */
+    u8  absorbable;             /* set: UST_SUCTION and ABIL_ABSORB_MAGIC turn the spell
+                                   into MP (712B4's Btl_AbsorbsSpell); also picks the cast's
+                                   effect (func_800A2C08 or func_800A2BBC, 712B4 and 74684) */
 } spellDef_t;
 
-// Spell ids the code names (spellNames; invented names, R7): the healing spells of 33EE8 and the
-// field spells 4A38C's Menu_CanCastSpellHere restricts
+// Spell ids the code names (spellNames; invented names, R7): the healing spells of 33EE8, the
+// field spells 4A38C's Menu_CanCastSpellHere restricts and the spells of Cecilia's Auto Battle
+// (8B14C)
+#define SPELL_SHIELD            0x00        // "Shield"
+#define SPELL_REVIVE            0x04        // "Revive"
 #define SPELL_HEAL              0x05        // "Heal"
+#define SPELL_DARK_BLOW         0x09        // "Dark Blow"
+#define SPELL_LIGHT_BLOW        0x0A        // "Light Blow"
 #define SPELL_ESCAPE            0x0E        // "Escape": "Warp to dungeon entrance"
+#define SPELL_SLEEP             0x13        // "Sleep"
+#define SPELL_CONFUSION         0x1B        // "Confusion"
+#define SPELL_HI_SHIELD         0x20        // "Hi-Shield"
+#define SPELL_HYPER             0x22        // "Hyper"
 #define SPELL_INVISIBLE         0x23        // "Invisible": "Decrease encounter rate"
 #define SPELL_HI_REVIVE         0x24        // "Hi-Revive"
 #define SPELL_HI_HEAL           0x25        // "Hi-Heal"
 #define SPELL_REMEDY            0x26        // "Remedy"
+#define SPELL_RESTORE           0x27        // "Restore"
 #define SPELL_TELEPORT          0x2F        // "Teleport": "Warp to a known town"
+#define SPELL_RANDOMIZER        0x36        // "Randomizer": draws another spell (Btl_StartCmd)
 #define SPELL_HI_REMEDY         0x57        // "Hi-Remedy"
 
 // The Fast Draws, Jack's techniques ("Psycho Crack", "Sonic Buster", .. fastDrawNames): the

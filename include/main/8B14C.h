@@ -22,17 +22,17 @@ extern s16 ceciliaHealOrder[4];     /* the party slots in the order Cecilia look
 //
 // 8B14C.c
 //
-s32 Btl_CeciliaCast( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
-                     s32 arg5, s32 id );
-s32 Btl_AutoDefendMember( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 Btl_CeciliaPickSpell( btlCtx_t *ctx, s32 arg1 );
-s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 Btl_CeciliaDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
-s32 Btl_CeciliaReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 );
+s32 Btl_CeciliaCast( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 group,
+                     s32 target, s32 id );
+s32 Btl_AutoDefendMember( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 ward, s32 which );
+s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 );
+s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 );
+s32 Btl_CeciliaPickSpell( btlCtx_t *ctx, s32 mask );
+s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 );
+s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 );
+s32 Btl_CeciliaDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 );
+s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 );
+s32 Btl_CeciliaReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 );
 void Btl_CeciliaAutoTurn( btlCtx_t *ctx, btlUnit_t *unit );
 void Btl_CeciliaAutoCmd( btlCtx_t *ctx, btlUnit_t *unit );
 armDef_t *Btl_GetArmDef( s32 id );

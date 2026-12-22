@@ -840,7 +840,7 @@ void func_8007EF14( btlCtx_t *ctx, s32 id )
 
     unit = &ctx->party->unit[id];
     unit->unk_10D = 0;
-    if ( Btl_TestBit( unit->stateBits, 0x2B ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
         unit->unk_10D++;
     } else {
         if ( ( unit->cmds[0].kind & 0xF ) == 2 ) {
@@ -1181,7 +1181,7 @@ void func_8007F710( btlUnit_t *unit )
     if ( Btl_TestBit( unit->stateBits, 0x22 ) ) {
         func_8008046C( &unit->stats[STAT_DEFENCE], 100, 9990 );
     }
-    if ( Btl_TestBit( unit->stateBits, 0x2B ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
         func_8008046C( &unit->stats[STAT_DEFENCE], 100, 9990 );
         func_8008046C( &unit->stats[STAT_RESISTANCE], 100, 9990 );
         func_8008046C( &unit->stats[STAT_PARRY], 100, 990 );
@@ -2218,9 +2218,9 @@ void func_800817D4( btlCtx_t *ctx, btlUnit_t *unit )
     s32 id;
 
     id = unit->cmd->action;
-    if ( Btl_TestBit( unit->stateBits, 0x29 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_RANDOMIZER ) ) {
         id = 0x36;
-        Btl_ClearBit( unit, unit->stateBits, 0x29 );
+        Btl_ClearBit( unit, unit->stateBits, UST_RANDOMIZER );
     }
     entry = &spellDefs[id];
     if ( unit->group == GROUP_PARTY ) {

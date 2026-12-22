@@ -899,7 +899,7 @@ s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
             target->stateTimers[UST_NULLIFY] = -6;
             Btl_ClearCmds( 0, group, slot );
             Btl_CancelForce( 0, group, slot );
-            Btl_ClearBit( target, target->stateBits, 0x2B );
+            Btl_ClearBit( target, target->stateBits, UST_PROTECTOR );
             break;
         case UST_CONFUSION:
             target->stateTimers[UST_CONFUSION] = -4;
@@ -917,7 +917,7 @@ s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
             target->stateTimers[UST_SLEEP] = -3;
             Btl_ClearCmds( 0, group, slot );
             Btl_CancelForce( 0, group, slot );
-            Btl_ClearBit( target, target->stateBits, 0x2B );
+            Btl_ClearBit( target, target->stateBits, UST_PROTECTOR );
             Btl_PlayAnim( ctx, target->objId, -1, 1 );
             break;
         }

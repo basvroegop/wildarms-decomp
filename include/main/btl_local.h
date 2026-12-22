@@ -123,7 +123,22 @@ enum {
 #define BTL_MSG_GELLA           12      // "<n> gella received."
 #define BTL_MSG_ITEM            13      // "<item> acquired."
 #define BTL_MSG_MASTERED        15      // " has been mastered!!"
+#define BTL_MSG_ITEM_USED       27      // "<item> used!" (Btl_PartyUseItem)
 #define BTL_MSG_NO_RUN          28      // "Can't run from this battle!"
+#define BTL_MSG_CRITICAL        29      // "A Critical Hit!!!" (Btl_MonsterReact)
+#define BTL_MSG_POWER_RELEASED  35      // "<item> power released!": FORCE_MYSTIC's item
+#define BTL_MSG_SKILL           36      // a party skill's name: the ARM, Fast Draw or spell
+                                        // (Btl_PartyStartSkill)
+#define BTL_MSG_ENEMY_SKILL     39      // a monster's skill or spell name (Btl_MonsterStartSkill)
+#define BTL_MSG_COUNTER         40      // "Counterattack!" (Btl_PartyCounter, Btl_MonsterCounter)
+#define BTL_MSG_RESTLESS        41      // " is restless!" (Btl_MonsterRestless)
+#define BTL_MSG_FORCE           42      // a Force command's name and "!" (forceNames;
+                                        // Btl_PartyAim)
+#define BTL_MSG_GUARDIAN        56      // the Guardian's name, by summonPlace (Btl_PartySummon)
+#define BTL_MSG_TAKES_BLOW      61      // "<item> takes the blow!": ABIL_SACRIFICE's accessory
+                                        // (Btl_PartyDown)
+#define BTL_MSG_NO_MP           66      // "Not enough MP!"
+#define BTL_MSG_SILENCED        67      // "Silenced!": UST_SILENCE stops the skill
 
 // A party unit's Force commands (btlUnit_t.force, 1..4; invented names, R7, from forceNames, four
 // per character: forceNames[slot * 4 + force - 1]). The second is every character's "Summon
@@ -193,7 +208,11 @@ enum {
 #define UST_LOCK_STATE          31      // no state can be set (Btl_ResistsState)
 #define UST_BANISH              32
 #define UST_DUMMY_DOLL          40      // its value: the unit's maxHp
+#define UST_RANDOMIZER          41      // the spell was drawn by "Randomizer" (SPELL_RANDOMIZER,
+                                        // Btl_StartCmd): its cost is paid, once (func_800817D4)
 #define UST_ERASER              42
+#define UST_PROTECTOR           43      // Rudy's FORCE_PROTECTOR is on (Btl_ReadyParty): he takes
+                                        // the hits meant for the others (Btl_PartyProtect)
 
 // The battle's state bits (btlStates_t; invented names, R7), by the spell and item handlers
 // that set them (33EE8)
@@ -266,6 +285,9 @@ typedef struct {
 #define CMD_SKILL               3
 #define CMD_ITEM                4
 #define CMD_GUARDIAN            5
+#define CMD_RESTLESS            0xFB    // a monster does nothing: " is restless!"
+                                        // (Btl_MonsterRestless; 858BC's picker)
+#define CMD_RUN_AWAY            0xFC    // a monster flees: " runs away." (Btl_MonsterRunAway)
 #define CMD_ENEMY_SKILL         0xFD
 #define CMD_ENEMY_SPELL         0xFE
 #define CMD_ENEMY_ATTACK        0xFF
@@ -411,11 +433,13 @@ struct btlUnit_t {
                                                Btl_InitParty clears it with memset */
     u8                      unk_18C;        /* 62670 passes unk_18C - 1 to Btl_PlayAnim */
     u8                      step;           /* step of the unit's handler (712B4, 74684) */
-    u16                     handler;        /* func_80081074 (6C9EC) runs entry handler of
-                                               partyHandlers or monsterHandlers; lhu everywhere */
+    u16                     handler;        /* UNITH_*: func_80081074 (6C9EC) runs entry handler
+                                               of partyHandlers or monsterHandlers; lhu
+                                               everywhere */
     s32                     (*stepFn)( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
                                             /* the step handler: Btl_InitParty (55710) sets
-                                               74684's Btl_RunPartyHandler */
+                                               74684's Btl_RunPartyHandler, the monsters'
+                                               Btl_RunMonsterHandler */
     btlMove_t               move;           /* where the unit is (Btl_RunState puts its view
                                                there each frame) */
     s16                     objId;          /* its btlObjs record */
@@ -423,6 +447,32 @@ struct btlUnit_t {
                                                monsters grow to it, Btl_StateMonstersAppear) */
     s32                     unk_1D4;        /* added to ctx->extraGella (74684) */
 };
+
+// A unit's handlers (btlUnit_t.handler; invented names, R7): the entries of 74684's partyHandlers
+// (712B4's Btl_Party*) and monsterHandlers (74684's Btl_Monster*), the same step at the same index
+// in both. Btl_StartCmd starts a command at UNITH_START (attack, skill) or UNITH_AIM (item, the
+// monsters' commands); each handler runs its unit->step and hands on by setting the next
+#define UNITH_IDLE              0       // waiting; the step's end
+#define UNITH_START             1       // a party command's retarget
+#define UNITH_AIM               2       // faces the target (the party: the Force's start)
+#define UNITH_ATTACK            3       // the plain attack, its frames and hits
+#define UNITH_RETURN            4       // back to its place (the target dodges until then)
+#define UNITH_TAKE_HIT          5       // parry, critical hit and damage of a hit taken
+#define UNITH_REACT             6       // the hit's animation and effects
+#define UNITH_DAMAGE            7       // the number shown, HP taken off
+#define UNITH_DODGE             8       // a parried hit
+#define UNITH_COUNTER           9       // "Counterattack!"
+#define UNITH_DOWN              10      // HP 0: down (the party) or beaten (the monsters)
+#define UNITH_SKILL             11      // a skill's name and cost (13 the same handler)
+#define UNITH_RUN_SKILL         12      // the skill's effect
+#define UNITH_USE_ITEM          14      // the party: an item's name and use
+#define UNITH_RUN_AWAY          14      // the monsters: CMD_RUN_AWAY
+#define UNITH_RUN_ITEM          15      // the party: the item's effect
+#define UNITH_RESTLESS          15      // the monsters: CMD_RESTLESS
+#define UNITH_SUMMON            17      // the party: a Guardian comes (19 the same handler)
+#define UNITH_GUARDIAN          18      // the party: the Guardian's attack
+#define UNITH_PROTECT           20      // the party: Rudy takes a hit for another (UST_PROTECTOR)
+#define UNITH_GO_HOME           21      // the party: back to its place once the effects are done
 
 // The battle's state record at btlCtx_t.states (invented names, R7), the context's counterpart of
 // a unit's stateBits, stateTimers, stateValues. One object: 6C9EC's func_800807C4 passes its

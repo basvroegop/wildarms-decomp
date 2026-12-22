@@ -50,7 +50,7 @@ Starts the next step at once
 s32 Btl_MonsterIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     unit->step = 0;
-    unit->handler = 0;
+    unit->handler = UNITH_IDLE;
     return 0;
 }
 
@@ -105,7 +105,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             dist = func_8006FF60( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot, unit->unk_104 );
             func_8007B138( ctx, &move, dist / 20 );
             unit->step = 0;
-            unit->handler = 3;
+            unit->handler = UNITH_ATTACK;
             break;
         case 0xFD:
             if ( ( unit->def->unk_87 & 0x80 ) && !Btl_TestBit( unit->stateBits, 45 )
@@ -119,7 +119,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( !Btl_IsCameraMoving( ctx ) ) {
                 Btl_ClearBit( unit, unit->stateBits, 45 );
                 unit->step = 0;
-                unit->handler = 11;
+                unit->handler = UNITH_SKILL;
             }
             break;
         }
@@ -191,7 +191,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         case 4:
             if ( obj->anim.flags & 0x1 ) {
-                unit->handler = 4;
+                unit->handler = UNITH_RETURN;
                 unit->step = 0;
                 unit->flags &= ~0x2;
             }
@@ -261,7 +261,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         case 6:
             if ( obj->anim.flags & 0x1 ) {
-                unit->handler = 4;
+                unit->handler = UNITH_RETURN;
                 unit->step = 0;
                 unit->flags &= ~0x2;
                 Btl_StopCamera( ctx, 2 );
@@ -302,7 +302,7 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         case 5:
             if ( obj->anim.flags & 0x1 ) {
-                unit->handler = 4;
+                unit->handler = UNITH_RETURN;
                 unit->step = 0;
                 unit->flags &= ~0x2;
                 Btl_StopCamera( ctx, 2 );
@@ -334,7 +334,7 @@ s32 Btl_MonsterReturn( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     } else if ( !Btl_StepMove( &unit->move ) ) {
         Gfx_ResetViewTurn( &obj->view );
         unit->step = 0;
-        unit->handler = 0;
+        unit->handler = UNITH_IDLE;
     }
 }
 
@@ -364,7 +364,7 @@ s32 Btl_MonsterTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             Btl_SetDown( ctx, unit );
             unit->step = 11;
-            unit->handler = 10;
+            unit->handler = UNITH_DOWN;
             unit->flags |= 0x1000;
             Btl_StartModelBurst( ctx, unit, 2, 2, 10 );
         } else if ( !( unit->flags & 0x20 ) ) {
@@ -383,31 +383,31 @@ s32 Btl_MonsterTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     Btl_SaveHp( unit );
                     func_8007DDBC( 5, ctx->group, ctx->slot );
                     unit->step = 0;
-                    unit->handler = 7;
+                    unit->handler = UNITH_DAMAGE;
                 } else {
                     unit->step = 0;
-                    unit->handler = 6;
+                    unit->handler = UNITH_REACT;
                 }
             } else {
                 func_8007DDBC( 6, ctx->group, ctx->slot );
                 unit->hits = 0;
                 unit->step = 0;
-                unit->handler = 7;
+                unit->handler = UNITH_DAMAGE;
             }
         } else {
-            unit->handler = 8;
+            unit->handler = UNITH_DODGE;
             unit->hits = 0;
             unit->step = 0;
             unit->flags &= ~0x10;
         }
     } else if ( unit->flags & 0x20 ) {
-        unit->handler = 8;
+        unit->handler = UNITH_DODGE;
         unit->hits = 0;
         unit->step = 0;
         unit->flags &= ~0x10;
     } else {
         unit->step = 0;
-        unit->handler = 6;
+        unit->handler = UNITH_REACT;
     }
 }
 
@@ -492,7 +492,7 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     unit->step = 1;
                 } else {
                     // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-                    func_8007D660( 0x1D, 0, 0, 0, 0, 0 );
+                    func_8007D660( BTL_MSG_CRITICAL, 0, 0, 0, 0, 0 );
                 }
             }
         }
@@ -516,7 +516,7 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_800A2E04( ctx, unit );
             if ( D_80104C88.unk_0 == 0 ) {
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-                func_8007D660( 0x1D, 0, 0, 0, 0, 0 );
+                func_8007D660( BTL_MSG_CRITICAL, 0, 0, 0, 0, 0 );
             }
             unit->step = 10;
         }
@@ -529,10 +529,10 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 11:
         if ( unit->flags & 0x8 ) {
             unit->step = 0;
-            unit->handler = 0;
+            unit->handler = UNITH_IDLE;
         } else {
             unit->step = 0;
-            unit->handler = 7;
+            unit->handler = UNITH_DAMAGE;
         }
         break;
     }
@@ -561,7 +561,7 @@ s32 Btl_MonsterDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Btl_PlayAnim( ctx, unit->objId, -1, 1 );
         Btl_SetDown( ctx, unit );
         unit->step = 0;
-        unit->handler = 10;
+        unit->handler = UNITH_DOWN;
         if ( unit->def->unk_88 & 0x8000 ) {
             battleMenuRingSound = 0x2A;
             func_80090540();
@@ -573,7 +573,7 @@ s32 Btl_MonsterDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_PlayAnim( ctx, unit->objId, 0, 0 );
         }
         unit->step = 0;
-        unit->handler = 9;
+        unit->handler = UNITH_COUNTER;
     }
 }
 
@@ -593,10 +593,10 @@ s32 Btl_MonsterCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( ( unit->def->unk_87 & 0x2 ) && func_80081634( ctx, unit ) ) {
             unit->step++;
             // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
-            func_8007D660( 0x28, 0, 0, 0, 0, 0, 0 );
+            func_8007D660( BTL_MSG_COUNTER, 0, 0, 0, 0, 0, 0 );
         } else {
             unit->step = 0;
-            unit->handler = 0;
+            unit->handler = UNITH_IDLE;
         }
     } else {
         unit->cmd = &unit->counterCmd;
@@ -604,7 +604,7 @@ s32 Btl_MonsterCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->cmd->targetGroup = unit->hitByGroup;
         unit->cmd->targetSlot = unit->hitBySlot;
         unit->step = 0;
-        unit->handler = 2;
+        unit->handler = UNITH_AIM;
         unit->flags |= 0x4;
     }
 }
@@ -637,17 +637,17 @@ s32 Btl_MonsterDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
     } else if ( unit->def->unk_87 & 0x1 ) {
         Btl_StepMove( &unit->move );
-        if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == 4 ) {
+        if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == UNITH_RETURN ) {
             unit->hitAmount = -1;
             func_8007DDBC( 6, ctx->group, ctx->slot );
             unit->move.pos = unit->move.from;
             Gfx_TurnView( &obj->view, 0, 0x200, 0 );
-            unit->handler = 9;
+            unit->handler = UNITH_COUNTER;
             unit->step = 0;
             unit->flags &= ~0x20;
         }
-    } else if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == 4 ) {
-        unit->handler = 9;
+    } else if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == UNITH_RETURN ) {
+        unit->handler = UNITH_COUNTER;
         unit->step = 0;
         unit->flags &= ~0x20;
     }
@@ -755,12 +755,12 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                         slot = group->ids[j];
                         other = &group->unit[slot];
                         other->step = 0;
-                        other->handler = 0;
+                        other->handler = UNITH_IDLE;
                         Btl_QueueRemoval( g, slot );
                     }
                 }
                 unit->step = 13;
-                unit->handler = 10;
+                unit->handler = UNITH_DOWN;
             } else {
                 unit->step = 1;
                 func_80079824( ctx, unit );
@@ -908,7 +908,7 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             ctx->dropCount++;
         }
         unit->step = 0;
-        unit->handler = 0;
+        unit->handler = UNITH_IDLE;
         break;
     case 10:
     case 14:
@@ -942,7 +942,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 0:
             unit->step++;
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( 0x27, 0, 0, unit->cmd->action, 0, 0, 0 );
+            func_8007D660( BTL_MSG_ENEMY_SKILL, 0, 0, unit->cmd->action, 0, 0, 0 );
             Btl_PlayAnim( ctx, unit->objId, 3, 4 );
             battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->unk_6[2];
             func_80071740( (s32)ctx, 2, unit->cmd->action, 0 );
@@ -951,7 +951,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
             if ( func_8008E14C( obj, unit ) ) {
                 unit->step++;
-                if ( spellDefs[unit->cmd->action].unk_D ) {
+                if ( spellDefs[unit->cmd->action].absorbable ) {
                     func_800A2C08( ctx, unit );
                 } else {
                     func_800A2BBC( ctx, unit );
@@ -964,7 +964,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 2 );
                 func_800817D4( ctx, unit );
                 unit->step = 0;
-                unit->handler = 12;
+                unit->handler = UNITH_RUN_SKILL;
             } else {
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
             }
@@ -975,7 +975,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 0:
             unit->step++;
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( 0x27, unit->group, unit->cmd->targetSlot, unit->cmd->action, 0, 0, 0 );
+            func_8007D660( BTL_MSG_ENEMY_SKILL, unit->group, unit->cmd->targetSlot, unit->cmd->action, 0, 0, 0 );
             battleMenuRingSound = (s8)Btl_GetEnemySkillDef( unit->cmd->action )->unk_6[2];
             func_80071740( (s32)ctx, 3, unit->cmd->action, 0 );
             break;
@@ -983,7 +983,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( D_80104C88.unk_0 == 0 ) {
                 func_80071740( (s32)ctx, 3, unit->cmd->action, 2 );
                 unit->step = 0;
-                unit->handler = 12;
+                unit->handler = UNITH_RUN_SKILL;
             } else {
                 func_80071740( (s32)ctx, 3, unit->cmd->action, 1 );
             }
@@ -1014,11 +1014,11 @@ s32 Btl_MonsterRunSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Gfx_ResetViewTurn( &obj->view );
             Btl_PlayAnim( ctx, unit->objId, 0, 0 );
             unit->step = 0;
-            unit->handler = 0;
+            unit->handler = UNITH_IDLE;
             break;
         case 2:
             unit->step = 0;
-            unit->handler = 4;
+            unit->handler = UNITH_RETURN;
             break;
         }
     }
@@ -1066,7 +1066,7 @@ s32 Btl_MonsterRunAway( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             obj->flags = 0;
             Btl_QueueRemoval( ctx->group, ctx->slot );
             unit->step = 0;
-            unit->handler = 0;
+            unit->handler = UNITH_IDLE;
         }
         break;
     }
@@ -1087,12 +1087,12 @@ s32 Btl_MonsterRestless( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         Btl_PlayAnim( ctx, unit->objId, -1, 8 );
         // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
-        func_8007D660( 0x29, ctx->group, ctx->slot, 0, 0, 0, 0 );
+        func_8007D660( BTL_MSG_RESTLESS, ctx->group, ctx->slot, 0, 0, 0, 0 );
         ctx->cam.handler[CAM_EYE] = CAMH_HOME;
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
     } else if ( D_80104C88.unk_0 == 0 ) {
         unit->step = 0;
-        unit->handler = 0;
+        unit->handler = UNITH_IDLE;
     }
 }
 

@@ -2535,7 +2535,7 @@ s32 Spell_Sleep( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         unit->stateTimers[UST_SLEEP] = e->unk_8[0];
         Btl_ClearCmds( 0, group, slot );
         Btl_CancelForce( 0, group, slot );
-        Btl_ClearBit( unit, unit->stateBits, 0x2B );
+        Btl_ClearBit( unit, unit->stateBits, UST_PROTECTOR );
         Btl_PlayAnim( ctx, unit->objId, -1, 1 );
     }
     return 1;

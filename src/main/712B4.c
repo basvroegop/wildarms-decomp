@@ -35,7 +35,7 @@ s32 Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
     s32                 ret;
 
     ret = 0;
-    if ( spellDefs[id].unk_D ) {
+    if ( spellDefs[id].absorbable ) {
         unit = &ctx->groups.group[group].unit[slot];
         if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->abilities, 14 ) ) {
             ret = 1;
@@ -98,7 +98,7 @@ s32 Btl_PartyIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Btl_ResetPartyPose( ctx, ctx->slot );
     }
     unit->step = 0;
-    unit->handler = 0;
+    unit->handler = UNITH_IDLE;
     return 0;
 }
 
@@ -126,14 +126,14 @@ s32 Btl_PartyStart( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
         } else {
             unit->step = 0;
-            unit->handler = 2;
+            unit->handler = UNITH_AIM;
         }
         break;
     case 2:
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
             unit->step = 0;
-            unit->handler = 12;
+            unit->handler = UNITH_RUN_SKILL;
         }
         break;
     }
@@ -191,7 +191,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 0 );
                 }
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-                func_8007D660( 0x2A, 0, ctx->slot, unit->force - 1, 0, 0 );
+                func_8007D660( BTL_MSG_FORCE, 0, ctx->slot, unit->force - 1, 0, 0 );
                 func_8007D11C( ctx, unit );
                 switch ( abs( forceStartKind ) ) {
                 case 1:
@@ -299,15 +299,15 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_8007D140( ctx, unit, target );
             }
             unit->step = 0;
-            unit->handler = 3;
+            unit->handler = UNITH_ATTACK;
             break;
         case 3:
             unit->step = 0;
-            unit->handler = 11;
+            unit->handler = UNITH_SKILL;
             break;
         case 4:
             unit->step = 0;
-            unit->handler = 14;
+            unit->handler = UNITH_USE_ITEM;
             break;
         }
         break;
@@ -403,7 +403,7 @@ s32 Btl_PartyAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->flags &= ~0x2;
             func_800808A8( unit, 2 );
             unit->step = 0;
-            unit->handler = 4;
+            unit->handler = UNITH_RETURN;
         }
         break;
     }
@@ -434,7 +434,7 @@ s32 Btl_PartyReturn( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Gfx_TurnView( &obj->view, 0, 0x800, 0 );
         Btl_ResetPartyPose( ctx, ctx->slot );
         unit->step = 0;
-        unit->handler = 0;
+        unit->handler = UNITH_IDLE;
     }
 }
 
@@ -453,8 +453,9 @@ s32 Btl_PartyTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     s32 flag;
 
     if ( !( unit->flags & 0x10 ) ) {
-        if ( ( ctx->slot == 1 && unit->force == 3 )
-             || ( ctx->slot != 0 && Btl_TestBit( ctx->party->unit[0].stateBits, 43 ) )
+        if ( ( ctx->slot == CHAR_JACK && unit->force == FORCE_SONIC_VISION )
+             || ( ctx->slot != CHAR_RUDY
+                  && Btl_TestBit( ctx->party->unit[CHAR_RUDY].stateBits, UST_PROTECTOR ) )
              || Btl_TestBit( unit->stateBits, UST_HIDE ) ) {
             flag = 1;
         } else {
@@ -480,25 +481,25 @@ s32 Btl_PartyTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 Btl_SaveHp( unit );
                 func_8007DDBC( 5, ctx->group, ctx->slot );
                 unit->step = 0;
-                unit->handler = 7;
+                unit->handler = UNITH_DAMAGE;
             } else {
                 unit->step = 0;
-                unit->handler = 6;
+                unit->handler = UNITH_REACT;
             }
         } else {
-            unit->handler = 8;
+            unit->handler = UNITH_DODGE;
             unit->hits = 0;
             unit->step = 0;
             unit->flags &= ~0x10;
         }
     } else if ( unit->flags & 0x20 ) {
-        unit->handler = 8;
+        unit->handler = UNITH_DODGE;
         unit->hits = 0;
         unit->step = 0;
         unit->flags &= ~0x10;
     } else {
         unit->step = 0;
-        unit->handler = 6;
+        unit->handler = UNITH_REACT;
     }
 }
 
@@ -538,12 +539,12 @@ s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 Btl_StartDummyDollEffect( ctx, NULL, unit );
             }
             unit->step = 0;
-            unit->handler = 0x15;
+            unit->handler = UNITH_GO_HOME;
             return;
         }
         if ( ( unit->flags & 0x100 )
              || ( target->cmd->kind == 0xFF && target->cmd->targetSlot != 0
-                  && unit->slot == 0 && Btl_TestBit( unit->stateBits, 0x2B ) ) ) {
+                  && unit->slot == CHAR_RUDY && Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) ) {
             Btl_PlayAnim( ctx, unit->objId, 2, 4 );
         }
         if ( target->cmd->kind == 0xFF ) {
@@ -559,10 +560,10 @@ s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     } else if ( obj->anim.flags & 0x1 ) {
         if ( unit->flags & 0x8 ) {
             unit->step = 0;
-            unit->handler = 0;
+            unit->handler = UNITH_IDLE;
         } else {
             unit->step = 0;
-            unit->handler = 7;
+            unit->handler = UNITH_DAMAGE;
         }
     }
 }
@@ -588,16 +589,16 @@ s32 Btl_PartyDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         group = &ctx->groups.group[unit->hitByGroup];
         if ( ( group->unit + unit->hitBySlot )->cmd->targetSlot == 0
-             || unit->slot != 0 || !Btl_TestBit( unit->stateBits, 43 ) ) {
+             || unit->slot != CHAR_RUDY || !Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
             func_800808A8( unit, 5 );
         }
     } else {
         if ( func_80080F94( ctx, unit, ctx->group, ctx->slot ) ) {
             unit->step = 0;
-            unit->handler = 10;
+            unit->handler = UNITH_DOWN;
         } else {
             unit->step = 0;
-            unit->handler = 9;
+            unit->handler = UNITH_COUNTER;
         }
     }
 }
@@ -629,16 +630,16 @@ s32 Btl_PartyCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->cmd->targetGroup = unit->hitByGroup;
             unit->cmd->targetSlot = unit->hitBySlot;
             unit->step = 0;
-            unit->handler = 1;
+            unit->handler = UNITH_START;
         } else if ( func_80081634( ctx, unit ) ) {
             unit->step++;
             // RULE-EXCEPTION: R25, a seventh argument the callee does not read (6C9EC.h)
-            func_8007D660( 0x28, 0, 0, 0, 0, 0, 0 );
+            func_8007D660( BTL_MSG_COUNTER, 0, 0, 0, 0, 0, 0 );
         } else {
             Btl_ResetPartyPose( ctx, ctx->slot );
             Btl_SetMovePos( &unit->move, &unit->home );
             unit->step = 0;
-            unit->handler = 0;
+            unit->handler = UNITH_IDLE;
         }
     } else {
         unit->cmd = &unit->counterCmd;
@@ -646,7 +647,7 @@ s32 Btl_PartyCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->cmd->targetGroup = unit->hitByGroup;
         unit->cmd->targetSlot = unit->hitBySlot;
         unit->step = 0;
-        unit->handler = 2;
+        unit->handler = UNITH_AIM;
         unit->flags |= 0x4;
     }
 }
@@ -669,7 +670,7 @@ s32 Btl_PartyDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     group = &ctx->groups.group[unit->hitByGroup];
     party = ctx->party;
     if ( ( group->unit + unit->hitBySlot )->cmd->targetSlot != 0
-         && Btl_TestBit( party->unit[0].stateBits, 43 ) ) {
+         && Btl_TestBit( party->unit[0].stateBits, UST_PROTECTOR ) ) {
         if ( unit->step == 0 ) {
             unit->step++;
             unit->move.from = unit->move.pos;
@@ -677,17 +678,17 @@ s32 Btl_PartyDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->move.to.vy = 0;
             unit->move.to.vz -= 0x5000;
             party->unit[0].step = 0;
-            party->unit[0].handler = 20;
+            party->unit[0].handler = UNITH_PROTECT;
             party->unit[0].hitBySlot = ctx->slot;
             party->unit[0].hitByGroup = ctx->group;
             unit->move.frames = 4;
             unit->move.left = 4;
         } else {
             Btl_StepMove( &unit->move );
-            if ( party->unit[0].handler == 0 || Btl_TestBit( party->unit[0].stateBits, 44 ) ) {
+            if ( party->unit[0].handler == UNITH_IDLE || Btl_TestBit( party->unit[0].stateBits, 44 ) ) {
                 unit->move.pos = unit->move.from;
                 unit->step = 0;
-                unit->handler = 0;
+                unit->handler = UNITH_IDLE;
                 unit->flags &= ~0x20;
             }
         }
@@ -704,12 +705,12 @@ s32 Btl_PartyDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         func_800808A8( unit, 7 );
     } else {
         Btl_StepMove( &unit->move );
-        if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == 4 ) {
+        if ( ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot].handler == UNITH_RETURN ) {
             unit->hitAmount = -1;
             func_8007DDBC( 6, ctx->group, ctx->slot );
             unit->move.pos = unit->move.from;
             Gfx_TurnView( &obj->view, 0, -0x200, 0 );
-            unit->handler = 9;
+            unit->handler = UNITH_COUNTER;
             unit->step = 0;
             unit->flags &= ~0x20;
         }
@@ -752,15 +753,15 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_SaveHp( unit );
             func_8007DDBC( 5, ctx->group, ctx->slot );
             // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( 0x3D, 0, unit->chr->equip[EQUIP_ACCESSORY], 0, 0, 0 );
+            func_8007D660( BTL_MSG_TAKES_BLOW, 0, unit->chr->equip[EQUIP_ACCESSORY], 0, 0, 0 );
             unit->chr->equip[EQUIP_ACCESSORY] = -1;
             unit->step++;
         } else {
-            if ( Btl_TestBit( unit->stateBits, 43 ) ) {
+            if ( Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
                 Btl_ResetPartyPose( ctx, ctx->slot );
                 Btl_SetMovePos( &unit->move, &unit->home );
                 Btl_SetDown( ctx, unit );
-                Btl_SetBit( unit, unit->stateBits, 43 );
+                Btl_SetBit( unit, unit->stateBits, UST_PROTECTOR );
                 Btl_SetBit( unit, unit->stateBits, 44 );
             } else {
                 Btl_SetDown( ctx, unit );
@@ -776,12 +777,12 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( unit->step == 1 ) {
                 Btl_SetDown( ctx, unit );
             }
-            if ( Btl_TestBit( unit->stateBits, 43 ) ) {
+            if ( Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
                 unit->step = 0;
-                unit->handler = 21;
+                unit->handler = UNITH_GO_HOME;
             } else {
                 unit->step = 0;
-                unit->handler = 0;
+                unit->handler = UNITH_IDLE;
             }
         }
         break;
@@ -846,7 +847,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     s32                 group;
     s32                 k;
     s32                 i;
-    s32                 sound;
+    s32                 msg;
     s32                 id;
     s32                 dist;
     s32                 cost;
@@ -859,12 +860,12 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_80071740( (s32)ctx, 0, unit->cmd->action, 0 );
             func_8007B138( ctx, &unit->move, 3 );
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( 0x24, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
+            func_8007D660( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
             D_80104C88.unk_24 = 20;
         } else if ( D_80104C88.unk_0 == 0 ) {
             func_80071740( (s32)ctx, 0, unit->cmd->action, 2 );
             unit->step = 0;
-            unit->handler = 12;
+            unit->handler = UNITH_RUN_SKILL;
         } else {
             func_80071740( (s32)ctx, 0, unit->cmd->action, 1 );
         }
@@ -896,14 +897,14 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 kind = gameState.fastDraws[unit->cmd->unk_2].id;
             }
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( 0x24, 0, ctx->slot, kind, 0, 0, 0 );
+            func_8007D660( BTL_MSG_SKILL, 0, ctx->slot, kind, 0, 0, 0 );
             D_80104C88.unk_24 = 20;
             gameState.fastDraws[unit->cmd->unk_2].id &= 0xF;
             unit->cmd->action &= 0xF;
             break;
         miss:
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
-            func_8007D660( 0x24, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
+            func_8007D660( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
             D_80104C88.unk_24 = 20;
             if ( Btl_TestBit( unit->stateBits, UST_NULLIFY ) || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
                 Btl_ClearCmds( 0, unit->group, unit->slot );
@@ -917,9 +918,9 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_80071740( (s32)ctx, 1, unit->cmd->action, 2 );
                 if ( gameState.chars[CHAR_JACK].mp - gameState.fastDraws[unit->cmd->unk_2].cost
                      < 0 ) {
-                    sound = 0x42;
+                    msg = BTL_MSG_NO_MP;
                 } else if ( Btl_TestBit( unit->stateBits, UST_SILENCE ) ) {
-                    sound = 0x43;
+                    msg = BTL_MSG_SILENCED;
                 } else {
                     cmd = unit->cmd;
                     if ( cmd->action == 0 || cmd->action == 5 ) {
@@ -933,12 +934,12 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                         func_8007B138( ctx, &unit->move, dist / 20 );
                     }
                     unit->step = 0;
-                    unit->handler = 12;
+                    unit->handler = UNITH_RUN_SKILL;
                     break;
                 }
                 unit->step++;
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-                func_8007D660( sound, 0, 0, 0, 0, 0 );
+                func_8007D660( msg, 0, 0, 0, 0, 0 );
                 battleMenuRingSound = -1;
             } else {
                 func_80071740( (s32)ctx, 1, unit->cmd->action, 1 );
@@ -947,7 +948,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 2:
             if ( D_80104C88.unk_0 == 0 ) {
                 unit->step = 0;
-                unit->handler = 0;
+                unit->handler = UNITH_IDLE;
             }
             break;
         }
@@ -956,15 +957,15 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         switch ( unit->step ) {
         case 0:
             unit->step++;
-            if ( unit->force == 1 ) {
+            if ( unit->force == FORCE_MYSTIC ) {
                 battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 0 );
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 2 );
                 unit->step = 0;
-                unit->handler = 12;
+                unit->handler = UNITH_RUN_SKILL;
             } else {
                 // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list
-                func_8007D660( 0x24, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
+                func_8007D660( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
                 Btl_PlayAnim( ctx, unit->objId, 9, 4 );
                 func_8007D3D8( ctx, unit );
                 battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
@@ -975,7 +976,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
             if ( obj->anim.frame == frames[0] ) {
                 unit->step++;
-                if ( spellDefs[unit->cmd->action].unk_D ) {
+                if ( spellDefs[unit->cmd->action].absorbable ) {
                     func_800A2C08( ctx, unit );
                 } else {
                     func_800A2BBC( ctx, unit );
@@ -985,20 +986,20 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 2:
             if ( btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
                 btlEffectsLeft = 0;
-                if ( unit->force != 1 || unit->slot != 2 ) {
-                    id = Btl_TestBit( unit->stateBits, 41 ) ? 0x36 : unit->cmd->action;
+                if ( unit->force != FORCE_MYSTIC || unit->slot != CHAR_CECILIA ) {
+                    id = Btl_TestBit( unit->stateBits, UST_RANDOMIZER ) ? SPELL_RANDOMIZER : unit->cmd->action;
                     cost = spellDefs[id].cost;
                     if ( gameState.chars[CHAR_CECILIA].mp - cost < 0 ) {
                         unit->step++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
-                        func_8007D660( 0x42, 0, 0, 0, 0, 0 );
+                        func_8007D660( BTL_MSG_NO_MP, 0, 0, 0, 0, 0 );
                         battleMenuRingSound = -1;
                         break;
                     }
                     if ( Btl_TestBit( unit->stateBits, UST_SILENCE ) ) {
                         unit->step++;
                         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list
-                        func_8007D660( 0x43, 0, 0, 0, 0, 0 );
+                        func_8007D660( BTL_MSG_SILENCED, 0, 0, 0, 0, 0 );
                         battleMenuRingSound = -1;
                         break;
                     }
@@ -1006,7 +1007,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 2 );
                 func_800817D4( ctx, unit );
                 unit->step = 0;
-                unit->handler = 12;
+                unit->handler = UNITH_RUN_SKILL;
             } else {
                 func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
             }
@@ -1015,7 +1016,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( D_80104C88.unk_0 == 0 ) {
                 Btl_ResetPartyPose( ctx, unit->slot );
                 unit->step = 0;
-                unit->handler = 0;
+                unit->handler = UNITH_IDLE;
             }
             break;
         }
@@ -1050,7 +1051,7 @@ s32 Btl_RunSkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         done = Btl_RunArmCmd( ctx, unit, obj );
         if ( done == 2 ) {
             unit->step = 0;
-            unit->handler = 4;
+            unit->handler = UNITH_RETURN;
             return;
         }
         break;
@@ -1058,7 +1059,7 @@ s32 Btl_RunSkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         done = Btl_RunFastDrawCmd( ctx, unit, obj );
         if ( done == 2 ) {
             unit->step = 0;
-            unit->handler = 4;
+            unit->handler = UNITH_RETURN;
             return;
         }
         break;
@@ -1073,7 +1074,7 @@ s32 Btl_RunSkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( unit->flags & 0x40 ) {
             unit->flags &= ~0x40;
         } else if ( unit->flags & 0x400 ) {
-            unit->handler = 21;
+            unit->handler = UNITH_GO_HOME;
             unit->step = 0;
             unit->flags &= ~0x400;
             return;
@@ -1082,7 +1083,7 @@ s32 Btl_RunSkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         Btl_ResetPartyPose( ctx, unit->slot );
         unit->step = 0;
-        unit->handler = 0;
+        unit->handler = UNITH_IDLE;
     }
 }
 
@@ -1112,7 +1113,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->move.to = unit->move.pos;
         unit->move.from = unit->move.to;
         func_8007D11C( ctx, unit );
-        if ( unit->slot == 2 && unit->force == 1 ) {
+        if ( unit->slot == CHAR_CECILIA && unit->force == FORCE_MYSTIC ) {
             battleMenuRingSound = ( itemDefs[unit->cmd->action].unk_1C.half >> 9 & 2 )
                                   ? 0x2F : -1;
         } else {
@@ -1127,8 +1128,9 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         Btl_PlayAnim( ctx, unit->objId, 8, 4 );
         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-        func_8007D660( ( unit->slot == 2 && unit->force == 1 ) ? 0x23 : 0x1B, 4, unit->cmd->action,
-                       0, 0, 0 );
+        func_8007D660( ( unit->slot == CHAR_CECILIA && unit->force == FORCE_MYSTIC )
+                       ? BTL_MSG_POWER_RELEASED : BTL_MSG_ITEM_USED,
+                       4, unit->cmd->action, 0, 0, 0 );
         Btl_StartSpiral( ctx, unit, unit->cmd->action );
         break;
     case 2:
@@ -1136,12 +1138,12 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             btlEffectsLeft = 0;
             func_80071740( (s32)ctx, 5, unit->cmd->action, 2 );
             Btl_IdlePartyUnit( ctx, ctx->slot );
-            if ( unit->slot != 2 || unit->force != 1
+            if ( unit->slot != CHAR_CECILIA || unit->force != FORCE_MYSTIC
                  || ( itemDefs[unit->cmd->action].unk_1C.half >> 9 & 2 ) ) {
                 func_8007D1B8( ctx, unit );
             }
             unit->step = 0;
-            unit->handler = 15;
+            unit->handler = UNITH_RUN_ITEM;
         } else {
             func_80071740( (s32)ctx, 5, unit->cmd->action, 1 );
         }
@@ -1167,7 +1169,7 @@ s32 Btl_PartyRunItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( unit->cmd->kind != 3 ) {
             Btl_ResetPartyPose( ctx, ctx->slot );
             unit->step = 0;
-            unit->handler = 0;
+            unit->handler = UNITH_IDLE;
         }
     }
 }
@@ -1198,7 +1200,7 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         summonPlace = (u8)( unit->cmd->action % 21 );
         Btl_CamSummon( ctx );
         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-        func_8007D660( 0x38, 0, 0, summonPlace, 0, 0 );
+        func_8007D660( BTL_MSG_GUARDIAN, 0, 0, summonPlace, 0, 0 );
         func_800808E0( unit, 3 );
         break;
     case 1:
@@ -1245,7 +1247,7 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Gfx_TurnView( &rec->view, 0, 0x800, 0 );
         break;
     case 5:
-        unit->handler = 18;
+        unit->handler = UNITH_GUARDIAN;
         unit->step = 0;
         savedBattleView = gameSettings.battleView;
         gameSettings.battleView = MVS_MOTION;
@@ -1345,7 +1347,7 @@ s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( D_80104C88.unk_0 == 0 ) {
             func_80071A54();
             unit->step = 0;
-            unit->handler = 0;
+            unit->handler = UNITH_IDLE;
         }
         break;
     }
@@ -1377,7 +1379,7 @@ s32 Btl_PartyProtect( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->hits = 1;
         unit->hitAmount = Btl_CalcDamage( ctx, unit );
         unit->step = 0;
-        unit->handler = 6;
+        unit->handler = UNITH_REACT;
     }
 }
 
@@ -1396,7 +1398,7 @@ s32 Btl_PartyGoHome( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Btl_ResetPartyPose( ctx, ctx->slot );
         Btl_SetMovePos( &unit->move, &unit->home );
         unit->step = 0;
-        unit->handler = 0;
+        unit->handler = UNITH_IDLE;
     }
 }
 
