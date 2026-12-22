@@ -2839,7 +2839,7 @@ spellCmds handler of "Flash": runs Btl_RunStateSpell (invented name, R7)
 s32 Btl_SpellCmdFlash( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
-        func_8017C054( ctx, unit, unit );
+        Btl_FxFlashStart( ctx, unit, unit );
     }
     return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, NULL, func_8017C07C,
                               NULL, UST_FLASH );
@@ -2854,7 +2854,7 @@ spellCmds handler of "Blast", "Hi-Blast": runs Btl_RunAttackSpell (invented name
 */
 s32 Btl_SpellCmdBlast( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C23C, NULL,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, Btl_FxBlast, NULL,
                                Btl_SpellHitTargetsStill );
 }
 
@@ -2868,7 +2868,7 @@ spellCmds handler of "Flame", "Hi-Flame", "Inferno", "Mega Flame": runs Btl_RunA
 */
 s32 Btl_SpellCmdFlame( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C528, func_8017C6E8,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, Btl_FxFlame, Btl_FxFlameHit,
                           Btl_SpellHitTargetsStill );
 }
 
@@ -2881,7 +2881,8 @@ spellCmds handler of "Confusion", "Chaos": runs Btl_RunStateSpell (invented name
 */
 s32 Btl_SpellCmdConfusion( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C764, func_8017C878,
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, Btl_FxConfusion,
+                              Btl_FxConfusionHit,
                               NULL, UST_CONFUSION );
 }
 
@@ -2889,12 +2890,12 @@ s32 Btl_SpellCmdConfusion( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_SpellCmdValkyrie
 
-spellCmds handler of "Valkyrie": runs the battle overlay's func_8017CBCC (invented name, R7)
+spellCmds handler of "Valkyrie": runs the battle overlay's Btl_RunValkyrieSpell (invented name, R7)
 ================
 */
 s32 Btl_SpellCmdValkyrie( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return func_8017CBCC( ctx, unit, obj );
+    return Btl_RunValkyrieSpell( ctx, unit, obj );
 }
 
 /*
@@ -2906,7 +2907,7 @@ spellCmds handler of "Spark", "Hi-Spark", "Plasma": runs Btl_RunAttackSpell (inv
 */
 s32 Btl_SpellCmdSpark( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017CFE8, NULL,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, Btl_FxSpark, NULL,
                                Btl_SpellHitTargetsStill );
 }
 
@@ -2919,7 +2920,7 @@ spellCmds handler of "Silence", "Mute": runs Btl_RunStateSpell (invented name, R
 */
 s32 Btl_SpellCmdSilence( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017D140, func_8017D2B0,
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, Btl_FxSilence, Btl_FxSilenceHit,
                               NULL, UST_SILENCE );
 }
 
@@ -2933,7 +2934,7 @@ spellCmds handler of "Vortex", "Hi-Vortex", "Keen Silf", "Twister": runs Btl_Run
 */
 s32 Btl_SpellCmdVortex( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017D398, func_8017D468,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, Btl_FxVortex, Btl_FxVortexHit,
                           Btl_SpellHitTargetsStill );
 }
 

@@ -3862,27 +3862,17 @@ func_8017C024 = 0x8017C024; // type:func
 func_8017C07C = 0x8017C07C; // type:func
 func_8017C168 = 0x8017C168; // type:func
 func_8017C208 = 0x8017C208; // type:func
-func_8017C23C = 0x8017C23C; // type:func
 func_8017C258 = 0x8017C258; // type:func
 func_8017C2D0 = 0x8017C2D0; // type:func
 func_8017C34C = 0x8017C34C; // type:func
 func_8017C3BC = 0x8017C3BC; // type:func
 func_8017C414 = 0x8017C414; // type:func
 func_8017C4AC = 0x8017C4AC; // type:func
-func_8017C528 = 0x8017C528; // type:func
 func_8017C5F0 = 0x8017C5F0; // type:func
-func_8017C6E8 = 0x8017C6E8; // type:func
-func_8017C764 = 0x8017C764; // type:func
 func_8017C7EC = 0x8017C7EC; // type:func
-func_8017C878 = 0x8017C878; // type:func
 func_8017CBF4 = 0x8017CBF4; // type:func
 func_8017CF28 = 0x8017CF28; // type:func
-func_8017CFE8 = 0x8017CFE8; // type:func
-func_8017D140 = 0x8017D140; // type:func
-func_8017D2B0 = 0x8017D2B0; // type:func
 func_8017D368 = 0x8017D368; // type:func
-func_8017D398 = 0x8017D398; // type:func
-func_8017D468 = 0x8017D468; // type:func
 // Overlay functions with invented names (R7) that 7762C and 712B4 call: addresses main uses for one
 // overlay only, so they have its name (config/symbols.cdefNN.txt). cdef04
 Btl_FxFuryShot = 0x8017C0B4; // type:func
@@ -3940,6 +3930,19 @@ Btl_FxFreeze = 0x8017CC60; // type:func
 Btl_FxFreezeHit = 0x8017CE90; // type:func
 Btl_FxDispellHit = 0x8017CF98; // type:func
 Btl_RunPrisonSpell = 0x8017D1D8; // type:func
+// cdef09
+Btl_FxFlashStart = 0x8017C054; // type:func
+Btl_FxBlast = 0x8017C23C; // type:func
+Btl_FxFlame = 0x8017C528; // type:func
+Btl_FxFlameHit = 0x8017C6E8; // type:func
+Btl_FxConfusion = 0x8017C764; // type:func
+Btl_FxConfusionHit = 0x8017C878; // type:func
+Btl_RunValkyrieSpell = 0x8017CBCC; // type:func
+Btl_FxSpark = 0x8017CFE8; // type:func
+Btl_FxSilence = 0x8017D140; // type:func
+Btl_FxSilenceHit = 0x8017D2B0; // type:func
+Btl_FxVortex = 0x8017D398; // type:func
+Btl_FxVortexHit = 0x8017D468; // type:func
 
 // The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, 8CCB8): one per
 // hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds

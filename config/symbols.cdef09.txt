@@ -9,23 +9,44 @@ D_8017C020 = 0x8017C020; // force_not_migration:True
 D_8017C030 = 0x8017C030; // force_not_migration:True
 D_8017C050 = 0x8017C050; // force_not_migration:True
 
-// ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
-// same address is a function start in this overlay; reports/overlays.md) =====
-func_8017C054 = 0x8017C054; // type:func
-func_8017C07C = 0x8017C07C; // type:func
-func_8017C23C = 0x8017C23C; // type:func
-func_8017C528 = 0x8017C528; // type:func
-func_8017C6E8 = 0x8017C6E8; // type:func
-func_8017C764 = 0x8017C764; // type:func
-func_8017C878 = 0x8017C878; // type:func
-func_8017CBCC = 0x8017CBCC; // type:func
-func_8017CFE8 = 0x8017CFE8; // type:func
-func_8017D140 = 0x8017D140; // type:func
-func_8017D2B0 = 0x8017D2B0; // type:func
-func_8017D398 = 0x8017D398; // type:func
-func_8017D468 = 0x8017D468; // type:func
-
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
 D_800D2D30 = 0x800D2D30; // size:0x4
+
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_FxFlashStart = 0x8017C054; // type:func
+Btl_FxFlash = 0x8017C07C; // type:func
+Btl_FxEnemyAilment = 0x8017C1BC; // type:func
+Btl_FxBlast = 0x8017C23C; // type:func
+Btl_FxBlastRise = 0x8017C334; // type:func
+Btl_FxFlame = 0x8017C528; // type:func
+Btl_FxFlameHit = 0x8017C6E8; // type:func
+Btl_FxConfusion = 0x8017C764; // type:func
+Btl_FxConfusionHit = 0x8017C878; // type:func
+Btl_FxValkyrie = 0x8017C8C4; // type:func
+Btl_RunValkyrieSpell = 0x8017CBCC; // type:func
+Btl_FxSpark = 0x8017CFE8; // type:func
+Btl_FxSilence = 0x8017D140; // type:func
+Btl_FxSilenceHit = 0x8017D2B0; // type:func
+Btl_FxVortex = 0x8017D398; // type:func
+Btl_FxVortexHit = 0x8017D468; // type:func
+Btl_EffectBlast = 0x8017D4D8; // type:func
+Btl_EffectBlastRise = 0x8017DD28; // type:func
+Btl_EffectFlame = 0x8017E194; // type:func
+Btl_EffectConfusion = 0x8017E9F0; // type:func
+Btl_EffectValkyrie = 0x8017EDA8; // type:func
+Btl_EffectSpark = 0x8017F1B8; // type:func
+Btl_EffectSilence = 0x8017F53C; // type:func
+Btl_EffectSilenceHit = 0x8017F7CC; // type:func
+Btl_EffectVortex = 0x8017FAEC; // type:func
+Btl_SetFlashRing = 0x801803AC; // type:func
+Btl_EffectFlashRing = 0x801804EC; // type:func
+Btl_EffectFlash = 0x8018074C; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+valkyrieGroups = 0x80180B3C; // size:0x20
+valkyrieSlots = 0x80180B5C; // size:0x20
+lightBackColor = 0x80180B7C; // size:0x4
+flashLightPos = 0x80180B80; // size:0x10
+flashRadii = 0x80180BB0; // size:0x8

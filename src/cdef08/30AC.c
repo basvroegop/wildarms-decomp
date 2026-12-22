@@ -69,7 +69,7 @@ light goes back over 32 frames
 NON_MATCHING: register/frame. The overlays build at -G0 now, which gives retail's hoisted
 &lightBackColor; still open: retail's frame is 8 bytes smaller and its loop pointer is
 &entry->move (this build: &entry->move.to.vz); 56 of 200 words differ (53 with the angle
-step in the for header, kept here as cdef09 func_8018074C, the same template, has it; move set at
+step in the for header, kept here as cdef09 Btl_EffectFlash, the same template, has it; move set at
 the loop top, move from rec->entries[i], or step 2 without move: worse). Retail reduces move to a
 register of its own (rec + 0xC, 0x40 a pass) and copies it after Btl_StartEntryAnim
 Lane 12: the 8 frame bytes are one dead-pseudo slot (combine leaves the copied entry tests of
