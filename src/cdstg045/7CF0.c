@@ -63,10 +63,12 @@ INCLUDE_RODATA("asm/cdstg045/nonmatchings/7CF0", D_80150B14);
 
 /*
 ================
-func_80156CF0
+Map_GetJumpState
+
+For a script: the player's jump (fldPlayer_t.jump), 0 while there is none
 ================
 */
-s32 func_80156CF0( void )
+s32 Map_GetJumpState( void )
 {
     return mainIface->gameState->player->jump;
 }

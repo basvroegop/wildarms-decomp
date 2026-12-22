@@ -7,10 +7,12 @@
 
 /*
 ================
-func_801566AC
+Map_GetJumpState
+
+For a script: the player's jump (fldPlayer_t.jump), 0 while there is none
 ================
 */
-s32 func_801566AC( void )
+s32 Map_GetJumpState( void )
 {
     return mainIface->gameState->player->jump;
 }

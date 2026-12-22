@@ -6,12 +6,12 @@
 #include "cdstg/cdstg.h"
 
 s32  Map_IsAnimDone( progRec_t *rec );
-s32  func_80159A5C( void );
+s32  Map_GetJumpState( void );
 void Map_StepLeaderAnim( progRec_t *rec );
 void Map_StartKnockBack( s32 id );
 void Map_StepKnockBack( progRec_t *rec );
-void func_80159A84( s32 n );
-void func_80159B84( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartMirrorScroll( s32 n );
+void Map_StepMirrorScroll( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_ActorSway( s32 n, fldActor_t *actor );
 void Map_StartLeaderAnim( s32 n );
 void Map_HurtParty( void );
@@ -25,6 +25,6 @@ extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // per record: the animation of Map_StartLeaderAnim's
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern POLY_FT4             D_8015AE20[2][6];   // per buffer: func_80159A84's six quads
+extern POLY_FT4             D_8015AE20[2][6];   // per buffer: Map_StartMirrorScroll's six quads
 
 #endif /* CDSTG053_AA5C_H */

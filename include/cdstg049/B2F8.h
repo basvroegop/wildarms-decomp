@@ -5,10 +5,10 @@
 
 #include "cdstg/cdstg.h"
 
-// One of the 30 lines of func_8015B354 (D_8015F138; placeholder names, R7): two points in 16ths
-// of a pixel that move by a step towards a target point
+// One of the 30 lines of Map_StartTargetLines (D_8015F138; placeholder names, R7): two points in
+// 16ths of a pixel that move by a step towards a target point
 typedef struct {
-    DVECTOR     unk_0;          // its head (func_8015B10C: random)
+    DVECTOR     unk_0;          // its head (Map_ResetTargetLine: random)
     DVECTOR     unk_4;          // its tail (starts at the head)
     DVECTOR     unk_8;          // the step per frame
     s16         unk_C;          // the steps left
@@ -25,13 +25,13 @@ void Map_StartWaveStrips( s32 n );
 void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_StartColourBackdrop( s32 n );
 void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015B10C( s32 i );
-void func_8015B354( s32 n );
-void func_8015B454( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015B818( s32 n );
-void func_8015B96C( progRec_t *rec );
-s32  func_8015A47C( void );
-void func_8015A2F8( void );
+void Map_ResetTargetLine( s32 i );
+void Map_StartTargetLines( s32 n );
+void Map_StepTargetLines( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartActorSwap( s32 n );
+void Map_StepActorSwap( progRec_t *rec );
+s32  Map_PlaceUnflaggedParty( void );
+void Map_GatherParty( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -49,9 +49,9 @@ extern progRec_t            mapRecs[32];    // the effects that run
 extern s32                  D_8015F12C;     // the phase of the first colour wave
 extern s32                  D_8015F130;     // the phase of the second colour wave
 extern s32                  D_8015F134;     // the phase of the third colour wave
-extern unkStage049Line_t    D_8015F138[30]; // func_8015B354's lines
+extern unkStage049Line_t    D_8015F138[30]; // Map_StartTargetLines's lines
 extern DR_MODE              D_8015F398[2];  // per buffer: the draw mode of D_8015F3B0
 extern POLY_G4              D_8015F3B0[2];  // per buffer: a quad over the screen
-extern LINE_F2              D_8015F3F8[2][30];  // per buffer: func_8015B354's lines
+extern LINE_F2              D_8015F3F8[2][30];  // per buffer: Map_StartTargetLines's lines
 
 #endif /* CDSTG049_B2F8_H */

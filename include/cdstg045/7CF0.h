@@ -5,7 +5,7 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80156CF0( void );
+s32  Map_GetJumpState( void );
 void Map_StartScreenTexture( s32 n );
 void Map_StepScreenTexture( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_StartScreenFrame( s32 n );

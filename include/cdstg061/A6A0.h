@@ -17,7 +17,7 @@ void Map_StartActorWalkOff( s32 n );
 void Map_StepActorWalkOff( progRec_t *rec );
 void Map_StepPartyWalkOff( progRec_t *rec );
 void Map_StepKnockBack( progRec_t *rec );
-void func_80159E18( void );
+void Map_PutActorsBehindMap( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

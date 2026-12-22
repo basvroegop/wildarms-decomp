@@ -345,7 +345,7 @@ Map_ActorCrumblingFloor
 Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
 party leader (Map_IsLeaderStanding) inside its extent; state 1 waits 32 frames; state 2 shakes it
 about its place for 32 frames (D_8015D7CC), then makes it fall (state 8, scale 1, grey 128,
-animation resource 400 + unk_6 / 100) and requests the map's sound 14
+its altAnim) and requests the map's sound 14
 ================
 */
 void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )

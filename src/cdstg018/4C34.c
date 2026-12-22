@@ -135,7 +135,7 @@ Map_StepLightBeams
 
 Step handler of Map_StartLightBeams' record: unless a battle or a screen is on (a record turned
 off is freed), places the six quads at their corners of D_80155868 about the spot D_8015580C of
-the interface's unk_30, in map coordinates, and adds them and their draw mode to entry 1 of the
+the interface's currentRect, in map coordinates, and adds them and their draw mode to entry 1 of the
 fourth ordering table (as cdstg037's Map_StepLightBeams). The corners are locals of their own:
 retail reads all eight before it stores any
 ================
@@ -300,13 +300,13 @@ void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_801545D0
+Map_ResetZoomLine
 
-Starts streak i again: at a random point of the screen (x -160..159, y -120..119, z 512..1023)
-for both ends, with a random speed 8..15 and z / speed steps
+Starts line i again: at a random point of the screen (x -160..159, y -120..119, z 512..1023) for
+both ends, with a random speed 8..15 and z / speed steps
 ================
 */
-void func_801545D0( s32 i )
+void Map_ResetZoomLine( s32 i )
 {
     D_80156D18[i].unk_0.vx = D_80156D18[i].unk_8.vx = mainIface->rand() % 320 - 160;
     D_80156D18[i].unk_0.vy = D_80156D18[i].unk_8.vy = mainIface->rand() % 240 - 120;
@@ -321,14 +321,14 @@ void func_801545D0( s32 i )
 
 /*
 ================
-func_801547D8
+Map_ResetZoomDot
 
-Starts streak i's tile again at a random point of the screen (x -160..159, y -120..119): while
-script variable 1 is 0 at z 256..511 with a speed of 12..19, else at z 128..255 with 24..31; z /
-speed steps, and the speed then 5 (15) more
+Starts dot i again at a random point of the screen (x -160..159, y -120..119): while script
+variable 1 is 0 at z 256..511 with a speed of 12..19, else at z 128..255 with 24..31; z / speed
+steps, and the speed then 5 (15) more
 ================
 */
-void func_801547D8( s32 i )
+void Map_ResetZoomDot( s32 i )
 {
     D_80156D18[i].unk_10.vx = mainIface->rand() % 320 - 160;
     D_80156D18[i].unk_10.vy = mainIface->rand() % 240 - 120;
@@ -351,15 +351,15 @@ void func_801547D8( s32 i )
 
 /*
 ================
-func_80154AB8
+Map_StartZoomLines
 
-Start handler: the turn, move (0, 0, 0x200) and scale (1.0) of func_80154FD4 and the colour pick
-D_80157A98 start again; the first free record takes handler n, and both buffers' 64 lines
-(semi-transparent, grey 128; func_801545D0) and 64 tiles (2 x 2, semi-transparent, grey 128;
-func_801547D8) are set up
+64 lines and dots that fly towards the eye. Start handler: the turn, move (0, 0, 0x200) and scale
+(1.0) of Map_StepZoomLines and the colour pick D_80157A98 start again; the first free record takes
+handler n, and both buffers' 64 lines (semi-transparent, grey 128; Map_ResetZoomLine) and 64 tiles
+(2 x 2, semi-transparent, grey 128; Map_ResetZoomDot) are set up
 ================
 */
-void func_80154AB8( s32 n )
+void Map_StartZoomLines( s32 n )
 {
     progRec_t   *rec;
     LINE_F2         *line;
@@ -388,12 +388,12 @@ void func_80154AB8( s32 n )
             // and code 0x42 / 0x62 once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 64; k++ ) {
-                    func_801545D0( k );
+                    Map_ResetZoomLine( k );
                     line = &D_80157AA0[buf][k];
                     line->tag = 3 << 24;
                     setcode( line, 0x42 );
                     setRGB0( line, 128, 128, 128 );
-                    func_801547D8( k );
+                    Map_ResetZoomDot( k );
                     tile = &D_80155948[buf][k];
                     tile->tag = 3 << 24;
                     setcode( tile, 0x62 );
@@ -408,16 +408,16 @@ void func_80154AB8( s32 n )
 
 /*
 ================
-func_80154C40
+Map_MoveZoomLines
 
-Moves the 64 streaks: the line's first point by the step (unk_18, unk_1A, unk_1C; z towards the
-eye), and once its count unk_22 has run out (unk_24 set; it starts again at unk_20) the second;
-when both have arrived the streak starts again (func_801545D0), and is hidden (unk_26) while
-script variable 2 is 1. The tiles move by their own steps and start again (func_801547D8) when
-their count runs out
+Moves the 64 lines and dots: a line's first point by the step (unk_18, unk_1A, unk_1C; z towards
+the eye), and once its count unk_22 has run out (unk_24 set; it starts again at unk_20) the
+second; when both have arrived the line starts again (Map_ResetZoomLine), and is hidden (unk_26)
+while script variable 2 is 1. The dots move by their own steps and start again (Map_ResetZoomDot)
+when their count runs out
 ================
 */
-void func_80154C40( void )
+void Map_MoveZoomLines( void )
 {
     s32 i;
 
@@ -438,7 +438,7 @@ void func_80154C40( void )
             D_80156D18[i].unk_22 = D_80156D18[i].unk_20;
         }
         if ( D_80156D18[i].unk_22 == 0 && D_80156D18[i].unk_24 == 1 ) {
-            func_801545D0( i );
+            Map_ResetZoomLine( i );
             if ( mainIface->script->vars[2].n == 1 ) {
                 D_80156D18[i].unk_26 = 1;
             }
@@ -447,19 +447,19 @@ void func_80154C40( void )
         D_80156D18[i].unk_10.vy += D_80157718[i].unk_2;
         D_80156D18[i].unk_10.vz -= D_80157718[i].unk_4;
         if ( --D_80157718[i].unk_8 == 0 ) {
-            func_801547D8( i );
+            Map_ResetZoomDot( i );
         }
     }
 }
 
 /*
 ================
-func_80154F1C
+Map_SetZoomColour
 
-Gives the line and the tile colour D_80157A98 mod 7 of D_801558C8. i (their index) is not read
+Gives the line and the dot colour D_80157A98 mod 7 of D_801558C8. i (their index) is not read
 ================
 */
-void func_80154F1C( LINE_F2 *line, TILE *tile, s32 i )
+void Map_SetZoomColour( LINE_F2 *line, TILE *tile, s32 i )
 {
     s32 k;
 
@@ -470,15 +470,15 @@ void func_80154F1C( LINE_F2 *line, TILE *tile, s32 i )
 
 /*
 ================
-func_80154FD4
+Map_StepZoomLines
 
-Step handler: unless a battle is on, turns the streaks (by -8 a frame down to -0x400 about x while
-script variable 0 is 1), scales and moves them (D_80157A38, D_80157A40, D_80157A50 through
-D_80157A60), and adds every streak's line (unless hidden) and tile, in its colour, to entry 509 of
-the first ordering table; then moves them (func_80154C40) and the colour pick D_80157A98 on
+Step handler: unless a battle is on, turns the lines and dots (by -8 a frame down to -0x400 about
+x while script variable 0 is 1), scales and moves them (D_80157A38, D_80157A40, D_80157A50 through
+D_80157A60), and adds every line (unless hidden) and dot, in its colour, to entry 509 of the first
+ordering table; then moves them (Map_MoveZoomLines) and the colour pick D_80157A98 on
 ================
 */
-void func_80154FD4( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepZoomLines( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     LINE_F2 *line;
@@ -500,7 +500,7 @@ void func_80154FD4( progRec_t *rec, mapOts_t *arg, s32 buf )
     for ( i = 0; i < 64; i++ ) {
         line = &D_80157AA0[buf][i];
         tile = &D_80155948[buf][i];
-        func_80154F1C( line, tile, i );
+        Map_SetZoomColour( line, tile, i );
         if ( D_80156D18[i].unk_26 == 0 ) {
             gte_ldv0( &D_80156D18[i].unk_0 );
             gte_rtps();
@@ -515,7 +515,7 @@ void func_80154FD4( progRec_t *rec, mapOts_t *arg, s32 buf )
         gte_stsxy( &tile->x0 );
         addPrim( ot, tile );
     }
-    func_80154C40();
+    Map_MoveZoomLines();
     D_80157A98++;
 }
 
@@ -603,7 +603,7 @@ void Map_StepActorGlide( progRec_t *rec )
 mapHandler_t mapHandlers[4] = {
     { Map_StartLightBeams, Map_StepLightBeams },
     { Map_StartTwoLayerScroll, Map_StepTwoLayerScroll },
-    { func_80154AB8, func_80154FD4 },
+    { Map_StartZoomLines, Map_StepZoomLines },
     { Map_StartActorGlide, Map_StepActorGlide },
 };
 

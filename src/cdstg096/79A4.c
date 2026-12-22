@@ -93,13 +93,13 @@ void Map_StepSpark( progRec_t *rec )
 
 /*
 ================
-func_80156C9C
+Map_StartMirrorBackdrop
 
-Start handler: takes the first free record for handler n with unk_10 cleared, and sets up both
-buffers' two textured quads
+A picture behind the map and its mirror image, with a colour cycle. Start handler: takes the first
+free record for handler n with unk_10 cleared, and sets up both buffers' two textured quads
 ================
 */
-void func_80156C9C( s32 n )
+void Map_StartMirrorBackdrop( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
@@ -132,14 +132,14 @@ void func_80156C9C( s32 n )
 
 /*
 ================
-func_80156D70
+Map_StepMirrorBackdrop
 
-Step handler of func_80156C9C's record: unless a battle is on, adds both quads of the buffer to
-ordering table 2 (entry 1) at the screen offset, the second one mirrored next to the first, with
-the colour table moving on every second frame of a 10-frame cycle
+Step handler of Map_StartMirrorBackdrop's record: unless a battle is on, adds both quads of the
+buffer to ordering table 2 (entry 1) at the screen offset, the second one mirrored next to the
+first, with the colour table moving on every second frame of a 10-frame cycle
 ================
 */
-void func_80156D70( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepMirrorBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     POLY_FT4    *poly;
     u_long      *ot;
@@ -392,7 +392,7 @@ void Map_StepSparkB( progRec_t *rec )
 mapHandler_t mapHandlers[7] = {
     { Map_StartSparkSource, Map_StepSparkSource },
     { NULL, Map_StepSpark },
-    { func_80156C9C, func_80156D70 },
+    { Map_StartMirrorBackdrop, Map_StepMirrorBackdrop },
     { Map_StartActorSparks, Map_StepActorSparks },
     { NULL, Map_StepActorSpark },
     { Map_StartSparkSourceB, Map_StepSparkSourceB },

@@ -156,7 +156,7 @@ void Map_StepKnockBack( progRec_t *rec )
 ================
 Map_HurtParty
 
-Every party character's unk_4 down by 42, to 1 at the least
+Every party character's HP down by 42, to 1 at the least
 ================
 */
 void Map_HurtParty( void )

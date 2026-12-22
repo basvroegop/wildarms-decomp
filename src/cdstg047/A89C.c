@@ -73,12 +73,12 @@ INCLUDE_RODATA("asm/cdstg047/nonmatchings/A89C", D_80151924);
 
 /*
 ================
-func_8015989C
+Map_TouchActor5C
 
-Makes the party leader touch the first actor of kind 0x5C (unk_28 and unk_2A: 1 + its index)
+For a script: makes the party leader touch the first actor of kind 0x5C
 ================
 */
-void func_8015989C( void )
+void Map_TouchActor5C( void )
 {
     fldActor_t          *actor;
     s32                 n;

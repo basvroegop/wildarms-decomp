@@ -52,6 +52,8 @@ restLuckSteps = 0x80159B84; // size:0x30
 mainIface = 0x80159B78; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartMiddleShade = 0x801594FC; // type:func
+Map_StepMiddleShade = 0x80159610; // type:func
 Map_HealParty = 0x80159894; // type:func
 mapHandlers = 0x80159B7C;
 mapRecs = 0x80159BB8;

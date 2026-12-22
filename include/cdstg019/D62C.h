@@ -11,12 +11,12 @@ void Map_StepOrbiters( progRec_t *rec );
 void Map_StartTwinkles( s32 n );
 void Map_StepTwinkles( progRec_t *rec );
 void Map_StepTrail( progRec_t *rec );
-void func_8015C684( void );
-void func_8015D0E8( s32 n );
-void func_8015D1CC( progRec_t *rec, s16 angle, s16 x, s16 y );
-void func_8015D290( progRec_t *rec );
-void func_8015D49C( progRec_t *rec );
-void func_8015C62C( void );
+void Map_FillTrailRecs( void );
+void Map_StartLoneOrbiter( s32 n );
+void Map_SetOrbiterPath( progRec_t *rec, s16 angle, s16 x, s16 y );
+void Map_StepLoneOrbiterPath( progRec_t *rec );
+void Map_StepLoneOrbiterRise( progRec_t *rec );
+void Map_MovePartyToMap20( void );
 void Map_SpawnTrail( progRec_t *src, s16 rise );
 int  main( int argc, char **argv );
 

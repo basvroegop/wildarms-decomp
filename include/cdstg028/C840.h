@@ -7,7 +7,7 @@
 
 void Map_HealParty( void );
 void Map_PlaceCecilia( void );
-void func_8015B920( void );
+void Map_HealCecilia( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG028_C840_H */

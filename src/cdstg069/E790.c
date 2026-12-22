@@ -6,20 +6,24 @@
 
 /*
 ================
-func_8015D790
+Map_SetRect7Encounters2
+
+For a script: rectangle 7 of the map gets encounter set 2
 ================
 */
-void func_8015D790( void )
+void Map_SetRect7Encounters2( void )
 {
     mainIface->map->rects[7].encounters = 2;
 }
 
 /*
 ================
-func_8015D7B4
+Map_SetRect7Encounters1
+
+For a script: rectangle 7 of the map gets encounter set 1
 ================
 */
-void func_8015D7B4( void )
+void Map_SetRect7Encounters1( void )
 {
     mainIface->map->rects[7].encounters = 1;
 }

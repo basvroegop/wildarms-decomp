@@ -73,7 +73,7 @@ INCLUDE_RODATA("asm/cdstg064/nonmatchings/AE40", D_801529F8);
 ================
 Map_ReleaseActors
 
-Every actor of kind 0x42: its unk_64 to 0
+Every actor of kind 0x42: is let go (held 0)
 ================
 */
 void Map_ReleaseActors( void )

@@ -55,6 +55,7 @@ mainIface = 0x80155EA0; // size:0x4
 Map_StartTiledScroll = 0x80154F98; // type:func
 Map_StepTiledScroll = 0x801551C8; // type:func
 Map_StartStreaks = 0x801553DC; // type:func
+Map_SetStreakAnim = 0x80155428; // type:func
 Map_StepStreaks = 0x801554D0; // type:func
 Map_IsAnimDone = 0x8015563C; // type:func
 Map_StepStreak = 0x8015568C; // type:func

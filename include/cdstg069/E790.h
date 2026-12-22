@@ -5,8 +5,8 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015D790( void );
-void func_8015D7B4( void );
+void Map_SetRect7Encounters2( void );
+void Map_SetRect7Encounters1( void );
 void Map_SetHurtSound( void );
 int  main( int argc, char **argv );
 

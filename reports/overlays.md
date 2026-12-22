@@ -1508,8 +1508,8 @@ the map unit, without main and the common unit, "left" those that are still `fun
 **What is left.** 188 of the 993 functions of the map units are still `func_`: most stand in one program (or
 in one and its second copy), and this round named only what programs share. In shared groups these keep
 `func_` for a reason: the empty functions (002 `func_8015E090`, 036 `func_8015C1C8`), those that only return 0
-(037 `func_8015E25C`, 119 `func_8015BA30`), the setter of animation flag 0x400 (061 `func_80159E18`, 126
-`func_801575EC`: the role of the flag is not known), and starts whose own step is a single and has no name
+(037 `func_8015E25C`, 119 `func_8015BA30`), the setter of animation flag 0x400 (061 `Map_PutActorsBehindMap`, 126
+`Map_PutActorsBehindMap`: the role of the flag is not known), and starts whose own step is a single and has no name
 yet. The C also uses 457 data symbols of the programs by their `D_` name (primitives, tables, textures), and
 every program has some 23 `INCLUDE_RODATA` blocks (the descriptor at 0x8014F040, the scripts and the tables
 it points at).
@@ -1673,7 +1673,7 @@ the units (`map_common.c`, one per map) are a round of their own, for all module
 - **Bugs kept (R36):** 106 Map_StartTwoLayerScroll sets each sprite's v0 from a local `row` that nothing
   writes (retail reads a saved register; the texture windows say `j` was meant). 000
   Map_StartSparkRing looks up an actor and drops the result.
-- **R31 exception, new kind:** 096 func_80156D70 ors the colour table's x into the clut word
+- **R31 exception, new kind:** 096 Map_StepMirrorBackdrop ors the colour table's x into the clut word
   unmasked (`483 << 6 | x >> 4`); libgpu's getClut masks with 0x3F (3.5 and 4.4 alike).
 - **Data typed:** the 076 work area `unkStage076Work_t` (D_8015DE50 points at D_80159A00): the
   black tiles, the 128 points at +0x3B20, the shaded band and its draw mode; the rest of it
@@ -1682,10 +1682,10 @@ the units (`map_common.c`, one per map) are a round of their own, for all module
   POLY_FT4 [2][11], the same shape as 098's flakes), and the primitive tables of 084, 096,
   106, 018, 038, 076 as libgpu types.
 - **Parked with drafts** (reason in each banner): cdstg084 Map_StepColourBackdrop (the same wall as
-  098's Map_StepColourBackdrop: x / y / buf registers), cdstg106 func_801592C0 (ot / shape registers;
-  the permuter cannot parse the GTE macros), cdstg000 func_8015D03C (register choice of a
+  098's Map_StepColourBackdrop: x / y / buf registers), cdstg106 Map_StepQuadRow (ot / shape registers;
+  the permuter cannot parse the GTE macros), cdstg000 Map_IsInEarthGolem (register choice of a
   0x44 test; permuter: no honest state), cdstg038 Map_StepLeaderLight (load order of the layer and
-  screen-offset records), cdstg005 func_8015CFF4 (retail's copy loop is not rotated).
+  screen-offset records), cdstg005 Map_InitRunnerNames (retail's copy loop is not rotated).
 - **Not touched (deferred):** group B, cdstg073 Map_StepTwinGrids / cdstg125 Map_StepTwinGrids (an
   unused 0x18-byte frame); the no-op stores, cdstg027 Map_StartTintFlicker, cdstg029 Map_StartTintFlicker,
   cdstg117 Map_StartTintFlicker, cdstg098 Map_StartTintFlicker, cdstg109 Map_StartTintFlicker.
@@ -1713,7 +1713,7 @@ the units (`map_common.c`, one per map) are a round of their own, for all module
   - one interface or layer pointer local where retail never reloads it (020, 057, 053's
     `Map_StartLeaderAnim`); an actor body pointer local (053's `Map_ActorSway`);
   - an identical statement written in both arms of an if/else, merged by cross-jumping:
-    014's `func_8015B920` (the closing `unk_1C[0]->unk_0 |= 3`), 080's line wave (the call and its
+    014's `Map_StepDawn` (the closing `unk_1C[0]->unk_0 |= 3`), 080's line wave (the call and its
     scaling), 080's band (`+ 172` in each arm);
   - `count * 10 + 20` instead of a delay counter (003's `Map_StartTwinkles`: GCC's strength
     reduction gives retail's separate register);
@@ -1721,11 +1721,11 @@ the units (`map_common.c`, one per map) are a round of their own, for all module
     the flags test (024);
   - statement order for loads the scheduler cannot move (002's `Map_StepTopShade`, 040's phases
     between the colours and the corners).
-- **Exceptions.** RULE-EXCEPTION R30 in cdstg066 `func_80159B20` (the triangle loop counts in the
+- **Exceptions.** RULE-EXCEPTION R30 in cdstg066 `Map_StartCornerShade` (the triangle loop counts in the
   record loop's register, as in cdstg073). cdstg003/019's handler in both slots is now typed as
   the step handler it is, with a cast in the start slot of the table.
 - **New walls, parked with drafts:**
-  - *andi 0xFE* (cdstg017 `Map_StepScrollScreen`, cdstg060 `func_8015A68C`; cdstg079 `Map_StepScrollScreen`
+  - *andi 0xFE* (cdstg017 `Map_StepScrollScreen`, cdstg060 `Map_StepDoubleScroll`; cdstg079 `Map_StepScrollScreen`
     is the same, not drafted): retail masks the texture offset with `andi 0xFE`; GCC narrows the
     mask to the byte store and keeps -2 in a register. An int temporary for the mask is exact in
     017 but not in 060, so it is not the source.
@@ -1739,7 +1739,7 @@ the units (`map_common.c`, one per map) are a round of their own, for all module
 - **Later in part 7.** cdstg051/088's spark spawner closed with `x - ( 32 - rand() % 64 )` (the
   same constant-association shape; the subtraction keeps the constant with the base). The same
   spelling does not close 091's or 003's. Two more R30 exceptions of the "generic local" kind
-  (the team reuses a dead local): cdstg077 `func_80153074` (the tile loop in the re-entry
+  (the team reuses a dead local): cdstg077 `Map_StartLeftCover` (the tile loop in the re-entry
   count's register) and cdstg088 `Map_StartActorGlide` (the speed in the actor index's local; the
   permuter found it). cdstg077 and 080 are all C now (the drift, band, line-wave and mover
   templates of 038, 098, 087).
@@ -1749,13 +1749,13 @@ the units (`map_common.c`, one per map) are a round of their own, for all module
 ### Part 8 (stopped early): the 083/084/079 families, unsigned texel offsets
 
 From the merge commit (the lane was stopped before writing this section):
-- **andi 0xFE closed** (cdstg017 `Map_StepScrollScreen`, 060 `func_8015A68C`, 079 `Map_StepScrollScreen`): the
+- **andi 0xFE closed** (cdstg017 `Map_StepScrollScreen`, 060 `Map_StepDoubleScroll`, 079 `Map_StepScrollScreen`): the
   texel offsets are unsigned (`u_long u, v`); `u & 0xFE` then stays an `andi` on the word.
 - **R31, new kind:** retail stores a primitive's length alone (`sb`) with `setSemiTrans`.
 - 083's animation records, flakes and strips, 084's two-grid init, 095's three-layer scroll, 050's
   three-sprite fade and 053's quad scroller in C; 001's grid init (R30, generic i / j).
-- Parked: 083 `func_80152B24` (R25: a second parameter main never passes; a hoisted CLUT
-  constant), 084 `Map_StepTwinGrids` and 001 `func_80153F40` (16 unused bytes, B2 without a sibling).
+- Parked: 083 `Map_StartRisingStrips` (R25: a second parameter main never passes; a hoisted CLUT
+  constant), 084 `Map_StepTwinGrids` and 001 `Map_StepTileGrid` (16 unused bytes, B2 without a sibling).
 
 ### Part 9: the opcode-similarity sweep, constant association, argv as the actor
 
@@ -1770,7 +1770,7 @@ From the merge commit (the lane was stopped before writing this section):
   `P - (Q + K)`. So retail's `div + (x - 8)` comes from `div - 8 + x`, `A - B + (c - 160)` from
   `A - B - 160 + c`, `a - (s * 16 + 4)` from `a - 4 - s * 16`, `(x - 64) + r` from
   `x - ( 64 - r )` (cdstg051's spark spawner). Closed with it: 003 `Map_StartOrbiters`,
-  `Map_StepOrbiters`, 091 `Map_StepSparkSource`, 041 `Map_StepTiledBackdrop`, 107 `func_801562EC`. 020
+  `Map_StepOrbiters`, 091 `Map_StepSparkSource`, 041 `Map_StepTiledBackdrop`, 107 `Map_StepFountain`. 020
   `Map_StepSpriteField` and its twin 003 `Map_StepSpriteField` lose their steering locals and keep one
   register choice (kind's load), still parked.
 - **argv is the actor.** 050's `Map_ActorFloorTrap` (and 036's copy) keep the argument
@@ -1793,20 +1793,20 @@ From the merge commit (the lane was stopped before writing this section):
   tables, primitives and draw modes declared (in .data or past the image, by address).
 - **Parked / left:** 059 `Map_StepWaveStrips` (the wave update: 035's strength-reduction wall; those of
   047, 036 and 118 are the same family); 076
-  `func_80154A5C` (four quads, not drafted); 000 `func_8015E028` (grey from `viewZoom` with
+  `Map_StepRushBand` (four quads, not drafted); 000 `Map_StepWorldDrifters` (grey from `viewZoom` with
   `srl`: retail shifts it unsigned, main declares it `s32`; constants in saved registers).
-- **Blocked on main's headers (done in header lane 13):** 046 `func_8015A070`, `func_8015A104`,
-  `func_8015A198` read and write `scriptBlock` +0xBC / +0xC0 as words (now `unk_BC`, `unk_C0` of
-  `scriptBlock_t`); 041 `func_80159394` passes an animation's +0x26..+0x2D by value to
-  `func_8015917C` (`lhu` of all four, packed into a0 / a1): now the `SVECTOR` `unk_26` of
+- **Blocked on main's headers (done in header lane 13):** 046 `Map_SaveActor62Place`, `Map_SaveActor6EPlace`,
+  `Map_RestoreActor6EPlace` read and write `scriptBlock` +0xBC / +0xC0 as words (now `unk_BC`, `unk_C0` of
+  `scriptBlock_t`); 041 `Map_StepSinkers` passes an animation's +0x26..+0x2D by value to
+  `Map_SpawnOneShot` (`lhu` of all four, packed into a0 / a1): now the `SVECTOR` `unk_26` of
   `unkActorAnim_t`. All four are C and matched.
 
 ### Part 10: the near pairs, register choices from locals, undrafted singles
 
 - **Near pairs (template tool):** 019 `Map_StepOrbiters` / `Map_StartOrbiters` (003's handlers with
   states 0-2 and the animation start written out), 044 `Map_StartTiledScroll` + 122's twin, 041
-  `func_8015917C`, 076 `Map_StartColumnScroll`, 037 / 119 `Map_GetLeaderArea` (an else-if chain). 083
-  `func_80152B24` stays parked: the loop pass hoists the CLUT constant (`-dL` shows the movable
+  `Map_SpawnOneShot`, 076 `Map_StartColumnScroll`, 037 / 119 `Map_GetLeaderArea` (an else-if chain). 083
+  `Map_StartRisingStrips` stays parked: the loop pass hoists the CLUT constant (`-dL` shows the movable
   budget running out one constant later than retail); a flat 48-strip index and a strip pointer
   were tried.
 - **All-asm template groups:** 038 / 047 `Map_StartTintTimeline` (the record pointer reset after the
@@ -1826,96 +1826,96 @@ From the merge commit (the lane was stopped before writing this section):
     `Map_StepLightBeams`'s eight, 038's four); `setXY4` on the array element instead of a pointer
     local (037 `Map_StepLightBeams`);
   - the OT entry's address up front (`ot = &arg->unk_0[3][1]`), `col++; col %= w;` instead of
-    `col = ( col + 1 ) % w` (062 `func_80158DFC`), a store moved last to pick the strength-reduced
-    base (049 `func_8015B818`), declaration order for a rec / i pair (005 `func_8015E358`).
-- **Undrafted singles written:** 005 `func_8015DF10`, `func_8015E358`; 018 all eight (the streak
+    `col = ( col + 1 ) % w` (062 `Map_ReadGroundKinds`), a store moved last to pick the strength-reduced
+    base (049 `Map_StartActorSwap`), declaration order for a rec / i pair (005 `Map_StartReadyGo`).
+- **Undrafted singles written:** 005 `Map_PutMoleOnTile`, `Map_StartReadyGo`; 018 all eight (the streak
   records `unkStage018Streak_t` / `unkStage018Spark_t`, the lines and tiles, the GTE update
-  `func_80154FD4`); 019 all; 049 `func_8015B818`; 062 `func_8015872C`, `func_801589A0`,
-  `func_80158DFC`, `func_80159470`; 076 `Map_StepColumnScroll`, `func_8015448C`, `func_801545F0`,
-  `func_80154DDC`, `func_80154F04` (the work area typed further: sprites, texture windows, the
-  point quads, moves, scales, the turn and its matrix, the tiles); 104 `func_80155DD0`,
-  `func_80156118`, `func_80156434`.
-- **Bugs kept (R36 / BUG):** 062 `func_80158DFC` and `func_80159008` wrap the row by the layer's
+  `Map_StepZoomLines`); 019 all; 049 `Map_StartActorSwap`; 062 `Map_StartFloatLayers`, `Map_StepFloatLayers`,
+  `Map_ReadGroundKinds`, `Map_ActorMirrorLeader`; 076 `Map_StepColumnScroll`, `Map_StartSpray`, `Map_StepSpray`,
+  `Map_StartScreenGlow`, `Map_StepScreenGlow` (the work area typed further: sprites, texture windows, the
+  point quads, moves, scales, the turn and its matrix, the tiles); 104 `Map_StepFlierSource`,
+  `Map_StepFlier`, `Map_StepFadingTrio`.
+- **Bugs kept (R36 / BUG):** 062 `Map_ReadGroundKinds` and `Map_ClipActorStep` wrap the row by the layer's
   width and the column by its height before their loops wrap them the other way; 104
-  `func_801561C8` uses `rsin` for both offsets. 076 `func_801545F0` hands the work area's VECTOR
+  `Map_StartFadingTrio` uses `rsin` for both offsets. 076 `Map_StepSpray` hands the work area's VECTOR
   turn to `RotMatrix` (declared with an SVECTOR) as is.
-- **Parked with drafts:** 041 `func_80159394` (exact through an SVECTOR cast of the animation's
-  +0x26..+0x2D; header request), 104 `func_801561C8` (fold: `( rsin * 48 ) * count` becomes
+- **Parked with drafts:** 041 `Map_StepSinkers` (exact through an SVECTOR cast of the animation's
+  +0x26..+0x2D; header request), 104 `Map_StartFadingTrio` (fold: `( rsin * 48 ) * count` becomes
   `rsin * ( count * 48 )`, which loop strength-reduces; only a temporary keeps it), 005
-  `func_8015D310` (registers; with the actor index in the distance's local and dz in the ring's,
-  3 words), 062 `func_80159008` (registers, 14 words: ddx and its absolute value swap). 020 / 003
+  `Map_GetTargetRing` (registers; with the actor index in the distance's local and dz in the ring's,
+  3 words), 062 `Map_ClipActorStep` (registers, 14 words: ddx and its absolute value swap). 020 / 003
   `Map_StepSpriteField`: `s16 kind` gives retail's register but adds the extension; a
   RECT pointer and other orders: no.
-- **Not attempted (largest / GTE heavy):** 000 `func_8015D098`, `func_8015D4B4`; 005
-  `func_8015D3E8`, `func_8015D61C`, `func_8015E008`, `func_8015E480`, `func_8015EBB8`,
-  `func_8015EEC0`; 038 `func_8015752C`, `func_80157B24`; 046 `func_80158CA0`, `func_80158EAC`,
-  `func_80159500`; 049 `Map_StepWaveStrips`, `func_8015B10C`, `func_8015B454`, `func_8015B96C`; 076
-  `func_80154A5C`, `func_80155EDC`; the wave family (059, 047, 036, 035 / 118).
+- **Not attempted (largest / GTE heavy):** 000 `Map_StartFlightSky`, `Map_StepFlightSky`; 005
+  `Map_EnterBestTime`, `Map_StartOvalBurst`, `Map_ActorMole`, `Map_StepReadyGoSpin`, `Map_StepReadyGoSlide`,
+  `Map_StepReadyGoRise`; 038 `Map_StartHorizon`, `Map_StepHorizon`; 046 `Map_StartFloatScreen`, `Map_StepFloatScreen`,
+  `Map_ActorRoute`; 049 `Map_StepWaveStrips`, `Map_ResetTargetLine`, `Map_StepTargetLines`, `Map_StepActorSwap`; 076
+  `Map_StepRushBand`, `Map_StepRushPoints`; the wave family (059, 047, 036, 035 / 118).
 
 ### Part 11: goto loops, constants in variables, the map data as its own object
 
-- **Closed (9):** 005 `func_8015CFF4`, `func_8015D61C`, `func_8015E008`; 046 `func_80158CA0`,
-  `func_80158EAC` (cdstg062's sprite-set init and update with a screen sprite); 049
-  `func_8015B10C`, `func_8015B454` (the line record `unkStage049Line_t`, as cdstg018's streaks),
-  `func_8015B96C` (two actors' half turn); 000 `func_8015E028`.
+- **Closed (9):** 005 `Map_InitRunnerNames`, `Map_StartOvalBurst`, `Map_ActorMole`; 046 `Map_StartFloatScreen`,
+  `Map_StepFloatScreen` (cdstg062's sprite-set init and update with a screen sprite); 049
+  `Map_ResetTargetLine`, `Map_StepTargetLines` (the line record `unkStage049Line_t`, as cdstg018's streaks),
+  `Map_StepActorSwap` (two actors' half turn); 000 `Map_StepWorldDrifters`.
 - **Forms that closed functions** (each an A/B in the real unit, plain C):
-  - *a goto loop* (005 `func_8015CFF4`): retail tests at the top of the copy loop and jumps back
+  - *a goto loop* (005 `Map_InitRunnerNames`): retail tests at the top of the copy loop and jumps back
     at its end; GCC 2.7 rotates a while and a for ( ;; ) / break, a label it leaves alone;
-  - *a value advanced with a counter is the counter times a constant* (005 `func_8015D61C`):
+  - *a value advanced with a counter is the counter times a constant* (005 `Map_StartOvalBurst`):
     retail's angle register that grows by 0xBA per record taken is `count * 0xBA` (GCC's
     strength reduction), not a variable of its own;
-  - *a constant in a callee-saved register is a variable* (000 `func_8015E028`): retail keeps 184
+  - *a constant in a callee-saved register is a variable* (000 `Map_StepWorldDrifters`): retail keeps 184
     and -184 in s2 / s3 across rand() calls; one local `edge = 184` used as `edge` and `-edge`
     gives it, two constants do not;
-  - *store before reload* (049 `func_8015B10C`): the zero stores before the divisions make GCC
+  - *store before reload* (049 `Map_ResetTargetLine`): the zero stores before the divisions make GCC
     reload the step count from memory as retail does (the scheduler moves them after);
   - statement order inside a switch case where retail reads the definition before the stores
-    (005 `func_8015E008`, case 12); `s32` for a modulo result (049 `func_8015B454`).
+    (005 `Map_ActorMole`, case 12); `s32` for a modulo result (049 `Map_StepTargetLines`).
 - **The map data as an object of its own** (005, as cdstg050): the first jump table in C
-  (`func_8015E008`) follows the map data 4-aligned, which GCC's `.align 3` for it does not give in
+  (`Map_ActorMole`) follows the map data 4-aligned, which GCC's `.align 3` for it does not give in
   the same section, so `config/cdstg005.yaml` splits `[0x40, rodata, mapdata]` from
   `[0xDFBC, .rodata, DFF4]` and the unit's INCLUDE_RODATA list is gone. In cdstg000 the
-  INCLUDE_RODATA list moved to the top of the unit, so that `func_8015D098`'s RECT initializer
+  INCLUDE_RODATA list moved to the top of the unit, so that `Map_StartFlightSky`'s RECT initializer
   (D_8015D024, the last rodata before the text) can follow it once that function is C.
 - **cdstg.h:** the interface's `unk_64` (main's viewZoom) is `u32 *`: the map programs shift it
-  with `srl` (000 `func_8015E028`); main keeps its own `s32` declaration. No other map C reads it.
-- **Prototypes:** the step handlers 046 `func_80158EAC`, 049 `Map_StepWaveStrips` /
-  `func_8015B454`, 005 `func_8015EBB8`, 076 `func_80154A5C` take `( rec, mapOts_t *arg,
-  s32 buf )`; 005 `func_8015E008` is a behaviour `( s32 n, UnkActor_8003ADE8 *actor )`; 005
-  `func_8015D3E8` is `s32 ( void )`.
+  with `srl` (000 `Map_StepWorldDrifters`); main keeps its own `s32` declaration. No other map C reads it.
+- **Prototypes:** the step handlers 046 `Map_StepFloatScreen`, 049 `Map_StepWaveStrips` /
+  `Map_StepTargetLines`, 005 `Map_StepReadyGoSlide`, 076 `Map_StepRushBand` take `( rec, mapOts_t *arg,
+  s32 buf )`; 005 `Map_ActorMole` is a behaviour `( s32 n, UnkActor_8003ADE8 *actor )`; 005
+  `Map_EnterBestTime` is `s32 ( void )`.
 - **New drafts (parked):**
-  - 005 `func_8015D3E8` (the time and the best-times table): byte-exact only with a cast-pun
+  - 005 `Map_EnterBestTime` (the time and the best-times table): byte-exact only with a cast-pun
     `*(s32 *)mainIface->unk_44 = ...` for script variable 0 (R4, not adopted). Retail reloads
     mainIface after that store only, which GCC 2.7's CSE does after a store not into a struct
     (MEM_IN_STRUCT_P); member spellings keep the pointer and are 109 words off. Open: the
     original's spelling of that one store. The shift loop is exact with `*( unk_130 + i )`.
-  - 005 `func_8015EBB8` (two quads sliding in and fading; scheduling of the fade and the y
-    corners) and its sibling `func_8015EEC0` (not drafted, the same template).
-  - 000 `func_8015D098` (203 words; the quads' z = -16 lives in s0 from the quad loop to a band's
+  - 005 `Map_StepReadyGoSlide` (two quads sliding in and fading; scheduling of the fade and the y
+    corners) and its sibling `Map_StepReadyGoRise` (not drafted, the same template).
+  - 000 `Map_StartFlightSky` (203 words; the quads' z = -16 lives in s0 from the quad loop to a band's
     point in retail, GCC hoists it).
   - 049 `Map_StepWaveStrips` (the wave family's induction wall: GCC reduces i * 2, retail i * 2 + 2;
     a second counter, a local, ( i + 1 ) * 2: no).
-  - 076 `func_80154A5C` (four quads; retail sets every x before any y; ~100 words).
-- **Improved drafts:** 104 `func_801561C8` is 7 words off with `count * 48 * rsin( 0x400 )`
+  - 076 `Map_StepRushBand` (four quads; retail sets every x before any y; ~100 words).
+- **Improved drafts:** 104 `Map_StartFadingTrio` is 7 words off with `count * 48 * rsin( 0x400 )`
   (retail's grouping after GCC's reassociation); left is where the count's increment lands
-  relative to the first rsin call. 106 `func_801592C0`: the shape pointer set inside the loop is
+  relative to the first rsin call. 106 `Map_StepQuadRow`: the shape pointer set inside the loop is
   hoisted after i as in retail, but the register order still differs (not adopted, 68 words).
 - **New drafts (parked):**
-  - 000 `func_8015D4B4` (the bands and textured quads through the GTE): exact except the frame:
+  - 000 `Map_StepFlightSky` (the bands and textured quads through the GTE): exact except the frame:
     16 unused bytes at sp+8 (a VECTOR's size) beside the used SVECTOR at sp+0, the same as
-    cdstg001 `func_80153F40` and the grid updates of 073 / 125 (B2 without a sibling, deferred).
+    cdstg001 `Map_StepTileGrid` and the grid updates of 073 / 125 (B2 without a sibling, deferred).
     The band points go through a pointer (`p = D_80160238; ... p += 2;`): retail reads the first
     field by register and the others by address, which is what GCC makes of a pointer known to
     hold a constant address; the texture u as one expression per pair; the second ordering table
     in the same `ot`;
-  - 038 `func_8015752C` (init of the quads, bands and texture windows): the texture coordinates
+  - 038 `Map_StartHorizon` (init of the quads, bands and texture windows): the texture coordinates
     are chained assignments (retail stores the pairs v2 = v3, u0 = u2, u1 = u3, v0 = v1), the
     unit's INCLUDE_RODATA list moved to the top so the local `RECT tw[3]` initializer can follow
     it (D_801573E4 stays last until the function is C). Left are registers: retail hoists the
     clut 0x7A0A and the -48 of the row loop into the buffer loop (here loop.c finds -48 not
     desirable) and spills the row's base, which shifts the whole allocation (frame 0x48 / 0x40).
-- **Tried without result:** 000 `func_8015D03C` (the full chain gives the record in a0, the
-  result register still differs), 005 `func_8015D310` (exact only with the permuter's
+- **Tried without result:** 000 `Map_IsInEarthGolem` (the full chain gives the record in a0, the
+  result register still differs), 005 `Map_GetTargetRing` (exact only with the permuter's
   `ring = 0x48; ring -= z`), 035 `Map_StepHoppers` (a 20-minute permuter run: best state a
   `do { } while ( 0 )` around the view load, junk).
 - **Tools** (`/tmp/lane-cdstg-11/`, not committed): `fc.py` compiles one or many variants of a
@@ -1926,21 +1926,21 @@ From the merge commit (the lane was stopped before writing this section):
 
 ### Part 12: per-use offsets, globals drawn from, the wave family's induction variables
 
-- **Closed (5):** 104 `func_801561C8`; 076 `func_80155EDC` (the GTE points); 005 `func_8015E480`
-  (the turning quad), `func_8015EBB8`, `func_8015EEC0` (the sliding and rising quads).
+- **Closed (5):** 104 `Map_StartFadingTrio`; 076 `Map_StepRushPoints` (the GTE points); 005 `Map_StepReadyGoSpin`
+  (the turning quad), `Map_StepReadyGoSlide`, `Map_StepReadyGoRise` (the sliding and rising quads).
 - **Forms that closed functions** (each an A/B in the real unit, plain C):
-  - *the entry as `count + 1`, `count++` at the end of the block* (104 `func_801561C8`): retail
+  - *the entry as `count + 1`, `count++` at the end of the block* (104 `Map_StartFadingTrio`): retail
     increments the count after the first `rsin` call; a statement before the line, or `++count`
     in the expression, puts it before (or into the call's delay slot). With `( count + 1 )` in the
     uses CSE keeps the sum, and the increment at the end becomes the add retail has;
-  - *a global set first and drawn from* (005 `func_8015EBB8`, as `func_8015EEC0`):
+  - *a global set first and drawn from* (005 `Map_StepReadyGoSlide`, as `Map_StepReadyGoRise`):
     `D_80160BFC = 320 - rec->unk_14 * 104 / 16;` before the quad's address, then `setXY4` from
     `D_80160BFC`. The old draft's local `x` with the store after `addPrim` scheduled differently;
-  - *generic locals shared by states* (005 `func_8015E480`): the corner offsets of state 0 and the
+  - *generic locals shared by states* (005 `Map_StepReadyGoSpin`): the corner offsets of state 0 and the
     place of state 2 live in the same saved registers, which state 2 (no calls) would not use, so
     they are the same `x`, `y` (`RULE-EXCEPTION: R30`); the colour read once into `c`;
   - *the primitive's address as a pointer local after the point's last field* (076
-    `func_80155EDC`), and for the second loop's `D_8015DD38[i]`.
+    `Map_StepRushPoints`), and for the second loop's `D_8015DD38[i]`.
 - **The wave family (`Map_StepWaveStrips` of 035, 049 and 059) to 10
   words:** the strip's upper line as a local `y = i * 2` set just before the odd test (one use, so loop.c
   does not reduce it, and it is computed afresh as retail does) and the lower line as `( i + 1 ) * 2` (one
@@ -1949,22 +1949,22 @@ From the merge commit (the lane was stopped before writing this section):
   finds the three worth reducing (`-dL`: two are not, 124 vs 187); without the grouping GCC adds `i`, then
   1. 047, 036 and 118 have no drafts yet (the same body with other constants).
 - **Improved, still parked:**
-  - 005 `func_8015D310`: exact with `m = 0x48; m -= actor->z;` and `n * n` written as
+  - 005 `Map_GetTargetRing`: exact with `m = 0x48; m -= actor->z;` and `n * n` written as
     `( 0x250 - x ) * ( 0x250 - x )`, plus `n`, `m` reused for the index/distance and dz/ring
     (`/tmp/lane-cdstg-12/d310/g1.c`); not adopted (the 0x48 form is register steering);
   - `Map_StepHoppers` of 035 (and 118): `x = anim->unk_26.vx + 160 + view->unk_C`
     gives retail's association (`vx + ( C + 160 )`); left are the loads of the view's four fields
     (retail loads all four before the first division and reuses the view's register for the
     layer), 39 words; statement orders do not change the schedule;
-  - 062 `func_80159008`: `abs()` (abs.h) gives retail's registers for ddx / adx (copy, then
+  - 062 `Map_ClipActorStep`: `abs()` (abs.h) gives retail's registers for ddx / adx (copy, then
     negate) but negates in place; the ternary keeps GCC's CSE swap (`adx = minus; ddx = adx`,
     cse.c's copy swap when adx is used later than ddx). Open.
-- **Tried without result:** 000 `func_8015D03C` (`r = 0` first moves the record to a0, but the
-  result lands in v1: unk_12 must be allocated after a value already in v0); 083 `func_80152B24`
+- **Tried without result:** 000 `Map_IsInEarthGolem` (`r = 0` first moves the record to a0, but the
+  result lands in v1: unk_12 must be allocated after a value already in v0); 083 `Map_StartRisingStrips`
   (loop.c's movable budget: retail stops one constant earlier; all statement orders of the strip
   store); 020 / 003 (setXYWH, all four corner forms: the kind's load stays late unless x1 is
-  `div + w - 128 + x`, which then adds in another order); 076 `func_80154A5C` (statement orders).
-- **Header request (not applied, `include/main` is not this lane's):** 046 `func_80159500` (the
+  `div + w - 128 + x`, which then adds in another order); 076 `Map_StepRushBand` (statement orders).
+- **Header request (not applied, `include/main` is not this lane's):** 046 `Map_ActorRoute` (the
   behaviour of argv's actor, not drafted) reads and clears `mainIface->unk_44->unk_B8` as a word
   (`lw`/`sw` at +0xB8 of `scriptBlock_t`, inside `unk_A0[0x1C]`): a member `s32 unk_B8` at +0xB8.
 - **Tools** (`/tmp/lane-cdstg-12/`, not committed): `fc.py` now also prints a sequence diff
@@ -1975,7 +1975,7 @@ From the merge commit (the lane was stopped before writing this section):
 ### Part 13: drafts for the undrafted, the wave family's giv count, why some walls stay
 
 - **Closed:** none; 1729 of 1755 as before. New drafts and ports, all parked:
-  - 046 `func_80159500` (the route walker, an actor behaviour `( s32 n, UnkActor_8003ADE8 *actor )`):
+  - 046 `Map_ActorRoute` (the route walker, an actor behaviour `( s32 n, UnkActor_8003ADE8 *actor )`):
     the eight routes `unkStage046Route_t D_8015A4B8[8]` (start x, z, speed, three legs `{ length,
     entry, dx, dz }`) and the walker's state (`D_8015A5A8`..`D_8015A5C8`, `D_8015B11A`/`B`) typed in
     the unit header. Proved with an uncommitted copy of `game_state.h` that has `s32 unk_B8`: then
@@ -1983,12 +1983,12 @@ From the merge commit (the lane was stopped before writing this section):
     only for the first `rsin` (only a single-use local gives it; the permuter's best state is that
     local), and the registers of `rand() % 8` and the route's start differ in state 0. The draft
     reaches +0xB8 through a cast until the header has the member (drafts are not checked).
-  - 038 `func_80157B24` (the GTE update of 038's bands and quads): 3 words and the frame off. The
+  - 038 `Map_StepHorizon` (the GTE update of 038's bands and quads): 3 words and the frame off. The
     four quads read each corner through a pointer (`p = &D_8015921C[i][j]`; retail forms the
     address per corner), which took it from 120 to 3 words. Left: retail loads the layer into the
     interface pointer's register (a2, here v0; the `-dg` dump shows no preference that would give
-    it). The frame has 16 unread bytes at sp+8 beside the SVECTOR at sp+0, as 000 `func_8015D4B4`,
-    001 `func_80153F40` and 073 / 125's grid updates: a fifth case of the same layout, still
+    it). The frame has 16 unread bytes at sp+8 beside the SVECTOR at sp+0, as 000 `Map_StepFlightSky`,
+    001 `Map_StepTileGrid` and 073 / 125's grid updates: a fifth case of the same layout, still
     without a B2 sibling (the draft holds it with an unused VECTOR).
   - Ports of byte twins (same wall, same draft): 118 `Map_StepHoppers` (035's, 39
     words), 118 `Map_StepWaveStrips` (035's wave), 047 `Map_StepWaveStrips` (059's wave). 036
@@ -2005,22 +2005,22 @@ From the merge commit (the lane was stopped before writing this section):
   gives the v line but moves the counter's set-up and the colour stores (21 words). So the source
   must give the lower line a direct `mult 2 add 2` giv in each arm without an `i + 1` temporary
   and without CSE seeing `y`; no spelling found.
-- **005 `func_8015D3E8` and decision K:** K does not cover it. K is about a word copy of two
+- **005 `Map_EnterBestTime` and decision K:** K does not cover it. K is about a word copy of two
   halfwords or a vector; here the store of script variable 0 is a scalar store. What it needs is a
   store GCC 2.7 does not mark MEM_IN_STRUCT_P: an INDIRECT_REF at offset 0 through an `s32 *`
   (`p[0]`, `*p`; `p[1]` is a PLUS_EXPR and in-struct, which is why variables 1, 2 and 9 do not
   reload the pointer). Every member spelling (ARRAY_REF, COMPONENT_REF, a union array) is
   in-struct. The interface table has no `s32 *` to the script variables, so the original
   probably had one (a pointer member or a local); not adopted, still parked.
-- **Tried without result:** 062 `func_80159008` (the absolute value as `adx = ddx; if ( ... )`,
+- **Tried without result:** 062 `Map_ClipActorStep` (the absolute value as `adx = ddx; if ( ... )`,
   in place, `ABS()`, without a `ddx` variable: always the same CSE copy swap or worse); 020
   `Map_StepSpriteField` (the kind's load at every statement position: retail's kind is live while
   `unk_10` still is, which no position gives); 035 / 118 tile lookup (locals for the four view
   fields compile identically; the order is the scheduler's and the registers follow anim's t0);
-  005 `func_8015D310` (`-z + 0x48` is 2 words off, the steering form 0); 106 `func_801592C0`
+  005 `Map_GetTargetRing` (`-z + 0x48` is 2 words off, the steering form 0); 106 `Map_StepQuadRow`
   (shape before the call, no shape local).
 - **Header request (repeated):** `scriptBlock_t.unk_B8` (`s32` at +0xB8, in `unk_A0[0x1C]` now) for
-  046 `func_80159500`.
+  046 `Map_ActorRoute`.
 - **Tools** (`/tmp/lane-cdstg-13/`, not committed): lane 12's `fc.py`, `dump.sh`, `perm_lines.py`,
   `perm_decls.py` (now ranked by the sequence diff), `mvdecl.py` (one declaration at every
   position), `symmap.py` (data names between byte twins, for porting drafts).
@@ -2068,7 +2068,7 @@ main points into any of the data blocks above.
 5. **NONE2.OBJ version:** the 3.7 signature set lacks the object. The bytes are identical in 2.6-3.6.1, so
    the version is not determined.
 6. **cdstg050** has two map units, from a single const item after the jump tables (rodata 0x8015A978, user
-   func_8015B988). That is a low-confidence boundary.
+   Map_StartScreenFrame). That is a low-confidence boundary.
 7. ~~The common CDSTG unit~~: done (2026-11-28), one shared file `src/cdstg000/103D0.c`.
 
 ## Appendix: CDSTG modules

@@ -68,6 +68,7 @@ restLuckSteps = 0x8015BED0; // size:0x30
 mainIface = 0x8015BD80; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_GetJumpState = 0x8015B110; // type:func
 Map_GetLeaderArea = 0x8015B138; // type:func
 Map_FindActor = 0x8015B194; // type:func
 Map_ProjectActors = 0x8015B1F0; // type:func

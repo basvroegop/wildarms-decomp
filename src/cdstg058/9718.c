@@ -86,7 +86,7 @@ void Map_FlattenActors( void )
 ================
 Map_PutActorsOnLayer1
 
-Every actor of kind 0x6E: its unk_3C.unk_26 to 1
+Every actor of kind 0x6E: body.layer to 1
 ================
 */
 void Map_PutActorsOnLayer1( void )
@@ -104,7 +104,7 @@ void Map_PutActorsOnLayer1( void )
 ================
 Map_PutActorsOnLayer0
 
-Every actor of kind 0x6E: its unk_3C.unk_26 to 0
+Every actor of kind 0x6E: body.layer to 0
 ================
 */
 void Map_PutActorsOnLayer0( void )

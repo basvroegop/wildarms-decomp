@@ -139,7 +139,7 @@ up) into entry 1 of the first ordering table, inside their texture windows; the 
 4 a frame (the frame count D_801567A0), as cdstg073's Map_StepTwinGrids
 
 Parked: retail has a 0x18-byte frame of which only the SVECTOR at sp+0 is used: 16 unused bytes
-at sp+8 (a VECTOR's size), as in cdstg073's Map_StepTwinGrids and cdstg001's func_80153F40; no
+at sp+8 (a VECTOR's size), as in cdstg073's Map_StepTwinGrids and cdstg001's Map_StepTileGrid; no
 sibling has a real local in that slot (decision B2, deferred). The draft also differs in
 registers (buf in t4, not t5; mainIface in v0, not a2), not pursued while the frame is open
 ================
@@ -336,13 +336,13 @@ s32 Map_FindActor( s32 kind )
 
 /*
 ================
-func_80155C9C
+Map_StartActorCircles
 
-Start handler: takes the first free record for handler n, with unk_10 cleared and unk_18 / unk_1E
-at 0x555 / 0xAAA
+Four actors go round in small circles. Start handler: takes the first free record for handler n,
+with unk_10 cleared and unk_18 / unk_1E at 0x555 / 0xAAA
 ================
 */
-void func_80155C9C( s32 n )
+void Map_StartActorCircles( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -362,14 +362,14 @@ void func_80155C9C( s32 n )
 
 /*
 ================
-func_80155CF8
+Map_StepActorCircles
 
-Step handler of func_80155C9C's record: unless a battle or a screen is on, moves the actors of the
-kinds in scriptBlock.unk_50..unk_5C on circles of radius 24 around their places, by the record's
-three angles (unk_10, unk_18, unk_1E; the last two actors share one)
+Step handler of Map_StartActorCircles's record: unless a battle or a screen is on, moves the
+actors of the kinds in scriptBlock.unk_50..unk_5C on circles of radius 24 around their places, by
+the record's three angles (unk_10, unk_18, unk_1E; the last two actors share one)
 ================
 */
-void func_80155CF8( progRec_t *rec )
+void Map_StepActorCircles( progRec_t *rec )
 {
     s32 i;
 
@@ -522,7 +522,7 @@ void Map_StepActorSpark( progRec_t *rec )
 mapHandler_t mapHandlers[5] = {
     { Map_StartTwinGrids, Map_StepTwinGrids },
     { Map_StartColourBackdrop, Map_StepColourBackdrop },
-    { func_80155C9C, func_80155CF8 },
+    { Map_StartActorCircles, Map_StepActorCircles },
     { Map_StartActorSparks, Map_StepActorSparks },
     { NULL, Map_StepActorSpark },
 };

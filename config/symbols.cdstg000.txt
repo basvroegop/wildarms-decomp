@@ -93,9 +93,17 @@ restLuckSteps = 0x8015F6DC; // size:0x30
 mainIface = 0x8015F634; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_IsInEarthGolem = 0x8015D03C; // type:func
 Map_SetStepSound = 0x8015D080; // type:func
+Map_StartFlightSky = 0x8015D098; // type:func
+Map_StepFlightSky = 0x8015D4B4; // type:func
+Map_StartWorldDrifters = 0x8015DD98; // type:func
+Map_StepWorldDrifters = 0x8015E028; // type:func
 Map_StartSwayRisers = 0x8015E404; // type:func
 Map_StepSwayRisers = 0x8015E5C8; // type:func
+Map_ResetPasser = 0x8015E6B8; // type:func
+Map_StartPassers = 0x8015E824; // type:func
+Map_StepPassers = 0x8015E910; // type:func
 Map_FindActor = 0x8015EAA0; // type:func
 Map_StartSparkRing = 0x8015EAFC; // type:func
 Map_StepSparkRing = 0x8015EB8C; // type:func

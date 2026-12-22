@@ -5,7 +5,7 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_801566AC( void );
+s32  Map_GetJumpState( void );
 void Map_StartAmbientSound( s32 n );
 void Map_StepAmbientSound( progRec_t *rec );
 int  main( int argc, char **argv );

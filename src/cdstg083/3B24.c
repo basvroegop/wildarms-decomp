@@ -7,12 +7,12 @@
 #include <gtemac.h>
 #include "cdstg083/3B24.h"
 
-INCLUDE_ASM("asm/cdstg083/nonmatchings/3B24", func_80152B24);
+INCLUDE_ASM("asm/cdstg083/nonmatchings/3B24", Map_StartRisingStrips);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_80152B24
+Map_StartRisingStrips
 
 Start handler: takes the first free record for handler n with unk_10 from the second argument,
 unk_8 and unk_C cleared and unk_16 at 0xF00, and sets up both buffers' two rows of 24 strips (176
@@ -31,7 +31,7 @@ no better (the pointer walk and no-local forms worse)
 */
 // RULE-EXCEPTION: R25, defined with a second parameter that main's call through the table
 // (unk_0( argc )) does not pass: retail stores $a1, which nothing in the function sets
-void func_80152B24( s32 n, s32 arg )
+void Map_StartRisingStrips( s32 n, s32 arg )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -77,17 +77,17 @@ void func_80152B24( s32 n, s32 arg )
 
 /*
 ================
-func_80152C2C
+Map_StepRisingStrips
 
-Step handler of func_80152B24's record: unless a battle or a screen is on (a record turned off is
-freed), adds to ordering table 0 (entry 511) both rows of 24 two-pixel strips at the screen offset
-+ 64, 24 down and rising with unk_16 / 16: each strip's u waves with the phase unk_8 (64 on per
-strip), the first row's v from 140 with a brightness waving with unk_8, the second row's v from 64
-less a 64th of the sine of unk_C; then the draw mode. unk_8 moves on by 16, unk_C by 8, and unk_16
-goes down by 2 to 0
+Step handler of Map_StartRisingStrips's record: unless a battle or a screen is on (a record turned
+off is freed), adds to ordering table 0 (entry 511) both rows of 24 two-pixel strips at the screen
+offset + 64, 24 down and rising with unk_16 / 16: each strip's u waves with the phase unk_8 (64 on
+per strip), the first row's v from 140 with a brightness waving with unk_8, the second row's v
+from 64 less a 64th of the sine of unk_C; then the draw mode. unk_8 moves on by 16, unk_C by 8,
+and unk_16 goes down by 2 to 0
 ================
 */
-void func_80152C2C( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepRisingStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
@@ -144,14 +144,14 @@ void func_80152C2C( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80152F44
+Map_ResetFlake
 
 Starts flake i again: 120 above the middle and 512 deep, at a random x in a band whose width
 follows the flake's timer D_80154744 (-99, never started, counts as 480), with a random shape
 (0..3) and fall speed (1..2), as cdstg098's Map_ResetFlake
 ================
 */
-void func_80152F44( s32 i )
+void Map_ResetFlake( s32 i )
 {
     s32 t;
     s32 w;
@@ -178,7 +178,7 @@ void func_80152F44( s32 i )
 Map_StartFlakes
 
 Start handler: takes the first free record for handler n, clears the three turns and sets up the
-54 flakes: started by func_80152F44 (their timers D_80154744 are data), at scale 1, unturned, with
+54 flakes: started by Map_ResetFlake (their timers D_80154744 are data), at scale 1, unturned, with
 a grey semi-transparent triangle per buffer (cdstg098's Map_StartFlakes without the timers)
 ================
 */
@@ -203,7 +203,7 @@ void Map_StartFlakes( s32 n )
             // and code 0x22 once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 54; k++ ) {
-                    func_80152F44( k );
+                    Map_ResetFlake( k );
                     D_80155A00[k].vx = 0x1000;
                     D_80155A00[k].vy = 0x1000;
                     D_80155A00[k].vz = 0x1000;
@@ -322,13 +322,13 @@ s32 Map_FindActor( s32 kind )
 
 /*
 ================
-func_801538B4
+Map_DropFlakeAtActor
 
 Starts flake n (script variable 1) at once with shape 1 at the screen place of the first actor
 of kind n, 512 deep
 ================
 */
-void func_801538B4( void )
+void Map_DropFlakeAtActor( void )
 {
     s32 n;
     s32 actor;
@@ -344,13 +344,14 @@ void func_801538B4( void )
 
 /*
 ================
-func_80153988
+Map_StartFlashTimeline
 
-Start handler: takes the first free record for handler n at step 0 of D_801547B0 (its delay in
-unk_10) and gives it its own animation record (resource 400, entry 11) at 320, 0
+Seven flashes with a sound at fixed times. Start handler: takes the first free record for handler
+n at step 0 of D_801547B0 (its delay in unk_10) and gives it its own animation record (resource
+400, entry 11) at 320, 0
 ================
 */
-void func_80153988( s32 n )
+void Map_StartFlashTimeline( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -398,15 +399,15 @@ s32 Map_IsAnimDone( progRec_t *rec )
 
 /*
 ================
-func_80153A9C
+Map_StepFlashTimeline
 
-Step handler of func_80153988's record: unk_10 counts down; at 0 the animation starts again at
-step unk_8 of D_801547B0 (mirrored when the step says so) and the screen fades from 0x40 to 0xC0
-in 0x20 frames, with the map's sound 6; at -5 it fades back in 4 frames; below that, once the
-animation is done, the next step's delay goes to unk_10
+Step handler of Map_StartFlashTimeline's record: unk_10 counts down; at 0 the animation starts
+again at step unk_8 of D_801547B0 (mirrored when the step says so) and the screen fades from 0x40
+to 0xC0 in 0x20 frames, with the map's sound 6; at -5 it fades back in 4 frames; below that, once
+the animation is done, the next step's delay goes to unk_10
 ================
 */
-void func_80153A9C( progRec_t *rec )
+void Map_StepFlashTimeline( progRec_t *rec )
 {
     switch ( rec->unk_10 ) {
     case 0:
@@ -450,15 +451,15 @@ void func_80153A9C( progRec_t *rec )
 
 /*
 ================
-func_80153C70
+Map_StartBlast
 
-Start handler: takes the first three free records, for handlers n, n + 1 and n + 2, each with its
-own animation record (resource 400): the first (entry 12) at the place in script variables 0 and
-1; the other two (entries 15 and 20) waiting 22 frames, with that place in unk_8 / unk_C, 32 and
-64 lower
+A blast at a place the script gives, and two that rise from it. Start handler: takes the first
+three free records, for handlers n, n + 1 and n + 2, each with its own animation record (resource
+400): the first (entry 12) at the place in script variables 0 and 1; the other two (entries 15 and
+20) waiting 22 frames, with that place in unk_8 / unk_C, 32 and 64 lower
 ================
 */
-void func_80153C70( s32 n )
+void Map_StartBlast( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -506,13 +507,13 @@ void func_80153C70( s32 n )
 
 /*
 ================
-func_80153E00
+Map_StepBlast
 
-Step handler of the first of func_80153C70's records: once its animation is done it plays entry
+Step handler of the first of Map_StartBlast's records: once its animation is done it plays entry
 13; 24 frames later entry 16; once that is done the record is freed
 ================
 */
-void func_80153E00( progRec_t *rec )
+void Map_StepBlast( progRec_t *rec )
 {
     switch ( rec->unk_10 ) {
     case 0:
@@ -541,14 +542,14 @@ void func_80153E00( progRec_t *rec )
 
 /*
 ================
-func_80153EE0
+Map_StepBlastRiser
 
-Step handler of the second of func_80153C70's records: when its wait runs out it plays entry 15 at
+Step handler of the second of Map_StartBlast's records: when its wait runs out it plays entry 15 at
 its place unk_8 / unk_C, then rises by 1 a frame until the animation is done and the record is
 freed
 ================
 */
-void func_80153EE0( progRec_t *rec )
+void Map_StepBlastRiser( progRec_t *rec )
 {
     if ( rec->unk_10 == 0 ) {
         rec->anim->flags = 0x1002;
@@ -566,13 +567,13 @@ void func_80153EE0( progRec_t *rec )
 
 /*
 ================
-func_80153F8C
+Map_StepBlastRiserFast
 
-Step handler of the third of func_80153C70's records: as func_80153EE0 with entry 20, rising by 3
-a frame
+Step handler of the third of Map_StartBlast's records: as Map_StepBlastRiser with entry 20, rising
+by 3 a frame
 ================
 */
-void func_80153F8C( progRec_t *rec )
+void Map_StepBlastRiserFast( progRec_t *rec )
 {
     if ( rec->unk_10 == 0 ) {
         rec->anim->flags = 0x1002;
@@ -590,13 +591,14 @@ void func_80153F8C( progRec_t *rec )
 
 /*
 ================
-func_80154038
+Map_StartLoneRiser
 
-Start handler: takes the first free record for handler n, its height unk_C at 0xC00 (in 16ths) and
-810 frames to wait, with its own animation record (resource 400, entry 14) at 0, 192
+One that rises from below the screen. Start handler: takes the first free record for handler n,
+its height unk_C at 0xC00 (in 16ths) and 810 frames to wait, with its own animation record
+(resource 400, entry 14) at 0, 192
 ================
 */
-void func_80154038( s32 n )
+void Map_StartLoneRiser( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -622,14 +624,14 @@ void func_80154038( s32 n )
 
 /*
 ================
-func_801540F4
+Map_StepLoneRiser
 
-Step handler of func_80154038's record: the animation rises with unk_C / 16 (4 a frame in 16ths);
-when the wait runs out it plays entry 17 and requests the map's sound 9; once that is done the
-record is freed
+Step handler of Map_StartLoneRiser's record: the animation rises with unk_C / 16 (4 a frame in
+16ths); when the wait runs out it plays entry 17 and requests the map's sound 9; once that is done
+the record is freed
 ================
 */
-void func_801540F4( progRec_t *rec )
+void Map_StepLoneRiser( progRec_t *rec )
 {
     rec->anim->pos.vy = rec->unk_C / 16;
     rec->unk_C -= 4;
@@ -645,13 +647,14 @@ void func_801540F4( progRec_t *rec )
 
 /*
 ================
-func_801541A8
+Map_StartPlaceTimeline
 
-Start handler: takes the first free record for handler n at step 0 of D_801547CC (its delay in
-unk_10) and gives it its own animation record (resource 400, entry 18) at 320, 0
+Six animations at fixed times and places of the map. Start handler: takes the first free record
+for handler n at step 0 of D_801547CC (its delay in unk_10) and gives it its own animation record
+(resource 400, entry 18) at 320, 0
 ================
 */
-void func_801541A8( s32 n )
+void Map_StartPlaceTimeline( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -677,15 +680,15 @@ void func_801541A8( s32 n )
 
 /*
 ================
-func_8015426C
+Map_StepPlaceTimeline
 
-Step handler of func_801541A8's record: unk_10 counts down; at 0 the animation starts again at
-step unk_8 of D_801547CC (mirrored when the step says so), at the step's map place on the screen;
-below 0, once the animation is done, the next step's delay goes to unk_10 and the animation moves
-off screen
+Step handler of Map_StartPlaceTimeline's record: unk_10 counts down; at 0 the animation starts
+again at step unk_8 of D_801547CC (mirrored when the step says so), at the step's map place on the
+screen; below 0, once the animation is done, the next step's delay goes to unk_10 and the
+animation moves off screen
 ================
 */
-void func_8015426C( progRec_t *rec )
+void Map_StepPlaceTimeline( progRec_t *rec )
 {
     if ( rec->unk_10 == 0 ) {
         if ( D_801547CC[rec->unk_8].unk_2 == 0 ) {
@@ -708,14 +711,14 @@ void func_8015426C( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[8] = {
-    { (void (*)( s32 n ))func_80152B24, func_80152C2C },
+    { (void (*)( s32 n ))Map_StartRisingStrips, Map_StepRisingStrips },
     { Map_StartFlakes, Map_StepFlakes },
-    { func_80153988, func_80153A9C },
-    { func_80153C70, func_80153E00 },
-    { NULL, func_80153EE0 },
-    { NULL, func_80153F8C },
-    { func_80154038, func_801540F4 },
-    { func_801541A8, func_8015426C },
+    { Map_StartFlashTimeline, Map_StepFlashTimeline },
+    { Map_StartBlast, Map_StepBlast },
+    { NULL, Map_StepBlastRiser },
+    { NULL, Map_StepBlastRiserFast },
+    { Map_StartLoneRiser, Map_StepLoneRiser },
+    { Map_StartPlaceTimeline, Map_StepPlaceTimeline },
 };
 
 /*

@@ -5,8 +5,8 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80157E58( s32 n );
-void func_80157F20( progRec_t *rec );
+void Map_StartTintSway( s32 n );
+void Map_StepTintSway( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data

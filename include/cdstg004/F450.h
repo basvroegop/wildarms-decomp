@@ -6,9 +6,9 @@
 #include "cdstg/cdstg.h"
 
 void Map_PushTouchedActor( void );
-void func_8015E598( void );
-s32  func_8015E554( void );
-void func_8015E5DC( void );
+void Map_RestoreLeaderPlace( void );
+s32  Map_KeepLeaderPlace( void );
+void Map_TeachAllForces( void );
 void Map_ReleaseActors( void );
 int  main( int argc, char **argv );
 

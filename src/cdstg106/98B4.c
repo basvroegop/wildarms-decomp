@@ -59,14 +59,15 @@ INCLUDE_RODATA("asm/cdstg106/nonmatchings/98B4", D_80151994);
 
 /*
 ================
-func_801588B4
+Map_StartFadingBackdrop
 
-Start handler: unless a record of handler 1 runs already, takes the first free record for handler
-n with unk_10 (the brightness) at 0x80, and sets up both buffers' two sprites (160 x 240 each,
-colour tables 484 and 485) with their draw modes
+A picture behind the map that fades out when the script asks. Start handler: unless a record of
+handler 1 runs already, takes the first free record for handler n with unk_10 (the brightness) at
+0x80, and sets up both buffers' two sprites (160 x 240 each, colour tables 484 and 485) with their
+draw modes
 ================
 */
-void func_801588B4( s32 n )
+void Map_StartFadingBackdrop( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -112,15 +113,15 @@ void func_801588B4( s32 n )
 
 /*
 ================
-func_80158A1C
+Map_StepFadingBackdrop
 
-Step handler of func_801588B4's record: unless a battle is on, adds both sprites of the buffer
-(the second one at the screen offset, the first 160 to its right) with their draw modes to
+Step handler of Map_StartFadingBackdrop's record: unless a battle is on, adds both sprites of the
+buffer (the second one at the screen offset, the first 160 to its right) with their draw modes to
 ordering table 0 (entry 511), at the record's brightness; while script variable 9 is 1, the
 brightness goes down by 1 a frame to 0
 ================
 */
-void func_80158A1C( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepFadingBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SPRT        *sprt;
     u_long      *ot;
@@ -261,15 +262,15 @@ void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015911C
+Map_StartQuadRow
 
-Start handler: clears the turns of the whole and of the row and the row's translation, takes the
-first free record for handler n with unk_10 cleared, and sets up the 11 quads of the row: each at
-z -850 + 170 i, unturned, its point at 0, -64, 512 and at scale 1 x 1, and both buffers' textured
-quads
+A row of 11 quads into the depth (GTE). Start handler: clears the turns of the whole and of the
+row and the row's translation, takes the first free record for handler n with unk_10 cleared, and
+sets up the 11 quads of the row: each at z -850 + 170 i, unturned, its point at 0, -64, 512 and at
+scale 1 x 1, and both buffers' textured quads
 ================
 */
-void func_8015911C( s32 n )
+void Map_StartQuadRow( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
@@ -318,14 +319,14 @@ void func_8015911C( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg106/nonmatchings/98B4", func_801592C0);
+INCLUDE_ASM("asm/cdstg106/nonmatchings/98B4", Map_StepQuadRow);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_801592C0
+Map_StepQuadRow
 
-Step handler of func_8015911C's record: the 11 quads of the row. Each one is placed in the
+Step handler of Map_StartQuadRow's record: the 11 quads of the row. Each one is placed in the
 view: its point turned by D_8015AD60, then the row's turn D_8015ABA8 and its scale about it,
 then its own turn D_8015AC98; its quad (shape D_8015A088) goes into entry 1 of ordering table
 0. For the first 97 frames each quad's scale grows by 0x80 in z a frame
@@ -343,7 +344,7 @@ macros are inline_c.h's (inline_o.h would add moves to $12, not in retail). Perm
 minutes): 2215 -> 2200 only
 ================
 */
-void func_801592C0( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepQuadRow( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SVECTOR     *shape;
     u_long      *ot;
@@ -555,13 +556,12 @@ void Map_StepActorSpark( progRec_t *rec )
 
 /*
 ================
-func_80159C94
+Map_StartActorStack
 
-Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
-cleared
+Start handler: takes the first free record for Map_StepActorStack, without an animation
 ================
 */
-void func_80159C94( s32 id )
+void Map_StartActorStack( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -579,13 +579,13 @@ void func_80159C94( s32 id )
 
 /*
 ================
-func_80159CE0
+Map_StepActorStack
 
-Step handler of func_80159C94's record: puts the actor of kind 10 just above the one of kind 9, by
-that one's height (unk_80 scaled to 255)
+Step handler: keeps the actor of kind 10 on top of the one of kind 9, by that one's height (scaleY
+of 255)
 ================
 */
-void func_80159CE0( void )
+void Map_StepActorStack( void )
 {
     s32 below;
     s32 above;
@@ -599,12 +599,12 @@ void func_80159CE0( void )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[6] = {
-    { func_801588B4, func_80158A1C },
+    { Map_StartFadingBackdrop, Map_StepFadingBackdrop },
     { Map_StartTwoLayerScroll, Map_StepTwoLayerScroll },
-    { func_8015911C, func_801592C0 },
+    { Map_StartQuadRow, Map_StepQuadRow },
     { Map_StartActorSparks, Map_StepActorSparks },
     { NULL, Map_StepActorSpark },
-    { func_80159C94, func_80159CE0 },
+    { Map_StartActorStack, Map_StepActorStack },
 };
 
 /*

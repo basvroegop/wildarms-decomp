@@ -14,10 +14,10 @@ void Map_StartTwinkles( s32 n );
 void Map_StepTwinkles( progRec_t *rec );
 void Map_SpawnTrail( progRec_t *src, s16 rise );
 void Map_StepTrail( progRec_t *rec );
-void func_8015C0B0( void );
-void func_8015CA9C( progRec_t *rec, s16 angle );
-void func_8015CB40( s32 n );
-void func_8015C038( progRec_t *rec, s32 i, s32 mode, s32 entry );
+void Map_FillTrailRecs( void );
+void Map_SetOrbiterStep( progRec_t *rec, s16 angle );
+void Map_StartOrbiters8( s32 n );
+void Map_SetRecordAnim( progRec_t *rec, s32 i, s32 mode, s32 entry );
 int  main( int argc, char **argv );
 
 // this unit's .data

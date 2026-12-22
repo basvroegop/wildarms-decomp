@@ -10,7 +10,7 @@ s32  Map_IsAnimDone( progRec_t *rec );
 void Map_StartTiledScroll( s32 n );
 void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_StartStreaks( s32 id );
-void func_80155428( progRec_t *rec, s32 i );
+void Map_SetStreakAnim( progRec_t *rec, s32 i );
 void Map_StepStreaks( progRec_t *rec );
 void Map_StepStreak( progRec_t *rec );
 void Map_StartSparkSource( s32 n );

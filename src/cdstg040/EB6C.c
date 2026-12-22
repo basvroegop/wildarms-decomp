@@ -30,10 +30,13 @@ void Map_PlaceParty( void )
 
 /*
 ================
-func_8015DC08
+Map_PlaceChosenParty
+
+For a script: puts the characters whose script variable 22, 23 or 24 is 1 at places of their own
+on this map
 ================
 */
-void func_8015DC08( void )
+void Map_PlaceChosenParty( void )
 {
     if ( mainIface->script->unk_58 == 1 ) {
         mainIface->gameState->charMaps[0] = 0x28;
@@ -57,10 +60,13 @@ void func_8015DC08( void )
 
 /*
 ================
-func_8015DD0C
+Map_PutActorsBehindMap
+
+The actors of 12 kinds are drawn behind the whole map from now on: animation flag 0x400, which
+puts them into the root ordering table before the entries of the layers (Fld_RunAnim). No caller
 ================
 */
-void func_8015DD0C( void )
+void Map_PutActorsBehindMap( void )
 {
     fldActor_t *actor;
     s32 n;
@@ -129,10 +135,13 @@ void Map_TurnActorDown( void )
 
 /*
 ================
-func_8015DEAC
+Map_TeachSummonForce
+
+For a script: gives the three characters the second Force command ("Summon Guardian Force
+acquired")
 ================
 */
-void func_8015DEAC( void )
+void Map_TeachSummonForce( void )
 {
     s32 i;
 

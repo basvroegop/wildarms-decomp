@@ -65,19 +65,26 @@ restLuckSteps = 0x801597E0; // size:0x30
 mainIface = 0x80159794; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_GetJumpState = 0x80158290; // type:func
 Map_FindActor = 0x801582B8; // type:func
 Map_SetFlag = 0x80158314; // type:func
 Map_TakeActorItem = 0x8015835C; // type:func
 Map_StartTiledBackdrop = 0x801583E8; // type:func
 Map_StepTiledBackdrop = 0x80158518; // type:func
+Map_ResetDrifter = 0x80158664; // type:func
 Map_StartDriftField = 0x801587F4; // type:func
 Map_StepDriftField = 0x80158914; // type:func
 Map_StartGroupRisers = 0x80158A8C; // type:func
 Map_StepGroupRisers = 0x80158BB8; // type:func
+Map_StartScreenBurst = 0x80158EC8; // type:func
+Map_StepScreenBurst = 0x80159000; // type:func
 Map_StartKnockBack = 0x8015911C; // type:func
 Map_StepKnockBack = 0x80159164; // type:func
+Map_SpawnOneShot = 0x8015917C; // type:func
 Map_IsAnimDone = 0x80159240; // type:func
 Map_StepOneShot = 0x80159290; // type:func
+Map_StartSinkers = 0x801592B8; // type:func
+Map_StepSinkers = 0x80159394; // type:func
 mapHandlers = 0x801597A8;
 mapRecs = 0x80159810;
 mapRecAnims = 0x80159C10;

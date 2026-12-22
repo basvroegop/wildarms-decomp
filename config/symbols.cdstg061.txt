@@ -75,6 +75,7 @@ Map_StartPartyWalkOff = 0x80159BF4; // type:func
 Map_StepPartyWalkOff = 0x80159C3C; // type:func
 Map_StartKnockBack = 0x80159D08; // type:func
 Map_StepKnockBack = 0x80159D50; // type:func
+Map_PutActorsBehindMap = 0x80159E18; // type:func
 Map_PushTouchedActor = 0x80159E84; // type:func
 mapHandlers = 0x8015A158;
 mapRecs = 0x8015A1A8;

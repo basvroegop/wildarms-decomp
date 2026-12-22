@@ -19,7 +19,7 @@ int main( int argc, char **argv )
 ================
 Map_ResetActorsFacing
 
-Every actor of kind 0x71, 0x72, 0x73, 0x35, 0x36, 0x67: its unk_3C.unk_22 to -1
+Every actor of kind 0x71, 0x72, 0x73, 0x35, 0x36, 0x67: body.facing to -1
 ================
 */
 void Map_ResetActorsFacing( void )

@@ -116,7 +116,7 @@ INCLUDE_RODATA("asm/cdstg001/nonmatchings/4C98", D_80150518);
 
 /*
 ================
-func_80153C98
+Map_StartTileGrid
 
 Start handler: a record that runs handler 1 switches to handler n; else takes the first free
 record for handler n with its scroll unk_8 / unk_C cleared, and sets up both buffers' 5 x 6 grid
@@ -124,7 +124,7 @@ of semi-transparent textured quads (their points D_80155990: 64 apart, from -200
 texture windows (the 128 x 128 tile and the whole page)
 ================
 */
-void func_80153C98( s32 n )
+void Map_StartTileGrid( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -180,14 +180,14 @@ void func_80153C98( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg001/nonmatchings/4C98", func_80153F40);
+INCLUDE_ASM("asm/cdstg001/nonmatchings/4C98", Map_StepTileGrid);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_80153F40
+Map_StepTileGrid
 
-Step handler of func_80153C98's record: unless a battle is on, or while the layer record's unk_0
+Step handler of Map_StartTileGrid's record: unless a battle is on, or while the layer record's off
 is set or the player record's escape is 2 or 3, projects the grid into ordering table 0 (entry
 511) inside the tile's texture window, each quad 64 x 64 with a quarter of the tile, the texture
 scrolled by unk_8 / 16 and unk_C / 16; then, unless the menu is on, the scroll moves on by 8 plus
@@ -195,10 +195,10 @@ scrolled by unk_8 / 16 and unk_C / 16; then, unless the menu is on, the scroll m
 
 Parked: exact except the frame. Retail has a 0x20-byte frame of which only the SVECTOR at sp+0
 is used: 16 unused bytes at sp+8 (a VECTOR's size), as in the grid updates of cdstg073 / 125
-(Map_StepTwinGrids, func_80156C2C); no sibling has a real local in that slot (decision B2, deferred)
+(Map_StepTwinGrids); no sibling has a real local in that slot (decision B2, deferred)
 ================
 */
-void func_80153F40( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTileGrid( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SVECTOR     v;
     u_long      *ot;
@@ -264,7 +264,7 @@ void func_80153F40( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_80153C98, func_80153F40 },
+    { Map_StartTileGrid, Map_StepTileGrid },
 };
 
 /*

@@ -7,14 +7,15 @@
 
 /*
 ================
-func_80157E58
+Map_StartTintSway
 
-Start handler: takes the first free record for handler n, without an animation, with the fade's
-bases 0x90 (unk_1A) and 0x70 (unk_1C), the swing unk_14 at 0 going up (unk_16 -1, unk_18 3), and
-starts the map's tint (mapTint) from the bases (the third component 0)
+The map's red and green sway between two tints. Start handler: takes the first free record for
+handler n, without an animation, with the fade's bases 0x90 (unk_1A) and 0x70 (unk_1C), the swing
+unk_14 at 0 going up (unk_16 -1, unk_18 3), and starts the map's tint (mapTint) from the bases
+(the third component 0)
 ================
 */
-void func_80157E58( s32 n )
+void Map_StartTintSway( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -41,15 +42,15 @@ void func_80157E58( s32 n )
 
 /*
 ================
-func_80157F20
+Map_StepTintSway
 
-Step handler of func_80157E58's record: unless the debug view, a battle, a screen or the menu is
+Step handler of Map_StartTintSway's record: unless the debug view, a battle, a screen or the menu is
 on, the swing unk_14 moves by unk_18 within 0..96; at either end it turns (unk_16 negated) with a
 new speed of 1..4. The first two components of the map's tint (mapTint) are the bases plus the
 swing; layer record 0 gets flags 0x3
 ================
 */
-void func_80157F20( progRec_t *rec )
+void Map_StepTintSway( progRec_t *rec )
 {
     s32 turn;
 
@@ -78,7 +79,7 @@ void func_80157F20( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_80157E58, func_80157F20 },
+    { Map_StartTintSway, Map_StepTintSway },
 };
 
 /*

@@ -9,8 +9,8 @@ s32  Map_FindActor( s32 kind );
 void Map_StartSparkSource( s32 n );
 void Map_StepSparkSource( progRec_t *rec );
 void Map_StepSpark( progRec_t *rec );
-void func_80156C9C( s32 n );
-void func_80156D70( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartMirrorBackdrop( s32 n );
+void Map_StepMirrorBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_StartActorSparks( s32 n );
 void Map_StepActorSparks( progRec_t *rec );
 void Map_StepActorSpark( progRec_t *rec );
@@ -28,7 +28,8 @@ extern s16                  D_80158468[32]; // the actor slots in use (Map_TakeA
 
 // this unit's .data (still asm)
 extern progRec_t            mapRecs[32];    // the effects that run
-extern POLY_FT4             D_801579C0[2][2]; // per buffer: two textured quads (func_80156C9C)
+extern POLY_FT4             D_801579C0[2][2]; // per buffer: two textured quads
+                                              // (Map_StartMirrorBackdrop)
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 #endif /* CDSTG096_79A4_H */

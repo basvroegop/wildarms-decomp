@@ -110,13 +110,13 @@ Map_ActorFloorTrap
 
 Behaviour of an actor: state 0 waits for the party leader (Map_IsLeaderStanding) inside its
 extent, then stops the encounters (MAPREQ_NO_ENCOUNTERS) and waits 30 frames (state 1, no
-encounters while the leader stays inside); then the animation of unk_6 for 300 frames (state 2): a
+encounters while the leader stays inside); then altAnim for 300 frames (state 2): a
 leader inside stops the encounters, is knocked back (MAPREQ_KNOCK_BACK) while
 Map_IsLeaderStanding, and restarts the 300, the time running out plays entry 26 of resource 402
 (state 3); once that has played to the end, or the actor is turned off in state 2, back to state 0
-with the animation of unk_4. argv is the actor (main's Fld_UpdateActors runs the program with it);
-retail keeps both the argument and the typed local in registers (a copy at the start), which the
-cast to a local gives
+with the animation of its definition. argv is the actor (main's Fld_UpdateActors runs the program
+with it); retail keeps both the argument and the typed local in registers (a copy at the start),
+which the cast to a local gives
 ================
 */
 void Map_ActorFloorTrap( s32 n, char **argv )

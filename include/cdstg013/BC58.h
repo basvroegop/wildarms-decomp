@@ -6,7 +6,7 @@
 #include "cdstg/cdstg.h"
 
 void Map_HealParty( void );
-s16  func_8015ACE4( void );
+s16  Map_GetPlayerDir( void );
 void Map_SetFootprintSound( void );
 void Map_ReleaseActors( void );
 int  main( int argc, char **argv );

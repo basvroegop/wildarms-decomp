@@ -9,15 +9,16 @@
 
 /*
 ================
-func_8015CFF4
+Map_InitRunnerNames
 
-Copies the five strings D_801600D8 into main's 18-byte name slots (interface +0x74)
+For a script: the first five names of "Best 5 Runners!!" (D_801600D8) into main's 18-byte name
+slots (interface +0x74)
 
 The copy is a goto loop: retail tests at the top and jumps back at the end, which GCC 2.7
 gives only for a label (it rotates a while and a for ( ;; ) / break)
 ================
 */
-void func_8015CFF4( void )
+void Map_InitRunnerNames( void )
 {
     char    *src;
     u8      *dst;
@@ -37,13 +38,14 @@ void func_8015CFF4( void )
 
 /*
 ================
-func_8015D054
+Map_GetChickenRun
 
-0 the first time; after that 2 while the party leader's x has not changed since the last
-call, else 1 with main's result flag 0x10000000 or 0; keeps the x in D_801600EC
+For the script of the Ultimate Chicken: how the run stands. 0 on the first call; after that 2
+once the leader no longer moves (x unchanged since the last call: at the wall), else 1 when the
+Dash button (0x10000000) was pressed: the brake, or 0: still running. Keeps the x in D_801600EC
 ================
 */
-s32 func_8015D054( void )
+s32 Map_GetChickenRun( void )
 {
     fldPlace_t      *leader;
     s32             ret;
@@ -67,12 +69,13 @@ s32 func_8015D054( void )
 
 /*
 ================
-func_8015D0C4
+Map_GetChickenStop
 
-0 while the player record's unk_5C is positive, else 1, or 2 while it is knocked back
+For the script of the Ultimate Chicken, after Map_StartChickenBrake: 0 while the leader still
+slides (dash.speed above 0), 1 once it stands, 2 when it was knocked back by the wall
 ================
 */
-s32 func_8015D0C4( void )
+s32 Map_GetChickenStop( void )
 {
     fldPlayer_t *player;
     s32 result;
@@ -90,20 +93,25 @@ s32 func_8015D0C4( void )
 
 /*
 ================
-func_8015D10C
+Map_IsKnockDone
+
+For the script of the Ultimate Chicken: 1 once the leader is no longer knocked back
 ================
 */
-s32 func_8015D10C( void )
+s32 Map_IsKnockDone( void )
 {
     return mainIface->gameState->player->knock.state == 0;
 }
 
 /*
 ================
-func_8015D134
+Map_StartChickenBrake
+
+For the script of the Ultimate Chicken: the leader brakes. Its scripted walk ends and it slides
+on in the last stage of a dash (stage 3, speed 0x400) the way the player faces
 ================
 */
-void func_8015D134( void )
+void Map_StartChickenBrake( void )
 {
     gameState_t *game;
     fldPlace_t *leader;
@@ -123,12 +131,13 @@ void func_8015D134( void )
 
 /*
 ================
-func_8015D19C
+Map_GetChickenColumn
 
-Which of five 8-wide columns from x 120 on the party leader stands in (0..3, 4 past them)
+For the script of the Ultimate Chicken: which of five 8-wide columns from x 120 on the leader
+stopped in (0..3, 4 past them): the prize
 ================
 */
-s32 func_8015D19C( void )
+s32 Map_GetChickenColumn( void )
 {
     s32 x;
     s32 col;
@@ -150,10 +159,12 @@ s32 func_8015D19C( void )
 
 /*
 ================
-func_8015D208
+Map_GetJumpState
+
+For a script: the player's jump (fldPlayer_t.jump), 0 while there is none
 ================
 */
-s32 func_8015D208( void )
+s32 Map_GetJumpState( void )
 {
     return mainIface->gameState->player->jump;
 }
@@ -181,12 +192,12 @@ s32 Map_FindActor( s32 kind )
 
 /*
 ================
-func_8015D28C
+Map_Sqrt
 
 The integer square root of n (Newton's method)
 ================
 */
-s32 func_8015D28C( s32 n )
+s32 Map_Sqrt( s32 n )
 {
     s32 x;
     // RULE-EXCEPTION: R30, t is the halved bound and then the previous estimate: retail keeps
@@ -209,15 +220,15 @@ s32 func_8015D28C( s32 n )
     return t;
 }
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D310);
+INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", Map_GetTargetRing);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_8015D310
+Map_GetTargetRing
 
-How far the actor main's mainIface->map->actor names is from the spot (0x250, 0x48), in
-rings: 0 below 4, 1 below 12, 2 below 20, 3 below 36, else 4
+For the script of a prize game: how far the script's actor (map->actor) is from the target at
+(0x250, 0x48), in rings: 0 below 4, 1 below 12, 2 below 20, 3 below 36, else 4
 
 Parked, 15 words off: the actor's base loaded first and the index added after (actor =
 unk_2C; actor += index) gives retail's first block (42 -> 15). Left: two register pairs, the
@@ -226,7 +237,7 @@ orders, dz first, a return chain and a nested default do not swap them. With dz 
 local (R30) 3 words: z and 0x48 swap registers (ring = 0x48; ring -= z closes it: not adopted)
 ================
 */
-s32 func_8015D310( void )
+s32 Map_GetTargetRing( void )
 {
     fldActor_t          *actor;
     s32                 dx;
@@ -238,7 +249,7 @@ s32 func_8015D310( void )
     actor += mainIface->map->actor;
     dx = 0x250 - actor->body.x;
     dz = 0x48 - actor->body.z;
-    dist = func_8015D28C( dx * dx + dz * dz );
+    dist = Map_Sqrt( dx * dx + dz * dz );
     if ( dist < 4 ) {
         ring = 0;
     } else if ( dist < 12 ) {
@@ -256,10 +267,12 @@ s32 func_8015D310( void )
 
 /*
 ================
-func_8015D3C0
+Map_CopyRunnerName
+
+Copies one 18-byte name of the best runners
 ================
 */
-void func_8015D3C0( u8 *dst, u8 *src )
+void Map_CopyRunnerName( u8 *dst, u8 *src )
 {
     s32 i;
 
@@ -268,17 +281,18 @@ void func_8015D3C0( u8 *dst, u8 *src )
     }
 }
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D3E8);
+INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", Map_EnterBestTime);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_8015D3E8
+Map_EnterBestTime
 
-The time unk_58 of main's record fldMap (frames, rounded down to tenths of a second) into
-script variables 0..2 (hours, minutes, tenths); its rank among the five best times unk_130: the
-later ones and their names (main's 18-byte name slots, func_8015D3C0) move down one, the time
-takes its place, and script variable 9 gets the rank; 1, or 0 and -1 when it is not among them
+For the script of the race: enters the time in "Best 5 Runners!!". The time fldMap.timer
+(frames, rounded down to tenths of a second) into script variables 0..2 (hours, minutes, tenths);
+its rank among the five best times (bestTimes): the later ones and their names (main's 18-byte
+name slots, Map_CopyRunnerName) move down one, the time takes its place, and script variable 9
+gets the rank; 1, or 0 and -1 when it is not among them
 
 Parked, byte-exact only with a cast-pun (R4): retail reloads mainIface after the store of script
 variable 0 and only there, which GCC 2.7's CSE does after a store that is not into a struct
@@ -289,7 +303,7 @@ only a plain scalar deref gives the reload; without a cast that needs an s32 * v
 the interface (a type decision for the user, not taken)
 ================
 */
-s32 func_8015D3E8( void )
+s32 Map_EnterBestTime( void )
 {
     s32 rank;
     s32 i;
@@ -307,7 +321,7 @@ s32 func_8015D3E8( void )
         if ( rank < 4 ) {
             for ( i = 3; i >= rank; i-- ) {
                 *( mainIface->script->bestTimes + i + 1 ) = *( mainIface->script->bestTimes + i );
-                func_8015D3C0( mainIface->runnerNames + ( i + 1 ) * 18,
+                Map_CopyRunnerName( mainIface->runnerNames + ( i + 1 ) * 18,
                                mainIface->runnerNames + i * 18 );
             }
         }
@@ -322,14 +336,15 @@ s32 func_8015D3E8( void )
 
 /*
 ================
-func_8015D61C
+Map_StartOvalBurst
 
-Start handler: takes the first 22 free records for handler n, each spreading from (0x180, 0x290)
-in its own direction (the count times 0xBA) at a random speed of 0..28 (twice that in x), 20
-frames, with its own animation record (resource 400, entry 15) at that place on the screen
+A burst of 22 that spreads twice as wide as high. Start handler: takes the first 22 free records
+for handler n, each spreading from (0x180, 0x290) in its own direction (the count times 0xBA) at a
+random speed of 0..28 (twice that in x), 20 frames, with its own animation record (resource 400,
+entry 15) at that place on the screen
 ================
 */
-void func_8015D61C( s32 n )
+void Map_StartOvalBurst( s32 n )
 {
     progRec_t       *rec;
     fldLayer_t          *layer;
@@ -369,15 +384,15 @@ void func_8015D61C( s32 n )
 
 /*
 ================
-func_8015D838
+Map_StepOvalBurst
 
 Step handler: unless the debug view, a battle, a screen or the menu is on, ends the record once
 its frames unk_10 have run out; else keeps the animation at the record's place (unk_1A, unk_1C)
 plus its offset (unk_14, unk_16, in 16ths) on the screen and moves the offset by the step (unk_8,
-unk_C; as cdstg076's func_801558B4)
+unk_C; as cdstg076's Map_StepPlaceBurst)
 ================
 */
-void func_8015D838( progRec_t *rec )
+void Map_StepOvalBurst( progRec_t *rec )
 {
     fldLayer_t *layer;
 
@@ -546,12 +561,12 @@ void Map_StepRedFlicker( progRec_t *rec )
 
 /*
 ================
-func_8015DF10
+Map_PutMoleOnTile
 
-Puts the actor on a random tile of the 6 x 4 from (0x38, 0x3E0), 16 per tile
+Puts the mole on a random tile of the 6 x 4 from (0x38, 0x3E0), 16 per tile
 ================
 */
-void func_8015DF10( fldActor_t *actor )
+void Map_PutMoleOnTile( fldActor_t *actor )
 {
     actor->body.x = mainIface->rand() % 6 * 16 + 0x38;
     actor->body.z = mainIface->rand() % 4 * 16 + 0x3E0;
@@ -580,17 +595,18 @@ s32 Map_IsActorAnimDone( fldActor_t *actor )
 
 /*
 ================
-func_8015E008
+Map_ActorMole
 
-Actor behaviour (state unk_8D, timer unk_8E, resource 400): waits for script variable 36 to be 1,
-then plays entry 13; puts itself on a random tile (func_8015DF10) with entry 11 and the map's
-sound 2, plays entry 12 on its own layer 0 for 16..64 frames, comes back on layer 1 with entry 13
-and plays it out, then waits 8..64 frames and starts over at the random tile. State 0x45 (main's)
-restarts it at the come-back, in a loop of its own (10..11) while script variable 36 is 3; state
-12 puts it at x (kind * 16 - 0x3F8), z 0x3AC with entry 11, and state 13 back to 0 with entry 14
+A mole of the game "Lucky Mole Catching". Actor behaviour (its stage and timer, resource
+400): waits for script variable 36 to be 1, then plays entry 13; puts itself on a random tile
+(Map_PutMoleOnTile) with entry 11 and the map's sound 2, plays entry 12 on layer 0 for
+16..64 frames, comes back on layer 1 with entry 13 and plays it out, then waits 8..64 frames and
+starts over at the random tile. State 0x45 (main's) restarts it at the come-back, in a loop of its
+own (10..11) while script variable 36 is 3; state 12 puts it at x (kind * 16 - 0x3F8), z 0x3AC
+with entry 11, and state 13 back to 0 with entry 14
 ================
 */
-void func_8015E008( s32 n, fldActor_t *actor )
+void Map_ActorMole( s32 n, fldActor_t *actor )
 {
     if ( actor->state == 0x45 ) {
         actor->state = 0x44;
@@ -616,7 +632,7 @@ void func_8015E008( s32 n, fldActor_t *actor )
         }
         break;
     case 2:
-        func_8015DF10( actor );
+        Map_PutMoleOnTile( actor );
         actor->anim.resId = 400;
         actor->anim.entry = 11;
         actor->stage++;
@@ -682,13 +698,15 @@ void func_8015E008( s32 n, fldActor_t *actor )
 
 /*
 ================
-func_8015E358
+Map_StartReadyGo
 
-Start handler: takes the first free record for handler n (unk_C 0x800, the rest cleared) and sets
-up both buffers' two semi-transparent textured quads side by side (96 and 56 texels wide)
+Two words on the screen before a game starts ("OK, you look ready!"), one after the other; three
+handlers move them in three ways (Map_StepReadyGoSpin, Slide, Rise). Start handler: takes the
+first free record for handler n (unk_C 0x800, the rest cleared) and sets up both buffers' two
+semi-transparent textured quads side by side (96 and 56 texels wide)
 ================
 */
-void func_8015E358( s32 n )
+void Map_StartReadyGo( s32 n )
 {
     s32             i;
     progRec_t   *rec;
@@ -730,16 +748,16 @@ void func_8015E358( s32 n )
 
 /*
 ================
-func_8015E480
+Map_StepReadyGoSpin
 
-Step handler of func_8015E358's record (state unk_10): the left quad turns (unk_C, 256 per frame)
+Step handler of Map_StartReadyGo's record (state unk_10): the left quad turns (unk_C, 256 per frame)
 about the screen's middle and opens (half size 48 / 4096 and 1 / 256 of the sine of unk_8, 16 per
 frame) until unk_8 passes 0x400; its corners stay in D_80160BFC..D_80160C18. Then it fades out by
 2 from 128 there; then the right quad fades out by 2 from (132, 74), its place (unk_14, unk_16)
 moving by the view's origin every frame, and the record ends
 ================
 */
-void func_8015E480( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepReadyGoSpin( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -821,14 +839,14 @@ void func_8015E480( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015EBB8
+Map_StepReadyGoSlide
 
-Step handler of func_8015E358's record (state unk_10): the left quad slides in from the right edge
-over 32 frames (104 / 16 per frame, its x in D_80160BFC), then fades out by 2 from 128 where it
-came to rest; then the right quad the same (94 / 16 per frame), and the record ends
+Step handler of Map_StartReadyGo's record (state unk_10): the left quad slides in from the right
+edge over 32 frames (104 / 16 per frame, its x in D_80160BFC), then fades out by 2 from 128 where
+it came to rest; then the right quad the same (94 / 16 per frame), and the record ends
 ================
 */
-void func_8015EBB8( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepReadyGoSlide( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -889,14 +907,14 @@ void func_8015EBB8( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015EEC0
+Map_StepReadyGoRise
 
-Step handler of func_8015E358's record (state unk_10): the left quad rises out of the line y = 106
-over 32 frames, its texture following (its height in D_80160C04), then fades out by 2 from 128;
-then the right quad the same, and the record ends
+Step handler of Map_StartReadyGo's record (state unk_10): the left quad rises out of the line y =
+106 over 32 frames, its texture following (its height in D_80160C04), then fades out by 2 from
+128; then the right quad the same, and the record ends
 ================
 */
-void func_8015EEC0( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepReadyGoRise( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -1141,14 +1159,14 @@ void Map_StepTumblingQuads( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[9] = {
-    { func_8015D61C, func_8015D838 },
+    { Map_StartOvalBurst, Map_StepOvalBurst },
     { Map_StartDrifters, Map_StepDrifters },
     { Map_StartRedFlicker, Map_StepRedFlicker },
-    { NULL, func_8015E008 },
-    { NULL, func_8015E008 },
-    { func_8015E358, func_8015E480 },
-    { func_8015E358, func_8015EBB8 },
-    { func_8015E358, func_8015EEC0 },
+    { NULL, Map_ActorMole },
+    { NULL, Map_ActorMole },
+    { Map_StartReadyGo, Map_StepReadyGoSpin },
+    { Map_StartReadyGo, Map_StepReadyGoSlide },
+    { Map_StartReadyGo, Map_StepReadyGoRise },
     { Map_StartTumblingQuads, Map_StepTumblingQuads },
 };
 

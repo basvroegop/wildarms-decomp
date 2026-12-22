@@ -7,10 +7,12 @@
 
 /*
 ================
-func_8015D93C
+Map_GetJumpState
+
+For a script: the player's jump (fldPlayer_t.jump), 0 while there is none
 ================
 */
-s32 func_8015D93C( void )
+s32 Map_GetJumpState( void )
 {
     return mainIface->gameState->player->jump;
 }
@@ -20,7 +22,7 @@ s32 func_8015D93C( void )
 Map_GetLeaderArea
 
 The part of the map the party leader is in: 0 at x 0x610 and on, 1 below x 0x5F1, else 2 below
-z 0x6E1 and 3 from there (as cdstg005's func_8015D19C)
+z 0x6E1 and 3 from there (as cdstg005's Map_GetChickenColumn)
 ================
 */
 s32 Map_GetLeaderArea( void )
@@ -424,7 +426,7 @@ void Map_PushTouchedActor( void )
 ================
 Map_ReleaseActors
 
-Every actor of kind 0x47: its unk_64 to 0
+Every actor of kind 0x47: is let go (held 0)
 ================
 */
 void Map_ReleaseActors( void )

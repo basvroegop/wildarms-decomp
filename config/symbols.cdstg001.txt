@@ -83,5 +83,7 @@ restLuckSteps = 0x801545F4; // size:0x30
 mainIface = 0x801545E8; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartTileGrid = 0x80153C98; // type:func
+Map_StepTileGrid = 0x80153F40; // type:func
 mapHandlers = 0x801545EC;
 mapRecs = 0x80154628;

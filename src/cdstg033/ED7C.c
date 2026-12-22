@@ -42,7 +42,7 @@ void Map_PlaceRudyOffMap( void )
 ================
 Map_ReleaseActors
 
-Every actor of kind 0x3A, 0x7C: its unk_64 to 0
+Every actor of kind 0x3A, 0x7C: is let go (held 0)
 ================
 */
 void Map_ReleaseActors( void )

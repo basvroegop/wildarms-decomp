@@ -83,14 +83,15 @@ void Map_StepDiagonalFallers( progRec_t *rec )
 
 /*
 ================
-func_80153074
+Map_StartLeftCover
 
-Start handler: records already running handler 2 take n. If there are none, the first free record
-takes n, without an animation and with unk_14 and its width unk_1A cleared, and both buffers' band
-(a black tile, 0 x 240) is set up
+A black cover that comes in from the left with the scroll of the script. Start handler: records
+already running handler 2 take n. If there are none, the first free record takes n, without an
+animation and with unk_14 and its width unk_1A cleared, and both buffers' band (a black tile, 0 x
+240) is set up
 ================
 */
-void func_80153074( s32 n )
+void Map_StartLeftCover( s32 n )
 {
     progRec_t   *rec;
     TILE            *tile;
@@ -137,14 +138,14 @@ void func_80153074( s32 n )
 
 /*
 ================
-func_80153170
+Map_StepLeftCover
 
-Step handler of func_80153074's record: the buffer's band into entry 4 of the fifth ordering
-table, its width unk_1A growing (unless the debug view is on) by the script's |unk_14| in 16ths
-(the fraction kept in unk_14). A record with a negative id ends
+Step handler of Map_StartLeftCover's record: the buffer's band into entry 4 of the fifth ordering
+table, its width unk_1A growing (unless the debug view is on) by the script's scroll
+(map->scrollX), in 16ths (the fraction kept in unk_14). A record with a negative id ends
 ================
 */
-void func_80153170( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepLeftCover( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     TILE    *tile;
@@ -169,14 +170,14 @@ void func_80153170( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80153258
+Map_StartScrollFallers
 
-Start handler: takes the first four free records for handler n, with a fall speed of 8 (unk_16)
-and the fraction unk_1C cleared, each with its own animation record (resource 402, entry 18) at x
-160, 76 apart from 152 above the screen
+Four that fall past while the script scrolls the map. Start handler: takes the first four free
+records for handler n, with a fall speed of 8 (unk_16) and the fraction unk_1C cleared, each with
+its own animation record (resource 402, entry 18) at x 160, 76 apart from 152 above the screen
 ================
 */
-void func_80153258( s32 n )
+void Map_StartScrollFallers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -207,14 +208,14 @@ void func_80153258( s32 n )
 
 /*
 ================
-func_80153328
+Map_StepScrollFallers
 
-Step handler of func_80153258's records: unless the debug view is on, the animation falls by the
-record's speed unk_16 less the script's unk_18, in 16ths (the fraction kept in unk_1C); below y
-176 it starts again from 128 above the screen, or ends if the record is turned off
+Step handler of Map_StartScrollFallers's records: unless the debug view is on, the animation falls
+by the record's speed unk_16 less the script's scroll, in 16ths (the fraction kept in unk_1C);
+below y 176 it starts again from 128 above the screen, or ends if the record is turned off
 ================
 */
-void func_80153328( progRec_t *rec )
+void Map_StepScrollFallers( progRec_t *rec )
 {
     if ( mainIface->runFlags & RUNF_DEBUG_VIEW ) {
         return;
@@ -396,8 +397,8 @@ void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf )
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[5] = {
     { Map_StartDiagonalFallers, Map_StepDiagonalFallers },
-    { func_80153074, func_80153170 },
-    { func_80153258, func_80153328 },
+    { Map_StartLeftCover, Map_StepLeftCover },
+    { Map_StartScrollFallers, Map_StepScrollFallers },
     { Map_StartActorGlide, Map_StepActorGlide },
     { Map_StartCaption, Map_StepCaption },
 };

@@ -51,5 +51,7 @@ restLuckSteps = 0x80157260; // size:0x30
 mainIface = 0x80157254; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartTripleScroll = 0x80156650; // type:func
+Map_StepTripleScroll = 0x80156850; // type:func
 mapHandlers = 0x80157258;
 mapRecs = 0x801573B0;

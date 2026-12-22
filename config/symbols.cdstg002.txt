@@ -63,6 +63,7 @@ Map_StepGreyMap = 0x8015DD48; // type:func
 Map_PushTouchedActor = 0x8015E098; // type:func
 Map_PlaceRudy = 0x8015E104; // type:func
 Map_ToggleActorsHeld = 0x8015E144; // type:func
+Map_GetPlayerDir = 0x8015E15C; // type:func
 Map_RestoreMapCluts = 0x8015E184; // type:func
 Map_SetFootprintSound = 0x8015E298; // type:func
 Map_HealParty = 0x8015E2B0; // type:func

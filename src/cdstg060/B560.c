@@ -7,15 +7,15 @@
 
 /*
 ================
-func_8015A560
+Map_StartDoubleScroll
 
-Start handler: unless a record already runs handler 1, takes the first free record for handler n,
-without an animation and with both scrolls (unk_8, unk_C and unk_14, unk_16) cleared, and sets up
-both buffers' two sprites (322 x 242, semi-transparent; the second one without shading) and their
-draw mode
+Two screen-sized textures behind the map, scrolling at two speeds. Start handler: unless a record
+already runs handler 1, takes the first free record for handler n, without an animation and with
+both scrolls (unk_8, unk_C and unk_14, unk_16) cleared, and sets up both buffers' two sprites (322
+x 242, semi-transparent; the second one without shading) and their draw mode
 ================
 */
-void func_8015A560( s32 n )
+void Map_StartDoubleScroll( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -63,16 +63,16 @@ void func_8015A560( s32 n )
 
 /*
 ================
-func_8015A68C
+Map_StepDoubleScroll
 
-Step handler of func_8015A560's record: unless a battle is on, the buffer's two sprites and their
-draw mode into entry 511 of the first ordering table, the second sprite's texture at the scroll
-(unk_8, unk_C) / 16 mod 256, the first's at (unk_14, unk_16) / 16 mod 256 (the even part; the odd
-pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen); unless the menu is on both
-scrolls move with the player's step, 16 per unit, plus 4 and 2
+Step handler of Map_StartDoubleScroll's record: unless a battle is on, the buffer's two sprites
+and their draw mode into entry 511 of the first ordering table, the second sprite's texture at the
+scroll (unk_8, unk_C) / 16 mod 256, the first's at (unk_14, unk_16) / 16 mod 256 (the even part;
+the odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen); unless the menu is on
+both scrolls move with the player's step, 16 per unit, plus 4 and 2
 ================
 */
-void func_8015A68C( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepDoubleScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -111,7 +111,7 @@ void func_8015A68C( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_8015A560, func_8015A68C },
+    { Map_StartDoubleScroll, Map_StepDoubleScroll },
 };
 
 /*
@@ -138,10 +138,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015A9F8
+Map_GetPlayerDir
+
+For a script: the direction the player faces
 ================
 */
-s16 func_8015A9F8( void )
+s16 Map_GetPlayerDir( void )
 {
     return mainIface->gameState->player->dir;
 }

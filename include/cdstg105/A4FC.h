@@ -6,8 +6,8 @@
 #include "cdstg/cdstg.h"
 
 void Map_HealParty( void );
-void func_801594FC( s32 n );
-void func_80159610( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartMiddleShade( s32 n );
+void Map_StepMiddleShade( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data

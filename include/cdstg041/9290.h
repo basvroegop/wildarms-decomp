@@ -8,22 +8,22 @@
 s32  Map_FindActor( s32 kind );
 void Map_SetFlag( s32 n );
 s32  Map_IsAnimDone( progRec_t *rec );
-s32  func_80158290( void );
+s32  Map_GetJumpState( void );
 void Map_TakeActorItem( void );
 void Map_StartKnockBack( s32 id );
-void func_8015917C( SVECTOR pos );
+void Map_SpawnOneShot( SVECTOR pos );
 void Map_StartTiledBackdrop( s32 n );
 void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80158664( progRec_t *rec );
+void Map_ResetDrifter( progRec_t *rec );
 void Map_StartDriftField( s32 n );
 void Map_StepDriftField( progRec_t *rec );
 void Map_StartGroupRisers( s32 n );
 void Map_StepGroupRisers( progRec_t *rec );
-void func_80158EC8( s32 n );
-void func_80159000( progRec_t *rec );
+void Map_StartScreenBurst( s32 n );
+void Map_StepScreenBurst( progRec_t *rec );
 void Map_StepKnockBack( progRec_t *rec );
-void func_801592B8( s32 n );
-void func_80159394( progRec_t *rec );
+void Map_StartSinkers( s32 n );
+void Map_StepSinkers( progRec_t *rec );
 void Map_StepOneShot( progRec_t *rec );
 int  main( int argc, char **argv );
 
@@ -31,7 +31,7 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[7]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern s16                  D_80159798[3];  // the x of func_801592B8's animations
+extern s16                  D_80159798[3];  // the x of Map_StartSinkers's animations
 extern s16                  D_801597A0[3];  // the unk_10 of its records
 extern progRec_t            mapRecs[32];    // the effects that run
 

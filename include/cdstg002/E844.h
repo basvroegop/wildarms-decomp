@@ -13,7 +13,7 @@ void Map_StartTopShade( s32 n );
 void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_StartGreyMap( s32 n );
 void Map_StepGreyMap( progRec_t *rec );
-s16  func_8015E15C( void );
+s16  Map_GetPlayerDir( void );
 void Map_ToggleActorsHeld( void );
 void Map_PlaceRudy( void );
 void Map_RestoreMapCluts( void );

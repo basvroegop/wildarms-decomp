@@ -7,14 +7,15 @@
 
 /*
 ================
-func_801594FC
+Map_StartMiddleShade
 
-Start handler: takes the first free record for handler n, without an animation, and sets up both
-buffers' two semi-transparent shaded quads (the left one black on its left edge and grey 0xC0 on
-its right, the right one the other way round) and their draw mode
+The middle of the screen darkens (subtracted), as much as script variable 0 says. Start handler:
+takes the first free record for handler n, without an animation, and sets up both buffers' two
+semi-transparent shaded quads (the left one black on its left edge and grey 0xC0 on its right, the
+right one the other way round) and their draw mode
 ================
 */
-void func_801594FC( s32 n )
+void Map_StartMiddleShade( s32 n )
 {
     progRec_t   *rec;
     POLY_G4         *poly;
@@ -53,14 +54,14 @@ void func_801594FC( s32 n )
 
 /*
 ================
-func_80159610
+Map_StepMiddleShade
 
-Step handler of func_801594FC's record: unless a battle or a screen is on, the buffer's two halves
-of the screen and their draw mode into entry 1 of the third ordering table, their bright edges at
-grey 48 times script variable 0. A record with a negative id ends
+Step handler of Map_StartMiddleShade's record: unless a battle or a screen is on, the buffer's two
+halves of the screen and their draw mode into entry 1 of the third ordering table, their bright
+edges at grey 48 times script variable 0. A record with a negative id ends
 ================
 */
-void func_80159610( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepMiddleShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -98,7 +99,7 @@ void func_80159610( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_801594FC, func_80159610 },
+    { Map_StartMiddleShade, Map_StepMiddleShade },
 };
 
 /*

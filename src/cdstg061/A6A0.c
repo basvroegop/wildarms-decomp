@@ -158,8 +158,8 @@ void Map_StartActorWalkOff( s32 n )
 Map_StepActorWalkOff
 
 Step handler of Map_StartActorWalkOff's record: after 60 frames (state 0) the actor of kind script
-variable 0 gets animation unk_26 0, then (state 1) walks right by 4 until past 688, where it gets
-unk_8C 8 and the record ends
+variable 0 goes to layer 0, then (state 1) walks right by 4 until past 688, where it gets
+state 8 and the record ends
 ================
 */
 void Map_StepActorWalkOff( progRec_t *rec )
@@ -311,12 +311,13 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_80159E18
+Map_PutActorsBehindMap
 
-Every actor of kind 0x76: animation flag 0x400 on
+For a script: the actors of kind 0x76 are drawn behind the whole map from now on: animation flag
+0x400, which puts them into the root ordering table before the entries of the layers (Fld_RunAnim)
 ================
 */
-void func_80159E18( void )
+void Map_PutActorsBehindMap( void )
 {
     fldActor_t *actor;
     s32 n;

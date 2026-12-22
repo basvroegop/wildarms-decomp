@@ -7,13 +7,12 @@
 
 /*
 ================
-func_80155D84
+Map_StartFlierSource
 
-Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
-cleared
+Start handler: takes the first free record for Map_StepFlierSource, without an animation
 ================
 */
-void func_80155D84( s32 id )
+void Map_StartFlierSource( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -31,7 +30,7 @@ void func_80155D84( s32 id )
 
 /*
 ================
-func_80155DD0
+Map_StepFlierSource
 
 Step handler (a record turned off is freed): every 16 frames (unk_10) the first free record
 becomes handler 2, at a random angle from 256..1023 200 out from the screen's middle, in 16ths
@@ -39,7 +38,7 @@ becomes handler 2, at a random angle from 256..1023 200 out from the screen's mi
 unk_16) of 32, 64 or 96 / 4096 along a random angle from 320..831
 ================
 */
-void func_80155DD0( progRec_t *src )
+void Map_StepFlierSource( progRec_t *src )
 {
     progRec_t   *rec;
     s32             i;
@@ -81,13 +80,14 @@ void func_80155DD0( progRec_t *src )
 
 /*
 ================
-func_80156118
+Map_StepFlier
 
-Step handler: the record's place (unk_8, unk_C, in 16ths) moves by its step (unk_14 right, unk_16
-up) and its animation follows it on the screen; the record ends past x 180
+Step handler of a flier Map_StepFlierSource started: the record's place (unk_8, unk_C, in 16ths)
+moves by its step (unk_14 right, unk_16 up) and its animation follows it on the screen; the record
+ends past x 180
 ================
 */
-void func_80156118( progRec_t *rec )
+void Map_StepFlier( progRec_t *rec )
 {
     rec->unk_8 += rec->unk_14;
     rec->unk_C -= rec->unk_16;
@@ -100,15 +100,16 @@ void func_80156118( progRec_t *rec )
 
 /*
 ================
-func_801561C8
+Map_StartFadingTrio
 
-Start handler: takes the first three free records for handler n (unk_10 cleared), placed k / 1..3
-of the way along a line at angle 0x400, 48 long, from (196, 824) (in 16ths, unk_8 and unk_C), with
-a step (unk_14, unk_16) of 1 / 16 of the way back, and each its own animation record (resource
-401, mode 1, entry k, black) there; k is the count of records taken so far plus one
+Three that come up out of the dark, draw together and fade again. Start handler: takes the first
+three free records for handler n (unk_10 cleared), placed k / 1..3 of the way along a line at
+angle 0x400, 48 long, from (196, 824) (in 16ths, unk_8 and unk_C), with a step (unk_14, unk_16) of
+1 / 16 of the way back, and each its own animation record (resource 401, mode 1, entry k, black)
+there; k is the count of records taken so far plus one
 ================
 */
-void func_801561C8( s32 n )
+void Map_StartFadingTrio( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -146,15 +147,15 @@ void func_801561C8( s32 n )
 
 /*
 ================
-func_80156434
+Map_StepFadingTrio
 
-Step handler of func_801561C8's records: unless the debug view, a battle, a screen or the menu is
-on, and while script variable 0 is set, the animation sits at the record's place; for 256 frames
-(unk_10) it brightens by 2 a frame up to 32 and the place moves by the step (unk_14, unk_16), then
-it darkens by 4 a frame down to 0
+Step handler of Map_StartFadingTrio's records: unless the debug view, a battle, a screen or the
+menu is on, and while script variable 0 is set, the animation sits at the record's place; for 256
+frames (unk_10) it brightens by 2 a frame up to 32 and the place moves by the step (unk_14,
+unk_16), then it darkens by 4 a frame down to 0
 ================
 */
-void func_80156434( progRec_t *rec )
+void Map_StepFadingTrio( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -253,9 +254,9 @@ void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[4] = {
-    { func_80155D84, func_80155DD0 },
-    { NULL, func_80156118 },
-    { func_801561C8, func_80156434 },
+    { Map_StartFlierSource, Map_StepFlierSource },
+    { NULL, Map_StepFlier },
+    { Map_StartFadingTrio, Map_StepFadingTrio },
     { Map_StartCaption, Map_StepCaption },
 };
 

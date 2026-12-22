@@ -7,24 +7,27 @@
 
 /*
 ================
-func_80159A5C
+Map_GetJumpState
+
+For a script: the player's jump (fldPlayer_t.jump), 0 while there is none
 ================
 */
-s32 func_80159A5C( void )
+s32 Map_GetJumpState( void )
 {
     return mainIface->gameState->player->jump;
 }
 
 /*
 ================
-func_80159A84
+Map_StartMirrorScroll
 
-Start handler: unless a record already runs handler 1, takes the first free record for handler n,
-without an animation and with its scroll unk_C cleared, and sets up both buffers' six
-semi-transparent quads (160 x 128 texels each)
+A texture behind the map, mirrored about the middle, that scrolls with the player. Start handler:
+unless a record already runs handler 1, takes the first free record for handler n, without an
+animation and with its scroll unk_C cleared, and sets up both buffers' six semi-transparent quads
+(160 x 128 texels each)
 ================
 */
-void func_80159A84( s32 n )
+void Map_StartMirrorScroll( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
@@ -63,16 +66,16 @@ void func_80159A84( s32 n )
 
 /*
 ================
-func_80159B84
+Map_StepMirrorScroll
 
-Step handler of func_80159A84's record: unless a battle is on, adds to ordering table 0 (entry
-511) the buffer's six quads: three rows of two, 160 x 128 each, the left one mirrored (width -161,
-so it ends at x - 1), scrolled down by unk_C / 16 within 128 and moved with the screen offset;
-then, unless the menu is on, unk_C goes back by eight times the player record's unk_8. The scroll
-is read as unsigned (retail shifts it with srl)
+Step handler of Map_StartMirrorScroll's record: unless a battle is on, adds to ordering table 0
+(entry 511) the buffer's six quads: three rows of two, 160 x 128 each, the left one mirrored
+(width -161, so it ends at x - 1), scrolled down by unk_C / 16 within 128 and moved with the
+screen offset; then, unless the menu is on, unk_C goes back by eight times the player record's
+unk_8. The scroll is read as unsigned (retail shifts it with srl)
 ================
 */
-void func_80159B84( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepMirrorScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -106,8 +109,8 @@ void func_80159B84( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_ActorSway
 
-Actor behaviour: the actor sways in x about the place it had when it started (unk_9C), its
-offset unk_9E going up by 2 a frame to 80 (state unk_8D 1) and down by 2 to -80 (state 2); it
+Actor behaviour: the actor sways in x about the place it had when it started (workA), its
+offset workB going up by 2 a frame to 80 (stage 1) and down by 2 to -80 (stage 2); it
 starts going up when run with n 2, else down. Run with n 4, the actor keeps its place
 ================
 */
@@ -254,7 +257,7 @@ void Map_StepKnockBack( progRec_t *rec )
 ================
 Map_HurtParty
 
-Every party character's unk_4 down by 42, to 1 at the least
+Every party character's HP down by 42, to 1 at the least
 ================
 */
 void Map_HurtParty( void )
@@ -277,7 +280,7 @@ void Map_HurtParty( void )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[6] = {
-    { func_80159A84, func_80159B84 },
+    { Map_StartMirrorScroll, Map_StepMirrorScroll },
     { NULL, Map_ActorSway },
     { NULL, Map_ActorSway },
     { NULL, Map_ActorSway },

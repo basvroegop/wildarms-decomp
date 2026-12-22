@@ -886,7 +886,7 @@ void Map_PlaceCecilia( void )
 ================
 Map_FaceActorsDown
 
-Every actor of kind 0x8B: its unk_3C.unk_22 to 12
+Every actor of kind 0x8B: body.facing to 12
 ================
 */
 void Map_FaceActorsDown( void )
@@ -904,7 +904,7 @@ void Map_FaceActorsDown( void )
 ================
 Map_ResetActorsFacing8B
 
-Every actor of kind 0x8B: its unk_3C.unk_22 to -1
+Every actor of kind 0x8B: body.facing to -1
 ================
 */
 void Map_ResetActorsFacing8B( void )
@@ -922,7 +922,7 @@ void Map_ResetActorsFacing8B( void )
 ================
 Map_ResetActorsFacing
 
-Every actor of kind 0x89, 0x8A, 0x3E: its unk_3C.unk_22 to -1
+Every actor of kind 0x89, 0x8A, 0x3E: body.facing to -1
 ================
 */
 void Map_ResetActorsFacing( void )

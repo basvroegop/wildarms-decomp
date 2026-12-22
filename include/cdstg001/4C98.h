@@ -5,8 +5,8 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80153C98( s32 n );
-void func_80153F40( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartTileGrid( s32 n );
+void Map_StepTileGrid( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data

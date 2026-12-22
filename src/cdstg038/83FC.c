@@ -35,7 +35,7 @@ INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801511F8);
 INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801511FC);
 INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151214);
 INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_80151218);
-// the texture windows of func_8015752C (its RECT tw[3]; goes once that function is C)
+// the texture windows of Map_StartHorizon (its RECT tw[3]; goes once that function is C)
 INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801573E4);
 
 /*
@@ -90,16 +90,17 @@ void Map_TakeActorItem( void )
     actor->def->item = -1;
 }
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_8015752C);
+INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", Map_StartHorizon);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_8015752C
+Map_StartHorizon
 
-Start handler: turns every record of handler 1 to handler n; if there was none, takes the first
-free record for handler n and sets up both buffers' four textured quads (D_80159DF0), the row of
-five textured quads (D_8015A058) and their points (D_8015A1E8: x -160 + 64 k, y -48), the texture
+What lies behind the pass: shaded bands, a row of quads and a ground of four quads in 3D. Start
+handler: turns every record of handler 1 to handler n; if there was none, takes the first free
+record for handler n and sets up both buffers' four textured quads (D_80159DF0), the row of five
+textured quads (D_8015A058) and their points (D_8015A1E8: x -160 + 64 k, y -48), the texture
 windows from the local RECTs, two shaded bands (D_80159F30) with their points D_8015A038 and draw
 modes, and a white band (D_8015A258) with its draw mode
 
@@ -110,7 +111,7 @@ the row loop into the buffer loop (loop.c here finds -48 not desirable) and spil
 base, which shifts the allocation of the whole function (frame 0x48 here 0x40)
 ================
 */
-void func_8015752C( s32 n )
+void Map_StartHorizon( s32 n )
 {
     RECT            tw[3] = { { 0, 0, 64, 128 }, { 0, 0, 256, 256 }, { 128, 0, 128, 128 } };
     progRec_t   *rec;
@@ -226,28 +227,28 @@ void func_8015752C( s32 n )
 }
 #endif
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80157B24);
+INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", Map_StepHorizon);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_80157B24
+Map_StepHorizon
 
-Step handler of func_8015752C's record: unless a battle is on, projects the two shaded bands
+Step handler of Map_StartHorizon's record: unless a battle is on, projects the two shaded bands
 (points D_8015A038), the row of five textured quads (D_8015A1E8; u scrolls with the layer's x / 4,
 v with the frame count D_80159218) and the four quads (corners D_8015921C) and the white band
 through the GTE into entry 511 of the first ordering table, with their draw modes and texture
 windows
 
 Parked (2026-12-02): exact except 3 words and the frame. The frame: retail has 16 unread bytes
-at sp+8 beside the SVECTOR at sp+0 (as cdstg000 func_8015D4B4, 001 func_80153F40, 073 / 125's
+at sp+8 beside the SVECTOR at sp+0 (as cdstg000 Map_StepFlightSky, 001 Map_StepTileGrid, 073 / 125's
 grid updates: an unused area without a B2 sibling, deferred); the draft holds them with an
 unused VECTOR. The 3 words: retail loads the layer into the interface pointer's register (a2),
 here v0 (layer local or not, the wrap as if or ?:, permuter: no state). The four quads read
 each corner through a pointer (retail forms its address per corner)
 ================
 */
-void func_80157B24( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SVECTOR         v;
     // R36: declared, unused: retail's frame has 16 unread bytes at sp+8 (a VECTOR's size); no
@@ -767,7 +768,7 @@ void Map_StepKnockBack( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[5] = {
-    { func_8015752C, func_80157B24 },
+    { Map_StartHorizon, Map_StepHorizon },
     { Map_StartDiagonalFallers, Map_StepDiagonalFallers },
     { Map_StartLeaderLight, Map_StepLeaderLight },
     { Map_StartTintTimeline, Map_StepTintTimeline },

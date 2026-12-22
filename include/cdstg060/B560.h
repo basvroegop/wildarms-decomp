@@ -5,9 +5,9 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015A560( s32 n );
-void func_8015A68C( progRec_t *rec, mapOts_t *arg, s32 buf );
-s16  func_8015A9F8( void );
+void Map_StartDoubleScroll( s32 n );
+void Map_StepDoubleScroll( progRec_t *rec, mapOts_t *arg, s32 buf );
+s16  Map_GetPlayerDir( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

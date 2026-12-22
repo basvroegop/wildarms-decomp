@@ -56,6 +56,7 @@ restLuckSteps = 0x80157654; // size:0x30
 mainIface = 0x80157640; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_GetJumpState = 0x80156CF0; // type:func
 Map_StartScreenTexture = 0x80156D18; // type:func
 Map_StepScreenTexture = 0x80156DF8; // type:func
 Map_StartScreenFrame = 0x80156EA8; // type:func

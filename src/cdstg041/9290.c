@@ -7,10 +7,12 @@
 
 /*
 ================
-func_80158290
+Map_GetJumpState
+
+For a script: the player's jump (fldPlayer_t.jump), 0 while there is none
 ================
 */
-s32 func_80158290( void )
+s32 Map_GetJumpState( void )
 {
     return mainIface->gameState->player->jump;
 }
@@ -155,13 +157,14 @@ void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80158664
+Map_ResetDrifter
 
-Puts a record at a random point of the screen (in 16ths), with unk_1A cleared, a random unk_1E
-of -16..15, a random speed of 24..47 (unk_8) and a random unk_C of 8..22, even
+A drifter of Map_StartDriftField starts over. Puts a record at a random point of the screen (in
+16ths), with unk_1A cleared, a random unk_1E of -16..15, a random speed of 24..47 (unk_8) and a
+random unk_C of 8..22, even
 ================
 */
-void func_80158664( progRec_t *rec )
+void Map_ResetDrifter( progRec_t *rec )
 {
     rec->unk_14 = ( mainIface->rand() % 320 - 160 ) * 16;
     rec->unk_16 = ( mainIface->rand() % 240 - 120 ) * 16;
@@ -176,8 +179,8 @@ void func_80158664( progRec_t *rec )
 Map_StartDriftField
 
 Start handler: unless a record already runs handler 2, gives the first 20 free records handler n
-at a random point (func_80158664), each with its own animation record (resource 400, entry 14) (as
-cdstg044's Map_StartDriftField)
+at a random point (Map_ResetDrifter), each with its own animation record (resource 400, entry 14)
+(as cdstg044's Map_StartDriftField)
 ================
 */
 void Map_StartDriftField( s32 n )
@@ -200,7 +203,7 @@ void Map_StartDriftField( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            func_80158664( rec );
+            Map_ResetDrifter( rec );
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
@@ -372,14 +375,14 @@ void Map_StepGroupRisers( progRec_t *rec )
 
 /*
 ================
-func_80158EC8
+Map_StartScreenBurst
 
-Start handler: takes the first eight free records for handler n, each at (0, -64) with a random
-angle unk_1E (0..4095), its number in unk_18, unk_14 and unk_16 cleared, and its own animation
-record (resource 400, entry 13) there
+A burst of eight out from above the middle of the screen. Start handler: takes the first eight
+free records for handler n, each at (0, -64) with a random angle unk_1E (0..4095), its number in
+unk_18, unk_14 and unk_16 cleared, and its own animation record (resource 400, entry 13) there
 ================
 */
-void func_80158EC8( s32 n )
+void Map_StartScreenBurst( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -414,15 +417,15 @@ void func_80158EC8( s32 n )
 
 /*
 ================
-func_80159000
+Map_StepScreenBurst
 
-Step handler of func_80158EC8's records: unless the debug view, a battle, a screen or the menu is
-on, the animation moves out from its record's place along the angle unk_1E (the offsets unk_14,
-unk_16 grow by cos and sin / 2048), and the record ends once the animation has played its entry to
-the end (or is stopped)
+Step handler of Map_StartScreenBurst's records: unless the debug view, a battle, a screen or the
+menu is on, the animation moves out from its record's place along the angle unk_1E (the offsets
+unk_14, unk_16 grow by cos and sin / 2048), and the record ends once the animation has played its
+entry to the end (or is stopped)
 ================
 */
-void func_80159000( progRec_t *rec )
+void Map_StepScreenBurst( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -478,14 +481,14 @@ void Map_StepKnockBack( progRec_t *rec )
 
 /*
 ================
-func_8015917C
+Map_SpawnOneShot
 
 Gives the first free record handler 7, with unk_10 cleared and its own animation record
-(resource 400, mode 2, entry 21) at pos, 16 up (as cdstg083's func_80154038). pos is an
-SVECTOR by value (x and y read): func_80159394 passes an animation's unk_26
+(resource 400, mode 2, entry 21) at pos, 16 up (as cdstg083's Map_StartLoneRiser). pos is an
+SVECTOR by value (x and y read): Map_StepSinkers passes an animation's unk_26
 ================
 */
-void func_8015917C( SVECTOR pos )
+void Map_SpawnOneShot( SVECTOR pos )
 {
     progRec_t   *rec;
     s32             i;
@@ -546,14 +549,15 @@ void Map_StepOneShot( progRec_t *rec )
 
 /*
 ================
-func_801592B8
+Map_StartSinkers
 
-Start handler: gives the first three free records handler n, with unk_8 cleared, their unk_10 from
-D_801597A0, and their own animation record (resource 400, entry 20) at x D_80159798 (from the left
-edge) and y -152 (as cdstg074's Map_StartFloaters)
+Three that sink down the screen, one after the other, each leaving short animations
+(Map_SpawnOneShot). Start handler: gives the first three free records handler n, with unk_8
+cleared, their unk_10 from D_801597A0, and their own animation record (resource 400, entry 20) at
+x D_80159798 (from the left edge) and y -152 (as cdstg074's Map_StartFloaters)
 ================
 */
-void func_801592B8( s32 n )
+void Map_StartSinkers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -584,14 +588,14 @@ void func_801592B8( s32 n )
 
 /*
 ================
-func_80159394
+Map_StepSinkers
 
 Step handler: while the delay unk_10 runs, counts it down (the map's sound 3 at its end); then the
-animation sinks 4 a frame, every 6th frame func_8015917C starts a splash at its position, and the
-record ends below y 152
+animation sinks 4 a frame, every 6th frame Map_SpawnOneShot starts one more at its position, and
+the record ends below y 152
 ================
 */
-void func_80159394( progRec_t *rec )
+void Map_StepSinkers( progRec_t *rec )
 {
     if ( rec->unk_10 != 0 ) {
         if ( --rec->unk_10 == 0 ) {
@@ -601,7 +605,7 @@ void func_80159394( progRec_t *rec )
     }
     rec->anim->pos.vy += 4;
     if ( rec->unk_8 % 6 == 0 ) {
-        func_8015917C( rec->anim->pos );
+        Map_SpawnOneShot( rec->anim->pos );
     }
     rec->unk_8++;
     if ( rec->anim->pos.vy > 152 ) {
@@ -614,9 +618,9 @@ mapHandler_t mapHandlers[7] = {
     { Map_StartTiledBackdrop, Map_StepTiledBackdrop },
     { Map_StartDriftField, Map_StepDriftField },
     { Map_StartGroupRisers, Map_StepGroupRisers },
-    { func_80158EC8, func_80159000 },
+    { Map_StartScreenBurst, Map_StepScreenBurst },
     { Map_StartKnockBack, Map_StepKnockBack },
-    { func_801592B8, func_80159394 },
+    { Map_StartSinkers, Map_StepSinkers },
     { NULL, Map_StepOneShot },
 };
 

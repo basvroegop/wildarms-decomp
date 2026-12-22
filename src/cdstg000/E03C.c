@@ -74,12 +74,13 @@ INCLUDE_RODATA("asm/cdstg000/nonmatchings/E03C", D_8015D024);
 
 /*
 ================
-func_8015D03C
+Map_IsInEarthGolem
 
-1 when the player record's unk_12 is set and its unk_14E is 2, else 0
+For a script: 1 while the player rides the Earth Golem (vehicle kind 2: "Even the Earth Golem
+can't penetrate the force field!"), else 0
 ================
 */
-s32 func_8015D03C( void )
+s32 Map_IsInEarthGolem( void )
 {
     fldPlayer_t *player;
 
@@ -102,24 +103,25 @@ void Map_SetStepSound( void )
     mainIface->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x2;
 }
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D098);
+INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", Map_StartFlightSky);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_8015D098
+Map_StartFlightSky
 
-Start handler: turns every record of handler 1 to handler n; if there was none, takes the first
-free record for handler n and sets up both buffers' six textured quads (their points D_80160438 in
-a row, 64 apart, at y -184, z -16), two texture windows, and three semi-transparent shaded bands
-(green-grey and grey fading to black, and a white one) with their draw modes and points
+The sky of the flying vehicle. Start handler: turns every record of handler 1 to handler n; if
+there was none, takes the first free record for handler n and sets up both buffers' six textured
+quads (their points D_80160438 in a row, 64 apart, at y -184, z -16), two texture windows, and
+three semi-transparent shaded bands (green-grey and grey fading to black, and a white one) with
+their draw modes and points
 
 Parked (registers): retail keeps the -16 of the quads' z in s0 from the quad loop to the second
 band's point (a value set in the loop and used after it); here GCC hoists it and puts the code
 0x2D in s0 instead
 ================
 */
-void func_8015D098( s32 n )
+void Map_StartFlightSky( s32 n )
 {
     RECT            tw[3] = { { 0, 0, 64, 128 }, { 0, 0, 256, 256 }, { 128, 0, 128, 128 } };
     progRec_t   *rec;
@@ -203,29 +205,28 @@ void func_8015D098( s32 n )
 }
 #endif
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", func_8015D4B4);
+INCLUDE_ASM("asm/cdstg000/nonmatchings/E03C", Map_StepFlightSky);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_8015D4B4
+Map_StepFlightSky
 
-Step handler of func_8015D098's record: unless a battle is on, while the player record's unk_12 is
-set and its unk_14E is 1, projects the shaded bands 0 and 2 (400 wide; band 0's height a quarter
-of the view's x turn, band 2 20 deep) into entry 5 of ordering table 4 with their draw modes;
-unless its escape is 2 or 3, also band 1 (64 down and 64 deep) and the six textured quads (64 x
-48, 128 deep) into entry 1 of ordering table 0 inside their texture windows, the texture scrolled
-by the layer's place (x / 4, y / 8) and the frame count D_8015F638 / 2; the frame count goes up by
-one
+Step handler of Map_StartFlightSky's record: unless a battle is on, while the player flies
+(vehicle kind 1), projects the shaded bands 0 and 2 (400 wide; band 0's height a quarter of the
+view's x turn, band 2 20 deep) into entry 5 of ordering table 4 with their draw modes; unless its
+escape is 2 or 3, also band 1 (64 down and 64 deep) and the six textured quads (64 x 48, 128 deep)
+into entry 1 of ordering table 0 inside their texture windows, the texture scrolled by the layer's
+place (x / 4, y / 8) and the frame count D_8015F638 / 2; the frame count goes up by one
 
 Parked: exact except the frame (2026-12-02). Retail has a 0x20-byte frame of which only the
 SVECTOR at sp+0 is used: 16 unused bytes at sp+8 (a VECTOR's size), as in cdstg001's
-func_80153F40 and the grid updates of cdstg073 / 125; no sibling has a real local in that slot
+Map_StepTileGrid and the grid updates of cdstg073 / 125; no sibling has a real local in that slot
 (decision B2, deferred). The band points go through a pointer (the first field by register, the
 others by address, as retail), the texture u as one expression per pair
 ================
 */
-void func_8015D4B4( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     fldLayer_t      *layer;
     view_t   *view;
@@ -380,15 +381,16 @@ void func_8015D4B4( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015DD98
+Map_StartWorldDrifters
 
-Start handler: starts up to 3 free records with handler n: random unk_14 (rsin( 0x600 ) times
-2..4) and unk_16 (times 1..3; / 1024, times 16), the slot in unk_18 and a random delay of 1..64
-frames in unk_1E, with its own animation record (resource 402, entry 0, grey 32) at a random place
-left of the screen (as cdstg005's Map_StartDrifters)
+Three things that drift over the world map. Start handler: starts up to 3 free records with
+handler n: random unk_14 (rsin( 0x600 ) times 2..4) and unk_16 (times 1..3; / 1024, times 16), the
+slot in unk_18 and a random delay of 1..64 frames in unk_1E, with its own animation record
+(resource 402, entry 0, grey 32) at a random place left of the screen (as cdstg005's
+Map_StartDrifters)
 ================
 */
-void func_8015DD98( s32 n )
+void Map_StartWorldDrifters( s32 n )
 {
     progRec_t *rec;
     s32 count;
@@ -426,17 +428,16 @@ void func_8015DD98( s32 n )
 
 /*
 ================
-func_8015E028
+Map_StepWorldDrifters
 
-Step handler of func_8015DD98's records: unless the debug view, a battle, a screen or the menu is
-on, the animation's grey follows main's viewZoom (0x90 less half of it); after the delay unk_1E it
-drifts by unk_14 / unk_16 (in 1/128) against the player's step; leaving the band y -184..184 it
-comes back at the other edge at a random x, leaving x -256..256 (-352..352 while the player
-record's unk_12 is set and its unk_14E is 1) at the other side at a random y, and then takes a new
-random drift
+Step handler of Map_StartWorldDrifters's records: unless the debug view, a battle, a screen or the
+menu is on, the animation's grey follows main's viewZoom (0x90 less half of it); after the delay
+unk_1E it drifts by unk_14 / unk_16 (in 1/128) against the player's step; leaving the band y
+-184..184 it comes back at the other edge at a random x, leaving x -256..256 (-352..352 while the
+player flies: vehicle kind 1) at the other side at a random y, and then takes a new random drift
 ================
 */
-void func_8015E028( progRec_t *rec )
+void Map_StepWorldDrifters( progRec_t *rec )
 {
     s32 moved;
     s32 limit;
@@ -569,13 +570,13 @@ void Map_StepSwayRisers( progRec_t *rec )
 
 /*
 ================
-func_8015E6B8
+Map_ResetPasser
 
 Starts the record over: at a random height (x -120..119 tiles, z 120, in 16ths), with a random
 step (x -16..15, z 16..51), a random delay below 300 (unk_1A), and its animation at 208, 120
 ================
 */
-void func_8015E6B8( progRec_t *rec )
+void Map_ResetPasser( progRec_t *rec )
 {
     rec->unk_8 = ( mainIface->rand() % 240 - 120 ) * 16;
     rec->unk_C = 0x780;
@@ -588,13 +589,14 @@ void func_8015E6B8( progRec_t *rec )
 
 /*
 ================
-func_8015E824
+Map_StartPassers
 
-Start handler: takes the first two free records for handler n, each started over by func_8015E6B8
-and its delay cleared again, with its own animation record (resource 401, entry 3)
+Two things that pass over the screen of the world map, hidden while the player flies. Start
+handler: takes the first two free records for handler n, each started over by Map_ResetPasser and
+its delay cleared again, with its own animation record (resource 401, entry 3)
 ================
 */
-void func_8015E824( s32 n )
+void Map_StartPassers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -608,7 +610,7 @@ void func_8015E824( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            func_8015E6B8( rec );
+            Map_ResetPasser( rec );
             rec->unk_1A = 0;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
@@ -623,15 +625,15 @@ void func_8015E824( s32 n )
 
 /*
 ================
-func_8015E910
+Map_StepPassers
 
-Step handler of func_8015E824's records: unless the debug view, a battle, a screen or the menu is
-on. While the player record's unk_12 is set and its unk_14E is 1, the animation stays at 208, 120;
+Step handler of Map_StartPassers's records: unless the debug view, a battle, a screen or the menu
+is on. While the player flies (vehicle kind 1), the animation stays off the screen (208, 120);
 otherwise, once the delay unk_1A has run out, the record drifts by its step against the player's
-step, and starts over by func_8015E6B8 once it is more than 0xB00 / 0x780 off in x / z
+step, and starts over by Map_ResetPasser once it is more than 0xB00 / 0x780 off in x / z
 ================
 */
-void func_8015E910( progRec_t *rec )
+void Map_StepPassers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -655,7 +657,7 @@ void func_8015E910( progRec_t *rec )
     rec->anim->pos.vx = rec->unk_8 / 16;
     rec->anim->pos.vy = rec->unk_C / 16;
     if ( ABS( rec->unk_C ) > 0x780 || ABS( rec->unk_8 ) > 0xB00 ) {
-        func_8015E6B8( rec );
+        Map_ResetPasser( rec );
     }
 }
 
@@ -926,10 +928,10 @@ void Map_StepActorSpots10( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[9] = {
-    { func_8015D098, func_8015D4B4 },
-    { func_8015DD98, func_8015E028 },
+    { Map_StartFlightSky, Map_StepFlightSky },
+    { Map_StartWorldDrifters, Map_StepWorldDrifters },
     { Map_StartSwayRisers, Map_StepSwayRisers },
-    { func_8015E824, func_8015E910 },
+    { Map_StartPassers, Map_StepPassers },
     { Map_StartSparkRing, Map_StepSparkRing },
     { NULL, Map_StepRingSpark },
     { Map_StartActorSpots8, Map_StepActorSpots8 },

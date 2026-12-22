@@ -79,12 +79,12 @@ INCLUDE_RODATA("asm/cdstg049/nonmatchings/B2F8", D_80152F6C);
 
 /*
 ================
-func_8015A2F8
+Map_GatherParty
 
-The party gathers at the leader: character 0 on its place, 1 and 2 beside it
+For a script: the party gathers at the leader: character 0 on its place, 1 and 2 beside it
 ================
 */
-void func_8015A2F8( void )
+void Map_GatherParty( void )
 {
     gameState_t *game;
     s32 x;
@@ -148,14 +148,15 @@ s32 Map_TestFlag( s32 n )
 
 /*
 ================
-func_8015A47C
+Map_PlaceUnflaggedParty
 
-Places each character whose flag 0x487 + id is clear.
+For a script: puts each character whose flag 0x487 + id is clear at a place of its own
+
 R36: an implicit-int definition in the original: retail keeps $v0 (the last flag test) live at
 the exit, so it falls off the end with no return, as retail
 ================
 */
-s32 func_8015A47C( void )
+s32 Map_PlaceUnflaggedParty( void )
 {
     if ( Map_TestFlag( 0x487 ) == 0 ) {
         mainIface->gameState->places[0].body.x = 0x280;
@@ -390,14 +391,14 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015B10C
+Map_ResetTargetLine
 
 Starts line i again: both ends at a random point of the screen (in 16ths), 6..11 steps, a step
 per frame that reaches the target point (D_8015C120, D_8015C124) in that many, and 3 steps less
-left (as cdstg018's func_801545D0)
+left (as cdstg018's Map_ResetZoomLine)
 ================
 */
-void func_8015B10C( s32 i )
+void Map_ResetTargetLine( s32 i )
 {
     D_8015F138[i].unk_0.vx = D_8015F138[i].unk_4.vx = mainIface->rand() % 320 * 16;
     D_8015F138[i].unk_0.vy = D_8015F138[i].unk_4.vy = mainIface->rand() % 240 * 16;
@@ -412,14 +413,15 @@ void func_8015B10C( s32 i )
 
 /*
 ================
-func_8015B354
+Map_StartTargetLines
 
-Start handler: takes the first 30 free records for handler n, without an animation, each with its
-number in unk_10 and 10 times it in unk_18, starts its line (func_8015B10C) and sets up both
-buffers' semi-transparent line
+30 lines that shoot from random points to one target on the screen. Start handler: takes the first
+30 free records for handler n, without an animation, each with its number in unk_10 and 10 times
+it in unk_18, starts its line (Map_ResetTargetLine) and sets up both buffers' semi-transparent
+line
 ================
 */
-void func_8015B354( s32 n )
+void Map_StartTargetLines( s32 n )
 {
     progRec_t   *rec;
     LINE_F2         *line;
@@ -438,7 +440,7 @@ void func_8015B354( s32 n )
             rec->anim = NULL;
             rec->unk_10 = count;
             rec->unk_18 = count * 10;
-            func_8015B10C( count );
+            Map_ResetTargetLine( count );
             // RULE-EXCEPTION: R31, setLineF2 and setSemiTrans store the length alone (sb) and
             // the code twice; retail writes the whole tag word, length 3 and no link, then code
             // 0x42
@@ -454,16 +456,16 @@ void func_8015B354( s32 n )
 
 /*
 ================
-func_8015B454
+Map_StepTargetLines
 
-Step handler of func_8015B354's records: unless a battle is on, once the record's delay unk_18 has
-run out, adds its line (the record's number unk_10; both ends in 16ths from the view's origin,
-colour unk_12 mod 7 of D_8015C0F4) to entry 510 of the first ordering table; moves the head by the
-step until the steps have run out, then the tail, and starts the line again (func_8015B10C) when
-the tail has run out as well
+Step handler of Map_StartTargetLines's records: unless a battle is on, once the record's delay
+unk_18 has run out, adds its line (the record's number unk_10; both ends in 16ths from the view's
+origin, colour unk_12 mod 7 of D_8015C0F4) to entry 510 of the first ordering table; moves the
+head by the step until the steps have run out, then the tail, and starts the line again
+(Map_ResetTargetLine) when the tail has run out as well
 ================
 */
-void func_8015B454( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTargetLines( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     LINE_F2 *line;
@@ -504,7 +506,7 @@ void func_8015B454( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     D_8015F138[i].unk_12++;
     if ( D_8015F138[i].unk_E == 0 && D_8015F138[i].unk_10 == 1 ) {
-        func_8015B10C( i );
+        Map_ResetTargetLine( i );
     }
 }
 
@@ -531,14 +533,15 @@ s32 Map_FindActor( s32 kind )
 
 /*
 ================
-func_8015B818
+Map_StartActorSwap
 
-Start handler: takes the first free record for handler n, between the actors of kind 87 + script
+Two actors change places in a half circle; the script swaps its two variables along. Start
+handler: takes the first free record for handler n, between the actors of kind 87 + script
 variables 0 and 1 (their places unk_14, unk_16 and unk_1A, unk_1C, their indexes unk_18 and
 unk_1E): its place (unk_8, unk_C) is half way, unk_10 cleared
 ================
 */
-void func_8015B818( s32 n )
+void Map_StartActorSwap( s32 n )
 {
     progRec_t   *rec;
     s32             id;
@@ -567,15 +570,15 @@ void func_8015B818( s32 n )
 
 /*
 ================
-func_8015B96C
+Map_StepActorSwap
 
-Step handler of func_8015B818's record: unless a battle, a screen or the menu is on, turns both
+Step handler of Map_StartActorSwap's record: unless a battle, a screen or the menu is on, turns both
 actors about the record's place (unk_8, unk_C) by unk_10, and the places of the characters in script
 variables 0 and 1 (gameState.places) with them; at a half turn (0x800) each stands on the other's
 starting place; the turn goes on by 0x20 per frame, and the record ends after the half turn
 ================
 */
-void func_8015B96C( progRec_t *rec )
+void Map_StepActorSwap( progRec_t *rec )
 {
     s32 id;
     s32 angle;
@@ -636,8 +639,8 @@ void func_8015B96C( progRec_t *rec )
 mapHandler_t mapHandlers[4] = {
     { Map_StartWaveStrips, Map_StepWaveStrips },
     { Map_StartColourBackdrop, Map_StepColourBackdrop },
-    { func_8015B354, func_8015B454 },
-    { func_8015B818, func_8015B96C },
+    { Map_StartTargetLines, Map_StepTargetLines },
+    { Map_StartActorSwap, Map_StepActorSwap },
 };
 
 /*

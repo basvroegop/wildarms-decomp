@@ -10,7 +10,7 @@ void Map_PushTouchedActor( void );
 void Map_ProjectActors( void );
 void Map_FlattenActors( void );
 void Map_SetFlag( s32 n );
-s32  func_8015B110( void );
+s32  Map_GetJumpState( void );
 void Map_TakeActorItem( void );
 void Map_StartKnockBack( s32 id );
 void Map_StartLightBeams( s32 n );

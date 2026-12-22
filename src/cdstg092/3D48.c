@@ -77,14 +77,15 @@ void Map_StepFallers( progRec_t *rec )
 
 /*
 ================
-func_80153018
+Map_StartRisingTower
 
-Start handler: starts up to 10 free records with handler n, at height 0x780 (in 16ths), the first
-at once and each next one 128 frames after the one before (+32; delay unk_10), with its own
-animation record (resource 400, entry 15 for the first, 16 for the others) at x 0
+A tower of ten parts that rises out of the ground ("Ka Dingel"). Start handler: starts up to 10
+free records with handler n, at height 0x780 (in 16ths), the first at once and each next one 128
+frames after the one before (+32; delay unk_10), with its own animation record (resource 400,
+entry 15 for the first, 16 for the others) at x 0
 ================
 */
-void func_80153018( s32 n )
+void Map_StartRisingTower( s32 n )
 {
     progRec_t *rec;
     s32 count;
@@ -120,14 +121,14 @@ void func_80153018( s32 n )
 
 /*
 ================
-func_80153104
+Map_StepRisingTower
 
-Step handler of func_80153018's records: unless the debug view, a battle, a screen or the menu is
-on, after the delay unk_10 the animation sinks 1 a frame (16ths in unk_C), wobbling -2, 0, 2, 0 in
-x by the frame count unk_8; the record ends below -280, or when it is turned off
+Step handler of Map_StartRisingTower's records: unless the debug view, a battle, a screen or the
+menu is on, after the delay unk_10 the animation rises 1 a frame (16ths in unk_C), wobbling -2, 0,
+2, 0 in x by the frame count unk_8; the record ends below -280, or when it is turned off
 ================
 */
-void func_80153104( progRec_t *rec )
+void Map_StepRisingTower( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -366,13 +367,14 @@ s32 Map_IsAnimDone( progRec_t *rec )
 
 /*
 ================
-func_801539A4
+Map_StepSplash
 
-Step handler: unless the debug view, a battle, a screen or the menu is on, the animation moves
-against the player's step, and the record ends after 31 frames (unk_10)
+The splash of Map_StepSplashingActor's actor. Step handler: unless the debug view, a battle, a
+screen or the menu is on, the animation moves against the player's step, and the record ends after
+31 frames (unk_10)
 ================
 */
-void func_801539A4( progRec_t *rec )
+void Map_StepSplash( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -387,10 +389,10 @@ void func_801539A4( progRec_t *rec )
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[5] = {
     { Map_StartFallers, Map_StepFallers },
-    { func_80153018, func_80153104 },
+    { Map_StartRisingTower, Map_StepRisingTower },
     { Map_StartRisers, Map_StepRisers },
     { Map_StartSplashingActor, Map_StepSplashingActor },
-    { NULL, func_801539A4 },
+    { NULL, Map_StepSplash },
 };
 
 /*

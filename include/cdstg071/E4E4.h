@@ -5,7 +5,7 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_8015D4E4( void );
+s32  Map_GetJumpState( void );
 void Map_SetPartyLayer( void );
 int  main( int argc, char **argv );
 

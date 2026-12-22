@@ -20,7 +20,7 @@ void Map_SetFootprintSound( void )
 ================
 Map_ReleaseActors
 
-Every actor of kind 0x21: its unk_64 to 0
+Every actor of kind 0x21: is let go (held 0)
 ================
 */
 void Map_ReleaseActors( void )
@@ -36,10 +36,12 @@ void Map_ReleaseActors( void )
 
 /*
 ================
-func_8015ACE4
+Map_GetPlayerDir
+
+For a script: the direction the player faces
 ================
 */
-s16 func_8015ACE4( void )
+s16 Map_GetPlayerDir( void )
 {
     return mainIface->gameState->player->dir;
 }

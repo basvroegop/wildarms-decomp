@@ -6,17 +6,17 @@
 #include "cdstg/cdstg.h"
 
 s32  Map_FindActor( s32 kind );
-void func_801588B4( s32 n );
-void func_80158A1C( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartFadingBackdrop( s32 n );
+void Map_StepFadingBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_StartTwoLayerScroll( s32 n );
 void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015911C( s32 n );
-void func_801592C0( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartQuadRow( s32 n );
+void Map_StepQuadRow( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_StartActorSparks( s32 n );
 void Map_StepActorSparks( progRec_t *rec );
 void Map_StepActorSpark( progRec_t *rec );
-void func_80159C94( s32 id );
-void func_80159CE0( void );
+void Map_StartActorStack( s32 id );
+void Map_StepActorStack( void );
 s32  Map_TakeActorSlot( void );
 int  main( int argc, char **argv );
 

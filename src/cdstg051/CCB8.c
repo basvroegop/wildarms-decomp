@@ -100,7 +100,7 @@ void Map_TakeActorItem( void )
 ================
 Map_ReleaseActors
 
-Every actor of kind 0x32: its unk_64 to 0
+Every actor of kind 0x32: is let go (held 0)
 ================
 */
 void Map_ReleaseActors( void )
@@ -116,15 +116,15 @@ void Map_ReleaseActors( void )
 
 /*
 ================
-func_8015BF20
+Map_StartStillBackdrop
 
-Start handler: unless a record already runs handler 1, takes the first free record for handler n,
-without an animation and with unk_C cleared, and sets up both buffers' sprite (320 x 176,
-semi-transparent), its draw mode and two semi-transparent quads on the texture's band below it
-(160 x 64 texels)
+A picture that stands still behind the map. Start handler: unless a record already runs handler 1,
+takes the first free record for handler n, without an animation and with unk_C cleared, and sets
+up both buffers' sprite (320 x 176, semi-transparent), its draw mode and two semi-transparent
+quads on the texture's band below it (160 x 64 texels)
 ================
 */
-void func_8015BF20( s32 n )
+void Map_StartStillBackdrop( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -172,14 +172,14 @@ void func_8015BF20( s32 n )
 
 /*
 ================
-func_8015C084
+Map_StepStillBackdrop
 
-Step handler of func_8015BF20's record: unless a battle is on, the buffer's sprite at the view's
-origin, its draw mode and the two quads on the band below it (176..240; the second one mirrored,
-on the right half) into entry 511 of the first ordering table
+Step handler of Map_StartStillBackdrop's record: unless a battle is on, the buffer's sprite at the
+view's origin, its draw mode and the two quads on the band below it (176..240; the second one
+mirrored, on the right half) into entry 511 of the first ordering table
 ================
 */
-void func_8015C084( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepStillBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
@@ -330,7 +330,7 @@ void Map_StepSpark( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[4] = {
-    { func_8015BF20, func_8015C084 },
+    { Map_StartStillBackdrop, Map_StepStillBackdrop },
     { Map_StartKnockBack, Map_StepKnockBack },
     { Map_StartSparkSource, Map_StepSparkSource },
     { NULL, Map_StepSpark },

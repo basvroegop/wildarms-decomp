@@ -115,7 +115,7 @@ int main( int argc, char **argv )
 ================
 Map_ReleaseActors
 
-Every actor of kind script variable 18: its unk_64 to 0
+Every actor of kind script variable 18: is let go (held 0)
 ================
 */
 void Map_ReleaseActors( void )

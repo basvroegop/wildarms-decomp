@@ -7,10 +7,13 @@
 
 /*
 ================
-func_8015C62C
+Map_MovePartyToMap20
+
+For a script: characters 0 and 1 are on map 20 from now on, if they were on map 3 (Curan Abbey,
+before and after)
 ================
 */
-void func_8015C62C( void )
+void Map_MovePartyToMap20( void )
 {
     if ( mainIface->gameState->charMaps[0] == 3 ) {
         mainIface->gameState->charMaps[0] = 20;
@@ -22,13 +25,13 @@ void func_8015C62C( void )
 
 /*
 ================
-func_8015C684
+Map_FillTrailRecs
 
 Every free record becomes handler 4, not running (unk_18 0), with animation record i
-(resource 403, entry 12) in the middle of the screen (as cdstg003's func_8015C0B0)
+(resource 403, entry 12) in the middle of the screen (as cdstg003's Map_FillTrailRecs)
 ================
 */
-void func_8015C684( void )
+void Map_FillTrailRecs( void )
 {
     progRec_t   *rec;
     s32             i;
@@ -58,7 +61,7 @@ Start handler (as cdstg003's Map_StartOrbiters, the animation start written out)
 two free records for handler n at the party leader's place (unk_14, unk_16), each with its own
 angle (0 and 0x800, unk_18), unk_1C 5 + its number, unk_1E and unk_8 cleared, and animation record
 i (resource 403, entry 6) 24 out from the place along the angle; then the free records become
-risers (func_8015C684)
+risers (Map_FillTrailRecs)
 ================
 */
 void Map_StartOrbiters( s32 n )
@@ -96,7 +99,7 @@ void Map_StartOrbiters( s32 n )
             count++;
         }
     }
-    func_8015C684();
+    Map_FillTrailRecs();
 }
 
 /*
@@ -326,15 +329,17 @@ void Map_StepTrail( progRec_t *rec )
 
 /*
 ================
-func_8015D0E8
+Map_StartLoneOrbiter
 
-Start handler: takes the first free record for handler n, with unk_8 and unk_10 cleared (for
-handler 6 also the place unk_14, unk_16 at 0x6E40, 0x2E40 and unk_1A, unk_1C cleared), with
-animation record i (resource 403, entry 5) in the middle of the screen; then the free records
-become handler 4 (func_8015C684)
+One of the orbiters, alone, leaving a trail: handler 4 flies along lines
+(Map_StepLoneOrbiterPath), handler 5 rises (Map_StepLoneOrbiterRise). Start handler: takes the
+first free record for handler n, with unk_8 and unk_10 cleared (for handler 6 also the place
+unk_14, unk_16 at 0x6E40, 0x2E40 and unk_1A, unk_1C cleared), with animation record i (resource
+403, entry 5) in the middle of the screen; then the free records become handler 4
+(Map_FillTrailRecs)
 ================
 */
-void func_8015D0E8( s32 n )
+void Map_StartLoneOrbiter( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -362,18 +367,18 @@ void func_8015D0E8( s32 n )
             break;
         }
     }
-    func_8015C684();
+    Map_FillTrailRecs();
 }
 
 /*
 ================
-func_8015D1CC
+Map_SetOrbiterPath
 
 Sets the record's step (unk_14, unk_16) to 1/32 along angle, in 16ths, and its start (unk_1A,
 unk_1C) to (x, y), in 16ths
 ================
 */
-void func_8015D1CC( progRec_t *rec, s16 angle, s16 x, s16 y )
+void Map_SetOrbiterPath( progRec_t *rec, s16 angle, s16 x, s16 y )
 {
     rec->unk_14 = mainIface->rcos( angle ) / 512 * 16;
     rec->unk_16 = mainIface->rsin( angle ) / 512 * 16;
@@ -383,16 +388,16 @@ void func_8015D1CC( progRec_t *rec, s16 angle, s16 x, s16 y )
 
 /*
 ================
-func_8015D290
+Map_StepLoneOrbiterPath
 
 Step handler (handler 4): unless the debug view, a battle, a screen or the menu is on, a record
 turned off (id < 0) is freed; at frames 0, 120, 200, 280, 370 and 470 (unk_10) it starts a new
-straight line (func_8015D1CC); every frame it moves along the line, the animation at the position,
-and every 3rd frame Map_SpawnTrail starts a riser from it. Off the screen (x past 180, y past 140)
-it stops
+straight line (Map_SetOrbiterPath); every frame it moves along the line, the animation at the
+position, and every 3rd frame Map_SpawnTrail starts a riser from it. Off the screen (x past 180, y
+past 140) it stops
 ================
 */
-void func_8015D290( progRec_t *rec )
+void Map_StepLoneOrbiterPath( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -403,22 +408,22 @@ void func_8015D290( progRec_t *rec )
     }
     switch ( rec->unk_10 ) {
     case 0:
-        func_8015D1CC( rec, 0, -180, 32 );
+        Map_SetOrbiterPath( rec, 0, -180, 32 );
         break;
     case 120:
-        func_8015D1CC( rec, 0x800, 180, -32 );
+        Map_SetOrbiterPath( rec, 0x800, 180, -32 );
         break;
     case 200:
-        func_8015D1CC( rec, 0x2BC, -110, -140 );
+        Map_SetOrbiterPath( rec, 0x2BC, -110, -140 );
         break;
     case 280:
-        func_8015D1CC( rec, 0xE42, -80, 140 );
+        Map_SetOrbiterPath( rec, 0xE42, -80, 140 );
         break;
     case 370:
-        func_8015D1CC( rec, 0x708, 180, -88 );
+        Map_SetOrbiterPath( rec, 0x708, 180, -88 );
         break;
     case 470:
-        func_8015D1CC( rec, 0xC00, 32, 140 );
+        Map_SetOrbiterPath( rec, 0xC00, 32, 140 );
         break;
     }
     rec->unk_1A += rec->unk_14;
@@ -438,7 +443,7 @@ void func_8015D290( progRec_t *rec )
 
 /*
 ================
-func_8015D49C
+Map_StepLoneOrbiterRise
 
 Step handler (handler 5): unless the debug view, a battle, a screen or the menu is on, a record
 turned off (id < 0) is freed; else its animation sits at the place (unk_14, unk_16) less the
@@ -446,7 +451,7 @@ offset (unk_1A, unk_1C), in 16ths, on the screen, the y offset growing by 4 a fr
 frame Map_SpawnTrail starts a rising riser from it
 ================
 */
-void func_8015D49C( progRec_t *rec )
+void Map_StepLoneOrbiterRise( progRec_t *rec )
 {
     fldLayer_t      *layer;
 
@@ -473,8 +478,8 @@ mapHandler_t mapHandlers[6] = {
     { Map_StartTwinkles, Map_StepTwinkles },
     // a step handler in the start slot as well: main would run it with argc as its record
     { (void (*)( s32 n ))Map_StepTrail, Map_StepTrail },
-    { func_8015D0E8, func_8015D290 },
-    { func_8015D0E8, func_8015D49C },
+    { Map_StartLoneOrbiter, Map_StepLoneOrbiterPath },
+    { Map_StartLoneOrbiter, Map_StepLoneOrbiterRise },
 };
 
 /*

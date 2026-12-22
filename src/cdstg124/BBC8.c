@@ -54,7 +54,7 @@ void Map_StartInwardSpark( s32 n )
 ================
 Map_StepInwardSpark
 
-Step handler of func_80158A94's record: the animation falls in towards the point 64 above the
+Step handler of Map_StartInwardSpark's record: the animation falls in towards the point 64 above the
 screen's centre, faster each frame (unk_14, up to 64), and starts again once within 8 (or the
 record ends, when id is negative)
 ================

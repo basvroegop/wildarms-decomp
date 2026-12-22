@@ -5,11 +5,11 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80155D84( s32 id );
-void func_80155DD0( progRec_t *rec );
-void func_80156118( progRec_t *rec );
-void func_801561C8( s32 n );
-void func_80156434( progRec_t *rec );
+void Map_StartFlierSource( s32 id );
+void Map_StepFlierSource( progRec_t *rec );
+void Map_StepFlier( progRec_t *rec );
+void Map_StartFadingTrio( s32 n );
+void Map_StepFadingTrio( progRec_t *rec );
 void Map_StartCaption( s32 n );
 void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );

@@ -182,13 +182,14 @@ void Map_StepRandomSoundB( progRec_t *rec )
 
 /*
 ================
-func_8015B86C
+Map_StartDawn
 
-Start handler: takes the first free record for handler n, at brightness 0x200 (unk_14) with unk_18
-cleared and no animation, and starts the map's tint (mapTint) from dark (32, 32, 128)
+The dawn: the map goes from dark blue to its full colours. Start handler: takes the first free
+record for handler n, at brightness 0x200 (unk_14) with unk_18 cleared and no animation, and
+starts the map's tint (mapTint) from dark (32, 32, 128)
 ================
 */
-void func_8015B86C( s32 n )
+void Map_StartDawn( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -212,15 +213,15 @@ void func_8015B86C( s32 n )
 
 /*
 ================
-func_8015B920
+Map_StepDawn
 
-Step handler of func_8015B86C's record: unless the debug view, a battle, a screen or the menu is
+Step handler of Map_StartDawn's record: unless the debug view, a battle, a screen or the menu is
 on, the brightness unk_14 goes up by 3 a frame, and the first two components of the map's tint
 (mapTint) follow it (/ 16); at 0x600 requests the stop of the map's sound 8 once (unk_18). At
 0x800 the record ends and the fade stops at grey 128. Layer record 0 gets flags 0x3
 ================
 */
-void func_8015B920( progRec_t *rec )
+void Map_StepDawn( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -250,7 +251,7 @@ void func_8015B920( progRec_t *rec )
 mapHandler_t mapHandlers[3] = {
     { Map_StartRandomSound, Map_StepRandomSound },
     { Map_StartRandomSoundB, Map_StepRandomSoundB },
-    { func_8015B86C, func_8015B920 },
+    { Map_StartDawn, Map_StepDawn },
 };
 
 /*

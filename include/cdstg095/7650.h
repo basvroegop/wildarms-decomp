@@ -5,8 +5,8 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80156650( s32 n );
-void func_80156850( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartTripleScroll( s32 n );
+void Map_StepTripleScroll( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data

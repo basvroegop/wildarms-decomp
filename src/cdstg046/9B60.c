@@ -80,16 +80,16 @@ void Map_ResetStepSound( void )
 
 /*
 ================
-func_80158CA0
+Map_StartFloatScreen
 
-Start handler: unless a record already runs handler 1, turns off every record of handler 4 and
-takes the first free record for handler n (unk_8, unk_C cleared); sets up both buffers' screen
-sprite (322 x 242, unshaded) and its draw mode, and four semi-transparent 144 x 112 sprites (their
-places D_8015A498 scaled by 16, every other one from v 112) and theirs (as cdstg062's
-func_8015872C)
+A screen-sized texture and four large sprites float past behind the map. Start handler: unless a
+record already runs handler 1, turns off every record of handler 4 and takes the first free record
+for handler n (unk_8, unk_C cleared); sets up both buffers' screen sprite (322 x 242, unshaded)
+and its draw mode, and four semi-transparent 144 x 112 sprites (their places D_8015A498 scaled by
+16, every other one from v 112) and theirs (as cdstg062's Map_StartFloatLayers)
 ================
 */
-void func_80158CA0( s32 n )
+void Map_StartFloatScreen( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -146,17 +146,17 @@ void func_80158CA0( s32 n )
 
 /*
 ================
-func_80158EAC
+Map_StepFloatScreen
 
-Step handler of func_80158CA0's record: unless a battle is on, adds the four sprites (at their
-places D_8015A498, in 16ths, less (144, 112) from the view's origin), their draw mode, the screen
-sprite (its texture at the scroll unk_8, unk_C / 16 mod 256, as Map_StepScrollScreen) and its draw
-mode to entry 511 of the first ordering table, all in the map's tint (mapTint); unless the menu is on,
-the places move against the player's step (times 16, plus 8) and wrap around at 0x1D00 by 0x1600,
-and the scroll with it (plus 4)
+Step handler of Map_StartFloatScreen's record: unless a battle is on, adds the four sprites (at
+their places D_8015A498, in 16ths, less (144, 112) from the view's origin), their draw mode, the
+screen sprite (its texture at the scroll unk_8, unk_C / 16 mod 256, as Map_StepScrollScreen) and
+its draw mode to entry 511 of the first ordering table, all in the map's tint (mapTint); unless
+the menu is on, the places move against the player's step (times 16, plus 8) and wrap around at
+0x1D00 by 0x1600, and the scroll with it (plus 4)
 ================
 */
-void func_80158EAC( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepFloatScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -218,14 +218,15 @@ void func_80158EAC( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015926C
+Map_StartLastSeenAnim
 
-Start handler: takes the first free record for handler n, with its own animation record (resource
-400, entry 13) at the place the actor behaviour func_80159500 last saw its actor at (D_8015B120,
-D_8015B124), unk_1A cleared and unk_1C at 60 (as cdstg073's Map_StartCentreAnim)
+What Map_ActorRoute's actor leaves on the screen where it was last seen. Start handler: takes the
+first free record for handler n, with its own animation record (resource 400, entry 13) at the
+place the actor behaviour Map_ActorRoute last saw its actor at (D_8015B120, D_8015B124), unk_1A
+cleared and unk_1C at 60 (as cdstg073's Map_StartCentreAnim)
 ================
 */
-void func_8015926C( s32 n )
+void Map_StartLastSeenAnim( s32 n )
 {
     progRec_t *rec;
     s32 i;
@@ -251,14 +252,14 @@ void func_8015926C( s32 n )
 
 /*
 ================
-func_80159334
+Map_StepLastSeenAnim
 
-Step handler of func_8015926C's record: unless the debug view, a battle, a screen or the menu is
-on, the animation moves against the player's step; state 0 plays entry 13, state 1 entry 15 after
-30 frames, and the record ends 30 frames later (or when turned off)
+Step handler of Map_StartLastSeenAnim's record: unless the debug view, a battle, a screen or the
+menu is on, the animation moves against the player's step; state 0 plays entry 13, state 1 entry
+15 after 30 frames, and the record ends 30 frames later (or when turned off)
 ================
 */
-void func_80159334( progRec_t *rec )
+void Map_StepLastSeenAnim( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -315,16 +316,16 @@ s32 Map_IsActorAnimDone( fldActor_t *actor )
     return done;
 }
 
-INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", func_80159500);
+INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", Map_ActorRoute);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_80159500
+Map_ActorRoute
 
 Actor behaviour: the actor walks one of eight routes (D_8015A4B8, picked at random) leg by leg,
-swaying about its path while a leg has no step, and spawns func_8015926C's record now and then;
-states 100..103 (when scriptBlock's unk_B8 is 1) stop it, play entries 18..20 and clear it
+swaying about its path while a leg has no step, and spawns Map_StartLastSeenAnim's record now and
+then; states 100..103 (when scriptBlock's unk_B8 is 1) stop it, play entries 18..20 and clear it
 again
 
 Parked (2026-12-02), 2 places off: retail loads mainIface at the top, before the state test,
@@ -332,7 +333,7 @@ and uses it only for the first rsin (only a single-use local gives that; the per
 registers of rand() % 8 and the route's start (x, z) in state 0
 ================
 */
-void func_80159500( s32 n, fldActor_t *actor )
+void Map_ActorRoute( s32 n, fldActor_t *actor )
 {
     D_8015B120 = actor->anim.pos.vx;
     D_8015B124 = actor->anim.pos.vy;
@@ -395,7 +396,7 @@ void func_80159500( s32 n, fldActor_t *actor )
             }
             mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x2;
         } else if ( !( actor->timer & 3 ) ) {
-            func_8015926C( 2 );
+            Map_StartLastSeenAnim( 2 );
         }
         break;
     case 2:
@@ -418,7 +419,7 @@ void func_80159500( s32 n, fldActor_t *actor )
             }
         } else if ( --actor->timer == 0 ) {
             actor->timer = 4;
-            func_8015926C( 2 );
+            Map_StartLastSeenAnim( 2 );
         }
         break;
     case 3:
@@ -429,7 +430,7 @@ void func_80159500( s32 n, fldActor_t *actor )
             actor->stage = 4;
         } else if ( --actor->timer == 0 ) {
             actor->timer = 4;
-            func_8015926C( 2 );
+            Map_StartLastSeenAnim( 2 );
         }
         break;
     case 4:
@@ -580,9 +581,9 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[4] = {
-    { func_80158CA0, func_80158EAC },
-    { func_8015926C, func_80159334 },
-    { NULL, func_80159500 },
+    { Map_StartFloatScreen, Map_StepFloatScreen },
+    { Map_StartLastSeenAnim, Map_StepLastSeenAnim },
+    { NULL, Map_ActorRoute },
     { Map_StartScrollScreen, Map_StepScrollScreen },
 };
 
@@ -613,13 +614,13 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015A070
+Map_SaveActor62Place
 
-Saves the place (x and z) of the first actor of kind 0x62 in the script block's unk_BC and
-unk_C0
+For a script: saves the place (x and z) of the first actor of kind 0x62 in the script block's
+unk_BC and unk_C0
 ================
 */
-void func_8015A070( void )
+void Map_SaveActor62Place( void )
 {
     s32 i;
 
@@ -634,13 +635,13 @@ void func_8015A070( void )
 
 /*
 ================
-func_8015A104
+Map_SaveActor6EPlace
 
-Saves the place (x and z) of the first actor of kind 0x6E in the script block's unk_BC and
-unk_C0
+For a script: saves the place (x and z) of the first actor of kind 0x6E in the script block's
+unk_BC and unk_C0
 ================
 */
-void func_8015A104( void )
+void Map_SaveActor6EPlace( void )
 {
     s32 i;
 
@@ -655,13 +656,13 @@ void func_8015A104( void )
 
 /*
 ================
-func_8015A198
+Map_RestoreActor6EPlace
 
-Puts the first actor of kind 0x6E back at the place the script block's unk_BC and unk_C0 hold
-(func_8015A104)
+For a script: puts the first actor of kind 0x6E back at the place the script block's unk_BC and
+unk_C0 hold (Map_SaveActor6EPlace)
 ================
 */
-void func_8015A198( void )
+void Map_RestoreActor6EPlace( void )
 {
     s32 i;
 

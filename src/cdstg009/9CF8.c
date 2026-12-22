@@ -19,7 +19,7 @@ int main( int argc, char **argv )
 ================
 Map_ReleaseActors35
 
-Every actor of kind 0x35: its unk_64 to 0
+Every actor of kind 0x35: is let go (held 0)
 ================
 */
 void Map_ReleaseActors35( void )
@@ -37,7 +37,7 @@ void Map_ReleaseActors35( void )
 ================
 Map_ReleaseActors40
 
-Every actor of kind 0x40: its unk_64 to 0
+Every actor of kind 0x40: is let go (held 0)
 ================
 */
 void Map_ReleaseActors40( void )

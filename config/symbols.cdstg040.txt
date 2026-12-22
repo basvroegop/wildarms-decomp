@@ -62,8 +62,11 @@ mainIface = 0x8015E784; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
 Map_PlaceParty = 0x8015DB6C; // type:func
+Map_PlaceChosenParty = 0x8015DC08; // type:func
+Map_PutActorsBehindMap = 0x8015DD0C; // type:func
 Map_ClearActorDir = 0x8015DDD4; // type:func
 Map_TurnActorDown = 0x8015DE40; // type:func
+Map_TeachSummonForce = 0x8015DEAC; // type:func
 Map_FindActor = 0x8015DEEC; // type:func
 Map_ProjectActors = 0x8015DF48; // type:func
 Map_PushTouchedActor = 0x8015E000; // type:func

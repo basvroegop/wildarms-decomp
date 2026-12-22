@@ -135,12 +135,12 @@ void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015C038
+Map_SetRecordAnim
 
 Gives the record animation record i (resource 403, entry entry, mode unk_1D), at full colour
 ================
 */
-void func_8015C038( progRec_t *rec, s32 i, s32 mode, s32 entry )
+void Map_SetRecordAnim( progRec_t *rec, s32 i, s32 mode, s32 entry )
 {
     rec->anim = &mapRecAnims[i];
     rec->anim->flags = 0x1008;
@@ -155,13 +155,13 @@ void func_8015C038( progRec_t *rec, s32 i, s32 mode, s32 entry )
 
 /*
 ================
-func_8015C0B0
+Map_FillTrailRecs
 
 Every free record becomes a riser (handler 4, not running: unk_18 0) with animation record i
 (entry 12) in the middle of the screen
 ================
 */
-void func_8015C0B0( void )
+void Map_FillTrailRecs( void )
 {
     progRec_t   *rec;
     s32             i;
@@ -171,7 +171,7 @@ void func_8015C0B0( void )
         if ( rec->id == 0 ) {
             rec->id = 4;
             rec->unk_18 = 0;
-            func_8015C038( rec, i, 0, 12 );
+            Map_SetRecordAnim( rec, i, 0, 12 );
             rec->anim->pos.vx = 320;
             rec->anim->pos.vy = 240;
         }
@@ -185,8 +185,8 @@ Map_StartOrbiters
 Start handler: takes the first two free records for handler n at the party leader's place (unk_14,
 unk_16), each with its own angle (0 and 0x800, unk_18), unk_1C 5 + its number, unk_1E and unk_8
 cleared, and animation record i (entry 6) 24 out from the place along the angle; then the free
-records become risers (func_8015C0B0). The places are spelled A - B - 160 + c, which GCC's folder
-turns into retail's A - B + (c - 160)
+records become risers (Map_FillTrailRecs). The places are spelled A - B - 160 + c, which GCC's
+folder turns into retail's A - B + (c - 160)
 ================
 */
 void Map_StartOrbiters( s32 n )
@@ -211,7 +211,7 @@ void Map_StartOrbiters( s32 n )
             rec->unk_1E = 0;
             rec->unk_18 = angle;
             rec->unk_8 = 0;
-            func_8015C038( rec, i, 0, 6 );
+            Map_SetRecordAnim( rec, i, 0, 6 );
             rec->anim->pos.vx = rec->unk_14 - mainIface->layers[0]->scrollX - 160 +
                                 mainIface->rcos( angle ) * 24 / 4096;
             rec->anim->pos.vy = rec->unk_16 - mainIface->layers[0]->scrollY - 120 +
@@ -219,7 +219,7 @@ void Map_StartOrbiters( s32 n )
             count++;
         }
     }
-    func_8015C0B0();
+    Map_FillTrailRecs();
 }
 
 /*
@@ -369,7 +369,7 @@ void Map_StartTwinkles( s32 n )
             rec->unk_14 = mainIface->script->vars[0].n;
             rec->unk_16 = mainIface->script->vars[1].n;
             rec->unk_18 = count * 10 + 20;
-            func_8015C038( rec, i, 1, 7 );
+            Map_SetRecordAnim( rec, i, 1, 7 );
             count++;
             rec->anim->pos.vx =
                 rec->unk_14 + ( mainIface->rand() & 0x1F ) - layer->scrollX - 176;
@@ -447,12 +447,12 @@ void Map_StepTrail( progRec_t *rec )
 
 /*
 ================
-func_8015CA9C
+Map_SetOrbiterStep
 
 The record's step for the angle: unk_1A its cosine / 64, unk_1C its sine times 42 / 4096
 ================
 */
-void func_8015CA9C( progRec_t *rec, s16 angle )
+void Map_SetOrbiterStep( progRec_t *rec, s16 angle )
 {
     s32 s;
 
@@ -463,15 +463,15 @@ void func_8015CA9C( progRec_t *rec, s16 angle )
 
 /*
 ================
-func_8015CB40
+Map_StartOrbiters8
 
-Start handler: takes the first eight free records for handler n, at (0x6E00, 0x3F00) with unk_18
-0x40 and unk_1E 2, each with the step of its own angle (0x200 apart, func_8015CA9C) and animation
-record i (entry 5) in the middle of the screen; then the free records become risers
-(func_8015C0B0)
+Eight orbiters round the middle of the screen, stepped by Map_StepOrbiters. Start handler: takes
+the first eight free records for handler n, at (0x6E00, 0x3F00) with unk_18 0x40 and unk_1E 2,
+each with the step of its own angle (0x200 apart, Map_SetOrbiterStep) and animation record i
+(entry 5) in the middle of the screen; then the free records become risers (Map_FillTrailRecs)
 ================
 */
-void func_8015CB40( s32 n )
+void Map_StartOrbiters8( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -492,14 +492,14 @@ void func_8015CB40( s32 n )
             rec->unk_1E = 2;
             rec->unk_1A = 0;
             rec->unk_1C = 0;
-            func_8015CA9C( rec, count << 9 );
-            func_8015C038( rec, i, 0, 5 );
+            Map_SetOrbiterStep( rec, count << 9 );
+            Map_SetRecordAnim( rec, i, 0, 5 );
             count++;
             rec->anim->pos.vx = 320;
             rec->anim->pos.vy = 240;
         }
     }
-    func_8015C0B0();
+    Map_FillTrailRecs();
 }
 
 // the program's effects, by number (cdstg.h)
@@ -509,7 +509,7 @@ mapHandler_t mapHandlers[5] = {
     { Map_StartTwinkles, Map_StepTwinkles },
     // a step handler in the start slot as well: main would run it with argc as its record
     { (void (*)( s32 n ))Map_StepTrail, Map_StepTrail },
-    { func_8015CB40, Map_StepOrbiters },
+    { Map_StartOrbiters8, Map_StepOrbiters },
 };
 
 /*

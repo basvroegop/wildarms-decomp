@@ -11,13 +11,13 @@ void Map_FlattenActors( void );
 void Map_SetFlag( s32 n );
 void Map_ClearFlag( s32 n );
 s32  Map_TestFlag( s32 n );
-s32  func_80159AD0( void );
-void func_80159EB4( s32 id );
-void func_80159B20( s32 n );
-void func_80159C44( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80159EFC( void );
+s32  Map_GetJumpState( void );
+void Map_StartFallWatch( s32 id );
+void Map_StartCornerShade( s32 n );
+void Map_StepCornerShade( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StepFallWatch( void );
 void Map_TeachForce( void );
-s32  func_8015A190( void );
+s32  Map_IsLeaderAtSpot( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

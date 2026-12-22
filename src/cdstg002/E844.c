@@ -364,10 +364,12 @@ void Map_ToggleActorsHeld( void )
 
 /*
 ================
-func_8015E15C
+Map_GetPlayerDir
+
+For a script: the direction the player faces
 ================
 */
-s16 func_8015E15C( void )
+s16 Map_GetPlayerDir( void )
 {
     return mainIface->gameState->player->dir;
 }
@@ -376,7 +378,7 @@ s16 func_8015E15C( void )
 ================
 Map_RestoreMapCluts
 
-Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap's unk_38 in use (x not
+Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap.images in use (x not
 negative), the next 256-entry CLUT of the map data is copied to mapClut and loaded into it
 (Map_StepGreyMap loads them faded to grey)
 ================

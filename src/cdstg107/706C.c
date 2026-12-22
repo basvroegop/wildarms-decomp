@@ -7,13 +7,13 @@
 
 /*
 ================
-func_8015606C
+Map_ResetFountainPoint
 
 Starts particle i of D_80157690 again at (0xA00, 0xB20) with a random step of 32..71 along a
 random angle (/ 4096)
 ================
 */
-void func_8015606C( s32 i )
+void Map_ResetFountainPoint( s32 i )
 {
     s32 angle;
     s32 speed;
@@ -29,14 +29,14 @@ void func_8015606C( s32 i )
 
 /*
 ================
-func_801561B0
+Map_StartFountain
 
-Start handler: takes the first free record for handler n, without an animation, and for both
-buffers starts the 64 particles (func_8015606C), each 4 frames after the one before (unk_8), with
-their sprites (16 x 16) and the sprites' draw mode
+A fountain of 64 particles. Start handler: takes the first free record for handler n, without an
+animation, and for both buffers starts the 64 particles (Map_ResetFountainPoint), each 4 frames
+after the one before (unk_8), with their sprites (16 x 16) and the sprites' draw mode
 ================
 */
-void func_801561B0( s32 n )
+void Map_StartFountain( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -53,7 +53,7 @@ void func_801561B0( s32 n )
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 64; j++ ) {
-                    func_8015606C( j );
+                    Map_ResetFountainPoint( j );
                     D_80157690[j].unk_8 = j * 4;
                     sprt = &D_801579B0[buf][j];
                     sprt->tag = 4 << 24;
@@ -70,16 +70,16 @@ void func_801561B0( s32 n )
 
 /*
 ================
-func_801562EC
+Map_StepFountain
 
-Step handler of func_801561B0's record: unless a battle is on (a record turned off is freed), each
-of the 64 particles waits out its delay, then is drawn into entry 1 of the second ordering table
-at its place (in 16ths, centred 8 left and up of the view's origin) with frame unk_A / 8 of its
-texture strip, moves on by its step and starts again (func_8015606C) once it is outside
--256..0x1400 x -256..0xF00; then the particles' draw mode
+Step handler of Map_StartFountain's record: unless a battle is on (a record turned off is freed),
+each of the 64 particles waits out its delay, then is drawn into entry 1 of the second ordering
+table at its place (in 16ths, centred 8 left and up of the view's origin) with frame unk_A / 8 of
+its texture strip, moves on by its step and starts again (Map_ResetFountainPoint) once it is
+outside -256..0x1400 x -256..0xF00; then the particles' draw mode
 ================
 */
-void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepFountain( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -111,7 +111,7 @@ void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf )
         D_80157690[i].unk_A = ( D_80157690[i].unk_A + 1 ) % 32;
         if ( D_80157690[i].unk_0 < -256 || D_80157690[i].unk_0 > 0x1400
              || D_80157690[i].unk_2 < -256 || D_80157690[i].unk_2 > 0xF00 ) {
-            func_8015606C( i );
+            Map_ResetFountainPoint( i );
         }
     }
     addPrim( ot, &D_80157998[buf] );
@@ -191,7 +191,7 @@ void Map_StepRisers( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
-    { func_801561B0, func_801562EC },
+    { Map_StartFountain, Map_StepFountain },
     { Map_StartRisers, Map_StepRisers },
 };
 

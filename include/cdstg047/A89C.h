@@ -12,7 +12,7 @@ void Map_StartTintTimeline( s32 n );
 void Map_StepTintTimeline( progRec_t *rec );
 void Map_StartWaveStrips( s32 n );
 void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015989C( void );
+void Map_TouchActor5C( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

@@ -168,13 +168,13 @@ void Map_StartStreaks( s32 id )
 
 /*
 ================
-func_80155428
+Map_SetStreakAnim
 
-Gives the record animation record i (resource 401, entry 0) at its place (unk_8, unk_C) on the
+Gives a streak animation record i (resource 401, entry 0) at its place (unk_8, unk_C) on the
 screen, and requests the map's sound 0
 ================
 */
-void func_80155428( progRec_t *rec, s32 i )
+void Map_SetStreakAnim( progRec_t *rec, s32 i )
 {
     rec->anim = &mapRecAnims[i];
     rec->anim->flags = 0x1000;
@@ -193,7 +193,7 @@ Map_StepStreaks
 
 Step handler of Map_StartStreaks' record: every 12th frame starts three records of handler 3, each
 in the first free record, at (352, 136), (384, 104) and (384, 168), with their animation
-(func_80155428); counts the frames in unk_10. A record with a negative id ends
+(Map_SetStreakAnim); counts the frames in unk_10. A record with a negative id ends
 ================
 */
 void Map_StepStreaks( progRec_t *rec )
@@ -213,7 +213,7 @@ void Map_StepStreaks( progRec_t *rec )
                 spark->unk_8 = 352;
                 spark->unk_C = 136;
                 spark->unk_10 = 0;
-                func_80155428( spark, i );
+                Map_SetStreakAnim( spark, i );
                 break;
             }
         }
@@ -224,7 +224,7 @@ void Map_StepStreaks( progRec_t *rec )
                 spark->unk_8 = 384;
                 spark->unk_C = 104;
                 spark->unk_10 = 0;
-                func_80155428( spark, i );
+                Map_SetStreakAnim( spark, i );
                 break;
             }
         }
@@ -235,7 +235,7 @@ void Map_StepStreaks( progRec_t *rec )
                 spark->unk_8 = 384;
                 spark->unk_C = 168;
                 spark->unk_10 = 0;
-                func_80155428( spark, i );
+                Map_SetStreakAnim( spark, i );
                 break;
             }
         }
