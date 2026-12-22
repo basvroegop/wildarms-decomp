@@ -291,7 +291,7 @@ typedef struct {
     u8      autoBattle; // the Auto Battle plan, 0..5: autoBattleNames[id * 6 + plan] ("Manual",
                         // "All Out", ..); 1..5 select the btl_auto_jack handler
     u8      tools[4];   // the character's four tools, toolNames ids ("Bombs", .. "Wand"),
-                        // 0xFF = none (menu_tools, fld_player)
+                        // 0xFF = none (menu_tools, fld_party, fld_player)
     u8      unk_33;
 } gameChar_t;
 
@@ -397,7 +397,7 @@ typedef struct {
                                     // GTE while the view moves, 0x4 in waving strips, 0x200
                                     // before the whole map (but behind the windows), 0x400
                                     // behind it (Fld_RunAnim, the map programs), 0x1000
-                                    // (fld_player clears it), 0x2000 set up and in view
+                                    // (fld_program clears it), 0x2000 set up and in view
                                     // (Fld_UpdateActors), 0x4000 / 0x8000 drawn again in
                                     // fldWindows window 0 / 1 (Fld_RunAnim)
     u16     hold;                   // frames left of the frame; 0x8000: stopped
@@ -476,7 +476,7 @@ typedef struct {
 // character stands. leader points at the party leader's (Game_InitNewGame, Fld_Init form
 // &places[party.ids[0]]), so the records and leader's target are one type; its first 0x28 bytes are
 // read as an actor's body (the extent at centreX..depth, the layer). Fld_PlaceActors (fld_actor)
-// places its actor there, Fld_SetLeader (fld_player) copies body.x, body.z and body.dir / 3 to
+// places its actor there, Fld_SetLeader (fld_party) copies body.x, body.z and body.dir / 3 to
 // D_80134248..D_80134250, fld_script sets them
 typedef struct {
     fldBody_t       body;
@@ -817,7 +817,7 @@ typedef struct {
 // only for a member of an object that is not small data, and EU's code (cdk) adds +0x194 to the
 // address of scriptBlock (Btl_MonsterBeaten). Those units define SCRIPT_BLOCK_AS_EXT and declare it
 // themselves; the rest sees variables 100 to 106 as loose words: wonMap (btl_state.h),
-// monstersBeaten (btl_monster.h), returnArea (fld_player.h; Fld_ScrReturn), showGella
+// monstersBeaten (btl_monster.h), returnArea (fld_party.h; Fld_ScrReturn), showGella
 // (menu_window.h), encounterSound, timerSound (fld_script.h) and breakScriptForced (fld_effect.h)
 typedef struct {
     scriptBlock_t   block;
@@ -1113,7 +1113,7 @@ typedef struct {
                                     // (Fld_ScrCall)
     u8                  *unk_48;
     struct EXEC         *exec;      // an exec header: Fld_CallMapProgram and
-                                    // Fld_RunMapProgram (fld_player) run it with Exec
+                                    // Fld_RunMapProgram (fld_program) run it with Exec
     u16                 *scripts;   // byte offsets from base: the scripts Fld_StartMapScript
                                     // starts
     s16                 timerStep;  // the on-screen timer (Fld_ScrTimer): 1 counting up, -1
@@ -1179,7 +1179,7 @@ typedef struct {
     u8                  *runnerNames;
 } mapIface_t;
 
-// mapIface.requests: the top 8 bits pick what Fld_DoMapRequests (fld_player) does, the low 24 are
+// mapIface.requests: the top 8 bits pick what Fld_DoMapRequests (fld_program) does, the low 24 are
 // its value (invented names, R7)
 #define MAPREQ_SOUND            0x1000000   // Snd_Play( value )
 #define MAPREQ_KNOCK_BACK       0x2000000   // knocks the leader back
@@ -1225,17 +1225,17 @@ extern s16              partySize;          // party size, entries used in party
 // the settings
 extern gameSettings_t   gameSettings;
 extern s32              saverDelay;         // the screen saver's delay in frames, 3599..324000
-                                            // on page 3 (sys_main, fld_player; invented name, R7)
+                                            // on page 3 (sys_main, fld_party; invented name, R7)
 
 // the script and map block (owner open: .bss)
 extern fldMap_t    fldMap;
 extern u8               *scriptReturnStack[10]; // the script's call stack: where each call returns
                                             // to (Fld_ScrCall, Fld_ScrReturn)
 extern progRec_t        *progRecs;          // .sbss common, defined by the units that reach it
-                                            // through $gp (fld_layer, fld_player, fld_script)
+                                            // through $gp (fld_layer, fld_program, fld_script)
 extern s16              currentRect;        // the fldMap.rects rectangle the view is in; a
                                             // .sbss common, defined by the units that reach it
-                                            // through $gp (sys_main, fld_layer, fld_player,
+                                            // through $gp (sys_main, fld_layer, fld_program,
                                             // fld_script)
 
 extern s16              scriptWindows;      // the script keeps the windows open (Fld_ScrWindow,
@@ -1245,7 +1245,7 @@ extern s16              scriptWindows;      // the script keeps the windows open
 
 extern u8               startForce[2];      // what Game_InitForces (btl_unit) copies into each
                                             // gameState.forces entry; a .sbss common, defined by
-                                            // fld_player (Game_InitNewGame sets [0] through $gp and
+                                            // fld_party (Game_InitNewGame sets [0] through $gp and
                                             // [1] by symbol, as aspsx does in a common)
 
 // the party leader's last places, x and z (owner open: .bss; fld_player's Fld_Init fills them,
@@ -1272,7 +1272,7 @@ extern fldAnim_t        leaderShadow;
 // The lead block (mapIface_t). Owner open (AGENTS.md, decision J): a data-only object linked
 // before sys_main (reading A) or sys_main.c's first const datum (reading B); it is .rodata, so a C
 // definition would be const. Its data stays asm (the lead rodata subsegment) until that is decided.
-// Written by fld_program, fld_player and fld_script, read by fld_actorstate
+// Written by fld_program and fld_script, read by fld_actorstate
 extern mapIface_t       mapIface;
 
 // the mouse and the controllers (owner open: .bss)

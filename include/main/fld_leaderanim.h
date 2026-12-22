@@ -55,7 +55,7 @@ extern u8   vehicle2Flags[24];
 extern u16  leaderAnimRes[8];           // the animation resources
 
 // this unit's .sdata (invented names, R7). The sounds are set by the map programs
-// (Fld_DoMapRequests, fld_player)
+// (Fld_DoMapRequests, fld_program)
 extern s16  leaderIdleTime;             // frames the leader has stood idle, up to 0x708
                                         // (Fld_PickLeaderAnim)
 extern s16  footprintStepCount;         // frames walked on ground kind 1, the footprints';

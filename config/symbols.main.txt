@@ -1578,7 +1578,7 @@ jackHealPcts = 0x800CA634;
 jackBalancedMasks = 0x800CA654;
 rudyHealOrder = 0x800D28C0;
 jackHealOrder = 0x800D28C8;
-// fld_player (lane 120)
+// fld_party, fld_player (lane 120)
 dropTimer = 0x800D2D08;
 dashMaxSpeed = 0x800D2D16;
 turnFrame = 0x800D2FA0;
@@ -3312,7 +3312,8 @@ Btl_JackSurvival = 0x8009B90C; // type:func
 Btl_JackReserve = 0x8009B9F8; // type:func
 Btl_JackAutoTurn = 0x8009BA8C; // type:func
 Btl_JackAutoCmd = 0x8009BBFC; // type:func
-// Field: the map programs, the party, the player's steps and frame (fld_program, fld_player; lane 120)
+// Field: the map programs, the party, the player's steps and frame (fld_program, fld_party, fld_player;
+// lane 120)
 Fld_ResetMapProgram = 0x8002FAA8; // type:func
 Fld_CallMapProgram = 0x8002FB14; // type:func
 Fld_DoMapRequests = 0x8002FC1C; // type:func

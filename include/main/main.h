@@ -27,6 +27,7 @@
 #include "main/fld_layer.h"
 #include "main/gfx_vram.h"
 #include "main/fld_program.h"
+#include "main/fld_party.h"
 #include "main/fld_player.h"
 #include "main/fld_leaderanim.h"
 #include "main/fld_actor.h"

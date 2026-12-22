@@ -112,11 +112,13 @@ segments:
       - [0x12B34, c, fld_load]
       - [0x13CAC, c, fld_layer]
       - [0x1E30C, c, gfx_vram]
-      # fld_program: func_8002FAA8 alone, outside the file boot and opening hold as gfx_vram; it may be
-      # fld_player's first function (it reaches progRecs through $gp and writes the lead block, as
-      # func_8002FB14 and func_8002FD50 do)
+      # fld_program: from Fld_ResetMapProgram, outside the file boot and opening hold as gfx_vram, to
+      # Fld_RunMapProgram (the first and the last two reach progRecs through $gp and write the lead block).
+      # fld_party and fld_player were one file with fld_program's end until lane 135: Fld_Init is the first
+      # function to reach fld_player's .sdata through $gp (reports/units.md, section 11)
       - [0x1EE88, c, fld_program]
-      - [0x1EEF4, c, fld_player]
+      - [0x1F314, c, fld_party]
+      - [0x1FDF4, c, fld_player]
       # fld_leaderanim, fld_actor, fld_actorstate: one file until lane 135; no evidence for or against the two
       # cuts between them (reports/units.md, section 11)
       - [0x281D4, c, fld_leaderanim]

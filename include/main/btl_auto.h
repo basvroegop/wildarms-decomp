@@ -88,7 +88,7 @@ extern menuPanel_t   btlForceWinPanels[];
 
 // read only by this unit's C so far (owners open)
 extern s16  forcedEnemySkill;       // a skill every monster uses while it is set (< 0 for none),
-                                    // loaded with a new game (fld_player)
+                                    // loaded with a new game (fld_party)
 
 //
 // btl_auto.c (the function names are invented, R7)

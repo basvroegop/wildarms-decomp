@@ -33,7 +33,7 @@ extern u8   encounterDelay;     // frames without encounters after a map change 
 
 // .sbss common this unit reaches through $gp
 extern u8   encountersOn;       // encounters of the current rectangle's record (sys_main, each
-                                // frame); Fld_DoMapRequests can clear it (fld_player)
+                                // frame); Fld_DoMapRequests can clear it (fld_program)
 
 void Fld_ResetEncounter( void );
 s32  Fld_IsEncounterPending( void );

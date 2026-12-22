@@ -111,6 +111,9 @@ extern s16              mapChange;          // .sbss common: the state of Fld_St
 extern u8               mapChangeFlags;     // .sbss common: MAPCHGF_*
 extern u8               reloadMap;          // .sbss common; Fld_ReloadMap has work to do
                                             // (Fld_RequestReload; a battle clears it)
+extern s32              saverIdle;          // .sbss common: frames without input, counted up to
+                                            // saverDelay (fld_party's Sys_ResetSaver clears it
+                                            // absolutely; invented name, R7)
 extern jmp_buf          mainJmpBuf;         // main's setjmp, longjmp'd to by Game_Restart
 
 // the timing
