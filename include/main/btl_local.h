@@ -1,11 +1,11 @@
 // btl_local.h -- the battle subsystem: context, groups, units, commands and the shared battle
 // objects
 //
-// Owner: the battle units together (btl_turn, btl_state, btl_draw, btl_camera, btl_unit, btl_party,
-// btl_monster, btl_spellcmd, btl_enemycmd, btl_menu, btl_partywin, btl_auto, btl_auto_jack,
-// btl_auto_cecilia, btl_uppereffect). The battle context btlCtx and the other objects here are
-// commons whose defining unit is open, so the shared-headers lane keeps this header; each battle
-// unit's own prototypes and data are in its unit header.
+// Owner: the battle units together (btl_turn, btl_state, btl_anim, btl_draw, btl_camera, btl_unit,
+// btl_party, btl_monster, btl_spellcmd, btl_enemycmd, btl_menu, btl_partywin, btl_auto,
+// btl_auto_jack, btl_auto_cecilia, btl_uppereffect). The battle context btlCtx and the other
+// objects here are commons whose defining unit is open, so the shared-headers lane keeps this
+// header; each battle unit's own prototypes and data are in its unit header.
 
 #ifndef MAIN_BTL_LOCAL_H
 #define MAIN_BTL_LOCAL_H
@@ -67,7 +67,7 @@ typedef struct btlCtx_t btlCtx_t;
 #define GROUP_PARTY             4
 
 // The battle's states (btlCtx_t.state, Btl_SetState; invented names, R7): the entries of
-// btlStateHandlers (btl_draw's .data), run once a frame by Btl_RunState. Handler 0 is btl_turn's
+// btlStateHandlers (btl_anim's .data), run once a frame by Btl_RunState. Handler 0 is btl_turn's
 // last function, 1..20 are btl_state's
 enum {
     BTL_STATE_START,            // the camera sweeps in; btlEncounter is picked
@@ -876,7 +876,7 @@ typedef union {
 
 // A unit's model (0xA94 bytes; type and member names invented, R7): the records btlObjs points at,
 // one per unit objId; the third argument of the enemySkillCmds handlers (used by btl_state,
-// btl_monster, btl_enemycmd, btl_menu). It starts with the unit's view: Btl_RunState (btl_draw)
+// btl_monster, btl_enemycmd, btl_menu). It starts with the unit's view: Btl_RunState (btl_anim)
 // hands the record to the view functions as a view, Btl_SetObjLight (btl_spellcmd) reads the
 // translation at +0xC and the word after the view, and btl_state counts the view's heading and
 // grows its scale
@@ -1070,7 +1070,7 @@ typedef struct {
 } btlModel_t;
 
 // The 0x3C-byte animation at +0x50 of a btlAnimObjs record (invented names, R7): Btl_StepQuadAnim
-// and Btl_DrawQuadAnim (btl_draw) take its address, and Btl_StepQuadAnim reaches +0x3B through it.
+// and Btl_DrawQuadAnim (btl_anim) take its address, and Btl_StepQuadAnim reaches +0x3B through it.
 // Its file has the four sections of an actor's animation (game_state.h, as fld_anim's Fld_InitAnim
 // opens them)
 typedef struct {
@@ -1123,8 +1123,9 @@ typedef struct {
 
 // the shared battle objects (owners open; invented names, R7)
 extern btlCtx_t         *btlCtx;            // the battle context (also read by game_item,
-                                            // game_spell, btl_main, btl_turn, btl_draw,
-                                            // btl_unit, btl_menu, btl_auto, btl_uppereffect)
+                                            // game_spell, btl_main, btl_turn, btl_anim,
+                                            // btl_draw, btl_unit, btl_menu, btl_auto,
+                                            // btl_uppereffect)
 extern btlObj_t         *btlObjs;           // the units' models, one record per objId
 extern btlLineSet_t     *btlLineSets;       // 16 line sets (btl_draw, btl_main, btl_camera,
                                             // btl_monster)

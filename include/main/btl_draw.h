@@ -6,25 +6,13 @@
 #include "common.h"
 #include "main/btl_local.h"
 
-// this unit's .data (still asm): the battle state handlers, by ctx->state (btl_state's, and
-// btl_turn's Btl_StateStart first)
-extern s32 (*btlStateHandlers[BTL_STATE_COUNT])( btlCtx_t *ctx );  // by BTL_STATE_*
+// this unit's .data (still asm): per background of fieldDefs, whether models draw into the
+// first OT (Btl_DrawFieldMesh)
+extern u8 fieldInBack[67];
 
 //
 // btl_draw.c
 //
-// the battle states
-s32  Btl_RunState( s32 state, btlCtx_t *ctx );
-// the models' animation scripts
-void Btl_AnimateObj( s32 id, btlCtx_t *ctx );
-void Btl_PosePartAt( btlObj_t *obj, s32 idx, s32 flags, btlObjAnim_t *anim );
-void Btl_PosePart( btlObj_t *obj, s32 idx, s32 flags, s16 *data );
-void func_80076104( btlObj_t *obj, s32 idx, s32 flags );          // empty: command 9
-void Btl_ComposePart( btlObj_t *obj, s32 idx );
-// the animated sprites: a btlAnimObjs record's model (its anim), its quads, in two passes
-// (Btl_DrawAnimObjs)
-void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags );
-void Btl_DrawQuadAnim( quadList_t *dst, btlQuadAnim_t *mdl, u_long *ot, s32 buf, s32 layer );
 // the meshes: model, shadow and field
 void Btl_DrawMesh( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
                     MATRIX *base, s32 flags );
@@ -51,16 +39,5 @@ void Btl_SetModelFlags( s32 idx, s32 id, s32 flags );
 void Btl_DrawLineSets( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void Btl_FreeLineSets( void );
 btlLineSet_t *Btl_NewLineSet( s32 idx, s16 count, u8 flags, s16 arg3 );
-
-// this unit's .data (still asm): the argument sizes of the model script's commands 1 and 10, in
-// halfwords, by bits 5-7 of their second byte (Btl_AnimateObj)
-extern u32 poseCmdSizes[8];
-extern u32 poseAtCmdSizes[8];
-// this unit's .data (still asm): per background of fieldDefs, whether models draw into the
-// first OT (Btl_DrawFieldMesh)
-extern u8 fieldInBack[67];
-
-// read only by this unit's C so far (owners open: .sbss commons)
-extern s32 btlLinesUsed;            // btlLines records the parts use
 
 #endif /* MAIN_BTL_DRAW_H */

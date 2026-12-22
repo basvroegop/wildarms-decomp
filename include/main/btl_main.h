@@ -146,6 +146,8 @@ extern s32      debugEncounter;     // .sbss common: the encounter picked with t
                                     // debug mode (btl_turn)
 extern DR_MODE  *btlDrModes[2];     // the DR_MODEs per buffer (Btl_Draw starts btlNextDrMode at
                                     // one)
+extern s32      btlLinesUsed;       // .sbss common: btlLines records the line sets use (btl_draw,
+                                    // btl_camera)
 extern s16      btlEncounter;       // .sbss common: the encounter, -1 none (btl_turn, btl_camera)
 extern s16      summonPlace;        // .sbss common btl_main reaches through $gp: indexes
                                     // btl_camera's summonEyes (btl_party sets it)
@@ -155,7 +157,7 @@ extern s16      D_800D2EE0;         // .sbss common: cleared by Btl_Start
 extern u8       D_800D2CAA;         // .sbss common: cleared by Btl_Start
 extern s32      D_800D2CF4;         // .sbss commons Btl_Enter clears when a battle is set
 extern s32      D_800D2CF8;         // up (D_800D2D40 to 0x40); D_800D2D5C
-extern s32      D_800D2D2C;         // is also read by btl_draw (4: quad animations step in
+extern s32      D_800D2D2C;         // is also read by btl_anim (4: quad animations step in
                                     // BTLMODE_CAMERA)
 extern s32      D_800D2D40;
 extern s32      D_800D2D54;

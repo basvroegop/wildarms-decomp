@@ -165,7 +165,7 @@ btlUnit_t *Btl_PickLowestHp( btlCtx_t *ctx, s16 group, s16 *slot );
 s32  Btl_CalcStrongestHit( btlCtx_t *ctx, btlUnit_t *unit );
 s16  Btl_GetStateValue( btlUnit_t *unit, s16 bit );
 s32  Btl_IsAllAuto( btlCtx_t *ctx );
-s32  Btl_StateStart( btlCtx_t *ctx ); // battle state handler 0 (btl_draw's btlStateHandlers)
+s32  Btl_StateStart( btlCtx_t *ctx ); // battle state handler 0 (btl_anim's btlStateHandlers)
 // Btl_ResetLightColor: ctx->light's color = colorHome, back = backHome
 void Btl_ResetLightColor( btlCtx_t *ctx );
 void Btl_ShowMastered( btlCtx_t *ctx, btlUnit_t *unit );

@@ -41,7 +41,7 @@ what it is, and then remove its row here.
 | Cleared only | main `D_800D2CAA`, `D_800D2EE0` (the start of a battle), `D_800D2CF4`, `D_800D2CF8`, `D_800D2D2C`, `D_800D2D54`, `D_800D2D7C` (entering one), `D_800D2CC4` (the Trickster); boot `D_80034860`; ut0 `D_801BF3FC`, `D_801BF400`, `D_801BF404` |
 | Set once to a value, never read | main `D_800D2D40` (0x40) |
 | Counts, and only it reads itself | main `D_800D2AB8` (up, each frame of a beaten monster); opening `D_801769BC` (down from 255 on the title) |
-| Cleared, and tested for a value that nothing sets | main `D_800D2D5C` (4, in btl_draw) |
+| Cleared, and tested for a value that nothing sets | main `D_800D2D5C` (4, in btl_anim) |
 | Of a function without a caller | main `D_800C9468` (the four states of `func_8007F42C`) |
 | A string whose data is still assembly, or whose user is: it becomes a literal again | main `D_800D2854` ("%8s"), `D_800D2858` ("%4d"), `D_800D2718` ("", `Menu_OptionPageUpdate`) |
 

@@ -60,6 +60,7 @@
 #include "main/btl_main.h"
 #include "main/btl_turn.h"
 #include "main/btl_state.h"
+#include "main/btl_anim.h"
 #include "main/btl_draw.h"
 #include "main/btl_camera.h"
 #include "main/btl_unit.h"

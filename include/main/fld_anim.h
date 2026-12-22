@@ -19,8 +19,8 @@ typedef struct {
 } quadPair_t;
 
 /* The two 0x5404-byte quad lists at quadLists (invented names, R7): the quads of the frame's
-   animations (Fld_RunAnim, Fld_QueueItemIcon; btl_draw's battle models use list 0, btl_main list
-   1), linked into main()'s OTs by Fld_AddQuadLists */
+   animations (Fld_RunAnim, Fld_QueueItemIcon; the battle's animated sprites, btl_anim and btl_draw,
+   use list 0, btl_main list 1), linked into main()'s OTs by Fld_AddQuadLists */
 typedef struct {
     u16         count;              // quads used (Fld_AddQuadLists reads it unsigned)
     s16         used;               // Fld_InitQuadLists sets 1

@@ -1312,7 +1312,7 @@ pendingStartFlags = 0x801176D8;
 pendingStartActors = 0x8011FB18;
 scriptReturnStack = 0x8012D060;
 
-// The battle (btl_local.h, btl_camera.h, btl_draw.h, btl_menu.h; game_state.h for the party list)
+// The battle (btl_local.h, btl_camera.h, btl_anim.h, btl_draw.h, btl_menu.h; game_state.h for the party list)
 btlCtx = 0x800D2DB8;
 btlObjs = 0x800D2C3C;
 btlLineSets = 0x800D2C44;
@@ -1597,7 +1597,7 @@ stripSpeeds = 0x80104CC0;
 stripOffsets = 0x80106460;
 // @@GLOBALS112
 
-// btl_main, btl_draw, btl_camera (lane 121): the debug meter, the battle's reads and images, the numbers,
+// btl_main, btl_anim, btl_draw, btl_camera (lane 121): the debug meter, the battle's reads and images, the numbers,
 // the message and status boxes, the model script, the camera shots
 imageAreas = 0x800DCA28;
 fieldClutAnim = 0x800D2A28;
@@ -2346,7 +2346,7 @@ Btl_CircleMoveXZ = 0x800A1918; // type:func
 Btl_CircleMoveXY = 0x800A19B0; // type:func
 Btl_GetUnitMove = 0x80071A8C; // type:func
 
-// Battle frame, set-up, camera, light and draw path (btl_main, btl_draw, btl_camera)
+// Battle frame, set-up, camera, light and draw path (btl_main, btl_anim, btl_draw, btl_camera)
 Btl_ResetScreen = 0x800678BC; // type:func
 Btl_InitCtx = 0x800678EC; // type:func
 Btl_InitField = 0x80067B5C; // type:func
@@ -3384,7 +3384,7 @@ Fld_StepCurse = 0x80035150; // type:func
 Fld_StartStrips = 0x800351B0; // type:func
 Fld_StepStrips = 0x80035238; // type:func
 Fld_PlayerFrame = 0x80038778; // type:func
-// btl_main, btl_draw, btl_camera (lane 121): the debug meter and keys, the GTE block drawers (ORIGINAL-ASM),
+// btl_main, btl_anim, btl_draw, btl_camera (lane 121): the debug meter and keys, the GTE block drawers (ORIGINAL-ASM),
 // the battle's files, set-up and frame, the message and status boxes, the numbers; the model
 // script's part poses; the camera shots (Btl_PickCamShot's kinds), their follow-ups and starters
 Sys_InitMeter = 0x80066330; // type:func
