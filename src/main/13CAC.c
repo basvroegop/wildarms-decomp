@@ -11,12 +11,12 @@
 #include <inline_c.h>
 
 // BUG: this unit was compiled against a larger D_8010DFB8 that holds D_8010E148 at +0x190
-// (decision R): func_80024C40 forms the word's address once in a register for the test and the
+// (decision R): Fld_Resume forms the word's address once in a register for the test and the
 // store, which GCC 2.7 does only for a member of an object that is not small data
 extern unk8010DFB8Ext_t D_8010DFB8;     // RULE-EXCEPTION: R2, decision R
 
 // .sdata
-// a named array, not a literal: func_80025130's directory name "UT0" is the
+// a named array, not a literal: Menu_EnterOverlayScreen's directory name "UT0" is the
 // first .sdata object; as a literal of the function it would follow the definitions below
 char    D_800D25AC[] = "UT0";
 void    **D_800D25B0 = (void **)0x80164000;
@@ -34,7 +34,7 @@ u8      *D_800D25DC = (u8 *)0x801A8000;
 s32     D_800D25E0[2] = { 0, 0 };
 
 // .sbss
-static u8  D_800D29C8[2];   // per record, a D_800D3070 line is pending (func_8002C0F8, func_8002D518)
+static u8  D_800D29C8[2];   // per record, a D_800D3070 line is pending (Fld_RunAnim, Fld_AddQuadLists)
 static s32 D_800D29CC[2];   // its depth
 
 // .sbss commons: defined here, so this unit reaches them through $gp
@@ -57,21 +57,21 @@ RECT D_800D2CA0;
 
 /*
 ================
-func_800248CC
+Fld_ReloadMap
 
 With D_800D2C68 set: unpacks resource -7 (Sys_LzExpand), sets up the layers again
 (Fld_LoadLayers) and, when there is one, the currentArea entry (Fld_SaveAreaTiles,
 Fld_CopyAreaTiles); then Fld_StartMapScript( 0 )
 ================
 */
-void func_800248CC( void )
+void Fld_ReloadMap( void )
 {
     void    *src;
     s32     n;
 
     if ( D_800D2C68 ) {
-        src = func_80025440( -7 );
-        Sys_LzExpand( src, func_80025208( -7 ), 0 );
+        src = Sys_GetDevBuffer( -7 );
+        Sys_LzExpand( src, Sys_GetResource( -7 ), 0 );
         Fld_LoadLayers();
         n = Fld_GetArea();
         if ( n >= 0 ) {
@@ -84,13 +84,13 @@ void func_800248CC( void )
 
 /*
 ================
-func_80024950
+Sys_LoadUtBin
 
 On flag 0x20000000: loads resource -3 again, from the CD (UT0.BIN, UT1.BIN or UT2.BIN, 0x7000
 bytes for which 0, else 0x2000) or by copying it from resource -3, -13 or -14
 ================
 */
-void func_80024950( s32 flag, s32 which )
+void Sys_LoadUtBin( s32 flag, s32 which )
 {
     if ( flag == 0x20000000 ) {
         if ( sysFlags & SYSF_FILES ) {
@@ -98,20 +98,20 @@ void func_80024950( s32 flag, s32 which )
                 do {
                     Cd_Seek( &sysFileIds[which + SYS_UT0] );
                 } while ( Cd_Wait( 0 ) < 0 );
-                Cd_Read( &sysFileIds[which + SYS_UT0], func_80025208( -3 ),
+                Cd_Read( &sysFileIds[which + SYS_UT0], Sys_GetResource( -3 ),
                                which ? 0x2000 : 0x7000 );
             } while ( Cd_Wait( 1 ) < 0 );
             return;
         }
         switch ( which ) {
         case 0:
-            memcpy( func_80025208( -3 ), func_80025440( -3 ), 0x7000 );
+            memcpy( Sys_GetResource( -3 ), Sys_GetDevBuffer( -3 ), 0x7000 );
             break;
         case 1:
-            memcpy( func_80025208( -3 ), func_80025440( -13 ), 0x2000 );
+            memcpy( Sys_GetResource( -3 ), Sys_GetDevBuffer( -13 ), 0x2000 );
             break;
         case 2:
-            memcpy( func_80025208( -3 ), func_80025440( -14 ), 0x2000 );
+            memcpy( Sys_GetResource( -3 ), Sys_GetDevBuffer( -14 ), 0x2000 );
             break;
         }
     }
@@ -119,16 +119,16 @@ void func_80024950( s32 flag, s32 which )
 
 /*
 ================
-func_80024C40
+Fld_Resume
 
 On flag 0x40000000: sets up the field again after a menu or a battle. The mouse goes back to its
 place and the VSync mode to 0; with D_800D2C50 bit 0x8000 only the layers come back. Otherwise
 the map is read again (func_8002425C/func_800242AC after a battle, func_80024560/func_800245BC
 else, each until both reads succeed), the field is restarted and every party member with no
-unk_4 left gets 1. On flag 0x20000000: only func_800248CC
+unk_4 left gets 1. On flag 0x20000000: only Fld_ReloadMap
 ================
 */
-void func_80024C40( s32 flag )
+void Fld_Resume( s32 flag )
 {
     // a RECT as in func_80023FA8 and func_800241F0, which this function calls to restore the field
     RECT    rect;   // R36: declared, unused; EU (cdk) keeps the same 8 bytes (make eucheck: source)
@@ -185,7 +185,7 @@ void func_80024C40( s32 flag )
         }
         func_80023FA8();
         func_800248B8();
-        func_800248CC();
+        Fld_ReloadMap();
         Snd_PlayMusic( 0x20000 );
         Snd_ClearReverb();
         func_80024024();
@@ -201,30 +201,30 @@ void func_80024C40( s32 flag )
                 gameState.chars[gameState.party.ids[i]].hp = 1;
             }
         }
-        func_80043024( &gameState, 0, 1 );
+        Fld_ReadTileAhead( &gameState, 0, 1 );
         Fld_ResetSteps();
         Fld_ShuffleDirPads();
         scriptResult = 1;
         break;
     case 0x20000000:
-        func_800248CC();
+        Fld_ReloadMap();
         break;
     }
 }
 
 /*
 ================
-func_80024F10
+Sys_SeekStream
 ================
 */
-void func_80024F10( void )
+void Sys_SeekStream( void )
 {
     if ( sysFlags & SYSF_FILES ) {
         Cd_Seek( streamFileIds );
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024F48);
+INCLUDE_ASM("asm/main/nonmatchings/13CAC", Sys_ExecOpening);
 #ifdef NON_MATCHING
 // NON_MATCHING: everything but the frame. Retail has 0xA8 bytes of locals (0xC0 frame), this
 // source 0x40 (the EXEC): 97..104 bytes of stack that nothing reads or writes, like the other
@@ -234,14 +234,14 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", func_80024F48);
 // does not.
 /*
 ================
-func_80024F48
+Sys_ExecOpening
 
 Shuts the game down and runs another executable from the file exeFileIds for good: its header
 (0x800 bytes) to 0x801F8000, then the body to 0x80140000, OPENING.EXE's address; each read is
 retried until it succeeds. Never returns
 ================
 */
-void func_80024F48( void )
+void Sys_ExecOpening( void )
 {
     struct EXEC exec;
 
@@ -279,13 +279,13 @@ void func_80024F48( void )
 
 /*
 ================
-func_80025130
+Menu_EnterOverlayScreen
 
 Loads 0x10800 bytes to D_8001E508 (UT0.OVR from the CD, or the PCsim file
 D_800C7614[0] in directory "UT0"), then runs Menu_EnterScreen on them
 ================
 */
-void func_80025130( s32 arg0, s32 arg1, s32 arg2 )
+void Menu_EnterOverlayScreen( s32 arg0, s32 arg1, s32 arg2 )
 {
     if ( sysFlags & SYSF_FILES ) {
         do {
@@ -302,7 +302,7 @@ void func_80025130( s32 arg0, s32 arg1, s32 arg2 )
 
 /*
 ================
-func_80025208
+Sys_GetResource
 
 Returns the buffer of resource id: the fixed buffers for -16..-1, and the entries of the
 loaded tables for 0..899 (100..199 from D_800D25D8, 200..299 and 500..599 from D_800D25CC,
@@ -310,7 +310,7 @@ loaded tables for 0..899 (100..199 from D_800D25D8, 200..299 and 500..599 from D
 from D_800D25B8); NULL for anything else
 ================
 */
-void *func_80025208( s32 id )
+void *Sys_GetResource( s32 id )
 {
     s32 n;
 
@@ -393,13 +393,13 @@ void *func_80025208( s32 id )
 
 /*
 ================
-func_80025440
+Sys_GetDevBuffer
 
 The fixed buffer of id -15..-1 (most of them above the 2 MB of a retail console); -7 is
-resource 201 of func_80025208
+resource 201 of Sys_GetResource
 ================
 */
-void *func_80025440( s32 id )
+void *Sys_GetDevBuffer( s32 id )
 {
     void *buf;
 
@@ -433,7 +433,7 @@ void *func_80025440( s32 id )
         buf = (void *)0x80580000;
         break;
     case -7:
-        buf = func_80025208( 201 );
+        buf = Sys_GetResource( 201 );
         break;
     case -8:
         buf = (void *)0x80680000;
@@ -450,13 +450,13 @@ void *func_80025440( s32 id )
 
 /*
 ================
-func_80025504
+Sys_InitPads
 
 Starts the controllers, through libetc or the BIOS by D_800D2C4F; the BIOS fills the two
 buffers of D_8012D228, which the mouse is read from too
 ================
 */
-void func_80025504( void )
+void Sys_InitPads( void )
 {
     if ( D_800D2C4F ) {
         PadInit( 0 );
@@ -470,12 +470,12 @@ void func_80025504( void )
 
 /*
 ================
-func_80025584
+Sys_StopPads
 
 Stops the controllers, through libetc or the BIOS by D_800D2C4F
 ================
 */
-void func_80025584( void )
+void Sys_StopPads( void )
 {
     if ( D_800D2C4F ) {
         PadStop();
@@ -486,14 +486,14 @@ void func_80025584( void )
 
 /*
 ================
-func_800255C0
+Sys_InitMouse
 
 Sets the mouse up (unless libetc reads the controllers): sensitivity 2, at 0x138, 0x18 in the
 settings' screen; then clears the buttons, takes the held ones, hides the cursor and sets the
 cursor's draw modes up
 ================
 */
-void func_800255C0( void )
+void Sys_InitMouse( void )
 {
     s32 i;
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); one RECT, the type of the texture
@@ -521,26 +521,26 @@ void func_800255C0( void )
 
 /*
 ================
-func_800256DC
+Sys_ReleasedButtons
 
 The bits of b that are clear in a
 ================
 */
-s32 func_800256DC( s32 a, s32 b )
+s32 Sys_ReleasedButtons( s32 a, s32 b )
 {
     return ~a & b;
 }
 
 /*
 ================
-func_800256E8
+Sys_PressedButtons
 
 The buttons pressed in cur and not in prev; while D_800D2C50 bit 27 is set, the D_800C76F4
 entries held in both repeat: after 12 frames, then every frame (by the frame step). Entry 0 and
 1 do not repeat while one of entries 4-11 shares their mask 1 or 2
 ================
 */
-s32 func_800256E8( s32 cur, s32 prev )
+s32 Sys_PressedButtons( s32 cur, s32 prev )
 {
     s32 pressed;
     s32 delay;
@@ -605,18 +605,18 @@ s32 func_800258EC( u32 pressed )
 
 /*
 ================
-func_800258F4
+Sys_ReadPads
 
 Reads the controllers once a frame: the battle overlay's reader (Card_PollEvents) in battle modes
 1 and 9, else PadRead, or the two ports' buffers (a pad, or a mouse whose buttons count as the
-D_800C7654 actions 18, 19); then the pressed and held buttons (func_800256E8, func_800256DC),
+D_800C7654 actions 18, 19); then the pressed and held buttons (Sys_PressedButtons, Sys_ReleasedButtons),
 and the game's action bits D_800D2EF0 by the masks of D_800C7654. Holding the reset buttons
 sets D_800D2EF0 to -1
 ================
 */
 // R36: no return; falls off the end as retail does, with D_800D2EF0 in $v0 from the last store
 // (implicit int): main tests the value for -1, the reset
-s32 func_800258F4( void )
+s32 Sys_ReadPads( void )
 {
     s32 done;
     s32 i;
@@ -654,8 +654,8 @@ s32 func_800258F4( void )
             }
         }
     }
-    D_800D2FF4 = func_800256E8( padHeld, padHeldLast );
-    D_800D2FEC = func_800256DC( padHeld, padHeldLast );
+    D_800D2FF4 = Sys_PressedButtons( padHeld, padHeldLast );
+    D_800D2FEC = Sys_ReleasedButtons( padHeld, padHeldLast );
     padHeldLast = padHeld;
     D_800D2F64 = func_800258EC( D_800D2FF4 );
     if ( D_800D2F64 != 0 ) {
@@ -782,10 +782,10 @@ s32 func_800258F4( void )
 
 /*
 ================
-func_80026520
+Sys_GetPadActions
 ================
 */
-s32 func_80026520( void )
+s32 Sys_GetPadActions( void )
 {
     return D_800D2EF0;
 }
@@ -802,13 +802,13 @@ s32 func_8002652C( void )
 
 /*
 ================
-func_80026538
+Gfx_AddMouseCursor
 
 Adds the mouse cursor of frame buffer i to ot, while a mouse is read (D_8012D228.unk_1A bits
 0-1) and the cursor is not hidden (bit 7), outside D_800D2C50 bit 1 unless bit 29 or 30 is set
 ================
 */
-void func_80026538( u_long *ot, s32 i )
+void Gfx_AddMouseCursor( u_long *ot, s32 i )
 {
     unk8010E7C0_t   *cur;
 
@@ -975,12 +975,12 @@ void Fld_ShowLayers( s32 flags )
 
 /*
 ================
-func_800268DC
+Fld_SetBgColour
 
 Sets the colour func_80022948 is given and keeps it; r < 0 sets the kept colour again
 ================
 */
-void func_800268DC( s32 r, s32 g, s32 b )
+void Fld_SetBgColour( s32 r, s32 g, s32 b )
 {
     if ( r < 0 ) {
         func_80022948( D_800D2F70, D_800D2F50, D_800D2F40 );
@@ -991,10 +991,10 @@ void func_800268DC( s32 r, s32 g, s32 b )
 
 /*
 ================
-func_80026938
+Fld_ResetWindows
 ================
 */
-void func_80026938( void )
+void Fld_ResetWindows( void )
 {
     unk8012D288_t   *rec;
     s32             i;
@@ -1151,7 +1151,7 @@ Fld_SetupLayer
 
 Sets up layer record rec from rectangle i of fldMap.rects: the layer's nibble of unk_8
 (none: only the 0x30000 flags stay), the offset of the second part for layer 1, the colour
-(func_800268DC) and the colour fade of rectangle currentRect
+(Fld_SetBgColour) and the colour fade of rectangle currentRect
 ================
 */
 void Fld_SetupLayer( fldLayer_t *rec, s32 layer, s32 i )
@@ -1181,7 +1181,7 @@ void Fld_SetupLayer( fldLayer_t *rec, s32 layer, s32 i )
         rec->srcY = 0;
     }
     c = Fld_GetRect( i )->unk_14;
-    func_800268DC( ( c >> 7 ) & 0xF8, ( c >> 2 ) & 0xF8, ( c & 0x1F ) << 3 );
+    Fld_SetBgColour( ( c >> 7 ) & 0xF8, ( c >> 2 ) & 0xF8, ( c & 0x1F ) << 3 );
     D_8011FB28.unk_0 = 0;
     D_8011FB28.unk_2 = 0;
     D_8011FB28.unk_4 = 0;
@@ -1340,9 +1340,9 @@ void Fld_LoadLayers( void )
     void            *res203;
     s32             i;
 
-    res7 = func_80025208( -7 );
-    res202 = func_80025208( 202 );
-    res203 = func_80025208( 203 );
+    res7 = Sys_GetResource( -7 );
+    res202 = Sys_GetResource( 202 );
+    res203 = Sys_GetResource( 203 );
     fldLayerCount = worldMode ? 1 : 2;
     rec = fldLayers;
     for ( i = 0; i < fldLayerCount; i++, rec++ ) {
@@ -2700,12 +2700,12 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", Fld_StepViewMotion);
 
 /*
 ================
-func_8002B510
+Fld_InitQuadLists
 
 Sets up the primitives of the two D_800E1140 records and the four lines at D_800D3070
 ================
 */
-void func_8002B510( void )
+void Fld_InitQuadLists( void )
 {
     unk800E1140Entry_t  *entry;
     LINE_F2             *line;
@@ -2737,10 +2737,10 @@ void func_8002B510( void )
 
 /*
 ================
-func_8002B670
+Fld_ResetLayerCounts
 ================
 */
-void func_8002B670( void )
+void Fld_ResetLayerCounts( void )
 {
     s32 i;
 
@@ -2751,10 +2751,10 @@ void func_8002B670( void )
 
 /*
 ================
-func_8002B6A4
+Fld_ResetAnim
 ================
 */
-void func_8002B6A4( fldAnim_t *rec )
+void Fld_ResetAnim( fldAnim_t *rec )
 {
     rec->frame = -1;
     rec->hold = 0;
@@ -2772,8 +2772,8 @@ void Fld_InitAnim( fldAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 ar
 {
     unkRes4_t *res;
 
-    res = func_80025208( id );
-    func_8002B6A4( rec );
+    res = Sys_GetResource( id );
+    Fld_ResetAnim( rec );
     rec->resId = id;
     rec->entry = arg2;
     rec->flags = ( flags & ~1 ) | arg3 | 0x2000;
@@ -2788,10 +2788,10 @@ void Fld_InitAnim( fldAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 ar
 
 /*
 ================
-func_8002B7AC
+Fld_ClearQuadLists
 ================
 */
-void func_8002B7AC( void )
+void Fld_ClearQuadLists( void )
 {
     s32 i;
 
@@ -2804,7 +2804,7 @@ void func_8002B7AC( void )
 
 /*
 ================
-func_8002B7E8
+Fld_PlaceQuad
 
 Places a POLY_FT4 whose corners are xy[0..3] around (x, y): through the GTE at depth z when z or
 project is set (each corner becomes the translation, the point itself is fixed), else in screen
@@ -2812,7 +2812,7 @@ space around the screen centre and the shake. Returns the OT position: 0x1C0 min
 two edge heights
 ================
 */
-s32 func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
+s32 Fld_PlaceQuad( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
                    view_t *view )
 {
     SVECTOR v;
@@ -2893,12 +2893,12 @@ s32 func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pr
 
 /*
 ================
-func_8002BBAC
+Fld_PlaceLine
 
-func_8002B7E8 for a LINE_F2 from xy[0] to xy[2]
+Fld_PlaceQuad for a LINE_F2 from xy[0] to xy[2]
 ================
 */
-s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
+s32 Fld_PlaceLine( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
                    view_t *view )
 {
     SVECTOR v;
@@ -2944,7 +2944,7 @@ s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pro
         }
         return 0x1C0 - h;
     }
-    // the screen centre as a short, as in func_8002B7E8
+    // the screen centre as a short, as in Fld_PlaceQuad
     v.vx = shakeOffsets[viewMotion.shakeX.half.step]
            + ( x + (s16)( gameSettings.screenX + SCREEN_CENTRE_X ) );
     v.vy = shakeOffsets[viewMotion.shakeY.half.step]
@@ -2963,14 +2963,14 @@ s32 func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pro
 
 /*
 ================
-func_8002BE88
+Fld_QueueItemIcon
 
 Queues the 12 by 12 icon of anim's entry unk_14 (a itemNames entry) as the next quad of
-D_800E1140[n / 2], placed by func_8002B7E8 at the anim's offsets; its depth goes 0x200 further
+D_800E1140[n / 2], placed by Fld_PlaceQuad at the anim's offsets; its depth goes 0x200 further
 for odd n
 ================
 */
-void func_8002BE88( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view )
+void Fld_QueueItemIcon( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view )
 {
     unk800E1140_t *list;
     POLY_FT4 *p;
@@ -3000,7 +3000,7 @@ void func_8002BE88( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view )
         v = anim->entry / 20 * 12;
         p->v0 = p->v1 = v;
         p->v2 = p->v3 = v + 12;
-        *z = func_8002B7E8( p, D_800C7714, x, y, 0, dy, project, view );
+        *z = Fld_PlaceQuad( p, D_800C7714, x, y, 0, dy, project, view );
         if ( odd ) {
             *z += 0x200;
         }
@@ -3010,7 +3010,7 @@ void func_8002BE88( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view )
 
 /*
 ================
-func_8002C0F8
+Fld_RunAnim
 
 Steps anim (the frame unk_1A of entry unk_14 while the hold unk_18 runs out; unk_1C loops) and
 queues its cell's quads in D_800E1140[unk_1D / 2] (odd unk_1D: 0x200 deeper). Up to three passes:
@@ -3020,7 +3020,7 @@ moving view goes through the GTE; flag 4 cuts the cell into 1-pixel strips (rows
 D_800D2CA0 instead. Returns 1 when unk_1C runs out (with unk_18 0x8000)
 ================
 */
-s32 func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view )
+s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
 {
     s32                 amp;
     s32                 count;
@@ -3081,7 +3081,7 @@ s32 func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view )
     n = anim->depth;
     orig = n;
     if ( anim->resId == 900 ) {
-        func_8002BE88( anim, n, y, project, cur );
+        Fld_QueueItemIcon( anim, n, y, project, cur );
         return 0;
     }
     e = &anim->entries[anim->entry];
@@ -3305,7 +3305,7 @@ s32 func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                         xy[3].vy = ( ( c3->vy + amp ) * sy ) >> 12;
                         break;
                     }
-                    *depth = func_8002B7E8( poly, xy, x, yy, z, y, project, cur );
+                    *depth = Fld_PlaceQuad( poly, xy, x, yy, z, y, project, cur );
                     if ( n ) {
                         *depth += 0x200;
                     }
@@ -3318,7 +3318,7 @@ s32 func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                     xy[2].vx = ( D_800D2CA0.w * sx ) >> 12;
                     xy[0].vy = ( D_800D2CA0.y * sy ) >> 12;
                     xy[2].vy = ( D_800D2CA0.h * sy ) >> 12;
-                    D_800D29CC[half] = func_8002BBAC( &D_800D3070[half][D_80104F00.unk_8], xy, x,
+                    D_800D29CC[half] = Fld_PlaceLine( &D_800D3070[half][D_80104F00.unk_8], xy, x,
                                                       yy, z, y, project, cur );
                     if ( n ) {
                         D_800D29CC[half] += 0x200;
@@ -3334,7 +3334,7 @@ s32 func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                     xy[1].vy = ( c1->vy * sy ) >> 12;
                     xy[2].vy = ( c2->vy * sy ) >> 12;
                     xy[3].vy = ( c3->vy * sy ) >> 12;
-                    *depth = func_8002B7E8( poly, xy, x, yy, z, y, project, cur );
+                    *depth = Fld_PlaceQuad( poly, xy, x, yy, z, y, project, cur );
                     if ( f2 || f100 ) {
                         *depth = n ? 0x3F7 : 0x1F7;
                     } else if ( n ) {
@@ -3383,7 +3383,7 @@ s32 func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view )
 
 /*
 ================
-func_8002D518
+Fld_AddQuadLists
 
 Links the frame's quads of both D_800E1140 records into main()'s OTs (ot[2 * i], ot[2 * i + 1]
 by the depth's 0x200 bit; -2 to ot[4][3], -4 and -3 to ot[4][8..9]); depths with 0x800 or 0x1000
@@ -3391,7 +3391,7 @@ clip to D_8012D288 window 1 or 2 through a DR_AREA, and the record's draw area c
 pending D_800D3070 line goes in at D_800D29CC's depth
 ================
 */
-void func_8002D518( u_long **ot, s32 buf )
+void Fld_AddQuadLists( u_long **ot, s32 buf )
 {
     s32                 i;
     unk800E1140Entry_t  *entry;
@@ -3426,7 +3426,7 @@ void func_8002D518( u_long **ot, s32 buf )
             rect.y = gameSettings.screenY + D_80104F00.unk_8 * gameSettings.screenH;
             rect.w = gameSettings.screenW;
             rect.h = gameSettings.screenH;
-            func_8002E8C0( &rect );
+            Gfx_ClipToScreen( &rect );
             SetDrawArea( area, &rect );
             addPrim( &ot0[2], area );
             area++;
@@ -3467,7 +3467,7 @@ void func_8002D518( u_long **ot, s32 buf )
                 rect.y = gameSettings.screenY + ( w->unk_A + buf * gameSettings.screenH ) + 1;
                 rect.w = w->unk_4 * 16 - 1;
                 rect.h = w->unk_6 * 16 - 1;
-                func_8002E8C0( &rect );
+                Gfx_ClipToScreen( &rect );
                 SetDrawArea( area, &rect );
             }
             if ( z >= 0x200 ) {
@@ -3496,12 +3496,12 @@ void func_8002D518( u_long **ot, s32 buf )
 
 /*
 ================
-func_8002DAC4
+Gfx_InitFade
 
 Sets up the fade's two tiles over the screen rect of the settings
 ================
 */
-void func_8002DAC4( void )
+void Gfx_InitFade( void )
 {
     TILE    *tile;
     s32     i;
@@ -3520,12 +3520,12 @@ void func_8002DAC4( void )
 
 /*
 ================
-func_8002DB64
+Gfx_StartFade
 
 Starts one of the two preset fades: 0 takes the colour from 0 to 255, 1 from 255 to 0
 ================
 */
-void func_8002DB64( s32 mode )
+void Gfx_StartFade( s32 mode )
 {
     switch ( mode ) {
     case 0:
@@ -3547,13 +3547,13 @@ void func_8002DB64( s32 mode )
 
 /*
 ================
-func_8002DC34
+Gfx_SetFade
 
 Starts a fade from the colour (arg0, arg1, arg2) to (arg3, arg4, arg5); the sign of arg7 picks
-the kind (see func_8002DB64), its size goes to unk_4
+the kind (see Gfx_StartFade), its size goes to unk_4
 ================
 */
-void func_8002DC34( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+void Gfx_SetFade( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                     s32 arg7 )
 {
     if ( arg7 != 0 ) {
@@ -3573,10 +3573,10 @@ void func_8002DC34( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
 
 /*
 ================
-func_8002DCCC
+Gfx_IsFading
 ================
 */
-s32 func_8002DCCC( void )
+s32 Gfx_IsFading( void )
 {
     s32 ret = 0;
 
@@ -3588,7 +3588,7 @@ s32 func_8002DCCC( void )
 
 /*
 ================
-func_8002DCFC
+Gfx_RunFades
 
 Steps the fades one frame and draws the screen fade into ot: D_8012D0B0 moves its colour to its
 target (1 up, 2 down, 0x101, 0x201 either way; then 1 and 0x101 hold, the others end), the
@@ -3596,7 +3596,7 @@ colour fade D_8011FB28 (holding unk_2 frames, then the colours of the current re
 D_80120340
 ================
 */
-void func_8002DCFC( u_long *ot, s32 buf )
+void Gfx_RunFades( u_long *ot, s32 buf )
 {
     TILE *tile;
 
@@ -3684,12 +3684,12 @@ void func_8002DCFC( u_long *ot, s32 buf )
 
 /*
 ================
-func_8002E8C0
+Gfx_ClipToScreen
 
 Clips rect r to the screen D_80120230[0]
 ================
 */
-void func_8002E8C0( RECT *r )
+void Gfx_ClipToScreen( RECT *r )
 {
     if ( r->x < D_80120230[0].x ) {
         r->w -= D_80120230[0].x - r->x;
@@ -3709,14 +3709,14 @@ void func_8002E8C0( RECT *r )
 
 /*
 ================
-func_8002E9D8
+Gfx_AddDrawArea
 
 Adds the draw area of frame buffer i to the ordering table entry ot: while D_80120340 is set
 (and D_800D2C50 bit 30 clear), the window D_80120230[1] of its size, centred on the view's
 offset in the settings' screen place and clipped to the screen; else the screen
 ================
 */
-void func_8002E9D8( u_long *ot, s32 i )
+void Gfx_AddDrawArea( u_long *ot, s32 i )
 {
     RECT    *screen;
     RECT    *win;
@@ -3738,7 +3738,7 @@ void func_8002E9D8( u_long *ot, s32 i )
     if ( D_80120340.unk_0 != 0 && !( D_800D2C50 & 0x40000000 ) ) {
         setRECT( win, x + ( gameState.player->anim.pos.vx + sw / 2 ) - w / 2,
                  y + ( gameState.player->anim.pos.vy - 16 + sh / 2 ) - h / 2, w, h );
-        func_8002E8C0( win );
+        Gfx_ClipToScreen( win );
         SetDrawArea( &D_80120268[i], win );
     } else {
         SetDrawArea( &D_80120268[i], screen );
@@ -3748,12 +3748,12 @@ void func_8002E9D8( u_long *ot, s32 i )
 
 /*
 ================
-func_8002EBBC
+Gfx_AddScreenArea
 
 Adds draw area i (the screen, D_80120230[0]) to the ordering table entry ot
 ================
 */
-void func_8002EBBC( u_long *ot, s32 i )
+void Gfx_AddScreenArea( u_long *ot, s32 i )
 {
     DR_AREA *area;
 
@@ -3764,14 +3764,14 @@ void func_8002EBBC( u_long *ot, s32 i )
 
 /*
 ================
-func_8002EC48
+Fld_DrawPlaceName
 
 Shows the name of the actor D_800D2EBE - 1 under the player (drawn once into VRAM by
 Menu_DrawText, then a sprite rising with D_800D2E9C) into ot; off while D_800D2D9C[2] is set or
 D_800D2C50 has bit 29 or 30
 ================
 */
-void func_8002EC48( u_long *ot, s32 buf )
+void Fld_DrawPlaceName( u_long *ot, s32 buf )
 {
     fldPlayer_t *pl;
     SPRT *sprt;

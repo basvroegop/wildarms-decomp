@@ -329,12 +329,12 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
         } else if ( mode == 1 && pl->knock.state == 0 ) {
             leaderShadow.flags &= ~0x102;
             Fld_InitAnim( &leaderShadow, 602, 18, 0, leaderShadow.flags, 0 );
-            func_80040018( 0 );
+            Fld_SetFootprints( 0 );
         } else {
             leaderShadow.flags |= 0x102;
             Fld_InitAnim( &leaderShadow, 602, 0, 0, leaderShadow.flags, 0 );
             if ( prev == 1 ) {
-                func_80040018( 0x60 );
+                Fld_SetFootprints( 0x60 );
             }
         }
     }
@@ -364,9 +364,9 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
         base = ( ( cell->v >> 5 ) * 10 + (u8)( cell->u / 24 ) ) * 0x300;
         if ( D_800D302C != at || D_800D3030 != base ) {
             Gfx_QueueVram( VRAMQ_LOAD, 0, 0x1EB, 0x100, 1,
-                           (char *)func_80025208( 100 ) + ( at << 9 ) );
+                           (char *)Sys_GetResource( 100 ) + ( at << 9 ) );
             Gfx_QueueVram( VRAMQ_LOAD, 0x140, 0x100, 12, 32,
-                           (char *)func_80025208( sheet - 3 ) + base );
+                           (char *)Sys_GetResource( sheet - 3 ) + base );
             D_800D3030 = base;
             D_800D302C = at;
         }
@@ -378,7 +378,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
 Fld_MoveActor
 
 Moves actor a frame along its direction (one of 8, the direction / 3) at its speed unk_24, in
-1/4096 tiles: the whole part is the step, which the collision tests (func_80044360, and with
+1/4096 tiles: the whole part is the step, which the collision tests (Fld_BlockStep, and with
 flags 0x40000200 Fld_MoveAgainstActors) may cut; the fraction is kept
 ================
 */
@@ -393,7 +393,7 @@ void Fld_MoveActor( fldActor_t *actor )
     actor->stepX = actor->body.fracX / 4096;
     actor->stepZ = -actor->body.fracZ / 4096;
     if ( !( actor->body.flags & 0x100 ) && ( actor->stepX != 0 || actor->stepZ != 0 ) ) {
-        func_80044360( &actor->body, &actor->stepX, &actor->stepZ,
+        Fld_BlockStep( &actor->body, &actor->stepX, &actor->stepZ,
                        ( actor->flags & 0x40000000 ) ? 3 : 4 );
         if ( ( actor->flags & 0x40000200 ) && !( actor->body.flags & 0x100 ) ) {
             if ( actor->body.flags & 0x10000000 ) {
@@ -413,7 +413,7 @@ Fld_FaceActor
 
 Picks the animation entry and flip for the actor's facing unk_3C.unk_22 turned by the view
 (Fld_ViewDir) and offset (dir); a negative facing keeps the base entry. A change restarts the
-animation (func_8002B6A4)
+animation (Fld_ResetAnim)
 ================
 */
 void Fld_FaceActor( fldActor_t *actor, s32 dir )
@@ -441,7 +441,7 @@ void Fld_FaceActor( fldActor_t *actor, s32 dir )
     if ( entry != actor->anim.entry || flip != ( actor->anim.flags & 1 ) ) {
         actor->anim.entry = entry;
         actor->anim.flags = ( actor->anim.flags & ~1 ) | flip;
-        func_8002B6A4( &actor->anim );
+        Fld_ResetAnim( &actor->anim );
     }
 }
 
@@ -642,7 +642,7 @@ s32 Fld_SetupActorKind( fldActor_t *actor, s32 x, s32 z, s32 kind )
 {
     unkActorKind_t *kinds;
 
-    kinds = func_80025208( 0xCD );
+    kinds = Sys_GetResource( 0xCD );
     return Fld_SetupActor( actor, x, z, &kinds[kind], Fld_GetActorDef( kind ) );
 }
 
@@ -743,7 +743,7 @@ void Fld_PlaceActors( void )
     set = 0;
     D_800D2620 = 0;
     D_800D2D1C = 0;
-    spawn = func_80025208( 0xCC );
+    spawn = Sys_GetResource( 0xCC );
     actor = D_80120350;
     for ( i = 0; i < 320; i++, spawn++ ) {
         if ( spawn->unk_5 == 0xFF ) {
@@ -755,7 +755,7 @@ void Fld_PlaceActors( void )
             actor++;
         }
     }
-    spawn = func_80025208( 0xCC );
+    spawn = Sys_GetResource( 0xCC );
     for ( i = 0; i < 320; i++, spawn++ ) {
         if ( spawn->unk_5 == 0xFF ) {
             break;
@@ -1682,7 +1682,7 @@ void func_8003C6E0( fldActor_t *actor )
 func_8003C7CC
 
 Unless flag 0x1: moves the actor by speed unk_88 (spent one per frame) along direction unk_86,
-the steps adding up in unk_7C, unk_80 (1/4096 units) and checked by func_80044360. Then the
+the steps adding up in unk_7C, unk_80 (1/4096 units) and checked by Fld_BlockStep. Then the
 bounce state unk_8D: 0 climbs, 1 falls back to the ground and halves unk_9E on landing, 2 once
 it is spent: the actor takes its definition's state and animation, and with flag 0x200000 calls
 Fld_StartActorScript (0x1E2) with script variable 14 set to the kind of the actor it lands on, or 0
@@ -1705,7 +1705,7 @@ void func_8003C7CC( fldActor_t *actor )
         actor->unk_80 += rcos( actor->unk_86 * 170 ) * actor->body.fracZ;
         dx = actor->unk_7C / 4096;
         dz = -( actor->unk_80 / 4096 );
-        func_80044360( &actor->body, &dx, &dz, 3 );
+        Fld_BlockStep( &actor->body, &dx, &dz, 3 );
         actor->body.x += dx;
         actor->body.z += dz;
         actor->unk_7C %= 4096;
@@ -1757,7 +1757,7 @@ void func_8003C7CC( fldActor_t *actor )
 func_8003CAD8
 
 Shrinks actor and moves it on in z for a frame; it is flagged (unk_84) on reaching a tile of
-kind 0x30 (func_800434BC), and stops moving (body flag 0x2) when its timer runs out
+kind 0x30 (Fld_GetActorTileWord), and stops moving (body flag 0x2) when its timer runs out
 ================
 */
 void func_8003CAD8( fldActor_t *actor )
@@ -1765,7 +1765,7 @@ void func_8003CAD8( fldActor_t *actor )
     actor->unk_86 -= 0x40;
     actor->unk_88 -= 0x40;
     actor->body.z++;
-    if ( ( func_800434BC( actor ) & 0x3F0 ) == 0x30 ) {
+    if ( ( Fld_GetActorTileWord( actor ) & 0x3F0 ) == 0x30 ) {
         actor->unk_84 = 1;
     }
     if ( --actor->timer == 0 ) {
@@ -1849,16 +1849,16 @@ void func_8003CBCC( fldActor_t *actor )
         z = actor->body.z;
         actor->body.x = x - 1;
         actor->body.z = z - 1;
-        tile[0] = func_800434BC( actor ) & 0x3F0;
+        tile[0] = Fld_GetActorTileWord( actor ) & 0x3F0;
         actor->body.x = x + 1;
         actor->body.z = z - 1;
-        tile[1] = func_800434BC( actor ) & 0x3F0;
+        tile[1] = Fld_GetActorTileWord( actor ) & 0x3F0;
         actor->body.x = x - 1;
         actor->body.z = z + 1;
-        tile[2] = func_800434BC( actor ) & 0x3F0;
+        tile[2] = Fld_GetActorTileWord( actor ) & 0x3F0;
         actor->body.x = x + 1;
         actor->body.z = z + 1;
-        tile[3] = func_800434BC( actor ) & 0x3F0;
+        tile[3] = Fld_GetActorTileWord( actor ) & 0x3F0;
         actor->body.x = x;
         actor->body.z = z;
         flat = 0;
@@ -2031,7 +2031,7 @@ void Fld_UpdateActors( void )
         actor->stepZ = 0;
         actor->stepX = 0;
         if ( anim->flags & 0x2000 ) {
-            if ( ( layer->tiles[func_80043668( actor )].upper & 0x6000 ) == 0x6000 ) {
+            if ( ( layer->tiles[Fld_GetActorTile( actor )].upper & 0x6000 ) == 0x6000 ) {
                 anim->flags |= 0x800;
             } else {
                 anim->flags &= ~0x800;
@@ -2241,7 +2241,7 @@ void Fld_DrawActors( u_long *ot, s32 buf )
             anim->hold++;
         }
         if ( actor->held != 0 && ( actor->flags & 0x10 ) ) {
-            func_8002B6A4( anim );
+            Fld_ResetAnim( anim );
         }
         anim->depth = body->layer;
         if ( fade != 0 ) {
@@ -2280,7 +2280,7 @@ void Fld_DrawActors( u_long *ot, s32 buf )
             D_80117998 = *gameState.player->layer->view;
             D_80117998.scale.vx = actor->unk_86;
             D_80117998.scale.vy = actor->unk_88;
-            func_8002C0F8( anim, y, actor->unk_84 ? 0x1FA : 0x1F8, &D_80117998 );
+            Fld_RunAnim( anim, y, actor->unk_84 ? 0x1FA : 0x1F8, &D_80117998 );
         } else {
             if ( flags & 0x40 ) {
                 view = &D_80117998;
@@ -2298,13 +2298,13 @@ void Fld_DrawActors( u_long *ot, s32 buf )
             } else {
                 view = NULL;
             }
-            func_8002C0F8( anim, y, -1, view );
+            Fld_RunAnim( anim, y, -1, view );
         }
         if ( ABS( actor->state ) == 4 ) {
             D_80104610.pos.vx = anim->pos.vx;
             D_80104610.pos.vy = anim->pos.vy;
             D_80104610.pos.vz = anim->pos.vz;
-            func_8002C0F8( &D_80104610, 0, -1, NULL );
+            Fld_RunAnim( &D_80104610, 0, -1, NULL );
         }
     }
 }

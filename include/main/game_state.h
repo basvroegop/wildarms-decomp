@@ -19,9 +19,9 @@ typedef struct fldActor_s fldActor_t;                   // 281D4.h
 typedef struct unk8012D0B0_t unk8012D0B0_t;             // 13CAC.h
 
 /* Move cur one step toward target, without passing it (invented names, R7): 13CAC's
-   func_8002DCFC steps each colour component of its fades this way, and 41554's Menu_StepSprites a
+   Gfx_RunFades steps each colour component of its fades this way, and 41554's Menu_StepSprites a
    sprite's brightness and size. The test on the assignment's value is what retail shows: with
-   the assignment as a statement of its own, func_8002DCFC loses 0x40 bytes of its (unused)
+   the assignment as a statement of its own, Gfx_RunFades loses 0x40 bytes of its (unused)
    stack temporaries and reaches the targets through the current values' addresses */
 #define STEP_UP( cur, target, step ) \
     if ( ( cur ) < ( target ) ) { \
@@ -133,7 +133,7 @@ typedef struct {
     u32             flags;          // LAYERF_*
     view_t          *view;          // the view (Fld_LoadLayers: fldView)
     s16             cols;           // the map's size in tiles (resource -7's two halfwords);
-    s16             rows;           // places wrap round it (Fld_UpdateLayers, func_80042D68)
+    s16             rows;           // places wrap round it (Fld_UpdateLayers, Fld_GetQuarterAttr)
     s32             scrollX;        // the map pixel at the view's top left corner: the leader's
     s32             scrollY;        // place less half the view (Fld_PlaceLayer)
     u16             tileX;          // the scroll in tiles, x, y (Fld_UpdateLayers; Fld_DrawLayer,
@@ -148,11 +148,11 @@ typedef struct {
     u8              unk_1F;
     u16             *cells;         // the map: a tile id per cell, rows x cols (resource -7 after
                                     // its two halfwords); bits 0-11 the tile, 0x1000 mirrored,
-                                    // 0x7000 the kind (2D704's func_80042D68)
+                                    // 0x7000 the kind (2D704's Fld_GetQuarterAttr)
     fldTile_t       *tiles;         // the tile set of resource 202, after its two halfwords
     u32             *attrs;         // resource 203: a word per tile and height level, tileCount
                                     // words a level (func_8002F130); each quarter tile has a
-                                    // 3-bit attribute at bits 20, 23, 26 and 29 (func_80042D68)
+                                    // 3-bit attribute at bits 20, 23, 26 and 29 (Fld_GetQuarterAttr)
     u8              unk_2C[0x8];
     fldBorder_t     *border;        // &layerBorders[the layer's index] (Fld_InitLayers)
     fldLayerGrid_t  *grid;
@@ -365,7 +365,7 @@ typedef struct {
 typedef struct {
     u8      u;                      // x in the sheet: / 24 the column (Fld_PickLeaderAnim); the u
     u8      v;                      // bits 5..7: the row; the v
-    u16     clut;                   // the clut (func_8002C0F8)
+    u16     clut;                   // the clut (Fld_RunAnim)
     u8      w;                      // width and height in the sheet
     u8      h;
     u16     tpage;                  // the tpage
@@ -375,7 +375,7 @@ typedef struct {
 } fldAnimCell_t;
 
 /* An animation (invented names, R7): Fld_InitAnim (13CAC) sets it up from a resource of four
-   sections, func_8002C0F8 steps it and queues its cell as quads; 281D4's actors hold one at
+   sections, Fld_RunAnim steps it and queues its cell as quads; 281D4's actors hold one at
    +0xC, the player record fldPlayer at +0x28 */
 typedef struct {
     fldAnimEntry_t  *entries;       // section 0: the animation table
@@ -389,22 +389,22 @@ typedef struct {
                                     // GTE while the view moves, 0x4 in waving strips, 0x1000
                                     // (1EEF4 clears it), 0x2000 set up and in view
                                     // (Fld_UpdateActors), 0x4000 / 0x8000 drawn again in
-                                    // D_8012D288 window 0 / 1 (func_8002C0F8)
+                                    // D_8012D288 window 0 / 1 (Fld_RunAnim)
     u16     hold;                   // frames left of the frame; 0x8000: stopped
     s16     frame;                  // the frame of the entry
-    u8      loops;                  // counted down at each stop; func_8002C0F8 returns 1 at 0
+    u8      loops;                  // counted down at each stop; Fld_RunAnim returns 1 at 0
     u8      depth;                  // its D_800E1140 record, depth / 2 (odd: 0x200 deeper)
     u8      r;                      // colour r, g, b (0x80 by default, func_8003BADC)
     u8      g;
     u8      b;
     s8      wave;                   // 1, -3 (1EEF4's Fld_StartEscape..Fld_StepStrips): flag 0x4's
                                     // strips are rows (>= 0) or columns, |wave| pixels each;
-                                    // func_8002C0F8 reads it signed
+                                    // Fld_RunAnim reads it signed
     s16     unk_22;
     s16     unk_24;
     SVECTOR pos;                    // vx, vy: where it is drawn, from the screen's centre
                                     // (Fld_PlaceAnim: the place less the scroll and half the view,
-                                    // scaled; func_8002E9D8; Fld_ScrPlaceTextBox;
+                                    // scaled; Gfx_AddDrawArea; Fld_ScrPlaceTextBox;
                                     // Fld_ScrollView); vz copied with them
                                     // (Fld_DrawActors); cdstg041's func_80159394 passes the
                                     // whole vector by value
@@ -423,8 +423,8 @@ typedef struct {
                             // character's 0x80 (472B0, 53710)
     s32     x;
     s32     z;
-    s32     y;              // the height, up < 0 (2D704's func_8004039C starts it at -0x300);
-                            // drawn y >> 5 above the place (func_80040420)
+    s32     y;              // the height, up < 0 (2D704's Fld_StartOrbit starts it at -0x300);
+                            // drawn y >> 5 above the place (Fld_EffectOrbit)
     s32     fracX;          // the parts of a step below a pixel, in 4096ths (Fld_MoveActor)
     s32     fracZ;
     s16     centreX;        // offsets of the extent's centre (func_80039FEC)
@@ -552,8 +552,8 @@ typedef struct {
                                     // flies (Fld_PickLeaderAnim, 1EEF4's Fld_StepInput)
     s32                 unk_14;
     s32                 attr;       // the attribute word of the tile it stands on
-                                    // (func_80043024)
-    s32                 prevAttr;   // and the one before it (func_80043024)
+                                    // (Fld_ReadTileAhead)
+    s32                 prevAttr;   // and the one before it (Fld_ReadTileAhead)
     s32                 tile;       // the tile it stands on (Fld_RunPlayer)
     fldLayer_t          *layer;     // the layer of the map it walks on (Fld_PlaceLayer,
                                     // func_8002F42C): the one the camera follows
@@ -667,7 +667,7 @@ typedef struct {
 // The screen (invented names, R7): func_8002298C (11D28) sets the frame buffers to SCREEN_W x
 // SCREEN_H (gameSettings.screenW, screenH). The GTE's screen centre is SCREEN_CENTRE_X,
 // SCREEN_CENTRE_Y, moved by the settings' screen offset (Gfx_SetScreenOffset), and the sprite
-// placement of 13CAC (func_8002B7E8, func_8002BBAC) puts a place (0, 0) there too. Y 120 is the
+// placement of 13CAC (Fld_PlaceQuad, Fld_PlaceLine) puts a place (0, 0) there too. Y 120 is the
 // centre of 240 lines, not of SCREEN_H
 #define SCREEN_W                320
 #define SCREEN_H                232
@@ -867,9 +867,9 @@ typedef struct {
     s8      unk_11;
     u8      unk_12;
     u8      unk_13;
-    u16     unk_14;         // a 15-bit colour (Fld_SetupLayer passes it to func_800268DC)
+    u16     unk_14;         // a 15-bit colour (Fld_SetupLayer passes it to Fld_SetBgColour)
     u8      unk_16;         // three bytes copied to D_8011FB28.unk_6..unk_10 (Fld_SetupLayer,
-    u8      unk_17;         // func_8002DCFC)
+    u8      unk_17;         // Gfx_RunFades)
     u8      unk_18;
     s8      unk_19;         // func_800657C8 returns it for record currentRect
 } unk8012D134_t;
@@ -883,7 +883,7 @@ typedef struct {
 // target of fldMap.unk_38: a loaded table of image records (placeholder names, R7)
 typedef struct {
     u8              unk_0[4];       // per resource 300 + i: its slot past D_800D2C98, 0 for none
-                                    // (func_80025208)
+                                    // (Sys_GetResource)
     unkImageRects_t unk_4[18];
     RECT            unk_124[4];     // where the images of resources 300..303 go (func_8002F878)
 } unk8012D140_t;
@@ -1105,14 +1105,14 @@ typedef struct {
 
 // The mouse and controller block at D_8012D228 (used by 10770, 13CAC, 55710, 966F8; placeholder
 // names, R7). One object: func_800213D8 passes MouseRead the block's address, formed from that of
-// unk_1A, and func_800258F4 reaches the controller buffers from the address of unk_8
+// unk_1A, and Sys_ReadPads reaches the controller buffers from the address of unk_8
 typedef struct {
     mouseRead_t unk_0;          // MouseRead's record; func_800213D8 puts the mouse back at its x
                                 // and y (SetMouse) with flag 0x2
     u8      unk_C[0xC];
     s16     unk_18;
     u8      unk_1A;             // flags: 0x80 (13CAC, 55710), 0x2, bit 0 while a mouse is read
-    u8      unk_1B[2][0x22];    // the controller buffers InitPAD fills (func_80025504): [0] the
+    u8      unk_1B[2][0x22];    // the controller buffers InitPAD fills (Sys_InitPads): [0] the
                                 // status, [1] the type (0x12: a mouse)
 } unk8012D228_t;
 
@@ -1150,7 +1150,7 @@ extern u8               D_800D2CAC[2];      // what Game_InitForces (6C9EC) copi
                                             // [1] by symbol, as aspsx does in a common)
 
 // the party leader's last places, x and z (owner open: .bss; 1EEF4's Fld_Init fills them,
-// 2D704's func_80040B5C reads them)
+// 2D704's Fld_EffectSkates reads them)
 extern s32              leaderTrailX[16];
 extern s32              leaderTrailZ[16];
 
@@ -1181,7 +1181,7 @@ extern unk8012D228_t    D_8012D228;
 
 // the screen (owners open: .bss)
 extern RECT             D_80120230[2];      // the draw areas: func_80022E0C sets [0] from the
-                                            // settings, func_8002E8C0 (13CAC) clips [1] to it
+                                            // settings, Gfx_ClipToScreen (13CAC) clips [1] to it
 extern fldMotion_t      viewMotion;
 extern unk80120340_t    D_80120340;
 extern unk8011FB08_t    D_8011FB08;
@@ -1226,7 +1226,7 @@ extern s32              D_800D2F88;         // 4A38C, 83188: rows shown
 // and WORLDF_FLYING the flight view: 1EEF4 sets it with the altitude D_800D2D9C[2] leaving 0. It
 // takes the large view (FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE at half scale, Fld_SetViewSize),
 // tilts the view by D_800D2D9C (Gfx_ResetView) and bends the map's rows on a sine curve
-// (func_80040140). The map's header passes it in (fldMap.header->unk_0; invented names, R7)
+// (Fld_EffectFootprint). The map's header passes it in (fldMap.header->unk_0; invented names, R7)
 #define WORLD_MAP_MASK          0x7F
 #define WORLDF_FLYING           0x80
 extern u8               worldMode;

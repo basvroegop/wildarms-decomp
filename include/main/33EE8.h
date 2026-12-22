@@ -69,7 +69,7 @@ extern s32              D_8010E15C;         // D_8010E160
 // D_800D3048: 33EE8 was compiled against another declaration, a larger object (decision R in
 // AGENTS.md): 33EE8.c defines D_800D3048_AS_ARRAY and declares it itself
 #ifndef D_800D3048_AS_ARRAY
-extern u16              D_800D3048;         // the ground func_80043024 found (2D704 reaches
+extern u16              D_800D3048;         // the ground Fld_ReadTileAhead found (2D704 reaches
                                             // it through $gp)
 #endif
 extern s16              pendingStartCount;  // .sbss common defined here: how many script
@@ -78,7 +78,7 @@ extern s32              pendingStartKinds[4];   // the waiting starts: actor kin
 extern s32              pendingStartFlags[4];   // flag to set,
 extern fldActor_t       *pendingStartActors[4]; // and actor
 extern u8               *D_800D2C80;        // .sbss commons defined here: parts of the map data
-extern u8               *D_800D2C74;        // (Fld_LoadMapData); func_80025208's -9 and -16
+extern u8               *D_800D2C74;        // (Fld_LoadMapData); Sys_GetResource's -9 and -16
 
 // An item handler (the table itemUseFns, by item id: itemNames; invented names, R7): uses item id
 // in mode on the character target (-1 for all three); 0 when nothing changed, 1, or 2 once the

@@ -119,10 +119,10 @@ extern u_long           D_801DDA38[RING_SIZE * 512]; // the sample's Ring_Buff
 //
 s32  Fld_GetArea( void );
 void func_800248B8( void );
-void func_800248CC( void );
-void func_80025504( void );
-void func_80025584( void );
-void *func_80025208( s32 id );
+void Fld_ReloadMap( void );
+void Sys_InitPads( void );
+void Sys_StopPads( void );
+void *Sys_GetResource( s32 id );
 void Fld_RedrawLayers( s32 arg0 );
 void func_801433DC( s16 vol );
 void func_80143408( void );

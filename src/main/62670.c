@@ -453,7 +453,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
 Btl_StateRunFailed
 
 BTL_STATE_RUN_FAILED (invented name, R7): after a failed escape, waits for the message box, fades
-the screen in (func_8002DB64), turns the party units back (func_800A29F4) and waits for their
+the screen in (Gfx_StartFade), turns the party units back (func_800A29F4) and waits for their
 effects; then the monsters' turn, BTL_STATE_TURN
 ================
 */
@@ -467,11 +467,11 @@ s32 Btl_StateRunFailed( btlCtx_t *ctx )
     case 0:
         if ( btlMsgBox.state == 0 ) {
             ctx->step++;
-            func_8002DB64( 1 );
+            Gfx_StartFade( 1 );
         }
         break;
     case 1:
-        if ( func_8002DCCC() == 0 && Btl_ForEachUnit( ctx, UNITS_STEP_MONSTERS ) == 0 ) {
+        if ( Gfx_IsFading() == 0 && Btl_ForEachUnit( ctx, UNITS_STEP_MONSTERS ) == 0 ) {
             ctx->step++;
         }
         break;
@@ -549,12 +549,12 @@ s32 Btl_StateRun( btlCtx_t *ctx )
                 Btl_SetState( ctx, BTL_STATE_END );
             } else {
                 ctx->step++;
-                func_8002DB64( 0 );
+                Gfx_StartFade( 0 );
             }
         }
         break;
     case 13:
-        if ( func_8002DCCC() == 0 ) {
+        if ( Gfx_IsFading() == 0 ) {
             Btl_PlaceParty( ctx );
             Btl_ForEachUnit( ctx, UNITS_COME_BACK );
             Btl_ShowMessage( BTL_MSG_RUN_FAILED, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
@@ -580,11 +580,11 @@ s32 Btl_StateEnd( btlCtx_t *ctx )
     if ( ctx->step == 0 ) {
         if ( btlMsgBox.state == 0 ) {
             ctx->step++;
-            func_8002DB64( 0 );
+            Gfx_StartFade( 0 );
         }
-    } else if ( func_8002DCCC() == 0 ) {
+    } else if ( Gfx_IsFading() == 0 ) {
         Btl_CountRounds( ctx );
-        func_8002DB64( 1 );
+        Gfx_StartFade( 1 );
         ctx->step |= 0x8000;
     }
 }

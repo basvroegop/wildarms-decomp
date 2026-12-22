@@ -72,45 +72,45 @@ void func_800248B8( void )
 
 /*
 ================
-func_800248CC
+Fld_ReloadMap
 
-Stands in for main's func_800248CC
+Stands in for main's Fld_ReloadMap
 ================
 */
-void func_800248CC( void )
+void Fld_ReloadMap( void )
 {
 }
 
 /*
 ================
-func_80025504
+Sys_InitPads
 
-Stands in for main's func_80025504
+Stands in for main's Sys_InitPads
 ================
 */
-void func_80025504( void )
+void Sys_InitPads( void )
 {
 }
 
 /*
 ================
-func_80025584
+Sys_StopPads
 
-Stands in for main's func_80025584
+Stands in for main's Sys_StopPads
 ================
 */
-void func_80025584( void )
+void Sys_StopPads( void )
 {
 }
 
 /*
 ================
-func_80025208
+Sys_GetResource
 
-Stands in for main's func_80025208: no buffer
+Stands in for main's Sys_GetResource: no buffer
 ================
 */
-void *func_80025208( s32 id )
+void *Sys_GetResource( s32 id )
 {
     return NULL;
 }

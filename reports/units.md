@@ -530,7 +530,7 @@ in `include/main/<unit>.h`, named by its main file offset). Boot's and opening's
   module's addresses (derived from the relocations of main's objects: the same instruction or data word
   in both programs). Functions of boot and opening that stand in for main functions the shared files
   call (empty stubs at the start of `8F70.c` and `3B9C.c`) carry those names: `Fld_GetArea` (was `func_8004CF6C`),
-  `func_800248B8`, `func_800248CC`, `func_80025208`, and in opening also `func_80026980`, `func_800542C0`.
+  `func_800248B8`, `Fld_ReloadMap`, `Sys_GetResource`, and in opening also `func_80026980`, `func_800542C0`.
 - **INCLUDE_ASM** in a shared file names main's asm (`asm/main/nonmatchings/<unit>`), in every program:
   the instructions are the same and so are the names.
 - **R1/R2 per program:** a shared file includes `main/main.h`, as every main unit does. Each program sees
@@ -561,7 +561,7 @@ one file, `11BCC.c`, linked after each program's own first file; the tables stay
   `.sdata`). So the file was compiled at -G0 (the Makefile), like the overlays. None of its functions
   uses `$gp`, so the one object fits all three programs, which fits a file built once and linked into each.
 - **Callees.** Boot's and opening's empty stand-ins for main's mouse set-up and shut-down
-  (func_80025504, func_80025584 in main's `13CAC`) carry main's names, like the other stand-ins.
+  (Sys_InitPads, Sys_StopPads in main's `13CAC`) carry main's names, like the other stand-ins.
 - **Gate.** All 165 gates are OK, so the boundary holds in all three programs.
 
 ## 10. 48D0C and 827E4 split by their literal copies (structural lane, 2026-12-03)

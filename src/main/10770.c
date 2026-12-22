@@ -220,7 +220,7 @@ void func_8002184C( void )
     Sys_Init( 0, D_800D2C4F );
     ResetGraph( 0 );
     func_8002298C();
-    func_800255C0();
+    Sys_InitMouse();
     func_80021390();
     func_800215B0();
     Sys_SetFontPage( 960, 256 );
@@ -251,7 +251,7 @@ func_80021904
 */
 void func_80021904( void )
 {
-    func_8002B510();
+    Fld_InitQuadLists();
     Menu_InitPanelPrims();
     Menu_InitPrimPools();
     Menu_InitTextBox();
@@ -261,10 +261,10 @@ void func_80021904( void )
     func_80090A9C();
     Menu_InitScreens();
     Btl_Init();
-    func_80026938();
+    Fld_ResetWindows();
     Game_InitNewGame();
     Fld_SetupScriptTextBox();
-    func_8002DAC4();
+    Gfx_InitFade();
 }
 
 /*
@@ -283,7 +283,7 @@ void func_8002198C( void )
         if ( ++D_800D2C38 == 0 ) {
             D_800D2C38 = 1;
             if ( ( D_8012D0B0.unk_0 & 0x7F ) != 1 ) {
-                func_8002DB64( 0 );
+                Gfx_StartFade( 0 );
             }
         }
         return;
@@ -309,7 +309,7 @@ void func_8002198C( void )
         }
         break;
     case 3:
-        if ( func_8002DCCC() == 0 ) {
+        if ( Gfx_IsFading() == 0 ) {
             D_800D2C38++;
         }
         break;
@@ -336,7 +336,7 @@ void func_8002198C( void )
             func_800246CC();
             Fld_StartMap();
             func_800247AC( 0 );
-            func_8002B670();
+            Fld_ResetLayerCounts();
             Fld_ResetMapProgram();
         }
         Fld_Init( 0 );
@@ -375,18 +375,18 @@ void func_8002198C( void )
         Fld_ResetTools();
         if ( D_800D2DD0 & 2 ) {
             func_800248B8();
-            func_800248CC();
+            Fld_ReloadMap();
         }
         Fld_InitLayers();
         Fld_PlaceActors();
-        func_8003E324( 0 );
+        Fld_ClearEffects( 0 );
         func_8002F250();
         func_8002F8F4();
         func_8002F878();
         func_800652D4();
         Fld_ShowLayers( 1 );
         if ( D_8012D0B0.unk_0 <= 256 ) {
-            func_8002DB64( 1 );
+            Gfx_StartFade( 1 );
         }
         D_801322B8.unk_8 = 0;
         D_800D2C38 = 0;
@@ -451,7 +451,7 @@ void main( void )
     D_800D2C68 = 0;
     D_800D2DD0 = 0;
     D_800D2DE0 = 1;
-    while ( ( pad = func_800258F4() ) != -1 ) {
+    while ( ( pad = Sys_ReadPads() ) != -1 ) {
         if ( D_800D2C38 != 0 ) {
             pad = 0;
         }
@@ -496,7 +496,7 @@ void main( void )
         Gfx_ClearVramQueue();
         func_80054A9C();
         Menu_BeginFrame();
-        func_8002B7AC();
+        Fld_ClearQuadLists();
         Gfx_SetView( &fldView );
         if ( !( D_800D2C50 & 0x60000000 ) && saverIdle >= saverDelay ) {
             Menu_EnterScreen( 13, 0, 0 );
@@ -513,7 +513,7 @@ void main( void )
                     if ( state == 1 ) {
                         if ( D_800D2C4F == 0 ) {
                             if ( ( padHeld & 0x40 ) || ( sysFlags & 0x10 ) ) {
-                                func_80025130( 9, 0, 0 );
+                                Menu_EnterOverlayScreen( 9, 0, 0 );
                             }
                             sysFlags &= ~0x10;
                         }
@@ -571,19 +571,19 @@ void main( void )
                 Menu_StepSprites();
                 Menu_ScreenInput( pad );
                 Menu_StepPanels();
-                func_80026538( root + 1, D_80104F00.unk_8 );
+                Gfx_AddMouseCursor( root + 1, D_80104F00.unk_8 );
                 Menu_DrawScreen( ot, D_80104F00.unk_8 );
                 Menu_DrawTextBoxes( root + 1, D_80104F00.unk_8 );
                 Menu_DrawSprites( root + 1, D_80104F00.unk_8 );
                 Menu_DrawWindows( root + 1, D_80104F00.unk_8 );
-                func_8002D518( ot, D_80104F00.unk_8 );
+                Fld_AddQuadLists( ot, D_80104F00.unk_8 );
                 func_80066BB4( root + 1, D_80104F00.unk_8 );
-                func_8002EC48( root + 1, D_80104F00.unk_8 );
+                Fld_DrawPlaceName( root + 1, D_80104F00.unk_8 );
             }
         }
-        func_8002DCFC( root + 1, D_80104F00.unk_8 );
-        func_8002EBBC( root + 3, D_80104F00.unk_8 );
-        func_8002E9D8( root + 8, D_80104F00.unk_8 );
+        Gfx_RunFades( root + 1, D_80104F00.unk_8 );
+        Gfx_AddScreenArea( root + 3, D_80104F00.unk_8 );
+        Gfx_AddDrawArea( root + 8, D_80104F00.unk_8 );
         if ( D_800D2C50 & 0x40000000 ) {
             AddPrims( root + 7, ot[0] + 0x7FF, ot[0] );
             AddPrims( root + 6, ot[1] + 0x1FF, ot[1] );
@@ -620,7 +620,7 @@ void main( void )
         _96_init();
         LoadExec( "cdrom:\\MAINMENU.;1", 0x801FFFF0, 0 );
     } else {
-        func_80024F48();
+        Sys_ExecOpening();
     }
 }
 

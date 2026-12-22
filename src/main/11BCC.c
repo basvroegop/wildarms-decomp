@@ -16,7 +16,7 @@ void (*biosReset)( void ) = (void (*)( void ))0xBFC00000;
 Sys_Init
 
 Starts the system libraries: the callbacks, the CD, the sound (Snd_Init) and the GTE; with
-padOnly only libetc's pad (boot and opening), else the game's controllers (func_80025504) and,
+padOnly only libetc's pad (boot and opening), else the game's controllers (Sys_InitPads) and,
 unless noCard, the memory cards
 ================
 */
@@ -28,7 +28,7 @@ void Sys_Init( s32 padOnly, s32 noCard )
     if ( padOnly ) {
         PadInit( 0 );
     } else {
-        func_80025504();
+        Sys_InitPads();
         if ( !noCard ) {
             InitCARD( 1 );
             StartCARD();
@@ -53,7 +53,7 @@ void Sys_Quit( s32 padOnly, s32 noCard )
         if ( !noCard ) {
             StopCARD();
         }
-        func_80025584();
+        Sys_StopPads();
     }
     Snd_Quit();
     CdFlush();

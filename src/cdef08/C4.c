@@ -1094,7 +1094,7 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( !live ) {
-            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             func_8017CDA4( ctx, btlEffectArgs[rec - btlEffects].unit,
                            btlEffectArgs[rec - btlEffects].target );
             rec->step = 0;

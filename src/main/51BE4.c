@@ -87,8 +87,8 @@ void Snd_OpenVabs( void )
     s32 count;
     s32 i;
 
-    head = func_80025208( -8 );
-    body = func_80025208( -10 );
+    head = Sys_GetResource( -8 );
+    body = Sys_GetResource( -10 );
     count = 2;
     vabCount = 0;
     if ( D_800D2C4F ) {
@@ -180,10 +180,10 @@ void Snd_OpenMapVabs( void )
     u8 *data;
     s32 i;
 
-    head = func_80025208( -9 );
-    body = func_80025208( -11 );
-    seqs = func_80025208( -9 );
-    data = func_80025208( -16 );
+    head = Sys_GetResource( -9 );
+    body = Sys_GetResource( -11 );
+    seqs = Sys_GetResource( -9 );
+    data = Sys_GetResource( -16 );
     mapVabCount = 0;
     mapSeqCount = 0;
     if ( fldMap.soundBanks == NULL ) {
@@ -248,7 +248,7 @@ void Snd_InitTables( void )
     sndSfx_t *sfx;
     s32 i;
 
-    offsets = func_80025208( -8 );
+    offsets = Sys_GetResource( -8 );
     seqCount = 0;
     for ( i = 0; i < SND_SEQS; i++ ) {
         if ( offsets[vabCount + i] == -1 ) {
@@ -332,7 +332,7 @@ Snd_StartTrack
 Starts a track. An XA track (TRACKF_XA) only takes its file, channel and length (from xaTracks,
 or xaTracksAlt when alt is set; Snd_StepXa plays it). Otherwise, unless TRACKF_LOADED says the
 data is already there, the sequence is unpacked from the map's file -9 (TRACKF_MAP) or from file
--8 after the VAB headers, and played with the matching VAB. (The files are func_80025208's
+-8 after the VAB headers, and played with the matching VAB. (The files are Sys_GetResource's
 resources.)
 ================
 */
@@ -358,30 +358,30 @@ void Snd_StartTrack( sndTrack_t *track, s32 alt )
     if ( sndFlags & SNDF_BGM ) {
         if ( track->flags & TRACKF_MAP ) {
             if ( !( track->flags & TRACKF_LOADED ) ) {
-                offsets = func_80025208( -9 );
-                data = func_80025208( -16 );
+                offsets = Sys_GetResource( -9 );
+                data = Sys_GetResource( -16 );
                 Sys_LzExpand( (s32 *)( data + offsets[mapVabCount + track->tune] ),
-                               func_80025208( -12 ), 0 );
+                               Sys_GetResource( -12 ), 0 );
                 if ( Fld_GetArea() >= 0 ) {
                     func_800248B8();
-                    func_800248CC();
+                    Fld_ReloadMap();
                 }
             }
-            seqIds[track->tune] = SsSeqOpen( func_80025208( -12 ), vabIds[3] );
+            seqIds[track->tune] = SsSeqOpen( Sys_GetResource( -12 ), vabIds[3] );
         } else {
             if ( !( track->flags & TRACKF_LOADED ) ) {
-                offsets = func_80025208( -8 );
+                offsets = Sys_GetResource( -8 );
                 Sys_LzExpand( (s32 *)( (u8 *)offsets + offsets[vabCount + track->tune] + 0x30 ),
-                               func_80025208( -12 ), 0 );
+                               Sys_GetResource( -12 ), 0 );
                 if ( track->tune == 0 ) {
                     depth = 0x20;
                 }
                 if ( Fld_GetArea() >= 0 ) {
                     func_800248B8();
-                    func_800248CC();
+                    Fld_ReloadMap();
                 }
             }
-            seqIds[track->tune] = SsSeqOpen( func_80025208( -12 ), vabIds[1] );
+            seqIds[track->tune] = SsSeqOpen( Sys_GetResource( -12 ), vabIds[1] );
         }
         SsUtSetReverbDepth( depth, depth );
         SsSeqPlay( seqIds[track->tune], SSPLAY_PLAY, 0 );

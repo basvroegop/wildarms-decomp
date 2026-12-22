@@ -274,7 +274,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
     unk8012D288_t *pos;
 
     ret = 0;
-    pad = func_80026520();
+    pad = Sys_GetPadActions();
     sel = win->cursor[0];
     if ( win->mode != 3 || sel < 2 ) {
         switch ( Menu_MoveCursor( win, D_800D270C, D_800D2710, D_800D2714, 0 ) ) {

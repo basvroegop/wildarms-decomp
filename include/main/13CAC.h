@@ -24,10 +24,10 @@ typedef struct {
     u8  unk_10[0x4];
 } unk8012D288_t;
 
-/* The screen fade at D_8012D0B0 (func_8002DB64, func_8002DC34; used by 10770, 1EEF4, 33EE8;
+/* The screen fade at D_8012D0B0 (Gfx_StartFade, Gfx_SetFade; used by 10770, 1EEF4, 33EE8;
    placeholder names, R7) */
 struct unk8012D0B0_t {
-    s16     unk_0;                  // 0: off; low byte < 0x80 while fading (func_8002DCCC)
+    s16     unk_0;                  // 0: off; low byte < 0x80 while fading (Gfx_IsFading)
     s16     unk_2;
     s16     unk_4;
     s16     unk_6;
@@ -37,8 +37,8 @@ struct unk8012D0B0_t {
     s16     unk_E;
     s16     unk_10;
     u8      unk_12[0x2];
-    TILE    unk_14[2];              // per frame buffer (func_8002DAC4)
-    DR_MODE unk_34[2];              // its blend mode unk_2, per frame buffer (func_8002DCFC)
+    TILE    unk_14[2];              // per frame buffer (Gfx_InitFade)
+    DR_MODE unk_34[2];              // its blend mode unk_2, per frame buffer (Gfx_RunFades)
 };
 
 /* A resource of four sections (Fld_InitAnim): their offsets from unk_10, then the data
@@ -55,10 +55,10 @@ typedef struct {
 
 /* The two 0x5404-byte records at D_800E1140 (placeholder names, R7) */
 typedef struct {
-    u16                 unk_0;      // quads used (func_8002D518 reads it unsigned)
-    s16                 unk_2;      // func_8002B510 sets 1
+    u16                 unk_0;      // quads used (Fld_AddQuadLists reads it unsigned)
+    s16                 unk_2;      // Fld_InitQuadLists sets 1
     unk800E1140Entry_t  unk_4[256];
-    s32                 unk_5004[256];  // each quad's depth (func_8002BE88); signed (func_8002C0F8)
+    s32                 unk_5004[256];  // each quad's depth (Fld_QueueItemIcon); signed (Fld_RunAnim)
 } unk800E1140_t;
 
 /* A flat polyline of five points: GPU command 0x48, ended by the word 0x50005000
@@ -82,20 +82,20 @@ typedef struct {
 /* The mouse cursor's primitives at D_8010E7C0, one set per frame buffer (placeholder names,
    R7) */
 typedef struct {
-    SPRT                unk_0;      // the cursor (func_80026538)
+    SPRT                unk_0;      // the cursor (Gfx_AddMouseCursor)
     u8                  unk_14[0x17C];
-    DR_MODE             unk_190;    // the cursor's draw mode (func_800255C0)
+    DR_MODE             unk_190;    // the cursor's draw mode (Sys_InitMouse)
     u8                  unk_19C[0xC];
 } unk8010E7C0_t;
 
 extern s32              D_800C7654[20][2];  // .data: two button masks per action (9E058); the
                                             // mouse's at [16], [17] set [18][0], [19][0]
 extern u8               D_800C76F4[6];      // .data: the D_800C7654 entries that repeat
-                                            // (func_800256E8)
+                                            // (Sys_PressedButtons)
 extern s16              D_800C7700[10];     // .data: their hold counters
-extern DVECTOR          D_800C7714[4];      // .data: the corners of an anim's icon (func_8002BE88)
-extern char             D_800D25AC[];       // .sdata: "UT0", func_80025130's directory
-extern void             **D_800D25B0;       // .sdata: the fixed buffers of func_80025208
+extern DVECTOR          D_800C7714[4];      // .data: the corners of an anim's icon (Fld_QueueItemIcon)
+extern char             D_800D25AC[];       // .sdata: "UT0", Menu_EnterOverlayScreen's directory
+extern void             **D_800D25B0;       // .sdata: the fixed buffers of Sys_GetResource
 extern u8               *D_800D25B4;
 extern void             **D_800D25B8;
 extern u8               *D_800D25BC;
@@ -110,35 +110,35 @@ extern u8               *D_800D25DC;
 extern s32              D_800D25E0[2];      // .sdata: only [0] is used yet
 extern s16              scrollBounds[4];    // .sbss common: the bounds of Fld_EnterRect's
                                             // rectangle, x0, z0, x1, z1 ([1].. absolute)
-extern void             *D_800D2E60;        // .sbss commons: the last result of func_80025208,
+extern void             *D_800D2E60;        // .sbss commons: the last result of Sys_GetResource,
 extern s32              D_800D2C98;         // the image records loaded + 6 (12B34 sets it),
 extern s32              D_800D2EF8;         // and the last 400..499 resource and its entry
 extern s32              D_800D2F00;
 extern u8               fldLayerCount;      // .sbss common: records used in fldLayers
 extern s32              D_800D2EF0;         // .sbss common
 extern s32              D_800D2F30;         // .sbss common
-extern u8               D_800D2F40;         // .sbss common: the colour func_800268DC keeps
+extern u8               D_800D2F40;         // .sbss common: the colour Fld_SetBgColour keeps
 extern u8               D_800D2F48;         // .sbss common: 15 while the view moves, else 16
                                             // (Fld_UpdateLayers)
 extern u8               D_800D2F50;         // .sbss common
 extern u8               D_800D2F70;         // .sbss common
-extern u8               D_800D2E9C;         // .sbss common: the rise of the actor name (func_8002EC48)
+extern u8               D_800D2E9C;         // .sbss common: the rise of the actor name (Fld_DrawPlaceName)
 // D_800D2CA0: 2D704 was compiled against another declaration, a larger object (decision R in
 // AGENTS.md): that unit defines D_800D2CA0_AS_ARRAY and declares it itself
 #ifndef D_800D2CA0_AS_ARRAY
-extern RECT             D_800D2CA0;         // .sbss common: func_80041AE8 (2D704) sets 0, 0,
-                                            // D_800D305C, D_800D3060; func_8002C0F8 reads it
+extern RECT             D_800D2CA0;         // .sbss common: Fld_EffectGrapple (2D704) sets 0, 0,
+                                            // D_800D305C, D_800D3060; Fld_RunAnim reads it
 #endif
 extern unk800E1140_t    D_800E1140[2];
-extern LINE_F2          D_800D3070[2][2];   // per frame buffer (func_8002B510)
-extern DR_AREA          D_8010EE30[2][256]; // per frame buffer (func_8002D518); guess: 256
+extern LINE_F2          D_800D3070[2][2];   // per frame buffer (Fld_InitQuadLists)
+extern DR_AREA          D_8010EE30[2][256]; // per frame buffer (Fld_AddQuadLists); guess: 256
 extern POLY_F4          D_8011FB40[2][2];   // per D_8012D288 window, per frame buffer
 extern lineF5_t         D_8012D670[2][2];   // the outline of each D_8012D288 window, per frame
                                             // buffer
-extern DR_AREA          D_8011FE20[2];      // func_8002EBBC
+extern DR_AREA          D_8011FE20[2];      // Gfx_AddScreenArea
 extern unk8012D0B0_t    D_8012D0B0;
 extern fldLayer_t       fldLayers[2];       // the .bss of the records is not split yet
-extern DR_AREA          D_80120268[2];      // the draw areas of func_8002E9D8, per frame buffer
+extern DR_AREA          D_80120268[2];      // the draw areas of Gfx_AddDrawArea, per frame buffer
 extern unk8012D288_t    D_8012D288[];
 extern fldBorder_t      layerBorders[2];     // per fldLayers record
 // per fldLayers record and frame buffer ([layer][buf]): counts of the layer drawing
@@ -160,12 +160,12 @@ extern s32              D_8012DB00[3][2];
 extern s32              D_8012D848[3][2];
 
 // read only by this unit's C so far (owners open)
-extern u32              padHeld;            // the buttons held (func_800258F4)
+extern u32              padHeld;            // the buttons held (Sys_ReadPads)
 extern u32              padHeldLast;        // last frame's padHeld
-extern s32              D_800D2FEC;         // func_800256DC of them
+extern s32              D_800D2FEC;         // Sys_ReleasedButtons of them
 extern s32              D_800D2F64;         // func_800258EC of the buttons pressed
 extern s32              D_800D2F68;
-extern s16              D_800D2EBC;         // the actor name's width (func_8002EC48)
+extern s16              D_800D2EBC;         // the actor name's width (Fld_DrawPlaceName)
 extern SPRT             D_8012D088[2];      // the actor name, per frame buffer
 extern DR_MODE          D_8012CED0[2];
 // the layers' primitive pools, per frame buffer and layer, and their flags (also 55710, 6824C).
@@ -189,32 +189,32 @@ extern s16              viewRows;           // and the period of Fld_ProjectLaye
 //
 // 13CAC.c
 //
-void func_800248CC( void );
-void func_80024950( s32 flag, s32 which );
-void func_80024C40( s32 flag );    // flag: 0x40000000 or 0x20000000 (a D_800D2C50 bit)
-void func_80024F48( void );        // starts with ResetGraph and StopRCnt (main, 33EE8, 48D0C)
-void func_80025130( s32 arg0, s32 arg1, s32 arg2 );
-void *func_80025208( s32 id );
-void *func_80025440( s32 id );
-void func_80025504( void );
-void func_80025584( void );
-void func_800255C0( void );
-s32  func_800256DC( s32 a, s32 b );
-s32  func_800256E8( s32 cur, s32 prev );
+void Fld_ReloadMap( void );
+void Sys_LoadUtBin( s32 flag, s32 which );
+void Fld_Resume( s32 flag );    // flag: 0x40000000 or 0x20000000 (a D_800D2C50 bit)
+void Sys_ExecOpening( void );        // starts with ResetGraph and StopRCnt (main, 33EE8, 48D0C)
+void Menu_EnterOverlayScreen( s32 arg0, s32 arg1, s32 arg2 );
+void *Sys_GetResource( s32 id );
+void *Sys_GetDevBuffer( s32 id );
+void Sys_InitPads( void );
+void Sys_StopPads( void );
+void Sys_InitMouse( void );
+s32  Sys_ReleasedButtons( s32 a, s32 b );
+s32  Sys_PressedButtons( s32 cur, s32 prev );
 s32  func_800258EC( u32 pressed );
-s32  func_800258F4( void );         // reads the controllers; returns D_800D2EF0 (-1: reset),
+s32  Sys_ReadPads( void );         // reads the controllers; returns D_800D2EF0 (-1: reset),
                                    // falling off the end (main tests it)
-s32  func_80026520( void );
-void func_80026538( u_long *ot, s32 i );
+s32  Sys_GetPadActions( void );
+void Gfx_AddMouseCursor( u_long *ot, s32 i );
 void Gfx_ResetView( view_t *view );
 void Gfx_TurnView( view_t *view, s32 x, s32 y, s32 z );
 void Gfx_ResetViewTurn( view_t *view );
 void Gfx_MoveView( view_t *view, s32 x, s32 y, s32 z );
 void Gfx_ResetViewMove( view_t *view );
 s32  Gfx_IsViewMoved( view_t *view );
-void func_800268DC( s32 r, s32 g, s32 b );
+void Fld_SetBgColour( s32 r, s32 g, s32 b );
 void Fld_ShowLayers( s32 flags );
-void func_80026938( void );
+void Fld_ResetWindows( void );
 void Fld_RedrawLayers( s32 arg0 );
 s32  Fld_FindRect( s32 x, s32 z, s16 *bounds );
 s32  Fld_EnterRect( s32 x, s32 z );
@@ -236,28 +236,28 @@ void Fld_PlaceWindows( void );
 void Fld_AddWindow( u_long *ot, u_long *ots, s32 buf, s32 i );
 void Fld_AddLayers( u_long **ot, s32 buf );
 void Fld_StepViewMotion( void );
-void func_8002B510( void );
-void func_8002B670( void );
-void func_8002B6A4( fldAnim_t *rec );
+void Fld_InitQuadLists( void );
+void Fld_ResetLayerCounts( void );
+void Fld_ResetAnim( fldAnim_t *rec );
 void Fld_InitAnim( fldAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 arg5 );
-void func_8002B7AC( void );
-s32  func_8002B7E8( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
+void Fld_ClearQuadLists( void );
+s32  Fld_PlaceQuad( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
                     view_t *view );
-s32  func_8002BBAC( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
+s32  Fld_PlaceLine( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
                     view_t *view );
-void func_8002BE88( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view );
-s32  func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view );    // 1 when
+void Fld_QueueItemIcon( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view );
+s32  Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view );    // 1 when
                                     // the countdown unk_1C runs out (with unk_18 0x8000), else 0
-void func_8002DAC4( void );
-void func_8002DB64( s32 mode );
-void func_8002DCFC( u_long *ot, s32 buf );
-void func_8002DC34( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+void Gfx_InitFade( void );
+void Gfx_StartFade( s32 mode );
+void Gfx_RunFades( u_long *ot, s32 buf );
+void Gfx_SetFade( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                     s32 arg7 );
-s32  func_8002DCCC( void );
-void func_8002D518( u_long **ot, s32 buf );    // main()'s OTs (10770.h)
-void func_8002E8C0( RECT *r );
-void func_8002E9D8( u_long *ot, s32 i );
-void func_8002EBBC( u_long *ot, s32 i );
-void func_8002EC48( u_long *ot, s32 buf );
+s32  Gfx_IsFading( void );
+void Fld_AddQuadLists( u_long **ot, s32 buf );    // main()'s OTs (10770.h)
+void Gfx_ClipToScreen( RECT *r );
+void Gfx_AddDrawArea( u_long *ot, s32 i );
+void Gfx_AddScreenArea( u_long *ot, s32 i );
+void Fld_DrawPlaceName( u_long *ot, s32 buf );
 
 #endif /* MAIN_13CAC_H */

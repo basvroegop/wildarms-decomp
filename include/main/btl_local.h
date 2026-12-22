@@ -1036,7 +1036,7 @@ extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches
 //
 // the battle overlay (not split yet)
 //
-s32  Card_PollEvents( void );         // reads the controllers in battle; 0 lets func_800258F4
+s32  Card_PollEvents( void );         // reads the controllers in battle; 0 lets Sys_ReadPads
                                     // (13CAC) read them
 void func_8017C290( btlCtx_t *ctx, btlUnit_t *target );
 void func_8017C2B4( btlCtx_t *ctx, btlUnit_t *target );

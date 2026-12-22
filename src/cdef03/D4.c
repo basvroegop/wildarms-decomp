@@ -420,13 +420,13 @@ void func_8017D24C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017D29C
 
-Command callback: func_8002DC34 (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA), light vectors D_80182374
+Command callback: Gfx_SetFade (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA), light vectors D_80182374
 (0x800, 0x800, 0x800), then spawns effect 0x517 from unit to target
 ================
 */
 s32 func_8017D29C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+    Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
     func_8017C6A8( 0x800, 0x800, 0x800, 0, 0, 0 );
     D_80182458.flags = 0x8000001;
     D_80182458.kind = 0x517;
@@ -548,7 +548,7 @@ void func_8017D5A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017D6F0
 
-Command callback: sound 0x1F, func_8002DC34 (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA), light
+Command callback: sound 0x1F, Gfx_SetFade (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA), light
 vectors D_80182374 (0, 0, 0), then spawns effect 0x517 from unit to target, its unk_C the
 lowest bit set in unit->attackElements (8 when none is)
 ================
@@ -563,7 +563,7 @@ s32 func_8017D6F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         }
     }
     Snd_Play( 0x1F );
-    func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+    Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
     func_8017C6A8( 0, 0, 0, 0, 0, 0 );
     D_80182458.flags = 0x800C003;
     D_80182458.kind = 0x517;
@@ -897,13 +897,13 @@ s32 func_8017E390( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 ================
 func_8017E3BC
 
-Command callback: func_8002DC34 (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA), then spawns effect 0x517
+Command callback: Gfx_SetFade (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA), then spawns effect 0x517
 from unit to target
 ================
 */
 s32 func_8017E3BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+    Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
     D_80182458.flags = 0x400C003;
     D_80182458.kind = 0x517;
     D_80182458.entryFlags = 2;

@@ -55,7 +55,7 @@ s32 func_8005EEB0( menuWindow_t *win )
 
     refresh = 0;
     result = 0;
-    if ( ( D_800D2C5C & 1 ) && ( ( pad = func_80026520() ) & 0x1000 ) ) {
+    if ( ( D_800D2C5C & 1 ) && ( ( pad = Sys_GetPadActions() ) & 0x1000 ) ) {
         id = gameState.party.ids[menuState->slot];
         ch = &gameState.chars[id];
         levels = charLevels[id];

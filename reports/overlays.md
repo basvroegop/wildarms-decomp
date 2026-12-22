@@ -16,7 +16,7 @@ Status after this lane: 165 byte gates OK after `rm -rf build asm && make split 
   id 23. The CD positions of the ids are the CdlLOC table at 0x80011020, which boot fills in.
 - **Loaders.** Each file was followed from its id to the read call (func_8002356C in 123A8, the read state
   machine Btl_StepRead in 55710), its destination and size. The destination buffers are the fixed
-  blocks of func_80025208 (13CAC): block -1 0x80164000, -2 0x8013F000, -3 0x801A8000, -4 0x8014F000,
+  blocks of Sys_GetResource (13CAC): block -1 0x80164000, -2 0x8013F000, -3 0x801A8000, -4 0x8014F000,
   -5 0x80164000, -6 0x801C8000, -7 0x801A7FFC, -11 0x801A8000 (13CAC .sdata).
 - **Load addresses, checked in the data.** Every resource file starts with a table of absolute pointers
   into its own load address (for example SY0.BIN: 0x80164100, 0x80164F00, ...), which confirms the
@@ -40,10 +40,10 @@ Status after this lane: 165 byte gates OK after `rm -rf build asm && make split 
 | 3 | SYS\SY1.BIN | data (resource table) | 0x80164000 (block -1) | 0x5B000 | func_80023754, when D_800D2C4F is set | - |
 | 4 | SYS\PC0.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | func_80023C3C (12B34) | - |
 | 5 | SYS\PC1.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | func_80023C3C, when D_800D2C4F is set | - |
-| 6 | SYS\UT0.OVR | **code** | 0x801B0000 | 0x10800 (file 0xFA20) | func_80025130 (13CAC) | ut0 |
-| 7 | SYS\UT0.BIN | data (resource table) | 0x801A8000 (block -3) | 0x7000 | func_80024950 (13CAC), which 0 | - |
-| 8 | SYS\UT1.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | func_80024950, which 1 | - |
-| 9 | SYS\UT2.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | func_80024950, which 2 | - |
+| 6 | SYS\UT0.OVR | **code** | 0x801B0000 | 0x10800 (file 0xFA20) | Menu_EnterOverlayScreen (13CAC) | ut0 |
+| 7 | SYS\UT0.BIN | data (resource table) | 0x801A8000 (block -3) | 0x7000 | Sys_LoadUtBin (13CAC), which 0 | - |
+| 8 | SYS\UT1.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | Sys_LoadUtBin, which 1 | - |
+| 9 | SYS\UT2.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | Sys_LoadUtBin, which 2 | - |
 | 10 | SYS\OP0.BIN | data (image data) | 0x80080000 | 0x40000 | OPENING.EXE func_80143C8C (not main) | - |
 | 11-15 | SYS\CH_R/Z/T/S/H.BIN | data (LZSS-packed) | 0x801A7FFC (block -7), unpacked to 0x801C8000 (block -6) | 0x16000 | func_80024024 (12B34) | - |
 | 16 | BIN\CDSTG.BIN | **code** + data, 128 entries of 0x91000 | 0x8014F000 (block -4 / -5) | 0x91000 | func_8002425C, func_800242AC, func_800246CC (12B34) | cdstg000-cdstg127 (not 025) |
@@ -60,7 +60,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 
 ## 3. SYS\UT0.OVR: module ut0 (part 1)
 
-- **Load:** func_80025130 (13CAC) reads 0x10800 bytes of file id 6 (`D_800D2EEC[4]`) to D_8001E508
+- **Load:** Menu_EnterOverlayScreen (13CAC) reads 0x10800 bytes of file id 6 (`D_800D2EEC[4]`) to D_8001E508
   (= 0x801B0000). On the PCsim host it reads the file of the same name from directory "UT0". Then it calls
   func_800A67B0.
 - **Layout:** there is no header. The file is .rodata, .text and .data from offset 0, 0xFA20 bytes in all.
@@ -77,7 +77,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   func_801B6BCC, func_801BB6D8 and func_801BD84C. func_800A6DE8 calls func_801B2204, func_801B6EAC,
   func_801BBA3C and func_801BDB18. func_800A6FB0 calls func_801B2B50, func_801B6F28, func_801BCEAC and
   func_801BDB78. func_800A7128 calls func_801B0AD4, func_801B5A48, func_801BB41C and func_801BD438.
-  func_800258F4 (13CAC) reaches the overlay's pad reader as well. All 17 placeholder names are in
+  Sys_ReadPads (13CAC) reaches the overlay's pad reader as well. All 17 placeholder names are in
   `config/symbols.ut0.txt` and `config/symbols.main.txt`.
 - **Libraries:** none (`config/original_asm.ut0.txt`). Every libapi/libgpu/libc call (`_card_*`,
   `open`/`read`/`erase`, `TestEvent`, `SetPolyFT4`, `sprintf`, ...) goes to WILDARMS.EXE's copy.
@@ -1228,7 +1228,7 @@ per-module numbers in the appendix are those of the split (before the C).
 
 | file | evidence |
 |---|---|
-| SY0.BIN, SY1.BIN | **Zero** `jr $ra` and zero prologues. A resource table (pointers 0x80164100, ...), which func_80025208 hands out as resources 0-99. |
+| SY0.BIN, SY1.BIN | **Zero** `jr $ra` and zero prologues. A resource table (pointers 0x80164100, ...), which Sys_GetResource hands out as resources 0-99. |
 | PC0.BIN, PC1.BIN | **Zero** `jr $ra` and prologues (1-2 `sw $ra` words, random). Table at 0x8013F100, resources 600-899. |
 | UT0.BIN, UT1.BIN, UT2.BIN | **Zero** `jr $ra` and prologues. Table at 0x801A8100. |
 | OP0.BIN | **Zero** `jr $ra` and prologues. No pointer table: raw 16-bit pixel words. Read by OPENING.EXE. |

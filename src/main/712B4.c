@@ -1300,7 +1300,7 @@ Btl_PartyGuardian
 UNITH_GUARDIAN, the Guardian's attack (invented name, R7): runs the command through
 func_8008FDC0 (the battle overlay's handler) each time btlObjs[11] reaches a new frame (or ends
 its animation). Once it is done: Btl_SetObjFlags, the colour back, the party's textures again
-(records 0..2), the camera home and savedBattleView back, a white fade (func_8002DC34) and
+(records 0..2), the camera home and savedBattleView back, a white fade (Gfx_SetFade) and
 Btl_SummonGuardian (after Btl_HitTargets, except for Guardians 15, 16, 18, 36 and 37), then
 UNITH_IDLE once btlMsgBox is done
 ================
@@ -1364,11 +1364,11 @@ s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 103:
         if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
-            func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 1, -8 );
+            Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0, 0, 0, 1, -8 );
         }
         break;
     case 104:
-        if ( !func_8002DCCC() ) {
+        if ( !Gfx_IsFading() ) {
             unit->step++;
             switch ( unit->cmd->action ) {
             case 15:

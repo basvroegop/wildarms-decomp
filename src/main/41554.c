@@ -365,7 +365,7 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         ret = -1;
         break;
     case 16:
-        if ( func_80026520() & 0x380000 ) {
+        if ( Sys_GetPadActions() & 0x380000 ) {
             line->pos++;
             box->unk_B4 = 0;
             if ( *TEXT_POS( line ) == '\0' && D_800D2648 == 0 ) {
@@ -433,7 +433,7 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
                 box->unk_9E = TEXT_POS( line )[1] - '0' + 2;
             }
         }
-        if ( box->unk_9E != 2 && box->unk_9E != 3 && ( func_80026520() & 0x380000 ) ) {
+        if ( box->unk_9E != 2 && box->unk_9E != 3 && ( Sys_GetPadActions() & 0x380000 ) ) {
             func_800526B0( box );
         }
         break;
@@ -1212,7 +1212,7 @@ void Menu_PlacePanelPrims( menuPanelPrims_t *rec, RECT *rect, s32 buf )
     area.y = rect->y + 8 + buf * gameSettings.screenH + gameSettings.screenY;
     area.w = rect->w - 16;
     area.h = rect->h;
-    func_8002E8C0( &area );
+    Gfx_ClipToScreen( &area );
     SetDrawArea( &rec->area, &area );
     sprt = rec->frame;
     for ( i = 0; i < 9; i++, sprt++ ) {

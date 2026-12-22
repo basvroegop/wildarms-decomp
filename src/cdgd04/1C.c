@@ -67,7 +67,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( !D_8017D438 ) {
             if ( obj->anim.frame == 19 || obj->anim.frame == 24 ||
                  obj->anim.frame == 43 || obj->anim.frame == 45 ) {
-                func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+                Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             } else if ( obj->anim.frame == 20 ) {
                 func_8017C974( ctx, unit, NULL, &obj->view.trans, -0x118, -0x136 );
             } else if ( obj->anim.frame == 40 ) {
@@ -90,7 +90,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         } else {
             if ( obj->anim.frame == 8 || obj->anim.frame == 12 ||
                  obj->anim.frame == 38 || obj->anim.frame == 42 ) {
-                func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+                Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             } else if ( obj->anim.frame == 10 ) {
                 func_8017C974( ctx, unit, NULL, &obj->view.trans, -0xB4, -0xB4 );
                 func_8017C8B0( ctx, obj );
@@ -124,13 +124,13 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 5:
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
-            func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
+            Gfx_SetFade( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             Snd_FadeOutXaTrack();
         }
         break;
     case 6:
-        if ( !func_8002DCCC() ) {
+        if ( !Gfx_IsFading() ) {
             Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;

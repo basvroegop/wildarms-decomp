@@ -645,7 +645,7 @@ Btl_InitCtx
 Clears all of ctx and sets up a battle: the colours, vector, turn and matrix from .data, the
 screen offsets (Btl_ResetScreen), and carves the pools: per buffer the POLY_FT3s, sprites and
 DR_MODEs in D_800EB9D8 and the POLY_F3s and lines in D_80106538; the objects, models and parts
-in the second record of the field's D_800E1140 (marked in use and empty, as func_8002B510 does);
+in the second record of the field's D_800E1140 (marked in use and empty, as Fld_InitQuadLists does);
 the part data and vertices in D_800F7F28; the effects and unit objects in the overlay's work
 area; the party's animation buffers, and the party group ctx->groups.group[GROUP_PARTY]
 ================
@@ -1433,7 +1433,7 @@ void Btl_Enter( void )
     ctx->buttons = 0;
     D_8012D228.unk_1A |= 0x80;
     Btl_OpenBoxes( ctx );
-    func_8002DB64( 1 );
+    Gfx_StartFade( 1 );
     D_800D2CF4 = 0;
     D_800D2D78 = 0;
     D_800D2D2C = 0;
@@ -1484,7 +1484,7 @@ void Btl_Leave( void )
     D_8012D228.unk_1A &= ~0x80;
     D_800D2C50 &= ~0x40000000;
     Fld_ShowLayers( 1 );
-    func_80024C40( 0x40000000 );
+    Fld_Resume( 0x40000000 );
 }
 
 /*

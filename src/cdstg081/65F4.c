@@ -74,7 +74,7 @@ func_80155798
 
 Starts main's screen fade (D_8012D0B0) from the colour (arg0, arg1, arg2) to (arg3, arg4,
 arg5); the sign of arg7 picks the kind, its size goes to unk_4. A copy of WILDARMS.EXE's
-func_8002DC34, through the interface table; nothing in this program calls it
+Gfx_SetFade, through the interface table; nothing in this program calls it
 ================
 */
 void func_80155798( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,

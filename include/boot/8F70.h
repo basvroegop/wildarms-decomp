@@ -83,10 +83,10 @@ extern char             D_80046F60[];       // the path of the next program
 //
 s32  Fld_GetArea( void );
 void func_800248B8( void );
-void func_800248CC( void );
-void func_80025504( void );
-void func_80025584( void );
-void *func_80025208( s32 id );
+void Fld_ReloadMap( void );
+void Sys_InitPads( void );
+void Sys_StopPads( void );
+void *Sys_GetResource( s32 id );
 void func_80019BC0( void );
 void func_80019CA0( DISPENV *disp, DRAWENV *draw, s32 buf );
 void func_80019D64( void );

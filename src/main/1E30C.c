@@ -387,7 +387,7 @@ void func_8002F878( void )
     u8      *data;
 
     for ( i = 0; i < 4; i++ ) {
-        data = func_80025208( i + 300 );
+        data = Sys_GetResource( i + 300 );
         if ( data != NULL ) {
             rect = &fldMap.unk_38->unk_124[i];
             func_8002F6E8( data, rect->x, rect->y, rect->w, rect->h );

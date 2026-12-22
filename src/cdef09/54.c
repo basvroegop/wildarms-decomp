@@ -645,7 +645,7 @@ func_8017DD28
 Effect handler. Step 1 counts the record's timer unk_6 down; for kind 1 (the effect's unk_C)
 it tints the scene (Btl_SetFieldColor: 0x40 grey over 16 frames) and lights the target's object
 (Btl_SetObjLight) with the colour matrix colours and the colour 0x40 grey, for kind 3 it fades the
-screen (func_8002DC34) to blue; then the record moves on and each entry's object (one without a
+screen (Gfx_SetFade) to blue; then the record moves on and each entry's object (one without a
 model) shows (kind unk_1, 1) at its start for 16 frames. Step 2 steps each object along its move
 and shows Btl_StartPlainEffect's kind 0, 0x66 at its place every fourth frame until its frames run out.
 When none is left the record ends, takes one from btlEffectsLeft and is freed; for kind 2 the scene
@@ -681,7 +681,7 @@ void func_8017DD28( btlCtx_t *ctx, btlEffect_t *rec )
                            colour );
         }
         if ( btlEffectArgs[rec - btlEffects].arg == 3 ) {
-            func_8002DC34( 0, 0, 0xFF, 0, 0, 0xFA, 1, -1 );
+            Gfx_SetFade( 0, 0, 0xFF, 0, 0, 0xFA, 1, -1 );
         }
         rec->step++;
         entry = rec->entries;

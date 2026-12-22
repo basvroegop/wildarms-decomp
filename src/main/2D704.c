@@ -8,11 +8,11 @@
 #include <abs.h>
 
 // BUG: 13CAC's RECT, declared here as a larger object of unknown size (decision R): this unit
-// keeps its address in a register (func_80041AE8), which GCC 2.7 does only for an object that is
+// keeps its address in a register (Fld_EffectGrapple), which GCC 2.7 does only for an object that is
 // not small data; 13CAC reaches the same RECT through $gp. US and EU exact with this view
 extern RECT D_800D2CA0[];   // RULE-EXCEPTION: R2, decision R
 // BUG: the loose field D_800D2E0A (unk_6 of the menu record mainMenuRing), not the record
-// (decision N): func_80041AE8 stores it as a scalar of its own (EU orders that store so)
+// (decision N): Fld_EffectGrapple stores it as a scalar of its own (EU orders that store so)
 extern s16  D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see above)
 
 // this unit's .sdata
@@ -29,13 +29,13 @@ u16 D_800D3048;
 
 /*
 ================
-func_8003E324
+Fld_ClearEffects
 
 Frees the D_8012DEA8 records (with keep > 0, not those of kinds 12, 13 and 15), clears
 D_800D2F8C, D_800D2E20, D_800D2E4C and D_800D2DCC, sets D_800D2CBC and runs Fld_ResetTools
 ================
 */
-void func_8003E324( s32 keep )
+void Fld_ClearEffects( s32 keep )
 {
     unk8012DEA8_t *rec;
     s32 i;
@@ -55,26 +55,26 @@ void func_8003E324( s32 keep )
 
 /*
 ================
-func_8003E3A8
+Fld_GetEffect
 
 Record i of D_8012DEA8
 ================
 */
-unk8012DEA8_t *func_8003E3A8( s32 i )
+unk8012DEA8_t *Fld_GetEffect( s32 i )
 {
     return &D_8012DEA8[i];
 }
 
 /*
 ================
-func_8003E3BC
+Fld_StartAnimEffect
 
 Init handler (D_800C7EA4): starts the record's animation id at entry arg2 (flags 0x200 for
 kind 20); a record tied to an actor (unk_7C) with actor flag 0x100000 runs the actor's script
 of kind unk_4->unk_A (Fld_StartActorScript), unless D_8010E160 is clear and a script runs already
 ================
 */
-void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartAnimEffect( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     fldActor_t *actor;
 
@@ -98,14 +98,14 @@ void func_8003E3BC( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_8003E4C0
+Fld_EffectAnim
 
 Update handler: follows actor unk_7C when it has one (kind 20: 12 above it, and ends once the
-actor's flag 0x2 is clear), places the draw area as func_80040140 does, and ends when
-func_8002C0F8 says so; counts unk_18 while fldRunning is clear
+actor's flag 0x2 is clear), places the draw area as Fld_EffectFootprint does, and ends when
+Fld_RunAnim says so; counts unk_18 while fldRunning is clear
 ================
 */
-void func_8003E4C0( unk8012DEA8_t *rec )
+void Fld_EffectAnim( unk8012DEA8_t *rec )
 {
     fldLayer_t          *layer;
     fldBody_t           *body;
@@ -148,7 +148,7 @@ void func_8003E4C0( unk8012DEA8_t *rec )
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
     rec->unk_0.pos.vy = sy;
-    if ( func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL ) ) {
+    if ( Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL ) ) {
         rec->unk_60 = 0;
     }
     if ( fldRunning == 0 ) {
@@ -158,7 +158,7 @@ void func_8003E4C0( unk8012DEA8_t *rec )
 
 /*
 ================
-func_8003E754
+Fld_StartScatter
 
 Init handler (D_800C7EA4): sets the record up by kind from random bits (an offset dx, dz of 0..15
 and a frame k), moving its start unk_70, unk_74 around its direction or a random one, then
@@ -166,7 +166,7 @@ starts its animation id at entry arg2 with the kind's flags (frame k & 3 unless 
 was cleared to -1)
 ================
 */
-void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartScatter( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     fldBody_t       *body;
     s32             r;
@@ -246,16 +246,16 @@ void func_8003E754( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_8003EC40
+Fld_EffectScatter
 
 Update handler: kinds 6 and 10 fall by unk_68 (counted down each frame), kind 11 too until it
 is back at -32 and ends; then circles round unk_70, unk_74 at half the radius unk_64 in its
-direction, places the draw area as func_80040140 does, ends when func_8002C0F8 says so and
+direction, places the draw area as Fld_EffectFootprint does, ends when Fld_RunAnim says so and
 otherwise turns (unk_64 counts up) while it has a direction; counts unk_18 while fldRunning is
 clear
 ================
 */
-void func_8003EC40( unk8012DEA8_t *rec )
+void Fld_EffectScatter( unk8012DEA8_t *rec )
 {
     fldAnim_t       *anim;
     fldLayer_t      *layer;
@@ -311,7 +311,7 @@ void func_8003EC40( unk8012DEA8_t *rec )
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
     anim->pos.vy = sy;
-    if ( func_8002C0F8( anim, body->y >> 5, -1, NULL ) ) {
+    if ( Fld_RunAnim( anim, body->y >> 5, -1, NULL ) ) {
         rec->unk_60 = 0;
     } else if ( fldRunning && body->dir >= 0 ) {
         rec->unk_64++;
@@ -323,14 +323,14 @@ void func_8003EC40( unk8012DEA8_t *rec )
 
 /*
 ================
-func_8003EFF0
+Fld_StartBombs
 
 Init handler (D_800C7EA4): while fewer than 8 run (D_800D2E20), plays sound 10 and starts the
 record's animation 0x25A at entry 2 with a 0x18 x 0x18 extent, and D_800E0590's at entry 0x13;
 the record is freed otherwise
 ================
 */
-void func_8003EFF0( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartBombs( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     if ( D_800D2E20 < 8 ) {
         Snd_PlayPanned( 10, D_800D2FD8 );
@@ -351,12 +351,12 @@ void func_8003EFF0( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_8003F0B0
+Fld_EffectBombs
 
-Update handler: places the draw area as func_80040140 does; when func_8002C0F8 says the drop has
+Update handler: places the draw area as Fld_EffectFootprint does; when Fld_RunAnim says the drop has
 landed, the first time (body unk_0 0) starts animation entry 3 of 0x25A at height -0x100 with
 sound 9 and sets up every actor func_8003A130 finds under it (its own animation, the splash of
-func_800428E0), and the second time ends the record; until then D_800E0590 follows it. Counts
+Fld_BreakActor), and the second time ends the record; until then D_800E0590 follows it. Counts
 unk_18 while fldRunning is clear, with D_800D2C50 flag 0x2 before the landing, or while the
 player runs action 9
 
@@ -365,7 +365,7 @@ reload, but at allocation time anim has the two extra uses that put it ahead of 
 With one increment under an || chain the two registers swap
 ================
 */
-void func_8003F0B0( unk8012DEA8_t *rec )
+void Fld_EffectBombs( unk8012DEA8_t *rec )
 {
     fldLayer_t          *layer;
     fldAnim_t           *anim;
@@ -398,12 +398,12 @@ void func_8003F0B0( unk8012DEA8_t *rec )
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
     anim->pos.vy = sy;
-    if ( func_8002C0F8( anim, body->y >> 5, -1, NULL ) ) {
+    if ( Fld_RunAnim( anim, body->y >> 5, -1, NULL ) ) {
         if ( body->flags == 0 ) {
             body->flags = 1;
             Fld_InitAnim( anim, 0x25A, 3, 0, 0, 1 );
             body->y = -0x100;
-            func_8002C0F8( anim, -8, -1, NULL );
+            Fld_RunAnim( anim, -8, -1, NULL );
             Snd_PlayPanned( 9, anim->pos.vx );
             i = 0;
             for ( ;; ) {
@@ -415,7 +415,7 @@ void func_8003F0B0( unk8012DEA8_t *rec )
                 Fld_InitAnim( &actor->anim, actor->def->unk_6 / 100 + 400,
                                actor->def->unk_6 % 100, 0, actor->anim.flags, 0 );
                 D_8010DFB8.unk_0[14].n = -1;
-                func_800428E0( body, actor, actor->def->unk_B );
+                Fld_BreakActor( body, actor, actor->def->unk_B );
             }
         } else {
             rec->unk_60 = 0;
@@ -425,7 +425,7 @@ void func_8003F0B0( unk8012DEA8_t *rec )
         D_800E0590.pos.vx = anim->pos.vx;
         D_800E0590.pos.vy = anim->pos.vy;
         D_800E0590.pos.vz = anim->pos.vz;
-        func_8002C0F8( &D_800E0590, 0, -1, NULL );
+        Fld_RunAnim( &D_800E0590, 0, -1, NULL );
     }
     if ( fldRunning == 0 ) {
         anim->hold++;
@@ -438,14 +438,14 @@ void func_8003F0B0( unk8012DEA8_t *rec )
 
 /*
 ================
-func_8003F4B8
+Fld_StartShard
 
 Init handler (D_800C7EA4): starts the record's animation id at entry arg2 (mirrored at random)
 and sets it up from random bits: unk_64 0..3, unk_68 64..88 (unk_78 192 less), frame 0 and
 unk_18 0..63, a 4 x 4 extent and a direction 0..23; then D_800E0590's animation 0x13
 ================
 */
-void func_8003F4B8( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartShard( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     s32 r;
 
@@ -469,17 +469,17 @@ void func_8003F4B8( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_8003F5D8
+Fld_EffectShard
 
 Update handler: circles round unk_70, unk_74 at half the radius unk_64 in the body's direction,
-held back by func_80044360 (the circle stops growing while it is), places the draw area as
-func_80040140 does, and on odd counts of unk_6C draws itself and D_800E0590 at its place. While
+held back by Fld_BlockStep (the circle stops growing while it is), places the draw area as
+Fld_EffectFootprint does, and on odd counts of unk_6C draws itself and D_800E0590 at its place. While
 fldRunning is set it rises (body unk_0 0: by unk_68, slowing by 4), then falls back to the
 ground (1, 2: speeding up by 4) and bounces with half the speed unk_78, shrinking the circle on
 odd counts once bouncing; it ends when the bounce speed is 0
 ================
 */
-void func_8003F5D8( unk8012DEA8_t *rec )
+void Fld_EffectShard( unk8012DEA8_t *rec )
 {
     fldLayer_t      *layer;
     fldBody_t       *body;
@@ -501,7 +501,7 @@ void func_8003F5D8( unk8012DEA8_t *rec )
     dz = z;
     body->x = rec->unk_70;
     body->z = rec->unk_74;
-    func_80044360( body, &dx, &dz, 2 );
+    Fld_BlockStep( body, &dx, &dz, 2 );
     moved = 0;
     if ( x != dx || z != dz ) {
         moved = 1;
@@ -527,11 +527,11 @@ void func_8003F5D8( unk8012DEA8_t *rec )
     }
     rec->unk_0.pos.vy = sy;
     if ( rec->unk_6C & 1 ) {
-        func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
+        Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL );
         D_800E0590.pos.vx = rec->unk_0.pos.vx;
         D_800E0590.pos.vy = rec->unk_0.pos.vy;
         D_800E0590.pos.vz = rec->unk_0.pos.vz;
-        func_8002C0F8( &D_800E0590, 0, -1, NULL );
+        Fld_RunAnim( &D_800E0590, 0, -1, NULL );
     }
     if ( fldRunning ) {
         if ( !moved ) {
@@ -572,14 +572,14 @@ void func_8003F5D8( unk8012DEA8_t *rec )
 
 /*
 ================
-func_8003FA70
+Fld_StartPGlove
 
-Init handler (D_800C7EA4): like func_8003F4B8 (unk_64 1..3 here), with a random direction and
+Init handler (D_800C7EA4): like Fld_StartShard (unk_64 1..3 here), with a random direction and
 the extent of the actor the record is tied to (unk_7C); starts its animation id at entry arg2
 and D_800E0590's at entry 0x13
 ================
 */
-void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartPGlove( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     fldActor_t *actor;
     fldBody_t *body;
@@ -613,19 +613,19 @@ void func_8003FA70( unk8012DEA8_t *rec, s32 id, s32 arg2 )
     Fld_InitAnim( &D_800E0590, 0x25A, 0x13, 0, 2, 0 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_8003FBC8);
+INCLUDE_ASM("asm/main/nonmatchings/2D704", Fld_EffectPGlove);
 #ifdef NON_MATCHING
 /*
 ================
-func_8003FBC8
+Fld_EffectPGlove
 
-Update handler: func_8003F5D8 without D_800E0590, drawn every frame
+Update handler: Fld_EffectShard without D_800E0590, drawn every frame
 
 NON_MATCHING, MATCH-PENDING by review (2026-12-01): byte-exact only with the constant flag
 below (draw = 1, tested right away), which is a fakematch (R17): the flag carries no meaning
 and only steers the register. What it shows: retail's state switch compares with a 1 that
 lives in $s2, a call-saved register, so in the original a value of 1 was live across the draw
-call. Sibling func_8003F5D8 tests a real flag, rec->unk_6C & 1, at that spot, so the original
+call. Sibling Fld_EffectShard tests a real flag, rec->unk_6C & 1, at that spot, so the original
 may have had a real condition there. Without the flag the 1 is loaded into $v0 at the compare
 (3 of 276 words); a flag that is set and not tested is dropped
 Lane 79 (2026-12-12): EU (cdk) is exact with the flag and 4 words off without it, so EU also
@@ -633,7 +633,7 @@ has a value of 1 live there; still held, no decision covers a constant flag and 
 source for the 1 was found
 ================
 */
-void func_8003FBC8( unk8012DEA8_t *rec )
+void Fld_EffectPGlove( unk8012DEA8_t *rec )
 {
     fldLayer_t      *layer;
     fldBody_t       *body;
@@ -656,7 +656,7 @@ void func_8003FBC8( unk8012DEA8_t *rec )
     dz = z;
     body->x = rec->unk_70;
     body->z = rec->unk_74;
-    func_80044360( body, &dx, &dz, 2 );
+    Fld_BlockStep( body, &dx, &dz, 2 );
     moved = 0;
     if ( x != dx || z != dz ) {
         moved = 1;
@@ -683,7 +683,7 @@ void func_8003FBC8( unk8012DEA8_t *rec )
     rec->unk_0.pos.vy = sy;
     draw = 1;
     if ( draw ) {
-        func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
+        Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL );
     }
     if ( fldRunning ) {
         if ( !moved ) {
@@ -725,31 +725,31 @@ void func_8003FBC8( unk8012DEA8_t *rec )
 
 /*
 ================
-func_80040018
+Fld_SetFootprints
 
 Sets D_800D2DCC
 ================
 */
-void func_80040018( s32 n )
+void Fld_SetFootprints( s32 n )
 {
     D_800D2DCC = n;
 }
 
 /*
 ================
-func_80040024
+Fld_GetFootprints
 
 D_800D2DCC
 ================
 */
-s32 func_80040024( void )
+s32 Fld_GetFootprints( void )
 {
     return D_800D2DCC;
 }
 
 /*
 ================
-func_80040030
+Fld_StartFootprint
 
 Init handler (D_800C7EA4): while fewer than 20 run (D_800D2E4C) and D_800D2DCC is set, moves
 the record by its direction's D_800C7E14, D_800C7E2C offsets (on the side D_800D2CBC, which
@@ -757,7 +757,7 @@ flips each time), starts its animation id at the direction's D_800C7DE4 entry (o
 negative side) and colours it grey D_800D2DCC; the record is freed otherwise
 ================
 */
-void func_80040030( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartFootprint( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     if ( D_800D2E4C < 20 && D_800D2DCC != 0 ) {
         rec->unk_30.body.x += D_800C7E14[rec->unk_30.body.dir] * D_800D2CBC;
@@ -776,7 +776,7 @@ void func_80040030( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_80040140
+Fld_EffectFootprint
 
 Update handler: places the draw area like Fld_PlaceAnim, but wrapped to the 0x1000 map with
 worldMode set and, with its flag 0x80, on a sine wave in y (period viewRows); with
@@ -788,7 +788,7 @@ arms' common tail (the halving, the scale load, the multiply), which gives retai
 and schedule. The fade is written with -= 1 (x-- gives another store order)
 ================
 */
-void func_80040140( unk8012DEA8_t *rec )
+void Fld_EffectFootprint( unk8012DEA8_t *rec )
 {
     fldLayer_t *layer;
     fldBody_t *body;
@@ -817,7 +817,7 @@ void func_80040140( unk8012DEA8_t *rec )
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
     rec->unk_0.pos.vy = sy;
-    func_8002C0F8( &rec->unk_0, 0, -1, NULL );
+    Fld_RunAnim( &rec->unk_0, 0, -1, NULL );
     if ( fldRunning != 0 && --rec->unk_6C <= rec->unk_0.r ) {
         rec->unk_0.r -= 1;
         rec->unk_0.g -= 1;
@@ -831,13 +831,13 @@ void func_80040140( unk8012DEA8_t *rec )
 
 /*
 ================
-func_8004039C
+Fld_StartOrbit
 
 Init handler: the body's unk_C -0x300, a random angle in its unk_18 and unk_1A, unk_64 160,
 unk_6C 1, unk_68 0; sets up the animation of resource id
 ================
 */
-void func_8004039C( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartOrbit( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     rec->unk_30.body.y = -0x300;
     rec->unk_30.body.centreX = rec->unk_30.body.centreZ = rand() & 0xFFF;
@@ -849,10 +849,10 @@ void func_8004039C( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_80040420
+Fld_EffectOrbit
 
 Update handler: circles at radius unk_64 round the leader's place unk_68 frames back (leaderTrailX,
-leaderTrailZ), on the leader's layer, and places the draw area as func_80040140 does, drawn while
+leaderTrailZ), on the leader's layer, and places the draw area as Fld_EffectFootprint does, drawn while
 the leader has flag 0x1. While fldRunning is set it turns its angles by 0x40 and falls one
 place further back every eighth frame (at most 15) while the leader is not at the place before
 its own, else comes one place nearer (at least 1); while the player's unk_F0 is positive or
@@ -860,7 +860,7 @@ unk_F6 negative the circle shrinks to 8 (16 with worldMode clear), then counts u
 while unk_F6 is positive; otherwise it grows and ends past 160, clearing unk_F6
 ================
 */
-void func_80040420( unk8012DEA8_t *rec )
+void Fld_EffectOrbit( unk8012DEA8_t *rec )
 {
     fldLayer_t      *layer;
     fldBody_t       *body;
@@ -896,7 +896,7 @@ void func_80040420( unk8012DEA8_t *rec )
     rec->unk_0.pos.vy = sy;
     rec->unk_0.depth = body->layer;
     if ( gameState.leader->body.flags & 0x1 ) {
-        func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
+        Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL );
     }
     if ( fldRunning ) {
         body->centreX = ( body->centreX + 0x40 ) & 0xFFF;
@@ -943,14 +943,14 @@ void Fld_PlaceAnim( fldAnim_t *anim, fldBody_t *body, fldLayer_t *layer )
 
 /*
 ================
-func_80040910
+Fld_StartGuitar
 
-Init handler for func_800409CC: at the party leader's place (z doubled), unk_14 0, a life of 64
+Init handler for Fld_EffectGuitar: at the party leader's place (z doubled), unk_14 0, a life of 64
 frames (unk_74), a random fall unk_10 (-3..4) and sway unk_70 (8..23 either way); sets up the
 animation of resource id
 ================
 */
-void func_80040910( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartGuitar( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     fldBody_t *leader;
     s32 sway;
@@ -972,7 +972,7 @@ void func_80040910( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_800409CC
+Fld_EffectGuitar
 
 Update handler: the body's place from unk_18 + unk_14 / 64 and unk_1A / 2 - unk_10 / 32, on the
 leader's layer, drawn at height unk_C / 32. With fldRunning set, unk_14 grows by unk_74, which
@@ -980,7 +980,7 @@ counts down to the end of the record; meanwhile unk_1A falls and unk_10 sways by
 turns round at 0 to a random 8..23 the other way
 ================
 */
-void func_800409CC( unk8012DEA8_t *rec )
+void Fld_EffectGuitar( unk8012DEA8_t *rec )
 {
     fldLayer_t *layer = gameState.player->layer;
 
@@ -989,7 +989,7 @@ void func_800409CC( unk8012DEA8_t *rec )
     rec->unk_30.body.layer = gameState.leader->body.layer;
     Fld_PlaceAnim( &rec->unk_0, &rec->unk_30.body, layer );
     rec->unk_0.depth = rec->unk_30.body.layer;
-    func_8002C0F8( &rec->unk_0, rec->unk_30.body.y >> 5, -1, NULL );
+    Fld_RunAnim( &rec->unk_0, rec->unk_30.body.y >> 5, -1, NULL );
     if ( fldRunning != 0 ) {
         rec->unk_30.body.fracZ += rec->unk_74;
         if ( --rec->unk_74 == 0 ) {
@@ -1012,13 +1012,13 @@ void func_800409CC( unk8012DEA8_t *rec )
 
 /*
 ================
-func_80040B0C
+Fld_StartSkates
 
 Init handler: the body's unk_18, unk_1A from the party leader's place, unk_6C from
 D_800D2F26; sets up the animation of resource id
 ================
 */
-void func_80040B0C( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartSkates( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     fldBody_t *leader;
 
@@ -1031,14 +1031,14 @@ void func_80040B0C( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_80040B5C
+Fld_EffectSkates
 
 Update handler: the body at the leader's place unk_6C frames ago (leaderTrailX, leaderTrailZ) on
 the leader's layer, with the player's animation (unk_10, unk_14, and unk_16 | 0x18); the record
 ends when the player's unk_14A.unk_0 is 0
 ================
 */
-void func_80040B5C( unk8012DEA8_t *rec )
+void Fld_EffectSkates( unk8012DEA8_t *rec )
 {
     fldLayer_t *layer = gameState.player->layer;
 
@@ -1050,7 +1050,7 @@ void func_80040B5C( unk8012DEA8_t *rec )
     rec->unk_0.resId = gameState.player->anim.resId;
     rec->unk_0.entry = gameState.player->anim.entry;
     rec->unk_0.flags = gameState.player->anim.flags | 0x18;
-    func_8002C0F8( &rec->unk_0, rec->unk_30.body.y >> 5, -1, NULL );
+    Fld_RunAnim( &rec->unk_0, rec->unk_30.body.y >> 5, -1, NULL );
     if ( gameState.player->act.state == 0 ) {
         rec->unk_60 = 0;
     }
@@ -1058,7 +1058,7 @@ void func_80040B5C( unk8012DEA8_t *rec )
 
 /*
 ================
-func_80040C64
+Fld_StartHanpan
 
 Init handler (D_800C7EA4): a 12 x 12 extent raised by 4, unk_24 3, unk_6C from D_800D2F38;
 starts its animation id at its direction's D_800C7E44 entry less 5, and D_800E0590's at entry
@@ -1066,7 +1066,7 @@ starts its animation id at its direction's D_800C7E44 entry less 5, and D_800E05
 D_8012D880, D_8012D828) with its place, direction and animation entry
 ================
 */
-void func_80040C64( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartHanpan( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     fldBody_t *body;
     s32 i;
@@ -1098,14 +1098,14 @@ void func_80040C64( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_80040D98
+Fld_EffectHanpan
 
 Update handler of the pushed block and the blocks that follow it in a train (unk_6C, their place
-in it; func_80040C64 sets them up). The first (unk_6C 0) steps by state unk_68 while fldRunning
+in it; Fld_StartHanpan sets them up). The first (unk_6C 0) steps by state unk_68 while fldRunning
 is set: 0 slides by its speed unk_24 in its direction, the remainder in unk_10 and unk_14,
 stops at an actor it hits (unk_58; with flag 0x80004000 the actor's script id goes to
 D_8010DFB8 slot 12 and it plays sound 0x1E1, with flag 0x8000000 the block snaps onto it, sound
-0x1E5 with flag 0x40000; both go to state 3 with sound 0x1E7), at a wall (func_80044360) or at
+0x1E5 with flag 0x40000; both go to state 3 with sound 0x1E7), at a wall (Fld_BlockStep) or at
 the screen edge, and then turns to circle the leader at its distance; 1 closes in on the leader
 by unk_24 a frame until 2, which sits on the leader for unk_7C frames and ends the record; 3
 waits for the script (fldMap) and goes on to 1 with sounds 0x1E6 and 0x1E7. A turn starts
@@ -1114,7 +1114,7 @@ and animation from the trail, four entries apart. The first shifts the trail by 
 and puts its own place at the end; all draw while on screen (the others only while they move)
 ================
 */
-void func_80040D98( unk8012DEA8_t *rec )
+void Fld_EffectHanpan( unk8012DEA8_t *rec )
 {
     fldLayer_t          *layer;
     fldPlace_t          *place;
@@ -1193,7 +1193,7 @@ void func_80040D98( unk8012DEA8_t *rec )
                     moved = 1;
                 }
                 if ( rec->unk_68 == 0 ) {
-                    func_80044360( &place->body, &dx, &dz, 2 );
+                    Fld_BlockStep( &place->body, &dx, &dz, 2 );
                     if ( x != dx || z != dz ) {
                         moved = 1;
                         if ( ABS( dx ) >= 9 ) {
@@ -1326,16 +1326,16 @@ void func_80040D98( unk8012DEA8_t *rec )
         if ( rec->unk_0.pos.vx > cullLeft && rec->unk_0.pos.vx < cullRight
              && rec->unk_0.pos.vy > cullTop && rec->unk_0.pos.vy < cullBottom ) {
             if ( rec->unk_6C == 0 ) {
-                func_8002C0F8( &rec->unk_0, place->body.y >> 5, -1, NULL );
+                Fld_RunAnim( &rec->unk_0, place->body.y >> 5, -1, NULL );
                 if ( rec->unk_68 == 3 ) {
                     D_800E0590.pos.vx = rec->unk_0.pos.vx;
                     D_800E0590.pos.vy = rec->unk_0.pos.vy;
                     D_800E0590.pos.vz = rec->unk_0.pos.vz;
-                    func_8002C0F8( &D_800E0590, 0, -1, NULL );
+                    Fld_RunAnim( &D_800E0590, 0, -1, NULL );
                 }
             } else if ( place->body.x != D_8012DAC0[rec->unk_7C]
                         || place->body.z != D_8012DB38[rec->unk_7C] ) {
-                func_8002C0F8( &rec->unk_0, place->body.y >> 5, -1, NULL );
+                Fld_RunAnim( &rec->unk_0, place->body.y >> 5, -1, NULL );
             }
         }
     }
@@ -1343,7 +1343,7 @@ void func_80040D98( unk8012DEA8_t *rec )
 
 /*
 ================
-func_800419D8
+Fld_StartGrapple
 
 Init handler (D_800C7EA4): a 4 x 4 extent raised by 4, unk_6C from D_800D2F2E, the start place
 kept in unk_70, unk_74; starts its animation id at its direction's D_800C7E74, D_800C7E8C
@@ -1351,7 +1351,7 @@ entries (or at entry arg2 with flags 0x20 when unk_6C is set), and clears D_800D
 D_800D3060 and the rect D_800D2CA0 with D_800D2F18 set
 ================
 */
-void func_800419D8( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartGrapple( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     fldBody_t *body;
 
@@ -1385,7 +1385,7 @@ void func_800419D8( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_80041AE8
+Fld_EffectGrapple
 
 Update handler of a block on the D_800D2F18 slide (the record that leads, unk_6C 0, and the ones
 that follow it). While fldRunning is set: the leader swings out by its speed unk_24 in its
@@ -1405,7 +1405,7 @@ object (decision R, declaration at the top). Case 0 comes first in the switch (r
 its end into case 2's)
 ================
 */
-void func_80041AE8( unk8012DEA8_t *rec )
+void Fld_EffectGrapple( unk8012DEA8_t *rec )
 {
     fldLayer_t          *layer;
     fldPlace_t          *place;
@@ -1474,7 +1474,7 @@ void func_80041AE8( unk8012DEA8_t *rec )
                             Fld_StartActorScript( actor->def->unk_A, 0x1E7, actor );
                         }
                     }
-                    func_80044360( &place->body, &dx, &dz, 2 );
+                    Fld_BlockStep( &place->body, &dx, &dz, 2 );
                 }
                 if ( D_800D2F18 < 2 ) {
                     if ( x != dx || z != dz ) {
@@ -1540,21 +1540,21 @@ void func_80041AE8( unk8012DEA8_t *rec )
         Fld_PlaceAnim( &rec->unk_0, &place->body, layer );
         if ( rec->unk_0.pos.vx > cullLeft && rec->unk_0.pos.vx < cullRight
              && rec->unk_0.pos.vy > cullTop && rec->unk_0.pos.vy < cullBottom ) {
-            func_8002C0F8( &rec->unk_0, place->body.y >> 5, -1, NULL );
+            Fld_RunAnim( &rec->unk_0, place->body.y >> 5, -1, NULL );
         }
     }
 }
 
 /*
 ================
-func_80042230
+Fld_StartTear
 
 Init handler: keeps where the body starts in unk_70, unk_74; random unk_64 (0..255), unk_6C
 (an angle) and body unk_24 (2..9); sets up the animation of resource id and counts the record
 in D_800D2F1E
 ================
 */
-void func_80042230( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartTear( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     rec->unk_70 = rec->unk_30.body.x;
     rec->unk_74 = rec->unk_30.body.z;
@@ -1567,14 +1567,14 @@ void func_80042230( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_800422DC
+Fld_EffectTear
 
 Update handler (D_800C7EA4): while fldRunning is set, places the record at distance unk_64 in
 direction unk_6C from its start (unk_70, unk_74), the distance shrinking by unk_24 a frame;
 draws it on the map's layer, and frees it (counting D_800D2F1E down) at distance 0
 ================
 */
-void func_800422DC( unk8012DEA8_t *rec )
+void Fld_EffectTear( unk8012DEA8_t *rec )
 {
     fldLayer_t *layer;
     fldBody_t *body;
@@ -1588,7 +1588,7 @@ void func_800422DC( unk8012DEA8_t *rec )
     }
     Fld_PlaceAnim( &rec->unk_0, body, layer );
     rec->unk_0.depth = body->layer;
-    func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
+    Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL );
     if ( rec->unk_64 <= 0 ) {
         rec->unk_60 = 0;
         D_800D2F1E--;
@@ -1597,14 +1597,14 @@ void func_800422DC( unk8012DEA8_t *rec )
 
 /*
 ================
-func_80042400
+Fld_StartRadar
 
 Init handler (D_800C7EA4): keeps the start place in unk_70, unk_74 and aims from there at the
 party leader (unk_6C the direction, unk_68 the distance, both in 1/32 units), starting at
 distance 0; starts its animation id at entry arg2 with flags 0x200 and sets D_800D2F24
 ================
 */
-void func_80042400( unk8012DEA8_t *rec, s32 id, s32 arg2 )
+void Fld_StartRadar( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 {
     s32 dx;
     s32 dz;
@@ -1626,14 +1626,14 @@ void func_80042400( unk8012DEA8_t *rec, s32 id, s32 arg2 )
 
 /*
 ================
-func_80042550
+Fld_EffectRadar
 
-Update handler (D_800C7EA4) for func_80042400's records: while fldRunning is set, spirals out
+Update handler (D_800C7EA4) for Fld_StartRadar's records: while fldRunning is set, spirals out
 from the start (the distance grows by unk_68 / 64 a frame, the direction turns 0x20); draws it
 on the map's layer and frees it after 60 frames, clearing D_800D2F24
 ================
 */
-void func_80042550( unk8012DEA8_t *rec )
+void Fld_EffectRadar( unk8012DEA8_t *rec )
 {
     fldLayer_t *layer;
     fldBody_t *body;
@@ -1651,7 +1651,7 @@ void func_80042550( unk8012DEA8_t *rec )
     }
     Fld_PlaceAnim( &rec->unk_0, body, layer );
     rec->unk_0.depth = body->layer;
-    func_8002C0F8( &rec->unk_0, body->y >> 5, -1, NULL );
+    Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL );
     if ( rec->unk_7C > 60 ) {
         rec->unk_60 = 0;
         D_800D2F24 = 0;
@@ -1721,12 +1721,12 @@ void Fld_RunEffects( void )
 
 /*
 ================
-func_80042870
+Fld_CountEffects
 
 How many records of D_8012DEA8 are of kind
 ================
 */
-s32 func_80042870( s32 kind )
+s32 Fld_CountEffects( s32 kind )
 {
     unk8012DEA8_t *rec;
     s32 n;
@@ -1744,12 +1744,12 @@ s32 func_80042870( s32 kind )
 
 /*
 ================
-func_800428A8
+Fld_FreeEffects
 
 Frees the records of D_8012DEA8 of kind
 ================
 */
-void func_800428A8( s32 kind )
+void Fld_FreeEffects( s32 kind )
 {
     s32 i;
 
@@ -1762,7 +1762,7 @@ void func_800428A8( s32 kind )
 
 /*
 ================
-func_800428E0
+Fld_BreakActor
 
 What the ground of kind does to an actor's body (body is actor's unk_3C): 1 and 3 six
 D_8012DEA8 records of kind 4 at it (3 on layer 1), 2 six at the offsets D_800C7F54/D_800C7F5C,
@@ -1771,7 +1771,7 @@ D_8012DEA8 records of kind 4 at it (3 on layer 1), 2 six at the offsets D_800C7F
 D_800D2E24 (or 44) at its screen x, and func_8003B964 (fall 0) when it has no falling entry
 ================
 */
-void func_800428E0( fldBody_t *body, fldActor_t *actor, s32 kind )
+void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
 {
     s32 frames;
     s32 id;
@@ -1850,7 +1850,7 @@ void func_800428E0( fldBody_t *body, fldActor_t *actor, s32 kind )
 
 /*
 ================
-func_80042D68
+Fld_GetQuarterAttr
 
 The 3-bit attribute of the quarter tile at body's place moved by dx, dz (its layer's row half
 unk_26 % 2; 5 counts as 0 and 6 as 7). For the leader with worldMode set, mode unk_14E 0 of
@@ -1858,7 +1858,7 @@ D_801341E8 maps it through D_800C7F64, and tiles of kind 0x7000 (and 0x5000 in m
 outside unk_12) count as 0
 ================
 */
-s32 func_80042D68( fldBody_t *body, s32 dx, s32 dz )
+s32 Fld_GetQuarterAttr( fldBody_t *body, s32 dx, s32 dz )
 {
     fldLayer_t      *layer;
     u_long          *attr;
@@ -1913,18 +1913,18 @@ s32 func_80042D68( fldBody_t *body, s32 dx, s32 dz )
 
 /*
 ================
-func_80043024
+Fld_ReadTileAhead
 
 Unless system flag 0x20000000 or 0x40000000 is set, the attribute word of the tile ahead of the
 leader: mask units in its direction (the tile under it with mask 0, which with flag also stores
 the tile, its kind bits and the word in the player record, the word before in unk_1C). The kind
 bits go to D_800D3048 and the word's low half to D_800D304A
 
-The map row as its own local tz (as func_80043E34's tile coordinates): with the row inline in
+The map row as its own local tz (as Fld_FindSlope's tile coordinates): with the row inline in
 the index the wrapped z sits in the wrong temporary
 ================
 */
-s32 func_80043024( gameState_t *game, s32 mask, s32 flag )
+s32 Fld_ReadTileAhead( gameState_t *game, s32 mask, s32 flag )
 {
     fldBody_t       *body;
     fldLayer_t      *layer;
@@ -1977,16 +1977,16 @@ s32 func_80043024( gameState_t *game, s32 mask, s32 flag )
 
 /*
 ================
-func_800434BC
+Fld_GetActorTileWord
 
 The word of the layer's unk_28 for the tile under the centre of the actor's extent (as
-func_80043668), in the row half of its layer (unk_26 % 2; row 0 while worldMode is set)
+Fld_GetActorTile), in the row half of its layer (unk_26 % 2; row 0 while worldMode is set)
 
 The body pointer needs the ternary for row (an if keeps GCC from holding actor + 0x3C in a
-register); the map entry and the word's address are locals, as in func_80042D68
+register); the map entry and the word's address are locals, as in Fld_GetQuarterAttr
 ================
 */
-s32 func_800434BC( fldActor_t *actor )
+s32 Fld_GetActorTileWord( fldActor_t *actor )
 {
     fldBody_t *body;
     fldLayer_t *layer;
@@ -2011,13 +2011,13 @@ s32 func_800434BC( fldActor_t *actor )
 
 /*
 ================
-func_80043668
+Fld_GetActorTile
 
 The tile under the centre of the actor's extent: the low 12 bits of its layer's map entry,
 with a place left of or above the map wrapped around it
 ================
 */
-s32 func_80043668( fldActor_t *actor )
+s32 Fld_GetActorTile( fldActor_t *actor )
 {
     fldLayer_t *layer;
     s32 x;
@@ -2034,7 +2034,7 @@ s32 func_80043668( fldActor_t *actor )
 
 /*
 ================
-func_800437C0
+Fld_LoadQuarterAttrs
 
 Fills D_80134B58 with the quarter-tile attributes (3 bits each) of the 3 x 3 tiles around the
 place x, z of body's layer, wrapped around the map. For the party leader on a wrapped map
@@ -2043,7 +2043,7 @@ those of kinds 1 and 7; else by unk_14E 0 maps them through D_800C7F64, 1 (once 
 reached D_800C75E8[1][2]) clears all but kind 3, 2 those of kinds 5 and 7
 ================
 */
-void func_800437C0( fldBody_t *body, s32 x, s32 z )
+void Fld_LoadQuarterAttrs( fldBody_t *body, s32 x, s32 z )
 {
     fldLayer_t      *layer;
     fldPlayer_t     *pl;
@@ -2157,19 +2157,19 @@ void func_800437C0( fldBody_t *body, s32 x, s32 z )
 // Tried (lane 22): ABS( d ), d < 0 ? -d : d, if/else on d < 0, libmath's _ABS form (all fold or
 // convert to one arm), five associations of the distance; also the SDK ABS( x - ( px + 4 ) ).
 // The doubled range test (<= then <) is retail's (four slt/branch pairs)
-// Lane 96: func_80044360's closing form (cx = x - 4; d = cx - px; if ( d >= 0 ) a = d; else
+// Lane 96: Fld_BlockStep's closing form (cx = x - 4; d = cx - px; if ( d >= 0 ) a = d; else
 // a = -d;) is no closer here (US 160 words, EU 70): this wall is elsewhere (US and EU both)
 /*
 ================
-func_80043E34
+Fld_FindSlope
 
 Whether body, moved by *dx, *dz, runs into a slope: walks the 6 x 6 quarter attributes
-func_800437C0 sets up around the place (z 8 further) and, for a quarter of kind 1..4 that the
+Fld_LoadQuarterAttrs sets up around the place (z 8 further) and, for a quarter of kind 1..4 that the
 extent overlaps, picks the new direction by the larger of the two steps (99 for an even
 diagonal); -1 for none or no step
 ================
 */
-s32 func_80043E34( fldBody_t *body, s32 *dx, s32 *dz )
+s32 Fld_FindSlope( fldBody_t *body, s32 *dx, s32 *dz )
 {
     fldLayer_t      *layer;
     s32             ret;
@@ -2206,7 +2206,7 @@ s32 func_80043E34( fldBody_t *body, s32 *dx, s32 *dz )
     h = layer->rows * 16;
     x = x < 0 ? w + x % w : x;
     z = z < 0 ? h + z % h : z;
-    func_800437C0( body, x, z );
+    Fld_LoadQuarterAttrs( body, x, z );
     tz = z / 16 - 1;
     tx = x / 16 - 1;
     if ( tz < 0 ) {
@@ -2303,21 +2303,21 @@ s32 func_80043E34( fldBody_t *body, s32 *dx, s32 *dz )
     return ret;
 }
 #else
-INCLUDE_ASM("asm/main/nonmatchings/2D704", func_80043E34);
+INCLUDE_ASM("asm/main/nonmatchings/2D704", Fld_FindSlope);
 #endif
 
 /*
 ================
-func_80044360
+Fld_BlockStep
 
-Moves body's step *dx, *dz out of the quarter tiles it would run into (func_800437C0 sets them
+Moves body's step *dx, *dz out of the quarter tiles it would run into (Fld_LoadQuarterAttrs sets them
 up around the new place): for the party leader those of kind 5 or more (kind 5 with the player
 record's unk_60 clear only counts D_800D304E), for others any but 0 and 6 (with body flag 0x8)
 or 5 and more. Mode 0x1 stops the step at the first; 0x2 and 0x4 lengthen the probe by 2 for
 some directions. The leader is also kept inside scrollBounds. 1 when the step ends up 0
 ================
 */
-s32 func_80044360( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
+s32 Fld_BlockStep( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
 {
     fldLayer_t      *layer;
     s32             blocked;
@@ -2376,7 +2376,7 @@ s32 func_80044360( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
             return blocked;
         }
     }
-    func_800437C0( body, x, z );
+    Fld_LoadQuarterAttrs( body, x, z );
     tz = z / 16 - 1;
     tx = x / 16 - 1;
     if ( tz < 0 ) {
@@ -2452,14 +2452,14 @@ s32 func_80044360( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
 
 /*
 ================
-func_800449B0
+Fld_LeaderHitsActor
 
 Whether an actor (body flag 0x2 and one of 0x30001) overlaps the party leader's extent moved
 by dx, dz; the leader's extent counts double while the player record's unk_12 is set and its
 unk_14E is 1
 ================
 */
-s32 func_800449B0( s32 dx, s32 dz )
+s32 Fld_LeaderHitsActor( s32 dx, s32 dz )
 {
     fldPlace_t *leader;
     fldActor_t *actor;

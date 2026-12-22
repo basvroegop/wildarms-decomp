@@ -102,13 +102,13 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 5:
         if ( ++D_8017D27C >= 60 && btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
-            func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
+            Gfx_SetFade( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             Snd_FadeOutXaTrack();
         }
         break;
     case 6:
-        if ( !func_8002DCCC() ) {
+        if ( !Gfx_IsFading() ) {
             Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;

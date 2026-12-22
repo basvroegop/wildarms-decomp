@@ -939,7 +939,7 @@ sysFlags, the byte at 0x801F8000; 0xFF and 0xFE pick by gameState.map (below 2: 
 player's unk_18 low nibble, though pics has eight entries; 0xFE then 11 below 32, else 8 or 9 at
 random); 0xFF from 2 on is 0, and an id past 66 wraps to 0. An int: retail returns the table word
 and the random pick unextended. 0x801F8000 is the buffer 13CAC loads an EXE header into
-(func_80024F48)
+(Sys_ExecOpening)
 ================
 */
 s32 Btl_GetBackdrop( void )
@@ -2166,14 +2166,14 @@ s32 Btl_TryParry( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
 ================
 func_800707F4
 
-A flash at pos: a white screen flash (func_8002DC34), the colour matrix and back colour moved
+A flash at pos: a white screen flash (Gfx_SetFade), the colour matrix and back colour moved
 (Btl_SetLightColor) and the light sent there and back (Btl_ReturnLight); sound 0x1A
 ================
 */
 void func_800707F4( btlCtx_t *ctx, VECTOR *pos )
 {
-    if ( func_8002DCCC() == 0 ) {
-        func_8002DC34( 0xFF, 0, 0, 0xFA, 0, 0, 1, -1 );
+    if ( Gfx_IsFading() == 0 ) {
+        Gfx_SetFade( 0xFF, 0, 0, 0xFA, 0, 0, 1, -1 );
     }
     Btl_SetLightColor( ctx, 0x2000, 0x800, 0x800, -12, 0, 2 );
     Btl_SetLightColor( ctx, 0x10, 0x10, 0x10, -12, 0, 4 );
