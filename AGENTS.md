@@ -924,7 +924,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spellingen (lane 57):** een groepsindex die bovenaan en vóór meerdere groepslussen gezet wordt, is één local op
   functieniveau (krijgt `$a0`; 7762C `Btl_FastDrawSonicBuster` (was `func_8008AF94`)). Elke geraakte unit in een groepslus via dezelfde pointer-local
   benoemen (`target = &group->unk_1C[...]; act( ctx, unit, target, 0 );`) verhoogt de prioriteit van die local
-  (`Btl_ArmShot` (was `func_80089688`)). Retail indexeert `D_8001D4E4` als één array (`slot * 4 + arg3`) en `D_80019E00[0]` als records van 8.
+  (`Btl_ArmShot` (was `func_80089688`)). Retail indexeert `D_8001D4E4` als één array (`slot * 4 + arg3`) en `elementNames[0]` als records van 8.
 - **Bekende spellingen (lane 58):** een local die in elke arm van een `if` apart gedeclareerd wordt, krijgt local-alloc per
   arm (6C9EC `Btl_ShowNum` (was `func_8007DDBC`)). `( a + i )->f` in plaats van `a[i].f` draait de operanden van de adresoptelling om
   (`Btl_SetNumDigits` (was `func_8007DB28`)). 5BA18 `func_8006EB1C` wacht op het sub-object op `ctx + 0x50` (`btl_local.h`, header-lane ronde 9).

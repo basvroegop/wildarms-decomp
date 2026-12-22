@@ -43,7 +43,7 @@ btlMessageText by the id's kind (btlMessageKinds): btlMessages[id] alone; a char
 (group GROUP_PARTY: for a party of two or more the next message) or a monster group's before it;
 an item's name (itemNames, also kept in the box); a party skill's (skillNameTables: the ARM, Fast
 Draw or spell names by slot); an enemy skill's with the monster's and the character's names; a
-Force command's (forceNames); or a name of D_80019E00 spliced in. arg3 and arg4 are the message
+Force command's (forceNames); or a name of elementNames spliced in. arg3 and arg4 are the message
 arguments of scriptBlock, arg5 goes to the box's flags (BOXF_*)
 ================
 */
@@ -120,21 +120,21 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
         strcpy( btlMessageText, btlMessages[id] );
         len = strlen( btlMessageText );
         for ( n = 7; n > 0; n-- ) {
-            if ( D_80019E00[0][arg3 + 1][n] != ' ' ) {
+            if ( elementNames[0][arg3 + 1][n] != ' ' ) {
                 break;
             }
         }
-        memcpy( &btlMessageText[len], D_80019E00[0][arg3 + 1], n + 1 );
+        memcpy( &btlMessageText[len], elementNames[0][arg3 + 1], n + 1 );
         strcpy( &btlMessageText[len + n + 1], btlMessages[id + 1] );
         Btl_PrintMessage( box, id );
         break;
     case 10:
-        strcpy( btlMessageText, D_8001D7F8[arg3] + 1 );
+        strcpy( btlMessageText, guardianNames[arg3] + 1 );
         Btl_PrintMessage( box, id );
         break;
     case 16:
         strcpy( btlMessageText, btlMessages[id] );
-        memcpy( &btlMessageText[10], D_80019E00[0][arg3], 7 );
+        memcpy( &btlMessageText[10], elementNames[0][arg3], 7 );
         btlMessageText[17] = '\0';
         Btl_PrintMessage( box, id );
         break;
@@ -2224,7 +2224,7 @@ Whether the unit hits back at its hitter (hitByGroup, hitBySlot; invented name, 
 flag 0x1, when Btl_CanTakeCmd (kind 1) refuses the unit, or against a hitter whose command is
 not CMD_ATTACK or CMD_ENEMY_ATTACK or that has flag 0x4. Else at a chance in 100 of
 (stats[STAT_RESPONSE] + the level difference) / 10, counterLuckChances[stats[STAT_LUCK]],
-UST_COUNTER_UP's value and D_8001D7EA[forceLevel], times 1.5 for a CMD_DEFEND
+UST_COUNTER_UP's value and forceLevelPcts[forceLevel], times 1.5 for a CMD_DEFEND
 ================
 */
 s32 Btl_TryCounter( btlCtx_t *ctx, btlUnit_t *unit )
@@ -2250,7 +2250,7 @@ s32 Btl_TryCounter( btlCtx_t *ctx, btlUnit_t *unit )
     if ( Btl_TestBit( unit->stateBits, UST_COUNTER_UP ) ) {
         chance += unit->stateValues[UST_COUNTER_UP];
     }
-    chance += D_8001D7EA[unit->forceLevel];
+    chance += forceLevelPcts[unit->forceLevel];
     if ( ( unit->cmd->kind & 0xF ) == CMD_DEFEND ) {
         chance = chance * 150 / 100;
     }

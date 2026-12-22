@@ -403,7 +403,9 @@ extern char             *btlMessages[];     // by message id: "Preemptive Strike
                                             // "Ambushed!!!", " runs away.", ..; the first
                                             // character is skipped by some (D_80019DB0 is
                                             // entry 1)
-extern char             (*D_80019E00[])[8]; // [0]: names of 8 bytes each, copied whole
+extern char             (*elementNames[])[8]; // [0]: "None", "Mind", "Evil", ..,
+                                            // 8 bytes each; the entry after
+                                            // btlMessages[20]
 extern char             *monsterNames[256]; // the enemies' names ("Gagison", "Flurity", ..),
                                             // by a battle group's unk_8 (6C9EC, 7EDCC)
 extern u8               *enemySkillNames[214]; // by skill id: a kind byte (indexes enemySkillKinds,
@@ -420,9 +422,9 @@ extern char             *forceNames[13];    // the Force commands, four per char
                                             // .. (Cecilia); [12] the missing one (858BC); also
                                             // message arguments (Btl_ShowMessage)
 extern s16              forceGains[];       // Btl_GainForce (6C9EC)
-extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's forceLevel (5BA18,
+extern s16              forceLevelPcts[5];  // 0, 10, ... 40, by a battle unit's forceLevel (5BA18,
                                             // 6C9EC)
-extern char             *D_8001D7F8[];      // texts, the first character skipped
+extern char             *guardianNames[RUNE_COUNT]; // "Gurdijeff", ..; the first byte is skipped
                                             // (Btl_ShowMessage)
 extern actionFiles_t    *summonFiles[RUNE_COUNT]; // by summonPlace, the Guardian summoned
                                             // (Btl_PartySummon)

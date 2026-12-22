@@ -869,7 +869,7 @@ typedef struct {
 // (6C9EC) fills, and btlStatusBox, the party's status panel; 55710 sets up their panels
 // (Btl_AddBoxes) and draws them (Btl_DrawBoxes). The battle state handlers clear state; retail
 // orders those stores as in-struct references. 0x2C bytes, the size that puts btlStatusBox's end at
-// D_80114CFC
+// statusPanels
 typedef struct {
     s16         state;      // 0 closed; 1 just opened (the button cannot close it yet), then 2
     u8          flags;      // BOXF_*

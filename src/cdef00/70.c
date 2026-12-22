@@ -1128,7 +1128,7 @@ Btl_GetUnitRadius, raised by its Btl_GetUnitHeight) over 32 frames; step 3 aims 
 over 16 frames (21, 24 frames left); steps 4 to 6 swing between target's sides crosswise in 13-frame
 legs, step 4 and step 6 with sound 0x1E and Btl_FlinchTargetBy on target, setting bit 0x400 of the
 record's flags (step 5 clears it), and step 6 goes back to step 4 while Btl_ArmChance hits and
-D_8012D860[0] (counted up) is below 9; step 7 returns to unit's side; step 8 starts again from
+armHits[0] (counted up) is below 9; step 7 returns to unit's side; step 8 starts again from
 unit's place (8 or 11 frames left); step 9 drops the entry. The last entry moves the record on
 (steps 1 and 8 also set bit 0x80 of the flags, step 3 clears it). The model is placed half a turn
 round (func_8017D2EC) every frame. Returns 1 while the entry lives
@@ -1265,8 +1265,8 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
             Snd_Play( 0x1E );
             Btl_FlinchTargetBy( ctx, target, unit );
             *flags |= 0x400;
-            if ( Btl_ArmChance( ctx, 100, 50 ) && D_8012D860[0] < 9 ) {
-                D_8012D860[0]++;
+            if ( Btl_ArmChance( ctx, 100, 50 ) && armHits[0] < 9 ) {
+                armHits[0]++;
                 rec->step = 4;
             } else {
                 rec->step++;

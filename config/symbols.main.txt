@@ -1085,11 +1085,11 @@ pushZ = 0x800D25FC; // size:0x2
 armMuzzles = 0x800C963C; // size:0x10
 armFireFrames = 0x800C964C; // size:0x10
 // 7762C .sdata
-D_800D2880 = 0x800D2880; // size:0x4
-D_800D2884 = 0x800D2884; // size:0x4
+objLightColor = 0x800D2880; // size:0x4
+armHoldFrames = 0x800D2884; // size:0x4
 aimPitch = 0x800D2888; // size:0x4
-D_800D288C = 0x800D288C; // size:0x8
-D_800D2894 = 0x800D2894; // size:0x8
+bazookaFrames = 0x800D288C; // size:0x8
+sonicBusterFrames = 0x800D2894; // size:0x8
 
 // 55710 .data
 meterBars = 0x800C8B2C; // size:0x50
@@ -2102,6 +2102,29 @@ btlFrameMode = 0x800D2D78;
 btlHoldFrames = 0x800D2E50;
 debugEncounter = 0x800D2E7C;
 btlWorkFree = 0x800D3020;
+elementNames = 0x80019E00;
+guardianNames = 0x8001D7F8;
+forceLevelPcts = 0x8001D7EA;
+responseDiffs = 0x800C8E18;
+responseRanks = 0x800C8E30;
+firstStrikeChances = 0x800C8E4C;
+randomizerRows = 0x800C8EB4;
+randomizerCounts = 0x800C8F04;
+randomizerSpells = 0x800C8F08;
+cmdBlockStates = 0x800C8F58;
+criticalChances = 0x800C8F84;
+statusPanels = 0x80114CFC;
+statusPanelTimers = 0x80114D00;
+statusBlink = 0x800D2A50;
+wildBunchFrames = 0x800C965C;
+psychoCrackFrames = 0x800C970C;
+meteorDiveFrames = 0x800C9718;
+tricksterFrames = 0x800C9724;
+meteorDiveFrame = 0x800D2AD0;
+meteorDiveLen = 0x800D2AD4;
+sleepCount = 0x800D2AD8;
+wasBanished = 0x800D2ADC;
+armHits = 0x8012D860;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window

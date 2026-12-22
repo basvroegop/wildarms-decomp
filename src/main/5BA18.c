@@ -1139,9 +1139,9 @@ s32 Btl_GetMonstersSizeKind( btlCtx_t *ctx, s32 mean )
 ================
 Btl_RollSurprise
 
-Sets BTLF_SURPRISE one time in ten; then BTLF_FIRST by a chance (D_800C8E4C) of the rank: the
-party's mean luck plus D_800C8E30 by how far the party's mean response is above the groups'
-(D_800C8E18); a party unit with ABIL_NO_SURPRISE takes the surprise back. id is the unit's index
+Sets BTLF_SURPRISE one time in ten; then BTLF_FIRST by a chance (firstStrikeChances) of the rank:
+the party's mean luck plus responseRanks by how far the party's mean response is above the groups'
+(responseDiffs); a party unit with ABIL_NO_SURPRISE takes the surprise back. id is the unit's index
 in its group in every loop (invented name, R7)
 ================
 */
@@ -1184,18 +1184,18 @@ void Btl_RollSurprise( btlCtx_t *ctx )
     // keeps it in the register of j and the table cursor in the next; a local of its own swaps them
     j = level[0] - level[1];
     for ( i = 0; i < 6; i++ ) {
-        if ( j < D_800C8E18[i] ) {
+        if ( j < responseDiffs[i] ) {
             break;
         }
     }
-    rank += D_800C8E30[i];
+    rank += responseRanks[i];
     if ( rank > 4 ) {
         rank = 4;
     }
     if ( rank < 0 ) {
         rank = 0;
     }
-    if ( Btl_Chance( 100, D_800C8E4C[rank] ) ) {
+    if ( Btl_Chance( 100, firstStrikeChances[rank] ) ) {
         ctx->flags |= BTLF_FIRST;
         return;
     }
@@ -1419,8 +1419,8 @@ Btl_StartCmd
 
 Starts command kind cmd of unit: its handler (UNITH_START for CMD_ATTACK and CMD_SKILL, UNITH_AIM,
 UNITH_SUMMON, UNITH_RUN_AWAY, UNITH_RESTLESS for the others), no hit pending. Cecilia's
-SPELL_RANDOMIZER draws its spell anew: a row of D_800C8F08 by her luck (D_800C8EB4), then an
-entry of the row (invented name, R7)
+SPELL_RANDOMIZER draws its spell anew: a row of randomizerSpells by her luck (randomizerRows), then
+an entry of the row (invented name, R7)
 ================
 */
 void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd )
@@ -1438,8 +1438,8 @@ void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd )
         }
         if ( unit->slot == CHAR_CECILIA && unit->cmd->action == SPELL_RANDOMIZER ) {
             // RULE-EXCEPTION: R30, retail keeps the row and the id in one register (s0)
-            id = D_800C8EB4[unit->stats[STAT_LUCK]][rand() & 0xF];
-            id = D_800C8F08[id][rand() % D_800C8F04[id]];
+            id = randomizerRows[unit->stats[STAT_LUCK]][rand() & 0xF];
+            id = randomizerSpells[id][rand() % randomizerCounts[id]];
             unit->cmd->action = id;
             unit->cmd->targetGroup = ( spellDefs[id].unk_6_2 & 0x18 ) ? GROUP_PARTY : -1;
             unit->cmd->targetSlot = -1;
@@ -2190,7 +2190,7 @@ void Btl_FlashCritical( btlCtx_t *ctx, VECTOR *pos )
 ================
 Btl_CanTakeCmd
 
-False when the unit has one of the state bits of list kind of D_800C8F58 (-1 ends), or, for
+False when the unit has one of the state bits of list kind of cmdBlockStates (-1 ends), or, for
 kind 0, when its character is on Auto Battle (invented name, R7)
 ================
 */
@@ -2205,10 +2205,10 @@ s32 Btl_CanTakeCmd( btlCtx_t *ctx, s32 group, s32 slot, s32 kind )
     unit = &grp->unit[slot];
     ok = 1;
     for ( i = 0; i < 7; i++ ) {
-        if ( D_800C8F58[kind][i] == -1 ) {
+        if ( cmdBlockStates[kind][i] == -1 ) {
             break;
         }
-        if ( Btl_TestBit( unit->stateBits, D_800C8F58[kind][i] ) ) {
+        if ( Btl_TestBit( unit->stateBits, cmdBlockStates[kind][i] ) ) {
             ok = 0;
         }
     }
@@ -2223,7 +2223,7 @@ s32 Btl_CanTakeCmd( btlCtx_t *ctx, s32 group, s32 slot, s32 kind )
 Btl_RollCritical
 
 Whether the party unit at group, slot hits unit critically ("A Critical Hit!!!"; invented name,
-R7): only a plain attack (CMD_ATTACK) can, by the D_800C8F84 chance of its luck, always under
+R7): only a plain attack (CMD_ATTACK) can, by the criticalChances chance of its luck, always under
 UST_HIDE, with ability 21 at low HP (Menu_ValueColour 2), under BST_GELLA_COIN, and for Jack under
 FORCE_SONIC_VISION or with his skill 15 at full HP. Sets or clears unit's flag 0x1 by it (no
 defence then, Btl_CalcDamage), and the striker gets Btl_GainForce( 8 )
@@ -2243,7 +2243,7 @@ s32 Btl_RollCritical( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
     target = &ctx->groups.group[group].unit[slot];
     kind1 = target->cmd->kind == CMD_ATTACK;
     if ( kind1 ) {
-        block = Btl_Chance( 100, D_800C8F84[target->stats[STAT_LUCK]] );
+        block = Btl_Chance( 100, criticalChances[target->stats[STAT_LUCK]] );
         if ( Btl_TestBit( target->stateBits, UST_HIDE ) ) {
             block = 1;
         }
@@ -2283,7 +2283,7 @@ Btl_CalcDamage
 
 The damage of the hit unit takes (invented name, R7), from the unit at hitByGroup, hitBySlot by
 its command's kind: a plain attack twice its attack less unit's defence (none after a critical
-hit), spread by 10 percent and by the D_8001D7EA percentage of the striker's (or for
+hit), spread by 10 percent and by the forceLevelPcts percentage of the striker's (or for
 CMD_ENEMY_ATTACK the unit's) forceLevel, doubled three times in four with ABIL_DOUBLE_ATTACK; a
 skill, Guardian or spell the hitAmount computed before, less unit's resistance for the magic. The
 command's element goes to hitElements; times hits (then cleared), not below 0, times the element
@@ -2325,12 +2325,12 @@ s32 Btl_CalcDamage( btlCtx_t *ctx, btlUnit_t *unit )
     switch ( kind ) {
     case CMD_ENEMY_ATTACK:
         value = Btl_Vary( Btl_Vary( actor->stats[STAT_ATTACK] * 2 - def, 10, 0 ),
-                               D_8001D7EA[unit->forceLevel], -1 );
+                               forceLevelPcts[unit->forceLevel], -1 );
         unit->hitElements = actor->attackElements;
         break;
     case CMD_ATTACK:
         value = Btl_Vary( Btl_Vary( actor->stats[STAT_ATTACK] * 2 - def, 10, 0 ),
-                               D_8001D7EA[actor->forceLevel], 1 );
+                               forceLevelPcts[actor->forceLevel], 1 );
         if ( Btl_TestBit( actor->abilities, ABIL_DOUBLE_ATTACK ) && Btl_Chance( 100, 75 ) ) {
             value *= 2;
         }
@@ -2343,12 +2343,12 @@ s32 Btl_CalcDamage( btlCtx_t *ctx, btlUnit_t *unit )
         switch ( slot ) {
         case CHAR_RUDY:
             value = Btl_Vary( Btl_Vary( unit->hitAmount, 10, 0 ),
-                                   D_8001D7EA[actor->forceLevel], 1 );
+                                   forceLevelPcts[actor->forceLevel], 1 );
             unit->hitElements = armDefs[id].element;
             break;
         case CHAR_JACK:
             value = Btl_Vary( Btl_Vary( unit->hitAmount, 10, 0 ),
-                                   D_8001D7EA[actor->forceLevel], 1 );
+                                   forceLevelPcts[actor->forceLevel], 1 );
             unit->hitElements = fastDrawDefs[id & 0xF].element;
             if ( ( id & 0xF ) == 12 ) {
                 unit->hitElements |= actor->attackElements;
@@ -2360,7 +2360,7 @@ s32 Btl_CalcDamage( btlCtx_t *ctx, btlUnit_t *unit )
                 return unit->hitAmount;
             }
             value = Btl_Vary( Btl_Vary( unit->hitAmount - unit->stats[STAT_RESISTANCE], 10, 0 ),
-                                   D_8001D7EA[actor->forceLevel], 1 );
+                                   forceLevelPcts[actor->forceLevel], 1 );
             unit->hitElements = spellDefs[id].mask;
             break;
         }
@@ -2445,15 +2445,15 @@ void Btl_ResetLightColor( btlCtx_t *ctx )
     ctx->light.back = ctx->light.backHome;
 }
 
-u8 D_800D2A50;                      /* .sbss: Btl_DrawPartyStatus's frame counter (bit 0 blinks) */
+u8 statusBlink;                     /* .sbss: Btl_DrawPartyStatus's frame counter (bit 0 blinks) */
 
 /*
 ================
 Btl_DrawPartyStatus
 
 The party's status window (invented name, R7): per party slot (in reverse for the settings 1 and
-3) the state icons of the unit's stateBits at state 0, the D_80114CFC panel at state 1 (for
-D_80114D00 frames), then the names and the two value pairs of the characters at state 0. The
+3) the state icons of the unit's stateBits at state 0, the statusPanels panel at state 1 (for
+statusPanelTimers frames), then the names and the two value pairs of the characters at state 0. The
 store to the text spacing textSpacing stays above the loads of ch->hp/maxHp because textSpacing
 is an aggregate (10770.h). buf, the frame's buffer, is not read: its only caller (Btl_DrawBoxes,
 55710) passes it in $a2
@@ -2489,7 +2489,7 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf )
     for ( i = 0; i < partySize; i++ ) {
         id = partyList.ids[slot];
         unit = &ctx->party->unit[id];
-        switch ( D_80114CFC[id] ) {
+        switch ( statusPanels[id] ) {
         case 0:
             Menu_DrawSprt( statusSlotX[last][i], 14, 16, 8, 40, 0, 0x3C0, 0x107 );
             Menu_DrawSprt( statusSlotX[last][i] + 40, 14, 16, 8, 40, 8, 0x3C0, 0x107 );
@@ -2509,8 +2509,8 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf )
         case 1:
             Menu_DrawSprt( statusSlotX[last][i] + 2, 3, 80, 24, 8, 0x80, 0x3E0, 0x10A );
             Menu_SetTPage( 0x380, 0x100 );
-            if ( --D_80114D00[id] == 0 ) {
-                D_80114CFC[id] = 0;
+            if ( --statusPanelTimers[id] == 0 ) {
+                statusPanels[id] = 0;
             }
             break;
         case 2:                 // a third label (retail's case tree has three nodes)
@@ -2518,16 +2518,16 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf )
         }
         slot += step;
     }
-    D_800D2A50++;
+    statusBlink++;
     slot = first;
     for ( i = 0; i < partySize; i++ ) {
         id = partyList.ids[slot];
         ch = &gameState.chars[id];
-        if ( D_80114CFC[id] == 0 ) {
+        if ( statusPanels[id] == 0 ) {
             textSpacing.advance = -8;
             colour = Menu_CharColour( ch );
             if ( ch->autoBattle != 0 && ( autoBattleFlags & 0x1 )
-                 && ( autoBattleFlags & 0x6 ) != 0x6 && ( D_800D2A50 & 1 ) ) {
+                 && ( autoBattleFlags & 0x6 ) != 0x6 && ( statusBlink & 1 ) ) {
                 colour = textColour;
             }
             Menu_Printf( statusSlotX[last][i] + 4, 1, colour, 0, D_800D2854, charNames[id] );
@@ -2558,8 +2558,8 @@ s32 Btl_ValueColour( s32 a, s32 b )
 ================
 Btl_ClearStatusPanels
 
-Clears the status window's panels (D_80114CFC, D_80114D00); arg0 is not read (invented name,
-R7)
+Clears the status window's panels (statusPanels, statusPanelTimers); arg0 is not read (invented
+name, R7)
 ================
 */
 void Btl_ClearStatusPanels( s32 arg0 )
@@ -2568,8 +2568,8 @@ void Btl_ClearStatusPanels( s32 arg0 )
 
     btlStatusBox.state = 1;
     for ( i = 0; i < 4; i++ ) {
-        D_80114CFC[i] = 0;
-        D_80114D00[i] = 0;
+        statusPanels[i] = 0;
+        statusPanelTimers[i] = 0;
     }
 }
 
@@ -2582,8 +2582,8 @@ Shows panel arg1 in slot i of the status window for 0x40 frames (invented name, 
 */
 void Btl_ShowStatusPanel( s32 i, u8 arg1 )
 {
-    D_80114CFC[i] = arg1;
-    D_80114D00[i] = 0x40;
+    statusPanels[i] = arg1;
+    statusPanelTimers[i] = 0x40;
 }
 
 /* ===== Skill lists, screen shaking and animated sprites ===== */
@@ -3575,7 +3575,7 @@ btlUnit_t *Btl_PickLowestHp( btlCtx_t *ctx, s16 group, s16 *slot )
 Btl_CalcStrongestHit
 
 Of the units of all groups with the highest attack, one at random: twice its attack less unit's
-defence, spread by 10 percent (Btl_Vary), then lowered by the D_8001D7EA percentage of unit's
+defence, spread by 10 percent (Btl_Vary), then lowered by the forceLevelPcts percentage of unit's
 forceLevel (invented name, R7)
 ================
 */
@@ -3618,7 +3618,7 @@ s32 Btl_CalcStrongestHit( btlCtx_t *ctx, btlUnit_t *unit )
     cand = &ctx->groups.group[g].unit[k];
     return Btl_Vary( Btl_Vary( cand->stats[STAT_ATTACK] * 2 - unit->stats[STAT_DEFENCE], 10,
                                          0 ),
-                          D_8001D7EA[unit->forceLevel], -1 );
+                          forceLevelPcts[unit->forceLevel], -1 );
 }
 
 /*
