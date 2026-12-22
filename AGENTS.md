@@ -1122,7 +1122,7 @@ Open:
      één heeft. Controleer dat tegen retail.
 8. ~~Window-cursor als `s16[2]`~~: klaar. De draft van `func_80057FF0` compileert, maar heeft nog een registermuur.
 9. ~~`D_800D2554` als aggregaat~~: gedaan (2026-11-27). Het is een struct van twee s16, en de users lezen `.unk_0`.
-   `D_800D2558` blijft los, omdat `func_800AE594` niet matcht als hij in dezelfde struct staat. Oorspronkelijke
+   `D_800D2558` blijft los, omdat `Menu_DrawReload` (was `func_800AE594`) niet matcht als hij in dezelfde struct staat. Oorspronkelijke
    tekst: **`D_800D2554`** (tekstafstand) is vrijwel zeker een member van een aggregaat (`func_80061490`). Omzetten raakt
    alle gebruikers en vraagt een besluit op main-niveau. `D_80019600`/`D_80019604` zijn waarschijnlijk elementen
    20 en 21 van een tabel van 22 pointers op 0x800195B0.

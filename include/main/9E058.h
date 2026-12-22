@@ -10,7 +10,7 @@ extern s32  D_800CAD20[6][2];       // .data: their default masks
 extern RECT D_800CAD50[12];         // .data (asm still): per bit number - 1, the button's glyph
                                     // (texture x, y and size)
 extern RECT D_800CADB0[8];          // .data (asm still): per row, the cursor box (column 0)
-extern RECT D_800D29B4;             // .sdata: the panel's rect
+extern RECT screenPanelRect;             // .sdata: the panel's rect
 extern s16  D_800D2B80;             // .sbss
 extern s16  D_800D2B84;             // .sbss: the row, 0..7 (8 on opening)
 extern s32  D_800DD5D0[6][2];       // .bss: bit numbers of the padActionMasks masks

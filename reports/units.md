@@ -109,8 +109,8 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `8CCB8.c` | 8009D8D8-800A7318 | 8001EFC0-8001F0A8 | 800CA688-800CAC84 | 800D28D8-800D2930 | 800D2B20-800D2B30 | 800DD454-800DD468 | 142 | rodata 8001EFC0 J→D; start feasible 8009D824..800A67B0 (137 positions) | existence high, position low |
 | `966F8.c` | 800A7318-800A8890 | 8001F0A8-8001F0F0 | 800CAC84-800CAD08 | 800D2930-800D2954 | 800D2B30-800D2B50 | 800DD468-800DD4C8 | 10 | rodata 8001F0A8 J→S; start feasible 800A72C0..800A7D28 (8 positions) | existence high, position medium |
 | `97C70.c` | 800A8890-800AEC78 | 8001F0F0-8001F0FC | 800CAD08-800CAD14 | 800D2954-800D29B4 | 800D2B50-800D2B80 | 800DD4C8-800DD5D0 | 36 | rodata 8001F0F0 J→S; start feasible 800A8890..800A8D44 (3 positions) | existence high, position high |
-| `9E058.c` | 800AEC78-800AF89C | - | 800CAD14-800CADF0 | 800D29B4-800D29BC | 800D2B80-800D2B88 | 800DD5D0-800DD600 | 6 | $gp/abs conflict on D_800D29B4, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AE788..800AEFD8 (7 positions) | existence medium, position medium |
-| `9EC7C.c` | 800AF89C-800B0654 | 8001F0FC-8001F110 | - | 800D29BC-800D29C0 | 800D2B88-800D2B98 | - | 12 | $gp/abs conflict on D_800D29B4, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AF0CC..800AF89C (4 positions) | existence medium, position medium |
+| `9E058.c` | 800AEC78-800AF89C | - | 800CAD14-800CADF0 | 800D29B4-800D29BC | 800D2B80-800D2B88 | 800DD5D0-800DD600 | 6 | $gp/abs conflict on screenPanelRect, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AE788..800AEFD8 (7 positions) | existence medium, position medium |
+| `9EC7C.c` | 800AF89C-800B0654 | 8001F0FC-8001F110 | - | 800D29BC-800D29C0 | 800D2B88-800D2B98 | - | 12 | $gp/abs conflict on screenPanelRect, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AF0CC..800AF89C (4 positions) | existence medium, position medium |
 
 Totals: 1648 functions. (At the first split: 1628 `INCLUDE_ASM`, 2 C functions in `13CAC.c`, 18 empty
 `void f(void) {}` stubs; `reports/progress.txt` has the current state.)
@@ -522,6 +522,27 @@ that ends before `Btl_GetWindowX`; the `.sbss` starts with the ring's cursor).
 
 Suggested files: `btl_itemcmd.c` (the item and Guardian commands), `btl_stateeffect.c` (the states'
 effects), `btl_menu.c` (the rings, the menu, the monsters' window).
+
+**`97C70`: the shops' menu screens (lane 124, 2026-12-22; no boundary moved).** 8CCB8's screen stack
+opens, runs, draws and closes them (`MSCREEN_*`); the texts are the map programs' (the strings of
+CDSTG.BIN, which the scripts put in `D_8010DFB8.texts`), so the text constants quote them. Banners in
+the `.c` file, and by screen in its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 97C70 | the shops' panels | 800A8890-800A8950 | `Menu_AddShopPanels` | .sdata the `shop*Rect`s; .sbss `shopMode`, `shopCount`, `shopChoice`, ...; .bss `shopListWin`, `shop*Panel`: shared by all the screens |
+| 97C70 | buying (`MSCREEN_SHOP_BUY`) | 800A8950-800AAB04 | `Menu_CalcBuyStats`, `Menu_DrawShopBuy`, `Menu_ShowShopText`, `Menu_OpenBuy*`, `Menu_ShopBuyInput` | .data `wornMarkFrames`; .sbss `buyFits`; .bss `buyStats` |
+| 97C70 | selling (`MSCREEN_SHOP_SELL`) | 800AAB04-800AB91C | `Menu_*ShopSell*` | - |
+| 97C70 | the ARMs' stats | 800AB91C-800ABA94 | `Game_GetArmAttack`, `Game_GetArmHit`, `Game_GetArmBullets`, `Game_UpdateArmBullets` | - |
+| 97C70 | the ARM upgrade (`MSCREEN_ARM_UPGRADE`) | 800ABA94-800AC994 | `Menu_*ArmUpgrade*` | - |
+| 97C70 | the Magic Guild (`MSCREEN_MAGIC_GUILD`) | 800AC994-800AE594 | `Game_KnowsSpell`, `Menu_*BindSpell*`, `Menu_*SpellList*`, `Menu_*MagicGuild*` | .sbss `crestOne`, `crestTwo`, `magicType`, `bindChoice`, `magicGuild`; table `bindSpells` |
+| 97C70 | the ammunition (`MSCREEN_RELOAD`) | 800AE594-800AEC78 | `Menu_*Reload*`; `Menu_AddScreenPanel` | .sdata `reloadTextRect` |
+
+The screens share the panels and the state, so this looks like one file. Only its last function,
+`Menu_AddScreenPanel`, may open 9E058: it adds `screenPanel` with 9E058's `.sdata` placement
+(`screenPanelRect`), and 9E058 draws in it.
+
+Suggested file: `menu_shop.c`.
 
 ## 6. Config and source layout
 

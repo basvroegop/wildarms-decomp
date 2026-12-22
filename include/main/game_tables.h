@@ -62,7 +62,7 @@ typedef struct {
     u8              unk_5;
     u8              unk_6;
     u8              unk_7;
-    u16             stats[STAT_COUNT]; // by STAT_*, as UnkStruct_800A8950.unk_C: what it adds
+    u16             stats[STAT_COUNT]; // by STAT_*, as charEquip_t.unk_C: what it adds
                                     // when equipped (Game_GetEquipStat; Game_UseStatItem adds
                                     // the first four and STAT_LUCK to a character's stats for
                                     // good); for a healing item [0] is the HP and [1] the MP it
@@ -113,6 +113,8 @@ typedef struct {
                                             // ARM list for it)
 #define ITEM_SECRET_SIGN        0x1A        // "Secret Sign": "Consume 1 less MP/Fast Draw."
                                             // (4A38C's item window opens Jack's list for it)
+#define ITEM_CREST_GRAPH        0x1B        // "Crest Graph": "Bind magic to this crest." (the Magic
+                                            // Guild, 97C70)
 #define ITEM_POWER_APPLE        0x1C        // "Power Apple" .. "Agile Apple" (0x1F): "Increase
                                             // Strength 1 point." .., STAT_STRENGTH .. RESPONSE
                                             // (48D0C marks the stat)
@@ -374,7 +376,9 @@ extern s16              armAttackUps[][8];  // the attack an ARM's attack level 
                                             // id and level (Game_GetArmAttack)
 extern u16              armUpgradeCosts[][7][3]; // the Gella of the next level, per ARM id,
                                             // level and stat (Menu_ArmUpgradeInput)
-extern u8               D_80019938[][2][4][4];
+extern u8               bindSpells[][2][4][4];  // the spells a Magic Guild binds: per guild, magic
+                                            // type (White, Black), crest one and crest two
+                                            // (Geo, Fray, Wing, Muse; Menu_BindSpellInput)
 extern char             *saveTitles[3];     // [1], [2] the Shift-JIS titles of a save
                                             // (UT0.OVR's Card_Save); [0] holds its own
                                             // address

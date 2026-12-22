@@ -260,7 +260,7 @@ typedef struct {
     menuPanel_t     unk_20;
     menuTextLine_t  lines[5];
     s16             open;       // 1 while open (Menu_OpenTextBox)
-    s16             unk_9E;     // 1 and 4 tested by func_800AE974
+    s16             unk_9E;     // 1 and 4 tested by Menu_ReloadInput
     s16             color;      // text colour; 0x80 picks the 16-line font (Menu_SetGlyphLayout)
     s16             lineCount;  // lines, at most 5
     s16             unk_A4;
@@ -293,7 +293,8 @@ extern menuWindow_t mainMenuWindows[];  /* the main menu's windows, 0x2C-byte st
                                            4F968); owner open */
 extern menuTextBox_t textBox;           // the text box (33EE8, 41554, 97C70, 9E058, 9EC7C); owner
                                         // open
-extern menuPanel_t  D_800DFF40;         // a panel (97C70, 9E058, 9EC7C); owner open
+extern menuPanel_t  screenPanel;        // a panel of the menu screens (97C70: the Crest Graphs
+                                        // left; 9E058, 9EC7C: the screen's own); owner open
 
 //
 // 41554.c

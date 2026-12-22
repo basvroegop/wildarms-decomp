@@ -31,7 +31,7 @@ typedef struct {
 // The text spacing at 0x800D2554 (.sdata: 8, then 10; placeholder names, R7). An aggregate:
 // retail keeps the stores of unk_0 above loads through struct pointers (Btl_DrawPartyStatus,
 // Menu_ToolsWinDraw), which GCC 2.7 does only for an in-struct object; a scalar's store moves past
-// them. The colour textColour after it is not a member: as one, it moves func_800AE594's load.
+// them. The colour textColour after it is not a member: as one, it moves Menu_DrawReload's load.
 // Whether this is a struct or an s16[2], and where the aggregate starts, the bytes do not say
 typedef struct {
     s16     unk_0;                  // pixels per character (negative: double-byte; 41554)

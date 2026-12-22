@@ -51,7 +51,9 @@ typedef void (*btlEffectFn_t)( btlCtx_t *ctx, btlEffect_t *rec );
 #define MSCREEN_ICON_EDITOR     5       // Menu_OpenIconEditor (UT0.OVR)
 #define MSCREEN_WINDOW_EDITOR   6       // Menu_OpenWindowEditor (UT0.OVR)
 #define MSCREEN_ARM_UPGRADE     7       // Menu_ArmUpgradeInput (97C70)
+#define MSCREEN_MAGIC_GUILD     8       // Menu_MagicGuildInput (97C70): binding spells
 #define MSCREEN_CARD_SAVE       9       // Card_OpenSaveScreen (UT0.OVR)
+#define MSCREEN_RELOAD          10      // Menu_ReloadInput (97C70): "Reload the ammunition?"
 #define MSCREEN_MAGIC_MAP       12      // opened by Game_UseMagicMap (9EC7C's func_800AF89C)
 
 // .data (still asm)

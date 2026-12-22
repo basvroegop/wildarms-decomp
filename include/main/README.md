@@ -84,7 +84,7 @@ keep their `D_` placeholder until their role is clear.
 | `74684.h` | the handler tables `partyHandlers` and `monsterHandlers`, their dispatchers, the monsters' unit handlers (`Btl_Monster*`), the rays of a beaten monster (`beatenRays`) | 74684 |
 | `8ACEC.h` | the rest of Jack's Auto Battle (`Btl_JackSurvival`, `Btl_JackReserve`, `Btl_JackAutoTurn`, `Btl_JackAutoCmd`) | 8ACEC |
 | `8B14C.h` | Cecilia's Auto Battle (`Btl_Cecilia*`, by `autoBattleNames`) and its tables (`ceciliaDefendPcts`, `ceciliaHealPcts`, `ceciliaBalancedKinds`, `ceciliaHealOrder`), the ARM accessors (`Btl_GetArmDef`, `Game_IsArmUsable`, `Game_GetArmTarget`) | 8B14C |
-| `97C70.h` | the sell and ARM upgrade menus: rects, sbss, bss, strings | 97C70 |
+| `97C70.h` | the shops' screens: their shared panels and state (`shop*`), buying and selling (`SHOPTEXT_*`, `BUYFIT_*`, `buyStats`), the ARMs' stats (`Game_GetArm*`) and upgrade (`ARMTEXT_*`), the Magic Guild (`GUILDTEXT_*`, `GUILD_*`), the ammunition (`RELOADTEXT_*`) | 97C70 |
 
 ## Units other programs link as well
 

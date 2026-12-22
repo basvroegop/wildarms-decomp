@@ -34,23 +34,23 @@ void func_800AF89C( s32 arg0 )
             setRGB0( tile, 0x80, 0x80, 0x80 );
         }
     }
-    D_800D29B4.x = 96;
-    D_800D29B4.y = 56;
-    D_800D29B4.w = 48;
-    D_800D29B4.h = 48;
-    Menu_OpenPanel( &D_800DFF40, &D_800D29B4, PANELF_NO_BODY | PANELF_INSTANT );
+    screenPanelRect.x = 96;
+    screenPanelRect.y = 56;
+    screenPanelRect.w = 48;
+    screenPanelRect.h = 48;
+    Menu_OpenPanel( &screenPanel, &screenPanelRect, PANELF_NO_BODY | PANELF_INSTANT );
 }
 
 /*
 ================
 func_800AF9A0
 
-Closes the panel D_800DFF40
+Closes the panel screenPanel
 ================
 */
 void func_800AF9A0( void )
 {
-    Menu_ClosePanel( &D_800DFF40 );
+    Menu_ClosePanel( &screenPanel );
 }
 
 /*
@@ -304,7 +304,7 @@ void func_800B02A0( u_long *ot )
     s32 y;
     s32 i;
 
-    Menu_SetDrawTarget( ot, &D_800DFF40 );
+    Menu_SetDrawTarget( ot, &screenPanel );
     textSpacing.unk_0 = 8;
     Menu_Printf( 96, 8, 3, 0, D_80019AF2 );
     rank = 1;
@@ -351,23 +351,23 @@ void func_800B04FC( void )
     list->unk_2 = 0x140;
     list->unk_4 = 0;
     list->unk_6 = D_8010DFB8.unk_0[9].n;
-    D_800D29B4.x = 0;
-    D_800D29B4.y = 56;
-    D_800D29B4.w = 32;
-    D_800D29B4.h = 32;
-    Menu_OpenPanel( &D_800DFF40, &D_800D29B4, PANELF_INSTANT );
+    screenPanelRect.x = 0;
+    screenPanelRect.y = 56;
+    screenPanelRect.w = 32;
+    screenPanelRect.h = 32;
+    Menu_OpenPanel( &screenPanel, &screenPanelRect, PANELF_INSTANT );
 }
 
 /*
 ================
 func_800B058C
 
-Closes the panel D_800DFF40
+Closes the panel screenPanel
 ================
 */
 void func_800B058C( void )
 {
-    Menu_ClosePanel( &D_800DFF40 );
+    Menu_ClosePanel( &screenPanel );
 }
 
 /*

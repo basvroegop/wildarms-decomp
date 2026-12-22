@@ -1123,13 +1123,13 @@ guardianFiles = 0x800D2774; // size:0x4
 elementBurstFrames = 0x800CAAD8; // size:0x20
 btlUpperEffectFns = 0x800CAAF8; // size:0x2C
 btlOverlayEffectFns = 0x800CAB24; // size:0x148
-D_800CAD08 = 0x800CAD08; // size:0xC
-D_800D2954 = 0x800D2954; // size:0x8
-D_800D295C = 0x800D295C; // size:0x8
-D_800D2964 = 0x800D2964; // size:0x8
-D_800D296C = 0x800D296C; // size:0x8
-D_800D2974 = 0x800D2974; // size:0x8
-D_800D297C = 0x800D297C; // size:0x8
+wornMarkFrames = 0x800CAD08; // size:0xC
+shopListRect = 0x800D2954; // size:0x8
+shopMoneyRect = 0x800D295C; // size:0x8
+shopEntryRect = 0x800D2964; // size:0x8
+shopHelpRect = 0x800D296C; // size:0x8
+shopAskRect = 0x800D2974; // size:0x8
+guildAskRect = 0x800D297C; // size:0x8
 D_800D2984 = 0x800D2984; // size:0x4
 D_800D2988 = 0x800D2988; // size:0x6
 D_800D2990 = 0x800D2990; // size:0x5
@@ -1137,7 +1137,7 @@ D_800D2998 = 0x800D2998; // size:0x4
 D_800D299C = 0x800D299C; // size:0x2
 D_800D29A0 = 0x800D29A0; // size:0x4
 D_800D29A4 = 0x800D29A4; // size:0x5
-D_800D29AC = 0x800D29AC; // size:0x8
+reloadTextRect = 0x800D29AC; // size:0x8
 // 4A38C and 4E220 .data: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each), and the RECT[2] whose fields
 // Menu_SkillWinDraw (4A38C) reads
@@ -1204,8 +1204,8 @@ wipeRot = 0x800D2A1C; // size:0x8
 D_800D2930 = 0x800D2930; // type:RECT size:0x8
 D_800D2938 = 0x800D2938; // type:RECT size:0x8
 D_800D2940 = 0x800D2940; // type:RECT size:0x8
-// 9E058 .sdata (C): the panel rect; the asm users reach its members as D_800D29B4 + n
-D_800D29B4 = 0x800D29B4; // type:RECT size:0x8
+// 9E058 .sdata (C): the panel rect; the asm users reach its members as screenPanelRect + n
+screenPanelRect = 0x800D29B4; // type:RECT size:0x8
 // rest_bss: main()'s display masks and buffer (11D28.h unk80104F00_t, decision M); named here so that
 // the overlays (ut0 func_801B9E5C) link it. No size: main's asm keeps its own labels
 D_80104F00 = 0x80104F00;
@@ -1745,6 +1745,29 @@ pickingTarget = 0x800D2F28;
 battleMenuSpritePrims = 0x800DCCE8;
 savedParty = 0x800DD2D8;
 battleMenuSprites = 0x8012F390;
+// 97C70 (lane 124): the shops' menu screens (buying, selling, the ARM upgrade, the Magic Guild, the
+// ammunition), their panels and state
+bindSpells = 0x80019938;
+buyFits = 0x800D2B50;
+shopMode = 0x800D2B58;
+shopCount = 0x800D2B5C;
+shopTextTime = 0x800D2B60;
+shopHelpEntry = 0x800D2B64;
+shopTraded = 0x800D2B68;
+shopChoice = 0x800D2B6C;
+bindChoice = 0x800D2B70;
+crestOne = 0x800D2B74;
+crestTwo = 0x800D2B76;
+magicType = 0x800D2B78;
+magicGuild = 0x800D2B7C;
+shopListWin = 0x800DD4C8;
+shopMoneyPanel = 0x800DD4F4;
+shopEntryPanel = 0x800DD50C;
+shopHelpPanel = 0x800DD524;
+shopAskPanel = 0x800DD53C;
+guildAskPanel = 0x800DD554;
+buyStats = 0x800DD56C;
+screenPanel = 0x800DFF40;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3229,6 +3252,33 @@ Btl_MonsterWinClose = 0x80092A10; // type:func
 Btl_MonsterWinUpdate = 0x80092A38; // type:func
 Btl_MonsterWinDraw = 0x80092E0C; // type:func
 Btl_MonsterWindow = 0x800933A8; // type:func
+// 97C70 (lane 124): the shops' menu screens (buying, selling, the ARM upgrade, the Magic Guild, the
+// ammunition), their panels and state
+Menu_AddShopPanels = 0x800A8890; // type:func
+Menu_CalcBuyStats = 0x800A8950; // type:func
+Menu_ShowShopText = 0x800A9D50; // type:func
+Menu_OpenBuyList = 0x800A9D98; // type:func
+Menu_OpenBuyCount = 0x800A9E4C; // type:func
+Menu_OpenShopBuy = 0x800A9ED4; // type:func
+Menu_CloseShopBuy = 0x800A9F74; // type:func
+Menu_OpenShopSell = 0x800AB288; // type:func
+Menu_CloseShopSell = 0x800AB368; // type:func
+Menu_OpenArmUpgrade = 0x800AC0B8; // type:func
+Menu_CloseArmUpgrade = 0x800AC268; // type:func
+Menu_DrawBindSpell = 0x800AC9D4; // type:func
+Menu_DrawSpellList = 0x800AD114; // type:func
+Menu_DrawMagicGuild = 0x800AD4A4; // type:func
+Menu_OpenMagicGuild = 0x800AD6F8; // type:func
+Menu_CloseMagicGuild = 0x800AD900; // type:func
+Menu_ShowBindSpell = 0x800AD978; // type:func
+Menu_BindSpellInput = 0x800ADA68; // type:func
+Menu_SpellListInput = 0x800ADF9C; // type:func
+Menu_MagicGuildInput = 0x800AE180; // type:func
+Menu_DrawReload = 0x800AE594; // type:func
+Menu_OpenReload = 0x800AE788; // type:func
+Menu_CloseReload = 0x800AE92C; // type:func
+Menu_ReloadInput = 0x800AE974; // type:func
+Menu_AddScreenPanel = 0x800AEC44; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

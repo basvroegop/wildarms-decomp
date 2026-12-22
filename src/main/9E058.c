@@ -3,7 +3,7 @@
 #include "common.h"
 #include "main/main.h"
 
-RECT    D_800D29B4 = { 48, 40, 224, 160 };
+RECT    screenPanelRect = { 48, 40, 224, 160 };
 
 s16     D_800D2B80;                 /* .sbss: this unit reaches them through $gp */
 s16     D_800D2B84;
@@ -23,7 +23,7 @@ void func_800AEC78( u_long *ot, s32 buf )
     s32     i;
     s32     j;
 
-    Menu_SetDrawTarget( ot, &D_800DFF40 );
+    Menu_SetDrawTarget( ot, &screenPanel );
     textSpacing.unk_0 = -7;
     Menu_Printf( 8, 8, textColour, 0, D_80019A08[0] );
     for ( i = 0; i < 6; i++ ) {
@@ -53,7 +53,7 @@ void func_800AEC78( u_long *ot, s32 buf )
     Menu_SetTPage( 0x380, 0x100 );
     Menu_DrawCursor( D_800CADB0[D_800D2B84].x + D_800D2B80 * 64, D_800CADB0[D_800D2B84].y,
                      D_800CADB0[D_800D2B84].w, D_800CADB0[D_800D2B84].h, 2 );
-    Menu_DrawPanel( &D_800DFF40, ot, buf, 0 );
+    Menu_DrawPanel( &screenPanel, ot, buf, 0 );
 }
 
 /*
@@ -79,7 +79,7 @@ s32 func_800AEFA8( s32 mask )
 ================
 func_800AEFD8
 
-Opens the panel at D_800D29B4 and takes the bit numbers of the padActionMasks masks of the six
+Opens the panel at screenPanelRect and takes the bit numbers of the padActionMasks masks of the six
 entries of D_800CAD14
 ================
 */
@@ -88,11 +88,11 @@ void func_800AEFD8( void )
     s32     i;
     s32     j;
 
-    D_800D29B4.x = 48;
-    D_800D29B4.y = 40;
-    D_800D29B4.w = 224;
-    D_800D29B4.h = 160;
-    Menu_OpenPanel( &D_800DFF40, &D_800D29B4, PANELF_INSTANT );
+    screenPanelRect.x = 48;
+    screenPanelRect.y = 40;
+    screenPanelRect.w = 224;
+    screenPanelRect.h = 160;
+    Menu_OpenPanel( &screenPanel, &screenPanelRect, PANELF_INSTANT );
     D_800D2B80 = 0;
     D_800D2B84 = 8;
     for ( i = 0; i < 6; i++ ) {
@@ -109,7 +109,7 @@ func_800AF0CC
 */
 void func_800AF0CC( void )
 {
-    Menu_ClosePanel( &D_800DFF40 );
+    Menu_ClosePanel( &screenPanel );
 }
 
 /*
@@ -249,21 +249,21 @@ void func_800AF580( u_long *ot, s32 buf )
     }
     tile = &D_80104B88[15];
     SetSemiTrans( tile, ( D_801322B8.unk_0 >> 5 ) & 1 );
-    tile->x0 = D_800DFF40.rect.x + gameState.leader->body.x / scale + gameSettings.screenX + dx;
-    tile->y0 = D_800DFF40.rect.y + gameState.leader->body.z / scale + gameSettings.screenY + dy;
+    tile->x0 = screenPanel.rect.x + gameState.leader->body.x / scale + gameSettings.screenX + dx;
+    tile->y0 = screenPanel.rect.y + gameState.leader->body.z / scale + gameSettings.screenY + dy;
     AddPrim( ot, tile );
     tile = D_80104B88;
     for ( i = 0; i < 15; i++ ) {
         if ( ( Game_TestFlag( i + 460 ) || ( sysFlags & 0x22 ) )
              && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
-            tile->x0 = D_800DFF40.rect.x + D_800186CC[i].unk_2 / scale + gameSettings.screenX + dx;
-            tile->y0 = D_800DFF40.rect.y + D_800186CC[i].unk_4 / scale + gameSettings.screenY + dy;
+            tile->x0 = screenPanel.rect.x + D_800186CC[i].unk_2 / scale + gameSettings.screenX + dx;
+            tile->y0 = screenPanel.rect.y + D_800186CC[i].unk_4 / scale + gameSettings.screenY + dy;
             AddPrim( ot, tile );
             tile++;
         }
     }
-    Menu_SetDrawTarget( ot, &D_800DFF40 );
+    Menu_SetDrawTarget( ot, &screenPanel );
     Menu_DrawSprt( 0, 0, 128, 128, 0, 0, 0x1A0, 0x1E6 );
     Menu_SetTPage( 0x180, 0x100 );
-    Menu_DrawPanel( &D_800DFF40, ot, buf, 0 );
+    Menu_DrawPanel( &screenPanel, ot, buf, 0 );
 }

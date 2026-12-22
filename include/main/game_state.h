@@ -310,15 +310,15 @@ enum {
     TOOL_WAND
 };
 
-// Record passed to func_800A8950 (97C70) and Game_GetEquipStat (33EE8): nine s16 values from 0x0C,
-// five s16 slots from 0x24 (-1 empty). Its offsets are those of gameChar_t; whether it is one
-// is open
+// Record passed to Menu_CalcBuyStats (97C70) and Game_GetEquipStat (33EE8; invented name, R7): the
+// stats and the equipment of a character. Its offsets are those of gameChar_t; whether it is one is
+// open
 typedef struct {
     u8  unk_0[0xC];
-    s16 unk_C[9];
+    s16 stats[9];       // STAT_*
     u8  unk_1E[6];
-    s16 unk_24[5];
-} UnkStruct_800A8950;
+    s16 equip[5];       // item ids by EQUIP_* slot, -1 empty
+} charEquip_t;
 
 // the skill lists of the characters in the game state (invented names, R7)
 // Rudy's ARMs, gameState.arms: 6-byte records (97C70: the ARM shop; Game_GetArmAttack ..
@@ -729,8 +729,8 @@ typedef union {
 typedef struct {
     unkMessageArg_t unk_0[20];      // the script variables: a negative operand v is variable
                                     // v + 20 (Fld_ExprVar). [0..9] are the message arguments
-                                    // (Menu_RunTextCode reads digit n as [n]: func_800AE788
-                                    // stores a price, func_800ADF9C an item name and number);
+                                    // (Menu_RunTextCode reads digit n as [n]: Menu_OpenReload
+                                    // stores a price, Menu_SpellListInput an item name and number);
                                     // [10], [11]
                                     // the two text lines func_8005403C draws at rows 3, 4; [13]
                                     // a gameState.items entry (Menu_UseItem); [19] tested
@@ -757,8 +757,9 @@ typedef struct {
     u8              unk_D0[0x4];
     s32             unk_D4;         // Menu_RunMainMenu tests it for 0 (= D_8010E08C)
     s32             unk_D8;         // 62670: set to 1, then waited on until 0 (= D_8010E090)
-    char            *unk_DC[20];    // string table indexed by func_800A9D50; at most 20
-                                    // entries, since unk_12C holds a number
+    char            *texts[20];     // the texts the map's script gives a shop screen (97C70.h;
+                                    // Menu_ShowShopText); at most 20 entries, since unk_12C
+                                    // holds a number
     s32             unk_12C;        // a party value 48D0C's Menu_RunPartyMenu stores (= D_8010E0E4)
     s32             unk_130[5];     // five times in frames, in rank order (func_800B02A0, 9EC7C,
                                     // shows them as minutes, seconds and tenths)
@@ -1213,7 +1214,7 @@ extern u8               menuListCounts[];
 
 // a character's nine stats (STAT_*) with the equipment added, two rows: [0] as it stands, [1] with
 // a candidate item in one slot (the equipment list, the shop). 33EE8's Game_CalcStats and 97C70's
-// func_800A8950 fill them; 48D0C, 4C9D8, 4E220 and 6C9EC read them (.bss, owner open)
+// Menu_CalcBuyStats fill them; 48D0C, 4C9D8, 4E220 and 6C9EC read them (.bss, owner open)
 extern s16              statTotals[2][9];
 
 // the highest level a character reaches, from 0: 98, in a demo 9 (.sbss common: set by 10770's
