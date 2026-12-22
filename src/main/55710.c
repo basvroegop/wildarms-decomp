@@ -1,4 +1,9 @@
-// 55710.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 55710.c -- the battle's frame: its files (Btl_GetFile, the reads of Btl_LoadFile, the images),
+// the set-up of a battle (context, field, camera, light, party, groups, records), entering,
+// running, drawing and leaving it, the message and status boxes, the numbers, chances and moves;
+// besides, main's debug meter and keys, the player's mode characters and the handwritten GTE
+// drawers of the models' blocks (invented names, R7; placeholder unit name, reports/units.md
+// section 5)
 
 #define D_8012D790_AS_POINTER   /* decision I: see 13CAC.h */
 #define FUNC_800647A0_UNPROTOTYPED  /* decision A: see Fld_DrawModeChars */
@@ -61,6 +66,8 @@ s16 meterPeaks[2];
 s32 btlLoadState;
 u8 *D_800D3020;      // type open (see 55710.h)
 s16 btlEffectsLeft;
+
+/* ===== The debug meter and keys ===== */
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", Sys_InitMeter);
 #ifdef NON_MATCHING
@@ -222,7 +229,8 @@ meterBar_t meterBars[8] = {
 VECTOR btlCentreInit = { 0, 0, 0, 0 };
 MATRIX btlShadowInit = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
 MATRIX btlColorMatrixInit = { { { 0, 0, 0x800 }, { 0, 0, 0x800 }, { 0, 0, 0x800 } }, { 0, 0, 0 } };
-// per btlBackdropId (the battle field?): a colour, and the width of the image Btl_StartFieldClutAnim loads
+// per battle field (btlBackdropId): the backdrop's colour, and the width of the CLUT that
+// Btl_StartFieldClutAnim cycles
 btlFieldDef_t fieldDefs[67] = {
     { 0x70, 0x68, 0x30, 0x00 }, { 0x80, 0x80, 0x38, 0x00 }, { 0xC0, 0x98, 0x50, 0x00 },
     { 0xC0, 0xC0, 0xD0, 0x00 }, { 0x90, 0x60, 0x40, 0x00 }, { 0x20, 0x28, 0x08, 0x00 },
@@ -275,6 +283,9 @@ btlImageArea_t overlayImageArea = { 0x140, 0x100, 0x0, 0x1EB, 0x0, 0x2 };
 /*
 ================
 Sys_ResetMeter
+
+Resets root counter 1 after the frame (main, after Sys_DrawMeter): the meter's bars count
+from here (invented name, R7)
 ================
 */
 void Sys_ResetMeter( void )
@@ -393,6 +404,8 @@ void func_80066BB4( u_long *ot, s32 buf )
 {
 }
 
+/* ===== The player's mode characters ===== */
+
 /*
 ================
 Fld_DrawModeChars
@@ -441,9 +454,9 @@ void Fld_DrawModeChars( u_long **ot, s32 buf )
                         e->unk_A = ( rand() & 0xF ) + 8;
                     }
                 }
-                // the record's offset from the screen centre as a short (AGENTS.md, lane 89): US and
-                // EU (cdk) are exact with both casts; without them fold splits y's - 120 into the
-                // sum (US 2 words, EU 1), and an s16 or s32 local computes x and y before the
+                // the record's offset from the screen centre as a short (AGENTS.md, lane 89): US
+                // and EU (cdk) are exact with both casts; without them fold splits y's - 120 into
+                // the sum (US 2 words, EU 1), and an s16 or s32 local computes x and y before the
                 // pointer loads (US 17 or more)
                 pl = gameState.player;
                 // RULE-EXCEPTION: R25, decision A: the call has no prototype in scope (53710.h,
@@ -459,6 +472,8 @@ void Fld_DrawModeChars( u_long **ot, s32 buf )
 }
 
 
+/* ===== The model block drawers (handwritten GTE, ORIGINAL-ASM) ===== */
+
 INCLUDE_ASM("asm/main/nonmatchings/55710", Btl_DrawBlockGT3);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", Btl_DrawBlockGT3Lit);
@@ -472,6 +487,8 @@ INCLUDE_ASM("asm/main/nonmatchings/55710", Btl_DrawShadowBlock);
 INCLUDE_ASM("asm/main/nonmatchings/55710", Btl_DrawBlockG3);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", Btl_CastShadow);
+
+/* ===== The battle's files ===== */
 
 /*
 ================
@@ -500,12 +517,15 @@ u_long *Btl_GetFile( s32 kind, s32 id )
     // test's 0 in $v0
 }
 
+/* ===== Start-up ===== */
+
 /*
 ================
 Btl_Init
 
-Points the battle context at 0x80164000, puts the characters 0..2 in gameState.formation, clears the
-counters unk_42C and unk_430 and sets up the two panels of Btl_AddBoxes
+Start-up of the battle system (invented name, R7; main's start-up): points the battle context at
+0x80164000, puts the characters 0..2 in gameState.formation, clears the Force records and the
+counts rounds and escapes, and sets up the two boxes (Btl_AddBoxes)
 ================
 */
 void Btl_Init( void )
@@ -594,6 +614,8 @@ void func_800677E8( btlCtx_t *ctx )
     ctx->unk_6E96 = 0xFF;
     func_80067714( ctx );
 }
+
+/* ===== Setting up a battle ===== */
 
 /*
 ================
@@ -726,7 +748,9 @@ s32 Btl_InitField( btlCtx_t *ctx )
 ================
 Btl_StartFieldClutAnim
 
-Loads the image of btlBackdropId (file 0x29 of kind 1) when it has one
+Starts the CLUT animation of the battle field btlBackdropId (1E30C's func_8002F6E8: its colour
+lists in file 0x29 of kind 1, the CLUT at row 0x1ED, fieldDefs' width) when it has one; the
+record in fieldClutAnim, -1 none (invented name, R7)
 ================
 */
 void Btl_StartFieldClutAnim( void )
@@ -742,6 +766,9 @@ void Btl_StartFieldClutAnim( void )
 /*
 ================
 Btl_StopFieldClutAnim
+
+Frees the field's CLUT animation fieldClutAnim (Btl_StartFieldClutAnim), if it has one, and runs
+the VRAM queue (invented name, R7)
 ================
 */
 void Btl_StopFieldClutAnim( void )
@@ -911,6 +938,8 @@ s32 Btl_InitLight( btlCtx_t *ctx )
 /*
 ================
 Btl_ClearEffects
+
+Frees ctx's 32 effect records (step 0; invented name, R7)
 ================
 */
 void Btl_ClearEffects( btlCtx_t *ctx )
@@ -1030,6 +1059,8 @@ s32 Btl_InitParty( btlCtx_t *ctx )
 /*
 ================
 func_80068394
+
+Empty; no caller
 ================
 */
 void func_80068394( void )
@@ -1306,7 +1337,8 @@ void Btl_Reset( btlCtx_t *ctx, s32 what )
 ================
 Btl_CountRounds
 
-Caps unk_430 at 9999 and ctx->rounds at 999, and adds ctx->rounds to unk_42C, capped at 9999
+Books the battle's counts (BTL_STATE_END; invented name, R7): caps gameState.escapes at 9999 and
+ctx->rounds at 999, and adds ctx->rounds to gameState.rounds, capped at 9999
 ================
 */
 void Btl_CountRounds( btlCtx_t *ctx )
@@ -1323,12 +1355,14 @@ void Btl_CountRounds( btlCtx_t *ctx )
     }
 }
 
+/* ===== Entering, running and leaving a battle ===== */
+
 /*
 ================
 Btl_Start
 
 Starts a battle: sets up btlCtx (Btl_InitCtx), sets system flag 0x40000000, counts the
-battles in gameState.battles (up to 0xFFFF), takes the picture btlBackdropId from Btl_GetBackdrop,
+battles in gameState.battles (up to 0xFFFF), takes the field btlBackdropId from Btl_GetBackdrop,
 runs Snd_PlayMusic on D_800D2CCC and resets the context's moves and parts
 ================
 */
@@ -1360,9 +1394,10 @@ void Btl_Start( s32 arg0 )
 ================
 Btl_Enter
 
-Once the read of Btl_LoadFile is done (btlLoadState -1), sets up the battle: the files
+Enters the battle (invented name, R7): once the read of Btl_LoadFile is done (btlLoadState -1),
+sets up the battle: the files
 (Btl_LoadImages kind 1), the field, the parts and models, the state handler Btl_RunState at state
-0, mode 2 of Btl_SetVSyncMode, the controllers' flag 0x80, the two panels, and clears the
+0, mode 2 of Btl_SetVSyncMode, the controllers' flag 0x80, the two boxes, and clears the
 battle's counters (D_800D2D40 to 0x40)
 
 Byte-exact only with the local handler, which makes GCC load Btl_RunState's address into $s2
@@ -1432,6 +1467,10 @@ void Btl_RestoreFieldQuads( void )
 /*
 ================
 Btl_Leave
+
+Leaves the battle (Btl_Frame, step bit 0x8000 or the debug keys): the field's CLUT animation,
+the boxes, the field's quads (Btl_RestoreFieldQuads), no encounter or field, the controllers'
+flag 0x80 and system flag 0x40000000 off, the field's layers back (invented name, R7)
 ================
 */
 void Btl_Leave( void )
@@ -1578,6 +1617,8 @@ void Btl_ListEffects( void )
         }
     }
 }
+
+/* ===== Reading the files ===== */
 
 /*
 ================
@@ -1833,14 +1874,14 @@ s32 Btl_LoadFile( s32 kind, s32 cont )
 ================
 Btl_LoadImages
 
-Loads one part of the battle's images to VRAM, by kind: each area of .data names a CLUT row
-(unk_4, unk_6) and an image place (unk_0, unk_2) and the file ids of both (unk_8, unk_A) of one
-kind of Btl_GetFile. Kind 1: the areas fieldImageArea0 (2 steps), fieldImageArea1 (4), fieldImageArea2 (2)
-of kind 1, and keeps partyImageArea in imageAreas[0]; kind 2: three steps of kind 2 from there and
-encounterImageArea into imageAreas[1] (imageStep 99 when called again out of turn); kind 3: the six
-slots of the battle file (btlFile) of kind 3 from there, by their sizes; kind 4: overlayImageArea
-of kind 6; kind 7: overlayImageArea with the entry D_800D2DC4's ids of kind 5. Returns 1 once kinds
-2..4 and 7 are done
+Loads one part of the battle's images to VRAM, by kind (invented name, R7): each btlImageArea_t
+names an image place (x, y), a CLUT row (clutX, clutY) and the file ids of both of one kind of
+Btl_GetFile. Kind 1: the areas fieldImageArea0 (2 steps), fieldImageArea1 (4) and
+fieldImageArea2 (2) of kind 1, and keeps partyImageArea in imageAreas[0]; kind 2: three steps of
+kind 2 from there and encounterImageArea into imageAreas[1] (imageStep 99 when called again out
+of turn); kind 3: the six slots of the battle file (btlFile->imageKinds) of kind 3 from there, by
+their widths; kind 4: overlayImageArea of kind 6; kind 7: overlayImageArea with the entry
+D_800D2DC4's ids of kind 5. Returns 1 once kinds 2..4 and 7 are done
 ================
 */
 s32 Btl_LoadImages( s32 kind )
@@ -1993,6 +2034,8 @@ s32 Btl_LoadImages( s32 kind )
     return done;
 }
 
+/* ===== The message and status boxes ===== */
+
 /*
 ================
 Btl_AddBoxes
@@ -2139,6 +2182,8 @@ void Btl_DrawBoxes( btlCtx_t *ctx, u_long **ot, s32 buf )
         Menu_DrawPanel( &box->panel, o, buf, 0 );
     }
 }
+
+/* ===== The numbers ===== */
 
 /*
 ================
@@ -2461,6 +2506,8 @@ void Btl_DrawNums( btlCtx_t *ctx, u_long **ot, s32 buf )
     }
 }
 
+/* ===== The debug camera ===== */
+
 /*
 ================
 Btl_PadCamera
@@ -2553,9 +2600,13 @@ void *Btl_PrintCamera( u_long *ot, void *prim )
                           ctx->cam.moves[CAM_AT].pos.vz / 256 );
 }
 
+/* ===== Chances, moves and small helpers ===== */
+
 /*
 ================
 func_8006C04C
+
+Empty; no caller
 ================
 */
 void func_8006C04C( void )
@@ -2565,6 +2616,9 @@ void func_8006C04C( void )
 /*
 ================
 Btl_Chance
+
+1 when chance of range comes up: always when range is below chance, never without a chance,
+else rand() % range < chance
 ================
 */
 s32 Btl_Chance( s32 range, s32 chance )
@@ -2734,6 +2788,8 @@ void Btl_RunMove( btlMove_t *move )
 /*
 ================
 Btl_SwapShorts
+
+Swaps the halfwords at a and b (invented name, R7)
 ================
 */
 void Btl_SwapShorts( s16 *a, s16 *b )
