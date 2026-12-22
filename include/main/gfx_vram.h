@@ -96,7 +96,7 @@ extern clutAnim_t       clutAnims[MAX_CLUTANIMS];
 
 // the VRAM queue
 void Gfx_ClearVramQueue( void );
-// data is char *: Menu_DrawText (menu_window) passes a u8 */char * conditional, and only this
+// data is char *: Menu_DrawText (menu_text) passes a u8 */char * conditional, and only this
 // parameter type gives its bytes; VRAMQ_MOVE packs a VRAM position into it instead
 // (Gfx_RunVramQueue). Returns the new entry count (no caller reads it)
 s32  Gfx_QueueVram( s32 flags, s32 x, s32 y, s32 w, s32 h, char *data );

@@ -48,6 +48,7 @@
 #include "main/fld_expr.h"
 #include "main/menu_main.h"
 #include "main/menu_party.h"
+#include "main/menu_item.h"
 #include "main/menu_skill.h"
 #include "main/menu_equip.h"
 #include "main/menu_status.h"
@@ -80,6 +81,7 @@
 #include "main/btl_itemcmd.h"
 #include "main/btl_stateeffect.h"
 #include "main/btl_menu.h"
+#include "main/btl_monsterwin.h"
 #include "main/btl_partywin.h"
 #include "main/btl_memberwin.h"
 #include "main/btl_forcewin.h"
@@ -96,9 +98,12 @@
 #include "main/btl_upperstart.h"
 #include "main/btl_uppereffect.h"
 #include "main/menu_screen.h"
+#include "main/game_save.h"
 #include "main/menu_name.h"
 #include "main/menu_shop.h"
 #include "main/menu_controller.h"
+#include "main/menu_map.h"
 #include "main/menu_saver.h"
+#include "main/menu_runners.h"
 
 #endif /* MAIN_MAIN_H */

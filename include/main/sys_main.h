@@ -61,7 +61,7 @@ typedef struct {
 // them. The colour textColour after it is not a member: as one, it moves Menu_DrawReload's load.
 // Whether this is a struct or an s16[2], and where the aggregate starts, the bytes do not say
 typedef struct {
-    s16     advance;                // pixels per character (negative: double-byte; menu_window)
+    s16     advance;                // pixels per character (negative: double-byte; menu_text)
     s16     unk_2;                  // no user found yet
 } textSpacing_t;
 
@@ -132,7 +132,7 @@ extern volatile frameTimer_t frameTimer;
 // the frame step: main copies it from the VSync counter frameTimer.frameVsyncs each frame. Retail
 // loads it twice for the two arguments of one Menu_SetSpriteSize call in Menu_RunMainMenu
 // (menu_main), with no store between: only a volatile object gives that, so the original declared
-// it volatile. Unsigned: menu_window's fades compare the sum with it unsigned (sltiu), gfx_fade
+// it volatile. Unsigned: menu_panel's fades compare the sum with it unsigned (sltiu), gfx_fade
 // divides by it (divu)
 extern volatile u32     frameStep;          // .sbss common; volatile: two loads in one argument
                                             // list (Menu_RunMainMenu)
@@ -158,7 +158,8 @@ extern s16              flightViews[][3];   // .data: per flightLevel the view's
 extern u8               *lzRing;            // .sdata: the 4 KB LZSS ring buffer (sys_lz; fld_layer
                                             // and fld_script keep tiles in it)
 extern RECT             noTexWindow;        // .sdata: the whole texture page, the window of most
-                                            // draw modes (Sys_Print, menu_window)
+                                            // draw modes (Sys_Print, menu_text,
+                                            // menu_sprite, menu_prim)
 extern textSpacing_t    textSpacing;        // .sdata: text spacing
 extern s32              textColour;         // .sdata: text colour
 extern s32              dimTextColour;      // .sdata

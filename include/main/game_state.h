@@ -19,7 +19,7 @@ typedef struct fldActor_s fldActor_t;                   // fld_actor.h
 typedef struct screenFade_t screenFade_t;             // gfx_fade.h
 
 /* Move cur one step toward target, without passing it (invented names, R7): gfx_fade's
-   Gfx_RunFades steps each colour component of its fades this way, and menu_window's
+   Gfx_RunFades steps each colour component of its fades this way, and menu_sprite's
    Menu_StepSprites a sprite's brightness and size. The test on the assignment's value is what
    retail shows: with the assignment as a statement of its own, Gfx_RunFades loses 0x40 bytes of its
    (unused) stack temporaries and reaches the targets through the current values' addresses */
@@ -181,15 +181,16 @@ typedef struct {
 
 // The menu state: the target of menuState (records mainMenuState for the main menu, battleMenuState
 // for the battle menus; used by game_item, game_spell, menu_main, menu_party .. menu_status,
-// btl_unit, btl_menu, btl_partywin, btl_memberwin, btl_forcewin, btl_armhit, btl_fastdrawhit; type
-// and member names invented, R7)
+// btl_unit, btl_menu, btl_monsterwin .. btl_forcewin, btl_armhit, btl_fastdrawhit; type and member
+// names invented, R7)
 typedef struct {
     s16     icon;       // the ring's selected icon, kept while its window is open (btl_menu)
     s16     slot;       // party slot, indexes gameState.party
     s16     target;     // the party slot an item or spell is used on, -1 when backed out (the
-                        // party windows of menu_party, btl_partywin and btl_menu set it)
+                        // party windows of menu_party and btl_partywin set it), or the entry of
+                        // btl_monsterwin's window
     s16     equipSlot;  // the slot picked in the equipment window, EQUIP_* (menu_equip)
-    s16     itemId;     // the item list (the field's and the battle's item windows, menu_skill and
+    s16     itemId;     // the item list (the field's and the battle's item windows, menu_item and
     s16     itemTop;    // btl_memberwin): the item under the cursor, the first row shown and the
     s16     itemSlot;   // cursor's slot in gameState.items
     s16     skillId[3]; // per character id, its skill list ("ARMs", "Fast Draw", "Magic"; the
@@ -719,11 +720,11 @@ typedef struct {
 #define SCREEN_CENTRE_Y         120
 
 // The settings block at 0x80134268 (the menu_optionpage menu pages edit it; used by gfx_screen,
-// fld_load, sys_pad, fld_layer, fld_anim, gfx_fade, menu_window, menu_optionpage, btl_main, ...;
-// invented names, R7). Its start is not known: 0x80134250 is also referenced. The options list of
-// the main menu (optionEntries: "Controller", "MVS", "Sound", "Screen Svr", "Cursor", "Screen",
-// ...) opens page n of Menu_OptionPageWindow for its entry n; each member below is named by the
-// labels its page shows (the tables after optionHelp)
+// fld_load, sys_pad, fld_layer, fld_anim, gfx_fade, menu_text .. menu_prim, menu_optionpage,
+// btl_main, ...; invented names, R7). Its start is not known: 0x80134250 is also referenced. The
+// options list of the main menu (optionEntries: "Controller", "MVS", "Sound", "Screen Svr",
+// "Cursor", "Screen", ...) opens page n of Menu_OptionPageWindow for its entry n; each member below
+// is named by the labels its page shows (the tables after optionHelp)
 typedef struct {
     u8  soundMode;                  // page 2, "Sound": SOUND_STEREO or SOUND_MONO (soundLabels),
                                     // passed to Snd_SetMono
@@ -852,7 +853,7 @@ typedef struct {
 } fldMotion_t;
 
 // The colour of the map, mapTint (used by fld_layerinit, fld_layer, fld_anim, gfx_fade, fld_script,
-// menu_saver and the map programs; invented names, R7): Fld_RunAnim's sprites, the layers' tiles
+// menu_runners and the map programs; invented names, R7): Fld_RunAnim's sprites, the layers' tiles
 // and the item icons are drawn in it. Each component steps to its target; it starts from the
 // rectangle's tint (Fld_SetupLayer)
 typedef struct {
@@ -1083,7 +1084,7 @@ typedef struct {
 
 // The field map block fldMap (used by sys_main, fld_load, sys_res, fld_layerinit, fld_layer,
 // fld_player, fld_leaderanim, fld_actor, fld_actorstate, fld_effect, fld_contact, fld_script,
-// fld_expr, menu_window, menu_skill, menu_tools, sys_print, btl_state and the map programs;
+// fld_expr, menu_text, menu_skill, menu_tools, sys_print, btl_state and the map programs;
 // invented names, R7): the state of the field script, then pointers into the loaded map data, most
 // of them set by Fld_LoadMapData (fld_script) from the table at base. One object: Fld_LoadMapData
 // and Fld_LoadMapImages (fld_load) hold a member's address in a register and reach it through that.
@@ -1335,12 +1336,12 @@ extern u8               cursorSounds;       // the sounds Menu_MoveCursor plays 
 extern s16              menuListLen;        // the entries of menuListIds (menu_status: of its own
                                             // list)
 extern s32              itemWinEntries;     // the entries that fit in the Item and the Skill window
-extern s32              skillWinEntries;    // (.sbss commons, defined by menu_skill and
-                                            // btl_memberwin)
+extern s32              skillWinEntries;    // (.sbss commons, defined by menu_item and
+                                            // menu_skill, and both by btl_memberwin)
 extern s32              menuListShown;      // the entries shown: less while the help line is
-// The world map mode (menu_main, menu_skill, menu_optionpage; the field units): 0 on the other
-// maps; bits 0-6 the world map's number + 1 ((worldMode & WORLD_MAP_MASK) - 1 indexes
-// teleportPlaces; menu_controller, game_item), and WORLDF_FLYING the flight view: fld_player sets
+// The world map mode (menu_main, menu_item, menu_skill, menu_optionpage; the field units): 0 on the
+// other maps; bits 0-6 the world map's number + 1 ((worldMode & WORLD_MAP_MASK) - 1 indexes
+// teleportPlaces; menu_map, game_item), and WORLDF_FLYING the flight view: fld_player sets
 // it with the altitude flightView[2] leaving 0. It takes the large view (FLD_VIEW_COLS_LARGE x
 // FLD_VIEW_ROWS_LARGE at half scale, Fld_SetViewSize), tilts the view by flightView (Gfx_ResetView)
 // and bends the map's rows on a sine curve (Fld_EffectFootprint). The map's header passes it in

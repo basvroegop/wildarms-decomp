@@ -1,5 +1,5 @@
-// btl_menu.h -- what btl_menu.c defines: the skill's sound, the battle menu (its rings and the
-// monsters' window). Invented names (R7), unless marked
+// btl_menu.h -- what btl_menu.c defines: the skill's sound and the battle menu with its rings.
+// Invented names (R7), unless marked
 
 #ifndef MAIN_BTL_MENU_H
 #define MAIN_BTL_MENU_H
@@ -51,9 +51,10 @@ void Btl_CloseMenu( menuWindow_t *win, s32 flags );     // MENUCLOSE_*
 enum {
     BTLWIN_PARTY,               // the party: picks a member, or the target of a command
                                 // (btl_partywin)
-    BTLWIN_ITEM_MENU = 2,       // menu_skill's Menu_ItemMenuWindow
+    BTLWIN_ITEM_MENU = 2,       // menu_item's Menu_ItemMenuWindow
     BTLWIN_EQUIP_LIST = 5,      // menu_equip's Menu_EquipListWindow
-    BTLWIN_MONSTERS = 8         // the monsters: picks the target of a command (this unit)
+    BTLWIN_MONSTERS = 8         // the monsters: picks the target of a command
+                                // (btl_monsterwin)
 };
 
 extern menuWindowDesc_t battleMenuWindowDescs[11];  // still asm data
@@ -64,18 +65,5 @@ extern gameParty_t      savedParty;                 // this unit's .bss: gameSta
 
 void Btl_InitMenu( void );
 void Btl_RunMenu( s32 pad );
-
-/* ===== The monsters' window ===== */
-
-// its handlers (still asm data) and its empty rect list at the same address
-extern RECT                 btlMonsterWinRects[];
-extern menuWindowHandler_t  btlMonsterWinHandlers[6];
-
-// this unit's .sbss
-extern menuPanel_t  btlMonsterWinPanels[];  // the window's empty panel list (zero-length list)
-extern s32          monsterWinCount;        // its entries: the monsters, or the groups
-extern s32          monsterWinRows;
-extern u8           monsterWinGroups[];     // the group place and the slot place of each monster
-extern u8           monsterWinSlots[];      // (Btl_ListMonsters)
 
 #endif /* MAIN_BTL_MENU_H */

@@ -357,7 +357,7 @@ Btl_DrawTargetCursor
 
 Draws the 16 x 16 cursor sprite of the battle menu's target pick (one of four frames by the
 frame counter) above btlObjs record id's screen place, in the panel's coordinates (invented
-name, R7; arg3 is not read: btl_menu passes -1, btl_partywin 0)
+name, R7; arg3 is not read: btl_monsterwin passes -1, btl_partywin 0)
 ================
 */
 void Btl_DrawTargetCursor( u_long *ot, menuPanel_t *panel, s32 id, s32 arg3 )

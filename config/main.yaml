@@ -55,9 +55,10 @@ segments:
       - [0x9C8, .rodata, fld_ground]
       - [0x9DC, .rodata, fld_tool]
       - [0xA0C, .rodata, fld_script]
-      - [0xA7C, .rodata, menu_window]
+      - [0xA7C, .rodata, menu_text]
       - [0xB54, .rodata, menu_main]
-      - [0xB98, .rodata, menu_skill]
+      - [0xB98, .rodata, menu_item]
+      - [0xBD8, .rodata, menu_skill]
       - [0xC18, .rodata, menu_equip]
       - [0xC58, .rodata, menu_status]
       - [0xCB8, .rodata, menu_optionpage]
@@ -88,7 +89,7 @@ segments:
       - [0xE3A0, .rodata, menu_screen]
       - [0xE488, .rodata, menu_name]
       - [0xE4D0, .rodata, menu_shop]
-      - [0xE4DC, .rodata, menu_saver]
+      - [0xE4DC, .rodata, menu_runners]
       - [0xE4F0, rodata] # unattributed 0x1800-byte zero table
       # PsyQ library rodata, one subsegment per object, in link order.
       - [0xFCF0, rodata, psyq/mouse] # MOUSE.OBJ
@@ -150,12 +151,18 @@ segments:
       - [0x39DD8, c, fld_tool]
       - [0x3AEEC, c, fld_script]
       - [0x3FFB4, c, fld_expr]
-      - [0x41554, c, menu_window]
+      # menu_text, menu_panel, menu_sprite, menu_window and menu_prim: one unit until lane 140 (reports/units.md, section 11)
+      - [0x41554, c, menu_text]
+      - [0x43E7C, c, menu_panel]
+      - [0x44D24, c, menu_sprite]
+      - [0x458E0, c, menu_window]
+      - [0x46018, c, menu_prim]
       - [0x472B0, c, menu_main]
       - [0x48D0C, c, menu_party]
-      # menu_party, menu_skill and menu_status are separate files: each has its own copies of "%2d", "%3d"...
-      # (reports/units.md section 10)
-      - [0x4A38C, c, menu_skill]
+      # menu_party, menu_item and menu_status are separate files: each has its own copies of "%2d", "%3d"...
+      # (reports/units.md section 10). menu_skill: the second half of menu_item until lane 140 (section 11)
+      - [0x4A38C, c, menu_item]
+      - [0x4B354, c, menu_skill]
       - [0x4C9D8, c, menu_equip]
       - [0x4E220, c, menu_status]
       - [0x4F968, c, menu_optionpage]
@@ -201,6 +208,8 @@ segments:
       - [0x7E318, c, btl_itemcmd]
       - [0x7F258, c, btl_stateeffect]
       - [0x7F920, c, btl_menu]
+      # btl_monsterwin: the end of btl_menu until lane 140 (reports/units.md, section 11)
+      - [0x81D08, c, btl_monsterwin]
       - [0x827E4, c, btl_partywin]
       # btl_memberwin has its own copies of btl_partywin's "%8s" and "%4d" (reports/units.md section 10)
       - [0x83188, c, btl_memberwin]
@@ -222,10 +231,17 @@ segments:
       - [0x90B58, c, btl_upperstart]
       - [0x92A00, c, btl_uppereffect]
       - [0x958F0, c, menu_screen]
-      - [0x966F8, c, menu_name]
+      # menu_name: started with game_save until lane 140 (reports/units.md, section 11)
+      - [0x966F8, c, game_save]
+      - [0x96D0C, c, menu_name]
       - [0x97C70, c, menu_shop]
       - [0x9E058, c, menu_controller]
-      - [0x9EC7C, c, menu_saver]
+      # menu_map: menu_controller's last function and menu_saver's first three (from 0x9EC7C) until lane 140
+      # (reports/units.md, section 11)
+      - [0x9E960, c, menu_map]
+      # menu_runners: the end of menu_saver until lane 140 (section 11)
+      - [0x9EDD4, c, menu_saver]
+      - [0x9F680, c, menu_runners]
       # PsyQ runtime libraries, one subsegment per library object (see config/symbols.main.txt).
       - [0x9FA34, asm, psyq/2mbyte] # 2MBYTE.OBJ
       - [0x9FAF8, asm, psyq/mouse] # MOUSE.OBJ
@@ -481,14 +497,15 @@ segments:
       - [0xB7934, data, fld_tool]
       - [0xB7984, data, fld_script]
       - [0xB7A60, data, fld_expr]
-      - [0xB7B0C, data, menu_window]
+      - [0xB7B0C, data, menu_panel]
       - [0xB7BD0, data, menu_main]
       # 0x800C8928 is the last word of menu_main's window descriptors D_800C885C[13] (the 13th one's
       # dispatcher), not menu_party data: it stays asm here for its owner. menu_party's .data starts with
       # partyMenuOffsets (its Menu_RunPartyMenu is the only user).
       - [0xB7D08, data, menu_main_tail]
       - [0xB7D0C, .data, menu_party]
-      - [0xB7D40, .data, menu_skill]
+      - [0xB7D40, .data, menu_item]
+      - [0xB7D70, .data, menu_skill]
       - [0xB7D98, .data, menu_equip]
       - [0xB7DE8, .data, menu_status]
       - [0xB7EC8, .data, menu_optionpage]
@@ -513,6 +530,7 @@ segments:
       - [0xB8E44, data, btl_enemycmd]
       - [0xB93AC, data, btl_itemcmd]
       - [0xB96D4, data, btl_menu]
+      - [0xB9838, data, btl_monsterwin]
       - [0xB9850, .data, btl_partywin]
       - [0xB9868, .data, btl_memberwin]
       - [0xB98F8, .data, btl_forcewin]
@@ -560,9 +578,14 @@ segments:
       - [0xC1A00, .sdata, fld_contact]
       - [0xC1A08, .sdata, game_item]
       - [0xC1A10, .sdata, fld_script]
-      - [0xC1A24, .sdata, menu_window]
+      - [0xC1A24, .sdata, menu_text]
+      - [0xC1A38, .sdata, menu_panel]
+      - [0xC1A3C, .sdata, menu_sprite]
+      - [0xC1A40, .sdata, menu_window]
+      - [0xC1A44, .sdata, menu_prim]
       - [0xC1A5C, .sdata, menu_party]
-      - [0xC1A78, .sdata, menu_skill]
+      - [0xC1A78, .sdata, menu_item]
+      - [0xC1A7C, .sdata, menu_skill]
       - [0xC1A98, .sdata, menu_equip]
       # menu_status's .sdata ends on "%7ld" (0x1D bytes); the 3 bytes before menu_optionpage's are linker fill.
       - [0xC1AB4, .sdata, menu_status]
@@ -584,7 +607,7 @@ segments:
       - [0xC1C60, .sdata, btl_effect]
       - [0xC1C64, .sdata, btl_armcmd]
       - [0xC1C74, .sdata, btl_fastdrawcmd]
-      - [0xC1C7C, .sdata, btl_menu]
+      - [0xC1C7C, .sdata, btl_monsterwin]
       - [0xC1C80, .sdata, btl_partywin]
       - [0xC1C88, .sdata, btl_memberwin]
       - [0xC1CA0, .sdata, btl_auto_rudy]
@@ -598,7 +621,7 @@ segments:
       # menu_name's .sdata ends on " " (0x22 bytes); the 2 bytes before menu_shop's are linker fill
       - [0xC1D34, .sdata, menu_shop]
       - [0xC1D94, .sdata, menu_controller]
-      - [0xC1D9C, .sdata, menu_saver]
+      - [0xC1D9C, .sdata, menu_runners]
       - [0xC1DA0, sdata, psyq/mouse] # MOUSE.OBJ small data
       # Game .sbss/.bss per unit (file-local statics in link order); the rest holds the PsyQ
       # statics and the linker-allocated commons of game and libraries (not attributed).
@@ -606,7 +629,7 @@ segments:
       # the 4 bytes after them have no known user and stay asm.
       - { type: .sbss, vram: 0x800D29C8, name: fld_anim }
       - { type: sbss, vram: 0x800D29D4, name: fld_anim_tail }
-      - { type: sbss, vram: 0x800D29D8, name: menu_window }
+      - { type: sbss, vram: 0x800D29D8, name: menu_prim }
       - { type: sbss, vram: 0x800D29E0, name: menu_party }
       # fld_encounter's .sbss in C (D_800D29E4..D_800D2A18, the SVECTOR wipeRot: Btl_DrawWipe reaches its
       # members as $gp + 2 / + 4); the 4 bytes after them have no known user and stay asm.
@@ -625,6 +648,7 @@ segments:
       - { type: sbss, vram: 0x800D2AD0, name: btl_fastdrawcmd }
       - { type: sbss, vram: 0x800D2AD8, name: btl_spellcmd }
       - { type: sbss, vram: 0x800D2AE8, name: btl_menu }
+      - { type: sbss, vram: 0x800D2AF0, name: btl_monsterwin }
       - { type: sbss, vram: 0x800D2B08, name: btl_memberwin }
       # btl_uppereffect's .sbss (effectLightColor) and menu_screen's (screenReenter) in C; the 4 bytes after
       # each have no known user and stay asm. They were one file's until lane 139, with an unused static
@@ -636,9 +660,10 @@ segments:
       - { type: sbss, vram: 0x800D2B30, name: menu_name }
       - { type: sbss, vram: 0x800D2B50, name: menu_shop }
       - { type: sbss, vram: 0x800D2B80, name: menu_controller }
-      - { type: sbss, vram: 0x800D2B88, name: menu_saver }
+      - { type: sbss, vram: 0x800D2B88, name: menu_runners }
       - { type: sbss, vram: 0x800D2B98, name: rest_sbss } # PsyQ .sbss and .sbss commons
-      - { type: bss, vram: 0x800D30B0, name: menu_window }
+      - { type: bss, vram: 0x800D30B0, name: menu_panel }
+      - { type: bss, vram: 0x800D5F30, name: menu_prim }
       - { type: bss, vram: 0x800DC548, name: menu_main }
       - { type: bss, vram: 0x800DC8D8, name: menu_party }
       - { type: bss, vram: 0x800DC908, name: menu_skill }

@@ -1140,7 +1140,7 @@ D_800D299C = 0x800D299C; // size:0x2
 D_800D29A0 = 0x800D29A0; // size:0x4
 D_800D29A4 = 0x800D29A4; // size:0x5
 reloadTextRect = 0x800D29AC; // size:0x8
-// menu_skill and menu_status .data: the empty rect lists of the windows without panels (zero-length RECT
+// menu_item and menu_status .data: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each), and the RECT[2] whose fields
 // Menu_SkillWinDraw (menu_skill) reads
 itemWinRects = 0x800C8960; // type:RECT size:0x0
@@ -1188,11 +1188,11 @@ skillTargetBits = 0x800D2B18; // size:0x1 allow_duplicated:True
 // address of btl_uppereffect's only .sbss variable, the colour effectLightColor
 btlForceWinPanels = 0x800D2B20; // size:0x0 allow_duplicated:True
 effectLightColor = 0x800D2B20; // size:0x4 allow_duplicated:True
-// btl_menu .sbss: the empty panel list of its window (a zero-length list at the address of the
+// btl_monsterwin .sbss: the empty panel list of its window (a zero-length list at the address of the
 // .sbss variable after it)
 btlMonsterWinPanels = 0x800D2AF0; // size:0x0 allow_duplicated:True
 monsterWinCount = 0x800D2AF0; // size:0x4 allow_duplicated:True
-// btl_menu .data (still asm): the empty rect list of its window (a zero-length RECT array at the
+// btl_monsterwin .data (still asm): the empty rect list of its window (a zero-length RECT array at the
 // address of the handler table btlMonsterWinHandlers)
 btlMonsterWinRects = 0x800CA458; // size:0x0 allow_duplicated:True
 btlMonsterWinHandlers = 0x800CA458; // size:0x18 allow_duplicated:True
@@ -1692,7 +1692,7 @@ partyMenuChars = 0x800D2D00;
 partyMenuRequest = 0x800D2E12;
 partyWinPanels = 0x800DC8D8;
 statTotals = 0x801064C0;
-// menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
+// menu_item, menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
 // the list windows share (also menu_status, menu_optionpage, btl_memberwin, btl_auto .. btl_auto_cecilia, menu_shop)
 skillNameTables = 0x800C75FC;
 skillHelpTables = 0x800C7608;
@@ -1735,7 +1735,7 @@ encounterDelay = 0x800D2D3C;
 placeActor = 0x800D2EBE;
 wipeMatrix = 0x800DCA08;
 fldEncounter = 0x800E10F8;
-// btl_itemcmd, btl_stateeffect, btl_menu (lane 124): the battle menu (the rings, the monsters' window),
+// btl_itemcmd, btl_stateeffect, btl_menu, btl_monsterwin (lane 124): the battle menu (the rings, the monsters' window),
 // the item and Guardian commands, the states' effects; btl_partywin's two flags of the menu
 itemCmds = 0x800C9FCC;
 guardianCmds = 0x800CA2A0;
@@ -1781,8 +1781,8 @@ hiddenMaps = 0x8001879E;
 dimTextColour = 0x800D255C;
 teleportPlace = 0x800D2D0C;
 fldMusic = 0x800D2D18;
-// lane 124: the save data and the name entry (menu_name)
-// and the race's five names (menu_saver)
+// lane 124: the save data (game_save) and the name entry (menu_name)
+// and the race's five names (menu_runners)
 nameLetters = 0x800193FC;
 runnerNames = 0x80019A98;
 runnersTitle = 0x80019AF2;
@@ -1804,7 +1804,7 @@ nameTextPanel = 0x800DD498;
 nameText = 0x800DD4B0;
 workBuffer = 0x80110630;
 savedMap = 0x80111AE2;
-// lane 124: the button configuration and the Magic Map (menu_controller)
+// lane 124: the button configuration (menu_controller) and the Magic Map (menu_map)
 controllerTexts = 0x80019A08;
 controllerActions = 0x800CAD14;
 controllerDefaults = 0x800CAD20;
@@ -1936,7 +1936,7 @@ drawAreas = 0x80120230;
 // btl_enemycmd (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they start with
 enemySkillKinds = 0x800C9A64;
 enemySkillCmds = 0x800C9C74;
-// menu_saver (lane 126): the Magic Map, the screen saver, "Best 5 Runners!!"
+// menu_saver, menu_runners (lane 126): the screen saver, "Best 5 Runners!!"
 bestRunners = 0x800D2B88;
 saverWork = 0x800D2E70;
 // The field's shared records and the script variables (lane 126)
@@ -1966,7 +1966,7 @@ effectBin = 0x800D2EB6;
 mainTargetSlot = 0x800D303C;
 mainTargetGroup = 0x800D3050;
 tricksterSlots = 0x800DCCC8;
-// fld_contact .. fld_expr and menu_window: the leftovers (lane 126)
+// fld_contact .. fld_expr and menu_text: the leftovers (lane 126)
 floorDamage = 0x80011AB0;
 knockBackDamage = 0x80011AB6;
 commonScripts = 0x80019B08;
@@ -2166,7 +2166,8 @@ saveScreenMode = 0x800D2DF0;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
-// system of menu_window (Menu_*, include/main/menu_window.h) and the main menu helpers of menu_main.
+// system of menu_text .. menu_prim (Menu_*, include/main/menu_window.h) and the main menu helpers of
+// menu_main.
 Menu_InitTextBox = 0x80052174; // type:func
 Menu_SetGlyphLayout = 0x80052210; // type:func
 Menu_ResetGlyphs = 0x80052288; // type:func
@@ -3572,7 +3573,7 @@ Menu_ToolsWinClose = 0x800621F4; // type:func
 Menu_ToolsWinUpdate = 0x8006221C; // type:func
 Menu_ToolsWinDraw = 0x800623DC; // type:func
 Menu_ToolsWindow = 0x800627A0; // type:func
-// menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
+// menu_item, menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
 // the list windows share (also menu_status, menu_optionpage, btl_memberwin, btl_auto .. btl_auto_cecilia, menu_shop)
 Menu_ItemWinOpen = 0x8005B028; // type:func
 Menu_ItemWinClose = 0x8005B0B8; // type:func
@@ -3632,7 +3633,7 @@ Btl_DrawWipe = 0x80065B20; // type:func
 // menu_list (lane 123): the face and sprites the status windows, the shop and the map loader take
 // for a character
 Game_GetCharLook = 0x80045F84; // type:func
-// btl_itemcmd, btl_stateeffect, btl_menu (lane 124): the battle menu (the rings, the monsters' window),
+// btl_itemcmd, btl_stateeffect, btl_menu, btl_monsterwin (lane 124): the battle menu (the rings, the monsters' window),
 // the item and Guardian commands, the states' effects; btl_partywin's two flags of the menu
 Btl_ItemCmdBulletClip = 0x8008F9EC; // type:func
 Btl_ItemCmdGellaCoin = 0x8008FA74; // type:func
@@ -3689,8 +3690,8 @@ Menu_AddScreenPanel = 0x800AEC44; // type:func
 // the Teleport places and the field's music
 Menu_GetMapLetter = 0x80060588; // type:func
 Menu_GetMapNumber = 0x800605D8; // type:func
-// lane 124: the save data and the name entry (menu_name)
-// and the race's five names (menu_saver)
+// lane 124: the save data (game_save) and the name entry (menu_name)
+// and the race's five names (menu_runners)
 Gfx_LoadImage = 0x800A7318; // type:func
 Gfx_StoreImage = 0x800A735C; // type:func
 Game_RestoreSave = 0x800A73A0; // type:func
@@ -3701,7 +3702,7 @@ Menu_OpenNameEntry = 0x800A7D28; // type:func
 Menu_CloseNameEntry = 0x800A7FA0; // type:func
 Menu_NameEntryMouse = 0x800A7FF0; // type:func
 Menu_NameEntryInput = 0x800A8224; // type:func
-// lane 124: the button configuration and the Magic Map (menu_controller)
+// lane 124: the button configuration (menu_controller) and the Magic Map (menu_map)
 Menu_DrawController = 0x800AEC78; // type:func
 Menu_GetButtonNumber = 0x800AEFA8; // type:func
 Menu_OpenController = 0x800AEFD8; // type:func
@@ -3806,7 +3807,7 @@ Btl_ItemCmdFullRevive = 0x8008F550; // type:func
 Btl_ItemCmdCure = 0x8008F688; // type:func
 Btl_ItemCmdNectar = 0x8008F7D4; // type:func
 Btl_ItemCmdSheriffWhop = 0x8008F924; // type:func
-// menu_saver (lane 126): the Magic Map, the screen saver, "Best 5 Runners!!"
+// menu_map, menu_saver, menu_runners (lane 126): the Magic Map, the screen saver, "Best 5 Runners!!"
 Menu_OpenMagicMap = 0x800AF89C; // type:func
 Menu_CloseMagicMap = 0x800AF9A0; // type:func
 Menu_MagicMapInput = 0x800AF9C8; // type:func
@@ -3819,7 +3820,7 @@ Menu_DrawBestRunners = 0x800B02A0; // type:func
 Menu_OpenBestRunners = 0x800B04FC; // type:func
 Menu_CloseBestRunners = 0x800B058C; // type:func
 Menu_BestRunnersInput = 0x800B05B4; // type:func
-// menu_window (lane 126)
+// menu_text (lane 126)
 Menu_DrawTextLines = 0x8005403C; // type:func
 // btl_turn, btl_status, btl_target, btl_spellcmd, btl_enemyhit, btl_upperstart: the sizes of a unit, the action files, aiming, bursts (lane 126)
 Btl_GetMonstersSizeKind = 0x8006E3D0; // type:func
@@ -3848,7 +3849,7 @@ Btl_StartAbsorbableCastRing = 0x800A2C08; // type:func
 Btl_StartHitBurst = 0x800A2D5C; // type:func
 Btl_StartCriticalBurst = 0x800A2E04; // type:func
 Btl_StartEnterEffect = 0x800A2E80; // type:func
-// fld_contact .. fld_expr and menu_window: the leftovers (lane 126)
+// fld_contact .. fld_expr and menu_text: the leftovers (lane 126)
 Fld_StartViewZoom = 0x80044F64; // type:func
 Fld_ClearViewZoom = 0x80044F78; // type:func
 Fld_StepViewZoom = 0x80044F88; // type:func

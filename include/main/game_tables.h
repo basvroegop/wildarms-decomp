@@ -118,7 +118,7 @@ typedef struct {
 #define ELEM_EVIL               0x02
 
 // Item ids the code names (itemNames; invented names, R7): the berries that do not wake a fallen
-// character (game_item), the items the field allows only on the world map (menu_skill's
+// character (game_item), the items the field allows only on the world map (menu_item's
 // Menu_CanUseItemHere), the two coins of the battle's item sound (btl_party), the items of the Auto
 // Battle (btl_auto's Btl_FindAutoItem, btl_auto_cecilia), the battle item window's two special
 // cases (btl_memberwin), and the 21 Guardian runes "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on,
@@ -134,10 +134,10 @@ typedef struct {
 #define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
 #define ITEM_BULLET_CLIP        0x19        // "Bullet Clip": "Supply ARMs' ammo to MAX." (the
-                                            // item windows of menu_skill and btl_memberwin open
+                                            // item windows of menu_item and btl_memberwin open
                                             // Rudy's ARM list for it)
 #define ITEM_SECRET_SIGN        0x1A        // "Secret Sign": "Consume 1 less MP/Fast Draw."
-                                            // (menu_skill's item window opens Jack's list for it)
+                                            // (menu_item's item window opens Jack's list for it)
 #define ITEM_CREST_GRAPH        0x1B        // "Crest Graph": "Bind magic to this crest." (the Magic
                                             // Guild, menu_shop)
 #define ITEM_POWER_APPLE        0x1C        // "Power Apple" .. "Agile Apple" (0x1F): "Increase
@@ -299,7 +299,7 @@ typedef struct {
 
 // A place of the world map the spell Teleport goes to ("Surf Village", "Curan Abbey", ..; 15, each
 // with a flag from 460 on that lists it; invented names, R7): the list of menu_optionpage's
-// OPTION_TELEPORT, the dots on menu_controller's map, and where fld_player's Fld_StepEscape puts
+// OPTION_TELEPORT, the dots on menu_map's map, and where fld_player's Fld_StepEscape puts
 // the party and the vehicles
 typedef struct {
     u8  map;            // its name in placeNames
@@ -359,9 +359,9 @@ extern s16              floorDamage[3];     // 10, 100, 500 (Fld_StepDamageFloor
 extern s16              knockBackDamage;    // 8 (Fld_KnockBack)
 extern char             charNames[][17];    // by character id (CHAR_*): "Rudy", "Jack",
                                             // "Cecilia", "Hanpan"; 17 bytes each (also read by
-                                            // menu_list, menu_window, menu_party, menu_skill,
+                                            // menu_list, menu_text, menu_party, menu_skill,
                                             // btl_status, btl_unit, btl_partywin, btl_memberwin,
-                                            // menu_name, menu_shop)
+                                            // game_save, menu_name, menu_shop)
 extern char             classNames[4][19];  // the class names ("Outcast", "Swordsman",
                                             // "Magician", "Mouse"; menu_status's
                                             // Menu_StatusWinDraw)
@@ -454,7 +454,7 @@ extern u8               runnerNames[0x5A];  // the names of the best five runner
                                             // ("McDullen", "Peter", ..; NAME_RUNNER; in the
                                             // save data)
 extern char             runnersTitle[];     // "Best 5 Runners!!", their title
-                                            // (Menu_DrawBestRunners, menu_saver)
+                                            // (Menu_DrawBestRunners, menu_runners)
 extern u8               *commonScripts[];   // scripts Fld_StartCommonScript starts by number
 extern actorDef_t       vehicleDefs[4];     // the vehicles' actor definitions, [v + 1], and
 extern actorKind_t      vehicleKinds[4];    // their kind records (Fld_PlaceVehicle, the only
@@ -468,7 +468,7 @@ extern char             (*elementNames[])[8]; // [0]: "None", "Mind", "Evil", ..
                                             // 8 bytes each; the entry after
                                             // btlMessages[20]
 extern char             *monsterNames[256]; // the enemies' names ("Gagison", "Flurity", ..),
-                                            // by a battle group's name (btl_unit, btl_menu)
+                                            // by a battle group's name (btl_unit, btl_monsterwin)
 extern u8               *enemySkillNames[214]; // by skill id: a kind byte (indexes enemySkillKinds,
                                             // btl_enemycmd), then the name ("Brutal Attack!", ..)
 extern actionFiles_t    *enemySkillFiles[214]; // by enemy skill id; [0], without files, stands in
@@ -494,7 +494,7 @@ extern u_long *const    ut0Buffer;          // the last word of the tables: a lo
                                             // 0x801B0000 (Menu_EnterOverlayScreen, btl_main)
 
 // the fonts, in the unattributed zero table 0x8001F110-0x80020910 after the tables (read by
-// menu_window)
+// menu_text)
 extern u8               fontGlyphs[][96 * 16]; // 96 glyphs of 8x16 pixels (16 bytes) per font
 
 #endif /* MAIN_GAME_TABLES_H */
