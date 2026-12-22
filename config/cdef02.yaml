@@ -48,8 +48,8 @@ segments:
       # Btl_StepPhazerZapp's kinds at 0x38, 8-aligned within the same object (the pad word at 0x34).
       # As separate objects they would sit at 0x34: PSYLINK starts objects 4-aligned, and
       # main's fld_layer, fld_actor, fld_script and btl_memberwin begin with a jump table at 4 mod 8 (lane 77)
-      - [0x0, .rodata, AC]
-      - [0xAC, c, AC]
+      - [0x0, .rodata, btl_fx_fastdraw1]
+      - [0xAC, c, btl_fx_fastdraw1]
       - [0x4AFC, data] # not attributed to the units yet
       # Not the overlay: stale bytes of an earlier, larger image in the archive builder's buffer
       # (code that starts in the middle of a function; reports/overlays.md).

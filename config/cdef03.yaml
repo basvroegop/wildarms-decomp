@@ -44,8 +44,8 @@ segments:
       # Units from the rodata breaks (a string or const datum after a jump table, or a jump-table
       # residue change, starts a unit; reports/units.md, section 1). Text cuts sit just before each
       # unit's first rodata user (position low confidence; reports/overlays.md).
-      - [0x0, .rodata, D4]
-      - [0xD4, c, D4]
+      - [0x0, .rodata, btl_fx_fastdraw2]
+      - [0xD4, c, btl_fx_fastdraw2]
       - [0x634C, data] # not attributed to the units yet
       # Not the overlay: stale bytes of an earlier, larger image in the archive builder's buffer
       # (code that starts in the middle of a function; reports/overlays.md).

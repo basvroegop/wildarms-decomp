@@ -41,7 +41,7 @@ segments:
     vram: 0x8017C000
     align: 4
     subsegments:
-      - [0x0, c, 0]
+      - [0x0, c, btl_fx_item]
       - [0x1E34, data] # not attributed to the units yet
       # Not the overlay: stale bytes of an earlier, larger image in the archive builder's buffer
       # (code that starts in the middle of a function; reports/overlays.md).

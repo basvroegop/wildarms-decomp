@@ -44,7 +44,7 @@ segments:
       # 1 unit(s), from the rodata breaks (a string or const datum after a jump table, or a
       # jump-table residue change, starts a unit; reports/units.md, section 1). Text cuts sit just
       # before each unit's first rodata user (position low confidence; reports/overlays.md).
-      - [0x0, .rodata, 20]
-      - [0x20, c, 20]
+      - [0x0, .rodata, btl_guardian_chrono]
+      - [0x20, c, btl_guardian_chrono]
       - [0x16BC, data] # not attributed to the units yet
   - [0x2000]
