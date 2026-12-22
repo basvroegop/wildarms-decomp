@@ -123,7 +123,22 @@ enum {
 #define BTL_MSG_GELLA           12      // "<n> gella received."
 #define BTL_MSG_ITEM            13      // "<item> acquired."
 #define BTL_MSG_MASTERED        15      // " has been mastered!!"
+#define BTL_MSG_ITEM_USED       27      // "<item> used!" (Btl_PartyUseItem)
 #define BTL_MSG_NO_RUN          28      // "Can't run from this battle!"
+#define BTL_MSG_CRITICAL        29      // "A Critical Hit!!!" (Btl_MonsterReact)
+#define BTL_MSG_POWER_RELEASED  35      // "<item> power released!": FORCE_MYSTIC's item
+#define BTL_MSG_SKILL           36      // a party skill's name: the ARM, Fast Draw or spell
+                                        // (Btl_PartyStartSkill)
+#define BTL_MSG_ENEMY_SKILL     39      // a monster's skill or spell name (Btl_MonsterStartSkill)
+#define BTL_MSG_COUNTER         40      // "Counterattack!" (Btl_PartyCounter, Btl_MonsterCounter)
+#define BTL_MSG_RESTLESS        41      // " is restless!" (Btl_MonsterRestless)
+#define BTL_MSG_FORCE           42      // a Force command's name and "!" (forceNames;
+                                        // Btl_PartyAim)
+#define BTL_MSG_GUARDIAN        56      // the Guardian's name, by summonPlace (Btl_PartySummon)
+#define BTL_MSG_TAKES_BLOW      61      // "<item> takes the blow!": ABIL_SACRIFICE's accessory
+                                        // (Btl_PartyDown)
+#define BTL_MSG_NO_MP           66      // "Not enough MP!"
+#define BTL_MSG_SILENCED        67      // "Silenced!": UST_SILENCE stops the skill
 
 // A party unit's Force commands (btlUnit_t.force, 1..4; invented names, R7, from forceNames, four
 // per character: forceNames[slot * 4 + force - 1]). The second is every character's "Summon
@@ -193,7 +208,11 @@ enum {
 #define UST_LOCK_STATE          31      // no state can be set (Btl_ResistsState)
 #define UST_BANISH              32
 #define UST_DUMMY_DOLL          40      // its value: the unit's maxHp
+#define UST_RANDOMIZER          41      // the spell was drawn by "Randomizer" (SPELL_RANDOMIZER,
+                                        // Btl_StartCmd): its cost is paid, once (func_800817D4)
 #define UST_ERASER              42
+#define UST_PROTECTOR           43      // Rudy's FORCE_PROTECTOR is on (Btl_ReadyParty): he takes
+                                        // the hits meant for the others (Btl_PartyProtect)
 
 // The battle's state bits (btlStates_t; invented names, R7), by the spell and item handlers
 // that set them (33EE8)
@@ -266,6 +285,9 @@ typedef struct {
 #define CMD_SKILL               3
 #define CMD_ITEM                4
 #define CMD_GUARDIAN            5
+#define CMD_RESTLESS            0xFB    // a monster does nothing: " is restless!"
+                                        // (Btl_MonsterRestless; 858BC's picker)
+#define CMD_RUN_AWAY            0xFC    // a monster flees: " runs away." (Btl_MonsterRunAway)
 #define CMD_ENEMY_SKILL         0xFD
 #define CMD_ENEMY_SPELL         0xFE
 #define CMD_ENEMY_ATTACK        0xFF
@@ -326,13 +348,14 @@ typedef struct {
     btlUnit_t               *unit;      /* the unit the effect belongs to */
 } btlEffect_t;
 
-// one ray of a burst (used by 74684's func_80086620 and cdef07's func_8017CD74)
+// one ray of a burst (used by 74684's Btl_StepBeatenRays and cdef07's func_8017CD74; invented
+// names, R7): drawn from outer - length to outer, grey at the outer end
 typedef struct {
-    s16 unk_0;                  /* inner end; the ray is drawn from unk_0 to unk_2 */
-    s16 unk_2;                  /* outer end, shrinks by 24 a frame */
-    s16 unk_4;                  /* angle, turns by 16 a frame */
-    s16 unk_6;                  /* frames before the ray starts */
-} UnkRay_80086620;
+    s16 length;                 /* the ray's length (100..149) */
+    s16 outer;                  /* its outer end, shrinks by 24 a frame */
+    s16 angle;                  /* its angle, turns by 16 a frame (cdef07: 32) */
+    s16 delay;                  /* frames before the ray starts */
+} btlRay_t;
 
 /* ===== Units and groups ===== */
 
@@ -401,7 +424,7 @@ struct btlUnit_t {
     s16                     hits;           /* hits taken and not yet counted: a factor of
                                                Btl_CalcDamage, which clears it */
     s32                     hitAmount;      /* the hit's amount before Btl_CalcDamage (a skill's
-                                               power), then its damage (func_80085138) */
+                                               power), then its damage (Btl_PartyProtect) */
     VECTOR                  home;           /* Btl_SetMovePos starts move from it */
     VECTOR                  offset;         /* added by Btl_GetUnitPos and Btl_GetUnitAimPos;
                                                Btl_CamAtUnitMid aims at move.pos plus it */
@@ -410,11 +433,13 @@ struct btlUnit_t {
                                                Btl_InitParty clears it with memset */
     u8                      unk_18C;        /* 62670 passes unk_18C - 1 to Btl_PlayAnim */
     u8                      step;           /* step of the unit's handler (712B4, 74684) */
-    u16                     handler;        /* func_80081074 (6C9EC) runs entry handler of
-                                               D_800C957C or D_800C95D4; lhu everywhere */
+    u16                     handler;        /* UNITH_*: func_80081074 (6C9EC) runs entry handler
+                                               of partyHandlers or monsterHandlers; lhu
+                                               everywhere */
     s32                     (*stepFn)( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
                                             /* the step handler: Btl_InitParty (55710) sets
-                                               74684's func_800852A4 */
+                                               74684's Btl_RunPartyHandler, the monsters'
+                                               Btl_RunMonsterHandler */
     btlMove_t               move;           /* where the unit is (Btl_RunState puts its view
                                                there each frame) */
     s16                     objId;          /* its btlObjs record */
@@ -422,6 +447,32 @@ struct btlUnit_t {
                                                monsters grow to it, Btl_StateMonstersAppear) */
     s32                     unk_1D4;        /* added to ctx->extraGella (74684) */
 };
+
+// A unit's handlers (btlUnit_t.handler; invented names, R7): the entries of 74684's partyHandlers
+// (712B4's Btl_Party*) and monsterHandlers (74684's Btl_Monster*), the same step at the same index
+// in both. Btl_StartCmd starts a command at UNITH_START (attack, skill) or UNITH_AIM (item, the
+// monsters' commands); each handler runs its unit->step and hands on by setting the next
+#define UNITH_IDLE              0       // waiting; the step's end
+#define UNITH_START             1       // a party command's retarget
+#define UNITH_AIM               2       // faces the target (the party: the Force's start)
+#define UNITH_ATTACK            3       // the plain attack, its frames and hits
+#define UNITH_RETURN            4       // back to its place (the target dodges until then)
+#define UNITH_TAKE_HIT          5       // parry, critical hit and damage of a hit taken
+#define UNITH_REACT             6       // the hit's animation and effects
+#define UNITH_DAMAGE            7       // the number shown, HP taken off
+#define UNITH_DODGE             8       // a parried hit
+#define UNITH_COUNTER           9       // "Counterattack!"
+#define UNITH_DOWN              10      // HP 0: down (the party) or beaten (the monsters)
+#define UNITH_SKILL             11      // a skill's name and cost (13 the same handler)
+#define UNITH_RUN_SKILL         12      // the skill's effect
+#define UNITH_USE_ITEM          14      // the party: an item's name and use
+#define UNITH_RUN_AWAY          14      // the monsters: CMD_RUN_AWAY
+#define UNITH_RUN_ITEM          15      // the party: the item's effect
+#define UNITH_RESTLESS          15      // the monsters: CMD_RESTLESS
+#define UNITH_SUMMON            17      // the party: a Guardian comes (19 the same handler)
+#define UNITH_GUARDIAN          18      // the party: the Guardian's attack
+#define UNITH_PROTECT           20      // the party: Rudy takes a hit for another (UST_PROTECTOR)
+#define UNITH_GO_HOME           21      // the party: back to its place once the effects are done
 
 // The battle's state record at btlCtx_t.states (invented names, R7), the context's counterpart of
 // a unit's stateBits, stateTimers, stateValues. One object: 6C9EC's func_800807C4 passes its
@@ -740,14 +791,14 @@ typedef struct {
     u8      *unk_10;            /* file + 8 */
     s16     frame;              /* the frame (62670, 712B4, 7D52C, 7762C) */
     u8      partCount;          /* parts from 5 on that are copied to ctx->partMatrices */
-    u8      next;               /* the animation to load (5BA18); func_800820D4 waits for 4 */
+    u8      next;               /* the animation to load (5BA18); Btl_PartyIdle waits for 4 */
     u8      loaded;             /* the one loaded; 0xFF none (5BA18), Btl_AnimateObj loads next
                                    when they differ */
     u8      unk_19;
 } btlObjAnim_t;
 
 // a screen position two ways (invented type name, R7): RotTransPers stores both halves at once
-// into the word (Btl_DrawObjs, 6491C); 74684's func_80086620 reads x and y
+// into the word (Btl_DrawObjs, 6491C); 74684's Btl_StepBeatenRays reads x and y
 typedef union {
     DVECTOR xy;
     long    sxy;
@@ -776,7 +827,7 @@ typedef struct {
     s16 depth;                  /* RotTransPers's result (Btl_DrawObjs); 0 off screen */
     u8  unk_5A[0x2];
     btlMesh_t mesh;             /* set up by Btl_SetMeshTexture (712B4) */
-    u_long  *normals;           /* a second kind-6 file of the model (func_80084A88) */
+    u_long  *normals;           /* a second kind-6 file of the model (Btl_PartySummon) */
     btlMesh_t shadowMesh;       /* a second set of cursors: Btl_DrawShadow walks it */
     btlObjPart_t parts[32];     /* the parts of its model (func_80075F38, Btl_ComposePart) */
     btlObjAnim_t anim;          /* its animation (Btl_AnimateObj, func_80075D00) */
@@ -981,7 +1032,7 @@ void func_8017C654( btlCtx_t *ctx, btlUnit_t *target );
 void func_8017C65C( btlCtx_t *ctx, btlUnit_t *target );
 
 
-// the hits func_8008225C (712B4) runs on a target
+// the hits Btl_PartyAim (712B4) runs on a target
 void func_8017C0B4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 

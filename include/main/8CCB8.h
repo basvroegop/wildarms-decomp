@@ -294,7 +294,7 @@ void func_800A2BBC( btlCtx_t *ctx, btlUnit_t *unit );
 void func_800A2C08( btlCtx_t *ctx, btlUnit_t *unit );
 void func_800A2C54( void );                         // empty
 s32  Btl_StartSpiral( btlCtx_t *ctx, btlUnit_t *unit, s32 id );    // id: not read
-                                                    // (func_800846F4 passes the command's entry)
+                                                    // (Btl_PartyUseItem passes the command's entry)
 void func_800A2D5C( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_StartElementBurst( btlCtx_t *ctx, btlUnit_t *unit, u8 bits );
 void func_800A2E04( btlCtx_t *ctx, btlUnit_t *unit );

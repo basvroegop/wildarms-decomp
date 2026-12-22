@@ -2535,7 +2535,7 @@ s32 Spell_Sleep( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         unit->stateTimers[UST_SLEEP] = e->unk_8[0];
         Btl_ClearCmds( 0, group, slot );
         Btl_CancelForce( 0, group, slot );
-        Btl_ClearBit( unit, unit->stateBits, 0x2B );
+        Btl_ClearBit( unit, unit->stateBits, UST_PROTECTOR );
         Btl_PlayAnim( ctx, unit->objId, -1, 1 );
     }
     return 1;
@@ -2736,7 +2736,7 @@ s32 Spell_Confusion( btlUnit_t *unit, s32 id, s32 group, s32 slot )
              || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
             Btl_ClearCmds( 0, unit->group, unit->slot );
         } else {
-            func_80083B1C( ctx, unit->cmds );
+            Btl_SetRandomAttack( ctx, unit->cmds );
         }
         unit->unk_10D = 0;
         Btl_CancelForce( 0, group, slot );
@@ -3071,7 +3071,7 @@ s32 Spell_TryState( btlUnit_t *unit, s32 id, s32 mode )
             if ( Btl_TestBit( bits, UST_NULLIFY ) || Btl_TestBit( bits, UST_SLEEP ) ) {
                 Btl_ClearCmds( 0, unit->group, unit->slot );
             } else {
-                func_80083B1C( ctx, unit->cmds );
+                Btl_SetRandomAttack( ctx, unit->cmds );
             }
             unit->unk_10D = 0;
             Btl_CancelForce( 0, unit->group, unit->slot );
@@ -3308,7 +3308,7 @@ Runs the acting unit's entry command (its unk_128) through the spellFns handlers
 and 0x29 once, on the acting unit; the others on the target (group unk_4, slot unk_6), or on
 every unit of the target groups when the slot is negative (every group in ctx->groups.ids when the
 group is too). A target must be alive (unk_C) unless the id is 4, 0x24 or 0x47; a target
-with flag 0x40 only shows the effect when func_80081ED4 lets it through, which otherwise gives
+with flag 0x40 only shows the effect when Btl_AbsorbsSpell lets it through, which otherwise gives
 Spell_AbsorbMp instead of the handler. Ids 0x33 and 0x3C then show what the acting unit gained.
 Nothing while Btl_IsMagicBlocked holds the battle (1); else the last handler's result
 ================
@@ -3352,12 +3352,12 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
                     unit = &ctx->groups.group[group].unit[slot];
                     if ( unit->hp != 0 || id == 4 || id == 0x24 || id == 0x47 ) {
                         if ( !( unit->flags & 0x40 ) ) {
-                            if ( func_80081ED4( ctx, group, slot, id ) ) {
+                            if ( Btl_AbsorbsSpell( ctx, group, slot, id ) ) {
                                 result = Spell_AbsorbMp( unit, id, group, slot );
                             } else {
                                 result = spellFns[id]( unit, id, group, slot );
                             }
-                        } else if ( func_80081ED4( ctx, group, slot, id ) ) {
+                        } else if ( Btl_AbsorbsSpell( ctx, group, slot, id ) ) {
                             Btl_ClearObjLight( Btl_GetUnitObj( unit ) );
                         }
                     }
@@ -3369,12 +3369,12 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
             unit = &ctx->groups.group[group].unit[slot];
             if ( unit->hp != 0 || id == 4 || id == 0x24 || id == 0x47 ) {
                 if ( !( unit->flags & 0x40 ) ) {
-                    if ( func_80081ED4( ctx, group, slot, id ) ) {
+                    if ( Btl_AbsorbsSpell( ctx, group, slot, id ) ) {
                         result = Spell_AbsorbMp( unit, id, group, slot );
                     } else {
                         result = spellFns[id]( unit, id, group, slot );
                     }
-                } else if ( func_80081ED4( ctx, group, slot, id ) ) {
+                } else if ( Btl_AbsorbsSpell( ctx, group, slot, id ) ) {
                     Btl_ClearObjLight( Btl_GetUnitObj( unit ) );
                 }
             }

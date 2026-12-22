@@ -93,12 +93,15 @@ typedef struct {
 
 // Item ids the code names (itemNames; invented names, R7): the berries that do not wake a
 // fallen character (33EE8), the items the field allows only on the world map (4A38C's
-// Menu_CanUseItemHere), the two coins of the battle's item sound (712B4), and the 21 Guardian runes
+// Menu_CanUseItemHere), the two coins of the battle's item sound (712B4), the items of the Auto
+// Battle (858BC's func_80098E9C, 8B14C), and the 21 Guardian runes
 // "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on, worn in the EQUIP_RUNE slot (a rune index is
 // id - ITEM_FIRST_RUNE; 6C9EC, 858BC, 8B14C)
 #define ITEM_HEAL_BERRY         0x00        // "Heal Berry"
 #define ITEM_POTION_BERRY       0x01        // "Potion Berry"
 #define ITEM_MEGA_BERRY         0x02        // "Mega Berry"
+#define ITEM_REVIVE_FRUIT       0x04        // "Revive Fruit"
+#define ITEM_MEDICINE           0x07        // "Medicine"
 #define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
 #define ITEM_LUCKY_CARD         0x21        // "Lucky Card"
@@ -120,8 +123,8 @@ typedef struct {
     u8  bullets;                // the ammo: 8, 8, 5, 5, 5, 8, 3; +1 per level, refilled into
                                 // armSlot_t.bullets (Game_GetArmBullets, 1EEF4)
     u16 attack;                 // with armAttackUps per level (Game_GetArmAttack)
-    u16 unk_4_0 : 2;            // flags 0x1, 0x2 (func_8009D840)
-    u16 unk_4_2 : 5;            // a 5-bit value (func_8009D888; 858BC tests it against a mask)
+    u16 unk_4_0 : 2;            // flags 0x1, 0x2 (Game_IsArmUsable)
+    u16 unk_4_2 : 5;            // a 5-bit value (Game_GetArmTarget; 858BC tests it against a mask)
     u16 unk_4_7 : 1;
     u8  element;                // ELEM_* (Btl_CalcDamage, 858BC)
     u8  unk_6[0x2];
@@ -146,18 +149,31 @@ typedef struct {
     u8  mask;                   /* an attack's ELEM_* (passed to Btl_PickWeakUnit, copied to the unit's
                                    unk_10E); a cure's: the states it keeps (Spell_Heal) */
     u8  unk_8[0x5];
-    u8  unk_D;                  /* read by 712B4 and 74684 */
+    u8  absorbable;             /* set: UST_SUCTION and ABIL_ABSORB_MAGIC turn the spell
+                                   into MP (712B4's Btl_AbsorbsSpell); also picks the cast's
+                                   effect (func_800A2C08 or func_800A2BBC, 712B4 and 74684) */
 } spellDef_t;
 
-// Spell ids the code names (spellNames; invented names, R7): the healing spells of 33EE8 and the
-// field spells 4A38C's Menu_CanCastSpellHere restricts
+// Spell ids the code names (spellNames; invented names, R7): the healing spells of 33EE8, the
+// field spells 4A38C's Menu_CanCastSpellHere restricts and the spells of Cecilia's Auto Battle
+// (8B14C)
+#define SPELL_SHIELD            0x00        // "Shield"
+#define SPELL_REVIVE            0x04        // "Revive"
 #define SPELL_HEAL              0x05        // "Heal"
+#define SPELL_DARK_BLOW         0x09        // "Dark Blow"
+#define SPELL_LIGHT_BLOW        0x0A        // "Light Blow"
 #define SPELL_ESCAPE            0x0E        // "Escape": "Warp to dungeon entrance"
+#define SPELL_SLEEP             0x13        // "Sleep"
+#define SPELL_CONFUSION         0x1B        // "Confusion"
+#define SPELL_HI_SHIELD         0x20        // "Hi-Shield"
+#define SPELL_HYPER             0x22        // "Hyper"
 #define SPELL_INVISIBLE         0x23        // "Invisible": "Decrease encounter rate"
 #define SPELL_HI_REVIVE         0x24        // "Hi-Revive"
 #define SPELL_HI_HEAL           0x25        // "Hi-Heal"
 #define SPELL_REMEDY            0x26        // "Remedy"
+#define SPELL_RESTORE           0x27        // "Restore"
 #define SPELL_TELEPORT          0x2F        // "Teleport": "Warp to a known town"
+#define SPELL_RANDOMIZER        0x36        // "Randomizer": draws another spell (Btl_StartCmd)
 #define SPELL_HI_REMEDY         0x57        // "Hi-Remedy"
 
 // The Fast Draws, Jack's techniques ("Psycho Crack", "Sonic Buster", .. fastDrawNames): the
@@ -239,9 +255,9 @@ typedef struct {
 
 // The Guardians: 0xA-byte records guardianDefs by rune index (the Guardian rune in the EQUIP_RUNE
 // slot less ITEM_FIRST_RUNE, Btl_GetRuneIndex; used by 858BC, 8B14C, 8CCB8, 712B4;
-// Btl_GetGuardianDef returns one). The element follows the rune: "Earth Rune" ELEM_EARTH,
-// "Water Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder Rune"
-// ELEM_THUNDER. Retail reads every byte from +4 on as its own u8 (func_80084A88, Btl_SummonGuardian,
+// Btl_GetGuardianDef returns one). The element follows the rune: "Earth Rune" ELEM_EARTH, "Water
+// Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder Rune" ELEM_THUNDER.
+// Retail reads every byte from +4 on as its own u8 (Btl_PartySummon, Btl_SummonGuardian,
 // Btl_GuardianSetState). Type and member names invented (R7)
 typedef struct {
     u16 power;                  /* an amount (Btl_GuardianCastleRune, Btl_GuardianLifeRune) */
@@ -376,7 +392,7 @@ extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's
 extern char             *D_8001D7F8[];      // texts, the first character skipped
                                             // (func_8007D660)
 extern UnkEntry_8001C8D8 *D_8001D930[RUNE_COUNT]; // by summonPlace, the Guardian summoned
-                                            // (func_80084A88)
+                                            // (Btl_PartySummon)
 extern guardianDef_t    guardianDefs[];     // by rune index
 extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,
                                             // 0x801B0000 (func_80025130, 55710)

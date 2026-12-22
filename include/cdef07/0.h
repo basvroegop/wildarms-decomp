@@ -9,7 +9,7 @@
 #include "main/main.h"
 
 // .data (still assembly: asm/cdef07/data/3CAC.data.s)
-extern UnkRay_80086620      D_8017FCD4[64]; // the rays of func_8017CD74
+extern btlRay_t      D_8017FCD4[64]; // the rays of func_8017CD74
 
 s32  func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 n );
 s32  func_8017C120( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 kind,

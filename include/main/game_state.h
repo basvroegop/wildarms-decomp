@@ -276,7 +276,7 @@ typedef struct {
     s32     exp;        // experience, at most 9999999 (Game_AddExp); a level starts at its
                         // charLevel_t.exp
     s16     equip[EQUIP_SLOTS]; // per slot (EQUIP_*): item id, < 0 for none. [0] negative:
-                        // func_800829C4 takes its second table (712B4); [1]: its
+                        // Btl_PartyAttack takes its second table (712B4); [1]: its
                         // itemDef_t.unk_20 goes to the battle unit (Btl_LoadAccessoryAbilities); [4] the
                         // Guardian rune (8B14C, 858BC test ITEM_LIFE_RUNE ..)
     u8      autoBattle; // the Auto Battle plan, 0..5: autoBattleNames[id * 6 + plan] ("Manual",
@@ -741,15 +741,15 @@ typedef struct {
 } unk8010DFB8_t;
 
 // The same block as 13CAC and 74684 saw it, larger (decision R in AGENTS.md): retail reaches
-// D_8010E148 and D_8010E14C from one register holding their address, which GCC 2.7 does only for
-// a member of an object that is not small data, and EU's code (cdk) adds +0x194 to the address of
-// D_8010DFB8 (func_80086880). Those units define D_8010DFB8_AS_EXT and declare it themselves; the
-// rest sees D_8010E150 (+0x198) as a loose word (Fld_ScrReturn). Placeholder names, R7
+// D_8010E148 and D_8010E14C from one register holding their address, which GCC 2.7 does only for a
+// member of an object that is not small data, and EU's code (cdk) adds +0x194 to the address of
+// D_8010DFB8 (Btl_MonsterBeaten). Those units define D_8010DFB8_AS_EXT and declare it themselves;
+// the rest sees D_8010E150 (+0x198) as a loose word (Fld_ScrReturn). Placeholder names, R7
 typedef struct {
     unk8010DFB8_t   unk_0;
     u8              unk_144[0x4C];
     s32             unk_190;        // 62670's D_8010E148 (13CAC)
-    s32             unk_194;        // 74684's D_8010E14C: counted by func_80086880
+    s32             unk_194;        // 74684's D_8010E14C: counted by Btl_MonsterBeaten
 } unk8010DFB8Ext_t;
 
 // one axis of the screen shake in viewMotion (invented names, R7): an index into the shake

@@ -33,7 +33,7 @@ Btl_StateLoadParty
 
 BTL_STATE_LOAD_PARTY (invented name, R7): step 0 copies the texture positions D_800C8FC4 to
 D_800DCA88; then once a frame one of the three btlObjs records 0..2 gets its model (file
-D_800DCA88.unk_8[0]), its second file and model (unk_8[1], unk_8[2]) and animation unk_8[3],
+D_800DCA88.files[0]), its second file and model (files[1], files[2]) and animation files[3],
 played to frame 10, and the next record the next positions; after the third,
 BTL_STATE_PARTY_ENTER
 ================
@@ -41,7 +41,7 @@ BTL_STATE_PARTY_ENTER
 s32 Btl_StateLoadParty( btlCtx_t *ctx )
 {
     s32                 add[3] = { 16, 16, 14 };
-    UnkTexPos_80084DD4  *pos;
+    btlModelTex_t  *pos;
     btlObj_t            *rec;
     btlMesh_t           *tex;
     btlObjAnim_t        *anim;
@@ -60,20 +60,20 @@ s32 Btl_StateLoadParty( btlCtx_t *ctx )
             rec = &btlObjs[i];
             anim = &rec->anim;
             tex = &rec->mesh;
-            tex->data = (u8 *)func_8006760C( 2, pos->unk_8[0] );
+            tex->data = (u8 *)func_8006760C( 2, pos->files[0] );
             tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
             tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
-            Btl_SetMeshTexture( tex, pos->unk_0, pos->unk_2, pos->unk_4, pos->unk_6, 0 );
-            rec->normals = func_8006760C( 2, pos->unk_8[1] );
+            Btl_SetMeshTexture( tex, pos->tx, pos->ty, pos->cx, pos->cy, 0 );
+            rec->normals = func_8006760C( 2, pos->files[1] );
             tex = &rec->shadowMesh;
-            tex->data = (u8 *)func_8006760C( 2, pos->unk_8[2] );
+            tex->data = (u8 *)func_8006760C( 2, pos->files[2] );
             tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
             tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
             tex->cursor = (u_long *)( tex->data + 0xC );
             tex->unk_24 = (u8 *)ctx->shadowVerts;
             rec->shadow |= 0x1;
             anim->loaded = 0xFF;
-            anim->unk_19 = pos->unk_8[3];
+            anim->unk_19 = pos->files[3];
             anim->next = 5;
             anim->flags = 4;
             Btl_AnimateObj( i, ctx );
@@ -84,13 +84,13 @@ s32 Btl_StateLoadParty( btlCtx_t *ctx )
             Btl_ResetView( &rec->view );
             Btl_SetObjAnchor( rec, &ctx->party->unit[i] );
             Btl_ScaleUnit( &ctx->party->unit[i], 0 );
-            pos->unk_6++;
-            pos->unk_0 += 0x40;
+            pos->cy++;
+            pos->tx += 0x40;
             n = add[i];
-            pos->unk_8[0] += n;
-            pos->unk_8[1] += n;
-            pos->unk_8[2] += n;
-            pos->unk_8[3] += n;
+            pos->files[0] += n;
+            pos->files[1] += n;
+            pos->files[2] += n;
+            pos->files[3] += n;
         } else {
             Btl_PlaceParty( ctx );
             Btl_SetPartyObjFlags( 1, ctx );
@@ -114,7 +114,7 @@ BTL_STATE_CAMERA_HOME
 s32 Btl_StatePartyEnter( btlCtx_t *ctx )
 {
     // R36: declared, unused; the texture positions of Btl_StateLoadParty, copied in but never read
-    UnkTexPos_80084DD4  pos = { 0x340, 0, 0, 0x1E8, { 0, 1, 2, 3 } };
+    btlModelTex_t  pos = { 0x340, 0, 0, 0x1E8, { 0, 1, 2, 3 } };
     btlUnit_t           *unit;
     btlObj_t            *rec;
     s32                 id;

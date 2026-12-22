@@ -1517,6 +1517,22 @@ slashRaveHits = 0x800D28DA;
 screenStack = 0x801136AC;
 screenDepth = 0x800D2C84;
 screenArgs = 0x800DD454;
+// 712B4, 74684, 8B14C (lane 117): the unit handler tables, the Force's start, the attack's frame row,
+// the Guardian model, the summon's saved view, the beaten monster's rays, Cecilia's Auto Battle tables
+partyHandlers = 0x800C957C;
+monsterHandlers = 0x800C95D4;
+forceStartKinds = 0x800C9558;
+forceStartKind = 0x800D2AA0;
+attackFrames = 0x800D2AA4;
+attackSound = 0x800D2A9C;
+guardianFrame = 0x800D2AA8;
+savedBattleView = 0x800D2878;
+beatenRays = 0x800DCAC8;
+guardianModel = 0x800C9564;
+ceciliaDefendPcts = 0x800CA658;
+ceciliaHealPcts = 0x800CA664;
+ceciliaBalancedKinds = 0x800CA684;
+ceciliaHealOrder = 0x800D28D0;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -2437,6 +2453,62 @@ Menu_EnterScreen = 0x800A67B0; // type:func
 Menu_LeaveScreen = 0x800A6DE8; // type:func
 Menu_ScreenInput = 0x800A6FB0; // type:func
 Menu_DrawScreen = 0x800A7128; // type:func
+// 712B4, 74684, 8B14C (lane 117): the party's and the monsters' unit handlers (partyHandlers,
+// monsterHandlers, UNITH_*) and their dispatchers, Cecilia's Auto Battle plans (by autoBattleNames),
+// the ARM accessors
+Btl_AbsorbsSpell = 0x80081ED4; // type:func
+Btl_PosAround = 0x80081F84; // type:func
+Btl_SetDown = 0x80082084; // type:func
+Btl_PartyIdle = 0x800820D4; // type:func
+Btl_PartyStart = 0x80082140; // type:func
+Btl_PartyAim = 0x8008225C; // type:func
+Btl_PartyAttack = 0x800829C4; // type:func
+Btl_PartyReturn = 0x80082DE0; // type:func
+Btl_PartyTakeHit = 0x80082ED0; // type:func
+Btl_PartyReact = 0x80083078; // type:func
+Btl_PartyDamage = 0x800832AC; // type:func
+Btl_PartyCounter = 0x800833C8; // type:func
+Btl_PartyDodge = 0x80083580; // type:func
+Btl_PartyDown = 0x80083874; // type:func
+Btl_SetRandomAttack = 0x80083B1C; // type:func
+Btl_PartyStartSkill = 0x80083C74; // type:func
+Btl_PartyUseItem = 0x800846F4; // type:func
+Btl_PartyRunItem = 0x80084A00; // type:func
+Btl_PartySummon = 0x80084A88; // type:func
+Btl_PartyGuardian = 0x80084DD4; // type:func
+Btl_PartyProtect = 0x80085138; // type:func
+Btl_PartyGoHome = 0x80085238; // type:func
+Btl_RunPartyHandler = 0x800852A4; // type:func
+Btl_MonsterIdle = 0x80085314; // type:func
+Btl_MonsterAim = 0x80085324; // type:func
+Btl_MonsterAttack = 0x8008560C; // type:func
+Btl_MonsterReturn = 0x80085B98; // type:func
+Btl_MonsterTakeHit = 0x80085C4C; // type:func
+Btl_MonsterReact = 0x80085EA8; // type:func
+Btl_MonsterDamage = 0x800861F4; // type:func
+Btl_MonsterCounter = 0x80086328; // type:func
+Btl_MonsterDodge = 0x80086408; // type:func
+Btl_StepBeatenRays = 0x80086620; // type:func
+Btl_MonsterBeaten = 0x80086880; // type:func
+Btl_MonsterStartSkill = 0x800871B4; // type:func
+Btl_MonsterRunSkill = 0x80087484; // type:func
+Btl_MonsterRunAway = 0x80087520; // type:func
+Btl_MonsterRestless = 0x800876C4; // type:func
+Btl_RunMonsterHandler = 0x80087778; // type:func
+Btl_CeciliaCast = 0x8009BD6C; // type:func
+Btl_AutoDefendMember = 0x8009BE4C; // type:func
+Btl_CeciliaAutoDefend = 0x8009BF70; // type:func
+Btl_CeciliaAutoRecover = 0x8009C0A0; // type:func
+Btl_CeciliaPickSpell = 0x8009C564; // type:func
+Btl_CeciliaAllOut = 0x8009C654; // type:func
+Btl_CeciliaBalanced = 0x8009CA04; // type:func
+Btl_CeciliaDefense = 0x8009CDD0; // type:func
+Btl_CeciliaSurvival = 0x8009CE78; // type:func
+Btl_CeciliaReserve = 0x8009D60C; // type:func
+Btl_CeciliaAutoTurn = 0x8009D6A0; // type:func
+Btl_CeciliaAutoCmd = 0x8009D6CC; // type:func
+Game_IsArmUsable = 0x8009D840; // type:func
+Game_GetArmTarget = 0x8009D888; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

@@ -391,14 +391,14 @@ void func_8007E160( u8 *groups, u8 *slots, btlCtx_t *ctx )
 ================
 func_8007E220
 
-By member (0..2): func_8009D840, Game_IsFastDrawUsable of id % 16, or Game_IsSpellUsable of id
+By member (0..2): Game_IsArmUsable, Game_IsFastDrawUsable of id % 16, or Game_IsSpellUsable of id
 ================
 */
 s32 func_8007E220( s32 id, s32 member )
 {
     switch ( member ) {
     case 0:
-        return func_8009D840( id );
+        return Game_IsArmUsable( id );
     case 1:
         return Game_IsFastDrawUsable( id % 16 );
     case 2:
@@ -411,14 +411,14 @@ s32 func_8007E220( s32 id, s32 member )
 ================
 func_8007E2B0
 
-By member (0..2): func_8009D888, Game_GetFastDrawTarget of id % 16, or Game_GetSpellTarget of id
+By member (0..2): Game_GetArmTarget, Game_GetFastDrawTarget of id % 16, or Game_GetSpellTarget of id
 ================
 */
 s32 func_8007E2B0( s32 id, s32 member )
 {
     switch ( member ) {
     case 0:
-        return func_8009D888( id );
+        return Game_GetArmTarget( id );
     case 1:
         return Game_GetFastDrawTarget( id % 16 );
     case 2:
@@ -840,7 +840,7 @@ void func_8007EF14( btlCtx_t *ctx, s32 id )
 
     unit = &ctx->party->unit[id];
     unit->unk_10D = 0;
-    if ( Btl_TestBit( unit->stateBits, 0x2B ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
         unit->unk_10D++;
     } else {
         if ( ( unit->cmds[0].kind & 0xF ) == 2 ) {
@@ -1181,7 +1181,7 @@ void func_8007F710( btlUnit_t *unit )
     if ( Btl_TestBit( unit->stateBits, 0x22 ) ) {
         func_8008046C( &unit->stats[STAT_DEFENCE], 100, 9990 );
     }
-    if ( Btl_TestBit( unit->stateBits, 0x2B ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
         func_8008046C( &unit->stats[STAT_DEFENCE], 100, 9990 );
         func_8008046C( &unit->stats[STAT_RESISTANCE], 100, 9990 );
         func_8008046C( &unit->stats[STAT_PARRY], 100, 990 );
@@ -2039,7 +2039,7 @@ s32 func_80081074( btlCtx_t *ctx, s32 mode )
         switch ( mode ) {
         case 0:
             handler = unit->handler;
-            func_800852A4( handler, ctx, unit );
+            Btl_RunPartyHandler( handler, ctx, unit );
             if ( handler != unit->handler && unit->step == 0 && unit->handler == 0
                  && unit->force == 4 && unit->cmd == &unit->cmds[1] ) {
                 D_800D2874 = slot + 1;
@@ -2108,7 +2108,7 @@ s32 func_80081074( btlCtx_t *ctx, s32 mode )
             obj = &btlObjs[unit->objId];
             switch ( mode ) {
             case 0:
-                func_80087778( unit->handler, ctx, unit );
+                Btl_RunMonsterHandler( unit->handler, ctx, unit );
                 break;
             case 1:
                 count += unit->handler;
@@ -2218,9 +2218,9 @@ void func_800817D4( btlCtx_t *ctx, btlUnit_t *unit )
     s32 id;
 
     id = unit->cmd->action;
-    if ( Btl_TestBit( unit->stateBits, 0x29 ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_RANDOMIZER ) ) {
         id = 0x36;
-        Btl_ClearBit( unit, unit->stateBits, 0x29 );
+        Btl_ClearBit( unit, unit->stateBits, UST_RANDOMIZER );
     }
     entry = &spellDefs[id];
     if ( unit->group == GROUP_PARTY ) {

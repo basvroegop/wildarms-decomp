@@ -403,15 +403,15 @@ void func_8017CD54( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017CD74
 
-Sets up the n lines from the rays of D_8017FCD4 around obj's screen position: grey to black
-from the inner to the outer end, the outer end shrinking and the ray turning each frame. Returns
-the rays still running. Main's func_80086620 (74684) is this function with its own rays, turning
-16 a frame instead of 32
+Sets up the n lines from the rays of D_8017FCD4 around obj's screen position: grey to black from the
+inner to the outer end, the outer end shrinking and the ray turning each frame. Returns the rays
+still running. Main's Btl_StepBeatenRays (74684) is this function with its own rays, turning 16 a
+frame instead of 32
 ================
 */
 s32 func_8017CD74( btlLine_t *line, s32 n, btlObj_t *obj )
 {
-    UnkRay_80086620 *ray;
+    btlRay_t *ray;
     DVECTOR         centre;
     s32             len;
     s32             i;
@@ -422,8 +422,8 @@ s32 func_8017CD74( btlLine_t *line, s32 n, btlObj_t *obj )
     live = 0;
     for ( i = 0; i < n; i++, line++ ) {
         ray = &D_8017FCD4[i];
-        if ( ray->unk_6 != 0 ) {
-            ray->unk_6--;
+        if ( ray->delay != 0 ) {
+            ray->delay--;
             live++;
             setVector( &line->p0, 0, 0, 0 );
             setVector( &line->p1, 0, 0, 0 );
@@ -433,16 +433,16 @@ s32 func_8017CD74( btlLine_t *line, s32 n, btlObj_t *obj )
             line->color1.r = 0;
             line->color1.g = 0;
             line->color1.b = 0;
-        } else if ( ray->unk_2 != 0 ) {
-            len = ray->unk_2 - ray->unk_0;
+        } else if ( ray->outer != 0 ) {
+            len = ray->outer - ray->length;
             if ( len < 0 ) {
                 len = 0;
             }
-            line->p0.vx = centre.vx + rcos( ray->unk_4 ) * len / 4096;
-            line->p0.vy = centre.vy + rsin( ray->unk_4 ) * len / 4096;
+            line->p0.vx = centre.vx + rcos( ray->angle ) * len / 4096;
+            line->p0.vy = centre.vy + rsin( ray->angle ) * len / 4096;
             line->p0.vz = 0;
-            line->p1.vx = centre.vx + rcos( ray->unk_4 ) * ray->unk_2 / 4096;
-            line->p1.vy = centre.vy + rsin( ray->unk_4 ) * ray->unk_2 / 4096;
+            line->p1.vx = centre.vx + rcos( ray->angle ) * ray->outer / 4096;
+            line->p1.vy = centre.vy + rsin( ray->angle ) * ray->outer / 4096;
             line->p1.vz = 0;
             line->color0.r = 0;
             line->color0.g = 0;
@@ -450,11 +450,11 @@ s32 func_8017CD74( btlLine_t *line, s32 n, btlObj_t *obj )
             line->color1.r = 0x60;
             line->color1.g = 0x60;
             line->color1.b = 0x60;
-            ray->unk_2 -= 24;
-            if ( ray->unk_2 < 0 ) {
-                ray->unk_2 = 0;
+            ray->outer -= 24;
+            if ( ray->outer < 0 ) {
+                ray->outer = 0;
             }
-            ray->unk_4 = ( ray->unk_4 + 32 ) % 4096;
+            ray->angle = ( ray->angle + 32 ) % 4096;
             live++;
         }
     }
@@ -469,7 +469,7 @@ Command handler: step 0 turns the view (func_8017CD34 for command kind 9, else f
 sets up 64 ray lines (part kind 9) with random lengths, angles and start delays around the
 target's model; step 1 redraws them, restarting each ray that ran out, until no effect is left,
 then frees the parts and runs Btl_CastSpell; step 2 waits for D_80104C88. As main's 74684
-handler around func_80086620
+handler around Btl_StepBeatenRays
 ================
 */
 s32 func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit )
@@ -493,10 +493,10 @@ s32 func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit )
             lines = Btl_NewLineSet( 0, 64, 9, 1 )->lines;
         }
         for ( i = 0; i < 64; i++ ) {
-            D_8017FCD4[i].unk_0 = rand() % 50 + 100;
-            D_8017FCD4[i].unk_2 = 200;
-            D_8017FCD4[i].unk_4 = rand() % 4096;
-            D_8017FCD4[i].unk_6 = i + rand() % 10;
+            D_8017FCD4[i].length = rand() % 50 + 100;
+            D_8017FCD4[i].outer = 200;
+            D_8017FCD4[i].angle = rand() % 4096;
+            D_8017FCD4[i].delay = i + rand() % 10;
         }
         func_8017CD74( lines, 64, Btl_GetUnitObj( target ) );
         break;
@@ -504,11 +504,11 @@ s32 func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit )
         lines = btlLineSets->lines;
         func_8017CD74( lines, 64, Btl_GetUnitObj( target ) );
         for ( i = 0; i < 64; i++ ) {
-            if ( D_8017FCD4[i].unk_2 == 0 ) {
-                D_8017FCD4[i].unk_0 = rand() % 50 + 100;
-                D_8017FCD4[i].unk_2 = 200;
-                D_8017FCD4[i].unk_4 = rand() % 4096;
-                D_8017FCD4[i].unk_6 = 0;
+            if ( D_8017FCD4[i].outer == 0 ) {
+                D_8017FCD4[i].length = rand() % 50 + 100;
+                D_8017FCD4[i].outer = 200;
+                D_8017FCD4[i].angle = rand() % 4096;
+                D_8017FCD4[i].delay = 0;
             }
         }
         if ( btlEffectsLeft <= 0 ) {

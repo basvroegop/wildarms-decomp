@@ -1,4 +1,5 @@
-// 74684.h -- what 74684.c defines
+// 74684.h -- what 74684.c defines: the monsters' unit handlers (monsterHandlers, UNITH_*) and the
+// two dispatchers
 
 #ifndef MAIN_74684_H
 #define MAIN_74684_H
@@ -6,39 +7,49 @@
 #include "common.h"
 #include "main/btl_local.h"
 
-// this unit's .data: the handler tables of func_800852A4 (712B4's handlers) and func_80087778
-// (this unit's), indexed by the unit's unk_18E
-extern s32 (*D_800C957C[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-extern s32 (*D_800C95D4[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+// this unit's .data: the unit handler tables (invented names, R7), by btlUnit_t.handler (UNITH_*):
+// Btl_RunPartyHandler runs partyHandlers (712B4's handlers), Btl_RunMonsterHandler monsterHandlers
+// (this unit's)
+extern s32 (*partyHandlers[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+extern s32 (*monsterHandlers[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 
-// the 64 rays of func_80086620 (this unit's .bss, still asm; the type is in btl_local.h)
-extern UnkRay_80086620 D_800DCAC8[64];
-extern CVECTOR D_800D287C;              // .sdata (defined in 74684.c)
-extern s32  D_800D2AB0;             // .sbss (tentative definition in 74684.c): 0x20 after
-                                    // func_80085EA8 ran an item's effect, else -1
-extern u8   D_800D2AB8;             // .sbss (tentative definition in 74684.c); frames of func_80086880
+// the 64 rays of a beaten monster (Btl_StepBeatenRays; this unit's .bss, still asm; invented name,
+// R7)
+extern btlRay_t beatenRays[64];
+extern CVECTOR D_800D287C;          // .sdata (defined in 74684.c)
+extern s32  D_800D2AB0;             // .sbss (tentative definition in 74684.c): 0x20 when the hit
+                                    // Btl_MonsterReact shows is an ARM's or a Fast Draw's, else -1
+extern u8   D_800D2AB8;             // .sbss (tentative definition in 74684.c); counted up by
+                                    // Btl_MonsterBeaten each frame, not read
 
 // read only by this unit's C so far (owners open)
-extern s32  D_800D2E50;             // .sbss common; func_80085EA8 sets it to 12 with D_800D2D78
+extern s32  D_800D2E50;             // .sbss common; Btl_MonsterReact sets it to 12 with D_800D2D78
 // D_8010E14C: 74684 was compiled against a larger D_8010DFB8 that holds it at +0x194 (decision R
 // in AGENTS.md, game_state.h's unk8010DFB8Ext_t): 74684.c defines D_8010E14C_AS_MEMBER
 #ifndef D_8010E14C_AS_MEMBER
-extern s32  D_8010E14C;             // counted by func_80086880 (next to 62670's D_8010E148)
+extern s32  D_8010E14C;             // counted by Btl_MonsterBeaten (next to 62670's D_8010E148)
 #endif
 
 //
 // 74684.c
 //
-s32  func_800852A4( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
-s32  func_80085314( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_80085B98( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_80085324( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8008560C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_80085C4C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_80086620( btlLine_t *line, s32 n, btlObj_t *obj );
-s32  func_80086880( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_80086408( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_RunPartyHandler( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
+s32  Btl_MonsterIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterReturn( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_StepBeatenRays( btlLine_t *line, s32 n, btlObj_t *obj );
+s32  Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterRunSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterRunAway( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_MonsterRestless( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  func_8008775C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_80087778( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
+s32  Btl_RunMonsterHandler( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
 
 #endif /* MAIN_74684_H */

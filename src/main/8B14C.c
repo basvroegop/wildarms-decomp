@@ -1,16 +1,23 @@
-// 8B14C.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 8B14C.c -- Cecilia's Auto Battle (her plans by autoBattleNames) and the ARM accessors
 
 #include "common.h"
 #include "main/main.h"
 #include <rand.h>
 
+/* ===== Cecilia's Auto Battle: helpers ===== */
+
 /*
 ================
-func_8009BD6C
+Btl_CeciliaCast
+
+Sets Cecilia's command which of party member member to spell id at the unit of group and
+target, when she knows it and can pay for it (858BC's func_80098D48); a spell whose target bits
+(spellDef_t.unk_6_2) have 0x1 takes the whole group, 0x2 every group. 1 when set, else 0
+(invented name, R7)
 ================
 */
-s32 func_8009BD6C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
-                   s32 arg5, s32 id )
+s32 Btl_CeciliaCast( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 group,
+                   s32 target, s32 id )
 {
     s32 ret = 0;
     s32 found;
@@ -20,13 +27,13 @@ s32 func_8009BD6C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
     if ( found >= 0 ) {
         bits = spellDefs[id].unk_6_2;
         if ( bits & 0x1 ) {
-            arg5 = -1;
+            target = -1;
         }
         if ( bits & 0x2 ) {
-            arg5 = -1;
-            arg4 = -1;
+            target = -1;
+            group = -1;
         }
-        Btl_SetSkillCmd( ctx, arg2, arg3, arg4, arg5, id, found );
+        Btl_SetSkillCmd( ctx, member, which, group, target, id, found );
         ret = 1;
     }
     return ret;
@@ -34,78 +41,97 @@ s32 func_8009BD6C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4,
 
 /*
 ================
-func_8009BE4C
+Btl_AutoDefendMember
+
+Btl_CeciliaAutoDefend for the party member ward and command which: has member defend when ward
+is down to ceciliaDefendPcts of the plan, the party has no Mega, Potion or Heal Berry and
+Cecilia cannot pay for "Heal". No caller (invented name, R7)
 ================
 */
-s32 func_8009BE4C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_AutoDefendMember( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 ward, s32 which )
 {
-    s32 kind = unit->chr->autoBattle - 1;
-    btlUnit_t *target = Btl_GetCharUnit( arg3 );
+    s32       plan = unit->chr->autoBattle - 1;
+    btlUnit_t *target = Btl_GetCharUnit( ward );
 
-    if ( target == NULL || D_800CA658[kind] == 0 ) {
+    if ( target == NULL || ceciliaDefendPcts[plan] == 0 ) {
         return 0;
     }
-    if ( target->maxHp * D_800CA658[kind] / 100 < target->hp ) {
+    if ( target->maxHp * ceciliaDefendPcts[plan] / 100 < target->hp ) {
         return 0;
     }
-    if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
+    if ( func_80098E9C( ITEM_MEGA_BERRY ) >= 0 || func_80098E9C( ITEM_POTION_BERRY ) >= 0
+         || func_80098E9C( ITEM_HEAL_BERRY ) >= 0 ) {
         return 0;
     }
-    if ( Btl_GetCharUnit( 2 )->mp >= spellDefs[5].cost ) {
+    if ( Btl_GetCharUnit( 2 )->mp >= spellDefs[SPELL_HEAL].cost ) {
         return 0;
     }
-    Btl_SetDefendCmd( ctx, arg2, arg4 );
-    func_8007EF14( ctx, arg2 );
+    Btl_SetDefendCmd( ctx, member, which );
+    func_8007EF14( ctx, member );
     return 1;
 }
 
 /*
 ================
-func_8009BF70
+Btl_CeciliaAutoDefend
+
+Has Cecilia (member) defend when she is down to ceciliaDefendPcts of her plan, the party has no
+Mega, Potion or Heal Berry and she cannot pay for "Heal" herself; 1 when it did. 858BC's
+func_80099810 and func_8009A8E8 are Rudy's and Jack's: they defend while Cecilia can heal them
+(invented name, R7)
 ================
 */
-s32 func_8009BF70( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
-    s32 kind = unit->chr->autoBattle - 1;
+    s32       plan = unit->chr->autoBattle - 1;
     btlUnit_t *target = Btl_GetCharUnit( 2 );
 
-    if ( target == NULL || D_800CA658[kind] == 0 ) {
+    if ( target == NULL || ceciliaDefendPcts[plan] == 0 ) {
         return 0;
     }
-    if ( target->maxHp * D_800CA658[kind] / 100 < target->hp ) {
+    if ( target->maxHp * ceciliaDefendPcts[plan] / 100 < target->hp ) {
         return 0;
     }
-    if ( func_80098E9C( 2 ) >= 0 || func_80098E9C( 1 ) >= 0 || func_80098E9C( 0 ) >= 0 ) {
+    if ( func_80098E9C( ITEM_MEGA_BERRY ) >= 0 || func_80098E9C( ITEM_POTION_BERRY ) >= 0
+         || func_80098E9C( ITEM_HEAL_BERRY ) >= 0 ) {
         return 0;
     }
-    if ( Btl_GetCharUnit( 2 )->mp >= spellDefs[5].cost ) {
+    if ( Btl_GetCharUnit( 2 )->mp >= spellDefs[SPELL_HEAL].cost ) {
         return 0;
     }
-    Btl_SetDefendCmd( ctx, arg2, arg3 );
-    func_8007EF14( ctx, arg2 );
+    Btl_SetDefendCmd( ctx, member, which );
+    func_8007EF14( ctx, member );
     return 1;
 }
 
 /*
 ================
-func_8009C0A0
+Btl_CeciliaAutoRecover
+
+Cecilia looks after the party, in the order ceciliaHealOrder, counting the members at 3/4 of
+their HP or less. A member that is down: the Life Rune's Guardian at Force level 3, else (not
+under "Reserve") "Revive" or a Revive Fruit. A member at ceciliaHealPcts of the plan or less:
+diseased (UST_DISEASE) the Life Rune (858BC's func_80099430), "Restore" or Medicine; else
+func_8009953C and "Heal" or an item (func_800992A8), the item first when two or more are low.
+With an item and two or more low, the Force at level 1 for every target. Returns 1 (an item), 2
+(a Guardian), 3 (a spell) or 0 (invented name, R7)
 ================
 */
-s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
-    s32 lowCount = 0;
-    s32 ret = 0;
-    s32 kind;
-    s32 i;
-    s32 id;
-    s32 pct;
-    s32 n;
+    s32       lowCount = 0;
+    s32       ret = 0;
+    s32       plan;
+    s32       i;
+    s32       id;
+    s32       pct;
+    s32       n;
     btlUnit_t *target;
 
-    kind = unit->chr->autoBattle - 1;
+    plan = unit->chr->autoBattle - 1;
 
     for ( i = 0; i < 3; i++ ) {
-        id = D_800D28D0[i];
+        id = ceciliaHealOrder[i];
         if ( !func_8003050C( id ) ) {
             continue;
         }
@@ -117,23 +143,26 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             continue;
         }
         if ( unit->chr->equip[EQUIP_RUNE] == ITEM_LIFE_RUNE ) {
-            n = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 3 );
+            n = func_80098F48( unit, gameState.unk_414[member].unk_0, 3 );
             if ( n != 0 ) {
-                Btl_SetGuardianCmd( ctx, arg2, arg3, 0x25 );
-                Btl_SetForce( ctx, arg2, n - 1 );
+                Btl_SetGuardianCmd( ctx, member, which,
+                                    RUNE_COUNT + ITEM_LIFE_RUNE - ITEM_FIRST_RUNE );
+                Btl_SetForce( ctx, member, n - 1 );
                 ret = 2;
             }
         }
-        if ( kind != 4 && ret == 0 && func_8009BD6C( ctx, unit, arg2, arg3, 4, id, 4 ) ) {
+        if ( plan != 4 && ret == 0
+             && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_REVIVE ) ) {
             ret = 3;
         }
-        if ( kind != 4 && ret == 0 && func_80098F78( ctx, arg2, arg3, 4, id, 4 ) ) {
+        if ( plan != 4 && ret == 0
+             && func_80098F78( ctx, member, which, GROUP_PARTY, id, ITEM_REVIVE_FRUIT ) ) {
             ret = 1;
         }
     }
 
     for ( i = 0; i < 3; i++ ) {
-        id = D_800D28D0[i];
+        id = ceciliaHealOrder[i];
         if ( !func_8003050C( id ) ) {
             continue;
         }
@@ -141,30 +170,33 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         if ( target == NULL ) {
             continue;
         }
-        pct = D_800CA664[kind][id];
+        pct = ceciliaHealPcts[plan][id];
         if ( pct == 0 || target->hp == 0 || target->maxHp * pct / 100 < target->hp ) {
             continue;
         }
         if ( Btl_TestBit( target->stateBits, UST_DISEASE ) ) {
-            ret = func_80099430( ctx, unit, arg2, id, arg3, kind, ret );
-            if ( ret == 0 && func_8009BD6C( ctx, unit, arg2, arg3, 4, id, 0x27 ) ) {
+            ret = func_80099430( ctx, unit, member, id, which, plan, ret );
+            if ( ret == 0
+                 && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_RESTORE ) ) {
                 ret = 3;
             }
-            if ( ret == 0 && func_80098F78( ctx, arg2, arg3, 4, id, 7 ) ) {
+            if ( ret == 0 && func_80098F78( ctx, member, which, GROUP_PARTY, id, ITEM_MEDICINE ) ) {
                 ret = 1;
             }
         } else {
-            ret = func_8009953C( ctx, unit, arg2, id, arg3, kind, ret );
-            if ( lowCount >= 2 && func_80098F48( unit, gameState.unk_414[arg2].unk_0, 1 ) ) {
-                ret = func_800992A8( ctx, target, arg2, id, arg3, kind, ret );
-                if ( kind != 4 && ret == 0 && func_8009BD6C( ctx, unit, arg2, arg3, 4, id, 5 ) ) {
+            ret = func_8009953C( ctx, unit, member, id, which, plan, ret );
+            if ( lowCount >= 2 && func_80098F48( unit, gameState.unk_414[member].unk_0, 1 ) ) {
+                ret = func_800992A8( ctx, target, member, id, which, plan, ret );
+                if ( plan != 4 && ret == 0
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_HEAL ) ) {
                     ret = 3;
                 }
             } else {
-                if ( kind != 4 && ret == 0 && func_8009BD6C( ctx, unit, arg2, arg3, 4, id, 5 ) ) {
+                if ( plan != 4 && ret == 0
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_HEAL ) ) {
                     ret = 3;
                 }
-                ret = func_800992A8( ctx, target, arg2, id, arg3, kind, ret );
+                ret = func_800992A8( ctx, target, member, id, which, plan, ret );
             }
         }
         if ( ret != 0 ) {
@@ -173,9 +205,9 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     }
 
     if ( ret == 1 && lowCount >= 2 ) {
-        n = func_80098F48( unit, gameState.unk_414[arg2].unk_0, 1 );
+        n = func_80098F48( unit, gameState.unk_414[member].unk_0, 1 );
         if ( n != 0 ) {
-            Btl_SetForce( ctx, arg2, n - 1 );
+            Btl_SetForce( ctx, member, n - 1 );
             unit->cmds[0].targetSlot = -1;
         }
     }
@@ -184,10 +216,15 @@ s32 func_8009C0A0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
 /*
 ================
-func_8009C564
+Btl_CeciliaPickSpell
+
+The first spell of Cecilia's list with target bits mask (858BC's func_80098BBC: those she can
+pay for, in a random order) that the group of a unit weak to its element does not shrug off
+(Btl_GroupIgnores), or, when no unit is weak to it, that no unit nullifies or absorbs
+(func_80072460); -1 for none (invented name, R7)
 ================
 */
-s32 func_8009C564( btlCtx_t *ctx, s32 arg1 )
+s32 Btl_CeciliaPickSpell( btlCtx_t *ctx, s32 mask )
 {
     s16 group;
     s16 slot;
@@ -196,7 +233,7 @@ s32 func_8009C564( btlCtx_t *ctx, s32 arg1 )
     s32 ok;
     s32 id = -1;
 
-    count = func_80098BBC( arg1 );
+    count = func_80098BBC( mask );
     if ( count > 0 ) {
         for ( i = 0; i < count; i++ ) {
             id = D_8010E6C0[i];
@@ -214,14 +251,20 @@ s32 func_8009C564( btlCtx_t *ctx, s32 arg1 )
     return id;
 }
 
+/* ===== Cecilia's Auto Battle: the plans (autoBattleNames) ===== */
+
 /*
 ================
-func_8009C654
+Btl_CeciliaAllOut
 
-Handler 1 of func_8009D6CC
+Plan 0, "All Out" ("Fight with maximum power."): the Guardian of her rune at Force level 3 (the
+id from RUNE_COUNT on) or 2, unless a unit nullifies or absorbs its element; else an attack spell
+(Btl_CeciliaPickSpell: against one monster the kinds 4, 1, 2, else 2 with two groups or more,
+then 1) aimed by its target bits; else a plain attack on a weak unit or the one Btl_PickUnitByHp
+picks. Returns 1 or 2 (an attack), 3 (a spell) or 4 (a Guardian) (invented name, R7)
 ================
 */
-s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -235,13 +278,13 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s32 mask;
     s32 ret;
 
-    key = gameState.unk_414[arg2].unk_0;
+    key = gameState.unk_414[member].unk_0;
     idx = Btl_GetRuneIndex( unit );
     if ( idx >= 0 && !func_80072460( ctx, guardianDefs[idx].element, 4 ) ) {
         n = func_80098F48( unit, key, 3 );
         if ( n != 0 ) {
             uses = n;
-            item = idx + 0x15;
+            item = idx + RUNE_COUNT;
         } else {
             n = func_80098F48( unit, key, 2 );
             if ( n != 0 ) {
@@ -253,19 +296,19 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
     if ( item < 0 ) {
         if ( Btl_CountMonsters() == 1 ) {
-            spell = func_8009C564( ctx, 4 );
+            spell = Btl_CeciliaPickSpell( ctx, 4 );
             if ( spell < 0 ) {
-                spell = func_8009C564( ctx, 1 );
+                spell = Btl_CeciliaPickSpell( ctx, 1 );
                 if ( spell < 0 ) {
-                    spell = func_8009C564( ctx, 2 );
+                    spell = Btl_CeciliaPickSpell( ctx, 2 );
                 }
             }
         } else {
             if ( ctx->groups.count >= 2 ) {
-                spell = func_8009C564( ctx, 2 );
+                spell = Btl_CeciliaPickSpell( ctx, 2 );
             }
             if ( spell < 0 ) {
-                spell = func_8009C564( ctx, 1 );
+                spell = Btl_CeciliaPickSpell( ctx, 1 );
             }
         }
     }
@@ -306,10 +349,10 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     }
 
     if ( spell >= 0 ) {
-        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, spell, func_80098D48( spell ) );
+        Btl_SetSkillCmd( ctx, member, which, group, slot, spell, func_80098D48( spell ) );
         ret = 3;
     } else if ( item >= 0 ) {
-        Btl_SetGuardianCmd( ctx, arg2, arg3, item );
+        Btl_SetGuardianCmd( ctx, member, which, item );
         ret = 4;
     } else {
         if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
@@ -318,10 +361,10 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, member, which, group, slot );
     }
     if ( uses > 0 ) {
-        Btl_SetForce( ctx, arg2, uses - 1 );
+        Btl_SetForce( ctx, member, uses - 1 );
     }
     return ret;
 }
@@ -345,16 +388,19 @@ s32 func_8009C654( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 // Lane 102: EU (cdk) reads the unk_6_2 bits with no `& 0x1F` and tests 2 and 1 on one shifted
 // value: two direct field tests (now in place; US unchanged, EU exact there, the extra spell
 // reference is cse'd, so its priority does not move). EU's remaining differences are all in the
-// search loops (+0x100..+0x198; before, they ran to the end): cdk hoists &spellDefs out of the outer loop here, EU only to the inner loop's
-// preheader (so EU's outer loop differs; a separate count local is worse in US and EU)
+// search loops (+0x100..+0x198; before, they ran to the end): cdk hoists &spellDefs out of the
+// outer loop here, EU only to the inner loop's preheader (so EU's outer loop differs; a separate
+// count local is worse in US and EU)
 /*
 ================
-func_8009CA04
+Btl_CeciliaBalanced
 
-Handler 2 of func_8009D6CC
+Plan 1, "Balanced" ("Balanced offense and defense."): as Btl_CeciliaAllOut, with the first spell
+of the kinds ceciliaBalancedKinds (4, 1, 2) that a weak unit's group does not shrug off (invented
+name, R7)
 ================
 */
-s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -368,13 +414,13 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     s32 mask;
     s32 ret;
 
-    key = gameState.unk_414[arg2].unk_0;
+    key = gameState.unk_414[member].unk_0;
     idx = Btl_GetRuneIndex( unit );
     if ( idx >= 0 && !func_80072460( ctx, guardianDefs[idx].element, 4 ) ) {
         i = func_80098F48( unit, key, 3 );
         if ( i != 0 ) {
             uses = i;
-            item = idx + 0x15;
+            item = idx + RUNE_COUNT;
         } else {
             i = func_80098F48( unit, key, 2 );
             if ( i != 0 ) {
@@ -386,7 +432,7 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
     if ( item < 0 ) {
         for ( j = 0; j < 3; j++ ) {
-            idx = func_80098BBC( D_800CA684[j] );
+            idx = func_80098BBC( ceciliaBalancedKinds[j] );
             for ( i = 0; i < idx; i++ ) {
                 spell = D_8010E6C0[i];
                 if ( Btl_PickWeakUnit( ctx, &group, &slot, spellDefs[spell].mask )
@@ -432,10 +478,10 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     }
 
     if ( spell >= 0 ) {
-        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, spell, func_80098D48( spell ) );
+        Btl_SetSkillCmd( ctx, member, which, group, slot, spell, func_80098D48( spell ) );
         ret = 3;
     } else if ( item >= 0 ) {
-        Btl_SetGuardianCmd( ctx, arg2, arg3, item );
+        Btl_SetGuardianCmd( ctx, member, which, item );
         ret = 4;
     } else {
         if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
@@ -444,55 +490,62 @@ s32 func_8009CA04( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
             Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, member, which, group, slot );
     }
     if ( uses > 0 ) {
-        Btl_SetForce( ctx, arg2, uses - 1 );
+        Btl_SetForce( ctx, member, uses - 1 );
     }
     return ret;
 }
 #else
-INCLUDE_ASM("asm/main/nonmatchings/8B14C", func_8009CA04);
+INCLUDE_ASM("asm/main/nonmatchings/8B14C", Btl_CeciliaBalanced);
 #endif
 
 /*
 ================
-func_8009CDD0
+Btl_CeciliaDefense
 
-Handler 3 of func_8009D6CC
+Plan 2, "Defense": "Balanced" when no monster is five levels or more above Cecilia, else "All
+Out". The help lines give this as "Survival" ("Combines All Out and Balanced."); Rudy's plan 2
+(858BC's func_8009A490) does the same (invented name, R7)
 ================
 */
-s32 func_8009CDD0( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s16 group;
     s16 slot;
 
     if ( !Btl_PickUnitByLevel( ctx, &group, &slot, unit->chr->level + 5 ) ) {
-        func_8009CA04( ctx, unit, arg2, arg3, 1 );
+        Btl_CeciliaBalanced( ctx, unit, member, which, 1 );
         return 1;
     }
-    func_8009C654( ctx, unit, arg2, arg3, 1 );
+    Btl_CeciliaAllOut( ctx, unit, member, which, 1 );
     return 1;
 }
 
 /*
 ================
-func_8009CE78
+Btl_CeciliaSurvival
 
-Handler 4 of func_8009D6CC: tries six options in random order
+Plan 3, "Survival": with more than half her MP, six support spells in a random order:
+"Hi-Shield" (or "Shield" per member) when the strongest hit reaches a third of the HP, "Dark
+Blow" and "Light Blow" on Rudy and Jack when monsters are weak to evil or holy, "Sleep" on a
+unit of a group of two or more, "Confusion" on a lone one, "Hyper" when a monster has as much HP
+as the whole party. Else "Balanced" against a monster five levels above her, or a plain attack.
+The help lines give this as "Defense" ("Focus on defense and recovery.") (invented name, R7)
 ================
 */
-s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
-    u8 tried[6];
-    s16 group;
-    s16 slot;
-    s32 i;
-    s32 j;
-    s32 r;
-    s32 found;
-    s16 known;
-    s16 total;
+    u8        tried[6];
+    s16       group;
+    s16       slot;
+    s32       i;
+    s32       j;
+    s32       r;
+    s32       found;
+    s16       known;
+    s16       total;
     btlUnit_t *target;
 
     for ( i = 5; i >= 0; i-- ) {
@@ -512,84 +565,103 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                 if ( Btl_CalcStrongestHit( ctx, unit ) < unit->def->maxHp / 3 ) {
                     break;
                 }
-                known = func_80098D48( 0x20 );
+                known = func_80098D48( SPELL_HI_SHIELD );
                 if ( known >= 0 ) {
                     found = 0;
                     target = Btl_GetCharUnit( 0 );
                     if ( target != NULL ) {
-                        found = Btl_GetStateValue( target, 0xC ) > 0;
+                        found = Btl_GetStateValue( target, UST_SHIELD ) > 0;
                     }
                     target = Btl_GetCharUnit( 1 );
-                    if ( target != NULL && Btl_GetStateValue( target, 0xC ) > 0 ) {
+                    if ( target != NULL && Btl_GetStateValue( target, UST_SHIELD ) > 0 ) {
                         found |= 1;
                     }
                     target = Btl_GetCharUnit( 2 );
-                    if ( target != NULL && Btl_GetStateValue( target, 0xC ) > 0 ) {
+                    if ( target != NULL && Btl_GetStateValue( target, UST_SHIELD ) > 0 ) {
                         found |= 1;
                     }
-                    if ( !found && func_8009BD6C( ctx, unit, arg2, arg3, 4, -1, 0x20 ) ) {
+                    if ( !found
+                         && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, -1,
+                                             SPELL_HI_SHIELD ) ) {
                         return 1;
                     }
                 }
                 target = Btl_GetCharUnit( 0 );
-                if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, 0xC ) <= 0
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 0 ) ) {
+                if ( target != NULL && target->hp != 0
+                     && Btl_GetStateValue( target, UST_SHIELD ) <= 0
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 0,
+                                         SPELL_SHIELD ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 2 );
-                if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, 0xC ) <= 0
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 2, 0 ) ) {
+                if ( target != NULL && target->hp != 0
+                     && Btl_GetStateValue( target, UST_SHIELD ) <= 0
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 2,
+                                         SPELL_SHIELD ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 1 );
-                if ( target != NULL && target->hp != 0 && Btl_GetStateValue( target, 0xC ) <= 0
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 0 ) ) {
+                if ( target != NULL && target->hp != 0
+                     && Btl_GetStateValue( target, UST_SHIELD ) <= 0
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 1,
+                                         SPELL_SHIELD ) ) {
                     return 1;
                 }
                 break;
 
             case 1:
-                if ( !func_80072438( ctx, 2 ) ) {
+                if ( !func_80072438( ctx, ELEM_EVIL ) ) {
                     break;
                 }
                 target = Btl_GetCharUnit( 0 );
-                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 9 ) ) {
+                if ( target != NULL && target->hp != 0
+                     && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 0,
+                                         SPELL_DARK_BLOW ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 1 );
-                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 9 ) ) {
+                if ( target != NULL && target->hp != 0
+                     && !Btl_TestBit( target->stateBits, UST_DARK_BLOW )
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 1,
+                                         SPELL_DARK_BLOW ) ) {
                     return 1;
                 }
                 break;
 
             case 2:
-                if ( !func_80072438( ctx, 4 ) ) {
+                if ( !func_80072438( ctx, ELEM_HOLY ) ) {
                     break;
                 }
                 target = Btl_GetCharUnit( 0 );
-                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 0, 0xA ) ) {
+                if ( target != NULL && target->hp != 0
+                     && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 0,
+                                         SPELL_LIGHT_BLOW ) ) {
                     return 1;
                 }
                 target = Btl_GetCharUnit( 1 );
-                if ( target != NULL && target->hp != 0 && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
-                     && func_8009BD6C( ctx, unit, arg2, arg3, 4, 1, 0xA ) ) {
+                if ( target != NULL && target->hp != 0
+                     && !Btl_TestBit( target->stateBits, UST_LIGHT_BLOW )
+                     && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, 1,
+                                         SPELL_LIGHT_BLOW ) ) {
                     return 1;
                 }
                 break;
 
             case 3:
-                if ( Btl_PickOpenUnit( ctx, &group, &slot, 8 ) && ctx->groups.group[group].count >= 2
-                     && func_8009BD6C( ctx, unit, arg2, arg3, group, slot, 0x13 ) ) {
+                if ( Btl_PickOpenUnit( ctx, &group, &slot, UST_SLEEP )
+                     && ctx->groups.group[group].count >= 2
+                     && Btl_CeciliaCast( ctx, unit, member, which, group, slot, SPELL_SLEEP ) ) {
                     return 1;
                 }
                 break;
 
             case 4:
-                if ( Btl_PickOpenUnit( ctx, &group, &slot, 4 ) && ctx->groups.group[group].count == 1
-                     && func_8009BD6C( ctx, unit, arg2, arg3, group, slot, 0x1B ) ) {
+                if ( Btl_PickOpenUnit( ctx, &group, &slot, UST_CONFUSION )
+                     && ctx->groups.group[group].count == 1
+                     && Btl_CeciliaCast( ctx, unit, member, which, group, slot,
+                                         SPELL_CONFUSION ) ) {
                     return 1;
                 }
                 break;
@@ -613,7 +685,8 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
                          && target->stateValues[UST_HYPER] >= 100 ) {
                         continue;
                     }
-                    if ( func_8009BD6C( ctx, unit, arg2, arg3, 4, j, 0x22 ) ) {
+                    if ( Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, j,
+                                          SPELL_HYPER ) ) {
                         return 1;
                     }
                 }
@@ -623,24 +696,25 @@ s32 func_8009CE78( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     }
 
     if ( Btl_PickUnitByHp( ctx, &group, &slot, 0 )->def->level >= unit->chr->level + 5 ) {
-        func_8009CA04( ctx, unit, arg2, arg3, 1 );
+        Btl_CeciliaBalanced( ctx, unit, member, which, 1 );
     } else {
         if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
             Btl_PickUnitByHp( ctx, &group, &slot, 0 );
         }
-        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, member, which, group, slot );
     }
     return 1;
 }
 
 /*
 ================
-func_8009D60C
+Btl_CeciliaReserve
 
-Handler 5 of func_8009D6CC
+Plan 4, "Reserve" ("Don't use magic or force."): a plain attack on a weak unit or the one
+Btl_PickUnitByHp picks (invented name, R7)
 ================
 */
-s32 func_8009D60C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_CeciliaReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -648,62 +722,73 @@ s32 func_8009D60C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
         Btl_PickUnitByHp( ctx, &group, &slot, 0 );
     }
-    Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+    Btl_SetAttackCmd( ctx, member, which, group, slot );
     return 1;
 }
 
 /*
 ================
-func_8009D6A0
+Btl_CeciliaAutoTurn
+
+Cecilia's early pick at the start of her turn (858BC's func_800995E0): Btl_CeciliaAutoDefend
+(invented name, R7)
 ================
 */
-void func_8009D6A0( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_CeciliaAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    func_8009BF70( ctx, unit, 2, 0, 1 );
+    Btl_CeciliaAutoDefend( ctx, unit, 2, 0, 1 );
 }
 
 /*
 ================
-func_8009D6CC
+Btl_CeciliaAutoCmd
+
+Cecilia's command on Auto Battle (858BC's func_800996D8, by party slot): none while she defends;
+else Btl_CeciliaAutoRecover, then the handler of her plan (autoBattle - 1: Btl_CeciliaAllOut ..
+Btl_CeciliaReserve) (invented name, R7)
 ================
 */
-void func_8009D6CC( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_CeciliaAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    s32 kind;
-    s32 var2;
-    s32 var3;
+    s32 plan;
+    s32 member;
+    s32 which;
 
-    if ( unit->cmd->kind == 2 ) {
+    if ( unit->cmd->kind == CMD_DEFEND ) {
         return;
     }
-    var2 = 2;
-    var3 = 0;
-    kind = unit->chr->autoBattle - 1;
-    if ( func_8009C0A0( ctx, unit, var2, var3, 1 ) ) {
+    member = 2;
+    which = 0;
+    plan = unit->chr->autoBattle - 1;
+    if ( Btl_CeciliaAutoRecover( ctx, unit, member, which, 1 ) ) {
         return;
     }
-    switch ( kind ) {
+    switch ( plan ) {
     case 0:
-        func_8009C654( ctx, unit, var2, var3, 1 );
+        Btl_CeciliaAllOut( ctx, unit, member, which, 1 );
         break;
     case 1:
-        func_8009CA04( ctx, unit, var2, var3, 1 );
+        Btl_CeciliaBalanced( ctx, unit, member, which, 1 );
         break;
     case 2:
-        func_8009CDD0( ctx, unit, var2, var3, 1 );
+        Btl_CeciliaDefense( ctx, unit, member, which, 1 );
         break;
     case 3:
-        func_8009CE78( ctx, unit, var2, var3, 1 );
+        Btl_CeciliaSurvival( ctx, unit, member, which, 1 );
         break;
     case 4:
-        func_8009D60C( ctx, unit, var2, var3, 1 );
+        Btl_CeciliaReserve( ctx, unit, member, which, 1 );
         break;
     }
 }
+
+/* ===== The ARM accessors (armDefs) ===== */
 
 /*
 ================
 Btl_GetArmDef
+
+The armDefs record of ARM id
 ================
 */
 armDef_t *Btl_GetArmDef( s32 id )
@@ -713,10 +798,14 @@ armDef_t *Btl_GetArmDef( s32 id )
 
 /*
 ================
-func_8009D840
+Game_IsArmUsable
+
+Flag 0x1 (D_800D2C50 bit 30 set) or 0x2 of ARM id's armDefs record (invented name, R7: the ARM
+counterpart of 8CCB8's Game_IsFastDrawUsable and 33EE8's Game_IsSpellUsable; 6C9EC picks one of
+the three by party slot)
 ================
 */
-s32 func_8009D840( s32 id )
+s32 Game_IsArmUsable( s32 id )
 {
     u16 flags = Btl_GetArmDef( id )->unk_4_0;
 
@@ -725,10 +814,13 @@ s32 func_8009D840( s32 id )
 
 /*
 ================
-func_8009D888
+Game_GetArmTarget
+
+The 5-bit target field of ARM id's armDefs record (invented name, R7: the ARM counterpart of
+Game_GetFastDrawTarget and Game_GetSpellTarget; 8CCB8 tests its bit 3)
 ================
 */
-s32 func_8009D888( s32 id )
+s32 Game_GetArmTarget( s32 id )
 {
     return Btl_GetArmDef( id )->unk_4_2;
 }
@@ -736,6 +828,9 @@ s32 func_8009D888( s32 id )
 /*
 ================
 func_8009D8B4
+
+The unk_8 of ARM id's armDefs record (as 8CCB8's func_8009E090 for the Fast Draws; 74684's
+Btl_MonsterReact reads it for nothing)
 ================
 */
 u8 func_8009D8B4( s32 id )

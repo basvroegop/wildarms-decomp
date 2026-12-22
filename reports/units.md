@@ -231,6 +231,50 @@ group better. The menu group's data is the unit's last in every section (`.rodat
 `fastDrawCmds`, `spellCmds`) call this unit's hits, so the ARM and Fast Draw files may also have been
 one with 7762C's: open.
 
+**`712B4` and `74684`: the unit handlers (lane 117, 2026-12-22; no boundary moved).** A battle unit's
+step function runs entry `btlUnit_t.handler` (`UNITH_*`) of a handler table: `partyHandlers` for the
+party (712B4's `Btl_Party*`), `monsterHandlers` for the monsters (74684's `Btl_Monster*`), the same
+step at the same index in both. Banners in `712B4.c` and `74684.c`:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 712B4 | helpers | 80081ED4-800820D4 | `Btl_AbsorbsSpell` (UST_SUCTION, ABIL_ABSORB_MAGIC), `Btl_PosAround`, `Btl_SetDown` | - |
+| 712B4 | a command | 800820D4-80082ED0 | `UNITH_IDLE` .. `UNITH_RETURN`: idle, start (retarget), aim with the Force's start sequence, the plain attack, the way back | .data 800C9558 (`forceStartKinds`); .sbss 800D2A9C-800D2AAC (`attackSound`, `forceStartKind`, `attackFrames`, `guardianFrame`) |
+| 712B4 | a hit taken | 80082ED0-80083B1C | `UNITH_TAKE_HIT` .. `UNITH_DOWN`: parry, critical hit and damage, the reaction (Dummy Doll), the number, "Counterattack!", a parried hit (Protector), HP 0 (Life Guard, ABIL_SACRIFICE) | - |
+| 712B4 | skills and items | 80083B1C-80084A88 | `Btl_SetRandomAttack`, `UNITH_SKILL` (`Btl_PartyStartSkill`: ARMs, Fast Draws, spells, MP, "Silenced!"), `UNITH_RUN_SKILL` (`Btl_RunSkillCmd`), `UNITH_USE_ITEM`, `UNITH_RUN_ITEM` | - |
+| 712B4 | the Guardians | 80084A88-80085138 | `UNITH_SUMMON` (the Guardian's model and the camera), `UNITH_GUARDIAN` | .data 800C9564 (`guardianModel`), 800C9570; .sdata 800D2878 (`savedBattleView`) |
+| 712B4 | Protector, the way back | 80085138-800852A4 | `UNITH_PROTECT` (Rudy takes the hit), `UNITH_GO_HOME`; `func_80085288` (empty, in no table) | - |
+| 74684 | the party's dispatcher | 800852A4-80085314 | `Btl_RunPartyHandler` | .data 800C957C (`partyHandlers`, 22 entries) |
+| 74684 | a command | 80085314-80085C4C | idle, aim, the plain attack (by `func_800819B4`'s kind), the way back | - |
+| 74684 | a hit taken | 80085C4C-80086620 | take hit (UST_PRISON), the reaction (`Btl_MonsterReact`, asm: 2 words), the number, the counter, a parried hit | rodata 8001EC08 (jump tables); .sbss 800D2AB0 (written only) |
+| 74684 | beaten | 80086620-800871B4 | `Btl_StepBeatenRays`, `Btl_MonsterBeaten` (finishing effects by party slot, a boss's rays, exp, gella and drops) | .sdata 800D287C; .sbss 800D2AB8 (counted, never read); .bss 800DCAC8 (`beatenRays`) |
+| 74684 | skills, running away, restless | 800871B4-80087778 | `UNITH_SKILL`, `UNITH_RUN_SKILL`, `UNITH_RUN_AWAY` (CMD_RUN_AWAY), `UNITH_RESTLESS` (CMD_RESTLESS); `func_8008775C` (in no table) | - |
+| 74684 | the monsters' dispatcher | 80087778-800877E8 | `Btl_RunMonsterHandler` | .data 800C95D4 (`monsterHandlers`, 16 entries) |
+
+The layout is symmetric: [party handlers .. `func_80085288`] [`Btl_RunPartyHandler`] [monster handlers
+.. `func_8008775C`] [`Btl_RunMonsterHandler`], and the two tables follow 712B4's own data in `.data`
+(800C9558-800C957C, then 800C957C, 800C95D4). That reads as two files that each end with their
+dispatcher, and puts each table in the file whose handlers it lists: the `712B4 | 74684` boundary
+would then lie at 0x80085314 rather than 0x800852A4, inside the feasible range of section 3
+(80085138..8008560C), with `partyHandlers` the last `.data` of 712B4. Not moved: no byte evidence
+tells the two placements apart. Suggested files: `btl_party.c` (712B4 with `Btl_RunPartyHandler` and
+`partyHandlers`) and `btl_monster.c` (the rest of 74684).
+
+**`8B14C`: Cecilia's Auto Battle (lane 117).** Banners in `8B14C.c`:
+
+| group | text | what | data |
+|---|---|---|---|
+| helpers | 8009BD6C-8009C654 | `Btl_CeciliaCast` (a spell for a member, if she can pay), `Btl_AutoDefendMember` (no caller), `Btl_CeciliaAutoDefend`, `Btl_CeciliaAutoRecover` (Revive, Restore, Heal; Revive Fruit, Medicine), `Btl_CeciliaPickSpell` | .data 800CA658 (`ceciliaDefendPcts`), 800CA664 (`ceciliaHealPcts`); .sdata 800D28D0 (`ceciliaHealOrder`) |
+| the plans | 8009C654-8009D824 | one per `autoBattleNames` entry: `Btl_CeciliaAllOut`, `Btl_CeciliaBalanced` (asm, register wall), `Btl_CeciliaDefense`, `Btl_CeciliaSurvival`, `Btl_CeciliaReserve`; `Btl_CeciliaAutoTurn`, `Btl_CeciliaAutoCmd` (by `unit->chr->autoBattle`) | .data 800CA684 (`ceciliaBalancedKinds`); rodata 8001EF94 (jump table) |
+| the ARM accessors | 8009D824-8009D8D8 | `Btl_GetArmDef`, `Game_IsArmUsable`, `Game_GetArmTarget`, `func_8009D8B4` (armDef `unk_8`) | - |
+
+Rudy's and Jack's plans are 858BC's and 8ACEC's (858BC's dispatchers pick them by party slot); the
+help lines of "Defense" and "Survival" read swapped against what the two plans do (doc comments in
+`8B14C.c`). The ARM accessors are the counterparts of 8CCB8's Fast Draw accessors and sit right before
+8CCB8's ARM group: section 3 gives 8CCB8's start as feasible from 0x8009D824, so they more likely open
+8CCB8's ARM file (`btl_arm.c`) than close this one. Suggested file: `btl_auto_cecilia.c`
+(8009BD6C-8009D824). Not moved: no byte evidence.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`

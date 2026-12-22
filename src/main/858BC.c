@@ -635,9 +635,9 @@ s32 Btl_CanPaySpell( btlUnit_t *unit, s32 id )
 ================
 func_80097844
 
-The default command pick: with the chance D_800DD450[0] in 100 a command 0xFC (with the
-chance D_800DD450[1]) or 0xFB; else entry D_800D2D34 when it is set; else a slot of unk_6C by a
-roll weighted with D_800DD430, the unit paying for a spell; an empty slot or slot 7 ends it
+The default command pick: with the chance D_800DD450[0] in 100 a command CMD_RUN_AWAY (with the
+chance D_800DD450[1]) or CMD_RESTLESS; else entry D_800D2D34 when it is set; else a slot of unk_6C
+by a roll weighted with D_800DD430, the unit paying for a spell; an empty slot or slot 7 ends it
 with a command 0xFF
 ================
 */
@@ -650,9 +650,9 @@ void func_80097844( btlCtx_t *ctx, btlUnit_t *unit )
 
     if ( Btl_Chance( 100, D_800DD450[0] ) ) {
         if ( Btl_Chance( 100, D_800DD450[1] ) ) {
-            unit->cmd->kind = 0xFC;
+            unit->cmd->kind = CMD_RUN_AWAY;
         } else {
-            unit->cmd->kind = 0xFB;
+            unit->cmd->kind = CMD_RESTLESS;
         }
         unit->cmd->action = 0;
         unit->cmd->unk_2 = 0xFF;
@@ -1674,7 +1674,7 @@ void func_800995D8(void) {
 func_800995E0
 
 Starts the unit's turn (Btl_ClearCmds) and, without state bits 3, 8, 4 or 22, picks its
-command by its unk_0: func_8009A6B4, func_8009BA8C (8ACEC) or func_8009D6A0 (8B14C). R36: an
+command by its unk_0: func_8009A6B4, func_8009BA8C (8ACEC) or Btl_CeciliaAutoTurn (8B14C). R36: an
 implicit-int definition that falls off its end, as retail does: it keeps $v0 live at the exits
 (the early-out branch leaves its delay slot empty), so it is written s32 with no return value
 ================
@@ -1694,7 +1694,7 @@ s32 func_800995E0( btlCtx_t *ctx, btlUnit_t *unit )
         func_8009BA8C( ctx, unit );
         break;
     case 2:
-        func_8009D6A0( ctx, unit );
+        Btl_CeciliaAutoTurn( ctx, unit );
         break;
     }
 }
@@ -1705,7 +1705,7 @@ func_800996D8
 
 Picks the command of a unit without its own picker (Btl_AutoCmd, 5BA18): none with state bit
 3 or 8; with bit 4, or bit 22 and no command yet, an attack on the unit Btl_PickUnitByHp picks;
-else by the unit's unk_0: func_8009A784, func_8009BBFC (8ACEC) or func_8009D6CC (8B14C).
+else by the unit's unk_0: func_8009A784, func_8009BBFC (8ACEC) or Btl_CeciliaAutoCmd (8B14C).
 R36: an implicit-int definition that falls off its end, as retail does: Btl_AutoCmd returns
 what is left in $v0
 ================
@@ -1738,7 +1738,7 @@ s32 func_800996D8( btlCtx_t *ctx, btlUnit_t *unit )
         func_8009BBFC( ctx, unit );
         break;
     case 2:
-        func_8009D6CC( ctx, unit );
+        Btl_CeciliaAutoCmd( ctx, unit );
         break;
     }
 }
@@ -2202,7 +2202,7 @@ void func_8009A6B4( btlCtx_t *ctx, btlUnit_t *unit )
     unit->cmds[0].kind = 0;
     unit->forceCost = 0;
     unit->force = 0;
-    if ( n == kind && !Btl_TestBit( unit->stateBits, 43 ) ) {
+    if ( n == kind && !Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
         n = func_80098F48( unit, gameState.unk_414[0].unk_0, 3 );
         if ( n != 0 ) {
             Btl_SetForce( ctx, 0, n - 1 );
@@ -2261,7 +2261,7 @@ func_8009A8E8
 
 When the party's unit 1 is down to D_800CA628[kind] percent of its unk_10, the list has none
 of entries 0..2 and unit 2 can pay for spell 5: has the unit at arg2, arg3 cast it (as
-func_8009BE4C, 8B14C)
+Btl_AutoDefendMember, 8B14C)
 ================
 */
 s32 func_8009A8E8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
