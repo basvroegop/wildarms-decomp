@@ -170,7 +170,9 @@ segments:
       - [0x6A518, c, btl_shot]
       - [0x6C9EC, c, btl_unit]
       - [0x712B4, c, btl_party]
-      - [0x74684, c, btl_monster]
+      # btl_monster starts at Btl_MonsterIdle since lane 137: the party's dispatcher before it, with its table
+      # partyHandlers, went to btl_party (section 11: a reading choice)
+      - [0x746F4, c, btl_monster]
       # btl_spellcmd starts at func_800877E8 (0x800877E8): the effect system its D_800C9614 dispatches
       - [0x76BC8, c, btl_spellcmd]
       - [0x7D52C, c, btl_enemycmd]
@@ -463,7 +465,7 @@ segments:
       - [0xB874C, data, btl_shot]
       - [0xB8800, data, btl_unit]
       - [0xB8938, data, btl_party]
-      - [0xB895C, data, btl_monster]
+      - [0xB89B4, data, btl_monster]
       - [0xB89F4, data, btl_spellcmd]
       - [0xB8E44, data, btl_enemycmd]
       - [0xB93AC, data, btl_menu]

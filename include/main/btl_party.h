@@ -1,4 +1,5 @@
-// btl_party.h -- what btl_party.c defines: the party's unit handlers (partyHandlers, UNITH_*)
+// btl_party.h -- what btl_party.c defines: the party's unit handlers (partyHandlers,
+// UNITH_*) and their dispatcher
 
 #ifndef MAIN_BTL_PARTY_H
 #define MAIN_BTL_PARTY_H
@@ -23,9 +24,9 @@ extern btlModelTex_t guardianModel; // .data (still asm): the Guardian's model, 
                                     // (Btl_PartySummon); files[0], [1] two kind-6 files
 extern s32  partyFileSteps[3];      // .data (still asm)
 
-// read only by this unit's C so far (owners open)
-extern actionFiles_t *actionFiles;  // .sbss common: the files of the action under way
-                                    // (Btl_LoadActionFiles, btl_turn; invented name, R7)
+// this unit's .data (still asm): the party's unit handlers (invented name, R7), by
+// btlUnit_t.handler (UNITH_*), run by Btl_RunPartyHandler
+extern s32 (*partyHandlers[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 
 // this unit's data (invented names, R7)
 extern u8   forceStartKinds[3][4];  // .data (still asm): the start sequence of each Force, by
@@ -72,5 +73,6 @@ s32  Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  Btl_PartyProtect( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  Btl_PartyGoHome( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  func_80085288( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_RunPartyHandler( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
 
 #endif /* MAIN_BTL_PARTY_H */

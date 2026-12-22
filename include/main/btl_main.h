@@ -166,6 +166,10 @@ extern s32      D_800D2D54;
 extern s32      D_800D2D5C;
 extern s32      btlFrameMode;       // BTLMODE_* (Btl_Frame)
 extern s32      D_800D2D7C;
+extern s32      btlHoldFrames;      // .sbss common: the frames left of BTLMODE_HOLD (btl_monster's
+                                    // Btl_MonsterReact: 12)
+extern actionFiles_t *actionFiles;  // .sbss common: the files of the action under way
+                                    // (Btl_LoadActionFiles, btl_turn; btl_party; invented name, R7)
 extern s32      effectHostOverlay;  // the effect overlay Btl_LoadFile reads by name
                                     // (effectFileNames; Btl_LoadActionFiles; invented, R7)
 extern s16      meterHolds[2];      // .sbss common: frames meterPeaks[i] is held

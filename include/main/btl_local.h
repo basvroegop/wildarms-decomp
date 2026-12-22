@@ -505,7 +505,7 @@ struct btlUnit_t {
                                                everywhere */
     s32                     (*stepFn)( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
                                             /* the step handler: Btl_InitParty (btl_main) sets
-                                               btl_monster's Btl_RunPartyHandler, the monsters'
+                                               btl_party's Btl_RunPartyHandler, the monsters'
                                                Btl_RunMonsterHandler */
     btlMove_t               move;           /* where the unit is (Btl_RunState puts its view
                                                there each frame) */
@@ -515,7 +515,7 @@ struct btlUnit_t {
     s32                     stolenGella;    /* added to ctx->extraGella (btl_monster) */
 };
 
-// A unit's handlers (btlUnit_t.handler; invented names, R7): the entries of btl_monster's
+// A unit's handlers (btlUnit_t.handler; invented names, R7): the entries of
 // partyHandlers (btl_party's Btl_Party*) and monsterHandlers (btl_monster's Btl_Monster*), the same
 // step at the same index in both. Btl_StartCmd starts a command at UNITH_START (attack, skill) or
 // UNITH_AIM (item, the monsters' commands); each handler runs its unit->step and hands on by
