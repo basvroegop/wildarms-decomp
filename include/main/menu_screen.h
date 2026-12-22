@@ -54,9 +54,17 @@ extern RECT             saveAskRect;
 extern POLY_G4          cardBackdrops[2];   // a colour square, per frame
 extern lineF5_t         cardFrames[2][2];   // outlines, per frame
 
-// .bss
+// The screen stack. screenDepth is a .sbss common only this unit reaches through $gp (defined
+// here); gfx_screen, sys_pad, fld_layer and fld_player read it and screenStack, a .bss common the
+// EU release keeps among this unit's (reports/units.md, section 11)
+extern s16              screenDepth;        // the menu screens open, indexes screenStack
+extern s32              screenStack[];      // the menu screen ids (MSCREEN_*) by depth, from 1
+                                            // (Menu_EnterScreen); 13: the geometry offset is not
+                                            // shaken
+
+// this unit's .bss (still asm)
 extern s32              screenArgs[5];      // the screen stack's second argument per level (the
-                                            // screen ids are screenStack, gfx_screen.h); a byte
+                                            // screen ids are screenStack); a byte
 
 // Main's view of the UT0.OVR menu functions the screen stack runs (the prototypes of
 // include/ut0/ut0.h, which declares them for the overlay's own units)
@@ -78,8 +86,8 @@ void Menu_CloseIconEditor( void );
 void Menu_CloseWindowEditor( void );
 
 // the panels of the menu screens (Menu_InitScreens) and the file and card of the load and save
-// screens, which UT0.OVR uses as well (.sbss/.bss commons, owners open; Menu_InitScreens reaches
-// saveSlot and saveCard through $gp, so this unit defines them)
+// screens, which UT0.OVR uses as well (.sbss/.bss commons; Menu_InitScreens reaches saveSlot
+// and saveCard through $gp, so this unit defines them)
 extern s16              saveSlot;           // the file of the screens (ut0's card_savescreen)
 extern s16              saveCard;           // and the card
 extern menuPanel_t       saveSlotsPanel;
