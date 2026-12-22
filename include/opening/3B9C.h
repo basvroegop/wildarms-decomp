@@ -1,5 +1,5 @@
-// 3B9C.h -- what opening's 3B9C.c defines (OPENING.EXE, the opening program; placeholder unit
-// name, R7)
+// 3B9C.h -- what opening's 3B9C.c defines (OPENING.EXE, the opening program): the movies and the
+// title (invented names, R7; the movie player's are the SDK sample's)
 
 #ifndef OPENING_3B9C_H
 #define OPENING_3B9C_H
@@ -15,18 +15,130 @@
 // the objects of the units linked into this program
 #include "main/10770.h"
 #include "main/11BCC.h"         // the system start-up and shut-down, linked after this file
+#include "main/11D28.h"         // frameEnv_t, frameEnvs: this program has its own
 #include "main/123A8.h"         // the file layer
 #include "main/1E30C.h"         // the VRAM queue and the animated colours
 #include "main/51BE4.h"         // the sound driver
 #include "main/53710.h"         // the printer
 #include "main/53D38.h"         // the LZSS expander
 
-// The CLUT at the start of each image block in the rodata: 256 colours of 16 bits, followed by
-// the LZSS-compressed image (Sys_LzLoadImage)
+/* ===== The stand-ins for main's functions ===== */
+
+s32  Fld_GetArea( void );
+void Fld_RequestReload( void );
+void Fld_ReloadMap( void );
+void Sys_InitPads( void );
+void Sys_StopPads( void );
+void *Sys_GetResource( s32 id );
+void Fld_RedrawLayers( s32 arg0 );
+
+/* ===== The screen and the volume ===== */
+
+#define TITLE_SCREEN_W          512
+#define TITLE_SCREEN_H          480
+
+// The CLUT at the start of each image block: 256 colours of 16 bits, followed by the
+// LZSS-compressed image (Sys_LzLoadImage)
 #define IMAGE_CLUT_SIZE         0x200
 
+extern u8               fontImage[];        // .rodata: the font: CLUT, then the image
+extern s16              fadeVol;            // the master volume, faded after a movie
+
+// .bss commons (still assembly)
+extern u_long           printPrims[2][0x3C0];   // the printer's primitives, per buffer
+extern u_long           frameOts[2][512];       // the ordering tables
+
+void Snd_SetFadeVol( s16 vol );
+void Gfx_InitDisplay( void );
+void Gfx_CopyEnvs( DISPENV *disp, DRAWENV *draw, s32 buf, DVECTOR *ofs );
+void Gfx_LoadFont( void );
+
+/* ===== The title ===== */
+
+// runFlags holds the step of main here, not main's RUNF_* flags: OPSTEP_*, or OPSTEP_MOVIE with the
+// step of the movie in the low bits (0 decodes its first frame, 1 plays, 2 fades the sound out, 3
+// goes to the title)
+#define OPSTEP_TITLE            0           // the title, until START or the end of its music
+#define OPSTEP_FADE             1           // the title fades out, before OPSTEP_LEAVE
+#define OPSTEP_LOAD             2           // 2..9: loads WILDARMS.EXE while the title fades out,
+                                            // and runs it
+#define OPSTEP_SEEK             3           // the seek to its header again, after a CD error
+#define OPSTEP_SEEK_BODY        6           // the seek to its body
+#define OPSTEP_LEAVE            101         // a movie, or the game's own demonstration
+#define OPSTEP_MOVIE            0x80
+
+// OP0.BIN, which main loads whole to OP0_BUFFER (op0Data in the draft of main points into it)
+#define OP0_BUFFER              0x80080000
+
+// The setting bytes that opening reads and sets, in bootSettings (main sets the pointers)
+extern u8               *attractSetting;    // attract: WILDARMS.EXE is to play its demonstration
+extern u8               *debugSetting;      // debug; bit 0x1: debug mode
+extern u8               *demoSetting;       // demo: DEMOF_*
+extern u8               *endingSetting;     // ending: play the ending movie first
+
+// The images of OP0 (CLUT, then the image), and its sounds
+extern u8               *titleImage;        // "WILD ARMS" in stone, the whole screen
+extern u8               *promptImage;       // "PUSH START BUTTON"
+extern u8               *demoImage;         // the badge "DEMO", shown with DEMOF_DEMO
+extern u8               *glowImage;         // a red band, drawn behind the title; the US title has
+                                            // no transparent colour, so it is never seen
+extern u8               *glowClutAnim;      // its animated colours (Gfx_StartClutAnim)
+extern u8               *vabHead;           // the VAB: its head and its body
+extern u8               *vabBody;
+
+extern s32              titleBright;        // the title's brightness (0-128)
+extern s32              D_801769BC;         // counts down from 255 by 4 on the title, and nothing
+                                            // else reads it
+extern s32              D_80176A24;         // set to 1 with the title, never read
+// "PUSH START BUTTON" appears in 4 rows of 32 tiles, two more tiles per frame at random places
+extern s32              promptTiles[4][32]; // each tile's brightness: 0 not lit yet, 8 to 128
+extern s32              promptTilesLit;     // the tiles lit; at 128 the prompt is whole and blinks
+extern s32              promptGlow;         // the whole prompt, over the tiles: brightness (0-96)
+extern u16              tonedClut[256];     // .bss: the CLUT Title_ToneClut toned
+
+// the pad
+extern u32              padHeld;            // the pad
+extern u32              padHeldLast;        // the frame before
+extern u32              padPressed;         // the pad buttons pressed this frame
+
+// The button sequences: the one there is toggles the debug mode
+extern s32              debugCodes[1][30];      // .data: 24 buttons of the pad, then -1
+extern s32              debugCodePos[1];        // .sdata: the next button of each
+extern s32              debugCodeResults[1];    // .sdata: Title_StepDebugCodes' result for each:
+                                                // 0x1 toggles the debug mode, 0x2 the demo
+extern char             op0FileName[];          // .sdata: "OP0", the PCsim host's file
+
+u16  *Title_ToneClut( u16 *clut, s32 n, s32 step );
+void Title_ToneImages( s32 step );
+void Title_Open( s32 bright, s32 arg1 );
+void Title_ResetView( SVECTOR *rot, VECTOR *trans, VECTOR *scale, DVECTOR *ofs );
+s32  Title_StepDebugCodes( u32 pressed );
+void Title_OpenVab( void );
+void Title_CloseVab( void );
+s32  Title_FadeOut( void );
+
+/* ===== The movies ===== */
+
+// The movies, by their file in \STR\: indexes of streamLocs and movieEnds
+#define MOVIE_OPENING           0           // WAOP
+#define MOVIE_DEMO              1           // WAPROMO
+#define MOVIE_ENDING            2           // WAEND
+
+extern s32              movieEnds[3];       // .data: the last frame of each
+extern u32              movieEnd;           // the last frame of the one playing
+
+void Movie_Start( s32 id );
+void Movie_Open( CdlLOC *loc, u32 endframe, s32 id );
+void Movie_DecodeNext( void );
+void Movie_Close( void );
+s32  Movie_StepFrame( void );
+void Movie_SetDispEnv( DISPENV *disp, DRAWENV *draw );
+
+/* ===== The movie player: the SDK sample's ===== */
+
 // The movie player is the PsyQ movie sample's (psyq/addons/cd/MOVIE/TUTO0.C), function for
-// function: its 24-bit mode, its buffers and its time-out
+// function: its 24-bit mode, its buffers and its time-out. The names of its functions and globals
+// are the sample's too
 #define WAIT_TIME               0x800000    // the sample's time-out, in loop passes
 #define PPW                     3 / 2       // pixels per 16-bit word: 24-bit colour
 #define DCT_MODE                3           // DecDCTin: 24-bit decoding
@@ -44,111 +156,31 @@ typedef struct {
     int     isdone;                 // the whole frame is decoded
 } decEnv_t;
 
-// The two display buffers (placeholder name, R7; boot's func_80019BC0 builds the same pair)
-typedef struct {
-    DRAWENV draw;
-    DISPENV disp;
-} unkDisplayBuffer_t;
-
 // libcd's flag that the stream library sets when it defers its CD interrupt; no SDK header
 // declares it. The movie sample declares it the same way, an int (TUTO0.C, strCallback)
 // RULE-EXCEPTION: R6, a PsyQ object that libcd.h does not declare
 extern int              StCdIntrFlag;
 
-// .rodata (still assembly)
-extern u8               D_80140004[];       // the font: CLUT, then the image (func_801435DC)
+extern s32              StrWidth;           // .sdata: the movie's width and height, in pixels
+extern s32              StrHeight;
+// .sbss (still assembly; 0x10 bytes, of which only this word has a user): the movie reached its
+// last frame. A static in the sample
+extern s32              Rewind_Switch;
 
-// .data (still assembly)
-extern char             *D_8015F4C4;        // ".BIN"
-extern s32              D_8015F4E8[3];      // the last frame of each movie (func_80143668)
-// the button sequence that toggles the debug mode: 24 buttons of the pad, then -1
-extern s32              D_8015F4F4[1][30];
+extern decEnv_t         dec;
+extern u_long           vlcbuf0[];
+extern u_long           vlcbuf1[];
+extern u_short          imgbuf0[];
+extern u_short          imgbuf1[];
+extern u_long           Ring_Buff[RING_SIZE * 512];
 
-// .sdata
-extern bootSettings_t    *bootSettings;        // the setting bytes at 0x80011018
-extern s32              D_801767F8[1];      // the next button of each D_8015F4F4 sequence
-extern s32              D_801767FC[1];      // what each sequence returns
-extern char             D_80176800[];       // "OP0", the file of the images and the sounds
-extern s32              D_80176804;         // the movie's width and height, in pixels
-extern s32              D_80176808;
-
-// .sbss (still assembly): the movie reached its last frame (the sample's Rewind_Switch, a static
-// there; 3B9C's .sbss is 0x10 bytes, of which only this word has a user)
-extern s32              D_80176858;
-
-// .sbss commons this unit reaches through $gp (placeholder names, R7)
-extern u8               *D_8017691C;        // the setting bytes 3, 5, 6 and 7
-extern u8               *D_80176920;        // bit 0x1: debug mode
-extern u8               *D_80176928;        // bit 0x1, bit 0x2: return to the menu
-extern u8               *D_80176930;
-extern u8               *D_80176934;        // the images in OP0 (CLUT, then the image)
-extern u8               *D_80176938;
-extern u8               *D_8017693C;
-extern u8               *D_80176940;
-extern u8               *D_80176944;        // the animated colours (Gfx_StartClutAnim)
-extern u32              D_80176960;         // the movie's last frame
-extern s32              D_801769B8;         // the title's brightness (0-128)
-extern s32              D_801769BC;
-extern s16              D_801769D4;         // the master volume
-extern u32              D_801769D8;         // the pad, the frame before
-extern u32              D_801769F4;         // the pad buttons pressed this frame
-extern s32              D_801769FC;
-extern s32              D_80176A08;
-extern u32              D_80176A20;         // the pad
-extern s32              D_80176A24;
-extern u8               *D_80176A30;        // the sounds in OP0: the VAB body, the VAB head
-extern u8               *D_80176A3C;
-
-// .bss (still assembly)
-extern u16              D_80176A40[256];    // the toned CLUT of func_801436AC
-extern u_long           D_80176C40[];       // the sample's vlcbuf0, vlcbuf1
-extern u_long           D_8019EC40[];
-extern u_short          D_801C6C40[];       // the sample's imgbuf0, imgbuf1
-extern u_short          D_801C9940[];
-
-// .bss commons (still assembly)
-extern unkDisplayBuffer_t D_801CF5E8[2];    // the display buffers
-extern u_long           D_801D0BC8[2][0x3C0]; // the printer's primitives, per display buffer
-extern u_long           D_801D2A50[2][512]; // the ordering tables
-extern s32              D_801DCAD0[4][32];
-extern decEnv_t         D_801DD6A0;         // the sample's dec
-extern u_long           D_801DDA38[RING_SIZE * 512]; // the sample's Ring_Buff
-
-//
-// 3B9C.c
-//
-s32  Fld_GetArea( void );
-void Fld_RequestReload( void );
-void Fld_ReloadMap( void );
-void Sys_InitPads( void );
-void Sys_StopPads( void );
-void *Sys_GetResource( s32 id );
-void Fld_RedrawLayers( s32 arg0 );
-void func_801433DC( s16 vol );
-void func_80143408( void );
-void func_801434E8( DISPENV *disp, DRAWENV *draw, s32 buf, DVECTOR *ofs );
-void func_801435DC( void );
-void func_80143668( s32 id );
-u16  *func_801436AC( u16 *clut, s32 n, s32 step );
-void func_80143820( s32 step );
-void func_80143904( s32 fade, s32 arg1 );
-void func_80143AE8( SVECTOR *rot, VECTOR *trans, VECTOR *scale, DVECTOR *ofs );
-s32  func_80143B28( u32 pressed );
-void func_80143BD8( void );
-void func_80143C38( void );
-s32  func_80143C60( void );
-void func_80145498( decEnv_t *dec, s32 x0, s32 y0, s32 x1, s32 y1 );
-void func_80145500( CdlLOC *loc );
-void func_8014554C( CdlLOC *loc, u_long endframe, void (*callback)() );
-void func_801455C8( void );
-void func_8014573C( decEnv_t *dec );
-u_long *func_801457C4( decEnv_t *dec );
-void func_801458D4( decEnv_t *dec, s32 mode );
+void strSetDefDecEnv( decEnv_t *dec, s32 x0, s32 y0, s32 x1, s32 y1 );
+void strKickCD( CdlLOC *loc );
+void strInit( CdlLOC *loc, u_long endframe, void (*callback)() );
+void strCallback( void );
+void strNextVlc( decEnv_t *dec );
+u_long *strNext( decEnv_t *dec );
+void strSync( decEnv_t *dec, s32 mode );
 void func_8014596C( void );
-void func_80145974( CdlLOC *loc, u32 endframe, s32 kind );
-void func_80145A84( void );
-void func_80145AAC( void );
-s32  func_80145B04( void );
-void func_80145BC4( DISPENV *disp, DRAWENV *draw );
 
 #endif /* OPENING_3B9C_H */

@@ -50,7 +50,7 @@ segments:
       # same instructions, relocated addresses aside, and the same data. Their objects keep main's
       # placeholder names in this module too (config/symbols.opening.txt).
       - [0x800, rodata] # unattributed lead block: a self-pointer word (main's also starts with one)
-      - [0x804, .rodata, 3B9C] # from the font (func_801435DC)
+      - [0x804, .rodata, 3B9C] # from the font (fontImage, Gfx_LoadFont)
       - { start: 0x2A44, type: .rodata, name: 51BE4, dir: ../main } # jtbl of func_80063590
       - { start: 0x2A6C, type: .rodata, name: 123A8, dir: ../main } # "sim:\\AF_E.CD" (func_80023030)
       - { start: 0x2A7C, type: .rodata, name: 53710, dir: ../main } # "0123456789ABCDEF", "", jtbl_80011A0C

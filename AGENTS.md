@@ -407,8 +407,8 @@ modules en alle workers:
   volgen. Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Alleen op gedrag berusten
   `ACTF_LIFTABLE`, `ACTF_CHEST`, `ACTF_LOOSE`, `ACTF_HANPAN`, `ACTF_PLACE`, `ACTF_ANY_SIDE`, `BODYF_TESTED`,
   `BODYF_PASSES_LEADER` en `BODYF_SOLID`; van `RUNF_ACTORS_HELD` is in main geen schrijver gevonden. Zonder duidelijke rol:
-  `func_80022980` (zet `D_800D2EFC`, dat niets leest), `D_800D2550`, `D_800D2560`, `keepPartyPlace` (was `D_800D2F0C`), `textSpacing.unk_2` en
-  `fldActor_t.unk_84`/`unk_9C`/`unk_9E` (werkwoorden van de mapprogramma's); de extensies `D_800D2568`/`70`/`78` en
+  `func_80022980` (zet `D_800D2EFC`, dat niets leest), `D_800D2550`, `emptyString` (was `D_800D2560`, de tekst achter `emptyText`), `keepPartyPlace` (was `D_800D2F0C`), `textSpacing.unk_2` en
+  `fldActor_t.unk_84`/`unk_9C`/`unk_9E` (werkwoorden van de mapprogramma's); de extensies `binExt`/`adrExt`/`ovrExt` (was `D_800D2568`/`70`/`78`; lane 133) en
   33EE8's `func_80044F64`/`78`/`88` met `D_800D2624` (`viewZoom` bij een plaats op de wereldkaart): benoemd in ronde 126.
 - **Naamronde 126 (lane 126, 2026-12-22): units 7D52C, 9EC7C, de laatste placeholdertypen en de restjes van main.**
   7D52C: de commando's achter de skills van de monsters (`enemySkillCmds`, 214 entries naar `enemySkillNames`, en
@@ -1039,8 +1039,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Lokalen met een betekenis (orchestrator, 2026-12-12):** een single-use local is geen Section F-temp als hij een eigen
   betekenis heeft en de functie ook tegen EU exact is (33EE8 `func_8004BB0C`: `scale`, `dist` naast `w`, `h`). Zonder
   EU-bevestiging blijft zo'n functie geparkeerd (`Game_TestFlag` (was `func_80050E4C`): EU 1 woord af, zusterfuncties zonder die locals).
-- **Boot (lane 66, orchestrator 2026-12-12):** `D_800326A8`/`D_800326B0` (de tekengebieden van logo en titel, beide naar
-  `SetDrawArea`) zijn één `RECT D_800326A8[2]` in `include/boot/8F70.h`, net als besluit M: boot's `main` houdt het adres
+- **Boot (lane 66, orchestrator 2026-12-12):** `logoAreas` (was `D_800326A8`/`D_800326B0`; de tekengebieden van de uitgeversregel en van
+  de boog in het logo, beide naar `SetDrawArea`) is één `RECT[2]` in `include/boot/8F70.h`, net als besluit M: boot's `main` houdt het adres
   van `[1]` in een register, wat GCC 2.7 alleen bij een groter object doet. Terug te draaien. Opening's `main`: de
   worker meldde dat `runFlags` (was `D_800D2C50`) als `u32` main heel laat; dat klopt niet (main's gate faalt), dus open.
 - **Bekende spellingen (lane 68, CDSTG):** één pointer-local twee keer zetten (`layer = ...[1]; ...; layer = ...[0];`)
@@ -1143,7 +1143,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   originele bron) precies die declaratie heeft. De notitie noemt die bron met pad en regel:
   `// volatile: ... (psyq/addons/cd/MOVIE/TUTO0.C:439)`. De checker laat een `volatile` local alleen door met
   een `volatile:`-notitie die een `<bestand>.c:<regel>` of `<bestand>.h:<regel>` noemt. Eerste geval: opening
-  `func_801458D4` (`strSync` uit de moviesample). Niet bedoeld voor `volatile` die alleen uit de bytes is
+  `strSync` (was `func_801458D4`; de naam uit de moviesample). Niet bedoeld voor `volatile` die alleen uit de bytes is
   afgeleid (`frameStep` (was `D_800D300C`), `vsyncMode` (was `D_800D3024`)): die volgen hun eigen besluit.
 - **Verder versoepeld:** alleen besluit I (R2 voor `layerGlowCounts` (was `D_8012D790`) in twee units, met notitie). R2 blijft verder streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
   is geen overgebleven bron die laat zien dat Media.Vision dat deed, en door de gp-relatieve adressering kost

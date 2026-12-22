@@ -65,6 +65,11 @@ typedef struct {
     s16     unk_2;                  // no user found yet
 } textSpacing_t;
 
+// bootSettings_t.demo, demoMode (invented names, R7)
+#define DEMOF_DEMO              0x1         // the demo version: opening shows a badge, "DEMO"
+#define DEMOF_DISC              0x2         // on a disc of demos, in its directory \DEMO1:
+                                            // START+SELECT leaves to the disc's menu, MAINMENU
+
 // The eight setting bytes at 0x80011018, outside the three programs: boot fills them, main and
 // opening copy them into their globals (invented names, R7)
 typedef struct {
@@ -75,7 +80,7 @@ typedef struct {
     u8      cdAudio;
     u8      debug;                  // debugFlags; opening's button sequence toggles it
     u8      ending;                 // showEnding: opening plays the ending movie, then clears it
-    u8      demo;                   // demoMode
+    u8      demo;                   // demoMode: DEMOF_*
 } bootSettings_t;
 
 // the settings and the flags

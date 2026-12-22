@@ -3,11 +3,90 @@
 // ===== Game rodata =====
 // The font of unit 3B9C (its CLUT, then the image): one function reaches it, but it is data, not that
 // function's literals, so it stays an INCLUDE_RODATA of its own.
-D_80140004 = 0x80140004; // size:0x1E60 force_not_migration:True
+fontImage = 0x80140004; // size:0x1E60 force_not_migration:True
 
 // ===== Game code =====
 // The opening program's main: GCC calls __main at the start of main only.
 main = 0x80143C8C; // type:func
+
+// ===== Functions and globals with invented names (R7; lane 133) =====
+// The same object or role as in WILDARMS.EXE: main's names
+fileExts = 0x8015F4BC;
+textSpacing = 0x801767CC;
+textColour = 0x801767D0;
+dimTextColour = 0x801767D4;
+emptyString = 0x801767D8;
+emptyText = 0x801767DC;
+binExt = 0x801767E0;
+adrExt = 0x801767E8;
+ovrExt = 0x801767F0;
+padHeldLast = 0x801769D8;
+padPressed = 0x801769F4;
+padHeld = 0x80176A20;
+frameEnvs = 0x801CF5E8;
+// This program's own
+op0Data = 0x80142068;
+Snd_SetFadeVol = 0x801433DC; // type:func
+Gfx_InitDisplay = 0x80143408; // type:func
+Gfx_CopyEnvs = 0x801434E8; // type:func
+Gfx_LoadFont = 0x801435DC; // type:func
+Movie_Start = 0x80143668; // type:func
+Title_ToneClut = 0x801436AC; // type:func
+Title_ToneImages = 0x80143820; // type:func
+Title_Open = 0x80143904; // type:func
+Title_ResetView = 0x80143AE8; // type:func
+Title_StepDebugCodes = 0x80143B28; // type:func
+Title_OpenVab = 0x80143BD8; // type:func
+Title_CloseVab = 0x80143C38; // type:func
+Title_FadeOut = 0x80143C60; // type:func
+Movie_Open = 0x80145974; // type:func
+Movie_DecodeNext = 0x80145A84; // type:func
+Movie_Close = 0x80145AAC; // type:func
+Movie_StepFrame = 0x80145B04; // type:func
+Movie_SetDispEnv = 0x80145BC4; // type:func
+movieEnds = 0x8015F4E8;
+debugCodes = 0x8015F4F4;
+debugCodePos = 0x801767F8;
+debugCodeResults = 0x801767FC;
+op0FileName = 0x80176800;
+attractSetting = 0x8017691C;
+debugSetting = 0x80176920;
+demoSetting = 0x80176928;
+endingSetting = 0x80176930;
+titleImage = 0x80176934;
+promptImage = 0x80176938;
+demoImage = 0x8017693C;
+glowImage = 0x80176940;
+glowClutAnim = 0x80176944;
+movieEnd = 0x80176960;
+titleBright = 0x801769B8;
+fadeVol = 0x801769D4;
+promptTilesLit = 0x801769FC;
+promptGlow = 0x80176A08;
+vabBody = 0x80176A30;
+vabHead = 0x80176A3C;
+tonedClut = 0x80176A40;
+printPrims = 0x801D0BC8;
+frameOts = 0x801D2A50;
+promptTiles = 0x801DCAD0;
+// The movie player: the names of the PsyQ movie sample, which it follows function for function
+// (psyq/addons/cd/MOVIE/TUTO0.C; not invented)
+strSetDefDecEnv = 0x80145498; // type:func
+strKickCD = 0x80145500; // type:func
+strInit = 0x8014554C; // type:func
+strCallback = 0x801455C8; // type:func
+strNextVlc = 0x8014573C; // type:func
+strNext = 0x801457C4; // type:func
+strSync = 0x801458D4; // type:func
+StrWidth = 0x80176804;
+StrHeight = 0x80176808;
+Rewind_Switch = 0x80176858;
+vlcbuf0 = 0x80176C40;
+vlcbuf1 = 0x8019EC40;
+imgbuf0 = 0x801C6C40;
+imgbuf1 = 0x801C9940;
+dec = 0x801DD6A0;
+Ring_Buff = 0x801DDA38;
 
 // ===== PsyQ runtime libraries (text 0x80149B74-0x8015F454) =====
 // Identified with the public signature set github.com/lab313ru/psx_psyq_signatures and by comparison with

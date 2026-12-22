@@ -9,7 +9,7 @@
 
 // .sdata, in retail order (boot's 8F70 has the same layout). main reaches bootSettings through $gp.
 // The strings are named arrays: the .data (still assembly) points at them. D_800D2550 and
-// D_800D2560 have no users found yet
+// emptyString have no users found yet
 u8              *lzRing = (u8 *)0x80010000;
 bootSettings_t  *bootSettings = (bootSettings_t *)0x80011018;
 RECT            noTexWindow = { 0, 0, 0, 0 };
@@ -17,11 +17,11 @@ s32             D_800D2550 = 0;
 textSpacing_t   textSpacing = { 8, 10 };
 s32             textColour = 1;
 s32             dimTextColour = 6;
-char            D_800D2560[] = "";
-char            *emptyText = D_800D2560;
-char            D_800D2568[] = ".BIN";
-char            D_800D2570[] = ".ADR";
-char            D_800D2578[] = ".OVR";
+char            emptyString[] = "";
+char            *emptyText = emptyString;
+char            binExt[] = ".BIN";
+char            adrExt[] = ".ADR";
+char            ovrExt[] = ".OVR";
 
 s16 mapChange;                      /* .sbss commons: this unit reaches them through $gp */
 s32 runFlags;
@@ -375,12 +375,12 @@ void Fld_StepMapChange( void )
         } else {
             Game_ClearFlag( 0x1FF );
         }
-        if ( demoMode & 1 ) {
+        if ( demoMode & DEMOF_DEMO ) {
             Game_SetFlag( 0x1FD );
         } else {
             Game_ClearFlag( 0x1FD );
         }
-        if ( demoMode & 2 ) {
+        if ( demoMode & DEMOF_DISC ) {
             Game_SetFlag( 0x1FC );
         } else {
             Game_ClearFlag( 0x1FC );
@@ -636,7 +636,7 @@ void main( void )
     }
     Snd_CloseVabs();
     Sys_ClearVSyncCallback();
-    if ( demoMode & 0x2 ) {
+    if ( demoMode & DEMOF_DISC ) {
         ResetGraph( 3 );
         Sys_Quit( 0, attractMode );
         _96_init();

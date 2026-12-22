@@ -711,6 +711,34 @@ events and the files of a card, but nothing in the bytes says so.
 Suggested files: `card_events.c` (9AC), `card_files.c` (20A0), `card_savescreen.c` (5A48), `card_save.c`
 (8794), `menu_editor.c` (9E5C).
 
+**`3B9C` (OPENING.EXE): the movies and the title (lane 133, 2026-12-22; no boundary moved).** Five banners
+in the `.c` and its header (R33). Text 8014339C-80145C40; the stand-ins at its start take the place of
+main functions that the shared units call. The images of OP0.BIN were expanded to name them.
+
+| group | text | what | data |
+|---|---|---|---|
+| the stand-ins | 8014339C-801433DC | `Fld_GetArea` .. `Menu_LoadText`: main's names, empty | - |
+| the screen and the volume | 801433DC-80143668 | `Snd_SetFadeVol`, `Gfx_InitDisplay`, `Gfx_CopyEnvs`, `Gfx_LoadFont` | `fontImage`, `frameEnvs`, `frameOts`, `printPrims`, `fadeVol` |
+| the title | 80143668-80145498 | `Movie_Start`, `Title_*`, `main` (still assembly, with a draft; its step `OPSTEP_*` in `runFlags`) | `titleImage` ("WILD ARMS" in stone), `promptImage` ("PUSH START BUTTON", lit tile by tile: `promptTiles`), `demoImage` (the badge "DEMO"), `glowImage`, `vabHead`, `vabBody`; `debugCodes`; `*Setting` (pointers into `bootSettings`) |
+| the movie player | 80145498-80145974 | `strSetDefDecEnv` .. `strSync`: the SDK sample's functions, with its names (`TUTO0.C`); `func_8014596C` is empty | `dec`, `Ring_Buff`, `vlcbuf0`/`1`, `imgbuf0`/`1`, `StrWidth`, `StrHeight`, `Rewind_Switch` |
+| the movies | 80145974-80145C40 | `Movie_Open`, `Movie_DecodeNext`, `Movie_Close`, `Movie_StepFrame`, `Movie_SetDispEnv`, by id `MOVIE_OPENING` (WAOP), `MOVIE_DEMO` (WAPROMO), `MOVIE_ENDING` (WAEND) | `movieEnds`, `movieEnd` |
+
+Suggested files: `title.c` (up to `main`) and `movie.c` (the player and the movies). The `.sdata` and
+the `.sbss` do not contradict that cut: the player's `StrWidth`, `StrHeight` close the `.sdata`, and
+`Rewind_Switch` is the only `.sbss` static. They do not prove it either.
+
+**`8F70` (SCUS_946.08): the logos and the start of the next program (lane 133, 2026-12-22; no boundary
+moved).** Banners in the `.c` and its header (R33). Text 80019B90-8001AB7C.
+
+| group | text | what | data |
+|---|---|---|---|
+| the stand-ins | 80019B90-80019BC0 | `Fld_GetArea` .. `Sys_GetResource`: main's names, empty | - |
+| the screen | 80019BC0-80019DF0 | `Gfx_InitDisplay`, `Gfx_CopyEnvs`, `Gfx_LoadFont`: opening's three, at 640x480 | `fontImage`, `frameEnvs`, `frameOts` |
+| the logos | 80019DF0-80019FB4 | `Boot_LoadLogos`, `Boot_Reset`, `Boot_CountFrame` (no caller) | `presentsImage` ("Sony Computer Entertainment America Presents"), `logoImage` (Media.Vision), `curveImage`, `logoAreas`; `presents*`, `logo*`, `curveSpeed` |
+| the boot program | 80019FB4-8001AB7C | `main`: the logos, the file list, the start through LoadExec | `bootFiles` (`bootFile_t`, in the order of main's file ids), `bootDirs`, `bootExts`, `nextBootFile`, `nextFileLoc`, `nextProgram` |
+
+Suggested file: one, `boot.c`.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`

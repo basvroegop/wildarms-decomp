@@ -770,7 +770,7 @@ s32 Sys_ReadPads( void )
     if ( PAD_IN( padHeld, 9 ) ) {
         padActions |= 0x10000000;
     }
-    if ( demoMode & 2 ) {
+    if ( demoMode & DEMOF_DISC ) {
         if ( ( padHeld & 0x900 ) == 0x900 ) {
             i = screenStack[screenDepth];
             if ( i != 1 && i != 9 ) {
