@@ -417,18 +417,18 @@ s32 Btl_MonsterTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 INCLUDE_ASM("asm/main/nonmatchings/btl_monster", Btl_MonsterReact);
 #ifdef NON_MATCHING
-// NON_MATCHING: 2 words: retail keeps the -1 for D_800D2AB0 in $a2, not $v0. The frame is
-// retail's with the declared, unused move of decision B2 (Btl_MonsterAim uses it at sp+0x18, as
-// Btl_PartyUseItem does, btl_party). Sweep (2026-12-01): permuter default and decl, 5 minutes each:
-// nothing below the base
-// Sweep 2 (2026-12-02): permuter control 5 minutes: nothing below the base. The -1 is a local
-// pseudo of its block (cc1 -dl), which local-alloc gives $v0 when nothing else is live; retail's
-// $a2 means the value lived where $v0..$a1 were taken, or had a copy preference for $a2 (obj's
-// register, dead on that path)
-// Lane 78: a cmd local for target->cmd is flat (2); reading kind into kind before the store:
-// 141
-// Lane 102: no template siblings (make twins -t). In cc1 -dl the -1 is reg 118, set and stored in
-// one block (REG_EQUIV to D_800D2AB0), so local-alloc takes $v0; $a2 needs the value global or tied
+// NON_MATCHING: 2 words: retail keeps the -1 for D_800D2AB0 in $a2, not $v0, and so does EU. The
+// frame is retail's with the declared, unused move of decision B2 (Btl_MonsterAim uses it at
+// sp+0x18, as Btl_PartyUseItem does, btl_party)
+// Lane 142: exact in US and EU with the -1 written through the parameter obj (obj = -1;
+// D_800D2AB0 = obj;, any type): its pseudo prefers the $a2 it came in. As source that is the reuse
+// of a pointer for a number (R30), so it is a lead, for the user to decide. A local shared with the
+// argument of Btl_StartElementBurst (n = -1; ... n = target->attackElements;) is exact in US, but
+// EU keeps the elements in $v0 (3 words): not the source. No effect (2 words in both): a local for
+// the -1 alone, for the 0x20 too, for the callees' results; the -1 set earlier in the function or
+// stored at the end (more words). A third argument -1 for Btl_StartHitBurst: 4 words
+// Earlier (lanes 78, 102, sweeps): a cmd local flat, kind read into kind before the store 141; the
+// permuter's decl, control and default families found nothing below 2
 /*
 ================
 Btl_MonsterReact
