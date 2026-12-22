@@ -739,7 +739,7 @@ s32 Fld_AnyMomentum( void )
 Fld_StepLeaderScript
 
 Steps the party leader's script (fldLeaderMove): each step is two bytes, a direction and its
-frames; 0xFD flips the leader's flag 0x4, 0xF0 sets the player's unk_7E, 0xFE loops and 0xFF
+frames; 0xFD flips the leader's flag 0x4, 0xF0 sets the player's mode, 0xFE loops and 0xFF
 ends it. Returns the step's low nibble
 ================
 */
@@ -3590,8 +3590,8 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
 ================
 Fld_RunPlayer
 
-The player's frame on the field, v the pad. Keeps the field music playing (0x40002, or the
-player's unk_14E on an actor), and does nothing more while system flag 0x20000000 holds the
+The player's frame on the field, v the pad. Keeps the world map's music playing (0x40002, or
+the vehicle's, by vehicleKind), and does nothing more while system flag 0x20000000 holds the
 view (screenStack entry 13). Otherwise clears the frame's step and, with flag 0x4, takes it
 from Fld_ScrollView; else runs the turn (a scripted leader through Fld_FaceTarget or
 Fld_StepLeaderScript), the ground under the leader, the input and the chain of steps, the walk

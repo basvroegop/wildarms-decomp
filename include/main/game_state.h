@@ -1159,10 +1159,13 @@ extern s32              leaderTrailZ[16];
 // D_800C75E8 value: [0] by 8, [1] by 1, [2] by 0x40
 extern s16              D_800D2D9C[3];
 
-// An animation record of the .bss (owner open; 1EEF4, 281D4, 33EE8): 1EEF4's Fld_Init sets
-// it up with Fld_InitAnim (13CAC), and Fld_StepInvisible fades its colour unk_1E..unk_20 down to 3
-// or 4 and back up to 0x80. The asm still reaches unk_16, unk_1D..unk_20, unk_26 and unk_28 as
-// D_800E1126, D_800E112D..D_800E1130, D_800E1136 and D_800E1138
+// The party leader's shadow, an animation record of the .bss (owner open; 1EEF4, 281D4, 33EE8;
+// invented name, R7): 1EEF4's Fld_Init sets it up with Fld_InitAnim (13CAC), Fld_RunPlayer
+// places it at the leader's place and Fld_RunFrame draws it on the ground (also under the flying
+// vehicle, not while the leader jumps or falls); Fld_StepInvisible fades its colour
+// unk_1E..unk_20 down to 3 or 4 and back up to 0x80. The asm still reaches unk_16,
+// unk_1D..unk_20, unk_26 and unk_28 as D_800E1126, D_800E112D..D_800E1130, D_800E1136 and
+// D_800E1138
 extern fldAnim_t        leaderShadow;
 
 // The lead block (unk80011420_t). Owner open (AGENTS.md, decision J): a data-only object linked

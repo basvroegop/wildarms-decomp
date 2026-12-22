@@ -119,7 +119,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     benoemde array (`char D_x[] = "%4d";`). Zodra die gebruiker C is, worden het weer literals.
 - **maspsx-patch [2026-11-26]:** `docker/maspsx-indexed-gp.patch`. Een geïndexeerde toegang `sym($reg)` heeft al
   een basisregister en is dus nooit gp-relatief. Ongepatcht voegde maspsx bij zo'n toegang naar eigen `.sdata` een
-  load-delay-nop toe die retail niet heeft (`func_80031338`). Na de patch matchen alle bestaande functies nog.
+  load-delay-nop toe die retail niet heeft (`Fld_ShuffleDirPads` (was `func_80031338`)). Na de patch matchen alle bestaande functies nog.
 - **`.sbss`/`.bss` in C [opgelost, 2026-11-27]:** de bss is een NOLOAD-sectie (`ld_bss_is_noload: True`), dus
   spimdisasm geeft elke asm-subsegment labels en zijn echte grootte (`.space`). `make split` pint het begin van
   `.main_bss` op het einde van `.sdata`, omdat de lege `.bss` van de C-objecten met alignment 16 het anders
@@ -295,6 +295,23 @@ modules en alle workers:
   `rudy*`/`jack*` `DefendPcts`/`HealPcts`/`BalancedMasks`/`HealOrder`; `FASTDRAW_HEAL_BLADE`). Kaart en voorgestelde
   bestanden in `reports/units.md` (§5); geen grens verlegd. `func_800995D0`/`func_800995D8` (leeg) en `D_800CA5E8` (geen
   gebruiker) houden hun naam; de vensteropties 0x100/0x200/0x1000/0x8000 blijven getallen (per venster een eigen betekenis).
+- **Naamronde 120 (lane 120, 2026-12-22): unit 1EEF4 (en 1EE88).** De partij op het veld, in vijftien banners (R33):
+  de mapprogramma's van CDSTG (`Fld_ResetMapProgram` in 1EE88, `Fld_CallMapProgram`, `Fld_DoMapRequests`,
+  `Fld_RunMapProgram`), de partij en een nieuw spel (`Game_InitNewGame`, `Game_FindInParty`, `Game_SetTool`, `Fld_SetMap`,
+  `Sys_ResetSaver`; `charStarts`/`charStart_t` was `D_80011A94`/`unk80011A94_t`; `gameState.map` was `unk_6` en
+  `charMaps` was `unk_434`: 12B34 zoekt het blok van de map, 515FC toont `placeNames[charMaps[...]]`) en de keten van
+  stappen in `Fld_RunPlayer`: `Fld_StepInput`, `Fld_StepTurn`, de lift (`Fld_GrabActor`, `Fld_StepLift`, `liftShadow`),
+  de dash (`dashMaxSpeed`), `momentum` (grond met attribuut 0x40000), knock-back, sprong, stuit, val, drop (elk
+  `Fld_Start*`/`End*`/`Step*`; de acties 0-8 van `Fld_ScrAnimate`), mode, schaal (`fldLeaderMove_t`/`fldScale_t` was
+  `unk8012F9F8_t`/`...Move_t`, `gameState.leaderMove` was `unk_40C`), tinten (`Fld_SetTint` ..), vloeren
+  (`Fld_StepDamageFloor`, `Fld_StepPushFloor`, `pushX`/`pushZ`) en de spreuken naar hun helpregels: Escape ("Warp to
+  dungeon entrance"), Invisible ("Decrease encounter rate"), Curse ("Increase encounter rate"; 546B4 telt de stappen tot
+  een gevecht 8 keer zo snel, met Invisible 4 keer zo traag). Verder `Fld_StartStrips`/`Fld_StepStrips` (de stroken van
+  de sprite, `stripSpeeds`/`stripOffsets`), `Fld_PlayerFrame`, `leaderShadow` (was `D_800E1110`), `windowsOn`/`windowsDelay`,
+  `fldRunning`, `toolRequest`, `vehicleBoarded`, `dirPadBits`, `sectorDirs`. Kaart en voorgestelde bestanden in
+  `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_80030ED8` (geen caller), `func_80032964`
+  (leeg), `D_800D2D0C`, `D_80117A34`/`D_80117A38` (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
+  moeten) en de geluiden van 281D4 die `Fld_DoMapRequests` zet (`D_800D2604` ..).
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -512,15 +529,15 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   checker laat R2 alleen door met die notitie op of direct boven de regel; elke andere R2-uitzondering vraagt een
   besluit van de gebruiker.
 - **J. Eigenaar van het leadblok 0x80011420 (besluit van de gebruiker, 2026-12-02): uit het bewijs.** Een lane bepaalt
-  welke unit het blok definieert en of het data is (schrijvers zoals `func_8002FAA8`, linkvolgorde, sectiebereik), zet het
+  welke unit het blok definieert en of het data is (schrijvers zoals `Fld_ResetMapProgram` (was `func_8002FAA8`), linkvolgorde, sectiebereik), zet het
   type `unk80011420_t` over naar main's headers en de definitie naar die unit. De gate controleert elke byte. Wijst het
   bewijs twee kanten op, dan stopt de lane en gaat de keuze terug naar de gebruiker.
-  **Uitkomst (2026-12-02):** het is één object (`func_8002FAA8`/`func_8002FD50` bereiken meerdere members vanaf één
+  **Uitkomst (2026-12-02):** het is één object (`Fld_ResetMapProgram` (was `func_8002FAA8`)/`Fld_RunMapProgram` (was `func_8002FD50`) bereiken meerdere members vanaf één
   basis) in `.rdata` (dus `const` in C). Twee lezingen, met dezelfde bytes: (A) een apart data-object dat vóór 10770 gelinkt
   is; (B) het eerste `const`-datum van 10770.c. Een C-definitie vraagt casts van de eigen adressen in de initialisaties.
   **Besluit van de gebruiker (2026-12-02):** de eigenaar blijft open en de data blijft asm (geen bewijs dat A en B
   onderscheidt); type en `extern unk80011420_t D_80011420;` staan in `game_state.h`, de users lezen members.
-  Daarmee matchen `func_8003D060`, `Fld_ScrCallCode` (was `func_8004ECF8`), `func_8002FC1C`, `func_8002FD50`. `func_8002FAA8` (1EE88) is nog asm.
+  Daarmee matchen `func_8003D060`, `Fld_ScrCallCode` (was `func_8004ECF8`), `Fld_DoMapRequests` (was `func_8002FC1C`), `Fld_RunMapProgram` (was `func_8002FD50`). `Fld_ResetMapProgram` (was `func_8002FAA8`) (1EE88) is nog asm.
 - **B3. EU-bewijs vervangt de zuster bij B2 (besluit van de gebruiker, 2026-12-02).** Een gedeclareerde, ongebruikte
   local telt ook zonder zuster als echt (R17-genuine, R36-label) als (1) `make eucheck` het ongelezen gebied als
   **source** indeelt (EU's cdk-build heeft dezelfde ruimte, en cdk maakt geen dode-pseudo-slots), (2) de grootte precies
@@ -560,7 +577,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   haar familie (`RECT rects[2]`, `UnkEffectEntry_80087A74 entries[17]`), als `make eucheck` het gat als **source** indeelt.
   Het label noemt type, aantal en het EU-bewijs. Zonder EU-bevestiging (eu-only, mixed zonder EU-deel) blijft het open.
 - **R. Twee views op één global, zoals I en N (besluit van de gebruiker, 2026-12-12).** 2D704 ziet `D_800D2CA0` als groter
-  object (`func_80041AE8`), 1EEF4 ziet `D_80117A38` zo (`func_800329B8`). Die unit verbergt de header-declaratie met een
+  object (`func_80041AE8`), 1EEF4 ziet `D_80117A38` zo (`Fld_StepDash` (was `func_800329B8`)). Die unit verbergt de header-declaratie met een
   guard en declareert de global zelf als array, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision R`. Alleen waar de
   bytes het tonen. Ongesized (`extern RECT D_800D2CA0[];`) waar de bytes alleen tonen dat het object niet klein is en geen
   grootte (een gesizede `s32[3]` zou libcd's `D_80117A3C` overlappen); dit is de enige toegestane vorm van `extern x[]`, en
@@ -675,7 +692,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
     `include/cdstg/cdstg.h`. Zodra het leadblok een eigenaar heeft (uitgestelde lijst), neemt main het type over.
 - **Header-lane ronde 8 (2026-11-29):** de verzoeken uit ut0, battle-overlays deel 5, main 55710 en CDSTG deel 4
   zijn verwerkt. Niet toegepast: gedeelde helpers voor de groepsindexering in `btl_local.h` (kosten bytes in
-  `Btl_CountMonsters` (was `func_8006E36C`), `Btl_SetMonsterObjFlags` (was `func_8006D32C`), `func_8006E3D0`). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `func_80033FA0` matched). Open: `func_800647A0` zonder prototype bij `func_80066BBC`.
+  `Btl_CountMonsters` (was `func_8006E36C`), `Btl_SetMonsterObjFlags` (was `func_8006D32C`), `func_8006E3D0`). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `Fld_SetMode` (was `func_80033FA0`) matched). Open: `func_800647A0` zonder prototype bij `func_80066BBC`.
 - **Header-lane ronde 9 (2026-11-29):** de verzoeken uit main-lane 2 zijn verwerkt. `D_800C75EC` bleek een member
   (`D_800C75E8[i][2]`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Opgelost 2026-12-12 (lane 76): het sub-object
   `UnkGroups_80071C48` op `ctx + 0x50` (0x2598 bytes; `func_8006839C` matched). Open:
@@ -828,9 +845,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   met één store in `$v0`: een if/else met een store per arm; een ternary houdt de waarde over de test levend (10770
   `func_8002198C`).
 - **Bekende spellingen (lane 97):** test retail `== k`, dan `< k+1`, dan de volgende waarde, dan had de switch nog een case
-  buiten k (een no-op-case met `break`); zijn test verdwijnt maar vormt de boom (1EEF4 `func_80035150`, de actieve toestanden
+  buiten k (een no-op-case met `break`); zijn test verdwijnt maar vormt de boom (1EEF4 `Fld_StepCurse` (was `func_80035150`), de actieve toestanden
   ±2). `x = ( x != 0 ? --x : 23 ) % 24` houdt beide stores (fold duwt `% c` in de armen); `x--; x %= 24;` verliest de eerste
-  (`func_80031E64`). `% 2^n == 0` op een signed teller geeft de temp een eigen register, `!( x & 3 )` niet. Een gedeelde
+  (`Fld_StepTurn` (was `func_80031E64`)). `% 2^n == 0` op een signed teller geeft de temp een eigen register, `!( x & 3 )` niet. Een gedeelde
   `||`-test in aparte armen met elk dezelfde toewijzing geeft de variabele een referentie extra, zoals een staart per tak
   (`func_800365D8`). `func_80036AFC` is alleen exact met een `do { } while ( 0 )` om één call: open.
 - **Lane 98 (55710):** `func_80066BBC` matched: de aanroep van `func_800647A0` zonder prototype (besluit A, guard
@@ -890,7 +907,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   - binnen 33EE8 vijf kandidaatbestanden; de sterkste grens ligt op 0x80050BD4;
   - binnen 8CCB8 het menublok vanaf 0x800A6548 (lane 116: eerder vanaf 0x800A6510, `Menu_GetScreenImage`; `reports/units.md` §5);
   - `6491C | 6824C`;
-  - `func_8002FAA8` (unit 1EE88) hoort waarschijnlijk in 1EEF4.
+  - `Fld_ResetMapProgram` (was `func_8002FAA8`) (unit 1EE88) hoort waarschijnlijk in 1EEF4.
 - **Overlays:** `0x8017C654` is in geen enkele entry een functiestart; de `.data` van CDSTG is nog niet aan
   units toegewezen.
 
