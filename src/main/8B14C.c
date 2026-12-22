@@ -237,7 +237,7 @@ s32 Btl_CeciliaPickSpell( btlCtx_t *ctx, s32 mask )
     count = Btl_ListAutoSpells( mask );
     if ( count > 0 ) {
         for ( i = 0; i < count; i++ ) {
-            id = D_8010E6C0[i];
+            id = menuListIds[i];
             if ( Btl_PickWeakUnit( ctx, &group, &slot, spellDefs[id].mask ) ) {
                 ok = Btl_GroupIgnores( ctx, group, spellDefs[id].mask );
             } else {
@@ -435,7 +435,7 @@ s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
         for ( j = 0; j < 3; j++ ) {
             idx = Btl_ListAutoSpells( ceciliaBalancedKinds[j] );
             for ( i = 0; i < idx; i++ ) {
-                spell = D_8010E6C0[i];
+                spell = menuListIds[i];
                 if ( Btl_PickWeakUnit( ctx, &group, &slot, spellDefs[spell].mask )
                      && !Btl_GroupIgnores( ctx, group, spellDefs[spell].mask ) ) {
                     j = 3;

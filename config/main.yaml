@@ -128,7 +128,7 @@ segments:
       - [0x4C9D8, c, 4C9D8]
       - [0x4E220, c, 4E220]
       - [0x4F968, c, 4F968]
-      # 515FC starts at func_8006210C (0x8006210C): its handler table D_800C8B14 lists it
+      # 515FC starts at Menu_ToolsWinOpen (0x8006210C): its handler table toolsWinHandlers lists it
       - [0x514EC, c, 515FC]
       - [0x51BE4, c, 51BE4]
       - [0x53710, c, 53710]
@@ -409,7 +409,7 @@ segments:
       - [0xB7BD0, data, 472B0]
       # 0x800C8928 is the last word of 472B0's window descriptors D_800C885C[13] (the 13th one's
       # dispatcher), not 48D0C data: it stays asm here for its owner. 48D0C's .data starts with
-      # D_800C892C (its func_80059A3C is the only user).
+      # partyMenuOffsets (its Menu_RunPartyMenu is the only user).
       - [0xB7D08, data, 472B0_tail]
       - [0xB7D0C, .data, 48D0C]
       - [0xB7D40, .data, 4A38C]
@@ -506,7 +506,7 @@ segments:
       - { type: sbss, vram: 0x800D29D4, name: 13CAC_tail }
       - { type: sbss, vram: 0x800D29D8, name: 41554 }
       - { type: sbss, vram: 0x800D29E0, name: 48D0C }
-      # 546B4's .sbss in C (D_800D29E4..D_800D2A18, the SVECTOR D_800D2A1C: func_80065B20 reaches its
+      # 546B4's .sbss in C (D_800D29E4..D_800D2A18, the SVECTOR wipeRot: Btl_DrawWipe reaches its
       # members as $gp + 2 / + 4); the 4 bytes after them have no known user and stay asm.
       - { type: .sbss, vram: 0x800D29E4, name: 546B4 }
       - { type: sbss, vram: 0x800D2A24, name: 546B4_tail }

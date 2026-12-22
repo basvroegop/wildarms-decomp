@@ -46,7 +46,7 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
             } else {
                 Menu_DrawCursor( 8, 0x1C, 0xB0, 0xC, 0x1F40 );
             }
-            face = func_80045F84( j );
+            face = Game_GetCharLook( j );
             Menu_DrawSprt( 0xC, 8, 0x18, 0x20, face % 2 * 0x48, face / 2 * 32 + 0xC0, face * 16,
                            0x1EC );
             Menu_SetTPage( 0x3C0, 0x1C0 );

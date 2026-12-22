@@ -27,7 +27,7 @@ void func_8015A678( void )
 
     for ( i = 0; i < 17; i++ ) {
         tile = &D_8015F634->unk_48->rects[i];
-        tile->unk_19 = 0;
+        tile->encounters = 0;
     }
 }
 

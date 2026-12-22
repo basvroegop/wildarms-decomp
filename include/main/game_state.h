@@ -180,13 +180,14 @@ typedef struct {
 
 
 // The menu state: the target of menuState (records mainMenuState for the main menu, battleMenuState
-// for the battle menus; used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 83188, 858BC, 8CCB8; type, icon
-// and slot invented, R7)
+// for the battle menus; used by 33EE8, 472B0, 48D0C .. 4E220, 6C9EC, 7EDCC, 827E4, 83188, 858BC,
+// 8CCB8; type and member names invented, R7)
 typedef struct {
     s16     icon;       // the ring's selected icon, kept while its window is open (7EDCC)
     s16     slot;       // party slot, indexes gameState.party
-    s16     unk_4;
-    s16     unk_6;
+    s16     target;     // the party slot an item or spell is used on, -1 when backed out (the
+                        // party windows of 48D0C, 827E4 and 7EDCC set it)
+    s16     equipSlot;  // the slot picked in the equipment window, EQUIP_* (4C9D8)
     s16     itemId;     // the item list (the field's and the battle's item windows, 4A38C and
     s16     itemTop;    // 83188): the item under the cursor, the first row shown and the
     s16     itemSlot;   // cursor's slot in gameState.items
@@ -195,8 +196,8 @@ typedef struct {
     s16     skillSlot[3];   // the first row shown and the cursor's slot
 } menuState_t;
 
-// An icon ring menu (invented names, R7): 8-byte records for the field menu (472B0, 48D0C's
-// func_80059A3C, still asm) and the battle command rings (7EDCC); menuRing points at the
+// An icon ring menu (invented names, R7): 8-byte records for the field menu (472B0), the party
+// menu (48D0C's Menu_RunPartyMenu) and the battle command rings (7EDCC); menuRing points at the
 // current one. .sbss commons: each unit that reaches them through $gp defines them.
 // Units compiled against loose fields of a record (decision N) hide its extern with a guard
 // (BATTLE_MENU_RING_AS_FIELDS in 7EDCC.h, MAIN_MENU_RING_/PARTY_MENU_RING_AS_FIELDS in
@@ -231,7 +232,7 @@ typedef struct {
 #define EQUIP_BIT( slot )       ( 0x10 >> ( slot ) )
 
 // The nine stats (invented names, R7): the index of a character's stat members strength ..
-// condition, of itemDef_t.stats, D_801064C0 and a battle unit's baseStats and stats. The names
+// condition, of itemDef_t.stats, statTotals and a battle unit's baseStats and stats. The names
 // follow the items' help lines ("Increase Strength 1 point.", .. "Increase Response 1 point."
 // for the stat items' stats[0..3], "Increase luck one level." for stats[8]) and the battle's
 // messages ("Defense power raised", "Magic resistance raised", "Parry rate raised"): the states
@@ -257,7 +258,11 @@ typedef struct {
 // whose unk_4 it is
 typedef struct {
     u8      tool;       // the selected tool: an index into tools (515FC's tool window)
-    u8      unk_1;      // flags; in battle the first byte of the unit's unk_1D (Btl_SetBit)
+    u8      states;     // the ailments that last past a battle: bit 0x80 >> n for state n of
+                        // UST_POISON .. UST_FLASH (btl_local.h), as shown by the eight state
+                        // icons of the menus; in battle the first byte of the unit's unk_1D
+                        // (Btl_SetBit). 0x10 (UST_NULLIFY) locks the equipment and the Auto
+                        // Battle plan (4C9D8, 4E220)
     s16     level;
     s16     hp;         // HP and MP, now and at most: 33EE8 refills them a step at a time
     s16     maxHp;      // ("Recover HP/battle turn, step"), 48D0C prints them "%4d/%4d"; in
@@ -540,11 +545,11 @@ typedef struct {
 
 // The 0x150-byte player record fldPlayer, the target of gameState.player (Fld_Init points it
 // there; it ends at 55710's meterPrims; invented names, R7): the party leader's state on the field
-// besides its place (gameState.leader). func_80058A08 and Menu_RunMainMenu test lift to act
+// besides its place (gameState.leader). Menu_IsPlayerFree and Menu_RunMainMenu test lift to act
 typedef struct {
     s16                 dir;        // direction, 0..23 (Fld_StepFall)
     s16                 unk_2;
-    s32                 stepX;      // the step x and z of the frame (func_800659B0)
+    s32                 stepX;      // the step x and z of the frame (Fld_StepEncounters)
     s32                 stepZ;
     s16                 tileX;      // x and z in tiles: leader's x, z / 16
     s16                 tileZ;      // (Fld_Init)
@@ -728,8 +733,8 @@ typedef struct {
                                     // stores a price, func_800ADF9C an item name and number);
                                     // [10], [11]
                                     // the two text lines func_8005403C draws at rows 3, 4; [13]
-                                    // a gameState.items entry (func_800588A4); [19] tested
-                                    // by func_80045F84
+                                    // a gameState.items entry (Menu_UseItem); [19] tested
+                                    // by Game_GetCharLook
     s32             unk_50;         // the map programs read +0x50 and +0x54 as words
     s32             unk_54;         // (cdstg073, 084, 095, 125); cdstg073 tests unk_54 for 0
     s32             unk_58;         // read by the map programs (BIN\CDSTG.BIN): cdstg040 tests
@@ -754,7 +759,7 @@ typedef struct {
     s32             unk_D8;         // 62670: set to 1, then waited on until 0 (= D_8010E090)
     char            *unk_DC[20];    // string table indexed by func_800A9D50; at most 20
                                     // entries, since unk_12C holds a number
-    s32             unk_12C;        // a party value 48D0C's func_80059A3C stores (= D_8010E0E4)
+    s32             unk_12C;        // a party value 48D0C's Menu_RunPartyMenu stores (= D_8010E0E4)
     s32             unk_130[5];     // five times in frames, in rank order (func_800B02A0, 9EC7C,
                                     // shows them as minutes, seconds and tenths)
 } unk8010DFB8_t;
@@ -872,7 +877,8 @@ typedef struct {
     u8      unk_16;         // three bytes copied to D_8011FB28.unk_6..unk_10 (Fld_SetupLayer,
     u8      unk_17;         // Gfx_RunFades)
     u8      unk_18;
-    s8      unk_19;         // func_800657C8 returns it for record currentRect
+    s8      encounters;     // random encounters: 0 none, 2 the Guitar starts map script 2 instead
+                            // of one (Fld_GetEncounterKind; invented name, R7)
 } unk8012D134_t;
 
 // the two VRAM rects of one image record (placeholder names, R7)
@@ -947,31 +953,30 @@ typedef struct {
     u8          mask;       // mask bits (Snd_SetupSfx)
 } sndSfx_t;
 
-// the record fldMap.unk_78 points at (placeholder names, R7)
+// the random encounters of a place (546B4; invented names, R7)
 typedef struct {
-    u8  unk_0;
-    u8  unk_1;
-    s16 unk_2[1];               /* a list ended by -1; func_800654E0 counts it into
-                                   D_800E10F8.unk_6 */
-} UnkStruct_8012D180;
+    u8  rate;                   // how fast the steps to one add up
+    u8  backdrop;               // the battle's backdrop (btlBackdropId)
+    s16 ids[1];                 // the battles (btlEncounter), ended by -1
+} encounterSet_t;
 
-// the map's tables of UnkStruct_8012D180 records at fldMap.unk_74 (placeholder names, R7):
-// one pointer, two layouts (decision C), read by func_800654E0 (546B4). On the world map
-// (worldMode) it points at two tables, picked by the player record's unk_12, each by region
+// the map's tables of encounterSet_t records (invented names, R7): one pointer, two layouts
+// (decision C), read by Fld_FindEncounters (546B4). On the world map
+// (worldMode) it points at two tables, by whether the player rides a vehicle, each by region
 // (worldRegion); on other maps at one table, by currentRect rectangle
 typedef union {
-    UnkStruct_8012D180  **unk_0;    // by currentRect rectangle
-    UnkStruct_8012D180  ***unk_1;   // the world map: [unk_12 != 0][region]
-} unk8012D17C_t;
+    encounterSet_t  **byRect;       // by currentRect rectangle
+    encounterSet_t  ***byRegion;    // the world map: [vehicle != 0][region]
+} encounterTables_t;
 
-// a region of the world map in fldMap.unk_7C's lists (placeholder names, R7): a tile
-// rectangle, both edges inside; func_800654E0 takes the first one the party leader stands in
+// a region of the world map in fldMap.regions' lists (invented names, R7): a tile
+// rectangle, both edges inside; Fld_FindEncounters takes the first one the party leader stands in
 typedef struct {
-    u8  unk_0;                  // x from
-    u8  unk_1;                  // z from
-    u8  unk_2;                  // x to
-    u8  unk_3;                  // z to
-} UnkRegion_8012D184;
+    u8  x0;
+    u8  z0;
+    u8  x1;
+    u8  z1;
+} mapRegion_t;
 
 // The 32 0x20-byte records D_800D2D38 points at: part of the map data (Fld_LoadMapData sets
 // D_800D2D38 from the map's pointer table), run by the map's exec (Fld_CallMapProgram,
@@ -1048,10 +1053,10 @@ typedef struct {
     u8                  *soundBanks; // bits 0-1: the map's VABs, bit 7: its sequences
                                     // (Snd_OpenMapVabs)
     u8                  *unk_70;
-    unk8012D17C_t       unk_74;
-    UnkStruct_8012D180  *unk_78;    // set by func_800654E0
-    UnkRegion_8012D184  **unk_7C;   // the world map's two region lists, picked like unk_74's
-                                    // tables (func_800654E0)
+    encounterTables_t   encounterTables; // the random encounters of the map
+    encounterSet_t      *encounterSet; // those of the leader's place (Fld_FindEncounters)
+    mapRegion_t         **regions;  // the world map's two region lists, picked like
+                                    // encounterTables' tables
     scriptLoop_t        loops[20];  // the loop stack (Fld_ScrWhile)
 } fldMap_t;
 
@@ -1199,29 +1204,34 @@ extern menuState_t      mainMenuState;      // the main menu's state
 extern menuState_t      battleMenuState;    // the battle menus' state
 extern menuRing_t *menuRing;
 
-// the entry list the item windows show (4A38C, 4F968, 83188, 97C70)
-extern u8               D_8010E6C0[];       // filled by Btl_ListAutoSpells (858BC)
-extern u8               D_80104E00[];       // count per D_8010E6C0 slot
+// the entry list the item, skill and equipment windows and the shops show (invented names, R7),
+// filled by 33EE8 (Menu_FillItemList, Menu_FillSkillList, ...), and by the Auto Battle for its own
+// choice (858BC). An entry is an item, ARM, Fast Draw or spell id, 0xFF for none; its count is the
+// items held, an ARM's bullets, a skill's cost, or in 97C70's ARM lists the index in gameState.arms
+extern u8               menuListIds[];
+extern u8               menuListCounts[];
 
-// a character's nine stats, two rows (row 1: with a candidate entry in place). 33EE8's
-// Game_CalcStats and 97C70's func_800A8950 fill them; 48D0C, 4A38C, 4E220 and 6C9EC read them
-// (.bss, owner open)
-extern s16              D_801064C0[2][9];
+// a character's nine stats (STAT_*) with the equipment added, two rows: [0] as it stands, [1] with
+// a candidate item in one slot (the equipment list, the shop). 33EE8's Game_CalcStats and 97C70's
+// func_800A8950 fill them; 48D0C, 4C9D8, 4E220 and 6C9EC read them (.bss, owner open)
+extern s16              statTotals[2][9];
 
-// the highest level a character reaches (.sbss common: set by 10770's func_8002198C; 33EE8 and
-// 4E220 reach it through $gp)
-extern s16              D_800D2D50;
+// the highest level a character reaches, from 0: 98, in a demo 9 (.sbss common: set by 10770's
+// func_8002198C; 33EE8 and 4E220 reach it through $gp)
+extern s16              levelCap;
 
 // menu globals shared by the menu units
 extern u8               sysFlags;           // boot's setting byte 0: the file source
                                             // (SYSF_FILES, SYSF_CD, 123A8.h); 4E220,
                                             // 4F968: flags 0x22
-extern s16              D_800D2C88;         // 472B0, 48D0C, 4A38C, 4E220, 4F968
-extern u8               D_800D2CB4;         // 472B0, 83188: flags 0x1, 0x2, 0x4
-extern s16              D_800D2D5A;         // 4A38C, 4E220, 83188, 97C70: entries in the list
-extern s32              D_800D2E80;         // 4A38C, 83188: rows of the list window (.sbss
-extern s32              D_800D2E94;         // commons, defined by both)
-extern s32              D_800D2F88;         // 4A38C, 83188: rows shown
+extern s16              menuSound;          // the sound a window's WINMSG_UPDATE asks for, -1 for
+                                            // none: 1 a pick, 3 refused. Menu_RunMainMenu clears
+                                            // it before and plays it after (48D0C .. 4F968 set it)
+extern u8               cursorSounds;       // the sounds Menu_MoveCursor plays itself, CURSND_*
+extern s16              menuListLen;        // the entries of menuListIds (4E220: of its own list)
+extern s32              itemWinEntries;     // the entries that fit in the Item and the Skill window
+extern s32              skillWinEntries;    // (.sbss commons, defined by 4A38C and 83188)
+extern s32              menuListShown;      // the entries shown: less while the help line is
 // The world map mode (472B0, 4A38C, 4F968; the field units): 0 on the other maps; bits 0-6 the
 // world map's number + 1 ((worldMode & WORLD_MAP_MASK) - 1 indexes D_800186CC; 9E058, 33EE8),
 // and WORLDF_FLYING the flight view: 1EEF4 sets it with the altitude D_800D2D9C[2] leaving 0. It
@@ -1232,7 +1242,7 @@ extern s32              D_800D2F88;         // 4A38C, 83188: rows shown
 #define WORLDF_FLYING           0x80
 extern u8               worldMode;
 extern s16              worldRegion;        // the world map's region the party leader is in
-                                            // (func_800654E0, 546B4); the debug line's first
+                                            // (Fld_FindEncounters, 546B4); the debug line's first
                                             // number with worldMode set (func_80022684, 10770)
 
 // .sbss commons in main's range that only the overlays use so far

@@ -234,7 +234,7 @@ void Btl_Reset( btlCtx_t *ctx, s32 what );
 void Btl_CountRounds( btlCtx_t *ctx );          // into gameState.rounds and escapes
 
 // entering, running and leaving a battle
-void Btl_Start( s32 arg0 );                     // arg0: 546B4 func_800653E0 passes 0, unread
+void Btl_Start( s32 arg0 );                     // arg0: 546B4 Fld_RunEncounter passes 0, unread
 void Btl_Enter( void );
 void Btl_RestoreFieldQuads( void );
 s32  Btl_Frame( u32 pad );                      // the battle's frame; returns pad

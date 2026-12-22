@@ -51,7 +51,7 @@ void Btl_PartyWinClose( menuWindow_t *win )
 Btl_PartyWinUpdate
 
 WINMSG_UPDATE: mode 900 moves menuState slot and opens the window of the menu (win->menu) for
-that member, 901 waits under it; mode 902 moves the second cursor (menuState unk_4) and makes
+that member, 901 waits under it; mode 902 moves the second cursor (menuState target) and makes
 the pick (Btl_PickPartyTarget), 903 waits. Cecilia's Dual Cast opens her skill window
 a second time with flag 0x1000; backing out of that second window comes back here
 ================
@@ -71,7 +71,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
     case 900:
         menuState->slot = win->cursor[0];
         switch ( Menu_MoveCursor( win, partySize, 3, 1, 0 ) ) {
-        case 1:
+        case CURSOR_PICK:
             D_800D2F28 = 0;
             D_800D2C50 &= ~0x02000000;
             switch ( win->menu ) {
@@ -95,13 +95,13 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
                 win->mode = 901;
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             D_800D2F28 = 0;
             win->mode = 0;
             D_800D2C50 &= ~0x02000000;
             result = WINR_BACK;
             break;
-        case 3:
+        case CURSOR_SCROLL:
             break;
         }
         break;
@@ -109,9 +109,9 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
         win->mode = 900;
         break;
     case 902:
-        menuState->unk_4 = win->cursor[1];
+        menuState->target = win->cursor[1];
         switch ( Menu_MoveCursor( win, partySize, 3, 1, 1 ) ) {
-        case 1:
+        case CURSOR_PICK:
             D_800D2F28 = 0;
             win->mode = 903;
             D_800D2C50 &= ~0x02000000;
@@ -136,18 +136,18 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
                 break;
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             result = WINR_BACK;
             D_800D2F28 = 0;
             D_800D2C50 &= ~0x02000000;
-            menuState->unk_4 = -1;
+            menuState->target = -1;
             win->mode = 0;
             if ( win->menu == MENU_FORCE && ( win->flags & 0x1000 ) ) {
                 win->mode = 903;
                 result = WINR_BACK | 0x1000;
             }
             break;
-        case 3:
+        case CURSOR_SCROLL:
             break;
         }
         break;

@@ -1,5 +1,5 @@
-// 515FC.c -- the Tools window (handlers D_800C8B14); placeholder unit name (R7; boundary
-// evidence in reports/units.md)
+// 515FC.c -- the Tools windows of the party menu (mainMenuWindows[9..11], one per character, opened
+// by 48D0C's Menu_RunPartyMenu) (invented names, R7; reports/units.md section 5)
 
 #define PARTY_MENU_RING_AS_FIELDS /* decision N: see 472B0.h */
 #include "common.h"
@@ -8,24 +8,26 @@
 // BUG: this unit was compiled against a loose byte at partyMenuRing + 6 (the low byte of the
 // record's sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it
 // with lbu/sb, which no access to the s16 member gives
-extern u8               D_800D2E12;     // RULE-EXCEPTION: R2, decision N (see above)
+extern u8               partyMenuRequest;   // RULE-EXCEPTION: R2, decision N (see above)
 
 /*
 ================
-func_8006210C
+Menu_ToolsWinOpen
 
-First callback of this unit's menu table (D_800C8B14).
+WINMSG_OPEN: the window of character page, with the cursor on the selected tool. Draws the place
+the character is at (gameState.charMaps, placeNames), or "Cannot select.", into VRAM, for the
+window of a character who is not in the party
 ================
 */
-void func_8006210C( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *panels, RECT *rects,
-                    s32 numRects, s32 arg6, s32 page )
+void Menu_ToolsWinOpen( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *panels, RECT *rects,
+                        s32 numRects, s32 arg6, s32 page )
 {
     char *str;
 
     win->mode = page;
     win->cursor[0] = gameState.chars[win->mode].tool;
     win->cursor[1] = -1;
-    Menu_OpenWindow( win, D_800D29E0_panels, 0 );
+    Menu_OpenWindow( win, noPanels, 0 );
 
     Game_TestFlag( win->mode + 500 );
     if ( Game_TestFlag( win->mode + 500 ) ) {
@@ -38,24 +40,26 @@ void func_8006210C( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *panels, 
 
 /*
 ================
-func_800621F4
+Menu_ToolsWinClose
+
+WINMSG_CLOSE: releases the window (no panels)
 ================
 */
-void func_800621F4( menuWindow_t *win )
+void Menu_ToolsWinClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D29E0_panels, 0 );
+    Menu_CloseWindow( win, noPanels, 0 );
 }
 
 /*
 ================
-func_8006221C
+Menu_ToolsWinUpdate
 
-Tools window input: with tools and Game_FindInParty, moves the cursor over the character's
-(win->unk_20) four tools; picking one selects it (Game_SetTool) and shows its description
-(D_80018054), keys 9..11 only select it. Without a picked tool the message closes
+WINMSG_UPDATE: for a member of the party with tools, moves the cursor over the character's four
+tools and selects the one under it (Game_SetTool). While the help button is held, shows the
+tool's help line (toolHelp)
 ================
 */
-s32 func_8006221C( menuWindow_t *win )
+s32 Menu_ToolsWinUpdate( menuWindow_t *win )
 {
     gameChar_t      *ch;
     s32             n;
@@ -74,7 +78,7 @@ s32 func_8006221C( menuWindow_t *win )
     }
     if ( n != 0 && Game_FindInParty( win->mode ) ) {
         switch ( Menu_MoveCursor( win, n, 1, n, 0 ) ) {
-        case -1:
+        case CURSOR_HELP:
             Game_SetTool( win->mode, win->cursor[0] );
             tool = ch->tools[win->cursor[0]];
             if ( win->cursor[0] != win->cursor[1] || Menu_IsHelpClosed() ) {
@@ -82,15 +86,15 @@ s32 func_8006221C( menuWindow_t *win )
                 show = 1;
             }
             break;
-        case 9:
-        case 10:
-        case 11:
+        case CURSOR_LEFT:
+        case CURSOR_RIGHT:
+        case CURSOR_PAGE_KEY:
             Game_SetTool( win->mode, win->cursor[0] );
             break;
         }
     }
     if ( tool >= 0 && !( win->flags & WINF_HOVER ) ) {
-        Menu_OpenHelp( D_80018054[tool], show, 24, 190, 0x110, 0x20, PANELF_INSTANT );
+        Menu_OpenHelp( toolHelp[tool], show, 24, 190, 0x110, 0x20, PANELF_INSTANT );
         return 0;
     }
     Menu_CloseHelp();
@@ -99,14 +103,14 @@ s32 func_8006221C( menuWindow_t *win )
 
 /*
 ================
-func_800623DC
+Menu_ToolsWinDraw
 
-Draws the window of page win->unk_20 (a character id): with Game_FindInParty set, the selected
-tool's name (toolNames) and the character's four tools with the cursor, else a bar; then the
-portrait, dimmed to a quarter by the Game_TestFlag / Game_FindInParty tests.
+WINMSG_DRAW: for a member of the party, the selected tool's name (toolNames) and the character's
+four tools with the cursor, else the place name Menu_ToolsWinOpen drew; then the face, dimmed to a
+quarter when the character cannot be picked
 ================
 */
-void func_800623DC( menuWindow_t *win, u_long *ot )
+void Menu_ToolsWinDraw( menuWindow_t *win, u_long *ot )
 {
     menuPanel_t *panel;
     gameChar_t *chr;
@@ -160,8 +164,8 @@ void func_800623DC( menuWindow_t *win, u_long *ot )
                 Menu_DrawCursor( 8, 28, 128, 12, 1 );
             }
         }
-        face = func_80045F84( win->mode );
-        if ( D_800D2E12 || Game_TestFlag( 0x1F7 ) ) {
+        face = Game_GetCharLook( win->mode );
+        if ( partyMenuRequest || Game_TestFlag( 0x1F7 ) ) {
             panel->bright = Game_TestFlag( win->mode + 500 ) ? shade / 4 : shade;
         } else {
             panel->bright = Game_FindInParty( win->mode ) ? shade : shade / 4;
@@ -172,19 +176,25 @@ void func_800623DC( menuWindow_t *win, u_long *ot )
     }
 }
 
-RECT D_800C8B14_rects[] = {};
-menuWindowHandler_t D_800C8B14[6] = {
-    Menu_WinSetup, func_8006210C, func_800621F4, func_8006221C, func_800623DC, Menu_WinDrawPanels,
+RECT toolsWinRects[] = {};
+menuWindowHandler_t toolsWinHandlers[6] = {
+    Menu_WinSetup,
+    Menu_ToolsWinOpen,
+    Menu_ToolsWinClose,
+    Menu_ToolsWinUpdate,
+    Menu_ToolsWinDraw,
+    Menu_WinDrawPanels
 };
 
 /*
 ================
-func_800627A0
+Menu_ToolsWindow
 
-Window message dispatcher: runs handler msg of D_800C8B14 (no panels, no rects)
+Message dispatcher of the Tools windows, mainMenuWindows[MAINWIN_TOOLS] and the two after it; runs
+handler msg of toolsWinHandlers (no panels, no rects). page (WINMSG_OPEN) is the character
 ================
 */
-void func_800627A0( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3, s32 page )
+void Menu_ToolsWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3, s32 page )
 {
-    D_800C8B14[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8B14_rects, 0, 2, page );
+    toolsWinHandlers[msg]( win, arg2, arg3, noPanels, toolsWinRects, 0, 2, page );
 }

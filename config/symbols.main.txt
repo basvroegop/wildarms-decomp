@@ -1140,14 +1140,14 @@ D_800D29A4 = 0x800D29A4; // size:0x5
 D_800D29AC = 0x800D29AC; // size:0x8
 // 4A38C and 4E220 .data: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each), and the RECT[2] whose fields
-// func_8005CBB8 (4A38C) reads
-D_800C8960_rects = 0x800C8960; // type:RECT size:0x0
-D_800C8978_rects = 0x800C8978; // type:RECT size:0x0
-D_800C8AB8_rects = 0x800C8AB8; // type:RECT size:0x0
-D_800C8AD0_rects = 0x800C8AD0; // type:RECT size:0x0
-D_800C8990 = 0x800C8990; // size:0x10
-// in 472B0_tail, after mainMenuWindowDescs[12]: three offsets by party size that func_80059A3C (48D0C) adds
-D_800C892C = 0x800C892C; // size:0xC
+// Menu_SkillWinDraw (4A38C) reads
+itemWinRects = 0x800C8960; // type:RECT size:0x0
+itemMenuWinRects = 0x800C8978; // type:RECT size:0x0
+autoBattleWinRects = 0x800C8AB8; // type:RECT size:0x0
+optionsWinRects = 0x800C8AD0; // type:RECT size:0x0
+skillWinRects = 0x800C8990; // size:0x10
+// in 472B0_tail, after mainMenuWindowDescs[12]: three offsets by party size that Menu_RunPartyMenu (48D0C) adds
+partyMenuOffsets = 0x800C892C; // size:0xC
 // 827E4 and 83188 .data and .sdata: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each)
 btlPartyWinRects = 0x800CA470; // type:RECT size:0x0
@@ -1159,7 +1159,7 @@ btlForceWinRects = 0x800CA518; // type:RECT size:0x0
 autoFastDrawOrder = 0x800CA564; // size:0x39
 // 515FC .data: the empty rect list of its windows (a zero-length RECT array at the address of the
 // handler table after it)
-D_800C8B14_rects = 0x800C8B14; // type:RECT size:0x0
+toolsWinRects = 0x800C8B14; // type:RECT size:0x0
 btlFormationWinRects = 0x800CA488; // size:0x10
 btlStatusWinRects = 0x800CA4B0; // size:0x10
 btlSkillWinRects = 0x800CA4F0; // size:0x10
@@ -1193,12 +1193,12 @@ D_800D2AF0 = 0x800D2AF0; // size:0x4 allow_duplicated:True
 D_800CA458_rects = 0x800CA458; // size:0x0 allow_duplicated:True
 D_800CA458 = 0x800CA458; // size:0x18 allow_duplicated:True
 // .sbss: the empty panel list of the windows without panels (48D0C, 4F968, 515FC, 546B4; a
-// zero-length list at the address of the .sbss variable D_800D29E0, which 546B4 reaches through
+// zero-length list at the address of the .sbss variable wipeMode, which 546B4 reaches through
 // $gp)
-D_800D29E0_panels = 0x800D29E0; // size:0x0 allow_duplicated:True
-D_800D29E0 = 0x800D29E0; // size:0x4 allow_duplicated:True
-// 546B4 .sbss (C, static): the SVECTOR whose members func_80065B20's asm reaches as $gp + 2 / + 4
-D_800D2A1C = 0x800D2A1C; // size:0x8
+noPanels = 0x800D29E0; // size:0x0 allow_duplicated:True
+wipeMode = 0x800D29E0; // size:0x4 allow_duplicated:True
+// 546B4 .sbss (C, static): the SVECTOR whose members Btl_DrawWipe's asm reaches as $gp + 2 / + 4
+wipeRot = 0x800D2A1C; // size:0x8
 // 966F8 .sdata (C): the panel rects; the asm users reach the members of D_800D2940 as
 // D_800D2940 + n
 D_800D2930 = 0x800D2930; // type:RECT size:0x8
@@ -1676,6 +1676,59 @@ hanpanTrailX = 0x8012DAC0;
 hanpanTrailZ = 0x8012DB38;
 quarterAttrs = 0x80134B58;
 grappleRope = 0x800D2CA0;
+// 48D0C, 515FC, 472B0 (lane 123): the party menu and the party window, the Tools windows,
+// what the menus share (sounds, the stats, the empty panel list)
+toolHelp = 0x80018054;
+partyWinRects = 0x800C8938;
+partyWinHandlers = 0x800C8948;
+menuSound = 0x800D2C88;
+cursorSounds = 0x800D2CB4;
+partyMenuChars = 0x800D2D00;
+partyMenuRequest = 0x800D2E12;
+partyWinPanels = 0x800DC8D8;
+statTotals = 0x801064C0;
+// 4A38C (lane 123): the Item and Skill windows of the main menu, and the entry list
+// the list windows share (also 4E220, 4F968, 83188, 858BC, 97C70)
+skillNameTables = 0x800C75FC;
+skillHelpTables = 0x800C7608;
+skillWinHandlers = 0x800C89A0;
+menuListLen = 0x800D2D5A;
+itemWinEntries = 0x800D2E80;
+skillWinEntries = 0x800D2E94;
+skillHelpShown = 0x800D2F4C;
+menuListShown = 0x800D2F88;
+skillWinPanels = 0x800DC908;
+menuListCounts = 0x80104E00;
+menuListIds = 0x8010E6C0;
+// 4C9D8 (lane 123): the Equip window of the main menu and the equipment list it opens
+equipWinRects = 0x800C89B8;
+equipWinHandlers = 0x800C89C8;
+equipListWinRects = 0x800C89E0;
+equipListWinHandlers = 0x800C89F0;
+equipWinPanels = 0x800DC938;
+equipListWinPanels = 0x800DC968;
+// 4E220 (lane 123): the Status, Auto Battle and Options windows of the main menu, the
+// level cap (10770, 33EE8) and the debug flags (10770, 55710)
+statusWinRects = 0x800C8A08;
+statusSprtX = 0x800C8A28;
+statusSprtY = 0x800C8A3C;
+statusSprtW = 0x800C8A50;
+statusSprtH = 0x800C8A64;
+statusSprtU = 0x800C8A78;
+statusSprtV = 0x800C8A8C;
+statusWinHandlers = 0x800C8AA0;
+debugFlags = 0x800D2C5C;
+levelCap = 0x800D2D50;
+optionCount = 0x800D2E28;
+statusWinPanels = 0x800DC998;
+// 546B4 (lane 123): the random encounters of the field and the wipe that opens a battle; the script
+// command that sets one (33EE8), the battle's music (55710, 62670), the place name's actor (13CAC, 33EE8)
+encountersOn = 0x800D2C94;
+btlMusic = 0x800D2CCC;
+encounterDelay = 0x800D2D3C;
+placeActor = 0x800D2EBE;
+wipeMatrix = 0x800DCA08;
+fldEncounter = 0x800E10F8;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3058,6 +3111,82 @@ Fld_LoadQuarterAttrs = 0x800437C0; // type:func
 Fld_FindSlope = 0x80043E34; // type:func
 Fld_BlockStep = 0x80044360; // type:func
 Fld_LeaderHitsActor = 0x800449B0; // type:func
+// 48D0C, 515FC, 472B0 (lane 123): the party menu and the party window, the Tools windows,
+// what the menus share (sounds, the stats, the empty panel list)
+Menu_ClearState = 0x800585CC; // type:func
+Menu_UseItem = 0x800588A4; // type:func
+Menu_CastSpell = 0x80058998; // type:func
+Menu_IsPlayerFree = 0x80058A08; // type:func
+Menu_ListPartyChars = 0x8005992C; // type:func
+Menu_RunPartyMenu = 0x80059A3C; // type:func
+Menu_PartyWinOpen = 0x8005A164; // type:func
+Menu_PartyWinClose = 0x8005A1E0; // type:func
+Menu_PartyWinUpdate = 0x8005A208; // type:func
+Menu_PartyWinDraw = 0x8005A3EC; // type:func
+Menu_ToolsWinOpen = 0x8006210C; // type:func
+Menu_ToolsWinClose = 0x800621F4; // type:func
+Menu_ToolsWinUpdate = 0x8006221C; // type:func
+Menu_ToolsWinDraw = 0x800623DC; // type:func
+Menu_ToolsWindow = 0x800627A0; // type:func
+// 4A38C (lane 123): the Item and Skill windows of the main menu, and the entry list
+// the list windows share (also 4E220, 4F968, 83188, 858BC, 97C70)
+Menu_ItemWinOpen = 0x8005B028; // type:func
+Menu_ItemWinClose = 0x8005B0B8; // type:func
+Menu_ItemWinUpdate = 0x8005B0E0; // type:func
+Menu_GetItemBright = 0x8005B55C; // type:func
+Menu_ItemWinDraw = 0x8005B5F8; // type:func
+Menu_ItemMenuWinOpen = 0x8005BBC8; // type:func
+Menu_ItemMenuWinClose = 0x8005BC00; // type:func
+Menu_ItemMenuWinUpdate = 0x8005BC28; // type:func
+Menu_ItemMenuWinDraw = 0x8005BDA8; // type:func
+Menu_ItemMenuWindow = 0x8005BF18; // type:func
+Menu_GetSkillWinChar = 0x8005C05C; // type:func
+Menu_SkillWinOpen = 0x8005C130; // type:func
+Menu_SkillWinClose = 0x8005C278; // type:func
+Menu_SkillWinUpdate = 0x8005C2A0; // type:func
+Menu_GetSkillBright = 0x8005CA40; // type:func
+Menu_SkillWinDraw = 0x8005CBB8; // type:func
+// 4C9D8 (lane 123): the Equip window of the main menu and the equipment list it opens
+Menu_EquipWinOpen = 0x8005D5F8; // type:func
+Menu_EquipWinClose = 0x8005D630; // type:func
+Menu_EquipWinUpdate = 0x8005D658; // type:func
+Menu_GetMemberBright = 0x8005D9F4; // type:func
+Menu_EquipWinDraw = 0x8005DA60; // type:func
+Menu_EquipListWinOpen = 0x8005DE0C; // type:func
+Menu_EquipListWinClose = 0x8005DE80; // type:func
+Menu_EquipListWinUpdate = 0x8005DEA8; // type:func
+Menu_EquipListWinDraw = 0x8005E17C; // type:func
+Menu_EquipListWindow = 0x8005EDE4; // type:func
+// 4E220 (lane 123): the Status, Auto Battle and Options windows of the main menu, the
+// level cap (10770, 33EE8) and the debug flags (10770, 55710)
+Menu_StatusWinOpen = 0x8005EE40; // type:func
+Menu_StatusWinClose = 0x8005EE88; // type:func
+Menu_StatusWinUpdate = 0x8005EEB0; // type:func
+Menu_StatusWinDraw = 0x8005F278; // type:func
+Menu_AutoBattleWinOpen = 0x8005FA78; // type:func
+Menu_AutoBattleWinClose = 0x8005FB08; // type:func
+Menu_AutoBattleWinUpdate = 0x8005FB30; // type:func
+Menu_AutoBattleWinDraw = 0x8005FE24; // type:func
+Menu_OptionsWinOpen = 0x800600BC; // type:func
+Menu_OptionsWinClose = 0x8006012C; // type:func
+Menu_OptionsWinUpdate = 0x80060154; // type:func
+Menu_OptionsWinDraw = 0x800602F8; // type:func
+// 546B4 (lane 123): the random encounters of the field and the wipe that opens a battle; the script
+// command that sets one (33EE8), the battle's music (55710, 62670), the place name's actor (13CAC, 33EE8)
+Fld_ScrEncounter = 0x8004E9F0; // type:func
+Fld_ResetEncounter = 0x800652D4; // type:func
+Btl_StartWipe = 0x80065310; // type:func
+Fld_IsEncounterPending = 0x800653D0; // type:func
+Fld_RunEncounter = 0x800653E0; // type:func
+Fld_RefreshEncounters = 0x800654CC; // type:func
+Fld_FindEncounters = 0x800654E0; // type:func
+Fld_SetEncounter = 0x800656DC; // type:func
+Fld_GetEncounterKind = 0x800657C8; // type:func
+Fld_StepEncounters = 0x800659B0; // type:func
+Btl_DrawWipe = 0x80065B20; // type:func
+// 33EE8 (lane 123): the face and sprites the status windows, the shop and the map loader take
+// for a character
+Game_GetCharLook = 0x80045F84; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

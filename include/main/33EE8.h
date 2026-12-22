@@ -145,7 +145,7 @@ void Menu_FillEquipList( menuWindow_t *win, s32 ch, s32 slot );
 void Menu_FillHeldItems( void );
 void Menu_StoreItemList( void );
 void Menu_SortItems( void );
-s32  func_80045F84( s32 n );
+s32  Game_GetCharLook( s32 n );
 s32  Menu_WarnColour( s32 value, s32 max, s32 status );   // 2 when value <= max / 10 or status
 s32  Menu_CharColour( gameChar_t *ch );           // text colour flags for ch
 s32  Menu_ValueColour( s32 value, s32 max );       // text colour of value out of max: 6 at 0, 5 at
@@ -155,7 +155,7 @@ s32  Game_CountItem( s32 id );          // how many of entry id the list holds
 s32  Game_CountEquipped( s32 id );       // equipment slots holding entry id
 s32  Game_CanEquip( s32 ch, s32 slot, s32 i );
 s32  Game_GetEquipStat( UnkStruct_800A8950 *rec, s32 i, s32 id );
-void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list );       // fills D_801064C0 from ch
+void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list );       // fills statTotals from ch
 void Game_RaiseLevelStats( s32 id, s32 level );
 s32  Game_AddExp( s32 id, s32 exp );    // levels gained
 void Fld_ResetSteps( void );
@@ -273,7 +273,7 @@ s32  func_8004D5E0( s32 arg0 );
 s32  Fld_ScrShowActor( s32 op );
 s32  Fld_ScrMoves( void );
 s32  Fld_ScrScreen( void );
-s32  func_8004E9F0( void );
+s32  Fld_ScrEncounter( void );
 s32  func_8004ECB0( void );
 s32  Fld_ScrTint( s32 op );
 s32  func_8004F394( void );

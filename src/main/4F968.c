@@ -3,7 +3,7 @@
 #include "common.h"
 #include "main/main.h"
 
-// pages 9 and 10 build their row list from this slot of D_8010E6C0/D_80104E00 on
+// pages 9 and 10 build their row list from this slot of menuListIds/menuListCounts on
 #define PAGE_LIST_FIRST 64
 
 u8 D_800D26F4 = 0;
@@ -91,7 +91,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
     win->mode = ( win->flags >> WINF_PAGE_SHIFT ) & 0xF;
 
     switch ( win->mode ) {
-    case 0:
+    case OPTION_CONTROLLER:
         win->panel.rect.x = 30;
         win->panel.rect.y = 64;
         win->panel.rect.w = 256;
@@ -101,7 +101,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         D_800D2714 = 1;
         break;
 
-    case 1:
+    case OPTION_MVS:
         win->cursor[0] = gameSettings.battleView;
         win->panel.rect.x = 120;
         win->panel.rect.y = 80;
@@ -112,7 +112,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         D_800D2714 = 1;
         break;
 
-    case 2:
+    case OPTION_SOUND:
         i = 1;
         win->cursor[0] = gameSettings.soundMode;
         if ( sysFlags & 0x22 ) {
@@ -127,7 +127,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         D_800D2714 = 2;
         break;
 
-    case 3:
+    case OPTION_SAVER:
         win->cursor[0] = gameSettings.screenSaver;
         win->panel.rect.x = 120;
         win->panel.rect.y = 112;
@@ -138,7 +138,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         D_800D2714 = 2;
         break;
 
-    case 4:
+    case OPTION_CURSOR:
         win->cursor[0] = gameSettings.cursorMemory;
         win->panel.rect.x = 120;
         win->panel.rect.y = 128;
@@ -149,12 +149,12 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         D_800D2714 = 2;
         break;
 
-    case 5:
+    case OPTION_SCREEN:
         D_800D2710 = 1;
         D_800D2714 = 1;
         D_800D270C = 0;
-        mainMenuWindows[0].flags &= ~WINF_SHOWN;
-        mainMenuWindows[8].flags &= ~WINF_SHOWN;
+        mainMenuWindows[MAINWIN_PARTY].flags &= ~WINF_SHOWN;
+        mainMenuWindows[MENU_OPTIONS].flags &= ~WINF_SHOWN;
         win->panel.rect.x = 96;
         win->panel.rect.y = 96;
         win->panel.rect.w = 128;
@@ -162,8 +162,8 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         win->panel.rect.h = 64;
         break;
 
-    case 9:
-    case 10:
+    case OPTION_MAP:
+    case OPTION_TELEPORT:
         D_800D2710 = 10;
         D_800D2714 = 1;
         count = 0;
@@ -176,8 +176,8 @@ void Menu_OptionPageOpen( menuWindow_t *win )
             for ( i = 0; i < 15; i++ ) {
                 if ( ( Game_TestFlag( i + 460 ) || ( sysFlags & 0x22 ) )
                      && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
-                    D_8010E6C0[PAGE_LIST_FIRST + count] = D_800186CC[i].unk_0;
-                    D_80104E00[PAGE_LIST_FIRST + count] = i + 1;
+                    menuListIds[PAGE_LIST_FIRST + count] = D_800186CC[i].unk_0;
+                    menuListCounts[PAGE_LIST_FIRST + count] = i + 1;
                     count++;
                 }
             }
@@ -188,15 +188,15 @@ void Menu_OptionPageOpen( menuWindow_t *win )
             win->panel.rect.w = 176;
             win->panel.rect.h = 176;
             for ( i = 0; i < 128; i++ ) {
-                D_8010E6C0[PAGE_LIST_FIRST + count] = i;
-                D_80104E00[PAGE_LIST_FIRST + count] = i + 1;
+                menuListIds[PAGE_LIST_FIRST + count] = i;
+                menuListCounts[PAGE_LIST_FIRST + count] = i + 1;
                 for ( j = 0; D_8001879E[j] != 0xFF; j++ ) {
                     if ( D_8001879E[j] == i ) {
-                        D_80104E00[PAGE_LIST_FIRST + count] = 0;
+                        menuListCounts[PAGE_LIST_FIRST + count] = 0;
                         break;
                     }
                 }
-                if ( D_80104E00[PAGE_LIST_FIRST + count] ) {
+                if ( menuListCounts[PAGE_LIST_FIRST + count] ) {
                     if ( gameState.map == i ) {
                         win->cursor[0] = count;
                     }
@@ -214,14 +214,14 @@ void Menu_OptionPageOpen( menuWindow_t *win )
                 Menu_DrawText( D_800D2718, 320, ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
                                textColour | 0x300 );
             } else {
-                Menu_DrawText( placeNames[D_8010E6C0[PAGE_LIST_FIRST + i + win->top]], 320,
+                Menu_DrawText( placeNames[menuListIds[PAGE_LIST_FIRST + i + win->top]], 320,
                                ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
                                textColour | 0x300 );
             }
         }
         break;
     }
-    Menu_OpenWindow( win, D_800D29E0_panels, 0 );
+    Menu_OpenWindow( win, noPanels, 0 );
 }
 
 /*
@@ -231,7 +231,7 @@ Menu_OptionPageClose
 */
 void Menu_OptionPageClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D29E0_panels, 0 );
+    Menu_CloseWindow( win, noPanels, 0 );
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/4F968", Menu_OptionPageUpdate);
@@ -278,15 +278,15 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
     sel = win->cursor[0];
     if ( win->mode != 3 || sel < 2 ) {
         switch ( Menu_MoveCursor( win, D_800D270C, D_800D2710, D_800D2714, 0 ) ) {
-        case 1:
-            D_800D2C88 = 1;
+        case CURSOR_PICK:
+            menuSound = 1;
             switch ( win->mode ) {
-            case 0:
+            case OPTION_CONTROLLER:
                 break;
-            case 1:
+            case OPTION_MVS:
                 gameSettings.battleView = win->cursor[0];
                 break;
-            case 2:
+            case OPTION_SOUND:
                 sel = win->cursor[0];
                 if ( sel < 2 ) {
                     gameSettings.soundMode = sel;
@@ -307,7 +307,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                     sndFlags = i;
                 }
                 break;
-            case 3:
+            case OPTION_SAVER:
                 if ( win->cursor[0] < 2 ) {
                     gameSettings.screenSaver = win->cursor[0];
                     if ( gameSettings.screenSaver != 0 ) {
@@ -315,17 +315,17 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                     }
                 }
                 break;
-            case 4:
+            case OPTION_CURSOR:
                 if ( win->cursor[0] < 2 ) {
                     gameSettings.cursorMemory = win->cursor[0];
                 } else {
                     gameSettings.cmdCursorFixed = win->cursor[0] & 1;
                 }
                 break;
-            case 9:
-            case 10:
+            case OPTION_MAP:
+            case OPTION_TELEPORT:
                 if ( D_800D270C > 0 ) {
-                    n = D_80104E00[PAGE_LIST_FIRST + win->cursor[0]];
+                    n = menuListCounts[PAGE_LIST_FIRST + win->cursor[0]];
                     if ( n != 0 ) {
                         i = -n;
                         if ( win->mode == 9 ) {
@@ -338,31 +338,31 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                 break;
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             D_800D26F4 = 0;
-            mainMenuWindows[0].flags |= WINF_SHOWN;
-            mainMenuWindows[8].flags |= WINF_SHOWN;
+            mainMenuWindows[MAINWIN_PARTY].flags |= WINF_SHOWN;
+            mainMenuWindows[MENU_OPTIONS].flags |= WINF_SHOWN;
             ret = WINR_CLOSE;
             break;
-        case 3:
+        case CURSOR_SCROLL:
             if ( win->mode == 9 || win->mode == 10 ) {
-                if ( D_80104E00[PAGE_LIST_FIRST + win->cursor[0]] != 0 ) {
+                if ( menuListCounts[PAGE_LIST_FIRST + win->cursor[0]] != 0 ) {
                     color = textColour;
                 } else {
                     color = D_800D255C;
                 }
-                Menu_DrawText( placeNames[D_8010E6C0[PAGE_LIST_FIRST + win->cursor[0]]], 320,
+                Menu_DrawText( placeNames[menuListIds[PAGE_LIST_FIRST + win->cursor[0]]], 320,
                                win->cursor[0] % D_800D2710 * 16 + 288, 17, 0, color | 0x300 );
             }
             break;
-        case 4:
-        case 11:
+        case CURSOR_PAGE:
+        case CURSOR_PAGE_KEY:
             for ( i = 0; i < D_800D2710; i++ ) {
                 if ( i >= D_800D270C ) {
                     Menu_DrawText( D_800D2718, 320, ( i + win->top ) % D_800D2710 * 16 + 288, 17,
                                    0, textColour | 0x300 );
                 } else {
-                    Menu_DrawText( placeNames[D_8010E6C0[PAGE_LIST_FIRST + i + win->top]], 320,
+                    Menu_DrawText( placeNames[menuListIds[PAGE_LIST_FIRST + i + win->top]], 320,
                                    ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
                                    textColour | 0x300 );
                 }
@@ -372,13 +372,13 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
     }
 
     switch ( win->mode ) {
-    case 0:
-    case 1:
-    case 2:
-    case 4:
-    case 9:
+    case OPTION_CONTROLLER:
+    case OPTION_MVS:
+    case OPTION_SOUND:
+    case OPTION_CURSOR:
+    case OPTION_MAP:
         break;
-    case 3:
+    case OPTION_SAVER:
         if ( win->cursor[0] >= 2 ) {
             step = win->cursor[0] == 2 ? 3600 : 60;
             if ( ( pad & 0x10000 ) && win->cursor[0] == 3 ) {
@@ -400,7 +400,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
             gameSettings.saverSeconds = saverDelay % 3600 / 60;
         }
         break;
-    case 5:
+    case OPTION_SCREEN:
         func_80022980( 1 );
         // BUG: pos stays unset for entry 0 (the screen offset), yet the clamps below go through it
         if ( win->cursor[0] != 0 ) {
@@ -489,7 +489,7 @@ time on page 3, the offsets and positions on page 5, the 9/10 lists) and the cur
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail leaves the jump
-// table's delay slot empty because $v0 is live at the exit; decision A, as func_8005B5F8)
+// table's delay slot empty because $v0 is live at the exit; decision A, as Menu_ItemWinDraw)
 s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
 {
     s32 x;
@@ -508,12 +508,12 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
         Menu_SetDrawTarget( ot, &win->panel );
         textSpacing.unk_0 = -7;
         switch ( win->mode ) {
-        case 0:
+        case OPTION_CONTROLLER:
             Menu_Printf( x, y, textColour, 0, D_80017D90 + 1 );
             Menu_SetTPage( 960, 256 );
             break;
 
-        case 1:
+        case OPTION_MVS:
             Menu_DrawSprt( x, y | ( gameSettings.battleView << 4 ), 12, 12, 0, 180, 32, 499 );
             for ( i = 0; i < 4; i++ ) {
                 Menu_DrawSprt( x, y + i * 16, 12, 12, 12, 180, 48, 499 );
@@ -524,7 +524,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             Menu_DrawCursor( x, y | ( win->cursor[0] << 4 ), 108, 13, 2 );
             break;
 
-        case 2:
+        case OPTION_SOUND:
             Menu_DrawSprt( x + gameSettings.soundMode * 66, y, 12, 12, 0, 180, 32, 499 );
             for ( i = 0; i < 2; i++ ) {
                 Menu_DrawSprt( x + i * 66, y, 12, 12, 12, 180, 48, 499 );
@@ -556,7 +556,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             }
             break;
 
-        case 3:
+        case OPTION_SAVER:
             Menu_DrawSprt( x + gameSettings.screenSaver * 52, y, 12, 12, 0, 180, 32, 499 );
             for ( i = 0; i < 2; i++ ) {
                 Menu_DrawSprt( x + i * 52, y, 12, 12, 12, 180, 48, 499 );
@@ -580,7 +580,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             }
             break;
 
-        case 4:
+        case OPTION_CURSOR:
             Menu_Printf( x, y + 18, textColour, 0, cmdCursorLabel + 1 );
             Menu_SetTPage( 960, 256 );
             Menu_DrawSprt( x + gameSettings.cursorMemory * 68, y, 12, 12, 0, 180, 32, 499 );
@@ -602,7 +602,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             }
             break;
 
-        case 5:
+        case OPTION_SCREEN:
             Menu_Printf( x, y, textColour, 0, screenEntryLabels[win->cursor[0]] + 1 );
             Menu_Printf( x, y + 20, textColour, 0, screenUpDownLabel + 1 );
             Menu_Printf( x, y + 32, textColour, 0, screenLeftRightLabel + 1 );
@@ -619,8 +619,8 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             Menu_SetTPage( 960, 256 );
             break;
 
-        case 9:
-        case 10:
+        case OPTION_MAP:
+        case OPTION_TELEPORT:
             if ( D_800D270C > D_800D2710 ) {
                 Menu_DrawScrollMark( ( win->cursor[0] << 4 ) * ( D_800D2710 - 1 )
                                      / ( D_800D270C - 1 ) + y - 1 );
@@ -631,7 +631,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
                 if ( i >= D_800D270C ) {
                     break;
                 }
-                if ( D_80104E00[PAGE_LIST_FIRST + i + win->top] != 0 ) {
+                if ( menuListCounts[PAGE_LIST_FIRST + i + win->top] != 0 ) {
                     color = textColour;
                 } else {
                     color = D_800D255C;
@@ -642,8 +642,8 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
                 } else {
                     Menu_Printf(
                         x, y + i * 16, color, 0, "%s%02d",
-                        func_80060588( D_80104E00[PAGE_LIST_FIRST + i + win->top] - 1 ),
-                        func_800605D8( D_80104E00[PAGE_LIST_FIRST + i + win->top] - 1 ) );
+                        func_80060588( menuListCounts[PAGE_LIST_FIRST + i + win->top] - 1 ),
+                        func_800605D8( menuListCounts[PAGE_LIST_FIRST + i + win->top] - 1 ) );
                     Menu_SetTPage( 960, 256 );
                     Menu_DrawSprt( x + 28, y + i * 16, 132, 12, 0,
                                    ( i + win->top ) % D_800D2710 * 16 + 32, 960, 271 );
@@ -674,5 +674,5 @@ void Menu_OptionPageWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     // interim: the empty rect list (count 0) has no symbol of its own; retail passes the start of
     // this unit's .data, which is D_800C8AE8 (possibly a zero-length RECT array defined there)
-    D_800C8AFC[msg]( win, arg2, arg3, D_800D29E0_panels, (RECT *)D_800C8AE8, 0, 2 );
+    D_800C8AFC[msg]( win, arg2, arg3, noPanels, (RECT *)D_800C8AE8, 0, 2 );
 }

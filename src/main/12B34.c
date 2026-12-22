@@ -140,7 +140,7 @@ void func_80023FA8( void )
 func_80024024
 
 Loads part n of file block -6 (from the CD, or from the development unit's memory) into block
--7, n from func_80045F84 (4 while D_8010DFB8.unk_D4 is set), and unpacks it with block -6
+-7, n from Game_GetCharLook (4 while D_8010DFB8.unk_D4 is set), and unpacks it with block -6
 ================
 */
 void func_80024024( void )
@@ -151,7 +151,7 @@ void func_80024024( void )
     if ( D_8010DFB8.unk_D4 ) {
         n = 4;
     } else {
-        n = func_80045F84( n );
+        n = Game_GetCharLook( n );
     }
     if ( sysFlags & SYSF_FILES ) {
         do {

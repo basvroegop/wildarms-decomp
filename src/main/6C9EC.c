@@ -41,7 +41,7 @@ Btl_ShowMessage
 Puts battle message id (BTL_MSG_*) in the message box btlMsgBox (invented name, R7), built in
 btlMessageText by the id's kind (btlMessageKinds): btlMessages[id] alone; a character's name
 (group GROUP_PARTY: for a party of two or more the next message) or a monster group's before it;
-an item's name (itemNames, also kept in the box); a party skill's (D_800C75FC: the ARM, Fast
+an item's name (itemNames, also kept in the box); a party skill's (skillNameTables: the ARM, Fast
 Draw or spell names by slot); an enemy skill's with the monster's and the character's names; a
 Force command's (forceNames); or a name of D_80019E00 spliced in. arg3 and arg4 are the message
 arguments of D_8010DFB8, arg5 goes to the box's flags (BOXF_*)
@@ -64,7 +64,7 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
     s32             n;
 
     box = &btlMsgBox;
-    names = D_800C75FC[slot];
+    names = skillNameTables[slot];
     box->state = 1;
     box->timer = 40;
     D_8010DFB8.unk_0[0].n = arg3;
@@ -475,7 +475,7 @@ s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
             n -= gameState.fastDraws[ctx->party->unit[member].cmds[1].unk_2].cost;
         }
         ok = 0;
-        if ( !( gameState.chars[member].unk_1 & 0x30 ) ) {
+        if ( !( gameState.chars[member].states & 0x30 ) ) {
             ok = n - gameState.fastDraws[index].cost >= 0;
         }
         return ok;
@@ -488,7 +488,7 @@ s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
             n -= Game_GetSpellDef( ctx->party->unit[member].cmds[1].action )->cost;
         }
         ok = 0;
-        if ( !( gameState.chars[member].unk_1 & 0x30 ) ) {
+        if ( !( gameState.chars[member].states & 0x30 ) ) {
             ok = n - Game_GetSpellDef( id )->cost >= 0;
         }
         return ok;
@@ -552,8 +552,8 @@ s32 Btl_GetItemCountLeft( s32 slot )
     s32 n;
     s32 i;
 
-    id = D_8010E6C0[slot];
-    n = D_80104E00[slot];
+    id = menuListIds[slot];
+    n = menuListCounts[slot];
     ctx = btlCtx;
     entry = Game_GetItemDef( id );
     for ( i = 0; i < menuState->slot; i++ ) {
@@ -580,8 +580,8 @@ s32 Btl_GetItemCountLeft( s32 slot )
 Btl_ListRunes
 
 Fills the entry list with the RUNE_COUNT Guardian runes (ITEM_FIRST_RUNE on), each counted in
-D_80104E00: the ones held (items with a count in itemCounts) and the ones in the EQUIP_RUNE slot of
-a party member
+menuListCounts: the ones held (items with a count in itemCounts) and the ones in the EQUIP_RUNE slot
+of a party member
 ================
 */
 void Btl_ListRunes( void )
@@ -590,23 +590,23 @@ void Btl_ListRunes( void )
     s32 id;
 
     for ( i = 0; i < RUNE_COUNT; i++ ) {
-        D_8010E6C0[i] = i + ITEM_FIRST_RUNE;
-        D_80104E00[i] = 0;
+        menuListIds[i] = i + ITEM_FIRST_RUNE;
+        menuListCounts[i] = 0;
     }
     for ( i = 0; i < 0x100; i++ ) {
         id = gameState.items[i];
         if ( id >= ITEM_FIRST_RUNE && id < ITEM_FIRST_RUNE + RUNE_COUNT
              && gameState.itemCounts[i] ) {
-            D_80104E00[id - ITEM_FIRST_RUNE]++;
+            menuListCounts[id - ITEM_FIRST_RUNE]++;
         }
     }
     for ( i = 0; i < partySize; i++ ) {
         id = gameState.chars[partyList.ids[i]].equip[EQUIP_RUNE];
         if ( id >= ITEM_FIRST_RUNE && id < ITEM_FIRST_RUNE + RUNE_COUNT ) {
-            D_80104E00[id - ITEM_FIRST_RUNE]++;
+            menuListCounts[id - ITEM_FIRST_RUNE]++;
         }
     }
-    D_800D2D5A = RUNE_COUNT;
+    menuListLen = RUNE_COUNT;
 }
 
 /*
@@ -1109,7 +1109,7 @@ void Btl_LoadMonsterStats( btlUnit_t *unit )
 Btl_SetupStats
 
 Sets up the unit's stats by mode (invented name, R7): 0 fills baseStats and stats (a party unit
-from its character through Game_CalcStats and D_801064C0[0], a monster from its def), 1 does
+from its character through Game_CalcStats and statTotals[0], a monster from its def), 1 does
 mode 0 and then Btl_ApplyStateStats, 2 clears stats
 ================
 */
@@ -1123,7 +1123,7 @@ void Btl_SetupStats( btlUnit_t *unit, s32 mode )
             Btl_SetupStats( unit, 2 );
             Game_CalcStats( unit->chr, -1, -1 );
             for ( i = 0; i < 9; i++ ) {
-                unit->stats[i] = unit->baseStats[i] = D_801064C0[0][i];
+                unit->stats[i] = unit->baseStats[i] = statTotals[0][i];
             }
             break;
         case 2:
@@ -1827,7 +1827,7 @@ s32 Btl_UpdateGauge( btlUnit_t *unit, s32 kind )
                 // Btl_SetBit)
                 Btl_TestBit( unit->stateBits, UST_HIDE );
                 Btl_ClearStates( unit, 8 );
-                unit->chr->unk_1 = 0;
+                unit->chr->states = 0;
                 Btl_StartUnitEffect( ctx, unit );
                 Btl_SetStateTint( ctx, unit );
             }

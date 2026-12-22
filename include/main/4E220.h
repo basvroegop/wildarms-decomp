@@ -1,4 +1,5 @@
-// 4E220.h -- what 4E220.c defines: windows of the main menu (split off 48D0C, reports/units.md)
+// 4E220.h -- what 4E220.c defines: the main menu's Status, Auto Battle and Options windows (split
+// off 48D0C, reports/units.md; invented names, R7)
 
 #ifndef MAIN_4E220_H
 #define MAIN_4E220_H
@@ -6,41 +7,59 @@
 #include "common.h"
 #include "main/menu_window.h"
 
-// this unit's .bss: the panels of its window
-extern menuPanel_t   D_800DC998[4];
+// The rect lists of the windows without panels are empty: each sits at the address of the handler
+// table after it, and the dispatcher passes it as its own symbol
 
-// this unit's .data: the rect lists and the handler tables of its windows
-extern RECT         D_800C8A08[4];
+/* ===== The Status window ===== */
 
-extern menuWindowHandler_t   D_800C8AA0[6];
-extern menuWindowHandler_t   D_800C8AB8[6];
-extern menuWindowHandler_t   D_800C8AD0[6];
+// this unit's .bss and .data: the window's panels, their rects and its handler table
+extern menuPanel_t          statusWinPanels[4];
+extern RECT                 statusWinRects[4];
+extern menuWindowHandler_t  statusWinHandlers[6];
 
-// the empty rect lists of the windows without panels: each sits at the address of the handler
-// table after it, and the dispatcher passes it as its own symbol (placeholder names, R7)
-extern RECT         D_800C8AB8_rects[];
-extern RECT         D_800C8AD0_rects[];
+// the window's captions: place, size, and the cell in the sheet
+extern u8                   statusSprtX[20];
+extern u8                   statusSprtY[20];
+extern u8                   statusSprtW[20];
+extern u8                   statusSprtH[20];
+extern u8                   statusSprtU[20];
+extern u8                   statusSprtV[20];
 
-// six 20-entry byte tables read by func_8005F278 (placeholder names, R7)
-extern u8           D_800C8A28[20];
-extern u8           D_800C8A3C[20];
-extern u8           D_800C8A50[20];
-extern u8           D_800C8A64[20];
-extern u8           D_800C8A78[20];
-extern u8           D_800C8A8C[20];
+// the debug keys, from boot's setting byte 5 (.sbss common of 10770): 0x1 the levels in the Status
+// window, the free view and the debug battle camera (55710)
+extern u8                   debugFlags;
+
+// the window handler its table lists ahead of its C definition
+void Menu_StatusWinDraw( menuWindow_t *win, u_long *ot );
+
+/* ===== The Auto Battle window ===== */
+
+extern RECT                 autoBattleWinRects[];
+extern menuWindowHandler_t  autoBattleWinHandlers[6];
+
+void Menu_AutoBattleWinDraw( menuWindow_t *win, u_long *ot );
+
+/* ===== The Options window ===== */
+
+// The entries of optionEntries, by their texts; also the option pages of 4F968, which have one more
+enum {
+    OPTION_CONTROLLER,      // "Controller"
+    OPTION_MVS,             // "MVS": "Change Motion View System."
+    OPTION_SOUND,           // "Sound"
+    OPTION_SAVER,           // "Screen Svr"
+    OPTION_CURSOR,          // "Cursor"
+    OPTION_SCREEN,          // "Screen": "Adjust screen position."
+    OPTION_ICON,            // "Icon"
+    OPTION_WINDOW,          // "Window"
+    OPTION_LOAD,            // "Load"
+    OPTION_MAP,             // "Map", without a help line: only with sysFlags 0x22 (debug)
+    OPTION_TELEPORT         // no entry: the page the spell "Teleport" opens (4A38C)
+};
+
+extern RECT                 optionsWinRects[];
+extern menuWindowHandler_t  optionsWinHandlers[6];
 
 // this unit's .sbss commons (it reaches them through $gp)
-extern s16              D_800D2E28;
-
-// read only by this unit's C so far (owners open)
-extern u8               D_800D2C5C;
-
-//
-// 4E220.c
-//
-
-// window handlers of this unit that its handler tables list ahead of their C definitions
-void func_8005F278( menuWindow_t *win, u_long *ot );
-void func_8005FE24( menuWindow_t *win, u_long *ot );
+extern s16                  optionCount;    // the entries shown: OPTION_MAP + 0 or 1
 
 #endif /* MAIN_4E220_H */

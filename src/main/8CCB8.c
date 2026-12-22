@@ -208,7 +208,7 @@ Game_UseArm
 
 Uses ARM menuState->skillId[0] from the menu (invented name, R7; the ARM counterpart of 33EE8's
 Game_CastSpell, which nothing calls): runs its armFns handler on the character in party slot
-menuState->unk_4, or on -1 when the ARM's target field has bit 3 (Game_GetArmTarget). The handler
+menuState->target, or on -1 when the ARM's target field has bit 3 (Game_GetArmTarget). The handler
 gets two of its six arguments
 ================
 */
@@ -222,7 +222,7 @@ s32 Game_UseArm( void )
     if ( Game_GetArmTarget( kind ) & 8 ) {
         target = -1;
     } else {
-        target = gameState.party.ids[menuState->unk_4];
+        target = gameState.party.ids[menuState->target];
     }
     if ( armFns[kind] != NULL ) {
         armFns[kind]( kind, target );
@@ -736,7 +736,7 @@ Game_UseFastDraw
 
 Uses Fast Draw menuState->skillId[1] from the menu (invented name, R7; the counterpart of 33EE8's
 Game_CastSpell, which nothing calls): runs its fastDrawFns handler on the character in party slot
-menuState->unk_4, or on -1 when its target field has bit 3 (Game_GetFastDrawTarget). The
+menuState->target, or on -1 when its target field has bit 3 (Game_GetFastDrawTarget). The
 handler gets two of its five arguments
 ================
 */
@@ -750,7 +750,7 @@ s32 Game_UseFastDraw( void )
     if ( Game_GetFastDrawTarget( id ) & 8 ) {
         target = -1;
     } else {
-        target = gameState.party.ids[menuState->unk_4];
+        target = gameState.party.ids[menuState->target];
     }
     if ( fastDrawFns[id] != NULL ) {
         fastDrawFns[id]( id, target );
@@ -1219,23 +1219,23 @@ s32 Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         }
         for ( j = 0; j < 16; j++ ) {
             if ( gameState.items[i] == pickpocketItems[j] ) {
-                D_8010E6C0[n++] = i;
+                menuListIds[n++] = i;
             }
         }
     }
     if ( n != 0 && unit->unk_10C == 0 ) {
         i = rand() % n;
-        unit->unk_10B = gameState.items[D_8010E6C0[i]];
+        unit->unk_10B = gameState.items[menuListIds[i]];
         unit->unk_10C = 100;
-        gameState.itemCounts[D_8010E6C0[i]]--;
+        gameState.itemCounts[menuListIds[i]]--;
         msg = 0x41;
     } else {
         msg = 0x3F;
     }
     // BUG: with nothing stolen i is still 256, past the slots: the message
-    // names whatever entry D_8010E6C0[256] holds (message 0x3F presumably does not show it)
+    // names whatever entry menuListIds[256] holds (message 0x3F presumably does not show it)
     // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-    Btl_ShowMessage( msg, 0, gameState.items[D_8010E6C0[i]], 0, 0, 0 );
+    Btl_ShowMessage( msg, 0, gameState.items[menuListIds[i]], 0, 0, 0 );
     return Btl_SkillHit( unit, id, group, slot );
 }
 

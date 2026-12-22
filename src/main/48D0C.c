@@ -1,8 +1,10 @@
-// 48D0C.c -- purpose open (placeholder unit name, R7): the party menu frame and its first window
-// (boundary evidence in reports/units.md)
+// 48D0C.c -- the party menu, which picks the party's leader and tools, and the main menu's party
+// window (mainMenuWindows[0]) (invented names, R7; reports/units.md section 5)
 
 #include "common.h"
 #include "main/main.h"
+
+/* ===== Commons ===== */
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 partySize;
@@ -10,18 +12,22 @@ menuRing_t partyMenuRing;
 
 // BUG: besides the record itself, this unit was compiled against a loose byte at partyMenuRing + 6
 // (the low byte of the record's sound field unk_6), not the record (decision N in AGENTS.md):
-// retail reads and writes it with lbu/sb, which no access to the s16 member gives
-extern u8               D_800D2E12;     // RULE-EXCEPTION: R2, decision N (see above)
+// retail reads and writes it with lbu/sb, which no access to the s16 member gives. Set by the
+// script (Fld_ScrOpenMenu) to ask for the party menu; the script waits until a pick clears it
+extern u8               partyMenuRequest;   // RULE-EXCEPTION: R2, decision N (see above)
+
+/* ===== The party menu ===== */
 
 /*
 ================
-func_8005992C
+Menu_ListPartyChars
 
-Fills D_800D2D00 with character ids 0..2 in party order (-1 for an absent one) and returns
-the entry of the party leader
+Fills partyMenuChars with the characters the party menu shows, in id order, -1 for one not in the
+party (all three when the script asks for the menu or flag 0x1F7 is set), and returns the entry
+of the party leader
 ================
 */
-s32 func_8005992C( void )
+s32 Menu_ListPartyChars( void )
 {
     s32 n;
     s32 leader;
@@ -31,17 +37,17 @@ s32 func_8005992C( void )
     n = 0;
     leader = 0;
     for ( id = 0; id < 3; id++ ) {
-        if ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 ) {
-            D_800D2D00[n++] = id;
+        if ( partyMenuRequest != 0 || Game_TestFlag( 0x1F7 ) != 0 ) {
+            partyMenuChars[n++] = id;
             leader = gameState.party.ids[0];
         } else {
-            D_800D2D00[n] = -1;
+            partyMenuChars[n] = -1;
             for ( i = 0; i < partySize; i++ ) {
                 if ( gameState.party.ids[i] == id ) {
                     if ( i == 0 ) {
                         leader = n;
                     }
-                    D_800D2D00[n++] = id;
+                    partyMenuChars[n++] = id;
                 }
             }
         }
@@ -49,7 +55,7 @@ s32 func_8005992C( void )
     return leader;
 }
 
-s16 D_800C892C[3][2] = {
+s16 partyMenuOffsets[3][2] = {
     { 24, 32 },
     { 12, 16 },
     { 0, 0 }
@@ -57,16 +63,17 @@ s16 D_800C892C[3][2] = {
 
 /*
 ================
-func_80059A3C
+Menu_RunPartyMenu
 
-Runs the party menu for one frame (the twin of 472B0's Menu_RunMainMenu for the record
-partyMenuRing): state 0 opens the n party windows (three in the flag-0x1F7 case, else the party
-size) on pad 0x8000000, placed by the party size; state 1 hands the pad to the active window, picks
-the character (Fld_SetLeader) or cancels, and moves the cursor with 0x4000/0x8000. Returns the pad
+Runs the party menu for one frame (the twin of 472B0's Menu_RunMainMenu for partyMenuRing): a
+Tools window (MAINWIN_TOOLS, 515FC) per character. State 0 opens the n windows on pad 0x8000000 or
+for the script (partyMenuRequest), centred for the party's size (partyMenuOffsets); state 1 hands
+the pad to the active window, makes its character the leader (Fld_SetLeader; refused while flag
+0x1F4 + id is set) or cancels, and moves between the windows with 0x4000/0x8000. Returns the pad
 bits left over
 ================
 */
-s32 func_80059A3C( s32 pad )
+s32 Menu_RunPartyMenu( s32 pad )
 {
     menuWindow_t *win;
     s32 n;
@@ -74,7 +81,7 @@ s32 func_80059A3C( s32 pad )
     s32 ok;
 
     if ( !( D_800D2C50 & 0x20000000 ) ) {
-        if ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 ) {
+        if ( partyMenuRequest != 0 || Game_TestFlag( 0x1F7 ) != 0 ) {
             n = 3;
         } else {
             n = partySize;
@@ -82,10 +89,10 @@ s32 func_80059A3C( s32 pad )
         menuRing = &partyMenuRing;
         switch ( menuRing->state ) {
         case 0:
-            if ( func_80058A08() == 0 ) {
+            if ( Menu_IsPlayerFree() == 0 ) {
                 break;
             }
-            if ( D_800D2E12 == 0
+            if ( partyMenuRequest == 0
                  && ( ( D_800D2C50 & 0x60000006 ) || D_800D2C38 != 0 || D_8010DFB8.unk_D4 != 0
                       || ( pushX | pushZ ) != 0 || areaGlow != 0
                       || gameState.player->act.state != 0 || toolRequest != 0
@@ -97,30 +104,30 @@ s32 func_80059A3C( s32 pad )
                 }
                 break;
             }
-            if ( !( pad & 0x8000000 ) && D_800D2E12 == 0 ) {
+            if ( !( pad & 0x8000000 ) && partyMenuRequest == 0 ) {
                 break;
             }
-            menuRing->icon = func_8005992C();
+            menuRing->icon = Menu_ListPartyChars();
             D_800D2C50 |= 0x8000004;
             menuRing->state = 1;
             for ( i = 0; i < n; i++ ) {
-                win = &mainMenuWindows[9 + i];
+                win = &mainMenuWindows[MAINWIN_TOOLS + i];
                 win->flags = ( i == menuRing->icon ) ? WINF_SHOWN | WINF_FOCUS : WINF_SHOWN;
-                win->dispatch( WINMSG_OPEN, win, 0, 0, D_800D2D00[i] );
+                win->dispatch( WINMSG_OPEN, win, 0, 0, partyMenuChars[i] );
                 // the y adds the same first entry of the row as the x (retail reads offset 0 for
                 // both). The row is dereferenced (*row): written [n - 1][0], GCC keeps an addiu -1
                 // that retail folds into the table address
-                win->panel.rect.x = mainMenuWindowDescs[9 + i].rect.x
-                                     + ( ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 )
-                                             ? 0 : *D_800C892C[n - 1] );
-                win->panel.rect.y = mainMenuWindowDescs[9 + i].rect.y
-                                     + ( ( D_800D2E12 != 0 || Game_TestFlag( 0x1F7 ) != 0 )
-                                             ? 0 : *D_800C892C[n - 1] );
+                win->panel.rect.x = mainMenuWindowDescs[MAINWIN_TOOLS + i].rect.x
+                                     + ( ( partyMenuRequest != 0 || Game_TestFlag( 0x1F7 ) != 0 )
+                                             ? 0 : *partyMenuOffsets[n - 1] );
+                win->panel.rect.y = mainMenuWindowDescs[MAINWIN_TOOLS + i].rect.y
+                                     + ( ( partyMenuRequest != 0 || Game_TestFlag( 0x1F7 ) != 0 )
+                                             ? 0 : *partyMenuOffsets[n - 1] );
             }
             Snd_Play( 0x18 );
             break;
         case 1:
-            D_800D2CB4 &= ~0x4;
+            cursorSounds &= ~CURSND_CANCEL;
             for ( i = 0; i < windowCount; i++ ) {
                 win = windowList[windowOrder[i]];
                 if ( !( win->flags & WINF_FOCUS ) ) {
@@ -130,13 +137,13 @@ s32 func_80059A3C( s32 pad )
                 if ( pad & 0x8280000 ) {
                     ok = 1;
                     if ( pad & 0x8200000 ) {
-                        if ( Game_TestFlag( D_800D2D00[menuRing->icon] + 0x1F4 ) != 0 ) {
+                        if ( Game_TestFlag( partyMenuChars[menuRing->icon] + 0x1F4 ) != 0 ) {
                             Snd_Play( 3 );
                             ok = 0;
                         } else {
                             Snd_Play( 1 );
-                            D_8010DFB8.unk_12C = D_800D2D00[menuRing->icon];
-                            Fld_SetLeader( D_800D2D00[menuRing->icon] );
+                            D_8010DFB8.unk_12C = partyMenuChars[menuRing->icon];
+                            Fld_SetLeader( partyMenuChars[menuRing->icon] );
                             pad &= ~0x28200000;
                         }
                     } else {
@@ -154,7 +161,7 @@ s32 func_80059A3C( s32 pad )
                             }
                         }
                         pad = 0;
-                        D_800D2E12 = 0;
+                        partyMenuRequest = 0;
                     }
                 }
                 if ( pad & 0xC000 ) {
@@ -173,15 +180,15 @@ s32 func_80059A3C( s32 pad )
                         Snd_Play( 0 );
                     }
                     for ( i = 0; i < n; i++ ) {
-                        win = &mainMenuWindows[9 + i];
+                        win = &mainMenuWindows[MAINWIN_TOOLS + i];
                         win->flags = ( i == menuRing->icon ) ? WINF_SHOWN | WINF_FOCUS
                                                                 : WINF_SHOWN;
-                        win->dispatch( WINMSG_OPEN, win, 0, 0, D_800D2D00[i] );
+                        win->dispatch( WINMSG_OPEN, win, 0, 0, partyMenuChars[i] );
                     }
                 }
                 break;
             }
-            D_800D2CB4 |= 0x4;
+            cursorSounds |= CURSND_CANCEL;
             break;
         }
         if ( D_800D2C50 & 0x4 ) {
@@ -191,14 +198,17 @@ s32 func_80059A3C( s32 pad )
     return pad;
 }
 
+/* ===== The party window ===== */
+
 /*
 ================
-func_8005A164
+Menu_PartyWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: with window flag 0x100 mode 900, to pick a member; with 0x200 mode 902, to pick the
+target of an item or spell; else only shown
 ================
 */
-void func_8005A164( menuWindow_t *win )
+void Menu_PartyWinOpen( menuWindow_t *win )
 {
     win->mode = 0;
     if ( win->flags & 0x100 ) {
@@ -211,29 +221,31 @@ void func_8005A164( menuWindow_t *win )
         win->top = 0;
         win->cursor[1] = 0;
     }
-    Menu_OpenWindow( win, D_800DC8D8, 2 );
+    Menu_OpenWindow( win, partyWinPanels, 2 );
 }
 
 /*
 ================
-func_8005A1E0
+Menu_PartyWinClose
 
-Window handler 2 (release): releases the window and its 2 panels
+WINMSG_CLOSE: releases the window and its 2 panels
 ================
 */
-void func_8005A1E0( menuWindow_t *win )
+void Menu_PartyWinClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800DC8D8, 2 );
+    Menu_CloseWindow( win, partyWinPanels, 2 );
 }
 
 /*
 ================
-func_8005A208
+Menu_PartyWinUpdate
 
-Window handler 3 (update): modes 900/901 pick a party slot, 902/903 pick a second one
+WINMSG_UPDATE: mode 900 moves menuState slot and opens the window of the menu (win->menu) for that
+member, 901 waits under it; mode 902 moves the second cursor (menuState target) and hands the pick
+to the menu (WINR_ACTION: Menu_UseItem, Menu_CastSpell), 903 waits
 ================
 */
-s32 func_8005A208( menuWindow_t *win )
+s32 Menu_PartyWinUpdate( menuWindow_t *win )
 {
     s32 result;
 
@@ -242,8 +254,8 @@ s32 func_8005A208( menuWindow_t *win )
     case 900:
         menuState->slot = win->cursor[0];
         switch ( Menu_MoveCursor( win, partySize, 3, 1, 0 ) ) {
-        case 1:
-            D_800D2C88 = 1;
+        case CURSOR_PICK:
+            menuSound = 1;
             switch ( win->menu ) {
             case MENU_SKILL:
                 result = WINR_OPEN | MENU_SKILL;
@@ -265,11 +277,11 @@ s32 func_8005A208( menuWindow_t *win )
                 win->mode = 901;
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             win->mode = 0;
             result = WINR_BACK;
             break;
-        case 3:
+        case CURSOR_SCROLL:
             break;
         }
         break;
@@ -277,18 +289,18 @@ s32 func_8005A208( menuWindow_t *win )
         win->mode = 900;
         break;
     case 902:
-        menuState->unk_4 = win->cursor[1];
+        menuState->target = win->cursor[1];
         switch ( Menu_MoveCursor( win, partySize, 3, 1, 1 ) ) {
-        case 1:
+        case CURSOR_PICK:
             result = WINR_ACTION;
             win->mode = 903;
             break;
-        case 2:
-            menuState->unk_4 = -1;
+        case CURSOR_CANCEL:
+            menuState->target = -1;
             result = WINR_BACK;
             win->mode = ( win->menu != MENU_ITEM ) ? 901 : 0;
             break;
-        case 3:
+        case CURSOR_SCROLL:
             break;
         }
         break;
@@ -301,18 +313,18 @@ s32 func_8005A208( menuWindow_t *win )
 
 /*
 ================
-func_8005A3EC
+Menu_PartyWinDraw
 
-Window handler 4 (draw): the party status window. Per member the frame pieces, the face
-(func_80045F84, Menu_WarnColour), the state icons of unk_1, the name, level and the two value
-pairs; the tool of the leader; then, while picking (modes 902 and 903), the four stats of
-D_801064C0 or the conditionNames word (item 0xF0 under the cursor) with their markers, else the
-value of unk_404; last the cursors
+WINMSG_DRAW: per member the frame pieces, the face (Game_GetCharLook, Menu_WarnColour), the state
+icons, the name, level, HP, MP and Auto Battle plan; the leader's tool. While a target is picked
+(modes 902 and 903), the first four stats of the member under the cursor, or for a Small Flower
+its luck word (conditionNames), with a mark on the one the item raises; else the gella. Last the
+cursors
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail leaves the slot of
-// the mode test's beq empty because $v0 is live at the exit; decision A, as func_8005B5F8)
-s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
+// the mode test's beq empty because $v0 is live at the exit; decision A, as Menu_ItemWinDraw)
+s32 Menu_PartyWinDraw( menuWindow_t *win, u_long *ot )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
     // R36: declared, unused
@@ -325,10 +337,10 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
     s32             face;   // RULE-EXCEPTION: R30, also the state bit counter: retail keeps both in
                             // one pseudo (s2); a counter of its own costs 44 words in US and EU
     s32             pose;
-    s32             col;    // the face's first column in the face sheet, as func_8005F278
+    s32             col;    // the face's first column in the face sheet, as Menu_StatusWinDraw
     s32             tool;
     s32             pick;   // picking a stat or a word (modes 902, 903)
-    s32             word;   // the item under the cursor is 0xF0: show the conditionNames word
+    s32             word;   // a Small Flower is used: show the luck word
 
     panel = &win->panel;
     if ( panel->state == PANEL_OPEN ) {
@@ -336,7 +348,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
         if ( pick ) {
             word = 0;
             if ( win->menu == MENU_ITEM && gameState.itemCounts[menuState->itemSlot] != 0 ) {
-                word = gameState.items[menuState->itemSlot] == 0xF0;
+                word = gameState.items[menuState->itemSlot] == ITEM_SMALL_FLOWER;
             }
         }
         Menu_SetDrawTarget( ot, panel );
@@ -364,8 +376,8 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
         for ( i = 0; i < partySize; i++ ) {
             id = gameState.party.ids[i];
             ch = &gameState.chars[id];
-            face = func_80045F84( id );
-            pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->unk_1 );
+            face = Game_GetCharLook( id );
+            pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->states );
             col = face % 2 * 9;
             Menu_DrawSprt( 16, i * 48 + 8, 24, 32, ( pose * 3 + col ) * 8,
                            face / 2 * 32 + 192, face * 16, 0x1EC );
@@ -375,7 +387,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
             id = gameState.party.ids[i];
             ch = &gameState.chars[id];
             for ( face = 0; face < 8; face++ ) {
-                if ( ch->unk_1 & ( 0x80 >> face ) ) {
+                if ( ch->states & ( 0x80 >> face ) ) {
                     Menu_DrawSprt( face * 8 + 52, i * 48 + 45, 8, 8, face * 8, 56, 0x3D0,
                                    0x101 );
                 }
@@ -401,7 +413,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
             Menu_Printf( 62, i * 48 + 29, Menu_ValueColour( ch->mp, ch->maxMp ), 0, "%4d/%4d",
                          ch->mp, ch->maxMp );
             textSpacing.unk_0 = -8;
-            if ( ch->unk_1 == 0 ) {
+            if ( ch->states == 0 ) {
                 Menu_Printf( 52, i * 48 + 42, textColour, 0, autoBattleNames[id * 6 + ch->autoBattle] );
             }
         }
@@ -412,24 +424,24 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
             if ( win->menu == MENU_ITEM && gameState.itemCounts[menuState->itemSlot] != 0 ) {
                 if ( word ) {
                     // the width of the word: a flat index into the 7-byte rows and a test at
-                    // the top, as func_8005E17C
+                    // the top, as Menu_EquipListWinDraw
                     for ( i = 0; ; i++ ) {
-                        if ( conditionNames[0][D_801064C0[0][8] * 7 + i] == ' '
-                             || conditionNames[0][D_801064C0[0][8] * 7 + i] == '\0' ) {
+                        if ( conditionNames[0][statTotals[0][STAT_LUCK] * 7 + i] == ' '
+                             || conditionNames[0][statTotals[0][STAT_LUCK] * 7 + i] == '\0' ) {
                             break;
                         }
                     }
-                    if ( D_801064C0[0][8] < 4 ) {
+                    if ( statTotals[0][STAT_LUCK] < 4 ) {
                         Menu_SetTPage( 0x3C0, 0x100 );
                         Menu_DrawSprt( i * 8 + 40, 172, 6, 8,
                                        ( D_801322B8.unk_0 << 1 & 0x18 ) + 208, 8, 0x3D0, 0x109 );
                         Menu_SetTPage( 0x380, 0x100 );
                     }
                 } else {
-                    if ( gameState.items[menuState->itemSlot] >= 28
-                         && gameState.items[menuState->itemSlot] < 32 ) {
-                        i = gameState.items[menuState->itemSlot] - 28;
-                        if ( D_801064C0[0][i] < 999 ) {
+                    if ( gameState.items[menuState->itemSlot] >= ITEM_POWER_APPLE
+                         && gameState.items[menuState->itemSlot] < ITEM_POWER_APPLE + 4 ) {
+                        i = gameState.items[menuState->itemSlot] - ITEM_POWER_APPLE;
+                        if ( statTotals[0][i] < 999 ) {
                             Menu_SetTPage( 0x3C0, 0x100 );
                             Menu_DrawSprt( i % 2 * 56 + 60, i / 2 * 12 + 166, 6, 8,
                                            ( D_801322B8.unk_0 << 1 & 0x18 ) + 208, 8, 0x3D0,
@@ -440,11 +452,11 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
                 }
             }
             if ( word ) {
-                Menu_Printf( 40, 170, textColour, 0, conditionNames[D_801064C0[0][8]] );
+                Menu_Printf( 40, 170, textColour, 0, conditionNames[statTotals[0][STAT_LUCK]] );
             } else {
                 for ( i = 0; i < 4; i++ ) {
                     Menu_Printf( i % 2 * 56 + 36, i / 2 * 12 + 164, textColour, 0, "%3d",
-                                 D_801064C0[0][i] );
+                                 statTotals[0][i] );
                 }
             }
         } else {
@@ -476,17 +488,17 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
     }
 }
 
-RECT D_800C8938[2] = {
+RECT partyWinRects[2] = {
     { 0, 0, 128, 160 },
     { 0, 160, 128, 32 }
 };
 
-menuWindowHandler_t D_800C8948[6] = {
+menuWindowHandler_t partyWinHandlers[6] = {
     Menu_WinSetup,
-    func_8005A164,
-    func_8005A1E0,
-    func_8005A208,
-    func_8005A3EC,
+    Menu_PartyWinOpen,
+    Menu_PartyWinClose,
+    Menu_PartyWinUpdate,
+    Menu_PartyWinDraw,
     Menu_WinDrawPanels
 };
 
@@ -494,11 +506,12 @@ menuWindowHandler_t D_800C8948[6] = {
 ================
 Menu_PartyWindow
 
-Message dispatcher of the party window, mainMenuWindows[0]: picks a character for the menus of
-Skill, Equip, Auto Battle and Status, and the target of an item; runs handler msg of D_800C8948
+Message dispatcher of the party window, mainMenuWindows[MAINWIN_PARTY]: picks a character for the
+menus of Skill, Equip, Auto Battle and Status, and the target of an item; runs handler msg of
+partyWinHandlers
 ================
 */
 void Menu_PartyWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8948[msg]( win, arg2, arg3, D_800DC8D8, D_800C8938, 2, 2 );
+    partyWinHandlers[msg]( win, arg2, arg3, partyWinPanels, partyWinRects, 2, 2 );
 }

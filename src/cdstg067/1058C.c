@@ -474,7 +474,7 @@ void func_8015FF0C( void )
 ================
 func_8015FF20
 
-Keeps the unk_19 of the map's first 31 rectangles (fldMap.rects) in D_80160E98
+Keeps the encounters of the map's first 31 rectangles (fldMap.rects) in D_80160E98
 ================
 */
 void func_8015FF20( void )
@@ -484,7 +484,7 @@ void func_8015FF20( void )
 
     for ( i = 0; i < 31; i++ ) {
         tile = &D_8015F634->unk_48->rects[i];
-        D_80160E98[i] = tile->unk_19;
+        D_80160E98[i] = tile->encounters;
     }
 }
 
@@ -492,7 +492,7 @@ void func_8015FF20( void )
 ================
 func_8015FF74
 
-Gives the map's first 31 rectangles their kept unk_19 back (func_8015FF20), or 0 while script
+Gives the map's first 31 rectangles their kept encounters back (func_8015FF20), or 0 while script
 variable 0 is 0
 ================
 */
@@ -504,10 +504,10 @@ void func_8015FF74( void )
     for ( i = 0; i < 31; i++ ) {
         if ( D_8015F634->unk_44->unk_0[0].n == 0 ) {
             tile = &D_8015F634->unk_48->rects[i];
-            tile->unk_19 = 0;
+            tile->encounters = 0;
         } else {
             tile = &D_8015F634->unk_48->rects[i];
-            tile->unk_19 = D_80160E98[i];
+            tile->encounters = D_80160E98[i];
         }
     }
 }

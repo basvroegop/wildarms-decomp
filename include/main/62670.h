@@ -20,7 +20,7 @@ extern btlModelTex_t D_800C8FC4;   // .data (asm still): the first record's text
 extern btlModelTex_t D_800DCA88;   // .bss (asm still): the next record's (Btl_StateLoadParty)
 
 // read only by this unit's C so far (owners open)
-extern s32  D_800D2CCC;
+extern s32  btlMusic;              // the battle's music (Fld_SetEncounter; Snd_PlayMusic)
 extern s32  D_800D2CD8;             // the unk_1D0 of the unit whose command starts
 // D_8010E148: 13CAC was compiled against a larger D_8010DFB8 that holds it at +0x190 (decision R
 // in AGENTS.md, game_state.h's unk8010DFB8Ext_t): 13CAC.c defines D_8010E148_AS_MEMBER

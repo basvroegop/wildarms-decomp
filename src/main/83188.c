@@ -10,8 +10,8 @@
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 partySize;
-s32 D_800D2E80;
-s32 D_800D2E94;
+s32 itemWinEntries;
+s32 skillWinEntries;
 s32 D_800D2EAC;
 s32 D_800D2EC0;
 
@@ -82,7 +82,7 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
     ctx = btlCtx;
     D_800D2C50 &= ~0x8000000;
     switch ( Menu_MoveCursor( win, formationLeft, formationLeft, 1, 0 ) ) {
-    case 1:
+    case CURSOR_PICK:
         switch ( win->mode ) {
         case 0:
         case 1:
@@ -127,7 +127,7 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
             break;
         }
         break;
-    case 2:
+    case CURSOR_CANCEL:
         switch ( win->mode ) {
         case 0:
             ret = WINR_CLOSE;
@@ -160,12 +160,12 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
             break;
         }
         break;
-    case -1:
-    case 0:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case CURSOR_HELP:
+    case CURSOR_NONE:
+    case CURSOR_SCROLL:
+    case CURSOR_PAGE:
+    case CURSOR_NEXT:
+    case CURSOR_PREV:
         break;
     }
     return ret;
@@ -345,23 +345,23 @@ WINMSG_UPDATE: in mode 500 a pick swaps the current member's place in the order
 s32 Btl_StatusWinUpdate( menuWindow_t *win )
 {
     D_800D2C50 &= ~0x08000000;
-    D_800D2CB4 &= ~0x2;
+    cursorSounds &= ~CURSND_PICK;
     if ( win->mode == 500 ) {
         switch ( Menu_MoveCursor( win, 1, 1, 1, 0 ) ) {
-        case 1:
-        case 2:
+        case CURSOR_PICK:
+        case CURSOR_CANCEL:
             Btl_SwapOrderPlace( menuState->slot, statusOrderPlace );
             break;
-        case -1:
-        case 0:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_HELP:
+        case CURSOR_NONE:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
     }
-    D_800D2CB4 |= 0x2;
+    cursorSounds |= CURSND_PICK;
     return 0;
 }
 
@@ -575,7 +575,7 @@ void Btl_ItemWinOpen( menuWindow_t *win )
     win->cursor[0] = menuState->itemSlot;
     Menu_OpenWindow( win, D_800D2B18_panels, 0 );
     Menu_FillItemList( win );
-    D_800D2F88 = D_800D2E80 = ( win->panel.rect.h - 16 ) / 12 * 2;
+    menuListShown = itemWinEntries = ( win->panel.rect.h - 16 ) / 12 * 2;
 }
 
 /*
@@ -594,7 +594,7 @@ void Btl_ItemWinClose( menuWindow_t *win )
 ================
 Btl_ItemWinUpdate
 
-WINMSG_UPDATE: the item list (D_8010E6C0). Mode 100 picks an entry, mode 101 picks a
+WINMSG_UPDATE: the item list (menuListIds). Mode 100 picks an entry, mode 101 picks a
 second one: the same entry uses it on the current character (Btl_PickItem), another one swaps
 the two entries
 ================
@@ -622,53 +622,53 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
     changed = 0;
     menuState->itemTop = win->top;
     menuState->itemSlot = win->cursor[0];
-    menuState->itemId = D_8010E6C0[win->cursor[0]];
-    D_800D2CB4 &= ~0x2;
+    menuState->itemId = menuListIds[win->cursor[0]];
+    cursorSounds &= ~CURSND_PICK;
     win->panel.rect.x = 24;
     result = 0;
     switch ( win->mode ) {
     case 100:
         prev = win->cursor[0];
-        switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / 2, 2, 0 ) ) {
-        case -1:
+        switch ( Menu_MoveCursor( win, menuListLen, menuListShown / 2, 2, 0 ) ) {
+        case CURSOR_HELP:
             cursor = win->cursor[0];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             Snd_Play( 1 );
             win->mode = 101;
             win->cursor[1] = win->cursor[0];
             break;
-        case 2:
+        case CURSOR_CANCEL:
             result = WINR_CLOSE_STACK;
             if ( id == CHAR_CECILIA && ctx->party->unit[CHAR_CECILIA].force == FORCE_MYSTIC ) {
                 result = WINR_CLOSE;
             }
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
         break;
     case 101:
         prev = win->cursor[1];
-        switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / 2, 2, 1 ) ) {
-        case -1:
+        switch ( Menu_MoveCursor( win, menuListLen, menuListShown / 2, 2, 1 ) ) {
+        case CURSOR_HELP:
             cursor = win->cursor[1];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             if ( win->cursor[0] == win->cursor[1] ) {
                 win->mode = 102;
                 if ( Btl_GetItemCountLeft( win->cursor[0] ) != 0
-                     && Menu_CanUseItem( D_8010E6C0[win->cursor[0]] ) != 0 ) {
-                    if ( D_8010E6C0[win->cursor[0]] == ITEM_BULLET_CLIP ) {
+                     && Menu_CanUseItem( menuListIds[win->cursor[0]] ) != 0 ) {
+                    if ( menuListIds[win->cursor[0]] == ITEM_BULLET_CLIP ) {
                         if ( Game_FindInParty( 0 ) != 0 ) {
                             Snd_Play( 1 );
                             result = WINR_CLOSE | WINR_OPEN | 0x8000 | 3;
@@ -679,7 +679,7 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                         }
                     } else {
                         Snd_Play( 1 );
-                        val = Menu_GetItemTarget( D_8010E6C0[win->cursor[0]] );
+                        val = Menu_GetItemTarget( menuListIds[win->cursor[0]] );
                         if ( val != 0 ) {
                             result = WINR_OPEN | 0x200;
                             if ( val & 7 ) {
@@ -694,9 +694,9 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                             kind = 0;
                         } else {
                             result = WINR_ACTION | WINR_EXIT;
-                            if ( D_8010E6C0[win->cursor[0]] == ITEM_BULLET_CLIP ) {
+                            if ( menuListIds[win->cursor[0]] == ITEM_BULLET_CLIP ) {
                                 kind = -3;
-                            } else if ( D_8010E6C0[win->cursor[0]] == ITEM_DIST_DIMS ) {
+                            } else if ( menuListIds[win->cursor[0]] == ITEM_DIST_DIMS ) {
                                 kind = -1;
                             } else {
                                 kind = 4;
@@ -706,15 +706,15 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                     if ( kind < 0xFF ) {
                         switch ( D_800D2F08 ) {
                         case 0:
-                            Btl_PickItem( win, menuState->slot, D_8010E6C0[win->cursor[0]],
+                            Btl_PickItem( win, menuState->slot, menuListIds[win->cursor[0]],
                                            win->cursor[1], 1, kind );
                             break;
                         case 1:
-                            Btl_PickItem( win, menuState->slot, D_8010E6C0[win->cursor[0]],
+                            Btl_PickItem( win, menuState->slot, menuListIds[win->cursor[0]],
                                            win->cursor[1], 0, kind );
                             break;
                         case 2:
-                            Btl_PickItem( win, menuState->slot, D_8010E6C0[win->cursor[0]],
+                            Btl_PickItem( win, menuState->slot, menuListIds[win->cursor[0]],
                                            win->cursor[1], 2, kind );
                             break;
                         }
@@ -735,14 +735,14 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                 win->cursor[0] = win->cursor[1];
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             win->mode = 100;
             win->cursor[0] = win->cursor[1];
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
         break;
@@ -755,23 +755,23 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
         Menu_FillItemList( win );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
-        if ( D_80104E00[cursor] != 0 ) {
-            text = itemHelp[D_8010E6C0[cursor]];
+        if ( menuListCounts[cursor] != 0 ) {
+            text = itemHelp[menuListIds[cursor]];
         } else {
             text = NULL;
         }
         Menu_OpenHelp( text, changed, win->panel.rect.x,
                        win->panel.rect.y + win->panel.rect.h - 32, win->panel.rect.w, 32,
                        PANELF_NO_SHADOW | PANELF_INSTANT );
-        D_800D2F88 = D_800D2E80 - 4;
-        if ( cursor - win->top >= D_800D2F88 ) {
+        menuListShown = itemWinEntries - 4;
+        if ( cursor - win->top >= menuListShown ) {
             win->top += 2;
         }
     } else {
         Menu_CloseHelp();
-        D_800D2F88 = D_800D2E80;
+        menuListShown = itemWinEntries;
     }
-    D_800D2CB4 |= 0x2;
+    cursorSounds |= CURSND_PICK;
     return result;
 }
 
@@ -788,7 +788,7 @@ s32 Menu_SetItemBright( s32 slot, s32 value, menuPanel_t *panel )
     s32 ok;
 
     ok = Btl_GetItemCountLeft( slot );
-    if ( ok != 0 && Menu_CanUseItem( D_8010E6C0[slot] ) != 0 ) {
+    if ( ok != 0 && Menu_CanUseItem( menuListIds[slot] ) != 0 ) {
         panel->bright = value;
     } else {
         panel->bright = value / 2;
@@ -800,12 +800,12 @@ s32 Menu_SetItemBright( s32 slot, s32 value, menuPanel_t *panel )
 ================
 Btl_ItemWinDraw
 
-WINMSG_DRAW: draws the list with func_8005B5F8
+WINMSG_DRAW: draws the list with Menu_ItemWinDraw
 ================
 */
 void Btl_ItemWinDraw( menuWindow_t *win, u_long *ot )
 {
-    func_8005B5F8( win, ot );
+    Menu_ItemWinDraw( win, ot );
 }
 
 RECT btlItemWinRects[] = {};
@@ -844,7 +844,7 @@ void Btl_SkillWinOpen( menuWindow_t *win )
 {
     s32 cols;
 
-    if ( func_8005C05C( win ) != 0 ) {
+    if ( Menu_GetSkillWinChar( win ) != 0 ) {
         cols = 2;
     } else {
         cols = 1;
@@ -865,7 +865,7 @@ void Btl_SkillWinOpen( menuWindow_t *win )
                                                      : menuState->slot );
     D_800D2EC0 = -1;
     D_800D2EAC = -1;
-    D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * cols;
+    menuListShown = skillWinEntries = ( win->panel.rect.h - 48 ) / 12 * cols;
 }
 
 /*
@@ -884,7 +884,7 @@ void Btl_SkillWinClose( menuWindow_t *win )
 ================
 Btl_SkillWinUpdate
 
-WINMSG_UPDATE: the list of character id's skills (D_8010E6C0), in one or two
+WINMSG_UPDATE: the list of character id's skills (menuListIds), in one or two
 columns. Mode 200 picks an entry and uses it (Btl_PickSkill); with window flag 0x8000 mode 201
 only picks the entry for func_8007EC70, else mode 201 picks the target of the entry
 
@@ -899,8 +899,8 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
     RECT rects[2];  // R36: declared, unused (see above)
     btlCtx_t *ctx;
     s32 refresh;    // set to 0 at entry and never again: retail zeroes $s7 after
-                    // func_8005C05C and only tests it before Menu_FillSkillList (a dead test, as
-                    // Btl_ItemWinUpdate's flag, which its swap path does set)
+                    // Menu_GetSkillWinChar and only tests it before Menu_FillSkillList (a dead
+                    // test, as Btl_ItemWinUpdate's flag, which its swap path does set)
     s32 cursor;
     s32 changed;
     s32 result;
@@ -915,7 +915,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
     result = 0;
     ctx = btlCtx;
     win->panel.rect.x = 40;
-    id = func_8005C05C( win );
+    id = Menu_GetSkillWinChar( win );
     refresh = 0;
     if ( id != 0 ) {
         cols = 2;
@@ -923,21 +923,21 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
         cols = 1;
     }
     menuState->skillTop[id] = win->top;
-    D_800D2CB4 &= ~0x2;
+    cursorSounds &= ~CURSND_PICK;
     switch ( win->mode ) {
     case 200:
         menuState->skillSlot[id] = win->cursor[0];
-        menuState->skillId[id] = D_8010E6C0[win->cursor[0]];
+        menuState->skillId[id] = menuListIds[win->cursor[0]];
         prev = win->cursor[0];
-        switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / cols, cols, 0 ) ) {
-        case -1:
+        switch ( Menu_MoveCursor( win, menuListLen, menuListShown / cols, cols, 0 ) ) {
+        case CURSOR_HELP:
             cursor = win->cursor[0];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
-            if ( D_8010E6C0[win->cursor[0]] != 0xFF
+        case CURSOR_PICK:
+            if ( menuListIds[win->cursor[0]] != 0xFF
                  && Btl_CanAffordSkill( win->cursor[0], menuState->skillId[id], id ) != 0
                  && Btl_IsSkillUsable( menuState->skillId[id], id ) != 0 ) {
                 Snd_Play( 1 );
@@ -963,39 +963,39 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                 }
                 // BUG: no kind: the callee reads its fifth argument from a stack slot this call
                 // leaves as it was
-                Btl_PickSkill( win, menuState->slot, D_8010E6C0[win->cursor[0]], 0 );
+                Btl_PickSkill( win, menuState->slot, menuListIds[win->cursor[0]], 0 );
                 dualCastPicked = 1;
                 D_800D2EAC = -1;
             } else {
                 Snd_Play( 3 );
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             win->mode = 200;
             result = WINR_CLOSE;
             break;
-        case 0:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_NONE:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
         break;
     case 201:
         menuState->skillSlot[id] = win->cursor[1];
-        menuState->skillId[id] = D_8010E6C0[win->cursor[1]];
+        menuState->skillId[id] = menuListIds[win->cursor[1]];
         prev = win->cursor[1];
-        switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / cols, cols, 1 ) ) {
-        case -1:
+        switch ( Menu_MoveCursor( win, menuListLen, menuListShown / cols, cols, 1 ) ) {
+        case CURSOR_HELP:
             cursor = win->cursor[1];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             if ( win->flags & 0x8000 ) {
-                if ( D_8010E6C0[win->cursor[1]] != 0xFF ) {
+                if ( menuListIds[win->cursor[1]] != 0xFF ) {
                     Snd_Play( 1 );
                     switch ( D_800D2F08 ) {
                     case 0:
@@ -1014,7 +1014,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                 } else {
                     Snd_Play( 3 );
                 }
-            } else if ( D_8010E6C0[win->cursor[1]] != 0xFF
+            } else if ( menuListIds[win->cursor[1]] != 0xFF
                         && Btl_CanAffordSkill( win->cursor[1], menuState->skillId[id], id ) != 0
                         && Btl_IsSkillUsable( menuState->skillId[id], id ) != 0 ) {
                 Snd_Play( 1 );
@@ -1037,22 +1037,22 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                 switch ( D_800D2F08 ) {
                 case 0:
                     if ( win->flags & 0x1000 ) {
-                        Btl_PickSkill( win, menuState->slot, D_8010E6C0[win->cursor[1]],
+                        Btl_PickSkill( win, menuState->slot, menuListIds[win->cursor[1]],
                                        win->cursor[1], 2 );
                         if ( flags != 0 ) {
                             result |= 0x1000;
                         }
                     } else {
-                        Btl_PickSkill( win, menuState->slot, D_8010E6C0[win->cursor[1]],
+                        Btl_PickSkill( win, menuState->slot, menuListIds[win->cursor[1]],
                                        win->cursor[1], 1 );
                     }
                     break;
                 case 1:
-                    Btl_PickSkill( win, menuState->slot, D_8010E6C0[win->cursor[1]],
+                    Btl_PickSkill( win, menuState->slot, menuListIds[win->cursor[1]],
                                    win->cursor[1], 0 );
                     break;
                 case 2:
-                    Btl_PickSkill( win, menuState->slot, D_8010E6C0[win->cursor[1]],
+                    Btl_PickSkill( win, menuState->slot, menuListIds[win->cursor[1]],
                                    win->cursor[1], 2 );
                     break;
                 }
@@ -1062,7 +1062,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                 Snd_Play( 3 );
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             if ( win->flags & 0x8000 ) {
                 win->flags &= ~0x8000;
                 result = WINR_CLOSE | WINR_OPEN | 1;
@@ -1079,11 +1079,11 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
             dualCastPicked = 0;
             D_800D2EAC = -1;
             break;
-        case 0:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_NONE:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
         break;
@@ -1099,14 +1099,14 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                             ( win->flags & 0x8000 ) ? Game_FindInParty( 0 ) - 1 : menuState->slot );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
-        texts = D_800C7608[id];
-        Menu_OpenHelp( D_8010E6C0[cursor] != 0xFF ? texts[D_8010E6C0[cursor]] : NULL, changed,
+        texts = skillHelpTables[id];
+        Menu_OpenHelp( menuListIds[cursor] != 0xFF ? texts[menuListIds[cursor]] : NULL, changed,
                        win->panel.rect.x, win->panel.rect.y + win->panel.rect.h - 32,
                        win->panel.rect.w, 32, PANELF_NO_SHADOW | PANELF_INSTANT );
     } else {
         Menu_CloseHelp();
     }
-    D_800D2CB4 |= 0x2;
+    cursorSounds |= CURSND_PICK;
     return result;
 }
 
@@ -1114,12 +1114,12 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
 ================
 Btl_SkillWinDraw
 
-WINMSG_DRAW: draws the list with func_8005CBB8
+WINMSG_DRAW: draws the list with Menu_SkillWinDraw
 ================
 */
 void Btl_SkillWinDraw( menuWindow_t *win, u_long *ot )
 {
-    func_8005CBB8( win, ot );
+    Menu_SkillWinDraw( win, ot );
 }
 
 RECT btlSkillWinRects[2] = {

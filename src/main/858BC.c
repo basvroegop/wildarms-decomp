@@ -80,18 +80,18 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
     unit = &btlCtx->party->unit[id];
     win->panel.rect.x = 88;
     unit->forceCost = ( win->cursor[0] + 1 ) * 25;
-    D_800D2CB4 &= ~0x2;
+    cursorSounds &= ~CURSND_PICK;
     prev = win->cursor[0];
     ch = &gameState.chars[id];
     force = &gameState.forces[id];
     switch ( Menu_MoveCursor( win, 4, 4, 1, 0 ) ) {
-    case -1:
+    case CURSOR_HELP:
         cursor = win->cursor[0];
         if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
             changed = 1;
         }
         break;
-    case 1:
+    case CURSOR_PICK:
         if ( ( force->known >> win->cursor[0] & 1 ) && win->cursor[0] < unit->forceLevel ) {
             unit->force = win->cursor[0] + 1;
             switch ( win->cursor[0] ) {
@@ -174,16 +174,16 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
             Snd_Play( 3 );
         }
         break;
-    case 2:
+    case CURSOR_CANCEL:
         result = WINR_CLOSE;
         unit->force = 0;
         unit->forceCost = 0;
         break;
-    case 0:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case CURSOR_NONE:
+    case CURSOR_SCROLL:
+    case CURSOR_PAGE:
+    case CURSOR_NEXT:
+    case CURSOR_PREV:
         break;
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) && ( force->known >> win->cursor[0] & 1 ) ) {
@@ -192,7 +192,7 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
     } else {
         Menu_CloseHelp();
     }
-    D_800D2CB4 |= 2;
+    cursorSounds |= CURSND_PICK;
     return result;
 }
 
@@ -1178,7 +1178,7 @@ u8 autoArmOrder[] = { 7, 4, 1, 2, 6, 5, 3, 0, 0xFF };
 ================
 Btl_ListAutoArms
 
-Lists in D_8010E6C0 (bullets in D_80104E00) Rudy's ARMs (gameState.arms) that have bullets and
+Lists in menuListIds (bullets in menuListCounts) Rudy's ARMs (gameState.arms) that have bullets and
 whose target bits (armDef_t unk_4_2: 4 one unit, 1 a group, 2 every group) match mask, in the
 order of autoArmOrder, ARMs of a kind by their attack (Game_GetArmAttack, 97C70), highest first;
 returns how many
@@ -1200,22 +1200,22 @@ s32 Btl_ListAutoArms( s32 mask )
             if ( id == 0xFF || id != autoArmOrder[k] ) {
                 continue;
             }
-            D_8010E6C0[n] = id;
-            D_80104E00[n] = gameState.arms[i].bullets;
-            if ( D_80104E00[n] == 0 || !( armDefs[D_8010E6C0[n]].unk_4_2 & mask ) ) {
+            menuListIds[n] = id;
+            menuListCounts[n] = gameState.arms[i].bullets;
+            if ( menuListCounts[n] == 0 || !( armDefs[menuListIds[n]].unk_4_2 & mask ) ) {
                 continue;
             }
             // RULE-EXCEPTION: R25, undeclared: retail uses the s16 result unextended (97C70.h)
             value = Game_GetArmAttack( i );
             for ( j = n; j > 0; j-- ) {
-                if ( Game_GetArmAttack( Btl_FindAutoArm( D_8010E6C0[j - 1] ) ) >= value ) {
+                if ( Game_GetArmAttack( Btl_FindAutoArm( menuListIds[j - 1] ) ) >= value ) {
                     break;
                 }
-                D_8010E6C0[j] = D_8010E6C0[j - 1];
-                D_80104E00[j] = D_80104E00[j - 1];
+                menuListIds[j] = menuListIds[j - 1];
+                menuListCounts[j] = menuListCounts[j - 1];
             }
-            D_8010E6C0[j] = gameState.arms[i].id;
-            D_80104E00[j] = gameState.arms[i].bullets;
+            menuListIds[j] = gameState.arms[i].id;
+            menuListCounts[j] = gameState.arms[i].bullets;
             n++;
         }
     }
@@ -1273,7 +1273,7 @@ INCLUDE_ASM("asm/main/nonmatchings/858BC", Btl_ListAutoFastDraws);
 ================
 Btl_ListAutoFastDraws
 
-Lists in D_8010E6C0 (costs in D_80104E00) Jack's Fast Draws (gameState.fastDraws) that he can
+Lists in menuListIds (costs in menuListCounts) Jack's Fast Draws (gameState.fastDraws) that he can
 pay for, in the order of a random column of autoFastDrawOrder, the rows whose target bits match
 mask; returns how many. None with his flag 0x20
 
@@ -1301,7 +1301,7 @@ s32 Btl_ListAutoFastDraws( s32 mask )
     s32 i;
     s32 id;
 
-    if ( gameState.chars[CHAR_JACK].unk_1 & 0x20 ) {
+    if ( gameState.chars[CHAR_JACK].states & 0x20 ) {
         return 0;
     }
     col = rand() & 1;
@@ -1310,9 +1310,9 @@ s32 Btl_ListAutoFastDraws( s32 mask )
         for ( i = 0; i < 16; i++ ) {
             if ( gameState.fastDraws[i].id != 0xFF
                  && ( ( id = gameState.fastDraws[i].id ) & 0xF ) == autoFastDrawOrder[row][col] ) {
-                D_8010E6C0[n] = id;
-                D_80104E00[n] = gameState.fastDraws[i].cost;
-                if ( D_80104E00[n] <= gameState.chars[CHAR_JACK].mp
+                menuListIds[n] = id;
+                menuListCounts[n] = gameState.fastDraws[i].cost;
+                if ( menuListCounts[n] <= gameState.chars[CHAR_JACK].mp
                      && ( autoFastDrawOrder[row][2] & mask ) ) {
                     n++;
                 }
@@ -1378,7 +1378,7 @@ u8 D_800CA5E8[] = {
 ================
 Btl_ListAutoSpells
 
-Lists in D_8010E6C0 (costs in D_80104E00) Cecilia's spells (gameState.spells) that she can pay
+Lists in menuListIds (costs in menuListCounts) Cecilia's spells (gameState.spells) that she can pay
 for and whose target bits (spellDef_t unk_6_2) match mask, in the order of a random column of
 autoSpellOrder; returns how many. None under "Reserve" or with her flag 0x20
 ================
@@ -1392,7 +1392,7 @@ s32 Btl_ListAutoSpells( s32 mask )
     u8  id;
 
     if ( gameState.chars[CHAR_CECILIA].autoBattle - 1 == 4
-         || ( gameState.chars[CHAR_CECILIA].unk_1 & 0x20 ) ) {
+         || ( gameState.chars[CHAR_CECILIA].states & 0x20 ) ) {
         return 0;
     }
     col = rand() & 3;
@@ -1401,10 +1401,10 @@ s32 Btl_ListAutoSpells( s32 mask )
         for ( i = 0; i < 64; i++ ) {
             id = gameState.spells[i];
             if ( id != 0xFF && id == autoSpellOrder[row][col] ) {
-                D_8010E6C0[n] = id;
-                D_80104E00[n] = spellDefs[gameState.spells[i]].cost;
-                if ( D_80104E00[n] <= gameState.chars[CHAR_CECILIA].mp
-                     && ( spellDefs[D_8010E6C0[n]].unk_6_2 & mask ) ) {
+                menuListIds[n] = id;
+                menuListCounts[n] = spellDefs[gameState.spells[i]].cost;
+                if ( menuListCounts[n] <= gameState.chars[CHAR_CECILIA].mp
+                     && ( spellDefs[menuListIds[n]].unk_6_2 & mask ) ) {
                     n++;
                 }
             }
@@ -1428,7 +1428,7 @@ s32 Btl_FindAutoSpell( s32 id )
 
     slot = -1;
     if ( gameState.chars[CHAR_CECILIA].autoBattle - 1 == 4
-         || ( gameState.chars[CHAR_CECILIA].unk_1 & 0x20 ) ) {
+         || ( gameState.chars[CHAR_CECILIA].states & 0x20 ) ) {
         return -1;
     }
     for ( i = 0; i < 64; i++ ) {
@@ -1475,7 +1475,7 @@ s32 Btl_GetRuneIndex( btlUnit_t *unit )
 ================
 Btl_FindAutoItem
 
-Copies the item lists gameState.items and itemCounts to D_8010E6C0 and D_80104E00, and returns
+Copies the item lists gameState.items and itemCounts to menuListIds and menuListCounts, and returns
 the last slot that holds item id with a count, or -1 (also when Btl_GetItemCountLeft has none
 left for it)
 ================
@@ -1487,9 +1487,9 @@ s32 Btl_FindAutoItem( s32 id )
 
     slot = -1;
     for ( i = 0; i < 0x100; i++ ) {
-        D_8010E6C0[i] = gameState.items[i];
-        D_80104E00[i] = gameState.itemCounts[i];
-        if ( D_8010E6C0[i] == id && D_80104E00[i] != 0 ) {
+        menuListIds[i] = gameState.items[i];
+        menuListCounts[i] = gameState.itemCounts[i];
+        if ( menuListIds[i] == id && menuListCounts[i] != 0 ) {
             slot = i;
         }
     }
@@ -1949,16 +1949,16 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
     cmd = -1;
     if ( Btl_CountMonsters() == 1 ) {
         if ( Btl_ListAutoArms( 4 ) > 0 ) {
-            id = D_8010E6C0[0];
+            id = menuListIds[0];
         }
         if ( id < 0 ) {
             if ( Btl_ListAutoArms( 1 ) > 0 ) {
-                id = D_8010E6C0[0];
+                id = menuListIds[0];
             }
         }
         if ( id < 0 ) {
             if ( Btl_ListAutoArms( 2 ) > 0 ) {
-                id = D_8010E6C0[0];
+                id = menuListIds[0];
             }
         }
         if ( id < 0 ) {
@@ -1974,12 +1974,12 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
     } else {
         if ( ctx->groups.count >= 2 ) {
             if ( Btl_ListAutoArms( 2 ) > 0 ) {
-                id = D_8010E6C0[0];
+                id = menuListIds[0];
             }
         }
         if ( id < 0 ) {
             if ( Btl_ListAutoArms( 1 ) > 0 ) {
-                id = D_8010E6C0[0];
+                id = menuListIds[0];
             }
         }
         if ( id < 0 ) {
@@ -1990,7 +1990,7 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
                 cmd = n;
             } else {
                 if ( Btl_ListAutoArms( 4 ) > 0 ) {
-                    id = D_8010E6C0[0];
+                    id = menuListIds[0];
                 }
             }
         }
@@ -2085,7 +2085,7 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
     for ( i = 0; i < 3; i++ ) {
         n = Btl_ListAutoArms( rudyBalancedMasks[i] );
         for ( j = 0; j < n; j++ ) {
-            id = D_8010E6C0[j];
+            id = menuListIds[j];
             if ( Btl_PickWeakUnit( ctx, &group, &slot, armDefs[id].element ) ) {
                 i = 3;
                 break;
@@ -2098,7 +2098,7 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
         // keeps j = 0 in a register and compares it with the count)
         for ( i = 0; i < 3; i++ ) {
             for ( j = 0; j < Btl_ListAutoArms( rudyBalancedMasks[i] ); j++ ) {
-                id = D_8010E6C0[j];
+                id = menuListIds[j];
                 i = 3;
                 break;
             }
@@ -2427,7 +2427,7 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
             }
             n = Btl_ListAutoFastDraws( 16 );
             for ( j = 0; j < n; j++ ) {
-                if ( D_8010E6C0[j] == FASTDRAW_HEAL_BLADE ) {
+                if ( menuListIds[j] == FASTDRAW_HEAL_BLADE ) {
                     Btl_SetSkillCmd( ctx, member, which, GROUP_PARTY, id, FASTDRAW_HEAL_BLADE,
                                      Btl_FindAutoFastDraw( FASTDRAW_HEAL_BLADE ) );
                     ret = 3;
@@ -2442,7 +2442,7 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
             if ( ret == 0 ) {
                 n = Btl_ListAutoFastDraws( 16 );
                 for ( j = 0; j < n; j++ ) {
-                    listId = D_8010E6C0[j];
+                    listId = menuListIds[j];
                     if ( listId == FASTDRAW_HEAL_BLADE ) {
                         Btl_SetSkillCmd( ctx, member, which, GROUP_PARTY, id, listId,
                                          Btl_FindAutoFastDraw( FASTDRAW_HEAL_BLADE ) );
@@ -2531,7 +2531,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
         n = Btl_ListAutoFastDraws( 4 );
         if ( n > 0 ) {
             for ( j = 0; j < n; j++ ) {
-                id = D_8010E6C0[j];
+                id = menuListIds[j];
                 if ( Btl_CheckFastDrawTarget( ctx, unit, id ) != -1 ) {
                     break;
                 }
@@ -2541,7 +2541,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
             n = Btl_ListAutoFastDraws( 1 );
             if ( n > 0 ) {
                 for ( j = 0; j < n; j++ ) {
-                    id = D_8010E6C0[j];
+                    id = menuListIds[j];
                     if ( Btl_CheckFastDrawTarget( ctx, unit, id ) != -1 ) {
                         break;
                     }
@@ -2552,7 +2552,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
             n = Btl_ListAutoFastDraws( 2 );
             if ( n > 0 ) {
                 for ( j = 0; j < n; j++ ) {
-                    id = D_8010E6C0[j];
+                    id = menuListIds[j];
                     if ( Btl_CheckFastDrawTarget( ctx, unit, id ) != -1 ) {
                         break;
                     }
@@ -2575,7 +2575,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
             n = Btl_ListAutoFastDraws( 2 );
             if ( n > 0 ) {
                 for ( j = 0; j < n; j++ ) {
-                    id = D_8010E6C0[j];
+                    id = menuListIds[j];
                     if ( Btl_CheckFastDrawTarget( ctx, unit, id ) != -1 ) {
                         break;
                     }
@@ -2586,7 +2586,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
             n = Btl_ListAutoFastDraws( 1 );
             if ( n > 0 ) {
                 for ( j = 0; j < n; j++ ) {
-                    id = D_8010E6C0[j];
+                    id = menuListIds[j];
                     if ( Btl_CheckFastDrawTarget( ctx, unit, id ) != -1 ) {
                         break;
                     }
@@ -2604,7 +2604,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
                 n = Btl_ListAutoFastDraws( 4 );
                 if ( n > 0 ) {
                     for ( j = 0; j < n; j++ ) {
-                        id = D_8010E6C0[j];
+                        id = menuListIds[j];
                         if ( Btl_CheckFastDrawTarget( ctx, unit, id ) != -1 ) {
                             break;
                         }
@@ -2690,8 +2690,8 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
     for ( i = 0; i < 3; i++ ) {
         n = Btl_ListAutoFastDraws( jackBalancedMasks[i] );
         for ( j = 0; j < n; j++ ) {
-            if ( D_8010E6C0[j] < 16
-                 && Btl_CheckFastDrawTarget( ctx, unit, id = D_8010E6C0[j] ) != -1 ) {
+            if ( menuListIds[j] < 16
+                 && Btl_CheckFastDrawTarget( ctx, unit, id = menuListIds[j] ) != -1 ) {
                 i = 3;
                 break;
             }

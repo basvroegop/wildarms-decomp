@@ -348,6 +348,23 @@ modules en alle workers:
   Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_800258EC`
   (lege hook), `func_8002652C` (geeft de kopie `D_800D2F30`); de soorten 6..11 en 13 van de effecten (geen naam, geen
   bewijs); globals `D_800D25B0`..`D_800D25DC` (de vaste buffers), `D_800D305C`/`D_800D3060`, `D_800D2F48`.
+- **Naamronde 123 (lane 123, 2026-12-22): units 48D0C, 4A38C, 4C9D8, 4E220, 546B4 (en 472B0, 515FC).** De vensters van het
+  hoofdmenu, parallel aan de gevechtsvensters van ronde 119: per venster `Menu_XxxWinOpen/Close/Update/Draw` met
+  `xxxWinPanels`/`Rects`/`Handlers`: party (`Menu_PartyWin*`, met het partymenu `Menu_RunPartyMenu`), Item en het itemmenu
+  ("Use/Trade", "Arrange"; `Menu_ItemMenuWin*`), Skill, Equip en de uitrustingslijst (`Menu_EquipListWin*`), Status
+  (`statusSprtX`..`V`), Auto Battle, Options (`OPTION_*` naar `optionEntries`, ook de pagina's van 4F968) en Tools. De
+  vensternummers van `mainMenuWindows` zijn `MAINWIN_*` naast `MENU_*`; de resultaten van `Menu_MoveCursor` `CURSOR_*` (in
+  alle menu-units), `cursorSounds` met `CURSND_*`, `menuSound`. De lijst die de item-, skill- en winkelvensters tonen:
+  `menuListIds`/`Counts`/`Len`/`Shown` (was `D_8010E6C0`/`D_80104E00`/`D_800D2D5A`/`D_800D2F88`), `skillNameTables`,
+  `skillHelpTables`, `statTotals`. `partyMenuRequest` (was `D_800D2E12`) is de losse byte van besluit N. Members:
+  `menuState_t.target`/`equipSlot`, `gameChar_t.states`. Verder `levelCap`, `debugFlags`, `Game_GetCharLook` (33EE8).
+  546B4 zijn de willekeurige gevechten van het veld (`fldEncounter`, `ENCF_*`, `Fld_StepEncounters`, `Fld_SetEncounter`,
+  `Fld_ScrEncounter`; de maptabellen `encounterSet_t`/`encounterTables_t`/`mapRegion_t` in `fldMap_t`, en `encounters` in het
+  rechthoekrecord, dat zes mapprogramma's zetten) en de overgang naar het gevecht (`Btl_StartWipe`, `Btl_DrawWipe`,
+  `wipe*`). Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. De vensteropties (0x100, 0x1000,
+  0x8000) en de modes (100.., 200..) blijven getallen. Zonder duidelijke rol: `func_8005C054` (leeg), `func_800458BC` (zet
+  alleen de lijstlengte op 6), `D_80017FAC`, `D_8010E158` (het geluid van een gevecht, maar in het bereik van `D_8010DFB8`)
+  en zeven statics van de overgang die gezet maar nooit gelezen worden (`D_800D29F8`..`D_800D2A0C`, `D_800D2A14`).
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -484,10 +501,10 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
   waarschijnlijk definities zonder returntype. Die schrijf je als `s32` met een R36-label: "valt van het eind
   af, zoals retail".
   - **Waar het bekend is:** de state-handlers van `62670`.
-  - **Waar de bron nog open is:** `func_8005DA60` en `func_8005C130` (48D0C) sluiten alleen met een niet-void
+  - **Waar de bron nog open is:** `Menu_EquipWinDraw` (was `func_8005DA60`) en `Menu_SkillWinOpen` (was `func_8005C130`) (48D0C) sluiten alleen met een niet-void
     returntype. Bij C130 moet het een callee zijn (`func_8005C054`, `Menu_FillSkillList` (was `func_80045954`) of `func_80057DEC`), maar
     welke is onbewezen.
-- **Ongebruikt stackobject van 8 bytes:** `func_8005FE24`, `func_800602F8` en `func_8005DA60` (48D0C) zijn sinds
+- **Ongebruikt stackobject van 8 bytes:** `Menu_AutoBattleWinDraw` (was `func_8005FE24`), `Menu_OptionsWinDraw` (was `func_800602F8`) en `Menu_EquipWinDraw` (was `func_8005DA60`) (48D0C) zijn sinds
   2026-12-02 matched onder besluit B3: EU houdt dezelfde `RECT`-ruimte (`make eucheck`: source).
 - **Lege functies** die splat als `void f(void) {}` schrijft, tellen mee als matched. Hun prototype (de
   parameters) is nog niet bewezen.
@@ -508,7 +525,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **A. Ontbrekende prototypes en impliciete `int`: geaccepteerd.**
   - **Om welke gevallen het gaat:** de ariteit van `Btl_ShowMessage` (was `func_8007D660`), `Btl_GetUnitObj` (was `func_80071AAC`) en `func_8003B270`; de
     returntypen van `Btl_SetBit` (was `func_80070600`), `Btl_AngleTo` (was `func_8006C6A0`), `func_800AB91C` en `Btl_GetArmBulletsLeft` (was `func_8009D8D8`); welke callee bij
-    `func_8005C130` een waarde teruggeeft; het returntype van de callback `UnkActFn_8008E25C`; het type van de
+    `Menu_SkillWinOpen` (was `func_8005C130`) een waarde teruggeeft; het returntype van de callback `UnkActFn_8008E25C`; het type van de
     handlertabel `armFns` (was `D_800CA690`)/`fastDrawFns` (was `D_800CA6C4`); `flags` in `func_80056510`.
   - **Hoe:** een aanroep zonder prototype in scope, of een definitie met impliciete `int`, precies zoals de bytes
     laten zien. Elke plek krijgt `// RULE-EXCEPTION: R25, <bewijs uit de bytes>`.
@@ -547,7 +564,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   4. de functie is verder exact met alleen die ene declaratie (of de set declaraties die de zuster echt gebruikt).
 
   **Uitgevoerd (2026-11-29):** 18 functies (16 overlays, `func_80065010`, `func_80054AA8`). Afgewezen (voorwaarde 3):
-  48D0C `func_8005FE24`, `func_800602F8`, `func_8005DA60` (`func_80064958` is een ander sjabloon) en de 0x50-familie.
+  48D0C `Menu_AutoBattleWinDraw` (was `func_8005FE24`), `Menu_OptionsWinDraw` (was `func_800602F8`), `Menu_EquipWinDraw` (was `func_8005DA60`) (`func_80064958` is een ander sjabloon) en de 0x50-familie.
   Kandidaten onder de relatieve lezing (nog uit te voeren): cdef08 `func_8017E008`, 6491C `func_80078280`/`784E4`/
   `787E0`/`78B18`, 51BE4 `func_80063C94`, 6824C `Btl_ShotCircle` (was `func_8007B744`), cdef00/01 `func_8017DCDC`/`func_8017DBC8`.
   Het label noemt de zuster en de offset: `// R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10`
@@ -597,7 +614,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **N. De records op `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C`: twee declaraties, zoals besluit I (besluit van de gebruiker,
   2026-12-07).** De header houdt de record-struct van 8 bytes (7EDCC leest `unk_6`). Units die het veld op +6 alleen als
   losse `s16` lezen (1EEF4 `func_80036AFC`: `D_800D2E0A`; 712B4 `Btl_PartyAim` (was `func_8008225C`), 74684 `Btl_MonsterStartSkill` (was `func_800871B4`): `D_800D2DFA`;
-  `D_800D2E12` waar dat geldt) verbergen de struct-declaratie met een guard-macro in de header en declareren de losse
+  `partyMenuRequest` (was `D_800D2E12`) waar dat geldt) verbergen de struct-declaratie met een guard-macro in de header en declareren de losse
   global zelf, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision N` op de declaratieregel. Elke unit alleen als de
   bytes het tonen. (Nu `battleMenuRing`/`mainMenuRing`/`partyMenuRing` met de guards `BATTLE_MENU_RING_AS_FIELDS`,
   `MAIN_MENU_RING_AS_FIELDS`, `PARTY_MENU_RING_AS_FIELDS`; `D_800D2DFA` is nu `battleMenuRingSound`, lane 110.)
@@ -626,7 +643,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **T. Besluit A met een keuze zonder byte-effect (besluit van de gebruiker, 2026-12-12).** Is het patroon van A voor een
   functie bewezen (een callee geeft een waarde terug, een parameter is `int`), maar geven twee of meer kandidaten overal
   dezelfde bytes in US en EU, dan kiezen we de meest aannemelijke met een `guess:`-commentaar dat de alternatieven noemt
-  (zoals besluit D). Toegepast op 4A38C `func_8005C130`, 55710 `func_80067F00`, 41554 `func_80056510`. Terug te draaien.
+  (zoals besluit D). Toegepast op 4A38C `Menu_SkillWinOpen` (was `func_8005C130`), 55710 `func_80067F00`, 41554 `func_80056510`. Terug te draaien.
 - **U. Een ongebruikte static voor een gat in de eigen `.sbss`/`.bss` (besluit van de gebruiker, 2026-12-12).** Moet een
   unit haar `.sbss` in C schrijven (retail spreekt een static via `$gp`+offset aan) en ligt er tussen twee statics ruimte die
   niets leest, dan mag die als ongebruikte static van precies die grootte (R36-label met het gat en het EU-bewijs), alleen als
@@ -657,7 +674,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
     één gemaskeerde woordvergelijking. Gewone veldvergelijkingen matchen dus, en er was geen union nodig. Omgekeerd
     bewijst zo'n samengevoegde vergelijking dat de velden in één object liggen (bijvoorbeeld `D_8011FB08`).
   - **Nog open uit A:**
-    - `func_8005C130`, `func_80056510`: uitgevoerd onder besluit T (2026-12-12);
+    - `Menu_SkillWinOpen` (was `func_8005C130`), `func_80056510`: uitgevoerd onder besluit T (2026-12-12);
     - zeven grote callers van `Btl_ShowMessage` (was `func_8007D660`): nog niet geschreven.
   - **Nog open uit C:** `func_8002A0EC`. Alleen de cast-pun houdt de positie op de stack.
 - **C. Twee kijken op hetzelfde geheugen: als `union`.** Retail gebruikt beide kijken, dus een union is de eerlijke
@@ -693,7 +710,7 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
 - **G1. Het gat in `unkGame_t`:** blijft `unk_B0[0x34]` plus drie records van 0x30 op `unk_E4`, met een
   `guess:`-commentaar (besluit D: layout zonder byte-effect).
 - **G2 ingetrokken (2026-11-29):** niet risicoloos. `UnkStruct_800D2E04` is 8 bytes en 7EDCC gebruikt zijn `unk_6`,
-  terwijl `48D0C.h` `D_800D2E12` (= `D_800D2E0C`+6) als losse global declareert. Terug op de uitgestelde lijst.
+  terwijl `48D0C.h` `partyMenuRequest` (was `D_800D2E12`) (= `D_800D2E0C`+6) als losse global declareert. Terug op de uitgestelde lijst.
 - **G3 (uitgevoerd 2026-11-29: unit 11BCC). De gemeenschappelijke staart van 10770** (main, boot, opening: dezelfde vier functies en hetzelfde laatste
   `.data`-woord): een apart gedeeld bronbestand, volgens het bestaande model (`dir: ../main`, zoals 123A8 en CDSTG's
   103D0). De `.data`-tabel ervoor blijft per programma in 10770/8F70/3B9C. De gate beslist of de grens klopt.
@@ -708,7 +725,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 
 | geval | functies | wat er beslist moet worden |
 |---|---|---|
-| `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `unk8010DFB8Ext_t` (guard `D_8010DFB8_AS_EXT` in `game_state.h`; EU adresseert ze als blok-offsets); `D_8010E150` blijft los voor `Fld_ScrReturn` (was `func_8004C150`); 546B4 `func_800653E0` leest `D_8010E158` los (zelfde bytes, besluit D) | — |
+| `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `unk8010DFB8Ext_t` (guard `D_8010DFB8_AS_EXT` in `game_state.h`; EU adresseert ze als blok-offsets); `D_8010E150` blijft los voor `Fld_ScrReturn` (was `func_8004C150`); 546B4 `Fld_RunEncounter` (was `func_800653E0`) leest `D_8010E158` los (zelfde bytes, besluit D) | — |
 | Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `Sys_ExecOpening` (was `func_80024F48`) (0x68), 712B4 `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `Btl_CalcDamage` (was `func_80070B78`): dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
 | CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `func_8015D4B4`, cdstg001 `func_80153F40`, cdstg038 `func_80157B24`, cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`. **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel) | een zuster of ander bewijs voor het type |
@@ -740,7 +757,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `Btl_SetTrumpCardLevel( ctx, s32 arg1 )` (was `func_8009E300`) met ongelezen arg1, `D_800D2DB0` in 55710). Open: `D_800D2E98` (55710 definieert hem,
   extern staat in `5BA18.h`).
 - **Header-lane ronde 12 (2026-11-30):** de verzoeken uit main-lane 6b zijn verwerkt (`D_8012D108.unk_74` als union
-  van de twee views, besluit C; `D_800C892C` hoort bij 48D0C). Open: 7EDCC's `.sdata` naar de dot-vorm zodra
+  van de twee views, besluit C; `partyMenuOffsets` (was `D_800C892C`) hoort bij 48D0C). Open: 7EDCC's `.sdata` naar de dot-vorm zodra
   `func_80092E0C` C is (die mist alleen nog 8 frame-bytes zonder B2-zuster).
 - **Bekende spelling (CDSTG deel 9):** GCC 2.7 vouwt een constante over een `+`: `(P - K) + Q` wordt `P + (Q - K)`.
   Retails `div + (x - 8)` komt dus uit `div - 8 + x`. Dat is gewone C, geen fakematch; herbekijk zulke muren zo.
@@ -754,7 +771,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Header-lane ronde 15 (2026-12-01):** de verzoeken uit main-lane 10, 11 en 12 zijn verwerkt: `UnkTex_8006C95C.unk_24`,
   `unk80120280_t.unk_14`/`unk_16` als `u16` (alle drie de lezers `lhu`), `D_80011B00`/`D_80011B4C` in `game_tables.h`,
   `UnkCmd_8008EE10` met `__attribute__(( aligned( 4 ) ))` (een `u32`-bitfield voor de vier bytes verschuift main's data), de
-  tabellen van `Btl_ShowMessage` (was `func_8007D660`) (`btlMessageKinds` (was `D_800C9420`) in `6C9EC.h`, `D_800C75FC` in `10770.h`). `unk8012DEA8_t.unk_30` is een hele
+  tabellen van `Btl_ShowMessage` (was `func_8007D660`) (`btlMessageKinds` (was `D_800C9420`) in `6C9EC.h`, `skillNameTables` (was `D_800C75FC`) in `10770.h`). `unk8012DEA8_t.unk_30` is een hele
   `unk80133EBC_t` (2D704 schrijft het geraakte actor-id via place + 0x28).
 - **Bekende spelling (header-lane ronde 15): de plaatsingsmuur.** Retail berekent het hele product in elke tak:
   `sx = ( ( ( x - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;` in de ene, zonder `& 0xFFF` in de andere. GCC
@@ -816,7 +833,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `func_801B9E5C` matched. `tools/permute` geeft ongeprototypeerde callees `int f();` in de base (besluit A).
 - **Open (lane 45):** cdef07 `func_8017F510` is alleen exact met een tweede, dode `move = &entry->unk_4` in de `for`-kop
   (bevestigt GCC's `loop.c`: `move` moet twee keer gezet worden); EU wordt er slechter van, dus niet overgenomen.
-- **Open uit lane 44 (2026-12-07):** 4A38C `func_8005CBB8` roept `func_800AB9D0` zonder prototype aan (retail sign-extendt
+- **Open uit lane 44 (2026-12-07):** 4A38C `Menu_SkillWinDraw` (was `func_8005CBB8`) roept `func_800AB9D0` zonder prototype aan (retail sign-extendt
   het resultaat niet, 97C70 wel): guard `FUNC_800AB9D0_UNPROTOTYPED` in `97C70.h` onder besluit A; de aanroep heeft nog een
   `RULE-EXCEPTION: R25`-notitie nodig zodra de draft matcht. `game_tables.h`: `D_80017EFC` heeft minstens 10 entries;
   splats `D_80017F20` is element [9] (headerverzoek: grootte/commentaar).
@@ -860,7 +877,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `+= index` (cdstg005 `func_8015D310`). Een pointer in de `for`-init zetten verkort zijn live range en kan een bijna-gelijke
   registerprioriteit omdraaien (cdstg106 `func_801592C0`).
 - **Bekende spellingen (lane 75):** een giv krijgt alleen een eigen register als hij vroeg in de lusbody berekend wordt
-  (`left = i * 16 - 4;` bovenaan, 546B4 `func_80065B20`). Hoogt retail `i` vóór `p` op, dan hoort `p++` in de `for`-kop.
+  (`left = i * 16 - 4;` bovenaan, 546B4 `Btl_DrawWipe` (was `func_80065B20`)). Hoogt retail `i` vóór `p` op, dan hoort `p++` in de `for`-kop.
 - **Bekende spelling (lane 89): de SDK-macro groepeert de som.** Waar retail een optelling anders associeert dan de
   draft, geeft vaak `setXYWH( p, x, y, w, h )` (of `setXY4`) de goede groepering: een `+1` in de breedte wordt
   `( x0 + 1 ) + w` (83188 `Btl_StatusWinDraw` (was `func_8009488C`)). Een smalle cast `( s16 )( ... )` op een coördinaat kan nodig zijn als beide
@@ -895,7 +912,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `x & 0xFF` mee, dan is de parameter `u8` (`s16`) (51BE4 `func_80062A50`). `lbu`, `sll 24`, `bltz`, `sra` komt uit
   `s16 v = (s8)rec->veld;`. Zet retail iets vóór het adres uit een indexparameter, schrijf de parameter als `first` en loop met
   `for ( i = first; ...)` (281D4 `func_8003A130`). Absolute `lui`-toegang tot twee members, gelezen en geschreven: `p = &D_x;
-  p->a += ...;` (546B4 `func_800659B0`; EU houdt de basis in een register). Herlaadt EU een net opgeslagen waarde, dan
+  p->a += ...;` (546B4 `Fld_StepEncounters` (was `func_800659B0`); EU houdt de basis in een register). Herlaadt EU een net opgeslagen waarde, dan
   switcht de bron op het veld zelf (41554 `func_80054950`). In een cijferlus de store vóór `n /= base` (53710 `func_80064330`).
   Open: 6491C `Btl_MarkGroundFaces` (was `func_80076DF0`) (twee recordpointers met stap 0x4C; US 24, EU 23 woorden).
 - **Bekende spellingen (lane 100):** een lopende pointer die ook op offset 0 gelezen wordt, kost een register; indexeer bij
@@ -1063,10 +1080,10 @@ Open:
      `13CAC` (84).
    - **`48D0C` gesplitst (2026-12-03)** op de aparte literalkopieën: `48D0C` | `4A38C` (0x8005AFAC, zekerheid
      medium; ook 0x8005B028 kan) | `4E220` (0x8005EE40). **Besloten (gebruiker, 2026-12-12):** `4A38C` | `4C9D8` op
-     0x8005D5F8. De bytes laten ook 0x8005DE0C toe; gekozen omdat window 4 (slot) window 5 (`func_8005E17C`) opent en het
+     0x8005D5F8. De bytes laten ook 0x8005DE0C toe; gekozen omdat window 4 (slot) window 5 (`Menu_EquipListWinDraw` (was `func_8005E17C`)) opent en het
      slot doorgeeft. Bewijs: `reports/units.md` §10.
    - **`D_800C8928`** hoort bij `472B0` (13e record van `D_800C8868`). Het staat als asm in subsegment
-     `472B0_tail` (nog 4 bytes; de 12 bytes erna, `D_800C892C`, horen sinds ronde 12 bij 48D0C).
+     `472B0_tail` (nog 4 bytes; de 12 bytes erna, `partyMenuOffsets` (was `D_800C892C`), horen sinds ronde 12 bij 48D0C).
    - **Rodata zonder eigenaar:** de gedeelde blokken (§2).
 4. ~~`SCUS_946.08` en `OPENING.EXE`~~: klaar (2026-11-27). Ze zijn de modules `boot` en `opening`, met elk een eigen
    config, symbolen, `config/original_asm.<m>.txt`, `src/<m>/` en een eigen byte gate.
@@ -1101,7 +1118,7 @@ Open:
    - **Cast in `func_800620B0`:** `(RECT *)D_800C8AE8` geeft de lege rect-lijst door via het adres van de
      rangletters. Die lijst heeft nog geen eigen symbool. `RECT x[] = { };` geeft een leeg `.data`-object op dat
      adres, maar het symbool en de rangletters vragen dan eerst een naamkeuze.
-   - **Draft van `func_8005B5F8`:** roept `func_80057A7C` nog met drie argumenten aan, terwijl het prototype er
+   - **Draft van `Menu_ItemWinDraw` (was `func_8005B5F8`):** roept `func_80057A7C` nog met drie argumenten aan, terwijl het prototype er
      één heeft. Controleer dat tegen retail.
 8. ~~Window-cursor als `s16[2]`~~: klaar. De draft van `func_80057FF0` compileert, maar heeft nog een registermuur.
 9. ~~`D_800D2554` als aggregaat~~: gedaan (2026-11-27). Het is een struct van twee s16, en de users lezen `.unk_0`.

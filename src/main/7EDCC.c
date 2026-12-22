@@ -536,7 +536,7 @@ void func_80090A9C( void )
     battleMenuRing.state = 0;
     battleMenuRing.icon = 0;
     battleMenuRing.blink = 0;
-    func_800585CC( &battleMenuState );
+    Menu_ClearState( &battleMenuState );
     for ( i = 0; i < 10; i++ ) {
         Menu_AddSprite( &D_8012F390[i], &D_800DCCE8[i], D_800CA2F4[i].pos, D_800CA2F4[i].tex );
         D_8012F390[i].menu = D_800CA2F4[i].menu;
@@ -619,7 +619,7 @@ void func_80090C0C( s32 pad )
                     menuState->slot = partySize - 1;
                 }
             } else {
-                func_800585CC( menuState );
+                Menu_ClearState( menuState );
             }
             Menu_CloseHelp();
             D_800D2C50 |= 0x4;
@@ -1190,7 +1190,7 @@ s32 func_80092A38( menuWindow_t *win )
     case 800:
         menuState->slot = win->cursor[0];
         switch ( Menu_MoveCursor( win, D_800D2AF0, D_800D2AF4, 1, 0 ) ) {
-        case 1:
+        case CURSOR_PICK:
             D_800D2F28 = 0;
             D_800D2C50 &= ~0x02000000;
             switch ( win->menu ) {
@@ -1214,13 +1214,13 @@ s32 func_80092A38( menuWindow_t *win )
                 win->mode = 801;
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             D_800D2F28 = 0;
             win->mode = 0;
             D_800D2C50 &= ~0x02000000;
             result = WINR_BACK;
             break;
-        case 3:
+        case CURSOR_SCROLL:
             break;
         }
         break;
@@ -1228,9 +1228,9 @@ s32 func_80092A38( menuWindow_t *win )
         win->mode = 800;
         break;
     case 802:
-        menuState->unk_4 = win->cursor[1];
+        menuState->target = win->cursor[1];
         switch ( Menu_MoveCursor( win, D_800D2AF0, D_800D2AF4, 1, 1 ) ) {
-        case 1:
+        case CURSOR_PICK:
             D_800D2F28 = 0;
             win->mode = 803;
             D_800D2C50 &= ~0x02000000;
@@ -1255,18 +1255,18 @@ s32 func_80092A38( menuWindow_t *win )
                 break;
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             result = WINR_BACK;
             D_800D2F28 = 0;
             D_800D2C50 &= ~0x02000000;
-            menuState->unk_4 = -1;
+            menuState->target = -1;
             win->mode = 0;
             if ( win->menu == MENU_FORCE && ( win->flags & 0x1000 ) ) {
                 win->mode = 803;
                 result = WINR_BACK | 0x1000;
             }
             break;
-        case 3:
+        case CURSOR_SCROLL:
             break;
         }
         break;
