@@ -111,6 +111,9 @@ extern s16              mapChange;          // .sbss common: the state of Fld_St
 extern u8               mapChangeFlags;     // .sbss common: MAPCHGF_*
 extern u8               reloadMap;          // .sbss common; Fld_ReloadMap has work to do
                                             // (Fld_RequestReload; a battle clears it)
+extern s32              saverIdle;          // .sbss common: frames without input, counted up to
+                                            // saverDelay (fld_party's Sys_ResetSaver clears it
+                                            // absolutely; invented name, R7)
 extern jmp_buf          mainJmpBuf;         // main's setjmp, longjmp'd to by Game_Restart
 
 // the timing
@@ -123,14 +126,14 @@ extern volatile frameTimer_t frameTimer;
 // the frame step: main copies it from the VSync counter frameTimer.frameVsyncs each frame. Retail
 // loads it twice for the two arguments of one Menu_SetSpriteSize call in Menu_RunMainMenu
 // (menu_main), with no store between: only a volatile object gives that, so the original declared
-// it volatile. Unsigned: menu_window's fades compare the sum with it unsigned (sltiu), fld_layer
+// it volatile. Unsigned: menu_window's fades compare the sum with it unsigned (sltiu), gfx_fade
 // divides by it (divu)
 extern volatile u32     frameStep;          // .sbss common; volatile: two loads in one argument
                                             // list (Menu_RunMainMenu)
 
 // the view
 extern s16              scaleX;             // .sbss common; main reaches it through $gp
-                                            // (fld_player, fld_actor absolutely)
+                                            // (fld_player, fld_actorstate absolutely)
 extern s8               shakeOffsets[];     // .data: screen shake offsets
 extern s32              viewZoom;           // how much nearer the view is, near a place of the
                                             // world map (fld_script)
@@ -139,7 +142,7 @@ extern s16              flightViews[][3];   // .data: per flightLevel the view's
                                             // height, where flightView goes (fld_script's
                                             // Fld_StartMap, fld_player's Fld_StepInput, which
                                             // reaches [i][2] as D_800C75EC); [1][2] is the
-                                            // flightView[2] threshold of fld_effect's
+                                            // flightView[2] threshold of fld_ground's
                                             // Fld_LoadQuarterAttrs
 
 // the text and the files

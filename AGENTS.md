@@ -107,10 +107,10 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
   commons** (aspsx 2.21–2.67). Retail laat dat 16 keer zien in 11 functies.
   - **`.lcomm` (statics) [geverifieerd 2026-12-12]:** elke static op 4, grootte naar boven afgerond op 4 (aspsx
     2.08–2.56 in maspsx' testmatrix). maspsx geeft 2.60+ de regel van 2.67 (macht van twee: 8 bytes op 8, `s16`'s 2
-    uit elkaar); er is geen 2.60-binary getest. Retail: fld_layer's `s32[2]` op +4 in zijn `.sbss`, `s16`-statics 4 uit
+    uit elkaar); er is geen 2.60-binary getest. Retail: fld_anim's `s32[2]` op +4 in zijn `.sbss`, `s16`-statics 4 uit
     elkaar in btl_spellcmd, btl_menu, menu_name, menu_shop, menu_controller. 2.56 en 2.60 verschillen in maspsx verder
     alleen in `sltu` met een negatieve immediate, die retail nergens heeft. EU (`EU_ASPSX`) staat nog op 2.60.
-  - **Ongebruikte bytes in een `.sbss`:** blijven asm in een eigen subsegment na de dot-vorm (`fld_layer_tail`). Een gat
+  - **Ongebruikte bytes in een `.sbss`:** blijven asm in een eigen subsegment na de dot-vorm (`fld_anim_tail`). Een gat
     *tussen* twee statics (btl_uppereffect +4) kan zo niet; dat blijft een besluit van de gebruiker.
   - **Gevolg:** geïnitialiseerde data moet een echte definitie met beginwaarde zijn (`RECT D_x = { ... };`) in de
     eigenaar-unit, met de dot-vorm-subsegment. Een tentatieve definitie maakt er een common van en breekt de
@@ -164,7 +164,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     `symbols.opening.txt` geven ze hun adres per programma.
   - **Matched:** een functie in een gedeeld bestand telt als matched in elk programma dat het bestand linkt.
 - **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **45 units** (na de split van 2026-12-12)
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **54 units** (na lane 135)
   (`src/main/<prefix>_<onderwerp>.c`, verzonnen namen). Bewijs, zekerheid, open grenzen en het bestandsplan staan in
   `reports/units.md`.
 - **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
@@ -239,6 +239,26 @@ modules en alle workers:
   - **Na een hernoeming of splitsing:** `tools/dk make split`, en verwijder de objecten van de oude namen onder
     `build/` (of bouw schoon). `make progress` en `make diff` lezen elk object dat er staat, dus oude objecten geven
     foute cijfers.
+- **Bestanden gesplitst (lane 135, 2026-12-22): de lanes "field 1" en "field 2" van het plan.** Geen grens geweigerd;
+  de bytes van main zijn gelijk. Een groene gate bewijst alleen dat een grens *kan*, niet dat het origineel hem had.
+  - `fld_actor` -> `fld_leaderanim`, `fld_actor`, `fld_actorstate`; `fld_effect` -> `fld_effect`, `fld_ground`;
+  - `fld_program` + `fld_player` -> `fld_program`, `fld_party`, `fld_player`;
+  - `fld_layer` -> `sys_res`, `sys_pad`, `fld_layerinit`, `fld_layer`, `fld_anim`, `gfx_fade`.
+
+  Werkwijze per splitsing (bevindingen komen in `reports/units.md` §11, tabel "Done"):
+  1. **Meet eerst** in de disassembly van retail welke globals elk deel via `$gp` en welke het absoluut bereikt. Een
+     common die twee delen via `$gp` bereiken, krijgt in beide een tentatieve definitie; anders definieert alleen het
+     deel dat hem via `$gp` bereikt hem, en houdt de rest de `extern`. Een `static` over de grens pleit tegen de grens.
+  2. **`config/main.yaml`:** knip de tekst op file-offset, en `.rodata`/`.data`/`.sdata`/`.sbss`/`.bss` op adres. Staat
+     een subsegment in C, dan verhuizen de definities mee, in retail-volgorde. Een asm-staart volgt de naam.
+  3. **Bron:** verplaats de code ongewijzigd, met banners. Pas het pad in elke `INCLUDE_ASM` aan. Guards, macro's en
+     `#include`s gaan alleen naar het bestand dat ze gebruikt.
+  4. **Header:** per bestand een eigen header, in linkvolgorde in `main.h`. Een `extern` hoort bij de definiërende unit.
+  5. **cc1 draait met `-w`**, dus een vergeten `#include` valt niet op: compileer de nieuwe bestanden een keer met
+     `-Wimplicit`, ook met `-DNON_MATCHING` (zo kwam `SetSp` in `fld_layer` boven).
+  6. **Verwijzingen:** zoek de oude naam in `src`, `include`, `config`, `reports`, `tools` en de `Makefile`, en zet per
+     plek de naam van het bestand waar de functie nu staat. Verwijder oude objecten onder `build/`.
+  7. **Gate:** 165 keer OK, `rulecheck`, `drafts`, `progress` (zelfde totalen) en `eucheck M=main` (zelfde uitvoer).
 - **Verzonnen functienamen (lane 108, 2026-12-19):** een spelfunctie krijgt haar naam in `config/symbols.<m>.txt`
   (blok "Game functions with invented names (R7)"), zodat asm, overlays en tools meegaan. Na een merge die namen
   toevoegt: `tools/dk make split` vóór de build. `make diff/why/eucheck F=` nemen de nieuwe naam. Eerste ronde: het
@@ -861,7 +881,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **U. Een ongebruikte static voor een gat in de eigen `.sbss`/`.bss` (besluit van de gebruiker, 2026-12-12).** Moet een
   unit haar `.sbss` in C schrijven (retail spreekt een static via `$gp`+offset aan) en ligt er tussen twee statics ruimte die
   niets leest, dan mag die als ongebruikte static van precies die grootte (R36-label met het gat en het EU-bewijs), alleen als
-  EU's `.sbss` hetzelfde gat op dezelfde plek heeft. Een gat aan het eind blijft asm (zoals fld_layer's tail). Eerste
+  EU's `.sbss` hetzelfde gat op dezelfde plek heeft. Een gat aan het eind blijft asm (zoals fld_anim's tail). Eerste
   geval: btl_uppereffect (0x800D2B24).
 - **V. Een no-op-store die EU bewijst (besluit van de gebruiker, 2026-12-12).** Een regel die een veld ongewijzigd
   terugschrijft (`x = x;`), telt als echt als EU onder cdk met de regel exact is en zonder niet, en geen SDK-macro of andere
@@ -942,8 +962,8 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 
 | geval | functies | wat er beslist moet worden |
 |---|---|---|
-| `encounterSound` (was `D_8010E158`)/`monstersBeaten` (was `D_8010E14C`) als members van `scriptBlock` (was `D_8010DFB8`) | **opgelost 2026-12-13 onder besluit R** (lane 85): fld_layer en btl_monster zien +0x190/+0x194 als members van een unit-view `scriptBlockExt_t` (was `unk8010DFB8Ext_t`) (guard `SCRIPT_BLOCK_AS_EXT` (was `D_8010DFB8_AS_EXT`) in `game_state.h`; EU adresseert ze als blok-offsets); `returnArea` (was `D_8010E150`) blijft los voor `Fld_ScrReturn` (was `func_8004C150`); fld_encounter `Fld_RunEncounter` (was `func_800653E0`) leest `encounterSound` (was `D_8010E158`) los (zelfde bytes, besluit D) | — |
-| Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: fld_script `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), fld_layer `Sys_ExecOpening` (was `func_80024F48`) (0x68), btl_party `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `Btl_EffectHalo` (was `func_8017D16C`) (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), btl_memberwin `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
+| `encounterSound` (was `D_8010E158`)/`monstersBeaten` (was `D_8010E14C`) als members van `scriptBlock` (was `D_8010DFB8`) | **opgelost 2026-12-13 onder besluit R** (lane 85): sys_res en btl_monster zien +0x190/+0x194 als members van een unit-view `scriptBlockExt_t` (was `unk8010DFB8Ext_t`) (guard `SCRIPT_BLOCK_AS_EXT` (was `D_8010DFB8_AS_EXT`) in `game_state.h`; EU adresseert ze als blok-offsets); `returnArea` (was `D_8010E150`) blijft los voor `Fld_ScrReturn` (was `func_8004C150`); fld_encounter `Fld_RunEncounter` (was `func_800653E0`) leest `encounterSound` (was `D_8010E158`) los (zelfde bytes, besluit D) | — |
+| Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: fld_script `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), sys_res `Sys_ExecOpening` (was `func_80024F48`) (0x68), btl_party `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `Btl_EffectHalo` (was `func_8017D16C`) (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), btl_memberwin `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Registerprioriteit door een ongeïnitialiseerde local | btl_turn `Btl_CalcDamage` (was `func_80070B78`): dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
 | CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `Map_StepFlightSky` (was `func_8015D4B4`), cdstg001 `Map_StepTileGrid` (was `func_80153F40`), cdstg038 `Map_StepHorizon` (was `func_80157B24`), `Map_StepTwinGrids` (was cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`). **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel) | een zuster of ander bewijs voor het type |
 | Scalaire store via `unk_44` | cdstg005 `Map_EnterBestTime` (was `func_8015D3E8`): alleen exact met `*(s32 *)mainIface->unk_44 = ...` (was `D_8015F634`) (GCC 2.7.2 herlaadt dan de globale pointer). **Open gelaten (gebruiker, 2026-12-17):** geen union-view in de interface op basis van één store | ander bewijs voor een `s32 *`-view |
@@ -1178,7 +1198,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   - binnen btl_uppereffect het menublok vanaf 0x800A6548 (lane 116: eerder vanaf 0x800A6510, `Menu_GetScreenImage`;
     `reports/units.md` §5);
   - `btl_draw | btl_camera`;
-  - `Fld_ResetMapProgram` (was `func_8002FAA8`) (unit fld_program) hoort waarschijnlijk in fld_player.
+  - `Fld_ResetMapProgram` (was `func_8002FAA8`) staat sinds lane 135 met de andere functies van de mapprogramma's in
+    fld_program.
 - **Overlays:** de `.data` van CDSTG is nog niet aan
   units toegewezen.
 
@@ -1292,10 +1313,11 @@ Klaar (2026-11-24):
 Open:
 1. ~~Tooling in C~~: klaar (`make diff`, `make rules`, `make progress`).
 2. ~~PsyQ-libs~~: klaar (PsyQ 3.7, 238 objecten afgesplitst, 507 functies ORIGINAL-ASM). Open: lib-bss.
-3. ~~Unitgrenzen~~: klaar (45 units); het plan voor de splitsing staat in `reports/units.md` §11.
+3. ~~Unitgrenzen~~: klaar (54 units na lane 135); het plan voor de verdere splitsing staat in
+   `reports/units.md` §11.
    - **Open:** 10 grensposities met lage zekerheid.
-   - **Waarschijnlijk meerdere units:** `fld_script` (216 functies), `btl_uppereffect` (142), `btl_turn` (135),
-     `btl_spellcmd` (98) en `fld_layer` (84).
+   - **Waarschijnlijk meerdere units:** `fld_script` (216 functies), `btl_uppereffect` (142), `btl_turn` (135) en
+     `btl_spellcmd` (98). De oude `fld_layer` is gesplitst (lane 135).
    - **`menu_party` gesplitst (2026-12-03)** op de aparte literalkopieën: `menu_party` | `menu_skill` (0x8005AFAC,
      zekerheid medium; ook 0x8005B028 kan) | `menu_status` (0x8005EE40). **Besloten (gebruiker, 2026-12-12):**
      `menu_skill` | `menu_equip` op 0x8005D5F8. De bytes laten ook 0x8005DE0C toe; gekozen omdat window 4 (slot) window

@@ -3,7 +3,7 @@
 // Starts at file offset 0x33EE8 of WILDARMS.EXE, formerly 33EE8.c; the file name is invented (R7).
 
 #define PARTY_MENU_RING_AS_FIELDS /* decision N: see menu_main.h */
-#define GROUND_AHEAD_AS_ARRAY     /* decision R: see fld_script.h */
+#define GROUND_AHEAD_AS_ARRAY     /* decision R: see fld_ground.h */
 #include "common.h"
 #include "main/main.h"
 
@@ -11,9 +11,9 @@
 // record's sound field sound), not the record (decision N in AGENTS.md): retail reads and writes it
 // with lbu/sb, which no access to the s16 member gives
 extern u8               partyMenuRequest;   // RULE-EXCEPTION: R2, decision N (see above)
-// BUG: fld_effect's ground value, declared here as a larger object of unknown size (decision R):
+// BUG: fld_ground's ground value, declared here as a larger object of unknown size (decision R):
 // this unit keeps its address in a register over the probes (Game_UseOcarina), which GCC 2.7 does
-// only for an object that is not small data; fld_effect reaches the same u16 through $gp. US and EU
+// only for an object that is not small data; fld_ground reaches the same u16 through $gp. US and EU
 // exact with this view
 extern u16              groundAhead[];   // RULE-EXCEPTION: R2, decision R
 #include <abs.h>

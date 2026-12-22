@@ -1,13 +1,15 @@
-// fld_player.c -- the party on the field: the map programs (BIN\CDSTG.BIN) main runs, the party and
-// a new game, the player's frame (Fld_RunPlayer) with its chain of steps (input, turn, lift, dash,
-// knock-back, jump, bounce, fall, drop, tints, floors, the spells Escape, Invisible and Curse), the
-// leader's walk and the view's scroll, and the field's frame (Fld_Frame) (invented names, R7;
-// boundary evidence in reports/units.md)
-// Starts at file offset 0x1EEF4 of WILDARMS.EXE, formerly 1EEF4.c; the file name is invented (R7).
+// fld_player.c -- the player on the field: setting it up (Fld_Init), its frame (Fld_RunPlayer) with
+// its chain of steps (input, turn, lift, dash, knock-back, jump, bounce, fall, drop, tints, floors,
+// the spells Escape, Invisible and Curse), the leader's walk and the view's scroll, and the field's
+// frame (Fld_Frame)
+// Starts at file offset 0x1FDF4 of WILDARMS.EXE, formerly most of 1EEF4.c: split in lane 135,
+// which cut fld_program.c and fld_party.c from its start. The cut is a reading choice (Fld_Init is
+// the first to reach the .sdata below through $gp), see reports/units.md, section 11; the file name
+// is invented (R7).
 
 #define MAIN_MENU_RING_AS_FIELDS /* decision N: see menu_main.h */
 #define GROUND_SLIPPERY_LAST_AS_ARRAY  /* decision R: see fld_player.h */
-#define GROUND_AHEAD_AS_ARRAY     /* decision R: see fld_script.h */
+#define GROUND_AHEAD_AS_ARRAY     /* decision R: see fld_ground.h */
 #include "common.h"
 #include <abs.h>
 #include <libapi.h>
@@ -25,9 +27,9 @@ extern s16              grappleStepZ;   // RULE-EXCEPTION: R2, decision N (see a
 // other source (frame 48, 98 words off), though it too reaches groundSlippery and the last frame's
 // from one register
 extern s32              groundSlipperyLast[];  // RULE-EXCEPTION: R2, decision R
-// BUG: fld_effect's ground value, declared here as a larger object of unknown size (decision R), as
+// BUG: fld_ground's ground value, declared here as a larger object of unknown size (decision R), as
 // in fld_script: Fld_StepLeader keeps its address in a register over each probe pair, which GCC 2.7
-// does only for an object that is not small data; fld_effect reaches the same u16 through $gp
+// does only for an object that is not small data; fld_ground reaches the same u16 through $gp
 extern u16              groundAhead[];   // RULE-EXCEPTION: R2, decision R
 
 /* ===== This unit's .sdata and commons ===== */
@@ -38,489 +40,23 @@ s16 liftThrowDir = 0;
 s16 pushX = 0;
 s16 pushZ = 0;
 
-u8  startForce[2];                  /* .sbss commons: this unit reaches them through $gp */
-s32 dropTimer;
+s32 dropTimer;                      /* .sbss commons: this unit reaches them through $gp */
 s16 teleportPlace;
 s16 dashMaxSpeed;
 u8  toolRequest;
 s32 turnFrame;
 s32 leaderId;
-progRec_t *progRecs;
 s16 leaderSpeed;
 s32 savedInvisibleTime;
-s16 partySize;                      /* .sbss common: this unit reaches it through $gp */
-s16 windowsDelay;                     /* .sbss commons: this unit reaches them through $gp */
+s16 partySize;
+s16 windowsDelay;
 s32 fldRunning;
 s16 windowsOn;
 s16 scriptWindows;
 s32 leaderClutShown;
 s32 leaderCellShown;
-s16 currentRect;                    /* .sbss common: this unit reaches it through $gp */
 
-/* ===== The map programs ===== */
-
-/*
-================
-Fld_CallMapProgram
-
-Runs the map's exec (fldMap.exec) with n: 0 resets (Fld_ResetMapProgram), n < 0 turns the
-records with id -n off, n > 0 runs it and sets up again the animations it flagged
-================
-*/
-void Fld_CallMapProgram( s32 n )
-{
-    progRec_t   *rec;
-    s32             i;
-
-    if ( fldMap.exec != NULL ) {
-        if ( n == 0 ) {
-            Fld_ResetMapProgram();
-        } else if ( n < 0 ) {
-            for ( i = 0, rec = progRecs; i < 32; i++, rec++ ) {
-                if ( rec->id == ABS( n ) ) {
-                    rec->id = -rec->id;
-                }
-            }
-        } else {
-            Exec( fldMap.exec, n, NULL );
-            for ( rec = progRecs, i = 0; i < 32; i++, rec++ ) {
-                if ( rec->anim != NULL && ( rec->anim->flags & 0x1000 ) ) {
-                    rec->anim->flags &= ~0x1000;
-                    Fld_InitAnim( rec->anim, rec->anim->resId, rec->anim->entry,
-                                   rec->anim->flags & 1, rec->anim->flags, 0 );
-                }
-            }
-        }
-    }
-}
-
-/*
-================
-Fld_DoMapRequests
-
-Does what a map program asked for in mapIface.requests (flags, MAPREQ_*), then clears it: each of
-the top 8 bits picks a setting, and the low 24 bits are its value (a sound id, or the system flags
-to toggle)
-================
-*/
-void Fld_DoMapRequests( s32 flags )
-{
-    if ( flags & MAPREQ_SOUND ) {
-        Snd_Play( flags & MAPREQ_VALUE );
-    }
-    if ( flags & MAPREQ_KNOCK_BACK ) {
-        Fld_KnockBack( &gameState, 0, 0, -1 );
-    }
-    if ( flags & MAPREQ_TOGGLE_RUNF ) {
-        runFlags ^= flags & MAPREQ_VALUE;
-    }
-    if ( flags & MAPREQ_NO_ENCOUNTERS ) {
-        encountersOn = 0;
-    }
-    if ( flags & MAPREQ_STEP_SOUND ) {
-        stepSound = flags & MAPREQ_VALUE;
-        stepCount = 0;
-    }
-    if ( flags & MAPREQ_FOOTPRINT_SOUND ) {
-        footprintStepSound = flags & MAPREQ_VALUE;
-    }
-    if ( flags & MAPREQ_PUSH_SOUND ) {
-        pushFloorSound = flags & MAPREQ_VALUE;
-        pushFloorPlaying = 0;
-    }
-    if ( flags & MAPREQ_HURT_SOUND ) {
-        hurtSound = flags & MAPREQ_VALUE;
-    }
-    mapIface.requests = 0;
-}
-
-/*
-================
-Fld_RunMapProgram
-
-Runs the map's exec (fldMap.exec) with argc 0 and main()'s OTs as argv, on the
-scratchpad stack, for each progRecs record in use, after filling in mapIface (the system
-flags, buf, the actors, the rectangle the view is in, the pad's actions); then the setup the
-program asked for (Fld_DoMapRequests) and the record's animation. Not while runFlags has
-RUNF_FIELD_HELD or RUNF_BATTLE
-================
-*/
-void Fld_RunMapProgram( u_long **ot, s32 buf )
-{
-    progRec_t   *rec;
-    s32             i;
-
-    if ( !( runFlags & ( RUNF_BATTLE | RUNF_FIELD_HELD ) ) ) {
-        savedSp = SetSp( 0x1F8003C0 );
-        mapIface.runFlags = runFlags;
-        mapIface.buf = buf;
-        mapIface.actorCount = actorCount;
-        mapIface.currentRect = currentRect;
-        mapIface.padActions = Sys_GetPadActionsCopy();
-        Gfx_SetView( gameState.player->layer->view );
-        if ( fldMap.exec != NULL ) {
-            for ( rec = progRecs, i = 0; i < 32; i++, rec++ ) {
-                if ( rec->id == 0 ) {
-                    continue;
-                }
-                mapIface.rec = rec;
-                Exec( fldMap.exec, 0, (char **)ot );
-                if ( mapIface.requests != 0 ) {
-                    Fld_DoMapRequests( mapIface.requests );
-                }
-                if ( rec->anim == NULL ) {
-                    continue;
-                }
-                if ( rec->anim->flags & 0x1000 ) {
-                    rec->anim->flags &= ~0x1000;
-                    Fld_InitAnim( rec->anim, rec->anim->resId, rec->anim->entry,
-                                   rec->anim->flags & 1, rec->anim->flags, 0 );
-                }
-                if ( runFlags & ( RUNF_SCREEN | RUNF_MENU ) ) {
-                    rec->anim->hold++;
-                }
-                Fld_RunAnim( rec->anim, 0, -1, NULL );
-            }
-        }
-        SetSp( savedSp );
-    }
-}
-
-/* ===== The party, a new game, the map ===== */
-
-/*
-================
-Fld_IsDebugWalk
-
-With SYSF_DEBUG, bit 0x20 of Sys_GetPadActions's word: the leader then walks without the ground's
-effects (Fld_StepLeader, Fld_MoveLeader, the floors; fld_actor's ground kind)
-================
-*/
-s32 Fld_IsDebugWalk( void )
-{
-    if ( sysFlags & SYSF_DEBUG ) {
-        return Sys_GetPadActions() & 0x20;
-    }
-    return 0;
-}
-
-/*
-================
-Fld_SetLeaderLayer
-
-Puts the party leader on layer and the player on that layer pair's record
-================
-*/
-void Fld_SetLeaderLayer( s16 layer )
-{
-    gameState.leader->body.layer = layer;
-    gameState.player->layer = &fldLayers[layer / 2];
-}
-
-/*
-================
-Fld_ViewDir
-
-Direction dir (0..23) turned by the heading of the player's layer's view
-================
-*/
-s32 Fld_ViewDir( s32 dir )
-{
-    return ( dir + gameState.player->layer->view->heading ) % 24;
-}
-
-/*
-================
-Sys_ResetSaver
-
-Restarts the screen saver's count: saverIdle 0, saverDelay from the settings' minutes and
-seconds
-================
-*/
-void Sys_ResetSaver( void )
-{
-    saverIdle = 0;
-    saverDelay = gameSettings.saverMinutes * 3600 + gameSettings.saverSeconds * 60;
-}
-
-INCLUDE_ASM("asm/main/nonmatchings/fld_player", Game_InitNewGame);
-#ifdef NON_MATCHING
-// NON_MATCHING (draft, 268 of 300 words differ): gameState_t.unk_4 (s16) and leaderId (defined
-// here) are in, and so is u8 startForce[2] (a .sbss common: [0] through $gp, [1] by symbol, as
-// aspsx does for an offset into a common). Open: retail keeps four of the
-// section pointers (levels, equip, arms, money) and its strength-reduced loop values on the
-// stack (frame 0x90, here 0x80), and does not take gameState.player's address as a base for
-// the playTime store
-/*
-================
-Game_InitNewGame
-
-Starts a new game from resource -15: a table of eleven offsets from its start to the sections
-that fill the game state (the entry lists, the money, the characters' levels, flags, equipment
-and ARM bytes); each character starts on the map and place of charStarts
-================
-*/
-void Game_InitNewGame( void )
-{
-    s32             *res;
-    u8              *levels;
-    u8              *have;
-    u8              *equip;
-    u8              *list0;
-    u8              *list1;
-    u8              *list2;
-    u8              *arms;
-    s32             *money;
-    u8              *bytes;
-    u8              *flags;
-    u16             *entry;
-    gameState_t     *game;
-    gameChar_t      *ch;
-    s32             i;
-    s32             j;
-    s32             n;
-
-    res = Sys_GetResource( -15 );
-    n = 0;
-    levels = (u8 *)res + res[0];
-    have = (u8 *)res + res[1];
-    equip = (u8 *)res + res[2];
-    list0 = (u8 *)res + res[3];
-    list1 = (u8 *)res + res[4];
-    list2 = (u8 *)res + res[5];
-    arms = (u8 *)res + res[6];
-    money = (s32 *)( (u8 *)res + res[7] );
-    bytes = (u8 *)res + res[8];
-    flags = (u8 *)res + res[9];
-    entry = (u16 *)( (u8 *)res + res[10] );
-    startForce[0] = bytes[0];
-    startForce[1] = bytes[1];
-    Game_InitForces();
-    forcedEnemySkill = *entry;
-    Sys_ResetSaver();
-    gameState.player = &fldPlayer;
-    gameState.leaderMove = &fldLeaderMove;
-    gameState.playTime = 0;
-    gameState.unk_4 = 0;
-    game = &gameState;
-    gameState.leader = &game->places[gameState.party.ids[0]];
-
-    for ( i = 0; i < 256; i++ ) {
-        game->items[n] = i;
-        game->itemCounts[n] = have[i];
-        if ( have[i] ) {
-            n++;
-        }
-    }
-    for ( ; n < 256; n++ ) {
-        game->items[n] = 0;
-        game->itemCounts[n] = 0;
-    }
-    for ( i = 0; i < 8; i++ ) {
-        game->arms[i].id = list0[i];
-        game->arms[i].levels[0] = 0;
-        game->arms[i].levels[1] = 0;
-        game->arms[i].levels[2] = 0;
-        game->arms[i].bullets = armDefs[game->arms[i].id].bullets;
-    }
-    for ( i = 0; i < 16; i++ ) {
-        game->fastDraws[i].id = list1[i];
-        game->fastDraws[i].cost = fastDrawDefs[list1[i] & 0xF].cost;
-    }
-    for ( i = 0; i < 64; i++ ) {
-        game->spells[i] = list2[i];
-    }
-    for ( i = 0; i < 3; i++ ) {
-        game->vehicles[i].placed = 0;
-        game->vehicles[i].maxLevel = 0;
-    }
-    game->gella = *money;
-    for ( i = 0; i < 3; i++ ) {
-        game->charMaps[i] = charStarts[i].map;
-        game->places[i].body.x = charStarts[i].x;
-        game->places[i].body.z = charStarts[i].z;
-        game->places[i].body.dir = charStarts[i].dir;
-        game->partyRoles[i] = 0;
-        ch = &game->chars[i];
-        ch->hp = ch->maxHp = ch->mp = ch->maxMp = ch->strength = ch->vitality = ch->sorcery =
-            ch->response = ch->exp = 0;
-        ch->condition = 2;
-        ch->states = flags[i];
-        ch->level = levels[i] - 1;
-        for ( j = 0; j < levels[i]; j++ ) {
-            Game_RaiseLevelStats( i, j );
-        }
-        for ( j = 0; j < 5; j++ ) {
-            ch->equip[j] = -1;
-            if ( equip[i * 5 + j] != 0xFF ) {
-                Game_Equip( ch, j, Game_FindItemSlot( equip[i * 5 + j] ) );
-            }
-        }
-        ch->autoBattle = 0;
-        for ( j = 0; j < 4; j++ ) {
-            ch->tools[j] = arms[i * 4 + j];
-        }
-        ch->tool = 0;
-    }
-    keepPartyPlace = 0;
-    leaderId = -1;
-}
-#endif
-
-/*
-================
-Game_FindInParty
-
-1 + the party slot of character id, 0 when id is not in the party
-================
-*/
-s32 Game_FindInParty( s32 id )
-{
-    s32 i;
-    s32 n;
-
-    n = 0;
-    for ( i = 0; i < partySize; i++ ) {
-        if ( gameState.party.ids[i] == id ) {
-            n = i + 1;
-            break;
-        }
-    }
-    return n;
-}
-
-/*
-================
-Fld_SetLeader
-
-Makes character id the party leader. When id is in the party it moves to the front and the
-leader's place and animation pass to it; otherwise the party is formed again from id and the
-characters with a gameState.partyRoles entry, the leader starts where id's record stands, and the
-map changes to id's (gameState.charMaps) when it is another
-================
-*/
-void Fld_SetLeader( s32 id )
-{
-    s32 list[3];
-    s32 layer;
-    s32 a24;
-    s32 a28;
-    s32 a2C;
-    s32 a2A;
-    s32 i;
-
-    if ( id == leaderId ) {
-        return;
-    }
-    if ( Game_FindInParty( id ) ) {
-        leaderId = id;
-        Sys_LoadChBin();
-        if ( partySize >= 2 ) {
-            gameState.partyRoles[gameState.party.ids[0]] = 1;
-        }
-        for ( i = 0; i < partySize; i++ ) {
-            if ( gameState.party.ids[i] == leaderId ) {
-                break;
-            }
-        }
-        for ( ; i > 0; i-- ) {
-            gameState.party.ids[i] = gameState.party.ids[i - 1];
-        }
-        gameState.party.ids[i] = leaderId;
-        if ( partySize >= 2 ) {
-            gameState.partyRoles[gameState.party.ids[0]] = 2;
-        }
-        layer = gameState.leader->body.layer;
-        a24 = gameState.leader->body.speed;
-        a28 = gameState.leader->touched;
-        a2C = gameState.leader->touchedFlags;
-        a2A = gameState.leader->lastTouched;
-        gameState.leader = &gameState.places[gameState.party.ids[0]];
-        Fld_SetLeaderLayer( layer );
-        gameState.leader->body.speed = a24;
-        gameState.leader->touched = a28;
-        gameState.leader->touchedFlags = a2C;
-        gameState.leader->lastTouched = a2A;
-        Fld_InitAnim( &gameState.player->anim, 0x68, 0, 0, 8, 0 );
-        return;
-    }
-    i = 0;
-    if ( gameState.partyRoles[id] != 0 ) {
-        partySize = 1;
-        list[0] = id;
-        for ( i = 0; i < 3; i++ ) {
-            if ( i != id && gameState.partyRoles[i] != 0 ) {
-                list[partySize++] = i;
-                gameState.partyRoles[i] = 1;
-            }
-        }
-        for ( i = 0; i < partySize; i++ ) {
-            gameState.party.ids[i] = list[i];
-        }
-        gameState.partyRoles[id] = 2;
-    } else {
-        i = 1;
-        gameState.party.ids[0] = id;
-        partySize = 1;
-    }
-    for ( ; i < 3; i++ ) {
-        gameState.party.ids[i] = -1;
-    }
-    Fld_StopDash( &gameState );
-    gameState.player->stepX = gameState.player->stepZ = 0;
-    gameState.partyX = gameState.places[id].body.x;
-    gameState.partyZ = gameState.places[id].body.z;
-    keepPartyPlace = 1;
-    mapChange = -1;
-    gameState.partyDir = (s16)( gameState.places[id].body.dir / 3 );
-    if ( gameState.map != gameState.charMaps[id] ) {
-        gameState.map = gameState.charMaps[id];
-        mapChangeFlags = MAPCHGF_SET | MAPCHGF_LOAD;
-    } else {
-        mapChangeFlags = MAPCHGF_SET;
-    }
-    returnArea = -1;
-}
-
-/*
-================
-Game_SetTool
-
-Selects tool slot tool (gameChar_t.tools) of character ch
-================
-*/
-void Game_SetTool( s32 ch, s32 tool )
-{
-    gameChar_t *c;
-
-    c = &gameState.chars[ch];
-    if ( c->tool != tool ) {
-        c->tool = tool;
-    }
-}
-
-/*
-================
-Fld_SetMap
-
-n >= 0: the map of the party (gameState.map and each member's charMaps); n < 0: the entry
-teleportPlace (-n - 1) of teleportPlaces that Fld_StepEscape uses while worldMode is set (the spell
-Teleport: Menu_OptionPageUpdate's OPTION_TELEPORT)
-================
-*/
-void Fld_SetMap( s32 n )
-{
-    s32 i;
-
-    if ( n >= 0 ) {
-        gameState.map = n;
-        for ( i = 0; i < partySize; i++ ) {
-            gameState.charMaps[gameState.party.ids[i]] = n;
-        }
-    } else {
-        teleportPlace = ABS( n ) - 1;
-    }
-}
+/* ===== Setting the player up ===== */
 
 /*
 ================
@@ -842,7 +378,7 @@ s32 Fld_IsPlayerBusy( void )
 ================
 Fld_ShuffleDirPads
 
-Shuffles the pad bits dirPadBits[i][0] at random from the plain column [1] (fld_layer, when a
+Shuffles the pad bits dirPadBits[i][0] at random from the plain column [1] (sys_res, when a
 map starts)
 ================
 */
@@ -1934,7 +1470,7 @@ s32 Fld_StepBounce( gameState_t *game, s32 v, s32 *p )
 Fld_StartFall
 
 Starts the party leader's fall (flag 0x80) into a hole, with sound 7, and ends the player's
-action; fld_actor starts it on ground kinds 2 and 3
+action; fld_leaderanim starts it on ground kinds 2 and 3
 ================
 */
 void Fld_StartFall( gameState_t *game )

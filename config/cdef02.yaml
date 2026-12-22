@@ -47,7 +47,7 @@ segments:
       # One unit, like the other CDEF entries: Btl_EffectModels's jump tables follow
       # Btl_StepPhazerZapp's kinds at 0x38, 8-aligned within the same object (the pad word at 0x34).
       # As separate objects they would sit at 0x34: PSYLINK starts objects 4-aligned, and
-      # main's fld_layer, fld_actor, fld_script and btl_memberwin begin with a jump table at 4 mod 8 (lane 77)
+      # main's sys_res, fld_leaderanim, fld_script and btl_memberwin begin with a jump table at 4 mod 8 (lane 77)
       - [0x0, .rodata, btl_fx_fastdraw1]
       - [0xAC, c, btl_fx_fastdraw1]
       - [0x4AFC, data] # not attributed to the units yet

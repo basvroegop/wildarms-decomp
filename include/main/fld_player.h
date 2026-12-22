@@ -1,4 +1,4 @@
-// fld_player.h -- what fld_player.c defines
+// fld_player.h -- what fld_player.c defines: the player on the field, its steps and frame
 
 #ifndef MAIN_FLD_PLAYER_H
 #define MAIN_FLD_PLAYER_H
@@ -12,8 +12,8 @@ extern u8               sectorDirs[8];      // a direction per Fld_Direction8 se
 
 // .sdata (invented names, R7)
 extern u8               vehicleBoarded;     // 1 once the leader stands on vehicle kind 0 or 2
-                                            // (Fld_StepInput), 0 off it (also fld_actor,
-                                            // fld_script's Fld_ScrVehicle)
+                                            // (Fld_StepInput), 0 off it (also
+                                            // fld_leaderanim, fld_script's Fld_ScrVehicle)
 extern u8               dirPadBits[4][2];   // the pad bits that turn the player up, down, left,
                                             // right: [1] as is, [0] shuffled at a map's start
                                             // (Fld_ShuffleDirPads), used while the leader is
@@ -31,7 +31,8 @@ extern s16              teleportPlace;      // the entry of teleportPlaces Fld_S
                                             // party at while worldMode is set (Fld_SetMap:
                                             // -n - 1 for n < 0; invented name, R7)
 extern s16              dashMaxSpeed;       // the dash's top speed (0x400, 0x200 on a world map:
-                                            // Fld_Init; also fld_actor; invented name, R7)
+                                            // Fld_Init; also fld_leaderanim; invented name,
+                                            // R7)
 extern s16              leaderSpeed;        // also fld_script; the leader's speed body.speed
                                             // (0x200, 0x400: Fld_Init), compared signed
                                             // (Fld_RunPlayer)
@@ -40,17 +41,13 @@ extern s32              savedInvisibleTime; // the player's spellTime (Invisible
                                             // Fld_StepStrips runs (invented name, R7)
 extern s16              windowsDelay;       // frames before windowsOn may be set again (30;
                                             // cleared by Fld_Init; invented name, R7)
-extern s32              leaderId;           // the party leader (Fld_SetLeader); passed to
-                                            // Game_GetCharLook by fld_load's Sys_LoadChBin
 
 // read only by this unit's C so far (owners open: .sbss, .bss)
 extern s32              leaderClutShown;    // what of the leader's look is in VRAM, -1 nothing
-extern s32              leaderCellShown;    // (fld_actor loads it, Sys_LoadChBin resets it)
-extern s32              saverIdle;          // frames without input, counted up to
-                                            // saverDelay (sys_main; invented name, R7)
+extern s32              leaderCellShown;    // (fld_leaderanim loads it, Sys_LoadChBin resets it)
 extern s16              grappleState;       // the Grapple's line: 1 flies out, 2 hooked, the
                                             // leader is pulled, 3 there, 0 none (fld_effect,
-                                            // fld_script, fld_actor; invented name, R7)
+                                            // fld_script, fld_leaderanim; invented name, R7)
 extern s32              leaderScreenX;      // the leader's x from the screen's centre (sys_main),
                                             // where the leader's sounds are heard
                                             // (Snd_PlayPanned)
@@ -73,44 +70,13 @@ extern fldAnim_t        liftShadow;         // the carried actor's shadow (Fld_S
                                             // Fld_RunFrame draws it), set up like leaderShadow
                                             // (Fld_Init; invented name, R7)
 extern s32              stripSpeeds[24];    // the speed and offset of each strip of the leader's
-extern s32              stripOffsets[24];   // sprite (Fld_StepStrips; fld_layer's Fld_RunAnim moves
+extern s32              stripOffsets[24];   // sprite (Fld_StepStrips; fld_anim's Fld_RunAnim moves
                                             // the strips by stripOffsets; invented names, R7)
-extern s32              returnArea;         // script variable 102: the area (Fld_SelectArea) of the
-                                            // leader's kept place, gameState.partyX.., -1 for
-                                            // none (fld_script; invented name, R7)
-
-// read only by this unit's C so far (owner open: the game tables, rodata)
-// The three 8-byte records at charStarts, by character id: where each character starts a new
-// game (Game_InitNewGame); sys_main starts the game on the map of the character picked (invented
-// names, R7)
-typedef struct {
-    s16 map;                        // to gameState.charMaps
-    u16 x;
-    u16 z;
-    s16 dir;                        // direction
-} charStart_t;
-
-extern charStart_t      charStarts[3];
 
 //
 // fld_player.c
 //
-
-// the map programs
-void Fld_CallMapProgram( s32 n );
-void Fld_DoMapRequests( s32 flags );    // flag bits 24.. pick what it sets up
-void Fld_RunMapProgram( u_long **ot, s32 buf );
-
-// the party, a new game, the map
-s32  Fld_IsDebugWalk( void );
-void Fld_SetLeaderLayer( s16 layer );
-s32  Fld_ViewDir( s32 dir );        // dir turned by the view, 0..23
-void Sys_ResetSaver( void );
-void Game_InitNewGame( void );
-s32  Game_FindInParty( s32 id );    // 1 + id's party slot, 0 if not in the party
-void Fld_SetLeader( s32 id );       // makes id the current leaderId
-void Game_SetTool( s32 ch, s32 tool );      // sets gameState.chars[ch].tool
-void Fld_SetMap( s32 n );
+// setting the player up
 void Fld_Init( s32 mode );
 s32  func_80030ED8( void );
 

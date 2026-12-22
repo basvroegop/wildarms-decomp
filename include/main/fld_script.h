@@ -36,8 +36,8 @@ extern s32              breakSound;         // .sbss common: the sound of the ne
 // .sbss commons this unit reaches through $gp (fld_effect reaches some of them absolutely); cleared
 // together by Fld_ResetTools: the counters of Fld_RunTool's actions, after the tools of toolNames
 // (invented names, R7)
-extern s16              gloveTouched;       // also fld_actor: 1 + the actor the leader touched as
-                                            // the P-Glove struck
+extern s16              gloveTouched;       // also fld_leaderanim: 1 + the actor the leader
+                                            // touched as the P-Glove struck
 extern s16              watchTime;          // frames until the Watch starts its script
 extern s16              tearDropCount;      // the FLDFX_TEAR drops still falling (fld_effect)
 extern s16              radarRunning;       // the FLDFX_RADAR sparks still run (fld_effect)
@@ -76,12 +76,6 @@ extern s32              encounterSound;     // script variable 104: a map sound 
                                             // battle, 0 for the common one (Fld_RunEncounter)
 extern s32              timerSound;         // script variable 105: a map sound each second of the
                                             // on-screen timer, 0 for none (invented names, R7)
-// groundAhead: fld_script was compiled against another declaration, a larger object (decision R in
-// AGENTS.md): fld_script.c defines GROUND_AHEAD_AS_ARRAY and declares it itself
-#ifndef GROUND_AHEAD_AS_ARRAY
-extern u16              groundAhead;        // the ground Fld_ReadTileAhead found (fld_effect
-                                            // reaches it through $gp)
-#endif
 extern s16              pendingStartCount;  // .sbss common defined here: how many script
                                             // starts wait (at most 4, Fld_StartActorScript)
 extern s32              pendingStartKinds[4];   // the waiting starts: actor kind,

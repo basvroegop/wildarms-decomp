@@ -26,7 +26,7 @@ CPPFLAGS := -Iinclude -Iinclude/psyq -Isrc -D_LANGUAGE_C -DUSE_INCLUDE_ASM -unde
 # aspsx 2.5x: $gp+offset for the file's own .sdata, never for commons (2.21-2.67), li as addiu (2.50+), and
 # .lcomm statics aligned to 4 with their size rounded up to 4 (2.08-2.56; maspsx gives 2.60+ the 2.67 rule,
 # a power of two, which puts an 8-byte static on 8 and packs s16 statics 2 apart). Retail has s32[2] on +4
-# in fld_layer's .sbss and s16 statics 4 apart in btl_spellcmd, btl_menu, menu_name, menu_shop,
+# in fld_anim's .sbss and s16 statics 4 apart in btl_spellcmd, btl_menu, menu_name, menu_shop,
 # menu_controller (AGENTS.md).
 MASPSX_FLAGS  = --aspsx-version=2.56 --expand-div --use-comm-section -G$(GSIZE)
 # The EU release (SCES-00321) is the same source built with a later compiler: Cygnus GCC 2.7.2-970404

@@ -39,11 +39,12 @@ extern volatile s32     vsyncMode;         // VSync mode of the main loop; volat
 // (Fld_PlaceLayer), and every place is drawn at its offset from the centre, place - scroll - viewW
 // / 2, times the scale scaleX in x (sys_main.h) and scaleY in y (fld_effect's Fld_PlaceAnim).
 // Fld_ScrollView (fld_player) keeps the view inside the rectangle's bounds scrollBounds by it, and
-// Fld_EnterRect makes those bounds at least this big. fld_layer reads both signed
+// Fld_EnterRect makes those bounds at least this big. fld_layerinit, fld_layer and gfx_fade
+// read both signed
 extern s16              viewW;              // width
 extern s16              viewH;              // height
 // The cull bounds (Fld_SetCullBounds): the view's edges around its centre, 32 pixels out (64 at the
-// bottom), and the same for the two fldWindows windows. fld_actor's Fld_ActorWander stops an actor
+// bottom), and the same for the two fldWindows windows. fld_actorstate's Fld_ActorWander stops one
 // that would wander out of them, and its actor loop Fld_UpdateActors tests the actors against them
 extern s16              cullLeft;           // the view: left
 extern s16              cullRight;          // right

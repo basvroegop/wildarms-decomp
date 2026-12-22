@@ -27,13 +27,13 @@ typedef struct {
 // commons)
 extern fldEncounter_t fldEncounter;
 extern s16  placeActor;         // 1 + the actor whose place name shows, 0 for none, negative once
-                                // it is drawn (fld_script sets it, fld_layer's Fld_DrawPlaceName)
+                                // it is drawn (fld_script sets it, gfx_fade's Fld_DrawPlaceName)
 extern u8   encounterDelay;     // frames without encounters after a map change (fld_script sets it
                                 // to 2)
 
 // .sbss common this unit reaches through $gp
 extern u8   encountersOn;       // encounters of the current rectangle's record (sys_main, each
-                                // frame); Fld_DoMapRequests can clear it (fld_player)
+                                // frame); Fld_DoMapRequests can clear it (fld_program)
 
 void Fld_ResetEncounter( void );
 s32  Fld_IsEncounterPending( void );

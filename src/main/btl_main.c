@@ -1451,7 +1451,7 @@ void Btl_Enter( void )
 ================
 Btl_RestoreFieldQuads
 
-Sets up the quads of fld_layer's second quadLists record as POLY_FT4s, both buffers
+Sets up the quads of fld_anim's second quadLists record as POLY_FT4s, both buffers
 ================
 */
 void Btl_RestoreFieldQuads( void )

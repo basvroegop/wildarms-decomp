@@ -1,4 +1,4 @@
-// fld_effect.h -- what fld_effect.c defines: the field effects and the ground under a place
+// fld_effect.h -- what fld_effect.c defines: the field effects
 
 #ifndef MAIN_FLD_EFFECT_H
 #define MAIN_FLD_EFFECT_H
@@ -66,8 +66,6 @@ extern u8               grappleFlips[24];
 extern fldEffectKind_t  effectKinds[];          // per kind (FLDFX_*); FLDFX_FREE has none
 extern s8               shardDX[6];             // Fld_BreakActor: the x and y offsets of the six
 extern s8               shardDY[6];             // pieces
-extern u8               vehicleAttrs[8];        // Fld_GetQuarterAttr: what each attribute counts
-                                                // as for vehicle kind 0 (invented name, R7)
 
 // this unit's .sdata
 extern s32              effectFrames;           // frames counted by Fld_RunEffects (also read by
@@ -87,8 +85,6 @@ extern s32              grappleReachZ;
 // read only by this unit's C so far (owners open: .bss, .sbss)
 extern fldEffect_t      fldEffects[40];
 extern s32              fldRunning;
-extern u16              attrAhead;              // the low half of Fld_ReadTileAhead's
-                                                // attribute word
 extern fldAnim_t        effectShadow;           // the shadow drawn under a bouncing effect
 // the Hanpan's trail (Fld_StartHanpan fills 16 entries): animation entry, direction, x and z
 extern s16              hanpanTrailAnims[];
@@ -98,9 +94,6 @@ extern s32              hanpanTrailZ[];
 extern s32              breakScriptForced;      // script variable 106: a broken actor's script
                                                 // starts even while another runs
                                                 // (Fld_StartAnimEffect; invented name, R7)
-extern u8               quarterAttrs[6][6];     // .bss: the quarter-tile attributes around a
-                                                // place (Fld_LoadQuarterAttrs), two rows and
-                                                // columns per tile
 
 //
 // fld_effect.c
@@ -150,15 +143,5 @@ void Fld_RunEffects( void );                    // the records' frame
 s32  Fld_CountEffects( s32 kind );              // records of kind in fldEffects
 void Fld_FreeEffects( s32 kind );               // frees them
 void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind );   // body: actor's
-
-/* ===== The ground: quarter tiles, tiles, slopes and steps ===== */
-s32  Fld_GetQuarterAttr( fldBody_t *body, s32 dx, s32 dz );    // the quarter tile's attribute
-s32  Fld_ReadTileAhead( gameState_t *game, s32 mask, s32 flag );
-s32  Fld_GetActorTileWord( fldActor_t *actor );
-s32  Fld_GetActorTile( fldActor_t *actor );     // the tile under the actor
-void Fld_LoadQuarterAttrs( fldBody_t *body, s32 x, s32 z );
-s32  Fld_FindSlope( fldBody_t *body, s32 *dx, s32 *dz );       // the slope direction, -1 none
-s32  Fld_BlockStep( fldBody_t *body, s32 *dx, s32 *dz, s32 mode );
-s32  Fld_LeaderHitsActor( s32 dx, s32 dz );     // an actor at the leader's place moved by dx, dz
 
 #endif /* MAIN_FLD_EFFECT_H */
