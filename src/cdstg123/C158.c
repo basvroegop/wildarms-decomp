@@ -75,7 +75,7 @@ INCLUDE_RODATA("asm/cdstg123/nonmatchings/C158", D_801529FC);
 ================
 Map_ReleaseActors
 
-Every actor of kind 0x42: its unk_64 to 0
+Every actor of kind 0x42: is let go (held 0)
 ================
 */
 void Map_ReleaseActors( void )
@@ -94,8 +94,8 @@ void Map_ReleaseActors( void )
 Map_StartColumnScroll
 
 Start handler: unless a record already runs handler 1, takes the first free record for handler n
-(unk_C 0x200, unk_8 and unk_10 cleared, unk_1A 2), and sets up both buffers' 20 sprites (32 x 160,
-each with the texture area and window of its kind, by column % 10: D_8015C0B8), their draw mode,
+(y 0x200, workA and workB cleared, workF 2), and sets up both buffers' 20 sprites (32 x 160,
+each with the texture area and window of its kind, by column % 10: columnKinds), their draw mode,
 and a texture window of the whole page after them
 ================
 */
@@ -122,26 +122,26 @@ void Map_StartColumnScroll( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_C = 0x200;
-            rec->unk_8 = 0;
-            rec->unk_10 = 0;
-            rec->unk_1A = 2;
+            rec->y = 0x200;
+            rec->workA = 0;
+            rec->workB = 0;
+            rec->workF = 2;
             // RULE-EXCEPTION: R31, setSprt and setSemiTrans( sprt, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 4 and no link,
             // and code 0x65 once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 20; j++ ) {
-                    sprt = &D_8015CD70[buf][j];
+                    sprt = &columnSprites[buf][j];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x65 );
                     sprt->clut = getClut( 0, 486 );
-                    kind = D_8015C0B8[j % 10];
-                    setUV0( sprt, D_8015C0CC[kind].x, D_8015C0CC[kind].y );
+                    kind = columnKinds[j % 10];
+                    setUV0( sprt, columnKindAreas[kind].x, columnKindAreas[kind].y );
                     setWH( sprt, 32, 160 );
-                    setStgTexWindow( &D_8015D090[buf][j], &tw[kind] );
+                    setStgTexWindow( &columnWindows[buf][j], &tw[kind] );
                 }
-                setStgDrawMode( &D_8015CD58[buf], 0, 1, getTPage( 1, 1, 704, 0 ) );
-                setStgTexWindow( &D_8015D278[buf], &tw[6] );
+                setStgDrawMode( &columnModes[buf], 0, 1, getTPage( 1, 1, 704, 0 ) );
+                setStgTexWindow( &columnPages[buf], &tw[6] );
             }
             return;
         }
@@ -152,7 +152,7 @@ void Map_StartColumnScroll( s32 n )
 ================
 Map_RunColumnScroll
 
-For a script: sets the running Map_StartColumnScroll effect off (unk_1A 1: it speeds up, runs and
+For a script: sets the running Map_StartColumnScroll effect off (workF 1: it speeds up, runs and
 slows down again)
 ================
 */
@@ -164,7 +164,7 @@ void Map_RunColumnScroll( void )
     rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 || rec->id == 2 ) {
-            rec->unk_1A = 1;
+            rec->workF = 1;
             return;
         }
     }
@@ -176,10 +176,10 @@ Map_StepColumnScroll
 
 Step handler of Map_StartColumnScroll's record: unless a battle or a screen is on, adds to
 ordering table 0 (entry 511) the buffer's page window, then the 20 sprites with their texture
-windows (two rows of ten, 32 apart, the rows 160 apart from unk_C / 16 - 32 up, moved with the
-screen offset and the view's shake), and the draw mode. unk_C scrolls by the speed unk_8 (down
-while the id is 1, else up) and wraps in 0..0x200. With unk_1A 1 the speed goes up by one every 4
-frames to 32, then unk_1A goes to 0 with unk_10 -300; with unk_1A 0, once unk_10 is past 0, it
+windows (two rows of ten, 32 apart, the rows 160 apart from y / 16 - 32 up, moved with the
+screen offset and the view's shake), and the draw mode. y scrolls by the speed workA (down
+while the id is 1, else up) and wraps in 0..0x200. With workF 1 the speed goes up by one every 4
+frames to 32, then workF goes to 0 with workB -300; with workF 0, once workB is past 0, it
 goes down by one every 8 frames
 ================
 */
@@ -202,45 +202,45 @@ void Map_StepColumnScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     shakex = mainIface->motion->offsets[mainIface->motion->shakeX.half.step];
     shakey = mainIface->motion->offsets[mainIface->motion->shakeY.half.step];
-    top = rec->unk_C / 16;
-    addPrim( ot, &D_8015D278[buf] );
+    top = rec->y / 16;
+    addPrim( ot, &columnPages[buf] );
     for ( j = 0; j < 20; j++ ) {
-        sprt = &D_8015CD70[buf][j];
+        sprt = &columnSprites[buf][j];
         setXY0( sprt, j % 10 * 32 + x + shakex, top + ( j / 10 * 160 - 32 ) + y + shakey );
         addPrim( ot, sprt );
-        addPrim( ot, &D_8015D090[buf][j] );
+        addPrim( ot, &columnWindows[buf][j] );
     }
-    addPrim( ot, &D_8015CD58[buf] );
+    addPrim( ot, &columnModes[buf] );
     if ( rec->id == 1 ) {
-        rec->unk_C -= rec->unk_8;
-        if ( rec->unk_C / 16 <= 0 ) {
-            rec->unk_C += 0x200;
+        rec->y -= rec->workA;
+        if ( rec->y / 16 <= 0 ) {
+            rec->y += 0x200;
         }
     } else {
-        rec->unk_C += rec->unk_8;
-        if ( rec->unk_C / 16 >= 32 ) {
-            rec->unk_C -= 0x200;
+        rec->y += rec->workA;
+        if ( rec->y / 16 >= 32 ) {
+            rec->y -= 0x200;
         }
     }
-    if ( rec->unk_1A == 0 ) {
-        if ( rec->unk_8 == 0 ) {
+    if ( rec->workF == 0 ) {
+        if ( rec->workA == 0 ) {
             return;
         }
-        if ( ++rec->unk_10 < 0 ) {
+        if ( ++rec->workB < 0 ) {
             return;
         }
-        if ( rec->unk_10 & 7 ) {
+        if ( rec->workB & 7 ) {
             return;
         }
-        rec->unk_8--;
-    } else if ( rec->unk_1A == 1 ) {
-        if ( rec->unk_8 != 32 ) {
-            if ( ( ++rec->unk_10 & 3 ) == 0 ) {
-                rec->unk_8++;
+        rec->workA--;
+    } else if ( rec->workF == 1 ) {
+        if ( rec->workA != 32 ) {
+            if ( ( ++rec->workB & 3 ) == 0 ) {
+                rec->workA++;
             }
         } else {
-            rec->unk_1A = 0;
-            rec->unk_10 = -300;
+            rec->workF = 0;
+            rec->workB = -300;
         }
     }
 }
@@ -269,14 +269,14 @@ void Map_StartBottomShade( s32 n )
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015D2A8[buf];
+                poly = &bottomShades[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
                 setRGB0( poly, 0, 0, 0 );
                 setRGB1( poly, 0, 0, 0 );
                 setRGB2( poly, 56, 56, 56 );
                 setRGB3( poly, 56, 56, 56 );
-                setStgDrawMode( &D_8015D290[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &bottomShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -303,16 +303,16 @@ void Map_StepBottomShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    setXY4( &D_8015D2A8[buf], x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
-    addPrim( &ot[1], &D_8015D2A8[buf] );
-    addPrim( &ot[1], &D_8015D290[buf] );
+    setXY4( &bottomShades[buf], x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
+    addPrim( &ot[1], &bottomShades[buf] );
+    addPrim( &ot[1], &bottomShadeModes[buf] );
 }
 
 /*
 ================
 Map_StartGreyMap
 
-Start handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with workB
 cleared
 ================
 */
@@ -325,7 +325,7 @@ void Map_StartGreyMap( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             rec->anim = NULL;
             return;
         }
@@ -336,7 +336,7 @@ void Map_StartGreyMap( s32 n )
 ================
 Map_StepGreyMap
 
-Fades the map's colour tables towards grey, a quarter of a step a frame, the record's unk_10
+Fades the map's colour tables towards grey, a quarter of a step a frame, the record's workB
 counting 0..60; once the effect is turned off (id < 0) it fades them back and ends
 ================
 */
@@ -357,22 +357,22 @@ void Map_StepGreyMap( progRec_t *rec )
 
     done = 0;
     if ( rec->id < 0 ) {
-        if ( rec->unk_10 > 0 ) {
-            rec->unk_10--;
+        if ( rec->workB > 0 ) {
+            rec->workB--;
         }
-        if ( rec->unk_10 == 0 ) {
+        if ( rec->workB == 0 ) {
             done = 1;
             rec->id = 0;
         }
     } else {
-        if ( rec->unk_10 < 60 ) {
-            rec->unk_10++;
+        if ( rec->workB < 60 ) {
+            rec->workB++;
         }
-        if ( rec->unk_10 == 60 ) {
+        if ( rec->workB == 60 ) {
             done = 1;
         }
     }
-    step = rec->unk_10 >> 2;
+    step = rec->workB >> 2;
     if ( done ) {
         return;
     }

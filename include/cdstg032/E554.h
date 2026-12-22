@@ -1,4 +1,4 @@
-// E554.h -- what cdstg032's map unit defines (src/cdstg032/E554.c; placeholder names, R7)
+// E554.h -- what cdstg032's map unit defines (src/cdstg032/E554.c; invented names, R7)
 
 #ifndef CDSTG032_E554_H
 #define CDSTG032_E554_H

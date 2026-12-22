@@ -1,4 +1,4 @@
-// 5778.h -- what cdstg090's map unit defines (src/cdstg090/5778.c; placeholder names, R7)
+// 5778.h -- what cdstg090's map unit defines (src/cdstg090/5778.c; invented names, R7)
 
 #ifndef CDSTG090_5778_H
 #define CDSTG090_5778_H

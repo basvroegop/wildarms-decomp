@@ -44,20 +44,20 @@ void Map_StartScrollBackdrop( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_C = 0;
-            rec->unk_16 = 344;
-            rec->unk_1A = mainIface->layers[0]->scrollX;
-            rec->unk_1C = mainIface->layers[0]->scrollY;
+            rec->y = 0;
+            rec->workD = 344;
+            rec->workF = mainIface->layers[0]->scrollX;
+            rec->workG = mainIface->layers[0]->scrollY;
             // RULE-EXCEPTION: R31, setSprt and setShadeTex( sprt, 1 ) store the length alone (sb)
             // and the code twice; retail writes the whole tag word, length 4 and no link, and code
             // 0x65 once
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_80156FC0[buf];
+                sprt = &scrollBackdrops[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 488 );
                 setWH( sprt, 320, 192 );
-                setStgDrawMode( &D_80156FA8[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
+                setStgDrawMode( &scrollBackdropModes[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
             }
             return;
         }
@@ -68,9 +68,10 @@ void Map_StartScrollBackdrop( s32 n )
 ================
 Map_StepScrollBackdrop
 
-Step handler: keeps the record on the layer, scrolls the sprite's texture down by the record's
-unk_C (8 a frame, in 16ths) and adds the sprite, while above the bottom of the screen, and its
-draw mode to the ordering table
+Step handler: keeps the record on the layer, scrolls the sprite's texture down by the record's y
+(8 a frame, in 16ths) and adds the sprite, while above the bottom of the screen, and its draw mode
+to the ordering table. workD is the top's y on the map (344); the layer's scroll of the last
+frame, in workF / workG, is not used
 ================
 */
 void Map_StepScrollBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -89,20 +90,20 @@ void Map_StepScrollBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    dy = rec->unk_16 - mainIface->layers[0]->scrollY;
-    rec->unk_1A = mainIface->layers[0]->scrollX;
-    rec->unk_1C = mainIface->layers[0]->scrollY;
-    v = rec->unk_C / 16 % 256;
-    sprt = &D_80156FC0[buf];
+    dy = rec->workD - mainIface->layers[0]->scrollY;
+    rec->workF = mainIface->layers[0]->scrollX;
+    rec->workG = mainIface->layers[0]->scrollY;
+    v = rec->y / 16 % 256;
+    sprt = &scrollBackdrops[buf];
     setXY0( sprt, x, dy + y );
     setUV0( sprt, 0, v );
     h = 240 - dy;
     if ( h > 0 ) {
         setWH( sprt, 320, h );
         addPrim( &ot[511], sprt );
-        addPrim( &ot[511], &D_80156FA8[buf] );
+        addPrim( &ot[511], &scrollBackdropModes[buf] );
     }
-    rec->unk_C += 8;
+    rec->y += 8;
 }
 
 /*
@@ -127,8 +128,8 @@ void Map_StartFloaters( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_8 = floaterPlaces[count].x;
-            rec->unk_C = floaterPlaces[count].y;
+            rec->workA = floaterPlaces[count].x;
+            rec->y = floaterPlaces[count].y;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
@@ -147,7 +148,8 @@ void Map_StartFloaters( s32 n )
 Map_StepFloaters
 
 Step handler: unless the debug view, a battle, a screen or the menu is on, places the record's
-animation at its point on the screen, and moves the point up by one, back down to 488 below 169
+animation at its point on the screen, and moves the point up by one, back down to 488 below 169.
+The point is workA / y
 ================
 */
 void Map_StepFloaters( progRec_t *rec )
@@ -158,10 +160,10 @@ void Map_StepFloaters( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->anim->pos.vx = rec->unk_8 - layer->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_C - layer->scrollY - 120;
-    if ( --rec->unk_C < 169 ) {
-        rec->unk_C = 488;
+    rec->anim->pos.vx = rec->workA - layer->scrollX - 160;
+    rec->anim->pos.vy = rec->y - layer->scrollY - 120;
+    if ( --rec->y < 169 ) {
+        rec->y = 488;
     }
 }
 
@@ -191,36 +193,36 @@ void Map_StartLayerBackdrop( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_C = 0;
-            rec->unk_16 = 0x158;
-            rec->unk_1A = mainIface->layers[0]->scrollX;
-            rec->unk_1C = mainIface->layers[0]->scrollY;
+            rec->y = 0;
+            rec->workD = 0x158;
+            rec->workF = mainIface->layers[0]->scrollX;
+            rec->workG = mainIface->layers[0]->scrollY;
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_80156500[buf][0];
+                sprt = &layerBackdrops[buf][0];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 489 );
                 setUV0( sprt, 0, 72 );
                 setWH( sprt, 256, 184 );
-                sprt = &D_80156500[buf][1];
+                sprt = &layerBackdrops[buf][1];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 489 );
                 setUV0( sprt, 0, 16 );
                 setWH( sprt, 64, 56 );
-                sprt = &D_80156500[buf][2];
+                sprt = &layerBackdrops[buf][2];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 489 );
                 setUV0( sprt, 64, 16 );
                 setWH( sprt, 64, 56 );
-                sprt = &D_80156500[buf][3];
+                sprt = &layerBackdrops[buf][3];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 489 );
                 setUV0( sprt, 128, 0 );
                 setWH( sprt, 64, 72 );
-                setStgDrawMode( &D_801564E8[buf], 0, 1, getTPage( 1, 1, 896, 0 ) );
+                setStgDrawMode( &layerBackdropModes[buf], 0, 1, getTPage( 1, 1, 896, 0 ) );
             }
             return;
         }
@@ -232,7 +234,8 @@ void Map_StartLayerBackdrop( s32 n )
 Map_StepLayerBackdrop
 
 Step handler: keeps the record on the layer, and adds the sprites still above the bottom of the
-screen (by their place below the record's y) and their draw mode to the ordering table
+screen (by their place below the record's y) and their draw mode to the ordering table. workD is
+the top's y on the map (344); the layer's scroll of the last frame, in workF / workG, is not used
 ================
 */
 void Map_StepLayerBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -253,36 +256,36 @@ void Map_StepLayerBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    dy = rec->unk_16 - mainIface->layers[0]->scrollY;
-    rec->unk_1A = mainIface->layers[0]->scrollX;
-    rec->unk_1C = mainIface->layers[0]->scrollY;
-    v = rec->unk_C / 16 % 256;
+    dy = rec->workD - mainIface->layers[0]->scrollY;
+    rec->workF = mainIface->layers[0]->scrollX;
+    rec->workG = mainIface->layers[0]->scrollY;
+    v = rec->y / 16 % 256;
     h = 240 - dy;
     if ( h > 0 ) {
-        sprt = &D_80156500[buf][0];
+        sprt = &layerBackdrops[buf][0];
         setWH( sprt, 256, h );
         setXY0( sprt, x, dy + y );
         addPrim( &ot[511], sprt );
     }
     h = 240 - dy;
     if ( h > 0 ) {
-        sprt = &D_80156500[buf][1];
+        sprt = &layerBackdrops[buf][1];
         setXY0( sprt, x + 256, dy + y );
         addPrim( &ot[511], sprt );
     }
     h = 184 - dy;
     if ( h > 0 ) {
-        sprt = &D_80156500[buf][2];
+        sprt = &layerBackdrops[buf][2];
         setXY0( sprt, x + 256, dy + 56 + y );
         addPrim( &ot[511], sprt );
     }
     h = 128 - dy;
     if ( h > 0 ) {
-        sprt = &D_80156500[buf][3];
+        sprt = &layerBackdrops[buf][3];
         setXY0( sprt, x + 256, dy + 112 + y );
         addPrim( &ot[511], sprt );
     }
-    addPrim( &ot[511], &D_801564E8[buf] );
+    addPrim( &ot[511], &layerBackdropModes[buf] );
 }
 
 // the program's effects, by number (cdstg.h)

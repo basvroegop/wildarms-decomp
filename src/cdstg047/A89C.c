@@ -73,12 +73,12 @@ INCLUDE_RODATA("asm/cdstg047/nonmatchings/A89C", D_80151924);
 
 /*
 ================
-func_8015989C
+Map_TouchActor5C
 
-Makes the party leader touch the first actor of kind 0x5C (unk_28 and unk_2A: 1 + its index)
+For a script: makes the party leader touch the first actor of kind 0x5C
 ================
 */
-void func_8015989C( void )
+void Map_TouchActor5C( void )
 {
     fldActor_t          *actor;
     s32                 n;
@@ -114,7 +114,7 @@ void Map_StartLeaderLight( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == ABS( n ) ) {
             rec->id = n;
-            rec->unk_8 = 0;
+            rec->workA = 0;
             return;
         }
     }
@@ -123,25 +123,25 @@ void Map_StartLeaderLight( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            if ( D_8015AAC8 == 0 ) {
+            rec->workA = 0;
+            if ( leaderLightReady == 0 ) {
                 // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes
                 // the whole tag word, length 9 and no link, then the code
                 for ( buf = 0; buf < 2; buf++ ) {
-                    poly = &D_8015DAD0[buf][0];
+                    poly = &leaderLights[buf][0];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2F );
                     poly->tpage = getTPage( 0, 2, 704, 256 );
                     poly->clut = getClut( 112, 497 );
                     setUV4( poly, 0, 152, 96, 152, 0, 248, 96, 248 );
-                    poly = &D_8015DAD0[buf][1];
+                    poly = &leaderLights[buf][1];
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 704, 256 );
                     poly->tag = 9 << 24;
                     poly->clut = getClut( 112, 497 );
                     setUV4( poly, 96, 152, 192, 152, 96, 248, 192, 248 );
                 }
-                D_8015AAC8 = 1;
+                leaderLightReady = 1;
             }
             return;
         }
@@ -152,7 +152,7 @@ void Map_StartLeaderLight( s32 n )
 ================
 Map_StepLeaderLight
 
-Step handler of Map_StartLeaderLight's record: unless a battle is on, and while unk_8 is 0, adds
+Step handler of Map_StartLeaderLight's record: unless a battle is on, and while workA is 0, adds
 both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party leader on the
 screen
 
@@ -179,7 +179,7 @@ void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_8 == 0 ) {
+    if ( rec->workA == 0 ) {
         leader = mainIface->gameState->leader;
         x = leader->body.x - mainIface->layers[0]->scrollX + mainIface->settings->screenX;
         y = leader->body.z - mainIface->layers[0]->scrollY - 8 + mainIface->settings->screenY;
@@ -187,10 +187,10 @@ void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
         x1 = x + 48;
         y0 = y - 48;
         y1 = y + 48;
-        setXY4( &D_8015DAD0[buf][1], x0, y0, x1, y0, x0, y1, x1, y1 );
-        addPrim( &ot[1], &D_8015DAD0[buf][1] );
-        setXY4( &D_8015DAD0[buf][0], x0, y0, x1, y0, x0, y1, x1, y1 );
-        addPrim( &ot[1], &D_8015DAD0[buf][0] );
+        setXY4( &leaderLights[buf][1], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &leaderLights[buf][1] );
+        setXY4( &leaderLights[buf][0], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &leaderLights[buf][0] );
     }
 }
 
@@ -198,9 +198,9 @@ void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTintTimeline
 
-Start handler: a record of handler n has its counter unk_8 cleared; else the first free record
-takes handler n (unk_8 cleared) and the map's tint (mapTint) stops (its components at 0), layer
-record 0 getting flags 0x3. A record of handler 1 gets unk_8 1 (cdstg038's Map_StartTintTimeline
+Start handler: a record of handler n has its counter workA cleared; else the first free record
+takes handler n (workA cleared) and the map's tint (mapTint) stops (its components at 0), layer
+record 0 getting flags 0x3. A record of handler 1 gets workA 1 (cdstg038's Map_StartTintTimeline
 with handler 1)
 ================
 */
@@ -229,11 +229,11 @@ void Map_StartTintTimeline( s32 n )
     }
     rec = mapRecs;
     if ( found != -1 ) {
-        rec[found].unk_8 = 0;
+        rec[found].workA = 0;
     } else if ( slot != -1 ) {
         rec[slot].id = n;
         rec[slot].anim = NULL;
-        rec[slot].unk_8 = 0;
+        rec[slot].workA = 0;
         mainIface->tint->on = 0;
         mainIface->tint->r = 0;
         mainIface->tint->g = 0;
@@ -243,7 +243,7 @@ void Map_StartTintTimeline( s32 n )
         mainIface->layers[0]->flags |= 3;
     }
     if ( other != -1 ) {
-        mapRecs[other].unk_8 = 1;
+        mapRecs[other].workA = 1;
     }
 }
 
@@ -252,7 +252,7 @@ void Map_StartTintTimeline( s32 n )
 Map_StepTintTimeline
 
 Step handler of Map_StartTintTimeline's record: unless the debug view, a battle, a screen or the
-menu is on (a record turned off is freed), a timeline in frames (unk_8): at 0 the map's tint
+menu is on (a record turned off is freed), a timeline in frames (workA): at 0 the map's tint
 (mapTint) starts towards grey 128 and the record viewClip is cleared; at 1080 the fade goes
 towards 64, at 1400 towards black; at 1416 towards grey 128 again, viewClip gets 2 and 0x60, 0x60,
 and the record of handler 1 has its counter cleared; at 1432 the fade stops at grey 128, layer
@@ -271,7 +271,7 @@ void Map_StepTintTimeline( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    switch ( rec->unk_8 ) {
+    switch ( rec->workA ) {
     case 0:
         mainIface->tint->on = 1;
         mainIface->tint->rTo = 128;
@@ -310,7 +310,7 @@ void Map_StepTintTimeline( progRec_t *rec )
         other = mapRecs;
         for ( i = 0; i < 32; i++, other++ ) {
             if ( other->id == 1 ) {
-                other->unk_8 = 0;
+                other->workA = 0;
                 break;
             }
         }
@@ -324,7 +324,7 @@ void Map_StepTintTimeline( progRec_t *rec )
         rec->id = 0;
         break;
     }
-    rec->unk_8++;
+    rec->workA++;
 }
 
 /*
@@ -361,10 +361,10 @@ void Map_StartWaveStrips( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
-            rec->unk_18 = 0;
-            rec->unk_1E = ABS( mainIface->rand() ) % 240 & ~3;
+            rec->workF = 0;
+            rec->workG = 0;
+            rec->workE = 0;
+            rec->workH = ABS( mainIface->rand() ) % 240 & ~3;
             // RULE-EXCEPTION: R31, setPolyFT4, setSemiTrans and setShadeTex store the length
             // alone (sb) and the code three times; retail writes the whole tag word, length 9 and
             // no link, and code 0x2F once
@@ -372,14 +372,14 @@ void Map_StartWaveStrips( s32 n )
                 // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
                 // one register, as cdstg035's Map_StartWaveStrips
                 for ( count = 0; count < 120; count++ ) {
-                    poly = &D_8015AB18[buf][count];
+                    poly = &waveStrips[buf][count];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2F );
                     poly->tpage = getTPage( 0, 1, 768, 0 );
                     poly->clut = getClut( 0, 487 );
                 }
-                setStgTexWindow( &D_8015D098[buf][0], &tw[0] );
-                setStgTexWindow( &D_8015D098[buf][1], &tw[1] );
+                setStgTexWindow( &waveStripWindows[buf][0], &tw[0] );
+                setStgTexWindow( &waveStripWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -394,11 +394,12 @@ INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", Map_StepWaveStrips);
 Map_StepWaveStrips
 
 Step handler of Map_StartWaveStrips' record: cdstg059's Map_StepWaveStrips byte for byte (the
-draft is ported; cdstg035's wave, every other strip for handler 3)
+draft is ported; cdstg035's wave, every other strip for handler 3). The record counts the frames
+in workE, the phases in workF / workG; the start line is workH
 
 Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
 test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
-reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->unk_1C / 2 + ( i + 1 )
+reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->workG / 2 + ( i + 1 )
 with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two inside the lower lines
 and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
 ================
@@ -421,15 +422,15 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    addPrim( ot, &D_8015D098[buf][1] );
+    addPrim( ot, &waveStripWindows[buf][1] );
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
-        if ( !( ++rec->unk_18 & 0xF ) ) {
-            rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
+        if ( !( ++rec->workE & 0xF ) ) {
+            rec->workH = ( rec->workH + 4 ) % 240;
         }
-        rec->unk_1A++;
-        rec->unk_1A %= 256;
-        rec->unk_1C++;
-        rec->unk_1C %= 256;
+        rec->workF++;
+        rec->workF %= 256;
+        rec->workG++;
+        rec->workG %= 256;
     }
     step = 2;
     if ( rec->id == 3 ) {
@@ -437,8 +438,8 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     for ( i = 0; i < 120; i += step ) {
         odd = i & 1;
-        x = mainIface->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
-        poly = &D_8015AB18[buf][i];
+        x = mainIface->rsin( ( ( rec->workF + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        poly = &waveStrips[buf][i];
         if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
             y = i * 2;
             if ( odd ) {
@@ -446,20 +447,20 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
                 poly->y0 = poly->y1 = y;
                 poly->x1 = poly->x3 = x + 384;
                 poly->y2 = poly->y3 = ( i + 1 ) * 2;
-            } else if ( ( y + rec->unk_1E ) % 240 < ( ( i + 1 ) * 2 + rec->unk_1E ) % 240 ) {
+            } else if ( ( y + rec->workH ) % 240 < ( ( i + 1 ) * 2 + rec->workH ) % 240 ) {
                 poly->x0 = poly->x2 = x - 64;
                 poly->x1 = poly->x3 = x + 384;
-                poly->y0 = poly->y1 = ( y + rec->unk_1E ) % 240;
-                poly->y2 = poly->y3 = ( ( i + 1 ) * 2 + rec->unk_1E ) % 240;
+                poly->y0 = poly->y1 = ( y + rec->workH ) % 240;
+                poly->y2 = poly->y3 = ( ( i + 1 ) * 2 + rec->workH ) % 240;
             }
-            poly->u0 = poly->u2 = rec->unk_1A / 2;
-            poly->u1 = poly->u3 = rec->unk_1A / 2 + 127;
-            poly->v0 = poly->v1 = rec->unk_1C / 2 + i;
-            poly->v2 = poly->v3 = rec->unk_1C / 2 + i + 1;
+            poly->u0 = poly->u2 = rec->workF / 2;
+            poly->u1 = poly->u3 = rec->workF / 2 + 127;
+            poly->v0 = poly->v1 = rec->workG / 2 + i;
+            poly->v2 = poly->v3 = rec->workG / 2 + i + 1;
         }
         addPrim( ot, poly );
     }
-    addPrim( ot, &D_8015D098[buf][0] );
+    addPrim( ot, &waveStripWindows[buf][0] );
 }
 #endif
 

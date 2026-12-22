@@ -2,21 +2,22 @@
 // its tables, and the pointer to main's interface table (reports/overlays.md section 6; invented
 // names, R7)
 //
-// The archive holds one program per map, entry n for gameState.map n. A program is linked on its own
-// and has no direct call or address into WILDARMS.EXE: it reaches main only through the table at
-// 0x80011420, by the pointer mainIface each map unit defines as its first datum. Main runs it by
-// Exec, with argc and argv as the request (mapIface.requests is handled after each):
+// The archive holds one program per map, entry n for gameState.map n. A program is linked on its
+// own and has no direct call or address into WILDARMS.EXE: it reaches main only through the table
+// at 0x80011420, by the pointer mainIface each map unit defines as its first datum. Main runs it
+// by Exec, with argc and argv as the request (mapIface.requests is handled after each):
 //   argc n > 0   mapHandlers[n - 1].start( n ): starts effect n (Fld_CallMapProgram, for the script
 //                command MapProgram or a rectangle of the map)
-//   argc 0       mapHandlers[id - 1].step( rec, ots, buf ): once a frame for every record of mapRecs
-//                in use, mainIface->rec (Fld_RunMapProgram); an id < 0 asks the effect to end
+//   argc 0       mapHandlers[id - 1].step( rec, ots, buf ): once a frame for every record of
+//                mapRecs in use, mainIface->rec (Fld_RunMapProgram); an id < 0 asks the effect to
+//                end. What an effect keeps in the record's work fields is in its handlers' docs
 //   argc -n < 0  mapHandlers[n - 1].step( n, actor ): the behaviour of an actor whose state the
 //                program owns, ACTS_PROGRAM + n (Fld_UpdateActors); only the 12 programs with a
 //                0xE0-byte main
 // The scripts of the map also call functions of the program by address (opcode 24, CallCode); a
-// result goes to scriptResult. Names: Map_Start<Effect>, Map_Step<Effect>, Map_Actor<Behaviour>, and
-// Map_<VerbNoun> for what the scripts call and for helpers. A function several programs have a copy
-// of has the same name in each, as mainIface, mapHandlers, mapRecs and mapRecAnims have.
+// result goes to scriptResult. Names: Map_Start<Effect>, Map_Step<Effect>, Map_Actor<Behaviour>,
+// and Map_<VerbNoun> for what the scripts call and for helpers. A function several programs have a
+// copy of has the same name in each, as mainIface, mapHandlers, mapRecs and mapRecAnims have.
 
 #ifndef CDSTG_CDSTG_H
 #define CDSTG_CDSTG_H

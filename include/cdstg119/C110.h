@@ -1,4 +1,4 @@
-// C110.h -- what cdstg119's map unit defines (src/cdstg119/C110.c; placeholder names, R7)
+// C110.h -- what cdstg119's map unit defines (src/cdstg119/C110.c; invented names, R7)
 
 #ifndef CDSTG119_C110_H
 #define CDSTG119_C110_H
@@ -10,7 +10,7 @@ void Map_PushTouchedActor( void );
 void Map_ProjectActors( void );
 void Map_FlattenActors( void );
 void Map_SetFlag( s32 n );
-s32  func_8015B110( void );
+s32  Map_GetJumpState( void );
 void Map_TakeActorItem( void );
 void Map_StartKnockBack( s32 id );
 void Map_StartLightBeams( s32 n );
@@ -28,12 +28,13 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern s16                  D_8015BD84[6][8];   // the six quads' corners about the view's origin
+extern s16                  lightBeamCorners[6][8]; // the six quads' corners about the view's
+                                                    // origin
 extern layerSpot_t          *layerSpots[7]; // the party's spot lists, by script variable 0
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_8015C908[2];  // per buffer: the draw mode of D_8015C920
-extern POLY_G4              D_8015C920[2][6];   // per buffer: six quads
+extern DR_MODE              lightBeamModes[2]; // per buffer: the draw mode of lightBeams
+extern POLY_G4              lightBeams[2][6];   // per buffer: six quads
 
 #endif /* CDSTG119_C110_H */

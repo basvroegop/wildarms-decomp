@@ -1,4 +1,4 @@
-// 5CC4.h -- what cdstg079's map unit defines (src/cdstg079/5CC4.c; placeholder names, R7)
+// 5CC4.h -- what cdstg079's map unit defines (src/cdstg079/5CC4.c; invented names, R7)
 
 #ifndef CDSTG079_5CC4_H
 #define CDSTG079_5CC4_H
@@ -22,7 +22,7 @@ extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_80156290[2];  // per buffer: the draw mode of D_801562A8
-extern SPRT                 D_801562A8[2];  // per buffer: a sprite over the screen
+extern DR_MODE              scrollScreenModes[2]; // per buffer: the draw mode of scrollScreens
+extern SPRT                 scrollScreens[2]; // per buffer: a sprite over the screen
 
 #endif /* CDSTG079_5CC4_H */

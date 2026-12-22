@@ -10,8 +10,8 @@
 Map_StartSpriteField
 
 Start handler: unless a record already runs handler 1, takes the first 15 free records for handler
-n, one per place of fieldSprites (its index in unk_10, x and y in 16ths in unk_8 and unk_C, its kind
-in unk_1A), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with the
+n, one per place of fieldSprites (its index in workB, x and y in 16ths in workA and y, its kind
+in workF), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with the
 texture area of its kind
 ================
 */
@@ -39,25 +39,27 @@ void Map_StartSpriteField( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = count;
-            rec->unk_8 = fieldSprites[count].x << 4;
-            rec->unk_C = fieldSprites[count].y << 4;
+            rec->workB = count;
+            rec->workA = fieldSprites[count].x << 4;
+            rec->y = fieldSprites[count].y << 4;
             kind = fieldSprites[count].kind;
-            rec->unk_1A = kind;
+            rec->workF = kind;
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2D
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015D388[buf][count];
+                poly = &fieldSpritePrims[buf][count];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2D );
                 poly->tpage = getTPage( 0, 1, 896, 0 );
                 poly->clut = getClut( 0, 489 );
                 setUV4( poly,
-                        D_8015CEAC[kind].x, D_8015CEAC[kind].y,
-                        D_8015CEAC[kind].x + D_8015CEAC[kind].w, D_8015CEAC[kind].y,
-                        D_8015CEAC[kind].x, D_8015CEAC[kind].y + D_8015CEAC[kind].h,
-                        D_8015CEAC[kind].x + D_8015CEAC[kind].w,
-                        D_8015CEAC[kind].y + D_8015CEAC[kind].h );
+                        fieldSpriteAreas[kind].x, fieldSpriteAreas[kind].y,
+                        fieldSpriteAreas[kind].x + fieldSpriteAreas[kind].w,
+                        fieldSpriteAreas[kind].y,
+                        fieldSpriteAreas[kind].x,
+                        fieldSpriteAreas[kind].y + fieldSpriteAreas[kind].h,
+                        fieldSpriteAreas[kind].x + fieldSpriteAreas[kind].w,
+                        fieldSpriteAreas[kind].y + fieldSpriteAreas[kind].h );
             }
             count++;
         }
@@ -76,16 +78,16 @@ Step handler of Map_StartSpriteField's records: the record's sprite, at its plac
 RUNF_ACTORS_HELD is on, the place then moves against the player's step (times 16, plus 4) and
 wraps around at 0x1C00 by 0x1400. A record with a negative id ends
 
-Parked: the constant association is solved (div - 128 + x keeps x - 128 together, unk_8 - 4 -
+Parked: the constant association is solved (div - 128 + x keeps x - 128 together, workA - 4 -
 step * 16 keeps step * 16 + 4; the old draft's locals and interface copy are gone); one
-register choice is left: retail loads kind right after unk_10 into the register it shifts in
+register choice is left: retail loads kind right after workB into the register it shifts in
 place (t0, before x and y), this source later into another, which costs a delay slot (the same
 in cdstg003's twin Map_StepSpriteField). Declaration orders and kind first were compiled
 Lane 105: kind's register follows the evaluation order of x1, not kind's statement: retail
 loads w (kind * 8) after x1's division, so the sum came first; with w first (w + ( ... )), the
 draft's, GCC gives kind v1 and the load sits late. 54 term orders of x1 compiled: sum-first
 spellings give kind t0 (retail's x and y registers too) but fold reassociates the sum (x - 128
-no longer shared); the closest, x + ( rec->unk_8 / 16 - 128 ) + w, is one operand order off
+no longer shared); the closest, x + ( rec->workA / 16 - 128 ) + w, is one operand order off
 (not adopted: not a spelling anyone writes beside x0's). setXYWH (any x0 spelling): worse.
 Permuter (control, from that state): exact only with a ( long long ) cast on x1's division
 (Section F, not taken)
@@ -106,31 +108,31 @@ void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    poly = &D_8015D388[buf][rec->unk_10];
-    kind = rec->unk_1A;
+    poly = &fieldSpritePrims[buf][rec->workB];
+    kind = rec->workF;
     setXY4( poly,
-            rec->unk_8 / 16 - 128 + x, rec->unk_C / 16 - 64 + y,
-            D_8015CEAC[kind].w + ( rec->unk_8 / 16 - 128 + x ), rec->unk_C / 16 - 64 + y,
-            rec->unk_8 / 16 - 128 + x, D_8015CEAC[kind].h + ( rec->unk_C / 16 - 64 + y ),
-            D_8015CEAC[kind].w + ( rec->unk_8 / 16 - 128 + x ),
-            D_8015CEAC[kind].h + ( rec->unk_C / 16 - 64 + y ) );
+            rec->workA / 16 - 128 + x, rec->y / 16 - 64 + y,
+            fieldSpriteAreas[kind].w + ( rec->workA / 16 - 128 + x ), rec->y / 16 - 64 + y,
+            rec->workA / 16 - 128 + x, fieldSpriteAreas[kind].h + ( rec->y / 16 - 64 + y ),
+            fieldSpriteAreas[kind].w + ( rec->workA / 16 - 128 + x ),
+            fieldSpriteAreas[kind].h + ( rec->y / 16 - 64 + y ) );
     addPrim( ot, poly );
     if ( mainIface->runFlags & ( RUNF_ACTORS_HELD | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_8 = rec->unk_8 - 4 - mainIface->gameState->player->stepX * 16;
-    rec->unk_C = rec->unk_C - 4 - mainIface->gameState->player->stepZ * 16;
-    if ( rec->unk_8 > 0x1C00 ) {
-        rec->unk_8 -= 0x1C00;
+    rec->workA = rec->workA - 4 - mainIface->gameState->player->stepX * 16;
+    rec->y = rec->y - 4 - mainIface->gameState->player->stepZ * 16;
+    if ( rec->workA > 0x1C00 ) {
+        rec->workA -= 0x1C00;
     }
-    if ( rec->unk_8 < 0 ) {
-        rec->unk_8 += 0x1C00;
+    if ( rec->workA < 0 ) {
+        rec->workA += 0x1C00;
     }
-    if ( rec->unk_C > 0x1400 ) {
-        rec->unk_C -= 0x1400;
+    if ( rec->y > 0x1400 ) {
+        rec->y -= 0x1400;
     }
-    if ( rec->unk_C < 0 ) {
-        rec->unk_C += 0x1400;
+    if ( rec->y < 0 ) {
+        rec->y += 0x1400;
     }
 }
 #endif
@@ -139,7 +141,7 @@ void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTopShade
 
-Start handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
+Start handler: takes the first free record for handler n, with unk_0, workC and workB cleared,
 and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's
 Map_StartScreenShade)
 ================
@@ -156,16 +158,16 @@ void Map_StartTopShade( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_14 = 0;
-            rec->unk_10 = 0;
+            rec->workC = 0;
+            rec->workB = 0;
             // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015E258[buf];
+                poly = &topShades[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
-                setStgDrawMode( &D_8015D838[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &topShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -176,8 +178,8 @@ void Map_StartTopShade( s32 n )
 ================
 Map_StepTopShade
 
-Step handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey unk_14
-/ 16 and the bottom ones black, into entry 1 of the fourth ordering table; for 64 frames unk_14
+Step handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey workC
+/ 16 and the bottom ones black, into entry 1 of the fourth ordering table; for 64 frames workC
 goes up by 22 a frame (cdstg002's Map_StepTopShade with another table)
 ================
 */
@@ -189,21 +191,21 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32     y;
     s32     c;
 
-    poly = &D_8015E258[buf];
+    poly = &topShades[buf];
     ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
-    c = rec->unk_14 / 16;
+    c = rec->workC / 16;
     setRGB0( poly, c, c, c );
     setRGB1( poly, c, c, c );
     setRGB2( poly, 0, 0, 0 );
     setRGB3( poly, 0, 0, 0 );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
     addPrim( ot, poly );
-    addPrim( ot, &D_8015D838[buf] );
-    if ( rec->unk_10 < 64 ) {
-        rec->unk_10++;
-        rec->unk_14 += 22;
+    addPrim( ot, &topShadeModes[buf] );
+    if ( rec->workB < 64 ) {
+        rec->workB++;
+        rec->workC += 22;
     }
 }
 
@@ -211,7 +213,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartGreyMap
 
-Start handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with workB
 cleared
 ================
 */
@@ -224,7 +226,7 @@ void Map_StartGreyMap( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             rec->anim = NULL;
             return;
         }
@@ -235,7 +237,7 @@ void Map_StartGreyMap( s32 n )
 ================
 Map_StepGreyMap
 
-Fades the map's colour tables towards grey, a quarter of a step a frame, the record's unk_10
+Fades the map's colour tables towards grey, a quarter of a step a frame, the record's workB
 counting 0..60; once the effect is turned off (id < 0) it fades them back and ends
 ================
 */
@@ -256,22 +258,22 @@ void Map_StepGreyMap( progRec_t *rec )
 
     done = 0;
     if ( rec->id < 0 ) {
-        if ( rec->unk_10 > 0 ) {
-            rec->unk_10--;
+        if ( rec->workB > 0 ) {
+            rec->workB--;
         }
-        if ( rec->unk_10 == 0 ) {
+        if ( rec->workB == 0 ) {
             done = 1;
             rec->id = 0;
         }
     } else {
-        if ( rec->unk_10 < 60 ) {
-            rec->unk_10++;
+        if ( rec->workB < 60 ) {
+            rec->workB++;
         }
-        if ( rec->unk_10 == 60 ) {
+        if ( rec->workB == 60 ) {
             done = 1;
         }
     }
-    step = rec->unk_10 >> 2;
+    step = rec->workB >> 2;
     if ( done ) {
         return;
     }
@@ -392,7 +394,7 @@ void Map_ToggleActorsHeld( void )
 ================
 Map_RestoreMapCluts
 
-Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap's unk_38 in use (x not
+Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap.images in use (x not
 negative), the next 256-entry CLUT of the map data is copied to mapClut and loaded into it
 (Map_StepGreyMap loads them faded to grey)
 ================

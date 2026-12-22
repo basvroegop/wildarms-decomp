@@ -1,4 +1,4 @@
-// B5AC.h -- what cdstg035's map unit defines (src/cdstg035/B5AC.c; placeholder names, R7)
+// B5AC.h -- what cdstg035's map unit defines (src/cdstg035/B5AC.c; invented names, R7)
 
 #ifndef CDSTG035_B5AC_H
 #define CDSTG035_B5AC_H
@@ -20,13 +20,13 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern POLY_FT4             D_8015BF58[2][120]; // per buffer: the wave's strips
+extern POLY_FT4             waveStrips[2][120]; // per buffer: the wave's strips
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_TWIN              D_8015E4D8[2][2];   // per buffer: the strips' texture windows
+extern DR_TWIN              waveStripWindows[2][2]; // per buffer: the strips' texture windows
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
-extern s16                  D_8015EF0C[2];  // Map_StepHoppers' two timers (guess: an array)
-extern progRec_t        *D_8015EF10;    // the record that counts them
+extern s16                  hopperTimers[2]; // Map_StepHoppers' two timers (guess: an array)
+extern progRec_t        *hopperTimerRec; // the record that counts them
 
 #endif /* CDSTG035_B5AC_H */

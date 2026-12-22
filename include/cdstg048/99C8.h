@@ -1,4 +1,4 @@
-// 99C8.h -- what cdstg048's map unit defines (src/cdstg048/99C8.c; placeholder names, R7)
+// 99C8.h -- what cdstg048's map unit defines (src/cdstg048/99C8.c; invented names, R7)
 
 #ifndef CDSTG048_99C8_H
 #define CDSTG048_99C8_H
@@ -24,8 +24,8 @@ void Map_MoveActorsDown( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern s32                  D_80159BD8[4];  // x and y of Map_StartPlaceRisers' places
-extern s32                  D_80159BE8[4];
+extern s32                  placeScreenXs[4]; // x and y of Map_StartPlaceRisers' places
+extern s32                  placeScreenYs[4];
 extern mapHandler_t         mapHandlers[6]; // the program's effects, by number
 
 // this unit's .data (still asm)

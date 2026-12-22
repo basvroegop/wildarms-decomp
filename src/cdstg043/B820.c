@@ -10,7 +10,7 @@
 Map_StartAnimRing
 
 Start handler: takes the first eight free records for handler n, each with its own angle (0x200
-apart, in unk_10), radii unk_1A and unk_1C of 0, and its own animation record (resource 400, entry
+apart, in workB), radii workF and workG of 0, and its own animation record (resource 400, entry
 20)
 ================
 */
@@ -28,9 +28,9 @@ void Map_StartAnimRing( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
-            rec->unk_10 = count << 9;
+            rec->workF = 0;
+            rec->workG = 0;
+            rec->workB = count << 9;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 3;
@@ -47,8 +47,8 @@ void Map_StartAnimRing( s32 n )
 Map_StepAnimRing
 
 Step handler: unless the debug view, a battle, a screen or the menu is on, the record's animation
-circles the point of script variables 0 and 1, at radii unk_1A (x) and unk_1C (y), its angle
-unk_10 going on by 0x40 a frame. The radii grow by 2 a frame; once the record's id is negative
+circles the point of script variables 0 and 1, at radii workF (x) and workG (y), its angle
+workB going on by 0x40 a frame. The radii grow by 2 a frame; once the record's id is negative
 they shrink by 2, and at 0 the record ends and sets script variable 2 to 1
 ================
 */
@@ -58,20 +58,20 @@ void Map_StepAnimRing( progRec_t *rec )
         return;
     }
     rec->anim->pos.vx =
-        mainIface->script->vars[0].n + mainIface->rcos( rec->unk_10 ) * rec->unk_1A / 4096;
+        mainIface->script->vars[0].n + mainIface->rcos( rec->workB ) * rec->workF / 4096;
     rec->anim->pos.vy =
-        mainIface->script->vars[1].n + mainIface->rsin( rec->unk_10 ) * rec->unk_1C / 4096;
-    rec->unk_10 += 0x40;
+        mainIface->script->vars[1].n + mainIface->rsin( rec->workB ) * rec->workG / 4096;
+    rec->workB += 0x40;
     if ( rec->id < 0 ) {
-        rec->unk_1A -= 2;
-        rec->unk_1C -= 2;
-        if ( rec->unk_1A == 0 ) {
+        rec->workF -= 2;
+        rec->workG -= 2;
+        if ( rec->workF == 0 ) {
             rec->id = 0;
             mainIface->script->vars[2].n = 1;
         }
     } else {
-        rec->unk_1A += 2;
-        rec->unk_1C += 2;
+        rec->workF += 2;
+        rec->workG += 2;
     }
 }
 

@@ -31,7 +31,7 @@ s32 Map_FindActor( s32 kind )
 Map_StartSparkSource
 
 Start handler: takes the first free record for handler n, for the actor of the kind in script
-variable 0 (unk_18), with unk_10 cleared
+variable 0 (workE), with workB cleared
 ================
 */
 void Map_StartSparkSource( s32 n )
@@ -44,8 +44,8 @@ void Map_StartSparkSource( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0;
-            rec->unk_18 = Map_FindActor( mainIface->script->vars[0].n );
+            rec->workB = 0;
+            rec->workE = Map_FindActor( mainIface->script->vars[0].n );
             return;
         }
     }
@@ -57,9 +57,9 @@ Map_StepSparkSource
 
 Step handler: each frame, takes the first free record for handler 2 at a random place by the actor
 of the kind in script variable 0 (x -64..56 in steps of 8, z 80..95 past it), with its own
-animation record (resource 402, entry 9) at that place on the screen; counts the frames in unk_10.
+animation record (resource 402, entry 9) at that place on the screen; counts the frames in workB.
 A record with a negative id ends. The two sums are spelled so that GCC's folder keeps retail's
-terms (x - 64, rand() % 16 + 80), as in cdstg051's spark spawner
+terms (x - 64, rand() % 16 + 80), as in cdstg051's spark spawner. The place is workA / y
 ================
 */
 void Map_StepSparkSource( progRec_t *rec )
@@ -77,23 +77,23 @@ void Map_StepSparkSource( progRec_t *rec )
     for ( i = 0; i < 32; i++, spark++ ) {
         if ( spark->id == 0 ) {
             spark->id = 2;
-            spark->unk_8 =
+            spark->workA =
                 mainIface->actors[actor].body.x - ( 64 - mainIface->rand() % 16 * 8 );
-            spark->unk_C =
+            spark->y =
                 mainIface->actors[actor].body.z + 80 + mainIface->rand() % 16;
-            spark->unk_10 = 0;
+            spark->workB = 0;
             spark->anim = &mapRecAnims[i];
             spark->anim->flags = 0x1000;
             spark->anim->depth = 1;
             spark->anim->resId = 402;
             spark->anim->entry = 9;
-            spark->anim->pos.vx = spark->unk_8 - mainIface->layers[0]->scrollX - 160;
-            spark->anim->pos.vy = spark->unk_C - mainIface->layers[0]->scrollY - 120;
+            spark->anim->pos.vx = spark->workA - mainIface->layers[0]->scrollX - 160;
+            spark->anim->pos.vy = spark->y - mainIface->layers[0]->scrollY - 120;
             spark->anim->pos.vz = 0;
             break;
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
@@ -101,14 +101,14 @@ void Map_StepSparkSource( progRec_t *rec )
 Map_StepSpark
 
 Step handler: keeps the animation at the record's place on the screen, and ends the record after
-25 frames
+25 frames. The place is workA / y, the frame count workB
 ================
 */
 void Map_StepSpark( progRec_t *rec )
 {
-    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
-    if ( ++rec->unk_10 >= 25 ) {
+    rec->anim->pos.vx = rec->workA - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->y - mainIface->layers[0]->scrollY - 120;
+    if ( ++rec->workB >= 25 ) {
         rec->id = 0;
     }
 }

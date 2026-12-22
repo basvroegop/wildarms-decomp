@@ -1,4 +1,4 @@
-// C9DC.h -- what cdstg011's map unit defines (src/cdstg011/C9DC.c; placeholder names, R7)
+// C9DC.h -- what cdstg011's map unit defines (src/cdstg011/C9DC.c; invented names, R7)
 
 #ifndef CDSTG011_C9DC_H
 #define CDSTG011_C9DC_H

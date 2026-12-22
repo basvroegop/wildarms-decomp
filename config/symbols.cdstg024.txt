@@ -51,5 +51,7 @@ restLuckSteps = 0x80158370; // size:0x30
 mainIface = 0x80158364; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartTintSway = 0x80157E58; // type:func
+Map_StepTintSway = 0x80157F20; // type:func
 mapHandlers = 0x80158368;
 mapRecs = 0x801583A0;

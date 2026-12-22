@@ -393,7 +393,9 @@ typedef struct {
     s16     baseEntry;              // the base entry (Fld_SetActorAnim: id % 100)
     s16     entry;                  // the entry of entries playing
     u16     flags;                  // bit 0 the direction (Fld_FaceActor), 0x2 drawn through the
-                                    // GTE while the view moves, 0x4 in waving strips, 0x1000
+                                    // GTE while the view moves, 0x4 in waving strips, 0x200
+                                    // before the whole map (but behind the windows), 0x400
+                                    // behind it (Fld_RunAnim, the map programs), 0x1000
                                     // (1EEF4 clears it), 0x2000 set up and in view
                                     // (Fld_UpdateActors), 0x4000 / 0x8000 drawn again in
                                     // fldWindows window 0 / 1 (Fld_RunAnim)
@@ -413,7 +415,7 @@ typedef struct {
                                     // (Fld_PlaceAnim: the place less the scroll and half the view,
                                     // scaled; Gfx_AddDrawArea; Fld_ScrPlaceTextBox;
                                     // Fld_ScrollView); vz copied with them
-                                    // (Fld_DrawActors); cdstg041's func_80159394 passes the
+                                    // (Fld_DrawActors); cdstg041's Map_StepSinkers passes the
                                     // whole vector by value
     u8      unk_2E[0x2];
 } fldAnim_t;
@@ -784,10 +786,11 @@ typedef struct {
     s32             unk_9C;         // a place index (cdstg027's Map_StartGroupRisers loads it as a
                                     // word)
     u8              unk_A0[0x18];
-    s32             unk_B8;         // the map programs: cdstg046's func_80159500 tests it for 1
+    s32             unk_B8;         // the map programs: cdstg046's Map_ActorRoute tests it for 1
                                     // and clears it
     s32             unk_BC;         // a place, x and z: cdstg046 saves an actor's position
-    s32             unk_C0;         // here and puts it back (func_8015A070, func_8015A198)
+    s32             unk_C0;         // here and puts it back (Map_SaveActor62Place,
+                                    // Map_RestoreActor6EPlace)
     u8              unk_C4[0x8];
     s32             commonScript;   // the number of the script Fld_StartCommonScript started
     u8              unk_D0[0x4];
@@ -1041,21 +1044,26 @@ typedef struct {
 // A record of the map program (progRecs, 32 of them; invented names, R7): part of the map data
 // (Fld_LoadMapData sets progRecs from the map's pointer table). Fld_RunMapProgram runs the map's
 // exec once a frame for each one in use and then draws its animation; Fld_CallMapProgram turns the
-// ones of an id off
+// ones of an id off. The fields from workA on are the map program's own (BIN\CDSTG.BIN; its 127
+// programs' accesses agree on the widths). y is the y of a place on the screen or the map, or of a
+// scroll, in units or 16ths, in 43 of the 50 effects that use it. The work fields differ per
+// effect; the docs of its start and step handlers say what each holds. Most often workA is the x
+// that goes with y, workB a frame count or a delay, workC / workD a step or a second place in x and
+// y, and workF / workG the fractions the step leaves
 typedef struct {
     fldAnim_t       *anim;          // its animation, NULL for none; with flag 0x1000 it is set
                                     // up again (Fld_InitAnim)
     s32             id;             // what set it up, the argument of Fld_CallMapProgram: 0 not in
                                     // use, < 0 turned off
-    s32             unk_8;          // the rest is the map program's (BIN\CDSTG.BIN): the
-    s32             unk_C;          // widths of its 127 programs' accesses agree
-    s32             unk_10;
-    s16             unk_14;
-    s16             unk_16;
-    s16             unk_18;
-    s16             unk_1A;
-    s16             unk_1C;
-    s16             unk_1E;
+    s32             workA;
+    s32             y;
+    s32             workB;
+    s16             workC;
+    s16             workD;
+    s16             workE;
+    s16             workF;
+    s16             workG;
+    s16             workH;
 } progRec_t;
 
 // one level of the script's loop stack, fldMap.loops (Fld_ScrWhile; invented names, R7)
@@ -1161,7 +1169,7 @@ typedef struct {
     u32                 requests;       // what the program asks of main (MAPREQ_*,
                                         // Fld_DoMapRequests, which clears it)
     u32                 *viewZoom;      // the map programs read it unsigned (cdstg000's
-                                        // func_8015E028 shifts it with srl), main as s32
+                                        // Map_StepWorldDrifters shifts it with srl), main as s32
     u32                 unk_68;         // func_8002652C's result (Fld_RunMapProgram)
     int                 (*LoadImage)( RECT *rect, u_long *p );
     int                 (*DrawSync)( int mode );

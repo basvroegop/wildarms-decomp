@@ -7,10 +7,12 @@
 
 /*
 ================
-func_80159AD0
+Map_GetJumpState
+
+For a script: the player's jump (fldPlayer_t.jump), 0 while there is none
 ================
 */
-s32 func_80159AD0( void )
+s32 Map_GetJumpState( void )
 {
     return mainIface->gameState->player->jump;
 }
@@ -29,14 +31,15 @@ void Map_TeachForce( void )
 
 /*
 ================
-func_80159B20
+Map_StartCornerShade
 
-Start handler: unless a record already runs handler 1, takes the first free record for handler n
-and sets up both buffers' two semi-transparent shaded triangles (one corner 0xA0 0x88 0xB8, the
-others 0x20 0 0x20) and their draw mode
+A purple shade over the screen, brighter in two corners (subtracted). Start handler: unless a
+record already runs handler 1, takes the first free record for handler n and sets up both buffers'
+two semi-transparent shaded triangles (one corner 0xA0 0x88 0xB8, the others 0x20 0 0x20) and
+their draw mode
 ================
 */
-void func_80159B20( s32 n )
+void Map_StartCornerShade( s32 n )
 {
     progRec_t   *rec;
     POLY_G3         *poly;
@@ -61,14 +64,14 @@ void func_80159B20( s32 n )
                 // RULE-EXCEPTION: R30, retail counts the triangles in the record loop's
                 // register (i is dead here: the loop returns after it)
                 for ( i = 0; i < 2; i++ ) {
-                    poly = &D_8015AEA0[buf][i];
+                    poly = &cornerShades[buf][i];
                     poly->tag = 6 << 24;
                     setcode( poly, 0x32 );
                     setRGB0( poly, 0xA0, 0x88, 0xB8 );
                     setRGB1( poly, 0x20, 0, 0x20 );
                     setRGB2( poly, 0x20, 0, 0x20 );
                 }
-                setStgDrawMode( &D_8015AE88[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &cornerShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -77,14 +80,14 @@ void func_80159B20( s32 n )
 
 /*
 ================
-func_80159C44
+Map_StepCornerShade
 
-Step handler of func_80159B20's record: unless a battle or a screen is on, the buffer's two
+Step handler of Map_StartCornerShade's record: unless a battle or a screen is on, the buffer's two
 triangles over the screen (the bright corners top left and bottom right) and their draw mode, into
 entry 1 of the fourth ordering table
 ================
 */
-void func_80159C44( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepCornerShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G3 *poly;
@@ -97,13 +100,13 @@ void func_80159C44( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    poly = &D_8015AEA0[buf][0];
+    poly = &cornerShades[buf][0];
     setXY3( poly, x, y, x + 320, y, x, y + 240 );
     addPrim( ot, poly );
-    poly = &D_8015AEA0[buf][1];
+    poly = &cornerShades[buf][1];
     setXY3( poly, x + 320, y + 240, x, y + 240, x + 320, y );
     addPrim( ot, poly );
-    addPrim( ot, &D_8015AE88[buf] );
+    addPrim( ot, &cornerShadeModes[buf] );
 }
 
 /*
@@ -168,12 +171,12 @@ s32 Map_FindActor( s32 kind )
 
 /*
 ================
-func_80159EB4
+Map_StartFallWatch
 
-Puts id into the first free record of the map's 32 (id 0), without an animation
+Start handler: takes the first free record for Map_StepFallWatch
 ================
 */
-void func_80159EB4( s32 id )
+void Map_StartFallWatch( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -190,13 +193,13 @@ void func_80159EB4( s32 id )
 
 /*
 ================
-func_80159EFC
+Map_StepFallWatch
 
-Unless flag 0x271 is set: the first actor of kind 0x73, once its body has flag 0x80, to state 8,
-and flag 0x271 on
+Step handler: once the first actor of kind 0x73 falls (BODYF_FALLING) it goes to state 8, one time
+(flag 0x271)
 ================
 */
-void func_80159EFC( void )
+void Map_StepFallWatch( void )
 {
     s32 id;
 
@@ -209,8 +212,8 @@ void func_80159EFC( void )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
-    { func_80159B20, func_80159C44 },
-    { func_80159EB4, func_80159EFC },
+    { Map_StartCornerShade, Map_StepCornerShade },
+    { Map_StartFallWatch, Map_StepFallWatch },
 };
 
 /*
@@ -293,12 +296,12 @@ void Map_FlattenActors( void )
 
 /*
 ================
-func_8015A190
+Map_IsLeaderAtSpot
 
-1 while the party leader is inside x 664..696, z 2557..2587, else 0
+For a script: 1 while the party leader is inside x 664..696, z 2557..2587, else 0
 ================
 */
-s32 func_8015A190( void )
+s32 Map_IsLeaderAtSpot( void )
 {
     s32 x;
     s32 z;

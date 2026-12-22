@@ -1,4 +1,4 @@
-// 729C.h -- what cdstg023's map unit defines (src/cdstg023/729C.c; placeholder names, R7)
+// 729C.h -- what cdstg023's map unit defines (src/cdstg023/729C.c; invented names, R7)
 
 #ifndef CDSTG023_729C_H
 #define CDSTG023_729C_H

@@ -64,5 +64,6 @@ restLuckSteps = 0x8015D908; // size:0x30
 mainIface = 0x8015D8C4; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_GetJumpState = 0x8015D4E4; // type:func
 Map_SetPartyLayer = 0x8015D52C; // type:func
 layerSpots = 0x8015D900;

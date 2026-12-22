@@ -1,4 +1,4 @@
-// C528.h -- what cdstg014's map unit defines (src/cdstg014/C528.c; placeholder names, R7)
+// C528.h -- what cdstg014's map unit defines (src/cdstg014/C528.c; invented names, R7)
 
 #ifndef CDSTG014_C528_H
 #define CDSTG014_C528_H
@@ -11,8 +11,8 @@ void Map_StartRandomSound( s32 id );
 void Map_StepRandomSound( progRec_t *rec );
 void Map_StartRandomSoundB( s32 id );
 void Map_StepRandomSoundB( progRec_t *rec );
-void func_8015B86C( s32 n );
-void func_8015B920( progRec_t *rec );
+void Map_StartDawn( s32 n );
+void Map_StepDawn( progRec_t *rec );
 void Map_SetFootprintSound( void );
 void Map_TeachForce( void );
 void Map_SetActorExtents( void );

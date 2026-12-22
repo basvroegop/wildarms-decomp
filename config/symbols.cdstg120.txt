@@ -77,6 +77,7 @@ Map_ResetStepSound = 0x8015827C; // type:func
 Map_SaveEncounters = 0x80158290; // type:func
 Map_RestoreEncounters = 0x801582E4; // type:func
 Map_SetPartyLayer = 0x80158364; // type:func
+floorShakes = 0x80158700;
 mapHandlers = 0x80158720;
 layerSpots = 0x801587B8;
 mapRecs = 0x80158800;

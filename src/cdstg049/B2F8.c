@@ -79,12 +79,12 @@ INCLUDE_RODATA("asm/cdstg049/nonmatchings/B2F8", D_80152F6C);
 
 /*
 ================
-func_8015A2F8
+Map_GatherParty
 
-The party gathers at the leader: character 0 on its place, 1 and 2 beside it
+For a script: the party gathers at the leader: character 0 on its place, 1 and 2 beside it
 ================
 */
-void func_8015A2F8( void )
+void Map_GatherParty( void )
 {
     gameState_t *game;
     s32 x;
@@ -148,14 +148,15 @@ s32 Map_TestFlag( s32 n )
 
 /*
 ================
-func_8015A47C
+Map_PlaceUnflaggedParty
 
-Places each character whose flag 0x487 + id is clear.
+For a script: puts each character whose flag 0x487 + id is clear at a place of its own
+
 R36: an implicit-int definition in the original: retail keeps $v0 (the last flag test) live at
 the exit, so it falls off the end with no return, as retail
 ================
 */
-s32 func_8015A47C( void )
+s32 Map_PlaceUnflaggedParty( void )
 {
     if ( Map_TestFlag( 0x487 ) == 0 ) {
         mainIface->gameState->places[0].body.x = 0x280;
@@ -197,24 +198,24 @@ void Map_StartWaveStrips( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
-            rec->unk_18 = 0;
-            rec->unk_1E = ABS( mainIface->rand() ) % 240 & ~3;
+            rec->workA = 0;
+            rec->workF = 0;
+            rec->workG = 0;
+            rec->workE = 0;
+            rec->workH = ABS( mainIface->rand() ) % 240 & ~3;
             // RULE-EXCEPTION: R31, setPolyFT4 and setSemiTrans store the length alone (sb) and
             // the code twice; retail writes the whole tag word, length 9 and no link, and code
             // 0x2E once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( strip = 0; strip < 120; strip++ ) {
-                    poly = &D_8015C178[buf][strip];
+                    poly = &waveStrips[buf][strip];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2E );
                     poly->tpage = getTPage( 0, 1, 576, 0 );
                     poly->clut = getClut( 0, 484 );
                 }
-                setStgTexWindow( &D_8015E6F8[buf][0], &tw[0] );
-                setStgTexWindow( &D_8015E6F8[buf][1], &tw[1] );
+                setStgTexWindow( &waveStripWindows[buf][0], &tw[0] );
+                setStgTexWindow( &waveStripWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -229,12 +230,13 @@ INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", Map_StepWaveStrips);
 Map_StepWaveStrips
 
 Step handler of Map_StartWaveStrips' record: cdstg059's wave (Map_StepWaveStrips) without the
-handler switch, every other strip unless the record runs handler 1, its brightness unk_8 rising by
-2 to 0xC0
+handler switch, every other strip unless the record runs handler 1, its brightness workA rising by
+2 to 0xC0. The record counts the frames in workE, the phases in workF / workG; the start line is
+workH
 
 Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
 test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
-reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->unk_1C / 2 + ( i + 1 )
+reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->workG / 2 + ( i + 1 )
 with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two inside the lower lines
 and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
 ================
@@ -257,18 +259,18 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    addPrim( ot, &D_8015E6F8[buf][1] );
+    addPrim( ot, &waveStripWindows[buf][1] );
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
-        if ( !( ++rec->unk_18 & 0xF ) ) {
-            rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
+        if ( !( ++rec->workE & 0xF ) ) {
+            rec->workH = ( rec->workH + 4 ) % 240;
         }
-        rec->unk_1A++;
-        rec->unk_1A %= 256;
-        rec->unk_1C++;
-        rec->unk_1C %= 256;
+        rec->workF++;
+        rec->workF %= 256;
+        rec->workG++;
+        rec->workG %= 256;
     }
-    if ( rec->unk_8 != 0xC0 ) {
-        rec->unk_8 += 2;
+    if ( rec->workA != 0xC0 ) {
+        rec->workA += 2;
     }
     step = 2;
     if ( rec->id == 1 ) {
@@ -276,8 +278,8 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     for ( i = 0; i < 120; i += step ) {
         odd = i & 1;
-        x = mainIface->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
-        poly = &D_8015C178[buf][i];
+        x = mainIface->rsin( ( ( rec->workF + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        poly = &waveStrips[buf][i];
         if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
             y = i * 2;
             if ( odd ) {
@@ -285,21 +287,21 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
                 poly->y0 = poly->y1 = y;
                 poly->x1 = poly->x3 = x + 384;
                 poly->y2 = poly->y3 = ( i + 1 ) * 2;
-            } else if ( ( y + rec->unk_1E ) % 240 < ( ( i + 1 ) * 2 + rec->unk_1E ) % 240 ) {
+            } else if ( ( y + rec->workH ) % 240 < ( ( i + 1 ) * 2 + rec->workH ) % 240 ) {
                 poly->x0 = poly->x2 = x - 64;
                 poly->x1 = poly->x3 = x + 384;
-                poly->y0 = poly->y1 = ( y + rec->unk_1E ) % 240;
-                poly->y2 = poly->y3 = ( ( i + 1 ) * 2 + rec->unk_1E ) % 240;
+                poly->y0 = poly->y1 = ( y + rec->workH ) % 240;
+                poly->y2 = poly->y3 = ( ( i + 1 ) * 2 + rec->workH ) % 240;
             }
-            poly->u0 = poly->u2 = rec->unk_1A / 2;
-            poly->u1 = poly->u3 = rec->unk_1A / 2 + 127;
-            poly->v0 = poly->v1 = rec->unk_1C / 2 + i;
-            poly->v2 = poly->v3 = rec->unk_1C / 2 + i + 1;
+            poly->u0 = poly->u2 = rec->workF / 2;
+            poly->u1 = poly->u3 = rec->workF / 2 + 127;
+            poly->v0 = poly->v1 = rec->workG / 2 + i;
+            poly->v2 = poly->v3 = rec->workG / 2 + i + 1;
         }
-        setRGB0( poly, rec->unk_8, rec->unk_8, rec->unk_8 );
+        setRGB0( poly, rec->workA, rec->workA, rec->workA );
         addPrim( ot, poly );
     }
-    addPrim( ot, &D_8015E6F8[buf][0] );
+    addPrim( ot, &waveStripWindows[buf][0] );
 }
 #endif
 
@@ -307,7 +309,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartColourBackdrop
 
-Start handler: takes the first free record for handler n, with unk_8 and the three colour phases
+Start handler: takes the first free record for handler n, with workA and the three colour phases
 cleared, and sets up both buffers' screen quad and its draw mode (as cdstg040's
 Map_StartColourBackdrop)
 ================
@@ -324,17 +326,17 @@ void Map_StartColourBackdrop( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            D_8015F12C = 0;
-            D_8015F130 = 0;
-            D_8015F134 = 0;
+            rec->workA = 0;
+            colourPhase1 = 0;
+            colourPhase2 = 0;
+            colourPhase3 = 0;
             // RULE-EXCEPTION: R31, setPolyG4 stores the length alone (sb); retail writes the
             // whole tag word, length 8 and no link, then code 0x38
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015F3B0[buf];
+                poly = &colourBackdrops[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x38 );
-                setStgDrawMode( &D_8015F398[buf], 0, 1, getTPage( 0, 1, 576, 0 ) );
+                setStgDrawMode( &colourBackdropModes[buf], 0, 1, getTPage( 0, 1, 576, 0 ) );
             }
             return;
         }
@@ -347,7 +349,7 @@ Map_StepColourBackdrop
 
 Step handler of Map_StartColourBackdrop's record: unless a battle is on, adds the buffer's screen
 quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue swing with the
-three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400; cdstg084's
+three colour phases, scaled by the record's fade-in workA (up by 8 a frame to 0x400; cdstg084's
 Map_StepColourBackdrop without its colour offsets)
 ================
 */
@@ -368,58 +370,59 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    poly = &D_8015F3B0[buf];
-    fade = rec->unk_8;
-    blue = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( D_8015F12C ) / 4096;
-    red0 = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( D_8015F130 ) / 4096;
-    red1 = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( D_8015F134 ) / 4096;
+    poly = &colourBackdrops[buf];
+    fade = rec->workA;
+    blue = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( colourPhase1 ) / 4096;
+    red0 = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( colourPhase2 ) / 4096;
+    red1 = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( colourPhase3 ) / 4096;
     setRGB0( poly, red0, 0, blue );
     setRGB1( poly, red1, 0, blue );
     setRGB2( poly, red1, 0, blue );
     setRGB3( poly, red0, 0, blue );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
-    D_8015F12C = ( D_8015F12C + 16 ) & 0x7FF;
-    D_8015F130 = ( D_8015F130 + 24 ) & 0x7FF;
-    D_8015F134 = ( D_8015F134 + 24 ) & 0x7FF;
+    colourPhase1 = ( colourPhase1 + 16 ) & 0x7FF;
+    colourPhase2 = ( colourPhase2 + 24 ) & 0x7FF;
+    colourPhase3 = ( colourPhase3 + 24 ) & 0x7FF;
     addPrim( &ot[511], poly );
-    addPrim( &ot[511], &D_8015F398[buf] );
-    if ( rec->unk_8 != 0x400 ) {
-        rec->unk_8 += 8;
+    addPrim( &ot[511], &colourBackdropModes[buf] );
+    if ( rec->workA != 0x400 ) {
+        rec->workA += 8;
     }
 }
 
 /*
 ================
-func_8015B10C
+Map_ResetTargetLine
 
 Starts line i again: both ends at a random point of the screen (in 16ths), 6..11 steps, a step
-per frame that reaches the target point (D_8015C120, D_8015C124) in that many, and 3 steps less
-left (as cdstg018's func_801545D0)
+per frame that reaches the target point (targetLineX, targetLineY) in that many, and 3 steps less
+left (as cdstg018's Map_ResetZoomLine)
 ================
 */
-void func_8015B10C( s32 i )
+void Map_ResetTargetLine( s32 i )
 {
-    D_8015F138[i].unk_0.vx = D_8015F138[i].unk_4.vx = mainIface->rand() % 320 * 16;
-    D_8015F138[i].unk_0.vy = D_8015F138[i].unk_4.vy = mainIface->rand() % 240 * 16;
-    D_8015F138[i].unk_C = D_8015F138[i].unk_E = mainIface->rand() % 6 + 6;
-    D_8015F138[i].unk_10 = 0;
-    D_8015F138[i].unk_12 = 0;
-    D_8015F138[i].unk_8.vx = ( D_8015C120 * 16 - D_8015F138[i].unk_0.vx ) / D_8015F138[i].unk_C;
-    D_8015F138[i].unk_8.vy = ( D_8015C124 * 16 - D_8015F138[i].unk_0.vy ) / D_8015F138[i].unk_C;
-    D_8015F138[i].unk_C -= 3;
-    D_8015F138[i].unk_E = D_8015F138[i].unk_C;
+    targetLines[i].head.vx = targetLines[i].tail.vx = mainIface->rand() % 320 * 16;
+    targetLines[i].head.vy = targetLines[i].tail.vy = mainIface->rand() % 240 * 16;
+    targetLines[i].steps = targetLines[i].left = mainIface->rand() % 6 + 6;
+    targetLines[i].tailMoves = 0;
+    targetLines[i].colourTicks = 0;
+    targetLines[i].step.vx = ( targetLineX * 16 - targetLines[i].head.vx ) / targetLines[i].steps;
+    targetLines[i].step.vy = ( targetLineY * 16 - targetLines[i].head.vy ) / targetLines[i].steps;
+    targetLines[i].steps -= 3;
+    targetLines[i].left = targetLines[i].steps;
 }
 
 /*
 ================
-func_8015B354
+Map_StartTargetLines
 
-Start handler: takes the first 30 free records for handler n, without an animation, each with its
-number in unk_10 and 10 times it in unk_18, starts its line (func_8015B10C) and sets up both
-buffers' semi-transparent line
+30 lines that shoot from random points to one target on the screen. Start handler: takes the first
+30 free records for handler n, without an animation, each with its number in workB and 10 times
+it in workE, starts its line (Map_ResetTargetLine) and sets up both buffers' semi-transparent
+line
 ================
 */
-void func_8015B354( s32 n )
+void Map_StartTargetLines( s32 n )
 {
     progRec_t   *rec;
     LINE_F2         *line;
@@ -436,14 +439,14 @@ void func_8015B354( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = count;
-            rec->unk_18 = count * 10;
-            func_8015B10C( count );
+            rec->workB = count;
+            rec->workE = count * 10;
+            Map_ResetTargetLine( count );
             // RULE-EXCEPTION: R31, setLineF2 and setSemiTrans store the length alone (sb) and
             // the code twice; retail writes the whole tag word, length 3 and no link, then code
             // 0x42
             for ( buf = 0; buf < 2; buf++ ) {
-                line = &D_8015F3F8[buf][count];
+                line = &targetLinePrims[buf][count];
                 line->tag = 3 << 24;
                 setcode( line, 0x42 );
             }
@@ -454,16 +457,16 @@ void func_8015B354( s32 n )
 
 /*
 ================
-func_8015B454
+Map_StepTargetLines
 
-Step handler of func_8015B354's records: unless a battle is on, once the record's delay unk_18 has
-run out, adds its line (the record's number unk_10; both ends in 16ths from the view's origin,
-colour unk_12 mod 7 of D_8015C0F4) to entry 510 of the first ordering table; moves the head by the
-step until the steps have run out, then the tail, and starts the line again (func_8015B10C) when
-the tail has run out as well
+Step handler of Map_StartTargetLines's records: unless a battle is on, once the record's delay
+workE has run out, adds its line (the record's number workB; both ends in 16ths from the view's
+origin, colour colourTicks mod 7 of targetLineColours) to entry 510 of the first ordering table;
+moves the head by the step until the steps have run out, then the tail, and starts the line again
+(Map_ResetTargetLine) when the tail has run out as well
 ================
 */
-void func_8015B454( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTargetLines( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     LINE_F2 *line;
@@ -478,33 +481,33 @@ void func_8015B454( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    if ( --rec->unk_18 > 0 ) {
+    if ( --rec->workE > 0 ) {
         return;
     }
-    i = rec->unk_10;
-    rec->unk_18 = 0;
-    c = D_8015F138[i].unk_12 % 7;
-    line = &D_8015F3F8[buf][i];
-    setXY2( line, D_8015F138[i].unk_0.vx / 16 + x, D_8015F138[i].unk_0.vy / 16 + y,
-            D_8015F138[i].unk_4.vx / 16 + x, D_8015F138[i].unk_4.vy / 16 + y );
-    setRGB0( line, D_8015C0F4[c][0], D_8015C0F4[c][2], D_8015C0F4[c][1] );
+    i = rec->workB;
+    rec->workE = 0;
+    c = targetLines[i].colourTicks % 7;
+    line = &targetLinePrims[buf][i];
+    setXY2( line, targetLines[i].head.vx / 16 + x, targetLines[i].head.vy / 16 + y,
+            targetLines[i].tail.vx / 16 + x, targetLines[i].tail.vy / 16 + y );
+    setRGB0( line, targetLineColours[c][0], targetLineColours[c][2], targetLineColours[c][1] );
     addPrim( &ot[510], line );
-    if ( D_8015F138[i].unk_10 == 0 ) {
-        D_8015F138[i].unk_0.vx += D_8015F138[i].unk_8.vx;
-        D_8015F138[i].unk_0.vy += D_8015F138[i].unk_8.vy;
+    if ( targetLines[i].tailMoves == 0 ) {
+        targetLines[i].head.vx += targetLines[i].step.vx;
+        targetLines[i].head.vy += targetLines[i].step.vy;
     } else {
-        D_8015F138[i].unk_4.vx += D_8015F138[i].unk_8.vx;
-        D_8015F138[i].unk_4.vy += D_8015F138[i].unk_8.vy;
+        targetLines[i].tail.vx += targetLines[i].step.vx;
+        targetLines[i].tail.vy += targetLines[i].step.vy;
     }
-    if ( D_8015F138[i].unk_E != 0 ) {
-        D_8015F138[i].unk_E--;
+    if ( targetLines[i].left != 0 ) {
+        targetLines[i].left--;
     } else {
-        D_8015F138[i].unk_10 = 1;
-        D_8015F138[i].unk_E = D_8015F138[i].unk_C;
+        targetLines[i].tailMoves = 1;
+        targetLines[i].left = targetLines[i].steps;
     }
-    D_8015F138[i].unk_12++;
-    if ( D_8015F138[i].unk_E == 0 && D_8015F138[i].unk_10 == 1 ) {
-        func_8015B10C( i );
+    targetLines[i].colourTicks++;
+    if ( targetLines[i].left == 0 && targetLines[i].tailMoves == 1 ) {
+        Map_ResetTargetLine( i );
     }
 }
 
@@ -531,14 +534,15 @@ s32 Map_FindActor( s32 kind )
 
 /*
 ================
-func_8015B818
+Map_StartActorSwap
 
-Start handler: takes the first free record for handler n, between the actors of kind 87 + script
-variables 0 and 1 (their places unk_14, unk_16 and unk_1A, unk_1C, their indexes unk_18 and
-unk_1E): its place (unk_8, unk_C) is half way, unk_10 cleared
+Two actors change places in a half circle; the script swaps its two variables along. Start
+handler: takes the first free record for handler n, between the actors of kind 87 + script
+variables 0 and 1 (their places workC, workD and workF, workG, their indexes workE and
+workH): its place (workA, y) is half way, workB cleared
 ================
 */
-void func_8015B818( s32 n )
+void Map_StartActorSwap( s32 n )
 {
     progRec_t   *rec;
     s32             id;
@@ -550,16 +554,16 @@ void func_8015B818( s32 n )
             rec->id = n;
             rec->anim = NULL;
             id = Map_FindActor( mainIface->script->vars[0].n + 87 );
-            rec->unk_14 = mainIface->actors[id].body.x;
-            rec->unk_16 = mainIface->actors[id].body.z;
-            rec->unk_18 = id;
+            rec->workC = mainIface->actors[id].body.x;
+            rec->workD = mainIface->actors[id].body.z;
+            rec->workE = id;
             id = Map_FindActor( mainIface->script->vars[1].n + 87 );
-            rec->unk_1A = mainIface->actors[id].body.x;
-            rec->unk_1C = mainIface->actors[id].body.z;
-            rec->unk_1E = id;
-            rec->unk_8 = rec->unk_14 + ( rec->unk_1A - rec->unk_14 ) / 2;
-            rec->unk_C = rec->unk_16 + ( rec->unk_1C - rec->unk_16 ) / 2;
-            rec->unk_10 = 0;
+            rec->workF = mainIface->actors[id].body.x;
+            rec->workG = mainIface->actors[id].body.z;
+            rec->workH = id;
+            rec->workA = rec->workC + ( rec->workF - rec->workC ) / 2;
+            rec->y = rec->workD + ( rec->workG - rec->workD ) / 2;
+            rec->workB = 0;
             return;
         }
     }
@@ -567,15 +571,15 @@ void func_8015B818( s32 n )
 
 /*
 ================
-func_8015B96C
+Map_StepActorSwap
 
-Step handler of func_8015B818's record: unless a battle, a screen or the menu is on, turns both
-actors about the record's place (unk_8, unk_C) by unk_10, and the places of the characters in script
+Step handler of Map_StartActorSwap's record: unless a battle, a screen or the menu is on, turns both
+actors about the record's place (workA, y) by workB, and the places of the characters in script
 variables 0 and 1 (gameState.places) with them; at a half turn (0x800) each stands on the other's
 starting place; the turn goes on by 0x20 per frame, and the record ends after the half turn
 ================
 */
-void func_8015B96C( progRec_t *rec )
+void Map_StepActorSwap( progRec_t *rec )
 {
     s32 id;
     s32 angle;
@@ -589,14 +593,14 @@ void func_8015B96C( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    id = rec->unk_18;
-    angle = rec->unk_10;
-    x = rec->unk_8;
-    z = rec->unk_C;
-    dx0 = x - rec->unk_14;
-    dz0 = z - rec->unk_16;
-    dx1 = x - rec->unk_1A;
-    dz1 = z - rec->unk_1C;
+    id = rec->workE;
+    angle = rec->workB;
+    x = rec->workA;
+    z = rec->y;
+    dx0 = x - rec->workC;
+    dz0 = z - rec->workD;
+    dx1 = x - rec->workF;
+    dz1 = z - rec->workG;
     mainIface->actors[id].body.x =
         x - ( dx0 * mainIface->rcos( angle ) - dz0 * mainIface->rsin( angle ) ) / 4096;
     mainIface->actors[id].body.z =
@@ -605,13 +609,13 @@ void func_8015B96C( progRec_t *rec )
         mainIface->actors[id].body.x;
     mainIface->gameState->places[mainIface->script->vars[0].n].body.z =
         mainIface->actors[id].body.z;
-    if ( rec->unk_10 == 0x800 ) {
-        mainIface->actors[id].body.x = rec->unk_1A;
-        mainIface->actors[id].body.z = rec->unk_1C;
-        mainIface->gameState->places[mainIface->script->vars[0].n].body.x = rec->unk_1A;
-        mainIface->gameState->places[mainIface->script->vars[0].n].body.z = rec->unk_1C;
+    if ( rec->workB == 0x800 ) {
+        mainIface->actors[id].body.x = rec->workF;
+        mainIface->actors[id].body.z = rec->workG;
+        mainIface->gameState->places[mainIface->script->vars[0].n].body.x = rec->workF;
+        mainIface->gameState->places[mainIface->script->vars[0].n].body.z = rec->workG;
     }
-    id = rec->unk_1E;
+    id = rec->workH;
     mainIface->actors[id].body.x =
         x - ( dx1 * mainIface->rcos( angle ) - dz1 * mainIface->rsin( angle ) ) / 4096;
     mainIface->actors[id].body.z =
@@ -620,14 +624,14 @@ void func_8015B96C( progRec_t *rec )
         mainIface->actors[id].body.x;
     mainIface->gameState->places[mainIface->script->vars[1].n].body.z =
         mainIface->actors[id].body.z;
-    if ( rec->unk_10 == 0x800 ) {
-        mainIface->actors[id].body.x = rec->unk_14;
-        mainIface->actors[id].body.z = rec->unk_16;
-        mainIface->gameState->places[mainIface->script->vars[1].n].body.x = rec->unk_14;
-        mainIface->gameState->places[mainIface->script->vars[1].n].body.z = rec->unk_16;
+    if ( rec->workB == 0x800 ) {
+        mainIface->actors[id].body.x = rec->workC;
+        mainIface->actors[id].body.z = rec->workD;
+        mainIface->gameState->places[mainIface->script->vars[1].n].body.x = rec->workC;
+        mainIface->gameState->places[mainIface->script->vars[1].n].body.z = rec->workD;
     }
-    rec->unk_10 += 0x20;
-    if ( rec->unk_10 > 0x800 ) {
+    rec->workB += 0x20;
+    if ( rec->workB > 0x800 ) {
         rec->id = 0;
     }
 }
@@ -636,8 +640,8 @@ void func_8015B96C( progRec_t *rec )
 mapHandler_t mapHandlers[4] = {
     { Map_StartWaveStrips, Map_StepWaveStrips },
     { Map_StartColourBackdrop, Map_StepColourBackdrop },
-    { func_8015B354, func_8015B454 },
-    { func_8015B818, func_8015B96C },
+    { Map_StartTargetLines, Map_StepTargetLines },
+    { Map_StartActorSwap, Map_StepActorSwap },
 };
 
 /*

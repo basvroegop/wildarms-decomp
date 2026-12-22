@@ -1,4 +1,4 @@
-// 9AD4.h -- what cdstg113's map unit defines (src/cdstg113/9AD4.c; placeholder names, R7)
+// 9AD4.h -- what cdstg113's map unit defines (src/cdstg113/9AD4.c; invented names, R7)
 
 #ifndef CDSTG113_9AD4_H
 #define CDSTG113_9AD4_H

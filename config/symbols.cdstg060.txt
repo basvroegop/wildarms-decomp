@@ -71,5 +71,10 @@ restLuckSteps = 0x8015AC90; // size:0x30
 mainIface = 0x8015AC84; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartDoubleScroll = 0x8015A560; // type:func
+Map_StepDoubleScroll = 0x8015A68C; // type:func
+Map_GetPlayerDir = 0x8015A9F8; // type:func
 mapHandlers = 0x8015AC88;
 mapRecs = 0x8015ACC0;
+doubleScrollModes = 0x8015B6C8;
+doubleScrolls = 0x8015B6E0;

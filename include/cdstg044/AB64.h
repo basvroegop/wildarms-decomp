@@ -1,4 +1,4 @@
-// AB64.h -- what cdstg044's map unit defines (src/cdstg044/AB64.c; placeholder names, R7)
+// AB64.h -- what cdstg044's map unit defines (src/cdstg044/AB64.c; invented names, R7)
 
 #ifndef CDSTG044_AB64_H
 #define CDSTG044_AB64_H
@@ -17,7 +17,7 @@ void Map_StepDriftField( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)
-extern s8                   D_8015A9D0[32]; // the shake of Map_ActorCrumblingFloor's actor: x
+extern s8                   floorShakes[32]; // the shake of Map_ActorCrumblingFloor's actor: x
                                             // offsets
 
 // this unit's .data
@@ -28,8 +28,8 @@ extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_8015B440[2];  // per buffer: the draw mode of D_8015B458
-extern SPRT                 D_8015B458[2];  // per buffer: the screen sprite
-extern DR_TWIN              D_8015B480[2][2];   // per buffer: its texture windows
+extern DR_MODE              tiledScrollModes[2]; // per buffer: the draw mode of tiledScrolls
+extern SPRT                 tiledScrolls[2]; // per buffer: the screen sprite
+extern DR_TWIN              tiledScrollWindows[2][2]; // per buffer: its texture windows
 
 #endif /* CDSTG044_AB64_H */

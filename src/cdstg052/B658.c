@@ -37,7 +37,7 @@ void Map_StopEncounters( void )
 ================
 Map_ReleaseActors
 
-Every actor of kind 0x44, 0x4F, 0x5E: its unk_64 to 0
+Every actor of kind 0x44, 0x4F, 0x5E: is let go (held 0)
 ================
 */
 void Map_ReleaseActors( void )

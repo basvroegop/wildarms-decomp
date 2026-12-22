@@ -1,4 +1,4 @@
-// F508.h -- what cdstg029's map unit defines (src/cdstg029/F508.c; placeholder names, R7)
+// F508.h -- what cdstg029's map unit defines (src/cdstg029/F508.c; invented names, R7)
 
 #ifndef CDSTG029_F508_H
 #define CDSTG029_F508_H
@@ -41,20 +41,20 @@ void Map_SetWideTouchAB( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern s16                  D_801610A4;     // the place index of a new record
-extern s32                  D_801610A8[6];  // x of the places
-extern s32                  D_801610C0[6];  // y of the places
-extern s32                  D_801610D8[6];  // the animation's unk_1D at each place
+extern s16                  placeIndex;     // the place index of a new record
+extern s32                  placeXs[6];     // x of the places
+extern s32                  placeYs[6];     // y of the places
+extern s32                  placeDepths[6]; // the animation's depth at each place
 extern mapHandler_t         mapHandlers[12]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
-extern DR_MODE              D_80161B88[2];  // per buffer: the draw mode of D_80161BC0
-extern s32                  D_80161BA0[4];  // x and y of Map_StartGroupRisers' places
-extern s32                  D_80161BB0[4];
-extern POLY_G4              D_80161BC0[2];  // per buffer: a quad over the screen
-extern s32                  D_80161C08[6];  // x and y the animation restarts at, by place
-extern s32                  D_80161C20[6];
+extern DR_MODE              screenShadeModes[2]; // per buffer: the draw mode of screenShades
+extern s32                  groupXs[4];     // x and y of Map_StartGroupRisers' places
+extern s32                  groupYs[4];
+extern POLY_G4              screenShades[2]; // per buffer: a quad over the screen
+extern s32                  placeScreenXs[6]; // x and y the animation restarts at, by place
+extern s32                  placeScreenYs[6];
 
 #endif /* CDSTG029_F508_H */

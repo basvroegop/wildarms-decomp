@@ -1,4 +1,4 @@
-// C840.h -- what cdstg028's map unit defines (src/cdstg028/C840.c; placeholder names, R7)
+// C840.h -- what cdstg028's map unit defines (src/cdstg028/C840.c; invented names, R7)
 
 #ifndef CDSTG028_C840_H
 #define CDSTG028_C840_H
@@ -7,7 +7,7 @@
 
 void Map_HealParty( void );
 void Map_PlaceCecilia( void );
-void func_8015B920( void );
+void Map_HealCecilia( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG028_C840_H */

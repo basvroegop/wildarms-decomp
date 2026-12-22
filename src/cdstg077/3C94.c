@@ -9,7 +9,7 @@
 ================
 Map_StartDiagonalFallers
 
-Start handler: takes the first twelve free records for handler n, with the frame count unk_10
+Start handler: takes the first twelve free records for handler n, with the frame count workB
 cleared, each drifting right and down by a random multiple (1..4) of 4 sin 0x600 (in 16ths), with
 its own animation record (resource 400, entry 2 or 3, mode 1) at a random place left of and above
 the screen (cdstg038's Map_StartDiagonalFallers, the other way)
@@ -29,13 +29,13 @@ void Map_StartDiagonalFallers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_10 = 0;
-            rec->unk_14 = ( mainIface->rsin( 0x600 ) << 2 )
+            rec->workB = 0;
+            rec->workC = ( mainIface->rsin( 0x600 ) << 2 )
                           * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
-            rec->unk_16 = ( mainIface->rsin( 0x600 ) << 2 )
+            rec->workD = ( mainIface->rsin( 0x600 ) << 2 )
                           * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
+            rec->workF = 0;
+            rec->workG = 0;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
@@ -54,9 +54,9 @@ void Map_StartDiagonalFallers( s32 n )
 Map_StepDiagonalFallers
 
 Step handler of Map_StartDiagonalFallers' records: unless the debug view is on, the record's
-animation drifts right by unk_14 in 32nds and down by unk_16 in 64ths (the fractions kept in
-unk_1A, unk_1C); once it is past the bottom or the right edge, it starts again at a random x left
-of the screen, or ends after frame 420 (unk_10)
+animation drifts right by workC in 32nds and down by workD in 64ths (the fractions kept in
+workF, workG); once it is past the bottom or the right edge, it starts again at a random x left
+of the screen, or ends after frame 420 (workB)
 ================
 */
 void Map_StepDiagonalFallers( progRec_t *rec )
@@ -64,33 +64,34 @@ void Map_StepDiagonalFallers( progRec_t *rec )
     if ( mainIface->runFlags & RUNF_DEBUG_VIEW ) {
         return;
     }
-    rec->unk_1A += rec->unk_14;
-    rec->unk_1C += rec->unk_16;
-    rec->anim->pos.vx += rec->unk_1A >> 5;
-    rec->anim->pos.vy += rec->unk_1C >> 6;
-    rec->unk_1A &= 0x1F;
-    rec->unk_1C &= 0x3F;
+    rec->workF += rec->workC;
+    rec->workG += rec->workD;
+    rec->anim->pos.vx += rec->workF >> 5;
+    rec->anim->pos.vy += rec->workG >> 6;
+    rec->workF &= 0x1F;
+    rec->workG &= 0x3F;
     if ( rec->anim->pos.vy > 120 || rec->anim->pos.vx > 160 ) {
-        if ( rec->unk_10 > 420 ) {
+        if ( rec->workB > 420 ) {
             rec->id = 0;
         } else {
             rec->anim->pos.vx = mainIface->rand() % 320 - 320;
             rec->anim->pos.vy = -136;
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
 ================
-func_80153074
+Map_StartLeftCover
 
-Start handler: records already running handler 2 take n. If there are none, the first free record
-takes n, without an animation and with unk_14 and its width unk_1A cleared, and both buffers' band
-(a black tile, 0 x 240) is set up
+A black cover that comes in from the left with the scroll of the script. Start handler: records
+already running handler 2 take n. If there are none, the first free record takes n, without an
+animation and with workC and its width workF cleared, and both buffers' band (a black tile, 0 x
+240) is set up
 ================
 */
-void func_80153074( s32 n )
+void Map_StartLeftCover( s32 n )
 {
     progRec_t   *rec;
     TILE            *tile;
@@ -114,15 +115,15 @@ void func_80153074( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_14 = 0;
-            rec->unk_1A = 0;
+            rec->workC = 0;
+            rec->workF = 0;
             // RULE-EXCEPTION: R31, setTile stores the length alone (sb); retail writes the
             // whole tag word, length 3 and no link, then code 0x61
             for ( buf = 0; buf < 2; buf++ ) {
                 // RULE-EXCEPTION: R30, retail counts the tiles in the register of the
                 // re-entry count (found is dead here)
                 for ( found = 0; found < 1; found++ ) {
-                    tile = &D_801545E0[buf][found];
+                    tile = &leftCovers[buf][found];
                     tile->tag = 3 << 24;
                     setcode( tile, 0x61 );
                     setRGB0( tile, 0, 0, 0 );
@@ -137,14 +138,14 @@ void func_80153074( s32 n )
 
 /*
 ================
-func_80153170
+Map_StepLeftCover
 
-Step handler of func_80153074's record: the buffer's band into entry 4 of the fifth ordering
-table, its width unk_1A growing (unless the debug view is on) by the script's |unk_14| in 16ths
-(the fraction kept in unk_14). A record with a negative id ends
+Step handler of Map_StartLeftCover's record: the buffer's band into entry 4 of the fifth ordering
+table, its width workF growing (unless the debug view is on) by the script's scroll
+(map->scrollX), in 16ths (the fraction kept in workC). A record with a negative id ends
 ================
 */
-void func_80153170( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepLeftCover( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     TILE    *tile;
@@ -156,27 +157,27 @@ void func_80153170( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     for ( k = 0; k < 1; k++ ) {
-        tile = &D_801545E0[buf][k];
+        tile = &leftCovers[buf][k];
         if ( !( mainIface->runFlags & RUNF_DEBUG_VIEW ) ) {
-            rec->unk_14 += ABS( mainIface->map->scrollX );
-            rec->unk_1A += rec->unk_14 >> 4;
-            rec->unk_14 &= 0xF;
+            rec->workC += ABS( mainIface->map->scrollX );
+            rec->workF += rec->workC >> 4;
+            rec->workC &= 0xF;
         }
-        tile->w = rec->unk_1A;
+        tile->w = rec->workF;
         addPrim( ot, tile );
     }
 }
 
 /*
 ================
-func_80153258
+Map_StartScrollFallers
 
-Start handler: takes the first four free records for handler n, with a fall speed of 8 (unk_16)
-and the fraction unk_1C cleared, each with its own animation record (resource 402, entry 18) at x
-160, 76 apart from 152 above the screen
+Four that fall past while the script scrolls the map. Start handler: takes the first four free
+records for handler n, with a fall speed of 8 (workD) and the fraction workG cleared, each with
+its own animation record (resource 402, entry 18) at x 160, 76 apart from 152 above the screen
 ================
 */
-void func_80153258( s32 n )
+void Map_StartScrollFallers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -190,8 +191,8 @@ void func_80153258( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_16 = 8;
-            rec->unk_1C = 0;
+            rec->workD = 8;
+            rec->workG = 0;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 0;
@@ -207,21 +208,21 @@ void func_80153258( s32 n )
 
 /*
 ================
-func_80153328
+Map_StepScrollFallers
 
-Step handler of func_80153258's records: unless the debug view is on, the animation falls by the
-record's speed unk_16 less the script's unk_18, in 16ths (the fraction kept in unk_1C); below y
-176 it starts again from 128 above the screen, or ends if the record is turned off
+Step handler of Map_StartScrollFallers's records: unless the debug view is on, the animation falls
+by the record's speed workD less the script's scroll, in 16ths (the fraction kept in workG);
+below y 176 it starts again from 128 above the screen, or ends if the record is turned off
 ================
 */
-void func_80153328( progRec_t *rec )
+void Map_StepScrollFallers( progRec_t *rec )
 {
     if ( mainIface->runFlags & RUNF_DEBUG_VIEW ) {
         return;
     }
-    rec->unk_1C += rec->unk_16 - mainIface->map->scrollZ;
-    rec->anim->pos.vy += rec->unk_1C >> 4;
-    rec->unk_1C &= 0xF;
+    rec->workG += rec->workD - mainIface->map->scrollZ;
+    rec->anim->pos.vy += rec->workG >> 4;
+    rec->workG &= 0xF;
     if ( rec->anim->pos.vy > 176 ) {
         if ( rec->id < 0 ) {
             rec->id = 0;
@@ -257,9 +258,9 @@ s32 Map_FindActor( s32 kind )
 Map_StartActorGlide
 
 Start handler: takes the first free record for handler n, without an animation and with its frame
-count unk_10 cleared, at the place of the actor of the kind in script variable 0 (in 16ths), with
-a step in the direction of script variable 1 and of the speed in variable 2 (unk_14 its sine,
-unk_16 its cosine part; as cdstg088's Map_StartActorGlide)
+count workB cleared, at the place of the actor of the kind in script variable 0 (in 16ths), with
+a step in the direction of script variable 1 and of the speed in variable 2 (workC its sine,
+workD its cosine part; as cdstg088's Map_StartActorGlide)
 ================
 */
 void Map_StartActorGlide( s32 n )
@@ -274,16 +275,16 @@ void Map_StartActorGlide( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             actor = Map_FindActor( mainIface->script->vars[0].n );
-            rec->unk_8 = mainIface->actors[actor].body.x << 4;
-            rec->unk_C = mainIface->actors[actor].body.z << 4;
+            rec->workA = mainIface->actors[actor].body.x << 4;
+            rec->y = mainIface->actors[actor].body.z << 4;
             dir = mainIface->script->vars[1].n;
             // RULE-EXCEPTION: R30, retail keeps the speed in the register of the actor index
             // (dead here), the program's generic local
             actor = mainIface->script->vars[2].n;
-            rec->unk_14 = actor * mainIface->rsin( dir ) / 4096;
-            rec->unk_16 = actor * mainIface->rcos( dir ) / 4096;
+            rec->workC = actor * mainIface->rsin( dir ) / 4096;
+            rec->workD = actor * mainIface->rcos( dir ) / 4096;
             return;
         }
     }
@@ -295,7 +296,7 @@ Map_StepActorGlide
 
 Step handler of Map_StartActorGlide's record: unless a battle or a screen is on, puts the actor of
 the kind in script variable 0 at the record's place, then moves the place by its step; the record
-ends after 166 frames (unk_10)
+ends after 166 frames (workB). The place is workA / y, in 16ths
 ================
 */
 void Map_StepActorGlide( progRec_t *rec )
@@ -305,15 +306,15 @@ void Map_StepActorGlide( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    if ( ++rec->unk_10 >= 166 ) {
+    if ( ++rec->workB >= 166 ) {
         rec->id = 0;
         return;
     }
     actor = Map_FindActor( mainIface->script->vars[0].n );
-    mainIface->actors[actor].body.x = rec->unk_8 / 16;
-    mainIface->actors[actor].body.z = rec->unk_C / 16;
-    rec->unk_8 += rec->unk_14;
-    rec->unk_C += rec->unk_16;
+    mainIface->actors[actor].body.x = rec->workA / 16;
+    mainIface->actors[actor].body.z = rec->y / 16;
+    rec->workA += rec->workC;
+    rec->y += rec->workD;
 }
 
 /*
@@ -321,7 +322,7 @@ void Map_StepActorGlide( progRec_t *rec )
 Map_StartCaption
 
 Start handler: takes the first free record for handler n, without an animation, with its
-brightness unk_10 and frame count unk_8 cleared, and sets up both buffers' sprite (120 x 24,
+brightness workB and frame count workA cleared, and sets up both buffers' sprite (120 x 24,
 black) and its draw mode (dithered, drawing to the display area allowed)
 ================
 */
@@ -337,19 +338,19 @@ void Map_StartCaption( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0;
-            rec->unk_8 = 0;
+            rec->workB = 0;
+            rec->workA = 0;
             // RULE-EXCEPTION: R31, setSprt stores the length alone (sb); retail writes the
             // whole tag word, length 4 and no link, then code 0x64
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_80154618[buf];
+                sprt = &captions[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x64 );
                 sprt->clut = getClut( 128, 497 );
                 setUV0( sprt, 0, 40 );
                 setWH( sprt, 120, 24 );
                 setRGB0( sprt, 0, 0, 0 );
-                setStgDrawMode( &D_80154600[buf], 1, 1, getTPage( 0, 1, 704, 256 ) );
+                setStgDrawMode( &captionModes[buf], 1, 1, getTPage( 0, 1, 704, 256 ) );
             }
             return;
         }
@@ -361,8 +362,8 @@ void Map_StartCaption( s32 n )
 Map_StepCaption
 
 Step handler of Map_StartCaption's record: unless a battle is on, the buffer's sprite at (100, 98)
-from the view's origin, at grey unk_10, and its draw mode into entry 1 of the fifth ordering
-table; the grey goes up by one a frame for the first 128 frames (unk_8) and down to 0 after frame
+from the view's origin, at grey workB, and its draw mode into entry 1 of the fifth ordering
+table; the grey goes up by one a frame for the first 128 frames (workA) and down to 0 after frame
 248
 ================
 */
@@ -379,25 +380,25 @@ void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    sprt = &D_80154618[buf];
+    sprt = &captions[buf];
     setXY0( sprt, x + 100, y + 98 );
-    setRGB0( sprt, rec->unk_10, rec->unk_10, rec->unk_10 );
+    setRGB0( sprt, rec->workB, rec->workB, rec->workB );
     addPrim( ot, sprt );
-    addPrim( ot, &D_80154600[buf] );
-    if ( rec->unk_8 < 128 ) {
-        rec->unk_10++;
+    addPrim( ot, &captionModes[buf] );
+    if ( rec->workA < 128 ) {
+        rec->workB++;
     }
-    if ( rec->unk_8 > 248 && rec->unk_10 > 0 ) {
-        rec->unk_10--;
+    if ( rec->workA > 248 && rec->workB > 0 ) {
+        rec->workB--;
     }
-    rec->unk_8++;
+    rec->workA++;
 }
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[5] = {
     { Map_StartDiagonalFallers, Map_StepDiagonalFallers },
-    { func_80153074, func_80153170 },
-    { func_80153258, func_80153328 },
+    { Map_StartLeftCover, Map_StepLeftCover },
+    { Map_StartScrollFallers, Map_StepScrollFallers },
     { Map_StartActorGlide, Map_StepActorGlide },
     { Map_StartCaption, Map_StepCaption },
 };

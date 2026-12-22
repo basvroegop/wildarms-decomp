@@ -60,7 +60,7 @@ INCLUDE_RODATA("asm/cdstg073/nonmatchings/F068", D_8015194C);
 Map_StartScrollScreen
 
 Start handler: unless a record already runs handler 1, takes the first free record for handler n
-(its scroll unk_8, unk_C at 0) and sets up both buffers' screen sprite and its draw mode
+(its scroll workA, y at 0) and sets up both buffers' screen sprite and its draw mode
 ================
 */
 void Map_StartScrollScreen( s32 n )
@@ -81,18 +81,18 @@ void Map_StartScrollScreen( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
+            rec->workA = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, setSprt and setShadeTex( sprt, 1 ) store the length alone (sb)
             // and the code twice; retail writes the whole tag word, length 4 and no link, and code
             // 0x65 once
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_80162C10[buf];
+                sprt = &scrollScreens[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 487 );
                 setWH( sprt, 320, 240 );
-                setStgDrawMode( &D_801615C8[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
+                setStgDrawMode( &scrollScreenModes[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
             }
             return;
         }
@@ -104,7 +104,7 @@ void Map_StartScrollScreen( s32 n )
 Map_StepScrollScreen
 
 Step handler of Map_StartScrollScreen's record: adds the screen sprite, its texture scrolled by
-the record's unk_8, unk_C (in 16ths; an odd offset moves the sprite back by one instead), and its
+the record's workA, y (in 16ths; an odd offset moves the sprite back by one instead), and its
 draw mode to the ordering table
 ================
 */
@@ -123,13 +123,13 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    u = rec->unk_8 / 16 % 256;
-    v = rec->unk_C / 16 % 256;
-    sprt = &D_80162C10[buf];
+    u = rec->workA / 16 % 256;
+    v = rec->y / 16 % 256;
+    sprt = &scrollScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( &ot[511], sprt );
-    addPrim( &ot[511], &D_801615C8[buf] );
+    addPrim( &ot[511], &scrollScreenModes[buf] );
 }
 
 /*
@@ -181,7 +181,7 @@ void Map_StepCentreAnim( progRec_t *rec )
 Map_StartCentreSlide
 
 Start handler: takes the first free record for handler n, with its own animation record (resource
-402, entry 2) and a timer of 3200 (unk_10); at 200, 200 unless scriptBlock.unk_54 is set, else at
+402, entry 2) and a timer of 3200 (workB); at 200, 200 unless scriptBlock.unk_54 is set, else at
 the screen's centre
 ================
 */
@@ -194,7 +194,7 @@ void Map_StartCentreSlide( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_10 = 3200;
+            rec->workB = 3200;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
@@ -228,9 +228,9 @@ void Map_StepCentreSlide( progRec_t *rec )
         rec->id = 0;
     }
     if ( mainIface->script->unk_54 == 0 && rec->anim->pos.vx > 0 ) {
-        rec->anim->pos.vx = rec->unk_10 / 16;
-        rec->anim->pos.vy = rec->unk_10 / 16;
-        rec->unk_10 -= 4;
+        rec->anim->pos.vx = rec->workB / 16;
+        rec->anim->pos.vy = rec->workB / 16;
+        rec->workB -= 4;
     }
 }
 
@@ -240,7 +240,7 @@ Map_StartTwinGrids
 
 Start handler: a record that runs handler 4 switches to handler n; else takes the first free
 record for handler n and sets up both buffers' two 8 x 8 grids of semi-transparent textured quads
-(their points D_80161398 and D_801629E0: 128 apart, rising and sinking by 16 a step) and their
+(their points gridPoints1 and gridPoints2: 128 apart, rising and sinking by 16 a step) and their
 texture windows
 ================
 */
@@ -278,30 +278,30 @@ void Map_StartTwinGrids( s32 n )
                 // keeps both in one register (t0), and a row variable of its own moves it
                 for ( i = 0; i < 8; i++ ) {
                     for ( col = 0; col < 8; col++ ) {
-                        poly = &D_8015FF98[buf][i * 8 + col];
+                        poly = &gridQuads1[buf][i * 8 + col];
                         poly->tag = 9 << 24;
                         setcode( poly, 0x2F );
                         poly->tpage = getTPage( 0, 1, 832, 0 );
                         poly->clut = getClut( 0, 488 );
-                        v = &D_80161398[i * 8 + col];
+                        v = &gridPoints1[i * 8 + col];
                         v->vx = i * 128;
                         v->vy = -16 * col;
                         v->vz = 0x400 - col * 128;
-                        poly = &D_801615E0[buf][i * 8 + col];
+                        poly = &gridQuads2[buf][i * 8 + col];
                         poly->tag = 9 << 24;
                         setcode( poly, 0x2F );
                         poly->tpage = getTPage( 0, 1, 832, 0 );
                         poly->clut = getClut( 0, 488 );
-                        v = &D_801629E0[i * 8 + col];
+                        v = &gridPoints2[i * 8 + col];
                         v->vy = col * 16;
                         v->vx = i * 128;
                         v->vz = 0x400 - col * 128;
                     }
                 }
-                setStgTexWindow( &D_80161598[buf][0], &tw[2] );
-                setStgTexWindow( &D_80161598[buf][1], &tw[1] );
-                setStgTexWindow( &D_80162BE0[buf][0], &tw[2] );
-                setStgTexWindow( &D_80162BE0[buf][1], &tw[1] );
+                setStgTexWindow( &gridWindows1[buf][0], &tw[2] );
+                setStgTexWindow( &gridWindows1[buf][1], &tw[1] );
+                setStgTexWindow( &gridWindows2[buf][0], &tw[2] );
+                setStgTexWindow( &gridWindows2[buf][1], &tw[1] );
             }
             return;
         }
@@ -318,7 +318,7 @@ Map_StepTwinGrids
 Step handler of Map_StartTwinGrids' record: unless a battle is on (a record turned off is freed),
 projects both grids (each quad 128 wide and deep, the first one stepping down by 16, the second
 up) into entry 1 of the first ordering table, inside their texture windows; the texture scrolls by
-scriptBlock.unk_50 a frame (the frame count D_8015F52C)
+scriptBlock.unk_50 a frame (the frame count gridTicks)
 
 Parked: retail has a 0x18-byte frame of which only the SVECTOR at sp+0 is used (an unused stack
 area, AGENTS.md deferred list), and loads scriptBlock.unk_50 before the ordering table
@@ -344,12 +344,12 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     speed = mainIface->script->unk_50;
     ot = arg->ot[0];
-    addPrim( &ot[1], &D_80161598[buf][1] );
+    addPrim( &ot[1], &gridWindows1[buf][1] );
     for ( row = 0; row < 8; row++ ) {
         u = row % 2 * 64;
         for ( col = 0; col < 8; col++ ) {
-            p = &D_80161398[row * 8 + col];
-            poly = &D_8015FF98[buf][row * 8 + col];
+            p = &gridPoints1[row * 8 + col];
+            poly = &gridQuads1[buf][row * 8 + col];
             setVector( &v, p->vx - 512, p->vy, p->vz );
             gte_ldv0( &v );
             gte_rtps();
@@ -368,18 +368,18 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
             gte_stsxy( &poly->x3 );
             poly->u0 = poly->u2 = u;
             poly->u1 = poly->u3 = u + 64;
-            poly->v0 = poly->v1 = ( -D_8015F52C * speed & 0x7F ) + col % 2 * 64;
-            poly->v2 = poly->v3 = ( -D_8015F52C * speed & 0x7F ) + col % 2 * 64 + 64;
+            poly->v0 = poly->v1 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64;
+            poly->v2 = poly->v3 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64 + 64;
             addPrim( &ot[1], poly );
         }
     }
-    addPrim( &ot[1], &D_80161598[buf][0] );
-    addPrim( &ot[1], &D_80162BE0[buf][1] );
+    addPrim( &ot[1], &gridWindows1[buf][0] );
+    addPrim( &ot[1], &gridWindows2[buf][1] );
     for ( row = 0; row < 8; row++ ) {
         u = row % 2 * 64;
         for ( col = 0; col < 8; col++ ) {
-            p = &D_801629E0[row * 8 + col];
-            poly = &D_801615E0[buf][row * 8 + col];
+            p = &gridPoints2[row * 8 + col];
+            poly = &gridQuads2[buf][row * 8 + col];
             setVector( &v, p->vx - 512, p->vy, p->vz );
             gte_ldv0( &v );
             gte_rtps();
@@ -398,13 +398,13 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
             gte_stsxy( &poly->x3 );
             poly->u0 = poly->u2 = u;
             poly->u1 = poly->u3 = u + 64;
-            poly->v0 = poly->v1 = ( -D_8015F52C * speed & 0x7F ) + col % 2 * 64;
-            poly->v2 = poly->v3 = ( -D_8015F52C * speed & 0x7F ) + col % 2 * 64 + 64;
+            poly->v0 = poly->v1 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64;
+            poly->v2 = poly->v3 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64 + 64;
             addPrim( &ot[1], poly );
         }
     }
-    addPrim( &ot[1], &D_80162BE0[buf][0] );
-    D_8015F52C++;
+    addPrim( &ot[1], &gridWindows2[buf][0] );
+    gridTicks++;
 }
 #endif
 
@@ -412,7 +412,7 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartSparkBurst
 
-Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+Puts id into the first free record of the map's 32 (id 0), without an animation and with workB
 cleared
 ================
 */
@@ -426,7 +426,7 @@ void Map_StartSparkBurst( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -437,8 +437,9 @@ void Map_StartSparkBurst( s32 id )
 Map_StepSparkBurst
 
 Step handler: a record turned off (id < 0) is freed; else every other frame gives the first free
-record handler 6 at a random point 200 from the centre (in 16ths), moving out in 32 frames (64
-while scriptBlock.unk_58 is set), with its own animation record (resource 403, entry 20)
+record handler 6 at a random point 200 from the centre (in 16ths), moving in to it in 32 frames
+(64 while scriptBlock.unk_58 is set), with its own animation record (resource 403, entry 20). The
+spark gets its place in workA / y, the step inwards in workC / workD and its frames in workB
 ================
 */
 void Map_StepSparkBurst( progRec_t *rec )
@@ -451,53 +452,53 @@ void Map_StepSparkBurst( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( !( rec->unk_10 & 1 ) ) {
+    if ( !( rec->workB & 1 ) ) {
         spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 6;
                 angle = mainIface->rand() & 0xFFF;
-                spark->unk_8 = mainIface->rsin( angle ) * 200 / 4096 * 16;
-                spark->unk_C = mainIface->rcos( angle ) * 200 / 4096 * 16;
+                spark->workA = mainIface->rsin( angle ) * 200 / 4096 * 16;
+                spark->y = mainIface->rcos( angle ) * 200 / 4096 * 16;
                 if ( mainIface->script->unk_58 == 0 ) {
-                    spark->unk_14 = spark->unk_8 / 32;
-                    spark->unk_16 = spark->unk_C / 32;
-                    spark->unk_10 = 32;
+                    spark->workC = spark->workA / 32;
+                    spark->workD = spark->y / 32;
+                    spark->workB = 32;
                 } else {
-                    spark->unk_14 = spark->unk_8 / 64;
-                    spark->unk_16 = spark->unk_C / 64;
-                    spark->unk_10 = 64;
+                    spark->workC = spark->workA / 64;
+                    spark->workD = spark->y / 64;
+                    spark->workB = 64;
                 }
                 spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1002;
                 spark->anim->depth = 3;
                 spark->anim->resId = 403;
                 spark->anim->entry = 20;
-                spark->anim->pos.vx = spark->unk_8 / 16;
-                spark->anim->pos.vy = spark->unk_C / 16;
+                spark->anim->pos.vx = spark->workA / 16;
+                spark->anim->pos.vy = spark->y / 16;
                 spark->anim->pos.vz = 0;
                 break;
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
 ================
 Map_StepBurstSpark
 
-Step handler: moves the record's point (unk_8, unk_C, in 16ths) by -unk_14 / -unk_16 and places
-its animation there, for unk_10 frames; then the record ends
+Step handler: moves the record's point (workA, y, in 16ths) by -workC / -workD and places
+its animation there, for workB frames; then the record ends
 ================
 */
 void Map_StepBurstSpark( progRec_t *rec )
 {
-    rec->unk_8 -= rec->unk_14;
-    rec->unk_C -= rec->unk_16;
-    rec->anim->pos.vx = rec->unk_8 / 16;
-    rec->anim->pos.vy = rec->unk_C / 16;
-    if ( --rec->unk_10 <= 0 ) {
+    rec->workA -= rec->workC;
+    rec->y -= rec->workD;
+    rec->anim->pos.vx = rec->workA / 16;
+    rec->anim->pos.vy = rec->y / 16;
+    if ( --rec->workB <= 0 ) {
         rec->id = 0;
     }
 }

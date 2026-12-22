@@ -1,4 +1,4 @@
-// A89C.h -- what cdstg047's map unit defines (src/cdstg047/A89C.c; placeholder names, R7)
+// A89C.h -- what cdstg047's map unit defines (src/cdstg047/A89C.c; invented names, R7)
 
 #ifndef CDSTG047_A89C_H
 #define CDSTG047_A89C_H
@@ -12,19 +12,19 @@ void Map_StartTintTimeline( s32 n );
 void Map_StepTintTimeline( progRec_t *rec );
 void Map_StartWaveStrips( s32 n );
 void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015989C( void );
+void Map_TouchActor5C( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
 extern mapHandler_t         mapHandlers[3]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern s16                  D_8015AAC8;     // 1 once Map_StartLeaderLight has set up D_8015DAD0
-extern POLY_FT4             D_8015AB18[2][120]; // per buffer: the wave's strips
+extern s16                  leaderLightReady; // 1 once Map_StartLeaderLight has set up leaderLights
+extern POLY_FT4             waveStrips[2][120]; // per buffer: the wave's strips
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_TWIN              D_8015D098[2][2];   // per buffer: the strips' texture windows
+extern DR_TWIN              waveStripWindows[2][2]; // per buffer: the strips' texture windows
 extern progRec_t            mapRecs[32];    // the effects that run
-extern POLY_FT4             D_8015DAD0[2][2]; // per buffer: two textured quads side by side
+extern POLY_FT4             leaderLights[2][2]; // per buffer: two textured quads side by side
 
 #endif /* CDSTG047_A89C_H */

@@ -10,7 +10,7 @@
 Map_StartSwayRisers
 
 Start handler: takes the first eight free records for handler n, each at a random place (x
-96..223, y 240..367) with a random sideways step (16..79, either way, in unk_1A) and speed
+96..223, y 240..367) with a random sideways step (16..79, either way, in workF) and speed
 (16..47), and its own animation record (resource 400, entry 55; as cdstg000's Map_StartSwayRisers)
 ================
 */
@@ -28,13 +28,13 @@ void Map_StartSwayRisers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_8 = ( mainIface->rand() & 0x7F ) + 96;
-            rec->unk_C = ( mainIface->rand() & 0x7F ) + 240;
-            rec->unk_14 = ( mainIface->rand() & 0x3F ) + 16;
-            rec->unk_1A = mainIface->rand() & 1 ? 1 : -1;
+            rec->workA = ( mainIface->rand() & 0x7F ) + 96;
+            rec->y = ( mainIface->rand() & 0x7F ) + 240;
+            rec->workC = ( mainIface->rand() & 0x3F ) + 16;
+            rec->workF = mainIface->rand() & 1 ? 1 : -1;
             count++;
-            rec->unk_16 = ( mainIface->rand() & 0x1F ) + 16;
-            rec->unk_1C = 0;
+            rec->workD = ( mainIface->rand() & 0x1F ) + 16;
+            rec->workG = 0;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 2;
@@ -50,9 +50,9 @@ void Map_StartSwayRisers( s32 n )
 Map_StepSwayRisers
 
 Step handler: unless the debug view, a battle, a screen or the menu is on, the record moves: below
-y 240 against the game's unk_410 step first, then x by unk_14 / 16 times unk_1A (unk_14 going down
-by one a frame), y by its speed unk_16 in 16ths (the fraction kept in unk_1C); its animation
-follows, and the record ends above y -32 or when its id is negative
+y 240 against the player's step first, then x by workC / 16 times workF (workC going down by one a
+frame), y by its speed workD in 16ths (the fraction kept in workG); its animation follows, and the
+record ends above y -32 or when its id is negative. The place is workA / y
 ================
 */
 void Map_StepSwayRisers( progRec_t *rec )
@@ -64,18 +64,18 @@ void Map_StepSwayRisers( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_C <= 240 ) {
-        rec->unk_8 -= mainIface->gameState->player->stepX;
-        rec->unk_C -= mainIface->gameState->player->stepZ;
+    if ( rec->y <= 240 ) {
+        rec->workA -= mainIface->gameState->player->stepX;
+        rec->y -= mainIface->gameState->player->stepZ;
     }
-    rec->unk_8 -= ( rec->unk_14 >> 4 ) * rec->unk_1A;
-    rec->unk_14--;
-    rec->unk_1C += rec->unk_16;
-    rec->unk_C -= rec->unk_1C >> 4;
-    rec->unk_1C &= 0xF;
-    rec->anim->pos.vx = rec->unk_8 - 160;
-    rec->anim->pos.vy = rec->unk_C - 120;
-    if ( rec->unk_C < -32 ) {
+    rec->workA -= ( rec->workC >> 4 ) * rec->workF;
+    rec->workC--;
+    rec->workG += rec->workD;
+    rec->y -= rec->workG >> 4;
+    rec->workG &= 0xF;
+    rec->anim->pos.vx = rec->workA - 160;
+    rec->anim->pos.vy = rec->y - 120;
+    if ( rec->y < -32 ) {
         rec->id = 0;
     }
 }
@@ -84,7 +84,7 @@ void Map_StepSwayRisers( progRec_t *rec )
 ================
 Map_StartTopShade
 
-Start handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
+Start handler: takes the first free record for handler n, with unk_0, workC and workB cleared,
 and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's
 Map_StartScreenShade)
 ================
@@ -101,16 +101,16 @@ void Map_StartTopShade( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_14 = 0;
-            rec->unk_10 = 0;
+            rec->workC = 0;
+            rec->workB = 0;
             // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015F400[buf];
+                poly = &topShades[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
-                setStgDrawMode( &D_8015E9E0[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &topShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -121,8 +121,8 @@ void Map_StartTopShade( s32 n )
 ================
 Map_StepTopShade
 
-Step handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey unk_14
-/ 16 and the bottom ones black, into entry 1 of the third ordering table; for 64 frames unk_14
+Step handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey workC
+/ 16 and the bottom ones black, into entry 1 of the third ordering table; for 64 frames workC
 goes up by 22 a frame
 ================
 */
@@ -134,21 +134,21 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32     y;
     s32     c;
 
-    poly = &D_8015F400[buf];
+    poly = &topShades[buf];
     ot = &arg->ot[2][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
-    c = rec->unk_14 / 16;
+    c = rec->workC / 16;
     setRGB0( poly, c, c, c );
     setRGB1( poly, c, c, c );
     setRGB2( poly, 0, 0, 0 );
     setRGB3( poly, 0, 0, 0 );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
     addPrim( ot, poly );
-    addPrim( ot, &D_8015E9E0[buf] );
-    if ( rec->unk_10 < 64 ) {
-        rec->unk_10++;
-        rec->unk_14 += 22;
+    addPrim( ot, &topShadeModes[buf] );
+    if ( rec->workB < 64 ) {
+        rec->workB++;
+        rec->workC += 22;
     }
 }
 
@@ -156,7 +156,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartGreyMap
 
-Start handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with workB
 cleared
 ================
 */
@@ -169,7 +169,7 @@ void Map_StartGreyMap( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             rec->anim = NULL;
             return;
         }
@@ -180,7 +180,7 @@ void Map_StartGreyMap( s32 n )
 ================
 Map_StepGreyMap
 
-Fades the map's colour tables towards grey, a quarter of a step a frame, the record's unk_10
+Fades the map's colour tables towards grey, a quarter of a step a frame, the record's workB
 counting 0..60; once the effect is turned off (id < 0) it fades them back and ends
 ================
 */
@@ -201,22 +201,22 @@ void Map_StepGreyMap( progRec_t *rec )
 
     done = 0;
     if ( rec->id < 0 ) {
-        if ( rec->unk_10 > 0 ) {
-            rec->unk_10--;
+        if ( rec->workB > 0 ) {
+            rec->workB--;
         }
-        if ( rec->unk_10 == 0 ) {
+        if ( rec->workB == 0 ) {
             done = 1;
             rec->id = 0;
         }
     } else {
-        if ( rec->unk_10 < 60 ) {
-            rec->unk_10++;
+        if ( rec->workB < 60 ) {
+            rec->workB++;
         }
-        if ( rec->unk_10 == 60 ) {
+        if ( rec->workB == 60 ) {
             done = 1;
         }
     }
-    step = rec->unk_10 >> 2;
+    step = rec->workB >> 2;
     if ( done ) {
         return;
     }
@@ -364,10 +364,12 @@ void Map_ToggleActorsHeld( void )
 
 /*
 ================
-func_8015E15C
+Map_GetPlayerDir
+
+For a script: the direction the player faces
 ================
 */
-s16 func_8015E15C( void )
+s16 Map_GetPlayerDir( void )
 {
     return mainIface->gameState->player->dir;
 }
@@ -376,7 +378,7 @@ s16 func_8015E15C( void )
 ================
 Map_RestoreMapCluts
 
-Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap's unk_38 in use (x not
+Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap.images in use (x not
 negative), the next 256-entry CLUT of the map data is copied to mapClut and loaded into it
 (Map_StepGreyMap loads them faded to grey)
 ================

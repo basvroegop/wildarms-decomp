@@ -32,7 +32,7 @@ Map_StartActorGlide
 
 Start handler: takes the first free record for handler n, without an animation, at the place of
 the actor of the kind in script variable 0 (in 16ths), with a step in the direction of script
-variable 1 and of the speed in variable 2 (unk_14 its sine, unk_16 its cosine part; cdstg087's
+variable 1 and of the speed in variable 2 (workC its sine, workD its cosine part; cdstg087's
 Map_StartActorGlide with the speed)
 ================
 */
@@ -49,14 +49,14 @@ void Map_StartActorGlide( s32 n )
             rec->id = n;
             rec->anim = NULL;
             actor = Map_FindActor( mainIface->script->vars[0].n );
-            rec->unk_8 = mainIface->actors[actor].body.x << 4;
-            rec->unk_C = mainIface->actors[actor].body.z << 4;
+            rec->workA = mainIface->actors[actor].body.x << 4;
+            rec->y = mainIface->actors[actor].body.z << 4;
             dir = mainIface->script->vars[1].n;
             // RULE-EXCEPTION: R30, retail keeps the speed in the register of the actor index
             // (dead here), the program's generic local
             actor = mainIface->script->vars[2].n;
-            rec->unk_14 = actor * mainIface->rsin( dir ) / 4096;
-            rec->unk_16 = actor * mainIface->rcos( dir ) / 4096;
+            rec->workC = actor * mainIface->rsin( dir ) / 4096;
+            rec->workD = actor * mainIface->rcos( dir ) / 4096;
             return;
         }
     }
@@ -68,7 +68,7 @@ Map_StepActorGlide
 
 Step handler of Map_StartActorGlide's record: unless a battle or a screen is on, puts the actor of
 the kind in script variable 0 at the record's place, then moves the place by its step. A record
-with a negative id ends
+with a negative id ends. The place is workA / y, in 16ths
 ================
 */
 void Map_StepActorGlide( progRec_t *rec )
@@ -83,10 +83,10 @@ void Map_StepActorGlide( progRec_t *rec )
         return;
     }
     actor = Map_FindActor( mainIface->script->vars[0].n );
-    mainIface->actors[actor].body.x = rec->unk_8 / 16;
-    mainIface->actors[actor].body.z = rec->unk_C / 16;
-    rec->unk_8 += rec->unk_14;
-    rec->unk_C += rec->unk_16;
+    mainIface->actors[actor].body.x = rec->workA / 16;
+    mainIface->actors[actor].body.z = rec->y / 16;
+    rec->workA += rec->workC;
+    rec->y += rec->workD;
 }
 
 /*
@@ -166,7 +166,7 @@ void Map_StepActorAnim( progRec_t *rec )
 ================
 Map_StartSparkSource
 
-Start handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with workB
 cleared, at the place of the actor of the kind in script variable 0, 8 down in z
 ================
 */
@@ -182,9 +182,9 @@ void Map_StartSparkSource( s32 n )
             rec->id = n;
             rec->anim = NULL;
             actor = Map_FindActor( mainIface->script->vars[0].n );
-            rec->unk_8 = mainIface->actors[actor].body.x;
-            rec->unk_C = mainIface->actors[actor].body.z + 8;
-            rec->unk_10 = 0;
+            rec->workA = mainIface->actors[actor].body.x;
+            rec->y = mainIface->actors[actor].body.z + 8;
+            rec->workB = 0;
             return;
         }
     }
@@ -194,10 +194,10 @@ void Map_StartSparkSource( s32 n )
 ================
 Map_StepSparkSource
 
-Step handler of Map_StartSparkSource's record: every 12 frames (unk_10) takes the first free
-record for handler 4 as a spark at a random spot within 8 of the record's place, with its own
-animation record (resource 400, entry 43 or 44, mode 1) there on the screen. A record with a
-negative id ends
+Step handler of Map_StartSparkSource's record: every 12 frames (workB) takes the first free record
+for handler 4 as a spark at a random spot within 8 of the record's place, with its own animation
+record (resource 400, entry 43 or 44, mode 1) there on the screen. A record with a negative id
+ends. The place is workA / y
 ================
 */
 void Map_StepSparkSource( progRec_t *rec )
@@ -209,43 +209,43 @@ void Map_StepSparkSource( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 % 12 == 0 ) {
+    if ( rec->workB % 12 == 0 ) {
         spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 4;
-                spark->unk_8 = rec->unk_8 - ( 8 - mainIface->rand() % 16 );
-                spark->unk_C = rec->unk_C - ( 8 - mainIface->rand() % 16 );
-                spark->unk_10 = 0;
+                spark->workA = rec->workA - ( 8 - mainIface->rand() % 16 );
+                spark->y = rec->y - ( 8 - mainIface->rand() % 16 );
+                spark->workB = 0;
                 spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1000;
                 spark->anim->depth = 1;
                 spark->anim->resId = 400;
                 spark->anim->entry = ( mainIface->rand() & 1 ) + 43;
-                spark->anim->pos.vx = spark->unk_8 - mainIface->layers[0]->scrollX - 160;
-                spark->anim->pos.vy = spark->unk_C - mainIface->layers[0]->scrollY - 120;
+                spark->anim->pos.vx = spark->workA - mainIface->layers[0]->scrollX - 160;
+                spark->anim->pos.vy = spark->y - mainIface->layers[0]->scrollY - 120;
                 spark->anim->pos.vz = 0;
                 break;
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
 ================
 Map_StepSpark
 
-Step handler: unk_C down by one per frame; the animation's offsets are (unk_8, unk_C) less layer
-record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 40 frames
+Step handler: y down by one per frame; the animation's offsets are (workA, y) less layer
+record 0's scrollX / scrollY and the half screen (160, 120); the record goes off after 40 frames
 ================
 */
 void Map_StepSpark( progRec_t *rec )
 {
-    rec->unk_C--;
-    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
-    if ( ++rec->unk_10 >= 40 ) {
+    rec->y--;
+    rec->anim->pos.vx = rec->workA - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->y - mainIface->layers[0]->scrollY - 120;
+    if ( ++rec->workB >= 40 ) {
         rec->id = 0;
     }
 }

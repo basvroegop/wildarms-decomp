@@ -134,7 +134,7 @@ void Map_StepKnockBack( progRec_t *rec )
 ================
 Map_HurtParty
 
-Every party character's unk_4 down by 92, to 1 at the least
+Every party character's HP down by 92, to 1 at the least
 ================
 */
 void Map_HurtParty( void )
@@ -159,7 +159,7 @@ void Map_HurtParty( void )
 ================
 Map_StartLeaderBlink
 
-Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+Puts id into the first free record of the map's 32 (id 0), without an animation and with workB
 cleared
 ================
 */
@@ -173,7 +173,7 @@ void Map_StartLeaderBlink( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -197,12 +197,12 @@ void Map_StepLeaderBlink( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 & 1 ) {
+    if ( rec->workB & 1 ) {
         game->places[0].body.flags |= BODYF_IN_VIEW;
     } else {
         game->places[0].body.flags &= ~BODYF_IN_VIEW;
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
@@ -224,8 +224,8 @@ Map_ActorCrumblingFloor
 
 Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
 party leader (Map_IsLeaderShown) inside its extent; state 1 waits 32 frames; state 2 shakes it
-about its place for 32 frames (D_80160390), then makes it fall (state 8, scale 1, grey 128,
-animation resource 400 + unk_6 / 100) and requests the map's sound 9
+about its place for 32 frames (floorShakes), then makes it fall (state 8, scale 1, grey 128,
+its altAnim) and requests the map's sound 9
 ================
 */
 void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
@@ -276,7 +276,7 @@ void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
             mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x9;
             return;
         }
-        actor->body.x = actor->body.fracX + D_80160390[32 - actor->timer];
+        actor->body.x = actor->body.fracX + floorShakes[32 - actor->timer];
         break;
     }
 }

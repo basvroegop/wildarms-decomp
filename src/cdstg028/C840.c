@@ -57,12 +57,13 @@ void Map_HealParty( void )
 
 /*
 ================
-func_8015B920
+Map_HealCecilia
 
-Character 2: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives Cecilia (character 2) her HP (unless she has Disease) and MP back
+(Map_HealParty for her alone)
 ================
 */
-void func_8015B920( void )
+void Map_HealCecilia( void )
 {
     gameState_t *game;
 

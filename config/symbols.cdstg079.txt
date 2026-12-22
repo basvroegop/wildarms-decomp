@@ -61,3 +61,5 @@ Map_HealParty = 0x80155554; // type:func
 mapHandlers = 0x8015583C;
 mapRecs = 0x80155888;
 mapRecAnims = 0x80155C88;
+scrollScreenModes = 0x80156290;
+scrollScreens = 0x801562A8;

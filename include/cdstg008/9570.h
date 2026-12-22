@@ -1,4 +1,4 @@
-// 9570.h -- what cdstg008's map unit defines (src/cdstg008/9570.c; placeholder names, R7)
+// 9570.h -- what cdstg008's map unit defines (src/cdstg008/9570.c; invented names, R7)
 
 #ifndef CDSTG008_9570_H
 #define CDSTG008_9570_H

@@ -34,9 +34,9 @@ void Map_StartTintFlicker( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_14 = 128;
-            rec->unk_16 = -1;
-            rec->unk_18 = 2;
+            rec->workC = 128;
+            rec->workD = -1;
+            rec->workE = 2;
             mainIface->tint->on = 1;
             mainIface->tint->frames = 0x7FFF;
             mainIface->tint->r = mainIface->tint->rTo = 128;
@@ -53,7 +53,7 @@ void Map_StartTintFlicker( s32 n )
 Map_StepTintFlicker
 
 Step handler of Map_StartTintFlicker's record: a record turned off (id < 0) is freed; else moves
-the brightness unk_14 by unk_18 and turns back (at twice unk_16) once it leaves 104..176; the
+the brightness workC by workE and turns back (at twice workD) once it leaves 104..176; the
 first two components of the map's tint (mapTint) get it
 ================
 */
@@ -68,20 +68,20 @@ void Map_StepTintFlicker( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    rec->unk_14 += rec->unk_18;
-    if ( rec->unk_14 < 104 || rec->unk_14 > 176 ) {
-        rec->unk_16 = -rec->unk_16;
-        rec->unk_18 = rec->unk_16 * 2;
+    rec->workC += rec->workE;
+    if ( rec->workC < 104 || rec->workC > 176 ) {
+        rec->workD = -rec->workD;
+        rec->workE = rec->workD * 2;
     }
-    if ( rec->unk_14 > 176 ) {
-        rec->unk_14 = 176;
+    if ( rec->workC > 176 ) {
+        rec->workC = 176;
     }
-    if ( rec->unk_14 < 104 ) {
-        rec->unk_14 = 104;
+    if ( rec->workC < 104 ) {
+        rec->workC = 104;
     }
     mainIface->tint->frames = 0x7FFF;
     fade = mainIface->tint;
-    fade->g = fade->gTo = fade->r = fade->rTo = rec->unk_14;
+    fade->g = fade->gTo = fade->r = fade->rTo = rec->workC;
     mainIface->layers[0]->flags |= 3;
 }
 
@@ -102,9 +102,9 @@ void Map_StartRedFlicker( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_14 = 128;
-            rec->unk_16 = -1;
-            rec->unk_18 = 2;
+            rec->workC = 128;
+            rec->workD = -1;
+            rec->workE = 2;
             mainIface->tint->on = 1;
             mainIface->tint->frames = 0x7FFF;
             mainIface->tint->r = mainIface->tint->rTo = 240;
@@ -121,7 +121,8 @@ void Map_StartRedFlicker( s32 n )
 Map_StepRedFlicker
 
 Step handler of Map_StartRedFlicker's record: as Map_StepTintFlicker, within 88..128, for the last
-two components of the map's tint (mapTint)
+two components of the map's tint (mapTint). The brightness is workC, its step workE, the turn's
+sign workD
 ================
 */
 void Map_StepRedFlicker( progRec_t *rec )
@@ -135,20 +136,20 @@ void Map_StepRedFlicker( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    rec->unk_14 += rec->unk_18;
-    if ( rec->unk_14 < 88 || rec->unk_14 > 128 ) {
-        rec->unk_16 = -rec->unk_16;
-        rec->unk_18 = rec->unk_16 * 2;
+    rec->workC += rec->workE;
+    if ( rec->workC < 88 || rec->workC > 128 ) {
+        rec->workD = -rec->workD;
+        rec->workE = rec->workD * 2;
     }
-    if ( rec->unk_14 > 128 ) {
-        rec->unk_14 = 128;
+    if ( rec->workC > 128 ) {
+        rec->workC = 128;
     }
-    if ( rec->unk_14 < 88 ) {
-        rec->unk_14 = 88;
+    if ( rec->workC < 88 ) {
+        rec->workC = 88;
     }
     mainIface->tint->frames = 0x7FFF;
     fade = mainIface->tint;
-    fade->g = fade->gTo = fade->b = fade->bTo = rec->unk_14;
+    fade->g = fade->gTo = fade->b = fade->bTo = rec->workC;
     mainIface->layers[0]->flags |= 3;
 }
 
@@ -156,7 +157,7 @@ void Map_StepRedFlicker( progRec_t *rec )
 ================
 Map_StartSparkSource
 
-Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+Puts id into the first free record of the map's 32 (id 0), without an animation and with workB
 cleared
 ================
 */
@@ -170,7 +171,7 @@ void Map_StartSparkSource( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -182,7 +183,7 @@ Map_StepSparkSource
 
 Step handler: a record turned off (id < 0) is freed; else every fourth frame gives the first free
 record handler 4 at a random place (x 96..216, y 112..168, in steps of 8), with its own animation
-record (resource 402, entry 13) there on the screen
+record (resource 402, entry 13) there on the screen. The spark gets its place in workA / y
 ================
 */
 void Map_StepSparkSource( progRec_t *rec )
@@ -194,27 +195,27 @@ void Map_StepSparkSource( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( !( rec->unk_10 & 3 ) ) {
+    if ( !( rec->workB & 3 ) ) {
         spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 4;
-                spark->unk_8 = mainIface->rand() % 16 * 8 + 96;
-                spark->unk_C = mainIface->rand() % 8 * 8 + 112;
-                spark->unk_10 = 0;
+                spark->workA = mainIface->rand() % 16 * 8 + 96;
+                spark->y = mainIface->rand() % 8 * 8 + 112;
+                spark->workB = 0;
                 spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1002;
                 spark->anim->depth = 1;
                 spark->anim->resId = 402;
                 spark->anim->entry = 13;
-                spark->anim->pos.vx = spark->unk_8 - mainIface->layers[0]->scrollX - 160;
-                spark->anim->pos.vy = spark->unk_C - mainIface->layers[0]->scrollY - 120;
+                spark->anim->pos.vx = spark->workA - mainIface->layers[0]->scrollX - 160;
+                spark->anim->pos.vy = spark->y - mainIface->layers[0]->scrollY - 120;
                 spark->anim->pos.vz = 0;
                 break;
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
@@ -222,14 +223,14 @@ void Map_StepSparkSource( progRec_t *rec )
 Map_StepSpark
 
 Step handler of Map_StepSparkSource's records: keeps the animation at the record's place on the
-screen, for 31 frames
+screen, for 31 frames. The place is workA / y, the frame count workB
 ================
 */
 void Map_StepSpark( progRec_t *rec )
 {
-    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
-    if ( ++rec->unk_10 >= 31 ) {
+    rec->anim->pos.vx = rec->workA - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->y - mainIface->layers[0]->scrollY - 120;
+    if ( ++rec->workB >= 31 ) {
         rec->id = 0;
     }
 }
@@ -238,7 +239,7 @@ void Map_StepSpark( progRec_t *rec )
 ================
 Map_StartFlashSource
 
-Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+Puts id into the first free record of the map's 32 (id 0), without an animation and with workB
 cleared
 ================
 */
@@ -252,7 +253,7 @@ void Map_StartFlashSource( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -276,12 +277,12 @@ void Map_StepFlashSource( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( !( rec->unk_10 & 3 ) ) {
+    if ( !( rec->workB & 3 ) ) {
         spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 6;
-                spark->unk_10 = 0;
+                spark->workB = 0;
                 spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1000;
                 spark->anim->depth = 1;
@@ -294,19 +295,19 @@ void Map_StepFlashSource( progRec_t *rec )
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
 ================
 Map_StepOneShot
 
-Step handler of Map_StepFlashSource's records: ends them after 40 frames
+Step handler of Map_StepFlashSource's records: ends them after 40 frames. workB counts the frames
 ================
 */
 void Map_StepOneShot( progRec_t *rec )
 {
-    if ( ++rec->unk_10 >= 40 ) {
+    if ( ++rec->workB >= 40 ) {
         rec->id = 0;
     }
 }

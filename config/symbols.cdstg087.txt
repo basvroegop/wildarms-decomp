@@ -58,3 +58,5 @@ Map_StartActorGlide = 0x801567C4; // type:func
 Map_StepActorGlide = 0x80156900; // type:func
 mapHandlers = 0x80156D00;
 mapRecs = 0x80156D40;
+tiledBackdropModes = 0x80157748;
+tiledBackdrops = 0x80157760;

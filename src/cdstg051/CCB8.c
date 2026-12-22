@@ -100,7 +100,7 @@ void Map_TakeActorItem( void )
 ================
 Map_ReleaseActors
 
-Every actor of kind 0x32: its unk_64 to 0
+Every actor of kind 0x32: is let go (held 0)
 ================
 */
 void Map_ReleaseActors( void )
@@ -116,15 +116,15 @@ void Map_ReleaseActors( void )
 
 /*
 ================
-func_8015BF20
+Map_StartStillBackdrop
 
-Start handler: unless a record already runs handler 1, takes the first free record for handler n,
-without an animation and with unk_C cleared, and sets up both buffers' sprite (320 x 176,
-semi-transparent), its draw mode and two semi-transparent quads on the texture's band below it
-(160 x 64 texels)
+A picture that stands still behind the map. Start handler: unless a record already runs handler 1,
+takes the first free record for handler n, without an animation and with y cleared, and sets
+up both buffers' sprite (320 x 176, semi-transparent), its draw mode and two semi-transparent
+quads on the texture's band below it (160 x 64 texels)
 ================
 */
-void func_8015BF20( s32 n )
+void Map_StartStillBackdrop( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -144,20 +144,20 @@ void func_8015BF20( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_C = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, setSprt / setPolyFT4 and setSemiTrans store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 4 or 9 and no
             // link, and code 0x65 or 0x2D once
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_8015C958[buf];
+                sprt = &stillBackdrops[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 16, 488 );
                 setUV0( sprt, 0, 0 );
                 setWH( sprt, 320, 176 );
-                setStgDrawMode( &D_8015D428[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
+                setStgDrawMode( &stillBackdropModes[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
                 for ( k = 0; k < 2; k++ ) {
-                    poly = &D_8015C980[buf][k];
+                    poly = &stillBackdropQuads[buf][k];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 832, 0 );
@@ -172,14 +172,14 @@ void func_8015BF20( s32 n )
 
 /*
 ================
-func_8015C084
+Map_StepStillBackdrop
 
-Step handler of func_8015BF20's record: unless a battle is on, the buffer's sprite at the view's
-origin, its draw mode and the two quads on the band below it (176..240; the second one mirrored,
-on the right half) into entry 511 of the first ordering table
+Step handler of Map_StartStillBackdrop's record: unless a battle is on, the buffer's sprite at the
+view's origin, its draw mode and the two quads on the band below it (176..240; the second one
+mirrored, on the right half) into entry 511 of the first ordering table
 ================
 */
-void func_8015C084( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepStillBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
@@ -193,14 +193,14 @@ void func_8015C084( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    sprt = &D_8015C958[buf];
+    sprt = &stillBackdrops[buf];
     setXY0( sprt, x, y );
     addPrim( ot, sprt );
-    addPrim( ot, &D_8015D428[buf] );
-    poly = &D_8015C980[buf][0];
+    addPrim( ot, &stillBackdropModes[buf] );
+    poly = &stillBackdropQuads[buf][0];
     setXY4( poly, x, y + 176, x + 160, y + 176, x, y + 240, x + 160, y + 240 );
     addPrim( ot, poly );
-    poly = &D_8015C980[buf][1];
+    poly = &stillBackdropQuads[buf][1];
     setXY4( poly, x + 320, y + 176, x + 159, y + 176, x + 320, y + 240, x + 159, y + 240 );
     addPrim( ot, poly );
 }
@@ -244,7 +244,7 @@ void Map_StepKnockBack( progRec_t *rec )
 ================
 Map_StartSparkSource
 
-Start handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with workB
 cleared, at the place of the actor of the kind in script variable 0, 32 up in z
 ================
 */
@@ -260,9 +260,9 @@ void Map_StartSparkSource( s32 n )
             rec->id = n;
             rec->anim = NULL;
             actor = Map_FindActor( mainIface->script->vars[0].n );
-            rec->unk_8 = mainIface->actors[actor].body.x;
-            rec->unk_C = mainIface->actors[actor].body.z - 32;
-            rec->unk_10 = 0;
+            rec->workA = mainIface->actors[actor].body.x;
+            rec->y = mainIface->actors[actor].body.z - 32;
+            rec->workB = 0;
             return;
         }
     }
@@ -272,10 +272,10 @@ void Map_StartSparkSource( s32 n )
 ================
 Map_StepSparkSource
 
-Step handler of Map_StartSparkSource's record: every 12 frames (unk_10) takes the first free
-record for handler 4 as a spark at a random spot within 32 of the record's place, with its own
-animation record (resource 400, entry 36 or 37) there on the screen. A record with a negative id
-ends
+Step handler of Map_StartSparkSource's record: every 12 frames (workB) takes the first free record
+for handler 4 as a spark at a random spot within 32 of the record's place, with its own animation
+record (resource 400, entry 36 or 37) there on the screen. A record with a negative id ends. The
+place is workA / y
 ================
 */
 void Map_StepSparkSource( progRec_t *rec )
@@ -287,50 +287,50 @@ void Map_StepSparkSource( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 % 12 == 0 ) {
+    if ( rec->workB % 12 == 0 ) {
         spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 4;
-                spark->unk_8 = rec->unk_8 - ( 32 - mainIface->rand() % 64 );
-                spark->unk_C = rec->unk_C - ( 32 - mainIface->rand() % 64 );
-                spark->unk_10 = 0;
+                spark->workA = rec->workA - ( 32 - mainIface->rand() % 64 );
+                spark->y = rec->y - ( 32 - mainIface->rand() % 64 );
+                spark->workB = 0;
                 spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1000;
                 spark->anim->depth = 0;
                 spark->anim->resId = 400;
                 spark->anim->entry = ( mainIface->rand() & 1 ) + 36;
-                spark->anim->pos.vx = spark->unk_8 - mainIface->layers[0]->scrollX - 160;
-                spark->anim->pos.vy = spark->unk_C - mainIface->layers[0]->scrollY - 120;
+                spark->anim->pos.vx = spark->workA - mainIface->layers[0]->scrollX - 160;
+                spark->anim->pos.vy = spark->y - mainIface->layers[0]->scrollY - 120;
                 spark->anim->pos.vz = 0;
                 break;
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
 ================
 Map_StepSpark
 
-Step handler: unk_C down by one per frame; the animation's offsets are (unk_8, unk_C) less layer
-record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 40 frames
+Step handler: y down by one per frame; the animation's offsets are (workA, y) less layer
+record 0's scrollX / scrollY and the half screen (160, 120); the record goes off after 40 frames
 ================
 */
 void Map_StepSpark( progRec_t *rec )
 {
-    rec->unk_C--;
-    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
-    if ( ++rec->unk_10 >= 40 ) {
+    rec->y--;
+    rec->anim->pos.vx = rec->workA - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->y - mainIface->layers[0]->scrollY - 120;
+    if ( ++rec->workB >= 40 ) {
         rec->id = 0;
     }
 }
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[4] = {
-    { func_8015BF20, func_8015C084 },
+    { Map_StartStillBackdrop, Map_StepStillBackdrop },
     { Map_StartKnockBack, Map_StepKnockBack },
     { Map_StartSparkSource, Map_StepSparkSource },
     { NULL, Map_StepSpark },

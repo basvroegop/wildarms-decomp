@@ -1,4 +1,4 @@
-// 3D48.h -- what cdstg092's map unit defines (src/cdstg092/3D48.c; placeholder names, R7)
+// 3D48.h -- what cdstg092's map unit defines (src/cdstg092/3D48.c; invented names, R7)
 
 #ifndef CDSTG092_3D48_H
 #define CDSTG092_3D48_H
@@ -9,13 +9,13 @@ s32  Map_FindActor( s32 kind );
 s32  Map_IsAnimDone( progRec_t *rec );
 void Map_StartFallers( s32 n );
 void Map_StepFallers( progRec_t *rec );
-void func_80153018( s32 n );
-void func_80153104( progRec_t *rec );
+void Map_StartRisingTower( s32 n );
+void Map_StepRisingTower( progRec_t *rec );
 void Map_StartRisers( s32 n );
 void Map_StepRisers( progRec_t *rec );
 void Map_StartSplashingActor( s32 n );
 void Map_StepSplashingActor( progRec_t *rec );
-void func_801539A4( progRec_t *rec );
+void Map_StepSplash( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data

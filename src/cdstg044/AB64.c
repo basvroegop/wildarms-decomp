@@ -144,7 +144,7 @@ void Map_ProjectActors( void )
 Map_StartTiledScroll
 
 Start handler: unless a record already runs handler 1, takes the first free record for handler n
-(its scroll unk_C at 0) and sets up both buffers' screen sprite, its draw mode and two texture
+(its scroll y at 0) and sets up both buffers' screen sprite, its draw mode and two texture
 windows (a 128 x 128 tile, then the whole page again)
 
 The running test counts in a local of its own (j): retail keeps that counter in another
@@ -171,18 +171,18 @@ void Map_StartTiledScroll( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_C = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_8015B458[buf];
+                sprt = &tiledScrolls[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 486 );
                 setWH( sprt, 320, 242 );
-                setStgDrawMode( &D_8015B440[buf], 0, 1, getTPage( 0, 1, 704, 0 ) );
-                setStgTexWindow( &D_8015B480[buf][0], &tw[0] );
-                setStgTexWindow( &D_8015B480[buf][1], &tw[1] );
+                setStgDrawMode( &tiledScrollModes[buf], 0, 1, getTPage( 0, 1, 704, 0 ) );
+                setStgTexWindow( &tiledScrollWindows[buf][0], &tw[0] );
+                setStgTexWindow( &tiledScrollWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -194,7 +194,7 @@ void Map_StartTiledScroll( s32 n )
 Map_StepTiledScroll
 
 Step handler: unless a battle is on, adds the screen sprite (its texture's v the record's scroll
-unk_C / 16, mod 256, on even lines) inside its texture window and draw mode to entry 511 of the
+y / 16, mod 256, on even lines) inside its texture window and draw mode to entry 511 of the
 first ordering table; the scroll follows the player's step in z (8 per step) unless the menu is on
 ================
 */
@@ -212,16 +212,16 @@ void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    v = rec->unk_C / 16 % 256;
-    addPrim( &ot[511], &D_8015B480[buf][1] );
-    sprt = &D_8015B458[buf];
+    v = rec->y / 16 % 256;
+    addPrim( &ot[511], &tiledScrollWindows[buf][1] );
+    sprt = &tiledScrolls[buf];
     setXY0( sprt, x, y - ( v & 1 ) );
     setUV0( sprt, 0, v & 0xFE );
     addPrim( &ot[511], sprt );
-    addPrim( &ot[511], &D_8015B440[buf] );
-    addPrim( &ot[511], &D_8015B480[buf][0] );
+    addPrim( &ot[511], &tiledScrollModes[buf] );
+    addPrim( &ot[511], &tiledScrollWindows[buf][0] );
     if ( !( mainIface->runFlags & RUNF_MENU ) ) {
-        rec->unk_C += mainIface->gameState->player->stepZ * 8;
+        rec->y += mainIface->gameState->player->stepZ * 8;
     }
 }
 
@@ -244,8 +244,8 @@ Map_ActorCrumblingFloor
 
 Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
 party leader (Map_IsLeaderShown) inside its extent; state 1 waits 32 frames; state 2 shakes it
-about its place for 32 frames (D_8015A9D0), then makes it fall (state 8, scale 1, grey 128,
-animation resource 400 + unk_6 / 100) and requests the map's sound 3
+about its place for 32 frames (floorShakes), then makes it fall (state 8, scale 1, grey 128,
+its altAnim) and requests the map's sound 3
 ================
 */
 void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
@@ -296,7 +296,7 @@ void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
             mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x3;
             return;
         }
-        actor->body.x = actor->body.fracX + D_8015A9D0[32 - actor->timer];
+        actor->body.x = actor->body.fracX + floorShakes[32 - actor->timer];
         break;
     }
 }
@@ -305,14 +305,15 @@ void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
 ================
 Map_PlaceDrifter
 
-Puts a record at a random point of the screen (in 16ths) with a random speed of 64..126
+Puts a record at a random point of the screen (in 16ths) with a random speed of 64..126. The point
+goes in workC / workD, the speed in workA
 ================
 */
 void Map_PlaceDrifter( progRec_t *rec )
 {
-    rec->unk_14 = ( mainIface->rand() % 320 - 160 ) * 16;
-    rec->unk_16 = ( mainIface->rand() % 240 - 120 ) * 16;
-    rec->unk_8 = mainIface->rand() % 32 * 2 + 64;
+    rec->workC = ( mainIface->rand() % 320 - 160 ) * 16;
+    rec->workD = ( mainIface->rand() % 240 - 120 ) * 16;
+    rec->workA = mainIface->rand() % 32 * 2 + 64;
 }
 
 /*
@@ -362,7 +363,8 @@ Map_StepDriftField
 
 Step handler of Map_StartDriftField's records: unless the debug view, a battle, a screen or the
 menu is on (a record turned off is freed, but still drawn), places the animation at the record's
-point and moves it left by its speed against the player's step, wrapping round the screen
+point and moves it left by its speed against the player's step, wrapping round the screen. The
+point is workC / workD, in 16ths, the speed workA
 ================
 */
 void Map_StepDriftField( progRec_t *rec )
@@ -378,21 +380,21 @@ void Map_StepDriftField( progRec_t *rec )
     if ( rec->id < 0 ) {
         rec->id = 0;
     }
-    rec->anim->pos.vx = rec->unk_14 / 16;
-    rec->anim->pos.vy = rec->unk_16 / 16;
-    rec->unk_14 -= rec->unk_8 - dx;
-    rec->unk_16 += rec->unk_8 - dz;
-    if ( rec->unk_14 > 0xB00 ) {
-        rec->unk_14 = -0xB00;
+    rec->anim->pos.vx = rec->workC / 16;
+    rec->anim->pos.vy = rec->workD / 16;
+    rec->workC -= rec->workA - dx;
+    rec->workD += rec->workA - dz;
+    if ( rec->workC > 0xB00 ) {
+        rec->workC = -0xB00;
     }
-    if ( rec->unk_14 < -0xB00 ) {
-        rec->unk_14 = 0xB00;
+    if ( rec->workC < -0xB00 ) {
+        rec->workC = 0xB00;
     }
-    if ( rec->unk_16 > 0x880 ) {
-        rec->unk_16 = -0x880;
+    if ( rec->workD > 0x880 ) {
+        rec->workD = -0x880;
     }
-    if ( rec->unk_16 < -0x880 ) {
-        rec->unk_16 = 0x880;
+    if ( rec->workD < -0x880 ) {
+        rec->workD = 0x880;
     }
 }
 

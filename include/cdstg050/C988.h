@@ -1,4 +1,4 @@
-// C988.h -- what cdstg050's map unit defines (src/cdstg050/C988.c; placeholder names, R7)
+// C988.h -- what cdstg050's map unit defines (src/cdstg050/C988.c; invented names, R7)
 
 #ifndef CDSTG050_C988_H
 #define CDSTG050_C988_H
@@ -15,13 +15,14 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern SPRT                 D_8015C2F0[2];      // per buffer: Map_StartScreenFrame's wide sprite
-extern SPRT                 D_8015C318[2];      // per buffer: its narrow sprites
-extern SPRT                 D_8015C340[2];
+extern SPRT                 frameWides[2];      // per buffer: Map_StartScreenFrame's wide sprite
+extern SPRT                 frameLefts[2];      // per buffer: its narrow sprites
+extern SPRT                 frameRights[2];
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_8015CD70[2];      // per buffer: the sprites' draw mode
-extern DR_TWIN              D_8015CD88[2][2];   // per buffer: the strip's and the page's texture window
+extern DR_MODE              frameModes[2];      // per buffer: the sprites' draw mode
+extern DR_TWIN              frameWindows[2][2]; // per buffer: the strip's and the page's texture
+                                                // window
 
 #endif /* CDSTG050_C988_H */

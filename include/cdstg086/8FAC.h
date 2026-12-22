@@ -1,4 +1,4 @@
-// 8FAC.h -- what cdstg086's map unit defines (src/cdstg086/8FAC.c; placeholder names, R7)
+// 8FAC.h -- what cdstg086's map unit defines (src/cdstg086/8FAC.c; invented names, R7)
 
 #ifndef CDSTG086_8FAC_H
 #define CDSTG086_8FAC_H

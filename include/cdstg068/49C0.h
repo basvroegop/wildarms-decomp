@@ -1,4 +1,4 @@
-// 49C0.h -- what cdstg068's map unit defines (src/cdstg068/49C0.c; placeholder names, R7)
+// 49C0.h -- what cdstg068's map unit defines (src/cdstg068/49C0.c; invented names, R7)
 
 #ifndef CDSTG068_49C0_H
 #define CDSTG068_49C0_H

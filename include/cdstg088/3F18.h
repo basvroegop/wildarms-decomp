@@ -1,4 +1,4 @@
-// 3F18.h -- what cdstg088's map unit defines (src/cdstg088/3F18.c; placeholder names, R7)
+// 3F18.h -- what cdstg088's map unit defines (src/cdstg088/3F18.c; invented names, R7)
 
 #ifndef CDSTG088_3F18_H
 #define CDSTG088_3F18_H

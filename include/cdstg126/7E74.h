@@ -1,4 +1,4 @@
-// 7E74.h -- what cdstg126's map unit defines (src/cdstg126/7E74.c; placeholder names, R7)
+// 7E74.h -- what cdstg126's map unit defines (src/cdstg126/7E74.c; invented names, R7)
 
 #ifndef CDSTG126_7E74_H
 #define CDSTG126_7E74_H
@@ -17,7 +17,7 @@ void Map_StartActorWalkOff( s32 n );
 void Map_StepActorWalkOff( progRec_t *rec );
 void Map_StepPartyWalkOff( progRec_t *rec );
 void Map_StepKnockBack( progRec_t *rec );
-void func_801575EC( void );
+void Map_PutActorsBehindMap( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

@@ -1,4 +1,4 @@
-// 755C.h -- what cdstg087's map unit defines (src/cdstg087/755C.c; placeholder names, R7)
+// 755C.h -- what cdstg087's map unit defines (src/cdstg087/755C.c; invented names, R7)
 
 #ifndef CDSTG087_755C_H
 #define CDSTG087_755C_H
@@ -19,7 +19,7 @@ extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_80157748[2];  // per buffer: the draw mode of D_80157760
-extern SPRT                 D_80157760[2][4];   // per buffer: four sprites
+extern DR_MODE              tiledBackdropModes[2]; // per buffer: the draw mode of tiledBackdrops
+extern SPRT                 tiledBackdrops[2][4]; // per buffer: four sprites
 
 #endif /* CDSTG087_755C_H */

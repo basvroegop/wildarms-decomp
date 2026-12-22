@@ -51,6 +51,10 @@ mainIface = 0x80153B78; // size:0x4
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
 Map_StartDiagonalFallers = 0x80152C94; // type:func
 Map_StepDiagonalFallers = 0x80152F1C; // type:func
+Map_StartLeftCover = 0x80153074; // type:func
+Map_StepLeftCover = 0x80153170; // type:func
+Map_StartScrollFallers = 0x80153258; // type:func
+Map_StepScrollFallers = 0x80153328; // type:func
 Map_FindActor = 0x801533C0; // type:func
 Map_StartActorGlide = 0x8015341C; // type:func
 Map_StepActorGlide = 0x80153558; // type:func
@@ -59,3 +63,6 @@ Map_StepCaption = 0x80153718; // type:func
 mapHandlers = 0x80153B7C;
 mapRecs = 0x80153BD8;
 mapRecAnims = 0x80153FD8;
+leftCovers = 0x801545E0;
+captionModes = 0x80154600;
+captions = 0x80154618;

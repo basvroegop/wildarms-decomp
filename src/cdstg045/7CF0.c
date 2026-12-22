@@ -63,10 +63,12 @@ INCLUDE_RODATA("asm/cdstg045/nonmatchings/7CF0", D_80150B14);
 
 /*
 ================
-func_80156CF0
+Map_GetJumpState
+
+For a script: the player's jump (fldPlayer_t.jump), 0 while there is none
 ================
 */
-s32 func_80156CF0( void )
+s32 Map_GetJumpState( void )
 {
     return mainIface->gameState->player->jump;
 }
@@ -100,7 +102,7 @@ void Map_StartScreenTexture( s32 n )
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2F
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_80157688[buf];
+                poly = &screenTextures[buf];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2F );
                 poly->tpage = getTPage( 0, 2, 896, 0 );
@@ -133,7 +135,7 @@ void Map_StepScreenTexture( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    poly = &D_80157688[buf];
+    poly = &screenTextures[buf];
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
     addPrim( ot, poly );
 }
@@ -169,27 +171,27 @@ void Map_StartScreenFrame( s32 n )
             // RULE-EXCEPTION: R31, setSprt and setSemiTrans store the length alone (sb) and the
             // code twice; retail writes the whole tag word, length 4 and no link, then code 0x67
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_801576D8[buf];
+                sprt = &frameWides[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x67 );
                 sprt->clut = getClut( 0, 489 );
                 setWH( sprt, 256, 240 );
                 setUV0( sprt, 0, 8 );
-                sprt = &D_80157700[buf];
+                sprt = &frameLefts[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x67 );
                 sprt->clut = getClut( 0, 489 );
                 setWH( sprt, 32, 240 );
                 setUV0( sprt, 0, 8 );
-                sprt = &D_80157728[buf];
+                sprt = &frameRights[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x67 );
                 sprt->clut = getClut( 0, 489 );
                 setWH( sprt, 32, 240 );
                 setUV0( sprt, 0, 8 );
-                setStgDrawMode( &D_80158158[buf], 0, 1, getTPage( 0, 2, 896, 0 ) );
-                setStgTexWindow( &D_80158170[buf][0], &tw[0] );
-                setStgTexWindow( &D_80158170[buf][1], &tw[1] );
+                setStgDrawMode( &frameModes[buf], 0, 1, getTPage( 0, 2, 896, 0 ) );
+                setStgTexWindow( &frameWindows[buf][0], &tw[0] );
+                setStgTexWindow( &frameWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -218,18 +220,18 @@ void Map_StepScreenFrame( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    sprt = &D_801576D8[buf];
+    sprt = &frameWides[buf];
     setXY0( sprt, x + 32, y );
     addPrim( ot, sprt );
-    addPrim( ot, &D_80158170[buf][1] );
-    sprt = &D_80157700[buf];
+    addPrim( ot, &frameWindows[buf][1] );
+    sprt = &frameLefts[buf];
     setXY0( sprt, x, y );
     addPrim( ot, sprt );
-    sprt = &D_80157728[buf];
+    sprt = &frameRights[buf];
     setXY0( sprt, x + 288, y );
     addPrim( ot, sprt );
-    addPrim( ot, &D_80158170[buf][0] );
-    addPrim( ot, &D_80158158[buf] );
+    addPrim( ot, &frameWindows[buf][0] );
+    addPrim( ot, &frameModes[buf] );
 }
 
 // the program's effects, by number (cdstg.h)

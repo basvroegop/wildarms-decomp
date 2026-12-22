@@ -1,4 +1,4 @@
-// CA10.h -- what cdstg036's map unit defines (src/cdstg036/CA10.c; placeholder names, R7)
+// CA10.h -- what cdstg036's map unit defines (src/cdstg036/CA10.c; invented names, R7)
 
 #ifndef CDSTG036_CA10_H
 #define CDSTG036_CA10_H
@@ -26,16 +26,16 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[6]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern s8                   D_8015D7CC[32]; // the shake of Map_ActorCrumblingFloor's actor: x
+extern s8                   floorShakes[32]; // the shake of Map_ActorCrumblingFloor's actor: x
                                             // offsets
 extern char                 *rightName;     // the word Map_IsNameRight looks for ("Emiko")
 extern u16                  greyClut[256];     // the colours Map_StepGreyMap loads
-extern POLY_FT4             D_8015DA50[2][120]; // per buffer: the wave's strips
+extern POLY_FT4             waveStrips[2][120]; // per buffer: the wave's strips
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_TWIN              D_8015FFD0[2][2];   // per buffer: the strips' texture windows
-extern DR_MODE              D_80160000[2];  // per buffer: the draw mode of D_80160A20
+extern DR_TWIN              waveStripWindows[2][2]; // per buffer: the strips' texture windows
+extern DR_MODE              topShadeModes[2]; // per buffer: the draw mode of topShades
 extern progRec_t            mapRecs[32];    // the effects that run
-extern POLY_G4              D_80160A20[2];  // per buffer: a quad over the screen
+extern POLY_G4              topShades[2];   // per buffer: a quad over the screen
 
 #endif /* CDSTG036_CA10_H */

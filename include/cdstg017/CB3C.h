@@ -1,4 +1,4 @@
-// CB3C.h -- what cdstg017's map unit defines (src/cdstg017/CB3C.c; placeholder names, R7)
+// CB3C.h -- what cdstg017's map unit defines (src/cdstg017/CB3C.c; invented names, R7)
 
 #ifndef CDSTG017_CB3C_H
 #define CDSTG017_CB3C_H
@@ -16,7 +16,7 @@ extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_8015CB30[2];  // per buffer: the draw mode of D_8015CB48
-extern SPRT                 D_8015CB48[2];  // per buffer: a sprite over the screen
+extern DR_MODE              scrollScreenModes[2]; // per buffer: the draw mode of scrollScreens
+extern SPRT                 scrollScreens[2]; // per buffer: a sprite over the screen
 
 #endif /* CDSTG017_CB3C_H */

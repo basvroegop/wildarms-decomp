@@ -1,4 +1,4 @@
-// 8F34.h -- what cdstg026's map unit defines (src/cdstg026/8F34.c; placeholder names, R7)
+// 8F34.h -- what cdstg026's map unit defines (src/cdstg026/8F34.c; invented names, R7)
 
 #ifndef CDSTG026_8F34_H
 #define CDSTG026_8F34_H

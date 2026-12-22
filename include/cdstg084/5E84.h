@@ -1,4 +1,4 @@
-// 5E84.h -- what cdstg084's map unit defines (src/cdstg084/5E84.c; placeholder names, R7)
+// 5E84.h -- what cdstg084's map unit defines (src/cdstg084/5E84.c; invented names, R7)
 
 #ifndef CDSTG084_5E84_H
 #define CDSTG084_5E84_H
@@ -10,8 +10,8 @@ void Map_StartTwinGrids( s32 n );
 void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_StartColourBackdrop( s32 n );
 void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80155C9C( s32 n );
-void func_80155CF8( progRec_t *rec );
+void Map_StartActorCircles( s32 n );
+void Map_StepActorCircles( progRec_t *rec );
 s32  Map_TakeActorSlot( void );
 void Map_StartActorSparks( s32 n );
 void Map_StepActorSparks( progRec_t *rec );
@@ -23,20 +23,20 @@ extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern progRec_t            mapRecs[32];    // the effects that run
-extern s16                  D_80158678[32]; // the actor slots in use (Map_TakeActorSlot)
-extern s32                  D_80157264;     // the phase of the first colour wave
-extern s32                  D_80157268;     // the phase of the second colour wave
-extern s32                  D_8015726C;     // the phase of the third colour wave
-extern POLY_FT4             D_80157278[2][64];  // per buffer: the first grid's quads
-extern SVECTOR              D_801586B8[64];     // the first grid's points
-extern DR_TWIN              D_801588B8[2][2];   // per buffer: the first grid's texture windows
-extern POLY_FT4             D_801588E8[2][64];  // per buffer: the second grid's quads
-extern SVECTOR              D_80159CE8[64];     // the second grid's points
-extern DR_TWIN              D_80159EE8[2][2];   // per buffer: the second grid's texture windows
+extern s16                  takenActorSlots[32]; // the actor slots in use (Map_TakeActorSlot)
+extern s32                  colourPhase1;   // the phase of the first colour wave
+extern s32                  colourPhase2;   // the phase of the second colour wave
+extern s32                  colourPhase3;   // the phase of the third colour wave
+extern POLY_FT4             gridQuads1[2][64];  // per buffer: the first grid's quads
+extern SVECTOR              gridPoints1[64];    // the first grid's points
+extern DR_TWIN              gridWindows1[2][2]; // per buffer: the first grid's texture windows
+extern POLY_FT4             gridQuads2[2][64];  // per buffer: the second grid's quads
+extern SVECTOR              gridPoints2[64];    // the second grid's points
+extern DR_TWIN              gridWindows2[2][2]; // per buffer: the second grid's texture windows
 
 // this unit's .data (still asm)
-extern s32                  D_801567A0;     // the frame count of Map_StepTwinGrids' scroll
-extern DR_MODE              D_80156800[2];  // per buffer: the draw mode of D_80156818
-extern POLY_G4              D_80156818[2];  // per buffer: a quad over the screen
+extern s32                  gridTicks;      // the frame count of Map_StepTwinGrids' scroll
+extern DR_MODE              colourBackdropModes[2]; // per buffer: the draw mode of colourBackdrops
+extern POLY_G4              colourBackdrops[2]; // per buffer: a quad over the screen
 
 #endif /* CDSTG084_5E84_H */

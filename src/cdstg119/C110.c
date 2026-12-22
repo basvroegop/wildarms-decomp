@@ -7,10 +7,12 @@
 
 /*
 ================
-func_8015B110
+Map_GetJumpState
+
+For a script: the player's jump (fldPlayer_t.jump), 0 while there is none
 ================
 */
-s32 func_8015B110( void )
+s32 Map_GetJumpState( void )
 {
     return mainIface->gameState->player->jump;
 }
@@ -20,7 +22,7 @@ s32 func_8015B110( void )
 Map_GetLeaderArea
 
 The part of the map the party leader is in: 0 at x 0x610 and on, 1 below x 0x5F1, else 2 below
-z 0x6E1 and 3 from there (as cdstg005's func_8015D19C)
+z 0x6E1 and 3 from there (as cdstg005's Map_GetChickenColumn)
 ================
 */
 s32 Map_GetLeaderArea( void )
@@ -205,17 +207,17 @@ void Map_StartLightBeams( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
-            rec->unk_18 = 0;
-            rec->unk_1E = 0;
+            rec->workF = 0;
+            rec->workG = 0;
+            rec->workE = 0;
+            rec->workH = 0;
             // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 3; k++ ) {
                     quad = k * 2;
-                    poly = &D_8015C920[buf][quad];
+                    poly = &lightBeams[buf][quad];
                     poly->tag = 8 << 24;
                     setcode( poly, 0x3A );
                     setRGB0( poly, 1, 0, 0 );
@@ -223,7 +225,7 @@ void Map_StartLightBeams( s32 n )
                     setRGB2( poly, 1, 0, 0 );
                     setRGB3( poly, 1, 0, 0 );
                     quad++;
-                    poly = &D_8015C920[buf][quad];
+                    poly = &lightBeams[buf][quad];
                     poly->tag = 8 << 24;
                     setcode( poly, 0x3A );
                     setRGB0( poly, 0x78, 0x68, 1 );
@@ -231,7 +233,7 @@ void Map_StartLightBeams( s32 n )
                     setRGB2( poly, 1, 0, 0 );
                     setRGB3( poly, 1, 0, 0 );
                 }
-                setStgDrawMode( &D_8015C908[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                setStgDrawMode( &lightBeamModes[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
             }
             return;
         }
@@ -243,8 +245,9 @@ void Map_StartLightBeams( s32 n )
 Map_StepLightBeams
 
 Step handler of Map_StartLightBeams' record: unless a battle is on (a record turned off is freed),
-places the six quads at their corners of D_8015BD84 about the view's origin and adds them and
-their draw mode to entry 1 of the fourth ordering table
+places the six quads at their corners of lightBeamCorners about the view's origin and adds them
+and their draw mode to entry 1 of the fourth ordering table. The record's counters workE .. workH
+are cleared but not used
 ================
 */
 void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -265,13 +268,13 @@ void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     for ( k = 0; k < 6; k++ ) {
-        setXY4( &D_8015C920[buf][k],
-                D_8015BD84[k][0] + x, D_8015BD84[k][1] + y, D_8015BD84[k][2] + x,
-                D_8015BD84[k][3] + y, D_8015BD84[k][4] + x, D_8015BD84[k][5] + y,
-                D_8015BD84[k][6] + x, D_8015BD84[k][7] + y );
-        addPrim( ot, &D_8015C920[buf][k] );
+        setXY4( &lightBeams[buf][k],
+                lightBeamCorners[k][0] + x, lightBeamCorners[k][1] + y, lightBeamCorners[k][2] + x,
+                lightBeamCorners[k][3] + y, lightBeamCorners[k][4] + x, lightBeamCorners[k][5] + y,
+                lightBeamCorners[k][6] + x, lightBeamCorners[k][7] + y );
+        addPrim( ot, &lightBeams[buf][k] );
     }
-    addPrim( ot, &D_8015C908[buf] );
+    addPrim( ot, &lightBeamModes[buf] );
 }
 
 /*
@@ -424,7 +427,7 @@ void Map_PushTouchedActor( void )
 ================
 Map_ReleaseActors
 
-Every actor of kind 0x47: its unk_64 to 0
+Every actor of kind 0x47: is let go (held 0)
 ================
 */
 void Map_ReleaseActors( void )

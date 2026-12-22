@@ -7,14 +7,15 @@
 
 /*
 ================
-func_80157E58
+Map_StartTintSway
 
-Start handler: takes the first free record for handler n, without an animation, with the fade's
-bases 0x90 (unk_1A) and 0x70 (unk_1C), the swing unk_14 at 0 going up (unk_16 -1, unk_18 3), and
-starts the map's tint (mapTint) from the bases (the third component 0)
+The map's red and green sway between two tints. Start handler: takes the first free record for
+handler n, without an animation, with the fade's bases 0x90 (workF) and 0x70 (workG), the swing
+workC at 0 going up (workD -1, workE 3), and starts the map's tint (mapTint) from the bases
+(the third component 0)
 ================
 */
-void func_80157E58( s32 n )
+void Map_StartTintSway( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -23,15 +24,15 @@ void func_80157E58( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_1A = 0x90;
-            rec->unk_1C = 0x70;
-            rec->unk_14 = 0;
-            rec->unk_16 = -1;
-            rec->unk_18 = 3;
+            rec->workF = 0x90;
+            rec->workG = 0x70;
+            rec->workC = 0;
+            rec->workD = -1;
+            rec->workE = 3;
             mainIface->tint->on = 1;
             mainIface->tint->frames = 0x7FFF;
-            mainIface->tint->r = mainIface->tint->rTo = rec->unk_1A;
-            mainIface->tint->g = mainIface->tint->gTo = rec->unk_1C;
+            mainIface->tint->r = mainIface->tint->rTo = rec->workF;
+            mainIface->tint->g = mainIface->tint->gTo = rec->workG;
             mainIface->tint->b = mainIface->tint->bTo = 0;
             rec->anim = NULL;
             return;
@@ -41,15 +42,15 @@ void func_80157E58( s32 n )
 
 /*
 ================
-func_80157F20
+Map_StepTintSway
 
-Step handler of func_80157E58's record: unless the debug view, a battle, a screen or the menu is
-on, the swing unk_14 moves by unk_18 within 0..96; at either end it turns (unk_16 negated) with a
+Step handler of Map_StartTintSway's record: unless the debug view, a battle, a screen or the menu is
+on, the swing workC moves by workE within 0..96; at either end it turns (workD negated) with a
 new speed of 1..4. The first two components of the map's tint (mapTint) are the bases plus the
 swing; layer record 0 gets flags 0x3
 ================
 */
-void func_80157F20( progRec_t *rec )
+void Map_StepTintSway( progRec_t *rec )
 {
     s32 turn;
 
@@ -57,28 +58,28 @@ void func_80157F20( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_14 += rec->unk_18;
-    if ( rec->unk_14 > 96 ) {
+    rec->workC += rec->workE;
+    if ( rec->workC > 96 ) {
         turn = 1;
-        rec->unk_14 = 96;
+        rec->workC = 96;
     }
-    if ( rec->unk_14 < 0 ) {
+    if ( rec->workC < 0 ) {
         turn = 1;
-        rec->unk_14 = 0;
+        rec->workC = 0;
     }
     if ( turn ) {
-        rec->unk_16 = -rec->unk_16;
-        rec->unk_18 = ( ( mainIface->rand() & 3 ) + 1 ) * rec->unk_16;
+        rec->workD = -rec->workD;
+        rec->workE = ( ( mainIface->rand() & 3 ) + 1 ) * rec->workD;
     }
     mainIface->tint->frames = 0x7FFF;
-    mainIface->tint->r = mainIface->tint->rTo = rec->unk_1A + rec->unk_14;
-    mainIface->tint->g = mainIface->tint->gTo = rec->unk_1C + rec->unk_14;
+    mainIface->tint->r = mainIface->tint->rTo = rec->workF + rec->workC;
+    mainIface->tint->g = mainIface->tint->gTo = rec->workG + rec->workC;
     mainIface->layers[0]->flags |= 3;
 }
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_80157E58, func_80157F20 },
+    { Map_StartTintSway, Map_StepTintSway },
 };
 
 /*

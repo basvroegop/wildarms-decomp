@@ -7,10 +7,12 @@
 
 /*
 ================
-func_80158510
+Map_GetJumpState
+
+For a script: the player's jump (fldPlayer_t.jump), 0 while there is none
 ================
 */
-s32 func_80158510( void )
+s32 Map_GetJumpState( void )
 {
     return mainIface->gameState->player->jump;
 }
@@ -106,15 +108,16 @@ void Map_FlattenActors( void )
 
 /*
 ================
-func_8015872C
+Map_StartFloatLayers
 
-Start handler: unless a record already runs handler 1, takes the first free record for handler n
-(unk_8, unk_C cleared) and sets up both buffers' two sets of four 144 x 112 sprites (their places
-D_801598AC scaled by 16, every other one from v 112), their draw modes and a blue semi-transparent
-tile over the screen
+Two sets of large sprites float past, one behind the map and one before it, with a blue tile
+behind them. Start handler: unless a record already runs handler 1, takes the first free record
+for handler n (workA, y cleared) and sets up both buffers' two sets of four 144 x 112 sprites
+(their places floatSpots scaled by 16, every other one from v 112), their draw modes and a blue
+semi-transparent tile over the screen
 ================
 */
-void func_8015872C( s32 n )
+void Map_StartFloatLayers( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -134,15 +137,15 @@ void func_8015872C( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
+            rec->workA = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, setSprt / setTile and setSemiTrans store the length alone
             // (sb) and the code twice; retail writes the whole tag word and the code once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 4; k++ ) {
-                    D_801598AC[0][k][2] = D_801598AC[0][k][0] * 16;
-                    D_801598AC[0][k][3] = D_801598AC[0][k][1] * 16;
-                    sprt = &D_80159960[buf][k];
+                    floatSpots[0][k][2] = floatSpots[0][k][0] * 16;
+                    floatSpots[0][k][3] = floatSpots[0][k][1] * 16;
+                    sprt = &floatSpritesBack[buf][k];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x65 );
                     sprt->clut = getClut( 16, 487 );
@@ -150,18 +153,18 @@ void func_8015872C( s32 n )
                     setWH( sprt, 144, 112 );
                 }
                 for ( k = 0; k < 4; k++ ) {
-                    D_801598AC[1][k][2] = D_801598AC[1][k][0] * 16;
-                    D_801598AC[1][k][3] = D_801598AC[1][k][1] * 16;
-                    sprt = &D_80159A00[buf][k];
+                    floatSpots[1][k][2] = floatSpots[1][k][0] * 16;
+                    floatSpots[1][k][3] = floatSpots[1][k][1] * 16;
+                    sprt = &floatSpritesFront[buf][k];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x67 );
                     sprt->clut = getClut( 0, 487 );
                     setUV0( sprt, 0, ( k & 1 ) * 112 );
                     setWH( sprt, 144, 112 );
                 }
-                setStgDrawMode( &D_80159930[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
-                setStgDrawMode( &D_80159948[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
-                tile = &D_8015A4D8[buf];
+                setStgDrawMode( &floatModesBack[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
+                setStgDrawMode( &floatModesFront[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
+                tile = &floatTiles[buf];
                 tile->tag = 3 << 24;
                 setcode( tile, 0x61 );
                 setWH( tile, 320, 240 );
@@ -174,16 +177,16 @@ void func_8015872C( s32 n )
 
 /*
 ================
-func_801589A0
+Map_StepFloatLayers
 
-Step handler of func_8015872C's record: unless a battle is on, adds the first four sprites (at
-their places D_801598AC, in 16ths, less (144, 112) from the view's origin), their draw mode and
-the tile to entry 511 of the first ordering table, the other four and theirs to entry 1 of the
+Step handler of Map_StartFloatLayers's record: unless a battle is on, adds the first four sprites
+(at their places floatSpots, in 16ths, less (144, 112) from the view's origin), their draw mode
+and the tile to entry 511 of the first ordering table, the other four and theirs to entry 1 of the
 fourth; unless the menu is on, the places move against the player's step (times 16, plus 4 and 8)
 and wrap around at 0x1D00 by 0x1600
 ================
 */
-void func_801589A0( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepFloatLayers( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -199,68 +202,68 @@ void func_801589A0( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     ot = &arg->ot[0][511];
     for ( k = 0; k < 4; k++ ) {
-        sprt = &D_80159960[buf][k];
-        setXY0( sprt, D_801598AC[0][k][2] / 16 - 144 + x, D_801598AC[0][k][3] / 16 - 112 + y );
+        sprt = &floatSpritesBack[buf][k];
+        setXY0( sprt, floatSpots[0][k][2] / 16 - 144 + x, floatSpots[0][k][3] / 16 - 112 + y );
         addPrim( ot, sprt );
         if ( !( mainIface->runFlags & RUNF_MENU ) ) {
-            D_801598AC[0][k][2] = D_801598AC[0][k][2] - 4
+            floatSpots[0][k][2] = floatSpots[0][k][2] - 4
                                   - mainIface->gameState->player->stepX * 16;
-            D_801598AC[0][k][3] = D_801598AC[0][k][3] - 4
+            floatSpots[0][k][3] = floatSpots[0][k][3] - 4
                                   - mainIface->gameState->player->stepZ * 16;
-            if ( D_801598AC[0][k][2] > 0x1D00 ) {
-                D_801598AC[0][k][2] -= 0x1D00;
+            if ( floatSpots[0][k][2] > 0x1D00 ) {
+                floatSpots[0][k][2] -= 0x1D00;
             }
-            if ( D_801598AC[0][k][2] < 0 ) {
-                D_801598AC[0][k][2] += 0x1D00;
+            if ( floatSpots[0][k][2] < 0 ) {
+                floatSpots[0][k][2] += 0x1D00;
             }
-            if ( D_801598AC[0][k][3] > 0x1600 ) {
-                D_801598AC[0][k][3] -= 0x1600;
+            if ( floatSpots[0][k][3] > 0x1600 ) {
+                floatSpots[0][k][3] -= 0x1600;
             }
-            if ( D_801598AC[0][k][3] < 0 ) {
-                D_801598AC[0][k][3] += 0x1600;
+            if ( floatSpots[0][k][3] < 0 ) {
+                floatSpots[0][k][3] += 0x1600;
             }
         }
     }
-    addPrim( ot, &D_80159930[buf] );
-    tile = &D_8015A4D8[buf];
+    addPrim( ot, &floatModesBack[buf] );
+    tile = &floatTiles[buf];
     setXY0( tile, x, y );
     addPrim( ot, tile );
     ot = &arg->ot[3][1];
     for ( k = 0; k < 4; k++ ) {
-        sprt = &D_80159A00[buf][k];
-        setXY0( sprt, D_801598AC[1][k][2] / 16 - 144 + x, D_801598AC[1][k][3] / 16 - 112 + y );
+        sprt = &floatSpritesFront[buf][k];
+        setXY0( sprt, floatSpots[1][k][2] / 16 - 144 + x, floatSpots[1][k][3] / 16 - 112 + y );
         addPrim( ot, sprt );
         if ( !( mainIface->runFlags & RUNF_MENU ) ) {
-            D_801598AC[1][k][2] = D_801598AC[1][k][2] - 8
+            floatSpots[1][k][2] = floatSpots[1][k][2] - 8
                                   - mainIface->gameState->player->stepX * 16;
-            D_801598AC[1][k][3] = D_801598AC[1][k][3] - 8
+            floatSpots[1][k][3] = floatSpots[1][k][3] - 8
                                   - mainIface->gameState->player->stepZ * 16;
-            if ( D_801598AC[1][k][2] > 0x1D00 ) {
-                D_801598AC[1][k][2] -= 0x1D00;
+            if ( floatSpots[1][k][2] > 0x1D00 ) {
+                floatSpots[1][k][2] -= 0x1D00;
             }
-            if ( D_801598AC[1][k][2] < 0 ) {
-                D_801598AC[1][k][2] += 0x1D00;
+            if ( floatSpots[1][k][2] < 0 ) {
+                floatSpots[1][k][2] += 0x1D00;
             }
-            if ( D_801598AC[1][k][3] > 0x1600 ) {
-                D_801598AC[1][k][3] -= 0x1600;
+            if ( floatSpots[1][k][3] > 0x1600 ) {
+                floatSpots[1][k][3] -= 0x1600;
             }
-            if ( D_801598AC[1][k][3] < 0 ) {
-                D_801598AC[1][k][3] += 0x1600;
+            if ( floatSpots[1][k][3] < 0 ) {
+                floatSpots[1][k][3] += 0x1600;
             }
         }
     }
-    addPrim( ot, &D_80159948[buf] );
+    addPrim( ot, &floatModesFront[buf] );
 }
 
 /*
 ================
-func_80158DFC
+Map_ReadGroundKinds
 
-Fills D_8015A4B0 with the ground kinds (3 bits each) of the half tiles of the 3 x 3 tiles of
+Fills groundKinds with the ground kinds (3 bits each) of the half tiles of the 3 x 3 tiles of
 layer record 0 about the place (x, z), from the tile attributes of row 0. body is not read
 ================
 */
-void func_80158DFC( fldBody_t *body, s32 x, s32 z )
+void Map_ReadGroundKinds( fldBody_t *body, s32 x, s32 z )
 {
     fldLayer_t      *layer;
     u32             *attr;
@@ -271,7 +274,7 @@ void func_80158DFC( fldBody_t *body, s32 x, s32 z )
     s32             j;
 
     layer = mainIface->layers[0];
-    row = 0;    // main's own lookup (2D704) takes the body's unk_26 here
+    row = 0;    // main's own lookup (2D704) takes the body's layer here
     z = ( ( z + layer->srcY ) >> 4 ) - 1;
     x = ( ( x + layer->srcX ) >> 4 ) - 1;
     // BUG: the row wraps by the layer's width and the column by its height (the loops below
@@ -288,10 +291,10 @@ void func_80158DFC( fldBody_t *body, s32 x, s32 z )
         for ( j = 0; j < 3; j++ ) {
             attr = &layer->attrs[( layer->cells[tz * layer->cols + col] & 0xFFF ) +
                                   layer->tileCount * ( row % 2 )];
-            D_8015A4B0[i * 2][j * 2] = *attr >> 20 & 7;
-            D_8015A4B0[i * 2][j * 2 + 1] = *attr >> 23 & 7;
-            D_8015A4B0[i * 2 + 1][j * 2] = *attr >> 26 & 7;
-            D_8015A4B0[i * 2 + 1][j * 2 + 1] = *attr >> 29;
+            groundKinds[i * 2][j * 2] = *attr >> 20 & 7;
+            groundKinds[i * 2][j * 2 + 1] = *attr >> 23 & 7;
+            groundKinds[i * 2 + 1][j * 2] = *attr >> 26 & 7;
+            groundKinds[i * 2 + 1][j * 2 + 1] = *attr >> 29;
             col++;
             col %= layer->cols;
         }
@@ -300,16 +303,16 @@ void func_80158DFC( fldBody_t *body, s32 x, s32 z )
     }
 }
 
-INCLUDE_ASM("asm/cdstg062/nonmatchings/9510", func_80159008);
+INCLUDE_ASM("asm/cdstg062/nonmatchings/9510", Map_ClipActorStep);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_80159008
+Map_ClipActorStep
 
 Clips the step (*dx, *dz) of the body against the half tiles of kind 5 and from 7 on about it
-(func_80158DFC): where the body's extent (unk_1C, unk_1E, plus 8, halved) overlaps one, the step
-is pushed out along the axis of the smaller overlap. 1 when the step is then (0, 0), else 0
+(Map_ReadGroundKinds): where the body's extent (width, depth, plus 8, halved) overlaps one, the
+step is pushed out along the axis of the smaller overlap. 1 when the step is then (0, 0), else 0
 
 Parked: registers only (14 words): retail keeps ddx in its own register and copies it for the
 absolute value, this source the other way round (and the inner loop's pointer and ddz swap
@@ -318,7 +321,7 @@ right after its difference or both after both: no change; ddz / ddx / the row po
 1% in global-alloc's priorities)
 ================
 */
-s32 func_80159008( fldBody_t *body, s32 *dx, s32 *dz )
+s32 Map_ClipActorStep( fldBody_t *body, s32 *dx, s32 *dz )
 {
     fldLayer_t      *layer;
     s32             blocked;
@@ -350,10 +353,11 @@ s32 func_80159008( fldBody_t *body, s32 *dx, s32 *dz )
     h = layer->rows * 16;
     x = x < 0 ? w + x % w : x;
     z = z < 0 ? h + z % h : z;
-    func_80158DFC( body, x, z );
+    Map_ReadGroundKinds( body, x, z );
     tz = ( z >> 4 ) - 1;
     tx = ( x >> 4 ) - 1;
-    // BUG: as in func_80158DFC, the row wraps by the layer's width and the column by its height
+    // BUG: as in Map_ReadGroundKinds, the row wraps by the layer's width and the column by its
+    // height
     if ( tz < 0 ) {
         tz = layer->cols + tz % layer->cols;
     }
@@ -364,7 +368,7 @@ s32 func_80159008( fldBody_t *body, s32 *dx, s32 *dz )
     for ( i = 0; i < 6; i++ ) {
         cx = tx * 16;
         for ( j = 0; j < 6; j++ ) {
-            if ( D_8015A4B0[i][j] >= 5 && D_8015A4B0[i][j] != 6 ) {
+            if ( groundKinds[i][j] >= 5 && groundKinds[i][j] != 6 ) {
                 ddx = x - ( cx + 4 );
                 adx = ddx < 0 ? -ddx : ddx;
                 ddz = z - ( cz + 12 );
@@ -404,13 +408,14 @@ s32 func_80159008( fldBody_t *body, s32 *dx, s32 *dz )
 
 /*
 ================
-func_80159470
+Map_ActorMirrorLeader
 
-Actor behaviour: the first time keeps the party leader's place; then the actor moves with the
-leader's step since the last frame, as far as func_80159008 lets it
+Actor behaviour: the leader's mirror image. The first time it keeps the party leader's place; then
+the actor makes the leader's step of the last frame the other way round, in x and in z, as far as
+Map_ClipActorStep lets it
 ================
 */
-void func_80159470( s32 n, fldActor_t *actor )
+void Map_ActorMirrorLeader( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     fldBody_t       *body;
@@ -422,15 +427,15 @@ void func_80159470( s32 n, fldActor_t *actor )
     switch ( actor->stage ) {
     case 0:
         actor->stage++;
-        D_8015A4A4 = leader->body.x;
-        D_8015A4A8 = leader->body.z;
+        lastLeaderX = leader->body.x;
+        lastLeaderZ = leader->body.z;
         break;
     case 1:
-        dx = D_8015A4A4 - leader->body.x;
-        dz = D_8015A4A8 - leader->body.z;
-        D_8015A4A4 = leader->body.x;
-        D_8015A4A8 = leader->body.z;
-        func_80159008( body, &dx, &dz );
+        dx = lastLeaderX - leader->body.x;
+        dz = lastLeaderZ - leader->body.z;
+        lastLeaderX = leader->body.x;
+        lastLeaderZ = leader->body.z;
+        Map_ClipActorStep( body, &dx, &dz );
         body->x += dx;
         body->z += dz;
         break;
@@ -439,8 +444,8 @@ void func_80159470( s32 n, fldActor_t *actor )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
-    { func_8015872C, func_801589A0 },
-    { NULL, func_80159470 },
+    { Map_StartFloatLayers, Map_StepFloatLayers },
+    { NULL, Map_ActorMirrorLeader },
 };
 
 /*

@@ -1,4 +1,4 @@
-// 73DC.h -- what cdstg015's map unit defines (src/cdstg015/73DC.c; placeholder names, R7)
+// 73DC.h -- what cdstg015's map unit defines (src/cdstg015/73DC.c; invented names, R7)
 
 #ifndef CDSTG015_73DC_H
 #define CDSTG015_73DC_H

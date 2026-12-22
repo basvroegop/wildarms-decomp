@@ -1,4 +1,4 @@
-// C1F8.h -- what cdstg034's map unit defines (src/cdstg034/C1F8.c; placeholder names, R7)
+// C1F8.h -- what cdstg034's map unit defines (src/cdstg034/C1F8.c; invented names, R7)
 
 #ifndef CDSTG034_C1F8_H
 #define CDSTG034_C1F8_H

@@ -7,36 +7,36 @@
 
 /*
 ================
-func_8015606C
+Map_ResetFountainPoint
 
-Starts particle i of D_80157690 again at (0xA00, 0xB20) with a random step of 32..71 along a
+Starts particle i of fountainPoints again at (0xA00, 0xB20) with a random step of 32..71 along a
 random angle (/ 4096)
 ================
 */
-void func_8015606C( s32 i )
+void Map_ResetFountainPoint( s32 i )
 {
     s32 angle;
     s32 speed;
 
-    D_80157690[i].unk_0 = 0xA00;
-    D_80157690[i].unk_2 = 0xB20;
+    fountainPoints[i].x = 0xA00;
+    fountainPoints[i].y = 0xB20;
     angle = mainIface->rand() & 0xFFF;
     speed = mainIface->rand() % 40 + 32;
-    D_80157690[i].unk_4 = speed * mainIface->rsin( angle ) / 4096;
-    D_80157690[i].unk_6 = speed * mainIface->rcos( angle ) / 4096;
-    D_80157690[i].unk_A = 0;
+    fountainPoints[i].stepX = speed * mainIface->rsin( angle ) / 4096;
+    fountainPoints[i].stepY = speed * mainIface->rcos( angle ) / 4096;
+    fountainPoints[i].ticks = 0;
 }
 
 /*
 ================
-func_801561B0
+Map_StartFountain
 
-Start handler: takes the first free record for handler n, without an animation, and for both
-buffers starts the 64 particles (func_8015606C), each 4 frames after the one before (unk_8), with
-their sprites (16 x 16) and the sprites' draw mode
+A fountain of 64 particles. Start handler: takes the first free record for handler n, without an
+animation, and for both buffers starts the 64 particles (Map_ResetFountainPoint), each 4 frames
+after the one before (delay), with their sprites (16 x 16) and the sprites' draw mode
 ================
 */
-void func_801561B0( s32 n )
+void Map_StartFountain( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -53,15 +53,15 @@ void func_801561B0( s32 n )
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 64; j++ ) {
-                    func_8015606C( j );
-                    D_80157690[j].unk_8 = j * 4;
-                    sprt = &D_801579B0[buf][j];
+                    Map_ResetFountainPoint( j );
+                    fountainPoints[j].delay = j * 4;
+                    sprt = &fountainSprites[buf][j];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x65 );
                     sprt->clut = getClut( 0, 497 );
                     setWH( sprt, 16, 16 );
                 }
-                setStgDrawMode( &D_80157998[buf], 0, 1, getTPage( 0, 1, 704, 256 ) );
+                setStgDrawMode( &fountainModes[buf], 0, 1, getTPage( 0, 1, 704, 256 ) );
             }
             return;
         }
@@ -70,16 +70,16 @@ void func_801561B0( s32 n )
 
 /*
 ================
-func_801562EC
+Map_StepFountain
 
-Step handler of func_801561B0's record: unless a battle is on (a record turned off is freed), each
-of the 64 particles waits out its delay, then is drawn into entry 1 of the second ordering table
-at its place (in 16ths, centred 8 left and up of the view's origin) with frame unk_A / 8 of its
-texture strip, moves on by its step and starts again (func_8015606C) once it is outside
--256..0x1400 x -256..0xF00; then the particles' draw mode
+Step handler of Map_StartFountain's record: unless a battle is on (a record turned off is freed),
+each of the 64 particles waits out its delay, then is drawn into entry 1 of the second ordering
+table at its place (in 16ths, centred 8 left and up of the view's origin) with frame ticks / 8 of
+its texture strip, moves on by its step and starts again (Map_ResetFountainPoint) once it is
+outside -256..0x1400 x -256..0xF00; then the particles' draw mode
 ================
 */
-void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepFountain( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -98,23 +98,23 @@ void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     for ( i = 0; i < 64; i++ ) {
-        sprt = &D_801579B0[buf][i];
-        if ( D_80157690[i].unk_8 != 0 ) {
-            D_80157690[i].unk_8--;
+        sprt = &fountainSprites[buf][i];
+        if ( fountainPoints[i].delay != 0 ) {
+            fountainPoints[i].delay--;
             continue;
         }
-        setXY0( sprt, D_80157690[i].unk_0 / 16 - 8 + x, D_80157690[i].unk_2 / 16 - 8 + y );
-        setUV0( sprt, D_80157690[i].unk_A / 8 * 16, 0 );
+        setXY0( sprt, fountainPoints[i].x / 16 - 8 + x, fountainPoints[i].y / 16 - 8 + y );
+        setUV0( sprt, fountainPoints[i].ticks / 8 * 16, 0 );
         addPrim( ot, sprt );
-        D_80157690[i].unk_0 += D_80157690[i].unk_4;
-        D_80157690[i].unk_2 += D_80157690[i].unk_6;
-        D_80157690[i].unk_A = ( D_80157690[i].unk_A + 1 ) % 32;
-        if ( D_80157690[i].unk_0 < -256 || D_80157690[i].unk_0 > 0x1400
-             || D_80157690[i].unk_2 < -256 || D_80157690[i].unk_2 > 0xF00 ) {
-            func_8015606C( i );
+        fountainPoints[i].x += fountainPoints[i].stepX;
+        fountainPoints[i].y += fountainPoints[i].stepY;
+        fountainPoints[i].ticks = ( fountainPoints[i].ticks + 1 ) % 32;
+        if ( fountainPoints[i].x < -256 || fountainPoints[i].x > 0x1400
+             || fountainPoints[i].y < -256 || fountainPoints[i].y > 0xF00 ) {
+            Map_ResetFountainPoint( i );
         }
     }
-    addPrim( ot, &D_80157998[buf] );
+    addPrim( ot, &fountainModes[buf] );
 }
 
 /*
@@ -122,7 +122,7 @@ void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf )
 Map_StartRisers
 
 Start handler: starts up to 16 free records with handler n, each with a random rise speed of
-16..47 in unk_16 and a random depth below the screen (unk_C, in 16ths), and its own animation
+16..47 in workD and a random depth below the screen (y, in 16ths), and its own animation
 record (resource 400, entry 28 or 29, grey 192) at a random x of -32..31 and that depth (as
 cdstg092's Map_StartRisers)
 ================
@@ -141,15 +141,15 @@ void Map_StartRisers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_16 = mainIface->rand() % 32 + 16;
-            rec->unk_C = ( -120 - ( mainIface->rand() & 0x7F ) ) * 16;
+            rec->workD = mainIface->rand() % 32 + 16;
+            rec->y = ( -120 - ( mainIface->rand() & 0x7F ) ) * 16;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x100A;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
             rec->anim->entry = mainIface->rand() % 2 + 28;
             rec->anim->pos.vx = mainIface->rand() % 64 - 32;
-            rec->anim->pos.vy = rec->unk_C / 16;
+            rec->anim->pos.vy = rec->y / 16;
             rec->anim->pos.vz = 0;
             count++;
             rec->anim->r = rec->anim->g = rec->anim->b = 0xC0;
@@ -162,7 +162,7 @@ void Map_StartRisers( s32 n )
 Map_StepRisers
 
 Step handler of Map_StartRisers' records: unless the debug view, a battle, a screen or the menu is
-on, the animation rises by unk_16 a frame (in 16ths); once it is past the top it starts again at
+on, the animation rises by workD a frame (in 16ths); once it is past the top it starts again at
 the bottom (y -136) with a random entry and x, or the record ends if it is turned off (as
 cdstg092's Map_StepRisers)
 ================
@@ -172,8 +172,8 @@ void Map_StepRisers( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_C += rec->unk_16;
-    rec->anim->pos.vy = rec->unk_C / 16;
+    rec->y += rec->workD;
+    rec->anim->pos.vy = rec->y / 16;
     if ( rec->anim->pos.vy > 120 ) {
         if ( rec->id < 0 ) {
             rec->id = 0;
@@ -184,14 +184,14 @@ void Map_StepRisers( progRec_t *rec )
         rec->anim->hold = 0;
         rec->anim->flags = 0x100A;
         rec->anim->pos.vx = mainIface->rand() % 64 - 32;
-        rec->unk_C = -0x880;
+        rec->y = -0x880;
         rec->anim->pos.vy = -136;
     }
 }
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
-    { func_801561B0, func_801562EC },
+    { Map_StartFountain, Map_StepFountain },
     { Map_StartRisers, Map_StepRisers },
 };
 

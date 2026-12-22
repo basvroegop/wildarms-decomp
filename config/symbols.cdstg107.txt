@@ -51,8 +51,14 @@ restLuckSteps = 0x80156C58; // size:0x30
 mainIface = 0x80156C44; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_ResetFountainPoint = 0x8015606C; // type:func
+Map_StartFountain = 0x801561B0; // type:func
+Map_StepFountain = 0x801562EC; // type:func
 Map_StartRisers = 0x801565C4; // type:func
 Map_StepRisers = 0x801567B8; // type:func
 mapHandlers = 0x80156C48;
 mapRecs = 0x80156C88;
 mapRecAnims = 0x80157088;
+fountainPoints = 0x80157690;
+fountainModes = 0x80157998;
+fountainSprites = 0x801579B0;

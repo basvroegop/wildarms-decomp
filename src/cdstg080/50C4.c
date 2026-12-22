@@ -61,7 +61,7 @@ Map_StartBand
 
 Start handler: takes the first free record for handler n and sets up both buffers' sprite (a 320 x
 96 band), its draw mode and two texture windows: the band's 64 x 128 tile, and the whole page
-again after it; the wave phase D_80158034 starts at 0 (as cdstg098's Map_StartBand)
+again after it; the wave phase bandPhase starts at 0 (as cdstg098's Map_StartBand)
 ================
 */
 void Map_StartBand( s32 n )
@@ -77,19 +77,19 @@ void Map_StartBand( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            D_80158034 = 0;
+            bandPhase = 0;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_80155058[buf];
+                sprt = &bands[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 16, 480 );
                 setUV0( sprt, 0, 128 );
                 setWH( sprt, 320, 96 );
-                setStgDrawMode( &D_80158040[buf], 0, 1, getTPage( 0, 1, 320, 0 ) );
-                setStgTexWindow( &D_80155080[buf][0], &tw[0] );
-                setStgTexWindow( &D_80155080[buf][1], &tw[1] );
+                setStgDrawMode( &bandModes[buf], 0, 1, getTPage( 0, 1, 320, 0 ) );
+                setStgTexWindow( &bandWindows[buf][0], &tw[0] );
+                setStgTexWindow( &bandWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -102,7 +102,7 @@ Map_StepBand
 
 Step handler of Map_StartBand's record: a record turned off (id < 0) is freed; else adds the band
 to entry 1 of the third ordering table, inside its texture window and draw mode, 172 lines below
-the view's origin and bobbing by the cosine of the wave phase D_80158034 (/ 1024 while script
+the view's origin and bobbing by the cosine of the wave phase bandPhase (/ 1024 while script
 variable 0 is 0, else / 512), and moves the phase on by 32 (mod 4096; as cdstg098's Map_StepBand)
 ================
 */
@@ -122,29 +122,30 @@ void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     if ( mainIface->script->vars[0].n == 0 ) {
-        dy = mainIface->rcos( D_80158034 ) / 1024 + 172;
+        dy = mainIface->rcos( bandPhase ) / 1024 + 172;
     } else {
-        dy = mainIface->rcos( D_80158034 ) / 512 + 172;
+        dy = mainIface->rcos( bandPhase ) / 512 + 172;
     }
-    addPrim( ot, &D_80155080[buf][1] );
-    sprt = &D_80155058[buf];
+    addPrim( ot, &bandWindows[buf][1] );
+    sprt = &bands[buf];
     setXY0( sprt, x, dy + y );
     addPrim( ot, sprt );
-    addPrim( ot, &D_80158040[buf] );
-    addPrim( ot, &D_80155080[buf][0] );
-    D_80158034 = ( D_80158034 + 32 ) & 0xFFF;
+    addPrim( ot, &bandModes[buf] );
+    addPrim( ot, &bandWindows[buf][0] );
+    bandPhase = ( bandPhase + 32 ) & 0xFFF;
 }
 
 /*
 ================
-func_801544DC
+Map_StartLineWave
 
-Start handler: takes the first free record for handler n, without an animation, with unk_8 0 and
-unk_C 0x800, and sets up both buffers' 240 one-line sprites (224 wide, each on its own texture
-line, semi-transparent mode 3, unshaded) and their draw mode
+The screen as 240 lines, the even and the odd ones waving apart. Start handler: takes the first
+free record for handler n, without an animation, with workA 0 and y 0x800, and sets up both
+buffers' 240 one-line sprites (224 wide, each on its own texture line, semi-transparent mode 3,
+unshaded) and their draw mode
 ================
 */
-void func_801544DC( s32 n )
+void Map_StartLineWave( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -157,21 +158,21 @@ void func_801544DC( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0x800;
+            rec->workA = 0;
+            rec->y = 0x800;
             // RULE-EXCEPTION: R31, setSprt, setSemiTrans and setShadeTex store the length alone
             // (sb) and the code more than once; retail writes the whole tag word, length 4 and
             // no link, then code 0x67
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( line = 0; line < 240; line++ ) {
-                    sprt = &D_801550B0[buf][line];
+                    sprt = &lineWaveSprites[buf][line];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x67 );
                     sprt->clut = getClut( 0, 483 );
                     setUV0( sprt, 0, line );
                     setWH( sprt, 224, 1 );
                 }
-                setStgDrawMode( &D_80155040[buf], 0, 1, getTPage( 0, 3, 512, 0 ) );
+                setStgDrawMode( &lineWaveModes[buf], 0, 1, getTPage( 0, 3, 512, 0 ) );
             }
             return;
         }
@@ -180,15 +181,15 @@ void func_801544DC( s32 n )
 
 /*
 ================
-func_801545C8
+Map_StepLineWave
 
-Step handler of func_801544DC's record: unless a battle, a screen or the menu is on, the buffer's
-240 line sprites and their draw mode into entry 1 of the fourth ordering table, each line shifted
-by 48 - its cosine / 32: the even lines by the phase unk_8, the odd ones by unk_C, both moving on
-by 0x80 a line; the phases move on by 4 a frame. A record with a negative id ends
+Step handler of Map_StartLineWave's record: unless a battle, a screen or the menu is on, the
+buffer's 240 line sprites and their draw mode into entry 1 of the fourth ordering table, each line
+shifted by 48 - its cosine / 32: the even lines by the phase workA, the odd ones by y, both
+moving on by 0x80 a line; the phases move on by 4 a frame. A record with a negative id ends
 ================
 */
-void func_801545C8( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepLineWave( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -209,10 +210,10 @@ void func_801545C8( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    even = rec->unk_8;
-    odd = rec->unk_C;
+    even = rec->workA;
+    odd = rec->y;
     for ( line = 0; line < 240; line++ ) {
-        sprt = &D_801550B0[buf][line];
+        sprt = &lineWaveSprites[buf][line];
         if ( !( line & 1 ) ) {
             dx = 48 - mainIface->rcos( even ) / 32;
         } else {
@@ -223,21 +224,22 @@ void func_801545C8( progRec_t *rec, mapOts_t *arg, s32 buf )
         setXY0( sprt, dx + x, line + y );
         addPrim( ot, sprt );
     }
-    addPrim( ot, &D_80155040[buf] );
-    rec->unk_8 = ( rec->unk_8 + 4 ) & 0xFFF;
-    rec->unk_C = ( rec->unk_C + 4 ) & 0xFFF;
+    addPrim( ot, &lineWaveModes[buf] );
+    rec->workA = ( rec->workA + 4 ) & 0xFFF;
+    rec->y = ( rec->y + 4 ) & 0xFFF;
 }
 
 /*
 ================
-func_801547EC
+Map_StartRowAnims
 
-Start handler: takes the first five free records for handler n, each with a random delay of 0..31
-frames (unk_10) and its own animation record (resource 400, entry 5, mode 2, full colour), 16
-apart in a row at the top left of the map on the screen
+Five animations in a row that play again and again, with a sound. Start handler: takes the first
+five free records for handler n, each with a random delay of 0..31 frames (workB) and its own
+animation record (resource 400, entry 5, mode 2, full colour), 16 apart in a row at the top left
+of the map on the screen
 ================
 */
-void func_801547EC( s32 n )
+void Map_StartRowAnims( s32 n )
 {
     progRec_t   *rec;
     fldLayer_t      *layer;
@@ -253,7 +255,7 @@ void func_801547EC( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_10 = mainIface->rand() % 32;
+            rec->workB = mainIface->rand() % 32;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x100A;
             rec->anim->depth = 2;
@@ -292,15 +294,15 @@ s32 Map_IsAnimDone( progRec_t *rec )
 
 /*
 ================
-func_801549B8
+Map_StepRowAnims
 
-Step handler of func_801547EC's records: unless the debug view, a battle, a screen or the menu is
-on, the delay unk_10 counts down; at 0 the animation starts entry 3, unk_10 goes to -1 and
+Step handler of Map_StartRowAnims's records: unless the debug view, a battle, a screen or the menu
+is on, the delay workB counts down; at 0 the animation starts entry 3, workB goes to -1 and
 requests the map's sound 0. After that, each time the animation has played, it starts again and
 plays the sound again. A record with a negative id ends
 ================
 */
-void func_801549B8( progRec_t *rec )
+void Map_StepRowAnims( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -309,18 +311,18 @@ void func_801549B8( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 != 0 ) {
-        if ( rec->unk_10 > 0 ) {
-            rec->unk_10--;
+    if ( rec->workB != 0 ) {
+        if ( rec->workB > 0 ) {
+            rec->workB--;
         }
     } else {
         rec->anim->entry = 3;
         rec->anim->frame = -1;
         rec->anim->hold = 0;
-        rec->unk_10 = -1;
+        rec->workB = -1;
         mainIface->requests = MAPREQ_SOUND | SND_MAP;
     }
-    if ( rec->unk_10 == -1 && Map_IsAnimDone( rec ) ) {
+    if ( rec->workB == -1 && Map_IsAnimDone( rec ) ) {
         rec->anim->frame = -1;
         rec->anim->hold = 0;
         mainIface->requests = MAPREQ_SOUND | SND_MAP;
@@ -350,13 +352,14 @@ s32 Map_FindActor( s32 kind )
 
 /*
 ================
-func_80154B08
+Map_StartActorBob
 
-Start handler: takes the first ten free records for handler n, without an animation, one per actor
-kind 4..13 (unk_10), each at the place of the first actor of its kind (unk_8, unk_C)
+Ten actors bob up and down on the wave of Map_StartBand. Start handler: takes the first ten free
+records for handler n, without an animation, one per actor kind 4..13 (workB), each at the place
+of the first actor of its kind (workA, y)
 ================
 */
-void func_80154B08( s32 n )
+void Map_StartActorBob( s32 n )
 {
     progRec_t   *rec;
     s32             actor;
@@ -372,10 +375,10 @@ void func_80154B08( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = count + 4;
+            rec->workB = count + 4;
             actor = Map_FindActor( count + 4 );
-            rec->unk_8 = mainIface->actors[actor].body.x;
-            rec->unk_C = mainIface->actors[actor].body.z;
+            rec->workA = mainIface->actors[actor].body.x;
+            rec->y = mainIface->actors[actor].body.z;
             count++;
         }
     }
@@ -383,32 +386,32 @@ void func_80154B08( s32 n )
 
 /*
 ================
-func_80154BE0
+Map_StepActorBob
 
-Step handler of func_80154B08's records: the actor of the record's kind bobs in z about its place
-by the cosine of the wave phase D_80158034, / 1024 while script variable 0 is 0, else / 512
+Step handler of Map_StartActorBob's records: the actor of the record's kind bobs in z about its
+place by the cosine of the wave phase bandPhase, / 1024 while script variable 0 is 0, else / 512
 ================
 */
-void func_80154BE0( progRec_t *rec )
+void Map_StepActorBob( progRec_t *rec )
 {
     s32 actor;
 
-    actor = Map_FindActor( rec->unk_10 );
+    actor = Map_FindActor( rec->workB );
     if ( mainIface->script->vars[0].n == 0 ) {
         mainIface->actors[actor].body.z =
-            rec->unk_C + mainIface->rcos( D_80158034 ) / 1024;
+            rec->y + mainIface->rcos( bandPhase ) / 1024;
     } else {
         mainIface->actors[actor].body.z =
-            rec->unk_C + mainIface->rcos( D_80158034 ) / 512;
+            rec->y + mainIface->rcos( bandPhase ) / 512;
     }
 }
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[4] = {
     { Map_StartBand, Map_StepBand },
-    { func_801544DC, func_801545C8 },
-    { func_801547EC, func_801549B8 },
-    { func_80154B08, func_80154BE0 },
+    { Map_StartLineWave, Map_StepLineWave },
+    { Map_StartRowAnims, Map_StepRowAnims },
+    { Map_StartActorBob, Map_StepActorBob },
 };
 
 /*

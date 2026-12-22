@@ -62,3 +62,5 @@ Map_StepFloaters = 0x80158848; // type:func
 mapHandlers = 0x80158C18;
 mapRecs = 0x80158C58;
 mapRecAnims = 0x80159058;
+layerBackdropModes = 0x80159660;
+layerBackdrops = 0x80159678;

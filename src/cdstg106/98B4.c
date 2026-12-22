@@ -59,14 +59,15 @@ INCLUDE_RODATA("asm/cdstg106/nonmatchings/98B4", D_80151994);
 
 /*
 ================
-func_801588B4
+Map_StartFadingBackdrop
 
-Start handler: unless a record of handler 1 runs already, takes the first free record for handler
-n with unk_10 (the brightness) at 0x80, and sets up both buffers' two sprites (160 x 240 each,
-colour tables 484 and 485) with their draw modes
+A picture behind the map that fades out when the script asks. Start handler: unless a record of
+handler 1 runs already, takes the first free record for handler n with workB (the brightness) at
+0x80, and sets up both buffers' two sprites (160 x 240 each, colour tables 484 and 485) with their
+draw modes
 ================
 */
-void func_801588B4( s32 n )
+void Map_StartFadingBackdrop( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -84,26 +85,26 @@ void func_801588B4( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0x80;
+            rec->workB = 0x80;
             // RULE-EXCEPTION: R31, setSprt stores the length alone (sb); retail writes the
             // whole tag word, length 4 and no link, then code 0x64
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_8015ADC8[buf][0];
+                sprt = &fadingBackdrops[buf][0];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x64 );
                 sprt->clut = getClut( 0, 484 );
                 setUV0( sprt, 0, 0 );
                 setWH( sprt, 160, 240 );
                 setRGB0( sprt, 0x80, 0x80, 0x80 );
-                setStgDrawMode( &D_8015AD98[buf][0], 0, 1, getTPage( 0, 1, 576, 0 ) );
-                sprt = &D_8015ADC8[buf][1];
+                setStgDrawMode( &fadingBackdropModes[buf][0], 0, 1, getTPage( 0, 1, 576, 0 ) );
+                sprt = &fadingBackdrops[buf][1];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x64 );
                 sprt->clut = getClut( 0, 485 );
                 setUV0( sprt, 0, 0 );
                 setWH( sprt, 160, 240 );
                 setRGB0( sprt, 0x80, 0x80, 0x80 );
-                setStgDrawMode( &D_8015AD98[buf][1], 0, 1, getTPage( 0, 1, 640, 0 ) );
+                setStgDrawMode( &fadingBackdropModes[buf][1], 0, 1, getTPage( 0, 1, 640, 0 ) );
             }
             return;
         }
@@ -112,15 +113,15 @@ void func_801588B4( s32 n )
 
 /*
 ================
-func_80158A1C
+Map_StepFadingBackdrop
 
-Step handler of func_801588B4's record: unless a battle is on, adds both sprites of the buffer
-(the second one at the screen offset, the first 160 to its right) with their draw modes to
+Step handler of Map_StartFadingBackdrop's record: unless a battle is on, adds both sprites of the
+buffer (the second one at the screen offset, the first 160 to its right) with their draw modes to
 ordering table 0 (entry 511), at the record's brightness; while script variable 9 is 1, the
 brightness goes down by 1 a frame to 0
 ================
 */
-void func_80158A1C( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepFadingBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SPRT        *sprt;
     u_long      *ot;
@@ -131,19 +132,19 @@ void func_80158A1C( progRec_t *rec, mapOts_t *arg, s32 buf )
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( ( mainIface->runFlags & RUNF_BATTLE ) == 0 ) {
-        if ( mainIface->script->vars[9].n == 1 && rec->unk_10 != 0 ) {
-            rec->unk_10--;
+        if ( mainIface->script->vars[9].n == 1 && rec->workB != 0 ) {
+            rec->workB--;
         }
-        sprt = &D_8015ADC8[buf][0];
+        sprt = &fadingBackdrops[buf][0];
         setXY0( sprt, x + 160, y );
         addPrim( ot, sprt );
-        setRGB0( sprt, rec->unk_10, rec->unk_10, rec->unk_10 );
-        addPrim( ot, &D_8015AD98[buf][0] );
-        sprt = &D_8015ADC8[buf][1];
+        setRGB0( sprt, rec->workB, rec->workB, rec->workB );
+        addPrim( ot, &fadingBackdropModes[buf][0] );
+        sprt = &fadingBackdrops[buf][1];
         setXY0( sprt, x, y );
         addPrim( ot, sprt );
-        setRGB0( sprt, rec->unk_10, rec->unk_10, rec->unk_10 );
-        addPrim( ot, &D_8015AD98[buf][1] );
+        setRGB0( sprt, rec->workB, rec->workB, rec->workB );
+        addPrim( ot, &fadingBackdropModes[buf][1] );
     }
 }
 
@@ -151,7 +152,7 @@ void func_80158A1C( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTwoLayerScroll
 
-Start handler: takes the first free record for handler n with unk_C and unk_1C at -0x800, and sets
+Start handler: takes the first free record for handler n with y and workG at -0x800, and sets
 up both buffers' two sprites (320 x 384, each with a texture window of its 128 x 128 tile), their
 draw mode, and a texture window of the whole page after them
 ================
@@ -171,13 +172,13 @@ void Map_StartTwoLayerScroll( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_C = -0x800;
-            rec->unk_1C = -0x800;
+            rec->y = -0x800;
+            rec->workG = -0x800;
             // RULE-EXCEPTION: R31, setSprt stores the length alone (sb); retail writes the
             // whole tag word, length 4 and no link, then code 0x64
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 2; j++ ) {
-                    sprt = &D_8015AB28[buf][j];
+                    sprt = &twoLayerSprites[buf][j];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x64 );
                     sprt->clut = getClut( 0, 488 );
@@ -185,10 +186,10 @@ void Map_StartTwoLayerScroll( s32 n )
                     // the texture windows say j was meant
                     setUV0( sprt, 0, row * 128 );
                     setWH( sprt, 320, 384 );
-                    setStgTexWindow( &D_8015AB78[buf][j], &tw[j] );
+                    setStgTexWindow( &twoLayerWindows[buf][j], &tw[j] );
                 }
-                setStgDrawMode( &D_8015AB10[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
-                setStgTexWindow( &D_8015AC80[buf], &tw[2] );
+                setStgDrawMode( &twoLayerModes[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
+                setStgTexWindow( &twoLayerPages[buf], &tw[2] );
             }
             return;
         }
@@ -200,8 +201,8 @@ void Map_StartTwoLayerScroll( s32 n )
 Map_StepTwoLayerScroll
 
 Step handler of Map_StartTwoLayerScroll's record: adds the buffer's page window, both sprites with
-their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at unk_C / 16
-and unk_1C / 16 below the screen offset. While script variable 4 is 0, variable 3 (their
+their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at y / 16
+and workG / 16 below the screen offset. While script variable 4 is 0, variable 3 (their
 brightness) goes up by 1 a frame to 0x80. Both offsets scroll against the player's z step, the
 second at half the speed, and wrap in -0x800..0
 ================
@@ -225,13 +226,13 @@ void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    addPrim( ot, &D_8015AC80[buf] );
+    addPrim( ot, &twoLayerPages[buf] );
     for ( j = 0; j < 2; j++ ) {
-        sprt = &D_8015AB28[buf][j];
+        sprt = &twoLayerSprites[buf][j];
         if ( j == 0 ) {
-            dy = rec->unk_C / 16;
+            dy = rec->y / 16;
         } else {
-            dy = rec->unk_1C / 16;
+            dy = rec->workG / 16;
         }
         setXY0( sprt, x, dy + y );
         if ( mainIface->script->vars[4].n == 0 && mainIface->script->vars[3].n != 0x80 ) {
@@ -240,36 +241,36 @@ void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
         bright = mainIface->script->vars[3].n;
         setRGB0( sprt, bright, bright, bright );
         addPrim( ot, sprt );
-        addPrim( ot, &D_8015AB78[buf][j] );
+        addPrim( ot, &twoLayerWindows[buf][j] );
     }
-    addPrim( ot, &D_8015AB10[buf] );
-    rec->unk_C -= ( step << 4 ) >> 1;
-    rec->unk_1C -= ( step << 4 ) >> 2;
-    if ( rec->unk_C < -0x800 ) {
-        rec->unk_C += 0x800;
+    addPrim( ot, &twoLayerModes[buf] );
+    rec->y -= ( step << 4 ) >> 1;
+    rec->workG -= ( step << 4 ) >> 2;
+    if ( rec->y < -0x800 ) {
+        rec->y += 0x800;
     }
-    if ( rec->unk_1C < -0x800 ) {
-        rec->unk_1C += 0x800;
+    if ( rec->workG < -0x800 ) {
+        rec->workG += 0x800;
     }
-    if ( rec->unk_C > 0 ) {
-        rec->unk_C -= 0x800;
+    if ( rec->y > 0 ) {
+        rec->y -= 0x800;
     }
-    if ( rec->unk_1C > 0 ) {
-        rec->unk_1C -= 0x800;
+    if ( rec->workG > 0 ) {
+        rec->workG -= 0x800;
     }
 }
 
 /*
 ================
-func_8015911C
+Map_StartQuadRow
 
-Start handler: clears the turns of the whole and of the row and the row's translation, takes the
-first free record for handler n with unk_10 cleared, and sets up the 11 quads of the row: each at
-z -850 + 170 i, unturned, its point at 0, -64, 512 and at scale 1 x 1, and both buffers' textured
-quads
+A row of 11 quads into the depth (GTE). Start handler: clears the turns of the whole and of the
+row and the row's translation, takes the first free record for handler n with workB cleared, and
+sets up the 11 quads of the row: each at z -850 + 170 i, unturned, its point at 0, -64, 512 and at
+scale 1 x 1, and both buffers' textured quads
 ================
 */
-void func_8015911C( s32 n )
+void Map_StartQuadRow( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
@@ -277,35 +278,35 @@ void func_8015911C( s32 n )
     s32             buf;
     s32             j;
 
-    D_8015AD60.vz = 0;
-    D_8015AD60.vy = 0;
-    D_8015AD60.vx = 0;
-    D_8015ABA8.vz = 0;
-    D_8015ABA8.vy = 0;
-    D_8015ABA8.vx = 0;
-    D_8015ACF8.vz = 0;
-    D_8015ACF8.vy = 0;
-    D_8015ACF8.vx = 0;
+    rowFieldTurn.vz = 0;
+    rowFieldTurn.vy = 0;
+    rowFieldTurn.vx = 0;
+    rowCommonTurn.vz = 0;
+    rowCommonTurn.vy = 0;
+    rowCommonTurn.vx = 0;
+    rowTrans.vz = 0;
+    rowTrans.vy = 0;
+    rowTrans.vx = 0;
     rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2D
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 11; j++ ) {
-                    D_8015AC98[j].vz = -850 + j * 170;
-                    D_8015AC08[j].vx = 0;
-                    D_8015AC08[j].vy = -64;
-                    D_8015AC08[j].vz = 512;
-                    D_8015ABB0[j].vx = 0x1000;
-                    D_8015ABB0[j].vy = 0x1000;
-                    D_8015ABB0[j].vz = 0;
-                    D_8015AC98[j].vx = 0;
-                    D_8015AC98[j].vy = 0;
-                    poly = &D_8015AE18[buf][j];
+                    rowTurns[j].vz = -850 + j * 170;
+                    rowPoints[j].vx = 0;
+                    rowPoints[j].vy = -64;
+                    rowPoints[j].vz = 512;
+                    rowScales[j].vx = 0x1000;
+                    rowScales[j].vy = 0x1000;
+                    rowScales[j].vz = 0;
+                    rowTurns[j].vx = 0;
+                    rowTurns[j].vy = 0;
+                    poly = &rowQuads[buf][j];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 960, 0 );
@@ -318,16 +319,16 @@ void func_8015911C( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg106/nonmatchings/98B4", func_801592C0);
+INCLUDE_ASM("asm/cdstg106/nonmatchings/98B4", Map_StepQuadRow);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_801592C0
+Map_StepQuadRow
 
-Step handler of func_8015911C's record: the 11 quads of the row. Each one is placed in the
-view: its point turned by D_8015AD60, then the row's turn D_8015ABA8 and its scale about it,
-then its own turn D_8015AC98; its quad (shape D_8015A088) goes into entry 1 of ordering table
+Step handler of Map_StartQuadRow's record: the 11 quads of the row. Each one is placed in the
+view: its point turned by rowFieldTurn, then the row's turn rowCommonTurn and its scale about it,
+then its own turn rowTurns; its quad (shape rowCorners) goes into entry 1 of ordering table
 0. For the first 97 frames each quad's scale grows by 0x80 in z a frame
 
 Parked, 3 words off: the shape pointer set after i (in the for's init) shortens its life by one
@@ -343,7 +344,7 @@ macros are inline_c.h's (inline_o.h would add moves to $12, not in retail). Perm
 minutes): 2215 -> 2200 only
 ================
 */
-void func_801592C0( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepQuadRow( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SVECTOR     *shape;
     u_long      *ot;
@@ -355,41 +356,41 @@ void func_801592C0( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    mainIface->RotMatrix( &D_8015AD60, &D_8015AD78 );
-    for ( i = 0, shape = D_8015A088; i < 11; i++ ) {
-        gte_SetRotMatrix( &D_8015AD78 );
-        gte_SetTransMatrix( &D_8015AD78 );
-        gte_ApplyRotMatrix( &D_8015AC08[i], &D_8015AD68 );
-        mainIface->TransMatrix( &D_8015AC60, &D_8015AD68 );
-        mainIface->RotMatrix( &D_8015ABA8, &D_8015AC60 );
-        gte_ldclmv( &D_8015AC60 );
+    mainIface->RotMatrix( &rowFieldTurn, &rowFieldMatrix );
+    for ( i = 0, shape = rowCorners; i < 11; i++ ) {
+        gte_SetRotMatrix( &rowFieldMatrix );
+        gte_SetTransMatrix( &rowFieldMatrix );
+        gte_ApplyRotMatrix( &rowPoints[i], &rowPlace );
+        mainIface->TransMatrix( &rowMatrix, &rowPlace );
+        mainIface->RotMatrix( &rowCommonTurn, &rowMatrix );
+        gte_ldclmv( &rowMatrix );
         gte_rtir();
-        gte_stclmv( &D_8015AC60 );
-        gte_ldclmv( (char *)&D_8015AC60 + 2 );
+        gte_stclmv( &rowMatrix );
+        gte_ldclmv( (char *)&rowMatrix + 2 );
         gte_rtir();
-        gte_stclmv( (char *)&D_8015AC60 + 2 );
-        gte_ldclmv( (char *)&D_8015AC60 + 4 );
+        gte_stclmv( (char *)&rowMatrix + 2 );
+        gte_ldclmv( (char *)&rowMatrix + 4 );
         gte_rtir();
-        gte_stclmv( (char *)&D_8015AC60 + 4 );
-        // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and D_8015ACF8 are
+        gte_stclmv( (char *)&rowMatrix + 4 );
+        // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and rowTrans are
         // SVECTORs
-        mainIface->ScaleMatrix( &D_8015AC60, &D_8015ABB0[i] );
-        mainIface->RotMatrix( &D_8015AC98[i], &D_8015AD00 );
-        mainIface->TransMatrix( &D_8015AD00, &D_8015ACF8 );
-        gte_SetRotMatrix( &D_8015AD00 );
-        gte_SetTransMatrix( &D_8015AD00 );
-        gte_ldclmv( &D_8015AC60 );
+        mainIface->ScaleMatrix( &rowMatrix, &rowScales[i] );
+        mainIface->RotMatrix( &rowTurns[i], &rowTurnMatrix );
+        mainIface->TransMatrix( &rowTurnMatrix, &rowTrans );
+        gte_SetRotMatrix( &rowTurnMatrix );
+        gte_SetTransMatrix( &rowTurnMatrix );
+        gte_ldclmv( &rowMatrix );
         gte_rtir();
-        gte_stclmv( &D_8015AC60 );
-        gte_ldclmv( (char *)&D_8015AC60 + 2 );
+        gte_stclmv( &rowMatrix );
+        gte_ldclmv( (char *)&rowMatrix + 2 );
         gte_rtir();
-        gte_stclmv( (char *)&D_8015AC60 + 2 );
-        gte_ldclmv( (char *)&D_8015AC60 + 4 );
+        gte_stclmv( (char *)&rowMatrix + 2 );
+        gte_ldclmv( (char *)&rowMatrix + 4 );
         gte_rtir();
-        gte_stclmv( (char *)&D_8015AC60 + 4 );
-        gte_SetRotMatrix( &D_8015AC60 );
-        gte_SetTransMatrix( &D_8015AC60 );
-        poly = &D_8015AE18[buf][i];
+        gte_stclmv( (char *)&rowMatrix + 4 );
+        gte_SetRotMatrix( &rowMatrix );
+        gte_SetTransMatrix( &rowMatrix );
+        poly = &rowQuads[buf][i];
         gte_ldv0( &shape[0] );
         gte_rtps();
         gte_stsxy( &poly->x0 );
@@ -403,11 +404,11 @@ void func_801592C0( progRec_t *rec, mapOts_t *arg, s32 buf )
         gte_rtps();
         gte_stsxy( &poly->x3 );
         addPrim( ot, poly );
-        if ( rec->unk_10 <= 96 ) {
-            D_8015ABB0[i].vz += 0x80;
+        if ( rec->workB <= 96 ) {
+            rowScales[i].vz += 0x80;
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 #endif
 
@@ -436,7 +437,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_TakeActorSlot
 
-Takes the first free one of the 32 actor slots D_8015AD20: its index, or -1 when all are taken
+Takes the first free one of the 32 actor slots takenActorSlots: its index, or -1 when all are taken
 ================
 */
 s32 Map_TakeActorSlot( void )
@@ -444,8 +445,8 @@ s32 Map_TakeActorSlot( void )
     s32 i;
 
     for ( i = 0; i < 32; i++ ) {
-        if ( D_8015AD20[i] == 0 ) {
-            D_8015AD20[i] = 1;
+        if ( takenActorSlots[i] == 0 ) {
+            takenActorSlots[i] = 1;
             return i;
         }
     }
@@ -457,7 +458,7 @@ s32 Map_TakeActorSlot( void )
 Map_StartActorSparks
 
 Start handler: frees all 32 actor slots, then takes the first free record for handler n with
-unk_10 cleared
+workB cleared
 ================
 */
 void Map_StartActorSparks( s32 n )
@@ -467,14 +468,14 @@ void Map_StartActorSparks( s32 n )
     s32             i;
 
     for ( slot = 31; slot >= 0; slot-- ) {
-        D_8015AD20[slot] = 0;
+        takenActorSlots[slot] = 0;
     }
     rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -486,7 +487,9 @@ Map_StepActorSparks
 
 Step handler of Map_StartActorSparks' record: every script variable 2 frames, a record of handler
 5 for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length variable 5
-in a random direction; the actor of kind variable 0 + its slot is shown at scale 0
+in a random direction; the actor of kind variable 0 + its slot is shown at scale 0. workB counts
+the frames. The actor's record gets its place in workA / y, its step in workC / workD, the slot in
+workB and its frame count in workE
 ================
 */
 void Map_StepActorSparks( progRec_t *rec )
@@ -500,23 +503,23 @@ void Map_StepActorSparks( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 % mainIface->script->vars[2].n == 0 ) {
+    if ( rec->workB % mainIface->script->vars[2].n == 0 ) {
         spawn = mapRecs;
         for ( i = 0; i < 32; i++, spawn++ ) {
             if ( spawn->id == 0 ) {
-                slot = spawn->unk_10 = Map_TakeActorSlot();
+                slot = spawn->workB = Map_TakeActorSlot();
                 if ( slot == -1 ) {
                     break;
                 }
                 spawn->id = 5;
-                spawn->unk_8 = mainIface->script->vars[3].n * 16;
-                spawn->unk_C = mainIface->script->vars[4].n * 16;
-                spawn->unk_18 = 0;
+                spawn->workA = mainIface->script->vars[3].n * 16;
+                spawn->y = mainIface->script->vars[4].n * 16;
+                spawn->workE = 0;
                 angle = mainIface->rand() & 0xFFF;
-                spawn->unk_14 = mainIface->script->vars[5].n * mainIface->rsin( angle ) / 4096;
-                spawn->unk_16 = mainIface->script->vars[5].n * mainIface->rcos( angle ) / 4096;
+                spawn->workC = mainIface->script->vars[5].n * mainIface->rsin( angle ) / 4096;
+                spawn->workD = mainIface->script->vars[5].n * mainIface->rcos( angle ) / 4096;
                 spawn->anim = NULL;
-                i = Map_FindActor( spawn->unk_10 + mainIface->script->vars[0].n );
+                i = Map_FindActor( spawn->workB + mainIface->script->vars[0].n );
                 mainIface->actors[i].body.flags |= BODYF_SCALED;
                 mainIface->actors[i].scaleX = 0;
                 mainIface->actors[i].scaleY = 0;
@@ -524,7 +527,7 @@ void Map_StepActorSparks( progRec_t *rec )
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
@@ -533,35 +536,35 @@ Map_StepActorSpark
 
 Step handler of Map_StepActorSparks' records: moves the actor of kind script variable 0 + the slot
 by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
-variable 6 frames
+variable 6 frames. The place is workA / y and the step workC / workD (in 16ths), the slot workB,
+the frame count workE
 ================
 */
 void Map_StepActorSpark( progRec_t *rec )
 {
     s32 i;
 
-    i = Map_FindActor( rec->unk_10 + mainIface->script->vars[0].n );
-    rec->unk_8 += rec->unk_14;
-    rec->unk_C += rec->unk_16;
-    mainIface->actors[i].body.x = rec->unk_8 / 16;
-    mainIface->actors[i].body.z = rec->unk_C / 16;
+    i = Map_FindActor( rec->workB + mainIface->script->vars[0].n );
+    rec->workA += rec->workC;
+    rec->y += rec->workD;
+    mainIface->actors[i].body.x = rec->workA / 16;
+    mainIface->actors[i].body.z = rec->y / 16;
     mainIface->actors[i].scaleX += mainIface->script->vars[1].n;
     mainIface->actors[i].scaleY += mainIface->script->vars[1].n;
-    if ( ++rec->unk_18 >= mainIface->script->vars[6].n ) {
-        D_8015AD20[rec->unk_10] = 0;
+    if ( ++rec->workE >= mainIface->script->vars[6].n ) {
+        takenActorSlots[rec->workB] = 0;
         rec->id = 0;
     }
 }
 
 /*
 ================
-func_80159C94
+Map_StartActorStack
 
-Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
-cleared
+Start handler: takes the first free record for Map_StepActorStack, without an animation
 ================
 */
-void func_80159C94( s32 id )
+void Map_StartActorStack( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -571,7 +574,7 @@ void func_80159C94( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -579,13 +582,13 @@ void func_80159C94( s32 id )
 
 /*
 ================
-func_80159CE0
+Map_StepActorStack
 
-Step handler of func_80159C94's record: puts the actor of kind 10 just above the one of kind 9, by
-that one's height (unk_80 scaled to 255)
+Step handler: keeps the actor of kind 10 on top of the one of kind 9, by that one's height (scaleY
+of 255). workB is cleared but not used
 ================
 */
-void func_80159CE0( void )
+void Map_StepActorStack( void )
 {
     s32 below;
     s32 above;
@@ -599,12 +602,12 @@ void func_80159CE0( void )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[6] = {
-    { func_801588B4, func_80158A1C },
+    { Map_StartFadingBackdrop, Map_StepFadingBackdrop },
     { Map_StartTwoLayerScroll, Map_StepTwoLayerScroll },
-    { func_8015911C, func_801592C0 },
+    { Map_StartQuadRow, Map_StepQuadRow },
     { Map_StartActorSparks, Map_StepActorSparks },
     { NULL, Map_StepActorSpark },
-    { func_80159C94, func_80159CE0 },
+    { Map_StartActorStack, Map_StepActorStack },
 };
 
 /*

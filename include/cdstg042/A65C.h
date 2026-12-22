@@ -1,4 +1,4 @@
-// A65C.h -- what cdstg042's map unit defines (src/cdstg042/A65C.c; placeholder names, R7)
+// A65C.h -- what cdstg042's map unit defines (src/cdstg042/A65C.c; invented names, R7)
 
 #ifndef CDSTG042_A65C_H
 #define CDSTG042_A65C_H

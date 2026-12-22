@@ -109,7 +109,7 @@ void Map_HealParty( void )
 Map_StartScrollScreen
 
 Start handler: unless a record already runs handler 1, takes the first free record for handler n,
-without an animation and with its scroll unk_8, unk_C cleared, and sets up both buffers' sprite
+without an animation and with its scroll workA, y cleared, and sets up both buffers' sprite
 (322 x 242, semi-transparent mode 1, unshaded) and its draw mode (as cdstg017's
 Map_StartScrollScreen)
 ================
@@ -132,18 +132,18 @@ void Map_StartScrollScreen( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
+            rec->workA = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, setSprt, setSemiTrans and setShadeTex store the length alone
             // (sb) and the code more than once; retail writes the whole tag word, length 4 and
             // no link, then code 0x67
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_801588D0[buf];
+                sprt = &scrollScreens[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x67 );
                 sprt->clut = getClut( 0, 484 );
                 setWH( sprt, 322, 242 );
-                setStgDrawMode( &D_801588B8[buf], 0, 1, getTPage( 0, 1, 576, 0 ) );
+                setStgDrawMode( &scrollScreenModes[buf], 0, 1, getTPage( 0, 1, 576, 0 ) );
             }
             return;
         }
@@ -155,7 +155,7 @@ void Map_StartScrollScreen( s32 n )
 Map_StepScrollScreen
 
 Step handler of Map_StartScrollScreen's record: unless a battle is on, the buffer's sprite and its
-draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8, unk_C) / 16 mod 256
+draw mode into entry 1 of ordering table 3, its texture at the scroll (workA, y) / 16 mod 256
 (the even part; the odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen);
 unless the menu is on the scroll moves with the player's step, 16 per unit, plus 8 in x and z
 ================
@@ -175,18 +175,18 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    u = rec->unk_8 / 16 % 256;
-    v = rec->unk_C / 16 % 256;
-    sprt = &D_801588D0[buf];
+    u = rec->workA / 16 % 256;
+    v = rec->y / 16 % 256;
+    sprt = &scrollScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
-    addPrim( ot, &D_801588B8[buf] );
+    addPrim( ot, &scrollScreenModes[buf] );
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
-    rec->unk_8 += mainIface->gameState->player->stepX * 16 + 8;
-    rec->unk_C += mainIface->gameState->player->stepZ * 16 + 8;
+    rec->workA += mainIface->gameState->player->stepX * 16 + 8;
+    rec->y += mainIface->gameState->player->stepZ * 16 + 8;
 }
 
 /*
@@ -223,10 +223,10 @@ void Map_StartWaveStrips( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
-            rec->unk_18 = 0;
-            rec->unk_1E = ABS( mainIface->rand() ) % 240 & ~3;
+            rec->workF = 0;
+            rec->workG = 0;
+            rec->workE = 0;
+            rec->workH = ABS( mainIface->rand() ) % 240 & ~3;
             // RULE-EXCEPTION: R31, setPolyFT4, setSemiTrans and setShadeTex store the length
             // alone (sb) and the code three times; retail writes the whole tag word, length 9 and
             // no link, and code 0x2F once
@@ -234,14 +234,14 @@ void Map_StartWaveStrips( s32 n )
                 // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
                 // one register, as cdstg035's Map_StartWaveStrips
                 for ( count = 0; count < 120; count++ ) {
-                    poly = &D_80155900[buf][count];
+                    poly = &waveStrips[buf][count];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2F );
                     poly->tpage = getTPage( 0, 1, 576, 0 );
                     poly->clut = getClut( 0, 484 );
                 }
-                setStgTexWindow( &D_80157E80[buf][0], &tw[0] );
-                setStgTexWindow( &D_80157E80[buf][1], &tw[1] );
+                setStgTexWindow( &waveStripWindows[buf][0], &tw[0] );
+                setStgTexWindow( &waveStripWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -259,9 +259,10 @@ Step handler of Map_StartWaveStrips' record: cdstg035's wave (Map_StepWaveStrips
 strip for handler 3. Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i *
 2 set before the odd test and the lower line as ( i + 1 ) * 2 give retail's induction variables
 (only i * 2 + 2 is reduced; i * 2 is computed afresh before the test). Left: retail's v2 is
-rec->unk_1C / 2 + ( i + 1 ) with i + 1 computed afresh; spelled so, GCC combines that i + 1 with
+rec->workG / 2 + ( i + 1 ) with i + 1 computed afresh; spelled so, GCC combines that i + 1 with
 the two inside the lower lines and reduces it (-dL: worth while with three, not with two); without
-the grouping it adds i, then 1
+the grouping it adds i, then 1. The record counts the frames in workE, the phases in workF /
+workG; the start line is workH
 ================
 */
 void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -282,15 +283,15 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    addPrim( ot, &D_80157E80[buf][1] );
+    addPrim( ot, &waveStripWindows[buf][1] );
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
-        if ( !( ++rec->unk_18 & 0xF ) ) {
-            rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
+        if ( !( ++rec->workE & 0xF ) ) {
+            rec->workH = ( rec->workH + 4 ) % 240;
         }
-        rec->unk_1A++;
-        rec->unk_1A %= 256;
-        rec->unk_1C++;
-        rec->unk_1C %= 256;
+        rec->workF++;
+        rec->workF %= 256;
+        rec->workG++;
+        rec->workG %= 256;
     }
     step = 2;
     if ( rec->id == 3 ) {
@@ -298,8 +299,8 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     for ( i = 0; i < 120; i += step ) {
         odd = i & 1;
-        x = mainIface->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
-        poly = &D_80155900[buf][i];
+        x = mainIface->rsin( ( ( rec->workF + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        poly = &waveStrips[buf][i];
         if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
             y = i * 2;
             if ( odd ) {
@@ -307,20 +308,20 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
                 poly->y0 = poly->y1 = y;
                 poly->x1 = poly->x3 = x + 384;
                 poly->y2 = poly->y3 = ( i + 1 ) * 2;
-            } else if ( ( y + rec->unk_1E ) % 240 < ( ( i + 1 ) * 2 + rec->unk_1E ) % 240 ) {
+            } else if ( ( y + rec->workH ) % 240 < ( ( i + 1 ) * 2 + rec->workH ) % 240 ) {
                 poly->x0 = poly->x2 = x - 64;
                 poly->x1 = poly->x3 = x + 384;
-                poly->y0 = poly->y1 = ( y + rec->unk_1E ) % 240;
-                poly->y2 = poly->y3 = ( ( i + 1 ) * 2 + rec->unk_1E ) % 240;
+                poly->y0 = poly->y1 = ( y + rec->workH ) % 240;
+                poly->y2 = poly->y3 = ( ( i + 1 ) * 2 + rec->workH ) % 240;
             }
-            poly->u0 = poly->u2 = rec->unk_1A / 2;
-            poly->u1 = poly->u3 = rec->unk_1A / 2 + 127;
-            poly->v0 = poly->v1 = rec->unk_1C / 2 + i;
-            poly->v2 = poly->v3 = rec->unk_1C / 2 + i + 1;
+            poly->u0 = poly->u2 = rec->workF / 2;
+            poly->u1 = poly->u3 = rec->workF / 2 + 127;
+            poly->v0 = poly->v1 = rec->workG / 2 + i;
+            poly->v2 = poly->v3 = rec->workG / 2 + i + 1;
         }
         addPrim( ot, poly );
     }
-    addPrim( ot, &D_80157E80[buf][0] );
+    addPrim( ot, &waveStripWindows[buf][0] );
 }
 #endif
 

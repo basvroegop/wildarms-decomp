@@ -1,4 +1,4 @@
-// A6A0.h -- what cdstg061's map unit defines (src/cdstg061/A6A0.c; placeholder names, R7)
+// A6A0.h -- what cdstg061's map unit defines (src/cdstg061/A6A0.c; invented names, R7)
 
 #ifndef CDSTG061_A6A0_H
 #define CDSTG061_A6A0_H
@@ -17,7 +17,7 @@ void Map_StartActorWalkOff( s32 n );
 void Map_StepActorWalkOff( progRec_t *rec );
 void Map_StepPartyWalkOff( progRec_t *rec );
 void Map_StepKnockBack( progRec_t *rec );
-void func_80159E18( void );
+void Map_PutActorsBehindMap( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

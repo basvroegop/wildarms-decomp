@@ -1,4 +1,4 @@
-// 4868.h -- what cdstg085's map unit defines (src/cdstg085/4868.c; placeholder names, R7)
+// 4868.h -- what cdstg085's map unit defines (src/cdstg085/4868.c; invented names, R7)
 
 #ifndef CDSTG085_4868_H
 #define CDSTG085_4868_H

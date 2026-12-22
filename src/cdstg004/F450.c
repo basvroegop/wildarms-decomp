@@ -37,7 +37,7 @@ void Map_PushTouchedActor( void )
 ================
 Map_ReleaseActors
 
-Every actor of kind 0x30: its unk_64 to 0
+Every actor of kind 0x30: is let go (held 0)
 ================
 */
 void Map_ReleaseActors( void )
@@ -53,35 +53,40 @@ void Map_ReleaseActors( void )
 
 /*
 ================
-func_8015E554
+Map_KeepLeaderPlace
 
-Keeps the party leader's place in D_8015F2B4 / D_8015F2B8: 1 once it is past z 1200, else 0
+For a script: keeps the party leader's place, for Map_RestoreLeaderPlace; 1 once it is past z
+1200, else 0
 ================
 */
-s32 func_8015E554( void )
+s32 Map_KeepLeaderPlace( void )
 {
-    D_8015F2B4 = mainIface->gameState->leader->body.x;
-    D_8015F2B8 = mainIface->gameState->leader->body.z;
-    return D_8015F2B8 > 1200;
+    keptLeaderX = mainIface->gameState->leader->body.x;
+    keptLeaderZ = mainIface->gameState->leader->body.z;
+    return keptLeaderZ > 1200;
 }
 
 /*
 ================
-func_8015E598
+Map_RestoreLeaderPlace
+
+For a script: puts the party leader back at the place Map_KeepLeaderPlace kept
 ================
 */
-void func_8015E598( void )
+void Map_RestoreLeaderPlace( void )
 {
-    mainIface->gameState->leader->body.x = D_8015F2B4;
-    mainIface->gameState->leader->body.z = D_8015F2B8;
+    mainIface->gameState->leader->body.x = keptLeaderX;
+    mainIface->gameState->leader->body.z = keptLeaderZ;
 }
 
 /*
 ================
-func_8015E5DC
+Map_TeachAllForces
+
+Gives the three characters all four Force commands; no caller
 ================
 */
-void func_8015E5DC( void )
+void Map_TeachAllForces( void )
 {
     s32 i;
 

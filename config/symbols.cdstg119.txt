@@ -68,6 +68,7 @@ restLuckSteps = 0x8015BED0; // size:0x30
 mainIface = 0x8015BD80; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_GetJumpState = 0x8015B110; // type:func
 Map_GetLeaderArea = 0x8015B138; // type:func
 Map_FindActor = 0x8015B194; // type:func
 Map_ProjectActors = 0x8015B1F0; // type:func
@@ -83,6 +84,9 @@ Map_StartKnockBack = 0x8015B920; // type:func
 Map_StepKnockBack = 0x8015B968; // type:func
 Map_PushTouchedActor = 0x8015BA38; // type:func
 Map_ReleaseActors = 0x8015BAA4; // type:func
+lightBeamCorners = 0x8015BD84;
 layerSpots = 0x8015BEA4;
 mapHandlers = 0x8015BEC0;
 mapRecs = 0x8015BF00;
+lightBeamModes = 0x8015C908;
+lightBeams = 0x8015C920;

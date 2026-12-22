@@ -1,4 +1,4 @@
-// E93C.h -- what cdstg037's map unit defines (src/cdstg037/E93C.c; placeholder names, R7)
+// E93C.h -- what cdstg037's map unit defines (src/cdstg037/E93C.c; invented names, R7)
 
 #ifndef CDSTG037_E93C_H
 #define CDSTG037_E93C_H
@@ -10,7 +10,7 @@ void Map_PushTouchedActor( void );
 void Map_ProjectActors( void );
 void Map_FlattenActors( void );
 void Map_SetFlag( s32 n );
-s32  func_8015D93C( void );
+s32  Map_GetJumpState( void );
 void Map_TakeActorItem( void );
 void Map_StartKnockBack( s32 id );
 void Map_StartLightBeams( s32 n );
@@ -28,12 +28,13 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern s16                  D_8015E5B0[6][8];   // the six quads' corners about the view's origin
+extern s16                  lightBeamCorners[6][8]; // the six quads' corners about the view's
+                                                    // origin
 extern layerSpot_t          *layerSpots[7]; // the party's spot lists, by script variable 0
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_8015F138[2];  // per buffer: the draw mode of D_8015F150
-extern POLY_G4              D_8015F150[2][6];   // per buffer: six quads
+extern DR_MODE              lightBeamModes[2]; // per buffer: the draw mode of lightBeams
+extern POLY_G4              lightBeams[2][6];   // per buffer: six quads
 
 #endif /* CDSTG037_E93C_H */

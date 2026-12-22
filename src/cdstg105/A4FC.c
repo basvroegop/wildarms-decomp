@@ -7,14 +7,15 @@
 
 /*
 ================
-func_801594FC
+Map_StartMiddleShade
 
-Start handler: takes the first free record for handler n, without an animation, and sets up both
-buffers' two semi-transparent shaded quads (the left one black on its left edge and grey 0xC0 on
-its right, the right one the other way round) and their draw mode
+The middle of the screen darkens (subtracted), as much as script variable 0 says. Start handler:
+takes the first free record for handler n, without an animation, and sets up both buffers' two
+semi-transparent shaded quads (the left one black on its left edge and grey 0xC0 on its right, the
+right one the other way round) and their draw mode
 ================
 */
-void func_801594FC( s32 n )
+void Map_StartMiddleShade( s32 n )
 {
     progRec_t   *rec;
     POLY_G4         *poly;
@@ -30,21 +31,21 @@ void func_801594FC( s32 n )
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015A5D8[buf][0];
+                poly = &middleShades[buf][0];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
                 setRGB0( poly, 0, 0, 0 );
                 setRGB1( poly, 0xC0, 0xC0, 0xC0 );
                 setRGB2( poly, 0, 0, 0 );
                 setRGB3( poly, 0xC0, 0xC0, 0xC0 );
-                poly = &D_8015A5D8[buf][1];
+                poly = &middleShades[buf][1];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
                 setRGB0( poly, 0xC0, 0xC0, 0xC0 );
                 setRGB1( poly, 0, 0, 0 );
                 setRGB2( poly, 0xC0, 0xC0, 0xC0 );
                 setRGB3( poly, 0, 0, 0 );
-                setStgDrawMode( &D_8015A5C0[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &middleShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -53,14 +54,14 @@ void func_801594FC( s32 n )
 
 /*
 ================
-func_80159610
+Map_StepMiddleShade
 
-Step handler of func_801594FC's record: unless a battle or a screen is on, the buffer's two halves
-of the screen and their draw mode into entry 1 of the third ordering table, their bright edges at
-grey 48 times script variable 0. A record with a negative id ends
+Step handler of Map_StartMiddleShade's record: unless a battle or a screen is on, the buffer's two
+halves of the screen and their draw mode into entry 1 of the third ordering table, their bright
+edges at grey 48 times script variable 0. A record with a negative id ends
 ================
 */
-void func_80159610( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepMiddleShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -78,7 +79,7 @@ void func_80159610( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    poly = &D_8015A5D8[buf][0];
+    poly = &middleShades[buf][0];
     c = mainIface->script->vars[0].n * 48;
     setRGB0( poly, 0, 0, 0 );
     setRGB1( poly, c, c, c );
@@ -86,19 +87,19 @@ void func_80159610( progRec_t *rec, mapOts_t *arg, s32 buf )
     setRGB3( poly, c, c, c );
     setXY4( poly, x, y, x + 160, y, x, y + 240, x + 160, y + 240 );
     addPrim( ot, poly );
-    poly = &D_8015A5D8[buf][1];
+    poly = &middleShades[buf][1];
     setRGB0( poly, c, c, c );
     setRGB1( poly, 0, 0, 0 );
     setRGB2( poly, c, c, c );
     setRGB3( poly, 0, 0, 0 );
     setXY4( poly, x + 160, y, x + 320, y, x + 160, y + 240, x + 320, y + 240 );
     addPrim( ot, poly );
-    addPrim( ot, &D_8015A5C0[buf] );
+    addPrim( ot, &middleShadeModes[buf] );
 }
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_801594FC, func_80159610 },
+    { Map_StartMiddleShade, Map_StepMiddleShade },
 };
 
 /*

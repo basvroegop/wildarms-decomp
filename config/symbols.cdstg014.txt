@@ -61,5 +61,7 @@ Map_StartRandomSound = 0x8015B704; // type:func
 Map_StepRandomSound = 0x8015B750; // type:func
 Map_StartRandomSoundB = 0x8015B7B8; // type:func
 Map_StepRandomSoundB = 0x8015B804; // type:func
+Map_StartDawn = 0x8015B86C; // type:func
+Map_StepDawn = 0x8015B920; // type:func
 mapHandlers = 0x8015BD5C;
 mapRecs = 0x8015BDA8;

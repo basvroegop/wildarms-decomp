@@ -1,4 +1,4 @@
-// D43C.h -- what cdstg063's map unit defines (src/cdstg063/D43C.c; placeholder names, R7)
+// D43C.h -- what cdstg063's map unit defines (src/cdstg063/D43C.c; invented names, R7)
 
 #ifndef CDSTG063_D43C_H
 #define CDSTG063_D43C_H

@@ -67,6 +67,9 @@ restLuckSteps = 0x8015A3E4; // size:0x30
 mainIface = 0x8015A3B0; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_GetJumpState = 0x80159A5C; // type:func
+Map_StartMirrorScroll = 0x80159A84; // type:func
+Map_StepMirrorScroll = 0x80159B84; // type:func
 Map_ActorSway = 0x80159D28; // type:func
 Map_StartLeaderAnim = 0x80159E04; // type:func
 Map_IsAnimDone = 0x80159EF4; // type:func
@@ -77,3 +80,4 @@ Map_HurtParty = 0x80159FF8; // type:func
 mapHandlers = 0x8015A3B4;
 mapRecs = 0x8015A418;
 mapRecAnims = 0x8015A818;
+mirrorScrollQuads = 0x8015AE20;

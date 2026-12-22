@@ -86,7 +86,7 @@ void Map_FlattenActors( void )
 ================
 Map_PutActorsOnLayer1
 
-Every actor of kind 0x6E: its unk_3C.unk_26 to 1
+Every actor of kind 0x6E: body.layer to 1
 ================
 */
 void Map_PutActorsOnLayer1( void )
@@ -104,7 +104,7 @@ void Map_PutActorsOnLayer1( void )
 ================
 Map_PutActorsOnLayer0
 
-Every actor of kind 0x6E: its unk_3C.unk_26 to 0
+Every actor of kind 0x6E: body.layer to 0
 ================
 */
 void Map_PutActorsOnLayer0( void )
@@ -134,7 +134,7 @@ void Map_SetHurtSound( void )
 ================
 Map_StartColourBackdrop
 
-Start handler: takes the first free record for handler n, with unk_8 and the three colour phases
+Start handler: takes the first free record for handler n, with workA and the three colour phases
 cleared, and sets up both buffers' screen quad and its draw mode
 ================
 */
@@ -150,17 +150,17 @@ void Map_StartColourBackdrop( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            D_80159B24 = 0;
-            D_80159B28 = 0;
-            D_80159B2C = 0;
+            rec->workA = 0;
+            colourPhase1 = 0;
+            colourPhase2 = 0;
+            colourPhase3 = 0;
             // RULE-EXCEPTION: R31, setPolyG4 stores the length alone (sb); retail writes the
             // whole tag word, length 8 and no link, then code 0x38
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_80159B50[buf];
+                poly = &colourBackdrops[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x38 );
-                setStgDrawMode( &D_80159B38[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                setStgDrawMode( &colourBackdropModes[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
             }
             return;
         }
@@ -173,7 +173,7 @@ Map_StepColourBackdrop
 
 Step handler of Map_StartColourBackdrop's record: unless a battle is on, adds the buffer's screen
 quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue swing with the
-three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400; cdstg084's
+three colour phases, scaled by the record's fade-in workA (up by 8 a frame to 0x400; cdstg084's
 Map_StepColourBackdrop without its colour offsets)
 ================
 */
@@ -194,23 +194,23 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    poly = &D_80159B50[buf];
-    fade = rec->unk_8;
-    blue = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( D_80159B24 ) / 4096;
-    red0 = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( D_80159B28 ) / 4096;
-    red1 = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( D_80159B2C ) / 4096;
+    poly = &colourBackdrops[buf];
+    fade = rec->workA;
+    blue = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( colourPhase1 ) / 4096;
+    red0 = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( colourPhase2 ) / 4096;
+    red1 = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( colourPhase3 ) / 4096;
     setRGB0( poly, red0, 0, blue );
     setRGB1( poly, red1, 0, blue );
     setRGB2( poly, red1, 0, blue );
     setRGB3( poly, red0, 0, blue );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
-    D_80159B24 = ( D_80159B24 + 16 ) & 0x7FF;
-    D_80159B28 = ( D_80159B28 + 24 ) & 0x7FF;
-    D_80159B2C = ( D_80159B2C + 24 ) & 0x7FF;
+    colourPhase1 = ( colourPhase1 + 16 ) & 0x7FF;
+    colourPhase2 = ( colourPhase2 + 24 ) & 0x7FF;
+    colourPhase3 = ( colourPhase3 + 24 ) & 0x7FF;
     addPrim( &ot[511], poly );
-    addPrim( &ot[511], &D_80159B38[buf] );
-    if ( rec->unk_8 != 0x400 ) {
-        rec->unk_8 += 8;
+    addPrim( &ot[511], &colourBackdropModes[buf] );
+    if ( rec->workA != 0x400 ) {
+        rec->workA += 8;
     }
 }
 
