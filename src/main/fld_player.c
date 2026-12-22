@@ -3291,6 +3291,12 @@ INCLUDE_ASM("asm/main/nonmatchings/fld_player", Fld_MoveLeader);
 // call exists elsewhere (the call sequence occurs only here), so it stays open. Also tried: the
 // pos/pl stores after both pos stores (x 20 refs, but one word more), pl->dir in a local for
 // the side-step tests (50 words)
+// Lane 142: counted at flow: x has 19 references in the text (all of them stand in retail too), pl
+// 26. pl first needs one more pl reference that a later pass removes, or 70 more insns in x's life
+// (before combine), or 17 fewer between x's death and pl's. The four calls after the grapple test in
+// both of its arms: pl first, but the calls do not merge (17 instructions more). Both pos stores
+// before both pl stores: x at 20 references and retail's registers, but the store is made from the
+// copy (7 words). No change: the slope's dir as ?:, or from pl->dir; tx, stepX or stepZ in two steps
 /*
 ================
 Fld_MoveLeader
