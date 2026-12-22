@@ -384,6 +384,31 @@ modules en alle workers:
   functie van deze units houdt `func_`. Zonder duidelijke rol: `D_80017D90` (het label "Stereo" op de pagina Controller, een
   restant), `D_800D2718` (een literal van een draft) en de gedeelde records `D_8010DFB8`, `D_80120340`, `D_8012D228`,
   `frameTimer` (was `D_801322B8`); de knopbits (0x4000, 0x200000, ..) blijven getallen.
+- **Naamronde 125 (lane 125, 2026-12-22): units 281D4, 12B34, 1E30C, 10770, 11D28.** 281D4: de actors van een map, in acht
+  banners (R33): de animatie van de leider (`Fld_PickLeaderAnim` met de tabelparen `standAnims`/`standFlags` ..
+  `vehicle2Anims`/`vehicle2Flags`, `toolAnims`), de definities (`actorDef_t`, `actorKind_t`, `actorSpawn_t`; vlaggen
+  `ACTF_*`), het lichaam dat actors en personages delen (`fldBody_t`, `BODYF_*`), de toestanden (`actorStateFns`, `ACTS_*`,
+  `Fld_Actor*`; vanaf `ACTS_PROGRAM` van het mapprogramma), de actors van een gebied (`mapArea_t`) en wat de commando's
+  `Fld_Scr*` aanroepen; `fldActors`, `moveTarget`, `vehicleDefs`. De spreuken op `fldPlayer_t`: `invisible` (was `unk_F4`)
+  en `curse` (was `unk_F6`) zijn de *toestand* van Invisible (0..3) en Curse (±1 begint, ±2 actief), geen resterende
+  stappen; `spellTime` (was `unk_F0`) is hun gedeelde resterende tijd in frames. 12B34: de bestanden van het veld
+  (`Sys_LoadSyBin`, `Sys_LoadPcBin`, `Sys_LoadChBin`) en het blok van een map in CDSTG.BIN (`Fld_SeekMap`, `Fld_ReadMap`,
+  `Fld_LoadMapImages`, `Fld_RequestReload`; `MAPDATA_SIZE`, `MAPIMAGES_SIZE`, `MAPSOUNDS_SIZE`; `fldMap.images`,
+  `mapImages_t`). 1E30C (gedeeld met opening): de bewegende tegels (`Fld_*TileAnim*`, `tileAnim_t`, `TILEANIM_*`), het
+  patroon van de cursorbalk (`Menu_StepCursorPattern`) en de bewegende kleuren (`Gfx_*ClutAnim*`, `clutAnim_t`,
+  `CLUTF_*`). 10770: `runFlags` met `RUNF_*` (in alle units die hem testen; in opening is hetzelfde woord de stap van
+  `main` en de film), `frameTimer`, `frameStep` en `vsyncMode` (beide nog `volatile`, met hun notitie), de start
+  (`Sys_StartUp`, `Game_Init`, `startState`, `startChoice` met `START_*`, `bootSettings_t`, `attractMode`, `showEnding`), de
+  mapwissel (`Fld_StepMapChange`, `mapChange`, `MAPCHGF_*`), het vliegen (`flightView`, `flightLevel`, `viewZoom`) en de
+  ordening (`bigOts`, `smallOts`, `rootOts`, `otMask`); `SYSF_METER`, `SYSF_CARD_SCREEN`, `SYSF_DEBUG_KEY`, `SYSF_DEBUG`;
+  33EE8's `Fld_ScrEnding` (start OPENING.EXE voor de eindfilm). 11D28: het scherm (`Gfx_InitScreen`, `Gfx_SetClearColour`,
+  `Gfx_UpdateDrawArea`, `Gfx_PutEnvs`; `frameEnvs`, `displayState` van besluit M, `drawAreas`). Boot, opening, ut0 en CDSTG
+  volgen. Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Alleen op gedrag berusten
+  `ACTF_LIFTABLE`, `ACTF_CHEST`, `ACTF_LOOSE`, `ACTF_HANPAN`, `ACTF_PLACE`, `ACTF_ANY_SIDE`, `BODYF_TESTED`,
+  `BODYF_PASSES_LEADER` en `BODYF_SOLID`; van `RUNF_ACTORS_HELD` is in main geen schrijver gevonden. Zonder duidelijke rol:
+  `func_80022980` (zet `D_800D2EFC`, dat niets leest), `D_800D2550`, `D_800D2560`, `D_800D2F0C`, `textSpacing.unk_2` en
+  `fldActor_t.unk_84`/`unk_9C`/`unk_9E` (werkwoorden van de mapprogramma's); de extensies `D_800D2568`/`70`/`78` en
+  33EE8's `func_80044F64`/`78`/`88` met `D_800D2624` (`viewZoom` bij een plaats op de wereldkaart) wachten op een naam.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -593,7 +618,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **H. `volatile` op `vsyncMode` (was `D_800D3024`) (besluit van de gebruiker, 2026-11-30): geaccepteerd**, zoals `frameStep` (was `D_800D300C`). Bewijs:
   `Btl_SetVSyncMode` (was `func_8006C638`) leest hem direct na zijn eigen store terug, de lege wachtlus in `func_800784E4` laadt hem elke ronde,
   en `Gfx_InitScreen` (was `func_8002298C`) zet de store vóór die van `frameStep` (was `D_800D300C`). Met `volatile` blijven alle C-functies exact; 55710's
-  `Sys_DrawMeter` (was `func_8006656C`) leest hem één keer (`if ( ( mode = D_800D3024 ) != 0 ) div = mode;`), zoals retail.
+  `Sys_DrawMeter` (was `func_8006656C`) leest hem één keer (`if ( ( mode = vsyncMode ) != 0 ) div = mode;`), zoals retail.
 - **I. `D_8012D790`: twee declaraties in het origineel (besluit van de gebruiker, 2026-12-01).** 13CAC gebruikt de
   global als laagaantallen (`s32[2][2]`); de onbereikbare functies 55710 `func_80067714` en 6491C `func_800770C4` zijn
   alleen exact met `extern s32 *D_8012D790;`. Die twee units definiëren `D_8012D790_AS_POINTER` (verbergt 13CAC.h's
@@ -627,9 +652,9 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   patroon, nooit los in een functie, (2) als per patroon is aangetoond dat een gewone toewijzing en een union andere
   bytes geven, en (3) met `// RULE-EXCEPTION: R4, <bewijs>` bij de macro. Toegepast (2026-12-02): `setTileXY4` en `setVertexXY` (13CAC),
   `clearCdLoc` (123A8), elk met de bytegroottes van toewijzing en union als bewijs.
-- **M. `displayState` (was `D_80104F00`)..`F08` als één object van 12 bytes (besluit van de gebruiker, 2026-12-07).** `main()` houdt
-  `&D_80104F08` over de framelus in een register, wat GCC 2.7 alleen doet voor een object groter dan small data. De drie
-  aangrenzende globals (displaymasker, vorig masker, buffer) zijn één struct `displayState_t` in `11D28.h`; `main()` is matched.
+- **M. `displayState` (was `D_80104F00`..`F08`) als één object van 12 bytes (besluit van de gebruiker, 2026-12-07).** `main()` houdt
+  `&displayState.buffer` over de framelus in een register, wat GCC 2.7 alleen doet voor een object groter dan small data. De drie
+  aangrenzende globals (displaymasker, vorig masker, buffer) zijn één struct `displayState_t` (was `unk80104F00_t`) in `11D28.h`; `main()` is matched.
 - **N. De records op `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C`: twee declaraties, zoals besluit I (besluit van de gebruiker,
   2026-12-07).** De header houdt de record-struct van 8 bytes (7EDCC leest `unk_6`). Units die het veld op +6 alleen als
   losse `s16` lezen (1EEF4 `func_80036AFC`: `D_800D2E0A`; 712B4 `Btl_PartyAim` (was `func_8008225C`), 74684 `Btl_MonsterStartSkill` (was `func_800871B4`): `D_800D2DFA`;
@@ -766,9 +791,9 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   zijn verwerkt. Niet toegepast: gedeelde helpers voor de groepsindexering in `btl_local.h` (kosten bytes in
   `Btl_CountMonsters` (was `func_8006E36C`), `Btl_SetMonsterObjFlags` (was `func_8006D32C`), `func_8006E3D0`). Opgelost 2026-12-12: het record op +0x7E in `unk801341E8_t` (lane 69; `Fld_SetMode` (was `func_80033FA0`) matched). Open: `func_800647A0` zonder prototype bij `Fld_DrawModeChars` (was `func_80066BBC`).
 - **Header-lane ronde 9 (2026-11-29):** de verzoeken uit main-lane 2 zijn verwerkt. `D_800C75EC` bleek een member
-  (`D_800C75E8[i][2]`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Opgelost 2026-12-12 (lane 76): het sub-object
+  (`flightViews[i][2]`, was `D_800C75E8`), en `UnkObj_8008E14C.unk_54` een union (`DVECTOR`/`long`, besluit C). Opgelost 2026-12-12 (lane 76): het sub-object
   `UnkGroups_80071C48` op `ctx + 0x50` (0x2598 bytes; `func_8006839C` matched). Open:
-  het commentaar "1EEF4 telt het op met 0x40" bij `D_800D2D9C[2]` in `game_state.h` (verloren bij het opvouwen van
+  het commentaar "1EEF4 telt het op met 0x40" bij `flightView[2]` (was `D_800D2D9C`) in `game_state.h` (verloren bij het opvouwen van
   `D_800D2DA0`, 2026-11-29).
 - **Header-lane ronde 10 (2026-11-29):** de verzoeken uit main-lane 3 zijn verwerkt; `D_800D2B20` is 8CCB8's
   `CVECTOR` (8CCB8's `.sbss` begint nu op 0x800D2B20).
@@ -799,7 +824,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `Fld_EffectScatter` (was `func_8003EC40`) (en de nieuwe `Fld_EffectShard` (was `func_8003F5D8`), `Fld_EffectOrbit` (was `func_80040420`)); 281D4's `func_8003BC4C` heeft dezelfde vorm.
 - **Header-lane ronde 16 (2026-12-02):** de verzoeken uit main-lane 13 zijn verwerkt: de secties van een actoranimatie
   in `game_state.h` (`unkActorAnimRec_t.unk_2` als `u16`, `unk_8`/`unk_C` als `unkActorAnimPart_t *`/`unkActorAnimCell_t *`),
-  `stepSound` (was `D_800D2604`)/`footprintStepSound` (was `D_800D2614`) in `281D4.h`, en `unk801322B8_t.unk_0`/`unk_8` als `u32` (de lezers schuiven en delen
+  `stepSound` (was `D_800D2604`)/`footprintStepSound` (was `D_800D2614`) in `281D4.h`, en `unk801322B8_t.unk_0`/`unk_8` (nu `frameTimer_t.vsyncs`/`frameVsyncs`) als `u32` (de lezers schuiven en delen
   unsigned; `unk_8` volgt omdat `Gfx_InitScreen` (was `func_8002298C`) beide in één geketende toewijzing wist). 281D4 `func_80038DF4` matcht.
 - **Bekende spelling (header-lane ronde 16): een `?:`-index.** `&p[c ? i + d : i]` laat fold de som over beide armen
   verdelen: de basis wordt vóór de test geladen, retail telt basis + index op (basis eerst), en cse volgt de join van
