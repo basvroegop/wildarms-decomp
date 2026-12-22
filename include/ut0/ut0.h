@@ -135,7 +135,7 @@ typedef struct {
     u_long              settings[4];        // gameSettings, the settings
     s32                 unk_1938[40];       // gameFlags
     u_long              unk_19D8[0x80];     // D_8010DFB8
-    s32                 unk_1BD8[20][2];    // D_800C7654
+    s32                 unk_1BD8[20][2];    // padActionMasks
     u8                  unk_1C78[0x5A];     // D_80019A98
     u8                  unk_1CD2[0x12C];    // cleared
 } saveData_t;

@@ -84,7 +84,7 @@ void func_8002298C( void )
 Fld_SetCullBounds
 
 Sets the bounds around the screen centre: the screen's, and those of the two records
-D_8012D288[0] and [1]. Each sum is written with the constant next to left / top: GCC 2.7
+fldWindows[0] and [1]. Each sum is written with the constant next to left / top: GCC 2.7
 folds ( P - K ) + Q into P + ( Q - K ), which gives retail's left + ( x - 32 )
 ================
 */
@@ -103,14 +103,14 @@ void Fld_SetCullBounds( void )
     cullTop = top - 32;
     cullRight = w / 2 + 32;
     cullBottom = h / 2 + 64;
-    cullWin0Left = left - 32 + D_8012D288[0].unk_8;
-    cullWin0Top = top - 32 + D_8012D288[0].unk_A;
-    cullWin0Right = left + 32 + D_8012D288[0].unk_8 + D_8012D288[0].unk_4 * 16;
-    cullWin0Bottom = top + 64 + D_8012D288[0].unk_A + D_8012D288[0].unk_6 * 16;
-    cullWin1Left = left - 32 + D_8012D288[1].unk_8;
-    cullWin1Top = top - 32 + D_8012D288[1].unk_A;
-    cullWin1Right = left + 32 + D_8012D288[1].unk_8 + D_8012D288[1].unk_4 * 16;
-    cullWin1Bottom = top + 64 + D_8012D288[1].unk_A + D_8012D288[1].unk_6 * 16;
+    cullWin0Left = left - 32 + fldWindows[0].unk_8;
+    cullWin0Top = top - 32 + fldWindows[0].unk_A;
+    cullWin0Right = left + 32 + fldWindows[0].unk_8 + fldWindows[0].unk_4 * 16;
+    cullWin0Bottom = top + 64 + fldWindows[0].unk_A + fldWindows[0].unk_6 * 16;
+    cullWin1Left = left - 32 + fldWindows[1].unk_8;
+    cullWin1Top = top - 32 + fldWindows[1].unk_A;
+    cullWin1Right = left + 32 + fldWindows[1].unk_8 + fldWindows[1].unk_4 * 16;
+    cullWin1Bottom = top + 64 + fldWindows[1].unk_A + fldWindows[1].unk_6 * 16;
 }
 
 /*

@@ -16,7 +16,7 @@
 // defined in the unit headers, which main.h includes after this one; the lead block
 // (unk80011420_t) points at both
 typedef struct fldActor_s fldActor_t;                   // 281D4.h
-typedef struct unk8012D0B0_t unk8012D0B0_t;             // 13CAC.h
+typedef struct screenFade_t screenFade_t;             // 13CAC.h
 
 /* Move cur one step toward target, without passing it (invented names, R7): 13CAC's
    Gfx_RunFades steps each colour component of its fades this way, and 41554's Menu_StepSprites a
@@ -74,7 +74,7 @@ typedef struct {
     u16     tpage;
     u16     upper;                  // bits 0-11: the tile drawn over it (0: none); 0x1000: no
                                     // base tile; 0x6000: the upper tile's kind (0x2000 sorted by
-                                    // depth in D_800E1140); 0x8000: semi-transparent
+                                    // depth in quadLists); 0x8000: semi-transparent
 } fldTile_t;
 
 /* The two 0x60-byte layers at fldLayers (D_801202E0 is element 1). The 4F968 page 5 test reads
@@ -116,10 +116,10 @@ typedef struct {
 #define LAYERF_DIRTY_BUF        0x00000015  // the three redraw bits of buffer 0 (<< buf)
 #define LAYERF_DIRTY_ALL        0x0000003F  // all of them
 #define LAYERF_MOVED            0x00000040  // the view was moved or turned (Gfx_IsViewMoved)
-#define LAYERF_WINDOW_DIRTY_BUF 0x00004000  // redraw the D_8012D288 windows in buffer 0 (<< buf)
+#define LAYERF_WINDOW_DIRTY_BUF 0x00004000  // redraw the fldWindows windows in buffer 0 (<< buf)
 #define LAYERF_WINDOW_DIRTY     0x0000C000  // in both (Fld_RedrawWindows): a
                                             // bit per frame buffer
-#define LAYERF_WINDOW0          0x00010000  // drawn in D_8012D288 window 0 instead of the screen
+#define LAYERF_WINDOW0          0x00010000  // drawn in fldWindows window 0 instead of the screen
 #define LAYERF_WINDOW1          0x00020000  // and in window 1
 #define LAYERF_WINDOWS          0x00030000
 #define LAYERF_FADE_OUT         0x20000000  // the brightness fades to 0, else up to 0x80
@@ -389,11 +389,11 @@ typedef struct {
                                     // GTE while the view moves, 0x4 in waving strips, 0x1000
                                     // (1EEF4 clears it), 0x2000 set up and in view
                                     // (Fld_UpdateActors), 0x4000 / 0x8000 drawn again in
-                                    // D_8012D288 window 0 / 1 (Fld_RunAnim)
+                                    // fldWindows window 0 / 1 (Fld_RunAnim)
     u16     hold;                   // frames left of the frame; 0x8000: stopped
     s16     frame;                  // the frame of the entry
     u8      loops;                  // counted down at each stop; Fld_RunAnim returns 1 at 0
-    u8      depth;                  // its D_800E1140 record, depth / 2 (odd: 0x200 deeper)
+    u8      depth;                  // its quadLists record, depth / 2 (odd: 0x200 deeper)
     u8      r;                      // colour r, g, b (0x80 by default, func_8003BADC)
     u8      g;
     u8      b;
@@ -417,7 +417,7 @@ typedef struct {
 // and compares it with each actor's, and Fld_SetTint / Fld_IsTintDone (1EEF4) take it with the
 // animation
 typedef struct {
-    s32     flags;          // 0x1 in view and 0x10000 / 0x20000 in a D_8012D288 window
+    s32     flags;          // 0x1 in view and 0x10000 / 0x20000 in a fldWindows window
                             // (Fld_UpdateActors), 0x2, 0x40, 0x100 (0x102: func_8003B7B4),
                             // 0x20000000 (func_8003B1B0), 0x80000000 (func_8003B068); a
                             // character's 0x80 (472B0, 53710)
@@ -1086,7 +1086,7 @@ typedef struct {
     s32                 *unk_40;                            // gameFlags
     unk8010DFB8_t       *unk_44;                            // D_8010DFB8
     fldMap_t       *unk_48;                            // fldMap
-    unk8012D0B0_t       *unk_4C;                            // D_8012D0B0
+    screenFade_t       *unk_4C;                            // screenFade
     MATRIX              *(*RotMatrix)( SVECTOR *r, MATRIX *m );
     MATRIX              *(*TransMatrix)( MATRIX *m, VECTOR *v );
     MATRIX              *(*ScaleMatrix)( MATRIX *m, VECTOR *v );

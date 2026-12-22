@@ -635,7 +635,7 @@ void Btl_ResetScreen( btlCtx_t *ctx )
 // the battle overlay's work area at a fixed address: 32 effect records, 12 unit objects, then
 // D_800D3020's area (invented name)
 #define BTL_WORK_AREA       0x8016B578
-// the size of one party model's animation buffer, three of them from D_8010EE30 (invented name)
+// the size of one party model's animation buffer, three of them from quadAreas (invented name)
 #define BTL_ANIM_BUF_SIZE   0x1800
 
 /*
@@ -645,7 +645,7 @@ Btl_InitCtx
 Clears all of ctx and sets up a battle: the colours, vector, turn and matrix from .data, the
 screen offsets (Btl_ResetScreen), and carves the pools: per buffer the POLY_FT3s, sprites and
 DR_MODEs in D_800EB9D8 and the POLY_F3s and lines in D_80106538; the objects, models and parts
-in the second record of the field's D_800E1140 (marked in use and empty, as Fld_InitQuadLists does);
+in the second record of the field's quadLists (marked in use and empty, as Fld_InitQuadLists does);
 the part data and vertices in D_800F7F28; the effects and unit objects in the overlay's work
 area; the party's animation buffers, and the party group ctx->groups.group[GROUP_PARTY]
 ================
@@ -677,9 +677,9 @@ void Btl_InitCtx( btlCtx_t *ctx )
         pool += 512 * sizeof( POLY_F3 );
         btlLinePrims[i] = (LINE_G2 *)pool;
     }
-    D_800E1140[1].unk_2 = 1;
-    D_800E1140[1].unk_0 = 0;
-    pool = (u8 *)D_800E1140[1].unk_4;
+    quadLists[1].unk_2 = 1;
+    quadLists[1].unk_0 = 0;
+    pool = (u8 *)quadLists[1].unk_4;
     btlAnimObjs = (btlAnimObj_t *)pool;
     pool += 72 * sizeof( btlAnimObj_t );
     btlModels = (btlModel_t *)pool;
@@ -696,7 +696,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
     ctx->effects = btlEffects;
     pool += 12 * sizeof( btlObj_t );
     for ( i = 0; i < 3; i++ ) {
-        ctx->animBufs[i] = (u8 *)D_8010EE30 + i * BTL_ANIM_BUF_SIZE;
+        ctx->animBufs[i] = (u8 *)quadAreas + i * BTL_ANIM_BUF_SIZE;
     }
     D_800D3020 = pool;
     ctx->party = &ctx->groups.group[GROUP_PARTY];
@@ -1449,7 +1449,7 @@ void Btl_Enter( void )
 ================
 Btl_RestoreFieldQuads
 
-Sets up the quads of 13CAC's second D_800E1140 record as POLY_FT4s, both buffers
+Sets up the quads of 13CAC's second quadLists record as POLY_FT4s, both buffers
 ================
 */
 void Btl_RestoreFieldQuads( void )
@@ -1459,7 +1459,7 @@ void Btl_RestoreFieldQuads( void )
 
     for ( i = 0; i < 256; i++ ) {
         for ( j = 0; j < 2; j++ ) {
-            SetPolyFT4( &D_800E1140[1].unk_4[i].unk_0[j] );
+            SetPolyFT4( &quadLists[1].unk_4[i].unk_0[j] );
         }
     }
 }

@@ -3598,7 +3598,7 @@ Fld_StepLeaderScript), the ground under the leader, the input and the chain of s
 (Fld_MoveLeader) and the carried actor, decides whether the windows may show (windowsOn, after
 30 frames), and starts the records of the player's unk_10 flags. Then places the player's
 animation and leaderShadow on the screen as Fld_EffectFootprint does, marks the leader inside the
-D_8012D288 windows, adds the script's push fldMap.scrollSumX to the step and keeps the last 16
+fldWindows windows, adds the script's push fldMap.scrollSumX to the step and keeps the last 16
 places of the leader
 
 What the bytes fix: leaderShadow is placed through a pointer (its stores are absolute and the
@@ -3747,7 +3747,7 @@ s32 Fld_RunPlayer( s32 v )
         v = Fld_StepLift( game, v, &walk );
         func_80044F88( body );
         windowsOn = fldMap.header->unk_9 && walk == 0 && pl->dash.state == 0
-                     && pl->act.state == 0 && D_8012D0B0.unk_0 == 0
+                     && pl->act.state == 0 && screenFade.unk_0 == 0
                      && !( D_800D2C50 & 0x40000006 );
         if ( ( D_800D2C50 & 0x2 ) && D_800D2DC0 ) {
             windowsOn = 1;
@@ -3926,8 +3926,8 @@ s32 Fld_RunPlayer( s32 v )
     leaderShadow.flags &= 0x3FFF;
     if ( windowsOn ) {
         if ( fldLayers[1].flags & LAYERF_WINDOW0 ) {
-            wx = body->x - D_8012D288[0].unk_0 * 16 + D_8012D288[0].unk_8 - viewW / 2;
-            wz = body->z - D_8012D288[0].unk_2 * 16 - 8 + D_8012D288[0].unk_A - viewH / 2;
+            wx = body->x - fldWindows[0].unk_0 * 16 + fldWindows[0].unk_8 - viewW / 2;
+            wz = body->z - fldWindows[0].unk_2 * 16 - 8 + fldWindows[0].unk_A - viewH / 2;
             if ( cullWin0Left < wx && wx < cullWin0Right
                  && cullWin0Top < wz && wz < cullWin0Bottom ) {
                 body->flags |= 0x10000;
@@ -3936,8 +3936,8 @@ s32 Fld_RunPlayer( s32 v )
             }
         }
         if ( fldLayers[1].flags & LAYERF_WINDOW1 ) {
-            wx = body->x - D_8012D288[1].unk_0 * 16 + D_8012D288[1].unk_8 - viewW / 2;
-            wz = body->z - D_8012D288[1].unk_2 * 16 - 8 + D_8012D288[1].unk_A - viewH / 2;
+            wx = body->x - fldWindows[1].unk_0 * 16 + fldWindows[1].unk_8 - viewW / 2;
+            wz = body->z - fldWindows[1].unk_2 * 16 - 8 + fldWindows[1].unk_A - viewH / 2;
             if ( cullWin1Left < wx && wx < cullWin1Right
                  && cullWin1Top < wz && wz < cullWin1Bottom ) {
                 body->flags |= 0x20000;
@@ -3988,7 +3988,7 @@ Fld_RunFrame
 
 The field's frame: the view, the records (Fld_RunEffects), then the player's animation (scaled by
 fldLeaderMove while the leader has flag 0x80 or 0x40) and the two .bss animations leaderShadow and
-liftShadow; with leader flags 0x10000 and 0x20000 the D_8012D288 windows follow the leader
+liftShadow; with leader flags 0x10000 and 0x20000 the fldWindows windows follow the leader
 ================
 */
 // guess: ot and buf unused: the body reads neither, and Fld_Frame passes them
@@ -4024,18 +4024,18 @@ void Fld_RunFrame( u_long **ot, s32 buf )
         }
     }
     if ( game->leader->body.flags & 0x10000 ) {
-        D_8012D288[0].unk_C = D_8012D288[0].unk_8
-                              + ( game->leader->body.x - D_8012D288[0].unk_0 * 16 )
+        fldWindows[0].unk_C = fldWindows[0].unk_8
+                              + ( game->leader->body.x - fldWindows[0].unk_0 * 16 )
                               - viewW / 2;
-        D_8012D288[0].unk_E = game->leader->body.z - D_8012D288[0].unk_2 * 16 - 8
-                              + D_8012D288[0].unk_A - viewH / 2;
+        fldWindows[0].unk_E = game->leader->body.z - fldWindows[0].unk_2 * 16 - 8
+                              + fldWindows[0].unk_A - viewH / 2;
     }
     if ( game->leader->body.flags & 0x20000 ) {
-        D_8012D288[1].unk_C = D_8012D288[1].unk_8
-                              + ( game->leader->body.x - D_8012D288[1].unk_0 * 16 )
+        fldWindows[1].unk_C = fldWindows[1].unk_8
+                              + ( game->leader->body.x - fldWindows[1].unk_0 * 16 )
                               - viewW / 2;
-        D_8012D288[1].unk_E = game->leader->body.z - D_8012D288[1].unk_2 * 16 - 8
-                              + D_8012D288[1].unk_A - viewH / 2;
+        fldWindows[1].unk_E = game->leader->body.z - fldWindows[1].unk_2 * 16 - 8
+                              + fldWindows[1].unk_A - viewH / 2;
     }
     if ( draw ) {
         y = game->leader->body.y >> 5;

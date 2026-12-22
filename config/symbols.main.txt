@@ -1626,6 +1626,57 @@ targetShotTurns = 0x800C9390;
 camShotStep = 0x800D2FDC;
 camPresets = 0x8012D760;
 
+// 13CAC, 2D704 (lane 122): the field's windows, the quad lists, the screen fade, the mouse cursor,
+// the place name, the controllers' actions, the grapple's rope, the resources; the field effects,
+// their kinds and tables, the Hanpan's trail, the quarter tiles
+fldWindows = 0x8012D288;
+quadLists = 0x800E1140;
+screenFade = 0x8012D0B0;
+mouseCursor = 0x8010E7C0;
+placeNameW = 0x800D2EBC;
+placeNameRise = 0x800D2E9C;
+placeNameSprts = 0x8012D088;
+placeNameModes = 0x8012CED0;
+padActionMasks = 0x800C7654;
+repeatActions = 0x800C76F4;
+repeatCounts = 0x800C7700;
+resetHeld = 0x800D25E0;
+padActions = 0x800D2EF0;
+padPressed = 0x800D2FF4;
+padReleased = 0x800D2FEC;
+ropeLines = 0x800D3070;
+iconCorners = 0x800C7714;
+quadAreas = 0x8010EE30;
+bgR = 0x800D2F70;
+bgG = 0x800D2F50;
+bgB = 0x800D2F40;
+lastResource = 0x800D2E60;
+fldEffects = 0x8012DEA8;
+effectKinds = 0x800C7EA4;
+footprintAnims = 0x800C7DE4;
+footprintFlips = 0x800C7DFC;
+footprintDX = 0x800C7E14;
+footprintDZ = 0x800C7E2C;
+hanpanAnims = 0x800C7E44;
+hanpanFlips = 0x800C7E5C;
+grappleAnims = 0x800C7E74;
+grappleFlips = 0x800C7E8C;
+shardDX = 0x800C7F54;
+shardDY = 0x800C7F5C;
+footprintTime = 0x800D2DCC;
+bombCount = 0x800D2E20;
+footprintCount = 0x800D2E4C;
+footprintSide = 0x800D2CBC;
+effectFrames = 0x800D261C;
+effectsMade = 0x800D2F8C;
+effectShadow = 0x800E0590;
+hanpanTrailAnims = 0x8012D828;
+hanpanTrailDirs = 0x8012D880;
+hanpanTrailX = 0x8012DAC0;
+hanpanTrailZ = 0x8012DB38;
+quarterAttrs = 0x80134B58;
+grappleRope = 0x800D2CA0;
+
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
 // system of 41554 (Menu_*, include/main/menu_window.h) and the main menu helpers of 472B0.

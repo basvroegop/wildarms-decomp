@@ -593,12 +593,12 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **Q. B3 voor arrays (besluit van de gebruiker, 2026-12-12).** B3 geldt ook voor een array van één type uit de functie of
   haar familie (`RECT rects[2]`, `UnkEffectEntry_80087A74 entries[17]`), als `make eucheck` het gat als **source** indeelt.
   Het label noemt type, aantal en het EU-bewijs. Zonder EU-bevestiging (eu-only, mixed zonder EU-deel) blijft het open.
-- **R. Twee views op één global, zoals I en N (besluit van de gebruiker, 2026-12-12).** 2D704 ziet `D_800D2CA0` als groter
+- **R. Twee views op één global, zoals I en N (besluit van de gebruiker, 2026-12-12).** 2D704 ziet `grappleRope` (was `D_800D2CA0`) als groter
   object (`Fld_EffectGrapple` (was `func_80041AE8`)), 1EEF4 ziet `D_80117A38` zo (`Fld_StepDash` (was `func_800329B8`)). Die unit verbergt de header-declaratie met een
   guard en declareert de global zelf als array, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision R`. Alleen waar de
   bytes het tonen. Ongesized (`extern RECT D_800D2CA0[];`) waar de bytes alleen tonen dat het object niet klein is en geen
   grootte (een gesizede `s32[3]` zou libcd's `D_80117A3C` overlappen); dit is de enige toegestane vorm van `extern x[]`, en
-  alleen onder deze guard. Uitgevoerd 2026-12-12 (`D_800D2CA0_AS_ARRAY`, `D_80117A38_AS_ARRAY`). **Uitgebreid (gebruiker,
+  alleen onder deze guard. Uitgevoerd 2026-12-12 (`GRAPPLE_ROPE_AS_ARRAY` (was `D_800D2CA0_AS_ARRAY`), `D_80117A38_AS_ARRAY`). **Uitgebreid (gebruiker,
   2026-12-13):** R geldt ook voor de eigenaar zelf als er maar één view is, mits US en EU het object als groot behandelen
   (6C9EC `D_800C9468_AS_ARRAY`, `func_8007F42C`).
 - **S. Een local met een handleradres (besluit van de gebruiker, 2026-12-12): geaccepteerd als EU het bevestigt.** 55710

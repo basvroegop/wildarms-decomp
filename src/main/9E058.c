@@ -79,7 +79,7 @@ s32 func_800AEFA8( s32 mask )
 ================
 func_800AEFD8
 
-Opens the panel at D_800D29B4 and takes the bit numbers of the D_800C7654 masks of the six
+Opens the panel at D_800D29B4 and takes the bit numbers of the padActionMasks masks of the six
 entries of D_800CAD14
 ================
 */
@@ -97,7 +97,7 @@ void func_800AEFD8( void )
     D_800D2B84 = 8;
     for ( i = 0; i < 6; i++ ) {
         for ( j = 0; j < 2; j++ ) {
-            D_800DD5D0[i][j] = func_800AEFA8( D_800C7654[D_800CAD14[i]][j] );
+            D_800DD5D0[i][j] = func_800AEFA8( padActionMasks[D_800CAD14[i]][j] );
         }
     }
 }
@@ -119,7 +119,7 @@ func_800AF0F4
 The pad input of the panel: moves the cursor (rows 0..7, columns 0..1), binds the pressed
 button to the entry under the cursor (pressing its own button again clears it; an entry that had
 the button, among rows 0..4 or within row 5, gets the old binding), resets the bindings (row 6)
-or applies them to D_800C7654 (row 7, refused while an entry has none)
+or applies them to padActionMasks (row 7, refused while an entry has none)
 ================
 */
 void func_800AF0F4( s32 pad )
@@ -163,9 +163,9 @@ void func_800AF0F4( s32 pad )
             Snd_Play( 0 );
         }
     }
-    if ( D_800D2FF4 != 0 && D_800D2FF4 < 0x1000 && D_800D2B84 < 6 ) {
+    if ( padPressed != 0 && padPressed < 0x1000 && D_800D2B84 < 6 ) {
         Snd_Play( 1 );
-        bit = func_800AEFA8( D_800D2FF4 );
+        bit = func_800AEFA8( padPressed );
         if ( D_800DD5D0[D_800D2B84][D_800D2B80] == bit ) {
             D_800DD5D0[D_800D2B84][D_800D2B80] = 0;
             return;
@@ -207,9 +207,9 @@ void func_800AF0F4( s32 pad )
             for ( i = 0; i < 6; i++ ) {
                 for ( j = 0; j < 2; j++ ) {
                     if ( D_800DD5D0[i][j] != 0 ) {
-                        D_800C7654[D_800CAD14[i]][j] = 1 << ( D_800DD5D0[i][j] - 1 );
+                        padActionMasks[D_800CAD14[i]][j] = 1 << ( D_800DD5D0[i][j] - 1 );
                     } else {
-                        D_800C7654[D_800CAD14[i]][j] = 0;
+                        padActionMasks[D_800CAD14[i]][j] = 0;
                     }
                 }
             }

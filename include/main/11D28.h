@@ -36,7 +36,7 @@ extern volatile s32     D_800D3024;         // VSync mode of the main loop; vola
 extern s16              viewW;              // width
 extern s16              viewH;              // height
 // The cull bounds (Fld_SetCullBounds): the view's edges around its centre, 32 pixels out (64 at
-// the bottom), and the same for the two D_8012D288 windows. 281D4's Fld_ActorWander stops an actor
+// the bottom), and the same for the two fldWindows windows. 281D4's Fld_ActorWander stops an actor
 // that would wander out of them, and its actor loop Fld_UpdateActors tests the actors against them
 extern s16              cullLeft;           // the view: left
 extern s16              cullRight;          // right

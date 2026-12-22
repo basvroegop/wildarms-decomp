@@ -370,10 +370,10 @@ void Menu_EditorInput( s32 pad )
         padHeld |= 0x40000000;
     }
     if ( pad & 0x200000 ) {
-        D_800D2FF4 |= 0x40000000;
+        padPressed |= 0x40000000;
     }
     if ( pad & 0x80000 ) {
-        D_800D2FF4 |= 0x80000000;
+        padPressed |= 0x80000000;
     }
     D_801BF9EC = D_8012D228.unk_0.x;
     D_801BF9F0 = D_8012D228.unk_0.y;
@@ -649,7 +649,7 @@ void Menu_EditorInput( s32 pad )
             }
         }
     }
-    if ( D_800D2FF4 & 0x40000000 ) {
+    if ( padPressed & 0x40000000 ) {
         if ( D_801BF9EC >= 28 && D_801BF9EC < 148 && D_801BF9F0 >= 165 && D_801BF9F0 < 181 ) {
             D_801BF9C4 = ( D_801BF9EC - 28 ) / 8;
             D_801BF9C8 = 0;
@@ -669,7 +669,7 @@ void Menu_EditorInput( s32 pad )
             }
         }
     }
-    if ( D_800D2FF4 & 0x80000000 ) {
+    if ( padPressed & 0x80000000 ) {
         if ( D_801BF9EC >= 24 && D_801BF9EC < 152 && D_801BF9F0 >= 32 && D_801BF9F0 < 160 ) {
             x = ( D_801BF9EC - 24 ) / 8;
             y = ( D_801BF9F0 - 32 ) / 8;
@@ -702,7 +702,7 @@ void Menu_IconEditorFrame( s32 pad )
     s32 j;
 
     Menu_EditorInput( pad );
-    if ( !( D_800D2FF4 & 0x40000000 ) ) {
+    if ( !( padPressed & 0x40000000 ) ) {
         return;
     }
     for ( i = 0; i < 16; i++ ) {
@@ -899,7 +899,7 @@ void Menu_WindowEditorFrame( s32 pad )
     s32 i;
 
     Menu_EditorInput( pad );
-    if ( !( D_800D2FF4 & 0x40000000 ) ) {
+    if ( !( padPressed & 0x40000000 ) ) {
         return;
     }
     for ( i = 0; i < 9; i++ ) {

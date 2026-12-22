@@ -4523,7 +4523,7 @@ void Menu_LeaveScreen( void )
         Menu_EnterScreen( screenStack[screenDepth], screenArgs[screenDepth], 0 );
     }
     padHeld = 0;
-    D_800D2FF4 = 0;
+    padPressed = 0;
 }
 
 /*

@@ -482,7 +482,7 @@ boundaries stay where they are and are only noted.
   subsegment. `func_80038DF4` (`281D4`) reaches `D_800D2600`..`D_800D2614` through `$gp`, while `1EEF4`
   and `33EE8` reach them only absolutely; `1EEF4` reaches `D_800D25EC`..`D_800D25FC` through `$gp`, and
   `281D4` reaches `D_800D25EC` absolutely. `D_800D2618` (absolute users only) lies between `281D4`'s
-  `D_800D2614` and `2D704`'s `D_800D261C`, so it is `281D4`'s too. Split as an asm `sdata` subsegment
+  `D_800D2614` and `2D704`'s `effectFrames`, so it is `281D4`'s too. Split as an asm `sdata` subsegment
   (`1EEF4` 800D25EC-800D2600, `281D4` 800D2600-800D261C); the text boundary is unchanged.
 - **Weak, not moved:** `6491C | 6824C` (the line-set functions `Btl_OpenModel`-`Btl_NewLineSet` (were
   `func_800789BC`-`func_80078DB0`) just before `6824C` use the same pools; section 5, lane 121). The weak boundary inside `515FC` at 0x80062804 was moved in section 9, on

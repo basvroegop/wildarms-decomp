@@ -44,7 +44,7 @@ void Btl_ComposePart( btlObj_t *obj, s32 idx );
 // the animated sprites: a btlAnimObjs record's model (its unk_50), its quads, in two passes
 // (Btl_DrawAnimObjs)
 void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags );
-void Btl_DrawQuadAnim( unk800E1140_t *dst, btlQuadAnim_t *mdl, u_long *ot, s32 buf, s32 layer );
+void Btl_DrawQuadAnim( quadList_t *dst, btlQuadAnim_t *mdl, u_long *ot, s32 buf, s32 layer );
 // the meshes: model, shadow and field
 void Btl_DrawMesh( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
                     MATRIX *base, s32 flags );

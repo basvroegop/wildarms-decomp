@@ -728,14 +728,14 @@ Fld_PlaceActors
 Places the map's actors: the spawn records of file 0xCC in set 0, first those whose definition
 has flag 0x1, then the others; with worldMode bit 0 the party (Fld_PlaceVehicle); then each
 character outside the party that stands on this map, as its kind of fldMap.header, with
-the D_8012D288 windows centred on the first two of them
+the fldWindows windows centred on the first two of them
 ================
 */
 void Fld_PlaceActors( void )
 {
     fldActor_t          *actor;
     unkActorSpawn_t     *spawn;
-    unk8012D288_t       *win;
+    fldWindow_t       *win;
     s32                 set;
     s32                 i;
     s32                 n;
@@ -783,7 +783,7 @@ void Fld_PlaceActors( void )
             actor->body.z = gameState.places[i].body.z;
             actor->body.dir = actor->body.facing = gameState.places[i].body.dir;
             if ( fldMap.header->unk_9 != 0 ) {
-                win = &D_8012D288[n];
+                win = &fldWindows[n];
                 win->unk_0 = actor->body.x / 16 - win->unk_4 / 2;
                 win->unk_2 = actor->body.z / 16 - win->unk_6 / 2;
                 fldLayers[1].flags |= LAYERF_DRAWN;
@@ -1361,7 +1361,7 @@ Fld_ActorWander
 Wander handler of an actor: while it is held (unk_64) it stops and turns to face the party leader;
 on attribute 0x30001 it picks a new random direction (one of 0, 6, 12, 18) or a pause every
 unk_8E frames, steps (Fld_MoveActor) and stops when the step would leave the screen and both
-D_8012D288 windows
+fldWindows windows
 ================
 */
 void Fld_ActorWander( fldActor_t *actor )
@@ -1455,9 +1455,9 @@ void Fld_ActorWander( fldActor_t *actor )
     if ( windowsOn != 0 && ( fldLayers[1].flags & LAYERF_WINDOWS ) ) {
         in = 0;
         if ( fldLayers[1].flags & LAYERF_WINDOW0 ) {
-            sx = place.body.x - D_8012D288[0].unk_0 * 16 + D_8012D288[0].unk_8
+            sx = place.body.x - fldWindows[0].unk_0 * 16 + fldWindows[0].unk_8
                 - viewW / 2;
-            sy = place.body.z - D_8012D288[0].unk_2 * 16 - 8 + D_8012D288[0].unk_A
+            sy = place.body.z - fldWindows[0].unk_2 * 16 - 8 + fldWindows[0].unk_A
                 - viewH / 2;
             if ( cullWin0Left < sx && sx < cullWin0Right
                  && cullWin0Top < sy && sy < cullWin0Bottom ) {
@@ -1465,9 +1465,9 @@ void Fld_ActorWander( fldActor_t *actor )
             }
         }
         if ( fldLayers[1].flags & LAYERF_WINDOW1 ) {
-            sx = place.body.x - D_8012D288[1].unk_0 * 16 + D_8012D288[1].unk_8
+            sx = place.body.x - fldWindows[1].unk_0 * 16 + fldWindows[1].unk_8
                 - viewW / 2;
-            sy = place.body.z - D_8012D288[1].unk_2 * 16 - 8 + D_8012D288[1].unk_A
+            sy = place.body.z - fldWindows[1].unk_2 * 16 - 8 + fldWindows[1].unk_A
                 - viewH / 2;
             if ( cullWin1Left < sx && sx < cullWin1Right
                  && cullWin1Top < sy && sy < cullWin1Bottom ) {
@@ -1925,12 +1925,12 @@ Updates every actor for one frame: clears flag 0x2000 of the ones too far from t
 the handler of its state (D_800C7DB8; states from 64 on run the map's exec with argc 64 - state),
 moves it by its step (stopping it on the target of D_8011FB08), places it on the screen (anim
 unk_26) and sets body flag 0x1 / anim flag 0x2000 while it is in view, 0x10000 / 0x4000 and
-0x20000 / 0x8000 while it is under window 1 or 2 of D_8012D288
+0x20000 / 0x8000 while it is under window 1 or 2 of fldWindows
 ================
 */
 void Fld_UpdateActors( void )
 {
-    s32 win1;           // the leader's layer record has window 1 / 2 of D_8012D288 on
+    s32 win1;           // the leader's layer record has window 1 / 2 of fldWindows on
     s32 win2;
     s32 left;           // the view bounds (Fld_SetCullBounds), cached
     s32 right;
@@ -1966,13 +1966,13 @@ void Fld_UpdateActors( void )
     s32 scale;
     s32 row;
     s32 halfW;
-    unk8012D288_t *area1;
-    unk8012D288_t *area2;
+    fldWindow_t *area1;
+    fldWindow_t *area2;
     SVECTOR *pos;
     s32 halfD;
 
-    area1 = &D_8012D288[0];
-    area2 = &D_8012D288[1];
+    area1 = &fldWindows[0];
+    area2 = &fldWindows[1];
     lx = gameState.leader->body.x + gameState.leader->body.centreX;
     lz = gameState.leader->body.z + gameState.leader->body.centreZ;
     lw = gameState.leader->body.width;
@@ -2202,7 +2202,7 @@ Fld_DrawActors
 
 Draws the actors: each shown one (body flags 0x2 and one of 0x30001, not 0x40000000, playing an
 entry) gets its layer, its fade colour (areaGlow) or Fld_StepTint's, and moves the
-D_8012D288 window it carries (0x10000, 0x20000); state 8 draws with the layer's view scaled by
+fldWindows window it carries (0x10000, 0x20000); state 8 draws with the layer's view scaled by
 unk_86/unk_88, flag 0x40 with it scaled by the growing unk_7C/unk_80; state 4 draws D_80104610
 over it
 ================
@@ -2213,8 +2213,8 @@ void Fld_DrawActors( u_long *ot, s32 buf )
     fldBody_t           *body;
     fldAnim_t           *anim;
     view_t       *view;
-    unk8012D288_t       *win0;
-    unk8012D288_t       *win1;
+    fldWindow_t       *win0;
+    fldWindow_t       *win1;
     u32                 flags;
     s32                 fade;
     s32                 t;
@@ -2225,8 +2225,8 @@ void Fld_DrawActors( u_long *ot, s32 buf )
     fade = areaGlow;
     n = D_800D2D1C;
     t = nextArea;
-    win0 = &D_8012D288[0];
-    win1 = &D_8012D288[1];
+    win0 = &fldWindows[0];
+    win1 = &fldWindows[1];
     for ( i = 0, actor = D_80120350; i < n; i++, actor++ ) {
         body = &actor->body;
         flags = body->flags;

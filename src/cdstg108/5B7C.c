@@ -72,7 +72,7 @@ void func_80154C38( unk800D2D38_t *rec )
 ================
 func_80154D20
 
-Starts main's screen fade (D_8012D0B0) from the colour (arg0, arg1, arg2) to (arg3, arg4,
+Starts main's screen fade (screenFade) from the colour (arg0, arg1, arg2) to (arg3, arg4,
 arg5); the sign of arg7 picks the kind, its size goes to unk_4. A copy of WILDARMS.EXE's
 Gfx_SetFade, through the interface table; nothing in this program calls it
 ================

@@ -3484,7 +3484,7 @@ Fld_StartTool
 
 Starts the player's action unk_14A with kind when nothing else holds the player: no menu
 (worldMode, D_800D2C38), kind not 0xFF, the player idle (no action, Fld_IsPlayerBusy, unk_58,
-unk_60, the leader's flag 0x80, unk_18 0x8E000) and, for the Hanpan, no D_8012DEA8 record of kind
+unk_60, the leader's flag 0x80, unk_18 0x8E000) and, for the Hanpan, no fldEffects record of kind
 0x10; otherwise clears toolRequest
 ================
 */
@@ -3763,7 +3763,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                 act->state = -2;
             }
         } else if ( act->state == -2 ) {
-            if ( D_8012D0B0.unk_0 == 2 ) {
+            if ( screenFade.unk_0 == 2 ) {
                 act->state = 0;
             }
         }
@@ -3936,7 +3936,7 @@ void Fld_LoadMapData( void )
     } else {
         fldMap.exec = NULL;
     }
-    D_800D2E9C = 0;
+    placeNameRise = 0;
 }
 
 /*
@@ -4707,7 +4707,7 @@ s32 Fld_ScrGoTo( void )
             D_800D2F0C = 1;
         }
         if ( kind < 0x80 ) {
-            D_800D2E9C = 1;
+            placeNameRise = 1;
             fldMap.scrollTime = -1;
             game->unk_470 = x;
             game->unk_474 = z;
@@ -4916,7 +4916,7 @@ s32 Fld_ScrWait( s32 op )
 ================
 Fld_ScrShowActor
 
-Script command op (0xF or 0x10) on the 16-bit id after it: 1000 frees the D_8012DEA8 records
+Script command op (0xF or 0x10) on the 16-bit id after it: 1000 frees the fldEffects records
 of kind 0x10; 0 sets (0xF) or clears (0x10) the leader's flag 1; else the actor (-1
 Fld_ScrGetActor's, a negative id a script variable, else the func_8003AE04 actor of that kind,
 -id when there is none) gets func_8003B418 (0xF) or func_8003B528 (0x10)
@@ -5750,7 +5750,7 @@ s32 Fld_ScrSetTarget( void )
 ================
 Fld_ScrWindow
 
-Script command on the second layer's windows (D_8012D288, bits 16 and 17 of fldLayers[1]):
+Script command on the second layer's windows (fldWindows, bits 16 and 17 of fldLayers[1]):
 a mode byte and a 16-bit value. Mode 1 or 2 opens window mode - 1 at the place and size after
 it (-1, -2 close it); the layer is drawn with them while one is open (D_800D2DC0). Mode 0
 opens the next free window on the actor of that kind, when the map allows it (unk_9)
@@ -5759,7 +5759,7 @@ opens the next free window on the actor of that kind, when the map allows it (un
 s32 Fld_ScrWindow( void )
 {
     fldActor_t *actor;
-    unk8012D288_t *win;
+    fldWindow_t *win;
     s16 id;
     s16 mode;
     s32 i;
@@ -5768,7 +5768,7 @@ s32 Fld_ScrWindow( void )
     id = fldMap.script[0] | ( fldMap.script[1] << 8 );
     fldMap.script += 2;
     if ( mode != 0 ) {
-        win = &D_8012D288[ABS( mode ) - 1];
+        win = &fldWindows[ABS( mode ) - 1];
         win->unk_0 = id;
         win->unk_2 = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
@@ -5807,7 +5807,7 @@ s32 Fld_ScrWindow( void )
         if ( fldMap.header->unk_9 != 0 ) {
             actor = Fld_GetActor( func_8003AE04( id, 0 ) );
             i = ( fldLayers[1].flags >> 16 ) & 1;
-            win = &D_8012D288[i];
+            win = &fldWindows[i];
             win->unk_0 = actor->body.x / 16 - win->unk_4 / 2;
             win->unk_2 = actor->body.z / 16 - win->unk_6 / 2;
             fldLayers[1].flags |= LAYERF_DRAWN;

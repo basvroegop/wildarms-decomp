@@ -59,7 +59,7 @@ keep their `D_` placeholder until their role is clear.
 | `51BE4.h` | the sound driver (`Snd_*`): the XA and music track records (`sndXa_t`, `sndTrack_t`), the VAB, sequence and voice tables, the request bits `SND_*`, `TRACKF_*`, `SNDF_*` (its sound records `sndSfx_t` are in `game_state.h`) | 51BE4 |
 | `53710.h`, `53D38.h` | the printer (`Sys_VSprintf`, `Sys_Print`; the number buffer, `fontPage_t`); the LZSS images and stream (`Sys_Lz*`) | the unit |
 | `1E30C.h` | the VRAM transfer queue (`Gfx_QueueVram`, `vramQueue*`, `VRAMQ_*`), the animated tiles (`D_80104648`) and the colour tables (`D_8012FA58`) | 1E30C |
-| `13CAC.h` | its prototypes, the five-point polyline `lineF5_t` and its `setLineF5`, the two records at `fldLayers` (their type is in `game_state.h`), the draw areas `D_80120268`, the records at `D_8012D288` | 13CAC |
+| `13CAC.h` | its prototypes, the five-point polyline `lineF5_t` and its `setLineF5`, the two records at `fldLayers` (their type is in `game_state.h`), the draw areas `D_80120268`, the records at `fldWindows` | 13CAC |
 | `281D4.h` | the actor records and `func_8003ADE8` (the actor definitions and areas the map points at are in `game_state.h`) | 281D4 |
 | `2D704.h` | its prototypes | 2D704 |
 | `33EE8.h` | the character, item and spell helpers; the item and spell handler tables (`itemUseFns`: `itemUseFn_t`, `spellFns`: `spellFn_t`) and their prototypes (`Game_Use*`, `Spell_*`); the field script: the command table `scriptCmds` (`scriptCmd_t`, the results `SCR_NEXT`/`SCR_YIELD` and the opcodes it tests, `SCR_*`), the operator table `exprOps` (`exprOp_t`), `scriptResult`, the flags `gameFlags`, and the commands `Fld_Scr*` and operators `Fld_Expr*` | 33EE8 |
