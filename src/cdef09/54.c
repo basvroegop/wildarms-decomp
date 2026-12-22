@@ -521,15 +521,15 @@ void func_8017D468( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017D4D8
 
-Effect handler (models that drop onto the target). Step 1: the record moves on; each entry's
-model turns on (Btl_SetModel, flags 0x1 and 0x4, clutRow 6) at its start, aimed along its move
-(Btl_AngleTo, half a turn more for a party target; pitched by Btl_NegAngleTo) and stretched to
-its length (with the unit's height, Btl_GetUnitHeight) at width 0x800; its frames are 16. Step 2:
-each model's end moves to a random point within the target's Btl_SizeKindRadius reach around the
+Effect handler (models that drop onto the target). Step 1: the record moves on; each entry's model
+turns on (Btl_SetModel, flags 0x1 and 0x4, clutRow 6) at its start, aimed along its move
+(Btl_AngleTo, half a turn more for a party target; pitched by Btl_NegAngleTo) and stretched to its
+length (with the unit's height, Btl_GetUnitHeight) at width 0x800; its frames are 16. Step 2: each
+model's end moves to a random point within the target's Btl_SizeKindRadius reach around the
 target's place, on the ground; the model aims and stretches again, sound 1 plays, every eighth
-frame Btl_StartPlainEffect's kind 0, 0x3D shows at the end, and it goes when its frames run out. When
-none is left: sound 0x1D, Btl_FlinchTargetBy on the target, four func_8017C334 drops (at 0, 0x1B, 9
-and 0x12 frames) and the record ends, taking one from btlEffectsLeft
+frame Btl_StartPlainEffect's kind 0, 0x3D shows at the end, and it goes when its frames run out.
+When none is left: sound 0x1D, Btl_FlinchTargetBy on the target, four func_8017C334 drops (at 0,
+0x1B, 9 and 0x12 frames) and the record ends, taking one from btlEffectsLeft
 ================
 */
 void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
@@ -643,14 +643,14 @@ void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017DD28
 
-Effect handler. Step 1 counts the record's timer down; for kind 1 (the effect's arg)
-it tints the scene (Btl_SetFieldColor: 0x40 grey over 16 frames) and lights the target's object
+Effect handler. Step 1 counts the record's timer down; for kind 1 (the effect's arg) it tints the
+scene (Btl_SetFieldColor: 0x40 grey over 16 frames) and lights the target's object
 (Btl_SetObjLight) with the colour matrix colours and the colour 0x40 grey, for kind 3 it fades the
 screen (Gfx_SetFade) to blue; then the record moves on and each entry's object (one without a
 model) shows (kind gfxId, 1) at its start for 16 frames. Step 2 steps each object along its move
-and shows Btl_StartPlainEffect's kind 0, 0x66 at its place every fourth frame until its frames run out.
-When none is left the record ends, takes one from btlEffectsLeft and is freed; for kind 2 the scene
-and the target's light go back (Btl_ReturnFieldColor, Btl_ClearObjLight)
+and shows Btl_StartPlainEffect's kind 0, 0x66 at its place every fourth frame until its frames run
+out. When none is left the record ends, takes one from btlEffectsLeft and is freed; for kind 2 the
+scene and the target's light go back (Btl_ReturnFieldColor, Btl_ClearObjLight)
 ================
 */
 void func_8017DD28( btlCtx_t *ctx, btlEffect_t *rec )
@@ -891,15 +891,15 @@ s32 func_8017E194( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017E9F0
 
-Effect handler (spiralling objects). Step 1: the record moves on; each entry's object (one
-without a model) shows (kind gfxId, 1); its move keeps 1/128 of the way from its start (from) to
-its end (to) as the step (left, frames and ease for x, y and z) and is placed by
-Btl_CircleMoveXY at one random angle (below 0xFFF) for all, radius 0; the scene is coloured (0x2000
-grey, then D_80180B7C, grey 0x20). Step 2: while the record's timer runs down, each object's
-centre moves by the step, its angle turns by 0xC0 and its radius grows by one every other frame,
-and it shows Btl_StartPlainEffect's kind 4, 0x18 at its place. When the timer is out the record ends,
-takes one from btlEffectsLeft, is freed and the colours and camera return over 32 frames. While it
-runs the camera looks at the first entry
+Effect handler (spiralling objects). Step 1: the record moves on; each entry's object (one without
+a model) shows (kind gfxId, 1); its move keeps 1/128 of the way from its start (from) to its end
+(to) as the step (left, frames and ease for x, y and z) and is placed by Btl_CircleMoveXY at one
+random angle (below 0xFFF) for all, radius 0; the scene is coloured (0x2000 grey, then D_80180B7C,
+grey 0x20). Step 2: while the record's timer runs down, each object's centre moves by the step, its
+angle turns by 0xC0 and its radius grows by one every other frame, and it shows
+Btl_StartPlainEffect's kind 4, 0x18 at its place. When the timer is out the record ends, takes one
+from btlEffectsLeft, is freed and the colours and camera return over 32 frames. While it runs the
+camera looks at the first entry
 ================
 */
 void func_8017E9F0( btlCtx_t *ctx, btlEffect_t *rec )
@@ -1060,7 +1060,7 @@ void func_8017EDA8( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017F1B8
 
-Effect handler, as cdef05 func_8017D4C0: step 1 shows each entry's model (Btl_SetModel, flag
+Effect handler, as cdef05 Btl_EffectBolt: step 1 shows each entry's model (Btl_SetModel, flag
 0x1), placed, at height scale 0x2000, as a 64-frame move. Step 2 steps and places each model;
 entry 0 shows Btl_StartPlainEffect's kind 0, 0x67 (and four frames later 0x5A) at its place on the
 ground every eight frames and picks a random y angle, each later entry turning a quarter more;

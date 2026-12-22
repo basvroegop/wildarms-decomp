@@ -204,14 +204,14 @@ void func_8017C7EC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 func_8017C854
 
-Effect handler, as cdef05 func_80180E80: step 1 turns each entry's model on (scale 0x8000, 0;
-its clutRow is the entry's delay) or shows its object, over 12 frames after a delay of i / 2 * 4.
-The light D_8017DCF0 starts at 0x20. Step 2 counts each entry's delay down first (a waiting
-entry does not count as left); a model then aims along its step and shrinks by 0x800 to 0, an
-object steps, shows Btl_StartPlainEffect's kind 0, gfxId every fourth frame and goes once its frames
-run out. When nothing is left, the screen fades (Gfx_SetFade), the record ends, takes one from
-btlEffectsLeft, is freed and the colours go back; otherwise the camera looks at the first entry's
-place
+Effect handler, as cdef05 Btl_EffectNegativeRainbow: step 1 turns each entry's model on (scale
+0x8000, 0; its clutRow is the entry's delay) or shows its object, over 12 frames after a delay of i
+/ 2 * 4. The light D_8017DCF0 starts at 0x20. Step 2 counts each entry's delay down first (a
+waiting entry does not count as left); a model then aims along its step and shrinks by 0x800 to 0,
+an object steps, shows Btl_StartPlainEffect's kind 0, gfxId every fourth frame and goes once its
+frames run out. When nothing is left, the screen fades (Gfx_SetFade), the record ends, takes one
+from btlEffectsLeft, is freed and the colours go back; otherwise the camera looks at the first
+entry's place
 ================
 */
 void func_8017C854( btlCtx_t *ctx, btlEffect_t *rec )
@@ -335,7 +335,7 @@ void func_8017C854( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017CE3C
 
-Effect handler, as cdef05 func_8017DEB0 (models flagged clutRow = 8; objects show kind 0x92) but
+Effect handler, as cdef05 Btl_EffectBeam (models flagged clutRow = 8; objects show kind 0x92) but
 a model that has shrunk to 0 only goes. Each step ends with the camera on the first entry's
 place, unless step 2 found nothing left: then the screen fades (Gfx_SetFade), the record ends,
 takes one from btlEffectsLeft, is freed and the colours go back

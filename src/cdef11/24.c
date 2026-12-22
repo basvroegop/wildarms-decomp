@@ -152,7 +152,7 @@ void func_8017C500(void) {
 func_8017C508
 
 Effect handler, as cdef12 func_8017CE3C (models flagged clutRow = 2; objects show kind 0x70): as
-cdef05 func_8017DEB0, but a model that has shrunk to 0 only goes. Each step ends with the camera
+cdef05 Btl_EffectBeam, but a model that has shrunk to 0 only goes. Each step ends with the camera
 on the first entry's place, unless step 2 found nothing left: then the screen fades
 (Gfx_SetFade), the record ends, takes one from btlEffectsLeft, is freed and the colours go back
 ================

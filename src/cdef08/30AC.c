@@ -153,13 +153,13 @@ void func_8017F2B8( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017F5D8
 
-Effect handler, as cdef05 func_8017DB18: step 1 turns each entry's model on (Btl_SetModel,
-flag 0x1) facing along its move (Btl_AngleTo, pitched by Btl_NegAngleTo) at scale 0x400, over
-32 frames; the light D_8017F9D4 starts at 0x20. Step 2 steps and places each move, shows
-Btl_StartPlainEffect's kind 0, 0x58 at its place every fourth frame and drops the model once its frames
-run out; when none is left Btl_StartModelBurst runs on the record target, the record ends, takes one
-from btlEffectsLeft and the colours go back. While the record runs the camera looks at the first
-entry's place
+Effect handler, as cdef05 Btl_EffectMissile: step 1 turns each entry's model on (Btl_SetModel, flag
+0x1) facing along its move (Btl_AngleTo, pitched by Btl_NegAngleTo) at scale 0x400, over 32 frames;
+the light D_8017F9D4 starts at 0x20. Step 2 steps and places each move, shows
+Btl_StartPlainEffect's kind 0, 0x58 at its place every fourth frame and drops the model once its
+frames run out; when none is left Btl_StartModelBurst runs on the record target, the record ends,
+takes one from btlEffectsLeft and the colours go back. While the record runs the camera looks at
+the first entry's place
 ================
 */
 void func_8017F5D8( btlCtx_t *ctx, btlEffect_t *rec )

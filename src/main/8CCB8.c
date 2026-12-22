@@ -3992,14 +3992,14 @@ s32 Btl_EffectDummyDoll( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_800A5AC4
 
-The handler of the effects of kind 109 (func_800A32A4), as cdef05's func_8017E8B0: plays sound 0xF
-every third frame. Step 1: the record moves on and each entry with an object shows it (kind gfxId,
-1) as a 32-frame move; the colour effectLightColor starts at 0x20. Step 2: each object steps and
-places its move, shows Btl_StartPlainEffect's kind 0, 0x67 at its place every other frame, and when
-its frames run out plays sound 9 and hits the record's target (Btl_StartBurst, Btl_FlinchTargetBy);
-when none is left the record ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and
-the colours go back. After either step, while the record runs, the camera looks at the first entry's
-place
+The handler of the effects of kind 109 (func_800A32A4), as cdef05's Btl_EffectFireBreath: plays
+sound 0xF every third frame. Step 1: the record moves on and each entry with an object shows it
+(kind gfxId, 1) as a 32-frame move; the colour effectLightColor starts at 0x20. Step 2: each object
+steps and places its move, shows Btl_StartPlainEffect's kind 0, 0x67 at its place every other
+frame, and when its frames run out plays sound 9 and hits the record's target (Btl_StartBurst,
+Btl_FlinchTargetBy); when none is left the record ends, takes one from btlEffectsLeft, is freed
+(Btl_FreeEffectObjs) and the colours go back. After either step, while the record runs, the camera
+looks at the first entry's place
 ================
 */
 void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
@@ -4084,7 +4084,7 @@ unit's two CLUT rows (encounterImageArea's place, down by the unit's slot) throu
 Step 2 moves each colour's r, g and b by the timer (+2 a frame) toward 0x1F minus itself
 until 0x20, with Btl_StartScatteredBurst every 8. Step 3 fades the complement to black by half the
 timer (+1 a frame); past 0x3D the record ends, takes one from btlEffectsLeft, fades the screen
-(Gfx_SetFade) and clears the unit's scale. The template of cdef05 func_8018087C
+(Gfx_SetFade) and clears the unit's scale. The template of cdef05 Btl_EffectInvert
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: $v0 is live at the exit,

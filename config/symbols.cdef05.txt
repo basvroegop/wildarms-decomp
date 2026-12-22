@@ -4,15 +4,43 @@
 // ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
 // jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
 
-// ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
-// same address is a function start in this overlay; reports/overlays.md) =====
-func_8017C000 = 0x8017C000; // type:func
-func_8017C07C = 0x8017C07C; // type:func
-func_8017C2B4 = 0x8017C2B4; // type:func
-
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
 
-// ===== .data (still asm): func_8018087C's CLUT buffer, rows 0..2 saved and 3 the work row =====
-D_801814B0 = 0x801814B0; // size:0x800
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_FxEnemyAttack = 0x8017C000; // type:func
+Btl_FxEnemyAilment = 0x8017C07C; // type:func
+Btl_FxEnemyFlame = 0x8017C0FC; // type:func
+Btl_FxEnemyFreeze = 0x8017C198; // type:func
+Btl_FxEnemyMagic = 0x8017C234; // type:func
+Btl_FxEnemyBolt = 0x8017C2B4; // type:func
+Btl_FxEnemyBlast = 0x8017C394; // type:func
+Btl_FxEnemyMissile = 0x8017C49C; // type:func
+Btl_FxEnemyBeam = 0x8017C5AC; // type:func
+Btl_FxEnemyBreath = 0x8017C714; // type:func
+Btl_FxEnemyFireball = 0x8017C85C; // type:func
+Btl_FxEnemyFireBreath = 0x8017C9B8; // type:func
+Btl_FxEnemyMindDamage = 0x8017CB80; // type:func
+Btl_FxEnemyEmLaser = 0x8017CCCC; // type:func
+Btl_FxEnemyCrimsonStorm = 0x8017D010; // type:func
+Btl_FxEnemyInvert = 0x8017D178; // type:func
+Btl_FxEnemyNegativeRainbow = 0x8017D1E8; // type:func
+Btl_FxRainbowHit = 0x8017D448; // type:func
+Btl_EffectBolt = 0x8017D4C0; // type:func
+Btl_EffectBlast = 0x8017D778; // type:func
+Btl_EffectMissile = 0x8017DB18; // type:func
+Btl_EffectBeam = 0x8017DEB0; // type:func
+Btl_EffectBreath = 0x8017E484; // type:func
+Btl_EffectFireBreath = 0x8017E8B0; // type:func
+Btl_EffectMindDamage = 0x8017EEDC; // type:func
+Btl_EffectEmLaser = 0x8017F220; // type:func
+Btl_EffectCrimsonStorm = 0x8017FB40; // type:func
+Btl_EffectInvert = 0x8018087C; // type:func
+Btl_EffectNegativeRainbow = 0x80180E80; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+rainbowCluts = 0x80181464; // size:0x7
+rainbowSprites = 0x8018146C; // size:0x7
+lightBackColor = 0x801814AC; // size:0x4
+invertCluts = 0x801814B0; // size:0x800

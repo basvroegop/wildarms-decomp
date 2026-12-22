@@ -313,7 +313,7 @@ cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
 - **Others:** cdef00 Btl_EffectScatter (MIN/MAX in the form a < b ? a : b; `( flags & 0x20 ) != 0`)
   and its twins cdef01 Btl_EffectScatter, cdef02 Btl_EffectScatter; cdef06 func_8017DA38 (twin cdef10
   func_8017E69C), func_8017CB60 (implicit int: retail keeps $v0 live at the exit, so a
-  delay slot stays empty); cdef05 func_8017DB18.
+  delay slot stays empty); cdef05 Btl_EffectMissile.
 
 ### Part 6 (2026-11-29): unused stack areas (group B) in cdef/cdgd
 
@@ -340,7 +340,7 @@ of the named type is declared first (compiled in the real unit, then removed aga
   cdef06 func_8017CF60 has its never-read center VECTOR at the same offset).
 - **Not yet drafted, same layouts (candidates):**
   - VECTOR below model (sp+0x20, model sp+0x30, frame 0x78): cdgd13 func_8017D9A0, cdgd15
-    func_8017D46C, cdgd18 func_8017CCC0, cdgd20 func_8017CFC8, cdef05 func_8017E8B0; matched
+    func_8017D46C, cdgd18 func_8017CCC0, cdgd20 func_8017CFC8, cdef05 Btl_EffectFireBreath; matched
     siblings with a real `VECTOR pos` at sp+0x20 and model at sp+0x30 in a 0x78 frame: cdgd13
     func_8017D444, cdgd00 func_8017CA00, cdgd01 func_8017CFA4, cdgd02 func_8017CE48 and 8 more.
     Also VECTOR below model at sp+0x28 (model sp+0x38): cdef02 Btl_EffectGlow, cdef03
@@ -359,7 +359,7 @@ of the named type is declared first (compiled in the real unit, then removed aga
     func_8017CAD0, func_8017CF28, cdgd12 func_8017C79C, func_8017D3BC, cdgd14 func_8017C79C,
     func_8017D444, cdgd15 func_8017CB10, cdgd16 func_8017D044, cdgd17 func_8017D368, cdgd18
     func_8017D52C, cdgd19 func_8017D66C, cdef02 Btl_EffectHealBladeRing, Btl_EffectDivideShot, cdef05
-    func_8017D778, func_80180114, func_801804E4, cdef07 func_8017F978. No sibling with a real
+    Btl_EffectBlast, func_80180114, func_801804E4, cdef07 func_8017F978. No sibling with a real
     0x50-byte local there.
   - 0x50 above the outgoing arguments, model sp+0x70 (frame 0xB0): cdgd00 func_8017C580, cdgd01
     func_8017CBF4, cdgd02 func_8017CA50, cdgd03 func_8017CC58, cdgd06 func_8017C7D8, cdgd09
@@ -433,14 +433,14 @@ draft.
   (func_8006CF9C), then swap the new place into unk_1C so func_8006CFF4 measures the step, and
   swap it back. Two VECTOR locals (prev, next) declared first; the length is
   `SquareRoot0( dy * dy + dxz * dxz ) << 12 / 100` with its own local (dist), which puts the
-  call before the model's shrink as retail has it. Closed: cdef05 func_8017DEB0 (and its byte
-  twin func_8017FB40, by hand: twinport refuses a same-unit twin whose source calls an
-  undeclared function), func_80180E80 (with a delay), cdef01 Btl_EffectSkyBeam, Btl_EffectPhaser (the
+  call before the model's shrink as retail has it. Closed: cdef05 Btl_EffectBeam (and its byte
+  twin Btl_EffectCrimsonStorm, by hand: twinport refuses a same-unit twin whose source calls an
+  undeclared function), Btl_EffectNegativeRainbow (with a delay), cdef01 Btl_EffectSkyBeam, Btl_EffectPhaser (the
   length is called for and dropped), cdef08 func_8017E82C, cdef11 func_8017C508, cdef12
   func_8017C854, func_8017CE3C, cdgd10 func_8017C79C, cdgd11 func_8017CFC8, cdgd13
   func_8017C8B4, cdgd15 func_8017C65C.
 - **The camera call at the end of each step** (cdef12 func_8017CE3C/C854, cdef11 func_8017C508,
-  cdef05 func_8017E484, cdef08 func_8017F5D8): writing `func_80079FA8( ctx, ... )` in each case
+  cdef05 Btl_EffectBreath, cdef08 func_8017F5D8): writing `func_80079FA8( ctx, ... )` in each case
   (and in step 2 as the else of the "nothing left" test) instead of once after the switch gives
   the record pointer the extra references that win it retail's register over the live count;
   cross-jumping merges the copies again. The permuter's only exact states for CE3C moved that
@@ -458,7 +458,7 @@ draft.
 - **Local tables from the unit's first rodata:** cdef09 func_8017C8C4's three s16[8] tables are
   D_8017C000-D_8017C020 (their INCLUDE_RODATA lines are gone; GCC emits the initialisers in the
   same place). D_80180C90 (cdef01) is one CVECTOR (config/symbols.cdef01.txt now sizes it).
-- **Also new C:** cdef05 func_8017E484 (as func_8017E8B0), cdef08 func_8017E06C (a ring that
+- **Also new C:** cdef05 Btl_EffectBreath (as Btl_EffectFireBreath), cdef08 func_8017E06C (a ring that
   widens, turns and sinks), func_8017DA18 (models thrown along a func_800A1B10 arc).
 - **setVector, and one local for step and count:** cdef11 func_8017D394 sets the circle with
   `setVector( &entry->unk_4.unk_1C, angle, angle, rec->unk_6 )` (retail reloads vy for the call
@@ -493,13 +493,13 @@ cdef/cdgd under the rules: 548 -> 554 of 655 (cdef 303 -> 309, cdgd 245).
 - **Twin porter:** a same-unit twin whose source calls a function with no declaration in sight
   (the R25 exception of func_8006C6A0) now ports with the call left unprototyped; a callee the
   target's own unit defines in C needs nothing when defined first, and otherwise gets its
-  prototype from that definition (cdef05 func_8017C394 is s32 where its twin's func_8017C234 is
-  void). Test: cdef05 func_8017FB40 reverted to asm and ported from func_8017DEB0 gives the hand
+  prototype from that definition (cdef05 Btl_FxEnemyBlast is s32 where its twin's Btl_FxEnemyMagic is
+  void). Test: cdef05 Btl_EffectCrimsonStorm reverted to asm and ported from Btl_EffectBeam gives the hand
   port byte for byte. The dry run finds no further C/asm twin group in cdef/cdgd.
 - **Template copies with other constants** (the CDSTG part 9 lead): a scratch scan of every
   cdef/cdgd and main function, opcodes and registers with all immediates masked (also opcodes
   alone), finds no group with an asm overlay member and a C member.
-- **cdef05 func_8018087C** (CLUT fade to the complement and back): D_801814B0 is one
+- **cdef05 Btl_EffectInvert** (CLUT fade to the complement and back): invertCluts is one
   u16[4][256] (rows 0..2 saved, row 3 the work row; retail addresses row 3 as base + 0x600), so
   the two splat labels are one object (config/symbols.cdef05.txt). Retail keeps &area in one
   register from the struct copy on (as main's Btl_LoadImages does with its copies of fieldImageArea0):
@@ -513,7 +513,7 @@ cdef/cdgd under the rules: 548 -> 554 of 655 (cdef 303 -> 309, cdgd 245).
   own local `ofs`, the length with its own `dist`), func_8017EDA8 (step 1 also works through
   move, set after func_800A17F0: that alone gives move retail's register in both steps; with
   &entry->unk_4 written out in step 1, rec / i / move came out renumbered).
-- **Parked with drafts (reason in each banner):** cdef05 func_8017F220 (260 words: the entry
+- **Parked with drafts (reason in each banner):** cdef05 Btl_EffectEmLaser (260 words: the entry
   loop's strength-reduced pointer; moving move into each path as in the cdef09 handlers does
   not help), cdef09 func_8017E194 (step 1's head: retail reloads unk_4 around the step
   store, as if the step were a stack variable), cdef08 func_8017F2B8 (53 words now; retail
@@ -610,7 +610,7 @@ cdef/cdgd under the rules: 566 -> 567 of 655 (cdef 320 -> 321, cdgd 246).
   each arm. `pos = (VECTOR *)unit; unit = NULL; ...; target = unit;` / `else target = unit;` is
   byte-exact (all six would close), but the dead store reads as steering: not taken, noted in
   the drafts.
-- **cdef05 func_8017F220:** `move` set before the object's unk_2C stores gives retail's step-1
+- **cdef05 Btl_EffectEmLaser:** `move` set before the object's unk_2C stores gives retail's step-1
   loop pointer (&entry->unk_4.unk_2C.vz, the last address of the body); left: a $s0/$s1
   swap in both steps (retail keeps move in $s0; in step 1 combine folds it into the call's $a0
   here) and the prologue's ofs schedule. The initialiser form is a .rodata copy (no).

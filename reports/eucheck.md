@@ -298,7 +298,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | source | cdef02 | Btl_EffectHealBladeRing | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.93 |
 | source | cdef02 | Btl_EffectDivideShot | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.93 |
 | source | cdef03 | Btl_EffectVoid | asm | gap | 200 | - | 84 | 160 | - | 84 | 0.94 |
-| source | cdef05 | func_8017D778 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
+| source | cdef05 | Btl_EffectBlast | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
 | source | cdef05 | func_80180114 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
 | source | cdef05 | func_801804E4 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
 | source | cdef06 | func_8017D4F0 | draft | frame | 176 | 168 | -1 | 152 | 144 | -1 | 0.95 |
