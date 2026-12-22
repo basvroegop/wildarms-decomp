@@ -343,6 +343,11 @@ life 2 (savings 2) is not, so 20 <= threshold <= 29 against 117 insns; retail's 
 6 x threshold insns, or its two masks were still separate pseudos before the loop pass. The GTE
 macros are inline_c.h's (inline_o.h would add moves to $12, not in retail). Permuter (default, 20
 minutes): 2215 -> 2200 only
+Lane 142 (1000 variants, -dL of each): the loop needs 121 insns or one more movable before the masks.
+shape = rowCorners in the loop does that and the masks are then exactly retail's, but shape's
+priority drops and ot, buf, rec and shape change places (67 words); q = rowQuads[buf] in the loop
+does it too, but hoists buf * 440 (19 words). No other place for ot or shape, order, pointer local
+(point, scale, turn, matrix) or walking pointer does it
 ================
 */
 void Map_StepQuadRow( progRec_t *rec, mapOts_t *arg, s32 buf )
