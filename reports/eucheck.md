@@ -392,7 +392,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | artefact | main | func_8008C438 | draft | frame | 104 | 96 | 36 | 64 | 64 | 0 | 0.93 |
 | artefact | main | func_800A8224 | asm | gap | 48 | - | 24 | 24 | - | 0 | 0.90 |
 | artefact | main | func_800A8D44 | asm | gap | 128 | - | 28 | 80 | - | 4 | 0.88 |
-| artefact | main | func_800AF9F4 | asm | gap | 48 | - | 10 | 40 | - | 2 | 0.99 |
+| artefact | main | Menu_DrawSaver | asm | gap | 48 | - | 10 | 40 | - | 2 | 0.99 |
 | artefact | boot | func_80063804 | draft | frame | 112 | 104 | 68 | 56 | 56 | 4 | 0.84 |
 | artefact | opening | func_80063804 | draft | frame | 112 | 104 | 68 | 56 | 56 | 4 | 0.84 |
 | artefact | ut0 | func_801B0AD4 | asm | gap | 216 | - | 92 | 120 | - | 4 | 0.85 |

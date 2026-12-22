@@ -1,23 +1,27 @@
-// 9EC7C.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 9EC7C.c -- three menu screens: the Magic Map (its opening, closing and input; 9E058 draws it), the
+// screen saver, and "Best 5 Runners!!" (invented names, R7; reports/units.md section 5)
 
 #include "common.h"
 #include <rand.h>
 #include <inline_c.h>
 #include "main/main.h"
 
-UnkList_800B02A0    *D_800D2B88;    /* .sbss: this unit reaches them through $gp */
-UnkFx_800AF9F4      *D_800D2E70;    /* .sbss common */
+bestRunners_t   *bestRunners;       /* .sbss: this unit reaches them through $gp */
+saverWork_t     *saverWork;         /* .sbss common */
+
+/* ===== The Magic Map ===== */
 
 /*
 ================
-func_800AF89C
+Menu_OpenMagicMap
 
-Sets up the 16 semi-transparent 2x2 tiles of mapDots (the last one red, the others grey) and
-opens the panel at 96, 56, 48 x 48. arg0, the menu stack's second argument (Menu_EnterScreen passes
-it in $a0), is not used
+Opens the Magic Map (MSCREEN_MAGIC_MAP, the item "Magic Map": "Magic map shows known towns.";
+invented name, R7): sets up the 16 semi-transparent 2x2 tiles of mapDots (the leader's red, the
+others grey) and opens the panel at 96, 56, 48 x 48. arg0, the menu stack's second argument
+(Menu_EnterScreen passes it in $a0), is not used
 ================
 */
-void func_800AF89C( s32 arg0 )
+void Menu_OpenMagicMap( s32 arg0 )
 {
     TILE *tile;
     s32 i;
@@ -28,7 +32,7 @@ void func_800AF89C( s32 arg0 )
         SetShadeTex( tile, 0 );
         tile->w = 2;
         tile->h = 2;
-        if ( i == 15 ) {
+        if ( i == MAPDOT_LEADER ) {
             setRGB0( tile, 0x80, 0, 0 );
         } else {
             setRGB0( tile, 0x80, 0x80, 0x80 );
@@ -43,140 +47,143 @@ void func_800AF89C( s32 arg0 )
 
 /*
 ================
-func_800AF9A0
+Menu_CloseMagicMap
 
-Closes the panel screenPanel
+Closes the Magic Map (invented name, R7): its panel screenPanel
 ================
 */
-void func_800AF9A0( void )
+void Menu_CloseMagicMap( void )
 {
     Menu_ClosePanel( &screenPanel );
 }
 
 /*
 ================
-func_800AF9C8
+Menu_MagicMapInput
 
-Leaves (Menu_LeaveScreen) on any of the buttons 0x4280000
+The Magic Map's input (invented name, R7): leaves (Menu_LeaveScreen) on any of the buttons
+0x4280000
 ================
 */
-void func_800AF9C8( s32 pad )
+void Menu_MagicMapInput( s32 pad )
 {
     if ( pad & 0x4280000 ) {
         Menu_LeaveScreen();
     }
 }
 
+/* ===== The screen saver ===== */
+
 /*
 ================
-func_800AF9F4
+Menu_DrawSaver
 
-Draws the letter effect into ot: projects every letter's four corners into its quad of draw
-buffer buf (the glyph's place in the 20-wide font page, its palette, grey 0xC0 less the depth
-/ 6), then sorts the letters by depth and links their quads back to front
+Draws the screen saver into ot (MSCREEN_SAVER; invented name, R7): projects every icon's four
+corners into its quad of draw buffer buf (the item's icon in the 20-wide sheet, its palette, grey
+0xC0 less the depth / 6), then sorts the icons by depth and links their quads back to front
 ================
 */
-void func_800AF9F4( u_long *ot, s32 buf )
+void Menu_DrawSaver( u_long *ot, s32 buf )
 {
     SVECTOR v;
     POLY_FT4 *poly;
-    s32 n;      // RULE-EXCEPTION: R30, the glyph, the grey and the sort's inner index: retail
-                // keeps all three in $a2; a separate glyph, grey or index swaps $a1/$a2/$a3
+    s32 n;      // RULE-EXCEPTION: R30, the item, the grey and the sort's inner index: retail
+                // keeps all three in $a2; a separate item, grey or index swaps $a1/$a2/$a3
                 // (31 words)
     s32 i;
     s32 z;
     s32 id;
 
-    RotMatrix( &D_800D2E70->rot, &D_800D2E70->m );
-    ScaleMatrix( &D_800D2E70->m, &D_800D2E70->scale );
-    TransMatrix( &D_800D2E70->m, &D_800D2E70->trans );
-    SetRotMatrix( &D_800D2E70->m );
-    SetTransMatrix( &D_800D2E70->m );
-    for ( i = 0; i < 48; i++ ) {
-        poly = &D_800D2E70->poly[buf][i];
-        v.vx = D_800D2E70->letter[i].unk_0[0].vx;
-        v.vy = D_800D2E70->letter[i].unk_0[0].vy;
-        v.vz = D_800D2E70->letter[i].unk_0[0].vz;
+    RotMatrix( &saverWork->rot, &saverWork->m );
+    ScaleMatrix( &saverWork->m, &saverWork->scale );
+    TransMatrix( &saverWork->m, &saverWork->trans );
+    SetRotMatrix( &saverWork->m );
+    SetTransMatrix( &saverWork->m );
+    for ( i = 0; i < SAVER_ICONS; i++ ) {
+        poly = &saverWork->poly[buf][i];
+        v.vx = saverWork->icons[i].corners[0].vx;
+        v.vy = saverWork->icons[i].corners[0].vy;
+        v.vz = saverWork->icons[i].corners[0].vz;
         gte_ldv0( &v );
         gte_rtps();
         gte_stsxy( &poly->x0 );
-        v.vx = D_800D2E70->letter[i].unk_0[1].vx;
-        v.vy = D_800D2E70->letter[i].unk_0[1].vy;
-        v.vz = D_800D2E70->letter[i].unk_0[1].vz;
+        v.vx = saverWork->icons[i].corners[1].vx;
+        v.vy = saverWork->icons[i].corners[1].vy;
+        v.vz = saverWork->icons[i].corners[1].vz;
         gte_ldv0( &v );
         gte_rtps();
         gte_stsxy( &poly->x1 );
-        v.vx = D_800D2E70->letter[i].unk_0[2].vx;
-        v.vy = D_800D2E70->letter[i].unk_0[2].vy;
-        v.vz = D_800D2E70->letter[i].unk_0[2].vz;
+        v.vx = saverWork->icons[i].corners[2].vx;
+        v.vy = saverWork->icons[i].corners[2].vy;
+        v.vz = saverWork->icons[i].corners[2].vz;
         gte_ldv0( &v );
         gte_rtps();
         gte_stsxy( &poly->x2 );
-        v.vx = D_800D2E70->letter[i].unk_0[3].vx;
-        v.vy = D_800D2E70->letter[i].unk_0[3].vy;
-        v.vz = D_800D2E70->letter[i].unk_0[3].vz;
+        v.vx = saverWork->icons[i].corners[3].vx;
+        v.vy = saverWork->icons[i].corners[3].vy;
+        v.vz = saverWork->icons[i].corners[3].vz;
         gte_ldv0( &v );
         gte_rtps();
         gte_stsxy( &poly->x3 );
-        n = D_800D2E70->letter[i].unk_30;
+        n = saverWork->icons[i].item;
         setUVWH( poly, n % 20 * 12, n / 20 * 12, 11, 11 );
         poly->clut = itemNames[n]->palette | 0x7CC0;
-        n = 0xC0 - D_800D2E70->letter[i].unk_0[0].vz / 6;
+        n = 0xC0 - saverWork->icons[i].corners[0].vz / 6;
         setRGB0( poly, n, n, n );
-        D_800D2E70->z[i] = D_800D2E70->letter[i].unk_0[0].vz;
-        D_800D2E70->order[i] = i;
+        saverWork->z[i] = saverWork->icons[i].corners[0].vz;
+        saverWork->order[i] = i;
     }
-    for ( i = 0; i < 47; i++ ) {
-        for ( n = i + 1; n < 48; n++ ) {
-            if ( D_800D2E70->z[n] < D_800D2E70->z[i] ) {
-                z = D_800D2E70->z[i];
-                D_800D2E70->z[i] = D_800D2E70->z[n];
-                D_800D2E70->z[n] = z;
-                id = D_800D2E70->order[i];
-                D_800D2E70->order[i] = D_800D2E70->order[n];
-                D_800D2E70->order[n] = id;
+    for ( i = 0; i < SAVER_ICONS - 1; i++ ) {
+        for ( n = i + 1; n < SAVER_ICONS; n++ ) {
+            if ( saverWork->z[n] < saverWork->z[i] ) {
+                z = saverWork->z[i];
+                saverWork->z[i] = saverWork->z[n];
+                saverWork->z[n] = z;
+                id = saverWork->order[i];
+                saverWork->order[i] = saverWork->order[n];
+                saverWork->order[n] = id;
             }
         }
-        poly = &D_800D2E70->poly[buf][D_800D2E70->order[i]];
+        poly = &saverWork->poly[buf][saverWork->order[i]];
         addPrim( ot, poly );
     }
 }
 
 /*
 ================
-func_800AFD9C
+Menu_PlaceSaverIcon
 
-Puts letter i at a random place (x -140..139, y -100..99, z 0x800) as an 11 x 11 quad, with
-random angles and a random glyph of itemNames
+Puts the saver's icon i at a random place (x -140..139, y -100..99, z 0x800) as an 11 x 11 quad,
+with random angles and the icon of a random item in use (itemNames; invented name, R7)
 ================
 */
-void func_800AFD9C( s32 i )
+void Menu_PlaceSaverIcon( s32 i )
 {
     SVECTOR pos;
-    s32 glyph;
+    s32 item;
 
     pos.vx = rand() % 280 - 140;
     pos.vy = rand() % 200 - 100;
     pos.vz = 0x800;
-    D_800D2E70->letter[i].unk_0[0].vx = pos.vx;
-    D_800D2E70->letter[i].unk_0[0].vy = pos.vy;
-    D_800D2E70->letter[i].unk_0[0].vz = pos.vz;
-    D_800D2E70->letter[i].unk_0[1].vx = pos.vx + 11;
-    D_800D2E70->letter[i].unk_0[1].vy = pos.vy;
-    D_800D2E70->letter[i].unk_0[1].vz = pos.vz;
-    D_800D2E70->letter[i].unk_0[2].vx = pos.vx;
-    D_800D2E70->letter[i].unk_0[2].vy = pos.vy + 11;
-    D_800D2E70->letter[i].unk_0[2].vz = pos.vz;
-    D_800D2E70->letter[i].unk_0[3].vx = pos.vx + 11;
-    D_800D2E70->letter[i].unk_0[3].vy = pos.vy + 11;
-    D_800D2E70->letter[i].unk_0[3].vz = pos.vz;
-    D_800D2E70->letter[i].unk_20 = rand() & 0xFFF;
-    D_800D2E70->letter[i].unk_22 = rand() & 0xFFF;
-    D_800D2E70->letter[i].unk_24 = rand() & 0xFFF;
+    saverWork->icons[i].corners[0].vx = pos.vx;
+    saverWork->icons[i].corners[0].vy = pos.vy;
+    saverWork->icons[i].corners[0].vz = pos.vz;
+    saverWork->icons[i].corners[1].vx = pos.vx + 11;
+    saverWork->icons[i].corners[1].vy = pos.vy;
+    saverWork->icons[i].corners[1].vz = pos.vz;
+    saverWork->icons[i].corners[2].vx = pos.vx;
+    saverWork->icons[i].corners[2].vy = pos.vy + 11;
+    saverWork->icons[i].corners[2].vz = pos.vz;
+    saverWork->icons[i].corners[3].vx = pos.vx + 11;
+    saverWork->icons[i].corners[3].vy = pos.vy + 11;
+    saverWork->icons[i].corners[3].vz = pos.vz;
+    saverWork->icons[i].angleX = rand() & 0xFFF;
+    saverWork->icons[i].angleY = rand() & 0xFFF;
+    saverWork->icons[i].angleZ = rand() & 0xFFF;
     for ( ;; ) {
-        glyph = rand() % 256;
-        if ( itemNames[glyph]->palette != 0xFF ) {
-            D_800D2E70->letter[i].unk_30 = glyph;
+        item = rand() % 256;
+        if ( itemNames[item]->palette != 0xFF ) {
+            saverWork->icons[i].item = item;
             break;
         }
     }
@@ -184,34 +191,35 @@ void func_800AFD9C( s32 i )
 
 /*
 ================
-func_800AFFAC
+Menu_OpenSaver
 
-Sets up the letter effect: its work area in the buffer workBuffer (no rotation, 0x200 deep,
-scale 1), the 48 letters (func_800AFD9C) and their quads in both draw buffers
+Opens the screen saver (invented name, R7; main() enters it once saverIdle reaches saverDelay, the
+option "Screen Svr"): its work area in workBuffer (no rotation, 0x200 deep, scale 1), the icons
+(Menu_PlaceSaverIcon) and their quads in both draw buffers
 ================
 */
-void func_800AFFAC( void )
+void Menu_OpenSaver( void )
 {
-    UnkFx_800AF9F4 *fx;
+    saverWork_t *work;
     POLY_FT4 *poly;
     s32 buf;
     s32 i;
 
-    fx = (UnkFx_800AF9F4 *)workBuffer;
-    D_800D2E70 = fx;
-    fx->rot.vx = 0;
-    fx->rot.vy = 0;
-    fx->rot.vz = 0;
-    fx->trans.vx = 0;
-    fx->trans.vy = 0;
-    fx->trans.vz = 0x200;
-    fx->scale.vx = 0x1000;
-    fx->scale.vy = 0x1000;
-    fx->scale.vz = 0x1000;
+    work = (saverWork_t *)workBuffer;
+    saverWork = work;
+    work->rot.vx = 0;
+    work->rot.vy = 0;
+    work->rot.vz = 0;
+    work->trans.vx = 0;
+    work->trans.vy = 0;
+    work->trans.vz = 0x200;
+    work->scale.vx = 0x1000;
+    work->scale.vy = 0x1000;
+    work->scale.vz = 0x1000;
     for ( buf = 0; buf < 2; buf++ ) {
-        for ( i = 0; i < 48; i++ ) {
-            func_800AFD9C( i );
-            poly = &D_800D2E70->poly[buf][i];
+        for ( i = 0; i < SAVER_ICONS; i++ ) {
+            Menu_PlaceSaverIcon( i );
+            poly = &saverWork->poly[buf][i];
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, before the code
             poly->tag = 0x09000000;
@@ -223,77 +231,79 @@ void func_800AFFAC( void )
 
 /*
 ================
-func_800B00A0
+Menu_CloseSaver
 
-Fld_RedrawLayers( 3 )
+Closes the screen saver (invented name, R7): the field redrawn (Fld_RedrawLayers)
 ================
 */
-void func_800B00A0( void )
+void Menu_CloseSaver( void )
 {
     Fld_RedrawLayers( 3 );
 }
 
 /*
 ================
-func_800B00C0
+Menu_SaverInput
 
-The letter effect's frame: turns every letter's three angles by 8, places its quad by them
-(z 0x200 + rcos / 8, x by rsin * 180, y by rsin * 140) and gives a letter that is 0x400 or
-farther a new random glyph; then leaves (Menu_LeaveScreen) if done
+The screen saver's frame (invented name, R7): turns every icon's three angles by 8, places its quad
+by them (z 0x200 + rcos / 8, x by rsin * 180, y by rsin * 140) and gives an icon that is 0x400
+or farther another random item; then leaves (Menu_LeaveScreen) on any button
 ================
 */
-void func_800B00C0( s32 done )
+void Menu_SaverInput( s32 pad )
 {
     s32 i;
-    s32 v;      // RULE-EXCEPTION: R30, the depth, x, y and then the glyph: retail computes all
+    s32 v;      // RULE-EXCEPTION: R30, the depth, x, y and then the item: retail computes all
                 // four in $a1; separate locals differ (s32 z, x, y: 56 words, s16: 91; a
-                // separate glyph alone goes to $a0)
+                // separate item alone goes to $a0)
 
-    for ( i = 0; i < 48; i++ ) {
-        v = rcos( D_800D2E70->letter[i].unk_24 ) / 8 + 0x200;
-        D_800D2E70->letter[i].unk_0[0].vz = v;
-        D_800D2E70->letter[i].unk_0[1].vz = v;
-        D_800D2E70->letter[i].unk_0[2].vz = v;
-        D_800D2E70->letter[i].unk_0[3].vz = v;
-        v = rsin( D_800D2E70->letter[i].unk_20 ) * 180 / 4096;
-        D_800D2E70->letter[i].unk_0[0].vx = v;
-        D_800D2E70->letter[i].unk_0[1].vx = v + 0x21;
-        D_800D2E70->letter[i].unk_0[2].vx = v;
-        D_800D2E70->letter[i].unk_0[3].vx = v + 0x21;
-        v = rsin( D_800D2E70->letter[i].unk_22 ) * 140 / 4096;
-        D_800D2E70->letter[i].unk_0[0].vy = v;
-        D_800D2E70->letter[i].unk_0[1].vy = v;
-        D_800D2E70->letter[i].unk_0[2].vy = v + 0x21;
-        D_800D2E70->letter[i].unk_0[3].vy = v + 0x21;
-        D_800D2E70->letter[i].unk_20 = ( D_800D2E70->letter[i].unk_20 + 8 ) & 0xFFF;
-        D_800D2E70->letter[i].unk_22 = ( D_800D2E70->letter[i].unk_22 + 8 ) & 0xFFF;
-        D_800D2E70->letter[i].unk_24 = ( D_800D2E70->letter[i].unk_24 + 8 ) & 0xFFF;
-        if ( D_800D2E70->letter[i].unk_0[0].vz >= 0x400 ) {
+    for ( i = 0; i < SAVER_ICONS; i++ ) {
+        v = rcos( saverWork->icons[i].angleZ ) / 8 + 0x200;
+        saverWork->icons[i].corners[0].vz = v;
+        saverWork->icons[i].corners[1].vz = v;
+        saverWork->icons[i].corners[2].vz = v;
+        saverWork->icons[i].corners[3].vz = v;
+        v = rsin( saverWork->icons[i].angleX ) * 180 / 4096;
+        saverWork->icons[i].corners[0].vx = v;
+        saverWork->icons[i].corners[1].vx = v + 0x21;
+        saverWork->icons[i].corners[2].vx = v;
+        saverWork->icons[i].corners[3].vx = v + 0x21;
+        v = rsin( saverWork->icons[i].angleY ) * 140 / 4096;
+        saverWork->icons[i].corners[0].vy = v;
+        saverWork->icons[i].corners[1].vy = v;
+        saverWork->icons[i].corners[2].vy = v + 0x21;
+        saverWork->icons[i].corners[3].vy = v + 0x21;
+        saverWork->icons[i].angleX = ( saverWork->icons[i].angleX + 8 ) & 0xFFF;
+        saverWork->icons[i].angleY = ( saverWork->icons[i].angleY + 8 ) & 0xFFF;
+        saverWork->icons[i].angleZ = ( saverWork->icons[i].angleZ + 8 ) & 0xFFF;
+        if ( saverWork->icons[i].corners[0].vz >= 0x400 ) {
             for ( ;; ) {
                 v = rand() % 256;
                 if ( itemNames[v]->palette != 0xFF ) {
-                    D_800D2E70->letter[i].unk_30 = v;
+                    saverWork->icons[i].item = v;
                     break;
                 }
             }
         }
     }
-    if ( done ) {
+    if ( pad ) {
         Menu_LeaveScreen();
     }
 }
 
+/* ===== "Best 5 Runners!!" ===== */
 
 /*
 ================
-func_800B02A0
+Menu_DrawBestRunners
 
-Draws the list window: the title runnersTitle, then five rows of a name (runnerNames, 18 bytes
-each) and "No%d  %02d:%02d.%d", a rank (equal times share it) and a time in frames as
-minutes, seconds and tenths; the row of script variable 9 blinks
+Draws the best runners (MSCREEN_BEST_RUNNERS; invented name, R7): the title runnersTitle ("Best 5
+Runners!!"), then five rows of a name (runnerNames, 18 bytes each) and "No%d  %02d:%02d.%d", a
+rank (equal times share it) and a time in frames as minutes, seconds and tenths; the row of the
+new time blinks
 ================
 */
-void func_800B02A0( u_long *ot )
+void Menu_DrawBestRunners( u_long *ot )
 {
     s32 colour;
     s32 rank;
@@ -312,8 +322,8 @@ void func_800B02A0( u_long *ot )
         min = D_8010DFB8.unk_130[i] / 60 / 60;
         sec = D_8010DFB8.unk_130[i] / 60 % 60;
         tenth = D_8010DFB8.unk_130[i] % 60 / 6;
-        if ( i == D_800D2B88->unk_6 ) {
-            colour = D_800D2B88->unk_4 + 1;
+        if ( i == bestRunners->rank ) {
+            colour = bestRunners->blink + 1;
         } else {
             colour = textColour;
         }
@@ -321,9 +331,9 @@ void func_800B02A0( u_long *ot )
             rank++;
         }
         if ( !( i & 1 ) ) {
-            x = D_800D2B88->unk_0;
+            x = bestRunners->evenX;
         } else {
-            x = D_800D2B88->unk_2;
+            x = bestRunners->oddX;
         }
         textSpacing.advance = -8;
         Menu_Printf( x + 0x70, y, colour, 0, "%s", &runnerNames[i * 18] );
@@ -335,22 +345,23 @@ void func_800B02A0( u_long *ot )
 
 /*
 ================
-func_800B04FC
+Menu_OpenBestRunners
 
-Sets up the list window: its work area in the buffer workBuffer (the rows start at x -0xB0 and
-0x140, the highlight on script variable 9) and the panel at 0, 56, 32 x 32
+Opens the best runners (invented name, R7): the work area in workBuffer (the rows start at x -0xB0
+and 0x140; the highlight on script variable 9, the rank a map program gave the new time) and the
+panel at 0, 56, 32 x 32
 ================
 */
-void func_800B04FC( void )
+void Menu_OpenBestRunners( void )
 {
-    UnkList_800B02A0 *list;
+    bestRunners_t *work;
 
-    list = (UnkList_800B02A0 *)workBuffer;
-    D_800D2B88 = list;
-    list->unk_0 = -0xB0;
-    list->unk_2 = 0x140;
-    list->unk_4 = 0;
-    list->unk_6 = D_8010DFB8.unk_0[9].n;
+    work = (bestRunners_t *)workBuffer;
+    bestRunners = work;
+    work->evenX = -0xB0;
+    work->oddX = 0x140;
+    work->blink = 0;
+    work->rank = D_8010DFB8.unk_0[9].n;
     screenPanelRect.x = 0;
     screenPanelRect.y = 56;
     screenPanelRect.w = 32;
@@ -360,34 +371,34 @@ void func_800B04FC( void )
 
 /*
 ================
-func_800B058C
+Menu_CloseBestRunners
 
-Closes the panel screenPanel
+Closes the best runners (invented name, R7): the panel screenPanel
 ================
 */
-void func_800B058C( void )
+void Menu_CloseBestRunners( void )
 {
     Menu_ClosePanel( &screenPanel );
 }
 
 /*
 ================
-func_800B05B4
+Menu_BestRunnersInput
 
-The list window's frame: slides the rows in (8 a frame, until the even rows are at x 0x48) and
-then leaves on the buttons 0x280000; the highlight blinks (unk_4 counts 0..5)
+The best runners' frame (invented name, R7): slides the rows in (8 a frame, until the even ones are
+at x 0x48) and then leaves on the buttons 0x280000; the highlight blinks (blink counts 0..5)
 ================
 */
-void func_800B05B4( s32 pad )
+void Menu_BestRunnersInput( s32 pad )
 {
-    UnkList_800B02A0 *list;
+    bestRunners_t *work;
 
-    list = D_800D2B88;
+    work = bestRunners;
     D_8011FB28.unk_2 = 0x7D00;
-    list->unk_4 = ( list->unk_4 + 1 ) % 6;
-    if ( list->unk_0 < 0x48 ) {
-        list->unk_0 += 8;
-        list->unk_2 -= 8;
+    work->blink = ( work->blink + 1 ) % 6;
+    if ( work->evenX < 0x48 ) {
+        work->evenX += 8;
+        work->oddX -= 8;
     } else if ( pad & 0x280000 ) {
         Menu_LeaveScreen();
     }

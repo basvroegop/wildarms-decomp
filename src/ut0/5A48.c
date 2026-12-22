@@ -613,7 +613,7 @@ void Card_SaveScreenFrame( s32 pad )
                  || ( D_800D2DF0 == 2 && D_801BF3E8 == 1 ) ) {
                 Snd_Play( 1 );
                 Card_CloseSaveScreen();
-                Menu_EnterScreen( 1, 0, 0 );
+                Menu_EnterScreen( MSCREEN_CARD_FILES, 0, 0 );
                 return;
             }
             if ( D_800D2DF0 == 0 && D_801BF3E8 == 1 ) {

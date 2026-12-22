@@ -5391,10 +5391,11 @@ s32 Fld_ScrEncounter( void )
 ================
 Fld_ScrOpenMenu
 
-Script command: opens menu kind (the signed byte after it; when it is negative, partyMenuRequest is
-set instead, for the party menu). Kinds 8 and 9 take a byte, 2 a byte and a script variable, 3 an
-entry list ended by 0xFF (into menuListIds, one each). Kinds 1 and 9 go to Menu_EnterOverlayScreen,
-the others to Menu_EnterScreen
+Script command: opens menu screen kind (MSCREEN_*, the signed byte after it; when it is negative,
+partyMenuRequest is set instead, for the party menu). The Magic Guild and the save screen take a
+byte, the name entry a byte and a script variable, the shop an item list ended by 0xFF (into
+menuListIds, one each). The two card screens go to Menu_EnterOverlayScreen, the others to
+Menu_EnterScreen
 ================
 */
 s32 Fld_ScrOpenMenu( void )
@@ -5414,22 +5415,22 @@ s32 Fld_ScrOpenMenu( void )
         return SCR_YIELD;
     }
     switch ( kind ) {
-    case 1:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 10:
+    case MSCREEN_CARD_FILES:
+    case MSCREEN_SHOP_SELL:
+    case MSCREEN_ICON_EDITOR:
+    case MSCREEN_WINDOW_EDITOR:
+    case MSCREEN_ARM_UPGRADE:
+    case MSCREEN_RELOAD:
         break;
-    case 8:
-    case 9:
+    case MSCREEN_MAGIC_GUILD:
+    case MSCREEN_CARD_SAVE:
         a = *fldMap.script++;
         break;
-    case 2:
+    case MSCREEN_NAME:
         a = *fldMap.script++;
         b = D_8010DFB8.unk_0[*fldMap.script++].n;
         break;
-    case 3:
+    case MSCREEN_SHOP_BUY:
         menuListLen = 0;
         for ( i = 0; ( id = *fldMap.script++ ) != 0xFF; i++ ) {
             menuListIds[i] = id;
@@ -5439,7 +5440,7 @@ s32 Fld_ScrOpenMenu( void )
         menuListCounts[i] = 0;
         break;
     }
-    if ( D_800D2E5C == 1 || D_800D2E5C == 9 ) {
+    if ( D_800D2E5C == MSCREEN_CARD_FILES || D_800D2E5C == MSCREEN_CARD_SAVE ) {
         Menu_EnterOverlayScreen( D_800D2E5C, a, b );
     } else {
         Menu_EnterScreen( D_800D2E5C, a, b );

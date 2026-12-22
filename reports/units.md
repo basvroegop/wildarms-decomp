@@ -597,6 +597,21 @@ data: `9E058 | 9EC7C` may lie at 800AF580, one of the four positions of section 
 
 Suggested files: `menu_controller.c`, `menu_map.c` (with 9EC7C's first three functions).
 
+**`9EC7C`: three menu screens (lane 126, 2026-12-22; no boundary moved).** The last three of 8CCB8's
+screen stack; three banners in the `.c` file and its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 9EC7C | the Magic Map (`MSCREEN_MAGIC_MAP`) | 800AF89C-800AF9F4 | `Menu_OpenMagicMap`, `Menu_CloseMagicMap`, `Menu_MagicMapInput` (9E058's `Menu_DrawMagicMap` draws it) | common `mapDots` |
+| 9EC7C | the screen saver (`MSCREEN_SAVER`; `main()` enters it at `saverDelay`, the option "Screen Svr") | 800AF9F4-800B02A0 | `Menu_*Saver`, `Menu_PlaceSaverIcon`: 48 item icons flying about | common `saverWork` (`saverWork_t`, in `workBuffer`) |
+| 9EC7C | "Best 5 Runners!!" (`MSCREEN_BEST_RUNNERS`; the times cdstg005 ranks) | 800B02A0-800B065C | `Menu_*BestRunners*` | .sbss `bestRunners` (`bestRunners_t`, in `workBuffer`); tables `runnersTitle`, `runnerNames` |
+
+The three share nothing but `screenPanel` (the first and the last) and 966F8's `workBuffer` (the last
+two); the only `.sbss` of its own is the last screen's. The Magic Map belongs with 9E058's
+`Menu_DrawMagicMap` (see 9E058).
+
+Suggested files: `menu_map.c` (with 9E058's `Menu_DrawMagicMap`), `menu_saver.c`, `menu_runners.c`.
+
 **`281D4`: the actors of a map (lane 125, 2026-12-22; no boundary moved).** Eight banners in the `.c`
 file and its header. An actor (`fldActors`, `actorCount` of them) has a definition by kind
 (`actorDef_t`, with its flags `ACTF_*`), a body (`fldBody_t`, `BODYF_*`) that it shares with the

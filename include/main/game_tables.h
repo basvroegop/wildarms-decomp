@@ -391,7 +391,7 @@ extern char             *saveTitles[3];     // [1], [2] the Shift-JIS titles of 
 extern u8               runnerNames[0x5A];  // the names of the best five runners, 18 bytes each
                                             // ("McDullen", "Peter", ..; NAME_RUNNER; in the
                                             // save data)
-extern char             runnersTitle[];     // "Best 5 Runners!!", their title (func_800B02A0,
+extern char             runnersTitle[];     // "Best 5 Runners!!", their title (Menu_DrawBestRunners,
                                             // 9EC7C)
 extern u8               *D_80019B08[];      // scripts Fld_StartCommonScript starts by number
 extern actorDef_t       vehicleDefs[4];     // the vehicles' actor definitions, [v + 1], and

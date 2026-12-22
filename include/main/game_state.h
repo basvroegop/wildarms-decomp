@@ -788,7 +788,7 @@ typedef struct {
                                     // Menu_ShowShopText); at most 20 entries, since unk_12C
                                     // holds a number
     s32             unk_12C;        // a party value 48D0C's Menu_RunPartyMenu stores (= D_8010E0E4)
-    s32             unk_130[5];     // five times in frames, in rank order (func_800B02A0, 9EC7C,
+    s32             unk_130[5];     // five times in frames, in rank order (Menu_DrawBestRunners, 9EC7C,
                                     // shows them as minutes, seconds and tenths)
 } unk8010DFB8_t;
 

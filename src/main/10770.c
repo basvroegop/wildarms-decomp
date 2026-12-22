@@ -521,7 +521,7 @@ void main( void )
         Fld_ClearQuadLists();
         Gfx_SetView( &fldView );
         if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) && saverIdle >= saverDelay ) {
-            Menu_EnterScreen( 13, 0, 0 );
+            Menu_EnterScreen( MSCREEN_SAVER, 0, 0 );
         }
         if ( !( runFlags & RUNF_DEBUG_VIEW ) ) {
             if ( runFlags & RUNF_WIPE ) {

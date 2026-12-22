@@ -4440,17 +4440,17 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         DrawSync( 0 );
         Fld_Resume( RUNF_SCREEN );
         Gfx_SetClearColour( 0, 0, 0 );
-        func_800AF89C( arg1 );
+        Menu_OpenMagicMap( arg1 );
         break;
-    case 13:
+    case MSCREEN_SAVER:
         runFlags |= RUNF_NO_WINDOWS;
         Fld_ShowLayers( 0x10 );
         Gfx_SetClearColour( 0, 0, 0 );
-        func_800AFFAC();
+        Menu_OpenSaver();
         break;
-    case 14:
+    case MSCREEN_BEST_RUNNERS:
         Fld_ShowLayers( 1 );
-        func_800B04FC();
+        Menu_OpenBestRunners();
         break;
     }
 }
@@ -4460,9 +4460,9 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
 Menu_LeaveScreen
 
 Leaves the menu screen on top of the screen stack (invented name, R7): its own close function,
-with the screen colour put back (Fld_SetBgColour) for screens 5, 6, 12 and 13; then pops it, and
-either clears the menu flags of runFlags when the stack is empty or enters the screen below
-again (Menu_EnterScreen, with screenReenter set); the buttons read are cleared
+with the screen colour put back (Fld_SetBgColour) for the two editors, the Magic Map and the saver;
+then pops it, and either clears the menu flags of runFlags when the stack is empty or enters the
+screen below again (Menu_EnterScreen, with screenReenter set); the buttons read are cleared
 ================
 */
 void Menu_LeaveScreen( void )
@@ -4504,15 +4504,15 @@ void Menu_LeaveScreen( void )
         Menu_CloseController();
         break;
     case MSCREEN_MAGIC_MAP:
-        func_800AF9A0();
+        Menu_CloseMagicMap();
         Fld_SetBgColour( -1, -1, -1 );
         break;
-    case 13:
-        func_800B00A0();
+    case MSCREEN_SAVER:
+        Menu_CloseSaver();
         Fld_SetBgColour( -1, -1, -1 );
         break;
-    case 14:
-        func_800B058C();
+    case MSCREEN_BEST_RUNNERS:
+        Menu_CloseBestRunners();
         break;
     }
     if ( --screenDepth == 0 ) {
@@ -4587,13 +4587,13 @@ s32 Menu_ScreenInput( s32 pad )
         Menu_ControllerInput( pad );
         return pad;
     case MSCREEN_MAGIC_MAP:
-        func_800AF9C8( pad );
+        Menu_MagicMapInput( pad );
         return pad;
-    case 13:
-        func_800B00C0( pad );
+    case MSCREEN_SAVER:
+        Menu_SaverInput( pad );
         return pad;
-    case 14:
-        func_800B05B4( pad );
+    case MSCREEN_BEST_RUNNERS:
+        Menu_BestRunnersInput( pad );
         return pad;
     }
     return pad;
@@ -4613,7 +4613,7 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
     u_long  *menuOt;
     s32     id = screenStack[screenDepth];
 
-    menuOt = ot[4] + ( ( id == 11 || id == MSCREEN_CARD_FILES || id == MSCREEN_ICON_EDITOR
+    menuOt = ot[4] + ( ( id == MSCREEN_CONTROLLER || id == MSCREEN_CARD_FILES || id == MSCREEN_ICON_EDITOR
                          || id == MSCREEN_WINDOW_EDITOR || id == MSCREEN_CARD_SAVE ) ? 1 : 2 );
     if ( !( runFlags & RUNF_SCREEN ) ) {
         return;
@@ -4655,11 +4655,11 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
     case MSCREEN_MAGIC_MAP:
         Menu_DrawMagicMap( menuOt, buf );
         break;
-    case 13:
-        func_800AF9F4( menuOt, buf );
+    case MSCREEN_SAVER:
+        Menu_DrawSaver( menuOt, buf );
         break;
-    case 14:
-        func_800B02A0( menuOt );
+    case MSCREEN_BEST_RUNNERS:
+        Menu_DrawBestRunners( menuOt );
         break;
     }
 }
