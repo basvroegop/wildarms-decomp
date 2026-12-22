@@ -50,7 +50,7 @@ Cecilia cannot pay for "Heal". No caller (invented name, R7)
 */
 s32 Btl_AutoDefendMember( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 ward, s32 which )
 {
-    s32 plan = unit->chr->autoBattle - 1;
+    s32       plan = unit->chr->autoBattle - 1;
     btlUnit_t *target = Btl_GetCharUnit( ward );
 
     if ( target == NULL || ceciliaDefendPcts[plan] == 0 ) {
@@ -83,7 +83,7 @@ func_80099810 and func_8009A8E8 are Rudy's and Jack's: they defend while Cecilia
 */
 s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
-    s32 plan = unit->chr->autoBattle - 1;
+    s32       plan = unit->chr->autoBattle - 1;
     btlUnit_t *target = Btl_GetCharUnit( 2 );
 
     if ( target == NULL || ceciliaDefendPcts[plan] == 0 ) {
@@ -119,13 +119,13 @@ With an item and two or more low, the Force at level 1 for every target. Returns
 */
 s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
-    s32 lowCount = 0;
-    s32 ret = 0;
-    s32 plan;
-    s32 i;
-    s32 id;
-    s32 pct;
-    s32 n;
+    s32       lowCount = 0;
+    s32       ret = 0;
+    s32       plan;
+    s32       i;
+    s32       id;
+    s32       pct;
+    s32       n;
     btlUnit_t *target;
 
     plan = unit->chr->autoBattle - 1;
@@ -537,15 +537,15 @@ The help lines give this as "Defense" ("Focus on defense and recovery.") (invent
 */
 s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
-    u8 tried[6];
-    s16 group;
-    s16 slot;
-    s32 i;
-    s32 j;
-    s32 r;
-    s32 found;
-    s16 known;
-    s16 total;
+    u8        tried[6];
+    s16       group;
+    s16       slot;
+    s32       i;
+    s32       j;
+    s32       r;
+    s32       found;
+    s16       known;
+    s16       total;
     btlUnit_t *target;
 
     for ( i = 5; i >= 0; i-- ) {

@@ -76,7 +76,7 @@ gives; US and EU (cdk) are exact with it
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    btlMove_t    move;
+    btlMove_t           move;
     s32                 dist;
 
     if ( unit->step == 0 ) {
@@ -150,7 +150,7 @@ or 0xFF. Then UNITH_RETURN once the animation is done. Flag 0x2 plays the attack
 s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     u8              *frames;
-    VECTOR pos;
+    VECTOR          pos;
     s32             hit;
 
     frames = unit->def->unk_2C[0];
@@ -462,7 +462,7 @@ UNITH_DAMAGE
 s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // R36: declared, unused; Btl_MonsterAim uses it at sp+0x18
-    btlMove_t    move;
+    btlMove_t           move;
     btlUnit_t           *target;
     s32                 kind;
 
@@ -692,7 +692,7 @@ the rays still running (invented name, R7)
 */
 s32 Btl_StepBeatenRays( btlLine_t *line, s32 n, btlObj_t *obj )
 {
-    btlRay_t *ray;
+    btlRay_t        *ray;
     DVECTOR         centre;
     s32             len;
     s32             i;
@@ -1042,7 +1042,7 @@ Done (1): the view and pose back, UNITH_IDLE; 2: UNITH_RETURN
 s32 Btl_MonsterRunSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // decision Q: 17 effect entries; EU (cdk) keeps the same 0x440 (make eucheck: source)
-    btlEffectEntry_t entries[17];           // R36: declared, unused
+    btlEffectEntry_t        entries[17];           // R36: declared, unused
     s32                     done;
 
     done = func_8008EEBC( ctx, unit, obj );

@@ -170,7 +170,7 @@ UNITH_SKILL or UNITH_USE_ITEM
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    btlMove_t    move;
+    btlMove_t           move;
     btlGroup_t          *group;
     btlUnit_t           *target;
     s32                 i;
@@ -543,7 +543,7 @@ s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // EU (cdk) keeps the same 0x40 (make eucheck: source); one move, as Btl_PartyStartSkill's.
     // R36: declared, unused
-    btlMove_t    move;
+    btlMove_t           move;
     btlUnit_t           *target;
 
     if ( unit->step == 0 ) {
@@ -869,7 +869,7 @@ UST_SILENCE as Jack's, func_800817D4 and UNITH_RUN_SKILL
 s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // decision B2: Btl_MonsterAim (74684) uses it at sp+0x18, the same slot among its locals
-    btlMove_t    move;       // R36: declared, unused
+    btlMove_t           move;       // R36: declared, unused
     s32                 frames[3] = { 3, 0x1C, 0x19 };
     btlCmd_t            *cmd;
     btlUnit_t           *target;
@@ -1071,7 +1071,7 @@ Once it is done, the view turns back and the unit goes to UNITH_IDLE (UNITH_GO_H
 s32 Btl_RunSkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     // decision Q: 17 effect entries; EU (cdk) keeps the same 0x440 (make eucheck: source)
-    btlEffectEntry_t entries[17];           // R36: declared, unused
+    btlEffectEntry_t        entries[17];           // R36: declared, unused
     s32                     group;
     s32                     done;
 
@@ -1227,7 +1227,7 @@ the camera on MVS_MOTION (the setting kept in savedBattleView)
 s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlObj_t            *rec;
-    guardianDef_t   *e;
+    guardianDef_t       *e;
     btlMesh_t           *tex;
 
     rec = &btlObjs[11];
@@ -1308,7 +1308,7 @@ UNITH_IDLE once D_80104C88 is done
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    btlModelTex_t  pos = { 0x340, 0, 0, 0x1E8, { 0, 1, 2, 3 } };
+    btlModelTex_t       pos = { 0x340, 0, 0, 0x1E8, { 0, 1, 2, 3 } };
     btlObj_t            *rec;
     s32                 done;
     s32                 i;
