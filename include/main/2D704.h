@@ -31,7 +31,7 @@
 // (effectKinds), Fld_RunEffects the update handler of each used one
 typedef struct fldEffect_s {
     fldAnim_t       anim;       // the handlers pass it to Fld_InitAnim and Fld_RunAnim
-    fldPlace_t      place;      // a record like the party's (its unk_28: 1 + the actor
+    fldPlace_t      place;      // a record like the party's (its touched: 1 + the actor
                                 // Fld_EffectHanpan hits): Fld_PlaceAnim takes anim at its body;
                                 // body.layer the layer (Fld_EffectGuitar: the leader's)
     s32             kind;       // FLDFX_*, FLDFX_FREE for a free record

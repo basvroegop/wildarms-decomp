@@ -48,11 +48,11 @@ typedef struct {
 // one unit slot of a battle file group (Btl_InitGroups; invented names, R7)
 typedef struct {
     union {
-        s32 word;           // the unit's unk_188, copied whole (Btl_InitGroups)
+        s32 word;           // the unit's fileIds, copied whole (Btl_InitGroups)
         u8  file[4];        // its four file ids, kind 4: the model, its second file, the second
                             // model, the animation (62670's Btl_StateLoadMonsters)
     }       files;
-    s32     x;              // the unit's start unk_158; y is raised to 0
+    s32     x;              // the unit's start home; y is raised to 0
     s32     y;
     s32     z;
 } btlFileSlot_t;
@@ -203,10 +203,10 @@ void Btl_DrawShadowBlock( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth,
                                                 // kind 0xC: the shadow's POLY_F3s
 void Btl_DrawBlockG3( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag );
                                                 // kind 0xE: POLY_G3s
-// kind 0xC: the shadow. Projects each vertex of tex's current block not yet done (at unk_24 +
-// the record's offsets; pad 1 marks it) onto the plane at -view->unk_C.vy (the word it reads at
+// kind 0xC: the shadow. Projects each vertex of tex's current block not yet done (at shadowVerts +
+// the record's offsets; pad 1 marks it) onto the plane at -view->trans.vy (the word it reads at
 // +0x10) along dx, dz per unit of height (6491C's Btl_DrawShadow passes the light's x and z over
-// its y, << 12, and view = &obj->unk_0); out is scratch for the transformed vertex. view's type
+// its y, << 12, and view = &obj->view); out is scratch for the transformed vertex. view's type
 // is open (a word at +0x10 is read)
 void Btl_CastShadow( btlMesh_t *tex, VECTOR *out, view_t *view, s32 dx, s32 dz );
 

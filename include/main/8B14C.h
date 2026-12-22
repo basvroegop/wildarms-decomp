@@ -14,8 +14,8 @@ extern s16 ceciliaDefendPcts[6];    /* by plan: the HP percentage under which Ce
                                        nothing can heal her (Btl_CeciliaAutoDefend); 0 never */
 extern s16 ceciliaHealPcts[5][3];   /* by plan and party slot: the HP percentage under which
                                        Cecilia heals the member (Btl_CeciliaAutoRecover); 0 never */
-extern u8  ceciliaBalancedKinds[4]; /* the spellDef_t.unk_6_2 bits "Balanced" looks for, in turn
-                                       (Btl_CeciliaBalanced) */
+extern u8  ceciliaBalancedKinds[4]; /* the spellDef_t.targets bits (TARGET_*) "Balanced" looks
+                                       for, in turn (Btl_CeciliaBalanced) */
 extern s16 ceciliaHealOrder[4];     /* the party slots in the order Cecilia looks after them:
                                        Rudy, Cecilia, Jack (Btl_CeciliaAutoRecover) */
 

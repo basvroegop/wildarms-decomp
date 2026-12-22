@@ -6,7 +6,7 @@
 #include "main/main.h"
 
 // BUG: this unit was compiled against a loose byte at partyMenuRing + 6 (the low byte of the
-// record's sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it
+// record's sound field sound), not the record (decision N in AGENTS.md): retail reads and writes it
 // with lbu/sb, which no access to the s16 member gives
 extern u8               partyMenuRequest;   // RULE-EXCEPTION: R2, decision N (see above)
 

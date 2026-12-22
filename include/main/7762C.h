@@ -109,7 +109,7 @@ extern s32  armHits[4];             // hits per unit of a group (Btl_ArmRocket),
 // 7762C.c
 //
 s32  Btl_StartEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries );
-void Btl_MoveEffectEntries( btlCtx_t *ctx, btlEffect_t *rec, s32 flag );                 // ctx unused
+void Btl_MoveEffectEntries( btlCtx_t *ctx, btlEffect_t *rec, s32 flag ); // ctx unused
 void Btl_EffectMove( btlCtx_t *ctx, btlEffect_t *rec );
 void Btl_EffectMoveFromUnit( btlCtx_t *ctx, btlEffect_t *rec );
 void Btl_EffectSpin( btlCtx_t *ctx, btlEffect_t *rec );

@@ -278,7 +278,7 @@ s32  Fld_PlaceQuad( POLY_FT4 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 p
 s32  Fld_PlaceLine( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 project,
                     view_t *view );
 void Fld_QueueItemIcon( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view );
-s32  Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view );  // 1 when the loops run out
+s32  Fld_RunAnim( fldAnim_t *anim, s32 y, s32 fixedDepth, view_t *view );  // 1 when loops runs out
                                                                     // (or the hold is 0x8000)
 void Fld_AddQuadLists( u_long **ot, s32 buf );  // main()'s OTs (10770.h)
 

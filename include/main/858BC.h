@@ -11,7 +11,7 @@
 /* ===== The TMD converter ===== */
 
 // the header of the model data Btl_ConvertTmd writes (btlMesh_t.data; member names invented, R7:
-// Btl_SetMeshTexture (712B4) and 62670 set btlMesh_t.unk_8 and verts from the two offsets)
+// Btl_SetMeshTexture (712B4) and 62670 set btlMesh_t.recs and verts from the two offsets)
 typedef struct {
     u_long  unk_0;              /* 0x42 */
     u_long  recOffset;          /* offset of the records (after the block table) */
@@ -46,7 +46,7 @@ extern tmdConv_t        *tmdConv;   // the work area (a .sbss common this unit r
 
 /* ===== The monsters' AI ===== */
 
-// A monster's AI handler (invented name, R7): monsterAiFns, by the monster kind's unk_80[0]; 1
+// A monster's AI handler (invented name, R7): monsterAiFns, by the monster kind's ai; 1
 // when it picked the command itself
 typedef s32 (*monsterAiFn_t)( btlCtx_t *ctx, btlUnit_t *unit );
 
@@ -83,7 +83,7 @@ extern u8   aiRunRates[2];          // btlMonster_t runRates
 
 // the empty panel list of the Force window (a zero-length list at the address of 8CCB8's first
 // .sbss variable, the colour effectLightColor)
-extern menuPanel_t   D_800D2B20_panels[];
+extern menuPanel_t   btlForceWinPanels[];
 
 // read only by this unit's C so far (owners open)
 extern s16  forcedEnemySkill;       // a skill every monster uses while it is set (< 0 for none),

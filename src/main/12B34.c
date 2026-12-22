@@ -148,9 +148,9 @@ void Sys_LoadPcImages( void )
 Sys_LoadChBin
 
 Loads the leader's look, CH_R.BIN .. CH_H.BIN by Game_GetCharLook (the last while
-scriptBlock.unk_D4 is set), and unpacks it into resource -6. The file is read into resource -7, over
-the map's cells, so Fld_ReloadMap unpacks those again. Last, the leader's cell and colours count
-as not shown
+scriptBlock.walkOnly is set), and unpacks it into resource -6. The file is read into resource -7,
+over the map's cells, so Fld_ReloadMap unpacks those again. Last, the leader's cell and colours
+count as not shown
 ================
 */
 void Sys_LoadChBin( void )

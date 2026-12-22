@@ -1102,9 +1102,9 @@ void Menu_DrawArmUpgrade( u_long *ot, s32 arg1 )
     s32 n;      // RULE-EXCEPTION: R30, the ARM in the first loop, the icon number in the second
     s32 id;     // RULE-EXCEPTION: R30, the ARM's slot in the first loop, the icon's CLUT row in the
                 // second. The icon's n = 260 and id = 2 are dead after folding but stay in the loop
-                // until flow, because both are used elsewhere: loop.c then moves them, then 156, and
-                // no longer has the threshold for 32 and 499, as retail (one-use locals are deleted
-                // by cse first, and 32 is hoisted as well)
+                // until flow, because both are used elsewhere: loop.c then moves them, then 156,
+                // and no longer has the threshold for 32 and 499, as retail (one-use locals are
+                // deleted by cse first, and 32 is hoisted as well)
     s16 x;
     s16 w;
 

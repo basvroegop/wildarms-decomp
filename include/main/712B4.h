@@ -45,9 +45,9 @@ extern s32  guardianFrame;          // the frame Btl_PartyGuardian last ran the 
 // 712B4.c
 //
 s32  Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id );
-// RULE-EXCEPTION: R25, no parameter list: the definition takes (VECTOR *out, VECTOR *base,
-// s16 angle, u8 kind, s32 turn, s32 scale) and narrows angle and kind itself; 6824C's
-// Btl_ShotNearUnit and Btl_ShotDropDown pass angle as a full int, which only an unprototyped call does
+// RULE-EXCEPTION: R25, no parameter list: the definition takes (VECTOR *out, VECTOR *base, s16
+// angle, u8 kind, s32 turn, s32 scale) and narrows angle and kind itself; 6824C's Btl_ShotNearUnit
+// and Btl_ShotDropDown pass angle as a full int, which only an unprototyped call does
 void Btl_PosAround();
 void Btl_SetDown( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_PartyIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );

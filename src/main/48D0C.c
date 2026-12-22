@@ -11,7 +11,7 @@ s16 partySize;
 menuRing_t partyMenuRing;
 
 // BUG: besides the record itself, this unit was compiled against a loose byte at partyMenuRing + 6
-// (the low byte of the record's sound field unk_6), not the record (decision N in AGENTS.md):
+// (the low byte of the record's sound field sound), not the record (decision N in AGENTS.md):
 // retail reads and writes it with lbu/sb, which no access to the s16 member gives. Set by the
 // script (Fld_ScrOpenMenu) to ask for the party menu; the script waits until a pick clears it
 extern u8               partyMenuRequest;   // RULE-EXCEPTION: R2, decision N (see above)

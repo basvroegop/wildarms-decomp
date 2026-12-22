@@ -450,7 +450,7 @@ Btl_CanAffordSkill
 Whether party member member can pay for its skill (invented name, R7): Rudy the bullets left of
 ARM index (Btl_GetArmBulletsLeft); Jack the cost of gameState.fastDraws[index], Cecilia that of
 spell id, from the character's mp less what its pending second CMD_SKILL takes (as
-Btl_GetMpLeft); never under UST_SILENCE or with flags 0x30 in the character's unk_1. The ok flag
+Btl_GetMpLeft); never under UST_SILENCE or with flags 0x30 in the character's states. The ok flag
 is a u8: as an int, GCC computes the sign test in its register instead of $v0. The unmasked
 Btl_GetArmBulletsLeft result is settled: the call is undeclared (8CCB8.h)
 ================
@@ -535,8 +535,8 @@ s32 Btl_GetMpLeft( s32 id )
 Btl_GetItemCountLeft
 
 The count of the item in entry list slot slot, less one for each CMD_ITEM for it that the party
-members before the current one (menuState->slot) hold, when the item is used up (itemDefs flag
-0x1 of unk_2) (invented name, R7); Jack's second command counts too, also for the current member
+members before the current one (menuState->slot) hold, when the item is used up (ITEMF_USED_UP of
+itemDef_t.use) (invented name, R7); Jack's second command counts too, also for the current member
 with doubleAttackStep 2
 ================
 */
@@ -640,7 +640,7 @@ void Btl_CopyPartyList( void )
 Btl_PickRun
 
 The battle menu's escape (the ring's icon 99; invented name, R7): Btl_ClearCmds for every party
-member, then the party group's unk_6 becomes 2, which 62670's Btl_StateInput takes for running
+member, then the party group's menuChoice becomes 2, which 62670's Btl_StateInput takes for running
 away
 ================
 */
@@ -661,7 +661,7 @@ void Btl_PickRun( menuWindow_t *win )
 Btl_PickFight
 
 The battle menu's fight (the ring's icon 50; invented name, R7): Btl_ClearCmds for every party
-member; the party group's unk_6 becomes 0 and Btl_Reset( ctx, 2 ) runs
+member; the party group's menuChoice becomes 0 and Btl_Reset( ctx, 2 ) runs
 ================
 */
 void Btl_PickFight( menuWindow_t *win )
@@ -735,11 +735,11 @@ void Btl_PickDefend( menuWindow_t *win, s32 slot, s32 which )
 ================
 Btl_PickSkill
 
-Gives the party member in slot CMD_SKILL with skill id against target (invented name, R7): in
-its cmds[1] with kind 0, else cmds[0] (+ CMD_SECOND with kind 2)
+Gives the party member in slot CMD_SKILL with skill id, picked at place entry of its list
+(invented name, R7): in its cmds[1] with kind 0, else cmds[0] (+ CMD_SECOND with kind 2)
 ================
 */
-void Btl_PickSkill( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 kind )
+void Btl_PickSkill( menuWindow_t *win, s32 slot, s32 id, s32 entry, s32 kind )
 {
     btlUnit_t *unit;
     s32 which;
@@ -748,7 +748,7 @@ void Btl_PickSkill( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 kind )
     which = kind == 0;
     unit->cmds[which].kind = CMD_SKILL;
     unit->cmds[which].action = id;
-    unit->cmds[which].entry = target;
+    unit->cmds[which].entry = entry;
     unit->cmds[which].arg = 0;
     if ( kind == 2 ) {
         unit->cmds[which].kind += CMD_SECOND;
@@ -757,13 +757,13 @@ void Btl_PickSkill( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 kind )
 
 /*
 ================
-func_8007EC70
+Btl_SetCmdArg
 
-Sets unk_3 of the party member's command cmds[0] (with which) or cmds[1] to id (83188 passes its
-second cursor)
+Sets arg of the party member's command cmds[0] (with which) or cmds[1] to id (83188 passes its
+second cursor; invented name, R7)
 ================
 */
-void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which )
+void Btl_SetCmdArg( menuWindow_t *win, s32 slot, s32 id, s32 which )
 {
     btlCtx_t *ctx;
     s32 i;
@@ -781,12 +781,12 @@ void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which )
 ================
 Btl_PickItem
 
-Gives the party member in slot CMD_ITEM with item id against target and group (invented name,
-R7): in cmds[0] (+ CMD_SECOND with which 2) with which set, else in cmds[1]; cmds[0] has no
-target slot for the party or no group (-1)
+Gives the party member in slot CMD_ITEM with item id, picked at place entry of the item list,
+against group (invented name, R7): in cmds[0] (+ CMD_SECOND with which 2) with which set, else in
+cmds[1]; cmds[0] has no target slot for the party or no group (-1)
 ================
 */
-void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s32 group )
+void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 entry, s32 which, s32 group )
 {
     btlCtx_t *ctx;
     s32 i;
@@ -796,7 +796,7 @@ void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s
     if ( which ) {
         ctx->party->unit[i].cmds[0].kind = CMD_ITEM;
         ctx->party->unit[i].cmds[0].action = id;
-        ctx->party->unit[i].cmds[0].entry = target;
+        ctx->party->unit[i].cmds[0].entry = entry;
         ctx->party->unit[i].cmds[0].targetGroup = group;
         if ( which == 2 ) {
             ctx->party->unit[i].cmds[0].kind += CMD_SECOND;
@@ -804,7 +804,7 @@ void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s
     } else {
         ctx->party->unit[i].cmds[1].kind = CMD_ITEM;
         ctx->party->unit[i].cmds[1].action = id;
-        ctx->party->unit[i].cmds[1].entry = target;
+        ctx->party->unit[i].cmds[1].entry = entry;
         ctx->party->unit[i].cmds[1].targetGroup = group;
     }
     if ( group == GROUP_PARTY || group == -1 ) {
@@ -1236,7 +1236,7 @@ void Btl_RefreshUnits( s32 flag )
     btlCtx_t *ctx;
     btlGroup_t *group;
     btlUnit_t *unit;
-    s32 id;             // the unit's index in its group's unk_1C, in both loops
+    s32 id;             // the unit's index in its group's unit, in both loops
     s32 i;
     s32 j;
 
@@ -1383,9 +1383,9 @@ s32 Btl_ResistsState( btlUnit_t *unit, s32 mode )
 ================
 Btl_LoadElements
 
-Ors into the unit's attackElements..nullElements those of a party unit's equipment (byte[1] of
-unk_2 and unk_4..unk_7 of each itemDefs entry), or else of its monster kind (unk_59; invented
-name, R7)
+Ors into the unit's attackElements..nullElements those of a party unit's equipment (use.byte[1] and
+weakElements..nullElements of each itemDefs entry), or else of its monster kind (attackElements..;
+invented name, R7)
 ================
 */
 void Btl_LoadElements( btlUnit_t *unit )
@@ -2296,7 +2296,7 @@ void Btl_PaySpell( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_GetMonsterAnim
 
-The animation of the monster's command slot (its def's unk_8 by the command's unk_2;
+The animation of the monster's command slot (its def's anims by the command's entry;
 Btl_PlayAnim, 7D52C; invented name, R7)
 ================
 */
@@ -2340,7 +2340,7 @@ u8 *Btl_GetMonsterAnimFrames( btlUnit_t *unit )
 Btl_GetMonsterMoveKind
 
 How the monster moves for its animation (Btl_GetMonsterAnim; invented name, R7): a 2-bit field
-of its def's unk_8B, bits 0-1 for animations 1 and 99, 2-3 for 3, 4-5 for 4, 6-7 for 5; 0 for
+of its def's moveKinds, bits 0-1 for animations 1 and 99, 2-3 for 3, 4-5 for 4, 6-7 for 5; 0 for
 others. 0 moves up to the target (74684's Btl_MonsterAim), 3 stays (7D52C)
 ================
 */
@@ -2365,7 +2365,7 @@ s32 Btl_GetMonsterMoveKind( btlUnit_t *unit )
 Btl_GetMonsterCmdMoveKind
 
 Btl_GetMonsterMoveKind, or 3 (stay) when the command's enemySkillDefs record has target kind
-bits 0, 1 or 3 (bits 0, 1, 3 of unk_2_2) (invented name, R7)
+TARGETS_MANY (invented name, R7)
 ================
 */
 s32 Btl_GetMonsterCmdMoveKind( btlUnit_t *unit )
@@ -2433,7 +2433,7 @@ Btl_TryReflect
 
 Under UST_REFLECT (cleared here) the target sends the spell back (invented name, R7): its
 command becomes a CMD_SKILL in counterCmd with the acting unit's spell against the acting group
-and slot, its amount (Btl_GetSpellAmount) split into unk_2 (hundreds) and unk_3; the target
+and slot, its amount (Btl_GetSpellAmount) split into entry (hundreds) and arg; the target
 starts at UNITH_START with flag 0x40. Returns whether it reflected (the callers in 7762C drop
 it)
 ================
@@ -2467,7 +2467,7 @@ s32 Btl_TryReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 Btl_GetSpellAmount
 
 The acting unit's spell amount against target (invented name, R7): with flag, a reflected spell
-(the actor's flag 0x40) gives its command's unk_2 * 100 + unk_3 (and marks the target 0x80), and
+(the actor's flag 0x40) gives its command's entry * 100 + arg (and marks the target 0x80), and
 flag 0x400 marks the target 0x800; otherwise the actor's stats[STAT_SORCERY] times the power of
 its command's spellDefs entry
 ================

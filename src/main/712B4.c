@@ -8,7 +8,7 @@
 #include <memory.h>
 #include <rand.h>
 
-// BUG: this unit was compiled against the loose field battleMenuRingSound (the sound field unk_6 of
+// BUG: this unit was compiled against the loose field battleMenuRingSound (the sound field sound of
 // the battle-menu record battleMenuRing), not the record (decision N in AGENTS.md): only a scalar
 // of its own gives retail's store order in Btl_PartyAim and Btl_MonsterStartSkill (GCC's alias
 // rule, a fixed scalar against a varying struct reference)
@@ -343,7 +343,7 @@ second, the move ends at its third; then UNITH_RETURN once the animation is done
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 Btl_PartyAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    // invented names: per slot, the frames of obj->unk_A38.unk_14 to start, hit and end at, and
+    // invented names: per slot, the frames of obj->anim.frame to start, hit and end at, and
     // the id for Snd_Play (515FC, the sound unit)
     s32                 frames[3][3] = { { 6, 16, 18 }, { 6, 16, 18 }, { 6, 16, 18 } };
     s32                 framesAlt[3][3] = { { 5, 14, 18 }, { 5, 14, 18 }, { 5, 14, 18 } };
@@ -1127,7 +1127,7 @@ Btl_PartyUseItem
 
 UNITH_USE_ITEM (invented name, R7). Step 0: the unit stays where it is, Btl_PickUnitShot, the
 item's sound battleMenuRingSound (0x2F; none for ITEM_GELLA_COIN and ITEM_LUCKY_CARD; under
-Cecilia's FORCE_MYSTIC by bit 10 of the item's unk_1C) and Btl_LoadActionFiles mode 0. Step 1:
+Cecilia's FORCE_MYSTIC by bit 10 of the item's mysticUse) and Btl_LoadActionFiles mode 0. Step 1:
 animation 8, "<item> used!" (BTL_MSG_ITEM_USED; "power released!" under FORCE_MYSTIC) and
 Btl_StartSpiral. Step 2, once btlMsgBox, btlEffectsLeft and the animation are done:
 Btl_IdlePartyUnit, Btl_ShotCmdTarget (not for a Mystic item without bit 10) and UNITH_RUN_ITEM

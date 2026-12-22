@@ -1710,7 +1710,7 @@ Fld_ActorBounce
 State ACTS_BOUNCE (Fld_StartActorBounce). A thrown actor moves by the speed in fallScaleY (spent
 one per frame) along the direction in fallScaleX, the steps adding up in scaleX, scaleY (1/4096
 pixels) and checked by Fld_BlockStep. Then the bounce: stage 0 climbs, 1 falls back to the ground
-and halves the speed unk_9E on landing, 2 once it is spent: a thrown actor then takes its
+and halves the speed workB on landing, 2 once it is spent: a thrown actor then takes its
 definition's state and animation, and with ACTF_LAND_SCRIPT calls Fld_StartActorScript (0x1E2) with
 script variable 14 set to the kind of the actor it lands on, or 0
 ================
@@ -1784,7 +1784,7 @@ void Fld_ActorBounce( fldActor_t *actor )
 Fld_ActorFall
 
 State ACTS_FALL (Fld_StartActorFall): shrinks the actor and moves it on in z for a frame; over
-ground kind 3 (Fld_GetActorTileWord) unk_84 is set, and it is hidden when its timer runs out
+ground kind 3 (Fld_GetActorTileWord) fallBehind is set, and it is hidden when its timer runs out
 ================
 */
 void Fld_ActorFall( fldActor_t *actor )

@@ -99,8 +99,8 @@ s32 Menu_StatusWinUpdate( menuWindow_t *win )
             break;
         case CURSOR_PICK:
             if ( sysFlags & SYSF_DEBUG ) {
-                // R36 guess: retail counts an empty three-pass loop here (a body compiled out,
-                // such as a debug macro that expands to nothing); without the loop it does not match
+                // R36 guess: retail counts an empty three-pass loop here (a body compiled out, such
+                // as a debug macro that expands to nothing); without the loop it does not match
                 for ( i = 0; i < 3; i++ ) {
                 }
             }

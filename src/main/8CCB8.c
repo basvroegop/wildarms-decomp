@@ -333,7 +333,7 @@ s32 Game_GetFastDrawTarget( s32 id )
 ================
 Btl_GetFastDrawClass
 
-The chance class (unk_0, 0..4) of id's fastDrawDefs record (5BA18's Btl_RollFastDraw;
+The chance class (chanceClass, 0..4) of id's fastDrawDefs record (5BA18's Btl_RollFastDraw;
 invented name, R7)
 ================
 */
@@ -452,7 +452,7 @@ s32 Btl_FastDrawFullDamage( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
 Btl_FastDrawHitPsychoCrack
 
 The fastDrawFns handler of "Psycho Crack" (invented name, R7): at the record's chance (unless
-the target resists) sets the target's UST_CONFUSION with the record's unk_6 as its timer; the
+the target resists) sets the target's UST_CONFUSION with the record's timer; the
 target's hitAmount is Btl_FastDrawDamage on the record's power
 ================
 */
@@ -499,11 +499,11 @@ void Btl_SetTrumpCardLevel( btlCtx_t *ctx, s32 arg1 )
 ================
 Btl_FastDrawHitSonicBuster
 
-The fastDrawFns handler of "Sonic Buster", "Meteor Dive", "Blast Charge", "Guilty Blade",
-"Magnum Fang", "Phazer Zapp", "Cosmic Nova" and "Trump Card" (invented name, R7): at the
-record's chance the target's hitAmount is Btl_FastDrawDamage on the record's power; for
-FASTDRAW_BLAST_CHARGE its unk_6 unless the target is the one mainTargetGroup/mainTargetSlot kept,
-for FASTDRAW_TRUMP_CARD the trumpCardPowers entry of trumpCardLevel; -1 otherwise
+The fastDrawFns handler of "Sonic Buster", "Meteor Dive", "Blast Charge", "Guilty Blade", "Magnum
+Fang", "Phazer Zapp", "Cosmic Nova" and "Trump Card" (invented name, R7): at the record's chance the
+target's hitAmount is Btl_FastDrawDamage on the record's power; for FASTDRAW_BLAST_CHARGE its timer
+(its second power) unless the target is the one mainTargetGroup/mainTargetSlot kept, for
+FASTDRAW_TRUMP_CARD the trumpCardPowers entry of trumpCardLevel; -1 otherwise
 ================
 */
 s32 Btl_FastDrawHitSonicBuster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -602,9 +602,9 @@ s32 Btl_FastDrawHitTrickster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
 ================
 Btl_FastDrawHitDivideShot
 
-The fastDrawFns handler of "Divide Shot" (invented name, R7): the target's hitAmount is half its
-hp (at least 1) at the record's chance (Btl_FastDrawChance), unless its def->unk_88 has flag
-0x8000; -1 otherwise
+The fastDrawFns handler of "Divide Shot" (invented name, R7): the target's hitAmount is half its hp
+(at least 1) at the record's chance (Btl_FastDrawChance), unless its def->flags has MONF_BOSS; -1
+otherwise
 ================
 */
 s32 Btl_FastDrawHitDivideShot( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -630,8 +630,8 @@ s32 Btl_FastDrawHitDivideShot( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 s
 Btl_FastDrawHitSoulBreaker
 
 The fastDrawFns handler of "Soul Breaker" and "Void" (invented name, R7): at the record's chance
-(Btl_FastDrawChance) sets the target's UST_DOWN (its hitAmount its hp), unless its def->unk_88
-has flag 0x8000, it has ABIL_NO_FATAL or UST_SOUL_GUARD; -1 otherwise
+(Btl_FastDrawChance) sets the target's UST_DOWN (its hitAmount its hp), unless its def->flags has
+MONF_BOSS, it has ABIL_NO_FATAL or UST_SOUL_GUARD; -1 otherwise
 ================
 */
 s32 Btl_FastDrawHitSoulBreaker( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -654,10 +654,9 @@ s32 Btl_FastDrawHitSoulBreaker( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
 ================
 Btl_FastDrawHitShadowBind
 
-The fastDrawFns handler of "Shadow Bind" (invented name, R7): clears the target's UST_NULLIFY
-(its hitAmount then Btl_FastDrawFullDamage on the record's power), or sets it at the record's
-chance with a timer of 0 or the record's unk_6; -1 otherwise, and for a target whose def->unk_88
-has flag 0x8000
+The fastDrawFns handler of "Shadow Bind" (invented name, R7): clears the target's UST_NULLIFY (its
+hitAmount then Btl_FastDrawFullDamage on the record's power), or sets it at the record's chance with
+a timer of 0 or the record's timer; -1 otherwise, and for a target whose def->flags has MONF_BOSS
 ================
 */
 s32 Btl_FastDrawHitShadowBind( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -876,7 +875,7 @@ s32 Btl_GetEnemySkillTarget( s32 id )
 ================
 Btl_SkillSetState
 
-Sets state bit of the unit of group and slot at id's enemySkillDefs chance (unk_5) unless it
+Sets state bit of the unit of group and slot at id's enemySkillDefs chance unless it
 resists (invented name, R7): never UST_DOWN on one with UST_SOUL_GUARD or ABIL_NO_FATAL; with
 a timer and side effects for UST_NULLIFY, UST_CONFUSION and UST_SLEEP. Returns whether the bit
 is set
@@ -931,7 +930,7 @@ s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
 Btl_SkillHit
 
 The physical enemy skill ("Brutal Attack!", "Powerful Blow!", .. 39 entries of enemySkillFns;
-invented name, R7): the target's hitAmount is id's enemySkillDefs percentage (unk_0) of
+invented name, R7): the target's hitAmount is id's enemySkillDefs power, a percentage, of
 Btl_Vary on twice unit's stats[STAT_ATTACK] less the target's stats[STAT_DEFENCE]
 ================
 */
@@ -1171,11 +1170,11 @@ s32 Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillPickpocket
 
-The enemySkillFns handler of "Pickpocket!" (invented name, R7): collects the inventory slots
-whose item is one of the 16 of pickpocketItems and has a count left after the items the party's
-later commands (from ctx->orderPos on) will use up; unless unit already holds one (unk_10C),
-takes one at random into unk_10B (unk_10C 100: it drops it again) and message 0x41, else
-message 0x3F; then Btl_SkillHit
+The enemySkillFns handler of "Pickpocket!" (invented name, R7): collects the inventory slots whose
+item is one of the 16 of pickpocketItems and has a count left after the items the party's later
+commands (from ctx->orderPos on) will use up; unless unit already holds one (dropChance), takes one
+at random into dropItem (dropChance 100: it drops it again) and message 0x41, else message 0x3F;
+then Btl_SkillHit
 ================
 */
 s32 Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1260,7 +1259,7 @@ s32 Btl_SkillGuard( btlUnit_t *unit )
 Btl_SkillGellaEater
 
 The enemySkillFns handler of "Gella Eater!" (invented name, R7): takes half the damage of
-Btl_SkillHit from the money (gameState.gella), as much as there is, to unit's unk_1D4 (the
+Btl_SkillHit from the money (gameState.gella), as much as there is, to unit's stolenGella (the
 battle gives it back, 74684); the target's hitAmount is halved
 ================
 */
@@ -1663,7 +1662,7 @@ s32 Btl_SkillShriek( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 Btl_SkillUnbalanceZone
 
 The enemySkillFns handler of "Unbalance Zone!" (invented name, R7): sets unit's UST_HYPER once
-(timer -5, value raised by id's enemySkillDefs unk_5 to 100), then the boosts of Btl_SkillBustis
+(timer -5, value raised by id's enemySkillDefs chance to 100), then the boosts of Btl_SkillBustis
 ================
 */
 s32 Btl_SkillUnbalanceZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1702,7 +1701,7 @@ s32 Btl_SkillUnbalanceZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 Btl_SkillBustis
 
 The enemySkillFns handler of "Bustis!" (invented name, R7): sets unit's UST_SHIELD, UST_PROTECT and
-UST_AIR_SCREEN and raises their values by id's enemySkillDefs unk_5 (to 10000, 10000 and 100),
+UST_AIR_SCREEN and raises their values by id's enemySkillDefs chance (to 10000, 10000 and 100),
 message 0x3C
 ================
 */
@@ -1953,9 +1952,9 @@ s32 Btl_GuardianLifeRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 Btl_GuardianLoveRune
 
 The guardianFns handler of the "Love Rune" (invented name, R7): heals the target by id's
-guardianDefs power times unit's stats[STAT_SORCERY]; ids from RUNE_COUNT on first hit every unit
-of the groups in use by that amount (at most 9999; UST_DOWN for monsters whose def->unk_87 has
-flag 0x10) and heal by the sum of Btl_Vary over partySize instead. Nothing under UST_DOWN or
+guardianDefs power times unit's stats[STAT_SORCERY]; ids from RUNE_COUNT on first hit every unit of
+the groups in use by that amount (at most 9999; UST_DOWN for monsters whose def->traits has
+MONT_UNDEAD) and heal by the sum of Btl_Vary over partySize instead. Nothing under UST_DOWN or
 UST_DISEASE
 ================
 */
@@ -2027,7 +2026,7 @@ Btl_SummonGuardian
 
 Summons the acting unit's Guardian (invented name, R7): runs the guardianFns handler of its
 command id (mod RUNE_COUNT, the rune index) with the id: on every party member in the fight (with
-hp left, or any for id 0x25) when id's guardianDefs entry has unk_9 set, else on every unit of
+hp left, or any for id 0x25) when id's guardianDefs entry has onParty set, else on every unit of
 the groups in use; then updates every unit (Btl_RefreshUnits). Returns the last handler's result
 ================
 */
@@ -2957,7 +2956,7 @@ void func_800A34B0( btlCtx_t *ctx, btlUnit_t *unit )
 Btl_StartFadeOut
 
 Starts a one-entry effect of kind 110 (Btl_EffectFadeOut) from unit to target, at ground level
-(invented name, R7): 74684's Btl_MonsterBeaten for a unit whose def->unk_88 has flag 0x8000
+(invented name, R7): 74684's Btl_MonsterBeaten for a unit whose def->flags has MONF_BOSS
 
 R36: falls off the end, like retail ($v0 stays live at the exit)
 ================
@@ -3106,8 +3105,8 @@ Btl_EffectBurst
 
 The handler of the effects of kind 101 (the bursts of Btl_StartBurst; invented name, R7): after the
 timer, on its first step it shows each entry around the first entry's start (Btl_ScatterEntry; by
-fours when the record's btlEffectArgs word unk_8 is below 16), the models at three times their size
-with a random frame, each starting one frame after the one before; with unk_8 2 the unit's object
+fours when the record's btlEffectArgs flags are below 16), the models at three times their size
+with a random frame, each starting one frame after the one before; with flags 2 the unit's object
 takes Btl_SetObjPlainLight. Then it turns the models (the faster the less time is left), shrinks
 them and moves the entries, freeing the done ones; below 16 it also shrinks the unit's object back
 ================
@@ -3445,9 +3444,9 @@ void Btl_EffectSpiral( btlCtx_t *ctx, btlEffect_t *rec )
 Btl_EffectRing
 
 The handler of the effects of kind 104 (Btl_StartRing; invented name, R7): step 1 shows the entries'
-objects (kind unk_1, 1) on a circle around the first entry (Btl_CircleMoveXZ), evenly spaced from a
+objects (kind gfxId, 1) on a circle around the first entry (Btl_CircleMoveXZ), evenly spaced from a
 quarter turn, and sets the colours; later steps turn each shown object further round, with a trail
-of Btl_StartPlainEffect (kind unk_6), until it has gone once round; when none is left the record
+of Btl_StartPlainEffect (kind timer), until it has gone once round; when none is left the record
 ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and the colours go back. While
 the record runs, the camera looks at the first entry's place
 ================
@@ -3524,9 +3523,9 @@ The handler of the effects of kind 105 (Btl_StartAbsorbEffect; invented name, R7
 of each entry in use, turned half a turn about y, in the record's colour: the first at its place on
 the ground, the others hidden and scattered at random around it (x -0x40..0x3F, y up to 0x3F higher,
 z 0..0x7F, in << 9 units) with a delay of their index and 4..11 << 10 frames. Then each model waits
-out its delay and shows; all but the first fall by unk_4.unk_4 a frame; the colours fade by the
-record's step unk_6: up to 0x80 (step 2), then, with the step negated, down to 0 (step 3), when the
-record ends and takes one from btlEffectsLeft. The template of cdgd06 func_8017D0B4
+out its delay and shows; all but the first fall by move.left a frame; the colours fade by the
+record's step (its timer): up to 0x80 (step 2), then, with the step negated, down to 0 (step 3),
+when the record ends and takes one from btlEffectsLeft. The template of cdgd06 func_8017D0B4
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -3534,7 +3533,7 @@ record ends and takes one from btlEffectsLeft. The template of cdgd06 func_8017D
 s32 Btl_EffectAbsorb( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t              view;
     btlEffectEntry_t    *entry;
     btlModel_t          *model;
@@ -3633,7 +3632,7 @@ Btl_EffectAwaken
 
 The handler of the effects of kind 106 (Btl_StartAwakenEffect; invented name, R7; byte twin of
 cdef11 func_8017CA8C). Step 1: the record moves on; an entry with a model shows it (Btl_SetModel,
-flag 0x1) at its place, one with an object shows it (kind unk_1, 0) on a circle around its place at
+flag 0x1) at its place, one with an object shows it (kind gfxId, 0) on a circle around its place at
 angle i * 0x1000 / n - 0xA66 and the first entry's radius (Btl_CircleMoveXY). Step 2: the timer
 counts down (below 0x7D00); each entry falls by 0x4000 a frame down to height -0x1400. Once it is
 down, a model shakes by up to 7 units on each axis and an object plays (anim.shown). When the timer
@@ -3898,8 +3897,8 @@ Btl_EffectDummyDoll
 The handler of the effects of kind 108 (Btl_StartDummyDollEffect; invented name, R7): shows the
 model of each entry in use (Btl_SetModel, flags 0x1, 0x4 and 0x8, colour slot 2) at its place at
 scale (0x1800, 0x1000, 0x1800), turned half a turn about y, in the record's colour; then fades the
-colours by the record's step unk_6: up to 0x80 (step 2), then, with the step negated, down to 0
-(step 3), when the record ends, takes one from btlEffectsLeft and, without a unit of its own, hits
+colours by the record's step (its timer): up to 0x80 (step 2), then, with the step negated, down to
+0 (step 3), when the record ends, takes one from btlEffectsLeft and, without a unit of its own, hits
 the record's target (Btl_StartModelBurst)
 ================
 */
@@ -3943,7 +3942,7 @@ s32 Btl_EffectDummyDoll( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 // R36: dead here, left from the template (Btl_EffectAbsorb's steps 2 and 3 start
-                // the same way); as a second set of move it keeps &entry->unk_4 out of a loop
+                // the same way); as a second set of move it keeps &entry->move out of a loop
                 // register of its own in step 1 (US and EU exact only with it)
                 move = &entry->move;
                 if ( model->color[0] != 0 ) {
@@ -3994,7 +3993,7 @@ s32 Btl_EffectDummyDoll( btlCtx_t *ctx, btlEffect_t *rec )
 func_800A5AC4
 
 The handler of the effects of kind 109 (func_800A32A4), as cdef05's func_8017E8B0: plays sound 0xF
-every third frame. Step 1: the record moves on and each entry with an object shows it (kind unk_1,
+every third frame. Step 1: the record moves on and each entry with an object shows it (kind gfxId,
 1) as a 32-frame move; the colour effectLightColor starts at 0x20. Step 2: each object steps and
 places its move, shows Btl_StartPlainEffect's kind 0, 0x67 at its place every other frame, and when
 its frames run out plays sound 9 and hits the record's target (Btl_StartBurst, Btl_FlinchTargetBy);
@@ -4080,12 +4079,12 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
 Btl_EffectFadeOut
 
 The handler of the effects of kind 110 (Btl_StartFadeOut; invented name, R7): fades the target
-unit's two CLUT rows (encounterImageArea's place, down by the unit's unk_0) through the buffer at 0x8017C000
-(rows 0 and 1 saved, rows 2 and 3 the work rows). Step 1 saves the rows (StoreImage). Step 2 moves
-each colour's r, g and b by the timer (unk_6, +2 a frame) toward 0x1F minus itself until 0x20, with
-Btl_StartScatteredBurst every 8. Step 3 fades the complement to black by half the timer (+1 a
-frame); past 0x3D the record ends, takes one from btlEffectsLeft, fades the screen (Gfx_SetFade)
-and clears the unit's scale. The template of cdef05 func_8018087C
+unit's two CLUT rows (encounterImageArea's place, down by the unit's slot) through the buffer at
+0x8017C000 (rows 0 and 1 saved, rows 2 and 3 the work rows). Step 1 saves the rows (StoreImage).
+Step 2 moves each colour's r, g and b by the timer (+2 a frame) toward 0x1F minus itself
+until 0x20, with Btl_StartScatteredBurst every 8. Step 3 fades the complement to black by half the
+timer (+1 a frame); past 0x3D the record ends, takes one from btlEffectsLeft, fades the screen
+(Gfx_SetFade) and clears the unit's scale. The template of cdef05 func_8018087C
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: $v0 is live at the exit,

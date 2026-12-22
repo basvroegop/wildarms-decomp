@@ -82,13 +82,13 @@ NON_MATCHING, MATCH-PENDING by review (lane 98): this spelling is byte-exact in 
 cdk but for SetRCnt's target (EU's later libapi.h gives addiu -1 for ori 0xFFFF: the SDK, not this
 source). It needs the colour and the bottom row read through address arithmetic, which a reader
 would not type; the real spelling is open.
-- The colour: retail keeps &meterBars[0].unk_4 in $fp (EU rematerialises it per use) and reads r0
+- The colour: retail keeps &meterBars[0].color in $fp (EU rematerialises it per use) and reads r0
   through its own giv, g0 and b0 as $fp + j * 10 + 2 / 4. Only an address taken as a value gives
   that (an ARRAY_REF folds the symbol into each load: 71 words off).
 - The bottom row: with the colour alone, loop's force_movables hoists b0's X + 4 (the last user of
   X = sym + 4), so b0 gets its own giv and X no register (44 words off). Another X-relative use
-  after b0 closes it: unk_2 through its address (*&...unk_2, or ( &...unk_0 )[1], or a pointer to
-  it as the permuter found). The same form for unk_0 alone gives US but not EU (56 words off).
+  after b0 closes it: last through its address (*&...last, or ( &...first )[1], or a pointer to
+  it as the permuter found). The same form for first alone gives US but not EU (56 words off).
 - Not it: a row pointer, src++, setRGB0, setXY4, ( meterBars + j )->, a table pointer, an rgb
   pointer (also *rgb++), any mix of index and address forms without the bottom row.
 Lead: the record's declared type (rows and colour as arrays reached through a pointer?)
@@ -413,9 +413,9 @@ void func_80066BB4( u_long *ot, s32 buf )
 Fld_DrawModeChars
 
 Steps and prints the player record's eight one-character records into ot[4] of main()'s OTs:
-one waiting (unk_2 > 0) counts down while the mode unk_7E.unk_0 is 3 and stops otherwise;
-one running rises (unk_4 by unk_6, which counts down to a restart, Fld_InitModeChar) and sways
-(unk_8 by unk_A, which turns at 0 with a new random speed of 8..23)
+one waiting (wait > 0) counts down while the mode mode.state is 3 and stops otherwise;
+one running rises (rise by riseSpeed, which counts down to a restart, Fld_InitModeChar) and sways
+(sway by swaySpeed, which turns at 0 with a new random speed of 8..23)
 ================
 */
 void Fld_DrawModeChars( u_long **ot, s32 buf )
@@ -709,7 +709,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
 Btl_InitField
 
 Sets up the field model of the battle: file 0 of kind 1 in ctx->fieldTex, its textures at
-0x1C0, 0x100 with CLUT row 0x1ED, the view unk_6D68, the grey colour 0x80 (red for field 10)
+0x1C0, 0x100 with CLUT row 0x1ED, the view fieldView, the grey colour 0x80 (red for field 10)
 and the colour of fieldDefs[btlBackdropId]. The 8 bytes at sp+0x18 that nothing touches are a
 declared local (decision B3); RECT is a guess, as in Btl_InitAnimObjs
 ================
@@ -1076,7 +1076,7 @@ void func_80068394( void )
 Btl_InitGroups
 
 Sets up the groups of the battle file btlFile as ctx->groups.group[0..]: their list
-ctx->groups.ids, then per group its record's units, each pointing at the record (unk_8), with
+ctx->groups.ids, then per group its record's units, each pointing at the record (def), with
 its stats, states and gauges (99), its start from its slot (y at most 0), its offsets from the
 record, step handler Btl_RunMonsterHandler and model id 3
 ================
@@ -1268,15 +1268,15 @@ Btl_Reset
 
 Resets parts of the battle by the bits of what: 0x1 the state flags and counters (with system
 flag 0x2 flags 0x9, and 0x10 or 0x30 for a btlEncounter listed in eventEncounters; else
-Btl_RollSurprise) and every unit's unk_100; 0x2 the units and the party order; 0x4 the handlers 2,
-3 and 10; 0x8 unk_28 and handler 11
+Btl_RollSurprise) and every unit's flags; 0x2 the units and the party order; 0x4 the handlers 2,
+3 and 10; 0x8 orderPos and handler 11
 ================
 */
 void Btl_Reset( btlCtx_t *ctx, s32 what )
 {
     btlGroup_t          *group;
     btlUnit_t           *unit;
-    s32                 id;     // the unit's index in its group's unk_1C, in both loops
+    s32                 id;     // the unit's index in its group's unit, in both loops
     s32                 i;
     s32                 j;
 
@@ -2069,7 +2069,7 @@ void Btl_AddBoxes( void )
 ================
 Btl_OpenBoxes
 
-Opens the panels of btlMsgBox and btlStatusBox again and clears their unk_0 and unk_24; after
+Opens the panels of btlMsgBox and btlStatusBox again and clears their state and timer; after
 each, frees ctx's eleven number records
 ================
 */
@@ -2111,9 +2111,9 @@ void Btl_CloseBoxes( void )
 ================
 Btl_DrawBoxes
 
-Draws the two battle panels into ot[4] of main()'s OTs: btlMsgBox (while unk_24 counts down;
-flag 0x2 holds it at 127) with its text centred by width unk_28 (or 248 from x 8) and, with
-flag 0x4, the icon of entry unk_3 beside it, closed by flag 0x1 when ctx->pressed has 0x80;
+Draws the two battle panels into ot[4] of main()'s OTs: btlMsgBox (while timer counts down;
+flag 0x2 holds it at 127) with its text centred by width textW (or 248 from x 8) and, with
+flag 0x4, the icon of item icon beside it, closed by flag 0x1 when ctx->pressed has 0x80;
 then btlStatusBox over a grey semi-transparent backdrop (buffer buf's second btlBackdrops)
 ================
 */
@@ -2336,7 +2336,7 @@ void Btl_StackNums( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
     for ( i = 0; i < n; i++ ) {
         num = &ctx->nums[list[i]];
         obj = &btlObjs[num->objId];
-        // BUG: scale keeps the previous record's value (or none) when unk_58 is 0
+        // BUG: scale keeps the previous record's value (or none) when depth is 0
         if ( obj->depth != 0 ) {
             scale = 0x4000 / obj->depth;
         }
@@ -2372,8 +2372,8 @@ Draws the number records ctx->nums into ot[4] of main()'s OTs (sprites from btlN
 first counts the live ones per btlObjs record (numCounts) and lists them, the party's
 (records 0..2, units in partyList) and the others', for Btl_StackNums to stack; then kind 0
 fades out by 0x10 a frame, kinds 4..6 are drawn at their record's screen position, scaled by
-the record's depth (0x4000 / unk_58, 0x40..0x80) and grown by unk_4E, each sprite turning
-about its middle by unk_44 (CLUT row 13, 14 for kind 5, the font's for kind 6)
+the record's depth (0x4000 / depth, 0x40..0x80) and grown by grow, each sprite turning
+about its middle by turn (CLUT row 13, 14 for kind 5, the font's for kind 6)
 ================
 */
 void Btl_DrawNums( btlCtx_t *ctx, u_long **ot, s32 buf )

@@ -21,7 +21,7 @@ void Btl_PosePartAt( btlObj_t *obj, s32 idx, s32 flags, btlObjAnim_t *anim );
 void Btl_PosePart( btlObj_t *obj, s32 idx, s32 flags, s16 *data );
 void func_80076104( btlObj_t *obj, s32 idx, s32 flags );          // empty: command 9
 void Btl_ComposePart( btlObj_t *obj, s32 idx );
-// the animated sprites: a btlAnimObjs record's model (its unk_50), its quads, in two passes
+// the animated sprites: a btlAnimObjs record's model (its anim), its quads, in two passes
 // (Btl_DrawAnimObjs)
 void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags );
 void Btl_DrawQuadAnim( quadList_t *dst, btlQuadAnim_t *mdl, u_long *ot, s32 buf, s32 layer );

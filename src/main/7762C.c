@@ -31,7 +31,7 @@ Btl_StartEffect
 
 Starts an effect of kind (btlEffectFns) with the n entries src in a free one of ctx's 32 effect
 records, each with a free model or obj (Btl_FindFreeObjDown, from 0x47 down); returns its index,
-or -1. Each entry is copied from src and then marked in use (bit 0 of unk_0; invented name, R7)
+or -1. Each entry is copied from src and then marked in use (bit 0 of flags; invented name, R7)
 ================
 */
 s32 Btl_StartEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *src )
@@ -93,7 +93,7 @@ Btl_MoveEffectEntries
 
 The body of effect kinds 0 and 5: shows the model or obj of each entry in use (placed at the unit
 first when flag is set), then moves them with their entries until the timer runs out; with flag,
-an obj also ends once the unit's record clears bit 0x1 of unk_A54 (invented name, R7)
+an obj also ends once the unit's record clears bit 0x1 of flags (invented name, R7)
 ================
 */
 void Btl_MoveEffectEntries( btlCtx_t *ctx, btlEffect_t *rec, s32 flag )
@@ -203,7 +203,7 @@ void Btl_EffectMoveFromUnit( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_EffectSpin
 
-Effect kind 4 (btlEffectFns): shows the model of entry 0, then turns it by unk_3 a frame until
+Effect kind 4 (btlEffectFns): shows the model of entry 0, then turns it by arg a frame until
 the timer runs out (invented name, R7)
 ================
 */
@@ -306,7 +306,7 @@ s32 Btl_Sway( s32 n )
 Btl_EffectRise
 
 Effect kind 2 (btlEffectFns): shows the obj of entry 0 and lets it rise, swaying on x and z
-(Btl_Sway), until the unit's record clears bit 0x1 of unk_A54, the timer runs out or, without a
+(Btl_Sway), until the unit's record clears bit 0x1 of flags, the timer runs out or, without a
 timer, the obj is done (invented name, R7)
 ================
 */
@@ -351,7 +351,7 @@ void Btl_EffectRise( btlCtx_t *ctx, btlEffect_t *rec )
 Btl_EffectCircle
 
 Effect kind 3 (btlEffectFns): circles the obj of each entry in use around the unit (radius
-unk_4.unk_0, angle unk_4.unk_4 turning by unk_4.unk_8 a frame), until the timer runs out or,
+move.frames, angle move.left turning by move.ease a frame), until the timer runs out or,
 without a timer, the obj is done (invented name, R7)
 ================
 */
@@ -416,8 +416,8 @@ void Btl_EffectCircle( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_EmitEffects
 
-Every n frames of src (its move's frames left, unk_4.unk_4), starts one effect of kind 0 at
-src's end point with rec's unk_6 as its unk_1; -1 when it starts none (or rec's unk_6 is
+Every n frames of src (its move's frames left, move.left), starts one effect of kind 0 at
+src's end point with rec's timer as its gfxId; -1 when it starts none (or rec's timer is
 negative). No caller in retail (invented name, R7)
 ================
 */
@@ -439,6 +439,13 @@ s32 Btl_EmitEffects( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *src,
     return idx;
 }
 
+/*
+================
+func_800885C0
+
+Empty
+================
+*/
 void func_800885C0(void) {
 }
 
@@ -542,7 +549,8 @@ void Btl_ReturnFieldColor( btlCtx_t *ctx, s32 frames )
 {
     if ( ctx->fieldColorHome.r != ctx->fieldColor.r || ctx->fieldColorHome.g != ctx->fieldColor.g
          || ctx->fieldColorHome.b != ctx->fieldColor.b ) {
-        Btl_SetFieldColor( ctx, ctx->fieldColorHome.r, ctx->fieldColorHome.g, ctx->fieldColorHome.b, frames, 0 );
+        Btl_SetFieldColor( ctx, ctx->fieldColorHome.r, ctx->fieldColorHome.g, ctx->fieldColorHome.b,
+                           frames, 0 );
     }
 }
 
@@ -740,7 +748,7 @@ Btl_UpdateObjTints
 
 Runs the tint Btl_SetObjTint started on each of the three records of btlObjs in use, on the
 CLUT row 0x1E8 + clutRow: modes 0..3 load a CLUT from file 0x2E + mode + 4 * clutRow (kind 2),
-mode 4 blacks out two more entries a frame up to 0x80, mode 5 fills it with the grey unk_A57 a
+mode 4 blacks out two more entries a frame up to 0x80, mode 5 fills it with the grey colorStep a
 frame up to 0x20 (invented name, R7)
 ================
 */
@@ -868,7 +876,7 @@ void Btl_ResetObjColors( btlObj_t *obj )
 ================
 Btl_SetObjLight
 
-Sets flag 0x10 of obj and stores the translation plus unk_4C, a colour matrix and a colour: the
+Sets flag 0x10 of obj and stores the translation plus anchor, a colour matrix and a colour: the
 model is drawn with its own light (invented name, R7)
 ================
 */
@@ -987,7 +995,7 @@ Btl_ArmShot
 armCmds driver of "Hand Cann.", "Prism Ray" and "Phaser" (invented name, R7): a shot. Aims
 (Btl_AimAtTarget, offset 1 with flag 0x800) and starts animation 9 (10), then at the pitch's
 frame of armFireFrames runs act on the target and act2 on it (flag 0x200: on its group), keeping
-the record's bit 0x1 of unk_A38.unk_C for flags & 0xFF frames; after the frame counter, the end
+the record's bit 0x1 of anim.flags for flags & 0xFF frames; after the frame counter, the end
 and act3; returns 1 once the bit and the counter are done
 ================
 */
@@ -1400,7 +1408,7 @@ Btl_FastDrawPsychoCrack
 
 fastDrawCmds driver of "Psycho Crack" (invented name, R7): the unit's attack. Starts animation
 1, then steps it through the frames of psychoCrackFrames (moving to the target and back), then waits
-for the frame counter and for the record's bit 0x1 of unk_A38.unk_C, and returns 2 when the fade is
+for the frame counter and for the record's bit 0x1 of anim.flags, and returns 2 when the fade is
 started
 ================
 */
@@ -1571,7 +1579,7 @@ s32 Btl_FastDrawMeteorDive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 f
 Btl_FastDrawHealBlade
 
 fastDrawCmds driver of "Heal Blade" (invented name, R7): waits for Btl_IsCameraMoving, then for
-the record's bit 0x1 of unk_A38.unk_C to run func_8017D214 on the target, then for the frame
+the record's bit 0x1 of anim.flags to run func_8017D214 on the target, then for the frame
 counter to end it
 ================
 */
@@ -1621,7 +1629,7 @@ fastDrawCmds driver of "Sonic Buster", "Guilty Blade", "Shadow Bind", "Cosmic No
 (invented name, R7): animation 10 (11 with flag 0x8) to frame sonicBusterFrames[0], a fade, act on
 the target (flag 0x2: on its group), then after the frame counter the command's end (flag 0x4: for
 no one, the target saved in mainTargetGroup/mainTargetSlot; flag 0x200: act3 on the group); returns
-2 once the record's bit 0x1 of unk_A38.unk_C is set
+2 once the record's bit 0x1 of anim.flags is set
 ================
 */
 s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
@@ -2018,11 +2026,13 @@ s32 Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 first = 0;
             }
             for ( i = first; i < end; i++ ) {
-                group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i] : unit->cmd->targetGroup;
+                group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i]
+                                                       : unit->cmd->targetGroup;
                 for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                     slot = ctx->groups.group[group].ids[j];
                     target = &ctx->groups.group[group].unit[slot];
-                    if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
+                    if ( !( unit->flags & 0x40 )
+                         && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                         Btl_StartReflectEffect( ctx, unit, target );
                         btlReflects[n].caster = unit;
                         btlReflects[n].target = target;
@@ -2038,7 +2048,8 @@ s32 Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
         } else {
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
-            if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
+            if ( !( unit->flags & 0x40 )
+                 && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                 Btl_StartReflectEffect( ctx, unit, target );
                 btlReflects[0].caster = unit;
                 btlReflects[0].target = target;
@@ -2064,7 +2075,7 @@ s32 Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 }
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i]
-                                                         : unit->cmd->targetGroup;
+                                                          : unit->cmd->targetGroup;
                     for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                         slot = ctx->groups.group[group].ids[j];
                         target = &ctx->groups.group[group].unit[slot];
@@ -2098,7 +2109,7 @@ s32 Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 }
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i]
-                                                         : unit->cmd->targetGroup;
+                                                          : unit->cmd->targetGroup;
                     for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                         slot = ctx->groups.group[group].ids[j];
                         // R36: target is not used in this step: the loop head as in steps 0 and 1
@@ -2164,16 +2175,15 @@ void Btl_WakeParty( btlCtx_t *ctx )
 ================
 Btl_RunStateSpell
 
-spellCmds driver of the spells that set a state (flags: the UST_* bit, 0: every target; "Arm.
-Down", "Slow Down", "Sleep", "Dispell", "Flash", "Confusion", "Silence", "Banish" and the
-monsters' ailments; invented name, R7): step 0 runs start, then on the command's target (no
-slot: on every unit of the groups) notes UST_BANISH in wasBanished, lists in btlReflects each
-target under UST_REFLECT (Btl_StartReflectEffect, once per unit) and runs act and Btl_TryAbsorbMagic on
-the live ones; step 1, after the frame counter, runs actAll on each unreflected live target that
-has the state flags (for UST_BANISH only without it before; UST_SLEEP counts the party's in
-sleepCount) and act2 on the others; step 2 ends early through Btl_StartAwaken when sleepCount
-counted any and the battle has BST_AWAKEN; step 3 bounces the reflected ones (Btl_TryReflect);
-returns 1 when done
+spellCmds driver of the spells that set a state (flags: the UST_* bit, 0: every target; "Arm. Down",
+"Slow Down", "Sleep", "Dispell", "Flash", "Confusion", "Silence", "Banish" and the monsters'
+ailments; invented name, R7): step 0 runs start, then on the command's target (no slot: on every
+unit of the groups) notes UST_BANISH in wasBanished, lists in btlReflects each target under
+UST_REFLECT (Btl_StartReflectEffect, once per unit) and runs act and Btl_TryAbsorbMagic on the live
+ones; step 1, after the frame counter, runs actAll on each unreflected live target that has the
+state flags (for UST_BANISH only without it before; UST_SLEEP counts the party's in sleepCount) and
+act2 on the others; step 2 ends early through Btl_StartAwaken when sleepCount counted any and the
+battle has BST_AWAKEN; step 3 bounces the reflected ones (Btl_TryReflect); returns 1 when done
 ================
 */
 s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
@@ -2208,12 +2218,14 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 end = first + 1;
             }
             for ( i = first; i < end; i++ ) {
-                group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i] : unit->cmd->targetGroup;
+                group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i]
+                                                       : unit->cmd->targetGroup;
                 for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                     slot = ctx->groups.group[group].ids[j];
                     target = &ctx->groups.group[group].unit[slot];
                     wasBanished[n] = Btl_TestBit( target->stateBits, UST_BANISH );
-                    if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
+                    if ( !( unit->flags & 0x40 )
+                         && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                         Btl_StartReflectEffect( ctx, unit, target );
                         btlReflects[n].caster = unit;
                         btlReflects[n].target = target;
@@ -2230,7 +2242,8 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         } else {
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
             wasBanished[0] = Btl_TestBit( target->stateBits, UST_BANISH );
-            if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
+            if ( !( unit->flags & 0x40 )
+                 && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                 Btl_StartReflectEffect( ctx, unit, target );
                 btlReflects[0].caster = unit;
                 btlReflects[0].target = target;
@@ -2259,7 +2272,7 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 }
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i]
-                                                         : unit->cmd->targetGroup;
+                                                          : unit->cmd->targetGroup;
                     for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                         slot = ctx->groups.group[group].ids[j];
                         target = &ctx->groups.group[group].unit[slot];
@@ -2330,7 +2343,7 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 }
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i]
-                                                         : unit->cmd->targetGroup;
+                                                          : unit->cmd->targetGroup;
                     for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                         // R36: target is not used in this step: the loop head as in steps 0 and 1
                         // (only with it is the loop big enough that GCC leaves its addresses in it,
@@ -2365,8 +2378,8 @@ Btl_RunDrainSpell
 
 spellCmds driver of "Life Drain" and "MP Drain" (invented name, R7): runs start and act on the
 command's target (no slot: on every live unit of the groups), listing in btlReflects each target
-under UST_REFLECT (Btl_StartReflectEffect, once per unit); then, after the frame counter, bounces the
-listed ones (Btl_TryReflect) and runs slotFn on the others
+under UST_REFLECT (Btl_StartReflectEffect, once per unit); then, after the frame counter, bounces
+the listed ones (Btl_TryReflect) and runs slotFn on the others
 ================
 */
 s32 Btl_RunDrainSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
@@ -2399,13 +2412,16 @@ s32 Btl_RunDrainSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 first = 0;
             }
             for ( i = first; i < end; i++ ) {
-                group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i] : unit->cmd->targetGroup;
+                group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i]
+                                                       : unit->cmd->targetGroup;
                 for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                     slot = ctx->groups.group[group].ids[j];
-                    // BUG: indexes the command's group, not group (Btl_RunAttackSpell and Btl_RunStateSpell
-                    // use group); the two differ when the command names no group (unk_4 < 0)
+                    // BUG: indexes the command's group, not group (Btl_RunAttackSpell and
+                    // Btl_RunStateSpell use group); the two differ when the command names no group
+                    // (targetGroup < 0)
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
-                    if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
+                    if ( !( unit->flags & 0x40 )
+                         && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                         Btl_StartReflectEffect( ctx, unit, target );
                         btlReflects[n].caster = unit;
                         btlReflects[n].target = target;
@@ -2418,7 +2434,8 @@ s32 Btl_RunDrainSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
         } else {
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
-            if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
+            if ( !( unit->flags & 0x40 )
+                 && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                 Btl_StartReflectEffect( ctx, unit, target );
                 btlReflects[0].caster = unit;
                 btlReflects[0].target = target;
@@ -2442,7 +2459,7 @@ s32 Btl_RunDrainSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 }
                 for ( i = first; i < end; i++ ) {
                     group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i]
-                                                         : unit->cmd->targetGroup;
+                                                          : unit->cmd->targetGroup;
                     for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                         slot = ctx->groups.group[group].ids[j];
                         // R36: target is not used in this step: the loop head as in step 0 (only with
@@ -2505,7 +2522,8 @@ s32 Btl_RunSupportSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 first = 0;
             }
             for ( i = first; i < end; i++ ) {
-                group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i] : unit->cmd->targetGroup;
+                group = ( unit->cmd->targetGroup < 0 ) ? ctx->groups.ids[i]
+                                                       : unit->cmd->targetGroup;
                 for ( j = 0; j < ctx->groups.group[group].count; j++ ) {
                     slot = ctx->groups.group[group].ids[j];
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
@@ -2792,7 +2810,8 @@ spellCmds handler of "Dispell", "Eraser", "Hi-Dispell": runs Btl_RunStateSpell (
 */
 s32 Btl_SpellCmdDispell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CF28, func_8017CF98, NULL, 0 );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CF28, func_8017CF98,
+                              NULL, 0 );
 }
 
 /*
@@ -2820,7 +2839,8 @@ s32 Btl_SpellCmdFlash( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         func_8017C054( ctx, unit, unit );
     }
-    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, NULL, func_8017C07C, NULL, UST_FLASH );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, NULL, func_8017C07C,
+                              NULL, UST_FLASH );
 }
 
 /*
@@ -2859,7 +2879,8 @@ spellCmds handler of "Confusion", "Chaos": runs Btl_RunStateSpell (invented name
 */
 s32 Btl_SpellCmdConfusion( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C764, func_8017C878, NULL, UST_CONFUSION );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C764, func_8017C878,
+                              NULL, UST_CONFUSION );
 }
 
 /*
@@ -2896,7 +2917,8 @@ spellCmds handler of "Silence", "Mute": runs Btl_RunStateSpell (invented name, R
 */
 s32 Btl_SpellCmdSilence( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017D140, func_8017D2B0, NULL, UST_SILENCE );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017D140, func_8017D2B0,
+                              NULL, UST_SILENCE );
 }
 
 /*
@@ -3093,7 +3115,8 @@ spellCmds handler of "Banish", "Hi Vanish": runs Btl_RunStateSpell (invented nam
 */
 s32 Btl_SpellCmdBanish( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C34C, func_8017C3BC, NULL, UST_BANISH );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C34C, func_8017C3BC,
+                              NULL, UST_BANISH );
 }
 
 /*

@@ -8,7 +8,7 @@
 
 #include <rand.h>
 
-// BUG: this unit was compiled against the loose field battleMenuRingSound (the sound field unk_6 of
+// BUG: this unit was compiled against the loose field battleMenuRingSound (the sound field sound of
 // the battle-menu record battleMenuRing), not the record (decision N in AGENTS.md): only a scalar
 // of its own gives retail's store order in Btl_PartyAim and Btl_MonsterStartSkill (GCC's alias
 // rule, a fixed scalar against a varying struct reference)
@@ -67,7 +67,7 @@ UNITH_AIM for a monster (invented name, R7). Step 0 faces the command's target a
 up (Btl_SetMoveToTarget; for a plain attack, CMD_ENEMY_ATTACK, Btl_PickConfusedSpot too); a
 skill or spell starts the camera (Btl_ShotOverMove). Then a plain attack shortens the move to the
 target (Btl_GetMonsterMoveKind kind 0), moves in target's distance / 20 frames and goes to
-UNITH_ATTACK; a skill (flag 0x80 of unk_87: once, state bit 45, the same approach) or a spell
+UNITH_ATTACK; a skill (MONT_WALKS: once, state bit 45, the same approach) or a spell
 goes to UNITH_SKILL once the camera stops (Btl_IsCameraMoving). Each Btl_GetTouchDist result goes
 through one local, dist: retail divides it in $a2, which only global allocation (a local used in
 more than one block) gives; US and EU (cdk) are exact with it
@@ -140,7 +140,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 Btl_MonsterAttack
 
 UNITH_ATTACK for a monster, the plain attack (invented name, R7): animation 1 and the sound of
-its attack row (unk_2C[0]), stepping at the row's frames (Btl_IsAnimAt) by the kind
+its attack row (animFrames[0]), stepping at the row's frames (Btl_IsAnimAt) by the kind
 Btl_GetMonsterMoveKind returns: kind 0 one hit (Btl_HitTargets) after a move, kinds 1 and 2 up
 to four hits after a jump (Btl_CamLookAt), kind 3 up to four hits in place; the hits stop at a
 frame 99 or 0xFF. Then UNITH_RETURN once the animation is done. Flag 0x2 plays the attack
@@ -440,7 +440,7 @@ INCLUDE_ASM("asm/main/nonmatchings/74684", Btl_MonsterReact);
 // pseudo of its block (cc1 -dl), which local-alloc gives $v0 when nothing else is live; retail's
 // $a2 means the value lived where $v0..$a1 were taken, or had a copy preference for $a2 (obj's
 // register, dead on that path)
-// Lane 78: a cmd local for target->unk_128 is flat (2); reading unk_0 into kind before the store:
+// Lane 78: a cmd local for target->cmd is flat (2); reading kind into kind before the store:
 // 141
 // Lane 102: no template siblings (make twins -t). In cc1 -dl the -1 is reg 118, set and stored in
 // one block (REG_EQUIV to D_800D2AB0), so local-alloc takes $v0; $a2 needs the value global or tied
@@ -566,11 +566,10 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterDamage
 
-UNITH_DAMAGE for a monster (invented name, R7). Step 0: the damage's number (Btl_ShowNum
-kind 4) unless it heals or the unit is down. Step 1 takes it off the HP (Btl_TakeDamage): at 0
-the unit is down (Btl_SetDown) and goes to UNITH_DOWN, to be beaten (a boss, flag 0x8000 of
-unk_88: battleMenuRingSound 0x2A and Btl_CueSkillSound); else back to its pose (asleep: still) and
-UNITH_COUNTER
+UNITH_DAMAGE for a monster (invented name, R7). Step 0: the damage's number (Btl_ShowNum kind 4)
+unless it heals or the unit is down. Step 1 takes it off the HP (Btl_TakeDamage): at 0 the unit is
+down (Btl_SetDown) and goes to UNITH_DOWN, to be beaten (a boss, MONF_BOSS: battleMenuRingSound 0x2A
+and Btl_CueSkillSound); else back to its pose (asleep: still) and UNITH_COUNTER
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -605,7 +604,7 @@ s32 Btl_MonsterDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterCounter
 
-UNITH_COUNTER for a monster (invented name, R7): with flag 0x2 of unk_87 and Btl_TryCounter,
+UNITH_COUNTER for a monster (invented name, R7): with MONT_COUNTERS and Btl_TryCounter,
 "Counterattack!" (BTL_MSG_COUNTER), then its counter command (counterCmd) becomes a plain
 attack (Btl_SetMonsterAttack) at the unit that hit it, from UNITH_AIM (flag 0x4). Otherwise
 UNITH_IDLE
@@ -638,7 +637,7 @@ s32 Btl_MonsterCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterDodge
 
-UNITH_DODGE for a monster, a parried hit (invented name, R7). With flag 0x1 of unk_87 the unit
+UNITH_DODGE for a monster, a parried hit (invented name, R7). With MONT_DODGES the unit
 steps off in 4 frames and comes back with "miss" (hitAmount -1, Btl_ShowNum BTLNUM_MISS) when the
 attacker reaches UNITH_RETURN; without it, "miss" at once. Then UNITH_COUNTER
 ================
@@ -747,17 +746,16 @@ s32 Btl_StepBeatenRays( btlLine_t *line, s32 n, btlObj_t *obj )
 ================
 Btl_MonsterBeaten
 
-UNITH_DOWN for a monster: beaten (invented name, R7). Step 0, once Btl_CountNums has no number
-left: a boss (flag 0x8000 of unk_88) in group 0 either ends every unit at once (ctx->flags
-0x10; step 13) or dies in rays (Btl_CamFixedOnUnit, music, steps 1-2: the 64 rays of
-Btl_StepBeatenRays, the field and lights darkened, then a fade and its last animation, steps 8-9).
-Otherwise by the hit that beat it: a party skill (CMD_SKILL) starts the slot's finishing effect
-(Btl_StartRudyFinish, Btl_StartJackFinish, Btl_StartCeciliaFinish, also for a
-Guardian), waited for at step 10; a plain attack goes to step 11. Step 11 shrinks the model away
-(Btl_SetObjLight; a boss fades out instead, step 14). The last step books exp, gella and the drop
-(unk_10B at unk_10C in 100, at most 6) into ctx and removes the unit (Btl_QueueRemoval). Each call
-counts D_800D2AB8 up; step 0 of a monster that is not such a boss counts scriptBlock.monstersBeaten
-up
+UNITH_DOWN for a monster: beaten (invented name, R7). Step 0, once Btl_CountNums has no number left:
+a boss (MONF_BOSS) in group 0 either ends every unit at once (ctx->flags 0x10; step 13) or dies in
+rays (Btl_CamFixedOnUnit, music, steps 1-2: the 64 rays of Btl_StepBeatenRays, the field and lights
+darkened, then a fade and its last animation, steps 8-9). Otherwise by the hit that beat it: a party
+skill (CMD_SKILL) starts the slot's finishing effect (Btl_StartRudyFinish, Btl_StartJackFinish,
+Btl_StartCeciliaFinish, also for a Guardian), waited for at step 10; a plain attack goes to step 11.
+Step 11 shrinks the model away (Btl_SetObjLight; a boss fades out instead, step 14). The last step
+books exp, gella and the drop (dropItem at dropChance in 100, at most 6) into ctx and removes the
+unit (Btl_QueueRemoval). Each call counts D_800D2AB8 up; step 0 of a monster that is not such a boss
+counts scriptBlock.monstersBeaten up
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)

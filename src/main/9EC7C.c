@@ -1,5 +1,5 @@
-// 9EC7C.c -- three menu screens: the Magic Map (its opening, closing and input; 9E058 draws it), the
-// screen saver, and "Best 5 Runners!!" (invented names, R7; reports/units.md section 5)
+// 9EC7C.c -- three menu screens: the Magic Map (its opening, closing and input; 9E058 draws it),
+// the screen saver, and "Best 5 Runners!!" (invented names, R7; reports/units.md section 5)
 
 #include "common.h"
 #include <rand.h>

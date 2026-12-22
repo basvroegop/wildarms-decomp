@@ -283,7 +283,7 @@ help lines of "Defense" and "Survival" read swapped against what the two plans d
 | messages | 8007D60C-8007DAF4 | `Btl_PrintMessage`, `Btl_ShowMessage` (a `BTL_MSG_*` id built by its kind: names, items, skills, Force commands) | .data 800C9420 (`btlMessageKinds`); .bss 800DCA98 (`btlMessageText`); rodata (a jump table) |
 | numbers | 8007DAF4-8007E088 | `Btl_CountNums`, `Btl_SetNumDigits` ("MISS!", digits), `Btl_ShowNum` (`BTLNUM_*`), `func_8007E064` (no caller) | .sdata 800D2868 (the "MISS!" initializer); rodata (the `left` initializer, a jump table) |
 | the battle menu: targets, skills, items | 8007E088-8007E934 | `Btl_DrawTargetCursor`, `Btl_ListMonsters`, `Btl_IsSkillUsable`, `Btl_GetSkillTarget`, `Btl_CanAffordSkill`, `Btl_GetMpLeft`, `Btl_GetItemCountLeft`, `Btl_ListRunes`; `func_8007E92C` (empty) | - |
-| the battle menu: the picks | 8007E934-8007F42C | `Btl_PickRun`/`Btl_PickFight` (the ring's escape and fight), `Btl_PickAttack` .. `Btl_PickGuardian` (`CMD_*` into `cmds[]`), `Btl_CountDefends`, the target picks, the turn order places, `Btl_FindReadyMember`; `func_8007EC70` (a command's `unk_3`) | - |
+| the battle menu: the picks | 8007E934-8007F42C | `Btl_PickRun`/`Btl_PickFight` (the ring's escape and fight), `Btl_PickAttack` .. `Btl_PickGuardian` (`CMD_*` into `cmds[]`), `Btl_CountDefends`, the target picks, the turn order places, `Btl_FindReadyMember`; `Btl_SetCmdArg` (a command's `arg`) | - |
 | stats | 8007F42C-8007FEF0 | `func_8007F42C` (no caller), `Btl_PickConfusedSpot`, `Btl_LoadMonsterStats`, `Btl_SetupStats`, `Btl_ApplyStateStats`, `Btl_RefreshUnits`, `Btl_ApplyTurnStates` (regeneration, poison) | .data 800C9468, 800C946C (`confusedSpots`), 800C94EC-800C9510 (`boostStates`, `boostStats`, `sonicVisionBoosts`) |
 | states and elements | 8007FEF0-800804C4 | `Btl_ResistsState`, `Btl_LoadElements`, `Btl_ElementFactor`, `Btl_SetupElements`, `Btl_ApplyStateElements`, `Btl_AddPercent` | - |
 | state timers | 800804C4-800808A8 | `Btl_StepUnitStates`/`Btl_StepUnitState`, `Btl_StepBattleStates`/`Btl_StepBattleState`, `Btl_StepAllStates`, `Btl_EndHide`, `Btl_WakeUp` | .data 800C9510-800C9544 (`timedStates`, `timedBattleStates`, `stateEndChances`) |
@@ -849,7 +849,7 @@ from the handlers it lists or from the dispatcher that reads it, so each cut fal
 - **`4E220` at 0x8005EE40**: the only window boundary between Menu_EquipListWinDraw and Menu_StatusWinDraw. High.
 - **`83188` at 0x80093DA8**: the only window boundary between func_80093834 and func_800942A8. High.
 - **`858BC` now starts at 0x8009648C**: `858BC`'s table D_800CA518 lists func_8009648C as its open
-  handler (the same evidence as `4F968 | 515FC`, section 8), and its empty panel list D_800D2B20_panels
+  handler (the same evidence as `4F968 | 515FC`, section 8), and its empty panel list btlForceWinPanels
   is used only by that window. High.
 
 The rodata (jump tables, all 0x20 bytes and 8-aligned), the .data (rects and tables, multiples of 8),

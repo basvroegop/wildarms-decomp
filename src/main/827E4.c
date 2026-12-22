@@ -31,7 +31,7 @@ void Btl_PartyWinOpen( menuWindow_t *win )
         win->top = 0;
         win->cursor[1] = 0;
     }
-    Menu_OpenWindow( win, D_800D2B08_panels, 0 );
+    Menu_OpenWindow( win, btlPartyWinPanels, 0 );
 }
 
 /*
@@ -43,7 +43,7 @@ WINMSG_CLOSE: releases the window (no panels)
 */
 void Btl_PartyWinClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D2B08_panels, 0 );
+    Menu_CloseWindow( win, btlPartyWinPanels, 0 );
 }
 
 /*
@@ -268,5 +268,5 @@ battleMenuWindows[0]'s dispatcher: runs handler msg of btlPartyWinHandlers (no p
 */
 void Btl_PartyWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    btlPartyWinHandlers[msg]( win, arg2, arg3, D_800D2B08_panels, btlPartyWinRects, 0, 1 );
+    btlPartyWinHandlers[msg]( win, arg2, arg3, btlPartyWinPanels, btlPartyWinRects, 0, 1 );
 }

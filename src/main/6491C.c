@@ -55,9 +55,9 @@ s32 Btl_RunState( s32 state, btlCtx_t *ctx )
 ================
 Btl_AnimateObj
 
-Runs the animation of model id for a frame (two with flag 0x8): loads animation unk_17 when it
+Runs the animation of model id for a frame (two with flag 0x8): loads animation next when it
 changed, runs the frame's commands on the parts (1 and 10 set or add to their rotation, scale
-and translation, 3 numbers a part, 4 sets its matrix, 8 its unk_3), builds the matrices of
+and translation, 3 numbers a part, 4 sets its matrix, 8 its flag), builds the matrices of
 parts 5 on, composes them with their parents' and copies them to ctx, then steps to the next
 frame (flag 0x4: stop after the last, 0x1 done)
 ================
@@ -198,7 +198,7 @@ void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
 ================
 Btl_PosePartAt
 
-Btl_PosePart for command 10 of the model script at anim->unk_8: the three halfwords after the
+Btl_PosePart for command 10 of the model script at anim->cursor: the three halfwords after the
 command's first two bytes are offsets into anim's file of the rotation, scale and translation
 ================
 */
@@ -339,17 +339,17 @@ void Btl_ComposePart( btlObj_t *obj, s32 idx )
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_StepQuadAnim);
 #ifdef NON_MATCHING
-// NON_MATCHING: one instruction: retail has the constant 1 of "--mdl->unk_14 == 1" in a2 from
+// NON_MATCHING: one instruction: retail has the constant 1 of "--mdl->loops == 1" in a2 from
 // the top of the tick block (filled into the delay slot of the btlFrameMode test); here it is
 // loaded at the compare. EU (cdk) holds it in a register too, so it is source: a variable set to
 // 1 there whose other uses fold away (a flag "run = 1" gives the a2 but not the CFG). Permuter
-// (temps, 600 s): nothing below the base. The two "== 0x8000 ? 0x8000" stores of unk_34 are
+// (temps, 600 s): nothing below the base. The two "== 0x8000 ? 0x8000" stores of frameLeft are
 // retail's (a no-op store in the set-up) and still want their source form
 // Lane near-55 (make why): the only residue is that 1 (temporaries; EU the same, so source).
 // Probably a pseudo holding 1, set in the btlFrameMode block, that cse reuses for the compare;
 // the || as a value (local or static inline helper) keeps its 0/1 test (341 words for 336, worse)
 // Lane 92: the li is filled from before the btlFrameMode branch (a2 = 1 on both paths), so its
-// source sits between the unk_15 and btlFrameMode tests. No-change: ctx->quadCount read in the test
+// source sits between the paused and btlFrameMode tests. No-change: ctx->quadCount read in the test
 // and quad set in the else (EU reloads it there; cdk still merges); worse: run flag set in the
 // condition (340), helpers returning the test as if/return (338..341). Decisions V/W need US or
 // EU exact first: neither is (EU also 1 word plus the 5D2C reload and the loop's register swap)
@@ -504,7 +504,7 @@ Other spellings, read directly (lane 53; each is the uncopied build unless noted
   pass pointers
 - a parameter assigned again or stepped in a loop: it gets a register, but needs code retail
   lacks; a struct by value: the caller stores each pointer itself (Btl_DrawObjs)
-flags is the 8th word: Btl_DrawObjs passes obj->unk_A54 at sp+0x1C, and the body never reads it
+flags is the 8th word: Btl_DrawObjs passes obj->flags at sp+0x1C, and the body never reads it
 ================
 */
 void Btl_DrawMesh( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
@@ -627,12 +627,12 @@ void Btl_DrawShadow( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
 
 #ifdef NON_MATCHING
 // NON_MATCHING: the group walk is exact; loop wall in the record loop: retail keeps two
-// pointers, to unk_40[0] and unk_40[2] (unk_40[1] at -4), stepped by 0x4C held in a register;
+// pointers, to poly[0] and poly[2] (poly[1] at -4), stepped by 0x4C held in a register;
 // here GCC keeps one record pointer. Tried: rec++ and rec[i].
 // Lane 99: EU (cdk) has the same two pointers and the same 0x4C register (make why: source, 23
-// words in both). Also tried: a u_long * to unk_40 for [0] (load and mark) with [1], [2] via
+// words in both). Also tried: a u_long * to poly for [0] (load and mark) with [1], [2] via
 // rec[i] (no change), an inner j loop over the three offsets (53), i as s16/u16/u8/u32 (none
-// closer), rec++ (23 words; GCC rebases rec to &unk_40[0] but keeps one pointer). Permuter
+// closer), rec++ (23 words; GCC rebases rec to &poly[0] but keeps one pointer). Permuter
 // default 15 min: 965 -> 795, only by reusing g as a temp (not source). Open
 /*
 ================
@@ -677,8 +677,8 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_MarkGroundFaces);
 Btl_DrawFieldMesh
 
 Draws the first block of each group of tex's model (kind 0x8, Btl_DrawFieldBlock) at the depth of
-pos, into ot[0] at 11 when fieldInBack flags the background btlBackdropId, else into ot[2] at 14, in the
-colour ctx->fieldColor
+pos, into ot[0] at 11 when fieldInBack flags the background btlBackdropId, else into ot[2] at 14, in
+the colour ctx->fieldColor
 ================
 */
 void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VECTOR *pos )
@@ -752,8 +752,8 @@ Draws the first object of rec's TMD model (its matrix set on the GTE) from the p
 *ft3 and *f3: first its run of mode 0x25 packets (textured, flat, not lit) as POLY_FT3s, then
 its run of mode 0x21 (flat, not lit) as POLY_F3s, each one facing the camera (or two-sided,
 mode bit 0x2) and in front (depth below BTL_OT_LEN) into ot at its depth (layer 2) or its
-depth / 32. MDLF_COLOR takes the colour from rec's unk_6C, MDLF_OPAQUE makes the textured ones
-opaque, MDLF_CLUT puts them on CLUT row unk_2 (8: black and opaque); *ft3 and *f3 are left at the
+depth / 32. MDLF_COLOR takes the colour from rec's color, MDLF_OPAQUE makes the textured ones
+opaque, MDLF_CLUT puts them on CLUT row clutRow (8: black and opaque); *ft3 and *f3 are left at the
 next free primitives
 
 NON_MATCHING: same size, CFG and instructions; 30 of 348 words differ, all register numbers
@@ -1069,7 +1069,7 @@ flag 0x1 its shadow (Btl_DrawShadow) when the light is high enough
 
 US and EU (cdk) are exact only with this spelling (make why): tex set twice keeps &obj->shadowMesh
 from being the loop's last giv, so the record's address givs are reduced to &obj->shadow; layerOt
-and normals load ot[2], ot[1] and normals before the unk_2B store and the vertex loop; light is
+and normals load ot[2], ot[1] and normals before the flags store and the vertex loop; light is
 EU's hoisted pointer; otz gives the sign extension before the flag test
 ================
 */

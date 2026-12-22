@@ -10,10 +10,10 @@
 ================
 Btl_CeciliaCast
 
-Sets Cecilia's command which of party member member to spell id at the unit of group and
-target, when she knows it and can pay for it (858BC's Btl_FindAutoSpell); a spell whose target bits
-(spellDef_t.unk_6_2) have 0x1 takes the whole group, 0x2 every group. 1 when set, else 0
-(invented name, R7)
+Sets Cecilia's command which of party member member to spell id at the unit of group and target,
+when she knows it and can pay for it (858BC's Btl_FindAutoSpell); a spell whose target bits
+(spellDef_t.targets) have TARGET_GROUP takes the whole group, TARGET_ENEMIES every group. 1 when
+set, else 0 (invented name, R7)
 ================
 */
 s32 Btl_CeciliaCast( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 group,
@@ -386,7 +386,7 @@ s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s3
 // (153..1470 against 145)
 // Lane 20 (2026-12-05): ret as `i`, the search test as two nested ifs, a separate count local:
 // flat (29 words) or worse
-// Lane 102: EU (cdk) reads the unk_6_2 bits with no `& 0x1F` and tests 2 and 1 on one shifted
+// Lane 102: EU (cdk) reads the targets bits with no `& 0x1F` and tests 2 and 1 on one shifted
 // value: two direct field tests (now in place; US unchanged, EU exact there, the extra spell
 // reference is cse'd, so its priority does not move). EU's remaining differences are all in the
 // search loops (+0x100..+0x198; before, they ran to the end): cdk hoists &spellDefs out of the

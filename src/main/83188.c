@@ -520,7 +520,7 @@ itemDef_t *Menu_GetItemDef( s32 id )
 Menu_CanUseItem
 
 Whether item id can be used now: in battle (RUNF_BATTLE) or outside it, by its itemDef_t
-unk_2 bits, or by its unk_1C bits while the current member is Cecilia using FORCE_MYSTIC
+use bits, or by its mysticUse bits while the current member is Cecilia using FORCE_MYSTIC
 ================
 */
 s32 Menu_CanUseItem( s32 id )
@@ -543,8 +543,8 @@ s32 Menu_CanUseItem( s32 id )
 ================
 Menu_GetItemTarget
 
-Item id's target field (5 bits): from itemDef_t unk_1C while the current member is Cecilia
-using FORCE_MYSTIC, else from unk_2
+Item id's target field (5 bits): from itemDef_t mysticUse while the current member is Cecilia
+using FORCE_MYSTIC, else from use
 ================
 */
 s32 Menu_GetItemTarget( s32 id )
@@ -573,7 +573,7 @@ void Btl_ItemWinOpen( menuWindow_t *win )
     win->mode = 100;
     win->top = menuState->itemTop;
     win->cursor[0] = menuState->itemSlot;
-    Menu_OpenWindow( win, D_800D2B18_panels, 0 );
+    Menu_OpenWindow( win, btlItemWinPanels, 0 );
     Menu_FillItemList( win );
     menuListShown = itemWinEntries = ( win->panel.rect.h - 16 ) / 12 * 2;
 }
@@ -587,7 +587,7 @@ WINMSG_CLOSE: releases the window (no panels)
 */
 void Btl_ItemWinClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D2B18_panels, 0 );
+    Menu_CloseWindow( win, btlItemWinPanels, 0 );
 }
 
 /*
@@ -827,7 +827,7 @@ battleMenuWindows[1]'s dispatcher: runs handler msg of btlItemWinHandlers (no pa
 */
 void Btl_ItemWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    btlItemWinHandlers[msg]( win, arg2, arg3, D_800D2B18_panels, btlItemWinRects, 0, 2 );
+    btlItemWinHandlers[msg]( win, arg2, arg3, btlItemWinPanels, btlItemWinRects, 0, 2 );
 }
 
 /* ===== The skill window ===== */
@@ -886,7 +886,7 @@ Btl_SkillWinUpdate
 
 WINMSG_UPDATE: the list of character id's skills (menuListIds), in one or two
 columns. Mode 200 picks an entry and uses it (Btl_PickSkill); with window flag 0x8000 mode 201
-only picks the entry for func_8007EC70, else mode 201 picks the target of the entry
+only picks the entry for Btl_SetCmdArg, else mode 201 picks the target of the entry
 
 Byte-exact only with an unused local of 9 to 16 bytes. EU (cdk) keeps the same 0x10 (make
 eucheck: source, gap 20 in US and EU). No sibling window function (83188, 827E4, 4F968, 515FC,
@@ -999,13 +999,13 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                     Snd_Play( 1 );
                     switch ( doubleAttackStep ) {
                     case 0:
-                        func_8007EC70( win, menuState->slot, win->cursor[1], 1 );
+                        Btl_SetCmdArg( win, menuState->slot, win->cursor[1], 1 );
                         break;
                     case 1:
-                        func_8007EC70( win, menuState->slot, win->cursor[1], 0 );
+                        Btl_SetCmdArg( win, menuState->slot, win->cursor[1], 0 );
                         break;
                     case 2:
-                        func_8007EC70( win, menuState->slot, win->cursor[1], 2 );
+                        Btl_SetCmdArg( win, menuState->slot, win->cursor[1], 2 );
                         break;
                     }
                     result = WINR_ACTION | WINR_EXIT;

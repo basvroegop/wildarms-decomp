@@ -13,7 +13,7 @@
 #include <rand.h>
 #include "main/main.h"
 
-// BUG: this unit was compiled against the loose field grappleStepZ (the field unk_6 of the menu
+// BUG: this unit was compiled against the loose field grappleStepZ (the field sound of the menu
 // record mainMenuRing), not the record (decision N in AGENTS.md): Fld_MoveLeader reads it as a
 // scalar of its own (with the struct member: 164 words off and 8 bytes longer)
 extern s16              grappleStepZ;   // RULE-EXCEPTION: R2, decision N (see above)
@@ -249,7 +249,7 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", Game_InitNewGame);
 // aspsx does for an offset into a common). Open: retail keeps four of the
 // section pointers (levels, equip, arms, money) and its strength-reduced loop values on the
 // stack (frame 0x90, here 0x80), and does not take gameState.player's address as a base for
-// the unk_0 store
+// the playTime store
 /*
 ================
 Game_InitNewGame
@@ -1384,7 +1384,7 @@ void Fld_StopDash( gameState_t *game )
     }
 }
 
-// The dash is fldDash_t (&pl->unk_58 in $s1, as retail). Retail computes &groundSlipperyLast once
+// The dash is fldDash_t (&pl->dash in $s1, as retail). Retail computes &groundSlipperyLast once
 // into $s0 for its store before Fld_ReadTileAhead and its load after; cc1 does that only for an
 // object it does not see as small data: this unit's view of it is a larger object (decision R,
 // declaration at the top)
@@ -1563,7 +1563,7 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
 Fld_HurtParty
 
 Takes amount from the hp of every party member (not below 1) and holds the player for time
-frames (unk_148), with sound hurtSound and a red flash
+frames (hurtTime), with sound hurtSound and a red flash
 ================
 */
 void Fld_HurtParty( gameState_t *game, s32 amount, s32 time )
@@ -1722,8 +1722,8 @@ s32 Fld_StepKnock( gameState_t *game, s32 v, s32 *p )
 ================
 Fld_StartJump
 
-Starts the player's jump down a ledge of n (unk_E2) with sound 7, unless a jump runs or the
-player is held (unk_148); on a world map only unk_10's effect. Fld_StepLeader starts it after
+Starts the player's jump down a ledge of n (jumpCount) with sound 7, unless a jump runs or the
+player is held (hurtTime); on a world map only effects' effect. Fld_StepLeader starts it after
 31 frames of walking against a ledge
 ================
 */
@@ -1770,9 +1770,9 @@ void Fld_EndJump( gameState_t *game )
 ================
 Fld_StepJump
 
-One step of Fld_RunPlayer's chain: the player's jump (unk_E0): 1 rises by unk_E4 (falling by
-2), 2 falls back to flightView[2] and moves the leader down by unk_E2, 3 drops faster and lands
-with a sound, 4 waits unk_E2 frames before Fld_EndJump ends it
+One step of Fld_RunPlayer's chain: the player's jump (jump): 1 rises by jumpSpeed (falling by
+2), 2 falls back to flightView[2] and moves the leader down by jumpCount, 3 drops faster and lands
+with a sound, 4 waits jumpCount frames before Fld_EndJump ends it
 ================
 */
 s32 Fld_StepJump( gameState_t *game, s32 v, s32 *p )
@@ -1828,7 +1828,7 @@ s32 Fld_StepJump( gameState_t *game, s32 v, s32 *p )
 ================
 Fld_StartBounce
 
-Starts the player's bounce (unk_E8), with sound 0x16; on a world map only unk_10's effect
+Starts the player's bounce (bounce), with sound 0x16; on a world map only effects' effect
 ================
 */
 void Fld_StartBounce( gameState_t *game )
@@ -1874,8 +1874,8 @@ void Fld_EndBounce( gameState_t *game )
 ================
 Fld_StepBounce
 
-One step of Fld_RunPlayer's chain: the player's bounce (unk_E8): 1 rises by unk_EC (falling by
-2), 2 falls back to flightView[2], 3 drops faster and on landing bounces again lower (unk_EA
+One step of Fld_RunPlayer's chain: the player's bounce (bounce): 1 rises by bounceSpeed (falling by
+2), 2 falls back to flightView[2], 3 drops faster and on landing bounces again lower (bounceCount
 counts the bounces; the third ends it, Fld_EndBounce), with sound 0x16
 ================
 */
@@ -2001,7 +2001,7 @@ s32 Fld_StepFall( gameState_t *game, s32 v, s32 *p )
 ================
 Fld_StartDrop
 
-Starts the player's drop from above (unk_7C): the leader 0x1700 above the ground, dropTimer 60
+Starts the player's drop from above (drop): the leader 0x1700 above the ground, dropTimer 60
 ================
 */
 void Fld_StartDrop( gameState_t *game )
@@ -2038,7 +2038,7 @@ void Fld_EndDrop( gameState_t *game )
 ================
 Fld_StepDrop
 
-One step of Fld_RunPlayer's chain for the drop (unk_7C): 1 lowers the party leader (body.y)
+One step of Fld_RunPlayer's chain for the drop (drop): 1 lowers the party leader (body.y)
 and turns the player until it reaches flightView[2], then shakes the screen; later the
 countdown dropTimer ends it (Fld_EndDrop)
 ================
@@ -2563,11 +2563,11 @@ void Fld_StartEscape( gameState_t *game )
 ================
 Fld_StepEscape
 
-One step of Fld_RunPlayer's chain: Escape (escape) in five states. 1 counts the anim's unk_22
-up to 48 while leaderShadow fades down, then fades the screen out (state 2); 3 puts the party at
-the entrance (with worldMode set, Teleport: the place teleportPlaces[teleportPlace] and the
-vehicles' places there, else gameState.entranceX..) once the fade is done; 5 counts unk_22 back down
-and fades leaderShadow up
+One step of Fld_RunPlayer's chain: Escape (escape) in five states. 1 counts the anim's waveLevel up
+to 48 while leaderShadow fades down, then fades the screen out (state 2); 3 puts the party at the
+entrance (with worldMode set, Teleport: the place teleportPlaces[teleportPlace] and the vehicles'
+places there, else gameState.entranceX..) once the fade is done; 5 counts waveLevel back down and
+fades leaderShadow up
 ================
 */
 s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
@@ -2718,8 +2718,8 @@ void Fld_StartInvisible( gameState_t *game )
 Fld_StepInvisible
 
 One step of Fld_RunPlayer's chain: while Invisible runs and the player is free, 1
-counts the anim's unk_22 up to 48 while the colour of leaderShadow fades down, 2 waits spellTime
-frames, 3 counts unk_22 back down and fades the colour up to 0x80, then ends
+counts the anim's waveLevel up to 48 while the colour of leaderShadow fades down, 2 waits spellTime
+frames, 3 counts waveLevel back down and fades the colour up to 0x80, then ends
 ================
 */
 s32 Fld_StepInvisible( gameState_t *game, s32 v, s32 *p )
@@ -2821,7 +2821,7 @@ void Fld_EndCurse( gameState_t *game )
 Fld_StepCurse
 
 One step of Fld_RunPlayer's chain: a pending curse of 1 or -1 (Fld_StartCurse) becomes 2 or
--2, for 1800 frames, and sets unk_10 to 0x40
+-2, for 1800 frames, and sets effects to 0x40
 ================
 */
 s32 Fld_StepCurse( gameState_t *game, s32 v, s32 *p )
@@ -3014,13 +3014,14 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
 Fld_StepLeader
 
 Checks the party leader's step dx, dz for the frame and then takes it: on attribute 0x1C00
-ground (Fld_ReadTileAhead) facing a straight direction it counts unk_E2 and at 31 calls
+ground (Fld_ReadTileAhead) facing a straight direction it counts jumpCount and at 31 calls
 Fld_StartJump, a blocked step knocks the player back (Fld_KnockBack); vehicle kind 0 is left when
 the ground on both sides of it is 0x6000, kind 2 with pad bit 0x80000 when it is not 0x3000,
 0x4000 or 0x5000. Then the leader moves and the other party members get its place
 ================
 */
-// BUG: moved is read uninitialized when the first test fails (retail never writes $s7 on that path).
+// BUG: moved is read uninitialized when the first test fails (retail never writes $s7 on that
+// path).
 void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk )
 {
     fldPlace_t          *rec;
@@ -3401,7 +3402,7 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", Fld_MoveLeader);
 // more weighted ref on pl or one less on x. Lane 46: the permuter (decl, temps; 15 min each)
 // gets there only with fake code (a do { } while ( 0 ) round the three calls after the move, or
 // the dash block duplicated under a test). Lane N: the call to Fld_StepLeader in both arms of the
-// grappleStepX test (31 refs) puts pl in $s4, but the calls no longer share &pl->unk_4/&pl->unk_8
+// grappleStepX test (31 refs) puts pl in $s4, but the calls no longer share &pl->stepX/&pl->stepZ
 // in $s1/$s0 (129 words). Also tried: declaration orders, tx/tz order, the stores to pos/pl chained
 // (also as one expression), pos before pl, x/z loaded inside the walk test, x/z folded into tx/tz,
 // dir by if/else, the slope move as two statements
@@ -3412,7 +3413,7 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", Fld_MoveLeader);
 // Fld_StepLeader (flow weights its three pl refs by loop depth: pl 29 refs, 2543). Round the other
 // three calls alone: no change. A single-use do-while is section F; no macro or helper with that
 // call exists elsewhere (the call sequence occurs only here), so it stays open. Also tried: the
-// pos/pl stores after both pos stores (x 20 refs, but one word more), pl->unk_0 in a local for
+// pos/pl stores after both pos stores (x 20 refs, but one word more), pl->dir in a local for
 // the side-step tests (50 words)
 /*
 ================
@@ -3607,7 +3608,7 @@ view (screenStack entry 13). Otherwise clears the frame's step and, with flag 0x
 from Fld_ScrollView; else runs the turn (a scripted leader through Fld_FaceTarget or
 Fld_StepLeaderScript), the ground under the leader, the input and the chain of steps, the walk
 (Fld_MoveLeader) and the carried actor, decides whether the windows may show (windowsOn, after
-30 frames), and starts the records of the player's unk_10 flags. Then places the player's
+30 frames), and starts the records of the player's effects flags. Then places the player's
 animation and leaderShadow on the screen as Fld_EffectFootprint does, marks the leader inside the
 fldWindows windows, adds the script's push fldMap.scrollSumX to the step and keeps the last 16
 places of the leader
@@ -3616,7 +3617,7 @@ What the bytes fix: leaderShadow is placed through a pointer (its stores are abs
 + 5 reads the word back; with the global named there GCC keeps its address in a register and
 forwards the value); each placement has its own scale and row (shared ones change the
 schedule and the registers), as have the party test and the window tests; kind is set to -1
-inside the unk_10 block (before it, the leader's height loads after its direction); and the
+inside the effects block (before it, the leader's height loads after its direction); and the
 chain passes &walk to every step, also to those that read two arguments
 ================
 */

@@ -31,7 +31,7 @@ extern s16              teleportPlace;      // the entry of teleportPlaces Fld_S
                                             // -n - 1 for n < 0; invented name, R7)
 extern s16              dashMaxSpeed;       // the dash's top speed (0x400, 0x200 on a world map:
                                             // Fld_Init; also 281D4; invented name, R7)
-extern s16              leaderSpeed;        // also 33EE8; the leader's speed unk_24 (0x200,
+extern s16              leaderSpeed;        // also 33EE8; the leader's speed body.speed (0x200,
                                             // 0x400: Fld_Init), compared signed
                                             // (Fld_RunPlayer)
 extern s32              turnFrame;          // frame counter of Fld_StepTurn (invented name, R7)

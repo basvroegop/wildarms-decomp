@@ -1176,13 +1176,13 @@ D_800D28B8 = 0x800D28B8; // size:0x2
 dualCastPicked = 0x800D28BC; // size:0x4
 // 827E4 and 83188 .sbss: the empty panel lists of their windows without panels (zero-length lists at the
 // address of the .sbss variable after each)
-D_800D2B08_panels = 0x800D2B08; // size:0x0 allow_duplicated:True
+btlPartyWinPanels = 0x800D2B08; // size:0x0 allow_duplicated:True
 formationLeft = 0x800D2B08; // size:0x4 allow_duplicated:True
-D_800D2B18_panels = 0x800D2B18; // size:0x0 allow_duplicated:True
+btlItemWinPanels = 0x800D2B18; // size:0x0 allow_duplicated:True
 skillTargetBits = 0x800D2B18; // size:0x1 allow_duplicated:True
 // and the empty panel list of the Force window (858BC, Btl_ForceWinOpen/Btl_ForceWinClose), at the
 // address of 8CCB8's first .sbss variable, the colour effectLightColor
-D_800D2B20_panels = 0x800D2B20; // size:0x0 allow_duplicated:True
+btlForceWinPanels = 0x800D2B20; // size:0x0 allow_duplicated:True
 effectLightColor = 0x800D2B20; // size:0x4 allow_duplicated:True
 // 7EDCC .sbss: the empty panel list of its window (a zero-length list at the address of the
 // .sbss variable after it)
@@ -3841,6 +3841,7 @@ Menu_ClearPanelPrims = 0x80054A9C; // type:func
 Btl_InitLayer = 0x800677E8; // type:func
 Btl_InitLayerPrims = 0x80067714; // type:func
 Btl_AddLayer = 0x800770C4; // type:func
+Btl_SetCmdArg = 0x8007EC70; // type:func
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.

@@ -146,16 +146,16 @@ void Btl_StopCamera( btlCtx_t *ctx, s32 mask )
 
 #ifdef NON_MATCHING
 // NON_MATCHING: exact but for the unused search loop: here it leaves an 8-byte phantom slot
-// (frame 0x48, retail 0x40) and swaps i and the unk_54 cursor ($a1/$a2). The unit local (as in
+// (frame 0x48, retail 0x40) and swaps i and the ids cursor ($a1/$a2). The unit local (as in
 // Btl_GetMonstersSizeKind) gives retail's address order in its index. The slot is the pseudo of the
 // loop's copied entry test (i < ctx->groups.count): combine folds i = 0 into it (blez) and leaves a
 // USE of the dead pseudo after the code label that ends the early-return block, and reload
 // gives it a slot (Btl_GetMonstersSizeKind has no label before its loop). Tried: while, goto,
 // continue, nested ifs, an if/else instead of the return, a local bound, ctx->groups.count > i,
-// ++i, the unit taken before the unk_A test, local order. Permuter (2026-12-01, decl and control
+// ++i, the unit taken before the count test, local order. Permuter (2026-12-01, decl and control
 // with stack diffs, 10 minutes): only do { } while ( 0 ) around the group (fixes the swap, not the
 // slot; Section F). Lane 69: an id local for ctx->groups.ids[i], ctx->groups.group + index, a while
-// with i++ first, unk_A > 0: none removes the slot. EU (cdk) has the same 72-byte frame as ours, so
+// with i++ first, count > 0: none removes the slot. EU (cdk) has the same 72-byte frame as ours, so
 // US's source differs here
 /*
 ================
@@ -269,7 +269,7 @@ void Btl_CamSummon( btlCtx_t *ctx )
 Btl_CamFixedOnUnit
 
 Moves 0 and 1 of ctx->cam (handler 4) in 32 frames: move 0 to camFixedEye, mirrored at
-random, move 1 to where unit is, plus its unk_168
+random, move 1 to where unit is, plus its offset
 ================
 */
 void Btl_CamFixedOnUnit( btlCtx_t *ctx, btlUnit_t *unit )
@@ -405,7 +405,7 @@ void Btl_CamFollowUnit( btlCtx_t *ctx, btlUnit_t *unit )
 Btl_CamCloseIn
 
 Moves move 0 of ctx->cam (handler 4) over frames a third of the way from it towards move 1,
-at height -70 above; with unit's unk_4 and state bit 9 clear, also move 1 to the target of
+at height -70 above; with unit in the party and UST_DOWN clear, also move 1 to the target of
 unit's command, at its own height
 ================
 */
@@ -869,7 +869,7 @@ s32 Btl_CamAtMove( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 Btl_CamAtUnitMid
 
 Handler 5 (CAMH_AT_UNIT_MID) of the point looked at: puts it halfway between to and pos of the
-move of the unit it follows (cam->follow), the latter plus the unit's unk_168
+move of the unit it follows (cam->follow), the latter plus the unit's offset
 ================
 */
 s32 Btl_CamAtUnitMid( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
@@ -894,7 +894,7 @@ s32 Btl_CamAtUnitMid( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 Btl_CamAtUnit
 
 Handler 6 (CAMH_AT_UNIT) of the point looked at: takes the move of the unit it follows
-(cam->follow), plus the unit's unk_178
+(cam->follow), plus the unit's camOffset
 ================
 */
 s32 Btl_CamAtUnit( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
@@ -1176,7 +1176,7 @@ void Btl_ShotBesideUnit( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
 ================
 Btl_ShotAboveUnit
 
-Kind 2: move 1 of ctx->cam to above unit (its unk_178), move 0 in 16 frames to one of four
+Kind 2: move 1 of ctx->cam to above unit (its camOffset), move 0 in 16 frames to one of four
 turns around unit; again, move 1 follows unit (handler 6)
 ================
 */
@@ -1354,8 +1354,8 @@ void Btl_ShotUnitAndTarget( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
 ================
 Btl_ShotNearUnit
 
-Runs move 0 of ctx->cam (handler 4) over frames (unk_8 step): first move 1 to above unit
-(its unk_168) and move 0 to a random one of count turns around unit, at dist; again, move 0
+Runs move 0 of ctx->cam (handler 4) over frames (ease step): first move 1 to above unit
+(its offset) and move 0 to a random one of count turns around unit, at dist; again, move 0
 halfway to unit
 ================
 */
@@ -1405,7 +1405,7 @@ void Btl_ShotNearUnit( btlCtx_t *ctx, btlUnit_t *unit, s32 frames, s32 step,
 ================
 Btl_CamLookAtUnit
 
-Runs move 1 of ctx->cam (handler 4) over frames to where unit is, plus its unk_168
+Runs move 1 of ctx->cam (handler 4) over frames to where unit is, plus its offset
 ================
 */
 void Btl_CamLookAtUnit( btlCtx_t *ctx, btlUnit_t *unit, s32 frames )
@@ -1634,7 +1634,7 @@ void Btl_ShotBesideUnitWide( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
 ================
 Btl_ShotDropDown
 
-Once: stops move 1 of ctx->cam above unit (its unk_178), and moves move 0 in 32 frames from
+Once: stops move 1 of ctx->cam above unit (its camOffset), and moves move 0 in 32 frames from
 high up at a random one of seven turns around unit down to it
 ================
 */
@@ -1670,7 +1670,7 @@ void Btl_ShotDropDown( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
 ================
 Btl_ShotCircleHigh
 
-Once: stops move 1 of ctx->cam above unit (its unk_178); move 0 circles it from high up
+Once: stops move 1 of ctx->cam above unit (its camOffset); move 0 circles it from high up
 (handler 5) from radius 400 at a random one of seven turns, 0x100 frames
 ================
 */
@@ -1746,7 +1746,7 @@ void Btl_CamToCmdTarget( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_StepShotTurns
 
-Kind 12, one step: move 1 of ctx->cam to where target is (plus its unk_168), move 0 in 3
+Kind 12, one step: move 1 of ctx->cam to where target is (plus its offset), move 0 in 3
 frames to turn camShotStep of twelve around unit, at one of three heights
 ================
 */
@@ -2009,8 +2009,8 @@ void Btl_PickUnitShot( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_PickAttackShot
 
-Picks a shot of unit attacking target: row 1, plus 1 when unit's flags 0x404 are set and plus
-2 when bit 15 of target's def->unk_88 is
+Picks a shot of unit attacking target: row 1, plus 1 when unit's flags 0x404 are set and plus 2 when
+target is a boss (MONF_BOSS)
 ================
 */
 void Btl_PickAttackShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -2031,8 +2031,7 @@ void Btl_PickAttackShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_PickFastDrawShot
 
-Picks a shot of unit's Fast Draw on target: row 5, or 6 when bit 15 of target's def->unk_88 is
-set
+Picks a shot of unit's Fast Draw on target: row 5, or 6 when target is a boss (MONF_BOSS)
 ================
 */
 void Btl_PickFastDrawShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -2125,9 +2124,9 @@ s32 Btl_ShotTurnsDone( btlCtx_t *ctx )
 ================
 Btl_PickMagicShot
 
-Draws kind 0 or 1 (8 to 24 of 32; always 1 for commands 6 and 7). Kind 0 runs unit's move in
-reverse (Btl_ShotOverMove), towards the target of its command when bit 4 of its unk_1 is set; kind 1
-is Btl_PickUnitShot
+Draws kind 0 or 1 (8 to 24 of 32; always 1 for commands 6 and 7). Kind 0 runs unit's move in reverse
+(Btl_ShotOverMove), towards the target of its command when bit 4 of its action is set; kind 1 is
+Btl_PickUnitShot
 ================
 */
 void Btl_PickMagicShot( btlCtx_t *ctx, btlUnit_t *unit )

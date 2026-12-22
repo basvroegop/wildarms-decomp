@@ -133,7 +133,7 @@ On RUNF_BATTLE: sets up the field again after a menu or a battle. The mouse goes
 place and the VSync mode to 0; with RUNF_DEFEATED only the layers come back. Otherwise
 the map is read again (Fld_SeekMap/Fld_ReadMap after a battle, Fld_SeekMapImages/Fld_ReadMapImages
 else, each until both reads succeed), the field is restarted and every party member with no
-unk_4 left gets 1. On RUNF_SCREEN: only Fld_ReloadMap
+frames left gets 1. On RUNF_SCREEN: only Fld_ReloadMap
 ================
 */
 void Fld_Resume( s32 flag )
@@ -1040,7 +1040,7 @@ void Fld_ResetWindows( void )
 ================
 Fld_RedrawLayers
 
-Ors flags into every fldLayers record whose bit 31 is set and sets the word its unk_38 points
+Ors flags into every fldLayers record whose bit 31 is set and sets the word its grid points
 at; a record with bit 16 or 17 set also gets Fld_RedrawWindows
 ================
 */
@@ -1066,9 +1066,9 @@ void Fld_RedrawLayers( s32 flags )
 Fld_FindRect
 
 Returns 1 + the index of the first of the 64 fldMap.rects rectangles that holds (x, z) in
-its first or (unk_8 bits 4-7) second tile rectangle, or 0; bounds, if not NULL, gets the first
+its first or (setup bits 4-7) second tile rectangle, or 0; bounds, if not NULL, gets the first
 rectangle of the last one tested, in 16ths of a tile. The second rectangle has the first's size
-at tile (unk_A, unk_C)
+at tile (partX, partZ)
 ================
 */
 s32 Fld_FindRect( s32 x, s32 z, s16 *bounds )
@@ -1144,7 +1144,7 @@ s32 Fld_FindRect( s32 x, s32 z, s16 *bounds )
 Fld_EnterRect
 
 Finds the fldMap.rects rectangle at (x, z) (Fld_FindRect) and keeps its bounds in
-scrollBounds, widened to at least viewW x viewH; sets up its unk_8 nibbles
+scrollBounds, widened to at least viewW x viewH; sets up its setup nibbles
 (Fld_CallMapProgram, nextOtMask) and returns its index (-1 for none, which still reads record -1)
 ================
 */
@@ -1175,7 +1175,7 @@ s32 Fld_EnterRect( s32 x, s32 z )
 ================
 Fld_SetupLayer
 
-Sets up layer record rec from rectangle i of fldMap.rects: the layer's nibble of unk_8
+Sets up layer record rec from rectangle i of fldMap.rects: the layer's nibble of setup
 (none: only the 0x30000 flags stay), the offset of the second part for layer 1, the colour
 (Fld_SetBgColour) and the colour fade of rectangle currentRect
 ================
@@ -1226,8 +1226,8 @@ void Fld_SetupLayer( fldLayer_t *rec, s32 layer, s32 i )
 Fld_PlaceLayer
 
 Places layer record rec over the view's place (gameState.leader) from rectangle currentRect:
-its scroll shift unk_4F (the other layers scroll by it against the rectangle's bounds
-scrollBounds) and the start tiles unk_52/unk_54 of its parts
+its scroll shift parallax (the other layers scroll by it against the rectangle's bounds
+scrollBounds) and the start tiles wrapX/wrapY of its parts
 ================
 */
 void Fld_PlaceLayer( fldLayer_t *rec )
@@ -1542,10 +1542,10 @@ void Fld_SetLayerBorder( fldLayer_t *rec, s32 x, s32 y )
 Fld_DrawLayer
 
 Draws layer n's tile rows (n 0, 1: the scroll view of that layer, cols 20 or 21 by rows 14 or
-15; with rec flags 0x30000 window n >= 2 of fldWindows) from the grid points rec->unk_3C into
+15; with rec flags 0x30000 window n >= 2 of fldWindows) from the grid points rec->gridXY into
 the pools after what they hold: the base tiles into layerTilePrims, the upper tiles by kind into
 quadLists's depth-sorted quads (0x2000) or layerUpperPrims (0x4000 and 0x6000 flagged 0x80). The
-other layers wrap their tiles at unk_52 x unk_54 back to the rectangle's start. Ends with the
+other layers wrap their tiles at wrapX x wrapY back to the rectangle's start. Ends with the
 new counts (layerTileCounts, layerUpperCounts)
 
 NON_MATCHING (header lane 16): same instructions, stack layout and arms as retail; 16 words
@@ -1557,7 +1557,7 @@ left, all register choice (below). Forms the bytes force, each worth a second lo
 - col and row also count the wraps before the loops (they share the loop counters' homes, R30)
 - "wrapY && y >= wrapY" in the wrap loop: the only test found that gives retail's unrotated
   loop with the wrapY test at the bottom
-- the wrap of y inside the row product (an embedded assignment): retail loads rec->unk_8
+- the wrap of y inside the row product (an embedded assignment): retail loads rec->cols
   before the y test and multiplies in both arms, fold distributing over a ?: operand; EU has
   the same. The wrap of x is a statement before the map read: EU's code has no copy of the
   index per arm (make eucheck: 166 words off with x embedded as well, 17 with the statement)
@@ -1799,7 +1799,7 @@ Fld_DrawLayerGlow
 
 The layer drawing of Fld_DrawLayer with the glow of an area (areaGlow): draws layer n's tile
 rows (n 0: the scroll view, cols 20 or 21 by rows 14 or 15; n 1, 2: fldWindows window n - 1)
-from the grid points rec->unk_3C into the pools after what they hold: the base tiles into
+from the grid points rec->gridXY into the pools after what they hold: the base tiles into
 layerTilePrims, the upper tiles into quadLists's quads (kind 0x2000, with their depth) or
 layerUpperPrims, and where the area areaToX.. (areaCols x areaRows) differs from its source
 (the map at areaLeft.., or the halfwords in lzRing) a glowing copy of the source tile into
@@ -1809,7 +1809,7 @@ Forms the bytes force (lane main-49):
 - the stores go through the pool pointers themselves (ft4->, top->, semi->), not a prim copy:
   after the hit test's join a copy is no induction variable, and retail reduces every field
   store to one register per pool, 0x20 past it (as Fld_DrawLayer does without a join)
-- the source cell as ( srcY + ( y - areaY ) ) * rec->unk_8 + ( srcX + ( x - areaX ) )
+- the source cell as ( srcY + ( y - areaY ) ) * rec->cols + ( srcX + ( x - areaX ) )
 - dim before lit (local register choice for the layerGlowPrims index)
 - half = n; n = n != 0, the reused parameter of Fld_DrawLayer (R30), and its setTileXY4 and
   setTileEdge; lzRing is the shared buffer pointer, read as halfwords as 33EE8 does
@@ -2090,7 +2090,7 @@ Fld_DrawWorldLayer
 
 The layer drawing of Fld_DrawLayer for the world map (worldMode): drawCols columns by
 gridRows rows of the grid, with 15-texel tiles, the map wrapping every 256 tiles, and with
-worldMode bit 7 only the cells the mask fldMap.unk_70 lets through. No tile is flipped:
+worldMode bit 7 only the cells the mask fldMap.flightMask lets through. No tile is flipped:
 flip stays 0, kept in a variable as in its sibling
 
 flip must be a u32 set once per cell: as u8 or s32 GCC folds the 0 into some of its uses. The
@@ -2269,8 +2269,8 @@ void Fld_DrawWorldLayer( fldLayer_t *rec, s32 buf, s32 layer )
 Fld_ProjectLayer
 
 Projects the layer grid of a fldLayers record (gridCols columns by gridRows rows, 16 apart,
-centred on viewW x viewH and moved by unk_18/unk_1A) into the screen points at unk_3C,
-once after its unk_38 word was set. With worldMode bit 7 the rows follow a sine wave
+centred on viewW x viewH and moved by fineX/fineY) into the screen points at gridXY,
+once after its grid word was set. With worldMode bit 7 the rows follow a sine wave
 ================
 */
 void Fld_ProjectLayer( fldLayer_t *rec, s32 index )
@@ -2590,7 +2590,7 @@ void Fld_AddWindow( u_long *ot, u_long *ots, s32 buf, s32 i )
 Fld_AddLayers
 
 Adds the layers of fldLayers that are lit and drawn (flags 0xC0000000) to the OT pair of their
-rectangle, ot[unk_44 * 2] and the one after it (a primitive whose flag byte, less bit 0x80, is
+rectangle, ot[otPair * 2] and the one after it (a primitive whose flag byte, less bit 0x80, is
 set goes to the second): the textured quads of layerTilePrims last to first at entry 0x1F9, the
 semi-transparent ones of layerGlowPrims at entry 1, and those of layerUpperPrims at 0x1F8 (flag
 0x80) or 2. The window outlines (Fld_AddWindow) go first: the one screenEntry names, and a windowed
@@ -2675,10 +2675,10 @@ void Fld_AddLayers( u_long **ot, s32 buf )
 /* ===== The view's motion ===== */
 
 #ifdef NON_MATCHING
-// NON_MATCHING: same calls and CFG. Retail forms &viewMotion.unk_1C first and derives the move
+// NON_MATCHING: same calls and CFG. Retail forms &viewMotion.shakeX first and derives the move
 // and turn pointers from it (- 0x1C, - 0xC), reads x through it, and has an 8-byte larger frame
 // (a dead pseudo); s16 and s32 x/y, direct members and pointer locals tried.
-// Lane 100: an fldShake_t *shake = &viewMotion.unk_1C set first, with x = shake->half.step and
+// Lane 100: an fldShake_t *shake = &viewMotion.shakeX set first, with x = shake->half.step and
 // shake->half.step = shake->half.step == 0 ? shake->half.start : shake->half.step - 1, gives
 // retail's prologue and frame (48) and leaves 34 words: the countdown results land in v1, not v0,
 // and shake gets a1 (global-alloc gives the x copy a0 first). EU has no such pointer (it bases
@@ -3051,16 +3051,16 @@ void Fld_QueueItemIcon( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *vie
 ================
 Fld_RunAnim
 
-Steps anim (its frame of its entry while the hold runs out; loops counts the rounds) and queues
-its cell's quads in quadLists[depth / 2] (odd depth: 0x200 deeper); resource 900 is an item icon
-(Fld_QueueItemIcon). Up to three passes: the anim, then copies at the fldWindows windows 1 and 2
-(flags 0x4000, 0x8000). Flag 2 with a moving view goes through the GTE; flag 4 cuts the cell into
-1-pixel strips (rows or columns by |wave|) that wave with rsin (or stripOffsets); flag 0x20
-places the rope line ropeLines from grappleRope instead. Returns 1 when loops runs out (or the
-hold is 0x8000)
+Steps anim (its frame of its entry while the hold runs out; loops counts the rounds) and queues its
+cell's quads in quadLists[depth / 2] (odd depth: 0x200 deeper); resource 900 is an item icon
+(Fld_QueueItemIcon). With fixedDepth 0 or more, the quads have that depth. Up to three passes: the
+anim, then copies at the fldWindows windows 1 and 2 (flags 0x4000, 0x8000). Flag 2 with a moving
+view goes through the GTE; flag 4 cuts the cell into 1-pixel strips (rows or columns by |wave|) that
+wave with rsin (or stripOffsets); flag 0x20 places the rope line ropeLines from grappleRope instead.
+Returns 1 when loops runs out (or the hold is 0x8000)
 ================
 */
-s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
+s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 fixedDepth, view_t *view )
 {
     s32                 amp;
     s32                 count;
@@ -3115,7 +3115,7 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
     project = 0;
     if ( Gfx_IsViewMoved( cur )
          || ( viewMotion.shakeX.half.start | viewMotion.shakeY.half.start ) != 0
-         || id != -1 || viewZoom != 0 ) {
+         || fixedDepth != -1 || viewZoom != 0 ) {
         project = 1;
     }
     n = anim->depth;
@@ -3394,8 +3394,8 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                     }
                 }
             }
-            if ( id >= 0 ) {
-                *depth = id;
+            if ( fixedDepth >= 0 ) {
+                *depth = fixedDepth;
             }
             if ( f200 ) {
                 *depth = -2;
@@ -3592,7 +3592,7 @@ void Gfx_StartFade( s32 mode )
 Gfx_SetFade
 
 Starts a fade from the colour (arg0, arg1, arg2) to (arg3, arg4, arg5); the sign of arg7 picks
-the kind (see Gfx_StartFade), its size goes to unk_4
+the kind (see Gfx_StartFade), its size goes to speed
 ================
 */
 void Gfx_SetFade( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
@@ -3636,7 +3636,7 @@ Gfx_RunFades
 
 Steps the fades one frame and draws the screen fade into ot: screenFade moves its colour to its
 target (1 up, 2 down, 0x101, 0x201 either way; then 1 and 0x101 hold, the others end), the
-colour fade mapTint (holding unk_2 frames, then the colours of the current rectangle) and
+colour fade mapTint (holding frames frames, then the colours of the current rectangle) and
 viewClip
 ================
 */
@@ -3816,7 +3816,7 @@ void Gfx_AddScreenArea( u_long *ot, s32 i )
 Fld_DrawPlaceName
 
 Shows the place name of the actor placeActor - 1 the leader stands in (placeNames by its
-definition's unk_6; 33EE8 sets placeActor) under the player: drawn once into VRAM by
+definition's altAnim; 33EE8 sets placeActor) under the player: drawn once into VRAM by
 Menu_DrawText, then a sprite rising with placeNameRise, into ot. Off while flightView[2] is set
 or in a battle or on a menu screen
 ================

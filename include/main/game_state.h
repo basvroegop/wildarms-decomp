@@ -253,20 +253,20 @@ typedef struct {
 #define STAT_COUNT              9
 
 // The 0x34-byte character records at gameState.chars, indexed by character id (0..2; type and
-// member names invented, R7). A party battle unit's unk_4 (btl_local.h) points at its
+// member names invented, R7). A party battle unit's chr (btl_local.h) points at its
 // character's: 33EE8's Game_Equip passes its record to Btl_SyncCharUnit, which finds the unit
-// whose unk_4 it is
+// whose chr it is
 typedef struct {
     u8      tool;       // the selected tool: an index into tools (515FC's tool window)
     u8      states;     // the ailments that last past a battle: bit 0x80 >> n for state n of
                         // UST_POISON .. UST_FLASH (btl_local.h), as shown by the eight state
-                        // icons of the menus; in battle the first byte of the unit's unk_1D
+                        // icons of the menus; in battle the first byte of the unit's stateBits
                         // (Btl_SetBit). 0x10 (UST_NULLIFY) locks the equipment and the Auto
                         // Battle plan (4C9D8, 4E220)
     s16     level;
     s16     hp;         // HP and MP, now and at most: 33EE8 refills them a step at a time
     s16     maxHp;      // ("Recover HP/battle turn, step"), 48D0C prints them "%4d/%4d"; in
-    s16     mp;         // battle the unit's unk_C is kept in hp/maxHp and its unk_14 in
+    s16     mp;         // battle the unit's hp is kept in hp/maxHp and its mp in
     s16     maxMp;      // mp/maxMp (Btl_LoadHp..Btl_SaveMp)
     s16     strength;   // the stats STAT_STRENGTH .. STAT_LUCK, in that order (Game_CalcStats
     s16     vitality;   // reads them as an array). The first four rise by level
@@ -284,8 +284,9 @@ typedef struct {
                         // charLevel_t.exp
     s16     equip[EQUIP_SLOTS]; // per slot (EQUIP_*): item id, < 0 for none. [0] negative:
                         // Btl_PartyAttack takes its second table (712B4); [1]: its
-                        // itemDef_t.unk_20 goes to the battle unit (Btl_LoadAccessoryAbilities); [4] the
-                        // Guardian rune (8B14C, 858BC test ITEM_LIFE_RUNE ..)
+                        // itemDef_t.abilities goes to the battle unit
+                        // (Btl_LoadAccessoryAbilities); [4] the Guardian rune (8B14C, 858BC
+                        // test ITEM_LIFE_RUNE ..)
     u8      autoBattle; // the Auto Battle plan, 0..5: autoBattleNames[id * 6 + plan] ("Manual",
                         // "All Out", ..); 1..5 select the 8ACEC handler
     u8      tools[4];   // the character's four tools, toolNames ids ("Bombs", .. "Wand"),
@@ -390,7 +391,7 @@ typedef struct {
     fldAnimCell_t   *cells;         // section 3
     s16     resId;                  // the resource id
     s16     baseEntry;              // the base entry (Fld_SetActorAnim: id % 100)
-    s16     entry;                  // the entry of unk_0 playing
+    s16     entry;                  // the entry of entries playing
     u16     flags;                  // bit 0 the direction (Fld_FaceActor), 0x2 drawn through the
                                     // GTE while the view moves, 0x4 in waving strips, 0x1000
                                     // (1EEF4 clears it), 0x2000 set up and in view
@@ -516,7 +517,7 @@ typedef struct {
                             // sets it, Fld_DrawModeChars prints it)
     s16     wait;           // frames to wait, < 0 off
     s16     rise;
-    s16     riseSpeed;      // frames left of unk_4's step
+    s16     riseSpeed;      // frames left of rise's step
     s16     sway;
     s16     swaySpeed;
 } fldPlayerChar_t;
@@ -550,10 +551,10 @@ typedef struct {
     s32     speed;          // its speed, by 2 a frame
 } fldKnock_t;
 
-// the record at fldPlayer_t.mode (invented names, R7): the mode and the eight
-// one-character records it runs. 1EEF4's Fld_SetMode and 55710's Fld_DrawModeChars keep a pointer to
-// +0x7E and reach both from it. 472B0 and 546B4 test unk_7C and this state together for 0, which
-// GCC merges into one word compare
+// the record at fldPlayer_t.mode (invented names, R7): the mode and the eight one-character records
+// it runs. 1EEF4's Fld_SetMode and 55710's Fld_DrawModeChars keep a pointer to +0x7E and reach both
+// from it. 472B0 and 546B4 test drop and this state together for 0, which GCC merges into one word
+// compare
 typedef struct {
     s16                 state;      // the mode: 3 runs the records (Fld_SetMode, Fld_ClearMode)
     fldPlayerChar_t     chars[8];
@@ -628,7 +629,7 @@ typedef struct {
 
 // A vehicle (invented names, R7): the three 0xC-byte records at gameState.vehicles
 // (= D_80134218), indexed by the player's vehicleKind, which is the vehicle actor's definition
-// unk_6 (Fld_ScrVehicle). On a world map Fld_PlaceActors places the vehicle actor of each placed
+// altAnim (Fld_ScrVehicle). On a world map Fld_PlaceActors places the vehicle actor of each placed
 // one (Fld_PlaceVehicle); getting off stores the actor's place back (1EEF4)
 typedef struct {
     u8      placed;         // the script's state (Fld_ScrVehicle); not 0: on the world map
@@ -643,7 +644,7 @@ typedef struct {
 // D_801341E0, D_801341E8, D_801341EC, D_801341F8, D_80134208, D_8013420C, D_80134212 and
 // D_80134218.. that the asm still uses are addresses inside it. Member addressing is also what
 // retail shows: 48D0C's frames need it (the separate D_80133DE0 spelling leaves GCC one stack slot
-// short), and 55710/83188 reach party and unk_420 from one base
+// short), and 55710/83188 reach party and formation from one base
 typedef struct {
     s32                 playTime;       // in frames: counted up by the VSync callback
                                         // (Sys_VSyncCallback), up to 0x14996FE (just under
@@ -1248,8 +1249,8 @@ extern s16              flightView[3];
 // invented name, R7): 1EEF4's Fld_Init sets it up with Fld_InitAnim (13CAC), Fld_RunPlayer
 // places it at the leader's place and Fld_RunFrame draws it on the ground (also under the flying
 // vehicle, not while the leader jumps or falls); Fld_StepInvisible fades its colour
-// unk_1E..unk_20 down to 3 or 4 and back up to 0x80. The asm still reaches unk_16,
-// unk_1D..unk_20, unk_26 and unk_28 as D_800E1126, D_800E112D..D_800E1130, D_800E1136 and
+// r..b down to 3 or 4 and back up to 0x80. The asm still reaches flags,
+// depth..b, pos.vx and pos.vy as D_800E1126, D_800E112D..D_800E1130, D_800E1136 and
 // D_800E1138
 extern fldAnim_t        leaderShadow;
 
@@ -1314,7 +1315,8 @@ extern s32              menuListShown;      // the entries shown: less while the
 // and WORLDF_FLYING the flight view: 1EEF4 sets it with the altitude flightView[2] leaving 0. It
 // takes the large view (FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE at half scale, Fld_SetViewSize),
 // tilts the view by flightView (Gfx_ResetView) and bends the map's rows on a sine curve
-// (Fld_EffectFootprint). The map's header passes it in (fldMap.header->unk_0; invented names, R7)
+// (Fld_EffectFootprint). The map's header passes it in (fldMap.header->worldMode; invented names,
+// R7)
 #define WORLD_MAP_MASK          0x7F
 #define WORLDF_FLYING           0x80
 extern u8               worldMode;

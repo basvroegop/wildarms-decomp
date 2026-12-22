@@ -398,7 +398,7 @@ Btl_StateInput
 BTL_STATE_INPUT (invented name, R7): step 0 readies the party units (Btl_IdleParty) and the
 battle menu (Btl_ForEachUnit UNITS_MARK_DOWN); steps 1, 2 wait two frames, then open the menu
 (BTLF_INPUT), unless every unit fights on Auto Battle (autoBattleFlags bits 0 and 1: BTL_STATE_TURN
-at once). Once the menu is done (RUNF_MENU clear): the party's choice 2 (party->unk_6)
+at once). Once the menu is done (RUNF_MENU clear): the party's choice 2 (party->menuChoice)
 runs away (BTL_MSG_RUNS_AWAY; Btl_TryRun says whether it works: BTL_STATE_RUN, or its failed
 part at step 10; gameState.escapes counts the escapes), anything else starts the turn
 ================
@@ -912,7 +912,8 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
             unit = &ctx->groups.group[GROUP_PARTY].unit[id];
-            if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id ) && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
+            if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id )
+                 && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
                 found = 0;
             }
         }
@@ -940,7 +941,8 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
         }
         id = partyList.ids[i];
         unit = &ctx->groups.group[GROUP_PARTY].unit[id];
-        if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id ) && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
+        if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id )
+             && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
             levelsGained = Game_AddExp( id, expShare );
             if ( levelsGained != 0 ) {
                 Btl_ShowMessage( BTL_MSG_LEVEL_UP, GROUP_PARTY, id, 0, 0, 3 );
@@ -1013,7 +1015,7 @@ Btl_StateEventEnd
 
 BTL_STATE_EVENT_END (invented name, R7): an event battle won: the camera goes home and the map
 script runs its part (scriptBlock.battleScript); with BTLF_EVENT the first group's first unit plays
-its last animation (unk_18C - 1) to its end; then BTL_STATE_REWARDS
+its last animation (beatenAnim - 1) to its end; then BTL_STATE_REWARDS
 ================
 */
 s32 Btl_StateEventEnd( btlCtx_t *ctx )

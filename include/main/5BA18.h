@@ -40,7 +40,7 @@ void Btl_SetMeshTexture( btlMesh_t *tex, s32 tx, s32 ty, s32 cx, s32 cy, s32 tp 
 void Btl_SetFieldTexture( btlMesh_t *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp );
 void Btl_ResetView( view_t *view );          // zero rotation and translation, unit scale
 void Btl_ClearMove( btlMove_t *move );
-void Btl_SetObjAnchor( btlObj_t *obj, btlUnit_t *unit );                  // the model's anchor = unit->offset
+void Btl_SetObjAnchor( btlObj_t *obj, btlUnit_t *unit ); // the model's anchor = unit->offset
 void Btl_AddPos( VECTOR *pos, VECTOR *add );     // pos += add << 8
 void Btl_PlaceView( btlMove_t *move, view_t *view );   // translation = pos / 256
 s32  Btl_SetMovePos( btlMove_t *move, VECTOR *pos );   // move->pos = pos << 8; implicit int
@@ -60,8 +60,8 @@ void Btl_ResetPartyPose( btlCtx_t *ctx, s32 slot );
 void Btl_ReadyParty( btlCtx_t *ctx );
 void Btl_IdlePartyUnit( btlCtx_t *ctx, s32 slot );
 void Btl_IdleParty( btlCtx_t *ctx );
-s32  Btl_FindFreeObjUp( btlCtx_t *ctx, s32 idx, btlEffect_t *rec, s32 entry );                // 0xFF: none
-s32  Btl_FindFreeObjDown( btlCtx_t *ctx, s32 idx, btlEffect_t *rec, s32 entry );                // 0xFF: none
+s32  Btl_FindFreeObjUp( btlCtx_t *ctx, s32 idx, btlEffect_t *rec, s32 entry ); // 0xFF: none
+s32  Btl_FindFreeObjDown( btlCtx_t *ctx, s32 idx, btlEffect_t *rec, s32 entry ); // 0xFF: none
 void Btl_PlayAnim( btlCtx_t *ctx, s32 id, s32 arg2, s32 arg3 );
 void Btl_SetAnimDone( btlCtx_t *ctx, s32 id, s32 arg2 );
 void Btl_SetEncounter( s16 arg0, s16 arg1 );
@@ -80,9 +80,9 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf ); // the part
 s32  Btl_ValueColour( s32 value, s32 max );                // Menu_ValueColour (33EE8)
 s32  Btl_BuildOrder( void );                             // implicit int: $v0 live at the exit
 s32  Btl_NextInOrder( btlCtx_t *ctx );
-void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd );                // its handler, by command kind (CMD_*)
+void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd ); // its handler, by kind (CMD_*)
 s32  Btl_AutoCmd( btlCtx_t *ctx, btlUnit_t *unit );
-void Btl_SetMonsterAttack( btlUnit_t *unit );                                // a plain attack (CMD_ENEMY_ATTACK)
+void Btl_SetMonsterAttack( btlUnit_t *unit ); // a plain attack (CMD_ENEMY_ATTACK)
 void Btl_PickMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit );
 void Btl_RemoveUnit( btlCtx_t *ctx, s32 group, s32 slot );            // takes the unit out
 s32  Btl_IsStanding( btlUnit_t *unit );
@@ -122,7 +122,7 @@ void Btl_StartShake( btlCtx_t *ctx, s32 arg1, s16 arg2 );
 void Btl_SetAnimEntry( btlAnimObj_t *obj, s32 arg1 );
 s32  Btl_SetAnimObj( btlAnimObj_t *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4, s32 scale );
 void Btl_ShakeForUnit( btlCtx_t *ctx, btlUnit_t *unit );
-void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->unk_178
+void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->camOffset
 void Btl_GetUnitPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->offset
 void Btl_LoadDefaultEffects( void );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads only the unit (arg0), nine callers
@@ -134,8 +134,8 @@ s32  Btl_GetUnitSizeKind( btlUnit_t *unit );
 s32  Btl_SizeKindRadius( u8 kind );
 s32  Btl_SizeKindShotDist( u8 kind );
 s32  Btl_GetUnitGroup( btlUnit_t *unit );             // unit->group
-s16  Btl_GetUnitSlot( btlUnit_t *unit );             // unit->slot (the overlay callers sign-extend it)
-s16  Btl_GetUnitObjId( btlUnit_t *unit );             // unit->objId (the overlay callers sign-extend it)
+s16  Btl_GetUnitSlot( btlUnit_t *unit ); // unit->slot (the overlay callers sign-extend it)
+s16  Btl_GetUnitObjId( btlUnit_t *unit ); // unit->objId (the overlay callers sign-extend it)
 s32  Btl_GetWeakElements( btlCtx_t *ctx, s32 group, s32 slot );           // the unit's weakElements
 btlUnit_t *Btl_PickUnitByHp( btlCtx_t *ctx, s16 *group, s16 *slot, s32 highest );
 s32  Btl_GetGroupMeanHp( btlCtx_t *ctx, btlGroup_t *group );                  // mean HP
@@ -164,8 +164,8 @@ btlUnit_t *Btl_PickLowestHp( btlCtx_t *ctx, s16 group, s16 *slot );
 s32  Btl_CalcStrongestHit( btlCtx_t *ctx, btlUnit_t *unit );
 s16  Btl_GetStateValue( btlUnit_t *unit, s16 bit );
 s32  Btl_IsAllAuto( btlCtx_t *ctx );
-s32  Btl_StateStart( btlCtx_t *ctx );            // battle state handler 0 (6491C's btlStateHandlers)
-// Btl_ResetLightColor: ctx->light's unk_78 = unk_98, unk_B8 = unk_BC
+s32  Btl_StateStart( btlCtx_t *ctx ); // battle state handler 0 (6491C's btlStateHandlers)
+// Btl_ResetLightColor: ctx->light's color = colorHome, back = backHome
 void Btl_ResetLightColor( btlCtx_t *ctx );
 void Btl_ShowMastered( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_GetTargetPos( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
@@ -173,7 +173,7 @@ s32  Btl_GetTargetPos( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
 btlMove_t *Btl_GetUnitMove( btlUnit_t *unit );            // &unit->move
 VECTOR           *Btl_GetUnitOffset( btlUnit_t *unit );            // &unit->offset
 VECTOR           *Btl_GetUnitHome( btlUnit_t *unit );            // &unit->home
-VECTOR           *Btl_GetUnitAim( btlUnit_t *unit );            // &unit->unk_178
+VECTOR           *Btl_GetUnitAim( btlUnit_t *unit );            // &unit->camOffset
 
 //
 // this unit's .data (still assembly)

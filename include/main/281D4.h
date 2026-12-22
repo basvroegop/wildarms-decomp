@@ -86,7 +86,7 @@ struct fldActor_s {
     s32                     scaleY;     // Fld_ActorBounce keeps the parts of its steps below a
                                         // pixel here instead
     s16                     fallBehind; // set over ground kind 3 (Fld_ActorFall): the other
-                                        // depth, as fldLeaderMove_t.unk_18
+                                        // depth, as fldLeaderMove_t.fallBehind
     s16                     fallScaleX; // the scale of a falling actor, 0x1000 = 1
     s16                     fallScaleY; // (Fld_StartActorFall); of a bouncing one, its direction
                                         // (0..23) and its speed

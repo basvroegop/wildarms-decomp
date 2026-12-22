@@ -10,8 +10,9 @@
 /* ===== The monsters' skills ===== */
 
 // Invented names (R7) in this header, unless marked. A kind of enemy skill, the first byte of its
-// entry in enemySkillNames: what Btl_RunEnemySkill does with the target. The kinds follow the effect
-// the skills show: 3 "Megid Flame!", 5 "Wind Edge!", 6 "Thunderbolt!", 16 "Blizzard Breath!", ..
+// entry in enemySkillNames: what Btl_RunEnemySkill does with the target. The kinds follow the
+// effect the skills show: 3 "Megid Flame!", 5 "Wind Edge!", 6 "Thunderbolt!", 16 "Blizzard
+// Breath!", ..
 typedef struct {
     btlActFn_t      act;            // at the hit frame: the battle overlay's effect
     btlActFn_t      actAll;         // once those effects are done: a second one

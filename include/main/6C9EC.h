@@ -53,7 +53,7 @@
 #define UNITS_AUTO_CMDS         12      // a standing party unit on Auto Battle picks its command
                                         // (858BC's Btl_AutoTurn)
 #define UNITS_MARK_DOWN         13      // flag 0x200 for a party unit that is not standing
-#define UNITS_COUNT_BOSSES      14      // the monsters with flag 0x8000 of their def's unk_88
+#define UNITS_COUNT_BOSSES      14      // the monsters with MONF_BOSS
 
 // this unit's .data (still asm; invented names, R7)
 extern u8   btlMessageKinds[72];    // by message id: how Btl_ShowMessage builds it
@@ -124,11 +124,11 @@ void Btl_PickAttack( menuWindow_t *win, s32 slot, s32 which );
 #endif
 void Btl_PickDefend( menuWindow_t *win, s32 slot, s32 which );
 // RULE-EXCEPTION: R25, no parameter list: the definition takes ( menuWindow_t *win, s32 slot,
-// s32 id, s32 target, s32 kind ); its only caller, 83188's Btl_SkillWinUpdate, passes five
+// s32 id, s32 entry, s32 kind ); its only caller, 83188's Btl_SkillWinUpdate, passes five
 // arguments three times and four once (retail stores no fifth argument before that call)
 void Btl_PickSkill();
-void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which );
-void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s32 group );
+void Btl_SetCmdArg( menuWindow_t *win, s32 slot, s32 id, s32 which );
+void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 entry, s32 which, s32 group );
 void Btl_PickGuardian( menuWindow_t *win, s32 slot, s32 id, s32 kind );
 void Btl_CountDefends( btlCtx_t *ctx, s32 id );
 void Btl_CountMemberDefends( menuWindow_t *win, s32 i );

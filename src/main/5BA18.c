@@ -146,8 +146,8 @@ void Btl_SetTmdTexture( btlTmd_t *tmd, u_short x, u_long y, u_short cx, u_short 
 ================
 Btl_SetMeshTexture
 
-Points every record of the kind 0x8 and 0xA blocks of tex's model at texture page tx, ty (tp
-the colour mode) and CLUT cx, cy. tx and ty are ints, used as u16: 62670's Btl_StateLoadMonsters passes
+Points every record of the kind 0x8 and 0xA blocks of tex's model at texture page tx, ty (tp the
+colour mode) and CLUT cx, cy. tx and ty are ints, used as u16: 62670's Btl_StateLoadMonsters passes
 ( x << 6 ) + 0x140 computed as an int (with a u16 parameter GCC narrows it and masks the byte)
 ================
 */
@@ -358,15 +358,15 @@ void Btl_AddPos( VECTOR *pos, VECTOR *add )
 ================
 Btl_SetMovePos
 
-Sets the move's position to pos (invented name, R7). R36: an implicit-int definition that falls off its end
-(no return value)
+Sets the move's position to pos (invented name, R7). R36: an implicit-int definition that falls off
+its end (no return value)
 ================
 */
-// RULE-EXCEPTION: R25, an int with no return value: 55710's Btl_InitLight sets its return value
-// 0 ahead of the three handler stores only as GCC schedules after a call that returns a value
-// (exact in US and EU only then). guess: this callee (decision T), the line-by-line twin of
-// Btl_SetMoveTo, which is proven an int the same way; Btl_ClearMove or Btl_ResetLightColor as s32 gives
-// the same bytes everywhere
+// RULE-EXCEPTION: R25, an int with no return value: 55710's Btl_InitLight sets its return value 0
+// ahead of the three handler stores only as GCC schedules after a call that returns a value (exact
+// in US and EU only then). guess: this callee (decision T), the line-by-line twin of Btl_SetMoveTo,
+// which is proven an int the same way; Btl_ClearMove or Btl_ResetLightColor as s32 gives the same
+// bytes everywhere
 s32 Btl_SetMovePos( btlMove_t *move, VECTOR *pos )
 {
     move->pos.vx = pos->vx << 8;
@@ -378,8 +378,8 @@ s32 Btl_SetMovePos( btlMove_t *move, VECTOR *pos )
 ================
 Btl_SetMoveTo
 
-Sets where move ends (`to`) to pos (invented name, R7). R36: an implicit-int definition that falls off its end
-(no return value)
+Sets where move ends (`to`) to pos (invented name, R7). R36: an implicit-int definition that falls
+off its end (no return value)
 ================
 */
 // RULE-EXCEPTION: R25, an int with no return value: 6824C's Btl_CamEyeSetHome and Btl_CamAtSetHome
@@ -410,7 +410,8 @@ void Btl_PlaceView( btlMove_t *move, view_t *view )
 ================
 Btl_MoveLength
 
-The length of the move from `from` to `to` on the ground (invented name, R7) (x and z; vy is set, but not used)
+The length of the move from `from` to `to` on the ground (invented name, R7) (x and z; vy is set,
+but not used)
 ================
 */
 s32 Btl_MoveLength( btlMove_t *move )
@@ -936,7 +937,7 @@ Btl_GetBackdrop
 
 The battle's backdrop (its entry of 55710's fieldDefs; invented name, R7). Without flag 0x80 of
 sysFlags, the byte at 0x801F8000; 0xFF and 0xFE pick by gameState.map (below 2: by the
-player's unk_18 low nibble, though pics has eight entries; 0xFE then 11 below 32, else 8 or 9 at
+player's attr low nibble, though pics has eight entries; 0xFE then 11 below 32, else 8 or 9 at
 random); 0xFF from 2 on is 0, and an id past 66 wraps to 0. An int: retail returns the table word
 and the random pick unextended. 0x801F8000 is the buffer 13CAC loads an EXE header into
 (Sys_ExecOpening)
@@ -1367,9 +1368,9 @@ s32 Btl_BuildOrder( void )
                 break;
             }
         }
-        // RULE-EXCEPTION: R30, decision X: k, the gap between the speeds, also holds the swap chance.
-        // Passed directly, k loses $a3 to the reduced giv &ids[k] and 17 words differ; US and EU (cdk)
-        // are exact with this reuse (lane 94)
+        // RULE-EXCEPTION: R30, decision X: k, the gap between the speeds, also holds the swap
+        // chance. Passed directly, k loses $a3 to the reduced giv &ids[k] and 17 words differ; US
+        // and EU (cdk) are exact with this reuse (lane 94)
         k = orderSwapChances[j];
         if ( Btl_Chance( 100, k ) ) {
             Btl_SwapShorts( &ctx->order[i], &ctx->order[i - 1] );
@@ -1497,8 +1498,8 @@ s32 Btl_AutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_SetMonsterAttack
 
-Sets the unit's command to a plain attack (CMD_ENEMY_ATTACK; unk_2 the last of the eight slots
-that its def enables (unk_74) with unk_6C 0xFF, or slot 7 when it is enabled; invented name, R7)
+Sets the unit's command to a plain attack (CMD_ENEMY_ATTACK; entry the last of the eight slots
+that its def enables (skillRates) with skills 0xFF, or slot 7 when it is enabled; invented name, R7)
 ================
 */
 void Btl_SetMonsterAttack( btlUnit_t *unit )
@@ -1852,8 +1853,8 @@ s32 Btl_RollFastDraw( s32 id )
 ================
 Btl_ShowMastered
 
-When unit's current command has unk_3 set (a Fast Draw used for the first time): shows
-BTL_MSG_MASTERED for the context's unit and the Fast Draw, and clears unk_3 (invented name, R7)
+When unit's current command has arg set (a Fast Draw used for the first time): shows
+BTL_MSG_MASTERED for the context's unit and the Fast Draw, and clears arg (invented name, R7)
 ================
 */
 void Btl_ShowMastered( btlCtx_t *ctx, btlUnit_t *unit )
@@ -2006,7 +2007,7 @@ void Btl_ClearStates( btlUnit_t *unit, s32 mode )
 ================
 Btl_LoadAccessoryAbilities
 
-Copies the four bytes unk_20 of the party unit's accessory (itemDefs) into abilities (invented
+Copies the four bytes abilities of the party unit's accessory (itemDefs) into abilities (invented
 name, R7)
 ================
 */
@@ -2025,7 +2026,8 @@ void Btl_LoadAccessoryAbilities( btlUnit_t *unit )
 ================
 Btl_LoadMonsterAbilities
 
-Sets the ability bits that the flags of the monster's kind (def->unk_88) give (invented name, R7)
+Sets the ability bits that the flags of the monster's kind (def->flags, MONF_*) give (invented name,
+R7)
 ================
 */
 void Btl_LoadMonsterAbilities( btlUnit_t *unit )
@@ -2291,8 +2293,8 @@ factor of Btl_SetupElements( unit, 7 ) / 16 and at most 9999. Under UST_DOWN its
 0x33 (CMD_ENEMY_SPELL, and CMD_SKILL for Cecilia) and 0xE, 0x47, 0x48 (CMD_ENEMY_SKILL) give
 hitAmount as it is (retail cross-jumps the three returns)
 
-NON_MATCHING: same opcodes as retail (2026-12-01; the two bytes it reads, unk_5 of
-armDef_t and unk_3 of enemySkillDef_t, are in game_tables.h now); left: unit, kind
+NON_MATCHING: same opcodes as retail (2026-12-01; the two bytes it reads, element of
+armDef_t and element of enemySkillDef_t, are in game_tables.h now); left: unit, kind
 and value rotate through $s0..$s2 (retail: value $s0, kind $s1, unit $s2). A global-alloc
 priority wall: value is live from the entry (the uninitialised default path), so its priority
 is the lowest of the three. Exact only when every value reference from the multiply on is
@@ -2650,7 +2652,7 @@ s32 Btl_LoadForceFiles( s32 ctx, s32 slot, s32 force, s32 mode )
 ================
 Btl_ShakeForUnit
 
-A monster whose kind has flag 0x8 in unk_87 shakes the screen as it moves (invented name, R7)
+A monster whose kind has MONT_SHAKES shakes the screen as it moves (invented name, R7)
 ================
 */
 void Btl_ShakeForUnit( btlCtx_t *ctx, btlUnit_t *unit )
@@ -2721,7 +2723,7 @@ s32 Btl_SetAnimObj( btlAnimObj_t *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4, 
 ================
 Btl_GetUnitAimPos
 
-The unit's position plus unk_178, raised by dy (invented name, R7)
+The unit's position plus camOffset, raised by dy (invented name, R7)
 ================
 */
 void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy )
@@ -2801,7 +2803,7 @@ VECTOR *Btl_GetUnitHome( btlUnit_t *unit )
 ================
 Btl_GetUnitAim
 
-The unit's unk_178 (invented name, R7)
+The unit's camOffset (invented name, R7)
 ================
 */
 VECTOR *Btl_GetUnitAim( btlUnit_t *unit )
@@ -3397,7 +3399,7 @@ btlUnit_t *Btl_GetCharUnit( s32 id )
 Btl_SetPartyCmd
 
 Sets command which (1: the second; 2: the first, with CMD_SECOND) of party unit slot: its kind,
-action, unk_2, target and unk_3 (invented name, R7)
+action, entry, target and arg (invented name, R7)
 ================
 */
 void Btl_SetPartyCmd( btlCtx_t *ctx, s32 slot, s32 which, s32 kind, s32 arg4, s32 arg5,
@@ -3451,7 +3453,7 @@ void Btl_SetDefendCmd( btlCtx_t *ctx, s32 arg1, s32 arg2 )
 ================
 Btl_SetSkillCmd
 
-Btl_SetPartyCmd with CMD_SKILL: the ARM, Fast Draw or spell id (and its unk_2) at the unit at
+Btl_SetPartyCmd with CMD_SKILL: the ARM, Fast Draw or spell id (and its entry) at the unit at
 group, slot (invented name, R7)
 ================
 */
@@ -3663,8 +3665,8 @@ s32 Btl_IsAllAuto( btlCtx_t *ctx )
 Btl_StateStart
 
 BTL_STATE_START, btlStateHandlers[0] (invented name, R7): step 0 sets the camera's two moves
-(CAM_EYE, CAM_AT) up and their handlers to CAMH_MOVE; step 1 waits for the eye to stop; step 2
-picks the encounter btlEncounter (Btl_PickEncounter) and goes on to BTL_STATE_LOAD_PARTY. An int that
+(CAM_EYE, CAM_AT) up and their handlers to CAMH_MOVE; step 1 waits for the eye to stop; step 2 picks
+the encounter btlEncounter (Btl_PickEncounter) and goes on to BTL_STATE_LOAD_PARTY. An int that
 returns no value, like 62670's handlers; its state change is two plain stores (Btl_SetState's
 parameter makes GCC keep the dispatch's constant 1 in a saved register instead)
 ================

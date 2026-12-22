@@ -34,7 +34,7 @@ void Btl_ForceWinOpen( menuWindow_t *win )
     win->mode = 400;
     win->top = 0;
     win->cursor[0] = 0;
-    Menu_OpenWindow( win, D_800D2B20_panels, 0 );
+    Menu_OpenWindow( win, btlForceWinPanels, 0 );
     Menu_SetAutoBattleListLen( menuState->slot );
 }
 
@@ -47,7 +47,7 @@ WINMSG_CLOSE: releases the window (no panels)
 */
 void Btl_ForceWinClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D2B20_panels, 0 );
+    Menu_CloseWindow( win, btlForceWinPanels, 0 );
 }
 
 /*
@@ -271,7 +271,7 @@ rects)
 */
 void Btl_ForceWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    btlForceWinHandlers[msg]( win, arg2, arg3, D_800D2B20_panels, btlForceWinRects, 0, 2 );
+    btlForceWinHandlers[msg]( win, arg2, arg3, btlForceWinPanels, btlForceWinRects, 0, 2 );
 }
 
 /* ===== The TMD converter ===== */
@@ -299,7 +299,7 @@ void Btl_TmdConvBegin( void )
 Btl_TmdConvCount
 
 Counts the TMD's primitives, vertices and normals, and sizes the block table: per object a
-block count, one block per run of a primitive mode. R36: unk_1C is set once per object here,
+block count, one block per run of a primitive mode. R36: primHdr is set once per object here,
 so the runs follow the mode of the object's first primitive (Btl_TmdConvPrims sets it per
 primitive)
 ================
@@ -1016,7 +1016,7 @@ s32 Btl_AiAmbushSkill( btlCtx_t *ctx, btlUnit_t *unit )
     return ok;
 }
 
-// the monsters' AI handlers, by btlMonster_t unk_80[0]: an early pick or a change of the weights
+// the monsters' AI handlers, by btlMonster_t ai: an early pick or a change of the weights
 // for this turn; nonzero when the handler picked the command
 monsterAiFn_t monsterAiFns[10] = {
     Btl_AiNone,
@@ -1052,7 +1052,7 @@ void Btl_RunMonsterAi( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_TargetMonsterCmdSlot
 
-Picks the target slot of the monster's command unless it has one (unk_3 bit 0x1): in the party,
+Picks the target slot of the monster's command unless it has one (arg bit 0x1): in the party,
 the member Btl_FindBadOmen names or the first of the shuffled party that stands
 (Btl_IsStandingAt); in the current group, half the time the current slot; else a random unit of
 the group
@@ -1180,9 +1180,8 @@ u8 autoArmOrder[] = { 7, 4, 1, 2, 6, 5, 3, 0, 0xFF };
 Btl_ListAutoArms
 
 Lists in menuListIds (bullets in menuListCounts) Rudy's ARMs (gameState.arms) that have bullets and
-whose target bits (armDef_t unk_4_2: 4 one unit, 1 a group, 2 every group) match mask, in the
-order of autoArmOrder, ARMs of a kind by their attack (Game_GetArmAttack, 97C70), highest first;
-returns how many
+whose target bits (armDef_t.targets, TARGET_*) match mask, in the order of autoArmOrder, ARMs of a
+kind by their attack (Game_GetArmAttack, 97C70), highest first; returns how many
 ================
 */
 s32 Btl_ListAutoArms( s32 mask )
@@ -1380,7 +1379,7 @@ u8 D_800CA5E8[] = {
 Btl_ListAutoSpells
 
 Lists in menuListIds (costs in menuListCounts) Cecilia's spells (gameState.spells) that she can pay
-for and whose target bits (spellDef_t unk_6_2) match mask, in the order of a random column of
+for and whose target bits (spellDef_t.targets) match mask, in the order of a random column of
 autoSpellOrder; returns how many. None under "Reserve" or with her flag 0x20
 ================
 */
@@ -1708,11 +1707,23 @@ s32 Btl_AutoHealRunes( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 w
 
 /* ===== Auto Battle: the turn ===== */
 
-// two empty functions (55710 calls the first; 55710 and 62670 call the second with arguments, so
-// its prototype is open)
+/*
+================
+func_800995D0
+
+Empty; 55710 calls it
+================
+*/
 void func_800995D0(void) {
 }
 
+/*
+================
+func_800995D8
+
+Empty; 55710 and 62670 call it with arguments, so its prototype is open
+================
+*/
 void func_800995D8(void) {
 }
 

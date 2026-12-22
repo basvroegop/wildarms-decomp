@@ -12,7 +12,7 @@
 
 // this unit's .sbss: the empty panel list of its window without panels (a zero-length list at the
 // address of the .sbss variable after it), and its .sbss variables
-extern menuPanel_t   D_800D2B18_panels[];
+extern menuPanel_t   btlItemWinPanels[];
 extern s32          formationLeft;
 extern s32          formationLastStep;  // the step Btl_FormationWinUpdate left on
 extern s32          statusOrderPlace;   // the shown member's place in the order (Btl_StatusWinOpen)
