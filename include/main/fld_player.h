@@ -63,17 +63,11 @@ extern s32              returnArea;         // script variable 102: the area (Fl
                                             // none (fld_script; invented name, R7)
 
 // owner open (the game tables, rodata)
-// The three 8-byte records at charStarts, by character id: where each character starts a new
-// game (Game_InitNewGame); sys_main starts the game on the map of the character picked (invented
-// names, R7)
-typedef struct {
-    s16 map;                        // to gameState.charMaps
-    u16 x;
-    u16 z;
-    s16 dir;                        // direction
-} charStart_t;
-
-extern charStart_t      charStarts[3];
+// Where each character starts a new game: map, x, z and direction per character id, to
+// gameState.charMaps and .places (Game_InitNewGame); sys_main starts the game on the map of the
+// character picked (invented name, R7). One flat array, as the resource's equip and tools lists:
+// a struct or two dimensions give other code in US and EU
+extern s16              charStarts[3 * 4];
 
 // read only by this unit's C so far (owners open: .sbss, .bss)
 extern s32              leaderClutShown;    // what of the leader's look is in VRAM, -1 nothing

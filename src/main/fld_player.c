@@ -116,14 +116,6 @@ void Sys_ResetSaver( void )
     saverDelay = gameSettings.saverMinutes * 3600 + gameSettings.saverSeconds * 60;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/fld_player", Game_InitNewGame);
-#ifdef NON_MATCHING
-// NON_MATCHING (draft, 268 of 300 words differ): gameState_t.unk_4 (s16) and leaderId (defined
-// here) are in, and so is u8 startForce[2] (a .sbss common: [0] through $gp, [1] by symbol, as
-// aspsx does for an offset into a common). Open: retail keeps four of the
-// section pointers (levels, equip, arms, money) and its strength-reduced loop values on the
-// stack (frame 0x90, here 0x80), and does not take gameState.player's address as a base for
-// the playTime store
 /*
 ================
 Game_InitNewGame
@@ -151,10 +143,10 @@ void Game_InitNewGame( void )
     gameChar_t      *ch;
     s32             i;
     s32             j;
-    s32             n;
 
+    game = &gameState;
     res = Sys_GetResource( -15 );
-    n = 0;
+    j = 0;
     levels = (u8 *)res + res[0];
     have = (u8 *)res + res[1];
     equip = (u8 *)res + res[2];
@@ -175,19 +167,17 @@ void Game_InitNewGame( void )
     gameState.leaderMove = &fldLeaderMove;
     gameState.playTime = 0;
     gameState.unk_4 = 0;
-    game = &gameState;
     gameState.leader = &game->places[gameState.party.ids[0]];
 
     for ( i = 0; i < 256; i++ ) {
-        game->items[n] = i;
-        game->itemCounts[n] = have[i];
-        if ( have[i] ) {
-            n++;
+        game->items[j] = i;
+        if ( ( game->itemCounts[j] = have[i] ) != 0 ) {
+            j++;
         }
     }
-    for ( ; n < 256; n++ ) {
-        game->items[n] = 0;
-        game->itemCounts[n] = 0;
+    for ( ; j < 256; j++ ) {
+        game->items[j] = 0;
+        game->itemCounts[j] = 0;
     }
     for ( i = 0; i < 8; i++ ) {
         game->arms[i].id = list0[i];
@@ -198,7 +188,7 @@ void Game_InitNewGame( void )
     }
     for ( i = 0; i < 16; i++ ) {
         game->fastDraws[i].id = list1[i];
-        game->fastDraws[i].cost = fastDrawDefs[list1[i] & 0xF].cost;
+        game->fastDraws[i].cost = fastDrawDefs[game->fastDraws[i].id % 16].cost;
     }
     for ( i = 0; i < 64; i++ ) {
         game->spells[i] = list2[i];
@@ -209,16 +199,16 @@ void Game_InitNewGame( void )
     }
     game->gella = *money;
     for ( i = 0; i < 3; i++ ) {
-        game->charMaps[i] = charStarts[i].map;
-        game->places[i].body.x = charStarts[i].x;
-        game->places[i].body.z = charStarts[i].z;
-        game->places[i].body.dir = charStarts[i].dir;
+        game->charMaps[i] = charStarts[i * 4];
+        game->places[i].body.x = (u16)charStarts[i * 4 + 1];
+        game->places[i].body.z = (u16)charStarts[i * 4 + 2];
+        game->places[i].body.dir = charStarts[i * 4 + 3];
         game->partyRoles[i] = 0;
         ch = &game->chars[i];
+        ch->states = flags[i];
         ch->hp = ch->maxHp = ch->mp = ch->maxMp = ch->strength = ch->vitality = ch->sorcery =
             ch->response = ch->exp = 0;
         ch->condition = 2;
-        ch->states = flags[i];
         ch->level = levels[i] - 1;
         for ( j = 0; j < levels[i]; j++ ) {
             Game_RaiseLevelStats( i, j );
@@ -238,7 +228,6 @@ void Game_InitNewGame( void )
     keepPartyPlace = 0;
     leaderId = -1;
 }
-#endif
 
 /*
 ================
