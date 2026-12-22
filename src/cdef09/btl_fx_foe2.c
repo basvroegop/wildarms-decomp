@@ -292,26 +292,18 @@ s32 Btl_FxValkyrie( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 n )
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/btl_fx_foe2", Btl_RunValkyrieSpell);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_RunValkyrieSpell
 
 The command handler of the spell "Valkyrie" ("A spiritual attack/random"; btl_spellcmd's
-Btl_SpellCmdValkyrie): step 0 lists the live party slots (when unit has no character), then picks 8
-targets, each a random unit of a random group (or a random listed party slot), noted in
-valkyrieGroups / valkyrieSlots; each target with UST_REFLECT is listed in btlReflects
-(Btl_StartReflectEffect, once per unit), and Btl_FxValkyrie starts part i on it. Step 1, once
-btlEffectsLeft is down, runs Btl_TryReflect on the listed ones and Btl_SpellHitTargetsStill on the
-other live ones, then casts the spell (Btl_CastSpell); returns 1 when done
-NON_MATCHING: lane 103 draft, US
-125 words (LCS), EU (cdk) 76 (was 157 / 116). From both compilers: group is set to 4 in the
-party arm and stored from its register; the slot-list loop and step 1 compute target first
-(target's register); EU has no party pointer (US's spilled ctx + 0x1E64 is 2.7.2's hoisted
-invariant). Open: both load unit->flags at the end of each arm and test it at the join (the
-tail written in both arms does not cross-jump: 14 calls); the registers (EU: unit $s5, ctx $s4,
-count $fp, i $s3; US spills ret, count and the hoisted pointer)
+Btl_SpellCmdValkyrie), after the drivers there (Btl_RunAttackSpell): step 0 lists the live party
+slots (when unit has no character), then picks 8 targets, each a random unit of a random group (or a
+random listed party slot), noted in valkyrieGroups / valkyrieSlots; each target with UST_REFLECT is
+listed in btlReflects (Btl_StartReflectEffect, once per unit), and Btl_FxValkyrie starts part i on
+it. Step 1, once btlEffectsLeft is down, runs Btl_TryReflect on the listed ones and
+Btl_SpellHitTargetsStill on the other live ones, then casts the spell (Btl_CastSpell); returns 1
+when done
 ================
 */
 s32 Btl_RunValkyrieSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -323,6 +315,7 @@ s32 Btl_RunValkyrieSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     s32 i;
     s32 group;
     s32 slot;
+    s32 n;
 
     ret = 0;
     switch ( unit->step ) {
@@ -340,38 +333,49 @@ s32 Btl_RunValkyrieSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 }
             }
         }
-        for ( i = 0; i < 8; i++ ) {
+        n = 0;
+        for ( i = 0; i < 8; i++, n++ ) {
             if ( unit->chr != NULL ) {
                 group = ctx->groups.ids[rand() % ctx->groups.count];
                 valkyrieGroups[i] = group;
                 slot = ctx->groups.group[group].ids[rand() % ctx->groups.group[group].count];
                 valkyrieSlots[i] = slot;
                 target = &ctx->groups.group[group].unit[slot];
+                if ( !( unit->flags & 0x40 )
+                     && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
+                    Btl_StartReflectEffect( ctx, unit, target );
+                    btlReflects[n].caster = unit;
+                    btlReflects[n].target = target;
+                    target->flags |= 0x40;
+                }
+                Btl_FxValkyrie( ctx, unit, target, i );
             } else {
-                group = 4;
+                group = GROUP_PARTY;
                 valkyrieGroups[i] = group;
                 slot = slots[rand() % count];
                 valkyrieSlots[i] = slot;
-                target = &ctx->groups.group[GROUP_PARTY].unit[slot];
+                target = &ctx->groups.group[group].unit[slot];
+                if ( !( unit->flags & 0x40 )
+                     && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
+                    Btl_StartReflectEffect( ctx, unit, target );
+                    btlReflects[n].caster = unit;
+                    btlReflects[n].target = target;
+                    target->flags |= 0x40;
+                }
+                Btl_FxValkyrie( ctx, unit, target, i );
             }
-            if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
-                Btl_StartReflectEffect( ctx, unit, target );
-                btlReflects[i].caster = unit;
-                btlReflects[i].target = target;
-                target->flags |= 0x40;
-            }
-            Btl_FxValkyrie( ctx, unit, target, i );
         }
         break;
     case 1:
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
-            for ( i = 0; i < 8; i++ ) {
+            n = 0;
+            for ( i = 0; i < 8; i++, n++ ) {
                 group = valkyrieGroups[i];
                 slot = valkyrieSlots[i];
                 target = &ctx->groups.group[group].unit[slot];
-                if ( btlReflects[i].target != NULL ) {
-                    Btl_TryReflect( ctx, btlReflects[i].caster, btlReflects[i].target );
+                if ( btlReflects[n].target != NULL ) {
+                    Btl_TryReflect( ctx, btlReflects[n].caster, btlReflects[n].target );
                 } else if ( target->hp != 0 ) {
                     Btl_SpellHitTargetsStill( ctx, group, slot );
                 }
@@ -383,7 +387,6 @@ s32 Btl_RunValkyrieSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
     return ret;
 }
-#endif
 
 /* ===== Spark ===== */
 

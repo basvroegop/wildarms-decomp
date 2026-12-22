@@ -39,7 +39,6 @@ table. State of 2026-12-22 (lane 141).
 | cdef08 | `Btl_EffectDispell` | `btl_fx_dispell.c` | 800 | 53 (53) | 32 | registers: `&entry->move` gets no loop register of its own; frame 8 bytes too large | equal, 760 | all |
 | cdef09 | `Btl_EffectFlame` | `btl_fx_foe2.c` | 2140 | 478 (144) | 141 | step 1's head: a reload of move.left and the place of the increment | equal, 949 | all |
 | cdef09 | `Btl_EffectFlashRing` | `btl_fx_foe2.c` | 608 | 60 (20) | 5 | registers: step 2's line and radius pointer | equal, 763 | all |
-| cdef09 | `Btl_RunValkyrieSpell` | `btl_fx_foe2.c` | 1052 | 233 (125) | 76 | registers and frame: what is spilled (ret, count, the hoisted party pointer) | equal, 918 | all |
 | cdef10 | `Btl_EffectRevive` | `btl_fx_ally2.c` | 1352 | 103 (47) | 82 | byte twin of cdef06's: the same wall | equal, 764 | 331/334, 37/39 |
 | cdgd00 | `Btl_RunGurdijeffCmd` | `btl_guardian_earth.c` | 852 | 47 (47) | 47 | frame: 0x18 unread bytes of no known type; ctx and obj swapped | equal, 1035 | all |
 | cdstg000 | `Map_StepFlightSky` | `map_000_filgaia.c` | 2276 | 4 (4) | - | frame only: 16 unread bytes of no proven type | equal, 774 | all |
