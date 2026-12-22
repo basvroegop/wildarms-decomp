@@ -282,7 +282,7 @@ s32 func_8017C728( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C82C
 
 Effect handler: while its timer runs, on every other frame starts func_8017C978 at a random
-place around the first entry's start (x and z within its spread unk_4.unk_4, which then grows
+place around the first entry's start (x and z within its spread move.left, which then grows
 by 0x20); then the record ends and takes one from btlEffectsLeft
 ================
 */
@@ -382,9 +382,9 @@ func_8017CB88
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
 (Btl_SetModel, flags 0x1 and 0x4, colour slot 3) at its place with no width or depth, at an
-angle i * 0x1000 / n and the first entry's unk_4.unk_1C.vz. Then every frame each entry turns
-by 0x40 and counts up its unk_4.unk_4; step 2 widens each model by 0x100 a frame while its vz
-grows by 4 up to the first entry's unk_4.unk_8, step 3 waits out the record's unk_6, step 4
+angle i * 0x1000 / n and the first entry's move.to.vz. Then every frame each entry turns
+by 0x40 and counts up its move.left; step 2 widens each model by 0x100 a frame while its vz
+grows by 4 up to the first entry's move.ease, step 3 waits out the record's timer, step 4
 narrows them again and drops them once vz is down to 0. When no entry is left in a step, the
 next one starts; after step 4 the record ends and takes one from btlEffectsLeft
 ================
@@ -501,10 +501,10 @@ s32 func_8017CE9C( btlCtx_t *ctx, VECTOR *pos )
 ================
 func_8017CF34
 
-Effect handler. Step 1: the record moves on and each entry with an object shows it (kind unk_1,
-0) on a circle around its start unk_4.unk_C: angle unk_4.unk_0, radius unk_4.unk_8 (in 1/256
-units). Step 2: an entry counts down its delay unk_4.unk_4 and then shows its object again
-(kind unk_1, 1); once the delay is out it keeps its place on the circle until its object's
+Effect handler. Step 1: the record moves on and each entry with an object shows it (kind gfxId,
+0) on a circle around its start move.from: angle move.frames, radius move.ease (in 1/256
+units). Step 2: an entry counts down its delay move.left and then shows its object again
+(kind gfxId, 1); once the delay is out it keeps its place on the circle until its object's
 model is done (anim.shown 0), when it goes. When nothing is left the record ends and takes
 one from btlEffectsLeft
 ================
@@ -514,7 +514,7 @@ one from btlEffectsLeft
 s32 func_8017CF34( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps 0x50 below model and obj (make eucheck: mixed; the rest of the US gap is
-    // 2.7.2's own): one view, the type of obj->unk_4. R36: declared, unused
+    // 2.7.2's own): one view, the type of obj->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;

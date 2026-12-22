@@ -340,7 +340,7 @@ s32 func_8017C758( btlCtx_t *ctx, VECTOR *pos )
 func_8017C838
 
 Effect handler. Step 1: waits out the record's timer, then shows each entry's obj (kind
-unk_1, 0) spread around the first entry's place (Btl_ScatterEntry, by i & 3), after a delay of
+gfxId, 0) spread around the first entry's place (Btl_ScatterEntry, by i & 3), after a delay of
 i * 2 + 1 frames, moving over 16 frames (8 for every fourth). Step 2: counts each delay down
 and shows the obj (1) when it runs out, then steps its move until the obj is done and drops
 it; the record ends when no entry is left, and takes one from btlEffectsLeft, running
@@ -445,8 +445,8 @@ s32 func_8017CAEC( btlCtx_t *ctx, VECTOR *pos )
 func_8017CB94
 
 Effect handler: shows the model of each entry in use at scale 0 and the record's colour; then
-grows the models, each after its delay unk_4.unk_0, lowering all but the first, and fades
-their colours by the record's step unk_6: up to 0x80 (step 2), then, with the step negated,
+grows the models, each after its delay move.frames, lowering all but the first, and fades
+their colours by the record's timer: up to 0x80 (step 2), then, with the step negated,
 down to 0 (step 3), when the record ends and takes one from btlEffectsLeft
 ================
 */
@@ -455,7 +455,7 @@ down to 0 (step 3), when the record ends and takes one from btlEffectsLeft
 s32 func_8017CB94( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlEffectEntry_t *entry;
     btlModel_t              *model;
@@ -581,7 +581,7 @@ func_8017D044
 Effect handler. Step 1: the record moves on; each entry with a model turns it on (Btl_SetModel,
 flags 0x1 and 0x8) at its place at size 0x4000 (0x6000 with D_8017D470), turned at random (the
 same angle about all three axes), grey 4; an entry with an object places it at scale 0. Step 2:
-an entry counts down its delay unk_4.unk_8, and an object shows (kind unk_1, 1) when it runs
+an entry counts down its delay move.ease, and an object shows (kind gfxId, 1) when it runs
 out; then each entry steps its move: a model turns by 0x80 a frame and brightens by 4 up to
 0x80, an object grows by 0x200 a frame up to 0x1000; either goes when its frames run out. When
 nothing is left the record ends and takes one from btlEffectsLeft
@@ -592,7 +592,7 @@ nothing is left the record ends and takes one from btlEffectsLeft
 s32 func_8017D044( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps 0x50 below model and obj (make eucheck: mixed; the rest of the US gap is
-    // 2.7.2's own): one view, the type of model->unk_4. R36: declared, unused
+    // 2.7.2's own): one view, the type of model->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;

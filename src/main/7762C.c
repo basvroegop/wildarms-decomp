@@ -2794,7 +2794,7 @@ s32 Btl_SpellCmdAnalyze( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 Btl_SpellCmdFreeze
 
 spellCmds handler of "Freeze", "Hi-Freeze", "Ice Needle", "Blizard": runs Btl_RunAttackSpell
-(invented name, R7)
+(invented name, R7). func_8017CE90 is cdef08's Btl_FxFreezeHit
 ================
 */
 s32 Btl_SpellCmdFreeze( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )

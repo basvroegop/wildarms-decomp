@@ -267,9 +267,9 @@ s32 func_8017C668( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 ================
 func_8017C79C
 
-Effect handler. Step 1: the record moves on and each entry with an object shows it (kind unk_1,
-1) at its place, for 40 frames. Step 2 waits out the record's unk_6. Step 3: unk_6 counts up;
-each object steps its move and bobs above it by rsin( unk_6 * 51 ) / 10 (in 1/256 units) until
+Effect handler. Step 1: the record moves on and each entry with an object shows it (kind gfxId,
+1) at its place, for 40 frames. Step 2 waits out the record's timer. Step 3: timer counts up;
+each object steps its move and bobs above it by rsin( timer * 51 ) / 10 (in 1/256 units) until
 its frames run out, then goes and starts func_8017CA14 at its place (height 0). When nothing is
 left the record ends and takes one from btlEffectsLeft
 ================
@@ -279,7 +279,7 @@ left the record ends and takes one from btlEffectsLeft
 s32 func_8017C79C( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps 0x50 below model and obj (make eucheck: mixed; the rest of the US gap is
-    // 2.7.2's own): one view, the type of obj->unk_4. R36: declared, unused
+    // 2.7.2's own): one view, the type of obj->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;
@@ -370,8 +370,8 @@ s32 func_8017CA14( btlCtx_t *ctx, s32 x, s32 y, s32 z )
 func_8017CA9C
 
 Effect handler: shows the model of each entry in use at scale 0 and the record's colour; then
-grows the models, each after its delay unk_4.unk_0, lowering all but the first, and fades
-their colours by the record's step unk_6: up to 0x80 (step 2), then, with the step negated,
+grows the models, each after its delay move.frames, lowering all but the first, and fades
+their colours by the record's timer: up to 0x80 (step 2), then, with the step negated,
 down to 0 (step 3), when the record ends and takes one from btlEffectsLeft
 ================
 */
@@ -380,7 +380,7 @@ down to 0 (step 3), when the record ends and takes one from btlEffectsLeft
 s32 func_8017CA9C( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlEffectEntry_t *entry;
     btlModel_t              *model;
@@ -508,10 +508,10 @@ func_8017CF40
 
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
 (Btl_SetModel, flags 0x1 and 0x4, colour slot 8) at its place with no width or depth, at an
-angle i * 0x1000 / n and the first entry's unk_4.unk_1C.vz. Then every frame each entry turns by
-0x40 and counts up its unk_4.unk_4, starting func_8017D270 at its place every fourth frame; step
+angle i * 0x1000 / n and the first entry's move.to.vz. Then every frame each entry turns by
+0x40 and counts up its move.left, starting func_8017D270 at its place every fourth frame; step
 2 widens each model by 0x100 a frame while its vz grows by 4 up to the first entry's
-unk_4.unk_8, step 3 waits out the record's unk_6, step 4 narrows them again and drops them once
+move.ease, step 3 waits out the record's timer, step 4 narrows them again and drops them once
 vz is down to 0. When no entry is left in a step, the next one starts; after step 4 the record
 ends and takes one from btlEffectsLeft
 ================
@@ -638,11 +638,11 @@ s32 func_8017D270( btlCtx_t *ctx, VECTOR *pos, s32 n )
 ================
 func_8017D3BC
 
-Effect handler. Step 1: the record moves on and each entry with an object shows it (kind unk_1,
-1) on a circle around its start unk_4.unk_C in x and z: angle unk_4.unk_0, radius unk_4.unk_8
-(in 1/256 units). Step 2: the record's unk_6 counts up; each object keeps its place on the
+Effect handler. Step 1: the record moves on and each entry with an object shows it (kind gfxId,
+1) on a circle around its start move.from in x and z: angle move.frames, radius move.ease
+(in 1/256 units). Step 2: the record's timer counts up; each object keeps its place on the
 circle while it rises by 0x300 a frame and its scale (anim.scale x and y) shrinks by 0x80;
-the angle moves by unk_4.unk_4 and the radius narrows by 2 down to 0. An object goes once its
+the angle moves by move.left and the radius narrows by 2 down to 0. An object goes once its
 scale y is 0 or it has risen above 0. When nothing is left the record ends and takes one from
 btlEffectsLeft
 ================
@@ -652,7 +652,7 @@ btlEffectsLeft
 s32 func_8017D3BC( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps 0x50 below model and obj (make eucheck: mixed; the rest of the US gap is
-    // 2.7.2's own): one view, the type of obj->unk_4. R36: declared, unused
+    // 2.7.2's own): one view, the type of obj->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;

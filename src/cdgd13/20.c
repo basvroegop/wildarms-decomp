@@ -308,9 +308,9 @@ void func_8017C844( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C8B4
 
 Effect handler. Step 1: the record moves on; each entry with a model turns it on (Btl_SetModel,
-flags 0x1 and 0x4, unk_2 = 6) facing along its move (Btl_AngleTo; pitched by Btl_NegAngleTo less
+flags 0x1 and 0x4, clutRow = 6) facing along its move (Btl_AngleTo; pitched by Btl_NegAngleTo less
 a quarter) at scale 0x6000, 0x6000, 0, over 4 frames; an entry without one shows its object
-(kind unk_1, 1) over 16. Step 2 counts the record's timer unk_6 up; each model steps its move but
+(kind gfxId, 1) over 16. Step 2 counts the record's timer up; each model steps its move but
 stays at the place before the step and stretches to half the length of the step (from its
 start's height, Btl_MoveLength); once its frames are out it shrinks by 0x400 a frame and goes at
 0. Each object steps and shows Btl_StartPlainEffect's kind 0, 0x7A at its place every fourth frame until
@@ -492,7 +492,7 @@ func_8017CF70
 Effect handler. Step 1: the record moves on and each entry with a model turns it on
 (Btl_SetModel, flags 0x1 and 0x8) at its place, turned at random (the same angle about all
 three axes), grey 4; the colour D_8017DE84 starts at 0x1000. Step 2: each entry counts down its
-delay unk_4.unk_8, then steps its move, turns by 0x80 a frame and brightens by 4 up to 0x80,
+delay move.ease, then steps its move, turns by 0x80 a frame and brightens by 4 up to 0x80,
 showing Btl_StartPlainEffect's kind 0, 0x50 at its place every fourth frame; once its frames run out
 the model goes and the entry starts func_8017CE84 and func_8017D34C (delay 5) there. Each frame
 of step 2 raises the colour by 0x80 up to 0x4000 and sets it (Btl_SetLightColor); when nothing is
@@ -504,7 +504,7 @@ left the record ends and takes one from btlEffectsLeft
 s32 func_8017CF70( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t           view;
     btlModel_t              *model;
     btlAnimObj_t            *obj;
@@ -623,7 +623,7 @@ void func_8017D34C( btlCtx_t *ctx, VECTOR *pos, s32 delay )
 func_8017D444
 
 Effect handler: waits out the record's timer, then shows the model of each entry in use at
-six times scale (in colour slot unk_4.unk_4 unless it is negative) and a random turn, spread
+six times scale (in colour slot move.left unless it is negative) and a random turn, spread
 around the first entry's place (Btl_ScatterEntry), as a 20-frame move to twice its end point.
 After that it spins the models a little faster each frame and shrinks them to nothing over 20
 frames; the record ends when no model is left, and takes one from btlEffectsLeft (as cdgd01's
@@ -710,7 +710,7 @@ void func_8017D444( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017D880
 
 Starts effect 0x623 four times on target, four frames apart: 16 entries of kind 0x53 at pos,
-raised by 0x96 and moved 0x8C forward; the records' btlEffectArgs word unk_C is 4
+raised by 0x96 and moved 0x8C forward; the records' btlEffectArgs word arg is 4
 ================
 */
 s32 func_8017D880( btlCtx_t *ctx, btlUnit_t *target, VECTOR *pos )
@@ -744,8 +744,8 @@ s32 func_8017D880( btlCtx_t *ctx, btlUnit_t *target, VECTOR *pos )
 func_8017D9A0
 
 Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model
-turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind unk_1, 1)
-at the record's btlEffectArgs size unk_C and moves it from its place to a random point up to 7
+turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind gfxId, 1)
+at the record's btlEffectArgs size arg and moves it from its place to a random point up to 7
 units off on each axis, times the entry's number, in 12..43 frames (as cdef06's
 func_8017CF60). Step 2: the models go when the record's timer runs out; each object moves and
 shrinks with its frames left and goes once its move ends; the record ends when nothing is

@@ -14,6 +14,6 @@ extern s32                  D_8017F994[16]; // frames to wait, one per frame lin
 s32  func_8017C0C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time );
 void func_8017D18C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C354( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CE90( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxFreezeHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 #endif /* CDEF08_C4_H */

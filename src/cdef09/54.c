@@ -100,7 +100,7 @@ func_8017C334
 
 Starts effect 0x44D on target after time frames: one entry of kind 0x66 that falls from above
 it (0x64 over its height) to a random point within its Btl_SizeKindRadius reach around its place
-plus its offset, on the ground; the record keeps target and arg6 in its word unk_C. kind0 and
+plus its offset, on the ground; the record keeps target and arg6 in its arg. kind0 and
 kind1 are not read: the entry is always 4, 0x66, which is what the callers pass
 ================
 */
@@ -138,7 +138,7 @@ func_8017C528
 
 Starts effect 0x44E from unit to target twice: eight entries of kind 0x68 from unit's place
 to target's (each plus its offset), D_800D2D30 pointed at the last one's end; each record
-keeps both units, unit's height + 0x1400 (unk_C) and a random phase (unk_10), the second's
+keeps both units, unit's height + 0x1400 (arg) and a random phase (arg2), the second's
 half a turn on; timers 100 and 2
 ================
 */
@@ -236,15 +236,15 @@ void func_8017C878( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C8C4
 
 Starts effect 0x450 for part n (0..7) of a series: one entry of kind kinds[n] from unit's place
-to target's (each plus its offset), with a random unk_8 (-900..899) and frame count (-550..-351);
-the record keeps both units, valC[n] (unk_C) and val10[n] (unk_10) and waits n * 12 frames. The
-first part points D_800D2D30 at its end (a stack local: BUG, dangling once this returns)
+to target's (each plus its offset), with a random move.ease (-900..899) and frame count
+(-550..-351); the record keeps both units, valC[n] (arg) and val10[n] (arg2) and waits n * 12
+frames. The first part points D_800D2D30 at its end (a stack local: BUG, dangling once this returns)
 ================
 */
 s32 func_8017C8C4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 n )
 {
     btlEffectEntry_t entry;
-    // per n: the entry's kind, and the record's unk_C and unk_10
+    // per n: the entry's kind, and the record's arg and arg2
     s16                     kinds[8] = { 0x5C, 0x4A, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77 };
     s16                     valC[8]  = { 0x2D, 0x2A, 0x24, 0x27, 0x30, 0x33, 0x36, 0x39 };
     s16                     val10[8] = { 0x70, 0x79, 0x78, 0x6F, 0x7A, 0x7B, 0x7C, 0x7D };
@@ -289,7 +289,7 @@ the other live ones, then Btl_CastSpell; returns 1 when done NON_MATCHING: lane 
 125 words (LCS), EU (cdk) 76 (was 157 / 116). From both compilers: group is set to 4 in the
 party arm and stored from its register; the slot-list loop and step 1 compute target first
 (target's register); EU has no party pointer (US's spilled ctx + 0x1E64 is 2.7.2's hoisted
-invariant). Open: both load unit->unk_100 at the end of each arm and test it at the join (the
+invariant). Open: both load unit->flags at the end of each arm and test it at the join (the
 tail written in both arms does not cross-jump: 14 calls); the registers (EU: unit $s5, ctx $s4,
 count $fp, i $s3; US spills ret, count and the hoisted pointer)
 ================
@@ -417,7 +417,7 @@ s32 func_8017CFE8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017D140
 
 Starts effect 0x452 on target: two entries of kind 0x23 at its place plus its offset, 0x80
-frames left, the first raised by target's height (its unk_4.unk_0 that height / 128), the
+frames left, the first raised by target's height (its move.frames that height / 128), the
 second lowered by it (and starting after as many frames)
 ================
 */
@@ -522,7 +522,7 @@ void func_8017D468( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017D4D8
 
 Effect handler (models that drop onto the target). Step 1: the record moves on; each entry's
-model turns on (Btl_SetModel, flags 0x1 and 0x4, unk_2 6) at its start, aimed along its move
+model turns on (Btl_SetModel, flags 0x1 and 0x4, clutRow 6) at its start, aimed along its move
 (Btl_AngleTo, half a turn more for a party target; pitched by Btl_NegAngleTo) and stretched to
 its length (with the unit's height, Btl_GetUnitHeight) at width 0x800; its frames are 16. Step 2:
 each model's end moves to a random point within the target's Btl_SizeKindRadius reach around the
@@ -643,11 +643,11 @@ void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017DD28
 
-Effect handler. Step 1 counts the record's timer unk_6 down; for kind 1 (the effect's unk_C)
+Effect handler. Step 1 counts the record's timer down; for kind 1 (the effect's arg)
 it tints the scene (Btl_SetFieldColor: 0x40 grey over 16 frames) and lights the target's object
 (Btl_SetObjLight) with the colour matrix colours and the colour 0x40 grey, for kind 3 it fades the
 screen (Gfx_SetFade) to blue; then the record moves on and each entry's object (one without a
-model) shows (kind unk_1, 1) at its start for 16 frames. Step 2 steps each object along its move
+model) shows (kind gfxId, 1) at its start for 16 frames. Step 2 steps each object along its move
 and shows Btl_StartPlainEffect's kind 0, 0x66 at its place every fourth frame until its frames run out.
 When none is left the record ends, takes one from btlEffectsLeft and is freed; for kind 2 the scene
 and the target's light go back (Btl_ReturnFieldColor, Btl_ClearObjLight)
@@ -732,26 +732,26 @@ INCLUDE_ASM("asm/cdef09/nonmatchings/54", func_8017E194);
 func_8017E194
 
 Effect handler (objects that circle the unit, gather on the target and spin in). The record's
-timer unk_6 at 100 also colours the scene (0x2000 grey, then D_80180B7C, grey 0x20) and makes
-the camera follow the first entry (unk_6 then counts on from 100). Step 1 waits out the timer;
-then each entry's object (one without a model) shows (kind unk_1, 1) on a circle around the unit
-(Btl_CircleMoveXY, the turn split evenly between the entries from the effect's unk_10, radius the
+timer at 100 also colours the scene (0x2000 grey, then D_80180B7C, grey 0x20) and makes
+the camera follow the first entry (timer then counts on from 100). Step 1 waits out the timer;
+then each entry's object (one without a model) shows (kind gfxId, 1) on a circle around the unit
+(Btl_CircleMoveXY, the turn split evenly between the entries from the effect's arg2, radius the
 unit's height / 256 + 0x32) and starts from there over 16 frames, angle 0xE0. Step 2 steps each
 object (Btl_EaseMove); one that arrives sets out to the target's place (plus its offset) over
 48 frames, its frames 0x30 + 4 * i, at its share of the turn; when all have arrived the record
 moves on. Step 3 spins each object around the target by 0x100 a frame at a radius that shrinks
-with its last 48 frames (from the effect's unk_C / 256), holding its centre; at the end
+with its last 48 frames (from the effect's arg / 256), holding its centre; at the end
 Btl_StartBurst's hit and Btl_FlinchTargetBy run on the target. When none is left the record ends,
 takes one from btlEffectsLeft, is freed, and (if the scene was coloured) the colours and camera
 return over 32 frames
-NON_MATCHING: only step 1's head differs (2 words). Retail increments unk_0 before it loads
-unk_4 for the step and loads unk_4 again for the loop test; this build loads it once (CSE)
+NON_MATCHING: only step 1's head differs (2 words). Retail increments move.frames before it loads
+move.left for the step and loads move.left again for the loop test; this build loads it once (CSE)
 and increments after the division. A struct store between the division and the loop test
 gives the reload (GCC 2.7's CSE drops struct-field loads on a struct store; case 2 reuses its
 load), but then the scheduler keeps the increment after the division; all 24 orders of the
-head's four statements tried. Lane 12: step 3 walks entry->unk_4.unk_8 as retail once its
-fields are read through entry->unk_4 with move (set before the timer test) for Btl_StepMove
-and after the place call, which takes &entry->unk_4; the empty last delay slot is the implicit
+head's four statements tried. Lane 12: step 3 walks entry->move.ease as retail once its
+fields are read through entry->move with move (set before the timer test) for Btl_StepMove
+and after the place call, which takes &entry->move; the empty last delay slot is the implicit
 int (s32, R36)
 ================
 */
@@ -892,10 +892,10 @@ s32 func_8017E194( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017E9F0
 
 Effect handler (spiralling objects). Step 1: the record moves on; each entry's object (one
-without a model) shows (kind unk_1, 1); its move keeps 1/128 of the way from its start unk_C to
-its end unk_1C as the step (unk_4, unk_0 and unk_8 for x, y and z) and is placed by
+without a model) shows (kind gfxId, 1); its move keeps 1/128 of the way from its start (from) to
+its end (to) as the step (left, frames and ease for x, y and z) and is placed by
 Btl_CircleMoveXY at one random angle (below 0xFFF) for all, radius 0; the scene is coloured (0x2000
-grey, then D_80180B7C, grey 0x20). Step 2: while the record's timer unk_6 runs down, each object's
+grey, then D_80180B7C, grey 0x20). Step 2: while the record's timer runs down, each object's
 centre moves by the step, its angle turns by 0xC0 and its radius grows by one every other frame,
 and it shows Btl_StartPlainEffect's kind 4, 0x18 at its place. When the timer is out the record ends,
 takes one from btlEffectsLeft, is freed and the colours and camera return over 32 frames. While it
@@ -979,11 +979,11 @@ void func_8017E9F0( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017EDA8
 
-Effect handler for objects thrown along an arc. Step 1 waits out the record's timer unk_6, then
-moves on; each entry's object (one without a model) shows (kind unk_1, 1) at its start with
-scale 0x2000 and the time unk_4 at 0. Step 2 moves each object along the arc from unk_C to
-unk_1C (Btl_Bezier per axis; the peak is the move's unk_8 in x, unk_0 in y and -0x226 in z),
-the time counting up by 0x10 to 0x200, and shows Btl_StartPlainEffect's kind 0, the effect's unk_C,
+Effect handler for objects thrown along an arc. Step 1 waits out the record's timer, then
+moves on; each entry's object (one without a model) shows (kind gfxId, 1) at its start with
+scale 0x2000 and the time move.left at 0. Step 2 moves each object along the arc from move.from to
+move.to (Btl_Bezier per axis; the peak is the move's ease in x, frames in y and -0x226 in z),
+the time counting up by 0x10 to 0x200, and shows Btl_StartPlainEffect's kind 0, the effect's arg,
 at its place every 48. When no object is still flying, sound 0x1D, Btl_StartBurst's hit and
 Btl_FlinchTargetBy on the target, and the record ends, takes one from btlEffectsLeft and is freed
 ================
@@ -1143,11 +1143,11 @@ void func_8017F1B8( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017F53C
 
-Effect handler. Step 1: the record moves on and each entry shows its object (kind unk_1, 1) on a
-circle around its place, at angle i * ( 0x1000 / n + 0x800 ) and its radius (unk_1C.vz,
-Btl_CircleMoveXZ). Step 2: the first entry turns by 0x80 a frame and rises by its unk_0, the others
-turn back and sink; every other frame each shows Btl_StartPlainEffect's kind 0, 0x23 at its place; the
-record ends when every entry's frames are out, takes one from btlEffectsLeft and is freed
+Effect handler. Step 1: the record moves on and each entry shows its object (kind gfxId, 1) on a
+circle around its place, at angle i * ( 0x1000 / n + 0x800 ) and its radius (to.vz,
+Btl_CircleMoveXZ). Step 2: the first entry turns by 0x80 a frame and rises by its move.frames, the
+others turn back and sink; every other frame each shows Btl_StartPlainEffect's kind 0, 0x23 at its
+place; the record ends when every entry's frames are out, takes one from btlEffectsLeft and is freed
 (Btl_FreeEffectObjs)
 ================
 */
@@ -1219,7 +1219,7 @@ void func_8017F53C( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017F7CC
 
 Effect handler. Step 1: each model entry, on its first frame (32 frames left), shows its model
-black, scaled by the record's btlEffectArgs word unk_C (in 1/60 steps; a quarter of it in height,
+black, scaled by the record's btlEffectArgs word arg (in 1/60 steps; a quarter of it in height,
 a 32nd kept as the entry's shrink step); it places the model and brightens it by 4 a frame,
 and when the delay runs out moves the record on with 8 frames left. Step 2: each model
 shrinks by its step until its frames run out, then is dropped; the record ends when no entry
@@ -1513,7 +1513,7 @@ Lane 12: steps 2 and 3 as one static inline helper that reports a full radius: w
 does not fold the inlined flag, 9 words more)
 Lane 67: the radii read directly (no pointer) and line declared per case: EU 26 -> 5 words,
 US residue 29 -> 20 (only step 2 left). Retail gives step 2's line $a0 before the copy of
-rec->unk_0 ($a2); here the copy wins. The permuter's 30 and 60 both wrap the else arm or its
+rec->step ($a2); here the copy wins. The permuter's 30 and 60 both wrap the else arm or its
 call in do { } while ( 0 ) (loop depth weights line's references): fake
 ================
 */
@@ -1578,13 +1578,13 @@ s32 func_801804EC( btlCtx_t *ctx, btlEffect_t *rec )
 func_8018074C
 
 Effect handler (the template of cdef08 func_8017F2B8). Step 1: the record moves on; each entry's
-object (one without a model) shows (kind unk_1, 1) on a circle around its place at the radius of
-the first entry's unk_1C.vz, the turn split evenly between the entries from 0x400 (0xC00 for an
-enemy target), which also sets the effect's end angle unk_C one turn on; the scene is coloured
+object (one without a model) shows (kind gfxId, 1) on a circle around its place at the radius of
+the first entry's to.vz, the turn split evenly between the entries from 0x400 (0xC00 for an
+enemy target), which also sets the effect's end angle arg one turn on; the scene is coloured
 (0x2000 grey, then D_80180B7C, grey 0x20). Later steps: once each object's model is drawn, it
-turns on by 0x100 a frame and shows Btl_StartPlainEffect's kind 0, the record's unk_6, until it reaches
-the end angle. When none is left the record ends, takes one from btlEffectsLeft, is freed and the
-colours and camera return over 32 frames. While it runs the camera looks at the first entry
+turns on by 0x100 a frame and shows Btl_StartPlainEffect's kind 0, the record's timer, until it
+reaches the end angle. When none is left the record ends, takes one from btlEffectsLeft, is freed
+and the colours and camera return over 32 frames. While it runs the camera looks at the first entry
 ================
 */
 void func_8018074C( btlCtx_t *ctx, btlEffect_t *rec )

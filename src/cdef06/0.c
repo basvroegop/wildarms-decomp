@@ -45,7 +45,7 @@ s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
 func_8017C14C
 
 Starts effect 0xCA count times on unit, four frames apart: 16 entries of the given kind at its
-place plus its offset; the records' btlEffectArgs word unk_C is arg4
+place plus its offset; the records' btlEffectArgs word arg is arg4
 ================
 */
 s32 func_8017C14C( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 count, s32 arg4 )
@@ -246,13 +246,13 @@ s32 func_8017C65C( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 func_8017C798
 
-Effect handler. Step 1: the record moves on and each entry shows its object (kind unk_1, 1) on a
-circle around its place: angle i * 0x1000 / n (unk_1C.vy) at the first entry's radius
-(unk_1C.vz), Btl_CircleMoveXZ; the light goes to 0x40 and the camera looks at the first entry's
+Effect handler. Step 1: the record moves on and each entry shows its object (kind gfxId, 1) on a
+circle around its place: angle i * 0x1000 / n (to.vy) at the first entry's radius
+(to.vz), Btl_CircleMoveXZ; the light goes to 0x40 and the camera looks at the first entry's
 place. Step 2: each entry whose object plays widens its radius by 4 a frame up to the first
-entry's unk_8, then waits out its frames; then it rises by 0x600 a frame to its place, where its
-object stops, and one entry picked at random shows Btl_StartPlainEffect's kind 0, unk_1 + 1 at its place
-(while the record's timer unk_6 is not negative). The camera follows the first entry still
+entry's move.ease, then waits out its frames; then it rises by 0x600 a frame to its place, where its
+object stops, and one entry picked at random shows Btl_StartPlainEffect's kind 0, gfxId + 1 at its
+place (while the record's timer is not negative). The camera follows the first entry still
 playing; the record ends when none is left, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs)
 and the colours and view go back. B2 holds for the unused 0x40 (cdef06 func_8017CB60's burst).
 cdef07 func_8017E128 and cdef10 func_8017DD8C are the same function
@@ -340,10 +340,10 @@ void func_8017C798( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017CB60
 
-Effect handler. Step 1: the record moves on and each entry shows its object (kind unk_1, 0) on a
-circle around its place: angle i * 0x1000 / n (unk_1C.vy) at the first entry's radius
-(unk_1C.vz), Btl_CircleMoveXZ. Step 2: each entry waits out its frames, then lets its object play
-(unk_66) and pulls its radius in by 0x20 a frame down to the first entry's unk_8; once every
+Effect handler. Step 1: the record moves on and each entry shows its object (kind gfxId, 0) on a
+circle around its place: angle i * 0x1000 / n (to.vy) at the first entry's radius
+(to.vz), Btl_CircleMoveXZ. Step 2: each entry waits out its frames, then lets its object play
+(anim.shown) and pulls its radius in by 0x20 a frame down to the first entry's move.ease; once every
 radius is in, the record moves on and starts effect 0x64 (kind 0x41) at the unit's place 0x1000
 above it plus its height, 60 frames later. Step 3: each radius shrinks by 4 to 0; the record
 ends when every one is 0, takes one from btlEffectsLeft and is freed (Btl_FreeEffectObjs)
@@ -448,8 +448,8 @@ s32 func_8017CB60( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017CF60
 
 Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model
-turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind unk_1, 1)
-at the record's btlEffectArgs size unk_C and moves it from its place to a random point up to 7
+turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind gfxId, 1)
+at the record's btlEffectArgs size arg and moves it from its place to a random point up to 7
 units off on each axis, times the entry's number, in 12..43 frames; the light D_8017DE54 starts
 at 0x20 and the camera looks at the first entry's start (at height 0). Step 2: the models go
 when the record's timer runs out; each object moves and shrinks with its frames left and goes
@@ -594,8 +594,8 @@ INCLUDE_ASM("asm/cdef06/nonmatchings/0", func_8017D4F0);
 ================
 func_8017D4F0
 
-Effect handler. Step 1: the record moves on; the entries' objects show (kind unk_1, 1) on a
-circle (Btl_CircleMoveXZ, angle i * 0x1000 / n, radius the record's btlEffectArgs word unk_C), each
+Effect handler. Step 1: the record moves on; the entries' objects show (kind gfxId, 1) on a
+circle (Btl_CircleMoveXZ, angle i * 0x1000 / n, radius the record's btlEffectArgs word arg), each
 to rise from height -0x9600 to its place in 32 frames, started after 32 + 4 * k frames in a
 shuffled order k; the screen fades from grey, the light goes to 0x20, the camera looks at the
 first entry's start and the unit's object takes colour mode 5 (Btl_SetObjTint). Step 2: each
@@ -607,13 +607,13 @@ frame has 16 bytes at sp+0x20, below pos (sp+0x30), that nothing touches (the un
 here); func_8017CF60 has its center VECTOR (written, never read) at the same offset. Open:
 retail spills the angle step (sp+0x68) and keeps unit in $fp. cdef07 func_8017EFC8 and cdef10
 func_8017E154 are the same function
-Lane 104: on opcodes only 8 of 336 differ; the rest is colouring. Retail reduces &entry->unk_4 in
-the step-1 loop to its own register ($s2, +0x40 a pass; entry->unk_1 is -3($s2)) and copies it to
+Lane 104: on opcodes only 8 of 336 differ; the rest is colouring. Retail reduces &entry->move in
+the step-1 loop to its own register ($s2, +0x40 a pass; entry->gfxId is -3($s2)) and copies it to
 move ($s0) for the stores: one more register live over the loop, hence the step spill and unit in
-$fp. Here CSE folds move = &entry->unk_4 into entry+N addresses (entry is the class leader), so
+$fp. Here CSE folds move = &entry->move into entry+N addresses (entry is the class leader), so
 loop.c finds that giv not worth while. Tried, same or worse: move in step 1 (set before or after
-Btl_StartEntryAnim, with or without move in step 2, block-scoped), &rec->unk_8[i] instead of entry++,
-step before entry (EU's order)
+Btl_StartEntryAnim, with or without move in step 2, block-scoped), &rec->entries[i] instead of
+entry++, step before entry (EU's order)
 ================
 */
 void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
@@ -713,11 +713,11 @@ void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8017DA38
 
-Effect handler. Step 1 (after the record's delay): shows each entry's obj (kind unk_1, 1),
-scatters it by a random amount in both directions within the record's btlEffectArgs ranges (unk_C
-across, unk_10 up, in 10-unit steps), places it and starts it i * 4 + 1 frames later. Step 2:
-counts each entry down, then lets its obj play (unk_66, unk_64 2) and drops the entry once it
-has stopped; the record ends when no entry is left, and takes one from btlEffectsLeft. cdef10's
+Effect handler. Step 1 (after the record's delay): shows each entry's obj (kind gfxId, 1),
+scatters it by a random amount in both directions within the record's btlEffectArgs ranges (arg
+across, arg2 up, in 10-unit steps), places it and starts it i * 4 + 1 frames later. Step 2:
+counts each entry down, then lets its obj play (anim.shown, anim.loops 2) and drops the entry once
+it has stopped; the record ends when no entry is left, and takes one from btlEffectsLeft. cdef10's
 func_8017E69C is this function
 ================
 */
