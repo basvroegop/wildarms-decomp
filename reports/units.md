@@ -664,7 +664,7 @@ title), whose symbols follow.
 Suggested files: `gfx_queue.c` for the queue, `gfx_anim.c` for the rest; opening links them as one.
 
 **`sys_main`: the program's frame (lane 125, 2026-12-22; no boundary moved).** Five banners in the `.c`
-(R33). Boot's 8F70 and opening's 3B9C are the same place in their programs (the `.data` before the shared
+(R33). Boot's boot_main and opening's title_main are the same place in their programs (the `.data` before the shared
 tail sys_init), with their own `main`.
 
 | unit | group | text | what | data |
@@ -693,29 +693,29 @@ one header, `ut0.h`, by group. The `.data` (801BE23C-801BFA20) is one block, sti
 
 | unit | group | text | what | data |
 |---|---|---|---|---|
-| 9AC | erasing, the events pending | 801B09AC-801B0AD4 | `Card_Erase`, `Card_ClearEvents`, `Card_PulseBright`, `Card_ForgetEvents` | `eraseTries`, `pulseFrame` |
-| 9AC | drawing the file screen | 801B0AD4-801B1DB4 | `Card_DrawFileScreen` (still assembly, with a draft) | `cardAskTitles`, `cardMessageRect`, `framePulse*`, `backdropPulse*` |
-| 9AC | opening the events | 801B1DB4-801B20A0 | `Card_OpenEvents`, `Card_CloseEvents` | `cardEvent`, `cardEventsOpen`, `swCard*`, `hwCard*` |
-| 20A0 | the file screen (`MSCREEN_CARD_FILES`) | 801B20A0-801B260C, 801B2830-801B4738 | opening and closing it, its messages (`cardMessages`, `CARDMSG_*`), `Card_WatchCards`, `Card_FileScreenFrame` (`CARDSTATE_*`, `CARDMODE_*`, `CARDMENU_*`) | `cardDirs`, `cardMode`, `cardCursor`, `cardCursorRow`, `chosenCard`, `chosenFile`, `watchStep`, `undeleteFailed`; with the save screen `cardScreenState`, `cardStep`, `cardPick` |
-| 20A0 | Shift-JIS titles | 801B260C-801B2830 | `Card_AsciiToSjis` (the SDK's kanji sample), `Card_TextToSjis` | `asciiTable`, `asciiKTable` |
-| 20A0 | copying and deleting | 801B4738-801B55E0 | `Card_CopyFiles`, `Card_EraseFiles`, a step per frame | `fileOpStep`, `copy*`, `erased*`, `tmpFileName` |
-| 20A0 | the state of a card | 801B55E0-801B599C | `Card_CheckCard`, `Card_GetEvent`, `Card_PollEvents`, `Card_WaitHwEvent` | `cardStatus`, `lastCardEvent`, `infoWaits` |
-| 20A0 | the names of a new game | 801B599C-801B5A48 | `Card_CopyNames`; `func_801B5A40` is empty | `defaultSpellNames`, `defaultCharNames` |
-| 5A48 | the save screen (`MSCREEN_CARD_SAVE`) | 801B5A48-801B8794 | `Card_*SaveScreen*` (`SAVEMODE_*`), `Card_ShowSave`, `Card_PickFirstSave`, `Card_PutSjisNumber`; also the character a new game starts with | `cardSaves`, `startCharOrder` |
-| 8794 | saving and loading | 801B8794-801B98AC | `Card_Save`, `Card_Load` (`saveData_t`) | `saveHeader`, `saveName`, `savePath`, `demoSaveName` |
-| 8794 | drawing | 801B98AC-801B9E5C | `Menu_SetupEditorPrims` (the editors' primitives), `Card_DrawFrame` (the card screens' pulsing frame); `func_801B9E54` is empty | `editorPrims` |
-| 9E5C | both editors | 801B9E5C-801BB41C, 801BBA8C-801BCEAC | `Menu_DrawEditor`, `Menu_EditorInput` (the tools `EDTOOL_*`, the colours and the swatches) | `editorTool`, `editorColour`, `editorMixing`, `editorPulse*`, `editorBackdrops` |
-| 9E5C | the icon editor (`MSCREEN_ICON_EDITOR`) | 801BB41C-801BBA8C, 801BCEAC-801BD438 | `Menu_*IconEditor*` ("Icon", `iconEditorTexts`) | `editorPick`, `editorButtonHover` |
-| 9E5C | the window editor (`MSCREEN_WINDOW_EDITOR`) | 801BD438-801BE23C | `Menu_*WindowEditor*` ("Window", `windowEditorTexts`) | `windowParts`, `windowPreset` |
+| card_events | erasing, the events pending | 801B09AC-801B0AD4 | `Card_Erase`, `Card_ClearEvents`, `Card_PulseBright`, `Card_ForgetEvents` | `eraseTries`, `pulseFrame` |
+| card_events | drawing the file screen | 801B0AD4-801B1DB4 | `Card_DrawFileScreen` (still assembly, with a draft) | `cardAskTitles`, `cardMessageRect`, `framePulse*`, `backdropPulse*` |
+| card_events | opening the events | 801B1DB4-801B20A0 | `Card_OpenEvents`, `Card_CloseEvents` | `cardEvent`, `cardEventsOpen`, `swCard*`, `hwCard*` |
+| card_files | the file screen (`MSCREEN_CARD_FILES`) | 801B20A0-801B260C, 801B2830-801B4738 | opening and closing it, its messages (`cardMessages`, `CARDMSG_*`), `Card_WatchCards`, `Card_FileScreenFrame` (`CARDSTATE_*`, `CARDMODE_*`, `CARDMENU_*`) | `cardDirs`, `cardMode`, `cardCursor`, `cardCursorRow`, `chosenCard`, `chosenFile`, `watchStep`, `undeleteFailed`; with the save screen `cardScreenState`, `cardStep`, `cardPick` |
+| card_files | Shift-JIS titles | 801B260C-801B2830 | `Card_AsciiToSjis` (the SDK's kanji sample), `Card_TextToSjis` | `asciiTable`, `asciiKTable` |
+| card_files | copying and deleting | 801B4738-801B55E0 | `Card_CopyFiles`, `Card_EraseFiles`, a step per frame | `fileOpStep`, `copy*`, `erased*`, `tmpFileName` |
+| card_files | the state of a card | 801B55E0-801B599C | `Card_CheckCard`, `Card_GetEvent`, `Card_PollEvents`, `Card_WaitHwEvent` | `cardStatus`, `lastCardEvent`, `infoWaits` |
+| card_files | the names of a new game | 801B599C-801B5A48 | `Card_CopyNames`; `func_801B5A40` is empty | `defaultSpellNames`, `defaultCharNames` |
+| card_savescreen | the save screen (`MSCREEN_CARD_SAVE`) | 801B5A48-801B8794 | `Card_*SaveScreen*` (`SAVEMODE_*`), `Card_ShowSave`, `Card_PickFirstSave`, `Card_PutSjisNumber`; also the character a new game starts with | `cardSaves`, `startCharOrder` |
+| card_save | saving and loading | 801B8794-801B98AC | `Card_Save`, `Card_Load` (`saveData_t`) | `saveHeader`, `saveName`, `savePath`, `demoSaveName` |
+| card_save | drawing | 801B98AC-801B9E5C | `Menu_SetupEditorPrims` (the editors' primitives), `Card_DrawFrame` (the card screens' pulsing frame); `func_801B9E54` is empty | `editorPrims` |
+| menu_editor | both editors | 801B9E5C-801BB41C, 801BBA8C-801BCEAC | `Menu_DrawEditor`, `Menu_EditorInput` (the tools `EDTOOL_*`, the colours and the swatches) | `editorTool`, `editorColour`, `editorMixing`, `editorPulse*`, `editorBackdrops` |
+| menu_editor | the icon editor (`MSCREEN_ICON_EDITOR`) | 801BB41C-801BBA8C, 801BCEAC-801BD438 | `Menu_*IconEditor*` ("Icon", `iconEditorTexts`) | `editorPick`, `editorButtonHover` |
+| menu_editor | the window editor (`MSCREEN_WINDOW_EDITOR`) | 801BD438-801BE23C | `Menu_*WindowEditor*` ("Window", `windowEditorTexts`) | `windowParts`, `windowPreset` |
 
-The rodata breaks cut across the groups: 9AC and 20A0 are both the file screen and the events, and
-8794's `Menu_SetupEditorPrims` belongs with the editors. The original may well have had one file for the
+The rodata breaks cut across the groups: card_events and card_files are both the file screen and the events, and
+card_save's `Menu_SetupEditorPrims` belongs with the editors. The original may well have had one file for the
 events and the files of a card, but nothing in the bytes says so.
 
-Suggested files: `card_events.c` (9AC), `card_files.c` (20A0), `card_savescreen.c` (5A48), `card_save.c`
-(8794), `menu_editor.c` (9E5C).
+Suggested files: `card_events.c` (card_events), `card_files.c` (card_files), `card_savescreen.c`
+(card_savescreen), `card_save.c` (card_save), `menu_editor.c` (menu_editor).
 
-**`3B9C` (OPENING.EXE): the movies and the title (lane 133, 2026-12-22; no boundary moved).** Five banners
+**`title_main` (OPENING.EXE): the movies and the title (lane 133, 2026-12-22; no boundary moved).** Five banners
 in the `.c` and its header (R33). Text 8014339C-80145C40; the stand-ins at its start take the place of
 main functions that the shared units call. The images of OP0.BIN were expanded to name them.
 
@@ -731,7 +731,7 @@ Suggested files: `title.c` (up to `main`) and `movie.c` (the player and the movi
 the `.sbss` do not contradict that cut: the player's `StrWidth`, `StrHeight` close the `.sdata`, and
 `Rewind_Switch` is the only `.sbss` static. They do not prove it either.
 
-**`8F70` (SCUS_946.08): the logos and the start of the next program (lane 133, 2026-12-22; no boundary
+**`boot_main` (SCUS_946.08): the logos and the start of the next program (lane 133, 2026-12-22; no boundary
 moved).** Banners in the `.c` and its header (R33). Text 80019B90-8001AB7C.
 
 | group | text | what | data |
@@ -817,7 +817,7 @@ source file, linked into each program that has it:
 
 | file | functions | main | SCUS_946.08 | OPENING.EXE | its data |
 |---|---|---|---|---|---|
-| `sys_init.c` | func_800227EC-func_80022920 (4), the system start-up and shut-down | after `sys_main` | at 0x9F5C, after `8F70` | at 0x6440, after `3B9C` | .data `biosReset` (the BIOS reset vector) |
+| `sys_init.c` | func_800227EC-func_80022920 (4), the system start-up and shut-down | after `sys_main` | at 0x9F5C, after `boot_main` | at 0x6440, after `title_main` | .data `biosReset` (the BIOS reset vector) |
 | `cd_file.c` | func_80022FC8-func_800236A0 (13), the file layer | after `gfx_screen` | at file 0xBBE4 | at file 0x80C8 | "sim:\AF_E.CD"; .sdata 0x29 bytes |
 | `gfx_vram.c` | func_8002EF2C-Gfx_StepClutAnims (17), the VRAM queue, animated tiles and colours | after `fld_layer` | - | at 0x91D0 | .sdata `cursorPatternStep` |
 | `snd_driver.c` | func_80062804-func_80064200 (32), the sound driver | after `menu_tools` | at 0xA0B8 | at 0x659C | a jump table; .sdata 0xE bytes |
@@ -843,12 +843,13 @@ whether they reach it through `$gp`; no symbol is reached through `$gp` from bot
 in `include/main/<unit>.h`, named by its main file offset). Boot's and opening's configs point their `c`,
 `.rodata` and `.sdata` subsegments at it (`dir: ../main`), so each program compiles it once, into
 `build/<m>/src/main/<unit>.o`, and places its sections in its own link order. There are no copies.
-- **Names:** one name per object in every program. `config/symbols.boot.txt` and `symbols.opening.txt`
-  give main's placeholder names to the objects and functions the shared files define or reach, at the
-  module's addresses (derived from the relocations of main's objects: the same instruction or data word
-  in both programs). Functions of boot and opening that stand in for main functions the shared files
-  call (empty stubs at the start of `8F70.c` and `3B9C.c`) carry those names: `Fld_GetArea` (was `func_8004CF6C`),
-  `Fld_RequestReload`, `Fld_ReloadMap`, `Sys_GetResource`, and in opening also `func_80026980`, `func_800542C0`.
+- **Names:** one name per object in every program. `config/symbols.boot.txt` and `symbols.opening.txt` give
+  main's placeholder names to the objects and functions the shared files define or reach, at the module's
+  addresses (derived from the relocations of main's objects: the same instruction or data word in both
+  programs). Functions of boot and opening that stand in for main functions the shared files call (empty stubs
+  at the start of `boot_main.c` and `title_main.c`) carry those names: `Fld_GetArea` (was `func_8004CF6C`),
+  `Fld_RequestReload`, `Fld_ReloadMap`, `Sys_GetResource`, and in opening also `func_80026980`,
+  `func_800542C0`.
 - **INCLUDE_ASM** in a shared file names main's asm (`asm/main/nonmatchings/<unit>`), in every program:
   the instructions are the same and so are the names.
 - **R1/R2 per program:** a shared file includes `main/main.h`, as every main unit does. Each program sees
@@ -867,13 +868,14 @@ built from the same source). What differs is outside them:
 - the alignment of `.sbss`: all three programs start it 8-aligned; in opening that leaves 4 zero bytes
   after the last .sdata object (`sys_print`'s), now part of `exe_padding`.
 
-**`sys_init`: the common tail of `sys_main`, `8F70` and `3B9C` (structure lane, 2026-11-29).** Main's `sys_main`,
-boot's `8F70` and opening's `3B9C` end with the same four functions (func_800227EC-func_80022920, the system
-start-up and shut-down) and the same last .data word, `0xBFC00000` (`biosReset`, the BIOS reset that
-func_80022920 jumps to). Their first .data table (0x94 bytes) has the same layout, but its pointers differ
-(main's `skillNameTables` points at three game tables, boot's at one .sbss word three times, opening's at two),
-and so do the next 0x10 bytes (`flightScale`). Decision G3 (AGENTS.md): the four functions and the word are
-one file, `sys_init.c`, linked after each program's own first file; the tables stay in `sys_main`/`8F70`/`3B9C`.
+**`sys_init`: the common tail of `sys_main`, `boot_main` and `title_main` (structure lane, 2026-11-29).**
+Main's `sys_main`, boot's `boot_main` and opening's `title_main` end with the same four functions
+(func_800227EC-func_80022920, the system start-up and shut-down) and the same last .data word, `0xBFC00000`
+(`biosReset`, the BIOS reset that func_80022920 jumps to). Their first .data table (0x94 bytes) has the same
+layout, but its pointers differ (main's `skillNameTables` points at three game tables, boot's at one .sbss
+word three times, opening's at two), and so do the next 0x10 bytes (`flightScale`). Decision G3 (AGENTS.md):
+the four functions and the word are one file, `sys_init.c`, linked after each program's own first file; the
+tables stay in `sys_main`/`boot_main`/`title_main`.
 - **-G0.** The word sits in .data in all three programs and func_80022920 reaches it with `lui`/`lw`; at
   -G8 cc1 puts a 4-byte initialised object in .sdata (measured: the link fails on the discarded
   `.sdata`). So the file was compiled at -G0 (the Makefile), like the overlays. None of its functions

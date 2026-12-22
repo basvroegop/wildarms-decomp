@@ -1,8 +1,8 @@
-// 3B9C.h -- what opening's 3B9C.c defines (OPENING.EXE, the opening program): the movies and the
-// title (invented names, R7; the movie player's are the SDK sample's)
+// title_main.h -- what opening's title_main.c defines (OPENING.EXE, the opening program): the
+// movies and the title (invented names, R7; the movie player's are the SDK sample's)
 
-#ifndef OPENING_3B9C_H
-#define OPENING_3B9C_H
+#ifndef OPENING_TITLE_MAIN_H
+#define OPENING_TITLE_MAIN_H
 
 #include "common.h"
 #include <kernel.h>
@@ -11,7 +11,7 @@
 #include <libsnd.h>
 // The objects opening shares with WILDARMS.EXE keep main's declarations: the system flags and
 // settings (sysFlags, runFlags, sndFlags, cdAudio, frameStep), the LZSS ring buffer
-// lzRing and the texture window noTexWindow (3B9C's .sdata has the layout of sys_main's), and
+// lzRing and the texture window noTexWindow (title_main's .sdata has the layout of sys_main's), and
 // the objects of the units linked into this program
 #include "main/sys_main.h"
 #include "main/sys_init.h"         // the system start-up and shut-down, linked after this file
@@ -183,4 +183,4 @@ u_long *strNext( decEnv_t *dec );
 void strSync( decEnv_t *dec, s32 mode );
 void func_8014596C( void );
 
-#endif /* OPENING_3B9C_H */
+#endif /* OPENING_TITLE_MAIN_H */

@@ -1,6 +1,7 @@
-// 8794.c -- UT0.OVR: writing and reading a save file, and what the card screens and the editors
-// draw with; placeholder unit name (R7)
+// card_save.c -- UT0.OVR: writing and reading a save file, and what the card screens and the
+// editors draw with
 // Unit boundaries and evidence: reports/overlays.md.
+// Starts at file offset 0x8794 of UT0.OVR, formerly 8794.c; the file name is invented (R7).
 
 #include "common.h"
 #include "ut0/ut0.h"

@@ -239,13 +239,13 @@ typedef struct {
 
 /* ===== Data ===== */
 
-// .rodata (still assembly): strings of 20A0's that 5A48 reads too
+// .rodata (still assembly): strings of card_files's that card_savescreen reads too
 extern char             cardDeviceFormat[];     // "bu%02X:"
 extern char             cardPatternFormat[];    // "bu%02X:*.*"
 extern char             cardFileFormat[];       // "bu%02X:%s"
 
-// .data, in address order. It is still one assembly block, whose owners are open: 5A48 and 20A0
-// share the card's state, and the editors use 8794's code
+// .data, in address order. It is still one assembly block, whose owners are open: card_savescreen
+// and card_files share the card's state, and the editors use card_save's code
 extern char             *defaultSpellNames[64]; // the names a new game starts with
 extern char             *defaultCharNames[4];   // (Card_CopyNames)
 extern RECT             cardAskTitles[6];   // the titles of the questions as sprites, u, v, w, h:
@@ -371,7 +371,7 @@ extern s16              cardStep;           // the step within cardScreenState: 
 /* ===== Functions ===== */
 
 //
-// 9AC.c
+// card_events.c
 //
 s32  Card_Erase( char *path, s32 retry );
 void Card_ClearEvents( void );
@@ -382,7 +382,7 @@ void Card_OpenEvents( void );
 void Card_CloseEvents( void );
 
 //
-// 20A0.c
+// card_files.c
 //
 void Card_OpenFileScreen( void );
 void Card_CloseFileScreen( void );
@@ -402,7 +402,7 @@ s32  Card_WaitHwEvent( void );
 void Card_CopyNames( void );
 
 //
-// 5A48.c
+// card_savescreen.c
 //
 void Card_DrawSaveScreen( u_long *ot, s32 buf );
 void Card_OpenSaveScreen( u8 mode );
@@ -413,7 +413,7 @@ s32  Card_PickFirstSave( void );
 void Card_PutSjisNumber( u_char *p, s16 n, s16 oneBased );
 
 //
-// 8794.c
+// card_save.c
 //
 void Card_Save( void );
 void Card_Load( void );
@@ -422,7 +422,7 @@ void Card_DrawFrame( lineF5_t *line, u_long *ot, menuPanel_t *panel, s32 x, s32 
                     s16 r, s16 g, s16 b );
 
 //
-// 9E5C.c
+// menu_editor.c
 //
 void Menu_DrawEditor( u_long *ot, s32 buf );
 void Menu_DrawIconEditor( u_long *ot, s32 buf );

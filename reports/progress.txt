@@ -656,7 +656,7 @@ module main (extracted/WILDARMS.EXE)
 module boot (extracted/SCUS_946.08)
   matched under the rules     70 / 72    functions ( 97.2%)      13660 / 17316    bytes ( 78.9%)
   bytes matched               71 / 72    functions ( 98.6%)      16676 / 17316    bytes ( 96.3%)
- unit src/boot/8F70.c
+ unit src/boot/boot_main.c
   matched under the rules     12 / 13    functions ( 92.3%)       1060 / 4076     bytes ( 26.0%)
   bytes matched               13 / 13    functions (100.0%)       4076 / 4076     bytes (100.0%)
  unit src/main/sys_init.c
@@ -675,7 +675,7 @@ module boot (extracted/SCUS_946.08)
   matched under the rules      5 / 5     functions (100.0%)       1576 / 1576     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       1576 / 1576     bytes (100.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 1
-   main                         src/boot/8F70.c:365: R17 local 'rect' is never used
+   main                         src/boot/boot_main.c:366: R17 local 'rect' is never used
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.boot.txt; excluded from both numbers): 432
    LoadExec                     0x8001DF34  0x10 bytes
@@ -1113,7 +1113,7 @@ module boot (extracted/SCUS_946.08)
 module opening (extracted/OPENING.EXE)
   matched under the rules    109 / 111   functions ( 98.2%)      19788 / 26584    bytes ( 74.4%)
   bytes matched              109 / 111   functions ( 98.2%)      19788 / 26584    bytes ( 74.4%)
- unit src/opening/3B9C.c
+ unit src/opening/title_main.c
   matched under the rules     34 / 35    functions ( 97.1%)       4248 / 10404    bytes ( 40.8%)
   bytes matched               34 / 35    functions ( 97.1%)       4248 / 10404    bytes ( 40.8%)
  unit src/main/sys_init.c
@@ -1606,19 +1606,19 @@ module opening (extracted/OPENING.EXE)
 module ut0 (extracted/UT0.OVR)
   matched under the rules     46 / 47    functions ( 97.9%)      50608 / 55440    bytes ( 91.3%)
   bytes matched               46 / 47    functions ( 97.9%)      50608 / 55440    bytes ( 91.3%)
- unit src/ut0/9AC.c
+ unit src/ut0/card_events.c
   matched under the rules      6 / 7     functions ( 85.7%)       1044 / 5876     bytes ( 17.8%)
   bytes matched                6 / 7     functions ( 85.7%)       1044 / 5876     bytes ( 17.8%)
- unit src/ut0/20A0.c
+ unit src/ut0/card_files.c
   matched under the rules     18 / 18    functions (100.0%)      14760 / 14760    bytes (100.0%)
   bytes matched               18 / 18    functions (100.0%)      14760 / 14760    bytes (100.0%)
- unit src/ut0/5A48.c
+ unit src/ut0/card_savescreen.c
   matched under the rules      7 / 7     functions (100.0%)      11596 / 11596    bytes (100.0%)
   bytes matched                7 / 7     functions (100.0%)      11596 / 11596    bytes (100.0%)
- unit src/ut0/8794.c
+ unit src/ut0/card_save.c
   matched under the rules      5 / 5     functions (100.0%)       5832 / 5832     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       5832 / 5832     bytes (100.0%)
- unit src/ut0/9E5C.c
+ unit src/ut0/menu_editor.c
   matched under the rules     10 / 10    functions (100.0%)      17376 / 17376    bytes (100.0%)
   bytes matched               10 / 10    functions (100.0%)      17376 / 17376    bytes (100.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 0

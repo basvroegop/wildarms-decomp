@@ -1,5 +1,5 @@
-// 8F70.c -- the boot program: the two logos, the positions of the game's files, and the start of
-// the next program; placeholder unit name (R7)
+// boot_main.c -- the boot program: the two logos, the positions of the game's files, and the start
+// of the next program
 // SYSTEM.CNF starts this program. It shows "Sony Computer Entertainment America Presents" and
 // Media.Vision's logo while it looks up the CD position of every file of the game for WILDARMS.EXE
 // (the table at 0x80011020), writes the setting bytes at 0x80011018, and then starts OPENING.EXE,
@@ -7,12 +7,13 @@
 // Main's sys_init (the system start-up and shut-down) is linked right after it. This file's .sdata
 // has the layout of sys_main's. The small functions at its start stand in for main's functions;
 // those that the units it shares with main call carry main's names (reports/units.md, section 9).
+// Starts at file offset 0x8F70 of SCUS_946.08, formerly 8F70.c; the file name is invented (R7).
 
 #include "common.h"
 #include <libapi.h>
 #include <strings.h>
 #include <memory.h>
-#include "boot/8F70.h"
+#include "boot/boot_main.h"
 
 // .sdata, in the order and with the values of sys_main's .sdata in main. The strings are named
 // arrays: the .data (still assembly) points at them. Only lzRing, bootSettings, noTexWindow and
@@ -172,107 +173,107 @@ void Gfx_LoadFont( void )
     Sys_SetFontPage( 960, 256 );
 }
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011420);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011420);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_8001142C);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_8001142C);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", bootDirs);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", bootDirs);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011448);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011448);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011474);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011474);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", bootExts);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", bootExts);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011490);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011490);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011498);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011498);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800114AC);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800114AC);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", bootFiles);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", bootFiles);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800114B8);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800114B8);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_8001168C);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_8001168C);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116B4);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116B4);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116B8);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116B8);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116BC);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116BC);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116C0);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116C0);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116C4);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116C4);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116C8);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116C8);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116CC);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116CC);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116D0);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116D0);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116D4);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116D4);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116D8);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116D8);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116DC);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116DC);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116E0);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116E0);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116E4);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116E4);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116E8);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116E8);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116EC);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116EC);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116F0);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116F0);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116F4);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116F4);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116F8);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116F8);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800116FC);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800116FC);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011700);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011700);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011704);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011704);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011708);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011708);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_8001170C);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_8001170C);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011710);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011710);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011714);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011714);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011718);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011718);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_8001172C);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_8001172C);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_8001173C);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_8001173C);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", fontImage);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", fontImage);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011940);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80011940);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800137A0);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800137A0);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", presentsImage);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", presentsImage);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800139A4);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800139A4);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80014EDC);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80014EDC);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", logoImage);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", logoImage);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800150E0);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_800150E0);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80017808);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80017808);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", curveImage);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", curveImage);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80017A0C);
+INCLUDE_RODATA("asm/boot/nonmatchings/boot_main", D_80017A0C);
 
 /* ===== The logos ===== */
 

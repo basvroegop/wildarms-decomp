@@ -45,12 +45,12 @@ segments:
     bss_size: 0x135C0
     align: 4
     subsegments:
-      # Game rodata, paired with the units. Five units: 8F70 (src/boot/8F70.c) is the boot program's
+      # Game rodata, paired with the units. Five units: boot_main (src/boot/boot_main.c) is the boot program's
       # own; the other four are source files of WILDARMS.EXE linked here as well (dir: ../main, so
       # src/main/<unit>.c, built for this module): the same instructions, relocated addresses
       # aside, and the same data. Their objects keep main's placeholder names in this module too
       # (config/symbols.boot.txt). Unit order follows the rodata, .sdata and code order.
-      - [0x800, .rodata, 8F70] # starts with the file-name tables main() uses
+      - [0x800, .rodata, boot_main] # starts with the file-name tables main() uses
       - { start: 0x7EE0, type: .rodata, name: snd_driver, dir: ../main } # jtbl of func_80063590
       - { start: 0x7F08, type: .rodata, name: cd_file, dir: ../main } # "sim:\\AF_E.CD" (func_80023030)
       - { start: 0x7F18, type: .rodata, name: sys_print, dir: ../main } # "0123456789ABCDEF", "", jtbl_80011A0C
@@ -73,9 +73,9 @@ segments:
       - [0x8EE8, rodata, psyq/libspu/spu] # LIBSPU.LIB SPU.OBJ
       - [0x8F30, rodata, psyq/libspu/s_sca] # LIBSPU.LIB S_SCA.OBJ
       # Game code, one C file per translation unit.
-      # 8F70: the boot program (main = func_80019FB4). Its .data table has the layout of sys_main's first
+      # boot_main: the boot program (main = func_80019FB4). Its .data table has the layout of sys_main's first
       # table (its pointers differ). sys_init after it is main's file (reports/units.md, section 9).
-      - [0x8F70, c, 8F70]
+      - [0x8F70, c, boot_main]
       - { start: 0x9F5C, type: c, name: sys_init, dir: ../main } # the system start-up and shut-down
       # main's units, linked into this program as whole files (file offsets: this module's)
       - { start: 0xA0B8, type: c, name: snd_driver, dir: ../main } # the sound driver
@@ -274,7 +274,7 @@ segments:
       - [0x2161C, asm, psyq/libspu/s_it] # LIBSPU.LIB S_IT.OBJ
       - [0x21660, asm, psyq/libspu/s_sca] # LIBSPU.LIB S_SCA.OBJ
       # Game .data.
-      - [0x219F4, data, 8F70]
+      - [0x219F4, data, boot_main]
       - { start: 0x21A98, type: .data, name: sys_init, dir: ../main } # the BIOS reset vector D_800C7650
       # PsyQ library data, one subsegment per library: each block starts at its 8-byte library header word,
       # or at the first datum its objects reference (as in config/main.yaml).
@@ -288,7 +288,7 @@ segments:
       - [0x231A0, data, psyq/libsnd] # LIBSND.LIB (with LIBAPI COUNTER.OBJ's data, linked between SSSTART and SSCALL)
       - [0x23390, data, psyq/libspu] # LIBSPU.LIB
       # Game .sdata per unit ($gp base at its start); no library .sdata.
-      - [0x23B64, .sdata, 8F70]
+      - [0x23B64, .sdata, boot_main]
       - { start: 0x23BAC, type: .sdata, name: snd_driver, dir: ../main }
       - { start: 0x23BBC, type: .sdata, name: cd_file, dir: ../main }
       - { start: 0x23BE8, type: .sdata, name: sys_lz, dir: ../main }

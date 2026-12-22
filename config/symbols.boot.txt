@@ -1,7 +1,7 @@
 // Symbols of SCUS_946.08 (module boot, config/boot.yaml).
 
 // ===== Game rodata =====
-// Tables of unit 8F70 that one function reaches but that sit before other 8F70 rodata: migrated into
+// Tables of unit boot_main that one function reaches but that sit before other boot_main rodata: migrated into
 // their function they would move behind it (cc1 outputs function bodies after the file-scope data).
 D_80011940 = 0x80011940; // force_not_migration:True
 D_800139A4 = 0x800139A4; // force_not_migration:True

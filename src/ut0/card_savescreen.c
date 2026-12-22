@@ -1,6 +1,7 @@
-// 5A48.c -- UT0.OVR: the save screen, which saves and loads the game and picks the first character
-// of a new one; placeholder unit name (R7)
+// card_savescreen.c -- UT0.OVR: the save screen, which saves and loads the game and picks the first
+// character of a new one
 // Unit boundaries and evidence: reports/overlays.md.
+// Starts at file offset 0x5A48 of UT0.OVR, formerly 5A48.c; the file name is invented (R7).
 
 #include "common.h"
 #include "ut0/ut0.h"

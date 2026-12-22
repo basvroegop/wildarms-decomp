@@ -104,13 +104,13 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   in scope: 12 functions pass lhu-loaded halfwords and computed ints unextended into their s16
   parameters.
 - **Unit evidence found while matching:**
-  - Card_SaveScreenFrame (unit 5A48 by its jump table at 0x638) loads "bu%02X:" and "bu%02X:*.*" from
-    20A0's rodata (0x354, 0x35C), and 5A48's own rodata has no copy. Either 20A0 defines them as
-    named const arrays that 5A48 declares, or the 20A0/5A48 cut is wrong; the jump-table order
-    (20A0's at 0x378-0x620, then 5A48's strings at 0x620) supports the cut, so the arrays are the
-    likelier reading.
-  - The .data table defaultSpellNames (the 64 spells' names, Card_CopyNames) points at 9AC's rodata strings
-    (0x0-0x2EC), so the first .data object belongs to unit 9AC.
+  - Card_SaveScreenFrame (unit card_savescreen by its jump table at 0x638) loads "bu%02X:" and "bu%02X:*.*"
+    from card_files's rodata (0x354, 0x35C), and card_savescreen's own rodata has no copy. Either card_files
+    defines them as named const arrays that card_savescreen declares, or the card_files/card_savescreen cut is
+    wrong; the jump-table order (card_files's at 0x378-0x620, then card_savescreen's strings at 0x620)
+    supports the cut, so the arrays are the likelier reading.
+  - The .data table defaultSpellNames (the 64 spells' names, Card_CopyNames) points at card_events's rodata strings
+    (0x0-0x2EC), so the first .data object belongs to unit card_events.
 - **Shared code:** Card_ForgetEvents, 0x10 bytes. Its masked bytes equal SsSetStereo/_SsVmDamperOff in
   main, boot and opening, but it is only a two-instruction store and is not a library copy.
 - **Progress:** 46 of 47 functions matched under the rules; Card_DrawFileScreen is a draft that does not

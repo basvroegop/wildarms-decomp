@@ -1,15 +1,15 @@
-// 8F70.h -- what boot's 8F70.c defines (SCUS_946.08, the boot program): the logos and the start of
-// the next program (invented names, R7)
+// boot_main.h -- what boot's boot_main.c defines (SCUS_946.08, the boot program): the logos and the
+// start of the next program (invented names, R7)
 
-#ifndef BOOT_8F70_H
-#define BOOT_8F70_H
+#ifndef BOOT_BOOT_MAIN_H
+#define BOOT_BOOT_MAIN_H
 
 #include "common.h"
 #include <libcd.h>
 // The objects boot shares with WILDARMS.EXE keep main's declarations: the setting bytes at
 // 0x80011018 that boot writes and main reads (bootSettings_t), the system flags sysFlags and
 // demoMode that the file layer reads, the LZSS ring buffer lzRing and the texture window
-// noTexWindow (8F70's .sdata has the layout of sys_main's), and the STEP_UP/STEP_DOWN fades
+// noTexWindow (boot_main's .sdata has the layout of sys_main's), and the STEP_UP/STEP_DOWN fades
 #include "main/sys_main.h"
 #include "main/sys_init.h"         // the system start-up and shut-down, linked after this file
 #include "main/gfx_screen.h"         // frameEnv_t, frameEnvs: this program has its own
@@ -104,4 +104,4 @@ extern s32              *nextFileLoc;
 extern char             nextProgram[];      // .bss: the path of the next program (and of each file
                                             // as it is looked up)
 
-#endif /* BOOT_8F70_H */
+#endif /* BOOT_BOOT_MAIN_H */

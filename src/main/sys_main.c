@@ -8,8 +8,8 @@
 #include <rand.h>
 #include "main/main.h"
 
-// .sdata, in retail order (boot's 8F70 has the same layout). main reaches bootSettings through $gp.
-// The strings are named arrays: the .data (still assembly) points at them. D_800D2550 and
+// .sdata, in retail order (boot's boot_main has the same layout). main reaches bootSettings through
+// $gp. The strings are named arrays: the .data (still assembly) points at them. D_800D2550 and
 // emptyString have no users found yet
 u8              *lzRing = (u8 *)0x80010000;
 bootSettings_t  *bootSettings = (bootSettings_t *)0x80011018;

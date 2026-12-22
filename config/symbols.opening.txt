@@ -1,7 +1,7 @@
 // Symbols of OPENING.EXE (module opening, config/opening.yaml).
 
 // ===== Game rodata =====
-// The font of unit 3B9C (its CLUT, then the image): one function reaches it, but it is data, not that
+// The font of unit title_main (its CLUT, then the image): one function reaches it, but it is data, not that
 // function's literals, so it stays an INCLUDE_RODATA of its own.
 fontImage = 0x80140004; // size:0x1E60 force_not_migration:True
 
@@ -1006,8 +1006,8 @@ Fld_ReloadMap = 0x801433AC; // type:func
 Sys_InitPads = 0x801433B4; // type:func
 Sys_StopPads = 0x801433BC; // type:func
 Sys_GetResource = 0x801433C4; // type:func
-Fld_RedrawLayers = 0x801433CC; // type:func (a stand-in for main's Fld_RedrawLayers, 3B9C)
-Menu_LoadText = 0x801433D4; // type:func (a stand-in for main's Menu_LoadText, 3B9C)
+Fld_RedrawLayers = 0x801433CC; // type:func (a stand-in for main's Fld_RedrawLayers, title_main)
+Menu_LoadText = 0x801433D4; // type:func (a stand-in for main's Menu_LoadText, title_main)
 Sys_Init = 0x80145C40; // type:func
 Sys_Quit = 0x80145CCC; // type:func
 Sys_ClearVram = 0x80145D28; // type:func

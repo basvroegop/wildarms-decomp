@@ -1,5 +1,4 @@
-// 3B9C.c -- the opening program: the movies, the title, and the start of the game; placeholder unit
-// name (R7)
+// title_main.c -- the opening program: the movies, the title, and the start of the game
 // SCUS_946.08 starts this program. It plays the opening movie from the CD (the PsyQ movie
 // sample's player, TUTO0.C) and shows the title with its images from OP0.BIN. START loads the
 // program file WILDARMS.EXE to 0x80011420 and runs it through Exec; a button combination leaves
@@ -8,12 +7,13 @@
 // Main's sys_init (the system start-up and shut-down) is linked right after it. This file's .sdata
 // has the layout of sys_main's. The small functions at its start stand in for main's functions;
 // those that the units it shares with main call carry main's names (reports/units.md, section 9).
+// Starts at file offset 0x3B9C of OPENING.EXE, formerly 3B9C.c; the file name is invented (R7).
 
 #include "common.h"
 #include <libapi.h>
 #include <stdlib.h>
 #include <memory.h>
-#include "opening/3B9C.h"
+#include "opening/title_main.h"
 
 // .sdata, in the order and with the values of sys_main's .sdata in main, then this program's own.
 // The strings are named arrays: the .data (still assembly) points at them. D_801767C8 has no user,
@@ -41,7 +41,8 @@ s32                 runFlags;     // here OPSTEP_*, not main's RUNF_* flags
 u8                  sndFlags;
 u8                  cdAudio;
 volatile u32        frameStep;     // volatile: two loads in one argument list (Menu_RunMainMenu)
-s32                 Rewind_Switch;  // 3B9C's own .sbss, still asm: a tentative definition so far
+s32                 Rewind_Switch;  // title_main's own .sbss, still asm: a tentative definition so
+                                    // far
 u8                  *attractSetting;
 u8                  *debugSetting;
 u8                  *demoSetting;
@@ -478,9 +479,9 @@ s32 Title_FadeOut( void )
     return titleBright;
 }
 
-INCLUDE_RODATA("asm/opening/nonmatchings/3B9C", fontImage);
+INCLUDE_RODATA("asm/opening/nonmatchings/title_main", fontImage);
 
-INCLUDE_RODATA("asm/opening/nonmatchings/3B9C", D_80142064);
+INCLUDE_RODATA("asm/opening/nonmatchings/title_main", D_80142064);
 
 #ifdef NON_MATCHING
 // NON_MATCHING: same size, calls and control flow; 58 instructions differ (registers and two
@@ -1047,7 +1048,7 @@ quit:
 }
 
 #else
-INCLUDE_ASM("asm/opening/nonmatchings/3B9C", main);
+INCLUDE_ASM("asm/opening/nonmatchings/title_main", main);
 #endif
 
 /* ===== The movie player: the SDK sample's ===== */

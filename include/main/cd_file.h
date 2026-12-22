@@ -19,7 +19,7 @@
 #define SYSF_CD                 0x40
 #define SYSF_FILES              0x80
 
-// The file ids: the order of boot's file list (8F70's bootFiles), by which boot fills fileLocs
+// The file ids: the order of boot's file list (boot_main's bootFiles), by which boot fills fileLocs
 // at 0x80011020 for the next program; the id lists start at the first file of a directory
 // (Cd_InitFiles). The names are the disc's files (invented names for the constants, R7)
 #define FILE_COUNT              256     // fileLocs and fileIds; the list has 51 files

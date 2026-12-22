@@ -1,7 +1,8 @@
-// 9AC.c -- UT0.OVR: the memory card's events and the drawing of the file screen; placeholder unit
-// name (R7). Its strings are the first names of the spells and the characters and the save files'
-// names ("bu%02X:BASCUS-94608WILDARM%X").
+// card_events.c -- UT0.OVR: the memory card's events and the drawing of the file screen. Its
+// strings are the first names of the spells and the characters and the save files' names
+// ("bu%02X:BASCUS-94608WILDARM%X").
 // Unit boundaries and evidence: reports/overlays.md.
+// Starts at file offset 0x9AC of UT0.OVR, formerly 9AC.c; the file name is invented (R7).
 
 #include "common.h"
 #include "ut0/ut0.h"
@@ -74,9 +75,9 @@ void Card_ForgetEvents( void )
 
 /* ===== Drawing the file screen ===== */
 
-INCLUDE_RODATA("asm/ut0/nonmatchings/9AC", D_801B0000);
+INCLUDE_RODATA("asm/ut0/nonmatchings/card_events", D_801B0000);
 
-INCLUDE_ASM("asm/ut0/nonmatchings/9AC", Card_DrawFileScreen);
+INCLUDE_ASM("asm/ut0/nonmatchings/card_events", Card_DrawFileScreen);
 // NON_MATCHING: 3 words off, the outline width ( blocks - 1 ) * 2 + blocks * 16: retail has
 // (blocks - 1) * 2 in $v1 and blocks * 16 in $v0 (the sum in $v0); every spelling tried swaps them
 // (also 2 * ( .. ) + 16 * blocks, << for either term, 16U: 3 off; blocks * 16 first: 16 off)

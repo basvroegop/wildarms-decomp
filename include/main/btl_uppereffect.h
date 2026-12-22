@@ -152,7 +152,7 @@ void Menu_CloseWindowEditor( void );
 // the panels of the menu screens (Menu_InitScreens) and the file and card of the load and save
 // screens, which UT0.OVR uses as well (.sbss/.bss commons, owners open; Menu_InitScreens reaches
 // saveSlot and saveCard through $gp, so the unit that holds it defines them)
-extern s16              saveSlot;           // the file of the screens (ut0's 5A48)
+extern s16              saveSlot;           // the file of the screens (ut0's card_savescreen)
 extern s16              saveCard;           // and the card
 extern menuPanel_t       saveSlotsPanel;
 extern menuPanel_t       saveInfoPanel;

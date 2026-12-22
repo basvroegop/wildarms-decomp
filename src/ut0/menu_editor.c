@@ -1,6 +1,7 @@
-// 9E5C.c -- UT0.OVR: the two editors, of the menu icons ("Icon") and of the windows' frame
-// ("Window"); placeholder unit name (R7)
+// menu_editor.c -- UT0.OVR: the two editors, of the menu icons ("Icon") and of the windows' frame
+// ("Window")
 // Unit boundaries and evidence: reports/overlays.md.
+// Starts at file offset 0x9E5C of UT0.OVR, formerly 9E5C.c; the file name is invented (R7).
 
 #include "common.h"
 #include "ut0/ut0.h"

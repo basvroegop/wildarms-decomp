@@ -1,6 +1,7 @@
-// 20A0.c -- UT0.OVR: the file screen of the memory cards, which copies, deletes and restores their
-// files, and the reading and checking of the cards under it; placeholder unit name (R7)
+// card_files.c -- UT0.OVR: the file screen of the memory cards, which copies, deletes and restores
+// their files, and the reading and checking of the cards under it
 // Unit boundaries and evidence: reports/overlays.md.
+// Starts at file offset 0x20A0 of UT0.OVR, formerly 20A0.c; the file name is invented (R7).
 
 #include "common.h"
 #include "ut0/ut0.h"
@@ -320,11 +321,11 @@ void Card_WatchCards( s32 inMenu )
 
 /* ===== The file screen each frame ===== */
 
-INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", cardDeviceFormat);
+INCLUDE_RODATA("asm/ut0/nonmatchings/card_files", cardDeviceFormat);
 
-INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", cardPatternFormat);
+INCLUDE_RODATA("asm/ut0/nonmatchings/card_files", cardPatternFormat);
 
-INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", cardFileFormat);
+INCLUDE_RODATA("asm/ut0/nonmatchings/card_files", cardFileFormat);
 
 /*
 ================

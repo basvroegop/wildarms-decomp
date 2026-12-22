@@ -44,13 +44,13 @@ segments:
     bss_size: 0x7C0A8
     align: 4
     subsegments:
-      # Game rodata, paired with the units. Six units: 3B9C (src/opening/3B9C.c) is the opening
+      # Game rodata, paired with the units. Six units: title_main (src/opening/title_main.c) is the opening
       # program's own; the other five are source files of WILDARMS.EXE linked here as well (dir:
       # ../main, so src/main/<unit>.c, built for this module), four of them also in SCUS_946.08: the
       # same instructions, relocated addresses aside, and the same data. Their objects keep main's
       # placeholder names in this module too (config/symbols.opening.txt).
       - [0x800, rodata] # unattributed lead block: a self-pointer word (main's also starts with one)
-      - [0x804, .rodata, 3B9C] # from the font (fontImage, Gfx_LoadFont)
+      - [0x804, .rodata, title_main] # from the font (fontImage, Gfx_LoadFont)
       - { start: 0x2A44, type: .rodata, name: snd_driver, dir: ../main } # jtbl of func_80063590
       - { start: 0x2A6C, type: .rodata, name: cd_file, dir: ../main } # "sim:\\AF_E.CD" (func_80023030)
       - { start: 0x2A7C, type: .rodata, name: sys_print, dir: ../main } # "0123456789ABCDEF", "", jtbl_80011A0C
@@ -74,9 +74,9 @@ segments:
       - [0x3AB0, rodata, psyq/libspu/s_sca] # LIBSPU.LIB S_SCA.OBJ
       - [0x3AF0, rodata, psyq/libpress/libpress] # LIBPRESS.LIB LIBPRESS.OBJ
       # Game code, one C file per translation unit.
-      # 3B9C: the opening program (main = func_80143C8C). Its .data table has the layout of sys_main's first
+      # title_main: the opening program (main = func_80143C8C). Its .data table has the layout of sys_main's first
       # table (its pointers differ). sys_init after it is main's file (reports/units.md, section 9).
-      - [0x3B9C, c, 3B9C]
+      - [0x3B9C, c, title_main]
       - { start: 0x6440, type: c, name: sys_init, dir: ../main } # the system start-up and shut-down
       # main's units, linked into this program as whole files (file offsets: this module's)
       - { start: 0x659C, type: c, name: snd_driver, dir: ../main } # the sound driver
@@ -294,7 +294,7 @@ segments:
       - [0x1F15C, asm, psyq/libpress/libpress] # LIBPRESS.LIB LIBPRESS.OBJ
       - [0x1F8BC, asm, psyq/libpress/vlc] # LIBPRESS.LIB VLC.OBJ
       # Game .data.
-      - [0x1FC54, data, 3B9C]
+      - [0x1FC54, data, title_main]
       - { start: 0x1FD6C, type: .data, name: sys_init, dir: ../main } # the BIOS reset vector D_800C7650
       # PsyQ library data, one subsegment per library: each block starts at its 8-byte library header word,
       # or at the first datum its objects reference (as in config/main.yaml).
@@ -308,17 +308,17 @@ segments:
       - [0x256A0, data, psyq/libspu] # LIBSPU.LIB
       - [0x25E74, data, psyq/libpress] # LIBPRESS.LIB: LIBPRESS.OBJ, then VLC.OBJ's decoding tables
       # Game .sdata per unit ($gp base at its start); no library .sdata.
-      - [0x36FB8, .sdata, 3B9C]
+      - [0x36FB8, .sdata, title_main]
       - { start: 0x3700C, type: .sdata, name: snd_driver, dir: ../main }
       - { start: 0x3701C, type: .sdata, name: cd_file, dir: ../main }
       - { start: 0x37048, type: .sdata, name: sys_lz, dir: ../main }
       - { start: 0x3704C, type: .sdata, name: gfx_vram, dir: ../main }
       - { start: 0x37050, type: .sdata, name: sys_print, dir: ../main }
-      # .sbss/.bss: 3B9C's and sys_print's file-local statics (game objects come first), then the PsyQ statics and
-      # the linker-allocated commons of game and libraries (not attributed).
-      - { type: sbss, vram: 0x80176858, name: 3B9C }
+      # .sbss/.bss: title_main's and sys_print's file-local statics (game objects come first), then the PsyQ statics
+      # and the linker-allocated commons of game and libraries (not attributed).
+      - { type: sbss, vram: 0x80176858, name: title_main }
       - { type: sbss, vram: 0x80176868, name: rest_sbss } # PsyQ .sbss and .sbss commons
-      - { type: bss, vram: 0x80176A40, name: 3B9C }
+      - { type: bss, vram: 0x80176A40, name: title_main }
       - { type: bss, vram: 0x801CC640, name: sys_print }
       - { type: bss, vram: 0x801CC650, name: rest_bss } # PsyQ .bss and .bss commons
   # The file's zero fill: from the end of .sdata (0x80176854) to the end of the text section; the
