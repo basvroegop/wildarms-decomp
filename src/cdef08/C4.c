@@ -11,7 +11,7 @@
 
 #include <rand.h>
 
-/* ===== Arm. Down, Slow Down and the ailments ===== */
+/* ===== Break, Arm. Down, Slow Down and the ailments ===== */
 
 /*
 ================

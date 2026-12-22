@@ -145,8 +145,8 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
     Btl_FxWildBunchSpray (0x8017CFD0).
 
   The battle command handlers in 7762C, 7D52C and 7EDCC also pass constants into 0x8017C000 as
-  callbacks (`config/symbols.main.txt`, "Battle overlay"). Main refers to 80 distinct addresses there.
-  Each of them except **0x8017C654** is a function start in at least one CDEF or CDGD module:
+  callbacks (`config/symbols.main.txt`, "Battle overlays"). Main refers to 80 distinct addresses there.
+  Each of them is a function start in at least one CDEF or CDGD module:
 
   | module | addresses | module | addresses |
   |---|---|---|---|
@@ -158,8 +158,9 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   | cdef06 | 10 | cdef12 | 8 |
 
   14 of cdgd00-cdgd20 hold 1 to 3 each. The overlays are effect programs with a common calling convention, and
-  which entry is loaded decides which addresses are valid. 0x8017C654 is called from 7D52C
-  (`func_8017C654( ctx, ... )`) but lies inside a function in every CDEF and CDGD entry: **open**.
+  which entry is loaded decides which addresses are valid. 0x8017C654 was
+  long listed here as no function start: it is cdef06's empty Btl_FxSheriffWhop, which 7D52C calls for the Sheriff
+  Whop.
 - **Libraries:** none.
 - **Shared code:**
   - cdef00-cdef03 share a set of functions: 0x40, 0x4C, 0x100 and two 0x1C4-byte functions, and in cdef00
@@ -168,12 +169,15 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   - Nothing is shared with main except 0x20-byte call wrappers whose masked bytes are generic.
 - **Progress:** 6 of 363 functions in C (the empty functions).
 
-### What cdef00-cdef04 serve, and their names (naming round 128, 2026-12-22)
+### What cdef00-cdef12 serve, and their names (naming rounds 128 and 129, 2026-12-22)
 
 All names are invented (R7). **Which skill an entry serves is strong evidence:** main's action files name the
-entry (actionFiles_t.ids[0], by action), 7762C's armCmds and fastDrawCmds, 7D52C's enemySkillKinds and 712B4's
-Btl_PartyAim name the callbacks, and armNames, fastDrawNames, enemySkillNames and the Force texts name the skill.
-**What a helper does is behaviour only** (Scatter, Glow, Spray, Models, SkyBeam, CirclingOrbs, StretchIn).
+entry (actionFiles_t.ids[0], by action), 7762C's armCmds, fastDrawCmds and spellCmds, 7D52C's and 7EDCC's itemCmds,
+7D52C's enemySkillKinds and 712B4's Btl_PartyAim name the callbacks, and armNames, fastDrawNames, spellNames,
+itemNames, enemySkillNames and the Force texts name the skill. **What a helper does is behaviour only**: Scatter,
+Glow, Spray, Models, SkyBeam, CirclingOrbs, StretchIn (cdef00-03); Aura, Motes, Spread, Swell, Gather, Sparkle, Coil,
+RiseRing, TargetLight, BlastRise, FreezeModel, FlashRing (cdef06-11); and in cdef05, where one kind serves many
+skills, Attack, Ailment, Magic, Bolt, Blast, Missile, Beam, Breath, Fireball, Invert.
 The tables below give each address less 0x80100000.
 
 | entry | kinds | serves |
@@ -183,6 +187,14 @@ The tables below give each address less 0x80100000.
 | cdef02 | 1000-1006 | Fast Draws 0-7: "Psycho Crack", "Sonic Buster", "Meteor Dive", "Trickster", "Heal Blade", "Divide Shot", "Blast Charge", "Slash Rave" |
 | cdef03 | 1301-1305 | Fast Draws 8-15: "Soul Breaker", "Guilty Blade", "Magnum Fang", "Shadow Bind", "Phazer Zapp", "Cosmic Nova", "Void", "Trump Card"; enemy skills 136 "Guilty Blade!" and 137 "Magnum Fang!" |
 | cdef04 | 300-302 | Force commands "ARM Lock On", "Fury Shot", "Mystic" (also loaded for "Accelerator" and "Sonic Vision", which run main's Btl_ForceRings) |
+| cdef05 | 800-813 | most enemy skills (enemySkillKinds), from "Brutal Attack!", "Poison!" and "Megid Flame!" to "EM Laser!", "Crimson Storm!" and "Negative Rainbow!" |
+| cdef06 | 200-204 | the battle items: the berries, Magic Carrot, Revive Fruit, Full Revive, the cures, Nectar, Ambrosia, Bullet Clip (items 0-13, 15, 16, 25); an empty function for the Sheriff Whop |
+| cdef07 | 400-409 | spells on allies: "Shield", "Protect", "Suction", "Hide", "Revive", "Heal", "Field", "Dark Blow", "Light Blow", "Rage", "Reflect", "Air Screen", "Quick" and their stronger ones; also what Btl_LoadDefaultEffects loads |
+| cdef08 | 500-507 | spells on enemies: "Break", "Arm. Down", "Slow Down", "Sleep", "Analyze", "Freeze", "Dispell", "Prison", their stronger ones and the ailments; enemy skills of rocks ("Stardust!") and ice ("Blizzard Breath!") |
+| cdef09 | 1100-1110 | spells on enemies: "Flash", "Blast", "Flame", "Confusion", "Valkyrie", "Spark", "Silence", "Vortex" and their stronger ones; enemy skills "Death Wing!", "Flash Bomb!" |
+| cdef10 | 600-609 | spells on allies: "Life Guard", "Hyper", "Hi-Revive", "Hi-Heal", "Restore", "Counter Up", "Anti Magic", "Bomb", "Soul Guard", "Lock State" and their stronger ones |
+| cdef11 | 700-705 | spells on enemies: "Saint", "Glow Blast", "Hi Saint", "Life Drain", "Banish", "Hi Vanish"; enemy skill "Body Power Steal!" |
+| cdef12 | 1200-1203 | spells on enemies: "Rainbow", "Hi Rainbow", "Darkness", "Dark Ray", "Hi Dark", "MP Drain", "Lucky Shot", "Best Shot"; enemy skills of darkness ("Evil Quasar!", "The 7th Moon!", "Graviton!", "Resonance Wave!") |
 
 **The naming pattern**, for the other effect overlays:
 
@@ -194,6 +206,18 @@ The tables below give each address less 0x80100000.
 | `Btl_Step<Mode>`, `Btl_Move<Mode>` | the two halves of a mode `MODELS_<MODE>` of Btl_EffectModels: at the end of each leg (1 while the entry lives), and on the frames in between (FXF_MOVE) |
 | `Btl_PlaceMove`, `Btl_TurnAlongMove[Neg]`, `Btl_ScatterMove`, `Btl_SetSprayMove` | helpers on an entry's btlMove_t |
 | `FXKIND_CDEFnn` + n, `FXF_*` | main's bases of the kinds and the flags several overlays read (`btl_local.h`); an overlay's header has its own kinds, modes and private flags (`SPRAYF_*`, `GLOWF_*`, `MODELSF_*`) |
+| `Btl_Fx<Skill>Start`, `Btl_Fx<Skill>`, `Btl_Fx<Skill>Hit` | the first, second and last callback of a skill with more than one (cdef08 "Sleep", "Dispell"; cdef09 "Flash") |
+| `Btl_Run<Skill>Spell` | a whole command handler that lives in the overlay, as main's own Btl_Run*Spell (cdef07 "Blow", cdef08 "Analyze", "Prison", cdef09 "Valkyrie") |
+| `Btl_FxEnemy<Family>` | a callback of an enemySkillKinds record that serves many skills, by what they share |
+| `Btl_Spawn<Name>` | in an overlay without the spawner: starts `FXKIND_<NAME>` itself, for the callbacks that share it |
+
+Further rules of the pattern:
+- A function that several overlays carry has one name in all of them (Btl_EffectHeal, Btl_EffectTargetLight,
+  Btl_FxRainbowHit, ...), also where only a CLUT row differs.
+- A name must not equal a function of main at another address: the module's symbols include main's, and the overlay
+  silently loses the function (the gate fails, one function fewer in `make progress`). So cdef08 has Btl_EffectRiseRing
+  (main has Btl_EffectRise) and cdef11 Btl_EffectAwakenCopy (main has its byte twin Btl_EffectAwaken).
+- A kind that no skill and no caller reaches keeps `func_`, starter and handler, unless it is a copy of a named one.
 
 **cdef00** (`src/cdef00/70.c`)
 
@@ -258,21 +282,123 @@ The tables below give each address less 0x80100000.
 | Their handlers | 7C270 Btl_EffectLockOn, 7C7F4 Btl_EffectMystic |
 | .data | 7CA40 lockOnFromX, 7CA4C lockOnFromY, 7CA58 lockOnScaleX, 7CA64 lockOnScaleY, 7CA70 lockOnShrinkX, 7CA7C lockOnShrinkY |
 
+**cdef05** (`src/cdef05/0.c`)
+
+| group | functions |
+|---|---|
+| The enemy skills' hits | 7C000 Btl_FxEnemyAttack, 7C07C Btl_FxEnemyAilment, 7C0FC Btl_FxEnemyFlame, 7C198 Btl_FxEnemyFreeze, 7C234 Btl_FxEnemyMagic |
+| The enemy skills' effects | 7C2B4 Btl_FxEnemyBolt, 7C394 Btl_FxEnemyBlast, 7C49C Btl_FxEnemyMissile, 7C5AC Btl_FxEnemyBeam, 7C714 Btl_FxEnemyBreath, 7C85C Btl_FxEnemyFireball, 7C9B8 Btl_FxEnemyFireBreath, 7CAE4 func_8017CAE4, 7CB80 Btl_FxEnemyMindDamage, 7CCCC Btl_FxEnemyEmLaser, 7CE34 func_8017CE34, 7CF2C func_8017CF2C, 7D010 Btl_FxEnemyCrimsonStorm, 7D178 Btl_FxEnemyInvert, 7D1E8 Btl_FxEnemyNegativeRainbow, 7D448 Btl_FxRainbowHit |
+| Their handlers | 7D4C0 Btl_EffectBolt, 7D778 Btl_EffectBlast, 7DB18 Btl_EffectMissile, 7DEB0 Btl_EffectBeam, 7E484 Btl_EffectBreath, 7E8B0 Btl_EffectFireBreath, 7ECB0 func_8017ECB0, 7EEDC Btl_EffectMindDamage, 7F220 Btl_EffectEmLaser, 7FB40 Btl_EffectCrimsonStorm, 80114 func_80180114, 804E4 func_801804E4, 8087C Btl_EffectInvert, 80E80 Btl_EffectNegativeRainbow |
+| .data | 81464 rainbowCluts, 8146C rainbowSprites, 814AC lightBackColor, 814B0 invertCluts |
+
+**cdef06** (`src/cdef06/0.c`)
+
+| group | functions |
+|---|---|
+| The shared effects | 7C000 Btl_SpawnHeal, 7C14C Btl_SpawnGather |
+| The items' effects | 7C290 Btl_FxHealBerry, 7C2B4 Btl_FxPotionBerry, 7C2D8 Btl_FxMegaBerry, 7C2FC Btl_FxMagicCarrot, 7C328 Btl_SpawnRevive, 7C474 Btl_FxReviveFruit, 7C494 Btl_FxFullRevive, 7C5FC Btl_FxCure, 7C628 Btl_FxNectar, 7C654 Btl_FxSheriffWhop, 7C65C Btl_FxBulletClip |
+| Their handlers | 7C798 Btl_EffectHeal, 7CB60 Btl_EffectBulletClip, 7CF60 Btl_EffectGather, 7D4F0 Btl_EffectRevive, 7DA38 Btl_EffectSparkle |
+| .data | 7DE34 cureSprites, 7DE54 lightBackColor |
+
+**cdef07** (`src/cdef07/0.c`)
+
+| group | functions |
+|---|---|
+| The shared effects | 7C000 Btl_SpawnAura, 7C120 Btl_SpawnMotes, 7C328 Btl_SpawnSpread, 7C488 Btl_SpawnSwell, 7C5C4 Btl_SpawnHeal, 7C704 Btl_SpawnGather |
+| The spells' effects | 7C848 Btl_FxShield, 7C8E8 Btl_FxProtect, 7C988 Btl_FxSuction, 7C9A8 Btl_FxHide, 7CAF0 Btl_SpawnRevive, 7CC30 Btl_FxRevive, 7CC50 Btl_FxHeal, 7CC78 Btl_FxAwaken, 7CC98 Btl_FxField, 7CD34 Btl_FxDarkBlow, 7CD54 Btl_FxLightBlow, 7CD74 Btl_StepBlowRays, 7CFD4 Btl_RunBlowSpell, 7D368 Btl_FxRage, 7D3E8 Btl_FxReflect, 7D408 Btl_FxAirScreen, 7D4FC Btl_FxQuick |
+| Their handlers | 7D59C Btl_EffectAura, 7DB0C Btl_EffectMotes, 7DD20 Btl_EffectSpread, 7E128 Btl_EffectHeal, 7E4F0 Btl_EffectGather, 7EA80 Btl_EffectHide, 7EFC8 Btl_EffectRevive, 7F510 Btl_EffectField, 7F978 Btl_EffectAirScreen |
+| .data | 7FCD4 blowRays, 7FED4 lightBackColor, 7FED8 hideBackColor |
+
+**cdef08** (`src/cdef08/C4.c`, `src/cdef08/30AC.c`)
+
+| group | functions |
+|---|---|
+| Break, Arm. Down, Slow Down and the ailments | 7C0C4 Btl_SpawnRiseRing, 7C1F0 Btl_FxBreak, 7C354 Btl_FxBreakHit, 7C3D0 Btl_FxArmDown, 7C3F8 Btl_FxSlowDown |
+| Sleep | 7C420 Btl_FxSleepStart, 7C4D8 Btl_FxSleep, 7C634 Btl_FxSleepHit |
+| Analyze | 7C6F4 Btl_RunAnalyzeSpell |
+| Freeze | 7CC60 Btl_FxFreeze, 7CDA4 Btl_FxFreezeModel, 7CE90 Btl_FxFreezeHit |
+| Dispell | 7CF28 Btl_FxDispell, 7CF98 Btl_FxDispellHit |
+| Prison | 7D090 Btl_FxPrison, 7D18C Btl_FxPrisonHit, 7D1D8 Btl_RunPrisonSpell |
+| The handlers | 7DA18 Btl_EffectBreak, 7E008 Btl_LeaveRingTrail, 7E06C Btl_EffectRiseRing, 7E45C Btl_EffectSleep, 7E82C Btl_EffectFreeze, 7EDDC Btl_EffectFreezeModel |
+| The handlers, continued | 7F0AC Btl_EffectTargetLight, 7F2B8 Btl_EffectDispell, 7F5D8 Btl_EffectPrison |
+| .data | 7F994 analyzeDelays, 7F9D4 lightBackColor |
+
+**cdef09** (`src/cdef09/54.c`)
+
+| group | functions |
+|---|---|
+| Flash | 7C054 Btl_FxFlashStart, 7C07C Btl_FxFlash, 7C1BC Btl_FxEnemyAilment |
+| Blast | 7C23C Btl_FxBlast, 7C334 Btl_FxBlastRise |
+| Flame | 7C528 Btl_FxFlame, 7C6E8 Btl_FxFlameHit |
+| Confusion | 7C764 Btl_FxConfusion, 7C878 Btl_FxConfusionHit |
+| Valkyrie | 7C8C4 Btl_FxValkyrie, 7CBCC Btl_RunValkyrieSpell |
+| Spark | 7CFE8 Btl_FxSpark |
+| Silence | 7D140 Btl_FxSilence, 7D2B0 Btl_FxSilenceHit |
+| Vortex | 7D398 Btl_FxVortex, 7D468 Btl_FxVortexHit |
+| Their handlers | 7D4D8 Btl_EffectBlast, 7DD28 Btl_EffectBlastRise, 7E194 Btl_EffectFlame, 7E9F0 Btl_EffectConfusion, 7EDA8 Btl_EffectValkyrie, 7F1B8 Btl_EffectSpark, 7F53C Btl_EffectSilence, 7F7CC Btl_EffectSilenceHit, 7FAEC Btl_EffectVortex, 803AC Btl_SetFlashRing, 804EC Btl_EffectFlashRing, 8074C Btl_EffectFlash |
+| .data | 80B3C valkyrieGroups, 80B5C valkyrieSlots, 80B7C lightBackColor, 80B80 flashLightPos, 80BB0 flashRadii |
+
+**cdef10** (`src/cdef10/0.c`)
+
+| group | functions |
+|---|---|
+| The shared effects | 7C000 Btl_SpawnAura, 7C120 Btl_SpawnMotes, 7C328 Btl_SpawnSpread, 7C488 Btl_SpawnSwell, 7C5C4 Btl_SpawnHeal, 7C710 Btl_SpawnGather |
+| The spells' effects | 7C854 Btl_FxLifeGuard, 7C874 Btl_FxHyper, 7C940 Btl_SpawnRevive, 7CA80 Btl_FxHiRevive, 7CBF4 Btl_FxHiHeal, 7CC1C Btl_FxRestore, 7CD74 Btl_FxCounterUp, 7CDA4 Btl_FxAntiMagic, 7CE40 Btl_FxBomb, 7CF80 Btl_FxSoulGuard, 7D0C0 Btl_FxLockState |
+| Their handlers | 7D1D8 Btl_EffectAura, 7D770 Btl_EffectMotes, 7D984 Btl_EffectSpread, 7DD8C Btl_EffectHeal, 7E154 Btl_EffectRevive, 7E69C Btl_EffectSparkle, 7EA98 Btl_EffectGather, 7F028 Btl_EffectField, 7F490 Btl_EffectCoil |
+| .data | 7F6DC restoreSprites, 7F6E4 auraCluts, 7F714 lightBackColor |
+
+**cdef11** (`src/cdef11/24.c`)
+
+| group | functions |
+|---|---|
+| The spells' effects | 7C024 Btl_FxSaint, 7C168 Btl_FxSaintHit, 7C200 func_8017C200, 7C208 Btl_FxLifeDrain, 7C34C Btl_FxBanish, 7C3BC Btl_FxBanishHit, 7C500 func_8017C500 |
+| Their handlers | 7C508 Btl_EffectSaint, 7CA8C Btl_EffectAwakenCopy, 7CE9C Btl_EffectLifeDrain, 7D188 Btl_EffectTargetLight, 7D394 Btl_EffectBanish, 7D700 func_8017D700 |
+| .data | 7D720 lightBackColor, 7D728 banishShrink |
+
+**cdef12** (`src/cdef12/0.c`)
+
+| group | functions |
+|---|---|
+| The spells' effects | 7C000 Btl_FxRainbow, 7C258 Btl_FxRainbowHit, 7C2D0 Btl_FxDarkness, 7C414 Btl_FxDarknessHit, 7C4AC Btl_FxMpDrain, 7C5F0 Btl_FxLuckyShot, 7C7EC Btl_FxLuckyShotHit |
+| Their handlers | 7C854 Btl_EffectRainbow, 7CE3C Btl_EffectDarkness, 7D3C0 Btl_EffectMpDrain, 7D6AC Btl_EffectLuckyShot |
+| .data | 7DCD0 rainbowCluts, 7DCD8 rainbowSprites, 7DCF0 lightBackColor |
+
 Placeholders that stay, and why:
 - cdef00 func_8017C690, cdef01 func_8017C6AC and cdef02 func_8017C700 set six words that nothing reads, and
   nothing calls them; those words (`D_`) and the unread second vectors beside spawnScale and spawnTurn keep
   their names too.
 - cdef01 func_8017D178 (a burst on the unit) has no caller. cdef02 func_8017D54C and cdef03 func_8017E4C4 are
   empty; cdef04 func_8017C168 does nothing and has no caller.
+- cdef05 func_8017CAE4 with its handler func_8017ECB0 (kind + 6) has no caller; func_8017CE34 with func_80180114
+  (kind + 9) and func_8017CF2C with func_801804E4 (kind + 10) belong to enemySkillKinds[28] and [29], which no enemy
+  skill has.
+- cdef11 func_8017C200, func_8017C500 (no caller) and func_8017D700 (the handler of kind + 5, never started) are
+  empty.
+- D_800D2D30, a common in main's .sbss: cdef08 (Break) and cdef09 (Flame, Valkyrie) point it at a move of a local
+  entry, and no main code reaches it. Its role is open.
+- Named although nothing calls them, as copies of a named function: cdef07 Btl_SpawnGather and Btl_FxAwaken, cdef10
+  Btl_SpawnMotes and Btl_SpawnSwell, cdef11 Btl_EffectAwakenCopy.
 - Named although nothing calls them, for what they do or as a copy: Btl_SpawnScatter (cdef00, cdef01),
   Btl_SpawnGlow and Btl_SpawnSpray in cdef00, Btl_SetSpawnTurn in cdef00-02, Btl_FxCirclingOrbs, Btl_FxSkyBeam,
   and cdef02's Btl_StepPhazerZapp (cdef03's step).
 - Flag 0x40, set by the Prism Ray and the Bazooka's blast, has no reader and stays a number.
 
-Main calls nine of these by name (addresses it uses for one overlay only): Btl_FxFuryShot, Btl_FxMystic,
-Btl_FxPsychoCrack, Btl_FxFastDrawHit, Btl_FxMeteorDiveHit, Btl_FxHealBlade, Btl_FxWildBunchStart, Btl_FxWildBunch
-and Btl_FxWildBunchSpray. func_8017C000 (cdef04: Btl_FxLockOn), func_8017CFC8 (cdef02: Btl_FxMeteorDiveStart)
-and func_8017CE90 (cdef08: Btl_FxFreezeHit) are other functions in other overlays, so main keeps the address.
+Main calls these functions by name where it uses the address for one overlay only (`config/symbols.main.txt`, the
+block after "Battle overlays"). At eight addresses other overlays have another function that main (or its tables of
+enemy skills and Guardians) also starts there, so main keeps the address and a comment names the overlay's function:
+
+| address | main's use |
+|---|---|
+| 0x8017C000 | cdef04 Btl_FxLockOn (712B4), cdef12 Btl_FxRainbow (7762C), cdef05 Btl_FxEnemyAttack (enemySkillKinds) |
+| 0x8017C07C | cdef09 Btl_FxFlash (7762C), cdef05 Btl_FxEnemyAilment (enemySkillKinds) |
+| 0x8017C2B4 | cdef06 Btl_FxPotionBerry (7D52C), cdef05 Btl_FxEnemyBolt (enemySkillKinds) |
+| 0x8017C65C | cdef06 Btl_FxBulletClip (7EDCC) |
+| 0x8017CBF4 | cdef10 Btl_FxHiHeal (7762C) |
+| 0x8017CF28 | cdef08 Btl_FxDispell (7762C) |
+| 0x8017CFC8 | cdef02 Btl_FxMeteorDiveStart (7762C) |
+| 0x8017D368 | cdef07 Btl_FxRage (7762C) |
+
+The last five are also entries of 8CCB8's table of Guardian effects.
 
 ## 5. BIN\CDGD.BIN: modules cdgd00-cdgd20 (part 1)
 
@@ -312,7 +438,7 @@ cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
   model loop share one counter (BUG, R36).
 - **Others:** cdef00 Btl_EffectScatter (MIN/MAX in the form a < b ? a : b; `( flags & 0x20 ) != 0`)
   and its twins cdef01 Btl_EffectScatter, cdef02 Btl_EffectScatter; cdef06 Btl_EffectSparkle (twin cdef10
-  Btl_EffectSparkle), func_8017CB60 (implicit int: retail keeps $v0 live at the exit, so a
+  Btl_EffectSparkle), Btl_EffectBulletClip (implicit int: retail keeps $v0 live at the exit, so a
   delay slot stays empty); cdef05 Btl_EffectMissile.
 
 ### Part 6 (2026-11-29): unused stack areas (group B) in cdef/cdgd
@@ -1353,7 +1479,7 @@ main points into any of the data blocks above.
 
 ## 8. Open points
 
-1. **0x8017C654**, which 7D52C calls, is not a function start in any CDEF/CDGD entry (section 4).
+1. ~~0x8017C654~~: solved, it is cdef06's empty Btl_FxSheriffWhop (section 4).
 2. **CDSTG between t_size and 0x15000:** code fragments. Stale buffer contents is the likely reading, but
    it is not verified.
 3. **CDSTG .data:** partly attributed: the common unit's table D_8015F6DC is C in all 127 programs (2026-11-28); the map units' handler tables are still asm. Otherwise not attributed to the units. It holds the map unit's handler table and the common

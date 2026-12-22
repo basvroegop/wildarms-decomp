@@ -465,13 +465,33 @@ modules en alle workers:
   - Constanten: `FXKIND_CDEFnn` (de honderdtallen van main), main's eigen soorten `FXKIND_PLAIN` .. `FXKIND_FADE_OUT` en de
     gedeelde vlaggen `FXF_*` in `btl_local.h`; de soorten, modes en eigen vlaggen van een overlay in haar header.
   - Main noemt een overlayfunctie alleen bij naam als hij het adres voor één overlay gebruikt (negen functies, blok achter
-    "Battle overlay" in `symbols.main.txt`); anders blijft `func_8017xxxx` staan, met de overlaynaam in commentaar. Een
+    "Battle overlays" in `symbols.main.txt`); anders blijft `func_8017xxxx` staan, met de overlaynaam in commentaar. Een
     tweeling krijgt in elke overlay dezelfde naam (cdef03/cdef08 `Btl_FxFreezeHit`).
 
   Alleen op gedrag berusten Scatter, Glow, Spray, Models, SkyBeam, CirclingOrbs en `Btl_MoveStretchIn`. Houden hun placeholder:
   cdef00 `func_8017C690`, cdef01 `func_8017C6AC`, cdef02 `func_8017C700` (zetten zes woorden die niemand leest), cdef01
   `func_8017D178` (geen caller) en de lege cdef02 `func_8017D54C`, cdef03 `func_8017E4C4`, cdef04 `func_8017C168`. Het commentaar van
   alle cdef- en cdgd-units volgt nu de membernamen van main's typen. Kaart per overlay: `reports/overlays.md` §4.
+- **Naamronde 129 (lane 129, 2026-12-22): de effect-overlays cdef05-cdef12.** Volgens het patroon van ronde 128. Welke
+  skill een overlay bedient, volgt weer uit main (sterk bewijs: `actionFiles_t.ids[0]`, `spellCmds`, `itemCmds`,
+  `enemySkillKinds`, met `spellNames`, `itemNames`, `enemySkillNames`): cdef05 = de meeste enemy skills, cdef06 = de items,
+  cdef07 en cdef10 = Cecilia's spreuken op de partij, cdef08, cdef09, cdef11 en cdef12 = haar spreuken op vijanden (met
+  enkele enemy skills). Aanvullingen op het patroon, ook voor cdgd00-20:
+  - `Btl_Fx<Skill>Start`/`Btl_Fx<Skill>`/`Btl_Fx<Skill>Hit`: de eerste, tweede en laatste callback van een skill (Sleep, Flash).
+  - `Btl_Run<Skill>Spell`: een hele commandohandler in de overlay (Blow, Analyze, Prison, Valkyrie).
+  - `Btl_FxEnemy<Familie>`: een callback van een record van `enemySkillKinds` dat veel skills bedient (cdef05).
+  - `Btl_Spawn<Naam>` start in een overlay zonder spawner zelf de gedeelde soort `FXKIND_<NAAM>`.
+  - Een overlaynaam mag niet gelijk zijn aan een main-functie op een ander adres: de overlay verliest dan ongemerkt die
+    functie (de gate faalt, `make progress` telt er een minder). Daarom `Btl_EffectRiseRing` (cdef08) en `Btl_EffectAwakenCopy`
+    (cdef11, bytetweeling van main's `Btl_EffectAwaken`).
+
+  Main gebruikt de naam waar hij het adres voor één overlay gebruikt; acht adressen houden `func_8017xxxx` met de
+  overlaynaam in commentaar (C000, C07C, C2B4, C65C, CBF4, CF28, CFC8, D368). `0x8017C654` is opgelost: cdef06's lege
+  `Btl_FxSheriffWhop`. Alleen op gedrag berusten Aura, Motes, Spread, Swell, Gather, Sparkle, Coil, RiseRing, TargetLight,
+  BlastRise, FreezeModel, FlashRing en in cdef05 de familienamen (Attack, Ailment, Magic, Bolt, Blast, Missile, Beam, Breath,
+  Fireball, Invert). Houden hun placeholder: cdef05 `func_8017CAE4`/`func_8017ECB0` (geen caller) en `func_8017CE34`/
+  `func_80180114`, `func_8017CF2C`/`func_801804E4` (`enemySkillKinds[28]`/`[29]`, die geen skill heeft), de lege cdef11
+  `func_8017C200`, `func_8017C500`, `func_8017D700`, en `D_800D2D30`. Kaart per overlay: `reports/overlays.md` §4.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -1068,7 +1088,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   - binnen 8CCB8 het menublok vanaf 0x800A6548 (lane 116: eerder vanaf 0x800A6510, `Menu_GetScreenImage`; `reports/units.md` §5);
   - `6491C | 6824C`;
   - `Fld_ResetMapProgram` (was `func_8002FAA8`) (unit 1EE88) hoort waarschijnlijk in 1EEF4.
-- **Overlays:** `0x8017C654` is in geen enkele entry een functiestart; de `.data` van CDSTG is nog niet aan
+- **Overlays:** de `.data` van CDSTG is nog niet aan
   units toegewezen.
 
 ### Rule-wijzigingen ten opzichte van de catalogus
@@ -1211,7 +1231,7 @@ Open:
      en CDEN. Zie `reports/overlays.md`.
    - **Totaal:** 165 byte gates, en een schone rebuild duurt ongeveer 2 minuten.
    - **Open:**
-     - `0x8017C654` (een aanroep vanuit 7D52C) is in geen enkele CDEF/CDGD-entry een functiestart;
+     - ~~`0x8017C654` (een aanroep vanuit 7D52C)~~: opgelost (lane 129), cdef06's lege `Btl_FxSheriffWhop`;
      - de `.data` van CDSTG is nog niet aan units toegewezen;
      - de gecomprimeerde resources in de databestanden zijn niet uitgepakt, dus verborgen code is daar nog niet
        uitgesloten. Oude tekst:
