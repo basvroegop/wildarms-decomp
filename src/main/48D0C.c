@@ -335,8 +335,8 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
         pick = win->mode == 902 || win->mode == 903;
         if ( pick ) {
             word = 0;
-            if ( win->menu == MENU_ITEM && gameState.itemCounts[menuState->unk_C] != 0 ) {
-                word = gameState.items[menuState->unk_C] == 0xF0;
+            if ( win->menu == MENU_ITEM && gameState.itemCounts[menuState->itemSlot] != 0 ) {
+                word = gameState.items[menuState->itemSlot] == 0xF0;
             }
         }
         Menu_SetDrawTarget( ot, panel );
@@ -409,7 +409,7 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
         if ( pick ) {
             id = gameState.party.ids[win->cursor[1]];
             Game_CalcStats( &gameState.chars[id], -1, -1 );
-            if ( win->menu == MENU_ITEM && gameState.itemCounts[menuState->unk_C] != 0 ) {
+            if ( win->menu == MENU_ITEM && gameState.itemCounts[menuState->itemSlot] != 0 ) {
                 if ( word ) {
                     // the width of the word: a flat index into the 7-byte rows and a test at
                     // the top, as func_8005E17C
@@ -426,9 +426,9 @@ s32 func_8005A3EC( menuWindow_t *win, u_long *ot )
                         Menu_SetTPage( 0x380, 0x100 );
                     }
                 } else {
-                    if ( gameState.items[menuState->unk_C] >= 28
-                         && gameState.items[menuState->unk_C] < 32 ) {
-                        i = gameState.items[menuState->unk_C] - 28;
+                    if ( gameState.items[menuState->itemSlot] >= 28
+                         && gameState.items[menuState->itemSlot] < 32 ) {
+                        i = gameState.items[menuState->itemSlot] - 28;
                         if ( D_801064C0[0][i] < 999 ) {
                             Menu_SetTPage( 0x3C0, 0x100 );
                             Menu_DrawSprt( i % 2 * 56 + 60, i / 2 * 12 + 166, 6, 8,

@@ -1,8 +1,12 @@
-// 83188.c -- purpose open (placeholder unit name, R7): menu windows split off 827E4 by their own
-// copies of "%8s" and "%4d" (boundary evidence in reports/units.md)
+// 83188.c -- the battle menu's windows for a member (invented names, R7; reports/units.md section
+// 5): the unit formation window (battleMenuWindows[9], "Unit: Change unit formation."), the status
+// window (battleMenuWindows[7]), the item checks, the item window (battleMenuWindows[1]) and the
+// skill window (battleMenuWindows[3]: Rudy's ARMs, Jack's Fast Draws, Cecilia's spells)
 
 #include "common.h"
 #include "main/main.h"
+
+/* ===== Commons and this unit's .sbss ===== */
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 partySize;
@@ -12,57 +16,59 @@ s32 D_800D2EAC;
 s32 D_800D2EC0;
 
 // This unit's .sbss, reached through $gp
-s32 D_800D2B08;     // party slots still to place (func_80093E68)
-s32 D_800D2B0C;
-s32 D_800D2B10;
-u8  D_800D2B18;
+s32 formationLeft;     // party slots still to place (Btl_FormationWinUpdate)
+s32 formationLastStep;
+s32 statusOrderPlace;
+u8  skillTargetBits;
 
+
+/* ===== The unit formation window ===== */
 
 /*
 ================
-func_80093DA8
+Btl_FormationWinOpen
 
-Window handler 1 (open): copies the party into D_800DD318 and clears the new order
+WINMSG_OPEN: copies the party into formationOld and clears the new order
 ================
 */
-void func_80093DA8( menuWindow_t *win )
+void Btl_FormationWinOpen( menuWindow_t *win )
 {
     s32 i;
 
     for ( i = 0; i < partySize; i++ ) {
-        D_800DD318[i] = partyList.ids[i];
-        D_800DD324[i] = -1;
+        formationOld[i] = partyList.ids[i];
+        formationNew[i] = -1;
     }
     win->mode = 0;
     win->top = 0;
-    D_800D2B08 = partySize;
+    formationLeft = partySize;
     win->cursor[0] = menuState->slot;
-    Menu_OpenWindow( win, D_800DD2E8, 2 );
+    Menu_OpenWindow( win, btlFormationWinPanels, 2 );
 }
 
 /*
 ================
-func_80093E40
+Btl_FormationWinClose
 
-Window handler 2 (release): releases the window and its 2 panels
+WINMSG_CLOSE: releases the window and its 2 panels
 ================
 */
-void func_80093E40( menuWindow_t *win )
+void Btl_FormationWinClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800DD2E8, 2 );
+    Menu_CloseWindow( win, btlFormationWinPanels, 2 );
 }
 
 /*
 ================
-func_80093E68
+Btl_FormationWinUpdate
 
-Window handler 3 (update): the party order window. Steps 0-2 pick the member for each new slot
-(D_800DD318 holds those left to pick, D_800DD324 the new order, D_800DD330 the cursor of each
-step); step 3 confirms and reorders the party. Cancel takes back the last pick, or leaves the
-window on step 0
+WINMSG_UPDATE: the party order window. Steps 0-2 pick the member for each new slot (formationOld
+holds those left to pick, formationNew the new order, formationCursors the cursor of each step);
+step 3 confirms and reorders the party. Cancel takes back the last pick, or leaves the window on
+step 0
 ================
 */
-s32 func_80093E68( menuWindow_t *win )
+s32 Btl_FormationWinUpdate( menuWindow_t *win )
 {
     btlCtx_t *ctx;
     s32 ret;
@@ -75,7 +81,7 @@ s32 func_80093E68( menuWindow_t *win )
     ret = 0;
     ctx = btlCtx;
     D_800D2C50 &= ~0x8000000;
-    switch ( Menu_MoveCursor( win, D_800D2B08, D_800D2B08, 1, 0 ) ) {
+    switch ( Menu_MoveCursor( win, formationLeft, formationLeft, 1, 0 ) ) {
     case 1:
         switch ( win->mode ) {
         case 0:
@@ -83,31 +89,31 @@ s32 func_80093E68( menuWindow_t *win )
         case 2:
             // j walks the slots, i counts the members left to place, up to the cursor
             i = -1;
-            D_800DD330[win->mode] = win->cursor[0];
+            formationCursors[win->mode] = win->cursor[0];
             for ( j = 0; i != win->cursor[0]; j++ ) {
-                if ( D_800DD318[j] != -1 ) {
+                if ( formationOld[j] != -1 ) {
                     i++;
                 }
             }
-            D_800DD324[win->mode] = D_800DD318[j - 1];
-            D_800DD318[j - 1] = -1;
-            if ( --D_800D2B08 == 0 ) {
-                D_800D2B0C = win->mode;
+            formationNew[win->mode] = formationOld[j - 1];
+            formationOld[j - 1] = -1;
+            if ( --formationLeft == 0 ) {
+                formationLastStep = win->mode;
                 win->mode = 2;
                 win->cursor[0] = 0;
-            } else if ( D_800D2B08 == win->cursor[0] ) {
-                win->cursor[0] = D_800D2B08 - 1;
+            } else if ( formationLeft == win->cursor[0] ) {
+                win->cursor[0] = formationLeft - 1;
             }
             win->mode++;
             break;
         case 3:
             for ( i = 2; i >= 0; i-- ) {
                 for ( j = 0; j < partySize; j++ ) {
-                    if ( D_800DD324[i] >= 0 && D_800DD324[i] == gameState.unk_420[j] ) {
+                    if ( formationNew[i] >= 0 && formationNew[i] == gameState.formation[j] ) {
                         for ( k = j; k > 0; k-- ) {
-                            gameState.unk_420[k] = gameState.unk_420[k - 1];
+                            gameState.formation[k] = gameState.formation[k - 1];
                         }
-                        gameState.unk_420[k] = D_800DD324[i];
+                        gameState.formation[k] = formationNew[i];
                         break;
                     }
                 }
@@ -129,28 +135,28 @@ s32 func_80093E68( menuWindow_t *win )
             break;
         case 1:
         case 2:
-            D_800D2B08++;
+            formationLeft++;
             for ( i = 0; i < partySize; i++ ) {
-                if ( partyList.ids[i] == D_800DD324[partySize - D_800D2B08] ) {
-                    D_800DD318[i] = partyList.ids[i];
+                if ( partyList.ids[i] == formationNew[partySize - formationLeft] ) {
+                    formationOld[i] = partyList.ids[i];
                     break;
                 }
             }
-            D_800DD324[partySize - D_800D2B08] = -1;
+            formationNew[partySize - formationLeft] = -1;
             win->mode--;
-            win->cursor[0] = D_800DD330[win->mode];
+            win->cursor[0] = formationCursors[win->mode];
             break;
         case 3:
-            D_800D2B08++;
+            formationLeft++;
             for ( i = 0; i < partySize; i++ ) {
-                if ( partyList.ids[i] == D_800DD324[partySize - D_800D2B08] ) {
-                    D_800DD318[i] = partyList.ids[i];
+                if ( partyList.ids[i] == formationNew[partySize - formationLeft] ) {
+                    formationOld[i] = partyList.ids[i];
                     break;
                 }
             }
-            D_800DD324[partySize - D_800D2B08] = -1;
-            win->mode = D_800D2B0C;
-            win->cursor[0] = D_800DD330[win->mode];
+            formationNew[partySize - formationLeft] = -1;
+            win->mode = formationLastStep;
+            win->cursor[0] = formationCursors[win->mode];
             break;
         }
         break;
@@ -167,15 +173,15 @@ s32 func_80093E68( menuWindow_t *win )
 
 /*
 ================
-func_800942A8
+Btl_FormationWinDraw
 
-Window handler 4 (draw): the slot numbers, the party in its old order (or "OK?" in mode 3),
+WINMSG_DRAW: the slot numbers, the party in its old order (or "OK?" in mode 3),
 the new order so far, and the cursor. Each list row is at y = row * 16 + 10, like the slot
 numbers: retail keeps that y in a register of its own (a reduced induction variable), so the
 row is counted, not the y
 ================
 */
-void func_800942A8( menuWindow_t *win, u_long *ot )
+void Btl_FormationWinDraw( menuWindow_t *win, u_long *ot )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
     // R36: declared, unused
@@ -195,7 +201,7 @@ void func_800942A8( menuWindow_t *win, u_long *ot )
         if ( win->mode != 3 ) {
             row = 0;
             for ( i = 0; i < partySize; i++ ) {
-                id = D_800DD318[i];
+                id = formationOld[i];
                 if ( id != -1 ) {
                     Menu_Printf( 112, row * 16 + 10, textColour, 0, "%8s", charNames[id] );
                     row++;
@@ -207,7 +213,7 @@ void func_800942A8( menuWindow_t *win, u_long *ot )
         }
         textSpacing.unk_0 = -8;
         for ( i = 0; i < partySize; i++ ) {
-            id = D_800DD324[i];
+            id = formationNew[i];
             if ( id == -1 ) {
                 break;
             }
@@ -222,40 +228,43 @@ void func_800942A8( menuWindow_t *win, u_long *ot )
     }
 }
 
-RECT D_800CA488[2] = {
+RECT btlFormationWinRects[2] = {
     { 0, 0, 96, 64 },
     { 96, 0, 96, 64 }
 };
 
-menuWindowHandler_t D_800CA498[6] = {
+menuWindowHandler_t btlFormationWinHandlers[6] = {
     Menu_WinSetup,
-    func_80093DA8,
-    func_80093E40,
-    func_80093E68,
-    func_800942A8,
+    Btl_FormationWinOpen,
+    Btl_FormationWinClose,
+    Btl_FormationWinUpdate,
+    Btl_FormationWinDraw,
     Menu_WinDrawPanels
 };
 
 /*
 ================
-func_80094514
+Btl_FormationWindow
 
-Window message dispatcher: runs handler msg of D_800CA498
+battleMenuWindows[9]'s dispatcher: runs handler msg of btlFormationWinHandlers
 ================
 */
-void func_80094514( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Btl_FormationWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800CA498[msg]( win, arg2, arg3, D_800DD2E8, D_800CA488, 2, 2 );
+    btlFormationWinHandlers[msg]( win, arg2, arg3, btlFormationWinPanels, btlFormationWinRects, 2,
+                                  2 );
 }
+
+/* ===== The status window ===== */
 
 /*
 ================
-func_80094570
+Btl_ShowMemberName
 
-Prints the name of the character in party slot slot
+Prints the name of the character in party slot slot (coloured by Menu_CharColour)
 ================
 */
-void func_80094570( s32 slot )
+void Btl_ShowMemberName( s32 slot )
 {
     s32 id;
 
@@ -265,20 +274,20 @@ void func_80094570( s32 slot )
 
 /*
 ================
-func_800945F4
+Btl_StatusWinSetup
 
-Window handler 0 (set up): the four gouraud quads of D_800DD370 (the first of each pair
+WINMSG_SETUP: the four gouraud quads of statusGaugePolys (the first of each pair
 grey), then the panels at their rects
 ================
 */
-void func_800945F4( menuPanel_t *base )
+void Btl_StatusWinSetup( menuPanel_t *base )
 {
     POLY_G4 *p;
     s32 i;
     s32 j;
 
     for ( i = 0; i < 2; i++ ) {
-        p = D_800DD370[i];
+        p = statusGaugePolys[i];
         for ( j = 0; j < 2; j++, p++ ) {
             SetPolyG4( p );
             SetSemiTrans( p, 0 );
@@ -291,47 +300,49 @@ void func_800945F4( menuPanel_t *base )
             }
         }
     }
-    Menu_AddPanels( base, D_800DD340, D_800CA4B0, PANELF_NO_SHADOW | PANELF_INSTANT, 2 );
+    Menu_AddPanels( base, btlStatusWinPanels, btlStatusWinRects, PANELF_NO_SHADOW | PANELF_INSTANT,
+                    2 );
 }
 
 /*
 ================
-func_80094708
+Btl_StatusWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: mode 500 on the current member, with its place in the order and its name
 ================
 */
-void func_80094708( menuWindow_t *win )
+void Btl_StatusWinOpen( menuWindow_t *win )
 {
     s32 id;
 
     id = partyList.ids[menuState->slot];
     win->mode = 500;
-    D_800D2B10 = btlCtx->party->unit[id].orderPlace;
-    Menu_OpenWindow( win, D_800DD340, 2 );
-    func_80094570( menuState->slot );
+    statusOrderPlace = btlCtx->party->unit[id].orderPlace;
+    Menu_OpenWindow( win, btlStatusWinPanels, 2 );
+    Btl_ShowMemberName( menuState->slot );
 }
 
 /*
 ================
-func_80094798
+Btl_StatusWinClose
 
-Window handler 2 (release): releases the window and its 2 panels
+WINMSG_CLOSE: releases the window and its 2 panels
 ================
 */
-void func_80094798( menuWindow_t *win )
+void Btl_StatusWinClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800DD340, 2 );
+    Menu_CloseWindow( win, btlStatusWinPanels, 2 );
 }
 
 /*
 ================
-func_800947C0
+Btl_StatusWinUpdate
 
-Window handler 3 (update)
+WINMSG_UPDATE: in mode 500 a pick swaps the current member's place in the order
+(Btl_SwapOrderPlace with statusOrderPlace)
 ================
 */
-s32 func_800947C0( menuWindow_t *win )
+s32 Btl_StatusWinUpdate( menuWindow_t *win )
 {
     D_800D2C50 &= ~0x08000000;
     D_800D2CB4 &= ~0x2;
@@ -339,7 +350,7 @@ s32 func_800947C0( menuWindow_t *win )
         switch ( Menu_MoveCursor( win, 1, 1, 1, 0 ) ) {
         case 1:
         case 2:
-            Btl_SwapOrderPlace( menuState->slot, D_800D2B10 );
+            Btl_SwapOrderPlace( menuState->slot, statusOrderPlace );
             break;
         case -1:
         case 0:
@@ -356,14 +367,14 @@ s32 func_800947C0( menuWindow_t *win )
 
 /*
 ================
-func_8009488C
+Btl_StatusWinDraw
 
-Window handler 4 (draw): the current character's status panel: the gauge (two gouraud quads of
-D_800DD370[buf], the part still to come and the whole), its level boxes, the state icons and the
-two value pairs of ch
+WINMSG_DRAW: the current character's status panel: the gauge (two gouraud quads of
+statusGaugePolys[buf], the part still to come and the whole), its level boxes, the state icons and
+the two value pairs of ch
 ================
 */
-void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
+void Btl_StatusWinDraw( menuWindow_t *win, u_long *ot, s32 buf )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
     // R36: declared, unused
@@ -391,15 +402,15 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
             win->panel.rect.x = func_80090584( 7 );
         }
         Game_CalcStats( ch, -1, -1 );
-        rx = D_800CA4B0[0].x;
-        ry = D_800CA4B0[0].y;
+        rx = btlStatusWinRects[0].x;
+        ry = btlStatusWinRects[0].y;
         ox = gameSettings.screenX + win->panel.rect.x;
         oy = gameSettings.screenY + win->panel.rect.y;
         Menu_DrawSprt( rx + 12, ry + 28, 16, 8, 40, 0, 960, 263 );
         Menu_DrawSprt( rx + 92, ry + 28, 16, 8, 40, 8, 960, 263 );
         Menu_DrawSprt( rx + 8, ry + 44, 32, 8, 112, 40, 960, 263 );
         Menu_SetTPage( 896, 256 );
-        p = D_800DD370[buf];
+        p = statusGaugePolys[buf];
         Btl_UpdateGauge( &ctx->party->unit[id], GAUGE_LEVEL );
         i = ctx->party->unit[id].gauge;
         level = i - ctx->party->unit[id].forceCost;
@@ -462,39 +473,41 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
     }
 }
 
-s32 D_800D28BC = 0;
+s32 dualCastPicked = 0;
 
-RECT D_800CA4B0[2] = {
+RECT btlStatusWinRects[2] = {
     { 0, 0, 176, 64 },
     { 640, 20, 80, 32 }
 };
 
-menuWindowHandler_t D_800CA4C0[6] = {
-    func_800945F4,
-    func_80094708,
-    func_80094798,
-    func_800947C0,
-    func_8009488C,
+menuWindowHandler_t btlStatusWinHandlers[6] = {
+    Btl_StatusWinSetup,
+    Btl_StatusWinOpen,
+    Btl_StatusWinClose,
+    Btl_StatusWinUpdate,
+    Btl_StatusWinDraw,
     Menu_WinDrawPanels
 };
 
 /*
 ================
-func_8009506C
+Btl_StatusWindow
 
-Window message dispatcher: runs handler msg of D_800CA4C0
+battleMenuWindows[7]'s dispatcher: runs handler msg of btlStatusWinHandlers
 ================
 */
-void func_8009506C( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Btl_StatusWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800CA4C0[msg]( win, arg2, arg3, D_800DD340, D_800CA4B0, 2, 2 );
+    btlStatusWinHandlers[msg]( win, arg2, arg3, btlStatusWinPanels, btlStatusWinRects, 2, 2 );
 }
+
+/* ===== Item checks ===== */
 
 /*
 ================
 Menu_GetItemDef
 
-Entry id of itemDefs
+Item id's itemDefs entry
 ================
 */
 itemDef_t *Menu_GetItemDef( s32 id )
@@ -504,19 +517,20 @@ itemDef_t *Menu_GetItemDef( s32 id )
 
 /*
 ================
-func_800950E4
+Menu_CanUseItem
 
-Tests a flag of entry id: bit 0 of the pair chosen by D_800D2C50 bit 30, from unk_1C when the
-current character is character 2 with force set, else from unk_2
+Whether item id can be used now: in battle (D_800D2C50 bit 30) or outside it, by its itemDef_t
+unk_2 bits, or by its unk_1C bits while the current member is Cecilia using FORCE_MYSTIC
 ================
 */
-s32 func_800950E4( s32 id )
+s32 Menu_CanUseItem( s32 id )
 {
     btlCtx_t *ctx;
     u32 flags;
 
     ctx = btlCtx;
-    if ( partyList.ids[menuState->slot] == 2 && ctx->party->unit[2].force == 1 ) {
+    if ( partyList.ids[menuState->slot] == CHAR_CECILIA
+         && ctx->party->unit[CHAR_CECILIA].force == FORCE_MYSTIC ) {
         flags = Menu_GetItemDef( id )->unk_1C.half >> 9;
         return ( D_800D2C50 & 0x40000000 ) ? flags & 1 : flags & 2;
     } else {
@@ -527,35 +541,38 @@ s32 func_800950E4( s32 id )
 
 /*
 ================
-func_800951A8
+Menu_GetItemTarget
 
-A 5-bit field of entry id: from unk_1C when the current character is character 2 with force
-set, else from unk_2
+Item id's target field (5 bits): from itemDef_t unk_1C while the current member is Cecilia
+using FORCE_MYSTIC, else from unk_2
 ================
 */
-s32 func_800951A8( s32 id )
+s32 Menu_GetItemTarget( s32 id )
 {
     btlCtx_t *ctx;
 
     ctx = btlCtx;
-    if ( partyList.ids[menuState->slot] == 2 && ctx->party->unit[2].force == 1 ) {
+    if ( partyList.ids[menuState->slot] == CHAR_CECILIA
+         && ctx->party->unit[CHAR_CECILIA].force == FORCE_MYSTIC ) {
         return Menu_GetItemDef( id )->unk_1C.half >> 11;
     }
     return ( Menu_GetItemDef( id )->unk_2.half >> 3 ) & 0x1F;
 }
 
+/* ===== The item window ===== */
+
 /*
 ================
-func_80095234
+Btl_ItemWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: mode 100 at the list's last place (menuState itemTop, itemSlot), the list filled
 ================
 */
-void func_80095234( menuWindow_t *win )
+void Btl_ItemWinOpen( menuWindow_t *win )
 {
     win->mode = 100;
-    win->top = menuState->unk_A;
-    win->cursor[0] = menuState->unk_C;
+    win->top = menuState->itemTop;
+    win->cursor[0] = menuState->itemSlot;
     Menu_OpenWindow( win, D_800D2B18_panels, 0 );
     Menu_FillItemList( win );
     D_800D2F88 = D_800D2E80 = ( win->panel.rect.h - 16 ) / 12 * 2;
@@ -563,26 +580,26 @@ void func_80095234( menuWindow_t *win )
 
 /*
 ================
-func_800952C4
+Btl_ItemWinClose
 
-Window handler 2 (release): releases the window (no panels)
+WINMSG_CLOSE: releases the window (no panels)
 ================
 */
-void func_800952C4( menuWindow_t *win )
+void Btl_ItemWinClose( menuWindow_t *win )
 {
     Menu_CloseWindow( win, D_800D2B18_panels, 0 );
 }
 
 /*
 ================
-func_800952EC
+Btl_ItemWinUpdate
 
-Window handler 3 (update): the D_8010E6C0 list. Mode 100 picks an entry, mode 101 picks a
+WINMSG_UPDATE: the item list (D_8010E6C0). Mode 100 picks an entry, mode 101 picks a
 second one: the same entry uses it on the current character (Btl_PickItem), another one swaps
 the two entries
 ================
 */
-s32 func_800952EC( menuWindow_t *win )
+s32 Btl_ItemWinUpdate( menuWindow_t *win )
 {
     btlCtx_t *ctx;
     s32 refresh;
@@ -591,8 +608,8 @@ s32 func_800952EC( menuWindow_t *win )
     s32 result;
     s32 prev;
     s32 id;
-    // RULE-EXCEPTION: R30, val holds func_800951A8's result and later the swapped entry id, kind
-    // the use kind and later the swapped count: retail keeps each pair in one register ($a0,
+    // RULE-EXCEPTION: R30, val holds Menu_GetItemTarget's result and later the swapped entry id,
+    // kind the use kind and later the swapped count: retail keeps each pair in one register ($a0,
     // $t0), which separate locals do not reproduce
     s32 kind;
     s32 val;
@@ -603,9 +620,9 @@ s32 func_800952EC( menuWindow_t *win )
     ctx = btlCtx;
     id = partyList.ids[menuState->slot];
     changed = 0;
-    menuState->unk_A = win->top;
-    menuState->unk_C = win->cursor[0];
-    menuState->unk_8 = D_8010E6C0[win->cursor[0]];
+    menuState->itemTop = win->top;
+    menuState->itemSlot = win->cursor[0];
+    menuState->itemId = D_8010E6C0[win->cursor[0]];
     D_800D2CB4 &= ~0x2;
     win->panel.rect.x = 24;
     result = 0;
@@ -626,7 +643,7 @@ s32 func_800952EC( menuWindow_t *win )
             break;
         case 2:
             result = WINR_CLOSE_STACK;
-            if ( id == 2 && ctx->party->unit[2].force == 1 ) {
+            if ( id == CHAR_CECILIA && ctx->party->unit[CHAR_CECILIA].force == FORCE_MYSTIC ) {
                 result = WINR_CLOSE;
             }
             break;
@@ -650,8 +667,8 @@ s32 func_800952EC( menuWindow_t *win )
             if ( win->cursor[0] == win->cursor[1] ) {
                 win->mode = 102;
                 if ( Btl_GetItemCountLeft( win->cursor[0] ) != 0
-                     && func_800950E4( D_8010E6C0[win->cursor[0]] ) != 0 ) {
-                    if ( D_8010E6C0[win->cursor[0]] == 25 ) {
+                     && Menu_CanUseItem( D_8010E6C0[win->cursor[0]] ) != 0 ) {
+                    if ( D_8010E6C0[win->cursor[0]] == ITEM_BULLET_CLIP ) {
                         if ( func_8003050C( 0 ) != 0 ) {
                             Snd_Play( 1 );
                             result = WINR_CLOSE | WINR_OPEN | 0x8000 | 3;
@@ -662,7 +679,7 @@ s32 func_800952EC( menuWindow_t *win )
                         }
                     } else {
                         Snd_Play( 1 );
-                        val = func_800951A8( D_8010E6C0[win->cursor[0]] );
+                        val = Menu_GetItemTarget( D_8010E6C0[win->cursor[0]] );
                         if ( val != 0 ) {
                             result = WINR_OPEN | 0x200;
                             if ( val & 7 ) {
@@ -677,9 +694,9 @@ s32 func_800952EC( menuWindow_t *win )
                             kind = 0;
                         } else {
                             result = WINR_ACTION | WINR_EXIT;
-                            if ( D_8010E6C0[win->cursor[0]] == 25 ) {
+                            if ( D_8010E6C0[win->cursor[0]] == ITEM_BULLET_CLIP ) {
                                 kind = -3;
-                            } else if ( D_8010E6C0[win->cursor[0]] == 71 ) {
+                            } else if ( D_8010E6C0[win->cursor[0]] == ITEM_DIST_DIMS ) {
                                 kind = -1;
                             } else {
                                 kind = 4;
@@ -760,18 +777,18 @@ s32 func_800952EC( menuWindow_t *win )
 
 /*
 ================
-func_80095904
+Menu_SetItemBright
 
-Sets panel->unk_6 to value, or to half of it unless slot is usable (Btl_GetItemCountLeft) and its
-entry passes func_800950E4; returns Btl_GetItemCountLeft's result
+Sets panel->bright to value, or to half of it unless slot is usable (Btl_GetItemCountLeft) and its
+entry passes Menu_CanUseItem; returns Btl_GetItemCountLeft's result
 ================
 */
-s32 func_80095904( s32 slot, s32 value, menuPanel_t *panel )
+s32 Menu_SetItemBright( s32 slot, s32 value, menuPanel_t *panel )
 {
     s32 ok;
 
     ok = Btl_GetItemCountLeft( slot );
-    if ( ok != 0 && func_800950E4( D_8010E6C0[slot] ) != 0 ) {
+    if ( ok != 0 && Menu_CanUseItem( D_8010E6C0[slot] ) != 0 ) {
         panel->bright = value;
     } else {
         panel->bright = value / 2;
@@ -781,46 +798,49 @@ s32 func_80095904( s32 slot, s32 value, menuPanel_t *panel )
 
 /*
 ================
-func_8009598C
+Btl_ItemWinDraw
 
-Window handler 4 (draw): draws with func_8005B5F8
+WINMSG_DRAW: draws the list with func_8005B5F8
 ================
 */
-void func_8009598C( menuWindow_t *win, u_long *ot )
+void Btl_ItemWinDraw( menuWindow_t *win, u_long *ot )
 {
     func_8005B5F8( win, ot );
 }
 
-RECT D_800CA4D8_rects[] = {};
-menuWindowHandler_t D_800CA4D8[6] = {
+RECT btlItemWinRects[] = {};
+menuWindowHandler_t btlItemWinHandlers[6] = {
     Menu_WinSetup,
-    func_80095234,
-    func_800952C4,
-    func_800952EC,
-    func_8009598C,
+    Btl_ItemWinOpen,
+    Btl_ItemWinClose,
+    Btl_ItemWinUpdate,
+    Btl_ItemWinDraw,
     Menu_WinDrawPanels
 };
 
 /*
 ================
-func_800959AC
+Btl_ItemWindow
 
-Window message dispatcher: runs handler msg of D_800CA4D8 (no panels, no rects)
+battleMenuWindows[1]'s dispatcher: runs handler msg of btlItemWinHandlers (no panels, no rects)
 ================
 */
-void func_800959AC( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Btl_ItemWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800CA4D8[msg]( win, arg2, arg3, D_800D2B18_panels, D_800CA4D8_rects, 0, 2 );
+    btlItemWinHandlers[msg]( win, arg2, arg3, D_800D2B18_panels, btlItemWinRects, 0, 2 );
 }
+
+/* ===== The skill window ===== */
 
 /*
 ================
-func_80095A08
+Btl_SkillWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: with window flag 0x100 mode 200 (a new Dual Cast pick), else 201; at the list's
+last place for the member (with flag 0x8000 at entry 0's), the list filled
 ================
 */
-void func_80095A08( menuWindow_t *win )
+void Btl_SkillWinOpen( menuWindow_t *win )
 {
     s32 cols;
 
@@ -831,16 +851,16 @@ void func_80095A08( menuWindow_t *win )
     }
     if ( win->flags & 0x100 ) {
         win->mode = 200;
-        D_800D28BC = 0;
+        dualCastPicked = 0;
     } else {
         win->mode = 201;
     }
-    win->top = ( win->flags & 0x8000 ) ? menuState->unk_14[0]
-                                           : menuState->unk_14[partyList.ids[menuState->slot]];
+    win->top = ( win->flags & 0x8000 ) ? menuState->skillTop[0]
+                                           : menuState->skillTop[partyList.ids[menuState->slot]];
     win->cursor[1] = win->cursor[0] = ( win->flags & 0x8000 )
-                                    ? menuState->unk_1A[0]
-                                    : menuState->unk_1A[partyList.ids[menuState->slot]];
-    Menu_OpenWindow( win, D_800DD400, 2 );
+                                    ? menuState->skillSlot[0]
+                                    : menuState->skillSlot[partyList.ids[menuState->slot]];
+    Menu_OpenWindow( win, btlSkillWinPanels, 2 );
     Menu_FillSkillList( win, ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : menuState->slot );
     D_800D2EC0 = -1;
     D_800D2EAC = -1;
@@ -849,21 +869,21 @@ void func_80095A08( menuWindow_t *win )
 
 /*
 ================
-func_80095BCC
+Btl_SkillWinClose
 
-Window handler 2 (release): releases the window and its 2 panels
+WINMSG_CLOSE: releases the window and its 2 panels
 ================
 */
-void func_80095BCC( menuWindow_t *win )
+void Btl_SkillWinClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800DD400, 2 );
+    Menu_CloseWindow( win, btlSkillWinPanels, 2 );
 }
 
 /*
 ================
-func_80095BF4
+Btl_SkillWinUpdate
 
-Window handler 3 (update): the list of character id's entries (D_8010E6C0), in one or two
+WINMSG_UPDATE: the list of character id's skills (D_8010E6C0), in one or two
 columns. Mode 200 picks an entry and uses it (Btl_PickSkill); with window flag 0x8000 mode 201
 only picks the entry for func_8007EC70, else mode 201 picks the target of the entry
 
@@ -872,14 +892,14 @@ eucheck: source, gap 20 in US and EU). No sibling window function (83188, 827E4,
 97C70) uses a 16-byte type, but they declare RECTs: an array of two (decision Q)
 ================
 */
-s32 func_80095BF4( menuWindow_t *win )
+s32 Btl_SkillWinUpdate( menuWindow_t *win )
 {
     // decision Q: 2 RECTs, the family's type; EU (cdk) keeps the same 0x10 (make eucheck: source)
     RECT rects[2];  // R36: declared, unused (see above)
     btlCtx_t *ctx;
     s32 refresh;    // set to 0 at entry and never again: retail zeroes $s7 after
                     // func_8005C05C and only tests it before Menu_FillSkillList (a dead test, as
-                    // func_800952EC's flag, which its swap path does set)
+                    // Btl_ItemWinUpdate's flag, which its swap path does set)
     s32 cursor;
     s32 changed;
     s32 result;
@@ -901,12 +921,12 @@ s32 func_80095BF4( menuWindow_t *win )
     } else {
         cols = 1;
     }
-    menuState->unk_14[id] = win->top;
+    menuState->skillTop[id] = win->top;
     D_800D2CB4 &= ~0x2;
     switch ( win->mode ) {
     case 200:
-        menuState->unk_1A[id] = win->cursor[0];
-        menuState->unk_E[id] = D_8010E6C0[win->cursor[0]];
+        menuState->skillSlot[id] = win->cursor[0];
+        menuState->skillId[id] = D_8010E6C0[win->cursor[0]];
         prev = win->cursor[0];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / cols, cols, 0 ) ) {
         case -1:
@@ -917,11 +937,11 @@ s32 func_80095BF4( menuWindow_t *win )
             break;
         case 1:
             if ( D_8010E6C0[win->cursor[0]] != 0xFF
-                 && Btl_CanAffordSkill( win->cursor[0], menuState->unk_E[id], id ) != 0
-                 && Btl_IsSkillUsable( menuState->unk_E[id], id ) != 0 ) {
+                 && Btl_CanAffordSkill( win->cursor[0], menuState->skillId[id], id ) != 0
+                 && Btl_IsSkillUsable( menuState->skillId[id], id ) != 0 ) {
                 Snd_Play( 1 );
                 win->mode = 202;
-                D_800D2B18 = flags = Btl_GetSkillTarget( menuState->unk_E[id], id );
+                skillTargetBits = flags = Btl_GetSkillTarget( menuState->skillId[id], id );
                 if ( flags != 0 ) {
                     result = WINR_OPEN | 0x200;
                     if ( flags & 7 ) {
@@ -943,7 +963,7 @@ s32 func_80095BF4( menuWindow_t *win )
                 // BUG: no kind: the callee reads its fifth argument from a stack slot this call
                 // leaves as it was
                 Btl_PickSkill( win, menuState->slot, D_8010E6C0[win->cursor[0]], 0 );
-                D_800D28BC = 1;
+                dualCastPicked = 1;
                 D_800D2EAC = -1;
             } else {
                 Snd_Play( 3 );
@@ -962,8 +982,8 @@ s32 func_80095BF4( menuWindow_t *win )
         }
         break;
     case 201:
-        menuState->unk_1A[id] = win->cursor[1];
-        menuState->unk_E[id] = D_8010E6C0[win->cursor[1]];
+        menuState->skillSlot[id] = win->cursor[1];
+        menuState->skillId[id] = D_8010E6C0[win->cursor[1]];
         prev = win->cursor[1];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / cols, cols, 1 ) ) {
         case -1:
@@ -994,11 +1014,11 @@ s32 func_80095BF4( menuWindow_t *win )
                     Snd_Play( 3 );
                 }
             } else if ( D_8010E6C0[win->cursor[1]] != 0xFF
-                        && Btl_CanAffordSkill( win->cursor[1], menuState->unk_E[id], id ) != 0
-                        && Btl_IsSkillUsable( menuState->unk_E[id], id ) != 0 ) {
+                        && Btl_CanAffordSkill( win->cursor[1], menuState->skillId[id], id ) != 0
+                        && Btl_IsSkillUsable( menuState->skillId[id], id ) != 0 ) {
                 Snd_Play( 1 );
                 win->mode = 203;
-                flags = Btl_GetSkillTarget( menuState->unk_E[id], id );
+                flags = Btl_GetSkillTarget( menuState->skillId[id], id );
                 if ( flags != 0 ) {
                     result = WINR_OPEN | 0x200;
                     if ( flags & 7 ) {
@@ -1035,7 +1055,7 @@ s32 func_80095BF4( menuWindow_t *win )
                                    win->cursor[1], 2 );
                     break;
                 }
-                D_800D28BC = 0;
+                dualCastPicked = 0;
                 D_800D2EAC = -1;
             } else {
                 Snd_Play( 3 );
@@ -1047,7 +1067,7 @@ s32 func_80095BF4( menuWindow_t *win )
                 result = WINR_CLOSE | WINR_OPEN | 1;
             } else if ( win->flags & 0x1000 ) {
                 win->mode = 200;
-                if ( D_800D2B18 != 0 ) {
+                if ( skillTargetBits != 0 ) {
                     result = WINR_BACK;
                     win->panel.rect.x = 640;
                 }
@@ -1055,7 +1075,7 @@ s32 func_80095BF4( menuWindow_t *win )
                 win->mode = 201;
                 result = WINR_CLOSE;
             }
-            D_800D28BC = 0;
+            dualCastPicked = 0;
             D_800D2EAC = -1;
             break;
         case 0:
@@ -1079,9 +1099,9 @@ s32 func_80095BF4( menuWindow_t *win )
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         texts = D_800C7608[id];
-        Menu_OpenHelp( D_8010E6C0[cursor] != 0xFF ? texts[D_8010E6C0[cursor]] : NULL, changed, win->panel.rect.x,
-                       win->panel.rect.y + win->panel.rect.h - 32, win->panel.rect.w, 32,
-                       PANELF_NO_SHADOW | PANELF_INSTANT );
+        Menu_OpenHelp( D_8010E6C0[cursor] != 0xFF ? texts[D_8010E6C0[cursor]] : NULL, changed,
+                       win->panel.rect.x, win->panel.rect.y + win->panel.rect.h - 32,
+                       win->panel.rect.w, 32, PANELF_NO_SHADOW | PANELF_INSTANT );
     } else {
         Menu_CloseHelp();
     }
@@ -1091,38 +1111,38 @@ s32 func_80095BF4( menuWindow_t *win )
 
 /*
 ================
-func_80096410
+Btl_SkillWinDraw
 
-Window handler 4 (draw): draws with func_8005CBB8
+WINMSG_DRAW: draws the list with func_8005CBB8
 ================
 */
-void func_80096410( menuWindow_t *win, u_long *ot )
+void Btl_SkillWinDraw( menuWindow_t *win, u_long *ot )
 {
     func_8005CBB8( win, ot );
 }
 
-RECT D_800CA4F0[2] = {
+RECT btlSkillWinRects[2] = {
     { 0, 0, 240, 80 },
     { 0, 80, 240, 32 }
 };
 
-menuWindowHandler_t D_800CA500[6] = {
+menuWindowHandler_t btlSkillWinHandlers[6] = {
     Menu_WinSetup,
-    func_80095A08,
-    func_80095BCC,
-    func_80095BF4,
-    func_80096410,
+    Btl_SkillWinOpen,
+    Btl_SkillWinClose,
+    Btl_SkillWinUpdate,
+    Btl_SkillWinDraw,
     Menu_WinDrawPanels
 };
 
 /*
 ================
-func_80096430
+Btl_SkillWindow
 
-Window message dispatcher: runs handler msg of D_800CA500
+battleMenuWindows[3]'s dispatcher: runs handler msg of btlSkillWinHandlers
 ================
 */
-void func_80096430( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Btl_SkillWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800CA500[msg]( win, arg2, arg3, D_800DD400, D_800CA4F0, 2, 2 );
+    btlSkillWinHandlers[msg]( win, arg2, arg3, btlSkillWinPanels, btlSkillWinRects, 2, 2 );
 }

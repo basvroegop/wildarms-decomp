@@ -50,8 +50,8 @@ Window handler 1 (open)
 void func_8005B028( menuWindow_t *win )
 {
     win->mode = 100;
-    win->top = menuState->unk_A;
-    win->cursor[0] = menuState->unk_C;
+    win->top = menuState->itemTop;
+    win->cursor[0] = menuState->itemSlot;
     Menu_OpenWindow( win, D_800D29E0_panels, 0 );
     Menu_FillItemList( win );
     D_800D2F88 = D_800D2E80 = ( win->panel.rect.h - 16 ) / 12 * 2;
@@ -92,11 +92,11 @@ s32 func_8005B0E0( menuWindow_t *win )
     char *text;
 
     refresh = 0;
-    menuState->unk_A = win->top;
+    menuState->itemTop = win->top;
     cursor = -1;
-    menuState->unk_C = win->cursor[0];
+    menuState->itemSlot = win->cursor[0];
     changed = 0;
-    menuState->unk_8 = D_8010E6C0[win->cursor[0]];
+    menuState->itemId = D_8010E6C0[win->cursor[0]];
     result = 0;
     switch ( win->mode ) {
     case 100:
@@ -226,7 +226,7 @@ s32 func_8005B55C( s32 index, s32 value )
 
     id = D_8010E6C0[index];
     if ( D_800D2C50 & 0x40000000 ) {
-        if ( Btl_GetItemCountLeft( index ) == 0 || func_800950E4( id ) == 0 ) {
+        if ( Btl_GetItemCountLeft( index ) == 0 || Menu_CanUseItem( id ) == 0 ) {
             value /= 2;
             return value;
         }
@@ -578,9 +578,9 @@ void func_8005C130( menuWindow_t *win )
         mode = 201;
     }
     win->mode = mode;
-    win->top = menuState->unk_14[gameState.party.ids[menuState->slot]];
+    win->top = menuState->skillTop[gameState.party.ids[menuState->slot]];
     win->cursor[0] = win->cursor[1] =
-        menuState->unk_1A[gameState.party.ids[menuState->slot]];
+        menuState->skillSlot[gameState.party.ids[menuState->slot]];
     Menu_OpenWindow( win, D_800DC908, 2 );
     Menu_FillSkillList( win, menuState->slot );
     D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * scale;
@@ -647,9 +647,9 @@ s32 func_8005C2A0( menuWindow_t *win )
     if ( list != 0 ) {
         scale = 2;
     }
-    menuState->unk_14[list] = win->top;
-    menuState->unk_1A[list] = win->cursor[0];
-    menuState->unk_E[list] = D_8010E6C0[win->cursor[0]];
+    menuState->skillTop[list] = win->top;
+    menuState->skillSlot[list] = win->cursor[0];
+    menuState->skillId[list] = D_8010E6C0[win->cursor[0]];
     switch ( win->mode ) {
     case 200:
         prev = win->cursor[0];
@@ -671,8 +671,8 @@ s32 func_8005C2A0( menuWindow_t *win )
             break;
         case 5:
             menuState->slot = Menu_NextIndex( menuState->slot, partySize );
-            win->top = menuState->unk_14[gameState.party.ids[menuState->slot]];
-            win->cursor[0] = menuState->unk_1A[gameState.party.ids[menuState->slot]];
+            win->top = menuState->skillTop[gameState.party.ids[menuState->slot]];
+            win->cursor[0] = menuState->skillSlot[gameState.party.ids[menuState->slot]];
             scale = 1;
             if ( gameState.party.ids[menuState->slot] != 0 ) {
                 scale = 2;
@@ -682,8 +682,8 @@ s32 func_8005C2A0( menuWindow_t *win )
             break;
         case 6:
             menuState->slot = Menu_PrevIndex( menuState->slot, partySize );
-            win->top = menuState->unk_14[gameState.party.ids[menuState->slot]];
-            win->cursor[0] = menuState->unk_1A[gameState.party.ids[menuState->slot]];
+            win->top = menuState->skillTop[gameState.party.ids[menuState->slot]];
+            win->cursor[0] = menuState->skillSlot[gameState.party.ids[menuState->slot]];
             scale = 1;
             if ( gameState.party.ids[menuState->slot] != 0 ) {
                 scale = 2;

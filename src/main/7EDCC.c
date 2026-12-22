@@ -681,7 +681,7 @@ void func_80090C0C( s32 pad )
             }
         }
         if ( pad & 0x200000 ) {
-            if ( D_8012F390[menuRing->icon].menu == 99 ) {
+            if ( D_8012F390[menuRing->icon].menu == MENU_RUN ) {
                 Menu_CloseHelp();
                 if ( noRun ) {
                     Snd_Play( 3 );
@@ -696,7 +696,7 @@ void func_80090C0C( s32 pad )
             }
             Menu_CloseHelp();
             Snd_Play( 1 );
-            if ( D_8012F390[menuRing->icon].menu == 50 ) {
+            if ( D_8012F390[menuRing->icon].menu == MENU_FIGHT ) {
                 Btl_PickFight( win );
                 func_80090624( 1, 0 );
                 func_80090624( 2, 1 );
@@ -852,7 +852,7 @@ void func_80090C0C( s32 pad )
             }
         }
         if ( pad & 0x200000 ) {
-            if ( D_8012F390[menuRing->icon].menu == 61 ) {
+            if ( D_8012F390[menuRing->icon].menu == MENU_DEFEND ) {
                 Snd_Play( 1 );
                 switch ( D_800D2F08 ) {
                 case 0:
@@ -1172,7 +1172,7 @@ void func_80092A10( menuWindow_t *win )
 func_80092A38
 
 Window handler 3 (update): modes 800/801 pick a party slot, 802/803 a second one (as 827E4's
-func_800934A8, with this window's D_800D2AF0 x D_800D2AF4 grid and Btl_PickMonsterTarget)
+Btl_PartyWinUpdate, with this window's D_800D2AF0 x D_800D2AF4 grid and Btl_PickMonsterTarget)
 ================
 */
 s32 func_80092A38( menuWindow_t *win )
@@ -1194,16 +1194,16 @@ s32 func_80092A38( menuWindow_t *win )
             D_800D2F28 = 0;
             D_800D2C50 &= ~0x02000000;
             switch ( win->menu ) {
-            case 3:
+            case MENU_SKILL:
                 result = WINR_OPEN | 3;
                 break;
-            case 4:
+            case MENU_EQUIP:
                 result = WINR_OPEN | 4;
                 break;
-            case 6:
+            case MENU_AUTO_BATTLE:
                 result = WINR_OPEN | 6;
                 break;
-            case 7:
+            case MENU_STATUS:
                 result = WINR_OPEN | 7;
                 break;
             default:
@@ -1236,16 +1236,17 @@ s32 func_80092A38( menuWindow_t *win )
             D_800D2C50 &= ~0x02000000;
             result = WINR_ACTION | WINR_EXIT;
             switch ( win->menu ) {
-            case 10:
-                if ( id == 2 && ctx->party->unit[2].force == 4 && !( win->flags & 0x1000 ) ) {
+            case MENU_FORCE:
+                if ( id == CHAR_CECILIA && ctx->party->unit[CHAR_CECILIA].force == FORCE_DUAL_CAST
+                     && !( win->flags & 0x1000 ) ) {
                     result = WINR_OPEN | 0x1200 | 3;
                     Btl_PickMonsterTarget( win, D_800D2AF8, D_800D2B00, menuState->slot, 1 );
                 } else {
                     Btl_PickMonsterTarget( win, D_800D2AF8, D_800D2B00, menuState->slot, 0 );
                 }
                 break;
-            case 3:
-            case 60:
+            case MENU_SKILL:
+            case MENU_ATTACK:
                 if ( D_800D2F08 == 1 ) {
                     Btl_PickMonsterTarget( win, D_800D2AF8, D_800D2B00, menuState->slot, 1 );
                 } else {
@@ -1260,7 +1261,7 @@ s32 func_80092A38( menuWindow_t *win )
             D_800D2C50 &= ~0x02000000;
             menuState->unk_4 = -1;
             win->mode = 0;
-            if ( win->menu == 10 && ( win->flags & 0x1000 ) ) {
+            if ( win->menu == MENU_FORCE && ( win->flags & 0x1000 ) ) {
                 win->mode = 803;
                 result = WINR_BACK | 0x1000;
             }

@@ -1,20 +1,24 @@
-// 827E4.c -- purpose open (placeholder unit name, R7): one window (boundary evidence in
-// reports/units.md)
+// 827E4.c -- the battle menu's party window (battleMenuWindows[0]): the members with their HP
+// and MP, picked as the member whose Skill, Equip, Auto Battle or Status window opens, or as the
+// target of an item, a skill or a Force (invented names, R7; reports/units.md section 5)
 
 #include "common.h"
 #include "main/main.h"
+
+/* ===== The party window ===== */
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 partySize;
 
 /*
 ================
-func_80093404
+Btl_PartyWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: with window flag 0x100 mode 900 picks the member whose window opens (from the
+member under the ring), with 0x200 mode 902 picks a target
 ================
 */
-void func_80093404( menuWindow_t *win )
+void Btl_PartyWinOpen( menuWindow_t *win )
 {
     win->mode = 0;
     if ( win->flags & 0x100 ) {
@@ -32,24 +36,27 @@ void func_80093404( menuWindow_t *win )
 
 /*
 ================
-func_80093480
+Btl_PartyWinClose
 
-Window handler 2 (release): releases the window (no panels)
+WINMSG_CLOSE: releases the window (no panels)
 ================
 */
-void func_80093480( menuWindow_t *win )
+void Btl_PartyWinClose( menuWindow_t *win )
 {
     Menu_CloseWindow( win, D_800D2B08_panels, 0 );
 }
 
 /*
 ================
-func_800934A8
+Btl_PartyWinUpdate
 
-Window handler 3 (update): modes 900/901 pick a party slot, 902/903 pick a second one
+WINMSG_UPDATE: mode 900 moves menuState slot and opens the window of the menu (win->menu) for
+that member, 901 waits under it; mode 902 moves the second cursor (menuState unk_4) and makes
+the pick (Btl_PickPartyTarget), 903 waits. Cecilia's Dual Cast opens her skill window
+a second time with flag 0x1000; backing out of that second window comes back here
 ================
 */
-s32 func_800934A8( menuWindow_t *win )
+s32 Btl_PartyWinUpdate( menuWindow_t *win )
 {
     btlCtx_t *ctx;
     s32 id;
@@ -68,16 +75,16 @@ s32 func_800934A8( menuWindow_t *win )
             D_800D2F28 = 0;
             D_800D2C50 &= ~0x02000000;
             switch ( win->menu ) {
-            case 3:
+            case MENU_SKILL:
                 result = WINR_OPEN | 3;
                 break;
-            case 4:
+            case MENU_EQUIP:
                 result = WINR_OPEN | 4;
                 break;
-            case 6:
+            case MENU_AUTO_BATTLE:
                 result = WINR_OPEN | 6;
                 break;
-            case 7:
+            case MENU_STATUS:
                 result = WINR_OPEN | 7;
                 break;
             default:
@@ -110,16 +117,17 @@ s32 func_800934A8( menuWindow_t *win )
             D_800D2C50 &= ~0x02000000;
             result = WINR_ACTION | WINR_EXIT;
             switch ( win->menu ) {
-            case 10:
-                if ( id == 2 && ctx->party->unit[2].force == 4 && !( win->flags & 0x1000 ) ) {
+            case MENU_FORCE:
+                if ( id == CHAR_CECILIA && ctx->party->unit[CHAR_CECILIA].force == FORCE_DUAL_CAST
+                     && !( win->flags & 0x1000 ) ) {
                     result = WINR_OPEN | 0x1200 | 3;
                     Btl_PickPartyTarget( win, menuState->slot, 1 );
                 } else {
                     Btl_PickPartyTarget( win, menuState->slot, 0 );
                 }
                 break;
-            case 1:
-            case 3:
+            case MENU_ITEM:
+            case MENU_SKILL:
                 if ( D_800D2F08 == 1 ) {
                     Btl_PickPartyTarget( win, menuState->slot, 1 );
                 } else {
@@ -134,7 +142,7 @@ s32 func_800934A8( menuWindow_t *win )
             D_800D2C50 &= ~0x02000000;
             menuState->unk_4 = -1;
             win->mode = 0;
-            if ( win->menu == 10 && ( win->flags & 0x1000 ) ) {
+            if ( win->menu == MENU_FORCE && ( win->flags & 0x1000 ) ) {
                 win->mode = 903;
                 result = WINR_BACK | 0x1000;
             }
@@ -152,16 +160,16 @@ s32 func_800934A8( menuWindow_t *win )
 
 /*
 ================
-func_80093834
+Btl_PartyWinDraw
 
-Window handler 4 (draw): per party member the name (coloured by Menu_CharColour) and the two
+WINMSG_DRAW: per party member the name (coloured by Menu_CharColour) and the two
 value pairs coloured by Menu_ValueColour, the cursor box of modes 900-902 and the cursor sprites
 over the members it points at
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail leaves the
 // delay slots of the two unk_20 tests empty because $v0 is live at the exit; decision A)
-s32 func_80093834( menuWindow_t *win, u_long *ot )
+s32 Btl_PartyWinDraw( menuWindow_t *win, u_long *ot )
 {
     menuPanel_t      *panel;
     gameChar_t      *ch;
@@ -241,24 +249,24 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
     }
 }
 
-RECT D_800CA470_rects[] = {};
-menuWindowHandler_t D_800CA470[6] = {
+RECT btlPartyWinRects[] = {};
+menuWindowHandler_t btlPartyWinHandlers[6] = {
     Menu_WinSetup,
-    func_80093404,
-    func_80093480,
-    func_800934A8,
-    func_80093834,
+    Btl_PartyWinOpen,
+    Btl_PartyWinClose,
+    Btl_PartyWinUpdate,
+    Btl_PartyWinDraw,
     Menu_WinDrawPanels
 };
 
 /*
 ================
-func_80093D4C
+Btl_PartyWindow
 
-Window message dispatcher: runs handler msg of D_800CA470 (no panels, no rects)
+battleMenuWindows[0]'s dispatcher: runs handler msg of btlPartyWinHandlers (no panels, no rects)
 ================
 */
-void func_80093D4C( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Btl_PartyWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800CA470[msg]( win, arg2, arg3, D_800D2B08_panels, D_800CA470_rects, 0, 1 );
+    btlPartyWinHandlers[msg]( win, arg2, arg3, D_800D2B08_panels, btlPartyWinRects, 0, 1 );
 }

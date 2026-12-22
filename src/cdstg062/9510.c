@@ -22,7 +22,7 @@ func_80158538
 */
 void func_80158538( void )
 {
-    D_8015F634->unk_18->unk_414[2].unk_0 |= 8;
+    D_8015F634->unk_18->forces[2].known |= 8;
 }
 
 /*

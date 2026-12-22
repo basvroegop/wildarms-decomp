@@ -186,12 +186,12 @@ typedef struct {
     s16     slot;       // party slot, indexes gameState.party
     s16     unk_4;
     s16     unk_6;
-    s16     unk_8;
-    s16     unk_A;
-    s16     unk_C;
-    s16     unk_E[3];   // per character id
-    s16     unk_14[3];  // per character id
-    s16     unk_1A[3];  // per character id
+    s16     itemId;     // the item list (the field's and the battle's item windows, 4A38C and
+    s16     itemTop;    // 83188): the item under the cursor, the first row shown and the
+    s16     itemSlot;   // cursor's slot in gameState.items
+    s16     skillId[3]; // per character id, its skill list ("ARMs", "Fast Draw", "Magic"; the
+    s16     skillTop[3];    // skill windows of 4A38C and 83188): the entry under the cursor,
+    s16     skillSlot[3];   // the first row shown and the cursor's slot
 } menuState_t;
 
 // An icon ring menu (invented names, R7): 8-byte records for the field menu (472B0, 48D0C's
@@ -331,11 +331,12 @@ typedef struct {
 typedef struct {
     u8      id;             // the low four bits are its kind, the fastDrawDefs record (858BC);
                             // 0xFF = empty
-    u8      cost;           // cost, against the character's mp (func_80098B30); fastDrawDef_t.cost
+    u8      cost;           // cost, against the character's mp (Btl_FindAutoFastDraw);
+                            // fastDrawDef_t.cost
 } fastDrawSlot_t;
 
 // The party: character id per slot (gameState.party, partyList, 7EDCC's D_800DD2D8). Copied
-// as one 12-byte object (func_80093E68, func_800906C8, Btl_CopyPartyList), so a struct
+// as one 12-byte object (Btl_FormationWinUpdate, func_800906C8, Btl_CopyPartyList), so a struct
 // (invented names, R7)
 typedef struct {
     s32     ids[3];
@@ -576,15 +577,16 @@ typedef struct {
                                      // vehicle is set
 } fldPlayer_t;
 
-// 4-byte entries at gameState.unk_414, indexed by the arg2 of the 8B14C handlers (used by
-// 6C9EC, 858BC, 8B14C)
+// A party slot's Force record (4 bytes; type and member names invented, R7): gameState.forces,
+// by party slot (used by 6C9EC, 858BC, 8B14C)
 typedef struct {
-    u8  unk_0;
+    u8  known;                  /* the Force commands learned: bit n - 1 for command n (forceNames;
+                                   858BC's Force window shows "?????" for the others) */
     u8  gauge;                  /* the Force gauge between battles: a battle unit's gauge starts
                                    from it (Btl_UpdateGauge, GAUGE_LOAD); Game_InitForces (6C9EC)
                                    sets both bytes */
     u8  unk_2[0x2];
-} UnkEntry_801341EC;
+} forceRecord_t;
 
 // A vehicle (invented names, R7): the three 0xC-byte records at gameState.vehicles
 // (= D_80134218), indexed by the player's vehicleKind, which is the vehicle actor's definition
@@ -629,10 +631,11 @@ typedef struct {
     fldPlace_t          *leader;        // the party leader's places record (= D_801341E0)
     unk8012F9F8_t       *unk_40C;       // D_8012F9F8 (= D_801341E4)
     fldPlayer_t         *player;        // the player record fldPlayer (= D_801341E8)
-    UnkEntry_801341EC   unk_414[3];     // per party slot (= D_801341EC; 858BC reads [2] as
+    forceRecord_t       forces[3];      // per party slot (= D_801341EC; 858BC reads [2] as
                                         // D_801341F4)
-    s32                 unk_420[3];     // character id per slot, in the order func_80093E68
-                                        // sets (= D_801341F8)
+    s32                 formation[3];   // the party's character ids in their battle order ("Unit:
+                                        // Change unit formation.", Btl_FormationWinUpdate; 55710
+                                        // builds partyList from it) (= D_801341F8)
     u32                 unk_42C;        // 55710 clears it (= D_80134204)
     u16                 unk_430;        // counted up by 62670 (capped at 9999 by 55710;
                                         // = D_80134208)
@@ -1129,7 +1132,7 @@ extern s16              D_800D2DC0;         // cleared when a script starts (Fld
                                             // .sbss common (1EEF4 reaches it through $gp)
 
 extern u8               D_800D2CAC[2];      // what Game_InitForces (6C9EC) copies into each
-                                            // gameState.unk_414 entry; a .sbss common, defined
+                                            // gameState.forces entry; a .sbss common, defined
                                             // by 1EEF4 (func_80030058 sets [0] through $gp and
                                             // [1] by symbol, as aspsx does in a common)
 
@@ -1180,7 +1183,7 @@ extern menuState_t      battleMenuState;    // the battle menus' state
 extern menuRing_t *menuRing;
 
 // the entry list the item windows show (4A38C, 4F968, 83188, 97C70)
-extern u8               D_8010E6C0[];       // filled by func_80098BBC (858BC)
+extern u8               D_8010E6C0[];       // filled by Btl_ListAutoSpells (858BC)
 extern u8               D_80104E00[];       // count per D_8010E6C0 slot
 
 // a character's nine stats, two rows (row 1: with a candidate entry in place). 33EE8's

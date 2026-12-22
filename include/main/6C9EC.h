@@ -19,7 +19,7 @@
 
 // What Btl_UpdateGauge does to a unit's Force gauge (btlUnit_t.gauge, forceLevel; invented
 // names, R7)
-#define GAUGE_LOAD              0       // from the party slot's gameState.unk_414 record
+#define GAUGE_LOAD              0       // from the party slot's gameState.forces record
 #define GAUGE_CLEAR_FORCE       2       // no Force command in use (force, forceCost 0)
 #define GAUGE_PAY               3       // takes the Force command's forceCost off
 #define GAUGE_GAIN              4       // adds forceGain (Btl_GainForce): a new level shows
@@ -51,7 +51,7 @@
 #define UNITS_CLEAR_FLAGS       10      // every flag but 0x4000
 #define UNITS_ANIM_FLAG         11      // clears the model's animation flag 0x8
 #define UNITS_AUTO_CMDS         12      // a standing party unit on Auto Battle picks its command
-                                        // (858BC's func_800995E0)
+                                        // (858BC's Btl_AutoTurn)
 #define UNITS_MARK_DOWN         13      // flag 0x200 for a party unit that is not standing
 #define UNITS_COUNT_BOSSES      14      // the monsters with flag 0x8000 of their def's unk_88
 
@@ -118,14 +118,14 @@ void Btl_ListRunes( void );
 void Btl_CopyPartyList( void );
 void Btl_PickRun( menuWindow_t *win );
 void Btl_PickFight( menuWindow_t *win );
-// 858BC's func_80096504 calls it without this prototype and with two arguments (decision A)
+// 858BC's Btl_ForceWinUpdate calls it without this prototype and with two arguments (decision A)
 #ifndef FUNC_8007EA84_UNPROTOTYPED
 void Btl_PickAttack( menuWindow_t *win, s32 slot, s32 which );
 #endif
 void Btl_PickDefend( menuWindow_t *win, s32 slot, s32 which );
 // RULE-EXCEPTION: R25, no parameter list: the definition takes ( menuWindow_t *win, s32 slot,
-// s32 id, s32 target, s32 kind ); its only caller, 83188's func_80095BF4, passes five arguments
-// three times and four once (retail stores no fifth argument before that call)
+// s32 id, s32 target, s32 kind ); its only caller, 83188's Btl_SkillWinUpdate, passes five
+// arguments three times and four once (retail stores no fifth argument before that call)
 void Btl_PickSkill();
 void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which );
 void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s32 group );
@@ -167,7 +167,7 @@ void Btl_WakeUp( btlCtx_t *ctx, btlUnit_t *unit );
 /* ===== The Force gauge ===== */
 void Btl_GainForce( btlUnit_t *unit, s32 kind );
 s32  Btl_UpdateGauge( btlUnit_t *unit, s32 kind );
-void Game_InitForces( void );       // every party slot's gameState.unk_414 from D_800D2CAC
+void Game_InitForces( void );       // every party slot's gameState.forces from D_800D2CAC
 
 /* ===== Hits taken ===== */
 s32  Btl_StartTakeHit( btlCtx_t *ctx, btlUnit_t *unit, s32 flags );    // no value (implicit int)

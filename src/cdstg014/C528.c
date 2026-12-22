@@ -30,7 +30,7 @@ func_8015B594
 */
 void func_8015B594( void )
 {
-    D_8015F634->unk_18->unk_414[0].unk_0 |= 4;
+    D_8015F634->unk_18->forces[0].known |= 4;
 }
 
 /*

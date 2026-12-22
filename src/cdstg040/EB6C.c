@@ -135,7 +135,7 @@ void func_8015DEAC( void )
     s32 i;
 
     for ( i = 0; i < 3; i++ ) {
-        D_8015F634->unk_18->unk_414[i].unk_0 |= 2;
+        D_8015F634->unk_18->forces[i].known |= 2;
     }
 }
 

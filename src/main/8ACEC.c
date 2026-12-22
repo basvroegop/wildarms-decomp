@@ -1,39 +1,45 @@
-// 8ACEC.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 8ACEC.c -- the rest of Jack's Auto Battle (858BC.c has the start): his last two plans and his
+// pickers (invented names, R7; reports/units.md section 5)
 
 #include "common.h"
 #include "main/main.h"
 
+/* ===== Jack's Auto Battle ===== */
+
 /*
 ================
-func_8009B90C
+Btl_JackSurvival
 
-Handler 4 of func_8009BA8C/func_8009BBFC
+"Survival": Btl_JackBalanced when the monster Btl_PickUnitByHp picks is 3 levels above Jack;
+else an attack on a unit weak to his attackElements (Btl_PickWeakUnit), or on the one
+Btl_PickUnitByHp picks
 ================
 */
-s32 func_8009B90C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_JackSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s16 group;
     s16 slot;
 
     if ( Btl_PickUnitByHp( ctx, &group, &slot, 0 )->def->level >= unit->chr->level + 3 ) {
-        func_8009B500( ctx, unit, arg2, arg3, 1 );
+        Btl_JackBalanced( ctx, unit, member, which, 1 );
         return 1;
     }
     if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
         Btl_PickUnitByHp( ctx, &group, &slot, 0 );
     }
-    Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+    Btl_SetAttackCmd( ctx, member, which, group, slot );
     return 1;
 }
 
 /*
 ================
-func_8009B9F8
+Btl_JackReserve
 
-Handler 5 of func_8009BA8C/func_8009BBFC
+"Reserve": an attack on a unit weak to his attackElements (Btl_PickWeakUnit), or on the one
+Btl_PickUnitByHp picks
 ================
 */
-s32 func_8009B9F8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_JackReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -41,43 +47,47 @@ s32 func_8009B9F8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
     if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
         Btl_PickUnitByHp( ctx, &group, &slot, 0 );
     }
-    Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+    Btl_SetAttackCmd( ctx, member, which, group, slot );
     return 1;
 }
 
 /*
 ================
-func_8009BA8C
+Btl_JackAutoTurn
+
+Jack's early pick at the start of his turn (858BC's Btl_AutoTurn): Btl_JackAutoDefend, else
+Btl_JackAutoRecover or the handler of his plan (autoBattle: 1 "All Out" .. 5 "Reserve"); the
+pick is cleared again unless it set Accelerator or Sonic Vision
 ================
 */
-void func_8009BA8C( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_JackAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    s32 var2 = 1;
-    s32 var3 = 0;
+    s32 member = 1;
+    s32 which = 0;
 
-    if ( func_8009A8E8( ctx, unit, var2, var3, 1 ) ) {
+    if ( Btl_JackAutoDefend( ctx, unit, member, which, 1 ) ) {
         return;
     }
-    if ( !func_8009AA2C( ctx, unit, var2, var3, 0 ) ) {
+    if ( !Btl_JackAutoRecover( ctx, unit, member, which, 0 ) ) {
         switch ( unit->chr->autoBattle ) {
         case 1:
-            func_8009AF2C( ctx, unit, var2, var3, 0 );
+            Btl_JackAllOut( ctx, unit, member, which, 0 );
             break;
         case 2:
-            func_8009B500( ctx, unit, var2, var3, 0 );
+            Btl_JackBalanced( ctx, unit, member, which, 0 );
             break;
         case 3:
-            func_8009B868( ctx, unit, var2, var3, 0 );
+            Btl_JackDefense( ctx, unit, member, which, 0 );
             break;
         case 4:
-            func_8009B90C( ctx, unit, var2, var3, 0 );
+            Btl_JackSurvival( ctx, unit, member, which, 0 );
             break;
         case 5:
-            func_8009B9F8( ctx, unit, var2, var3, 0 );
+            Btl_JackReserve( ctx, unit, member, which, 0 );
             break;
         }
     }
-    if ( unit->force != 1 && unit->force != 3 ) {
+    if ( unit->force != FORCE_ACCELERATOR && unit->force != FORCE_SONIC_VISION ) {
         unit->cmds[0].kind = 0;
         unit->forceCost = 0;
         unit->force = 0;
@@ -86,39 +96,43 @@ void func_8009BA8C( btlCtx_t *ctx, btlUnit_t *unit )
 
 /*
 ================
-func_8009BBFC
+Btl_JackAutoCmd
+
+Jack's command on Auto Battle (858BC's Btl_PickAutoCmd): none while he defends, uses Accelerator
+or is in step 3; else Btl_JackAutoRecover, then the handler of his plan (autoBattle - 1:
+Btl_JackAllOut .. Btl_JackReserve)
 ================
 */
-void func_8009BBFC( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_JackAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    s32 kind;
-    s32 var2;
-    s32 var3;
+    s32 plan;
+    s32 member;
+    s32 which;
 
-    if ( unit->cmd->kind == 2 || unit->force == 1 || unit->step == 3 ) {
+    if ( unit->cmd->kind == CMD_DEFEND || unit->force == FORCE_ACCELERATOR || unit->step == 3 ) {
         return;
     }
-    var2 = 1;
-    var3 = 0;
-    kind = unit->chr->autoBattle - 1;
-    if ( func_8009AA2C( ctx, unit, var2, var3, 1 ) ) {
+    member = 1;
+    which = 0;
+    plan = unit->chr->autoBattle - 1;
+    if ( Btl_JackAutoRecover( ctx, unit, member, which, 1 ) ) {
         return;
     }
-    switch ( kind ) {
+    switch ( plan ) {
     case 0:
-        func_8009AF2C( ctx, unit, var2, var3, 1 );
+        Btl_JackAllOut( ctx, unit, member, which, 1 );
         break;
     case 1:
-        func_8009B500( ctx, unit, var2, var3, 1 );
+        Btl_JackBalanced( ctx, unit, member, which, 1 );
         break;
     case 2:
-        func_8009B868( ctx, unit, var2, var3, 1 );
+        Btl_JackDefense( ctx, unit, member, which, 1 );
         break;
     case 3:
-        func_8009B90C( ctx, unit, var2, var3, 1 );
+        Btl_JackSurvival( ctx, unit, member, which, 1 );
         break;
     case 4:
-        func_8009B9F8( ctx, unit, var2, var3, 1 );
+        Btl_JackReserve( ctx, unit, member, which, 1 );
         break;
     }
 }

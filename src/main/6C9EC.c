@@ -484,7 +484,7 @@ s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
             return 0;
         }
         n = gameState.chars[member].mp;
-        if ( D_800D28BC != 0 && ( ctx->party->unit[member].cmds[1].kind & 0xF ) == CMD_SKILL ) {
+        if ( dualCastPicked != 0 && ( ctx->party->unit[member].cmds[1].kind & 0xF ) == CMD_SKILL ) {
             n -= Game_GetSpellDef( ctx->party->unit[member].cmds[1].action )->cost;
         }
         ok = 0;
@@ -502,7 +502,7 @@ Btl_GetMpLeft
 
 The mp of Jack or Cecilia (id) less what the member's pending second CMD_SKILL takes (invented
 name, R7): for Jack (with D_800D2F08 2) the cost of its gameState.fastDraws entry, for Cecilia
-(with D_800D28BC set) that of its spell
+(with dualCastPicked set) that of its spell
 ================
 */
 s32 Btl_GetMpLeft( s32 id )
@@ -520,7 +520,7 @@ s32 Btl_GetMpLeft( s32 id )
         break;
     case CHAR_CECILIA:
         n = gameState.chars[id].mp;
-        if ( D_800D28BC != 0 && ( ctx->party->unit[id].cmds[1].kind & 0xF ) == CMD_SKILL ) {
+        if ( dualCastPicked != 0 && ( ctx->party->unit[id].cmds[1].kind & 0xF ) == CMD_SKILL ) {
             n -= Game_GetSpellDef( ctx->party->unit[id].cmds[1].action )->cost;
         }
         break;
@@ -1751,7 +1751,7 @@ void Btl_GainForce( btlUnit_t *unit, s32 kind )
 Btl_UpdateGauge
 
 The unit's Force gauge (0..100) and its forceLevel (0..4, one per 25) by kind (GAUGE_*; invented
-name, R7): GAUGE_LOAD from the party slot's gameState.unk_414 gauge, GAUGE_RESET from 0,
+name, R7): GAUGE_LOAD from the party slot's gameState.forces gauge, GAUGE_RESET from 0,
 GAUGE_CLEAR_FORCE clears force and forceCost, GAUGE_PAY takes forceCost off (a unit without a
 def), GAUGE_LEVEL sets the level (and returns the gauge), GAUGE_GAIN adds forceGain (double for
 a CMD_DEFEND or with ABIL_FORCE_UP) to a party unit that is not out (UST_DOWN and state 0xF) and
@@ -1769,7 +1769,7 @@ s32 Btl_UpdateGauge( btlUnit_t *unit, s32 kind )
     ctx = btlCtx;
     switch ( kind ) {
     case GAUGE_LOAD:
-        unit->gauge = gameState.unk_414[unit->slot].gauge;
+        unit->gauge = gameState.forces[unit->slot].gauge;
         Btl_UpdateGauge( unit, GAUGE_CLEAR_FORCE );
         Btl_UpdateGauge( unit, GAUGE_LEVEL );
         break;
@@ -1846,7 +1846,7 @@ s32 Btl_UpdateGauge( btlUnit_t *unit, s32 kind )
 ================
 Game_InitForces
 
-Sets every party slot's Force record (gameState.unk_414) from the two bytes of D_800D2CAC, which
+Sets every party slot's Force record (gameState.forces) from the two bytes of D_800D2CAC, which
 1EEF4 loads with a new game (invented name, R7)
 ================
 */
@@ -1855,8 +1855,8 @@ void Game_InitForces( void )
     s32 i;
 
     for ( i = 0; i < 3; i++ ) {
-        gameState.unk_414[i].unk_0 = D_800D2CAC[0];
-        gameState.unk_414[i].gauge = D_800D2CAC[1];
+        gameState.forces[i].known = D_800D2CAC[0];
+        gameState.forces[i].gauge = D_800D2CAC[1];
     }
 }
 
@@ -2132,7 +2132,7 @@ s32 Btl_ForEachUnit( btlCtx_t *ctx, s32 mode )
         case UNITS_AUTO_CMDS:
             if ( Btl_IsStanding( unit ) && unit->chr->autoBattle != 0
                  && !( unit->flags & 0x200 ) ) {
-                func_800995E0( ctx, unit );
+                Btl_AutoTurn( ctx, unit );
             }
             break;
         case UNITS_MARK_DOWN:

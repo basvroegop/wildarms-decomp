@@ -1480,7 +1480,7 @@ void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd )
 ================
 Btl_AutoCmd
 
-858BC's func_800996D8 picks the command of a party unit on Auto Battle or under UST_CONFUSION or
+858BC's Btl_PickAutoCmd picks the command of a party unit on Auto Battle or under UST_CONFUSION or
 UST_RAGE; -1 for the others (invented name, R7)
 ================
 */
@@ -1488,7 +1488,7 @@ s32 Btl_AutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
 {
     if ( unit->chr->autoBattle != 0 || Btl_TestBit( unit->stateBits, UST_CONFUSION )
          || Btl_TestBit( unit->stateBits, UST_RAGE ) ) {
-        return func_800996D8( ctx, unit );
+        return Btl_PickAutoCmd( ctx, unit );
     }
     return -1;
 }
@@ -1511,7 +1511,7 @@ void Btl_SetMonsterAttack( btlUnit_t *unit )
         battleMenuRing.sound = -1;
     }
     for ( i = 0; i < 8; i++ ) {
-        if ( unit->def->unk_74[i] != 0 && ( unit->def->unk_6C[i] == 0xFF || i == 7 ) ) {
+        if ( unit->def->skillRates[i] != 0 && ( unit->def->skills[i] == 0xFF || i == 7 ) ) {
             unit->cmd->unk_2 = i;
         }
     }
@@ -1523,7 +1523,7 @@ Btl_PickMonsterCmd
 
 Picks the monster's command by its states: none under UST_PRISON, UST_SLEEP or UST_NULLIFY; a
 plain attack under UST_CONFUSION (at a random target three times in four, flag 0x2) or
-UST_SILENCE; else 858BC's func_80098264 picks it (invented name, R7)
+UST_SILENCE; else 858BC's Btl_RunMonsterAi picks it (invented name, R7)
 ================
 */
 void Btl_PickMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
@@ -1540,7 +1540,7 @@ void Btl_PickMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
     } else if ( Btl_TestBit( unit->stateBits, UST_SILENCE ) ) {
         Btl_SetMonsterAttack( unit );
     } else {
-        func_80098264( ctx, unit );
+        Btl_RunMonsterAi( ctx, unit );
     }
 }
 

@@ -1267,8 +1267,8 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         tex = &rec->mesh;
         tex->data = (u8 *)func_8006760C( 6, guardianModel.files[0] );
-        tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
-        tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
+        tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+        tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
         Btl_SetMeshTexture( tex, guardianModel.tx, guardianModel.ty, guardianModel.cx,
                             guardianModel.cy, 1 );
         rec->normals = func_8006760C( 6, guardianModel.files[1] );
