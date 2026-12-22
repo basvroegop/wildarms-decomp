@@ -18,8 +18,6 @@ extern s16              radarOffsetZ[20];   // effects Fld_RunTool starts around
 extern RECT             textPanelRects[];   // .data: the text box panel rects (menu_window); [3]
                                             // the choice panel's, [4]..[6] infoPanel's ([4] and [5]
                                             // the timer without and with tenths)
-extern s32              pushFrames;
-extern s32              viewZoomTarget;     // what viewZoom moves towards (Fld_StepViewZoom)
 extern s16              stateWalkX;         // the distance walked since the last step (32)
 extern s16              stateWalkZ;         // and up to four steps (Fld_CountSteps, for the
 extern s16              stateWalkSteps;     // states and accessories that work per step)
@@ -134,26 +132,6 @@ enum {
 //
 // fld_script.c
 //
-void Fld_StopAtLeader( fldBody_t *body, s32 *dx, s32 *dz );
-s32  Fld_MoveAgainstActors( fldBody_t *body, s32 mask, s32 *dx, s32 *dz );   // 1 + the actor hit
-void Fld_StartViewZoom( void );
-void Fld_ClearViewZoom( void );
-void Fld_StepViewZoom( fldBody_t *body );
-s32  Fld_TouchActors( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push );
-s32  Fld_FindActorAt( fldBody_t *body );     // 1 + the actor at body's place, or 0
-void Menu_SetAutoBattleListLen( s32 slot );
-void Menu_DrawCharName( s32 slot );
-s32  Menu_FillSkillList( menuWindow_t *win, s32 slot );    // implicit int (no return value)
-void Menu_FillItemList( menuWindow_t *win );        // the callee does not read win
-void Menu_FillEquipList( menuWindow_t *win, s32 ch, s32 slot );
-void Menu_FillHeldItems( void );
-void Menu_StoreItemList( void );
-void Menu_SortItems( void );
-s32  Game_GetCharLook( s32 n );
-s32  Menu_WarnColour( s32 value, s32 max, s32 status );   // 2 when value <= max / 10 or status
-s32  Menu_CharColour( gameChar_t *ch );           // text colour flags for ch
-s32  Menu_ValueColour( s32 value, s32 max );       // text colour of value out of max: 6 at 0, 5 at
-                                                // max, 2 at or below a tenth, else textColour
 s32  Game_FindItemSlot( s32 id );       // slot of id in gameState.items, or a free one
 s32  Game_CountItem( s32 id );          // how many of entry id the list holds
 s32  Game_CountEquipped( s32 id );       // equipment slots holding entry id

@@ -56,11 +56,11 @@ typedef union {
 #define TARGETS_MANY            ( TARGET_GROUP | TARGET_ENEMIES | TARGET_PARTY )  // no single unit
 
 // The item records itemDefs, 0x24 bytes per item id (256; the ids of itemNames, gameState.items and
-// gameChar_t.equip). Read by fld_script, btl_turn, btl_unit, btl_party, btl_memberwin, menu_shop;
-// Game_GetItemDef and btl_memberwin's Menu_GetItemDef return one. Type and member names invented
-// (R7) from the bytes next to the names: "Heal Berry" ("Recover 200HP.") has stats[0] 200 and price
-// 20, "Power Apple" ("Increase Strength 1 point.") stats[0] 1, a sword ("Arctic Blade") stats[4], a
-// vest stats[5]
+// gameChar_t.equip). Read by menu_list, fld_script, btl_turn, btl_unit, btl_party, btl_memberwin,
+// menu_shop; Game_GetItemDef and btl_memberwin's Menu_GetItemDef return one. Type and member names
+// invented (R7) from the bytes next to the names: "Heal Berry" ("Recover 200HP.") has stats[0] 200
+// and price 20, "Power Apple" ("Increase Strength 1 point.") stats[0] 1, a sword ("Arctic Blade")
+// stats[4], a vest stats[5]
 typedef struct {
     u8              chars : 4;      // bit per character id that can equip or use it (1 << CHAR_*;
                                     // Game_CanEquip, menu_shop). u8 container: US (2.7.2) reads it
@@ -183,9 +183,9 @@ typedef struct {
 
 // The spells, Cecilia's magic ("Shield", "Protect", .. spellNames, with their help lines
 // spellHelp): 0xE-byte records spellDefs by spell id (110; the last ten, "Poison" .. "Senseless",
-// are the states that items and enemies cast). Used by fld_script, btl_turn, btl_unit, btl_party,
-// btl_monster, btl_auto, btl_auto_cecilia; Game_GetSpellDef returns one. Type and member names
-// invented (R7)
+// are the states that items and enemies cast). Used by menu_list, fld_script, btl_turn, btl_unit,
+// btl_party, btl_monster, btl_auto, btl_auto_cecilia; Game_GetSpellDef returns one. Type and member
+// names invented (R7)
 typedef struct {
     u8  guild;                  /* 0, 1: the Magic Guild that binds it (the row of bindSpells);
                                    0x10 for the spells no guild has. No reader */
@@ -357,7 +357,7 @@ extern s16              floorDamage[3];     // 10, 100, 500 (Fld_StepDamageFloor
 extern s16              knockBackDamage;    // 8 (Fld_KnockBack)
 extern char             charNames[][17];    // by character id (CHAR_*): "Rudy", "Jack",
                                             // "Cecilia", "Hanpan"; 17 bytes each (also read by
-                                            // fld_script, menu_window, menu_party, menu_skill,
+                                            // menu_list, menu_window, menu_party, menu_skill,
                                             // btl_turn, btl_unit, btl_partywin, btl_memberwin,
                                             // menu_name, menu_shop)
 extern char             classNames[4][19];  // the class names ("Outcast", "Swordsman",

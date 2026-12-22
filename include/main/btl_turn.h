@@ -77,7 +77,7 @@ s32  Btl_GetMonstersSizeKind( btlCtx_t *ctx, s32 mean );
 s32  Btl_TryRun( btlCtx_t *ctx );
 void Btl_RollSurprise( btlCtx_t *ctx );
 void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf ); // the party's status window
-s32  Btl_ValueColour( s32 value, s32 max );                // Menu_ValueColour (fld_script)
+s32  Btl_ValueColour( s32 value, s32 max );                // Menu_ValueColour (menu_list)
 s32  Btl_BuildOrder( void );                             // implicit int: $v0 live at the exit
 s32  Btl_NextInOrder( btlCtx_t *ctx );
 void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd ); // its handler, by kind (CMD_*)

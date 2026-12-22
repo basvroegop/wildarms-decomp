@@ -294,7 +294,7 @@ void Gfx_AddScreenArea( u_long *ot, s32 i )
 Fld_DrawPlaceName
 
 Shows the place name of the actor placeActor - 1 the leader stands in (placeNames by its
-definition's altAnim; fld_script sets placeActor) under the player: drawn once into VRAM by
+definition's altAnim; fld_contact sets placeActor) under the player: drawn once into VRAM by
 Menu_DrawText, then a sprite rising with placeNameRise, into ot. Off while flightView[2] is set
 or in a battle or on a menu screen
 ================

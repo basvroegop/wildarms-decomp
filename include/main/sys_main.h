@@ -136,7 +136,7 @@ extern s16              scaleX;             // .sbss common; main reaches it thr
                                             // (fld_player, fld_actorstate absolutely)
 extern s8               shakeOffsets[];     // .data: screen shake offsets
 extern s32              viewZoom;           // how much nearer the view is, near a place of the
-                                            // world map (fld_script)
+                                            // world map (fld_contact)
 extern VECTOR           flightScale;        // .data: the view's scale in flight (WORLDF_FLYING)
 extern s16              flightViews[][3];   // .data: per flightLevel the view's tilt, distance and
                                             // height, where flightView goes (fld_script's

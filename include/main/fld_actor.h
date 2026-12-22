@@ -66,7 +66,8 @@ typedef struct {
                                             // up, or a thrown actor until it lands
 
 // A field actor (invented names, R7): the 0xA0-byte entries of fldActors that Fld_GetActor
-// returns (used by fld_actor, fld_actorstate, fld_script, menu_main; actorCount of them are used)
+// returns (used by fld_actor, fld_actorstate, fld_contact, fld_script, menu_main; actorCount of
+// them are used)
 struct fldActor_s {
     fldLayer_t              *layer;     // the record of its layer pair (Fld_PlaceActor)
     actorDef_t              *def;       // its definition (the map's, by kind)
@@ -120,7 +121,7 @@ extern u8   faceFlips2[8];
 // .sbss common this unit and fld_actorstate reach through $gp (defined in both)
 extern s32  actorCount;                 // actors in fldActors
 
-// owner open (.bss): this unit, fld_actorstate, fld_effect and fld_script read them
+// owner open (.bss): this unit, fld_actorstate, fld_effect and fld_contact read them
 extern fldActor_t   fldActors[];
 
 //

@@ -134,7 +134,11 @@ segments:
       - [0x2D704, c, fld_effect]
       # fld_ground: fld_effect's end until lane 135 (section 11: a group boundary)
       - [0x32148, c, fld_ground]
-      - [0x33EE8, c, fld_script]
+      # fld_contact, menu_list, fld_script: one file (33EE8) until lane 136; the cuts are group boundaries
+      # (reports/units.md, section 11)
+      - [0x33EE8, c, fld_contact]
+      - [0x34C9C, c, menu_list]
+      - [0x35438, c, fld_script]
       - [0x41554, c, menu_window]
       - [0x472B0, c, menu_main]
       - [0x48D0C, c, menu_party]
@@ -483,7 +487,8 @@ segments:
       # fld_script reach them only absolutely (fld_player reaches D_800D25EC..D_800D25FC through $gp)
       - [0xC19E0, .sdata, fld_leaderanim]
       - [0xC19FC, .sdata, fld_effect]
-      - [0xC1A00, .sdata, fld_script]
+      - [0xC1A00, .sdata, fld_contact]
+      - [0xC1A08, .sdata, fld_script]
       - [0xC1A24, .sdata, menu_window]
       - [0xC1A5C, .sdata, menu_party]
       - [0xC1A78, .sdata, menu_skill]

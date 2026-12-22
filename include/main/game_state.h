@@ -962,7 +962,7 @@ typedef struct {
 
 // An actor definition (0x12 bytes): the map's records at fldMap.actorDefs, one per actor kind, and
 // the vehicles' at vehicleDefs; an actor's def points at its own (used by fld_actor,
-// fld_actorstate, fld_script, menu_main, sys_main; invented names, R7)
+// fld_actorstate, fld_contact, fld_script, menu_main, sys_main; invented names, R7)
 typedef struct {
     s16     showFlag;       // flag ids for Game_TestFlag (Fld_SetupActor), < 0 none: showFlag not
     s16     hideFlag;       // set or hideFlag set hides the actor
@@ -1079,12 +1079,13 @@ typedef struct {
 } scriptLoop_t;
 
 // The field map block fldMap (used by sys_main, fld_load, sys_res, fld_layerinit, fld_layer,
-// fld_player, fld_leaderanim, fld_actor, fld_actorstate, fld_effect, fld_script, menu_window,
-// menu_skill, menu_tools, sys_print, btl_state and the map programs; invented names, R7): the state
-// of the field script, then pointers into the loaded map data, most of them set by Fld_LoadMapData
-// (fld_script) from the table at base. One object: Fld_LoadMapData and Fld_LoadMapImages (fld_load)
-// hold a member's address in a register and reach it through that. It ends at padBlock (after the
-// loop stack). The pointers whose targets no recovered code reads yet are u8 *
+// fld_player, fld_leaderanim, fld_actor, fld_actorstate, fld_effect, fld_contact, fld_script,
+// menu_window, menu_skill, menu_tools, sys_print, btl_state and the map programs; invented names,
+// R7): the state of the field script, then pointers into the loaded map data, most of them set by
+// Fld_LoadMapData (fld_script) from the table at base. One object: Fld_LoadMapData and
+// Fld_LoadMapImages (fld_load) hold a member's address in a register and reach it through that. It
+// ends at padBlock (after the loop stack). The pointers whose targets no recovered code reads yet
+// are u8 *
 typedef struct {
     u8                  *script;    // the script cursor (NULL: no script runs), read byte by
                                     // byte by the commands
@@ -1302,7 +1303,7 @@ extern menuState_t      battleMenuState;    // the battle menus' state
 extern menuRing_t *menuRing;
 
 // the entry list the item, skill and equipment windows and the shops show (invented names, R7),
-// filled by fld_script (Menu_FillItemList, Menu_FillSkillList, ...), and by the Auto Battle for its
+// filled by menu_list (Menu_FillItemList, Menu_FillSkillList, ...), and by the Auto Battle for its
 // own choice (btl_auto). An entry is an item, ARM, Fast Draw or spell id, 0xFF for none; its count
 // is the items held, an ARM's bullets, a skill's cost, or in menu_shop's ARM lists the index in
 // gameState.arms

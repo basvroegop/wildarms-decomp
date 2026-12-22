@@ -2549,7 +2549,7 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf )
 ================
 Btl_ValueColour
 
-Menu_ValueColour (fld_script) of a value and its maximum (invented name, R7)
+Menu_ValueColour (menu_list) of a value and its maximum (invented name, R7)
 ================
 */
 s32 Btl_ValueColour( s32 a, s32 b )
