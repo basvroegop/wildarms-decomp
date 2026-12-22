@@ -3286,6 +3286,9 @@ INCLUDE_ASM("asm/main/nonmatchings/fld_player", Fld_MoveLeader);
 // both of its arms: pl first, but the calls do not merge (17 instructions more). Both pos stores
 // before both pl stores: x at 20 references and retail's registers, but the store is made from the
 // copy (7 words). No change: the slope's dir as ?:, or from pl->dir; tx, stepX or stepZ in two steps
+// Lane 143: no change: the grapple test as nested ifs (either split) or inverted with an else, the
+// slope's dir as if/else; worse: pos read before pl (1 word), dir tested with ==, groundSlippery
+// tested first. Nothing in retail's text shows a place for another pl reference
 /*
 ================
 Fld_MoveLeader

@@ -756,6 +756,15 @@ first, as retail (a plain map[ofs + x] adds the index first: 17 words in both)
   index (x 20/293) duplicates ofs and map as well; cdk then gives ofs $fp and does not cross-jump
   (EU 166). Permuter decl and temps, 25 min each: no state below the base. Open: a duplicated
   x tail that both compilers cross-jump, or an x use in a loop guard
+- lane 143: the probe is no state to aim for: it gives col $t8 but leaves x and flip swapped (14
+  words) and EU 145 off. The other way round does not work either: flip under x needs 15 refs and
+  col under flip 15 as well, and every one of their refs is an instruction of retail (the wrap
+  counter is col: it shares $t8). So x has 21 or 22 refs in the source (23 passes p1). Ruled out:
+  the row head as if/else with ofs = y * rec->cols and x = x0 in both arms (110 words; cols is
+  then loaded after the test) or with only x = x0 in both arms (18), a plain if before the
+  product (22), x = x0 before the product (16, other words), the column wrap as nested ifs or
+  with map + ( ofs + x ) (no change), as a while or for with a break (124), the for-init as
+  x = x0, col = 0 in either order (no change)
 ================
 */
 void Fld_DrawLayer( fldLayer_t *rec, s32 buf, u32 n )
