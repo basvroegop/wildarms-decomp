@@ -83,7 +83,7 @@ static u64 hash2(u64 a, u64 b) { return mix(a * 0x9E3779B97F4A7C15ull + mix(b + 
 typedef struct {
     u32 lo, hi;             /* addresses the bytes cover */
     const uint8_t *b;
-    u32 const_hi;           /* below: rodata and text, constant; above: initialised data */
+    u32 text_lo, const_hi;  /* rodata, from text_lo text, from const_hi initialised data */
 } region_t;
 
 typedef struct {
@@ -132,6 +132,7 @@ static mod_t *mod_get(const char *name)
     x->reg.hi = m->vram + (u32)(m->exe_len - m->rom);
     x->reg.b = m->exe + m->rom;
     x->reg.const_hi = text_hi;
+    x->reg.text_lo = x->nbyaddr ? x->byaddr[0]->raddr : text_hi;
     for (int i = 0; i < m->elf->nsec; i++) { /* the file's zero padding runs on over the start of the bss */
         const elfsec_t *s = &m->elf->sec[i];
         if (s->type == 8 && (s->flags & 2) && s->size && s->addr > x->reg.lo && s->addr < x->reg.hi)
@@ -918,7 +919,7 @@ static void kv_clear(kvmap_t *m)
 }
 
 /* Learned about the function under test, kept over its runs. */
-static kvmap_t l_ptr;       /* key -> slot + 1 */
+static kvmap_t l_ptr;       /* key -> slot + 1; b, c: not a slot but c + 0..3 times b, an element of an array */
 static kvmap_t l_small;     /* key -> level */
 static kvmap_t l_hint;      /* key -> narrowest access */
 static kvmap_t l_touch;     /* memory words retail touched: address -> 1 */
@@ -937,6 +938,11 @@ static u64 *g_order;        /* keys in order of first use */
 static int g_norder, g_caporder;
 
 static u32 slot_addr(int i) { return SLOT_LO + (u32)(i % NSLOT) * SLOT_SZ + SLOT_AT; }
+
+static u32 ptr_val(const kv_t *p, u64 key)
+{
+    return p->c ? p->c + (hash2(g_in->seed, key) >> 9 & 3) * p->b : slot_addr(p->a - 1);
+}
 
 static u32 mark_ptr(u64 key)
 {
@@ -991,7 +997,7 @@ static u32 input_val(u64 key, int w, u32 pc)
         sm = kv_get(&l_small, lk, 1), sm->a = 1;
     u64 r = hash2(g_in->seed, key);
     if (p)
-        v = slot_addr(p->a - 1);
+        v = ptr_val(p, lk);
     else if (sm) {
         u32 m = sm->a > 2 ? 0 : sm->a == 2 ? 1 : (r >> 40 & 3) ? 3 : 7;
         v = h->a == 1 ? r & (m * 0x01010101u) : h->a == 2 ? r & (m * 0x00010001u) : r & m;
@@ -1432,12 +1438,70 @@ static int is_const(u32 a)
     return (a >= DSECT && a < DSECT_HI) || (img_at(a, &k) && k);
 }
 
+/* Code. The rodata can be written: the map programs fill in main's mapIface, which sits there. */
+static int is_text(u32 a)
+{
+    for (int i = 0; i < g_nvis; i++)
+        if (a >= g_vis[i]->reg.lo && a < g_vis[i]->reg.hi)
+            return a >= g_vis[i]->reg.text_lo && a < g_vis[i]->reg.const_hi;
+    return 0;
+}
+
 /* Is this address memory? */
 static int valid(u32 a)
 {
     return (a >= 0x80000000u && a < 0x80200000u) || in_slot(a) || (a >= STK_LO && a < STK_TOP + 0x100)
            || (a >= 0x1F800000u && a < 0x1F800400u) || (a >= 0x1F801000u && a < 0x1F803000u)
            || (a >= DSECT && a < DSECT_HI);
+}
+
+/* What is learned about a word holds for its later values too. */
+static u64 plain_key(u64 k) { return KKIND(k) == K_HAVOC ? KEY(K_MEM, k & FULL) : k; }
+
+/* An index worked out as a pointer minus the array's start, times the inverse of the element's size: when the
+   two are made up apart, that is garbage. Make the pointer one of the first elements. */
+static int same_array(const sub_t *sub)
+{
+    for (int i = 0; i < sub->n; i++) {
+        const node_t *x = &g_node[sub->id[i]];
+        if (x->op != N_SUB || !x->a || g_node[x->a].op != N_INPUT || g_node[x->a].w != 4)
+            continue;
+        const node_t *p = &g_node[x->a], *q = x->b ? &g_node[x->b] : NULL;
+        u32 stride = 0;
+        for (int j = 0; j < sub->n; j++) {
+            const node_t *y = &g_node[sub->id[j]];
+            if (y->op != N_MULLO || y->a != sub->id[i] || y->b || !(y->vb & 1))
+                continue;
+            u32 inv = 1, sh = 0;
+            for (int k = 0; k < 6; k++)
+                inv *= 2 - y->vb * inv;
+            for (int k = 0; k < sub->n; k++)
+                if (g_node[sub->id[k]].op == N_SRA && g_node[sub->id[k]].a == sub->id[j])
+                    sh = g_node[sub->id[k]].vb;
+            if (inv << sh < 0x10000)
+                stride = inv << sh;
+        }
+        u32 far = x->va - x->vb;
+        if (!stride && !(valid(x->va) && valid(x->vb) && x->va >= 0x80000000u && x->vb >= 0x80000000u && far >= 0x10000))
+            continue;
+        if (stride && far < 0x10000 && far % stride == 0)
+            continue;
+        if (!(valid(x->vb) && x->vb >= 0x80000000u)) { /* the array's start first */
+            if (!q || q->op != N_INPUT || q->w != 4 || overridden(q->key) || kv_get(&l_ptr, plain_key(q->key), 0))
+                continue;
+            mark_ptr(plain_key(q->key));
+            return 1;
+        }
+        kv_t *l = kv_get(&l_ptr, plain_key(p->key), 0);
+        if (overridden(p->key) || (l && l->c))
+            continue;
+        if (!l)
+            mark_ptr(plain_key(p->key)), l = kv_get(&l_ptr, plain_key(p->key), 0);
+        l->b = stride;
+        l->c = x->vb;
+        return 1;
+    }
+    return 0;
 }
 
 static void addr_leaves(u32 n, u32 val, u64 *ptr, int *nptr, int *base, int depth)
@@ -1474,11 +1538,16 @@ static int bad_address(side_t *s, u32 a, u32 n, u32 pc)
     snprintf(s->why, sizeof(s->why), "address 0x%08X", a);
     if (!n)
         return ST_INVALID;
+    static sub_t sub;
+    sub.n = sub.full = 0;
+    sub_add(&sub, n);
+    if (same_array(&sub))
+        return ST_RESTART;
     addr_leaves(n, a, leaf, &nl, &base, 0);
     if (!base) {
         for (int i = 0; i < nl; i++) {
             node_t *x = &g_node[leaf[i]];
-            u64 k = KKIND(x->key) == K_HAVOC ? KEY(K_MEM, x->key & FULL) : x->key;
+            u64 k = plain_key(x->key);
             if (overridden(x->key) || kv_get(&l_ptr, k, 0) || x->off)
                 continue;
             mark_ptr(k);
@@ -1488,14 +1557,11 @@ static int bad_address(side_t *s, u32 a, u32 n, u32 pc)
         }
         return ST_INVALID;
     }
-    static sub_t sub;
-    sub.n = sub.full = 0;
-    sub_add(&sub, n);
     for (int i = 0; i < sub.n; i++) {
         node_t *x = &g_node[sub.id[i]];
         if (x->op != N_INPUT || overridden(x->key) || (x->w == 4 && valid(x->val) && x->val >= 0x80000000u))
             continue;
-        u64 k = KKIND(x->key) == K_HAVOC ? KEY(K_MEM, x->key & FULL) : x->key;
+        u64 k = plain_key(x->key);
         if (KKIND(k) == K_MEM && img_at((u32)k, NULL))
             continue;
         kv_t *sm = kv_get(&l_small, k, 1);
@@ -2268,7 +2334,7 @@ static int run_side(side_t *s, int maxstep, int trace)
             st = check_addr(s, ad, ua, na, len, cur);
             if (st != ST_DONE)
                 return st;
-            if (is_const(ad)) {
+            if (is_text(ad)) {
                 st = bad_address(s, ad, na, cur);
                 return st == ST_RESTART ? st : ST_INVALID;
             }
@@ -2356,7 +2422,7 @@ typedef struct {
     int runs, tried, soft;
     int ninsn, cinsn, nedge, cedge, trapedge;
     int dninsn, dcinsn;
-    int invalid, undef, timeout, trapped;
+    int invalid, undef, timeout, trapped, endless;
     int mut, caught;
     u32 calls;
     char note[200];
@@ -2631,7 +2697,7 @@ static int cmp_bytes(const ev_t *re, const ev_t *de, int i, s32 off, int n)
 }
 
 /* Compare the two finished runs; the number of differences found. */
-static int compare(func_t *f, u32 retmask)
+static int compare(func_t *f, u32 retmask, int endless)
 {
     int before = g_ndiff, first = 1;
     kv_clear(&g_mcidx);
@@ -2764,6 +2830,8 @@ static int compare(func_t *f, u32 retmask)
             }
         }
     }
+    if (endless)
+        return g_ndiff - before;
     if (R.nev != D.nev) {
         int ours = D.nev > R.nev;
         ev_t *e = ours ? &D.ev[n] : &R.ev[n];
@@ -2951,14 +3019,24 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
             break;
         g_in = &in;
         g_strict = R.strict = D.strict = (in.seed & 3) == 3;
-        int st = 0, sd = 0, tries = 0;
+        int st = 0, sd = 0, tries = 0, endless = 0;
         do {
             kv_clear(&g_val);
             g_norder = 0;
             g_nnode = 1;
             l_usable = l_ntouched;
-            st = one_side(&R, !res->runs && res->timeout > 40 ? MAXSTEP * 10 : MAXSTEP);
+            endless = res->endless || (!res->runs && res->timeout > 60 && res->timeout == res->tried);
+            st = one_side(&R, !endless && !res->runs && res->timeout > 40 ? MAXSTEP * 10 : endless ? MAXSTEP / 3 : MAXSTEP);
             insns += R.steps;
+            if (st == ST_TIMEOUT && endless && R.nev) {
+                /* a function that never returns: as far as both got */
+                st = one_side(&D, R.steps - 1);
+                insns += D.steps;
+                sd = st == ST_TIMEOUT ? ST_DONE : st;
+                st = st == ST_RESTART ? st : ST_DONE;
+                res->endless = 1;
+                continue;
+            }
             if (st == ST_DONE) {
                 sd = one_side(&D, R.steps * 4 + 4000);
                 insns += D.steps;
@@ -3002,7 +3080,7 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
         if (sd == ST_DONE || sd == ST_UNDEF || sd == ST_INVALID) {
             int nd = g_ndiff;
             if (sd == ST_DONE)
-                compare(f, retmask);
+                compare(f, retmask, endless);
             /* the inputs of the first run that shows a difference */
             for (int k = nd; k < g_ndiff; k++) {
                 diff_t *q = &g_diff[k];
@@ -3156,9 +3234,10 @@ static void add_job(const char *mod, const char *unit, const char *name, int par
 /* The units of the modules asked for (all when none): every parked function, or with all every C one too. */
 static void collect(const strvec_t *mods, const strvec_t *names, int all)
 {
-    strvec_t files = {0};
+    strvec_t files = {0}, orig = {0};
     static const char *const sfx[] = {".c", NULL};
     list_files("src", sfx, &files);
+    read_all_orig_asm(&orig);
     for (int i = 0; i < files.n; i++) {
         char mod[64];
         if (sscanf(files.v[i], "src/%63[^/]/", mod) != 1)
@@ -3180,7 +3259,7 @@ static void collect(const strvec_t *mods, const strvec_t *names, int all)
                 sv_push(&parked, nm);
         }
         for (int k = 0; k < parked.n; k++)
-            if (!all && (!names->n || sv_find(names, parked.v[k]) >= 0))
+            if (!all && sv_find(&orig, parked.v[k]) < 0 && (!names->n || sv_find(names, parked.v[k]) >= 0))
                 add_job(mod, files.v[i], parked.v[k], 1, ret_mask(f, parked.v[k]));
         if (all || names->n)
             for (int k = 0; k < f->nfn; k++)
@@ -3418,6 +3497,8 @@ int main(int argc, char **argv)
             printf(": %d runs, instructions %d/%d, branches %d/%d", r->runs, r->cinsn, r->ninsn, r->cedge, r->nedge);
             if (r->dcinsn != r->dninsn)
                 printf(", ours %d/%d", r->dcinsn, r->dninsn);
+            if (r->endless)
+                printf(", never returns: compared for %d steps", MAXSTEP / 3);
             if (r->invalid + r->undef + r->timeout + r->trapped)
                 printf(" (left out: %d bad, %d undefined, %d long, %d trapped)", r->invalid, r->undef, r->timeout, r->trapped);
             if (r->mut)
