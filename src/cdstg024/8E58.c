@@ -1,5 +1,5 @@
-// 8E58.c -- BIN\CDSTG.BIN entry 24, the program of map 24; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 8E58.c -- the program of map 24, Forest Mound; BIN\CDSTG.BIN entry 24; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

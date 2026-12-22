@@ -1,4 +1,4 @@
-// CBAC.c -- BIN\CDSTG.BIN entry 3, the program of map 3; placeholder unit name (R7)
+// CBAC.c -- the program of map 3, Curan Abbey; BIN\CDSTG.BIN entry 3; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

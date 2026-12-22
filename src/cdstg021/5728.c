@@ -1,5 +1,5 @@
-// 5728.c -- BIN\CDSTG.BIN entry 21, the program of map 21; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 5728.c -- the program of map 21, Isolated Guild; BIN\CDSTG.BIN entry 21; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg021/5728.h"

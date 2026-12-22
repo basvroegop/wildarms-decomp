@@ -1,5 +1,5 @@
-// CB3C.c -- BIN\CDSTG.BIN entry 17, the program of map 17; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// CB3C.c -- the program of map 17, Ancient Arena; BIN\CDSTG.BIN entry 17; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

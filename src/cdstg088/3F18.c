@@ -1,5 +1,5 @@
-// 3F18.c -- BIN\CDSTG.BIN entry 88, the program of map 88; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 3F18.c -- the program of map 88 (nameless: an event after the Forest Mound); BIN\CDSTG.BIN
+// entry 88; placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

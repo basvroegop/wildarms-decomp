@@ -1,5 +1,5 @@
-// 5B7C.c -- BIN\CDSTG.BIN entry 108, the program of map 108; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 5B7C.c -- the program of map 108 (nameless: the fallen Photosphere); BIN\CDSTG.BIN entry 108;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

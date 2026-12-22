@@ -1,4 +1,4 @@
-// E8D8.c -- BIN\CDSTG.BIN entry 27, the program of map 27; placeholder unit name (R7)
+// E8D8.c -- the program of map 27, Adlehyde; BIN\CDSTG.BIN entry 27; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

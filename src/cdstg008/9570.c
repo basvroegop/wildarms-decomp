@@ -1,5 +1,5 @@
-// 9570.c -- BIN\CDSTG.BIN entry 8, the program of map 8; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9570.c -- the program of map 8, Baskar Village; BIN\CDSTG.BIN entry 8; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg008/9570.h"

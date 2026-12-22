@@ -1,5 +1,6 @@
-// 9354.c -- BIN\CDSTG.BIN entry 100, the program of map 100; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9354.c -- the program of map 100 (nameless: the demons' talk after the Volcannon Trap);
+// BIN\CDSTG.BIN entry 100; placeholder unit name (R7). Boundaries and evidence:
+// reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

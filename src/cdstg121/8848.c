@@ -1,5 +1,5 @@
-// 8848.c -- BIN\CDSTG.BIN entry 121, the program of map 121; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 8848.c -- the program of map 121, Sweet Candy; BIN\CDSTG.BIN entry 121; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

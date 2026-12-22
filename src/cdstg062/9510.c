@@ -1,5 +1,5 @@
-// 9510.c -- BIN\CDSTG.BIN entry 62, the program of map 62; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9510.c -- the program of map 62, Heaven Corridor; BIN\CDSTG.BIN entry 62; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

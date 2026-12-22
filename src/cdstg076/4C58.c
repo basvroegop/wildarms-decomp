@@ -1,5 +1,5 @@
-// 4C58.c -- BIN\CDSTG.BIN entry 76, the program of map 76; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 4C58.c -- the program of map 76 (nameless: an event with a cocoon); BIN\CDSTG.BIN entry 76;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

@@ -1,5 +1,5 @@
-// 73DC.c -- BIN\CDSTG.BIN entry 15, the program of map 15; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 73DC.c -- the program of map 15, Tarjon Village; BIN\CDSTG.BIN entry 15; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg015/73DC.h"

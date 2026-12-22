@@ -1,5 +1,5 @@
-// 5200.c -- BIN\CDSTG.BIN entry 91, the program of map 91; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 5200.c -- the program of map 91 (nameless: an event with a narration); BIN\CDSTG.BIN entry 91;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

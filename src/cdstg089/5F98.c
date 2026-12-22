@@ -1,5 +1,5 @@
-// 5F98.c -- BIN\CDSTG.BIN entry 89, the program of map 89; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 5F98.c -- the program of map 89 (nameless: aboard Bartholomew's ship); BIN\CDSTG.BIN entry 89;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

@@ -1,5 +1,5 @@
-// 9AEC.c -- BIN\CDSTG.BIN entry 114, the program of map 114; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9AEC.c -- the program of map 114, Snow Ravine; BIN\CDSTG.BIN entry 114; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg114/9AEC.h"

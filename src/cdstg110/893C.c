@@ -1,5 +1,5 @@
-// 893C.c -- BIN\CDSTG.BIN entry 110, the program of map 110; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 893C.c -- the program of map 110, Forgotten Ruins; BIN\CDSTG.BIN entry 110; placeholder unit
+// name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg110/893C.h"

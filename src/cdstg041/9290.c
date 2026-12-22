@@ -1,5 +1,5 @@
-// 9290.c -- BIN\CDSTG.BIN entry 41, the program of map 41; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9290.c -- the program of map 41, Mount Zenom; BIN\CDSTG.BIN entry 41; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

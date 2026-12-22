@@ -1,5 +1,5 @@
-// 8C5C.c -- BIN\CDSTG.BIN entry 98, the program of map 98; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 8C5C.c -- the program of map 98 (nameless: a dream at Vassim's Lab); BIN\CDSTG.BIN entry 98;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

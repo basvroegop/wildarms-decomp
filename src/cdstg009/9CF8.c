@@ -1,4 +1,4 @@
-// 9CF8.c -- BIN\CDSTG.BIN entry 9, the program of map 9; placeholder unit name (R7)
+// 9CF8.c -- the program of map 9, Port Timney; BIN\CDSTG.BIN entry 9; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

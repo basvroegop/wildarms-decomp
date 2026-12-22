@@ -1,5 +1,5 @@
-// 8F34.c -- BIN\CDSTG.BIN entry 26, the program of map 26; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 8F34.c -- the program of map 26, Graveyard Docks; BIN\CDSTG.BIN entry 26; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg026/8F34.h"

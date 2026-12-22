@@ -1,5 +1,5 @@
-// 77F8.c -- BIN\CDSTG.BIN entry 102, the program of map 102; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 77F8.c -- the program of map 102 (nameless: the epilogue, part 4); BIN\CDSTG.BIN entry 102;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

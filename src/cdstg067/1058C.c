@@ -1,4 +1,4 @@
-// 1058C.c -- BIN\CDSTG.BIN entry 67, the program of map 67; placeholder unit name (R7)
+// 1058C.c -- the program of map 67, Malduke; BIN\CDSTG.BIN entry 67; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

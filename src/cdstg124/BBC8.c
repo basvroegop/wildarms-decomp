@@ -1,5 +1,5 @@
-// BBC8.c -- BIN\CDSTG.BIN entry 124, the program of map 124; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// BBC8.c -- the program of map 124, Volcannon Trap; BIN\CDSTG.BIN entry 124; placeholder unit
+// name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

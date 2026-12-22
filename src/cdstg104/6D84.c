@@ -1,5 +1,5 @@
-// 6D84.c -- BIN\CDSTG.BIN entry 104, the program of map 104; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 6D84.c -- the program of map 104 (nameless: the epilogue, the last part); BIN\CDSTG.BIN entry
+// 104; placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

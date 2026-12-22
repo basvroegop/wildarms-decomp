@@ -1,5 +1,5 @@
-// 50C4.c -- BIN\CDSTG.BIN entry 80, the program of map 80; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 50C4.c -- the program of map 80 (nameless: an event after the Ghost Ship); BIN\CDSTG.BIN entry
+// 80; placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

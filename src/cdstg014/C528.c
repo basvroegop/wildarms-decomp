@@ -1,5 +1,5 @@
-// C528.c -- BIN\CDSTG.BIN entry 14, the program of map 14; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C528.c -- the program of map 14, Court Seim; BIN\CDSTG.BIN entry 14; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

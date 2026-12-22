@@ -1,5 +1,5 @@
-// B658.c -- BIN\CDSTG.BIN entry 52, the program of map 52; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// B658.c -- the program of map 52, Sacred Shrine; BIN\CDSTG.BIN entry 52; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg052/B658.h"

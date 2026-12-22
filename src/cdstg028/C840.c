@@ -1,5 +1,5 @@
-// C840.c -- BIN\CDSTG.BIN entry 28, the program of map 28; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C840.c -- the program of map 28, Adlehyde Castle; BIN\CDSTG.BIN entry 28; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg028/C840.h"

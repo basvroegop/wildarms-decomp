@@ -1,5 +1,5 @@
-// 3B24.c -- BIN\CDSTG.BIN entry 83, the program of map 83; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 3B24.c -- the program of map 83 (nameless: the sky over Adlehyde); BIN\CDSTG.BIN entry 83;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

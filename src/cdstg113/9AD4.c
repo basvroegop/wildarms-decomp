@@ -1,5 +1,5 @@
-// 9AD4.c -- BIN\CDSTG.BIN entry 113, the program of map 113; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9AD4.c -- the program of map 113, Ancient Altar; BIN\CDSTG.BIN entry 113; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg113/9AD4.h"

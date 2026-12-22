@@ -1,5 +1,5 @@
-// 6BFC.c -- BIN\CDSTG.BIN entry 103, the program of map 103; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 6BFC.c -- the program of map 103 (nameless: the epilogue, part 5); BIN\CDSTG.BIN entry 103;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg103/6BFC.h"

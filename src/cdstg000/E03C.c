@@ -1,4 +1,4 @@
-// E03C.c -- BIN\CDSTG.BIN entry 0, the program of map 0; placeholder unit name (R7)
+// E03C.c -- the program of map 0, Filgaia; BIN\CDSTG.BIN entry 0; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

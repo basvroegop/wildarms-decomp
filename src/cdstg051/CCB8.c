@@ -1,5 +1,5 @@
-// CCB8.c -- BIN\CDSTG.BIN entry 51, the program of map 51; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// CCB8.c -- the program of map 51, Epitaph Sea; BIN\CDSTG.BIN entry 51; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

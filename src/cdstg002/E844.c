@@ -1,5 +1,5 @@
-// E844.c -- BIN\CDSTG.BIN entry 2, the program of map 2; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// E844.c -- the program of map 2, Surf Village; BIN\CDSTG.BIN entry 2; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

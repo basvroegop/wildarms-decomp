@@ -1,5 +1,5 @@
-// 755C.c -- BIN\CDSTG.BIN entry 87, the program of map 87; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 755C.c -- the program of map 87 (nameless: an event at Court Seim); BIN\CDSTG.BIN entry 87;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

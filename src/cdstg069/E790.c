@@ -1,4 +1,4 @@
-// E790.c -- BIN\CDSTG.BIN entry 69, the program of map 69; placeholder unit name (R7)
+// E790.c -- the program of map 69, Malduke; BIN\CDSTG.BIN entry 69; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

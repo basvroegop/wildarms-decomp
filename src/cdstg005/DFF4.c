@@ -1,4 +1,4 @@
-// DFF4.c -- BIN\CDSTG.BIN entry 5, the program of map 5; placeholder unit name (R7)
+// DFF4.c -- the program of map 5, Adlehyde; BIN\CDSTG.BIN entry 5; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

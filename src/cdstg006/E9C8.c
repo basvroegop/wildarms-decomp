@@ -1,5 +1,5 @@
-// E9C8.c -- BIN\CDSTG.BIN entry 6, the program of map 6; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// E9C8.c -- the program of map 6, Adlehyde Castle; BIN\CDSTG.BIN entry 6; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg006/E9C8.h"

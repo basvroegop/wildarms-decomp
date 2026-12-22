@@ -1,4 +1,4 @@
-// 88FC.c -- BIN\CDSTG.BIN entry 120, the program of map 120; placeholder unit name (R7)
+// 88FC.c -- the program of map 120, Malduke; BIN\CDSTG.BIN entry 120; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

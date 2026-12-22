@@ -1,5 +1,6 @@
-// B988.c -- BIN\CDSTG.BIN entry 50, unit 1 of 2 of the program of map 50; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md. The map data before it is an object of its own
+// B988.c -- unit 1 of 2 of the program of map 50, Giant's Cradle; BIN\CDSTG.BIN entry 50;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md. The map data before
+// it is an object of its own
 // (config/cdstg050.yaml, mapdata): this unit's .rodata holds only its jump tables.
 
 #include "common.h"

@@ -1,5 +1,5 @@
-// ACD4.c -- BIN\CDSTG.BIN entry 57, the program of map 57; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// ACD4.c -- the program of map 57, Demon's Lab; BIN\CDSTG.BIN entry 57; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

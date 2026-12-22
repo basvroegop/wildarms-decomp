@@ -1,5 +1,5 @@
-// 3D48.c -- BIN\CDSTG.BIN entry 92, the program of map 92; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 3D48.c -- the program of map 92 (nameless: an event after Arctica Castle); BIN\CDSTG.BIN entry
+// 92; placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

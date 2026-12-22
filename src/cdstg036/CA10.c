@@ -1,5 +1,5 @@
-// CA10.c -- BIN\CDSTG.BIN entry 36, the program of map 36; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// CA10.c -- the program of map 36, Memory Temple; BIN\CDSTG.BIN entry 36; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

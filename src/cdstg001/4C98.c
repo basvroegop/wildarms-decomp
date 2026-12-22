@@ -1,4 +1,4 @@
-// 4C98.c -- BIN\CDSTG.BIN entry 1, the program of map 1; placeholder unit name (R7)
+// 4C98.c -- the program of map 1, Elw World; BIN\CDSTG.BIN entry 1; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

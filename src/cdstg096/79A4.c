@@ -1,5 +1,5 @@
-// 79A4.c -- BIN\CDSTG.BIN entry 96, the program of map 96; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 79A4.c -- the program of map 96 (nameless: an event after map 95); BIN\CDSTG.BIN entry 96;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

@@ -1,5 +1,5 @@
-// 9AC4.c -- BIN\CDSTG.BIN entry 112, the program of map 112; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9AC4.c -- the program of map 112, Deserted Island; BIN\CDSTG.BIN entry 112; placeholder unit
+// name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg112/9AC4.h"

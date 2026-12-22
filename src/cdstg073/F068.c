@@ -1,4 +1,4 @@
-// F068.c -- BIN\CDSTG.BIN entry 73, the program of map 73; placeholder unit name (R7)
+// F068.c -- the program of map 73, Malduke; BIN\CDSTG.BIN entry 73; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

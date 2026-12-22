@@ -1,5 +1,5 @@
-// C008.c -- BIN\CDSTG.BIN entry 56, the program of map 56; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C008.c -- the program of map 56, Dead Sanctuary; BIN\CDSTG.BIN entry 56; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg056/C008.h"

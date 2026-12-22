@@ -1,5 +1,5 @@
-// EB6C.c -- BIN\CDSTG.BIN entry 40, the program of map 40; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// EB6C.c -- the program of map 40, Guardian Shrine; BIN\CDSTG.BIN entry 40; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

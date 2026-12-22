@@ -1,5 +1,5 @@
-// 6F68.c -- BIN\CDSTG.BIN entry 94, the program of map 94; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 6F68.c -- the program of map 94 (nameless: no place known); BIN\CDSTG.BIN entry 94; placeholder
+// unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg094/6F68.h"

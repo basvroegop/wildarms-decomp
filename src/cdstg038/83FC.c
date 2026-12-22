@@ -1,5 +1,5 @@
-// 83FC.c -- BIN\CDSTG.BIN entry 38, the program of map 38; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 83FC.c -- the program of map 38, Mountain Pass; BIN\CDSTG.BIN entry 38; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

@@ -1,5 +1,5 @@
-// BC58.c -- BIN\CDSTG.BIN entry 13, the program of map 13; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// BC58.c -- the program of map 13, Rosetta Town; BIN\CDSTG.BIN entry 13; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg013/BC58.h"

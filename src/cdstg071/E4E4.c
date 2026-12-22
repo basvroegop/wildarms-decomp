@@ -1,4 +1,4 @@
-// E4E4.c -- BIN\CDSTG.BIN entry 71, the program of map 71; placeholder unit name (R7)
+// E4E4.c -- the program of map 71, Malduke; BIN\CDSTG.BIN entry 71; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

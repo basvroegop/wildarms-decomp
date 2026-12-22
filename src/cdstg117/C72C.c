@@ -1,5 +1,5 @@
-// C72C.c -- BIN\CDSTG.BIN entry 117, the program of map 117; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C72C.c -- the program of map 117, Adlehyde; BIN\CDSTG.BIN entry 117; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

@@ -508,6 +508,23 @@ modules en alle workers:
   Main roept de functies van een Guardian alleen via zijn tabellen aan (nog asm-data). Vijf adressen zijn ook van een
   cdef-overlay en houden `func_8017xxxx` met beide namen in commentaar (C65C, CBF4, CF28, CFC8, D368). Houden hun placeholder:
   de lege cdgd12 `func_8017C504` en `func_8017C50C`. Kaart per overlay: `reports/overlays.md` §5.
+- **Naamronde 131 (lane 131, 2026-12-22): de mapprogramma's cdstg000-cdstg127.** De eerste ronde: wat de 127 programma's
+  delen. Alles staat per programma in het blok met verzonnen namen van `config/symbols.cdstgNNN.txt` (de adressen
+  verschillen), met dezelfde naam in elk programma dat een kopie heeft. Prefix `Map_`.
+  - Het frame: `mainIface`, `mapHandlers` (`mapHandler_t` {`start`, `step`}), `mapRecs`, `mapRecAnims`; `mapOts_t.ot`,
+    `mapPlace_t`, `layerSpot_t` (het derde veld is een laag), `mapSprite_t`. Main start een effect met argc n, tekent het elk
+    frame met argc 0 en laat een actor in toestand `ACTS_PROGRAM` + n lopen met argc -n. De scripts roepen de overige
+    functies op adres aan (opcode 24, `Fld_ScrCallCode`).
+  - `Map_Start<Effect>`/`Map_Step<Effect>` zijn de twee helften van een effect, `Map_Actor<Gedrag>` het gedrag van een actor,
+    `Map_<VerbNoun>` een scriptfunctie of helper. De gemeenschappelijke unit 103D0: `Map_GetLeaderDir`, `Map_GetDashState`,
+    `Map_IsActorChest`, `Map_RestParty`, `Map_CureParty`, `restLuckSteps`.
+  - Bewijs: effectnamen berusten alleen op gedrag. Sterker zijn `Map_PushTouchedActor` (`TOOL_P_GLOVE`), `Map_IsNameRight`
+    (na de naaminvoer), `Map_TeachForce` en de functies die HP, MP, vlaggen, geluiden, plaatsen en gevechten zetten.
+  - Map n is entry n; de plaats komt uit `placeNames` (map 74-109 en 127 zijn naamloos: uit de scripts, zwakker). Tabellen
+    van effecten, scriptfuncties, plaatsen en voorgestelde lanes: `reports/overlays.md` §6.
+  - Open: 188 van de 993 functies (vooral enkelingen), 457 datasymbolen, de datablokken van de maps, en
+    `progRec_t.unk_8`..`unk_1E`: werkvelden die elk effect anders gebruikt (GCC 2.7.2 kent geen anonieme unions). Een naam mag
+    niet gelijk zijn aan een symbool van main: dan falen alle gates.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -871,7 +888,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | `encounterSound` (was `D_8010E158`)/`monstersBeaten` (was `D_8010E14C`) als members van `scriptBlock` (was `D_8010DFB8`) | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `scriptBlockExt_t` (was `unk8010DFB8Ext_t`) (guard `SCRIPT_BLOCK_AS_EXT` (was `D_8010DFB8_AS_EXT`) in `game_state.h`; EU adresseert ze als blok-offsets); `returnArea` (was `D_8010E150`) blijft los voor `Fld_ScrReturn` (was `func_8004C150`); 546B4 `Fld_RunEncounter` (was `func_800653E0`) leest `encounterSound` (was `D_8010E158`) los (zelfde bytes, besluit D) | — |
 | Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `Sys_ExecOpening` (was `func_80024F48`) (0x68), 712B4 `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `Btl_EffectHalo` (was `func_8017D16C`) (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `Btl_CalcDamage` (was `func_80070B78`): dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
-| CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `func_8015D4B4`, cdstg001 `func_80153F40`, cdstg038 `func_80157B24`, cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`. **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel) | een zuster of ander bewijs voor het type |
+| CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `func_8015D4B4`, cdstg001 `func_80153F40`, cdstg038 `func_80157B24`, `Map_StepTwinGrids` (was cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`). **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel) | een zuster of ander bewijs voor het type |
 | Scalaire store via `unk_44` | cdstg005 `func_8015D3E8`: alleen exact met `*(s32 *)mainIface->unk_44 = ...` (was `D_8015F634`) (GCC 2.7.2 herlaadt dan de globale pointer). **Open gelaten (gebruiker, 2026-12-17):** geen union-view in de interface op basis van één store | ander bewijs voor een `s32 *`-view |
 | `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | **opgelost 2026-12-05 onder besluit A** (orchestrator): de overlays roepen hem zonder prototype aan (`FUNC_80079FA8_UNPROTOTYPED`-guard in `6824C.h`, `BUG` + `RULE-EXCEPTION: R25`); cdgd20 `Btl_EffectBarrage` (was `func_8017C960`) matched. cdgd00 `Btl_RunGurdijeffCmd` (was `func_8017C01C`) blijft open: 0x18 ongelezen bytes (geen één type) en een `s0`/`s1`-wissel | — |
 
@@ -1016,7 +1033,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   van `[1]` in een register, wat GCC 2.7 alleen bij een groter object doet. Terug te draaien. Opening's `main`: de
   worker meldde dat `runFlags` (was `D_800D2C50`) als `u32` main heel laat; dat klopt niet (main's gate faalt), dus open.
 - **Bekende spellingen (lane 68, CDSTG):** één pointer-local twee keer zetten (`layer = ...[1]; ...; layer = ...[0];`)
-  ordent de loads vóór de tweede toewijzing en hergebruikt het register (cdstg035 `func_8015B7CC`). Eerst de basis, dan
+  ordent de loads vóór de tweede toewijzing en hergebruikt het register (cdstg035 `Map_StepHoppers` (was `func_8015B7CC`)). Eerst de basis, dan
   `+= index` (cdstg005 `func_8015D310`). Een pointer in de `for`-init zetten verkort zijn live range en kan een bijna-gelijke
   registerprioriteit omdraaien (cdstg106 `func_801592C0`).
 - **Bekende spellingen (lane 75):** een giv krijgt alleen een eigen register als hij vroeg in de lusbody berekend wordt

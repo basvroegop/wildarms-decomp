@@ -1,5 +1,5 @@
-// B918.c -- BIN\CDSTG.BIN entry 12, the program of map 12; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// B918.c -- the program of map 12, Ship Graveyard; BIN\CDSTG.BIN entry 12; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg012/B918.h"

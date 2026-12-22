@@ -1,5 +1,6 @@
-// 7650.c -- BIN\CDSTG.BIN entry 95, the program of map 95; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 7650.c -- the program of map 95 (nameless: an event between Ka Dingel and Malduke);
+// BIN\CDSTG.BIN entry 95; placeholder unit name (R7). Boundaries and evidence:
+// reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

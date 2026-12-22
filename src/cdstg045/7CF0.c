@@ -1,5 +1,5 @@
-// 7CF0.c -- BIN\CDSTG.BIN entry 45, the program of map 45; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 7CF0.c -- the program of map 45, Sand River; BIN\CDSTG.BIN entry 45; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

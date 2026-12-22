@@ -1,5 +1,5 @@
-// 5AA4.c -- BIN\CDSTG.BIN entry 59, the program of map 59; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 5AA4.c -- the program of map 59, Forest Prison; BIN\CDSTG.BIN entry 59; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

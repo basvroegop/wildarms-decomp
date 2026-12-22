@@ -1,5 +1,5 @@
-// 98B4.c -- BIN\CDSTG.BIN entry 106, the program of map 106; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 98B4.c -- the program of map 106 (nameless: Pandemonium); BIN\CDSTG.BIN entry 106; placeholder
+// unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

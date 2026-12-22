@@ -1,4 +1,4 @@
-// B2F8.c -- BIN\CDSTG.BIN entry 49, the program of map 49; placeholder unit name (R7)
+// B2F8.c -- the program of map 49, Tripillar; BIN\CDSTG.BIN entry 49; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

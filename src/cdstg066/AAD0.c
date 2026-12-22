@@ -1,4 +1,4 @@
-// AAD0.c -- BIN\CDSTG.BIN entry 66, the program of map 66; placeholder unit name (R7)
+// AAD0.c -- the program of map 66, Ka Dingel; BIN\CDSTG.BIN entry 66; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

@@ -1,4 +1,4 @@
-// D6A0.c -- BIN\CDSTG.BIN entry 70, the program of map 70; placeholder unit name (R7)
+// D6A0.c -- the program of map 70, The Abyss; BIN\CDSTG.BIN entry 70; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

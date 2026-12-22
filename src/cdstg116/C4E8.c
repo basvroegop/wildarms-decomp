@@ -1,5 +1,5 @@
-// C4E8.c -- BIN\CDSTG.BIN entry 116, the program of map 116; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C4E8.c -- the program of map 116, Adlehyde Castle; BIN\CDSTG.BIN entry 116; placeholder unit
+// name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg116/C4E8.h"

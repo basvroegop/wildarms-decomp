@@ -1,5 +1,5 @@
-// C110.c -- BIN\CDSTG.BIN entry 119, the program of map 119; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C110.c -- the program of map 119, Lolithia's Tomb; BIN\CDSTG.BIN entry 119; placeholder unit
+// name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

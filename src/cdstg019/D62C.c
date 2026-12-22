@@ -1,5 +1,5 @@
-// D62C.c -- BIN\CDSTG.BIN entry 19, the program of map 19; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// D62C.c -- the program of map 19, Sealed Library; BIN\CDSTG.BIN entry 19; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

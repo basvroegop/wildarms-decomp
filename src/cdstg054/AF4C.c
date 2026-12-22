@@ -1,5 +1,5 @@
-// AF4C.c -- BIN\CDSTG.BIN entry 54, the program of map 54; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// AF4C.c -- the program of map 54, Dragon Shrine; BIN\CDSTG.BIN entry 54; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg054/AF4C.h"

@@ -1,5 +1,5 @@
-// AA5C.c -- BIN\CDSTG.BIN entry 53, the program of map 53; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// AA5C.c -- the program of map 53, Photosphere; BIN\CDSTG.BIN entry 53; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

@@ -1,5 +1,5 @@
-// A26C.c -- BIN\CDSTG.BIN entry 7, the program of map 7; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// A26C.c -- the program of map 7, Milama Village; BIN\CDSTG.BIN entry 7; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg007/A26C.h"

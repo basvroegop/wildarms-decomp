@@ -1,5 +1,5 @@
-// 67E8.c -- BIN\CDSTG.BIN entry 82, the program of map 82; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 67E8.c -- the program of map 82 (nameless: an event before the Photosphere); BIN\CDSTG.BIN
+// entry 82; placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg082/67E8.h"

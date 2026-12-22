@@ -1,5 +1,5 @@
-// C1F8.c -- BIN\CDSTG.BIN entry 34, the program of map 34; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C1F8.c -- the program of map 34, Sacred Shrine; BIN\CDSTG.BIN entry 34; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg034/C1F8.h"

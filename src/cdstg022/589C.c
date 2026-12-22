@@ -1,5 +1,5 @@
-// 589C.c -- BIN\CDSTG.BIN entry 22, the program of map 22; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 589C.c -- the program of map 22, Isolated Guild; BIN\CDSTG.BIN entry 22; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg022/589C.h"

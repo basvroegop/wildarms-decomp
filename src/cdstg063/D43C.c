@@ -1,5 +1,5 @@
-// D43C.c -- BIN\CDSTG.BIN entry 63, the program of map 63; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// D43C.c -- the program of map 63, Pandemonium; BIN\CDSTG.BIN entry 63; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg063/D43C.h"

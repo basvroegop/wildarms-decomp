@@ -1,5 +1,5 @@
-// 3A00.c -- BIN\CDSTG.BIN entry 75, the program of map 75; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 3A00.c -- the program of map 75 (nameless: an event after Lolithia's Tomb); BIN\CDSTG.BIN entry
+// 75; placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg075/3A00.h"

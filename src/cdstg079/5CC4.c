@@ -1,5 +1,5 @@
-// 5CC4.c -- BIN\CDSTG.BIN entry 79, the program of map 79; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 5CC4.c -- the program of map 79 (nameless: the place of the seal); BIN\CDSTG.BIN entry 79;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

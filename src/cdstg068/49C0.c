@@ -1,5 +1,5 @@
-// 49C0.c -- BIN\CDSTG.BIN entry 68, the program of map 68; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 49C0.c -- the program of map 68, Gate Generator; BIN\CDSTG.BIN entry 68; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

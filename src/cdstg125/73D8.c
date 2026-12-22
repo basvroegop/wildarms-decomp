@@ -1,4 +1,4 @@
-// 73D8.c -- BIN\CDSTG.BIN entry 125, the program of map 125; placeholder unit name (R7)
+// 73D8.c -- the program of map 125, Malduke; BIN\CDSTG.BIN entry 125; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

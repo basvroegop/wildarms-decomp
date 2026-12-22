@@ -1,5 +1,5 @@
-// E93C.c -- BIN\CDSTG.BIN entry 37, the program of map 37; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// E93C.c -- the program of map 37, Lolithia's Tomb; BIN\CDSTG.BIN entry 37; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

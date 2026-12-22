@@ -1,5 +1,5 @@
-// AC48.c -- BIN\CDSTG.BIN entry 16, the program of map 16; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// AC48.c -- the program of map 16, Vassim's Lab; BIN\CDSTG.BIN entry 16; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

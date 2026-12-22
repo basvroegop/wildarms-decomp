@@ -1,5 +1,5 @@
-// 99C8.c -- BIN\CDSTG.BIN entry 48, the program of map 48; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 99C8.c -- the program of map 48, Volcannon Trap; BIN\CDSTG.BIN entry 48; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

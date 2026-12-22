@@ -1,5 +1,6 @@
-// 6974.c -- BIN\CDSTG.BIN entry 74, the program of map 74; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 6974.c -- the program of map 74 (nameless: the demons' talk after the Guardian Shrine);
+// BIN\CDSTG.BIN entry 74; placeholder unit name (R7). Boundaries and evidence:
+// reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

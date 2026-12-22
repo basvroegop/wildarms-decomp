@@ -1,5 +1,5 @@
-// A65C.c -- BIN\CDSTG.BIN entry 42, the program of map 42; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// A65C.c -- the program of map 42, Maze of Death; BIN\CDSTG.BIN entry 42; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg042/A65C.h"

@@ -1,5 +1,5 @@
-// D04C.c -- BIN\CDSTG.BIN entry 20, the program of map 20; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// D04C.c -- the program of map 20, Curan Abbey; BIN\CDSTG.BIN entry 20; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

@@ -1,5 +1,5 @@
-// A6A0.c -- BIN\CDSTG.BIN entry 61, the program of map 61; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// A6A0.c -- the program of map 61, Gemini's Corpse; BIN\CDSTG.BIN entry 61; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

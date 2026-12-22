@@ -1,5 +1,5 @@
-// A4FC.c -- BIN\CDSTG.BIN entry 105, the program of map 105; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// A4FC.c -- the program of map 105 (nameless: the ruins under Adlehyde Castle); BIN\CDSTG.BIN
+// entry 105; placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

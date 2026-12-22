@@ -1,5 +1,5 @@
-// 620C.c -- BIN\CDSTG.BIN entry 97, the program of map 97; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 620C.c -- the program of map 97 (nameless: the epilogue, part 2); BIN\CDSTG.BIN entry 97;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg097/620C.h"

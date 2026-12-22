@@ -1,5 +1,5 @@
-// 7060.c -- BIN\CDSTG.BIN entry 109, the program of map 109; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 7060.c -- the program of map 109 (nameless: an event at Vassim's Lab); BIN\CDSTG.BIN entry 109;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

@@ -1,5 +1,5 @@
-// A748.c -- BIN\CDSTG.BIN entry 78, the program of map 78; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// A748.c -- the program of map 78 (nameless: another talk of the demons); BIN\CDSTG.BIN entry 78;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

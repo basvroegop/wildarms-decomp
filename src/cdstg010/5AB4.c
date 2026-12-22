@@ -1,5 +1,5 @@
-// 5AB4.c -- BIN\CDSTG.BIN entry 10, the program of map 10; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 5AB4.c -- the program of map 10, Timney Harbor; BIN\CDSTG.BIN entry 10; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg010/5AB4.h"

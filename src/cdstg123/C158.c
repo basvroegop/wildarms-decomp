@@ -1,5 +1,5 @@
-// C158.c -- BIN\CDSTG.BIN entry 123, the program of map 123; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C158.c -- the program of map 123, Arctica Castle; BIN\CDSTG.BIN entry 123; placeholder unit
+// name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

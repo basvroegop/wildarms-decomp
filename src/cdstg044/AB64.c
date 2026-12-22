@@ -1,5 +1,5 @@
-// AB64.c -- BIN\CDSTG.BIN entry 44, the program of map 44; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// AB64.c -- the program of map 44, Cage Tower; BIN\CDSTG.BIN entry 44; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

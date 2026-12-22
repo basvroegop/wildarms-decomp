@@ -1,5 +1,5 @@
-// B560.c -- BIN\CDSTG.BIN entry 60, the program of map 60; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// B560.c -- the program of map 60, De Le Metalica; BIN\CDSTG.BIN entry 60; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

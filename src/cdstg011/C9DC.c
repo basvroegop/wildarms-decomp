@@ -1,5 +1,5 @@
-// C9DC.c -- BIN\CDSTG.BIN entry 11, the program of map 11; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C9DC.c -- the program of map 11, Saint Centour; BIN\CDSTG.BIN entry 11; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg011/C9DC.h"

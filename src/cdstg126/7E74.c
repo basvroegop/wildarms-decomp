@@ -1,5 +1,5 @@
-// 7E74.c -- BIN\CDSTG.BIN entry 126, the program of map 126; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 7E74.c -- the program of map 126, Gemini's Corpse; BIN\CDSTG.BIN entry 126; placeholder unit
+// name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

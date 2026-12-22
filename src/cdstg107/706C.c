@@ -1,5 +1,5 @@
-// 706C.c -- BIN\CDSTG.BIN entry 107, the program of map 107; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 706C.c -- the program of map 107 (nameless: the epilogue, part 1); BIN\CDSTG.BIN entry 107;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

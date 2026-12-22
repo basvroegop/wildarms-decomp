@@ -1,5 +1,5 @@
-// 3C94.c -- BIN\CDSTG.BIN entry 77, the program of map 77; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 3C94.c -- the program of map 77 (nameless: an event after Adlehyde Castle); BIN\CDSTG.BIN entry
+// 77; placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

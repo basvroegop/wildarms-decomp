@@ -1,5 +1,5 @@
-// B5AC.c -- BIN\CDSTG.BIN entry 35, the program of map 35; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// B5AC.c -- the program of map 35, Berry Cave; BIN\CDSTG.BIN entry 35; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

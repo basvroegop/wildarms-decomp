@@ -1,5 +1,5 @@
-// 76AC.c -- BIN\CDSTG.BIN entry 118, the program of map 118; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 76AC.c -- the program of map 118, Berry Cave; BIN\CDSTG.BIN entry 118; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>

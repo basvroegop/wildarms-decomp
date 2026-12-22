@@ -1,5 +1,5 @@
-// 4C34.c -- BIN\CDSTG.BIN entry 18, the program of map 18; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 4C34.c -- the program of map 18, Elw Pyramid; BIN\CDSTG.BIN entry 18; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
