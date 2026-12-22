@@ -1253,7 +1253,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spellingen (lane 142): lussen.**
   - Een lijst oplopend vullen (`order[i] = i;`): GCC keert de lus om, en dat geeft de volgorde van de kop na een deling.
   - Een zoeklus met een spookslot van 8 bytes en index en cursor verwisseld: `i = 0; if ( count > 0 ) { n = count; do { ... goto found;
-    ... i++; } while ( i < n ); }` (`Btl_PlaceCamera`). Twee pointers die vóór de lus gezet zijn, lopen samen op (`Snd_Tick`).
+    ... i++; } while ( i < n ); }` (`Btl_PlaceCamera`) (staat nu in de inline helper `Btl_HasBoss`, besluit W: `return` in plaats van een `goto`). Twee pointers die vóór de lus gezet zijn, lopen samen op (`Snd_Tick`).
   - Records doorlopen met de grootte in een local (`Btl_MarkGroundFaces`); een pointer die eerst zelf stapt en dan gekopieerd wordt
     (`nf3++; hdr = (tmdHeader_t *)nf3;`, `Btl_DrawTmd`).
   - Dode voorwaardelijke code overleeft cse tot flow: ze telt mee in de lusdrempel en houdt variabelen in leven. Een uitdrukking in de

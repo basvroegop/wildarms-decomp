@@ -146,9 +146,40 @@ void Btl_StopCamera( btlCtx_t *ctx, s32 mask )
     }
 }
 
-// R36: the result of the search for a boss is not used, as in retail. A for loop, as everywhere
-// else, is not exact in US or EU: its copied entry test (i < count) leaves an 8-byte phantom slot
-// and swaps i with the cursor. Tested on count > 0 and left by a goto it is exact in both
+/*
+================
+Btl_HasBoss
+
+Whether the first unit of one of the groups in the fight is a boss (MONF_BOSS). An inline helper
+(decision W): US and EU (cdk) are exact with it. The guard on the count and the do loop are what
+the bytes show: a for loop leaves an 8-byte phantom slot in US and swaps two registers in both
+================
+*/
+static inline s32 Btl_HasBoss( btlCtx_t *ctx )
+{
+    btlGroup_t  *group;
+    btlUnit_t   *unit;
+    s32         i;
+    s32         n;
+
+    i = 0;
+    if ( ctx->groups.count <= 0 ) {
+        return 0;
+    }
+    n = ctx->groups.count;
+    do {
+        group = &ctx->groups.group[ctx->groups.ids[i]];
+        if ( group->count != 0 ) {
+            unit = &group->unit[group->ids[0]];
+            if ( unit->def->flags & MONF_BOSS ) {
+                return 1;
+            }
+        }
+    } while ( ++i < n );
+    return 0;
+}
+
+// R36: the answer of Btl_HasBoss is not used, as in retail
 /*
 ================
 Btl_PlaceCamera
@@ -162,12 +193,8 @@ are kept in camPresets
 */
 void Btl_PlaceCamera( btlCtx_t *ctx )
 {
-    btlGroup_t          *group;
     VECTOR              to0;
     VECTOR              to1;
-    btlUnit_t           *unit;
-    s32                 i;
-    s32                 n;
     s32                 x;
     s32                 z;
 
@@ -176,21 +203,7 @@ void Btl_PlaceCamera( btlCtx_t *ctx )
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
         return;
     }
-    i = 0;
-    if ( ctx->groups.count > 0 ) {
-        n = ctx->groups.count;
-        do {
-            group = &ctx->groups.group[ctx->groups.ids[i]];
-            if ( group->count != 0 ) {
-                unit = &group->unit[group->ids[0]];
-                if ( unit->def->flags & MONF_BOSS ) {
-                    goto found;
-                }
-            }
-            i++;
-        } while ( i < n );
-    }
-found:
+    Btl_HasBoss( ctx );
     if ( gameSettings.battleView == MVS_SIDE ) {
         x = abs( ctx->cam.home[CAM_EYE].vx ) / 10;
         z = abs( ctx->cam.home[CAM_EYE].vz ) / 10;
