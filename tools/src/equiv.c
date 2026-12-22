@@ -119,7 +119,7 @@ static mod_t *mod_get(const char *name)
     module_init(&x->m, xstrdup(name));
     module_load(&x->m);
     module_t *m = &x->m;
-    x->byaddr = xcalloc(m->nfunc + 1, sizeof(func_t *));
+    x->byaddr = xcalloc(m->nfunc + m->elf->nsym + 1, sizeof(func_t *));
     u32 text_hi = 0;
     for (int i = 0; i < m->nfunc; i++)
         if (m->funcs[i].has_raddr) {
@@ -127,6 +127,18 @@ static mod_t *mod_get(const char *name)
             if (m->funcs[i].raddr + m->funcs[i].bsize > text_hi)
                 text_hi = m->funcs[i].raddr + m->funcs[i].bsize;
         }
+    for (int i = 0; i < m->elf->nsym; i++) { /* a second function of the same name (static, in libraries) */
+        const elfsym_t *s = &m->elf->sym[i];
+        func_t *f = s->type == ELF_STT_FUNC && s->shndx && s->shndx < 0xFF00 && s->size ? module_func(m, s->name) : NULL;
+        if (!f || f->baddr == s->value)
+            continue;
+        func_t *g = xcalloc(1, sizeof(*g));
+        *g = *f;
+        g->baddr = g->raddr = s->value;
+        g->bsize = g->rsize = s->size;
+        g->has_raddr = 1;
+        x->byaddr[x->nbyaddr++] = g;
+    }
     qsort(x->byaddr, x->nbyaddr, sizeof(func_t *), cmp_faddr);
     x->reg.lo = m->vram;
     x->reg.hi = m->vram + (u32)(m->exe_len - m->rom);
@@ -731,7 +743,7 @@ static sum_t *summary(u32 addr, int depth)
     s->busy = 1;
     u32 gp = 0;
     for (int i = 0; i < g_nvis; i++)
-        if (module_func(&g_vis[i]->m, f->name) == f)
+        if (addr >= g_vis[i]->reg.lo && addr < g_vis[i]->reg.hi)
             gp = g_vis[i]->gp;
     uint8_t *lead = xcalloc(n + 2, 1), *seen = xcalloc(n + 2, 1);
     ast_t **in = xcalloc(n + 2, sizeof(*in));
@@ -967,8 +979,10 @@ static u32 gen_part(u64 h, int w)
         v = g_pool[x % g_npool] + (h >> 44) % 3 - 1;
     else if (r < 62)
         v = 1u << (x % (w * 8));
-    else if (r < 70)
+    else if (r < 66)
         v = -(x & 3) - 1;
+    else if (r < 70)
+        v = -(x & 0x3F) - 1;
     else if (r < 80)
         v = x & 0xFF;
     else if (r < 88)
@@ -1009,8 +1023,12 @@ static u32 input_val(u64 key, int w, u32 pc)
         v = gen_part(r, 4);
     if (KKIND(key) == K_MEM) { /* initialised data starts as in retail */
         const uint8_t *b = img_at((u32)key, NULL);
-        if (b && !p)
-            v = rd32(b);
+        if (b && !p) {
+            u32 iv = rd32(b);
+            /* in some runs other numbers; pointers stay */
+            if (!((g_in->seed & 3) == 1 && iv + 0x10000 < 0x20000 && !(r >> 50 & 3)))
+                v = iv;
+        }
     }
     for (int i = 0; i < g_in->nov; i++)
         if (g_in->ov[i].key == key)
@@ -1049,7 +1067,7 @@ static u32 g_nnode;
 
 static u32 mk(int op, u32 a, u32 b, u32 va, u32 vb, u32 val)
 {
-    if ((!a && !b) || g_nnode >= MAXNODE)
+    if ((!a && !b) || g_nnode >= MAXNODE - 64)
         return 0;
     g_node[g_nnode] = (node_t){.op = op, .a = a, .b = b, .va = va, .vb = vb, .val = val};
     return g_nnode++;
@@ -1389,7 +1407,9 @@ static side_t R, D;
 static int in_stack(u32 a) { return a >= STK_LO && a < STK_TOP + 16; }
 static int in_slot(u32 a) { return a >= SLOT_LO && a < SLOT_HI; }
 
-static cell_t *cell(side_t *s, u32 wa, int w, u32 pc)
+/* The word at wa; st: the bytes about to be written (what was there counts as unknown, whatever retail's
+   image has, so that a missing store of the same value shows). */
+static cell_t *cell(side_t *s, u32 wa, int w, u32 pc, u32 st)
 {
     if (s->mn * 2 >= s->mcap) {
         u32 oc = s->mcap;
@@ -1427,7 +1447,12 @@ static cell_t *cell(side_t *s, u32 wa, int w, u32 pc)
     } else {
         int k = 0;
         const uint8_t *b = img_at(wa, &k);
+        int new = st && b && !k && !kv_get(&g_val, KEY(K_MEM, wa), 0);
         c->val = b && k ? rd32(b) : input_val(KEY(K_MEM, wa), w, s->draft ? 0 : pc);
+        if (new) {
+            c->val ^= (u32)hash2(g_in->seed, wa) & st;
+            kv_get(&g_val, KEY(K_MEM, wa), 0)->a = c->val;
+        }
     }
     return c;
 }
@@ -1609,13 +1634,13 @@ static void mem_load(side_t *s, u32 a, int w, int sgn, u32 an, u32 pc, u32 *v, u
         *v = ext(input_val(key, w, 0), w, sgn);
         *u = 0;
         *n = 0;
-        if (g_nnode < MAXNODE) {
+        if (g_nnode < MAXNODE - 64) {
             g_node[g_nnode] = (node_t){.op = N_INPUT, .w = w, .sgn = sgn, .val = *v, .key = key};
             *n = g_nnode++;
         }
         return;
     }
-    cell_t *c = cell(s, a & ~3u, w, pc);
+    cell_t *c = cell(s, a & ~3u, w, pc, 0);
     int o = a & 3;
     u32 bm = (w == 1 ? 1u : w == 2 ? 3u : 15u) << o;
     if (in_stack(a) && (c->undef >> o * 8 & (w == 4 ? FULL : (1u << w * 8) - 1)) && !(c->wm & bm)) {
@@ -1633,7 +1658,7 @@ static void mem_load(side_t *s, u32 a, int w, int sgn, u32 an, u32 pc, u32 *v, u
             c->wm = 15;
             for (int k = 0; k < 4; k++)
                 c->nw[k] = 0;
-            if (g_nnode < MAXNODE) {
+            if (g_nnode < MAXNODE - 64) {
                 g_node[g_nnode] = (node_t){.op = N_INPUT, .w = w, .off = o, .sgn = sgn, .val = ext(iv >> o * 8, w, sgn),
                                            .key = key, .pc = s->draft ? 0 : pc};
                 c->nw[o] = w;
@@ -1647,12 +1672,12 @@ static void mem_load(side_t *s, u32 a, int w, int sgn, u32 an, u32 pc, u32 *v, u
     *n = 0;
     if (c->nw[o] == w && c->node[o]) {
         *n = c->node[o];
-        if (w < 4 && g_nnode < MAXNODE) {
+        if (w < 4 && g_nnode < MAXNODE - 64) {
             const node_t *x = &g_node[*n];
             g_node[g_nnode] = (node_t){.op = N_EXT, .w = w, .sgn = sgn, .a = *n, .va = x->val, .val = *v};
             *n = g_nnode++;
         }
-    } else if (!(c->wm & bm) && !in_stack(a) && g_nnode < MAXNODE) {
+    } else if (!(c->wm & bm) && !in_stack(a) && g_nnode < MAXNODE - 64) {
         if (is_const(a)) {
             if (an)
                 g_node[g_nnode] = (node_t){.op = N_LOADK, .w = w, .sgn = sgn, .a = an, .va = a, .val = *v}, *n = g_nnode++;
@@ -1689,9 +1714,9 @@ static void mem_store(side_t *s, u32 a, int w, u32 v, u32 u, u32 n, u32 pc)
         e->nlog = s->nlog;
         return;
     }
-    cell_t *c = cell(s, a & ~3u, w, 0);
     int o = a & 3;
     u32 m = (w == 1 ? 0xFFu : w == 2 ? 0xFFFFu : FULL) << o * 8;
+    cell_t *c = cell(s, a & ~3u, w, 0, m);
     c->val = (c->val & ~m) | (v << o * 8 & m);
     c->undef = (c->undef & ~m) | (u << o * 8 & m);
     c->wm |= (w == 1 ? 1 : w == 2 ? 3 : 15) << o;
@@ -1809,13 +1834,13 @@ static void gte_out(side_t *s, int r, u64 h, u32 pc)
     s->gd[r] = v;
     s->gdu[r] = 0;
     s->gdn[r] = 0;
-    if (g_nnode < MAXNODE && (r == 24 || r == 14 || r == 25 || r == 26 || r == 27 || r == 12 || r == 13)) {
+    if (g_nnode < MAXNODE - 64 && (r == 24 || r == 14 || r == 25 || r == 26 || r == 27 || r == 12 || r == 13)) {
         g_node[g_nnode] = (node_t){.op = N_INPUT, .w = 4, .val = v, .key = key};
         s->gdn[r] = g_nnode++;
-    } else if (g_nnode < MAXNODE && r != 7) {
+    } else if (g_nnode < MAXNODE - 64 && r != 7) {
         g_node[g_nnode] = (node_t){.op = N_INPUT, .w = 2, .sgn = r < 12, .val = v, .key = key};
         s->gdn[r] = g_nnode++;
-    } else if (g_nnode < MAXNODE) {
+    } else if (g_nnode < MAXNODE - 64) {
         g_node[g_nnode] = (node_t){.op = N_INPUT, .w = 2, .val = v, .key = key};
         u32 k = g_nnode++;
         s->gdn[r] = mk(N_AND, k, 0, v, 0xFFF, v);
@@ -1861,7 +1886,7 @@ static void put_input(side_t *s, u64 key, u32 a, int w, u32 pc)
         if (k == 2 && (o & 1))
             k = 1;
         u32 iv = input_val(key, k, 0), n = 0;
-        if (g_nnode < MAXNODE) {
+        if (g_nnode < MAXNODE - 64) {
             g_node[g_nnode] = (node_t){.op = N_INPUT, .w = k, .off = o, .val = ext(iv >> o * 8, k, 0), .key = key};
             n = g_nnode++;
         }
@@ -1929,7 +1954,7 @@ static int do_call(side_t *s, u32 t, u32 pc)
         u32 a = s->v[29] + 16 + (i - 4) * 4, n;
         if (a < STK_TOP) {
             /* a plain look: no fills */
-            cell_t *c = cell(s, a, 4, 0);
+            cell_t *c = cell(s, a, 4, 0, 0);
             e->v[i] = c->val;
             e->u[i] = c->undef;
         } else
@@ -2001,7 +2026,7 @@ static int do_call(side_t *s, u32 t, u32 pc)
         s->v[2] = input_val(key, 4, s->draft ? 0 : pc);
         s->u[2] = 0;
         s->nd[2] = 0;
-        if (g_nnode < MAXNODE) {
+        if (g_nnode < MAXNODE - 64) {
             g_node[g_nnode] = (node_t){.op = N_INPUT, .w = 4, .val = s->v[2], .key = key, .pc = s->draft ? 0 : pc};
             s->nd[2] = g_nnode++;
         }
@@ -2044,8 +2069,10 @@ static void side_reset(side_t *s)
         u64 key = KEY(K_ARG, i);
         s->v[4 + i] = input_val(key, 4, 0);
         s->u[4 + i] = 0;
-        g_node[g_nnode] = (node_t){.op = N_INPUT, .w = 4, .val = s->v[4 + i], .key = key};
-        s->nd[4 + i] = g_nnode++;
+        if (g_nnode < MAXNODE) {
+            g_node[g_nnode] = (node_t){.op = N_INPUT, .w = 4, .val = s->v[4 + i], .key = key};
+            s->nd[4 + i] = g_nnode++;
+        }
     }
     for (int r = 0; r < 32; r++) {
         s->gdu[r] = s->gcu[r] = 0;
@@ -2082,7 +2109,7 @@ static int run_side(side_t *s, int maxstep, int trace)
             snprintf(s->why, sizeof(s->why), "runs off to 0x%08X", pc);
             return ST_INVALID;
         }
-        if (++s->steps > maxstep || g_nnode >= MAXNODE - 64) {
+        if (++s->steps > maxstep) {
             s->badpc = pc;
             snprintf(s->why, sizeof(s->why), "still running after %d instructions", s->steps - 1);
             return ST_TIMEOUT;
@@ -2423,7 +2450,7 @@ typedef struct {
     int ninsn, cinsn, nedge, cedge, trapedge;
     int dninsn, dcinsn;
     int invalid, undef, timeout, trapped, endless;
-    int mut, caught;
+    int mut, caught, maybe;
     u32 calls;
     char note[200];
     char text[24000];
@@ -2597,9 +2624,10 @@ static mc_t *mc_get(u32 a)
         k->a = ++g_nmc;
         mc_t *m = &g_mc[g_nmc - 1];
         memset(m, 0, sizeof(*m));
-        const uint8_t *b = img_at(a, NULL);
         kv_t *iv = kv_get(&g_val, KEY(K_MEM, a), 0);
-        m->rv = m->dv = iv ? iv->a : b ? rd32(b) : 0x5A5A5A5Au; /* never read by either: any value */
+        int c = 0;
+        const uint8_t *b = img_at(a, &c);
+        m->rv = m->dv = iv ? iv->a : b && c ? rd32(b) : 0x5A5A5A5Au; /* never read by either: any value */
         k->b = a;
     }
     return &g_mc[k->a - 1];
@@ -2648,6 +2676,36 @@ static void bad_mem(int kind, int soft, const char *when, u32 only)
         if (g_ndiff == MAXDIFF)
             return;
     }
+}
+
+/* The BIOS functions, whose stubs say nothing: how many arguments they take, and which are text or data
+   they read (a bit per argument). */
+static const struct { const char *name; int n, rd; } bios_fn[] = {
+    {"strcat", 2, 3}, {"strncat", 3, 3}, {"strcmp", 2, 3}, {"strncmp", 3, 3}, {"strcpy", 2, 2}, {"strncpy", 3, 2},
+    {"strlen", 1, 1}, {"strchr", 2, 1}, {"strrchr", 2, 1}, {"index", 2, 1}, {"rindex", 2, 1}, {"memcpy", 3, 0},
+    {"memset", 3, 0}, {"memmove", 3, 0}, {"memcmp", 3, 0}, {"bcopy", 3, 0}, {"bzero", 2, 0}, {"bcmp", 3, 0},
+    {"open", 2, 1}, {"lseek", 3, 0}, {"read", 3, 0}, {"write", 3, 0}, {"close", 1, 0}, {"ioctl", 3, 0},
+    {"firstfile", 2, 1}, {"nextfile", 1, 0}, {"rename", 2, 3}, {"delete", 1, 1}, {"erase", 1, 1}, {"format", 1, 1},
+    {"longjmp", 2, 0}, {"setjmp", 1, 0}, {"rand", 0, 0}, {"srand", 1, 0}, {"Load", 2, 1}, {"Exec", 3, 0},
+    {"LoadExec", 3, 1}, {"_96_init", 0, 0}, {"_96_remove", 0, 0}, {"FlushCache", 0, 0}, {"OpenEvent", 4, 0},
+    {"CloseEvent", 1, 0}, {"WaitEvent", 1, 0}, {"TestEvent", 1, 0}, {"EnableEvent", 1, 0}, {"DisableEvent", 1, 0},
+    {"DeliverEvent", 2, 0}, {"UnDeliverEvent", 2, 0}, {"EnterCriticalSection", 0, 0}, {"ExitCriticalSection", 0, 0},
+    {"ResetEntryInt", 0, 0}, {"HookEntryInt", 1, 0}, {"SetConf", 3, 0}, {"GetConf", 3, 0}, {"SetMem", 1, 0},
+    {"InitCARD", 1, 0}, {"StartCARD", 0, 0}, {"StopCARD", 0, 0}, {"_bu_init", 0, 0}, {"_card_info", 1, 0},
+    {"_card_load", 1, 0}, {"_card_clear", 1, 0}, {"_card_write", 3, 0}, {"_card_read", 3, 0}, {"_card_chan", 0, 0},
+    {"_card_status", 1, 0}, {"_card_wait", 1, 0}, {"_new_card", 0, 0}, {"ChangeClearPAD", 1, 0}, {"SystemError", 2, 0},
+    {"PAD_init", 2, 0}, {"PAD_dr", 0, 0}, {"InitPAD", 4, 0}, {"StartPAD", 0, 0}, {"StopPAD", 0, 0},
+    {"ChangeClearRCnt", 2, 0}, {"toupper", 1, 0}, {"tolower", 1, 0}, {"puts", 1, 1}, {"Krom2RawAdd", 1, 0},
+};
+static int bios_args(u32 a, int *rd)
+{
+    const char *n = fname(a);
+    for (unsigned i = 0; n && i < sizeof(bios_fn) / sizeof(*bios_fn); i++)
+        if (!strcmp(bios_fn[i].name, n)) {
+            *rd = bios_fn[i].rd;
+            return bios_fn[i].n;
+        }
+    return -1;
 }
 
 /* The arguments of a call of unknown arity: how many a format string asks for, else -1. */
@@ -2740,20 +2798,24 @@ static int compare(func_t *f, u32 retmask, int endless)
             continue;
         }
         sum_t *sm = summary(re->what, 0);
-        int known = sm && !sm->unknown, va = -1, vf = 0;
-        if (!known || sm->variadic)
+        int known = sm && !sm->unknown, va = -1, vf = 0, brd = 0, bios = known ? -1 : bios_args(re->what, &brd);
+        if (bios < 0 && (!known || sm->variadic))
             va = format_args(re, &vf);
         for (int a = 0; a < 16; a++) {
             u32 dm = known ? sm->demand[a] : 0;
             int maybe = 0;
-            if (va >= 0 && a >= vf && a < vf + va)
+            if (bios >= 0)
+                dm = a < bios ? FULL : 0;
+            else if (va >= 0 && a >= vf && a < vf + va)
                 dm = FULL;
             else if (va >= 0 && a < vf)
                 dm = FULL;
             else if (!known || sm->variadic) {
                 /* unknown arity: compare what both sides have set since the last call */
-                if (a >= 4 || re->u[a] || de->u[a])
+                if (re->u[a])
                     continue;
+                if (a >= 4 && a > 4 && re->u[a - 1])
+                    break; /* past the last stack argument there can be */
                 if (!dm)
                     maybe = va < 0, dm = maybe ? FULL : 0;
             }
@@ -2780,7 +2842,9 @@ static int compare(func_t *f, u32 retmask, int endless)
                 if (known)
                     for (int k = 0; k < sm->nrd[a] && bad < 0; k++)
                         bad = cmp_bytes(re, de, a, sm->rd[a][k].off, sm->rd[a][k].n);
-                if (bad < 0 && (!known || sm->rdunk[a])) {
+                if (bios >= 0 && !(brd >> a & 1))
+                    ;
+                else if (bad < 0 && (!known || sm->rdunk[a])) {
                     /* unknown extent: as far as both are filled in */
                     const uint8_t *r = R.snaps + (size_t)re->snap[a] * SNAP * 2 + SNAP;
                     const uint8_t *d = D.snaps + (size_t)de->snap[a] * SNAP * 2 + SNAP;
@@ -2808,8 +2872,10 @@ static int compare(func_t *f, u32 retmask, int endless)
         if (g_nbad && first) {
             char when[200];
             snprintf(when, sizeof(when), "step %d: when %s is called at %s", i, rn, stname(re->pc, R.base));
-            if (!known || sm->runk || sm->variadic)
-                bad_mem(DK_MEMCALL, !known || !sm->rglob ? 1 : 1, when, 0);
+            if (bios >= 0)
+                ; /* the BIOS does not look at the game's memory; what the arguments point at is checked at the end */
+            else if (!known || sm->runk || sm->variadic)
+                bad_mem(DK_MEMCALL, 1, when, 0);
             else {
                 for (int k = 0; k < sm->nabsr; k++) {
                     kv_t *q = kv_get(&g_mcidx, (u32)sm->absr[k].off & ~3u, 0);
@@ -3019,8 +3085,9 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
             break;
         g_in = &in;
         g_strict = R.strict = D.strict = (in.seed & 3) == 3;
-        int st = 0, sd = 0, tries = 0, endless = 0;
+        int st = 0, sd = 0, tries = 0, endless = 0, drestart = 0;
         do {
+            sd = 0;
             kv_clear(&g_val);
             g_norder = 0;
             g_nnode = 1;
@@ -3043,6 +3110,8 @@ static void test_func(mod_t *m, func_t *f, draft_t *d, u32 retmask, int maxruns,
                 if (sd == ST_RESTART)
                     st = sd;
             }
+            if (st == ST_RESTART && sd == ST_RESTART && ++drestart > 40)
+                st = ST_DONE, sd = ST_INVALID; /* ours keeps running into addresses that are none */
         } while (st == ST_RESTART && ++tries < 300 && insns < budget);
         res->tried++;
         if (!res->runs && res->tried >= 400)
@@ -3400,8 +3469,10 @@ static void run_job(const job_t *j, result_t *res, int mutants)
                 k++;
                 if (r2.status == 1)
                     res->caught++;
+                else if (r2.soft)
+                    res->maybe++;
                 else
-                    out(res, "    not caught: %s%s\n", what, r2.soft ? " (perhaps)" : "");
+                    out(res, "    not caught in %s: %s\n", j->name, what);
             }
             free(d->w);
         }
@@ -3481,14 +3552,16 @@ int main(int argc, char **argv)
         while (wait(NULL) > 0)
             ;
     }
-    int cnt[4] = {0}, mut = 0, caught = 0;
+    int cnt[4] = {0}, mut = 0, caught = 0, maybe = 0, perhaps = 0;
     static const char *const word[] = {"equal", "DIFFERS", "untested", "CRASHED"};
     for (int i = 0; i < g_njob; i++) {
         result_t *r = &res[i];
         cnt[r->status]++;
         mut += r->mut;
         caught += r->caught;
-        if (all && !opt_v && !names.n && r->status == 0 && r->caught == r->mut && !r->soft)
+        maybe += r->maybe;
+        perhaps += r->status == 0 && r->soft;
+        if (all && !opt_v && !names.n && r->status == 0 && r->caught + r->maybe == r->mut && !r->soft)
             continue;
         printf("%-9s %s %s", word[r->status], g_job[i].mod, g_job[i].name);
         if (r->status >= 2)
@@ -3502,7 +3575,7 @@ int main(int argc, char **argv)
             if (r->invalid + r->undef + r->timeout + r->trapped)
                 printf(" (left out: %d bad, %d undefined, %d long, %d trapped)", r->invalid, r->undef, r->timeout, r->trapped);
             if (r->mut)
-                printf(", mutants %d/%d", r->caught, r->mut);
+                printf(", mutants %d/%d", r->caught + r->maybe, r->mut);
             printf("\n");
         }
         fwrite(r->text, 1, r->tlen, stdout);
@@ -3511,10 +3584,13 @@ int main(int argc, char **argv)
     for (int i = 0; i < g_njob; i++)
         ci += res[i].cinsn, ni += res[i].ninsn, ce += res[i].cedge, ne += res[i].nedge;
     printf("equiv: %d functions: %d equal, %d differ, %d untested", g_njob, cnt[0], cnt[1], cnt[2] + cnt[3]);
+    if (perhaps)
+        printf(" (%d of the equal ones with a perhaps)", perhaps);
     if (ni && ne)
         printf("; retail's instructions run %.1f%%, branch sides taken %.1f%%", 100.0 * ci / ni, 100.0 * ce / ne);
     printf("\n");
     if (mut)
-        printf("equiv: %d of %d mutants caught (%.1f%%)\n", caught, mut, 100.0 * caught / mut);
+        printf("equiv: %d of %d mutants caught (%.1f%%), %d of them as a perhaps\n", caught + maybe, mut,
+               100.0 * (caught + maybe) / mut, maybe);
     return cnt[1] || cnt[3];
 }
