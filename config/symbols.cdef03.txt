@@ -4,11 +4,85 @@
 // ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
 // jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
 
-// ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
-// same address is a function start in this overlay; reports/overlays.md) =====
-func_8017C6E8 = 0x8017C6E8; // type:func
-func_8017CC44 = 0x8017CC44; // type:func
-
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
+
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_SpawnEffects = 0x8017C0D4; // type:func
+Btl_SetObjColorMatrix = 0x8017C630; // type:func
+Btl_SetSpawnScale = 0x8017C6A8; // type:func
+Btl_TurnAlongMove = 0x8017C6E8; // type:func
+Btl_TurnAlongMoveNeg = 0x8017C8AC; // type:func
+Btl_PlaceMove = 0x8017CA70; // type:func
+Btl_SpawnGlow = 0x8017CB70; // type:func
+Btl_SpawnSpray = 0x8017CC44; // type:func
+Btl_FxSoulBreaker = 0x8017CD0C; // type:func
+Btl_FxSoulBreakerHit = 0x8017CE8C; // type:func
+Btl_FxGuiltyBlade = 0x8017D024; // type:func
+Btl_FxEnemyGuiltyBlade = 0x8017D18C; // type:func
+Btl_FxGuiltyBladeHit = 0x8017D21C; // type:func
+Btl_FxEnemyGuiltyBladeHit = 0x8017D24C; // type:func
+Btl_FxMagnumFang = 0x8017D29C; // type:func
+Btl_FxMagnumFangHit = 0x8017D3C4; // type:func
+Btl_FxEnemyMagnumFangHit = 0x8017D44C; // type:func
+Btl_FxShadowBind = 0x8017D49C; // type:func
+Btl_FxPhazerZappGather = 0x8017D5A8; // type:func
+Btl_FxPhazerZapp = 0x8017D6F0; // type:func
+Btl_FxPhazerZappHit = 0x8017D850; // type:func
+Btl_FxPhazerEarth = 0x8017D924; // type:func
+Btl_FxPhazerWater = 0x8017DA54; // type:func
+Btl_FxFreezeHit = 0x8017DB58; // type:func
+Btl_FxPhazerFire = 0x8017DBF0; // type:func
+Btl_FxPhazerWind = 0x8017DC6C; // type:func
+Btl_FxPhazerThunder = 0x8017DD94; // type:func
+Btl_FxPhazerHoly = 0x8017DEBC; // type:func
+Btl_FxPhazerEvil = 0x8017DF38; // type:func
+Btl_FxPhazerPlain = 0x8017DFB4; // type:func
+Btl_FxCosmicNova = 0x8017E034; // type:func
+Btl_FxVoid = 0x8017E128; // type:func
+Btl_SpawnTrumpCardSprays = 0x8017E264; // type:func
+Btl_FxTrumpCardGather = 0x8017E390; // type:func
+Btl_FxTrumpCard = 0x8017E3BC; // type:func
+Btl_EffectGlow = 0x8017E4CC; // type:func
+Btl_SetSprayMove = 0x8017EB3C; // type:func
+Btl_EffectSpray = 0x8017EDD8; // type:func
+Btl_StepTrumpCard = 0x8017F158; // type:func
+Btl_MoveTrumpCard = 0x8017F4F8; // type:func
+Btl_StepSoulBreaker = 0x8017F558; // type:func
+Btl_MoveSoulBreaker = 0x8017F7D8; // type:func
+Btl_StepGuiltyBlade = 0x8017F8D4; // type:func
+Btl_MoveGuiltyBlade = 0x8017FBC8; // type:func
+Btl_StepMagnumFang = 0x8017FC78; // type:func
+Btl_MoveMagnumFang = 0x8017FF10; // type:func
+Btl_StepPhazerZapp = 0x8017FFE8; // type:func
+Btl_MovePhazerZapp = 0x80180194; // type:func
+Btl_StepPhazerEarth = 0x801801C8; // type:func
+Btl_MovePhazerEarth = 0x801804B8; // type:func
+Btl_StepPhazerWind = 0x8018053C; // type:func
+Btl_MovePhazerWind = 0x801806BC; // type:func
+Btl_StepPhazerThunder = 0x80180708; // type:func
+Btl_MovePhazerThunder = 0x8018088C; // type:func
+Btl_StepShadowBind = 0x80180974; // type:func
+Btl_MoveShadowBind = 0x80180BC4; // type:func
+Btl_StepCosmicNova = 0x80180C04; // type:func
+Btl_MoveStretchIn = 0x80180F30; // type:func
+Btl_EffectModels = 0x80180FC0; // type:func
+Btl_EffectPhazerWater = 0x80181BB8; // type:func
+Btl_EffectVoid = 0x80181EE4; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+objColorMatrix = 0x8018234C; // size:0x20
+objBackColor = 0x8018236C; // size:0x4
+lightBackColor = 0x80182370; // size:0x4
+spawnScale = 0x80182374; // size:0x8
+spawnTurn = 0x80182384; // size:0x8
+voidPlaces = 0x801823AC; // size:0x30
+trumpCardSprays = 0x801823DC; // size:0x8
+trumpCardSprays2 = 0x801823E4; // size:0x8
+spraySoundFrames = 0x801823EC; // size:0x4
+magnumFangTurns = 0x801823F0; // size:0x18
+magnumFangPitches = 0x80182408; // size:0x18
+phazerZappCluts = 0x80182420; // size:0x20
+spawn = 0x80182458; // size:0x24
+modelsFrames = 0x8018247C; // size:0x4
