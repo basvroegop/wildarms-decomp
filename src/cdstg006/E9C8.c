@@ -27,11 +27,11 @@ void func_8015D9E8( void )
     s32 i;
     s32 kind;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        kind = D_8015F634->unk_2C[i].def->kind;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        kind = mainIface->actors[i].def->kind;
         if ( kind == 0x71 || kind == 0x72 || kind == 0x73 || kind == 0x35 || kind == 0x36
              || kind == 0x67 ) {
-            D_8015F634->unk_2C[i].body.facing = -1;
+            mainIface->actors[i].body.facing = -1;
         }
     }
 }
@@ -45,9 +45,9 @@ void func_8015DA9C( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == 0x5E ) {
-            D_8015F634->unk_2C[i].body.facing = -1;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        if ( mainIface->actors[i].def->kind == 0x5E ) {
+            mainIface->actors[i].body.facing = -1;
         }
     }
 }
@@ -64,13 +64,13 @@ void func_8015DB18( void )
     s32 i;
     s32 kind;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        kind = D_8015F634->unk_2C[i].def->kind;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        kind = mainIface->actors[i].def->kind;
         if ( kind == 0x62 || kind == 0x63 || kind == 0x61 || kind == 0x38 || kind == 0x3F ||
              kind == 0x4F || kind == 0x3D || kind == 0x3B || kind == 0x4D || kind == 0x4E ||
              kind == 0x37 || kind == 0x41 || kind == 0x42 || kind == 0x43 || kind == 0x44 ||
              kind == 0x45 || kind == 0x46 || kind == 0x3E ) {
-            D_8015F634->unk_2C[i].flags |= ACTF_ANY_SIDE | ACTF_ON_TOUCH;
+            mainIface->actors[i].flags |= ACTF_ANY_SIDE | ACTF_ON_TOUCH;
         }
     }
 }

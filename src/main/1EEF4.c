@@ -43,7 +43,7 @@ s16 dashMaxSpeed;
 u8  toolRequest;
 s32 turnFrame;
 s32 leaderId;
-unk800D2D38_t *D_800D2D38;
+progRec_t *progRecs;
 s16 leaderSpeed;
 s32 savedInvisibleTime;
 s16 partySize;                      /* .sbss common: this unit reaches it through $gp */
@@ -67,25 +67,25 @@ records with id -n off, n > 0 runs it and sets up again the animations it flagge
 */
 void Fld_CallMapProgram( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     if ( fldMap.exec != NULL ) {
         if ( n == 0 ) {
             Fld_ResetMapProgram();
         } else if ( n < 0 ) {
-            for ( i = 0, rec = D_800D2D38; i < 32; i++, rec++ ) {
-                if ( rec->unk_4 == ABS( n ) ) {
-                    rec->unk_4 = -rec->unk_4;
+            for ( i = 0, rec = progRecs; i < 32; i++, rec++ ) {
+                if ( rec->id == ABS( n ) ) {
+                    rec->id = -rec->id;
                 }
             }
         } else {
             Exec( fldMap.exec, n, NULL );
-            for ( rec = D_800D2D38, i = 0; i < 32; i++, rec++ ) {
-                if ( rec->unk_0 != NULL && ( rec->unk_0->flags & 0x1000 ) ) {
-                    rec->unk_0->flags &= ~0x1000;
-                    Fld_InitAnim( rec->unk_0, rec->unk_0->resId, rec->unk_0->entry,
-                                   rec->unk_0->flags & 1, rec->unk_0->flags, 0 );
+            for ( rec = progRecs, i = 0; i < 32; i++, rec++ ) {
+                if ( rec->anim != NULL && ( rec->anim->flags & 0x1000 ) ) {
+                    rec->anim->flags &= ~0x1000;
+                    Fld_InitAnim( rec->anim, rec->anim->resId, rec->anim->entry,
+                                   rec->anim->flags & 1, rec->anim->flags, 0 );
                 }
             }
         }
@@ -96,40 +96,40 @@ void Fld_CallMapProgram( s32 n )
 ================
 Fld_DoMapRequests
 
-Does what a map program asked for in the lead block's unk_60 (flags), then clears it: each of the
-top 8 bits picks a setting, and the low 24 bits are its value (a sound id, or the system flags
+Does what a map program asked for in mapIface.requests (flags, MAPREQ_*), then clears it: each of
+the top 8 bits picks a setting, and the low 24 bits are its value (a sound id, or the system flags
 to toggle)
 ================
 */
 void Fld_DoMapRequests( s32 flags )
 {
-    if ( flags & 0x1000000 ) {
-        Snd_Play( flags & 0xFFFFFF );
+    if ( flags & MAPREQ_SOUND ) {
+        Snd_Play( flags & MAPREQ_VALUE );
     }
-    if ( flags & 0x2000000 ) {
+    if ( flags & MAPREQ_KNOCK_BACK ) {
         Fld_KnockBack( &gameState, 0, 0, -1 );
     }
-    if ( flags & 0x4000000 ) {
-        runFlags ^= flags & 0xFFFFFF;
+    if ( flags & MAPREQ_TOGGLE_RUNF ) {
+        runFlags ^= flags & MAPREQ_VALUE;
     }
-    if ( flags & 0x8000000 ) {
+    if ( flags & MAPREQ_NO_ENCOUNTERS ) {
         encountersOn = 0;
     }
-    if ( flags & 0x10000000 ) {
-        stepSound = flags & 0xFFFFFF;
+    if ( flags & MAPREQ_STEP_SOUND ) {
+        stepSound = flags & MAPREQ_VALUE;
         stepCount = 0;
     }
-    if ( flags & 0x40000000 ) {
-        footprintStepSound = flags & 0xFFFFFF;
+    if ( flags & MAPREQ_FOOTPRINT_SOUND ) {
+        footprintStepSound = flags & MAPREQ_VALUE;
     }
-    if ( flags & 0x20000000 ) {
-        pushFloorSound = flags & 0xFFFFFF;
+    if ( flags & MAPREQ_PUSH_SOUND ) {
+        pushFloorSound = flags & MAPREQ_VALUE;
         pushFloorPlaying = 0;
     }
-    if ( flags & 0x80000000 ) {
-        hurtSound = flags & 0xFFFFFF;
+    if ( flags & MAPREQ_HURT_SOUND ) {
+        hurtSound = flags & MAPREQ_VALUE;
     }
-    D_80011420.unk_60 = 0;
+    mapIface.requests = 0;
 }
 
 /*
@@ -137,7 +137,7 @@ void Fld_DoMapRequests( s32 flags )
 Fld_RunMapProgram
 
 Runs the map's exec (fldMap.exec) with argc 0 and main()'s OTs as argv, on the
-scratchpad stack, for each D_800D2D38 record in use, after filling in the lead block (the system
+scratchpad stack, for each progRecs record in use, after filling in mapIface (the system
 flags, buf, the actors, the rectangle the view is in, func_8002652C's result); then the setup
 the program asked for (Fld_DoMapRequests) and the record's animation. Not while runFlags has
 0x40000100
@@ -145,39 +145,39 @@ the program asked for (Fld_DoMapRequests) and the record's animation. Not while 
 */
 void Fld_RunMapProgram( u_long **ot, s32 buf )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     if ( !( runFlags & ( RUNF_BATTLE | RUNF_FIELD_HELD ) ) ) {
         savedSp = SetSp( 0x1F8003C0 );
-        D_80011420.unk_10 = runFlags;
-        D_80011420.unk_14 = buf;
-        D_80011420.unk_28 = actorCount;
-        D_80011420.unk_30 = currentRect;
-        D_80011420.unk_68 = func_8002652C();
+        mapIface.runFlags = runFlags;
+        mapIface.buf = buf;
+        mapIface.actorCount = actorCount;
+        mapIface.currentRect = currentRect;
+        mapIface.unk_68 = func_8002652C();
         Gfx_SetView( gameState.player->layer->view );
         if ( fldMap.exec != NULL ) {
-            for ( rec = D_800D2D38, i = 0; i < 32; i++, rec++ ) {
-                if ( rec->unk_4 == 0 ) {
+            for ( rec = progRecs, i = 0; i < 32; i++, rec++ ) {
+                if ( rec->id == 0 ) {
                     continue;
                 }
-                D_80011420.unk_24 = rec;
+                mapIface.rec = rec;
                 Exec( fldMap.exec, 0, (char **)ot );
-                if ( D_80011420.unk_60 != 0 ) {
-                    Fld_DoMapRequests( D_80011420.unk_60 );
+                if ( mapIface.requests != 0 ) {
+                    Fld_DoMapRequests( mapIface.requests );
                 }
-                if ( rec->unk_0 == NULL ) {
+                if ( rec->anim == NULL ) {
                     continue;
                 }
-                if ( rec->unk_0->flags & 0x1000 ) {
-                    rec->unk_0->flags &= ~0x1000;
-                    Fld_InitAnim( rec->unk_0, rec->unk_0->resId, rec->unk_0->entry,
-                                   rec->unk_0->flags & 1, rec->unk_0->flags, 0 );
+                if ( rec->anim->flags & 0x1000 ) {
+                    rec->anim->flags &= ~0x1000;
+                    Fld_InitAnim( rec->anim, rec->anim->resId, rec->anim->entry,
+                                   rec->anim->flags & 1, rec->anim->flags, 0 );
                 }
                 if ( runFlags & ( RUNF_SCREEN | RUNF_MENU ) ) {
-                    rec->unk_0->hold++;
+                    rec->anim->hold++;
                 }
-                Fld_RunAnim( rec->unk_0, 0, -1, NULL );
+                Fld_RunAnim( rec->anim, 0, -1, NULL );
             }
         }
         SetSp( savedSp );
@@ -477,7 +477,7 @@ void Fld_SetLeader( s32 id )
     } else {
         mapChangeFlags = MAPCHGF_SET;
     }
-    D_8010E150 = -1;
+    returnArea = -1;
 }
 
 /*
@@ -899,7 +899,7 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
         return 0;
     }
     alt = 0;
-    if ( ( game->leader->body.flags & BODYF_SCRIPTED ) || D_8010DFB8.unk_D4 != 0
+    if ( ( game->leader->body.flags & BODYF_SCRIPTED ) || scriptBlock.unk_D4 != 0
          || !( gameState.chars[gameState.party.ids[0]].states & 0x8 ) ) {
         alt = 1;
     }
@@ -1279,9 +1279,9 @@ s32 Fld_StepLift( gameState_t *game, s32 v, s32 *p )
             hit = Fld_FindHitActor( &actor->body, x - actor->body.x, z - actor->body.z,
                                  0 );
             if ( hit != 0 ) {
-                D_8010DFB8.unk_0[14].n = Fld_GetActor( hit - 1 )->def->kind;
+                scriptBlock.vars[14].n = Fld_GetActor( hit - 1 )->def->kind;
             } else {
-                D_8010DFB8.unk_0[14].n = 0;
+                scriptBlock.vars[14].n = 0;
             }
         }
         Fld_DropLift( game );
@@ -1309,7 +1309,7 @@ s32 Fld_StepLift( gameState_t *game, s32 v, s32 *p )
             Fld_BlockStep( &actor->body, &dx, &dz, 1 );
         }
         if ( dx != x - actor->body.x || dz != z - actor->body.z ) {
-            D_8010DFB8.unk_0[14].n = 0;
+            scriptBlock.vars[14].n = 0;
             Fld_DropLift( game );
             Fld_BreakActor( &actor->body, actor, actor->def->breakKind );
             done = 1;
@@ -1317,7 +1317,7 @@ s32 Fld_StepLift( gameState_t *game, s32 v, s32 *p )
             hit = Fld_FindHitActor( &actor->body, dx, dz, 1 );
             if ( hit != 0 ) {
                 if ( actor->flags & ( ACTF_BREAK_SCRIPT | ACTF_LAND_SCRIPT ) ) {
-                    D_8010DFB8.unk_0[14].n = Fld_GetActor( hit - 1 )->def->kind;
+                    scriptBlock.vars[14].n = Fld_GetActor( hit - 1 )->def->kind;
                 }
                 Fld_DropLift( game );
                 Fld_BreakActor( &actor->body, actor, actor->def->breakKind );
@@ -3726,7 +3726,7 @@ s32 Fld_RunPlayer( s32 v )
                 walk = 0;
             }
             if ( ( v & 0x100000 ) && pl->unk_E0 == 0
-                 && ( D_80117A34 == 0 || Fld_AnyMomentum() == 0 ) && D_8010DFB8.unk_D4 == 0 ) {
+                 && ( D_80117A34 == 0 || Fld_AnyMomentum() == 0 ) && scriptBlock.unk_D4 == 0 ) {
                 Fld_EndJump( game );
                 v = 0;
                 walk = 0;

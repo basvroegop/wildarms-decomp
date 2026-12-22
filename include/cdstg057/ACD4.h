@@ -5,12 +5,12 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80159E74( unk800D2D38_t *rec );
-void func_80159EC4( unk800D2D38_t *rec );
+s32  func_80159E74( progRec_t *rec );
+void func_80159EC4( progRec_t *rec );
 void func_80159F18( s32 id );
 void func_80159F78( void );
 void func_80159D94( s32 n );
-void func_80159F60( unk800D2D38_t *rec );
+void func_80159F60( progRec_t *rec );
 s32  func_80159CD4( void );
 int  main( int argc, char **argv );
 
@@ -19,7 +19,7 @@ extern unkStageHandler_t    D_8015A338[2];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern char                 *D_8015A334;    // the word func_80159CD4 looks for ("Demon Gate")
-extern unk800D2D38_t D_8015A378[32];    // the records main runs the program for (the map descriptor points here)
+extern progRec_t D_8015A378[32];    // this map's progRecs (the map descriptor points here)
 extern fldAnim_t            D_8015A778[32]; // per record: the animation of func_80159D94's
 
 #endif /* CDSTG057_ACD4_H */

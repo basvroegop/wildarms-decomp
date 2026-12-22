@@ -21,7 +21,7 @@ s32 func_8015BCB8( void )
 
     // RULE-EXCEPTION: R30, i is the first string's length as well: retail keeps both in one
     // register, and a length of its own moves it
-    a = D_8015F634->unk_44->unk_0[0].str;
+    a = mainIface->script->vars[0].str;
     i = 0;
     while ( *a++ != '\0' ) {
         i++;
@@ -34,7 +34,7 @@ s32 func_8015BCB8( void )
     if ( i != len ) {
         return 0;
     }
-    a = D_8015F634->unk_44->unk_0[0].str;
+    a = mainIface->script->vars[0].str;
     b = D_8015C904;
     for ( i = 0; i < len; i++ ) {
         if ( *b++ != *a++ ) {
@@ -56,9 +56,9 @@ s32 func_8015BD78( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -74,7 +74,7 @@ Sets flag n of the game's flag words (gameFlags)
 */
 void func_8015BDD4( s32 n )
 {
-    D_8015F634->unk_40[n / 32] |= 1 << ( n % 32 );
+    mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
@@ -89,10 +89,10 @@ void func_8015BE1C( void )
 {
     fldActor_t *actor;
 
-    if ( D_8015F634->unk_18->leader->touched != 0 ) {
+    if ( mainIface->gameState->leader->touched != 0 ) {
         func_8015BDD4( 0x1E0 );
     }
-    actor = &D_8015F634->unk_2C[func_8015BD78( D_8015F634->unk_44->unk_0[1].n )];
+    actor = &mainIface->actors[func_8015BD78( mainIface->script->vars[1].n )];
     actor->def->item = -1;
 }
 
@@ -107,9 +107,9 @@ void func_8015BEA8( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == 0x32 ) {
-            D_8015F634->unk_2C[i].held = 0;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        if ( mainIface->actors[i].def->kind == 0x32 ) {
+            mainIface->actors[i].held = 0;
         }
     }
 }
@@ -126,7 +126,7 @@ semi-transparent), its draw mode and two semi-transparent quads on the texture's
 */
 void func_8015BF20( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     POLY_FT4        *poly;
     s32             i;
@@ -135,15 +135,15 @@ void func_8015BF20( s32 n )
 
     rec = D_8015CA20;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_8015CA20;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_C = 0;
             // RULE-EXCEPTION: R31, setSprt / setPolyFT4 and setSemiTrans store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 4 or 9 and no
@@ -179,7 +179,7 @@ at the view's origin, its draw mode and the two quads on the band below it (176.
 second one mirrored, on the right half) into entry 511 of the first ordering table
 ================
 */
-void func_8015C084( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015C084( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
@@ -188,9 +188,9 @@ void func_8015C084( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
     sprt = &D_8015C958[buf];
@@ -214,14 +214,14 @@ Puts id into the first free record of the map's 32 (unk_4 0), without an animati
 */
 void func_8015C218( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 i;
 
     rec = D_8015CA20;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = id;
+            rec->anim = NULL;
             return;
         }
     }
@@ -232,10 +232,10 @@ void func_8015C218( s32 id )
 func_8015C260
 ================
 */
-void func_8015C260( unk800D2D38_t *rec )
+void func_8015C260( progRec_t *rec )
 {
-    D_8015F634->unk_60 = 0x02000000;
-    rec->unk_4 = 0;
+    mainIface->requests = MAPREQ_KNOCK_BACK;
+    rec->id = 0;
 }
 
 /*
@@ -248,18 +248,18 @@ cleared, at the place of the actor of the kind in script variable 0, 32 up in z
 */
 void func_8015C278( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             actor;
     s32             i;
 
     rec = D_8015CA20;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
-            actor = func_8015BD78( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].body.x;
-            rec->unk_C = D_8015F634->unk_2C[actor].body.z - 32;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
+            actor = func_8015BD78( mainIface->script->vars[0].n );
+            rec->unk_8 = mainIface->actors[actor].body.x;
+            rec->unk_C = mainIface->actors[actor].body.z - 32;
             rec->unk_10 = 0;
             return;
         }
@@ -276,31 +276,31 @@ animation record (resource 400, entry 36 or 37) there on the screen. A record wi
 id ends
 ================
 */
-void func_8015C334( unk800D2D38_t *rec )
+void func_8015C334( progRec_t *rec )
 {
-    unk800D2D38_t   *spark;
+    progRec_t   *spark;
     s32             i;
 
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     if ( rec->unk_10 % 12 == 0 ) {
         spark = D_8015CA20;
         for ( i = 0; i < 32; i++, spark++ ) {
-            if ( spark->unk_4 == 0 ) {
-                spark->unk_4 = 4;
-                spark->unk_8 = rec->unk_8 - ( 32 - D_8015F634->rand() % 64 );
-                spark->unk_C = rec->unk_C - ( 32 - D_8015F634->rand() % 64 );
+            if ( spark->id == 0 ) {
+                spark->id = 4;
+                spark->unk_8 = rec->unk_8 - ( 32 - mainIface->rand() % 64 );
+                spark->unk_C = rec->unk_C - ( 32 - mainIface->rand() % 64 );
                 spark->unk_10 = 0;
-                spark->unk_0 = &D_8015CE20[i];
-                spark->unk_0->flags = 0x1000;
-                spark->unk_0->depth = 0;
-                spark->unk_0->resId = 400;
-                spark->unk_0->entry = ( D_8015F634->rand() & 1 ) + 36;
-                spark->unk_0->pos.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
-                spark->unk_0->pos.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
-                spark->unk_0->pos.vz = 0;
+                spark->anim = &D_8015CE20[i];
+                spark->anim->flags = 0x1000;
+                spark->anim->depth = 0;
+                spark->anim->resId = 400;
+                spark->anim->entry = ( mainIface->rand() & 1 ) + 36;
+                spark->anim->pos.vx = spark->unk_8 - mainIface->layers[0]->scrollX - 160;
+                spark->anim->pos.vy = spark->unk_C - mainIface->layers[0]->scrollY - 120;
+                spark->anim->pos.vz = 0;
                 break;
             }
         }
@@ -316,13 +316,13 @@ Update handler: unk_C down by one per frame; the animation's offsets are (unk_8,
 record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 40 frames
 ================
 */
-void func_8015C540( unk800D2D38_t *rec )
+void func_8015C540( progRec_t *rec )
 {
     rec->unk_C--;
-    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
-    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 40 ) {
-        rec->unk_4 = 0;
+        rec->id = 0;
     }
 }
 
@@ -344,14 +344,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015C908[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015C908[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015C908[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
@@ -363,7 +363,7 @@ func_8015C670
 */
 void func_8015C670( void )
 {
-    D_8015F634->unk_60 = 0x20040001;
+    mainIface->requests = MAPREQ_PUSH_SOUND | SND_MAP | 0x1;
 }
 
 /*
@@ -373,7 +373,7 @@ func_8015C688
 */
 void func_8015C688( void )
 {
-    D_8015F634->unk_60 = 0x20000000;
+    mainIface->requests = MAPREQ_PUSH_SOUND;
 }
 
 INCLUDE_RODATA("asm/cdstg051/nonmatchings/CCB8", D_8014F040);

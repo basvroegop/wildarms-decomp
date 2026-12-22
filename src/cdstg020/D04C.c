@@ -17,7 +17,7 @@ the texture area of its kind
 */
 void func_8015C04C( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_FT4        *poly;
     s32             i;
     s32             count;
@@ -26,7 +26,7 @@ void func_8015C04C( s32 n )
 
     rec = D_8015D850;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
@@ -36,9 +36,9 @@ void func_8015C04C( s32 n )
         if ( count >= 15 ) {
             break;
         }
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_10 = count;
             rec->unk_8 = D_8015CEC4[count].unk_0 << 4;
             rec->unk_C = D_8015CEC4[count].unk_2 << 4;
@@ -91,7 +91,7 @@ Permuter (control, from that state): exact only with a ( long long ) cast on x1'
 (Section F, not taken)
 ================
 */
-void func_8015C240( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015C240( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -100,10 +100,10 @@ void func_8015C240( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         kind;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     poly = &D_8015D388[buf][rec->unk_10];
@@ -115,11 +115,11 @@ void func_8015C240( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
             D_8015CEAC[kind].w + ( rec->unk_8 / 16 - 128 + x ),
             D_8015CEAC[kind].h + ( rec->unk_C / 16 - 64 + y ) );
     addPrim( ot, poly );
-    if ( D_8015F634->unk_10 & 0x404 ) {
+    if ( mainIface->runFlags & ( RUNF_ACTORS_HELD | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_8 = rec->unk_8 - 4 - D_8015F634->unk_18->player->stepX * 16;
-    rec->unk_C = rec->unk_C - 4 - D_8015F634->unk_18->player->stepZ * 16;
+    rec->unk_8 = rec->unk_8 - 4 - mainIface->gameState->player->stepX * 16;
+    rec->unk_C = rec->unk_C - 4 - mainIface->gameState->player->stepZ * 16;
     if ( rec->unk_8 > 0x1C00 ) {
         rec->unk_8 -= 0x1C00;
     }
@@ -145,16 +145,16 @@ and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's
 */
 void func_8015C4D8( s32 n )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     POLY_G4 *poly;
     s32 i;
     s32 buf;
 
     rec = D_8015D850;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_14 = 0;
             rec->unk_10 = 0;
             // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length alone
@@ -180,7 +180,7 @@ unk_14 / 16 and the bottom ones black, into entry 1 of the fourth ordering table
 unk_14 goes up by 22 a frame (cdstg002's func_8015DBB8 with another table)
 ================
 */
-void func_8015C580( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015C580( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -190,8 +190,8 @@ void func_8015C580( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 
     poly = &D_8015E258[buf];
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
     c = rec->unk_14 / 16;
     setRGB0( poly, c, c, c );
     setRGB1( poly, c, c, c );
@@ -216,15 +216,15 @@ cleared
 */
 void func_8015C6C4( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_8015D850;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_10 = 0;
-            rec->unk_0 = NULL;
+            rec->anim = NULL;
             return;
         }
     }
@@ -238,7 +238,7 @@ Fades the map's colour tables toward grey and back: the record's unk_10 counts 0
 0 and the record off when its unk_4 is negative); the colours move a quarter of it per step
 ================
 */
-void func_8015C710( unk800D2D38_t *rec )
+void func_8015C710( progRec_t *rec )
 {
     u16 *src;
     u16 *dst;
@@ -254,13 +254,13 @@ void func_8015C710( unk800D2D38_t *rec )
     s32 grey;
 
     done = 0;
-    if ( rec->unk_4 < 0 ) {
+    if ( rec->id < 0 ) {
         if ( rec->unk_10 > 0 ) {
             rec->unk_10--;
         }
         if ( rec->unk_10 == 0 ) {
             done = 1;
-            rec->unk_4 = 0;
+            rec->id = 0;
         }
     } else {
         if ( rec->unk_10 < 60 ) {
@@ -276,10 +276,10 @@ void func_8015C710( unk800D2D38_t *rec )
     }
     loaded = 0;
     for ( i = 0; i < 18; i++ ) {
-        if ( D_8015F634->unk_48->images->recs[i].clut.x < 0 ) {
+        if ( mainIface->map->images->recs[i].clut.x < 0 ) {
             continue;
         }
-        n = D_8015F634->unk_48->images->recs[i].clut.w * D_8015F634->unk_48->images->recs[i].clut.h;
+        n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
         dst = D_8015CF88;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         for ( k = 0; k < n; k++ ) {
@@ -325,8 +325,8 @@ void func_8015C710( unk800D2D38_t *rec )
             }
             *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
         }
-        D_8015F634->LoadImage( &D_8015F634->unk_48->images->recs[i].clut, (u_long *)D_8015CF88 );
-        D_8015F634->DrawSync( 0 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015CF88 );
+        mainIface->DrawSync( 0 );
         loaded++;
     }
 }
@@ -348,14 +348,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015CF3C[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015CF3C[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015CF3C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
@@ -367,10 +367,10 @@ func_8015CA58
 */
 void func_8015CA58( void )
 {
-    D_8015F634->unk_18->charMaps[2] = 0;
-    D_8015F634->unk_18->places[2].body.x = 0x528;
-    D_8015F634->unk_18->places[2].body.z = 0x680;
-    D_8015F634->unk_18->places[2].body.dir = 0xC;
+    mainIface->gameState->charMaps[2] = 0;
+    mainIface->gameState->places[2].body.x = 0x528;
+    mainIface->gameState->places[2].body.z = 0x680;
+    mainIface->gameState->places[2].body.dir = 0xC;
 }
 
 /*
@@ -380,7 +380,7 @@ func_8015CA98
 */
 void func_8015CA98( void )
 {
-    D_8015F634->unk_60 = 0x04000400;
+    mainIface->requests = MAPREQ_TOGGLE_RUNF | RUNF_ACTORS_HELD;
 }
 
 /*
@@ -403,17 +403,17 @@ void func_8015CAB0( void )
 
     loaded = 0;
     for ( i = 0; i < 18; i++ ) {
-        if ( D_8015F634->unk_48->images->recs[i].clut.x < 0 ) {
+        if ( mainIface->map->images->recs[i].clut.x < 0 ) {
             continue;
         }
-        n = D_8015F634->unk_48->images->recs[i].clut.w * D_8015F634->unk_48->images->recs[i].clut.h;
+        n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         dst = D_8015D188;
         for ( k = 0; k < n; k++ ) {
             *dst++ = *src++;
         }
-        D_8015F634->LoadImage( &D_8015F634->unk_48->images->recs[i].clut, (u_long *)D_8015D188 );
-        D_8015F634->DrawSync( 0 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015D188 );
+        mainIface->DrawSync( 0 );
         loaded++;
     }
 }
@@ -431,7 +431,7 @@ void func_8015CBC4( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {

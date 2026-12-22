@@ -11,7 +11,7 @@ func_8015965C
 */
 void func_8015965C( void )
 {
-    D_8015F634->unk_60 = 0x8004000A;
+    mainIface->requests = MAPREQ_HURT_SOUND | SND_MAP | 0xA;
 }
 
 /*

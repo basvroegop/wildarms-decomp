@@ -11,7 +11,7 @@ func_8015A918
 */
 void func_8015A918( void )
 {
-    D_8015F634->unk_60 = 0x40040003;
+    mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0x3;
 }
 
 /*
@@ -37,10 +37,10 @@ void func_8015A950( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 /*
@@ -50,7 +50,7 @@ func_8015A9BC
 */
 void func_8015A9BC( void )
 {
-    D_8015F634->unk_60 = 0x10040002;
+    mainIface->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x2;
 }
 
 /*
@@ -60,7 +60,7 @@ func_8015A9D4
 */
 void func_8015A9D4( void )
 {
-    D_8015F634->unk_60 = 0x10000000;
+    mainIface->requests = MAPREQ_STEP_SOUND;
 }
 
 /*
@@ -70,7 +70,7 @@ func_8015A9E8
 */
 void func_8015A9E8( void )
 {
-    D_8015F634->unk_18->forces[1].known |= 4;
+    mainIface->gameState->forces[1].known |= 4;
 }
 
 INCLUDE_RODATA("asm/cdstg012/nonmatchings/B918", D_8014F040);

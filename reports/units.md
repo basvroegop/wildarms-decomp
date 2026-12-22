@@ -344,7 +344,7 @@ the walk and the field's frame. Banners in `1EEF4.c`:
 
 | group | text | what | data |
 |---|---|---|---|
-| the map programs | 8002FAA8-8002FF34 | `Fld_ResetMapProgram` (1EE88), `Fld_CallMapProgram` (script command, 13CAC's rectangles), `Fld_DoMapRequests` (the lead block's unk_60: a sound, a knock-down, system flags, 281D4's step and push sounds), `Fld_RunMapProgram` (each D_800D2D38 record, from 10770's frame) | - |
+| the map programs | 8002FAA8-8002FF34 | `Fld_ResetMapProgram` (1EE88), `Fld_CallMapProgram` (script command, 13CAC's rectangles), `Fld_DoMapRequests` (the lead block's unk_60: a sound, a knock-down, system flags, 281D4's step and push sounds), `Fld_RunMapProgram` (each progRecs record, from 10770's frame) | - |
 | the party, a new game, the map | 8002FF34-80030F18 | `Fld_IsDebugWalk`, `Fld_SetLeaderLayer`, `Fld_ViewDir`, `Sys_ResetSaver`, `Game_InitNewGame` (asm), `Game_FindInParty`, `Fld_SetLeader`, `Game_SetTool`, `Fld_SetMap` (`gameState.map`, `charMaps`), `Fld_Init`; `func_80030ED8` (no caller) | rodata `charStarts` (owner open); .sbss `leaderId`, `partySize`, `teleportPlace` |
 | momentum | 80030F18-80031010 | the leader's speed per direction on ground with attribute 0x40000 and in the flying vehicle: `Fld_ClearMomentum` .. `Fld_AnyMomentum` | .bss `momentum` (owner open) |
 | steps: script, turn, input | 80031010-8003203C | `Fld_StepLeaderScript` (`fldLeaderMove`), `Fld_FaceTarget`, `Fld_IsPlayerBusy`, `Fld_ShuffleDirPads`, `Fld_StepInput` (the pad, the vehicles, the lift), `Fld_StepTurn` | .data 800C7724 (`sectorDirs`); .sdata `vehicleBoarded`, `dirPadBits`; .sbss `turnFrame` |
@@ -440,7 +440,7 @@ the light, the handlers, the shake), `btl_shot.c` (the shots and picking them).
 | 13CAC | the layer grid, the windows, the layers' frame | 8002A0EC-8002B368 | `Fld_ProjectLayer`, `Fld_RedrawWindows`, `Fld_PlaceWindowGrid`, `Fld_PlaceWindows`, `Fld_UpdateLayers`, `Fld_AddWindow`, `Fld_AddLayers` | `fldWindows` (owner open) |
 | 13CAC | the view's motion | 8002B368-8002B510 | `Fld_StepViewMotion` (asm) | - |
 | 13CAC | the quad lists and the animations | 8002B510-8002DAC4 | `Fld_InitQuadLists`, `Fld_ResetLayerCounts`, `Fld_ResetAnim`, `Fld_InitAnim`, `Fld_ClearQuadLists`, `Fld_PlaceQuad`, `Fld_PlaceLine`, `Fld_QueueItemIcon`, `Fld_RunAnim`, `Fld_AddQuadLists` | .data 800C7714 (`iconCorners`); .sbss 800D29C8 (`ropePending`, `ropeDepth`); common `grappleRope`; `quadLists`, `ropeLines`, `quadAreas` (owners open) |
-| 13CAC | the fades | 8002DAC4-8002E8C0 | `Gfx_InitFade`, `Gfx_StartFade`, `Gfx_SetFade`, `Gfx_IsFading`, `Gfx_RunFades` (also the colour fade `D_8011FB28` and `D_80120340`) | `screenFade` (owner open) |
+| 13CAC | the fades | 8002DAC4-8002E8C0 | `Gfx_InitFade`, `Gfx_StartFade`, `Gfx_SetFade`, `Gfx_IsFading`, `Gfx_RunFades` (also the colour fade `mapTint` and `viewClip`) | `screenFade` (owner open) |
 | 13CAC | the draw areas | 8002E8C0-8002EC48 | `Gfx_ClipToScreen`, `Gfx_AddDrawArea`, `Gfx_AddScreenArea` | - |
 | 13CAC | the place name | 8002EC48-8002EF2C | `Fld_DrawPlaceName` (`placeNames`, under the player) | common `placeNameRise`; `placeNameW`, `placeNameSprts`, `placeNameModes` |
 | 2D704 | the effect records | 8003E324-8003E3BC | `Fld_ClearEffects`, `Fld_GetEffect` | - |
@@ -538,7 +538,7 @@ effects), `btl_menu.c` (the rings, the menu, the monsters' window).
 
 **`97C70`: the shops' menu screens (lane 124, 2026-12-22; no boundary moved).** 8CCB8's screen stack
 opens, runs, draws and closes them (`MSCREEN_*`); the texts are the map programs' (the strings of
-CDSTG.BIN, which the scripts put in `D_8010DFB8.texts`), so the text constants quote them. Banners in
+CDSTG.BIN, which the scripts put in `scriptBlock.texts`), so the text constants quote them. Banners in
 the `.c` file, and by screen in its header:
 
 | unit | group | text | what | data |
@@ -768,7 +768,7 @@ whether they reach it through `$gp`; no symbol is reached through `$gp` from bot
   left; the string, the .sdata and the file-id commons are `123A8`'s.
 - `13CAC | 1E30C` at func_8002EF2C; `1E30C | 1EE88` at func_8002FAA8, since opening's file ends with
   Gfx_StepClutAnims. `1E30C` takes `13CAC`'s last .sdata word and the commons `tileAnimCount`, `D_800D2E58`.
-  **Open:** where func_8002FAA8 belongs. It is its own unit for now; it reaches `D_800D2D38` through `$gp`
+  **Open:** where func_8002FAA8 belongs. It is its own unit for now; it reaches `progRecs` through `$gp`
   and writes the lead block, as `1EEF4`'s func_8002FB14 and func_8002FD50 do, so it may be `1EEF4`'s first
   function (whose start has low confidence, section 3).
 - `515FC | 51BE4` at func_80062804: the weak boundary of section 8. `515FC` keeps the Tools window and its

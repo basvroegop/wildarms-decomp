@@ -14,8 +14,8 @@ s32  func_8015D93C( void );
 void func_8015DC70( void );
 void func_8015E14C( s32 id );
 void func_8015DCFC( s32 n );
-void func_8015DE5C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
-void func_8015E194( unk800D2D38_t *rec );
+void func_8015DE5C( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015E194( progRec_t *rec );
 s32  func_8015E12C( void );
 s32  func_8015E25C( void );
 void func_8015E2D0( void );
@@ -30,7 +30,7 @@ extern unkStageHandler_t    D_8015E6EC[2];  // the handler table main dispatches
 // this unit's .data (still asm)
 extern s16                  D_8015E5B0[6][8];   // the six quads' corners about the view's origin
 extern unkStageSpot_t       *D_8015E6D0[7]; // the party's spot lists, by script variable 0
-extern unk800D2D38_t D_8015E730[32];    // the records main runs the program for (the map descriptor points here)
+extern progRec_t D_8015E730[32];    // this map's progRecs (the map descriptor points here)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_MODE              D_8015F138[2];  // per buffer: the draw mode of D_8015F150

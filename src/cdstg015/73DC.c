@@ -22,10 +22,10 @@ func_801563FC
 */
 void func_801563FC( void )
 {
-    D_8015F634->unk_18->charMaps[0] = 0xF;
-    D_8015F634->unk_18->places[0].body.x = 0xFFF0;
-    D_8015F634->unk_18->places[0].body.z = 0xFFF0;
-    D_8015F634->unk_18->places[0].body.dir = 0xC;
+    mainIface->gameState->charMaps[0] = 0xF;
+    mainIface->gameState->places[0].body.x = 0xFFF0;
+    mainIface->gameState->places[0].body.z = 0xFFF0;
+    mainIface->gameState->places[0].body.dir = 0xC;
 }
 
 /*
@@ -41,7 +41,7 @@ void func_8015643C( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {

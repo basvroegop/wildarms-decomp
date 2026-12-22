@@ -112,7 +112,7 @@ segments:
       - [0x13CAC, c, 13CAC]
       - [0x1E30C, c, 1E30C]
       # 1EE88: func_8002FAA8 alone, outside the file boot and opening hold as 1E30C; it may be
-      # 1EEF4's first function (it reaches D_800D2D38 through $gp and writes the lead block, as
+      # 1EEF4's first function (it reaches progRecs through $gp and writes the lead block, as
       # func_8002FB14 and func_8002FD50 do)
       - [0x1EE88, c, 1EE88]
       - [0x1EEF4, c, 1EEF4]

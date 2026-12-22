@@ -8,7 +8,7 @@
 s32  func_8015C718( s32 kind );
 void func_8015C5E8( void );
 void func_8015C774( s32 n );
-void func_8015C840( unk800D2D38_t *rec );
+void func_8015C840( progRec_t *rec );
 void func_8015C654( void );
 void func_8015C694( void );
 int  main( int argc, char **argv );
@@ -17,6 +17,6 @@ int  main( int argc, char **argv );
 extern unkStageHandler_t    D_8015CC3C[1];  // the handler table main dispatches through
 
 // this unit's .data (still asm)
-extern unk800D2D38_t        D_8015CC78[32]; // the records main runs the program for
+extern progRec_t        D_8015CC78[32]; // the records main runs the program for
 
 #endif /* CDSTG031_D5E8_H */

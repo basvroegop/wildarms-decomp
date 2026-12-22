@@ -16,7 +16,7 @@ entry 20)
 */
 void func_80157848( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             count;
     s32             i;
 
@@ -26,17 +26,17 @@ void func_80157848( s32 n )
         if ( count >= 8 ) {
             break;
         }
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_1A = 0;
             rec->unk_1C = 0;
             rec->unk_10 = count << 9;
-            rec->unk_0 = &D_80158218[i];
-            rec->unk_0->flags = 0x1000;
-            rec->unk_0->depth = 3;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = 20;
-            rec->unk_0->pos.vz = 0;
+            rec->anim = &D_80158218[i];
+            rec->anim->flags = 0x1000;
+            rec->anim->depth = 3;
+            rec->anim->resId = 400;
+            rec->anim->entry = 20;
+            rec->anim->pos.vz = 0;
             count++;
         }
     }
@@ -52,22 +52,22 @@ a frame. The radii grow by 2 a frame; once the record's id is negative they shri
 0 the record ends and sets script variable 2 to 1
 ================
 */
-void func_801578F8( unk800D2D38_t *rec )
+void func_801578F8( progRec_t *rec )
 {
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_0->pos.vx =
-        D_8015F634->unk_44->unk_0[0].n + D_8015F634->rcos( rec->unk_10 ) * rec->unk_1A / 4096;
-    rec->unk_0->pos.vy =
-        D_8015F634->unk_44->unk_0[1].n + D_8015F634->rsin( rec->unk_10 ) * rec->unk_1C / 4096;
+    rec->anim->pos.vx =
+        mainIface->script->vars[0].n + mainIface->rcos( rec->unk_10 ) * rec->unk_1A / 4096;
+    rec->anim->pos.vy =
+        mainIface->script->vars[1].n + mainIface->rsin( rec->unk_10 ) * rec->unk_1C / 4096;
     rec->unk_10 += 0x40;
-    if ( rec->unk_4 < 0 ) {
+    if ( rec->id < 0 ) {
         rec->unk_1A -= 2;
         rec->unk_1C -= 2;
         if ( rec->unk_1A == 0 ) {
-            rec->unk_4 = 0;
-            D_8015F634->unk_44->unk_0[2].n = 1;
+            rec->id = 0;
+            mainIface->script->vars[2].n = 1;
         }
     } else {
         rec->unk_1A += 2;
@@ -90,14 +90,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_80157DDC[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_80157DDC[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_80157DDC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
@@ -115,7 +115,7 @@ void func_80157AF4( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {

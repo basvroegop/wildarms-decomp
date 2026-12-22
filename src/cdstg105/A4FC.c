@@ -16,16 +16,16 @@ on its right, the right one the other way round) and their draw mode
 */
 void func_801594FC( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_G4         *poly;
     s32             i;
     s32             buf;
 
     rec = D_80159BB8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
@@ -60,7 +60,7 @@ halves of the screen and their draw mode into entry 1 of the third ordering tabl
 edges at grey 48 times script variable 0. A record with a negative id ends
 ================
 */
-void func_80159610( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80159610( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -69,17 +69,17 @@ void func_80159610( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     c;
 
     ot = &arg->unk_0[2][1];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x60000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     poly = &D_8015A5D8[buf][0];
-    c = D_8015F634->unk_44->unk_0[0].n * 48;
+    c = mainIface->script->vars[0].n * 48;
     setRGB0( poly, 0, 0, 0 );
     setRGB1( poly, c, c, c );
     setRGB2( poly, 0, 0, 0 );
@@ -111,14 +111,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_80159B7C[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_80159B7C[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_80159B7C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
@@ -136,7 +136,7 @@ void func_80159894( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {

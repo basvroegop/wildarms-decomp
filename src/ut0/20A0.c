@@ -705,7 +705,7 @@ void Card_FileScreenFrame( s32 pad )
                 D_801BE4B4 = 1;
                 D_801BE4BC = 0;
                 D_801BFA16 = 0;
-                D_8010DFB8.unk_0[0].n = curCard + 1;
+                scriptBlock.vars[0].n = curCard + 1;
                 D_801BFA1E++;
                 Card_ShowMessage( 19, 0, 0 );
             } else {
@@ -734,7 +734,7 @@ void Card_FileScreenFrame( s32 pad )
                 if ( ev & CARDEV_IOE ) {
                     D_801BE4B4 = 0;
                     D_801BFA1E++;
-                    D_8010DFB8.unk_0[0].n = curCard + 1;
+                    scriptBlock.vars[0].n = curCard + 1;
                     Card_ShowMessage( 7, 0, 0 );
                 } else {
                     D_801BFA1E = 9;

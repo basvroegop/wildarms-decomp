@@ -24,7 +24,7 @@ void func_8015CFF4( void )
     s32     i;
 
     for ( i = 0; i < 5; i++ ) {
-        dst = D_8015F634->unk_74 + i * 18;
+        dst = mainIface->runnerNames + i * 18;
         src = D_801600D8[i];
     copy:
         if ( ( *dst = *src ) != '\0' ) {
@@ -48,12 +48,12 @@ s32 func_8015D054( void )
     fldPlace_t      *leader;
     s32             ret;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     ret = 0;
     if ( D_801600EC == 0 ) {
         D_801600EC = leader->body.x;
     } else {
-        if ( D_8015F634->unk_68 & 0x10000000 ) {
+        if ( mainIface->unk_68 & 0x10000000 ) {
             ret = 1;
         }
         if ( D_801600EC == leader->body.x ) {
@@ -77,7 +77,7 @@ s32 func_8015D0C4( void )
     fldPlayer_t *player;
     s32 result;
 
-    player = D_8015F634->unk_18->player;
+    player = mainIface->gameState->player;
     result = 0;
     if ( player->dash.speed <= 0 ) {
         result = 1;
@@ -95,7 +95,7 @@ func_8015D10C
 */
 s32 func_8015D10C( void )
 {
-    return D_8015F634->unk_18->player->knock.state == 0;
+    return mainIface->gameState->player->knock.state == 0;
 }
 
 /*
@@ -109,12 +109,12 @@ void func_8015D134( void )
     fldPlace_t *leader;
     fldPlayer_t *player;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     leader = game->leader;
     player = game->player;
     leader->body.speed = 0;
     leader->body.flags &= ~BODYF_SCRIPTED;
-    player->dash.dir = D_8015F634->unk_18->player->dir;
+    player->dash.dir = mainIface->gameState->player->dir;
     D_801600EC = 0;
     player->dash.speed = 0x400;
     player->dash.state = 1;
@@ -133,7 +133,7 @@ s32 func_8015D19C( void )
     s32 x;
     s32 col;
 
-    x = D_8015F634->unk_18->leader->body.x - 120;
+    x = mainIface->gameState->leader->body.x - 120;
     if ( x < 8 ) {
         col = 0;
     } else if ( x < 16 ) {
@@ -155,7 +155,7 @@ func_8015D208
 */
 s32 func_8015D208( void )
 {
-    return D_8015F634->unk_18->player->unk_E0;
+    return mainIface->gameState->player->unk_E0;
 }
 
 /*
@@ -170,9 +170,9 @@ s32 func_8015D230( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -216,7 +216,7 @@ INCLUDE_ASM("asm/cdstg005/nonmatchings/DFF4", func_8015D310);
 ================
 func_8015D310
 
-How far the actor main's D_8015F634->unk_48->actor names is from the spot (0x250, 0x48), in
+How far the actor main's mainIface->map->actor names is from the spot (0x250, 0x48), in
 rings: 0 below 4, 1 below 12, 2 below 20, 3 below 36, else 4
 
 Parked, 15 words off: the actor's base loaded first and the index added after (actor =
@@ -234,8 +234,8 @@ s32 func_8015D310( void )
     s32                 dist;
     s32                 ring;
 
-    actor = D_8015F634->unk_2C;
-    actor += D_8015F634->unk_48->actor;
+    actor = mainIface->actors;
+    actor += mainIface->map->actor;
     dx = 0x250 - actor->body.x;
     dz = 0x48 - actor->body.z;
     dist = func_8015D28C( dx * dx + dz * dz );
@@ -280,9 +280,9 @@ script variables 0..2 (hours, minutes, tenths); its rank among the five best tim
 later ones and their names (main's 18-byte name slots, func_8015D3C0) move down one, the time
 takes its place, and script variable 9 gets the rank; 1, or 0 and -1 when it is not among them
 
-Parked, byte-exact only with a cast-pun (R4): retail reloads D_8015F634 after the store of script
+Parked, byte-exact only with a cast-pun (R4): retail reloads mainIface after the store of script
 variable 0 and only there, which GCC 2.7's CSE does after a store that is not into a struct
-(MEM_IN_STRUCT_P), here *(s32 *)D_8015F634->unk_44. Member spellings (unk_0[0].n, unk_0->n) keep
+(MEM_IN_STRUCT_P), here *(s32 *)mainIface->script. Member spellings (unk_0[0].n, unk_0->n) keep
 the pointer and are 109 words off. The shift loop is exact with pointer arithmetic on unk_130.
 Lane 105: every member or array spelling is MEM_IN_STRUCT in 2.7.2 (COMPONENT_REF / ARRAY_REF), so
 only a plain scalar deref gives the reload; without a cast that needs an s32 * view of unk_44 in
@@ -294,27 +294,28 @@ s32 func_8015D3E8( void )
     s32 rank;
     s32 i;
 
-    D_8015F634->unk_48->timer = D_8015F634->unk_48->timer / 6 * 6;
-    *(s32 *)D_8015F634->unk_44 = D_8015F634->unk_48->timer / 3600;
-    D_8015F634->unk_44->unk_0[1].n = D_8015F634->unk_48->timer / 60 % 60;
-    D_8015F634->unk_44->unk_0[2].n = D_8015F634->unk_48->timer % 60 / 6;
+    mainIface->map->timer = mainIface->map->timer / 6 * 6;
+    *(s32 *)mainIface->script = mainIface->map->timer / 3600;
+    mainIface->script->vars[1].n = mainIface->map->timer / 60 % 60;
+    mainIface->script->vars[2].n = mainIface->map->timer % 60 / 6;
     for ( rank = 0; rank < 5; rank++ ) {
-        if ( D_8015F634->unk_44->unk_130[rank] >= D_8015F634->unk_48->timer ) {
+        if ( mainIface->script->bestTimes[rank] >= mainIface->map->timer ) {
             break;
         }
     }
     if ( rank != 5 ) {
         if ( rank < 4 ) {
             for ( i = 3; i >= rank; i-- ) {
-                *( D_8015F634->unk_44->unk_130 + i + 1 ) = *( D_8015F634->unk_44->unk_130 + i );
-                func_8015D3C0( D_8015F634->unk_74 + ( i + 1 ) * 18, D_8015F634->unk_74 + i * 18 );
+                *( mainIface->script->bestTimes + i + 1 ) = *( mainIface->script->bestTimes + i );
+                func_8015D3C0( mainIface->runnerNames + ( i + 1 ) * 18,
+                               mainIface->runnerNames + i * 18 );
             }
         }
-        D_8015F634->unk_44->unk_130[rank] = D_8015F634->unk_48->timer;
-        D_8015F634->unk_44->unk_0[9].n = rank;
+        mainIface->script->bestTimes[rank] = mainIface->map->timer;
+        mainIface->script->vars[9].n = rank;
         return 1;
     }
-    D_8015F634->unk_44->unk_0[9].n = -1;
+    mainIface->script->vars[9].n = -1;
     return 0;
 }
 #endif
@@ -330,38 +331,38 @@ with its own animation record (resource 400, entry 15) at that place on the scre
 */
 void func_8015D61C( s32 n )
 {
-    unk800D2D38_t       *rec;
+    progRec_t       *rec;
     fldLayer_t          *layer;
     s32                 count;
     s32                 speed;
     s32                 i;
 
-    layer = D_8015F634->unk_1C[0];
+    layer = mainIface->layers[0];
     rec = D_801601F8;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 22 ) {
             return;
         }
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            speed = ( D_8015F634->rand() & 7 ) * 4;
-            rec->unk_8 = speed * 2 * D_8015F634->rcos( count * 0xBA ) / 4096;
-            rec->unk_C = speed * D_8015F634->rsin( count * 0xBA ) / 4096;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            speed = ( mainIface->rand() & 7 ) * 4;
+            rec->unk_8 = speed * 2 * mainIface->rcos( count * 0xBA ) / 4096;
+            rec->unk_C = speed * mainIface->rsin( count * 0xBA ) / 4096;
             rec->unk_10 = 20;
             rec->unk_1A = 0x180;
             rec->unk_1C = 0x290;
             rec->unk_14 = 0;
             rec->unk_16 = 0;
-            rec->unk_0 = &D_801605F8[i];
-            rec->unk_0->flags = 0x1000;
-            rec->unk_0->depth = 0;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = 15;
-            rec->unk_0->pos.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
-            rec->unk_0->pos.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
+            rec->anim = &D_801605F8[i];
+            rec->anim->flags = 0x1000;
+            rec->anim->depth = 0;
+            rec->anim->resId = 400;
+            rec->anim->entry = 15;
+            rec->anim->pos.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
+            rec->anim->pos.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
             count++;
-            rec->unk_0->pos.vz = 0;
+            rec->anim->pos.vz = 0;
         }
     }
 }
@@ -376,20 +377,20 @@ unk_16, in 16ths) on the screen and moves the offset by the step (unk_8, unk_C; 
 func_801558B4)
 ================
 */
-void func_8015D838( unk800D2D38_t *rec )
+void func_8015D838( progRec_t *rec )
 {
     fldLayer_t *layer;
 
-    layer = D_8015F634->unk_1C[0];
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    layer = mainIface->layers[0];
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
     if ( --rec->unk_10 == 0 ) {
-        rec->unk_4 = 0;
+        rec->id = 0;
         return;
     }
-    rec->unk_0->pos.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
-    rec->unk_0->pos.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
+    rec->anim->pos.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
+    rec->anim->pos.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
     rec->unk_14 += rec->unk_8;
     rec->unk_16 += rec->unk_C;
 }
@@ -404,7 +405,7 @@ Starts up to 8 free records of the map's 32 with id: random unk_14 and unk_16 (r
 */
 void func_8015D904( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 n;
     s32 i;
 
@@ -414,16 +415,18 @@ void func_8015D904( s32 id )
         if ( n >= 8 ) {
             return;
         }
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
-            rec->unk_14 = ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 4 + 1 ) / 4096 * 16;
-            rec->unk_16 = ( D_8015F634->rsin( 0x600 ) << 2 ) * ( D_8015F634->rand() % 4 + 1 ) / 4096 * 16;
+        if ( rec->id == 0 ) {
+            rec->id = id;
+            rec->unk_14 = ( mainIface->rsin( 0x600 ) << 2 )
+                          * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
+            rec->unk_16 = ( mainIface->rsin( 0x600 ) << 2 )
+                          * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
             rec->unk_18 = i;
             n++;
-            rec->unk_1E = ( D_8015F634->rand() & 0x3F ) + 1;
+            rec->unk_1E = ( mainIface->rand() & 0x3F ) + 1;
             rec->unk_1A = 0;
             rec->unk_1C = 0;
-            rec->unk_0 = NULL;
+            rec->anim = NULL;
         }
     }
 }
@@ -438,41 +441,41 @@ top (or the record ends, when unk_4 is negative) once it leaves the screen (cdst
 func_8015EECC with entry 9)
 ================
 */
-void func_8015DAB4( unk800D2D38_t *rec )
+void func_8015DAB4( progRec_t *rec )
 {
     fldAnim_t *anim;
 
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
             anim = &D_801605F8[rec->unk_18];
-            rec->unk_0 = anim;
+            rec->anim = anim;
             anim->flags = 0x1000;
-            rec->unk_0->depth = 1;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = 9;
-            rec->unk_0->pos.vx = D_8015F634->rand() % 320 - 320;
-            rec->unk_0->pos.vy = ( D_8015F634->rand() & 0x7F ) + 120;
-            rec->unk_0->pos.vz = 0;
+            rec->anim->depth = 1;
+            rec->anim->resId = 400;
+            rec->anim->entry = 9;
+            rec->anim->pos.vx = mainIface->rand() % 320 - 320;
+            rec->anim->pos.vy = ( mainIface->rand() & 0x7F ) + 120;
+            rec->anim->pos.vz = 0;
         }
     } else {
         rec->unk_1A += rec->unk_14;
         rec->unk_1C += rec->unk_16;
-        rec->unk_0->pos.vx += rec->unk_1A >> 6;
-        rec->unk_0->pos.vy -= rec->unk_1C >> 6;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->player->stepX;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->player->stepZ;
+        rec->anim->pos.vx += rec->unk_1A >> 6;
+        rec->anim->pos.vy -= rec->unk_1C >> 6;
+        rec->anim->pos.vx -= mainIface->gameState->player->stepX;
+        rec->anim->pos.vy -= mainIface->gameState->player->stepZ;
         rec->unk_1A &= 0x3F;
         rec->unk_1C &= 0x3F;
-        if ( rec->unk_0->pos.vy < -120 || rec->unk_0->pos.vx > 160 ) {
-            if ( rec->unk_4 < 0 ) {
-                rec->unk_4 = 0;
+        if ( rec->anim->pos.vy < -120 || rec->anim->pos.vx > 160 ) {
+            if ( rec->id < 0 ) {
+                rec->id = 0;
                 return;
             }
-            rec->unk_0->pos.vx = D_8015F634->rand() % 320 - 320;
-            rec->unk_0->pos.vy = 104;
+            rec->anim->pos.vx = mainIface->rand() % 320 - 320;
+            rec->anim->pos.vy = 104;
         }
     }
 }
@@ -482,28 +485,28 @@ void func_8015DAB4( unk800D2D38_t *rec )
 func_8015DD40
 
 Init handler: takes the first free record for handler n, brightness 128 moving by 1 (turning
-by -1), and starts main's colour fade (D_8011FB28) at (160, 128, 128) (as cdstg068's
+by -1), and starts main's colour fade (mapTint) at (160, 128, 128) (as cdstg068's
 func_801539D8)
 ================
 */
 void func_8015DD40( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_801601F8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_14 = 128;
             rec->unk_16 = -1;
             rec->unk_18 = 1;
-            D_8015F634->unk_34->unk_0 = 1;
-            D_8015F634->unk_34->unk_2 = 0x7FFF;
-            D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 160;
-            D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
-            D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
-            rec->unk_0 = NULL;
+            mainIface->tint->on = 1;
+            mainIface->tint->frames = 0x7FFF;
+            mainIface->tint->r = mainIface->tint->rTo = 160;
+            mainIface->tint->g = mainIface->tint->gTo = 128;
+            mainIface->tint->b = mainIface->tint->bTo = 128;
+            rec->anim = NULL;
             return;
         }
     }
@@ -518,17 +521,17 @@ at random) once it leaves 104..128; the last two components of main's colour fad
 cdstg081's func_801556B0)
 ================
 */
-void func_8015DDF8( unk800D2D38_t *rec )
+void func_8015DDF8( progRec_t *rec )
 {
-    unk8011FB28_t *fade;
+    mapTint_t *fade;
 
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
     rec->unk_14 += rec->unk_18;
     if ( rec->unk_14 < 104 || rec->unk_14 > 128 ) {
         rec->unk_16 = -rec->unk_16;
-        rec->unk_18 = rec->unk_16 << ( D_8015F634->rand() & 1 );
+        rec->unk_18 = rec->unk_16 << ( mainIface->rand() & 1 );
     }
     if ( rec->unk_14 > 128 ) {
         rec->unk_14 = 128;
@@ -536,10 +539,10 @@ void func_8015DDF8( unk800D2D38_t *rec )
     if ( rec->unk_14 < 104 ) {
         rec->unk_14 = 104;
     }
-    D_8015F634->unk_34->unk_2 = 0x7FFF;
-    fade = D_8015F634->unk_34;
-    fade->unk_A = fade->unk_C = fade->unk_E = fade->unk_10 = rec->unk_14;
-    D_8015F634->unk_1C[0]->flags |= 3;
+    mainIface->tint->frames = 0x7FFF;
+    fade = mainIface->tint;
+    fade->g = fade->gTo = fade->b = fade->bTo = rec->unk_14;
+    mainIface->layers[0]->flags |= 3;
 }
 
 /*
@@ -551,8 +554,8 @@ Puts the actor on a random tile of the 6 x 4 from (0x38, 0x3E0), 16 per tile
 */
 void func_8015DF10( fldActor_t *actor )
 {
-    actor->body.x = D_8015F634->rand() % 6 * 16 + 0x38;
-    actor->body.z = D_8015F634->rand() % 4 * 16 + 0x3E0;
+    actor->body.x = mainIface->rand() % 6 * 16 + 0x38;
+    actor->body.z = mainIface->rand() % 4 * 16 + 0x3E0;
 }
 
 /*
@@ -594,7 +597,7 @@ void func_8015E008( s32 n, fldActor_t *actor )
     if ( actor->state == 0x45 ) {
         actor->state = 0x44;
         actor->timer = 1;
-        if ( D_8015F634->unk_44->unk_0[36].n == 3 ) {
+        if ( mainIface->script->vars[36].n == 3 ) {
             actor->stage = 10;
         } else {
             actor->stage = 4;
@@ -602,7 +605,7 @@ void func_8015E008( s32 n, fldActor_t *actor )
     }
     switch ( actor->stage ) {
     case 0:
-        if ( D_8015F634->unk_44->unk_0[36].n == 1 ) {
+        if ( mainIface->script->vars[36].n == 1 ) {
             actor->anim.resId = 400;
             actor->anim.entry = 13;
             actor->anim.flags |= 0x1000;
@@ -620,7 +623,7 @@ void func_8015E008( s32 n, fldActor_t *actor )
         actor->anim.entry = 11;
         actor->stage++;
         actor->anim.flags |= 0x1000;
-        D_8015F634->unk_60 = 0x1040002;
+        mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x2;
         break;
     case 3:
         if ( func_8015DFBC( actor ) ) {
@@ -628,7 +631,7 @@ void func_8015E008( s32 n, fldActor_t *actor )
             actor->anim.entry = 12;
             actor->body.flags |= BODYF_PASSES_LEADER;
             actor->anim.flags |= 0x1000;
-            actor->timer = ( D_8015F634->rand() % 7 + 2 ) * 8;
+            actor->timer = ( mainIface->rand() % 7 + 2 ) * 8;
             actor->body.layer = 0;
             actor->stage++;
         }
@@ -646,8 +649,8 @@ void func_8015E008( s32 n, fldActor_t *actor )
     case 5:
     case 11:
         if ( func_8015DFBC( actor ) ) {
-            if ( D_8015F634->unk_44->unk_0[36].n != 3 || actor->stage == 11 ) {
-                actor->timer = ( D_8015F634->rand() % 8 + 1 ) * 8;
+            if ( mainIface->script->vars[36].n != 3 || actor->stage == 11 ) {
+                actor->timer = ( mainIface->rand() % 8 + 1 ) * 8;
                 actor->stage++;
             } else {
                 actor->timer = 1;
@@ -690,15 +693,15 @@ up both buffers' two semi-transparent textured quads side by side (96 and 56 tex
 void func_8015E358( s32 n )
 {
     s32             i;
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_FT4        *poly;
     s32             buf;
 
     rec = D_801601F8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_8 = 0;
             rec->unk_C = 0x800;
             rec->unk_10 = 0;
@@ -738,7 +741,7 @@ fades out by 2 from 128 there; then the right quad fades out by 2 from (132, 74)
 (unk_14, unk_16) moving by the view's origin every frame, and the record ends
 ================
 */
-void func_8015E480( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015E480( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -752,28 +755,28 @@ void func_8015E480( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         c;
 
     ot = &arg->unk_0[3][1];
-    cx = D_8015F634->unk_3C->screenX;
-    cy = D_8015F634->unk_3C->screenY;
+    cx = mainIface->settings->screenX;
+    cy = mainIface->settings->screenY;
     switch ( rec->unk_10 ) {
     case 0:
-        x = D_8015F634->rsin( rec->unk_8 ) * 48 / 4096;
-        y = D_8015F634->rsin( rec->unk_8 ) / 256;
-        D_80160BFC = cx + 160 - ( ( -x ) * D_8015F634->rcos( rec->unk_C )
-                                  - ( -y ) * D_8015F634->rsin( rec->unk_C ) ) / 4096;
-        D_80160C04 = cy + 90 - ( ( -x ) * D_8015F634->rsin( rec->unk_C )
-                                 + ( -y ) * D_8015F634->rcos( rec->unk_C ) ) / 4096;
-        D_80160C00 = cx + 160 - ( x * D_8015F634->rcos( rec->unk_C )
-                                  - ( -y ) * D_8015F634->rsin( rec->unk_C ) ) / 4096;
-        D_80160C0C = cy + 90 - ( x * D_8015F634->rsin( rec->unk_C )
-                                 + ( -y ) * D_8015F634->rcos( rec->unk_C ) ) / 4096;
-        D_80160C08 = cx + 160 - ( ( -x ) * D_8015F634->rcos( rec->unk_C )
-                                  - y * D_8015F634->rsin( rec->unk_C ) ) / 4096;
-        D_80160C14 = cy + 90 - ( ( -x ) * D_8015F634->rsin( rec->unk_C )
-                                 + y * D_8015F634->rcos( rec->unk_C ) ) / 4096;
-        D_80160C10 = cx + 160 - ( x * D_8015F634->rcos( rec->unk_C )
-                                  - y * D_8015F634->rsin( rec->unk_C ) ) / 4096;
-        D_80160C18 = cy + 90 - ( x * D_8015F634->rsin( rec->unk_C )
-                                 + y * D_8015F634->rcos( rec->unk_C ) ) / 4096;
+        x = mainIface->rsin( rec->unk_8 ) * 48 / 4096;
+        y = mainIface->rsin( rec->unk_8 ) / 256;
+        D_80160BFC = cx + 160 - ( ( -x ) * mainIface->rcos( rec->unk_C )
+                                  - ( -y ) * mainIface->rsin( rec->unk_C ) ) / 4096;
+        D_80160C04 = cy + 90 - ( ( -x ) * mainIface->rsin( rec->unk_C )
+                                 + ( -y ) * mainIface->rcos( rec->unk_C ) ) / 4096;
+        D_80160C00 = cx + 160 - ( x * mainIface->rcos( rec->unk_C )
+                                  - ( -y ) * mainIface->rsin( rec->unk_C ) ) / 4096;
+        D_80160C0C = cy + 90 - ( x * mainIface->rsin( rec->unk_C )
+                                 + ( -y ) * mainIface->rcos( rec->unk_C ) ) / 4096;
+        D_80160C08 = cx + 160 - ( ( -x ) * mainIface->rcos( rec->unk_C )
+                                  - y * mainIface->rsin( rec->unk_C ) ) / 4096;
+        D_80160C14 = cy + 90 - ( ( -x ) * mainIface->rsin( rec->unk_C )
+                                 + y * mainIface->rcos( rec->unk_C ) ) / 4096;
+        D_80160C10 = cx + 160 - ( x * mainIface->rcos( rec->unk_C )
+                                  - y * mainIface->rsin( rec->unk_C ) ) / 4096;
+        D_80160C18 = cy + 90 - ( x * mainIface->rsin( rec->unk_C )
+                                 + y * mainIface->rcos( rec->unk_C ) ) / 4096;
         poly = &D_801601A8[buf];
         setXY4( poly, D_80160BFC, D_80160C04, D_80160C00, D_80160C0C, D_80160C08, D_80160C14,
                 D_80160C10, D_80160C18 );
@@ -812,7 +815,7 @@ void func_8015E480( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         rec->unk_16 = y;
         rec->unk_8 -= 2;
         if ( rec->unk_8 == 0 ) {
-            rec->unk_4 = 0;
+            rec->id = 0;
         }
         break;
     }
@@ -827,7 +830,7 @@ edge over 32 frames (104 / 16 per frame, its x in D_80160BFC), then fades out by
 where it came to rest; then the right quad the same (94 / 16 per frame), and the record ends
 ================
 */
-void func_8015EBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015EBB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -880,7 +883,7 @@ void func_8015EBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         addPrim( ot, poly );
         rec->unk_8 -= 2;
         if ( rec->unk_8 == 0 ) {
-            rec->unk_4 = 0;
+            rec->id = 0;
         }
         break;
     }
@@ -895,7 +898,7 @@ y = 106 over 32 frames, its texture following (its height in D_80160C04), then f
 from 128; then the right quad the same, and the record ends
 ================
 */
-void func_8015EEC0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015EEC0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -948,7 +951,7 @@ void func_8015EEC0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         addPrim( ot, poly );
         rec->unk_8 -= 2;
         if ( rec->unk_8 == 0 ) {
-            rec->unk_4 = 0;
+            rec->id = 0;
         }
         break;
     }
@@ -963,8 +966,8 @@ Gives quad i a random step: 1..3 in x and y, none in z
 */
 void func_8015F294( s32 i )
 {
-    D_80160FC8[i].vx = D_8015F634->rand() % 3 + 1;
-    D_80160FC8[i].vy = D_8015F634->rand() % 3 + 1;
+    D_80160FC8[i].vx = mainIface->rand() % 3 + 1;
+    D_80160FC8[i].vy = mainIface->rand() % 3 + 1;
     D_80160FC8[i].vz = 0;
 }
 
@@ -978,8 +981,8 @@ a new step (func_8015F294)
 */
 void func_8015F35C( s32 i )
 {
-    D_80160D78[i].vx = D_8015F634->rand() % 320 - 160;
-    D_80160D78[i].vy = D_8015F634->rand() % 240 - 120;
+    D_80160D78[i].vx = mainIface->rand() % 320 - 160;
+    D_80160D78[i].vy = mainIface->rand() % 240 - 120;
     D_80160D78[i].vz = 512;
     func_8015F294( i );
 }
@@ -996,7 +999,7 @@ both buffers' draw mode
 */
 void func_8015F44C( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_F4         *poly;
     s32             i;
     s32             buf;
@@ -1005,15 +1008,15 @@ void func_8015F44C( s32 n )
 
     rec = D_801601F8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 9 ) {
+        if ( rec->id == 9 ) {
             return;
         }
     }
     rec = D_801601F8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             D_801610C8.vx = D_801610C8.vy = D_801610C8.vz = 0;
             D_80160C70.vx = D_80160C70.vy = D_80160C70.vz = 0;
             D_80160FA0.vx = D_80160FA0.vy = D_80160FA0.vz = 0;
@@ -1021,7 +1024,7 @@ void func_8015F44C( s32 n )
             // (sb) and the code twice; retail writes the whole tag word, length 5 and no link,
             // and code 0x2A once
             for ( k = 0; k < 32; k++ ) {
-                c = D_8015F634->rand() % 7;
+                c = mainIface->rand() % 7;
                 for ( buf = 0; buf < 2; buf++ ) {
                     func_8015F35C( k );
                     D_80160C78[k].vx = 0x1000;
@@ -1052,7 +1055,7 @@ and y, and past x +-176 or y +-136 it comes in again from the other side with a 
 draw mode goes in last
 ================
 */
-void func_8015F6AC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015F6AC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_F4 *poly;
@@ -1061,15 +1064,15 @@ void func_8015F6AC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     i;
 
     ot = &arg->unk_0[3][1];
-    dx = D_8015F634->unk_18->player->stepX;
-    dz = D_8015F634->unk_18->player->stepZ;
-    D_8015F634->RotMatrix( &D_801610C8, &D_801610E0 );
+    dx = mainIface->gameState->player->stepX;
+    dz = mainIface->gameState->player->stepZ;
+    mainIface->RotMatrix( &D_801610C8, &D_801610E0 );
     for ( i = 0; i < 32; i++ ) {
         gte_SetRotMatrix( &D_801610E0 );
         gte_SetTransMatrix( &D_801610E0 );
         gte_ApplyRotMatrix( &D_80160D78[i], &D_801610D0 );
-        D_8015F634->TransMatrix( &D_80160E78, &D_801610D0 );
-        D_8015F634->RotMatrix( &D_80160C70, &D_80160E78 );
+        mainIface->TransMatrix( &D_80160E78, &D_801610D0 );
+        mainIface->RotMatrix( &D_80160C70, &D_80160E78 );
         gte_ldclmv( &D_80160E78 );
         gte_rtir();
         gte_stclmv( &D_80160E78 );
@@ -1081,9 +1084,9 @@ void func_8015F6AC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         gte_stclmv( (char *)&D_80160E78 + 4 );
         // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and D_80160FA0 are
         // SVECTORs
-        D_8015F634->ScaleMatrix( &D_80160E78, &D_80160C78[i] );
-        D_8015F634->RotMatrix( &D_80160E98[i], &D_80160FA8 );
-        D_8015F634->TransMatrix( &D_80160FA8, &D_80160FA0 );
+        mainIface->ScaleMatrix( &D_80160E78, &D_80160C78[i] );
+        mainIface->RotMatrix( &D_80160E98[i], &D_80160FA8 );
+        mainIface->TransMatrix( &D_80160FA8, &D_80160FA0 );
         gte_SetRotMatrix( &D_80160FA8 );
         gte_SetTransMatrix( &D_80160FA8 );
         gte_ldclmv( &D_80160E78 );
@@ -1111,13 +1114,13 @@ void func_8015F6AC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         gte_rtps();
         gte_stsxy( &poly->x3 );
         addPrim( ot, poly );
-        if ( D_8015F634->unk_10 & 0x4 ) {
+        if ( mainIface->runFlags & RUNF_MENU ) {
             continue;
         }
         D_80160D78[i].vx += D_80160FC8[i].vx - dx;
         D_80160D78[i].vy += D_80160FC8[i].vy - dz;
-        D_80160E98[i].vx += D_8015F634->rand() % 8 * 8;
-        D_80160E98[i].vy += D_8015F634->rand() % 8 * 8;
+        D_80160E98[i].vx += mainIface->rand() % 8 * 8;
+        D_80160E98[i].vy += mainIface->rand() % 8 * 8;
         if ( D_80160D78[i].vx > 176 ) {
             D_80160D78[i].vx = -176;
             func_8015F294( i );
@@ -1162,16 +1165,16 @@ WILDARMS.EXE runs the program for names
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc < 0 ) {
         D_8016012C[-argc - 1].unk_4( -argc, argv );
     } else if ( argc != 0 ) {
         D_8016012C[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8016012C[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8016012C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

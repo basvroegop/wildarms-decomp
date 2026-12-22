@@ -62,7 +62,7 @@ s32 areaCols;
 s32 textBoxColour;
 s32 D_800D2FB8;
 s16 levelCap;
-unk800D2D38_t *D_800D2D38;
+progRec_t *progRecs;
 u8 *D_800D2C80;
 u8 *D_800D2C74;
 
@@ -778,7 +778,7 @@ while script variable 19 is 0
 */
 s32 Game_GetCharLook( s32 n )
 {
-    if ( n == CHAR_CECILIA && D_8010DFB8.unk_0[19].n == 0 ) {
+    if ( n == CHAR_CECILIA && scriptBlock.vars[19].n == 0 ) {
         n = 3;
     }
     return n;
@@ -1171,7 +1171,7 @@ void Fld_CountSteps( void )
             D_800D262A += dz;
             if ( ( D_800D2628 + D_800D262A ) / 32 != 0 ) {
                 D_800D262C++;
-                if ( D_8010DFB8.unk_D4 == 0 ) {
+                if ( scriptBlock.unk_D4 == 0 ) {
                     for ( i = 0; i < partySize; i++ ) {
                         ch = &game->chars[game->party.ids[i]];
                         if ( ( ch->states & 8 ) && !( rand() & 7 ) ) {
@@ -3561,7 +3561,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
     if ( act->state == 0 ) {
         return v;
     }
-    D_8010DFB8.unk_0[13].n = act->kind;
+    scriptBlock.vars[13].n = act->kind;
     switch ( act->kind ) {
     case TOOL_BOMBS:
         Fld_SpawnEffect( FLDFX_BOMBS, 0x25A, 2, leader->body.x, leader->body.z, leader->body.y,
@@ -3910,7 +3910,7 @@ void Fld_ResetAreaMove( void )
 Fld_LoadMapData
 
 Takes the map data (Sys_GetResource buffer -4): its pointer table at +0x40 gives fldMap's
-map record pointers, D_800D2D38, D_800D2C80 and D_800D2C74; then unk_24 becomes the buffer's
+map record pointers, progRecs, D_800D2C80 and D_800D2C74; then unk_24 becomes the buffer's
 64K base. The exec header (a buffer -4 too) only when the map's unk_2 is set
 ================
 */
@@ -3932,7 +3932,7 @@ void Fld_LoadMapData( void )
     fldMap.regions = fldMap.base[12];
     fldMap.unk_70 = fldMap.base[13];
     fldMap.unk_48 = fldMap.base[14];
-    D_800D2D38 = fldMap.base[15];
+    progRecs = fldMap.base[15];
     D_800D2C80 = fldMap.base[16];
     D_800D2C74 = fldMap.base[17];
     fldMap.base = (void **)( (u32)Sys_GetResource( -4 ) & 0xFFFF0000 );
@@ -3952,7 +3952,7 @@ Fld_StartMap
 Starts the map: loads its data (Fld_LoadMapData), takes the leader's place from the map header
 unless D_800D2F0C keeps the old one, clears the script state, the timer and the waiting
 starts, sets flightView from flightViews[0], clears the flags and script variables when
-newGame asks for it, sets flag 0x1EB and resets the screen record D_80120340
+newGame asks for it, sets flag 0x1EB and resets the screen record viewClip
 ================
 */
 void Fld_StartMap( void )
@@ -3988,9 +3988,9 @@ void Fld_StartMap( void )
     fldMap.loopDepth = 0;
     if ( newGame != 0 ) {
         memset( gameFlags, 0, sizeof( gameFlags ) );
-        // 0x200 bytes, as Game_RestoreSave copies over the block (more than unk8010DFB8_t)
-        memset( &D_8010DFB8, 0, 0x200 );
-        D_8010E150 = -1;
+        // all 0x200 bytes of it, as Game_RestoreSave copies them (more than scriptBlock_t)
+        memset( &scriptBlock, 0, 0x200 );
+        returnArea = -1;
         D_800D2F0C = 0;
     }
     Game_SetFlag( 0x1EB );
@@ -3998,14 +3998,14 @@ void Fld_StartMap( void )
     hurtSound = 0x37;
     stepSound = 0;
     footprintStepSound = 0;
-    D_8010E158 = 0;
-    D_8010E15C = 0;
-    D_8010E160 = 0;
-    D_80120340.unk_0 = 0;
-    D_80120340.unk_2 = 0;
+    encounterSound = 0;
+    timerSound = 0;
+    breakScriptForced = 0;
+    viewClip.state = VIEWCLIP_OFF;
+    viewClip.step = 0;
     encounterDelay = 2;
-    D_80120340.unk_4 = D_80120340.unk_6 = gameSettings.screenW;
-    D_80120340.unk_8 = D_80120340.unk_A = gameSettings.screenH;
+    viewClip.w = viewClip.wTo = gameSettings.screenW;
+    viewClip.h = viewClip.hTo = gameSettings.screenH;
 }
 
 /*
@@ -4119,7 +4119,7 @@ s32 Fld_ScrReturn( void )
         if ( mapChange == 0 && D_800D2F0C != 0 ) {
             gameState.unk_470 = gameState.leader->body.x;
             gameState.unk_474 = gameState.leader->body.z;
-            D_8010E150 = nextArea;
+            returnArea = nextArea;
             gameState.unk_478 = (s16)( gameState.player->dir / 3 );
         }
         if ( pendingStartCount != 0 ) {
@@ -4257,7 +4257,7 @@ Fld_ScrText
 
 Script command, the text with a choice: op 7 goes on while the text box shows it. The box's
 unk_9E picks the stage: at 2 and 3 the choice panel (the text box's unk_20, D_800C85A4[3]
-widened to the lines func_8005403C draws, and the money panel while D_8010E154 is set) opens
+widened to the lines Menu_DrawTextLines draws, and the money panel while showGella is set) opens
 with unk_B0 at unk_9E - 1, then up and down (0x4000, 0x8000) move unk_B0 between 1 and 2 and
 0x200000 picks it (scriptResult = unk_B0 - 1; 0x80000 cancels with 2); at 4 the panels close and
 the command ends (-2). Else the text starts: 7, or -2 when it is the last
@@ -4276,11 +4276,11 @@ s32 Fld_ScrText( s32 op )
         case 2:
         case 3:
             if ( textBox.unk_B0 == 0 ) {
-                textBox.unk_B2 = func_8005403C( textBoxColour );
+                textBox.unk_B2 = Menu_DrawTextLines( textBoxColour );
                 textBox.unk_B2 = ( textBox.unk_B2 / 16 + ( ( textBox.unk_B2 % 16 ) != 0 ) ) * 16;
                 D_800C85A4[3].w = textBox.unk_B2 + 16;
                 Menu_OpenPanel( &textBox.unk_20, &D_800C85A4[3], 0 );
-                if ( D_8010E154 != 0 ) {
+                if ( showGella != 0 ) {
                     Menu_OpenPanel( &D_80117A18, &D_800C85A4[6], PANELF_INSTANT );
                 }
                 textBox.unk_B0 = fldMap.textBox->unk_9E - 1;
@@ -4319,7 +4319,7 @@ s32 Fld_ScrText( s32 op )
             case 1:
             case 2:
                 Menu_ClosePanel( &textBox.unk_20 );
-                if ( D_8010E154 != 0 ) {
+                if ( showGella != 0 ) {
                     Menu_ClosePanel( &D_80117A18 );
                 }
                 textBox.unk_B0 = 3;
@@ -4719,7 +4719,7 @@ s32 Fld_ScrGoTo( void )
             game->unk_470 = x;
             game->unk_474 = z;
             game->unk_478 = dir;
-            D_8010E150 = -1;
+            returnArea = -1;
             Fld_SetMap( kind );
             mapChange = -1;
             mapChangeFlags = MAPCHGF_SET | MAPCHGF_LOAD;
@@ -4727,7 +4727,7 @@ s32 Fld_ScrGoTo( void )
             encounterDelay = 2;
             redraw = 1;
             if ( kept ) {
-                if ( D_8010E150 >= 0 ) {
+                if ( returnArea >= 0 ) {
                     if ( currentArea >= 0 ) {
                         Fld_RestoreAreaTiles( currentArea );
                         Fld_MarkActorsLeaving( currentArea );
@@ -4738,7 +4738,7 @@ s32 Fld_ScrGoTo( void )
                         Fld_ResetActors();
                     }
                     areaGlow = 1;
-                    nextArea = D_8010E150;
+                    nextArea = returnArea;
                     redraw = 0;
                     Fld_SelectArea( nextArea );
                     Fld_SaveAreaTiles( nextArea );
@@ -4867,7 +4867,7 @@ s32 Fld_ScrWait( s32 op )
             } else if ( D_800D2E54 == -13 ) {
                 result = Fld_IsActorMoving( D_800D2E40 ) == 0;
             } else if ( D_800D2E54 == -15 ) {
-                result = D_80120340.unk_0 != 1;
+                result = viewClip.state != VIEWCLIP_STEP;
             } else if ( D_800D2E54 == -16 ) {
                 result = ( moveTarget.toX | moveTarget.toZ ) == 0;
             } else if ( D_800D2E54 == -17 ) {
@@ -4905,7 +4905,7 @@ s32 Fld_ScrWait( s32 op )
                 D_800D2E40 = Fld_ScrGetActor();
             } else {
                 if ( id < 0 ) {
-                    id = ( &D_8010DFB8.unk_0[20] )[id].n;
+                    id = ( &scriptBlock.vars[20] )[id].n;
                 }
                 D_800D2E40 = Fld_FindActor( id, BODYF_SHOWN );
             }
@@ -4952,7 +4952,7 @@ s32 Fld_ScrShowActor( s32 op )
         index = Fld_ScrGetActor();
     } else {
         if ( id < 0 ) {
-            id = ( &D_8010DFB8.unk_0[20] )[id].n;
+            id = ( &scriptBlock.vars[20] )[id].n;
         }
         if ( op == SCR_SHOW_ACTOR ) {
             index = Fld_FindActor( id, 0 );
@@ -5058,7 +5058,7 @@ s32 Fld_ScrPlaceActors( void )
         return SCR_NEXT;
     }
     if ( id < 0 ) {
-        id = ( &D_8010DFB8.unk_0[20] )[id].n;
+        id = ( &scriptBlock.vars[20] )[id].n;
     }
     actor = Fld_GetActor( 0 );
     for ( i = 0; i < actorCount; i++, actor++ ) {
@@ -5126,7 +5126,7 @@ s32 Fld_ScrAnimate( void )
         index = Fld_ScrGetActor();
     } else {
         if ( id < 0 ) {
-            id = ( &D_8010DFB8.unk_0[20] )[id].n;
+            id = ( &scriptBlock.vars[20] )[id].n;
         }
         index = Fld_FindActor( id, BODYF_SHOWN );
     }
@@ -5186,7 +5186,7 @@ s32 Fld_ScrMoves( void )
             index = Fld_ScrGetActor();
         } else {
             if ( id < 0 ) {
-                id = ( &D_8010DFB8.unk_0[20] )[id].n;
+                id = ( &scriptBlock.vars[20] )[id].n;
             }
             index = Fld_FindActor( id, BODYF_SHOWN );
         }
@@ -5203,8 +5203,8 @@ Fld_ScrScreen
 Script command, screen effects, by the signed sub-op byte after it: 0 and 1 a fade
 (Gfx_StartFade), -1 a colour fade from eight bytes (Gfx_SetFade), -3 three 16-bit values to
 fldMap.scrollX..unk_1C, -5 the x and y shake on or off, -10 the view's move and -11 its turn
-(three signed bytes; all 0 resets the view), -12 the colour fade D_8011FB28 (a target colour,
-16-bit frames and a byte; 0 frames sets it at once), -15 the D_80120340 record
+(three signed bytes; all 0 resets the view), -12 the colour fade mapTint (a target colour,
+16-bit frames and a byte; 0 frames sets it at once), -15 the viewClip record
 ================
 */
 s32 Fld_ScrScreen( void )
@@ -5320,36 +5320,36 @@ s32 Fld_ScrScreen( void )
         }
         break;
     case -12:
-        D_8011FB28.unk_8 = r = *fldMap.script++;
-        D_8011FB28.unk_C = g = *fldMap.script++;
-        D_8011FB28.unk_10 = b = *fldMap.script++;
-        D_8011FB28.unk_2 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        mapTint.rTo = r = *fldMap.script++;
+        mapTint.gTo = g = *fldMap.script++;
+        mapTint.bTo = b = *fldMap.script++;
+        mapTint.frames = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
-        D_8011FB28.unk_4 = *fldMap.script++;
-        if ( D_8011FB28.unk_2 != 0 ) {
-            D_8011FB28.unk_0 = 1;
+        mapTint.step = *fldMap.script++;
+        if ( mapTint.frames != 0 ) {
+            mapTint.on = 1;
         } else {
-            D_8011FB28.unk_0 = 0;
-            D_8011FB28.unk_6 = r;
-            D_8011FB28.unk_A = g;
-            D_8011FB28.unk_E = b;
+            mapTint.on = 0;
+            mapTint.r = r;
+            mapTint.g = g;
+            mapTint.b = b;
             Fld_RedrawLayers( 3 );
         }
         break;
     case -15:
-        D_80120340.unk_6 = n = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        viewClip.wTo = n = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
-        D_80120340.unk_A = m = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        viewClip.hTo = m = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
-        D_80120340.unk_2 = (s8)*fldMap.script++;
-        if ( D_80120340.unk_2 > 0 ) {
-            D_80120340.unk_0 = 1;
-        } else if ( D_80120340.unk_2 < 0 ) {
-            D_80120340.unk_0 = 0;
+        viewClip.step = (s8)*fldMap.script++;
+        if ( viewClip.step > 0 ) {
+            viewClip.state = VIEWCLIP_STEP;
+        } else if ( viewClip.step < 0 ) {
+            viewClip.state = VIEWCLIP_OFF;
         } else {
-            D_80120340.unk_0 = 2;
-            D_80120340.unk_4 = n;
-            D_80120340.unk_8 = m;
+            viewClip.state = VIEWCLIP_HELD;
+            viewClip.w = n;
+            viewClip.h = m;
         }
         break;
     }
@@ -5428,7 +5428,7 @@ s32 Fld_ScrOpenMenu( void )
         break;
     case MSCREEN_NAME:
         a = *fldMap.script++;
-        b = D_8010DFB8.unk_0[*fldMap.script++].n;
+        b = scriptBlock.vars[*fldMap.script++].n;
         break;
     case MSCREEN_SHOP_BUY:
         menuListLen = 0;
@@ -5470,23 +5470,23 @@ s32 func_8004ECB0( void )
 ================
 Fld_ScrCallCode
 
-Script command: calls the code at the 32-bit address after it, with the actor count in the lead
-block (unk_28) and the address in its unk_0; the result goes to scriptResult. Then the setup the
-called code asked for in the lead block's unk_60 (Fld_DoMapRequests)
+Script command: calls the code at the 32-bit address after it, with the actor count and the
+address in mapIface; the result goes to scriptResult. Then the setup the
+called code asked for in mapIface.requests (Fld_DoMapRequests)
 ================
 */
 s32 Fld_ScrCallCode( void )
 {
     u32 addr;
 
-    D_80011420.unk_28 = actorCount;
+    mapIface.actorCount = actorCount;
     addr = fldMap.script[0] | ( fldMap.script[1] << 8 ) | ( fldMap.script[2] << 16 )
          | ( fldMap.script[3] << 24 );
     fldMap.script += 4;
-    D_80011420.unk_0 = addr;
+    mapIface.code = addr;
     scriptResult = ( (s32 (*)( void ))addr )();
-    if ( D_80011420.unk_60 != 0 ) {
-        Fld_DoMapRequests( D_80011420.unk_60 );
+    if ( mapIface.requests != 0 ) {
+        Fld_DoMapRequests( mapIface.requests );
     }
     return SCR_NEXT;
 }
@@ -5527,7 +5527,7 @@ s32 Fld_ScrTint( s32 op )
         index = Fld_ScrGetActor();
     } else {
         if ( id < 0 ) {
-            id = ( &D_8010DFB8.unk_0[20] )[id].n;
+            id = ( &scriptBlock.vars[20] )[id].n;
         }
         index = Fld_FindActor( id, BODYF_SHOWN );
     }
@@ -5644,7 +5644,7 @@ s32 Fld_ScrMoveActor( void )
         index = Fld_ScrGetActor();
     } else {
         if ( id < 0 ) {
-            id = ( &D_8010DFB8.unk_0[20] )[id].n;
+            id = ( &scriptBlock.vars[20] )[id].n;
         }
         index = Fld_FindActor( id, BODYF_SHOWN );
     }
@@ -5678,7 +5678,7 @@ s32 func_8004F394( void )
             if ( id < 0 ) {
                 // counted back from the end of the 20 variables; retail folds the 20 into the
                 // base address, which unk_0[id + 20] does not give
-                id = ( &D_8010DFB8.unk_0[20] )[id].n;
+                id = ( &scriptBlock.vars[20] )[id].n;
             }
             index = Fld_FindActor( id, BODYF_SHOWN );
         }
@@ -5727,7 +5727,7 @@ s32 Fld_ScrSetTarget( void )
             index = Fld_ScrGetActor();
         } else {
             if ( id < 0 ) {
-                id = ( &D_8010DFB8.unk_0[20] )[id].n;
+                id = ( &scriptBlock.vars[20] )[id].n;
             }
             index = Fld_FindActor( id, BODYF_SHOWN );
         }
@@ -6153,7 +6153,7 @@ void Fld_StartActorScript( s32 kind, s32 flag, fldActor_t *actor )
 Fld_StartCommonScript
 
 Starts script i of D_80019B08 (not while mapChange is set): no command pending, runFlags
-bit 1 set, and its number in D_8010DFB8.unk_CC
+bit 1 set, and its number in scriptBlock.commonScript
 ================
 */
 void Fld_StartCommonScript( s32 i )
@@ -6166,7 +6166,7 @@ void Fld_StartCommonScript( s32 i )
         D_800D2DC0 = 0;
         fldMap.actor = -1;
         D_800D2F0C = 0;
-        D_8010DFB8.unk_CC = i;
+        scriptBlock.commonScript = i;
         runFlags |= RUNF_SCRIPT;
         fldMap.script = script;
     }
@@ -6243,8 +6243,8 @@ s32 Fld_RunScript( s32 pad )
              && gameState.player->escape == 0 && !( gameState.leader->body.flags & BODYF_FALLING )
              && fldMap.timer >= 0 && fldMap.timer <= 215998 ) {
             fldMap.timer += fldMap.timerStep;
-            if ( fldMap.timer % 60 == 0 && D_8010E15C != 0 ) {
-                Snd_Play( D_8010E15C | 0x40000 );
+            if ( fldMap.timer % 60 == 0 && timerSound != 0 ) {
+                Snd_Play( timerSound | 0x40000 );
             }
             if ( fldMap.timer == fldMap.timerEnd ) {
                 fldMap.timerStep = 0;
@@ -6293,11 +6293,11 @@ s32 Fld_RunScript( s32 pad )
                     if ( kind != 0 ) {
                         // BUG: flag stays unset for an ACTF_LOOSE actor without an item
                         if ( bits & ACTF_TOUCH_SCRIPT ) {
-                            D_8010DFB8.unk_0[15].n = -1;
+                            scriptBlock.vars[15].n = -1;
                             flag = 0x1E5;
                         } else if ( bits & ( ACTF_CHEST | ACTF_LOOSE ) ) {
                             if ( actor->def->item >= 0 || ( bits & ACTF_CHEST ) ) {
-                                D_8010DFB8.unk_0[12].n = actor->def->item;
+                                scriptBlock.vars[12].n = actor->def->item;
                                 flag = 0x1E1;
                             }
                         } else {
@@ -6336,14 +6336,15 @@ s32 Fld_RunScript( s32 pad )
                 actor = Fld_GetActor( gameState.leader->lastTouched - 1 );
                 if ( actor->flags & ACTF_TOUCH_SCRIPT ) {
                     kind = actor->def->kind;
-                    D_8010DFB8.unk_0[15].n = -1;
+                    scriptBlock.vars[15].n = -1;
                     Fld_StartActorScript( kind, 0x1E6, actor );
                 }
             }
             game->leader->lastTouched = 0;
         }
     }
-    if ( ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) && D_8010DFB8.unk_D8 == 0 ) {
+    if ( ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) )
+         && scriptBlock.battleScript == 0 ) {
         return pad;
     }
     if ( runFlags & RUNF_SCRIPT ) {
@@ -6472,7 +6473,7 @@ s32 Fld_ExprRand( u8 **cursor, s32 set )
 ================
 Fld_ExprVar
 
-Script operand: a variable of D_8010DFB8 (a negative number n is variable n + 20); with set > 0
+Script operand: a variable of scriptBlock (a negative number n is variable n + 20); with set > 0
 it first takes the value of the expression after it
 ================
 */
@@ -6485,9 +6486,9 @@ s32 Fld_ExprVar( u8 **cursor, s32 set )
         i += 20;
     }
     if ( set > 0 ) {
-        D_8010DFB8.unk_0[i].n = Fld_ScrEval( cursor );
+        scriptBlock.vars[i].n = Fld_ScrEval( cursor );
     }
-    return D_8010DFB8.unk_0[i].n;
+    return scriptBlock.vars[i].n;
 }
 
 /*

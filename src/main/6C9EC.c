@@ -44,7 +44,7 @@ btlMessageText by the id's kind (btlMessageKinds): btlMessages[id] alone; a char
 an item's name (itemNames, also kept in the box); a party skill's (skillNameTables: the ARM, Fast
 Draw or spell names by slot); an enemy skill's with the monster's and the character's names; a
 Force command's (forceNames); or a name of D_80019E00 spliced in. arg3 and arg4 are the message
-arguments of D_8010DFB8, arg5 goes to the box's flags (BOXF_*)
+arguments of scriptBlock, arg5 goes to the box's flags (BOXF_*)
 ================
 */
 // RULE-EXCEPTION: R25, a definition without a prototype (see 6C9EC.h): the callers pass six or
@@ -67,9 +67,9 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
     names = skillNameTables[slot];
     box->state = 1;
     box->timer = 40;
-    D_8010DFB8.unk_0[0].n = arg3;
+    scriptBlock.vars[0].n = arg3;
     box->flags = arg5;
-    D_8010DFB8.unk_0[1].n = arg4;
+    scriptBlock.vars[1].n = arg4;
     ctx = btlCtx;
     switch ( btlMessageKinds[id] ) {
     case 0:
@@ -94,7 +94,7 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
         }
         break;
     case 4:
-        D_8010DFB8.unk_0[0].str = itemNames[slot]->name;
+        scriptBlock.vars[0].str = itemNames[slot]->name;
         strcpy( btlMessageText, btlMessages[id] );
         Btl_PrintMessage( box, id );
         box->icon = slot;
@@ -106,13 +106,13 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
         Btl_PrintMessage( box, id );
         break;
     case 6:
-        D_8010DFB8.unk_0[0].str = monsterNames[ctx->groups.group[group].name];
-        D_8010DFB8.unk_0[1].str = charNames[slot];
+        scriptBlock.vars[0].str = monsterNames[ctx->groups.group[group].name];
+        scriptBlock.vars[1].str = charNames[slot];
         strcpy( btlMessageText, enemySkillNames[arg3] + 1 );
         Btl_PrintMessage( box, id );
         break;
     case 7:
-        D_8010DFB8.unk_0[0].str = forceNames[slot * 4 + arg3];
+        scriptBlock.vars[0].str = forceNames[slot * 4 + arg3];
         strcpy( btlMessageText, btlMessages[id] );
         Btl_PrintMessage( box, id );
         break;

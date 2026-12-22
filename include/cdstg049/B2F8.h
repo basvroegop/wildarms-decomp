@@ -22,14 +22,14 @@ void func_8015A39C( s32 n );
 void func_8015A3E4( s32 n );
 s32  func_8015A430( s32 n );
 void func_8015A554( s32 n );
-void func_8015A824( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015A824( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015AD2C( s32 n );
-void func_8015ADE8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015ADE8( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015B10C( s32 i );
 void func_8015B354( s32 n );
-void func_8015B454( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015B454( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015B818( s32 n );
-void func_8015B96C( unk800D2D38_t *rec );
+void func_8015B96C( progRec_t *rec );
 s32  func_8015A47C( void );
 void func_8015A2F8( void );
 int  main( int argc, char **argv );
@@ -45,7 +45,7 @@ extern POLY_FT4             D_8015C178[2][120]; // per buffer: the wave's strips
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_TWIN              D_8015E6F8[2][2];   // per buffer: the strips' texture windows
-extern unk800D2D38_t        D_8015E728[32]; // the records main runs the program for
+extern progRec_t        D_8015E728[32]; // the records main runs the program for
 extern s32                  D_8015F12C;     // the phase of the first colour wave
 extern s32                  D_8015F130;     // the phase of the second colour wave
 extern s32                  D_8015F134;     // the phase of the third colour wave

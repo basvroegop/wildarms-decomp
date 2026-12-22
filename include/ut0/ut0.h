@@ -68,7 +68,7 @@ typedef struct {
     s32                 party[3];           // the party: a character per place, -1 for none
     u16                 levels[3];          // their levels, less one
     u8                  unk_2A[0x2];
-    u32                 unk_2C;             // D_8010DFB8.unk_0[19].n; 0: character 2 shows face 3
+    u32                 unk_2C;             // scriptBlock.vars[19].n; 0: character 2 shows face 3
                                             // (Card_DrawSaveScreen)
 } cardSave_t;
 
@@ -134,7 +134,7 @@ typedef struct {
     u_long              game[0x11F];        // gameState, the game state
     u_long              settings[4];        // gameSettings, the settings
     s32                 unk_1938[40];       // gameFlags
-    u_long              unk_19D8[0x80];     // D_8010DFB8
+    u_long              unk_19D8[0x80];     // scriptBlock
     s32                 unk_1BD8[20][2];    // padActionMasks
     u8                  runnerNames[0x5A];  // runnerNames
     u8                  unk_1CD2[0x12C];    // cleared

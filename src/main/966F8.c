@@ -91,7 +91,7 @@ void Game_RestoreSave( void )
     memcpy( &gameState, saveBlock + 0x52B, 0x47C );
     memcpy( &gameSettings, saveBlock + 0x64A, 0x10 );
     memcpy( gameFlags, saveBlock + 0x64E, 0xA0 );
-    memcpy( &D_8010DFB8, saveBlock + 0x676, 0x200 );
+    memcpy( &scriptBlock, saveBlock + 0x676, 0x200 );
     memcpy( padActionMasks, saveBlock + 0x6F6, 0xA0 );
     memcpy( runnerNames, saveBlock + 0x71E, 0x5A );
 }
@@ -216,7 +216,7 @@ void Menu_OpenNameEntry( u8 kind, u8 id )
         break;
     case NAME_ARG:
         nameMax = 10;
-        strcpy( nameText, D_8010DFB8.unk_0[nameId].str );
+        strcpy( nameText, scriptBlock.vars[nameId].str );
         break;
     case NAME_CHAR:
     case NAME_RUNNER:
@@ -240,11 +240,11 @@ void Menu_OpenNameEntry( u8 kind, u8 id )
         setRECT( &nameTextRect, 104, 40, 112, 32 );
     }
     Menu_OpenPanel( &nameTextPanel, &nameTextRect, PANELF_INSTANT );
-    D_80120340.unk_0 = 2;
-    D_80120340.unk_6 = 0;
-    D_80120340.unk_4 = 0;
-    D_80120340.unk_A = 0;
-    D_80120340.unk_8 = 0;
+    viewClip.state = VIEWCLIP_HELD;
+    viewClip.wTo = 0;
+    viewClip.w = 0;
+    viewClip.hTo = 0;
+    viewClip.h = 0;
 }
 
 /*
@@ -259,7 +259,7 @@ void Menu_CloseNameEntry( void )
     Menu_ClosePanel( &nameLetterPanel );
     Menu_ClosePanel( &nameFacePanel );
     Menu_ClosePanel( &nameTextPanel );
-    D_80120340.unk_0 = 0;
+    viewClip.state = VIEWCLIP_OFF;
 }
 
 // The left edge of letter column col on the name entry screen: groups of five, 16 apart, the groups
@@ -280,14 +280,14 @@ u32 Menu_NameEntryMouse( u32 buttons )
     s32 col;
     s32 i;
 
-    if ( D_8012D228.unk_1A == 0 ) {
+    if ( padBlock.flags == 0 ) {
         return buttons;
     }
     for ( i = 0; i < 6; i++ ) {
         for ( col = 0; col < NAME_COLS; col++ ) {
-            if ( D_8012D228.unk_0.x < NAME_LETTER_X( col )
-                 || D_8012D228.unk_0.x > NAME_LETTER_X( col ) + 12
-                 || D_8012D228.unk_0.y < i * 16 + 90 || D_8012D228.unk_0.y > i * 16 + 106 ) {
+            if ( padBlock.mouse.x < NAME_LETTER_X( col )
+                 || padBlock.mouse.x > NAME_LETTER_X( col ) + 12
+                 || padBlock.mouse.y < i * 16 + 90 || padBlock.mouse.y > i * 16 + 106 ) {
                 continue;
             }
             if ( nameRow != i || nameCol != col ) {
@@ -300,10 +300,10 @@ u32 Menu_NameEntryMouse( u32 buttons )
         }
     }
     for ( i = 0; i < 6; i++ ) {
-        if ( D_8012D228.unk_0.x < nameButtonRects[i].x
-             || D_8012D228.unk_0.x > nameButtonRects[i].x + nameButtonRects[i].w
-             || D_8012D228.unk_0.y < nameButtonRects[i].y
-             || D_8012D228.unk_0.y > nameButtonRects[i].y + nameButtonRects[i].h ) {
+        if ( padBlock.mouse.x < nameButtonRects[i].x
+             || padBlock.mouse.x > nameButtonRects[i].x + nameButtonRects[i].w
+             || padBlock.mouse.y < nameButtonRects[i].y
+             || padBlock.mouse.y > nameButtonRects[i].y + nameButtonRects[i].h ) {
             continue;
         }
         if ( nameRow != NAME_BUTTON_ROW || nameCol != i ) {
@@ -438,7 +438,7 @@ void Menu_NameEntryInput( s32 pad )
                     switch ( nameKind ) {
                     case NAME_CHAR:
                         strcpy( charNames[nameId], nameText );
-                        D_8010DFB8.unk_0[9].str = charNames[nameId];
+                        scriptBlock.vars[9].str = charNames[nameId];
                         break;
                     case NAME_ARM:
                         strcpy( armNames[nameId] + 1, nameText );
@@ -450,10 +450,10 @@ void Menu_NameEntryInput( s32 pad )
                         strcpy( spellNames[nameId] + 1, nameText );
                         break;
                     case NAME_ARG:
-                        strcpy( D_8010DFB8.unk_0[nameId].str, nameText );
+                        strcpy( scriptBlock.vars[nameId].str, nameText );
                         break;
                     case NAME_RUNNER:
-                        strcpy( (char *)&runnerNames[D_8010DFB8.unk_0[9].n * 18], nameText );
+                        strcpy( (char *)&runnerNames[scriptBlock.vars[9].n * 18], nameText );
                         break;
                     }
                     Menu_LeaveScreen();

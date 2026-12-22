@@ -12,7 +12,7 @@ func_80159AD0
 */
 s32 func_80159AD0( void )
 {
-    return D_8015F634->unk_18->player->unk_E0;
+    return mainIface->gameState->player->unk_E0;
 }
 
 /*
@@ -22,7 +22,7 @@ func_80159AF8
 */
 void func_80159AF8( void )
 {
-    D_8015F634->unk_18->forces[1].known |= 8;
+    mainIface->gameState->forces[1].known |= 8;
 }
 
 /*
@@ -36,22 +36,22 @@ the others 0x20 0 0x20) and their draw mode
 */
 void func_80159B20( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_G3         *poly;
     s32             i;
     s32             buf;
 
     rec = D_8015A480;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_8015A480;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             // RULE-EXCEPTION: R31, setPolyG3 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 6 and no link,
             // and code 0x32 once
@@ -82,7 +82,7 @@ triangles over the screen (the bright corners top left and bottom right) and the
 into entry 1 of the fourth ordering table
 ================
 */
-void func_80159C44( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80159C44( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G3 *poly;
@@ -90,9 +90,9 @@ void func_80159C44( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
 
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x60000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
     poly = &D_8015AEA0[buf][0];
@@ -113,7 +113,7 @@ Sets flag n of the game's flag words (gameFlags)
 */
 void func_80159D78( s32 n )
 {
-    D_8015F634->unk_40[n / 32] |= 1 << ( n % 32 );
+    mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
@@ -125,7 +125,7 @@ Clears flag n of the game's flag words (gameFlags)
 */
 void func_80159DC0( s32 n )
 {
-    D_8015F634->unk_40[n / 32] &= ~( 1 << ( n % 32 ) );
+    mainIface->gameFlags[n / 32] &= ~( 1 << ( n % 32 ) );
 }
 
 /*
@@ -139,7 +139,7 @@ s32 func_80159E0C( s32 n )
 {
     u32 flag;
 
-    flag = D_8015F634->unk_40[n / 32] & ( 1 << ( n % 32 ) );
+    flag = mainIface->gameFlags[n / 32] & ( 1 << ( n % 32 ) );
     return flag ? -1 : 0;
 }
 
@@ -155,9 +155,9 @@ s32 func_80159E58( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -173,14 +173,14 @@ Puts id into the first free record of the map's 32 (unk_4 0), without an animati
 */
 void func_80159EB4( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 i;
 
     rec = D_8015A480;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = id;
+            rec->anim = NULL;
             return;
         }
     }
@@ -199,8 +199,8 @@ void func_80159EFC( void )
     s32 id;
 
     id = func_80159E58( 0x73 );
-    if ( func_80159E0C( 0x271 ) == 0 && ( D_8015F634->unk_2C[id].body.flags & BODYF_FALLING ) ) {
-        D_8015F634->unk_2C[id].state = 8;
+    if ( func_80159E0C( 0x271 ) == 0 && ( mainIface->actors[id].body.flags & BODYF_FALLING ) ) {
+        mainIface->actors[id].state = 8;
         func_80159D78( 0x271 );
     }
 }
@@ -221,14 +221,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015A43C[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015A43C[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015A43C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
@@ -250,14 +250,14 @@ void func_8015A020( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159E58( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags |= 2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags |= 2;
     }
 }
 
@@ -278,14 +278,14 @@ void func_8015A0D8( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159E58( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags &= ~2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags &= ~2;
     }
 }
 
@@ -301,8 +301,8 @@ s32 func_8015A190( void )
     s32 x;
     s32 z;
 
-    x = D_8015F634->unk_18->leader->body.x;
-    z = D_8015F634->unk_18->leader->body.z;
+    x = mainIface->gameState->leader->body.x;
+    z = mainIface->gameState->leader->body.z;
     return x >= 664 && x <= 696 && z >= 2557 && z <= 2587;
 }
 

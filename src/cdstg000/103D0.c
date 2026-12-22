@@ -20,7 +20,7 @@ func_8015F3D0
 */
 s32 func_8015F3D0( void )
 {
-    return D_8015F634->unk_18->leader->body.dir;
+    return mainIface->gameState->leader->body.dir;
 }
 
 /*
@@ -30,7 +30,7 @@ func_8015F3F8
 */
 s32 func_8015F3F8( void )
 {
-    return D_8015F634->unk_18->player->dash.state;
+    return mainIface->gameState->player->dash.state;
 }
 
 /*
@@ -40,7 +40,7 @@ func_8015F420
 */
 u32 func_8015F420( void )
 {
-    return D_8015F634->unk_2C[D_8015F634->unk_48->actor].flags & ACTF_CHEST;
+    return mainIface->actors[mainIface->map->actor].flags & ACTF_CHEST;
 }
 
 /*
@@ -55,7 +55,7 @@ void func_8015F45C( void )
     s32 id;
     s32 row;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id < 0 ) {
@@ -66,7 +66,7 @@ void func_8015F45C( void )
         }
         game->chars[id].mp = game->chars[id].maxMp;
         row = ( game->chars[id].condition == 4 ) ? 0 : ( game->chars[id].condition == 0 ) ? 1 : 2;
-        game->chars[id].condition += D_8015F6DC[row][D_8015F634->rand() & 0xF];
+        game->chars[id].condition += D_8015F6DC[row][mainIface->rand() & 0xF];
         if ( game->chars[id].condition >= 5 ) {
             game->chars[id].condition = 4;
         }
@@ -87,7 +87,7 @@ void func_8015F5C4( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {

@@ -20,10 +20,10 @@ void func_8015606C( s32 i )
 
     D_80157690[i].unk_0 = 0xA00;
     D_80157690[i].unk_2 = 0xB20;
-    angle = D_8015F634->rand() & 0xFFF;
-    speed = D_8015F634->rand() % 40 + 32;
-    D_80157690[i].unk_4 = speed * D_8015F634->rsin( angle ) / 4096;
-    D_80157690[i].unk_6 = speed * D_8015F634->rcos( angle ) / 4096;
+    angle = mainIface->rand() & 0xFFF;
+    speed = mainIface->rand() % 40 + 32;
+    D_80157690[i].unk_4 = speed * mainIface->rsin( angle ) / 4096;
+    D_80157690[i].unk_6 = speed * mainIface->rcos( angle ) / 4096;
     D_80157690[i].unk_A = 0;
 }
 
@@ -38,7 +38,7 @@ with their sprites (16 x 16) and the sprites' draw mode
 */
 void func_801561B0( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
@@ -46,9 +46,9 @@ void func_801561B0( s32 n )
 
     rec = D_80156C88;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
             // cdstg074's func_80155974
             for ( buf = 0; buf < 2; buf++ ) {
@@ -79,7 +79,7 @@ unk_A / 8 of its texture strip, moves on by its step and starts again (func_8015
 is outside -256..0x1400 x -256..0xF00; then the particles' draw mode
 ================
 */
-void func_801562EC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801562EC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -88,13 +88,13 @@ void func_801562EC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     i;
 
     ot = &arg->unk_0[1][1];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     for ( i = 0; i < 64; i++ ) {
@@ -129,7 +129,7 @@ cdstg092's func_80153220)
 */
 void func_801565C4( s32 n )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 count;
     s32 i;
 
@@ -139,20 +139,20 @@ void func_801565C4( s32 n )
         if ( count >= 16 ) {
             return;
         }
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_16 = D_8015F634->rand() % 32 + 16;
-            rec->unk_C = ( -120 - ( D_8015F634->rand() & 0x7F ) ) * 16;
-            rec->unk_0 = &D_80157088[i];
-            rec->unk_0->flags = 0x100A;
-            rec->unk_0->depth = 1;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = D_8015F634->rand() % 2 + 28;
-            rec->unk_0->pos.vx = D_8015F634->rand() % 64 - 32;
-            rec->unk_0->pos.vy = rec->unk_C / 16;
-            rec->unk_0->pos.vz = 0;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->unk_16 = mainIface->rand() % 32 + 16;
+            rec->unk_C = ( -120 - ( mainIface->rand() & 0x7F ) ) * 16;
+            rec->anim = &D_80157088[i];
+            rec->anim->flags = 0x100A;
+            rec->anim->depth = 1;
+            rec->anim->resId = 400;
+            rec->anim->entry = mainIface->rand() % 2 + 28;
+            rec->anim->pos.vx = mainIface->rand() % 64 - 32;
+            rec->anim->pos.vy = rec->unk_C / 16;
+            rec->anim->pos.vz = 0;
             count++;
-            rec->unk_0->r = rec->unk_0->g = rec->unk_0->b = 0xC0;
+            rec->anim->r = rec->anim->g = rec->anim->b = 0xC0;
         }
     }
 }
@@ -166,25 +166,25 @@ by unk_16 a frame (in 16ths); once it is past the top it starts again at the bot
 with a random entry and x, or the record ends if it is turned off (as cdstg092's func_80153410)
 ================
 */
-void func_801567B8( unk800D2D38_t *rec )
+void func_801567B8( progRec_t *rec )
 {
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
     rec->unk_C += rec->unk_16;
-    rec->unk_0->pos.vy = rec->unk_C / 16;
-    if ( rec->unk_0->pos.vy > 120 ) {
-        if ( rec->unk_4 < 0 ) {
-            rec->unk_4 = 0;
+    rec->anim->pos.vy = rec->unk_C / 16;
+    if ( rec->anim->pos.vy > 120 ) {
+        if ( rec->id < 0 ) {
+            rec->id = 0;
             return;
         }
-        rec->unk_0->entry = D_8015F634->rand() % 2 + 28;
-        rec->unk_0->frame = -1;
-        rec->unk_0->hold = 0;
-        rec->unk_0->flags = 0x100A;
-        rec->unk_0->pos.vx = D_8015F634->rand() % 64 - 32;
+        rec->anim->entry = mainIface->rand() % 2 + 28;
+        rec->anim->frame = -1;
+        rec->anim->hold = 0;
+        rec->anim->flags = 0x100A;
+        rec->anim->pos.vx = mainIface->rand() % 64 - 32;
         rec->unk_C = -0x880;
-        rec->unk_0->pos.vy = -136;
+        rec->anim->pos.vy = -136;
     }
 }
 
@@ -205,16 +205,16 @@ WILDARMS.EXE runs the program for names
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc < 0 ) {
         D_80156C48[-argc - 1].unk_4( -argc, argv );
     } else if ( argc != 0 ) {
         D_80156C48[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_80156C48[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_80156C48[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

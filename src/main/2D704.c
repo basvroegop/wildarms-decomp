@@ -80,7 +80,8 @@ Fld_StartAnimEffect
 
 Start handler (effectKinds): starts the record's animation id at entry arg2 (flags 0x200 for
 kind 20); a record tied to an actor (unk_7C) with actor flag 0x100000 runs the actor's script
-of kind unk_4->unk_A (Fld_StartActorScript), unless D_8010E160 is clear and a script runs already
+of kind unk_4->unk_A (Fld_StartActorScript), unless breakScriptForced is clear and a script runs
+already
 ================
 */
 void Fld_StartAnimEffect( fldEffect_t *rec, s32 id, s32 arg2 )
@@ -92,7 +93,7 @@ void Fld_StartAnimEffect( fldEffect_t *rec, s32 id, s32 arg2 )
     rec->anim.depth = rec->place.body.layer;
     if ( rec->unk_7C >= 0 ) {
         actor = Fld_GetActor( rec->unk_7C );
-        if ( D_8010E160 ) {
+        if ( breakScriptForced ) {
             if ( ( actor->flags & ACTF_BREAK_SCRIPT ) && actor->def->kind ) {
                 Fld_StartActorScript( actor->def->kind, 0x1E2, actor );
             }
@@ -427,7 +428,7 @@ void Fld_EffectBombs( fldEffect_t *rec )
                 actor = Fld_GetActor( i - 1 );
                 Fld_InitAnim( &actor->anim, actor->def->altAnim / 100 + 400,
                                actor->def->altAnim % 100, 0, actor->anim.flags, 0 );
-                D_8010DFB8.unk_0[14].n = -1;
+                scriptBlock.vars[14].n = -1;
                 Fld_BreakActor( body, actor, actor->def->breakKind );
             }
         } else {
@@ -1131,7 +1132,7 @@ Update handler of the pushed block and the blocks that follow it in a train (unk
 in it; Fld_StartHanpan sets them up). The first (unk_6C 0) steps by state unk_68 while fldRunning
 is set: 0 slides by its speed unk_24 in its direction, the remainder in unk_10 and unk_14,
 stops at an actor it hits (unk_58; with flag 0x80004000 the actor's script id goes to
-D_8010DFB8 slot 12 and it plays sound 0x1E1, with flag 0x8000000 the block snaps onto it, sound
+scriptBlock slot 12 and it plays sound 0x1E1, with flag 0x8000000 the block snaps onto it, sound
 0x1E5 with flag 0x40000; both go to state 3 with sound 0x1E7), at a wall (Fld_BlockStep) or at
 the screen edge, and then turns to circle the leader at its distance; 1 closes in on the leader
 by unk_24 a frame until 2, which sits on the leader for unk_7C frames and ends the record; 3
@@ -1189,7 +1190,7 @@ void Fld_EffectHanpan( fldEffect_t *rec )
                                 if ( runFlags & RUNF_SCRIPT ) {
                                     moved = 1;
                                 } else {
-                                    D_8010DFB8.unk_0[12].n = actor->def->item;
+                                    scriptBlock.vars[12].n = actor->def->item;
                                     sound = 0x1E1;
                                     Fld_StartActorScript( actor->def->kind, sound, actor );
                                     moved = 3;

@@ -11,7 +11,7 @@ func_80158570
 */
 void func_80158570( void )
 {
-    D_8015F634->unk_60 = 0x40040000;
+    mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP;
 }
 
 /*

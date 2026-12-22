@@ -17,10 +17,10 @@ void func_801578FC( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 /*
@@ -33,25 +33,25 @@ Init handler: takes the first free record for handler n, with its own animation 
 */
 void func_80157968( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     fldLayer_t      *layer;
     fldPlace_t      *leader;
     s32             i;
 
     rec = D_80158800;
-    layer = D_8015F634->unk_1C[0];
-    leader = D_8015F634->unk_18->leader;
+    layer = mainIface->layers[0];
+    leader = mainIface->gameState->leader;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = &D_80158C00[i];
-            rec->unk_0->flags = 0x1000;
-            rec->unk_0->depth = 1;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = 26;
-            rec->unk_0->pos.vx = leader->body.x - layer->scrollX - 160;
-            rec->unk_0->pos.vy = leader->body.z - layer->scrollY - 104;
-            rec->unk_0->pos.vz = 0;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = &D_80158C00[i];
+            rec->anim->flags = 0x1000;
+            rec->anim->depth = 1;
+            rec->anim->resId = 400;
+            rec->anim->entry = 26;
+            rec->anim->pos.vx = leader->body.x - layer->scrollX - 160;
+            rec->anim->pos.vy = leader->body.z - layer->scrollY - 104;
+            rec->anim->pos.vz = 0;
             return;
         }
     }
@@ -64,13 +64,13 @@ func_80157A48
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_80157A48( unk800D2D38_t *rec )
+s32 func_80157A48( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
     s32 done;
 
-    anim = rec->unk_0;
+    anim = rec->anim;
     done = 0;
     entry = &anim->entries[anim->entry];
     if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
@@ -87,10 +87,11 @@ Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its 
 done
 ================
 */
-void func_80157A98( unk800D2D38_t *rec )
+void func_80157A98( progRec_t *rec )
 {
-    if ( !( D_8015F634->unk_10 & 0xE0000004 ) && func_80157A48( rec ) ) {
-        rec->unk_4 = 0;
+    if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) )
+         && func_80157A48( rec ) ) {
+        rec->id = 0;
     }
 }
 
@@ -103,14 +104,14 @@ Puts id into the first free record of the map's 32 (unk_4 0), without an animati
 */
 void func_80157AEC( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 i;
 
     rec = D_80158800;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = id;
+            rec->anim = NULL;
             return;
         }
     }
@@ -121,10 +122,10 @@ void func_80157AEC( s32 id )
 func_80157B34
 ================
 */
-void func_80157B34( unk800D2D38_t *rec )
+void func_80157B34( progRec_t *rec )
 {
-    D_8015F634->unk_60 = 0x02000000;
-    rec->unk_4 = 0;
+    mainIface->requests = MAPREQ_KNOCK_BACK;
+    rec->id = 0;
 }
 
 /*
@@ -140,7 +141,7 @@ void func_80157B4C( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {
@@ -162,14 +163,14 @@ unk_10 cleared
 */
 void func_80157BC0( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 i;
 
     rec = D_80158800;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = id;
+            rec->anim = NULL;
             rec->unk_10 = 0;
             return;
         }
@@ -184,14 +185,14 @@ Update handler: blinks the first character record (body flag 1 every other frame
 turned off (unk_4 < 0) is freed with the flag set
 ================
 */
-void func_80157C0C( unk800D2D38_t *rec )
+void func_80157C0C( progRec_t *rec )
 {
     gameState_t *game;
 
-    game = D_8015F634->unk_18;
-    if ( rec->unk_4 < 0 ) {
+    game = mainIface->gameState;
+    if ( rec->id < 0 ) {
         game->places[0].body.flags |= BODYF_IN_VIEW;
-        rec->unk_4 = 0;
+        rec->id = 0;
         return;
     }
     if ( rec->unk_10 & 1 ) {
@@ -209,7 +210,7 @@ func_80157C84
 */
 s32 func_80157C84( void )
 {
-    return ( D_8015F634->unk_18->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) )
+    return ( mainIface->gameState->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) )
            == BODYF_IN_VIEW;
 }
 
@@ -231,7 +232,7 @@ void func_80157CB8( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     switch ( actor->stage ) {
     case 0:
         if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_80157C84() ) {
@@ -268,7 +269,7 @@ void func_80157CB8( s32 n, fldActor_t *actor )
             actor->anim.flags |= 0x1000;
             actor->anim.resId = actor->def->altAnim / 100 + 400;
             actor->anim.entry = actor->def->altAnim % 100;
-            D_8015F634->unk_60 = 0x01040009;
+            mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x9;
             return;
         }
         actor->body.x = actor->body.fracX + D_80158700[32 - actor->timer];
@@ -437,16 +438,16 @@ WILDARMS.EXE runs the program for names
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc < 0 ) {
         D_80158720[-argc - 1].unk_4( -argc, argv );
     } else if ( argc != 0 ) {
         D_80158720[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_80158720[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_80158720[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
@@ -458,7 +459,7 @@ func_80158264
 */
 void func_80158264( void )
 {
-    D_8015F634->unk_60 = 0x10040006;
+    mainIface->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x6;
 }
 
 /*
@@ -468,7 +469,7 @@ func_8015827C
 */
 void func_8015827C( void )
 {
-    D_8015F634->unk_60 = 0x10000000;
+    mainIface->requests = MAPREQ_STEP_SOUND;
 }
 
 /*
@@ -480,11 +481,11 @@ Keeps the encounters of the map's first 31 rectangles (fldMap.rects) in D_801592
 */
 void func_80158290( void )
 {
-    unk8012D134_t   *tile;
+    mapRect_t   *tile;
     s32             i;
 
     for ( i = 0; i < 31; i++ ) {
-        tile = &D_8015F634->unk_48->rects[i];
+        tile = &mainIface->map->rects[i];
         D_80159208[i] = tile->encounters;
     }
 }
@@ -499,15 +500,15 @@ variable 0 is 0
 */
 void func_801582E4( void )
 {
-    unk8012D134_t   *tile;
+    mapRect_t   *tile;
     s32             i;
 
     for ( i = 0; i < 31; i++ ) {
-        if ( D_8015F634->unk_44->unk_0[0].n == 0 ) {
-            tile = &D_8015F634->unk_48->rects[i];
+        if ( mainIface->script->vars[0].n == 0 ) {
+            tile = &mainIface->map->rects[i];
             tile->encounters = 0;
         } else {
-            tile = &D_8015F634->unk_48->rects[i];
+            tile = &mainIface->map->rects[i];
             tile->encounters = D_80159208[i];
         }
     }
@@ -521,13 +522,13 @@ Finds the party's spot (main's unk_470, unk_474) in spot list script variable 0:
 script variable 1 party characters face its direction, the map's view takes the layer of that
 direction (/ 2), and main's flags get 0x10040006 for direction 0, else 0x10000000
 
-The script variables and the spot are read through D_8015F634; the interface local is taken
+The script variables and the spot are read through mainIface; the interface local is taken
 after them (retail copies the loaded pointer into a register of its own)
 ================
 */
 void func_80158364( void )
 {
-    unk80011420_t   *ifc;
+    mapIface_t   *ifc;
     unkStageSpot_t  *spots;
     s32             count;
     s32             list;
@@ -536,11 +537,11 @@ void func_80158364( void )
     s32             i;
     s32             k;
 
-    count = D_8015F634->unk_44->unk_0[1].n;
-    x = D_8015F634->unk_18->unk_470;
-    z = D_8015F634->unk_18->unk_474;
-    list = D_8015F634->unk_44->unk_0[0].n;
-    ifc = D_8015F634;
+    count = mainIface->script->vars[1].n;
+    x = mainIface->gameState->unk_470;
+    z = mainIface->gameState->unk_474;
+    list = mainIface->script->vars[0].n;
+    ifc = mainIface;
     for ( i = 0; ; i++ ) {
         spots = D_801587B8[list];
         if ( spots[i].unk_4 == -1 ) {
@@ -548,13 +549,13 @@ void func_80158364( void )
         }
         if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->unk_18->places[ifc->unk_18->party.ids[k]].body.layer = spots[i].unk_4;
-                ifc->unk_18->player->layer = ifc->unk_1C[spots[i].unk_4 / 2];
+                ifc->gameState->places[ifc->gameState->party.ids[k]].body.layer = spots[i].unk_4;
+                ifc->gameState->player->layer = ifc->layers[spots[i].unk_4 / 2];
             }
             if ( spots[i].unk_4 == 0 ) {
-                ifc->unk_60 = 0x10040006;
+                ifc->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x6;
             } else {
-                ifc->unk_60 = 0x10000000;
+                ifc->requests = MAPREQ_STEP_SOUND;
             }
             return;
         }

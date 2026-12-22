@@ -81,3 +81,6 @@ D_801552F8 = 0x801552F8; // force_not_migration:True
 D_80155310 = 0x80155310; // force_not_migration:True
 D_80155314 = 0x80155314; // force_not_migration:True
 D_8015D024 = 0x8015D024; // force_not_migration:True
+
+// ===== The map unit's pointer to WILDARMS.EXE's table at 0x80011420 (include/cdstg/cdstg.h) =====
+mainIface = 0x8015F634; // size:0x4

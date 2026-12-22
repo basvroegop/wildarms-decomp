@@ -18,7 +18,7 @@ and a shaded quad with the first draw mode again
 */
 void func_80156650( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     POLY_G4         *poly;
     s32             i;
@@ -26,15 +26,15 @@ void func_80156650( s32 n )
 
     rec = D_801573B0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_801573B0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_8 = 0;
             rec->unk_C = 0;
             rec->unk_14 = 0;
@@ -87,11 +87,11 @@ two to entry 511 of table 0), each sprite's texture at its scroll / 16 mod 256 (
 the odd pixel moves the sprite instead), then the shaded quad over the screen, its corners
 mixing three colour waves (amplitudes 100, 70 and 45, phases D_80157DB4..D_80157DBC) faded in
 by the sine of unk_10, which grows by 8 a frame up to 0x400. Unless main's flag 4 the three
-scrolls move down with the player's z step (16 per unit) plus the speed D_8010DFB8.unk_50, the
+scrolls move down with the player's z step (16 per unit) plus the speed scriptBlock.unk_50, the
 second layer's at half, the third's at a sixteenth of it
 ================
 */
-void func_80156850( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80156850( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long      *ot;
     u_long      *ot3;       // ordering table 3
@@ -108,9 +108,9 @@ void func_80156850( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         speed;
 
     ot3 = arg->unk_0[3];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
     u = rec->unk_8 / 16 % 256;
@@ -137,9 +137,9 @@ void func_80156850( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     addPrim( ot, &D_801572C0[buf] );
     poly = &D_80157368[buf];
     fade = rec->unk_10;
-    a = D_8015F634->rsin( fade ) * 100 / 4096 * D_8015F634->rsin( D_80157DB4 ) / 4096;
-    b = D_8015F634->rsin( fade ) * 70 / 4096 * D_8015F634->rsin( D_80157DB8 ) / 4096;
-    c = D_8015F634->rsin( fade ) * 45 / 4096 * D_8015F634->rsin( D_80157DBC ) / 4096;
+    a = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( D_80157DB4 ) / 4096;
+    b = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( D_80157DB8 ) / 4096;
+    c = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( D_80157DBC ) / 4096;
     setRGB0( poly, b, 0, a );
     setRGB1( poly, c, 0, a );
     setRGB2( poly, c, 0, a );
@@ -153,13 +153,13 @@ void func_80156850( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     if ( rec->unk_10 != 0x400 ) {
         rec->unk_10 += 8;
     }
-    if ( D_8015F634->unk_10 & 4 ) {
+    if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
-    speed = D_8015F634->unk_44->unk_50;
-    rec->unk_C += speed + ( D_8015F634->unk_18->player->stepZ << 4 );
-    rec->unk_16 += speed / 2 + ( D_8015F634->unk_18->player->stepZ << 4 );
-    rec->unk_1C += speed / 16 + ( D_8015F634->unk_18->player->stepZ << 4 );
+    speed = mainIface->script->unk_50;
+    rec->unk_C += speed + ( mainIface->gameState->player->stepZ << 4 );
+    rec->unk_16 += speed / 2 + ( mainIface->gameState->player->stepZ << 4 );
+    rec->unk_1C += speed / 16 + ( mainIface->gameState->player->stepZ << 4 );
 }
 
 // the handlers main runs, by script argument
@@ -177,14 +177,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_80157258[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_80157258[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_80157258[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

@@ -376,7 +376,8 @@ extern u_long           D_800DFF58[];       /* glyph buffers (Menu_ResetGlyphs c
 extern u_long           D_800DFE98[];       /* the glyph's shadow (Menu_RenderGlyph) */
 extern menuPanel_t      D_80117A18;         /* the play time and money panel (Menu_DrawTextBoxes);
                                                also the text box's panel (33EE8) */
-extern s32              D_8010E154;         /* Menu_DrawTextBoxes shows the money panel while set */
+extern s32              showGella;          /* script variable 103: the text box shows the money
+                                               panel too (Menu_DrawTextBoxes; invented, R7) */
 extern char             *D_801064E8[20];    /* Menu_RunTextCode's return stack of strings */
 extern u8               *D_8010EB10[4];     /* Menu_LoadText's return stack of strings */
 extern char             D_8012F310[0x30];   /* Menu_LoadText's number text */
@@ -399,7 +400,7 @@ void func_800526B0( menuTextBox_t *box );
 s32  Menu_LoadGlyph( menuTextBox_t *box, menuTextLine_t *line, u16 c, s32 col, s32 step );
 s32  Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col );
 void Menu_TypeText( void );
-s32  func_8005403C( s32 flags );
+s32  Menu_DrawTextLines( s32 flags );
 s32  Menu_DrawText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags );
 s32  Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags );
 u_long *Menu_RenderGlyph( u16 c, u_long *buf, s16 color );

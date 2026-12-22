@@ -12,7 +12,7 @@ func_80158510
 */
 s32 func_80158510( void )
 {
-    return D_8015F634->unk_18->player->unk_E0;
+    return mainIface->gameState->player->unk_E0;
 }
 
 /*
@@ -22,7 +22,7 @@ func_80158538
 */
 void func_80158538( void )
 {
-    D_8015F634->unk_18->forces[2].known |= 8;
+    mainIface->gameState->forces[2].known |= 8;
 }
 
 /*
@@ -37,9 +37,9 @@ s32 func_80158560( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -63,14 +63,14 @@ void func_801585BC( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80158560( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags |= 2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags |= 2;
     }
 }
 
@@ -91,14 +91,14 @@ void func_80158674( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80158560( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags &= ~2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags &= ~2;
     }
 }
 
@@ -114,7 +114,7 @@ tile over the screen
 */
 void func_8015872C( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     TILE            *tile;
     s32             i;
@@ -123,15 +123,15 @@ void func_8015872C( s32 n )
 
     rec = D_80159AA0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_80159AA0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_8 = 0;
             rec->unk_C = 0;
             // RULE-EXCEPTION: R31, setSprt / setTile and setSemiTrans store the length alone
@@ -181,7 +181,7 @@ entry 1 of the fourth; unless main's flag 4 is set, the places move against the 
 (times 16, plus 4 and 8) and wrap around at 0x1D00 by 0x1600
 ================
 */
-void func_801589A0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801589A0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -190,9 +190,9 @@ void func_801589A0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     k;
 
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
     ot = &arg->unk_0[0][511];
@@ -200,9 +200,11 @@ void func_801589A0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         sprt = &D_80159960[buf][k];
         setXY0( sprt, D_801598AC[0][k][2] / 16 - 144 + x, D_801598AC[0][k][3] / 16 - 112 + y );
         addPrim( ot, sprt );
-        if ( !( D_8015F634->unk_10 & 4 ) ) {
-            D_801598AC[0][k][2] = D_801598AC[0][k][2] - 4 - D_8015F634->unk_18->player->stepX * 16;
-            D_801598AC[0][k][3] = D_801598AC[0][k][3] - 4 - D_8015F634->unk_18->player->stepZ * 16;
+        if ( !( mainIface->runFlags & RUNF_MENU ) ) {
+            D_801598AC[0][k][2] = D_801598AC[0][k][2] - 4
+                                  - mainIface->gameState->player->stepX * 16;
+            D_801598AC[0][k][3] = D_801598AC[0][k][3] - 4
+                                  - mainIface->gameState->player->stepZ * 16;
             if ( D_801598AC[0][k][2] > 0x1D00 ) {
                 D_801598AC[0][k][2] -= 0x1D00;
             }
@@ -226,9 +228,11 @@ void func_801589A0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         sprt = &D_80159A00[buf][k];
         setXY0( sprt, D_801598AC[1][k][2] / 16 - 144 + x, D_801598AC[1][k][3] / 16 - 112 + y );
         addPrim( ot, sprt );
-        if ( !( D_8015F634->unk_10 & 4 ) ) {
-            D_801598AC[1][k][2] = D_801598AC[1][k][2] - 8 - D_8015F634->unk_18->player->stepX * 16;
-            D_801598AC[1][k][3] = D_801598AC[1][k][3] - 8 - D_8015F634->unk_18->player->stepZ * 16;
+        if ( !( mainIface->runFlags & RUNF_MENU ) ) {
+            D_801598AC[1][k][2] = D_801598AC[1][k][2] - 8
+                                  - mainIface->gameState->player->stepX * 16;
+            D_801598AC[1][k][3] = D_801598AC[1][k][3] - 8
+                                  - mainIface->gameState->player->stepZ * 16;
             if ( D_801598AC[1][k][2] > 0x1D00 ) {
                 D_801598AC[1][k][2] -= 0x1D00;
             }
@@ -264,7 +268,7 @@ void func_80158DFC( fldBody_t *body, s32 x, s32 z )
     s32             i;
     s32             j;
 
-    layer = D_8015F634->unk_1C[0];
+    layer = mainIface->layers[0];
     row = 0;    // main's own lookup (2D704) takes the body's unk_26 here
     z = ( ( z + layer->srcY ) >> 4 ) - 1;
     x = ( ( x + layer->srcX ) >> 4 ) - 1;
@@ -339,7 +343,7 @@ s32 func_80159008( fldBody_t *body, s32 *dx, s32 *dz )
     }
     x = body->x + body->centreX + *dx;
     z = body->z + body->centreZ + *dz + 8;
-    layer = D_8015F634->unk_1C[0];
+    layer = mainIface->layers[0];
     w = layer->cols * 16;
     h = layer->rows * 16;
     x = x < 0 ? w + x % w : x;
@@ -411,7 +415,7 @@ void func_80159470( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     body = &actor->body;
     switch ( actor->stage ) {
     case 0:
@@ -448,16 +452,16 @@ WILDARMS.EXE runs the program for names
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc < 0 ) {
         D_801598EC[-argc - 1].unk_4( -argc, argv );
     } else if ( argc != 0 ) {
         D_801598EC[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_801598EC[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_801598EC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

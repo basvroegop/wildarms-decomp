@@ -17,10 +17,10 @@ void func_8015C5E8( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 /*
@@ -30,10 +30,10 @@ func_8015C654
 */
 void func_8015C654( void )
 {
-    D_8015F634->unk_18->charMaps[0] = 0x1E;
-    D_8015F634->unk_18->places[0].body.x = 0xFFF0;
-    D_8015F634->unk_18->places[0].body.z = 0xFFF0;
-    D_8015F634->unk_18->places[0].body.dir = 0xC;
+    mainIface->gameState->charMaps[0] = 0x1E;
+    mainIface->gameState->places[0].body.x = 0xFFF0;
+    mainIface->gameState->places[0].body.z = 0xFFF0;
+    mainIface->gameState->places[0].body.dir = 0xC;
 }
 
 /*
@@ -48,10 +48,10 @@ void func_8015C694( void )
     s32 i;
     s32 kind;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        kind = D_8015F634->unk_2C[i].def->kind;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        kind = mainIface->actors[i].def->kind;
         if ( kind == 0x3A || kind == 0x7C ) {
-            D_8015F634->unk_2C[i].held = 0;
+            mainIface->actors[i].held = 0;
         }
     }
 }
@@ -68,9 +68,9 @@ s32 func_8015C718( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -87,21 +87,21 @@ the first actor of kind script variable 9 its colour (animation flag 8) at grey 
 */
 void func_8015C774( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
     s32             actor;
 
     rec = D_8015CC78;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_10 = 128;
             rec->unk_8 = 1;
-            actor = func_8015C718( D_8015F634->unk_44->unk_0[9].n );
-            D_8015F634->unk_2C[actor].anim.flags |= 8;
-            D_8015F634->unk_2C[actor].anim.r = D_8015F634->unk_2C[actor].anim.g =
-                D_8015F634->unk_2C[actor].anim.b = 128;
+            actor = func_8015C718( mainIface->script->vars[9].n );
+            mainIface->actors[actor].anim.flags |= 8;
+            mainIface->actors[actor].anim.r = mainIface->actors[actor].anim.g =
+                mainIface->actors[actor].anim.b = 128;
             return;
         }
     }
@@ -115,11 +115,11 @@ Update handler of func_8015C774's record: the actor's grey pulses between 96 and
 frame; a record turned off (unk_4 < 0) ends once it is back at 128
 ================
 */
-void func_8015C840( unk800D2D38_t *rec )
+void func_8015C840( progRec_t *rec )
 {
     s32 actor;
 
-    if ( D_8015F634->unk_10 & 0x60000000 ) {
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
     rec->unk_10 += rec->unk_8;
@@ -129,11 +129,11 @@ void func_8015C840( unk800D2D38_t *rec )
     if ( rec->unk_10 == 96 ) {
         rec->unk_8 = 1;
     }
-    actor = func_8015C718( D_8015F634->unk_44->unk_0[9].n );
-    D_8015F634->unk_2C[actor].anim.r = D_8015F634->unk_2C[actor].anim.g =
-        D_8015F634->unk_2C[actor].anim.b = rec->unk_10;
-    if ( rec->unk_4 < 0 && rec->unk_10 == 128 ) {
-        rec->unk_4 = 0;
+    actor = func_8015C718( mainIface->script->vars[9].n );
+    mainIface->actors[actor].anim.r = mainIface->actors[actor].anim.g =
+        mainIface->actors[actor].anim.b = rec->unk_10;
+    if ( rec->id < 0 && rec->unk_10 == 128 ) {
+        rec->id = 0;
     }
 }
 
@@ -152,14 +152,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015CC3C[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015CC3C[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015CC3C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

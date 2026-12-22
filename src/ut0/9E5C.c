@@ -300,11 +300,11 @@ void Menu_OpenIconEditor( void )
     }
     Gfx_StoreImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
     Gfx_StoreImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
-    D_8010DFB8.unk_0[0].str = D_8001945C[20];
+    scriptBlock.vars[0].str = D_8001945C[20];
     Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
-    D_8012D228.unk_1A = ( D_8012D228.unk_1A & 0x7F ) | 2;
-    D_8012D228.unk_0.x = 0xA0;
-    D_8012D228.unk_0.y = 0x78;
+    padBlock.flags = ( padBlock.flags & 0x7F ) | MOUSEF_PLACE;
+    padBlock.mouse.x = 0xA0;
+    padBlock.mouse.y = 0x78;
 }
 
 /*
@@ -316,7 +316,7 @@ void Menu_CloseIconEditor( void )
 {
     Menu_ClosePanel( &D_8012DB20 );
     Menu_ClosePanel( &D_8012DB78 );
-    D_8012D228.unk_1A = ( D_8012D228.unk_1A | 0x80 ) & 0x81;
+    padBlock.flags = ( padBlock.flags | MOUSEF_OFF ) & ( MOUSEF_OFF | MOUSEF_READ );
 }
 
 /*
@@ -347,23 +347,23 @@ void Menu_EditorInput( s32 pad )
         i = 4;
     }
     if ( pad & 1 ) {
-        if ( D_8012D228.unk_0.y > 16 ) {
-            D_8012D228.unk_0.y -= i;
+        if ( padBlock.mouse.y > 16 ) {
+            padBlock.mouse.y -= i;
         }
     }
     if ( pad & 2 ) {
-        if ( D_8012D228.unk_0.y < 236 ) {
-            D_8012D228.unk_0.y += i;
+        if ( padBlock.mouse.y < 236 ) {
+            padBlock.mouse.y += i;
         }
     }
     if ( pad & 4 ) {
-        if ( D_8012D228.unk_0.x > 8 ) {
-            D_8012D228.unk_0.x -= i;
+        if ( padBlock.mouse.x > 8 ) {
+            padBlock.mouse.x -= i;
         }
     }
     if ( pad & 8 ) {
-        if ( D_8012D228.unk_0.x < 312 ) {
-            D_8012D228.unk_0.x += i;
+        if ( padBlock.mouse.x < 312 ) {
+            padBlock.mouse.x += i;
         }
     }
     if ( pad & 0x80 ) {
@@ -375,8 +375,8 @@ void Menu_EditorInput( s32 pad )
     if ( pad & 0x80000 ) {
         padPressed |= 0x80000000;
     }
-    D_801BF9EC = D_8012D228.unk_0.x;
-    D_801BF9F0 = D_8012D228.unk_0.y;
+    D_801BF9EC = padBlock.mouse.x;
+    D_801BF9F0 = padBlock.mouse.y;
 
     if ( D_801BF9BC != 0 ) {
         switch ( D_801BF9BC ) {
@@ -709,7 +709,7 @@ void Menu_IconEditorFrame( s32 pad )
         if ( D_801BF9EC >= i % 4 * 28 + 0xBE && D_801BF9EC < i % 4 * 28 + 0xCE
           && D_801BF9F0 >= i / 4 * 28 + 0x20 && D_801BF9F0 < i / 4 * 28 + 0x30 ) {
             Snd_Play( 1 );
-            D_8010DFB8.unk_0[0].str = D_8001945C[20];
+            scriptBlock.vars[0].str = D_8001945C[20];
             D_801BF9DC = i;
             Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
             break;
@@ -864,11 +864,11 @@ void Menu_OpenWindowEditor( void )
     Gfx_LoadImage( cardPrims->unk_684, 0x190, 0x1E6, 16, 1 );
     Gfx_StoreImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
     Gfx_StoreImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
-    D_8010DFB8.unk_0[0].str = D_80019528[9];
+    scriptBlock.vars[0].str = D_80019528[9];
     Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
-    D_8012D228.unk_1A = ( D_8012D228.unk_1A & 0x7F ) | 2;
-    D_8012D228.unk_0.x = 0xA0;
-    D_8012D228.unk_0.y = 0x78;
+    padBlock.flags = ( padBlock.flags & 0x7F ) | MOUSEF_PLACE;
+    padBlock.mouse.x = 0xA0;
+    padBlock.mouse.y = 0x78;
 }
 
 /*
@@ -881,7 +881,7 @@ void Menu_CloseWindowEditor( void )
     Menu_ClosePanel( &D_8012DB20 );
     Menu_ClosePanel( &D_8012DB78 );
     Menu_ClosePanel( &D_8012DB90 );
-    D_8012D228.unk_1A = ( D_8012D228.unk_1A | 0x80 ) & 0x81;
+    padBlock.flags = ( padBlock.flags | MOUSEF_OFF ) & ( MOUSEF_OFF | MOUSEF_READ );
 }
 
 /*
@@ -908,7 +908,7 @@ void Menu_WindowEditorFrame( s32 pad )
           && D_801BF9F0 >= D_801BE424[i].y + 0x10
           && D_801BF9F0 < D_801BE424[i].y + 0x10 + D_801BE424[i].h ) {
             Snd_Play( 1 );
-            D_8010DFB8.unk_0[0].str = D_80019528[9];
+            scriptBlock.vars[0].str = D_80019528[9];
             D_801BF9DC = i;
             Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
             break;

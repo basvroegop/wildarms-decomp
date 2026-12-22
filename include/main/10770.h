@@ -15,7 +15,7 @@
 #define RUNF_MENU               0x00000004  // the main, party or battle menu is open
 #define RUNF_FIELD_HELD         0x00000100  // the field stands still, hidden (Fld_ShowLayers)
 #define RUNF_NO_WINDOWS         0x00000200  // no windows and sprites on this menu screen
-#define RUNF_ACTORS_HELD        0x00000400  // the actors stand still; no code that sets it found
+#define RUNF_ACTORS_HELD        0x00000400  // the actors stand still (a map program toggles it)
 #define RUNF_DEFEATED           0x00008000  // the party lost: Fld_Resume starts again
 #define RUNF_TARGET_KEYS        0x02000000  // a target is picked: two more buttons move the cursor
 #define RUNF_WIPE               0x04000000  // the wipe into a battle (Btl_StartWipe)

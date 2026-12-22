@@ -375,13 +375,13 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
 ================
 Menu_ShowShopText
 
-Shows text i of the shop in the text box: the map script fills D_8010DFB8.texts with the texts of
+Shows text i of the shop in the text box: the map script fills scriptBlock.texts with the texts of
 the screen it opens (SHOPTEXT_*, ARMTEXT_*, GUILDTEXT_*, RELOADTEXT_*)
 ================
 */
 void Menu_ShowShopText( s16 i )
 {
-    Menu_OpenTextBox( &textBox, D_8010DFB8.texts[i], NULL, textColour | 0x300 );
+    Menu_OpenTextBox( &textBox, scriptBlock.texts[i], NULL, textColour | 0x300 );
 }
 
 /*
@@ -448,8 +448,8 @@ void Menu_OpenShopBuy( void )
     shopMode = 0;
     shopTextTime = -1;
     Menu_ShowShopText( SHOPTEXT_BUY );
-    Menu_DrawText( D_8010DFB8.texts[SHOPTEXT_YES], 192, 500, 5, 0, textColour | 0x300 );
-    Menu_DrawText( D_8010DFB8.texts[SHOPTEXT_NO], 201, 500, 5, 0, textColour | 0x300 );
+    Menu_DrawText( scriptBlock.texts[SHOPTEXT_YES], 192, 500, 5, 0, textColour | 0x300 );
+    Menu_DrawText( scriptBlock.texts[SHOPTEXT_NO], 201, 500, 5, 0, textColour | 0x300 );
 }
 
 /*
@@ -1224,8 +1224,8 @@ void Menu_OpenArmUpgrade( void )
     shopMode = 0;
     shopTextTime = -1;
     Menu_ShowShopText( ARMTEXT_ARM );
-    Menu_DrawText( D_8010DFB8.texts[ARMTEXT_YES], 192, 500, 5, 0, textColour | 0x300 );
-    Menu_DrawText( D_8010DFB8.texts[ARMTEXT_NO], 256, 500, 5, 0, textColour | 0x300 );
+    Menu_DrawText( scriptBlock.texts[ARMTEXT_YES], 192, 500, 5, 0, textColour | 0x300 );
+    Menu_DrawText( scriptBlock.texts[ARMTEXT_NO], 256, 500, 5, 0, textColour | 0x300 );
     Snd_Play( 24 );
 }
 
@@ -1327,7 +1327,7 @@ void Menu_ArmUpgradeInput( s32 pad )
                 Snd_Play( 1 );
                 shopMode = 2;
                 shopChoice = 0;
-                D_8010DFB8.unk_0[3].n =
+                scriptBlock.vars[3].n =
                     armUpgradeCosts[id][gameState.arms[n].levels[shopCount]][shopCount];
                 Menu_ShowShopText( ARMTEXT_COST );
             }
@@ -1372,19 +1372,19 @@ void Menu_ArmUpgradeInput( s32 pad )
                     armUpgradeCosts[id][gameState.arms[n].levels[shopCount]][shopCount];
                 gameState.arms[n].levels[shopCount]++;
                 Menu_ShowShopText( ARMTEXT_DONE );
-                D_8010DFB8.unk_0[0].str = armNames[id] + 1;
+                scriptBlock.vars[0].str = armNames[id] + 1;
                 scriptResult = 0;
-                D_8010DFB8.unk_0[1].str = D_8010DFB8.texts[shopCount + ARMTEXT_STATS];
+                scriptBlock.vars[1].str = scriptBlock.texts[shopCount + ARMTEXT_STATS];
                 switch ( shopCount ) {
                 case 0:
-                    D_8010DFB8.unk_0[2].n = armAttackUps[id][gameState.arms[n].levels[0]]
-                                            - armAttackUps[id][gameState.arms[n].levels[0] - 1];
+                    scriptBlock.vars[2].n = armAttackUps[id][gameState.arms[n].levels[0]]
+                                           - armAttackUps[id][gameState.arms[n].levels[0] - 1];
                     break;
                 case 1:
-                    D_8010DFB8.unk_0[2].n = 2;
+                    scriptBlock.vars[2].n = 2;
                     break;
                 case 2:
-                    D_8010DFB8.unk_0[2].n = 1;
+                    scriptBlock.vars[2].n = 1;
                     break;
                 }
                 Menu_LeaveScreen();
@@ -1685,16 +1685,16 @@ void Menu_OpenMagicGuild( u8 n )
     shopTextTime = -1;
     shopChoice = 0;
     scriptResult = 0;
-    if ( D_8010DFB8.unk_0[3].n >= 99 && D_8010DFB8.unk_0[3].n <= 100 ) {
+    if ( scriptBlock.vars[3].n >= 99 && scriptBlock.vars[3].n <= 100 ) {
         shopMode = 1;
-        shopChoice = D_8010DFB8.unk_0[3].n - 99;
-        if ( D_8010DFB8.unk_0[3].n == 99 ) {
+        shopChoice = scriptBlock.vars[3].n - 99;
+        if ( scriptBlock.vars[3].n == 99 ) {
             Menu_ShowShopText( GUILDTEXT_TYPE );
         } else {
             Menu_ShowShopText( GUILDTEXT_DISSOLVE );
         }
     }
-    Menu_DrawText( D_8010DFB8.texts[GUILDTEXT_MENU], 192, 500, 22, 0, textColour | 0x300 );
+    Menu_DrawText( scriptBlock.texts[GUILDTEXT_MENU], 192, 500, 22, 0, textColour | 0x300 );
     Snd_Play( 24 );
 }
 
@@ -1725,11 +1725,11 @@ the text box ("Spell effect:")
 */
 void Menu_ShowBindSpell( void )
 {
-    D_8010DFB8.unk_0[8].str = D_8010DFB8.texts[crestOne + GUILDTEXT_CRESTS];
-    D_8010DFB8.unk_0[9].str = D_8010DFB8.texts[crestTwo + GUILDTEXT_CRESTS];
-    Menu_DrawText( D_8010DFB8.texts[GUILDTEXT_PICKED], 224, 500, 14, 0, textColour | 0x300 );
-    D_8010DFB8.unk_0[7].str = spellHelp[bindSpells[magicGuild][magicType][crestOne][crestTwo]];
-    Menu_OpenTextBox( &textBox, D_8010DFB8.texts[GUILDTEXT_EFFECT], NULL, textColour | 0x300 );
+    scriptBlock.vars[8].str = scriptBlock.texts[crestOne + GUILDTEXT_CRESTS];
+    scriptBlock.vars[9].str = scriptBlock.texts[crestTwo + GUILDTEXT_CRESTS];
+    Menu_DrawText( scriptBlock.texts[GUILDTEXT_PICKED], 224, 500, 14, 0, textColour | 0x300 );
+    scriptBlock.vars[7].str = spellHelp[bindSpells[magicGuild][magicType][crestOne][crestTwo]];
+    Menu_OpenTextBox( &textBox, scriptBlock.texts[GUILDTEXT_EFFECT], NULL, textColour | 0x300 );
 }
 
 /*
@@ -1877,7 +1877,7 @@ void Menu_BindSpellInput( s32 pad )
                 Menu_ShowBindSpell();
             } else {
                 shopMode = 5;
-                D_8010DFB8.unk_0[1].n = bindSpells[magicGuild][magicType][crestOne][crestTwo];
+                scriptBlock.vars[1].n = bindSpells[magicGuild][magicType][crestOne][crestTwo];
             }
         }
         break;
@@ -1916,8 +1916,8 @@ void Menu_SpellListInput( s32 pad )
         n = menuListIds[win->cursor[0]];
         if ( n != 0xFF ) {
             shopMode = 5;
-            D_8010DFB8.unk_0[0].str = spellNames[n] + 1;
-            D_8010DFB8.unk_0[1].n = n;
+            scriptBlock.vars[0].str = spellNames[n] + 1;
+            scriptBlock.vars[1].n = n;
         }
         break;
     case CURSOR_CANCEL:
@@ -2038,7 +2038,7 @@ void Menu_MagicGuildInput( s32 pad )
         if ( Menu_IsPanelClosed( &shopMoneyPanel ) ) {
             if ( scriptResult == 0 ) {
                 shopMode = 1;
-                Menu_DrawText( D_8010DFB8.texts[GUILDTEXT_BIND], 192, 500, 63, 0,
+                Menu_DrawText( scriptBlock.texts[GUILDTEXT_BIND], 192, 500, 63, 0,
                                textColour | 0x300 );
             } else {
                 Menu_LeaveScreen();
@@ -2056,7 +2056,7 @@ void Menu_MagicGuildInput( s32 pad )
         }
         if ( shopMode == 0 ) {
             Menu_OpenPanel( &shopMoneyPanel, &shopMoneyRect, 0 );
-            Menu_DrawText( D_8010DFB8.texts[GUILDTEXT_MENU], 192, 500, 22, 0, textColour | 0x300 );
+            Menu_DrawText( scriptBlock.texts[GUILDTEXT_MENU], 192, 500, 22, 0, textColour | 0x300 );
         }
     } else {
         scriptResult = shopChoice;
@@ -2115,17 +2115,17 @@ void Menu_OpenReload( void )
 {
     s32 i;
 
-    D_8010DFB8.unk_0[0].n = 0;
+    scriptBlock.vars[0].n = 0;
     for ( i = 0; i < 8; i++ ) {
         if ( gameState.arms[i].id != 0xFF ) {
-            D_8010DFB8.unk_0[0].n += Game_GetArmBullets( i ) - gameState.arms[i].bullets;
+            scriptBlock.vars[0].n += Game_GetArmBullets( i ) - gameState.arms[i].bullets;
         }
     }
-    D_8010DFB8.unk_0[0].n *= 10;
-    Menu_DrawText( D_8010DFB8.texts[RELOADTEXT_YES], 192, 500, 5, 0, textColour | 0x300 );
-    Menu_DrawText( D_8010DFB8.texts[RELOADTEXT_NO], 256, 500, 5, 0, textColour | 0x300 );
+    scriptBlock.vars[0].n *= 10;
+    Menu_DrawText( scriptBlock.texts[RELOADTEXT_YES], 192, 500, 5, 0, textColour | 0x300 );
+    Menu_DrawText( scriptBlock.texts[RELOADTEXT_NO], 256, 500, 5, 0, textColour | 0x300 );
     Menu_OpenPanel( &textBox.panel, &reloadTextRect, 0 );
-    if ( D_8010DFB8.unk_0[0].n ) {
+    if ( scriptBlock.vars[0].n ) {
         shopMode = 0;
         Menu_ShowShopText( RELOADTEXT_ASK );
     } else {
@@ -2216,13 +2216,13 @@ void Menu_ReloadInput( s32 pad )
 
     case 2:
         shopMode = 3;
-        if ( gameState.gella - D_8010DFB8.unk_0[0].n >= 0 ) {
+        if ( gameState.gella - scriptBlock.vars[0].n >= 0 ) {
             for ( i = 0; i < 8; i++ ) {
                 if ( gameState.arms[i].id != 0xFF ) {
                     Game_UpdateArmBullets( i );
                 }
             }
-            gameState.gella -= D_8010DFB8.unk_0[0].n;
+            gameState.gella -= scriptBlock.vars[0].n;
             Menu_ShowShopText( RELOADTEXT_DONE );
         } else {
             Menu_ShowShopText( RELOADTEXT_NO_GELLA );

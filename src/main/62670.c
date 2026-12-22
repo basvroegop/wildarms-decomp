@@ -291,7 +291,7 @@ Btl_StateMonstersAppear
 BTL_STATE_MONSTERS_APPEAR (invented name, R7): step 0 grows the btlObjs record of every unit in the
 groups until all Btl_CountMonsters of them are done; step 1 resets the round (Btl_Reset) and, in
 a battle of the map with a script (BTLF_FIRST alone), starts the script's battle part
-(D_8010DFB8.unk_D8), step 2 waits for it; then BTL_STATE_ENCOUNTER
+(scriptBlock.battleScript), step 2 waits for it; then BTL_STATE_ENCOUNTER
 ================
 */
 s32 Btl_StateMonstersAppear( btlCtx_t *ctx )
@@ -341,14 +341,14 @@ s32 Btl_StateMonstersAppear( btlCtx_t *ctx )
             ctx->step++;
             Btl_Reset( ctx, 0xFFFF );
             if ( ( ctx->flags & BTLF_SURPRISE_MASK ) == BTLF_FIRST && fldMap.script != NULL ) {
-                D_8010DFB8.unk_D8 = 1;
+                scriptBlock.battleScript = 1;
             } else {
                 Btl_SetState( ctx, BTL_STATE_ENCOUNTER );
             }
         }
         break;
     case 2:
-        if ( D_8010DFB8.unk_D8 == 0 ) {
+        if ( scriptBlock.battleScript == 0 ) {
             Btl_SetState( ctx, BTL_STATE_ENCOUNTER );
         }
         break;
@@ -756,8 +756,8 @@ s32 Btl_StateActed( btlCtx_t *ctx )
         }
     } else {
         if ( ctx->groups.count == 0 ) {
-            if ( D_8010E148 != 0 ) {
-                gameState.map = D_8010E148;
+            if ( wonMap != 0 ) {
+                gameState.map = wonMap;
                 Fld_SeekMap();
             } else {
                 Fld_SeekMapImages();
@@ -1012,8 +1012,8 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
 Btl_StateEventEnd
 
 BTL_STATE_EVENT_END (invented name, R7): an event battle won: the camera goes home and the map
-script runs its part (D_8010DFB8.unk_D8); with BTLF_EVENT the first group's first unit plays its
-last animation (unk_18C - 1) to its end; then BTL_STATE_REWARDS
+script runs its part (scriptBlock.battleScript); with BTLF_EVENT the first group's first unit plays
+its last animation (unk_18C - 1) to its end; then BTL_STATE_REWARDS
 ================
 */
 s32 Btl_StateEventEnd( btlCtx_t *ctx )
@@ -1031,11 +1031,11 @@ s32 Btl_StateEventEnd( btlCtx_t *ctx )
     case 1:
         if ( Btl_IsCameraMoving( ctx ) == 0 ) {
             ctx->step++;
-            D_8010DFB8.unk_D8 = 1;
+            scriptBlock.battleScript = 1;
         }
         break;
     case 2:
-        if ( D_8010DFB8.unk_D8 == 0 ) {
+        if ( scriptBlock.battleScript == 0 ) {
             if ( ctx->flags & BTLF_EVENT ) {
                 ctx->step = 3;
                 group = &ctx->groups.group[ctx->groups.ids[0]];

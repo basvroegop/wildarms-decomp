@@ -373,7 +373,7 @@ s32 Menu_AutoBattleWinUpdate( menuWindow_t *win )
         func_800458BC( menuState->slot );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
-        D_8010DFB8.unk_0[0].n = skillNames[gameState.party.ids[menuState->slot]];
+        scriptBlock.vars[0].n = skillNames[gameState.party.ids[menuState->slot]];
         Menu_OpenHelp( autoBattleHelp[gameState.party.ids[menuState->slot] * 6 + win->cursor[0]],
                        changed, 24, 190, 272, 32, PANELF_INSTANT );
     } else {

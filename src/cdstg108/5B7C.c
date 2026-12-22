@@ -10,27 +10,27 @@
 func_80154B7C
 
 Init handler: takes the first free record for handler n, brightness 128 moving by 2 (turning
-by -1), and starts main's colour fade (D_8011FB28) at 240, 128, 128
+by -1), and starts main's colour fade (mapTint) at 240, 128, 128
 ================
 */
 void func_80154B7C( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_80155698;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_14 = 128;
             rec->unk_16 = -1;
             rec->unk_18 = 2;
-            D_8015F634->unk_34->unk_0 = 1;
-            D_8015F634->unk_34->unk_2 = 0x7FFF;
-            D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 240;
-            D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
-            D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
-            rec->unk_0 = NULL;
+            mainIface->tint->on = 1;
+            mainIface->tint->frames = 0x7FFF;
+            mainIface->tint->r = mainIface->tint->rTo = 240;
+            mainIface->tint->g = mainIface->tint->gTo = 128;
+            mainIface->tint->b = mainIface->tint->bTo = 128;
+            rec->anim = NULL;
             return;
         }
     }
@@ -44,11 +44,11 @@ Update handler of func_80154B7C's record: moves the brightness unk_14 by unk_18 
 (at twice unk_16) once it leaves 88..128; the last two components of main's colour fade get it
 ================
 */
-void func_80154C38( unk800D2D38_t *rec )
+void func_80154C38( progRec_t *rec )
 {
-    unk8011FB28_t *fade;
+    mapTint_t *fade;
 
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
     rec->unk_14 += rec->unk_18;
@@ -62,10 +62,10 @@ void func_80154C38( unk800D2D38_t *rec )
     if ( rec->unk_14 < 88 ) {
         rec->unk_14 = 88;
     }
-    D_8015F634->unk_34->unk_2 = 0x7FFF;
-    fade = D_8015F634->unk_34;
-    fade->unk_A = fade->unk_C = fade->unk_E = fade->unk_10 = rec->unk_14;
-    D_8015F634->unk_1C[0]->flags |= 3;
+    mainIface->tint->frames = 0x7FFF;
+    fade = mainIface->tint;
+    fade->g = fade->gTo = fade->b = fade->bTo = rec->unk_14;
+    mainIface->layers[0]->flags |= 3;
 }
 
 /*
@@ -81,18 +81,18 @@ void func_80154D20( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
                     s32 arg7 )
 {
     if ( arg7 != 0 ) {
-        D_8015F634->unk_4C->mode = ( arg7 > 0 ) ? 0x101 : 0x201;
+        mainIface->fade->mode = ( arg7 > 0 ) ? 0x101 : 0x201;
     } else {
-        D_8015F634->unk_4C->mode = 0;
+        mainIface->fade->mode = 0;
     }
-    D_8015F634->unk_4C->abr = arg6;
-    D_8015F634->unk_4C->speed = ABS( arg7 );
-    D_8015F634->unk_4C->r = arg0;
-    D_8015F634->unk_4C->g = arg1;
-    D_8015F634->unk_4C->b = arg2;
-    D_8015F634->unk_4C->rTo = arg3;
-    D_8015F634->unk_4C->gTo = arg4;
-    D_8015F634->unk_4C->bTo = arg5;
+    mainIface->fade->abr = arg6;
+    mainIface->fade->speed = ABS( arg7 );
+    mainIface->fade->r = arg0;
+    mainIface->fade->g = arg1;
+    mainIface->fade->b = arg2;
+    mainIface->fade->rTo = arg3;
+    mainIface->fade->gTo = arg4;
+    mainIface->fade->bTo = arg5;
 }
 
 /*
@@ -105,16 +105,16 @@ first flash 60 frames on
 */
 void func_80154DF4( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_80155698;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_10 = 0;
             rec->unk_18 = 60;
-            rec->unk_0 = NULL;
+            rec->anim = NULL;
             return;
         }
     }
@@ -129,36 +129,36 @@ back to grey 128 and the next flash is set 20..78 frames on; 8 frames into each 
 starts to 24 (speed 4). A record turned off (unk_4 < 0) is freed, with the fade at 128
 ================
 */
-void func_80154E48( unk800D2D38_t *rec )
+void func_80154E48( progRec_t *rec )
 {
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
-        D_8015F634->unk_34->unk_0 = 1;
-        D_8015F634->unk_34->unk_2 = 0x7FFF;
-        D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 128;
-        D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
-        D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
+        mainIface->tint->on = 1;
+        mainIface->tint->frames = 0x7FFF;
+        mainIface->tint->r = mainIface->tint->rTo = 128;
+        mainIface->tint->g = mainIface->tint->gTo = 128;
+        mainIface->tint->b = mainIface->tint->bTo = 128;
         return;
     }
     if ( rec->unk_10 % rec->unk_18 == 0 ) {
-        D_8015F634->unk_34->unk_0 = 1;
-        D_8015F634->unk_34->unk_2 = 0x7FFF;
-        D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 128;
-        D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
-        D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
-        rec->unk_18 = D_8015F634->rand() % 30 * 2 + 20;
+        mainIface->tint->on = 1;
+        mainIface->tint->frames = 0x7FFF;
+        mainIface->tint->r = mainIface->tint->rTo = 128;
+        mainIface->tint->g = mainIface->tint->gTo = 128;
+        mainIface->tint->b = mainIface->tint->bTo = 128;
+        rec->unk_18 = mainIface->rand() % 30 * 2 + 20;
         rec->unk_10 = 1;
     }
     if ( rec->unk_10 % rec->unk_18 == 8 ) {
-        D_8015F634->unk_34->unk_0 = 1;
-        D_8015F634->unk_34->unk_2 = 0x7FFF;
-        D_8015F634->unk_34->unk_8 = 24;
-        D_8015F634->unk_34->unk_C = 24;
-        D_8015F634->unk_34->unk_10 = 24;
-        D_8015F634->unk_34->unk_4 = 4;
+        mainIface->tint->on = 1;
+        mainIface->tint->frames = 0x7FFF;
+        mainIface->tint->rTo = 24;
+        mainIface->tint->gTo = 24;
+        mainIface->tint->bTo = 24;
+        mainIface->tint->step = 4;
     }
     rec->unk_10++;
 }
@@ -173,14 +173,14 @@ cleared
 */
 void func_80155074( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_80155698;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_8 = 160;
             rec->unk_C = 240;
             rec->unk_10 = 0;
@@ -198,31 +198,31 @@ Update handler of func_80155074's record: a record turned off (unk_4 < 0) is fre
 128, y -80..48, in steps of 32), with its own animation record (resource 402, entry 11)
 ================
 */
-void func_801550D0( unk800D2D38_t *rec )
+void func_801550D0( progRec_t *rec )
 {
-    unk800D2D38_t   *spark;
+    progRec_t   *spark;
     s32             i;
 
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     if ( !( rec->unk_10 & 0x1F ) ) {
         spark = D_80155698;
         for ( i = 0; i < 32; i++, spark++ ) {
-            if ( spark->unk_4 == 0 ) {
-                spark->unk_4 = 4;
-                spark->unk_8 = rec->unk_8 + ( D_8015F634->rand() % 10 * 32 - 160 );
-                spark->unk_C = rec->unk_C + ( D_8015F634->rand() % 5 * 32 - 80 );
+            if ( spark->id == 0 ) {
+                spark->id = 4;
+                spark->unk_8 = rec->unk_8 + ( mainIface->rand() % 10 * 32 - 160 );
+                spark->unk_C = rec->unk_C + ( mainIface->rand() % 5 * 32 - 80 );
                 spark->unk_10 = 0;
-                spark->unk_0 = &D_80155A98[i];
-                spark->unk_0->flags = 0x1000;
-                spark->unk_0->depth = 1;
-                spark->unk_0->resId = 402;
-                spark->unk_0->entry = 11;
-                spark->unk_0->pos.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
-                spark->unk_0->pos.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
-                spark->unk_0->pos.vz = 0;
+                spark->anim = &D_80155A98[i];
+                spark->anim->flags = 0x1000;
+                spark->anim->depth = 1;
+                spark->anim->resId = 402;
+                spark->anim->entry = 11;
+                spark->anim->pos.vx = spark->unk_8 - mainIface->layers[0]->scrollX - 160;
+                spark->anim->pos.vy = spark->unk_C - mainIface->layers[0]->scrollY - 120;
+                spark->anim->pos.vz = 0;
                 break;
             }
         }
@@ -238,12 +238,12 @@ Update handler of func_801550D0's records: keeps the animation at the record's p
 screen, for 49 frames
 ================
 */
-void func_801552B8( unk800D2D38_t *rec )
+void func_801552B8( progRec_t *rec )
 {
-    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
-    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 49 ) {
-        rec->unk_4 = 0;
+        rec->id = 0;
     }
 }
 
@@ -265,14 +265,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_80155648[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_80155648[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_80155648[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

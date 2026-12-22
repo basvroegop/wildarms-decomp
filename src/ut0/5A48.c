@@ -400,7 +400,7 @@ void Card_SaveScreenFrame( s32 pad )
             break;
         case 3:
             if ( D_801BFA08[curCard] == CARD_UNFORMATTED ) {
-                D_8010DFB8.unk_0[0].n = curCard + 1;
+                scriptBlock.vars[0].n = curCard + 1;
                 Menu_DrawText( (u8 *)D_800195B0[1], 0x40, 500, 29, 0, 0x304 );
                 D_801BE4B0 = 1;
                 D_801BE4B4 = 1;
@@ -413,7 +413,7 @@ void Card_SaveScreenFrame( s32 pad )
             if ( D_801BE4B0 == 0 ) {
                 D_801BE4B0 = 2;
                 D_801BFA1E++;
-                D_8010DFB8.unk_0[0].n = curCard + 1;
+                scriptBlock.vars[0].n = curCard + 1;
                 Menu_DrawText( (u8 *)D_800195B0[11], 0x40, 500, 26, 0, 0x304 );
                 if ( D_801BE4B4 != 0 ) {
                     D_801BFA1E = 9;

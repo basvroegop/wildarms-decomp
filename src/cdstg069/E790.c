@@ -11,7 +11,7 @@ func_8015D790
 */
 void func_8015D790( void )
 {
-    D_8015F634->unk_48->rects[7].encounters = 2;
+    mainIface->map->rects[7].encounters = 2;
 }
 
 /*
@@ -21,7 +21,7 @@ func_8015D7B4
 */
 void func_8015D7B4( void )
 {
-    D_8015F634->unk_48->rects[7].encounters = 1;
+    mainIface->map->rects[7].encounters = 1;
 }
 
 /*
@@ -31,7 +31,7 @@ func_8015D7D8
 */
 void func_8015D7D8( void )
 {
-    D_8015F634->unk_60 = 0x8004000E;
+    mainIface->requests = MAPREQ_HURT_SOUND | SND_MAP | 0xE;
 }
 
 /*

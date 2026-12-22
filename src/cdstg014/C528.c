@@ -17,10 +17,10 @@ void func_8015B528( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 /*
@@ -30,7 +30,7 @@ func_8015B594
 */
 void func_8015B594( void )
 {
-    D_8015F634->unk_18->forces[0].known |= 4;
+    mainIface->gameState->forces[0].known |= 4;
 }
 
 /*
@@ -40,7 +40,7 @@ func_8015B5BC
 */
 void func_8015B5BC( void )
 {
-    D_8015F634->unk_60 = 0x40040001;
+    mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0x1;
 }
 
 /*
@@ -56,7 +56,7 @@ void func_8015B5D4( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {
@@ -78,13 +78,13 @@ void func_8015B654( void )
     s32 i;
     s32 kind;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        kind = D_8015F634->unk_2C[i].def->kind;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        kind = mainIface->actors[i].def->kind;
         if ( kind >= 0x2F ) {
-            D_8015F634->unk_2C[i].body.centreX = 0;
-            D_8015F634->unk_2C[i].body.centreZ = -4;
-            D_8015F634->unk_2C[i].body.width = 16;
-            D_8015F634->unk_2C[i].body.depth = 16;
+            mainIface->actors[i].body.centreX = 0;
+            mainIface->actors[i].body.centreZ = -4;
+            mainIface->actors[i].body.width = 16;
+            mainIface->actors[i].body.depth = 16;
         }
     }
 }
@@ -99,15 +99,15 @@ unk_14 cleared
 */
 void func_8015B704( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 i;
 
     rec = D_8015BDA8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
+        if ( rec->id == 0 ) {
+            rec->id = id;
             rec->unk_14 = 0;
-            rec->unk_0 = NULL;
+            rec->anim = NULL;
             return;
         }
     }
@@ -118,14 +118,14 @@ void func_8015B704( s32 id )
 func_8015B750
 ================
 */
-void func_8015B750( unk800D2D38_t *rec )
+void func_8015B750( progRec_t *rec )
 {
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
-    if ( !( D_8015F634->rand() & 0xFF ) ) {
-        D_8015F634->unk_60 = 0x0104000A;
+    if ( !( mainIface->rand() & 0xFF ) ) {
+        mainIface->requests = MAPREQ_SOUND | SND_MAP | 0xA;
     }
 }
 
@@ -139,15 +139,15 @@ unk_14 cleared
 */
 void func_8015B7B8( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 i;
 
     rec = D_8015BDA8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
+        if ( rec->id == 0 ) {
+            rec->id = id;
             rec->unk_14 = 0;
-            rec->unk_0 = NULL;
+            rec->anim = NULL;
             return;
         }
     }
@@ -158,14 +158,14 @@ void func_8015B7B8( s32 id )
 func_8015B804
 ================
 */
-void func_8015B804( unk800D2D38_t *rec )
+void func_8015B804( progRec_t *rec )
 {
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
-    if ( !( D_8015F634->rand() & 0xFF ) ) {
-        D_8015F634->unk_60 = 0x0104000B;
+    if ( !( mainIface->rand() & 0xFF ) ) {
+        mainIface->requests = MAPREQ_SOUND | SND_MAP | 0xB;
     }
 }
 
@@ -179,21 +179,21 @@ unk_18 cleared and no animation, and starts main's colour fade from dark (32, 32
 */
 void func_8015B86C( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_8015BDA8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_14 = 0x200;
             rec->unk_18 = 0;
-            D_8015F634->unk_34->unk_0 = 1;
-            D_8015F634->unk_34->unk_2 = 0x7FFF;
-            D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 32;
-            D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 32;
-            D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
-            rec->unk_0 = NULL;
+            mainIface->tint->on = 1;
+            mainIface->tint->frames = 0x7FFF;
+            mainIface->tint->r = mainIface->tint->rTo = 32;
+            mainIface->tint->g = mainIface->tint->gTo = 32;
+            mainIface->tint->b = mainIface->tint->bTo = 128;
+            rec->anim = NULL;
             return;
         }
     }
@@ -209,30 +209,30 @@ goes up by 3 a frame, and the first two components of main's colour fade follow 
 the fade stops at grey 128. Layer record 0 gets flags 0x3
 ================
 */
-void func_8015B920( unk800D2D38_t *rec )
+void func_8015B920( progRec_t *rec )
 {
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
     if ( rec->unk_14 >= 0x800 ) {
-        rec->unk_4 = 0;
-        D_8015F634->unk_34->unk_0 = 0;
-        D_8015F634->unk_34->unk_2 = 0;
-        D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = 128;
-        D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = 128;
-        D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 128;
-        D_8015F634->unk_1C[0]->flags |= 3;
+        rec->id = 0;
+        mainIface->tint->on = 0;
+        mainIface->tint->frames = 0;
+        mainIface->tint->r = mainIface->tint->rTo = 128;
+        mainIface->tint->g = mainIface->tint->gTo = 128;
+        mainIface->tint->b = mainIface->tint->bTo = 128;
+        mainIface->layers[0]->flags |= 3;
         return;
     }
     rec->unk_14 += 3;
     if ( rec->unk_14 >= 0x600 && rec->unk_18 == 0 ) {
         rec->unk_18 = 1;
-        D_8015F634->unk_60 = 0x01060008;
+        mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP | 0x8;
     }
-    D_8015F634->unk_34->unk_2 = 0x7FFF;
-    D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = D_8015F634->unk_34->unk_A =
-        D_8015F634->unk_34->unk_C = rec->unk_14 / 16;
-    D_8015F634->unk_1C[0]->flags |= 3;
+    mainIface->tint->frames = 0x7FFF;
+    mainIface->tint->r = mainIface->tint->rTo = mainIface->tint->g =
+        mainIface->tint->gTo = rec->unk_14 / 16;
+    mainIface->layers[0]->flags |= 3;
 }
 
 // the handlers main runs, by script argument
@@ -252,14 +252,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015BD5C[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015BD5C[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015BD5C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

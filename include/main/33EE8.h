@@ -65,8 +65,10 @@ extern s32              flightLevel;        // how high the leader flies: indexe
                                             // flightViews (Fld_StartMap)
 extern u8               newGame;            // .sbss common: nonzero clears the flags and script
                                             // variables when a map starts (Fld_StartMap)
-extern s32              D_8010E158;         // in the range of D_8010DFB8, like 2D704's
-extern s32              D_8010E15C;         // D_8010E160
+extern s32              encounterSound;     // script variable 104: a map sound for the start of a
+                                            // battle, 0 for the common one (Fld_RunEncounter)
+extern s32              timerSound;         // script variable 105: a map sound each second of the
+                                            // on-screen timer, 0 for none (invented names, R7)
 // D_800D3048: 33EE8 was compiled against another declaration, a larger object (decision R in
 // AGENTS.md): 33EE8.c defines D_800D3048_AS_ARRAY and declares it itself
 #ifndef D_800D3048_AS_ARRAY

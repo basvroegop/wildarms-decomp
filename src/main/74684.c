@@ -1,8 +1,8 @@
 // 74684.c -- the monsters' unit handlers (monsterHandlers) and the two dispatchers
 
 #define BATTLE_MENU_RING_AS_FIELDS /* decision N: see 7EDCC.h */
-#define D_8010E14C_AS_MEMBER    /* decision R: see 74684.h */
-#define D_8010DFB8_AS_EXT       /* decision R: see game_state.h */
+#define MONSTERS_BEATEN_AS_MEMBER    /* decision R: see 74684.h */
+#define SCRIPT_BLOCK_AS_EXT       /* decision R: see game_state.h */
 #include "common.h"
 #include "main/main.h"
 
@@ -13,11 +13,11 @@
 // of its own gives retail's store order in Btl_PartyAim and Btl_MonsterStartSkill (GCC's alias
 // rule, a fixed scalar against a varying struct reference)
 extern s16              battleMenuRingSound; // RULE-EXCEPTION: R2, decision N (see above)
-// BUG: this unit was compiled against a larger D_8010DFB8 that holds D_8010E14C at +0x194 (decision
-// R): Btl_MonsterBeaten increments it through a register holding its address, which GCC 2.7 does
-// only for a member of an object that is not small data (loose: lw/sw on the symbol), and EU's code
-// adds +0x194 to the address of D_8010DFB8
-extern unk8010DFB8Ext_t D_8010DFB8;     // RULE-EXCEPTION: R2, decision R
+// BUG: this unit was compiled against a larger scriptBlock that holds monstersBeaten at +0x194
+// (decision R): Btl_MonsterBeaten increments it through a register holding its address, which GCC
+// 2.7 does only for a member of an object that is not small data (loose: lw/sw on the symbol), and
+// EU's code adds +0x194 to the address of scriptBlock
+extern scriptBlockExt_t scriptBlock;     // RULE-EXCEPTION: R2, decision R
 
 CVECTOR D_800D287C = { 0x20, 0x00, 0x40, 0x00 };
 
@@ -756,7 +756,7 @@ Otherwise by the hit that beat it: a party skill (CMD_SKILL) starts the slot's f
 at step 10; a plain attack goes to step 11. Step 11 shrinks the model away (Btl_SetObjLight; a
 boss fades out instead, step 14). The last step books exp, gella and the drop (unk_10B at
 unk_10C in 100, at most 6) into ctx and removes the unit (Btl_QueueRemoval). Each call counts
-D_800D2AB8 up; step 0 of a monster that is not such a boss counts D_8010DFB8.unk_194 up
+D_800D2AB8 up; step 0 of a monster that is not such a boss counts scriptBlock.monstersBeaten up
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -831,7 +831,7 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             obj->view.heading = 0;
             Snd_Play( 0x34 );
         }
-        D_8010DFB8.unk_194++;
+        scriptBlock.monstersBeaten++;
         break;
     case 1:
         if ( Btl_IsCameraMoving( ctx ) ) {

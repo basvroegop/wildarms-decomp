@@ -17,17 +17,17 @@ void func_8015D134( void );
 s32  func_8015D28C( s32 n );
 s32  func_8015D3E8( void );
 void func_8015D61C( s32 n );
-void func_8015D838( unk800D2D38_t *rec );
-void func_8015DAB4( unk800D2D38_t *rec );
+void func_8015D838( progRec_t *rec );
+void func_8015DAB4( progRec_t *rec );
 void func_8015DD40( s32 n );
-void func_8015DDF8( unk800D2D38_t *rec );
+void func_8015DDF8( progRec_t *rec );
 void func_8015E008( s32 n, fldActor_t *actor );
 void func_8015E358( s32 n );
-void func_8015E480( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
-void func_8015EBB8( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
-void func_8015EEC0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015E480( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015EBB8( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015EEC0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015F44C( s32 n );
-void func_8015F6AC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015F6AC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015CFF4( void );
 s32  func_8015D054( void );
 s32  func_8015D19C( void );
@@ -42,7 +42,7 @@ extern unkStageHandler_t    D_8016012C[9];  // the handler table main dispatches
 extern CVECTOR              D_801600F0[7];  // the colours of func_8015F44C's quads
 extern SVECTOR              D_8016010C[4];  // the quads' corners
 extern POLY_FT4             D_801601A8[2];  // per buffer: func_8015E358's left quad
-extern unk800D2D38_t D_801601F8[32];    // the records main runs the program for (the map descriptor points here)
+extern progRec_t D_801601F8[32];    // this map's progRecs (the map descriptor points here)
 extern fldAnim_t            D_801605F8[32]; // the animation records of the records
 extern char                 *D_801600D8[5]; // the names func_8015CFF4 copies
 extern s32                  D_801600EC;     // the party leader's last x (func_8015D054)

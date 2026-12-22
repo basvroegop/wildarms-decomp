@@ -9,7 +9,7 @@ s32  func_8015DEEC( s32 kind );
 void func_8015E000( void );
 void func_8015DF48( void );
 void func_8015E06C( s32 n );
-void func_8015E128( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015E128( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015DB6C( void );
 void func_8015DEAC( void );
 void func_8015DD0C( void );
@@ -22,7 +22,7 @@ int  main( int argc, char **argv );
 extern unkStageHandler_t    D_8015E788[1];  // the handler table main dispatches through
 
 // this unit's .data (still asm)
-extern unk800D2D38_t        D_8015E7C0[32]; // the records main runs the program for
+extern progRec_t        D_8015E7C0[32]; // the records main runs the program for
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern s32                  D_8015F1C4;     // the phase of the first colour wave

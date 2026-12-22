@@ -11,7 +11,7 @@ func_8015AC58
 */
 void func_8015AC58( void )
 {
-    D_8015F634->unk_60 = 0x40040000;
+    mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP;
 }
 
 /*
@@ -25,9 +25,9 @@ void func_8015AC6C( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == 0x21 ) {
-            D_8015F634->unk_2C[i].held = 0;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        if ( mainIface->actors[i].def->kind == 0x21 ) {
+            mainIface->actors[i].held = 0;
         }
     }
 }
@@ -39,7 +39,7 @@ func_8015ACE4
 */
 s16 func_8015ACE4( void )
 {
-    return D_8015F634->unk_18->player->dir;
+    return mainIface->gameState->player->dir;
 }
 
 /*
@@ -66,7 +66,7 @@ void func_8015AD2C( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {

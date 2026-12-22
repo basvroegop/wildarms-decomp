@@ -114,7 +114,7 @@ void Card_Save( void )
         SAVE_DATA->save.minutes = gameState.playTime / 3600 % 60;
         SAVE_DATA->save.hours = gameState.playTime / 216000;
         SAVE_DATA->save.place = gameState.map;
-        SAVE_DATA->save.unk_2C = D_8010DFB8.unk_0[19].n;
+        SAVE_DATA->save.unk_2C = scriptBlock.vars[19].n;
         memset( SAVE_DATA->save.name, 0, 0x12 );
         memcpy( SAVE_DATA->save.name, charNames[gameState.party.ids[0]],
                 strlen( charNames[gameState.party.ids[0]] ) );
@@ -134,7 +134,7 @@ void Card_Save( void )
         memcpy( SAVE_DATA->game, &gameState, 0x47C );
         memcpy( SAVE_DATA->settings, &gameSettings, 0x10 );
         memcpy( SAVE_DATA->unk_1938, gameFlags, 0xA0 );
-        memcpy( SAVE_DATA->unk_19D8, &D_8010DFB8, 0x200 );
+        memcpy( SAVE_DATA->unk_19D8, &scriptBlock, 0x200 );
         memcpy( SAVE_DATA->unk_1BD8, padActionMasks, 0xA0 );
         memcpy( SAVE_DATA->runnerNames, runnerNames, 0x5A );
         memset( SAVE_DATA->unk_1CD2, 0, 0x12C );

@@ -12,7 +12,7 @@ func_80159C48
 */
 void func_80159C48( void )
 {
-    D_8015F634->unk_18->forces[0].known |= 8;
+    mainIface->gameState->forces[0].known |= 8;
 }
 
 /*
@@ -25,22 +25,22 @@ n and sets up both buffers' quad: semi-transparent (mode 2), the whole 256 x 256
 */
 void func_80159C70( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_FT4        *poly;
     s32             i;
     s32             buf;
 
     rec = D_8015A318;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_8015A318;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2F
             for ( buf = 0; buf < 2; buf++ ) {
@@ -64,7 +64,7 @@ Update handler of func_80159C70's record: unless main's flags 0x60000000, the bu
 the screen and 32 past each edge, into entry 1 of the fourth ordering table
 ================
 */
-void func_80159D4C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80159D4C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -72,9 +72,9 @@ void func_80159D4C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
 
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x60000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
     poly = &D_8015A2C8[buf];
@@ -97,14 +97,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015A28C[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015A28C[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015A28C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
@@ -120,9 +120,9 @@ void func_80159EB0( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == D_8015F634->unk_44->unk_0[18].n ) {
-            D_8015F634->unk_2C[i].held = 0;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        if ( mainIface->actors[i].def->kind == mainIface->script->vars[18].n ) {
+            mainIface->actors[i].held = 0;
         }
     }
 }
@@ -134,10 +134,10 @@ func_80159F28
 */
 void func_80159F28( void )
 {
-    D_8015F634->unk_18->charMaps[0] = 0x10;
-    D_8015F634->unk_18->places[0].body.x = 0x230;
-    D_8015F634->unk_18->places[0].body.z = 0x64;
-    D_8015F634->unk_18->places[0].body.dir = 0xC;
+    mainIface->gameState->charMaps[0] = 0x10;
+    mainIface->gameState->places[0].body.x = 0x230;
+    mainIface->gameState->places[0].body.z = 0x64;
+    mainIface->gameState->places[0].body.dir = 0xC;
 }
 
 /*
@@ -147,10 +147,10 @@ func_80159F68
 */
 void func_80159F68( void )
 {
-    D_8015F634->unk_18->charMaps[1] = 0x10;
-    D_8015F634->unk_18->places[1].body.x = 0xA0;
-    D_8015F634->unk_18->places[1].body.z = 0x1DC;
-    D_8015F634->unk_18->places[1].body.dir = 0;
+    mainIface->gameState->charMaps[1] = 0x10;
+    mainIface->gameState->places[1].body.x = 0xA0;
+    mainIface->gameState->places[1].body.z = 0x1DC;
+    mainIface->gameState->places[1].body.dir = 0;
 }
 
 /*
@@ -166,7 +166,7 @@ void func_80159FA4( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {

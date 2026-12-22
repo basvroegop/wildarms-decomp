@@ -68,7 +68,9 @@ extern fldAnim_t        liftShadow;         // the carried actor's shadow (Fld_S
 extern s32              stripSpeeds[24];    // the speed and offset of each strip of the leader's
 extern s32              stripOffsets[24];   // sprite (Fld_StepStrips; 13CAC's Fld_RunAnim moves
                                             // the strips by stripOffsets; invented names, R7)
-extern s32              D_8010E150;         // set to -1 by Fld_SetLeader (also 33EE8)
+extern s32              returnArea;         // script variable 102: the area (Fld_SelectArea) of the
+                                            // leader's kept place, gameState.unk_470.., -1 for
+                                            // none (33EE8; invented name, R7)
 
 // read only by this unit's C so far (owner open: the game tables, rodata)
 // The three 8-byte records at charStarts, by character id: where each character starts a new

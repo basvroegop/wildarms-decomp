@@ -49,4 +49,4 @@ func_8015F5C4 = 0x80156BD4; // type:func size:0x58
 D_8015F6DC = 0x80156C58; // size:0x30
 
 // ===== The map unit's pointer to WILDARMS.EXE's table at 0x80011420 (include/cdstg/cdstg.h) =====
-D_8015F634 = 0x80156C44; // size:0x4
+mainIface = 0x80156C44; // size:0x4

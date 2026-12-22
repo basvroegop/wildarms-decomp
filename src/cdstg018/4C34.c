@@ -61,7 +61,7 @@ func_80153C34
 */
 void func_80153C34( void )
 {
-    D_8015F634->unk_60 = 0x4004000A;
+    mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0xA;
 }
 
 /*
@@ -76,7 +76,7 @@ func_8015DCFC)
 */
 void func_80153C4C( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_G4         *poly;
     s32             i;
     s32             buf;
@@ -85,16 +85,16 @@ void func_80153C4C( s32 n )
 
     rec = D_80156148;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == ABS( n ) ) {
-            rec->unk_4 = n;
+        if ( rec->id == ABS( n ) ) {
+            rec->id = n;
             return;
         }
     }
     rec = D_80156148;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             if ( D_80155808 == 0 ) {
                 // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length
                 // alone (sb) and the code twice; retail writes the whole tag word, length 8 and
@@ -138,7 +138,7 @@ fourth ordering table (as cdstg037's func_8015DE5C). The corners are locals of t
 retail reads all eight before it stores any
 ================
 */
-void func_80153DF0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80153DF0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     s32     spot;
@@ -157,16 +157,16 @@ void func_80153DF0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     k;
 
     ot = &arg->unk_0[3][1];
-    spot = D_8015F634->unk_30;
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    ox = D_8015F634->unk_1C[0]->scrollX;
-    oy = D_8015F634->unk_1C[0]->scrollY;
-    if ( D_8015F634->unk_10 & 0x60000000 ) {
+    spot = mainIface->currentRect;
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    ox = mainIface->layers[0]->scrollX;
+    oy = mainIface->layers[0]->scrollY;
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     for ( k = 0; k < 6; k++ ) {
@@ -196,7 +196,7 @@ tile), their draw mode, and a texture window of the whole page after them
 void func_8015407C( s32 n )
 {
     RECT            tw[3] = { { 0, 0, 128, 128 }, { 0, 128, 128, 128 }, { 0, 0, 256, 256 } };
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
@@ -205,9 +205,9 @@ void func_8015407C( s32 n )
 
     rec = D_80156148;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_C = -0x800;
             rec->unk_1C = -0x800;
             // RULE-EXCEPTION: R31, setSprt stores the length alone (sb); retail writes the
@@ -243,7 +243,7 @@ unk_C / 16 and unk_1C / 16 below the screen offset. While script variable 4 is 0
 step, the second at half the speed, and wrap in -0x800..0
 ================
 */
-void func_801542FC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801542FC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     SPRT        *sprt;
     u_long      *ot;
@@ -255,11 +255,11 @@ void func_801542FC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         j;
 
     ot = arg->unk_0[0] + 511;
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    step = D_8015F634->unk_18->player->stepZ;
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    step = mainIface->gameState->player->stepZ;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     addPrim( ot, &D_80157A80[buf] );
@@ -271,10 +271,10 @@ void func_801542FC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
             dy = rec->unk_1C / 16;
         }
         setXY0( sprt, x, dy + y );
-        if ( D_8015F634->unk_44->unk_0[4].n == 0 && D_8015F634->unk_44->unk_0[3].n != 0x80 ) {
-            D_8015F634->unk_44->unk_0[3].n++;
+        if ( mainIface->script->vars[4].n == 0 && mainIface->script->vars[3].n != 0x80 ) {
+            mainIface->script->vars[3].n++;
         }
-        bright = D_8015F634->unk_44->unk_0[3].n;
+        bright = mainIface->script->vars[3].n;
         setRGB0( sprt, bright, bright, bright );
         addPrim( ot, sprt );
         addPrim( ot, &D_80157A08[buf][j] );
@@ -306,10 +306,10 @@ for both ends, with a random speed 8..15 and z / speed steps
 */
 void func_801545D0( s32 i )
 {
-    D_80156D18[i].unk_0.vx = D_80156D18[i].unk_8.vx = D_8015F634->rand() % 320 - 160;
-    D_80156D18[i].unk_0.vy = D_80156D18[i].unk_8.vy = D_8015F634->rand() % 240 - 120;
-    D_80156D18[i].unk_0.vz = D_80156D18[i].unk_8.vz = D_8015F634->rand() % 512 + 512;
-    D_80156D18[i].unk_20 = D_80156D18[i].unk_22 = D_8015F634->rand() % 8 + 8;
+    D_80156D18[i].unk_0.vx = D_80156D18[i].unk_8.vx = mainIface->rand() % 320 - 160;
+    D_80156D18[i].unk_0.vy = D_80156D18[i].unk_8.vy = mainIface->rand() % 240 - 120;
+    D_80156D18[i].unk_0.vz = D_80156D18[i].unk_8.vz = mainIface->rand() % 512 + 512;
+    D_80156D18[i].unk_20 = D_80156D18[i].unk_22 = mainIface->rand() % 8 + 8;
     D_80156D18[i].unk_24 = 0;
     D_80156D18[i].unk_26 = 0;
     D_80156D18[i].unk_18 = 0;
@@ -328,19 +328,19 @@ speed steps, and the speed then 5 (15) more
 */
 void func_801547D8( s32 i )
 {
-    D_80156D18[i].unk_10.vx = D_8015F634->rand() % 320 - 160;
-    D_80156D18[i].unk_10.vy = D_8015F634->rand() % 240 - 120;
-    if ( D_8015F634->unk_44->unk_0[1].n == 0 ) {
-        D_80156D18[i].unk_10.vz = D_8015F634->rand() % 256 + 256;
-        D_80157718[i].unk_8 = D_8015F634->rand() % 8 + 12;
+    D_80156D18[i].unk_10.vx = mainIface->rand() % 320 - 160;
+    D_80156D18[i].unk_10.vy = mainIface->rand() % 240 - 120;
+    if ( mainIface->script->vars[1].n == 0 ) {
+        D_80156D18[i].unk_10.vz = mainIface->rand() % 256 + 256;
+        D_80157718[i].unk_8 = mainIface->rand() % 8 + 12;
     } else {
-        D_80157718[i].unk_8 = D_8015F634->rand() % 8 + 24;
-        D_80156D18[i].unk_10.vz = D_8015F634->rand() % 128 + 128;
+        D_80157718[i].unk_8 = mainIface->rand() % 8 + 24;
+        D_80156D18[i].unk_10.vz = mainIface->rand() % 128 + 128;
     }
     D_80157718[i].unk_0 = 0;
     D_80157718[i].unk_2 = 0;
     D_80157718[i].unk_4 = D_80156D18[i].unk_10.vz / D_80157718[i].unk_8;
-    if ( D_8015F634->unk_44->unk_0[1].n == 0 ) {
+    if ( mainIface->script->vars[1].n == 0 ) {
         D_80157718[i].unk_8 += 5;
     } else {
         D_80157718[i].unk_8 += 15;
@@ -359,7 +359,7 @@ func_801547D8) are set up
 */
 void func_80154AB8( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     LINE_F2         *line;
     TILE            *tile;
     s32             i;
@@ -378,9 +378,9 @@ void func_80154AB8( s32 n )
     D_80157A98 = 0;
     rec = D_80156148;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             // RULE-EXCEPTION: R31, setLineF2 / setTile and setSemiTrans store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 3 and no link,
             // and code 0x42 / 0x62 once
@@ -437,7 +437,7 @@ void func_80154C40( void )
         }
         if ( D_80156D18[i].unk_22 == 0 && D_80156D18[i].unk_24 == 1 ) {
             func_801545D0( i );
-            if ( D_8015F634->unk_44->unk_0[2].n == 1 ) {
+            if ( mainIface->script->vars[2].n == 1 ) {
                 D_80156D18[i].unk_26 = 1;
             }
         }
@@ -477,7 +477,7 @@ colour, to entry 509 of the first ordering table; then moves them (func_80154C40
 colour pick D_80157A98 on
 ================
 */
-void func_80154FD4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80154FD4( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     LINE_F2 *line;
@@ -485,15 +485,15 @@ void func_80154FD4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     i;
 
     ot = &arg->unk_0[0][509];
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    if ( D_8015F634->unk_44->unk_0[0].n == 1 && D_80157A38.vx != -0x400 ) {
+    if ( mainIface->script->vars[0].n == 1 && D_80157A38.vx != -0x400 ) {
         D_80157A38.vx -= 8;
     }
-    D_8015F634->RotMatrix( &D_80157A38, &D_80157A60 );
-    D_8015F634->ScaleMatrix( &D_80157A60, &D_80157A40 );
-    D_8015F634->TransMatrix( &D_80157A60, &D_80157A50 );
+    mainIface->RotMatrix( &D_80157A38, &D_80157A60 );
+    mainIface->ScaleMatrix( &D_80157A60, &D_80157A40 );
+    mainIface->TransMatrix( &D_80157A60, &D_80157A50 );
     gte_SetRotMatrix( &D_80157A60 );
     gte_SetTransMatrix( &D_80157A60 );
     for ( i = 0; i < 64; i++ ) {
@@ -530,9 +530,9 @@ s32 func_801552A0( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -550,22 +550,22 @@ script variable 5 (unk_14 its sine, unk_16 its cosine part; as cdstg087's func_8
 */
 void func_801552FC( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             actor;
     s32             dir;
     s32             i;
 
     rec = D_80156148;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             actor = func_801552A0( 58 );
-            rec->unk_8 = D_8015F634->unk_2C[actor].body.x << 4;
-            rec->unk_C = ( D_8015F634->unk_2C[actor].body.z + 32 ) << 4;
-            dir = D_8015F634->unk_44->unk_0[5].n;
-            rec->unk_14 = D_8015F634->rsin( dir ) / 1024 * 16;
-            rec->unk_16 = D_8015F634->rcos( dir ) / 1024 * 16;
+            rec->unk_8 = mainIface->actors[actor].body.x << 4;
+            rec->unk_C = ( mainIface->actors[actor].body.z + 32 ) << 4;
+            dir = mainIface->script->vars[5].n;
+            rec->unk_14 = mainIface->rsin( dir ) / 1024 * 16;
+            rec->unk_16 = mainIface->rcos( dir ) / 1024 * 16;
             return;
         }
     }
@@ -580,20 +580,20 @@ Update handler of func_801552FC's record: unless main's flags 0x60000000, puts t
 (as cdstg088's func_801530AC)
 ================
 */
-void func_80155420( unk800D2D38_t *rec )
+void func_80155420( progRec_t *rec )
 {
     s32 actor;
 
-    if ( D_8015F634->unk_10 & 0x60000000 ) {
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     actor = func_801552A0( 59 );
-    D_8015F634->unk_2C[actor].body.x = rec->unk_8 / 16;
-    D_8015F634->unk_2C[actor].body.z = rec->unk_C / 16;
+    mainIface->actors[actor].body.x = rec->unk_8 / 16;
+    mainIface->actors[actor].body.z = rec->unk_C / 16;
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
 }
@@ -616,14 +616,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_801558F4[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_801558F4[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_801558F4[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

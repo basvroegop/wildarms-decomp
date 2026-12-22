@@ -17,9 +17,9 @@ s32 func_801596A0( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -35,7 +35,7 @@ Sets flag n of the game's flag words (gameFlags)
 */
 void func_801596FC( s32 n )
 {
-    D_8015F634->unk_40[n / 32] |= 1 << ( n % 32 );
+    mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
@@ -50,10 +50,10 @@ void func_80159744( void )
 {
     fldActor_t *actor;
 
-    if ( D_8015F634->unk_18->leader->touched != 0 ) {
+    if ( mainIface->gameState->leader->touched != 0 ) {
         func_801596FC( 0x1E0 );
     }
-    actor = &D_8015F634->unk_2C[func_801596A0( D_8015F634->unk_44->unk_0[1].n )];
+    actor = &mainIface->actors[func_801596A0( mainIface->script->vars[1].n )];
     actor->def->item = -1;
 }
 
@@ -68,24 +68,24 @@ at -128 and gravity 4
 */
 void func_801597D0( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
     s32             actor;
 
     rec = D_8015A1A8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
-            actor = func_801596A0( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].body.x;
-            rec->unk_C = D_8015F634->unk_2C[actor].body.z;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
+            actor = func_801596A0( mainIface->script->vars[0].n );
+            rec->unk_8 = mainIface->actors[actor].body.x;
+            rec->unk_C = mainIface->actors[actor].body.z;
             rec->unk_14 = 0;
             rec->unk_16 = 0;
             rec->unk_18 = 0x380;
             rec->unk_1C = 0;
             rec->unk_1E = -128;
-            rec->unk_1A = D_8015F634->unk_44->unk_0[1].n;
+            rec->unk_1A = mainIface->script->vars[1].n;
             rec->unk_10 = 0;
             return;
         }
@@ -101,27 +101,27 @@ bounce. Each landing (896) sets main's flags 0x1000016 and halves the bounce; it
 bounce is gone
 ================
 */
-void func_801598B4( unk800D2D38_t *rec )
+void func_801598B4( progRec_t *rec )
 {
     s32 actor;
 
-    if ( D_8015F634->unk_10 & 0x60000004 ) {
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
     rec->unk_14 += rec->unk_1A;
     rec->unk_16 += rec->unk_1C += 4;
     if ( rec->unk_16 > 0x380 ) {
-        D_8015F634->unk_60 = 0x01000016;
+        mainIface->requests = MAPREQ_SOUND | 0x16;
         rec->unk_16 = 0x380;
         rec->unk_1C = rec->unk_1E = rec->unk_1E / 2;
         rec->unk_18 /= 3;
         if ( rec->unk_1C == 0 ) {
-            rec->unk_4 = 0;
+            rec->id = 0;
         }
     }
-    actor = func_801596A0( D_8015F634->unk_44->unk_0[0].n );
-    D_8015F634->unk_2C[actor].body.x = rec->unk_8 + rec->unk_14 / 16;
-    D_8015F634->unk_2C[actor].body.z = rec->unk_C + rec->unk_16 / 16;
+    actor = func_801596A0( mainIface->script->vars[0].n );
+    mainIface->actors[actor].body.x = rec->unk_8 + rec->unk_14 / 16;
+    mainIface->actors[actor].body.z = rec->unk_C + rec->unk_16 / 16;
 }
 
 /*
@@ -134,18 +134,18 @@ kind script variable 0, in state 0 with its frame count cleared
 */
 void func_80159A20( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
     s32             actor;
 
     rec = D_8015A1A8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
-            actor = func_801596A0( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].body.x;
-            rec->unk_C = D_8015F634->unk_2C[actor].body.z;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
+            actor = func_801596A0( mainIface->script->vars[0].n );
+            rec->unk_8 = mainIface->actors[actor].body.x;
+            rec->unk_C = mainIface->actors[actor].body.z;
             rec->unk_10 = 0;
             rec->unk_18 = 0;
             return;
@@ -162,26 +162,26 @@ variable 0 gets animation unk_26 0, then (state 1) walks right by 4 until past 6
 gets unk_8C 8 and the record ends
 ================
 */
-void func_80159ADC( unk800D2D38_t *rec )
+void func_80159ADC( progRec_t *rec )
 {
     s32 actor;
 
-    if ( D_8015F634->unk_10 & 0x60000004 ) {
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    actor = func_801596A0( D_8015F634->unk_44->unk_0[0].n );
+    actor = func_801596A0( mainIface->script->vars[0].n );
     switch ( rec->unk_10 ) {
     case 0:
         if ( ++rec->unk_18 > 60 ) {
-            D_8015F634->unk_2C[actor].body.layer = 0;
+            mainIface->actors[actor].body.layer = 0;
             rec->unk_10 = 1;
         }
         break;
     case 1:
-        D_8015F634->unk_2C[actor].body.x += 4;
-        if ( D_8015F634->unk_2C[actor].body.x > 688 ) {
-            D_8015F634->unk_2C[actor].state = 8;
-            rec->unk_4 = 0;
+        mainIface->actors[actor].body.x += 4;
+        if ( mainIface->actors[actor].body.x > 688 ) {
+            mainIface->actors[actor].state = 8;
+            rec->id = 0;
         }
         break;
     }
@@ -196,14 +196,14 @@ Puts id into the first free record of the map's 32 (unk_4 0), without an animati
 */
 void func_80159BF4( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 i;
 
     rec = D_8015A1A8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = id;
+            rec->anim = NULL;
             return;
         }
     }
@@ -217,18 +217,18 @@ Update handler: walks each party character right by 4 with the layer's view (x -
 on it; once one is past 672, script variable 1 goes to 1 and the record ends
 ================
 */
-void func_80159C3C( unk800D2D38_t *rec )
+void func_80159C3C( progRec_t *rec )
 {
     fldLayer_t      *layer;
     gameState_t     *game;
     s32             i;
     s32             id;
 
-    layer = D_8015F634->unk_1C[0];
-    if ( D_8015F634->unk_10 & 0x60000004 ) {
+    layer = mainIface->layers[0];
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {
@@ -236,8 +236,8 @@ void func_80159C3C( unk800D2D38_t *rec )
             layer->scrollX = game->places[id].body.x - 160;
             layer->scrollY = game->places[id].body.z - 120;
             if ( game->places[id].body.x > 672 ) {
-                D_8015F634->unk_44->unk_0[1].n = 1;
-                rec->unk_4 = 0;
+                mainIface->script->vars[1].n = 1;
+                rec->id = 0;
             }
         }
     }
@@ -253,14 +253,14 @@ Puts id into the first free record of the map's 32 (unk_4 0), without an animati
 */
 void func_80159D08( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 i;
 
     rec = D_8015A1A8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = id;
+            rec->anim = NULL;
             return;
         }
     }
@@ -271,10 +271,10 @@ void func_80159D08( s32 id )
 func_80159D50
 ================
 */
-void func_80159D50( unk800D2D38_t *rec )
+void func_80159D50( progRec_t *rec )
 {
-    D_8015F634->unk_60 = 0x02000000;
-    rec->unk_4 = 0;
+    mainIface->requests = MAPREQ_KNOCK_BACK;
+    rec->id = 0;
 }
 
 // the handlers main runs, by script argument
@@ -295,14 +295,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015A158[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015A158[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015A158[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
@@ -320,8 +320,8 @@ void func_80159E18( void )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
-    actor = D_8015F634->unk_2C;
+    n = mainIface->actorCount;
+    actor = mainIface->actors;
     for ( i = 0; i < n; i++, actor++ ) {
         if ( actor->def->kind == 0x76 ) {
             actor->anim.flags |= 0x400;
@@ -341,10 +341,10 @@ void func_80159E84( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 INCLUDE_RODATA("asm/cdstg061/nonmatchings/A6A0", D_8014F040);

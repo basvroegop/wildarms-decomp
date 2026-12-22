@@ -12,7 +12,7 @@ func_80158290
 */
 s32 func_80158290( void )
 {
-    return D_8015F634->unk_18->player->unk_E0;
+    return mainIface->gameState->player->unk_E0;
 }
 
 /*
@@ -27,9 +27,9 @@ s32 func_801582B8( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -45,7 +45,7 @@ Sets flag n of the game's flag words (gameFlags)
 */
 void func_80158314( s32 n )
 {
-    D_8015F634->unk_40[n / 32] |= 1 << ( n % 32 );
+    mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
@@ -60,10 +60,10 @@ void func_8015835C( void )
 {
     fldActor_t *actor;
 
-    if ( D_8015F634->unk_18->leader->touched != 0 ) {
+    if ( mainIface->gameState->leader->touched != 0 ) {
         func_80158314( 0x1E0 );
     }
-    actor = &D_8015F634->unk_2C[func_801582B8( D_8015F634->unk_44->unk_0[1].n )];
+    actor = &mainIface->actors[func_801582B8( mainIface->script->vars[1].n )];
     actor->def->item = -1;
 }
 
@@ -78,7 +78,7 @@ n and sets up both buffers' four sprites (160 x 128 each, a 2 x 2 tiling of the 
 */
 void func_801583E8( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
@@ -86,15 +86,15 @@ void func_801583E8( s32 n )
 
     rec = D_80159810;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_80159810;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_C = 0;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x64 at once, as in
             // cdstg074's func_80155974
@@ -124,7 +124,7 @@ sprites at the view's origin less 64 in y, in the colour of main's unk_34 (unk_6
 and adds them and their draw mode to the ordering table (as cdstg087's func_8015664C)
 ================
 */
-void func_80158518( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80158518( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -136,14 +136,14 @@ void func_80158518( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     k;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    r = D_8015F634->unk_34->unk_6;
-    g = D_8015F634->unk_34->unk_A;
-    b = D_8015F634->unk_34->unk_E;
+    r = mainIface->tint->r;
+    g = mainIface->tint->g;
+    b = mainIface->tint->b;
     for ( k = 0; k < 4; k++ ) {
         sprt = &D_8015A240[buf][k];
         setXY0( sprt, k % 2 * 160 + x, k / 2 * 128 - 64 + y );
@@ -161,14 +161,14 @@ Puts a record at a random point of the screen (in 16ths), with unk_1A cleared, a
 of -16..15, a random speed of 24..47 (unk_8) and a random unk_C of 8..22, even
 ================
 */
-void func_80158664( unk800D2D38_t *rec )
+void func_80158664( progRec_t *rec )
 {
-    rec->unk_14 = ( D_8015F634->rand() % 320 - 160 ) * 16;
-    rec->unk_16 = ( D_8015F634->rand() % 240 - 120 ) * 16;
+    rec->unk_14 = ( mainIface->rand() % 320 - 160 ) * 16;
+    rec->unk_16 = ( mainIface->rand() % 240 - 120 ) * 16;
     rec->unk_1A = 0;
-    rec->unk_1E = D_8015F634->rand() % 32 - 16;
-    rec->unk_8 = D_8015F634->rand() % 24 + 24;
-    rec->unk_C = D_8015F634->rand() % 8 * 2 + 8;
+    rec->unk_1E = mainIface->rand() % 32 - 16;
+    rec->unk_8 = mainIface->rand() % 24 + 24;
+    rec->unk_C = mainIface->rand() % 8 * 2 + 8;
 }
 
 /*
@@ -182,13 +182,13 @@ n at a random point (func_80158664), each with its own animation record (resourc
 */
 void func_801587F4( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             count;
     s32             i;
 
     rec = D_80159810;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 2 ) {
+        if ( rec->id == 2 ) {
             return;
         }
     }
@@ -198,17 +198,17 @@ void func_801587F4( s32 n )
         if ( count >= 20 ) {
             return;
         }
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             func_80158664( rec );
-            rec->unk_0 = &D_80159C10[i];
-            rec->unk_0->flags = 0x1000;
-            rec->unk_0->depth = 1;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = 14;
-            rec->unk_0->pos.vy = -136;
+            rec->anim = &D_80159C10[i];
+            rec->anim->flags = 0x1000;
+            rec->anim->depth = 1;
+            rec->anim->resId = 400;
+            rec->anim->entry = 14;
+            rec->anim->pos.vy = -136;
             count++;
-            rec->unk_0->pos.vz = 0;
+            rec->anim->pos.vz = 0;
         }
     }
 }
@@ -223,21 +223,21 @@ sin( unk_1A ) / 256 in x, and moves it by (unk_1E, unk_C) against the player's s
 round the screen; the sway's angle goes on by unk_8 (as cdstg044's func_8015A570)
 ================
 */
-void func_80158914( unk800D2D38_t *rec )
+void func_80158914( progRec_t *rec )
 {
     s32 dx;
     s32 dz;
 
-    dx = D_8015F634->unk_18->player->stepX * 16;
-    dz = D_8015F634->unk_18->player->stepZ * 16;
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    dx = mainIface->gameState->player->stepX * 16;
+    dz = mainIface->gameState->player->stepZ * 16;
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
     }
-    rec->unk_0->pos.vx = rec->unk_14 / 16 - D_8015F634->rsin( rec->unk_1A ) / 256;
-    rec->unk_0->pos.vy = rec->unk_16 / 16;
+    rec->anim->pos.vx = rec->unk_14 / 16 - mainIface->rsin( rec->unk_1A ) / 256;
+    rec->anim->pos.vy = rec->unk_16 / 16;
     rec->unk_14 += rec->unk_1E - dx;
     rec->unk_16 += rec->unk_C - dz;
     rec->unk_1A += rec->unk_8;
@@ -267,7 +267,7 @@ cdstg027's func_8015DFB8)
 */
 void func_80158A8C( s32 n )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 count;
     s32 i;
 
@@ -279,18 +279,18 @@ void func_80158A8C( s32 n )
         if ( count >= 3 ) {
             return;
         }
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_1E = count * 16 + 1;
             if ( rec->unk_1E != 1 ) {
-                rec->unk_1E += D_8015F634->rand() & 7;
+                rec->unk_1E += mainIface->rand() & 7;
             }
             rec->unk_10 = i;
             rec->unk_1C = i;
-            rec->unk_18 = D_8015F634->rand() & 1;
+            rec->unk_18 = mainIface->rand() & 1;
             rec->unk_8 = count;
             count++;
-            rec->unk_0 = NULL;
+            rec->anim = NULL;
         }
     }
 }
@@ -308,63 +308,63 @@ waits again (unk_1E 1, no animation) while script variable 0 is 0, else ends (as
 func_8015E0A8)
 ================
 */
-void func_80158BB8( unk800D2D38_t *rec )
+void func_80158BB8( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
 
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
     if ( rec->unk_8 == 0 ) {
-        D_8015A214 -= D_8015F634->unk_18->player->stepX;
-        D_8015A218 -= D_8015F634->unk_18->player->stepZ;
+        D_8015A214 -= mainIface->gameState->player->stepX;
+        D_8015A218 -= mainIface->gameState->player->stepZ;
     }
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
-            rec->unk_0 = &D_80159C10[rec->unk_1C];
-            rec->unk_0->flags = 0x1200;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = 13;
-            rec->unk_0->pos.vx = D_8015A214;
-            rec->unk_0->pos.vy = D_8015A218;
-            rec->unk_0->pos.vz = 0;
-            rec->unk_0->depth = 1;
-            rec->unk_14 = D_8015F634->rand() & 0x1F;
+            rec->anim = &D_80159C10[rec->unk_1C];
+            rec->anim->flags = 0x1200;
+            rec->anim->resId = 400;
+            rec->anim->entry = 13;
+            rec->anim->pos.vx = D_8015A214;
+            rec->anim->pos.vy = D_8015A218;
+            rec->anim->pos.vz = 0;
+            rec->anim->depth = 1;
+            rec->unk_14 = mainIface->rand() & 0x1F;
             rec->unk_1A = 0;
         }
     } else {
         rec->unk_1A += rec->unk_14;
         if ( rec->unk_18 != 0 ) {
-            rec->unk_0->pos.vx += rec->unk_1A >> 5;
+            rec->anim->pos.vx += rec->unk_1A >> 5;
         } else {
-            rec->unk_0->pos.vx -= rec->unk_1A >> 5;
+            rec->anim->pos.vx -= rec->unk_1A >> 5;
         }
         rec->unk_1A &= 0x1F;
-        rec->unk_0->pos.vy--;
-        rec->unk_0->pos.vx -= D_8015F634->unk_18->player->stepX;
-        rec->unk_0->pos.vy -= D_8015F634->unk_18->player->stepZ;
-        if ( rec->unk_0->pos.vx < -192 ) {
-            rec->unk_0->pos.vx = -192;
+        rec->anim->pos.vy--;
+        rec->anim->pos.vx -= mainIface->gameState->player->stepX;
+        rec->anim->pos.vy -= mainIface->gameState->player->stepZ;
+        if ( rec->anim->pos.vx < -192 ) {
+            rec->anim->pos.vx = -192;
         }
-        if ( rec->unk_0->pos.vx > 192 ) {
-            rec->unk_0->pos.vx = 192;
+        if ( rec->anim->pos.vx > 192 ) {
+            rec->anim->pos.vx = 192;
         }
-        if ( rec->unk_0->pos.vy < -152 ) {
-            rec->unk_0->pos.vy = -152;
+        if ( rec->anim->pos.vy < -152 ) {
+            rec->anim->pos.vy = -152;
         }
-        if ( rec->unk_0->pos.vy > 152 ) {
-            rec->unk_0->pos.vy = 152;
+        if ( rec->anim->pos.vy > 152 ) {
+            rec->anim->pos.vy = 152;
         }
-        anim = rec->unk_0;
+        anim = rec->anim;
         entry = &anim->entries[anim->entry];
         if ( anim->hold == 0x8000 || ( anim->hold == 1 && anim->frame + 1 == entry->count ) ) {
-            if ( D_8015F634->unk_44->unk_0[0].n == 0 ) {
+            if ( mainIface->script->vars[0].n == 0 ) {
                 rec->unk_1E = 1;
-                rec->unk_0 = NULL;
+                rec->anim = NULL;
                 return;
             }
-            rec->unk_4 = 0;
+            rec->id = 0;
         }
     }
 }
@@ -380,7 +380,7 @@ record (resource 400, entry 13) there
 */
 void func_80158EC8( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             count;
     s32             i;
 
@@ -390,23 +390,23 @@ void func_80158EC8( s32 n )
         if ( count >= 8 ) {
             return;
         }
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_8 = 0;
             rec->unk_C = -64;
-            rec->unk_1E = D_8015F634->rand() & 0xFFF;
+            rec->unk_1E = mainIface->rand() & 0xFFF;
             rec->unk_18 = count;
             rec->unk_14 = 0;
             rec->unk_16 = 0;
-            rec->unk_0 = &D_80159C10[i];
-            rec->unk_0->flags = 0x1200;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = 13;
-            rec->unk_0->pos.vx = rec->unk_8;
-            rec->unk_0->pos.vy = rec->unk_C;
+            rec->anim = &D_80159C10[i];
+            rec->anim->flags = 0x1200;
+            rec->anim->resId = 400;
+            rec->anim->entry = 13;
+            rec->anim->pos.vx = rec->unk_8;
+            rec->anim->pos.vy = rec->unk_C;
             count++;
-            rec->unk_0->pos.vz = 0;
-            rec->unk_0->depth = 1;
+            rec->anim->pos.vz = 0;
+            rec->anim->depth = 1;
         }
     }
 }
@@ -421,22 +421,22 @@ sin / 2048), and the record ends once the animation has played its entry to the 
 stopped)
 ================
 */
-void func_80159000( unk800D2D38_t *rec )
+void func_80159000( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
 
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_14 += D_8015F634->rcos( rec->unk_1E ) / 2048;
-    rec->unk_16 += D_8015F634->rsin( rec->unk_1E ) / 2048;
-    rec->unk_0->pos.vx = rec->unk_14 + rec->unk_8;
-    rec->unk_0->pos.vy = rec->unk_16 + rec->unk_C;
-    anim = rec->unk_0;
+    rec->unk_14 += mainIface->rcos( rec->unk_1E ) / 2048;
+    rec->unk_16 += mainIface->rsin( rec->unk_1E ) / 2048;
+    rec->anim->pos.vx = rec->unk_14 + rec->unk_8;
+    rec->anim->pos.vy = rec->unk_16 + rec->unk_C;
+    anim = rec->anim;
     entry = &anim->entries[anim->entry];
     if ( anim->hold == 0x8000 || ( anim->hold == 1 && anim->frame + 1 == entry->count ) ) {
-        rec->unk_4 = 0;
+        rec->id = 0;
     }
 }
 
@@ -449,14 +449,14 @@ Puts id into the first free record of the map's 32 (unk_4 0), without an animati
 */
 void func_8015911C( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 i;
 
     rec = D_80159810;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = id;
+            rec->anim = NULL;
             return;
         }
     }
@@ -467,10 +467,10 @@ void func_8015911C( s32 id )
 func_80159164
 ================
 */
-void func_80159164( unk800D2D38_t *rec )
+void func_80159164( progRec_t *rec )
 {
-    D_8015F634->unk_60 = 0x02000000;
-    rec->unk_4 = 0;
+    mainIface->requests = MAPREQ_KNOCK_BACK;
+    rec->id = 0;
 }
 
 /*
@@ -484,22 +484,22 @@ SVECTOR by value (x and y read): func_80159394 passes an animation's unk_26
 */
 void func_8015917C( SVECTOR pos )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_80159810;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = 7;
+        if ( rec->id == 0 ) {
+            rec->id = 7;
             rec->unk_10 = 0;
-            rec->unk_0 = &D_80159C10[i];
-            rec->unk_0->flags = 0x1002;
-            rec->unk_0->depth = 2;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = 21;
-            rec->unk_0->pos.vx = pos.vx;
-            rec->unk_0->pos.vy = pos.vy - 16;
-            rec->unk_0->pos.vz = 0;
+            rec->anim = &D_80159C10[i];
+            rec->anim->flags = 0x1002;
+            rec->anim->depth = 2;
+            rec->anim->resId = 400;
+            rec->anim->entry = 21;
+            rec->anim->pos.vx = pos.vx;
+            rec->anim->pos.vy = pos.vy - 16;
+            rec->anim->pos.vz = 0;
             return;
         }
     }
@@ -512,13 +512,13 @@ func_80159240
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_80159240( unk800D2D38_t *rec )
+s32 func_80159240( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
     s32 done;
 
-    anim = rec->unk_0;
+    anim = rec->anim;
     done = 0;
     entry = &anim->entries[anim->entry];
     if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
@@ -534,10 +534,10 @@ func_80159290
 Update handler: ends the record after 41 frames
 ================
 */
-void func_80159290( unk800D2D38_t *rec )
+void func_80159290( progRec_t *rec )
 {
     if ( ++rec->unk_10 > 40 ) {
-        rec->unk_4 = 0;
+        rec->id = 0;
     }
 }
 
@@ -552,7 +552,7 @@ the left edge) and y -152 (as cdstg074's func_80155BD8)
 */
 void func_801592B8( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             count;
     s32             i;
 
@@ -562,18 +562,18 @@ void func_801592B8( s32 n )
         if ( count >= 3 ) {
             return;
         }
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_10 = D_801597A0[count];
             rec->unk_8 = 0;
-            rec->unk_0 = &D_80159C10[i];
-            rec->unk_0->flags = 0x1000;
-            rec->unk_0->depth = 3;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = 20;
-            rec->unk_0->pos.vx = D_80159798[count] - 160;
-            rec->unk_0->pos.vy = -152;
-            rec->unk_0->pos.vz = 0;
+            rec->anim = &D_80159C10[i];
+            rec->anim->flags = 0x1000;
+            rec->anim->depth = 3;
+            rec->anim->resId = 400;
+            rec->anim->entry = 20;
+            rec->anim->pos.vx = D_80159798[count] - 160;
+            rec->anim->pos.vy = -152;
+            rec->anim->pos.vz = 0;
             count++;
         }
     }
@@ -588,21 +588,21 @@ end); then the animation sinks 4 a frame, every 6th frame func_8015917C starts a
 position, and the record ends below y 152
 ================
 */
-void func_80159394( unk800D2D38_t *rec )
+void func_80159394( progRec_t *rec )
 {
     if ( rec->unk_10 != 0 ) {
         if ( --rec->unk_10 == 0 ) {
-            D_8015F634->unk_60 = 0x1040003;
+            mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x3;
         }
         return;
     }
-    rec->unk_0->pos.vy += 4;
+    rec->anim->pos.vy += 4;
     if ( rec->unk_8 % 6 == 0 ) {
-        func_8015917C( rec->unk_0->pos );
+        func_8015917C( rec->anim->pos );
     }
     rec->unk_8++;
-    if ( rec->unk_0->pos.vy > 152 ) {
-        rec->unk_4 = 0;
+    if ( rec->anim->pos.vy > 152 ) {
+        rec->id = 0;
     }
 }
 
@@ -627,14 +627,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_801597A8[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_801597A8[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_801597A8[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

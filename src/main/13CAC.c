@@ -5,8 +5,8 @@
 // place name (invented names, R7; unit name a placeholder, boundary evidence in
 // reports/units.md)
 
-#define D_8010E148_AS_MEMBER    /* decision R: see 62670.h */
-#define D_8010DFB8_AS_EXT       /* decision R: see game_state.h */
+#define WON_MAP_AS_MEMBER    /* decision R: see 62670.h */
+#define SCRIPT_BLOCK_AS_EXT       /* decision R: see game_state.h */
 #include "common.h"
 #include "main/main.h"
 
@@ -15,10 +15,10 @@
 #include <memory.h>
 #include <inline_c.h>
 
-// BUG: this unit was compiled against a larger D_8010DFB8 that holds D_8010E148 at +0x190
+// BUG: this unit was compiled against a larger scriptBlock that holds wonMap at +0x190
 // (decision R): Fld_Resume forms the word's address once in a register for the test and the
 // store, which GCC 2.7 does only for a member of an object that is not small data
-extern unk8010DFB8Ext_t D_8010DFB8;     // RULE-EXCEPTION: R2, decision R
+extern scriptBlockExt_t scriptBlock;     // RULE-EXCEPTION: R2, decision R
 
 // .sdata
 // a named array, not a literal: Menu_EnterOverlayScreen's directory name "UT0" is the
@@ -147,18 +147,18 @@ void Fld_Resume( s32 flag )
 
     switch ( flag ) {
     case RUNF_BATTLE:
-        D_8012D228.unk_1A |= 0x80;
+        padBlock.flags |= MOUSEF_OFF;
         SetMouse( 1, 312, 24 );
         vsyncMode = 0;
         if ( runFlags & RUNF_DEFEATED ) {
-            D_8010DFB8.unk_190 = 0;
+            scriptBlock.wonMap = 0;
             Sys_LoadPcImages();
             Fld_ClearLeaderImage();
             Game_Restart();
             return;
         }
-        if ( D_8010DFB8.unk_190 != 0 ) {
-            D_8010DFB8.unk_190 = 0;
+        if ( scriptBlock.wonMap != 0 ) {
+            scriptBlock.wonMap = 0;
             do {
                 Fld_SeekMap();
                 while ( ( i = Cd_Poll() ) > 0 ) {
@@ -466,7 +466,7 @@ void *Sys_GetDevBuffer( s32 id )
 Sys_InitPads
 
 Starts the controllers, through libetc or the BIOS by attractMode; the BIOS fills the two
-buffers of D_8012D228, which the mouse is read from too
+buffers of padBlock, which the mouse is read from too
 ================
 */
 void Sys_InitPads( void )
@@ -474,8 +474,8 @@ void Sys_InitPads( void )
     if ( attractMode ) {
         PadInit( 0 );
     } else {
-        InitPAD( (char *)D_8012D228.unk_1B[0], 0x22, (char *)D_8012D228.unk_1B[1], 0x22 );
-        InitMouse( (char *)D_8012D228.unk_1B[0], (char *)D_8012D228.unk_1B[1] );
+        InitPAD( (char *)padBlock.bufs[0], 0x22, (char *)padBlock.bufs[1], 0x22 );
+        InitMouse( (char *)padBlock.bufs[0], (char *)padBlock.bufs[1] );
         StartPAD();
         ChangeClearPAD( 0 );
     }
@@ -524,8 +524,8 @@ void Sys_InitMouse( void )
     padPressed = 0;
     padReleased = 0;
     padHeldLast = padHeld = PadRead( 1 );
-    D_8012D228.unk_1A = 0x80;
-    D_8012D228.unk_18 = 0;
+    padBlock.flags = MOUSEF_OFF;
+    padBlock.unk_18 = 0;
     for ( i = 0; i < 2; i++ ) {
         SetDrawMode( &mouseCursor[i].mode, 0, 0, GetTPage( 0, 1, 0x380, 0x100 ), &noTexWindow );
     }
@@ -651,18 +651,18 @@ s32 Sys_ReadPads( void )
         } else {
             padHeld = 0;
             for ( i = 0; i < 2; i++ ) {
-                if ( D_8012D228.unk_1B[i][0] != 0 ) {
+                if ( padBlock.bufs[i][0] != 0 ) {
                     continue;
                 }
-                if ( D_8012D228.unk_1B[i][1] == 0x41 ) {
-                    padHeld |= ~( D_8012D228.unk_1B[i][2] << 8 | 0xFFFF0000
-                                  | D_8012D228.unk_1B[i][3] );
+                if ( padBlock.bufs[i][1] == 0x41 ) {
+                    padHeld |= ~( padBlock.bufs[i][2] << 8 | 0xFFFF0000
+                                  | padBlock.bufs[i][3] );
                 }
-                if ( D_8012D228.unk_1B[i][1] == 0x12 ) {
-                    if ( PAD_IN( D_8012D228.unk_0.buttons, 16 ) ) {
+                if ( padBlock.bufs[i][1] == 0x12 ) {
+                    if ( PAD_IN( padBlock.mouse.buttons, 16 ) ) {
                         padHeld |= padActionMasks[18][0];
                     }
-                    if ( PAD_IN( D_8012D228.unk_0.buttons, 17 ) ) {
+                    if ( PAD_IN( padBlock.mouse.buttons, 17 ) ) {
                         padHeld |= padActionMasks[19][0];
                     }
                 }
@@ -823,8 +823,8 @@ s32 func_8002652C( void )
 ================
 Gfx_AddMouseCursor
 
-Adds the mouse cursor of frame buffer i to ot, while a mouse is read (D_8012D228.unk_1A bits
-0-1) and the cursor is not hidden (bit 7), outside a script unless RUNF_SCREEN or
+Adds the mouse cursor of frame buffer i to ot, while a mouse is read or placed
+(MOUSEF_READ, MOUSEF_PLACE) and MOUSEF_OFF is clear, outside a script unless RUNF_SCREEN or
 RUNF_BATTLE is set
 ================
 */
@@ -833,7 +833,7 @@ void Gfx_AddMouseCursor( u_long *ot, s32 i )
     mouseCursor_t   *cur;
 
     cur = &mouseCursor[i];
-    if ( !( D_8012D228.unk_1A & 3 ) || ( D_8012D228.unk_1A & 0x80 ) ) {
+    if ( !( padBlock.flags & ( MOUSEF_READ | MOUSEF_PLACE ) ) || ( padBlock.flags & MOUSEF_OFF ) ) {
         return;
     }
     if ( runFlags & RUNF_SCRIPT ) {
@@ -846,8 +846,8 @@ void Gfx_AddMouseCursor( u_long *ot, s32 i )
     SetShadeTex( &cur->sprt, 1 );
     cur->sprt.clut = GetClut( 0x3D0, 0x101 );
     // the low half of the mouse position: retail adds 0xFFFB, not -5
-    setXY0( &cur->sprt, (u16)D_8012D228.unk_0.x - 5 + gameSettings.screenX,
-            D_8012D228.unk_0.y + gameSettings.screenY );
+    setXY0( &cur->sprt, (u16)padBlock.mouse.x - 5 + gameSettings.screenX,
+            padBlock.mouse.y + gameSettings.screenY );
     setWH( &cur->sprt, 16, 16 );
     setUV0( &cur->sprt, 0x28, 0x18 );
     AddPrim( ot, &cur->sprt );
@@ -1092,10 +1092,10 @@ s32 Fld_FindRect( s32 x, s32 z, s16 *bounds )
 
     found = 0;
     for ( i = 0; i < 64 && !found; i++ ) {
-        tx0 = Fld_GetRect( i )->unk_0;
-        tz0 = Fld_GetRect( i )->unk_2;
-        tx1 = Fld_GetRect( i )->unk_4;
-        tz1 = Fld_GetRect( i )->unk_6;
+        tx0 = Fld_GetRect( i )->x0;
+        tz0 = Fld_GetRect( i )->z0;
+        tx1 = Fld_GetRect( i )->x1;
+        tz1 = Fld_GetRect( i )->z1;
         x0 = tx0 * 16;
         z0 = tz0 * 16;
         if ( tx1 & 0xF000 ) {
@@ -1110,9 +1110,9 @@ s32 Fld_FindRect( s32 x, s32 z, s16 *bounds )
         }
         if ( x >= x0 && x < x1 && z >= z0 && z < z1 ) {
             found = i + 1;
-        } else if ( Fld_GetRect( i )->unk_8 & 0xF0 ) {
-            tx2 = Fld_GetRect( i )->unk_A;
-            tz2 = Fld_GetRect( i )->unk_C;
+        } else if ( Fld_GetRect( i )->setup & 0xF0 ) {
+            tx2 = Fld_GetRect( i )->partX;
+            tz2 = Fld_GetRect( i )->partZ;
             x2 = tx2 * 16;
             z2 = tz2 * 16;
             if ( tx1 & 0xF000 ) {
@@ -1163,8 +1163,8 @@ s32 Fld_EnterRect( s32 x, s32 z )
         }
     }
     i = found - 1;
-    Fld_CallMapProgram( ( Fld_GetRect( i )->unk_8 >> 8 ) & 0xF );
-    nextOtMask = Fld_GetRect( i )->unk_8 >> 12;
+    Fld_CallMapProgram( ( Fld_GetRect( i )->setup >> 8 ) & 0xF );
+    nextOtMask = Fld_GetRect( i )->setup >> 12;
     if ( nextOtMask == 0 ) {
         nextOtMask = 15;
     }
@@ -1182,12 +1182,12 @@ Sets up layer record rec from rectangle i of fldMap.rects: the layer's nibble of
 */
 void Fld_SetupLayer( fldLayer_t *rec, s32 layer, s32 i )
 {
-    unk8012D134_t   *cur;
+    mapRect_t   *cur;
     u16             c;
 
-    if ( ( Fld_GetRect( i )->unk_8 >> ( layer * 4 ) ) & 0xF ) {
+    if ( ( Fld_GetRect( i )->setup >> ( layer * 4 ) ) & 0xF ) {
         rec->flags = LAYERF_DRAWN | LAYERF_DIRTY_ALL;
-        rec->otPair = ( ( Fld_GetRect( i )->unk_8 >> ( layer * 4 ) ) & 0xF ) - 1;
+        rec->otPair = ( ( Fld_GetRect( i )->setup >> ( layer * 4 ) ) & 0xF ) - 1;
         rec->grid->dirty = 1;
     } else {
         rec->otPair = 1;
@@ -1200,21 +1200,21 @@ void Fld_SetupLayer( fldLayer_t *rec, s32 layer, s32 i )
         }
     }
     if ( layer ) {
-        rec->srcX = ( Fld_GetRect( i )->unk_A - Fld_GetRect( i )->unk_0 ) * 16;
-        rec->srcY = ( Fld_GetRect( i )->unk_C - Fld_GetRect( i )->unk_2 ) * 16;
+        rec->srcX = ( Fld_GetRect( i )->partX - Fld_GetRect( i )->x0 ) * 16;
+        rec->srcY = ( Fld_GetRect( i )->partZ - Fld_GetRect( i )->z0 ) * 16;
     } else {
         rec->srcX = 0;
         rec->srcY = 0;
     }
-    c = Fld_GetRect( i )->unk_14;
+    c = Fld_GetRect( i )->bgColour;
     Fld_SetBgColour( ( c >> 7 ) & 0xF8, ( c >> 2 ) & 0xF8, ( c & 0x1F ) << 3 );
-    D_8011FB28.unk_0 = 0;
-    D_8011FB28.unk_2 = 0;
-    D_8011FB28.unk_4 = 0;
+    mapTint.on = 0;
+    mapTint.frames = 0;
+    mapTint.step = 0;
     cur = Fld_GetRect( currentRect );
-    D_8011FB28.unk_6 = D_8011FB28.unk_8 = cur->unk_16;
-    D_8011FB28.unk_A = D_8011FB28.unk_C = cur->unk_17;
-    D_8011FB28.unk_E = D_8011FB28.unk_10 = cur->unk_18;
+    mapTint.r = mapTint.rTo = cur->tintR;
+    mapTint.g = mapTint.gTo = cur->tintG;
+    mapTint.b = mapTint.bTo = cur->tintB;
     if ( !worldMode ) {
         Fld_RefreshEncounters();
         Fld_FindEncounters();
@@ -1239,10 +1239,10 @@ void Fld_PlaceLayer( fldLayer_t *rec )
     s16 tx;
     s16 tz;
 
-    rec->parallax = Fld_GetRect( currentRect )->unk_E;
+    rec->parallax = Fld_GetRect( currentRect )->parallax;
     rec->unk_50 = Fld_GetRect( currentRect )->unk_F;
-    rec->driftX = Fld_GetRect( currentRect )->unk_10;
-    rec->driftY = Fld_GetRect( currentRect )->unk_11;
+    rec->driftX = Fld_GetRect( currentRect )->driftX;
+    rec->driftY = Fld_GetRect( currentRect )->driftY;
     if ( worldMode ) {
         if ( worldMode & WORLDF_FLYING ) {
             rec->scrollX = ( gameState.leader->body.x - viewW / 2 ) & FLD_WORLD_MASK;
@@ -1271,14 +1271,14 @@ void Fld_PlaceLayer( fldLayer_t *rec )
             rec->scrollY = scrollBounds[1] + dy;
         }
     }
-    n = Fld_GetRect( currentRect )->unk_12;
+    n = Fld_GetRect( currentRect )->wrapX;
     if ( n ) {
         tx = n + ( scrollBounds[0] + rec->srcX ) / 16;
     } else {
         tx = 0;
     }
     rec->wrapX = tx;
-    n = Fld_GetRect( currentRect )->unk_13;
+    n = Fld_GetRect( currentRect )->wrapY;
     tz = 0;
     if ( n ) {
         tz = n + ( scrollBounds[1] + rec->srcY ) / 16;
@@ -1638,9 +1638,9 @@ void Fld_DrawLayer( fldLayer_t *rec, s32 buf, u32 n )
     count = &D_8012D750[n][buf];
     entry = &quadLists[n].quads[*count];
     depth = &quadLists[n].depths[*count];
-    r = D_8011FB28.unk_6;
-    g = D_8011FB28.unk_A;
-    b = D_8011FB28.unk_E;
+    r = mapTint.r;
+    g = mapTint.g;
+    b = mapTint.b;
     ft4 = &D_800EB9D8[buf][0][D_8012D800[n][buf] + D_8012D780[n][buf]];
     ft4Flag = &D_80104F70[buf][0][D_8012D800[n][buf] + D_8012D780[n][buf]];
     top = &D_80106538[buf][0][D_8012DB00[n][buf] + D_8012DAA8[n][buf]];
@@ -1881,9 +1881,9 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
     semiFlag = &D_8010E1B8[buf][0][D_8012D848[n][buf] + D_8012D790[n][buf]];
     dim = 0x80 - glow;
     lit = glow;
-    r = D_8011FB28.unk_6;
-    g = D_8011FB28.unk_A;
-    b = D_8011FB28.unk_E;
+    r = mapTint.r;
+    g = mapTint.g;
+    b = mapTint.b;
     map = rec->cells;
     tiles = rec->tiles;
     pts = rec->gridXY;
@@ -2138,9 +2138,9 @@ void Fld_DrawWorldLayer( fldLayer_t *rec, s32 buf, s32 layer )
     top = &D_80106538[buf][0][D_8012DB00[layer][buf]];
     topFlag = &D_8010EB20[buf][0][D_8012DB00[layer][buf]];
     mask = fldMap.unk_70;
-    r = D_8011FB28.unk_6;
-    g = D_8011FB28.unk_A;
-    b = D_8011FB28.unk_E;
+    r = mapTint.r;
+    g = mapTint.g;
+    b = mapTint.b;
     y = rec->tileY;
     masked = worldMode & WORLDF_FLYING;
     map = rec->cells;
@@ -3030,7 +3030,7 @@ void Fld_QueueItemIcon( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *vie
         p = &list->quads[i].poly[displayState.buffer];
         z = &list->depths[i];
         setcode( p, 0x2C );
-        setRGB0( p, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
+        setRGB0( p, mapTint.r, mapTint.g, mapTint.b );
         p->tpage = GetTPage( 0, 0, 0x340, 0x100 );
         p->clut = GetClut( itemNames[anim->entry]->palette * 16, 0x1F3 );
         u = anim->entry % 20 * 12;
@@ -3230,7 +3230,7 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
             } else if ( f8 ) {
                 setRGB0( poly, anim->r, anim->g, anim->b );
             } else {
-                setRGB0( poly, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
+                setRGB0( poly, mapTint.r, mapTint.g, mapTint.b );
             }
             if ( anim->resId >= 104 && anim->resId <= 106 ) {
                 if ( ( flags & 0x10 ) ) {
@@ -3461,7 +3461,7 @@ void Fld_AddQuadLists( u_long **ot, s32 buf )
         if ( ( fldLayers[i].flags & LAYERF_WINDOWS ) && windowsOn == 0 ) {
             continue;
         }
-        if ( D_80120340.unk_0 == 0 ) {
+        if ( viewClip.state == VIEWCLIP_OFF ) {
             rect.x = gameSettings.screenX;
             rect.y = gameSettings.screenY + displayState.buffer * gameSettings.screenH;
             rect.w = gameSettings.screenW;
@@ -3636,8 +3636,8 @@ Gfx_RunFades
 
 Steps the fades one frame and draws the screen fade into ot: screenFade moves its colour to its
 target (1 up, 2 down, 0x101, 0x201 either way; then 1 and 0x101 hold, the others end), the
-colour fade D_8011FB28 (holding unk_2 frames, then the colours of the current rectangle) and
-D_80120340
+colour fade mapTint (holding unk_2 frames, then the colours of the current rectangle) and
+viewClip
 ================
 */
 void Gfx_RunFades( u_long *ot, s32 buf )
@@ -3692,37 +3692,37 @@ void Gfx_RunFades( u_long *ot, s32 buf )
     if ( runFlags & ( RUNF_BATTLE | RUNF_MENU ) ) {
         return;
     }
-    if ( D_8011FB28.unk_0 == 1 ) {
-        STEP_DOWN( D_8011FB28.unk_6, D_8011FB28.unk_8, D_8011FB28.unk_4 );
-        STEP_UP( D_8011FB28.unk_6, D_8011FB28.unk_8, D_8011FB28.unk_4 );
-        STEP_DOWN( D_8011FB28.unk_A, D_8011FB28.unk_C, D_8011FB28.unk_4 );
-        STEP_UP( D_8011FB28.unk_A, D_8011FB28.unk_C, D_8011FB28.unk_4 );
-        STEP_DOWN( D_8011FB28.unk_E, D_8011FB28.unk_10, D_8011FB28.unk_4 );
-        STEP_UP( D_8011FB28.unk_E, D_8011FB28.unk_10, D_8011FB28.unk_4 );
-        if ( D_8011FB28.unk_2 > 0 ) {
-            if ( --D_8011FB28.unk_2 == 0 ) {
-                D_8011FB28.unk_8 = Fld_GetRect( currentRect )->unk_16;
-                D_8011FB28.unk_C = Fld_GetRect( currentRect )->unk_17;
-                D_8011FB28.unk_10 = Fld_GetRect( currentRect )->unk_18;
+    if ( mapTint.on == 1 ) {
+        STEP_DOWN( mapTint.r, mapTint.rTo, mapTint.step );
+        STEP_UP( mapTint.r, mapTint.rTo, mapTint.step );
+        STEP_DOWN( mapTint.g, mapTint.gTo, mapTint.step );
+        STEP_UP( mapTint.g, mapTint.gTo, mapTint.step );
+        STEP_DOWN( mapTint.b, mapTint.bTo, mapTint.step );
+        STEP_UP( mapTint.b, mapTint.bTo, mapTint.step );
+        if ( mapTint.frames > 0 ) {
+            if ( --mapTint.frames == 0 ) {
+                mapTint.rTo = Fld_GetRect( currentRect )->tintR;
+                mapTint.gTo = Fld_GetRect( currentRect )->tintG;
+                mapTint.bTo = Fld_GetRect( currentRect )->tintB;
             }
-        } else if ( D_8011FB28.unk_6 == D_8011FB28.unk_8 && D_8011FB28.unk_A == D_8011FB28.unk_C
-                    && D_8011FB28.unk_E == D_8011FB28.unk_10 ) {
-            D_8011FB28.unk_0 = 0;
+        } else if ( mapTint.r == mapTint.rTo && mapTint.g == mapTint.gTo
+                    && mapTint.b == mapTint.bTo ) {
+            mapTint.on = 0;
         }
         Fld_RedrawLayers( 3 );
     }
-    switch ( D_80120340.unk_0 ) {
-    case 1:
-    case 3:
-        STEP_DOWN( D_80120340.unk_4, D_80120340.unk_6, D_80120340.unk_2 );
-        STEP_UP( D_80120340.unk_4, D_80120340.unk_6, D_80120340.unk_2 );
-        STEP_DOWN( D_80120340.unk_8, D_80120340.unk_A, D_80120340.unk_2 );
-        STEP_UP( D_80120340.unk_8, D_80120340.unk_A, D_80120340.unk_2 );
-        if ( D_80120340.unk_4 == D_80120340.unk_6 && D_80120340.unk_8 == D_80120340.unk_A ) {
-            D_80120340.unk_0 = ( D_80120340.unk_0 == 1 ) ? 2 : 0;
+    switch ( viewClip.state ) {
+    case VIEWCLIP_STEP:
+    case VIEWCLIP_STEP_OFF:
+        STEP_DOWN( viewClip.w, viewClip.wTo, viewClip.step );
+        STEP_UP( viewClip.w, viewClip.wTo, viewClip.step );
+        STEP_DOWN( viewClip.h, viewClip.hTo, viewClip.step );
+        STEP_UP( viewClip.h, viewClip.hTo, viewClip.step );
+        if ( viewClip.w == viewClip.wTo && viewClip.h == viewClip.hTo ) {
+            viewClip.state = ( viewClip.state == VIEWCLIP_STEP ) ? VIEWCLIP_HELD : VIEWCLIP_OFF;
         }
         break;
-    case 2:
+    case VIEWCLIP_HELD:
         break;
     }
 }
@@ -3758,7 +3758,7 @@ void Gfx_ClipToScreen( RECT *r )
 ================
 Gfx_AddDrawArea
 
-Adds the draw area of frame buffer i to the ordering table entry ot: while D_80120340 is set
+Adds the draw area of frame buffer i to the ordering table entry ot: while viewClip is set
 (and RUNF_BATTLE clear), the window drawAreas[1] of its size, centred on the view's
 offset in the settings' screen place and clipped to the screen; else the screen
 ================
@@ -3780,9 +3780,9 @@ void Gfx_AddDrawArea( u_long *ot, s32 i )
     x = gameSettings.screenX;
     y = gameSettings.screenY + 8 + gameSettings.screenH * i;
     win = &screen[1];
-    w = D_80120340.unk_4;
-    h = D_80120340.unk_8;
-    if ( D_80120340.unk_0 != 0 && !( runFlags & RUNF_BATTLE ) ) {
+    w = viewClip.w;
+    h = viewClip.h;
+    if ( viewClip.state != VIEWCLIP_OFF && !( runFlags & RUNF_BATTLE ) ) {
         setRECT( win, x + ( gameState.player->anim.pos.vx + sw / 2 ) - w / 2,
                  y + ( gameState.player->anim.pos.vy - 16 + sh / 2 ) - h / 2, w, h );
         Gfx_ClipToScreen( win );

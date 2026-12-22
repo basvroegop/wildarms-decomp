@@ -7,17 +7,17 @@
 
 s32  func_8015626C( s32 kind );
 void func_80156060( s32 n );
-void func_80156150( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80156150( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_801562C8( s32 n );
-void func_80156380( unk800D2D38_t *rec );
+void func_80156380( progRec_t *rec );
 void func_8015642C( s32 n );
-void func_80156648( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80156648( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015679C( s32 n );
-void func_80156870( unk800D2D38_t *rec );
+void func_80156870( progRec_t *rec );
 void func_80156B3C( s32 n );
-void func_80156CF0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80156CF0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80157310( s32 n );
-void func_801573CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_801573CC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80156A20( s32 i );
 int  main( int argc, char **argv );
 
@@ -31,7 +31,7 @@ extern DR_MODE              D_80157B08[2];  // per buffer: the draw mode of D_80
 extern DR_TWIN              D_80157B20[2][2];   // per buffer: its texture window, and the whole page
 extern s16                  D_80157B50[48]; // per flake: frames to its start, -99 never
 extern POLY_G4              D_80157BB0[2];  // per buffer: a quad over the screen
-extern unk800D2D38_t        D_80157BF8[32]; // the records main runs the program for
+extern progRec_t        D_80157BF8[32]; // the records main runs the program for
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern s32                  D_801585FC;     // the phase of the first colour wave

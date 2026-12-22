@@ -444,7 +444,7 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
             D_800D2648--;
         }
         D_801064E8[D_800D2648++] = TEXT_POS( line );
-        line->text = D_8010DFB8.unk_0[n].str;
+        line->text = scriptBlock.vars[n].str;
         line->pos = 0;
         break;
     case 2:
@@ -461,13 +461,13 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         if ( code == 2 ) {
             // RULE-EXCEPTION: R30, retail keeps the number text in str's register (a num local
             // moves 19 words)
-            str = Sys_IntToStr( D_8010DFB8.unk_0[n].n, 10 );
+            str = Sys_IntToStr( scriptBlock.vars[n].n, 10 );
         }
         if ( code == 3 ) {
-            str = Sys_UIntToStr( D_8010DFB8.unk_0[n].n, 10 );
+            str = Sys_UIntToStr( scriptBlock.vars[n].n, 10 );
         }
         if ( code == 4 ) {
-            str = Sys_UIntToStr( D_8010DFB8.unk_0[n].n, 16 );
+            str = Sys_UIntToStr( scriptBlock.vars[n].n, 16 );
         }
         for ( i = 0; *str != '\0'; i++ ) {
             D_8012F310[i] = *str++;
@@ -493,13 +493,13 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
             }
         }
         if ( code == 6 ) {
-            line->text = itemNames[D_8010DFB8.unk_0[n].n]->name;
+            line->text = itemNames[scriptBlock.vars[n].n]->name;
         }
         if ( code == 7 ) {
-            line->text = spellNames[D_8010DFB8.unk_0[n].n] + 1;
+            line->text = spellNames[scriptBlock.vars[n].n] + 1;
         }
         if ( code == 10 ) {
-            line->text = toolNames[D_8010DFB8.unk_0[n].n];
+            line->text = toolNames[scriptBlock.vars[n].n];
         }
         break;
     case 8:
@@ -508,15 +508,15 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         n = TEXT_POS( line )[1] - '0';
         line->pos += 2;
         if ( code == 8 ) {
-            box->unk_AE = D_8010DFB8.unk_0[n].n;
+            box->unk_AE = scriptBlock.vars[n].n;
             box->unk_AC = 14;
         }
         if ( code == 9 ) {
-            box->unk_AE = D_8010DFB8.unk_0[n].n + 0x100;
+            box->unk_AE = scriptBlock.vars[n].n + 0x100;
             box->unk_AC = 14;
         }
         if ( code == 11 ) {
-            box->unk_AE = D_8010DFB8.unk_0[n].n + 0x200;
+            box->unk_AE = scriptBlock.vars[n].n + 0x200;
             box->unk_AC = 18;
         }
         break;
@@ -750,7 +750,7 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
             Menu_DrawCursor( 8, ( textBox.unk_B0 - 1 ) * 16 | 10, textBox.unk_B2, glyphH, 2 );
         }
         Menu_DrawPanel( &textBox.unk_20, ot, buf, 1 );
-        if ( D_8010E154 != 0 && D_80117A18.state < PANEL_CLOSED ) {
+        if ( showGella != 0 && D_80117A18.state < PANEL_CLOSED ) {
             Menu_SetDrawTarget( ot, &D_80117A18 );
             textSpacing.advance = 8;
             Menu_Printf( 16, 10, textColour, 0, "%7ld", gameState.gella );
@@ -775,21 +775,21 @@ s32 D_800D2678 = 0;
 
 /*
 ================
-func_8005403C
+Menu_DrawTextLines
 
-Draws the two lines of D_8010DFB8 at text rows 3 and 4 (in VRAM) and returns the wider width.
+Draws the two lines of scriptBlock at text rows 3 and 4 (in VRAM) and returns the wider width.
 ================
 */
-s32 func_8005403C( s32 flags )
+s32 Menu_DrawTextLines( s32 flags )
 {
     s32 w3;
     s32 w4;
 
     flags |= 0x40;
-    w3 = Menu_DrawText( D_8010DFB8.unk_0[10].text, glyphVramX + glyphStepX * 3, glyphVramY + glyphStepY * 3,
-                        32, 0, flags );
-    w4 = Menu_DrawText( D_8010DFB8.unk_0[11].text, glyphVramX + glyphStepX * 4, glyphVramY + glyphStepY * 4,
-                        32, 0, flags );
+    w3 = Menu_DrawText( scriptBlock.vars[10].text, glyphVramX + glyphStepX * 3,
+                        glyphVramY + glyphStepY * 3, 32, 0, flags );
+    w4 = Menu_DrawText( scriptBlock.vars[11].text, glyphVramX + glyphStepX * 4,
+                        glyphVramY + glyphStepY * 4, 32, 0, flags );
     return ( w3 > w4 ) ? w3 : w4;
 }
 
@@ -916,7 +916,7 @@ s32 Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                     D_800D264C--;
                 }
                 D_8010EB10[D_800D264C] = str;
-                str = (u8 *)( D_8010DFB8.unk_0 + len )->str;
+                str = (u8 *)( scriptBlock.vars + len )->str;
                 D_800D264C++;
                 i--;
                 continue;
@@ -930,13 +930,13 @@ s32 Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                 D_8010EB10[D_800D264C++] = str;
                 str = (u8 *)D_8012F310;
                 if ( code == 2 ) {
-                    num = Sys_IntToStr( ( D_8010DFB8.unk_0 + len )->n, 10 );
+                    num = Sys_IntToStr( ( scriptBlock.vars + len )->n, 10 );
                 }
                 if ( code == 3 ) {
-                    num = Sys_UIntToStr( ( D_8010DFB8.unk_0 + len )->n, 10 );
+                    num = Sys_UIntToStr( ( scriptBlock.vars + len )->n, 10 );
                 }
                 if ( code == 4 ) {
-                    num = Sys_UIntToStr( ( D_8010DFB8.unk_0 + len )->n, 16 );
+                    num = Sys_UIntToStr( ( scriptBlock.vars + len )->n, 16 );
                 }
                 // RULE-EXCEPTION: R30, retail counts the copy in the register of the
                 // Menu_ReadChar result (a j of its own moves 8 words)

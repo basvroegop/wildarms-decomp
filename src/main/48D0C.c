@@ -94,7 +94,7 @@ s32 Menu_RunPartyMenu( s32 pad )
             }
             if ( partyMenuRequest == 0
                  && ( ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) )
-                      || mapChange != 0 || D_8010DFB8.unk_D4 != 0
+                      || mapChange != 0 || scriptBlock.unk_D4 != 0
                       || ( pushX | pushZ ) != 0 || areaGlow != 0
                       || gameState.player->act.state != 0 || toolRequest != 0
                       || gameState.player->escape != 0
@@ -143,13 +143,13 @@ s32 Menu_RunPartyMenu( s32 pad )
                             ok = 0;
                         } else {
                             Snd_Play( 1 );
-                            D_8010DFB8.unk_12C = partyMenuChars[menuRing->icon];
+                            scriptBlock.menuChar = partyMenuChars[menuRing->icon];
                             Fld_SetLeader( partyMenuChars[menuRing->icon] );
                             pad &= ~0x28200000;
                         }
                     } else {
                         Snd_Play( 0x19 );
-                        D_8010DFB8.unk_12C = gameState.party.ids[0];
+                        scriptBlock.menuChar = gameState.party.ids[0];
                     }
                     if ( ok ) {
                         menuRing->state = 0;

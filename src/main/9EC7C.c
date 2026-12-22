@@ -319,15 +319,15 @@ void Menu_DrawBestRunners( u_long *ot )
     Menu_Printf( 96, 8, 3, 0, runnersTitle );
     rank = 1;
     for ( i = 0, y = 32; i < 5; y += 16, i++ ) {
-        min = D_8010DFB8.unk_130[i] / 60 / 60;
-        sec = D_8010DFB8.unk_130[i] / 60 % 60;
-        tenth = D_8010DFB8.unk_130[i] % 60 / 6;
+        min = scriptBlock.bestTimes[i] / 60 / 60;
+        sec = scriptBlock.bestTimes[i] / 60 % 60;
+        tenth = scriptBlock.bestTimes[i] % 60 / 6;
         if ( i == bestRunners->rank ) {
             colour = bestRunners->blink + 1;
         } else {
             colour = textColour;
         }
-        if ( i != 0 && D_8010DFB8.unk_130[i] != D_8010DFB8.unk_130[i - 1] ) {
+        if ( i != 0 && scriptBlock.bestTimes[i] != scriptBlock.bestTimes[i - 1] ) {
             rank++;
         }
         if ( !( i & 1 ) ) {
@@ -361,7 +361,7 @@ void Menu_OpenBestRunners( void )
     work->evenX = -0xB0;
     work->oddX = 0x140;
     work->blink = 0;
-    work->rank = D_8010DFB8.unk_0[9].n;
+    work->rank = scriptBlock.vars[9].n;
     screenPanelRect.x = 0;
     screenPanelRect.y = 56;
     screenPanelRect.w = 32;
@@ -394,7 +394,7 @@ void Menu_BestRunnersInput( s32 pad )
     bestRunners_t *work;
 
     work = bestRunners;
-    D_8011FB28.unk_2 = 0x7D00;
+    mapTint.frames = 0x7D00;
     work->blink = ( work->blink + 1 ) % 6;
     if ( work->evenX < 0x48 ) {
         work->evenX += 8;

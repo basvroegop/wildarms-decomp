@@ -363,13 +363,13 @@ modules en alle workers:
   rechthoekrecord, dat zes mapprogramma's zetten) en de overgang naar het gevecht (`Btl_StartWipe`, `Btl_DrawWipe`,
   `wipe*`). Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. De vensteropties (0x100, 0x1000,
   0x8000) en de modes (100.., 200..) blijven getallen. Zonder duidelijke rol: `func_8005C054` (leeg), `func_800458BC` (zet
-  alleen de lijstlengte op 6), `D_80017FAC`, `D_8010E158` (het geluid van een gevecht, maar in het bereik van `D_8010DFB8`)
+  alleen de lijstlengte op 6), `D_80017FAC`, `encounterSound` (was `D_8010E158`) (het geluid van een gevecht, maar in het bereik van `scriptBlock` (was `D_8010DFB8`))
   en zeven statics van de overgang die gezet maar nooit gelezen worden (`D_800D29F8`..`D_800D2A0C`, `D_800D2A14`).
 - **Naamronde 124 (lane 124, 2026-12-22): units 7EDCC, 97C70, 4F968, 966F8, 9E058.** 7EDCC: het gevechtsmenu
   (`Btl_InitMenu`, `Btl_RunMenu`, `Btl_CloseMenu` met `MENUCLOSE_*`, de twee ringen `battleMenuIcons`/`ringCol`/`ringRow`, het
   monstervenster `Btl_MonsterWin*`, `BTLWIN_*`), de item- en Guardian-commando's (`itemCmds`, `guardianCmds`, `Btl_ItemCmd*`
   naar `itemNames`) en de effecten van de toestanden (`Btl_*StateEffect*`). 97C70: de winkelschermen van de schermstapel,
-  benoemd naar de teksten die de mapscripts van CDSTG in `D_8010DFB8.texts` zetten (sterk bewijs): kopen en verkopen
+  benoemd naar de teksten die de mapscripts van CDSTG in `scriptBlock.texts` (was `D_8010DFB8`) zetten (sterk bewijs): kopen en verkopen
   (`Menu_*ShopBuy`/`*ShopSell`, `SHOPTEXT_*`, `BUYFIT_*`, `buyStats`), de ARM-upgrade (`ARMTEXT_*`), de Magic Guild
   (`Menu_*MagicGuild`, `*BindSpell`, `*SpellList`; `GUILDTEXT_*`, `GUILD_*`, `bindSpells`, `crestOne`/`Two`) en de munitie
   (`Menu_*Reload`, `RELOADTEXT_*`); de panelen en de toestand (`shop*`) zijn van alle schermen samen. 4F968: de optiepagina's
@@ -382,7 +382,7 @@ modules en alle workers:
   `CONTROLLER`; 13 en 14 zijn van 9EC7C en houden hun nummer. Kaart en voorgestelde bestanden in `reports/units.md` (§5);
   geen grens verlegd (aanwijzingen: `7D52C | 7EDCC` eerder, `966F8` vanaf 0x800A792C, `9E058 | 9EC7C` op 0x800AF580). Geen
   functie van deze units houdt `func_`. Zonder duidelijke rol: `D_80017D90` (het label "Stereo" op de pagina Controller, een
-  restant), `D_800D2718` (een literal van een draft) en de gedeelde records `D_8010DFB8`, `D_80120340`, `D_8012D228`,
+  restant), `D_800D2718` (een literal van een draft) en de gedeelde records `scriptBlock` (was `D_8010DFB8`), `viewClip` (was `D_80120340`), `padBlock` (was `D_8012D228`),
   `frameTimer` (was `D_801322B8`); de knopbits (0x4000, 0x200000, ..) blijven getallen.
 - **Naamronde 125 (lane 125, 2026-12-22): units 281D4, 12B34, 1E30C, 10770, 11D28.** 281D4: de actors van een map, in acht
   banners (R33): de animatie van de leider (`Fld_PickLeaderAnim` met de tabelparen `standAnims`/`standFlags` ..
@@ -627,13 +627,13 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   besluit van de gebruiker.
 - **J. Eigenaar van het leadblok 0x80011420 (besluit van de gebruiker, 2026-12-02): uit het bewijs.** Een lane bepaalt
   welke unit het blok definieert en of het data is (schrijvers zoals `Fld_ResetMapProgram` (was `func_8002FAA8`), linkvolgorde, sectiebereik), zet het
-  type `unk80011420_t` over naar main's headers en de definitie naar die unit. De gate controleert elke byte. Wijst het
+  type `mapIface_t` (was `unk80011420_t`) over naar main's headers en de definitie naar die unit. De gate controleert elke byte. Wijst het
   bewijs twee kanten op, dan stopt de lane en gaat de keuze terug naar de gebruiker.
   **Uitkomst (2026-12-02):** het is één object (`Fld_ResetMapProgram` (was `func_8002FAA8`)/`Fld_RunMapProgram` (was `func_8002FD50`) bereiken meerdere members vanaf één
   basis) in `.rdata` (dus `const` in C). Twee lezingen, met dezelfde bytes: (A) een apart data-object dat vóór 10770 gelinkt
   is; (B) het eerste `const`-datum van 10770.c. Een C-definitie vraagt casts van de eigen adressen in de initialisaties.
   **Besluit van de gebruiker (2026-12-02):** de eigenaar blijft open en de data blijft asm (geen bewijs dat A en B
-  onderscheidt); type en `extern unk80011420_t D_80011420;` staan in `game_state.h`, de users lezen members.
+  onderscheidt); type en `extern mapIface_t mapIface;` (was `unk80011420_t`, `D_80011420`) staan in `game_state.h`, de users lezen members.
   Daarmee matchen `func_8003D060`, `Fld_ScrCallCode` (was `func_8004ECF8`), `Fld_DoMapRequests` (was `func_8002FC1C`), `Fld_RunMapProgram` (was `func_8002FD50`). `Fld_ResetMapProgram` (was `func_8002FAA8`) (1EE88) is nog asm.
 - **B3. EU-bewijs vervangt de zuster bij B2 (besluit van de gebruiker, 2026-12-02).** Een gedeclareerde, ongebruikte
   local telt ook zonder zuster als echt (R17-genuine, R36-label) als (1) `make eucheck` het ongelezen gebied als
@@ -769,11 +769,11 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 
 | geval | functies | wat er beslist moet worden |
 |---|---|---|
-| `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `unk8010DFB8Ext_t` (guard `D_8010DFB8_AS_EXT` in `game_state.h`; EU adresseert ze als blok-offsets); `D_8010E150` blijft los voor `Fld_ScrReturn` (was `func_8004C150`); 546B4 `Fld_RunEncounter` (was `func_800653E0`) leest `D_8010E158` los (zelfde bytes, besluit D) | — |
+| `encounterSound` (was `D_8010E158`)/`monstersBeaten` (was `D_8010E14C`) als members van `scriptBlock` (was `D_8010DFB8`) | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `scriptBlockExt_t` (was `unk8010DFB8Ext_t`) (guard `SCRIPT_BLOCK_AS_EXT` (was `D_8010DFB8_AS_EXT`) in `game_state.h`; EU adresseert ze als blok-offsets); `returnArea` (was `D_8010E150`) blijft los voor `Fld_ScrReturn` (was `func_8004C150`); 546B4 `Fld_RunEncounter` (was `func_800653E0`) leest `encounterSound` (was `D_8010E158`) los (zelfde bytes, besluit D) | — |
 | Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `Sys_ExecOpening` (was `func_80024F48`) (0x68), 712B4 `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `Btl_CalcDamage` (was `func_80070B78`): dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
 | CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `func_8015D4B4`, cdstg001 `func_80153F40`, cdstg038 `func_80157B24`, cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`. **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel) | een zuster of ander bewijs voor het type |
-| Scalaire store via `unk_44` | cdstg005 `func_8015D3E8`: alleen exact met `*(s32 *)D_8015F634->unk_44 = ...` (GCC 2.7.2 herlaadt dan de globale pointer). **Open gelaten (gebruiker, 2026-12-17):** geen union-view in de interface op basis van één store | ander bewijs voor een `s32 *`-view |
+| Scalaire store via `unk_44` | cdstg005 `func_8015D3E8`: alleen exact met `*(s32 *)mainIface->unk_44 = ...` (was `D_8015F634`) (GCC 2.7.2 herlaadt dan de globale pointer). **Open gelaten (gebruiker, 2026-12-17):** geen union-view in de interface op basis van één store | ander bewijs voor een `s32 *`-view |
 | `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | **opgelost 2026-12-05 onder besluit A** (orchestrator): de overlays roepen hem zonder prototype aan (`FUNC_80079FA8_UNPROTOTYPED`-guard in `6824C.h`, `BUG` + `RULE-EXCEPTION: R25`); cdgd20 `func_8017C960` matched. cdgd00 `func_8017C01C` blijft open: 0x18 ongelezen bytes (geen één type) en een `s0`/`s1`-wissel | — |
 
 ### Verzoeken voor subsysteemheaders (verwerkt door een header-lane)
@@ -785,7 +785,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   - het prototype van `func_800995D8`;
   - `func_80076714` (wel of niet ORIGINAL-ASM).
 - **Open uit de CDSTG-lane (2026-11-28):**
-  - `unk80011420_t` (het leadblok als interfacetabel van de mapprogramma's) staat voorlopig in
+  - `mapIface_t` (was `unk80011420_t`) (het leadblok als interfacetabel van de mapprogramma's) staat voorlopig in
     `include/cdstg/cdstg.h`. Zodra het leadblok een eigenaar heeft (uitgestelde lijst), neemt main het type over.
 - **Header-lane ronde 8 (2026-11-29):** de verzoeken uit ut0, battle-overlays deel 5, main 55710 en CDSTG deel 4
   zijn verwerkt. Niet toegepast: gedeelde helpers voor de groepsindexering in `btl_local.h` (kosten bytes in
@@ -806,7 +806,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spelling (CDSTG deel 9):** GCC 2.7 vouwt een constante over een `+`: `(P - K) + Q` wordt `P + (Q - K)`.
   Retails `div + (x - 8)` komt dus uit `div - 8 + x`. Dat is gewone C, geen fakematch; herbekijk zulke muren zo.
 - **Header-lane ronde 13 (2026-12-01):** de verzoeken uit main-lane 7 en CDSTG deel 9 zijn verwerkt (`Btl_PosAround` (was `func_80081F84`)
-  K&R onder besluit A, `unkActorAnim_t.unk_26` als `SVECTOR`, `unk8010DFB8_t.unk_BC`/`unk_C0`, tabelrecords met bitfields).
+  K&R onder besluit A, `unkActorAnim_t.unk_26` als `SVECTOR`, `scriptBlock_t.unk_BC` (was `unk8010DFB8_t`)/`unk_C0`, tabelrecords met bitfields).
   `viewZoom` (was `D_800D2EE8`) blijft signed (main's `func_80044F88` bewijst het); de unsigned view hoort bij cdstg's interfaceveld `unk_64`.
   De `<rand.h>`- en prototypegaten in cdef06, cdgd18, cdgd01 en cdgd06 zijn gedicht (overlays deel 10).
 - **Header-lane ronde 14 (2026-12-01):** de verzoeken uit main-lane 8 en overlays deel 11 zijn verwerkt (dash- en
@@ -832,7 +832,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `func_80027B58`). Een toewijzing aan een pointer-local (`part = &a->unk_8[i];`) geeft ook basis-eerst.
 - **Bekende spelling (header-lane ronde 16): stackhomes in declaratievolgorde.** Reload geeft gespilde locals hun
   stackslot in declaratievolgorde; de volgorde van retails homes is dus de declaratievolgorde (13CAC `func_80027B58`).
-- **Open uit CDSTG deel 12 (2026-12-02):** `game_state.h` `unk8010DFB8_t`: `s32 unk_B8` op +0xB8 (nu in `unk_A0[0x1C]`); cdstg046 `func_80159500` leest en wist hem als woord.
+- **Open uit CDSTG deel 12 (2026-12-02):** `game_state.h` `scriptBlock_t` (was `unk8010DFB8_t`): `s32 unk_B8` op +0xB8 (nu in `unk_A0[0x1C]`); cdstg046 `func_80159500` leest en wist hem als woord.
 - **Open uit main-lane 14 (2026-12-02):** `btl_local.h`: misschien een sub-object op `UnkCtx_80071C48` +0x6D64
   (`unk_6D64`..`unk_6DE8`); EU's code van `func_80067B5C` houdt een pointer naar `ctx + 0x6D64` in `$s3`. Opgelost (lane 98):
   de aanroep van `func_800647A0` zonder prototype in `Fld_DrawModeChars` (was `func_80066BBC`).

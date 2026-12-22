@@ -18,16 +18,16 @@ v 8), their draw mode and two texture windows (a 16-wide strip and the whole pag
 void func_8015B988( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 16, 256 }, { 0, 0, 256, 256 } };
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
 
     rec = D_8015C368;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_10 = 0;
             // RULE-EXCEPTION: R31, setSprt and setSemiTrans store the length alone (sb) and the
             // code twice; retail writes the whole tag word, length 4 and no link, then code 0x66
@@ -73,7 +73,7 @@ inside the strip window, the two narrow ones at 0 and 288 inside the page window
 mode, all at the brightness of the frame before
 ================
 */
-void func_8015BC28( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015BC28( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
@@ -82,19 +82,19 @@ void func_8015BC28( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         bright;
 
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    if ( D_8015F634->unk_44->unk_0[0].n == 0 ) {
+    if ( mainIface->script->vars[0].n == 0 ) {
         bright = rec->unk_10;
         if ( bright < 0xC0 ) {
             rec->unk_10 = bright + 2;
         }
     } else {
         if ( rec->unk_10 < 0 ) {
-            rec->unk_4 = 0;
+            rec->id = 0;
             return;
         }
         bright = rec->unk_10;
@@ -137,16 +137,16 @@ WILDARMS.EXE runs the program for names
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc < 0 ) {
         D_8015C298[-argc - 1].unk_4( -argc, argv );
     } else if ( argc != 0 ) {
         D_8015C298[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015C298[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015C298[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
@@ -163,10 +163,10 @@ void func_8015BF44( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 /*
@@ -182,7 +182,7 @@ void func_8015BFB0( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {

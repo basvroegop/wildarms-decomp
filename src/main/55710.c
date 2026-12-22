@@ -1284,7 +1284,7 @@ void Btl_Reset( btlCtx_t *ctx, s32 what )
     if ( what & 0x1 ) {
         ctx->flags = 0;
         ctx->rounds = 0;
-        D_8010E14C = 0;
+        monstersBeaten = 0;
         if ( runFlags & RUNF_SCRIPT ) {
             ctx->unk_A = 0;
             ctx->flags |= 0x9;
@@ -1433,7 +1433,7 @@ void Btl_Enter( void )
     Btl_SetVSyncMode( 2 );
     ctx->pressed = 0;
     ctx->buttons = 0;
-    D_8012D228.unk_1A |= 0x80;
+    padBlock.flags |= MOUSEF_OFF;
     Btl_OpenBoxes( ctx );
     Gfx_StartFade( 1 );
     D_800D2CF4 = 0;
@@ -1483,7 +1483,7 @@ void Btl_Leave( void )
     btlEncounter = -1;
     btlBackdropId = 0xFE;
     DrawSync( 0 );
-    D_8012D228.unk_1A &= ~0x80;
+    padBlock.flags &= ~MOUSEF_OFF;
     runFlags &= ~RUNF_BATTLE;
     Fld_ShowLayers( 1 );
     Fld_Resume( RUNF_BATTLE );
@@ -1712,7 +1712,7 @@ s32 Btl_StepRead( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
 Btl_LoadFile
 
 Loads one of the battle's files, by kind: 1 the field (btlBackdropId) to 0x80183000, 2 and 5 the
-monsters to 0x801A3000 (file 2 with D_8010DFB8's variable 19 set, else 1), 3 and 4 the two
+monsters to 0x801A3000 (file 2 with scriptBlock's variable 19 set, else 1), 3 and 4 the two
 parts of btlEncounter's file to 0x801D0000 and 0x801D0800, 6 the summon place summonPlace, 7 file
 D_800D2EB6 + 5 to 0x8017C000. With SYSF_FILES the file is read from the disc a step
 per call (Btl_StepRead; kind 1 by its own state btlLoadState), and kind 10 * k first polls the
@@ -1793,7 +1793,7 @@ s32 Btl_LoadFile( s32 kind, s32 cont )
             size = 0x35800;
         }
         n = BIN_CDPL00;
-        if ( D_8010DFB8.unk_0[19].n != 0 ) {
+        if ( scriptBlock.vars[19].n != 0 ) {
             n = BIN_CDPL01;
         }
         if ( sysFlags & SYSF_FILES ) {

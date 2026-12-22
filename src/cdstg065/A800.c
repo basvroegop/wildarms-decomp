@@ -17,9 +17,9 @@ s32 func_80159800( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -43,14 +43,14 @@ void func_8015985C( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159800( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags |= 2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags |= 2;
     }
 }
 
@@ -71,14 +71,14 @@ void func_80159914( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159800( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags &= ~2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags &= ~2;
     }
 }
 
@@ -93,9 +93,9 @@ void func_801599CC( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == 0x6E ) {
-            D_8015F634->unk_2C[i].body.layer = 1;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        if ( mainIface->actors[i].def->kind == 0x6E ) {
+            mainIface->actors[i].body.layer = 1;
         }
     }
 }
@@ -111,9 +111,9 @@ void func_80159A48( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == 0x6E ) {
-            D_8015F634->unk_2C[i].body.layer = 0;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        if ( mainIface->actors[i].def->kind == 0x6E ) {
+            mainIface->actors[i].body.layer = 0;
         }
     }
 }
@@ -125,7 +125,7 @@ func_80159AC0
 */
 void func_80159AC0( void )
 {
-    D_8015F634->unk_60 = 0x80040009;
+    mainIface->requests = MAPREQ_HURT_SOUND | SND_MAP | 0x9;
 }
 
 /*
@@ -138,16 +138,16 @@ cleared, and sets up both buffers' screen quad and its draw mode
 */
 void func_80159AD8( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_G4         *poly;
     s32             i;
     s32             buf;
 
     rec = D_8015A208;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_8 = 0;
             D_8015AC0C = 0;
             D_8015AC10 = 0;
@@ -175,7 +175,7 @@ with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a fr
 cdstg084's func_80155900 without its colour offsets)
 ================
 */
-void func_80159B94( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80159B94( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     POLY_G4     *poly;
     u_long      *ot;
@@ -187,16 +187,16 @@ void func_80159B94( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         red1;
 
     ot = arg->unk_0[0];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
     poly = &D_8015AC38[buf];
     fade = rec->unk_8;
-    blue = D_8015F634->rsin( fade ) * 100 / 4096 * D_8015F634->rsin( D_8015AC0C ) / 4096;
-    red0 = D_8015F634->rsin( fade ) * 70 / 4096 * D_8015F634->rsin( D_8015AC10 ) / 4096;
-    red1 = D_8015F634->rsin( fade ) * 45 / 4096 * D_8015F634->rsin( D_8015AC14 ) / 4096;
+    blue = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( D_8015AC0C ) / 4096;
+    red0 = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( D_8015AC10 ) / 4096;
+    red1 = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( D_8015AC14 ) / 4096;
     setRGB0( poly, red0, 0, blue );
     setRGB1( poly, red1, 0, blue );
     setRGB2( poly, red1, 0, blue );
@@ -227,14 +227,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015A1D0[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015A1D0[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015A1D0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
