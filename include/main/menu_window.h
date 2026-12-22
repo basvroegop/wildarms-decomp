@@ -90,8 +90,8 @@ typedef void (*menuWindowHandler_t)();
 // Equip weapons and armor", "Auto Battle: Form battle plans", "Status: Display status", "Options:
 // Adjust options"), by the menu each icon of mainMenuIcons opens. The value is also the index of
 // the menu's window in mainMenuWindows: Item and Options open theirs directly, the others through
-// the party window mainMenuWindows[0] (func_8005A208 returns WINR_OPEN | menu). 2 and 5 are other
-// windows
+// the party window MAINWIN_PARTY (Menu_PartyWinUpdate returns WINR_OPEN | menu). The windows the
+// menus open further are MAINWIN_* (472B0.h)
 enum {
     MENU_ITEM = 1,
     MENU_SKILL = 3,
@@ -277,8 +277,9 @@ typedef struct {
 } menuTextBox_t;
 
 // the empty panel list passed by the windows without panels (used by 4A38C, 4E220, 4F968,
-// 515FC, 546B4): a zero-length list at the address of the .sbss variable D_800D29E0 (546B4.h)
-extern menuPanel_t  D_800D29E0_panels[];
+// 515FC; invented name, R7): a zero-length list at the address of the .sbss
+// variable D_800D29E0 (546B4.h)
+extern menuPanel_t  noPanels[];
 
 // the window list of Menu_AddWindow (41554 owns the count, it reaches it through $gp), in the
 // order of windowOrder, and the stack of windows under the active one (lists: owner open)

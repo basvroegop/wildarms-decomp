@@ -155,7 +155,7 @@ s32  Game_CountItem( s32 id );          // how many of entry id the list holds
 s32  Game_CountEquipped( s32 id );       // equipment slots holding entry id
 s32  Game_CanEquip( s32 ch, s32 slot, s32 i );
 s32  Game_GetEquipStat( UnkStruct_800A8950 *rec, s32 i, s32 id );
-void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list );       // fills D_801064C0 from ch
+void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list );       // fills statTotals from ch
 void Game_RaiseLevelStats( s32 id, s32 level );
 s32  Game_AddExp( s32 id, s32 exp );    // levels gained
 void Fld_ResetSteps( void );

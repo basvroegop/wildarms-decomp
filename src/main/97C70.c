@@ -47,7 +47,7 @@ void func_800A8890( void )
 ================
 func_800A8950
 
-Sums the nine values of rec, without and with entry idx in slot part, into D_801064C0, and keeps
+Sums the nine values of rec, without and with entry idx in slot part, into statTotals, and keeps
 both rows for slot.
 ================
 */
@@ -58,20 +58,20 @@ void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part )
     s32 k;
 
     for ( i = 0; i < 9; i++ ) {
-        D_801064C0[0][i] = D_801064C0[1][i] = 0;
+        statTotals[0][i] = statTotals[1][i] = 0;
     }
 
     for ( j = 0; j < 5; j++ ) {
         for ( i = 0; i < 9; i++ ) {
             if ( rec->unk_24[j] >= 0 ) {
-                D_801064C0[0][i] += Game_GetEquipStat( rec, i, rec->unk_24[j] );
+                statTotals[0][i] += Game_GetEquipStat( rec, i, rec->unk_24[j] );
             }
             if ( part == j ) {
                 if ( D_80104E00[idx] ) {
-                    D_801064C0[1][i] += Game_GetEquipStat( rec, i, D_8010E6C0[idx] );
+                    statTotals[1][i] += Game_GetEquipStat( rec, i, D_8010E6C0[idx] );
                 }
             } else if ( rec->unk_24[j] >= 0 ) {
-                D_801064C0[1][i] += Game_GetEquipStat( rec, i, rec->unk_24[j] );
+                statTotals[1][i] += Game_GetEquipStat( rec, i, rec->unk_24[j] );
             }
         }
     }
@@ -80,41 +80,41 @@ void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part )
         for ( k = 0; k < 2; k++ ) {
             switch ( i ) {
             case 4:
-                D_801064C0[k][i] += D_801064C0[k][0];
+                statTotals[k][i] += statTotals[k][0];
                 break;
             case 5:
-                D_801064C0[k][i] += D_801064C0[k][1] / 2;
+                statTotals[k][i] += statTotals[k][1] / 2;
                 break;
             case 6:
-                D_801064C0[k][i] += D_801064C0[k][2] / 2;
+                statTotals[k][i] += statTotals[k][2] / 2;
                 break;
             case 7:
-                D_801064C0[k][i] += D_801064C0[k][3] / 10;
+                statTotals[k][i] += statTotals[k][3] / 10;
                 break;
             default:
-                D_801064C0[k][i] += rec->unk_C[i];
+                statTotals[k][i] += rec->unk_C[i];
                 break;
             }
             switch ( i ) {
             case 8:
-                if ( D_801064C0[k][i] < 0 ) {
-                    D_801064C0[k][i] = 0;
+                if ( statTotals[k][i] < 0 ) {
+                    statTotals[k][i] = 0;
                 }
-                if ( D_801064C0[k][i] >= 5 ) {
-                    D_801064C0[k][i] = 4;
+                if ( statTotals[k][i] >= 5 ) {
+                    statTotals[k][i] = 4;
                 }
                 break;
             case 7:
-                if ( D_801064C0[k][i] < 0 ) {
-                    D_801064C0[k][i] = 0;
+                if ( statTotals[k][i] < 0 ) {
+                    statTotals[k][i] = 0;
                 }
-                if ( D_801064C0[k][i] >= 100 ) {
-                    D_801064C0[k][i] = 99;
+                if ( statTotals[k][i] >= 100 ) {
+                    statTotals[k][i] = 99;
                 }
                 break;
             default:
-                if ( D_801064C0[k][i] >= 1000 ) {
-                    D_801064C0[k][i] = 999;
+                if ( statTotals[k][i] >= 1000 ) {
+                    statTotals[k][i] = 999;
                 }
                 break;
             }
@@ -122,11 +122,11 @@ void func_800A8950( UnkStruct_800A8950 *rec, s32 slot, s32 idx, s32 part )
     }
 
     for ( i = 0; i < 8; i++ ) {
-        D_800DD56C[slot].unk_0[i] = D_801064C0[0][i];
+        D_800DD56C[slot].unk_0[i] = statTotals[0][i];
         if ( D_800D2B50[slot] <= 1000 ) {
-            D_800DD56C[slot].unk_10[i] = D_801064C0[1][i];
+            D_800DD56C[slot].unk_10[i] = statTotals[1][i];
         } else {
-            D_800DD56C[slot].unk_10[i] = D_801064C0[0][i];
+            D_800DD56C[slot].unk_10[i] = statTotals[0][i];
         }
     }
 }
@@ -490,13 +490,13 @@ void Menu_ShopBuyInput( s32 pad )
         win = &D_800DD4C8;
         prev = win->cursor[0];
         switch ( Menu_MoveCursor( win, D_800D2D5A, 9, 1, 0 ) ) {
-        case -1:
+        case CURSOR_HELP:
             D_800D2B64 = win->cursor[0];
             if ( prev != D_800D2B64 || Menu_IsPanelClosed( &D_800DD524 ) ) {
                 redraw = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             id = D_8010E6C0[win->cursor[0]];
             if ( gameState.gella < itemDefs[id].price ) {
                 func_800A9D50( 2 );
@@ -522,7 +522,7 @@ void Menu_ShopBuyInput( s32 pad )
                 }
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             Menu_LeaveScreen();
             return;
         }
@@ -911,13 +911,13 @@ void Menu_ShopSellInput( s32 pad )
         win = &D_800DD4C8;
         prev = win->cursor[0];
         switch ( Menu_MoveCursor( win, D_800D2D5A, 7, 2, 0 ) ) {
-        case -1:
+        case CURSOR_HELP:
             D_800D2B64 = win->cursor[0];
             if ( prev != D_800D2B64 || Menu_IsPanelClosed( &D_800DD524 ) ) {
                 redraw = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             if ( D_80104E00[win->cursor[0]] != 0 ) {
                 id = D_8010E6C0[win->cursor[0]];
                 if ( itemDefs[id].price == 0 ) {
@@ -930,7 +930,7 @@ void Menu_ShopSellInput( s32 pad )
                 }
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             Menu_LeaveScreen();
             return;
         }
@@ -1239,18 +1239,18 @@ void Menu_ArmUpgradeInput( s32 pad )
         win = &D_800DD4C8;
         n = win->cursor[0];
         switch ( Menu_MoveCursor( win, D_800D2D5A, 8, 1, 0 ) ) {
-        case -1:
+        case CURSOR_HELP:
             D_800D2B64 = D_8010E6C0[win->cursor[0]];
             if ( n != win->cursor[0] || Menu_IsPanelClosed( &D_800DD524 ) ) {
                 redraw = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             D_800D2B58 = 1;
             D_800D2B5C = 0;
             func_800A9D50( 1 );
             break;
-        case 2:
+        case CURSOR_CANCEL:
             scriptResult = 1;
             Menu_LeaveScreen();
             return;
@@ -1848,13 +1848,13 @@ void func_800ADF9C( s32 pad )
     n = win->cursor[0];
     D_800D2B64 = -1;
     switch ( Menu_MoveCursor( win, D_800D2D5A, 9, 2, 0 ) ) {
-    case -1:
+    case CURSOR_HELP:
         D_800D2B64 = win->cursor[0];
         if ( n != D_800D2B64 || Menu_IsPanelClosed( &D_800DD554 ) ) {
             redraw = 1;
         }
         break;
-    case 1:
+    case CURSOR_PICK:
         n = D_8010E6C0[win->cursor[0]];
         if ( n != 0xFF ) {
             D_800D2B58 = 5;
@@ -1862,7 +1862,7 @@ void func_800ADF9C( s32 pad )
             D_8010DFB8.unk_0[1].n = n;
         }
         break;
-    case 2:
+    case CURSOR_CANCEL:
         D_800D2B58 = 0;
         func_800A9D50( 7 );
         break;

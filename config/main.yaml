@@ -128,7 +128,7 @@ segments:
       - [0x4C9D8, c, 4C9D8]
       - [0x4E220, c, 4E220]
       - [0x4F968, c, 4F968]
-      # 515FC starts at func_8006210C (0x8006210C): its handler table D_800C8B14 lists it
+      # 515FC starts at Menu_ToolsWinOpen (0x8006210C): its handler table toolsWinHandlers lists it
       - [0x514EC, c, 515FC]
       - [0x51BE4, c, 51BE4]
       - [0x53710, c, 53710]
@@ -409,7 +409,7 @@ segments:
       - [0xB7BD0, data, 472B0]
       # 0x800C8928 is the last word of 472B0's window descriptors D_800C885C[13] (the 13th one's
       # dispatcher), not 48D0C data: it stays asm here for its owner. 48D0C's .data starts with
-      # D_800C892C (its func_80059A3C is the only user).
+      # partyMenuOffsets (its Menu_RunPartyMenu is the only user).
       - [0xB7D08, data, 472B0_tail]
       - [0xB7D0C, .data, 48D0C]
       - [0xB7D40, .data, 4A38C]

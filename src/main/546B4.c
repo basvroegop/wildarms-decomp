@@ -8,7 +8,7 @@
 #include <inline_c.h>
 
 // .sbss commons this unit reaches through $gp (tentative definition): the effect's mode. The empty
-// panel list D_800D29E0_panels (menu_window.h) shares its address
+// panel list noPanels (menu_window.h) shares its address
 s32 D_800D29E0;
 
 // .sbss, in retail order: the state of the effect of func_80065310 and func_80065B20

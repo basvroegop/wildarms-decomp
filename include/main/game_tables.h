@@ -106,8 +106,14 @@ typedef struct {
 #define ITEM_MEDICINE           0x07        // "Medicine"
 #define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
-#define ITEM_BULLET_CLIP        0x19        // "Bullet Clip": "Supply ARMs' ammo to MAX." (83188's
-                                            // item window opens Rudy's ARM list for it)
+#define ITEM_BULLET_CLIP        0x19        // "Bullet Clip": "Supply ARMs' ammo to MAX." (the
+                                            // item windows of 4A38C and 83188 open Rudy's
+                                            // ARM list for it)
+#define ITEM_SECRET_SIGN        0x1A        // "Secret Sign": "Consume 1 less MP/Fast Draw."
+                                            // (4A38C's item window opens Jack's list for it)
+#define ITEM_POWER_APPLE        0x1C        // "Power Apple" .. "Agile Apple" (0x1F): "Increase
+                                            // Strength 1 point." .., STAT_STRENGTH .. RESPONSE
+                                            // (48D0C marks the stat)
 #define ITEM_LUCKY_CARD         0x21        // "Lucky Card"
 #define ITEM_DIST_DIMS          0x47        // "Dist Dims": "Weapon for the right arm." (83188)
 #define ITEM_FIRST_RUNE         0xB5        // "Earth Rune"
@@ -116,6 +122,7 @@ typedef struct {
 #define ITEM_LIFE_RUNE          0xC5
 #define ITEM_LOVE_RUNE          0xC7
 #define RUNE_COUNT              21
+#define ITEM_SMALL_FLOWER       0xF0        // "Small Flower": raises the luck (48D0C)
 #define ITEM_OCARINA            0xF2        // "Ocarina"
 
 // The ARMs, Rudy's guns ("Hand Cann.", "Prism Ray", .. armNames): 0xC-byte records armDefs by

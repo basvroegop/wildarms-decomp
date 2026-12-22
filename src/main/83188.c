@@ -82,7 +82,7 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
     ctx = btlCtx;
     D_800D2C50 &= ~0x8000000;
     switch ( Menu_MoveCursor( win, formationLeft, formationLeft, 1, 0 ) ) {
-    case 1:
+    case CURSOR_PICK:
         switch ( win->mode ) {
         case 0:
         case 1:
@@ -127,7 +127,7 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
             break;
         }
         break;
-    case 2:
+    case CURSOR_CANCEL:
         switch ( win->mode ) {
         case 0:
             ret = WINR_CLOSE;
@@ -160,12 +160,12 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
             break;
         }
         break;
-    case -1:
-    case 0:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case CURSOR_HELP:
+    case CURSOR_NONE:
+    case CURSOR_SCROLL:
+    case CURSOR_PAGE:
+    case CURSOR_NEXT:
+    case CURSOR_PREV:
         break;
     }
     return ret;
@@ -345,23 +345,23 @@ WINMSG_UPDATE: in mode 500 a pick swaps the current member's place in the order
 s32 Btl_StatusWinUpdate( menuWindow_t *win )
 {
     D_800D2C50 &= ~0x08000000;
-    D_800D2CB4 &= ~0x2;
+    cursorSounds &= ~CURSND_PICK;
     if ( win->mode == 500 ) {
         switch ( Menu_MoveCursor( win, 1, 1, 1, 0 ) ) {
-        case 1:
-        case 2:
+        case CURSOR_PICK:
+        case CURSOR_CANCEL:
             Btl_SwapOrderPlace( menuState->slot, statusOrderPlace );
             break;
-        case -1:
-        case 0:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_HELP:
+        case CURSOR_NONE:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
     }
-    D_800D2CB4 |= 0x2;
+    cursorSounds |= CURSND_PICK;
     return 0;
 }
 
@@ -623,47 +623,47 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
     menuState->itemTop = win->top;
     menuState->itemSlot = win->cursor[0];
     menuState->itemId = D_8010E6C0[win->cursor[0]];
-    D_800D2CB4 &= ~0x2;
+    cursorSounds &= ~CURSND_PICK;
     win->panel.rect.x = 24;
     result = 0;
     switch ( win->mode ) {
     case 100:
         prev = win->cursor[0];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / 2, 2, 0 ) ) {
-        case -1:
+        case CURSOR_HELP:
             cursor = win->cursor[0];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             Snd_Play( 1 );
             win->mode = 101;
             win->cursor[1] = win->cursor[0];
             break;
-        case 2:
+        case CURSOR_CANCEL:
             result = WINR_CLOSE_STACK;
             if ( id == CHAR_CECILIA && ctx->party->unit[CHAR_CECILIA].force == FORCE_MYSTIC ) {
                 result = WINR_CLOSE;
             }
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
         break;
     case 101:
         prev = win->cursor[1];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / 2, 2, 1 ) ) {
-        case -1:
+        case CURSOR_HELP:
             cursor = win->cursor[1];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             if ( win->cursor[0] == win->cursor[1] ) {
                 win->mode = 102;
                 if ( Btl_GetItemCountLeft( win->cursor[0] ) != 0
@@ -735,14 +735,14 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                 win->cursor[0] = win->cursor[1];
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             win->mode = 100;
             win->cursor[0] = win->cursor[1];
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
         break;
@@ -771,7 +771,7 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
         Menu_CloseHelp();
         D_800D2F88 = D_800D2E80;
     }
-    D_800D2CB4 |= 0x2;
+    cursorSounds |= CURSND_PICK;
     return result;
 }
 
@@ -923,20 +923,20 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
         cols = 1;
     }
     menuState->skillTop[id] = win->top;
-    D_800D2CB4 &= ~0x2;
+    cursorSounds &= ~CURSND_PICK;
     switch ( win->mode ) {
     case 200:
         menuState->skillSlot[id] = win->cursor[0];
         menuState->skillId[id] = D_8010E6C0[win->cursor[0]];
         prev = win->cursor[0];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / cols, cols, 0 ) ) {
-        case -1:
+        case CURSOR_HELP:
             cursor = win->cursor[0];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             if ( D_8010E6C0[win->cursor[0]] != 0xFF
                  && Btl_CanAffordSkill( win->cursor[0], menuState->skillId[id], id ) != 0
                  && Btl_IsSkillUsable( menuState->skillId[id], id ) != 0 ) {
@@ -970,15 +970,15 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                 Snd_Play( 3 );
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             win->mode = 200;
             result = WINR_CLOSE;
             break;
-        case 0:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_NONE:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
         break;
@@ -987,13 +987,13 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
         menuState->skillId[id] = D_8010E6C0[win->cursor[1]];
         prev = win->cursor[1];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / cols, cols, 1 ) ) {
-        case -1:
+        case CURSOR_HELP:
             cursor = win->cursor[1];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             if ( win->flags & 0x8000 ) {
                 if ( D_8010E6C0[win->cursor[1]] != 0xFF ) {
                     Snd_Play( 1 );
@@ -1062,7 +1062,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                 Snd_Play( 3 );
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             if ( win->flags & 0x8000 ) {
                 win->flags &= ~0x8000;
                 result = WINR_CLOSE | WINR_OPEN | 1;
@@ -1079,11 +1079,11 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
             dualCastPicked = 0;
             D_800D2EAC = -1;
             break;
-        case 0:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_NONE:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
         break;
@@ -1106,7 +1106,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
     } else {
         Menu_CloseHelp();
     }
-    D_800D2CB4 |= 0x2;
+    cursorSounds |= CURSND_PICK;
     return result;
 }
 

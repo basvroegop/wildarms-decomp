@@ -19,7 +19,7 @@ typedef struct {
 
 // .sbss common this unit reaches through $gp: the mode of the effect of func_80065310 and
 // func_80065B20 (placeholder names, R7; the rest of its state is static in 546B4.c). The empty
-// panel list D_800D29E0_panels (menu_window.h) shares D_800D29E0's address
+// panel list noPanels (menu_window.h) shares its address
 extern s32  D_800D29E0;         // mode
 extern MATRIX  D_800DCA08;     // the effect's matrix (.bss)
 

@@ -1133,7 +1133,7 @@ void func_80160064( void )
     gameState_t *game;
 
     game = D_8015F634->unk_18;
-    if ( !( game->chars[2].unk_1 & 0x40 ) ) {
+    if ( !( game->chars[2].states & 0x40 ) ) {
         game->chars[2].hp = game->chars[2].maxHp;
     }
     game->chars[2].mp = game->chars[2].maxMp;
@@ -1153,7 +1153,7 @@ func_80160130
 */
 void func_80160130( void )
 {
-    D_8015F634->unk_18->chars[2].unk_1 = 0;
+    D_8015F634->unk_18->chars[2].states = 0;
 }
 
 /*

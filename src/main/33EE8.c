@@ -9,7 +9,7 @@
 // BUG: this unit was compiled against a loose byte at partyMenuRing + 6 (the low byte of the
 // record's sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it
 // with lbu/sb, which no access to the s16 member gives
-extern u8               D_800D2E12;     // RULE-EXCEPTION: R2, decision N (see above)
+extern u8               partyMenuRequest;   // RULE-EXCEPTION: R2, decision N (see above)
 // BUG: 2D704's ground value, declared here as a larger object of unknown size (decision R): this
 // unit keeps its address in a register over the probes (Game_UseOcarina), which GCC 2.7 does only
 // for an object that is not small data; 2D704 reaches the same u16 through $gp. US and EU exact
@@ -970,7 +970,7 @@ s32 Game_GetEquipStat( UnkStruct_800A8950 *rec, s32 i, s32 id )
 ================
 Game_CalcStats
 
-Sums ch's nine stats with what its equipment adds into D_801064C0: row 0 as equipped, row 1
+Sums ch's nine stats with what its equipment adds into statTotals: row 0 as equipped, row 1
 with the list entry of item window slot list in equipment slot slot (none when its count is
 0); the derived stats 4..7 add half or a tenth of 0..3, 7 is kept within 0..99, 8 within 0..4,
 the others below 1000. The twin of 97C70's func_800A8950
@@ -985,20 +985,20 @@ void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list )
     // ch is read as the UnkStruct_800A8950 Game_GetEquipStat takes: the same offsets, and whether
     // they are one type is the open R1 question of game_state.h
     for ( i = 0; i < 9; i++ ) {
-        D_801064C0[0][i] = D_801064C0[1][i] = 0;
+        statTotals[0][i] = statTotals[1][i] = 0;
     }
     for ( j = 0; j < 5; j++ ) {
         for ( i = 0; i < 9; i++ ) {
             if ( ch->equip[j] >= 0 ) {
-                D_801064C0[0][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
+                statTotals[0][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
             }
             if ( slot == j ) {
                 if ( D_80104E00[list] ) {
-                    D_801064C0[1][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i,
+                    statTotals[1][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i,
                                                        gameState.items[D_8010E6C0[list]] );
                 }
             } else if ( ch->equip[j] >= 0 ) {
-                D_801064C0[1][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
+                statTotals[1][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
             }
         }
     }
@@ -1006,41 +1006,41 @@ void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list )
         for ( k = 0; k < 2; k++ ) {
             switch ( i ) {
             case STAT_ATTACK:
-                D_801064C0[k][i] += D_801064C0[k][STAT_STRENGTH];
+                statTotals[k][i] += statTotals[k][STAT_STRENGTH];
                 break;
             case STAT_DEFENCE:
-                D_801064C0[k][i] += D_801064C0[k][STAT_VITALITY] / 2;
+                statTotals[k][i] += statTotals[k][STAT_VITALITY] / 2;
                 break;
             case STAT_RESISTANCE:
-                D_801064C0[k][i] += D_801064C0[k][STAT_SORCERY] / 2;
+                statTotals[k][i] += statTotals[k][STAT_SORCERY] / 2;
                 break;
             case STAT_PARRY:
-                D_801064C0[k][i] += D_801064C0[k][STAT_RESPONSE] / 10;
+                statTotals[k][i] += statTotals[k][STAT_RESPONSE] / 10;
                 break;
             default:
-                D_801064C0[k][i] += ( (UnkStruct_800A8950 *)ch )->unk_C[i];
+                statTotals[k][i] += ( (UnkStruct_800A8950 *)ch )->unk_C[i];
                 break;
             }
             switch ( i ) {
             case STAT_LUCK:
-                if ( D_801064C0[k][i] < 0 ) {
-                    D_801064C0[k][i] = 0;
+                if ( statTotals[k][i] < 0 ) {
+                    statTotals[k][i] = 0;
                 }
-                if ( D_801064C0[k][i] >= 5 ) {
-                    D_801064C0[k][i] = 4;
+                if ( statTotals[k][i] >= 5 ) {
+                    statTotals[k][i] = 4;
                 }
                 break;
             case STAT_PARRY:
-                if ( D_801064C0[k][i] < 0 ) {
-                    D_801064C0[k][i] = 0;
+                if ( statTotals[k][i] < 0 ) {
+                    statTotals[k][i] = 0;
                 }
-                if ( D_801064C0[k][i] >= 100 ) {
-                    D_801064C0[k][i] = 99;
+                if ( statTotals[k][i] >= 100 ) {
+                    statTotals[k][i] = 99;
                 }
                 break;
             default:
-                if ( D_801064C0[k][i] >= 1000 ) {
-                    D_801064C0[k][i] = 999;
+                if ( statTotals[k][i] >= 1000 ) {
+                    statTotals[k][i] = 999;
                 }
                 break;
             }
@@ -1169,11 +1169,11 @@ void Fld_CountSteps( void )
                 if ( D_8010DFB8.unk_D4 == 0 ) {
                     for ( i = 0; i < partySize; i++ ) {
                         ch = &game->chars[game->party.ids[i]];
-                        if ( ( ch->unk_1 & 8 ) && !( rand() & 7 ) ) {
-                            ch->unk_1 &= ~8;
+                        if ( ( ch->states & 8 ) && !( rand() & 7 ) ) {
+                            ch->states &= ~8;
                         }
-                        if ( ( ch->unk_1 & 0x10 ) && !( rand() & 0xF ) ) {
-                            ch->unk_1 &= ~0x10;
+                        if ( ( ch->states & 0x10 ) && !( rand() & 0xF ) ) {
+                            ch->states &= ~0x10;
                         }
                         if ( ( itemDefs[ch->equip[EQUIP_ACCESSORY]].unk_20[1] & 0x40 )
                              && ch->hp < ch->maxHp ) {
@@ -1183,7 +1183,7 @@ void Fld_CountSteps( void )
                              && ch->mp < ch->maxMp ) {
                             ch->mp++;
                         }
-                        if ( ch->unk_1 & 0x80 ) {
+                        if ( ch->states & 0x80 ) {
                             ch->hp -= D_80011AB0[0];
                             if ( ch->hp <= 0 ) {
                                 ch->hp = 1;
@@ -1437,11 +1437,11 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
         for ( i = first; i < end; i++ ) {
             unit = &ctx->party->unit[i];
             if ( id >= 0x48 && id < 0x50 ) {
-                unit->chr->unk_1 &= ~e->unk_20[0];
+                unit->chr->states &= ~e->unk_20[0];
                 unit->stateBits[0] &= ~e->unk_20[0];
                 unit->stateBits[1] &= ~e->unk_20[1];
             } else {
-                unit->chr->unk_1 &= e->unk_2.byte[1];
+                unit->chr->states &= e->unk_2.byte[1];
                 unit->stateBits[0] &= e->unk_2.byte[1];
                 unit->stateBits[1] &= e->unk_4;
             }
@@ -1487,12 +1487,12 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
         result = 0;
         for ( i = first; i < end; i++ ) {
             ch = &gameState.chars[i];
-            if ( ch->unk_1 & ~e->unk_2.byte[1] ) {
-                ch->unk_1 &= e->unk_2.byte[1];
+            if ( ch->states & ~e->unk_2.byte[1] ) {
+                ch->states &= e->unk_2.byte[1];
                 result = 1;
             }
             if ( ( id == ITEM_HEAL_BERRY || id == ITEM_POTION_BERRY || id == ITEM_MEGA_BERRY )
-                 && ( ch->unk_1 & 0x40 ) ) {
+                 && ( ch->states & 0x40 ) ) {
                 continue;
             }
             if ( e->stats[0] != 0 && ch->hp < ch->maxHp ) {
@@ -1819,7 +1819,7 @@ s32 Game_UseSheriffWhop( s32 id, s32 mode, s32 target )
 Game_UseItem
 
 Uses the entry of the current list slot (menuState->itemSlot): runs its itemUseFns handler in
-mode 4, on the character in party slot menuState->unk_4 unless the entry's flags have bit 3
+mode 4, on the character in party slot menuState->target unless the entry's flags have bit 3
 (target -1); 0 when the slot is empty, -1 when the entry has no handler
 ================
 */
@@ -1835,7 +1835,7 @@ s32 Game_UseItem( void )
     if ( Game_GetItemTarget( id ) & 8 ) {
         target = -1;
     } else {
-        target = gameState.party.ids[menuState->unk_4];
+        target = gameState.party.ids[menuState->target];
     }
     if ( itemUseFns[id] == NULL ) {
         return -1;
@@ -1948,7 +1948,7 @@ s32 Game_CanCastSpell( s32 id )
     s32 ok;
 
     ok = 0;
-    if ( !( gameState.chars[CHAR_CECILIA].unk_1 & 0x30 ) ) {
+    if ( !( gameState.chars[CHAR_CECILIA].states & 0x30 ) ) {
         ok = gameState.chars[CHAR_CECILIA].mp - Game_GetSpellDef( id )->cost >= 0;
     }
     return ok;
@@ -2039,7 +2039,7 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     result = 0;
     if ( D_800D2C50 & 0x40000000 ) {
         if ( unit->chr != NULL ) {
-            unit->chr->unk_1 &= e->mask;
+            unit->chr->states &= e->mask;
         }
         unit->stateBits[0] &= e->mask;
         unit->stateBits[1] &= e->unk_8[2];
@@ -2071,20 +2071,20 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         Game_CalcStats( &gameState.chars[CHAR_CECILIA], -1, -1 );
         for ( i = first; i < end; i++ ) {
             ch = &gameState.chars[i];
-            if ( ch->unk_1 & ~e->mask ) {
-                ch->unk_1 &= e->mask;
+            if ( ch->states & ~e->mask ) {
+                ch->states &= e->mask;
                 result = 1;
             }
             if ( ( id == SPELL_HEAL || id == SPELL_HI_HEAL || id == SPELL_REMEDY
                    || id == SPELL_HI_REMEDY )
-                 && ( ch->unk_1 & 0x40 ) ) {
+                 && ( ch->states & 0x40 ) ) {
                 continue;
             }
             if ( e->power != 0 && ch->hp < ch->maxHp ) {
                 if ( id == SPELL_HI_HEAL || id == SPELL_HI_REMEDY ) {
                     result = ch->maxHp - ch->hp;
                 } else {
-                    result = e->unk_8[0] * D_801064C0[0][2];
+                    result = e->unk_8[0] * statTotals[0][2];
                 }
                 ch->hp += result;
                 if ( ch->hp > ch->maxHp ) {
@@ -3254,7 +3254,7 @@ void func_8004A338( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 Game_CastSpell
 
 Uses entry menuState->skillId[2] from the menu with its spellFns handler (no unit, mode 4) on
-the character in party slot menuState->unk_4 unless the entry's flags have bit 3 (target
+the character in party slot menuState->target unless the entry's flags have bit 3 (target
 -1); 0 when Game_CanCastSpell refuses it, -1 when the entry has no handler
 ================
 */
@@ -3270,7 +3270,7 @@ s32 Game_CastSpell( void )
     if ( Game_GetSpellTarget( id ) & 8 ) {
         target = -1;
     } else {
-        target = gameState.party.ids[menuState->unk_4];
+        target = gameState.party.ids[menuState->target];
     }
     if ( spellFns[id] == NULL ) {
         return -1;
@@ -3975,7 +3975,7 @@ void Fld_StartMap( void )
     scriptResult = 0;
     D_800D2E54 = 0;
     D_800D2E40 = 0;
-    D_800D2E12 = 0;
+    partyMenuRequest = 0;
     D_800D2E24 = -1;
     fldMap.script = NULL;
     fldMap.callDepth = 0;
@@ -4819,7 +4819,7 @@ actor id (as func_8004F394 reads it, 0 none) for kinds -4, -7, -13 and -14 (D_80
 each frame until the wait is over (-2, or -1 for none): -1 the screen fade (Gfx_IsFading) and
 -2 the leader's actor (unless its flag 0x100 is set) move on to 1; -3..-18 wait for a script
 counter, an actor's animation or move, the party, the tiles, the leader, the screen, the
-target place, D_800D2E12 or the sound; a positive kind counts frames down
+target place, partyMenuRequest or the sound; a positive kind counts frames down
 ================
 */
 s32 Fld_ScrWait( s32 op )
@@ -4864,7 +4864,7 @@ s32 Fld_ScrWait( s32 op )
             } else if ( D_800D2E54 == -16 ) {
                 result = ( D_8011FB08.unk_8 | D_8011FB08.unk_A ) == 0;
             } else if ( D_800D2E54 == -17 ) {
-                result = D_800D2E12 == 0;
+                result = partyMenuRequest == 0;
             } else if ( D_800D2E54 == -18 ) {
                 result = Snd_GetXaState() >= 4;
             } else {
@@ -5383,10 +5383,10 @@ s32 func_8004E9F0( void )
 ================
 Fld_ScrOpenMenu
 
-Script command: opens menu kind (the signed byte after it; D_800D2E12 is set instead when it
-is negative). Kinds 8 and 9 take a byte, 2 a byte and a script variable, 3 an entry list ended
-by 0xFF (into D_8010E6C0, one each). Kinds 1 and 9 go to Menu_EnterOverlayScreen, the others to
-Menu_EnterScreen
+Script command: opens menu kind (the signed byte after it; when it is negative, partyMenuRequest is
+set instead, for the party menu). Kinds 8 and 9 take a byte, 2 a byte and a script variable, 3 an
+entry list ended by 0xFF (into D_8010E6C0, one each). Kinds 1 and 9 go to Menu_EnterOverlayScreen,
+the others to Menu_EnterScreen
 ================
 */
 s32 Fld_ScrOpenMenu( void )
@@ -5402,7 +5402,7 @@ s32 Fld_ScrOpenMenu( void )
     D_800D2E5C = kind;
     b = 0;
     if ( kind < 0 ) {
-        D_800D2E12 = 1;
+        partyMenuRequest = 1;
         return SCR_YIELD;
     }
     switch ( kind ) {
@@ -6748,9 +6748,9 @@ s32 Fld_ExprCharFlags( u8 **cursor, s32 set )
 
     n = Fld_ScrEval( cursor );
     if ( set > 0 ) {
-        gameState.chars[n].unk_1 = Fld_ScrEval( cursor );
+        gameState.chars[n].states = Fld_ScrEval( cursor );
     }
-    return gameState.chars[n].unk_1;
+    return gameState.chars[n].states;
 }
 
 /*

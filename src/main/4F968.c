@@ -153,8 +153,8 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         D_800D2710 = 1;
         D_800D2714 = 1;
         D_800D270C = 0;
-        mainMenuWindows[0].flags &= ~WINF_SHOWN;
-        mainMenuWindows[8].flags &= ~WINF_SHOWN;
+        mainMenuWindows[MAINWIN_PARTY].flags &= ~WINF_SHOWN;
+        mainMenuWindows[MENU_OPTIONS].flags &= ~WINF_SHOWN;
         win->panel.rect.x = 96;
         win->panel.rect.y = 96;
         win->panel.rect.w = 128;
@@ -221,7 +221,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         }
         break;
     }
-    Menu_OpenWindow( win, D_800D29E0_panels, 0 );
+    Menu_OpenWindow( win, noPanels, 0 );
 }
 
 /*
@@ -231,7 +231,7 @@ Menu_OptionPageClose
 */
 void Menu_OptionPageClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D29E0_panels, 0 );
+    Menu_CloseWindow( win, noPanels, 0 );
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/4F968", Menu_OptionPageUpdate);
@@ -278,8 +278,8 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
     sel = win->cursor[0];
     if ( win->mode != 3 || sel < 2 ) {
         switch ( Menu_MoveCursor( win, D_800D270C, D_800D2710, D_800D2714, 0 ) ) {
-        case 1:
-            D_800D2C88 = 1;
+        case CURSOR_PICK:
+            menuSound = 1;
             switch ( win->mode ) {
             case 0:
                 break;
@@ -338,13 +338,13 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                 break;
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             D_800D26F4 = 0;
-            mainMenuWindows[0].flags |= WINF_SHOWN;
-            mainMenuWindows[8].flags |= WINF_SHOWN;
+            mainMenuWindows[MAINWIN_PARTY].flags |= WINF_SHOWN;
+            mainMenuWindows[MENU_OPTIONS].flags |= WINF_SHOWN;
             ret = WINR_CLOSE;
             break;
-        case 3:
+        case CURSOR_SCROLL:
             if ( win->mode == 9 || win->mode == 10 ) {
                 if ( D_80104E00[PAGE_LIST_FIRST + win->cursor[0]] != 0 ) {
                     color = textColour;
@@ -355,8 +355,8 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                                win->cursor[0] % D_800D2710 * 16 + 288, 17, 0, color | 0x300 );
             }
             break;
-        case 4:
-        case 11:
+        case CURSOR_PAGE:
+        case CURSOR_PAGE_KEY:
             for ( i = 0; i < D_800D2710; i++ ) {
                 if ( i >= D_800D270C ) {
                     Menu_DrawText( D_800D2718, 320, ( i + win->top ) % D_800D2710 * 16 + 288, 17,
@@ -674,5 +674,5 @@ void Menu_OptionPageWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     // interim: the empty rect list (count 0) has no symbol of its own; retail passes the start of
     // this unit's .data, which is D_800C8AE8 (possibly a zero-length RECT array defined there)
-    D_800C8AFC[msg]( win, arg2, arg3, D_800D29E0_panels, (RECT *)D_800C8AE8, 0, 2 );
+    D_800C8AFC[msg]( win, arg2, arg3, noPanels, (RECT *)D_800C8AE8, 0, 2 );
 }

@@ -180,13 +180,14 @@ typedef struct {
 
 
 // The menu state: the target of menuState (records mainMenuState for the main menu, battleMenuState
-// for the battle menus; used by 33EE8, 472B0, 6C9EC, 7EDCC, 827E4, 83188, 858BC, 8CCB8; type, icon
-// and slot invented, R7)
+// for the battle menus; used by 33EE8, 472B0, 48D0C .. 4E220, 6C9EC, 7EDCC, 827E4, 83188, 858BC,
+// 8CCB8; type and member names invented, R7)
 typedef struct {
     s16     icon;       // the ring's selected icon, kept while its window is open (7EDCC)
     s16     slot;       // party slot, indexes gameState.party
-    s16     unk_4;
-    s16     unk_6;
+    s16     target;     // the party slot an item or spell is used on, -1 when backed out (the
+                        // party windows of 48D0C, 827E4 and 7EDCC set it)
+    s16     equipSlot;  // the slot picked in the equipment window, EQUIP_* (4C9D8)
     s16     itemId;     // the item list (the field's and the battle's item windows, 4A38C and
     s16     itemTop;    // 83188): the item under the cursor, the first row shown and the
     s16     itemSlot;   // cursor's slot in gameState.items
@@ -195,8 +196,8 @@ typedef struct {
     s16     skillSlot[3];   // the first row shown and the cursor's slot
 } menuState_t;
 
-// An icon ring menu (invented names, R7): 8-byte records for the field menu (472B0, 48D0C's
-// func_80059A3C, still asm) and the battle command rings (7EDCC); menuRing points at the
+// An icon ring menu (invented names, R7): 8-byte records for the field menu (472B0), the party
+// menu (48D0C's Menu_RunPartyMenu) and the battle command rings (7EDCC); menuRing points at the
 // current one. .sbss commons: each unit that reaches them through $gp defines them.
 // Units compiled against loose fields of a record (decision N) hide its extern with a guard
 // (BATTLE_MENU_RING_AS_FIELDS in 7EDCC.h, MAIN_MENU_RING_/PARTY_MENU_RING_AS_FIELDS in
@@ -231,7 +232,7 @@ typedef struct {
 #define EQUIP_BIT( slot )       ( 0x10 >> ( slot ) )
 
 // The nine stats (invented names, R7): the index of a character's stat members strength ..
-// condition, of itemDef_t.stats, D_801064C0 and a battle unit's baseStats and stats. The names
+// condition, of itemDef_t.stats, statTotals and a battle unit's baseStats and stats. The names
 // follow the items' help lines ("Increase Strength 1 point.", .. "Increase Response 1 point."
 // for the stat items' stats[0..3], "Increase luck one level." for stats[8]) and the battle's
 // messages ("Defense power raised", "Magic resistance raised", "Parry rate raised"): the states
@@ -257,7 +258,11 @@ typedef struct {
 // whose unk_4 it is
 typedef struct {
     u8      tool;       // the selected tool: an index into tools (515FC's tool window)
-    u8      unk_1;      // flags; in battle the first byte of the unit's unk_1D (Btl_SetBit)
+    u8      states;     // the ailments that last past a battle: bit 0x80 >> n for state n of
+                        // UST_POISON .. UST_FLASH (btl_local.h), as shown by the eight state
+                        // icons of the menus; in battle the first byte of the unit's unk_1D
+                        // (Btl_SetBit). 0x10 (UST_NULLIFY) locks the equipment and the Auto
+                        // Battle plan (4C9D8, 4E220)
     s16     level;
     s16     hp;         // HP and MP, now and at most: 33EE8 refills them a step at a time
     s16     maxHp;      // ("Recover HP/battle turn, step"), 48D0C prints them "%4d/%4d"; in
@@ -540,7 +545,7 @@ typedef struct {
 
 // The 0x150-byte player record fldPlayer, the target of gameState.player (Fld_Init points it
 // there; it ends at 55710's meterPrims; invented names, R7): the party leader's state on the field
-// besides its place (gameState.leader). func_80058A08 and Menu_RunMainMenu test lift to act
+// besides its place (gameState.leader). Menu_IsPlayerFree and Menu_RunMainMenu test lift to act
 typedef struct {
     s16                 dir;        // direction, 0..23 (Fld_StepFall)
     s16                 unk_2;
@@ -728,7 +733,7 @@ typedef struct {
                                     // stores a price, func_800ADF9C an item name and number);
                                     // [10], [11]
                                     // the two text lines func_8005403C draws at rows 3, 4; [13]
-                                    // a gameState.items entry (func_800588A4); [19] tested
+                                    // a gameState.items entry (Menu_UseItem); [19] tested
                                     // by func_80045F84
     s32             unk_50;         // the map programs read +0x50 and +0x54 as words
     s32             unk_54;         // (cdstg073, 084, 095, 125); cdstg073 tests unk_54 for 0
@@ -754,7 +759,7 @@ typedef struct {
     s32             unk_D8;         // 62670: set to 1, then waited on until 0 (= D_8010E090)
     char            *unk_DC[20];    // string table indexed by func_800A9D50; at most 20
                                     // entries, since unk_12C holds a number
-    s32             unk_12C;        // a party value 48D0C's func_80059A3C stores (= D_8010E0E4)
+    s32             unk_12C;        // a party value 48D0C's Menu_RunPartyMenu stores (= D_8010E0E4)
     s32             unk_130[5];     // five times in frames, in rank order (func_800B02A0, 9EC7C,
                                     // shows them as minutes, seconds and tenths)
 } unk8010DFB8_t;
@@ -1203,10 +1208,10 @@ extern menuRing_t *menuRing;
 extern u8               D_8010E6C0[];       // filled by Btl_ListAutoSpells (858BC)
 extern u8               D_80104E00[];       // count per D_8010E6C0 slot
 
-// a character's nine stats, two rows (row 1: with a candidate entry in place). 33EE8's
-// Game_CalcStats and 97C70's func_800A8950 fill them; 48D0C, 4A38C, 4E220 and 6C9EC read them
-// (.bss, owner open)
-extern s16              D_801064C0[2][9];
+// a character's nine stats (STAT_*) with the equipment added, two rows: [0] as it stands, [1] with
+// a candidate item in one slot (the equipment list, the shop). 33EE8's Game_CalcStats and 97C70's
+// func_800A8950 fill them; 48D0C, 4C9D8, 4E220 and 6C9EC read them (.bss, owner open)
+extern s16              statTotals[2][9];
 
 // the highest level a character reaches (.sbss common: set by 10770's func_8002198C; 33EE8 and
 // 4E220 reach it through $gp)
@@ -1216,8 +1221,10 @@ extern s16              D_800D2D50;
 extern u8               sysFlags;           // boot's setting byte 0: the file source
                                             // (SYSF_FILES, SYSF_CD, 123A8.h); 4E220,
                                             // 4F968: flags 0x22
-extern s16              D_800D2C88;         // 472B0, 48D0C, 4A38C, 4E220, 4F968
-extern u8               D_800D2CB4;         // 472B0, 83188: flags 0x1, 0x2, 0x4
+extern s16              menuSound;          // the sound a window's WINMSG_UPDATE asks for, -1 for
+                                            // none: 1 a pick, 3 refused. Menu_RunMainMenu clears
+                                            // it before and plays it after (48D0C .. 4F968 set it)
+extern u8               cursorSounds;       // the sounds Menu_MoveCursor plays itself, CURSND_*
 extern s16              D_800D2D5A;         // 4A38C, 4E220, 83188, 97C70: entries in the list
 extern s32              D_800D2E80;         // 4A38C, 83188: rows of the list window (.sbss
 extern s32              D_800D2E94;         // commons, defined by both)

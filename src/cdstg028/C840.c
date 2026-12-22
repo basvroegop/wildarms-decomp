@@ -45,7 +45,7 @@ void func_8015B8A0( void )
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {
-            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+            if ( !( game->chars[id].states & 0x40 ) ) {
                 game->chars[id].hp = game->chars[id].maxHp;
             }
             game->chars[id].mp = game->chars[id].maxMp;
@@ -65,7 +65,7 @@ void func_8015B920( void )
     gameState_t *game;
 
     game = D_8015F634->unk_18;
-    if ( !( game->chars[2].unk_1 & 0x40 ) ) {
+    if ( !( game->chars[2].states & 0x40 ) ) {
         game->chars[2].hp = game->chars[2].maxHp;
     }
     game->chars[2].mp = game->chars[2].maxMp;

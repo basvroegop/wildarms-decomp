@@ -1969,7 +1969,7 @@ void Btl_ClearStates( btlUnit_t *unit, s32 mode )
             memset( unit->stateBits, 0, sizeof( unit->stateBits ) );
             memset( unit->stateTimers, 0, sizeof( unit->stateTimers ) );
             memset( unit->stateValues, 0, sizeof( unit->stateValues ) );
-            unit->stateBits[0] = unit->chr->unk_1;
+            unit->stateBits[0] = unit->chr->states;
             if ( Btl_TestBit( unit->stateBits, UST_CONFUSION ) ) {
                 unit->stateTimers[UST_CONFUSION] = -( ( rand() & 8 ) + 1 );
             }
@@ -1981,13 +1981,13 @@ void Btl_ClearStates( btlUnit_t *unit, s32 mode )
             memset( unit->stateBits, 0, sizeof( unit->stateBits ) );
             memset( unit->stateTimers, 0, sizeof( unit->stateTimers ) );
             memset( unit->stateValues, 0, sizeof( unit->stateValues ) );
-            unit->chr->unk_1 = 0;
+            unit->chr->states = 0;
             break;
         case 8:
             memset( unit->stateBits, 0, 1 );
             memset( unit->stateTimers, 0, 8 );
             memset( unit->stateValues, 0, 8 * sizeof( unit->stateValues[UST_POISON] ) );
-            unit->chr->unk_1 = 0;
+            unit->chr->states = 0;
             Btl_ClearBit( unit, unit->stateBits, UST_SLEEP );
             unit->stateTimers[UST_SLEEP] = 0;
             break;
@@ -2100,7 +2100,7 @@ s32 Btl_SetBit( btlUnit_t *unit, u8 *bits, s32 bit )
 {
     bits[bit / 8] |= 0x80 >> ( bit % 8 );
     if ( unit && unit->chr && unit->stateBits == bits && bit < 8 ) {
-        unit->chr->unk_1 = unit->stateBits[0];
+        unit->chr->states = unit->stateBits[0];
     }
 }
 
@@ -2115,7 +2115,7 @@ void Btl_ClearBit( btlUnit_t *unit, u8 *bits, s32 bit )
 {
     bits[bit / 8] &= ~( 0x80 >> ( bit % 8 ) );
     if ( unit && unit->chr && unit->stateBits == bits && bit < 8 ) {
-        unit->chr->unk_1 = unit->stateBits[0];
+        unit->chr->states = unit->stateBits[0];
     }
 }
 

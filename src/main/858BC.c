@@ -80,18 +80,18 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
     unit = &btlCtx->party->unit[id];
     win->panel.rect.x = 88;
     unit->forceCost = ( win->cursor[0] + 1 ) * 25;
-    D_800D2CB4 &= ~0x2;
+    cursorSounds &= ~CURSND_PICK;
     prev = win->cursor[0];
     ch = &gameState.chars[id];
     force = &gameState.forces[id];
     switch ( Menu_MoveCursor( win, 4, 4, 1, 0 ) ) {
-    case -1:
+    case CURSOR_HELP:
         cursor = win->cursor[0];
         if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
             changed = 1;
         }
         break;
-    case 1:
+    case CURSOR_PICK:
         if ( ( force->known >> win->cursor[0] & 1 ) && win->cursor[0] < unit->forceLevel ) {
             unit->force = win->cursor[0] + 1;
             switch ( win->cursor[0] ) {
@@ -174,16 +174,16 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
             Snd_Play( 3 );
         }
         break;
-    case 2:
+    case CURSOR_CANCEL:
         result = WINR_CLOSE;
         unit->force = 0;
         unit->forceCost = 0;
         break;
-    case 0:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case CURSOR_NONE:
+    case CURSOR_SCROLL:
+    case CURSOR_PAGE:
+    case CURSOR_NEXT:
+    case CURSOR_PREV:
         break;
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) && ( force->known >> win->cursor[0] & 1 ) ) {
@@ -192,7 +192,7 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
     } else {
         Menu_CloseHelp();
     }
-    D_800D2CB4 |= 2;
+    cursorSounds |= CURSND_PICK;
     return result;
 }
 
@@ -1301,7 +1301,7 @@ s32 Btl_ListAutoFastDraws( s32 mask )
     s32 i;
     s32 id;
 
-    if ( gameState.chars[CHAR_JACK].unk_1 & 0x20 ) {
+    if ( gameState.chars[CHAR_JACK].states & 0x20 ) {
         return 0;
     }
     col = rand() & 1;
@@ -1392,7 +1392,7 @@ s32 Btl_ListAutoSpells( s32 mask )
     u8  id;
 
     if ( gameState.chars[CHAR_CECILIA].autoBattle - 1 == 4
-         || ( gameState.chars[CHAR_CECILIA].unk_1 & 0x20 ) ) {
+         || ( gameState.chars[CHAR_CECILIA].states & 0x20 ) ) {
         return 0;
     }
     col = rand() & 3;
@@ -1428,7 +1428,7 @@ s32 Btl_FindAutoSpell( s32 id )
 
     slot = -1;
     if ( gameState.chars[CHAR_CECILIA].autoBattle - 1 == 4
-         || ( gameState.chars[CHAR_CECILIA].unk_1 & 0x20 ) ) {
+         || ( gameState.chars[CHAR_CECILIA].states & 0x20 ) ) {
         return -1;
     }
     for ( i = 0; i < 64; i++ ) {

@@ -1,5 +1,5 @@
-// 48D0C.h -- what 48D0C.c defines: the party menu frame (func_80059A3C) and the first window of
-// the main menu (the rest of the old 48D0C is 4A38C.c and 4E220.c, reports/units.md)
+// 48D0C.h -- what 48D0C.c defines: the party menu and the main menu's party window (invented names,
+// R7)
 
 #ifndef MAIN_48D0C_H
 #define MAIN_48D0C_H
@@ -7,27 +7,26 @@
 #include "common.h"
 #include "main/menu_window.h"
 
-// this unit's .bss: the panels of its window
-extern menuPanel_t   D_800DC8D8[2];
+/* ===== The party menu ===== */
 
-// this unit's .data: by party size n, [n - 1][0] is added to both the x and the y of the party
-// windows (func_80059A3C); guess: an x, y pair per size
-extern s16         D_800C892C[3][2];
+// this unit's .data: by party size n, [n - 1][0] is added to both the x and the y of the Tools
+// windows (Menu_RunPartyMenu); guess: an x, y pair per size
+extern s16          partyMenuOffsets[3][2];
 
-// this unit's .data: the rect list and the handler table of its window
-extern RECT                 D_800C8938[2];
-extern menuWindowHandler_t   D_800C8948[6];
+// the character of each Tools window, -1 for none (read only by this unit's C so far, owner open)
+extern s16          partyMenuChars[];
 
-// read only by this unit's C so far (owners open)
-extern s16              D_800D2D00[];
+s32  Menu_ListPartyChars( void );
+s32  Menu_RunPartyMenu( s32 pad );      // the party menu for one frame (main); returns pad
 
-//
-// 48D0C.c
-//
-s32  func_8005992C( void );
-s32  func_80059A3C( s32 pad );        // the party menu for one frame (main); returns pad
+/* ===== The party window ===== */
 
-// window handler 4 of D_800C8948 (draw)
-s32  func_8005A3EC( menuWindow_t *win, u_long *ot );
+// this unit's .bss and .data: the window's panels, their rects and its handler table
+extern menuPanel_t          partyWinPanels[2];
+extern RECT                 partyWinRects[2];
+extern menuWindowHandler_t  partyWinHandlers[6];
+
+// the window handler its table lists ahead of its C definition: an implicit int (R36, 48D0C.c)
+s32  Menu_PartyWinDraw( menuWindow_t *win, u_long *ot );
 
 #endif /* MAIN_48D0C_H */

@@ -2196,7 +2196,7 @@ void Menu_InitPrimPools( void )
     s32 i;
     s32 j;
 
-    D_800D2CB4 = 7;
+    cursorSounds = CURSND_MOVE | CURSND_PICK | CURSND_CANCEL;
     for ( i = 0; i < 2; i++ ) {
         sprt = D_800D5F30[i];
         for ( j = 0; j < 500; j++ ) {

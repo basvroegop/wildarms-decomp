@@ -52,7 +52,7 @@ void func_8005B028( menuWindow_t *win )
     win->mode = 100;
     win->top = menuState->itemTop;
     win->cursor[0] = menuState->itemSlot;
-    Menu_OpenWindow( win, D_800D29E0_panels, 0 );
+    Menu_OpenWindow( win, noPanels, 0 );
     Menu_FillItemList( win );
     D_800D2F88 = D_800D2E80 = ( win->panel.rect.h - 16 ) / 12 * 2;
 }
@@ -66,7 +66,7 @@ Window handler 2 (release): releases the window (no panels)
 */
 void func_8005B0B8( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D29E0_panels, 0 );
+    Menu_CloseWindow( win, noPanels, 0 );
 }
 
 /*
@@ -102,38 +102,38 @@ s32 func_8005B0E0( menuWindow_t *win )
     case 100:
         prev = win->cursor[0];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / 2, 2, 0 ) ) {
-        case -1:
+        case CURSOR_HELP:
             cursor = win->cursor[0];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             win->mode = 101;
-            D_800D2C88 = 1;
+            menuSound = 1;
             win->cursor[1] = win->cursor[0];
             break;
-        case 2:
+        case CURSOR_CANCEL:
             win->mode = 103;
             result = WINR_OPEN | 2;
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
         break;
     case 101:
         prev = win->cursor[1];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / 2, 2, 1 ) ) {
-        case -1:
+        case CURSOR_HELP:
             cursor = win->cursor[1];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             if ( win->cursor[0] == win->cursor[1] ) {
                 win->mode = 102;
                 if ( D_80104E00[win->cursor[0]] != 0
@@ -143,13 +143,13 @@ s32 func_8005B0E0( menuWindow_t *win )
                         n = Game_FindInParty( id - 25 );
                         if ( n != 0 ) {
                             result = WINR_CLOSE | WINR_OPEN | 0x8000 | 3;
-                            D_800D2C88 = 1;
+                            menuSound = 1;
                             menuState->slot = n - 1;
                         } else {
-                            D_800D2C88 = 3;
+                            menuSound = 3;
                         }
                     } else if ( Game_GetItemTarget( id ) != 0 ) {
-                        D_800D2C88 = 1;
+                        menuSound = 1;
                         result = WINR_OPEN | 0x200;
                         if ( Game_GetItemTarget( id ) & 8 ) {
                             result = WINR_OPEN | 0x600;
@@ -158,10 +158,10 @@ s32 func_8005B0E0( menuWindow_t *win )
                         result = WINR_ACTION | WINR_EXIT;
                     }
                 } else {
-                    D_800D2C88 = 3;
+                    menuSound = 3;
                 }
             } else {
-                D_800D2C88 = 1;
+                menuSound = 1;
                 win->mode = 100;
                 b = win->cursor[1];
                 idB = gameState.items[b];
@@ -174,14 +174,14 @@ s32 func_8005B0E0( menuWindow_t *win )
                 win->cursor[0] = win->cursor[1];
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             win->mode = 100;
             win->cursor[0] = win->cursor[1];
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
         break;
@@ -350,7 +350,7 @@ Message dispatcher of the Item window, mainMenuWindows[MENU_ITEM]; runs handler 
 */
 void Menu_ItemWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8960[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8960_rects, 0, 2 );
+    D_800C8960[msg]( win, arg2, arg3, noPanels, D_800C8960_rects, 0, 2 );
 }
 
 /*
@@ -365,7 +365,7 @@ void func_8005BBC8( menuWindow_t *win )
     win->mode = 5;
     win->cursor[0] = 0;
     win->top = 0;
-    Menu_OpenWindow( win, D_800D29E0_panels, 0 );
+    Menu_OpenWindow( win, noPanels, 0 );
 }
 
 /*
@@ -377,7 +377,7 @@ Window handler 2 (release): releases the window (no panels)
 */
 void func_8005BC00( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D29E0_panels, 0 );
+    Menu_CloseWindow( win, noPanels, 0 );
 }
 
 /*
@@ -400,14 +400,14 @@ s32 func_8005BC28( menuWindow_t *win )
     if ( win->mode == 5 ) {
         prev = win->cursor[0];
         switch ( Menu_MoveCursor( win, 2, 2, 1, 0 ) ) {
-        case -1:
+        case CURSOR_HELP:
             cursor = win->cursor[0];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
-            D_800D2C88 = 1;
+        case CURSOR_PICK:
+            menuSound = 1;
             result = WINR_CLOSE;
             if ( win->cursor[0] != 0 ) {
                 Menu_FillHeldItems();
@@ -417,7 +417,7 @@ s32 func_8005BC28( menuWindow_t *win )
                 win->cursor[0] = 0;
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             result = WINR_CLOSE_STACK;
             break;
         }
@@ -476,7 +476,7 @@ Window message dispatcher: runs handler msg of D_800C8978 (no panels, no rects)
 */
 void func_8005BF18( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8978[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8978_rects, 0, 2 );
+    D_800C8978[msg]( win, arg2, arg3, noPanels, D_800C8978_rects, 0, 2 );
 }
 
 /*
@@ -484,7 +484,7 @@ void func_8005BF18( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 Menu_CanCastSpellHere
 
 Returns 0 if spell id cannot be cast here, else 1: "Escape" only where the map allows it, on
-foot and with func_80058A08; "Invisible" on foot; "Teleport" only on a world map, on foot
+foot and with Menu_IsPlayerFree; "Invisible" on foot; "Teleport" only on a world map, on foot
 ================
 */
 s32 Menu_CanCastSpellHere( s32 id )
@@ -497,7 +497,7 @@ s32 Menu_CanCastSpellHere( s32 id )
         if ( fldMap.header->unk_10 == 0 ) {
             ok = 0;
         }
-        if ( func_80058A08() == 0 ) {
+        if ( Menu_IsPlayerFree() == 0 ) {
             ok = 0;
         }
         if ( gameState.player->lift.actor != 0 ) {
@@ -654,22 +654,22 @@ s32 func_8005C2A0( menuWindow_t *win )
     case 200:
         prev = win->cursor[0];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / scale, scale, 0 ) ) {
-        case -1:
+        case CURSOR_HELP:
             cursor = win->cursor[0];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             win->mode = 201;
-            D_800D2C88 = 1;
+            menuSound = 1;
             win->cursor[1] = win->cursor[0];
             break;
-        case 2:
+        case CURSOR_CANCEL:
             win->mode = 200;
             result = WINR_CLOSE;
             break;
-        case 5:
+        case CURSOR_NEXT:
             menuState->slot = Menu_NextIndex( menuState->slot, partySize );
             win->top = menuState->skillTop[gameState.party.ids[menuState->slot]];
             win->cursor[0] = menuState->skillSlot[gameState.party.ids[menuState->slot]];
@@ -680,7 +680,7 @@ s32 func_8005C2A0( menuWindow_t *win )
             refresh = 1;
             D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * scale;
             break;
-        case 6:
+        case CURSOR_PREV:
             menuState->slot = Menu_PrevIndex( menuState->slot, partySize );
             win->top = menuState->skillTop[gameState.party.ids[menuState->slot]];
             win->cursor[0] = menuState->skillSlot[gameState.party.ids[menuState->slot]];
@@ -697,27 +697,27 @@ s32 func_8005C2A0( menuWindow_t *win )
     case 201:
         prev = win->cursor[1];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / scale, scale, 1 ) ) {
-        case -1:
+        case CURSOR_HELP:
             cursor = win->cursor[1];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
+        case CURSOR_PICK:
             if ( win->cursor[0] == win->cursor[1] || ( win->flags & 0x8000 ) ) {
                 if ( win->flags & 0x8000 ) {
                     if ( D_8010E6C0[win->cursor[0]] != 0xFF ) {
                         win->mode = 203;
                         result = WINR_ACTION;
                     } else {
-                        D_800D2C88 = 3;
+                        menuSound = 3;
                     }
                 } else {
                     win->mode = 202;
                     id = D_8010E6C0[win->cursor[0]];
                     if ( id != 0xFF && list == 2 && Game_CanCastSpell( id ) != 0
                          && Game_IsSpellUsable( id ) != 0 && Menu_CanCastSpellHere( id ) != 0 ) {
-                        D_800D2C88 = 1;
+                        menuSound = 1;
                         if ( Game_GetSpellTarget( id ) != 0 ) {
                             result = WINR_OPEN | 0x200;
                             if ( Game_GetSpellTarget( id ) & 8 ) {
@@ -730,11 +730,11 @@ s32 func_8005C2A0( menuWindow_t *win )
                             }
                         }
                     } else {
-                        D_800D2C88 = 3;
+                        menuSound = 3;
                     }
                 }
             } else {
-                D_800D2C88 = 1;
+                menuSound = 1;
                 win->mode = 200;
                 switch ( list ) {
                 case 0:
@@ -757,7 +757,7 @@ s32 func_8005C2A0( menuWindow_t *win )
                 win->cursor[0] = win->cursor[1];
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             if ( win->flags & 0x8000 ) {
                 win->mode = 200;
                 result = WINR_CLOSE | WINR_OPEN | 1;
@@ -766,10 +766,10 @@ s32 func_8005C2A0( menuWindow_t *win )
                 win->cursor[0] = win->cursor[1];
             }
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case CURSOR_SCROLL:
+        case CURSOR_PAGE:
+        case CURSOR_NEXT:
+        case CURSOR_PREV:
             break;
         }
         row = win->cursor[1];

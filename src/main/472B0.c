@@ -1,4 +1,5 @@
-// 472B0.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 472B0.c -- the main menu (the six icons of the field menu and the windows they open) and the
+// window helpers the menu units share (invented names, R7; reports/units.md section 5)
 
 #include "common.h"
 #include "main/main.h"
@@ -7,9 +8,13 @@ menuRing_t mainMenuRing;    /* .sbss commons: this unit reaches them through $gp
 menuRing_t partyMenuRing;
 s16 partySize;                      /* .sbss common: this unit reaches it through $gp */
 
+/* ===== Panels ===== */
+
 /*
 ================
 Menu_DrawPanels
+
+Draws panel into ot, and its count child panels over it
 ================
 */
 void Menu_DrawPanels( u_long *ot, s32 arg1, menuPanel_t *panel, menuPanel_t *panels, s32 count )
@@ -42,6 +47,8 @@ void Menu_PlacePanels( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 
     }
 }
 
+/* ===== The cursor ===== */
+
 #ifdef NON_MATCHING
 // NON_MATCHING: same CFG, size and frame as retail; register allocation is one register off
 // (retail: pad $a3, sound $t0, page-down page $v1 / last $a1 / step $a2 / scroll $a0). Setting
@@ -55,19 +62,20 @@ void Menu_PlacePanels( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 
 // and sound get retail's $a3/$t0; page-down takes the minimum in scroll (step = scroll after it):
 // US 63 -> 18 words, EU 90 -> 17, the same residue in both. Left: the else arm and the sums of
 // page-down, and page-up, hold scroll/step in $a2/$a0 where retail has $a0/$a2 (retail allocates
-// the pseudo that gets 0 and goes to unk_22 first). Page-up with the roles swapped (scroll =
-// unk_22, step = page): EU 15, US 31 (the copy leaves the else arm's delay slot)
+// the pseudo that gets 0 and goes to top first). Page-up with the roles swapped (scroll =
+// top, step = page): EU 15, US 31 (the copy leaves the else arm's delay slot)
 // Lane 106: one scroll/step pair shared by page-down and page-up: 17 words (step outranks scroll,
 // 10243 vs 8125). The minimum taken in step, then scroll = step: US 63; with the remainder in its
 // own local (rest = count - last) or in page: US 23, EU 104/74. Permuter (decl, control, 420 s on
 // that base) stops at the same a0/a2 swap. Register priority wall, open.
 // Retail indexes the cursor by idx (callers pass 0 for the cursor and 1 for the second one), so
-// the pair is the s16[2] array menuWindow_t unk_24.
+// the pair is the s16[2] array menuWindow_t cursor.
 /*
 ================
 Menu_MoveCursor
 
-Moves the cursor of a rows x cols grid of count entries by the pad input
+Moves cursor idx of win over a grid of count entries, rows x cols of them shown, by the pad's
+actions, with the sounds cursorSounds allows. Returns what it did (CURSOR_*)
 ================
 */
 s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
@@ -78,14 +86,14 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
 
     pad = Sys_GetPadActions();
     sound = -1;
-    ret = 0;
+    ret = CURSOR_NONE;
     if ( pad & 0x280000 ) {
         if ( pad & 0x200000 ) {
-            ret = 1;
+            ret = CURSOR_PICK;
             sound = 1;
         }
         if ( pad & 0x80000 ) {
-            ret = 2;
+            ret = CURSOR_CANCEL;
             sound = 2;
         }
     } else if ( !( win->flags & WINF_SELECT_ALL ) && count != 0 ) {
@@ -102,9 +110,9 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
                 win->cursor[idx] -= cols;
                 if ( win->cursor[idx] < win->top ) {
                     win->top -= cols;
-                    ret = 3;
+                    ret = CURSOR_SCROLL;
                 } else {
-                    ret = 7;
+                    ret = CURSOR_UP;
                 }
                 sound = 0;
             }
@@ -112,10 +120,10 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
         if ( pad & 0x8000 ) {
             if ( win->cursor[idx] < count - cols ) {
                 win->cursor[idx] += cols;
-                ret = 8;
+                ret = CURSOR_DOWN;
                 if ( win->cursor[idx] >= win->top + rows * cols ) {
                     win->top += cols;
-                    ret = 3;
+                    ret = CURSOR_SCROLL;
                 }
                 sound = 0;
             }
@@ -123,24 +131,24 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
         if ( pad & 0x10000 ) {
             if ( win->cursor[idx] > 0 && win->cursor[idx] % cols != 0 ) {
                 sound = 0;
-                if ( ret != 7 && ret != 8 ) {
+                if ( ret != CURSOR_UP && ret != CURSOR_DOWN ) {
                     win->cursor[idx]--;
-                    ret = 9;
+                    ret = CURSOR_LEFT;
                 }
             }
         }
         if ( pad & 0x20000 ) {
             if ( win->cursor[idx] < count - 1 && win->cursor[idx] % cols != cols - 1 ) {
                 sound = 0;
-                if ( ret != 7 && ret != 8 ) {
+                if ( ret != CURSOR_UP && ret != CURSOR_DOWN ) {
                     win->cursor[idx]++;
-                    ret = 10;
+                    ret = CURSOR_RIGHT;
                 }
             }
         }
         if ( !( pad & 0x3C000 ) ) {
             if ( pad & 0x1000000 ) {
-                ret = 5;
+                ret = CURSOR_NEXT;
                 sound = 0;
             }
             if ( pad & 0x2000000 ) {
@@ -162,17 +170,17 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
                     step = win->cursor[idx] < count - 1;
                 }
                 win->top += scroll;
-                ret = 11;
+                ret = CURSOR_PAGE_KEY;
                 win->cursor[idx] += step;
                 if ( scroll != 0 ) {
-                    ret = 4;
+                    ret = CURSOR_PAGE;
                     sound = 0;
                 } else if ( step != 0 ) {
                     sound = 0;
                 }
             }
             if ( pad & 0x400000 ) {
-                ret = 6;
+                ret = CURSOR_PREV;
                 sound = 0;
             }
             if ( pad & 0x800000 ) {
@@ -190,10 +198,10 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
                     }
                 }
                 win->top -= scroll;
-                ret = 11;
+                ret = CURSOR_PAGE_KEY;
                 win->cursor[idx] -= step;
                 if ( scroll != 0 ) {
-                    ret = 4;
+                    ret = CURSOR_PAGE;
                     sound = 0;
                 } else if ( step != 0 ) {
                     sound = 0;
@@ -202,22 +210,22 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
         }
     }
     if ( pad & 0x10 ) {
-        ret = -1;
+        ret = CURSOR_HELP;
     }
 
     switch ( sound ) {
     case 0:
-        if ( D_800D2CB4 & 0x1 ) {
+        if ( cursorSounds & CURSND_MOVE ) {
             Snd_Play( 0 );
         }
         break;
     case 1:
-        if ( D_800D2CB4 & 0x2 ) {
+        if ( cursorSounds & CURSND_PICK ) {
             Snd_Play( 1 );
         }
         break;
     case 2:
-        if ( D_800D2CB4 & 0x4 ) {
+        if ( cursorSounds & CURSND_CANCEL ) {
             Snd_Play( 2 );
         }
         break;
@@ -257,9 +265,13 @@ s32 Menu_PrevIndex( s32 i, s32 n )
     return prev;
 }
 
+/* ===== The default window handlers ===== */
+
 /*
 ================
 Menu_WinSetup
+
+WINMSG_SETUP: adds the window's panels
 ================
 */
 void Menu_WinSetup( menuPanel_t *base, s32 arg1, s32 arg2, menuPanel_t *panels, RECT *rects,
@@ -271,6 +283,8 @@ void Menu_WinSetup( menuPanel_t *base, s32 arg1, s32 arg2, menuPanel_t *panels, 
 /*
 ================
 Menu_WinDrawPanels
+
+WINMSG_DRAW_PANELS: draws the window's panels; once its panel is closed, the window is hidden
 ================
 */
 void Menu_WinDrawPanels( menuWindow_t *win, u_long *ot, s32 arg2, menuPanel_t *panels,
@@ -283,17 +297,21 @@ void Menu_WinDrawPanels( menuWindow_t *win, u_long *ot, s32 arg2, menuPanel_t *p
     }
 }
 
+/* ===== The main menu ===== */
+
 /*
 ================
-func_800585CC
+Menu_ClearState
+
+Clears the kept cursors (a new menu, and each opening of it without Cursor "Memory")
 ================
 */
-void func_800585CC( menuState_t *state )
+void Menu_ClearState( menuState_t *state )
 {
     state->icon = 0;
-    state->unk_4 = 0;
+    state->target = 0;
     state->slot = 0;
-    state->unk_6 = 0;
+    state->equipSlot = 0;
     state->itemTop = 0;
     state->itemId = 0;
     state->itemSlot = 0;
@@ -355,15 +373,18 @@ void Menu_InitMainMenu( void )
                     &mainMenuWindowDescs[i].rect, mainMenuWindowDescs[i].flags | PANELF_INSTANT );
 
     menuState = &mainMenuState;
-    func_800585CC( &mainMenuState );
+    Menu_ClearState( &mainMenuState );
 }
 
 /*
 ================
-func_800588A4
+Menu_UseItem
+
+Uses the item under the cursor (Game_UseItem) and plays its sound; 2 when it was the last one. An
+item without a use (-1) goes to the actor the leader touches, whose script then takes it
 ================
 */
-s32 func_800588A4( menuWindow_t *win )
+s32 Menu_UseItem( menuWindow_t *win )
 {
     s32 ret;
     fldActor_t *actor;
@@ -397,10 +418,12 @@ s32 func_800588A4( menuWindow_t *win )
 
 /*
 ================
-func_80058998
+Menu_CastSpell
+
+Casts the spell under the cursor (Game_CastSpell) and plays its sound
 ================
 */
-s32 func_80058998( menuWindow_t *win )
+s32 Menu_CastSpell( menuWindow_t *win )
 {
     s32 ret = Game_CastSpell();
 
@@ -423,10 +446,13 @@ s32 func_80058998( menuWindow_t *win )
 
 /*
 ================
-func_80058A08
+Menu_IsPlayerFree
+
+Whether the leader stands free on the ground, so that a menu may move the party: no flag 0x80, no
+knock-back, script, mode, jump or flight, and no pending encounter
 ================
 */
-s32 func_80058A08( void )
+s32 Menu_IsPlayerFree( void )
 {
     if ( ( gameState.leader->body.flags & 0x80 ) || gameState.player->knock.state != 0
          || gameState.player->unk_7C != 0 || gameState.player->mode.state != 0
@@ -475,7 +501,7 @@ s32 Menu_RunMainMenu( s32 pad )
                             menuState->slot = partySize - 1;
                         }
                     } else {
-                        func_800585CC( menuState );
+                        Menu_ClearState( menuState );
                     }
                     Menu_CloseHelp();
                     D_800D2C50 |= 0x8000004;
@@ -488,7 +514,7 @@ s32 Menu_RunMainMenu( s32 pad )
                     menuRing->state = 1;
                     menuRing->icon = menuState->icon;
                     menuRing->blink = 0;
-                    win = &mainMenuWindows[0];
+                    win = &mainMenuWindows[MAINWIN_PARTY];
                     win->flags = WINF_SHOWN;
                     win->dispatch( WINMSG_OPEN, win );
                     Snd_Play( 0x18 );
@@ -542,7 +568,7 @@ s32 Menu_RunMainMenu( s32 pad )
                 case MENU_EQUIP:
                 case MENU_AUTO_BATTLE:
                 case MENU_STATUS:
-                    win = &mainMenuWindows[0];
+                    win = &mainMenuWindows[MAINWIN_PARTY];
                     break;
                 case MENU_OPTIONS:
                     win = &mainMenuWindows[MENU_OPTIONS];
@@ -588,7 +614,7 @@ s32 Menu_RunMainMenu( s32 pad )
 
         case 2:
             mainMenuSprites[menuRing->icon].flags &= ~( SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE );
-            D_800D2CB4 &= ~0x2;
+            cursorSounds &= ~CURSND_PICK;
             Menu_SetSpriteBright( &mainMenuSprites[menuRing->icon], 0xFF, 0 );
             Menu_SetSpriteSize( &mainMenuSprites[menuRing->icon], 0x12, 0x12 );
             handled = 0;
@@ -597,10 +623,10 @@ s32 Menu_RunMainMenu( s32 pad )
                 if ( !( win->flags & WINF_FOCUS ) ) {
                     continue;
                 }
-                D_800D2C88 = -1;
+                menuSound = -1;
                 ret = win->dispatch( WINMSG_UPDATE, win );
-                if ( D_800D2C88 >= 0 ) {
-                    Snd_Play( D_800D2C88 );
+                if ( menuSound >= 0 ) {
+                    Snd_Play( menuSound );
                 }
                 if ( ret & ( WINR_BACK | WINR_CLOSE ) ) {
                     win->flags &= ~WINF_FOCUS;
@@ -665,11 +691,11 @@ s32 Menu_RunMainMenu( s32 pad )
                     case MENU_STATUS:
                         break;
                     case MENU_ITEM:
-                        if ( func_800588A4( win ) == 2 ) {
+                        if ( Menu_UseItem( win ) == 2 ) {
                             win->mode = 0;
                             ret = WINR_BACK;
                             if ( win->flags & 0x8000 ) {
-                                ret = WINR_CLOSE | WINR_OPEN | 1;
+                                ret = WINR_CLOSE | WINR_OPEN | MENU_ITEM;
                             }
                             if ( ret & ( WINR_BACK | WINR_CLOSE ) ) {
                                 win->flags &= ~WINF_FOCUS;
@@ -697,7 +723,7 @@ s32 Menu_RunMainMenu( s32 pad )
                         }
                         break;
                     case MENU_SKILL:
-                        if ( func_80058998( win ) == 2 ) {
+                        if ( Menu_CastSpell( win ) == 2 ) {
                             win->mode = 901;
                             win->flags &= ~WINF_FOCUS;
                             if ( ret & WINR_CLOSE ) {
@@ -747,7 +773,7 @@ s32 Menu_RunMainMenu( s32 pad )
                     Menu_SetSpriteBright( &mainMenuSprites[i], 0x80, 1 );
                 }
             }
-            D_800D2CB4 |= 0x2;
+            cursorSounds |= CURSND_PICK;
             break;
         }
         if ( D_800D2C50 & 0x4 ) {

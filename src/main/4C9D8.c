@@ -65,17 +65,17 @@ s32 func_8005D658( menuWindow_t *win )
     case 300:
         prev = win->cursor[0];
         switch ( Menu_MoveCursor( win, 6, 6, 1, 0 ) ) {
-        case -1:
+        case CURSOR_HELP:
             cursor = win->cursor[0];
             if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
                 changed = 1;
             }
             break;
-        case 1:
-            if ( ch->unk_1 & 0x10 ) {
-                D_800D2C88 = 3;
+        case CURSOR_PICK:
+            if ( ch->states & 0x10 ) {
+                menuSound = 3;
             } else {
-                D_800D2C88 = 1;
+                menuSound = 1;
                 if ( win->cursor[0] == 5 ) {
                     for ( slot = 0; slot < 5; slot++ ) {
                         if ( slot != 1 && slot != 4 ) {
@@ -96,20 +96,20 @@ s32 func_8005D658( menuWindow_t *win )
                 } else {
                     result = WINR_OPEN | 5;
                     win->mode = 301;
-                    menuState->unk_6 = win->cursor[0];
+                    menuState->equipSlot = win->cursor[0];
                 }
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             win->mode = 300;
             result = WINR_CLOSE;
             break;
-        case 5:
+        case CURSOR_NEXT:
             menuState->slot = Menu_NextIndex( menuState->slot, partySize );
             win->cursor[0] = 0;
             win->top = 0;
             break;
-        case 6:
+        case CURSOR_PREV:
             menuState->slot = Menu_PrevIndex( menuState->slot, partySize );
             win->cursor[0] = 0;
             win->top = 0;
@@ -142,7 +142,7 @@ Halves value when the current character has flag 0x10 set
 */
 s32 func_8005D9F4( menuWindow_t *win, s32 value )
 {
-    if ( gameState.chars[gameState.party.ids[menuState->slot]].unk_1 & 0x10 ) {
+    if ( gameState.chars[gameState.party.ids[menuState->slot]].states & 0x10 ) {
         value /= 2;
     }
     return value;
@@ -249,7 +249,7 @@ void func_8005DE0C( menuWindow_t *win )
     win->cursor[0] = 0;
     win->top = 0;
     Menu_OpenWindow( win, D_800DC968, 2 );
-    Menu_FillEquipList( win, gameState.party.ids[menuState->slot], menuState->unk_6 );
+    Menu_FillEquipList( win, gameState.party.ids[menuState->slot], menuState->equipSlot );
     D_800D2F88 = 14;
 }
 
@@ -291,28 +291,28 @@ s32 func_8005DEA8( menuWindow_t *win )
     ch = &gameState.chars[gameState.party.ids[menuState->slot]];
     prev = win->cursor[0];
     switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88, 1, 0 ) ) {
-    case -1:
+    case CURSOR_HELP:
         cursor = win->cursor[0];
         if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
             changed = 1;
         }
         break;
-    case 1:
+    case CURSOR_PICK:
         slot = win->cursor[0];
-        D_800D2C88 = 1;
-        Game_Equip( ch, menuState->unk_6, D_80104E00[slot] != 0 ? D_8010E6C0[slot] : -1 );
+        menuSound = 1;
+        Game_Equip( ch, menuState->equipSlot, D_80104E00[slot] != 0 ? D_8010E6C0[slot] : -1 );
         refresh = 1;
         // fall through
-    case 2:
+    case CURSOR_CANCEL:
         result = WINR_CLOSE;
         break;
-    case 5:
+    case CURSOR_NEXT:
         refresh = 1;
         menuState->slot = Menu_NextIndex( menuState->slot, partySize );
         win->cursor[0] = 0;
         win->top = 0;
         break;
-    case 6:
+    case CURSOR_PREV:
         refresh = 1;
         menuState->slot = Menu_PrevIndex( menuState->slot, partySize );
         win->cursor[0] = 0;
@@ -320,7 +320,7 @@ s32 func_8005DEA8( menuWindow_t *win )
         break;
     }
     if ( refresh ) {
-        Menu_FillEquipList( win, gameState.party.ids[menuState->slot], menuState->unk_6 );
+        Menu_FillEquipList( win, gameState.party.ids[menuState->slot], menuState->equipSlot );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         if ( D_80104E00[cursor] != 0 ) {
@@ -348,7 +348,7 @@ func_8005E17C
 
 Window handler 4 (draw): the status of the current character beside the D_8010E6C0 list. The
 frame pieces, the face (func_80045F84, Menu_WarnColour), the state icons of unk_1, the icon of
-equipment slot menuState->unk_6, the changed-stat markers of D_801064C0, the list icons from
+equipment slot menuState->equipSlot, the changed-stat markers of statTotals, the list icons from
 row unk_22; then the name, level, the two value pairs coloured by Menu_ValueColour, the stats with
 the new values beside the changed ones, the slot's entry name, the character's autoBattleNames text
 (unk_1 clear), the counts and names of the list, and the cursors
@@ -376,11 +376,11 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
             y = win->cursor[0] * 12;
             Menu_DrawScrollMark( y * ( D_800D2F88 - 1 ) / ( D_800D2D5A - 1 ) + 12 );
         }
-        Game_CalcStats( ch, menuState->unk_6, win->cursor[0] );
+        Game_CalcStats( ch, menuState->equipSlot, win->cursor[0] );
         Menu_DrawSprt( 14, 44, 16, 8, 40, 16, 0x3C0, 0x107 );
         Menu_DrawSprt( 46, 21, 16, 8, 40, 0, 0x3C0, 0x107 );
         Menu_DrawSprt( 46, 31, 16, 8, 40, 8, 0x3C0, 0x107 );
-        Menu_DrawSprt( 16, 60, 32, 8, 80, menuState->unk_6 * 8, 0x3C0, 0x107 );
+        Menu_DrawSprt( 16, 60, 32, 8, 80, menuState->equipSlot * 8, 0x3C0, 0x107 );
         for ( i = 0; i < 4; i++ ) {
             Menu_DrawSprt( 16, i * 10 + 92, 24, 8, 112, i * 8 + 8, 0x3C0, 0x107 );
         }
@@ -390,42 +390,42 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
         Menu_DrawSprt( 16, 172, 24, 8, 56, 0, 0x3C0, 0x107 );
         Menu_SetTPage( 0x380, 0x100 );
         n = func_80045F84( id );
-        pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->unk_1 );
+        pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->states );
         col = n % 2 * 9;
         Menu_DrawSprt( 16, 8, 24, 32, ( pose * 3 + col ) * 8, n / 2 * 32 + 192, n * 16,
                        0x1EC );
         Menu_SetTPage( 0x3C0, 0x1C0 );
         for ( i = 0; i < 8; i++ ) {
-            if ( ch->unk_1 & ( 0x80 >> i ) ) {
+            if ( ch->states & ( 0x80 >> i ) ) {
                 Menu_DrawSprt( i * 8 + 52, 45, 8, 8, i * 8, 56, 0x3D0, 0x101 );
             }
         }
         Menu_SetTPage( 0x380, 0x100 );
         // RULE-EXCEPTION: R30, i is the equipment slot here and below: retail loads it into the
         // loop index's register (s3); a slot local of its own stays in v0
-        i = menuState->unk_6;
+        i = menuState->equipSlot;
         if ( ch->equip[i] >= 0 ) {
             Menu_DrawSprt( 16, 68, 12, 12, ch->equip[i] % 20 * 12, ch->equip[i] / 20 * 12,
                            itemNames[ch->equip[i]]->palette * 16, 0x1F3 );
         }
         Menu_SetTPage( 0x340, 0x100 );
         for ( i = 0; i < 8; i++ ) {
-            if ( D_801064C0[0][i] != D_801064C0[1][i] ) {
+            if ( statTotals[0][i] != statTotals[1][i] ) {
                 Menu_DrawSprt( 68, i * 10 + 91, 8, 12, ( D_801322B8.unk_0 << 1 & 0x18 ) + 176,
-                               D_801064C0[0][i] > D_801064C0[1][i] ? 20 : 8, 0x3D0, 0x109 );
+                               statTotals[0][i] > statTotals[1][i] ? 20 : 8, 0x3D0, 0x109 );
             }
         }
-        if ( D_801064C0[0][i] != D_801064C0[1][i] ) {
+        if ( statTotals[0][i] != statTotals[1][i] ) {
             // the width of the condition word: a flat index into the 7-byte rows and a test at the
             // top (retail indexes row * 7 + n every pass and tests before the jump back)
             for ( n = 0; ; n++ ) {
-                if ( conditionNames[0][D_801064C0[0][8] * 7 + n] == ' '
-                     || conditionNames[0][D_801064C0[0][8] * 7 + n] == '\0' ) {
+                if ( conditionNames[0][statTotals[0][8] * 7 + n] == ' '
+                     || conditionNames[0][statTotals[0][8] * 7 + n] == '\0' ) {
                     break;
                 }
             }
             Menu_DrawSprt( n * 8 + 48, i * 10 + 91, 8, 12, ( D_801322B8.unk_0 << 1 & 0x18 ) + 176,
-                           D_801064C0[0][i] > D_801064C0[1][i] ? 20 : 8, 0x3D0, 0x109 );
+                           statTotals[0][i] > statTotals[1][i] ? 20 : 8, 0x3D0, 0x109 );
         }
         Menu_SetTPage( 0x380, 0x100 );
         for ( i = 0; i < D_800D2F88; i++ ) {
@@ -447,28 +447,28 @@ void func_8005E17C( menuWindow_t *win, u_long *ot )
                      ch->maxMp );
         textSpacing.unk_0 = 7;
         for ( i = 0; i < 7; i++ ) {
-            Menu_Printf( 40, i * 10 + 90, textColour, 0, "%3d", D_801064C0[0][i] );
+            Menu_Printf( 40, i * 10 + 90, textColour, 0, "%3d", statTotals[0][i] );
         }
-        Menu_Printf( 40, 160, textColour, 0, "%2d%%", D_801064C0[0][7] );
-        Menu_Printf( 48, 170, textColour, 0, conditionNames[D_801064C0[0][8]] );
+        Menu_Printf( 40, 160, textColour, 0, "%2d%%", statTotals[0][7] );
+        Menu_Printf( 48, 170, textColour, 0, conditionNames[statTotals[0][8]] );
         for ( i = 0; i < 7; i++ ) {
-            if ( D_801064C0[0][i] > D_801064C0[1][i] ) {
-                Menu_Printf( 80, i * 10 + 90, 7, 0, "%3d", D_801064C0[1][i] );
-            } else if ( D_801064C0[0][i] < D_801064C0[1][i] ) {
-                Menu_Printf( 80, i * 10 + 90, 3, 0, "%3d", D_801064C0[1][i] );
+            if ( statTotals[0][i] > statTotals[1][i] ) {
+                Menu_Printf( 80, i * 10 + 90, 7, 0, "%3d", statTotals[1][i] );
+            } else if ( statTotals[0][i] < statTotals[1][i] ) {
+                Menu_Printf( 80, i * 10 + 90, 3, 0, "%3d", statTotals[1][i] );
             }
         }
-        if ( D_801064C0[0][7] > D_801064C0[1][7] ) {
-            Menu_Printf( 80, 160, 7, 0, "%2d%%", D_801064C0[1][7] );
-        } else if ( D_801064C0[0][7] < D_801064C0[1][7] ) {
-            Menu_Printf( 80, 160, 3, 0, "%2d%%", D_801064C0[1][7] );
+        if ( statTotals[0][7] > statTotals[1][7] ) {
+            Menu_Printf( 80, 160, 7, 0, "%2d%%", statTotals[1][7] );
+        } else if ( statTotals[0][7] < statTotals[1][7] ) {
+            Menu_Printf( 80, 160, 3, 0, "%2d%%", statTotals[1][7] );
         }
         textSpacing.unk_0 = -7;
-        i = menuState->unk_6;
+        i = menuState->equipSlot;
         if ( ch->equip[i] >= 0 ) {
             Menu_Printf( 32, 69, textColour, 0, itemNames[ch->equip[i]]->name );
         }
-        if ( ch->unk_1 == 0 ) {
+        if ( ch->states == 0 ) {
             Menu_Printf( 52, 42, textColour, 0, autoBattleNames[id * 6 + ch->autoBattle] );
         }
         textSpacing.unk_0 = 8;

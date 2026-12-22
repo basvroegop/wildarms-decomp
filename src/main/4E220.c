@@ -92,9 +92,9 @@ s32 func_8005EEB0( menuWindow_t *win )
         }
     } else {
         switch ( Menu_MoveCursor( win, 1, 1, 1, 0 ) ) {
-        case -1:
+        case CURSOR_HELP:
             break;
-        case 1:
+        case CURSOR_PICK:
             if ( sysFlags & 0x22 ) {
                 // R36 guess: retail counts an empty three-pass loop here (a body compiled out,
                 // such as a debug macro that expands to nothing); without the loop it does not match
@@ -102,14 +102,14 @@ s32 func_8005EEB0( menuWindow_t *win )
                 }
             }
             break;
-        case 2:
+        case CURSOR_CANCEL:
             result = WINR_CLOSE;
             break;
-        case 5:
+        case CURSOR_NEXT:
             menuState->slot = Menu_NextIndex( menuState->slot, partySize );
             refresh = 1;
             break;
-        case 6:
+        case CURSOR_PREV:
             menuState->slot = Menu_PrevIndex( menuState->slot, partySize );
             refresh = 1;
             break;
@@ -128,7 +128,7 @@ func_8005F278
 Window handler 4 (draw): the status of the current character. The frame pieces of
 D_800C8A28.., the face (func_80045F84, Menu_WarnColour), the state icons of unk_1, the equipment
 icons, the tool of tools[tool]; then the level, the two value pairs coloured by
-Menu_ValueColour, the nine stats of D_801064C0 (Game_CalcStats), the experience and what the next
+Menu_ValueColour, the nine stats of statTotals (Game_CalcStats), the experience and what the next
 level needs (charLevels; none at the top level D_800D2D50), the class name, the equipment
 names, the tool name and, with unk_1 clear, the character's autoBattleNames text
 ================
@@ -162,13 +162,13 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
         Menu_DrawSprt( 20, 10, 96, 12, 0, 244, 0x3C0, 0x10F );
         Menu_SetTPage( 0, 0x1F4 );
         face = func_80045F84( id );
-        pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->unk_1 );
+        pose = Menu_WarnColour( ch->hp, ch->maxHp, ch->states );
         col = face % 2 * 9;
         Menu_DrawSprt( 136, 8, 24, 32, ( pose * 3 + col ) * 8, face / 2 * 32 + 192,
                        face * 16, 0x1EC );
         Menu_SetTPage( 0x3C0, 0x1C0 );
         for ( i = 0; i < 8; i++ ) {
-            if ( ch->unk_1 & ( 0x80 >> i ) ) {
+            if ( ch->states & ( 0x80 >> i ) ) {
                 Menu_DrawSprt( i * 8 + 192, 32, 8, 8, i * 8, 56, 0x3D0, 0x101 );
             }
         }
@@ -194,13 +194,13 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
                      ch->maxMp );
         textSpacing.unk_0 = 7;
         for ( i = 0; i < 4; i++ ) {
-            Menu_Printf( 192, i * 18 + 56, textColour, 0, "%3d", D_801064C0[0][i] );
+            Menu_Printf( 192, i * 18 + 56, textColour, 0, "%3d", statTotals[0][i] );
         }
         for ( ; i < 7; i++ ) {
-            Menu_Printf( 244, i * 18 - 16, textColour, 0, "%3d", D_801064C0[0][i] );
+            Menu_Printf( 244, i * 18 - 16, textColour, 0, "%3d", statTotals[0][i] );
         }
-        Menu_Printf( 244, 110, textColour, 0, "%2d%%", D_801064C0[0][7] );
-        Menu_Printf( 200, 128, textColour, 0, conditionNames[D_801064C0[0][8]] );
+        Menu_Printf( 244, 110, textColour, 0, "%2d%%", statTotals[0][7] );
+        Menu_Printf( 200, 128, textColour, 0, conditionNames[statTotals[0][8]] );
         Menu_Printf( 208, 146, textColour, 0, "%7ld", ch->exp );
         if ( ch->level == D_800D2D50 ) {
             Menu_Printf( 208, 158, textColour, 0, D_80017FAC[0] );
@@ -219,7 +219,7 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
         if ( tool != 0xFF ) {
             Menu_Printf( 60, 156, textColour, 0, toolNames[tool] );
         }
-        if ( ch->unk_1 == 0 ) {
+        if ( ch->states == 0 ) {
             Menu_Printf( 192, 30, textColour, 0, autoBattleNames[id * 6 + ch->autoBattle] );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
@@ -275,7 +275,7 @@ void func_8005FA78( menuWindow_t *win )
     win->mode = 400;
     win->top = 0;
     win->cursor[0] = gameState.chars[gameState.party.ids[menuState->slot]].autoBattle;
-    Menu_OpenWindow( win, D_800D29E0_panels, 0 );
+    Menu_OpenWindow( win, noPanels, 0 );
     func_800458BC( menuState->slot );
 }
 
@@ -288,7 +288,7 @@ Window handler 2 (release): releases the window (no panels)
 */
 void func_8005FB08( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D29E0_panels, 0 );
+    Menu_CloseWindow( win, noPanels, 0 );
 }
 
 /*
@@ -314,33 +314,33 @@ s32 func_8005FB30( menuWindow_t *win )
     result = 0;
     prev = win->cursor[0];
     switch ( Menu_MoveCursor( win, D_800D2D5A, 6, 1, 0 ) ) {
-    case -1:
+    case CURSOR_HELP:
         cursor = win->cursor[0];
         if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
             changed = 1;
         }
         break;
-    case 1:
+    case CURSOR_PICK:
         ch = &gameState.chars[gameState.party.ids[menuState->slot]];
-        if ( ( ch->unk_1 & 0x10 ) || ( demoMode != 0 && win->cursor[0] != 0 ) ) {
-            D_800D2C88 = 3;
+        if ( ( ch->states & 0x10 ) || ( demoMode != 0 && win->cursor[0] != 0 ) ) {
+            menuSound = 3;
         } else {
-            D_800D2C88 = 1;
+            menuSound = 1;
             ch->autoBattle = win->cursor[0];
         }
         break;
-    case 2:
+    case CURSOR_CANCEL:
         result = WINR_CLOSE;
         break;
-    case 4:
+    case CURSOR_PAGE:
         refresh = 1;
         break;
-    case 5:
+    case CURSOR_NEXT:
         menuState->slot = Menu_NextIndex( menuState->slot, partySize );
         refresh = 1;
         win->cursor[0] = gameState.chars[gameState.party.ids[menuState->slot]].autoBattle;
         break;
-    case 6:
+    case CURSOR_PREV:
         menuState->slot = Menu_PrevIndex( menuState->slot, partySize );
         refresh = 1;
         win->cursor[0] = gameState.chars[gameState.party.ids[menuState->slot]].autoBattle;
@@ -427,7 +427,7 @@ D_800C8AB8 (no panels, no rects)
 */
 void Menu_AutoBattleWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8AB8[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8AB8_rects, 0, 2 );
+    D_800C8AB8[msg]( win, arg2, arg3, noPanels, D_800C8AB8_rects, 0, 2 );
 }
 
 /*
@@ -444,7 +444,7 @@ void func_800600BC( menuWindow_t *win )
     win->mode = 600;
     win->cursor[0] = 0;
     win->top = 0;
-    Menu_OpenWindow( win, D_800D29E0_panels, 0 );
+    Menu_OpenWindow( win, noPanels, 0 );
     rows = 9;
     if ( sysFlags & 0x22 ) {
         rows = 10;
@@ -462,7 +462,7 @@ Window handler 2 (release): releases the window (no panels)
 */
 void func_8006012C( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D29E0_panels, 0 );
+    Menu_CloseWindow( win, noPanels, 0 );
 }
 
 /*
@@ -485,34 +485,34 @@ s32 func_80060154( menuWindow_t *win )
     result = 0;
     prev = win->cursor[0];
     switch ( Menu_MoveCursor( win, D_800D2E28, D_800D2E28, 1, 0 ) ) {
-    case -1:
+    case CURSOR_HELP:
         cursor = win->cursor[0];
         if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
             changed = 1;
         }
         break;
-    case 1:
+    case CURSOR_PICK:
         if ( win->cursor[0] == 0 || win->cursor[0] == 6 || win->cursor[0] == 7 ) {
-            D_800D2C88 = 1;
+            menuSound = 1;
             result = WINR_ACTION;
         } else if ( win->cursor[0] == 8 ) {
             if ( Game_TestFlag( 0x1FC ) != 0 ) {
-                D_800D2C88 = 3;
+                menuSound = 3;
             } else {
-                D_800D2C88 = 1;
+                menuSound = 1;
                 result = WINR_ACTION | WINR_EXIT | 0x400000;
             }
         } else {
             result = ( win->cursor[0] << 24 ) | 0x4000C;
         }
         break;
-    case 2:
+    case CURSOR_CANCEL:
         result = WINR_CLOSE;
         break;
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case CURSOR_SCROLL:
+    case CURSOR_PAGE:
+    case CURSOR_NEXT:
+    case CURSOR_PREV:
         break;
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
@@ -590,5 +590,5 @@ D_800C8AD0 (no panels, no rects)
 */
 void Menu_OptionsWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8AD0[msg]( win, arg2, arg3, D_800D29E0_panels, D_800C8AD0_rects, 0, 2 );
+    D_800C8AD0[msg]( win, arg2, arg3, noPanels, D_800C8AD0_rects, 0, 2 );
 }

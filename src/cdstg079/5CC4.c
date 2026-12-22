@@ -277,7 +277,7 @@ void func_80155554( void )
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {
-            if ( !( game->chars[id].unk_1 & 0x40 ) ) {
+            if ( !( game->chars[id].states & 0x40 ) ) {
                 game->chars[id].hp = game->chars[id].maxHp;
             }
             game->chars[id].mp = game->chars[id].maxMp;

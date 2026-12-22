@@ -475,7 +475,7 @@ s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
             n -= gameState.fastDraws[ctx->party->unit[member].cmds[1].unk_2].cost;
         }
         ok = 0;
-        if ( !( gameState.chars[member].unk_1 & 0x30 ) ) {
+        if ( !( gameState.chars[member].states & 0x30 ) ) {
             ok = n - gameState.fastDraws[index].cost >= 0;
         }
         return ok;
@@ -488,7 +488,7 @@ s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
             n -= Game_GetSpellDef( ctx->party->unit[member].cmds[1].action )->cost;
         }
         ok = 0;
-        if ( !( gameState.chars[member].unk_1 & 0x30 ) ) {
+        if ( !( gameState.chars[member].states & 0x30 ) ) {
             ok = n - Game_GetSpellDef( id )->cost >= 0;
         }
         return ok;
@@ -1109,7 +1109,7 @@ void Btl_LoadMonsterStats( btlUnit_t *unit )
 Btl_SetupStats
 
 Sets up the unit's stats by mode (invented name, R7): 0 fills baseStats and stats (a party unit
-from its character through Game_CalcStats and D_801064C0[0], a monster from its def), 1 does
+from its character through Game_CalcStats and statTotals[0], a monster from its def), 1 does
 mode 0 and then Btl_ApplyStateStats, 2 clears stats
 ================
 */
@@ -1123,7 +1123,7 @@ void Btl_SetupStats( btlUnit_t *unit, s32 mode )
             Btl_SetupStats( unit, 2 );
             Game_CalcStats( unit->chr, -1, -1 );
             for ( i = 0; i < 9; i++ ) {
-                unit->stats[i] = unit->baseStats[i] = D_801064C0[0][i];
+                unit->stats[i] = unit->baseStats[i] = statTotals[0][i];
             }
             break;
         case 2:
@@ -1827,7 +1827,7 @@ s32 Btl_UpdateGauge( btlUnit_t *unit, s32 kind )
                 // Btl_SetBit)
                 Btl_TestBit( unit->stateBits, UST_HIDE );
                 Btl_ClearStates( unit, 8 );
-                unit->chr->unk_1 = 0;
+                unit->chr->states = 0;
                 Btl_StartUnitEffect( ctx, unit );
                 Btl_SetStateTint( ctx, unit );
             }

@@ -343,7 +343,7 @@ void Game_InitNewGame( void )
         ch->hp = ch->maxHp = ch->mp = ch->maxMp = ch->strength = ch->vitality = ch->sorcery =
             ch->response = ch->exp = 0;
         ch->condition = 2;
-        ch->unk_1 = flags[i];
+        ch->states = flags[i];
         ch->level = levels[i] - 1;
         for ( j = 0; j < levels[i]; j++ ) {
             Game_RaiseLevelStats( i, j );
@@ -899,7 +899,7 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
     }
     alt = 0;
     if ( ( game->leader->body.flags & 0x100 ) || D_8010DFB8.unk_D4 != 0
-         || !( gameState.chars[gameState.party.ids[0]].unk_1 & 0x8 ) ) {
+         || !( gameState.chars[gameState.party.ids[0]].states & 0x8 ) ) {
         alt = 1;
     }
     if ( pl->vehicle <= 0 || pl->vehicleKind != 1 ) {
@@ -3671,7 +3671,7 @@ s32 Fld_RunPlayer( s32 v )
         if ( !( D_800D2C50 & 0x40000000 ) ) {
             found = 0;
             for ( i = 0; i < partySize; i++ ) {
-                found |= gameState.chars[gameState.party.ids[i]].unk_1 & 0x2;
+                found |= gameState.chars[gameState.party.ids[i]].states & 0x2;
             }
             if ( found ) {
                 Fld_StartCurse( &gameState, -1 );

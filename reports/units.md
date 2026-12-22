@@ -85,7 +85,7 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `4A38C.c` | 8005AFAC-8005EE40 | 800117B8-80011878 | 800C8960-800C8A08 | 800D2698-800D26D4 | - | 800DC908-800DC998 | 32 | own copy of `48D0C`'s "%2d" (section 10); start at the first window after `48D0C`'s handler table and dispatcher | existence high, position medium |
 | `4E220.c` | 8005EE40-80060588 | 80011878-800118D8 | 800C8A08-800C8AE8 | 800D26D4-800D26F4 | - | 800DC998-800DC9F8 | 15 | own copies of `4A38C`'s "%2d", "%4d/%4d", "%3d", "%2d%%" (section 10); feasible range one position under window integrity | existence high, position high |
 | `4F968.c` | 80060588-8006210C | 800118D8-800119CC | 800C8AE8-800C8B14 | 800D26F4-800D2728 | - | - | 7 | rodata 800118D8 J→S; start feasible 800602F8..8006062C (5 positions) | existence high, position medium |
-| `515FC.c` | 8006210C-80062804 | - | 800C8B14-800C8B2C | - | - | - | 5 | rodata 800119CC jtbl residue 0→4 (now `51BE4`'s); start moved to func_8006210C (2026-11-26, section 8): its .data handler table D_800C8B14 lists func_8006210C and func_800621F4 | existence high, position high |
+| `515FC.c` | 8006210C-80062804 | - | 800C8B14-800C8B2C | - | - | - | 5 | rodata 800119CC jtbl residue 0→4 (now `51BE4`'s); start moved to Menu_ToolsWinOpen (2026-11-26, section 8): its .data handler table toolsWinHandlers lists Menu_ToolsWinOpen and Menu_ToolsWinClose | existence high, position high |
 | `51BE4.c` | 80062804-80064330 | 800119CC-800119F4 | - | 800D2728-800D2738 | - | - | 32 | boot and opening hold func_80062804-func_80064200 as one file (section 9) | existence high, position high |
 | `53710.c` | 80064330-80064958 | 800119F4-80011A90 | - | 800D2738-800D273C | - | 800DC9F8-800DCA08 | 5 | rodata 800119F4 J→S; start feasible 800637F4..8006440C (14 positions), chosen by hand; boot and opening hold func_80064330-func_800647A0 as one file (section 9) | existence high, position high |
 | `53D38.c` | 80064958-800652D4 | - | - | 800D273C-800D2740 | - | - | 5 | boot and opening hold func_80064958-func_80065010 as one file, linked before `53710`'s (section 9) | existence high, position high |
@@ -467,6 +467,20 @@ animations), `gfx_fade.c` (the fades and the draw areas), `fld_placename.c`; `fl
 records, handlers, spawning and `Fld_BreakActor`), `fld_ground.c` (the quarter tiles .. the actors
 in the way).
 
+**`472B0`, `48D0C`, `4A38C`, `4C9D8`, `4E220`, `515FC`, `546B4`: the main menu's windows and the
+random encounters (lane 123, 2026-12-22; no boundary moved).** Banners in the `.c` files and their
+headers. A window is an open, a close, an update and a draw handler, a list of panel rectangles, a
+table of six handlers and a dispatcher; `mainMenuWindows` gives the numbers (`MAINWIN_*`):
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 472B0 | panels and the cursor | 80057ED0-800584F8 | `Menu_DrawPanels`, `Menu_PlacePanels`, `Menu_MoveCursor` (asm; `CURSOR_*`), `Menu_NextIndex`, `Menu_PrevIndex` | common `cursorSounds` (`CURSND_*`) |
+| 472B0 | the default window handlers | 800584F8-800585CC | `Menu_WinSetup`, `Menu_WinDrawPanels` | - |
+| 472B0 | the main menu | 800585CC-8005992C | `Menu_ClearState`, `Menu_InitMainMenu`, `Menu_UseItem`, `Menu_CastSpell`, `Menu_IsPlayerFree`, `Menu_RunMainMenu` | .data `mainMenuWindows`; commons `mainMenuRing`, `menuSound` |
+| 48D0C | the party menu | 8005992C-8005A164 | `Menu_ListPartyChars`, `Menu_RunPartyMenu` (the leader, and each character's tools) | .data 800C892C (`partyMenuOffsets`); commons `partyMenuChars`, `partyMenuRing`/`partyMenuRequest` |
+| 48D0C | the party window (0) | 8005A164-8005AFAC | `Menu_PartyWin*`, `Menu_PartyWindow` | .data `partyWinRects`, `partyWinHandlers`; .bss `partyWinPanels` |
+| 515FC | the Tools windows (9-11) | 8006210C-80062804 | `Menu_ToolsWin*`, `Menu_ToolsWindow` (`toolNames`, `toolHelp`) | .data `toolsWinHandlers` |
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`
@@ -514,10 +528,10 @@ boundaries stay where they are and are only noted.
   starts at 0x800DCCC8. No rodata, .data, .sdata or .sbss of the moved functions (their data all
   belongs to `7762C` or to shared battle objects).
 - **`4F968 | 515FC` at 0x8006210C (strong).** `515FC`'s first .data object, the window handler table
-  `D_800C8B14`, lists `func_8006210C` and `func_800621F4`, which sat at the end of `4F968`. Moved: the two
+  `toolsWinHandlers`, lists `Menu_ToolsWinOpen` and `Menu_ToolsWinClose`, which sat at the end of `4F968`. Moved: the two
   C functions and their prototypes (`4F968.h` to `515FC.h`); the extern of `D_8013420C`, which only
-  `func_8006210C` reads in C, went with them. They have no rodata or data of their own; `515FC`'s
-  .data and .sdata already started at `D_800C8B14`/`D_800D2728`.
+  `Menu_ToolsWinOpen` reads in C, went with them. They have no rodata or data of their own; `515FC`'s
+  .data and .sdata already started at `toolsWinHandlers`/`D_800D2728`.
 - **`281D4`'s .sdata from 0x800D2600 (strong).** The block 0x800D25EC-0x800D261C was one `1EEF4`
   subsegment. `func_80038DF4` (`281D4`) reaches `D_800D2600`..`D_800D2614` through `$gp`, while `1EEF4`
   and `33EE8` reach them only absolutely; `1EEF4` reaches `D_800D25EC`..`D_800D25FC` through `$gp`, and
@@ -612,7 +626,7 @@ one string are in two files. The .sdata of the old `48D0C` holds four sets, in l
 
 | .sdata | strings | user |
 |---|---|---|
-| 800D267C-800D2698 | "%8s" "%2d" "%4d/%4d" "%3d" "%7ld" | func_8005A3EC (window D_800C8948) |
+| 800D267C-800D2698 | "%8s" "%2d" "%4d/%4d" "%3d" "%7ld" | Menu_PartyWinDraw (window partyWinHandlers) |
 | 800D2698 | "%2d" | func_8005B5F8 (window D_800C8960) |
 | 800D269C-800D26B8 | "%10s" "%3d" "%2d%%" "%3d/%d" | func_8005CBB8 (window D_800C89A0) |
 | 800D26B8-800D26D4 | "%8s" "%2d" "%4d/%4d" "%3d" "%2d%%" | func_8005E17C (window D_800C89F0) |
@@ -627,7 +641,7 @@ string; A3EC and CBB8 share "%3d", which the first cut separates), 93834 | 942A8
 update, draw] [its rect list and handler table] [its dispatcher], and every handler table lists only
 its own window's handlers. None of the needed cuts can fall inside a window without splitting a table
 from the handlers it lists or from the dispatcher that reads it, so each cut falls between two windows:
-- **`4A38C` at 0x8005AFAC**: after `48D0C`'s table D_800C8948 and dispatcher func_8005AF50.
+- **`4A38C` at 0x8005AFAC**: after `48D0C`'s table partyWinHandlers and dispatcher func_8005AF50.
   func_8005AFAC is called only by func_8005B0E0 and func_8005B55C (window D_800C8960), so it opens the
   new file; at 0x8005B028 it would be a helper of the other file. Medium.
 - **`4E220` at 0x8005EE40**: the only window boundary between func_8005E17C and func_8005F278. High.
@@ -638,7 +652,7 @@ from the handlers it lists or from the dispatcher that reads it, so each cut fal
 
 The rodata (jump tables, all 0x20 bytes and 8-aligned), the .data (rects and tables, multiples of 8),
 the gp/absolute accesses (no conflicts) and the bss give no further cuts and no contradiction. The .bss
-panels follow the files: D_800DC8D8 (`48D0C`), D_800DC908/938/968 (`4A38C`), D_800DC998 (`4E220`), and
+panels follow the files: partyWinPanels (`48D0C`), D_800DC908/938/968 (`4A38C`), D_800DC998 (`4E220`), and
 all of the old `827E4`'s .sbss/.bss is `83188`'s (`827E4`'s window uses the empty list at 0x800D2B08, a
 zero-length object that ends up at the next file's first .sbss variable).
 
@@ -657,7 +671,7 @@ depend on it. The cut must be placed before the second of them becomes C: at 0x8
 - .bss: the window panels D_800DC908/938/968 follow the windows in order, with no gap.
 - .sdata: the window has no literals.
 - $gp/absolute access: D_800D2E68 goes through $gp in all three windows, and D_800D2554,
-  D_800D2558, D_800D2C58, D_800D2C88 and D_800D2D5A are absolute in all three. That is
+  D_800D2558, D_800D2C58, menuSound and D_800D2D5A are absolute in all three. That is
   consistent with either cut.
 - JP: the windows' code differs too much to find there (no masked-opcode hits).
 - A semantic lean only, not byte evidence: the window between them (id 4 in 472B0's D_800C8868)

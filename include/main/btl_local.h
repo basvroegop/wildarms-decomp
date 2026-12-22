@@ -387,7 +387,7 @@ struct btlUnit_t {
     s8                      stateTimers[0x38]; /* a counter per state bit (Btl_ClearStates) */
     s16                     stateValues[0x38]; /* a value per state bit (Btl_GetStateValue) */
     s16                     baseStats[STAT_COUNT]; /* by STAT_*: Btl_SetupStats (6C9EC) fills
-                                               them from D_801064C0 or the def record
+                                               them from statTotals or the def record
                                                (Btl_LoadMonsterStats) */
     s16                     stats[STAT_COUNT]; /* the stats in use, by STAT_*: Btl_SetupStats
                                                copies baseStats here, Btl_ApplyStateStats adds the

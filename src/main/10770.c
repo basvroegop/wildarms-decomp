@@ -552,7 +552,7 @@ void main( void )
                     func_8002F934();
                     pad = Fld_RunScript( pad );
                     pad = Menu_RunMainMenu( pad );
-                    pad = func_80059A3C( pad );
+                    pad = Menu_RunPartyMenu( pad );
                     func_80090C0C( pad );
                     func_80022E0C( D_80104F00.unk_8 );
                     pad = Fld_PlayerFrame( pad );
