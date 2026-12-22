@@ -118,7 +118,7 @@ typedef struct {
 #define ELEM_EVIL               0x02
 
 // Item ids the code names (itemNames; invented names, R7): the berries that do not wake a fallen
-// character (game_item), the items the field allows only on the world map (menu_skill's
+// character (game_item), the items the field allows only on the world map (menu_item's
 // Menu_CanUseItemHere), the two coins of the battle's item sound (btl_party), the items of the Auto
 // Battle (btl_auto's Btl_FindAutoItem, btl_auto_cecilia), the battle item window's two special
 // cases (btl_memberwin), and the 21 Guardian runes "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on,
@@ -134,10 +134,10 @@ typedef struct {
 #define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
 #define ITEM_BULLET_CLIP        0x19        // "Bullet Clip": "Supply ARMs' ammo to MAX." (the
-                                            // item windows of menu_skill and btl_memberwin open
+                                            // item windows of menu_item and btl_memberwin open
                                             // Rudy's ARM list for it)
 #define ITEM_SECRET_SIGN        0x1A        // "Secret Sign": "Consume 1 less MP/Fast Draw."
-                                            // (menu_skill's item window opens Jack's list for it)
+                                            // (menu_item's item window opens Jack's list for it)
 #define ITEM_CREST_GRAPH        0x1B        // "Crest Graph": "Bind magic to this crest." (the Magic
                                             // Guild, menu_shop)
 #define ITEM_POWER_APPLE        0x1C        // "Power Apple" .. "Agile Apple" (0x1F): "Increase

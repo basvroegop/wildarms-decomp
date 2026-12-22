@@ -1140,7 +1140,7 @@ D_800D299C = 0x800D299C; // size:0x2
 D_800D29A0 = 0x800D29A0; // size:0x4
 D_800D29A4 = 0x800D29A4; // size:0x5
 reloadTextRect = 0x800D29AC; // size:0x8
-// menu_skill and menu_status .data: the empty rect lists of the windows without panels (zero-length RECT
+// menu_item and menu_status .data: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each), and the RECT[2] whose fields
 // Menu_SkillWinDraw (menu_skill) reads
 itemWinRects = 0x800C8960; // type:RECT size:0x0
@@ -1692,7 +1692,7 @@ partyMenuChars = 0x800D2D00;
 partyMenuRequest = 0x800D2E12;
 partyWinPanels = 0x800DC8D8;
 statTotals = 0x801064C0;
-// menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
+// menu_item, menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
 // the list windows share (also menu_status, menu_optionpage, btl_memberwin, btl_auto .. btl_auto_cecilia, menu_shop)
 skillNameTables = 0x800C75FC;
 skillHelpTables = 0x800C7608;
@@ -3572,7 +3572,7 @@ Menu_ToolsWinClose = 0x800621F4; // type:func
 Menu_ToolsWinUpdate = 0x8006221C; // type:func
 Menu_ToolsWinDraw = 0x800623DC; // type:func
 Menu_ToolsWindow = 0x800627A0; // type:func
-// menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
+// menu_item, menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
 // the list windows share (also menu_status, menu_optionpage, btl_memberwin, btl_auto .. btl_auto_cecilia, menu_shop)
 Menu_ItemWinOpen = 0x8005B028; // type:func
 Menu_ItemWinClose = 0x8005B0B8; // type:func

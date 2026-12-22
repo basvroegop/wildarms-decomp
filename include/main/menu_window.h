@@ -1,9 +1,9 @@
 // menu_window.h -- the window system: panels, windows, menu sprites and the text box
 //
 // Owner: menu_window, the unit that defines the panel, window, sprite, text and text box helpers
-// declared at the end. Every menu unit (menu_main, menu_party, menu_skill, menu_status,
-// menu_optionpage, menu_tools, sys_print, btl_menu, btl_partywin, btl_memberwin, menu_shop,
-// menu_controller, menu_map, menu_saver) builds on these types.
+// declared at the end. Every menu unit (menu_main, menu_party, menu_item, menu_skill,
+// menu_equip, menu_status, menu_optionpage, menu_tools, sys_print, btl_menu, btl_partywin,
+// btl_memberwin, menu_shop, menu_controller, menu_map, menu_saver) builds on these types.
 
 #ifndef MAIN_MENU_WINDOW_H
 #define MAIN_MENU_WINDOW_H
@@ -117,8 +117,8 @@ enum {
 };
 
 // A menu window (invented name, R7): a panel with a message dispatcher, a mode and a cursor (used
-// by menu_main, menu_party, menu_skill, menu_status, menu_optionpage, menu_tools, sys_print,
-// btl_menu, btl_partywin, btl_memberwin, menu_shop)
+// by menu_main, menu_party, menu_item, menu_skill, menu_equip, menu_status, menu_optionpage,
+// menu_tools, sys_print, btl_menu, btl_partywin, btl_memberwin, menu_shop)
 typedef struct menuWindow_s {
     menuPanel_t panel;
     s32         (*dispatch)();  // message dispatcher (WINMSG_*). Unprototyped: Menu_AddWindow and
@@ -290,7 +290,7 @@ typedef struct {
     s16             dropped;    // the lines scrolled out without a new one (code 15)
 } menuTextBox_t;
 
-// the empty panel list passed by the windows without panels (used by menu_skill, menu_status,
+// the empty panel list passed by the windows without panels (used by menu_item, menu_status,
 // menu_optionpage, menu_tools; invented name, R7): a zero-length list at the address of the .sbss
 // variable wipeMode (fld_encounter.h)
 extern menuPanel_t  noPanels[];

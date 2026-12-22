@@ -51,7 +51,7 @@ void Btl_CloseMenu( menuWindow_t *win, s32 flags );     // MENUCLOSE_*
 enum {
     BTLWIN_PARTY,               // the party: picks a member, or the target of a command
                                 // (btl_partywin)
-    BTLWIN_ITEM_MENU = 2,       // menu_skill's Menu_ItemMenuWindow
+    BTLWIN_ITEM_MENU = 2,       // menu_item's Menu_ItemMenuWindow
     BTLWIN_EQUIP_LIST = 5,      // menu_equip's Menu_EquipListWindow
     BTLWIN_MONSTERS = 8         // the monsters: picks the target of a command (this unit)
 };

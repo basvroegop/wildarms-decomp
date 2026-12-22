@@ -23,7 +23,7 @@ typedef struct {
 enum {
     MAINWIN_PARTY,          // the party: picks a member, or the target of an item or spell
                             // (menu_party)
-    MAINWIN_ITEM_MENU = 2,  // "Use/Trade", "Arrange", over the item window (menu_skill)
+    MAINWIN_ITEM_MENU = 2,  // "Use/Trade", "Arrange", over the item window (menu_item)
     MAINWIN_EQUIP_LIST = 5, // the items for the picked equipment slot (menu_equip)
     MAINWIN_TOOLS = 9,      // the Tools windows of the party menu, one per character (menu_tools)
     MAINWIN_OPTION_PAGE = 12 // the option pages (menu_optionpage): the page in WINF_PAGE_SHIFT's

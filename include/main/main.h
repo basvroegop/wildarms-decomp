@@ -48,6 +48,7 @@
 #include "main/fld_expr.h"
 #include "main/menu_main.h"
 #include "main/menu_party.h"
+#include "main/menu_item.h"
 #include "main/menu_skill.h"
 #include "main/menu_equip.h"
 #include "main/menu_status.h"

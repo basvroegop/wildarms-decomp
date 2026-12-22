@@ -189,7 +189,7 @@ typedef struct {
     s16     target;     // the party slot an item or spell is used on, -1 when backed out (the
                         // party windows of menu_party, btl_partywin and btl_menu set it)
     s16     equipSlot;  // the slot picked in the equipment window, EQUIP_* (menu_equip)
-    s16     itemId;     // the item list (the field's and the battle's item windows, menu_skill and
+    s16     itemId;     // the item list (the field's and the battle's item windows, menu_item and
     s16     itemTop;    // btl_memberwin): the item under the cursor, the first row shown and the
     s16     itemSlot;   // cursor's slot in gameState.items
     s16     skillId[3]; // per character id, its skill list ("ARMs", "Fast Draw", "Magic"; the
@@ -1335,11 +1335,11 @@ extern u8               cursorSounds;       // the sounds Menu_MoveCursor plays 
 extern s16              menuListLen;        // the entries of menuListIds (menu_status: of its own
                                             // list)
 extern s32              itemWinEntries;     // the entries that fit in the Item and the Skill window
-extern s32              skillWinEntries;    // (.sbss commons, defined by menu_skill and
-                                            // btl_memberwin)
+extern s32              skillWinEntries;    // (.sbss commons, defined by menu_item and
+                                            // menu_skill, and both by btl_memberwin)
 extern s32              menuListShown;      // the entries shown: less while the help line is
-// The world map mode (menu_main, menu_skill, menu_optionpage; the field units): 0 on the other
-// maps; bits 0-6 the world map's number + 1 ((worldMode & WORLD_MAP_MASK) - 1 indexes
+// The world map mode (menu_main, menu_item, menu_skill, menu_optionpage; the field units): 0 on the
+// other maps; bits 0-6 the world map's number + 1 ((worldMode & WORLD_MAP_MASK) - 1 indexes
 // teleportPlaces; menu_map, game_item), and WORLDF_FLYING the flight view: fld_player sets
 // it with the altitude flightView[2] leaving 0. It takes the large view (FLD_VIEW_COLS_LARGE x
 // FLD_VIEW_ROWS_LARGE at half scale, Fld_SetViewSize), tilts the view by flightView (Gfx_ResetView)
