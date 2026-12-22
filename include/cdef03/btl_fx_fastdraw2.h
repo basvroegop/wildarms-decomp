@@ -1,7 +1,7 @@
 // btl_fx_fastdraw2.h -- what cdef03's btl_fx_fastdraw2.c defines: the effects of the Fast Draws
 // Soul Breaker, Guilty Blade, Magnum Fang, Shadow Bind, Phazer Zapp, Cosmic Nova, Void and Trump
 // Card (fastDrawNames 8-15), and of the enemy skills "Guilty Blade!" and "Magnum Fang!"
-// (BIN\CDEF.BIN entry 3). Names invented (R7); the unit name is a placeholder
+// (BIN\CDEF.BIN entry 3). Names invented (R7), the file's too
 
 #ifndef CDEF03_BTL_FX_FASTDRAW2_H
 #define CDEF03_BTL_FX_FASTDRAW2_H

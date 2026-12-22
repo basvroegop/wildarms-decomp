@@ -1122,7 +1122,7 @@ same way as part 1's overlays (a one-unit split first, then the rodata breaks):
 - `[pc0 - 8, asm, psyq/none2]`, `[pc0 + 0x10, data]`, then the common unit's `.data` (its table) and
   `[table + 0x30, data]` for the zeros after it.
 - The common unit is not a subsegment of its own per program any more: every program links the one
-  file `src/cdstg000/103D0.c` (`{ type: c, name: 103D0, dir: ../cdstg000 }`, and the same for its
+  file `src/cdstg000/map_common.c` (`{ type: c, name: map_common, dir: ../cdstg000 }`, and the same for its
   `.data`), see "Shared code".
 
 ### The text start
@@ -1184,7 +1184,7 @@ do: opcode 24 (`Fld_ScrCallCode`) calls the function at the address in the scrip
   table `restLuckSteps` is the last datum before the zeros in all 127. In 83 programs it follows main
   directly, in the others more map code comes in between. It is one source file that every map
   program links last, and it is now one file in the tree as well, after the model of main's shared
-  units: `src/cdstg000/103D0.c` (header `include/cdstg000/103D0.h`), built by every program for
+  units: `src/cdstg000/map_common.c` (header `include/cdstg000/map_common.h`), built by every program for
   itself; each `config/symbols.cdstg<nnn>.txt` gives cdstg000's names (`Map_GetLeaderDir` ..
   `Map_CureParty`, `restLuckSteps`, and the map unit's `mainIface`) their addresses in that program.
   All five functions and the table are C and matched under the rules in all 127 programs.
@@ -2182,7 +2182,7 @@ main points into any of the data blocks above.
    the version is not determined.
 6. **cdstg050** has two map units, from a single const item after the jump tables (rodata 0x8015A978, user
    Map_StartScreenFrame). That is a low-confidence boundary.
-7. ~~The common CDSTG unit~~: done (2026-11-28), one shared file `src/cdstg000/103D0.c`.
+7. ~~The common CDSTG unit~~: done (2026-11-28), one shared file `src/cdstg000/map_common.c`.
 
 ## Appendix: CDSTG modules
 

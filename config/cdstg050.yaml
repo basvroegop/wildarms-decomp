@@ -50,21 +50,21 @@ segments:
       # residue change, starts a unit; reports/units.md, section 1). Text cuts sit just before each
       # unit's first rodata user (position low confidence; reports/overlays.md).
       # the map data (main reads it through the descriptor at its start) is an object of its own,
-      # linked before the code: B988's jump tables follow it at 0xB94C, 4-aligned, which GCC's
+      # linked before the code: map_050_giants_cradle's jump tables follow it at 0xB94C, 4-aligned, which GCC's
       # .align 3 for them would not give in the same section
       - [0x40, rodata, mapdata]
-      - [0xB94C, .rodata, B988]
-      - [0xB978, .rodata, C988]
-      - [0xB988, c, B988]
-      - [0xC988, c, C988]
+      - [0xB94C, .rodata, map_050_giants_cradle]
+      - [0xB978, .rodata, map_050_giants_cradle_main]
+      - [0xB988, c, map_050_giants_cradle]
+      - [0xC988, c, map_050_giants_cradle_main]
       # the five functions all 127 map programs link last (the same bytes in each; reports/overlays.md)
-      - { start: 0xD030, type: c, name: 103D0, dir: ../cdstg000 }
+      - { start: 0xD030, type: c, name: map_common, dir: ../cdstg000 }
       - [0xD27C, asm, psyq/none2] # NONE2.OBJ: __main and the entry (pc0), __SN_ENTRY_POINT
       # .data (no map program has $gp data): the map unit's, whose first word is the pointer mainIface
       # to WILDARMS.EXE's table at 0x80011420; the common unit's table; then zeros to the end of the
       # program. The map unit's part is not attributed yet
       - [0xD294, data]
-      - { start: 0xD298, type: .data, name: C988 } # the handler table
-      - { start: 0xD2C0, type: .data, name: 103D0, dir: ../cdstg000 } # the common unit's table
+      - { start: 0xD298, type: .data, name: map_050_giants_cradle_main } # the handler table
+      - { start: 0xD2C0, type: .data, name: map_common, dir: ../cdstg000 } # the common unit's table
       - [0xD2F0, data]
   - [0xD840]

@@ -46,16 +46,16 @@ segments:
     vram: 0x8014F040
     align: 4
     subsegments:
-      - [0x40, .rodata, BBC8]
-      - [0xBBC8, c, BBC8]
+      - [0x40, .rodata, map_124_volcannon_trap]
+      - [0xBBC8, c, map_124_volcannon_trap]
       # the five functions all 127 map programs link last (the same bytes in each; reports/overlays.md)
-      - { start: 0xCB70, type: c, name: 103D0, dir: ../cdstg000 }
+      - { start: 0xCB70, type: c, name: map_common, dir: ../cdstg000 }
       - [0xCDBC, asm, psyq/none2] # NONE2.OBJ: __main and the entry (pc0), __SN_ENTRY_POINT
       # .data (no map program has $gp data): the map unit's, whose first word is the pointer mainIface
       # to WILDARMS.EXE's table at 0x80011420; the common unit's table; then zeros to the end of the
       # program. The map unit's part is not attributed yet
       - [0xCDD4, data]
-      - { start: 0xCDF8, type: .data, name: BBC8 } # the handler table
-      - { start: 0xCE28, type: .data, name: 103D0, dir: ../cdstg000 } # the common unit's table
+      - { start: 0xCDF8, type: .data, name: map_124_volcannon_trap } # the handler table
+      - { start: 0xCE28, type: .data, name: map_common, dir: ../cdstg000 } # the common unit's table
       - [0xCE58, data]
   - [0xD040]

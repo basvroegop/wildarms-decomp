@@ -1,5 +1,5 @@
 // btl_fx_enemy.h -- what cdef05's btl_fx_enemy.c defines: the effects of most enemy skills
-// (BIN\CDEF.BIN entry 5). Names invented (R7); the unit name is a placeholder
+// (BIN\CDEF.BIN entry 5). Names invented (R7), the file's too
 
 #ifndef CDEF05_BTL_FX_ENEMY_H
 #define CDEF05_BTL_FX_ENEMY_H

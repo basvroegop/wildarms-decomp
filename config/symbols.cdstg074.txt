@@ -41,7 +41,7 @@ D_80151F4C = 0x80151F4C; // force_not_migration:True
 D_80151F5C = 0x80151F5C; // force_not_migration:True
 D_80151F60 = 0x80151F60; // force_not_migration:True
 
-// ===== The common unit: src/cdstg000/103D0.c, linked by every map program (invented names, R7) =====
+// ===== The common unit: src/cdstg000/map_common.c, linked by every map program (invented names, R7) =====
 Map_GetLeaderDir = 0x80156204; // type:func size:0x28
 Map_GetDashState = 0x8015622C; // type:func size:0x28
 Map_IsActorChest = 0x80156254; // type:func size:0x3C
@@ -52,7 +52,7 @@ restLuckSteps = 0x801564B4; // size:0x30
 // ===== The map unit's pointer to WILDARMS.EXE's table at 0x80011420 (include/cdstg/cdstg.h) =====
 mainIface = 0x80156468; // size:0x4
 
-// ===== The map unit's .data (src/cdstg074/6974.c) =====
+// ===== The map unit's .data (src/cdstg074/map_074.c) =====
 floaterPlaces = 0x8015646C; // size:0x30
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====

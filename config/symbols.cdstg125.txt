@@ -40,7 +40,7 @@ D_8015193C = 0x8015193C; // force_not_migration:True
 D_80151940 = 0x80151940; // force_not_migration:True
 D_801563C0 = 0x801563C0; // force_not_migration:True
 
-// ===== The common unit: src/cdstg000/103D0.c, linked by every map program (invented names, R7) =====
+// ===== The common unit: src/cdstg000/map_common.c, linked by every map program (invented names, R7) =====
 Map_GetLeaderDir = 0x80157634; // type:func size:0x28
 Map_GetDashState = 0x8015765C; // type:func size:0x28
 Map_IsActorChest = 0x80157684; // type:func size:0x3C

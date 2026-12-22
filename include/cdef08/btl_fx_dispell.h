@@ -1,5 +1,5 @@
 // btl_fx_dispell.h -- what cdef08's btl_fx_dispell.c defines: its last effect handlers
-// (BIN\CDEF.BIN entry 8). Names invented (R7); the unit name is a placeholder
+// (BIN\CDEF.BIN entry 8). Names invented (R7), the file's too
 
 #ifndef CDEF08_BTL_FX_DISPELL_H
 #define CDEF08_BTL_FX_DISPELL_H

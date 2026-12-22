@@ -53,7 +53,7 @@ D_80154E3C = 0x80154E3C; // force_not_migration:True
 D_8015B9F8 = 0x8015B9F8; // force_not_migration:True
 D_8015BA08 = 0x8015BA08; // force_not_migration:True size:0x8 (the string "Emiko" rightName points at)
 
-// ===== The common unit: src/cdstg000/103D0.c, linked by every map program (invented names, R7) =====
+// ===== The common unit: src/cdstg000/map_common.c, linked by every map program (invented names, R7) =====
 Map_GetLeaderDir = 0x8015D564; // type:func size:0x28
 Map_GetDashState = 0x8015D58C; // type:func size:0x28
 Map_IsActorChest = 0x8015D5B4; // type:func size:0x3C

@@ -1038,7 +1038,7 @@ static int is_keyword(const char *s, size_t n)
 /* The literals a C definition makes go to .rodata where the compiler meets the function. A map
    unit keeps its INCLUDE_RODATA lines (the map data) at its end; when the definition at offset
    def now makes a literal that retail has after that data, the lines move before the code, after
-   the last #include, as in src/cdstg098/8C5C.c. Only when every INCLUDE_RODATA line follows def. */
+   the last #include, as in src/cdstg098/map_098_vassims_lab.c. Only when every INCLUDE_RODATA line follows def. */
 static char *rodata_before_code(const char *c, size_t def)
 {
     size_t first = 0;

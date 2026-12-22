@@ -46,16 +46,16 @@ segments:
     vram: 0x8014F040
     align: 4
     subsegments:
-      - [0x40, .rodata, 9E20]
-      - [0x9E20, c, 9E20]
+      - [0x40, .rodata, map_122_cage_tower]
+      - [0x9E20, c, map_122_cage_tower]
       # the five functions all 127 map programs link last (the same bytes in each; reports/overlays.md)
-      - { start: 0xAA24, type: c, name: 103D0, dir: ../cdstg000 }
+      - { start: 0xAA24, type: c, name: map_common, dir: ../cdstg000 }
       - [0xAC70, asm, psyq/none2] # NONE2.OBJ: __main and the entry (pc0), __SN_ENTRY_POINT
       # .data (no map program has $gp data): the map unit's, whose first word is the pointer mainIface
       # to WILDARMS.EXE's table at 0x80011420; the common unit's table; then zeros to the end of the
       # program. The map unit's part is not attributed yet
       - [0xAC88, data]
-      - { start: 0xACAC, type: .data, name: 9E20 } # the handler table
-      - { start: 0xACC4, type: .data, name: 103D0, dir: ../cdstg000 } # the common unit's table
+      - { start: 0xACAC, type: .data, name: map_122_cage_tower } # the handler table
+      - { start: 0xACC4, type: .data, name: map_common, dir: ../cdstg000 } # the common unit's table
       - [0xACF4, data]
   - [0xB040]
