@@ -10,7 +10,7 @@ void func_801569A4( s32 n );
 void func_80156A00( progRec_t *rec );
 void func_80156C24( progRec_t *rec );
 void func_80156C9C( s32 n );
-void func_80156D70( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80156D70( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80156F94( s32 n );
 void func_80156FFC( progRec_t *rec );
 void func_8015724C( progRec_t *rec );
@@ -21,14 +21,14 @@ s32  func_80156F50( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_80157958[7];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[7]; // the program's effects, by number
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern s16                  D_80158468[32]; // the actor slots in use (func_80156F50)
 
 // this unit's .data (still asm)
-extern progRec_t        D_80157A60[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 extern POLY_FT4             D_801579C0[2][2]; // per buffer: two textured quads (func_80156C9C)
-extern fldAnim_t            D_80157E60[32]; // the animation records of the records
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 #endif /* CDSTG096_79A4_H */

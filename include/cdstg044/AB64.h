@@ -9,7 +9,7 @@ s32  func_80159B64( s32 kind );
 void func_80159BC0( void );
 s32  func_8015A074( void );
 void func_80159C78( s32 n );
-void func_80159EB0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80159EB0( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015A0A8( s32 n, fldActor_t *actor );
 void func_8015A34C( progRec_t *rec );
 void func_8015A450( s32 n );
@@ -20,11 +20,11 @@ int  main( int argc, char **argv );
 extern s8                   D_8015A9D0[32]; // the shake of func_8015A0A8's actor: x offsets
 
 // this unit's .data
-extern unkStageHandler_t    D_8015A9F0[3];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[3]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t        D_8015AA38[32]; // the records main runs the program for
-extern fldAnim_t            D_8015AE38[32]; // the animation records of the records
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_MODE              D_8015B440[2];  // per buffer: the draw mode of D_8015B458

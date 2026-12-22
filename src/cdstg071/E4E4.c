@@ -40,7 +40,7 @@ after them (retail copies the loaded pointer into a register of its own)
 void func_8015D52C( void )
 {
     mapIface_t   *ifc;
-    unkStageSpot_t  *spots;
+    layerSpot_t  *spots;
     s32             count;
     s32             list;
     s32             x;
@@ -55,15 +55,15 @@ void func_8015D52C( void )
     ifc = mainIface;
     for ( i = 0; ; i++ ) {
         spots = D_8015D900[list];
-        if ( spots[i].unk_4 == -1 ) {
+        if ( spots[i].layer == -1 ) {
             return;
         }
-        if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
+        if ( x == spots[i].x && z == spots[i].z ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->gameState->places[ifc->gameState->party.ids[k]].body.layer = spots[i].unk_4;
-                ifc->gameState->player->layer = ifc->layers[spots[i].unk_4 / 2];
+                ifc->gameState->places[ifc->gameState->party.ids[k]].body.layer = spots[i].layer;
+                ifc->gameState->player->layer = ifc->layers[spots[i].layer / 2];
             }
-            if ( spots[i].unk_4 == 0 ) {
+            if ( spots[i].layer == 0 ) {
                 ifc->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x6;
             } else {
                 ifc->requests = MAPREQ_STEP_SOUND;

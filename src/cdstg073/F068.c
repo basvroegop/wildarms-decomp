@@ -70,13 +70,13 @@ void func_8015E068( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_8015F590;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_8015F590;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -108,7 +108,7 @@ record's unk_8, unk_C (in 16ths; an odd offset moves the sprite back by one inst
 draw mode to the ordering table
 ================
 */
-void func_8015E154( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015E154( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -117,7 +117,7 @@ void func_8015E154( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     u32     u;
     u32     v;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -145,11 +145,11 @@ void func_8015E2A0( s32 n )
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015F590;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->anim = &D_8015F990[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 0;
             rec->anim->resId = 402;
@@ -188,12 +188,12 @@ void func_8015E364( s32 n )
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015F590;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->unk_10 = 3200;
-            rec->anim = &D_8015F990[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
             rec->anim->resId = 402;
@@ -255,15 +255,15 @@ void func_8015E4F0( s32 n )
 
     count = 0;
     for ( i = 0; i < 32; i++ ) {
-        if ( D_8015F590[i].id == 4 ) {
-            D_8015F590[i].id = n;
+        if ( mapRecs[i].id == 4 ) {
+            mapRecs[i].id = n;
             count++;
         }
     }
     if ( count != 0 ) {
         return;
     }
-    rec = D_8015F590;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -322,7 +322,7 @@ Parked: retail has a 0x18-byte frame of which only the SVECTOR at sp+0 is used (
 area, AGENTS.md deferred list), and loads scriptBlock.unk_50 before the ordering table
 ================
 */
-void func_8015E8BC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015E8BC( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SVECTOR     v;
     u_long      *ot;
@@ -341,7 +341,7 @@ void func_8015E8BC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
         return;
     }
     speed = mainIface->script->unk_50;
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     addPrim( &ot[1], &D_80161598[buf][1] );
     for ( row = 0; row < 8; row++ ) {
         u = row % 2 * 64;
@@ -419,7 +419,7 @@ void func_8015EEDC( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015F590;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -450,7 +450,7 @@ void func_8015EF28( progRec_t *rec )
         return;
     }
     if ( !( rec->unk_10 & 1 ) ) {
-        spark = D_8015F590;
+        spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 6;
@@ -466,7 +466,7 @@ void func_8015EF28( progRec_t *rec )
                     spark->unk_16 = spark->unk_C / 64;
                     spark->unk_10 = 64;
                 }
-                spark->anim = &D_8015F990[i];
+                spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1002;
                 spark->anim->depth = 3;
                 spark->anim->resId = 403;
@@ -500,8 +500,8 @@ void func_8015F19C( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015F530[6] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[6] = {
     { func_8015E068, func_8015E154 },
     { func_8015E2A0, func_8015E348 },
     { func_8015E364, func_8015E450 },
@@ -514,8 +514,8 @@ unkStageHandler_t D_8015F530[6] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -523,11 +523,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015F530[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015F530[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

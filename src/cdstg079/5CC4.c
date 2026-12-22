@@ -22,13 +22,13 @@ void func_80154CC4( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_80155888;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_80155888;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -63,7 +63,7 @@ instead, as cdstg017's func_8015BC28); the scroll moves with the player's step, 
 plus 8 in x and -8 in z
 ================
 */
-void func_80154DB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80154DB8( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -72,7 +72,7 @@ void func_80154DB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
     u_long  v;
 
-    ot = arg->unk_0[3];
+    ot = arg->ot[3];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -108,7 +108,7 @@ void func_80154F6C( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80155888;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 24 ) {
@@ -122,7 +122,7 @@ void func_80154F6C( s32 n )
                           * ( mainIface->rand() % 2 + 1 ) / 4096 * 16;
             rec->unk_1A = 0;
             rec->unk_1C = 0;
-            rec->anim = &D_80155C88[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -179,7 +179,7 @@ void func_8015533C( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_80155888;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -233,8 +233,8 @@ void func_80155388( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015583C[3] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
     { func_80154CC4, func_80154DB8 },
     { func_80154F6C, func_801551EC },
     { func_8015533C, func_80155388 },
@@ -244,8 +244,8 @@ unkStageHandler_t D_8015583C[3] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -253,11 +253,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015583C[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015583C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

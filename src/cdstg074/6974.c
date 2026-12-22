@@ -8,7 +8,7 @@
 mapIface_t *mainIface = (mapIface_t *)0x80011420;
 
 // the places func_80155BD8 gives its records
-unkStagePlace_t D_8015646C[6] = {
+mapPlace_t D_8015646C[6] = {
     { 16, 478 },
     { 16, 372 },
     { 16, 266 },
@@ -32,13 +32,13 @@ void func_80155974( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_801565A0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_801565A0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -72,7 +72,7 @@ record's unk_C (8 a frame, in 16ths) and adds the sprite, while above the bottom
 and its draw mode to the ordering table
 ================
 */
-void func_80155A84( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80155A84( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -82,7 +82,7 @@ void func_80155A84( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     h;
     s32     v;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -118,7 +118,7 @@ void func_80155BD8( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_801565A0;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 6 ) {
@@ -126,9 +126,9 @@ void func_80155BD8( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_8 = D_8015646C[count].unk_0;
-            rec->unk_C = D_8015646C[count].unk_2;
-            rec->anim = &D_801569A0[i];
+            rec->unk_8 = D_8015646C[count].x;
+            rec->unk_C = D_8015646C[count].y;
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -179,13 +179,13 @@ void func_80155D48( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_801565A0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_801565A0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -234,7 +234,7 @@ Update handler: keeps the record on the layer, and adds the sprites still above 
 the screen (by their place below the record's y) and their draw mode to the ordering table
 ================
 */
-void func_80155EE8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80155EE8( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -246,7 +246,7 @@ void func_80155EE8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     // its sprite's v0. Retail keeps the rounding step of the division (bgez, addiu 15)
     s32     v;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -284,8 +284,8 @@ void func_80155EE8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     addPrim( &ot[511], &D_801564E8[buf] );
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015649C[3] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
     { func_80155974, func_80155A84 },
     { func_80155BD8, func_80155CC0 },
     { func_80155D48, func_80155EE8 },
@@ -295,8 +295,8 @@ unkStageHandler_t D_8015649C[3] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -304,11 +304,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015649C[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015649C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

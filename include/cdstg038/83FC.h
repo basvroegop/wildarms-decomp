@@ -10,11 +10,11 @@ void func_80157458( s32 n );
 void func_801574A0( void );
 void func_80158E88( s32 id );
 void func_8015752C( s32 n );
-void func_80157B24( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80157B24( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015846C( s32 n );
 void func_801586F4( progRec_t *rec );
 void func_80158844( s32 n );
-void func_801589A8( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_801589A8( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80158B04( s32 n );
 void func_80158C2C( progRec_t *rec );
 void func_80158ED0( progRec_t *rec );
@@ -22,14 +22,14 @@ void func_80158F98( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_801592A0[5];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern u32                  D_80159218;     // func_80157B24's frame count: the row's v scrolls by it
 extern SVECTOR              D_8015921C[4][4];   // the corners of D_80159DF0's four quads
 extern s16                  D_8015929C;     // 1 once func_80158844 has set up D_80159D00
-extern progRec_t D_801592F8[32];    // this map's progRecs (the map descriptor points here)
-extern fldAnim_t            D_801596F8[32]; // the animation records of the records
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 extern POLY_FT4             D_80159D00[2][2]; // per buffer: two textured quads side by side
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

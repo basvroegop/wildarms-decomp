@@ -18,7 +18,7 @@ void func_80155D84( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_80156AF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -51,7 +51,7 @@ void func_80155DD0( progRec_t *src )
         return;
     }
     if ( !( src->unk_10 & 0xF ) ) {
-        rec = D_80156AF8;
+        rec = mapRecs;
         for ( i = 0; i < 32; i++, rec++ ) {
             if ( rec->id == 0 ) {
                 rec->id = 2;
@@ -60,7 +60,7 @@ void func_80155DD0( progRec_t *src )
                                mainIface->rsin( angle ) * 200 / 4096 ) * 16;
                 rec->unk_C = ( mainIface->layers[0]->scrollY + 160 +
                                mainIface->rcos( angle ) * 200 / 4096 ) * 16;
-                rec->anim = &D_80156EF8[i];
+                rec->anim = &mapRecAnims[i];
                 rec->anim->flags = 0x1000;
                 rec->anim->depth = 0;
                 rec->anim->resId = 401;
@@ -114,7 +114,7 @@ void func_801561C8( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80156AF8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 3 ) {
@@ -128,7 +128,7 @@ void func_801561C8( s32 n )
             rec->unk_C = ( ( count + 1 ) * 48 * mainIface->rsin( 0x400 ) / 4096 + 824 ) * 16;
             rec->unk_14 = ( 196 - rec->unk_8 / 16 ) / 16;
             rec->unk_16 = ( 824 - rec->unk_C / 16 ) / 16;
-            rec->anim = &D_80156EF8[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1008;
             rec->anim->r = 0;
             rec->anim->g = 0;
@@ -196,7 +196,7 @@ void func_801565B8( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_80156AF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -228,14 +228,14 @@ Update handler of func_801565B8's record: unless main's flags 0x40000000, the bu
 ordering table; the grey goes up by one a frame to 128 (as cdstg077's func_80153718)
 ================
 */
-void func_80156688( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80156688( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
     s32     x;
     s32     y;
 
-    ot = &arg->unk_0[4][1];
+    ot = &arg->ot[4][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -251,8 +251,8 @@ void func_80156688( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80156AA8[4] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[4] = {
     { func_80155D84, func_80155DD0 },
     { NULL, func_80156118 },
     { func_801561C8, func_80156434 },
@@ -263,8 +263,8 @@ unkStageHandler_t D_80156AA8[4] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -272,11 +272,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80156AA8[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80156AA8[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

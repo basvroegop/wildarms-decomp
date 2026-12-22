@@ -91,7 +91,7 @@ void func_8015D6E0( s32 n )
     s32             i;
     s32             actor;
 
-    rec = D_8015DBE0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -137,8 +137,8 @@ void func_8015D7AC( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015DBA8[1] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[1] = {
     { func_8015D6E0, func_8015D7AC },
 };
 
@@ -146,8 +146,8 @@ unkStageHandler_t D_8015DBA8[1] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -155,11 +155,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015DBA8[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015DBA8[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

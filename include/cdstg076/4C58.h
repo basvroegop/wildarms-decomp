@@ -40,19 +40,19 @@ typedef struct {
 } unkStage076Work_t;
 
 void func_80153C58( s32 n );
-void func_80153D38( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80153D38( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80153DDC( s32 n );
-void func_801540C0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_801540C0( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80154358( void );
 void func_8015448C( s32 n );
-void func_801545F0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_801545F0( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80154958( s32 n );
-void func_80154A5C( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80154A5C( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015439C( s32 i );
 void func_80154C08( s32 n );
-void func_80154CE4( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80154CE4( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80154DDC( s32 n );
-void func_80154F04( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80154F04( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_801550F4( s32 n );
 void func_801551A0( progRec_t *rec );
 void func_80155270( s32 n );
@@ -64,12 +64,12 @@ void func_8015596C( progRec_t *rec );
 void func_80155AA4( s32 n );
 void func_80155B8C( progRec_t *rec );
 void func_80155D5C( s32 n );
-void func_80155EDC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80155EDC( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80155C70( s32 i );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_80156668[12];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[12]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern SVECTOR              D_80156648[4];  // the corners of a point's quad (func_801545F0)
@@ -81,8 +81,8 @@ extern RECT                 D_80156618[6];  // per kind: its texture area (x, y 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern POLY_FT4             D_801566F8[2][128]; // per buffer: the quads of the points D_8015DE90
 extern s16                  D_80158EF8[128];    // the points' order (func_80155D5C: 4 i)
-extern progRec_t        D_80158FF8[32]; // the records main runs the program for
-extern fldAnim_t            D_801593F8[32]; // the animation records of the records
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 extern unkStage076Work_t    D_80159A00;     // the work area
 extern s16                  D_8015DC30[128];    // the points' depth when last drawn (func_80155EDC)
 extern s16                  D_8015DD38[128];    // the points drawn this frame, or -1

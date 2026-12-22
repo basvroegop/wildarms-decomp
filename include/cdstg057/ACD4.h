@@ -15,11 +15,11 @@ s32  func_80159CD4( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015A338[2];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern char                 *D_8015A334;    // the word func_80159CD4 looks for ("Demon Gate")
-extern progRec_t D_8015A378[32];    // this map's progRecs (the map descriptor points here)
-extern fldAnim_t            D_8015A778[32]; // per record: the animation of func_80159D94's
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // per record: the animation of func_80159D94's
 
 #endif /* CDSTG057_ACD4_H */

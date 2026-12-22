@@ -17,7 +17,7 @@ void func_801569A4( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_80157A60;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -52,14 +52,14 @@ void func_80156A00( progRec_t *rec )
         mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x2;
     }
     if ( ( rec->unk_10 & 3 ) == 0 ) {
-        spark = D_80157A60;
+        spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 2;
                 spark->unk_8 = rec->unk_8 + ( mainIface->rand() % 80 - 40 );
                 spark->unk_C = rec->unk_C + ( mainIface->rand() % 224 - 112 );
                 spark->unk_10 = 0;
-                spark->anim = &D_80157E60[i];
+                spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1000;
                 spark->anim->depth = 2;
                 spark->anim->resId = 401;
@@ -107,7 +107,7 @@ void func_80156C9C( s32 n )
     s32             buf;
     s32             j;
 
-    rec = D_80157A60;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -139,14 +139,14 @@ buffer to ordering table 2 (entry 1) at the screen offset, the second one mirror
 first, with the colour table moving on every second frame of a 10-frame cycle
 ================
 */
-void func_80156D70( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80156D70( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     POLY_FT4    *poly;
     u_long      *ot;
     s32         x;
     s32         y;
 
-    ot = arg->unk_0[2];
+    ot = arg->ot[2];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( ( mainIface->runFlags & RUNF_BATTLE ) == 0 ) {
@@ -222,7 +222,7 @@ void func_80156F94( s32 n )
     for ( slot = 31; slot >= 0; slot-- ) {
         D_80158468[slot] = 0;
     }
-    rec = D_80157A60;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -254,7 +254,7 @@ void func_80156FFC( progRec_t *rec )
         return;
     }
     if ( rec->unk_10 % mainIface->script->vars[2].n == 0 ) {
-        spawn = D_80157A60;
+        spawn = mapRecs;
         for ( i = 0; i < 32; i++, spawn++ ) {
             if ( spawn->id == 0 ) {
                 slot = spawn->unk_10 = func_80156F50();
@@ -318,7 +318,7 @@ void func_80157384( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_80157A60;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -349,14 +349,14 @@ void func_801573E0( progRec_t *rec )
         return;
     }
     if ( ( rec->unk_10 & 0x1F ) == 0 ) {
-        spark = D_80157A60;
+        spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 7;
                 spark->unk_8 = rec->unk_8 + ( mainIface->rand() % 80 - 40 );
                 spark->unk_C = rec->unk_C + ( mainIface->rand() % 192 - 96 );
                 spark->unk_10 = 0;
-                spark->anim = &D_80157E60[i];
+                spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1000;
                 spark->anim->depth = 2;
                 spark->anim->resId = 402;
@@ -388,8 +388,8 @@ void func_801575C8( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80157958[7] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[7] = {
     { func_801569A4, func_80156A00 },
     { NULL, func_80156C24 },
     { func_80156C9C, func_80156D70 },
@@ -403,8 +403,8 @@ unkStageHandler_t D_80157958[7] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -412,11 +412,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80157958[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80157958[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

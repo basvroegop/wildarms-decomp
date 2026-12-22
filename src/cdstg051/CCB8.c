@@ -133,13 +133,13 @@ void func_8015BF20( s32 n )
     s32             buf;
     s32             k;
 
-    rec = D_8015CA20;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_8015CA20;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -179,7 +179,7 @@ at the view's origin, its draw mode and the two quads on the band below it (176.
 second one mirrored, on the right half) into entry 511 of the first ordering table
 ================
 */
-void func_8015C084( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015C084( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
@@ -187,7 +187,7 @@ void func_8015C084( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         x;
     s32         y;
 
-    ot = &arg->unk_0[0][511];
+    ot = &arg->ot[0][511];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -217,7 +217,7 @@ void func_8015C218( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015CA20;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -252,7 +252,7 @@ void func_8015C278( s32 n )
     s32             actor;
     s32             i;
 
-    rec = D_8015CA20;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -286,14 +286,14 @@ void func_8015C334( progRec_t *rec )
         return;
     }
     if ( rec->unk_10 % 12 == 0 ) {
-        spark = D_8015CA20;
+        spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 4;
                 spark->unk_8 = rec->unk_8 - ( 32 - mainIface->rand() % 64 );
                 spark->unk_C = rec->unk_C - ( 32 - mainIface->rand() % 64 );
                 spark->unk_10 = 0;
-                spark->anim = &D_8015CE20[i];
+                spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1000;
                 spark->anim->depth = 0;
                 spark->anim->resId = 400;
@@ -326,8 +326,8 @@ void func_8015C540( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015C908[4] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[4] = {
     { func_8015BF20, func_8015C084 },
     { func_8015C218, func_8015C260 },
     { func_8015C278, func_8015C334 },
@@ -338,8 +338,8 @@ unkStageHandler_t D_8015C908[4] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -347,11 +347,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015C908[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015C908[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

@@ -21,7 +21,7 @@ void func_80152C94( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80153BD8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 12 ) {
@@ -36,7 +36,7 @@ void func_80152C94( s32 n )
                           * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
             rec->unk_1A = 0;
             rec->unk_1C = 0;
-            rec->anim = &D_80153FD8[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -99,7 +99,7 @@ void func_80153074( s32 n )
     s32             buf;
 
     found = 0;
-    rec = D_80153BD8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 2 ) {
             rec->id = n;
@@ -109,7 +109,7 @@ void func_80153074( s32 n )
     if ( found != 0 ) {
         return;
     }
-    rec = D_80153BD8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -144,13 +144,13 @@ table, its width unk_1A growing (unless main's flag 0x80000000) by the script's 
 (the fraction kept in unk_14). A record with a negative id ends
 ================
 */
-void func_80153170( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80153170( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     TILE    *tile;
     s32     k;
 
-    ot = &arg->unk_0[4][4];
+    ot = &arg->ot[4][4];
     if ( rec->id < 0 ) {
         rec->id = 0;
         return;
@@ -182,7 +182,7 @@ void func_80153258( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80153BD8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 4 ) {
@@ -192,7 +192,7 @@ void func_80153258( s32 n )
             rec->id = n;
             rec->unk_16 = 8;
             rec->unk_1C = 0;
-            rec->anim = &D_80153FD8[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 0;
             rec->anim->resId = 402;
@@ -269,7 +269,7 @@ void func_8015341C( s32 n )
     s32             dir;
     s32             i;
 
-    rec = D_80153BD8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -332,7 +332,7 @@ void func_80153644( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_80153BD8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -366,14 +366,14 @@ ordering table; the grey goes up by one a frame for the first 128 frames (unk_8)
 after frame 248
 ================
 */
-void func_80153718( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80153718( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
     s32     x;
     s32     y;
 
-    ot = &arg->unk_0[4][1];
+    ot = &arg->ot[4][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -393,8 +393,8 @@ void func_80153718( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     rec->unk_8++;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80153B7C[5] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[5] = {
     { func_80152C94, func_80152F1C },
     { func_80153074, func_80153170 },
     { func_80153258, func_80153328 },
@@ -406,8 +406,8 @@ unkStageHandler_t D_80153B7C[5] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -415,11 +415,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80153B7C[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80153B7C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

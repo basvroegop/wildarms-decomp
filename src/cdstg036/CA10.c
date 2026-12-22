@@ -98,15 +98,15 @@ void func_8015BA10( s32 n )
 
     count = 0;
     for ( i = 0; i < 32; i++ ) {
-        if ( D_80160018[i].id == 1 ) {
-            D_80160018[i].id = n;
+        if ( mapRecs[i].id == 1 ) {
+            mapRecs[i].id = n;
             count++;
         }
     }
     if ( count != 0 ) {
         return;
     }
-    rec = D_80160018;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -415,7 +415,7 @@ void func_8015CCA4( s32 n )
     s32 i;
     s32 buf;
 
-    rec = D_80160018;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -448,7 +448,7 @@ fourth ordering table; for 64 frames the three levels go up by 22 a frame (as cd
 func_8015DBB8)
 ================
 */
-void func_8015CD54( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015CD54( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -460,7 +460,7 @@ void func_8015CD54( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     b;
 
     poly = &D_80160A20[buf];
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     time = rec->unk_10;
@@ -495,7 +495,7 @@ void func_8015CEDC( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_80160018;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -607,8 +607,8 @@ void func_8015CF28( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015D7EC[6] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[6] = {
     { func_8015BA10, func_8015BD1C },
     { NULL, func_8015C21C },
     { NULL, func_8015C4DC },
@@ -621,9 +621,9 @@ unkStageHandler_t D_8015D7EC[6] = {
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -631,13 +631,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_8015D7EC[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_8015D7EC[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015D7EC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

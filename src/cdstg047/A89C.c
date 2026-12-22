@@ -110,7 +110,7 @@ void func_80159918( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_8015D0C8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == ABS( n ) ) {
             rec->id = n;
@@ -118,7 +118,7 @@ void func_80159918( s32 n )
             return;
         }
     }
-    rec = D_8015D0C8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -160,7 +160,7 @@ The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: ret
 x's corners before it loads y's operands
 ================
 */
-void func_80159A7C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80159A7C( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long          *ot;
     fldPlace_t      *leader;
@@ -171,7 +171,7 @@ void func_80159A7C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s16             y0;
     s16             y1;
 
-    ot = arg->unk_0[3];
+    ot = arg->ot[3];
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
@@ -214,7 +214,7 @@ void func_80159BD8( s32 n )
     slot = -1;
     found = -1;
     other = -1;
-    rec = D_8015D0C8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 && slot == -1 ) {
             slot = i;
@@ -226,7 +226,7 @@ void func_80159BD8( s32 n )
             other = i;
         }
     }
-    rec = D_8015D0C8;
+    rec = mapRecs;
     if ( found != -1 ) {
         rec[found].unk_8 = 0;
     } else if ( slot != -1 ) {
@@ -242,7 +242,7 @@ void func_80159BD8( s32 n )
         mainIface->layers[0]->flags |= 3;
     }
     if ( other != -1 ) {
-        D_8015D0C8[other].unk_8 = 1;
+        mapRecs[other].unk_8 = 1;
     }
 }
 
@@ -306,7 +306,7 @@ void func_80159D00( progRec_t *rec )
         mainIface->viewClip->state = VIEWCLIP_HELD;
         mainIface->viewClip->w = 0x60;
         mainIface->viewClip->h = 0x60;
-        other = D_8015D0C8;
+        other = mapRecs;
         for ( i = 0; i < 32; i++, other++ ) {
             if ( other->id == 1 ) {
                 other->unk_8 = 0;
@@ -347,15 +347,15 @@ void func_80159F5C( s32 n )
 
     count = 0;
     for ( i = 0; i < 32; i++ ) {
-        if ( D_8015D0C8[i].id == 3 ) {
-            D_8015D0C8[i].id = n;
+        if ( mapRecs[i].id == 3 ) {
+            mapRecs[i].id = n;
             count++;
         }
     }
     if ( count != 0 ) {
         return;
     }
-    rec = D_8015D0C8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -402,7 +402,7 @@ with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two ins
 and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
 ================
 */
-void func_8015A268( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015A268( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -412,7 +412,7 @@ void func_8015A268( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         x;
     s32         y;
 
-    ot = &arg->unk_0[4][4];
+    ot = &arg->ot[4][4];
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
@@ -462,8 +462,8 @@ void func_8015A268( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 }
 #endif
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015AACC[3] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
     { func_80159918, func_80159A7C },
     { func_80159BD8, func_80159D00 },
     { func_80159F5C, func_8015A268 },
@@ -473,8 +473,8 @@ unkStageHandler_t D_8015AACC[3] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -482,11 +482,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015AACC[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015AACC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

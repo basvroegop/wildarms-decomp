@@ -200,7 +200,7 @@ void func_8015DCFC( s32 n )
     s32             k;
     s32             quad;
 
-    rec = D_8015E730;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -247,14 +247,14 @@ off is freed), places the six quads at their corners of D_8015E5B0 about the vie
 adds them and their draw mode to entry 1 of the fourth ordering table
 ================
 */
-void func_8015DE5C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015DE5C( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     s32     x;
     s32     y;
     s32     k;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -289,7 +289,7 @@ after them (retail copies the loaded pointer into a register of its own)
 void func_8015E01C( void )
 {
     mapIface_t   *ifc;
-    unkStageSpot_t  *spots;
+    layerSpot_t  *spots;
     s32             count;
     s32             list;
     s32             x;
@@ -304,13 +304,13 @@ void func_8015E01C( void )
     ifc = mainIface;
     for ( i = 0; ; i++ ) {
         spots = D_8015E6D0[list];
-        if ( spots[i].unk_4 == -1 ) {
+        if ( spots[i].layer == -1 ) {
             return;
         }
-        if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
+        if ( x == spots[i].x && z == spots[i].z ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->gameState->places[ifc->gameState->party.ids[k]].body.layer = spots[i].unk_4;
-                ifc->gameState->player->layer = ifc->layers[spots[i].unk_4 / 2];
+                ifc->gameState->places[ifc->gameState->party.ids[k]].body.layer = spots[i].layer;
+                ifc->gameState->player->layer = ifc->layers[spots[i].layer / 2];
             }
             return;
         }
@@ -339,7 +339,7 @@ void func_8015E14C( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015E730;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -360,8 +360,8 @@ void func_8015E194( progRec_t *rec )
     rec->id = 0;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015E6EC[2] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[2] = {
     { func_8015DCFC, func_8015DE5C },
     { func_8015E14C, func_8015E194 },
 };
@@ -370,8 +370,8 @@ unkStageHandler_t D_8015E6EC[2] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -379,11 +379,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015E6EC[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015E6EC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

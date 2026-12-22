@@ -6,9 +6,9 @@
 #include "cdstg/cdstg.h"
 
 void func_8015B1D0( s32 n );
-void func_8015B574( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015B574( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015B8FC( s32 n );
-void func_8015B9CC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015B9CC( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015BABC( s32 n );
 void func_8015BB08( progRec_t *rec );
 void func_8015B158( void );
@@ -16,13 +16,13 @@ void func_8015B52C( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015C0FC[4];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[4]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern s16                  D_8015C0B8[10]; // the kinds of func_8015B1D0's sprites, by column % 10
 extern RECT                 D_8015C0CC[6];  // per kind: its texture area (x, y used as u0, v0)
 extern u16                  D_8015C150[256];   // the colours func_8015BB08 loads
-extern progRec_t        D_8015C350[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_MODE              D_8015CD58[2];  // per buffer: the draw mode of func_8015B1D0's sprites

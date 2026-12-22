@@ -13,7 +13,7 @@ void func_8015835C( void );
 void func_8015911C( s32 id );
 void func_8015917C( SVECTOR pos );
 void func_801583E8( s32 n );
-void func_80158518( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80158518( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80158664( progRec_t *rec );
 void func_801587F4( s32 n );
 void func_80158914( progRec_t *rec );
@@ -28,15 +28,15 @@ void func_80159290( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_801597A8[7];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[7]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern s16                  D_80159798[3];  // the x of func_801592B8's animations
 extern s16                  D_801597A0[3];  // the unk_10 of its records
-extern progRec_t D_80159810[32];    // this map's progRecs (the map descriptor points here)
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern fldAnim_t            D_80159C10[32]; // the animation records of the records
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 extern s32                  D_8015A214;     // cleared by func_80158A8C
 extern s32                  D_8015A218;     // -64 from func_80158A8C
 extern DR_MODE              D_8015A228[2];      // per buffer: func_801583E8's draw mode

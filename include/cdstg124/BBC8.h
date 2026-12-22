@@ -26,10 +26,10 @@ int  main( int argc, char **argv );
 // this unit's .data
 extern s32                  D_8015BDD8[4];  // x and y of func_8015B688's places
 extern s32                  D_8015BDE8[4];
-extern unkStageHandler_t    D_8015BDF8[6];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[6]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t D_8015BE58[32];    // this map's progRecs (the map descriptor points here)
-extern fldAnim_t            D_8015C258[32];  // the animation records of the records
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 #endif /* CDSTG124_BBC8_H */

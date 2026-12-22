@@ -72,7 +72,7 @@ void func_801540C4( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_80157630;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -107,7 +107,7 @@ while script variable 0 is 0, else / 512), and moves the phase on by 32 (mod 409
 cdstg098's func_80158244)
 ================
 */
-void func_801542E0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801542E0( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -115,7 +115,7 @@ void func_801542E0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     dy;
 
-    ot = &arg->unk_0[2][1];
+    ot = &arg->ot[2][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( rec->id < 0 ) {
@@ -153,7 +153,7 @@ void func_801544DC( s32 n )
     s32             buf;
     s32             line;
 
-    rec = D_80157630;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -189,7 +189,7 @@ sprites and their draw mode into entry 1 of the fourth ordering table, each line
 by 0x80 a line; the phases move on by 4 a frame. A record with a negative id ends
 ================
 */
-void func_801545C8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801545C8( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -200,7 +200,7 @@ void func_801545C8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     dx;
     s32     line;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
@@ -246,7 +246,7 @@ void func_801547EC( s32 n )
     s32             i;
 
     layer = mainIface->layers[0];
-    rec = D_80157630;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 5 ) {
@@ -255,7 +255,7 @@ void func_801547EC( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->unk_10 = mainIface->rand() % 32;
-            rec->anim = &D_80157A30[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x100A;
             rec->anim->depth = 2;
             rec->anim->resId = 400;
@@ -364,7 +364,7 @@ void func_80154B08( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80157630;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 10 ) {
@@ -405,8 +405,8 @@ void func_80154BE0( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80154FF0[4] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[4] = {
     { func_801540C4, func_801542E0 },
     { func_801544DC, func_801545C8 },
     { func_801547EC, func_801549B8 },
@@ -417,8 +417,8 @@ unkStageHandler_t D_80154FF0[4] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -426,11 +426,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80154FF0[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80154FF0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

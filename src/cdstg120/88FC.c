@@ -38,13 +38,13 @@ void func_80157968( s32 n )
     fldPlace_t      *leader;
     s32             i;
 
-    rec = D_80158800;
+    rec = mapRecs;
     layer = mainIface->layers[0];
     leader = mainIface->gameState->leader;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->anim = &D_80158C00[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -107,7 +107,7 @@ void func_80157AEC( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_80158800;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -166,7 +166,7 @@ void func_80157BC0( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_80158800;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -418,8 +418,8 @@ void func_80157F5C( s32 n, fldActor_t *actor )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80158720[5] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[5] = {
     { func_80157968, func_80157A98 },
     { func_80157AEC, func_80157B34 },
     { func_80157BC0, func_80157C0C },
@@ -431,9 +431,9 @@ unkStageHandler_t D_80158720[5] = {
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -441,13 +441,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_80158720[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_80158720[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80158720[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
@@ -529,7 +529,7 @@ after them (retail copies the loaded pointer into a register of its own)
 void func_80158364( void )
 {
     mapIface_t   *ifc;
-    unkStageSpot_t  *spots;
+    layerSpot_t  *spots;
     s32             count;
     s32             list;
     s32             x;
@@ -544,15 +544,15 @@ void func_80158364( void )
     ifc = mainIface;
     for ( i = 0; ; i++ ) {
         spots = D_801587B8[list];
-        if ( spots[i].unk_4 == -1 ) {
+        if ( spots[i].layer == -1 ) {
             return;
         }
-        if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
+        if ( x == spots[i].x && z == spots[i].z ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->gameState->places[ifc->gameState->party.ids[k]].body.layer = spots[i].unk_4;
-                ifc->gameState->player->layer = ifc->layers[spots[i].unk_4 / 2];
+                ifc->gameState->places[ifc->gameState->party.ids[k]].body.layer = spots[i].layer;
+                ifc->gameState->player->layer = ifc->layers[spots[i].layer / 2];
             }
-            if ( spots[i].unk_4 == 0 ) {
+            if ( spots[i].layer == 0 ) {
                 ifc->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x6;
             } else {
                 ifc->requests = MAPREQ_STEP_SOUND;

@@ -84,13 +84,13 @@ void func_801583E8( s32 n )
     s32             buf;
     s32             k;
 
-    rec = D_80159810;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_80159810;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -124,7 +124,7 @@ sprites at the view's origin less 64 in y, in the colour of main's unk_34 (unk_6
 and adds them and their draw mode to the ordering table (as cdstg087's func_8015664C)
 ================
 */
-void func_80158518( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80158518( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -135,7 +135,7 @@ void func_80158518( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     b;
     s32     k;
 
-    ot = &arg->unk_0[0][511];
+    ot = &arg->ot[0][511];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -186,13 +186,13 @@ void func_801587F4( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80159810;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 2 ) {
             return;
         }
     }
-    rec = D_80159810;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 20 ) {
@@ -201,7 +201,7 @@ void func_801587F4( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             func_80158664( rec );
-            rec->anim = &D_80159C10[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -273,7 +273,7 @@ void func_80158A8C( s32 n )
 
     D_8015A214 = 0;
     D_8015A218 = -64;
-    rec = D_80159810;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 3 ) {
@@ -322,7 +322,7 @@ void func_80158BB8( progRec_t *rec )
     }
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
-            rec->anim = &D_80159C10[rec->unk_1C];
+            rec->anim = &mapRecAnims[rec->unk_1C];
             rec->anim->flags = 0x1200;
             rec->anim->resId = 400;
             rec->anim->entry = 13;
@@ -384,7 +384,7 @@ void func_80158EC8( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80159810;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 8 ) {
@@ -398,7 +398,7 @@ void func_80158EC8( s32 n )
             rec->unk_18 = count;
             rec->unk_14 = 0;
             rec->unk_16 = 0;
-            rec->anim = &D_80159C10[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1200;
             rec->anim->resId = 400;
             rec->anim->entry = 13;
@@ -452,7 +452,7 @@ void func_8015911C( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_80159810;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -487,12 +487,12 @@ void func_8015917C( SVECTOR pos )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_80159810;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = 7;
             rec->unk_10 = 0;
-            rec->anim = &D_80159C10[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 2;
             rec->anim->resId = 400;
@@ -556,7 +556,7 @@ void func_801592B8( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80159810;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 3 ) {
@@ -566,7 +566,7 @@ void func_801592B8( s32 n )
             rec->id = n;
             rec->unk_10 = D_801597A0[count];
             rec->unk_8 = 0;
-            rec->anim = &D_80159C10[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 3;
             rec->anim->resId = 400;
@@ -606,8 +606,8 @@ void func_80159394( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_801597A8[7] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[7] = {
     { func_801583E8, func_80158518 },
     { func_801587F4, func_80158914 },
     { func_80158A8C, func_80158BB8 },
@@ -621,8 +621,8 @@ unkStageHandler_t D_801597A8[7] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -630,11 +630,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_801597A8[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_801597A8[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

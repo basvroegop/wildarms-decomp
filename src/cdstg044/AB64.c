@@ -160,13 +160,13 @@ void func_80159C78( s32 n )
     s32             buf;
     s32             j;
 
-    rec = D_8015AA38;
+    rec = mapRecs;
     for ( j = 0; j < 32; j++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_8015AA38;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -199,7 +199,7 @@ to entry 511 of the first ordering table; the scroll follows the player's step i
 step) unless main's flag 4 is set
 ================
 */
-void func_80159EB0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80159EB0( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -207,7 +207,7 @@ void func_80159EB0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     v;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -329,13 +329,13 @@ void func_8015A450( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_8015AA38;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 3 ) {
             return;
         }
     }
-    rec = D_8015AA38;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 15 ) {
@@ -344,7 +344,7 @@ void func_8015A450( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             func_8015A34C( rec );
-            rec->anim = &D_8015AE38[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 3;
             rec->anim->resId = 400;
@@ -396,8 +396,8 @@ void func_8015A570( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015A9F0[3] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
     { func_80159C78, func_80159EB0 },
     { NULL, func_8015A0A8 },
     { func_8015A450, func_8015A570 },
@@ -407,9 +407,9 @@ unkStageHandler_t D_8015A9F0[3] = {
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -417,13 +417,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_8015A9F0[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_8015A9F0[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015A9F0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

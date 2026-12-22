@@ -62,11 +62,11 @@ void func_80159D94( s32 n )
 
     leader = mainIface->gameState->leader;
     layer = mainIface->layers[0];
-    rec = D_8015A378;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->anim = &D_8015A778[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -129,7 +129,7 @@ void func_80159F18( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015A378;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -175,8 +175,8 @@ void func_80159F78( void )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015A338[2] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[2] = {
     { func_80159D94, func_80159EC4 },
     { func_80159F18, func_80159F60 },
 };
@@ -185,9 +185,9 @@ unkStageHandler_t D_8015A338[2] = {
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -195,13 +195,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_8015A338[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_8015A338[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015A338[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

@@ -132,15 +132,15 @@ void func_8015D098( s32 n )
 
     count = 0;
     for ( i = 0; i < 32; i++ ) {
-        if ( D_8015F710[i].id == 1 ) {
-            D_8015F710[i].id = n;
+        if ( mapRecs[i].id == 1 ) {
+            mapRecs[i].id = n;
             count++;
         }
     }
     if ( count != 0 ) {
         return;
     }
-    rec = D_8015F710;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -223,7 +223,7 @@ func_80153F40 and the grid updates of cdstg073 / 125; no sibling has a real loca
 others by address, as retail), the texture u as one expression per pair
 ================
 */
-void func_8015D4B4( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015D4B4( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     fldLayer_t      *layer;
     view_t   *view;
@@ -251,7 +251,7 @@ void func_8015D4B4( progRec_t *rec, unkStageArg_t *arg, s32 buf )
         y = layer->rows * 16 + y % ( layer->rows * 16 );
     }
     player = mainIface->gameState->player;
-    ot = &arg->unk_0[4][4];
+    ot = &arg->ot[4][4];
     if ( player->vehicle != 0 && player->vehicleKind == 1 ) {
         v.vz = 0;
         p = D_80160238;
@@ -335,7 +335,7 @@ void func_8015D4B4( progRec_t *rec, unkStageArg_t *arg, s32 buf )
         gte_stsxy( &band->x3 );
         addPrim( &ot[1], band );
         addPrim( &ot[1], &D_80160118[buf][1] );
-        ot = arg->unk_0[0];
+        ot = arg->ot[0];
         addPrim( &ot[1], &D_80160468[buf][1] );
         for ( k = 0; k < 6; k++ ) {
             p = &D_80160438[k];
@@ -392,7 +392,7 @@ void func_8015DD98( s32 n )
     s32 count;
     s32 i;
 
-    rec = D_8015F710;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 3 ) {
@@ -409,7 +409,7 @@ void func_8015DD98( s32 n )
             rec->unk_1E = ( mainIface->rand() & 0x3F ) + 1;
             rec->unk_1A = 0;
             rec->unk_1C = 0;
-            rec->anim = &D_8015FB10[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x101A;
             rec->anim->resId = 402;
             rec->anim->entry = 0;
@@ -503,7 +503,7 @@ void func_8015E404( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_8015F710;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 8 ) {
@@ -519,7 +519,7 @@ void func_8015E404( s32 n )
             rec->unk_16 = ( mainIface->rand() & 0x1F ) + 16;
             rec->unk_1C = 0;
             rec->unk_10 = 60;
-            rec->anim = &D_8015FB10[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
             rec->anim->resId = 401;
@@ -596,7 +596,7 @@ void func_8015E824( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_8015F710;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 2 ) {
@@ -606,7 +606,7 @@ void func_8015E824( s32 n )
             rec->id = n;
             func_8015E6B8( rec );
             rec->unk_1A = 0;
-            rec->anim = &D_8015FB10[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
             rec->anim->resId = 401;
@@ -689,7 +689,7 @@ void func_8015EAFC( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_8015F710;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -725,7 +725,7 @@ void func_8015EB8C( progRec_t *rec )
         return;
     }
     if ( !( rec->unk_10 & 1 ) ) {
-        spark = D_8015F710;
+        spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 6;
@@ -735,7 +735,7 @@ void func_8015EB8C( progRec_t *rec )
                 spark->unk_10 = 0;
                 spark->unk_14 = mainIface->rcos( angle ) / 512;
                 spark->unk_16 = mainIface->rsin( angle ) / 512;
-                spark->anim = &D_8015FB10[i];
+                spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1000;
                 spark->anim->depth = 0;
                 spark->anim->resId = 400;
@@ -782,7 +782,7 @@ void func_8015EE48( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_8015F710;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -835,7 +835,7 @@ void func_8015F020( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_8015F710;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -884,7 +884,7 @@ void func_8015F198( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_8015F710;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -921,8 +921,8 @@ void func_8015F218( progRec_t *rec )
     rec->unk_10--;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015F694[9] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[9] = {
     { func_8015D098, func_8015D4B4 },
     { func_8015DD98, func_8015E028 },
     { func_8015E404, func_8015E5C8 },
@@ -938,8 +938,8 @@ unkStageHandler_t D_8015F694[9] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -947,11 +947,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015F694[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015F694[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

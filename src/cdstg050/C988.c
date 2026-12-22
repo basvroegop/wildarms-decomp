@@ -23,7 +23,7 @@ void func_8015B988( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_8015C368;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -73,7 +73,7 @@ inside the strip window, the two narrow ones at 0 and 288 inside the page window
 mode, all at the brightness of the frame before
 ================
 */
-void func_8015BC28( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015BC28( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
@@ -81,7 +81,7 @@ void func_8015BC28( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
     s32         bright;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -117,8 +117,8 @@ void func_8015BC28( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     addPrim( ot, &D_8015CD70[buf] );
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015C298[5] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[5] = {
     { NULL, func_8015ABA0 },
     { NULL, func_8015B0C4 },
     { NULL, func_8015B3A8 },
@@ -130,9 +130,9 @@ unkStageHandler_t D_8015C298[5] = {
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -140,13 +140,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_8015C298[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_8015C298[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015C298[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

@@ -73,13 +73,13 @@ void func_801588B4( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_8015A108;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_8015A108;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -120,14 +120,14 @@ modes to ordering table 0 (entry 511), at the record's brightness; while script 
 the brightness goes down by 1 a frame to 0
 ================
 */
-void func_80158A1C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80158A1C( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SPRT        *sprt;
     u_long      *ot;
     s32         x;
     s32         y;
 
-    ot = arg->unk_0[0] + 511;
+    ot = arg->ot[0] + 511;
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( ( mainIface->runFlags & RUNF_BATTLE ) == 0 ) {
@@ -166,7 +166,7 @@ void func_80158BC8( s32 n )
     s32             j;
     s32             row;
 
-    rec = D_8015A108;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -206,7 +206,7 @@ unk_C / 16 and unk_1C / 16 below the screen offset. While script variable 4 is 0
 step, the second at half the speed, and wrap in -0x800..0
 ================
 */
-void func_80158E48( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80158E48( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SPRT        *sprt;
     u_long      *ot;
@@ -217,7 +217,7 @@ void func_80158E48( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         bright;
     s32         j;
 
-    ot = arg->unk_0[0] + 511;
+    ot = arg->ot[0] + 511;
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     step = mainIface->gameState->player->stepZ;
@@ -286,7 +286,7 @@ void func_8015911C( s32 n )
     D_8015ACF8.vz = 0;
     D_8015ACF8.vy = 0;
     D_8015ACF8.vx = 0;
-    rec = D_8015A108;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -343,14 +343,14 @@ macros are inline_c.h's (inline_o.h would add moves to $12, not in retail). Perm
 minutes): 2215 -> 2200 only
 ================
 */
-void func_801592C0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801592C0( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SVECTOR     *shape;
     u_long      *ot;
     POLY_FT4    *poly;
     s32         i;
 
-    ot = &arg->unk_0[0][1];
+    ot = &arg->ot[0][1];
     if ( rec->id < 0 ) {
         rec->id = 0;
         return;
@@ -469,7 +469,7 @@ void func_801598A4( s32 n )
     for ( slot = 31; slot >= 0; slot-- ) {
         D_8015AD20[slot] = 0;
     }
-    rec = D_8015A108;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -501,7 +501,7 @@ void func_8015990C( progRec_t *rec )
         return;
     }
     if ( rec->unk_10 % mainIface->script->vars[2].n == 0 ) {
-        spawn = D_8015A108;
+        spawn = mapRecs;
         for ( i = 0; i < 32; i++, spawn++ ) {
             if ( spawn->id == 0 ) {
                 slot = spawn->unk_10 = func_80159860();
@@ -566,7 +566,7 @@ void func_80159C94( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015A108;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -597,8 +597,8 @@ void func_80159CE0( void )
     mainIface->actors[above].body.z = mainIface->actors[below].body.z - height - 2;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015A0A8[6] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[6] = {
     { func_801588B4, func_80158A1C },
     { func_80158BC8, func_80158E48 },
     { func_8015911C, func_801592C0 },
@@ -611,8 +611,8 @@ unkStageHandler_t D_8015A0A8[6] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -620,11 +620,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015A0A8[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015A0A8[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

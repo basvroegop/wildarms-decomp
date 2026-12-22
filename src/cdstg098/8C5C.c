@@ -74,7 +74,7 @@ void func_80157C5C( s32 n )
     s32             buf;
     s32             k;
 
-    rec = D_801597F0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -105,7 +105,7 @@ Update handler: unless main's flag 0x40000000 is set, places the four sprites at
 origin and adds them and their draw mode to the ordering table
 ================
 */
-void func_80157D4C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80157D4C( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -113,7 +113,7 @@ void func_80157D4C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     k;
 
-    ot = &arg->unk_0[0][511];
+    ot = &arg->ot[0][511];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -162,7 +162,7 @@ void func_80157EC4( s32 n )
     s32             i;
     s32             actor;
 
-    rec = D_801597F0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -215,7 +215,7 @@ void func_80158028( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_801597F0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -248,7 +248,7 @@ view's origin to ordering table entry 1, inside its texture window and draw mode
 counter D_8015A204 on by 32 (mod 4096)
 ================
 */
-void func_80158244( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80158244( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -256,7 +256,7 @@ void func_80158244( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
 
     x = mainIface->settings->screenX;
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     y = mainIface->settings->screenY;
     if ( rec->id < 0 ) {
         rec->id = 0;
@@ -285,7 +285,7 @@ void func_80158398( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_801597F0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -388,7 +388,7 @@ void func_80158738( s32 n )
     s32             buf;
     s32             k;
 
-    rec = D_801597F0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -429,14 +429,14 @@ its speed down to 152, and starts again from the top below that; its turn moves 
 0..56 about x and y
 ================
 */
-void func_801588EC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801588EC( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_F3 *poly;
     s32     shape;
     s32     i;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     mainIface->RotMatrix( &D_8015AF20, &D_8015AF38 );
     for ( i = 0; i < 48; i++ ) {
         if ( D_80159748[i] == -99 ) {
@@ -515,7 +515,7 @@ void func_80158F0C( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_801597F0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -547,7 +547,7 @@ waves (amplitudes 100, 70 and 45, phases D_8015A1F4, D_8015A1F8, D_8015A1FC), al
 the sine of the record's unk_8, which grows by 8 a frame up to 0x400
 ================
 */
-void func_80158FC8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80158FC8( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -558,7 +558,7 @@ void func_80158FC8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     b;
     s32     c;
 
-    ot = arg->unk_0[2];
+    ot = arg->ot[2];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -588,8 +588,8 @@ void func_80158FC8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80159678[6] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[6] = {
     { func_80157C5C, func_80157D4C },
     { func_80157EC4, func_80157F7C },
     { func_80158028, func_80158244 },
@@ -602,8 +602,8 @@ unkStageHandler_t D_80159678[6] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -611,11 +611,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80159678[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80159678[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

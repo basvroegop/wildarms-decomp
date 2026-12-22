@@ -20,7 +20,7 @@ void func_8015D844( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_8015E9F8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 8 ) {
@@ -35,7 +35,7 @@ void func_8015D844( s32 n )
             count++;
             rec->unk_16 = ( mainIface->rand() & 0x1F ) + 16;
             rec->unk_1C = 0;
-            rec->anim = &D_8015EDF8[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 2;
             rec->anim->resId = 400;
@@ -95,7 +95,7 @@ void func_8015DB10( s32 n )
     s32 i;
     s32 buf;
 
-    rec = D_8015E9F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -125,7 +125,7 @@ unk_14 / 16 and the bottom ones black, into entry 1 of the third ordering table;
 unk_14 goes up by 22 a frame
 ================
 */
-void func_8015DBB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015DBB8( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -134,7 +134,7 @@ void func_8015DBB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     c;
 
     poly = &D_8015F400[buf];
-    ot = &arg->unk_0[2][1];
+    ot = &arg->ot[2][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     c = rec->unk_14 / 16;
@@ -164,7 +164,7 @@ void func_8015DCFC( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_8015E9F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -273,8 +273,8 @@ void func_8015DD48( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015E598[3] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
     { func_8015D844, func_8015D9E8 },
     { func_8015DB10, func_8015DBB8 },
     { func_8015DCFC, func_8015DD48 },
@@ -284,8 +284,8 @@ unkStageHandler_t D_8015E598[3] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -293,11 +293,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015E598[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015E598[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

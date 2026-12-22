@@ -93,19 +93,19 @@ void func_80158CA0( s32 n )
     s32             buf;
     s32             k;
 
-    rec = D_8015A718;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_8015A718;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 4 ) {
             rec->id = 0;
         }
     }
-    rec = D_8015A718;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -152,7 +152,7 @@ main's flag 4 is set, the places move against the player's step (times 16, plus 
 around at 0x1D00 by 0x1600, and the scroll with it (plus 4)
 ================
 */
-void func_80158EAC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80158EAC( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -165,7 +165,7 @@ void func_80158EAC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
     u_long  v;
 
-    ot = &arg->unk_0[0][511];
+    ot = &arg->ot[0][511];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -226,11 +226,11 @@ void func_8015926C( s32 n )
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015A718;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->anim = &D_8015AB18[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 0;
             rec->anim->resId = 400;
@@ -499,19 +499,19 @@ void func_80159CC4( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_8015A718;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             rec->id = 0;
         }
     }
-    rec = D_8015A718;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 4 ) {
             return;
         }
     }
-    rec = D_8015A718;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -544,7 +544,7 @@ mod 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's fu
 unless main's flag 0x4 the scroll moves with the player's step, 16 per unit, plus 8 in x and -8 in z
 ================
 */
-void func_80159DE0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80159DE0( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -553,7 +553,7 @@ void func_80159DE0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
     u_long  v;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -573,8 +573,8 @@ void func_80159DE0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     rec->unk_C += mainIface->gameState->player->stepZ * 16 - 8;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015A5CC[4] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[4] = {
     { func_80158CA0, func_80158EAC },
     { func_8015926C, func_80159334 },
     { NULL, func_80159500 },
@@ -585,9 +585,9 @@ unkStageHandler_t D_8015A5CC[4] = {
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -595,13 +595,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_8015A5CC[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_8015A5CC[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015A5CC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

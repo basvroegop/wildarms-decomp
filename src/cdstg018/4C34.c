@@ -83,14 +83,14 @@ void func_80153C4C( s32 n )
     s32             k;
     s32             quad;
 
-    rec = D_80156148;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == ABS( n ) ) {
             rec->id = n;
             return;
         }
     }
-    rec = D_80156148;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -138,7 +138,7 @@ fourth ordering table (as cdstg037's func_8015DE5C). The corners are locals of t
 retail reads all eight before it stores any
 ================
 */
-void func_80153DF0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80153DF0( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     s32     spot;
@@ -156,7 +156,7 @@ void func_80153DF0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s16     y3;
     s32     k;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     spot = mainIface->currentRect;
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
@@ -203,7 +203,7 @@ void func_8015407C( s32 n )
     s32             j;
     s32             row;
 
-    rec = D_80156148;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -243,7 +243,7 @@ unk_C / 16 and unk_1C / 16 below the screen offset. While script variable 4 is 0
 step, the second at half the speed, and wrap in -0x800..0
 ================
 */
-void func_801542FC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801542FC( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SPRT        *sprt;
     u_long      *ot;
@@ -254,7 +254,7 @@ void func_801542FC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         bright;
     s32         j;
 
-    ot = arg->unk_0[0] + 511;
+    ot = arg->ot[0] + 511;
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     step = mainIface->gameState->player->stepZ;
@@ -376,7 +376,7 @@ void func_80154AB8( s32 n )
     D_80157A40.vy = 0x1000;
     D_80157A40.vz = 0x1000;
     D_80157A98 = 0;
-    rec = D_80156148;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -477,14 +477,14 @@ colour, to entry 509 of the first ordering table; then moves them (func_80154C40
 colour pick D_80157A98 on
 ================
 */
-void func_80154FD4( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80154FD4( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     LINE_F2 *line;
     TILE    *tile;
     s32     i;
 
-    ot = &arg->unk_0[0][509];
+    ot = &arg->ot[0][509];
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
@@ -555,7 +555,7 @@ void func_801552FC( s32 n )
     s32             dir;
     s32             i;
 
-    rec = D_80156148;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -598,8 +598,8 @@ void func_80155420( progRec_t *rec )
     rec->unk_C += rec->unk_16;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_801558F4[4] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[4] = {
     { func_80153C4C, func_80153DF0 },
     { func_8015407C, func_801542FC },
     { func_80154AB8, func_80154FD4 },
@@ -610,8 +610,8 @@ unkStageHandler_t D_801558F4[4] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -619,11 +619,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_801558F4[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_801558F4[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

@@ -21,9 +21,9 @@ void func_80159E18( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015A158[4];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[4]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t D_8015A1A8[32];    // this map's progRecs (the map descriptor points here)
+extern progRec_t            mapRecs[32];    // the effects that run
 
 #endif /* CDSTG061_A6A0_H */

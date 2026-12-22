@@ -6,14 +6,14 @@
 #include "cdstg/cdstg.h"
 
 void func_8015BB3C( s32 n );
-void func_8015BC28( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015BC28( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015C0F0[1];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t        D_8015C128[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_MODE              D_8015CB30[2];  // per buffer: the draw mode of D_8015CB48

@@ -1141,12 +1141,12 @@ the header address in D_8012D154.
 
 - **The common unit:** the last 0x24C bytes before NONE2 are the same five functions, of 0x28, 0x28, 0x3C,
   0x168 and 0x58 bytes, in all 127 programs (bytes equal with relocations masked), and the 0x30-byte
-  table `D_8015F6DC` is the last datum before the zeros in all 127. In 83 programs it follows main
+  table `restLuckSteps` is the last datum before the zeros in all 127. In 83 programs it follows main
   directly, in the others more map code comes in between. It is one source file that every map
   program links last, and it is now one file in the tree as well, after the model of main's shared
   units: `src/cdstg000/103D0.c` (header `include/cdstg000/103D0.h`), built by every program for
-  itself; each `config/symbols.cdstg<nnn>.txt` gives cdstg000's names (`func_8015F3D0` ..
-  `func_8015F5C4`, `D_8015F6DC`, and the map unit's `mainIface`) their addresses in that program.
+  itself; each `config/symbols.cdstg<nnn>.txt` gives cdstg000's names (`Map_GetLeaderDir` ..
+  `Map_CureParty`, `restLuckSteps`, and the map unit's `mainIface`) their addresses in that program.
   All five functions and the table are C and matched under the rules in all 127 programs.
 - **main** is in each program's map unit, not in a shared file: in 44 programs more map code
   follows it inside the unit, and it comes in four forms (twin finder, `make twins`):
@@ -1158,7 +1158,7 @@ the header address in D_8012D154.
   - 0x20, 42 programs: no handlers, only GCC's `__main` call (19 of them have no other code).
 
   The update slot is called with different arguments in different programs, and with two
-  different argument lists in one program (cdstg005), so the handler entry `unkStageHandler_t`
+  different argument lists in one program (cdstg005), so the handler entry `mapHandler_t`
   (`include/cdstg/cdstg.h`) declares it without a prototype (RULE-EXCEPTION R25). All 127 mains are
   C and matched under the rules.
 - **Map code in more than one program:**
@@ -1195,7 +1195,7 @@ the header address in D_8012D154.
 - **Compile flags:** the CDSTG modules build with -G0 (the per-module `GSIZE`). Evidence: no map
   program has a $gp-relative access, the exec headers have gp0 0, and cdstg001's 8-byte handler
   table is in .data and reached with lui/addiu (-G8 puts it in .sdata, and the link fails).
-- **Handler tables:** in C (`unkStageHandler_t <table>[n]`, the map unit's .data subsegment) in the
+- **Handler tables:** in C (`mapHandler_t <table>[n]`, the map unit's .data subsegment) in the
   73 programs with the 0xB0 or 0x98 main (and, since part 3, the 12 with the 0xE0 main), with a prototype for every handler: init `( s32 n )`,
   update with the arguments its body reads of main's (record, argv, the table's unk_14). Ten
   handlers sit in both slots and keep the init form. (Part 2 left the 12 programs with the 0xE0 main in asm; part 3 converted them, see below.)
@@ -1229,12 +1229,12 @@ the header address in D_8012D154.
     primitive's address afresh at each of the three stores, which only a macro argument gives:
     `setStgDrawMode` in `include/cdstg/cdstg.h` (invented name).
 - **argv is main's frame struct.** The update handlers read two ordering tables from what main
-  passes as argv: +0 (entry 511, cdstg074) and +0xC (entry 1, cdstg027). `unkStageArg_t`
+  passes as argv: +0 (entry 511, cdstg074) and +0xC (entry 1, cdstg027). `mapOts_t`
   (cdstg.h) models just that; main's own type for it is still open (AGENTS.md deferred list).
-  Handlers that use it are declared `( rec, unkStageArg_t *arg, s32 buf )`: the third argument
+  Handlers that use it are declared `( rec, mapOts_t *arg, s32 buf )`: the third argument
   (interface +0x14) is the buffer index.
 - **Record and place tables in C.** cdstg074, 078, 100 and 127 now have their whole map unit
-  .data in C (`mainIface`, the 6-entry place table `unkStagePlace_t` of cdstg.h, the handler
+  .data in C (`mainIface`, the 6-entry place table `mapPlace_t` of cdstg.h, the handler
   table): one `.data` subsegment per program from the pointer on. In 027/029/117 the place
   tables (`s16` index, `s32 [6]` x / y / flag) are typed in the unit header; their .data is still
   asm.
@@ -1292,10 +1292,10 @@ the header address in D_8012D154.
   .rodata where the compiler meets it; retail has it after the map data. Such a unit has its
   INCLUDE_RODATA block (the map data) after the #includes instead of at its end (cdstg035, 044,
   073, 098 and the twins).
-- **Types:** `unkStageArg_t` is main's array of ordering tables (decision F), `u_long *unk_0[5]`
+- **Types:** `mapOts_t` is main's array of ordering tables (decision F), `u_long *unk_0[5]`
   (table 4 is used by cdstg035; guess: main's object may be larger). The interface table's layer
   records are `unk_1C[2]`: cdstg067's spot finder indexes them by direction / 2. The party's
-  spot lists are `unkStageSpot_t` (x, z, direction; -1 ends). Actor behaviours (main's
+  spot lists are `layerSpot_t` (x, z, direction; -1 ends). Actor behaviours (main's
   func_8003D060 runs the program with argc < 0 and the actor as argv) are
   `( s32 n, UnkActor_8003ADE8 *actor )` (cdstg044, 067, 120, 122).
 - **Programs done or nearly:** 098 / 109 / 087 (flakes through inline_c, sprites, fade, band),
@@ -1544,7 +1544,7 @@ From the merge commit (the lane was stopped before writing this section):
 - **cdstg.h:** the interface's `unk_64` (main's viewZoom) is `u32 *`: the map programs shift it
   with `srl` (000 `func_8015E028`); main keeps its own `s32` declaration. No other map C reads it.
 - **Prototypes:** the update handlers 046 `func_80158EAC`, 049 `func_8015A824` /
-  `func_8015B454`, 005 `func_8015EBB8`, 076 `func_80154A5C` take `( rec, unkStageArg_t *arg,
+  `func_8015B454`, 005 `func_8015EBB8`, 076 `func_80154A5C` take `( rec, mapOts_t *arg,
   s32 buf )`; 005 `func_8015E008` is a behaviour `( s32 n, UnkActor_8003ADE8 *actor )`; 005
   `func_8015D3E8` is `s32 ( void )`.
 - **New drafts (parked):**
@@ -1726,7 +1726,7 @@ main points into any of the data blocks above.
 1. ~~0x8017C654~~: solved, it is cdef06's empty Btl_FxSheriffWhop (section 4).
 2. **CDSTG between t_size and 0x15000:** code fragments. Stale buffer contents is the likely reading, but
    it is not verified.
-3. **CDSTG .data:** partly attributed: the common unit's table D_8015F6DC is C in all 127 programs (2026-11-28); the map units' handler tables are still asm. Otherwise not attributed to the units. It holds the map unit's handler table and the common
+3. **CDSTG .data:** partly attributed: the common unit's table restLuckSteps is C in all 127 programs (2026-11-28); the map units' handler tables are still asm. Otherwise not attributed to the units. It holds the map unit's handler table and the common
    unit's tables (for example cdstg000's 0x8015F6DC, signed bytes read by the 0x168-byte function).
 4. **CDSTG bss:** the headers have b_addr/b_size 0, and whether the programs use memory past t_size was not
    checked.

@@ -71,7 +71,7 @@ void func_80154F98( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_80155F10;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -108,7 +108,7 @@ window and draw mode, the sprite at the view's origin with its texture at the sc
 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's func_8015BC28)
 ================
 */
-void func_801551C8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801551C8( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -119,7 +119,7 @@ void func_801551C8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
     u_long  v;
 
-    ot = &arg->unk_0[0][511];
+    ot = &arg->ot[0][511];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -155,7 +155,7 @@ void func_801553DC( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_80155F10;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -176,7 +176,7 @@ screen, and sets main's flags 0x1040000
 */
 void func_80155428( progRec_t *rec, s32 i )
 {
-    rec->anim = &D_80156310[i];
+    rec->anim = &mapRecAnims[i];
     rec->anim->flags = 0x1000;
     rec->anim->depth = 0;
     rec->anim->resId = 401;
@@ -206,7 +206,7 @@ void func_801554D0( progRec_t *rec )
         return;
     }
     if ( rec->unk_10 % 12 == 0 ) {
-        spark = D_80155F10;
+        spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 3;
@@ -217,7 +217,7 @@ void func_801554D0( progRec_t *rec )
                 break;
             }
         }
-        spark = D_80155F10;
+        spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 3;
@@ -228,7 +228,7 @@ void func_801554D0( progRec_t *rec )
                 break;
             }
         }
-        spark = D_80155F10;
+        spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 3;
@@ -320,7 +320,7 @@ void func_80155768( s32 n )
     s32             actor;
     s32             i;
 
-    rec = D_80155F10;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -353,14 +353,14 @@ void func_80155820( progRec_t *rec )
         return;
     }
     if ( !( rec->unk_10 & 0xF ) ) {
-        spark = D_80155F10;
+        spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 5;
                 spark->unk_8 = rec->unk_8;
                 spark->unk_C = rec->unk_C;
                 spark->unk_10 = 0;
-                spark->anim = &D_80156310[i];
+                spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1000;
                 spark->anim->depth = 0;
                 spark->anim->resId = 401;
@@ -408,7 +408,7 @@ void func_80155A18( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_80155F10;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -448,7 +448,7 @@ void func_80155ACC( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_80155F10;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -474,8 +474,8 @@ void func_80155B18( progRec_t *rec )
     rec->unk_10 += 1;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80155EA4[7] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[7] = {
     { func_80154F98, func_801551C8 },
     { func_801553DC, func_801554D0 },
     { NULL, func_8015568C },
@@ -489,8 +489,8 @@ unkStageHandler_t D_80155EA4[7] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -498,11 +498,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80155EA4[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80155EA4[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

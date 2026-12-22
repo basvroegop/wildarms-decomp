@@ -24,13 +24,13 @@ void func_8015BBAC( s32 n )
     s32             kind;
     s32             buf;
 
-    rec = D_8015D4F0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_8015D4F0;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 15 ) {
@@ -40,9 +40,9 @@ void func_8015BBAC( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_10 = count;
-            rec->unk_8 = D_8015CF6C[count].unk_0 << 4;
-            rec->unk_C = D_8015CF6C[count].unk_2 << 4;
-            kind = D_8015CF6C[count].unk_4;
+            rec->unk_8 = D_8015CF6C[count].x << 4;
+            rec->unk_C = D_8015CF6C[count].y << 4;
+            kind = D_8015CF6C[count].kind;
             rec->unk_1A = kind;
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2D
@@ -89,7 +89,7 @@ no longer shared); the closest, x + ( rec->unk_8 / 16 - 128 ) + w, is one operan
 (not adopted: not a spelling anyone writes beside x0's). setXYWH (any x0 spelling): worse.
 ================
 */
-void func_8015BDA0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015BDA0( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -97,7 +97,7 @@ void func_8015BDA0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
     s32         kind;
 
-    ot = &arg->unk_0[0][511];
+    ot = &arg->ot[0][511];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( rec->id < 0 ) {
@@ -142,7 +142,7 @@ Gives the record animation record i (resource 403, entry entry, mode unk_1D), at
 */
 void func_8015C038( progRec_t *rec, s32 i, s32 mode, s32 entry )
 {
-    rec->anim = &D_8015D8F0[i];
+    rec->anim = &mapRecAnims[i];
     rec->anim->flags = 0x1008;
     rec->anim->depth = mode;
     rec->anim->resId = 403;
@@ -166,7 +166,7 @@ void func_8015C0B0( void )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_8015D4F0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = 4;
@@ -196,7 +196,7 @@ void func_8015C168( s32 n )
     s32             angle;
     s32             i;
 
-    rec = D_8015D4F0;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 2 ) {
@@ -261,7 +261,7 @@ void func_8015C368( progRec_t *src, s16 rise )
     s32             i;
 
     layer = mainIface->layers[0];
-    rec = D_8015D4F0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 4 && rec->unk_18 == 0 ) {
             rec->unk_14 = src->anim->pos.vx + layer->scrollX + 160;
@@ -357,7 +357,7 @@ void func_8015C704( s32 n )
     s32             i;
 
     layer = mainIface->layers[0];
-    rec = D_8015D4F0;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 2 ) {
@@ -476,7 +476,7 @@ void func_8015CB40( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_8015D4F0;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 8 ) {
@@ -501,8 +501,8 @@ void func_8015CB40( s32 n )
     func_8015C0B0();
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015CFE4[5] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[5] = {
     { func_8015BBAC, func_8015BDA0 },
     { func_8015C168, func_8015C438 },
     { func_8015C704, func_8015C884 },
@@ -515,8 +515,8 @@ unkStageHandler_t D_8015CFE4[5] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -524,11 +524,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015CFE4[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015CFE4[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

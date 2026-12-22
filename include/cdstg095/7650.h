@@ -6,11 +6,11 @@
 #include "cdstg/cdstg.h"
 
 void func_80156650( s32 n );
-void func_80156850( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80156850( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_80157258[1];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern DR_MODE              D_80157290[2];      // per buffer: the draw modes of the three sprites
@@ -21,7 +21,7 @@ extern SPRT                 D_801572F0[2];      // per buffer: the three sprites
 extern SPRT                 D_80157318[2];
 extern SPRT                 D_80157340[2];
 extern POLY_G4              D_80157368[2];      // per buffer: the shaded quad
-extern progRec_t        D_801573B0[32];     // this map's progRecs (the map descriptor points here)
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern s32                  D_80157DB4;         // the three wave phases (0..0x7FF)

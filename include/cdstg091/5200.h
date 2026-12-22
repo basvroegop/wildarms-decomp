@@ -12,10 +12,10 @@ void func_801544E4( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_80154874[2];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern progRec_t        D_801548B8[32]; // the records main runs the program for
-extern fldAnim_t            D_80154CB8[32]; // per record: the animation of func_801542DC's
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // per record: the animation of func_801542DC's
 
 #endif /* CDSTG091_5200_H */

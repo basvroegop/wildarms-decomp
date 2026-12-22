@@ -19,12 +19,12 @@ void func_801539A4( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_80153D4C[5];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t        D_80153DA8[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern fldAnim_t            D_801541A8[32]; // the animation records of the records
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 #endif /* CDSTG092_3D48_H */

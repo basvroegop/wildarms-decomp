@@ -10,7 +10,7 @@ void func_8015E2B0( void );
 void func_8015D844( s32 n );
 void func_8015D9E8( progRec_t *rec );
 void func_8015DB10( s32 n );
-void func_8015DBB8( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015DBB8( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015DCFC( s32 n );
 void func_8015DD48( progRec_t *rec );
 s16  func_8015E15C( void );
@@ -21,7 +21,7 @@ void func_8015E298( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015E598[3];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[3]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern u16                  D_8015E5E0[256];   // the colours func_8015DD48 loads
@@ -29,8 +29,8 @@ extern u16                  D_8015E7E0[256];   // the colours func_8015E184 load
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_MODE              D_8015E9E0[2];  // per buffer: the draw mode of func_8015DB10's quad
-extern progRec_t        D_8015E9F8[32]; // the records main runs the program for
-extern fldAnim_t            D_8015EDF8[32]; // per record: the animation of func_8015D844's
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // per record: the animation of func_8015D844's
 extern POLY_G4              D_8015F400[2];  // per buffer: func_8015DB10's quad
 
 #endif /* CDSTG002_E844_H */

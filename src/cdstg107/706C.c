@@ -44,7 +44,7 @@ void func_801561B0( s32 n )
     s32             buf;
     s32             j;
 
-    rec = D_80156C88;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -79,7 +79,7 @@ unk_A / 8 of its texture strip, moves on by its step and starts again (func_8015
 is outside -256..0x1400 x -256..0xF00; then the particles' draw mode
 ================
 */
-void func_801562EC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -87,7 +87,7 @@ void func_801562EC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     i;
 
-    ot = &arg->unk_0[1][1];
+    ot = &arg->ot[1][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -133,7 +133,7 @@ void func_801565C4( s32 n )
     s32 count;
     s32 i;
 
-    rec = D_80156C88;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 16 ) {
@@ -143,7 +143,7 @@ void func_801565C4( s32 n )
             rec->id = n;
             rec->unk_16 = mainIface->rand() % 32 + 16;
             rec->unk_C = ( -120 - ( mainIface->rand() & 0x7F ) ) * 16;
-            rec->anim = &D_80157088[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x100A;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -188,8 +188,8 @@ void func_801567B8( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80156C48[2] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[2] = {
     { func_801561B0, func_801562EC },
     { func_801565C4, func_801567B8 },
 };
@@ -198,9 +198,9 @@ unkStageHandler_t D_80156C48[2] = {
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -208,13 +208,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_80156C48[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_80156C48[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80156C48[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

@@ -21,7 +21,7 @@ void func_8015FAFC( progRec_t *rec );
 void func_8015FD88( s32 n );
 void func_8015FE5C( progRec_t *rec );
 void func_8015FFF4( s32 n );
-void func_80160098( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80160098( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8016021C( s32 id );
 void func_80160268( progRec_t *rec );
 void func_80160434( void );
@@ -45,11 +45,11 @@ extern s16                  D_801610A4;     // the place index of a new record
 extern s32                  D_801610A8[6];  // x of the places
 extern s32                  D_801610C0[6];  // y of the places
 extern s32                  D_801610D8[6];  // the animation's unk_1D at each place
-extern unkStageHandler_t    D_801610F0[12];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[12]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t D_80161180[32];    // this map's progRecs (the map descriptor points here)
-extern fldAnim_t            D_80161580[32];  // the records' animations (unk_18 picks one)
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 extern DR_MODE              D_80161B88[2];  // per buffer: the draw mode of D_80161BC0
 extern s32                  D_80161BA0[4];  // x and y of func_8015EF40's places
 extern s32                  D_80161BB0[4];

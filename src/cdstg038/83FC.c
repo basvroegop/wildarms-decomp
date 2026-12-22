@@ -123,7 +123,7 @@ void func_8015752C( s32 n )
     s32             k;
 
     count = 0;
-    rec = D_801592F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             rec->id = n;
@@ -133,7 +133,7 @@ void func_8015752C( s32 n )
     if ( count != 0 ) {
         return;
     }
-    rec = D_801592F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -247,7 +247,7 @@ here v0 (layer local or not, the wrap as if or ?:, permuter: no state). The four
 each corner through a pointer (retail forms its address per corner)
 ================
 */
-void func_80157B24( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80157B24( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SVECTOR         v;
     // R36: declared, unused: retail's frame has 16 unread bytes at sp+8 (a VECTOR's size); no
@@ -274,7 +274,7 @@ void func_80157B24( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     if ( scroll < 0 ) {
         scroll = layer->cols * 16 + scroll % ( layer->cols * 16 );
     }
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
 
     p = D_8015A038;
     band = &D_80159F30[buf][0];
@@ -441,7 +441,7 @@ void func_8015846C( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_801592F8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 24 ) {
@@ -455,7 +455,7 @@ void func_8015846C( s32 n )
                           * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
             rec->unk_1A = 0;
             rec->unk_1C = 0;
-            rec->anim = &D_801596F8[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 0;
             rec->anim->resId = 400;
@@ -514,7 +514,7 @@ void func_80158844( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_801592F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == ABS( n ) ) {
             rec->id = n;
@@ -522,7 +522,7 @@ void func_80158844( s32 n )
             return;
         }
     }
-    rec = D_801592F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -564,7 +564,7 @@ The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: ret
 x's corners before it loads y's operands
 ================
 */
-void func_801589A8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801589A8( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long          *ot;
     fldPlace_t      *leader;
@@ -575,7 +575,7 @@ void func_801589A8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s16             y0;
     s16             y1;
 
-    ot = arg->unk_0[3];
+    ot = arg->ot[3];
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
@@ -618,7 +618,7 @@ void func_80158B04( s32 n )
     slot = -1;
     found = -1;
     other = -1;
-    rec = D_801592F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 && slot == -1 ) {
             slot = i;
@@ -630,7 +630,7 @@ void func_80158B04( s32 n )
             other = i;
         }
     }
-    rec = D_801592F8;
+    rec = mapRecs;
     if ( found != -1 ) {
         rec[found].unk_8 = 0;
     } else if ( slot != -1 ) {
@@ -646,7 +646,7 @@ void func_80158B04( s32 n )
         mainIface->layers[0]->flags |= 3;
     }
     if ( other != -1 ) {
-        D_801592F8[other].unk_8 = 1;
+        mapRecs[other].unk_8 = 1;
     }
 }
 
@@ -710,7 +710,7 @@ void func_80158C2C( progRec_t *rec )
         mainIface->viewClip->state = VIEWCLIP_HELD;
         mainIface->viewClip->w = 0x60;
         mainIface->viewClip->h = 0x60;
-        other = D_801592F8;
+        other = mapRecs;
         for ( i = 0; i < 32; i++, other++ ) {
             if ( other->id == 3 ) {
                 other->unk_8 = 0;
@@ -742,7 +742,7 @@ void func_80158E88( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_801592F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -763,8 +763,8 @@ void func_80158ED0( progRec_t *rec )
     rec->id = 0;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_801592A0[5] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[5] = {
     { func_8015752C, func_80157B24 },
     { func_8015846C, func_801586F4 },
     { func_80158844, func_801589A8 },
@@ -776,8 +776,8 @@ unkStageHandler_t D_801592A0[5] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -785,11 +785,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_801592A0[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_801592A0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

@@ -11,18 +11,18 @@ void func_80159F44( progRec_t *rec );
 void func_80159F98( s32 id );
 void func_80159FE0( progRec_t *rec );
 void func_80159A84( s32 n );
-void func_80159B84( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80159B84( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80159D28( s32 n, fldActor_t *actor );
 void func_80159E04( s32 n );
 void func_80159FF8( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015A3B4[6];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[6]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t D_8015A418[32];    // this map's progRecs (the map descriptor points here)
-extern fldAnim_t            D_8015A818[32]; // per record: the animation of func_80159E04's
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // per record: the animation of func_80159E04's
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern POLY_FT4             D_8015AE20[2][6];   // per buffer: func_80159A84's six quads

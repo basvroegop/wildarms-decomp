@@ -70,13 +70,13 @@ void func_80153C58( s32 n )
     s32             j;
 
     D_8015DE50 = &D_80159A00;
-    rec = D_80158FF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_80158FF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -104,7 +104,7 @@ Update handler of func_80153C58's record: adds the buffer's two tiles to orderin
 (entry 1), 320 x 64 at the top and the bottom of the screen
 ================
 */
-void func_80153D38( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80153D38( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     TILE    *tile;
     u_long  *ot;
@@ -112,7 +112,7 @@ void func_80153D38( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     j;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY - 32;
     for ( j = 0; j < 2; j++ ) {
@@ -147,7 +147,7 @@ void func_80153DDC( s32 n )
     s32             j;
     s32             kind;
 
-    rec = D_80158FF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -189,7 +189,7 @@ runs up by unk_8 and wraps at 0x200, and while unk_1A is 1 the speed drops by 1 
 down to 0 (as cdstg064's func_8015A25C)
 ================
 */
-void func_801540C0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801540C0( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -200,7 +200,7 @@ void func_801540C0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     top;
     s32     j;
 
-    ot = &arg->unk_0[0][511];
+    ot = &arg->ot[0][511];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( rec->id < 0 ) {
@@ -239,7 +239,7 @@ void func_80154358( void )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_80158FF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 2 ) {
             rec->unk_1A = 1;
@@ -280,7 +280,7 @@ void func_8015448C( s32 n )
     s32             buf;
     s32             k;
 
-    rec = D_80158FF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -323,13 +323,13 @@ added to entry 1 of the fourth ordering table. Below -20, or 168 / 80 off the mi
 starts again (func_8015439C) from 16 up, at half size, after 10 frames
 ================
 */
-void func_801545F0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801545F0( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
     s32         k;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     if ( rec->id < 0 ) {
         rec->id = 0;
         return;
@@ -395,7 +395,7 @@ void func_80154958( s32 n )
     s32             buf;
     s32             j;
 
-    rec = D_80158FF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -441,7 +441,7 @@ D_8015DE50 a1 and mainIface a0 (retail a0 and a3). The place of poly's assignmen
 stores, before dx, in the for) and stores through poly[k] (worse) were compiled
 ================
 */
-void func_80154A5C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80154A5C( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     s32         x;
@@ -453,7 +453,7 @@ void func_80154A5C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         j;
     POLY_FT4    *poly;
 
-    ot = &arg->unk_0[2][1];
+    ot = &arg->ot[2][1];
     y = mainIface->settings->screenY;
     x = mainIface->settings->screenX;
     dy = mainIface->script->vars[0].n;
@@ -498,7 +498,7 @@ void func_80154C08( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_80158FF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -528,13 +528,13 @@ Update handler of func_80154C08's record: adds the buffer's band (320 x 144, 32 
 the screen) and its draw mode to ordering table 3 (entry 1)
 ================
 */
-void func_80154CE4( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80154CE4( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     s32     x;
     s32     y;
 
-    ot = arg->unk_0[3];
+    ot = arg->ot[3];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( rec->id < 0 ) {
@@ -561,7 +561,7 @@ void func_80154DDC( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_80158FF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -601,7 +601,7 @@ Update handler of func_80154DDC's record (a record turned off is freed): adds it
 handler 6's (black) brightens by 4 a frame up to 255, the other (white) darkens by 2 down to 0
 ================
 */
-void func_80154F04( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80154F04( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     TILE    *tile;
@@ -609,7 +609,7 @@ void func_80154F04( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     bright;
 
-    ot = arg->unk_0[3];
+    ot = arg->ot[3];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( rec->id < 0 ) {
@@ -655,7 +655,7 @@ void func_801550F4( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_80158FF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -709,7 +709,7 @@ void func_80155270( s32 n )
     s32 count;
     s32 i;
 
-    rec = D_80158FF8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 16 ) {
@@ -751,7 +751,7 @@ void func_80155420( progRec_t *rec )
     }
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
-            anim = &D_801593F8[rec->unk_18];
+            anim = &mapRecAnims[rec->unk_18];
             rec->anim = anim;
             anim->flags = 0x1000;
             rec->anim->depth = 1;
@@ -812,7 +812,7 @@ void func_80155778( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80158FF8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 24 ) {
@@ -824,7 +824,7 @@ void func_80155778( s32 n )
             rec->unk_14 = mainIface->script->vars[0].n * 16;
             rec->unk_16 = mainIface->script->vars[1].n * 16;
             rec->unk_18 = 64;
-            rec->anim = &D_801593F8[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
             rec->anim->resId = 403;
@@ -891,7 +891,7 @@ void func_80155AA4( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80158FF8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 28 ) {
@@ -900,7 +900,7 @@ void func_80155AA4( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             func_8015596C( rec );
-            rec->anim = &D_801593F8[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
             rec->anim->resId = 403;
@@ -971,7 +971,7 @@ void func_80155D5C( s32 n )
     s32             buf;
     s32             j;
 
-    rec = D_80158FF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -1015,14 +1015,14 @@ less) and get their 12 x 12 quad projected around them; then the quads drawn thi
 (D_8015DD38) go into entry 1 of the fourth ordering table
 ================
 */
-void func_80155EDC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80155EDC( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
     SVECTOR     v;
     s32         i;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     if ( rec->id < 0 ) {
         rec->id = 0;
         return;
@@ -1079,8 +1079,8 @@ void func_80155EDC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80156668[12] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[12] = {
     { func_80153C58, func_80153D38 },
     { func_80153DDC, func_801540C0 },
     { func_8015448C, func_801545F0 },
@@ -1099,8 +1099,8 @@ unkStageHandler_t D_80156668[12] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -1108,11 +1108,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80156668[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80156668[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

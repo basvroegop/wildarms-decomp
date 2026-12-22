@@ -17,19 +17,19 @@ typedef struct {
 
 void func_8015606C( s32 i );
 void func_801561B0( s32 n );
-void func_801562EC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_801565C4( s32 n );
 void func_801567B8( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_80156C48[2];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t        D_80156C88[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern fldAnim_t            D_80157088[32]; // the animation records of the records
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 extern unkStage107Particle_t D_80157690[64]; // the particles
 extern DR_MODE              D_80157998[2];  // per buffer: the particles' draw mode
 extern SPRT                 D_801579B0[2][64]; // per buffer: the particles' sprites

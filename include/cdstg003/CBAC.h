@@ -7,7 +7,7 @@
 
 s32  func_8015C318( progRec_t *rec );
 void func_8015BBAC( s32 n );
-void func_8015BDA0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015BDA0( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015C168( s32 n );
 void func_8015C438( progRec_t *rec );
 void func_8015C704( s32 n );
@@ -21,15 +21,15 @@ void func_8015C038( progRec_t *rec, s32 i, s32 mode, s32 entry );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015CFE4[5];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern POLY_FT4             D_8015D040[2][15];  // per buffer: func_8015BBAC's sprites
-extern progRec_t        D_8015D4F0[32]; // the records main runs the program for
-extern fldAnim_t            D_8015D8F0[32]; // the animation records of the records
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 // this unit's .data (still asm)
 extern RECT                 D_8015CF54[3];  // the texture areas of func_8015BBAC's sprites
-extern unkStageSprite_t     D_8015CF6C[15]; // func_8015BBAC's sprite places
+extern mapSprite_t          D_8015CF6C[15]; // func_8015BBAC's sprite places
 
 #endif /* CDSTG003_CBAC_H */

@@ -192,7 +192,7 @@ void func_8015A554( s32 n )
     s32             buf;
     s32             strip;
 
-    rec = D_8015E728;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -239,7 +239,7 @@ with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two ins
 and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
 ================
 */
-void func_8015A824( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015A824( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -249,7 +249,7 @@ void func_8015A824( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         x;
     s32         y;
 
-    ot = &arg->unk_0[4][4];
+    ot = &arg->ot[4][4];
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
@@ -318,7 +318,7 @@ void func_8015AD2C( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_8015E728;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -350,7 +350,7 @@ with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a fr
 cdstg084's func_80155900 without its colour offsets)
 ================
 */
-void func_8015ADE8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015ADE8( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     POLY_G4     *poly;
     u_long      *ot;
@@ -361,7 +361,7 @@ void func_8015ADE8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         red0;
     s32         red1;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -426,7 +426,7 @@ void func_8015B354( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_8015E728;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 30 ) {
@@ -462,7 +462,7 @@ table; moves the head by the step until the steps have run out, then the tail, a
 line again (func_8015B10C) when the tail has run out as well
 ================
 */
-void func_8015B454( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015B454( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     LINE_F2 *line;
@@ -471,7 +471,7 @@ void func_8015B454( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     i;
     s32     c;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -543,7 +543,7 @@ void func_8015B818( s32 n )
     s32             id;
     s32             i;
 
-    rec = D_8015E728;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -631,8 +631,8 @@ void func_8015B96C( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015C128[4] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[4] = {
     { func_8015A554, func_8015A824 },
     { func_8015AD2C, func_8015ADE8 },
     { func_8015B354, func_8015B454 },
@@ -643,8 +643,8 @@ unkStageHandler_t D_8015C128[4] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -652,11 +652,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015C128[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015C128[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

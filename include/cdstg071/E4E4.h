@@ -10,6 +10,6 @@ void func_8015D52C( void );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)
-extern unkStageSpot_t       *D_8015D900[5]; // the party's spot lists, by script variable 0
+extern layerSpot_t          *D_8015D900[5]; // the party's spot lists, by script variable 0
 
 #endif /* CDSTG071_E4E4_H */

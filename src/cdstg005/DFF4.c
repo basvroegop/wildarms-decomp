@@ -338,7 +338,7 @@ void func_8015D61C( s32 n )
     s32                 i;
 
     layer = mainIface->layers[0];
-    rec = D_801601F8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 22 ) {
@@ -354,7 +354,7 @@ void func_8015D61C( s32 n )
             rec->unk_1C = 0x290;
             rec->unk_14 = 0;
             rec->unk_16 = 0;
-            rec->anim = &D_801605F8[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 0;
             rec->anim->resId = 400;
@@ -409,7 +409,7 @@ void func_8015D904( s32 id )
     s32 n;
     s32 i;
 
-    rec = D_801601F8;
+    rec = mapRecs;
     n = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( n >= 8 ) {
@@ -450,7 +450,7 @@ void func_8015DAB4( progRec_t *rec )
     }
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
-            anim = &D_801605F8[rec->unk_18];
+            anim = &mapRecAnims[rec->unk_18];
             rec->anim = anim;
             anim->flags = 0x1000;
             rec->anim->depth = 1;
@@ -494,7 +494,7 @@ void func_8015DD40( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_801601F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -697,7 +697,7 @@ void func_8015E358( s32 n )
     POLY_FT4        *poly;
     s32             buf;
 
-    rec = D_801601F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -741,7 +741,7 @@ fades out by 2 from 128 there; then the right quad fades out by 2 from (132, 74)
 (unk_14, unk_16) moving by the view's origin every frame, and the record ends
 ================
 */
-void func_8015E480( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015E480( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -754,7 +754,7 @@ void func_8015E480( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
     s32         c;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     cx = mainIface->settings->screenX;
     cy = mainIface->settings->screenY;
     switch ( rec->unk_10 ) {
@@ -830,13 +830,13 @@ edge over 32 frames (104 / 16 per frame, its x in D_80160BFC), then fades out by
 where it came to rest; then the right quad the same (94 / 16 per frame), and the record ends
 ================
 */
-void func_8015EBB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015EBB8( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
     s32         c;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     switch ( rec->unk_10 ) {
     case 0:
         D_80160BFC = 320 - rec->unk_14 * 104 / 16;
@@ -898,13 +898,13 @@ y = 106 over 32 frames, its texture following (its height in D_80160C04), then f
 from 128; then the right quad the same, and the record ends
 ================
 */
-void func_8015EEC0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015EEC0( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
     s32         c;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     switch ( rec->unk_10 ) {
     case 0:
         poly = &D_801601A8[buf];
@@ -1006,13 +1006,13 @@ void func_8015F44C( s32 n )
     s32             k;
     s32             c;
 
-    rec = D_801601F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 9 ) {
             return;
         }
     }
-    rec = D_801601F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -1055,7 +1055,7 @@ and y, and past x +-176 or y +-136 it comes in again from the other side with a 
 draw mode goes in last
 ================
 */
-void func_8015F6AC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015F6AC( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_F4 *poly;
@@ -1063,7 +1063,7 @@ void func_8015F6AC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     dz;
     s32     i;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     dx = mainIface->gameState->player->stepX;
     dz = mainIface->gameState->player->stepZ;
     mainIface->RotMatrix( &D_801610C8, &D_801610E0 );
@@ -1141,8 +1141,8 @@ void func_8015F6AC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     addPrim( ot, &D_80161100[buf] );
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8016012C[9] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[9] = {
     { func_8015D61C, func_8015D838 },
     { func_8015D904, func_8015DAB4 },
     { func_8015DD40, func_8015DDF8 },
@@ -1158,9 +1158,9 @@ unkStageHandler_t D_8016012C[9] = {
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -1168,13 +1168,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_8016012C[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_8016012C[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8016012C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

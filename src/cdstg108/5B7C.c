@@ -18,7 +18,7 @@ void func_80154B7C( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_80155698;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -108,7 +108,7 @@ void func_80154DF4( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_80155698;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -176,7 +176,7 @@ void func_80155074( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_80155698;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -208,14 +208,14 @@ void func_801550D0( progRec_t *rec )
         return;
     }
     if ( !( rec->unk_10 & 0x1F ) ) {
-        spark = D_80155698;
+        spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 4;
                 spark->unk_8 = rec->unk_8 + ( mainIface->rand() % 10 * 32 - 160 );
                 spark->unk_C = rec->unk_C + ( mainIface->rand() % 5 * 32 - 80 );
                 spark->unk_10 = 0;
-                spark->anim = &D_80155A98[i];
+                spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1000;
                 spark->anim->depth = 1;
                 spark->anim->resId = 402;
@@ -247,8 +247,8 @@ void func_801552B8( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80155648[4] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[4] = {
     { func_80154B7C, func_80154C38 },
     { func_80154DF4, func_80154E48 },
     { func_80155074, func_801550D0 },
@@ -259,8 +259,8 @@ unkStageHandler_t D_80155648[4] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -268,11 +268,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80155648[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80155648[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

@@ -17,10 +17,10 @@ void func_80155798( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_801560C0[4];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[4]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t D_80156110[32];    // this map's progRecs (the map descriptor points here)
-extern fldAnim_t            D_80156510[32]; // the animation records of the records
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 #endif /* CDSTG081_65F4_H */

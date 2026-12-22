@@ -7,7 +7,7 @@
 
 s32  func_8015EAA0( s32 kind );
 void func_8015D098( s32 n );
-void func_8015D4B4( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015D4B4( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015DD98( s32 n );
 void func_8015E028( progRec_t *rec );
 void func_8015E404( s32 n );
@@ -32,11 +32,11 @@ int  main( int argc, char **argv );
 extern s16                  D_8015F63C[8][2];   // the spots of func_8015EEC8's actor: x, z
 extern s16                  D_8015F65C[4][2];   // the spots of func_8015F0A0's actor
 extern s16                  D_8015F66C[10][2];  // the spots of func_8015F218's actor
-extern progRec_t        D_8015F710[32];     // the records main runs the program for
-extern fldAnim_t            D_8015FB10[32];     // the animation records of the records
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32];    // the records' animations
 
 // this unit's .data
-extern unkStageHandler_t    D_8015F694[9];
+extern mapHandler_t         mapHandlers[9]; // the program's effects, by number
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern u32                  D_8015F638;         // a frame count (func_8015D4B4)

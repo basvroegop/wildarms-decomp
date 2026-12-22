@@ -25,15 +25,15 @@ void func_80158364( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_80158720[5];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern s8                   D_80158700[32]; // the shake of func_80157CB8's actor: x offsets
-extern unkStageSpot_t       *D_801587B8[5]; // the party's spot lists, by script variable 0
-extern progRec_t D_80158800[32];    // this map's progRecs (the map descriptor points here)
+extern layerSpot_t          *D_801587B8[5]; // the party's spot lists, by script variable 0
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern fldAnim_t            D_80158C00[32]; // the animation records of the records
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 extern s16                  D_80159208[31]; // the kept unk_19 of the map's rectangles
 
 #endif /* CDSTG120_88FC_H */

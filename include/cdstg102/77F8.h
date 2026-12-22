@@ -10,17 +10,17 @@ void func_80156A80( progRec_t *rec );
 void func_80156BD0( s32 i );
 void func_80156C98( s32 i );
 void func_80156D88( s32 n );
-void func_80156FE8( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80156FE8( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_80157A20[2];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern CVECTOR              D_801579E4[7];  // the colours of func_80156D88's quads
 extern SVECTOR              D_80157A00[4];  // the quads' corners
-extern progRec_t        D_80157A60[32]; // the records main runs the program for
-extern fldAnim_t            D_80157E60[32]; // the animation records of the records
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern SVECTOR              D_80158468;     // func_80156D88's quads: a turn

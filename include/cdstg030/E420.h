@@ -14,9 +14,9 @@ void func_8015D4CC( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015DA74[1];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t        D_8015DAB0[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 
 #endif /* CDSTG030_E420_H */

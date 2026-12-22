@@ -8,21 +8,21 @@
 s32  func_80157E68( s32 kind );
 void func_8015861C( s32 i );
 void func_80157C5C( s32 n );
-void func_80157D4C( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80157D4C( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80157EC4( s32 n );
 void func_80157F7C( progRec_t *rec );
 void func_80158028( s32 n );
-void func_80158244( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80158244( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80158398( s32 n );
 void func_8015846C( progRec_t *rec );
 void func_80158738( s32 n );
-void func_801588EC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_801588EC( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80158F0C( s32 n );
-void func_80158FC8( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80158FC8( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_80159678[6];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[6]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern SVECTOR              D_80159618[4][3];   // the flakes' four triangle shapes
@@ -31,7 +31,7 @@ extern POLY_G4              D_801597A8[2];  // per buffer: a quad over the scree
 extern SPRT                 D_801596D8[2];  // per buffer: the band's sprite
 extern DR_TWIN              D_80159718[2][2];   // per buffer: its texture window, and the whole page
 extern s16                  D_80159748[48]; // per flake: frames to its start, -99 never
-extern progRec_t        D_801597F0[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern SVECTOR              D_8015A208;     // the flakes' turn about their point
