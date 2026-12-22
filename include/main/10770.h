@@ -13,7 +13,7 @@
 // member of the same object
 typedef struct {
     u32     unk_0;                  // VSyncs; unsigned: its readers shift and divide it with
-                                    // srl/divu (Fld_RunPlayer, 2D704's func_8003E754,
+                                    // srl/divu (Fld_RunPlayer, 2D704's Fld_StartScatter,
                                     // Menu_DrawShopBuy)
     u8      unk_4[0x4];
     u32     unk_8;                  // VSyncs since the main loop last took them; the type of
@@ -88,12 +88,13 @@ extern s32              D_800C75C8[8];      // .data: the font CLUT rows (Menu_P
 extern s16              D_800C75E8[][3];    // .data: three halfwords per record for D_800D2D9C
                                             // (33EE8's Fld_StartMap, 1EEF4's Fld_StepInput,
                                             // which reaches [i][2] as D_800C75EC); [1][2] is
-                                            // the D_800D2D9C[2] threshold of 2D704's func_800437C0
+                                            // the D_800D2D9C[2] threshold of 2D704's
+                                            // Fld_LoadQuarterAttrs
 extern char             **D_800C75FC[3];    // .data: the name tables armNames, fastDrawNames,
                                             // spellNames (Btl_ShowMessage, 4A38C's func_8005CBB8)
 extern char             *D_800C7614[3];     // .data: three names (.sdata strings; [0]: the
-                                            // PCsim file of func_80025130; [0] and [2]: the
-                                            // files of 55710's Btl_LoadFile)
+                                            // PCsim file of Menu_EnterOverlayScreen; [0] and
+                                            // [2]: the files of 55710's Btl_LoadFile)
 extern s8               shakeOffsets[];     // .data: screen shake offsets
 extern VECTOR           D_800C7640;         // .data: the scale Gfx_SetView uses while
                                             // worldMode bit 0x80 is set
@@ -104,7 +105,7 @@ extern s32              D_800D2EE8;         // subtracted from the view's transl
 extern volatile unk801322B8_t D_801322B8;
 // true on every (mask + 1)th VSync, mask 2^n - 1 (invented name, R7). A macro: 1EEF4 tests the
 // counter this way with masks 7, 3 and 0, and with 0 retail still loads the volatile counter
-// for nothing (Fld_StepEscape, 2D704's func_8003E754, which then loads it again for its % 24)
+// for nothing (Fld_StepEscape, 2D704's Fld_StartScatter, which then loads it again for its % 24)
 #define VSYNC_EVERY( mask )     ( !( D_801322B8.unk_0 & ( mask ) ) )
 extern jmp_buf          mainJmpBuf;         // main's setjmp, longjmp'd to by func_80021D14
 
@@ -119,7 +120,7 @@ extern u_long           D_80114E40[2][250];         // func_80022684's primitive
 
 // main()'s OTs (decision F): a local array u_long *ot[5] of main, which it fills each frame with
 // ClearOTagR and hands to the draw functions as u_long **ot with the buffer buf (Fld_AddLayers,
-// Fld_Frame, Btl_Draw, Fld_RunMapProgram, Menu_DrawScreen, func_8002D518): [0] and [2] OTs of
+// Fld_Frame, Btl_Draw, Fld_RunMapProgram, Menu_DrawScreen, Fld_AddQuadLists): [0] and [2] OTs of
 // 0x800 entries (the second at D_8011BAA0), [1] and [3] of 0x200 (the second at D_80116698), [4]
 // the 10 entries of D_80117A48 for the buffer (55710's Fld_DrawModeChars draws into it). guess: 5
 // words; main writes words 0..4, and the word after them is the frame's padding either way

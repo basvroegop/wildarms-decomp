@@ -833,7 +833,7 @@ model steps its move but stays at the place before the step, shrinks by 0x800 a 
 stretches to the length of the step (from its start's height, Btl_MoveLength); at scale 0 it goes
 and func_8017C234 runs from the unit on the target. Each object steps and shows Btl_StartPlainEffect's
 kind 0, 0x7B at its place every fourth frame until its frames run out. When nothing is left, the
-screen fades (func_8002DC34), the record ends, takes one from btlEffectsLeft, is freed and the
+screen fades (Gfx_SetFade), the record ends, takes one from btlEffectsLeft, is freed and the
 colours go back. While the record runs the camera looks at the first entry's place
 ================
 */
@@ -935,7 +935,7 @@ void func_8017DEB0( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( !live ) {
-            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );
@@ -1436,7 +1436,7 @@ model steps its move but stays at the place before the step, shrinks by 0x800 a 
 stretches to the length of the step (from its start's height, Btl_MoveLength); at scale 0 it goes
 and func_8017C394 runs from the unit on the target. Each object steps and shows Btl_StartPlainEffect's
 kind 0, 0x7B at its place every fourth frame until its frames run out. When nothing is left, the
-screen fades (func_8002DC34), the record ends, takes one from btlEffectsLeft, is freed and the
+screen fades (Gfx_SetFade), the record ends, takes one from btlEffectsLeft, is freed and the
 colours go back. While the record runs the camera looks at the first entry's place
 ================
 */
@@ -1538,7 +1538,7 @@ void func_8017FB40( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( !live ) {
-            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );
@@ -1950,7 +1950,7 @@ Effect handler, as func_8017DEB0 with a delay: step 1 turns each entry's model o
 0; its unk_2 is the entry's delay) or shows its object, over 6 frames after a delay of i rounded
 down to even. Step 2 counts each entry's delay down first; a model then aims along its step and
 shrinks by 0x800 to 0, an object steps, shows Btl_StartPlainEffect's kind 0, unk_1 every fourth frame
-and goes once its frames run out. When nothing is left, the screen fades (func_8002DC34), the
+and goes once its frames run out. When nothing is left, the screen fades (Gfx_SetFade), the
 record ends, takes one from btlEffectsLeft, is freed and the colours go back. While the record runs
 the camera looks at the first entry's place
 ================
@@ -2059,7 +2059,7 @@ void func_80180E80( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( !live ) {
-            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );

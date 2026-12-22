@@ -4064,7 +4064,7 @@ unit's two CLUT rows (encounterImageArea's place, down by the unit's unk_0) thro
 (rows 0 and 1 saved, rows 2 and 3 the work rows). Step 1 saves the rows (StoreImage). Step 2 moves
 each colour's r, g and b by the timer (unk_6, +2 a frame) toward 0x1F minus itself until 0x20, with
 Btl_StartScatteredBurst every 8. Step 3 fades the complement to black by half the timer (+1 a
-frame); past 0x3D the record ends, takes one from btlEffectsLeft, fades the screen (func_8002DC34)
+frame); past 0x3D the record ends, takes one from btlEffectsLeft, fades the screen (Gfx_SetFade)
 and clears the unit's scale. The template of cdef05 func_8018087C
 ================
 */
@@ -4178,7 +4178,7 @@ s32 Btl_EffectFadeOut( btlCtx_t *ctx, btlEffect_t *rec )
         if ( ( rec->timer >> 1 ) > 0x1E ) {
             rec->step = 0;
             btlEffectsLeft--;
-            func_8002DC34( 0x64, 0x64, 0x64, 0, 0, 0, 1, -1 );
+            Gfx_SetFade( 0x64, 0x64, 0x64, 0, 0, 0, 1, -1 );
             obj = Btl_GetUnitObj( unit );
             obj->view.scale.vx = obj->view.scale.vy = obj->view.scale.vz = 0;
             break;
@@ -4250,13 +4250,13 @@ s32 Btl_EffectFadeOut( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Menu_GetScreenImage
 
-Entry i of the buffer func_80025208 keeps for -3: a table of the menu screens' images, LZSS data
+Entry i of the buffer Sys_GetResource keeps for -3: a table of the menu screens' images, LZSS data
 (Sys_LzLoadImage) or raw (LoadImage; invented name, R7)
 ================
 */
 void *Menu_GetScreenImage( s32 i )
 {
-    void **table = func_80025208( -3 );
+    void **table = Sys_GetResource( -3 );
 
     return table[i];
 }
@@ -4319,7 +4319,7 @@ Menu_EnterScreen
 Enters menu screen id (MSCREEN_*; invented name, R7): unless screenReenter is set (the screen
 below is entered again, Menu_LeaveScreen), pushes it on the screen stack (screenStack,
 screenDepth) with arg1 (screenArgs). Then runs the screen's own open function, most after the
-screen is set up: the field faded (func_80024950, Fld_ShowLayers) and the screen's images of
+screen is set up: the field faded (Sys_LoadUtBin, Fld_ShowLayers) and the screen's images of
 Menu_GetScreenImage loaded to VRAM
 ================
 */
@@ -4336,7 +4336,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
     screenReenter = 0;
     switch ( screenStack[screenDepth] ) {
     case MSCREEN_CARD_FILES:
-        func_80024950( 0x20000000, 0 );
+        Sys_LoadUtBin( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 1 ) );
@@ -4346,14 +4346,14 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         Card_OpenFileScreen();
         break;
     case MSCREEN_NAME:
-        func_80024950( 0x20000000, 0 );
+        Sys_LoadUtBin( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 3 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, Menu_GetScreenImage( 2 ) );
         DrawSync( 0 );
-        func_80024C40( 0x20000000 );
+        Fld_Resume( 0x20000000 );
         func_800A7D28( arg1, arg2 );
         break;
     case MSCREEN_SHOP_BUY:
@@ -4366,7 +4366,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         break;
     case MSCREEN_ICON_EDITOR:
         D_800D2C50 |= 0x200;
-        func_80024950( 0x20000000, 0 );
+        Sys_LoadUtBin( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 5 ) );
@@ -4380,7 +4380,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         break;
     case MSCREEN_WINDOW_EDITOR:
         D_800D2C50 |= 0x200;
-        func_80024950( 0x20000000, 0 );
+        Sys_LoadUtBin( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 5 ) );
@@ -4399,7 +4399,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         func_800AD6F8( arg1 );
         break;
     case MSCREEN_CARD_SAVE:
-        func_80024950( 0x20000000, 0 );
+        Sys_LoadUtBin( 0x20000000, 0 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x40, 0x100 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 5 ) );
@@ -4431,14 +4431,14 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         func_800AEFD8();
         break;
     case MSCREEN_MAGIC_MAP:
-        func_80024950( 0x20000000, arg1 + 1 );
+        Sys_LoadUtBin( 0x20000000, arg1 + 1 );
         Fld_ShowLayers( 0x10 );
         setRECT( &rect, 0x180, 0x100, 0x20, 0x80 );
         Sys_LzLoadImage( &rect, Menu_GetScreenImage( 1 ) );
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x1 );
         LoadImage( &rect, Menu_GetScreenImage( 0 ) );
         DrawSync( 0 );
-        func_80024C40( 0x20000000 );
+        Fld_Resume( 0x20000000 );
         func_80022948( 0, 0, 0 );
         func_800AF89C( arg1 );
         break;
@@ -4460,7 +4460,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
 Menu_LeaveScreen
 
 Leaves the menu screen on top of the screen stack (invented name, R7): its own close function,
-with the screen colour put back (func_800268DC) for screens 5, 6, 12 and 13; then pops it, and
+with the screen colour put back (Fld_SetBgColour) for screens 5, 6, 12 and 13; then pops it, and
 either clears the menu flags of D_800D2C50 when the stack is empty or enters the screen below
 again (Menu_EnterScreen, with screenReenter set); the buttons read are cleared
 ================
@@ -4482,11 +4482,11 @@ void Menu_LeaveScreen( void )
         break;
     case MSCREEN_ICON_EDITOR:
         Menu_CloseIconEditor();
-        func_800268DC( -1, -1, -1 );
+        Fld_SetBgColour( -1, -1, -1 );
         break;
     case MSCREEN_WINDOW_EDITOR:
         Menu_CloseWindowEditor();
-        func_800268DC( -1, -1, -1 );
+        Fld_SetBgColour( -1, -1, -1 );
         break;
     case MSCREEN_ARM_UPGRADE:
         func_800AC268();
@@ -4505,11 +4505,11 @@ void Menu_LeaveScreen( void )
         break;
     case MSCREEN_MAGIC_MAP:
         func_800AF9A0();
-        func_800268DC( -1, -1, -1 );
+        Fld_SetBgColour( -1, -1, -1 );
         break;
     case 13:
         func_800B00A0();
-        func_800268DC( -1, -1, -1 );
+        Fld_SetBgColour( -1, -1, -1 );
         break;
     case 14:
         func_800B058C();
@@ -4523,7 +4523,7 @@ void Menu_LeaveScreen( void )
         Menu_EnterScreen( screenStack[screenDepth], screenArgs[screenDepth], 0 );
     }
     padHeld = 0;
-    D_800D2FF4 = 0;
+    padPressed = 0;
 }
 
 /*
@@ -4532,7 +4532,7 @@ Menu_ScreenInput
 
 The pad step of the menu screen on top of the screen stack, while D_800D2C50 bit 29 (a screen is
 open) is set (invented name, R7): each screen's own input function gets pad; after the UT0.OVR
-screens (1, 5, 6, 9) bit 29 is set again if they cleared it (func_80024C40). Returns pad
+screens (1, 5, 6, 9) bit 29 is set again if they cleared it (Fld_Resume). Returns pad
 ================
 */
 s32 Menu_ScreenInput( s32 pad )
@@ -4544,7 +4544,7 @@ s32 Menu_ScreenInput( s32 pad )
     case MSCREEN_CARD_FILES:
         Card_FileScreenFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
-            func_80024C40( 0x20000000 );
+            Fld_Resume( 0x20000000 );
         }
         return pad;
     case MSCREEN_NAME:
@@ -4559,13 +4559,13 @@ s32 Menu_ScreenInput( s32 pad )
     case MSCREEN_ICON_EDITOR:
         Menu_IconEditorFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
-            func_80024C40( 0x20000000 );
+            Fld_Resume( 0x20000000 );
         }
         return pad;
     case MSCREEN_WINDOW_EDITOR:
         Menu_WindowEditorFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
-            func_80024C40( 0x20000000 );
+            Fld_Resume( 0x20000000 );
         }
         return pad;
     case MSCREEN_ARM_UPGRADE:
@@ -4577,7 +4577,7 @@ s32 Menu_ScreenInput( s32 pad )
     case MSCREEN_CARD_SAVE:
         Card_SaveScreenFrame( pad );
         if ( !( D_800D2C50 & 0x20000000 ) ) {
-            func_80024C40( 0x20000000 );
+            Fld_Resume( 0x20000000 );
         }
         return pad;
     case 10:

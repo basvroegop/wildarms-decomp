@@ -329,6 +329,25 @@ modules en alle workers:
   `func_80066BB4`, `func_80068394`, `func_8006C04C`, `func_80076104` (leeg), `func_80067074` (ORIGINAL-ASM, geen caller),
   `func_80067714`/`func_800677E8`/`func_800770C4` (onbereikbaar, besluit I), `func_800799D0` (geen caller); globals
   `D_800D2748`..`D_800D2750`, `D_800D3020` en de `.sbss`-commons die `Btl_Start`/`Btl_Enter` wissen.
+- **Naamronde 122 (lane 122, 2026-12-22): units 13CAC, 2D704.** 13CAC is het frame van het veld rond de lagen, in 11
+  banners (R33): het hervatten van het veld (`Fld_ReloadMap`, `Fld_Resume`), `Sys_ExecOpening` (start OPENING.EXE,
+  `exeFileIds[EXE_OPENING]`), `Menu_EnterOverlayScreen` (laadt UT0.OVR), de resources (`Sys_GetResource`,
+  `Sys_GetDevBuffer`, `Sys_LoadUtBin` naar UT0-2.BIN), de controllers en de muis (`Sys_InitPads` .. `Sys_ReadPads`,
+  `padActionMasks`, `padActions`, `padPressed`, `padReleased`, `mouseCursor`/`mouseCursor_t`), de quadlijsten en de
+  animaties (`quadLists`/`quadList_t`/`quadPair_t`, `Fld_RunAnim`, `Fld_QueueItemIcon` naar `itemNames`, `animRes_t`), de
+  fades (`screenFade`/`screenFade_t`, `Gfx_*Fade*`; ook via `unk_4C` van de interface van de mapprogramma's), de
+  tekengebieden en de plaatsnaam (`Fld_DrawPlaceName` naar `placeNames`). De vensters van het veld heten `fldWindows`
+  (`fldWindow_t`: `tileX`/`tileZ`, `w`/`h`, `x`/`y`). 2D704 zijn de veldeffecten, in 18 banners: `fldEffects`
+  (`fldEffect_t` `anim`/`place`/`kind`), `effectKinds` (`fldEffectKind_t` `start`/`run`) en de soorten `FLDFX_*`, met de
+  handlers `Fld_Start*`/`Fld_Effect*` genoemd naar het gereedschap van `toolNames` dat ze start (Bombs, P-Glove, Guitar,
+  Skates, Hanpan, Grapple, Tear Drop, Radar; bewijs: `Fld_RunTool`) of naar wat ze doen (de voetstappen, het stof
+  `Fld_StartScatter`, de stukken `Fld_StartShard`, `Fld_StartOrbit`), `Fld_BreakActor` (een gegooide actor landt) en de
+  grond (`Fld_GetQuarterAttr`, `quarterAttrs`, `Fld_ReadTileAhead`, `Fld_FindSlope`, `Fld_BlockStep`). De lijn van de
+  Grapple: `grappleRope` (was `D_800D2CA0`; de guard van besluit R heet nu `GRAPPLE_ROPE_AS_ARRAY`) en `ropeLines`.
+  Boot en opening volgen voor hun stand-ins (`Fld_ReloadMap`, `Sys_InitPads`, `Sys_StopPads`, `Sys_GetResource`).
+  Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_800258EC`
+  (lege hook), `func_8002652C` (geeft de kopie `D_800D2F30`); de soorten 6..11 en 13 van de effecten (geen naam, geen
+  bewijs); globals `D_800D25B0`..`D_800D25DC` (de vaste buffers), `D_800D305C`/`D_800D3060`, `D_800D2F48`.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -593,12 +612,12 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **Q. B3 voor arrays (besluit van de gebruiker, 2026-12-12).** B3 geldt ook voor een array van één type uit de functie of
   haar familie (`RECT rects[2]`, `UnkEffectEntry_80087A74 entries[17]`), als `make eucheck` het gat als **source** indeelt.
   Het label noemt type, aantal en het EU-bewijs. Zonder EU-bevestiging (eu-only, mixed zonder EU-deel) blijft het open.
-- **R. Twee views op één global, zoals I en N (besluit van de gebruiker, 2026-12-12).** 2D704 ziet `D_800D2CA0` als groter
-  object (`func_80041AE8`), 1EEF4 ziet `D_80117A38` zo (`Fld_StepDash` (was `func_800329B8`)). Die unit verbergt de header-declaratie met een
+- **R. Twee views op één global, zoals I en N (besluit van de gebruiker, 2026-12-12).** 2D704 ziet `grappleRope` (was `D_800D2CA0`) als groter
+  object (`Fld_EffectGrapple` (was `func_80041AE8`)), 1EEF4 ziet `D_80117A38` zo (`Fld_StepDash` (was `func_800329B8`)). Die unit verbergt de header-declaratie met een
   guard en declareert de global zelf als array, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision R`. Alleen waar de
   bytes het tonen. Ongesized (`extern RECT D_800D2CA0[];`) waar de bytes alleen tonen dat het object niet klein is en geen
   grootte (een gesizede `s32[3]` zou libcd's `D_80117A3C` overlappen); dit is de enige toegestane vorm van `extern x[]`, en
-  alleen onder deze guard. Uitgevoerd 2026-12-12 (`D_800D2CA0_AS_ARRAY`, `D_80117A38_AS_ARRAY`). **Uitgebreid (gebruiker,
+  alleen onder deze guard. Uitgevoerd 2026-12-12 (`GRAPPLE_ROPE_AS_ARRAY` (was `D_800D2CA0_AS_ARRAY`), `D_80117A38_AS_ARRAY`). **Uitgebreid (gebruiker,
   2026-12-13):** R geldt ook voor de eigenaar zelf als er maar één view is, mits US en EU het object als groot behandelen
   (6C9EC `D_800C9468_AS_ARRAY`, `func_8007F42C`).
 - **S. Een local met een handleradres (besluit van de gebruiker, 2026-12-12): geaccepteerd als EU het bevestigt.** 55710
@@ -632,7 +651,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   Toegepast op cdef00 `func_8017C7DC`/`func_8017C8AC`, cdef01 `func_8017C7F8`/`func_8017C8C8`; dezelfde vorm geldt voor
   cdef02 `func_8017CAAC` en cdef03 `func_8017CB70` als US en EU ermee exact zijn.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
-  ruimte maakt (zie het bewijs bij `func_8002DCFC`). Wat dan overblijft, blijft open of `MATCH-PENDING`.
+  ruimte maakt (zie het bewijs bij `Gfx_RunFades` (was `func_8002DCFC`)). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
   - **C bleek grotendeels overbodig.** GCC 2.7 voegt twee vergelijkingen van velden van hetzelfde object samen tot
     één gemaskeerde woordvergelijking. Gewone veldvergelijkingen matchen dus, en er was geen union nodig. Omgekeerd
@@ -690,7 +709,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | geval | functies | wat er beslist moet worden |
 |---|---|---|
 | `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `unk8010DFB8Ext_t` (guard `D_8010DFB8_AS_EXT` in `game_state.h`; EU adresseert ze als blok-offsets); `D_8010E150` blijft los voor `Fld_ScrReturn` (was `func_8004C150`); 546B4 `func_800653E0` leest `D_8010E158` los (zelfde bytes, besluit D) | — |
-| Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `func_80024F48` (0x68), 712B4 `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
+| Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `Sys_ExecOpening` (was `func_80024F48`) (0x68), 712B4 `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `Btl_CalcDamage` (was `func_80070B78`): dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
 | CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `func_8015D4B4`, cdstg001 `func_80153F40`, cdstg038 `func_80157B24`, cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`. **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel) | een zuster of ander bewijs voor het type |
 | Scalaire store via `unk_44` | cdstg005 `func_8015D3E8`: alleen exact met `*(s32 *)D_8015F634->unk_44 = ...` (GCC 2.7.2 herlaadt dan de globale pointer). **Open gelaten (gebruiker, 2026-12-17):** geen union-view in de interface op basis van één store | ander bewijs voor een `s32 *`-view |
@@ -740,8 +759,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spelling (header-lane ronde 15): de plaatsingsmuur.** Retail berekent het hele product in elke tak:
   `sx = ( ( ( x - layer->unk_C ) & 0xFFF ) - D_800D3064 / 2 ) * D_800D2C48;` in de ene, zonder `& 0xFFF` in de andere. GCC
   2.7 cross-jumpt dan de gemeenschappelijke staart (halvering, schaal, vermenigvuldiging) en dat geeft retails registers en
-  volgorde. Een `x = ...;` per tak met het product erna geeft de muur. Zo sloten 2D704 `func_80040140`, `func_8003E4C0`,
-  `func_8003EC40` (en de nieuwe `func_8003F5D8`, `func_80040420`); 281D4's `func_8003BC4C` heeft dezelfde vorm.
+  volgorde. Een `x = ...;` per tak met het product erna geeft de muur. Zo sloten 2D704 `Fld_EffectFootprint` (was `func_80040140`), `Fld_EffectAnim` (was `func_8003E4C0`),
+  `Fld_EffectScatter` (was `func_8003EC40`) (en de nieuwe `Fld_EffectShard` (was `func_8003F5D8`), `Fld_EffectOrbit` (was `func_80040420`)); 281D4's `func_8003BC4C` heeft dezelfde vorm.
 - **Header-lane ronde 16 (2026-12-02):** de verzoeken uit main-lane 13 zijn verwerkt: de secties van een actoranimatie
   in `game_state.h` (`unkActorAnimRec_t.unk_2` als `u16`, `unk_8`/`unk_C` als `unkActorAnimPart_t *`/`unkActorAnimCell_t *`),
   `D_800D2604`/`D_800D2614` in `281D4.h`, en `unk801322B8_t.unk_0`/`unk_8` als `u32` (de lezers schuiven en delen
@@ -785,7 +804,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spelling (lane 41): een staart per tak verhoogt de registerprioriteit.** Staat dezelfde statement aan het eind
   van beide takken (`if ( pass ) *depth += pass << 11;`), dan telt GCC 2.7 de extra referenties mee voor de
   registerprioriteit, en voegt hij de kopieën pas na de allocatie samen (cross-jumping). Zo wisselen twee variabelen van
-  register zonder dat de code verandert (13CAC `func_8002C0F8`; verwant aan de plaatsingsmuur).
+  register zonder dat de code verandert (13CAC `Fld_RunAnim` (was `func_8002C0F8`); verwant aan de plaatsingsmuur).
 - **Opgelost (lane tool-sbss, 2026-12-12): `.sbss` met 8-byte-statics.** Oorzaak: maspsx' 2.60-regel voor `.lcomm`
   (macht van twee); retail volgt de regel van aspsx 2.56 (op 4, afgerond op 4). maspsx draait nu met 2.56 (§2); 13CAC's
   `.sbss` staat in C.
@@ -858,7 +877,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `sll 16; bgez`.
 - **Bekende spellingen (lane 96):** een absolute waarde naast een getekende local (retail `negu` naar de abs-variabele, de
   getekende blijft voor tekentests): `if ( d >= 0 ) a = d; else a = -d;`. De ternary, `ABS()`, `abs()` en `if ( d < 0 )` worden
-  `a = d; ...; a = -a;` en cse wisselt dan de twee variabelen (2D704 `func_80044360`, US en EU exact). Een constante per tak
+  `a = d; ...; a = -a;` en cse wisselt dan de twee variabelen (2D704 `Fld_BlockStep` (was `func_80044360`), US en EU exact). Een constante per tak
   met één store in `$v0`: een if/else met een store per arm; een ternary houdt de waarde over de test levend (10770
   `func_8002198C`).
 - **Bekende spellingen (lane 97):** test retail `== k`, dan `< k+1`, dan de volgende waarde, dan had de switch nog een case
@@ -882,7 +901,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spellingen (lane 100):** een lopende pointer die ook op offset 0 gelezen wordt, kost een register; indexeer bij
   elk gebruik (`Fld_GetRect( i )->`, 13CAC `func_80026A40`). Stores in hetzelfde blok als een constante returnwaarde komen na
   `v0 = const`; zet ze aan het eind van elke arm (33EE8 `Fld_ScrSetTarget` (was `func_8004F458`)). `setRECT` laadt x, y, w, h vóór elke store (13CAC
-  `func_8002E9D8`). Vormt EU een memberadres als symbool + k en telt het er nog een constante bij, dan verwees de bron naar het
+  `Gfx_AddDrawArea` (was `func_8002E9D8`)). Vormt EU een memberadres als symbool + k en telt het er nog een constante bij, dan verwees de bron naar het
   member op +k, vaak een pointer-local uit de zusterfunctie (858BC `Btl_ForceWinDraw` (was `func_8009693C`), besluiten B3 en O). Open: 13CAC
   `func_8002B368` (registermuur, 34 woorden), 51BE4 `func_80063804` (US-frame 68 ongelezen bytes, EU 4: artefact; waarschijnlijk
   een helper).

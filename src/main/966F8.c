@@ -89,7 +89,7 @@ void func_800A73A0( void )
     memcpy( &gameSettings, D_800D3000 + 0x64A, 0x10 );
     memcpy( gameFlags, D_800D3000 + 0x64E, 0xA0 );
     memcpy( &D_8010DFB8, D_800D3000 + 0x676, 0x200 );
-    memcpy( D_800C7654, D_800D3000 + 0x6F6, 0xA0 );
+    memcpy( padActionMasks, D_800D3000 + 0x6F6, 0xA0 );
     memcpy( D_80019A98, D_800D3000 + 0x71E, 0x5A );
 }
 
@@ -264,7 +264,7 @@ func_800A7FF0
 
 The mouse on the name screen, while one is read: the letter under it (6 rows of 15, in groups
 of five) or the button (D_800CAC84, row 6) becomes the cursor D_800D2B3C, D_800D2B38, and a
-click there (D_800D2FF4 bit 30) adds 0x200000 to buttons; bit 31 adds 0x80000
+click there (padPressed bit 30) adds 0x200000 to buttons; bit 31 adds 0x80000
 ================
 */
 u32 func_800A7FF0( u32 buttons )
@@ -286,7 +286,7 @@ u32 func_800A7FF0( u32 buttons )
                 D_800D2B3C = i;
                 D_800D2B38 = col;
             }
-            if ( D_800D2FF4 & 0x40000000 ) {
+            if ( padPressed & 0x40000000 ) {
                 buttons |= 0x200000;
             }
         }
@@ -302,11 +302,11 @@ u32 func_800A7FF0( u32 buttons )
             D_800D2B3C = 6;
             D_800D2B38 = i;
         }
-        if ( D_800D2FF4 & 0x40000000 ) {
+        if ( padPressed & 0x40000000 ) {
             buttons |= 0x200000;
         }
     }
-    if ( D_800D2FF4 & 0x80000000 ) {
+    if ( padPressed & 0x80000000 ) {
         buttons |= 0x80000;
     }
     return buttons;

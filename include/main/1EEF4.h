@@ -62,7 +62,7 @@ extern fldAnim_t        liftShadow;         // the carried actor's shadow (Fld_S
                                             // Fld_RunFrame draws it), set up like leaderShadow
                                             // (Fld_Init; invented name, R7)
 extern s32              stripSpeeds[24];    // the speed and offset of each strip of the leader's
-extern s32              stripOffsets[24];   // sprite (Fld_StepStrips; 13CAC's func_8002C0F8 moves
+extern s32              stripOffsets[24];   // sprite (Fld_StepStrips; 13CAC's Fld_RunAnim moves
                                             // the strips by stripOffsets; invented names, R7)
 extern s32              D_8010E150;         // set to -1 by Fld_SetLeader (also 33EE8)
 

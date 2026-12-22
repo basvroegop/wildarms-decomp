@@ -1331,7 +1331,7 @@ void Btl_ApplyTurnStates( void )
             Btl_LoadHp( unit );
             unit->hitAmount = before - unit->hp;
             if ( unit->hitAmount != 0 ) {
-                func_8002DC34( 0x60, 0, 0, 0, 0, 0, 1, -16 );
+                Gfx_SetFade( 0x60, 0, 0, 0, 0, 0, 1, -16 );
                 Btl_ShowNum( BTLNUM_DAMAGE, GROUP_PARTY, id );
                 unit->hitAmount = 0;
             }
@@ -1431,7 +1431,7 @@ s32 Btl_ElementFactor( btlUnit_t *unit )
 
     n = 0x10;
     if ( unit->hitElements & unit->weakElements ) {
-        func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 1, -8 );
+        Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0, 0, 0, 1, -8 );
         Btl_GainForce( unit, 14 );
         n = 0x20;
     }
@@ -1444,7 +1444,7 @@ s32 Btl_ElementFactor( btlUnit_t *unit )
         n = 0;
     }
     if ( unit->hitElements & unit->absorbElements ) {
-        func_8002DC34( 0, 0xFF, 0, 0, 0, 0, 1, -8 );
+        Gfx_SetFade( 0, 0xFF, 0, 0, 0, 0, 1, -8 );
         Btl_GainForce( unit, 12 );
         n = -0x10;
     }

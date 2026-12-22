@@ -93,7 +93,7 @@ s32 func_80059A3C( s32 pad )
                       || ( gameState.player->lift.actor != 0
                            && gameState.player->lift.state != 3 ) ) ) {
                 if ( D_800D2C4F != 0 && ( pad & 0x8000000 ) ) {
-                    func_80024F48();
+                    Sys_ExecOpening();
                 }
                 break;
             }

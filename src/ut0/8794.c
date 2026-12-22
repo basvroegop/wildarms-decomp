@@ -135,7 +135,7 @@ void Card_Save( void )
         memcpy( SAVE_DATA->settings, &gameSettings, 0x10 );
         memcpy( SAVE_DATA->unk_1938, gameFlags, 0xA0 );
         memcpy( SAVE_DATA->unk_19D8, &D_8010DFB8, 0x200 );
-        memcpy( SAVE_DATA->unk_1BD8, D_800C7654, 0xA0 );
+        memcpy( SAVE_DATA->unk_1BD8, padActionMasks, 0xA0 );
         memcpy( SAVE_DATA->unk_1C78, D_80019A98, 0x5A );
         memset( SAVE_DATA->unk_1CD2, 0, 0x12C );
         eraseTries = 0;

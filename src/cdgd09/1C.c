@@ -58,7 +58,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 2:
     case 3:
         if ( unit->step == 3 && obj->anim.frame == 34 ) {
-            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             if ( D_8017D2C4 ) {
                 group = &ctx->groups.group[ctx->groups.ids[0]];
                 func_8017C600( ctx, unit, &group->unit[group->ids[0]] );
@@ -90,13 +90,13 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 5:
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
-            func_8002DC34( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
+            Gfx_SetFade( 0, 0, 0, 0xFF, 0xFF, 0xFF, 1, 4 );
             unit->step++;
             Snd_FadeOutXaTrack();
         }
         break;
     case 6:
-        if ( !func_8002DCCC() ) {
+        if ( !Gfx_IsFading() ) {
             Btl_ReturnLightColor( ctx, 0, 6 );
             Btl_ReturnLight( ctx, 1 );
             done = 1;

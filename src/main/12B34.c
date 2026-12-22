@@ -30,16 +30,16 @@ void func_80023754( void )
             do {
                 Cd_Seek( id );
             } while ( Cd_Wait( 0 ) < 0 );
-            Cd_Read( id, func_80025208( -1 ), size );
+            Cd_Read( id, Sys_GetResource( -1 ), size );
         } while ( Cd_Wait( 1 ) < 0 );
         return;
     }
-    memcpy( func_80025208( -1 ), func_80025440( -1 ), 0xB000 );
+    memcpy( Sys_GetResource( -1 ), Sys_GetDevBuffer( -1 ), 0xB000 );
     if ( D_800D2C4F ) {
-        memcpy( func_80025208( -10 ), (void *)0x806E0000, 0x50000 );
+        memcpy( Sys_GetResource( -10 ), (void *)0x806E0000, 0x50000 );
         return;
     }
-    memcpy( func_80025208( -10 ), func_80025440( -10 ), 0x46000 );
+    memcpy( Sys_GetResource( -10 ), Sys_GetDevBuffer( -10 ), 0x46000 );
 }
 
 /*
@@ -54,9 +54,9 @@ void func_80023A28( void )
     RECT    rect;
     u_char  *clut;
 
-    clut = func_80025208( 0 );
+    clut = Sys_GetResource( 0 );
     setRECT( &rect, 960, 256, 64, 256 );
-    Sys_LzLoadImage( &rect, func_80025208( 1 ) );
+    Sys_LzLoadImage( &rect, Sys_GetResource( 1 ) );
     setRECT( &rect, 960, 256, 16, 16 );
     LoadImage( &rect, (u_long *)clut );
     setRECT( &rect, 976, 256, 16, 16 );
@@ -66,19 +66,19 @@ void func_80023A28( void )
     setRECT( &rect, 1008, 256, 16, 16 );
     LoadImage( &rect, (u_long *)( clut + 0x600 ) );
     setRECT( &rect, 896, 256, 64, 256 );
-    Sys_LzLoadImage( &rect, func_80025208( 2 ) );
+    Sys_LzLoadImage( &rect, Sys_GetResource( 2 ) );
     setRECT( &rect, 0, 499, 256, 1 );
     LoadImage( &rect, (u_long *)( clut + 0x800 ) );
     setRECT( &rect, 832, 256, 64, 256 );
-    Sys_LzLoadImage( &rect, func_80025208( 3 ) );
+    Sys_LzLoadImage( &rect, Sys_GetResource( 3 ) );
     setRECT( &rect, 0, 492, 256, 1 );
     LoadImage( &rect, (u_long *)( clut + 0xA00 ) );
     setRECT( &rect, 960, 448, 36, 64 );
-    Sys_LzLoadImage( &rect, func_80025208( 4 ) );
+    Sys_LzLoadImage( &rect, Sys_GetResource( 4 ) );
     setRECT( &rect, 960, 256, 16, 1 );
     LoadImage( &rect, (u_long *)( clut + 0xC00 ) );
     setRECT( &rect, 832, 480, 64, 32 );
-    Sys_LzLoadImage( &rect, func_80025208( 5 ) );
+    Sys_LzLoadImage( &rect, Sys_GetResource( 5 ) );
 }
 
 /*
@@ -103,17 +103,17 @@ void func_80023C3C( void )
             do {
                 Cd_Seek( id );
             } while ( Cd_Wait( 0 ) < 0 );
-            Cd_Read( id, func_80025208( -2 ), 0xCC00 );
+            Cd_Read( id, Sys_GetResource( -2 ), 0xCC00 );
         } while ( Cd_Wait( 1 ) < 0 );
         return;
     }
-    memcpy( func_80025208( -2 ), func_80025440( -2 ), 0x5E00 );
-    memcpy( func_80025208( -15 ), func_80025440( -15 ), 0x200 );
+    memcpy( Sys_GetResource( -2 ), Sys_GetDevBuffer( -2 ), 0x5E00 );
+    memcpy( Sys_GetResource( -15 ), Sys_GetDevBuffer( -15 ), 0x200 );
     if ( D_800D2C4F ) {
-        memcpy( func_80025208( -8 ), (void *)0x80688000, 0x6C00 );
+        memcpy( Sys_GetResource( -8 ), (void *)0x80688000, 0x6C00 );
         return;
     }
-    memcpy( func_80025208( -8 ), func_80025440( -8 ), 0x6C00 );
+    memcpy( Sys_GetResource( -8 ), Sys_GetDevBuffer( -8 ), 0x6C00 );
 }
 
 /*
@@ -128,11 +128,11 @@ void func_80023FA8( void )
     RECT    rect;
     void    *clut;
 
-    clut = func_80025208( 600 );
+    clut = Sys_GetResource( 600 );
     setRECT( &rect, 0, 498, 256, 1 );
     LoadImage( &rect, clut );
     setRECT( &rect, 768, 256, 64, 256 );
-    Sys_LzLoadImage( &rect, func_80025208( 601 ) );
+    Sys_LzLoadImage( &rect, Sys_GetResource( 601 ) );
 }
 
 /*
@@ -158,13 +158,13 @@ void func_80024024( void )
             do {
                 Cd_Seek( &sysFileIds[n + SYS_CH] );
             } while ( Cd_Wait( 0 ) < 0 );
-            Cd_Read( &sysFileIds[n + SYS_CH], func_80025208( -7 ), 0x16000 );
+            Cd_Read( &sysFileIds[n + SYS_CH], Sys_GetResource( -7 ), 0x16000 );
         } while ( Cd_Wait( 1 ) < 0 );
     } else {
-        memcpy( func_80025208( -7 ), (u_char *)func_80025440( -6 ) + n * 0x30000, 0x16000 );
+        memcpy( Sys_GetResource( -7 ), (u_char *)Sys_GetDevBuffer( -6 ) + n * 0x30000, 0x16000 );
     }
-    Sys_LzExpand( func_80025208( -7 ), func_80025208( -6 ), 0 );
-    func_800248CC();
+    Sys_LzExpand( Sys_GetResource( -7 ), Sys_GetResource( -6 ), 0 );
+    Fld_ReloadMap();
     D_800D3030 = -1;
     D_800D302C = -1;
 }
@@ -217,12 +217,12 @@ from the development unit's memory
 void func_800242AC( void )
 {
     if ( sysFlags & SYSF_FILES ) {
-        Cd_Read( stgFileIds, (u_char *)func_80025208( -4 ) + 0x15000, 0x91000 );
+        Cd_Read( stgFileIds, (u_char *)Sys_GetResource( -4 ) + 0x15000, 0x91000 );
         return;
     }
-    memcpy( (u_char *)func_80025208( -4 ) + 0x15000, func_80025440( -4 ), 0x15000 );
-    memcpy( (u_char *)func_80025208( -5 ) + 0x15000, func_80025440( -5 ), 0x44000 );
-    memcpy( (u_char *)func_80025208( -11 ) + 0x15000, func_80025440( -11 ), 0x38000 );
+    memcpy( (u_char *)Sys_GetResource( -4 ) + 0x15000, Sys_GetDevBuffer( -4 ), 0x15000 );
+    memcpy( (u_char *)Sys_GetResource( -5 ) + 0x15000, Sys_GetDevBuffer( -5 ), 0x44000 );
+    memcpy( (u_char *)Sys_GetResource( -11 ) + 0x15000, Sys_GetDevBuffer( -11 ), 0x38000 );
 }
 
 /*
@@ -249,10 +249,10 @@ Loads file block -5: from the CD, or else copies it from the development unit's 
 void func_800245BC( void )
 {
     if ( sysFlags & SYSF_FILES ) {
-        Cd_Read( stgFileIds, func_80025208( -5 ), 0x44000 );
+        Cd_Read( stgFileIds, Sys_GetResource( -5 ), 0x44000 );
         return;
     }
-    memcpy( func_80025208( -5 ), func_80025440( -5 ), 0x44000 );
+    memcpy( Sys_GetResource( -5 ), Sys_GetDevBuffer( -5 ), 0x44000 );
 }
 
 /*
@@ -264,7 +264,7 @@ Moves block -4 down by 0x15000 bytes
 */
 void func_800246CC( void )
 {
-    memcpy( func_80025208( -4 ), (u_char *)func_80025208( -4 ) + 0x15000, 0x91000 );
+    memcpy( Sys_GetResource( -4 ), (u_char *)Sys_GetResource( -4 ) + 0x15000, 0x91000 );
 }
 
 /*
@@ -281,13 +281,13 @@ void func_800247AC( s32 arg0 )
     s32     n;
     u_char  *clut;
 
-    clut = func_80025208( 200 );
+    clut = Sys_GetResource( 200 );
     n = 0;
     for ( i = 0; i < 18; i++ ) {
         if ( fldMap.unk_38->unk_4[i].unk_0.x >= 0 ) {
             LoadImage( &fldMap.unk_38->unk_4[i].unk_0, (u_long *)( clut + n * 0x200 ) );
             DrawSync( 0 );
-            Sys_LzLoadImage( &fldMap.unk_38->unk_4[i].unk_8, func_80025208( n + 206 ) );
+            Sys_LzLoadImage( &fldMap.unk_38->unk_4[i].unk_8, Sys_GetResource( n + 206 ) );
             n++;
         }
     }

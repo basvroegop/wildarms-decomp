@@ -209,7 +209,7 @@ its unk_2 is the entry's delay) or shows its object, over 12 frames after a dela
 The light D_8017DCF0 starts at 0x20. Step 2 counts each entry's delay down first (a waiting
 entry does not count as left); a model then aims along its step and shrinks by 0x800 to 0, an
 object steps, shows Btl_StartPlainEffect's kind 0, unk_1 every fourth frame and goes once its frames
-run out. When nothing is left, the screen fades (func_8002DC34), the record ends, takes one from
+run out. When nothing is left, the screen fades (Gfx_SetFade), the record ends, takes one from
 btlEffectsLeft, is freed and the colours go back; otherwise the camera looks at the first entry's
 place
 ================
@@ -318,7 +318,7 @@ void func_8017C854( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( !live ) {
-            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );
@@ -337,7 +337,7 @@ func_8017CE3C
 
 Effect handler, as cdef05 func_8017DEB0 (models flagged unk_2 = 8; objects show kind 0x92) but
 a model that has shrunk to 0 only goes. Each step ends with the camera on the first entry's
-place, unless step 2 found nothing left: then the screen fades (func_8002DC34), the record ends,
+place, unless step 2 found nothing left: then the screen fades (Gfx_SetFade), the record ends,
 takes one from btlEffectsLeft, is freed and the colours go back
 ================
 */
@@ -438,7 +438,7 @@ void func_8017CE3C( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( !live ) {
-            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );

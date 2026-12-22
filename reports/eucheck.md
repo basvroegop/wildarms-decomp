@@ -21,7 +21,7 @@ Measured over main's 1475 C functions (exact against their EU counterpart):
 The earlier 2.8.1 reading came from frames alone. cdk has 2.8.1's frame behaviour (no 8-byte phantom slot, for example
 `func_8002F328` has no frame; a declared unused `RECT` keeps its slot, as in `func_80065010` with 72). Its code is otherwise
 2.7.2's. Under cdk, 2218 of 2239 C functions with a compared EU counterpart get EU's frame exactly. cdk also shares the
-stack slots of disjoint blocks: `func_8002DCFC` has 416 bytes in US and 48 in EU, and ours@cdk gives 48.
+stack slots of disjoint blocks: `Gfx_RunFades` has 416 bytes in US and 48 in EU, and ours@cdk gives 48.
 
 **What was rebuilt for EU:**
 - main, boot (`SCES_003.21`), opening, ut0, cdef00-12 and cdgd00-20 were recompiled (38 modules).
@@ -143,7 +143,7 @@ The 22 entries with a ratio under 0.80 (`?`) may have the wrong counterpart, or 
     `func_8017CB88`, cdgd12 `func_8017CF40`: 128/128).
   - The 0x50 above the outgoing arguments (cdgd00 `func_8017C580`: 84/84) is source too.
   - So are main's `func_8008457C`, whose whole 0x440-byte frame is unread in both, and `func_80083078`.
-  - So are the draft shortfalls of `func_80024C40`, `80024F48`, `800255C0`, `8002F42C`, `80047E08`, `8005529C`
+  - So are the draft shortfalls of `Fld_Resume`, `80024F48`, `800255C0`, `8002F42C`, `80047E08`, `8005529C`
     (ratio 0.67), `8005B5F8`, `8005C2A0`, `8005F278`, `80061490`, `800623DC`, `80067D60`, `8006BCCC`, `80076908`,
     `8007790C`, `8007E640`, `80092E0C`, `800942A8`, opening `8002F42C`, cdef00 `8017CC70`, cdef06 `8017D4F0`, cdgd01
     `8017D4A4`, cdgd06 `8017D0B4`, cdgd19 `8017CEE8` and cdgd20 `8017C960`.
@@ -176,7 +176,7 @@ The accepted B2 locals are therefore confirmed by EU, because cdk keeps exactly 
 
 ## Uncertain
 
-- **Counterparts:** 15 C functions have none: small callback installers, `func_8002DC34`, and families in
+- **Counterparts:** 15 C functions have none: small callback installers, `Gfx_SetFade`, and families in
   `func_8008DC4C`. 22 entries in (a) have a ratio under 0.80. Look at the listing (`V=1`) before acting on one.
 - **The gap heuristic:** an object reaches up to the next touched offset, so room *above* an address-taken object is
   missed. Where sp is copied into a register the gap is unknown (-1).
@@ -266,9 +266,9 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 
 | class | module | function | kind | by | US frame | ours@2.7.2 | US gap | EU frame | ours@cdk | EU gap | ratio |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| source | main | func_80024C40 | draft | frame | 40 | 32 | 16 | 32 | 24 | 8 | 0.97 |
-| source | main | func_80024F48 | draft | frame | 192 | 88 | 0 | 192 | 88 | 0 | 0.99 |
-| source | main | func_800255C0 | draft | frame | 48 | 40 | 12 | 48 | 40 | 12 | 0.90 |
+| source | main | Fld_Resume | draft | frame | 40 | 32 | 16 | 32 | 24 | 8 | 0.97 |
+| source | main | Sys_ExecOpening | draft | frame | 192 | 88 | 0 | 192 | 88 | 0 | 0.99 |
+| source | main | Sys_InitMouse | draft | frame | 48 | 40 | 12 | 48 | 40 | 12 | 0.90 |
 | source | main | func_8002F42C | draft | frame | 72 | 64 | 16 | 56 | 48 | 8 | 0.96 |
 | source | main | func_80047E08 | draft | frame | 64 | 32 | 32 | 64 | 32 | 32 | 0.88 |
 | source | main | func_8005529C | draft | frame | 40 | 24 | 16 | 40 | 24 | 16 | 0.67 |
@@ -349,7 +349,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | source | cdgd20 | func_8017C960 | draft | frame | 136 | 72 | 80 | 128 | 64 | 72 | 0.90 |
 | source | cdgd20 | func_8017D49C | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
 | mixed | main | func_80026A40 | draft | frame | 16 | 8 | 0 | 24 | 8 | 0 | 0.91 |
-| mixed | main | func_8002C0F8 | asm | gap | 440 | - | 214 | 328 | - | 116 | 0.94 |
+| mixed | main | Fld_RunAnim | asm | gap | 440 | - | 214 | 328 | - | 116 | 0.94 |
 | mixed | main | func_80030058 | draft | frame | 144 | 128 | 48 | 96 | 88 | 4 | 0.94 |
 | mixed | main | func_8005A3EC | asm | gap | 152 | - | 68 | 88 | - | 8 | 0.96 |
 | mixed | main | func_8005CBB8 | asm | gap | 104 | - | 32 | 88 | - | 12 | 0.93 |

@@ -358,7 +358,7 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_StepQuadAnim);
 Btl_StepQuadAnim
 
 Steps the animation of mdl and, on pass 0 when it is drawn (shown), queues the quads of its
-current part as the next POLY_FT4s of D_800E1140[0] (frame buffer buf), with their corners in
+current part as the next POLY_FT4s of quadLists[0] (frame buffer buf), with their corners in
 ctx->quads, up to 256. A new entry (entry differs from entrySet) loads the file again (6, 8
 for flag 0x8, else 1, 1) and starts it. Frames held at 0x8000 do not count down
 ================
@@ -368,7 +368,7 @@ void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
     btlCtx_t            *ctx;
     fldAnimCell_t       *cell;
     POLY_FT4            *p;
-    unk800E1140Entry_t  *entry;
+    quadPair_t  *entry;
     s16                 (*xy)[2];
     s32                 n;
     s32                 quad;
@@ -452,8 +452,8 @@ held:
             mdl->cell++;
         } else {
             quad = ctx->quadCount;
-            entry = &D_800E1140[0].unk_4[quad];
-            p = &entry->unk_0[buf];
+            entry = &quadLists[0].quads[quad];
+            p = &entry->poly[buf];
             p->tpage = cell->tpage;
             p->clut = cell->clut;
             p->code = ( p->code & ~2 ) | cell->flags;
@@ -1249,7 +1249,7 @@ shares only the stack store and the jal); without it US is 10 words off and EU (
 US and EU are both exact
 ================
 */
-static inline void Btl_DrawModelLayer( unk800E1140_t *dst, btlQuadAnim_t *mdl, u_long *ot,
+static inline void Btl_DrawModelLayer( quadList_t *dst, btlQuadAnim_t *mdl, u_long *ot,
                                        s32 buf, s32 layer )
 {
     Btl_DrawQuadAnim( dst, mdl, ot, buf, layer );
@@ -1330,9 +1330,9 @@ void Btl_DrawAnimObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
             SetRotMatrix( &m2 );
         }
         if ( rec->flags & AOF_SHORT_OT ) {
-            Btl_DrawModelLayer( D_800E1140, mdl, ot[3], buf, 3 );
+            Btl_DrawModelLayer( quadLists, mdl, ot[3], buf, 3 );
         } else {
-            Btl_DrawModelLayer( D_800E1140, mdl, ot[2], buf, 2 );
+            Btl_DrawModelLayer( quadLists, mdl, ot[2], buf, 2 );
         }
     }
 }

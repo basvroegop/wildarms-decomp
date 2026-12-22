@@ -418,25 +418,25 @@ void func_80153A9C( unk800D2D38_t *rec )
         rec->unk_0->frame = -1;
         rec->unk_0->hold = 0;
         rec->unk_0->pos.vx = 0;
-        D_8015F634->unk_4C->unk_6 = 0x40;
-        D_8015F634->unk_4C->unk_A = 0x40;
-        D_8015F634->unk_4C->unk_E = 0x40;
-        D_8015F634->unk_4C->unk_8 = 0xC0;
-        D_8015F634->unk_4C->unk_C = 0xC0;
-        D_8015F634->unk_4C->unk_10 = 0xC0;
-        D_8015F634->unk_4C->unk_4 = 0x20;
-        D_8015F634->unk_4C->unk_0 = 0x101;
+        D_8015F634->unk_4C->r = 0x40;
+        D_8015F634->unk_4C->g = 0x40;
+        D_8015F634->unk_4C->b = 0x40;
+        D_8015F634->unk_4C->rTo = 0xC0;
+        D_8015F634->unk_4C->gTo = 0xC0;
+        D_8015F634->unk_4C->bTo = 0xC0;
+        D_8015F634->unk_4C->speed = 0x20;
+        D_8015F634->unk_4C->mode = 0x101;
         D_8015F634->unk_60 = 0x01040006;
         break;
     case -5:
-        D_8015F634->unk_4C->unk_6 = 0xC0;
-        D_8015F634->unk_4C->unk_A = 0xC0;
-        D_8015F634->unk_4C->unk_E = 0xC0;
-        D_8015F634->unk_4C->unk_8 = 0x40;
-        D_8015F634->unk_4C->unk_C = 0x40;
-        D_8015F634->unk_4C->unk_10 = 0x40;
-        D_8015F634->unk_4C->unk_4 = 4;
-        D_8015F634->unk_4C->unk_0 = 0x101;
+        D_8015F634->unk_4C->r = 0xC0;
+        D_8015F634->unk_4C->g = 0xC0;
+        D_8015F634->unk_4C->b = 0xC0;
+        D_8015F634->unk_4C->rTo = 0x40;
+        D_8015F634->unk_4C->gTo = 0x40;
+        D_8015F634->unk_4C->bTo = 0x40;
+        D_8015F634->unk_4C->speed = 4;
+        D_8015F634->unk_4C->mode = 0x101;
         break;
     default:
         if ( rec->unk_10 < 0 && func_80153A4C( rec ) ) {

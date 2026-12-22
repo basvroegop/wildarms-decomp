@@ -154,7 +154,7 @@ func_8017C508
 Effect handler, as cdef12 func_8017CE3C (models flagged unk_2 = 2; objects show kind 0x70): as
 cdef05 func_8017DEB0, but a model that has shrunk to 0 only goes. Each step ends with the camera
 on the first entry's place, unless step 2 found nothing left: then the screen fades
-(func_8002DC34), the record ends, takes one from btlEffectsLeft, is freed and the colours go back
+(Gfx_SetFade), the record ends, takes one from btlEffectsLeft, is freed and the colours go back
 ================
 */
 void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
@@ -254,7 +254,7 @@ void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( !live ) {
-            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );

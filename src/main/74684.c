@@ -380,7 +380,7 @@ s32 Btl_MonsterTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
     if ( !( unit->flags & 0x8 ) ) {
         if ( Btl_TestBit( unit->stateBits, UST_PRISON ) ) {
-            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             Btl_SetDown( ctx, unit );
             unit->step = 11;
             unit->handler = UNITH_DOWN;
@@ -868,7 +868,7 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Btl_FreeLineSets();
         Btl_ReturnFieldColor( ctx, 16 );
         Btl_ReturnLightColor( ctx, 16, 6 );
-        func_8002DC34( 0xFF, 0xFF, 0xFF, 0, 0, 0, 2, -16 );
+        Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0, 0, 0, 2, -16 );
         break;
     case 8:
         unit->step++;

@@ -271,10 +271,10 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
     s32 old;
     s32 color;
     s32 step;
-    unk8012D288_t *pos;
+    fldWindow_t *pos;
 
     ret = 0;
-    pad = func_80026520();
+    pad = Sys_GetPadActions();
     sel = win->cursor[0];
     if ( win->mode != 3 || sel < 2 ) {
         switch ( Menu_MoveCursor( win, D_800D270C, D_800D2710, D_800D2714, 0 ) ) {
@@ -404,32 +404,32 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
         func_80022980( 1 );
         // BUG: pos stays unset for entry 0 (the screen offset), yet the clamps below go through it
         if ( win->cursor[0] != 0 ) {
-            pos = &D_8012D288[win->cursor[0] - 1];
+            pos = &fldWindows[win->cursor[0] - 1];
         }
         if ( pad & 0x10000 ) {
             if ( win->cursor[0] != 0 ) {
-                pos->unk_8--;
+                pos->x--;
             } else {
                 gameSettings.screenX++;
             }
         }
         if ( pad & 0x20000 ) {
             if ( win->cursor[0] != 0 ) {
-                pos->unk_8++;
+                pos->x++;
             } else {
                 gameSettings.screenX--;
             }
         }
         if ( pad & 0x4000 ) {
             if ( win->cursor[0] != 0 ) {
-                pos->unk_A--;
+                pos->y--;
             } else {
                 gameSettings.screenY++;
             }
         }
         if ( pad & 0x8000 ) {
             if ( win->cursor[0] != 0 ) {
-                pos->unk_A++;
+                pos->y++;
             } else {
                 gameSettings.screenY--;
             }
@@ -450,17 +450,17 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
         if ( gameSettings.screenY < -32 ) {
             gameSettings.screenY = -32;
         }
-        if ( pos->unk_8 > 223 ) {
-            pos->unk_8 = 223;
+        if ( pos->x > 223 ) {
+            pos->x = 223;
         }
-        if ( pos->unk_8 < 0 ) {
-            pos->unk_8 = 0;
+        if ( pos->x < 0 ) {
+            pos->x = 0;
         }
-        if ( pos->unk_A > 167 ) {
-            pos->unk_A = 167;
+        if ( pos->y > 167 ) {
+            pos->y = 167;
         }
-        if ( pos->unk_A < 8 ) {
-            pos->unk_A = 8;
+        if ( pos->y < 8 ) {
+            pos->y = 8;
         }
         if ( pad & 0x1000000 ) {
             win->cursor[0] = ( win->cursor[0] + 1 ) % 3;
@@ -612,9 +612,9 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
                 Menu_Printf( x + 77, y + 32, textColour, 0, "%4d", gameSettings.screenX );
             } else {
                 Menu_Printf( x + 77, y + 20, textColour, 0, "%4d",
-                             D_8012D288[win->cursor[0] - 1].unk_A - 8 );
+                             fldWindows[win->cursor[0] - 1].y - 8 );
                 Menu_Printf( x + 77, y + 32, textColour, 0, "%4d",
-                             D_8012D288[win->cursor[0] - 1].unk_8 );
+                             fldWindows[win->cursor[0] - 1].x );
             }
             Menu_SetTPage( 960, 256 );
             break;

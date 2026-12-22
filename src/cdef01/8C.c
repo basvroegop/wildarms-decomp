@@ -1491,7 +1491,7 @@ The light D_80180C90 starts at 0x20. Step 2: each model steps its move but stays
 before the step and stretches to the length of the step (from its start's height,
 Btl_MoveLength); each object steps and shows Btl_StartPlainEffect's kind 0, 0x69 at its place every
 fourth frame; both go once their frames run out. When nothing is left, the screen fades
-(func_8002DC34), the record ends, takes one from btlEffectsLeft, is freed and the colours go back.
+(Gfx_SetFade), the record ends, takes one from btlEffectsLeft, is freed and the colours go back.
 While the record runs the camera looks at the first entry's place
 ================
 */
@@ -1586,7 +1586,7 @@ void func_8017F90C( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( !live ) {
-            func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+            Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );

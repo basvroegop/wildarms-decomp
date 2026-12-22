@@ -311,7 +311,7 @@ void func_8017CB80( btlCtx_t *ctx, VECTOR *pos, s32 kind, s32 arg3, s32 arg4, s3
 func_8017CC44
 
 Command callback: sound 0x1F, effect 0x3EE on target (one entry of kind 0x61 at its place plus
-its offset; the record keeps target), func_8002DC34 (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA),
+its offset; the record keeps target), Gfx_SetFade (0xFF, 0xFF, 0xFF to 0xFA, 0xFA, 0xFA),
 D_80180B20 set to (0x20, 0x20, 0x20), the context's colours moved (Btl_SetFieldColor,
 Btl_SetLightColor), and the view turned to that place (Btl_StopLight, Btl_PlaceLight)
 ================
@@ -330,7 +330,7 @@ void func_8017CC44( btlCtx_t *ctx, btlUnit_t *target )
     if ( id >= 0 ) {
         btlEffectArgs[id].target = target;
     }
-    func_8002DC34( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
+    Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
     D_80180B20.r = D_80180B20.g = D_80180B20.b = 0x20;
     Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
     Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );

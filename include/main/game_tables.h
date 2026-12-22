@@ -403,7 +403,7 @@ extern UnkEntry_8001C8D8 *D_8001D930[RUNE_COUNT]; // by summonPlace, the Guardia
                                             // (Btl_PartySummon)
 extern guardianDef_t    guardianDefs[];     // by rune index
 extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,
-                                            // 0x801B0000 (func_80025130, 55710)
+                                            // 0x801B0000 (Menu_EnterOverlayScreen, 55710)
 
 // the fonts, in the unattributed zero table 0x8001F110-0x80020910 after the tables (read by 41554)
 extern u8               D_8001F110[][96 * 16];  // 96 glyphs of 8x16 pixels (16 bytes) per font

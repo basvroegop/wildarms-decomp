@@ -1188,8 +1188,8 @@ void Fld_CountSteps( void )
                             if ( ch->hp <= 0 ) {
                                 ch->hp = 1;
                             }
-                            if ( !func_8002DCCC() ) {
-                                func_8002DC34( 0x60, 0, 0, 0, 0, 0, 1, -16 );
+                            if ( !Gfx_IsFading() ) {
+                                Gfx_SetFade( 0x60, 0, 0, 0, 0, 0, 1, -16 );
                             }
                         }
                     }
@@ -1661,7 +1661,7 @@ s32 Game_UseGellaCoin( void )
 ================
 Game_UseOcarina
 
-itemUseFns handler: probes the ground (func_80043024) at four points in front of the party
+itemUseFns handler: probes the ground (Fld_ReadTileAhead) at four points in front of the party
 leader (x +- 7, z - 8 and z - 24); flag 0x1ED is cleared when one is ground 0x1000, 0x3000 or
 0x4000 or an actor stands 16 ahead, else set. Flag 0x1EE follows flag 1 of the Fld_FindVehicle
 actor of kind 2, if there is one; then starts the map's script 1; 1
@@ -1686,18 +1686,18 @@ s32 Game_UseOcarina( void )
     right = x + 7;
     leader->body.z = z - 8;
     leader->body.x = right;
-    func_80043024( game, 0, 0 );
+    Fld_ReadTileAhead( game, 0, 0 );
     left = x - 7;
     ground[0] = D_800D3048[0];
     leader->body.x = left;
-    func_80043024( game, 0, 0 );
+    Fld_ReadTileAhead( game, 0, 0 );
     ground[1] = D_800D3048[0];
     leader->body.z = z - 24;
     leader->body.x = right;
-    func_80043024( game, 0, 0 );
+    Fld_ReadTileAhead( game, 0, 0 );
     ground[2] = D_800D3048[0];
     leader->body.x = left;
-    func_80043024( game, 0, 0 );
+    Fld_ReadTileAhead( game, 0, 0 );
     ground[3] = D_800D3048[0];
     leader->body.x = x;
     leader->body.z = z;
@@ -1705,7 +1705,7 @@ s32 Game_UseOcarina( void )
          || ground[1] == 0x1000 || ground[1] == 0x3000 || ground[1] == 0x4000
          || ground[2] == 0x1000 || ground[2] == 0x3000 || ground[2] == 0x4000
          || ground[3] == 0x1000 || ground[3] == 0x3000 || ground[3] == 0x4000
-         || func_800449B0( 0, -16 ) ) {
+         || Fld_LeaderHitsActor( 0, -16 ) ) {
         Game_ClearFlag( 0x1ED );
     } else {
         Game_SetFlag( 0x1ED );
@@ -3484,7 +3484,7 @@ Fld_StartTool
 
 Starts the player's action unk_14A with kind when nothing else holds the player: no menu
 (worldMode, D_800D2C38), kind not 0xFF, the player idle (no action, Fld_IsPlayerBusy, unk_58,
-unk_60, the leader's flag 0x80, unk_18 0x8E000) and, for the Hanpan, no D_8012DEA8 record of kind
+unk_60, the leader's flag 0x80, unk_18 0x8E000) and, for the Hanpan, no fldEffects record of kind
 0x10; otherwise clears toolRequest
 ================
 */
@@ -3496,7 +3496,7 @@ void Fld_StartTool( gameState_t *game, s32 kind )
     if ( worldMode == 0 && D_800D2C38 == 0 && kind != 0xFF && player->act.state == 0
          && !Fld_IsPlayerBusy() && player->dash.state == 0 && player->lift.actor == 0
          && !( game->leader->body.flags & 0x80 ) && !( player->attr & 0x8E000 )
-         && ( player->act.kind != TOOL_HANPAN || !func_80042870( 0x10 ) ) ) {
+         && ( player->act.kind != TOOL_HANPAN || !Fld_CountEffects( FLDFX_HANPAN ) ) ) {
         player->act.state = 1;
         player->act.kind = kind;
         return;
@@ -3558,9 +3558,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
     D_8010DFB8.unk_0[13].n = act->kind;
     switch ( act->kind ) {
     case TOOL_BOMBS:
-        Fld_SpawnEffect( 3, 0x25A, 2, leader->body.x, leader->body.z, leader->body.y,
-                       pl->knock.state != 0 ? -1 : leader->body.dir, leader->body.layer,
-                       -1 );
+        Fld_SpawnEffect( FLDFX_BOMBS, 0x25A, 2, leader->body.x, leader->body.z, leader->body.y,
+                         pl->knock.state != 0 ? -1 : leader->body.dir, leader->body.layer, -1 );
         act->state = 0;
         break;
     case TOOL_RADAR:
@@ -3569,8 +3568,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             x = game->leader->body.x;
             z = game->leader->body.z;
             for ( i = 0; i < 20; i++ ) {
-                Fld_SpawnEffect( 0x13, 0x25A, 0x2E, x + D_800C8554[i], z + D_800C857C[i],
-                               leader->body.y, -1, leader->body.layer, -1 );
+                Fld_SpawnEffect( FLDFX_RADAR, 0x25A, 0x2E, x + D_800C8554[i], z + D_800C857C[i],
+                                 leader->body.y, -1, leader->body.layer, -1 );
             }
             act->state = -1;
         } else if ( D_800D2F24 == 0 ) {
@@ -3582,11 +3581,11 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                      && Fld_ActorDefFlagOff( actor->def ) ) {
                     if ( actor->body.flags & 1 ) {
                         // BUG: z is not set on this path (retail passes whatever $s2 holds)
-                        n = Fld_SpawnEffect( 0x14, 0x25A, 0x23,
-                                           actor->body.z + actor->body.centreZ, z,
-                                           actor->body.y, -1, actor->body.layer, i );
+                        n = Fld_SpawnEffect( FLDFX_RADAR_MARK, 0x25A, 0x23,
+                                             actor->body.z + actor->body.centreZ, z, actor->body.y,
+                                             -1, actor->body.layer, i );
                         if ( n >= 0 ) {
-                            func_8003E3A8( n )->unk_0.loops = 3;
+                            Fld_GetEffect( n )->anim.loops = 3;
                         }
                     }
                     Snd_Play( 0x28 );
@@ -3614,12 +3613,12 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                     if ( pl->unk_F4 == 2 ) {
                         break;
                     }
-                    n = Fld_SpawnEffect( 0xF, 0x6A, 8, x, z, leader->body.y,
-                                       leader->body.dir, leader->body.layer, -1 );
+                    n = Fld_SpawnEffect( FLDFX_SKATES, 0x6A, 8, x, z, leader->body.y,
+                                         leader->body.dir, leader->body.layer, -1 );
                     if ( n < 0 ) {
                         break;
                     }
-                    anim = &func_8003E3A8( n )->unk_0;
+                    anim = &Fld_GetEffect( n )->anim;
                     anim->r = anim->g = anim->b = 0x40 - i * 8;
                     anim->loops = 0;
                 }
@@ -3640,8 +3639,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                 z = game->leader->body.z - rcos( (s16)( game->player->dir / 3 ) << 9 ) / 512;
                 if ( leader->touched != 0 ) {
                     actor = Fld_GetActor( leader->touched - 1 );
-                    Fld_SpawnEffect( 1, 0x25A, 0x24, x, z, leader->body.y - 0x200, -1,
-                                   leader->body.layer, -1 );
+                    Fld_SpawnEffect( FLDFX_ANIM, 0x25A, 0x24, x, z, leader->body.y - 0x200, -1,
+                                     leader->body.layer, -1 );
                     if ( actor->body.flags & 0x2000 ) {
                         touched = 0;
                     } else {
@@ -3651,8 +3650,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                     viewMotion.shakeY.half.step = 0x1F;
                     viewMotion.shakeY.half.start = 0;
                     for ( i = 0; i < 8; i++ ) {
-                        Fld_SpawnEffect( 0x15, 0x25A, 0x2B, x, z, leader->body.y, -1,
-                                       leader->body.layer, -1 );
+                        Fld_SpawnEffect( FLDFX_PGLOVE, 0x25A, 0x2B, x, z, leader->body.y, -1,
+                                         leader->body.layer, -1 );
                     }
                     touched = 0;
                 }
@@ -3669,12 +3668,12 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                 - rcos( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
             for ( i = 0; i < 4; ) {
                 D_800D2F38 = i;
-                n = Fld_SpawnEffect( 0x10, 0x25A, 0, x, z, 0, game->player->dir,
-                                   leader->body.layer, -1 );
+                n = Fld_SpawnEffect( FLDFX_HANPAN, 0x25A, 0, x, z, 0, game->player->dir,
+                                     leader->body.layer, -1 );
                 if ( n < 0 ) {
                     break;
                 }
-                anim = &func_8003E3A8( n )->unk_0;
+                anim = &Fld_GetEffect( n )->anim;
                 c = 0x80 - i * 32;
                 i++;
                 anim->r = anim->g = anim->b = c;
@@ -3692,8 +3691,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                     + rsin( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
                 z = game->leader->body.z
                     - rcos( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
-                Fld_SpawnEffect( 1, 0x25A, 0x25, x, z, leader->body.y - 0x300, -1,
-                               leader->body.layer, -1 );
+                Fld_SpawnEffect( FLDFX_ANIM, 0x25A, 0x25, x, z, leader->body.y - 0x300, -1,
+                                 leader->body.layer, -1 );
                 touched = 1;
                 act->state = 1;
             }
@@ -3707,8 +3706,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             z = game->leader->body.z - rcos( (s16)( game->player->dir / 3 ) << 9 ) / 1024;
             for ( i = 0; i < 2; i++ ) {
                 D_800D2F2E = i;
-                if ( Fld_SpawnEffect( 0x11, 0x25A, 0x2B, x, z, leader->body.y - 0x180,
-                                    game->player->dir, leader->body.layer, -1 ) < 0 ) {
+                if ( Fld_SpawnEffect( FLDFX_GRAPPLE, 0x25A, 0x2B, x, z, leader->body.y - 0x180,
+                                      game->player->dir, leader->body.layer, -1 ) < 0 ) {
                     break;
                 }
             }
@@ -3725,9 +3724,9 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             act->state = 2;
             x = game->leader->body.x;
             z = game->leader->body.z;
-            func_8003E3A8( Fld_SpawnEffect( 0xE, 0x25A, ( rand() & 1 ) | 0x2C, x, z,
-                                          leader->body.y - 0x200, -1, leader->body.layer,
-                                          -1 ) )->unk_0.loops = 0;
+            Fld_GetEffect( Fld_SpawnEffect( FLDFX_GUITAR, 0x25A, ( rand() & 1 ) | 0x2C, x, z,
+                                            leader->body.y - 0x200, -1, leader->body.layer,
+                                            -1 ) )->anim.loops = 0;
         }
         break;
     case TOOL_TEAR:
@@ -3741,8 +3740,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             } else {
                 x = game->leader->body.x;
                 z = game->leader->body.z;
-                Fld_SpawnEffect( 0x12, 0x25A, 0x2E, x - 8, z, leader->body.y - 0x2C0, -1,
-                               leader->body.layer, -1 );
+                Fld_SpawnEffect( FLDFX_TEAR, 0x25A, 0x2E, x - 8, z, leader->body.y - 0x2C0, -1,
+                                 leader->body.layer, -1 );
             }
         } else if ( act->state == -2 ) {
             if ( D_800D2F1E == 0 ) {
@@ -3763,7 +3762,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                 act->state = -2;
             }
         } else if ( act->state == -2 ) {
-            if ( D_8012D0B0.unk_0 == 2 ) {
+            if ( screenFade.mode == 2 ) {
                 act->state = 0;
             }
         }
@@ -3778,8 +3777,9 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                 + rsin( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
             z = game->leader->body.z
                 - rcos( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
-            anim = &func_8003E3A8( Fld_SpawnEffect( 1, 0x25A, 0x2F, x, z - 4, leader->body.y,
-                                                  -1, leader->body.layer, -1 ) )->unk_0;
+            anim = &Fld_GetEffect( Fld_SpawnEffect( FLDFX_ANIM, 0x25A, 0x2F, x, z - 4,
+                                                    leader->body.y, -1, leader->body.layer,
+                                                    -1 ) )->anim;
             touched = 1;
             anim->flags |= 2;
             act->state = 1;
@@ -3797,8 +3797,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                 if ( leader->touched != 0 ) {
                     actor = Fld_GetActor( leader->touched - 1 );
                     if ( actor->flags & 0x80000 ) {
-                        Fld_SpawnEffect( 1, 0x25A, 0x30, actor->body.x, actor->body.z + 2,
-                                       0, -1, leader->body.layer, -1 );
+                        Fld_SpawnEffect( FLDFX_ANIM, 0x25A, 0x30, actor->body.x, actor->body.z + 2,
+                                         0, -1, leader->body.layer, -1 );
                     }
                 }
             }
@@ -3903,14 +3903,14 @@ void Fld_ResetAreaMove( void )
 ================
 Fld_LoadMapData
 
-Takes the map data (func_80025208 buffer -4): its pointer table at +0x40 gives fldMap's
+Takes the map data (Sys_GetResource buffer -4): its pointer table at +0x40 gives fldMap's
 map record pointers, D_800D2D38, D_800D2C80 and D_800D2C74; then unk_24 becomes the buffer's
 64K base. The exec header (a buffer -4 too) only when the map's unk_2 is set
 ================
 */
 void Fld_LoadMapData( void )
 {
-    fldMap.base = (void **)func_80025208( -4 ) + 16;
+    fldMap.base = (void **)Sys_GetResource( -4 ) + 16;
     fldMap.header = fldMap.base[0];
     fldMap.rects = fldMap.base[1];
     fldMap.areas = fldMap.base[2];
@@ -3929,14 +3929,14 @@ void Fld_LoadMapData( void )
     D_800D2D38 = fldMap.base[15];
     D_800D2C80 = fldMap.base[16];
     D_800D2C74 = fldMap.base[17];
-    fldMap.base = (void **)( (u32)func_80025208( -4 ) & 0xFFFF0000 );
+    fldMap.base = (void **)( (u32)Sys_GetResource( -4 ) & 0xFFFF0000 );
     if ( fldMap.header->unk_2 != 0 ) {
-        fldMap.exec = func_80025208( -4 );
+        fldMap.exec = Sys_GetResource( -4 );
         fldMap.exec->s_addr = 0;
     } else {
         fldMap.exec = NULL;
     }
-    D_800D2E9C = 0;
+    placeNameRise = 0;
 }
 
 /*
@@ -4103,7 +4103,7 @@ s32 Fld_ScrReturn( void )
         result = SCR_NEXT;
     } else {
         if ( D_800D2C4F != 0 ) {
-            func_80024F48();
+            Sys_ExecOpening();
         }
         fldMap.script = NULL;
         D_800D2C50 &= ~2;
@@ -4282,7 +4282,7 @@ s32 Fld_ScrText( s32 op )
                 break;
             }
             sound = -1;
-            pad = func_80026520();
+            pad = Sys_GetPadActions();
             if ( ( pad & 0x4000 ) && textBox.unk_B0 == 2 ) {
                 textBox.unk_B0 = 1;
                 sound = 0;
@@ -4707,7 +4707,7 @@ s32 Fld_ScrGoTo( void )
             D_800D2F0C = 1;
         }
         if ( kind < 0x80 ) {
-            D_800D2E9C = 1;
+            placeNameRise = 1;
             fldMap.scrollTime = -1;
             game->unk_470 = x;
             game->unk_474 = z;
@@ -4746,7 +4746,7 @@ s32 Fld_ScrGoTo( void )
             if ( kept && gameState.player->lift.actor != 0 ) {
                 gameState.player->lift.actor = 0;
             }
-            func_8003E324( 1 );
+            Fld_ClearEffects( 1 );
             Fld_PlaceParty( x, z, dir );
             Fld_EnterLeaderRect( kind );
             if ( redraw ) {
@@ -4775,7 +4775,7 @@ s32 Fld_ScrGoTo( void )
                 func_8003AEB4( nextArea, 1 );
                 Fld_CopyAreaTiles( nextArea );
             } else {
-                func_8003E324( 1 );
+                Fld_ClearEffects( 1 );
                 func_8003B11C( currentArea );
                 func_8003AEB4( nextArea, 1 );
                 Fld_CopyAreaTiles( nextArea );
@@ -4816,7 +4816,7 @@ Fld_ScrWait
 
 Script command, wait (D_800D2E54 holds what for): first the 16-bit kind after it, with an
 actor id (as func_8004F394 reads it, 0 none) for kinds -4, -7, -13 and -14 (D_800D2E40); then
-each frame until the wait is over (-2, or -1 for none): -1 the screen fade (func_8002DCCC) and
+each frame until the wait is over (-2, or -1 for none): -1 the screen fade (Gfx_IsFading) and
 -2 the leader's actor (unless its flag 0x100 is set) move on to 1; -3..-18 wait for a script
 counter, an actor's animation or move, the party, the tiles, the leader, the screen, the
 target place, D_800D2E12 or the sound; a positive kind counts frames down
@@ -4830,7 +4830,7 @@ s32 Fld_ScrWait( s32 op )
 
     if ( D_800D2E54 != 0 ) {
         if ( D_800D2E54 == -1 ) {
-            if ( !func_8002DCCC() ) {
+            if ( !Gfx_IsFading() ) {
                 D_800D2E54 = 1;
             }
             result = op;
@@ -4916,7 +4916,7 @@ s32 Fld_ScrWait( s32 op )
 ================
 Fld_ScrShowActor
 
-Script command op (0xF or 0x10) on the 16-bit id after it: 1000 frees the D_8012DEA8 records
+Script command op (0xF or 0x10) on the 16-bit id after it: 1000 frees the fldEffects records
 of kind 0x10; 0 sets (0xF) or clears (0x10) the leader's flag 1; else the actor (-1
 Fld_ScrGetActor's, a negative id a script variable, else the func_8003AE04 actor of that kind,
 -id when there is none) gets func_8003B418 (0xF) or func_8003B528 (0x10)
@@ -4930,7 +4930,7 @@ s32 Fld_ScrShowActor( s32 op )
     id = fldMap.script[0] | ( fldMap.script[1] << 8 );
     fldMap.script += 2;
     if ( id == 1000 ) {
-        func_800428A8( 0x10 );
+        Fld_FreeEffects( FLDFX_HANPAN );
         return SCR_NEXT;
     }
     if ( id == 0 ) {
@@ -5193,7 +5193,7 @@ s32 Fld_ScrMoves( void )
 Fld_ScrScreen
 
 Script command, screen effects, by the signed sub-op byte after it: 0 and 1 a fade
-(func_8002DB64), -1 a colour fade from eight bytes (func_8002DC34), -3 three 16-bit values to
+(Gfx_StartFade), -1 a colour fade from eight bytes (Gfx_SetFade), -3 three 16-bit values to
 fldMap.scrollX..unk_1C, -5 the x and y shake on or off, -10 the view's move and -11 its turn
 (three signed bytes; all 0 resets the view), -12 the colour fade D_8011FB28 (a target colour,
 16-bit frames and a byte; 0 frames sets it at once), -15 the D_80120340 record
@@ -5223,7 +5223,7 @@ s32 Fld_ScrScreen( void )
     switch ( op ) {
     case 0:
     case 1:
-        func_8002DB64( op );
+        Gfx_StartFade( op );
         break;
     case -1:
         fromR = *fldMap.script++;
@@ -5234,7 +5234,7 @@ s32 Fld_ScrScreen( void )
         toB = *fldMap.script++;
         arg6 = *fldMap.script++;
         arg7 = *fldMap.script++;
-        func_8002DC34( fromR, fromG, fromB, toR, toG, toB, arg6, arg7 );
+        Gfx_SetFade( fromR, fromG, fromB, toR, toG, toB, arg6, arg7 );
         break;
     case -3:
         fldMap.scrollX = (s16)( fldMap.script[0] | ( fldMap.script[1] << 8 ) );
@@ -5385,7 +5385,7 @@ Fld_ScrOpenMenu
 
 Script command: opens menu kind (the signed byte after it; D_800D2E12 is set instead when it
 is negative). Kinds 8 and 9 take a byte, 2 a byte and a script variable, 3 an entry list ended
-by 0xFF (into D_8010E6C0, one each). Kinds 1 and 9 go to func_80025130, the others to
+by 0xFF (into D_8010E6C0, one each). Kinds 1 and 9 go to Menu_EnterOverlayScreen, the others to
 Menu_EnterScreen
 ================
 */
@@ -5432,7 +5432,7 @@ s32 Fld_ScrOpenMenu( void )
         break;
     }
     if ( D_800D2E5C == 1 || D_800D2E5C == 9 ) {
-        func_80025130( D_800D2E5C, a, b );
+        Menu_EnterOverlayScreen( D_800D2E5C, a, b );
     } else {
         Menu_EnterScreen( D_800D2E5C, a, b );
     }
@@ -5567,7 +5567,7 @@ s32 Fld_ScrTiles( void )
             if ( id == 0xFFFF ) {
                 break;
             }
-            image = func_80025208( id + 206 );
+            image = Sys_GetResource( id + 206 );
             rect.x = fldMap.script[0] | ( fldMap.script[1] << 8 );
             fldMap.script += 2;
             rect.y = fldMap.script[0] | ( fldMap.script[1] << 8 );
@@ -5647,7 +5647,7 @@ s32 Fld_ScrMoveActor( void )
 ================
 func_8004F394
 
-Script command: func_800428E0 of the given kind (the byte) on an actor: the 16-bit id after the
+Script command: Fld_BreakActor of the given kind (the byte) on an actor: the 16-bit id after the
 command, -1 for Fld_ScrGetActor's actor, a negative one for a script variable; then the
 func_8003AE04 actor of that kind with mask 2. Nothing for id 0
 ================
@@ -5674,7 +5674,7 @@ s32 func_8004F394( void )
             index = func_8003AE04( id, 2 );
         }
         actor = Fld_GetActor( index );
-        func_800428E0( &actor->body, actor, kind );
+        Fld_BreakActor( &actor->body, actor, kind );
     }
     return SCR_NEXT;
 }
@@ -5750,7 +5750,7 @@ s32 Fld_ScrSetTarget( void )
 ================
 Fld_ScrWindow
 
-Script command on the second layer's windows (D_8012D288, bits 16 and 17 of fldLayers[1]):
+Script command on the second layer's windows (fldWindows, bits 16 and 17 of fldLayers[1]):
 a mode byte and a 16-bit value. Mode 1 or 2 opens window mode - 1 at the place and size after
 it (-1, -2 close it); the layer is drawn with them while one is open (D_800D2DC0). Mode 0
 opens the next free window on the actor of that kind, when the map allows it (unk_9)
@@ -5759,7 +5759,7 @@ opens the next free window on the actor of that kind, when the map allows it (un
 s32 Fld_ScrWindow( void )
 {
     fldActor_t *actor;
-    unk8012D288_t *win;
+    fldWindow_t *win;
     s16 id;
     s16 mode;
     s32 i;
@@ -5768,17 +5768,17 @@ s32 Fld_ScrWindow( void )
     id = fldMap.script[0] | ( fldMap.script[1] << 8 );
     fldMap.script += 2;
     if ( mode != 0 ) {
-        win = &D_8012D288[ABS( mode ) - 1];
-        win->unk_0 = id;
-        win->unk_2 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        win = &fldWindows[ABS( mode ) - 1];
+        win->tileX = id;
+        win->tileZ = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
-        win->unk_4 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        win->w = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
-        win->unk_6 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        win->h = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
-        win->unk_8 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        win->x = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
-        win->unk_A = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        win->y = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
         if ( mode == 1 ) {
             fldLayers[1].flags |= LAYERF_WINDOW0;
@@ -5807,9 +5807,9 @@ s32 Fld_ScrWindow( void )
         if ( fldMap.header->unk_9 != 0 ) {
             actor = Fld_GetActor( func_8003AE04( id, 0 ) );
             i = ( fldLayers[1].flags >> 16 ) & 1;
-            win = &D_8012D288[i];
-            win->unk_0 = actor->body.x / 16 - win->unk_4 / 2;
-            win->unk_2 = actor->body.z / 16 - win->unk_6 / 2;
+            win = &fldWindows[i];
+            win->tileX = actor->body.x / 16 - win->w / 2;
+            win->tileZ = actor->body.z / 16 - win->h / 2;
             fldLayers[1].flags |= LAYERF_DRAWN;
             switch ( i ) {
             case 0:
@@ -6022,14 +6022,14 @@ s32 Fld_ScrVehicle( void )
 ================
 func_8004FFDC
 
-Script command: sets setting byte 6 and D_800D2CAB, then runs func_80024F48
+Script command: sets setting byte 6 and D_800D2CAB, then runs Sys_ExecOpening
 ================
 */
 void func_8004FFDC( void )
 {
     D_800D2544->unk_6 = 1;
     D_800D2CAB = 1;
-    func_80024F48();
+    Sys_ExecOpening();
 }
 
 /*
@@ -6254,7 +6254,7 @@ s32 Fld_RunScript( s32 pad )
             // jumps from the first into the one copy GCC keeps (cross-jumping)
             if ( ( pad & 0x200000 ) && pl->unk_F2 == 0 && pl->unk_F8 == 0 && pl->act.state == 0
                  && pl->knock.state == 0 && pl->unk_E0 == 0 && pl->unk_E8 == 0
-                 && pl->lift.actor == 0 && func_80042870( 0x10 ) == 0 && ok ) {
+                 && pl->lift.actor == 0 && Fld_CountEffects( FLDFX_HANPAN ) == 0 && ok ) {
                 if ( !( game->leader->unk_2C & 0x10000 ) ) {
                     touch = 1;
                     Fld_StopDash( &gameState );
@@ -6314,7 +6314,7 @@ s32 Fld_RunScript( s32 pad )
                         }
                         pl->unk_F4 = 0;
                         pl->anim.flags &= ~4;
-                        func_80040018( 0 );
+                        Fld_SetFootprints( 0 );
                         leaderShadow.r = leaderShadow.g = leaderShadow.b = 0x80;
                     }
                 }
@@ -6368,7 +6368,7 @@ p, moved up 64 KiB when it lies below the buffer of resource -4
 */
 u8 *Fld_MapPtr( u8 *p )
 {
-    if ( p < (u8 *)func_80025208( -4 ) ) {
+    if ( p < (u8 *)Sys_GetResource( -4 ) ) {
         p += 0x10000;
     }
     return p;

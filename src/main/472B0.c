@@ -76,7 +76,7 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
     s32 sound;
     s32 ret;
 
-    pad = func_80026520();
+    pad = Sys_GetPadActions();
     sound = -1;
     ret = 0;
     if ( pad & 0x280000 ) {
@@ -713,7 +713,7 @@ s32 Menu_RunMainMenu( s32 pad )
                     case MENU_OPTIONS:
                         if ( ret & WINR_EXIT ) {
                             if ( ret & 0x400000 ) {
-                                func_80025130( 9, 2, 0 );
+                                Menu_EnterOverlayScreen( 9, 2, 0 );
                                 D_800D2C7C = 2;
                             } else {
                                 D_800D2C38 = -1;
@@ -727,7 +727,7 @@ s32 Menu_RunMainMenu( s32 pad )
                                 break;
                             case 6:
                             case 7:
-                                func_80025130( win->cursor[0] - 1, 0, 0 );
+                                Menu_EnterOverlayScreen( win->cursor[0] - 1, 0, 0 );
                                 break;
                             case 8:
                                 D_800D2C7C = 1;

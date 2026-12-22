@@ -1626,6 +1626,57 @@ targetShotTurns = 0x800C9390;
 camShotStep = 0x800D2FDC;
 camPresets = 0x8012D760;
 
+// 13CAC, 2D704 (lane 122): the field's windows, the quad lists, the screen fade, the mouse cursor,
+// the place name, the controllers' actions, the grapple's rope, the resources; the field effects,
+// their kinds and tables, the Hanpan's trail, the quarter tiles
+fldWindows = 0x8012D288;
+quadLists = 0x800E1140;
+screenFade = 0x8012D0B0;
+mouseCursor = 0x8010E7C0;
+placeNameW = 0x800D2EBC;
+placeNameRise = 0x800D2E9C;
+placeNameSprts = 0x8012D088;
+placeNameModes = 0x8012CED0;
+padActionMasks = 0x800C7654;
+repeatActions = 0x800C76F4;
+repeatCounts = 0x800C7700;
+resetHeld = 0x800D25E0;
+padActions = 0x800D2EF0;
+padPressed = 0x800D2FF4;
+padReleased = 0x800D2FEC;
+ropeLines = 0x800D3070;
+iconCorners = 0x800C7714;
+quadAreas = 0x8010EE30;
+bgR = 0x800D2F70;
+bgG = 0x800D2F50;
+bgB = 0x800D2F40;
+lastResource = 0x800D2E60;
+fldEffects = 0x8012DEA8;
+effectKinds = 0x800C7EA4;
+footprintAnims = 0x800C7DE4;
+footprintFlips = 0x800C7DFC;
+footprintDX = 0x800C7E14;
+footprintDZ = 0x800C7E2C;
+hanpanAnims = 0x800C7E44;
+hanpanFlips = 0x800C7E5C;
+grappleAnims = 0x800C7E74;
+grappleFlips = 0x800C7E8C;
+shardDX = 0x800C7F54;
+shardDY = 0x800C7F5C;
+footprintTime = 0x800D2DCC;
+bombCount = 0x800D2E20;
+footprintCount = 0x800D2E4C;
+footprintSide = 0x800D2CBC;
+effectFrames = 0x800D261C;
+effectsMade = 0x800D2F8C;
+effectShadow = 0x800E0590;
+hanpanTrailAnims = 0x8012D828;
+hanpanTrailDirs = 0x8012D880;
+hanpanTrailX = 0x8012DAC0;
+hanpanTrailZ = 0x8012DB38;
+quarterAttrs = 0x80134B58;
+grappleRope = 0x800D2CA0;
+
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
 // system of 41554 (Menu_*, include/main/menu_window.h) and the main menu helpers of 472B0.
@@ -2926,6 +2977,87 @@ Btl_ShotTurnsDone = 0x8007D3AC; // type:func
 Btl_PickMagicShot = 0x8007D3D8; // type:func
 Btl_SupportSpellShot = 0x8007D564; // type:func
 Btl_AttackSpellShot = 0x8007D5B8; // type:func
+// 13CAC, 2D704 (lane 122): reloading and resuming the field, resources, the controllers and the
+// mouse, the quad lists and the animations, the fades, the draw areas, the place name; the field
+// effects (Fld_Start*/Fld_Effect*, named by the tool or the kind that spawns them), the quarter
+// tiles, slopes and steps
+Fld_ReloadMap = 0x800248CC; // type:func
+Sys_LoadUtBin = 0x80024950; // type:func
+Fld_Resume = 0x80024C40; // type:func
+Sys_SeekStream = 0x80024F10; // type:func
+Sys_ExecOpening = 0x80024F48; // type:func
+Menu_EnterOverlayScreen = 0x80025130; // type:func
+Sys_GetResource = 0x80025208; // type:func
+Sys_GetDevBuffer = 0x80025440; // type:func
+Sys_InitPads = 0x80025504; // type:func
+Sys_StopPads = 0x80025584; // type:func
+Sys_InitMouse = 0x800255C0; // type:func
+Sys_ReleasedButtons = 0x800256DC; // type:func
+Sys_PressedButtons = 0x800256E8; // type:func
+Sys_ReadPads = 0x800258F4; // type:func
+Sys_GetPadActions = 0x80026520; // type:func
+Gfx_AddMouseCursor = 0x80026538; // type:func
+Fld_SetBgColour = 0x800268DC; // type:func
+Fld_ResetWindows = 0x80026938; // type:func
+Fld_InitQuadLists = 0x8002B510; // type:func
+Fld_ResetLayerCounts = 0x8002B670; // type:func
+Fld_ResetAnim = 0x8002B6A4; // type:func
+Fld_ClearQuadLists = 0x8002B7AC; // type:func
+Fld_PlaceQuad = 0x8002B7E8; // type:func
+Fld_PlaceLine = 0x8002BBAC; // type:func
+Fld_QueueItemIcon = 0x8002BE88; // type:func
+Fld_RunAnim = 0x8002C0F8; // type:func
+Fld_AddQuadLists = 0x8002D518; // type:func
+Gfx_InitFade = 0x8002DAC4; // type:func
+Gfx_StartFade = 0x8002DB64; // type:func
+Gfx_SetFade = 0x8002DC34; // type:func
+Gfx_IsFading = 0x8002DCCC; // type:func
+Gfx_RunFades = 0x8002DCFC; // type:func
+Gfx_ClipToScreen = 0x8002E8C0; // type:func
+Gfx_AddDrawArea = 0x8002E9D8; // type:func
+Gfx_AddScreenArea = 0x8002EBBC; // type:func
+Fld_DrawPlaceName = 0x8002EC48; // type:func
+Fld_ClearEffects = 0x8003E324; // type:func
+Fld_GetEffect = 0x8003E3A8; // type:func
+Fld_StartAnimEffect = 0x8003E3BC; // type:func
+Fld_EffectAnim = 0x8003E4C0; // type:func
+Fld_StartScatter = 0x8003E754; // type:func
+Fld_EffectScatter = 0x8003EC40; // type:func
+Fld_StartBombs = 0x8003EFF0; // type:func
+Fld_EffectBombs = 0x8003F0B0; // type:func
+Fld_StartShard = 0x8003F4B8; // type:func
+Fld_EffectShard = 0x8003F5D8; // type:func
+Fld_StartPGlove = 0x8003FA70; // type:func
+Fld_EffectPGlove = 0x8003FBC8; // type:func
+Fld_SetFootprints = 0x80040018; // type:func
+Fld_GetFootprints = 0x80040024; // type:func
+Fld_StartFootprint = 0x80040030; // type:func
+Fld_EffectFootprint = 0x80040140; // type:func
+Fld_StartOrbit = 0x8004039C; // type:func
+Fld_EffectOrbit = 0x80040420; // type:func
+Fld_StartGuitar = 0x80040910; // type:func
+Fld_EffectGuitar = 0x800409CC; // type:func
+Fld_StartSkates = 0x80040B0C; // type:func
+Fld_EffectSkates = 0x80040B5C; // type:func
+Fld_StartHanpan = 0x80040C64; // type:func
+Fld_EffectHanpan = 0x80040D98; // type:func
+Fld_StartGrapple = 0x800419D8; // type:func
+Fld_EffectGrapple = 0x80041AE8; // type:func
+Fld_StartTear = 0x80042230; // type:func
+Fld_EffectTear = 0x800422DC; // type:func
+Fld_StartRadar = 0x80042400; // type:func
+Fld_EffectRadar = 0x80042550; // type:func
+Fld_CountEffects = 0x80042870; // type:func
+Fld_FreeEffects = 0x800428A8; // type:func
+Fld_BreakActor = 0x800428E0; // type:func
+Fld_GetQuarterAttr = 0x80042D68; // type:func
+Fld_ReadTileAhead = 0x80043024; // type:func
+Fld_GetActorTileWord = 0x800434BC; // type:func
+Fld_GetActorTile = 0x80043668; // type:func
+Fld_LoadQuarterAttrs = 0x800437C0; // type:func
+Fld_FindSlope = 0x80043E34; // type:func
+Fld_BlockStep = 0x80044360; // type:func
+Fld_LeaderHitsActor = 0x800449B0; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====
