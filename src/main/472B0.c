@@ -740,7 +740,7 @@ s32 Menu_RunMainMenu( s32 pad )
                     case MENU_OPTIONS:
                         if ( ret & WINR_EXIT ) {
                             if ( ret & 0x400000 ) {
-                                Menu_EnterOverlayScreen( MSCREEN_CARD_SAVE, 2, 0 );
+                                Menu_EnterOverlayScreen( MSCREEN_CARD_SAVE, SAVEMODE_LOAD, 0 );
                                 startState = 2;
                             } else {
                                 mapChange = -1;

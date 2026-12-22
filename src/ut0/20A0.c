@@ -1,9 +1,11 @@
-// 20A0.c -- UT0.OVR, the memory-card file layer (strings "bu%02X:*.*", "bu%02X:%s", "bad ASCII code
-// 0x%x"); placeholder unit name (R7)
+// 20A0.c -- UT0.OVR: the file screen of the memory cards, which copies, deletes and restores their
+// files, and the reading and checking of the cards under it; placeholder unit name (R7)
 // Unit boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "ut0/ut0.h"
+
+/* ===== Opening and closing the file screen ===== */
 
 /*
 ================
@@ -15,24 +17,24 @@ Opens the memory card events and the panels, and resets the state
 void Card_OpenFileScreen( void )
 {
     Card_OpenEvents();
-    D_801BE49C = 0x555;
-    D_801BE4A0 = 0xAAA;
-    D_801BE4AC = 0x400;
-    D_801BF3E8 = D_801BF3F8 = 5;
-    D_801BE498 = 0;
-    D_801BE4A4 = 0;
-    D_801BE4A8 = 0;
-    D_801BFA02 = 0;
-    D_801BFA1C = 0;
-    D_801BFA1E = 0;
-    D_801BF3E4 = 0;
+    framePulseG = 0x555;
+    framePulseB = 0xAAA;
+    backdropPulseR2 = 0x400;
+    cardCursor = D_801BF3F8 = 5;
+    framePulseR = 0;
+    backdropPulseB = 0;
+    backdropPulseR = 0;
+    cardScreenState = CARDSTATE_READ;
+    watchStep = 0;
+    cardStep = 0;
+    cardCounter = 0;
     pulseFrame = 0;
     D_801BF3FC = 0;
-    D_801BF3EC = 0;
-    D_801BE4B0 = 0;
-    D_801BFA16 = 0;
-    D_801BE4B8 = 3;
-    Menu_OpenPanel( &textBox.panel, &D_801BE388, PANELF_NO_SHADOW | PANELF_INSTANT );
+    cardCursorRow = 0;
+    cardMode = CARDMODE_MENU;
+    fileOpStep = 0;
+    cardsToCheck = 3;
+    Menu_OpenPanel( &textBox.panel, &cardMessageRect, PANELF_NO_SHADOW | PANELF_INSTANT );
     Menu_OpenTextBox( &textBox, "\x81\x40", NULL, textColour | 0x300 );
     Menu_OpenPanel( &cardAskPanel, &cardAskRect, PANELF_INSTANT );
     Menu_OpenPanel( &cardOnePanel, &cardOneRect, PANELF_NO_SHADOW | PANELF_INSTANT );
@@ -61,25 +63,30 @@ void Card_CloseFileScreen( void )
 /*
 ================
 Card_ResetFileCursor
+
+Picks the first file of the first card that has one, and shows its title
 ================
 */
 void Card_ResetFileCursor( void )
 {
     D_801BF400 = 0;
-    D_801BF3F0 = 0;
+    chosenFile = 0;
     D_801BF404 = 0;
-    D_801BF3F4 = 0;
-    if ( D_801BFA08[0] != CARD_READY || cardFileCounts[0] == 0 ) {
-        D_801BF3F4 = 1;
+    chosenCard = 0;
+    if ( cardStatus[0] != CARD_READY || cardFileCounts[0] == 0 ) {
+        chosenCard = 1;
     }
-    Card_ShowMessage( 6, D_801BF3F0, D_801BF3F4 );
+    Card_ShowMessage( CARDMSG_TITLE, chosenFile, chosenCard );
 }
+
+/* ===== Its messages, and finding a file ===== */
 
 /*
 ================
 Card_ShowMessage
 
-Shows message id in the text box; message 6 gets the title of the card's file first
+Shows message id (CARDMSG_*, or the menu item's) in the text box, with a sound when it says so;
+CARDMSG_TITLE gets the title of the card's file first
 ================
 */
 void Card_ShowMessage( s16 id, s16 file, s16 card )
@@ -87,11 +94,12 @@ void Card_ShowMessage( s16 id, s16 file, s16 card )
     if ( *cardMessages[id] == 1 ) {
         Snd_Play( 3 );
     }
-    if ( id == 6 ) {
-        memcpy( cardMessages[6] + 1, cardDirs[card][file].title, sizeof( cardDirs[0][0].title ) );
-        memcpy( cardMessages[6] + 0x22, cardDirs[card][file].title2,
+    if ( id == CARDMSG_TITLE ) {
+        memcpy( cardMessages[CARDMSG_TITLE] + 1, cardDirs[card][file].title,
+                sizeof( cardDirs[0][0].title ) );
+        memcpy( cardMessages[CARDMSG_TITLE] + 0x22, cardDirs[card][file].title2,
                 sizeof( cardDirs[0][0].title2 ) );
-        Menu_OpenTextBox( &textBox, cardMessages[6] + 1, NULL, textColour | 0x380 );
+        Menu_OpenTextBox( &textBox, cardMessages[CARDMSG_TITLE] + 1, NULL, textColour | 0x380 );
     } else {
         Menu_OpenTextBox( &textBox, cardMessages[id] + 1, NULL, textColour | 0x300 );
     }
@@ -101,7 +109,7 @@ void Card_ShowMessage( s16 id, s16 file, s16 card )
 ================
 Card_FindFreeSlot
 
-The first free slot of the card's D_801BF2E4, -1 when all 15 are used
+The first free slot of card (cardSlotsUsed), -1 when all 15 are used
 ================
 */
 s32 Card_FindFreeSlot( s32 card )
@@ -109,7 +117,7 @@ s32 Card_FindFreeSlot( s32 card )
     s32 i;
 
     for ( i = 0; i < CARD_FILES; i++ ) {
-        if ( D_801BF2E4[card][i] == 0 ) {
+        if ( cardSlotsUsed[card][i] == 0 ) {
             return i;
         }
     }
@@ -120,7 +128,7 @@ s32 Card_FindFreeSlot( s32 card )
 ================
 Card_FindBlockFile
 
-The file of the card's directory that holds block, -1 past the last
+The file of the card's directory that holds block, -1 past the last. No caller
 ================
 */
 s32 Card_FindBlockFile( s32 card, s32 block )
@@ -137,6 +145,8 @@ s32 Card_FindBlockFile( s32 card, s32 block )
     }
     return -1;
 }
+
+/* ===== Shift-JIS titles ===== */
 
 /*
 ================
@@ -218,13 +228,16 @@ void Card_TextToSjis( u_char *dst, u_char *src )
     }
 }
 
+/* ===== A card put in or taken out ===== */
+
 /*
 ================
 Card_WatchCards
 
-Watches both cards for a change, one step per call (D_801BFA1C, from 0x3C): the card info of
-card curCard, then its event. A new card restarts the screen at it; a card that was ready
-and is gone is emptied (inMenu: and the empty icon shown instead of the message)
+Watches both cards for a change, one step per call (watchStep, from 0x3C): the card info of
+card curCard, then its event. A new card makes the screen read it (CARDSTATE_READ); a card that
+was ready and is gone is emptied. inMenu is set by the save screen, which shows the game's own
+frame style again; the file screen starts over at its menu
 ================
 */
 void Card_WatchCards( s32 inMenu )
@@ -232,31 +245,31 @@ void Card_WatchCards( s32 inMenu )
     u32 ev;
     s32 i;
 
-    switch ( D_801BFA1C ) {
+    switch ( watchStep ) {
     case 0x3C:
         curCard = 0;
-        D_801BFA1C++;
+        watchStep++;
         break;
     case 0x3D:
         while ( _card_info( curCard * 16 ) != 1 ) {
         }
         infoWaits = 0;
-        D_801BFA1C++;
+        watchStep++;
         break;
     case 0x3E:
         ev = Card_GetEvent();
         if ( ev ) {
             if ( ev & CARDEV_NEW ) {
-                D_801BFA02 = 0;
-                D_801BFA1E = 0;
-                D_801BFA1C = 0;
+                cardScreenState = CARDSTATE_READ;
+                cardStep = 0;
+                watchStep = 0;
                 pulseFrame = 0;
-                D_801BE4B8 = curCard + 1;
+                cardsToCheck = curCard + 1;
                 if ( !inMenu ) {
-                    D_801BF3E4 = 0;
-                    D_801BF3E8 = 5;
-                    D_801BF3EC = 0;
-                    D_801BE4B0 = 0;
+                    cardCounter = 0;
+                    cardCursor = CARDMENU_EXIT;
+                    cardCursorRow = 0;
+                    cardMode = CARDMODE_MENU;
                 } else {
                     // RULE-EXCEPTION: R25, no prototype in scope (966F8.h); the arguments are
                     // constants, so the bytes are the same either way
@@ -266,21 +279,21 @@ void Card_WatchCards( s32 inMenu )
                 }
                 break;
             }
-            if ( ( ev & CARDEV_TIMEOUT ) && D_801BFA08[curCard] == CARD_READY ) {
-                D_801BFA08[curCard] = CARD_NONE;
+            if ( ( ev & CARDEV_TIMEOUT ) && cardStatus[curCard] == CARD_READY ) {
+                cardStatus[curCard] = CARD_NONE;
                 cardFileCounts[curCard] = 0;
                 pulseFrame = 0;
                 if ( !inMenu ) {
                     for ( i = 14; i >= 0; i-- ) {
-                        D_801BF2E4[curCard][i] = 0;
+                        cardSlotsUsed[curCard][i] = 0;
                     }
-                    D_801BF3E8 = 5;
-                    D_801BF3EC = 0;
-                    D_801BE4B0 = 0;
+                    cardCursor = CARDMENU_EXIT;
+                    cardCursorRow = 0;
+                    cardMode = CARDMODE_MENU;
                     erasedCount = 0;
-                    Card_ShowMessage( 5, 0, 0 );
+                    Card_ShowMessage( CARDMSG_EXIT, 0, 0 );
                 } else {
-                    D_801BFA02 = 1;
+                    cardScreenState = CARDSTATE_MENU;
                     // RULE-EXCEPTION: R25, no prototype in scope (966F8.h); the arguments are
                     // constants, so the bytes are the same either way
                     Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
@@ -288,38 +301,41 @@ void Card_WatchCards( s32 inMenu )
                     panelStyles[1].clut = getClut( 0x3D0, 0x100 );
                 }
             }
-            D_801BFA1C++;
+            watchStep++;
         } else if ( ++infoWaits >= 181 ) {
-            D_801BFA1C++;
+            watchStep++;
         }
         break;
     case 0x3F:
-        D_801BFA1C = 0x3D;
+        watchStep = 0x3D;
         if ( ++curCard >= 2 ) {
-            D_801BFA1C = 0;
+            watchStep = 0;
         }
         break;
     default:
-        D_801BFA1C++;
+        watchStep++;
         break;
     }
 }
 
-INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", D_801B0354);
+/* ===== The file screen each frame ===== */
 
-INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", D_801B035C);
+INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", cardDeviceFormat);
 
-INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", D_801B0368);
+INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", cardPatternFormat);
+
+INCLUDE_RODATA("asm/ut0/nonmatchings/20A0", cardFileFormat);
 
 /*
 ================
 Card_FileScreenFrame
 
-The file screen's (copy and erase) update for pad: D_801BFA02 1 is the screen (the menu
-D_801BF3E8 of window D_801BF3EC, or a file list in the modes D_801BE4B0 10..13; the copies and
-erasures of modes 2..5 run through Card_CopyFiles/Card_EraseFiles under D_801BFA16), 0 reads both
-cards under D_801BFA1E (formats an unformatted one on request, lists the files and reads their
-headers); 100.. restores the files erased when the screen is left (undelete)
+The file screen's update for pad. CARDSTATE_MENU moves the cursor (cardCursor in row cardCursorRow),
+or picks the file or the card of cardMode, CARDMODE_PICK_*; the copies and erasures of
+CARDMODE_COPY .. CARDMODE_DELETE_ALL then ask, and run through Card_CopyFiles and Card_EraseFiles
+under fileOpStep. CARDSTATE_READ reads both cards under cardStep: it formats an unformatted one on
+request, lists the files and reads their headers; from step 100 it restores the files deleted
+last ("Undelete"), and reads the card again
 ================
 */
 void Card_FileScreenFrame( s32 pad )
@@ -334,97 +350,97 @@ void Card_FileScreenFrame( s32 pad )
     s32 result;
     u32 ev;
 
-    if ( D_801BE4B0 >= 1 && D_801BE4B0 <= 9 && D_801BFA16 < 2 ) {
-        if ( ( pad & 0x20000 ) && D_801BE4B4 == 0 ) {
-            D_801BE4B4++;
+    if ( cardMode >= CARDMODE_FORMAT && cardMode <= 9 && fileOpStep < 2 ) {
+        if ( ( pad & 0x20000 ) && cardPick == 0 ) {
+            cardPick++;
             Snd_Play( 0 );
         }
-        if ( ( pad & 0x10000 ) && D_801BE4B4 == 1 ) {
-            D_801BE4B4--;
+        if ( ( pad & 0x10000 ) && cardPick == 1 ) {
+            cardPick--;
             Snd_Play( 0 );
         }
         if ( pad & 0x300000 ) {
-            D_801BE4BC = 1;
+            cardAnswered = 1;
             Snd_Play( 1 );
         }
         if ( pad & 0x80000 ) {
-            D_801BE4BC = 1;
-            D_801BE4B4 = 1;
+            cardAnswered = 1;
+            cardPick = 1;
             Snd_Play( 2 );
         }
     }
 
-    if ( D_801BFA02 == 1 ) {
-        if ( D_801BFA16 < 2 ) {
+    if ( cardScreenState == CARDSTATE_MENU ) {
+        if ( fileOpStep < 2 ) {
             Card_WatchCards( 0 );
         }
         changed = 0;
         if ( pad & 0x20000 ) {
-            switch ( D_801BE4B0 ) {
-            case 0:
-                switch ( D_801BF3EC ) {
+            switch ( cardMode ) {
+            case CARDMODE_MENU:
+                switch ( cardCursorRow ) {
                 case 0:
-                    if ( D_801BF3E8 < 5 ) {
-                        D_801BF3E8++;
+                    if ( cardCursor < CARDMENU_EXIT ) {
+                        cardCursor++;
                         changed = 1;
                     }
                     break;
                 case 1:
                 case 2:
-                    if ( D_801BF3E8 + 1 < cardFileCounts[D_801BF3EC - 1] ) {
-                        D_801BF3E8++;
+                    if ( cardCursor + 1 < cardFileCounts[cardCursorRow - 1] ) {
+                        cardCursor++;
                         changed = 1;
                     }
                     break;
                 }
                 break;
-            case 10:
-            case 12:
-                if ( D_801BF3F0 + 1 < cardFileCounts[D_801BF3F4] ) {
-                    D_801BF3F0++;
+            case CARDMODE_PICK_COPY:
+            case CARDMODE_PICK_DELETE:
+                if ( chosenFile + 1 < cardFileCounts[chosenCard] ) {
+                    chosenFile++;
                     changed = 1;
                 }
                 break;
             }
         }
         if ( pad & 0x10000 ) {
-            switch ( D_801BE4B0 ) {
-            case 0:
-                if ( D_801BF3E8 > 0 ) {
-                    D_801BF3E8--;
+            switch ( cardMode ) {
+            case CARDMODE_MENU:
+                if ( cardCursor > 0 ) {
+                    cardCursor--;
                     changed = 1;
                 }
                 break;
-            case 10:
-            case 12:
-                if ( D_801BF3F0 > 0 ) {
-                    D_801BF3F0--;
+            case CARDMODE_PICK_COPY:
+            case CARDMODE_PICK_DELETE:
+                if ( chosenFile > 0 ) {
+                    chosenFile--;
                     changed = 1;
                 }
                 break;
             }
         }
         if ( pad & 0x4000 ) {
-            switch ( D_801BE4B0 ) {
-            case 0:
-                if ( D_801BF3EC > 0 ) {
-                    if ( D_801BF3EC == 2
-                         && ( D_801BFA08[0] != CARD_READY || cardFileCounts[0] == 0 ) ) {
-                        D_801BF3EC--;
+            switch ( cardMode ) {
+            case CARDMODE_MENU:
+                if ( cardCursorRow > 0 ) {
+                    if ( cardCursorRow == 2
+                         && ( cardStatus[0] != CARD_READY || cardFileCounts[0] == 0 ) ) {
+                        cardCursorRow--;
                     }
-                    D_801BF3E8 = 0;
-                    D_801BF3EC--;
+                    cardCursor = 0;
+                    cardCursorRow--;
                     changed = 1;
                 }
                 break;
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-                if ( D_801BF3F4 == 1 && D_801BFA08[0] == CARD_READY && cardFileCounts[0] != 0 ) {
-                    D_801BF3F4--;
-                    D_801BF3F0 = 0;
-                    if ( D_801BE4B0 == 10 || D_801BE4B0 == 12 ) {
+            case CARDMODE_PICK_COPY:
+            case CARDMODE_PICK_COPY_ALL:
+            case CARDMODE_PICK_DELETE:
+            case CARDMODE_PICK_DELETE_ALL:
+                if ( chosenCard == 1 && cardStatus[0] == CARD_READY && cardFileCounts[0] != 0 ) {
+                    chosenCard--;
+                    chosenFile = 0;
+                    if ( cardMode == CARDMODE_PICK_COPY || cardMode == CARDMODE_PICK_DELETE ) {
                         changed = 1;
                     }
                 }
@@ -432,29 +448,30 @@ void Card_FileScreenFrame( s32 pad )
             }
         }
         if ( pad & 0x8000 ) {
-            switch ( D_801BE4B0 ) {
-            case 0:
-                if ( D_801BF3EC < 2 ) {
-                    if ( D_801BFA08[D_801BF3EC] == CARD_READY && cardFileCounts[D_801BF3EC] != 0 ) {
-                        D_801BF3EC++;
-                        D_801BF3E8 = 0;
+            switch ( cardMode ) {
+            case CARDMODE_MENU:
+                if ( cardCursorRow < 2 ) {
+                    if ( cardStatus[cardCursorRow] == CARD_READY
+                         && cardFileCounts[cardCursorRow] != 0 ) {
+                        cardCursorRow++;
+                        cardCursor = 0;
                         changed = 1;
-                    } else if ( D_801BF3EC == 0 && D_801BFA08[1] == CARD_READY
+                    } else if ( cardCursorRow == 0 && cardStatus[1] == CARD_READY
                                 && cardFileCounts[1] != 0 ) {
-                        D_801BF3EC = 2;
-                        D_801BF3E8 = 0;
+                        cardCursorRow = 2;
+                        cardCursor = 0;
                         changed = 1;
                     }
                 }
                 break;
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-                if ( D_801BF3F4 == 0 && D_801BFA08[1] == CARD_READY && cardFileCounts[1] != 0 ) {
-                    D_801BF3F4++;
-                    D_801BF3F0 = 0;
-                    if ( D_801BE4B0 == 10 || D_801BE4B0 == 12 ) {
+            case CARDMODE_PICK_COPY:
+            case CARDMODE_PICK_COPY_ALL:
+            case CARDMODE_PICK_DELETE:
+            case CARDMODE_PICK_DELETE_ALL:
+                if ( chosenCard == 0 && cardStatus[1] == CARD_READY && cardFileCounts[1] != 0 ) {
+                    chosenCard++;
+                    chosenFile = 0;
+                    if ( cardMode == CARDMODE_PICK_COPY || cardMode == CARDMODE_PICK_DELETE ) {
                         changed = 1;
                     }
                 }
@@ -463,491 +480,495 @@ void Card_FileScreenFrame( s32 pad )
         }
         if ( changed == 1 ) {
             Snd_Play( 0 );
-            if ( D_801BE4B0 == 0 ) {
-                if ( D_801BF3EC == 0 ) {
-                    Card_ShowMessage( D_801BF3E8, 0, 0 );
+            if ( cardMode == CARDMODE_MENU ) {
+                if ( cardCursorRow == 0 ) {
+                    Card_ShowMessage( cardCursor, 0, 0 );
                 } else {
-                    Card_ShowMessage( 6, D_801BF3E8, D_801BF3EC - 1 );
+                    Card_ShowMessage( CARDMSG_TITLE, cardCursor, cardCursorRow - 1 );
                 }
             } else {
-                Card_ShowMessage( 6, D_801BF3F0, D_801BF3F4 );
+                Card_ShowMessage( CARDMSG_TITLE, chosenFile, chosenCard );
             }
             pulseFrame = 0;
         }
         if ( pad & 0x200000 ) {
-            switch ( D_801BE4B0 ) {
-            case 0:
-                if ( D_801BF3EC == 0 ) {
-                    switch ( D_801BF3E8 ) {
-                    case 0:
-                    case 1:
-                        D_801BE4B0 = D_801BF3E8 + 10;
-                        if ( D_801BFA08[0] != CARD_READY || D_801BFA08[1] != CARD_READY ) {
-                            Card_ShowMessage( 8, 0, 0 );
-                            D_801BE4B0 = 0;
+            switch ( cardMode ) {
+            case CARDMODE_MENU:
+                if ( cardCursorRow == 0 ) {
+                    switch ( cardCursor ) {
+                    case CARDMENU_COPY:
+                    case CARDMENU_COPY_ALL:
+                        cardMode = cardCursor + CARDMODE_PICK_COPY;
+                        if ( cardStatus[0] != CARD_READY || cardStatus[1] != CARD_READY ) {
+                            Card_ShowMessage( CARDMSG_NO_SECOND_CARD, 0, 0 );
+                            cardMode = CARDMODE_MENU;
                         } else if ( cardFileCounts[0] == 0 && cardFileCounts[1] == 0 ) {
-                            Card_ShowMessage( 9, 0, 0 );
-                            D_801BE4B0 = 0;
+                            Card_ShowMessage( CARDMSG_NO_DATA_TO_COPY, 0, 0 );
+                            cardMode = CARDMODE_MENU;
                         } else {
                             Snd_Play( 1 );
                             Card_ResetFileCursor();
-                            if ( D_801BF3E8 == 1 ) {
-                                Card_ShowMessage( 15, 0, 0 );
+                            if ( cardCursor == CARDMENU_COPY_ALL ) {
+                                Card_ShowMessage( CARDMSG_PICK_COPY, 0, 0 );
                             }
                         }
                         break;
-                    case 2:
-                    case 3:
-                        D_801BE4B0 = D_801BF3E8 + 10;
-                        if ( D_801BFA08[0] != CARD_READY && D_801BFA08[1] != CARD_READY ) {
-                            Card_ShowMessage( 12, 0, 0 );
-                            D_801BE4B0 = 0;
-                        } else if ( D_801BFA08[0] != CARD_READY && D_801BFA08[1] == CARD_READY
+                    case CARDMENU_DELETE:
+                    case CARDMENU_DELETE_ALL:
+                        cardMode = cardCursor + CARDMODE_PICK_COPY;
+                        if ( cardStatus[0] != CARD_READY && cardStatus[1] != CARD_READY ) {
+                            Card_ShowMessage( CARDMSG_NO_CARD, 0, 0 );
+                            cardMode = CARDMODE_MENU;
+                        } else if ( cardStatus[0] != CARD_READY && cardStatus[1] == CARD_READY
                                     && cardFileCounts[1] == 0 ) {
-                            Card_ShowMessage( 13, 0, 0 );
-                            D_801BE4B0 = 0;
-                        } else if ( D_801BFA08[1] != CARD_READY && D_801BFA08[0] == CARD_READY
+                            Card_ShowMessage( CARDMSG_NO_DATA_TO_DELETE, 0, 0 );
+                            cardMode = CARDMODE_MENU;
+                        } else if ( cardStatus[1] != CARD_READY && cardStatus[0] == CARD_READY
                                     && cardFileCounts[0] == 0 ) {
-                            Card_ShowMessage( 13, 0, 0 );
-                            D_801BE4B0 = 0;
-                        } else if ( D_801BFA08[0] == CARD_READY && cardFileCounts[0] == 0
-                                    && D_801BFA08[1] == CARD_READY && cardFileCounts[1] == 0 ) {
-                            Card_ShowMessage( 13, 0, 0 );
-                            D_801BE4B0 = 0;
+                            Card_ShowMessage( CARDMSG_NO_DATA_TO_DELETE, 0, 0 );
+                            cardMode = CARDMODE_MENU;
+                        } else if ( cardStatus[0] == CARD_READY && cardFileCounts[0] == 0
+                                    && cardStatus[1] == CARD_READY && cardFileCounts[1] == 0 ) {
+                            Card_ShowMessage( CARDMSG_NO_DATA_TO_DELETE, 0, 0 );
+                            cardMode = CARDMODE_MENU;
                         } else {
                             Snd_Play( 1 );
                             Card_ResetFileCursor();
-                            if ( D_801BF3E8 == 3 ) {
-                                Card_ShowMessage( 17, 0, 0 );
+                            if ( cardCursor == CARDMENU_DELETE_ALL ) {
+                                Card_ShowMessage( CARDMSG_PICK_DELETE, 0, 0 );
                             }
                         }
                         break;
-                    case 4:
+                    case CARDMENU_UNDELETE:
                         if ( erasedCount != 0 ) {
                             Snd_Play( 1 );
-                            D_801BFA02 = 0;
-                            D_801BFA1E = 100;
+                            cardScreenState = CARDSTATE_READ;
+                            cardStep = 100;
                         } else {
-                            Card_ShowMessage( 14, 0, 0 );
-                            D_801BE4B0 = 0;
+                            Card_ShowMessage( CARDMSG_NO_DATA_TO_UNDELETE, 0, 0 );
+                            cardMode = CARDMODE_MENU;
                         }
                         break;
-                    case 5:
+                    case CARDMENU_EXIT:
                         Snd_Play( 1 );
                         Menu_LeaveScreen();
                         return;
                     }
                 }
                 break;
-            case 10:
+            case CARDMODE_PICK_COPY:
                 j = 0;
-                for ( i = 0; i < cardFileCounts[( D_801BF3F4 + 1 ) & 1]; i++ ) {
-                    j += cardDirs[( D_801BF3F4 + 1 ) & 1][i].blocks;
+                for ( i = 0; i < cardFileCounts[( chosenCard + 1 ) & 1]; i++ ) {
+                    j += cardDirs[( chosenCard + 1 ) & 1][i].blocks;
                 }
-                if ( j + cardDirs[D_801BF3F4][D_801BF3F0].blocks < 16 ) {
+                if ( j + cardDirs[chosenCard][chosenFile].blocks < 16 ) {
                     Snd_Play( 1 );
-                    D_801BE4BC = 0;
-                    D_801BE4B0 = 2;
-                    D_801BE4B4 = 0;
-                    D_801BFA16 = 0;
+                    cardAnswered = 0;
+                    cardMode = CARDMODE_COPY;
+                    cardPick = 0;
+                    fileOpStep = 0;
                 } else {
-                    Card_ShowMessage( 10, 0, 0 );
-                    D_801BE4B0 = 0;
+                    Card_ShowMessage( CARDMSG_NO_ROOM, 0, 0 );
+                    cardMode = CARDMODE_MENU;
                 }
                 break;
-            case 11:
+            case CARDMODE_PICK_COPY_ALL:
                 j = 0;
-                for ( i = 0; i < cardFileCounts[( D_801BF3F4 + 1 ) & 1]; i++ ) {
-                    j += cardDirs[( D_801BF3F4 + 1 ) & 1][i].blocks;
+                for ( i = 0; i < cardFileCounts[( chosenCard + 1 ) & 1]; i++ ) {
+                    j += cardDirs[( chosenCard + 1 ) & 1][i].blocks;
                 }
                 own = 0;
-                for ( i = 0; i < cardFileCounts[D_801BF3F4]; i++ ) {
-                    own += cardDirs[D_801BF3F4][i].blocks;
+                for ( i = 0; i < cardFileCounts[chosenCard]; i++ ) {
+                    own += cardDirs[chosenCard][i].blocks;
                 }
                 if ( j + own >= 16 ) {
-                    Card_ShowMessage( 10, 0, 0 );
-                    D_801BE4B0 = 0;
+                    Card_ShowMessage( CARDMSG_NO_ROOM, 0, 0 );
+                    cardMode = CARDMODE_MENU;
                 } else {
                     Snd_Play( 1 );
-                    D_801BE4BC = 0;
-                    D_801BE4B0 = 3;
-                    D_801BE4B4 = 0;
-                    D_801BFA16 = 0;
+                    cardAnswered = 0;
+                    cardMode = CARDMODE_COPY_ALL;
+                    cardPick = 0;
+                    fileOpStep = 0;
                 }
                 break;
-            case 12:
+            case CARDMODE_PICK_DELETE:
                 Snd_Play( 1 );
-                D_801BE4B0 = 4;
-                D_801BE4BC = 0;
-                D_801BE4B4 = 1;
-                D_801BFA16 = 0;
+                cardMode = CARDMODE_DELETE;
+                cardAnswered = 0;
+                cardPick = 1;
+                fileOpStep = 0;
                 break;
-            case 13:
+            case CARDMODE_PICK_DELETE_ALL:
                 Snd_Play( 1 );
-                D_801BE4B0 = 5;
-                D_801BE4BC = 0;
-                D_801BE4B4 = 1;
-                D_801BFA16 = 0;
+                cardMode = CARDMODE_DELETE_ALL;
+                cardAnswered = 0;
+                cardPick = 1;
+                fileOpStep = 0;
                 break;
             }
         }
-        if ( ( pad & 0x80000 ) && D_801BE4B0 >= 10 ) {
+        if ( ( pad & 0x80000 ) && cardMode >= CARDMODE_PICK_COPY ) {
             Snd_Play( 2 );
-            D_801BE4B0 = 0;
-            Card_ShowMessage( D_801BF3E8, 0, 0 );
+            cardMode = CARDMODE_MENU;
+            Card_ShowMessage( cardCursor, 0, 0 );
             pulseFrame = 0;
         }
-        if ( D_801BE4B0 >= 2 && D_801BE4B0 <= 5 ) {
-            switch ( D_801BFA16 ) {
+        if ( cardMode >= CARDMODE_COPY && cardMode <= CARDMODE_DELETE_ALL ) {
+            switch ( fileOpStep ) {
             case 0:
-                if ( D_801BE4BC == 1 ) {
-                    D_801BFA16++;
+                if ( cardAnswered == 1 ) {
+                    fileOpStep++;
                 }
                 break;
             case 1:
-                D_801BFA16++;
-                if ( D_801BE4B4 != 0 ) {
-                    D_801BFA16 = 0x62;
+                fileOpStep++;
+                if ( cardPick != 0 ) {
+                    fileOpStep = 0x62;
                 }
                 break;
             case 2:
                 erasedCount = 0;
-                D_801BFA1C = 0;
-                if ( D_801BE4B0 == 2 || D_801BE4B0 == 3 ) {
-                    Card_ShowMessage( 11, 0, 0 );
+                watchStep = 0;
+                if ( cardMode == CARDMODE_COPY || cardMode == CARDMODE_COPY_ALL ) {
+                    Card_ShowMessage( CARDMSG_COPYING, 0, 0 );
                 } else {
-                    Card_ShowMessage( 16, 0, 0 );
+                    Card_ShowMessage( CARDMSG_DELETING, 0, 0 );
                 }
-                if ( D_801BE4B0 == 2 || D_801BE4B0 == 4 ) {
-                    D_801BFA08[3] = 1;
-                    D_801BFA08[2] = D_801BF3F0;
+                if ( cardMode == CARDMODE_COPY || cardMode == CARDMODE_DELETE ) {
+                    cardStatus[3] = 1;
+                    cardStatus[2] = chosenFile;
                 } else {
-                    D_801BFA08[2] = 0;
-                    D_801BFA08[3] = cardFileCounts[D_801BF3F4];
+                    cardStatus[2] = 0;
+                    cardStatus[3] = cardFileCounts[chosenCard];
                 }
-                D_801BFA16 = 10;
+                fileOpStep = 10;
                 break;
             case 0x62:
-                D_801BE4B0 += 8;
-                D_801BFA16 = 0;
+                cardMode += CARDMODE_PICK;
+                fileOpStep = 0;
                 break;
             case CARD_STEP_DONE:
-                D_801BFA1C = 0;
-                D_801BE4B0 = 0;
-                D_801BFA16 = 0;
-                Card_ShowMessage( D_801BF3E8, 0, 0 );
+                watchStep = 0;
+                cardMode = CARDMODE_MENU;
+                fileOpStep = 0;
+                Card_ShowMessage( cardCursor, 0, 0 );
                 break;
             default:
-                if ( D_801BE4B0 == 2 || D_801BE4B0 == 3 ) {
+                if ( cardMode == CARDMODE_COPY || cardMode == CARDMODE_COPY_ALL ) {
                     Card_CopyFiles();
                 } else {
                     Card_EraseFiles();
                 }
                 break;
             case 0x64:
-                if ( D_801BE4B0 == 2 || D_801BE4B0 == 3 ) {
-                    Menu_DrawText( cardTexts[16], 0x100, 500, 17, 0, textColour | 0x300 );
+                if ( cardMode == CARDMODE_COPY || cardMode == CARDMODE_COPY_ALL ) {
+                    Menu_DrawText( cardTexts[CARDTEXT_COPY_FAILED], 0x100, 500, 17, 0,
+                                   textColour | 0x300 );
                 } else {
-                    Menu_DrawText( cardTexts[17], 0x100, 500, 15, 0, textColour | 0x300 );
+                    Menu_DrawText( cardTexts[CARDTEXT_DELETE_FAILED], 0x100, 500, 15, 0,
+                                   textColour | 0x300 );
                 }
-                D_801BFA16++;
+                fileOpStep++;
                 break;
             case 0x65:
                 if ( pad & 0x200000 ) {
-                    D_801BFA02 = 0;
-                    D_801BFA1E = 0;
-                    D_801BE4B8 = 3;
-                    D_801BE4B0 = 0;
-                    D_801BFA16 = 0;
+                    cardScreenState = CARDSTATE_READ;
+                    cardStep = 0;
+                    cardsToCheck = 3;
+                    cardMode = CARDMODE_MENU;
+                    fileOpStep = 0;
                 }
                 break;
             }
         }
     }
 
-    if ( D_801BFA02 == 0 ) {
-        switch ( D_801BFA1E ) {
+    if ( cardScreenState == CARDSTATE_READ ) {
+        switch ( cardStep ) {
         case 0:
             erasedCount = 0;
-            Card_ShowMessage( 18, 0, 0 );
+            Card_ShowMessage( CARDMSG_READING, 0, 0 );
             for ( i = 0; i < 2; i++ ) {
                 for ( j = 0; j < CARD_FILES; j++ ) {
-                    D_801BF2E4[i][j] = 0;
+                    cardSlotsUsed[i][j] = 0;
                 }
                 cardFileCounts[i] = 0;
                 cardFilesFound[i] = 0;
             }
-            if ( D_801BE4B8 & 1 ) {
-                D_801BFA08[0] = 0;
+            if ( cardsToCheck & 1 ) {
+                cardStatus[0] = 0;
             }
-            if ( D_801BE4B8 & 2 ) {
-                D_801BFA08[1] = 0;
+            if ( cardsToCheck & 2 ) {
+                cardStatus[1] = 0;
             }
-            D_801BFA08[2] = 0;
-            D_801BFA08[3] = 0;
+            cardStatus[2] = 0;
+            cardStatus[3] = 0;
             curCard = 0;
-            D_801BFA1C = 0;
-            D_801BFA1E++;
+            watchStep = 0;
+            cardStep++;
             break;
         case 1:
-            if ( D_801BE4B8 & ( curCard + 1 ) ) {
+            if ( cardsToCheck & ( curCard + 1 ) ) {
                 if ( Card_CheckCard( curCard ) == 1 ) {
-                    D_801BFA1E = 3;
-                    D_801BE4B8 -= curCard + 1;
+                    cardStep = 3;
+                    cardsToCheck -= curCard + 1;
                 }
             } else {
-                D_801BFA1E = 3;
+                cardStep = 3;
             }
             break;
         case 3:
-            if ( D_801BFA08[curCard] == CARD_UNFORMATTED ) {
-                D_801BE4B0 = 1;
-                D_801BE4B4 = 1;
-                D_801BE4BC = 0;
-                D_801BFA16 = 0;
+            if ( cardStatus[curCard] == CARD_UNFORMATTED ) {
+                cardMode = CARDMODE_FORMAT;
+                cardPick = 1;
+                cardAnswered = 0;
+                fileOpStep = 0;
                 scriptBlock.vars[0].n = curCard + 1;
-                D_801BFA1E++;
-                Card_ShowMessage( 19, 0, 0 );
+                cardStep++;
+                Card_ShowMessage( CARDMSG_NOT_FORMATTED, 0, 0 );
             } else {
-                D_801BFA1E = 9;
+                cardStep = 9;
             }
             break;
         case 4:
-            if ( D_801BE4BC == 1 ) {
-                D_801BE4B0 = 0;
-                D_801BFA1E++;
-                if ( D_801BE4B4 != 0 ) {
-                    D_801BFA1E = 9;
-                    D_801BFA08[curCard] = CARD_NONE;
-                    Card_ShowMessage( 18, 0, 0 );
+            if ( cardAnswered == 1 ) {
+                cardMode = CARDMODE_MENU;
+                cardStep++;
+                if ( cardPick != 0 ) {
+                    cardStep = 9;
+                    cardStatus[curCard] = CARD_NONE;
+                    Card_ShowMessage( CARDMSG_READING, 0, 0 );
                 }
             }
             break;
         case 5:
             while ( _card_info( curCard * 16 ) != 1 ) {
             }
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 6:
             ev = Card_GetEvent();
             if ( ev ) {
                 if ( ev & CARDEV_IOE ) {
-                    D_801BE4B4 = 0;
-                    D_801BFA1E++;
+                    cardPick = 0;
+                    cardStep++;
                     scriptBlock.vars[0].n = curCard + 1;
-                    Card_ShowMessage( 7, 0, 0 );
+                    Card_ShowMessage( CARDMSG_FORMATTING, 0, 0 );
                 } else {
-                    D_801BFA1E = 9;
+                    cardStep = 9;
                 }
             }
             break;
         case 7:
-            if ( ++D_801BE4B4 >= 25 ) {
-                D_801BFA1E++;
-                D_801BE4B8 += curCard + 1;
-                D_801BFA08[curCard] = 0;
+            if ( ++cardPick >= 25 ) {
+                cardStep++;
+                cardsToCheck += curCard + 1;
+                cardStatus[curCard] = 0;
             }
             break;
         case 8:
-            sprintf( cardPath, D_801B0354, CARD_PORT( curCard ) );
+            sprintf( cardPath, cardDeviceFormat, CARD_PORT( curCard ) );
             format( cardPath );
-            Card_ShowMessage( 18, 0, 0 );
-            D_801BFA1E++;
+            Card_ShowMessage( CARDMSG_READING, 0, 0 );
+            cardStep++;
             break;
         case 9:
-            D_801BFA1E = 1;
+            cardStep = 1;
             if ( ++curCard >= 2 ) {
-                if ( D_801BE4B8 != 0 ) {
-                    D_801BFA1E = 1;
+                if ( cardsToCheck != 0 ) {
+                    cardStep = 1;
                 } else {
-                    D_801BFA1E = 10;
+                    cardStep = 10;
                 }
                 curCard = 0;
             }
             break;
         case 10:
-            D_801BF3AC = 0;
-            D_801BFA1E++;
-            if ( D_801BFA08[curCard] != CARD_READY ) {
-                D_801BFA1E = 12;
+            curFile = 0;
+            cardStep++;
+            if ( cardStatus[curCard] != CARD_READY ) {
+                cardStep = 12;
             }
             break;
         case 11:
             sprintf( cardPath, tmpFileName, CARD_PORT( curCard ) );
             erase( cardPath );
-            sprintf( cardPath, D_801B035C, CARD_PORT( curCard ) );
+            sprintf( cardPath, cardPatternFormat, CARD_PORT( curCard ) );
             if ( firstfile( cardPath, &cardDirEntry ) != NULL ) {
                 cardDirs[curCard][0].blocks = cardDirEntry.size / CARD_BLOCK_SIZE;
                 strcpy( cardDirs[curCard][0].name, cardDirEntry.name );
-                D_801BF3AC++;
+                curFile++;
                 while ( nextfile( &cardDirEntry ) != NULL ) {
-                    cardDirs[curCard][D_801BF3AC].blocks = cardDirEntry.size / CARD_BLOCK_SIZE;
-                    strcpy( cardDirs[curCard][D_801BF3AC].name, cardDirEntry.name );
-                    D_801BF3AC++;
+                    cardDirs[curCard][curFile].blocks = cardDirEntry.size / CARD_BLOCK_SIZE;
+                    strcpy( cardDirs[curCard][curFile].name, cardDirEntry.name );
+                    curFile++;
                 }
             }
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 12:
-            D_801BFA1E = 10;
-            cardFilesFound[curCard] = D_801BF3AC;
+            cardStep = 10;
+            cardFilesFound[curCard] = curFile;
             if ( ++curCard >= 2 ) {
-                D_801BFA1E = 14;
+                cardStep = 14;
             }
             break;
         case 14:
-            D_801BF3AC = 0;
-            D_801BFA1E++;
+            curFile = 0;
+            cardStep++;
             break;
         case 15:
-            if ( D_801BF3AC >= cardFilesFound[0] ) {
-                D_801BFA08[2] = -1;
+            if ( curFile >= cardFilesFound[0] ) {
+                cardStatus[2] = -1;
             }
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 16:
-            if ( D_801BF3AC >= cardFilesFound[1] ) {
-                D_801BFA08[3] = -1;
+            if ( curFile >= cardFilesFound[1] ) {
+                cardStatus[3] = -1;
             }
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 17:
-            if ( D_801BFA08[2] == -1 && D_801BFA08[3] == -1 ) {
-                D_801BFA1E = CARD_STEP_DONE;
+            if ( cardStatus[2] == -1 && cardStatus[3] == -1 ) {
+                cardStep = CARD_STEP_DONE;
             } else {
                 curCard = 0;
-                D_801BFA1E++;
+                cardStep++;
             }
             break;
         case 18:
-            if ( D_801BFA08[2 + curCard] == -1 ) {
-                D_801BFA1E = 31;
+            if ( cardStatus[2 + curCard] == -1 ) {
+                cardStep = 31;
             } else {
-                D_801BFA1E++;
+                cardStep++;
             }
             break;
         case 19:
-            sprintf( savePath, D_801B0368, CARD_PORT( curCard ),
-                     cardDirs[curCard][D_801BF3AC].name );
+            sprintf( savePath, cardFileFormat, CARD_PORT( curCard ),
+                     cardDirs[curCard][curFile].name );
             cardFd = open( savePath, O_RDONLY | O_NOWAIT );
             if ( cardFd != -1 ) {
                 eraseTries = 0;
-                D_801BFA1E++;
+                cardStep++;
             } else {
-                D_801BFA1E = 31;
+                cardStep = 31;
             }
             break;
         case 20:
             lseek( cardFd, 0, SEEK_SET );
             while ( read( cardFd, &saveHeader, sizeof( saveHeader ) ) != 0 ) {
             }
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 21:
             ev = Card_GetEvent();
             if ( ev ) {
                 if ( ev & CARDEV_IOE ) {
-                    Card_TextToSjis( cardDirs[curCard][D_801BF3AC].title, saveHeader.title );
-                    cardDirs[curCard][D_801BF3AC].iconFrames = saveHeader.type & 0xF;
-                    Gfx_LoadImage( saveHeader.icon, D_801BF3AC * 4 + 0x180,
+                    Card_TextToSjis( cardDirs[curCard][curFile].title, saveHeader.title );
+                    cardDirs[curCard][curFile].iconFrames = saveHeader.type & 0xF;
+                    Gfx_LoadImage( saveHeader.icon, curFile * 4 + 0x180,
                                    curCard * 0x30 + 0x100, 4, 0x30 );
                     Gfx_LoadImage( saveHeader.clut, curCard * 16 + 0x180,
-                                   D_801BF3AC + 0x1F0, 16, 1 );
-                    D_801BFA1E = 30;
-                    cardDirs[curCard][D_801BF3AC].slot = D_801BF3AC;
-                    D_801BF2E4[curCard][D_801BF3AC] = 1;
+                                   curFile + 0x1F0, 16, 1 );
+                    cardStep = 30;
+                    cardDirs[curCard][curFile].slot = curFile;
+                    cardSlotsUsed[curCard][curFile] = 1;
                 } else if ( ( ev & CARDEV_ERROR ) && ++eraseTries < 30 ) {
-                    D_801BFA1E = 20;
+                    cardStep = 20;
                 } else {
                     close( cardFd );
-                    D_801BFA02 = 0;
-                    D_801BFA1E = 0;
-                    D_801BE4B8 = 3;
+                    cardScreenState = CARDSTATE_READ;
+                    cardStep = 0;
+                    cardsToCheck = 3;
                 }
             }
             break;
         case 30:
             close( cardFd );
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 31:
-            D_801BFA1E = 18;
+            cardStep = 18;
             if ( ++curCard >= 2 ) {
-                D_801BF3AC++;
-                D_801BFA1E = 15;
-                if ( D_801BFA08[2] != -1 ) {
+                curFile++;
+                cardStep = 15;
+                if ( cardStatus[2] != -1 ) {
                     cardFileCounts[0]++;
                 }
-                if ( D_801BFA08[3] != -1 ) {
+                if ( cardStatus[3] != -1 ) {
                     cardFileCounts[1]++;
                 }
             }
             break;
         case CARD_STEP_DONE:
-            D_801BFA02 = 1;
-            Card_ShowMessage( 5, 0, 0 );
+            cardScreenState = CARDSTATE_MENU;
+            Card_ShowMessage( CARDMSG_EXIT, 0, 0 );
             break;
         case 100:
-            D_801BF3AC = 0;
-            D_801BFA00 = 0;
-            D_801BFA1E++;
+            curFile = 0;
+            undeleteFailed = 0;
+            cardStep++;
             break;
         case 101:
-            sprintf( savePath, D_801B0368, CARD_PORT( erasedCard ), erasedNames[D_801BF3AC] );
+            sprintf( savePath, cardFileFormat, CARD_PORT( erasedCard ), erasedNames[curFile] );
             eraseTries = 0;
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 102:
             result = undelete( savePath );
             eraseTries++;
             if ( result == 1 ) {
-                D_801BFA1E++;
+                cardStep++;
             } else if ( ++eraseTries >= 31 ) {
-                D_801BFA00 = 1;
-                D_801BFA1E++;
+                undeleteFailed = 1;
+                cardStep++;
             }
             break;
         case 103:
-            D_801BFA1E = 101;
-            if ( ++D_801BF3AC >= erasedCount ) {
-                if ( D_801BFA00 == 1 ) {
-                    D_801BFA1E = 110;
+            cardStep = 101;
+            if ( ++curFile >= erasedCount ) {
+                if ( undeleteFailed == 1 ) {
+                    cardStep = 110;
                 } else {
-                    D_801BFA1E = 0;
-                    D_801BF3E4 = 0;
-                    D_801BFA1C = 0;
-                    D_801BE4B0 = 0;
-                    D_801BFA16 = 0;
-                    D_801BF3E8 = 5;
-                    D_801BE4B8 = erasedCard + 1;
+                    cardStep = 0;
+                    cardCounter = 0;
+                    watchStep = 0;
+                    cardMode = CARDMODE_MENU;
+                    fileOpStep = 0;
+                    cardCursor = CARDMENU_EXIT;
+                    cardsToCheck = erasedCard + 1;
                 }
             }
             break;
         case 110:
-            Menu_DrawText( cardTexts[19], 0x100, 500, 12, 0, textColour | 0x300 );
-            D_801BFA1E++;
+            Menu_DrawText( cardTexts[CARDTEXT_FAILED], 0x100, 500, 12, 0, textColour | 0x300 );
+            cardStep++;
             break;
         case 111:
             if ( pad & 0x200000 ) {
-                D_801BE4B8 = 3;
-                D_801BFA1E = 0;
-                D_801BF3E4 = 0;
-                D_801BFA1C = 0;
-                D_801BE4B0 = 0;
-                D_801BFA16 = 0;
-                D_801BF3E8 = 5;
+                cardsToCheck = 3;
+                cardStep = 0;
+                cardCounter = 0;
+                watchStep = 0;
+                cardMode = CARDMODE_MENU;
+                fileOpStep = 0;
+                cardCursor = CARDMENU_EXIT;
             }
             break;
         }
     }
 }
 
+/* ===== Copying and deleting ===== */
+
 /*
 ================
 Card_CopyFiles
 
-Copies the D_801BFA08[3] files after D_801BFA08[2] of card D_801BF3F4 to the other card, one step
-per call (D_801BFA16, from 10): per file, unless the other card has it already, create the
+Copies the cardStatus[3] files after cardStatus[2] of card chosenCard to the other card, one step
+per call (fileOpStep, from 10): per file, unless the other card has it already, create the
 temporary file there, copy 0x1000 bytes at a time (30 retries), rename it, add it to the other
 card's directory and copy its icon and CLUT in VRAM to its new slot; CARD_STEP_DONE when done,
 CARD_STEP_ERROR on an error
@@ -961,38 +982,38 @@ void Card_CopyFiles( void )
     // cases); a slot local of its own stays in $v0 (39 words or more, in any store order)
     s32 i;
 
-    switch ( D_801BFA16 ) {
+    switch ( fileOpStep ) {
     case 10:
         Card_ClearEvents();
         copyBuf = workBuffer;
-        D_801BF3AC = D_801BFA08[2];
-        D_801BFA16++;
+        curFile = cardStatus[2];
+        fileOpStep++;
         break;
     case 11:
-        sprintf( cardPath, tmpFileName, ( ( D_801BF3F4 + 1 ) & 1 ) * 16 );
-        sprintf( copyPath, D_801B0368, ( ( D_801BF3F4 + 1 ) & 1 ) * 16,
-                 cardDirs[D_801BF3F4][D_801BF3AC].name );
+        sprintf( cardPath, tmpFileName, ( ( chosenCard + 1 ) & 1 ) * 16 );
+        sprintf( copyPath, cardFileFormat, ( ( chosenCard + 1 ) & 1 ) * 16,
+                 cardDirs[chosenCard][curFile].name );
         if ( firstfile( copyPath, &cardDirEntry ) == NULL ) {
             copyFd = open( cardPath,
-                               ( cardDirs[D_801BF3F4][D_801BF3AC].blocks << 16 ) | O_CREAT );
+                               ( cardDirs[chosenCard][curFile].blocks << 16 ) | O_CREAT );
             if ( copyFd != -1 ) {
                 close( copyFd );
-                D_801BFA16++;
+                fileOpStep++;
             } else {
-                D_801BFA16 = CARD_STEP_ERROR;
+                fileOpStep = CARD_STEP_ERROR;
             }
         } else {
-            D_801BFA16 = 27;
+            fileOpStep = 27;
         }
         break;
     case 12:
-        sprintf( savePath, D_801B0368, CARD_PORT( D_801BF3F4 ),
-                 cardDirs[D_801BF3F4][D_801BF3AC].name );
+        sprintf( savePath, cardFileFormat, CARD_PORT( chosenCard ),
+                 cardDirs[chosenCard][curFile].name );
         cardFd = open( savePath, O_RDONLY | O_NOWAIT );
         if ( cardFd != -1 ) {
-            D_801BFA16++;
+            fileOpStep++;
         } else {
-            D_801BFA16 = 26;
+            fileOpStep = 26;
         }
         break;
     case 13:
@@ -1000,29 +1021,29 @@ void Card_CopyFiles( void )
         if ( copyFd != -1 ) {
             copyOffset = 0;
             eraseTries = 0;
-            D_801BFA16++;
+            fileOpStep++;
         } else {
-            D_801BFA16 = 26;
+            fileOpStep = 26;
         }
         break;
     case 14:
         lseek( cardFd, copyOffset, SEEK_SET );
         while ( read( cardFd, copyBuf, 0x1000 ) != 0 ) {
         }
-        D_801BFA16++;
+        fileOpStep++;
         break;
     case 15:
         ev = Card_GetEvent();
         if ( ev ) {
             if ( ev & CARDEV_IOE ) {
                 eraseTries = 0;
-                D_801BFA16++;
+                fileOpStep++;
             } else if ( ( ev & CARDEV_ERROR ) && ++eraseTries < 30 ) {
-                D_801BFA16 = 14;
+                fileOpStep = 14;
             } else {
                 close( cardFd );
                 close( copyFd );
-                D_801BFA16 = CARD_STEP_ERROR;
+                fileOpStep = CARD_STEP_ERROR;
             }
         }
         break;
@@ -1030,80 +1051,80 @@ void Card_CopyFiles( void )
         lseek( copyFd, copyOffset, SEEK_SET );
         while ( write( copyFd, copyBuf, 0x1000 ) != 0 ) {
         }
-        D_801BFA16++;
+        fileOpStep++;
         break;
     case 17:
         ev = Card_GetEvent();
         if ( ev ) {
             if ( ev & CARDEV_IOE ) {
-                D_801BFA16++;
+                fileOpStep++;
                 copyOffset += 0x1000;
             } else if ( ( ev & CARDEV_ERROR ) && ++eraseTries < 30 ) {
-                D_801BFA16 = 16;
+                fileOpStep = 16;
             } else {
                 close( cardFd );
                 close( copyFd );
-                D_801BFA16 = CARD_STEP_ERROR;
+                fileOpStep = CARD_STEP_ERROR;
             }
         }
         break;
     case 18:
-        D_801BFA16 = 14;
-        if ( copyOffset >= cardDirs[D_801BF3F4][D_801BF3AC].blocks * 0x2000 ) {
-            D_801BFA16 = 19;
+        fileOpStep = 14;
+        if ( copyOffset >= cardDirs[chosenCard][curFile].blocks * 0x2000 ) {
+            fileOpStep = 19;
         }
         break;
     case 19:
         close( cardFd );
         close( copyFd );
         eraseTries = 0;
-        D_801BFA16++;
+        fileOpStep++;
         break;
     case 20:
         i = rename( cardPath, copyPath );
         if ( i == 1 ) {
-            D_801BFA16++;
+            fileOpStep++;
         } else if ( ++eraseTries > 30 ) {
-            D_801BFA16 = CARD_STEP_ERROR;
+            fileOpStep = CARD_STEP_ERROR;
         }
         break;
     case 21:
-        cardDirs[( D_801BF3F4 + 1 ) & 1][cardFileCounts[( D_801BF3F4 + 1 ) & 1]]
-            = cardDirs[D_801BF3F4][D_801BF3AC];
-        i = Card_FindFreeSlot( ( D_801BF3F4 + 1 ) & 1 );
+        cardDirs[( chosenCard + 1 ) & 1][cardFileCounts[( chosenCard + 1 ) & 1]]
+            = cardDirs[chosenCard][curFile];
+        i = Card_FindFreeSlot( ( chosenCard + 1 ) & 1 );
         erasedCard = i;
-        D_801BFA16++;
-        cardDirs[( D_801BF3F4 + 1 ) & 1][cardFileCounts[( D_801BF3F4 + 1 ) & 1]].slot = i;
-        D_801BF2E4[( D_801BF3F4 + 1 ) & 1][i] = 1;
+        fileOpStep++;
+        cardDirs[( chosenCard + 1 ) & 1][cardFileCounts[( chosenCard + 1 ) & 1]].slot = i;
+        cardSlotsUsed[( chosenCard + 1 ) & 1][i] = 1;
         break;
     case 22:
-        Gfx_StoreImage( saveHeader.clut, D_801BF3F4 * 16 + 0x180,
-                       cardDirs[D_801BF3F4][D_801BF3AC].slot + 0x1F0, 16, 1 );
-        D_801BFA16++;
+        Gfx_StoreImage( saveHeader.clut, chosenCard * 16 + 0x180,
+                       cardDirs[chosenCard][curFile].slot + 0x1F0, 16, 1 );
+        fileOpStep++;
         break;
     case 23:
-        Gfx_StoreImage( saveHeader.icon, cardDirs[D_801BF3F4][D_801BF3AC].slot * 4 + 0x180,
-                       D_801BF3F4 * 0x30 + 0x100, 4, 0x30 );
-        D_801BFA16++;
+        Gfx_StoreImage( saveHeader.icon, cardDirs[chosenCard][curFile].slot * 4 + 0x180,
+                       chosenCard * 0x30 + 0x100, 4, 0x30 );
+        fileOpStep++;
         break;
     case 24:
-        Gfx_LoadImage( saveHeader.clut, ( ( D_801BF3F4 + 1 ) & 1 ) * 16 + 0x180,
+        Gfx_LoadImage( saveHeader.clut, ( ( chosenCard + 1 ) & 1 ) * 16 + 0x180,
                        erasedCard + 0x1F0, 16, 1 );
-        D_801BFA16++;
+        fileOpStep++;
         break;
     case 25:
         Gfx_LoadImage( saveHeader.icon, erasedCard * 4 + 0x180,
-                       ( ( D_801BF3F4 + 1 ) & 1 ) * 0x30 + 0x100, 4, 0x30 );
-        D_801BFA16++;
+                       ( ( chosenCard + 1 ) & 1 ) * 0x30 + 0x100, 4, 0x30 );
+        fileOpStep++;
         break;
     case 26:
-        cardFileCounts[( D_801BF3F4 + 1 ) & 1]++;
-        D_801BFA16++;
+        cardFileCounts[( chosenCard + 1 ) & 1]++;
+        fileOpStep++;
         break;
     case 27:
-        D_801BFA16 = 11;
-        if ( ++D_801BF3AC >= D_801BFA08[2] + D_801BFA08[3] ) {
-            D_801BFA16 = CARD_STEP_DONE;
+        fileOpStep = 11;
+        if ( ++curFile >= cardStatus[2] + cardStatus[3] ) {
+            fileOpStep = CARD_STEP_DONE;
         }
         break;
     }
@@ -1113,8 +1134,8 @@ void Card_CopyFiles( void )
 ================
 Card_EraseFiles
 
-Erases the D_801BFA08[3] files after D_801BFA08[2] of card D_801BF3F4, last first, one step per call
-(D_801BFA16, from 10): a wait of 20 frames, then per file erase it (Card_Erase), note its name
+Erases the cardStatus[3] files after cardStatus[2] of card chosenCard, last first, one step per call
+(fileOpStep, from 10): a wait of 20 frames, then per file erase it (Card_Erase), note its name
 in erasedNames, free its slot and close up the directory; CARD_STEP_DONE when done,
 CARD_STEP_ERROR on an error
 ================
@@ -1127,61 +1148,63 @@ void Card_EraseFiles( void )
     // of case 15 (36 words)
     s32 i;
 
-    switch ( D_801BFA16 ) {
+    switch ( fileOpStep ) {
     case 10:
-        D_801BF3AC = 20;
-        D_801BFA16++;
+        curFile = 20;
+        fileOpStep++;
         break;
     case 11:
-        if ( --D_801BF3AC <= 0 ) {
-            D_801BFA16++;
+        if ( --curFile <= 0 ) {
+            fileOpStep++;
         }
         break;
     case 12:
         erasedCount = 0;
-        erasedCard = D_801BF3F4;
-        D_801BF3AC = D_801BFA08[2] + D_801BFA08[3];
-        D_801BFA16++;
+        erasedCard = chosenCard;
+        curFile = cardStatus[2] + cardStatus[3];
+        fileOpStep++;
         break;
     case 13:
-        sprintf( savePath, D_801B0368, CARD_PORT( D_801BF3F4 ),
-                 cardDirs[D_801BF3F4][--D_801BF3AC].name );
+        sprintf( savePath, cardFileFormat, CARD_PORT( chosenCard ),
+                 cardDirs[chosenCard][--curFile].name );
         Card_Erase( savePath, 0 );
-        D_801BFA16++;
+        fileOpStep++;
         break;
     case 14:
         i = Card_Erase( savePath, 1 );
         if ( i == 1 ) {
-            D_801BFA16++;
+            fileOpStep++;
         } else if ( i == 2 ) {
-            D_801BFA16 = CARD_STEP_ERROR;
+            fileOpStep = CARD_STEP_ERROR;
         }
         break;
     case 15:
-        strcpy( erasedNames[erasedCount], cardDirs[D_801BF3F4][D_801BF3AC].name );
-        i = cardDirs[D_801BF3F4][D_801BF3AC].slot;
+        strcpy( erasedNames[erasedCount], cardDirs[chosenCard][curFile].name );
+        i = cardDirs[chosenCard][curFile].slot;
         erasedCount++;
-        D_801BF2E4[D_801BF3F4][i] = 0;
-        for ( i = D_801BF3AC; i < cardFileCounts[D_801BF3F4] - 1; i++ ) {
-            cardDirs[D_801BF3F4][i] = cardDirs[D_801BF3F4][i + 1];
+        cardSlotsUsed[chosenCard][i] = 0;
+        for ( i = curFile; i < cardFileCounts[chosenCard] - 1; i++ ) {
+            cardDirs[chosenCard][i] = cardDirs[chosenCard][i + 1];
         }
-        cardFileCounts[D_801BF3F4]--;
-        D_801BFA16++;
+        cardFileCounts[chosenCard]--;
+        fileOpStep++;
         break;
     case 16:
-        D_801BFA16 = 13;
-        if ( D_801BF3AC <= D_801BFA08[2] ) {
-            D_801BFA16 = CARD_STEP_DONE;
+        fileOpStep = 13;
+        if ( curFile <= cardStatus[2] ) {
+            fileOpStep = CARD_STEP_DONE;
         }
         break;
     }
 }
 
+/* ===== Checking a card, the events ===== */
+
 /*
 ================
 Card_CheckCard
 
-Checks the card in port card, one step per call (D_801BFA08[card]): its info (a new card is
+Checks the card in port card, one step per call (cardStatus[card]): its info (a new card is
 cleared), then its file system. Returns 1 once the state is final: 100 ready, 50 unformatted,
 -1 no card or too many errors (30)
 ================
@@ -1192,30 +1215,30 @@ s32 Card_CheckCard( s32 card )
     u32 ev;
 
     done = 0;
-    switch ( D_801BFA08[card] ) {
+    switch ( cardStatus[card] ) {
     case 0:
         eraseTries = 0;
-        D_801BFA08[card]++;
+        cardStatus[card]++;
         break;
     case 1:
         while ( _card_info( card * 16 ) != 1 ) {
         }
-        D_801BFA08[card]++;
+        cardStatus[card]++;
         break;
     case 2:
         ev = Card_GetEvent();
         if ( ev ) {
             if ( ev & CARDEV_IOE ) {
-                D_801BFA08[card] = 10;
+                cardStatus[card] = 10;
             } else if ( ev & CARDEV_NEW ) {
-                D_801BFA08[card]++;
+                cardStatus[card]++;
             } else if ( ev & CARDEV_TIMEOUT ) {
-                D_801BFA08[card] = CARD_NONE;
+                cardStatus[card] = CARD_NONE;
                 done = 1;
             } else if ( ++eraseTries < 30 ) {
-                D_801BFA08[card] = 1;
+                cardStatus[card] = 1;
             } else {
-                D_801BFA08[card] = CARD_NONE;
+                cardStatus[card] = CARD_NONE;
                 done = 1;
             }
         }
@@ -1227,11 +1250,11 @@ s32 Card_CheckCard( s32 card )
         ev = Card_WaitHwEvent();
         if ( ev ) {
             if ( ev & CARDEV_IOE ) {
-                D_801BFA08[card] = 10;
+                cardStatus[card] = 10;
             } else if ( ++eraseTries < 30 ) {
-                D_801BFA08[card] = 1;
+                cardStatus[card] = 1;
             } else {
-                D_801BFA08[card] = CARD_NONE;
+                cardStatus[card] = CARD_NONE;
                 done = 1;
             }
         }
@@ -1239,21 +1262,21 @@ s32 Card_CheckCard( s32 card )
     case 10:
         while ( _card_load( card * 16 ) != 1 ) {
         }
-        D_801BFA08[card]++;
+        cardStatus[card]++;
         break;
     case 11:
         ev = Card_GetEvent();
         if ( ev ) {
             if ( ev & CARDEV_IOE ) {
-                D_801BFA08[card] = CARD_READY;
+                cardStatus[card] = CARD_READY;
                 done = 1;
             } else if ( ev & CARDEV_NEW ) {
-                D_801BFA08[card] = CARD_UNFORMATTED;
+                cardStatus[card] = CARD_UNFORMATTED;
                 done = 1;
             } else if ( ++eraseTries < 30 ) {
-                D_801BFA08[card] = 1;
+                cardStatus[card] = 1;
             } else {
-                D_801BFA08[card] = CARD_NONE;
+                cardStatus[card] = CARD_NONE;
                 done = 1;
             }
         }
@@ -1266,13 +1289,13 @@ s32 Card_CheckCard( s32 card )
 ================
 Card_GetEvent
 
-The last memory card event (Card_PollEvents), kept in D_801BFA18 when there is one
+The last memory card event (Card_PollEvents), which lastCardEvent keeps, for no one
 ================
 */
 u32 Card_GetEvent( void )
 {
     if ( cardEvent ) {
-        D_801BFA18 = cardEvent;
+        lastCardEvent = cardEvent;
     }
     return cardEvent;
 }
@@ -1333,11 +1356,13 @@ s32 Card_WaitHwEvent( void )
     }
 }
 
+/* ===== The names of a new game ===== */
+
 /*
 ================
 Card_CopyNames
 
-Copies the overlay's character and item names over the game's
+Gives the characters and the spells their first names, for a new game
 ================
 */
 void Card_CopyNames( void )
@@ -1345,12 +1370,20 @@ void Card_CopyNames( void )
     s32 i;
 
     for ( i = 0; i < 4; i++ ) {
-        strcpy( charNames[i], D_801BE33C[i] );
+        strcpy( charNames[i], defaultCharNames[i] );
     }
     for ( i = 0; i < 64; i++ ) {
-        strcpy( spellNames[i] + 1, D_801BE23C[i] );
+        strcpy( spellNames[i] + 1, defaultSpellNames[i] );
     }
 }
 
-void func_801B5A40(void) {
+/*
+================
+func_801B5A40
+
+Empty, and without a caller
+================
+*/
+void func_801B5A40( void )
+{
 }

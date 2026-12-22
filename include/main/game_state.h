@@ -1334,8 +1334,8 @@ extern s16              worldRegion;        // the world map's region the party 
                                             // number with worldMode set (Sys_DrawDebugLine, 10770)
 
 // .sbss commons in main's range that only the overlays use so far
-extern s16              saveScreenMode;     // UT0.OVR: the save screen's mode: 1 saves, 0 and 2
-                                            // load (Card_OpenSaveScreen)
+extern s16              saveScreenMode;     // UT0.OVR: what the save screen is opened for,
+                                            // SAVEMODE_* (8CCB8.h)
 
 /*
 ================

@@ -1,17 +1,21 @@
-// 5A48.c -- UT0.OVR, (strings "%2d", "%8s", "%02d", ":"); placeholder unit name (R7)
+// 5A48.c -- UT0.OVR: the save screen, which saves and loads the game and picks the first character
+// of a new one; placeholder unit name (R7)
 // Unit boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "ut0/ut0.h"
 
+/* ===== Drawing ===== */
+
 /*
 ================
 Card_DrawSaveScreen
 
-Draws the save screen's panels (Card_OpenSaveScreen opens it) to ot, buf: in state 5 the three party
-panels; else the message panels of states 1, 3 and 4, the mode buttons (saveScreenMode, the one of
-D_801BF3E8 lit), the two cards and their saves, the cursor, and the chosen save's party,
-levels, name and play time. Nothing in state CARD_STEP_DONE
+Draws the save screen's panels to ot, buf: in CARDSTATE_START_CHAR the three characters', the
+picked one lit; else the question of a format, of CARDSTATE_ASK or the text of CARDSTATE_RUN, the
+menu of saveScreenMode with the item of cardCursor lit, the two cards and their saves, the
+cursor, and the picked save's party, levels, name, place and play time. Nothing in
+CARD_STEP_DONE
 ================
 */
 void Card_DrawSaveScreen( u_long *ot, s32 buf )
@@ -28,15 +32,15 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     s32 face;
     s32 w;
     s32 u;
-    s16 *shade;     // the brightness of the panel being drawn (unk_6): retail holds this
+    s16 *shade;     // the brightness of the panel being drawn (bright): retail holds this
                     // address, not the panel's, in state 3 (and derives the panel from it)
 
-    if ( D_801BFA02 == CARD_STEP_DONE ) {
+    if ( cardScreenState == CARD_STEP_DONE ) {
         return;
     }
-    if ( D_801BFA02 == 5 ) {
+    if ( cardScreenState == CARDSTATE_START_CHAR ) {
         for ( i = 0; i < 3; i++ ) {
-            j = D_801BE3E0[startChar][i];
+            j = startCharOrder[startChar][i];
             Menu_SetDrawTarget( ot, &startCharPanels[j] );
             startCharPanels[j].bright = ( i == 0 ) ? 0x80 : 0x40;
             Menu_DrawSprt( 0xC, 0x1C, 0xA8, 0xC, 0x40, j * 12, 0x3C0, 0x10F );
@@ -54,7 +58,7 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
             if ( j == 1 ) {
                 startCharPanels[1].bright = 0x80;
                 textSpacing.advance = -8;
-                Menu_Printf( -8, 0x66, textColour, 0, cardTexts[8] );
+                Menu_Printf( -8, 0x66, textColour, 0, cardTexts[CARDTEXT_PICK_CHAR] );
                 Menu_SetTPage( 0x3C0, 0x100 );
                 Menu_SetTPage( 0x180, 0x100 );
             }
@@ -63,38 +67,38 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     }
 
     Menu_SetDrawTarget( ot, &saveAskPanel );
-    if ( D_801BE4B0 == 1 ) {
+    if ( cardMode == CARDMODE_FORMAT ) {
         Menu_DrawSprt( 0x20, 0x10, 0x90, 0xC, 0, 0x7C, 0x1A0, 0x1E9 );
         Menu_DrawSprt( 0x70, 0x10, 8, 0xC, curCard * 8, 0x8C, 0x1A0, 0x1E9 );
-        saveAskPanel.bright = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
+        saveAskPanel.bright = ( cardPick == 0 ) ? 0x80 : 0x40;
         Menu_DrawSprt( 0x20, 0x24, 0x20, 0xC, 0x80, 0x60, 0x1A0, 0x1E7 );
-        saveAskPanel.bright = ( D_801BE4B4 == 1 ) ? 0x80 : 0x40;
+        saveAskPanel.bright = ( cardPick == 1 ) ? 0x80 : 0x40;
         Menu_DrawSprt( 0x60, 0x24, 0x20, 0xC, 0x80, 0x6C, 0x1A0, 0x1E7 );
         Menu_SetTPage( 0x180, 0x100 );
         saveAskPanel.bright = 0x80;
         Menu_DrawPanel( &saveAskPanel, ot, buf, 0 );
     }
-    if ( D_801BFA02 == 3 ) {
-        u = ( saveScreenMode == 1 ) ? 0 : 0x58;
+    if ( cardScreenState == CARDSTATE_ASK ) {
+        u = ( saveScreenMode == SAVEMODE_SAVE ) ? 0 : 0x58;
         w = 0x40;
-        if ( saveScreenMode == 1 ) {
+        if ( saveScreenMode == SAVEMODE_SAVE ) {
             w = 0x58;
         }
         Menu_DrawSprt( ( saveAskRect.w - w ) / 2, 0x10, w, 0xC, u, 0xF4, 0x3C0, 0x10F );
         Menu_SetTPage( 0x100, 0x1F4 );
         shade = &saveAskPanel.bright;
-        *shade = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
+        *shade = ( cardPick == 0 ) ? 0x80 : 0x40;
         Menu_DrawSprt( 0x20, 0x24, 0x20, 0xC, 0x80, 0x60, 0x1A0, 0x1E7 );
-        *shade = ( D_801BE4B4 == 1 ) ? 0x80 : 0x40;
+        *shade = ( cardPick == 1 ) ? 0x80 : 0x40;
         Menu_DrawSprt( 0x60, 0x24, 0x20, 0xC, 0x80, 0x6C, 0x1A0, 0x1E7 );
         Menu_SetTPage( 0x180, 0x100 );
         *shade = 0x80;
         Menu_DrawPanel( &saveAskPanel, ot, buf, 0 );
     }
-    if ( D_801BFA02 == 4 ) {
-        if ( D_801BFA1E < 101 ) {
+    if ( cardScreenState == CARDSTATE_RUN ) {
+        if ( cardStep < 101 ) {
             i = 0x60;
-            if ( saveScreenMode == 1 ) {
+            if ( saveScreenMode == SAVEMODE_SAVE ) {
                 i = 0x58;
             }
             Menu_DrawSprt( ( 0xA0 - i ) / 2, 0x1A, i, 0xC, 0, 0xF4, 0x3C0, 0x10F );
@@ -109,35 +113,35 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     }
 
     Menu_SetDrawTarget( ot, &saveSlotsPanel );
-    if ( D_801BFA02 == 1 ) {
+    if ( cardScreenState == CARDSTATE_MENU ) {
         i = Card_PulseBright();
     } else {
         i = 0x80;
     }
     switch ( saveScreenMode ) {
-    case 0:
-        saveSlotsPanel.bright = ( D_801BF3E8 == 0 ) ? i : 0x40;
+    case SAVEMODE_START:
+        saveSlotsPanel.bright = ( cardCursor == 0 ) ? i : 0x40;
         Menu_DrawSprt( 0, -0x10, 0x60, 0x10, 0xA0, 0x28, 0x1A0, 0x1E7 );
-        saveSlotsPanel.bright = ( D_801BF3E8 == 1 ) ? i : 0x40;
+        saveSlotsPanel.bright = ( cardCursor == 1 ) ? i : 0x40;
         Menu_DrawSprt( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x48, 0x1A0, 0x1E7 );
-        saveSlotsPanel.bright = ( D_801BF3E8 == 2 ) ? i : 0x40;
+        saveSlotsPanel.bright = ( cardCursor == 2 ) ? i : 0x40;
         Menu_DrawSprt( 0xC0, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
-    case 1:
-        saveSlotsPanel.bright = ( D_801BF3E8 == 0 ) ? i : 0x40;
+    case SAVEMODE_SAVE:
+        saveSlotsPanel.bright = ( cardCursor == 0 ) ? i : 0x40;
         Menu_DrawSprt( 0, -0x10, 0x60, 0x10, 0xA0, 0x38, 0x1A0, 0x1E7 );
-        saveSlotsPanel.bright = ( D_801BF3E8 == 1 ) ? i : 0x40;
+        saveSlotsPanel.bright = ( cardCursor == 1 ) ? i : 0x40;
         Menu_DrawSprt( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
-    case 2:
-        saveSlotsPanel.bright = ( D_801BF3E8 == 0 ) ? i : 0x40;
+    case SAVEMODE_LOAD:
+        saveSlotsPanel.bright = ( cardCursor == 0 ) ? i : 0x40;
         Menu_DrawSprt( 0, -0x10, 0x60, 0x10, 0xA0, 0x28, 0x1A0, 0x1E7 );
-        saveSlotsPanel.bright = ( D_801BF3E8 == 1 ) ? i : 0x40;
+        saveSlotsPanel.bright = ( cardCursor == 1 ) ? i : 0x40;
         Menu_DrawSprt( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
     }
     for ( i = 0; i < 2; i++ ) {
-        saveSlotsPanel.bright = ( D_801BFA08[i] == CARD_READY ) ? 0x80 : 0x20;
+        saveSlotsPanel.bright = ( cardStatus[i] == CARD_READY ) ? 0x80 : 0x20;
         Menu_DrawSprt( 8, i * 40 + 7, 0x20, 0xC, 0x80, i * 12 + 0x48, 0x1A0, 0x1E7 );
     }
     Menu_SetTPage( 0x180, 0x100 );
@@ -145,7 +149,7 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     textSpacing.advance = 6;
     for ( i = 0; i < 2; i++ ) {
         for ( j = 0; j < CARD_FILES; j++ ) {
-            if ( cardSaves[i][j].state != -2 && D_801BFA08[i] == CARD_READY ) {
+            if ( cardSaves[i][j].state != -2 && cardStatus[i] == CARD_READY ) {
                 saveSlotsPanel.bright = 0x80;
                 if ( j < 9 ) {
                     Menu_Printf( j * 18 + 9, i * 40 + 0x23, 3, 1, "%2d", j + 1 );
@@ -161,7 +165,7 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
         for ( j = 0; j < CARD_FILES; j++ ) {
             if ( cardSaves[i][j].state != -2 ) {
                 face = 0xA0;
-                if ( D_801BFA08[i] == CARD_READY ) {
+                if ( cardStatus[i] == CARD_READY ) {
                     face = cardSaves[i][j].state * 16 + 0xB0;
                     saveSlotsPanel.bright = 0x80;
                 } else {
@@ -173,23 +177,23 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     }
     Menu_SetTPage( 0x180, 0x100 );
     saveSlotsPanel.bright = 0x80;
-    if ( D_801BFA02 >= 2 ) {
+    if ( cardScreenState >= CARDSTATE_PICK ) {
         Menu_DrawCursor( saveSlot * 18 + 8, saveCard * 40 + 0x15, 0x14, 0x17, 2 );
     }
 
     Menu_SetDrawTarget( ot, &saveInfoPanel );
-    if ( D_801BFA02 == 0 ) {
-        if ( D_801BE4B0 == 1 ) {
+    if ( cardScreenState == CARDSTATE_READ ) {
+        if ( cardMode == CARDMODE_FORMAT ) {
             Menu_DrawSprt( 0x1E, 0x12, 0xE4, 0xC, 0, 0xF4, 0x3C0, 0x10F );
             Menu_SetTPage( 0x40, 0x1F4 );
-        } else if ( D_801BE4B0 == 2 ) {
+        } else if ( cardMode == CARDMODE_COPY ) {
             Menu_DrawSprt( 0x2A, 0x12, 0xCC, 0xC, 0, 0xF4, 0x3C0, 0x10F );
             Menu_SetTPage( 0x40, 0x1F4 );
         } else {
             Menu_DrawSprt( 0x3C, 0x12, 0xA8, 0xC, 0, 0xF4, 0x3C0, 0x10F );
             Menu_SetTPage( 0, 0x1F4 );
         }
-    } else if ( D_801BFA02 >= 2 ) {
+    } else if ( cardScreenState >= CARDSTATE_PICK ) {
         if ( cardSaves[saveCard][saveSlot].state == -1 ) {
             Menu_DrawSprt( 0x68, 0x12, 0x50, 0xC, 8, 0xF4, 0x3C0, 0x10F );
         }
@@ -202,11 +206,11 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
                 j = cardSaves[saveCard][saveSlot].party[i];
                 if ( j != -1 ) {
                     face = j;
-                    if ( j == 2 && cardSaves[saveCard][saveSlot].unk_2C == 0 ) {
+                    if ( j == 2 && cardSaves[saveCard][saveSlot].ceciliaLook == 0 ) {
                         face = 3;
                     }
-                    Menu_DrawSprt( i * 0x2C + 0x94, 8, 0x18, 0x20, face % 2 * 0x48, face / 2 * 32 + 0xC0,
-                                   face * 16, 0x1EC );
+                    Menu_DrawSprt( i * 0x2C + 0x94, 8, 0x18, 0x20, face % 2 * 0x48,
+                                   face / 2 * 32 + 0xC0, face * 16, 0x1EC );
                     Menu_SetTPage( 0x3C0, 0x1C0 );
                 }
             }
@@ -241,13 +245,15 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     Menu_DrawPanel( &saveSlotsPanel, ot, buf, 0 );
 }
 
+/* ===== Opening and closing ===== */
+
 /*
 ================
 Card_OpenSaveScreen
 
 Opens the save screen: the memory card events, its panels and frame style, the state (mode in
-saveScreenMode; a demo build starts at state 5), all saves unknown (-2), the empty icon and the
-messages
+saveScreenMode; the demo of demoMode bit 0x2 starts at CARDSTATE_START_CHAR), all saves unknown
+(-2), the game's own frame style and the texts
 ================
 */
 void Card_OpenSaveScreen( u8 mode )
@@ -269,33 +275,33 @@ void Card_OpenSaveScreen( u8 mode )
     }
     startChar = 0;
     if ( demoMode & 2 ) {
-        D_801BFA02 = 5;
+        cardScreenState = CARDSTATE_START_CHAR;
     } else {
-        D_801BFA02 = 0;
+        cardScreenState = CARDSTATE_READ;
     }
-    D_801BFA1E = 0;
-    D_801BFA1C = 0;
-    D_801BF3E8 = 0;
-    D_801BE4B0 = 0;
+    cardStep = 0;
+    watchStep = 0;
+    cardCursor = 0;
+    cardMode = CARDMODE_MENU;
     pulseFrame = 0;
     for ( i = 0; i < 2; i++ ) {
         for ( j = 14; j >= 0; j-- ) {
             cardSaves[i][j].state = -2;
         }
     }
-    D_801BE4B8 = 3;
+    cardsToCheck = 3;
     saveBlock = workBuffer;
     // RULE-EXCEPTION: R25, no prototype in scope (966F8.h); the arguments are
     // constants, so the bytes are the same either way
     Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
     Gfx_LoadImage( saveBlock, 0x182, 0x108, 8, 32 );
-    Menu_DrawText( (u8 *)cardTexts[0], 0, 500, 26, 0, 0x304 );
-    Menu_DrawText( (u8 *)cardTexts[2], 0x80, 500, 29, 0, textColour | 0x300 );
-    Menu_DrawText( (u8 *)cardTexts[3], 0xC0, 500, 32, 0, textColour | 0x300 );
-    Menu_DrawText( (u8 *)cardTexts[4], 0x100, 500, 24, 0, textColour | 0x300 );
-    Menu_DrawText( (u8 *)cardTexts[5], 0x190, 0x100, 21, 0, 0x303 );
-    Menu_DrawText( (u8 *)cardTexts[6], 0x190, 0x10C, 21, 0, 0x303 );
-    Menu_DrawText( (u8 *)cardTexts[7], 0x190, 0x118, 21, 0, 0x303 );
+    Menu_DrawText( (u8 *)cardTexts[CARDTEXT_CHECKING], 0, 500, 26, 0, 0x304 );
+    Menu_DrawText( (u8 *)cardTexts[CARDTEXT_NO_DATA], 0x80, 500, 29, 0, textColour | 0x300 );
+    Menu_DrawText( (u8 *)cardTexts[CARDTEXT_BUSY], 0xC0, 500, 32, 0, textColour | 0x300 );
+    Menu_DrawText( (u8 *)cardTexts[CARDTEXT_CONFIRM], 0x100, 500, 24, 0, textColour | 0x300 );
+    Menu_DrawText( (u8 *)cardTexts[CARDTEXT_YOUTH], 0x190, 0x100, 21, 0, 0x303 );
+    Menu_DrawText( (u8 *)cardTexts[CARDTEXT_HUNTER], 0x190, 0x10C, 21, 0, 0x303 );
+    Menu_DrawText( (u8 *)cardTexts[CARDTEXT_GIRL], 0x190, 0x118, 21, 0, 0x303 );
 }
 
 /*
@@ -318,13 +324,16 @@ void Card_CloseSaveScreen( void )
     }
 }
 
+/* ===== Each frame ===== */
+
 /*
 ================
 Card_SaveScreenFrame
 
-The save screen's update for pad: state 0 reads both cards (formats an unformatted one on
-request) and lists their saves, 1 picks the mode, 2 the save, 3 asks yes/no, 4 loads or saves,
-5 picks the party order; CARD_STEP_DONE leaves
+The save screen's update for pad: CARDSTATE_READ reads both cards (formats an unformatted one on
+request) and lists their saves, CARDSTATE_MENU picks what to do (the last item opens the file
+screen), _PICK the save, _ASK asks, _RUN loads or saves, _START_CHAR picks the first character of
+a new game; CARD_STEP_DONE leaves, a save loaded
 ================
 */
 void Card_SaveScreenFrame( s32 pad )
@@ -339,36 +348,36 @@ void Card_SaveScreenFrame( s32 pad )
     s32 y;
     u32 event;
 
-    if ( D_801BFA02 >= 1 && D_801BFA02 <= 3 ) {
+    if ( cardScreenState >= CARDSTATE_MENU && cardScreenState <= CARDSTATE_ASK ) {
         Card_WatchCards( 1 );
     }
-    if ( D_801BFA02 == 0 ) {
-        if ( D_801BE4B0 == 1 ) {
+    if ( cardScreenState == CARDSTATE_READ ) {
+        if ( cardMode == CARDMODE_FORMAT ) {
             if ( pad & 0x10000 ) {
-                if ( --D_801BE4B4 < 0 ) {
-                    D_801BE4B4 = 0;
+                if ( --cardPick < 0 ) {
+                    cardPick = 0;
                 } else {
                     Snd_Play( 0 );
                 }
             }
             if ( pad & 0x20000 ) {
-                if ( ++D_801BE4B4 >= 2 ) {
-                    D_801BE4B4 = 1;
+                if ( ++cardPick >= 2 ) {
+                    cardPick = 1;
                 } else {
                     Snd_Play( 0 );
                 }
             }
             if ( pad & 0x200000 ) {
                 Snd_Play( 1 );
-                D_801BE4B0 = 0;
+                cardMode = CARDMODE_MENU;
             }
             if ( pad & 0x80000 ) {
                 Snd_Play( 2 );
-                D_801BE4B0 = 0;
-                D_801BE4B4 = 1;
+                cardMode = CARDMODE_MENU;
+                cardPick = 1;
             }
         }
-        switch ( D_801BFA1E ) {
+        switch ( cardStep ) {
         case 0:
             for ( i = 0; i < 2; i++ ) {
                 for ( j = 0; j < CARD_FILES; j++ ) {
@@ -376,212 +385,212 @@ void Card_SaveScreenFrame( s32 pad )
                 }
                 cardFileCounts[i] = 0;
             }
-            if ( D_801BE4B8 & 1 ) {
-                D_801BFA08[0] = 0;
+            if ( cardsToCheck & 1 ) {
+                cardStatus[0] = 0;
             }
-            if ( D_801BE4B8 & 2 ) {
-                D_801BFA08[1] = 0;
+            if ( cardsToCheck & 2 ) {
+                cardStatus[1] = 0;
             }
-            D_801BFA08[2] = 0;
-            D_801BFA08[3] = 0;
+            cardStatus[2] = 0;
+            cardStatus[3] = 0;
             curCard = 0;
-            D_801BFA1C = 0;
-            D_801BFA1E++;
+            watchStep = 0;
+            cardStep++;
             break;
         case 1:
-            if ( D_801BE4B8 & ( curCard + 1 ) ) {
+            if ( cardsToCheck & ( curCard + 1 ) ) {
                 if ( Card_CheckCard( curCard ) == 1 ) {
-                    D_801BFA1E = 3;
-                    D_801BE4B8 -= curCard + 1;
+                    cardStep = 3;
+                    cardsToCheck -= curCard + 1;
                 }
             } else {
-                D_801BFA1E = 3;
+                cardStep = 3;
             }
             break;
         case 3:
-            if ( D_801BFA08[curCard] == CARD_UNFORMATTED ) {
+            if ( cardStatus[curCard] == CARD_UNFORMATTED ) {
                 scriptBlock.vars[0].n = curCard + 1;
-                Menu_DrawText( (u8 *)cardTexts[1], 0x40, 500, 29, 0, 0x304 );
-                D_801BE4B0 = 1;
-                D_801BE4B4 = 1;
-                D_801BFA1E++;
+                Menu_DrawText( (u8 *)cardTexts[CARDTEXT_NOT_FORMATTED], 0x40, 500, 29, 0, 0x304 );
+                cardMode = CARDMODE_FORMAT;
+                cardPick = 1;
+                cardStep++;
             } else {
-                D_801BFA1E = 9;
+                cardStep = 9;
             }
             break;
         case 4:
-            if ( D_801BE4B0 == 0 ) {
-                D_801BE4B0 = 2;
-                D_801BFA1E++;
+            if ( cardMode == CARDMODE_MENU ) {
+                cardMode = CARDMODE_COPY;
+                cardStep++;
                 scriptBlock.vars[0].n = curCard + 1;
-                Menu_DrawText( (u8 *)cardTexts[11], 0x40, 500, 26, 0, 0x304 );
-                if ( D_801BE4B4 != 0 ) {
-                    D_801BFA1E = 9;
-                    D_801BE4B0 = 0;
-                    D_801BFA08[curCard] = CARD_NONE;
+                Menu_DrawText( (u8 *)cardTexts[CARDTEXT_FORMATTING], 0x40, 500, 26, 0, 0x304 );
+                if ( cardPick != 0 ) {
+                    cardStep = 9;
+                    cardMode = CARDMODE_MENU;
+                    cardStatus[curCard] = CARD_NONE;
                 }
             }
             break;
         case 5:
-            D_801BFA08[curCard] = 0;
-            D_801BE4B8 += curCard + 1;
-            D_801BFA1E++;
+            cardStatus[curCard] = 0;
+            cardsToCheck += curCard + 1;
+            cardStep++;
             break;
         case 6:
             while ( _card_info( curCard * 16 ) != 1 ) {
             }
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 7:
             event = Card_GetEvent();
             if ( event != 0 ) {
                 if ( event & CARDEV_IOE ) {
-                    D_801BFA1E++;
+                    cardStep++;
                 } else {
-                    D_801BFA1E = 9;
+                    cardStep = 9;
                 }
             }
             break;
         case 8:
-            sprintf( cardPath, D_801B0354, CARD_PORT( curCard ) );
+            sprintf( cardPath, cardDeviceFormat, CARD_PORT( curCard ) );
             format( cardPath );
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 9:
-            D_801BE4B0 = 0;
-            D_801BFA1E = 1;
+            cardMode = CARDMODE_MENU;
+            cardStep = 1;
             if ( ++curCard >= 2 ) {
-                if ( D_801BE4B8 != 0 ) {
-                    D_801BFA1E = 1;
+                if ( cardsToCheck != 0 ) {
+                    cardStep = 1;
                 } else {
-                    D_801BFA1E = 10;
+                    cardStep = 10;
                 }
                 curCard = 0;
             }
             break;
         case 10:
-            D_801BFA1E++;
-            if ( D_801BFA08[curCard] != CARD_READY ) {
-                D_801BFA1E = 12;
+            cardStep++;
+            if ( cardStatus[curCard] != CARD_READY ) {
+                cardStep = 12;
             }
             break;
         case 11:
             sprintf( cardPath, tmpFileName, CARD_PORT( curCard ) );
             erase( cardPath );
-            D_801BF3AC = 0;
-            sprintf( cardPath, D_801B035C, CARD_PORT( curCard ) );
+            curFile = 0;
+            sprintf( cardPath, cardPatternFormat, CARD_PORT( curCard ) );
             if ( firstfile( cardPath, &cardDirEntry ) != NULL ) {
-                D_801BF3AC += cardDirEntry.size / CARD_BLOCK_SIZE;
+                curFile += cardDirEntry.size / CARD_BLOCK_SIZE;
                 while ( nextfile( &cardDirEntry ) != NULL ) {
-                    D_801BF3AC += cardDirEntry.size / CARD_BLOCK_SIZE;
+                    curFile += cardDirEntry.size / CARD_BLOCK_SIZE;
                 }
             }
-            cardFileCounts[curCard] = D_801BF3AC;
-            D_801BFA1E++;
+            cardFileCounts[curCard] = curFile;
+            cardStep++;
             break;
         case 12:
-            D_801BFA1E = 10;
+            cardStep = 10;
             if ( ++curCard >= 2 ) {
-                D_801BFA1E = 14;
+                cardStep = 14;
                 curCard = 0;
             }
             break;
         case 14:
-            D_801BF3AC = 0;
-            D_801BF3E4 = 0;
-            D_801BFA1E++;
-            if ( D_801BFA08[curCard] != CARD_READY ) {
+            curFile = 0;
+            cardCounter = 0;
+            cardStep++;
+            if ( cardStatus[curCard] != CARD_READY ) {
                 for ( i = 0; i < CARD_FILES; i++ ) {
                     cardSaves[curCard][i].state = -1;
                 }
-                D_801BFA1E = 33;
+                cardStep = 33;
             }
             break;
         case 15:
             if ( demoMode == 0 ) {
-                sprintf( savePath, saveName, CARD_PORT( curCard ), D_801BF3AC );
+                sprintf( savePath, saveName, CARD_PORT( curCard ), curFile );
             } else {
-                sprintf( savePath, demoSaveName, CARD_PORT( curCard ), D_801BF3AC );
+                sprintf( savePath, demoSaveName, CARD_PORT( curCard ), curFile );
             }
             cardFd = open( savePath, O_RDONLY | O_NOWAIT );
             if ( cardFd != -1 ) {
-                D_801BFA1E = 19;
+                cardStep = 19;
                 eraseTries = 0;
-                D_801BF3E4++;
+                cardCounter++;
             } else {
-                D_801BFA1E = 31;
+                cardStep = 31;
             }
             break;
         case 19:
             lseek( cardFd, CARD_HEADER_SIZE, SEEK_SET );
             while ( read( cardFd, saveBlock, 0x280 ) != 0 ) {
             }
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 20:
             event = Card_GetEvent();
             if ( event != 0 ) {
                 if ( event & CARDEV_IOE ) {
-                    D_801BFA1E++;
+                    cardStep++;
                 } else if ( ( event & CARDEV_ERROR ) && ++eraseTries < 30 ) {
-                    D_801BFA1E = 19;
+                    cardStep = 19;
                 } else {
-                    D_801BFA1E = 0;
-                    D_801BE4B8 = 3;
+                    cardStep = 0;
+                    cardsToCheck = 3;
                 }
             }
             break;
         case 21:
-            *( cardSaves[curCard] + D_801BF3AC ) = SAVE_DATA->save;
-            cardSaves[curCard][D_801BF3AC].state = 1;
-            i = 0x140 + D_801BF3AC % 8 * 8;
-            y = 0x180 + curCard * 64 + D_801BF3AC / 8 * 32;
+            *( cardSaves[curCard] + curFile ) = SAVE_DATA->save;
+            cardSaves[curCard][curFile].state = 1;
+            i = 0x140 + curFile % 8 * 8;
+            y = 0x180 + curCard * 64 + curFile / 8 * 32;
             Gfx_LoadImage( saveBlock, i, y, 8, 32 );
-            Gfx_LoadImage( SAVE_DATA->imageClut, 0x180 + curCard * 16, 0x1E6 + D_801BF3AC, 16, 1 );
-            D_801BFA1E = 30;
+            Gfx_LoadImage( SAVE_DATA->imageClut, 0x180 + curCard * 16, 0x1E6 + curFile, 16, 1 );
+            cardStep = 30;
             break;
         case 30:
             close( cardFd );
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 31:
-            D_801BFA1E = 15;
-            if ( ++D_801BF3AC >= 15 ) {
-                D_801BFA1E = 32;
+            cardStep = 15;
+            if ( ++curFile >= 15 ) {
+                cardStep = 32;
             }
             break;
         case 32:
-            D_801BF3E4 = CARD_FILES - cardFileCounts[curCard];
+            cardCounter = CARD_FILES - cardFileCounts[curCard];
             for ( i = 0; i < CARD_FILES; i++ ) {
                 if ( cardSaves[curCard][i].state == -2 ) {
                     cardSaves[curCard][i].state = -1;
                 }
             }
-            if ( D_801BF3E4 != 0 ) {
-                for ( i = 0; D_801BF3E4 > 0 && i < CARD_FILES; i++ ) {
+            if ( cardCounter != 0 ) {
+                for ( i = 0; cardCounter > 0 && i < CARD_FILES; i++ ) {
                     if ( cardSaves[curCard][i].state == -1 ) {
                         cardSaves[curCard][i].state = 0;
-                        D_801BF3E4--;
+                        cardCounter--;
                     }
                 }
             }
-            D_801BFA1E++;
+            cardStep++;
             break;
         case 33:
-            D_801BFA1E = 14;
+            cardStep = 14;
             if ( ++curCard >= 2 ) {
-                D_801BFA1E = CARD_STEP_DONE;
+                cardStep = CARD_STEP_DONE;
             }
             break;
         case CARD_STEP_DONE:
-            D_801BFA02 = 1;
-            D_801BFA1E = 0;
+            cardScreenState = CARDSTATE_MENU;
+            cardStep = 0;
             break;
         }
-    } else if ( D_801BFA02 == 1 ) {
+    } else if ( cardScreenState == CARDSTATE_MENU ) {
         if ( pad & 0x10000 ) {
-            if ( --D_801BF3E8 < 0 ) {
-                D_801BF3E8 = 0;
+            if ( --cardCursor < 0 ) {
+                cardCursor = 0;
             } else {
                 pulseFrame = 0;
                 Snd_Play( 0 );
@@ -589,18 +598,18 @@ void Card_SaveScreenFrame( s32 pad )
         }
         if ( pad & 0x20000 ) {
             switch ( saveScreenMode ) {
-            case 0:
-                if ( ++D_801BF3E8 >= 3 ) {
-                    D_801BF3E8 = 2;
+            case SAVEMODE_START:
+                if ( ++cardCursor >= 3 ) {
+                    cardCursor = 2;
                 } else {
                     pulseFrame = 0;
                     Snd_Play( 0 );
                 }
                 break;
-            case 1:
-            case 2:
-                if ( ++D_801BF3E8 >= 2 ) {
-                    D_801BF3E8 = 1;
+            case SAVEMODE_SAVE:
+            case SAVEMODE_LOAD:
+                if ( ++cardCursor >= 2 ) {
+                    cardCursor = 1;
                 } else {
                     pulseFrame = 0;
                     Snd_Play( 0 );
@@ -609,43 +618,43 @@ void Card_SaveScreenFrame( s32 pad )
             }
         }
         if ( pad & 0x200000 ) {
-            if ( ( saveScreenMode == 0 && D_801BF3E8 == 2 )
-                 || ( saveScreenMode == 1 && D_801BF3E8 == 1 )
-                 || ( saveScreenMode == 2 && D_801BF3E8 == 1 ) ) {
+            if ( ( saveScreenMode == SAVEMODE_START && cardCursor == 2 )
+                 || ( saveScreenMode == SAVEMODE_SAVE && cardCursor == 1 )
+                 || ( saveScreenMode == SAVEMODE_LOAD && cardCursor == 1 ) ) {
                 Snd_Play( 1 );
                 Card_CloseSaveScreen();
                 Menu_EnterScreen( MSCREEN_CARD_FILES, 0, 0 );
                 return;
             }
-            if ( saveScreenMode == 0 && D_801BF3E8 == 1 ) {
+            if ( saveScreenMode == SAVEMODE_START && cardCursor == 1 ) {
                 Snd_Play( 1 );
-                D_801BFA02 = 5;
-                startChoice = 1;
+                cardScreenState = CARDSTATE_START_CHAR;
+                startChoice = CARDSTATE_MENU;      // where cancelling state 5 returns to
                 Card_CopyNames();
                 return;
             }
             if ( Card_PickFirstSave() == 1 ) {
                 Snd_Play( 1 );
-                D_801BFA02 = 2;
+                cardScreenState = CARDSTATE_PICK;
                 return;
             }
             Snd_Play( 3 );
         }
-        if ( ( pad & 0x80000 ) && saveScreenMode != 0 ) {
+        if ( ( pad & 0x80000 ) && saveScreenMode != SAVEMODE_START ) {
             Snd_Play( 2 );
-            if ( saveScreenMode == 2 ) {
+            if ( saveScreenMode == SAVEMODE_LOAD ) {
                 startChoice = START_NONE;
             }
             Menu_LeaveScreen();
             return;
         }
-    } else if ( D_801BFA02 == 2 ) {
+    } else if ( cardScreenState == CARDSTATE_PICK ) {
         i = 0;
-        if ( ( pad & 0x4000 ) && saveCard == 1 && D_801BFA08[0] == CARD_READY ) {
+        if ( ( pad & 0x4000 ) && saveCard == 1 && cardStatus[0] == CARD_READY ) {
             saveCard = 0;
             i = 1;
         }
-        if ( ( pad & 0x8000 ) && saveCard == 0 && D_801BFA08[1] == CARD_READY ) {
+        if ( ( pad & 0x8000 ) && saveCard == 0 && cardStatus[1] == CARD_READY ) {
             saveCard = 1;
             i = 1;
         }
@@ -668,12 +677,13 @@ void Card_SaveScreenFrame( s32 pad )
             Card_ShowSave();
         }
         if ( pad & 0x200000 ) {
-            if ( ( ( saveScreenMode != 0 && saveScreenMode != 2 ) || D_801BF3E8 != 0
+            if ( ( ( saveScreenMode != SAVEMODE_START && saveScreenMode != SAVEMODE_LOAD )
+                   || cardCursor != 0
                    || cardSaves[saveCard][saveSlot].state != 0 )
                  && cardSaves[saveCard][saveSlot].state >= 0 ) {
                 Snd_Play( 1 );
-                D_801BFA02 = 3;
-                D_801BE4B4 = saveScreenMode == 1;
+                cardScreenState = CARDSTATE_ASK;
+                cardPick = saveScreenMode == SAVEMODE_SAVE;
             } else {
                 Snd_Play( 3 );
             }
@@ -681,66 +691,68 @@ void Card_SaveScreenFrame( s32 pad )
         }
         if ( pad & 0x80000 ) {
             Snd_Play( 2 );
-            D_801BFA02 = 1;
+            cardScreenState = CARDSTATE_MENU;
             Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
             Gfx_LoadImage( saveBlock, 0x182, 0x108, 8, 32 );
             panelStyles[1].clut = getClut( 0x3D0, 0x100 );
         }
-    } else if ( D_801BFA02 == 3 ) {
+    } else if ( cardScreenState == CARDSTATE_ASK ) {
         if ( pad & 0x10000 ) {
-            if ( --D_801BE4B4 < 0 ) {
-                D_801BE4B4 = 0;
+            if ( --cardPick < 0 ) {
+                cardPick = 0;
             } else {
                 Snd_Play( 0 );
             }
         }
         if ( pad & 0x20000 ) {
-            if ( ++D_801BE4B4 >= 2 ) {
-                D_801BE4B4 = 1;
+            if ( ++cardPick >= 2 ) {
+                cardPick = 1;
             } else {
                 Snd_Play( 0 );
             }
         }
         if ( pad & 0x200000 ) {
             Snd_Play( 1 );
-            D_801BFA02 = ( D_801BE4B4 == 0 ) ? 4 : 2;
-            D_801BFA1E = 0;
-            if ( saveScreenMode != 1 && D_801BFA02 == 4
+            cardScreenState = ( cardPick == 0 ) ? 4 : 2;
+            cardStep = 0;
+            if ( saveScreenMode != SAVEMODE_SAVE && cardScreenState == CARDSTATE_RUN
                  && cardSaves[saveCard][saveSlot].state == 0 ) {
-                D_801BFA02 = 5;
-                startChoice = 3;
+                cardScreenState = CARDSTATE_START_CHAR;
+                startChoice = CARDSTATE_ASK;       // where cancelling state 5 returns to
             }
-            if ( D_801BFA02 == 4 ) {
-                if ( saveScreenMode == 1 ) {
-                    Menu_DrawText( (u8 *)cardTexts[12], 0xC0, 500, 15, 0, textColour | 0x300 );
+            if ( cardScreenState == CARDSTATE_RUN ) {
+                if ( saveScreenMode == SAVEMODE_SAVE ) {
+                    Menu_DrawText( (u8 *)cardTexts[CARDTEXT_SAVING], 0xC0, 500, 15, 0,
+                                   textColour | 0x300 );
                 } else {
-                    Menu_DrawText( (u8 *)cardTexts[13], 0xC0, 500, 17, 0, textColour | 0x300 );
+                    Menu_DrawText( (u8 *)cardTexts[CARDTEXT_LOADING], 0xC0, 500, 17, 0,
+                                   textColour | 0x300 );
                 }
             }
             return;
         }
         if ( pad & 0x80000 ) {
             Snd_Play( 2 );
-            D_801BFA02 = 2;
+            cardScreenState = CARDSTATE_PICK;
         }
-    } else if ( D_801BFA02 == 4 ) {
-        if ( D_801BFA1E < 101 ) {
+    } else if ( cardScreenState == CARDSTATE_RUN ) {
+        if ( cardStep < 101 ) {
             switch ( saveScreenMode ) {
-            case 1:
+            case SAVEMODE_SAVE:
                 Card_Save();
                 return;
-            case 0:
-            case 2:
+            case SAVEMODE_START:
+            case SAVEMODE_LOAD:
                 Card_Load();
                 return;
             }
         } else if ( pad & 0x200000 ) {
-            D_801BFA02 = 0;
-            D_801BFA1E = 0;
-            D_801BE4B8 = 3;
+            cardScreenState = CARDSTATE_READ;
+            cardStep = 0;
+            cardsToCheck = 3;
             return;
         }
-    } else if ( D_801BFA02 == 5 ) {
+    } else if ( cardScreenState == CARDSTATE_START_CHAR ) {
         if ( pad & 0x4000 ) {
             if ( --startChar < 0 ) {
                 startChar = 0;
@@ -763,10 +775,10 @@ void Card_SaveScreenFrame( s32 pad )
         }
         if ( ( pad & 0x80000 ) && !( demoMode & 2 ) ) {
             Snd_Play( 2 );
-            D_801BFA02 = startChoice;
+            cardScreenState = startChoice;
         }
-    } else if ( D_801BFA02 == CARD_STEP_DONE ) {
-        if ( saveScreenMode != 1 ) {
+    } else if ( cardScreenState == CARD_STEP_DONE ) {
+        if ( saveScreenMode != SAVEMODE_SAVE ) {
             startChoice = START_LOAD;
         }
         Menu_LeaveScreen();
@@ -775,11 +787,13 @@ void Card_SaveScreenFrame( s32 pad )
     pulseFrame++;
 }
 
+/* ===== The save picked ===== */
+
 /*
 ================
 Card_ShowSave
 
-Shows the name and the icon of the save saveSlot of card saveCard, or the empty icon
+Shows the place of the save saveSlot of card saveCard and its frame style, or the game's own style
 ================
 */
 void Card_ShowSave( void )
@@ -818,13 +832,13 @@ s32 Card_PickFirstSave( void )
 {
     s32 i;
 
-    if ( D_801BFA08[0] != CARD_READY && D_801BFA08[1] != CARD_READY ) {
+    if ( cardStatus[0] != CARD_READY && cardStatus[1] != CARD_READY ) {
         return 0;
     }
-    if ( saveScreenMode == 0 ) {
+    if ( saveScreenMode == SAVEMODE_START ) {
         saveSlot = 0;
         saveCard = 0;
-        if ( D_801BFA08[0] != CARD_READY ) {
+        if ( cardStatus[0] != CARD_READY ) {
             saveCard = 1;
         }
         for ( i = 0; i < CARD_FILES; i++ ) {
@@ -833,13 +847,15 @@ s32 Card_PickFirstSave( void )
                 break;
             }
         }
-    } else if ( D_801BFA08[saveCard] != CARD_READY ) {
+    } else if ( cardStatus[saveCard] != CARD_READY ) {
         saveCard = ( saveCard + 1 ) & 1;
         saveSlot = 0;
     }
     Card_ShowSave();
     return 1;
 }
+
+/* ===== A number in a title ===== */
 
 /*
 ================

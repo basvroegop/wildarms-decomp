@@ -683,6 +683,34 @@ Suggested file: one, `main.c`.
 
 Suggested file: one, `gfx_screen.c`.
 
+**`ut0` (UT0.OVR): the memory cards and the two editors (lane 133, 2026-12-22; no boundary moved).** Not
+a part of WILDARMS.EXE, but the overlay of four of 8CCB8's menu screens. Banners in the `.c` files (R33);
+one header, `ut0.h`, by group. The `.data` (801BE23C-801BFA20) is one block, still assembly.
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 9AC | erasing, the events pending | 801B09AC-801B0AD4 | `Card_Erase`, `Card_ClearEvents`, `Card_PulseBright`, `Card_ForgetEvents` | `eraseTries`, `pulseFrame` |
+| 9AC | drawing the file screen | 801B0AD4-801B1DB4 | `Card_DrawFileScreen` (still assembly, with a draft) | `cardAskTitles`, `cardMessageRect`, `framePulse*`, `backdropPulse*` |
+| 9AC | opening the events | 801B1DB4-801B20A0 | `Card_OpenEvents`, `Card_CloseEvents` | `cardEvent`, `cardEventsOpen`, `swCard*`, `hwCard*` |
+| 20A0 | the file screen (`MSCREEN_CARD_FILES`) | 801B20A0-801B260C, 801B2830-801B4738 | opening and closing it, its messages (`cardMessages`, `CARDMSG_*`), `Card_WatchCards`, `Card_FileScreenFrame` (`CARDSTATE_*`, `CARDMODE_*`, `CARDMENU_*`) | `cardDirs`, `cardMode`, `cardCursor`, `cardCursorRow`, `chosenCard`, `chosenFile`, `watchStep`, `undeleteFailed`; with the save screen `cardScreenState`, `cardStep`, `cardPick` |
+| 20A0 | Shift-JIS titles | 801B260C-801B2830 | `Card_AsciiToSjis` (the SDK's kanji sample), `Card_TextToSjis` | `asciiTable`, `asciiKTable` |
+| 20A0 | copying and deleting | 801B4738-801B55E0 | `Card_CopyFiles`, `Card_EraseFiles`, a step per frame | `fileOpStep`, `copy*`, `erased*`, `tmpFileName` |
+| 20A0 | the state of a card | 801B55E0-801B599C | `Card_CheckCard`, `Card_GetEvent`, `Card_PollEvents`, `Card_WaitHwEvent` | `cardStatus`, `lastCardEvent`, `infoWaits` |
+| 20A0 | the names of a new game | 801B599C-801B5A48 | `Card_CopyNames`; `func_801B5A40` is empty | `defaultSpellNames`, `defaultCharNames` |
+| 5A48 | the save screen (`MSCREEN_CARD_SAVE`) | 801B5A48-801B8794 | `Card_*SaveScreen*` (`SAVEMODE_*`), `Card_ShowSave`, `Card_PickFirstSave`, `Card_PutSjisNumber`; also the character a new game starts with | `cardSaves`, `startCharOrder` |
+| 8794 | saving and loading | 801B8794-801B98AC | `Card_Save`, `Card_Load` (`saveData_t`) | `saveHeader`, `saveName`, `savePath`, `demoSaveName` |
+| 8794 | drawing | 801B98AC-801B9E5C | `Menu_SetupEditorPrims` (the editors' primitives), `Card_DrawFrame` (the card screens' pulsing frame); `func_801B9E54` is empty | `editorPrims` |
+| 9E5C | both editors | 801B9E5C-801BB41C, 801BBA8C-801BCEAC | `Menu_DrawEditor`, `Menu_EditorInput` (the tools `EDTOOL_*`, the colours and the swatches) | `editorTool`, `editorColour`, `editorMixing`, `editorPulse*`, `editorBackdrops` |
+| 9E5C | the icon editor (`MSCREEN_ICON_EDITOR`) | 801BB41C-801BBA8C, 801BCEAC-801BD438 | `Menu_*IconEditor*` ("Icon", `iconEditorTexts`) | `editorPick`, `editorButtonHover` |
+| 9E5C | the window editor (`MSCREEN_WINDOW_EDITOR`) | 801BD438-801BE23C | `Menu_*WindowEditor*` ("Window", `windowEditorTexts`) | `windowParts`, `windowPreset` |
+
+The rodata breaks cut across the groups: 9AC and 20A0 are both the file screen and the events, and
+8794's `Menu_SetupEditorPrims` belongs with the editors. The original may well have had one file for the
+events and the files of a card, but nothing in the bytes says so.
+
+Suggested files: `card_events.c` (9AC), `card_files.c` (20A0), `card_savescreen.c` (5A48), `card_save.c`
+(8794), `menu_editor.c` (9E5C).
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`

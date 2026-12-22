@@ -535,7 +535,7 @@ void main( void )
                     if ( state == 1 ) {
                         if ( attractMode == 0 ) {
                             if ( ( padHeld & 0x40 ) || ( sysFlags & SYSF_CARD_SCREEN ) ) {
-                                Menu_EnterOverlayScreen( MSCREEN_CARD_SAVE, 0, 0 );
+                                Menu_EnterOverlayScreen( MSCREEN_CARD_SAVE, SAVEMODE_START, 0 );
                             }
                             sysFlags &= ~SYSF_CARD_SCREEN;
                         }

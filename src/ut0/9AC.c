@@ -1,9 +1,12 @@
-// 9AC.c -- UT0.OVR, the first unit (its strings: the spell names and the save-file names
-// "bu%02X:BASCUS-94608WILDARM%X"); placeholder unit name (R7)
+// 9AC.c -- UT0.OVR: the memory card's events and the drawing of the file screen; placeholder unit
+// name (R7). Its strings are the first names of the spells and the characters and the save files'
+// names ("bu%02X:BASCUS-94608WILDARM%X").
 // Unit boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "ut0/ut0.h"
+
+/* ===== Erasing, and the events pending ===== */
 
 /*
 ================
@@ -60,12 +63,16 @@ s32 Card_PulseBright( void )
 /*
 ================
 Card_ForgetEvents
+
+Marks the events as closed, without closing them. No caller
 ================
 */
 void Card_ForgetEvents( void )
 {
     cardEventsOpen = 0;
 }
+
+/* ===== Drawing the file screen ===== */
 
 INCLUDE_RODATA("asm/ut0/nonmatchings/9AC", D_801B0000);
 
@@ -88,8 +95,9 @@ INCLUDE_ASM("asm/ut0/nonmatchings/9AC", Card_DrawFileScreen);
 ================
 Card_DrawFileScreen
 
-Draws the memory card screen: the mode's title panel, the file's frame (its colour pulsing), each
-card's file icons, one per block, the mode buttons, the card labels and the colour square behind
+Draws the file screen: the question of cardMode with its two answers, or the text of a failure;
+the frame around the picked file, or around all of the card's (its colour pulsing); each card's
+file icons, one per block; the menu, the card labels and the colour square behind
 ================
 */
 void Card_DrawFileScreen( u_long *ot, s32 buf )
@@ -113,9 +121,9 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
     POLY_G4 *poly;
 
     Menu_SetDrawTarget( ot, &cardAskPanel );
-    if ( D_801BE4B0 >= 1 && D_801BE4B0 <= 9 && D_801BFA16 < 10 ) {
+    if ( cardMode >= CARDMODE_FORMAT && cardMode <= 9 && fileOpStep < 10 ) {
         for ( j = 0; j < 2; j++ ) {
-            if ( D_801BE4B4 == j ) {
+            if ( cardPick == j ) {
                 cardAskPanel.bright = 0x80;
             } else {
                 cardAskPanel.bright = 0x40;
@@ -123,54 +131,60 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
             Menu_DrawSprt( j * 0x40 + 0x38, 0x34, 0x20, 0xC, 0, j * 12 + 0xD0, 0x1A0, 0x1E6 );
         }
         cardAskPanel.bright = 0x80;
-        switch ( D_801BE4B0 ) {
-        case 1:
+        switch ( cardMode ) {
+        case CARDMODE_FORMAT:
             Menu_DrawSprt( 0x88, 0x10, 8, 0x10, curCard * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
-            Menu_DrawSprt( 0x38, 0x10, D_801BE34C[5].w, D_801BE34C[5].h, 0x30, 0xB0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x38, 0x10, cardAskTitles[5].w, cardAskTitles[5].h, 0x30, 0xB0, 0x1A0,
+                           0x1E6 );
             break;
-        case 2:
+        case CARDMODE_COPY:
             Menu_DrawSprt( 0x28, 0x10, 0x10, 0x10,
-                           cardDirs[D_801BF3F4][D_801BF3F0].slot * 16,
-                           ( D_801BF3F4 * 3
-                             + D_801BF3E4 / 12 % cardDirs[D_801BF3F4][D_801BF3F0].iconFrames ) * 16,
-                           D_801BF3F4 * 16 + 0x180,
-                           cardDirs[D_801BF3F4][D_801BF3F0].slot + 0x1F0 );
-            Menu_DrawSprt( 0x90, 0x10, 8, 0x10, ( ( D_801BF3F4 + 1 ) & 1 ) * 8 + 0x40, 0xC0, 0x1A0,
+                           cardDirs[chosenCard][chosenFile].slot * 16,
+                           ( chosenCard * 3
+                             + cardCounter / 12
+                               % cardDirs[chosenCard][chosenFile].iconFrames ) * 16,
+                           chosenCard * 16 + 0x180,
+                           cardDirs[chosenCard][chosenFile].slot + 0x1F0 );
+            Menu_DrawSprt( 0x90, 0x10, 8, 0x10, ( ( chosenCard + 1 ) & 1 ) * 8 + 0x40, 0xC0, 0x1A0,
                            0x1E6 );
-            Menu_DrawSprt( 0x38, 0x10, D_801BE34C[D_801BE4B0 / 2 - 1].w,
-                           D_801BE34C[D_801BE4B0 / 2 - 1].h, 0x30,
-                           ( D_801BE4B0 / 2 - 1 ) * 16 + 0x60, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x38, 0x10, cardAskTitles[cardMode / 2 - 1].w,
+                           cardAskTitles[cardMode / 2 - 1].h, 0x30,
+                           ( cardMode / 2 - 1 ) * 16 + 0x60, 0x1A0, 0x1E6 );
             break;
-        case 4:
+        case CARDMODE_DELETE:
             Menu_DrawSprt( 0x20, 0x10, 0x10, 0x10,
-                           cardDirs[D_801BF3F4][D_801BF3F0].slot * 16,
-                           ( D_801BF3F4 * 3
-                             + D_801BF3E4 / 12 % cardDirs[D_801BF3F4][D_801BF3F0].iconFrames ) * 16,
-                           D_801BF3F4 * 16 + 0x180,
-                           cardDirs[D_801BF3F4][D_801BF3F0].slot + 0x1F0 );
-            Menu_DrawSprt( 0xA0, 0x10, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
-            Menu_DrawSprt( 0x30, 0x10, D_801BE34C[D_801BE4B0 / 2 - 1].w,
-                           D_801BE34C[D_801BE4B0 / 2 - 1].h, 0x30,
-                           ( D_801BE4B0 / 2 - 1 ) * 16 + 0x60, 0x1A0, 0x1E6 );
+                           cardDirs[chosenCard][chosenFile].slot * 16,
+                           ( chosenCard * 3
+                             + cardCounter / 12
+                               % cardDirs[chosenCard][chosenFile].iconFrames ) * 16,
+                           chosenCard * 16 + 0x180,
+                           cardDirs[chosenCard][chosenFile].slot + 0x1F0 );
+            Menu_DrawSprt( 0xA0, 0x10, 8, 0x10, chosenCard * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x30, 0x10, cardAskTitles[cardMode / 2 - 1].w,
+                           cardAskTitles[cardMode / 2 - 1].h, 0x30,
+                           ( cardMode / 2 - 1 ) * 16 + 0x60, 0x1A0, 0x1E6 );
             break;
-        case 3:
-            Menu_DrawSprt( 0x80, 8, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
-            Menu_DrawSprt( 0x10, 8, D_801BE34C[2].w, D_801BE34C[2].h, 0x30, 0x80, 0x1A0, 0x1E6 );
-            Menu_DrawSprt( 0xB0, 0x18, 8, 0x10, ( ( D_801BF3F4 + 1 ) & 1 ) * 8 + 0x40, 0xC0, 0x1A0,
+        case CARDMODE_COPY_ALL:
+            Menu_DrawSprt( 0x80, 8, 8, 0x10, chosenCard * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x10, 8, cardAskTitles[2].w, cardAskTitles[2].h, 0x30, 0x80, 0x1A0,
                            0x1E6 );
-            Menu_DrawSprt( 0x10, 0x18, D_801BE34C[3].w, D_801BE34C[3].h, 0x30, 0x90, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0xB0, 0x18, 8, 0x10, ( ( chosenCard + 1 ) & 1 ) * 8 + 0x40, 0xC0, 0x1A0,
+                           0x1E6 );
+            Menu_DrawSprt( 0x10, 0x18, cardAskTitles[3].w, cardAskTitles[3].h, 0x30, 0x90, 0x1A0,
+                           0x1E6 );
             break;
-        case 5:
-            Menu_DrawSprt( 0xAC, 0x10, 8, 0x10, D_801BF3F4 * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
-            Menu_DrawSprt( 0x14, 0x10, D_801BE34C[4].w, D_801BE34C[4].h, 0x30, 0xA0, 0x1A0, 0x1E6 );
+        case CARDMODE_DELETE_ALL:
+            Menu_DrawSprt( 0xAC, 0x10, 8, 0x10, chosenCard * 8 + 0x40, 0xC0, 0x1A0, 0x1E6 );
+            Menu_DrawSprt( 0x14, 0x10, cardAskTitles[4].w, cardAskTitles[4].h, 0x30, 0xA0, 0x1A0,
+                           0x1E6 );
             break;
         }
         Menu_SetTPage( 0x180, 0x100 );
         Menu_DrawPanel( &cardAskPanel, ot, buf, 0 );
     }
 
-    if ( D_801BE4B0 >= 2 && D_801BE4B0 <= 5 && D_801BFA16 == 101 ) {
-        if ( D_801BE4B0 == 2 || D_801BE4B0 == 3 ) {
+    if ( cardMode >= CARDMODE_COPY && cardMode <= CARDMODE_DELETE_ALL && fileOpStep == 101 ) {
+        if ( cardMode == CARDMODE_COPY || cardMode == CARDMODE_COPY_ALL ) {
             Menu_DrawSprt( ( cardAskRect.w - 0x60 ) / 2, 0x10, 0x60, 0xC, 0, 0xF4, 0x3C0, 0x10F );
         } else {
             Menu_DrawSprt( ( cardAskRect.w - 0x70 ) / 2, 0x10, 0x70, 0xC, 0, 0xF4, 0x3C0, 0x10F );
@@ -182,9 +196,9 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
         Menu_DrawPanel( &cardAskPanel, ot, buf, 0 );
     }
 
-    if ( D_801BFA02 == 0 && D_801BFA1E == 111 ) {
+    if ( cardScreenState == CARDSTATE_READ && cardStep == 111 ) {
         textSpacing.advance = -7;
-        Menu_Printf( 8, 0x10, textColour, 0, cardTexts[18] );
+        Menu_Printf( 8, 0x10, textColour, 0, cardTexts[CARDTEXT_UNDELETE] );
         Menu_SetTPage( 0x3C0, 0x100 );
         Menu_DrawSprt( 0x43, 0x10, 0x54, 0xC, 0xC, 0xF4, 0x3C0, 0x10F );
         Menu_SetTPage( 0x100, 0x1F4 );
@@ -194,42 +208,42 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
         Menu_DrawPanel( &cardAskPanel, ot, buf, 0 );
     }
 
-    if ( D_801BE4B0 >= 2 ) {
+    if ( cardMode >= CARDMODE_COPY ) {
         j = 0;
-        switch ( D_801BE4B0 ) {
-        case 2:
-        case 4:
-        case 10:
-        case 12:
-            for ( i = 0; i < D_801BF3F0; i++ ) {
-                j += cardDirs[D_801BF3F4][i].blocks;
+        switch ( cardMode ) {
+        case CARDMODE_COPY:
+        case CARDMODE_DELETE:
+        case CARDMODE_PICK_COPY:
+        case CARDMODE_PICK_DELETE:
+            for ( i = 0; i < chosenFile; i++ ) {
+                j += cardDirs[chosenCard][i].blocks;
             }
-            blocks = cardDirs[D_801BF3F4][D_801BF3F0].blocks;
+            blocks = cardDirs[chosenCard][chosenFile].blocks;
             break;
-        case 3:
-        case 5:
-        case 11:
-        case 13:
+        case CARDMODE_COPY_ALL:
+        case CARDMODE_DELETE_ALL:
+        case CARDMODE_PICK_COPY_ALL:
+        case CARDMODE_PICK_DELETE_ALL:
             blocks = 0;
-            for ( i = 0; i < cardFileCounts[D_801BF3F4]; i++ ) {
-                blocks += cardDirs[D_801BF3F4][i].blocks;
+            for ( i = 0; i < cardFileCounts[chosenCard]; i++ ) {
+                blocks += cardDirs[chosenCard][i].blocks;
             }
             break;
         }
-        r = rsin( D_801BE498 ) * 79 / ONE + 0xB0;
-        g = rsin( D_801BE49C ) * 79 / ONE + 0xB0;
-        b = rsin( D_801BE4A0 ) * 79 / ONE + 0xB0;
-        Card_DrawFrame( cardFrames[buf], ot, &cardOnePanel, j * 18 + 0x12, D_801BF3F4 * 0x38 + 0x10,
+        r = rsin( framePulseR ) * 79 / ONE + 0xB0;
+        g = rsin( framePulseG ) * 79 / ONE + 0xB0;
+        b = rsin( framePulseB ) * 79 / ONE + 0xB0;
+        Card_DrawFrame( cardFrames[buf], ot, &cardOnePanel, j * 18 + 0x12, chosenCard * 0x38 + 0x10,
                        ( blocks - 1 ) * 2 + blocks * 16, 0x10, r, g, b );
-        D_801BE498 = ( D_801BE498 + 0x30 ) & 0xFFF;
-        D_801BE49C = ( D_801BE49C + 0x30 ) & 0xFFF;
-        D_801BE4A0 = ( D_801BE4A0 + 0x30 ) & 0xFFF;
+        framePulseR = ( framePulseR + 0x30 ) & 0xFFF;
+        framePulseG = ( framePulseG + 0x30 ) & 0xFFF;
+        framePulseB = ( framePulseB + 0x30 ) & 0xFFF;
     }
 
     Menu_SetDrawTarget( ot, &cardIconsPanel );
     for ( i = 0; i < 2; i++ ) {
         n = 0;
-        if ( D_801BFA08[i] == CARD_READY ) {
+        if ( cardStatus[i] == CARD_READY ) {
             if ( cardFileCounts[i] != 0 ) {
                 for ( j = 0; j < CARD_FILES; j++ ) {
                     if ( j >= cardFileCounts[i] ) {
@@ -237,17 +251,17 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
                     }
                     for ( blocks = 0; blocks < cardDirs[i][j].blocks; blocks++, n++ ) {
                         u = cardDirs[i][j].slot * 16;
-                        if ( D_801BFA02 == 0 ) {
+                        if ( cardScreenState == CARDSTATE_READ ) {
                             v = i * 3 * 16;
                         } else {
-                            v = D_801BF3E4 / 12 % cardDirs[i][j].iconFrames * 16 + i * 48;
+                            v = cardCounter / 12 % cardDirs[i][j].iconFrames * 16 + i * 48;
                         }
                         cardIconsPanel.bright = 0x40;
-                        if ( D_801BE4B0 == 0 ) {
-                            if ( D_801BF3EC == i + 1 && D_801BF3E8 == j ) {
+                        if ( cardMode == CARDMODE_MENU ) {
+                            if ( cardCursorRow == i + 1 && cardCursor == j ) {
                                 cardIconsPanel.bright = Card_PulseBright();
                             }
-                        } else if ( D_801BF3F4 == i ) {
+                        } else if ( chosenCard == i ) {
                             cardIconsPanel.bright = 0x80;
                         }
                         Menu_DrawSprt( n * 18 + 0x1A, i * 0x38 + 0x50, 0x10, 0x10, u, v,
@@ -261,11 +275,11 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
             }
         }
     }
-    D_801BF3E4++;
+    cardCounter++;
 
     for ( i = 0; i < 6; i++ ) {
-        if ( D_801BF3EC == 0 && D_801BF3E8 == i ) {
-            if ( D_801BE4B0 == 0 && D_801BFA02 != 0 ) {
+        if ( cardCursorRow == 0 && cardCursor == i ) {
+            if ( cardMode == CARDMODE_MENU && cardScreenState != CARDSTATE_READ ) {
                 cardIconsPanel.bright = Card_PulseBright();
             } else {
                 cardIconsPanel.bright = 0x80;
@@ -276,19 +290,19 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
         Menu_DrawSprt( i * 0x30 + 0x10, 0x28, 0x30, 0x10, 0, i * 16 + 0x60, 0x1A0, 0x1E6 );
     }
     for ( i = 0; i < 2; i++ ) {
-        cardIconsPanel.bright = ( D_801BFA08[i] == CARD_NONE ) ? 0x20 : 0x80;
+        cardIconsPanel.bright = ( cardStatus[i] == CARD_NONE ) ? 0x20 : 0x80;
         Menu_DrawSprt( 0x10, i * 0x38 + 0x3F, 0x20, 0xC, i * 32, 0xC0, 0x1A0, 0x1E6 );
     }
     cardIconsPanel.bright = 0x80;
     Menu_DrawSprt( 0x70, 0x14, 0x60, 0xC, 0x20, 0xD0, 0x1A0, 0x1E6 );
     Menu_SetTPage( 0x180, 0x100 );
 
-    if ( D_801BE4B0 >= 2 && D_801BF3F4 == 0 ) {
+    if ( cardMode >= CARDMODE_COPY && chosenCard == 0 ) {
         cardOnePanel.bright = 0x80;
     } else {
         cardOnePanel.bright = 0x40;
     }
-    if ( D_801BE4B0 >= 2 && D_801BF3F4 == 1 ) {
+    if ( cardMode >= CARDMODE_COPY && chosenCard == 1 ) {
         cardTwoPanel.bright = 0x80;
     } else {
         cardTwoPanel.bright = 0x40;
@@ -296,17 +310,17 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
     Menu_DrawPanel( &cardOnePanel, ot, buf, 0 );
     Menu_DrawPanel( &cardTwoPanel, ot, buf, 0 );
 
-    blue = rcos( D_801BE4A4 ) * 100 / ONE;
-    red = rcos( D_801BE4A8 ) * 45 / ONE;
-    red2 = rcos( D_801BE4AC ) * 45 / ONE;
+    blue = rcos( backdropPulseB ) * 100 / ONE;
+    red = rcos( backdropPulseR ) * 45 / ONE;
+    red2 = rcos( backdropPulseR2 ) * 45 / ONE;
     poly = &cardBackdrops[buf];
     setRGB0( poly, red + 45, 0, blue + 100 );
     setRGB1( poly, 45 - red2, 0, 100 - blue );
     setRGB2( poly, red2 + 45, 0, 100 - blue );
     setRGB3( poly, 45 - red, 0, blue + 100 );
-    D_801BE4A4 = ( D_801BE4A4 + 0x10 ) & 0xFFF;
-    D_801BE4A8 = ( D_801BE4A8 + 0x18 ) & 0xFFF;
-    D_801BE4AC = ( D_801BE4AC + 0x18 ) & 0xFFF;
+    backdropPulseB = ( backdropPulseB + 0x10 ) & 0xFFF;
+    backdropPulseR = ( backdropPulseR + 0x18 ) & 0xFFF;
+    backdropPulseR2 = ( backdropPulseR2 + 0x18 ) & 0xFFF;
     setXY4( poly, gameSettings.screenX, gameSettings.screenY,
             gameSettings.screenX + 320, gameSettings.screenY,
             gameSettings.screenX, gameSettings.screenY + 240,
@@ -317,6 +331,8 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
     pulseFrame++;
 }
 #endif
+
+/* ===== Opening the events ===== */
 
 /*
 ================
