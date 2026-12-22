@@ -31,7 +31,7 @@ the message id as a second argument that the body never reads
 */
 void Btl_PrintMessage( btlBox_t *box, s32 arg1 )
 {
-    box->unk_28 = Menu_DrawText( btlMessageText, 0x100, 500, 31, 0, textColour | 0x340 );
+    box->textW = Menu_DrawText( btlMessageText, 0x100, 500, 31, 0, textColour | 0x340 );
 }
 
 /*
@@ -44,7 +44,7 @@ btlMessageText by the id's kind (btlMessageKinds): btlMessages[id] alone; a char
 an item's name (itemNames, also kept in the box); a party skill's (D_800C75FC: the ARM, Fast
 Draw or spell names by slot); an enemy skill's with the monster's and the character's names; a
 Force command's (forceNames); or a name of D_80019E00 spliced in. arg3 and arg4 are the message
-arguments of D_8010DFB8, arg5 goes to the box's unk_2
+arguments of D_8010DFB8, arg5 goes to the box's flags (BOXF_*)
 ================
 */
 // RULE-EXCEPTION: R25, a definition without a prototype (see 6C9EC.h): the callers pass six or
@@ -65,10 +65,10 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
 
     box = &btlMsgBox;
     names = D_800C75FC[slot];
-    box->unk_0 = 1;
-    box->unk_24 = 40;
+    box->state = 1;
+    box->timer = 40;
     D_8010DFB8.unk_0[0].n = arg3;
-    box->unk_2 = arg5;
+    box->flags = arg5;
     D_8010DFB8.unk_0[1].n = arg4;
     ctx = btlCtx;
     switch ( btlMessageKinds[id] ) {
@@ -97,8 +97,8 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
         D_8010DFB8.unk_0[0].str = itemNames[slot]->name;
         strcpy( btlMessageText, btlMessages[id] );
         Btl_PrintMessage( box, id );
-        box->unk_3 = slot;
-        box->unk_2 |= 0x4;
+        box->icon = slot;
+        box->flags |= BOXF_ICON;
         break;
     case 5:
         strcpy( btlMessageText, names[arg3] + 1 );

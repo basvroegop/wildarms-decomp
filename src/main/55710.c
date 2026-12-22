@@ -99,17 +99,17 @@ void Sys_InitMeter( void )
             SetPolyF4( bar );
             SetSemiTrans( bar, 0 );
             SetShadeTex( bar, 1 );
-            bar->r0 = *meterBars[j].unk_4;
-            bar->g0 = *( meterBars[j].unk_4 + 1 );
-            bar->b0 = *( meterBars[j].unk_4 + 2 );
+            bar->r0 = *meterBars[j].color;
+            bar->g0 = *( meterBars[j].color + 1 );
+            bar->b0 = *( meterBars[j].color + 2 );
             bar->x0 = 24;
-            bar->y0 = meterBars[j].unk_0;
+            bar->y0 = meterBars[j].first;
             bar->x1 = 24;
-            bar->y1 = meterBars[j].unk_0;
+            bar->y1 = meterBars[j].first;
             bar->x2 = 24;
-            bar->y2 = *&meterBars[j].unk_2;
+            bar->y2 = *&meterBars[j].last;
             bar->x3 = 24;
-            bar->y3 = *&meterBars[j].unk_2;
+            bar->y3 = *&meterBars[j].last;
         }
     }
     SetRCnt( RCntCNT1, 0xFFFF, RCntMdNOINTR );
@@ -517,8 +517,8 @@ void Btl_Init( void )
         gameState.formation[i] = i;
     }
     Game_InitForces();
-    gameState.unk_430 = 0;
-    gameState.unk_42C = 0;
+    gameState.escapes = 0;
+    gameState.rounds = 0;
     Btl_AddBoxes();
     btlEncounter = -1;
     btlBackdropId = 0xFE;
@@ -708,9 +708,9 @@ s32 Btl_InitField( btlCtx_t *ctx )
     Btl_ResetView( &ctx->fieldView );
     ctx->fieldColorHome.r = ctx->fieldColorHome.g = ctx->fieldColorHome.b = 0x80;
     ctx->fieldColor = ctx->fieldColorHome;
-    ctx->backdropColor.r = fieldDefs[btlBackdropId].unk_0;
-    ctx->backdropColor.g = fieldDefs[btlBackdropId].unk_1;
-    ctx->backdropColor.b = fieldDefs[btlBackdropId].unk_2;
+    ctx->backdropColor.r = fieldDefs[btlBackdropId].r;
+    ctx->backdropColor.g = fieldDefs[btlBackdropId].g;
+    ctx->backdropColor.b = fieldDefs[btlBackdropId].b;
     Btl_ClearBattleStates( ctx, 0 );
     if ( btlBackdropId == 10 ) {
         ctx->fieldColorHome.r = 0x80;
@@ -731,9 +731,9 @@ Loads the image of btlBackdropId (file 0x29 of kind 1) when it has one
 */
 void Btl_StartFieldClutAnim( void )
 {
-    if ( fieldDefs[btlBackdropId].unk_3 != 0 ) {
+    if ( fieldDefs[btlBackdropId].clutW != 0 ) {
         fieldClutAnim = func_8002F6E8( (u8 *)Btl_GetFile( 1, 0x29 ), 0, 0x1ED,
-                                    fieldDefs[btlBackdropId].unk_3, 1 );
+                                    fieldDefs[btlBackdropId].clutW, 1 );
     } else {
         fieldClutAnim = -1;
     }
@@ -1065,30 +1065,30 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
 
     step = Btl_RunMonsterHandler;
     list = &ctx->groups;
-    list->count = btlFile->unk_6;
+    list->count = btlFile->groupCount;
     for ( i = 0; i < list->count; i++ ) {
         list->ids[i] = i;
     }
     list->unk_2594 = 0;
-    for ( g = 0; g < btlFile->unk_6; g++ ) {
-        rec = &btlFile->unk_2C[g];
+    for ( g = 0; g < btlFile->groupCount; g++ ) {
+        rec = &btlFile->groups[g];
         group = &list->group[g];
         group->index = g;
         group->unk_6 = 0;
-        group->name = rec->unk_0.name;
-        group->count = rec->unk_0.count;
+        group->name = rec->monster.name;
+        group->count = rec->monster.count;
         for ( i = 0; i < group->count; i++ ) {
             group->ids[i] = i;
         }
         group->unk_77C = 0;
-        for ( n = 0; n < rec->unk_0.count; n++ ) {
+        for ( n = 0; n < rec->monster.count; n++ ) {
             unit = &group->unit[n];
             unit->slot = n;
             unit->group = g;
             unit->chr = NULL;
-            unit->def = &rec->unk_0;
-            unit->level = rec->unk_0.level;
-            slot = &rec->unk_8C[n];
+            unit->def = &rec->monster;
+            unit->level = rec->monster.level;
+            slot = &rec->slots[n];
             Btl_LoadHp( unit );
             Btl_LoadMp( unit );
             Btl_ClearStates( unit, 0 );
@@ -1096,37 +1096,37 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             Btl_SetupElements( unit, 0 );
             Btl_UpdateGauge( unit, GAUGE_RESET );
             Btl_ResetAbilities( unit, 0 );
-            unit->unk_109[0] = rec->unk_0.unk_80[2];
-            unit->unk_109[1] = rec->unk_0.unk_80[3];
-            unit->unk_10B = rec->unk_0.unk_80[4];
-            unit->unk_10C = rec->unk_0.unk_85;
-            unit->unk_104 = rec->unk_0.unk_6 * 10;
-            unit->unk_106 = rec->unk_0.unk_11 * 10;
-            unit->unk_108 = rec->unk_0.unk_10;
+            unit->unk_109[0] = rec->monster.unk_80[2];
+            unit->unk_109[1] = rec->monster.unk_80[3];
+            unit->unk_10B = rec->monster.unk_80[4];
+            unit->unk_10C = rec->monster.unk_85;
+            unit->unk_104 = rec->monster.unk_6 * 10;
+            unit->unk_106 = rec->monster.unk_11 * 10;
+            unit->unk_108 = rec->monster.unk_10;
             unit->hits = 0;
             unit->hitAmount = 0;
             for ( j = 7; j >= 0; j-- ) {
                 unit->effects[j] = NULL;
             }
-            if ( slot->unk_8 > 0 ) {
-                slot->unk_8 = 0;
+            if ( slot->y > 0 ) {
+                slot->y = 0;
             }
-            unit->home.vx = slot->unk_4;
-            unit->home.vy = slot->unk_8;
-            unit->home.vz = slot->unk_C;
-            unit->offset.vx = rec->unk_0.unk_14;
-            unit->offset.vy = rec->unk_0.unk_18;
-            unit->offset.vz = rec->unk_0.unk_1C;
-            unit->unk_178.vx = rec->unk_0.unk_20;
-            unit->unk_178.vy = rec->unk_0.unk_24;
-            unit->unk_178.vz = rec->unk_0.unk_28;
-            unit->unk_18C = rec->unk_0.unk_8A;
-            unit->unk_188 = slot->unk_0.word;
+            unit->home.vx = slot->x;
+            unit->home.vy = slot->y;
+            unit->home.vz = slot->z;
+            unit->offset.vx = rec->monster.unk_14;
+            unit->offset.vy = rec->monster.unk_18;
+            unit->offset.vz = rec->monster.unk_1C;
+            unit->unk_178.vx = rec->monster.unk_20;
+            unit->unk_178.vy = rec->monster.unk_24;
+            unit->unk_178.vz = rec->monster.unk_28;
+            unit->unk_18C = rec->monster.unk_8A;
+            unit->unk_188 = slot->files.word;
             unit->handler = 0;
             unit->stepFn = step;
             Btl_ClearMove( &unit->move );
             unit->objId = 3;
-            unit->scale = rec->unk_0.unk_12;
+            unit->scale = rec->monster.unk_12;
         }
     }
     return 0;
@@ -1141,12 +1141,12 @@ Sets ctx's two camera points cam.home[0] and cam.home[1] from the battle file
 */
 void Btl_LoadCameraHome( btlCtx_t *ctx )
 {
-    ctx->cam.home[CAM_EYE].vx = btlFile->unk_14;
-    ctx->cam.home[CAM_EYE].vy = btlFile->unk_18;
-    ctx->cam.home[CAM_EYE].vz = btlFile->unk_1C;
-    ctx->cam.home[CAM_AT].vx = btlFile->unk_20;
-    ctx->cam.home[CAM_AT].vy = btlFile->unk_24;
-    ctx->cam.home[CAM_AT].vz = btlFile->unk_28;
+    ctx->cam.home[CAM_EYE].vx = btlFile->eyeX;
+    ctx->cam.home[CAM_EYE].vy = btlFile->eyeY;
+    ctx->cam.home[CAM_EYE].vz = btlFile->eyeZ;
+    ctx->cam.home[CAM_AT].vx = btlFile->atX;
+    ctx->cam.home[CAM_AT].vy = btlFile->atY;
+    ctx->cam.home[CAM_AT].vz = btlFile->atZ;
 }
 
 /*
@@ -1255,10 +1255,10 @@ void Btl_Reset( btlCtx_t *ctx, s32 what )
         if ( D_800D2C50 & 0x2 ) {
             ctx->unk_A = 0;
             ctx->flags |= 0x9;
-            for ( i = 0; eventEncounters[i].unk_0 >= 0; i++ ) {
-                if ( btlEncounter == eventEncounters[i].unk_0 ) {
+            for ( i = 0; eventEncounters[i].id >= 0; i++ ) {
+                if ( btlEncounter == eventEncounters[i].id ) {
                     ctx->flags |= 0x10;
-                    if ( eventEncounters[i].unk_2 ) {
+                    if ( eventEncounters[i].gella ) {
                         ctx->flags |= 0x20;
                     }
                     break;
@@ -1311,15 +1311,15 @@ Caps unk_430 at 9999 and ctx->rounds at 999, and adds ctx->rounds to unk_42C, ca
 */
 void Btl_CountRounds( btlCtx_t *ctx )
 {
-    if ( gameState.unk_430 >= 10000 ) {
-        gameState.unk_430 = 9999;
+    if ( gameState.escapes >= 10000 ) {
+        gameState.escapes = 9999;
     }
     if ( ctx->rounds >= 1000 ) {
         ctx->rounds = 999;
     }
-    gameState.unk_42C += ctx->rounds;
-    if ( gameState.unk_42C >= 10000 ) {
-        gameState.unk_42C = 9999;
+    gameState.rounds += ctx->rounds;
+    if ( gameState.rounds >= 10000 ) {
+        gameState.rounds = 9999;
     }
 }
 
@@ -1328,7 +1328,7 @@ void Btl_CountRounds( btlCtx_t *ctx )
 Btl_Start
 
 Starts a battle: sets up btlCtx (Btl_InitCtx), sets system flag 0x40000000, counts the
-battles in gameState.unk_432 (up to 0xFFFF), takes the picture btlBackdropId from Btl_GetBackdrop,
+battles in gameState.battles (up to 0xFFFF), takes the picture btlBackdropId from Btl_GetBackdrop,
 runs Snd_PlayMusic on D_800D2CCC and resets the context's moves and parts
 ================
 */
@@ -1341,8 +1341,8 @@ void Btl_Start( s32 arg0 )
     D_800D2C50 |= 0x40000000;
     Fld_ShowLayers( 0 );
     btlLoadState = 0;
-    if ( gameState.unk_432 < 0xFFFF ) {
-        gameState.unk_432++;
+    if ( gameState.battles < 0xFFFF ) {
+        gameState.battles++;
     }
     btlBackdropId = Btl_GetBackdrop();
     D_800D2EE0 = 0;
@@ -1861,41 +1861,41 @@ s32 Btl_LoadImages( s32 kind )
         area0 = fieldImageArea0;
         pa = &area0;
         for ( i = 0; i < 2; i++ ) {
-            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
             DrawSync( 0 );
-            LoadImage( &rect, Btl_GetFile( 1, pa->unk_8 ) );
-            setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-            Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 1, pa->unk_A ) );
-            pa->unk_6++;
-            pa->unk_0 += 0x40;
-            pa->unk_8 += 2;
-            pa->unk_A += 2;
+            LoadImage( &rect, Btl_GetFile( 1, pa->clutFile ) );
+            setRECT( &rect, pa->x, pa->y, 0x40, 0x100 );
+            Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 1, pa->imageFile ) );
+            pa->clutY++;
+            pa->x += 0x40;
+            pa->clutFile += 2;
+            pa->imageFile += 2;
         }
         area1 = fieldImageArea1;
         pa = &area1;
         for ( i = 0; i < 4; i++ ) {
-            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
             DrawSync( 0 );
-            LoadImage( &rect, Btl_GetFile( 1, pa->unk_8 ) );
-            setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-            Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 1, pa->unk_A ) );
-            pa->unk_6++;
-            pa->unk_0 += 0x40;
-            pa->unk_8 += 2;
-            pa->unk_A += 2;
+            LoadImage( &rect, Btl_GetFile( 1, pa->clutFile ) );
+            setRECT( &rect, pa->x, pa->y, 0x40, 0x100 );
+            Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 1, pa->imageFile ) );
+            pa->clutY++;
+            pa->x += 0x40;
+            pa->clutFile += 2;
+            pa->imageFile += 2;
         }
         area2 = fieldImageArea2;
         pa = &area2;
         for ( i = 0; i < 2; i++ ) {
-            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
             DrawSync( 0 );
-            LoadImage( &rect, Btl_GetFile( 1, pa->unk_8 ) );
-            setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-            Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 1, pa->unk_A ) );
-            pa->unk_6++;
-            pa->unk_0 += 0x40;
-            pa->unk_8 += 2;
-            pa->unk_A += 2;
+            LoadImage( &rect, Btl_GetFile( 1, pa->clutFile ) );
+            setRECT( &rect, pa->x, pa->y, 0x40, 0x100 );
+            Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 1, pa->imageFile ) );
+            pa->clutY++;
+            pa->x += 0x40;
+            pa->clutFile += 2;
+            pa->imageFile += 2;
         }
         imageAreas[0] = partyImageArea;
         return done;
@@ -1904,15 +1904,15 @@ s32 Btl_LoadImages( s32 kind )
         switch ( imageStep ) {
         case 0:
             for ( i = 0; i < 3; i++ ) {
-                setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+                setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
                 DrawSync( 0 );
-                LoadImage( &rect, Btl_GetFile( 2, pa->unk_8 ) );
-                setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-                Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 2, pa->unk_A ) );
-                pa->unk_0 += 0x40;
-                pa->unk_A += 1;
-                pa->unk_6++;
-                pa->unk_8 += 4;
+                LoadImage( &rect, Btl_GetFile( 2, pa->clutFile ) );
+                setRECT( &rect, pa->x, pa->y, 0x40, 0x100 );
+                Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 2, pa->imageFile ) );
+                pa->x += 0x40;
+                pa->imageFile += 1;
+                pa->clutY++;
+                pa->clutFile += 4;
             }
             imageStep++;
             // fall through
@@ -1932,29 +1932,29 @@ s32 Btl_LoadImages( s32 kind )
         pa = &imageAreas[1];
         if ( imageStep == 0 ) {
             for ( i = 0; i < 6; i++ ) {
-                switch ( btlFile->unk_0[i] ) {
+                switch ( btlFile->imageKinds[i] ) {
                 case 1:
-                    setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+                    setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
                     DrawSync( 0 );
-                    LoadImage( &rect, Btl_GetFile( 3, pa->unk_8 ) );
-                    setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-                    Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 3, pa->unk_A ) );
-                    pa->unk_0 += 0x40;
-                    pa->unk_6++;
-                    pa->unk_A += 2;
+                    LoadImage( &rect, Btl_GetFile( 3, pa->clutFile ) );
+                    setRECT( &rect, pa->x, pa->y, 0x40, 0x100 );
+                    Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 3, pa->imageFile ) );
+                    pa->x += 0x40;
+                    pa->clutY++;
+                    pa->imageFile += 2;
                     break;
                 case 2:
-                    setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+                    setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
                     DrawSync( 0 );
-                    LoadImage( &rect, Btl_GetFile( 3, pa->unk_8 ) );
-                    setRECT( &rect, pa->unk_0, pa->unk_2, 0x80, 0x100 );
-                    Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 3, pa->unk_A ) );
-                    pa->unk_0 += 0x80;
-                    pa->unk_6 += 2;
-                    pa->unk_A += 2;
+                    LoadImage( &rect, Btl_GetFile( 3, pa->clutFile ) );
+                    setRECT( &rect, pa->x, pa->y, 0x80, 0x100 );
+                    Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 3, pa->imageFile ) );
+                    pa->x += 0x80;
+                    pa->clutY += 2;
+                    pa->imageFile += 2;
                     break;
                 }
-                pa->unk_8 += 2;
+                pa->clutFile += 2;
             }
             imageStep++;
         }
@@ -1964,30 +1964,30 @@ s32 Btl_LoadImages( s32 kind )
     case 4:
         area = overlayImageArea;
         imageStep = 0;
-        setRECT( &rect, area.unk_4, area.unk_6, 0x100, 1 );
+        setRECT( &rect, area.clutX, area.clutY, 0x100, 1 );
         DrawSync( 0 );
-        LoadImage( &rect, Btl_GetFile( 6, area.unk_8 ) );
-        setRECT( &rect, area.unk_0, area.unk_2, 0x80, 0x100 );
-        Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 6, area.unk_A ) );
-        area.unk_6 += 2;
-        area.unk_0 += 0x80;
-        area.unk_A += 2;
-        area.unk_8 += 2;
+        LoadImage( &rect, Btl_GetFile( 6, area.clutFile ) );
+        setRECT( &rect, area.x, area.y, 0x80, 0x100 );
+        Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 6, area.imageFile ) );
+        area.clutY += 2;
+        area.x += 0x80;
+        area.imageFile += 2;
+        area.clutFile += 2;
         done = 1;
         break;
     case 7:
         area = overlayImageArea;
         done = 1;
         imageStep = 0;
-        setRECT( &rect, area.unk_4, area.unk_6, 0x100, 1 );
+        setRECT( &rect, area.clutX, area.clutY, 0x100, 1 );
         DrawSync( 0 );
         LoadImage( &rect, Btl_GetFile( 5, D_800D2DC4->unk_2[1] ) );
-        setRECT( &rect, area.unk_0, area.unk_2, 0x40, 0x100 );
+        setRECT( &rect, area.x, area.y, 0x40, 0x100 );
         Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 5, D_800D2DC4->unk_2[2] ) );
-        area.unk_6 += 1;
-        area.unk_0 += 0x40;
-        area.unk_A += 1;
-        area.unk_8 += 1;
+        area.clutY += 1;
+        area.x += 0x40;
+        area.imageFile += 1;
+        area.clutFile += 1;
         break;
     }
     return done;
@@ -2006,17 +2006,17 @@ void Btl_AddBoxes( void )
     btlBox_t *box;
 
     box = &btlMsgBox;
-    box->unk_1C.x = 24;
-    box->unk_1C.y = 24;
-    box->unk_1C.w = 272;
-    box->unk_1C.h = 32;
-    Menu_AddPanel( &box->unk_4, 0, &box->unk_1C, PANELF_NO_SHADOW | PANELF_INSTANT );
+    box->rect.x = 24;
+    box->rect.y = 24;
+    box->rect.w = 272;
+    box->rect.h = 32;
+    Menu_AddPanel( &box->panel, 0, &box->rect, PANELF_NO_SHADOW | PANELF_INSTANT );
     box = &btlStatusBox;
-    box->unk_1C.x = 0;
-    box->unk_1C.y = 200;
-    box->unk_1C.w = 320;
-    box->unk_1C.h = 32;
-    Menu_AddPanel( &box->unk_4, 0, &box->unk_1C,
+    box->rect.x = 0;
+    box->rect.y = 200;
+    box->rect.w = 320;
+    box->rect.h = 32;
+    Menu_AddPanel( &box->panel, 0, &box->rect,
                    PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
 }
 
@@ -2034,16 +2034,16 @@ void Btl_OpenBoxes( btlCtx_t *ctx )
     s32 i;
 
     box = &btlMsgBox;
-    Menu_OpenPanel( &box->unk_4, &box->unk_1C, PANELF_NO_SHADOW | PANELF_INSTANT );
-    box->unk_0 = 0;
-    box->unk_24 = 0;
+    Menu_OpenPanel( &box->panel, &box->rect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    box->state = 0;
+    box->timer = 0;
     for ( i = 0; i < 11; i++ ) {
         ctx->nums[i].state = 0;
     }
     box = &btlStatusBox;
-    Menu_OpenPanel( &box->unk_4, &box->unk_1C, PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
-    box->unk_0 = 0;
-    box->unk_24 = 0;
+    Menu_OpenPanel( &box->panel, &box->rect, PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
+    box->state = 0;
+    box->timer = 0;
     for ( i = 0; i < 11; i++ ) {
         ctx->nums[i].state = 0;
     }
@@ -2058,8 +2058,8 @@ Closes the panels of btlMsgBox and btlStatusBox (Menu_ClosePanel)
 */
 void Btl_CloseBoxes( void )
 {
-    Menu_ClosePanel( &btlMsgBox.unk_4 );
-    Menu_ClosePanel( &btlStatusBox.unk_4 );
+    Menu_ClosePanel( &btlMsgBox.panel );
+    Menu_ClosePanel( &btlStatusBox.panel );
 }
 
 /*
@@ -2084,14 +2084,14 @@ void Btl_DrawBoxes( btlCtx_t *ctx, u_long **ot, s32 buf )
     s32                 n;
 
     box = &btlMsgBox;
-    if ( box->unk_0 ) {
-        if ( box->unk_2 & 0x2 ) {
-            box->unk_24 = 127;
+    if ( box->state ) {
+        if ( box->flags & BOXF_HOLD ) {
+            box->timer = 127;
         }
-        if ( box->unk_24 ) {
+        if ( box->timer ) {
             o = ot[4];
-            Menu_SetDrawTarget( o, &box->unk_4 );
-            w = box->unk_28;
+            Menu_SetDrawTarget( o, &box->panel );
+            w = box->textW;
             if ( w < 0 ) {
                 tx = 8;
                 w = 248;
@@ -2100,43 +2100,43 @@ void Btl_DrawBoxes( btlCtx_t *ctx, u_long **ot, s32 buf )
             }
             Menu_DrawSprt( tx, 10, w, 12, 0, 244, 0x3C0, 0x10F );
             Menu_SetTPage( 0x100, 0x1F4 );
-            if ( box->unk_2 & 0x4 ) {
-                n = box->unk_3;
+            if ( box->flags & BOXF_ICON ) {
+                n = box->icon;
                 Menu_DrawSprt( tx - 6, 10, 12, 12, n % 20 * 12, n / 20 * 12,
                                itemNames[n]->palette * 16, 0x1F3 );
                 Menu_SetTPage( 0x340, 0x100 );
             }
-            Menu_DrawPanel( &box->unk_4, o, buf, 0 );
-            if ( --box->unk_24 == 0 ) {
-                box->unk_0 = 0;
+            Menu_DrawPanel( &box->panel, o, buf, 0 );
+            if ( --box->timer == 0 ) {
+                box->state = 0;
             }
         } else {
-            box->unk_0 = 0;
+            box->state = 0;
         }
-        if ( box->unk_0 != 1 && ( box->unk_2 & 0x1 ) && ( ctx->pressed & 0x80 ) ) {
-            box->unk_24 = 0;
-            box->unk_0 = 0;
+        if ( box->state != 1 && ( box->flags & BOXF_SKIP ) && ( ctx->pressed & 0x80 ) ) {
+            box->timer = 0;
+            box->state = 0;
         }
-        if ( box->unk_0 == 1 ) {
-            box->unk_0++;
+        if ( box->state == 1 ) {
+            box->state++;
         }
     }
     box = &btlStatusBox;
-    if ( box->unk_0 ) {
+    if ( box->state ) {
         prim = &btlBackdrops[buf][1];
-        x = gameSettings.screenX + box->unk_4.rect.x;
-        y = gameSettings.screenY + box->unk_4.rect.y;
+        x = gameSettings.screenX + box->panel.rect.x;
+        y = gameSettings.screenY + box->panel.rect.y;
         SetSemiTrans( prim, 1 );
         setRGB0( prim, 0x20, 0x20, 0x20 );
         setRGB1( prim, 0x20, 0x20, 0x20 );
         setRGB2( prim, 0x20, 0x20, 0x20 );
         setRGB3( prim, 0x20, 0x20, 0x20 );
-        setXYWH( prim, x, y, box->unk_4.rect.w, box->unk_4.rect.h );
+        setXYWH( prim, x, y, box->panel.rect.w, box->panel.rect.h );
         o = ot[4];
-        Btl_DrawPartyStatus( &box->unk_4, o, buf );
+        Btl_DrawPartyStatus( &box->panel, o, buf );
         addPrim( o, prim );
         Btl_AddDrMode( o, 2 );
-        Menu_DrawPanel( &box->unk_4, o, buf, 0 );
+        Menu_DrawPanel( &box->panel, o, buf, 0 );
     }
 }
 
@@ -2310,9 +2310,9 @@ void Btl_StackNums( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
         } else {
             numOffsets[list[i]] = 0;
         }
-        numOffsets[list[i]] += -scale * ( numCounts[num->objId].unk_0 - 1 );
-        numOffsets[list[i]] += scale * numCounts[num->objId].unk_1;
-        numCounts[num->objId].unk_1++;
+        numOffsets[list[i]] += -scale * ( numCounts[num->objId].count - 1 );
+        numOffsets[list[i]] += scale * numCounts[num->objId].placed;
+        numCounts[num->objId].placed++;
         numOffsets[list[i]] += -rcos( angle ) * step / 4096;
     }
 }
@@ -2349,7 +2349,7 @@ void Btl_DrawNums( btlCtx_t *ctx, u_long **ot, s32 buf )
 
     flags = 0;
     for ( i = 0; i < 11; i++ ) {
-        numCounts[i].unk_0 = numCounts[i].unk_1 = 0;
+        numCounts[i].count = numCounts[i].placed = 0;
     }
     otherNumCount = 0;
     partyNumCount = 0;
@@ -2357,7 +2357,7 @@ void Btl_DrawNums( btlCtx_t *ctx, u_long **ot, s32 buf )
         num = &ctx->nums[i];
         obj = &btlObjs[num->objId];
         if ( num->state != 0 && obj->depth > 0 ) {
-            numCounts[num->objId].unk_0++;
+            numCounts[num->objId].count++;
             if ( num->objId < 3 ) {
                 for ( k = 0; k < partySize; k++ ) {
                     if ( i == partyList.ids[k] ) {

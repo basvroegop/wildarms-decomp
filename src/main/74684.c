@@ -537,7 +537,7 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 5:
         if ( Btl_ShotTurnsDone( ctx ) ) {
             func_800A2E04( ctx, unit );
-            if ( btlMsgBox.unk_0 == 0 ) {
+            if ( btlMsgBox.state == 0 ) {
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
                 Btl_ShowMessage( BTL_MSG_CRITICAL, 0, 0, 0, 0, 0 );
             }
@@ -1019,7 +1019,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             func_80071740( (s32)ctx, 3, unit->cmd->action, 0 );
             break;
         case 1:
-            if ( btlMsgBox.unk_0 == 0 ) {
+            if ( btlMsgBox.state == 0 ) {
                 func_80071740( (s32)ctx, 3, unit->cmd->action, 2 );
                 unit->step = 0;
                 unit->handler = UNITH_RUN_SKILL;
@@ -1085,7 +1085,7 @@ s32 Btl_MonsterRunAway( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
         break;
     case 1:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             unit->step++;
             Btl_SetBit( unit, unit->stateBits, UST_DOWN );
             Snd_Play( 0x44 );
@@ -1130,7 +1130,7 @@ s32 Btl_MonsterRestless( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Btl_ShowMessage( BTL_MSG_RESTLESS, ctx->group, ctx->slot, 0, 0, 0, 0 );
         ctx->cam.handler[CAM_EYE] = CAMH_HOME;
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
-    } else if ( btlMsgBox.unk_0 == 0 ) {
+    } else if ( btlMsgBox.state == 0 ) {
         unit->step = 0;
         unit->handler = UNITH_IDLE;
     }

@@ -1799,17 +1799,17 @@ void func_8018087C( btlCtx_t *ctx, btlEffect_t *rec )
     DrawSync( 0 );
     unit = btlEffectArgs[rec - btlEffects].target;
     unit->flags |= 0x8000;
-    pa->unk_6 += unit->slot;
+    pa->clutY += unit->slot;
     switch ( rec->step ) {
     case 1:
         i = 0;  // retail clears the row count before the step's stores
         rec->step++;
         rec->timer = 0;
         for ( ; i < 1; i++ ) {
-            setRECT( &rect, pa->unk_4, pa->unk_6, 0x70, 1 );
+            setRECT( &rect, pa->clutX, pa->clutY, 0x70, 1 );
             StoreImage( &rect, (u_long *)D_801814B0[unit->slot + i] );
             DrawSync( 0 );
-            pa->unk_6++;
+            pa->clutY++;
         }
         break;
     case 2:
@@ -1870,10 +1870,10 @@ void func_8018087C( btlCtx_t *ctx, btlEffect_t *rec )
                     }
                     *dst++ = r | ( g << 5 ) | ( b << 10 ) | ( *src++ & 0x8000 );
                 }
-                setRECT( &rect, pa->unk_4, pa->unk_6, 0x70, 1 );
+                setRECT( &rect, pa->clutX, pa->clutY, 0x70, 1 );
                 LoadImage( &rect, (u_long *)D_801814B0[3] );
                 DrawSync( 0 );
-                pa->unk_6++;
+                pa->clutY++;
             }
         }
         break;
@@ -1932,10 +1932,10 @@ void func_8018087C( btlCtx_t *ctx, btlEffect_t *rec )
                     }
                     *dst++ = r | ( g << 5 ) | ( b << 10 ) | ( *src++ & 0x8000 );
                 }
-                setRECT( &rect, pa->unk_4, pa->unk_6, 0x70, 1 );
+                setRECT( &rect, pa->clutX, pa->clutY, 0x70, 1 );
                 LoadImage( &rect, (u_long *)D_801814B0[3] );
                 DrawSync( 0 );
-                pa->unk_6++;
+                pa->clutY++;
             }
         }
         break;

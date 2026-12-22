@@ -66,7 +66,7 @@ s32 func_8008FA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 1:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             ret = 1;
         }
         break;
@@ -93,7 +93,7 @@ s32 func_8008FB5C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Snd_Play( 5 );
         break;
     case 1:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             ret = 1;
         }
         break;
@@ -146,7 +146,7 @@ s32 func_8008FCA4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         break;
     case 1:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             ret = 1;
         }
         break;

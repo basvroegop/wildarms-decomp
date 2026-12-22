@@ -865,19 +865,25 @@ typedef struct {
     u8  unk_C[8];                   // parallel to unk_4; its extent is assumed
 } UnkList_801179E8;
 
-// 55710 sets up the panel unk_4 at the rect unk_1C (Btl_CountRounds). The battle state handlers
-// clear unk_0; retail orders those stores as in-struct references. Two objects have this type,
-// btlStatusBox and btlMsgBox (55710's Btl_AddBoxes..Btl_DrawBoxes reach both at the same
-// offsets); 0x2C bytes, the size that puts btlStatusBox's end at D_80114CFC
+// A box of the battle screen (invented names, R7): btlMsgBox, the message box Btl_ShowMessage
+// (6C9EC) fills, and btlStatusBox, the party's status panel; 55710 sets up their panels
+// (Btl_AddBoxes) and draws them (Btl_DrawBoxes). The battle state handlers clear state; retail
+// orders those stores as in-struct references. 0x2C bytes, the size that puts btlStatusBox's end at
+// D_80114CFC
 typedef struct {
-    s16         unk_0;
-    u8          unk_2;
-    u8          unk_3;
-    menuPanel_t unk_4;
-    RECT        unk_1C;
-    s32         unk_24;
-    s32         unk_28;
+    s16         state;      // 0 closed; 1 just opened (the button cannot close it yet), then 2
+    u8          flags;      // BOXF_*
+    u8          icon;       // the item whose icon BOXF_ICON shows beside the text (itemNames)
+    menuPanel_t panel;
+    RECT        rect;       // where the panel is (Btl_AddBoxes)
+    s32         timer;      // frames left to show it (40 from Btl_ShowMessage)
+    s32         textW;      // the text's width (Btl_PrintMessage), negative: the whole box
 } btlBox_t;
+
+// btlBox_t.flags (invented names, R7; Btl_ShowMessage's arg5)
+#define BOXF_SKIP               0x1     // button 0x80 closes it once it is shown
+#define BOXF_HOLD               0x2     // stays up: the timer is held at 127
+#define BOXF_ICON               0x4     // shows the item icon (Btl_ShowMessage, kind 4)
 
 // one of the 24-byte records of the pool btlLines, a line in 3D with a colour at each end
 // (invented names, R7); a line set takes count of them from first
@@ -1008,15 +1014,16 @@ extern LINE_G2          *btlLinePrims[2];   // 256 (6491C's Btl_DrawLineSets)
 extern btlObjView_t     btlObjViews[12];    // .bss (6491C, 55710)
 extern btlAnimObj_t     *btlAnimObjs;       // 72 animated sprite objects (55710, 8CCB8)
 extern UnkList_801179E8 btlRemovals;    // the units to take out (Btl_QueueRemoval)
-extern btlBox_t btlStatusBox;
+extern btlBox_t         btlStatusBox;      // the party's status panel (Btl_DrawPartyStatus)
 extern btlEffect_t      *btlEffects;        // the 32 effect records (55710, 7762C, 8CCB8)
 extern s16              btlEffectList[32];  // the indices of those in use, -1 ends (55710, 7762C,
                                             // 8CCB8)
 extern u32              btlButtons;         // the controller's buttons; set by Btl_Frame (55710,
                                             // $gp), read by Btl_PickEncounter (5BA18)
-extern btlBox_t btlMsgBox;       // unk_0 tested by the 7D52C state machine (62670,
-                                            // 712B4, 7762C, 7D52C, 7EDCC)
-extern s32              btlLoadState;         // .sbss common: cleared when a battle starts
+extern btlBox_t         btlMsgBox;          // the message box; state tested by the 7D52C state
+                                            // machine (62670, 712B4, 7762C, 7D52C, 7EDCC)
+extern s32              btlLoadState;       // .sbss common: the read of the battle field (Btl_LoadFile
+                                            // kind 1), -1 once it is in; cleared when a battle starts
                                             // (Btl_Start, 55710, through $gp); 7EDCC, 546B4
 extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches: the battle
                                             // overlays point it at a place (cdef08, cdef09)

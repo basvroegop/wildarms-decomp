@@ -234,7 +234,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( forceStartKind > 0 ) {
             func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 1 );
         }
-        if ( btlMsgBox.unk_0 == 0 && ( obj->anim.flags & 0x1 ) ) {
+        if ( btlMsgBox.state == 0 && ( obj->anim.flags & 0x1 ) ) {
             unit->step++;
             if ( forceStartKind > 0 ) {
                 func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 2 );
@@ -797,7 +797,7 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 1:
     case 2:
-        if ( ( obj->anim.flags & 0x1 ) && btlMsgBox.unk_0 == 0 ) {
+        if ( ( obj->anim.flags & 0x1 ) && btlMsgBox.state == 0 ) {
             if ( unit->step == 1 ) {
                 Btl_SetDown( ctx, unit );
             }
@@ -891,8 +891,8 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_ShotOverMove( ctx, &unit->move, 3 );
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
-            btlMsgBox.unk_24 = 20;
-        } else if ( btlMsgBox.unk_0 == 0 ) {
+            btlMsgBox.timer = 20;
+        } else if ( btlMsgBox.state == 0 ) {
             func_80071740( (s32)ctx, 0, unit->cmd->action, 2 );
             unit->step = 0;
             unit->handler = UNITH_RUN_SKILL;
@@ -928,14 +928,14 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, kind, 0, 0, 0 );
-            btlMsgBox.unk_24 = 20;
+            btlMsgBox.timer = 20;
             gameState.fastDraws[unit->cmd->unk_2].id &= 0xF;
             unit->cmd->action &= 0xF;
             break;
         miss:
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
-            btlMsgBox.unk_24 = 20;
+            btlMsgBox.timer = 20;
             if ( Btl_TestBit( unit->stateBits, UST_NULLIFY )
                  || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
                 Btl_ClearCmds( 0, unit->group, unit->slot );
@@ -945,7 +945,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_StartCmd( ctx, unit, unit->cmd->kind );
             break;
         case 1:
-            if ( btlMsgBox.unk_0 == 0 ) {
+            if ( btlMsgBox.state == 0 ) {
                 func_80071740( (s32)ctx, 1, unit->cmd->action, 2 );
                 if ( gameState.chars[CHAR_JACK].mp - gameState.fastDraws[unit->cmd->unk_2].cost
                      < 0 ) {
@@ -978,7 +978,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             break;
         case 2:
-            if ( btlMsgBox.unk_0 == 0 ) {
+            if ( btlMsgBox.state == 0 ) {
                 unit->step = 0;
                 unit->handler = UNITH_IDLE;
             }
@@ -1046,7 +1046,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             break;
         case 3:
-            if ( btlMsgBox.unk_0 == 0 ) {
+            if ( btlMsgBox.state == 0 ) {
                 Btl_ResetPartyPose( ctx, unit->slot );
                 unit->step = 0;
                 unit->handler = UNITH_IDLE;
@@ -1167,7 +1167,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Btl_StartSpiral( ctx, unit, unit->cmd->action );
         break;
     case 2:
-        if ( btlMsgBox.unk_0 == 0 && btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
+        if ( btlMsgBox.state == 0 && btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
             btlEffectsLeft = 0;
             func_80071740( (s32)ctx, 5, unit->cmd->action, 2 );
             Btl_IdlePartyUnit( ctx, ctx->slot );
@@ -1385,7 +1385,7 @@ s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 105:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             func_80071A54();
             unit->step = 0;
             unit->handler = UNITH_IDLE;

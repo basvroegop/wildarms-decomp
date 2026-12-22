@@ -643,10 +643,12 @@ typedef struct {
     s32                 formation[3];   // the party's character ids in their battle order ("Unit:
                                         // Change unit formation.", Btl_FormationWinUpdate; 55710
                                         // builds partyList from it) (= D_801341F8)
-    u32                 unk_42C;        // 55710 clears it (= D_80134204)
-    u16                 unk_430;        // counted up by 62670 (capped at 9999 by 55710;
-                                        // = D_80134208)
-    u16                 unk_432;        // (= D_8013420A; 55710)
+    u32                 rounds;         // the battle rounds fought, up to 9999 (55710's
+                                        // Btl_CountRounds; invented names, R7) (= D_80134204)
+    u16                 escapes;        // the battles run from (62670's Btl_StateInput), up to
+                                        // 9999 (= D_80134208)
+    u16                 battles;        // the battles fought, up to 0xFFFF (Btl_Start)
+                                        // (= D_8013420A)
     s16                 charMaps[3];    // per character id: the map the character is on
                                         // (charStarts; Fld_SetLeader changes to the new
                                         // leader's; 515FC shows its placeNames entry; invented

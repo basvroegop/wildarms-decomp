@@ -2562,7 +2562,7 @@ void Btl_ClearStatusPanels( s32 arg0 )
 {
     s32 i;
 
-    btlStatusBox.unk_0 = 1;
+    btlStatusBox.state = 1;
     for ( i = 0; i < 4; i++ ) {
         D_80114CFC[i] = 0;
         D_80114D00[i] = 0;

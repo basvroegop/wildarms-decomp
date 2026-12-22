@@ -352,31 +352,31 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
         unit->step++;
         break;
     case 35:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             Btl_ShowMessage( msg + 1, 0, 0, target->level, 0, 1 );
             unit->step++;
         }
         break;
     case 36:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             Btl_ShowMessage( msg + 2, 0, 0, target->hp, target->maxHp, 1 );
             unit->step++;
         }
         break;
     case 37:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             Btl_ShowMessage( msg + 3, 0, 0, target->mp, target->maxMp, 1 );
             unit->step++;
         }
         break;
     case 38:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             Btl_ShowMessage( msg + 4, 0, 0, Btl_LowestBit( target->weakElements, 8 ) + 1, 0, 1 );
             unit->step++;
         }
         break;
     case 39:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             Btl_FreeLineSets();
             done = 1;
             Btl_CastSpell( ctx );

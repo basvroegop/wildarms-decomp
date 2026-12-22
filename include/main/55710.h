@@ -6,76 +6,79 @@
 #include "common.h"
 #include "main/btl_local.h"
 
-// one of the eight time bars of the debug meter
+// one of the eight time bars of the debug meter (invented names, R7)
 typedef struct {
-    s16 unk_0;                  /* first row */
-    s16 unk_2;                  /* last row */
-    s16 unk_4[3];               /* colour */
+    s16 first;                  /* first row */
+    s16 last;                   /* last row */
+    s16 color[3];
 } meterBar_t;
 
-// per btlObjs record, its number records in this frame (Btl_DrawNums counts them in unk_0;
-// Btl_StackNums reads unk_0 and steps unk_1)
+// per btlObjs record, its number records in this frame (invented names, R7)
 typedef struct {
-    u8  unk_0;
-    u8  unk_1;
+    u8  count;                  /* live ones on the record (Btl_DrawNums) */
+    u8  placed;                 /* stacked so far (Btl_StackNums) */
 } btlNumCount_t;
 
-// the entry of fieldDefs per btlBackdropId (Btl_InitField, Btl_StartFieldClutAnim)
+// the entry of fieldDefs per battle field btlBackdropId (Btl_InitField, Btl_StartFieldClutAnim;
+// invented names, R7)
 typedef struct {
-    u8  unk_0;
-    u8  unk_1;
-    u8  unk_2;
-    u8  unk_3;                  /* width of the image Btl_StartFieldClutAnim loads, 0 none */
+    u8  r;                      /* the backdrop's colour (ctx->backdropColor) */
+    u8  g;
+    u8  b;
+    u8  clutW;                  /* the width of the CLUT the field's colour lists cycle, 0 none */
 } btlFieldDef_t;
 
+// an event battle (eventEncounters; invented names, R7)
 typedef struct {
-    s16 unk_0;                  /* compared with btlEncounter, -1 ends */
-    s16 unk_2;                  /* flag */
+    s16 id;                     /* the encounter, compared with btlEncounter, -1 ends */
+    s16 gella;                  /* nonzero: BTLF_EVENT_GELLA too */
 } eventEncounter_t;
 
-// copied whole by Btl_LoadImages and Btl_EffectFadeOut (8CCB8)
+// where one Btl_GetFile kind's images go in VRAM (copied whole by Btl_LoadImages and 8CCB8's
+// Btl_EffectFadeOut; invented names, R7)
 typedef struct {
-    s16 unk_0;                  /* VRAM x? */
-    s16 unk_2;                  /* VRAM y? */
-    s16 unk_4;
-    s16 unk_6;
-    s16 unk_8;
-    s16 unk_A;
+    s16 x;                      /* the image's place (Sys_LzLoadImage) */
+    s16 y;
+    s16 clutX;                  /* its CLUT row (LoadImage) */
+    s16 clutY;
+    s16 clutFile;               /* the file ids of both */
+    s16 imageFile;
 } btlImageArea_t;
 
-// one unit slot of a battle file group (Btl_InitGroups; placeholder names, R7)
+// one unit slot of a battle file group (Btl_InitGroups; invented names, R7)
 typedef struct {
     union {
         s32 word;           // the unit's unk_188, copied whole (Btl_InitGroups)
         u8  file[4];        // its four file ids, kind 4: the model, its second file, the second
                             // model, the animation (62670's Btl_StateLoadMonsters)
-    }       unk_0;
-    s32     unk_4;          // unk_4..unk_C: the unit's start unk_158; unk_8 is raised to 0
-    s32     unk_8;
-    s32     unk_C;
+    }       files;
+    s32     x;              // the unit's start unk_158; y is raised to 0
+    s32     y;
+    s32     z;
 } btlFileSlot_t;
 
-// a group of the battle file: its record, which the units point at (unit->unk_8), and its four
-// unit slots
+// a group of the battle file: its monster record, which the units point at (unit->def), and its
+// four unit slots
 typedef struct {
-    btlMonster_t            unk_0;
-    btlFileSlot_t    unk_8C[4];
+    btlMonster_t            monster;
+    btlFileSlot_t           slots[4];
 } btlFileGroup_t;
 
 // the start of the battle file Btl_GetFile( 3, 0 ), which 62670's Btl_StatePartyEnter keeps in
-// btlFile (invented name, R7; member names placeholders)
+// btlFile (invented names, R7)
 typedef struct {
-    u8      unk_0[0x6];     // Btl_LoadImages reads bytes from the start
-    s16     unk_6;          // a count (Btl_InitGroups; 62670's Btl_StateLoadMonsters)
+    u8      imageKinds[0x6];    // per image slot: 1 a 64-wide image, 2 a 128-wide one
+                                // (Btl_LoadImages)
+    s16     groupCount;         // the groups (Btl_InitGroups; 62670's Btl_StateLoadMonsters)
     u8      unk_8[0xC];
-    s32     unk_14;         // x, y, z of the camera's two points (Btl_LoadCameraHome)
-    s32     unk_18;
-    s32     unk_1C;
-    s32     unk_20;
-    s32     unk_24;
-    s32     unk_28;
-    btlFileGroup_t unk_2C[4];    // the groups, unk_6 of them (Btl_InitGroups); guess: 4,
-                                        // since the party is ctx->groups.group[GROUP_PARTY]
+    s32     eyeX;               // the camera's two points (Btl_LoadCameraHome)
+    s32     eyeY;
+    s32     eyeZ;
+    s32     atX;
+    s32     atY;
+    s32     atZ;
+    btlFileGroup_t groups[4];   // the groups, groupCount of them (Btl_InitGroups); guess: 4,
+                                // since the party is ctx->groups.group[GROUP_PARTY]
 } btlFile_t;
 
 // .data

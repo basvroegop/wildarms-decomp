@@ -519,7 +519,7 @@ s32 func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit )
         }
         break;
     case 2:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             done = 1;
         }
         break;

@@ -233,25 +233,25 @@ s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
         D_800D2A64 = 3;
         D_800D2A68 = 0;
         ctx->step++;
-    } else if ( D_800D2A60 < btlFile->unk_6 ) {
+    } else if ( D_800D2A60 < btlFile->groupCount ) {
         n = D_800D2A5C++;
-        group = &btlFile->unk_2C[D_800D2A60];
-        if ( n < group->unk_0.count ) {
-            slot = &group->unk_8C[n];
+        group = &btlFile->groups[D_800D2A60];
+        if ( n < group->monster.count ) {
+            slot = &group->slots[n];
             unit = &ctx->groups.group[D_800D2A60].unit[n];
             unit->objId = D_800D2A64++;
             rec = &btlObjs[unit->objId];
             tex = &rec->mesh;
-            tex->data = (u8 *)Btl_GetFile( 4, slot->unk_0.file[0] );
+            tex->data = (u8 *)Btl_GetFile( 4, slot->files.file[0] );
             tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
-            if ( group->unk_0.unk_1[0] != 0xFF ) {
-                Btl_SetMeshTexture( tex, ( group->unk_0.unk_1[0] << 6 ) + 0x140, 0, 0,
-                               group->unk_0.unk_1[1] + 0x1E0, group->unk_0.unk_1[2] );
+            if ( group->monster.unk_1[0] != 0xFF ) {
+                Btl_SetMeshTexture( tex, ( group->monster.unk_1[0] << 6 ) + 0x140, 0, 0,
+                               group->monster.unk_1[1] + 0x1E0, group->monster.unk_1[2] );
             }
-            rec->normals = Btl_GetFile( 4, slot->unk_0.file[1] );
+            rec->normals = Btl_GetFile( 4, slot->files.file[1] );
             tex = &rec->shadowMesh;
-            tex->data = (u8 *)Btl_GetFile( 4, slot->unk_0.file[2] );
+            tex->data = (u8 *)Btl_GetFile( 4, slot->files.file[2] );
             tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             tex->cursor = (u_long *)( tex->data + 0xC );
@@ -260,7 +260,7 @@ s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
             anim = &rec->anim;
             anim->next = 0;
             anim->loaded = 0xFF;
-            anim->unk_19 = slot->unk_0.file[3];
+            anim->unk_19 = slot->files.file[3];
             anim->flags = 0;
             Btl_AnimateObj( unit->objId, ctx );
             Btl_ResetView( &rec->view );
@@ -382,7 +382,7 @@ s32 Btl_StateEncounter( btlCtx_t *ctx )
         case BTLF_FIRST:
             break;
         }
-    } else if ( btlMsgBox.unk_0 == 0 ) {
+    } else if ( btlMsgBox.state == 0 ) {
         if ( ctx->flags & BTLF_FIRST ) {
             Btl_SetState( ctx, BTL_STATE_INPUT );
         } else {
@@ -400,7 +400,7 @@ battle menu (Btl_ForEachUnit UNITS_MARK_DOWN); steps 1, 2 wait two frames, then 
 (BTLF_INPUT), unless every unit fights on Auto Battle (D_800D2EDA bits 0 and 1: BTL_STATE_TURN
 at once). Once the menu is done (D_800D2C50 bit 2 clear): the party's choice 2 (party->unk_6)
 runs away (BTL_MSG_RUNS_AWAY; Btl_TryRun says whether it works: BTL_STATE_RUN, or its failed
-part at step 10; gameState.unk_430 counts the escapes), anything else starts the turn
+part at step 10; gameState.escapes counts the escapes), anything else starts the turn
 ================
 */
 s32 Btl_StateInput( btlCtx_t *ctx )
@@ -418,7 +418,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
         if ( ++ctx->step == 3 ) {
             if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
                 ctx->flags |= BTLF_INPUT;
-                btlStatusBox.unk_0 = 0;
+                btlStatusBox.state = 0;
             } else {
                 Btl_SetState( ctx, BTL_STATE_TURN );
             }
@@ -434,7 +434,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
         if ( leader == 2 ) {
             if ( Btl_TryRun( ctx ) == leader ) {
                 Btl_ShowMessage( BTL_MSG_RUNS_AWAY, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
-                gameState.unk_430++;
+                gameState.escapes++;
                 Btl_SetState( ctx, BTL_STATE_RUN );
             } else {
                 Btl_ShowMessage( BTL_MSG_RUNS_AWAY, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
@@ -465,7 +465,7 @@ s32 Btl_StateRunFailed( btlCtx_t *ctx )
 
     switch ( ctx->step ) {
     case 0:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             ctx->step++;
             func_8002DB64( 1 );
         }
@@ -544,7 +544,7 @@ s32 Btl_StateRun( btlCtx_t *ctx )
         break;
     case 2:
     case 12:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             if ( ctx->step == 2 ) {
                 Btl_SetState( ctx, BTL_STATE_END );
             } else {
@@ -571,14 +571,14 @@ s32 Btl_StateRun( btlCtx_t *ctx )
 Btl_StateEnd
 
 BTL_STATE_END (invented name, R7): waits for the message box and fades out, then books the
-battle's counts (Btl_CountRounds: the rounds into gameState.unk_42C) and fades in; bit 0x8000 of
+battle's counts (Btl_CountRounds: the rounds into gameState.rounds) and fades in; bit 0x8000 of
 step makes Btl_Frame (55710) leave the battle (Btl_Leave)
 ================
 */
 s32 Btl_StateEnd( btlCtx_t *ctx )
 {
     if ( ctx->step == 0 ) {
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             ctx->step++;
             func_8002DB64( 0 );
         }
@@ -763,11 +763,11 @@ s32 Btl_StateActed( btlCtx_t *ctx )
                 func_80024560();
             }
             if ( ctx->flags & BTLF_EVENT ) {
-                btlStatusBox.unk_0 = 0;
+                btlStatusBox.state = 0;
                 Btl_SetState( ctx, BTL_STATE_EVENT_END );
             } else if ( ctx->exp != 0 ) {
                 Snd_PlayMusic( 2 );
-                btlStatusBox.unk_0 = 0;
+                btlStatusBox.state = 0;
                 Btl_SetState( ctx, BTL_STATE_VICTORY );
             } else {
                 Btl_SetState( ctx, BTL_STATE_WON_NO_EXP );
@@ -787,7 +787,7 @@ s32 Btl_StateActed( btlCtx_t *ctx )
             ctx->cam.handler[CAM_EYE] = CAMH_HOME;
             ctx->cam.handler[CAM_AT] = CAMH_HOME;
             Snd_PlayMusic( 1 );
-            btlStatusBox.unk_0 = 0;
+            btlStatusBox.state = 0;
             Btl_SetState( ctx, BTL_STATE_END );
             D_800D2C50 |= 0x8000;
             Btl_ShowMessage( BTL_MSG_EXHAUSTED, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
@@ -955,7 +955,7 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
     case 5:
     case 7:
     case 9:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             ctx->step++;
         }
         break;
@@ -997,7 +997,7 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
         }
         break;
     case 11:
-        if ( btlMsgBox.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             ctx->step = 10;
         }
         break;
