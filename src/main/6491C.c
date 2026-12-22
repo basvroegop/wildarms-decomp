@@ -1,4 +1,7 @@
-// 6491C.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 6491C.c -- the battle's drawing: the state dispatch (Btl_RunState), the models' animation
+// scripts (part poses and matrices), the animated sprites, the meshes (model, shadow, field), the
+// TMD models and the lines, the camera and the draw passes of Btl_Draw, the model and line-set
+// records (invented names, R7; placeholder unit name, reports/units.md section 5)
 
 #define D_8012D790_AS_POINTER   /* decision I: see 13CAC.h */
 #include "common.h"
@@ -13,6 +16,8 @@
 extern s32              *D_8012D790;    // RULE-EXCEPTION: R2, decision I (see above)
 
 s16 partySize;                      /* .sbss common: this unit reaches it through $gp */
+
+/* ===== The battle states ===== */
 
 /*
 ================
@@ -43,6 +48,8 @@ s32 Btl_RunState( s32 state, btlCtx_t *ctx )
     }
     return 0;
 }
+
+/* ===== The models' animation scripts ===== */
 
 /*
 ================
@@ -328,6 +335,8 @@ void Btl_ComposePart( btlObj_t *obj, s32 idx )
     obj->parts[idx].dirty = 0;
 }
 
+/* ===== The animated sprites (quad animations) ===== */
+
 INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_StepQuadAnim);
 #ifdef NON_MATCHING
 // NON_MATCHING: one instruction: retail has the constant 1 of "--mdl->unk_14 == 1" in a2 from
@@ -470,6 +479,8 @@ held:
 #endif
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_DrawQuadAnim);
+
+/* ===== The meshes: model, shadow and field ===== */
 
 /*
 ================
@@ -665,8 +676,8 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_MarkGroundFaces);
 ================
 Btl_DrawFieldMesh
 
-Draws the first block of each group of tex's model (kind 0x8, Btl_DrawFieldBlock) at the depth of pos,
-into ot[0] at 11 when fieldInBack flags the background btlBackdropId, else into ot[2] at 14, in the
+Draws the first block of each group of tex's model (kind 0x8, Btl_DrawFieldBlock) at the depth of
+pos, into ot[0] at 11 when fieldInBack flags the background btlBackdropId, else into ot[2] at 14, in the
 colour ctx->fieldColor
 ================
 */
@@ -728,6 +739,8 @@ void func_800770C4( u_long *ot, s32 buf, btlCtx_t *ctx )
         addPrim( &ot[BTL_OT_LEN - 1], prim );
     }
 }
+
+/* ===== The TMD models and the lines ===== */
 
 INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_DrawTmd);
 #ifdef NON_MATCHING
@@ -921,6 +934,8 @@ void Btl_DrawLines( btlLineSet_t *part, LINE_G2 **cursor, btlLine_t *data,
     }
     *cursor = prim;
 }
+
+/* ===== The camera, the frame's animation and the draw passes ===== */
 
 /*
 ================
@@ -1397,6 +1412,8 @@ void Btl_DrawModels( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
     }
 }
 
+/* ===== The models and the line sets ===== */
+
 /*
 ================
 Btl_OpenModel
@@ -1427,6 +1444,8 @@ void Btl_OpenModel( btlModel_t *rec, s32 id )
 /*
 ================
 Btl_SetModel
+
+Opens model id for btlModels record idx and clears its flags
 ================
 */
 void Btl_SetModel( s32 idx, s32 id )

@@ -33,36 +33,42 @@ typedef struct {
 //
 // 6491C.c
 //
+// the battle states
 s32  Btl_RunState( s32 state, btlCtx_t *ctx );
+// the models' animation scripts
 void Btl_AnimateObj( s32 id, btlCtx_t *ctx );
 void Btl_PosePartAt( btlObj_t *obj, s32 idx, s32 flags, btlObjAnim_t *anim );
 void Btl_PosePart( btlObj_t *obj, s32 idx, s32 flags, s16 *data );
 void func_80076104( btlObj_t *obj, s32 idx, s32 flags );          // empty: command 9
 void Btl_ComposePart( btlObj_t *obj, s32 idx );
-// a btlAnimObjs record's model (its unk_50): its quads, in two passes (Btl_DrawAnimObjs)
+// the animated sprites: a btlAnimObjs record's model (its unk_50), its quads, in two passes
+// (Btl_DrawAnimObjs)
 void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags );
 void Btl_DrawQuadAnim( unk800E1140_t *dst, btlQuadAnim_t *mdl, u_long *ot, s32 buf, s32 layer );
+// the meshes: model, shadow and field
 void Btl_DrawMesh( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MATRIX *work,
                     MATRIX *base, s32 flags );
 void Btl_DrawShadow( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
                     view_t *view );
+void Btl_MarkGroundFaces( btlMesh_t *tex );
+void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VECTOR *pos );
+// the TMD models and the lines
 void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer );
 void Btl_DrawLines( btlLineSet_t *part, LINE_G2 **cursor, btlLine_t *data,
                     u_long *ot, MATRIX *m );     // draws part's lines
-s32  Btl_AnimateObjs( btlCtx_t *ctx );          // runs the models' animations
+// the camera, the frame's animation and the draw passes (Btl_Draw): main()'s OTs, the buffer
+// and the camera of Btl_SetCamera
 void Btl_SetCamera( btlCtx_t *ctx, SVECTOR *v, VECTOR *out, SVECTOR *rot );
-// the battle's draw functions (Btl_Draw): main()'s OTs, the buffer and the camera of
-// Btl_SetCamera
+s32  Btl_AnimateObjs( btlCtx_t *ctx );          // runs the models' animations
 void Btl_DrawObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void Btl_DrawField( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void Btl_DrawAnimObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void Btl_DrawModels( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
-void Btl_DrawLineSets( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
-void Btl_MarkGroundFaces( btlMesh_t *tex );
-void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VECTOR *pos );
+// the models and the line sets
 void Btl_OpenModel( btlModel_t *rec, s32 id );
 void Btl_SetModel( s32 idx, s32 id );
 void Btl_SetModelFlags( s32 idx, s32 id, s32 flags );
+void Btl_DrawLineSets( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out );
 void Btl_FreeLineSets( void );
 btlLineSet_t *Btl_NewLineSet( s32 idx, s16 count, u8 flags, s16 arg3 );
 
