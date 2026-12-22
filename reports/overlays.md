@@ -5,6 +5,10 @@ overlay is a module with its own byte gate (`config/<m>.yaml`, `config/checksums
 modules. The EXEs (`EXE\`) are the modules main, boot and opening (AGENTS.md, section 6 item 4). `IXA\` (XA
 audio) and `STR\` (movies) are outside this report.
 
+**Unit names.** Since lane 134 (2026-12-22) the units have invented names (`btl_fx_*`, `btl_guardian_*`,
+`map_*`, `card_*`); before, a unit was called after the offset of its text. The parts that log a lane ("Part
+6" ..) and the appendix keep the offsets; `reports/units.md`, section 12, converts them.
+
 Status after this lane: 165 byte gates OK after `rm -rf build asm && make split && make -j12 check`.
 
 ## 1. How it was determined

@@ -12,9 +12,11 @@ section 6), so entry n of CDSTG.BIN is the program of the map named by entry n o
   "Surf Village" (the load menu shows that name) loads CDSTG.BIN +0x122000 = entry 2, and
   `D_80133DD8.unk_6` is 2 afterwards.
 
-**Use:** naming evidence for the map units (R7, strings in the EXE). The table itself is main data in the
-shared table block 0x80011A90-0x8001E50C (no owner yet). Entries 74-109 have an empty name: maps that the
-save menu never names (perhaps sub-areas or event maps), not checked.
+**Use:** naming evidence for the map units (R7, strings in the EXE): `src/cdstg<nnn>/map_<nnn>_<place>.c`. The
+place is the one of `reports/overlays.md`, section 6 ("The places"), which corrects this table for maps 120,
+123 and 125. The table itself is main data in the shared table block 0x80011A90-0x8001E50C (no owner yet).
+Entries 74-109 have an empty name: maps that the save menu never names (perhaps sub-areas or event maps), not
+checked.
 
 | map id | module | location | note |
 |---|---|---|---|

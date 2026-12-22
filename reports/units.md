@@ -128,7 +128,8 @@ Totals: 1648 functions. (At the first split: 1628 `INCLUDE_ASM`, 2 C functions i
 
 ## 5. Units that probably contain more units
 
-**The files to come are planned in section 11** (names, cuts, split lanes); it replaces the "Suggested files" below.
+**The files to come are planned in section 11** (names, cuts, split lanes): where a paragraph
+below still suggests file names, section 11 replaces them. The groups themselves are the reasoning behind that plan.
 
 No evidence splits these further, so each is reported as one unit: `fld_script.c` (216 functions),
 `btl_uppereffect.c` (142), `btl_turn.c` (135), `btl_spellcmd.c` (106), `fld_player.c` (80), `btl_camera.c` (80),
@@ -424,13 +425,6 @@ starts with the camera's (`summonEyes`). So the rings end btl_draw's line-set gr
 file: rodata (8001E880, J→D) and data give no cut between 80078E6C and 80079324, and the bytes
 fit both.
 
-Suggested files: `sys_meter.c` (the debug meter and keys), `fld_modechar.c` (the mode characters),
-`btl_block.s` (the drawers), `btl_main.c` (the battle's files .. leaving it), `btl_load.c` (reading
-the files), `btl_box.c` (the boxes and the numbers), `btl_debug.c` (the debug camera), `btl_util.c`
-(chances, moves; or btl_turn's head), `btl_anim.c` (btl_draw's states and scripts), `btl_draw.c`
-(btl_draw's sprites .. line sets), `btl_ring.c` (the rings), `btl_camera.c` (placing the camera and
-the light, the handlers, the shake), `btl_shot.c` (the shots and picking them).
-
 **`fld_layer`, `fld_effect`: the field's frame around the layers, and the field effects (lane 122,
 2026-12-22; no boundary moved).** Banners in the two `.c` files and their headers:
 
@@ -464,13 +458,6 @@ the handlers of 13 and 21 follow the pieces of 4, which they share), with `Fld_P
 tiles, the tile ahead, slopes and steps) is used by fld_player's steps and fld_actor's actors and could be a
 file of its own; no rodata, data or `$gp` evidence cuts it from the effects.
 
-Suggested files: `sys_res.c` (fld_layer's head: resuming, OPENING.EXE, the resources), `sys_pad.c`
-(the controllers and the mouse), `gfx_view.c` (the view), `fld_layer.c` (the layers: set-up,
-drawing, the grid and the windows, the view's motion), `fld_anim.c` (the quad lists and the
-animations), `gfx_fade.c` (the fades and the draw areas), `fld_placename.c`; `fld_effect.c` (fld_effect's
-records, handlers, spawning and `Fld_BreakActor`), `fld_ground.c` (the quarter tiles .. the actors
-in the way).
-
 **`menu_main`, `menu_party`, `menu_skill`, `menu_equip`, `menu_status`, `menu_tools`, `fld_encounter`: the
 main menu's windows and the random encounters (lane 123, 2026-12-22; no boundary moved).** Banners in the `.c`
 files and their headers. A window is an open, a close, an update and a draw handler, a list of panel
@@ -502,10 +489,6 @@ is self-contained, which fits one file per window (AGENTS.md), but only the stri
 `Menu_GetMemberBright` by Equip and Auto Battle. The two themes of fld_encounter are
 interleaved (`Btl_StartWipe` sits between the encounter's first two functions), so it is one file.
 
-Suggested files: `menu_main.c` (menu_main), `menu_party.c` (menu_party), `menu_item.c` and `menu_skill.c`
-(menu_skill), `menu_equip.c` (menu_equip), `menu_status.c`, `menu_autobattle.c` and `menu_options.c` (menu_status),
-`menu_tools.c` (menu_tools), `fld_encounter.c` (fld_encounter).
-
 **`btl_enemycmd`: the commands of the monsters' skills and of the healing items (lane 126, 2026-12-22; no
 boundary moved).** Two banners in the `.c` file and its header:
 
@@ -516,8 +499,6 @@ boundary moved).** Two banners in the `.c` file and its header:
 
 All the unit's own data belongs to the first group; the second is one run with btl_menu's first five
 functions (see below), so `btl_enemycmd | btl_menu` may lie at 8008EF38 (section 3 lets btl_menu start there).
-
-Suggested files: `btl_enemyskill.c`; the items' commands with btl_menu's (`btl_itemcmd.c`).
 
 **`btl_menu`: the battle menu (lane 124, 2026-12-22; no boundary moved).** Banners in the `.c` file and
 its header:
@@ -536,9 +517,6 @@ item handlers (8008EF38-8008F9EC) ahead of this unit's five, and `armCmds`, `fas
 `spellCmds` lie with their handlers in btl_spellcmd. Section 3 lets btl_menu start anywhere from 8008EE10, so
 the items' handlers could all belong to this file (or, with the state effects, be a file of their own
 that ends before `Btl_GetWindowX`; the `.sbss` starts with the ring's cursor).
-
-Suggested files: `btl_itemcmd.c` (the item and Guardian commands), `btl_stateeffect.c` (the states'
-effects), `btl_menu.c` (the rings, the menu, the monsters' window).
 
 **`menu_shop`: the shops' menu screens (lane 124, 2026-12-22; no boundary moved).** btl_uppereffect's screen stack
 opens, runs, draws and closes them (`MSCREEN_*`); the texts are the map programs' (the strings of
@@ -559,8 +537,6 @@ The screens share the panels and the state, so this looks like one file. Only it
 `Menu_AddScreenPanel`, may open menu_controller: it adds `screenPanel` with menu_controller's `.sdata` placement
 (`screenPanelRect`), and menu_controller draws in it.
 
-Suggested file: `menu_shop.c`.
-
 **`menu_optionpage`: the option pages (lane 124, 2026-12-22; no boundary moved).** The window
 `MAINWIN_OPTION_PAGE` of the main menu, opened by menu_status's options list and, for `OPTION_TELEPORT`, by
 menu_skill's spell list. Two banners in the `.c` file and its header:
@@ -569,8 +545,6 @@ menu_skill's spell list. Two banners in the `.c` file and its header:
 |---|---|---|---|---|
 | menu_optionpage | the list of maps | 80060588-8006062C | `Menu_GetMapLetter`, `Menu_GetMapNumber` (the kinds of `placeNames`' maps: worlds, towns, dungeons, ..; the debug page `OPTION_MAP`) | .data `mapLetters` |
 | menu_optionpage | the option pages | 8006062C-8006210C | `Menu_OptionPage*` | .data `optionPageWinHandlers`; .sdata `optionPageCount`, `optionPageRows`, `optionPageCols`, `screenEntry`; tables `teleportPlaces`, `hiddenMaps` |
-
-Suggested file: `menu_optionpage.c`.
 
 **`menu_name`: the save data and the name entry (lane 124, 2026-12-22; no boundary moved).** Two banners in
 the `.c` file and its header:
@@ -583,8 +557,6 @@ the `.c` file and its header:
 The two themes share nothing but the names they store, and all the unit's own data is the name
 entry's, so the unit may start at 800A792C and the save functions may be the end of btl_uppereffect or a file
 of their own. Section 3 lets the start lie up to 800A7D28.
-
-Suggested files: `game_save.c`, `menu_name.c`.
 
 **`menu_controller`: the button configuration and the Magic Map (lane 124, 2026-12-22; no boundary moved).** Two
 banners in the `.c` file and its header:
@@ -599,8 +571,6 @@ sets up `mapDots`, its closing and its input, 800AF89C-800AF9F4), and uses none 
 data: `menu_controller | menu_saver` may lie at 800AF580, one of the four positions of section 3.
 `Menu_AddScreenPanel`, menu_shop's last function, may open this unit (see menu_shop).
 
-Suggested files: `menu_controller.c`, `menu_map.c` (with menu_saver's first three functions).
-
 **`menu_saver`: three menu screens (lane 126, 2026-12-22; no boundary moved).** The last three of btl_uppereffect's
 screen stack; three banners in the `.c` file and its header:
 
@@ -613,8 +583,6 @@ screen stack; three banners in the `.c` file and its header:
 The three share nothing but `screenPanel` (the first and the last) and menu_name's `workBuffer` (the last
 two); the only `.sbss` of its own is the last screen's. The Magic Map belongs with menu_controller's
 `Menu_DrawMagicMap` (see menu_controller).
-
-Suggested files: `menu_map.c` (with menu_controller's `Menu_DrawMagicMap`), `menu_saver.c`, `menu_runners.c`.
 
 **`fld_actor`: the actors of a map (lane 125, 2026-12-22; no boundary moved).** Eight banners in the `.c`
 file and its header. An actor (`fldActors`, `actorCount` of them) has a definition by kind
@@ -638,8 +606,6 @@ is the only user of the first 0x634 bytes of the `.data` and of all the `.sdata`
 `$gp`; it may be the end of the leader's own file. The `.sdata` block starts 4-aligned after fld_player's,
 so the boundary before it stays.
 
-Suggested files: `fld_leaderanim.c`, `fld_actor.c`.
-
 **`fld_load`: the files of the field (lane 125, 2026-12-22; no boundary moved).** Three banners in the `.c`
 (R33). `func_800248B8` has empty stand-ins in boot and opening, which carry the new name too.
 
@@ -648,8 +614,6 @@ Suggested files: `fld_leaderanim.c`, `fld_actor.c`.
 | fld_load | the common files | 80023754-80024024 | `Sys_LoadSyBin` (SY0/SY1.BIN: the windows' images and sounds), `Sys_LoadSyImages`, `Sys_LoadPcBin` (PC0/PC1.BIN), `Sys_LoadPcImages` | `sysFileIds` |
 | fld_load | the leader's look | 80024024-8002425C | `Sys_LoadChBin` (CH_R.BIN .. CH_H.BIN), `Fld_ClearLeaderImage`, `Fld_ResetLeaderImage` | `leaderClutShown`, `leaderCellShown` (fld_player's) |
 | fld_load | the map's block | 8002425C-800248D0 | the block of `gameState.map` in CDSTG.BIN (data, images, sounds: `MAPDATA_SIZE`, `MAPIMAGES_SIZE`, `MAPSOUNDS_SIZE`): `Fld_SeekMap`, `Fld_ReadMap`, `Fld_MoveMap`, `Fld_LoadMapImages`; the images alone after a menu: `Fld_SeekMapImages`, `Fld_ReadMapImages`; `Fld_RequestReload` | `stgFileIds`, `fldMap.images` (`mapImages_t`), `mapImagesEnd`, `reloadMap` |
-
-Suggested file: one, `fld_load.c`.
 
 **`gfx_vram`: the VRAM queue and what runs through it (lane 125, 2026-12-22; no boundary moved).** Three
 banners in the `.c` (R33). Shared with opening (all functions; it starts one colour animation, on the
@@ -660,8 +624,6 @@ title), whose symbols follow.
 | gfx_vram | the VRAM queue | 8002EF2C-8002F130 | `Gfx_ClearVramQueue`, `Gfx_QueueVram`, `Gfx_RunVramQueue` | `vramQueue*` |
 | gfx_vram | the animated tiles, the cursor's pattern | 8002F130-8002F5D0 | the map's animated tiles, a tile copied over another (`Fld_CopyTile`, `Fld_ShowTileFrame`, `Fld_InitTileAnims`, `Fld_SetTileAnim`, `Fld_IsTileAnimRunning`, `Fld_StepTileAnims`); the moving pattern of the cursor's bar (`Menu_StepCursorPattern`, to the texture window of `menuCursorPrims_t`) | `fldMap.tileAnims`, `tileAnims` (`tileAnim_t`, `tileFrame_t`), `tileAnimStates` (`TILEANIM_*`), `tileAnimTimes`, `tileAnimFrames`, `cursorPatternStep` |
 | gfx_vram | the animated colours | 8002F5D0-8002FA88 | colour tables whose colours step through frames, of the map (`Fld_StartClutAnims`), a battle field (btl_main) or the title: `Gfx_StartClutAnim`, `Gfx_StepClutAnims`, `Gfx_StopClutAnim`, `Gfx_EnableClutAnim`, ... | `clutAnims` (`clutAnim_t`, `colourAnim_t`, `CLUTF_*`) |
-
-Suggested files: `gfx_queue.c` for the queue, `gfx_anim.c` for the rest; opening links them as one.
 
 **`sys_main`: the program's frame (lane 125, 2026-12-22; no boundary moved).** Five banners in the `.c`
 (R33). Boot's boot_main and opening's title_main are the same place in their programs (the `.data` before the shared
@@ -675,8 +637,6 @@ tail sys_init), with their own `main`.
 | sys_main | the map change | 8002198C-80021D48 | `Fld_StepMapChange` (the steps of `mapChange`), `Game_Restart` | `mapChange`, `mapChangeFlags` (`MAPCHGF_*`) |
 | sys_main | the main loop | 80021D48-800227EC | `main`, `Sys_DrawDebugLine` | `runFlags` (`RUNF_*`), the ordering tables `bigOts`, `smallOts`, `rootOts` with `otMask`/`nextOtMask`, `debugPrims` |
 
-Suggested file: one, `main.c`.
-
 **`gfx_screen`: the screen (lane 125, 2026-12-22; no boundary moved).** Three banners in the `.c` (R33).
 
 | unit | group | text | what | data |
@@ -684,8 +644,6 @@ Suggested file: one, `main.c`.
 | gfx_screen | setting up the screen | 80022948-80022BB8 | `Gfx_SetClearColour`, `Gfx_InitScreen` (also the settings' defaults); `func_80022980` sets a byte nothing reads | commons `frameEnvs` (`frameEnv_t`), `displayState` (`displayState_t`, decision M), `D_800D2EFC` |
 | gfx_screen | the cull bounds and the screen offset | 80022BB8-80022E0C | `Fld_SetCullBounds`, `Gfx_SetScreenOffset` | `cull*`, `viewW`/`viewH`, `projDist` |
 | gfx_screen | the environments of a frame | 80022E0C-80022FC8 | `Gfx_UpdateDrawArea` (still assembly), `Gfx_PutEnvs` | `drawAreas` |
-
-Suggested file: one, `gfx_screen.c`.
 
 **`ut0` (UT0.OVR): the memory cards and the two editors (lane 133, 2026-12-22; no boundary moved).** Not
 a part of WILDARMS.EXE, but the overlay of four of btl_uppereffect's menu screens. Banners in the `.c` files (R33);
@@ -712,9 +670,6 @@ The rodata breaks cut across the groups: card_events and card_files are both the
 card_save's `Menu_SetupEditorPrims` belongs with the editors. The original may well have had one file for the
 events and the files of a card, but nothing in the bytes says so.
 
-Suggested files: `card_events.c` (card_events), `card_files.c` (card_files), `card_savescreen.c`
-(card_savescreen), `card_save.c` (card_save), `menu_editor.c` (menu_editor).
-
 **`title_main` (OPENING.EXE): the movies and the title (lane 133, 2026-12-22; no boundary moved).** Five banners
 in the `.c` and its header (R33). Text 8014339C-80145C40; the stand-ins at its start take the place of
 main functions that the shared units call. The images of OP0.BIN were expanded to name them.
@@ -727,7 +682,7 @@ main functions that the shared units call. The images of OP0.BIN were expanded t
 | the movie player | 80145498-80145974 | `strSetDefDecEnv` .. `strSync`: the SDK sample's functions, with its names (`TUTO0.C`); `func_8014596C` is empty | `dec`, `Ring_Buff`, `vlcbuf0`/`1`, `imgbuf0`/`1`, `StrWidth`, `StrHeight`, `Rewind_Switch` |
 | the movies | 80145974-80145C40 | `Movie_Open`, `Movie_DecodeNext`, `Movie_Close`, `Movie_StepFrame`, `Movie_SetDispEnv`, by id `MOVIE_OPENING` (WAOP), `MOVIE_DEMO` (WAPROMO), `MOVIE_ENDING` (WAEND) | `movieEnds`, `movieEnd` |
 
-Suggested files: `title.c` (up to `main`) and `movie.c` (the player and the movies). The `.sdata` and
+Planned (section 11): `title_main.c` up to `main`, and `movie_play.c` (the player and the movies). The `.sdata` and
 the `.sbss` do not contradict that cut: the player's `StrWidth`, `StrHeight` close the `.sdata`, and
 `Rewind_Switch` is the only `.sbss` static. They do not prove it either.
 
@@ -740,8 +695,6 @@ moved).** Banners in the `.c` and its header (R33). Text 80019B90-8001AB7C.
 | the screen | 80019BC0-80019DF0 | `Gfx_InitDisplay`, `Gfx_CopyEnvs`, `Gfx_LoadFont`: opening's three, at 640x480 | `fontImage`, `frameEnvs`, `frameOts` |
 | the logos | 80019DF0-80019FB4 | `Boot_LoadLogos`, `Boot_Reset`, `Boot_CountFrame` (no caller) | `presentsImage` ("Sony Computer Entertainment America Presents"), `logoImage` (Media.Vision), `curveImage`, `logoAreas`; `presents*`, `logo*`, `curveSpeed` |
 | the boot program | 80019FB4-8001AB7C | `main`: the logos, the file list, the start through LoadExec | `bootFiles` (`bootFile_t`, in the order of main's file ids), `bootDirs`, `bootExts`, `nextBootFile`, `nextFileLoc`, `nextProgram` |
-
-Suggested file: one, `boot.c`.
 
 ## 6. Config and source layout
 
@@ -960,8 +913,8 @@ is probably `546B4`'s first .sbss variable (open).
 
 **Decision of the user (2026-12-22):** the source files get real names, and the large ones are split. This section is
 the plan. The one-to-one renaming is done (section 12 has the conversion table); the splitting is for later lanes.
-The plan replaces the "Suggested files" of section 5: the groups there are still the reasoning, the names and the
-cuts here are the final ones.
+The plan replaces the file names section 5 suggests: the groups there are still the reasoning, the names and the cuts
+here are the final ones.
 
 **How it was made.**
 - Every file is one contiguous range of the text, in binary order (R15), and starts where a group of section 5 starts.
