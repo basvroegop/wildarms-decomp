@@ -3,10 +3,10 @@
 //
 // Owner: the battle units together (btl_model, btl_turn, btl_status, btl_target, btl_state,
 // btl_anim, btl_draw, btl_camera, btl_shot, btl_unit, btl_party, btl_monster, btl_effect,
-// btl_armcmd, btl_fastdrawcmd, btl_spellcmd, btl_enemycmd, btl_itemcmd, btl_stateeffect, btl_menu,
-// btl_partywin, btl_forcewin .. btl_uppereffect). The battle context btlCtx and the other objects
-// here are commons whose defining unit is open, so the shared-headers lane keeps this header; each
-// battle unit's own prototypes and data are in its unit header.
+// btl_armcmd, btl_fastdrawcmd, btl_spellcmd, btl_enemycmd, btl_itemcmd, btl_stateeffect, btl_menu
+// .. btl_uppereffect). The battle context btlCtx and the other objects here are commons whose
+// defining unit is open, so the shared-headers lane keeps this header; each battle unit's own
+// prototypes and data are in its unit header.
 
 #ifndef MAIN_BTL_LOCAL_H
 #define MAIN_BTL_LOCAL_H
@@ -573,7 +573,7 @@ typedef struct {
 } btlStates_t;
 
 // A group of units (0x780 bytes in btlGroups_t; invented names, R7; used by btl_model, btl_turn,
-// btl_target, btl_state, btl_stateeffect, btl_menu, btl_auto_cecilia): its units in use are
+// btl_target, btl_state, btl_stateeffect, btl_monsterwin, btl_auto_cecilia): its units in use are
 // unit[ids[0..count - 1]]
 typedef struct {
     s32                 index;          /* its index; GROUP_PARTY for the party (Btl_InitParty) */
@@ -1164,7 +1164,7 @@ typedef struct {
 extern btlCtx_t         *btlCtx;            // the battle context (also read by game_item,
                                             // game_spell, btl_main, btl_model, btl_turn,
                                             // btl_status, btl_target, btl_anim, btl_draw,
-                                            // btl_unit, btl_stateeffect, btl_menu,
+                                            // btl_unit, btl_stateeffect, btl_menu ..
                                             // btl_forcewin, btl_auto, btl_enemyhit,
                                             // btl_guardianhit)
 extern btlObj_t         *btlObjs;           // the units' models, one record per objId

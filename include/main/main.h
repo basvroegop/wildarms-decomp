@@ -81,6 +81,7 @@
 #include "main/btl_itemcmd.h"
 #include "main/btl_stateeffect.h"
 #include "main/btl_menu.h"
+#include "main/btl_monsterwin.h"
 #include "main/btl_partywin.h"
 #include "main/btl_memberwin.h"
 #include "main/btl_forcewin.h"

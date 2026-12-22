@@ -3,7 +3,7 @@
 // Owners: menu_text, menu_panel, menu_sprite, menu_window and menu_prim, the units that define the
 // text box, panel, sprite, window and draw helpers declared at the end (one unit, menu_window,
 // until lane 140). Every menu unit (menu_main, menu_party, menu_item, menu_skill, menu_equip,
-// menu_status, menu_optionpage, menu_tools, sys_print, btl_menu, btl_partywin, btl_memberwin,
+// menu_status, menu_optionpage, menu_tools, sys_print, btl_menu .. btl_memberwin,
 // menu_shop, menu_controller, menu_map, menu_saver) builds on these types.
 
 #ifndef MAIN_MENU_WINDOW_H
@@ -118,7 +118,7 @@ enum {
 
 // A menu window (invented name, R7): a panel with a message dispatcher, a mode and a cursor (used
 // by menu_main, menu_party, menu_item, menu_skill, menu_equip, menu_status, menu_optionpage,
-// menu_tools, sys_print, btl_menu, btl_partywin, btl_memberwin, menu_shop)
+// menu_tools, sys_print, btl_menu .. btl_memberwin, menu_shop)
 typedef struct menuWindow_s {
     menuPanel_t panel;
     s32         (*dispatch)();  // message dispatcher (WINMSG_*). Unprototyped: Menu_AddWindow and

@@ -468,7 +468,7 @@ extern char             (*elementNames[])[8]; // [0]: "None", "Mind", "Evil", ..
                                             // 8 bytes each; the entry after
                                             // btlMessages[20]
 extern char             *monsterNames[256]; // the enemies' names ("Gagison", "Flurity", ..),
-                                            // by a battle group's name (btl_unit, btl_menu)
+                                            // by a battle group's name (btl_unit, btl_monsterwin)
 extern u8               *enemySkillNames[214]; // by skill id: a kind byte (indexes enemySkillKinds,
                                             // btl_enemycmd), then the name ("Brutal Attack!", ..)
 extern actionFiles_t    *enemySkillFiles[214]; // by enemy skill id; [0], without files, stands in

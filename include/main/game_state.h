@@ -181,13 +181,14 @@ typedef struct {
 
 // The menu state: the target of menuState (records mainMenuState for the main menu, battleMenuState
 // for the battle menus; used by game_item, game_spell, menu_main, menu_party .. menu_status,
-// btl_unit, btl_menu, btl_partywin, btl_memberwin, btl_forcewin, btl_armhit, btl_fastdrawhit; type
-// and member names invented, R7)
+// btl_unit, btl_menu, btl_monsterwin .. btl_forcewin, btl_armhit, btl_fastdrawhit; type and member
+// names invented, R7)
 typedef struct {
     s16     icon;       // the ring's selected icon, kept while its window is open (btl_menu)
     s16     slot;       // party slot, indexes gameState.party
     s16     target;     // the party slot an item or spell is used on, -1 when backed out (the
-                        // party windows of menu_party, btl_partywin and btl_menu set it)
+                        // party windows of menu_party and btl_partywin set it), or the entry of
+                        // btl_monsterwin's window
     s16     equipSlot;  // the slot picked in the equipment window, EQUIP_* (menu_equip)
     s16     itemId;     // the item list (the field's and the battle's item windows, menu_item and
     s16     itemTop;    // btl_memberwin): the item under the cursor, the first row shown and the

@@ -1188,11 +1188,11 @@ skillTargetBits = 0x800D2B18; // size:0x1 allow_duplicated:True
 // address of btl_uppereffect's only .sbss variable, the colour effectLightColor
 btlForceWinPanels = 0x800D2B20; // size:0x0 allow_duplicated:True
 effectLightColor = 0x800D2B20; // size:0x4 allow_duplicated:True
-// btl_menu .sbss: the empty panel list of its window (a zero-length list at the address of the
+// btl_monsterwin .sbss: the empty panel list of its window (a zero-length list at the address of the
 // .sbss variable after it)
 btlMonsterWinPanels = 0x800D2AF0; // size:0x0 allow_duplicated:True
 monsterWinCount = 0x800D2AF0; // size:0x4 allow_duplicated:True
-// btl_menu .data (still asm): the empty rect list of its window (a zero-length RECT array at the
+// btl_monsterwin .data (still asm): the empty rect list of its window (a zero-length RECT array at the
 // address of the handler table btlMonsterWinHandlers)
 btlMonsterWinRects = 0x800CA458; // size:0x0 allow_duplicated:True
 btlMonsterWinHandlers = 0x800CA458; // size:0x18 allow_duplicated:True
@@ -1735,7 +1735,7 @@ encounterDelay = 0x800D2D3C;
 placeActor = 0x800D2EBE;
 wipeMatrix = 0x800DCA08;
 fldEncounter = 0x800E10F8;
-// btl_itemcmd, btl_stateeffect, btl_menu (lane 124): the battle menu (the rings, the monsters' window),
+// btl_itemcmd, btl_stateeffect, btl_menu, btl_monsterwin (lane 124): the battle menu (the rings, the monsters' window),
 // the item and Guardian commands, the states' effects; btl_partywin's two flags of the menu
 itemCmds = 0x800C9FCC;
 guardianCmds = 0x800CA2A0;
@@ -3633,7 +3633,7 @@ Btl_DrawWipe = 0x80065B20; // type:func
 // menu_list (lane 123): the face and sprites the status windows, the shop and the map loader take
 // for a character
 Game_GetCharLook = 0x80045F84; // type:func
-// btl_itemcmd, btl_stateeffect, btl_menu (lane 124): the battle menu (the rings, the monsters' window),
+// btl_itemcmd, btl_stateeffect, btl_menu, btl_monsterwin (lane 124): the battle menu (the rings, the monsters' window),
 // the item and Guardian commands, the states' effects; btl_partywin's two flags of the menu
 Btl_ItemCmdBulletClip = 0x8008F9EC; // type:func
 Btl_ItemCmdGellaCoin = 0x8008FA74; // type:func

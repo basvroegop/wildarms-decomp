@@ -208,6 +208,8 @@ segments:
       - [0x7E318, c, btl_itemcmd]
       - [0x7F258, c, btl_stateeffect]
       - [0x7F920, c, btl_menu]
+      # btl_monsterwin: the end of btl_menu until lane 140 (reports/units.md, section 11)
+      - [0x81D08, c, btl_monsterwin]
       - [0x827E4, c, btl_partywin]
       # btl_memberwin has its own copies of btl_partywin's "%8s" and "%4d" (reports/units.md section 10)
       - [0x83188, c, btl_memberwin]
@@ -524,6 +526,7 @@ segments:
       - [0xB8E44, data, btl_enemycmd]
       - [0xB93AC, data, btl_itemcmd]
       - [0xB96D4, data, btl_menu]
+      - [0xB9838, data, btl_monsterwin]
       - [0xB9850, .data, btl_partywin]
       - [0xB9868, .data, btl_memberwin]
       - [0xB98F8, .data, btl_forcewin]
@@ -600,7 +603,7 @@ segments:
       - [0xC1C60, .sdata, btl_effect]
       - [0xC1C64, .sdata, btl_armcmd]
       - [0xC1C74, .sdata, btl_fastdrawcmd]
-      - [0xC1C7C, .sdata, btl_menu]
+      - [0xC1C7C, .sdata, btl_monsterwin]
       - [0xC1C80, .sdata, btl_partywin]
       - [0xC1C88, .sdata, btl_memberwin]
       - [0xC1CA0, .sdata, btl_auto_rudy]
@@ -641,6 +644,7 @@ segments:
       - { type: sbss, vram: 0x800D2AD0, name: btl_fastdrawcmd }
       - { type: sbss, vram: 0x800D2AD8, name: btl_spellcmd }
       - { type: sbss, vram: 0x800D2AE8, name: btl_menu }
+      - { type: sbss, vram: 0x800D2AF0, name: btl_monsterwin }
       - { type: sbss, vram: 0x800D2B08, name: btl_memberwin }
       # btl_uppereffect's .sbss (effectLightColor) and menu_screen's (screenReenter) in C; the 4 bytes after
       # each have no known user and stay asm. They were one file's until lane 139, with an unused static
