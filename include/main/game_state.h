@@ -725,7 +725,7 @@ typedef union {
 
 // The block at D_8010DFB8 (used by 33EE8, 41554, 48D0C, 4A38C, 4E220, 6C9EC, 858BC, 97C70;
 // stores to it are ordered like struct member stores in retail, so it is modelled as one object;
-// func_800A73A0 (966F8) copies 0x200 bytes of the save data over it; placeholder names, R7)
+// Game_RestoreSave (966F8) copies 0x200 bytes of the save data over it; placeholder names, R7)
 typedef struct {
     unkMessageArg_t unk_0[20];      // the script variables: a negative operand v is variable
                                     // v + 20 (Fld_ExprVar). [0..9] are the message arguments
@@ -831,7 +831,7 @@ typedef struct {
 // table D_80120350 (used by 13CAC, 33EE8, 966F8; placeholder names, R7). Every access is a
 // halfword: 966F8 sets unk_0 to 2 and clears unk_4..unk_A, 13CAC reads unk_0 with lh
 typedef struct {
-    s16     unk_0;          // 0 or 2 (func_800A7D28, func_800A7FA0)
+    s16     unk_0;          // 0 or 2 (Menu_OpenNameEntry, Menu_CloseNameEntry)
     s16     unk_2;
     s16     unk_4;
     s16     unk_6;
@@ -1107,7 +1107,7 @@ typedef struct {
                                                             // (Fld_RunMapProgram)
     int                 (*LoadImage)( RECT *rect, u_long *p );
     int                 (*DrawSync)( int mode );
-    u8                  *unk_74;                            // D_80019A98
+    u8                  *unk_74;                            // runnerNames
 } unk80011420_t;
 
 // The mouse and controller block at D_8012D228 (used by 10770, 13CAC, 55710, 966F8; placeholder

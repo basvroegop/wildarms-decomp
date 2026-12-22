@@ -186,7 +186,7 @@ void func_800AFD9C( s32 i )
 ================
 func_800AFFAC
 
-Sets up the letter effect: its work area in the buffer D_80110630 (no rotation, 0x200 deep,
+Sets up the letter effect: its work area in the buffer workBuffer (no rotation, 0x200 deep,
 scale 1), the 48 letters (func_800AFD9C) and their quads in both draw buffers
 ================
 */
@@ -197,7 +197,7 @@ void func_800AFFAC( void )
     s32 buf;
     s32 i;
 
-    fx = (UnkFx_800AF9F4 *)D_80110630;
+    fx = (UnkFx_800AF9F4 *)workBuffer;
     D_800D2E70 = fx;
     fx->rot.vx = 0;
     fx->rot.vy = 0;
@@ -288,7 +288,7 @@ void func_800B00C0( s32 done )
 ================
 func_800B02A0
 
-Draws the list window: the title D_80019AF2, then five rows of a name (D_80019A98, 18 bytes
+Draws the list window: the title runnersTitle, then five rows of a name (runnerNames, 18 bytes
 each) and "No%d  %02d:%02d.%d", a rank (equal times share it) and a time in frames as
 minutes, seconds and tenths; the row of script variable 9 blinks
 ================
@@ -306,7 +306,7 @@ void func_800B02A0( u_long *ot )
 
     Menu_SetDrawTarget( ot, &screenPanel );
     textSpacing.unk_0 = 8;
-    Menu_Printf( 96, 8, 3, 0, D_80019AF2 );
+    Menu_Printf( 96, 8, 3, 0, runnersTitle );
     rank = 1;
     for ( i = 0, y = 32; i < 5; y += 16, i++ ) {
         min = D_8010DFB8.unk_130[i] / 60 / 60;
@@ -326,7 +326,7 @@ void func_800B02A0( u_long *ot )
             x = D_800D2B88->unk_2;
         }
         textSpacing.unk_0 = -8;
-        Menu_Printf( x + 0x70, y, colour, 0, "%s", &D_80019A98[i * 18] );
+        Menu_Printf( x + 0x70, y, colour, 0, "%s", &runnerNames[i * 18] );
         textSpacing.unk_0 = 8;
         Menu_Printf( x, y, colour, 0, "No%d  %02d:%02d.%d", rank, min, sec, tenth );
     }
@@ -337,7 +337,7 @@ void func_800B02A0( u_long *ot )
 ================
 func_800B04FC
 
-Sets up the list window: its work area in the buffer D_80110630 (the rows start at x -0xB0 and
+Sets up the list window: its work area in the buffer workBuffer (the rows start at x -0xB0 and
 0x140, the highlight on script variable 9) and the panel at 0, 56, 32 x 32
 ================
 */
@@ -345,7 +345,7 @@ void func_800B04FC( void )
 {
     UnkList_800B02A0 *list;
 
-    list = (UnkList_800B02A0 *)D_80110630;
+    list = (UnkList_800B02A0 *)workBuffer;
     D_800D2B88 = list;
     list->unk_0 = -0xB0;
     list->unk_2 = 0x140;

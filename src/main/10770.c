@@ -342,7 +342,7 @@ void func_8002198C( void )
         Fld_Init( 0 );
         switch ( D_800D2C5E ) {
         case 1:
-            func_800A73A0();
+            Game_RestoreSave();
             D_800D2C5E = 0;
             Game_SetFlag( 0x1FE );
             break;
@@ -522,7 +522,7 @@ void main( void )
                         rand();
                         if ( !( D_800D2C50 & 0x20000000 ) ) {
                             if ( D_800D2C5E == 1 ) {
-                                gameState.map = func_800A7910();
+                                gameState.map = Game_GetSavedMap();
                             }
                             if ( D_800D2C5E == 2 ) {
                                 D_800D2DE0 = 1;

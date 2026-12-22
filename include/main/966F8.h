@@ -1,4 +1,4 @@
-// 966F8.h -- what 966F8.c defines
+// 966F8.h -- what 966F8.c defines: the save data put back in place, and the name entry screen
 
 #ifndef MAIN_966F8_H
 #define MAIN_966F8_H
@@ -6,7 +6,49 @@
 #include "common.h"
 #include "main/menu_window.h"
 
-// a sprite of the name screen: its place and size and its texture offset (placeholder name, R7)
+// Invented names (R7) in this header
+
+/* ===== The save data ===== */
+
+// read only by this unit's C and UT0.OVR's so far (owners open: .bss commons)
+extern u_long           *saveBlock;         // the save data, in workBuffer (UT0.OVR's SAVE_DATA)
+extern u_long           workBuffer[];       // a buffer users share: the save data, UT0.OVR's card
+                                            // screen, 9EC7C's effects
+extern s16              savedMap;           // in workBuffer: the map of the saved game state
+extern s32              gameFlags[40];      // copied from workBuffer by Game_RestoreSave
+
+// RULE-EXCEPTION: R25, Gfx_LoadImage and Gfx_StoreImage (u_long *data, s16 x, s16 y, s16 w, s16 h)
+// have no declaration: ut0 passes halfwords and computed ints into their s16 parameters
+// unextended, in 12 functions, which is a call with no prototype in scope. 966F8's own calls
+// follow the definitions. (An empty parameter list cannot stand here: it conflicts with the
+// s16 parameters of the definitions.)
+void Game_RestoreSave( void );
+s32  Game_GetSavedMap( void );
+
+/* ===== The name entry (MSCREEN_NAME) ===== */
+
+// What is named (nameKind; Menu_OpenNameEntry's kind)
+enum {
+    NAME_CHAR,                              // charNames[id]
+    NAME_ARM,                               // armNames[id]
+    NAME_FASTDRAW,                          // fastDrawNames[id]
+    NAME_SPELL,                             // spellNames[id]
+    NAME_ARG,                               // the text of message argument id
+    NAME_RUNNER                             // an entry of "Best 5 Runners!!" (runnerNames, by
+                                            // message argument 9), from charNames[id]
+};
+
+#define NAME_COLS           15              // the letters of a row
+#define NAME_BUTTON_ROW     6               // nameRow on the buttons under the six letter rows
+
+// The buttons (nameCol on NAME_BUTTON_ROW); 0..2 have a place and a sprite, but are not drawn
+enum {
+    NAMEBTN_LEFT = 3,                       // move the text cursor
+    NAMEBTN_RIGHT,
+    NAMEBTN_END                             // take the name
+};
+
+// a button's sprite: its place and size and its texture offset
 typedef struct {
     s16 x;
     s16 y;
@@ -14,51 +56,35 @@ typedef struct {
     s16 h;
     s16 u;
     s16 v;
-} UnkSprite_800A7998;
+} nameSprt_t;
 
-extern RECT             D_800CAC84[6];      // .data: the six buttons under the letters
-extern UnkSprite_800A7998 D_800CACB4[6];    // .data (asm still): the buttons' sprites
-extern s16              D_800CACFC[6];      // .data (asm still): per button, the letter column
-                                            // above it (func_800A8224 uses 3..5)
-extern RECT             D_800D2930;         // .sdata: the rects of the three panels
-extern RECT             D_800D2938;
-extern RECT             D_800D2940;         // set up by func_800A7D28
-extern char             D_800D2948[];       // "%10s" and " " of the asm functions
-extern char             D_800D2950[];
-extern s16              D_800D2B30;         // .sbss
-extern s16              D_800D2B34;         // the name's length without trailing spaces
-extern s16              D_800D2B38;
-extern s16              D_800D2B3C;
-extern s16              D_800D2B40;         // the name's type (func_800A7D28)
-extern s16              D_800D2B44;         // the name's id
-extern s16              D_800D2B48;
-extern s16              D_800D2B4C;
-extern menuPanel_t       D_800DD468;         // .bss: three panels
-extern menuPanel_t       D_800DD480;
-extern menuPanel_t       D_800DD498;
-extern char             D_800DD4B0[0x18];   // .bss: the name, padded with spaces
+extern RECT             nameButtonRects[6]; // .data: the six buttons' places for the mouse
+extern nameSprt_t       nameButtonSprts[6]; // .data (asm still)
+extern s16              nameButtonCols[6];  // .data (asm still): per button, the letter column
+                                            // above it (only 3..5 are used)
+extern RECT             nameLetterRect;     // .sdata: the placements of the three panels
+extern RECT             nameFaceRect;
+extern RECT             nameTextRect;       // set up by Menu_OpenNameEntry
+extern s16              namePage;           // .sbss: the page of the letters' image, always 2
+extern s16              nameCursor;         // the text cursor: where the next letter goes
+extern s16              nameCol;            // the cursor on the letters and buttons
+extern s16              nameRow;
+extern s16              nameKind;           // NAME_*
+extern s16              nameId;
+extern s16              nameMax;            // the longest name of its kind: 8 or 10
+extern s16              nameArmed;          // set by the first input
+extern menuPanel_t      nameLetterPanel;    // .bss: the letters and buttons
+extern menuPanel_t      nameFacePanel;      // the character's face
+extern menuPanel_t      nameTextPanel;      // the name
+extern char             nameText[0x18];     // the name, padded with spaces
 
-// read only by this unit's C so far (owners open: .bss commons)
-extern u_long           *D_800D3000;        // image data for func_800A7318 (D_80110630)
-extern u_long           D_80110630[];
-extern s16              D_80111AE2;
-extern s32              gameFlags[40];     // copied from D_80110630 by func_800A73A0
-extern char             D_800193FC[];       // shared .rodata: the name screen's letters, 15 a row
+// read only by this unit's C so far
+extern char             nameLetters[];      // shared .rodata: the letters, NAME_COLS a row
 
-//
-// 966F8.c
-//
-void func_800A73A0( void );
-// RULE-EXCEPTION: R25, func_800A7318 and func_800A735C (u_long *data, s16 x, s16 y, s16 w, s16 h)
-// have no declaration: ut0 passes halfwords and computed ints into their s16 parameters
-// unextended, in 12 functions, which is a call with no prototype in scope. 966F8's own calls
-// follow the definitions. (An empty parameter list cannot stand here: it conflicts with the
-// s16 parameters of the definitions.)
-s32  func_800A7910( void );
-void func_800A792C( void );
-void func_800A7998( u_long *ot, s32 buf );
-void func_800A7D28( u8 type, u8 id );
-void func_800A7FA0( void );
-void func_800A8224( s32 pad );
+void Menu_AddNamePanels( void );
+void Menu_DrawNameEntry( u_long *ot, s32 buf );
+void Menu_OpenNameEntry( u8 kind, u8 id );
+void Menu_CloseNameEntry( void );
+void Menu_NameEntryInput( s32 pad );
 
 #endif /* MAIN_966F8_H */

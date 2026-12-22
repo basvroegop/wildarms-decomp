@@ -1199,11 +1199,11 @@ noPanels = 0x800D29E0; // size:0x0 allow_duplicated:True
 wipeMode = 0x800D29E0; // size:0x4 allow_duplicated:True
 // 546B4 .sbss (C, static): the SVECTOR whose members Btl_DrawWipe's asm reaches as $gp + 2 / + 4
 wipeRot = 0x800D2A1C; // size:0x8
-// 966F8 .sdata (C): the panel rects; the asm users reach the members of D_800D2940 as
-// D_800D2940 + n
-D_800D2930 = 0x800D2930; // type:RECT size:0x8
-D_800D2938 = 0x800D2938; // type:RECT size:0x8
-D_800D2940 = 0x800D2940; // type:RECT size:0x8
+// 966F8 .sdata (C): the panel rects; the asm users reach the members of nameTextRect as
+// nameTextRect + n
+nameLetterRect = 0x800D2930; // type:RECT size:0x8
+nameFaceRect = 0x800D2938; // type:RECT size:0x8
+nameTextRect = 0x800D2940; // type:RECT size:0x8
 // 9E058 .sdata (C): the panel rect; the asm users reach its members as screenPanelRect + n
 screenPanelRect = 0x800D29B4; // type:RECT size:0x8
 // rest_bss: main()'s display masks and buffer (11D28.h unk80104F00_t, decision M); named here so that
@@ -1775,6 +1775,29 @@ hiddenMaps = 0x8001879E;
 dimTextColour = 0x800D255C;
 teleportPlace = 0x800D2D0C;
 fldMusic = 0x800D2D18;
+// lane 124: the save data and the name entry (966F8)
+// and the race's five names (9EC7C)
+nameLetters = 0x800193FC;
+runnerNames = 0x80019A98;
+runnersTitle = 0x80019AF2;
+nameButtonRects = 0x800CAC84;
+nameButtonSprts = 0x800CACB4;
+nameButtonCols = 0x800CACFC;
+namePage = 0x800D2B30;
+nameCursor = 0x800D2B34;
+nameCol = 0x800D2B38;
+nameRow = 0x800D2B3C;
+nameKind = 0x800D2B40;
+nameId = 0x800D2B44;
+nameMax = 0x800D2B48;
+nameArmed = 0x800D2B4C;
+saveBlock = 0x800D3000;
+nameLetterPanel = 0x800DD468;
+nameFacePanel = 0x800DD480;
+nameTextPanel = 0x800DD498;
+nameText = 0x800DD4B0;
+workBuffer = 0x80110630;
+savedMap = 0x80111AE2;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3290,6 +3313,18 @@ Menu_AddScreenPanel = 0x800AEC44; // type:func
 // the Teleport places and the field's music
 Menu_GetMapLetter = 0x80060588; // type:func
 Menu_GetMapNumber = 0x800605D8; // type:func
+// lane 124: the save data and the name entry (966F8)
+// and the race's five names (9EC7C)
+Gfx_LoadImage = 0x800A7318; // type:func
+Gfx_StoreImage = 0x800A735C; // type:func
+Game_RestoreSave = 0x800A73A0; // type:func
+Game_GetSavedMap = 0x800A7910; // type:func
+Menu_AddNamePanels = 0x800A792C; // type:func
+Menu_DrawNameEntry = 0x800A7998; // type:func
+Menu_OpenNameEntry = 0x800A7D28; // type:func
+Menu_CloseNameEntry = 0x800A7FA0; // type:func
+Menu_NameEntryMouse = 0x800A7FF0; // type:func
+Menu_NameEntryInput = 0x800A8224; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

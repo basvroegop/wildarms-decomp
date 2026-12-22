@@ -284,11 +284,11 @@ void Card_OpenSaveScreen( u8 mode )
         }
     }
     D_801BE4B8 = 3;
-    D_800D3000 = D_80110630;
+    saveBlock = workBuffer;
     // RULE-EXCEPTION: R25, no prototype in scope (966F8.h); the arguments are
     // constants, so the bytes are the same either way
-    func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
-    func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
+    Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
+    Gfx_LoadImage( saveBlock, 0x182, 0x108, 8, 32 );
     Menu_DrawText( (u8 *)D_800195B0[0], 0, 500, 26, 0, 0x304 );
     Menu_DrawText( (u8 *)D_800195B0[2], 0x80, 500, 29, 0, textColour | 0x300 );
     Menu_DrawText( (u8 *)D_800195B0[3], 0xC0, 500, 32, 0, textColour | 0x300 );
@@ -514,7 +514,7 @@ void Card_SaveScreenFrame( s32 pad )
             break;
         case 19:
             lseek( cardFd, CARD_HEADER_SIZE, SEEK_SET );
-            while ( read( cardFd, D_800D3000, 0x280 ) != 0 ) {
+            while ( read( cardFd, saveBlock, 0x280 ) != 0 ) {
             }
             D_801BFA1E++;
             break;
@@ -536,8 +536,8 @@ void Card_SaveScreenFrame( s32 pad )
             cardSaves[curCard][D_801BF3AC].state = 1;
             i = 0x140 + D_801BF3AC % 8 * 8;
             y = 0x180 + curCard * 64 + D_801BF3AC / 8 * 32;
-            func_800A7318( D_800D3000, i, y, 8, 32 );
-            func_800A7318( SAVE_DATA->imageClut, 0x180 + curCard * 16, 0x1E6 + D_801BF3AC, 16, 1 );
+            Gfx_LoadImage( saveBlock, i, y, 8, 32 );
+            Gfx_LoadImage( SAVE_DATA->imageClut, 0x180 + curCard * 16, 0x1E6 + D_801BF3AC, 16, 1 );
             D_801BFA1E = 30;
             break;
         case 30:
@@ -681,8 +681,8 @@ void Card_SaveScreenFrame( s32 pad )
         if ( pad & 0x80000 ) {
             Snd_Play( 2 );
             D_801BFA02 = 1;
-            func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
-            func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
+            Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
+            Gfx_LoadImage( saveBlock, 0x182, 0x108, 8, 32 );
             panelStyles[1].clut = getClut( 0x3D0, 0x100 );
         }
     } else if ( D_801BFA02 == 3 ) {
@@ -793,16 +793,16 @@ void Card_ShowSave( void )
         y = 0x180 + saveCard * 64 + saveSlot / 8 * 32;
         // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
         // x and y unextended into the s16 parameters
-        func_800A735C( D_800D3000, x, y, 8, 32 );
+        Gfx_StoreImage( saveBlock, x, y, 8, 32 );
         // RULE-EXCEPTION: R16, the CLUT of column 0x180 + card * 16: retail has no '& 0x3f', so
         // getClut (and setClut) adds an andi (40 of 97 words differ)
         panelStyles[1].clut = ( ( 0x180 + saveCard * 16 ) >> 4 )
                             | ( ( 0x1E6 + saveSlot ) << 6 );
     } else {
-        func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
+        Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
         panelStyles[1].clut = getClut( 0x3D0, 0x100 );
     }
-    func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
+    Gfx_LoadImage( saveBlock, 0x182, 0x108, 8, 32 );
 }
 
 /*

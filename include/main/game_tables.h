@@ -316,7 +316,7 @@ extern char             *armNames[];        // by ARM id: "Hand Cann.", "Prism R
 extern char             *armHelp[];         // by ARM id: "Portable cannon/Single", ..
                                             // (Menu_ArmUpgradeInput)
 extern armDef_t         armDefs[8];         // by ARM id
-extern char             *fastDrawNames[];   // by Fast Draw id: "Psycho Crack", .. (func_800A7D28)
+extern char             *fastDrawNames[];   // by Fast Draw id: "Psycho Crack", ..
 extern fastDrawDef_t    fastDrawDefs[16];   // by kind (the id's low four bits)
 extern char             *spellNames[];      // by spell id: "Shield", "Protect", ..
 extern char             *spellHelp[];       // by spell id: "Increase defense/ally", ..
@@ -385,9 +385,11 @@ extern u8               bindSpells[][2][4][4];  // the spells a Magic Guild bind
 extern char             *saveTitles[3];     // [1], [2] the Shift-JIS titles of a save
                                             // (UT0.OVR's Card_Save); [0] holds its own
                                             // address
-extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
-extern char             D_80019AF2[];       // "Best 5 Runners!!", the title of the five
-                                            // names in D_80019A98 (func_800B02A0, 9EC7C)
+extern u8               runnerNames[0x5A];  // the names of the best five runners, 18 bytes each
+                                            // ("McDullen", "Peter", ..; NAME_RUNNER; in the
+                                            // save data)
+extern char             runnersTitle[];     // "Best 5 Runners!!", their title (func_800B02A0,
+                                            // 9EC7C)
 extern u8               *D_80019B08[];      // scripts Fld_StartCommonScript starts by number
 extern UnkActorDef_800588A4 D_80019B34[4];  // the vehicles' actor definitions, [v + 1]
 extern unkActorKind_t   D_80019B80[4];      // their kind records alike (Fld_PlaceVehicle,

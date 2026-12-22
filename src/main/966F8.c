@@ -1,4 +1,5 @@
-// 966F8.c -- VRAM image helpers and the name entry panels; placeholder unit name (R7)
+// 966F8.c -- the save data put back in place, and the name entry screen (MSCREEN_NAME) (invented
+// names, R7; reports/units.md section 5)
 
 #include "common.h"
 #include "main/main.h"
@@ -6,33 +7,33 @@
 #include <memory.h>
 #include <strings.h>
 
-// .sdata
-RECT    D_800D2930 = { 24, 76, 272, 144 };
-RECT    D_800D2938 = { 88, 24, 48, 48 };
-RECT    D_800D2940 = { 0, 0, 0, 0 };
-char    D_800D2948[] = "%10s";
-char    D_800D2950[] = " ";
+// .sdata: the placements of the name entry's panels
+RECT    nameLetterRect = { 24, 76, 272, 144 };
+RECT    nameFaceRect = { 88, 24, 48, 48 };
+RECT    nameTextRect = { 0, 0, 0, 0 };
 
-// .sbss: this unit reaches them through $gp
-s16     D_800D2B30;
-s16     D_800D2B34;
-s16     D_800D2B38;
-s16     D_800D2B3C;
-s16     D_800D2B40;
-s16     D_800D2B44;
-s16     D_800D2B48;
-s16     D_800D2B4C;
+// .sbss: this unit reaches them through $gp (966F8.h)
+s16     namePage;
+s16     nameCursor;
+s16     nameCol;
+s16     nameRow;
+s16     nameKind;
+s16     nameId;
+s16     nameMax;
+s16     nameArmed;
 
-u_long  *D_800D3000;                /* .sbss common: this unit reaches it through $gp */
+u_long  *saveBlock;                /* .sbss common: this unit reaches it through $gp */
+
+/* ===== The save data ===== */
 
 /*
 ================
-func_800A7318
+Gfx_LoadImage
 
-Loads an image to VRAM and waits for it
+Loads an image to VRAM and waits for it (LoadImage, DrawSync)
 ================
 */
-void func_800A7318( u_long *data, s16 x, s16 y, s16 w, s16 h )
+void Gfx_LoadImage( u_long *data, s16 x, s16 y, s16 w, s16 h )
 {
     RECT    rect;
 
@@ -43,12 +44,12 @@ void func_800A7318( u_long *data, s16 x, s16 y, s16 w, s16 h )
 
 /*
 ================
-func_800A735C
+Gfx_StoreImage
 
-Stores an image from VRAM and waits for it
+Stores an image from VRAM and waits for it (StoreImage, DrawSync)
 ================
 */
-void func_800A735C( u_long *data, s16 x, s16 y, s16 w, s16 h )
+void Gfx_StoreImage( u_long *data, s16 x, s16 y, s16 w, s16 h )
 {
     RECT    rect;
 
@@ -59,179 +60,186 @@ void func_800A735C( u_long *data, s16 x, s16 y, s16 w, s16 h )
 
 /*
 ================
-func_800A73A0
+Game_RestoreSave
 
-Loads the images of the data block D_80110630 to VRAM and copies its tables into place: the
-character names, the item and name texts, the game state, the settings, the message block
+Puts the save data in workBuffer back in place, as UT0.OVR's Card_Save laid it out (saveData_t): its
+images to VRAM, then the character names, the spell and ARM names, the game state, the settings, the
+flags, the message block, the button masks and the runners' names
 ================
 */
-void func_800A73A0( void )
+void Game_RestoreSave( void )
 {
     s32 i;
 
-    D_800D3000 = D_80110630;
-    func_800A7318( D_800D3000, 0x382, 0x108, 8, 32 );
-    func_800A7318( D_800D3000 + 0x80, 0x3D0, 0x100, 16, 1 );
+    saveBlock = workBuffer;
+    Gfx_LoadImage( saveBlock, 0x382, 0x108, 8, 32 );
+    Gfx_LoadImage( saveBlock + 0x80, 0x3D0, 0x100, 16, 1 );
     for ( i = 0; i < 6; i++ ) {
-        func_800A7318( D_800D3000 + 0x94 + i * 0x20, 0x380 + i * 4, 0x128, 4, 16 );
-        func_800A7318( D_800D3000 + 0x314 + i * 8, 0x3D0, 0x102 + i, 16, 1 );
+        Gfx_LoadImage( saveBlock + 0x94 + i * 0x20, 0x380 + i * 4, 0x128, 4, 16 );
+        Gfx_LoadImage( saveBlock + 0x314 + i * 8, 0x3D0, 0x102 + i, 16, 1 );
     }
     for ( i = 6; i < 20; i++ ) {
-        func_800A7318( D_800D3000 + 0x94 + i * 0x20, 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
-        func_800A7318( D_800D3000 + 0x314 + i * 8, 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
+        Gfx_LoadImage( saveBlock + 0x94 + i * 0x20, 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
+        Gfx_LoadImage( saveBlock + 0x314 + i * 8, 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
     }
-    // the block's tables, at byte offsets 0xED0 (names), 0xF14, 0x1494, 0x14AC (the game state),
-    // 0x1928 (the settings), 0x1938, 0x19D8 (the message block), 0x1BD8 and 0x1C78
-    memcpy( charNames, D_800D3000 + 0x3B4, 0x44 );
-    memcpy( spellNames[0], D_800D3000 + 0x3C5, 0x580 );
-    memcpy( armNames[7], D_800D3000 + 0x525, 0x16 );
-    memcpy( &gameState, D_800D3000 + 0x52B, 0x47C );
-    memcpy( &gameSettings, D_800D3000 + 0x64A, 0x10 );
-    memcpy( gameFlags, D_800D3000 + 0x64E, 0xA0 );
-    memcpy( &D_8010DFB8, D_800D3000 + 0x676, 0x200 );
-    memcpy( padActionMasks, D_800D3000 + 0x6F6, 0xA0 );
-    memcpy( D_80019A98, D_800D3000 + 0x71E, 0x5A );
+    // the block's tables, at the byte offsets of UT0.OVR's saveData_t: 0xED0 (names), 0xF14,
+    // 0x1494, 0x14AC (the game state), 0x1928 (the settings), 0x1938, 0x19D8 (the message block),
+    // 0x1BD8 and 0x1C78
+    memcpy( charNames, saveBlock + 0x3B4, 0x44 );
+    memcpy( spellNames[0], saveBlock + 0x3C5, 0x580 );
+    memcpy( armNames[7], saveBlock + 0x525, 0x16 );
+    memcpy( &gameState, saveBlock + 0x52B, 0x47C );
+    memcpy( &gameSettings, saveBlock + 0x64A, 0x10 );
+    memcpy( gameFlags, saveBlock + 0x64E, 0xA0 );
+    memcpy( &D_8010DFB8, saveBlock + 0x676, 0x200 );
+    memcpy( padActionMasks, saveBlock + 0x6F6, 0xA0 );
+    memcpy( runnerNames, saveBlock + 0x71E, 0x5A );
 }
 
 /*
 ================
-func_800A7910
+Game_GetSavedMap
+
+The map in the save data in workBuffer: its game state's map
 ================
 */
-s32 func_800A7910( void )
+s32 Game_GetSavedMap( void )
 {
-    D_800D3000 = D_80110630;
-    return D_80111AE2;
+    saveBlock = workBuffer;
+    return savedMap;
 }
+
+/* ===== The name entry ===== */
 
 /*
 ================
-func_800A792C
+Menu_AddNamePanels
 
-Opens the three panels
+Adds the name entry's three panels (Menu_InitScreens)
 ================
 */
-void func_800A792C( void )
+void Menu_AddNamePanels( void )
 {
-    Menu_AddPanel( &D_800DD468, 0, &D_800D2930, PANELF_INSTANT );
-    Menu_AddPanel( &D_800DD480, 0, &D_800D2938, PANELF_INSTANT );
-    Menu_AddPanel( &D_800DD498, 0, &D_800D2940, PANELF_INSTANT );
+    Menu_AddPanel( &nameLetterPanel, 0, &nameLetterRect, PANELF_INSTANT );
+    Menu_AddPanel( &nameFacePanel, 0, &nameFaceRect, PANELF_INSTANT );
+    Menu_AddPanel( &nameTextPanel, 0, &nameTextRect, PANELF_INSTANT );
 }
 
 /*
 ================
-func_800A7998
+Menu_DrawNameEntry
 
-Draws the name screen: the six letter rows, the buttons 3..5 (the one under the cursor bright),
-the cursor box on the letter, the name with its text cursor, and for a character (type 0, 5)
-its portrait; then the three panels
+Draws the name entry: the six letter rows, the buttons NAMEBTN_LEFT .. NAMEBTN_END (the one under
+the cursor bright), the cursor box on the letter, the name with its text cursor, and the face of a
+character (NAME_CHAR, NAME_RUNNER); then the panels
 ================
 */
-void func_800A7998( u_long *ot, s32 buf )
+void Menu_DrawNameEntry( u_long *ot, s32 buf )
 {
     s32 i;
 
-    Menu_SetDrawTarget( ot, &D_800DD468 );
+    Menu_SetDrawTarget( ot, &nameLetterPanel );
     for ( i = 0; i < 6; i++ ) {
-        Menu_DrawSprt( 16, i * 16 + 16, 240, 12, 0, D_800D2B30 * 72 + i * 12 + 12, 0x1A0, 0x1E6 );
+        Menu_DrawSprt( 16, i * 16 + 16, 240, 12, 0, namePage * 72 + i * 12 + 12, 0x1A0, 0x1E6 );
     }
-    for ( i = 3; i < 6; i++ ) {
-        if ( D_800D2B3C == 6 && D_800D2B38 == i ) {
-            D_800DD468.bright = 0x80;
+    for ( i = NAMEBTN_LEFT; i < 6; i++ ) {
+        if ( nameRow == NAME_BUTTON_ROW && nameCol == i ) {
+            nameLetterPanel.bright = 0x80;
         } else {
-            D_800DD468.bright = 0x40;
+            nameLetterPanel.bright = 0x40;
         }
-        Menu_DrawSprt( D_800CACB4[i].x, D_800CACB4[i].y, D_800CACB4[i].w, D_800CACB4[i].h,
-                       D_800CACB4[i].u, D_800CACB4[i].v, 0x1A0, 0x1E6 );
+        Menu_DrawSprt( nameButtonSprts[i].x, nameButtonSprts[i].y, nameButtonSprts[i].w,
+                       nameButtonSprts[i].h, nameButtonSprts[i].u, nameButtonSprts[i].v, 0x1A0,
+                       0x1E6 );
     }
-    D_800DD468.bright = 0x80;
+    nameLetterPanel.bright = 0x80;
     Menu_SetTPage( 0x180, 0x100 );
-    if ( D_800D2B3C < 6 ) {
+    if ( nameRow < 6 ) {
         // the letter box: NAME_LETTER_X - 26, with the group and column as shorts (retail
         // truncates both)
-        Menu_DrawCursor( 12 + (s16)( D_800D2B38 / 5 ) * 84 + (s16)( D_800D2B38 % 5 ) * 16,
-                         D_800D2B3C * 16 + 14, 16, 16, 2 );
+        Menu_DrawCursor( 12 + (s16)( nameCol / 5 ) * 84 + (s16)( nameCol % 5 ) * 16,
+                         nameRow * 16 + 14, 16, 16, 2 );
     }
-    Menu_SetDrawTarget( ot, &D_800DD498 );
-    if ( D_800D2B34 < D_800D2B48 ) {
-        Menu_DrawCursor( D_800D2B34 * 8 + 16, 9, 8, 14, 1 );
+    Menu_SetDrawTarget( ot, &nameTextPanel );
+    if ( nameCursor < nameMax ) {
+        Menu_DrawCursor( nameCursor * 8 + 16, 9, 8, 14, 1 );
     }
     textSpacing.unk_0 = -8;
-    Menu_Printf( 16, 10, textColour, 0, D_800D2948, D_800DD4B0 );
+    Menu_Printf( 16, 10, textColour, 0, "%10s", nameText );
     Menu_SetTPage( 0x3C0, 0x100 );
-    Menu_SetDrawTarget( ot, &D_800DD480 );
-    if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {
+    Menu_SetDrawTarget( ot, &nameFacePanel );
+    if ( nameKind == NAME_CHAR || nameKind == NAME_RUNNER ) {
         // RULE-EXCEPTION: R30, retail keeps the portrait in $s1, the loop counter's register (a
         // local of its own is allocated to $v0)
-        i = Game_GetCharLook( D_800D2B44 );
+        i = Game_GetCharLook( nameId );
         Menu_DrawSprt( 12, 8, 24, 32, i % 2 * 72, i / 2 * 32 + 192, i * 16, 0x1EC );
         Menu_SetTPage( 0x3C0, 0x1C0 );
     }
-    Menu_DrawPanel( &D_800DD468, ot, buf, 0 );
-    Menu_DrawPanel( &D_800DD498, ot, buf, 0 );
-    if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {
-        Menu_DrawPanel( &D_800DD480, ot, buf, 0 );
+    Menu_DrawPanel( &nameLetterPanel, ot, buf, 0 );
+    Menu_DrawPanel( &nameTextPanel, ot, buf, 0 );
+    if ( nameKind == NAME_CHAR || nameKind == NAME_RUNNER ) {
+        Menu_DrawPanel( &nameFacePanel, ot, buf, 0 );
     }
 }
 
 /*
 ================
-func_800A7D28
+Menu_OpenNameEntry
 
-Opens the three name panels on the name of id: a character (type 0, 5), a name of armNames
-(1), fastDrawNames (2) or spellNames (3), or message argument id (4), padded with spaces to 20
+Opens the name entry on the name of id: of a character (NAME_CHAR, NAME_RUNNER), in armNames,
+fastDrawNames or spellNames, or message argument id (NAME_ARG), padded with spaces to 20
 characters
 ================
 */
-void func_800A7D28( u8 type, u8 id )
+void Menu_OpenNameEntry( u8 kind, u8 id )
 {
     s32 i;
 
-    D_800D2B30 = 2;
-    D_800D2B40 = type;
-    D_800D2B4C = 0;
-    D_800D2B38 = 0;
-    D_800D2B3C = 0;
-    D_800D2B44 = id;
-    switch ( D_800D2B40 ) {
-    case 1:
-        D_800D2B48 = 10;
-        strcpy( D_800DD4B0, armNames[D_800D2B44] + 1 );
+    namePage = 2;
+    nameKind = kind;
+    nameArmed = 0;
+    nameCol = 0;
+    nameRow = 0;
+    nameId = id;
+    switch ( nameKind ) {
+    case NAME_ARM:
+        nameMax = 10;
+        strcpy( nameText, armNames[nameId] + 1 );
         break;
-    case 2:
-        D_800D2B48 = 10;
-        strcpy( D_800DD4B0, fastDrawNames[D_800D2B44] + 1 );
+    case NAME_FASTDRAW:
+        nameMax = 10;
+        strcpy( nameText, fastDrawNames[nameId] + 1 );
         break;
-    case 3:
-        D_800D2B48 = 10;
-        strcpy( D_800DD4B0, spellNames[D_800D2B44] + 1 );
+    case NAME_SPELL:
+        nameMax = 10;
+        strcpy( nameText, spellNames[nameId] + 1 );
         break;
-    case 4:
-        D_800D2B48 = 10;
-        strcpy( D_800DD4B0, D_8010DFB8.unk_0[D_800D2B44].str );
+    case NAME_ARG:
+        nameMax = 10;
+        strcpy( nameText, D_8010DFB8.unk_0[nameId].str );
         break;
-    case 0:
-    case 5:
-        D_800D2B48 = 8;
-        strcpy( D_800DD4B0, charNames[D_800D2B44] );
+    case NAME_CHAR:
+    case NAME_RUNNER:
+        nameMax = 8;
+        strcpy( nameText, charNames[nameId] );
         break;
     }
-    strncpy( D_800DD4B0 + strlen( D_800DD4B0 ), "                    ", 20 - strlen( D_800DD4B0 ) );
+    strncpy( nameText + strlen( nameText ), "                    ", 20 - strlen( nameText ) );
     for ( i = 9; i > 0; i-- ) {
-        if ( D_800DD4B0[i] != ' ' ) {
+        if ( nameText[i] != ' ' ) {
             i++;
             break;
         }
     }
-    D_800D2B34 = i;
-    Menu_OpenPanel( &D_800DD468, &D_800D2930, PANELF_INSTANT );
-    Menu_OpenPanel( &D_800DD480, &D_800D2938, PANELF_INSTANT );
-    if ( D_800D2B40 == 0 || D_800D2B40 == 5 ) {
-        setRECT( &D_800D2940, 136, 40, 96, 32 );
+    nameCursor = i;
+    Menu_OpenPanel( &nameLetterPanel, &nameLetterRect, PANELF_INSTANT );
+    Menu_OpenPanel( &nameFacePanel, &nameFaceRect, PANELF_INSTANT );
+    if ( nameKind == NAME_CHAR || nameKind == NAME_RUNNER ) {
+        setRECT( &nameTextRect, 136, 40, 96, 32 );
     } else {
-        setRECT( &D_800D2940, 104, 40, 112, 32 );
+        setRECT( &nameTextRect, 104, 40, 112, 32 );
     }
-    Menu_OpenPanel( &D_800DD498, &D_800D2940, PANELF_INSTANT );
+    Menu_OpenPanel( &nameTextPanel, &nameTextRect, PANELF_INSTANT );
     D_80120340.unk_0 = 2;
     D_80120340.unk_6 = 0;
     D_80120340.unk_4 = 0;
@@ -241,33 +249,33 @@ void func_800A7D28( u8 type, u8 id )
 
 /*
 ================
-func_800A7FA0
+Menu_CloseNameEntry
 
-Closes the three panels
+Closes the name entry's three panels
 ================
 */
-void func_800A7FA0( void )
+void Menu_CloseNameEntry( void )
 {
-    Menu_ClosePanel( &D_800DD468 );
-    Menu_ClosePanel( &D_800DD480 );
-    Menu_ClosePanel( &D_800DD498 );
+    Menu_ClosePanel( &nameLetterPanel );
+    Menu_ClosePanel( &nameFacePanel );
+    Menu_ClosePanel( &nameTextPanel );
     D_80120340.unk_0 = 0;
 }
 
-// The left edge of letter column col on the name screen: groups of five, 16 apart, the groups 84
-// apart (invented name)
+// The left edge of letter column col on the name entry screen: groups of five, 16 apart, the groups
+// 84 apart
 #define NAME_LETTER_X( col )    ( 38 + ( col ) / 5 * 84 + ( col ) % 5 * 16 )
 
 /*
 ================
-func_800A7FF0
+Menu_NameEntryMouse
 
-The mouse on the name screen, while one is read: the letter under it (6 rows of 15, in groups
-of five) or the button (D_800CAC84, row 6) becomes the cursor D_800D2B3C, D_800D2B38, and a
+The mouse on the name entry, while one is read: the letter under it (6 rows of 15, in groups of
+five) or the button (nameButtonRects, NAME_BUTTON_ROW) becomes the cursor nameRow, nameCol, and a
 click there (padPressed bit 30) adds 0x200000 to buttons; bit 31 adds 0x80000
 ================
 */
-u32 func_800A7FF0( u32 buttons )
+u32 Menu_NameEntryMouse( u32 buttons )
 {
     s32 col;
     s32 i;
@@ -276,15 +284,15 @@ u32 func_800A7FF0( u32 buttons )
         return buttons;
     }
     for ( i = 0; i < 6; i++ ) {
-        for ( col = 0; col < 15; col++ ) {
+        for ( col = 0; col < NAME_COLS; col++ ) {
             if ( D_8012D228.unk_0.x < NAME_LETTER_X( col )
                  || D_8012D228.unk_0.x > NAME_LETTER_X( col ) + 12
                  || D_8012D228.unk_0.y < i * 16 + 90 || D_8012D228.unk_0.y > i * 16 + 106 ) {
                 continue;
             }
-            if ( D_800D2B3C != i || D_800D2B38 != col ) {
-                D_800D2B3C = i;
-                D_800D2B38 = col;
+            if ( nameRow != i || nameCol != col ) {
+                nameRow = i;
+                nameCol = col;
             }
             if ( padPressed & 0x40000000 ) {
                 buttons |= 0x200000;
@@ -292,15 +300,15 @@ u32 func_800A7FF0( u32 buttons )
         }
     }
     for ( i = 0; i < 6; i++ ) {
-        if ( D_8012D228.unk_0.x < D_800CAC84[i].x
-             || D_8012D228.unk_0.x > D_800CAC84[i].x + D_800CAC84[i].w
-             || D_8012D228.unk_0.y < D_800CAC84[i].y
-             || D_8012D228.unk_0.y > D_800CAC84[i].y + D_800CAC84[i].h ) {
+        if ( D_8012D228.unk_0.x < nameButtonRects[i].x
+             || D_8012D228.unk_0.x > nameButtonRects[i].x + nameButtonRects[i].w
+             || D_8012D228.unk_0.y < nameButtonRects[i].y
+             || D_8012D228.unk_0.y > nameButtonRects[i].y + nameButtonRects[i].h ) {
             continue;
         }
-        if ( D_800D2B3C != 6 || D_800D2B38 != i ) {
-            D_800D2B3C = 6;
-            D_800D2B38 = i;
+        if ( nameRow != NAME_BUTTON_ROW || nameCol != i ) {
+            nameRow = NAME_BUTTON_ROW;
+            nameCol = i;
         }
         if ( padPressed & 0x40000000 ) {
             buttons |= 0x200000;
@@ -312,141 +320,140 @@ u32 func_800A7FF0( u32 buttons )
     return buttons;
 }
 
-
 /*
 ================
-func_800A8224
+Menu_NameEntryInput
 
-The name screen's input (pad: the buttons): up, down, left and right move the cursor over the six
-letter rows (15 columns) and the button row 6 (buttons 3..5; D_800CACFC maps a button to the
-column above it); select types the letter at the name's text cursor or presses a button (3, 4
-move the text cursor, 5 ends: trailing spaces cut, the name stored by its type, then
+The name entry's input (pad: the buttons): up, down, left and right move the cursor over the six
+letter rows and the button row (nameButtonCols maps a button to the column above it); select types
+the letter at the name's text cursor or presses a button (NAMEBTN_LEFT and NAMEBTN_RIGHT move the
+text cursor, NAMEBTN_END ends: trailing spaces cut, the name stored by its kind, then
 Menu_LeaveScreen); 0x80000 deletes the last letter, 0x400000 and 0x1000000 move the text cursor,
-0x8000000 jumps to button 5. The first call only arms it
+0x8000000 jumps to NAMEBTN_END. The first call only arms it
 ================
 */
-void func_800A8224( s32 pad )
+void Menu_NameEntryInput( s32 pad )
 {
     s32 found;
     s32 i;
 
-    if ( D_800D2B4C == 0 ) {
-        D_800D2B4C = 1;
+    if ( nameArmed == 0 ) {
+        nameArmed = 1;
         return;
     }
     if ( pad & 0x4000 ) {
-        if ( D_800D2B3C == 6 ) {
-            D_800D2B38 = D_800CACFC[D_800D2B38];
+        if ( nameRow == NAME_BUTTON_ROW ) {
+            nameCol = nameButtonCols[nameCol];
         }
-        if ( --D_800D2B3C < 0 ) {
-            D_800D2B3C = 0;
+        if ( --nameRow < 0 ) {
+            nameRow = 0;
         } else {
             Snd_Play( 0 );
         }
     }
     if ( pad & 0x8000 ) {
-        if ( D_800D2B3C == 5 ) {
-            for ( i = 3; i < 6; i++ ) {
-                if ( D_800CACFC[i] >= D_800D2B38 ) {
-                    D_800D2B38 = i;
+        if ( nameRow == 5 ) {
+            for ( i = NAMEBTN_LEFT; i < 6; i++ ) {
+                if ( nameButtonCols[i] >= nameCol ) {
+                    nameCol = i;
                     break;
                 }
             }
         }
-        if ( ++D_800D2B3C >= 7 ) {
-            D_800D2B3C = 6;
+        if ( ++nameRow >= 7 ) {
+            nameRow = 6;
         } else {
             Snd_Play( 0 );
         }
     }
     if ( pad & 0x10000 ) {
-        D_800D2B38--;
-        if ( D_800D2B3C == 6 ) {
-            if ( D_800D2B38 < 3 ) {
-                D_800D2B38 = 3;
+        nameCol--;
+        if ( nameRow == NAME_BUTTON_ROW ) {
+            if ( nameCol < NAMEBTN_LEFT ) {
+                nameCol = NAMEBTN_LEFT;
             } else {
                 Snd_Play( 0 );
             }
-        } else if ( D_800D2B38 < 0 ) {
-            D_800D2B38 = 0;
+        } else if ( nameCol < 0 ) {
+            nameCol = 0;
         } else {
             Snd_Play( 0 );
         }
     }
     if ( pad & 0x20000 ) {
-        if ( D_800D2B3C != 6 ) {
-            if ( ++D_800D2B38 >= 15 ) {
-                D_800D2B38 = 14;
+        if ( nameRow != NAME_BUTTON_ROW ) {
+            if ( ++nameCol >= NAME_COLS ) {
+                nameCol = NAME_COLS - 1;
             } else {
                 Snd_Play( 0 );
             }
         } else {
-            if ( ++D_800D2B38 >= 6 ) {
-                D_800D2B38 = 5;
+            if ( ++nameCol >= 6 ) {
+                nameCol = NAMEBTN_END;
             } else {
                 Snd_Play( 0 );
             }
         }
     }
     if ( pad & 0x200000 ) {
-        if ( D_800D2B3C != 6 ) {
-            if ( D_800D2B34 != D_800D2B48 ) {
+        if ( nameRow != NAME_BUTTON_ROW ) {
+            if ( nameCursor != nameMax ) {
                 Snd_Play( 1 );
-                strncpy( &D_800DD4B0[D_800D2B34], &D_800193FC[D_800D2B3C * 15 + D_800D2B38], 1 );
-                D_800D2B34++;
+                strncpy( &nameText[nameCursor], &nameLetters[nameRow * NAME_COLS + nameCol], 1 );
+                nameCursor++;
             }
         } else {
-            switch ( D_800D2B38 ) {
-            case 3:
-                if ( --D_800D2B34 < 0 ) {
-                    D_800D2B34 = 0;
+            switch ( nameCol ) {
+            case NAMEBTN_LEFT:
+                if ( --nameCursor < 0 ) {
+                    nameCursor = 0;
                 } else {
                     Snd_Play( 0 );
                 }
                 break;
-            case 4:
-                if ( ++D_800D2B34 > D_800D2B48 ) {
-                    D_800D2B34 = D_800D2B48;
+            case NAMEBTN_RIGHT:
+                if ( ++nameCursor > nameMax ) {
+                    nameCursor = nameMax;
                 } else {
                     Snd_Play( 0 );
                 }
                 break;
-            case 5:
+            case NAMEBTN_END:
                 Snd_Play( 1 );
-                D_800DD4B0[D_800D2B48] = 0;
+                nameText[nameMax] = 0;
                 found = 0;
-                for ( i = D_800D2B48 - 1; i >= 0; i-- ) {
-                    if ( D_800DD4B0[i] != ' ' ) {
+                for ( i = nameMax - 1; i >= 0; i-- ) {
+                    if ( nameText[i] != ' ' ) {
                         found = 1;
                         break;
                     }
                 }
                 if ( found ) {
-                    for ( i = D_800D2B48 - 1; i >= 0; i-- ) {
-                        if ( D_800DD4B0[i] != ' ' ) {
+                    for ( i = nameMax - 1; i >= 0; i-- ) {
+                        if ( nameText[i] != ' ' ) {
                             break;
                         }
-                        D_800DD4B0[i] = 0;
+                        nameText[i] = 0;
                     }
-                    switch ( D_800D2B40 ) {
-                    case 0:
-                        strcpy( charNames[D_800D2B44], D_800DD4B0 );
-                        D_8010DFB8.unk_0[9].str = charNames[D_800D2B44];
+                    switch ( nameKind ) {
+                    case NAME_CHAR:
+                        strcpy( charNames[nameId], nameText );
+                        D_8010DFB8.unk_0[9].str = charNames[nameId];
                         break;
-                    case 1:
-                        strcpy( armNames[D_800D2B44] + 1, D_800DD4B0 );
+                    case NAME_ARM:
+                        strcpy( armNames[nameId] + 1, nameText );
                         break;
-                    case 2:
-                        strcpy( fastDrawNames[D_800D2B44] + 1, D_800DD4B0 );
+                    case NAME_FASTDRAW:
+                        strcpy( fastDrawNames[nameId] + 1, nameText );
                         break;
-                    case 3:
-                        strcpy( spellNames[D_800D2B44] + 1, D_800DD4B0 );
+                    case NAME_SPELL:
+                        strcpy( spellNames[nameId] + 1, nameText );
                         break;
-                    case 4:
-                        strcpy( D_8010DFB8.unk_0[D_800D2B44].str, D_800DD4B0 );
+                    case NAME_ARG:
+                        strcpy( D_8010DFB8.unk_0[nameId].str, nameText );
                         break;
-                    case 5:
-                        strcpy( (char *)&D_80019A98[D_8010DFB8.unk_0[9].n * 18], D_800DD4B0 );
+                    case NAME_RUNNER:
+                        strcpy( (char *)&runnerNames[D_8010DFB8.unk_0[9].n * 18], nameText );
                         break;
                     }
                     Menu_LeaveScreen();
@@ -455,32 +462,32 @@ void func_800A8224( s32 pad )
             }
         }
     } else if ( pad & 0x80000 ) {
-        if ( D_800D2B34 != 0 ) {
+        if ( nameCursor != 0 ) {
             Snd_Play( 2 );
-            if ( --D_800D2B34 < 0 ) {
-                D_800D2B34 = 0;
+            if ( --nameCursor < 0 ) {
+                nameCursor = 0;
             }
-            strncpy( &D_800DD4B0[D_800D2B34], D_800D2950, 1 );
+            strncpy( &nameText[nameCursor], " ", 1 );
         }
     } else {
         if ( pad & 0x400000 ) {
-            if ( --D_800D2B34 < 0 ) {
-                D_800D2B34 = 0;
+            if ( --nameCursor < 0 ) {
+                nameCursor = 0;
             } else {
                 Snd_Play( 0 );
             }
         }
         if ( pad & 0x1000000 ) {
-            if ( ++D_800D2B34 > D_800D2B48 ) {
-                D_800D2B34 = D_800D2B48;
+            if ( ++nameCursor > nameMax ) {
+                nameCursor = nameMax;
             } else {
                 Snd_Play( 0 );
             }
         }
         if ( pad & 0x8000000 ) {
             Snd_Play( 0 );
-            D_800D2B38 = 5;
-            D_800D2B3C = 6;
+            nameCol = NAMEBTN_END;
+            nameRow = NAME_BUTTON_ROW;
         }
     }
 }

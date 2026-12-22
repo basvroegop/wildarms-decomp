@@ -3984,7 +3984,7 @@ void Fld_StartMap( void )
     fldMap.loopDepth = 0;
     if ( D_800D2DE0 != 0 ) {
         memset( gameFlags, 0, sizeof( gameFlags ) );
-        // 0x200 bytes, as func_800A73A0 copies over the block (more than unk8010DFB8_t)
+        // 0x200 bytes, as Game_RestoreSave copies over the block (more than unk8010DFB8_t)
         memset( &D_8010DFB8, 0, 0x200 );
         D_8010E150 = -1;
         D_800D2F0C = 0;

@@ -283,23 +283,23 @@ void Menu_OpenIconEditor( void )
     for ( i = 0; i < 6; i++ ) {
         // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
         // x and y unextended into the s16 parameters
-        func_800A735C( cardPrims->unk_584.w, 0x380 + i * 4, 0x128, 4, 16 );
-        func_800A735C( cardPrims->unk_684, 0x3D0, 0x102 + i, 16, 1 );
-        func_800A7318( cardPrims->unk_584.w, 0x180 + i % 4 * 4, 0x128 + i / 4 * 16, 4, 16 );
-        func_800A7318( cardPrims->unk_684, 0x180, 0x1E6 + i, 16, 1 );
+        Gfx_StoreImage( cardPrims->unk_584.w, 0x380 + i * 4, 0x128, 4, 16 );
+        Gfx_StoreImage( cardPrims->unk_684, 0x3D0, 0x102 + i, 16, 1 );
+        Gfx_LoadImage( cardPrims->unk_584.w, 0x180 + i % 4 * 4, 0x128 + i / 4 * 16, 4, 16 );
+        Gfx_LoadImage( cardPrims->unk_684, 0x180, 0x1E6 + i, 16, 1 );
     }
     for ( i = 6; i < 20; i++ ) {
-        func_800A735C( cardPrims->unk_584.w, 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
-        func_800A735C( cardPrims->unk_684, 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
-        func_800A7318( cardPrims->unk_584.w, 0x180 + i % 4 * 4, 0x128 + i / 4 * 16, 4, 16 );
-        func_800A7318( cardPrims->unk_684, 0x180, 0x1E6 + i, 16, 1 );
+        Gfx_StoreImage( cardPrims->unk_584.w, 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
+        Gfx_StoreImage( cardPrims->unk_684, 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
+        Gfx_LoadImage( cardPrims->unk_584.w, 0x180 + i % 4 * 4, 0x128 + i / 4 * 16, 4, 16 );
+        Gfx_LoadImage( cardPrims->unk_684, 0x180, 0x1E6 + i, 16, 1 );
     }
-    func_800A735C( cardPrims->unk_684, 0x1A0, 0x1F5, 16, 1 );
+    Gfx_StoreImage( cardPrims->unk_684, 0x1A0, 0x1F5, 16, 1 );
     for ( i = 16; i < 20; i++ ) {
-        func_800A7318( cardPrims->unk_684, 0x190, 0x1E6 + i, 16, 1 );
+        Gfx_LoadImage( cardPrims->unk_684, 0x190, 0x1E6 + i, 16, 1 );
     }
-    func_800A735C( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
-    func_800A735C( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
+    Gfx_StoreImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+    Gfx_StoreImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
     D_8010DFB8.unk_0[0].str = D_8001945C[20];
     Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
     D_8012D228.unk_1A = ( D_8012D228.unk_1A & 0x7F ) | 2;
@@ -397,7 +397,7 @@ void Menu_EditorInput( s32 pad )
             } else if ( D_801BF9B8 > 33 ) {
                 D_801BF9BC = 0;
                 memset( cardPrims->unk_584.w, ( D_801BF9C4 + 1 ) << 4 | ( D_801BF9C4 + 1 ), 0x80 );
-                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
                 cardPrims->unk_0[0].clut = GetClut( 0x1A0, 0x1E6 );
                 cardPrims->unk_0[1].clut = GetClut( 0x1A0, 0x1E6 );
             } else {
@@ -410,7 +410,7 @@ void Menu_EditorInput( s32 pad )
                                            | ( cardPrims->unk_4D0[i - 1][1] / 32 ) << 5
                                            | ( cardPrims->unk_4D0[i - 1][2] / 32 ) << 10 | 0x8000;
                 }
-                func_800A7318( cardPrims->unk_6A4, 0x1A0, 0x1E8, 16, 1 );
+                Gfx_LoadImage( cardPrims->unk_6A4, 0x1A0, 0x1E8, 16, 1 );
                 cardPrims->unk_0[0].clut = GetClut( 0x1A0, 0x1E8 );
                 cardPrims->unk_0[1].clut = GetClut( 0x1A0, 0x1E8 );
             }
@@ -425,7 +425,7 @@ void Menu_EditorInput( s32 pad )
                     }
                 }
                 cardPrims->unk_584 = cardPrims->unk_604;
-                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 3:
@@ -435,7 +435,7 @@ void Menu_EditorInput( s32 pad )
                     memcpy( &cardPrims->unk_604.px[( 15 - y ) * 8], &cardPrims->unk_584.px[y * 8], 8 );
                 }
                 cardPrims->unk_584 = cardPrims->unk_604;
-                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 4:
@@ -463,7 +463,7 @@ void Menu_EditorInput( s32 pad )
                     }
                 }
                 cardPrims->unk_584 = cardPrims->unk_604;
-                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 5:
@@ -473,7 +473,7 @@ void Menu_EditorInput( s32 pad )
                     memcpy( &cardPrims->unk_604.px[( ( y - 1 ) & 0xF ) * 8], &cardPrims->unk_584.px[y * 8], 8 );
                 }
                 cardPrims->unk_584 = cardPrims->unk_604;
-                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 6:
@@ -483,7 +483,7 @@ void Menu_EditorInput( s32 pad )
                     memcpy( &cardPrims->unk_604.px[( ( y + 1 ) & 0xF ) * 8], &cardPrims->unk_584.px[y * 8], 8 );
                 }
                 cardPrims->unk_584 = cardPrims->unk_604;
-                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 7:
@@ -502,7 +502,7 @@ void Menu_EditorInput( s32 pad )
                     }
                 }
                 cardPrims->unk_584 = cardPrims->unk_604;
-                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         case 8:
@@ -521,7 +521,7 @@ void Menu_EditorInput( s32 pad )
                     }
                 }
                 cardPrims->unk_584 = cardPrims->unk_604;
-                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
             }
             break;
         }
@@ -540,7 +540,7 @@ void Menu_EditorInput( s32 pad )
                 cardPrims->unk_584.px[y * 8 + x / 2] =
                     ( cardPrims->unk_584.px[y * 8 + x / 2] & 0xF ) | ( D_801BF9C4 + 1 ) << 4;
             }
-            func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+            Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
         }
         if ( pad & 0x200000 ) {
             D_801BF9F8 = D_801322B8.unk_0 & 7;
@@ -570,7 +570,7 @@ void Menu_EditorInput( s32 pad )
                         break;
                     }
                     cardPrims->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
-                    func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                    Gfx_LoadImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                     break;
                 }
                 if ( D_801BF9EC >= 56 && D_801BF9EC < 64 && D_801BF9F0 >= i * 9 + 186
@@ -593,7 +593,7 @@ void Menu_EditorInput( s32 pad )
                         break;
                     }
                     cardPrims->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
-                    func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                    Gfx_LoadImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                     break;
                 }
                 if ( D_801BF9EC >= 67 && D_801BF9EC < 115 && D_801BF9F0 >= i * 9 + 187
@@ -610,7 +610,7 @@ void Menu_EditorInput( s32 pad )
                         break;
                     }
                     cardPrims->unk_684[D_801BF9C4 + 1] = r | g << 5 | b << 10 | 0x8000;
-                    func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                    Gfx_LoadImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                     break;
                 }
             }
@@ -722,16 +722,16 @@ void Menu_IconEditorFrame( s32 pad )
             case 0:
                 // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
                 // x and y unextended into the s16 parameters
-                func_800A735C( cardPrims->unk_584.w, 0x180 + D_801BF9DC % 4 * 4,
+                Gfx_StoreImage( cardPrims->unk_584.w, 0x180 + D_801BF9DC % 4 * 4,
                                0x128 + D_801BF9DC / 4 * 16, 4, 16 );
-                func_800A735C( cardPrims->unk_684, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
-                func_800A7318( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
-                func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                Gfx_StoreImage( cardPrims->unk_684, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
+                Gfx_LoadImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                Gfx_LoadImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                 break;
             case 1:
-                func_800A7318( cardPrims->unk_584.w, 0x180 + D_801BF9DC % 4 * 4,
+                Gfx_LoadImage( cardPrims->unk_584.w, 0x180 + D_801BF9DC % 4 * 4,
                                0x128 + D_801BF9DC / 4 * 16, 4, 16 );
-                func_800A7318( cardPrims->unk_684, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
+                Gfx_LoadImage( cardPrims->unk_684, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
                 break;
             }
         }
@@ -741,27 +741,27 @@ void Menu_IconEditorFrame( s32 pad )
             Snd_Play( 1 );
             switch ( i ) {
             case 2:
-                func_800A735C( cardPrims->unk_604.w, 0x190 + D_801BF9DC % 4 * 4,
+                Gfx_StoreImage( cardPrims->unk_604.w, 0x190 + D_801BF9DC % 4 * 4,
                                0x128 + D_801BF9DC / 4 * 16, 4, 16 );
-                func_800A735C( cardPrims->unk_6A4, 0x190, 0x1E6 + D_801BF9DC, 16, 1 );
-                func_800A7318( cardPrims->unk_604.w, 0x180 + D_801BF9DC % 4 * 4,
+                Gfx_StoreImage( cardPrims->unk_6A4, 0x190, 0x1E6 + D_801BF9DC, 16, 1 );
+                Gfx_LoadImage( cardPrims->unk_604.w, 0x180 + D_801BF9DC % 4 * 4,
                                0x128 + D_801BF9DC / 4 * 16, 4, 16 );
-                func_800A7318( cardPrims->unk_6A4, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
+                Gfx_LoadImage( cardPrims->unk_6A4, 0x180, 0x1E6 + D_801BF9DC, 16, 1 );
                 break;
             case 3:
                 for ( j = 0; j < 6; j++ ) {
-                    func_800A735C( cardPrims->unk_604.w, 0x180 + j % 4 * 4, 0x128 + j / 4 * 16, 4,
+                    Gfx_StoreImage( cardPrims->unk_604.w, 0x180 + j % 4 * 4, 0x128 + j / 4 * 16, 4,
                                    16 );
-                    func_800A735C( cardPrims->unk_6A4, 0x180, 0x1E6 + j, 16, 1 );
-                    func_800A7318( cardPrims->unk_604.w, 0x380 + j * 4, 0x128, 4, 16 );
-                    func_800A7318( cardPrims->unk_6A4, 0x3D0, 0x102 + j, 16, 1 );
+                    Gfx_StoreImage( cardPrims->unk_6A4, 0x180, 0x1E6 + j, 16, 1 );
+                    Gfx_LoadImage( cardPrims->unk_604.w, 0x380 + j * 4, 0x128, 4, 16 );
+                    Gfx_LoadImage( cardPrims->unk_6A4, 0x3D0, 0x102 + j, 16, 1 );
                 }
                 for ( j = 6; j < 20; j++ ) {
-                    func_800A735C( cardPrims->unk_604.w, 0x180 + j % 4 * 4, 0x128 + j / 4 * 16, 4,
+                    Gfx_StoreImage( cardPrims->unk_604.w, 0x180 + j % 4 * 4, 0x128 + j / 4 * 16, 4,
                                    16 );
-                    func_800A735C( cardPrims->unk_6A4, 0x180, 0x1E6 + j, 16, 1 );
-                    func_800A7318( cardPrims->unk_604.w, 0x380 + ( j - 6 ) * 4, 0x140, 4, 16 );
-                    func_800A7318( cardPrims->unk_6A4, 0x3E0, 0x100 + ( j - 6 ), 16, 1 );
+                    Gfx_StoreImage( cardPrims->unk_6A4, 0x180, 0x1E6 + j, 16, 1 );
+                    Gfx_LoadImage( cardPrims->unk_604.w, 0x380 + ( j - 6 ) * 4, 0x140, 4, 16 );
+                    Gfx_LoadImage( cardPrims->unk_6A4, 0x3E0, 0x100 + ( j - 6 ), 16, 1 );
                 }
                 Menu_LeaveScreen();
                 return;
@@ -855,15 +855,15 @@ void Menu_OpenWindowEditor( void )
     for ( i = 0; i < 4; i++ ) {
         // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
         // x and y unextended into the s16 parameters
-        func_800A735C( cardPrims->unk_584.w, 0x382 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
-        func_800A7318( cardPrims->unk_584.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
-        func_800A7318( cardPrims->unk_584.w, 0x1A0 + i % 2 * 4, 0x128 + i / 2 * 16, 4, 16 );
+        Gfx_StoreImage( cardPrims->unk_584.w, 0x382 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
+        Gfx_LoadImage( cardPrims->unk_584.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4, 16 );
+        Gfx_LoadImage( cardPrims->unk_584.w, 0x1A0 + i % 2 * 4, 0x128 + i / 2 * 16, 4, 16 );
     }
-    func_800A735C( cardPrims->unk_684, 0x3D0, 0x100, 16, 1 );
-    func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
-    func_800A7318( cardPrims->unk_684, 0x190, 0x1E6, 16, 1 );
-    func_800A735C( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
-    func_800A735C( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
+    Gfx_StoreImage( cardPrims->unk_684, 0x3D0, 0x100, 16, 1 );
+    Gfx_LoadImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
+    Gfx_LoadImage( cardPrims->unk_684, 0x190, 0x1E6, 16, 1 );
+    Gfx_StoreImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+    Gfx_StoreImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
     D_8010DFB8.unk_0[0].str = D_80019528[9];
     Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
     D_8012D228.unk_1A = ( D_8012D228.unk_1A & 0x7F ) | 2;
@@ -917,26 +917,26 @@ void Menu_WindowEditorFrame( s32 pad )
     for ( i = 0; i < 2; i++ ) {
         if ( D_801BF9E0[i] == 1 ) {
             Snd_Play( 1 );
-            // RULE-EXCEPTION: R25, no prototype of func_800A735C/func_800A7318 in scope (966F8.h):
+            // RULE-EXCEPTION: R25, no prototype of Gfx_StoreImage/Gfx_LoadImage in scope (966F8.h):
             // here and below retail passes the halfwords and computed ints unextended into
             // their s16 parameters
             switch ( i ) {
             case 0:
-                func_800A735C( cardPrims->unk_604.w, 0x180 + D_801BE424[D_801BF9DC].u / 4,
+                Gfx_StoreImage( cardPrims->unk_604.w, 0x180 + D_801BE424[D_801BF9DC].u / 4,
                                0x100 + D_801BE424[D_801BF9DC].v, D_801BE424[D_801BF9DC].w / 4,
                                D_801BE424[D_801BF9DC].h );
-                func_800A7318( cardPrims->unk_604.w,
+                Gfx_LoadImage( cardPrims->unk_604.w,
                                0x180 + ( 0x34 - D_801BE424[D_801BF9DC].w / 2 ) / 4,
                                0x110 - D_801BE424[D_801BF9DC].h / 2, D_801BE424[D_801BF9DC].w / 4,
                                D_801BE424[D_801BF9DC].h );
-                func_800A735C( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
+                Gfx_StoreImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
                 break;
             case 1:
-                func_800A735C( cardPrims->unk_604.w,
+                Gfx_StoreImage( cardPrims->unk_604.w,
                                0x180 + ( 0x34 - D_801BE424[D_801BF9DC].w / 2 ) / 4,
                                0x110 - D_801BE424[D_801BF9DC].h / 2, D_801BE424[D_801BF9DC].w / 4,
                                D_801BE424[D_801BF9DC].h );
-                func_800A7318( cardPrims->unk_604.w, 0x180 + D_801BE424[D_801BF9DC].u / 4,
+                Gfx_LoadImage( cardPrims->unk_604.w, 0x180 + D_801BE424[D_801BF9DC].u / 4,
                                0x100 + D_801BE424[D_801BF9DC].v, D_801BE424[D_801BF9DC].w / 4,
                                D_801BE424[D_801BF9DC].h );
                 break;
@@ -952,32 +952,32 @@ void Menu_WindowEditorFrame( s32 pad )
             case 0:
                 D_801BF9F4 = ( D_801BF9F4 + 1 ) % 4;
                 for ( ; i < 4; i++ ) {
-                    func_800A735C( cardPrims->unk_604.w, D_801BF9F4 * 8 + 0x180 + i % 2 * 4,
+                    Gfx_StoreImage( cardPrims->unk_604.w, D_801BF9F4 * 8 + 0x180 + i % 2 * 4,
                                    0x1C0 + i / 2 * 16, 4, 16 );
-                    func_800A7318( cardPrims->unk_604.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
+                    Gfx_LoadImage( cardPrims->unk_604.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
                                    16 );
                 }
-                func_800A735C( cardPrims->unk_684, 0x1A0, 0x1EA + D_801BF9F4, 16, 1 );
-                func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                Gfx_StoreImage( cardPrims->unk_684, 0x1A0, 0x1EA + D_801BF9F4, 16, 1 );
+                Gfx_LoadImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                 break;
             case 2:
                 for ( i = 0; i < 4; i++ ) {
-                    func_800A735C( cardPrims->unk_604.w, 0x1A0 + i % 2 * 4, 0x128 + i / 2 * 16, 4,
+                    Gfx_StoreImage( cardPrims->unk_604.w, 0x1A0 + i % 2 * 4, 0x128 + i / 2 * 16, 4,
                                    16 );
-                    func_800A7318( cardPrims->unk_604.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
+                    Gfx_LoadImage( cardPrims->unk_604.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
                                    16 );
                 }
-                func_800A735C( cardPrims->unk_684, 0x190, 0x1E6, 16, 1 );
-                func_800A7318( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
+                Gfx_StoreImage( cardPrims->unk_684, 0x190, 0x1E6, 16, 1 );
+                Gfx_LoadImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
                 break;
             case 3:
                 for ( i = 0; i < 4; i++ ) {
-                    func_800A735C( cardPrims->unk_584.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
+                    Gfx_StoreImage( cardPrims->unk_584.w, 0x182 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
                                    16 );
-                    func_800A7318( cardPrims->unk_584.w, 0x382 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
+                    Gfx_LoadImage( cardPrims->unk_584.w, 0x382 + i % 2 * 4, 0x108 + i / 2 * 16, 4,
                                    16 );
                 }
-                func_800A7318( cardPrims->unk_684, 0x3D0, 0x100, 16, 1 );
+                Gfx_LoadImage( cardPrims->unk_684, 0x3D0, 0x100, 16, 1 );
                 Menu_LeaveScreen();
                 return;
             }

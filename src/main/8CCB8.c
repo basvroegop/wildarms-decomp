@@ -4280,7 +4280,7 @@ void Menu_InitScreens( void )
     Menu_AddPanel( &D_80104420, 0, &D_800D28FC, 0 );
     Menu_AddPanel( &D_80104440, 0, &D_800D2904, 0 );
     Menu_AddPanel( &D_8012F2A8, 0, &D_800D290C, PANELF_NO_BODY );
-    func_800A792C();
+    Menu_AddNamePanels();
     Menu_AddShopPanels();
     Menu_AddPanel( &D_8012DB20, 0, &D_800D28DC, PANELF_NO_SHADOW | PANELF_INSTANT );
     Menu_AddPanel( &D_8012DB78, 0, &D_800D28E4, PANELF_NO_SHADOW | PANELF_INSTANT );
@@ -4354,7 +4354,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         LoadImage( &rect, Menu_GetScreenImage( 2 ) );
         DrawSync( 0 );
         Fld_Resume( 0x20000000 );
-        func_800A7D28( arg1, arg2 );
+        Menu_OpenNameEntry( arg1, arg2 );
         break;
     case MSCREEN_SHOP_BUY:
         Fld_ShowLayers( 1 );
@@ -4472,7 +4472,7 @@ void Menu_LeaveScreen( void )
         Card_CloseFileScreen();
         break;
     case MSCREEN_NAME:
-        func_800A7FA0();
+        Menu_CloseNameEntry();
         break;
     case MSCREEN_SHOP_BUY:
         Menu_CloseShopBuy();
@@ -4548,7 +4548,7 @@ s32 Menu_ScreenInput( s32 pad )
         }
         return pad;
     case MSCREEN_NAME:
-        func_800A8224( pad );
+        Menu_NameEntryInput( pad );
         return pad;
     case MSCREEN_SHOP_BUY:
         Menu_ShopBuyInput( pad );
@@ -4623,7 +4623,7 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
         Card_DrawFileScreen( menuOt, buf );
         break;
     case MSCREEN_NAME:
-        func_800A7998( menuOt, buf );
+        Menu_DrawNameEntry( menuOt, buf );
         break;
     case MSCREEN_SHOP_BUY:
         Menu_DrawShopBuy( menuOt, buf );

@@ -17,7 +17,7 @@ typedef struct {
     u16     unk_30;         // the glyph: an entry of itemNames whose palette is not 0xFF
 } UnkLetter_800AF9F4;
 
-// the work area of func_800AF9F4's letter effect, in the buffer D_80110630 (placeholder
+// the work area of func_800AF9F4's letter effect, in the buffer workBuffer (placeholder
 // names, R7)
 typedef struct {
     SVECTOR rot;                    // RotMatrix
@@ -30,7 +30,7 @@ typedef struct {
     s16     order[48];              // their numbers, back to front
 } UnkFx_800AF9F4;
 
-// the work area of func_800B02A0's list window, in the buffer D_80110630 (placeholder names, R7)
+// the work area of func_800B02A0's list window, in the buffer workBuffer (placeholder names, R7)
 typedef struct {
     s16     unk_0;                  // x of the even rows: slides in by 8 to 0x48
     s16     unk_2;                  // x of the odd rows: slides in by 8

@@ -555,6 +555,20 @@ Suggested file: `menu_shop.c`.
 
 Suggested file: `menu_optionpage.c`.
 
+**`966F8`: the save data and the name entry (lane 124, 2026-12-22; no boundary moved).** Two banners in
+the `.c` file and its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 966F8 | the save data | 800A7318-800A792C | `Gfx_LoadImage`, `Gfx_StoreImage` (UT0.OVR's callers have no prototype), `Game_RestoreSave`, `Game_GetSavedMap` | commons `saveBlock`, `workBuffer`: the block UT0.OVR's `Card_Save` lays out as `saveData_t` |
+| 966F8 | the name entry (`MSCREEN_NAME`) | 800A792C-800A8890 | `Menu_AddNamePanels`, `Menu_*NameEntry*` | .data `nameButton*`; .sdata `name*Rect`; .sbss `nameKind`, `nameId`, `nameCursor`, ..; .bss `name*Panel`, `nameText`; tables `nameLetters`, `runnerNames` |
+
+The two themes share nothing but the names they store, and all the unit's own data is the name
+entry's, so the unit may start at 800A792C and the save functions may be the end of 8CCB8 or a file
+of their own. Section 3 lets the start lie up to 800A7D28.
+
+Suggested files: `game_save.c`, `menu_name.c`.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`
