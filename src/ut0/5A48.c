@@ -37,8 +37,8 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     if ( D_801BFA02 == 5 ) {
         for ( i = 0; i < 3; i++ ) {
             j = D_801BE3E0[startChar][i];
-            Menu_SetDrawTarget( ot, &D_80114DF0[j] );
-            D_80114DF0[j].bright = ( i == 0 ) ? 0x80 : 0x40;
+            Menu_SetDrawTarget( ot, &startCharPanels[j] );
+            startCharPanels[j].bright = ( i == 0 ) ? 0x80 : 0x40;
             Menu_DrawSprt( 0xC, 0x1C, 0xA8, 0xC, 0x40, j * 12, 0x3C0, 0x10F );
             Menu_SetTPage( 0x180, 0x100 );
             if ( i == 0 ) {
@@ -50,9 +50,9 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
             Menu_DrawSprt( 0xC, 8, 0x18, 0x20, face % 2 * 0x48, face / 2 * 32 + 0xC0, face * 16,
                            0x1EC );
             Menu_SetTPage( 0x3C0, 0x1C0 );
-            Menu_DrawPanel( &D_80114DF0[j], ot, buf, 0 );
+            Menu_DrawPanel( &startCharPanels[j], ot, buf, 0 );
             if ( j == 1 ) {
-                D_80114DF0[1].bright = 0x80;
+                startCharPanels[1].bright = 0x80;
                 textSpacing.advance = -8;
                 Menu_Printf( -8, 0x66, textColour, 0, D_800195B0[8] );
                 Menu_SetTPage( 0x3C0, 0x100 );
@@ -62,17 +62,17 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
         return;
     }
 
-    Menu_SetDrawTarget( ot, &D_800DFE80 );
+    Menu_SetDrawTarget( ot, &saveAskPanel );
     if ( D_801BE4B0 == 1 ) {
         Menu_DrawSprt( 0x20, 0x10, 0x90, 0xC, 0, 0x7C, 0x1A0, 0x1E9 );
         Menu_DrawSprt( 0x70, 0x10, 8, 0xC, curCard * 8, 0x8C, 0x1A0, 0x1E9 );
-        D_800DFE80.bright = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
+        saveAskPanel.bright = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
         Menu_DrawSprt( 0x20, 0x24, 0x20, 0xC, 0x80, 0x60, 0x1A0, 0x1E7 );
-        D_800DFE80.bright = ( D_801BE4B4 == 1 ) ? 0x80 : 0x40;
+        saveAskPanel.bright = ( D_801BE4B4 == 1 ) ? 0x80 : 0x40;
         Menu_DrawSprt( 0x60, 0x24, 0x20, 0xC, 0x80, 0x6C, 0x1A0, 0x1E7 );
         Menu_SetTPage( 0x180, 0x100 );
-        D_800DFE80.bright = 0x80;
-        Menu_DrawPanel( &D_800DFE80, ot, buf, 0 );
+        saveAskPanel.bright = 0x80;
+        Menu_DrawPanel( &saveAskPanel, ot, buf, 0 );
     }
     if ( D_801BFA02 == 3 ) {
         u = ( D_800D2DF0 == 1 ) ? 0 : 0x58;
@@ -80,16 +80,16 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
         if ( D_800D2DF0 == 1 ) {
             w = 0x58;
         }
-        Menu_DrawSprt( ( D_800D2924.w - w ) / 2, 0x10, w, 0xC, u, 0xF4, 0x3C0, 0x10F );
+        Menu_DrawSprt( ( saveAskRect.w - w ) / 2, 0x10, w, 0xC, u, 0xF4, 0x3C0, 0x10F );
         Menu_SetTPage( 0x100, 0x1F4 );
-        shade = &D_800DFE80.bright;
+        shade = &saveAskPanel.bright;
         *shade = ( D_801BE4B4 == 0 ) ? 0x80 : 0x40;
         Menu_DrawSprt( 0x20, 0x24, 0x20, 0xC, 0x80, 0x60, 0x1A0, 0x1E7 );
         *shade = ( D_801BE4B4 == 1 ) ? 0x80 : 0x40;
         Menu_DrawSprt( 0x60, 0x24, 0x20, 0xC, 0x80, 0x6C, 0x1A0, 0x1E7 );
         Menu_SetTPage( 0x180, 0x100 );
         *shade = 0x80;
-        Menu_DrawPanel( &D_800DFE80, ot, buf, 0 );
+        Menu_DrawPanel( &saveAskPanel, ot, buf, 0 );
     }
     if ( D_801BFA02 == 4 ) {
         if ( D_801BFA1E < 101 ) {
@@ -102,13 +102,13 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
             Menu_DrawSprt( 0x40, 0x24, 0x20, 0xC, 0x80, 0x60, 0x1A0, 0x1E7 );
             Menu_SetTPage( 0x180, 0x100 );
             Menu_DrawSprt( 0x20, 0x10, 0x60, 0xC, 0, 0xF4, 0x3C0, 0x10F );
-            D_800DFE80.bright = 0x80;
+            saveAskPanel.bright = 0x80;
         }
         Menu_SetTPage( 0xC0, 0x1F4 );
-        Menu_DrawPanel( &D_800DFE80, ot, buf, 0 );
+        Menu_DrawPanel( &saveAskPanel, ot, buf, 0 );
     }
 
-    Menu_SetDrawTarget( ot, &D_800DFE48 );
+    Menu_SetDrawTarget( ot, &saveSlotsPanel );
     if ( D_801BFA02 == 1 ) {
         i = Card_PulseBright();
     } else {
@@ -116,37 +116,37 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     }
     switch ( D_800D2DF0 ) {
     case 0:
-        D_800DFE48.bright = ( D_801BF3E8 == 0 ) ? i : 0x40;
+        saveSlotsPanel.bright = ( D_801BF3E8 == 0 ) ? i : 0x40;
         Menu_DrawSprt( 0, -0x10, 0x60, 0x10, 0xA0, 0x28, 0x1A0, 0x1E7 );
-        D_800DFE48.bright = ( D_801BF3E8 == 1 ) ? i : 0x40;
+        saveSlotsPanel.bright = ( D_801BF3E8 == 1 ) ? i : 0x40;
         Menu_DrawSprt( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x48, 0x1A0, 0x1E7 );
-        D_800DFE48.bright = ( D_801BF3E8 == 2 ) ? i : 0x40;
+        saveSlotsPanel.bright = ( D_801BF3E8 == 2 ) ? i : 0x40;
         Menu_DrawSprt( 0xC0, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
     case 1:
-        D_800DFE48.bright = ( D_801BF3E8 == 0 ) ? i : 0x40;
+        saveSlotsPanel.bright = ( D_801BF3E8 == 0 ) ? i : 0x40;
         Menu_DrawSprt( 0, -0x10, 0x60, 0x10, 0xA0, 0x38, 0x1A0, 0x1E7 );
-        D_800DFE48.bright = ( D_801BF3E8 == 1 ) ? i : 0x40;
+        saveSlotsPanel.bright = ( D_801BF3E8 == 1 ) ? i : 0x40;
         Menu_DrawSprt( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
     case 2:
-        D_800DFE48.bright = ( D_801BF3E8 == 0 ) ? i : 0x40;
+        saveSlotsPanel.bright = ( D_801BF3E8 == 0 ) ? i : 0x40;
         Menu_DrawSprt( 0, -0x10, 0x60, 0x10, 0xA0, 0x28, 0x1A0, 0x1E7 );
-        D_800DFE48.bright = ( D_801BF3E8 == 1 ) ? i : 0x40;
+        saveSlotsPanel.bright = ( D_801BF3E8 == 1 ) ? i : 0x40;
         Menu_DrawSprt( 0x60, -0x10, 0x60, 0x10, 0xA0, 0x58, 0x1A0, 0x1E7 );
         break;
     }
     for ( i = 0; i < 2; i++ ) {
-        D_800DFE48.bright = ( D_801BFA08[i] == CARD_READY ) ? 0x80 : 0x20;
+        saveSlotsPanel.bright = ( D_801BFA08[i] == CARD_READY ) ? 0x80 : 0x20;
         Menu_DrawSprt( 8, i * 40 + 7, 0x20, 0xC, 0x80, i * 12 + 0x48, 0x1A0, 0x1E7 );
     }
     Menu_SetTPage( 0x180, 0x100 );
-    D_800DFE48.bright = 0x80;
+    saveSlotsPanel.bright = 0x80;
     textSpacing.advance = 6;
     for ( i = 0; i < 2; i++ ) {
         for ( j = 0; j < CARD_FILES; j++ ) {
             if ( cardSaves[i][j].state != -2 && D_801BFA08[i] == CARD_READY ) {
-                D_800DFE48.bright = 0x80;
+                saveSlotsPanel.bright = 0x80;
                 if ( j < 9 ) {
                     Menu_Printf( j * 18 + 9, i * 40 + 0x23, 3, 1, "%2d", j + 1 );
                 } else {
@@ -156,28 +156,28 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
         }
     }
     Menu_SetTPage( 0x3C0, 0x100 );
-    D_800DFE48.bright = 0x80;
+    saveSlotsPanel.bright = 0x80;
     for ( i = 0; i < 2; i++ ) {
         for ( j = 0; j < CARD_FILES; j++ ) {
             if ( cardSaves[i][j].state != -2 ) {
                 face = 0xA0;
                 if ( D_801BFA08[i] == CARD_READY ) {
                     face = cardSaves[i][j].state * 16 + 0xB0;
-                    D_800DFE48.bright = 0x80;
+                    saveSlotsPanel.bright = 0x80;
                 } else {
-                    D_800DFE48.bright = 0x20;
+                    saveSlotsPanel.bright = 0x20;
                 }
                 Menu_DrawSprt( j * 18 + 10, i * 40 + 0x15, 0x10, 0x10, face, 0x68, 0x1A0, 0x1E9 );
             }
         }
     }
     Menu_SetTPage( 0x180, 0x100 );
-    D_800DFE48.bright = 0x80;
+    saveSlotsPanel.bright = 0x80;
     if ( D_801BFA02 >= 2 ) {
         Menu_DrawCursor( saveSlot * 18 + 8, saveCard * 40 + 0x15, 0x14, 0x17, 2 );
     }
 
-    Menu_SetDrawTarget( ot, &D_800DFE60 );
+    Menu_SetDrawTarget( ot, &saveInfoPanel );
     if ( D_801BFA02 == 0 ) {
         if ( D_801BE4B0 == 1 ) {
             Menu_DrawSprt( 0x1E, 0x12, 0xE4, 0xC, 0, 0xF4, 0x3C0, 0x10F );
@@ -237,8 +237,8 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
             Menu_SetTPage( 0x180, 0x100 );
         }
     }
-    Menu_DrawPanel( &D_800DFE60, ot, buf, 0 );
-    Menu_DrawPanel( &D_800DFE48, ot, buf, 0 );
+    Menu_DrawPanel( &saveInfoPanel, ot, buf, 0 );
+    Menu_DrawPanel( &saveSlotsPanel, ot, buf, 0 );
 }
 
 /*
@@ -257,15 +257,15 @@ void Card_OpenSaveScreen( u8 mode )
 
     D_800D2DF0 = mode;
     Card_OpenEvents();
-    Menu_OpenPanel( &D_800DFE48, &D_800D2914, PANELF_INSTANT );
+    Menu_OpenPanel( &saveSlotsPanel, &saveSlotsRect, PANELF_INSTANT );
     panelStyles[1].tpage = 0x36;
     panelStyles[1].clut = getClut( 0x3D0, 0x100 );
     panelStyles[1].twX = 8;
     panelStyles[1].twY = 8;
-    Menu_OpenPanel( &D_800DFE60, &D_800D291C, PANELF_INSTANT | PANELF_STYLE( 1 ) );
-    Menu_OpenPanel( &D_800DFE80, &D_800D2924, PANELF_INSTANT );
+    Menu_OpenPanel( &saveInfoPanel, &saveInfoRect, PANELF_INSTANT | PANELF_STYLE( 1 ) );
+    Menu_OpenPanel( &saveAskPanel, &saveAskRect, PANELF_INSTANT );
     for ( i = 0; i < 3; i++ ) {
-        Menu_OpenPanel( &D_80114DF0[i], &D_800CAC6C[i], PANELF_INSTANT );
+        Menu_OpenPanel( &startCharPanels[i], &startCharRects[i], PANELF_INSTANT );
     }
     startChar = 0;
     if ( demoMode & 2 ) {
@@ -310,11 +310,11 @@ void Card_CloseSaveScreen( void )
     s32 i;
 
     Card_CloseEvents();
-    Menu_ClosePanel( &D_800DFE48 );
-    Menu_ClosePanel( &D_800DFE60 );
-    Menu_ClosePanel( &D_800DFE80 );
+    Menu_ClosePanel( &saveSlotsPanel );
+    Menu_ClosePanel( &saveInfoPanel );
+    Menu_ClosePanel( &saveAskPanel );
     for ( i = 0; i < 3; i++ ) {
-        Menu_ClosePanel( &D_80114DF0[i] );
+        Menu_ClosePanel( &startCharPanels[i] );
     }
 }
 

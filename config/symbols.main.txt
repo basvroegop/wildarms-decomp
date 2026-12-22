@@ -1181,9 +1181,9 @@ formationLeft = 0x800D2B08; // size:0x4 allow_duplicated:True
 D_800D2B18_panels = 0x800D2B18; // size:0x0 allow_duplicated:True
 skillTargetBits = 0x800D2B18; // size:0x1 allow_duplicated:True
 // and the empty panel list of the Force window (858BC, Btl_ForceWinOpen/Btl_ForceWinClose), at the
-// address of 8CCB8's first .sbss variable, the colour D_800D2B20
+// address of 8CCB8's first .sbss variable, the colour effectLightColor
 D_800D2B20_panels = 0x800D2B20; // size:0x0 allow_duplicated:True
-D_800D2B20 = 0x800D2B20; // size:0x4 allow_duplicated:True
+effectLightColor = 0x800D2B20; // size:0x4 allow_duplicated:True
 // 7EDCC .sbss: the empty panel list of its window (a zero-length list at the address of the
 // .sbss variable after it)
 btlMonsterWinPanels = 0x800D2AF0; // size:0x0 allow_duplicated:True
@@ -2032,6 +2032,31 @@ printfText = 0x8012D2B0;
 numberText = 0x8012F310;
 spriteOrder = 0x8012F340;
 spriteTw = 0x80134BC0;
+cardAskPanel = 0x800E0560;
+cardAskRect = 0x800D28F4;
+cardOnePanel = 0x80104420;
+cardOneRect = 0x800D28FC;
+cardTwoPanel = 0x80104440;
+cardTwoRect = 0x800D2904;
+cardIconsPanel = 0x8012F2A8;
+cardIconsRect = 0x800D290C;
+editorTilePanel = 0x8012DB20;
+editorTileRect = 0x800D28DC;
+editorPickPanel = 0x8012DB78;
+editorPickRect = 0x800D28E4;
+editorFramePanel = 0x8012DB90;
+editorFrameRect = 0x800D28EC;
+saveSlotsPanel = 0x800DFE48;
+saveSlotsRect = 0x800D2914;
+saveInfoPanel = 0x800DFE60;
+saveInfoRect = 0x800D291C;
+saveAskPanel = 0x800DFE80;
+saveAskRect = 0x800D2924;
+startCharPanels = 0x80114DF0;
+startCharRects = 0x800CAC6C;
+cardBackdrops = 0x8011FAA8;
+cardBackdropModes = 0x800DFF28;
+cardFrames = 0x80113630;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3790,19 +3815,19 @@ func_8017D4FC = 0x8017D4FC; // type:func
 
 // The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, 8CCB8): one per
 // hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds
-D_8017DE40 = 0x8017DE40; // size:0x190
-D_8017CA88 = 0x8017CA88; // size:0x190
-D_8017FCAC = 0x8017FCAC; // size:0x190
-D_8017F974 = 0x8017F974; // size:0x190
-D_8017F6EC = 0x8017F6EC; // size:0x190
-D_8017D708 = 0x8017D708; // size:0x190
-D_80181474 = 0x80181474; // size:0x190
-D_80180538 = 0x80180538; // size:0x190
-D_80180B60 = 0x80180B60; // size:0x190
-D_80180B10 = 0x80180B10; // size:0x190
-D_8017DCE0 = 0x8017DCE0; // size:0x190
-D_80182440 = 0x80182440; // size:0x190
-D_80180CCC = 0x80180CCC; // size:0x190
+cdef06EffectFns = 0x8017DE40; // size:0x190
+cdef04EffectFns = 0x8017CA88; // size:0x190
+cdef07EffectFns = 0x8017FCAC; // size:0x190
+cdef08EffectFns = 0x8017F974; // size:0x190
+cdef10EffectFns = 0x8017F6EC; // size:0x190
+cdef11EffectFns = 0x8017D708; // size:0x190
+cdef05EffectFns = 0x80181474; // size:0x190
+cdef00EffectFns = 0x80180538; // size:0x190
+cdef02EffectFns = 0x80180B60; // size:0x190
+cdef09EffectFns = 0x80180B10; // size:0x190
+cdef12EffectFns = 0x8017DCE0; // size:0x190
+cdef03EffectFns = 0x80182440; // size:0x190
+cdef01EffectFns = 0x80180CCC; // size:0x190
 
 // ===== UT0.OVR (loaded at 0x801B0000; module ut0, reports/overlays.md) =====
 // The entry points main calls: Menu_EnterScreen, Menu_LeaveScreen, Menu_ScreenInput and Menu_DrawScreen (8CCB8) one

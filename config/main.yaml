@@ -523,7 +523,7 @@ segments:
       - { type: sbss, vram: 0x800D2AD0, name: 7762C }
       - { type: sbss, vram: 0x800D2AE8, name: 7EDCC }
       - { type: sbss, vram: 0x800D2B08, name: 83188 }
-      # 8CCB8's .sbss in C (D_800D2B20, the unused D_800D2B24 (decision U), D_800D2B28); the 4 bytes after
+      # 8CCB8's .sbss in C (effectLightColor, the unused D_800D2B24 (decision U), D_800D2B28); the 4 bytes after
       # them have no known user and stay asm.
       - { type: .sbss, vram: 0x800D2B20, name: 8CCB8 }
       - { type: sbss, vram: 0x800D2B2C, name: 8CCB8_tail }

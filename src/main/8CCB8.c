@@ -10,25 +10,25 @@
 // .sdata
 s16     trumpCardLevel = 1;
 s16     slashRaveHits = 0;
-RECT    D_800D28DC = { 8, 16, 160, 208 };
-RECT    D_800D28E4 = { 168, 16, 144, 208 };
-RECT    D_800D28EC = { 192, 36, 96, 48 };
-RECT    D_800D28F4 = { 56, 80, 208, 80 };
-RECT    D_800D28FC = { 8, 64, 304, 48 };
-RECT    D_800D2904 = { 8, 120, 304, 48 };
-RECT    D_800D290C = { 0, 0, 32, 32 };
-RECT    D_800D2914 = { 16, 56, 288, 96 };
-RECT    D_800D291C = { 16, 152, 288, 48 };
-RECT    D_800D2924 = { 80, 72, 160, 64 };
+RECT    editorTileRect = { 8, 16, 160, 208 };
+RECT    editorPickRect = { 168, 16, 144, 208 };
+RECT    editorFrameRect = { 192, 36, 96, 48 };
+RECT    cardAskRect = { 56, 80, 208, 80 };
+RECT    cardOneRect = { 8, 64, 304, 48 };
+RECT    cardTwoRect = { 8, 120, 304, 48 };
+RECT    cardIconsRect = { 0, 0, 32, 32 };
+RECT    saveSlotsRect = { 16, 56, 288, 96 };
+RECT    saveInfoRect = { 16, 152, 288, 48 };
+RECT    saveAskRect = { 80, 72, 160, 64 };
 
 s16     partySize;                  /* .sbss commons: this unit reaches them through $gp */
 s16     screenDepth;
 s16     saveSlot;
 s16     saveCard;
 
-// .sbss, in retail order (Btl_EffectRing and func_800A5AC4 reach D_800D2B20's bytes as $gp + 1
-// and + 2, which aspsx does only in the unit's own section, never in a common)
-static CVECTOR D_800D2B20;  // a colour, r = g = b (Btl_EffectRing, func_800A5AC4)
+// .sbss, in retail order (Btl_EffectRing and func_800A5AC4 reach effectLightColor's bytes as $gp +
+// 1 and + 2, which aspsx does only in the unit's own section, never in a common)
+static CVECTOR effectLightColor;  // a colour, r = g = b (Btl_EffectRing, func_800A5AC4)
 // R36: declared, unused; nothing reads or writes these 4 bytes, and EU's .sbss has the same gap
 // between the colour and the flag (gp + 0x9E4, make eucheck's counterparts of the users)
 static s32     D_800D2B24;
@@ -2338,31 +2338,31 @@ s32 Btl_RunUpperEffects( btlCtx_t *ctx )
         if ( rec->kind >= 1500 ) {
             btlOverlayEffectFns[rec->kind - 1500]( ctx, rec );
         } else if ( rec->kind >= 1400 ) {
-            D_80180CCC[rec->kind - 1400]( ctx, rec );
+            cdef01EffectFns[rec->kind - 1400]( ctx, rec );
         } else if ( rec->kind >= 1300 ) {
-            D_80182440[rec->kind - 1300]( ctx, rec );
+            cdef03EffectFns[rec->kind - 1300]( ctx, rec );
         } else if ( rec->kind >= 1200 ) {
-            D_8017DCE0[rec->kind - 1200]( ctx, rec );
+            cdef12EffectFns[rec->kind - 1200]( ctx, rec );
         } else if ( rec->kind >= 1100 ) {
-            D_80180B10[rec->kind - 1100]( ctx, rec );
+            cdef09EffectFns[rec->kind - 1100]( ctx, rec );
         } else if ( rec->kind >= 1000 ) {
-            D_80180B60[rec->kind - 1000]( ctx, rec );
+            cdef02EffectFns[rec->kind - 1000]( ctx, rec );
         } else if ( rec->kind >= 900 ) {
-            D_80180538[rec->kind - 900]( ctx, rec );
+            cdef00EffectFns[rec->kind - 900]( ctx, rec );
         } else if ( rec->kind >= 800 ) {
-            D_80181474[rec->kind - 800]( ctx, rec );
+            cdef05EffectFns[rec->kind - 800]( ctx, rec );
         } else if ( rec->kind >= 700 ) {
-            D_8017D708[rec->kind - 700]( ctx, rec );
+            cdef11EffectFns[rec->kind - 700]( ctx, rec );
         } else if ( rec->kind >= 600 ) {
-            D_8017F6EC[rec->kind - 600]( ctx, rec );
+            cdef10EffectFns[rec->kind - 600]( ctx, rec );
         } else if ( rec->kind >= 500 ) {
-            D_8017F974[rec->kind - 500]( ctx, rec );
+            cdef08EffectFns[rec->kind - 500]( ctx, rec );
         } else if ( rec->kind >= 400 ) {
-            D_8017FCAC[rec->kind - 400]( ctx, rec );
+            cdef07EffectFns[rec->kind - 400]( ctx, rec );
         } else if ( rec->kind >= 300 ) {
-            D_8017CA88[rec->kind - 300]( ctx, rec );
+            cdef04EffectFns[rec->kind - 300]( ctx, rec );
         } else if ( rec->kind >= 200 ) {
-            D_8017DE40[rec->kind - 200]( ctx, rec );
+            cdef06EffectFns[rec->kind - 200]( ctx, rec );
         } else if ( rec->kind >= 100 ) {
             btlUpperEffectFns[rec->kind - 100]( ctx, rec );
         }
@@ -3479,9 +3479,10 @@ void Btl_EffectRing( btlCtx_t *ctx, btlEffect_t *rec )
                                &obj->view );
             }
         }
-        D_800D2B20.r = D_800D2B20.g = D_800D2B20.b = 0x20;
+        effectLightColor.r = effectLightColor.g = effectLightColor.b = 0x20;
         Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        Btl_SetLightColor( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
+        Btl_SetLightColor( ctx, effectLightColor.r, effectLightColor.g, effectLightColor.b, 0, 0,
+                           4 );
         Btl_StopLight( ctx );
     } else {
         rand();
@@ -3993,11 +3994,11 @@ func_800A5AC4
 
 The handler of the effects of kind 109 (func_800A32A4), as cdef05's func_8017E8B0: plays sound 0xF
 every third frame. Step 1: the record moves on and each entry with an object shows it (kind unk_1,
-1) as a 32-frame move; the colour D_800D2B20 starts at 0x20. Step 2: each object steps and places
-its move, shows Btl_StartPlainEffect's kind 0, 0x67 at its place every other frame, and when its
-frames run out plays sound 9 and hits the record's target (Btl_StartBurst, Btl_FlinchTargetBy); when
-none is left the record ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and the
-colours go back. After either step, while the record runs, the camera looks at the first entry's
+1) as a 32-frame move; the colour effectLightColor starts at 0x20. Step 2: each object steps and
+places its move, shows Btl_StartPlainEffect's kind 0, 0x67 at its place every other frame, and when
+its frames run out plays sound 9 and hits the record's target (Btl_StartBurst, Btl_FlinchTargetBy);
+when none is left the record ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and
+the colours go back. After either step, while the record runs, the camera looks at the first entry's
 place
 ================
 */
@@ -4029,10 +4030,11 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
                 move->frames = 32;
             }
         }
-        D_800D2B20.r = D_800D2B20.g = D_800D2B20.b = 0x20;
+        effectLightColor.r = effectLightColor.g = effectLightColor.b = 0x20;
         Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
         Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        Btl_SetLightColor( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
+        Btl_SetLightColor( ctx, effectLightColor.r, effectLightColor.g, effectLightColor.b, 0, 0,
+                           4 );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
@@ -4283,8 +4285,8 @@ void *Menu_GetScreenImage( s32 i )
 Menu_InitScreens
 
 Sets up the menu screens (invented name, R7): their panels (Menu_AddPanel) and those of 966F8 and
-97C70, the file and card of the load and save screens, the colour square D_8011FAA8 and the
-outlines D_80113630 of both frames; the screen stack starts empty
+97C70, the file and card of the load and save screens, the colour square cardBackdrops and the
+outlines cardFrames of both frames; the screen stack starts empty
 ================
 */
 void Menu_InitScreens( void )
@@ -4293,33 +4295,33 @@ void Menu_InitScreens( void )
     s32         i;
     s32         j;
 
-    Menu_AddPanel( &D_800E0560, 0, &D_800D28F4, 0 );
-    Menu_AddPanel( &D_80104420, 0, &D_800D28FC, 0 );
-    Menu_AddPanel( &D_80104440, 0, &D_800D2904, 0 );
-    Menu_AddPanel( &D_8012F2A8, 0, &D_800D290C, PANELF_NO_BODY );
+    Menu_AddPanel( &cardAskPanel, 0, &cardAskRect, 0 );
+    Menu_AddPanel( &cardOnePanel, 0, &cardOneRect, 0 );
+    Menu_AddPanel( &cardTwoPanel, 0, &cardTwoRect, 0 );
+    Menu_AddPanel( &cardIconsPanel, 0, &cardIconsRect, PANELF_NO_BODY );
     Menu_AddNamePanels();
     Menu_AddShopPanels();
-    Menu_AddPanel( &D_8012DB20, 0, &D_800D28DC, PANELF_NO_SHADOW | PANELF_INSTANT );
-    Menu_AddPanel( &D_8012DB78, 0, &D_800D28E4, PANELF_NO_SHADOW | PANELF_INSTANT );
-    Menu_AddPanel( &D_8012DB90, 0, &D_800D28EC,
+    Menu_AddPanel( &editorTilePanel, 0, &editorTileRect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_AddPanel( &editorPickPanel, 0, &editorPickRect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_AddPanel( &editorFramePanel, 0, &editorFrameRect,
                    PANELF_NO_SHADOW | PANELF_INSTANT | PANELF_STYLE( 1 ) );
-    Menu_AddPanel( &D_800DFE48, 0, &D_800D2914, PANELF_INSTANT );
-    Menu_AddPanel( &D_800DFE60, 0, &D_800D291C, PANELF_INSTANT );
-    Menu_AddPanel( &D_800DFE80, 0, &D_800D2924, PANELF_INSTANT );
+    Menu_AddPanel( &saveSlotsPanel, 0, &saveSlotsRect, PANELF_INSTANT );
+    Menu_AddPanel( &saveInfoPanel, 0, &saveInfoRect, PANELF_INSTANT );
+    Menu_AddPanel( &saveAskPanel, 0, &saveAskRect, PANELF_INSTANT );
     for ( i = 0; i < 3; i++ ) {
-        Menu_AddPanel( &D_80114DF0[i], 0, &D_800CAC6C[i], PANELF_INSTANT );
+        Menu_AddPanel( &startCharPanels[i], 0, &startCharRects[i], PANELF_INSTANT );
     }
     saveSlot = 0;
     saveCard = 0;
     for ( i = 0; i < 2; i++ ) {
-        poly = &D_8011FAA8[i];
+        poly = &cardBackdrops[i];
         SetPolyG4( poly );
         setRGB0( poly, 0xFF, 0xFF, 0xFF );
         setRGB1( poly, 0, 0, 0xFF );
         setRGB2( poly, 0, 0xFF, 0 );
         setRGB3( poly, 0xFF, 0, 0 );
         for ( j = 0; j < 2; j++ ) {
-            setLineF5( &D_80113630[i][j] );
+            setLineF5( &cardFrames[i][j] );
         }
     }
     Menu_AddScreenPanel();

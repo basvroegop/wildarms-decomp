@@ -82,7 +82,7 @@ extern s32  aiSkillRates[8];        // btlMonster_t skillRates
 extern u8   aiRunRates[2];          // btlMonster_t runRates
 
 // the empty panel list of the Force window (a zero-length list at the address of 8CCB8's first
-// .sbss variable, the colour D_800D2B20)
+// .sbss variable, the colour effectLightColor)
 extern menuPanel_t   D_800D2B20_panels[];
 
 // read only by this unit's C so far (owners open)

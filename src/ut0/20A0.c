@@ -34,10 +34,10 @@ void Card_OpenFileScreen( void )
     D_801BE4B8 = 3;
     Menu_OpenPanel( &textBox.panel, &D_801BE388, PANELF_NO_SHADOW | PANELF_INSTANT );
     Menu_OpenTextBox( &textBox, "\x81\x40", NULL, textColour | 0x300 );
-    Menu_OpenPanel( &D_800E0560, &D_800D28F4, PANELF_INSTANT );
-    Menu_OpenPanel( &D_80104420, &D_800D28FC, PANELF_NO_SHADOW | PANELF_INSTANT );
-    Menu_OpenPanel( &D_80104440, &D_800D2904, PANELF_NO_SHADOW | PANELF_INSTANT );
-    Menu_OpenPanel( &D_8012F2A8, &D_800D290C, PANELF_NO_BODY );
+    Menu_OpenPanel( &cardAskPanel, &cardAskRect, PANELF_INSTANT );
+    Menu_OpenPanel( &cardOnePanel, &cardOneRect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_OpenPanel( &cardTwoPanel, &cardTwoRect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_OpenPanel( &cardIconsPanel, &cardIconsRect, PANELF_NO_BODY );
 }
 
 /*
@@ -52,10 +52,10 @@ void Card_CloseFileScreen( void )
     Card_CloseEvents();
     Menu_ClosePanel( &textBox.panel );
     Menu_CloseTextBox( &textBox );
-    Menu_ClosePanel( &D_800E0560 );
-    Menu_ClosePanel( &D_80104420 );
-    Menu_ClosePanel( &D_80104440 );
-    Menu_ClosePanel( &D_8012F2A8 );
+    Menu_ClosePanel( &cardAskPanel );
+    Menu_ClosePanel( &cardOnePanel );
+    Menu_ClosePanel( &cardTwoPanel );
+    Menu_ClosePanel( &cardIconsPanel );
 }
 
 /*
