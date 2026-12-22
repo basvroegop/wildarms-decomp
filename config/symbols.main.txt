@@ -1143,8 +1143,8 @@ D_800D29AC = 0x800D29AC; // size:0x8
 // Menu_SkillWinDraw (4A38C) reads
 itemWinRects = 0x800C8960; // type:RECT size:0x0
 itemMenuWinRects = 0x800C8978; // type:RECT size:0x0
-D_800C8AB8_rects = 0x800C8AB8; // type:RECT size:0x0
-D_800C8AD0_rects = 0x800C8AD0; // type:RECT size:0x0
+autoBattleWinRects = 0x800C8AB8; // type:RECT size:0x0
+optionsWinRects = 0x800C8AD0; // type:RECT size:0x0
 skillWinRects = 0x800C8990; // size:0x10
 // in 472B0_tail, after mainMenuWindowDescs[12]: three offsets by party size that Menu_RunPartyMenu (48D0C) adds
 partyMenuOffsets = 0x800C892C; // size:0xC
@@ -1707,6 +1707,20 @@ equipListWinRects = 0x800C89E0;
 equipListWinHandlers = 0x800C89F0;
 equipWinPanels = 0x800DC938;
 equipListWinPanels = 0x800DC968;
+// 4E220 (lane 123): the Status, Auto Battle and Options windows of the main menu, the
+// level cap (10770, 33EE8) and the debug flags (10770, 55710)
+statusWinRects = 0x800C8A08;
+statusSprtX = 0x800C8A28;
+statusSprtY = 0x800C8A3C;
+statusSprtW = 0x800C8A50;
+statusSprtH = 0x800C8A64;
+statusSprtU = 0x800C8A78;
+statusSprtV = 0x800C8A8C;
+statusWinHandlers = 0x800C8AA0;
+debugFlags = 0x800D2C5C;
+levelCap = 0x800D2D50;
+optionCount = 0x800D2E28;
+statusWinPanels = 0x800DC998;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3135,6 +3149,20 @@ Menu_EquipListWinClose = 0x8005DE80; // type:func
 Menu_EquipListWinUpdate = 0x8005DEA8; // type:func
 Menu_EquipListWinDraw = 0x8005E17C; // type:func
 Menu_EquipListWindow = 0x8005EDE4; // type:func
+// 4E220 (lane 123): the Status, Auto Battle and Options windows of the main menu, the
+// level cap (10770, 33EE8) and the debug flags (10770, 55710)
+Menu_StatusWinOpen = 0x8005EE40; // type:func
+Menu_StatusWinClose = 0x8005EE88; // type:func
+Menu_StatusWinUpdate = 0x8005EEB0; // type:func
+Menu_StatusWinDraw = 0x8005F278; // type:func
+Menu_AutoBattleWinOpen = 0x8005FA78; // type:func
+Menu_AutoBattleWinClose = 0x8005FB08; // type:func
+Menu_AutoBattleWinUpdate = 0x8005FB30; // type:func
+Menu_AutoBattleWinDraw = 0x8005FE24; // type:func
+Menu_OptionsWinOpen = 0x800600BC; // type:func
+Menu_OptionsWinClose = 0x8006012C; // type:func
+Menu_OptionsWinUpdate = 0x80060154; // type:func
+Menu_OptionsWinDraw = 0x800602F8; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

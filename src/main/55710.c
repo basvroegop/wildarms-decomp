@@ -299,7 +299,7 @@ void Sys_ResetMeter( void )
 ================
 Sys_DebugKeys
 
-The debug view keys, with debug flag 0x1 of D_800D2C5C: key 0x1000 turns the free view
+The debug view keys, with debug flag 0x1 of debugFlags: key 0x1000 turns the free view
 (D_800D2C50 bit 31) on, else off. While it is on, 0x1000000 ends it; in flags 0x22 of
 sysFlags, 0x8000000 hands over to func_800656DC once func_800657C8 allows it (and swallows
 pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles flag 0x20 of sysFlags.
@@ -313,7 +313,7 @@ u32 Sys_DebugKeys( u32 pad )
     s32             moved;
 
     moved = 0;
-    if ( D_800D2C5C & 0x1 ) {
+    if ( debugFlags & 0x1 ) {
         if ( !( D_800D2C50 & 0x60000004 ) ) {
             if ( pad & 0x1000 ) {
                 D_800D2C50 |= 0x80000000;
@@ -1522,7 +1522,7 @@ s32 Btl_Frame( u32 pad )
     }
     switch ( D_800D2D78 ) {
     case 0:
-        if ( ( D_800D2C5C & 0x1 ) && ( pad & 0x08000000 ) ) {
+        if ( ( debugFlags & 0x1 ) && ( pad & 0x08000000 ) ) {
             D_800D2D78 = 0x80;
         }
         ctx->stateFn( ctx->state, ctx );

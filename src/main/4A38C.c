@@ -749,7 +749,7 @@ s32 Menu_SkillWinUpdate( menuWindow_t *win )
                         } else {
                             result = WINR_ACTION | WINR_EXIT;
                             if ( id == SPELL_TELEPORT ) {
-                                result = WINR_OPEN | ( 10 << WINF_PAGE_SHIFT )
+                                result = WINR_OPEN | ( OPTION_TELEPORT << WINF_PAGE_SHIFT )
                                          | MAINWIN_OPTION_PAGE;
                             }
                         }

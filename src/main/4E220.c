@@ -1,49 +1,52 @@
-// 4E220.c -- purpose open (placeholder unit name, R7): main menu windows split off 48D0C by their
-// own copies of "%2d", "%4d/%4d", "%3d", "%2d%%" and "%7ld" (boundary evidence in reports/units.md)
+// 4E220.c -- the main menu's Status, Auto Battle and Options windows. Split off 48D0C by its own
+// copies of "%2d", "%4d/%4d", "%3d", "%2d%%" and "%7ld" (boundary evidence in reports/units.md)
 
 #include "common.h"
 #include "main/main.h"
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
-s16 D_800D2E28;
+s16 optionCount;
 s16 partySize;
-s16 D_800D2D50;
+s16 levelCap;
+
+/* ===== The Status window ===== */
 
 /*
 ================
-func_8005EE40
+Menu_StatusWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: mode 500; draws the member's name for the window
 ================
 */
-void func_8005EE40( menuWindow_t *win )
+void Menu_StatusWinOpen( menuWindow_t *win )
 {
     win->mode = 500;
-    Menu_OpenWindow( win, D_800DC998, 4 );
+    Menu_OpenWindow( win, statusWinPanels, 4 );
     Menu_DrawCharName( menuState->slot );
 }
 
 /*
 ================
-func_8005EE88
+Menu_StatusWinClose
 
-Window handler 2 (release): releases the window and its 4 panels
+WINMSG_CLOSE: releases the window and its 4 panels
 ================
 */
-void func_8005EE88( menuWindow_t *win )
+void Menu_StatusWinClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800DC998, 4 );
+    Menu_CloseWindow( win, statusWinPanels, 4 );
 }
 
 /*
 ================
-func_8005EEB0
+Menu_StatusWinUpdate
 
-Window handler 3 (update). While D_800D2C5C bit 0 is set, pad bit 0x1000 with 0x8000000,
-0x200000 or 0x80000 cycles unk_1C, raises or lowers the current character's level (unk_2)
+WINMSG_UPDATE: CURSOR_NEXT and CURSOR_PREV show another member. With debug flag 0x1 (debugFlags),
+pad bit 0x1000 held with 0x8000000 steps the member's condition, with 0x200000 or 0x80000 raises or
+lowers their level
 ================
 */
-s32 func_8005EEB0( menuWindow_t *win )
+s32 Menu_StatusWinUpdate( menuWindow_t *win )
 {
     s32 refresh;
     s32 result;
@@ -55,7 +58,7 @@ s32 func_8005EEB0( menuWindow_t *win )
 
     refresh = 0;
     result = 0;
-    if ( ( D_800D2C5C & 1 ) && ( ( pad = Sys_GetPadActions() ) & 0x1000 ) ) {
+    if ( ( debugFlags & 1 ) && ( ( pad = Sys_GetPadActions() ) & 0x1000 ) ) {
         id = gameState.party.ids[menuState->slot];
         ch = &gameState.chars[id];
         levels = charLevels[id];
@@ -123,17 +126,15 @@ s32 func_8005EEB0( menuWindow_t *win )
 
 /*
 ================
-func_8005F278
+Menu_StatusWinDraw
 
-Window handler 4 (draw): the status of the current character. The frame pieces of
-D_800C8A28.., the face (func_80045F84, Menu_WarnColour), the state icons of unk_1, the equipment
-icons, the tool of tools[tool]; then the level, the two value pairs coloured by
-Menu_ValueColour, the nine stats of statTotals (Game_CalcStats), the experience and what the next
-level needs (charLevels; none at the top level D_800D2D50), the class name, the equipment
-names, the tool name and, with unk_1 clear, the character's autoBattleNames text
+WINMSG_DRAW: the member's status: the captions (statusSprtX ..), the name, the face (func_80045F84,
+Menu_WarnColour), the icons of their states; level, class, HP and MP, the stats with the equipment
+(Game_CalcStats), the experience and what the next level needs (charLevels; none at levelCap), the
+equipment, the tool in use, and the Auto Battle setting while the member has no states
 ================
 */
-void func_8005F278( menuWindow_t *win, u_long *ot )
+void Menu_StatusWinDraw( menuWindow_t *win, u_long *ot )
 {
     // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
     // R36: declared, unused
@@ -155,8 +156,8 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
         Menu_SetDrawTarget( ot, &win->panel );
         Game_CalcStats( ch, -1, -1 );
         for ( i = 0; i < 20; i++ ) {
-            Menu_DrawSprt( D_800C8A28[i], D_800C8A3C[i], D_800C8A50[i], D_800C8A64[i], D_800C8A78[i],
-                           D_800C8A8C[i], 0x3C0, 0x107 );
+            Menu_DrawSprt( statusSprtX[i], statusSprtY[i], statusSprtW[i], statusSprtH[i],
+                           statusSprtU[i], statusSprtV[i], 0x3C0, 0x107 );
         }
         Menu_SetTPage( 0x380, 0x100 );
         Menu_DrawSprt( 20, 10, 96, 12, 0, 244, 0x3C0, 0x10F );
@@ -173,7 +174,7 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
             }
         }
         Menu_SetTPage( 0x380, 0x100 );
-        for ( i = 0; i < 5; i++ ) {
+        for ( i = 0; i < EQUIP_SLOTS; i++ ) {
             if ( ch->equip[i] >= 0 ) {
                 Menu_DrawSprt( 40, i * 16 + 56, 12, 12, ch->equip[i] % 20 * 12,
                                ch->equip[i] / 20 * 12, itemNames[ch->equip[i]]->palette * 16,
@@ -193,16 +194,16 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
         Menu_Printf( 184, 16, Menu_ValueColour( ch->mp, ch->maxMp ), 0, "%4d/%4d", ch->mp,
                      ch->maxMp );
         textSpacing.unk_0 = 7;
-        for ( i = 0; i < 4; i++ ) {
+        for ( i = 0; i < STAT_ATTACK; i++ ) {
             Menu_Printf( 192, i * 18 + 56, textColour, 0, "%3d", statTotals[0][i] );
         }
-        for ( ; i < 7; i++ ) {
+        for ( ; i < STAT_PARRY; i++ ) {
             Menu_Printf( 244, i * 18 - 16, textColour, 0, "%3d", statTotals[0][i] );
         }
-        Menu_Printf( 244, 110, textColour, 0, "%2d%%", statTotals[0][7] );
-        Menu_Printf( 200, 128, textColour, 0, conditionNames[statTotals[0][8]] );
+        Menu_Printf( 244, 110, textColour, 0, "%2d%%", statTotals[0][STAT_PARRY] );
+        Menu_Printf( 200, 128, textColour, 0, conditionNames[statTotals[0][STAT_LUCK]] );
         Menu_Printf( 208, 146, textColour, 0, "%7ld", ch->exp );
-        if ( ch->level == D_800D2D50 ) {
+        if ( ch->level == levelCap ) {
             Menu_Printf( 208, 158, textColour, 0, D_80017FAC[0] );
         } else {
             Menu_Printf( 208, 158, textColour, 0, "%7ld", levels[ch->level + 1].exp - ch->exp );
@@ -210,7 +211,7 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
         textSpacing.unk_0 = -8;
         Menu_Printf( 48, 28, textColour, 0, classNames[id] );
         textSpacing.unk_0 = -7;
-        for ( i = 0; i < 5; i++ ) {
+        for ( i = 0; i < EQUIP_SLOTS; i++ ) {
             if ( ch->equip[i] >= 0 ) {
                 Menu_Printf( 56, i * 16 + 57, textColour, 0, itemNames[ch->equip[i]]->name );
             }
@@ -226,27 +227,45 @@ void func_8005F278( menuWindow_t *win, u_long *ot )
     }
 }
 
-RECT D_800C8A08[4] = {
+RECT statusWinRects[4] = {
     { 0, 0, 272, 48 },
     { 0, 48, 160, 96 },
     { 0, 144, 160, 32 },
     { 160, 48, 112, 128 }
 };
 
-// read by func_8005F278
-u8 D_800C8A28[20] = { 12, 168, 168, 8, 8, 8, 8, 8, 8, 168, 168, 168, 168, 220, 220, 220, 220, 168, 176, 176 };
-u8 D_800C8A3C[20] = { 30, 8, 18, 60, 76, 92, 108, 124, 159, 58, 76, 94, 112, 58, 76, 94, 112, 130, 148, 160 };
-u8 D_800C8A50[20] = { 16, 16, 16, 32, 32, 32, 32, 32, 32, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24 };
-u8 D_800C8A64[20] = { 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };
-u8 D_800C8A78[20] = { 40, 40, 40, 80, 80, 80, 80, 80, 112, 112, 112, 112, 112, 144, 144, 144, 144, 56, 56, 56 };
-u8 D_800C8A8C[20] = { 16, 0, 8, 0, 8, 16, 24, 32, 0, 8, 16, 24, 32, 0, 8, 16, 24, 0, 8, 16 };
+// the captions Menu_StatusWinDraw draws: the place, the size and the cell in the sheet of each
+u8 statusSprtX[20] = {
+    12, 168, 168, 8, 8, 8, 8, 8, 8, 168,
+    168, 168, 168, 220, 220, 220, 220, 168, 176, 176
+};
+u8 statusSprtY[20] = {
+    30, 8, 18, 60, 76, 92, 108, 124, 159, 58,
+    76, 94, 112, 58, 76, 94, 112, 130, 148, 160
+};
+u8 statusSprtW[20] = {
+    16, 16, 16, 32, 32, 32, 32, 32, 32, 24,
+    24, 24, 24, 24, 24, 24, 24, 24, 24, 24
+};
+u8 statusSprtH[20] = {
+    8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+    8, 8, 8, 8, 8, 8, 8, 8, 8, 8
+};
+u8 statusSprtU[20] = {
+    40, 40, 40, 80, 80, 80, 80, 80, 112, 112,
+    112, 112, 112, 144, 144, 144, 144, 56, 56, 56
+};
+u8 statusSprtV[20] = {
+    16, 0, 8, 0, 8, 16, 24, 32, 0, 8,
+    16, 24, 32, 0, 8, 16, 24, 0, 8, 16
+};
 
-menuWindowHandler_t D_800C8AA0[6] = {
+menuWindowHandler_t statusWinHandlers[6] = {
     Menu_WinSetup,
-    func_8005EE40,
-    func_8005EE88,
-    func_8005EEB0,
-    func_8005F278,
+    Menu_StatusWinOpen,
+    Menu_StatusWinClose,
+    Menu_StatusWinUpdate,
+    Menu_StatusWinDraw,
     Menu_WinDrawPanels
 };
 
@@ -255,22 +274,24 @@ menuWindowHandler_t D_800C8AA0[6] = {
 Menu_StatusWindow
 
 Message dispatcher of the Status window, mainMenuWindows[MENU_STATUS]; runs handler msg of
-D_800C8AA0
+statusWinHandlers
 ================
 */
 void Menu_StatusWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8AA0[msg]( win, arg2, arg3, D_800DC998, D_800C8A08, 4, 2 );
+    statusWinHandlers[msg]( win, arg2, arg3, statusWinPanels, statusWinRects, 4, 2 );
 }
+
+/* ===== The Auto Battle window ===== */
 
 /*
 ================
-func_8005FA78
+Menu_AutoBattleWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: mode 400 at the member's setting (gameChar_t autoBattle)
 ================
 */
-void func_8005FA78( menuWindow_t *win )
+void Menu_AutoBattleWinOpen( menuWindow_t *win )
 {
     win->mode = 400;
     win->top = 0;
@@ -281,25 +302,26 @@ void func_8005FA78( menuWindow_t *win )
 
 /*
 ================
-func_8005FB08
+Menu_AutoBattleWinClose
 
-Window handler 2 (release): releases the window (no panels)
+WINMSG_CLOSE: releases the window (no panels)
 ================
 */
-void func_8005FB08( menuWindow_t *win )
+void Menu_AutoBattleWinClose( menuWindow_t *win )
 {
     Menu_CloseWindow( win, noPanels, 0 );
 }
 
 /*
 ================
-func_8005FB30
+Menu_AutoBattleWinUpdate
 
-Window handler 3 (update): picks one of the six autoBattleHelp entries for the current character;
-left/right step through the party
+WINMSG_UPDATE: picks one of the six settings (autoBattleNames) for the member, refused while
+UST_NULLIFY (0x10) locks it, and in a demo for all but the first; CURSOR_NEXT and CURSOR_PREV show
+another member's. Shows the help line of the entry under the cursor (autoBattleHelp)
 ================
 */
-s32 func_8005FB30( menuWindow_t *win )
+s32 Menu_AutoBattleWinUpdate( menuWindow_t *win )
 {
     s32 refresh;
     s32 cursor;
@@ -361,12 +383,12 @@ s32 func_8005FB30( menuWindow_t *win )
 
 /*
 ================
-func_8005FE24
+Menu_AutoBattleWinDraw
 
-Window handler 4 (draw): the six autoBattleNames texts of the current character and the cursor
+WINMSG_DRAW: the six autoBattleNames of the member with a mark at the one set, and the cursor
 ================
 */
-void func_8005FE24( menuWindow_t *win, u_long *ot )
+void Menu_AutoBattleWinDraw( menuWindow_t *win, u_long *ot )
 {
     menuPanel_t *panel;
     s32 id;
@@ -407,13 +429,13 @@ void func_8005FE24( menuWindow_t *win, u_long *ot )
     }
 }
 
-RECT D_800C8AB8_rects[] = {};
-menuWindowHandler_t D_800C8AB8[6] = {
+RECT autoBattleWinRects[] = {};
+menuWindowHandler_t autoBattleWinHandlers[6] = {
     Menu_WinSetup,
-    func_8005FA78,
-    func_8005FB08,
-    func_8005FB30,
-    func_8005FE24,
+    Menu_AutoBattleWinOpen,
+    Menu_AutoBattleWinClose,
+    Menu_AutoBattleWinUpdate,
+    Menu_AutoBattleWinDraw,
     Menu_WinDrawPanels
 };
 
@@ -421,23 +443,26 @@ menuWindowHandler_t D_800C8AB8[6] = {
 ================
 Menu_AutoBattleWindow
 
-Message dispatcher of the Auto Battle window, mainMenuWindows[MENU_AUTO_BATTLE]; runs handler msg of
-D_800C8AB8 (no panels, no rects)
+Message dispatcher of the Auto Battle window, mainMenuWindows[MENU_AUTO_BATTLE]; runs handler msg
+of autoBattleWinHandlers (no panels, no rects)
 ================
 */
 void Menu_AutoBattleWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8AB8[msg]( win, arg2, arg3, noPanels, D_800C8AB8_rects, 0, 2 );
+    autoBattleWinHandlers[msg]( win, arg2, arg3, noPanels, autoBattleWinRects, 0, 2 );
 }
+
+/* ===== The Options window ===== */
 
 /*
 ================
-func_800600BC
+Menu_OptionsWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: mode 600 at the first entry; sizes the window to its entries (optionCount: with
+sysFlags 0x22 also OPTION_MAP)
 ================
 */
-void func_800600BC( menuWindow_t *win )
+void Menu_OptionsWinOpen( menuWindow_t *win )
 {
     s16 rows;
 
@@ -449,31 +474,32 @@ void func_800600BC( menuWindow_t *win )
     if ( sysFlags & 0x22 ) {
         rows = 10;
     }
-    D_800D2E28 = rows;
+    optionCount = rows;
     win->panel.rect.h = ( rows + 1 ) * 16;
 }
 
 /*
 ================
-func_8006012C
+Menu_OptionsWinClose
 
-Window handler 2 (release): releases the window (no panels)
+WINMSG_CLOSE: releases the window (no panels)
 ================
 */
-void func_8006012C( menuWindow_t *win )
+void Menu_OptionsWinClose( menuWindow_t *win )
 {
     Menu_CloseWindow( win, noPanels, 0 );
 }
 
 /*
 ================
-func_80060154
+Menu_OptionsWinUpdate
 
-Window handler 3 (update): runs the cursor over D_800D2E28 rows and shows the help line of the
-entry under it
+WINMSG_UPDATE: picks an entry of optionEntries. "Controller", "Icon", "Window" and "Load" are left
+to Menu_RunMainMenu (screens of their own; "Load" is refused while game flag 0x1FC is set), the
+others open the option page of their number. Shows the help line of the entry under the cursor
 ================
 */
-s32 func_80060154( menuWindow_t *win )
+s32 Menu_OptionsWinUpdate( menuWindow_t *win )
 {
     s32 cursor;
     s32 changed;
@@ -484,7 +510,7 @@ s32 func_80060154( menuWindow_t *win )
     changed = 0;
     result = 0;
     prev = win->cursor[0];
-    switch ( Menu_MoveCursor( win, D_800D2E28, D_800D2E28, 1, 0 ) ) {
+    switch ( Menu_MoveCursor( win, optionCount, optionCount, 1, 0 ) ) {
     case CURSOR_HELP:
         cursor = win->cursor[0];
         if ( prev != cursor || Menu_IsHelpClosed() != 0 ) {
@@ -492,10 +518,11 @@ s32 func_80060154( menuWindow_t *win )
         }
         break;
     case CURSOR_PICK:
-        if ( win->cursor[0] == 0 || win->cursor[0] == 6 || win->cursor[0] == 7 ) {
+        if ( win->cursor[0] == OPTION_CONTROLLER || win->cursor[0] == OPTION_ICON
+             || win->cursor[0] == OPTION_WINDOW ) {
             menuSound = 1;
             result = WINR_ACTION;
-        } else if ( win->cursor[0] == 8 ) {
+        } else if ( win->cursor[0] == OPTION_LOAD ) {
             if ( Game_TestFlag( 0x1FC ) != 0 ) {
                 menuSound = 3;
             } else {
@@ -503,7 +530,7 @@ s32 func_80060154( menuWindow_t *win )
                 result = WINR_ACTION | WINR_EXIT | 0x400000;
             }
         } else {
-            result = ( win->cursor[0] << 24 ) | 0x4000C;
+            result = ( win->cursor[0] << WINF_PAGE_SHIFT ) | WINR_OPEN | MAINWIN_OPTION_PAGE;
         }
         break;
     case CURSOR_CANCEL:
@@ -525,13 +552,13 @@ s32 func_80060154( menuWindow_t *win )
 
 /*
 ================
-func_800602F8
+Menu_OptionsWinDraw
 
-Window handler 4 (draw): the D_800D2E28 entries of optionEntries with their icons, and the cursor;
-entry 8 is dimmed while flag 0x1FC is set
+WINMSG_DRAW: the optionCount entries of optionEntries with their icons ("Load" dimmed while game
+flag 0x1FC is set), and the cursor
 ================
 */
-void func_800602F8( menuWindow_t *win, u_long *ot )
+void Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot )
 {
     menuPanel_t *panel;
     s32 i;
@@ -545,16 +572,16 @@ void func_800602F8( menuWindow_t *win, u_long *ot )
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
         shade = win->panel.bright;
-        for ( i = 0; i < D_800D2E28; i++ ) {
-            panel->bright = ( i == 8 && Game_TestFlag( 0x1FC ) != 0 ) ? shade / 2 : shade;
+        for ( i = 0; i < optionCount; i++ ) {
+            panel->bright = ( i == OPTION_LOAD && Game_TestFlag( 0x1FC ) != 0 ) ? shade / 2 : shade;
             Menu_DrawSprt( 10, i * 16 + 10, 12, 12, optionEntries[i]->col * 12, optionEntries[i]->row * 12,
                            optionEntries[i]->palette * 16, 0x1F3 );
         }
         Menu_SetTPage( 0x340, 0x100 );
         panel->bright = shade;
         textSpacing.unk_0 = -7;
-        for ( i = 0; i < D_800D2E28; i++ ) {
-            if ( i != 8 || Game_TestFlag( 0x1FC ) == 0 ) {
+        for ( i = 0; i < optionCount; i++ ) {
+            if ( i != OPTION_LOAD || Game_TestFlag( 0x1FC ) == 0 ) {
                 colour = textColour;
             } else {
                 colour = 6;
@@ -570,13 +597,13 @@ void func_800602F8( menuWindow_t *win, u_long *ot )
     }
 }
 
-RECT D_800C8AD0_rects[] = {};
-menuWindowHandler_t D_800C8AD0[6] = {
+RECT optionsWinRects[] = {};
+menuWindowHandler_t optionsWinHandlers[6] = {
     Menu_WinSetup,
-    func_800600BC,
-    func_8006012C,
-    func_80060154,
-    func_800602F8,
+    Menu_OptionsWinOpen,
+    Menu_OptionsWinClose,
+    Menu_OptionsWinUpdate,
+    Menu_OptionsWinDraw,
     Menu_WinDrawPanels
 };
 
@@ -585,10 +612,10 @@ menuWindowHandler_t D_800C8AD0[6] = {
 Menu_OptionsWindow
 
 Message dispatcher of the Options window, mainMenuWindows[MENU_OPTIONS]; runs handler msg of
-D_800C8AD0 (no panels, no rects)
+optionsWinHandlers (no panels, no rects)
 ================
 */
 void Menu_OptionsWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800C8AD0[msg]( win, arg2, arg3, noPanels, D_800C8AD0_rects, 0, 2 );
+    optionsWinHandlers[msg]( win, arg2, arg3, noPanels, optionsWinRects, 0, 2 );
 }

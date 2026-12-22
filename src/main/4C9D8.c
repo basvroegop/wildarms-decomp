@@ -170,8 +170,8 @@ s32 Menu_EquipWinDraw( menuWindow_t *win, u_long *ot )
     s32 shade;
     s32 i;
     s32 y;
-    // EU (cdk) keeps the same 8 bytes (make eucheck: source), as in func_8005FE24 and
-    // func_800602F8; the window functions use RECTs. R36: declared, unused
+    // EU (cdk) keeps the same 8 bytes (make eucheck: source), as in Menu_AutoBattleWinDraw and
+    // Menu_OptionsWinDraw; the window functions use RECTs. R36: declared, unused
     RECT rect;
 
     ch = &gameState.chars[gameState.party.ids[menuState->slot]];

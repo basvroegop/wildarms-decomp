@@ -484,6 +484,9 @@ table of six handlers and a dispatcher; `mainMenuWindows` gives the numbers (`MA
 | 4A38C | the Skill window (3) | 8005BF58-8005D5F8 | `Menu_CanCastSpellHere`, `func_8005C054` (empty), `Menu_GetSkillWinChar`, `Menu_GetSkillBright`, `Menu_SkillWin*` (`Menu_SkillWinUpdate` asm), `Menu_SkillWindow` | .data `skillWinRects`, `skillWinHandlers`; .bss `skillWinPanels`; commons `skillWinEntries`, `skillHelpShown` |
 | 4C9D8 | the Equip window (4) | 8005D5F8-8005DE0C | `Menu_EquipWin*`, `Menu_GetMemberBright`, `Menu_EquipWindow` | .data `equipWinRects`, `equipWinHandlers`; .bss `equipWinPanels` |
 | 4C9D8 | the equipment list (5) | 8005DE0C-8005EE40 | `Menu_EquipListWin*`, `Menu_EquipListWindow` | .data `equipListWinRects`, `equipListWinHandlers`; .bss `equipListWinPanels` |
+| 4E220 | the Status window (7) | 8005EE40-8005FA78 | `Menu_StatusWin*`, `Menu_StatusWindow` | .data `statusWinRects`, `statusSprtX` .. `statusSprtV`, `statusWinHandlers`; .bss `statusWinPanels`; common `levelCap` |
+| 4E220 | the Auto Battle window (6) | 8005FA78-800600BC | `Menu_AutoBattleWin*`, `Menu_AutoBattleWindow` | .data `autoBattleWinHandlers` |
+| 4E220 | the Options window (8) | 800600BC-80060588 | `Menu_OptionsWin*`, `Menu_OptionsWindow` (`OPTION_*`) | .data `optionsWinHandlers`; common `optionCount` |
 | 515FC | the Tools windows (9-11) | 8006210C-80062804 | `Menu_ToolsWin*`, `Menu_ToolsWindow` (`toolNames`, `toolHelp`) | .data `toolsWinHandlers` |
 
 ## 6. Config and source layout
@@ -635,7 +638,7 @@ one string are in two files. The .sdata of the old `48D0C` holds four sets, in l
 | 800D2698 | "%2d" | Menu_ItemWinDraw (window itemWinHandlers) |
 | 800D269C-800D26B8 | "%10s" "%3d" "%2d%%" "%3d/%d" | Menu_SkillWinDraw (window skillWinHandlers) |
 | 800D26B8-800D26D4 | "%8s" "%2d" "%4d/%4d" "%3d" "%2d%%" | Menu_EquipListWinDraw (window equipListWinHandlers) |
-| 800D26D4-800D26F4 | "%2d" "%4d/%4d" "%3d" "%2d%%" "%7ld" | func_8005F278 (window D_800C8AA0) |
+| 800D26D4-800D26F4 | "%2d" "%4d/%4d" "%3d" "%2d%%" "%7ld" | Menu_StatusWinDraw (window statusWinHandlers) |
 
 and the old `827E4` two: "%8s" "%4d" (func_80093834, window D_800CA470) | "%d" "%8s" "OK?"
 (func_800942A8) "%4d" "/" (func_8009488C) and the word D_800D28BC. The EU release has the same
@@ -649,7 +652,7 @@ from the handlers it lists or from the dispatcher that reads it, so each cut fal
 - **`4A38C` at 0x8005AFAC**: after `48D0C`'s table partyWinHandlers and dispatcher func_8005AF50.
   func_8005AFAC is called only by Menu_ItemWinUpdate and Menu_GetItemBright (window itemWinHandlers), so it opens the
   new file; at 0x8005B028 it would be a helper of the other file. Medium.
-- **`4E220` at 0x8005EE40**: the only window boundary between Menu_EquipListWinDraw and func_8005F278. High.
+- **`4E220` at 0x8005EE40**: the only window boundary between Menu_EquipListWinDraw and Menu_StatusWinDraw. High.
 - **`83188` at 0x80093DA8**: the only window boundary between func_80093834 and func_800942A8. High.
 - **`858BC` now starts at 0x8009648C**: `858BC`'s table D_800CA518 lists func_8009648C as its open
   handler (the same evidence as `4F968 | 515FC`, section 8), and its empty panel list D_800D2B20_panels
@@ -657,14 +660,14 @@ from the handlers it lists or from the dispatcher that reads it, so each cut fal
 
 The rodata (jump tables, all 0x20 bytes and 8-aligned), the .data (rects and tables, multiples of 8),
 the gp/absolute accesses (no conflicts) and the bss give no further cuts and no contradiction. The .bss
-panels follow the files: partyWinPanels (`48D0C`), skillWinPanels/938/968 (`4A38C`), D_800DC998 (`4E220`), and
+panels follow the files: partyWinPanels (`48D0C`), skillWinPanels/938/968 (`4A38C`), statusWinPanels (`4E220`), and
 all of the old `827E4`'s .sbss/.bss is `83188`'s (`827E4`'s window uses the empty list at 0x800D2B08, a
 zero-length object that ends up at the next file's first .sbss variable).
 
 **Not cut (two-way): CBB8 | E17C.** Menu_SkillWinDraw (window skillWinHandlers) and Menu_EquipListWinDraw (window
 equipListWinHandlers) share "%3d" and "%2d%%", so they are two files, but the window between them (equipWinHandlers:
 Menu_EquipWinOpen..func_8005DDB0, mode 300, no strings, no file-local data or calls with either side;
-its helper Menu_GetMemberBright is also called from `4E220`'s func_8005FE24) fits either. Both stay in
+its helper Menu_GetMemberBright is also called from `4E220`'s Menu_AutoBattleWinDraw) fits either. Both stay in
 `4A38C` until there is evidence; while one of the two functions is asm (named arrays) the bytes don't
 depend on it. The cut must be placed before the second of them becomes C: at 0x8005D5F8 or 0x8005DE0C.
 
@@ -688,7 +691,7 @@ Both variants pass the US gate (165 OK), the [match] rules and `make drafts`, an
 one Menu_EquipListWinDraw matches. The choice is left to the user.
 
 **Not cut (no evidence):** the windows without strings (itemMenuWinHandlers after Menu_ItemWinDraw's window;
-D_800C8AB8 and D_800C8AD0 after func_8005F278's; the 827E4 windows D_800CA4C0, D_800CA4D8, D_800CA500)
+autoBattleWinHandlers and optionsWinHandlers after Menu_StatusWinDraw's; the 827E4 windows D_800CA4C0, D_800CA4D8, D_800CA500)
 may be files of their own (AGENTS.md: probably one file per window), but nothing in the binary shows it.
 The .sbss word D_800D29E0 stays in `48D0C`'s subsegment; its only user is `546B4` (through $gp), so it
 is probably `546B4`'s first .sbss variable (open).

@@ -1216,9 +1216,9 @@ extern u8               menuListCounts[];
 // func_800A8950 fill them; 48D0C, 4C9D8, 4E220 and 6C9EC read them (.bss, owner open)
 extern s16              statTotals[2][9];
 
-// the highest level a character reaches (.sbss common: set by 10770's func_8002198C; 33EE8 and
-// 4E220 reach it through $gp)
-extern s16              D_800D2D50;
+// the highest level a character reaches, from 0: 98, in a demo 9 (.sbss common: set by 10770's
+// func_8002198C; 33EE8 and 4E220 reach it through $gp)
+extern s16              levelCap;
 
 // menu globals shared by the menu units
 extern u8               sysFlags;           // boot's setting byte 0: the file source

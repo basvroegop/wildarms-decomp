@@ -39,7 +39,7 @@ typedef struct {
 } unk800D2554_t;
 
 // the eight setting bytes at 0x80011018, outside this program, that D_800D2544 points at: main
-// copies them into sysFlags, D_80133DDE, sndFlags, D_800D2C4F, cdAudio, D_800D2C5C,
+// copies them into sysFlags, D_80133DDE, sndFlags, D_800D2C4F, cdAudio, debugFlags,
 // D_800D2CAB and demoMode (placeholder names, R7)
 typedef struct {
     u8      unk_0;

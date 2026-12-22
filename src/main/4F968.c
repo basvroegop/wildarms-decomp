@@ -91,7 +91,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
     win->mode = ( win->flags >> WINF_PAGE_SHIFT ) & 0xF;
 
     switch ( win->mode ) {
-    case 0:
+    case OPTION_CONTROLLER:
         win->panel.rect.x = 30;
         win->panel.rect.y = 64;
         win->panel.rect.w = 256;
@@ -101,7 +101,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         D_800D2714 = 1;
         break;
 
-    case 1:
+    case OPTION_MVS:
         win->cursor[0] = gameSettings.battleView;
         win->panel.rect.x = 120;
         win->panel.rect.y = 80;
@@ -112,7 +112,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         D_800D2714 = 1;
         break;
 
-    case 2:
+    case OPTION_SOUND:
         i = 1;
         win->cursor[0] = gameSettings.soundMode;
         if ( sysFlags & 0x22 ) {
@@ -127,7 +127,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         D_800D2714 = 2;
         break;
 
-    case 3:
+    case OPTION_SAVER:
         win->cursor[0] = gameSettings.screenSaver;
         win->panel.rect.x = 120;
         win->panel.rect.y = 112;
@@ -138,7 +138,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         D_800D2714 = 2;
         break;
 
-    case 4:
+    case OPTION_CURSOR:
         win->cursor[0] = gameSettings.cursorMemory;
         win->panel.rect.x = 120;
         win->panel.rect.y = 128;
@@ -149,7 +149,7 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         D_800D2714 = 2;
         break;
 
-    case 5:
+    case OPTION_SCREEN:
         D_800D2710 = 1;
         D_800D2714 = 1;
         D_800D270C = 0;
@@ -162,8 +162,8 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         win->panel.rect.h = 64;
         break;
 
-    case 9:
-    case 10:
+    case OPTION_MAP:
+    case OPTION_TELEPORT:
         D_800D2710 = 10;
         D_800D2714 = 1;
         count = 0;
@@ -281,12 +281,12 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
         case CURSOR_PICK:
             menuSound = 1;
             switch ( win->mode ) {
-            case 0:
+            case OPTION_CONTROLLER:
                 break;
-            case 1:
+            case OPTION_MVS:
                 gameSettings.battleView = win->cursor[0];
                 break;
-            case 2:
+            case OPTION_SOUND:
                 sel = win->cursor[0];
                 if ( sel < 2 ) {
                     gameSettings.soundMode = sel;
@@ -307,7 +307,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                     sndFlags = i;
                 }
                 break;
-            case 3:
+            case OPTION_SAVER:
                 if ( win->cursor[0] < 2 ) {
                     gameSettings.screenSaver = win->cursor[0];
                     if ( gameSettings.screenSaver != 0 ) {
@@ -315,15 +315,15 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                     }
                 }
                 break;
-            case 4:
+            case OPTION_CURSOR:
                 if ( win->cursor[0] < 2 ) {
                     gameSettings.cursorMemory = win->cursor[0];
                 } else {
                     gameSettings.cmdCursorFixed = win->cursor[0] & 1;
                 }
                 break;
-            case 9:
-            case 10:
+            case OPTION_MAP:
+            case OPTION_TELEPORT:
                 if ( D_800D270C > 0 ) {
                     n = menuListCounts[PAGE_LIST_FIRST + win->cursor[0]];
                     if ( n != 0 ) {
@@ -372,13 +372,13 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
     }
 
     switch ( win->mode ) {
-    case 0:
-    case 1:
-    case 2:
-    case 4:
-    case 9:
+    case OPTION_CONTROLLER:
+    case OPTION_MVS:
+    case OPTION_SOUND:
+    case OPTION_CURSOR:
+    case OPTION_MAP:
         break;
-    case 3:
+    case OPTION_SAVER:
         if ( win->cursor[0] >= 2 ) {
             step = win->cursor[0] == 2 ? 3600 : 60;
             if ( ( pad & 0x10000 ) && win->cursor[0] == 3 ) {
@@ -400,7 +400,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
             gameSettings.saverSeconds = saverDelay % 3600 / 60;
         }
         break;
-    case 5:
+    case OPTION_SCREEN:
         func_80022980( 1 );
         // BUG: pos stays unset for entry 0 (the screen offset), yet the clamps below go through it
         if ( win->cursor[0] != 0 ) {
@@ -508,12 +508,12 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
         Menu_SetDrawTarget( ot, &win->panel );
         textSpacing.unk_0 = -7;
         switch ( win->mode ) {
-        case 0:
+        case OPTION_CONTROLLER:
             Menu_Printf( x, y, textColour, 0, D_80017D90 + 1 );
             Menu_SetTPage( 960, 256 );
             break;
 
-        case 1:
+        case OPTION_MVS:
             Menu_DrawSprt( x, y | ( gameSettings.battleView << 4 ), 12, 12, 0, 180, 32, 499 );
             for ( i = 0; i < 4; i++ ) {
                 Menu_DrawSprt( x, y + i * 16, 12, 12, 12, 180, 48, 499 );
@@ -524,7 +524,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             Menu_DrawCursor( x, y | ( win->cursor[0] << 4 ), 108, 13, 2 );
             break;
 
-        case 2:
+        case OPTION_SOUND:
             Menu_DrawSprt( x + gameSettings.soundMode * 66, y, 12, 12, 0, 180, 32, 499 );
             for ( i = 0; i < 2; i++ ) {
                 Menu_DrawSprt( x + i * 66, y, 12, 12, 12, 180, 48, 499 );
@@ -556,7 +556,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             }
             break;
 
-        case 3:
+        case OPTION_SAVER:
             Menu_DrawSprt( x + gameSettings.screenSaver * 52, y, 12, 12, 0, 180, 32, 499 );
             for ( i = 0; i < 2; i++ ) {
                 Menu_DrawSprt( x + i * 52, y, 12, 12, 12, 180, 48, 499 );
@@ -580,7 +580,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             }
             break;
 
-        case 4:
+        case OPTION_CURSOR:
             Menu_Printf( x, y + 18, textColour, 0, cmdCursorLabel + 1 );
             Menu_SetTPage( 960, 256 );
             Menu_DrawSprt( x + gameSettings.cursorMemory * 68, y, 12, 12, 0, 180, 32, 499 );
@@ -602,7 +602,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             }
             break;
 
-        case 5:
+        case OPTION_SCREEN:
             Menu_Printf( x, y, textColour, 0, screenEntryLabels[win->cursor[0]] + 1 );
             Menu_Printf( x, y + 20, textColour, 0, screenUpDownLabel + 1 );
             Menu_Printf( x, y + 32, textColour, 0, screenLeftRightLabel + 1 );
@@ -619,8 +619,8 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             Menu_SetTPage( 960, 256 );
             break;
 
-        case 9:
-        case 10:
+        case OPTION_MAP:
+        case OPTION_TELEPORT:
             if ( D_800D270C > D_800D2710 ) {
                 Menu_DrawScrollMark( ( win->cursor[0] << 4 ) * ( D_800D2710 - 1 )
                                      / ( D_800D270C - 1 ) + y - 1 );

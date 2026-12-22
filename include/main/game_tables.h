@@ -294,9 +294,9 @@ extern char             charNames[][17];    // by character id (CHAR_*): "Rudy",
                                             // 33EE8, 41554, 48D0C, 4A38C, 5BA18, 6C9EC, 827E4,
                                             // 83188, 966F8, 97C70)
 extern char             classNames[4][19];  // the class names ("Outcast", "Swordsman",
-                                            // "Magician", "Mouse"; 4E220's func_8005F278)
+                                            // "Magician", "Mouse"; 4E220's Menu_StatusWinDraw)
 extern char             conditionNames[5][7]; // the condition words ("WORST" .. "BEST";
-                                            // func_8005F278)
+                                            // Menu_StatusWinDraw)
 extern char             *menuCaptions[];    // the main menu icons' captions ("Item: Use item",
                                             // "Skill: Use innate skill", ..; 472B0)
 extern char             *btlCmdCaptions[11]; // the captions of the battle commands, by their

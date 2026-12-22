@@ -487,7 +487,7 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
   - **Waar de bron nog open is:** `Menu_EquipWinDraw` (was `func_8005DA60`) en `Menu_SkillWinOpen` (was `func_8005C130`) (48D0C) sluiten alleen met een niet-void
     returntype. Bij C130 moet het een callee zijn (`func_8005C054`, `Menu_FillSkillList` (was `func_80045954`) of `func_80057DEC`), maar
     welke is onbewezen.
-- **Ongebruikt stackobject van 8 bytes:** `func_8005FE24`, `func_800602F8` en `Menu_EquipWinDraw` (was `func_8005DA60`) (48D0C) zijn sinds
+- **Ongebruikt stackobject van 8 bytes:** `Menu_AutoBattleWinDraw` (was `func_8005FE24`), `Menu_OptionsWinDraw` (was `func_800602F8`) en `Menu_EquipWinDraw` (was `func_8005DA60`) (48D0C) zijn sinds
   2026-12-02 matched onder besluit B3: EU houdt dezelfde `RECT`-ruimte (`make eucheck`: source).
 - **Lege functies** die splat als `void f(void) {}` schrijft, tellen mee als matched. Hun prototype (de
   parameters) is nog niet bewezen.
@@ -547,7 +547,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   4. de functie is verder exact met alleen die ene declaratie (of de set declaraties die de zuster echt gebruikt).
 
   **Uitgevoerd (2026-11-29):** 18 functies (16 overlays, `func_80065010`, `func_80054AA8`). Afgewezen (voorwaarde 3):
-  48D0C `func_8005FE24`, `func_800602F8`, `Menu_EquipWinDraw` (was `func_8005DA60`) (`func_80064958` is een ander sjabloon) en de 0x50-familie.
+  48D0C `Menu_AutoBattleWinDraw` (was `func_8005FE24`), `Menu_OptionsWinDraw` (was `func_800602F8`), `Menu_EquipWinDraw` (was `func_8005DA60`) (`func_80064958` is een ander sjabloon) en de 0x50-familie.
   Kandidaten onder de relatieve lezing (nog uit te voeren): cdef08 `func_8017E008`, 6491C `func_80078280`/`784E4`/
   `787E0`/`78B18`, 51BE4 `func_80063C94`, 6824C `Btl_ShotCircle` (was `func_8007B744`), cdef00/01 `func_8017DCDC`/`func_8017DBC8`.
   Het label noemt de zuster en de offset: `// R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10`

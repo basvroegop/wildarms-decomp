@@ -748,14 +748,14 @@ s32 Menu_RunMainMenu( s32 pad )
                             }
                         } else {
                             switch ( win->cursor[0] ) {
-                            case 0:
+                            case OPTION_CONTROLLER:
                                 Menu_EnterScreen( 11, 0, 0 );
                                 break;
-                            case 6:
-                            case 7:
+                            case OPTION_ICON:
+                            case OPTION_WINDOW:
                                 Menu_EnterOverlayScreen( win->cursor[0] - 1, 0, 0 );
                                 break;
-                            case 8:
+                            case OPTION_LOAD:
                                 D_800D2C7C = 1;
                                 break;
                             }

@@ -33,12 +33,12 @@ s16 worldRegion;
 s16 currentRect;
 u8  sndFlags;
 u8  cdAudio;
-u8  D_800D2C5C;
+u8  debugFlags;
 u8  D_800D2CAB;
 u8  demoMode;
 u8  D_800D2C7C;
 u8  D_800D2C68;
-s16 D_800D2D50;
+s16 levelCap;
 u8  D_800D2DD0;
 u8  D_800D2DE0;
 u32 D_800D3010;
@@ -366,9 +366,9 @@ void func_8002198C( void )
             Game_ClearFlag( 0x1FC );
         }
         if ( demoMode != 0 ) {
-            D_800D2D50 = 9;
+            levelCap = 9;
         } else {
-            D_800D2D50 = 98;
+            levelCap = 98;
         }
         Sys_ResetSaver();
         Fld_Init( 1 );
@@ -435,7 +435,7 @@ void main( void )
     sndFlags = D_800D2544->unk_2;
     D_800D2C4F = D_800D2544->unk_3;
     cdAudio = D_800D2544->unk_4;
-    D_800D2C5C = D_800D2544->unk_5;
+    debugFlags = D_800D2544->unk_5;
     D_800D2CAB = D_800D2544->unk_6;
     demoMode = D_800D2544->unk_7;
     if ( D_800D2C4F ) {

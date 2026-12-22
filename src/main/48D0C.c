@@ -337,7 +337,7 @@ s32 Menu_PartyWinDraw( menuWindow_t *win, u_long *ot )
     s32             face;   // RULE-EXCEPTION: R30, also the state bit counter: retail keeps both in
                             // one pseudo (s2); a counter of its own costs 44 words in US and EU
     s32             pose;
-    s32             col;    // the face's first column in the face sheet, as func_8005F278
+    s32             col;    // the face's first column in the face sheet, as Menu_StatusWinDraw
     s32             tool;
     s32             pick;   // picking a stat or a word (modes 902, 903)
     s32             word;   // a Small Flower is used: show the luck word

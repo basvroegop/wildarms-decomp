@@ -61,7 +61,7 @@ s32 areaRows;
 s32 areaCols;
 s32 textBoxColour;
 s32 D_800D2FB8;
-s16 D_800D2D50;
+s16 levelCap;
 unk800D2D38_t *D_800D2D38;
 u8 *D_800D2C80;
 u8 *D_800D2C74;
@@ -1092,7 +1092,7 @@ void Game_RaiseLevelStats( s32 id, s32 level )
 Game_AddExp
 
 Adds exp to character id's exp (at most 9999999) and raises its level while it reaches the
-next level's unk_0, up to D_800D2D50 (Snd_Play sound 5, Game_RaiseLevelStats each); then
+next level's unk_0, up to levelCap (Snd_Play sound 5, Game_RaiseLevelStats each); then
 recomputes its stats for the entry in its slot 1. How many levels it gained
 ================
 */
@@ -1109,7 +1109,7 @@ s32 Game_AddExp( s32 id, s32 exp )
         ch->exp = 9999999;
     }
     levels = charLevels[id];
-    while ( ch->level < D_800D2D50 && ch->exp >= levels[ch->level + 1].exp ) {
+    while ( ch->level < levelCap && ch->exp >= levels[ch->level + 1].exp ) {
         Snd_Play( 5 );
         n++;
         ch->level++;
