@@ -29,22 +29,22 @@ Lays out btlMessageText in the message box (Menu_DrawText; invented name, R7). T
 the message id as a second argument that the body never reads
 ================
 */
-void Btl_PrintMessage( UnkStruct_80114CD0 *box, s32 arg1 )
+void Btl_PrintMessage( btlBox_t *box, s32 arg1 )
 {
-    box->unk_28 = Menu_DrawText( btlMessageText, 0x100, 500, 31, 0, textColour | 0x340 );
+    box->textW = Menu_DrawText( btlMessageText, 0x100, 500, 31, 0, textColour | 0x340 );
 }
 
 /*
 ================
 Btl_ShowMessage
 
-Puts battle message id (BTL_MSG_*) in the message box D_80104C88 (invented name, R7), built in
+Puts battle message id (BTL_MSG_*) in the message box btlMsgBox (invented name, R7), built in
 btlMessageText by the id's kind (btlMessageKinds): btlMessages[id] alone; a character's name
 (group GROUP_PARTY: for a party of two or more the next message) or a monster group's before it;
 an item's name (itemNames, also kept in the box); a party skill's (D_800C75FC: the ARM, Fast
 Draw or spell names by slot); an enemy skill's with the monster's and the character's names; a
 Force command's (forceNames); or a name of D_80019E00 spliced in. arg3 and arg4 are the message
-arguments of D_8010DFB8, arg5 goes to the box's unk_2
+arguments of D_8010DFB8, arg5 goes to the box's flags (BOXF_*)
 ================
 */
 // RULE-EXCEPTION: R25, a definition without a prototype (see 6C9EC.h): the callers pass six or
@@ -57,18 +57,18 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
     s32 arg4;
     u16 arg5;
 {
-    UnkStruct_80114CD0 *box;
+    btlBox_t *box;
     btlCtx_t *ctx;
     char            **names;
     s32             len;
     s32             n;
 
-    box = &D_80104C88;
+    box = &btlMsgBox;
     names = D_800C75FC[slot];
-    box->unk_0 = 1;
-    box->unk_24 = 40;
+    box->state = 1;
+    box->timer = 40;
     D_8010DFB8.unk_0[0].n = arg3;
-    box->unk_2 = arg5;
+    box->flags = arg5;
     D_8010DFB8.unk_0[1].n = arg4;
     ctx = btlCtx;
     switch ( btlMessageKinds[id] ) {
@@ -97,8 +97,8 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
         D_8010DFB8.unk_0[0].str = itemNames[slot]->name;
         strcpy( btlMessageText, btlMessages[id] );
         Btl_PrintMessage( box, id );
-        box->unk_3 = slot;
-        box->unk_2 |= 0x4;
+        box->icon = slot;
+        box->flags |= BOXF_ICON;
         break;
     case 5:
         strcpy( btlMessageText, names[arg3] + 1 );
@@ -660,7 +660,7 @@ void Btl_PickRun( menuWindow_t *win )
 Btl_PickFight
 
 The battle menu's fight (the ring's icon 50; invented name, R7): Btl_ClearCmds for every party
-member; the party group's unk_6 becomes 0 and func_800689A4( ctx, 2 ) runs
+member; the party group's unk_6 becomes 0 and Btl_Reset( ctx, 2 ) runs
 ================
 */
 void Btl_PickFight( menuWindow_t *win )
@@ -673,7 +673,7 @@ void Btl_PickFight( menuWindow_t *win )
         Btl_ClearCmds( win, GROUP_PARTY, partyList.ids[i] );
     }
     ctx->party->unk_6 = 0;
-    func_800689A4( ctx, 2 );
+    Btl_Reset( ctx, 2 );
 }
 
 /*
@@ -948,7 +948,7 @@ void Btl_PickPartyTarget( menuWindow_t *win, s32 slot, s32 arg2 )
 Btl_SwapOrderPlace
 
 Swaps the orderPlace of the party member in slot with that of the first member whose orderPlace
-is value (func_8006C4FC; invented name, R7)
+is value (Btl_SwapShorts; invented name, R7)
 ================
 */
 void Btl_SwapOrderPlace( s32 slot, s32 value )
@@ -964,7 +964,7 @@ void Btl_SwapOrderPlace( s32 slot, s32 value )
     for ( i = 0; i < partySize; i++ ) {
         id = partyList.ids[i];
         if ( value == ctx->party->unit[id].orderPlace ) {
-            func_8006C4FC( &unit->orderPlace, &ctx->party->unit[id].orderPlace );
+            Btl_SwapShorts( &unit->orderPlace, &ctx->party->unit[id].orderPlace );
             return;
         }
     }

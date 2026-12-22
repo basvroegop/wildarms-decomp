@@ -93,7 +93,7 @@ extern char             **D_800C75FC[3];    // .data: the name tables armNames, 
                                             // spellNames (Btl_ShowMessage, 4A38C's func_8005CBB8)
 extern char             *D_800C7614[3];     // .data: three names (.sdata strings; [0]: the
                                             // PCsim file of func_80025130; [0] and [2]: the
-                                            // files of 55710's func_80069604)
+                                            // files of 55710's Btl_LoadFile)
 extern s8               shakeOffsets[];     // .data: screen shake offsets
 extern VECTOR           D_800C7640;         // .data: the scale Gfx_SetView uses while
                                             // worldMode bit 0x80 is set
@@ -121,7 +121,7 @@ extern u_long           D_80114E40[2][250];         // func_80022684's primitive
 // ClearOTagR and hands to the draw functions as u_long **ot with the buffer buf (Fld_AddLayers,
 // Fld_Frame, Btl_Draw, Fld_RunMapProgram, Menu_DrawScreen, func_8002D518): [0] and [2] OTs of
 // 0x800 entries (the second at D_8011BAA0), [1] and [3] of 0x200 (the second at D_80116698), [4]
-// the 10 entries of D_80117A48 for the buffer (55710's func_80066BBC draws into it). guess: 5
+// the 10 entries of D_80117A48 for the buffer (55710's Fld_DrawModeChars draws into it). guess: 5
 // words; main writes words 0..4, and the word after them is the frame's padding either way
 
 //

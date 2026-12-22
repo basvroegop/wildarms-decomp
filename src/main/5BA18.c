@@ -934,7 +934,7 @@ void Btl_SetEncounter( s16 arg0, s16 arg1 )
 ================
 Btl_GetBackdrop
 
-The battle's backdrop (its entry of 55710's D_800C8BCC; invented name, R7). Without flag 0x80 of
+The battle's backdrop (its entry of 55710's fieldDefs; invented name, R7). Without flag 0x80 of
 sysFlags, the byte at 0x801F8000; 0xFF and 0xFE pick by gameState.map (below 2: by the
 player's unk_18 low nibble, though pics has eight entries; 0xFE then 11 below 32, else 8 or 9 at
 random); 0xFF from 2 on is 0, and an id past 66 wraps to 0. An int: retail returns the table word
@@ -1372,8 +1372,8 @@ s32 Btl_BuildOrder( void )
         // are exact with this reuse (lane 94)
         k = orderSwapChances[j];
         if ( Btl_Chance( 100, k ) ) {
-            func_8006C4FC( &ctx->order[i], &ctx->order[i - 1] );
-            func_8006C4FC( &order[i], &order[i - 1] );
+            Btl_SwapShorts( &ctx->order[i], &ctx->order[i - 1] );
+            Btl_SwapShorts( &order[i], &order[i - 1] );
         }
     }
     if ( ctx->party->unit[1].force == FORCE_ACCELERATOR ) {
@@ -1385,7 +1385,7 @@ s32 Btl_BuildOrder( void )
         if ( i == ctx->orderLen ) {
             return;
         }
-        func_8006C4FC( &ctx->order[i], &ctx->order[0] );
+        Btl_SwapShorts( &ctx->order[i], &ctx->order[0] );
     }
     if ( ctx->party->unit[1].force == FORCE_DOUBLE_ATTACK
         && ctx->party->unit[1].cmds[1].kind == CMD_DEFEND ) {
@@ -2451,7 +2451,7 @@ The party's status window (invented name, R7): per party slot (in reverse for th
 3) the state icons of the unit's stateBits at state 0, the D_80114CFC panel at state 1 (for
 D_80114D00 frames), then the names and the two value pairs of the characters at state 0. The
 store to the text spacing textSpacing stays above the loads of ch->hp/maxHp because textSpacing
-is an aggregate (10770.h). buf, the frame's buffer, is not read: its only caller (func_8006A718,
+is an aggregate (10770.h). buf, the frame's buffer, is not read: its only caller (Btl_DrawBoxes,
 55710) passes it in $a2
 ================
 */
@@ -2562,7 +2562,7 @@ void Btl_ClearStatusPanels( s32 arg0 )
 {
     s32 i;
 
-    D_80114CD0.unk_0 = 1;
+    btlStatusBox.state = 1;
     for ( i = 0; i < 4; i++ ) {
         D_80114CFC[i] = 0;
         D_80114D00[i] = 0;
@@ -2589,9 +2589,9 @@ void Btl_ShowStatusPanel( s32 i, u8 arg1 )
 func_80071740
 
 Takes entry list idx of kind as D_800D2DC4 (an empty one: D_8001C8D8[0], and in mode 0
-func_80090540); then mode 0 keeps its first id in D_800D2EA8 and opens func_80069604( 7, 0 ),
-mode 1 func_80069604( 7, 1 ), mode 2 keeps its last index and first id for func_80069604( 0x46,
-1 ). Returns 1, 0 in mode 0, or func_80069604's result
+func_80090540); then mode 0 keeps its first id in D_800D2EA8 and opens Btl_LoadFile( 7, 0 ),
+mode 1 Btl_LoadFile( 7, 1 ), mode 2 keeps its last index and first id for Btl_LoadFile( 0x46,
+1 ). Returns 1, 0 in mode 0, or Btl_LoadFile's result
 ================
 */
 s32 func_80071740( s32 arg0, s32 kind, s32 idx, s32 mode )
@@ -2612,16 +2612,16 @@ s32 func_80071740( s32 arg0, s32 kind, s32 idx, s32 mode )
         switch ( mode ) {
         case 0:
             D_800D2EA8 = list->unk_2[0];
-            func_80069604( 7, 0 );
+            Btl_LoadFile( 7, 0 );
             ret = 0;
             break;
         case 1:
-            ret = func_80069604( 7, 1 );
+            ret = Btl_LoadFile( 7, 1 );
             break;
         case 2:
             D_800D2D60 = list->unk_0 - 1;
             D_800D2DB0 = list->unk_2[0];
-            ret = func_80069604( 0x46, 1 );
+            ret = Btl_LoadFile( 0x46, 1 );
             break;
         }
     }
@@ -2741,14 +2741,14 @@ void Btl_GetUnitPos( VECTOR *pos, btlUnit_t *unit, s32 dy )
 ================
 func_80071A54
 
-Opens the message window of skill list entry 7 (func_80069604 7)
+Opens the message window of skill list entry 7 (Btl_LoadFile 7)
 ================
 */
 void func_80071A54( void )
 {
     D_800D2EB6 = 0;
     D_800D2EA8 = 7;
-    func_80069604( 7, 0 );
+    Btl_LoadFile( 7, 0 );
 }
 
 /*
@@ -3644,7 +3644,7 @@ s32 Btl_StateStart( btlCtx_t *ctx )
     secondCmdMember = 0;
     switch ( ctx->step ) {
     case 0:
-        func_80069604( 2, 0 );
+        Btl_LoadFile( 2, 0 );
         ctx->cam.moves[CAM_EYE].to.vx = -0x2FB00;
         ctx->cam.moves[CAM_EYE].to.vy = -0x5700;
         ctx->cam.moves[CAM_EYE].to.vz = 0x3000;
@@ -3662,16 +3662,16 @@ s32 Btl_StateStart( btlCtx_t *ctx )
         ctx->step++;
         break;
     case 1:
-        func_80069604( 2, 1 );
+        Btl_LoadFile( 2, 1 );
         if ( ctx->cam.handler[CAM_EYE] == CAMH_STOP ) {
-            func_80069604( 20, 1 );
+            Btl_LoadFile( 20, 1 );
             ctx->step++;
         }
         break;
     case 2:
         btlEncounter = Btl_PickEncounter( ctx );
-        func_80069604( 3, 0 );
-        func_80069CE0( 2 );
+        Btl_LoadFile( 3, 0 );
+        Btl_LoadImages( 2 );
         ctx->step = 0;
         ctx->state = BTL_STATE_LOAD_PARTY;
         break;

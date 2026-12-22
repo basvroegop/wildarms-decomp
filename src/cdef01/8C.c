@@ -1270,8 +1270,8 @@ frames run out the mode ends it (mode 0 drops it). In both steps, with flag 0x2 
 steers the light D_80180C90 (flag 0x20000 grey 0x20 in step 1, else each of r, g, b up by 8 below
 0x80 with flags 0x4000, 0x8000, 0x10000, or down by 8 to 0), sets the colour matrix and looks at
 the entry's place; step 1 skips this with flag 0x1000. With nothing left the record ends and
-takes one from btlEffectsLeft (after step 2, flag 0x800 runs func_80079158 2, and flags 0x2 without
-0x2000 return the colours); otherwise flag 0x800 runs func_80079158 with the step (0 or 1)
+takes one from btlEffectsLeft (after step 2, flag 0x800 runs Btl_StepLineRing 2, and flags 0x2 without
+0x2000 return the colours); otherwise flag 0x800 runs Btl_StepLineRing with the step (0 or 1)
 ================
 */
 void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
@@ -1364,7 +1364,7 @@ void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
         } else if ( flags & 0x800 ) {
-            func_80079158( 0 );
+            Btl_StepLineRing( 0 );
         }
     } else {
         entry = rec->entries;
@@ -1465,7 +1465,7 @@ void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             if ( flags & 0x800 ) {
-                func_80079158( 2 );
+                Btl_StepLineRing( 2 );
             }
             if ( ( flags & 0x2002 ) == 0x2 ) {
                 Btl_ReturnLightColor( ctx, 0x20, 6 );
@@ -1475,7 +1475,7 @@ void func_8017F084( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
         } else if ( flags & 0x800 ) {
-            func_80079158( 1 );
+            Btl_StepLineRing( 1 );
         }
     }
 }

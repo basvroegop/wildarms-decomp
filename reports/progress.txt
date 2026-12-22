@@ -139,13 +139,13 @@ module main (extracted/WILDARMS.EXE)
  MATCH-PENDING (bytes match, a [match] rule fails): 0
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.txt; excluded from both numbers): 514
-   func_80066DC8                0x80066DC8  0x100 bytes
-   func_80066EC8                0x80066EC8  0x1AC bytes
+   Btl_DrawBlockGT3             0x80066DC8  0x100 bytes
+   Btl_DrawBlockGT3Lit          0x80066EC8  0x1AC bytes
    func_80067074                0x80067074  0xE4 bytes
-   func_80067158                0x80067158  0x1F8 bytes
-   func_80067354                0x80067354  0xE4 bytes
-   func_80067438                0x80067438  0xE4 bytes
-   func_8006751C                0x8006751C  0xF0 bytes
+   Btl_DrawFieldBlock           0x80067158  0x1F8 bytes
+   Btl_DrawShadowBlock          0x80067354  0xE4 bytes
+   Btl_DrawBlockG3              0x80067438  0xE4 bytes
+   Btl_CastShadow               0x8006751C  0xF0 bytes
    __main                       0x800B0654  0x8 bytes
    __SN_ENTRY_POINT             0x800B065C  0xBC bytes
    PadInit                      0x800B0718  0xC4 bytes

@@ -4075,7 +4075,7 @@ void Fld_RunFrame( u_long **ot, s32 buf )
 Fld_Frame
 
 Unless system flag 0x40000000 or 0x100 is set: Fld_RunFrame on the scratchpad stack, then
-func_80066BBC into main()'s OTs ot of buffer buf
+Fld_DrawModeChars into main()'s OTs ot of buffer buf
 ================
 */
 void Fld_Frame( u_long **ot, s32 buf )
@@ -4084,6 +4084,6 @@ void Fld_Frame( u_long **ot, s32 buf )
         D_800D2F04 = SetSp( 0x1F8003C0 );
         Fld_RunFrame( ot, buf );
         SetSp( D_800D2F04 );
-        func_80066BBC( ot, buf );
+        Fld_DrawModeChars( ot, buf );
     }
 }

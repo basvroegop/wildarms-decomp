@@ -8,7 +8,7 @@
 
 extern u8   D_800D2EDA;             // .sbss common; flags 0x1, 0x2
 
-extern s32      D_800D2A58;         // .sbss (asm still): func_80069604's result, once (Btl_StatePartyEnter)
+extern s32      D_800D2A58;         // .sbss (asm still): Btl_LoadFile's result, once (Btl_StatePartyEnter)
 extern s32      D_800D2A5C;         // .sbss (asm still): the record Btl_StateLoadParty sets up next
 extern u_long   *D_800D2A6C;        // .sbss (asm still): 0x80176000 from Btl_StateLoadParty
 extern u8       D_800D2A70[3];      // .sbss (asm still): per party id, a sound to play at frame 18

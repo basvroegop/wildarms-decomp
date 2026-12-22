@@ -87,7 +87,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 }
                 if ( !( unit->flags & 0x2 ) ) {
                     Btl_CamFollowUnit( ctx, unit );
-                    func_80079AA8( ctx, &unit->move.to, 0x20 );
+                    Btl_CamEyeToward( ctx, &unit->move.to, 0x20 );
                 }
                 Snd_Play( 0x16 );
             }
@@ -148,7 +148,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
             break;
         case 8:
-            if ( D_80104C88.unk_0 == 0 ) {
+            if ( btlMsgBox.state == 0 ) {
                 ret = 2;
             }
             break;
@@ -178,7 +178,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                 unit->move.left = unit->move.frames;
                 if ( !( unit->flags & 0x2 ) ) {
                     Btl_CamFollowUnit( ctx, unit );
-                    func_80079AA8( ctx, &unit->move.to, 0x20 );
+                    Btl_CamEyeToward( ctx, &unit->move.to, 0x20 );
                 }
             }
             break;
@@ -242,7 +242,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
             break;
         case 8:
-            if ( D_80104C88.unk_0 == 0 ) {
+            if ( btlMsgBox.state == 0 ) {
                 ret = 2;
             }
             break;
@@ -362,7 +362,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
             break;
         case 6:
-            if ( D_80104C88.unk_0 == 0 ) {
+            if ( btlMsgBox.state == 0 ) {
                 ret = 1;
             }
             break;

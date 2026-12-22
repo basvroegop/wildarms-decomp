@@ -7,7 +7,7 @@
 #include "main/btl_local.h"
 
 // A model's texture place and files (invented names, R7): the texture page and CLUT that
-// Btl_SetMeshTexture points the model at, and the files of func_8006760C. 62670's
+// Btl_SetMeshTexture points the model at, and the files of Btl_GetFile. 62670's
 // Btl_StateLoadParty and Btl_PartyGuardian step one record to the next party member's (tx by 64,
 // cy by 1, files by D_800C9570[i])
 typedef struct {
@@ -23,8 +23,8 @@ extern btlModelTex_t guardianModel; // .data (still asm): the Guardian's model, 
                                     // (Btl_PartySummon); files[0], [1] two kind-6 files
 extern s32  D_800C9570[3];          // .data (still asm)
 
-// the 0x2000-byte table of file pointers of one func_8006760C kind (55710's D_800D2764 and
-// D_800D2770 point at two of them); Btl_PartySummon copies one over the other
+// the 0x2000-byte table of file pointers of one Btl_GetFile kind (55710's partyFiles and
+// effectFiles point at two of them); Btl_PartySummon copies one over the other
 typedef struct {
     u_long  *unk_0[0x800];
 } UnkFileTable_80084A88;
@@ -52,7 +52,7 @@ extern s32  guardianFrame;          // the frame Btl_PartyGuardian last ran the 
 s32  Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id );
 // RULE-EXCEPTION: R25, no parameter list: the definition takes (VECTOR *out, VECTOR *base,
 // s16 angle, u8 kind, s32 turn, s32 scale) and narrows angle and kind itself; 6824C's
-// func_8007BA54 and func_8007C188 pass angle as a full int, which only an unprototyped call does
+// Btl_ShotNearUnit and Btl_ShotDropDown pass angle as a full int, which only an unprototyped call does
 void Btl_PosAround();
 void Btl_SetDown( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_PartyIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );

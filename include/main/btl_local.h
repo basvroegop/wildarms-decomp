@@ -45,7 +45,7 @@ typedef struct btlCtx_t btlCtx_t;
 #define CAMH_STOP               0
 #define CAMH_HOME               1       // from where it is back home in 16 frames
 #define CAMH_SET_HOME           2       // at home at once
-#define CAMH_PRESET             3       // at home, or with camera setting 2 and up at D_8012D760
+#define CAMH_PRESET             3       // at home, or with camera setting 2 and up at camPresets
 #define CAMH_MOVE               4       // runs the move from where it is (eased with its ease)
 #define CAMH_EYE_CIRCLE         5       // the eye circles `from`: to.vx the radius, to.vy the angle
 #define CAMH_EYE_SPIRAL         6       // ... with a growing radius, falling
@@ -79,7 +79,7 @@ enum {
     BTL_STATE_INPUT,            // the party's commands (the battle menu, 7EDCC); running away
     BTL_STATE_RUN_FAILED,       // back after a failed escape
     BTL_STATE_RUN,              // the party runs away (step 10 on: and fails)
-    BTL_STATE_END,              // the screen fades out and the battle ends (func_80068BF4)
+    BTL_STATE_END,              // the screen fades out and the battle ends (Btl_CountRounds)
     BTL_STATE_TURN,             // a turn starts: the turn order (Btl_BuildOrder)
     BTL_STATE_NEXT_UNIT,        // the next unit in the order
     BTL_STATE_PARTY_ACT,        // a party unit starts its command
@@ -94,10 +94,10 @@ enum {
     BTL_STATE_COUNT
 };
 
-// btlCtx_t.flags (invented names, R7). func_800689A4 (55710) sets them as a battle starts:
+// btlCtx_t.flags (invented names, R7). Btl_Reset (55710) sets them as a battle starts:
 // BTLF_SURPRISE one time in ten, then BTLF_FIRST by a chance (Btl_RollSurprise; the accessory
 // ABIL_NO_SURPRISE takes the surprise back); a battle of the map (D_800D2C50 bit 0x2) has
-// BTLF_FIRST | BTLF_NO_RUN, and BTLF_EVENT for the encounters (btlEncounter) listed in D_800C8CD8
+// BTLF_FIRST | BTLF_NO_RUN, and BTLF_EVENT for the encounters (btlEncounter) listed in eventEncounters
 #define BTLF_FIRST              0x1     // the party moves first: with BTLF_SURPRISE
                                         // "Preemptive Strike!!!" (the monsters wait a round)
 #define BTLF_SURPRISE           0x2     // a surprise round; without BTLF_FIRST "Ambushed!!!"
@@ -321,7 +321,7 @@ typedef struct {
 // divides by 256). Btl_StepMove sets pos = to + ( from - to ) * left / frames, so pos starts at
 // from; Btl_EaseMove instead shrinks the distance by ease / 256 a frame. The circling handlers
 // (6824C, 8CCB8's Btl_CircleMoveXZ) use `to` as a radius and an angle around `from`, and ease as
-// the turn per frame. The three positions are PsyQ VECTORs: 6824C's func_80078E6C copies one
+// the turn per frame. The three positions are PsyQ VECTORs: 6824C's Btl_ForceRings copies one
 // whole into a view's VECTOR translation
 typedef struct {
     s32             frames;     /* the move's length in frames */
@@ -568,7 +568,7 @@ typedef struct {
     btlMeshGT3_t        *gt3;
     btlMeshG3_t         *g3;
     u8                  unk_20[0x4];
-    u8                  *unk_24;    /* the shadow vertices func_8006751C (55710) reads */
+    u8                  *unk_24;    /* the shadow vertices Btl_CastShadow (55710) reads */
     u16                 blocksLeft; /* blocks left in the group */
     u8                  groups;
     u8                  flags;      /* the btlObj_t's flags while it is drawn (Btl_DrawObjs) */
@@ -584,16 +584,16 @@ typedef struct {
 
 // A number (0x5C bytes; type and member names invented, R7): the 11 records at btlCtx_t.nums, a
 // number or word drawn as up to five sprites (6C9EC's Btl_ShowNum takes a free one,
-// Btl_SetNumDigits sets the digits; 55710's func_8006B530 draws them with func_8006AAB4,
-// func_8006A63C clears them)
+// Btl_SetNumDigits sets the digits; 55710's Btl_DrawNums draws them with Btl_SetNumSprite,
+// Btl_OpenBoxes clears them)
 typedef struct {
     s32                 state;      /* 0 free; 1 set by Btl_ShowNum */
     s32                 kind;       /* 0..6 (Btl_ShowNum's jump table) */
     btlNumRect_t        rects[5];   /* per sprite: its texture rectangle */
     s16                 x[5];       /* per sprite: its place */
     s16                 y[5];
-    s16                 turn[5];    /* per sprite (Btl_SetNumDigits; func_8006B530 steps it) */
-    u16                 grow;       /* counted down by 0x10 (func_8006B530) */
+    s16                 turn[5];    /* per sprite (Btl_SetNumDigits; Btl_DrawNums steps it) */
+    u16                 grow;       /* counted down by 0x10 (Btl_DrawNums) */
     s32                 count;      /* sprites used in rects (Btl_SetNumDigits: 5 at most) */
     s32                 frames;     /* frames left */
     s32                 objId;      /* the btlObjs record it belongs to */
@@ -717,7 +717,7 @@ struct btlCtx_t {
     u16                 unk_6E94;       /* the first halfword of file 0x3E (func_800677E8) */
     u8                  unk_6E96;       /* the colour func_80067714 gives its POLY_FT4s */
     u8                  unk_6E97;
-    u_long              *unk_6E98;      /* into a file of func_8006760C (func_800677E8) */
+    u_long              *unk_6E98;      /* into a file of Btl_GetFile (func_800677E8) */
     u_long              *unk_6E9C;      /* into another */
     u8                  unk_6EA0[0x10];
     fldLayerGrid_t      *unk_6EB0;      /* layerGrids (func_800677E8 sets its unk_0) */
@@ -748,7 +748,7 @@ struct btlCtx_t {
                                            (Btl_SetMoveToTarget); the camera looks at it */
     SVECTOR             turn;           /* a turn of the camera, copied whole from btlTurnInit
                                            (55710; lwl/lwr: SVECTOR's halfword alignment) */
-    MATRIX              shadowMatrix;   /* from D_800C8B8C (identity) */
+    MATRIX              shadowMatrix;   /* from btlShadowInit (identity) */
 };
 
 // the callbacks of the command drivers (7D52C's func_8008E25C, 7762C's Btl_RunSupportSpell,
@@ -781,7 +781,7 @@ static inline void Btl_SetState( btlCtx_t *ctx, s32 state )
 typedef struct {
     u8      id;
     u8      parent;             /* the parent part, 0 for none (Btl_ComposePart) */
-    u8      dirty;              /* to do: 1 set, 2 added to (func_80075F38); cleared once its
+    u8      dirty;              /* to do: 1 set, 2 added to (Btl_PosePart); cleared once its
                                    matrix is composed with the parent's */
     u8      flags;              /* bit 0: hidden (ctx->partFlags) */
     VECTOR  rot;
@@ -791,9 +791,9 @@ typedef struct {
 } btlObjPart_t;
 
 // the animation of a battle model at btlObj_t.anim (Btl_AnimateObj runs it; invented names, R7).
-// One object: Btl_AnimateObj keeps its address in a register and hands it to func_80075D00
+// One object: Btl_AnimateObj keeps its address in a register and hands it to Btl_PosePartAt
 typedef struct {
-    u8      *file;              /* the animation file (func_8006760C) */
+    u8      *file;              /* the animation file (Btl_GetFile) */
     u8      *unk_4;             /* file + 2 */
     u8      *cursor;            /* the command cursor, from file + 6 */
     u8      flags;              /* 0x1 done (74684 and 7D52C wait for it), 0x8; a restart keeps
@@ -840,8 +840,8 @@ typedef struct {
     btlMesh_t mesh;             /* set up by Btl_SetMeshTexture (712B4) */
     u_long  *normals;           /* a second kind-6 file of the model (Btl_PartySummon) */
     btlMesh_t shadowMesh;       /* a second set of cursors: Btl_DrawShadow walks it */
-    btlObjPart_t parts[32];     /* the parts of its model (func_80075F38, Btl_ComposePart) */
-    btlObjAnim_t anim;          /* its animation (Btl_AnimateObj, func_80075D00) */
+    btlObjPart_t parts[32];     /* the parts of its model (Btl_PosePart, Btl_ComposePart) */
+    btlObjAnim_t anim;          /* its animation (Btl_AnimateObj, Btl_PosePartAt) */
     u8  flags;                  /* OBJF_*: 0x1 also tested by the effect handlers (74684); 0x8
                                    set by Btl_ResetObjColors, 0x10 by Btl_SetObjLight, 0x20 by
                                    Btl_SetObjTint */
@@ -865,19 +865,25 @@ typedef struct {
     u8  unk_C[8];                   // parallel to unk_4; its extent is assumed
 } UnkList_801179E8;
 
-// 55710 sets up the panel unk_4 at the rect unk_1C (func_80068BF4). The battle state handlers
-// clear unk_0; retail orders those stores as in-struct references. Two objects have this type,
-// D_80114CD0 and D_80104C88 (55710's func_8006A590..func_8006A718 reach both at the same
-// offsets); 0x2C bytes, the size that puts D_80114CD0's end at D_80114CFC
+// A box of the battle screen (invented names, R7): btlMsgBox, the message box Btl_ShowMessage
+// (6C9EC) fills, and btlStatusBox, the party's status panel; 55710 sets up their panels
+// (Btl_AddBoxes) and draws them (Btl_DrawBoxes). The battle state handlers clear state; retail
+// orders those stores as in-struct references. 0x2C bytes, the size that puts btlStatusBox's end at
+// D_80114CFC
 typedef struct {
-    s16         unk_0;
-    u8          unk_2;
-    u8          unk_3;
-    menuPanel_t unk_4;
-    RECT        unk_1C;
-    s32         unk_24;
-    s32         unk_28;
-} UnkStruct_80114CD0;
+    s16         state;      // 0 closed; 1 just opened (the button cannot close it yet), then 2
+    u8          flags;      // BOXF_*
+    u8          icon;       // the item whose icon BOXF_ICON shows beside the text (itemNames)
+    menuPanel_t panel;
+    RECT        rect;       // where the panel is (Btl_AddBoxes)
+    s32         timer;      // frames left to show it (40 from Btl_ShowMessage)
+    s32         textW;      // the text's width (Btl_PrintMessage), negative: the whole box
+} btlBox_t;
+
+// btlBox_t.flags (invented names, R7; Btl_ShowMessage's arg5)
+#define BOXF_SKIP               0x1     // button 0x80 closes it once it is shown
+#define BOXF_HOLD               0x2     // stays up: the timer is held at 127
+#define BOXF_ICON               0x4     // shows the item icon (Btl_ShowMessage, kind 4)
 
 // one of the 24-byte records of the pool btlLines, a line in 3D with a colour at each end
 // (invented names, R7); a line set takes count of them from first
@@ -912,7 +918,7 @@ typedef struct {
 // object table follows a 12-byte header; vertTop, normalTop and primTop are the first object's
 // words 0, 2 and 4 (PsyQ's TMD object: vert_top, normal_top, primitive_top) made addresses
 typedef struct {
-    u_long  *file;                      /* func_8006760C's result */
+    u_long  *file;                      /* Btl_GetFile's result */
     u_long  top;                        /* address of the object table, after 3 words */
     u_long  *obj;                       /* its first object */
     u_long  vertTop;                    /* top + the object's word 0 */
@@ -947,7 +953,7 @@ typedef struct {
 // Its file has the four sections of an actor's animation (game_state.h, as 13CAC's Fld_InitAnim
 // opens them)
 typedef struct {
-    u_long              *file;          /* a file of func_8006760C (func_80067D60, 55710) */
+    u_long              *file;          /* a file of Btl_GetFile (Btl_InitAnimObjs, 55710) */
     fldAnimEntry_t      *entries;       /* section 0, 16 bytes past the file's header plus the */
     fldAnimFrame_t      *frames;        /* byte offset in its word 0 (entries) .. word 3 */
     fldAnimPart_t       *parts;         /* (cells) */
@@ -963,7 +969,7 @@ typedef struct {
     u16                 quadEnd;        /* ctx->quadCount after its quads (Btl_DrawAnimObjs) */
     VECTOR              scale;          /* the scale for ScaleMatrix (Btl_DrawAnimObjs); vx and
                                            vy 0x1000 from Btl_SetAnimObj and Btl_StartUpperEffect, set
-                                           by func_80067D60 and the effect overlays */
+                                           by Btl_InitAnimObjs and the effect overlays */
     u16                 entryLeft;      /* frames left in the entry (its count) */
     u16                 frame;          /* the record of frames playing */
     u16                 frameLeft;      /* frames left in the record; 0x8000: held */
@@ -986,7 +992,7 @@ typedef struct {
     btlQuadAnim_t   anim;
 } btlAnimObj_t;
 
-// per btlObjs record, the matrices it was last drawn with (Btl_DrawObjs; 55710's func_8006AC30
+// per btlObjs record, the matrices it was last drawn with (Btl_DrawObjs; 55710's Btl_StackNums
 // sets them again; invented names, R7)
 typedef struct {
     MATRIX  cam;                /* the camera's, ctx->cam.matrix */
@@ -1001,22 +1007,23 @@ extern btlLineSet_t     *btlLineSets;       // 16 line sets (6491C, 55710, 6824C
 extern btlModel_t       *btlModels;         // 72 models (6491C, 55710, 8CCB8)
 extern btlLine_t        *btlLines;          // the lines of the line sets (6491C, 6824C)
 // the battle's primitive pools, one per buffer: set up by Btl_InitCtx and Btl_ResetRecords (55710)
-extern POLY_FT4         *btlNumPrims[2];    // 50 sprites (55710's func_8006B530)
+extern POLY_FT4         *btlNumPrims[2];    // 50 sprites (55710's Btl_DrawNums)
 extern POLY_FT3         *btlModelFT3s[2];   // 512 (6491C's Btl_DrawModels)
 extern POLY_F3          *btlModelF3s[2];    // 512 (Btl_DrawModels)
 extern LINE_G2          *btlLinePrims[2];   // 256 (6491C's Btl_DrawLineSets)
 extern btlObjView_t     btlObjViews[12];    // .bss (6491C, 55710)
 extern btlAnimObj_t     *btlAnimObjs;       // 72 animated sprite objects (55710, 8CCB8)
 extern UnkList_801179E8 btlRemovals;    // the units to take out (Btl_QueueRemoval)
-extern UnkStruct_80114CD0 D_80114CD0;
+extern btlBox_t         btlStatusBox;      // the party's status panel (Btl_DrawPartyStatus)
 extern btlEffect_t      *btlEffects;        // the 32 effect records (55710, 7762C, 8CCB8)
 extern s16              btlEffectList[32];  // the indices of those in use, -1 ends (55710, 7762C,
                                             // 8CCB8)
 extern u32              btlButtons;         // the controller's buttons; set by Btl_Frame (55710,
                                             // $gp), read by Btl_PickEncounter (5BA18)
-extern UnkStruct_80114CD0 D_80104C88;       // unk_0 tested by the 7D52C state machine (62670,
-                                            // 712B4, 7762C, 7D52C, 7EDCC)
-extern s32              D_800D301C;         // .sbss common: cleared when a battle starts
+extern btlBox_t         btlMsgBox;          // the message box; state tested by the 7D52C state
+                                            // machine (62670, 712B4, 7762C, 7D52C, 7EDCC)
+extern s32              btlLoadState;       // .sbss common: the read of the battle field (Btl_LoadFile
+                                            // kind 1), -1 once it is in; cleared when a battle starts
                                             // (Btl_Start, 55710, through $gp); 7EDCC, 546B4
 extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches: the battle
                                             // overlays point it at a place (cdef08, cdef09)

@@ -300,7 +300,7 @@ Draws the effect of func_80065310 while D_800D2C50 bit 30 is set: the screen cop
 20 x 15 tiles of 16 x 16 (POLY_FT4s at the start of the buffer's D_800EB9D8 pool, set up on the
 first two calls) into ot[3]. Mode 0 gathers them from random offsets into a growing rectangle;
 mode 1 turns each tile about its centre and lets them fly apart outside a shrinking cross. Once
-D_800D301C is -1, clears bit 0x4000000 and the screen copy instead
+btlLoadState is -1, clears bit 0x4000000 and the screen copy instead
 ================
 */
 void func_80065B20( u_long *ot, s32 buf )
@@ -319,7 +319,7 @@ void func_80065B20( u_long *ot, s32 buf )
     if ( !( D_800D2C50 & 0x40000000 ) ) {
         return;
     }
-    if ( D_800D301C == -1 ) {
+    if ( btlLoadState == -1 ) {
         D_800D2C50 &= ~0x4000000;
         setRECT( &rect, 0, 0, 320, 480 );
         ClearImage( &rect, 0, 0, 0 );

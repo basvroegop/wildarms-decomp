@@ -51,7 +51,9 @@ keep their `D_` placeholder until their role is clear.
 | `btl_local.h` | the battle context (`btlCtx_t`), camera and light (`btlCam_t`, `btlLight_t`, `btlMove_t`), group, unit, command and effect types, the models and draw records (`btlObj_t`, `btlModel_t`, `btlLineSet_t`, `btlAnimObj_t`), the spawn record (`btlSpawn_t`), the number records, `Btl_SetState`, the battle constants (`BTL_*`, `CAM*`, `LIGHT*`, `GROUP_PARTY`, the unit and battle states `UST_*`/`BST_*`, the unit handlers `UNITH_*`, `OBJF_`/`LSF_`/`MDLF_`/`AOF_`/`SPAWNF_`), the shared battle objects (`btlCtx`, `btlObjs`, ...), the battle overlay prototypes | the battle units together; shared-headers lane |
 | `mouse.h` | the PsyQ 3.0 mouse library (`MOUSE.OBJ`), which no SDK header declares: `InitMouse`, `RangeMouse`, `SenseMouse`, `SetMouse`, `MouseRead` and its record `mouseRead_t` (an R6 exception) | shared-headers lane |
 | `10770.h` | the system globals, text spacing and colour, the frame timing `D_801322B8` and its rate test `VSYNC_EVERY` | 10770 |
-| `11D28.h`, `12B34.h`, `515FC.h`, `546B4.h`, `6491C.h`, `6824C.h`, `966F8.h`, `9E058.h` | that unit's prototypes and data | the unit |
+| `11D28.h`, `12B34.h`, `515FC.h`, `546B4.h`, `966F8.h`, `9E058.h` | that unit's prototypes and data | the unit |
+| `6491C.h` | the battle's drawing: `btlStateHandlers`, the model script's sizes (`poseCmdSizes`, `poseAtCmdSizes`), `fieldInBack`, the TMD packet bodies, the line count `btlLinesUsed` | 6491C |
+| `6824C.h` | the battle's camera and light: the handler types and tables (`btlCamFn_t`, `camEyeHandlers`, `camAtHandlers`, `btlLightFn_t`, `lightHandlers`), the places (`summonEyes`, `summonAt`, `camFixedEye`, `camFixedPlaces`, `camPresets`), the shots (`camShotChances`, `camShotKind`, `camShotStep`, the turn lists) | 6824C |
 | `11BCC.h` | the system start-up and shut-down (`Sys_Init`, `Sys_Quit`, `Sys_Reset`), the BIOS reset vector `biosReset` | 11BCC |
 | `123A8.h` | the file layer (`Cd_*`): the PCsim name tables (`hostNameTable_t`, `hostFile_t`), the CD positions (`fileLocs` and the per-group views `exeLocs`, `sysLocs`, ...) and file-id lists (`fileIds`, ...); the start-up flags `SYSF_*`, the file ids (`FILE_*`, `EXE_*`, `SYS_*`, `BIN_*`, the order of boot's file list) | 123A8 |
 | `51BE4.h` | the sound driver (`Snd_*`): the XA and music track records (`sndXa_t`, `sndTrack_t`), the VAB, sequence and voice tables, the request bits `SND_*`, `TRACKF_*`, `SNDF_*` (its sound records `sndSfx_t` are in `game_state.h`) | 51BE4 |
@@ -64,7 +66,7 @@ keep their `D_` placeholder until their role is clear.
 | `472B0.h` | the main menu and the window helpers the menu units share (`Menu_MoveCursor` cursor, `Menu_WinSetup`, `Menu_WinDrawPanels`); its data and sbss | 472B0 |
 | `48D0C.h`, `4A38C.h`, `4E220.h` | the party menu frame and the main menu's windows (48D0C was split into these three files): panels, rect lists, handler tables, interim string symbols | the unit |
 | `4F968.h` | the menu pages of the settings block | 4F968 |
-| `55710.h` | its prototypes, the frame counter `D_800D3034` | 55710 |
+| `55710.h` | the battle's frame: the battle file (`btlFile_t`, `btlFileGroup_t`, `btlFileSlot_t`), the file tables (`fieldFiles` ..), the image areas (`btlImageArea_t`), the fields (`btlFieldDef_t`, `fieldDefs`), `eventEncounters`, the number counts (`btlNumCount_t`), the debug meter (`meterBar_t`, `meterBars`, ...), `btlEffectsLeft` | 55710 |
 | `5BA18.h` | the battle's unit helpers: moves, poses, the encounter, turn order and commands, HP/MP and states, hits, the status window, accessors, targeting, command setters | 5BA18 |
 | `62670.h` | the data of the battle state handlers (`Btl_State*`, by `BTL_STATE_*`) | 62670 |
 | `7762C.h` | the battle effects (`btlEffectFns`), the command tables `armCmds`, `fastDrawCmds`, `spellCmds` (`btlSkillCmd_t`), `btlReflects` | 7762C |

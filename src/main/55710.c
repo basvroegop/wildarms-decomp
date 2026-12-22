@@ -1,7 +1,12 @@
-// 55710.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 55710.c -- the battle's frame: its files (Btl_GetFile, the reads of Btl_LoadFile, the images),
+// the set-up of a battle (context, field, camera, light, party, groups, records), entering,
+// running, drawing and leaving it, the message and status boxes, the numbers, chances and moves;
+// besides, main's debug meter and keys, the player's mode characters and the handwritten GTE
+// drawers of the models' blocks (invented names, R7; placeholder unit name, reports/units.md
+// section 5)
 
 #define D_8012D790_AS_POINTER   /* decision I: see 13CAC.h */
-#define FUNC_800647A0_UNPROTOTYPED  /* decision A: see func_80066BBC */
+#define FUNC_800647A0_UNPROTOTYPED  /* decision A: see Fld_DrawModeChars */
 #include "common.h"
 #include <libapi.h>
 #include <rand.h>
@@ -16,11 +21,11 @@
 extern s32              *D_8012D790;    // RULE-EXCEPTION: R2, decision I (see above)
 
 // .sbss
-s32 D_800D2A28;
-s32 D_800D2A2C;
-s32 D_800D2A30;
-u8 D_800D2A38;
-u8 D_800D2A3C;
+s32 fieldClutAnim;
+s32 readState;
+s32 imageStep;
+u8 partyNumCount;
+u8 otherNumCount;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 u8 D_800D2CAA;
@@ -55,61 +60,63 @@ s16 D_800D2EB6;
 s32 btlLinesUsed;
 s16 btlBackdropId;
 s16 D_800D2EE0;
-s16 D_800D2FA8[2];
-UnkFile_800D2FB0 *btlFile;
-s16 D_800D2FD0[2];
-s32 D_800D301C;
+s16 meterHolds[2];
+btlFile_t *btlFile;
+s16 meterPeaks[2];
+s32 btlLoadState;
 u8 *D_800D3020;      // type open (see 55710.h)
 s16 btlEffectsLeft;
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066330);
+/* ===== The debug meter and keys ===== */
+
+INCLUDE_ASM("asm/main/nonmatchings/55710", Sys_InitMeter);
 #ifdef NON_MATCHING
 /*
 ================
-func_80066330
+Sys_InitMeter
 
-Sets up the bars of the debug meter (two buffers of D_80132458) from D_800C8B2C, and starts
+Sets up the bars of the debug meter (two buffers of meterPrims) from meterBars, and starts
 root counter 1.
 
 NON_MATCHING, MATCH-PENDING by review (lane 98): this spelling is byte-exact in US, and in EU under
 cdk but for SetRCnt's target (EU's later libapi.h gives addiu -1 for ori 0xFFFF: the SDK, not this
 source). It needs the colour and the bottom row read through address arithmetic, which a reader
 would not type; the real spelling is open.
-- The colour: retail keeps &D_800C8B2C[0].unk_4 in $fp (EU rematerialises it per use) and reads r0
+- The colour: retail keeps &meterBars[0].unk_4 in $fp (EU rematerialises it per use) and reads r0
   through its own giv, g0 and b0 as $fp + j * 10 + 2 / 4. Only an address taken as a value gives
   that (an ARRAY_REF folds the symbol into each load: 71 words off).
 - The bottom row: with the colour alone, loop's force_movables hoists b0's X + 4 (the last user of
   X = sym + 4), so b0 gets its own giv and X no register (44 words off). Another X-relative use
   after b0 closes it: unk_2 through its address (*&...unk_2, or ( &...unk_0 )[1], or a pointer to
   it as the permuter found). The same form for unk_0 alone gives US but not EU (56 words off).
-- Not it: a row pointer, src++, setRGB0, setXY4, ( D_800C8B2C + j )->, a table pointer, an rgb
+- Not it: a row pointer, src++, setRGB0, setXY4, ( meterBars + j )->, a table pointer, an rgb
   pointer (also *rgb++), any mix of index and address forms without the bottom row.
 Lead: the record's declared type (rows and colour as arrays reached through a pointer?)
 ================
 */
-void func_80066330( void )
+void Sys_InitMeter( void )
 {
     POLY_F4 *bar;
     s32 i;
     s32 j;
 
     for ( i = 0; i < 2; i++ ) {
-        bar = D_80132458[i];
+        bar = meterPrims[i];
         for ( j = 0; j < 8; j++, bar++ ) {
             SetPolyF4( bar );
             SetSemiTrans( bar, 0 );
             SetShadeTex( bar, 1 );
-            bar->r0 = *D_800C8B2C[j].unk_4;
-            bar->g0 = *( D_800C8B2C[j].unk_4 + 1 );
-            bar->b0 = *( D_800C8B2C[j].unk_4 + 2 );
+            bar->r0 = *meterBars[j].color;
+            bar->g0 = *( meterBars[j].color + 1 );
+            bar->b0 = *( meterBars[j].color + 2 );
             bar->x0 = 24;
-            bar->y0 = D_800C8B2C[j].unk_0;
+            bar->y0 = meterBars[j].first;
             bar->x1 = 24;
-            bar->y1 = D_800C8B2C[j].unk_0;
+            bar->y1 = meterBars[j].first;
             bar->x2 = 24;
-            bar->y2 = *&D_800C8B2C[j].unk_2;
+            bar->y2 = *&meterBars[j].last;
             bar->x3 = 24;
-            bar->y3 = *&D_800C8B2C[j].unk_2;
+            bar->y3 = *&meterBars[j].last;
         }
     }
     SetRCnt( RCntCNT1, 0xFFFF, RCntMdNOINTR );
@@ -119,33 +126,33 @@ void func_80066330( void )
 
 /*
 ================
-func_800664B4
+Sys_HoldMeterPeak
 
-Keeps the peak of (value + 24) / div in D_800D2FD0[i] for 60 calls (D_800D2FA8[i] counts down)
+Keeps the peak of (value + 24) / div in meterPeaks[i] for 60 calls (meterHolds[i] counts down)
 ================
 */
-void func_800664B4( s32 value, s32 i, s32 div )
+void Sys_HoldMeterPeak( s32 value, s32 i, s32 div )
 {
     s32 level;
 
     level = ( value + 24 ) / div;
-    if ( D_800D2FD0[i] < level || D_800D2FA8[i] == 0 ) {
-        D_800D2FD0[i] = level;
-        D_800D2FA8[i] = 60;
-    } else if ( --D_800D2FA8[i] > 60 ) {
-        D_800D2FA8[i] = 60;
+    if ( meterPeaks[i] < level || meterHolds[i] == 0 ) {
+        meterPeaks[i] = level;
+        meterHolds[i] = 60;
+    } else if ( --meterHolds[i] > 60 ) {
+        meterHolds[i] = 60;
     }
 }
 
 /*
 ================
-func_8006656C
+Sys_DrawMeter
 
 Draws the debug meter into buffer buf: the horizontal-sync counts of D_801322B8 as bars (the
 first two with a held peak), the frame step D_800D300C as a number
 ================
 */
-void func_8006656C( u_long *ot, s32 buf )
+void Sys_DrawMeter( u_long *ot, s32 buf )
 {
     POLY_F4 *bar;
     RECT rect;
@@ -159,27 +166,27 @@ void func_8006656C( u_long *ot, s32 buf )
             div = mode;
         }
 
-        bar = &D_80132458[buf][0];
+        bar = &meterPrims[buf][0];
         bar->x1 = bar->x3 = ( D_801322B8.unk_18 + 24 ) / div;
         AddPrim( ot, bar++ );
-        func_800664B4( D_801322B8.unk_18, 0, div );
-        bar->x0 = bar->x2 = D_800D2FD0[0] - 1;
-        bar->x1 = bar->x3 = D_800D2FD0[0];
+        Sys_HoldMeterPeak( D_801322B8.unk_18, 0, div );
+        bar->x0 = bar->x2 = meterPeaks[0] - 1;
+        bar->x1 = bar->x3 = meterPeaks[0];
         AddPrim( ot, bar );
 
-        bar = &D_80132458[buf][2];
+        bar = &meterPrims[buf][2];
         bar->x1 = bar->x3 = ( D_801322B8.unk_20 + 24 ) / div;
         AddPrim( ot, bar++ );
-        func_800664B4( D_801322B8.unk_20, 1, div );
-        bar->x0 = bar->x2 = D_800D2FD0[1] - 1;
-        bar->x1 = bar->x3 = D_800D2FD0[1];
+        Sys_HoldMeterPeak( D_801322B8.unk_20, 1, div );
+        bar->x0 = bar->x2 = meterPeaks[1] - 1;
+        bar->x1 = bar->x3 = meterPeaks[1];
         AddPrim( ot, bar );
 
-        bar = &D_80132458[buf][6];
+        bar = &meterPrims[buf][6];
         bar->x1 = bar->x3 = ( D_801322B8.unk_10 + 24 ) / div;
         AddPrim( ot, bar );
 
-        area = Sys_Print( 8, 220, ot, D_80114D08[buf], "%d", D_800D300C );
+        area = Sys_Print( 8, 220, ot, meterTextPrims[buf], "%d", D_800D300C );
         rect.x = 0;
         rect.y = buf * gameSettings.screenH;
         rect.w = gameSettings.screenW;
@@ -189,8 +196,8 @@ void func_8006656C( u_long *ot, s32 buf )
     }
 }
 
-// .sdata (after func_8006656C, whose literal "%d" comes first) and .data
-s32 D_800D2744 = 0;
+// .sdata (after Sys_DrawMeter, whose literal "%d" comes first) and .data
+s32 viewTurnSteps = 0;
 // copied whole into the context by Btl_InitCtx (still asm; named objects or the initializers
 // of its locals, open): a colour and a GPU code, in the order of the CVECTOR fields
 CVECTOR D_800D2748 = { 0xFF, 0xFF, 0xFF, 0x00 };
@@ -199,16 +206,16 @@ CVECTOR D_800D2750 = { 0xFF, 0xFF, 0xFF, 0x30 };
 SVECTOR btlTurnInit = { 0 };
 // the colour Btl_InitLight copies whole into ctx->light.backHome
 CVECTOR btlLightColor = { 0x40, 0x40, 0x40, 0x00 };
-// the file tables of the six kinds of func_8006760C, at fixed addresses
-u_long **D_800D2760 = (u_long **)0x80183000;
-u_long **D_800D2764 = (u_long **)0x801A3000;
-u_long **D_800D2768 = (u_long **)0x801D0000;
-u_long **D_800D276C = (u_long **)0x801D0800;
-u_long **D_800D2770 = (u_long **)0x8017C000;
-u_long **D_800D2774 = (u_long **)0x801A5000;
+// the file tables of the six kinds of Btl_GetFile, at fixed addresses
+u_long **fieldFiles = (u_long **)0x80183000;
+u_long **partyFiles = (u_long **)0x801A3000;
+u_long **encounterFiles = (u_long **)0x801D0000;
+u_long **monsterFiles = (u_long **)0x801D0800;
+u_long **effectFiles = (u_long **)0x8017C000;
+u_long **guardianFiles = (u_long **)0x801A5000;
 
-// the eight time bars of the debug meter (func_80066330 sets them up, func_8006656C draws them)
-UnkBar_80066330 D_800C8B2C[8] = {
+// the eight time bars of the debug meter (Sys_InitMeter sets them up, Sys_DrawMeter draws them)
+meterBar_t meterBars[8] = {
     { 0xE0, 0xE1, 0x00, 0xFF, 0x00 },
     { 0xDF, 0xE3, 0x00, 0xFF, 0x00 },
     { 0xE1, 0xE2, 0xFF, 0x00, 0x00 },
@@ -220,10 +227,11 @@ UnkBar_80066330 D_800C8B2C[8] = {
 };
 // copied whole into the context by Btl_InitCtx and Btl_InitLight
 VECTOR btlCentreInit = { 0, 0, 0, 0 };
-MATRIX D_800C8B8C = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
-MATRIX D_800C8BAC = { { { 0, 0, 0x800 }, { 0, 0, 0x800 }, { 0, 0, 0x800 } }, { 0, 0, 0 } };
-// per btlBackdropId (the battle field?): a colour, and the width of the image func_80067CB4 loads
-UnkBg_800C8BCC D_800C8BCC[67] = {
+MATRIX btlShadowInit = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
+MATRIX btlColorMatrixInit = { { { 0, 0, 0x800 }, { 0, 0, 0x800 }, { 0, 0, 0x800 } }, { 0, 0, 0 } };
+// per battle field (btlBackdropId): the backdrop's colour, and the width of the CLUT that
+// Btl_StartFieldClutAnim cycles
+btlFieldDef_t fieldDefs[67] = {
     { 0x70, 0x68, 0x30, 0x00 }, { 0x80, 0x80, 0x38, 0x00 }, { 0xC0, 0x98, 0x50, 0x00 },
     { 0xC0, 0xC0, 0xD0, 0x00 }, { 0x90, 0x60, 0x40, 0x00 }, { 0x20, 0x28, 0x08, 0x00 },
     { 0x00, 0x00, 0x00, 0x00 }, { 0x20, 0x20, 0x48, 0x00 }, { 0x08, 0x00, 0x00, 0x00 },
@@ -248,36 +256,39 @@ UnkBg_800C8BCC D_800C8BCC[67] = {
     { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00 },
     { 0x00, 0x00, 0x00, 0x00 },
 };
-// values of btlEncounter and a flag, -1 ends (func_800689A4)
-UnkPair_800689A4 D_800C8CD8[23] = {
+// values of btlEncounter and a flag, -1 ends (Btl_Reset)
+eventEncounter_t eventEncounters[23] = {
     { 0x43, 0 }, { 0xD1, 0 }, { 0xD5, 0 }, { 0xE7, 0 }, { 0xE8, 0 }, { 0xE9, 0 },
     { 0xEA, 0 }, { 0xEB, 0 }, { 0xEC, 0 }, { 0xED, 0 }, { 0xEE, 0 }, { 0xF2, 0 },
     { 0xF6, 0 }, { 0xF7, 1 }, { 0xF8, 0 }, { 0xF9, 0 }, { 0xFA, 0 }, { 0xFB, 0 },
     { 0x37, 1 }, { 0xD6, 1 }, { 0xD7, 1 }, { 0xDE, 1 }, { -1, 0 },
 };
-// file names by index (func_80069604)
-char *D_800C8D34[13] = {
+// file names by index (Btl_LoadFile)
+char *effectFileNames[13] = {
     "B07", "B14", "B08", "B13", "B03", "B06", "B02", "B04", "B05", "B11", "B09", "B10", "B12"
 };
-char *D_800C8D68[21] = {
+char *guardianFileNames[21] = {
     "BGD00", "BGD01", "BGD02", "BGD03", "BGD04", "BGD05", "BGD06",
     "BGD07", "BGD08", "BGD09", "BGD10", "BGD11", "BGD12", "BGD13",
     "BGD14", "BGD15", "BGD16", "BGD17", "BGD18", "BGD19", "BGD20"
 };
-// copied whole by func_80069CE0 (D_800C8DEC by 8CCB8 too)
-UnkArea_80069CE0 D_800C8DBC = { 0x1C0, 0x100, 0x0, 0x1ED, 0x2A, 0x2B };
-UnkArea_80069CE0 D_800C8DC8 = { 0x240, 0x100, 0x0, 0x1EF, 0x2E, 0x2F };
-UnkArea_80069CE0 D_800C8DD4 = { 0x2C0, 0x0, 0x0, 0x1E6, 0x36, 0x37 };
-UnkArea_80069CE0 D_800C8DE0 = { 0x340, 0x0, 0x0, 0x1E8, 0x2E, 0x3A };
-UnkArea_80069CE0 D_800C8DEC = { 0x140, 0x0, 0x0, 0x1E0, 0x1, 0x2 };
-UnkArea_80069CE0 D_800C8DF8 = { 0x140, 0x100, 0x0, 0x1EB, 0x0, 0x2 };
+// copied whole by Btl_LoadImages (encounterImageArea by 8CCB8 too)
+btlImageArea_t fieldImageArea0 = { 0x1C0, 0x100, 0x0, 0x1ED, 0x2A, 0x2B };
+btlImageArea_t fieldImageArea1 = { 0x240, 0x100, 0x0, 0x1EF, 0x2E, 0x2F };
+btlImageArea_t fieldImageArea2 = { 0x2C0, 0x0, 0x0, 0x1E6, 0x36, 0x37 };
+btlImageArea_t partyImageArea = { 0x340, 0x0, 0x0, 0x1E8, 0x2E, 0x3A };
+btlImageArea_t encounterImageArea = { 0x140, 0x0, 0x0, 0x1E0, 0x1, 0x2 };
+btlImageArea_t overlayImageArea = { 0x140, 0x100, 0x0, 0x1EB, 0x0, 0x2 };
 
 /*
 ================
-func_800667CC
+Sys_ResetMeter
+
+Resets root counter 1 after the frame (main, after Sys_DrawMeter): the meter's bars count
+from here (invented name, R7)
 ================
 */
-void func_800667CC( void )
+void Sys_ResetMeter( void )
 {
     EnterCriticalSection();
     ResetRCnt( RCntCNT1 );
@@ -286,17 +297,17 @@ void func_800667CC( void )
 
 /*
 ================
-func_80066800
+Sys_DebugKeys
 
 The debug view keys, with debug flag 0x1 of D_800D2C5C: key 0x1000 turns the free view
 (D_800D2C50 bit 31) on, else off. While it is on, 0x1000000 ends it; in flags 0x22 of
 sysFlags, 0x8000000 hands over to func_800656DC once func_800657C8 allows it (and swallows
 pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles flag 0x20 of sysFlags.
 Without flags 0x60000000, in flags 0x22 and with 0x2000 held, the keys turn and move the view
-fldView (D_800D2744 counts a step of 8 frames); then Fld_RedrawLayers rebuilds it
+fldView (viewTurnSteps counts a step of 8 frames); then Fld_RedrawLayers rebuilds it
 ================
 */
-u32 func_80066800( u32 pad )
+u32 Sys_DebugKeys( u32 pad )
 {
     view_t   *view;
     s32             moved;
@@ -348,12 +359,12 @@ u32 func_80066800( u32 pad )
                 Gfx_TurnView( view, 32, 0, 0 );
                 moved = -1;
             }
-            if ( D_800D2744 == 0 ) {
+            if ( viewTurnSteps == 0 ) {
                 if ( pad & 0x4 ) {
-                    D_800D2744 = 8;
+                    viewTurnSteps = 8;
                 }
                 if ( pad & 0x8 ) {
-                    D_800D2744 = -8;
+                    viewTurnSteps = -8;
                 }
             }
             if ( pad & 0x100 ) {
@@ -365,15 +376,15 @@ u32 func_80066800( u32 pad )
                 moved = -1;
             }
         }
-        if ( D_800D2744 > 0 ) {
+        if ( viewTurnSteps > 0 ) {
             Gfx_TurnView( view, 0, 0, 64 );
             moved = -1;
-            D_800D2744--;
+            viewTurnSteps--;
         }
-        if ( D_800D2744 < 0 ) {
+        if ( viewTurnSteps < 0 ) {
             Gfx_TurnView( view, 0, 0, -64 );
             moved = -1;
-            D_800D2744++;
+            viewTurnSteps++;
         }
         if ( moved ) {
             Fld_RedrawLayers( 0x30 );
@@ -393,9 +404,11 @@ void func_80066BB4( u_long *ot, s32 buf )
 {
 }
 
+/* ===== The player's mode characters ===== */
+
 /*
 ================
-func_80066BBC
+Fld_DrawModeChars
 
 Steps and prints the player record's eight one-character records into ot[4] of main()'s OTs:
 one waiting (unk_2 > 0) counts down while the mode unk_7E.unk_0 is 3 and stops otherwise;
@@ -403,7 +416,7 @@ one running rises (unk_4 by unk_6, which counts down to a restart, Fld_InitModeC
 (unk_8 by unk_A, which turns at 0 with a new random speed of 8..23)
 ================
 */
-void func_80066BBC( u_long **ot, s32 buf )
+void Fld_DrawModeChars( u_long **ot, s32 buf )
 {
     fldPlayerMode_t     *mode;
     fldPlayerChar_t     *e;
@@ -411,7 +424,7 @@ void func_80066BBC( u_long **ot, s32 buf )
     void                *prim;
     s32                 i;
 
-    prim = D_80117718[buf];
+    prim = modeCharPrims[buf];
     mode = &gameState.player->mode;
     e = mode->chars;
     for ( i = 0; i < 8; i++, e++ ) {
@@ -441,9 +454,9 @@ void func_80066BBC( u_long **ot, s32 buf )
                         e->unk_A = ( rand() & 0xF ) + 8;
                     }
                 }
-                // the record's offset from the screen centre as a short (AGENTS.md, lane 89): US and
-                // EU (cdk) are exact with both casts; without them fold splits y's - 120 into the
-                // sum (US 2 words, EU 1), and an s16 or s32 local computes x and y before the
+                // the record's offset from the screen centre as a short (AGENTS.md, lane 89): US
+                // and EU (cdk) are exact with both casts; without them fold splits y's - 120 into
+                // the sum (US 2 words, EU 1), and an s16 or s32 local computes x and y before the
                 // pointer loads (US 17 or more)
                 pl = gameState.player;
                 // RULE-EXCEPTION: R25, decision A: the call has no prototype in scope (53710.h,
@@ -459,56 +472,63 @@ void func_80066BBC( u_long **ot, s32 buf )
 }
 
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066DC8);
+/* ===== The model block drawers (handwritten GTE, ORIGINAL-ASM) ===== */
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80066EC8);
+INCLUDE_ASM("asm/main/nonmatchings/55710", Btl_DrawBlockGT3);
+
+INCLUDE_ASM("asm/main/nonmatchings/55710", Btl_DrawBlockGT3Lit);
 
 INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067074);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067158);
+INCLUDE_ASM("asm/main/nonmatchings/55710", Btl_DrawFieldBlock);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067354);
+INCLUDE_ASM("asm/main/nonmatchings/55710", Btl_DrawShadowBlock);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_80067438);
+INCLUDE_ASM("asm/main/nonmatchings/55710", Btl_DrawBlockG3);
 
-INCLUDE_ASM("asm/main/nonmatchings/55710", func_8006751C);
+INCLUDE_ASM("asm/main/nonmatchings/55710", Btl_CastShadow);
+
+/* ===== The battle's files ===== */
 
 /*
 ================
-func_8006760C
+Btl_GetFile
 
 The loaded file id of kind 1..6
 ================
 */
-u_long *func_8006760C( s32 kind, s32 id )
+u_long *Btl_GetFile( s32 kind, s32 id )
 {
     switch ( kind ) {
     case 1:
-        return D_800D2760[id];
+        return fieldFiles[id];
     case 2:
-        return D_800D2764[id];
+        return partyFiles[id];
     case 3:
-        return D_800D2768[id];
+        return encounterFiles[id];
     case 4:
-        return D_800D276C[id];
+        return monsterFiles[id];
     case 5:
-        return D_800D2770[id];
+        return effectFiles[id];
     case 6:
-        return D_800D2774[id];
+        return guardianFiles[id];
     }
     // R36: no return for another kind; falls off the end as retail does, which leaves the range
     // test's 0 in $v0
 }
 
+/* ===== Start-up ===== */
+
 /*
 ================
-func_80067698
+Btl_Init
 
-Points the battle context at 0x80164000, puts the characters 0..2 in gameState.formation, clears the
-counters unk_42C and unk_430 and sets up the two panels of func_8006A590
+Start-up of the battle system (invented name, R7; main's start-up): points the battle context at
+0x80164000, puts the characters 0..2 in gameState.formation, clears the Force records and the
+counts rounds and escapes, and sets up the two boxes (Btl_AddBoxes)
 ================
 */
-void func_80067698( void )
+void Btl_Init( void )
 {
     s32 i;
 
@@ -517,9 +537,9 @@ void func_80067698( void )
         gameState.formation[i] = i;
     }
     Game_InitForces();
-    gameState.unk_430 = 0;
-    gameState.unk_42C = 0;
-    func_8006A590();
+    gameState.escapes = 0;
+    gameState.rounds = 0;
+    Btl_AddBoxes();
     btlEncounter = -1;
     btlBackdropId = 0xFE;
     D_800D2E7C = 0;
@@ -562,7 +582,7 @@ void func_80067714( btlCtx_t *ctx )
 func_800677E8
 
 Sets up the view unk_6E2C (unk_6E7C points at it; scale 0x1120 in x and y), the two files 0x3E
-and 0x3F of func_8006760C's kind 0 (their leading halfwords to unk_6E94 and unk_6E80/unk_6E82,
+and 0x3F of Btl_GetFile's kind 0 (their leading halfwords to unk_6E94 and unk_6E80/unk_6E82,
 the data after them to unk_6E9C and unk_6E98), the grid record layerGrids and the flags
 0xC000003F, then func_80067714
 ================
@@ -574,8 +594,8 @@ void func_800677E8( btlCtx_t *ctx )
     u16             *hdr0;          // each file starts with two halfwords
     u16             *hdr1;
 
-    file0 = func_8006760C( 0, 0x3E );
-    file1 = func_8006760C( 0, 0x3F );
+    file0 = Btl_GetFile( 0, 0x3E );
+    file1 = Btl_GetFile( 0, 0x3F );
     ctx->unk_6E7C = &ctx->unk_6E2C;
     Btl_ResetView( &ctx->unk_6E2C );
     ctx->unk_6E7C->scale.vx = ctx->unk_6E7C->scale.vy = 0x1120;
@@ -594,6 +614,8 @@ void func_800677E8( btlCtx_t *ctx )
     ctx->unk_6E96 = 0xFF;
     func_80067714( ctx );
 }
+
+/* ===== Setting up a battle ===== */
 
 /*
 ================
@@ -639,7 +661,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
     ctx->unk_753C = D_800D2750;
     ctx->centre = btlCentreInit;
     ctx->turn = btlTurnInit;
-    ctx->shadowMatrix = D_800C8B8C;
+    ctx->shadowMatrix = btlShadowInit;
     Btl_ResetScreen( ctx );
     for ( i = 0; i < 2; i++ ) {
         pool = (u8 *)D_800EB9D8[i];
@@ -687,8 +709,8 @@ Btl_InitField
 
 Sets up the field model of the battle: file 0 of kind 1 in ctx->fieldTex, its textures at
 0x1C0, 0x100 with CLUT row 0x1ED, the view unk_6D68, the grey colour 0x80 (red for field 10)
-and the colour of D_800C8BCC[btlBackdropId]. The 8 bytes at sp+0x18 that nothing touches are a
-declared local (decision B3); RECT is a guess, as in func_80067D60
+and the colour of fieldDefs[btlBackdropId]. The 8 bytes at sp+0x18 that nothing touches are a
+declared local (decision B3); RECT is a guess, as in Btl_InitAnimObjs
 ================
 */
 s32 Btl_InitField( btlCtx_t *ctx )
@@ -698,7 +720,7 @@ s32 Btl_InitField( btlCtx_t *ctx )
     btlMesh_t *tex;
     u_long          *file;
 
-    file = func_8006760C( 1, 0 );
+    file = Btl_GetFile( 1, 0 );
     tex = &ctx->fieldTex;
     ctx->fieldTex.data = (u8 *)file;
     ctx->fieldTex.unk_8 = (u8 *)file + file[1];
@@ -708,9 +730,9 @@ s32 Btl_InitField( btlCtx_t *ctx )
     Btl_ResetView( &ctx->fieldView );
     ctx->fieldColorHome.r = ctx->fieldColorHome.g = ctx->fieldColorHome.b = 0x80;
     ctx->fieldColor = ctx->fieldColorHome;
-    ctx->backdropColor.r = D_800C8BCC[btlBackdropId].unk_0;
-    ctx->backdropColor.g = D_800C8BCC[btlBackdropId].unk_1;
-    ctx->backdropColor.b = D_800C8BCC[btlBackdropId].unk_2;
+    ctx->backdropColor.r = fieldDefs[btlBackdropId].r;
+    ctx->backdropColor.g = fieldDefs[btlBackdropId].g;
+    ctx->backdropColor.b = fieldDefs[btlBackdropId].b;
     Btl_ClearBattleStates( ctx, 0 );
     if ( btlBackdropId == 10 ) {
         ctx->fieldColorHome.r = 0x80;
@@ -718,51 +740,56 @@ s32 Btl_InitField( btlCtx_t *ctx )
         ctx->fieldColorHome.b = 0x20;
         ctx->fieldColor = ctx->fieldColorHome;
     }
-    func_80076DF0( tex );
+    Btl_MarkGroundFaces( tex );
     return 0;
 }
 
 /*
 ================
-func_80067CB4
+Btl_StartFieldClutAnim
 
-Loads the image of btlBackdropId (file 0x29 of kind 1) when it has one
+Starts the CLUT animation of the battle field btlBackdropId (1E30C's func_8002F6E8: its colour
+lists in file 0x29 of kind 1, the CLUT at row 0x1ED, fieldDefs' width) when it has one; the
+record in fieldClutAnim, -1 none (invented name, R7)
 ================
 */
-void func_80067CB4( void )
+void Btl_StartFieldClutAnim( void )
 {
-    if ( D_800C8BCC[btlBackdropId].unk_3 != 0 ) {
-        D_800D2A28 = func_8002F6E8( (u8 *)func_8006760C( 1, 0x29 ), 0, 0x1ED,
-                                    D_800C8BCC[btlBackdropId].unk_3, 1 );
+    if ( fieldDefs[btlBackdropId].clutW != 0 ) {
+        fieldClutAnim = func_8002F6E8( (u8 *)Btl_GetFile( 1, 0x29 ), 0, 0x1ED,
+                                    fieldDefs[btlBackdropId].clutW, 1 );
     } else {
-        D_800D2A28 = -1;
+        fieldClutAnim = -1;
     }
 }
 
 /*
 ================
-func_80067D30
+Btl_StopFieldClutAnim
+
+Frees the field's CLUT animation fieldClutAnim (Btl_StartFieldClutAnim), if it has one, and runs
+the VRAM queue (invented name, R7)
 ================
 */
-void func_80067D30( void )
+void Btl_StopFieldClutAnim( void )
 {
-    if ( D_800D2A28 >= 0 ) {
-        func_8002F844( D_800D2A28 );
+    if ( fieldClutAnim >= 0 ) {
+        func_8002F844( fieldClutAnim );
     }
     Gfx_RunVramQueue();
 }
 
 /*
 ================
-func_80067D60
+Btl_InitAnimObjs
 
 Loads file 1 of kind 1 into each of the 72 records of btlAnimObjs and sets up their pointers
 into it, flags and scale 0x1000 (ctx is not read). The 8 bytes at sp+0x10 that nothing touches
-are a declared local (decision B3); RECT is a guess: the unit's file loaders (func_80069CE0) use
+are a declared local (decision B3); RECT is a guess: the unit's file loaders (Btl_LoadImages) use
 one, and nothing in the bytes tells the type
 ================
 */
-s32 func_80067D60( btlCtx_t *ctx )
+s32 Btl_InitAnimObjs( btlCtx_t *ctx )
 {
     // R36: declared, unused; EU (cdk) keeps the same 0x8 (make eucheck: source)
     RECT            rect;
@@ -773,7 +800,7 @@ s32 func_80067D60( btlCtx_t *ctx )
     for ( i = 0; i < 72; i++ ) {
         obj = &btlAnimObjs[i];
         mdl = &obj->anim;
-        mdl->file = func_8006760C( 1, 1 );
+        mdl->file = Btl_GetFile( 1, 1 );
         mdl->entries = (fldAnimEntry_t *)( (u8 *)mdl->file + ( mdl->file[0] + 16 ) );
         mdl->frames = (fldAnimFrame_t *)( (u8 *)mdl->file + ( mdl->file[1] + 16 ) );
         mdl->parts = (fldAnimPart_t *)( (u8 *)mdl->file + ( mdl->file[2] + 16 ) );
@@ -843,7 +870,7 @@ s32 Btl_InitLight( btlCtx_t *ctx )
     ctx->light.home.vx = 0;
     ctx->light.home.vy = -800;
     ctx->light.home.vz = 0;
-    ctx->light.colorHome = D_800C8BAC;
+    ctx->light.colorHome = btlColorMatrixInit;
     ctx->light.backHome = btlLightColor;
     switch ( btlBackdropId ) {
     case 2:
@@ -910,10 +937,12 @@ s32 Btl_InitLight( btlCtx_t *ctx )
 
 /*
 ================
-func_800680DC
+Btl_ClearEffects
+
+Frees ctx's 32 effect records (step 0; invented name, R7)
 ================
 */
-void func_800680DC( btlCtx_t *ctx )
+void Btl_ClearEffects( btlCtx_t *ctx )
 {
     s32 i;
 
@@ -924,13 +953,13 @@ void func_800680DC( btlCtx_t *ctx )
 
 /*
 ================
-func_80068108
+Btl_BuildPartyList
 
 Rebuilds the party list partyList from gameState.formation: the characters there that are in the
 party, in the order of formation, then -1
 ================
 */
-void func_80068108( void )
+void Btl_BuildPartyList( void )
 {
     s32 n;
     s32 i;
@@ -951,7 +980,7 @@ void func_80068108( void )
 
 // Retail keeps the address of Btl_RunPartyHandler in $s5 from the prologue (loop-invariant, frame
 // 0x30); with the address in the store GCC loads it in the loop (frame 0x28). Byte-exact only
-// with the local step, as func_80068D1C with its handler (decision S: EU (cdk) is exact with it
+// with the local step, as Btl_Enter with its handler (decision S: EU (cdk) is exact with it
 // too). Tried: the store at the top of the body, an up-counting clear loop
 /*
 ================
@@ -977,7 +1006,7 @@ s32 Btl_InitParty( btlCtx_t *ctx )
     group->unk_6 = 0;
     group->name = 0;
     group->count = partySize;
-    func_80068108();
+    Btl_BuildPartyList();
     Btl_CopyPartyList();
     group->unk_77C = 0;
     for ( i = 0; i < 3; i++ ) {
@@ -1030,6 +1059,8 @@ s32 Btl_InitParty( btlCtx_t *ctx )
 /*
 ================
 func_80068394
+
+Empty; no caller
 ================
 */
 void func_80068394( void )
@@ -1052,8 +1083,8 @@ record, step handler Btl_RunMonsterHandler and model id 3
 s32 Btl_InitGroups( btlCtx_t *ctx )
 {
     btlGroups_t             *list;
-    UnkFileGroup_800D2FB0   *rec;
-    UnkFileSlot_800D2FB0    *slot;
+    btlFileGroup_t   *rec;
+    btlFileSlot_t    *slot;
     btlGroup_t              *group;
     btlUnit_t               *unit;
     s32                     g;
@@ -1065,30 +1096,30 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
 
     step = Btl_RunMonsterHandler;
     list = &ctx->groups;
-    list->count = btlFile->unk_6;
+    list->count = btlFile->groupCount;
     for ( i = 0; i < list->count; i++ ) {
         list->ids[i] = i;
     }
     list->unk_2594 = 0;
-    for ( g = 0; g < btlFile->unk_6; g++ ) {
-        rec = &btlFile->unk_2C[g];
+    for ( g = 0; g < btlFile->groupCount; g++ ) {
+        rec = &btlFile->groups[g];
         group = &list->group[g];
         group->index = g;
         group->unk_6 = 0;
-        group->name = rec->unk_0.name;
-        group->count = rec->unk_0.count;
+        group->name = rec->monster.name;
+        group->count = rec->monster.count;
         for ( i = 0; i < group->count; i++ ) {
             group->ids[i] = i;
         }
         group->unk_77C = 0;
-        for ( n = 0; n < rec->unk_0.count; n++ ) {
+        for ( n = 0; n < rec->monster.count; n++ ) {
             unit = &group->unit[n];
             unit->slot = n;
             unit->group = g;
             unit->chr = NULL;
-            unit->def = &rec->unk_0;
-            unit->level = rec->unk_0.level;
-            slot = &rec->unk_8C[n];
+            unit->def = &rec->monster;
+            unit->level = rec->monster.level;
+            slot = &rec->slots[n];
             Btl_LoadHp( unit );
             Btl_LoadMp( unit );
             Btl_ClearStates( unit, 0 );
@@ -1096,37 +1127,37 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             Btl_SetupElements( unit, 0 );
             Btl_UpdateGauge( unit, GAUGE_RESET );
             Btl_ResetAbilities( unit, 0 );
-            unit->unk_109[0] = rec->unk_0.unk_80[2];
-            unit->unk_109[1] = rec->unk_0.unk_80[3];
-            unit->unk_10B = rec->unk_0.unk_80[4];
-            unit->unk_10C = rec->unk_0.unk_85;
-            unit->unk_104 = rec->unk_0.unk_6 * 10;
-            unit->unk_106 = rec->unk_0.unk_11 * 10;
-            unit->unk_108 = rec->unk_0.unk_10;
+            unit->unk_109[0] = rec->monster.unk_80[2];
+            unit->unk_109[1] = rec->monster.unk_80[3];
+            unit->unk_10B = rec->monster.unk_80[4];
+            unit->unk_10C = rec->monster.unk_85;
+            unit->unk_104 = rec->monster.unk_6 * 10;
+            unit->unk_106 = rec->monster.unk_11 * 10;
+            unit->unk_108 = rec->monster.unk_10;
             unit->hits = 0;
             unit->hitAmount = 0;
             for ( j = 7; j >= 0; j-- ) {
                 unit->effects[j] = NULL;
             }
-            if ( slot->unk_8 > 0 ) {
-                slot->unk_8 = 0;
+            if ( slot->y > 0 ) {
+                slot->y = 0;
             }
-            unit->home.vx = slot->unk_4;
-            unit->home.vy = slot->unk_8;
-            unit->home.vz = slot->unk_C;
-            unit->offset.vx = rec->unk_0.unk_14;
-            unit->offset.vy = rec->unk_0.unk_18;
-            unit->offset.vz = rec->unk_0.unk_1C;
-            unit->unk_178.vx = rec->unk_0.unk_20;
-            unit->unk_178.vy = rec->unk_0.unk_24;
-            unit->unk_178.vz = rec->unk_0.unk_28;
-            unit->unk_18C = rec->unk_0.unk_8A;
-            unit->unk_188 = slot->unk_0.word;
+            unit->home.vx = slot->x;
+            unit->home.vy = slot->y;
+            unit->home.vz = slot->z;
+            unit->offset.vx = rec->monster.unk_14;
+            unit->offset.vy = rec->monster.unk_18;
+            unit->offset.vz = rec->monster.unk_1C;
+            unit->unk_178.vx = rec->monster.unk_20;
+            unit->unk_178.vy = rec->monster.unk_24;
+            unit->unk_178.vz = rec->monster.unk_28;
+            unit->unk_18C = rec->monster.unk_8A;
+            unit->unk_188 = slot->files.word;
             unit->handler = 0;
             unit->stepFn = step;
             Btl_ClearMove( &unit->move );
             unit->objId = 3;
-            unit->scale = rec->unk_0.unk_12;
+            unit->scale = rec->monster.unk_12;
         }
     }
     return 0;
@@ -1141,12 +1172,12 @@ Sets ctx's two camera points cam.home[0] and cam.home[1] from the battle file
 */
 void Btl_LoadCameraHome( btlCtx_t *ctx )
 {
-    ctx->cam.home[CAM_EYE].vx = btlFile->unk_14;
-    ctx->cam.home[CAM_EYE].vy = btlFile->unk_18;
-    ctx->cam.home[CAM_EYE].vz = btlFile->unk_1C;
-    ctx->cam.home[CAM_AT].vx = btlFile->unk_20;
-    ctx->cam.home[CAM_AT].vy = btlFile->unk_24;
-    ctx->cam.home[CAM_AT].vz = btlFile->unk_28;
+    ctx->cam.home[CAM_EYE].vx = btlFile->eyeX;
+    ctx->cam.home[CAM_EYE].vy = btlFile->eyeY;
+    ctx->cam.home[CAM_EYE].vz = btlFile->eyeZ;
+    ctx->cam.home[CAM_AT].vx = btlFile->atX;
+    ctx->cam.home[CAM_AT].vy = btlFile->atY;
+    ctx->cam.home[CAM_AT].vz = btlFile->atZ;
 }
 
 /*
@@ -1232,15 +1263,15 @@ s32 Btl_ResetRecords( btlCtx_t *ctx )
 
 /*
 ================
-func_800689A4
+Btl_Reset
 
 Resets parts of the battle by the bits of what: 0x1 the state flags and counters (with system
-flag 0x2 flags 0x9, and 0x10 or 0x30 for a btlEncounter listed in D_800C8CD8; else
+flag 0x2 flags 0x9, and 0x10 or 0x30 for a btlEncounter listed in eventEncounters; else
 Btl_RollSurprise) and every unit's unk_100; 0x2 the units and the party order; 0x4 the handlers 2,
 3 and 10; 0x8 unk_28 and handler 11
 ================
 */
-void func_800689A4( btlCtx_t *ctx, s32 what )
+void Btl_Reset( btlCtx_t *ctx, s32 what )
 {
     btlGroup_t          *group;
     btlUnit_t           *unit;
@@ -1255,10 +1286,10 @@ void func_800689A4( btlCtx_t *ctx, s32 what )
         if ( D_800D2C50 & 0x2 ) {
             ctx->unk_A = 0;
             ctx->flags |= 0x9;
-            for ( i = 0; D_800C8CD8[i].unk_0 >= 0; i++ ) {
-                if ( btlEncounter == D_800C8CD8[i].unk_0 ) {
+            for ( i = 0; eventEncounters[i].id >= 0; i++ ) {
+                if ( btlEncounter == eventEncounters[i].id ) {
                     ctx->flags |= 0x10;
-                    if ( D_800C8CD8[i].unk_2 ) {
+                    if ( eventEncounters[i].gella ) {
                         ctx->flags |= 0x20;
                     }
                     break;
@@ -1304,31 +1335,34 @@ void func_800689A4( btlCtx_t *ctx, s32 what )
 
 /*
 ================
-func_80068BF4
+Btl_CountRounds
 
-Caps unk_430 at 9999 and ctx->rounds at 999, and adds ctx->rounds to unk_42C, capped at 9999
+Books the battle's counts (BTL_STATE_END; invented name, R7): caps gameState.escapes at 9999 and
+ctx->rounds at 999, and adds ctx->rounds to gameState.rounds, capped at 9999
 ================
 */
-void func_80068BF4( btlCtx_t *ctx )
+void Btl_CountRounds( btlCtx_t *ctx )
 {
-    if ( gameState.unk_430 >= 10000 ) {
-        gameState.unk_430 = 9999;
+    if ( gameState.escapes >= 10000 ) {
+        gameState.escapes = 9999;
     }
     if ( ctx->rounds >= 1000 ) {
         ctx->rounds = 999;
     }
-    gameState.unk_42C += ctx->rounds;
-    if ( gameState.unk_42C >= 10000 ) {
-        gameState.unk_42C = 9999;
+    gameState.rounds += ctx->rounds;
+    if ( gameState.rounds >= 10000 ) {
+        gameState.rounds = 9999;
     }
 }
+
+/* ===== Entering, running and leaving a battle ===== */
 
 /*
 ================
 Btl_Start
 
 Starts a battle: sets up btlCtx (Btl_InitCtx), sets system flag 0x40000000, counts the
-battles in gameState.unk_432 (up to 0xFFFF), takes the picture btlBackdropId from Btl_GetBackdrop,
+battles in gameState.battles (up to 0xFFFF), takes the field btlBackdropId from Btl_GetBackdrop,
 runs Snd_PlayMusic on D_800D2CCC and resets the context's moves and parts
 ================
 */
@@ -1340,16 +1374,16 @@ void Btl_Start( s32 arg0 )
     Btl_InitCtx( ctx );
     D_800D2C50 |= 0x40000000;
     Fld_ShowLayers( 0 );
-    D_800D301C = 0;
-    if ( gameState.unk_432 < 0xFFFF ) {
-        gameState.unk_432++;
+    btlLoadState = 0;
+    if ( gameState.battles < 0xFFFF ) {
+        gameState.battles++;
     }
     btlBackdropId = Btl_GetBackdrop();
     D_800D2EE0 = 0;
     Snd_PlayMusic( D_800D2CCC );
     Btl_ResetCamera( ctx );
     Btl_InitLight( ctx );
-    func_800680DC( ctx );
+    Btl_ClearEffects( ctx );
     // RULE-EXCEPTION: R25, as in 62670's Btl_StateInput: func_800995D8 is an empty void (void) in
     // 858BC, but retail passes (ctx, 0); its prototype is open, so the call has none
     func_800995D8( ctx, 0 );
@@ -1358,11 +1392,12 @@ void Btl_Start( s32 arg0 )
 
 /*
 ================
-func_80068D1C
+Btl_Enter
 
-Once the read of func_80069604 is done (D_800D301C -1), sets up the battle: the files
-(func_80069CE0 kind 1), the field, the parts and models, the state handler Btl_RunState at state
-0, mode 2 of Btl_SetVSyncMode, the controllers' flag 0x80, the two panels, and clears the
+Enters the battle (invented name, R7): once the read of Btl_LoadFile is done (btlLoadState -1),
+sets up the battle: the files
+(Btl_LoadImages kind 1), the field, the parts and models, the state handler Btl_RunState at state
+0, mode 2 of Btl_SetVSyncMode, the controllers' flag 0x80, the two boxes, and clears the
 battle's counters (D_800D2D40 to 0x40)
 
 Byte-exact only with the local handler, which makes GCC load Btl_RunState's address into $s2
@@ -1370,7 +1405,7 @@ at the entry as retail does; with the address in the store it is loaded at the s
 S: EU (cdk) is exact with it too. Tried: a loop around the wait (no change)
 ================
 */
-void func_80068D1C( void )
+void Btl_Enter( void )
 {
     btlCtx_t *ctx;
     // decision S: the handler's address in a local, set at the top; US and EU (cdk) exact only so
@@ -1378,16 +1413,16 @@ void func_80068D1C( void )
 
     ctx = btlCtx;
     handler = Btl_RunState;
-    if ( D_800D301C != -1 ) {
-        func_80069604( 1, 0 );
-        if ( D_800D301C != -1 ) {
+    if ( btlLoadState != -1 ) {
+        Btl_LoadFile( 1, 0 );
+        if ( btlLoadState != -1 ) {
             return;
         }
     }
-    func_80069CE0( 1 );
+    Btl_LoadImages( 1 );
     Btl_InitField( ctx );
-    func_80067CB4();
-    func_80067D60( ctx );
+    Btl_StartFieldClutAnim();
+    Btl_InitAnimObjs( ctx );
     Btl_InitParty( ctx );
     Btl_ResetRecords( ctx );
     ctx->step = 0;
@@ -1397,7 +1432,7 @@ void func_80068D1C( void )
     ctx->pressed = 0;
     ctx->buttons = 0;
     D_8012D228.unk_1A |= 0x80;
-    func_8006A63C( ctx );
+    Btl_OpenBoxes( ctx );
     func_8002DB64( 1 );
     D_800D2CF4 = 0;
     D_800D2D78 = 0;
@@ -1412,12 +1447,12 @@ void func_80068D1C( void )
 
 /*
 ================
-func_80068E18
+Btl_RestoreFieldQuads
 
 Sets up the quads of 13CAC's second D_800E1140 record as POLY_FT4s, both buffers
 ================
 */
-void func_80068E18( void )
+void Btl_RestoreFieldQuads( void )
 {
     s32 i;
     s32 j;
@@ -1431,14 +1466,18 @@ void func_80068E18( void )
 
 /*
 ================
-func_80068E98
+Btl_Leave
+
+Leaves the battle (Btl_Frame, step bit 0x8000 or the debug keys): the field's CLUT animation,
+the boxes, the field's quads (Btl_RestoreFieldQuads), no encounter or field, the controllers'
+flag 0x80 and system flag 0x40000000 off, the field's layers back (invented name, R7)
 ================
 */
-void func_80068E98( void )
+void Btl_Leave( void )
 {
-    func_80067D30();
-    func_8006A6E0();
-    func_80068E18();
+    Btl_StopFieldClutAnim();
+    Btl_CloseBoxes();
+    Btl_RestoreFieldQuads();
     btlEncounter = -1;
     btlBackdropId = 0xFE;
     DrawSync( 0 );
@@ -1453,7 +1492,7 @@ void func_80068E98( void )
 Btl_Frame
 
 The battle's frame with the buttons pad (kept in btlButtons and ctx->buttons, the new presses
-in unk_752C): waits for the read of func_80068D1C first; in camera mode (D_800D2D78 0x80, left
+in unk_752C): waits for the read of Btl_Enter first; in camera mode (D_800D2D78 0x80, left
 with button 0x08000000) the buttons move the camera; in mode 0 runs the state handler, the
 effects and the camera and light handlers, in mode 1 counts D_800D2E50 down. Returns pad
 ================
@@ -1467,9 +1506,9 @@ s32 Btl_Frame( u32 pad )
     if ( !( D_800D2C50 & 0x40000000 ) ) {
         return pad;
     }
-    if ( D_800D301C != -1 ) {
-        func_80068D1C();
-        // R36: no value, as retail: $v0 is what func_80068D1C left
+    if ( btlLoadState != -1 ) {
+        Btl_Enter();
+        // R36: no value, as retail: $v0 is what Btl_Enter left
         return;
     }
     ctx->pressed = ~ctx->buttons & pad;
@@ -1507,7 +1546,7 @@ s32 Btl_Frame( u32 pad )
     if ( !( D_800D2C50 & 0x4 ) ) {
         if ( ( ctx->step & 0x8000 )
              || ( ( sysFlags & 0x22 ) && ( pad & 0x04000A00 ) == 0x04000A00 ) ) {
-            func_80068E98();
+            Btl_Leave();
         }
     }
     return pad;
@@ -1531,7 +1570,7 @@ void Btl_Draw( u_long **ot, s32 buf )
     VECTOR          out;
 
     ctx = btlCtx;
-    if ( ( D_800D2C50 & 0x40000000 ) && D_800D301C == -1 ) {
+    if ( ( D_800D2C50 & 0x40000000 ) && btlLoadState == -1 ) {
         btlNextDrMode = btlDrModes[buf];
         Btl_DivMovePos( &ctx->cam.moves[CAM_EYE], 0x100 );
         Btl_DivMovePos( &ctx->cam.moves[CAM_AT], 0x100 );
@@ -1545,8 +1584,8 @@ void Btl_Draw( u_long **ot, s32 buf )
         }
         Btl_DrawAnimObjs( ot, buf, &v, &out );
         func_800903C0( ot, buf );
-        func_8006A718( ctx, ot, buf );
-        func_8006B530( ctx, ot, buf );
+        Btl_DrawBoxes( ctx, ot, buf );
+        Btl_DrawNums( ctx, ot, buf );
         Btl_MulMovePos( &ctx->cam.moves[CAM_EYE], 0x100 );
         Btl_MulMovePos( &ctx->cam.moves[CAM_AT], 0x100 );
         Btl_MulMovePos( &ctx->light.move, 0x100 );
@@ -1579,15 +1618,17 @@ void Btl_ListEffects( void )
     }
 }
 
+/* ===== Reading the files ===== */
+
 /*
 ================
-func_8006933C
+Btl_StepRead
 
 Steps the read of file id[i] (binFileIds) into buf: mode 0 polls, mode 1 advances the state
-D_800D2A2C. Returns 1 once the file is in (state 99)
+readState. Returns 1 once the file is in (state 99)
 ================
 */
-s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
+s32 Btl_StepRead( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
 {
     s32 done;
     s32 ret;
@@ -1595,45 +1636,45 @@ s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
     done = 0;
     switch ( mode ) {
     case 0:
-        switch ( D_800D2A2C ) {
+        switch ( readState ) {
         case 1:
             if ( Cd_Wait( 0 ) < 0 ) {
-                D_800D2A2C = 5;
+                readState = 5;
             } else {
-                D_800D2A2C = 3;
+                readState = 3;
             }
             break;
         case 2:
-            D_800D2A2C = 4;
+            readState = 4;
             break;
         }
         break;
     case 1:
-        switch ( D_800D2A2C ) {
+        switch ( readState ) {
         case 0:
-            D_800D2A2C = 1;
+            readState = 1;
             Cd_SeekAt( &binFileIds[i], offset );
             break;
         case 1:
             ret = Cd_Poll();
             if ( ret < 0 ) {
-                D_800D2A2C--;
+                readState--;
             } else if ( ret == 0 ) {
                 Cd_Read( &binFileIds[i], buf, size );
-                D_800D2A2C++;
+                readState++;
             }
             break;
         case 2:
             ret = Cd_SectorsLeft();
             if ( ret < 0 ) {
-                D_800D2A2C = 0;
+                readState = 0;
             } else if ( ret == 0 ) {
-                D_800D2A2C = 99;
+                readState = 99;
             }
             break;
         case 3:
             Cd_Read( &binFileIds[i], buf, size );
-            D_800D2A2C++;
+            readState++;
             // fall through
         case 4:
             if ( Cd_Wait( 1 ) < 0 ) {
@@ -1644,7 +1685,7 @@ s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
                     Cd_Read( &binFileIds[i], buf, size );
                 } while ( Cd_Wait( 1 ) < 0 );
             } else {
-                D_800D2A2C = 99;
+                readState = 99;
             }
             break;
         case 5:
@@ -1666,19 +1707,19 @@ s32 func_8006933C( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
 
 /*
 ================
-func_80069604
+Btl_LoadFile
 
 Loads one of the battle's files, by kind: 1 the field (btlBackdropId) to 0x80183000, 2 and 5 the
 monsters to 0x801A3000 (file 2 with D_8010DFB8's variable 19 set, else 1), 3 and 4 the two
 parts of btlEncounter's file to 0x801D0000 and 0x801D0800, 6 the summon place summonPlace, 7 file
 D_800D2EB6 + 5 to 0x8017C000. With sysFlags bit 0x80 the file is read from the disc a step
-per call (func_8006933C; kind 1 by its own state D_800D301C), and kind 10 * k first polls the
+per call (Btl_StepRead; kind 1 by its own state btlLoadState), and kind 10 * k first polls the
 read in progress; without it kind 10 * k copies the file from the development kit's memory at
 0x80200000.. or reads it by name (Cd_ReadHost). cont 0 starts a new read. Returns 1 once
 the file is in; func_80090540 runs when a kind 6 or 7 read has just finished
 ================
 */
-s32 func_80069604( s32 kind, s32 cont )
+s32 Btl_LoadFile( s32 kind, s32 cont )
 {
     char    path[2][100];
     s32     done;
@@ -1692,47 +1733,47 @@ s32 func_80069604( s32 kind, s32 cont )
 
     done = 0;
     if ( cont == 0 ) {
-        D_800D2A2C = 0;
+        readState = 0;
     }
-    state = D_800D2A2C;
+    state = readState;
     switch ( kind ) {
     case 1:
-        D_800D2A2C = 0;
+        readState = 0;
         n = btlBackdropId * 0x3A000;
         if ( sysFlags & SYSF_FILES ) {
-            switch ( D_800D301C ) {
+            switch ( btlLoadState ) {
             case 0:
                 Cd_SeekAt( binFileIds, n );
-                D_800D301C++;
+                btlLoadState++;
                 break;
             case 1:
                 ret = Cd_Poll();
                 if ( ret < 0 ) {
-                    D_800D301C--;
+                    btlLoadState--;
                 } else if ( ret == 0 ) {
                     Cd_Read( binFileIds, (u_long *)0x80183000, 0x3A000 );
-                    D_800D301C++;
+                    btlLoadState++;
                 }
                 break;
             case 2:
                 ret = Cd_SectorsLeft();
                 if ( ret < 0 ) {
-                    D_800D301C = 0;
+                    btlLoadState = 0;
                 } else if ( ret == 0 ) {
                     done = 1;
-                    D_800D301C = -1;
+                    btlLoadState = -1;
                 }
                 break;
             }
         } else {
             memcpy( (void *)0x80183000, (void *)0x80200000, 0x3A000 );
-            D_800D301C = -1;
+            btlLoadState = -1;
         }
         break;
     case 20:
     case 50:
         if ( sysFlags & SYSF_FILES ) {
-            done = func_8006933C( 0, 0, 0, NULL, 0 );
+            done = Btl_StepRead( 0, 0, 0, NULL, 0 );
         } else {
             if ( kind == 50 ) {
                 memcpy( (void *)0x801A3000, (void *)0x80280000, 0x2D000 );
@@ -1754,12 +1795,12 @@ s32 func_80069604( s32 kind, s32 cont )
             n = BIN_CDPL01;
         }
         if ( sysFlags & SYSF_FILES ) {
-            done = func_8006933C( 1, n, 0, (u_long *)0x801A3000, size );
+            done = Btl_StepRead( 1, n, 0, (u_long *)0x801A3000, size );
         }
         break;
     case 30:
         if ( sysFlags & SYSF_FILES ) {
-            func_8006933C( 0, 0, 0, NULL, 0 );
+            Btl_StepRead( 0, 0, 0, NULL, 0 );
         } else {
             memcpy( (void *)0x801D0000, (void *)0x80300000, 0x20000 );
             break;
@@ -1768,12 +1809,12 @@ s32 func_80069604( s32 kind, s32 cont )
     case 3:
         n = btlEncounter * 0x47800;
         if ( sysFlags & SYSF_FILES ) {
-            done = func_8006933C( 1, BIN_CDEN, n, (u_long *)0x801D0000, 0x20000 );
+            done = Btl_StepRead( 1, BIN_CDEN, n, (u_long *)0x801D0000, 0x20000 );
         }
         break;
     case 40:
         if ( sysFlags & SYSF_FILES ) {
-            func_8006933C( 0, 0, 0, NULL, 0 );
+            Btl_StepRead( 0, 0, 0, NULL, 0 );
         } else {
             memcpy( (void *)0x801D0800, (void *)0x80380000, 0x27800 );
             break;
@@ -1782,16 +1823,16 @@ s32 func_80069604( s32 kind, s32 cont )
     case 4:
         n = btlEncounter * 0x47800 + 0x20000;
         if ( sysFlags & SYSF_FILES ) {
-            done = func_8006933C( 1, BIN_CDEN, n, (u_long *)0x801D0800, 0x27800 );
+            done = Btl_StepRead( 1, BIN_CDEN, n, (u_long *)0x801D0800, 0x27800 );
         }
         break;
     case 60:
         if ( sysFlags & SYSF_FILES ) {
-            func_8006933C( 0, 0, 0, NULL, 0 );
+            Btl_StepRead( 0, 0, 0, NULL, 0 );
         } else {
-            strcpy( path[0], D_800C8D68[summonPlace] );
+            strcpy( path[0], guardianFileNames[summonPlace] );
             strcpy( path[1], "BATL\\BIN\\" );
-            strcat( path[1], D_800C8D68[summonPlace] + 1 );
+            strcat( path[1], guardianFileNames[summonPlace] + 1 );
             Cd_ReadHost( path[0], D_800C7614[0], (void *)0x801A3000, 0x2000 );
             Cd_ReadHost( path[1], D_800C7614[2], (void *)0x801A5000, 0x2B000 );
         }
@@ -1799,8 +1840,8 @@ s32 func_80069604( s32 kind, s32 cont )
     case 6:
         n = summonPlace * 0x2D000;
         if ( sysFlags & SYSF_FILES ) {
-            done = func_8006933C( 1, BIN_CDGD, n, (u_long *)0x801A3000, 0x2D000 );
-            if ( D_800D2A2C == 99 && state != D_800D2A2C ) {
+            done = Btl_StepRead( 1, BIN_CDGD, n, (u_long *)0x801A3000, 0x2D000 );
+            if ( readState == 99 && state != readState ) {
                 func_80090540();
             }
         } else if ( kind == 60 ) {
@@ -1809,16 +1850,16 @@ s32 func_80069604( s32 kind, s32 cont )
         break;
     case 70:
         if ( sysFlags & SYSF_FILES ) {
-            func_8006933C( 0, 0, 0, NULL, 0 );
+            Btl_StepRead( 0, 0, 0, NULL, 0 );
         } else {
-            Cd_ReadHost( D_800C8D34[D_800D2DB0], D_800C7614[0], (void *)0x8017C000, 0x7000 );
+            Cd_ReadHost( effectFileNames[D_800D2DB0], D_800C7614[0], (void *)0x8017C000, 0x7000 );
         }
         // fall through
     case 7:
         n = D_800D2EA8 * 0x7000;
         if ( sysFlags & SYSF_FILES ) {
-            done = func_8006933C( 1, D_800D2EB6 + BIN_CDEF, n, (u_long *)0x8017C000, 0x7000 );
-            if ( D_800D2A2C == 99 && state != D_800D2A2C ) {
+            done = Btl_StepRead( 1, D_800D2EB6 + BIN_CDEF, n, (u_long *)0x8017C000, 0x7000 );
+            if ( readState == 99 && state != readState ) {
                 func_80090540();
             }
         } else if ( kind == 70 ) {
@@ -1831,219 +1872,221 @@ s32 func_80069604( s32 kind, s32 cont )
 
 /*
 ================
-func_80069CE0
+Btl_LoadImages
 
-Loads one part of the battle's images to VRAM, by kind: each area of .data names a CLUT row
-(unk_4, unk_6) and an image place (unk_0, unk_2) and the file ids of both (unk_8, unk_A) of one
-kind of func_8006760C. Kind 1: the areas D_800C8DBC (2 steps), D_800C8DC8 (4), D_800C8DD4 (2)
-of kind 1, and keeps D_800C8DE0 in D_800DCA28[0]; kind 2: three steps of kind 2 from there and
-D_800C8DEC into D_800DCA28[1] (D_800D2A30 99 when called again out of turn); kind 3: the six
-slots of the battle file (btlFile) of kind 3 from there, by their sizes; kind 4: D_800C8DF8
-of kind 6; kind 7: D_800C8DF8 with the entry D_800D2DC4's ids of kind 5. Returns 1 once kinds
-2..4 and 7 are done
+Loads one part of the battle's images to VRAM, by kind (invented name, R7): each btlImageArea_t
+names an image place (x, y), a CLUT row (clutX, clutY) and the file ids of both of one kind of
+Btl_GetFile. Kind 1: the areas fieldImageArea0 (2 steps), fieldImageArea1 (4) and
+fieldImageArea2 (2) of kind 1, and keeps partyImageArea in imageAreas[0]; kind 2: three steps of
+kind 2 from there and encounterImageArea into imageAreas[1] (imageStep 99 when called again out
+of turn); kind 3: the six slots of the battle file (btlFile->imageKinds) of kind 3 from there, by
+their widths; kind 4: overlayImageArea of kind 6; kind 7: overlayImageArea with the entry
+D_800D2DC4's ids of kind 5. Returns 1 once kinds 2..4 and 7 are done
 ================
 */
-s32 func_80069CE0( s32 kind )
+s32 Btl_LoadImages( s32 kind )
 {
-    UnkArea_80069CE0 area0;
-    UnkArea_80069CE0 area1;
-    UnkArea_80069CE0 area2;
-    UnkArea_80069CE0 area;
+    btlImageArea_t area0;
+    btlImageArea_t area1;
+    btlImageArea_t area2;
+    btlImageArea_t area;
     RECT             rect;
-    UnkArea_80069CE0 *pa;
+    btlImageArea_t *pa;
     s32              i;
     s32              done;
 
     done = 0;
     switch ( kind ) {
     case 1:
-        D_800D2A30 = 0;
-        area0 = D_800C8DBC;
+        imageStep = 0;
+        area0 = fieldImageArea0;
         pa = &area0;
         for ( i = 0; i < 2; i++ ) {
-            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
             DrawSync( 0 );
-            LoadImage( &rect, func_8006760C( 1, pa->unk_8 ) );
-            setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-            Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
-            pa->unk_6++;
-            pa->unk_0 += 0x40;
-            pa->unk_8 += 2;
-            pa->unk_A += 2;
+            LoadImage( &rect, Btl_GetFile( 1, pa->clutFile ) );
+            setRECT( &rect, pa->x, pa->y, 0x40, 0x100 );
+            Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 1, pa->imageFile ) );
+            pa->clutY++;
+            pa->x += 0x40;
+            pa->clutFile += 2;
+            pa->imageFile += 2;
         }
-        area1 = D_800C8DC8;
+        area1 = fieldImageArea1;
         pa = &area1;
         for ( i = 0; i < 4; i++ ) {
-            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
             DrawSync( 0 );
-            LoadImage( &rect, func_8006760C( 1, pa->unk_8 ) );
-            setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-            Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
-            pa->unk_6++;
-            pa->unk_0 += 0x40;
-            pa->unk_8 += 2;
-            pa->unk_A += 2;
+            LoadImage( &rect, Btl_GetFile( 1, pa->clutFile ) );
+            setRECT( &rect, pa->x, pa->y, 0x40, 0x100 );
+            Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 1, pa->imageFile ) );
+            pa->clutY++;
+            pa->x += 0x40;
+            pa->clutFile += 2;
+            pa->imageFile += 2;
         }
-        area2 = D_800C8DD4;
+        area2 = fieldImageArea2;
         pa = &area2;
         for ( i = 0; i < 2; i++ ) {
-            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
             DrawSync( 0 );
-            LoadImage( &rect, func_8006760C( 1, pa->unk_8 ) );
-            setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-            Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 1, pa->unk_A ) );
-            pa->unk_6++;
-            pa->unk_0 += 0x40;
-            pa->unk_8 += 2;
-            pa->unk_A += 2;
+            LoadImage( &rect, Btl_GetFile( 1, pa->clutFile ) );
+            setRECT( &rect, pa->x, pa->y, 0x40, 0x100 );
+            Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 1, pa->imageFile ) );
+            pa->clutY++;
+            pa->x += 0x40;
+            pa->clutFile += 2;
+            pa->imageFile += 2;
         }
-        D_800DCA28[0] = D_800C8DE0;
+        imageAreas[0] = partyImageArea;
         return done;
     case 2:
-        pa = &D_800DCA28[0];
-        switch ( D_800D2A30 ) {
+        pa = &imageAreas[0];
+        switch ( imageStep ) {
         case 0:
             for ( i = 0; i < 3; i++ ) {
-                setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+                setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
                 DrawSync( 0 );
-                LoadImage( &rect, func_8006760C( 2, pa->unk_8 ) );
-                setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-                Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 2, pa->unk_A ) );
-                pa->unk_0 += 0x40;
-                pa->unk_A += 1;
-                pa->unk_6++;
-                pa->unk_8 += 4;
+                LoadImage( &rect, Btl_GetFile( 2, pa->clutFile ) );
+                setRECT( &rect, pa->x, pa->y, 0x40, 0x100 );
+                Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 2, pa->imageFile ) );
+                pa->x += 0x40;
+                pa->imageFile += 1;
+                pa->clutY++;
+                pa->clutFile += 4;
             }
-            D_800D2A30++;
+            imageStep++;
             // fall through
         case 1:
-            D_800D2A30 = 0;
-            D_800DCA28[1] = D_800C8DEC;
+            imageStep = 0;
+            imageAreas[1] = encounterImageArea;
             done = 1;
             break;
         default:
-            D_800DCA28[1] = D_800C8DEC;
-            D_800D2A30 = 99;
+            imageAreas[1] = encounterImageArea;
+            imageStep = 99;
             done = 1;
             break;
         }
         break;
     case 3:
-        pa = &D_800DCA28[1];
-        if ( D_800D2A30 == 0 ) {
+        pa = &imageAreas[1];
+        if ( imageStep == 0 ) {
             for ( i = 0; i < 6; i++ ) {
-                switch ( btlFile->unk_0[i] ) {
+                switch ( btlFile->imageKinds[i] ) {
                 case 1:
-                    setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+                    setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
                     DrawSync( 0 );
-                    LoadImage( &rect, func_8006760C( 3, pa->unk_8 ) );
-                    setRECT( &rect, pa->unk_0, pa->unk_2, 0x40, 0x100 );
-                    Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 3, pa->unk_A ) );
-                    pa->unk_0 += 0x40;
-                    pa->unk_6++;
-                    pa->unk_A += 2;
+                    LoadImage( &rect, Btl_GetFile( 3, pa->clutFile ) );
+                    setRECT( &rect, pa->x, pa->y, 0x40, 0x100 );
+                    Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 3, pa->imageFile ) );
+                    pa->x += 0x40;
+                    pa->clutY++;
+                    pa->imageFile += 2;
                     break;
                 case 2:
-                    setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+                    setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
                     DrawSync( 0 );
-                    LoadImage( &rect, func_8006760C( 3, pa->unk_8 ) );
-                    setRECT( &rect, pa->unk_0, pa->unk_2, 0x80, 0x100 );
-                    Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 3, pa->unk_A ) );
-                    pa->unk_0 += 0x80;
-                    pa->unk_6 += 2;
-                    pa->unk_A += 2;
+                    LoadImage( &rect, Btl_GetFile( 3, pa->clutFile ) );
+                    setRECT( &rect, pa->x, pa->y, 0x80, 0x100 );
+                    Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 3, pa->imageFile ) );
+                    pa->x += 0x80;
+                    pa->clutY += 2;
+                    pa->imageFile += 2;
                     break;
                 }
-                pa->unk_8 += 2;
+                pa->clutFile += 2;
             }
-            D_800D2A30++;
+            imageStep++;
         }
-        D_800D2A30 = 0;
+        imageStep = 0;
         done = 1;
         break;
     case 4:
-        area = D_800C8DF8;
-        D_800D2A30 = 0;
-        setRECT( &rect, area.unk_4, area.unk_6, 0x100, 1 );
+        area = overlayImageArea;
+        imageStep = 0;
+        setRECT( &rect, area.clutX, area.clutY, 0x100, 1 );
         DrawSync( 0 );
-        LoadImage( &rect, func_8006760C( 6, area.unk_8 ) );
-        setRECT( &rect, area.unk_0, area.unk_2, 0x80, 0x100 );
-        Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 6, area.unk_A ) );
-        area.unk_6 += 2;
-        area.unk_0 += 0x80;
-        area.unk_A += 2;
-        area.unk_8 += 2;
+        LoadImage( &rect, Btl_GetFile( 6, area.clutFile ) );
+        setRECT( &rect, area.x, area.y, 0x80, 0x100 );
+        Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 6, area.imageFile ) );
+        area.clutY += 2;
+        area.x += 0x80;
+        area.imageFile += 2;
+        area.clutFile += 2;
         done = 1;
         break;
     case 7:
-        area = D_800C8DF8;
+        area = overlayImageArea;
         done = 1;
-        D_800D2A30 = 0;
-        setRECT( &rect, area.unk_4, area.unk_6, 0x100, 1 );
+        imageStep = 0;
+        setRECT( &rect, area.clutX, area.clutY, 0x100, 1 );
         DrawSync( 0 );
-        LoadImage( &rect, func_8006760C( 5, D_800D2DC4->unk_2[1] ) );
-        setRECT( &rect, area.unk_0, area.unk_2, 0x40, 0x100 );
-        Sys_LzLoadImage( &rect, (u8 *)func_8006760C( 5, D_800D2DC4->unk_2[2] ) );
-        area.unk_6 += 1;
-        area.unk_0 += 0x40;
-        area.unk_A += 1;
-        area.unk_8 += 1;
+        LoadImage( &rect, Btl_GetFile( 5, D_800D2DC4->unk_2[1] ) );
+        setRECT( &rect, area.x, area.y, 0x40, 0x100 );
+        Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 5, D_800D2DC4->unk_2[2] ) );
+        area.clutY += 1;
+        area.x += 0x40;
+        area.imageFile += 1;
+        area.clutFile += 1;
         break;
     }
     return done;
 }
 
+/* ===== The message and status boxes ===== */
+
 /*
 ================
-func_8006A590
+Btl_AddBoxes
 
-Sets up the panels of D_80104C88 (at 24, 24, 272 x 32, flags 10) and D_80114CD0 (at 0, 200,
+Sets up the panels of btlMsgBox (at 24, 24, 272 x 32, flags 10) and btlStatusBox (at 0, 200,
 320 x 32, flags 11)
 ================
 */
-void func_8006A590( void )
+void Btl_AddBoxes( void )
 {
-    UnkStruct_80114CD0 *box;
+    btlBox_t *box;
 
-    box = &D_80104C88;
-    box->unk_1C.x = 24;
-    box->unk_1C.y = 24;
-    box->unk_1C.w = 272;
-    box->unk_1C.h = 32;
-    Menu_AddPanel( &box->unk_4, 0, &box->unk_1C, PANELF_NO_SHADOW | PANELF_INSTANT );
-    box = &D_80114CD0;
-    box->unk_1C.x = 0;
-    box->unk_1C.y = 200;
-    box->unk_1C.w = 320;
-    box->unk_1C.h = 32;
-    Menu_AddPanel( &box->unk_4, 0, &box->unk_1C,
+    box = &btlMsgBox;
+    box->rect.x = 24;
+    box->rect.y = 24;
+    box->rect.w = 272;
+    box->rect.h = 32;
+    Menu_AddPanel( &box->panel, 0, &box->rect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    box = &btlStatusBox;
+    box->rect.x = 0;
+    box->rect.y = 200;
+    box->rect.w = 320;
+    box->rect.h = 32;
+    Menu_AddPanel( &box->panel, 0, &box->rect,
                    PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
 }
 
 /*
 ================
-func_8006A63C
+Btl_OpenBoxes
 
-Opens the panels of D_80104C88 and D_80114CD0 again and clears their unk_0 and unk_24; after
+Opens the panels of btlMsgBox and btlStatusBox again and clears their unk_0 and unk_24; after
 each, frees ctx's eleven number records
 ================
 */
-void func_8006A63C( btlCtx_t *ctx )
+void Btl_OpenBoxes( btlCtx_t *ctx )
 {
-    UnkStruct_80114CD0 *box;
+    btlBox_t *box;
     s32 i;
 
-    box = &D_80104C88;
-    Menu_OpenPanel( &box->unk_4, &box->unk_1C, PANELF_NO_SHADOW | PANELF_INSTANT );
-    box->unk_0 = 0;
-    box->unk_24 = 0;
+    box = &btlMsgBox;
+    Menu_OpenPanel( &box->panel, &box->rect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    box->state = 0;
+    box->timer = 0;
     for ( i = 0; i < 11; i++ ) {
         ctx->nums[i].state = 0;
     }
-    box = &D_80114CD0;
-    Menu_OpenPanel( &box->unk_4, &box->unk_1C, PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
-    box->unk_0 = 0;
-    box->unk_24 = 0;
+    box = &btlStatusBox;
+    Menu_OpenPanel( &box->panel, &box->rect, PANELF_NO_BODY | PANELF_NO_SHADOW | PANELF_INSTANT );
+    box->state = 0;
+    box->timer = 0;
     for ( i = 0; i < 11; i++ ) {
         ctx->nums[i].state = 0;
     }
@@ -2051,30 +2094,30 @@ void func_8006A63C( btlCtx_t *ctx )
 
 /*
 ================
-func_8006A6E0
+Btl_CloseBoxes
 
-Closes the panels of D_80104C88 and D_80114CD0 (Menu_ClosePanel)
+Closes the panels of btlMsgBox and btlStatusBox (Menu_ClosePanel)
 ================
 */
-void func_8006A6E0( void )
+void Btl_CloseBoxes( void )
 {
-    Menu_ClosePanel( &D_80104C88.unk_4 );
-    Menu_ClosePanel( &D_80114CD0.unk_4 );
+    Menu_ClosePanel( &btlMsgBox.panel );
+    Menu_ClosePanel( &btlStatusBox.panel );
 }
 
 /*
 ================
-func_8006A718
+Btl_DrawBoxes
 
-Draws the two battle panels into ot[4] of main()'s OTs: D_80104C88 (while unk_24 counts down;
+Draws the two battle panels into ot[4] of main()'s OTs: btlMsgBox (while unk_24 counts down;
 flag 0x2 holds it at 127) with its text centred by width unk_28 (or 248 from x 8) and, with
 flag 0x4, the icon of entry unk_3 beside it, closed by flag 0x1 when ctx->pressed has 0x80;
-then D_80114CD0 over a grey semi-transparent backdrop (buffer buf's second btlBackdrops)
+then btlStatusBox over a grey semi-transparent backdrop (buffer buf's second btlBackdrops)
 ================
 */
-void func_8006A718( btlCtx_t *ctx, u_long **ot, s32 buf )
+void Btl_DrawBoxes( btlCtx_t *ctx, u_long **ot, s32 buf )
 {
-    UnkStruct_80114CD0  *box;
+    btlBox_t  *box;
     POLY_G4             *prim;
     u_long              *o;
     s32                 tx;             // the text's x
@@ -2083,15 +2126,15 @@ void func_8006A718( btlCtx_t *ctx, u_long **ot, s32 buf )
     s32                 y;
     s32                 n;
 
-    box = &D_80104C88;
-    if ( box->unk_0 ) {
-        if ( box->unk_2 & 0x2 ) {
-            box->unk_24 = 127;
+    box = &btlMsgBox;
+    if ( box->state ) {
+        if ( box->flags & BOXF_HOLD ) {
+            box->timer = 127;
         }
-        if ( box->unk_24 ) {
+        if ( box->timer ) {
             o = ot[4];
-            Menu_SetDrawTarget( o, &box->unk_4 );
-            w = box->unk_28;
+            Menu_SetDrawTarget( o, &box->panel );
+            w = box->textW;
             if ( w < 0 ) {
                 tx = 8;
                 w = 248;
@@ -2100,54 +2143,56 @@ void func_8006A718( btlCtx_t *ctx, u_long **ot, s32 buf )
             }
             Menu_DrawSprt( tx, 10, w, 12, 0, 244, 0x3C0, 0x10F );
             Menu_SetTPage( 0x100, 0x1F4 );
-            if ( box->unk_2 & 0x4 ) {
-                n = box->unk_3;
+            if ( box->flags & BOXF_ICON ) {
+                n = box->icon;
                 Menu_DrawSprt( tx - 6, 10, 12, 12, n % 20 * 12, n / 20 * 12,
                                itemNames[n]->palette * 16, 0x1F3 );
                 Menu_SetTPage( 0x340, 0x100 );
             }
-            Menu_DrawPanel( &box->unk_4, o, buf, 0 );
-            if ( --box->unk_24 == 0 ) {
-                box->unk_0 = 0;
+            Menu_DrawPanel( &box->panel, o, buf, 0 );
+            if ( --box->timer == 0 ) {
+                box->state = 0;
             }
         } else {
-            box->unk_0 = 0;
+            box->state = 0;
         }
-        if ( box->unk_0 != 1 && ( box->unk_2 & 0x1 ) && ( ctx->pressed & 0x80 ) ) {
-            box->unk_24 = 0;
-            box->unk_0 = 0;
+        if ( box->state != 1 && ( box->flags & BOXF_SKIP ) && ( ctx->pressed & 0x80 ) ) {
+            box->timer = 0;
+            box->state = 0;
         }
-        if ( box->unk_0 == 1 ) {
-            box->unk_0++;
+        if ( box->state == 1 ) {
+            box->state++;
         }
     }
-    box = &D_80114CD0;
-    if ( box->unk_0 ) {
+    box = &btlStatusBox;
+    if ( box->state ) {
         prim = &btlBackdrops[buf][1];
-        x = gameSettings.screenX + box->unk_4.rect.x;
-        y = gameSettings.screenY + box->unk_4.rect.y;
+        x = gameSettings.screenX + box->panel.rect.x;
+        y = gameSettings.screenY + box->panel.rect.y;
         SetSemiTrans( prim, 1 );
         setRGB0( prim, 0x20, 0x20, 0x20 );
         setRGB1( prim, 0x20, 0x20, 0x20 );
         setRGB2( prim, 0x20, 0x20, 0x20 );
         setRGB3( prim, 0x20, 0x20, 0x20 );
-        setXYWH( prim, x, y, box->unk_4.rect.w, box->unk_4.rect.h );
+        setXYWH( prim, x, y, box->panel.rect.w, box->panel.rect.h );
         o = ot[4];
-        Btl_DrawPartyStatus( &box->unk_4, o, buf );
+        Btl_DrawPartyStatus( &box->panel, o, buf );
         addPrim( o, prim );
         Btl_AddDrMode( o, 2 );
-        Menu_DrawPanel( &box->unk_4, o, buf, 0 );
+        Menu_DrawPanel( &box->panel, o, buf, 0 );
     }
 }
 
+/* ===== The numbers ===== */
+
 /*
 ================
-func_8006AAB4
+Btl_SetNumSprite
 
 Sets prim up as sprite i of num: its texture rectangle and its place, at the neutral colour
 ================
 */
-POLY_FT4 *func_8006AAB4( btlNum_t *num, s32 i, POLY_FT4 *prim )
+POLY_FT4 *Btl_SetNumSprite( btlNum_t *num, s32 i, POLY_FT4 *prim )
 {
     POLY_FT4 *next;     // BUG: never set; the callers drop the result
 
@@ -2163,16 +2208,16 @@ POLY_FT4 *func_8006AAB4( btlNum_t *num, s32 i, POLY_FT4 *prim )
 
 /*
 ================
-func_8006AC30
+Btl_StackNums
 
 Stacks the n number records in list (kind 0: the party's, 1: the others') so that they do not
 cover each other: takes the box of their btlObjs records on screen (kind 1 first projects
 every live unit again, lifted to the mean height of the units), then gives each record a y
-offset in D_800DCA58: to the box's mean y when the box is flat, minus the records before it on
-the same unit (D_800DCA40), and a sway along the depth (rcos of its place in the box)
+offset in numOffsets: to the box's mean y when the box is flat, minus the records before it on
+the same unit (numCounts), and a sway along the depth (rcos of its place in the box)
 ================
 */
-void func_8006AC30( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
+void Btl_StackNums( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
 {
     SVECTOR             pos;
     SVECTOR             box[2] = { { 320, 240, 0x800, 0 }, { 0, 0, 0, 0 } };  // min, max of
@@ -2306,30 +2351,30 @@ void func_8006AC30( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
             angle = 0;
         }
         if ( dy < step ) {
-            D_800DCA58[list[i]] = avg - obj->screen.xy.vy;
+            numOffsets[list[i]] = avg - obj->screen.xy.vy;
         } else {
-            D_800DCA58[list[i]] = 0;
+            numOffsets[list[i]] = 0;
         }
-        D_800DCA58[list[i]] += -scale * ( D_800DCA40[num->objId].unk_0 - 1 );
-        D_800DCA58[list[i]] += scale * D_800DCA40[num->objId].unk_1;
-        D_800DCA40[num->objId].unk_1++;
-        D_800DCA58[list[i]] += -rcos( angle ) * step / 4096;
+        numOffsets[list[i]] += -scale * ( numCounts[num->objId].count - 1 );
+        numOffsets[list[i]] += scale * numCounts[num->objId].placed;
+        numCounts[num->objId].placed++;
+        numOffsets[list[i]] += -rcos( angle ) * step / 4096;
     }
 }
 
 /*
 ================
-func_8006B530
+Btl_DrawNums
 
 Draws the number records ctx->nums into ot[4] of main()'s OTs (sprites from btlNumPrims):
-first counts the live ones per btlObjs record (D_800DCA40) and lists them, the party's
-(records 0..2, units in partyList) and the others', for func_8006AC30 to stack; then kind 0
+first counts the live ones per btlObjs record (numCounts) and lists them, the party's
+(records 0..2, units in partyList) and the others', for Btl_StackNums to stack; then kind 0
 fades out by 0x10 a frame, kinds 4..6 are drawn at their record's screen position, scaled by
 the record's depth (0x4000 / unk_58, 0x40..0x80) and grown by unk_4E, each sprite turning
 about its middle by unk_44 (CLUT row 13, 14 for kind 5, the font's for kind 6)
 ================
 */
-void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
+void Btl_DrawNums( btlCtx_t *ctx, u_long **ot, s32 buf )
 {
     s32             i;
     s32             clut;
@@ -2349,15 +2394,15 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
 
     flags = 0;
     for ( i = 0; i < 11; i++ ) {
-        D_800DCA40[i].unk_0 = D_800DCA40[i].unk_1 = 0;
+        numCounts[i].count = numCounts[i].placed = 0;
     }
-    D_800D2A3C = 0;
-    D_800D2A38 = 0;
+    otherNumCount = 0;
+    partyNumCount = 0;
     for ( i = 0; i < 11; i++ ) {
         num = &ctx->nums[i];
         obj = &btlObjs[num->objId];
         if ( num->state != 0 && obj->depth > 0 ) {
-            D_800DCA40[num->objId].unk_0++;
+            numCounts[num->objId].count++;
             if ( num->objId < 3 ) {
                 for ( k = 0; k < partySize; k++ ) {
                     if ( i == partyList.ids[k] ) {
@@ -2365,22 +2410,22 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
                     }
                 }
                 if ( k < partySize ) {
-                    D_800D2A40[D_800D2A38] = i;
-                    D_800D2A38++;
+                    partyNums[partyNumCount] = i;
+                    partyNumCount++;
                     flags |= 0x1;
                 }
             } else {
-                D_800D2A44[D_800D2A3C] = i;
-                D_800D2A3C++;
+                otherNums[otherNumCount] = i;
+                otherNumCount++;
                 flags |= 0x2;
             }
         }
     }
     if ( flags & 0x1 ) {
-        func_8006AC30( ctx, D_800D2A40, D_800D2A38, 0 );
+        Btl_StackNums( ctx, partyNums, partyNumCount, 0 );
     }
     if ( flags & 0x2 ) {
-        func_8006AC30( ctx, D_800D2A44, D_800D2A3C, 1 );
+        Btl_StackNums( ctx, otherNums, otherNumCount, 1 );
     }
 
     prim = btlNumPrims[buf];
@@ -2398,7 +2443,7 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
                 num->state = 0;
             }
             for ( j = 0; j < num->count; j++ ) {
-                func_8006AAB4( num, j, prim );
+                Btl_SetNumSprite( num, j, prim );
                 prim->clut = GetClut( 0x3E0, 0x10A );
                 prim->tpage = GetTPage( 0, 1, 0x380, 0x100 );
                 addPrim( ot[4], prim );
@@ -2415,7 +2460,7 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
                     clut = 14;
                 }
                 for ( j = 0; j < num->count; j++ ) {
-                    func_8006AAB4( num, j, prim );
+                    Btl_SetNumSprite( num, j, prim );
                     scale = 0;
                     if ( obj->depth != 0 ) {
                         scale = 0x4000 / obj->depth;
@@ -2434,8 +2479,8 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
                     half = w / 2;
                     c = half * rcos( num->turn[j] * 16 ) / 4096;
                     x = x + half - c;
-                    setXY4( prim, x, y + D_800DCA58[i], x + c * 2, y + D_800DCA58[i],
-                            x, y + D_800DCA58[i] + h, x + c * 2, y + D_800DCA58[i] + h );
+                    setXY4( prim, x, y + numOffsets[i], x + c * 2, y + numOffsets[i],
+                            x, y + numOffsets[i] + h, x + c * 2, y + numOffsets[i] + h );
                     if ( num->kind == 6 ) {
                         prim->clut = GetClut( 0x3C0, D_800C75C8[textColour] + 0x100 );
                         prim->tpage = GetTPage( 0, 1, 0x3C0, 0x100 );
@@ -2460,6 +2505,8 @@ void func_8006B530( btlCtx_t *ctx, u_long **ot, s32 buf )
         }
     }
 }
+
+/* ===== The debug camera ===== */
 
 /*
 ================
@@ -2553,9 +2600,13 @@ void *Btl_PrintCamera( u_long *ot, void *prim )
                           ctx->cam.moves[CAM_AT].pos.vz / 256 );
 }
 
+/* ===== Chances, moves and small helpers ===== */
+
 /*
 ================
 func_8006C04C
+
+Empty; no caller
 ================
 */
 void func_8006C04C( void )
@@ -2565,6 +2616,9 @@ void func_8006C04C( void )
 /*
 ================
 Btl_Chance
+
+1 when chance of range comes up: always when range is below chance, never without a chance,
+else rand() % range < chance
 ================
 */
 s32 Btl_Chance( s32 range, s32 chance )
@@ -2733,10 +2787,12 @@ void Btl_RunMove( btlMove_t *move )
 
 /*
 ================
-func_8006C4FC
+Btl_SwapShorts
+
+Swaps the halfwords at a and b (invented name, R7)
 ================
 */
-void func_8006C4FC( s16 *a, s16 *b )
+void Btl_SwapShorts( s16 *a, s16 *b )
 {
     s16 t;
 

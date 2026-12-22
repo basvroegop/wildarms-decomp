@@ -2195,7 +2195,7 @@ void func_80180FC0( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
         } else if ( flags & 0x800 ) {
-            func_80079158( 0 );
+            Btl_StepLineRing( 0 );
         }
     } else {
         entry = rec->entries;
@@ -2339,7 +2339,7 @@ void func_80180FC0( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             if ( flags & 0x800 ) {
-                func_80079158( 2 );
+                Btl_StepLineRing( 2 );
             }
             if ( flags & 0x2 ) {
                 Btl_ReturnLightColor( ctx, 0x20, 6 );
@@ -2349,7 +2349,7 @@ void func_80180FC0( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
         } else if ( flags & 0x800 ) {
-            func_80079158( 1 );
+            Btl_StepLineRing( 1 );
         }
     }
 }

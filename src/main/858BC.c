@@ -870,12 +870,12 @@ s32 Btl_AiTargetWeakest( btlCtx_t *ctx, btlUnit_t *unit )
     }
     if ( n != 1 ) {
         for ( i = 0; i < 10; i++ ) {
-            func_8006C4FC( &ids[rand() % n], &ids[rand() % n] );
+            Btl_SwapShorts( &ids[rand() % n], &ids[rand() % n] );
         }
         for ( i = 0; i < n; i++ ) {
             for ( j = i + 1; j < n; j++ ) {
                 if ( gameState.chars[ids[i]].hp > gameState.chars[ids[j]].hp ) {
-                    func_8006C4FC( &ids[i], &ids[j] );
+                    Btl_SwapShorts( &ids[i], &ids[j] );
                 }
             }
         }
@@ -1078,7 +1078,7 @@ void Btl_TargetMonsterCmdSlot( btlCtx_t *ctx, btlUnit_t *unit )
             ids[i] = partyList.ids[i];
         }
         for ( i = 0; i < 10; i++ ) {
-            func_8006C4FC( &ids[rand() % partySize], &ids[rand() % partySize] );
+            Btl_SwapShorts( &ids[rand() % partySize], &ids[rand() % partySize] );
         }
         for ( i = 0; i < partySize; i++ ) {
             id = ids[i];

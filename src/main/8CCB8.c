@@ -2490,7 +2490,7 @@ s32 Btl_StartScatteredBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count
                    s32 arg5, s32 arg6 )
 {
     btlEffectEntry_t     entries[16];
-    UnkFileSlot_800D2FB0 *slot = &btlFile->unk_2C[0].unk_8C[3];
+    btlFileSlot_t *slot = &btlFile->groups[0].slots[3];
     s32                  size;
     s32                  depth;
     s32                  i;
@@ -2508,9 +2508,9 @@ s32 Btl_StartScatteredBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count
             entries[i].unk_1 = arg6;
         }
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
-        entries[i].move.from.vx = ( unit->home.vx + slot->unk_4 ) << 8;
-        entries[i].move.from.vy = ( unit->home.vy + slot->unk_8 ) << 8;
-        entries[i].move.from.vz = ( unit->home.vz + slot->unk_C ) << 8;
+        entries[i].move.from.vx = ( unit->home.vx + slot->x ) << 8;
+        entries[i].move.from.vy = ( unit->home.vy + slot->y ) << 8;
+        entries[i].move.from.vz = ( unit->home.vz + slot->z ) << 8;
         entries[i].move.from.vx += rand() % size - size / 2;
         entries[i].move.from.vz += rand() % size - size / 2;
         entries[i].move.from.vy -= rand() % depth;
@@ -4060,7 +4060,7 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
 Btl_EffectFadeOut
 
 The handler of the effects of kind 110 (Btl_StartFadeOut; invented name, R7): fades the target
-unit's two CLUT rows (D_800C8DEC's place, down by the unit's unk_0) through the buffer at 0x8017C000
+unit's two CLUT rows (encounterImageArea's place, down by the unit's unk_0) through the buffer at 0x8017C000
 (rows 0 and 1 saved, rows 2 and 3 the work rows). Step 1 saves the rows (StoreImage). Step 2 moves
 each colour's r, g and b by the timer (unk_6, +2 a frame) toward 0x1F minus itself until 0x20, with
 Btl_StartScatteredBurst every 8. Step 3 fades the complement to black by half the timer (+1 a
@@ -4072,8 +4072,8 @@ and clears the unit's scale. The template of cdef05 func_8018087C
 // so retail leaves case 3's row-loop branch slot empty and moves case 2's back jump, EU the same)
 s32 Btl_EffectFadeOut( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    UnkArea_80069CE0 area;
-    UnkArea_80069CE0 *pa;
+    btlImageArea_t area;
+    btlImageArea_t *pa;
     RECT             rect;
     btlUnit_t        *unit;
     btlObj_t         *obj;
@@ -4089,21 +4089,21 @@ s32 Btl_EffectFadeOut( btlCtx_t *ctx, btlEffect_t *rec )
     s32              tg;
     s32              tb;
 
-    area = D_800C8DEC;
+    area = encounterImageArea;
     pa = &area;
     DrawSync( 0 );
     unit = btlEffectArgs[rec - btlEffects].target;
-    pa->unk_6 += unit->slot;
+    pa->clutY += unit->slot;
     switch ( rec->step ) {
     case 1:
         i = 0;
         rec->step++;
         rec->timer = 0;
         for ( ; i < 2; i++ ) {
-            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
             StoreImage( &rect, (u_long *)( buf + i * 0x100 ) );
             DrawSync( 0 );
-            pa->unk_6 += 2;
+            pa->clutY += 2;
         }
         break;
     case 2:
@@ -4164,10 +4164,10 @@ s32 Btl_EffectFadeOut( btlCtx_t *ctx, btlEffect_t *rec )
                 }
                 *dst++ = r | ( g << 5 ) | ( b << 10 ) | ( *src++ & 0x8000 );
             }
-            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
             LoadImage( &rect, (u_long *)( buf + ( i + 2 ) * 0x100 ) );
             DrawSync( 0 );
-            pa->unk_6 += 2;
+            pa->clutY += 2;
         }
         break;
     case 3:
@@ -4235,10 +4235,10 @@ s32 Btl_EffectFadeOut( btlCtx_t *ctx, btlEffect_t *rec )
                 src++;
                 dst++;
             }
-            setRECT( &rect, pa->unk_4, pa->unk_6, 0x100, 1 );
+            setRECT( &rect, pa->clutX, pa->clutY, 0x100, 1 );
             LoadImage( &rect, (u_long *)( buf + ( i + 2 ) * 0x100 ) );
             DrawSync( 0 );
-            pa->unk_6 += 2;
+            pa->clutY += 2;
         }
         break;
     }

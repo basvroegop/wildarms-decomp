@@ -210,7 +210,7 @@ typedef struct {
 
 // the 8-byte records the pointers of D_8001C8D8 point at (D_8001B10C, D_8001CC30, ...): a count
 // and up to six ids, 0xFF = none. func_80071740 (5BA18) tests unk_0 and takes unk_2[0];
-// func_80069CE0 (55710) reads unk_2[1] and unk_2[2]. Placeholder names, R7
+// Btl_LoadImages (55710) reads unk_2[1] and unk_2[2]. Placeholder names, R7
 typedef struct {
     u16 unk_0;                  /* entries in unk_2; 0 = none */
     u8  unk_2[6];

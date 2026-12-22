@@ -764,7 +764,7 @@ void Btl_UpdateObjTints( btlCtx_t *ctx )
         case 3:
             setRECT( &img.rect, 0, 0x1E8 + obj->clutRow, 0x70, 1 );
             DrawSync( 0 );
-            LoadImage( &img.rect, func_8006760C( 2, obj->clutRow * 4 + 0x2E + obj->colorMode ) );
+            LoadImage( &img.rect, Btl_GetFile( 2, obj->clutRow * 4 + 0x2E + obj->colorMode ) );
             break;
         case 4:
             obj->colorStep += 2;
@@ -1015,7 +1015,7 @@ s32 Btl_ArmShot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             Btl_AimAtTarget( ctx, unit, 1 );
             Btl_PlayAnim( ctx, unit->objId, 10, 4 );
         }
-        func_80079BF8( ctx, unit, 0x40 );
+        Btl_CamCloseIn( ctx, unit, 0x40 );
         break;
     case 1:
         if ( obj->anim.frame == frames[D_800D2888] + 1 ) {
@@ -1110,7 +1110,7 @@ s32 Btl_ArmRocket( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             Btl_AimAtTarget( ctx, unit, 1 );
             Btl_PlayAnim( ctx, unit->objId, 10, 4 );
         }
-        func_80079BF8( ctx, unit, 0x40 );
+        Btl_CamCloseIn( ctx, unit, 0x40 );
         break;
     case 1:
         if ( obj->anim.frame == frames[D_800D2888] + 1 ) {
@@ -1205,7 +1205,7 @@ s32 Btl_ArmTwinOrbs( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             D_8012D860[0] = 1;
             unit->step++;
             Snd_Play( 0x180000 );
-            func_80079BF8( ctx, unit, 0x40 );
+            Btl_CamCloseIn( ctx, unit, 0x40 );
             if ( flags & 0x200 ) {
                 group = &ctx->groups.group[unit->cmd->targetGroup];
                 for ( i = 0; i < group->count; i++ ) {
@@ -1251,7 +1251,7 @@ s32 Btl_ArmBazooka( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     case 0:
         unit->step++;
         Btl_PlayAnim( ctx, unit->objId, 12, 4 );
-        func_80079BF8( ctx, unit, 0x40 );
+        Btl_CamCloseIn( ctx, unit, 0x40 );
         Snd_Play( 0x180000 );
         break;
     case 1:
@@ -1313,7 +1313,7 @@ s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             unit->step++;
             unit->move.left = unit->move.frames = ( D_800C965C[1] - D_800C965C[0] ) * 3 / 2;
             unit->move.ease = 0xE0;
-            func_80079BF8( ctx, unit, 0x40 );
+            Btl_CamCloseIn( ctx, unit, 0x40 );
             func_8017CE20( ctx, unit );
             Snd_Play( 0x180000 );
         }
@@ -1420,23 +1420,23 @@ s32 Btl_FastDrawPsychoCrack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
             unit->step++;
             unit->move.frames = ( D_800C970C[2] - D_800C970C[0] ) * 3 / 2;
             unit->move.left = unit->move.frames;
-            func_8007BEAC( ctx, unit );
-            func_8007BF20( ctx, unit );
-            func_8007BFCC( ctx, unit );
-            func_8007C06C( ctx, unit, target );
+            Btl_ShotAboveUnitNext( ctx, unit );
+            Btl_ShotSpiralNext( ctx, unit );
+            Btl_ShotCircleNext( ctx, unit );
+            Btl_ShotUnitAndTargetNext( ctx, unit, target );
         }
         break;
     case 2:
         Btl_StepMove( &unit->move );
         if ( obj->anim.frame == D_800C970C[1] ) {
             unit->step++;
-            func_8007C06C( ctx, unit, target );
+            Btl_ShotUnitAndTargetNext( ctx, unit, target );
             Snd_Play( 0x180000 );
             Btl_PlayAnim( ctx, unit->objId, -1, 1 );
             func_8017CC44( ctx, target );
         }
-        if ( func_8007BD34( ctx, unit->move.left, unit->move.frames ) ) {
-            func_8007BE14( ctx, unit, target );
+        if ( Btl_ShotTurnDue( ctx, unit->move.left, unit->move.frames ) ) {
+            Btl_ShotBesideUnitNext( ctx, unit, target );
         }
         break;
     case 3:
@@ -1448,10 +1448,10 @@ s32 Btl_FastDrawPsychoCrack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
             Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             Btl_UseFastDraw( ctx );
             func_8017CDE4( ctx, unit, target );
-            func_8007BE14( ctx, unit, target );
-            func_8007BEAC( ctx, unit );
-            func_8007BF20( ctx, unit );
-            func_8007BFCC( ctx, unit );
+            Btl_ShotBesideUnitNext( ctx, unit, target );
+            Btl_ShotAboveUnitNext( ctx, unit );
+            Btl_ShotSpiralNext( ctx, unit );
+            Btl_ShotCircleNext( ctx, unit );
         }
         break;
     case 4:
@@ -1494,7 +1494,7 @@ s32 Btl_FastDrawMeteorDive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 f
     case 0:
         if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
-            func_80079BF8( ctx, unit, 0x40 );
+            Btl_CamCloseIn( ctx, unit, 0x40 );
             func_8017CFC8( ctx, unit );
             Snd_Play( 0x180000 );
         }
@@ -1640,7 +1640,7 @@ s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
             } else {
                 Btl_PlayAnim( ctx, unit->objId, 11, 4 );
             }
-            func_80079BF8( ctx, unit, 0x40 );
+            Btl_CamCloseIn( ctx, unit, 0x40 );
         }
         break;
     case 1:
@@ -1704,7 +1704,7 @@ s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
         break;
     case 5:
         if ( unit->cmd->unk_3 != 0 ) {
-            if ( D_80104C88.unk_0 != 0 ) {
+            if ( btlMsgBox.state != 0 ) {
                 break;
             }
             Btl_ShowMastered( ctx, unit );
@@ -1774,12 +1774,12 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
     case 0:
         if ( !Btl_IsCameraMoving( ctx ) ) {
             if ( flags & 0x80 ) {
-                func_8007BEAC( ctx, unit );
-                func_8007BF20( ctx, unit );
-                func_8007BFCC( ctx, unit );
-                func_8007C06C( ctx, unit, target );
+                Btl_ShotAboveUnitNext( ctx, unit );
+                Btl_ShotSpiralNext( ctx, unit );
+                Btl_ShotCircleNext( ctx, unit );
+                Btl_ShotUnitAndTargetNext( ctx, unit, target );
             } else {
-                func_80079BF8( ctx, unit, 0x40 );
+                Btl_CamCloseIn( ctx, unit, 0x40 );
             }
             unit->step++;
             for ( i = 0; i < 8; i++ ) {
@@ -1816,8 +1816,8 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
                 unit->move.to.vz -= func_80071AE8( unit );
             }
         }
-        if ( ( flags & 0x80 ) && func_8007BD34( ctx, unit->move.left, unit->move.frames ) ) {
-            func_8007BE14( ctx, unit, target );
+        if ( ( flags & 0x80 ) && Btl_ShotTurnDue( ctx, unit->move.left, unit->move.frames ) ) {
+            Btl_ShotBesideUnitNext( ctx, unit, target );
         }
         break;
     case 3:
@@ -1852,11 +1852,11 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
                 Snd_Play( 0x180000 );
             }
             if ( flags & 0x80 ) {
-                func_8007C06C( ctx, unit, target );
+                Btl_ShotUnitAndTargetNext( ctx, unit, target );
             }
         }
-        if ( ( flags & 0x80 ) && func_8007BD34( ctx, unit->move.left, unit->move.frames ) ) {
-            func_8007BE14( ctx, unit, target );
+        if ( ( flags & 0x80 ) && Btl_ShotTurnDue( ctx, unit->move.left, unit->move.frames ) ) {
+            Btl_ShotBesideUnitNext( ctx, unit, target );
         }
         break;
     case 4:
@@ -1879,10 +1879,10 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
             if ( act3 != NULL ) {
                 act3( ctx, unit, target, 0 );
                 if ( flags & 0x80 ) {
-                    func_8007BE14( ctx, unit, target );
-                    func_8007BEAC( ctx, unit );
-                    func_8007BF20( ctx, unit );
-                    func_8007BFCC( ctx, unit );
+                    Btl_ShotBesideUnitNext( ctx, unit, target );
+                    Btl_ShotAboveUnitNext( ctx, unit );
+                    Btl_ShotSpiralNext( ctx, unit );
+                    Btl_ShotCircleNext( ctx, unit );
                 }
             }
         }
@@ -1911,7 +1911,7 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
         break;
     case 7:
         if ( unit->cmd->unk_3 != 0 ) {
-            if ( D_80104C88.unk_0 != 0 ) {
+            if ( btlMsgBox.state != 0 ) {
                 break;
             }
             Btl_ShowMastered( ctx, unit );
@@ -2130,7 +2130,7 @@ void func_8008C35C( btlCtx_t *ctx )
     battleMenuRing.sound = 16;
     func_80090540();
     Snd_Play( 0x180000 );
-    func_8007CBD8( ctx );
+    Btl_CamWideCentre( ctx );
     Btl_StartAwakenEffect( ctx, NULL, NULL );
 }
 
@@ -2307,7 +2307,7 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         }
         break;
     case 3:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             n = 0;
             if ( unit->cmd->targetSlot < 0 ) {
                 first = unit->cmd->targetGroup;
@@ -2464,7 +2464,7 @@ Btl_RunSupportSpell
 spellCmds driver of the support spells ("Shield", "Heal", "Revive", "Quick", ...; invented name,
 R7): runs start, then act on the command's target (with all and no slot: on every live unit of
 the groups, or every unit for "Regenerate", 0x47), then waits for the frame counter
-(Btl_CastSpell) and for D_80104C88
+(Btl_CastSpell) and for btlMsgBox
 ================
 */
 s32 Btl_RunSupportSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
@@ -2518,7 +2518,7 @@ s32 Btl_RunSupportSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         }
         break;
     case 2:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.state == 0 ) {
             ret = 1;
         }
         break;
@@ -2537,7 +2537,7 @@ spellCmds handler of "Shield", "Hi-Shield": runs Btl_RunSupportSpell (invented n
 */
 s32 Btl_SpellCmdShield( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017C848, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017C848, 1 );
 }
 
 /*
@@ -2549,7 +2549,7 @@ spellCmds handler of "Protect": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdProtect( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017C8E8, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017C8E8, 1 );
 }
 
 /*
@@ -2561,7 +2561,7 @@ spellCmds handler of "Suction": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdSuction( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017C988, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017C988, 1 );
 }
 
 /*
@@ -2579,7 +2579,7 @@ s32 Btl_SpellCmdHide( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     s32                 ret;
 
     target = &ctx->party->unit[unit->cmd->targetSlot];
-    ret = Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017C9A8, 1 );
+    ret = Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017C9A8, 1 );
     if ( ret && target->hp && !Btl_IsMagicBlocked( ctx, unit ) ) {
         btlObjs[target->objId].flags |= 0x2;
     }
@@ -2595,7 +2595,7 @@ spellCmds handler of "Revive": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017CC30, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CC30, 1 );
 }
 
 /*
@@ -2607,7 +2607,7 @@ spellCmds handler of "Heal", "Remedy": runs Btl_RunSupportSpell (invented name, 
 */
 s32 Btl_SpellCmdHeal( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017CC50, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CC50, 1 );
 }
 
 /*
@@ -2619,7 +2619,7 @@ spellCmds handler of "Awaken": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdAwaken( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007CBD8, Btl_StartAwakenEffect, 0 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_CamWideCentre, Btl_StartAwakenEffect, 0 );
 }
 
 /*
@@ -2631,7 +2631,7 @@ spellCmds handler of "Field": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdField( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007CAB8, func_8017CC98, 0 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_CamHighCentre, func_8017CC98, 0 );
 }
 
 /*
@@ -2656,7 +2656,7 @@ spellCmds handler of "Rage", "Anger": runs Btl_RunSupportSpell (invented name, R
 */
 s32 Btl_SpellCmdRage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017D368, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017D368, 1 );
 }
 
 /*
@@ -2668,7 +2668,7 @@ spellCmds handler of "Reflect", "Hi-Reflect": runs Btl_RunSupportSpell (invented
 */
 s32 Btl_SpellCmdReflect( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017D3E8, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017D3E8, 1 );
 }
 
 /*
@@ -2680,7 +2680,7 @@ spellCmds handler of "Air Screen", "Hi-Screen": runs Btl_RunSupportSpell (invent
 */
 s32 Btl_SpellCmdAirScreen( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017D408, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017D408, 1 );
 }
 
 /*
@@ -2692,7 +2692,7 @@ spellCmds handler of "Quick": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdQuick( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017D4FC, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017D4FC, 1 );
 }
 
 /*
@@ -2705,7 +2705,7 @@ spellCmds handler of "Break", "Hi-Break", "Gaia Crash", "Mega Break": runs Btl_R
 */
 s32 Btl_SpellCmdBreak( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C1F0, func_8017C354,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C1F0, func_8017C354,
                           Btl_SpellHitTargetsStill );
 }
 
@@ -2718,7 +2718,7 @@ spellCmds handler of "Arm. Down": runs Btl_RunStateSpell (invented name, R7)
 */
 s32 Btl_SpellCmdArmDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, func_8007D5B8, func_8017C3D0, NULL, NULL, 0 );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C3D0, NULL, NULL, 0 );
 }
 
 /*
@@ -2730,7 +2730,7 @@ spellCmds handler of "Slow Down": runs Btl_RunStateSpell (invented name, R7)
 */
 s32 Btl_SpellCmdSlowDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, func_8007D5B8, func_8017C3F8, NULL, NULL, 0 );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C3F8, NULL, NULL, 0 );
 }
 
 /*
@@ -2742,7 +2742,7 @@ spellCmds handler of "Sleep": runs Btl_RunStateSpell (invented name, R7)
 */
 s32 Btl_SpellCmdSleep( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, func_8007D5B8, func_8017C420, func_8017C4D8,
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C420, func_8017C4D8,
                           func_8017C634, UST_SLEEP );
 }
 
@@ -2768,7 +2768,7 @@ spellCmds handler of "Freeze", "Hi-Freeze", "Ice Needle", "Blizard": runs Btl_Ru
 */
 s32 Btl_SpellCmdFreeze( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017CC60, func_8017CE90,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017CC60, func_8017CE90,
                           Btl_SpellHitTargetsStill );
 }
 
@@ -2781,7 +2781,7 @@ spellCmds handler of "Dispell", "Eraser", "Hi-Dispell": runs Btl_RunStateSpell (
 */
 s32 Btl_SpellCmdDispell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, func_8007D564, func_8017CF28, func_8017CF98, NULL, 0 );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CF28, func_8017CF98, NULL, 0 );
 }
 
 /*
@@ -2809,7 +2809,7 @@ s32 Btl_SpellCmdFlash( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         func_8017C054( ctx, unit, unit );
     }
-    return Btl_RunStateSpell( ctx, unit, obj, func_8007D5B8, NULL, func_8017C07C, NULL, UST_FLASH );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, NULL, func_8017C07C, NULL, UST_FLASH );
 }
 
 /*
@@ -2821,7 +2821,7 @@ spellCmds handler of "Blast", "Hi-Blast": runs Btl_RunAttackSpell (invented name
 */
 s32 Btl_SpellCmdBlast( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C23C, NULL,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C23C, NULL,
                                Btl_SpellHitTargetsStill );
 }
 
@@ -2835,7 +2835,7 @@ spellCmds handler of "Flame", "Hi-Flame", "Inferno", "Mega Flame": runs Btl_RunA
 */
 s32 Btl_SpellCmdFlame( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C528, func_8017C6E8,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C528, func_8017C6E8,
                           Btl_SpellHitTargetsStill );
 }
 
@@ -2848,7 +2848,7 @@ spellCmds handler of "Confusion", "Chaos": runs Btl_RunStateSpell (invented name
 */
 s32 Btl_SpellCmdConfusion( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, func_8007D5B8, func_8017C764, func_8017C878, NULL, UST_CONFUSION );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C764, func_8017C878, NULL, UST_CONFUSION );
 }
 
 /*
@@ -2872,7 +2872,7 @@ spellCmds handler of "Spark", "Hi-Spark", "Plasma": runs Btl_RunAttackSpell (inv
 */
 s32 Btl_SpellCmdSpark( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017CFE8, NULL,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017CFE8, NULL,
                                Btl_SpellHitTargetsStill );
 }
 
@@ -2885,7 +2885,7 @@ spellCmds handler of "Silence", "Mute": runs Btl_RunStateSpell (invented name, R
 */
 s32 Btl_SpellCmdSilence( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, func_8007D5B8, func_8017D140, func_8017D2B0, NULL, UST_SILENCE );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017D140, func_8017D2B0, NULL, UST_SILENCE );
 }
 
 /*
@@ -2898,7 +2898,7 @@ spellCmds handler of "Vortex", "Hi-Vortex", "Keen Silf", "Twister": runs Btl_Run
 */
 s32 Btl_SpellCmdVortex( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017D398, func_8017D468,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017D398, func_8017D468,
                           Btl_SpellHitTargetsStill );
 }
 
@@ -2911,7 +2911,7 @@ spellCmds handler of "Life Guard": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdLifeGuard( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017C854, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017C854, 1 );
 }
 
 /*
@@ -2923,7 +2923,7 @@ spellCmds handler of "Hyper", "Hyper Plus": runs Btl_RunSupportSpell (invented n
 */
 s32 Btl_SpellCmdHyper( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017C874, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017C874, 1 );
 }
 
 /*
@@ -2935,7 +2935,7 @@ spellCmds handler of "Hi-Revive", "Regenerate": runs Btl_RunSupportSpell (invent
 */
 s32 Btl_SpellCmdHiRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017CA80, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CA80, 1 );
 }
 
 /*
@@ -2947,7 +2947,7 @@ spellCmds handler of "Hi-Heal", "Hi-Remedy": runs Btl_RunSupportSpell (invented 
 */
 s32 Btl_SpellCmdHiHeal( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017CBF4, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CBF4, 1 );
 }
 
 /*
@@ -2959,7 +2959,7 @@ spellCmds handler of "Restore", "Hi-Restore": runs Btl_RunSupportSpell (invented
 */
 s32 Btl_SpellCmdRestore( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017CC1C, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CC1C, 1 );
 }
 
 /*
@@ -2971,7 +2971,7 @@ spellCmds handler of "Counter Up", "Hi-Cntr Up": runs Btl_RunSupportSpell (inven
 */
 s32 Btl_SpellCmdCounterUp( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017CD74, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CD74, 1 );
 }
 
 /*
@@ -2983,7 +2983,7 @@ spellCmds handler of "Anti Magic": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdAntiMagic( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007CAB8, func_8017CDA4, 0 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_CamHighCentre, func_8017CDA4, 0 );
 }
 
 /*
@@ -2995,7 +2995,7 @@ spellCmds handler of "Bomb": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdBomb( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017CE40, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CE40, 1 );
 }
 
 /*
@@ -3007,7 +3007,7 @@ spellCmds handler of spell 0x50 (no name in spellNames): runs Btl_RunAttackSpell
 */
 s32 func_8008DD28( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_800A32A4, NULL,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_800A32A4, NULL,
                                Btl_SpellHitTargetsStill );
 }
 
@@ -3020,7 +3020,7 @@ spellCmds handler of "Soul Guard", "Soul Shield": runs Btl_RunSupportSpell (inve
 */
 s32 Btl_SpellCmdSoulGuard( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017CF80, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CF80, 1 );
 }
 
 /*
@@ -3032,7 +3032,7 @@ spellCmds handler of "Lock State": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdLockState( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, func_8017D0C0, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017D0C0, 1 );
 }
 
 /*
@@ -3044,7 +3044,7 @@ spellCmds handler of "Dummy Doll": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdDummyDoll( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, func_8007D564, Btl_StartDummyDollEffect, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, Btl_StartDummyDollEffect, 1 );
 }
 
 /*
@@ -3056,7 +3056,7 @@ spellCmds handler of "Saint", "Glow Blast", "Hi Saint": runs Btl_RunAttackSpell 
 */
 s32 Btl_SpellCmdSaint( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C024, func_8017C168,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C024, func_8017C168,
                           Btl_SpellHitTargetsStill );
 }
 
@@ -3069,7 +3069,7 @@ spellCmds handler of "Life Drain": runs Btl_RunDrainSpell (invented name, R7)
 */
 s32 Btl_SpellCmdLifeDrain( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunDrainSpell( ctx, unit, obj, func_8007CBD8, func_8017C208,
+    return Btl_RunDrainSpell( ctx, unit, obj, Btl_CamWideCentre, func_8017C208,
                               Btl_SpellHitTargetsStill );
 }
 
@@ -3082,7 +3082,7 @@ spellCmds handler of "Banish", "Hi Vanish": runs Btl_RunStateSpell (invented nam
 */
 s32 Btl_SpellCmdBanish( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, func_8007D5B8, func_8017C34C, func_8017C3BC, NULL, UST_BANISH );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C34C, func_8017C3BC, NULL, UST_BANISH );
 }
 
 /*
@@ -3094,7 +3094,7 @@ spellCmds handler of "Rainbow", "Hi Rainbow": runs Btl_RunAttackSpell (invented 
 */
 s32 Btl_SpellCmdRainbow( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C000, func_8017C258,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C000, func_8017C258,
                           Btl_SpellHitTargetsStill );
 }
 
@@ -3107,7 +3107,7 @@ spellCmds handler of "Darkness", "Dark Ray", "Hi Dark": runs Btl_RunAttackSpell 
 */
 s32 Btl_SpellCmdDarkness( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C2D0, func_8017C414,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C2D0, func_8017C414,
                           Btl_SpellHitTargetsStill );
 }
 
@@ -3120,7 +3120,7 @@ spellCmds handler of "MP Drain": runs Btl_RunDrainSpell (invented name, R7)
 */
 s32 Btl_SpellCmdMpDrain( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunDrainSpell( ctx, unit, obj, func_8007CBD8, func_8017C4AC, NULL );
+    return Btl_RunDrainSpell( ctx, unit, obj, Btl_CamWideCentre, func_8017C4AC, NULL );
 }
 
 /*
@@ -3132,7 +3132,7 @@ spellCmds handler of "Lucky Shot", "Best Shot": runs Btl_RunAttackSpell (invente
 */
 s32 Btl_SpellCmdLuckyShot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, func_8007D5B8, func_8017C5F0, func_8017C7EC,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C5F0, func_8017C7EC,
                           Btl_SpellHitTargetsStill );
 }
 
@@ -3243,7 +3243,7 @@ spellCmds handler of the monsters' ailment spells "Poison", "Nullify", "Sleep", 
 */
 s32 Btl_SpellCmdAilment( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, func_8007D5B8, func_8017C3F8, NULL, NULL, 0 );
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C3F8, NULL, NULL, 0 );
 }
 
 /*

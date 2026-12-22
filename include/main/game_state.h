@@ -480,10 +480,10 @@ typedef struct {
 } fldLeaderMove_t;
 
 // one of the eight 0xC-byte records at fldPlayer_t.mode.chars (stepped by 55710's
-// func_80066BBC; invented names, R7)
+// Fld_DrawModeChars; invented names, R7)
 typedef struct {
     char    text[2];        // a one-character text: the character and its NUL (Fld_InitModeChar
-                            // sets it, func_80066BBC prints it)
+                            // sets it, Fld_DrawModeChars prints it)
     s16     wait;           // frames to wait, < 0 off
     s16     unk_4;
     s16     unk_6;          // frames left of unk_4's step
@@ -521,7 +521,7 @@ typedef struct {
 } fldKnock_t;
 
 // the record at fldPlayer_t.mode (invented names, R7): the mode and the eight
-// one-character records it runs. 1EEF4's Fld_SetMode and 55710's func_80066BBC keep a pointer to
+// one-character records it runs. 1EEF4's Fld_SetMode and 55710's Fld_DrawModeChars keep a pointer to
 // +0x7E and reach both from it. 472B0 and 546B4 test unk_7C and this state together for 0, which
 // GCC merges into one word compare
 typedef struct {
@@ -538,7 +538,7 @@ typedef struct {
 } fldAct_t;
 
 // The 0x150-byte player record fldPlayer, the target of gameState.player (Fld_Init points it
-// there; it ends at 55710's D_80132458; invented names, R7): the party leader's state on the field
+// there; it ends at 55710's meterPrims; invented names, R7): the party leader's state on the field
 // besides its place (gameState.leader). func_80058A08 and Menu_RunMainMenu test lift to act
 typedef struct {
     s16                 dir;        // direction, 0..23 (Fld_StepFall)
@@ -643,10 +643,12 @@ typedef struct {
     s32                 formation[3];   // the party's character ids in their battle order ("Unit:
                                         // Change unit formation.", Btl_FormationWinUpdate; 55710
                                         // builds partyList from it) (= D_801341F8)
-    u32                 unk_42C;        // 55710 clears it (= D_80134204)
-    u16                 unk_430;        // counted up by 62670 (capped at 9999 by 55710;
-                                        // = D_80134208)
-    u16                 unk_432;        // (= D_8013420A; 55710)
+    u32                 rounds;         // the battle rounds fought, up to 9999 (55710's
+                                        // Btl_CountRounds; invented names, R7) (= D_80134204)
+    u16                 escapes;        // the battles run from (62670's Btl_StateInput), up to
+                                        // 9999 (= D_80134208)
+    u16                 battles;        // the battles fought, up to 0xFFFF (Btl_Start)
+                                        // (= D_8013420A)
     s16                 charMaps[3];    // per character id: the map the character is on
                                         // (charStarts; Fld_SetLeader changes to the new
                                         // leader's; 515FC shows its placeNames entry; invented
