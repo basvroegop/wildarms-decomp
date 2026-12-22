@@ -777,6 +777,12 @@ head's four statements tried. Lane 12: step 3 walks entry->move.ease as retail o
 fields are read through entry->move with move (set before the timer test) for Btl_StepMove
 and after the place call, which takes &entry->move; the empty last delay slot is the implicit
 int (s32, R36)
+Lane 142: in step 1 move is set before Btl_StartEntryAnim and everything goes through it, and step 3
+counts move->left down (EU's code shows both). Left in US and EU: step 1's head. Retail increments
+the step, divides, then loads the count again and leaves that load's delay slot empty, as if a
+block ended between the division and the loop test. All orders, the constant or the count in a
+local, a guard (rec->count > 0) before the loop (it tests twice) and, as a probe, an empty loop at
+every place do not give it
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -810,9 +816,9 @@ s32 Btl_EffectFlame( btlCtx_t *ctx, btlEffect_t *rec )
             step = 0x1000 / rec->count;
             for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
                 if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
-                    Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
-                    entry->move.ease = angle;
                     move = &entry->move;
+                    Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
+                    move->ease = angle;
                     move->frames = Btl_GetUnitHeight( btlEffectArgs[rec - btlEffects].unit ) / 256
                                    + 0x32;
                     Btl_PlaceView( move, &obj->view );
@@ -878,7 +884,7 @@ s32 Btl_EffectFlame( btlCtx_t *ctx, btlEffect_t *rec )
                         r = btlEffectArgs[rec - btlEffects].arg * entry->move.left /
                             entry->move.frames / 256;
                     } else {
-                        entry->move.left--;
+                        move->left--;
                         centre = entry->move.from;
                         r = btlEffectArgs[rec - btlEffects].arg / 256;
                     }

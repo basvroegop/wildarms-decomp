@@ -67,20 +67,14 @@ move.left in 24 frames, slowing (move.ease 0xE0); the back colour lightBackColor
 the light to the first entry. Step 2: steps each move (Btl_EaseMove) while its frames last; when
 none is left the record ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs), and the
 light goes back over 32 frames
-NON_MATCHING: register/frame. The overlays build at -G0 now, which gives retail's hoisted
-&lightBackColor; still open: retail's frame is 8 bytes smaller and its loop pointer is
-&entry->move (this build: &entry->move.to.vz); 56 of 200 words differ (53 with the angle
-step in the for header, kept here as cdef09 Btl_EffectFlash, the same template, has it; move set at
-the loop top, move from rec->entries[i], or step 2 without move: worse). Retail reduces move to a
-register of its own (rec + 0xC, 0x40 a pass) and copies it after Btl_StartEntryAnim
-Lane 12: the 8 frame bytes are one dead-pseudo slot (combine leaves the copied entry tests of
-both loops and the switch index's sign extension; retail has one fewer, as cdef08 E45C)
-Lane 43 (cc1 -dL): retail's step-1 accesses stay on move ($s0) and only entry->gfxId is a giv,
-so move's giv takes it (-3($s1)) and is reduced; here CSE folds every move-> access into an
-entry address, the last one takes all and move is not worth while. move->left in step 2, move
-set before Btl_StartEntryAnim: unchanged; move->left for step 1's rec->entries[i] read: worse
-Lane 67: a second move = &entry->move (loop top or before the call), i or live per case block:
-worse (55..77 words)
+NON_MATCHING: register/frame. The loop has retail's shape since lane 142: with move->frames stored
+last, the loop pass keeps every access on move and gives &entry->move a register of its own (as in
+Btl_EffectRevive). Left: retail puts that register and live in $s1, before entry ($s2) and i ($s3);
+here entry comes first, so four registers rotate. In US the frame is also 8 bytes (one dead-pseudo
+slot) too large; EU's is right. Tried: every order of step 1's head and tail, i, entry, move, obj or
+live per case (i alone brings EU from 24 to 17 words), live shared with angle or step, other
+spellings of the count and its test. The permuter only finds more weight for live (an empty loop
+around live++), which is no source
 ================
 */
 void Btl_EffectDispell( btlCtx_t *ctx, btlEffect_t *rec )
@@ -114,12 +108,12 @@ void Btl_EffectDispell( btlCtx_t *ctx, btlEffect_t *rec )
                 move->from.vz = move->pos.vz;
                 move->to.vz = rec->entries[i].move.left;
                 Btl_CircleMoveXZ( move, move->to.vy, move->to.vz );
-                move->ease = 0xE0;
-                move->left = 0x18;
-                move->frames = 0x18;
                 move->to.vx = move->pos.vx;
                 move->to.vy = move->pos.vy;
                 move->to.vz = move->pos.vz;
+                move->ease = 0xE0;
+                move->left = 0x18;
+                move->frames = 0x18;
             }
         }
         lightBackColor.r = lightBackColor.g = lightBackColor.b = 0x20;
@@ -137,7 +131,7 @@ void Btl_EffectDispell( btlCtx_t *ctx, btlEffect_t *rec )
                 move = &entry->move;
                 Btl_EaseMove( move );
                 Btl_PlaceView( move, &obj->view );
-                if ( entry->move.left > 0 ) {
+                if ( move->left > 0 ) {
                     live++;
                 }
             }
