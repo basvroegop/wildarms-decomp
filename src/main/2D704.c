@@ -1,15 +1,19 @@
-// 2D704.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 2D704.c -- the field effects: the records fldEffects, spawned by kind (FLDFX_*) and run each
+// frame, their handlers by kind (the tools' effects: Bombs, P-Glove, Guitar, Skates, Hanpan,
+// Grapple, Tear Drop, Radar; the footprints, the dust and the pieces of a broken actor), and the
+// ground under a place: quarter-tile attributes, the tile ahead, slopes and blocked steps
+// (invented names, R7; unit name a placeholder, boundary evidence in reports/units.md)
 
-#define GRAPPLE_ROPE_AS_ARRAY     /* decision R: see 13CAC.h */
+#define GRAPPLE_ROPE_AS_ARRAY    /* decision R: see 13CAC.h */
 #define MAIN_MENU_RING_AS_FIELDS /* decision N: see 472B0.h */
 #include "common.h"
 #include "main/main.h"
 #include <rand.h>
 #include <abs.h>
 
-// BUG: 13CAC's RECT, declared here as a larger object of unknown size (decision R): this unit
-// keeps its address in a register (Fld_EffectGrapple), which GCC 2.7 does only for an object that is
-// not small data; 13CAC reaches the same RECT through $gp. US and EU exact with this view
+// BUG: 13CAC's RECT, declared here as a larger object of unknown size (decision R): this unit keeps
+// its address in a register (Fld_EffectGrapple), which GCC 2.7 does only for an object that is not
+// small data; 13CAC reaches the same RECT through $gp. US and EU exact with this view
 extern RECT grappleRope[];   // RULE-EXCEPTION: R2, decision R
 // BUG: the loose field D_800D2E0A (unk_6 of the menu record mainMenuRing), not the record
 // (decision N): Fld_EffectGrapple stores it as a scalar of its own (EU orders that store so)
@@ -27,6 +31,8 @@ s32 D_800D305C;
 s32 D_800D3060;
 u16 D_800D3048;
 
+/* ===== The effect records ===== */
+
 /*
 ================
 Fld_ClearEffects
@@ -42,7 +48,8 @@ void Fld_ClearEffects( s32 keep )
 
     effectsMade = 0;
     for ( i = 0, rec = fldEffects; i < 40; i++, rec++ ) {
-        if ( keep <= 0 || ( rec->kind != FLDFX_ORBIT && rec->kind != 13 && rec->kind != FLDFX_SKATES ) ) {
+        if ( keep <= 0
+             || ( rec->kind != FLDFX_ORBIT && rec->kind != 13 && rec->kind != FLDFX_SKATES ) ) {
             rec->kind = 0;
         }
     }
@@ -65,11 +72,13 @@ fldEffect_t *Fld_GetEffect( s32 i )
     return &fldEffects[i];
 }
 
+/* ===== An animation at a place (FLDFX_ANIM, FLDFX_RADAR_MARK) ===== */
+
 /*
 ================
 Fld_StartAnimEffect
 
-Init handler (effectKinds): starts the record's animation id at entry arg2 (flags 0x200 for
+Start handler (effectKinds): starts the record's animation id at entry arg2 (flags 0x200 for
 kind 20); a record tied to an actor (unk_7C) with actor flag 0x100000 runs the actor's script
 of kind unk_4->unk_A (Fld_StartActorScript), unless D_8010E160 is clear and a script runs already
 ================
@@ -156,11 +165,13 @@ void Fld_EffectAnim( fldEffect_t *rec )
     }
 }
 
+/* ===== Scattered round a place (FLDFX_SCATTER, kinds 6..11) ===== */
+
 /*
 ================
 Fld_StartScatter
 
-Init handler (effectKinds): sets the record up by kind from random bits (an offset dx, dz of 0..15
+Start handler (effectKinds): sets the record up by kind from random bits (an offset dx, dz of 0..15
 and a frame k), moving its start unk_70, unk_74 around its direction or a random one, then
 starts its animation id at entry arg2 with the kind's flags (frame k & 3 unless the direction
 was cleared to -1)
@@ -321,11 +332,13 @@ void Fld_EffectScatter( fldEffect_t *rec )
     }
 }
 
+/* ===== The Bombs (FLDFX_BOMBS) ===== */
+
 /*
 ================
 Fld_StartBombs
 
-Init handler (effectKinds): while fewer than 8 run (bombCount), plays sound 10 and starts the
+Start handler (effectKinds): while fewer than 8 run (bombCount), plays sound 10 and starts the
 record's animation 0x25A at entry 2 with a 0x18 x 0x18 extent, and effectShadow's at entry 0x13;
 the record is freed otherwise
 ================
@@ -436,11 +449,13 @@ void Fld_EffectBombs( fldEffect_t *rec )
     }
 }
 
+/* ===== The pieces that bounce (FLDFX_SHARD, FLDFX_PGLOVE) ===== */
+
 /*
 ================
 Fld_StartShard
 
-Init handler (effectKinds): starts the record's animation id at entry arg2 (mirrored at random)
+Start handler (effectKinds): starts the record's animation id at entry arg2 (mirrored at random)
 and sets it up from random bits: unk_64 0..3, unk_68 64..88 (unk_78 192 less), frame 0 and
 unk_18 0..63, a 4 x 4 extent and a direction 0..23; then effectShadow's animation 0x13
 ================
@@ -471,12 +486,12 @@ void Fld_StartShard( fldEffect_t *rec, s32 id, s32 arg2 )
 ================
 Fld_EffectShard
 
-Update handler: circles round unk_70, unk_74 at half the radius unk_64 in the body's direction,
-held back by Fld_BlockStep (the circle stops growing while it is), places the draw area as
-Fld_EffectFootprint does, and on odd counts of unk_6C draws itself and effectShadow at its place. While
-fldRunning is set it rises (body unk_0 0: by unk_68, slowing by 4), then falls back to the
-ground (1, 2: speeding up by 4) and bounces with half the speed unk_78, shrinking the circle on
-odd counts once bouncing; it ends when the bounce speed is 0
+Update handler: circles round unk_70, unk_74 at half the radius unk_64 in the body's direction, held
+back by Fld_BlockStep (the circle stops growing while it is), places the draw area as
+Fld_EffectFootprint does, and on odd counts of unk_6C draws itself and effectShadow at its place.
+While fldRunning is set it rises (body unk_0 0: by unk_68, slowing by 4), then falls back to the
+ground (1, 2: speeding up by 4) and bounces with half the speed unk_78, shrinking the circle on odd
+counts once bouncing; it ends when the bounce speed is 0
 ================
 */
 void Fld_EffectShard( fldEffect_t *rec )
@@ -574,7 +589,7 @@ void Fld_EffectShard( fldEffect_t *rec )
 ================
 Fld_StartPGlove
 
-Init handler (effectKinds): like Fld_StartShard (unk_64 1..3 here), with a random direction and
+Start handler (effectKinds): like Fld_StartShard (unk_64 1..3 here), with a random direction and
 the extent of the actor the record is tied to (unk_7C); starts its animation id at entry arg2
 and effectShadow's at entry 0x13
 ================
@@ -723,6 +738,8 @@ void Fld_EffectPGlove( fldEffect_t *rec )
 }
 #endif
 
+/* ===== The footprints (FLDFX_FOOTPRINT) ===== */
+
 /*
 ================
 Fld_SetFootprints
@@ -751,10 +768,10 @@ s32 Fld_GetFootprints( void )
 ================
 Fld_StartFootprint
 
-Init handler (effectKinds): while fewer than 20 run (footprintCount) and footprintTime is set, moves
-the record by its direction's footprintDX, footprintDZ offsets (on the side footprintSide, which
-flips each time), starts its animation id at the direction's footprintAnims entry (one more on the
-negative side) and colours it grey footprintTime; the record is freed otherwise
+Start handler (effectKinds): while fewer than 20 run (footprintCount) and footprintTime is set,
+moves the record by its direction's footprintDX, footprintDZ offsets (on the side footprintSide,
+which flips each time), starts its animation id at the direction's footprintAnims entry (one more on
+the negative side) and colours it grey footprintTime; the record is freed otherwise
 ================
 */
 void Fld_StartFootprint( fldEffect_t *rec, s32 id, s32 arg2 )
@@ -829,11 +846,13 @@ void Fld_EffectFootprint( fldEffect_t *rec )
     }
 }
 
+/* ===== Circling the leader (FLDFX_ORBIT) ===== */
+
 /*
 ================
 Fld_StartOrbit
 
-Init handler: the body's unk_C -0x300, a random angle in its unk_18 and unk_1A, unk_64 160,
+Start handler: the body's unk_C -0x300, a random angle in its unk_18 and unk_1A, unk_64 160,
 unk_6C 1, unk_68 0; sets up the animation of resource id
 ================
 */
@@ -852,12 +871,12 @@ void Fld_StartOrbit( fldEffect_t *rec, s32 id, s32 arg2 )
 Fld_EffectOrbit
 
 Update handler: circles at radius unk_64 round the leader's place unk_68 frames back (leaderTrailX,
-leaderTrailZ), on the leader's layer, and places the draw area as Fld_EffectFootprint does, drawn while
-the leader has flag 0x1. While fldRunning is set it turns its angles by 0x40 and falls one
-place further back every eighth frame (at most 15) while the leader is not at the place before
-its own, else comes one place nearer (at least 1); while the player's unk_F0 is positive or
-unk_F6 negative the circle shrinks to 8 (16 with worldMode clear), then counts unk_F0 down
-while unk_F6 is positive; otherwise it grows and ends past 160, clearing unk_F6
+leaderTrailZ), on the leader's layer, and places the draw area as Fld_EffectFootprint does, drawn
+while the leader has flag 0x1. While fldRunning is set it turns its angles by 0x40 and falls one
+place further back every eighth frame (at most 15) while the leader is not at the place before its
+own, else comes one place nearer (at least 1); while the player's unk_F0 is positive or unk_F6
+negative the circle shrinks to 8 (16 with worldMode clear), then counts unk_F0 down while unk_F6 is
+positive; otherwise it grows and ends past 160, clearing unk_F6
 ================
 */
 void Fld_EffectOrbit( fldEffect_t *rec )
@@ -927,6 +946,8 @@ void Fld_EffectOrbit( fldEffect_t *rec )
     }
 }
 
+/* ===== Placing an animation ===== */
+
 /*
 ================
 Fld_PlaceAnim
@@ -941,11 +962,13 @@ void Fld_PlaceAnim( fldAnim_t *anim, fldBody_t *body, fldLayer_t *layer )
     anim->pos.vy = ( body->z - layer->scrollY - viewH / 2 ) * scaleY;
 }
 
+/* ===== The Guitar (FLDFX_GUITAR) ===== */
+
 /*
 ================
 Fld_StartGuitar
 
-Init handler for Fld_EffectGuitar: at the party leader's place (z doubled), unk_14 0, a life of 64
+Start handler for Fld_EffectGuitar: at the party leader's place (z doubled), unk_14 0, a life of 64
 frames (unk_74), a random fall unk_10 (-3..4) and sway unk_70 (8..23 either way); sets up the
 animation of resource id
 ================
@@ -1010,11 +1033,13 @@ void Fld_EffectGuitar( fldEffect_t *rec )
     }
 }
 
+/* ===== The Skates (FLDFX_SKATES) ===== */
+
 /*
 ================
 Fld_StartSkates
 
-Init handler: the body's unk_18, unk_1A from the party leader's place, unk_6C from
+Start handler: the body's unk_18, unk_1A from the party leader's place, unk_6C from
 D_800D2F26; sets up the animation of resource id
 ================
 */
@@ -1056,11 +1081,13 @@ void Fld_EffectSkates( fldEffect_t *rec )
     }
 }
 
+/* ===== The Hanpan (FLDFX_HANPAN) ===== */
+
 /*
 ================
 Fld_StartHanpan
 
-Init handler (effectKinds): a 12 x 12 extent raised by 4, unk_24 3, unk_6C from D_800D2F38;
+Start handler (effectKinds): a 12 x 12 extent raised by 4, unk_24 3, unk_6C from D_800D2F38;
 starts its animation id at its direction's hanpanAnims entry less 5, and effectShadow's at entry
 0x13; with unk_6C clear, fills the 16 entries of the trail (hanpanTrailX, hanpanTrailZ,
 hanpanTrailDirs, hanpanTrailAnims) with its place, direction and animation entry
@@ -1341,11 +1368,13 @@ void Fld_EffectHanpan( fldEffect_t *rec )
     }
 }
 
+/* ===== The Grapple (FLDFX_GRAPPLE) ===== */
+
 /*
 ================
 Fld_StartGrapple
 
-Init handler (effectKinds): a 4 x 4 extent raised by 4, unk_6C from D_800D2F2E, the start place
+Start handler (effectKinds): a 4 x 4 extent raised by 4, unk_6C from D_800D2F2E, the start place
 kept in unk_70, unk_74; starts its animation id at its direction's grappleAnims, grappleFlips
 entries (or at entry arg2 with flags 0x20 when unk_6C is set), and clears D_800D305C,
 D_800D3060 and the rect grappleRope with D_800D2F18 set
@@ -1521,7 +1550,8 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 dz = -place->body.fracZ / 16;
                 place->body.fracX %= 16;
                 place->body.fracZ %= 16;
-                if ( grappleRope[0].x == grappleRope[0].w && grappleRope[0].y == grappleRope[0].h ) {
+                if ( grappleRope[0].x == grappleRope[0].w
+                     && grappleRope[0].y == grappleRope[0].h ) {
                     D_800D2F18 = 3;
                     rec->kind = 0;
                 } else {
@@ -1545,11 +1575,13 @@ void Fld_EffectGrapple( fldEffect_t *rec )
     }
 }
 
+/* ===== The Tear Drop (FLDFX_TEAR) ===== */
+
 /*
 ================
 Fld_StartTear
 
-Init handler: keeps where the body starts in unk_70, unk_74; random unk_64 (0..255), unk_6C
+Start handler: keeps where the body starts in unk_70, unk_74; random unk_64 (0..255), unk_6C
 (an angle) and body unk_24 (2..9); sets up the animation of resource id and counts the record
 in D_800D2F1E
 ================
@@ -1595,11 +1627,13 @@ void Fld_EffectTear( fldEffect_t *rec )
     }
 }
 
+/* ===== The Radar (FLDFX_RADAR) ===== */
+
 /*
 ================
 Fld_StartRadar
 
-Init handler (effectKinds): keeps the start place in unk_70, unk_74 and aims from there at the
+Start handler (effectKinds): keeps the start place in unk_70, unk_74 and aims from there at the
 party leader (unk_6C the direction, unk_68 the distance, both in 1/32 units), starting at
 distance 0; starts its animation id at entry arg2 with flags 0x200 and sets D_800D2F24
 ================
@@ -1657,6 +1691,8 @@ void Fld_EffectRadar( fldEffect_t *rec )
         D_800D2F24 = 0;
     }
 }
+
+/* ===== Spawning and running the effects ===== */
 
 /*
 ================
@@ -1760,6 +1796,8 @@ void Fld_FreeEffects( s32 kind )
     }
 }
 
+/* ===== Breaking an actor ===== */
+
 /*
 ================
 Fld_BreakActor
@@ -1849,6 +1887,8 @@ void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
         func_8003B964( actor, x, z, actor->body.y - 0x200, body->layer, 0 );
     }
 }
+
+/* ===== The ground: quarter tiles and tiles ===== */
 
 /*
 ================
@@ -2150,6 +2190,8 @@ void Fld_LoadQuarterAttrs( fldBody_t *body, s32 x, s32 z )
     }
 }
 
+/* ===== Slopes, steps and the actors in the way ===== */
+
 #ifdef NON_MATCHING
 // NON_MATCHING (160 of 330 words; up to the inner loop exact): the distances. Retail computes
 // d = ( x - 4 ) - px in place (x - ( px + 4 ) gives that order, ABS of it folds differently) and
@@ -2312,11 +2354,11 @@ INCLUDE_ASM("asm/main/nonmatchings/2D704", Fld_FindSlope);
 ================
 Fld_BlockStep
 
-Moves body's step *dx, *dz out of the quarter tiles it would run into (Fld_LoadQuarterAttrs sets them
-up around the new place): for the party leader those of kind 5 or more (kind 5 with the player
-record's unk_60 clear only counts D_800D304E), for others any but 0 and 6 (with body flag 0x8)
-or 5 and more. Mode 0x1 stops the step at the first; 0x2 and 0x4 lengthen the probe by 2 for
-some directions. The leader is also kept inside scrollBounds. 1 when the step ends up 0
+Moves body's step *dx, *dz out of the quarter tiles it would run into (Fld_LoadQuarterAttrs sets
+them up around the new place): for the party leader those of kind 5 or more (kind 5 with the player
+record's unk_60 clear only counts D_800D304E), for others any but 0 and 6 (with body flag 0x8) or 5
+and more. Mode 0x1 stops the step at the first; 0x2 and 0x4 lengthen the probe by 2 for some
+directions. The leader is also kept inside scrollBounds. 1 when the step ends up 0
 ================
 */
 s32 Fld_BlockStep( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )

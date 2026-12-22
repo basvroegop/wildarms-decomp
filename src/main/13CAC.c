@@ -39,8 +39,9 @@ u8      *D_800D25DC = (u8 *)0x801A8000;
 s32     resetHeld[2] = { 0, 0 };
 
 // .sbss
-static u8  ropePending[2];   // per record, a ropeLines line is pending (Fld_RunAnim, Fld_AddQuadLists)
-static s32 ropeDepth[2];   // its depth
+static u8  ropePending[2];  // per quad list, its ropeLines line is pending (Fld_RunAnim,
+                            // Fld_AddQuadLists)
+static s32 ropeDepth[2];    // its depth
 
 // .sbss commons: defined here, so this unit reaches them through $gp
 s16 scrollBounds[4];
@@ -222,6 +223,8 @@ void Fld_Resume( s32 flag )
 /*
 ================
 Sys_SeekStream
+
+Seeks to the stream file (streamFileIds) when files are read by id; no caller is known
 ================
 */
 void Sys_SeekStream( void )
@@ -532,7 +535,7 @@ void Sys_InitMouse( void )
 ================
 Sys_ReleasedButtons
 
-The bits of b that are clear in a
+The bits of b that are clear in a: the buttons released, with a held now and b last frame
 ================
 */
 s32 Sys_ReleasedButtons( s32 a, s32 b )
@@ -605,6 +608,8 @@ s32 Sys_PressedButtons( s32 cur, s32 prev )
 /*
 ================
 func_800258EC
+
+0 for any buttons pressed (an empty hook; Sys_ReadPads keeps its result in D_800D2F64)
 ================
 */
 s32 func_800258EC( u32 pressed )
@@ -616,11 +621,11 @@ s32 func_800258EC( u32 pressed )
 ================
 Sys_ReadPads
 
-Reads the controllers once a frame: the battle overlay's reader (Card_PollEvents) in battle modes
-1 and 9, else PadRead, or the two ports' buffers (a pad, or a mouse whose buttons count as the
-padActionMasks actions 18, 19); then the pressed and held buttons (Sys_PressedButtons, Sys_ReleasedButtons),
-and the game's action bits padActions by the masks of padActionMasks. Holding the reset buttons
-sets padActions to -1
+Reads the controllers once a frame: the memory card overlay's reader (Card_PollEvents) on its
+screens MSCREEN_CARD_FILES and MSCREEN_CARD_SAVE, else PadRead, or the two ports' buffers (a pad, or
+a mouse whose buttons count as the padActionMasks actions 18, 19); then the pressed and held buttons
+(Sys_PressedButtons, Sys_ReleasedButtons), and the game's action bits padActions by the masks of
+padActionMasks. Holding the reset buttons sets padActions to -1
 ================
 */
 // R36: no return; falls off the end as retail does, with padActions in $v0 from the last store
@@ -792,6 +797,8 @@ s32 Sys_ReadPads( void )
 /*
 ================
 Sys_GetPadActions
+
+The action bits of the frame, padActions (-1: reset)
 ================
 */
 s32 Sys_GetPadActions( void )
@@ -802,6 +809,8 @@ s32 Sys_GetPadActions( void )
 /*
 ================
 func_8002652C
+
+D_800D2F30, the copy of padActions Sys_ReadPads keeps
 ================
 */
 s32 func_8002652C( void )
@@ -1005,6 +1014,8 @@ void Fld_SetBgColour( s32 r, s32 g, s32 b )
 /*
 ================
 Fld_ResetWindows
+
+Puts the two fldWindows windows back at their screen places: x 8 and 212, y 16
 ================
 */
 void Fld_ResetWindows( void )
@@ -2347,9 +2358,9 @@ void Fld_RedrawWindows( fldLayer_t *rec )
 ================
 Fld_PlaceWindowGrid
 
-Places the grid points of layer rec (frame buffer buf) under the fldWindows windows its flags 0x10000 and
-0x20000 show, and draws them (Fld_DrawLayer); flags 0xC0000000 then say whether any was. Does
-nothing while the geometry offset is held (D_800D2C50 bit 29 with screenStack 13)
+Places the grid points of layer rec (frame buffer buf) under the fldWindows windows its flags
+0x10000 and 0x20000 show, and draws them (Fld_DrawLayer); flags 0xC0000000 then say whether any was.
+Does nothing while the geometry offset is held (D_800D2C50 bit 29 with screenStack 13)
 ================
 */
 void Fld_PlaceWindowGrid( fldLayer_t *rec, s32 buf )
@@ -2721,7 +2732,8 @@ INCLUDE_ASM("asm/main/nonmatchings/13CAC", Fld_StepViewMotion);
 ================
 Fld_InitQuadLists
 
-Sets up the primitives of the two quadLists records and the four lines at ropeLines
+Sets up the quads of both quadLists records (marked used, empty) and the four rope lines
+ropeLines, and clears the layer counts D_8012D750
 ================
 */
 void Fld_InitQuadLists( void )
@@ -2757,6 +2769,8 @@ void Fld_InitQuadLists( void )
 /*
 ================
 Fld_ResetLayerCounts
+
+Clears the layer counts D_8012D750 (as Fld_InitQuadLists does)
 ================
 */
 void Fld_ResetLayerCounts( void )
@@ -2771,6 +2785,8 @@ void Fld_ResetLayerCounts( void )
 /*
 ================
 Fld_ResetAnim
+
+Restarts anim rec: frame -1 (the next step shows frame 0) and no hold
 ================
 */
 void Fld_ResetAnim( fldAnim_t *rec )
@@ -2808,6 +2824,8 @@ void Fld_InitAnim( fldAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 ar
 /*
 ================
 Fld_ClearQuadLists
+
+Empties both quad lists for the next frame, unless D_800D2C50 bit 30 holds the frame
 ================
 */
 void Fld_ClearQuadLists( void )
@@ -2984,9 +3002,9 @@ s32 Fld_PlaceLine( LINE_F2 *p, DVECTOR *xy, s32 x, s32 y, s32 z, s32 dy, s32 pro
 ================
 Fld_QueueItemIcon
 
-Queues the 12 by 12 icon of anim's entry unk_14 (a itemNames entry) as the next quad of
-quadLists[n / 2], placed by Fld_PlaceQuad at the anim's offsets; its depth goes 0x200 further
-for odd n
+Queues the 12 by 12 icon of item anim->entry (its itemNames palette) as the next quad of
+quadLists[n / 2], placed by Fld_PlaceQuad at the anim's pos; its depth goes 0x200 further for odd
+n
 ================
 */
 void Fld_QueueItemIcon( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *view )
@@ -3031,12 +3049,13 @@ void Fld_QueueItemIcon( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *vie
 ================
 Fld_RunAnim
 
-Steps anim (the frame unk_1A of entry unk_14 while the hold unk_18 runs out; unk_1C loops) and
-queues its cell's quads in quadLists[unk_1D / 2] (odd unk_1D: 0x200 deeper). Up to three passes:
-the anim, then copies at the fldWindows windows 1 and 2 (flags 0x4000, 0x8000). Flag 2 with a
-moving view goes through the GTE; flag 4 cuts the cell into 1-pixel strips (rows or columns by
-|unk_21|) that wave with rsin (or stripOffsets); flag 0x20 places the ropeLines line from
-grappleRope instead. Returns 1 when unk_1C runs out (with unk_18 0x8000)
+Steps anim (its frame of its entry while the hold runs out; loops counts the rounds) and queues
+its cell's quads in quadLists[depth / 2] (odd depth: 0x200 deeper); resource 900 is an item icon
+(Fld_QueueItemIcon). Up to three passes: the anim, then copies at the fldWindows windows 1 and 2
+(flags 0x4000, 0x8000). Flag 2 with a moving view goes through the GTE; flag 4 cuts the cell into
+1-pixel strips (rows or columns by |wave|) that wave with rsin (or stripOffsets); flag 0x20
+places the rope line ropeLines from grappleRope instead. Returns 1 when loops runs out (or the
+hold is 0x8000)
 ================
 */
 s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
@@ -3595,6 +3614,8 @@ void Gfx_SetFade( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
 /*
 ================
 Gfx_IsFading
+
+1 while the screen fade still moves its colour (mode set, below the + 0x80 of a held fade)
 ================
 */
 s32 Gfx_IsFading( void )
@@ -3662,7 +3683,8 @@ void Gfx_RunFades( u_long *ot, s32 buf )
         tile = &screenFade.tiles[buf];
         setRGB0( tile, screenFade.r, screenFade.g, screenFade.b );
         AddPrim( ot, tile );
-        SetDrawMode( &screenFade.modes[buf], 0, 0, GetTPage( 0, screenFade.abr, 0, 0 ), &D_800D2548 );
+        SetDrawMode( &screenFade.modes[buf], 0, 0, GetTPage( 0, screenFade.abr, 0, 0 ),
+                     &D_800D2548 );
         AddPrim( ot, &screenFade.modes[buf] );
     }
     if ( D_800D2C50 & 0x40000004 ) {

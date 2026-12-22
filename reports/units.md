@@ -427,6 +427,46 @@ the files), `btl_box.c` (the boxes and the numbers), `btl_debug.c` (the debug ca
 (6491C's sprites .. line sets), `btl_ring.c` (the rings), `btl_camera.c` (placing the camera and
 the light, the handlers, the shake), `btl_shot.c` (the shots and picking them).
 
+**`13CAC`, `2D704`: the field's frame around the layers, and the field effects (lane 122,
+2026-12-22; no boundary moved).** Banners in the two `.c` files and their headers:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 13CAC | resuming the field, another program, the resources | 800248CC-80025504 | `Fld_ReloadMap`, `Sys_LoadUtBin` (UT0/1/2.BIN), `Fld_Resume` (after a menu or a battle), `Sys_SeekStream` (no caller), `Sys_ExecOpening` (asm; runs OPENING.EXE for good), `Menu_EnterOverlayScreen` (loads UT0.OVR), `Sys_GetResource`, `Sys_GetDevBuffer` | .sdata 800D25AC-800D25E0 (the directory "UT0", the fixed buffers); commons `lastResource`, `D_800D2C98`, `D_800D2EF8`, `D_800D2F00` |
+| 13CAC | the controllers and the mouse | 80025504-80026674 | `Sys_InitPads`, `Sys_StopPads`, `Sys_InitMouse`, `Sys_ReleasedButtons`, `Sys_PressedButtons` (with repeat), `func_800258EC` (an empty hook), `Sys_ReadPads` (the action bits), `Sys_GetPadActions`, `func_8002652C`, `Gfx_AddMouseCursor` | .data 800C7654-800C7714 (`padActionMasks`, `repeatActions`, `repeatCounts`); .sdata `resetHeld`; commons `padActions`, `D_800D2F30`; .bss `mouseCursor` |
+| 13CAC | the view | 80026674-80026838 | `Gfx_ResetView` .. `Gfx_IsViewMoved` | - |
+| 13CAC | the layers: colours, rectangles, set-up | 80026838-80027B58 | `Fld_ShowLayers`, `Fld_SetBgColour`, `Fld_ResetWindows`, `Fld_RedrawLayers`, `Fld_FindRect`, `Fld_EnterRect`, `Fld_SetupLayer`, `Fld_PlaceLayer`, `Fld_InitLayerPrims`, `Fld_LoadLayers`, `Fld_InitLayers`, `Fld_SetLayerBorder` | commons `scrollBounds`, `currentRect`, `fldLayerCount`, `bgR`/`bgG`/`bgB`, `partySize` |
+| 13CAC | drawing the layer tiles | 80027B58-8002A0EC | `Fld_DrawLayer` (asm), `Fld_DrawLayerGlow`, `Fld_DrawWorldLayer` | - |
+| 13CAC | the layer grid, the windows, the layers' frame | 8002A0EC-8002B368 | `Fld_ProjectLayer`, `Fld_RedrawWindows`, `Fld_PlaceWindowGrid`, `Fld_PlaceWindows`, `Fld_UpdateLayers`, `Fld_AddWindow`, `Fld_AddLayers` | `fldWindows` (owner open) |
+| 13CAC | the view's motion | 8002B368-8002B510 | `Fld_StepViewMotion` (asm) | - |
+| 13CAC | the quad lists and the animations | 8002B510-8002DAC4 | `Fld_InitQuadLists`, `Fld_ResetLayerCounts`, `Fld_ResetAnim`, `Fld_InitAnim`, `Fld_ClearQuadLists`, `Fld_PlaceQuad`, `Fld_PlaceLine`, `Fld_QueueItemIcon`, `Fld_RunAnim`, `Fld_AddQuadLists` | .data 800C7714 (`iconCorners`); .sbss 800D29C8 (`ropePending`, `ropeDepth`); common `grappleRope`; `quadLists`, `ropeLines`, `quadAreas` (owners open) |
+| 13CAC | the fades | 8002DAC4-8002E8C0 | `Gfx_InitFade`, `Gfx_StartFade`, `Gfx_SetFade`, `Gfx_IsFading`, `Gfx_RunFades` (also the colour fade `D_8011FB28` and `D_80120340`) | `screenFade` (owner open) |
+| 13CAC | the draw areas | 8002E8C0-8002EC48 | `Gfx_ClipToScreen`, `Gfx_AddDrawArea`, `Gfx_AddScreenArea` | - |
+| 13CAC | the place name | 8002EC48-8002EF2C | `Fld_DrawPlaceName` (`placeNames`, under the player) | common `placeNameRise`; `placeNameW`, `placeNameSprts`, `placeNameModes` |
+| 2D704 | the effect records | 8003E324-8003E3BC | `Fld_ClearEffects`, `Fld_GetEffect` | - |
+| 2D704 | the handlers by kind | 8003E3BC-800426A0 | a start and an update handler per kind of `effectKinds` (`FLDFX_*`), `Fld_Start*`/`Fld_Effect*`: an animation (1, 20), scattered (2, 6..11), the Bombs (3), the pieces (4; the P-Glove's 13, 21), the footprints (5; `Fld_SetFootprints`, `Fld_GetFootprints`), circling the leader (12), `Fld_PlaceAnim`, the Guitar (14), the Skates (15), the Hanpan (16), the Grapple (17), the Tear Drop (18), the Radar (19) | .data 800C7DE4-800C7F54 (`footprintAnims`/`Flips`/`DX`/`DZ`, `hanpanAnims`/`Flips`, `grappleAnims`/`Flips`, `effectKinds`); commons `footprintTime`, `footprintSide`, `bombCount`, `footprintCount`, `D_800D305C`, `D_800D3060` |
+| 2D704 | spawning and running the effects | 800426A0-800428E0 | `Fld_SpawnEffect`, `Fld_RunEffects`, `Fld_CountEffects`, `Fld_FreeEffects` | .sdata `effectFrames`; common `effectsMade`; `fldEffects` (owner open) |
+| 2D704 | breaking an actor | 800428E0-80042D68 | `Fld_BreakActor` (a thrown actor lands; the script's command) | .data `shardDX`, `shardDY` |
+| 2D704 | the ground: quarter tiles and tiles | 80042D68-80043E34 | `Fld_GetQuarterAttr`, `Fld_ReadTileAhead`, `Fld_GetActorTileWord`, `Fld_GetActorTile`, `Fld_LoadQuarterAttrs` | .data `D_800C7F64`; .bss `quarterAttrs` |
+| 2D704 | slopes, steps and the actors in the way | 80043E34-80044B08 | `Fld_FindSlope` (asm), `Fld_BlockStep`, `Fld_LeaderHitsActor` | - |
+
+13CAC holds the field's frame around the layers: everything the field's frame (1EEF4's `Fld_Frame`,
+10770's main loop) calls to set up, draw and finish a frame, with the controllers and the resources
+in front. Its head (`Fld_ReloadMap` .. `Sys_GetDevBuffer`) sits where section 3 allows the unit to
+start anywhere from 800248B8 to 80025208: `Fld_Resume` calls 12B34's map reads, so the head could
+close 12B34's file instead. The effect kinds of 2D704 follow `effectKinds`' order (1-5, 12, 14-19;
+the handlers of 13 and 21 follow the pieces of 4, which they share), with `Fld_PlaceAnim` between
+12 and 14, so the handlers read as one file written kind by kind. The ground group (the quarter
+tiles, the tile ahead, slopes and steps) is used by 1EEF4's steps and 281D4's actors and could be a
+file of its own; no rodata, data or `$gp` evidence cuts it from the effects.
+
+Suggested files: `sys_res.c` (13CAC's head: resuming, OPENING.EXE, the resources), `sys_pad.c`
+(the controllers and the mouse), `gfx_view.c` (the view), `fld_layer.c` (the layers: set-up,
+drawing, the grid and the windows, the view's motion), `fld_anim.c` (the quad lists and the
+animations), `gfx_fade.c` (the fades and the draw areas), `fld_placename.c`; `fld_effect.c` (2D704's
+records, handlers, spawning and `Fld_BreakActor`), `fld_ground.c` (the quarter tiles .. the actors
+in the way).
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`
