@@ -359,7 +359,7 @@ extern s16              floorDamage[3];     // 10, 100, 500 (Fld_StepDamageFloor
 extern s16              knockBackDamage;    // 8 (Fld_KnockBack)
 extern char             charNames[][17];    // by character id (CHAR_*): "Rudy", "Jack",
                                             // "Cecilia", "Hanpan"; 17 bytes each (also read by
-                                            // menu_list, menu_window, menu_party, menu_skill,
+                                            // menu_list, menu_text, menu_party, menu_skill,
                                             // btl_status, btl_unit, btl_partywin, btl_memberwin,
                                             // menu_name, menu_shop)
 extern char             classNames[4][19];  // the class names ("Outcast", "Swordsman",
@@ -494,7 +494,7 @@ extern u_long *const    ut0Buffer;          // the last word of the tables: a lo
                                             // 0x801B0000 (Menu_EnterOverlayScreen, btl_main)
 
 // the fonts, in the unattributed zero table 0x8001F110-0x80020910 after the tables (read by
-// menu_window)
+// menu_text)
 extern u8               fontGlyphs[][96 * 16]; // 96 glyphs of 8x16 pixels (16 bytes) per font
 
 #endif /* MAIN_GAME_TABLES_H */

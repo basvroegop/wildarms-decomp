@@ -95,7 +95,7 @@ extern menuPanel_t       saveInfoPanel;
 extern menuPanel_t       saveAskPanel;
 extern DR_MODE          cardBackdropModes[2];  // the mode of UT0.OVR's colour square, per frame
                                             // (Card_DrawFileScreen); main has no user. It follows
-                                            // menu_window's glyph shadow glyphShadow, whose 0x90
+                                            // menu_text's glyph shadow glyphShadow, whose 0x90
                                             // bytes (glyphH * 9) end here
 extern menuPanel_t       cardAskPanel;
 extern menuPanel_t       cardOnePanel;

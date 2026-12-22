@@ -19,7 +19,7 @@ typedef struct fldActor_s fldActor_t;                   // fld_actor.h
 typedef struct screenFade_t screenFade_t;             // gfx_fade.h
 
 /* Move cur one step toward target, without passing it (invented names, R7): gfx_fade's
-   Gfx_RunFades steps each colour component of its fades this way, and menu_window's
+   Gfx_RunFades steps each colour component of its fades this way, and menu_sprite's
    Menu_StepSprites a sprite's brightness and size. The test on the assignment's value is what
    retail shows: with the assignment as a statement of its own, Gfx_RunFades loses 0x40 bytes of its
    (unused) stack temporaries and reaches the targets through the current values' addresses */
@@ -719,11 +719,11 @@ typedef struct {
 #define SCREEN_CENTRE_Y         120
 
 // The settings block at 0x80134268 (the menu_optionpage menu pages edit it; used by gfx_screen,
-// fld_load, sys_pad, fld_layer, fld_anim, gfx_fade, menu_window, menu_optionpage, btl_main, ...;
-// invented names, R7). Its start is not known: 0x80134250 is also referenced. The options list of
-// the main menu (optionEntries: "Controller", "MVS", "Sound", "Screen Svr", "Cursor", "Screen",
-// ...) opens page n of Menu_OptionPageWindow for its entry n; each member below is named by the
-// labels its page shows (the tables after optionHelp)
+// fld_load, sys_pad, fld_layer, fld_anim, gfx_fade, menu_text .. menu_window, menu_optionpage,
+// btl_main, ...; invented names, R7). Its start is not known: 0x80134250 is also referenced. The
+// options list of the main menu (optionEntries: "Controller", "MVS", "Sound", "Screen Svr",
+// "Cursor", "Screen", ...) opens page n of Menu_OptionPageWindow for its entry n; each member below
+// is named by the labels its page shows (the tables after optionHelp)
 typedef struct {
     u8  soundMode;                  // page 2, "Sound": SOUND_STEREO or SOUND_MONO (soundLabels),
                                     // passed to Snd_SetMono
@@ -1083,7 +1083,7 @@ typedef struct {
 
 // The field map block fldMap (used by sys_main, fld_load, sys_res, fld_layerinit, fld_layer,
 // fld_player, fld_leaderanim, fld_actor, fld_actorstate, fld_effect, fld_contact, fld_script,
-// fld_expr, menu_window, menu_skill, menu_tools, sys_print, btl_state and the map programs;
+// fld_expr, menu_text, menu_skill, menu_tools, sys_print, btl_state and the map programs;
 // invented names, R7): the state of the field script, then pointers into the loaded map data, most
 // of them set by Fld_LoadMapData (fld_script) from the table at base. One object: Fld_LoadMapData
 // and Fld_LoadMapImages (fld_load) hold a member's address in a register and reach it through that.

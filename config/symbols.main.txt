@@ -1966,7 +1966,7 @@ effectBin = 0x800D2EB6;
 mainTargetSlot = 0x800D303C;
 mainTargetGroup = 0x800D3050;
 tricksterSlots = 0x800DCCC8;
-// fld_contact .. fld_expr and menu_window: the leftovers (lane 126)
+// fld_contact .. fld_expr and menu_text: the leftovers (lane 126)
 floorDamage = 0x80011AB0;
 knockBackDamage = 0x80011AB6;
 commonScripts = 0x80019B08;
@@ -2166,7 +2166,8 @@ saveScreenMode = 0x800D2DF0;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
-// system of menu_window (Menu_*, include/main/menu_window.h) and the main menu helpers of menu_main.
+// system of menu_text .. menu_window (Menu_*, include/main/menu_window.h) and the main menu helpers of
+// menu_main.
 Menu_InitTextBox = 0x80052174; // type:func
 Menu_SetGlyphLayout = 0x80052210; // type:func
 Menu_ResetGlyphs = 0x80052288; // type:func
@@ -3819,7 +3820,7 @@ Menu_DrawBestRunners = 0x800B02A0; // type:func
 Menu_OpenBestRunners = 0x800B04FC; // type:func
 Menu_CloseBestRunners = 0x800B058C; // type:func
 Menu_BestRunnersInput = 0x800B05B4; // type:func
-// menu_window (lane 126)
+// menu_text (lane 126)
 Menu_DrawTextLines = 0x8005403C; // type:func
 // btl_turn, btl_status, btl_target, btl_spellcmd, btl_enemyhit, btl_upperstart: the sizes of a unit, the action files, aiming, bursts (lane 126)
 Btl_GetMonstersSizeKind = 0x8006E3D0; // type:func
@@ -3848,7 +3849,7 @@ Btl_StartAbsorbableCastRing = 0x800A2C08; // type:func
 Btl_StartHitBurst = 0x800A2D5C; // type:func
 Btl_StartCriticalBurst = 0x800A2E04; // type:func
 Btl_StartEnterEffect = 0x800A2E80; // type:func
-// fld_contact .. fld_expr and menu_window: the leftovers (lane 126)
+// fld_contact .. fld_expr and menu_text: the leftovers (lane 126)
 Fld_StartViewZoom = 0x80044F64; // type:func
 Fld_ClearViewZoom = 0x80044F78; // type:func
 Fld_StepViewZoom = 0x80044F88; // type:func

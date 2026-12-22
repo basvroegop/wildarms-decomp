@@ -1,9 +1,10 @@
 // menu_window.h -- the window system: panels, windows, menu sprites and the text box
 //
-// Owner: menu_window, the unit that defines the panel, window, sprite, text and text box helpers
-// declared at the end. Every menu unit (menu_main, menu_party, menu_item, menu_skill,
-// menu_equip, menu_status, menu_optionpage, menu_tools, sys_print, btl_menu, btl_partywin,
-// btl_memberwin, menu_shop, menu_controller, menu_map, menu_saver) builds on these types.
+// Owners: menu_text, menu_panel, menu_sprite and menu_window, the units that define the text box,
+// panel, sprite, window and draw helpers declared at the end (one unit, menu_window, until lane
+// 140). Every menu unit (menu_main, menu_party, menu_item, menu_skill, menu_equip, menu_status,
+// menu_optionpage, menu_tools, sys_print, btl_menu, btl_partywin, btl_memberwin, menu_shop,
+// menu_controller, menu_map, menu_saver) builds on these types.
 
 #ifndef MAIN_MENU_WINDOW_H
 #define MAIN_MENU_WINDOW_H
@@ -37,9 +38,8 @@ enum {
 #define PANELF_BG_DIM       ( PANELF_BG_THIRD | PANELF_BG_HALF )
 
 // A menu panel (0x18 bytes; invented name, R7): a framed box that fades in and out. Used by
-// fld_script, menu_window, menu_main, menu_optionpage, menu_tools, sys_print, menu_shop,
-// menu_controller, menu_map, menu_saver; a window starts with one, and the menu_window helpers step
-// through arrays of them
+// menu_panel and every menu unit; a window starts with one, and the helpers Menu_AddPanels,
+// Menu_OpenWindow and Menu_CloseWindow step through arrays of them
 typedef struct {
     s16     state;      // PANEL_OPENING..PANEL_CLOSED
     s16     flags;      // PANELF_*
@@ -221,7 +221,7 @@ typedef struct {
     DR_MODE     edgeMode;
 } menuPanelPrims_t;
 
-// A panel frame style (6 bytes; invented name, R7): menu_window's panelStyles, by PANELF_STYLE
+// A panel frame style (6 bytes; invented name, R7): menu_panel's panelStyles, by PANELF_STYLE
 typedef struct {
     s16     tpage;              // texture page
     u16     clut;
@@ -250,7 +250,7 @@ typedef struct {
 #define TEXT_POS( line )    ( ( line )->text + ( line )->pos )
 
 // The typing speed of the text box (code 21 of Menu_RunTextCode; invented names, R7). One object:
-// menu_window reaches count absolutely (a common's sym+4, AGENTS.md section 2, aspsx 2.6x), and
+// menu_text reaches count absolutely (a common's sym+4, AGENTS.md section 2, aspsx 2.6x), and
 // stores to rate are ordered like struct stores
 typedef struct {
     s32     rate;           // frames per character
@@ -265,7 +265,7 @@ typedef struct {
 #define TEXTBOX_DONE        4   // read, or answered (Menu_EndText)
 
 // The text box (invented names, R7), driven by Menu_OpenTextBox / Menu_CloseTextBox (used by
-// fld_script, menu_window, menu_shop, menu_controller, menu_saver)
+// fld_script, menu_text, menu_shop, ut0's card_files)
 typedef struct {
     RECT            glyphRect;  // the VRAM rectangle of the next glyph (Menu_LoadGlyph)
     menuPanel_t     panel;
@@ -305,75 +305,25 @@ extern menuWindow_t *windowStack[];
 
 extern menuWindow_t mainMenuWindows[];  /* the main menu's windows, 0x2C-byte stride (menu_main,
                                            menu_optionpage); owner open */
-extern menuTextBox_t textBox;           // the text box (fld_script, menu_window, menu_shop,
-                                        // menu_controller, menu_saver); owner open
+extern menuTextBox_t textBox;           // the text box (fld_script, menu_text, menu_shop);
+                                        // owner open
 extern menuPanel_t  screenPanel;        // a panel of the menu screens (menu_shop: the Crest Graphs
                                         // left; menu_controller, menu_map, menu_saver: the
                                         // screen's own);
                                         // owner open
 
 //
-// menu_window.c
+// menu_text.c
 //
 
-// menu_window .sdata
-extern s32          textBoxCount;   /* boxes in textBoxList */
-extern s32          textReturnDepth; /* strings on textReturns */
-extern s32          loadReturnDepth; /* strings on loadReturns */
-extern u8           fontIndex;      /* the font of fontGlyphs (Menu_GetGlyph) */
-extern s32          panelCount;         /* panels in panelList */
-extern s32          spriteCount;        /* sprites in spriteList */
-extern s32          textSprtCount;  /* what the last frame took from each pool below: */
-extern s32          sprtCount;      /* Menu_BeginFrame clears the counts, and nothing */
-extern s32          tpageCount;     /* reads them (invented names, R7) */
-extern s32          cursorCount;
-extern s32          semiSprtCount;
-extern s32          semiTPageCount;
+// .sdata
+extern s32          textBoxCount;       /* boxes in textBoxList */
+extern s32          textReturnDepth;    /* strings on textReturns */
+extern s32          loadReturnDepth;    /* strings on loadReturns */
+extern u8           fontIndex;          /* the font of fontGlyphs (Menu_GetGlyph) */
 
-// menu_window .data: the frame sprites' texture windows (Menu_DrawPanel) and the frame styles
-extern RECT             frameTwRects[9];
-extern RECT             framePlaces[9];     /* the frame sprites' places and sizes on a panel: a
-                                               negative value counts from the far edge
-                                               (Menu_PlacePanelPrims) */
-extern menuPanelStyle_t panelStyles[4];
-
-// menu_window .data: the panel state handlers, by state (Menu_StepPanels runs them below
-// PANEL_CLOSED; 0 is unused)
-extern void             (*panelStateHandlers[7])( menuPanel_t *panel );
-
-// menu_window .sbss: the OT and panel the draw helpers use (Menu_SetDrawTarget)
-extern u_long           *drawOt;
-extern menuPanel_t      *drawPanel;
-
-// .sbss commons menu_window reaches through $gp (owners open)
-extern s32              panelPrimCount;     /* records of panelPrims used this frame */
-extern s32              spriteX;            /* sprite origin x, y (Menu_SetSpritePos) */
-extern s32              spriteY;
-extern s32              windowX;            /* window origin x, y (Menu_MoveWindow) */
-extern s32              windowY;
-
-// menu_window .bss: the panel records (12 per frame buffer), then the primitive pools, one half per
-// frame buffer (Menu_InitPrimPools sets them up, Menu_BeginFrame rewinds the cursors below to the
-// current half)
-extern menuPanelPrims_t panelPrims[2][12];
-extern SPRT             textSprtPool[2][500]; /* Menu_Printf */
-extern SPRT             sprtPool[2][100];   /* Menu_DrawSprt */
-extern SPRT             fadeSprts[2][1];    /* Menu_DrawSprtFade, on a fading panel */
-extern DR_MODE          tpagePool[2][30];   /* Menu_SetTPage */
-extern menuCursorPrims_t cursorPool[2][4];  /* Menu_DrawCursor */
-extern SPRT             semiSprtPool[2][2]; /* Menu_DrawSemiSprt */
-extern DR_MODE          semiTPagePool[2][2]; /* Menu_SetSemiTPage */
-
-// the pool cursors: .sbss commons menu_window reaches through $gp (owners open)
-extern SPRT             *nextTextSprt;
-extern SPRT             *nextSprt;
-extern DR_MODE          *nextTPage;
-extern menuCursorPrims_t *nextCursor;
-extern SPRT             *nextSemiSprt;
-extern DR_MODE          *nextSemiTPage;
-
-// the glyph layout in VRAM (Menu_SetGlyphLayout) and the text state: .sbss commons menu_window
-// reaches through $gp (owners open)
+// the glyph layout in VRAM (Menu_SetGlyphLayout) and the text state: .sbss commons menu_text
+// reaches through $gp
 extern s16              glyphVramX;         /* VRAM x, y of the first line */
 extern s16              glyphVramY;
 extern s16              glyphH;             /* glyph height: 16 or 12 */
@@ -384,9 +334,7 @@ extern s16              textLineH;          /* line height of the text box: 16 *
 extern menuTextDelay_t  typeSpeed;
 extern s32              textWait;           /* frames left of a wait (code 22) */
 
-// read only by menu_window so far (owners open: commons and bss without an owner)
-extern u_long           savedSp;            /* the stack pointer Menu_DrawWindows saves */
-extern DR_MODE          spriteTw[2];        /* the sprites' texture window, per frame buffer */
+// read only by menu_text so far (owners open: commons and bss without an owner)
 extern menuGlyphPrim_t  textBoxPrims[];     /* the text box's glyph sprites, 2 per line */
 extern u_long           glyphBuf[];         /* glyph buffers (Menu_ResetGlyphs clears them) */
 extern u_long           glyphShadow[];      /* the glyph's shadow (Menu_RenderGlyph) */
@@ -398,13 +346,91 @@ extern char             *textReturns[20];   /* Menu_RunTextCode's return stack o
 extern u8               *loadReturns[4];    /* Menu_LoadText's return stack of strings */
 extern char             numberText[0x30];   /* Menu_LoadText's number text */
 extern menuTextBox_t    *textBoxList[];     /* the text box list (Menu_SetupTextBox) */
-extern char             printfText[];       /* Menu_Printf's text buffer */
+
+//
+// menu_panel.c
+//
+
+// .data: the frame sprites' texture windows (Menu_DrawPanel) and the frame styles
+extern RECT             frameTwRects[9];
+extern RECT             framePlaces[9];     /* the frame sprites' places and sizes on a panel: a
+                                               negative value counts from the far edge
+                                               (Menu_PlacePanelPrims) */
+extern menuPanelStyle_t panelStyles[4];
+
+// .data: the panel state handlers, by state (Menu_StepPanels runs them below PANEL_CLOSED; 0 is
+// unused)
+extern void             (*panelStateHandlers[7])( menuPanel_t *panel );
+
+// .sdata, a .sbss common it reaches through $gp, and .bss: the panel records (12 per frame buffer)
+extern s32              panelCount;         /* panels in panelList */
+extern s32              panelPrimCount;     /* records of panelPrims used this frame */
+extern menuPanelPrims_t panelPrims[2][12];
+
+// read only by menu_panel so far (owner open)
 extern menuPanel_t      *panelList[];       /* the panel list (Menu_AddPanel) */
+
+//
+// menu_sprite.c
+//
+
+// .sdata, and .sbss commons it reaches through $gp
+extern s32              spriteCount;        /* sprites in spriteList */
+extern s32              spriteX;            /* sprite origin x, y (Menu_SetSpritePos) */
+extern s32              spriteY;
+
+// read only by menu_sprite so far (owners open)
+extern DR_MODE          spriteTw[2];        /* the sprites' texture window, per frame buffer */
 extern menuSprite_t     *spriteList[];      /* the sprite list (Menu_AddSprite) */
 extern s32              spriteOrder[];      /* the sprite list's indices */
 
+//
+// menu_window.c
+//
+
+// .sbss commons it reaches through $gp, and a common only it reads (owner open)
+extern s32              windowX;            /* window origin x, y (Menu_MoveWindow) */
+extern s32              windowY;
+extern u_long           savedSp;            /* the stack pointer Menu_DrawWindows saves */
+
+// .sdata: what the last frame took from each pool below: Menu_BeginFrame clears the counts, and
+// nothing reads them (invented names, R7)
+extern s32              textSprtCount;
+extern s32              sprtCount;
+extern s32              tpageCount;
+extern s32              cursorCount;
+extern s32              semiSprtCount;
+extern s32              semiTPageCount;
+
+// .sbss: the OT and panel the draw helpers use (Menu_SetDrawTarget)
+extern u_long           *drawOt;
+extern menuPanel_t      *drawPanel;
+
+// .bss: the primitive pools, one half per frame buffer (Menu_InitPrimPools sets them up,
+// Menu_BeginFrame rewinds the cursors below to the current half)
+extern SPRT             textSprtPool[2][500]; /* Menu_Printf */
+extern SPRT             sprtPool[2][100];   /* Menu_DrawSprt */
+extern SPRT             fadeSprts[2][1];    /* Menu_DrawSprtFade, on a fading panel */
+extern DR_MODE          tpagePool[2][30];   /* Menu_SetTPage */
+extern menuCursorPrims_t cursorPool[2][4];  /* Menu_DrawCursor */
+extern SPRT             semiSprtPool[2][2]; /* Menu_DrawSemiSprt */
+extern DR_MODE          semiTPagePool[2][2]; /* Menu_SetSemiTPage */
+
+// the pool cursors: .sbss commons it reaches through $gp
+extern SPRT             *nextTextSprt;
+extern SPRT             *nextSprt;
+extern DR_MODE          *nextTPage;
+extern menuCursorPrims_t *nextCursor;
+extern SPRT             *nextSemiSprt;
+extern DR_MODE          *nextSemiTPage;
+
+// read only by Menu_Printf (owner open)
+extern char             printfText[];       /* its text buffer */
+
 // The function names below are invented from what the code does (R7): the text box, the panels,
 // the sprites, the windows and the draw helpers of the current panel (Menu_SetDrawTarget)
+
+// menu_text.c
 void Menu_InitTextBox( void );
 void Menu_SetGlyphLayout( s32 color );
 void Menu_ResetGlyphs( menuTextBox_t *box, s32 first, s32 last );
@@ -422,6 +448,8 @@ s32  Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags );
 u_long *Menu_RenderGlyph( u16 c, u_long *buf, s16 color );
 s32  Menu_ReadChar( u8 *str, s32 *len, u16 *code );
 u8   *Menu_GetGlyph( u16 c );
+
+// menu_panel.c
 void Menu_ClearPanelPrims( void );
 void Menu_InitPanelPrims( void );
 void Menu_PlacePanelPrims( menuPanelPrims_t *rec, RECT *rect, s32 buf );
@@ -442,6 +470,8 @@ void Menu_PanelFadeOut( menuPanel_t *panel );
 void Menu_PanelClosed( menuPanel_t *panel );
 void Menu_StepPanels( void );
 void Menu_DrawPanel( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth );
+
+// menu_sprite.c
 void Menu_ClearSprites( void );
 menuSprite_t *Menu_GetSprite( s32 i );
 void Menu_SetSpriteUV( menuSprite_t *sprite, s32 u, s32 v );
@@ -454,6 +484,8 @@ void Menu_UnhoverSprite( s32 i );
 s32  Menu_HitSprite( s32 x, s32 y );
 void Menu_StepSprites( void );
 void Menu_DrawSprites( u_long *ot, s32 buf );
+
+// menu_window.c
 void Menu_ClearWindows( void );
 #ifndef FUNC_80056510_UNPROTOTYPED    // menu_window defines it with an int flags (see there)
 s32  Menu_AddWindow( menuWindow_t *win, s32 (*fn)(), RECT *rect, s16 flags );

@@ -8,7 +8,7 @@
 #include "main/game_state.h"
 #include "main/fld_actor.h"
 
-extern RECT             textPanelRects[];   // .data: the text box panel rects (menu_window); [3]
+extern RECT             textPanelRects[];   // .data: the text box panel rects (menu_text); [3]
                                             // the choice panel's, [4]..[6] infoPanel's ([4] and [5]
                                             // the timer without and with tenths)
 extern s32              currentArea;         // returned by Fld_GetArea, -1 for none
