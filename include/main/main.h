@@ -26,7 +26,6 @@
 #include "main/fld_load.h"
 #include "main/sys_res.h"
 #include "main/sys_pad.h"
-#include "main/fld_layerinit.h"
 #include "main/fld_layer.h"
 #include "main/fld_anim.h"
 #include "main/gfx_fade.h"

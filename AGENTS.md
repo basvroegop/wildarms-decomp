@@ -164,7 +164,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     `symbols.opening.txt` geven ze hun adres per programma.
   - **Matched:** een functie in een gedeeld bestand telt als matched in elk programma dat het bestand linkt.
 - **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **90 units** (na lane 142)
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **89 units** (na lane 142)
   (`src/main/<prefix>_<onderwerp>.c`, verzonnen namen). Bewijs, zekerheid, open grenzen en het bestandsplan staan in
   `reports/units.md`.
 - **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
@@ -240,12 +240,12 @@ modules en alle workers:
   - **Na een hernoeming of splitsing:** `tools/dk make split`, en verwijder de objecten van de oude namen onder
     `build/` (of bouw schoon). `make progress` en `make diff` lezen elk object dat er staat, dus oude objecten geven
     foute cijfers.
-- **Bestanden gesplitst (lanes 135-140, 2026-12-22): klaar.** Main heeft nu **90** eigen bronbestanden (45 vóór lane
+- **Bestanden gesplitst (lanes 135-140, 2026-12-22): klaar.** Main heeft nu **89** eigen bronbestanden (45 vóór lane
   135; 91 tot lane 142), opening twee. Geen grens geweigerd; de bytes zijn gelijk. Een groene gate bewijst alleen dat een grens *kan*,
   niet dat het origineel hem had.
   - `fld_actor` -> `fld_leaderanim`, `fld_actor`, `fld_actorstate`; `fld_effect` -> `fld_effect`, `fld_ground`;
   - `fld_program` + `fld_player` -> `fld_program`, `fld_player` (tot lane 142 ook `fld_party`);
-  - `fld_layer` -> `sys_res`, `sys_pad`, `fld_layerinit`, `fld_layer`, `fld_anim`, `gfx_fade`;
+  - `fld_layer` -> `sys_res`, `sys_pad`, `fld_layer` (tot lane 142 ook `fld_layerinit`), `fld_anim`, `gfx_fade`;
   - `fld_script` -> `fld_contact`, `menu_list`, `game_item`, `game_spell`, `fld_tool`, `fld_script`, `fld_expr` (lane 136;
     alleen de common `partySize` gaat over de grenzen, en elke handlertabel houdt haar type in haar eigen header);
   - lane 137: `btl_main` -> `sys_meter`, `btl_main`, `btl_util`; `btl_turn` + `btl_state` -> `btl_model`, `btl_turn`,
@@ -276,9 +276,9 @@ modules en alle workers:
   aan de gedeelde bestanden, de libraryobjecten en opening: de regel klopt.
   - **Vier grenzen erbij (besluit orchestrator):** `menu_prim`, `btl_monsterwin`, `menu_name` (na `game_save`) en
     `menu_runners` beginnen waar EU een nieuw object begint. Ook `title_main` | `movie_play` is zo bewezen.
-  - **Weer samengevoegd (besluit van de gebruiker, lane 142):** `fld_party` + `fld_player` = `fld_player`. Hun commons
-    staan in EU door elkaar in één ononderbroken reeks: waarschijnlijk was het één bestand. Voor `fld_layerinit` |
-    `fld_layer` geldt hetzelfde.
+  - **Weer samengevoegd (besluit van de gebruiker, lane 142):** `fld_party` + `fld_player` = `fld_player`, en
+    `fld_layerinit` + `fld_layer` = `fld_layer`. Van elk paar staan de commons in EU door elkaar in één ononderbroken
+    reeks: waarschijnlijk was het telkens één bestand. De bytes zijn gelijk; de dubbele definities zijn weg.
   - **Open:** `btl_monsterwin` en `btl_partywin` kunnen één bestand zijn; `game_save` kan het eind van `menu_screen` zijn;
     `menu_main` | `menu_party` ligt waarschijnlijk na `Menu_RunPartyMenu`.
   - **Grens van de methode:** EU zwijgt waar een bestand geen eigen commons of statics heeft. Bewijs:
@@ -1359,7 +1359,7 @@ Klaar (2026-11-24):
 Open:
 1. ~~Tooling in C~~: klaar (`make diff`, `make rules`, `make progress`).
 2. ~~PsyQ-libs~~: klaar (PsyQ 3.7, 238 objecten afgesplitst, 507 functies ORIGINAL-ASM). Open: lib-bss.
-3. ~~Unitgrenzen~~: klaar (90 units: 91 na lane 140, de laatste splitsing, en daarna samengevoegd in lane 142); per grens het bewijs in
+3. ~~Unitgrenzen~~: klaar (89 units: 91 na lane 140, de laatste splitsing, en twee paren weer samengevoegd in lane 142); per grens het bewijs in
    `reports/units.md` §3 en §11.
    - **Open:** 10 grensposities met lage zekerheid.
    - **`menu_party` gesplitst (2026-12-03)** op de aparte literalkopieën: `menu_party` | `menu_skill` (0x8005AFAC,

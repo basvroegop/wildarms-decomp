@@ -1,5 +1,5 @@
-// fld_layer.h -- what fld_layer.c defines: drawing the field's layers and windows, the view's
-// motion
+// fld_layer.h -- what fld_layer.c defines: the view, the layers' set-up, drawing the field's layers
+// and windows, the view's motion
 
 #ifndef MAIN_FLD_LAYER_H
 #define MAIN_FLD_LAYER_H
@@ -39,6 +39,15 @@ typedef struct {
 // 0x48 and the end word. An invented name (R7) after the SDK's (Fld_InitLayers, menu_screen's
 // Menu_InitScreens)
 #define setLineF5( p )  ( ( p )->tag = 0x07000000, ( p )->code = 0x48, ( p )->end = 0x50005000 )
+
+// .sbss commons this unit reaches through $gp (defined here)
+extern s16              scrollBounds[4];    // the bounds of Fld_EnterRect's
+                                            // rectangle, x0, z0, x1, z1 ([1].. absolute)
+extern u8               fldLayerCount;      // records used in fldLayers
+
+extern u8               bgB;                // .sbss commons: the background colour
+extern u8               bgG;                // Fld_SetBgColour keeps
+extern u8               bgR;
 
 extern POLY_F4          fldWindowBoxes[2][2];  // per fldWindows window, per frame buffer
 extern lineF5_t         fldWindowLines[2][2];  // the outline of each fldWindows window, per frame
@@ -90,6 +99,28 @@ extern s16              viewRows;           // and the period of Fld_ProjectLaye
 //
 // fld_layer.c
 //
+
+/* ===== The view ===== */
+void Gfx_ResetView( view_t *view );
+void Gfx_TurnView( view_t *view, s32 x, s32 y, s32 z );
+void Gfx_ResetViewTurn( view_t *view );
+void Gfx_MoveView( view_t *view, s32 x, s32 y, s32 z );
+void Gfx_ResetViewMove( view_t *view );
+s32  Gfx_IsViewMoved( view_t *view );
+
+/* ===== The layers: colours, rectangles and set-up ===== */
+void Fld_ShowLayers( s32 flags );
+void Fld_SetBgColour( s32 r, s32 g, s32 b );
+void Fld_ResetWindows( void );
+void Fld_RedrawLayers( s32 arg0 );
+s32  Fld_FindRect( s32 x, s32 z, s16 *bounds );
+s32  Fld_EnterRect( s32 x, s32 z );
+void Fld_SetupLayer( fldLayer_t *rec, s32 layer, s32 i );
+void Fld_PlaceLayer( fldLayer_t *rec );
+void Fld_InitLayerPrims( void );
+void Fld_LoadLayers( void );
+void Fld_InitLayers( void );
+void Fld_SetLayerBorder( fldLayer_t *rec, s32 x, s32 y );
 
 /* ===== Drawing the layer tiles ===== */
 void Fld_DrawLayer( fldLayer_t *rec, s32 buf, u32 n );  // n: the layer, or 1, 2 for the
