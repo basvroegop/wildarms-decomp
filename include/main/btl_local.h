@@ -94,10 +94,16 @@ enum {
     BTL_STATE_COUNT
 };
 
+// btlFrameMode: what Btl_Frame (55710) does this frame (invented names, R7)
+#define BTLMODE_RUN             0       // the battle goes on
+#define BTLMODE_HOLD            1       // it stands still for btlHoldFrames frames (a critical hit:
+                                        // Btl_MonsterReact, 74684)
+#define BTLMODE_CAMERA          0x80    // debug: the buttons move the camera (Btl_PadCamera)
+
 // btlCtx_t.flags (invented names, R7). Btl_Reset (55710) sets them as a battle starts:
 // BTLF_SURPRISE one time in ten, then BTLF_FIRST by a chance (Btl_RollSurprise; the accessory
-// ABIL_NO_SURPRISE takes the surprise back); a battle of the map (RUNF_SCRIPT) has
-// BTLF_FIRST | BTLF_NO_RUN, and BTLF_EVENT for the encounters (btlEncounter) listed in eventEncounters
+// ABIL_NO_SURPRISE takes the surprise back); a battle of the map (RUNF_SCRIPT) has BTLF_FIRST |
+// BTLF_NO_RUN, and BTLF_EVENT for the encounters (btlEncounter) listed in eventEncounters
 #define BTLF_FIRST              0x1     // the party moves first: with BTLF_SURPRISE
                                         // "Preemptive Strike!!!" (the monsters wait a round)
 #define BTLF_SURPRISE           0x2     // a surprise round; without BTLF_FIRST "Ambushed!!!"
@@ -156,9 +162,9 @@ enum {
 #define FORCE_DUAL_CAST         4       // Cecilia's "Dual Cast": two spells a turn
 #define FORCE_SUMMON            2
 
-// A unit's ability bits (btlUnit_t.abilities, tested with Btl_TestBit; invented names, R7): a
-// party unit's come from its accessory (its itemDef_t.unk_20), named by the accessories' help
-// lines; a monster's from its kind's flags (Btl_LoadMonsterAbilities). Bits 0..7 refuse the ailments
+// A unit's ability bits (btlUnit_t.abilities, tested with Btl_TestBit; invented names, R7): a party
+// unit's come from its accessory (its itemDef_t.abilities), named by the accessories' help lines; a
+// monster's from its kind's flags (Btl_LoadMonsterAbilities). Bits 0..7 refuse the ailments
 // UST_POISON .. UST_FLASH (the "Nullify ~Poison^." .. "Nullify ~Flash^." items; Btl_ResistsState)
 #define ABIL_NO_AILMENTS        8       // "Nullify all abnormal status." (with 0..7)
 #define ABIL_REGEN_HP           9       // "Recover HP/battle turn, step."
@@ -175,6 +181,9 @@ enum {
 #define ABIL_MAX_MP_50          20
 #define ABIL_DOUBLE_ATTACK      22      // "2x attack 75% of the time."
 #define ABIL_LEFT_WEAPON        23      // "Weapon for the left hand."
+#define ABIL_NO_BANISH          24      // refuses "Banish" (Spell_Banish) and
+#define ABIL_NO_PRISON          25      // "Prison" (Spell_Prison); monsters only
+#define ABIL_NO_SLEEP           26      // refuses UST_SLEEP (Btl_ResistsState); monsters only
 
 // A unit's state bits (stateBits, with stateTimers and stateValues per bit; Btl_TestBit,
 // Btl_SetBit, Btl_ClearBit), named after the spells that set them: their spellFns handlers
@@ -232,30 +241,36 @@ enum {
 // unit from its gameChar_t
 typedef struct {
     u8  count;                  /* units in the group (Btl_InitGroups) */
-    u8  unk_1[0x3];
+    u8  texPage;                /* the texture page of its models, from x 0x140 on (0xFF: none; */
+    u8  clutRow;                /* Btl_StateLoadMonsters), their CLUT row, from y 0x1E0 on, */
+    u8  texMode;                /* and the page's colour mode (Btl_SetMeshTexture's tp) */
     u16 name;                   /* the group's name (btlGroup_t.name) */
     u16 radius;                 /* times 10: the unit's radius */
-    u8  unk_8[8];               /* per command slot (the command's unk_2): its animation
+    u8  anims[8];               /* per command slot (the command's entry): its animation
                                    (Btl_GetMonsterAnim, 6C9EC) */
     u8  sizeKind;               /* the unit's */
     u8  height;                 /* times 10: the unit's */
     u16 scale;                  /* the unit's */
-    s32 unk_14;                 /* unk_14..unk_1C: the unit's offset, */
-    s32 unk_18;
-    s32 unk_1C;
-    s32 unk_20;                 /* unk_20..unk_28: its unk_178 (Btl_InitGroups) */
-    s32 unk_24;
-    s32 unk_28;
-    u8  unk_2C[4][8];           /* four frame lists of the attack animation, one per command
+    s32 offsetX;                /* the unit's offset (Btl_InitGroups) */
+    s32 offsetY;
+    s32 offsetZ;
+    s32 camOffsetX;             /* the unit's camOffset */
+    s32 camOffsetY;
+    s32 camOffsetZ;
+    u8  animFrames[4][8];       /* four frame lists of the attack animation, one per command
                                    kind (Btl_GetMonsterAnimFrames, 6C9EC); 99 or 0xFF ends a
                                    list (74684).
-                                   unk_2C[0][6] is an id 0x39..0x43 for Snd_Play (74684) */
+                                   animFrames[0][6] is an id 0x39..0x43 for Snd_Play (74684) */
     s32 hp;                     /* a monster unit's hp and maxHp (Btl_LoadHp) */
     s32 maxHp;
     s16 mp;                     /* its mp and maxMp (Btl_LoadMp) */
     s16 maxMp;
     u8  level;                  /* the unit's level (Btl_InitGroups, 55710) */
-    u8  unk_59[0x5];
+    u8  attackElements;         /* ELEM_*, the unit's (Btl_LoadElements) */
+    u8  weakElements;
+    u8  resistElements;
+    u8  absorbElements;
+    u8  nullElements;
     u16 attack;                 /* six stats Btl_LoadMonsterStats (6C9EC) copies to a unit's */
     u16 sorcery;                /* baseStats (STAT_*); its STAT_LUCK is always 2 */
     u16 defence;
@@ -265,7 +280,7 @@ typedef struct {
     u8  runRates[2];            /* the AI (858BC, copied to aiRunRates): [0] the chance in 100
                                    that the monster gives up its skills, [1] that it then runs
                                    away (CMD_RUN_AWAY) rather than idles (CMD_RESTLESS) */
-    u8  skills[8];              /* the command slots (the command's unk_2): an enemySkillNames id,
+    u8  skills[8];              /* the command slots (the command's entry): an enemySkillNames id,
                                    0xFF a plain attack (CMD_ENEMY_ATTACK; Btl_SetMonsterAttack
                                    takes the last slot i with skillRates[i] set and skills[i] 0xFF,
                                    or i 7) */
@@ -273,16 +288,35 @@ typedef struct {
                                    to aiSkillRates) */
     u16 gella;                  /* the rewards: added to ctx->gella and ctx->exp when the */
     u16 exp;                    /* unit is beaten (74684); 62670 pays them out */
-    u8  unk_80[0x5];            /* [0] the AI (monsterAiFns, 858BC); [2], [3] the item and the
-                                   chance in 100 that Jack's "Trickster" steals (8CCB8) */
-    u8  unk_85;
+    u8  ai;                     /* the AI (monsterAiFns, 858BC) */
+    u8  unk_81;
+    u8  stealItem;              /* the item Jack's "Trickster" steals and the chance in 100 */
+    u8  stealChance;            /* (Btl_FastDrawHitTrickster, 8CCB8) */
+    u8  dropItem;               /* the item it leaves when beaten and the chance in 100 */
+    u8  dropChance;             /* (Btl_MonsterBeaten, 74684) */
     u8  unk_86;
-    u8  unk_87;                 /* 7D52C tests 0x80 */
-    u16 unk_88;                 /* flags; 74684 tests 0x8000 */
-    u8  unk_8A;
-    u8  unk_8B;                 /* four 2-bit fields, one per command kind: how the monster
+    u8  traits;                 /* 7D52C tests 0x80 */
+    u16 flags;                  /* flags; 74684 tests 0x8000 */
+    u8  beatenAnim;
+    u8  moveKinds;              /* four 2-bit fields, one per command kind: how the monster
                                    moves (Btl_GetMonsterMoveKind, 6C9EC) */
 } btlMonster_t;
+
+// btlMonster_t.flags (invented names, R7)
+#define MONF_BOSS               0x8000  // a boss: no state or instant death takes hold of it
+                                        // (Spell_Sleep .., Btl_GuardianDeathRune), its own
+                                        // shots, music and end (Btl_MonsterBeaten)
+#define MONF_NO_STATES          0x4000  // refuses the ailments, Banish, Prison and fatal hits
+                                        // (Btl_LoadMonsterAbilities; 0x2000: some of them)
+#define MONF_NO_PRISON          0x1
+
+// btlMonster_t.traits (invented names, R7)
+#define MONT_DODGES             0x1     // steps aside from a parried hit (Btl_MonsterDodge)
+#define MONT_COUNTERS           0x2     // counterattacks (Btl_MonsterCounter)
+#define MONT_SHAKES             0x8     // shakes the screen as it moves (Btl_ShakeForUnit)
+#define MONT_UNDEAD             0x10    // the healing of Btl_GuardianLoveRune beats it
+#define MONT_WALKS              0x80    // goes up to the target for a skill too (Btl_MonsterAim,
+                                        // 7D52C), taking half as long again
 
 // The kinds of a command (btlCmd_t.kind; invented names, R7): the party's from the battle
 // menu's callbacks (6C9EC's Btl_PickAttack ..) and the Auto Battle (858BC), through
@@ -311,10 +345,14 @@ typedef struct {
 // 2-aligned record gives lwl/lwr); no member is read as a word, so the alignment is stated rather
 // than modelled by a guessed member
 typedef struct {
-    u8  kind;                   /* 2 tested by 5BA18 and 712B4; 0xFB, 0xFC set by 6C9EC */
-    u8  action;                 /* the handler: index into enemySkillNames and enemySkillCmds */
-    u8  unk_2;
-    u8  unk_3;
+    u8  kind;                   /* CMD_* */
+    u8  action;                 /* what to do: the ARM, Fast Draw, spell or item id, the rune, or a
+                                   monster's skill (enemySkillNames and enemySkillCmds) */
+    u8  entry;                  /* where it was picked: the place in the party member's list, or the
+                                   slot of btlMonster_t.skills */
+    u8  arg;                    /* the second pick with an item (Btl_SetCmdArg), a Fast Draw used
+                                   for the first time (Btl_ShowMastered), or a monster's target
+                                   picked already */
     s16 targetGroup;            /* the target's group (GROUP_PARTY: the party) */
     s16 targetSlot;             /* its slot, -1 = every unit of the group */
 } __attribute__(( aligned( 4 ) )) btlCmd_t;
@@ -338,12 +376,13 @@ typedef struct {
 
 /* ===== Effects ===== */
 
-// one 0x40-byte entry of an effect (Btl_MoveEffectEntries; member names invented, R7): a moving point
+// one 0x40-byte entry of an effect (Btl_MoveEffectEntries; member names invented, R7): a moving
+// point
 typedef struct {
     u8                  flags;      /* bit 0 in use */
-    u8                  unk_1;
-    u8                  unk_2;
-    u8                  unk_3;
+    u8                  gfxId;
+    u8                  objId;
+    u8                  arg;
     btlMove_t           move;
 } btlEffectEntry_t;
 
@@ -372,8 +411,8 @@ typedef struct {
 /* ===== Units and groups ===== */
 
 // A battle unit (0x1D8 bytes; type and member names invented, R7): the element that
-// Btl_PickUnitByHp and Btl_GetCharUnit return (used by 5BA18, 62670, 7D52C, 7EDCC, 827E4, 858BC, 8ACEC,
-// 8B14C). A party unit's chr is its character; a monster's def its monster kind
+// Btl_PickUnitByHp and Btl_GetCharUnit return (used by 5BA18, 62670, 7D52C, 7EDCC, 827E4, 858BC,
+// 8ACEC, 8B14C). A party unit's chr is its character; a monster's def its monster kind
 struct btlUnit_t {
     s16                     slot;           /* its index in its group's unit[]; 7EDCC tests 2 */
     s16                     group;          /* its group's index (GROUP_PARTY for the party) */
@@ -386,7 +425,7 @@ struct btlUnit_t {
     u8                      level;          /* a party unit's chr->level, a monster's
                                                def->level (55710) */
     u8                      stateBits[7];   /* state bits, tested with Btl_TestBit; the
-                                               first byte is kept in chr->unk_1 */
+                                               first byte is kept in chr->states */
     s8                      stateTimers[0x38]; /* a counter per state bit (Btl_ClearStates) */
     s16                     stateValues[0x38]; /* a value per state bit (Btl_GetStateValue) */
     s16                     baseStats[STAT_COUNT]; /* by STAT_*: Btl_SetupStats (6C9EC) fills
@@ -402,10 +441,11 @@ struct btlUnit_t {
     u8                      weakElements;   /* the ELEM_* that hit it double, resistElements */
     u8                      resistElements; /* half, absorbElements as healing, nullElements */
     u8                      absorbElements; /* not at all (Btl_ElementFactor, 6C9EC); from the */
-    u8                      nullElements;   /* equipment's itemDef_t unk_4..unk_7 or the def */
+    u8                      nullElements;   /* equipment's records or the def's */
     u8                      abilities[4];   /* the ABIL_* bits of the accessory (its
-                                               itemDef_t.unk_20, Btl_LoadAccessoryAbilities) or of the
-                                               monster kind (Btl_LoadMonsterAbilities); Btl_TestBit */
+                                               abilities, Btl_LoadAccessoryAbilities) or the
+                                               monster kind (Btl_LoadMonsterAbilities);
+                                               Btl_TestBit */
     u8                      force;          /* the Force command in use, 1..4 (FORCE_*), 0 for
                                                none: forceNames[slot * 4 + force - 1] */
     u8                      forceLevel;     /* the Force gauge's level, one per 25 (0..4) */
@@ -420,9 +460,10 @@ struct btlUnit_t {
     u8                      sizeKind;       /* 0..7, 2 for the party: the extent of the effects
                                                around it (Btl_SizeKindRadius) and the camera's
                                                distance (Btl_SizeKindShotDist) */
-    u8                      unk_109[0x2];
-    u8                      unk_10B;        /* the item it drops: stored in ctx->drops (74684) */
-    u8                      unk_10C;        /* percent chance of that (Btl_Chance) */
+    u8                      stealItem;      /* its def's (Btl_InitGroups); not read */
+    u8                      stealChance;
+    u8                      dropItem;       /* the item it drops: stored in ctx->drops (74684) */
+    u8                      dropChance;     /* percent chance of that (Btl_Chance) */
     u8                      defends;        /* its CMD_DEFEND commands this turn, 1 under
                                                UST_PROTECTOR (Btl_CountDefends, 6C9EC): the
                                                guard pose (5BA18); cleared by Btl_ClearCmds */
@@ -445,10 +486,10 @@ struct btlUnit_t {
     VECTOR                  home;           /* Btl_SetMovePos starts move from it */
     VECTOR                  offset;         /* added by Btl_GetUnitPos and Btl_GetUnitAimPos;
                                                Btl_CamAtUnitMid aims at move.pos plus it */
-    VECTOR                  unk_178;        /* Btl_CamAtUnit aims at move.pos plus it */
-    s32                     unk_188;        /* from the battle file slot (Btl_InitGroups);
+    VECTOR                  camOffset;      /* Btl_CamAtUnit aims at move.pos plus it */
+    s32                     fileIds;        /* from the battle file slot (Btl_InitGroups);
                                                Btl_InitParty clears it with memset */
-    u8                      unk_18C;        /* 62670 passes unk_18C - 1 to Btl_PlayAnim */
+    u8                      beatenAnim;     /* 62670 passes beatenAnim - 1 to Btl_PlayAnim */
     u8                      step;           /* step of the unit's handler (712B4, 74684) */
     u16                     handler;        /* UNITH_*: Btl_ForEachUnit (6C9EC) runs entry handler
                                                of partyHandlers or monsterHandlers; lhu
@@ -462,7 +503,7 @@ struct btlUnit_t {
     s16                     objId;          /* its btlObjs record */
     s16                     scale;          /* its model's scale, 4096 = 1 (Btl_ScaleUnit; the
                                                monsters grow to it, Btl_StateMonstersAppear) */
-    s32                     unk_1D4;        /* added to ctx->extraGella (74684) */
+    s32                     stolenGella;    /* added to ctx->extraGella (74684) */
 };
 
 // A unit's handlers (btlUnit_t.handler; invented names, R7): the entries of 74684's partyHandlers
@@ -510,7 +551,9 @@ typedef struct {
 typedef struct {
     s32                 index;          /* its index; GROUP_PARTY for the party (Btl_InitParty) */
     u8                  unk_4[0x2];
-    s16                 unk_6;          /* 62670 compares it with Btl_TryRun's result */
+    s16                 menuChoice;     /* the ring's choice: 0 fight, 2 run (Btl_PickFight,
+                                           Btl_PickRun); 62670 compares it with Btl_TryRun's
+                                           result */
     u16                 name;           /* the group's name in monsterNames (loaded with lhu:
                                            Btl_ShowMessage, Btl_MonsterWinDraw) */
     s16                 count;          /* entries used in ids */
@@ -535,38 +578,38 @@ typedef struct {
 // the model data at btlMesh_t.data: groups of blocks, each block a header and its records; a
 // record holds one primitive twice (double-buffered) and 12 more bytes
 typedef struct {
-    u16     unk_0;                  /* records after the header */
-    u16     unk_2;                  /* bits 0-3: the record kind, 0x8, 0xA or 0xE */
+    u16     count;                  /* records after the header */
+    u16     kind;                   /* bits 0-3: the record kind, 0x8, 0xA or 0xE */
 } btlMeshBlock_t;
 
 // the last three words of a record: byte offsets of its vertices (Btl_TmdConvG3, 858BC)
 typedef struct {
-    POLY_FT3    unk_0[2];           /* kind 0x8 */
-    u_long      unk_40[3];          /* not written by 858BC's Btl_TmdConvFT3 */
+    POLY_FT3    poly[2];            /* kind 0x8 */
+    u_long      vertOffsets[3];     /* not written by 858BC's Btl_TmdConvFT3 */
 } btlMeshFT3_t;
 
 typedef struct {
-    POLY_GT3    unk_0[2];           /* kind 0xA */
-    u_long      unk_50[3];
+    POLY_GT3    poly[2];            /* kind 0xA */
+    u_long      vertOffsets[3];
 } btlMeshGT3_t;
 
 typedef struct {
-    POLY_F3     unk_0[2];           /* kind 0xC (858BC's Btl_TmdConvF3) */
-    u_long      unk_28[3];
+    POLY_F3     poly[2];            /* kind 0xC (858BC's Btl_TmdConvF3) */
+    u_long      vertOffsets[3];
 } btlMeshF3_t;
 
 typedef struct {
-    POLY_G3     unk_0[2];           /* kind 0xE */
-    u_long      unk_38[3];
+    POLY_G3     poly[2];            /* kind 0xE */
+    u_long      vertOffsets[3];
 } btlMeshG3_t;
 
 // A mesh (type and member names invented, R7): what Btl_SetMeshTexture sets up at btlObj_t.mesh,
-// cursors into the model data (Btl_SetMeshTexture sets the textures of the kinds 0x8 and 0xA, 7762C's
-// Btl_ResetObjColors the colours of 0xA and 0xE)
+// cursors into the model data (Btl_SetMeshTexture sets the textures of the kinds 0x8 and 0xA,
+// 7762C's Btl_ResetObjColors the colours of 0xA and 0xE)
 typedef struct {
     u8                  *data;
     u8                  *verts;     /* data + its word 2 (Btl_InitField, 55710) */
-    u8                  *unk_8;     /* data + its word 1 */
+    u8                  *recs;      /* data + its word 1 */
     u_long              *cursor;    /* a group count, then per group a block count and the
                                        blocks' offsets from data */
     btlMeshBlock_t      *block;     /* the current block */
@@ -574,7 +617,7 @@ typedef struct {
     btlMeshGT3_t        *gt3;
     btlMeshG3_t         *g3;
     u8                  unk_20[0x4];
-    u8                  *unk_24;    /* the shadow vertices Btl_CastShadow (55710) reads */
+    u8                  *shadowVerts;  /* the shadow vertices Btl_CastShadow (55710) reads */
     u16                 blocksLeft; /* blocks left in the group */
     u8                  groups;
     u8                  flags;      /* the btlObj_t's flags while it is drawn (Btl_DrawObjs) */
@@ -654,9 +697,9 @@ typedef struct {
 
 /* ===== The battle context ===== */
 
-// The battle context, btlCtx (type and member names invented, R7; searched by Btl_PickUnitByHp; used
-// by 5BA18, 62670, 7D52C, 7EDCC, 827E4, 858BC, 8ACEC, 8B14C). Btl_InitCtx (55710) clears all 0x7578
-// bytes. light and cam are objects of their own: Btl_Frame (55710) passes them by address to
+// The battle context, btlCtx (type and member names invented, R7; searched by Btl_PickUnitByHp;
+// used by 5BA18, 62670, 7D52C, 7EDCC, 827E4, 858BC, 8ACEC, 8B14C). Btl_InitCtx (55710) clears all
+// 0x7578 bytes. light and cam are objects of their own: Btl_Frame (55710) passes them by address to
 // 6824C's Btl_RunLight and Btl_RunCamEye/Btl_RunCamAt
 struct btlCtx_t {
     u16                 step;           /* step within the current state; 0 on entry */
@@ -675,7 +718,7 @@ struct btlCtx_t {
     u32                 flags;          /* bits 0-1 a mode (62670) */
     s32                 exp;            /* the rewards (74684 adds the beaten units', 62670 */
     s32                 gella;          /* pays them out): experience, gella, the units' */
-    s32                 extraGella;     /* unk_1D4, and the dropped items */
+    s32                 extraGella;     /* stolenGella, and the dropped items */
     u8                  drops[6];       /* dropCount entries used */
     u8                  unk_4E;
     u8                  dropCount;
@@ -702,7 +745,7 @@ struct btlCtx_t {
                                            VectorNormal output (Btl_DrawObjs); Btl_DrawShadow
                                            divides vx << 12 by vy */
     MATRIX              shadowCamMatrix; /* Btl_DrawShadow: cam.matrix times shadowMatrix */
-    SVECTOR             *shadowVerts;   /* 1200 vertices at D_800F7F28 + 0x1800 (Btl_InitCtx);
+    SVECTOR             *shadowVerts;   /* 1200 vertices at layerGlowPrims + 0x1800 (Btl_InitCtx);
                                            pad is a flag, Btl_ResetRecords clears it */
     s32                 fieldFlags;     /* not 0: the field is drawn (Btl_Draw); bit 0x2:
                                            fieldColorMove runs (7762C), waited on by 712B4,
@@ -714,23 +757,10 @@ struct btlCtx_t {
     CVECTOR             backdropColor;  /* the backdrop's colour, times fieldColor / 128 */
     btlMove_t           fieldColorMove; /* from `from` to `to`, now pos (7762C) */
     u8                  unk_6E28[0x4];
-    view_t              unk_6E2C;       /* a view, reset by func_800677E8 (55710) */
-    u32                 unk_6E78;       /* flags; func_80067714 sets 0x3 */
-    view_t              *unk_6E7C;      /* &unk_6E2C */
-    s16                 unk_6E80;       /* the two halfwords of file 0x3F (func_800677E8) */
-    s16                 unk_6E82;
-    u8                  unk_6E84[0x10];
-    u16                 unk_6E94;       /* the first halfword of file 0x3E (func_800677E8) */
-    u8                  unk_6E96;       /* the colour func_80067714 gives its POLY_FT4s */
-    u8                  unk_6E97;
-    u_long              *unk_6E98;      /* into a file of Btl_GetFile (func_800677E8) */
-    u_long              *unk_6E9C;      /* into another */
-    u8                  unk_6EA0[0x10];
-    fldLayerGrid_t      *unk_6EB0;      /* layerGrids (func_800677E8 sets its unk_0) */
-    u8                  unk_6EB4[0x4];
-    s16                 unk_6EB8;
-    s16                 unk_6EBA;
-    u8                  unk_6EBC[0x28];
+    view_t              layerView;      /* a map layer in the battle, like the field's fldLayers: */
+    fldLayer_t          layer;          /* only the unreachable Btl_InitLayer, Btl_InitLayerPrims
+                                           (55710) and Btl_AddLayer (6491C) use it */
+    u8                  unk_6ED8[0xC];
     btlLight_t          light;          /* run by Btl_RunLight (6824C); 7762C moves its colour */
     btlCam_t            cam;            /* run by Btl_RunCamEye, Btl_RunCamAt (6824C) */
     btlEffect_t         *effects;       /* the effect records */
@@ -746,9 +776,9 @@ struct btlCtx_t {
                                            by Btl_StateWaitButtons */
     s32                 pressed;        /* the ones new this frame */
     u8                  unk_7530[0x4];
-    CVECTOR             unk_7534;       /* the three from D_800D2748.. (Btl_InitCtx, 55710) */
-    CVECTOR             unk_7538;
-    CVECTOR             unk_753C;
+    CVECTOR             tmdColor;       /* white; Btl_DrawTmd puts a packet's mode in cd */
+    CVECTOR             colorGT3;       /* white, code POLY_GT3 (Btl_DrawBlockGT3Lit) */
+    CVECTOR             colorG3;        /* white, code POLY_G3; no reader */
     VECTOR              centre;         /* the middle of the battle field: copied whole from
                                            btlCentreInit (55710) and into a move's pos
                                            (Btl_SetMoveToTarget); the camera looks at it */
@@ -758,12 +788,12 @@ struct btlCtx_t {
 };
 
 // the callbacks of the command drivers (7D52C's Btl_RunEnemySkill, 7762C's Btl_RunSupportSpell,
-// Btl_RunAttackSpell, Btl_RunStateSpell and Btl_RunDrainSpell): start runs once when the command starts, act
-// and actAll on a target, slotFn on the target's group and slot
+// Btl_RunAttackSpell, Btl_RunStateSpell and Btl_RunDrainSpell): start runs once when the command
+// starts, act and actAll on a target, slotFn on the target's group and slot
 typedef void (*btlUnitFn_t)( btlCtx_t *ctx, btlUnit_t *unit );
 // RULE-EXCEPTION: R25, act returns int: the callbacks with C bodies (8CCB8's Btl_StartAwakenEffect,
-// func_800A32A4, Btl_StartDummyDollEffect) are int functions that return no value (retail keeps $v0 live
-// at their exits: implicit int); the drivers ignore the result
+// func_800A32A4, Btl_StartDummyDollEffect) are int functions that return no value (retail keeps $v0
+// live at their exits: implicit int); the drivers ignore the result
 typedef s32 (*btlActFn_t)( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 typedef void (*btlSlotFn_t)( btlCtx_t *ctx, s32 group, s32 slot );
 
@@ -800,7 +830,7 @@ typedef struct {
 // One object: Btl_AnimateObj keeps its address in a register and hands it to Btl_PosePartAt
 typedef struct {
     u8      *file;              /* the animation file (Btl_GetFile) */
-    u8      *unk_4;             /* file + 2 */
+    u8      *frameData;         /* file + 2 */
     u8      *cursor;            /* the command cursor, from file + 6 */
     u8      flags;              /* 0x1 done (74684 and 7D52C wait for it), 0x8; a restart keeps
                                    0x4 and 0x8 */
@@ -811,7 +841,7 @@ typedef struct {
     u8      next;               /* the animation to load (5BA18); Btl_PartyIdle waits for 4 */
     u8      loaded;             /* the one loaded; 0xFF none (5BA18), Btl_AnimateObj loads next
                                    when they differ */
-    u8      unk_19;
+    u8      firstFile;
 } btlObjAnim_t;
 
 // a screen position two ways (invented type name, R7): RotTransPers stores both halves at once
@@ -876,7 +906,7 @@ typedef struct {
 // (6C9EC) fills, and btlStatusBox, the party's status panel; 55710 sets up their panels
 // (Btl_AddBoxes) and draws them (Btl_DrawBoxes). The battle state handlers clear state; retail
 // orders those stores as in-struct references. 0x2C bytes, the size that puts btlStatusBox's end at
-// D_80114CFC
+// statusPanels
 typedef struct {
     s16         state;      // 0 closed; 1 just opened (the button cannot close it yet), then 2
     u8          flags;      // BOXF_*
@@ -1004,8 +1034,8 @@ typedef struct {
 // btlModel_t.flags (invented names, R7)
 #define MDLF_SHOWN              0x1     // drawn (Btl_DrawModels; set by the effect handlers)
 #define MDLF_SHORT_OT           0x2     // into ot[3]; else ot[2]
-#define MDLF_CLUT               0x4     // textured faces on CLUT row unk_2 (8: black, opaque)
-#define MDLF_COLOR              0x8     // all faces in the colour unk_6C (Btl_DrawTmd)
+#define MDLF_CLUT               0x4     // textured faces on CLUT row clutRow (8: black, opaque)
+#define MDLF_COLOR              0x8     // all faces in the colour color (Btl_DrawTmd)
 #define MDLF_OPAQUE             0x10    // textured faces opaque
 #define MDLF_TURNED             0x20    // through cam.turnMatrix instead of cam.matrix
 
@@ -1014,13 +1044,13 @@ typedef struct {
 typedef struct {
     u8              used;
     u8              flags;              /* MDLF_* */
-    u8              unk_2;
+    u8              clutRow;
     u8              modelId;            /* the model id of tmd */
     view_t          view;
     long            screen;             /* screen position: RotTransPers's sxy
                                            (Btl_DrawModels) */
     btlTmd_t        tmd;
-    u8              unk_6C[0x4];
+    u8              color[0x4];
 } btlModel_t;
 
 // The 0x3C-byte animation at +0x50 of a btlAnimObjs record (invented names, R7): Btl_StepQuadAnim
@@ -1033,18 +1063,19 @@ typedef struct {
     fldAnimFrame_t      *frames;        /* byte offset in its word 0 (entries) .. word 3 */
     fldAnimPart_t       *parts;         /* (cells) */
     fldAnimCell_t       *cells;
-    u8                  loops;          /* loops left; at 1 it stops (unk_15, shown cleared) */
-    u8                  unk_15;
+    u8                  loops;          /* loops left; at 1 it stops (paused, shown cleared) */
+    u8                  paused;
     u8                  shown;          /* drawn when set */
     u8                  unk_17;
     s16                 entry;          /* the entry of entries to play */
     s16                 entrySet;       /* the entry set up (Btl_StepQuadAnim sets it up again
                                            when entry differs) */
-    u16                 unk_1C;         /* records stepped in the entry */
+    u16                 stepped;        /* records stepped in the entry */
     u16                 quadEnd;        /* ctx->quadCount after its quads (Btl_DrawAnimObjs) */
     VECTOR              scale;          /* the scale for ScaleMatrix (Btl_DrawAnimObjs); vx and
-                                           vy 0x1000 from Btl_SetAnimObj and Btl_StartUpperEffect, set
-                                           by Btl_InitAnimObjs and the effect overlays */
+                                           vy 0x1000 from Btl_SetAnimObj and
+                                           Btl_StartUpperEffect, set by Btl_InitAnimObjs and
+                                           the effect overlays */
     u16                 entryLeft;      /* frames left in the entry (its count) */
     u16                 frame;          /* the record of frames playing */
     u16                 frameLeft;      /* frames left in the record; 0x8000: held */
@@ -1097,9 +1128,10 @@ extern u32              btlButtons;         // the controller's buttons; set by 
                                             // $gp), read by Btl_PickEncounter (5BA18)
 extern btlBox_t         btlMsgBox;          // the message box; state tested by the 7D52C state
                                             // machine (62670, 712B4, 7762C, 7D52C, 7EDCC)
-extern s32              btlLoadState;       // .sbss common: the read of the battle field (Btl_LoadFile
-                                            // kind 1), -1 once it is in; cleared when a battle starts
-                                            // (Btl_Start, 55710, through $gp); 7EDCC, 546B4
+extern s32              btlLoadState;       // .sbss common: the read of the battle field
+                                            // (Btl_LoadFile kind 1), -1 once it is in; cleared when
+                                            // a battle starts (Btl_Start, 55710, through $gp);
+                                            // 7EDCC, 546B4
 extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches: the battle
                                             // overlays point it at a place (cdef08, cdef09)
 
@@ -1220,7 +1252,7 @@ typedef struct {
     u8      count;          /* entries per record (at most 16) */
     u8      records;        /* effect records to start */
     u8      entryFlags;     /* the entries' flags */
-    u8      unk_7;          /* the entries' unk_1 */
+    u8      gfxId;          /* the entries' gfxId */
     u8      frames;         /* the entries' move.frames */
     u8      left;           /* their move.left (SPAWNF_STAGGER: the step per entry) */
     u8      ease;           /* their move.ease */

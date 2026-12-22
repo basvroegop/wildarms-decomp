@@ -34,10 +34,10 @@ void Card_OpenFileScreen( void )
     D_801BE4B8 = 3;
     Menu_OpenPanel( &textBox.panel, &D_801BE388, PANELF_NO_SHADOW | PANELF_INSTANT );
     Menu_OpenTextBox( &textBox, "\x81\x40", NULL, textColour | 0x300 );
-    Menu_OpenPanel( &D_800E0560, &D_800D28F4, PANELF_INSTANT );
-    Menu_OpenPanel( &D_80104420, &D_800D28FC, PANELF_NO_SHADOW | PANELF_INSTANT );
-    Menu_OpenPanel( &D_80104440, &D_800D2904, PANELF_NO_SHADOW | PANELF_INSTANT );
-    Menu_OpenPanel( &D_8012F2A8, &D_800D290C, PANELF_NO_BODY );
+    Menu_OpenPanel( &cardAskPanel, &cardAskRect, PANELF_INSTANT );
+    Menu_OpenPanel( &cardOnePanel, &cardOneRect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_OpenPanel( &cardTwoPanel, &cardTwoRect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_OpenPanel( &cardIconsPanel, &cardIconsRect, PANELF_NO_BODY );
 }
 
 /*
@@ -52,10 +52,10 @@ void Card_CloseFileScreen( void )
     Card_CloseEvents();
     Menu_ClosePanel( &textBox.panel );
     Menu_CloseTextBox( &textBox );
-    Menu_ClosePanel( &D_800E0560 );
-    Menu_ClosePanel( &D_80104420 );
-    Menu_ClosePanel( &D_80104440 );
-    Menu_ClosePanel( &D_8012F2A8 );
+    Menu_ClosePanel( &cardAskPanel );
+    Menu_ClosePanel( &cardOnePanel );
+    Menu_ClosePanel( &cardTwoPanel );
+    Menu_ClosePanel( &cardIconsPanel );
 }
 
 /*
@@ -84,16 +84,16 @@ Shows message id in the text box; message 6 gets the title of the card's file fi
 */
 void Card_ShowMessage( s16 id, s16 file, s16 card )
 {
-    if ( *D_80019128[id] == 1 ) {
+    if ( *cardMessages[id] == 1 ) {
         Snd_Play( 3 );
     }
     if ( id == 6 ) {
-        memcpy( D_80019128[6] + 1, cardDirs[card][file].title, sizeof( cardDirs[0][0].title ) );
-        memcpy( D_80019128[6] + 0x22, cardDirs[card][file].title2,
+        memcpy( cardMessages[6] + 1, cardDirs[card][file].title, sizeof( cardDirs[0][0].title ) );
+        memcpy( cardMessages[6] + 0x22, cardDirs[card][file].title2,
                 sizeof( cardDirs[0][0].title2 ) );
-        Menu_OpenTextBox( &textBox, D_80019128[6] + 1, NULL, textColour | 0x380 );
+        Menu_OpenTextBox( &textBox, cardMessages[6] + 1, NULL, textColour | 0x380 );
     } else {
-        Menu_OpenTextBox( &textBox, D_80019128[id] + 1, NULL, textColour | 0x300 );
+        Menu_OpenTextBox( &textBox, cardMessages[id] + 1, NULL, textColour | 0x300 );
     }
 }
 
@@ -646,9 +646,9 @@ void Card_FileScreenFrame( s32 pad )
                 break;
             case 0x64:
                 if ( D_801BE4B0 == 2 || D_801BE4B0 == 3 ) {
-                    Menu_DrawText( D_800195B0[16], 0x100, 500, 17, 0, textColour | 0x300 );
+                    Menu_DrawText( cardTexts[16], 0x100, 500, 17, 0, textColour | 0x300 );
                 } else {
-                    Menu_DrawText( D_800195B0[17], 0x100, 500, 15, 0, textColour | 0x300 );
+                    Menu_DrawText( cardTexts[17], 0x100, 500, 15, 0, textColour | 0x300 );
                 }
                 D_801BFA16++;
                 break;
@@ -924,7 +924,7 @@ void Card_FileScreenFrame( s32 pad )
             }
             break;
         case 110:
-            Menu_DrawText( D_800195B0[19], 0x100, 500, 12, 0, textColour | 0x300 );
+            Menu_DrawText( cardTexts[19], 0x100, 500, 12, 0, textColour | 0x300 );
             D_801BFA1E++;
             break;
         case 111:

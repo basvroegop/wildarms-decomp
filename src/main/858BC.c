@@ -34,7 +34,7 @@ void Btl_ForceWinOpen( menuWindow_t *win )
     win->mode = 400;
     win->top = 0;
     win->cursor[0] = 0;
-    Menu_OpenWindow( win, D_800D2B20_panels, 0 );
+    Menu_OpenWindow( win, btlForceWinPanels, 0 );
     Menu_SetAutoBattleListLen( menuState->slot );
 }
 
@@ -47,7 +47,7 @@ WINMSG_CLOSE: releases the window (no panels)
 */
 void Btl_ForceWinClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D2B20_panels, 0 );
+    Menu_CloseWindow( win, btlForceWinPanels, 0 );
 }
 
 /*
@@ -271,7 +271,7 @@ rects)
 */
 void Btl_ForceWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    btlForceWinHandlers[msg]( win, arg2, arg3, D_800D2B20_panels, btlForceWinRects, 0, 2 );
+    btlForceWinHandlers[msg]( win, arg2, arg3, btlForceWinPanels, btlForceWinRects, 0, 2 );
 }
 
 /* ===== The TMD converter ===== */
@@ -299,7 +299,7 @@ void Btl_TmdConvBegin( void )
 Btl_TmdConvCount
 
 Counts the TMD's primitives, vertices and normals, and sizes the block table: per object a
-block count, one block per run of a primitive mode. R36: unk_1C is set once per object here,
+block count, one block per run of a primitive mode. R36: primHdr is set once per object here,
 so the runs follow the mode of the object's first primitive (Btl_TmdConvPrims sets it per
 primitive)
 ================
@@ -421,15 +421,15 @@ void Btl_TmdConvF3( s32 code )
     tmdF3_t   *src = (tmdF3_t *)tmdConv->prim;
     btlMeshF3_t         *rec = (btlMeshF3_t *)tmdConv->rec;
 
-    rec->unk_0[0].tag = 4 << 24;
-    rec->unk_0[0].code = code;
-    rec->unk_0[1].tag = 4 << 24;
-    rec->unk_0[1].code = code;
-    setRGB0( &rec->unk_0[0], src->r0, src->g0, src->b0 );
-    setRGB0( &rec->unk_0[1], src->r0, src->g0, src->b0 );
-    rec->unk_28[0] = tmdConv->objVerts + src->v0 * 8;
-    rec->unk_28[1] = tmdConv->objVerts + src->v1 * 8;
-    rec->unk_28[2] = tmdConv->objVerts + src->v2 * 8;
+    rec->poly[0].tag = 4 << 24;
+    rec->poly[0].code = code;
+    rec->poly[1].tag = 4 << 24;
+    rec->poly[1].code = code;
+    setRGB0( &rec->poly[0], src->r0, src->g0, src->b0 );
+    setRGB0( &rec->poly[1], src->r0, src->g0, src->b0 );
+    rec->vertOffsets[0] = tmdConv->objVerts + src->v0 * 8;
+    rec->vertOffsets[1] = tmdConv->objVerts + src->v1 * 8;
+    rec->vertOffsets[2] = tmdConv->objVerts + src->v2 * 8;
     tmdConv->prim += sizeof( tmdF3_t );
     tmdConv->rec += sizeof( btlMeshF3_t );
 }
@@ -450,20 +450,20 @@ void Btl_TmdConvFT3( s32 code )
     u16                 tpage;
     u16                 clut;
 
-    rec->unk_0[0].tag = 7 << 24;
-    rec->unk_0[0].code = code;
-    rec->unk_0[1].tag = 7 << 24;
-    rec->unk_0[1].code = code;
+    rec->poly[0].tag = 7 << 24;
+    rec->poly[0].code = code;
+    rec->poly[1].tag = 7 << 24;
+    rec->poly[1].code = code;
     tpage = Btl_TmdMoveTPage( src->tpage, tmdConv->tpageX, tmdConv->tpageY );
     clut = Btl_TmdMoveClut( src->tpage, src->clut, tmdConv->clutX, tmdConv->clutY );
-    rec->unk_0[0].tpage = tpage;
-    rec->unk_0[1].tpage = tpage;
-    rec->unk_0[0].clut = clut;
-    rec->unk_0[1].clut = clut;
-    setUV3( &rec->unk_0[0], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
-    setUV3( &rec->unk_0[1], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
-    setRGB0( &rec->unk_0[0], 0x80, 0x80, 0x80 );
-    setRGB0( &rec->unk_0[1], 0x80, 0x80, 0x80 );
+    rec->poly[0].tpage = tpage;
+    rec->poly[1].tpage = tpage;
+    rec->poly[0].clut = clut;
+    rec->poly[1].clut = clut;
+    setUV3( &rec->poly[0], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
+    setUV3( &rec->poly[1], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
+    setRGB0( &rec->poly[0], 0x80, 0x80, 0x80 );
+    setRGB0( &rec->poly[1], 0x80, 0x80, 0x80 );
     tmdConv->prim += sizeof( tmdFT3_t );
     tmdConv->rec += sizeof( btlMeshFT3_t );
 }
@@ -481,19 +481,19 @@ void Btl_TmdConvG3( s32 code )
     tmdG3_t   *src = (tmdG3_t *)tmdConv->prim;
     btlMeshG3_t         *rec = (btlMeshG3_t *)tmdConv->rec;
 
-    rec->unk_0[0].tag = 6 << 24;
-    rec->unk_0[0].code = code;
-    rec->unk_0[1].tag = 6 << 24;
-    rec->unk_0[1].code = code;
-    setRGB0( &rec->unk_0[0], src->r0, src->g0, src->b0 );
-    setRGB1( &rec->unk_0[0], src->r1, src->g1, src->b1 );
-    setRGB2( &rec->unk_0[0], src->r2, src->g2, src->b2 );
-    setRGB0( &rec->unk_0[1], src->r0, src->g0, src->b0 );
-    setRGB1( &rec->unk_0[1], src->r1, src->g1, src->b1 );
-    setRGB2( &rec->unk_0[1], src->r2, src->g2, src->b2 );
-    rec->unk_38[0] = tmdConv->objVerts + src->v0 * 8;
-    rec->unk_38[1] = tmdConv->objVerts + src->v1 * 8;
-    rec->unk_38[2] = tmdConv->objVerts + src->v2 * 8;
+    rec->poly[0].tag = 6 << 24;
+    rec->poly[0].code = code;
+    rec->poly[1].tag = 6 << 24;
+    rec->poly[1].code = code;
+    setRGB0( &rec->poly[0], src->r0, src->g0, src->b0 );
+    setRGB1( &rec->poly[0], src->r1, src->g1, src->b1 );
+    setRGB2( &rec->poly[0], src->r2, src->g2, src->b2 );
+    setRGB0( &rec->poly[1], src->r0, src->g0, src->b0 );
+    setRGB1( &rec->poly[1], src->r1, src->g1, src->b1 );
+    setRGB2( &rec->poly[1], src->r2, src->g2, src->b2 );
+    rec->vertOffsets[0] = tmdConv->objVerts + src->v0 * 8;
+    rec->vertOffsets[1] = tmdConv->objVerts + src->v1 * 8;
+    rec->vertOffsets[2] = tmdConv->objVerts + src->v2 * 8;
     tmdConv->prim += sizeof( tmdG3_t );
     tmdConv->rec += sizeof( btlMeshG3_t );
 }
@@ -514,27 +514,27 @@ void Btl_TmdConvGT3( s32 code )
     u16                 tpage;
     u16                 clut;
 
-    rec->unk_0[0].tag = 9 << 24;
-    rec->unk_0[0].code = code;
-    rec->unk_0[1].tag = 9 << 24;
-    rec->unk_0[1].code = code;
+    rec->poly[0].tag = 9 << 24;
+    rec->poly[0].code = code;
+    rec->poly[1].tag = 9 << 24;
+    rec->poly[1].code = code;
     tpage = Btl_TmdMoveTPage( src->tpage, tmdConv->tpageX, tmdConv->tpageY );
     clut = Btl_TmdMoveClut( src->tpage, src->clut, tmdConv->clutX, tmdConv->clutY );
-    rec->unk_0[0].tpage = tpage;
-    rec->unk_0[1].tpage = tpage;
-    rec->unk_0[0].clut = clut;
-    rec->unk_0[1].clut = clut;
-    setUV3( &rec->unk_0[0], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
-    setUV3( &rec->unk_0[1], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
-    setRGB0( &rec->unk_0[0], 0x80, 0x80, 0x80 );
-    setRGB1( &rec->unk_0[0], 0x80, 0x80, 0x80 );
-    setRGB2( &rec->unk_0[0], 0x80, 0x80, 0x80 );
-    setRGB0( &rec->unk_0[1], 0x80, 0x80, 0x80 );
-    setRGB1( &rec->unk_0[1], 0x80, 0x80, 0x80 );
-    setRGB2( &rec->unk_0[1], 0x80, 0x80, 0x80 );
-    rec->unk_50[0] = tmdConv->objVerts + src->v0 * 8;
-    rec->unk_50[1] = tmdConv->objVerts + src->v1 * 8;
-    rec->unk_50[2] = tmdConv->objVerts + src->v2 * 8;
+    rec->poly[0].tpage = tpage;
+    rec->poly[1].tpage = tpage;
+    rec->poly[0].clut = clut;
+    rec->poly[1].clut = clut;
+    setUV3( &rec->poly[0], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
+    setUV3( &rec->poly[1], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
+    setRGB0( &rec->poly[0], 0x80, 0x80, 0x80 );
+    setRGB1( &rec->poly[0], 0x80, 0x80, 0x80 );
+    setRGB2( &rec->poly[0], 0x80, 0x80, 0x80 );
+    setRGB0( &rec->poly[1], 0x80, 0x80, 0x80 );
+    setRGB1( &rec->poly[1], 0x80, 0x80, 0x80 );
+    setRGB2( &rec->poly[1], 0x80, 0x80, 0x80 );
+    rec->vertOffsets[0] = tmdConv->objVerts + src->v0 * 8;
+    rec->vertOffsets[1] = tmdConv->objVerts + src->v1 * 8;
+    rec->vertOffsets[2] = tmdConv->objVerts + src->v2 * 8;
     tmdConv->prim += sizeof( tmdGT3_t );
     tmdConv->rec += sizeof( btlMeshGT3_t );
 }
@@ -566,29 +566,29 @@ void Btl_TmdConvPrims( void )
                 tmdConv->blockCursor++;
                 mode = tmdConv->primHdr[3];
                 tmdConv->block = (btlMeshBlock_t *)tmdConv->rec;
-                tmdConv->block->unk_0 = 0;
+                tmdConv->block->count = 0;
                 tmdConv->rec += sizeof( btlMeshBlock_t );
             }
             tmdConv->prim += 4;
             switch ( mode & 0xFC ) {
             case 0x20:
-                tmdConv->block->unk_2 = 0xC;
+                tmdConv->block->kind = 0xC;
                 Btl_TmdConvF3( mode );
                 break;
             case 0x24:
-                tmdConv->block->unk_2 = 0x8;
+                tmdConv->block->kind = 0x8;
                 Btl_TmdConvFT3( mode );
                 break;
             case 0x30:
-                tmdConv->block->unk_2 = 0xE;
+                tmdConv->block->kind = 0xE;
                 Btl_TmdConvG3( mode );
                 break;
             case 0x34:
-                tmdConv->block->unk_2 = 0xA;
+                tmdConv->block->kind = 0xA;
                 Btl_TmdConvGT3( mode );
                 break;
             }
-            tmdConv->block->unk_0++;
+            tmdConv->block->count++;
         }
         tmdConv->objVerts += tmdConv->obj->vern * 8;
         tmdConv->obj++;
@@ -653,9 +653,9 @@ s32 Btl_CanPaySpell( btlUnit_t *unit, s32 id )
 Btl_PickMonsterSkill
 
 A monster's default command: with the chance aiRunRates[0] in 100 CMD_RUN_AWAY (with the chance
-aiRunRates[1]) or CMD_RESTLESS; else the skill D_800D2D34 when it is set; else one of its eight
-skills by a roll weighted with aiSkillRates, a spell only when the unit can pay for it; an empty
-skill (0xFF) or the last one is a plain attack (CMD_ENEMY_ATTACK)
+aiRunRates[1]) or CMD_RESTLESS; else the skill forcedEnemySkill when it is set; else one of its
+eight skills by a roll weighted with aiSkillRates, a spell only when the unit can pay for it; an
+empty skill (0xFF) or the last one is a plain attack (CMD_ENEMY_ATTACK)
 ================
 */
 void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
@@ -672,15 +672,16 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
             unit->cmd->kind = CMD_RESTLESS;
         }
         unit->cmd->action = 0;
-        unit->cmd->unk_2 = 0xFF;
+        unit->cmd->entry = 0xFF;
         return;
     }
-    if ( D_800D2D34 >= 0 ) {
-        unit->cmd->kind = Btl_IsEnemySkillSpell( D_800D2D34 ) ? CMD_ENEMY_SPELL : CMD_ENEMY_SKILL;
-        unit->cmd->action = D_800D2D34;
+    if ( forcedEnemySkill >= 0 ) {
+        unit->cmd->kind = Btl_IsEnemySkillSpell( forcedEnemySkill ) ? CMD_ENEMY_SPELL
+                                                                    : CMD_ENEMY_SKILL;
+        unit->cmd->action = forcedEnemySkill;
         for ( i = 0; i < 8; i++ ) {
-            if ( unit->def->skills[i] == D_800D2D34 ) {
-                unit->cmd->unk_2 = i;
+            if ( unit->def->skills[i] == forcedEnemySkill ) {
+                unit->cmd->entry = i;
                 return;
             }
         }
@@ -696,8 +697,8 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
         if ( id == 0xFF || i == 7 ) {
             unit->cmd->kind = CMD_ENEMY_ATTACK;
             unit->cmd->action = 0;
-            unit->cmd->unk_2 = i;
-            if ( unit->chr != NULL || unit->def->unk_2C[0][5] == 0 ) {
+            unit->cmd->entry = i;
+            if ( unit->chr != NULL || unit->def->animFrames[0][5] == 0 ) {
                 battleMenuRing.sound = -1;
             }
             return;
@@ -714,7 +715,7 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
             unit->cmd->kind = CMD_ENEMY_SKILL;
         }
         unit->cmd->action = unit->def->skills[i];
-        unit->cmd->unk_2 = i;
+        unit->cmd->entry = i;
         return;
     }
 }
@@ -791,7 +792,7 @@ s32 Btl_TryMonsterSkill( btlUnit_t *unit, s32 slot, s32 chance )
         }
         if ( ok ) {
             unit->cmd->action = id;
-            unit->cmd->unk_2 = slot;
+            unit->cmd->entry = slot;
         }
     }
     return ok;
@@ -890,7 +891,7 @@ s32 Btl_AiTargetWeakest( btlCtx_t *ctx, btlUnit_t *unit )
     for ( i = j; i < n; i++ ) {
         if ( Btl_IsStandingAt( ctx, GROUP_PARTY, ids[i] ) ) {
             unit->cmd->targetSlot = ids[i];
-            unit->cmd->unk_3 |= 1;
+            unit->cmd->arg |= 1;
             break;
         }
     }
@@ -929,7 +930,7 @@ s32 Btl_AiHalfHpSkill( btlCtx_t *ctx, btlUnit_t *unit )
         if ( !Btl_TryMonsterSkill( unit, 0, 80 ) ) {
             unit->cmd->kind = CMD_ENEMY_ATTACK;
             unit->cmd->action = 0;
-            if ( unit->chr != NULL || unit->def->unk_2C[0][5] == 0 ) {
+            if ( unit->chr != NULL || unit->def->animFrames[0][5] == 0 ) {
                 battleMenuRing.sound = -1;
             }
         }
@@ -1015,7 +1016,7 @@ s32 Btl_AiAmbushSkill( btlCtx_t *ctx, btlUnit_t *unit )
     return ok;
 }
 
-// the monsters' AI handlers, by btlMonster_t unk_80[0]: an early pick or a change of the weights
+// the monsters' AI handlers, by btlMonster_t ai: an early pick or a change of the weights
 // for this turn; nonzero when the handler picked the command
 monsterAiFn_t monsterAiFns[10] = {
     Btl_AiNone,
@@ -1035,14 +1036,14 @@ monsterAiFn_t monsterAiFns[10] = {
 Btl_RunMonsterAi
 
 Picks a monster's command: resets the AI (Btl_LoadMonsterAi), runs its kind's handler
-(monsterAiFns by def->unk_80[0]), and when that picks none, Btl_PickMonsterSkill
+(monsterAiFns by def->ai), and when that picks none, Btl_PickMonsterSkill
 ================
 */
 void Btl_RunMonsterAi( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    unit->cmd->unk_3 = 0;
+    unit->cmd->arg = 0;
     Btl_LoadMonsterAi( unit );
-    if ( !monsterAiFns[unit->def->unk_80[0]]( ctx, unit ) ) {
+    if ( !monsterAiFns[unit->def->ai]( ctx, unit ) ) {
         Btl_PickMonsterSkill( ctx, unit );
     }
 }
@@ -1051,7 +1052,7 @@ void Btl_RunMonsterAi( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_TargetMonsterCmdSlot
 
-Picks the target slot of the monster's command unless it has one (unk_3 bit 0x1): in the party,
+Picks the target slot of the monster's command unless it has one (arg bit 0x1): in the party,
 the member Btl_FindBadOmen names or the first of the shuffled party that stands
 (Btl_IsStandingAt); in the current group, half the time the current slot; else a random unit of
 the group
@@ -1065,7 +1066,7 @@ void Btl_TargetMonsterCmdSlot( btlCtx_t *ctx, btlUnit_t *unit )
     s32 i;
     s32 slot;
 
-    if ( unit->cmd->unk_3 & 1 ) {
+    if ( unit->cmd->arg & 1 ) {
         return;
     }
     if ( unit->cmd->targetGroup == GROUP_PARTY ) {
@@ -1125,9 +1126,9 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
         break;
     case CMD_ENEMY_SPELL:
         bits = Game_GetSpellTarget( unit->cmd->action );
-        if ( bits & 0x7 ) {
+        if ( bits & TARGETS_FOES ) {
             unit->cmd->targetGroup = GROUP_PARTY;
-        } else if ( bits & 0x18 ) {
+        } else if ( bits & TARGETS_ALLIES ) {
             if ( Btl_Chance( 100, 50 ) ) {
                 group = ctx->group;
             } else {
@@ -1138,7 +1139,7 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
             }
             unit->cmd->targetGroup = group;
         }
-        if ( bits & 0xB ) {
+        if ( bits & TARGETS_MANY ) {
             unit->cmd->targetSlot = -1;
         } else {
             Btl_TargetMonsterCmdSlot( ctx, unit );
@@ -1146,9 +1147,9 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
         break;
     case CMD_ENEMY_SKILL:
         bits = Btl_GetEnemySkillTarget( unit->cmd->action );
-        if ( bits & 0x2 ) {
+        if ( bits & TARGET_ENEMIES ) {
             unit->cmd->targetGroup = -1;
-        } else if ( bits & 0x5 ) {
+        } else if ( bits & ( TARGET_ENEMY | TARGET_GROUP ) ) {
             if ( Btl_Chance( 100, 50 ) ) {
                 group = ctx->group;
             } else {
@@ -1156,10 +1157,10 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
                 group = ctx->groups.ids[group];
             }
             unit->cmd->targetGroup = group;
-        } else if ( bits & 0x18 ) {
+        } else if ( bits & TARGETS_ALLIES ) {
             unit->cmd->targetGroup = GROUP_PARTY;
         }
-        if ( bits & 0xB ) {
+        if ( bits & TARGETS_MANY ) {
             unit->cmd->targetSlot = -1;
         } else {
             Btl_TargetMonsterCmdSlot( ctx, unit );
@@ -1179,9 +1180,8 @@ u8 autoArmOrder[] = { 7, 4, 1, 2, 6, 5, 3, 0, 0xFF };
 Btl_ListAutoArms
 
 Lists in menuListIds (bullets in menuListCounts) Rudy's ARMs (gameState.arms) that have bullets and
-whose target bits (armDef_t unk_4_2: 4 one unit, 1 a group, 2 every group) match mask, in the
-order of autoArmOrder, ARMs of a kind by their attack (Game_GetArmAttack, 97C70), highest first;
-returns how many
+whose target bits (armDef_t.targets, TARGET_*) match mask, in the order of autoArmOrder, ARMs of a
+kind by their attack (Game_GetArmAttack, 97C70), highest first; returns how many
 ================
 */
 s32 Btl_ListAutoArms( s32 mask )
@@ -1202,7 +1202,7 @@ s32 Btl_ListAutoArms( s32 mask )
             }
             menuListIds[n] = id;
             menuListCounts[n] = gameState.arms[i].bullets;
-            if ( menuListCounts[n] == 0 || !( armDefs[menuListIds[n]].unk_4_2 & mask ) ) {
+            if ( menuListCounts[n] == 0 || !( armDefs[menuListIds[n]].targets & mask ) ) {
                 continue;
             }
             // RULE-EXCEPTION: R25, undeclared: retail uses the s16 result unextended (97C70.h)
@@ -1379,7 +1379,7 @@ u8 D_800CA5E8[] = {
 Btl_ListAutoSpells
 
 Lists in menuListIds (costs in menuListCounts) Cecilia's spells (gameState.spells) that she can pay
-for and whose target bits (spellDef_t unk_6_2) match mask, in the order of a random column of
+for and whose target bits (spellDef_t.targets) match mask, in the order of a random column of
 autoSpellOrder; returns how many. None under "Reserve" or with her flag 0x20
 ================
 */
@@ -1404,7 +1404,7 @@ s32 Btl_ListAutoSpells( s32 mask )
                 menuListIds[n] = id;
                 menuListCounts[n] = spellDefs[gameState.spells[i]].cost;
                 if ( menuListCounts[n] <= gameState.chars[CHAR_CECILIA].mp
-                     && ( spellDefs[menuListIds[n]].unk_6_2 & mask ) ) {
+                     && ( spellDefs[menuListIds[n]].targets & mask ) ) {
                     n++;
                 }
             }
@@ -1707,11 +1707,23 @@ s32 Btl_AutoHealRunes( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 w
 
 /* ===== Auto Battle: the turn ===== */
 
-// two empty functions (55710 calls the first; 55710 and 62670 call the second with arguments, so
-// its prototype is open)
+/*
+================
+func_800995D0
+
+Empty; 55710 calls it
+================
+*/
 void func_800995D0(void) {
 }
 
+/*
+================
+func_800995D8
+
+Empty; 55710 and 62670 call it with arguments, so its prototype is open
+================
+*/
 void func_800995D8(void) {
 }
 
@@ -1997,14 +2009,14 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
     }
     if ( id >= 0 ) {
         mask = armDefs[id].element;
-        if ( armDefs[id].unk_4_2 & 2 ) {
+        if ( armDefs[id].targets & TARGET_ENEMIES ) {
             if ( !Btl_CountByElements( ctx, mask, COUNT_NULLIFY ) ) {
                 slot = -1;
                 group = -1;
             } else {
                 id = -1;
             }
-        } else if ( armDefs[id].unk_4_2 & 1 ) {
+        } else if ( armDefs[id].targets & TARGET_GROUP ) {
             if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) != NULL ) {
                 slot = -1;
             } else {
@@ -2117,14 +2129,14 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
     }
     if ( id >= 0 ) {
         mask = armDefs[id].element;
-        if ( armDefs[id].unk_4_2 & 2 ) {
+        if ( armDefs[id].targets & TARGET_ENEMIES ) {
             if ( !Btl_CountByElements( ctx, mask, COUNT_RESIST ) ) {
                 slot = -1;
                 group = -1;
             } else {
                 id = -1;
             }
-        } else if ( armDefs[id].unk_4_2 & 1 ) {
+        } else if ( armDefs[id].targets & TARGET_GROUP ) {
             if ( Btl_PickWeakUnit( ctx, &group, &slot, mask ) != NULL ) {
                 slot = -1;
             } else {
@@ -2615,10 +2627,10 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 a
     }
     if ( id >= 0 ) {
         kind = id % 16;
-        if ( fastDrawDefs[kind].unk_4_2 & 2 ) {
+        if ( fastDrawDefs[kind].targets & TARGET_ENEMIES ) {
             slot = -1;
             group = -1;
-        } else if ( fastDrawDefs[kind].unk_4_2 & 1 ) {
+        } else if ( fastDrawDefs[kind].targets & TARGET_GROUP ) {
             Btl_PickGroup( ctx, &group );
             slot = -1;
         } else if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
@@ -2710,10 +2722,10 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
         }
     }
     if ( id >= 0 ) {
-        if ( fastDrawDefs[id].unk_4_2 & 2 ) {
+        if ( fastDrawDefs[id].targets & TARGET_ENEMIES ) {
             slot = -1;
             group = -1;
-        } else if ( fastDrawDefs[id].unk_4_2 & 1 ) {
+        } else if ( fastDrawDefs[id].targets & TARGET_GROUP ) {
             Btl_PickGroup( ctx, &group );
             slot = -1;
         } else if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {

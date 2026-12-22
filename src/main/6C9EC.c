@@ -43,7 +43,7 @@ btlMessageText by the id's kind (btlMessageKinds): btlMessages[id] alone; a char
 (group GROUP_PARTY: for a party of two or more the next message) or a monster group's before it;
 an item's name (itemNames, also kept in the box); a party skill's (skillNameTables: the ARM, Fast
 Draw or spell names by slot); an enemy skill's with the monster's and the character's names; a
-Force command's (forceNames); or a name of D_80019E00 spliced in. arg3 and arg4 are the message
+Force command's (forceNames); or a name of elementNames spliced in. arg3 and arg4 are the message
 arguments of scriptBlock, arg5 goes to the box's flags (BOXF_*)
 ================
 */
@@ -120,21 +120,21 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
         strcpy( btlMessageText, btlMessages[id] );
         len = strlen( btlMessageText );
         for ( n = 7; n > 0; n-- ) {
-            if ( D_80019E00[0][arg3 + 1][n] != ' ' ) {
+            if ( elementNames[0][arg3 + 1][n] != ' ' ) {
                 break;
             }
         }
-        memcpy( &btlMessageText[len], D_80019E00[0][arg3 + 1], n + 1 );
+        memcpy( &btlMessageText[len], elementNames[0][arg3 + 1], n + 1 );
         strcpy( &btlMessageText[len + n + 1], btlMessages[id + 1] );
         Btl_PrintMessage( box, id );
         break;
     case 10:
-        strcpy( btlMessageText, D_8001D7F8[arg3] + 1 );
+        strcpy( btlMessageText, guardianNames[arg3] + 1 );
         Btl_PrintMessage( box, id );
         break;
     case 16:
         strcpy( btlMessageText, btlMessages[id] );
-        memcpy( &btlMessageText[10], D_80019E00[0][arg3], 7 );
+        memcpy( &btlMessageText[10], elementNames[0][arg3], 7 );
         btlMessageText[17] = '\0';
         Btl_PrintMessage( box, id );
         break;
@@ -450,7 +450,7 @@ Btl_CanAffordSkill
 Whether party member member can pay for its skill (invented name, R7): Rudy the bullets left of
 ARM index (Btl_GetArmBulletsLeft); Jack the cost of gameState.fastDraws[index], Cecilia that of
 spell id, from the character's mp less what its pending second CMD_SKILL takes (as
-Btl_GetMpLeft); never under UST_SILENCE or with flags 0x30 in the character's unk_1. The ok flag
+Btl_GetMpLeft); never under UST_SILENCE or with flags 0x30 in the character's states. The ok flag
 is a u8: as an int, GCC computes the sign test in its register instead of $v0. The unmasked
 Btl_GetArmBulletsLeft result is settled: the call is undeclared (8CCB8.h)
 ================
@@ -473,7 +473,7 @@ s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
         n = gameState.chars[member].mp;
         if ( doubleAttackStep == 2
              && ( ctx->party->unit[member].cmds[1].kind & 0xF ) == CMD_SKILL ) {
-            n -= gameState.fastDraws[ctx->party->unit[member].cmds[1].unk_2].cost;
+            n -= gameState.fastDraws[ctx->party->unit[member].cmds[1].entry].cost;
         }
         ok = 0;
         if ( !( gameState.chars[member].states & 0x30 ) ) {
@@ -516,7 +516,7 @@ s32 Btl_GetMpLeft( s32 id )
     case CHAR_JACK:
         n = gameState.chars[id].mp;
         if ( doubleAttackStep == 2 && ( ctx->party->unit[id].cmds[1].kind & 0xF ) == CMD_SKILL ) {
-            n -= gameState.fastDraws[ctx->party->unit[id].cmds[1].unk_2].cost;
+            n -= gameState.fastDraws[ctx->party->unit[id].cmds[1].entry].cost;
         }
         break;
     case CHAR_CECILIA:
@@ -535,8 +535,8 @@ s32 Btl_GetMpLeft( s32 id )
 Btl_GetItemCountLeft
 
 The count of the item in entry list slot slot, less one for each CMD_ITEM for it that the party
-members before the current one (menuState->slot) hold, when the item is used up (itemDefs flag
-0x1 of unk_2) (invented name, R7); Jack's second command counts too, also for the current member
+members before the current one (menuState->slot) hold, when the item is used up (ITEMF_USED_UP of
+itemDef_t.use) (invented name, R7); Jack's second command counts too, also for the current member
 with doubleAttackStep 2
 ================
 */
@@ -561,17 +561,17 @@ s32 Btl_GetItemCountLeft( s32 slot )
         chr = partyList.ids[i];
         cmd = ctx->party->unit[chr].cmds;
         if ( ( cmd[0].kind & 0xF ) == CMD_ITEM && id == cmd[0].action ) {
-            n -= entry->unk_2.half & 1;
+            n -= entry->use.half & ITEMF_USED_UP;
         }
         if ( chr == CHAR_JACK && ( cmd[1].kind & 0xF ) == CMD_ITEM && id == cmd[1].action ) {
-            n -= entry->unk_2.half & 1;
+            n -= entry->use.half & ITEMF_USED_UP;
         }
     }
     chr = partyList.ids[menuState->slot];
     if ( chr == CHAR_JACK && doubleAttackStep == 2
          && ( ctx->party->unit[CHAR_JACK].cmds[1].kind & 0xF ) == CMD_ITEM
          && id == ctx->party->unit[CHAR_JACK].cmds[1].action ) {
-        n -= entry->unk_2.half & 1;
+        n -= entry->use.half & ITEMF_USED_UP;
     }
     return n;
 }
@@ -640,7 +640,7 @@ void Btl_CopyPartyList( void )
 Btl_PickRun
 
 The battle menu's escape (the ring's icon 99; invented name, R7): Btl_ClearCmds for every party
-member, then the party group's unk_6 becomes 2, which 62670's Btl_StateInput takes for running
+member, then the party group's menuChoice becomes 2, which 62670's Btl_StateInput takes for running
 away
 ================
 */
@@ -653,7 +653,7 @@ void Btl_PickRun( menuWindow_t *win )
     for ( i = 0; i < partySize; i++ ) {
         Btl_ClearCmds( win, GROUP_PARTY, partyList.ids[i] );
     }
-    ctx->party->unk_6 = 2;
+    ctx->party->menuChoice = 2;
 }
 
 /*
@@ -661,7 +661,7 @@ void Btl_PickRun( menuWindow_t *win )
 Btl_PickFight
 
 The battle menu's fight (the ring's icon 50; invented name, R7): Btl_ClearCmds for every party
-member; the party group's unk_6 becomes 0 and Btl_Reset( ctx, 2 ) runs
+member; the party group's menuChoice becomes 0 and Btl_Reset( ctx, 2 ) runs
 ================
 */
 void Btl_PickFight( menuWindow_t *win )
@@ -673,7 +673,7 @@ void Btl_PickFight( menuWindow_t *win )
     for ( i = 0; i < partySize; i++ ) {
         Btl_ClearCmds( win, GROUP_PARTY, partyList.ids[i] );
     }
-    ctx->party->unk_6 = 0;
+    ctx->party->menuChoice = 0;
     Btl_Reset( ctx, 2 );
 }
 
@@ -735,11 +735,11 @@ void Btl_PickDefend( menuWindow_t *win, s32 slot, s32 which )
 ================
 Btl_PickSkill
 
-Gives the party member in slot CMD_SKILL with skill id against target (invented name, R7): in
-its cmds[1] with kind 0, else cmds[0] (+ CMD_SECOND with kind 2)
+Gives the party member in slot CMD_SKILL with skill id, picked at place entry of its list
+(invented name, R7): in its cmds[1] with kind 0, else cmds[0] (+ CMD_SECOND with kind 2)
 ================
 */
-void Btl_PickSkill( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 kind )
+void Btl_PickSkill( menuWindow_t *win, s32 slot, s32 id, s32 entry, s32 kind )
 {
     btlUnit_t *unit;
     s32 which;
@@ -748,8 +748,8 @@ void Btl_PickSkill( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 kind )
     which = kind == 0;
     unit->cmds[which].kind = CMD_SKILL;
     unit->cmds[which].action = id;
-    unit->cmds[which].unk_2 = target;
-    unit->cmds[which].unk_3 = 0;
+    unit->cmds[which].entry = entry;
+    unit->cmds[which].arg = 0;
     if ( kind == 2 ) {
         unit->cmds[which].kind += CMD_SECOND;
     }
@@ -757,13 +757,13 @@ void Btl_PickSkill( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 kind )
 
 /*
 ================
-func_8007EC70
+Btl_SetCmdArg
 
-Sets unk_3 of the party member's command cmds[0] (with which) or cmds[1] to id (83188 passes its
-second cursor)
+Sets arg of the party member's command cmds[0] (with which) or cmds[1] to id (83188 passes its
+second cursor; invented name, R7)
 ================
 */
-void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which )
+void Btl_SetCmdArg( menuWindow_t *win, s32 slot, s32 id, s32 which )
 {
     btlCtx_t *ctx;
     s32 i;
@@ -771,9 +771,9 @@ void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which )
     ctx = btlCtx;
     i = partyList.ids[slot];
     if ( which ) {
-        ctx->party->unit[i].cmds[0].unk_3 = id;
+        ctx->party->unit[i].cmds[0].arg = id;
     } else {
-        ctx->party->unit[i].cmds[1].unk_3 = id;
+        ctx->party->unit[i].cmds[1].arg = id;
     }
 }
 
@@ -781,12 +781,12 @@ void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which )
 ================
 Btl_PickItem
 
-Gives the party member in slot CMD_ITEM with item id against target and group (invented name,
-R7): in cmds[0] (+ CMD_SECOND with which 2) with which set, else in cmds[1]; cmds[0] has no
-target slot for the party or no group (-1)
+Gives the party member in slot CMD_ITEM with item id, picked at place entry of the item list,
+against group (invented name, R7): in cmds[0] (+ CMD_SECOND with which 2) with which set, else in
+cmds[1]; cmds[0] has no target slot for the party or no group (-1)
 ================
 */
-void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s32 group )
+void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 entry, s32 which, s32 group )
 {
     btlCtx_t *ctx;
     s32 i;
@@ -796,7 +796,7 @@ void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s
     if ( which ) {
         ctx->party->unit[i].cmds[0].kind = CMD_ITEM;
         ctx->party->unit[i].cmds[0].action = id;
-        ctx->party->unit[i].cmds[0].unk_2 = target;
+        ctx->party->unit[i].cmds[0].entry = entry;
         ctx->party->unit[i].cmds[0].targetGroup = group;
         if ( which == 2 ) {
             ctx->party->unit[i].cmds[0].kind += CMD_SECOND;
@@ -804,7 +804,7 @@ void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s
     } else {
         ctx->party->unit[i].cmds[1].kind = CMD_ITEM;
         ctx->party->unit[i].cmds[1].action = id;
-        ctx->party->unit[i].cmds[1].unk_2 = target;
+        ctx->party->unit[i].cmds[1].entry = entry;
         ctx->party->unit[i].cmds[1].targetGroup = group;
     }
     if ( group == GROUP_PARTY || group == -1 ) {
@@ -1236,7 +1236,7 @@ void Btl_RefreshUnits( s32 flag )
     btlCtx_t *ctx;
     btlGroup_t *group;
     btlUnit_t *unit;
-    s32 id;             // the unit's index in its group's unk_1C, in both loops
+    s32 id;             // the unit's index in its group's unit, in both loops
     s32 i;
     s32 j;
 
@@ -1370,7 +1370,7 @@ s32 Btl_ResistsState( btlUnit_t *unit, s32 mode )
     if ( mode < 8 && Btl_TestBit( unit->abilities, mode ) ) {
         return 1;
     }
-    if ( mode == 8 && Btl_TestBit( unit->abilities, 0x1A ) ) {
+    if ( mode == 8 && Btl_TestBit( unit->abilities, ABIL_NO_SLEEP ) ) {
         return 1;
     }
     if ( mode == 9 && Btl_TestBit( unit->abilities, ABIL_NO_FATAL ) ) {
@@ -1383,9 +1383,9 @@ s32 Btl_ResistsState( btlUnit_t *unit, s32 mode )
 ================
 Btl_LoadElements
 
-Ors into the unit's attackElements..nullElements those of a party unit's equipment (byte[1] of
-unk_2 and unk_4..unk_7 of each itemDefs entry), or else of its monster kind (unk_59; invented
-name, R7)
+Ors into the unit's attackElements..nullElements those of a party unit's equipment (use.byte[1] and
+weakElements..nullElements of each itemDefs entry), or else of its monster kind (attackElements..;
+invented name, R7)
 ================
 */
 void Btl_LoadElements( btlUnit_t *unit )
@@ -1397,21 +1397,21 @@ void Btl_LoadElements( btlUnit_t *unit )
         for ( i = 0; i < 5; i++ ) {
             id = unit->chr->equip[i];
             if ( id >= 0 ) {
-                unit->attackElements |= itemDefs[id].unk_2.byte[1];
-                unit->weakElements |= itemDefs[id].unk_4;
-                unit->resistElements |= itemDefs[id].unk_5;
-                unit->absorbElements |= itemDefs[id].unk_6;
-                unit->nullElements |= itemDefs[id].unk_7;
+                unit->attackElements |= itemDefs[id].use.byte[1];
+                unit->weakElements |= itemDefs[id].weakElements;
+                unit->resistElements |= itemDefs[id].resistElements;
+                unit->absorbElements |= itemDefs[id].absorbElements;
+                unit->nullElements |= itemDefs[id].nullElements;
             }
         }
     } else {
         // the loop of the equipment case, kept around one record: each pass ors the same bytes
         for ( i = 0; i < 5; i++ ) {
-            unit->attackElements |= unit->def->unk_59[0];
-            unit->weakElements |= unit->def->unk_59[1];
-            unit->resistElements |= unit->def->unk_59[2];
-            unit->absorbElements |= unit->def->unk_59[3];
-            unit->nullElements |= unit->def->unk_59[4];
+            unit->attackElements |= unit->def->attackElements;
+            unit->weakElements |= unit->def->weakElements;
+            unit->resistElements |= unit->def->resistElements;
+            unit->absorbElements |= unit->def->absorbElements;
+            unit->nullElements |= unit->def->nullElements;
         }
     }
 }
@@ -1847,7 +1847,7 @@ s32 Btl_UpdateGauge( btlUnit_t *unit, s32 kind )
 ================
 Game_InitForces
 
-Sets every party slot's Force record (gameState.forces) from the two bytes of D_800D2CAC, which
+Sets every party slot's Force record (gameState.forces) from the two bytes of startForce, which
 1EEF4 loads with a new game (invented name, R7)
 ================
 */
@@ -1856,8 +1856,8 @@ void Game_InitForces( void )
     s32 i;
 
     for ( i = 0; i < 3; i++ ) {
-        gameState.forces[i].known = D_800D2CAC[0];
-        gameState.forces[i].gauge = D_800D2CAC[1];
+        gameState.forces[i].known = startForce[0];
+        gameState.forces[i].gauge = startForce[1];
     }
 }
 
@@ -2204,7 +2204,7 @@ s32 Btl_ForEachUnit( btlCtx_t *ctx, s32 mode )
                 obj->anim.flags &= ~0x8;
                 break;
             case UNITS_COUNT_BOSSES:
-                if ( unit->def->unk_88 & 0x8000 ) {
+                if ( unit->def->flags & MONF_BOSS ) {
                     count++;
                 }
                 break;
@@ -2224,7 +2224,7 @@ Whether the unit hits back at its hitter (hitByGroup, hitBySlot; invented name, 
 flag 0x1, when Btl_CanTakeCmd (kind 1) refuses the unit, or against a hitter whose command is
 not CMD_ATTACK or CMD_ENEMY_ATTACK or that has flag 0x4. Else at a chance in 100 of
 (stats[STAT_RESPONSE] + the level difference) / 10, counterLuckChances[stats[STAT_LUCK]],
-UST_COUNTER_UP's value and D_8001D7EA[forceLevel], times 1.5 for a CMD_DEFEND
+UST_COUNTER_UP's value and forceLevelPcts[forceLevel], times 1.5 for a CMD_DEFEND
 ================
 */
 s32 Btl_TryCounter( btlCtx_t *ctx, btlUnit_t *unit )
@@ -2250,7 +2250,7 @@ s32 Btl_TryCounter( btlCtx_t *ctx, btlUnit_t *unit )
     if ( Btl_TestBit( unit->stateBits, UST_COUNTER_UP ) ) {
         chance += unit->stateValues[UST_COUNTER_UP];
     }
-    chance += D_8001D7EA[unit->forceLevel];
+    chance += forceLevelPcts[unit->forceLevel];
     if ( ( unit->cmd->kind & 0xF ) == CMD_DEFEND ) {
         chance = chance * 150 / 100;
     }
@@ -2296,7 +2296,7 @@ void Btl_PaySpell( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_GetMonsterAnim
 
-The animation of the monster's command slot (its def's unk_8 by the command's unk_2;
+The animation of the monster's command slot (its def's anims by the command's entry;
 Btl_PlayAnim, 7D52C; invented name, R7)
 ================
 */
@@ -2304,8 +2304,8 @@ s32 Btl_GetMonsterAnim( btlUnit_t *unit )
 {
     s32 slot;
 
-    slot = unit->cmd->unk_2;
-    return unit->def->unk_8[slot];
+    slot = unit->cmd->entry;
+    return unit->def->anims[slot];
 }
 
 /*
@@ -2323,13 +2323,13 @@ u8 *Btl_GetMonsterAnimFrames( btlUnit_t *unit )
 
     switch ( lists[kind] ) {
     case 0:
-        return unit->def->unk_2C[0];
+        return unit->def->animFrames[0];
     case 1:
-        return unit->def->unk_2C[1];
+        return unit->def->animFrames[1];
     case 2:
-        return unit->def->unk_2C[2];
+        return unit->def->animFrames[2];
     case 3:
-        return unit->def->unk_2C[3];
+        return unit->def->animFrames[3];
     case -1:
         return NULL;
     }
@@ -2340,7 +2340,7 @@ u8 *Btl_GetMonsterAnimFrames( btlUnit_t *unit )
 Btl_GetMonsterMoveKind
 
 How the monster moves for its animation (Btl_GetMonsterAnim; invented name, R7): a 2-bit field
-of its def's unk_8B, bits 0-1 for animations 1 and 99, 2-3 for 3, 4-5 for 4, 6-7 for 5; 0 for
+of its def's moveKinds, bits 0-1 for animations 1 and 99, 2-3 for 3, 4-5 for 4, 6-7 for 5; 0 for
 others. 0 moves up to the target (74684's Btl_MonsterAim), 3 stays (7D52C)
 ================
 */
@@ -2349,13 +2349,13 @@ s32 Btl_GetMonsterMoveKind( btlUnit_t *unit )
     switch ( Btl_GetMonsterAnim( unit ) ) {
     case 1:
     case 99:
-        return unit->def->unk_8B & 3;
+        return unit->def->moveKinds & 3;
     case 3:
-        return ( unit->def->unk_8B >> 2 ) & 3;
+        return ( unit->def->moveKinds >> 2 ) & 3;
     case 4:
-        return ( unit->def->unk_8B >> 4 ) & 3;
+        return ( unit->def->moveKinds >> 4 ) & 3;
     case 5:
-        return unit->def->unk_8B >> 6;
+        return unit->def->moveKinds >> 6;
     }
     return 0;
 }
@@ -2365,7 +2365,7 @@ s32 Btl_GetMonsterMoveKind( btlUnit_t *unit )
 Btl_GetMonsterCmdMoveKind
 
 Btl_GetMonsterMoveKind, or 3 (stay) when the command's enemySkillDefs record has target kind
-bits 0, 1 or 3 (bits 0, 1, 3 of unk_2_2) (invented name, R7)
+TARGETS_MANY (invented name, R7)
 ================
 */
 s32 Btl_GetMonsterCmdMoveKind( btlUnit_t *unit )
@@ -2375,22 +2375,22 @@ s32 Btl_GetMonsterCmdMoveKind( btlUnit_t *unit )
     switch ( Btl_GetMonsterAnim( unit ) ) {
     case 1:
     case 99:
-        n = unit->def->unk_8B & 3;
+        n = unit->def->moveKinds & 3;
         break;
     case 3:
-        n = ( unit->def->unk_8B >> 2 ) & 3;
+        n = ( unit->def->moveKinds >> 2 ) & 3;
         break;
     case 4:
-        n = ( unit->def->unk_8B >> 4 ) & 3;
+        n = ( unit->def->moveKinds >> 4 ) & 3;
         break;
     case 5:
-        n = unit->def->unk_8B >> 6;
+        n = unit->def->moveKinds >> 6;
         break;
     default:
         n = 0;
         break;
     }
-    if ( enemySkillDefs[unit->cmd->action].unk_2_2 & 0xB ) {
+    if ( enemySkillDefs[unit->cmd->action].targets & TARGETS_MANY ) {
         n = 3;
     }
     return n;
@@ -2433,7 +2433,7 @@ Btl_TryReflect
 
 Under UST_REFLECT (cleared here) the target sends the spell back (invented name, R7): its
 command becomes a CMD_SKILL in counterCmd with the acting unit's spell against the acting group
-and slot, its amount (Btl_GetSpellAmount) split into unk_2 (hundreds) and unk_3; the target
+and slot, its amount (Btl_GetSpellAmount) split into entry (hundreds) and arg; the target
 starts at UNITH_START with flag 0x40. Returns whether it reflected (the callers in 7762C drop
 it)
 ================
@@ -2452,8 +2452,8 @@ s32 Btl_TryReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         target->cmd->targetSlot = ctx->slot;
         n = Btl_GetSpellAmount( ctx, unit, 0 );
         answered = 1;
-        target->cmd->unk_2 = n / 100;
-        target->cmd->unk_3 = n % 100;
+        target->cmd->entry = n / 100;
+        target->cmd->arg = n % 100;
         target->step = 0;
         target->handler = UNITH_START;
         target->flags |= 0x40;
@@ -2467,7 +2467,7 @@ s32 Btl_TryReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 Btl_GetSpellAmount
 
 The acting unit's spell amount against target (invented name, R7): with flag, a reflected spell
-(the actor's flag 0x40) gives its command's unk_2 * 100 + unk_3 (and marks the target 0x80), and
+(the actor's flag 0x40) gives its command's entry * 100 + arg (and marks the target 0x80), and
 flag 0x400 marks the target 0x800; otherwise the actor's stats[STAT_SORCERY] times the power of
 its command's spellDefs entry
 ================
@@ -2480,7 +2480,7 @@ s32 Btl_GetSpellAmount( btlCtx_t *ctx, btlUnit_t *target, s32 flag )
     if ( flag ) {
         if ( unit->flags & 0x40 ) {
             target->flags |= 0x80;
-            return unit->cmd->unk_2 * 100 + unit->cmd->unk_3;
+            return unit->cmd->entry * 100 + unit->cmd->arg;
         }
         if ( unit->flags & 0x400 ) {
             target->flags |= 0x800;

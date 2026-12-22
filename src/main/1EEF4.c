@@ -5,7 +5,7 @@
 // names, R7; unit name a placeholder, boundary evidence in reports/units.md)
 
 #define MAIN_MENU_RING_AS_FIELDS /* decision N: see 472B0.h */
-#define D_80117A38_AS_ARRAY     /* decision R: see 1EEF4.h */
+#define GROUND_SLIPPERY_LAST_AS_ARRAY  /* decision R: see 1EEF4.h */
 #define GROUND_AHEAD_AS_ARRAY     /* decision R: see 33EE8.h */
 #include "common.h"
 #include <abs.h>
@@ -13,16 +13,17 @@
 #include <rand.h>
 #include "main/main.h"
 
-// BUG: this unit was compiled against the loose field D_800D2E0A (the field unk_6 of the menu
+// BUG: this unit was compiled against the loose field grappleStepZ (the field sound of the menu
 // record mainMenuRing), not the record (decision N in AGENTS.md): Fld_MoveLeader reads it as a
 // scalar of its own (with the struct member: 164 words off and 8 bytes longer)
-extern s16              D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see above)
+extern s16              grappleStepZ;   // RULE-EXCEPTION: R2, decision N (see above)
 
 // BUG: a lone 4-byte common (between infoPanel and libcd's D_80117A3C), declared here as a
 // larger object of unknown size (decision R): Fld_StepDash keeps its address in a register,
 // which GCC 2.7 does only for an object that is not small data. No EU key: EU's Fld_StepDash is
-// other source (frame 48, 98 words off), though it too reaches D_80117A34/38 from one register
-extern s32              D_80117A38[];   // RULE-EXCEPTION: R2, decision R
+// other source (frame 48, 98 words off), though it too reaches groundSlippery and the last frame's
+// from one register
+extern s32              groundSlipperyLast[];  // RULE-EXCEPTION: R2, decision R
 // BUG: 2D704's ground value, declared here as a larger object of unknown size (decision R), as in
 // 33EE8: Fld_StepLeader keeps its address in a register over each probe pair, which GCC 2.7 does
 // only for an object that is not small data; 2D704 reaches the same u16 through $gp
@@ -36,7 +37,7 @@ s16 liftThrowDir = 0;
 s16 pushX = 0;
 s16 pushZ = 0;
 
-u8  D_800D2CAC[2];                  /* .sbss commons: this unit reaches them through $gp */
+u8  startForce[2];                  /* .sbss commons: this unit reaches them through $gp */
 s32 dropTimer;
 s16 teleportPlace;
 s16 dashMaxSpeed;
@@ -244,11 +245,11 @@ void Sys_ResetSaver( void )
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", Game_InitNewGame);
 #ifdef NON_MATCHING
 // NON_MATCHING (draft, 268 of 300 words differ): gameState_t.unk_4 (s16) and leaderId (defined
-// here) are in, and so is u8 D_800D2CAC[2] (a .sbss common: [0] through $gp, [1] by symbol, as
+// here) are in, and so is u8 startForce[2] (a .sbss common: [0] through $gp, [1] by symbol, as
 // aspsx does for an offset into a common). Open: retail keeps four of the
 // section pointers (levels, equip, arms, money) and its strength-reduced loop values on the
 // stack (frame 0x90, here 0x80), and does not take gameState.player's address as a base for
-// the unk_0 store
+// the playTime store
 /*
 ================
 Game_InitNewGame
@@ -291,10 +292,10 @@ void Game_InitNewGame( void )
     bytes = (u8 *)res + res[8];
     flags = (u8 *)res + res[9];
     entry = (u16 *)( (u8 *)res + res[10] );
-    D_800D2CAC[0] = bytes[0];
-    D_800D2CAC[1] = bytes[1];
+    startForce[0] = bytes[0];
+    startForce[1] = bytes[1];
     Game_InitForces();
-    D_800D2D34 = *entry;
+    forcedEnemySkill = *entry;
     Sys_ResetSaver();
     gameState.player = &fldPlayer;
     gameState.leaderMove = &fldLeaderMove;
@@ -592,7 +593,7 @@ void Fld_Init( s32 mode )
         game->leader = &game->places[game->party.ids[0]];
         fldLeaderMove.script = NULL;
         fldLeaderMove.step = NULL;
-        fldLeaderMove.unk_18 = 0;
+        fldLeaderMove.fallBehind = 0;
         fldLeaderMove.fallScaleX = 0x1000;
         fldLeaderMove.fallScaleY = 0x1000;
         if ( worldMode ) {
@@ -601,17 +602,17 @@ void Fld_Init( s32 mode )
         } else {
             fldLeaderMove.scale.y = fldLeaderMove.scale.x = 0x1000;
         }
-        pl->dir = pl->unk_2 = game->leader->body.dir;
+        pl->dir = pl->prevDir = game->leader->body.dir;
         pl->layer = fldLayers;
         pl->dash.state = pl->dash.stage = pl->dash.speed = pl->lift.actor
-            = pl->lift.state = pl->knock.state = pl->unk_7C
-            = pl->mode.state = pl->unk_E0 = pl->unk_E8
+            = pl->lift.state = pl->knock.state = pl->drop
+            = pl->mode.state = pl->jump = pl->bounce
             = pl->act.state = 0;
         pl->mode.chars[0].wait = -1;
-        pl->unk_14 = pl->attr = pl->prevAttr = pl->tile
-            = pl->unk_10 = pl->vehicle = pl->spellTime = pl->escape
+        pl->ground = pl->attr = pl->prevAttr = pl->tile
+            = pl->effects = pl->vehicle = pl->spellTime = pl->escape
             = pl->invisible = pl->curse = pl->strips
-            = pl->unk_148 = 0;
+            = pl->hurtTime = 0;
         pl->tileX = game->leader->body.x >> 4;
         pl->tileZ = game->leader->body.z >> 4;
         for ( i = 0; i < 16; i++ ) {
@@ -648,7 +649,7 @@ caller)
 s32 func_80030ED8( void )
 {
     return ( gameState.leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) ) == BODYF_IN_VIEW
-           && gameState.player->unk_7C == 0;
+           && gameState.player->drop == 0;
 }
 
 /* ===== Momentum ===== */
@@ -827,8 +828,8 @@ s32 Fld_IsPlayerBusy( void )
     pl = gameState.player;
     busy = 0;
     if ( pl->dash.state == 1 || pl->knock.state != 0
-         || ( gameState.leader->body.flags & BODYF_FALLING ) || pl->unk_E0 != 0 || pl->unk_E8 != 0
-         || pl->unk_7C != 0 || ( pl->lift.state != 0 && pl->lift.state != 3 )
+         || ( gameState.leader->body.flags & BODYF_FALLING ) || pl->jump != 0 || pl->bounce != 0
+         || pl->drop != 0 || ( pl->lift.state != 0 && pl->lift.state != 3 )
          || pl->escape != 0 || pl->invisible == 1 || pl->invisible == 3 ) {
         busy = 1;
     }
@@ -899,7 +900,7 @@ s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
         return 0;
     }
     alt = 0;
-    if ( ( game->leader->body.flags & BODYF_SCRIPTED ) || scriptBlock.unk_D4 != 0
+    if ( ( game->leader->body.flags & BODYF_SCRIPTED ) || scriptBlock.walkOnly != 0
          || !( gameState.chars[gameState.party.ids[0]].states & 0x8 ) ) {
         alt = 1;
     }
@@ -1093,7 +1094,7 @@ s32 Fld_StepTurn( gameState_t *game, s32 v, s32 *p )
     s32             d;
 
     pl = game->player;
-    if ( pl->knock.state != 0 || pl->unk_E0 != 0 ) {
+    if ( pl->knock.state != 0 || pl->jump != 0 ) {
         return v;
     }
     pos = game->leader;
@@ -1127,10 +1128,10 @@ s32 Fld_StepTurn( gameState_t *game, s32 v, s32 *p )
             }
         }
     }
-    if ( pos->body.dir != pl->unk_2 ) {
+    if ( pos->body.dir != pl->prevDir ) {
         pos->body.fracX = 0;
         pos->body.fracZ = 0;
-        pl->unk_2 = pos->body.dir;
+        pl->prevDir = pos->body.dir;
     }
     return v;
 }
@@ -1154,12 +1155,13 @@ s32 Fld_IsLiftThrown( void )
 Fld_GrabActor
 
 Grabs the actor the party leader touches (the lift), with sound 0x2B, unless its flag
-0x80000000 is set or D_800D304E
+0x80000000 is set or it overlaps noCarryQuarters
 ================
 */
 void Fld_GrabActor( gameState_t *game )
 {
-    if ( !( Fld_GetActor( game->leader->touched - 1 )->flags & ACTF_LOOSE ) && D_800D304E == 0 ) {
+    if ( !( Fld_GetActor( game->leader->touched - 1 )->flags & ACTF_LOOSE )
+         && noCarryQuarters == 0 ) {
         game->player->lift.actor = game->leader->touched;
         Snd_PlayPanned( 0x2B, leaderScreenX );
     }
@@ -1382,7 +1384,7 @@ void Fld_StopDash( gameState_t *game )
     }
 }
 
-// The dash is fldDash_t (&pl->unk_58 in $s1, as retail). Retail computes &D_80117A38 once
+// The dash is fldDash_t (&pl->dash in $s1, as retail). Retail computes &groundSlipperyLast once
 // into $s0 for its store before Fld_ReadTileAhead and its load after; cc1 does that only for an
 // object it does not see as small data: this unit's view of it is a larger object (decision R,
 // declaration at the top)
@@ -1392,8 +1394,8 @@ Fld_StepDash
 
 One step of Fld_RunPlayer's chain: the player's dash. Held 0x10000000 starts it (with
 0x20000000) and builds its speed up to dashMaxSpeed; let go it slows by 0x20. On ground with
-attribute 0x40000 (D_80117A34) and in the flying vehicle the leader's speed per direction
-(momentum) runs instead
+attribute 0x40000 (groundSlippery: it slides on) and in the flying vehicle the leader's speed per
+direction (momentum) runs instead
 ================
 */
 s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
@@ -1410,24 +1412,24 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
     pl = game->player;
     pos = game->leader;
     dash = &pl->dash;
-    if ( pl->knock.state != 0 || pl->unk_E0 != 0 || pl->unk_E8 != 0 || pl->lift.actor != 0
+    if ( pl->knock.state != 0 || pl->jump != 0 || pl->bounce != 0 || pl->lift.actor != 0
          || pl->escape != 0 ) {
         return v;
     }
     if ( ( worldMode & 1 ) || ( pl->act.state != 0 && pl->act.kind == TOOL_SKATES ) ) {
-        D_80117A34 = 0;
-        D_80117A38[0] = 0;
+        groundSlippery = 0;
+        groundSlipperyLast[0] = 0;
     } else {
-        D_80117A38[0] = D_80117A34;
-        D_80117A34 = Fld_ReadTileAhead( game, 0, 0 ) & 0x40000;
-        if ( D_80117A34 != D_80117A38[0] && D_80117A34 != 0 ) {
+        groundSlipperyLast[0] = groundSlippery;
+        groundSlippery = Fld_ReadTileAhead( game, 0, 0 ) & 0x40000;
+        if ( groundSlippery != groundSlipperyLast[0] && groundSlippery != 0 ) {
             Fld_ClearMomentum();
             Fld_StopDash( game );
         }
     }
-    if ( ( worldMode != 0 && pl->vehicle != 0 ) || D_80117A34 != 0 ) {
+    if ( ( worldMode != 0 && pl->vehicle != 0 ) || groundSlippery != 0 ) {
         dir = pl->dir;
-        if ( D_80117A34 != 0 ) {
+        if ( groundSlippery != 0 ) {
             up = 8;
             down = 8;
             max = 0x400;
@@ -1436,7 +1438,7 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
             up = 16;
             max = 0x600;
         }
-        if ( pl->vehicle < 0 || D_80117A34 != 0 ) {
+        if ( pl->vehicle < 0 || groundSlippery != 0 ) {
             if ( v & 0x1000000F ) {
                 if ( momentum[dir] < max && Fld_OtherMomentum( dir ) == 0 ) {
                     momentum[dir] += up;
@@ -1458,10 +1460,10 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
             if ( worldMode & 1 ) {
                 if ( flightView[2] < flightViews[1][2] ) {
                     if ( !( rand() & 7 ) ) {
-                        pl->unk_10 = 2;
+                        pl->effects = 2;
                     }
                 } else if ( !( rand() & 3 ) ) {
-                    pl->unk_10 = 4;
+                    pl->effects = 4;
                 }
             }
         }
@@ -1486,7 +1488,7 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
             if ( dash->speed < dashMaxSpeed ) {
                 dash->speed += 16;
                 if ( !( rand() & 7 ) ) {
-                    pl->unk_10 = 1;
+                    pl->effects = 1;
                 }
             } else {
                 dash->stage = 3;
@@ -1509,7 +1511,7 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
             } else {
                 dash->state = 2;
                 if ( !( rand() & 7 ) ) {
-                    pl->unk_10 = 1;
+                    pl->effects = 1;
                 }
             }
             if ( dash->stage >= 2 ) {
@@ -1538,7 +1540,7 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
     }
     if ( dash->state != 0 ) {
         if ( !( rand() & 0xF ) ) {
-            pl->unk_10 = 1;
+            pl->effects = 1;
         }
         if ( pl->act.state == 0 && *p != 0 && dash->speed >= dashMaxSpeed / 2
              && VSYNC_EVERY( 7 ) ) {
@@ -1561,7 +1563,7 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
 Fld_HurtParty
 
 Takes amount from the hp of every party member (not below 1) and holds the player for time
-frames (unk_148), with sound hurtSound and a red flash
+frames (hurtTime), with sound hurtSound and a red flash
 ================
 */
 void Fld_HurtParty( gameState_t *game, s32 amount, s32 time )
@@ -1571,7 +1573,7 @@ void Fld_HurtParty( gameState_t *game, s32 amount, s32 time )
 
     pl = game->player;
     Snd_PlayPanned( hurtSound, leaderScreenX );
-    pl->unk_148 = time;
+    pl->hurtTime = time;
     Gfx_SetFade( 0x60, 0, 0, 0, 0, 0, 1, -16 );
     for ( i = 0; i < partySize; i++ ) {
         if ( ( game->chars[game->party.ids[i]].hp -= amount ) <= 0 ) {
@@ -1598,7 +1600,7 @@ void Fld_KnockBack( gameState_t *game, s32 shakeX, s32 shakeY, s32 n )
     if ( knock->state != 0 ) {
         return;
     }
-    if ( pl->unk_148 != 0 && n < 0 ) {
+    if ( pl->hurtTime != 0 && n < 0 ) {
         return;
     }
     if ( pl->act.state != 0 && pl->act.kind != TOOL_SKATES ) {
@@ -1614,7 +1616,7 @@ void Fld_KnockBack( gameState_t *game, s32 shakeX, s32 shakeY, s32 n )
         pl->dir = ( game->leader->body.dir + 12 ) % 24;
         knock->speed = 32;
         knock->state = n;
-        pl->unk_10 = 1;
+        pl->effects = 1;
         if ( !worldMode ) {
             if ( shakeX ) {
                 viewMotion.shakeX.half.step = 31;
@@ -1631,7 +1633,7 @@ void Fld_KnockBack( gameState_t *game, s32 shakeX, s32 shakeY, s32 n )
             Snd_PlayPanned( 6, leaderScreenX );
         }
     } else {
-        pl->unk_10 = 1;
+        pl->effects = 1;
     }
 }
 
@@ -1651,7 +1653,7 @@ void Fld_EndKnock( gameState_t *game )
     if ( pl->knock.state != 0 ) {
         pl->dir = pl->knock.prevDir;
         pl->knock.state = 0;
-        pl->unk_10 = 1;
+        pl->effects = 1;
         game->leader->body.y = flightView[2];
         footprintStepCount = 0;
         game->leader->body.speed = leaderSpeed;
@@ -1720,8 +1722,8 @@ s32 Fld_StepKnock( gameState_t *game, s32 v, s32 *p )
 ================
 Fld_StartJump
 
-Starts the player's jump down a ledge of n (unk_E2) with sound 7, unless a jump runs or the
-player is held (unk_148); on a world map only unk_10's effect. Fld_StepLeader starts it after
+Starts the player's jump down a ledge of n (jumpCount) with sound 7, unless a jump runs or the
+player is held (hurtTime); on a world map only effects' effect. Fld_StepLeader starts it after
 31 frames of walking against a ledge
 ================
 */
@@ -1730,17 +1732,17 @@ void Fld_StartJump( gameState_t *game, s32 arg1, s32 arg2, s32 n )
     fldPlayer_t *pl;
 
     pl = game->player;
-    if ( pl->unk_E0 == 0 && pl->unk_148 == 0 ) {
+    if ( pl->jump == 0 && pl->hurtTime == 0 ) {
         Fld_StopDash( game );
         if ( !worldMode ) {
             Snd_Play( 7 );
             game->leader->body.speed = 0x80;
-            pl->unk_E0 = 1;
-            pl->unk_E2 = n;
-            pl->unk_E4 = 32;
-            pl->unk_10 = 1;
+            pl->jump = 1;
+            pl->jumpCount = n;
+            pl->jumpSpeed = 32;
+            pl->effects = 1;
         } else {
-            pl->unk_10 = 1;
+            pl->effects = 1;
         }
     }
 }
@@ -1757,9 +1759,9 @@ void Fld_EndJump( gameState_t *game )
     fldPlayer_t *pl;
 
     pl = game->player;
-    if ( pl->unk_E0 != 0 ) {
-        pl->unk_E0 = 0;
-        pl->unk_E2 = 0;
+    if ( pl->jump != 0 ) {
+        pl->jump = 0;
+        pl->jumpCount = 0;
         game->leader->body.y = flightView[2];
     }
 }
@@ -1768,9 +1770,9 @@ void Fld_EndJump( gameState_t *game )
 ================
 Fld_StepJump
 
-One step of Fld_RunPlayer's chain: the player's jump (unk_E0): 1 rises by unk_E4 (falling by
-2), 2 falls back to flightView[2] and moves the leader down by unk_E2, 3 drops faster and lands
-with a sound, 4 waits unk_E2 frames before Fld_EndJump ends it
+One step of Fld_RunPlayer's chain: the player's jump (jump): 1 rises by jumpSpeed (falling by
+2), 2 falls back to flightView[2] and moves the leader down by jumpCount, 3 drops faster and lands
+with a sound, 4 waits jumpCount frames before Fld_EndJump ends it
 ================
 */
 s32 Fld_StepJump( gameState_t *game, s32 v, s32 *p )
@@ -1778,43 +1780,43 @@ s32 Fld_StepJump( gameState_t *game, s32 v, s32 *p )
     fldPlayer_t *pl;
 
     pl = game->player;
-    if ( pl->unk_E0 == 0 ) {
+    if ( pl->jump == 0 ) {
         return v;
     }
-    switch ( pl->unk_E0 ) {
+    switch ( pl->jump ) {
     case 1:
         *p = -1;
-        game->leader->body.y -= pl->unk_E4;
-        if ( ( pl->unk_E4 -= 2 ) <= 0 ) {
-            pl->unk_E4 = 0;
-            pl->unk_E0++;
+        game->leader->body.y -= pl->jumpSpeed;
+        if ( ( pl->jumpSpeed -= 2 ) <= 0 ) {
+            pl->jumpSpeed = 0;
+            pl->jump++;
         }
         break;
     case 2:
         *p = -1;
-        game->leader->body.y += pl->unk_E4;
-        pl->unk_E4 += 2;
+        game->leader->body.y += pl->jumpSpeed;
+        pl->jumpSpeed += 2;
         if ( game->leader->body.y >= flightView[2] ) {
             game->leader->body.z
-                += pl->unk_E2 - ( game->leader->body.y - flightView[2] );
-            game->leader->body.y -= pl->unk_E2 * 32;
-            pl->unk_E0++;
+                += pl->jumpCount - ( game->leader->body.y - flightView[2] );
+            game->leader->body.y -= pl->jumpCount * 32;
+            pl->jump++;
         }
         break;
     case 3:
         *p = -1;
-        game->leader->body.y += pl->unk_E4;
-        pl->unk_E4 += 4;
+        game->leader->body.y += pl->jumpSpeed;
+        pl->jumpSpeed += 4;
         if ( game->leader->body.y >= flightView[2] ) {
             Snd_Play( 0x16 );
-            pl->unk_E2 = 30;
+            pl->jumpCount = 30;
             game->leader->body.y = flightView[2];
-            game->player->unk_10 = 1;
-            pl->unk_E0++;
+            game->player->effects = 1;
+            pl->jump++;
         }
         break;
     case 4:
-        if ( --pl->unk_E2 == 0 ) {
+        if ( --pl->jumpCount == 0 ) {
             Fld_EndJump( game );
         }
         break;
@@ -1826,7 +1828,7 @@ s32 Fld_StepJump( gameState_t *game, s32 v, s32 *p )
 ================
 Fld_StartBounce
 
-Starts the player's bounce (unk_E8), with sound 0x16; on a world map only unk_10's effect
+Starts the player's bounce (bounce), with sound 0x16; on a world map only effects' effect
 ================
 */
 void Fld_StartBounce( gameState_t *game )
@@ -1834,16 +1836,16 @@ void Fld_StartBounce( gameState_t *game )
     fldPlayer_t *pl;
 
     pl = game->player;
-    if ( pl->unk_E8 == 0 && pl->unk_148 == 0 ) {
+    if ( pl->bounce == 0 && pl->hurtTime == 0 ) {
         Fld_StopDash( game );
         if ( !worldMode ) {
             game->leader->body.speed = 0xAA;
-            pl->unk_E8 = 1;
-            pl->unk_EA = 0;
-            pl->unk_EC = 32;
-            pl->unk_10 = 1;
+            pl->bounce = 1;
+            pl->bounceCount = 0;
+            pl->bounceSpeed = 32;
+            pl->effects = 1;
         } else {
-            pl->unk_10 = 1;
+            pl->effects = 1;
         }
         Snd_Play( 0x16 );
     }
@@ -1861,9 +1863,9 @@ void Fld_EndBounce( gameState_t *game )
     fldPlayer_t *pl;
 
     pl = game->player;
-    if ( pl->unk_E8 != 0 ) {
-        pl->unk_E8 = 0;
-        pl->unk_EA = 0;
+    if ( pl->bounce != 0 ) {
+        pl->bounce = 0;
+        pl->bounceCount = 0;
         game->leader->body.y = flightView[2];
     }
 }
@@ -1872,8 +1874,8 @@ void Fld_EndBounce( gameState_t *game )
 ================
 Fld_StepBounce
 
-One step of Fld_RunPlayer's chain: the player's bounce (unk_E8): 1 rises by unk_EC (falling by
-2), 2 falls back to flightView[2], 3 drops faster and on landing bounces again lower (unk_EA
+One step of Fld_RunPlayer's chain: the player's bounce (bounce): 1 rises by bounceSpeed (falling by
+2), 2 falls back to flightView[2], 3 drops faster and on landing bounces again lower (bounceCount
 counts the bounces; the third ends it, Fld_EndBounce), with sound 0x16
 ================
 */
@@ -1882,43 +1884,43 @@ s32 Fld_StepBounce( gameState_t *game, s32 v, s32 *p )
     fldPlayer_t *pl;
 
     pl = game->player;
-    if ( pl->unk_E8 == 0 ) {
+    if ( pl->bounce == 0 ) {
         return v;
     }
-    switch ( pl->unk_E8 ) {
+    switch ( pl->bounce ) {
     case 1:
         *p = -1;
-        game->leader->body.y -= pl->unk_EC;
-        if ( ( pl->unk_EC -= 2 ) <= 0 ) {
-            pl->unk_EC = 0;
-            pl->unk_E8++;
+        game->leader->body.y -= pl->bounceSpeed;
+        if ( ( pl->bounceSpeed -= 2 ) <= 0 ) {
+            pl->bounceSpeed = 0;
+            pl->bounce++;
         }
         break;
     case 2:
         *p = -1;
-        game->leader->body.y += pl->unk_EC;
-        pl->unk_EC += 2;
+        game->leader->body.y += pl->bounceSpeed;
+        pl->bounceSpeed += 2;
         if ( game->leader->body.y >= flightView[2] ) {
-            game->leader->body.y -= pl->unk_EA * 32;
-            pl->unk_E8++;
+            game->leader->body.y -= pl->bounceCount * 32;
+            pl->bounce++;
         }
         break;
     case 3:
         *p = -1;
-        game->leader->body.y += pl->unk_EC;
-        pl->unk_EC += 4;
+        game->leader->body.y += pl->bounceSpeed;
+        pl->bounceSpeed += 4;
         if ( game->leader->body.y >= flightView[2] ) {
-            if ( ++pl->unk_EA >= 3 ) {
+            if ( ++pl->bounceCount >= 3 ) {
                 Fld_EndBounce( game );
             } else {
-                pl->unk_EC = 32 - pl->unk_EA * 4;
-                pl->unk_E8 = 1;
+                pl->bounceSpeed = 32 - pl->bounceCount * 4;
+                pl->bounce = 1;
                 game->leader->body.speed -= 32;
                 if ( game->leader->body.speed < 0 ) {
                     game->leader->body.speed = 0;
                 }
             }
-            game->player->unk_10 = 1;
+            game->player->effects = 1;
             Snd_Play( 0x16 );
         }
         break;
@@ -1965,7 +1967,7 @@ void Fld_EndFall( gameState_t *game )
     rec = game->leaderMove;
     if ( pos->body.flags & BODYF_FALLING ) {
         pos->body.flags &= ~BODYF_FALLING;
-        rec->unk_18 = 0;
+        rec->fallBehind = 0;
         rec->fallScaleX = 0x1000;
         rec->fallScaleY = 0x1000;
     }
@@ -1999,7 +2001,7 @@ s32 Fld_StepFall( gameState_t *game, s32 v, s32 *p )
 ================
 Fld_StartDrop
 
-Starts the player's drop from above (unk_7C): the leader 0x1700 above the ground, dropTimer 60
+Starts the player's drop from above (drop): the leader 0x1700 above the ground, dropTimer 60
 ================
 */
 void Fld_StartDrop( gameState_t *game )
@@ -2007,8 +2009,8 @@ void Fld_StartDrop( gameState_t *game )
     fldPlayer_t *pl;
 
     pl = game->player;
-    if ( pl->unk_7C == 0 ) {
-        pl->unk_7C = 1;
+    if ( pl->drop == 0 ) {
+        pl->drop = 1;
         dropTimer = 60;
         game->leader->body.y = flightView[2] - 0x1700;
     }
@@ -2026,8 +2028,8 @@ void Fld_EndDrop( gameState_t *game )
     fldPlayer_t *pl;
 
     pl = game->player;
-    if ( pl->unk_7C != 0 ) {
-        pl->unk_7C = 0;
+    if ( pl->drop != 0 ) {
+        pl->drop = 0;
         game->leader->body.y = flightView[2];
     }
 }
@@ -2036,7 +2038,7 @@ void Fld_EndDrop( gameState_t *game )
 ================
 Fld_StepDrop
 
-One step of Fld_RunPlayer's chain for the drop (unk_7C): 1 lowers the party leader (body.y)
+One step of Fld_RunPlayer's chain for the drop (drop): 1 lowers the party leader (body.y)
 and turns the player until it reaches flightView[2], then shakes the screen; later the
 countdown dropTimer ends it (Fld_EndDrop)
 ================
@@ -2046,14 +2048,14 @@ s32 Fld_StepDrop( gameState_t *game, s32 v, s32 *p )
     fldPlayer_t *pl;
 
     pl = game->player;
-    if ( pl->unk_7C != 0 ) {
-        if ( pl->unk_7C == 1 ) {
+    if ( pl->drop != 0 ) {
+        if ( pl->drop == 1 ) {
             game->leader->body.y += 0x100;
             if ( game->leader->body.y >= flightView[2] ) {
                 Snd_Play( 8 );
                 game->leader->body.y = flightView[2];
-                pl->unk_7C = 2;
-                game->player->unk_10 = 1;
+                pl->drop = 2;
+                game->player->effects = 1;
                 viewMotion.shakeY.half.step = 31;
                 viewMotion.shakeY.half.start = 0;
             } else {
@@ -2102,11 +2104,11 @@ void Fld_InitModeChar( fldPlayerChar_t *e, s32 i )
     }
     e->text[1] = 0;
     e->wait = ( pad & 0x3000 ) ? i * 12 : i * 16;
-    e->unk_4 = 0;
-    e->unk_6 = 32;
-    e->unk_8 = ( rand() & 7 ) - 3;
+    e->rise = 0;
+    e->riseSpeed = 32;
+    e->sway = ( rand() & 7 ) - 3;
     n = ( rand() & 0xF ) + 8;
-    e->unk_A = ( rand() & 1 ) ? n : -n;
+    e->swaySpeed = ( rand() & 1 ) ? n : -n;
 }
 
 /*
@@ -2432,7 +2434,7 @@ s32 Fld_StepDamageFloor( gameState_t *game, s32 v, s32 *p )
     s32             n;
 
     pl = game->player;
-    if ( pl->unk_148 == 0 ) {
+    if ( pl->hurtTime == 0 ) {
         if ( Fld_IsDebugWalk() ) {
             return v;
         }
@@ -2468,7 +2470,7 @@ s32 Fld_StepPushFloor( gameState_t *game, s32 v, s32 *p )
         return v;
     }
     dir = ( pl->attr >> 13 ) & 7;
-    if ( dir != 0 && pl->knock.state == 0 && ( pl->unk_E0 == 0 || pl->unk_E0 >= 4 )
+    if ( dir != 0 && pl->knock.state == 0 && ( pl->jump == 0 || pl->jump >= 4 )
          && ( pl->act.state == 0 || pl->act.kind != TOOL_SKATES ) ) {
         switch ( dir ) {
         case 1:
@@ -2490,7 +2492,7 @@ s32 Fld_StepPushFloor( gameState_t *game, s32 v, s32 *p )
         }
         *p = 0;
         if ( VSYNC_EVERY( 3 ) ) {
-            pl->unk_10 = 1;
+            pl->effects = 1;
         }
         if ( pushFloorPlaying == 0 && pushFloorSound != 0 ) {
             Snd_Play( pushFloorSound );
@@ -2550,8 +2552,8 @@ void Fld_StartEscape( gameState_t *game )
         Fld_SetFootprints( 0 );
         pl->escape = 1;
         pl->anim.wave = 1;
-        pl->anim.unk_22 = 0;
-        pl->anim.unk_24 = 2;
+        pl->anim.waveLevel = 0;
+        pl->anim.waveMax = 2;
         pl->anim.flags |= 0x4;
         Fld_StopDash( game );
     }
@@ -2561,11 +2563,11 @@ void Fld_StartEscape( gameState_t *game )
 ================
 Fld_StepEscape
 
-One step of Fld_RunPlayer's chain: Escape (escape) in five states. 1 counts the anim's unk_22
-up to 48 while leaderShadow fades down, then fades the screen out (state 2); 3 puts the party at
-the entrance (with worldMode set, Teleport: the place teleportPlaces[teleportPlace] and the
-vehicles' places there, else gameState.entranceX..) once the fade is done; 5 counts unk_22 back down
-and fades leaderShadow up
+One step of Fld_RunPlayer's chain: Escape (escape) in five states. 1 counts the anim's waveLevel up
+to 48 while leaderShadow fades down, then fades the screen out (state 2); 3 puts the party at the
+entrance (with worldMode set, Teleport: the place teleportPlaces[teleportPlace] and the vehicles'
+places there, else gameState.entranceX..) once the fade is done; 5 counts waveLevel back down and
+fades leaderShadow up
 ================
 */
 s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
@@ -2581,8 +2583,8 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
     }
     switch ( pl->escape ) {
     case 1:
-        pl->anim.unk_22++;
-        if ( pl->anim.unk_22 >= 48 ) {
+        pl->anim.waveLevel++;
+        if ( pl->anim.waveLevel >= 48 ) {
             pl->escape = 2;
             Gfx_StartFade( 0 );
         }
@@ -2597,7 +2599,7 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
         }
         // every frame: Fld_StepPushFloor's rate test (mask 3) with a mask of 0
         if ( VSYNC_EVERY( 0 ) ) {
-            pl->unk_10 = 16;
+            pl->effects = 16;
         }
         break;
     case 2:
@@ -2655,12 +2657,12 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
             pl->escape = 5;
         }
         if ( VSYNC_EVERY( 0 ) ) {
-            pl->unk_10 = 32;
+            pl->effects = 32;
         }
         break;
     case 5:
-        pl->anim.unk_22--;
-        if ( pl->anim.unk_22 <= 0 ) {
+        pl->anim.waveLevel--;
+        if ( pl->anim.waveLevel <= 0 ) {
             pl->escape = 0;
             pl->dir = 12;
             pl->anim.flags &= ~0x4;
@@ -2675,7 +2677,7 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
             leaderShadow.b += 2;
         }
         if ( VSYNC_EVERY( 0 ) ) {
-            pl->unk_10 = 32;
+            pl->effects = 32;
         }
         break;
     }
@@ -2705,8 +2707,8 @@ void Fld_StartInvisible( gameState_t *game )
         pl->invisible = 1;
         pl->spellTime = 1800;
         pl->anim.wave = 1;
-        pl->anim.unk_22 = 0;
-        pl->anim.unk_24 = 6;
+        pl->anim.waveLevel = 0;
+        pl->anim.waveMax = 6;
         pl->anim.flags |= 0x4;
     }
 }
@@ -2716,8 +2718,8 @@ void Fld_StartInvisible( gameState_t *game )
 Fld_StepInvisible
 
 One step of Fld_RunPlayer's chain: while Invisible runs and the player is free, 1
-counts the anim's unk_22 up to 48 while the colour of leaderShadow fades down, 2 waits spellTime
-frames, 3 counts unk_22 back down and fades the colour up to 0x80, then ends
+counts the anim's waveLevel up to 48 while the colour of leaderShadow fades down, 2 waits spellTime
+frames, 3 counts waveLevel back down and fades the colour up to 0x80, then ends
 ================
 */
 s32 Fld_StepInvisible( gameState_t *game, s32 v, s32 *p )
@@ -2733,7 +2735,7 @@ s32 Fld_StepInvisible( gameState_t *game, s32 v, s32 *p )
     game->player->anim.flags |= 0x4;
     switch ( game->player->invisible ) {
     case 1:
-        if ( ++game->player->anim.unk_22 >= 48 ) {
+        if ( ++game->player->anim.waveLevel >= 48 ) {
             game->player->invisible = 2;
         }
         if ( leaderShadow.r >= 5 ) {
@@ -2752,7 +2754,7 @@ s32 Fld_StepInvisible( gameState_t *game, s32 v, s32 *p )
         }
         break;
     case 3:
-        if ( --game->player->anim.unk_22 <= 0 ) {
+        if ( --game->player->anim.waveLevel <= 0 ) {
             game->player->invisible = 0;
             game->player->anim.flags &= ~0x4;
             Fld_SetFootprints( 0 );
@@ -2819,7 +2821,7 @@ void Fld_EndCurse( gameState_t *game )
 Fld_StepCurse
 
 One step of Fld_RunPlayer's chain: a pending curse of 1 or -1 (Fld_StartCurse) becomes 2 or
--2, for 1800 frames, and sets unk_10 to 0x40
+-2, for 1800 frames, and sets effects to 0x40
 ================
 */
 s32 Fld_StepCurse( gameState_t *game, s32 v, s32 *p )
@@ -2843,7 +2845,7 @@ s32 Fld_StepCurse( gameState_t *game, s32 v, s32 *p )
     case 1:
         pl->curse = n * 2;
         game->player->spellTime = 1800;
-        game->player->unk_10 = 0x40;
+        game->player->effects = 0x40;
         break;
     }
     return v;
@@ -2870,8 +2872,8 @@ void Fld_StartStrips( gameState_t *game, s32 n )
         }
         pl->strips = n + 1;
         pl->anim.wave = -3;
-        pl->anim.unk_22 = 0;
-        pl->anim.unk_24 = 6;
+        pl->anim.waveLevel = 0;
+        pl->anim.waveMax = 6;
         pl->anim.flags |= 0x204;
     }
 }
@@ -2901,7 +2903,7 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
     switch ( pl->strips & 3 ) {
     case 1:
         for ( ;; ) {
-            if ( ( ++pl->anim.unk_22 >> 4 ) & 1 ) {
+            if ( ( ++pl->anim.waveLevel >> 4 ) & 1 ) {
                 n = rand() % 24;
                 for ( i = 0; i < 24; i++ ) {
                     if ( stripOffsets[( n + i ) % 24] == 0 ) {
@@ -2936,7 +2938,7 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
                     continue;
                 }
             } else if ( VSYNC_EVERY( 7 ) ) {
-                pl->unk_10 = 0x80;
+                pl->effects = 0x80;
             }
             break;
         }
@@ -2959,7 +2961,7 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
                 }
                 continue;
             } else if ( VSYNC_EVERY( 7 ) ) {
-                pl->unk_10 = 0x80;
+                pl->effects = 0x80;
             }
             break;
         }
@@ -2983,8 +2985,8 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
                 pl->spellTime = savedInvisibleTime;
                 pl->invisible = 1;
                 pl->anim.wave = 1;
-                pl->anim.unk_22 = 0;
-                pl->anim.unk_24 = 6;
+                pl->anim.waveLevel = 0;
+                pl->anim.waveMax = 6;
                 pl->anim.flags |= 0x4;
             }
         }
@@ -2998,7 +3000,7 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
             leaderShadow.b += 2;
         }
         if ( VSYNC_EVERY( 7 ) ) {
-            pl->unk_10 = 0x100;
+            pl->effects = 0x100;
         }
         break;
     }
@@ -3012,13 +3014,14 @@ s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
 Fld_StepLeader
 
 Checks the party leader's step dx, dz for the frame and then takes it: on attribute 0x1C00
-ground (Fld_ReadTileAhead) facing a straight direction it counts unk_E2 and at 31 calls
+ground (Fld_ReadTileAhead) facing a straight direction it counts jumpCount and at 31 calls
 Fld_StartJump, a blocked step knocks the player back (Fld_KnockBack); vehicle kind 0 is left when
 the ground on both sides of it is 0x6000, kind 2 with pad bit 0x80000 when it is not 0x3000,
 0x4000 or 0x5000. Then the leader moves and the other party members get its place
 ================
 */
-// BUG: moved is read uninitialized when the first test fails (retail never writes $s7 on that path).
+// BUG: moved is read uninitialized when the first test fails (retail never writes $s7 on that
+// path).
 void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk )
 {
     fldPlace_t          *rec;
@@ -3043,7 +3046,7 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
     pl = game->player;
     if ( Fld_IsDebugWalk() == 0 ) {
         if ( flightView[2] >= flightViews[1][2] && ( rec->body.flags & BODYF_SOLID )
-             && pl->unk_E0 == 0 ) {
+             && pl->jump == 0 ) {
             moved = Fld_BlockStep( &rec->body, dx, dz, 0 );
             if ( moved ) {
                 momentum[pl->dir] = 0;
@@ -3076,17 +3079,17 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
              && Fld_IsDashFull( game ) ) {
             Fld_KnockBack( game, x, z, 1 );
         }
-        if ( ( rec->body.flags & BODYF_SOLID ) && pl->unk_E0 == 0 ) {
+        if ( ( rec->body.flags & BODYF_SOLID ) && pl->jump == 0 ) {
             if ( moved ) {
                 ground = Fld_ReadTileAhead( game, 0xC00, 0 );
             }
             if ( moved && ( ground & 0x1C00 ) && pl->dir % 6 == 0 ) {
-                pl->unk_E2++;
-                if ( pl->unk_E2 >= 31 ) {
+                pl->jumpCount++;
+                if ( pl->jumpCount >= 31 ) {
                     Fld_StartJump( game, x, z, ( ground >> 6 ) & 0x70 );
                 }
             } else {
-                pl->unk_E2 = 0;
+                pl->jumpCount = 0;
             }
         }
         if ( pl->vehicle != 0 && pl->vehicleKind == 0 && vehicleBoarded != 0 && pl->dir % 3 == 0 ) {
@@ -3393,14 +3396,14 @@ void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", Fld_MoveLeader);
 #ifdef NON_MATCHING
-// NON_MATCHING (46 of 617 words, with the loose D_800D2E0A of decision N): only pl and x trade
+// NON_MATCHING (46 of 617 words, with the loose grappleStepZ of decision N): only pl and x trade
 // $s4/$s5. Cause (cc1 -dl, global-alloc priority floor_log2(refs) * refs / live length): pl has
 // 26 refs over 456 insns (0.228), x 21 over 355 (0.237), so x is allocated first; retail needs one
 // more weighted ref on pl or one less on x. Lane 46: the permuter (decl, temps; 15 min each)
 // gets there only with fake code (a do { } while ( 0 ) round the three calls after the move, or
 // the dash block duplicated under a test). Lane N: the call to Fld_StepLeader in both arms of the
-// D_800D2DFC test (31 refs) puts pl in $s4, but the calls no longer share &pl->unk_4/&pl->unk_8 in
-// $s1/$s0 (129 words). Also tried: declaration orders, tx/tz order, the stores to pos/pl chained
+// grappleStepX test (31 refs) puts pl in $s4, but the calls no longer share &pl->stepX/&pl->stepZ
+// in $s1/$s0 (129 words). Also tried: declaration orders, tx/tz order, the stores to pos/pl chained
 // (also as one expression), pos before pl, x/z loaded inside the walk test, x/z folded into tx/tz,
 // dir by if/else, the slope move as two statements
 // Lane near-55 (make why) confirms: x 21/355 (2366) before pl 26/456 (2280); no new spelling
@@ -3410,7 +3413,7 @@ INCLUDE_ASM("asm/main/nonmatchings/1EEF4", Fld_MoveLeader);
 // Fld_StepLeader (flow weights its three pl refs by loop depth: pl 29 refs, 2543). Round the other
 // three calls alone: no change. A single-use do-while is section F; no macro or helper with that
 // call exists elsewhere (the call sequence occurs only here), so it stays open. Also tried: the
-// pos/pl stores after both pos stores (x 20 refs, but one word more), pl->unk_0 in a local for
+// pos/pl stores after both pos stores (x 20 refs, but one word more), pl->dir in a local for
 // the side-step tests (50 words)
 /*
 ================
@@ -3447,7 +3450,7 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
     x = pos->body.fracX;
     z = pos->body.fracZ;
     if ( walk != 0 || pushX != 0 || pushZ != 0 ) {
-        if ( ( pl->vehicle != 0 && pl->vehicleKind == 1 ) || D_80117A34 != 0 ) {
+        if ( ( pl->vehicle != 0 && pl->vehicleKind == 1 ) || groundSlippery != 0 ) {
             for ( i = 0; i < 24; i++ ) {
                 if ( momentum[i] != 0 ) {
                     x += rsin( i / 3 << 9 ) * momentum[i] >> 8;
@@ -3468,7 +3471,7 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
             tx = x / 4096;
             tz = -z / 4096;
             if ( !Fld_IsDebugWalk() ) {
-                if ( flightView[2] == 0 && ( pos->body.flags & BODYF_SOLID ) && pl->unk_E0 == 0
+                if ( flightView[2] == 0 && ( pos->body.flags & BODYF_SOLID ) && pl->jump == 0
                      && ( slope = Fld_FindSlope( &pos->body, &tx, &tz ) ) >= 0 ) {
                     if ( slope == 99 ) {
                         if ( Fld_IsDashFull( game ) ) {
@@ -3564,8 +3567,8 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
     }
     if ( pl->act.kind == TOOL_GRAPPLE && grappleState == 2
          && !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) ) ) {
-        pl->stepX = D_800D2DFC;
-        pl->stepZ = D_800D2E0A;
+        pl->stepX = grappleStepX;
+        pl->stepZ = grappleStepZ;
     }
     Fld_StepLeader( game, v, pl->dir, &pl->stepX, &pl->stepZ, walk );
     Fld_StepEncounters();
@@ -3605,7 +3608,7 @@ view (screenStack entry 13). Otherwise clears the frame's step and, with flag 0x
 from Fld_ScrollView; else runs the turn (a scripted leader through Fld_FaceTarget or
 Fld_StepLeaderScript), the ground under the leader, the input and the chain of steps, the walk
 (Fld_MoveLeader) and the carried actor, decides whether the windows may show (windowsOn, after
-30 frames), and starts the records of the player's unk_10 flags. Then places the player's
+30 frames), and starts the records of the player's effects flags. Then places the player's
 animation and leaderShadow on the screen as Fld_EffectFootprint does, marks the leader inside the
 fldWindows windows, adds the script's push fldMap.scrollSumX to the step and keeps the last 16
 places of the leader
@@ -3614,7 +3617,7 @@ What the bytes fix: leaderShadow is placed through a pointer (its stores are abs
 + 5 reads the word back; with the global named there GCC keeps its address in a register and
 forwards the value); each placement has its own scale and row (shared ones change the
 schedule and the registers), as have the party test and the window tests; kind is set to -1
-inside the unk_10 block (before it, the leader's height loads after its direction); and the
+inside the effects block (before it, the leader's height loads after its direction); and the
 chain passes &walk to every step, also to those that read two arguments
 ================
 */
@@ -3725,8 +3728,9 @@ s32 Fld_RunPlayer( s32 v )
                 v = 0;
                 walk = 0;
             }
-            if ( ( v & 0x100000 ) && pl->unk_E0 == 0
-                 && ( D_80117A34 == 0 || Fld_AnyMomentum() == 0 ) && scriptBlock.unk_D4 == 0 ) {
+            if ( ( v & 0x100000 ) && pl->jump == 0
+                 && ( groundSlippery == 0 || Fld_AnyMomentum() == 0 )
+                 && scriptBlock.walkOnly == 0 ) {
                 Fld_EndJump( game );
                 v = 0;
                 walk = 0;
@@ -3785,9 +3789,9 @@ s32 Fld_RunPlayer( s32 v )
                 Fld_SpawnEffect( FLDFX_FOOTPRINT, 0x25A, ( ( frameTimer.vsyncs & 0xF ) >> 3 ) + 7,
                                  body->x, body->z, body->y, body->dir, body->layer, -1 );
             }
-            if ( pl->unk_10 ) {
+            if ( pl->effects ) {
                 kind = -1;
-                flags = pl->unk_10;
+                flags = pl->effects;
                 x = body->x;
                 z = body->z;
                 y = body->y;
@@ -3810,7 +3814,7 @@ s32 Fld_RunPlayer( s32 v )
                     res = 0x190;
                     layer = 0;
                     y = 0;
-                    if ( pl->unk_14 == 0x4000 || pl->unk_14 == 0x5000 ) {
+                    if ( pl->ground == 0x4000 || pl->ground == 0x5000 ) {
                         kind = 7;
                         entry = 0x58;
                     } else {
@@ -3822,7 +3826,7 @@ s32 Fld_RunPlayer( s32 v )
                     res = 0x190;
                     layer = 0;
                     y = 0;
-                    if ( pl->unk_14 == 0x4000 || pl->unk_14 == 0x5000 ) {
+                    if ( pl->ground == 0x4000 || pl->ground == 0x5000 ) {
                         kind = 9;
                         entry = 0x58;
                     } else {
@@ -4025,26 +4029,26 @@ void Fld_RunFrame( u_long **ot, s32 buf )
     }
     pl->anim.depth = liftShadow.depth = game->leader->body.layer;
     leaderShadow.depth = pl->vehicle == 0 ? game->leader->body.layer : 0;
-    draw = !( pl->anim.flags & 0x4 ) || pl->anim.unk_22 < 0xC0;
-    if ( draw && pl->unk_148 != 0 && !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) ) {
-        pl->unk_148--;
+    draw = !( pl->anim.flags & 0x4 ) || pl->anim.waveLevel < 0xC0;
+    if ( draw && pl->hurtTime != 0 && !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) ) {
+        pl->hurtTime--;
         if ( !( viewMotion.shakeX.half.step | viewMotion.shakeY.half.step )
-             && ( pl->unk_148 & 1 ) ) {
+             && ( pl->hurtTime & 1 ) ) {
             draw = 0;
         }
     }
     if ( game->leader->body.flags & BODYF_IN_WINDOW0 ) {
-        fldWindows[0].unk_C = fldWindows[0].x
+        fldWindows[0].actorX = fldWindows[0].x
                               + ( game->leader->body.x - fldWindows[0].tileX * 16 )
                               - viewW / 2;
-        fldWindows[0].unk_E = game->leader->body.z - fldWindows[0].tileZ * 16 - 8
+        fldWindows[0].actorY = game->leader->body.z - fldWindows[0].tileZ * 16 - 8
                               + fldWindows[0].y - viewH / 2;
     }
     if ( game->leader->body.flags & BODYF_IN_WINDOW1 ) {
-        fldWindows[1].unk_C = fldWindows[1].x
+        fldWindows[1].actorX = fldWindows[1].x
                               + ( game->leader->body.x - fldWindows[1].tileX * 16 )
                               - viewW / 2;
-        fldWindows[1].unk_E = game->leader->body.z - fldWindows[1].tileZ * 16 - 8
+        fldWindows[1].actorY = game->leader->body.z - fldWindows[1].tileZ * 16 - 8
                               + fldWindows[1].y - viewH / 2;
     }
     if ( draw ) {
@@ -4053,7 +4057,7 @@ void Fld_RunFrame( u_long **ot, s32 buf )
             pl->view = *pl->layer->view;
             pl->view.scale.vx = game->leaderMove->fallScaleX;
             pl->view.scale.vy = game->leaderMove->fallScaleY;
-            Fld_RunAnim( &pl->anim, y, game->leaderMove->unk_18 ? 0x1FA : 0x1F8,
+            Fld_RunAnim( &pl->anim, y, game->leaderMove->fallBehind ? 0x1FA : 0x1F8,
                          &pl->view );
         } else if ( game->leader->body.flags & BODYF_SCALED ) {
             pl->view = *pl->layer->view;
@@ -4065,7 +4069,7 @@ void Fld_RunFrame( u_long **ot, s32 buf )
         }
     }
     if ( ( pl->vehicle == 0 && !( game->leader->body.flags & BODYF_FALLING )
-           && ( pl->unk_E0 == 0 || pl->unk_E0 == 3 || pl->unk_E0 == 4 )
+           && ( pl->jump == 0 || pl->jump == 3 || pl->jump == 4 )
            && !( pl->attr & 0x80000 ) )
          || ( pl->vehicle != 0 && pl->vehicleKind == 1 ) ) {
         if ( game->leader->body.flags & BODYF_SCALED ) {

@@ -523,7 +523,7 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
         textSpacing.advance = -7;
         switch ( win->mode ) {
         case OPTION_CONTROLLER:
-            Menu_Printf( x, y, textColour, 0, D_80017D90 + 1 );
+            Menu_Printf( x, y, textColour, 0, stereoText + 1 );
             Menu_SetTPage( 960, 256 );
             break;
 

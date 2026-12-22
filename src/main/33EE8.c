@@ -7,7 +7,7 @@
 #include "main/main.h"
 
 // BUG: this unit was compiled against a loose byte at partyMenuRing + 6 (the low byte of the
-// record's sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it
+// record's sound field sound), not the record (decision N in AGENTS.md): retail reads and writes it
 // with lbu/sb, which no access to the s16 member gives
 extern u8               partyMenuRequest;   // RULE-EXCEPTION: R2, decision N (see above)
 // BUG: 2D704's ground value, declared here as a larger object of unknown size (decision R): this
@@ -63,8 +63,8 @@ s32 textBoxColour;
 s32 textPanelFlags;
 s16 levelCap;
 progRec_t *progRecs;
-u8 *D_800D2C80;
-u8 *D_800D2C74;
+u8 *mapSoundOffsets;
+u8 *mapSoundData;
 
 /* ===== Field: bodies against the party leader and the actors ===== */
 
@@ -476,7 +476,7 @@ s32 Fld_TouchActors( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push )
             hitFlags = actor->flags;
             found = i + 1;
             if ( ( hitFlags & ACTF_PUSHABLE ) && game->player->knock.state == 0
-                 && game->player->unk_E8 == 0 ) {
+                 && game->player->bounce == 0 ) {
                 hitFlags |= ACTF_PUSHED;
                 if ( push != 0 && ( ( dz != 0 && distX < halfW / 2 && halfD >= distZ )
                                     || ( dx != 0 && halfW >= distX && distZ < halfD / 2 ) ) ) {
@@ -743,7 +743,7 @@ void Menu_StoreItemList( void )
 ================
 Menu_SortItems
 
-Sorts the item windows' list (and its counts) by the entries' unk_1F
+Sorts the item windows' list (and its counts) by the entries' sortKey
 ================
 */
 void Menu_SortItems( void )
@@ -926,8 +926,8 @@ s32 Game_CountEquipped( s32 id )
 ================
 Game_CanEquip
 
-Whether the entry in list slot i of gameState.items is for character ch (its unk_0_0 bit)
-and slot slot (unk_1 bit 4 - slot)
+Whether the entry in list slot i of gameState.items is for character ch (chars)
+and slot slot (EQUIP_BIT of its slots)
 ================
 */
 s32 Game_CanEquip( s32 ch, s32 slot, s32 i )
@@ -947,7 +947,7 @@ s32 Game_CanEquip( s32 ch, s32 slot, s32 i )
 ================
 Game_GetEquipStat
 
-Stat i that entry id adds to rec: its unk_8[i], or with unk_1 bit 0 set that percentage of
+Stat i that entry id adds to rec: its stats[i], or with slots bit 0 set that percentage of
 rec's own stat (at least 1; 0 when the percentage is 0)
 ================
 */
@@ -1060,8 +1060,8 @@ void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list )
 ================
 Game_RaiseLevelStats
 
-Raises character id's stats by its level record: unk_4..unk_12 grow by the record's fields,
-unk_14..unk_1A follow from them (unk_C, half of unk_E and unk_10, a tenth of unk_12), and
+Raises character id's stats by its level record: strength..response grow by the record's fields,
+attack..parry follow from them (strength, half of vitality and sorcery, a tenth of response), and
 condition moves by a random step of conditionSteps, kept within 0..4
 ================
 */
@@ -1100,7 +1100,7 @@ void Game_RaiseLevelStats( s32 id, s32 level )
 Game_AddExp
 
 Adds exp to character id's exp (at most 9999999) and raises its level while it reaches the
-next level's unk_0, up to levelCap (Snd_Play sound 5, Game_RaiseLevelStats each); then
+next level's exp, up to levelCap (Snd_Play sound 5, Game_RaiseLevelStats each); then
 recomputes its stats for the entry in its slot 1. How many levels it gained
 ================
 */
@@ -1147,11 +1147,11 @@ void Fld_ResetSteps( void )
 ================
 Fld_CountSteps
 
-Per frame of walking: adds the player's step to the distance stateWalkX, stateWalkZ; each 32 of
-it is a step (stateWalkSteps counts four). Each step a party member may lose its flags 8 (1 in 8)
-and 0x10 (1 in 16), gains 1 of unk_4 up to unk_6 or, each fourth step, of unk_8 up to unk_A by
-its equipment (itemDefs flags), and with flag 0x80 loses floorDamage[0] of unk_4 (to 1) with
-a screen flash
+Per frame of walking: adds the player's step to the distance stateWalkX, stateWalkZ; each 32 of it
+is a step (stateWalkSteps counts four). Each step a party member may lose its flags 8 (1 in 8) and
+0x10 (1 in 16), gains 1 of hp up to maxHp or, each fourth step, of mp up to maxMp by its equipment
+(ABIL_REGEN_HP, ABIL_REGEN_MP), and with flag 0x80 loses floorDamage[0] of hp (to 1) with a screen
+flash
 ================
 */
 void Fld_CountSteps( void )
@@ -1174,7 +1174,7 @@ void Fld_CountSteps( void )
             stateWalkZ += dz;
             if ( ( stateWalkX + stateWalkZ ) / 32 != 0 ) {
                 stateWalkSteps++;
-                if ( scriptBlock.unk_D4 == 0 ) {
+                if ( scriptBlock.walkOnly == 0 ) {
                     for ( i = 0; i < partySize; i++ ) {
                         ch = &game->chars[game->party.ids[i]];
                         if ( ( ch->states & 8 ) && !( rand() & 7 ) ) {
@@ -1183,11 +1183,11 @@ void Fld_CountSteps( void )
                         if ( ( ch->states & 0x10 ) && !( rand() & 0xF ) ) {
                             ch->states &= ~0x10;
                         }
-                        if ( ( itemDefs[ch->equip[EQUIP_ACCESSORY]].unk_20[1] & 0x40 )
+                        if ( ( itemDefs[ch->equip[EQUIP_ACCESSORY]].abilities[1] & 0x40 )
                              && ch->hp < ch->maxHp ) {
                             ch->hp++;
                         }
-                        if ( ( itemDefs[ch->equip[EQUIP_ACCESSORY]].unk_20[2] & 0x80 )
+                        if ( ( itemDefs[ch->equip[EQUIP_ACCESSORY]].abilities[2] & 0x80 )
                              && stateWalkSteps >= 4 && ch->mp < ch->maxMp ) {
                             ch->mp++;
                         }
@@ -1215,8 +1215,8 @@ void Fld_CountSteps( void )
 ================
 Game_AddHpMpBonus
 
-Raises ch's maxHp (unk_20[2] flags 0x60) and maxMp (flags 0x18) by the percentage of entry id,
-at most 9999
+Raises ch's maxHp (ABIL_MAX_HP_25, _50: 0x60 of abilities[2]) and maxMp (ABIL_MAX_MP_25, _50: 0x18)
+by the percentage of entry id, at most 9999
 ================
 */
 void Game_AddHpMpBonus( gameChar_t *ch, s32 id )
@@ -1225,15 +1225,15 @@ void Game_AddHpMpBonus( gameChar_t *ch, s32 id )
     u8 flags;
 
     e = &itemDefs[id];
-    flags = e->unk_20[2];
+    flags = e->abilities[2];
     if ( flags & 0x60 ) {
-        ch->maxHp += ch->maxHp * e->unk_1C.byte[0] / 100;
+        ch->maxHp += ch->maxHp * e->mysticUse.byte[0] / 100;
         if ( ch->maxHp > 9999 ) {
             ch->maxHp = 9999;
         }
     }
     if ( flags & 0x18 ) {
-        ch->maxMp += ch->maxMp * e->unk_1C.byte[0] / 100;
+        ch->maxMp += ch->maxMp * e->mysticUse.byte[0] / 100;
         if ( ch->maxMp > 9999 ) {
             ch->maxMp = 9999;
         }
@@ -1244,7 +1244,7 @@ void Game_AddHpMpBonus( gameChar_t *ch, s32 id )
 ================
 Game_CalcMaxHpMp
 
-Recomputes ch's maxHp (unk_20[2] flags 0x60 of entry id) and maxMp (flags 0x18) from its level
+Recomputes ch's maxHp (entry id's abilities[2] flags 0x60) and maxMp (flags 0x18) from its level
 records up to its level; with clamp, hp and mp are cut down to them. Each column is
 walked with a byte pointer from the member's address, stepping one record at a time
 ================
@@ -1258,7 +1258,7 @@ void Game_CalcMaxHpMp( gameChar_t *ch, s32 id, s32 clamp )
     s32 i;
 
     levels = charLevels[ch - gameState.chars];
-    flags = itemDefs[id].unk_20[2];
+    flags = itemDefs[id].abilities[2];
     if ( flags & 0x60 ) {
         stat = &ch->hp;
         ch->maxHp = 0;
@@ -1285,7 +1285,7 @@ void Game_CalcMaxHpMp( gameChar_t *ch, s32 id, s32 clamp )
 ================
 Btl_SyncCharUnit
 
-With RUNF_BATTLE set: copies ch's hp..maxMp to unk_C..unk_18 of the party unit that
+With RUNF_BATTLE set: copies ch's hp..maxMp to hp..maxMp of the party unit that
 ch belongs to
 ================
 */
@@ -1367,11 +1367,11 @@ s32 Game_IsItemUsable( s32 id )
 {
     u32 flags;
 
-    flags = Game_GetItemDef( id )->unk_2.half >> 1;
+    flags = Game_GetItemDef( id )->use.half >> 1;
     if ( runFlags & RUNF_BATTLE ) {
-        return flags & 1;
+        return flags & USABLE_IN_BATTLE;
     }
-    return flags & 2;
+    return flags & USABLE_ON_FIELD;
 }
 
 /*
@@ -1383,7 +1383,7 @@ The 5-bit field at bit 3 of entry id's itemDefs flags
 */
 s32 Game_GetItemTarget( s32 id )
 {
-    return ( Game_GetItemDef( id )->unk_2.half >> 3 ) & 0x1F;
+    return ( Game_GetItemDef( id )->use.half >> 3 ) & 0x1F;
 }
 
 /*
@@ -1396,7 +1396,7 @@ how many are left
 */
 s32 Game_UseUpItem( itemDef_t *rec )
 {
-    gameState.itemCounts[menuState->itemSlot] -= rec->unk_2.half & 1;
+    gameState.itemCounts[menuState->itemSlot] -= rec->use.half & ITEMF_USED_UP;
     return gameState.itemCounts[menuState->itemSlot];
 }
 
@@ -1410,13 +1410,13 @@ s32 Game_UseUpItem( itemDef_t *rec )
 ================
 Game_UseCureItem
 
-itemUseFns handler, a healing entry used on character target (all three when target < 0):
-takes the states its masks clear off (ids 0x48..0x4F: the bits of unk_20[0], unk_20[1] are
-cleared instead), then heals unk_4 by unk_8[0] (0xFFFF: three times the unit's stats[STAT_VITALITY],
-clearing state bit 9) and unk_8 by unk_8[1], up to unk_6 and unk_A. In battle the party units
-follow and show it (not while state bit 9, or 1 for unk_4, is set); elsewhere ids 0..2 skip a
-character with flag 0x40. Then the entry is used up (2 once none are left) and the item list
-redone; 0 when nothing changed. oldHp/oldMp: invented names (guess: unk_4/unk_8 are HP and MP)
+itemUseFns handler, a healing entry used on character target (all three when target < 0): takes the
+states its masks clear off (ids 0x48..0x4F, the charms: the bits of abilities[0] and [1] are cleared
+instead), then heals hp by stats[0] (0xFFFF: three times the unit's stats[STAT_VITALITY], clearing
+UST_DOWN) and mp by stats[1], up to maxHp and maxMp. In battle the party units follow and show it
+(not while UST_DOWN, or UST_DISEASE for hp, is set); elsewhere ids 0..2 skip a character with flag
+0x40. Then the entry is used up (2 once none are left) and the item list redone; 0 when nothing
+changed. oldHp/oldMp: invented names
 ================
 */
 s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
@@ -1445,13 +1445,13 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
         for ( i = first; i < end; i++ ) {
             unit = &ctx->party->unit[i];
             if ( id >= 0x48 && id < 0x50 ) {
-                unit->chr->states &= ~e->unk_20[0];
-                unit->stateBits[0] &= ~e->unk_20[0];
-                unit->stateBits[1] &= ~e->unk_20[1];
+                unit->chr->states &= ~e->abilities[0];
+                unit->stateBits[0] &= ~e->abilities[0];
+                unit->stateBits[1] &= ~e->abilities[1];
             } else {
-                unit->chr->states &= e->unk_2.byte[1];
-                unit->stateBits[0] &= e->unk_2.byte[1];
-                unit->stateBits[1] &= e->unk_4;
+                unit->chr->states &= e->use.byte[1];
+                unit->stateBits[0] &= e->use.byte[1];
+                unit->stateBits[1] &= e->weakElements;
             }
             oldHp = unit->chr->hp;
             if ( e->stats[0] != 0 ) {
@@ -1495,8 +1495,8 @@ s32 Game_UseCureItem( s32 id, s32 mode, s32 target )
         result = 0;
         for ( i = first; i < end; i++ ) {
             ch = &gameState.chars[i];
-            if ( ch->states & ~e->unk_2.byte[1] ) {
-                ch->states &= e->unk_2.byte[1];
+            if ( ch->states & ~e->use.byte[1] ) {
+                ch->states &= e->use.byte[1];
                 result = 1;
             }
             if ( ( id == ITEM_HEAL_BERRY || id == ITEM_POTION_BERRY || id == ITEM_MEGA_BERRY )
@@ -1572,7 +1572,7 @@ s32 Game_UseStatItem( s32 id, s32 mode, s32 target )
 ================
 Game_UseBulletClip
 
-itemUseFns handler: Game_UpdateArmBullets for the menu's choice (unk_E[0], or unk_1A[0] when
+itemUseFns handler: Game_UpdateArmBullets for the menu's choice (skillId[0], or skillSlot[0] when
 RUNF_BATTLE is clear); when that succeeds, uses up the entry and returns 2 once none are
 left
 ================
@@ -1598,8 +1598,8 @@ s32 Game_UseBulletClip( s32 id, s32 mode, s32 target )
 ================
 Game_UseSecretSign
 
-itemUseFns handler: takes one from the unk_1 of character 1's list record chosen in the menu
-(unk_E[1], or unk_1A[1] when RUNF_BATTLE is clear; low four bits) while more than one is
+itemUseFns handler: takes one from the cost of Jack's Fast Draw chosen in the menu
+(skillId[1], or skillSlot[1] when RUNF_BATTLE is clear; low four bits) while more than one is
 left; then uses up the entry, 2 once none are left. 0 when nothing was taken
 ================
 */
@@ -1756,9 +1756,9 @@ s32 Game_UseLuckyCard( s32 id, s32 arg1, s32 arg2 )
 ================
 Game_UseSpellItem
 
-itemUseFns handler: when the battle's current party unit has force 1 and unk_0 2, its command
-becomes kind 3 with the entry's unk_1E (Btl_StartCmd) and Btl_ShowMessage effect 0x26 shows it,
-else effect 0x25; uses up the entry; how many are left
+itemUseFns handler: when the battle's current party unit is Cecilia using FORCE_MYSTIC, its command
+becomes CMD_SKILL with the item's spell (Btl_StartCmd) and message 0x26 shows it, else message
+0x25; uses up the entry; how many are left
 ================
 */
 s32 Game_UseSpellItem( s32 id, s32 mode, s32 target )
@@ -1770,10 +1770,10 @@ s32 Game_UseSpellItem( s32 id, s32 mode, s32 target )
     rec = Game_GetItemDef( id );
     ctx = btlCtx;
     unit = &ctx->party->unit[ctx->slot];
-    if ( unit->force == 1 && unit->slot == 2 ) {
-        unit->cmd->kind = 3;
-        unit->cmd->action = rec->unk_1E;
-        Btl_StartCmd( ctx, unit, 3 );
+    if ( unit->force == FORCE_MYSTIC && unit->slot == CHAR_CECILIA ) {
+        unit->cmd->kind = CMD_SKILL;
+        unit->cmd->action = rec->spell;
+        Btl_StartCmd( ctx, unit, CMD_SKILL );
         // RULE-EXCEPTION: R25, seven arguments here and six below, in one function (6C9EC.h)
         Btl_ShowMessage( 0x26, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
     } else {
@@ -1786,8 +1786,8 @@ s32 Game_UseSpellItem( s32 id, s32 mode, s32 target )
 ================
 func_80047C88
 
-Shaped as an item handler, but in no table (nothing in the binary refers to it): when the
-battle's current party unit has force 1 and unk_0 2, clears its state bit 0 (UST_POISON) and runs
+Shaped as an item handler, but in no table (nothing in the binary refers to it): when the battle's
+current party unit is Cecilia using FORCE_MYSTIC, clears its state bit 0 (UST_POISON) and runs
 Btl_RefreshUnits( 1 ). Looks item id up first (Game_GetItemDef) and drops it
 ================
 */
@@ -1840,7 +1840,7 @@ s32 Game_UseItem( void )
         return 0;
     }
     id = menuState->itemId;
-    if ( Game_GetItemTarget( id ) & 8 ) {
+    if ( Game_GetItemTarget( id ) & TARGET_PARTY ) {
         target = -1;
     } else {
         target = gameState.party.ids[menuState->target];
@@ -1879,9 +1879,9 @@ s32 Btl_UseItem( btlCtx_t *ctx, btlUnit_t *unit )
     group = unit->cmd->targetGroup;
     slot = unit->cmd->targetSlot;
     savedSlot = menuState->itemSlot;
-    menuState->itemSlot = unit->cmd->unk_2;
+    menuState->itemSlot = unit->cmd->entry;
     savedChar = menuState->skillId[0];
-    menuState->skillId[0] = unit->cmd->unk_3;
+    menuState->skillId[0] = unit->cmd->arg;
     if ( group == -3 ) {
         result = itemUseFns[id]( id, -3, 0 );
     } else if ( group == 4 ) {
@@ -1924,11 +1924,11 @@ s32 Game_IsSpellUsable( s32 id )
 {
     u32 flags;
 
-    flags = Game_GetSpellDef( id )->unk_6_0;
+    flags = Game_GetSpellDef( id )->usable;
     if ( !( runFlags & RUNF_BATTLE ) ) {
-        return flags & 2;
+        return flags & USABLE_ON_FIELD;
     }
-    return flags & 1;
+    return flags & USABLE_IN_BATTLE;
 }
 
 /*
@@ -1940,7 +1940,7 @@ The 5-bit field at bit 2 of the spellDefs entry of id
 */
 s32 Game_GetSpellTarget( s32 id )
 {
-    return Game_GetSpellDef( id )->unk_6_2;
+    return Game_GetSpellDef( id )->targets;
 }
 
 /*
@@ -1980,7 +1980,7 @@ s32 Game_PaySpell( spellDef_t *e )
 ================
 Btl_AddHp
 
-Adds n to unit->unk_C, at most up to unit->unk_10 and at most 9999; returns what was added
+Adds n to unit->hp, at most up to unit->maxHp and at most 9999; returns what was added
 ================
 */
 s32 Btl_AddHp( btlUnit_t *unit, s32 n )
@@ -2001,13 +2001,13 @@ INCLUDE_ASM("asm/main/nonmatchings/33EE8", Spell_Heal);
 ================
 Spell_Heal
 
-spellFns handler, a healing entry: takes the states the entry's masks clear off unit (in
-battle) or off the characters from slot (all three when slot < 0). In battle the unit heals by
-unk_8[0] times the acting unit's stats[STAT_SORCERY] (ids 0x24, 0x25, 0x57: fully; not while its state
-bit 9 or 1 is set; 0x27, 0x58 do not heal) and its slot is updated; 1. Elsewhere each
-character heals unk_4 by unk_8[0] times character 2's stat 2 (0x25, 0x57: fully; 5, 0x25,
-0x26, 0x57 skip a character with flag 0x40), then the entry is paid (Game_PaySpell); 0 when
-nothing changed, 2 once the entry runs out
+spellFns handler, a healing entry: takes the states the entry's masks clear off unit (in battle) or
+off the characters from slot (all three when slot < 0). In battle the unit heals by timer times the
+acting unit's stats[STAT_SORCERY] (ids 0x24, 0x25, 0x57: fully; not while its state bit UST_DOWN or
+UST_DISEASE is set; 0x27, 0x58 do not heal) and its slot is updated; 1. Elsewhere each character
+heals hp by timer times Cecilia's STAT_SORCERY (0x25, 0x57: fully; 5, 0x25, 0x26, 0x57 skip a
+character with flag 0x40), then the entry is paid (Game_PaySpell); 0 when nothing changed, 2 once
+the entry runs out
 
 NON_MATCHING: registers only (call set, CFG and frame match). Retail keeps the heal amount
 and the result in one register, as one variable (an R30 case, as in 97C70); with that, slot and
@@ -2019,7 +2019,7 @@ Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32,
 Btl_CanAffordSkill closed with a u8 flag): none closer than the base
 Lane 101 (2026-12-17): result = 1 after the clamp instead of before it leaves US at 23 words and
 brings EU (cdk) from 33 to 25; US and EU now show the same residue (make why: source spelling):
-the slot/first prologue swap and the loop shift (retail: ch a2, ch->unk_4 a1; ours: ch a1). Tried
+the slot/first prologue swap and the loop shift (retail: ch a2, ch->hp a1; ours: ch a1). Tried
 without effect: first = slot < 0 ? 0 : slot (before or after e), if ( slot < 0 ) first = 0,
 if ( ( first = slot ) < 0 ), first/end in one if/else or with defaults and if ( slot >= 0 ) (both
 much worse), end as if/else, a separate amount local (R30 split: 63 words), a pointer loop
@@ -2050,13 +2050,13 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
             unit->chr->states &= e->mask;
         }
         unit->stateBits[0] &= e->mask;
-        unit->stateBits[1] &= e->unk_8[2];
+        unit->stateBits[1] &= e->keepStates;
         ctx = btlCtx;
         actor = &ctx->groups.group[ctx->group].unit[ctx->slot];
         if ( id == SPELL_HI_REVIVE || id == SPELL_HI_HEAL || id == SPELL_HI_REMEDY ) {
             result = unit->maxHp - unit->hp;
         } else {
-            result = e->unk_8[0] * actor->stats[STAT_SORCERY];
+            result = e->timer * actor->stats[STAT_SORCERY];
         }
         if ( Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
             result = 0;
@@ -2092,7 +2092,7 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
                 if ( id == SPELL_HI_HEAL || id == SPELL_HI_REMEDY ) {
                     result = ch->maxHp - ch->hp;
                 } else {
-                    result = e->unk_8[0] * statTotals[0][2];
+                    result = e->timer * statTotals[0][2];
                 }
                 ch->hp += result;
                 if ( ch->hp > ch->maxHp ) {
@@ -2224,7 +2224,7 @@ s32 Spell_Suction( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     Btl_SetBit( unit, unit->stateBits, UST_SUCTION );
-    unit->stateTimers[UST_SUCTION] = e->unk_8[0];
+    unit->stateTimers[UST_SUCTION] = e->timer;
     return 1;
 }
 
@@ -2245,8 +2245,8 @@ s32 Spell_Hide( btlUnit_t *unit )
 ================
 Spell_Revive
 
-spellFns handler: clears state bit 9 of the unit and heals it by three times its stat
-stats[STAT_VITALITY], up to unk_10; shows the amount healed (Btl_ShowNum BTLNUM_HEAL at group,
+spellFns handler: clears UST_DOWN of the unit and heals it by three times its
+stats[STAT_VITALITY], up to maxHp; shows the amount healed (Btl_ShowNum BTLNUM_HEAL at group,
 slot); 1
 ================
 */
@@ -2299,7 +2299,7 @@ s32 Spell_Awaken( btlUnit_t *unit, s32 id )
 Spell_Field
 
 spellFns handler: sets one of the battle's flag bits 1..7 (value 1 of the battle's state
-record): the one of the status mask of the unit's entry (itemDefs unk_2.byte[1]) when the
+record): the one of the elements of the unit's accessory (itemDefs use.byte[1]) when the
 current unit has a definition and that bit is still clear, else a random clear one;
 Btl_ShowMessage effect 0x36 shows it; 1
 ================
@@ -2320,7 +2320,7 @@ s32 Spell_Field( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     if ( cur->chr != NULL ) {
         i = unit->chr->equip[EQUIP_ACCESSORY];
         if ( i >= 0 ) {
-            n = itemDefs[i].unk_2.byte[1];
+            n = itemDefs[i].use.byte[1];
         }
     }
     if ( n == 0 || ( state->values[1] & n ) ) {
@@ -2416,7 +2416,7 @@ s32 Spell_Reflect( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     Btl_SetBit( unit, unit->stateBits, UST_REFLECT );
-    unit->stateTimers[UST_REFLECT] = e->unk_8[0];
+    unit->stateTimers[UST_REFLECT] = e->timer;
     return 1;
 }
 
@@ -2483,7 +2483,7 @@ s32 Spell_ArmDown( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     s32 old;
 
     e = &spellDefs[id];
-    if ( Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_SHIELD );
         old = unit->stateValues[UST_SHIELD];
         unit->stateValues[UST_SHIELD] -= e->power;
@@ -2510,7 +2510,7 @@ s32 Spell_SlowDown( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     s32 old;
 
     e = &spellDefs[id];
-    if ( Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_QUICK );
         old = unit->stateValues[UST_QUICK];
         unit->stateValues[UST_QUICK] -= e->power;
@@ -2538,10 +2538,10 @@ s32 Spell_Sleep( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
     ctx = btlCtx;
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_ResistsState( unit, UST_SLEEP )
-         && Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( !( unit->def->flags & MONF_BOSS ) && !Btl_ResistsState( unit, UST_SLEEP )
+         && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_SLEEP );
-        unit->stateTimers[UST_SLEEP] = e->unk_8[0];
+        unit->stateTimers[UST_SLEEP] = e->timer;
         Btl_ClearCmds( 0, group, slot );
         Btl_CancelForce( 0, group, slot );
         Btl_ClearBit( unit, unit->stateBits, UST_PROTECTOR );
@@ -2666,7 +2666,7 @@ s32 Spell_Dispell( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlCtx_t *ctx;
 
     ctx = btlCtx;
-    if ( Btl_Chance( 100, spellDefs[id].unk_8[1] ) ) {
+    if ( Btl_Chance( 100, spellDefs[id].chance ) ) {
         Btl_ClearBoosts( unit );
         Btl_ShowMessage( 0x35, group, slot, 0, 0, 0 );
         Btl_SetStateTint( ctx, unit );
@@ -2687,10 +2687,10 @@ s32 Spell_Prison( btlUnit_t *unit, s32 id )
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_TestBit( unit->abilities, 25 )
-         && Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( !( unit->def->flags & MONF_BOSS ) && !Btl_TestBit( unit->abilities, ABIL_NO_PRISON )
+         && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_PRISON );
-        unit->stateTimers[UST_PRISON] = e->unk_8[0];
+        unit->stateTimers[UST_PRISON] = e->timer;
     }
     return 1;
 }
@@ -2711,7 +2711,7 @@ s32 Spell_Flash( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 
     ctx = btlCtx;
     e = &spellDefs[id];
-    if ( !Btl_ResistsState( unit, UST_FLASH ) && Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( !Btl_ResistsState( unit, UST_FLASH ) && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_FLASH );
         if ( unit->chr != NULL ) {
             Btl_ResetPartyPose( ctx, unit->slot );
@@ -2737,10 +2737,10 @@ s32 Spell_Confusion( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
     ctx = btlCtx;
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_ResistsState( unit, UST_CONFUSION )
-         && Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( !( unit->def->flags & MONF_BOSS ) && !Btl_ResistsState( unit, UST_CONFUSION )
+         && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_CONFUSION );
-        unit->stateTimers[UST_CONFUSION] = e->unk_8[0];
+        unit->stateTimers[UST_CONFUSION] = e->timer;
         if ( Btl_TestBit( unit->stateBits, UST_NULLIFY )
              || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
             Btl_ClearCmds( 0, unit->group, unit->slot );
@@ -2767,8 +2767,8 @@ s32 Spell_Silence( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_ResistsState( unit, UST_SILENCE )
-         && Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( !( unit->def->flags & MONF_BOSS ) && !Btl_ResistsState( unit, UST_SILENCE )
+         && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_SILENCE );
         Btl_ShowMessage( 0x34, arg2, arg3, 0, 0, 0 );
     }
@@ -2808,7 +2808,7 @@ s32 Spell_Hyper( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
         if ( unit->stateValues[UST_HYPER] > 100 ) {
             unit->stateValues[UST_HYPER] = 100;
         }
-        unit->stateTimers[UST_HYPER] = e->unk_8[0];
+        unit->stateTimers[UST_HYPER] = e->timer;
         Btl_ShowMessage( 0x39, arg2, arg3, 0, 0, 0 );
     }
     return 1;
@@ -2853,7 +2853,7 @@ s32 Spell_AntiMagic( btlUnit_t *unit, s32 id )
     e = &spellDefs[id];
     ctx = btlCtx;
     Btl_SetBit( NULL, ctx->states.bits, BST_ANTI_MAGIC );
-    ctx->states.timers[BST_ANTI_MAGIC] = e->unk_8[0];
+    ctx->states.timers[BST_ANTI_MAGIC] = e->timer;
     return 1;
 }
 
@@ -2883,7 +2883,7 @@ s32 Spell_SoulGuard( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     Btl_SetBit( unit, unit->stateBits, UST_SOUL_GUARD );
-    unit->stateTimers[UST_SOUL_GUARD] = e->unk_8[0];
+    unit->stateTimers[UST_SOUL_GUARD] = e->timer;
     return 1;
 }
 
@@ -2900,7 +2900,7 @@ s32 Spell_LockState( btlUnit_t *unit, s32 id )
 
     e = &spellDefs[id];
     Btl_SetBit( unit, unit->stateBits, UST_LOCK_STATE );
-    unit->stateTimers[UST_LOCK_STATE] = e->unk_8[0];
+    unit->stateTimers[UST_LOCK_STATE] = e->timer;
     return 1;
 }
 
@@ -2908,7 +2908,7 @@ s32 Spell_LockState( btlUnit_t *unit, s32 id )
 ================
 Spell_DummyDoll
 
-Sets state bit 0x28 of unit, with unit->unk_10 as its value
+Sets UST_DUMMY_DOLL of unit, with unit->maxHp as its value
 ================
 */
 s32 Spell_DummyDoll( btlUnit_t *unit )
@@ -2928,7 +2928,7 @@ Btl_ShowMessage effect 0x3E; 1
 */
 s32 Spell_Eraser( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 {
-    if ( !( unit->def->unk_88 & 0x8000 ) ) {
+    if ( !( unit->def->flags & MONF_BOSS ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_ERASER );
         Btl_ShowMessage( 0x3E, arg2, arg3, 0, 0, 0 );
     }
@@ -2939,8 +2939,8 @@ s32 Spell_Eraser( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
 ================
 Spell_LifeDrain
 
-spellFns handler: gives unit a share of what the acting unit lacks of its unk_10 (half of it
-over group's unit count, plus 1, at most unit->unk_C), kept in both units' hitAmount; 1
+spellFns handler: gives unit a share of what the acting unit lacks of its maxHp (half of it
+over group's unit count, plus 1, at most unit->hp), kept in both units' hitAmount; 1
 ================
 */
 s32 Spell_LifeDrain( btlUnit_t *unit, s32 id, s32 group )
@@ -2973,9 +2973,9 @@ s32 Spell_LifeDrain( btlUnit_t *unit, s32 id, s32 group )
 ================
 Spell_Banish
 
-spellFns handler: unless the unit's stats have flag 0x8000, its abilities bit 24 or its state
+spellFns handler: unless the unit is a MONF_BOSS, has ABIL_NO_BANISH or its state
 bit 32 is set, sets state bit 32 by the chance in the spellDefs entry of id and quarters its
-unk_14 and unk_C (unk_C at least 1); 1
+mp and hp (hp at least 1); 1
 ================
 */
 s32 Spell_Banish( btlUnit_t *unit, s32 id )
@@ -2983,8 +2983,8 @@ s32 Spell_Banish( btlUnit_t *unit, s32 id )
     spellDef_t *e;
 
     e = &spellDefs[id];
-    if ( !( unit->def->unk_88 & 0x8000 ) && !Btl_TestBit( unit->abilities, 24 )
-         && !Btl_TestBit( unit->stateBits, UST_BANISH ) && Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( !( unit->def->flags & MONF_BOSS ) && !Btl_TestBit( unit->abilities, ABIL_NO_BANISH )
+         && !Btl_TestBit( unit->stateBits, UST_BANISH ) && Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_BANISH );
         unit->mp /= 4;
         unit->hp /= 4;
@@ -2999,8 +2999,8 @@ s32 Spell_Banish( btlUnit_t *unit, s32 id )
 ================
 Spell_MpDrain
 
-spellFns handler: takes from unit's unk_14 a random share (10..30 over group's unit count,
-plus 1, at most unit->unk_14) for the acting unit, up to what it lacks of its unk_18; 1
+spellFns handler: takes from unit's mp a random share (10..30 over group's unit count,
+plus 1, at most unit->mp) for the acting unit, up to what it lacks of its maxMp; 1
 ================
 */
 s32 Spell_MpDrain( btlUnit_t *unit, s32 id, s32 group )
@@ -3065,7 +3065,7 @@ s32 Spell_TryState( btlUnit_t *unit, s32 id, s32 mode )
                                || Btl_TestBit( unit->abilities, 11 ) ) ) {
         return 0;
     }
-    if ( Btl_Chance( 100, e->unk_8[1] ) && !Btl_ResistsState( unit, mode ) ) {
+    if ( Btl_Chance( 100, e->chance ) && !Btl_ResistsState( unit, mode ) ) {
         bits = unit->stateBits;
         Btl_SetBit( unit, bits, mode );
         switch ( mode ) {
@@ -3101,8 +3101,8 @@ s32 Spell_TryState( btlUnit_t *unit, s32 id, s32 mode )
 ================
 Spell_Poison
 
-spellFns handler: Spell_TryState with mode 0, then Btl_ResetPartyPose for the unit's slot when it has
-a definition; 1
+spellFns handler: Spell_TryState with mode 0, then Btl_ResetPartyPose for the unit's slot when it
+has a definition; 1
 ================
 */
 s32 Spell_Poison( btlUnit_t *unit, s32 id )
@@ -3169,8 +3169,8 @@ s32 Spell_Amnesia( btlUnit_t *unit, s32 id )
 ================
 Spell_Disease
 
-spellFns handler: Spell_TryState with mode 1, then Btl_ResetPartyPose for the unit's slot when it has
-a definition; 1
+spellFns handler: Spell_TryState with mode 1, then Btl_ResetPartyPose for the unit's slot when it
+has a definition; 1
 ================
 */
 s32 Spell_Disease( btlUnit_t *unit, s32 id )
@@ -3224,7 +3224,7 @@ s32 Spell_Heavy( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 )
     s32 old;
 
     e = &spellDefs[id];
-    if ( Btl_Chance( 100, e->unk_8[1] ) ) {
+    if ( Btl_Chance( 100, e->chance ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_QUICK );
         old = unit->stateValues[UST_QUICK];
         unit->stateValues[UST_QUICK] -= e->power;
@@ -3276,7 +3276,7 @@ s32 Game_CastSpell( void )
     if ( !Game_CanCastSpell( id ) ) {
         return 0;
     }
-    if ( Game_GetSpellTarget( id ) & 8 ) {
+    if ( Game_GetSpellTarget( id ) & TARGET_PARTY ) {
         target = -1;
     } else {
         target = gameState.party.ids[menuState->target];
@@ -3314,13 +3314,13 @@ s32 Btl_IsMagicBlocked( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_CastSpell
 
-Runs the acting unit's entry command (its unk_128) through the spellFns handlers: ids 6, 7
-and 0x29 once, on the acting unit; the others on the target (group unk_4, slot unk_6), or on
-every unit of the target groups when the slot is negative (every group in ctx->groups.ids when the
-group is too). A target must be alive (unk_C) unless the id is 4, 0x24 or 0x47; a target
-with flag 0x40 only shows the effect when Btl_AbsorbsSpell lets it through, which otherwise gives
-Spell_AbsorbMp instead of the handler. Ids 0x33 and 0x3C then show what the acting unit gained.
-Nothing while Btl_IsMagicBlocked holds the battle (1); else the last handler's result
+Runs the acting unit's entry command (its cmd) through the spellFns handlers: ids 6, 7 and 0x29
+once, on the acting unit; the others on the target (group targetGroup, slot targetSlot), or on every
+unit of the target groups when the slot is negative (every group in ctx->groups.ids when the group
+is too). A target must be alive (hp) unless the id is 4, 0x24 or 0x47; a target with flag 0x40 only
+shows the effect when Btl_AbsorbsSpell lets it through, which otherwise gives Spell_AbsorbMp instead
+of the handler. Ids 0x33 and 0x3C then show what the acting unit gained. Nothing while
+Btl_IsMagicBlocked holds the battle (1); else the last handler's result
 ================
 */
 s32 Btl_CastSpell( btlCtx_t *ctx )
@@ -3414,7 +3414,7 @@ s32 Btl_CastSpell( btlCtx_t *ctx )
 ================
 Spell_AbsorbMp
 
-spellFns handler: raises unit's unk_14 by the spellDefs entry of id, to its unk_18 at most;
+spellFns handler: raises unit's mp by the spellDefs entry of id, to its maxMp at most;
 Btl_ShowNum BTLNUM_HEAL shows the rise (hitAmount for the call), then Btl_SaveMp and
 Btl_ClearObjLight on its btlObjs record; 1
 ================
@@ -3491,9 +3491,9 @@ s32 Fld_StartToolScript( fldPlace_t *rec )
 ================
 Fld_StartTool
 
-Starts the player's action unk_14A with kind when nothing else holds the player: no menu
-(worldMode, mapChange), kind not 0xFF, the player idle (no action, Fld_IsPlayerBusy, unk_58,
-unk_60, the leader's flag 0x80, unk_18 0x8E000) and, for the Hanpan, no fldEffects record of kind
+Starts the player's action act with kind when nothing else holds the player: no menu
+(worldMode, mapChange), kind not 0xFF, the player idle (no action, Fld_IsPlayerBusy, dash,
+lift, the leader's flag 0x80, attr 0x8E000) and, for the Hanpan, no fldEffects record of kind
 0x10; otherwise clears toolRequest
 ================
 */
@@ -3517,7 +3517,7 @@ void Fld_StartTool( gameState_t *game, s32 kind )
 ================
 Fld_ActorDefFlagOff
 
-Whether def's flag unk_0 is clear, or def has none (invented name, R7). Retail materialises the
+Whether def's flag showFlag is clear, or def has none (invented name, R7). Retail materialises the
 result (1 on the branch, the call's == 0 after it) before Fld_RunTool tests it, as an inlined
 return value is; an || in the test itself branches instead
 ================
@@ -3534,7 +3534,7 @@ static inline s32 Fld_ActorDefFlagOff( actorDef_t *def )
 ================
 Fld_RunTool
 
-One step of Fld_RunPlayer's chain: runs the player's action unk_14A (Fld_StartTool starts it)
+One step of Fld_RunPlayer's chain: runs the player's action act (Fld_StartTool starts it)
 by its kind, with its sound (kind + 10). State 1 starts the action; -1 and -2 run it; on 1 or 3
 afterwards it ends, starting the script of the actor the leader touches when the kind asks for
 it (Fld_StartToolScript), and 1 then goes on to 2, which waits for the player's animation to end
@@ -3914,8 +3914,8 @@ void Fld_ResetAreaMove( void )
 Fld_LoadMapData
 
 Takes the map data (Sys_GetResource buffer -4): its pointer table at +0x40 gives fldMap's
-map record pointers, progRecs, D_800D2C80 and D_800D2C74; then unk_24 becomes the buffer's
-64K base. The exec header (a buffer -4 too) only when the map's unk_2 is set
+map record pointers, progRecs, mapSoundOffsets and mapSoundData; then base becomes the buffer's
+64K base. The exec header (a buffer -4 too) only when the map's hasProgram is set
 ================
 */
 void Fld_LoadMapData( void )
@@ -3934,11 +3934,11 @@ void Fld_LoadMapData( void )
     fldMap.sounds = fldMap.base[10];
     fldMap.encounterTables.byRect = fldMap.base[11];
     fldMap.regions = fldMap.base[12];
-    fldMap.unk_70 = fldMap.base[13];
+    fldMap.flightMask = fldMap.base[13];
     fldMap.unk_48 = fldMap.base[14];
     progRecs = fldMap.base[15];
-    D_800D2C80 = fldMap.base[16];
-    D_800D2C74 = fldMap.base[17];
+    mapSoundOffsets = fldMap.base[16];
+    mapSoundData = fldMap.base[17];
     fldMap.base = (void **)( (u32)Sys_GetResource( -4 ) & 0xFFFF0000 );
     if ( fldMap.header->hasProgram != 0 ) {
         fldMap.exec = Sys_GetResource( -4 );
@@ -4190,7 +4190,7 @@ s32 Fld_ScrEnd( void )
 Fld_ScrPlaceTextBox
 
 Script command: places the text box by the byte after it: 0 the first rect of textPanelRects (the
-second while the player's draw offset unk_28.unk_28 is 19 or more), 1 and 2 that rect, 3 the
+second while the player's draw offset anim.pos.vy is 19 or more), 1 and 2 that rect, 3 the
 third, with the 16-bit flags and its x, y, w, h after it. A new height clears the text box's
 lines; then the box's panel is set to the rect (flags | 0x30 while it is in state 3, else 0x20)
 ================
@@ -5081,7 +5081,7 @@ Fld_ScrAnimate
 Script command: the 16-bit id after it, a 16-bit animation and a byte n. Id 0 is the party,
 for which the animation picks an action of 1EEF4 (0..8; 5, 7 and 8 take n); else the actor
 (-1 Fld_ScrGetActor's, a negative id a script variable, else the Fld_FindActor actor of that
-kind with mask 2) starts the animation (-1 and -2: its definition's unk_4 and unk_6) with n,
+kind with mask 2) starts the animation (-1 and -2: its definition's anim and altAnim) with n,
 unless its flag 0x80000000 is set
 ================
 */
@@ -5153,7 +5153,7 @@ Fld_ScrMoves
 Script command: gives the byte script after the 16-bit id to an actor (-1 Fld_ScrGetActor's, a
 negative id a script variable, else the Fld_FindActor actor of that kind with mask 2), or for
 id 0 to the leader through fldLeaderMove: leading 0xFD bytes toggle the leader's BODYF_SOLID,
-an 0xF0 pair sets the player's unk_7E.unk_0, and the first step's frames and direction are taken
+an 0xF0 pair sets the player's mode.state, and the first step's frames and direction are taken
 ================
 */
 s32 Fld_ScrMoves( void )
@@ -5207,7 +5207,7 @@ Fld_ScrScreen
 
 Script command, screen effects, by the signed sub-op byte after it: 0 and 1 a fade
 (Gfx_StartFade), -1 a colour fade from eight bytes (Gfx_SetFade), -3 three 16-bit values to
-fldMap.scrollX..unk_1C, -5 the x and y shake on or off, -10 the view's move and -11 its turn
+fldMap.scrollX..scrollTime, -5 the x and y shake on or off, -10 the view's move and -11 its turn
 (three signed bytes; all 0 resets the view), -12 the colour fade mapTint (a target colour,
 16-bit frames and a byte; 0 frames sets it at once), -15 the viewClip record
 ================
@@ -5683,7 +5683,7 @@ s32 Fld_ScrBreakActor( void )
         } else {
             if ( id < 0 ) {
                 // counted back from the end of the 20 variables; retail folds the 20 into the
-                // base address, which unk_0[id + 20] does not give
+                // base address, which vars[id + 20] does not give
                 id = ( &scriptBlock.vars[20] )[id].n;
             }
             index = Fld_FindActor( id, BODYF_SHOWN );
@@ -5768,7 +5768,7 @@ Fld_ScrWindow
 Script command on the second layer's windows (fldWindows, bits 16 and 17 of fldLayers[1]):
 a mode byte and a 16-bit value. Mode 1 or 2 opens window mode - 1 at the place and size after
 it (-1, -2 close it); the layer is drawn with them while one is open (scriptWindows). Mode 0
-opens the next free window on the actor of that kind, when the map allows it (unk_9)
+opens the next free window on the actor of that kind, when the map allows it (header->windows)
 ================
 */
 s32 Fld_ScrWindow( void )
@@ -5849,7 +5849,7 @@ s32 Fld_ScrWindow( void )
 Fld_ScrTimer
 
 Script command: starts the on-screen timer fldMap.timer (frames) at the minutes and
-seconds after it, towards the minutes and seconds after those (unk_5C), counting up (unk_54
+seconds after it, towards the minutes and seconds after those (timerEnd), counting up (timerStep
 1, to the end of that second) or down (-1); the fifth value hides the tenths. Equal times
 close the timer's panel
 ================
@@ -5889,12 +5889,12 @@ s32 Fld_ScrTimer( void )
         }
         if ( fldMap.timerEnd < start ) {
             fldMap.timerStep = -1;
-            // BUG (decision V): retail reloads unk_5C and stores it back unchanged here (lw, sw);
+            // BUG (decision V): retail reloads timerEnd and stores it back unchanged here (lw, sw);
             // the statement that compiled to it is unknown (the up branch adds 59 to the end).
             // Not setVector or another SDK macro: retail stores only this one word, not the
             // words around it. EU (cdk) is exact with this line and 15 words off without it,
             // and `= end` is 3 words off in US and 9 in EU (lane 77): the original had a
-            // statement here that stores unk_5C unchanged; its spelling is open
+            // statement here that stores timerEnd unchanged; its spelling is open
             // RULE-EXCEPTION: R17, decision V: EU proves a statement here; its spelling is open
             fldMap.timerEnd = fldMap.timerEnd;
         }
@@ -6065,6 +6065,13 @@ s32 Fld_ScrSetEntrance( void )
     return SCR_NEXT;
 }
 
+/*
+================
+Fld_ScrNop
+
+A script command that does nothing (invented name, R7)
+================
+*/
 void Fld_ScrNop(void) {
 }
 
@@ -6242,7 +6249,7 @@ s32 Fld_RunScript( s32 pad )
     s32 i;
 
     touch = 0;
-    gameState.player->unk_10 = 0;
+    gameState.player->effects = 0;
     if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) ) ) {
         if ( fldMap.timerStep != 0
              && ( gameState.player->act.state == 0 || gameState.player->act.kind != TOOL_WATCH )
@@ -6269,7 +6276,7 @@ s32 Fld_RunScript( s32 pad )
             // the test for a new actor under ACTF_ON_TOUCH is written in both branches: retail
             // jumps from the first into the one copy GCC keeps (cross-jumping)
             if ( ( pad & 0x200000 ) && pl->escape == 0 && pl->strips == 0 && pl->act.state == 0
-                 && pl->knock.state == 0 && pl->unk_E0 == 0 && pl->unk_E8 == 0
+                 && pl->knock.state == 0 && pl->jump == 0 && pl->bounce == 0
                  && pl->lift.actor == 0 && Fld_CountEffects( FLDFX_HANPAN ) == 0 && ok ) {
                 if ( !( game->leader->touchedFlags & ACTF_ON_TOUCH ) ) {
                     touch = 1;
@@ -6721,7 +6728,7 @@ s32 Fld_ExprParty( u8 **cursor, s32 set )
 ================
 Fld_ExprLevel
 
-Script variable: unk_2 of character n (level), set from the next expression when set > 0
+Script variable: level of character n (level), set from the next expression when set > 0
 ================
 */
 s32 Fld_ExprLevel( u8 **cursor, s32 set )
@@ -6739,7 +6746,7 @@ s32 Fld_ExprLevel( u8 **cursor, s32 set )
 ================
 Fld_ExprExp
 
-Script variable: unk_20 of character n, set from the next expression when set > 0
+Script variable: exp of character n, set from the next expression when set > 0
 ================
 */
 s32 Fld_ExprExp( u8 **cursor, s32 set )
@@ -6757,7 +6764,7 @@ s32 Fld_ExprExp( u8 **cursor, s32 set )
 ================
 Fld_ExprCharFlags
 
-Script variable: unk_1 of character n (flags), set from the next expression when set > 0
+Script variable: states of character n, set from the next expression when set > 0
 ================
 */
 s32 Fld_ExprCharFlags( u8 **cursor, s32 set )
@@ -6913,7 +6920,7 @@ Fld_ExprArm
 
 Script variable: whether character 0's list gameState.arms holds the entry named by the
 next expression (-1 when it does). With set, that expression is followed by an entry id: it
-is added into a free place (0xFF), its unk_4 from armDefs, or taken out when the first
+is added into a free place (0xFF), its bullets from armDefs, or taken out when the first
 value was -2
 ================
 */

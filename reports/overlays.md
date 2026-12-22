@@ -60,7 +60,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 
 ## 3. SYS\UT0.OVR: module ut0 (part 1)
 
-- **Load:** Menu_EnterOverlayScreen (13CAC) reads 0x10800 bytes of file id 6 (`D_800D2EEC[4]`) to D_8001E508
+- **Load:** Menu_EnterOverlayScreen (13CAC) reads 0x10800 bytes of file id 6 (`D_800D2EEC[4]`) to ut0Buffer
   (= 0x801B0000). On the PCsim host it reads the file of the same name from directory "UT0". Then it calls
   func_800A67B0.
 - **Layout:** there is no header. The file is .rodata, .text and .data from offset 0, 0xFA20 bytes in all.

@@ -99,8 +99,8 @@ s32 Menu_StatusWinUpdate( menuWindow_t *win )
             break;
         case CURSOR_PICK:
             if ( sysFlags & SYSF_DEBUG ) {
-                // R36 guess: retail counts an empty three-pass loop here (a body compiled out,
-                // such as a debug macro that expands to nothing); without the loop it does not match
+                // R36 guess: retail counts an empty three-pass loop here (a body compiled out, such
+                // as a debug macro that expands to nothing); without the loop it does not match
                 for ( i = 0; i < 3; i++ ) {
                 }
             }
@@ -205,7 +205,7 @@ void Menu_StatusWinDraw( menuWindow_t *win, u_long *ot )
         Menu_Printf( 200, 128, textColour, 0, conditionNames[statTotals[0][STAT_LUCK]] );
         Menu_Printf( 208, 146, textColour, 0, "%7ld", ch->exp );
         if ( ch->level == levelCap ) {
-            Menu_Printf( 208, 158, textColour, 0, D_80017FAC[0] );
+            Menu_Printf( 208, 158, textColour, 0, noneTexts[0] );
         } else {
             Menu_Printf( 208, 158, textColour, 0, "%7ld", levels[ch->level + 1].exp - ch->exp );
         }

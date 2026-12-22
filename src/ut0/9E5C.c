@@ -136,7 +136,7 @@ void Menu_DrawEditor( u_long *ot, s32 buf )
         AddPrim( ot, &cardPrims->unk_2A0[buf][1] );
     }
 
-    Menu_SetDrawTarget( ot, &D_8012DB20 );
+    Menu_SetDrawTarget( ot, &editorTilePanel );
     for ( i = 0; i < 15; i++ ) {
         colour = cardPrims->unk_684[i + 1];
         r = colour & 0x1F;
@@ -177,9 +177,9 @@ void Menu_DrawEditor( u_long *ot, s32 buf )
     }
     if ( D_801BF9C8 == 0 ) {
         for ( i = 0; i < 8; i++ ) {
-            D_8012DB20.bright = 0x40;
+            editorTilePanel.bright = 0x40;
             if ( D_801BF9CC[i] != 0 ) {
-                D_8012DB20.bright = 0x80;
+                editorTilePanel.bright = 0x80;
             }
             Menu_DrawSprt( i % 4 * 24 + 16, i / 4 * 12 + 168, 24, 12, i % 4 * 24 + 160,
                            i / 4 * 12 + 16, 0x1A0, 0x1E7 );
@@ -188,25 +188,25 @@ void Menu_DrawEditor( u_long *ot, s32 buf )
         Menu_DrawSprt( 16, 168, 96, 28, 64, 12, 0x1A0, 0x1E7 );
     }
     for ( i = 0; i < 2; i++ ) {
-        D_8012DB20.bright = 0x40;
+        editorTilePanel.bright = 0x40;
         if ( D_801BF9E0[i] != 0 ) {
-            D_8012DB20.bright = 0x80;
+            editorTilePanel.bright = 0x80;
         }
         Menu_DrawSprt( 148, i * 20 + 60, 24, 16, i * 32 + 192, 0, 0x1A0, 0x1E7 );
     }
-    D_8012DB20.bright = 0x80;
+    editorTilePanel.bright = 0x80;
     Menu_DrawSprt( 124, 172, 16, 16, 44, 8, 0x1A0, 0x1E6 );
 
-    Menu_SetDrawTarget( ot, &D_8012DB78 );
+    Menu_SetDrawTarget( ot, &editorPickPanel );
     for ( i = 2; i < 4; i++ ) {
-        D_8012DB78.bright = 0x40;
+        editorPickPanel.bright = 0x40;
         if ( D_801BF9E0[i + 2] != 0 ) {
-            D_8012DB78.bright = 0x80;
+            editorPickPanel.bright = 0x80;
         }
         Menu_DrawSprt( i * 28 + 16, 180 - i / 3 * 4, 28, i / 3 * 4 + 12, i * 32 + 64, 0, 0x1A0,
                        0x1E7 );
     }
-    D_8012DB78.bright = 0x80;
+    editorPickPanel.bright = 0x80;
     Menu_SetTPage( 0x180, 0x100 );
     Menu_DrawSprt( 12, 156, 120, 12, 0, 244, 0x3C0, 0x10F );
     Menu_SetTPage( 0x100, 0x1F4 );
@@ -216,10 +216,10 @@ void Menu_DrawEditor( u_long *ot, s32 buf )
              D_801BE3F4[D_801BF9C0][2] );
     setXY0( &cardPrims->unk_A0[buf], gameSettings.screenX + 128, gameSettings.screenY + 184 );
     AddPrim( ot, &cardPrims->unk_A0[buf] );
-    D_8012DB78.bright = 0x80;
-    Menu_DrawPanel( &D_8012DB78, ot, buf, 0 );
-    D_8012DB20.bright = 0x80;
-    Menu_DrawPanel( &D_8012DB20, ot, buf, 0 );
+    editorPickPanel.bright = 0x80;
+    Menu_DrawPanel( &editorPickPanel, ot, buf, 0 );
+    editorTilePanel.bright = 0x80;
+    Menu_DrawPanel( &editorTilePanel, ot, buf, 0 );
 }
 
 /*
@@ -237,7 +237,7 @@ void Menu_DrawIconEditor( u_long *ot, s32 buf )
     s16 g;
     s16 b;
 
-    Menu_SetDrawTarget( ot, &D_8012DB78 );
+    Menu_SetDrawTarget( ot, &editorPickPanel );
     for ( i = 0; i < 16; i++ ) {
         Menu_DrawSprt( i % 4 * 28 + 22, i / 4 * 28 + 16, 16, 16, i % 4 * 16, i / 4 * 16 + 40, 0x180,
                        0x1E6 + i );
@@ -245,9 +245,9 @@ void Menu_DrawIconEditor( u_long *ot, s32 buf )
     r = rsin( D_801BF9AC ) * 79 / ONE + 0xB0;
     g = rsin( D_801BF9B0 ) * 79 / ONE + 0xB0;
     b = rsin( D_801BF9B4 ) * 79 / ONE + 0xB0;
-    Card_DrawFrame( &cardPrims->unk_2D0[buf][0], ot, &D_8012DB20, D_801BF9C4 * 8 + 20, 0x95, 8, 16,
-                   r, g, b );
-    Card_DrawFrame( &cardPrims->unk_2D0[buf][2], ot, &D_8012DB78, D_801BF9DC % 4 * 28 + 22,
+    Card_DrawFrame( &cardPrims->unk_2D0[buf][0], ot, &editorTilePanel, D_801BF9C4 * 8 + 20, 0x95,
+                    8, 16, r, g, b );
+    Card_DrawFrame( &cardPrims->unk_2D0[buf][2], ot, &editorPickPanel, D_801BF9DC % 4 * 28 + 22,
                    D_801BF9DC / 4 * 28 + 16, 16, 16, r, g, b );
     D_801BF9AC = ( D_801BF9AC + 0x30 ) & 0xFFF;
     D_801BF9B0 = ( D_801BF9B0 + 0x30 ) & 0xFFF;
@@ -278,8 +278,8 @@ void Menu_OpenIconEditor( void )
     D_801BF9DC = 0;
     D_801BF9F8 = 0;
     Card_SetupPrims();
-    Menu_OpenPanel( &D_8012DB20, &D_800D28DC, PANELF_NO_SHADOW | PANELF_INSTANT );
-    Menu_OpenPanel( &D_8012DB78, &D_800D28E4, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_OpenPanel( &editorTilePanel, &editorTileRect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_OpenPanel( &editorPickPanel, &editorPickRect, PANELF_NO_SHADOW | PANELF_INSTANT );
     for ( i = 0; i < 6; i++ ) {
         // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
         // x and y unextended into the s16 parameters
@@ -300,8 +300,8 @@ void Menu_OpenIconEditor( void )
     }
     Gfx_StoreImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
     Gfx_StoreImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
-    scriptBlock.vars[0].str = D_8001945C[20];
-    Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
+    scriptBlock.vars[0].str = iconEditorTexts[20];
+    Menu_DrawText( (u8 *)iconEditorTexts[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
     padBlock.flags = ( padBlock.flags & 0x7F ) | MOUSEF_PLACE;
     padBlock.mouse.x = 0xA0;
     padBlock.mouse.y = 0x78;
@@ -314,8 +314,8 @@ Menu_CloseIconEditor
 */
 void Menu_CloseIconEditor( void )
 {
-    Menu_ClosePanel( &D_8012DB20 );
-    Menu_ClosePanel( &D_8012DB78 );
+    Menu_ClosePanel( &editorTilePanel );
+    Menu_ClosePanel( &editorPickPanel );
     padBlock.flags = ( padBlock.flags | MOUSEF_OFF ) & ( MOUSEF_OFF | MOUSEF_READ );
 }
 
@@ -709,9 +709,10 @@ void Menu_IconEditorFrame( s32 pad )
         if ( D_801BF9EC >= i % 4 * 28 + 0xBE && D_801BF9EC < i % 4 * 28 + 0xCE
           && D_801BF9F0 >= i / 4 * 28 + 0x20 && D_801BF9F0 < i / 4 * 28 + 0x30 ) {
             Snd_Play( 1 );
-            scriptBlock.vars[0].str = D_8001945C[20];
+            scriptBlock.vars[0].str = iconEditorTexts[20];
             D_801BF9DC = i;
-            Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
+            Menu_DrawText( (u8 *)iconEditorTexts[D_801BF9DC], 0x100, 500, 14, 0,
+                           textColour | 0x300 );
             break;
         }
     }
@@ -786,36 +787,36 @@ void Menu_DrawWindowEditor( u_long *ot, s32 buf )
     s16 g;
     s16 b;
 
-    Menu_DrawPanel( &D_8012DB90, ot, buf, 0 );
+    Menu_DrawPanel( &editorFramePanel, ot, buf, 0 );
     r = rsin( D_801BF9AC ) * 79 / ONE + 0xB0;
     g = rsin( D_801BF9B0 ) * 79 / ONE + 0xB0;
     b = rsin( D_801BF9B4 ) * 79 / ONE + 0xB0;
-    Card_DrawFrame( &cardPrims->unk_2D0[buf][0], ot, &D_8012DB20, D_801BF9C4 * 8 + 20, 0x95, 8, 16,
-                   r, g, b );
+    Card_DrawFrame( &cardPrims->unk_2D0[buf][0], ot, &editorTilePanel, D_801BF9C4 * 8 + 20, 0x95,
+                    8, 16, r, g, b );
     // RULE-EXCEPTION: R30, i is the button first and the loop's count after: retail keeps both
     // in one register ($fp), and a local of its own for the button moves the loop's start ahead
     // of the frames (229 words differ)
     i = D_801BF9DC;
-    Card_DrawFrame( &cardPrims->unk_2D0[buf][2], ot, &D_8012DB78, D_801BE424[i].x,
+    Card_DrawFrame( &cardPrims->unk_2D0[buf][2], ot, &editorPickPanel, D_801BE424[i].x,
                    D_801BE424[i].y, D_801BE424[i].w, D_801BE424[i].h,
                    r, g, b );
-    Card_DrawFrame( &cardPrims->unk_2D0[buf][4], ot, &D_8012DB20,
+    Card_DrawFrame( &cardPrims->unk_2D0[buf][4], ot, &editorTilePanel,
                    80 - D_801BE424[i].w * 4, 80 - D_801BE424[i].h * 4,
                    D_801BE424[i].w * 8, D_801BE424[i].h * 8, r, g, b );
     D_801BF9AC = ( D_801BF9AC + 0x30 ) & 0xFFF;
     D_801BF9B0 = ( D_801BF9B0 + 0x30 ) & 0xFFF;
     D_801BF9B4 = ( D_801BF9B4 + 0x30 ) & 0xFFF;
-    Menu_SetDrawTarget( ot, &D_8012DB78 );
+    Menu_SetDrawTarget( ot, &editorPickPanel );
     for ( i = 0; i < 9; i++ ) {
         Menu_DrawSprt( D_801BE424[i].x, D_801BE424[i].y, D_801BE424[i].w, D_801BE424[i].h,
                        D_801BE424[i].u, D_801BE424[i].v, 0x1A0, 0x1E6 );
     }
-    D_8012DB78.bright = 0x40;
+    editorPickPanel.bright = 0x40;
     if ( D_801BF9E0[2] ) {
-        D_8012DB78.bright = 0x80;
+        editorPickPanel.bright = 0x80;
     }
     Menu_DrawSprt( 16, 0xB4, 32, 12, D_801BF9F4 * 32, 0xB0, 0x1A0, 0x1E7 );
-    D_8012DB78.bright = 0x80;
+    editorPickPanel.bright = 0x80;
     setXY0( &cardPrims->unk_450[buf], gameSettings.screenX + 0xCC, gameSettings.screenY + 0x5C );
     AddPrim( ot, &cardPrims->unk_450[buf] );
     Menu_DrawEditor( ot, buf );
@@ -844,13 +845,13 @@ void Menu_OpenWindowEditor( void )
     D_801BF9F8 = 0;
     D_801BF9F4 = 0;
     Card_SetupPrims();
-    Menu_OpenPanel( &D_8012DB20, &D_800D28DC, PANELF_NO_SHADOW | PANELF_INSTANT );
-    Menu_OpenPanel( &D_8012DB78, &D_800D28E4, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_OpenPanel( &editorTilePanel, &editorTileRect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_OpenPanel( &editorPickPanel, &editorPickRect, PANELF_NO_SHADOW | PANELF_INSTANT );
     panelStyles[1].tpage = 0x36;
     panelStyles[1].clut = getClut( 0x1A0, 0x1E6 );
     panelStyles[1].twX = 8;
     panelStyles[1].twY = 8;
-    Menu_OpenPanel( &D_8012DB90, &D_800D28EC,
+    Menu_OpenPanel( &editorFramePanel, &editorFrameRect,
                     PANELF_NO_SHADOW | PANELF_INSTANT | PANELF_STYLE( 1 ) );
     for ( i = 0; i < 4; i++ ) {
         // RULE-EXCEPTION: R25, no prototype in scope (966F8.h): retail passes the computed
@@ -864,8 +865,8 @@ void Menu_OpenWindowEditor( void )
     Gfx_LoadImage( cardPrims->unk_684, 0x190, 0x1E6, 16, 1 );
     Gfx_StoreImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
     Gfx_StoreImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
-    scriptBlock.vars[0].str = D_80019528[9];
-    Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
+    scriptBlock.vars[0].str = windowEditorTexts[9];
+    Menu_DrawText( (u8 *)windowEditorTexts[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
     padBlock.flags = ( padBlock.flags & 0x7F ) | MOUSEF_PLACE;
     padBlock.mouse.x = 0xA0;
     padBlock.mouse.y = 0x78;
@@ -878,9 +879,9 @@ Menu_CloseWindowEditor
 */
 void Menu_CloseWindowEditor( void )
 {
-    Menu_ClosePanel( &D_8012DB20 );
-    Menu_ClosePanel( &D_8012DB78 );
-    Menu_ClosePanel( &D_8012DB90 );
+    Menu_ClosePanel( &editorTilePanel );
+    Menu_ClosePanel( &editorPickPanel );
+    Menu_ClosePanel( &editorFramePanel );
     padBlock.flags = ( padBlock.flags | MOUSEF_OFF ) & ( MOUSEF_OFF | MOUSEF_READ );
 }
 
@@ -908,9 +909,10 @@ void Menu_WindowEditorFrame( s32 pad )
           && D_801BF9F0 >= D_801BE424[i].y + 0x10
           && D_801BF9F0 < D_801BE424[i].y + 0x10 + D_801BE424[i].h ) {
             Snd_Play( 1 );
-            scriptBlock.vars[0].str = D_80019528[9];
+            scriptBlock.vars[0].str = windowEditorTexts[9];
             D_801BF9DC = i;
-            Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
+            Menu_DrawText( (u8 *)windowEditorTexts[D_801BF9DC], 0x100, 500, 14, 0,
+                           textColour | 0x300 );
             break;
         }
     }

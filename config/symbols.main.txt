@@ -1085,11 +1085,11 @@ pushZ = 0x800D25FC; // size:0x2
 armMuzzles = 0x800C963C; // size:0x10
 armFireFrames = 0x800C964C; // size:0x10
 // 7762C .sdata
-D_800D2880 = 0x800D2880; // size:0x4
-D_800D2884 = 0x800D2884; // size:0x4
+objLightColor = 0x800D2880; // size:0x4
+armHoldFrames = 0x800D2884; // size:0x4
 aimPitch = 0x800D2888; // size:0x4
-D_800D288C = 0x800D288C; // size:0x8
-D_800D2894 = 0x800D2894; // size:0x8
+bazookaFrames = 0x800D288C; // size:0x8
+sonicBusterFrames = 0x800D2894; // size:0x8
 
 // 55710 .data
 meterBars = 0x800C8B2C; // size:0x50
@@ -1108,9 +1108,9 @@ encounterImageArea = 0x800C8DEC; // size:0xC
 overlayImageArea = 0x800C8DF8; // size:0xC
 // 55710 .sdata
 viewTurnSteps = 0x800D2744; // size:0x4
-D_800D2748 = 0x800D2748; // size:0x4
-D_800D274C = 0x800D274C; // size:0x4
-D_800D2750 = 0x800D2750; // size:0x4
+btlTmdColorInit = 0x800D2748; // size:0x4
+btlColorGT3Init = 0x800D274C; // size:0x4
+btlColorG3Init = 0x800D2750; // size:0x4
 btlTurnInit = 0x800D2754; // size:0x8
 btlLightColor = 0x800D275C; // size:0x4
 fieldFiles = 0x800D2760; // size:0x4
@@ -1176,14 +1176,14 @@ D_800D28B8 = 0x800D28B8; // size:0x2
 dualCastPicked = 0x800D28BC; // size:0x4
 // 827E4 and 83188 .sbss: the empty panel lists of their windows without panels (zero-length lists at the
 // address of the .sbss variable after each)
-D_800D2B08_panels = 0x800D2B08; // size:0x0 allow_duplicated:True
+btlPartyWinPanels = 0x800D2B08; // size:0x0 allow_duplicated:True
 formationLeft = 0x800D2B08; // size:0x4 allow_duplicated:True
-D_800D2B18_panels = 0x800D2B18; // size:0x0 allow_duplicated:True
+btlItemWinPanels = 0x800D2B18; // size:0x0 allow_duplicated:True
 skillTargetBits = 0x800D2B18; // size:0x1 allow_duplicated:True
 // and the empty panel list of the Force window (858BC, Btl_ForceWinOpen/Btl_ForceWinClose), at the
-// address of 8CCB8's first .sbss variable, the colour D_800D2B20
-D_800D2B20_panels = 0x800D2B20; // size:0x0 allow_duplicated:True
-D_800D2B20 = 0x800D2B20; // size:0x4 allow_duplicated:True
+// address of 8CCB8's first .sbss variable, the colour effectLightColor
+btlForceWinPanels = 0x800D2B20; // size:0x0 allow_duplicated:True
+effectLightColor = 0x800D2B20; // size:0x4 allow_duplicated:True
 // 7EDCC .sbss: the empty panel list of its window (a zero-length list at the address of the
 // .sbss variable after it)
 btlMonsterWinPanels = 0x800D2AF0; // size:0x0 allow_duplicated:True
@@ -2032,6 +2032,127 @@ printfText = 0x8012D2B0;
 numberText = 0x8012F310;
 spriteOrder = 0x8012F340;
 spriteTw = 0x80134BC0;
+cardAskPanel = 0x800E0560;
+cardAskRect = 0x800D28F4;
+cardOnePanel = 0x80104420;
+cardOneRect = 0x800D28FC;
+cardTwoPanel = 0x80104440;
+cardTwoRect = 0x800D2904;
+cardIconsPanel = 0x8012F2A8;
+cardIconsRect = 0x800D290C;
+editorTilePanel = 0x8012DB20;
+editorTileRect = 0x800D28DC;
+editorPickPanel = 0x8012DB78;
+editorPickRect = 0x800D28E4;
+editorFramePanel = 0x8012DB90;
+editorFrameRect = 0x800D28EC;
+saveSlotsPanel = 0x800DFE48;
+saveSlotsRect = 0x800D2914;
+saveInfoPanel = 0x800DFE60;
+saveInfoRect = 0x800D291C;
+saveAskPanel = 0x800DFE80;
+saveAskRect = 0x800D2924;
+startCharPanels = 0x80114DF0;
+startCharRects = 0x800CAC6C;
+cardBackdrops = 0x8011FAA8;
+cardBackdropModes = 0x800DFF28;
+cardFrames = 0x80113630;
+ut0FileName = 0x800D25AC;
+syBuffer = 0x800D25B0;
+vabBodyBuffer = 0x800D25B4;
+pcBuffer = 0x800D25B8;
+newGameBuffer = 0x800D25BC;
+vabHeadBuffer = 0x800D25C0;
+seqBuffer = 0x800D25C4;
+mapDataBuffer = 0x800D25C8;
+mapImagesBuffer = 0x800D25CC;
+mapSoundsBuffer = 0x800D25D0;
+mapCellsBuffer = 0x800D25D4;
+chBuffer = 0x800D25D8;
+utBuffer = 0x800D25DC;
+mapSoundOffsets = 0x800D2C80;
+mapSoundData = 0x800D2C74;
+lastMapResource = 0x800D2EF8;
+lastMapResourceEntry = 0x800D2F00;
+padActionsCopy = 0x800D2F30;
+layerTileSize = 0x800D2F48;
+padHookResult = 0x800D2F64;
+padHookHeld = 0x800D2F68;
+autoBattleFlags = 0x800D2EDA;
+layerQuadCounts = 0x8012D750;
+layerTileCounts = 0x8012D780;
+layerTileStarts = 0x8012D800;
+layerTilePrims = 0x800EB9D8;
+layerTileFlags = 0x80104F70;
+layerGlowCounts = 0x8012D790;
+layerGlowStarts = 0x8012D848;
+layerGlowPrims = 0x800F7F28;
+layerGlowFlags = 0x8010E1B8;
+layerUpperCounts = 0x8012DAA8;
+layerUpperStarts = 0x8012DB00;
+layerUpperPrims = 0x80106538;
+layerUpperFlags = 0x8010EB20;
+fldWindowBoxes = 0x8011FB40;
+fldWindowLines = 0x8012D670;
+drawAreaPrims = 0x80120268;
+screenAreaPrims = 0x8011FE20;
+ut0Buffer = 0x8001E508;
+actingObjId = 0x800D2CD8;
+btlFrameMode = 0x800D2D78;
+btlHoldFrames = 0x800D2E50;
+debugEncounter = 0x800D2E7C;
+btlWorkFree = 0x800D3020;
+elementNames = 0x80019E00;
+guardianNames = 0x8001D7F8;
+forceLevelPcts = 0x8001D7EA;
+responseDiffs = 0x800C8E18;
+responseRanks = 0x800C8E30;
+firstStrikeChances = 0x800C8E4C;
+randomizerRows = 0x800C8EB4;
+randomizerCounts = 0x800C8F04;
+randomizerSpells = 0x800C8F08;
+cmdBlockStates = 0x800C8F58;
+criticalChances = 0x800C8F84;
+statusPanels = 0x80114CFC;
+statusPanelTimers = 0x80114D00;
+statusBlink = 0x800D2A50;
+wildBunchFrames = 0x800C965C;
+psychoCrackFrames = 0x800C970C;
+meteorDiveFrames = 0x800C9718;
+tricksterFrames = 0x800C9724;
+meteorDiveFrame = 0x800D2AD0;
+meteorDiveLen = 0x800D2AD4;
+sleepCount = 0x800D2AD8;
+wasBanished = 0x800D2ADC;
+armHits = 0x8012D860;
+partyTexInit = 0x800C8FC4;
+partyTexNext = 0x800DCA88;
+encounterRead = 0x800D2A58;
+loadSlot = 0x800D2A5C;
+loadGroup = 0x800D2A60;
+loadObjId = 0x800D2A64;
+loadCount = 0x800D2A68;
+enterMarks = 0x800D2A70;
+vehicleAttrs = 0x800C7F64;
+grappleStepX = 0x800D2DFC;
+grappleStepZ = 0x800D2E0A;
+attrAhead = 0x800D304A;
+noCarryQuarters = 0x800D304E;
+grappleReachX = 0x800D305C;
+grappleReachZ = 0x800D3060;
+startForce = 0x800D2CAC;
+forcedEnemySkill = 0x800D2D34;
+groundSlippery = 0x80117A34;
+groundSlipperyLast = 0x80117A38;
+beatenLightColor = 0x800D287C;
+partyFileSteps = 0x800C9570;
+cardMessages = 0x80019128;
+iconEditorTexts = 0x8001945C;
+windowEditorTexts = 0x80019528;
+noneTexts = 0x80017FAC;
+forceOnceText = 0x8001D5F4;
+stereoText = 0x80017D90;
+saveScreenMode = 0x800D2DF0;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3717,6 +3838,10 @@ Fld_ScrSetEntrance = 0x80050014; // type:func
 Menu_EndText = 0x800526B0; // type:func
 Menu_ClearPanelPrims = 0x80054A9C; // type:func
 // @@FUNCS112
+Btl_InitLayer = 0x800677E8; // type:func
+Btl_InitLayerPrims = 0x80067714; // type:func
+Btl_AddLayer = 0x800770C4; // type:func
+Btl_SetCmdArg = 0x8007EC70; // type:func
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.
@@ -3724,7 +3849,7 @@ Menu_ClearPanelPrims = 0x80054A9C; // type:func
 vehicleDefs = 0x80019B34; // size:0x48
 vehicleKinds = 0x80019B80; // size:0x80
 // the 22 message pointers (game_tables.h); 97C70 reads [20] and [21], UT0.OVR [0] and [2]..[7]
-D_800195B0 = 0x800195B0; // size:0x58
+cardTexts = 0x800195B0; // size:0x58
 // a name table (game_tables.h); UT0.OVR's func_801B8794 saves name [7]
 armNames = 0x80015DD0;
 // three pointers: [1], [2] the Shift-JIS titles of a save (UT0.OVR's func_801B8794)
@@ -3790,19 +3915,19 @@ func_8017D4FC = 0x8017D4FC; // type:func
 
 // The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, 8CCB8): one per
 // hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds
-D_8017DE40 = 0x8017DE40; // size:0x190
-D_8017CA88 = 0x8017CA88; // size:0x190
-D_8017FCAC = 0x8017FCAC; // size:0x190
-D_8017F974 = 0x8017F974; // size:0x190
-D_8017F6EC = 0x8017F6EC; // size:0x190
-D_8017D708 = 0x8017D708; // size:0x190
-D_80181474 = 0x80181474; // size:0x190
-D_80180538 = 0x80180538; // size:0x190
-D_80180B60 = 0x80180B60; // size:0x190
-D_80180B10 = 0x80180B10; // size:0x190
-D_8017DCE0 = 0x8017DCE0; // size:0x190
-D_80182440 = 0x80182440; // size:0x190
-D_80180CCC = 0x80180CCC; // size:0x190
+cdef06EffectFns = 0x8017DE40; // size:0x190
+cdef04EffectFns = 0x8017CA88; // size:0x190
+cdef07EffectFns = 0x8017FCAC; // size:0x190
+cdef08EffectFns = 0x8017F974; // size:0x190
+cdef10EffectFns = 0x8017F6EC; // size:0x190
+cdef11EffectFns = 0x8017D708; // size:0x190
+cdef05EffectFns = 0x80181474; // size:0x190
+cdef00EffectFns = 0x80180538; // size:0x190
+cdef02EffectFns = 0x80180B60; // size:0x190
+cdef09EffectFns = 0x80180B10; // size:0x190
+cdef12EffectFns = 0x8017DCE0; // size:0x190
+cdef03EffectFns = 0x80182440; // size:0x190
+cdef01EffectFns = 0x80180CCC; // size:0x190
 
 // ===== UT0.OVR (loaded at 0x801B0000; module ut0, reports/overlays.md) =====
 // The entry points main calls: Menu_EnterScreen, Menu_LeaveScreen, Menu_ScreenInput and Menu_DrawScreen (8CCB8) one

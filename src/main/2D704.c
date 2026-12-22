@@ -15,9 +15,9 @@
 // its address in a register (Fld_EffectGrapple), which GCC 2.7 does only for an object that is not
 // small data; 13CAC reaches the same RECT through $gp. US and EU exact with this view
 extern RECT grappleRope[];   // RULE-EXCEPTION: R2, decision R
-// BUG: the loose field D_800D2E0A (unk_6 of the menu record mainMenuRing), not the record
+// BUG: the loose field grappleStepZ (sound of the menu record mainMenuRing), not the record
 // (decision N): Fld_EffectGrapple stores it as a scalar of its own (EU orders that store so)
-extern s16  D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see above)
+extern s16  grappleStepZ;   // RULE-EXCEPTION: R2, decision N (see above)
 
 // this unit's .sdata
 s32 effectFrames = 0;
@@ -27,8 +27,8 @@ s32 footprintSide;
 s32 bombCount;
 s32 footprintCount;
 s32 effectsMade;
-s32 D_800D305C;
-s32 D_800D3060;
+s32 grappleReachX;
+s32 grappleReachZ;
 u16 groundAhead;
 
 /* ===== The effect records ===== */
@@ -80,7 +80,7 @@ Fld_StartAnimEffect
 
 Start handler (effectKinds): starts the record's animation id at entry arg2 (flags 0x200 for
 kind 20); a record tied to an actor (unk_7C) with actor flag 0x100000 runs the actor's script
-of kind unk_4->unk_A (Fld_StartActorScript), unless breakScriptForced is clear and a script runs
+of kind def->kind (Fld_StartActorScript), unless breakScriptForced is clear and a script runs
 already
 ================
 */
@@ -112,7 +112,7 @@ Fld_EffectAnim
 
 Update handler: follows actor unk_7C when it has one (kind 20: 12 above it, and ends once the
 actor's flag 0x2 is clear), places the draw area as Fld_EffectFootprint does, and ends when
-Fld_RunAnim says so; counts unk_18 while fldRunning is clear
+Fld_RunAnim says so; counts the animation's hold while fldRunning is clear
 ================
 */
 void Fld_EffectAnim( fldEffect_t *rec )
@@ -263,7 +263,7 @@ Fld_EffectScatter
 Update handler: kinds 6 and 10 fall by unk_68 (counted down each frame), kind 11 too until it
 is back at -32 and ends; then circles round unk_70, unk_74 at half the radius unk_64 in its
 direction, places the draw area as Fld_EffectFootprint does, ends when Fld_RunAnim says so and
-otherwise turns (unk_64 counts up) while it has a direction; counts unk_18 while fldRunning is
+otherwise turns (unk_64 counts up) while it has a direction; counts hold while fldRunning is
 clear
 ================
 */
@@ -368,10 +368,10 @@ void Fld_StartBombs( fldEffect_t *rec, s32 id, s32 arg2 )
 Fld_EffectBombs
 
 Update handler: places the draw area as Fld_EffectFootprint does; when Fld_RunAnim says the drop has
-landed, the first time (body unk_0 0) starts animation entry 3 of 0x25A at height -0x100 with
+landed, the first time (body flags 0) starts animation entry 3 of 0x25A at height -0x100 with
 sound 9 and sets up every actor Fld_FindBreakable finds under it (its own animation, the splash of
 Fld_BreakActor), and the second time ends the record; until then effectShadow follows it. Counts
-unk_18 while fldRunning is clear, with RUNF_SCRIPT before the landing, or while the
+the animation's hold while fldRunning is clear, with RUNF_SCRIPT before the landing, or while the
 player runs action 9
 
 The counter's increment stands in both arms of the last test: GCC 2.7 cross-jumps the two after
@@ -458,7 +458,7 @@ Fld_StartShard
 
 Start handler (effectKinds): starts the record's animation id at entry arg2 (mirrored at random)
 and sets it up from random bits: unk_64 0..3, unk_68 64..88 (unk_78 192 less), frame 0 and
-unk_18 0..63, a 4 x 4 extent and a direction 0..23; then effectShadow's animation 0x13
+hold 0..63, a 4 x 4 extent and a direction 0..23; then effectShadow's animation 0x13
 ================
 */
 void Fld_StartShard( fldEffect_t *rec, s32 id, s32 arg2 )
@@ -490,7 +490,7 @@ Fld_EffectShard
 Update handler: circles round unk_70, unk_74 at half the radius unk_64 in the body's direction, held
 back by Fld_BlockStep (the circle stops growing while it is), places the draw area as
 Fld_EffectFootprint does, and on odd counts of unk_6C draws itself and effectShadow at its place.
-While fldRunning is set it rises (body unk_0 0: by unk_68, slowing by 4), then falls back to the
+While fldRunning is set it rises (body flags 0: by unk_68, slowing by 4), then falls back to the
 ground (1, 2: speeding up by 4) and bounces with half the speed unk_78, shrinking the circle on odd
 counts once bouncing; it ends when the bounce speed is 0
 ================
@@ -797,9 +797,9 @@ void Fld_StartFootprint( fldEffect_t *rec, s32 id, s32 arg2 )
 Fld_EffectFootprint
 
 Update handler: places the draw area like Fld_PlaceAnim, but wrapped to the 0x1000 map with
-worldMode set and, with its flag 0x80, on a sine wave in y (period viewRows); with
-fldRunning set unk_6C counts down and, once at or below unk_1E, the colour fades by one a frame
-until the record ends below 2
+worldMode set and, with its flag 0x80, on a sine wave in y (period viewRows); with fldRunning set
+unk_6C counts down and, once at or below the animation's r, the colour fades by one a frame until
+the record ends below 2
 
 Each arm computes the whole product, as in 281D4's Fld_ActorWander: GCC 2.7 cross-jumps the two
 arms' common tail (the halving, the scale load, the multiply), which gives retail's registers
@@ -853,7 +853,7 @@ void Fld_EffectFootprint( fldEffect_t *rec )
 ================
 Fld_StartOrbit
 
-Start handler: the body's unk_C -0x300, a random angle in its unk_18 and unk_1A, unk_64 160,
+Start handler: the body's y -0x300, a random angle in its centreX and centreZ, unk_64 160,
 unk_6C 1, unk_68 0; sets up the animation of resource id
 ================
 */
@@ -953,7 +953,7 @@ void Fld_EffectOrbit( fldEffect_t *rec )
 ================
 Fld_PlaceAnim
 
-Places anim's draw area (unk_26.vx, unk_26.vy) at body's place on layer, centred on the screen
+Places anim's draw area (pos.vx, pos.vy) at body's place on layer, centred on the screen
 (viewW x viewH) and scaled by scaleX, scaleY
 ================
 */
@@ -969,8 +969,8 @@ void Fld_PlaceAnim( fldAnim_t *anim, fldBody_t *body, fldLayer_t *layer )
 ================
 Fld_StartGuitar
 
-Start handler for Fld_EffectGuitar: at the party leader's place (z doubled), unk_14 0, a life of 64
-frames (unk_74), a random fall unk_10 (-3..4) and sway unk_70 (8..23 either way); sets up the
+Start handler for Fld_EffectGuitar: at the party leader's place (z doubled), fracZ 0, a life of 64
+frames (unk_74), a random fall fracX (-3..4) and sway unk_70 (8..23 either way); sets up the
 animation of resource id
 ================
 */
@@ -998,9 +998,9 @@ void Fld_StartGuitar( fldEffect_t *rec, s32 id, s32 arg2 )
 ================
 Fld_EffectGuitar
 
-Update handler: the body's place from unk_18 + unk_14 / 64 and unk_1A / 2 - unk_10 / 32, on the
-leader's layer, drawn at height unk_C / 32. With fldRunning set, unk_14 grows by unk_74, which
-counts down to the end of the record; meanwhile unk_1A falls and unk_10 sways by unk_70, which
+Update handler: the body's place from centreX + fracZ / 64 and centreZ / 2 - fracX / 32, on the
+leader's layer, drawn at height y / 32. With fldRunning set, fracZ grows by unk_74, which
+counts down to the end of the record; meanwhile centreZ falls and fracX sways by unk_70, which
 turns round at 0 to a random 8..23 the other way
 ================
 */
@@ -1040,7 +1040,7 @@ void Fld_EffectGuitar( fldEffect_t *rec )
 ================
 Fld_StartSkates
 
-Start handler: the body's unk_18, unk_1A from the party leader's place, unk_6C from
+Start handler: the body's centreX, centreZ from the party leader's place, unk_6C from
 skatesIndex; sets up the animation of resource id
 ================
 */
@@ -1060,8 +1060,8 @@ void Fld_StartSkates( fldEffect_t *rec, s32 id, s32 arg2 )
 Fld_EffectSkates
 
 Update handler: the body at the leader's place unk_6C frames ago (leaderTrailX, leaderTrailZ) on
-the leader's layer, with the player's animation (unk_10, unk_14, and unk_16 | 0x18); the record
-ends when the player's unk_14A.unk_0 is 0
+the leader's layer, with the player's animation (resId, entry, and flags | 0x18); the record
+ends when the player's act.state is 0
 ================
 */
 void Fld_EffectSkates( fldEffect_t *rec )
@@ -1088,7 +1088,7 @@ void Fld_EffectSkates( fldEffect_t *rec )
 ================
 Fld_StartHanpan
 
-Start handler (effectKinds): a 12 x 12 extent raised by 4, unk_24 3, unk_6C from hanpanIndex;
+Start handler (effectKinds): a 12 x 12 extent raised by 4, speed 3, unk_6C from hanpanIndex;
 starts its animation id at its direction's hanpanAnims entry less 5, and effectShadow's at entry
 0x13; with unk_6C clear, fills the 16 entries of the trail (hanpanTrailX, hanpanTrailZ,
 hanpanTrailDirs, hanpanTrailAnims) with its place, direction and animation entry
@@ -1130,12 +1130,12 @@ Fld_EffectHanpan
 
 Update handler of the pushed block and the blocks that follow it in a train (unk_6C, their place
 in it; Fld_StartHanpan sets them up). The first (unk_6C 0) steps by state unk_68 while fldRunning
-is set: 0 slides by its speed unk_24 in its direction, the remainder in unk_10 and unk_14,
-stops at an actor it hits (unk_58; with flag 0x80004000 the actor's script id goes to
+is set: 0 slides by its speed speed in its direction, the remainder in fracX and fracZ,
+stops at an actor it hits (touched; with flag 0x80004000 the actor's script id goes to
 scriptBlock slot 12 and it plays sound 0x1E1, with flag 0x8000000 the block snaps onto it, sound
 0x1E5 with flag 0x40000; both go to state 3 with sound 0x1E7), at a wall (Fld_BlockStep) or at
 the screen edge, and then turns to circle the leader at its distance; 1 closes in on the leader
-by unk_24 a frame until 2, which sits on the leader for unk_7C frames and ends the record; 3
+by speed a frame until 2, which sits on the leader for unk_7C frames and ends the record; 3
 waits for the script (fldMap) and goes on to 1 with sounds 0x1E6 and 0x1E7. A turn starts
 the animation of its direction less 5 (10 after a hit). The others take their place, direction
 and animation from the trail, four entries apart. The first shifts the trail by one each frame
@@ -1377,8 +1377,8 @@ Fld_StartGrapple
 
 Start handler (effectKinds): a 4 x 4 extent raised by 4, unk_6C from grappleIndex, the start place
 kept in unk_70, unk_74; starts its animation id at its direction's grappleAnims, grappleFlips
-entries (or at entry arg2 with flags 0x20 when unk_6C is set), and clears D_800D305C,
-D_800D3060 and the rect grappleRope with grappleState set
+entries (or at entry arg2 with flags 0x20 when unk_6C is set), and clears grappleReachX,
+grappleReachZ and the rect grappleRope with grappleState set
 ================
 */
 void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
@@ -1405,8 +1405,8 @@ void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
     }
     rec->anim.depth = body->layer;
     grappleState = 1;
-    D_800D305C = 0;
-    D_800D3060 = 0;
+    grappleReachX = 0;
+    grappleReachZ = 0;
     grappleRope[0].h = 0;
     grappleRope[0].w = 0;
     grappleRope[0].y = 0;
@@ -1418,18 +1418,18 @@ void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
 Fld_EffectGrapple
 
 Update handler of a block on the grappleState slide (the record that leads, unk_6C 0, and the ones
-that follow it). While fldRunning is set: the leader swings out by its speed unk_24 in its
+that follow it). While fldRunning is set: the leader swings out by its speed speed in its
 direction for 30 frames (unk_68 0), back again until unk_64 is 0 (1, then it ends), or waits for
 grappleState 3 (2). While it runs it moves by whole tiles of the swing, the remainder kept in
-unk_10 and unk_14: an actor with flag 0x2000000 that it hits starts the slide (state 2, sound
+fracX and fracZ: an actor with flag 0x2000000 that it hits starts the slide (state 2, sound
 0x10), flag 0x4000000 sound 0x1E7; blocked it returns (a splash and sound 0x29), else it
-carries the slide offset D_800D305C, D_800D3060; off screen it returns. The followers copy the
+carries the slide offset grappleReachX, grappleReachZ; off screen it returns. The followers copy the
 slide: grappleState 1 starts the RECT grappleRope from 0, 0 towards the offset, 2 steps its x and
 y by the swing until they reach it (then 3, and ends the record), 0 ends it. Drawn while on
 screen
 
 The followers' step of grappleRope (case 2's else) reaches its x through the address in a
-register (lui/addiu, then 0($v1)) and stores x, h, D_800D2DFC, y, w, D_800D2E0A in that order:
+register (lui/addiu, then 0($v1)) and stores x, h, grappleStepX, y, w, grappleStepZ in that order:
 GCC does that only for an object that is not small data, so this unit saw grappleRope as a larger
 object (decision R, declaration at the top). Case 0 comes first in the switch (retail cross-jumps
 its end into case 2's)
@@ -1511,10 +1511,10 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                         moved = 1;
                         rec->unk_68 = 1;
                     } else {
-                        D_800D305C += x;
-                        place->body.x = rec->unk_70 + D_800D305C;
-                        D_800D3060 += z;
-                        place->body.z = rec->unk_74 + D_800D3060;
+                        grappleReachX += x;
+                        place->body.x = rec->unk_70 + grappleReachX;
+                        grappleReachZ += z;
+                        place->body.z = rec->unk_74 + grappleReachZ;
                     }
                 }
                 if ( moved ) {
@@ -1541,8 +1541,8 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 place->body.z = rec->unk_74;
                 grappleRope[0].x = 0;
                 grappleRope[0].y = 0;
-                grappleRope[0].w = D_800D305C;
-                grappleRope[0].h = D_800D3060;
+                grappleRope[0].w = grappleReachX;
+                grappleRope[0].h = grappleReachZ;
                 break;
             case 2:
                 place->body.fracX += vx;
@@ -1558,10 +1558,10 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 } else {
                     grappleRope[0].x += dx;
                     grappleRope[0].y += dz;
-                    grappleRope[0].w = D_800D305C;
-                    grappleRope[0].h = D_800D3060;
-                    D_800D2DFC = dx;
-                    D_800D2E0A = dz;
+                    grappleRope[0].w = grappleReachX;
+                    grappleRope[0].h = grappleReachZ;
+                    grappleStepX = dx;
+                    grappleStepZ = dz;
                 }
                 break;
             }
@@ -1583,7 +1583,7 @@ void Fld_EffectGrapple( fldEffect_t *rec )
 Fld_StartTear
 
 Start handler: keeps where the body starts in unk_70, unk_74; random unk_64 (0..255), unk_6C
-(an angle) and body unk_24 (2..9); sets up the animation of resource id and counts the record
+(an angle) and body speed (2..9); sets up the animation of resource id and counts the record
 in tearDropCount
 ================
 */
@@ -1603,7 +1603,7 @@ void Fld_StartTear( fldEffect_t *rec, s32 id, s32 arg2 )
 Fld_EffectTear
 
 Update handler (effectKinds): while fldRunning is set, places the record at distance unk_64 in
-direction unk_6C from its start (unk_70, unk_74), the distance shrinking by unk_24 a frame;
+direction unk_6C from its start (unk_70, unk_74), the distance shrinking by its speed a frame;
 draws it on the map's layer, and frees it (counting tearDropCount down) at distance 0
 ================
 */
@@ -1897,9 +1897,9 @@ void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
 Fld_GetQuarterAttr
 
 The 3-bit attribute of the quarter tile at body's place moved by dx, dz (its layer's row half
-unk_26 % 2; 5 counts as 0 and 6 as 7). For the leader with worldMode set, mode unk_14E 0 of
-D_801341E8 maps it through D_800C7F64, and tiles of kind 0x7000 (and 0x5000 in mode 2, 0x1000
-outside unk_12) count as 0
+layer % 2; 5 counts as 0 and 6 as 7). For the leader with worldMode set, vehicle kind 0 maps it
+through vehicleAttrs, and tiles of kind 0x7000 (and 0x5000 in mode 2, 0x1000
+outside vehicle) count as 0
 ================
 */
 s32 Fld_GetQuarterAttr( fldBody_t *body, s32 dx, s32 dz )
@@ -1943,7 +1943,7 @@ s32 Fld_GetQuarterAttr( fldBody_t *body, s32 dx, s32 dz )
         bits = tile & 0x7000;
         if ( gameState.player->vehicle ) {
             if ( gameState.player->vehicleKind == 0 ) {
-                kind = D_800C7F64[kind];
+                kind = vehicleAttrs[kind];
             }
             if ( gameState.player->vehicleKind == 2 && ( bits == 0x5000 || bits == 0x7000 ) ) {
                 kind = 0;
@@ -1961,8 +1961,8 @@ Fld_ReadTileAhead
 
 Unless system flag 0x20000000 or 0x40000000 is set, the attribute word of the tile ahead of the
 leader: mask units in its direction (the tile under it with mask 0, which with flag also stores
-the tile, its kind bits and the word in the player record, the word before in unk_1C). The kind
-bits go to groundAhead and the word's low half to D_800D304A
+the tile, its kind bits and the word in the player record, the word before in prevAttr). The kind
+bits go to groundAhead and the word's low half to attrAhead
 
 The map row as its own local tz (as Fld_FindSlope's tile coordinates): with the row inline in
 the index the wrapped z sits in the wrong temporary
@@ -2007,13 +2007,13 @@ s32 Fld_ReadTileAhead( gameState_t *game, s32 mask, s32 flag )
             attr = &layer->attrs[( tile & 0xFFF ) + layer->tileCount * ( row % 2 )];
             if ( flag ) {
                 game->player->tile = tile & 0xFFF;
-                game->player->unk_14 = tile & 0x7000;
+                game->player->ground = tile & 0x7000;
                 game->player->prevAttr = game->player->attr;
                 game->player->attr = *attr;
             }
         }
         groundAhead = tile & 0x7000;
-        D_800D304A = *attr;
+        attrAhead = *attr;
         return *attr;
     }
     // R36: falls off the end as retail does, which leaves the tested runFlags bits in $v0
@@ -2023,8 +2023,8 @@ s32 Fld_ReadTileAhead( gameState_t *game, s32 mask, s32 flag )
 ================
 Fld_GetActorTileWord
 
-The word of the layer's unk_28 for the tile under the centre of the actor's extent (as
-Fld_GetActorTile), in the row half of its layer (unk_26 % 2; row 0 while worldMode is set)
+The word of the layer's attrs for the tile under the centre of the actor's extent (as
+Fld_GetActorTile), in the row half of its layer (layer % 2; row 0 while worldMode is set)
 
 The body pointer needs the ternary for row (an if keeps GCC from holding actor + 0x3C in a
 register); the map entry and the word's address are locals, as in Fld_GetQuarterAttr
@@ -2082,9 +2082,9 @@ Fld_LoadQuarterAttrs
 
 Fills quarterAttrs with the quarter-tile attributes (3 bits each) of the 3 x 3 tiles around the
 place x, z of body's layer, wrapped around the map. For the party leader on a wrapped map
-(worldMode), the player record's mode then clears the quarters of other tiles: with unk_12 clear
-those of kinds 1 and 7; else by unk_14E 0 maps them through D_800C7F64, 1 (once flightView[2] has
-reached flightViews[1][2]) clears all but kind 3, 2 those of kinds 5 and 7
+(worldMode), the player record's mode then clears the quarters of other tiles: with vehicle clear
+those of kinds 1 and 7; else by vehicleKind 0 maps them through vehicleAttrs, 1 (once flightView[2]
+has reached flightViews[1][2]) clears all but kind 3, 2 those of kinds 5 and 7
 ================
 */
 void Fld_LoadQuarterAttrs( fldBody_t *body, s32 x, s32 z )
@@ -2133,7 +2133,7 @@ void Fld_LoadQuarterAttrs( fldBody_t *body, s32 x, s32 z )
             case 0:
                 for ( i = 0; i < 6; i++ ) {
                     for ( j = 0; j < 6; j++ ) {
-                        quarterAttrs[i][j] = D_800C7F64[quarterAttrs[i][j]];
+                        quarterAttrs[i][j] = vehicleAttrs[quarterAttrs[i][j]];
                     }
                 }
                 break;
@@ -2358,9 +2358,9 @@ Fld_BlockStep
 
 Moves body's step *dx, *dz out of the quarter tiles it would run into (Fld_LoadQuarterAttrs sets
 them up around the new place): for the party leader those of kind 5 or more (kind 5 with the player
-record's unk_60 clear only counts D_800D304E), for others any but 0 and 6 (with body flag 0x8) or 5
-and more. Mode 0x1 stops the step at the first; 0x2 and 0x4 lengthen the probe by 2 for some
-directions. The leader is also kept inside scrollBounds. 1 when the step ends up 0
+record's lift.actor clear only counts noCarryQuarters), for others any but 0 and 6 (with body flag
+0x8) or 5 and more. Mode 0x1 stops the step at the first; 0x2 and 0x4 lengthen the probe by 2 for
+some directions. The leader is also kept inside scrollBounds. 1 when the step ends up 0
 ================
 */
 s32 Fld_BlockStep( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
@@ -2416,7 +2416,7 @@ s32 Fld_BlockStep( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
     x = x < 0 ? w + x % w : x;
     z = z < 0 ? h + z % h : z;
     if ( body == &gameState.leader->body ) {
-        D_800D304E = 0;
+        noCarryQuarters = 0;
         if ( x < scrollBounds[0] || x >= scrollBounds[2]
              || z < scrollBounds[1] || z >= scrollBounds[3] ) {
             return blocked;
@@ -2463,7 +2463,7 @@ s32 Fld_BlockStep( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
             if ( adx <= hw && adz <= hd && adx < hw && adz < hd ) {
                 if ( body == &gameState.leader->body && gameState.player->lift.actor == 0
                      && quarterAttrs[i][j] == 5 ) {
-                    D_800D304E++;
+                    noCarryQuarters++;
                     continue;
                 }
                 if ( mode & 0x1 ) {
@@ -2501,8 +2501,8 @@ s32 Fld_BlockStep( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
 Fld_LeaderHitsActor
 
 Whether an actor (body flag 0x2 and one of 0x30001) overlaps the party leader's extent moved
-by dx, dz; the leader's extent counts double while the player record's unk_12 is set and its
-unk_14E is 1
+by dx, dz; the leader's extent counts double while the player record's vehicle is set and its
+vehicleKind is 1
 ================
 */
 s32 Fld_LeaderHitsActor( s32 dx, s32 dz )

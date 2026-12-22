@@ -226,8 +226,8 @@ btlEffect_t *Btl_ShowStateEffect( btlCtx_t *ctx, btlUnit_t *unit, s32 slot, s32 
     if ( unit->effects[slot] == NULL ) {
         for ( i = 0; i < n; i++ ) {
             entries[i].flags = flags;
-            entries[i].unk_1 = arg5;
-            entries[i].unk_3 = arg6;
+            entries[i].gfxId = arg5;
+            entries[i].arg = arg6;
             if ( mode == 0 ) {
                 Btl_GetUnitPos( &entries[i].move.from, unit, 0 );
             } else if ( mode == 1 ) {
@@ -1011,7 +1011,7 @@ void Btl_RunMenu( s32 pad )
                                menuState->icon != menuRing->icon || menuHelp->shown == 0,
                                24, 190, 272, 32, PANELF_INSTANT );
             } else if ( menuRing->icon == 6 && ctx->party->unit[id].forceCost ) {
-                Menu_OpenHelp( D_8001D5F4, 1, 24, 190, 272, 32, PANELF_INSTANT );
+                Menu_OpenHelp( forceOnceText, 1, 24, 190, 272, 32, PANELF_INSTANT );
             } else {
                 Menu_CloseHelp();
             }

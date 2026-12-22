@@ -33,24 +33,26 @@ typedef struct {
 } btlSkillCmd_t;
 
 // this unit's .data (still asm)
-extern s32            D_800C965C[4];      // the record's frames for the steps of Btl_ArmWildBunch
+extern s32            wildBunchFrames[4];  // the record's frames for the steps of Btl_ArmWildBunch
 extern btlSkillCmd_t  armCmds[8];         // by ARM id (armNames): Rudy's ARM commands
 extern btlSkillCmd_t  fastDrawCmds[16];   // by Fast Draw kind (fastDrawNames): Jack's
-extern s32            D_800C9724[3][6];   // the frames of Btl_FastDrawTrickster's steps (-1: none)
+extern s32            tricksterFrames[3][6]; // of Btl_FastDrawTrickster's steps (-1: none)
 
 // this unit's .sdata
-extern CVECTOR D_800D2880;              // the colour of Btl_SetObjAbsorbLight and Btl_SetObjPlainLight
-extern s32  D_800D2884;
+extern CVECTOR objLightColor;           // of Btl_SetObjAbsorbLight, Btl_SetObjPlainLight
+extern s32  armHoldFrames;          // frames the ARM's animation is still held, -1 to the end
+                                    // (Btl_ArmShot, Btl_ArmRocket)
 extern s32  aimPitch;                   // Btl_AimAtTarget: the pitch to the target, 0..7
-extern s32  D_800D288C[2];
-extern s32  D_800D2894[2];
+extern s32  bazookaFrames[2];
+extern s32  sonicBusterFrames[2];
 
 // this unit's .sbss
-extern s16  D_800D2AD0;
-extern s16  D_800D2AD4;
+extern s16  meteorDiveFrame;
+extern s16  meteorDiveLen;
 extern s32  D_800D2CC4;             // cleared by Btl_FastDrawTrickster
-extern u8   D_800D2AD8;             // Btl_RunStateSpell's count of group 4's targets for flags 8
-extern u8   D_800D2ADC[8];          // Btl_RunStateSpell: bit 32 of each target (guess: 8, $gp reaches [0])
+extern u8   sleepCount;             // Btl_RunStateSpell: the party's units UST_SLEEP hit
+extern u8   wasBanished[8];         // Btl_RunStateSpell: each target's UST_BANISH before the
+                                    // spell (guess: 8, $gp reaches [0])
 
 // this unit's .bss (still asm)
 extern s32  tricksterSlots[8];      // the target slots Btl_FastDrawTrickster hits, -1 for none
@@ -98,16 +100,16 @@ typedef struct {
                                        caster (Btl_TryReflect) */
 } btlReflect_t;
 
-extern s32  D_800C970C[3];          // frames of Btl_FastDrawPsychoCrack's attack (this unit's .data, asm)
-extern s32  D_800C9718[3];          // frames of Btl_FastDrawMeteorDive's attack (this unit's .data, asm)
+extern s32  psychoCrackFrames[3];   // of Btl_FastDrawPsychoCrack's attack (.data, asm)
+extern s32  meteorDiveFrames[3];    // of Btl_FastDrawMeteorDive's attack (.data, asm)
 extern btlReflect_t btlReflects[20];     // cleared by Btl_ClearReflects, set by the drivers
-extern s32  D_8012D860[4];          // hits per unit of a group (Btl_ArmRocket), for Btl_FireArm
+extern s32  armHits[4];             // hits per unit of a group (Btl_ArmRocket), for Btl_FireArm
 
 //
 // 7762C.c
 //
 s32  Btl_StartEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries );
-void Btl_MoveEffectEntries( btlCtx_t *ctx, btlEffect_t *rec, s32 flag );                 // ctx unused
+void Btl_MoveEffectEntries( btlCtx_t *ctx, btlEffect_t *rec, s32 flag ); // ctx unused
 void Btl_EffectMove( btlCtx_t *ctx, btlEffect_t *rec );
 void Btl_EffectMoveFromUnit( btlCtx_t *ctx, btlEffect_t *rec );
 void Btl_EffectSpin( btlCtx_t *ctx, btlEffect_t *rec );

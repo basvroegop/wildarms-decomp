@@ -10,25 +10,25 @@
 // .sdata
 s16     trumpCardLevel = 1;
 s16     slashRaveHits = 0;
-RECT    D_800D28DC = { 8, 16, 160, 208 };
-RECT    D_800D28E4 = { 168, 16, 144, 208 };
-RECT    D_800D28EC = { 192, 36, 96, 48 };
-RECT    D_800D28F4 = { 56, 80, 208, 80 };
-RECT    D_800D28FC = { 8, 64, 304, 48 };
-RECT    D_800D2904 = { 8, 120, 304, 48 };
-RECT    D_800D290C = { 0, 0, 32, 32 };
-RECT    D_800D2914 = { 16, 56, 288, 96 };
-RECT    D_800D291C = { 16, 152, 288, 48 };
-RECT    D_800D2924 = { 80, 72, 160, 64 };
+RECT    editorTileRect = { 8, 16, 160, 208 };
+RECT    editorPickRect = { 168, 16, 144, 208 };
+RECT    editorFrameRect = { 192, 36, 96, 48 };
+RECT    cardAskRect = { 56, 80, 208, 80 };
+RECT    cardOneRect = { 8, 64, 304, 48 };
+RECT    cardTwoRect = { 8, 120, 304, 48 };
+RECT    cardIconsRect = { 0, 0, 32, 32 };
+RECT    saveSlotsRect = { 16, 56, 288, 96 };
+RECT    saveInfoRect = { 16, 152, 288, 48 };
+RECT    saveAskRect = { 80, 72, 160, 64 };
 
 s16     partySize;                  /* .sbss commons: this unit reaches them through $gp */
 s16     screenDepth;
 s16     saveSlot;
 s16     saveCard;
 
-// .sbss, in retail order (Btl_EffectRing and func_800A5AC4 reach D_800D2B20's bytes as $gp + 1
-// and + 2, which aspsx does only in the unit's own section, never in a common)
-static CVECTOR D_800D2B20;  // a colour, r = g = b (Btl_EffectRing, func_800A5AC4)
+// .sbss, in retail order (Btl_EffectRing and func_800A5AC4 reach effectLightColor's bytes as $gp +
+// 1 and + 2, which aspsx does only in the unit's own section, never in a common)
+static CVECTOR effectLightColor;  // a colour, r = g = b (Btl_EffectRing, func_800A5AC4)
 // R36: declared, unused; nothing reads or writes these 4 bytes, and EU's .sbss has the same gap
 // between the colour and the flag (gp + 0x9E4, make eucheck's counterparts of the users)
 static s32     D_800D2B24;
@@ -57,7 +57,7 @@ Takes a bullet from the ARM the command of party unit 0 names
 */
 u16 Btl_UseArmBullet( btlCtx_t *ctx )
 {
-    s32 i = ctx->party->unit[0].cmd->unk_2;
+    s32 i = ctx->party->unit[0].cmd->entry;
 
     gameState.arms[i].bullets--;
     return gameState.arms[i].bullets;
@@ -219,7 +219,7 @@ s32 Game_UseArm( void )
     s32 target;
 
     kind = menuState->skillId[0];
-    if ( Game_GetArmTarget( kind ) & 8 ) {
+    if ( Game_GetArmTarget( kind ) & TARGET_PARTY ) {
         target = -1;
     } else {
         target = gameState.party.ids[menuState->target];
@@ -255,7 +255,7 @@ s32 Btl_FireArm( btlCtx_t *ctx, s32 slot, s32 n )
 
     cmd = ctx->party->unit[0].cmd;
     kind = cmd->action;
-    i = cmd->unk_2;
+    i = cmd->entry;
     group = cmd->targetGroup;
     target = ( slot == -1 ) ? cmd->targetSlot : slot;
     if ( group == GROUP_PARTY ) {
@@ -310,9 +310,10 @@ Fast Draw counterpart of 33EE8's Game_IsSpellUsable; 6C9EC picks one of the thre
 */
 s32 Game_IsFastDrawUsable( s32 id )
 {
-    u16 flags = Btl_GetFastDrawDef( id )->unk_4_0;
+    u16 flags = Btl_GetFastDrawDef( id )->usable;
 
-    return ( runFlags & RUNF_BATTLE ) ? ( flags & 0x1 ) : ( flags & 0x2 );
+    return ( runFlags & RUNF_BATTLE ) ? ( flags & USABLE_IN_BATTLE )
+                                       : ( flags & USABLE_ON_FIELD );
 }
 
 /*
@@ -325,20 +326,20 @@ of Game_GetSpellTarget)
 */
 s32 Game_GetFastDrawTarget( s32 id )
 {
-    return Btl_GetFastDrawDef( id )->unk_4_2;
+    return Btl_GetFastDrawDef( id )->targets;
 }
 
 /*
 ================
 Btl_GetFastDrawClass
 
-The chance class (unk_0, 0..4) of id's fastDrawDefs record (5BA18's Btl_RollFastDraw;
+The chance class (chanceClass, 0..4) of id's fastDrawDefs record (5BA18's Btl_RollFastDraw;
 invented name, R7)
 ================
 */
 s32 Btl_GetFastDrawClass( s32 id )
 {
-    return Btl_GetFastDrawDef( id )->unk_0;
+    return Btl_GetFastDrawDef( id )->chanceClass;
 }
 
 /*
@@ -451,7 +452,7 @@ s32 Btl_FastDrawFullDamage( btlCtx_t *ctx, btlUnit_t *target, s32 percent )
 Btl_FastDrawHitPsychoCrack
 
 The fastDrawFns handler of "Psycho Crack" (invented name, R7): at the record's chance (unless
-the target resists) sets the target's UST_CONFUSION with the record's unk_6 as its timer; the
+the target resists) sets the target's UST_CONFUSION with the record's timer; the
 target's hitAmount is Btl_FastDrawDamage on the record's power
 ================
 */
@@ -462,7 +463,7 @@ s32 Btl_FastDrawHitPsychoCrack( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
 
     if ( Btl_Chance( 100, entry->chance ) && !Btl_ResistsState( target, UST_CONFUSION ) ) {
         Btl_SetBit( target, target->stateBits, UST_CONFUSION );
-        target->stateTimers[UST_CONFUSION] = entry->unk_6;
+        target->stateTimers[UST_CONFUSION] = entry->timer;
     }
     target->hitAmount = Btl_FastDrawDamage( ctx, target, entry->power );
     return 1;
@@ -498,11 +499,11 @@ void Btl_SetTrumpCardLevel( btlCtx_t *ctx, s32 arg1 )
 ================
 Btl_FastDrawHitSonicBuster
 
-The fastDrawFns handler of "Sonic Buster", "Meteor Dive", "Blast Charge", "Guilty Blade",
-"Magnum Fang", "Phazer Zapp", "Cosmic Nova" and "Trump Card" (invented name, R7): at the
-record's chance the target's hitAmount is Btl_FastDrawDamage on the record's power; for
-FASTDRAW_BLAST_CHARGE its unk_6 unless the target is the one mainTargetGroup/mainTargetSlot kept,
-for FASTDRAW_TRUMP_CARD the trumpCardPowers entry of trumpCardLevel; -1 otherwise
+The fastDrawFns handler of "Sonic Buster", "Meteor Dive", "Blast Charge", "Guilty Blade", "Magnum
+Fang", "Phazer Zapp", "Cosmic Nova" and "Trump Card" (invented name, R7): at the record's chance the
+target's hitAmount is Btl_FastDrawDamage on the record's power; for FASTDRAW_BLAST_CHARGE its timer
+(its second power) unless the target is the one mainTargetGroup/mainTargetSlot kept, for
+FASTDRAW_TRUMP_CARD the trumpCardPowers entry of trumpCardLevel; -1 otherwise
 ================
 */
 s32 Btl_FastDrawHitSonicBuster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -518,7 +519,7 @@ s32 Btl_FastDrawHitSonicBuster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
             break;
         case FASTDRAW_BLAST_CHARGE:
             if ( mainTargetGroup != group || mainTargetSlot != slot ) {
-                amount = entry->unk_6;
+                amount = entry->timer;
                 break;
             }
         default:
@@ -571,8 +572,8 @@ s32 Btl_FastDrawHitHealBlade( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
 Btl_FastDrawHitTrickster
 
 The fastDrawFns handler of "Trickster" (invented name, R7): steals the monster's item. Once per
-target (unit flag 0x4000), with the chance def->unk_80[3] the party gets one of item
-def->unk_80[2] (Game_ChangeItem, when there is room): message BTL_MSG_ITEM; else message 0x3F
+target (unit flag 0x4000), with the chance def->stealChance the party gets one of item
+def->stealItem (Game_ChangeItem, when there is room): message BTL_MSG_ITEM; else message 0x3F
 (the chance or the room failed) or 0x44 (taken before, or nothing to take). The target's
 hitAmount is Btl_FastDrawDamage on the record's power
 ================
@@ -582,16 +583,16 @@ s32 Btl_FastDrawHitTrickster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
     btlUnit_t           *target = &ctx->groups.group[group].unit[slot];
     fastDrawDef_t       *entry = &fastDrawDefs[id];
 
-    if ( !( target->flags & 0x4000 ) && target->def->unk_80[3] != 0 ) {
-        if ( Btl_Chance( 100, target->def->unk_80[3] )
-             && !Game_ChangeItem( target->def->unk_80[2], 1 ) ) {
-            Btl_ShowMessage( BTL_MSG_ITEM, 0, target->def->unk_80[2], 0, 0, 0 );
+    if ( !( target->flags & 0x4000 ) && target->def->stealChance != 0 ) {
+        if ( Btl_Chance( 100, target->def->stealChance )
+             && !Game_ChangeItem( target->def->stealItem, 1 ) ) {
+            Btl_ShowMessage( BTL_MSG_ITEM, 0, target->def->stealItem, 0, 0, 0 );
             target->flags |= 0x4000;
         } else {
-            Btl_ShowMessage( 0x3F, 0, target->def->unk_80[2], 0, 0, 0 );
+            Btl_ShowMessage( 0x3F, 0, target->def->stealItem, 0, 0, 0 );
         }
     } else {
-        Btl_ShowMessage( 0x44, 0, target->def->unk_80[2], 0, 0, 0 );
+        Btl_ShowMessage( 0x44, 0, target->def->stealItem, 0, 0, 0 );
     }
     target->hitAmount = Btl_FastDrawDamage( ctx, target, entry->power );
     return 1;
@@ -601,9 +602,9 @@ s32 Btl_FastDrawHitTrickster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
 ================
 Btl_FastDrawHitDivideShot
 
-The fastDrawFns handler of "Divide Shot" (invented name, R7): the target's hitAmount is half its
-hp (at least 1) at the record's chance (Btl_FastDrawChance), unless its def->unk_88 has flag
-0x8000; -1 otherwise
+The fastDrawFns handler of "Divide Shot" (invented name, R7): the target's hitAmount is half its hp
+(at least 1) at the record's chance (Btl_FastDrawChance), unless its def->flags has MONF_BOSS; -1
+otherwise
 ================
 */
 s32 Btl_FastDrawHitDivideShot( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -612,7 +613,7 @@ s32 Btl_FastDrawHitDivideShot( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 s
     s32                 value;
 
     if ( Btl_FastDrawChance( ctx, 100, fastDrawDefs[id].chance )
-         && !( target->def->unk_88 & 0x8000 ) ) {
+         && !( target->def->flags & MONF_BOSS ) ) {
         value = target->hp / 2;
         if ( value <= 0 ) {
             value = 1;
@@ -629,8 +630,8 @@ s32 Btl_FastDrawHitDivideShot( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 s
 Btl_FastDrawHitSoulBreaker
 
 The fastDrawFns handler of "Soul Breaker" and "Void" (invented name, R7): at the record's chance
-(Btl_FastDrawChance) sets the target's UST_DOWN (its hitAmount its hp), unless its def->unk_88
-has flag 0x8000, it has ABIL_NO_FATAL or UST_SOUL_GUARD; -1 otherwise
+(Btl_FastDrawChance) sets the target's UST_DOWN (its hitAmount its hp), unless its def->flags has
+MONF_BOSS, it has ABIL_NO_FATAL or UST_SOUL_GUARD; -1 otherwise
 ================
 */
 s32 Btl_FastDrawHitSoulBreaker( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -638,7 +639,7 @@ s32 Btl_FastDrawHitSoulBreaker( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
     btlUnit_t           *target = &ctx->groups.group[group].unit[slot];
     fastDrawDef_t       *entry = &fastDrawDefs[id];
 
-    if ( !( target->def->unk_88 & 0x8000 ) && Btl_FastDrawChance( ctx, 100, entry->chance )
+    if ( !( target->def->flags & MONF_BOSS ) && Btl_FastDrawChance( ctx, 100, entry->chance )
          && !Btl_TestBit( target->abilities, ABIL_NO_FATAL )
          && !Btl_TestBit( target->stateBits, UST_SOUL_GUARD ) ) {
         Btl_SetBit( target, target->stateBits, UST_DOWN );
@@ -653,10 +654,9 @@ s32 Btl_FastDrawHitSoulBreaker( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
 ================
 Btl_FastDrawHitShadowBind
 
-The fastDrawFns handler of "Shadow Bind" (invented name, R7): clears the target's UST_NULLIFY
-(its hitAmount then Btl_FastDrawFullDamage on the record's power), or sets it at the record's
-chance with a timer of 0 or the record's unk_6; -1 otherwise, and for a target whose def->unk_88
-has flag 0x8000
+The fastDrawFns handler of "Shadow Bind" (invented name, R7): clears the target's UST_NULLIFY (its
+hitAmount then Btl_FastDrawFullDamage on the record's power), or sets it at the record's chance with
+a timer of 0 or the record's timer; -1 otherwise, and for a target whose def->flags has MONF_BOSS
 ================
 */
 s32 Btl_FastDrawHitShadowBind( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -664,11 +664,11 @@ s32 Btl_FastDrawHitShadowBind( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 s
     btlUnit_t           *target = &ctx->groups.group[group].unit[slot];
     fastDrawDef_t       *entry = &fastDrawDefs[id];
 
-    if ( !( target->def->unk_88 & 0x8000 ) ) {
+    if ( !( target->def->flags & MONF_BOSS ) ) {
         if ( !Btl_TestBit( target->stateBits, UST_NULLIFY ) ) {
             if ( Btl_FastDrawChance( ctx, 100, entry->chance ) ) {
                 Btl_SetBit( target, target->stateBits, UST_NULLIFY );
-                target->stateTimers[UST_NULLIFY] = ( rand() & 1 ) ? 0 : entry->unk_6;
+                target->stateTimers[UST_NULLIFY] = ( rand() & 1 ) ? 0 : entry->timer;
                 return 1;
             }
         } else {
@@ -747,7 +747,7 @@ s32 Game_UseFastDraw( void )
     s32 target;
 
     id = menuState->skillId[1];
-    if ( Game_GetFastDrawTarget( id ) & 8 ) {
+    if ( Game_GetFastDrawTarget( id ) & TARGET_PARTY ) {
         target = -1;
     } else {
         target = gameState.party.ids[menuState->target];
@@ -785,7 +785,7 @@ s32 Btl_UseFastDraw( btlCtx_t *ctx )
     unit = &ctx->party->unit[1];
     cmd = unit->cmd;
     id = cmd->action & 0xF;
-    i = cmd->unk_2;
+    i = cmd->entry;
     group = cmd->targetGroup;
     slot = cmd->targetSlot;
     if ( group == GROUP_PARTY ) {
@@ -841,7 +841,7 @@ Flag 0x1 of id's enemySkillDefs record
 */
 s32 func_8009EED4( s32 id )
 {
-    return Btl_GetEnemySkillDef( id )->unk_2_0 & 0x1;
+    return Btl_GetEnemySkillDef( id )->kind & 0x1;
 }
 
 /*
@@ -855,7 +855,7 @@ of the spells come first in enemySkillNames ("Shield", "Revive", "Heal", ..)
 */
 s32 Btl_IsEnemySkillSpell( s32 id )
 {
-    return Btl_GetEnemySkillDef( id )->unk_2_0 & 0x2;
+    return Btl_GetEnemySkillDef( id )->kind & 0x2;
 }
 
 /*
@@ -868,14 +868,14 @@ Btl_TargetMonsterCmd reads it as Game_GetSpellTarget for the spells)
 */
 s32 Btl_GetEnemySkillTarget( s32 id )
 {
-    return Btl_GetEnemySkillDef( id )->unk_2_2;
+    return Btl_GetEnemySkillDef( id )->targets;
 }
 
 /*
 ================
 Btl_SkillSetState
 
-Sets state bit of the unit of group and slot at id's enemySkillDefs chance (unk_5) unless it
+Sets state bit of the unit of group and slot at id's enemySkillDefs chance unless it
 resists (invented name, R7): never UST_DOWN on one with UST_SOUL_GUARD or ABIL_NO_FATAL; with
 a timer and side effects for UST_NULLIFY, UST_CONFUSION and UST_SLEEP. Returns whether the bit
 is set
@@ -892,7 +892,7 @@ s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
               || Btl_TestBit( target->abilities, ABIL_NO_FATAL ) ) ) {
         return 0;
     }
-    if ( Btl_Chance( 100, entry->unk_5 ) && !Btl_ResistsState( target, bit ) ) {
+    if ( Btl_Chance( 100, entry->chance ) && !Btl_ResistsState( target, bit ) ) {
         Btl_SetBit( target, target->stateBits, bit );
         switch ( bit ) {
         case UST_NULLIFY:
@@ -930,7 +930,7 @@ s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
 Btl_SkillHit
 
 The physical enemy skill ("Brutal Attack!", "Powerful Blow!", .. 39 entries of enemySkillFns;
-invented name, R7): the target's hitAmount is id's enemySkillDefs percentage (unk_0) of
+invented name, R7): the target's hitAmount is id's enemySkillDefs power, a percentage, of
 Btl_Vary on twice unit's stats[STAT_ATTACK] less the target's stats[STAT_DEFENCE]
 ================
 */
@@ -940,7 +940,7 @@ s32 Btl_SkillHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     s32                 value;
 
     value = Btl_Vary( unit->stats[STAT_ATTACK] * 2 - target->stats[STAT_DEFENCE], 10, 0 );
-    return target->hitAmount = value * Btl_GetEnemySkillDef( id )->unk_0 / 100;
+    return target->hitAmount = value * Btl_GetEnemySkillDef( id )->power / 100;
 }
 
 /*
@@ -957,7 +957,7 @@ s32 Btl_SkillHitNoDefence( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     s32                 value;
 
     value = Btl_Vary( unit->stats[STAT_ATTACK] * 2, 10, 0 );
-    return target->hitAmount = value * Btl_GetEnemySkillDef( id )->unk_0 / 100;
+    return target->hitAmount = value * Btl_GetEnemySkillDef( id )->power / 100;
 }
 
 /*
@@ -972,7 +972,7 @@ s32 Btl_SkillMaxHpHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
-    return target->hitAmount = Btl_Vary( target->maxHp * Btl_GetEnemySkillDef( id )->unk_0 / 100,
+    return target->hitAmount = Btl_Vary( target->maxHp * Btl_GetEnemySkillDef( id )->power / 100,
                                          10, 0 );
 }
 
@@ -990,7 +990,7 @@ s32 Btl_SkillMagicHit( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
     return target->hitAmount = Btl_Vary( unit->stats[STAT_SORCERY]
-                                         * Btl_GetEnemySkillDef( id )->unk_0
+                                         * Btl_GetEnemySkillDef( id )->power
                                             - target->stats[STAT_RESISTANCE], 10, 0 );
 }
 
@@ -1026,7 +1026,7 @@ s32 Btl_SkillGravityGas( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( n ) {
         target = &ctx->groups.group[group].unit[slot];
         n = target->stateValues[UST_QUICK];
-        target->stateValues[UST_QUICK] -= Btl_GetEnemySkillDef( id )->unk_0;
+        target->stateValues[UST_QUICK] -= Btl_GetEnemySkillDef( id )->power;
         if ( target->stateValues[UST_QUICK] < -100 ) {
             target->stateValues[UST_QUICK] = -100;
         }
@@ -1150,7 +1150,7 @@ s32 Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 old = unit->hp;
     s32                 gain = unit->maxHp - old;
-    s32                 take = target->maxHp * entry->unk_0 / 100;
+    s32                 take = target->maxHp * entry->power / 100;
 
     if ( take < gain ) {
         gain = take;
@@ -1170,11 +1170,11 @@ s32 Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Btl_SkillPickpocket
 
-The enemySkillFns handler of "Pickpocket!" (invented name, R7): collects the inventory slots
-whose item is one of the 16 of pickpocketItems and has a count left after the items the party's
-later commands (from ctx->orderPos on) will use up; unless unit already holds one (unk_10C),
-takes one at random into unk_10B (unk_10C 100: it drops it again) and message 0x41, else
-message 0x3F; then Btl_SkillHit
+The enemySkillFns handler of "Pickpocket!" (invented name, R7): collects the inventory slots whose
+item is one of the 16 of pickpocketItems and has a count left after the items the party's later
+commands (from ctx->orderPos on) will use up; unless unit already holds one (dropChance), takes one
+at random into dropItem (dropChance 100: it drops it again) and message 0x41, else message 0x3F;
+then Btl_SkillHit
 ================
 */
 s32 Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1207,11 +1207,11 @@ s32 Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot )
             rec = Game_GetItemDef( entry );
             member = &ctx->groups.group[g].unit[s];
             if ( ( member->cmds[0].kind & 0xF ) == 4 && member->cmds[0].action == entry ) {
-                count -= rec->unk_2.half & 0x1;
+                count -= rec->use.half & ITEMF_USED_UP;
             }
             if ( s == 1 && ( member->cmds[1].kind & 0xF ) == 4
                  && member->cmds[1].action == entry ) {
-                count -= rec->unk_2.half & 0x1;
+                count -= rec->use.half & ITEMF_USED_UP;
             }
         }
         if ( count == 0 ) {
@@ -1223,10 +1223,10 @@ s32 Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot )
             }
         }
     }
-    if ( n != 0 && unit->unk_10C == 0 ) {
+    if ( n != 0 && unit->dropChance == 0 ) {
         i = rand() % n;
-        unit->unk_10B = gameState.items[menuListIds[i]];
-        unit->unk_10C = 100;
+        unit->dropItem = gameState.items[menuListIds[i]];
+        unit->dropChance = 100;
         gameState.itemCounts[menuListIds[i]]--;
         msg = 0x41;
     } else {
@@ -1259,7 +1259,7 @@ s32 Btl_SkillGuard( btlUnit_t *unit )
 Btl_SkillGellaEater
 
 The enemySkillFns handler of "Gella Eater!" (invented name, R7): takes half the damage of
-Btl_SkillHit from the money (gameState.gella), as much as there is, to unit's unk_1D4 (the
+Btl_SkillHit from the money (gameState.gella), as much as there is, to unit's stolenGella (the
 battle gives it back, 74684); the target's hitAmount is halved
 ================
 */
@@ -1278,7 +1278,7 @@ s32 Btl_SkillGellaEater( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     gameState.gella -= take;
     target->hitAmount /= 2;
     Btl_ShowMessage( take != 0 ? 0x40 : 0x3F, group, slot, take, 0, 0 );
-    unit->unk_1D4 += take;
+    unit->stolenGella += take;
     return 1;
 }
 
@@ -1340,7 +1340,7 @@ s32 Btl_SkillMindDamage( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t           *target = &btlCtx->groups.group[group].unit[slot];
     s32                 old = target->mp;
 
-    target->mp = old - unit->stats[STAT_ATTACK] * enemySkillDefs[id].unk_0 / 100;
+    target->mp = old - unit->stats[STAT_ATTACK] * enemySkillDefs[id].power / 100;
     if ( target->mp < 0 ) {
         target->mp = 0;
     }
@@ -1662,7 +1662,7 @@ s32 Btl_SkillShriek( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 Btl_SkillUnbalanceZone
 
 The enemySkillFns handler of "Unbalance Zone!" (invented name, R7): sets unit's UST_HYPER once
-(timer -5, value raised by id's enemySkillDefs unk_5 to 100), then the boosts of Btl_SkillBustis
+(timer -5, value raised by id's enemySkillDefs chance to 100), then the boosts of Btl_SkillBustis
 ================
 */
 s32 Btl_SkillUnbalanceZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -1672,27 +1672,27 @@ s32 Btl_SkillUnbalanceZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( !Btl_TestBit( unit->stateBits, UST_HYPER ) ) {
         Btl_SetBit( unit, unit->stateBits, UST_HYPER );
         unit->stateTimers[UST_HYPER] = -5;
-        unit->stateValues[UST_HYPER] += entry->unk_5;
+        unit->stateValues[UST_HYPER] += entry->chance;
         if ( unit->stateValues[UST_HYPER] > 100 ) {
             unit->stateValues[UST_HYPER] = 100;
         }
     }
     Btl_SetBit( unit, unit->stateBits, UST_SHIELD );
-    unit->stateValues[UST_SHIELD] += entry->unk_5;
+    unit->stateValues[UST_SHIELD] += entry->chance;
     if ( unit->stateValues[UST_SHIELD] > 10000 ) {
         unit->stateValues[UST_SHIELD] = 10000;
     }
     Btl_SetBit( unit, unit->stateBits, UST_PROTECT );
-    unit->stateValues[UST_PROTECT] += entry->unk_5;
+    unit->stateValues[UST_PROTECT] += entry->chance;
     if ( unit->stateValues[UST_PROTECT] > 10000 ) {
         unit->stateValues[UST_PROTECT] = 10000;
     }
     Btl_SetBit( unit, unit->stateBits, UST_AIR_SCREEN );
-    unit->stateValues[UST_AIR_SCREEN] += entry->unk_5;
+    unit->stateValues[UST_AIR_SCREEN] += entry->chance;
     if ( unit->stateValues[UST_AIR_SCREEN] > 100 ) {
         unit->stateValues[UST_AIR_SCREEN] = 100;
     }
-    Btl_ShowMessage( 0x3B, group, slot, entry->unk_5, 0, 0 );
+    Btl_ShowMessage( 0x3B, group, slot, entry->chance, 0, 0 );
     return 1;
 }
 
@@ -1701,7 +1701,7 @@ s32 Btl_SkillUnbalanceZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 Btl_SkillBustis
 
 The enemySkillFns handler of "Bustis!" (invented name, R7): sets unit's UST_SHIELD, UST_PROTECT and
-UST_AIR_SCREEN and raises their values by id's enemySkillDefs unk_5 (to 10000, 10000 and 100),
+UST_AIR_SCREEN and raises their values by id's enemySkillDefs chance (to 10000, 10000 and 100),
 message 0x3C
 ================
 */
@@ -1710,21 +1710,21 @@ s32 Btl_SkillBustis( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     enemySkillDef_t *entry = &enemySkillDefs[id];
 
     Btl_SetBit( unit, unit->stateBits, UST_SHIELD );
-    unit->stateValues[UST_SHIELD] += entry->unk_5;
+    unit->stateValues[UST_SHIELD] += entry->chance;
     if ( unit->stateValues[UST_SHIELD] > 10000 ) {
         unit->stateValues[UST_SHIELD] = 10000;
     }
     Btl_SetBit( unit, unit->stateBits, UST_PROTECT );
-    unit->stateValues[UST_PROTECT] += entry->unk_5;
+    unit->stateValues[UST_PROTECT] += entry->chance;
     if ( unit->stateValues[UST_PROTECT] > 10000 ) {
         unit->stateValues[UST_PROTECT] = 10000;
     }
     Btl_SetBit( unit, unit->stateBits, UST_AIR_SCREEN );
-    unit->stateValues[UST_AIR_SCREEN] += entry->unk_5;
+    unit->stateValues[UST_AIR_SCREEN] += entry->chance;
     if ( unit->stateValues[UST_AIR_SCREEN] > 100 ) {
         unit->stateValues[UST_AIR_SCREEN] = 100;
     }
-    Btl_ShowMessage( 0x3C, group, slot, entry->unk_5, 0, 0 );
+    Btl_ShowMessage( 0x3C, group, slot, entry->chance, 0, 0 );
     return 1;
 }
 
@@ -1862,7 +1862,7 @@ s32 Btl_GuardianDeathRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     btlUnit_t *target = &btlCtx->groups.group[group].unit[slot];
 
     target->hitAmount = -1;
-    if ( !( target->def->unk_88 & 0x8000 )
+    if ( !( target->def->flags & MONF_BOSS )
          && Btl_GuardianSetState( target, id, group, slot, UST_DOWN ) ) {
         target->hitAmount = target->hp;
     }
@@ -1952,9 +1952,9 @@ s32 Btl_GuardianLifeRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 Btl_GuardianLoveRune
 
 The guardianFns handler of the "Love Rune" (invented name, R7): heals the target by id's
-guardianDefs power times unit's stats[STAT_SORCERY]; ids from RUNE_COUNT on first hit every unit
-of the groups in use by that amount (at most 9999; UST_DOWN for monsters whose def->unk_87 has
-flag 0x10) and heal by the sum of Btl_Vary over partySize instead. Nothing under UST_DOWN or
+guardianDefs power times unit's stats[STAT_SORCERY]; ids from RUNE_COUNT on first hit every unit of
+the groups in use by that amount (at most 9999; UST_DOWN for monsters whose def->traits has
+MONT_UNDEAD) and heal by the sum of Btl_Vary over partySize instead. Nothing under UST_DOWN or
 UST_DISEASE
 ================
 */
@@ -1979,7 +1979,7 @@ s32 Btl_GuardianLoveRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
             grp = &ctx->groups.group[ctx->groups.ids[i]];
             for ( j = 0; j < grp->count; j++ ) {
                 target = &grp->unit[grp->ids[j]];
-                if ( target->def->unk_87 & 0x10 ) {
+                if ( target->def->traits & MONT_UNDEAD ) {
                     target->hitAmount = target->hp;
                     Btl_SetBit( target, target->stateBits, UST_DOWN );
                 } else {
@@ -2026,7 +2026,7 @@ Btl_SummonGuardian
 
 Summons the acting unit's Guardian (invented name, R7): runs the guardianFns handler of its
 command id (mod RUNE_COUNT, the rune index) with the id: on every party member in the fight (with
-hp left, or any for id 0x25) when id's guardianDefs entry has unk_9 set, else on every unit of
+hp left, or any for id 0x25) when id's guardianDefs entry has onParty set, else on every unit of
 the groups in use; then updates every unit (Btl_RefreshUnits). Returns the last handler's result
 ================
 */
@@ -2042,7 +2042,7 @@ s32 Btl_SummonGuardian( btlCtx_t *ctx )
     s32                 result;     // BUG: unset when no handler runs (retail returns its stack
                                     // slot as is); the callers ignore it
 
-    if ( Btl_GetGuardianDef( unit->cmd->action )->unk_9 ) {
+    if ( Btl_GetGuardianDef( unit->cmd->action )->onParty ) {
         for ( i = 0; i < partySize; i++ ) {
             target = &ctx->groups.group[GROUP_PARTY].unit[partyList.ids[i]];
             if ( target->hp != 0 || unit->cmd->action == 0x25 ) {
@@ -2079,12 +2079,12 @@ s32 Btl_GetEntryObj( btlEffectEntry_t *entry, btlModel_t **model,
 
     if ( entry->flags & 0x2 ) {
         isModel = 1;
-        *model = &btlModels[entry->unk_2];
+        *model = &btlModels[entry->objId];
         *obj = NULL;
     } else {
         *model = NULL;
         isModel = 0;
-        *obj = &btlAnimObjs[entry->unk_2];
+        *obj = &btlAnimObjs[entry->objId];
     }
     return isModel;
 }
@@ -2103,7 +2103,7 @@ void Btl_StartEntryAnim( btlEffectEntry_t *entry, btlAnimObj_t *obj, s32 arg2, s
     obj->anim.entrySet = -1;
     obj->anim.shown = arg3;
     if ( entry->flags & 0x4 ) {
-        obj->anim.loops = entry->unk_3 + 1;
+        obj->anim.loops = entry->arg + 1;
     } else {
         obj->anim.loops = 2;
     }
@@ -2133,7 +2133,7 @@ void Btl_FreeEffectObjs( btlEffect_t *effect )
     for ( i = 0; i < effect->count; i++, entry++ ) {
         if ( entry->flags & 0x1 ) {
             entry->flags &= ~0x1;
-            btlAnimObjs[entry->unk_2].flags = 0;
+            btlAnimObjs[entry->objId].flags = 0;
         }
     }
 }
@@ -2230,7 +2230,7 @@ void Btl_StartPlainEffect( btlCtx_t *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 tim
     s32                 i;
 
     entry.flags = arg1;
-    entry.unk_1 = arg2;
+    entry.gfxId = arg2;
     entry.move.from = pos;
     i = Btl_StartUpperEffect( ctx, 100, 1, &entry );
     if ( i >= 0 ) {
@@ -2279,15 +2279,15 @@ s32 Btl_StartUpperEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entr
         rec->count = n;
         for ( j = 0, entry = rec->entries; j < rec->count; j++, entry++, entries++ ) {
             entry->flags = entries->flags | 0x1;
-            entry->unk_1 = entries->unk_1;
-            entry->unk_3 = entries->unk_3;
+            entry->gfxId = entries->gfxId;
+            entry->arg = entries->arg;
             if ( j != 0 ) {
-                if ( ( entry->unk_2 = Btl_FindFreeObjUp( ctx, rec->entries[j - 1].unk_2 + 1, rec,
+                if ( ( entry->objId = Btl_FindFreeObjUp( ctx, rec->entries[j - 1].objId + 1, rec,
                                                          j ) ) == 0xFF ) {
                     return -1;
                 }
             } else {
-                if ( ( entry->unk_2 = Btl_FindFreeObjUp( ctx, 0, rec, 0 ) ) == 0xFF ) {
+                if ( ( entry->objId = Btl_FindFreeObjUp( ctx, 0, rec, 0 ) ) == 0xFF ) {
                     return -1;
                 }
             }
@@ -2338,31 +2338,31 @@ s32 Btl_RunUpperEffects( btlCtx_t *ctx )
         if ( rec->kind >= 1500 ) {
             btlOverlayEffectFns[rec->kind - 1500]( ctx, rec );
         } else if ( rec->kind >= 1400 ) {
-            D_80180CCC[rec->kind - 1400]( ctx, rec );
+            cdef01EffectFns[rec->kind - 1400]( ctx, rec );
         } else if ( rec->kind >= 1300 ) {
-            D_80182440[rec->kind - 1300]( ctx, rec );
+            cdef03EffectFns[rec->kind - 1300]( ctx, rec );
         } else if ( rec->kind >= 1200 ) {
-            D_8017DCE0[rec->kind - 1200]( ctx, rec );
+            cdef12EffectFns[rec->kind - 1200]( ctx, rec );
         } else if ( rec->kind >= 1100 ) {
-            D_80180B10[rec->kind - 1100]( ctx, rec );
+            cdef09EffectFns[rec->kind - 1100]( ctx, rec );
         } else if ( rec->kind >= 1000 ) {
-            D_80180B60[rec->kind - 1000]( ctx, rec );
+            cdef02EffectFns[rec->kind - 1000]( ctx, rec );
         } else if ( rec->kind >= 900 ) {
-            D_80180538[rec->kind - 900]( ctx, rec );
+            cdef00EffectFns[rec->kind - 900]( ctx, rec );
         } else if ( rec->kind >= 800 ) {
-            D_80181474[rec->kind - 800]( ctx, rec );
+            cdef05EffectFns[rec->kind - 800]( ctx, rec );
         } else if ( rec->kind >= 700 ) {
-            D_8017D708[rec->kind - 700]( ctx, rec );
+            cdef11EffectFns[rec->kind - 700]( ctx, rec );
         } else if ( rec->kind >= 600 ) {
-            D_8017F6EC[rec->kind - 600]( ctx, rec );
+            cdef10EffectFns[rec->kind - 600]( ctx, rec );
         } else if ( rec->kind >= 500 ) {
-            D_8017F974[rec->kind - 500]( ctx, rec );
+            cdef08EffectFns[rec->kind - 500]( ctx, rec );
         } else if ( rec->kind >= 400 ) {
-            D_8017FCAC[rec->kind - 400]( ctx, rec );
+            cdef07EffectFns[rec->kind - 400]( ctx, rec );
         } else if ( rec->kind >= 300 ) {
-            D_8017CA88[rec->kind - 300]( ctx, rec );
+            cdef04EffectFns[rec->kind - 300]( ctx, rec );
         } else if ( rec->kind >= 200 ) {
-            D_8017DE40[rec->kind - 200]( ctx, rec );
+            cdef06EffectFns[rec->kind - 200]( ctx, rec );
         } else if ( rec->kind >= 100 ) {
             btlUpperEffectFns[rec->kind - 100]( ctx, rec );
         }
@@ -2394,7 +2394,7 @@ s32 Btl_StartBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
             phase = i & 3;
         }
         entries[i].flags = 0;
-        entries[i].unk_1 = phase == 0 ? arg5 : arg6;
+        entries[i].gfxId = phase == 0 ? arg5 : arg6;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
@@ -2428,7 +2428,7 @@ s32 Btl_StartFadingBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s
 
     for ( i = 0; i < n; i++ ) {
         entries[i].flags = 2;
-        entries[i].unk_1 = arg5;
+        entries[i].gfxId = arg5;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
@@ -2461,7 +2461,7 @@ s32 Btl_StartModelBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s3
 
     for ( i = 0; i < n; i++ ) {
         entries[i].flags = 2;
-        entries[i].unk_1 = 0x50;
+        entries[i].gfxId = 0x50;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         entries[i].move.left = arg2;
@@ -2503,9 +2503,9 @@ s32 Btl_StartScatteredBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count
     for ( i = 0; i < n; i++ ) {
         entries[i].flags = 0;
         if ( i & 1 ) {
-            entries[i].unk_1 = arg5;
+            entries[i].gfxId = arg5;
         } else {
-            entries[i].unk_1 = arg6;
+            entries[i].gfxId = arg6;
         }
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         entries[i].move.from.vx = ( unit->home.vx + slot->x ) << 8;
@@ -2589,7 +2589,7 @@ s32 Btl_StartRunFailedMark( btlCtx_t *ctx, btlUnit_t *unit )
     btlEffect_t         *effect;
 
     entry.flags = 0;
-    entry.unk_1 = 0x12;
+    entry.gfxId = 0x12;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.from.vy -= 0x1800 + Btl_GetUnitHeight( unit );
@@ -2614,7 +2614,7 @@ s32 Btl_StartRing( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 time )
     btlEffect_t         *effect;
 
     entry.flags = 4;
-    entry.unk_1 = arg2;
+    entry.gfxId = arg2;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.left = 0;
@@ -2685,7 +2685,7 @@ s32 Btl_StartSpiral( btlCtx_t *ctx, btlUnit_t *unit, s32 id )
 
     Snd_Play( 0x31 );
     entry.flags = 4;
-    entry.unk_1 = 0x3B;
+    entry.gfxId = 0x3B;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.from.vy -= Btl_GetUnitHeight( unit );
@@ -2765,7 +2765,7 @@ s32 Btl_StartEnterEffect( btlCtx_t *ctx, btlUnit_t *unit )
     btlEffect_t         *effect;
 
     entry.flags = 8;
-    entry.unk_1 = 12;
+    entry.gfxId = 12;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     i = Btl_StartUpperEffect( ctx, 100, 1, &entry );
     if ( i >= 0 ) {
@@ -2790,7 +2790,7 @@ s32 Btl_StartAbsorbEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
     for ( i = 0; i < 16; i++ ) {
         entries[i].flags = 2;
-        entries[i].unk_1 = i == 0 ? 0x55 : 0x56;
+        entries[i].gfxId = i == 0 ? 0x55 : 0x56;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
         entries[i].move.from.vz += i == 0 ? 0x8000 : 0xA000;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
@@ -2819,7 +2819,7 @@ s32 Btl_StartReflectEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
     for ( i = 0; i < 3; i++ ) {
         entries[i].flags = 2;
-        entries[i].unk_1 = i != 0 ? 0x40 : 0x41;
+        entries[i].gfxId = i != 0 ? 0x40 : 0x41;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         switch ( i ) {
@@ -2854,7 +2854,7 @@ s32 Btl_StartAwakenEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     btlEffect_t         *effect;
 
     entry.flags = 2;
-    entry.unk_1 = 0x52;
+    entry.gfxId = 0x52;
     entry.move.from.vz = 0;
     entry.move.from.vx = 0;
     entry.move.from.vy = -0x20000;
@@ -2865,8 +2865,8 @@ s32 Btl_StartAwakenEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     }
     for ( i = 0; i < 5; i++ ) {
         entries[i].flags = 4;
-        entries[i].unk_1 = i + 0x43;
-        entries[i].unk_3 = 0;
+        entries[i].gfxId = i + 0x43;
+        entries[i].arg = 0;
         entries[i].move.from.vz = 0;
         entries[i].move.from.vx = 0;
         entries[i].move.from.vy = entry.move.from.vy;
@@ -2896,7 +2896,7 @@ s32 func_800A32A4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     btlEffect_t         *effect;
 
     entry.flags = 4;
-    entry.unk_1 = 0x68;
+    entry.gfxId = 0x68;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     entry.move.from.vy = 0;
     entry.move.to = Btl_GetUnitMove( target )->pos;
@@ -2926,7 +2926,7 @@ s32 Btl_StartDummyDollEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target 
     btlEffect_t         *effect;
 
     entry.flags = 2;
-    entry.unk_1 = 0x42;
+    entry.gfxId = 0x42;
     entry.move.from = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     entry.move.from.vy -= 0x1400;
@@ -2956,7 +2956,7 @@ void func_800A34B0( btlCtx_t *ctx, btlUnit_t *unit )
 Btl_StartFadeOut
 
 Starts a one-entry effect of kind 110 (Btl_EffectFadeOut) from unit to target, at ground level
-(invented name, R7): 74684's Btl_MonsterBeaten for a unit whose def->unk_88 has flag 0x8000
+(invented name, R7): 74684's Btl_MonsterBeaten for a unit whose def->flags has MONF_BOSS
 
 R36: falls off the end, like retail ($v0 stays live at the exit)
 ================
@@ -2968,7 +2968,7 @@ s32 Btl_StartFadeOut( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     btlEffect_t         *effect;
 
     entry.flags = 4;
-    entry.unk_1 = 0x68;
+    entry.gfxId = 0x68;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     entry.move.from.vy = 0;
     entry.move.to = Btl_GetUnitMove( target )->pos;
@@ -3009,11 +3009,11 @@ void Btl_EffectPlain( btlCtx_t *ctx, btlEffect_t *rec )
                 continue;
             }
             if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags |= 0x1;
                 Btl_PlaceView( &entry->move, &model->view );
             } else {
-                Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                 Btl_PlaceView( &entry->move, &obj->view );
             }
         }
@@ -3105,8 +3105,8 @@ Btl_EffectBurst
 
 The handler of the effects of kind 101 (the bursts of Btl_StartBurst; invented name, R7): after the
 timer, on its first step it shows each entry around the first entry's start (Btl_ScatterEntry; by
-fours when the record's btlEffectArgs word unk_8 is below 16), the models at three times their size
-with a random frame, each starting one frame after the one before; with unk_8 2 the unit's object
+fours when the record's btlEffectArgs flags are below 16), the models at three times their size
+with a random frame, each starting one frame after the one before; with flags 2 the unit's object
 takes Btl_SetObjPlainLight. Then it turns the models (the faster the less time is left), shrinks
 them and moves the entries, freeing the done ones; below 16 it also shrinks the unit's object back
 ================
@@ -3143,11 +3143,11 @@ void Btl_EffectBurst( btlCtx_t *ctx, btlEffect_t *rec )
                 phase = i & 3;
             }
             if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags &= ~0x1;
                 model->flags |= 0x4;
                 frame = rand() % 7;
-                model->unk_2 = frame;
+                model->clutRow = frame;
                 model->view.scale.vz = model->view.scale.vy = model->view.scale.vx = 0x3000;
                 Btl_ScatterEntry( entry, pos, i, arg < 16 );
                 entry->move.ease = i + 1;
@@ -3156,7 +3156,7 @@ void Btl_EffectBurst( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_PlaceView( &entry->move, &model->view );
                 rec->timer = 20;
             } else {
-                Btl_StartEntryAnim( entry, obj, entry->unk_1, 0 );
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, 0 );
                 Btl_ScatterEntry( entry, pos, phase, arg < 16 );
                 entry->move.ease = i + 1;
                 entry->move.left = entry->move.frames = phase ? 16 : 8;
@@ -3203,7 +3203,7 @@ void Btl_EffectBurst( btlCtx_t *ctx, btlEffect_t *rec )
             }
         } else if ( entry->move.ease != 0 ) {
             if ( --entry->move.ease == 0 ) {
-                Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
             }
             live++;
         } else {
@@ -3276,11 +3276,11 @@ void Btl_EffectModelBurst( btlCtx_t *ctx, btlEffect_t *rec )
             if ( !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 continue;
             }
-            Btl_SetModel( entry->unk_2, entry->unk_1 );
+            Btl_SetModel( entry->objId, entry->gfxId );
             model->flags |= 0x1;
             if ( entry->move.left >= 0 ) {
                 model->flags |= 0x4;
-                model->unk_2 = entry->move.left;
+                model->clutRow = entry->move.left;
             }
             model->view.scale.vz = model->view.scale.vy = model->view.scale.vx = 0x3000;
             model->view.rot.vx = model->view.rot.vy = model->view.rot.vz = rand() & 0xFFF;
@@ -3367,7 +3367,7 @@ void Btl_EffectSpiral( btlCtx_t *ctx, btlEffect_t *rec )
                 continue;
             }
             if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags |= 0x1;
                 model->view.scale.vy = 0x800;
                 move = &entry->move;
@@ -3382,7 +3382,7 @@ void Btl_EffectSpiral( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_PlaceView( move, &model->view );
                 rec->timer = 32;
             } else {
-                Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                 move = &entry->move;
                 move->to.vy = angle;
                 move->to.vz = rec->entries[0].move.to.vz;
@@ -3413,7 +3413,7 @@ void Btl_EffectSpiral( btlCtx_t *ctx, btlEffect_t *rec )
                 }
             }
         } else {
-            obj = &btlAnimObjs[entry->unk_2];
+            obj = &btlAnimObjs[entry->objId];
             if ( obj->anim.shown && obj->flags ) {
                 move = &entry->move;
                 move->pos.vy -= 0x100;
@@ -3444,9 +3444,9 @@ void Btl_EffectSpiral( btlCtx_t *ctx, btlEffect_t *rec )
 Btl_EffectRing
 
 The handler of the effects of kind 104 (Btl_StartRing; invented name, R7): step 1 shows the entries'
-objects (kind unk_1, 1) on a circle around the first entry (Btl_CircleMoveXZ), evenly spaced from a
+objects (kind gfxId, 1) on a circle around the first entry (Btl_CircleMoveXZ), evenly spaced from a
 quarter turn, and sets the colours; later steps turn each shown object further round, with a trail
-of Btl_StartPlainEffect (kind unk_6), until it has gone once round; when none is left the record
+of Btl_StartPlainEffect (kind timer), until it has gone once round; when none is left the record
 ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and the colours go back. While
 the record runs, the camera looks at the first entry's place
 ================
@@ -3471,7 +3471,7 @@ void Btl_EffectRing( btlCtx_t *ctx, btlEffect_t *rec )
         step = 0x1000 / rec->count;
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                 move = &entry->move;
                 move->to.vy = angle;
                 move->to.vz = rec->entries[0].move.to.vz;
@@ -3479,9 +3479,10 @@ void Btl_EffectRing( btlCtx_t *ctx, btlEffect_t *rec )
                                &obj->view );
             }
         }
-        D_800D2B20.r = D_800D2B20.g = D_800D2B20.b = 0x20;
+        effectLightColor.r = effectLightColor.g = effectLightColor.b = 0x20;
         Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        Btl_SetLightColor( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
+        Btl_SetLightColor( ctx, effectLightColor.r, effectLightColor.g, effectLightColor.b, 0, 0,
+                           4 );
         Btl_StopLight( ctx );
     } else {
         rand();
@@ -3489,7 +3490,7 @@ void Btl_EffectRing( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
-                obj = &btlAnimObjs[entry->unk_2];
+                obj = &btlAnimObjs[entry->objId];
                 if ( obj->anim.shown ) {
                     move = &entry->move;
                     move->to.vy += 0x100;
@@ -3522,9 +3523,9 @@ The handler of the effects of kind 105 (Btl_StartAbsorbEffect; invented name, R7
 of each entry in use, turned half a turn about y, in the record's colour: the first at its place on
 the ground, the others hidden and scattered at random around it (x -0x40..0x3F, y up to 0x3F higher,
 z 0..0x7F, in << 9 units) with a delay of their index and 4..11 << 10 frames. Then each model waits
-out its delay and shows; all but the first fall by unk_4.unk_4 a frame; the colours fade by the
-record's step unk_6: up to 0x80 (step 2), then, with the step negated, down to 0 (step 3), when the
-record ends and takes one from btlEffectsLeft. The template of cdgd06 func_8017D0B4
+out its delay and shows; all but the first fall by move.left a frame; the colours fade by the
+record's step (its timer): up to 0x80 (step 2), then, with the step negated, down to 0 (step 3),
+when the record ends and takes one from btlEffectsLeft. The template of cdgd06 func_8017D0B4
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -3532,7 +3533,7 @@ record ends and takes one from btlEffectsLeft. The template of cdgd06 func_8017D
 s32 Btl_EffectAbsorb( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
-    // type of model->unk_4. R36: declared, unused
+    // type of model->view. R36: declared, unused
     view_t              view;
     btlEffectEntry_t    *entry;
     btlModel_t          *model;
@@ -3547,7 +3548,7 @@ s32 Btl_EffectAbsorb( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 move = &entry->move;
                 if ( i != 0 ) {
                     model->flags &= ~0x1;
@@ -3563,7 +3564,7 @@ s32 Btl_EffectAbsorb( btlCtx_t *ctx, btlEffect_t *rec )
                 }
                 Btl_PlaceView( move, &model->view );
                 model->view.rot.vy += 0x800;
-                model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = rec->timer;
+                model->color[0] = model->color[1] = model->color[2] = rec->timer;
                 model->flags |= 0x8;
             }
         }
@@ -3584,27 +3585,27 @@ s32 Btl_EffectAbsorb( btlCtx_t *ctx, btlEffect_t *rec )
                         move->pos.vz -= move->left;
                         Btl_PlaceView( move, &model->view );
                     }
-                    if ( model->unk_6C[0] != 0 ) {
-                        model->unk_6C[0] += rec->timer;
+                    if ( model->color[0] != 0 ) {
+                        model->color[0] += rec->timer;
                     }
-                    if ( model->unk_6C[1] != 0 ) {
-                        model->unk_6C[1] += rec->timer;
+                    if ( model->color[1] != 0 ) {
+                        model->color[1] += rec->timer;
                     }
-                    if ( model->unk_6C[2] != 0 ) {
-                        model->unk_6C[2] += rec->timer;
+                    if ( model->color[2] != 0 ) {
+                        model->color[2] += rec->timer;
                     }
                     model->flags |= 0x8;
                     if ( rec->step == 2 ) {
-                        if ( model->unk_6C[0] >= 0x80 ) {
-                            model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
+                        if ( model->color[0] >= 0x80 ) {
+                            model->color[0] = model->color[1] = model->color[2] = 0x80;
                         } else {
                             live++;
                         }
                     } else if ( rec->step == 3 ) {
-                        if ( model->unk_6C[0] == 0 ) {
+                        if ( model->color[0] == 0 ) {
                             entry->flags &= ~0x1;
                             model->used = 0;
-                            model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0;
+                            model->color[0] = model->color[1] = model->color[2] = 0;
                         } else {
                             live++;
                         }
@@ -3631,7 +3632,7 @@ Btl_EffectAwaken
 
 The handler of the effects of kind 106 (Btl_StartAwakenEffect; invented name, R7; byte twin of
 cdef11 func_8017CA8C). Step 1: the record moves on; an entry with a model shows it (Btl_SetModel,
-flag 0x1) at its place, one with an object shows it (kind unk_1, 0) on a circle around its place at
+flag 0x1) at its place, one with an object shows it (kind gfxId, 0) on a circle around its place at
 angle i * 0x1000 / n - 0xA66 and the first entry's radius (Btl_CircleMoveXY). Step 2: the timer
 counts down (below 0x7D00); each entry falls by 0x4000 a frame down to height -0x1400. Once it is
 down, a model shakes by up to 7 units on each axis and an object plays (anim.shown). When the timer
@@ -3665,12 +3666,12 @@ void Btl_EffectAwaken( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( entry->flags & 0x1 ) {
                 if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
-                    Btl_SetModel( entry->unk_2, entry->unk_1 );
+                    Btl_SetModel( entry->objId, entry->gfxId );
                     model->flags |= 0x1;
                     move = &entry->move;
                     Btl_PlaceView( move, &model->view );
                 } else {
-                    Btl_StartEntryAnim( entry, obj, entry->unk_1, 0 );
+                    Btl_StartEntryAnim( entry, obj, entry->gfxId, 0 );
                     move = &entry->move;
                     move->to.vy = angle - 0xA66;
                     move->to.vz = rec->entries[0].move.to.vz;
@@ -3708,7 +3709,7 @@ void Btl_EffectAwaken( btlCtx_t *ctx, btlEffect_t *rec )
                     entry->flags &= ~0x1;
                     model->used = 0;
                     spawn.flags = 0;
-                    spawn.unk_1 = 0x42;
+                    spawn.gfxId = 0x42;
                     spawn.move.from = move->pos;
                     Btl_StartUpperEffect( ctx, 0x64, 1, &spawn );
                 } else {
@@ -3786,7 +3787,7 @@ void Btl_EffectReflect( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
             }
         }
         break;
@@ -3803,7 +3804,7 @@ void Btl_EffectReflect( btlCtx_t *ctx, btlEffect_t *rec )
                     model->view.rot.vx = 0x800;
                 }
                 Btl_PlaceView( &entry->move, &model->view );
-                model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
+                model->color[0] = model->color[1] = model->color[2] = 0x80;
                 model->flags |= 0x8;
             }
         }
@@ -3863,17 +3864,17 @@ void Btl_EffectReflect( btlCtx_t *ctx, btlEffect_t *rec )
                     model->used = 0;
                 }
             } else {
-                if ( model->unk_6C[0] ) {
-                    model->unk_6C[0] -= 8;
+                if ( model->color[0] ) {
+                    model->color[0] -= 8;
                 }
-                if ( model->unk_6C[1] ) {
-                    model->unk_6C[1] -= 8;
+                if ( model->color[1] ) {
+                    model->color[1] -= 8;
                 }
-                if ( model->unk_6C[2] ) {
-                    model->unk_6C[2] -= 8;
+                if ( model->color[2] ) {
+                    model->color[2] -= 8;
                 }
                 model->flags |= 0x8;
-                if ( model->unk_6C[0] ) {
+                if ( model->color[0] ) {
                     live++;
                 } else {
                     entry->flags &= ~0x1;
@@ -3896,8 +3897,8 @@ Btl_EffectDummyDoll
 The handler of the effects of kind 108 (Btl_StartDummyDollEffect; invented name, R7): shows the
 model of each entry in use (Btl_SetModel, flags 0x1, 0x4 and 0x8, colour slot 2) at its place at
 scale (0x1800, 0x1000, 0x1800), turned half a turn about y, in the record's colour; then fades the
-colours by the record's step unk_6: up to 0x80 (step 2), then, with the step negated, down to 0
-(step 3), when the record ends, takes one from btlEffectsLeft and, without a unit of its own, hits
+colours by the record's step (its timer): up to 0x80 (step 2), then, with the step negated, down to
+0 (step 3), when the record ends, takes one from btlEffectsLeft and, without a unit of its own, hits
 the record's target (Btl_StartModelBurst)
 ================
 */
@@ -3921,15 +3922,15 @@ s32 Btl_EffectDummyDoll( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags |= 0x1;
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
                 model->view.scale.vx = model->view.scale.vz = 0x1800;
                 model->view.scale.vy = 0x1000;
                 model->view.rot.vy += 0x800;
-                model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = rec->timer;
-                model->unk_2 = 2;
+                model->color[0] = model->color[1] = model->color[2] = rec->timer;
+                model->clutRow = 2;
                 model->flags |= 0x4 | 0x8;
             }
         }
@@ -3941,30 +3942,30 @@ s32 Btl_EffectDummyDoll( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 // R36: dead here, left from the template (Btl_EffectAbsorb's steps 2 and 3 start
-                // the same way); as a second set of move it keeps &entry->unk_4 out of a loop
+                // the same way); as a second set of move it keeps &entry->move out of a loop
                 // register of its own in step 1 (US and EU exact only with it)
                 move = &entry->move;
-                if ( model->unk_6C[0] != 0 ) {
-                    model->unk_6C[0] += rec->timer;
+                if ( model->color[0] != 0 ) {
+                    model->color[0] += rec->timer;
                 }
-                if ( model->unk_6C[1] != 0 ) {
-                    model->unk_6C[1] += rec->timer;
+                if ( model->color[1] != 0 ) {
+                    model->color[1] += rec->timer;
                 }
-                if ( model->unk_6C[2] != 0 ) {
-                    model->unk_6C[2] += rec->timer;
+                if ( model->color[2] != 0 ) {
+                    model->color[2] += rec->timer;
                 }
                 model->flags |= 0x8;
                 if ( rec->step == 2 ) {
-                    if ( model->unk_6C[0] >= 0x80 ) {
-                        model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
+                    if ( model->color[0] >= 0x80 ) {
+                        model->color[0] = model->color[1] = model->color[2] = 0x80;
                     } else {
                         live++;
                     }
                 } else if ( rec->step == 3 ) {
-                    if ( model->unk_6C[0] == 0 ) {
+                    if ( model->color[0] == 0 ) {
                         entry->flags &= ~0x1;
                         model->used = 0;
-                        model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0;
+                        model->color[0] = model->color[1] = model->color[2] = 0;
                     } else {
                         live++;
                     }
@@ -3992,12 +3993,12 @@ s32 Btl_EffectDummyDoll( btlCtx_t *ctx, btlEffect_t *rec )
 func_800A5AC4
 
 The handler of the effects of kind 109 (func_800A32A4), as cdef05's func_8017E8B0: plays sound 0xF
-every third frame. Step 1: the record moves on and each entry with an object shows it (kind unk_1,
-1) as a 32-frame move; the colour D_800D2B20 starts at 0x20. Step 2: each object steps and places
-its move, shows Btl_StartPlainEffect's kind 0, 0x67 at its place every other frame, and when its
-frames run out plays sound 9 and hits the record's target (Btl_StartBurst, Btl_FlinchTargetBy); when
-none is left the record ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and the
-colours go back. After either step, while the record runs, the camera looks at the first entry's
+every third frame. Step 1: the record moves on and each entry with an object shows it (kind gfxId,
+1) as a 32-frame move; the colour effectLightColor starts at 0x20. Step 2: each object steps and
+places its move, shows Btl_StartPlainEffect's kind 0, 0x67 at its place every other frame, and when
+its frames run out plays sound 9 and hits the record's target (Btl_StartBurst, Btl_FlinchTargetBy);
+when none is left the record ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and
+the colours go back. After either step, while the record runs, the camera looks at the first entry's
 place
 ================
 */
@@ -4023,16 +4024,17 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
-                Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                 Btl_PlaceView( move, &obj->view );
                 move->left = 26;
                 move->frames = 32;
             }
         }
-        D_800D2B20.r = D_800D2B20.g = D_800D2B20.b = 0x20;
+        effectLightColor.r = effectLightColor.g = effectLightColor.b = 0x20;
         Btl_SetFieldColor( ctx, 0x40, 0x40, 0x40, 0x10, 0 );
         Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        Btl_SetLightColor( ctx, D_800D2B20.r, D_800D2B20.g, D_800D2B20.b, 0, 0, 4 );
+        Btl_SetLightColor( ctx, effectLightColor.r, effectLightColor.g, effectLightColor.b, 0, 0,
+                           4 );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
@@ -4077,12 +4079,12 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
 Btl_EffectFadeOut
 
 The handler of the effects of kind 110 (Btl_StartFadeOut; invented name, R7): fades the target
-unit's two CLUT rows (encounterImageArea's place, down by the unit's unk_0) through the buffer at 0x8017C000
-(rows 0 and 1 saved, rows 2 and 3 the work rows). Step 1 saves the rows (StoreImage). Step 2 moves
-each colour's r, g and b by the timer (unk_6, +2 a frame) toward 0x1F minus itself until 0x20, with
-Btl_StartScatteredBurst every 8. Step 3 fades the complement to black by half the timer (+1 a
-frame); past 0x3D the record ends, takes one from btlEffectsLeft, fades the screen (Gfx_SetFade)
-and clears the unit's scale. The template of cdef05 func_8018087C
+unit's two CLUT rows (encounterImageArea's place, down by the unit's slot) through the buffer at
+0x8017C000 (rows 0 and 1 saved, rows 2 and 3 the work rows). Step 1 saves the rows (StoreImage).
+Step 2 moves each colour's r, g and b by the timer (+2 a frame) toward 0x1F minus itself
+until 0x20, with Btl_StartScatteredBurst every 8. Step 3 fades the complement to black by half the
+timer (+1 a frame); past 0x3D the record ends, takes one from btlEffectsLeft, fades the screen
+(Gfx_SetFade) and clears the unit's scale. The template of cdef05 func_8018087C
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: $v0 is live at the exit,
@@ -4283,8 +4285,8 @@ void *Menu_GetScreenImage( s32 i )
 Menu_InitScreens
 
 Sets up the menu screens (invented name, R7): their panels (Menu_AddPanel) and those of 966F8 and
-97C70, the file and card of the load and save screens, the colour square D_8011FAA8 and the
-outlines D_80113630 of both frames; the screen stack starts empty
+97C70, the file and card of the load and save screens, the colour square cardBackdrops and the
+outlines cardFrames of both frames; the screen stack starts empty
 ================
 */
 void Menu_InitScreens( void )
@@ -4293,33 +4295,33 @@ void Menu_InitScreens( void )
     s32         i;
     s32         j;
 
-    Menu_AddPanel( &D_800E0560, 0, &D_800D28F4, 0 );
-    Menu_AddPanel( &D_80104420, 0, &D_800D28FC, 0 );
-    Menu_AddPanel( &D_80104440, 0, &D_800D2904, 0 );
-    Menu_AddPanel( &D_8012F2A8, 0, &D_800D290C, PANELF_NO_BODY );
+    Menu_AddPanel( &cardAskPanel, 0, &cardAskRect, 0 );
+    Menu_AddPanel( &cardOnePanel, 0, &cardOneRect, 0 );
+    Menu_AddPanel( &cardTwoPanel, 0, &cardTwoRect, 0 );
+    Menu_AddPanel( &cardIconsPanel, 0, &cardIconsRect, PANELF_NO_BODY );
     Menu_AddNamePanels();
     Menu_AddShopPanels();
-    Menu_AddPanel( &D_8012DB20, 0, &D_800D28DC, PANELF_NO_SHADOW | PANELF_INSTANT );
-    Menu_AddPanel( &D_8012DB78, 0, &D_800D28E4, PANELF_NO_SHADOW | PANELF_INSTANT );
-    Menu_AddPanel( &D_8012DB90, 0, &D_800D28EC,
+    Menu_AddPanel( &editorTilePanel, 0, &editorTileRect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_AddPanel( &editorPickPanel, 0, &editorPickRect, PANELF_NO_SHADOW | PANELF_INSTANT );
+    Menu_AddPanel( &editorFramePanel, 0, &editorFrameRect,
                    PANELF_NO_SHADOW | PANELF_INSTANT | PANELF_STYLE( 1 ) );
-    Menu_AddPanel( &D_800DFE48, 0, &D_800D2914, PANELF_INSTANT );
-    Menu_AddPanel( &D_800DFE60, 0, &D_800D291C, PANELF_INSTANT );
-    Menu_AddPanel( &D_800DFE80, 0, &D_800D2924, PANELF_INSTANT );
+    Menu_AddPanel( &saveSlotsPanel, 0, &saveSlotsRect, PANELF_INSTANT );
+    Menu_AddPanel( &saveInfoPanel, 0, &saveInfoRect, PANELF_INSTANT );
+    Menu_AddPanel( &saveAskPanel, 0, &saveAskRect, PANELF_INSTANT );
     for ( i = 0; i < 3; i++ ) {
-        Menu_AddPanel( &D_80114DF0[i], 0, &D_800CAC6C[i], PANELF_INSTANT );
+        Menu_AddPanel( &startCharPanels[i], 0, &startCharRects[i], PANELF_INSTANT );
     }
     saveSlot = 0;
     saveCard = 0;
     for ( i = 0; i < 2; i++ ) {
-        poly = &D_8011FAA8[i];
+        poly = &cardBackdrops[i];
         SetPolyG4( poly );
         setRGB0( poly, 0xFF, 0xFF, 0xFF );
         setRGB1( poly, 0, 0, 0xFF );
         setRGB2( poly, 0, 0xFF, 0 );
         setRGB3( poly, 0xFF, 0, 0 );
         for ( j = 0; j < 2; j++ ) {
-            setLineF5( &D_80113630[i][j] );
+            setLineF5( &cardFrames[i][j] );
         }
     }
     Menu_AddScreenPanel();

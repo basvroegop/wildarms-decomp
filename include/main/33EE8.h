@@ -87,8 +87,8 @@ extern s16              pendingStartCount;  // .sbss common defined here: how ma
 extern s32              pendingStartKinds[4];   // the waiting starts: actor kind,
 extern s32              pendingStartFlags[4];   // flag to set,
 extern fldActor_t       *pendingStartActors[4]; // and actor
-extern u8               *D_800D2C80;        // .sbss commons defined here: parts of the map data
-extern u8               *D_800D2C74;        // (Fld_LoadMapData); Sys_GetResource's -9 and -16
+extern u8               *mapSoundOffsets;   // .sbss commons defined here: parts of the map data
+extern u8               *mapSoundData;      // (Fld_LoadMapData); Sys_GetResource's -9 and -16
 
 // An item handler (the table itemUseFns, by item id: itemNames; invented names, R7): uses item id
 // in mode on the character target (-1 for all three); 0 when nothing changed, 1, or 2 once the

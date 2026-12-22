@@ -58,7 +58,7 @@ extern menuWindowDesc_t     mainMenuWindowDescs[13];
 extern menuSpritePrims_t    mainMenuSpritePrims[6];
 
 // this unit's .sbss commons (it reaches them through $gp). Units compiled against loose fields of
-// a record (decision N in AGENTS.md: 1EEF4 and 2D704 use mainMenuRing's +6 as D_800D2E0A, 33EE8
+// a record (decision N in AGENTS.md: 1EEF4 and 2D704 use mainMenuRing's +6 as grappleStepZ, 33EE8
 // and 515FC partyMenuRing's low byte at +6 as partyMenuRequest) define MAIN_MENU_RING_AS_FIELDS or
 // PARTY_MENU_RING_AS_FIELDS and declare the field themselves
 #ifndef MAIN_MENU_RING_AS_FIELDS

@@ -16,14 +16,15 @@ extern s32 (*monsterHandlers[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 // the 64 rays of a beaten monster (Btl_StepBeatenRays; this unit's .bss, still asm; invented name,
 // R7)
 extern btlRay_t beatenRays[64];
-extern CVECTOR D_800D287C;          // .sdata (defined in 74684.c)
+extern CVECTOR beatenLightColor;    // .sdata (defined in 74684.c)
 extern s32  D_800D2AB0;             // .sbss (tentative definition in 74684.c): 0x20 when the hit
                                     // Btl_MonsterReact shows is an ARM's or a Fast Draw's, else -1
 extern u8   D_800D2AB8;             // .sbss (tentative definition in 74684.c); counted up by
                                     // Btl_MonsterBeaten each frame, not read
 
 // read only by this unit's C so far (owners open)
-extern s32  D_800D2E50;             // .sbss common; Btl_MonsterReact sets it to 12 with D_800D2D78
+extern s32  btlHoldFrames;          // .sbss common: the frames left of BTLMODE_HOLD
+                                    // (Btl_MonsterReact: 12)
 // monstersBeaten: 74684 was compiled against a larger scriptBlock that holds it at +0x194 (decision
 // R in AGENTS.md, game_state.h's scriptBlockExt_t): 74684.c defines MONSTERS_BEATEN_AS_MEMBER
 #ifndef MONSTERS_BEATEN_AS_MEMBER

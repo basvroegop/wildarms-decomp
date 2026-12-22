@@ -80,42 +80,43 @@ extern s32              elementBurstFrames[8];  // the model frame by element bi
 extern btlEffectFn_t    btlUpperEffectFns[11];  // kinds 100..110, this unit's
 extern btlEffectFn_t    btlOverlayEffectFns[82];  // kinds 1500.., the battle overlays'
                                                   // (0x8017C000)
-extern RECT             D_800CAC6C[3];      // the rects of the panels D_80114DF0 (Menu_InitScreens)
+extern RECT             startCharRects[3];  // the rects of the panels startCharPanels
+                                            // (Menu_InitScreens)
 
 // .sdata
 extern s16              trumpCardLevel;     // 0..4 by Jack's hp (Btl_SetTrumpCardLevel)
 extern s16              slashRaveHits;      // the hits of "Slash Rave" (Btl_RollSlashRaveHit),
                                             // up to 10
-extern RECT             D_800D28DC;         // the rects of Menu_InitScreens
-extern RECT             D_800D28E4;
-extern RECT             D_800D28EC;
-extern RECT             D_800D28F4;
-extern RECT             D_800D28FC;
-extern RECT             D_800D2904;
-extern RECT             D_800D290C;
-extern RECT             D_800D2914;
-extern RECT             D_800D291C;
-extern RECT             D_800D2924;
+extern RECT             editorTileRect;     // the rects of Menu_InitScreens
+extern RECT             editorPickRect;
+extern RECT             editorFrameRect;
+extern RECT             cardAskRect;
+extern RECT             cardOneRect;
+extern RECT             cardTwoRect;
+extern RECT             cardIconsRect;
+extern RECT             saveSlotsRect;
+extern RECT             saveInfoRect;
+extern RECT             saveAskRect;
 
 // the battle overlays' effect handler tables, one per hundred kinds from 200 (Btl_RunUpperEffects):
 // each at a fixed address in the overlay that holds those kinds (config/symbols.main.txt)
-extern btlEffectFn_t D_8017DE40[100];
-extern btlEffectFn_t D_8017CA88[100];
-extern btlEffectFn_t D_8017FCAC[100];
-extern btlEffectFn_t D_8017F974[100];
-extern btlEffectFn_t D_8017F6EC[100];
-extern btlEffectFn_t D_8017D708[100];
-extern btlEffectFn_t D_80181474[100];
-extern btlEffectFn_t D_80180538[100];
-extern btlEffectFn_t D_80180B60[100];
-extern btlEffectFn_t D_80180B10[100];
-extern btlEffectFn_t D_8017DCE0[100];
-extern btlEffectFn_t D_80182440[100];
-extern btlEffectFn_t D_80180CCC[100];
+extern btlEffectFn_t cdef06EffectFns[100];
+extern btlEffectFn_t cdef04EffectFns[100];
+extern btlEffectFn_t cdef07EffectFns[100];
+extern btlEffectFn_t cdef08EffectFns[100];
+extern btlEffectFn_t cdef10EffectFns[100];
+extern btlEffectFn_t cdef11EffectFns[100];
+extern btlEffectFn_t cdef05EffectFns[100];
+extern btlEffectFn_t cdef00EffectFns[100];
+extern btlEffectFn_t cdef02EffectFns[100];
+extern btlEffectFn_t cdef09EffectFns[100];
+extern btlEffectFn_t cdef12EffectFns[100];
+extern btlEffectFn_t cdef03EffectFns[100];
+extern btlEffectFn_t cdef01EffectFns[100];
 
 // .bss commons the menu screens set up (owners open; UT0.OVR's Card_DrawFileScreen draws them)
-extern POLY_G4          D_8011FAA8[2];      // a colour square, per frame
-extern lineF5_t         D_80113630[2][2];   // outlines, per frame
+extern POLY_G4          cardBackdrops[2];   // a colour square, per frame
+extern lineF5_t         cardFrames[2][2];   // outlines, per frame
 
 // .bss
 extern s32              screenArgs[5];      // the screen stack's second argument per level (the
@@ -145,21 +146,21 @@ void Menu_CloseWindowEditor( void );
 // saveSlot and saveCard through $gp, so the unit that holds it defines them)
 extern s16              saveSlot;           // the file of the screens (ut0's 5A48)
 extern s16              saveCard;           // and the card
-extern menuPanel_t       D_800DFE48;
-extern menuPanel_t       D_800DFE60;
-extern menuPanel_t       D_800DFE80;
-extern DR_MODE          D_800DFF28[2];      // the mode of UT0.OVR's colour square, per frame
+extern menuPanel_t       saveSlotsPanel;
+extern menuPanel_t       saveInfoPanel;
+extern menuPanel_t       saveAskPanel;
+extern DR_MODE          cardBackdropModes[2];  // the mode of UT0.OVR's colour square, per frame
                                             // (Card_DrawFileScreen); main has no user. It follows
                                             // 41554's glyph shadow glyphShadow, whose 0x90
                                             // bytes (glyphH * 9) end here
-extern menuPanel_t       D_800E0560;
-extern menuPanel_t       D_80104420;
-extern menuPanel_t       D_80104440;
-extern menuPanel_t       D_80114DF0[3];
-extern menuPanel_t       D_8012DB20;
-extern menuPanel_t       D_8012DB78;
-extern menuPanel_t       D_8012DB90;
-extern menuPanel_t       D_8012F2A8;
+extern menuPanel_t       cardAskPanel;
+extern menuPanel_t       cardOnePanel;
+extern menuPanel_t       cardTwoPanel;
+extern menuPanel_t       startCharPanels[3];
+extern menuPanel_t       editorTilePanel;
+extern menuPanel_t       editorPickPanel;
+extern menuPanel_t       editorFramePanel;
+extern menuPanel_t       cardIconsPanel;
 
 //
 // 8CCB8.c

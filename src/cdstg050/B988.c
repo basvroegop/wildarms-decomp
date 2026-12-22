@@ -96,7 +96,7 @@ s32 func_8015AB54( void )
     game = mainIface->gameState;
     result = 0;
     if ( ( game->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) ) == BODYF_IN_VIEW ) {
-        result = game->player->unk_7C == 0;
+        result = game->player->drop == 0;
     }
     return result;
 }
@@ -138,7 +138,7 @@ void func_8015ABA0( s32 n, char **argv )
         dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
         if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
             actor->timer = 30;
-            actor->unk_9C = 0;
+            actor->workA = 0;
             actor->stage++;
             actor->body.fracZ = actor->body.z;
             mainIface->requests = MAPREQ_NO_ENCOUNTERS;
@@ -235,30 +235,30 @@ void func_8015B0C4( s32 n, fldActor_t *actor )
             if ( dx <= actor->body.width / 2 && dz >= 0 && dz <= 120 ) {
                 mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x2;
                 actor->timer = 12;
-                actor->unk_9C = 0;
+                actor->workA = 0;
                 actor->stage++;
                 actor->body.fracZ = actor->body.z;
             }
         }
         break;
     case 1:
-        actor->unk_9C += 6;
-        actor->body.z = actor->body.fracZ + actor->unk_9C;
+        actor->workA += 6;
+        actor->body.z = actor->body.fracZ + actor->workA;
         if ( --actor->timer == 0 ) {
             actor->timer = 30;
             actor->stage++;
         }
         break;
     case 2:
-        actor->body.z = actor->body.fracZ + actor->unk_9C;
+        actor->body.z = actor->body.fracZ + actor->workA;
         if ( --actor->timer == 0 ) {
             actor->timer = 24;
             actor->stage++;
         }
         break;
     case 3:
-        actor->unk_9C -= 3;
-        actor->body.z = actor->body.fracZ + actor->unk_9C;
+        actor->workA -= 3;
+        actor->body.z = actor->body.fracZ + actor->workA;
         if ( --actor->timer == 0 ) {
             actor->stage = 0;
         }
@@ -304,7 +304,7 @@ void func_8015B3A8( s32 n, fldActor_t *actor )
             dz = ABS( z - ( body->z + body->centreZ ) );
             if ( dz <= body->depth / 2 ) {
                 mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x1;
-                actor->unk_9C = 0;
+                actor->workA = 0;
                 actor->stage++;
                 body->fracX = body->x;
                 actor->timer = 3;
@@ -318,23 +318,23 @@ void func_8015B3A8( s32 n, fldActor_t *actor )
         }
         break;
     case 2:
-        actor->unk_9C += 6;
-        body->x = body->fracX + actor->unk_9C;
+        actor->workA += 6;
+        body->x = body->fracX + actor->workA;
         if ( --actor->timer == 0 ) {
             actor->timer = 30;
             actor->stage++;
         }
         break;
     case 3:
-        body->x = body->fracX + actor->unk_9C;
+        body->x = body->fracX + actor->workA;
         if ( --actor->timer == 0 ) {
             actor->timer = 24;
             actor->stage++;
         }
         break;
     case 4:
-        actor->unk_9C -= 3;
-        body->x = body->fracX + actor->unk_9C;
+        actor->workA -= 3;
+        body->x = body->fracX + actor->workA;
         if ( --actor->timer == 0 ) {
             actor->stage = 0;
         }
@@ -376,7 +376,7 @@ void func_8015B698( s32 n, fldActor_t *actor )
             dz = ABS( z - ( body->z + body->centreZ ) );
             if ( dz <= body->depth / 2 ) {
                 mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x1;
-                actor->unk_9C = 0;
+                actor->workA = 0;
                 actor->stage++;
                 body->fracX = body->x;
                 actor->timer = 3;
@@ -390,23 +390,23 @@ void func_8015B698( s32 n, fldActor_t *actor )
         }
         break;
     case 2:
-        actor->unk_9C += 6;
-        body->x = body->fracX - actor->unk_9C;
+        actor->workA += 6;
+        body->x = body->fracX - actor->workA;
         if ( --actor->timer == 0 ) {
             actor->timer = 30;
             actor->stage++;
         }
         break;
     case 3:
-        body->x = body->fracX - actor->unk_9C;
+        body->x = body->fracX - actor->workA;
         if ( --actor->timer == 0 ) {
             actor->timer = 24;
             actor->stage++;
         }
         break;
     case 4:
-        actor->unk_9C -= 3;
-        body->x = body->fracX - actor->unk_9C;
+        actor->workA -= 3;
+        body->x = body->fracX - actor->workA;
         if ( --actor->timer == 0 ) {
             actor->stage = 0;
         }

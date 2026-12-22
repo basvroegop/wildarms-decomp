@@ -6,22 +6,25 @@
 #include "common.h"
 #include "main/712B4.h"
 
-extern u8   D_800D2EDA;             // .sbss common; flags 0x1, 0x2
+extern u8   autoBattleFlags;        // .sbss common: 0x1 every unit is on Auto Battle, 0x6 the
+                                    // round started that way (Btl_StateInput; any button ends it)
 
-extern s32      D_800D2A58;         // .sbss (asm still): Btl_LoadFile's result, once (Btl_StatePartyEnter)
-extern s32      D_800D2A5C;         // .sbss (asm still): the record Btl_StateLoadParty sets up next
+extern s32      encounterRead;      // .sbss: Btl_LoadFile's result for the encounter's first
+                                    // part (Btl_StatePartyEnter)
+extern s32      loadSlot;           // .sbss: the unit to load next (Btl_StateLoadParty,
+                                    // Btl_StateLoadMonsters)
 extern u_long   *D_800D2A6C;        // .sbss (asm still): 0x80176000 from Btl_StateLoadParty
-extern u8       D_800D2A70[3];      // .sbss (asm still): per party id, a sound to play at frame 18
+extern u8       enterMarks[3];      // .sbss: per party id, the sound at frame 18 is due
                                     // (Btl_StatePartyEnter); guess: 3, the asm label has 4 bytes
 extern s32      expShare;           // .sbss (asm still): each party member's experience
 extern s32      levelsGained;       // .sbss (asm still): levels gained (Game_AddExp)
 
-extern btlModelTex_t D_800C8FC4;   // .data (asm still): the first record's texture positions
-extern btlModelTex_t D_800DCA88;   // .bss (asm still): the next record's (Btl_StateLoadParty)
+extern btlModelTex_t partyTexInit;  // .data (asm still): the first record's texture positions
+extern btlModelTex_t partyTexNext;  // .bss (asm still): the next record's (Btl_StateLoadParty)
 
 // read only by this unit's C so far (owners open)
 extern s32  btlMusic;              // the battle's music (Fld_SetEncounter; Snd_PlayMusic)
-extern s32  D_800D2CD8;             // the unk_1D0 of the unit whose command starts
+extern s32  actingObjId;            // the objId of the unit whose command starts; no reader
 // wonMap: 13CAC was compiled against a larger scriptBlock that holds it at +0x190 (decision R
 // in AGENTS.md, game_state.h's scriptBlockExt_t): 13CAC.c defines WON_MAP_AS_MEMBER
 #ifndef WON_MAP_AS_MEMBER

@@ -94,7 +94,7 @@ s32 Btl_RunEnemySkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 1:
             if ( Btl_IsAnimAt( obj, table[0] ) ) {
                 unit->step++;
-                if ( unit->def->unk_87 & 0x80 ) {
+                if ( unit->def->traits & MONT_WALKS ) {
                     unit->move.frames = ( table[2] - table[0] ) * 3 / 2;
                     unit->move.left = unit->move.frames;
                 } else {

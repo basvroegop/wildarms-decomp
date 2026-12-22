@@ -6,7 +6,7 @@
 #include "main/main.h"
 
 // BUG: this unit was compiled against a loose byte at partyMenuRing + 6 (the low byte of the
-// record's sound field unk_6), not the record (decision N in AGENTS.md): retail reads and writes it
+// record's sound field sound), not the record (decision N in AGENTS.md): retail reads and writes it
 // with lbu/sb, which no access to the s16 member gives
 extern u8               partyMenuRequest;   // RULE-EXCEPTION: R2, decision N (see above)
 
@@ -31,7 +31,7 @@ void Menu_ToolsWinOpen( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *pane
 
     Game_TestFlag( win->mode + 500 );
     if ( Game_TestFlag( win->mode + 500 ) ) {
-        str = D_80017FAC[1];
+        str = noneTexts[1];
     } else {
         str = placeNames[gameState.charMaps[win->mode]];
     }

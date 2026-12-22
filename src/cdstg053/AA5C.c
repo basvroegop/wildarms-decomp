@@ -12,7 +12,7 @@ func_80159A5C
 */
 s32 func_80159A5C( void )
 {
-    return mainIface->gameState->player->unk_E0;
+    return mainIface->gameState->player->jump;
 }
 
 /*
@@ -119,24 +119,24 @@ void func_80159D28( s32 n, fldActor_t *actor )
     switch ( actor->stage ) {
     case 0:
         actor->stage = n == 2 ? 1 : 2;
-        actor->unk_9C = body->x;
-        actor->unk_9E = 0;
+        actor->workA = body->x;
+        actor->workB = 0;
         break;
     case 1:
-        actor->unk_9E += 2;
-        if ( actor->unk_9E > 80 ) {
+        actor->workB += 2;
+        if ( actor->workB > 80 ) {
             actor->stage = 2;
         }
         break;
     case 2:
-        actor->unk_9E -= 2;
-        if ( actor->unk_9E < -80 ) {
+        actor->workB -= 2;
+        if ( actor->workB < -80 ) {
             actor->stage = 1;
         }
         break;
     }
     if ( n != 4 ) {
-        body->x = actor->unk_9C + actor->unk_9E;
+        body->x = actor->workA + actor->workB;
     }
 }
 

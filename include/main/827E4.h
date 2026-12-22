@@ -8,7 +8,7 @@
 
 // the empty panel list of its window without panels (a zero-length list at the address of the
 // next .sbss variable, 83188's formationLeft)
-extern menuPanel_t   D_800D2B08_panels[];
+extern menuPanel_t   btlPartyWinPanels[];
 
 /* ===== The party window ===== */
 

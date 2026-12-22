@@ -278,7 +278,8 @@ modules en alle workers:
   `Btl_TakeDamage`), `Btl_ForEachUnit` met `UNITS_*`, `Btl_TryCounter`, `Btl_TryReflect` en de animatiehelpers van de
   monsters (`Btl_GetMonsterAnim*`, `Btl_GetMonster*MoveKind`). Members: `btlUnit_t.defends` (was `unk_10D`) en
   `gauge` (was `unk_1`) van het Force-record op `gameState.forces` (was `unk_414`). Vijf functies zonder caller of zonder duidelijke
-  rol houden `func_`: `func_8007E064`, `func_8007E92C` (leeg), `func_8007F42C`, `func_8007EC70`, `func_80081BA0` (nu `Btl_GetMonsterHitIndex`).
+  rol houden `func_`: `func_8007E064`, `func_8007E92C` (leeg), `func_8007F42C`, `func_8007EC70` (nu `Btl_SetCmdArg`),
+  `func_80081BA0` (nu `Btl_GetMonsterHitIndex`).
 - **Naamronde 119 (lane 119, 2026-12-22): units 827E4, 83188, 858BC (en 8ACEC).** De vensters van het gevechtsmenu naar
   hun plaats in `battleMenuWindows` en de ring-iconen (`MENU_UNIT`, `MENU_FORCE`, `MENU_FIGHT`, `MENU_ATTACK`,
   `MENU_DEFEND`, `MENU_RUN` in `menu_window.h`, uit `btlCmdCaptions`): het partyvenster (`Btl_PartyWin*`, 827E4), de
@@ -310,7 +311,7 @@ modules en alle workers:
   de sprite, `stripSpeeds`/`stripOffsets`), `Fld_PlayerFrame`, `leaderShadow` (was `D_800E1110`), `windowsOn`/`windowsDelay`,
   `fldRunning`, `toolRequest`, `vehicleBoarded`, `dirPadBits`, `sectorDirs`. Kaart en voorgestelde bestanden in
   `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_80030ED8` (geen caller), `func_80032964`
-  (leeg), `D_80117A34`/`D_80117A38` (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
+  (leeg), `groundSlippery` (was `D_80117A34`)/`groundSlipperyLast` (was `D_80117A38`) (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
   moeten) en de geluiden van 281D4 die `Fld_DoMapRequests` zet (`stepSound` (was `D_800D2604`) ..).
 - **Naamronde 121 (lane 121, 2026-12-22): units 55710, 6491C, 6824C.** Het frame, het tekenen en de camera van het
   gevecht, in 12 + 7 + 12 banners (R33). 55710: de debugmeter van main (`Sys_InitMeter` .. `Sys_DebugKeys`, `meterBar_t`),
@@ -327,8 +328,8 @@ modules en alle workers:
   `Btl_AttackSpellShot`, `unitShotTurns`, `targetShotTurns`, `camShotStep`). Kaart, voorgestelde bestanden en het bewijs
   voor de grens `6491C | 6824C` in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol of caller:
   `func_80066BB4`, `func_80068394`, `func_8006C04C`, `func_80076104` (leeg), `func_80067074` (ORIGINAL-ASM, geen caller),
-  `func_80067714`/`func_800677E8`/`func_800770C4` (onbereikbaar, besluit I), `func_800799D0` (geen caller); globals
-  `D_800D2748`..`D_800D2750`, `D_800D3020` en de `.sbss`-commons die `Btl_Start`/`Btl_Enter` wissen.
+  `Btl_InitLayerPrims` (was `func_80067714`)/`Btl_InitLayer` (was `func_800677E8`)/`Btl_AddLayer` (was `func_800770C4`) (onbereikbaar, besluit I), `func_800799D0` (geen caller); globals
+  `btlTmdColorInit` (was `D_800D2748`)..`btlColorG3Init` (was `D_800D2750`), `btlWorkFree` (was `D_800D3020`) en de `.sbss`-commons die `Btl_Start`/`Btl_Enter` wissen.
 - **Naamronde 122 (lane 122, 2026-12-22): units 13CAC, 2D704.** 13CAC is het frame van het veld rond de lagen, in 11
   banners (R33): het hervatten van het veld (`Fld_ReloadMap`, `Fld_Resume`), `Sys_ExecOpening` (start OPENING.EXE,
   `exeFileIds[EXE_OPENING]`), `Menu_EnterOverlayScreen` (laadt UT0.OVR), de resources (`Sys_GetResource`,
@@ -346,8 +347,8 @@ modules en alle workers:
   Grapple: `grappleRope` (was `D_800D2CA0`; de guard van besluit R heet nu `GRAPPLE_ROPE_AS_ARRAY`) en `ropeLines`.
   Boot en opening volgen voor hun stand-ins (`Fld_ReloadMap`, `Sys_InitPads`, `Sys_StopPads`, `Sys_GetResource`).
   Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_800258EC`
-  (lege hook), `func_8002652C` (geeft de kopie `D_800D2F30`); de soorten 6..11 en 13 van de effecten (geen naam, geen
-  bewijs); globals `D_800D25B0`..`D_800D25DC` (de vaste buffers), `D_800D305C`/`D_800D3060`, `D_800D2F48`.
+  (lege hook), `func_8002652C` (geeft de kopie `padActionsCopy` (was `D_800D2F30`)); de soorten 6..11 en 13 van de effecten (geen naam, geen
+  bewijs); globals `syBuffer` (was `D_800D25B0`)..`utBuffer` (was `D_800D25DC`) (de vaste buffers), `grappleReachX` (was `D_800D305C`)/`grappleReachZ` (was `D_800D3060`), `layerTileSize` (was `D_800D2F48`).
 - **Naamronde 123 (lane 123, 2026-12-22): units 48D0C, 4A38C, 4C9D8, 4E220, 546B4 (en 472B0, 515FC).** De vensters van het
   hoofdmenu, parallel aan de gevechtsvensters van ronde 119: per venster `Menu_XxxWinOpen/Close/Update/Draw` met
   `xxxWinPanels`/`Rects`/`Handlers`: party (`Menu_PartyWin*`, met het partymenu `Menu_RunPartyMenu`), Item en het itemmenu
@@ -363,7 +364,7 @@ modules en alle workers:
   rechthoekrecord, dat zes mapprogramma's zetten) en de overgang naar het gevecht (`Btl_StartWipe`, `Btl_DrawWipe`,
   `wipe*`). Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. De vensteropties (0x100, 0x1000,
   0x8000) en de modes (100.., 200..) blijven getallen. Zonder duidelijke rol: `func_8005C054` (leeg), `Menu_SetAutoBattleListLen` (was `func_800458BC`) (zet
-  alleen de lijstlengte op 6), `D_80017FAC`, `encounterSound` (was `D_8010E158`) (het geluid van een gevecht, maar in het bereik van `scriptBlock` (was `D_8010DFB8`))
+  alleen de lijstlengte op 6), `noneTexts` (was `D_80017FAC`), `encounterSound` (was `D_8010E158`) (het geluid van een gevecht, maar in het bereik van `scriptBlock` (was `D_8010DFB8`))
   en zeven statics van de overgang die gezet maar nooit gelezen worden (`D_800D29F8`..`D_800D2A0C`, `D_800D2A14`).
 - **Naamronde 124 (lane 124, 2026-12-22): units 7EDCC, 97C70, 4F968, 966F8, 9E058.** 7EDCC: het gevechtsmenu
   (`Btl_InitMenu`, `Btl_RunMenu`, `Btl_CloseMenu` met `MENUCLOSE_*`, de twee ringen `battleMenuIcons`/`ringCol`/`ringRow`, het
@@ -381,7 +382,7 @@ modules en alle workers:
   `CTRLROW_*`, `CTRLTEXT_*`) en `Menu_DrawMagicMap` (`mapDots`). Nieuw in `MSCREEN_*`: `MAGIC_GUILD`, `RELOAD`,
   `CONTROLLER`; 13 en 14 zijn van 9EC7C en houden hun nummer. Kaart en voorgestelde bestanden in `reports/units.md` (§5);
   geen grens verlegd (aanwijzingen: `7D52C | 7EDCC` eerder, `966F8` vanaf 0x800A792C, `9E058 | 9EC7C` op 0x800AF580). Geen
-  functie van deze units houdt `func_`. Zonder duidelijke rol: `D_80017D90` (het label "Stereo" op de pagina Controller, een
+  functie van deze units houdt `func_`. Zonder duidelijke rol: `stereoText` (was `D_80017D90`) (het label "Stereo" op de pagina Controller, een
   restant), `D_800D2718` (een literal van een draft) en de gedeelde records `scriptBlock` (was `D_8010DFB8`), `viewClip` (was `D_80120340`), `padBlock` (was `D_8012D228`),
   `frameTimer` (was `D_801322B8`); de knopbits (0x4000, 0x200000, ..) blijven getallen.
 - **Naamronde 125 (lane 125, 2026-12-22): units 281D4, 12B34, 1E30C, 10770, 11D28.** 281D4: de actors van een map, in acht
@@ -432,6 +433,23 @@ modules en alle workers:
   `func_8009E154`/`E15C`, `func_8009EED4`, `func_800A2C54`, `func_800A32A4`, `func_800A34B0`, `func_800A5AC4` (spreuk 80
   zonder naam), `func_800A72C0`; `scriptBlock.unk_50`..`unk_C0` en `unk_D4`. Zo'n 220 `D_`-globals van main wachten nog,
   de meeste in 13CAC, 8CCB8, 55710, 1EEF4, 7762C en 5BA18.
+- **Naamronde 127 (lane 127, 2026-12-22): de laatste globals en members van main.** De `unk_XX`-members van de
+  gevechts- en veldtypen en de `D_`-globals die main's C nog gebruikte. Tabellen (bewijs: de eigen spelteksten, sterk): de
+  bitvelden `usable` en `targets` van items, spreuken, ARMs, Fast Draws en skills (`USABLE_*`, `TARGET_*`/`TARGETS_*`; de helpregels
+  eindigen op "/enemy", "/group", "/all enemies", "/ally", "/party"), `itemDef_t.mysticUse`, `spell`, `abilities`, `*Elements`,
+  `spellDef_t.guild`/`crests` (herhalen `bindSpells`; geen lezer), `elementNames`, `guardianNames`, `cardMessages` en de
+  tekstlijsten van UT0.OVR. Het gevecht: `btlMonster_t` (`ai`, `traits` met `MONT_*`, `flags` met `MONF_*`, `dropItem`,
+  `stealItem`, `skills`), `btlCmd_t.entry`/`arg`, `btlEffectEntry_t.gfxId`/`objId`/`arg`, de meshrecords, `btlCtx_t.layerView`/
+  `layer`, `btlFrameMode` (`BTLMODE_*`), `cdef00EffectFns` .. `cdef12EffectFns` (de effecttabel per CDEF-overlay), de tabellen van
+  5BA18 (`firstStrikeChances`, `randomizer*`, `criticalChances`), de frametabellen van 7762C. Het veld: de vaste buffers van
+  `Sys_GetResource` (`syBuffer` .. `utBuffer`), de tekenlijsten van de lagen (`layerTile*`, `layerUpper*`, `layerGlow*`), de stappen van
+  `fldPlayer_t` (`drop`, `jump`, `bounce`, ...). De panelen van de kaart- en opslagschermen (`card*`, `save*`, `editor*`,
+  `startChar*`). Guards: `LAYER_GLOW_COUNTS_AS_POINTER` (I), `GROUND_SLIPPERY_LAST_AS_ARRAY` (R). Alleen op gedrag berusten
+  `actingObjId`, `btlWorkFree`, `debugEncounter`, `padHook*`, `noCarryQuarters`, `groundSlippery`, `walkOnly`, `fallBehind`,
+  `workA`/`workB`, `MONT_*`. Houden hun placeholder: `fldEffect_t.unk_64`..`unk_7C` (werkwoorden met per soort een eigen
+  betekenis), members zonder lezer (`enemySkillDef_t.unk_4`, `armDef_t.unk_8`, `fldMap_t.unk_48`, ...), en globals die alleen
+  gewist of gezet worden (`D_800D29F8`..`D_800D2A14`, `D_800D2CF4`..`D_800D2D7C`, `D_800D2EAC`, `D_800D2EC0`, ...; `D_800D2D5C`
+  wordt alleen met 4 vergeleken). Het commentaar van de overlays noemt nog oude `unk_XX`-namen van main's typen: werk voor de overlay-lanes. Geen grens verlegd.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -642,9 +660,9 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   `Btl_SetVSyncMode` (was `func_8006C638`) leest hem direct na zijn eigen store terug, de lege wachtlus in `func_800784E4` laadt hem elke ronde,
   en `Gfx_InitScreen` (was `func_8002298C`) zet de store vóór die van `frameStep` (was `D_800D300C`). Met `volatile` blijven alle C-functies exact; 55710's
   `Sys_DrawMeter` (was `func_8006656C`) leest hem één keer (`if ( ( mode = vsyncMode ) != 0 ) div = mode;`), zoals retail.
-- **I. `D_8012D790`: twee declaraties in het origineel (besluit van de gebruiker, 2026-12-01).** 13CAC gebruikt de
-  global als laagaantallen (`s32[2][2]`); de onbereikbare functies 55710 `func_80067714` en 6491C `func_800770C4` zijn
-  alleen exact met `extern s32 *D_8012D790;`. Die twee units definiëren `D_8012D790_AS_POINTER` (verbergt 13CAC.h's
+- **I. `layerGlowCounts` (was `D_8012D790`): twee declaraties in het origineel (besluit van de gebruiker, 2026-12-01).** 13CAC gebruikt de
+  global als laagaantallen (`s32[2][2]`); de onbereikbare functies 55710 `Btl_InitLayerPrims` (was `func_80067714`) en 6491C `Btl_AddLayer` (was `func_800770C4`) zijn
+  alleen exact met `extern s32 *layerGlowCounts;`. Die twee units definiëren `LAYER_GLOW_COUNTS_AS_POINTER` (was `D_8012D790_AS_POINTER`) (verbergt 13CAC.h's
   declaratie) en declareren de pointer zelf, met een `BUG`-label en `// RULE-EXCEPTION: R2` op de declaratieregel. De
   checker laat R2 alleen door met die notitie op of direct boven de regel; elke andere R2-uitzondering vraagt een
   besluit van de gebruiker.
@@ -680,7 +698,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   aangrenzende globals (displaymasker, vorig masker, buffer) zijn één struct `displayState_t` (was `unk80104F00_t`) in `11D28.h`; `main()` is matched.
 - **N. De records op `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C`: twee declaraties, zoals besluit I (besluit van de gebruiker,
   2026-12-07).** De header houdt de record-struct van 8 bytes (7EDCC leest `unk_6`). Units die het veld op +6 alleen als
-  losse `s16` lezen (1EEF4 `func_80036AFC`: `D_800D2E0A`; 712B4 `Btl_PartyAim` (was `func_8008225C`), 74684 `Btl_MonsterStartSkill` (was `func_800871B4`): `D_800D2DFA`;
+  losse `s16` lezen (1EEF4 `func_80036AFC`: `grappleStepZ` (was `D_800D2E0A`); 712B4 `Btl_PartyAim` (was `func_8008225C`), 74684 `Btl_MonsterStartSkill` (was `func_800871B4`): `D_800D2DFA`;
   `partyMenuRequest` (was `D_800D2E12`) waar dat geldt) verbergen de struct-declaratie met een guard-macro in de header en declareren de losse
   global zelf, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision N` op de declaratieregel. Elke unit alleen als de
   bytes het tonen. (Nu `battleMenuRing`/`mainMenuRing`/`partyMenuRing` met de guards `BATTLE_MENU_RING_AS_FIELDS`,
@@ -697,11 +715,11 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   haar familie (`RECT rects[2]`, `UnkEffectEntry_80087A74 entries[17]`), als `make eucheck` het gat als **source** indeelt.
   Het label noemt type, aantal en het EU-bewijs. Zonder EU-bevestiging (eu-only, mixed zonder EU-deel) blijft het open.
 - **R. Twee views op één global, zoals I en N (besluit van de gebruiker, 2026-12-12).** 2D704 ziet `grappleRope` (was `D_800D2CA0`) als groter
-  object (`Fld_EffectGrapple` (was `func_80041AE8`)), 1EEF4 ziet `D_80117A38` zo (`Fld_StepDash` (was `func_800329B8`)). Die unit verbergt de header-declaratie met een
+  object (`Fld_EffectGrapple` (was `func_80041AE8`)), 1EEF4 ziet `groundSlipperyLast` (was `D_80117A38`) zo (`Fld_StepDash` (was `func_800329B8`)). Die unit verbergt de header-declaratie met een
   guard en declareert de global zelf als array, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision R`. Alleen waar de
   bytes het tonen. Ongesized (`extern RECT D_800D2CA0[];`) waar de bytes alleen tonen dat het object niet klein is en geen
   grootte (een gesizede `s32[3]` zou libcd's `D_80117A3C` overlappen); dit is de enige toegestane vorm van `extern x[]`, en
-  alleen onder deze guard. Uitgevoerd 2026-12-12 (`GRAPPLE_ROPE_AS_ARRAY` (was `D_800D2CA0_AS_ARRAY`), `D_80117A38_AS_ARRAY`). **Uitgebreid (gebruiker,
+  alleen onder deze guard. Uitgevoerd 2026-12-12 (`GRAPPLE_ROPE_AS_ARRAY` (was `D_800D2CA0_AS_ARRAY`), `GROUND_SLIPPERY_LAST_AS_ARRAY` (was `D_80117A38_AS_ARRAY`)). **Uitgebreid (gebruiker,
   2026-12-13):** R geldt ook voor de eigenaar zelf als er maar één view is, mits US en EU het object als groot behandelen
   (6C9EC `D_800C9468_AS_ARRAY`, `func_8007F42C`).
 - **S. Een local met een handleradres (besluit van de gebruiker, 2026-12-12): geaccepteerd als EU het bevestigt.** 55710
@@ -746,7 +764,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   - **Nog open uit C:** `func_8002A0EC`. Alleen de cast-pun houdt de positie op de stack.
 - **C. Twee kijken op hetzelfde geheugen: als `union`.** Retail gebruikt beide kijken, dus een union is de eerlijke
   C-vorm, en die haalt R4. Een cast-pun doet dat niet.
-- **D. Layoutkeuzes zonder byte-effect: laten staan**, met een `guess:`-commentaar. `D_8012D790` (array of pointer)
+- **D. Layoutkeuzes zonder byte-effect: laten staan**, met een `guess:`-commentaar. `layerGlowCounts` (was `D_8012D790`) (array of pointer)
   blijft open tot er meer bewijs is.
 - **E. Losse gevallen:**
   - **Muisfuncties:** zelf declareren, met de signature uit de code van `MOUSE.OBJ` en `// RULE-EXCEPTION: R6`
@@ -818,7 +836,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `UnkGroups_80071C48` op `ctx + 0x50` (0x2598 bytes; `func_8006839C` matched). Open:
   het commentaar "1EEF4 telt het op met 0x40" bij `flightView[2]` (was `D_800D2D9C`) in `game_state.h` (verloren bij het opvouwen van
   `D_800D2DA0`, 2026-11-29).
-- **Header-lane ronde 10 (2026-11-29):** de verzoeken uit main-lane 3 zijn verwerkt; `D_800D2B20` is 8CCB8's
+- **Header-lane ronde 10 (2026-11-29):** de verzoeken uit main-lane 3 zijn verwerkt; `effectLightColor` (was `D_800D2B20`) is 8CCB8's
   `CVECTOR` (8CCB8's `.sbss` begint nu op 0x800D2B20).
 - **Header-lane ronde 11 (2026-11-30):** de verzoeken uit main-lane 4 en 5 zijn verwerkt (`UnkMdl_800761D4`,
   `Btl_SetTrumpCardLevel( ctx, s32 arg1 )` (was `func_8009E300`) met ongelezen arg1, `effectHostOverlay` (was `D_800D2DB0`) in 55710). Open: `D_800D2E98` (55710 definieert hem,
@@ -875,7 +893,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
   `Btl_StateLoadMonsters` (was `func_80073934`) matched. R4 vangt nu ook `((T *)&x)[i]`.
 - **Header-lane ronde 17 (2026-12-07):** de verzoeken uit ut0 (lanes 26, 27, 29, 32) zijn verwerkt: `D_80019978[3]` staat
-  in `game_tables.h`, `startChoice` (was `D_800D2C5E`) in `10770.h` (rest_sbss-common; 10770 leest hem absoluut), `D_800DFF28[2]` in `8CCB8.h`
+  in `game_tables.h`, `startChoice` (was `D_800D2C5E`) in `10770.h` (rest_sbss-common; 10770 leest hem absoluut), `cardBackdropModes[2]` in `8CCB8.h`
   (rest_bss, direct na 41554's glyphschaduw `glyphShadow` (was `D_800DFE98`), die `D_800D2F82 * 9` = 0x90 bytes is; main heeft geen gebruiker).
   `D_801BFA0C`/`D_801BFA0E` zijn `D_801BFA08[2]`/`[3]` (één object, `s16[4]`; de US-bytes zijn gelijk, een struct blijft
   een `guess:`). De opmerkingen met unitnamen in de subsysteemheaders volgen de split van 48D0C en 827E4.
@@ -924,7 +942,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Bekende spellingen (lane 57):** een groepsindex die bovenaan en vóór meerdere groepslussen gezet wordt, is één local op
   functieniveau (krijgt `$a0`; 7762C `Btl_FastDrawSonicBuster` (was `func_8008AF94`)). Elke geraakte unit in een groepslus via dezelfde pointer-local
   benoemen (`target = &group->unk_1C[...]; act( ctx, unit, target, 0 );`) verhoogt de prioriteit van die local
-  (`Btl_ArmShot` (was `func_80089688`)). Retail indexeert `D_8001D4E4` als één array (`slot * 4 + arg3`) en `D_80019E00[0]` als records van 8.
+  (`Btl_ArmShot` (was `func_80089688`)). Retail indexeert `D_8001D4E4` als één array (`slot * 4 + arg3`) en `elementNames[0]` als records van 8.
 - **Bekende spellingen (lane 58):** een local die in elke arm van een `if` apart gedeclareerd wordt, krijgt local-alloc per
   arm (6C9EC `Btl_ShowNum` (was `func_8007DDBC`)). `( a + i )->f` in plaats van `a[i].f` draait de operanden van de adresoptelling om
   (`Btl_SetNumDigits` (was `func_8007DB28`)). 5BA18 `func_8006EB1C` wacht op het sub-object op `ctx + 0x50` (`btl_local.h`, header-lane ronde 9).
@@ -1041,7 +1059,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   een `volatile:`-notitie die een `<bestand>.c:<regel>` of `<bestand>.h:<regel>` noemt. Eerste geval: opening
   `func_801458D4` (`strSync` uit de moviesample). Niet bedoeld voor `volatile` die alleen uit de bytes is
   afgeleid (`frameStep` (was `D_800D300C`), `vsyncMode` (was `D_800D3024`)): die volgen hun eigen besluit.
-- **Verder versoepeld:** alleen besluit I (R2 voor `D_8012D790` in twee units, met notitie). R2 blijft verder streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
+- **Verder versoepeld:** alleen besluit I (R2 voor `layerGlowCounts` (was `D_8012D790`) in twee units, met notitie). R2 blijft verder streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
   is geen overgebleven bron die laat zien dat Media.Vision dat deed, en door de gp-relatieve adressering kost
   een verkeerde `extern` hier echt bytes.
 - **Projectspecifiek (verduidelijking, geen nieuwe rule):**

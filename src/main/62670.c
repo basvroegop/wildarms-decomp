@@ -8,16 +8,16 @@
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 partySize;
-u8  D_800D2EDA;
+u8  autoBattleFlags;
 
 // This unit's own .sbss (asm still): tentative definitions, so that GCC reaches them through $gp
-s32     D_800D2A58;
-s32     D_800D2A5C;
-s32     D_800D2A60;
-s32     D_800D2A64;
-s32     D_800D2A68;
+s32     encounterRead;
+s32     loadSlot;
+s32     loadGroup;                  /* Btl_StateLoadMonsters: the group, */
+s32     loadObjId;                  /* the next unit's object */
+s32     loadCount;                  /* and the units loaded */
 u_long  *D_800D2A6C;
-u8      D_800D2A70[3];
+u8      enterMarks[3];
 s32     expShare;
 s32     levelsGained;
 
@@ -31,9 +31,9 @@ s32     levelsGained;
 ================
 Btl_StateLoadParty
 
-BTL_STATE_LOAD_PARTY (invented name, R7): step 0 copies the texture positions D_800C8FC4 to
-D_800DCA88; then once a frame one of the three btlObjs records 0..2 gets its model (file
-D_800DCA88.files[0]), its second file and model (files[1], files[2]) and animation files[3],
+BTL_STATE_LOAD_PARTY (invented name, R7): step 0 copies the texture positions partyTexInit to
+partyTexNext; then once a frame one of the three btlObjs records 0..2 gets its model (file
+partyTexNext.files[0]), its second file and model (files[1], files[2]) and animation files[3],
 played to frame 10, and the next record the next positions; after the third,
 BTL_STATE_PARTY_ENTER
 ================
@@ -50,30 +50,30 @@ s32 Btl_StateLoadParty( btlCtx_t *ctx )
 
     if ( ctx->step == 0 ) {
         ctx->step++;
-        D_800DCA88 = D_800C8FC4;
-        D_800D2A5C = 0;
+        partyTexNext = partyTexInit;
+        loadSlot = 0;
         D_800D2A6C = (u_long *)0x80176000;
     } else {
-        pos = &D_800DCA88;
-        i = D_800D2A5C++;
+        pos = &partyTexNext;
+        i = loadSlot++;
         if ( i < 3 ) {
             rec = &btlObjs[i];
             anim = &rec->anim;
             tex = &rec->mesh;
             tex->data = (u8 *)Btl_GetFile( 2, pos->files[0] );
-            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->recs = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             Btl_SetMeshTexture( tex, pos->tx, pos->ty, pos->cx, pos->cy, 0 );
             rec->normals = Btl_GetFile( 2, pos->files[1] );
             tex = &rec->shadowMesh;
             tex->data = (u8 *)Btl_GetFile( 2, pos->files[2] );
-            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->recs = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             tex->cursor = (u_long *)( tex->data + 0xC );
-            tex->unk_24 = (u8 *)ctx->shadowVerts;
+            tex->shadowVerts = (u8 *)ctx->shadowVerts;
             rec->shadow |= 0x1;
             anim->loaded = 0xFF;
-            anim->unk_19 = pos->files[3];
+            anim->firstFile = pos->files[3];
             anim->next = 5;
             anim->flags = 4;
             Btl_AnimateObj( i, ctx );
@@ -105,7 +105,7 @@ s32 Btl_StateLoadParty( btlCtx_t *ctx )
 Btl_StatePartyEnter
 
 BTL_STATE_PARTY_ENTER (invented name, R7): steps 0..2 run the party units' moves (a move that
-counts up from below 0 restarts the record's animation at its end, and marks D_800D2A70[id]; a
+counts up from below 0 restarts the record's animation at its end, and marks enterMarks[id]; a
 mark at frame 18 plays sound 0x16 and calls Btl_StartEnterEffect) until every record's animation is
 done; step 3 loads the battle file and sets up the groups and the camera, then
 BTL_STATE_CAMERA_HOME
@@ -123,7 +123,7 @@ s32 Btl_StatePartyEnter( btlCtx_t *ctx )
 
     switch ( ctx->step ) {
     case 0:
-        D_800D2A58 = 0;
+        encounterRead = 0;
         btlEffectsLeft = 0;
         ctx->step++;
         // fall through
@@ -138,13 +138,13 @@ s32 Btl_StatePartyEnter( btlCtx_t *ctx )
                 if ( ++unit->move.left == 0 ) {
                     unit->move.left = unit->move.frames;
                     rec->anim.flags = ( rec->anim.flags & ~0x1 ) | 0x4;
-                    D_800D2A70[id] = 1;
+                    enterMarks[id] = 1;
                 }
             } else {
                 Btl_StepMove( &unit->move );
-                if ( rec->anim.frame == 18 && D_800D2A70[id] ) {
+                if ( rec->anim.frame == 18 && enterMarks[id] ) {
                     Snd_Play( 0x16 );
-                    D_800D2A70[id] = 0;
+                    enterMarks[id] = 0;
                     Btl_StartEnterEffect( ctx, unit );
                 }
                 if ( rec->anim.flags & 0x1 ) {
@@ -155,8 +155,8 @@ s32 Btl_StatePartyEnter( btlCtx_t *ctx )
         if ( done == partySize ) {
             ctx->step++;
         }
-        if ( D_800D2A58 == 0 ) {
-            D_800D2A58 = Btl_LoadFile( 3, 1 );
+        if ( encounterRead == 0 ) {
+            encounterRead = Btl_LoadFile( 3, 1 );
         }
         break;
     case 3:
@@ -228,56 +228,56 @@ s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
     s32                     n;
 
     if ( ctx->step == 0 ) {
-        D_800D2A60 = 0;
-        D_800D2A5C = 0;
-        D_800D2A64 = 3;
-        D_800D2A68 = 0;
+        loadGroup = 0;
+        loadSlot = 0;
+        loadObjId = 3;
+        loadCount = 0;
         ctx->step++;
-    } else if ( D_800D2A60 < btlFile->groupCount ) {
-        n = D_800D2A5C++;
-        group = &btlFile->groups[D_800D2A60];
+    } else if ( loadGroup < btlFile->groupCount ) {
+        n = loadSlot++;
+        group = &btlFile->groups[loadGroup];
         if ( n < group->monster.count ) {
             slot = &group->slots[n];
-            unit = &ctx->groups.group[D_800D2A60].unit[n];
-            unit->objId = D_800D2A64++;
+            unit = &ctx->groups.group[loadGroup].unit[n];
+            unit->objId = loadObjId++;
             rec = &btlObjs[unit->objId];
             tex = &rec->mesh;
             tex->data = (u8 *)Btl_GetFile( 4, slot->files.file[0] );
-            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->recs = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
-            if ( group->monster.unk_1[0] != 0xFF ) {
-                Btl_SetMeshTexture( tex, ( group->monster.unk_1[0] << 6 ) + 0x140, 0, 0,
-                               group->monster.unk_1[1] + 0x1E0, group->monster.unk_1[2] );
+            if ( group->monster.texPage != 0xFF ) {
+                Btl_SetMeshTexture( tex, ( group->monster.texPage << 6 ) + 0x140, 0, 0,
+                               group->monster.clutRow + 0x1E0, group->monster.texMode );
             }
             rec->normals = Btl_GetFile( 4, slot->files.file[1] );
             tex = &rec->shadowMesh;
             tex->data = (u8 *)Btl_GetFile( 4, slot->files.file[2] );
-            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->recs = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
             tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             tex->cursor = (u_long *)( tex->data + 0xC );
-            tex->unk_24 = (u8 *)ctx->shadowVerts;
+            tex->shadowVerts = (u8 *)ctx->shadowVerts;
             rec->shadow |= 0x1;
             anim = &rec->anim;
             anim->next = 0;
             anim->loaded = 0xFF;
-            anim->unk_19 = slot->files.file[3];
+            anim->firstFile = slot->files.file[3];
             anim->flags = 0;
             Btl_AnimateObj( unit->objId, ctx );
             Btl_ResetView( &rec->view );
             Btl_SetObjAnchor( rec, unit );
             Btl_ScaleUnit( unit, 0 );
             Btl_SetMovePos( &unit->move, &unit->home );
-            if ( unit->def->unk_88 & 0x8000 ) {
+            if ( unit->def->flags & MONF_BOSS ) {
                 Btl_SetObjFlags( 1, unit->objId, ctx );
                 rec->view.heading = 1;
             } else {
                 rec->view.scale.vx = rec->view.scale.vy = rec->view.scale.vz = 0;
-                rec->view.heading = -( D_800D2A68 * 3 );
+                rec->view.heading = -( loadCount * 3 );
             }
-            D_800D2A68++;
+            loadCount++;
         } else {
-            D_800D2A60++;
-            D_800D2A5C = 0;
+            loadGroup++;
+            loadSlot = 0;
         }
     } else {
         Btl_SetState( ctx, BTL_STATE_MONSTERS_APPEAR );
@@ -336,7 +336,7 @@ s32 Btl_StateMonstersAppear( btlCtx_t *ctx )
         }
         break;
     case 1:
-        D_800D2EDA = 0;
+        autoBattleFlags = 0;
         if ( Btl_IsCameraMoving( ctx ) == 0 ) {
             ctx->step++;
             Btl_Reset( ctx, 0xFFFF );
@@ -397,8 +397,8 @@ Btl_StateInput
 
 BTL_STATE_INPUT (invented name, R7): step 0 readies the party units (Btl_IdleParty) and the
 battle menu (Btl_ForEachUnit UNITS_MARK_DOWN); steps 1, 2 wait two frames, then open the menu
-(BTLF_INPUT), unless every unit fights on Auto Battle (D_800D2EDA bits 0 and 1: BTL_STATE_TURN
-at once). Once the menu is done (RUNF_MENU clear): the party's choice 2 (party->unk_6)
+(BTLF_INPUT), unless every unit fights on Auto Battle (autoBattleFlags bits 0 and 1: BTL_STATE_TURN
+at once). Once the menu is done (RUNF_MENU clear): the party's choice 2 (party->menuChoice)
 runs away (BTL_MSG_RUNS_AWAY; Btl_TryRun says whether it works: BTL_STATE_RUN, or its failed
 part at step 10; gameState.escapes counts the escapes), anything else starts the turn
 ================
@@ -416,7 +416,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
         Btl_ForEachUnit( ctx, UNITS_MARK_DOWN );
     } else if ( ctx->step < 3 ) {
         if ( ++ctx->step == 3 ) {
-            if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
+            if ( !( autoBattleFlags & 1 && autoBattleFlags & 2 ) ) {
                 ctx->flags |= BTLF_INPUT;
                 btlStatusBox.state = 0;
             } else {
@@ -425,12 +425,12 @@ s32 Btl_StateInput( btlCtx_t *ctx )
         }
     } else if ( !( runFlags & RUNF_MENU ) ) {
         if ( Btl_IsAllAuto( ctx ) != 0 ) {
-            D_800D2EDA |= 1;
+            autoBattleFlags |= 1;
         } else {
-            D_800D2EDA &= ~1;
+            autoBattleFlags &= ~1;
         }
         ctx->flags &= ~BTLF_INPUT;
-        leader = ctx->party->unk_6;
+        leader = ctx->party->menuChoice;
         if ( leader == 2 ) {
             if ( Btl_TryRun( ctx ) == leader ) {
                 Btl_ShowMessage( BTL_MSG_RUNS_AWAY, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
@@ -443,7 +443,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
             }
         } else {
             Btl_SetState( ctx, BTL_STATE_TURN );
-            D_800D2EDA |= 6;
+            autoBattleFlags |= 6;
         }
     }
 }
@@ -667,7 +667,7 @@ s32 Btl_StatePartyAct( btlCtx_t *ctx )
                 }
                 unit->cmd = &unit->cmds[ctx->cmdSlot];
                 Btl_AutoCmd( ctx, unit );
-                D_800D2CD8 = unit->objId;
+                actingObjId = unit->objId;
             }
             Btl_StartCmd( ctx, unit, unit->cmd->kind );
         } else {
@@ -706,7 +706,7 @@ s32 Btl_StateMonsterAct( btlCtx_t *ctx )
                 unit->cmd = &unit->cmds[0];
                 Btl_PickMonsterCmd( ctx, unit );
                 Btl_TargetMonsterCmd( ctx, unit );
-                D_800D2CD8 = unit->objId;
+                actingObjId = unit->objId;
             }
             Btl_StartCmd( ctx, unit, unit->cmd->kind );
         } else {
@@ -813,7 +813,7 @@ s32 Btl_StateTurnEnd( btlCtx_t *ctx )
         }
         Btl_Reset( ctx, 12 );
         ctx->rounds = ( ++ctx->rounds > 99 ) ? 99 : ctx->rounds;
-        if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
+        if ( !( autoBattleFlags & 1 && autoBattleFlags & 2 ) ) {
             ctx->cam.handler[CAM_EYE] = CAMH_HOME;
             ctx->cam.handler[CAM_AT] = CAMH_HOME;
         }
@@ -912,7 +912,8 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
             unit = &ctx->groups.group[GROUP_PARTY].unit[id];
-            if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id ) && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
+            if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id )
+                 && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
                 found = 0;
             }
         }
@@ -940,7 +941,8 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
         }
         id = partyList.ids[i];
         unit = &ctx->groups.group[GROUP_PARTY].unit[id];
-        if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id ) && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
+        if ( Btl_IsStandingAt( ctx, GROUP_PARTY, id )
+             && !Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
             levelsGained = Game_AddExp( id, expShare );
             if ( levelsGained != 0 ) {
                 Btl_ShowMessage( BTL_MSG_LEVEL_UP, GROUP_PARTY, id, 0, 0, 3 );
@@ -1013,7 +1015,7 @@ Btl_StateEventEnd
 
 BTL_STATE_EVENT_END (invented name, R7): an event battle won: the camera goes home and the map
 script runs its part (scriptBlock.battleScript); with BTLF_EVENT the first group's first unit plays
-its last animation (unk_18C - 1) to its end; then BTL_STATE_REWARDS
+its last animation (beatenAnim - 1) to its end; then BTL_STATE_REWARDS
 ================
 */
 s32 Btl_StateEventEnd( btlCtx_t *ctx )
@@ -1041,7 +1043,7 @@ s32 Btl_StateEventEnd( btlCtx_t *ctx )
                 group = &ctx->groups.group[ctx->groups.ids[0]];
                 slot = group->ids[0];
                 unit = &group->unit[slot];
-                Btl_PlayAnim( ctx, unit->objId, unit->unk_18C - 1, 4 );
+                Btl_PlayAnim( ctx, unit->objId, unit->beatenAnim - 1, 4 );
             } else {
                 Btl_SetState( ctx, BTL_STATE_REWARDS );
             }

@@ -8,7 +8,7 @@
 #include <memory.h>
 #include <rand.h>
 
-// BUG: this unit was compiled against the loose field battleMenuRingSound (the sound field unk_6 of
+// BUG: this unit was compiled against the loose field battleMenuRingSound (the sound field sound of
 // the battle-menu record battleMenuRing), not the record (decision N in AGENTS.md): only a scalar
 // of its own gives retail's store order in Btl_PartyAim and Btl_MonsterStartSkill (GCC's alias
 // rule, a fixed scalar against a varying struct reference)
@@ -343,7 +343,7 @@ second, the move ends at its third; then UNITH_RETURN once the animation is done
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 Btl_PartyAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    // invented names: per slot, the frames of obj->unk_A38.unk_14 to start, hit and end at, and
+    // invented names: per slot, the frames of obj->anim.frame to start, hit and end at, and
     // the id for Snd_Play (515FC, the sound unit)
     s32                 frames[3][3] = { { 6, 16, 18 }, { 6, 16, 18 }, { 6, 16, 18 } };
     s32                 framesAlt[3][3] = { { 5, 14, 18 }, { 5, 14, 18 }, { 5, 14, 18 } };
@@ -886,7 +886,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 0:
         if ( unit->step == 0 ) {
             unit->step++;
-            battleMenuRingSound = (s8)Btl_GetArmDef( unit->cmd->action )->unk_9[1];
+            battleMenuRingSound = (s8)Btl_GetArmDef( unit->cmd->action )->sound;
             Btl_LoadActionFiles( (s32)ctx, AFILES_ARM, unit->cmd->action, AFMODE_START );
             Btl_ShotOverMove( ctx, &unit->move, 3 );
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
@@ -904,13 +904,13 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         switch ( unit->step ) {
         case 0:
             unit->step++;
-            if ( gameState.fastDraws[unit->cmd->unk_2].id >= 0x10 ) {
+            if ( gameState.fastDraws[unit->cmd->entry].id >= 0x10 ) {
                 if ( !Btl_RollFastDraw( unit->cmd->action ) ) {
                     goto miss;
                 }
-                unit->cmd->unk_3 = 1;
+                unit->cmd->arg = 1;
             }
-            battleMenuRingSound = (s8)Btl_GetFastDrawDef( unit->cmd->action & 0xF )->unk_9[1];
+            battleMenuRingSound = (s8)Btl_GetFastDrawDef( unit->cmd->action & 0xF )->sound;
             Btl_LoadActionFiles( (s32)ctx, AFILES_FAST_DRAW, unit->cmd->action & 0xF,
                                  AFMODE_START );
             if ( unit->cmd->action == 0xB ) {
@@ -925,12 +925,12 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     }
                 }
             } else {
-                kind = gameState.fastDraws[unit->cmd->unk_2].id;
+                kind = gameState.fastDraws[unit->cmd->entry].id;
             }
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, kind, 0, 0, 0 );
             btlMsgBox.timer = 20;
-            gameState.fastDraws[unit->cmd->unk_2].id &= 0xF;
+            gameState.fastDraws[unit->cmd->entry].id &= 0xF;
             unit->cmd->action &= 0xF;
             break;
         miss:
@@ -948,7 +948,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 1:
             if ( btlMsgBox.state == 0 ) {
                 Btl_LoadActionFiles( (s32)ctx, AFILES_FAST_DRAW, unit->cmd->action, AFMODE_FINISH );
-                if ( gameState.chars[CHAR_JACK].mp - gameState.fastDraws[unit->cmd->unk_2].cost
+                if ( gameState.chars[CHAR_JACK].mp - gameState.fastDraws[unit->cmd->entry].cost
                      < 0 ) {
                     msg = BTL_MSG_NO_MP;
                 } else if ( Btl_TestBit( unit->stateBits, UST_SILENCE ) ) {
@@ -991,7 +991,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         case 0:
             unit->step++;
             if ( unit->force == FORCE_MYSTIC ) {
-                battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
+                battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->sound;
                 Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_START );
                 Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_FINISH );
                 unit->step = 0;
@@ -1001,7 +1001,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
                 Btl_PlayAnim( ctx, unit->objId, 9, 4 );
                 Btl_PickMagicShot( ctx, unit );
-                battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
+                battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->sound;
                 Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_START );
             }
             break;
@@ -1127,7 +1127,7 @@ Btl_PartyUseItem
 
 UNITH_USE_ITEM (invented name, R7). Step 0: the unit stays where it is, Btl_PickUnitShot, the
 item's sound battleMenuRingSound (0x2F; none for ITEM_GELLA_COIN and ITEM_LUCKY_CARD; under
-Cecilia's FORCE_MYSTIC by bit 10 of the item's unk_1C) and Btl_LoadActionFiles mode 0. Step 1:
+Cecilia's FORCE_MYSTIC by bit 10 of the item's mysticUse) and Btl_LoadActionFiles mode 0. Step 1:
 animation 8, "<item> used!" (BTL_MSG_ITEM_USED; "power released!" under FORCE_MYSTIC) and
 Btl_StartSpiral. Step 2, once btlMsgBox, btlEffectsLeft and the animation are done:
 Btl_IdlePartyUnit, Btl_ShotCmdTarget (not for a Mystic item without bit 10) and UNITH_RUN_ITEM
@@ -1148,7 +1148,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->move.from = unit->move.to;
         Btl_PickUnitShot( ctx, unit );
         if ( unit->slot == CHAR_CECILIA && unit->force == FORCE_MYSTIC ) {
-            battleMenuRingSound = ( itemDefs[unit->cmd->action].unk_1C.half >> 9 & 2 )
+            battleMenuRingSound = ( itemDefs[unit->cmd->action].mysticUse.half >> 9 & 2 )
                                   ? 0x2F : -1;
         } else {
             battleMenuRingSound = ( unit->cmd->action == ITEM_GELLA_COIN
@@ -1173,7 +1173,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_LoadActionFiles( (s32)ctx, AFILES_ITEM, unit->cmd->action, AFMODE_FINISH );
             Btl_IdlePartyUnit( ctx, ctx->slot );
             if ( unit->slot != CHAR_CECILIA || unit->force != FORCE_MYSTIC
-                 || ( itemDefs[unit->cmd->action].unk_1C.half >> 9 & 2 ) ) {
+                 || ( itemDefs[unit->cmd->action].mysticUse.half >> 9 & 2 ) ) {
                 Btl_ShotCmdTarget( ctx, unit );
             }
             unit->step = 0;
@@ -1246,9 +1246,9 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             Btl_SetPartyObjFlags( 0, ctx );
             e = Btl_GetGuardianDef( unit->cmd->action );
-            battleMenuRingSound = e->unk_5;
+            battleMenuRingSound = e->sound;
             Btl_LoadFile( 6, 0 );
-            Btl_SetFieldColor( ctx, e->unk_6, e->unk_7, e->unk_8, 16, 0 );
+            Btl_SetFieldColor( ctx, e->fieldR, e->fieldG, e->fieldB, 16, 0 );
         }
         break;
     case 2:
@@ -1268,7 +1268,7 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         tex = &rec->mesh;
         tex->data = (u8 *)Btl_GetFile( 6, guardianModel.files[0] );
-        tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+        tex->recs = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
         tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
         Btl_SetMeshTexture( tex, guardianModel.tx, guardianModel.ty, guardianModel.cx,
                             guardianModel.cy, 1 );
@@ -1276,7 +1276,7 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         rec->anim.next = 0;
         rec->anim.loaded = 0xFF;
         rec->shadow &= ~0x1;
-        rec->anim.unk_19 = guardianModel.files[3];
+        rec->anim.firstFile = guardianModel.files[3];
         rec->anim.flags = 0;
         Btl_AnimateObj( 11, ctx );
         Btl_ResetView( &rec->view );
@@ -1350,7 +1350,7 @@ s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_SetMeshTexture( &btlObjs[i].mesh, pos.tx, pos.ty, pos.cx, pos.cy, 0 );
             pos.cy++;
             pos.tx += 0x40;
-            add = D_800C9570[i];
+            add = partyFileSteps[i];
             pos.files[0] += add;
             pos.files[1] += add;
             pos.files[2] += add;

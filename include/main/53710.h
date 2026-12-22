@@ -36,8 +36,8 @@ char *Sys_IntToStr( s32 value, s16 base );
 char *Sys_UIntToStr( u32 n, s16 base );
 char *Sys_VSprintf( char *dst, char *fmt, va_list ap );
 void Sys_SetFontPage( s16 x, s16 y );
-// 55710 calls it with no prototype in scope (its Fld_DrawModeChars passes x and y as ints, unnarrowed):
-// that unit sees the old-style declaration
+// 55710 calls it with no prototype in scope (its Fld_DrawModeChars passes x and y as ints,
+// unnarrowed): that unit sees the old-style declaration
 #ifdef FUNC_800647A0_UNPROTOTYPED
 void *Sys_Print();
 #else

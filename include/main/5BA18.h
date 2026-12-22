@@ -40,7 +40,7 @@ void Btl_SetMeshTexture( btlMesh_t *tex, s32 tx, s32 ty, s32 cx, s32 cy, s32 tp 
 void Btl_SetFieldTexture( btlMesh_t *tex, u16 tx, u16 ty, s32 cx, s32 cy, s32 tp );
 void Btl_ResetView( view_t *view );          // zero rotation and translation, unit scale
 void Btl_ClearMove( btlMove_t *move );
-void Btl_SetObjAnchor( btlObj_t *obj, btlUnit_t *unit );                  // the model's anchor = unit->offset
+void Btl_SetObjAnchor( btlObj_t *obj, btlUnit_t *unit ); // the model's anchor = unit->offset
 void Btl_AddPos( VECTOR *pos, VECTOR *add );     // pos += add << 8
 void Btl_PlaceView( btlMove_t *move, view_t *view );   // translation = pos / 256
 s32  Btl_SetMovePos( btlMove_t *move, VECTOR *pos );   // move->pos = pos << 8; implicit int
@@ -60,8 +60,8 @@ void Btl_ResetPartyPose( btlCtx_t *ctx, s32 slot );
 void Btl_ReadyParty( btlCtx_t *ctx );
 void Btl_IdlePartyUnit( btlCtx_t *ctx, s32 slot );
 void Btl_IdleParty( btlCtx_t *ctx );
-s32  Btl_FindFreeObjUp( btlCtx_t *ctx, s32 idx, btlEffect_t *rec, s32 entry );                // 0xFF: none
-s32  Btl_FindFreeObjDown( btlCtx_t *ctx, s32 idx, btlEffect_t *rec, s32 entry );                // 0xFF: none
+s32  Btl_FindFreeObjUp( btlCtx_t *ctx, s32 idx, btlEffect_t *rec, s32 entry ); // 0xFF: none
+s32  Btl_FindFreeObjDown( btlCtx_t *ctx, s32 idx, btlEffect_t *rec, s32 entry ); // 0xFF: none
 void Btl_PlayAnim( btlCtx_t *ctx, s32 id, s32 arg2, s32 arg3 );
 void Btl_SetAnimDone( btlCtx_t *ctx, s32 id, s32 arg2 );
 void Btl_SetEncounter( s16 arg0, s16 arg1 );
@@ -80,9 +80,9 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf ); // the part
 s32  Btl_ValueColour( s32 value, s32 max );                // Menu_ValueColour (33EE8)
 s32  Btl_BuildOrder( void );                             // implicit int: $v0 live at the exit
 s32  Btl_NextInOrder( btlCtx_t *ctx );
-void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd );                // its handler, by command kind (CMD_*)
+void Btl_StartCmd( btlCtx_t *ctx, btlUnit_t *unit, s32 cmd ); // its handler, by kind (CMD_*)
 s32  Btl_AutoCmd( btlCtx_t *ctx, btlUnit_t *unit );
-void Btl_SetMonsterAttack( btlUnit_t *unit );                                // a plain attack (CMD_ENEMY_ATTACK)
+void Btl_SetMonsterAttack( btlUnit_t *unit ); // a plain attack (CMD_ENEMY_ATTACK)
 void Btl_PickMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit );
 void Btl_RemoveUnit( btlCtx_t *ctx, s32 group, s32 slot );            // takes the unit out
 s32  Btl_IsStanding( btlUnit_t *unit );
@@ -122,7 +122,7 @@ void Btl_StartShake( btlCtx_t *ctx, s32 arg1, s16 arg2 );
 void Btl_SetAnimEntry( btlAnimObj_t *obj, s32 arg1 );
 s32  Btl_SetAnimObj( btlAnimObj_t *obj, s32 flags, s32 arg2, s32 arg3, s32 arg4, s32 scale );
 void Btl_ShakeForUnit( btlCtx_t *ctx, btlUnit_t *unit );
-void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->unk_178
+void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->camOffset
 void Btl_GetUnitPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->offset
 void Btl_LoadDefaultEffects( void );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads only the unit (arg0), nine callers
@@ -134,8 +134,8 @@ s32  Btl_GetUnitSizeKind( btlUnit_t *unit );
 s32  Btl_SizeKindRadius( u8 kind );
 s32  Btl_SizeKindShotDist( u8 kind );
 s32  Btl_GetUnitGroup( btlUnit_t *unit );             // unit->group
-s16  Btl_GetUnitSlot( btlUnit_t *unit );             // unit->slot (the overlay callers sign-extend it)
-s16  Btl_GetUnitObjId( btlUnit_t *unit );             // unit->objId (the overlay callers sign-extend it)
+s16  Btl_GetUnitSlot( btlUnit_t *unit ); // unit->slot (the overlay callers sign-extend it)
+s16  Btl_GetUnitObjId( btlUnit_t *unit ); // unit->objId (the overlay callers sign-extend it)
 s32  Btl_GetWeakElements( btlCtx_t *ctx, s32 group, s32 slot );           // the unit's weakElements
 btlUnit_t *Btl_PickUnitByHp( btlCtx_t *ctx, s16 *group, s16 *slot, s32 highest );
 s32  Btl_GetGroupMeanHp( btlCtx_t *ctx, btlGroup_t *group );                  // mean HP
@@ -164,8 +164,8 @@ btlUnit_t *Btl_PickLowestHp( btlCtx_t *ctx, s16 group, s16 *slot );
 s32  Btl_CalcStrongestHit( btlCtx_t *ctx, btlUnit_t *unit );
 s16  Btl_GetStateValue( btlUnit_t *unit, s16 bit );
 s32  Btl_IsAllAuto( btlCtx_t *ctx );
-s32  Btl_StateStart( btlCtx_t *ctx );            // battle state handler 0 (6491C's btlStateHandlers)
-// Btl_ResetLightColor: ctx->light's unk_78 = unk_98, unk_B8 = unk_BC
+s32  Btl_StateStart( btlCtx_t *ctx ); // battle state handler 0 (6491C's btlStateHandlers)
+// Btl_ResetLightColor: ctx->light's color = colorHome, back = backHome
 void Btl_ResetLightColor( btlCtx_t *ctx );
 void Btl_ShowMastered( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_GetTargetPos( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
@@ -173,7 +173,7 @@ s32  Btl_GetTargetPos( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
 btlMove_t *Btl_GetUnitMove( btlUnit_t *unit );            // &unit->move
 VECTOR           *Btl_GetUnitOffset( btlUnit_t *unit );            // &unit->offset
 VECTOR           *Btl_GetUnitHome( btlUnit_t *unit );            // &unit->home
-VECTOR           *Btl_GetUnitAim( btlUnit_t *unit );            // &unit->unk_178
+VECTOR           *Btl_GetUnitAim( btlUnit_t *unit );            // &unit->camOffset
 
 //
 // this unit's .data (still assembly)
@@ -181,16 +181,17 @@ VECTOR           *Btl_GetUnitAim( btlUnit_t *unit );            // &unit->unk_17
 extern s32 btlFrameSteps[5];            // per VSync mode of vsyncMode: the battle's frame step
                                         // (Btl_SetVSyncMode puts it in ctx->clockStep)
 extern actionFiles_t **actionFileLists[6]; // per AFILES_*, the lists by the action's id
-extern s32 D_800C8E18[6];               // response differences: Btl_RollSurprise takes the first above
-extern s32 D_800C8E30[7];               // added to the rank, by that difference
-extern s32 D_800C8E4C[5];               // percent chance per rank (Btl_RollSurprise)
+extern s32 responseDiffs[6];            // Btl_RollSurprise (names invented, R7): the party's
+                                        // lead in response, the first above it counts,
+extern s32 responseRanks[7];            // what that adds to the rank,
+extern s32 firstStrikeChances[5];       // and the percent chance of BTLF_FIRST per rank
 extern s32 orderSpeedDiffs[10];         // speed differences: Btl_BuildOrder takes the first above
 extern s32 orderSwapChances[11];        // percent chance of a swap, by that difference
-extern u8  D_800C8EB4[5][16];           // a row of D_800C8F08 per unit stats[STAT_LUCK], 16 to draw
-extern u8  D_800C8F04[4];               // entries used in each row of D_800C8F08
-extern u8  D_800C8F08[4][20];           // spell ids that "Randomizer" (0x36) draws (Btl_StartCmd)
-extern s16 D_800C8F58[3][7];            // state bits per kind of Btl_CanTakeCmd, -1 ends
-extern s32 D_800C8F84[5];               // percent chance per luck (Btl_RollCritical)
+extern u8  randomizerRows[5][16];       // per STAT_LUCK, 16 rows of randomizerSpells to draw
+extern u8  randomizerCounts[4];         // entries used in each row of randomizerSpells
+extern u8  randomizerSpells[4][20];     // the spell ids SPELL_RANDOMIZER draws (Btl_StartCmd)
+extern s16 cmdBlockStates[3][7];        // state bits per kind of Btl_CanTakeCmd, -1 ends
+extern s32 criticalChances[5];          // percent chance per luck (Btl_RollCritical)
 extern s16 statusSlotX[3][3];           // x of each slot of the status window, per party size - 1
 
 //
@@ -202,7 +203,7 @@ extern char D_800D2858[];               // "%4d"
 //
 // this unit's .sbss (a tentative definition in 5BA18.c)
 //
-extern u8  D_800D2A50;                  // Btl_DrawPartyStatus's frame counter (bit 0 blinks)
+extern u8  statusBlink;                 // Btl_DrawPartyStatus's frame counter (bit 0 blinks)
 
 //
 // read only by this unit's C so far (owners open: .sbss commons)
@@ -212,7 +213,7 @@ extern u8  D_800D2A50;                  // Btl_DrawPartyStatus's frame counter (
 extern s16 effectOverlay;
 extern s16 effectBin;
 extern s32 effectHostBin;               // set, never read
-extern u8  D_80114CFC[4];               // .bss commons: set by Btl_ShowStatusPanel, the next object
-extern u8  D_80114D00[4];               // after btlStatusBox; 0x40 when D_80114CFC is set
+extern u8  statusPanels[4];             // .bss commons, per character: 1 the Force level went up
+extern u8  statusPanelTimers[4];        // (Btl_ShowStatusPanel), and the frames it still shows
 
 #endif /* MAIN_5BA18_H */

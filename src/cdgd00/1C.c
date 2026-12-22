@@ -182,7 +182,7 @@ s32 func_8017C468( btlCtx_t *ctx )
     for ( j = 0; j < 1; j++ ) {
         for ( i = 0; i < 4; i++ ) {
             entries[i].flags = 2;
-            entries[i].unk_1 = 1;
+            entries[i].gfxId = 1;
             entries[i].move.from.vx = ( ( rand() & 0x3FF ) - 0x1FF ) << 8;
             entries[i].move.from.vy = -( ( rand() & 0x1FF ) + 0x200 ) << 8;
             entries[i].move.from.vz = -( ( rand() & 0x1FF ) + 0x400 ) << 8;
@@ -231,7 +231,7 @@ s32 func_8017C580( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags |= 0x1;
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
@@ -239,7 +239,7 @@ s32 func_8017C580( btlCtx_t *ctx, btlEffect_t *rec )
                 model->view.rot.vx = model->view.rot.vy = model->view.rot.vz =
                     rand() & 0xFFF;
                 model->flags |= 0x8;
-                model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 4;
+                model->color[0] = model->color[1] = model->color[2] = 4;
             }
         }
         D_8017D604.vx = D_8017D604.vy = D_8017D604.vz = 0x1000;
@@ -262,17 +262,17 @@ s32 func_8017C580( btlCtx_t *ctx, btlEffect_t *rec )
                     if ( entry->move.left != 0 ) {
                         model->flags |= 0x8;
                         live++;
-                        if ( model->unk_6C[0] ) {
-                            model->unk_6C[0] += 4;
+                        if ( model->color[0] ) {
+                            model->color[0] += 4;
                         }
-                        if ( model->unk_6C[1] ) {
-                            model->unk_6C[1] += 4;
+                        if ( model->color[1] ) {
+                            model->color[1] += 4;
                         }
-                        if ( model->unk_6C[2] ) {
-                            model->unk_6C[2] += 4;
+                        if ( model->color[2] ) {
+                            model->color[2] += 4;
                         }
-                        if ( model->unk_6C[0] >= 0x80 ) {
-                            model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0x80;
+                        if ( model->color[0] >= 0x80 ) {
+                            model->color[0] = model->color[1] = model->color[2] = 0x80;
                         }
                     } else {
                         entry->flags &= ~0x1;
@@ -312,7 +312,7 @@ void func_8017C938( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay )
 
     for ( i = 0; i < 10; i++ ) {
         entries[i].flags = 2;
-        entries[i].unk_1 = 0x50;
+        entries[i].gfxId = 0x50;
         entries[i].move.from.vx = x;
         entries[i].move.from.vy = y;
         entries[i].move.from.vz = z;
@@ -358,11 +358,11 @@ void func_8017CA00( btlCtx_t *ctx, btlEffect_t *rec )
         pos = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 model->flags |= 0x1;
                 if ( entry->move.left >= 0 ) {
                     model->flags |= 0x4;
-                    model->unk_2 = entry->move.left;
+                    model->clutRow = entry->move.left;
                 }
                 model->view.scale.vx = model->view.scale.vy = model->view.scale.vz = 0x6000;
                 model->view.rot.vx = model->view.rot.vy = model->view.rot.vz =
@@ -425,7 +425,7 @@ s32 func_8017CE18( btlCtx_t *ctx, VECTOR *pos )
 
     for ( i = 0; i < 1; i++ ) {
         entries[i].flags = 0;
-        entries[i].unk_1 = 0;
+        entries[i].gfxId = 0;
         entries[i].move.from.vx = pos->vx << 8;
         entries[i].move.from.vy = pos->vy << 8;
         entries[i].move.from.vz = pos->vz << 8;
@@ -455,7 +455,7 @@ s32 func_8017CEC4( btlCtx_t *ctx, VECTOR *pos )
 
     for ( i = 0; i < 4; i++ ) {
         entries[i].flags = 0;
-        entries[i].unk_1 = 0x7F;
+        entries[i].gfxId = 0x7F;
         entries[i].move.from.vx = pos->vx;
         entries[i].move.from.vy = pos->vy;
         entries[i].move.from.vz = pos->vz;
@@ -527,7 +527,7 @@ s32 func_8017D140( btlCtx_t *ctx, VECTOR *pos )
 
     for ( i = 0; i < 1; i++ ) {
         entries[i].flags = 2;
-        entries[i].unk_1 = 0x45;
+        entries[i].gfxId = 0x45;
         entries[i].move.from.vx = pos->vx;
         entries[i].move.from.vy = 0;
         entries[i].move.from.vz = pos->vz;
@@ -576,7 +576,7 @@ s32 func_8017D1EC( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
-                Btl_SetModel( entry->unk_2, entry->unk_1 );
+                Btl_SetModel( entry->objId, entry->gfxId );
                 move = &entry->move;
                 model->flags |= 0x1;
                 Btl_PlaceView( move, &model->view );
@@ -584,9 +584,9 @@ s32 func_8017D1EC( btlCtx_t *ctx, btlEffect_t *rec )
                 model->view.scale.vy = 0;
                 model->view.scale.vz = 0;
                 model->flags |= 0x8;
-                model->unk_6C[0] = 8;
-                model->unk_6C[1] = 8;
-                model->unk_6C[2] = 8;
+                model->color[0] = 8;
+                model->color[1] = 8;
+                model->color[2] = 8;
                 move->frames = rec->timer;
             }
         }
@@ -603,26 +603,26 @@ s32 func_8017D1EC( btlCtx_t *ctx, btlEffect_t *rec )
                 model->view.scale.vy += 0x200;
                 model->view.scale.vz += move->left << 10;
                 move->frames += rec->timer;
-                if ( model->unk_6C[0] ) {
-                    model->unk_6C[0] += rec->timer;
+                if ( model->color[0] ) {
+                    model->color[0] += rec->timer;
                 }
-                if ( model->unk_6C[1] ) {
-                    model->unk_6C[1] += rec->timer;
+                if ( model->color[1] ) {
+                    model->color[1] += rec->timer;
                 }
-                if ( model->unk_6C[2] ) {
-                    model->unk_6C[2] += rec->timer;
+                if ( model->color[2] ) {
+                    model->color[2] += rec->timer;
                 }
                 model->flags |= 0x8;
                 if ( rec->step == 2 ) {
                     if ( move->frames >= 0x80 ) {
-                        if ( model->unk_6C[0] ) {
-                            model->unk_6C[0] = 0x80;
+                        if ( model->color[0] ) {
+                            model->color[0] = 0x80;
                         }
-                        if ( model->unk_6C[1] ) {
-                            model->unk_6C[1] = 0x80;
+                        if ( model->color[1] ) {
+                            model->color[1] = 0x80;
                         }
-                        if ( model->unk_6C[2] ) {
-                            model->unk_6C[2] = 0x80;
+                        if ( model->color[2] ) {
+                            model->color[2] = 0x80;
                         }
                     } else {
                         live++;
@@ -631,7 +631,7 @@ s32 func_8017D1EC( btlCtx_t *ctx, btlEffect_t *rec )
                     if ( move->frames <= 0 ) {
                         entry->flags &= ~0x1;
                         model->used = 0;
-                        model->unk_6C[0] = model->unk_6C[1] = model->unk_6C[2] = 0;
+                        model->color[0] = model->color[1] = model->color[2] = 0;
                     } else {
                         live++;
                     }

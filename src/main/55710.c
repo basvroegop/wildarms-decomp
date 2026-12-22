@@ -5,7 +5,7 @@
 // drawers of the models' blocks (invented names, R7; placeholder unit name, reports/units.md
 // section 5)
 
-#define D_8012D790_AS_POINTER   /* decision I: see 13CAC.h */
+#define LAYER_GLOW_COUNTS_AS_POINTER  /* decision I: see 13CAC.h */
 #define FUNC_800647A0_UNPROTOTYPED  /* decision A: see Fld_DrawModeChars */
 #include "common.h"
 #include <libapi.h>
@@ -15,10 +15,10 @@
 #include "main/main.h"
 
 // BUG: the original compiled this unit against a pointer declaration of 13CAC's layer counts
-// D_8012D790 (decision I): only the unreachable func_80067714 reads it, as a pointer.
+// layerGlowCounts (decision I): only the unreachable Btl_InitLayerPrims reads it, as a pointer.
 // RULE-EXCEPTION: R2, retail loads it as an s32 * and stores through it; no declaration shared
 // with 13CAC gives those bytes (an array of pointers, struct or union: 13 words differ)
-extern s32              *D_8012D790;    // RULE-EXCEPTION: R2, decision I (see above)
+extern s32              *layerGlowCounts;  // RULE-EXCEPTION: R2, decision I (see above)
 
 // .sbss
 s32 fieldClutAnim;
@@ -30,14 +30,14 @@ u8 otherNumCount;
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 u8 D_800D2CAA;
 u32 btlButtons;
-s32 D_800D2CD8;
+s32 actingObjId;
 s32 D_800D2CF4;
 s32 D_800D2CF8;
 s32 D_800D2D2C;
 s32 D_800D2D40;
 s32 D_800D2D54;
 s32 D_800D2D5C;
-s32 D_800D2D78;
+s32 btlFrameMode;
 s32 D_800D2D7C;
 s32 effectHostOverlay;
 btlObj_t *btlObjs;
@@ -48,10 +48,10 @@ btlEffect_t *btlEffects;
 btlLine_t *btlLines;
 actionFiles_t *actionFiles;
 btlCtx_t *btlCtx;
-s32 D_800D2E50;
+s32 btlHoldFrames;
 DR_MODE *btlNextDrMode;
 s32 camShotKind;
-s32 D_800D2E7C;
+s32 debugEncounter;
 s16 partySize;
 s16 btlEncounter;
 s16 effectOverlay;
@@ -64,7 +64,7 @@ s16 meterHolds[2];
 btlFile_t *btlFile;
 s16 meterPeaks[2];
 s32 btlLoadState;
-u8 *D_800D3020;      // type open (see 55710.h)
+u8 *btlWorkFree;     // type open (see 55710.h)
 s16 btlEffectsLeft;
 
 /* ===== The debug meter and keys ===== */
@@ -82,13 +82,13 @@ NON_MATCHING, MATCH-PENDING by review (lane 98): this spelling is byte-exact in 
 cdk but for SetRCnt's target (EU's later libapi.h gives addiu -1 for ori 0xFFFF: the SDK, not this
 source). It needs the colour and the bottom row read through address arithmetic, which a reader
 would not type; the real spelling is open.
-- The colour: retail keeps &meterBars[0].unk_4 in $fp (EU rematerialises it per use) and reads r0
+- The colour: retail keeps &meterBars[0].color in $fp (EU rematerialises it per use) and reads r0
   through its own giv, g0 and b0 as $fp + j * 10 + 2 / 4. Only an address taken as a value gives
   that (an ARRAY_REF folds the symbol into each load: 71 words off).
 - The bottom row: with the colour alone, loop's force_movables hoists b0's X + 4 (the last user of
   X = sym + 4), so b0 gets its own giv and X no register (44 words off). Another X-relative use
-  after b0 closes it: unk_2 through its address (*&...unk_2, or ( &...unk_0 )[1], or a pointer to
-  it as the permuter found). The same form for unk_0 alone gives US but not EU (56 words off).
+  after b0 closes it: last through its address (*&...last, or ( &...first )[1], or a pointer to
+  it as the permuter found). The same form for first alone gives US but not EU (56 words off).
 - Not it: a row pointer, src++, setRGB0, setXY4, ( meterBars + j )->, a table pointer, an rgb
   pointer (also *rgb++), any mix of index and address forms without the bottom row.
 Lead: the record's declared type (rows and colour as arrays reached through a pointer?)
@@ -200,9 +200,9 @@ void Sys_DrawMeter( u_long *ot, s32 buf )
 s32 viewTurnSteps = 0;
 // copied whole into the context by Btl_InitCtx (still asm; named objects or the initializers
 // of its locals, open): a colour and a GPU code, in the order of the CVECTOR fields
-CVECTOR D_800D2748 = { 0xFF, 0xFF, 0xFF, 0x00 };
-CVECTOR D_800D274C = { 0xFF, 0xFF, 0xFF, 0x34 };
-CVECTOR D_800D2750 = { 0xFF, 0xFF, 0xFF, 0x30 };
+CVECTOR btlTmdColorInit = { 0xFF, 0xFF, 0xFF, 0x00 };
+CVECTOR btlColorGT3Init = { 0xFF, 0xFF, 0xFF, 0x34 };
+CVECTOR btlColorG3Init = { 0xFF, 0xFF, 0xFF, 0x30 };
 SVECTOR btlTurnInit = { 0 };
 // the colour Btl_InitLight copies whole into ctx->light.backHome
 CVECTOR btlLightColor = { 0x40, 0x40, 0x40, 0x00 };
@@ -413,9 +413,9 @@ void func_80066BB4( u_long *ot, s32 buf )
 Fld_DrawModeChars
 
 Steps and prints the player record's eight one-character records into ot[4] of main()'s OTs:
-one waiting (unk_2 > 0) counts down while the mode unk_7E.unk_0 is 3 and stops otherwise;
-one running rises (unk_4 by unk_6, which counts down to a restart, Fld_InitModeChar) and sways
-(unk_8 by unk_A, which turns at 0 with a new random speed of 8..23)
+one waiting (wait > 0) counts down while the mode mode.state is 3 and stops otherwise;
+one running rises (rise by riseSpeed, which counts down to a restart, Fld_InitModeChar) and sways
+(sway by swaySpeed, which turns at 0 with a new random speed of 8..23)
 ================
 */
 void Fld_DrawModeChars( u_long **ot, s32 buf )
@@ -437,8 +437,8 @@ void Fld_DrawModeChars( u_long **ot, s32 buf )
                 e->wait = -1;
             }
         } else if ( e->wait == 0 ) {
-            e->unk_4 += e->unk_6;
-            if ( --e->unk_6 == 0 ) {
+            e->rise += e->riseSpeed;
+            if ( --e->riseSpeed == 0 ) {
                 if ( mode->state == 3 ) {
                     Fld_InitModeChar( e, 7 );
                 } else {
@@ -446,14 +446,14 @@ void Fld_DrawModeChars( u_long **ot, s32 buf )
                 }
             }
             if ( e->wait == 0 ) {
-                e->unk_8 += e->unk_A;
-                if ( e->unk_A > 0 ) {
-                    if ( --e->unk_A == 0 ) {
-                        e->unk_A = -( ( rand() & 0xF ) + 8 );
+                e->sway += e->swaySpeed;
+                if ( e->swaySpeed > 0 ) {
+                    if ( --e->swaySpeed == 0 ) {
+                        e->swaySpeed = -( ( rand() & 0xF ) + 8 );
                     }
                 } else {
-                    if ( ++e->unk_A == 0 ) {
-                        e->unk_A = ( rand() & 0xF ) + 8;
+                    if ( ++e->swaySpeed == 0 ) {
+                        e->swaySpeed = ( rand() & 0xF ) + 8;
                     }
                 }
                 // the record's offset from the screen centre as a short (AGENTS.md, lane 89): US
@@ -465,8 +465,8 @@ void Fld_DrawModeChars( u_long **ot, s32 buf )
                 // FUNC_800647A0_UNPROTOTYPED): retail passes both sums unnarrowed into its u16 and
                 // s16 parameters; the prototype adds andi 0xFFFF and sll/sra 16 (US and EU)
                 prim = Sys_Print(
-                    pl->anim.pos.vx + (s16)( ( e->unk_8 >> 5 ) + 160 ) + gameSettings.screenX,
-                    pl->anim.pos.vy - (s16)( ( e->unk_4 >> 5 ) - 120 ) - 32 + gameSettings.screenY,
+                    pl->anim.pos.vx + (s16)( ( e->sway >> 5 ) + 160 ) + gameSettings.screenX,
+                    pl->anim.pos.vy - (s16)( ( e->rise >> 5 ) - 120 ) - 32 + gameSettings.screenY,
                     ot[4] + 1, prim, e->text );
             }
         }
@@ -544,52 +544,51 @@ void Btl_Init( void )
     Btl_AddBoxes();
     btlEncounter = -1;
     btlBackdropId = 0xFE;
-    D_800D2E7C = 0;
+    debugEncounter = 0;
     func_800995D0();
 }
 
 /*
 ================
-func_80067714
+Btl_InitLayerPrims
 
-Sets flags 0x3 of ctx, clears the word D_8012D790 points at, and makes the 625 POLY_FT4s of each
-of the two buffers at D_800F7F28 opaque, shaded textured quads in grey ctx->unk_6E96
+Marks ctx's layer dirty, clears the word layerGlowCounts points at, and makes the 625 POLY_FT4s of
+each of the two buffers at layerGlowPrims opaque, shaded textured quads in its brightness
 
-BUG: D_8012D790 is 13CAC's layer counts; this unit saw it declared as a pointer, so the store
-goes to whatever a count addresses. Unreachable: its only caller, func_800677E8, is referenced
+BUG: layerGlowCounts is 13CAC's layer counts; this unit saw it declared as a pointer, so the store
+goes to whatever a count addresses. Unreachable: its only caller, Btl_InitLayer, is referenced
 nowhere (no jal, data word or address pair in main, UT0.OVR or any CDEF, CDGD or CDSTG entry)
 ================
 */
-void func_80067714( btlCtx_t *ctx )
+void Btl_InitLayerPrims( btlCtx_t *ctx )
 {
     POLY_FT4        *prim;
     s32             buf;
     s32             i;
 
-    ctx->unk_6E78 |= 0x3;
-    *D_8012D790 = 0;
+    ctx->layer.flags |= LAYERF_DIRTY;
+    *layerGlowCounts = 0;
     for ( buf = 0; buf < 2; buf++ ) {
-        prim = D_800F7F28[buf][0];
+        prim = layerGlowPrims[buf][0];
         for ( i = 0; i < 625; i++, prim++ ) {
             SetPolyFT4( prim );
             SetSemiTrans( prim, 0 );
             SetShadeTex( prim, 1 );
-            prim->r0 = prim->g0 = prim->b0 = ctx->unk_6E96;
+            prim->r0 = prim->g0 = prim->b0 = ctx->layer.bright;
         }
     }
 }
 
 /*
 ================
-func_800677E8
+Btl_InitLayer
 
-Sets up the view unk_6E2C (unk_6E7C points at it; scale 0x1120 in x and y), the two files 0x3E
-and 0x3F of Btl_GetFile's kind 0 (their leading halfwords to unk_6E94 and unk_6E80/unk_6E82,
-the data after them to unk_6E9C and unk_6E98), the grid record layerGrids and the flags
-0xC000003F, then func_80067714
+Sets up a map layer in the battle (invented name, R7), as the field's Fld_LoadLayers does: its view
+layerView (scale 0x1120 in x and y), the tile set and the map from the files 0x3E and 0x3F of
+Btl_GetFile's kind 0, the first of layerGrids, drawn and all dirty, then Btl_InitLayerPrims
 ================
 */
-void func_800677E8( btlCtx_t *ctx )
+void Btl_InitLayer( btlCtx_t *ctx )
 {
     u_long          *file0;
     u_long          *file1;
@@ -598,23 +597,23 @@ void func_800677E8( btlCtx_t *ctx )
 
     file0 = Btl_GetFile( 0, 0x3E );
     file1 = Btl_GetFile( 0, 0x3F );
-    ctx->unk_6E7C = &ctx->unk_6E2C;
-    Btl_ResetView( &ctx->unk_6E2C );
-    ctx->unk_6E7C->scale.vx = ctx->unk_6E7C->scale.vy = 0x1120;
+    ctx->layer.view = &ctx->layerView;
+    Btl_ResetView( &ctx->layerView );
+    ctx->layer.view->scale.vx = ctx->layer.view->scale.vy = 0x1120;
     hdr0 = (u16 *)file0;
     hdr1 = (u16 *)file1;
-    ctx->unk_6E94 = hdr0[0];
-    ctx->unk_6E98 = file1 + 1;
-    ctx->unk_6E9C = file0 + 1;
-    ctx->unk_6E80 = hdr1[0];
-    ctx->unk_6E82 = hdr1[1];
-    ctx->unk_6EB0 = layerGrids;
-    ctx->unk_6E78 = 0xC000003F;
-    ctx->unk_6EB0->dirty = 1;
-    ctx->unk_6EB8 = 0;
-    ctx->unk_6EBA = 0;
-    ctx->unk_6E96 = 0xFF;
-    func_80067714( ctx );
+    ctx->layer.tileCount = hdr0[0];
+    ctx->layer.cells = hdr1 + 2;
+    ctx->layer.tiles = (fldTile_t *)( hdr0 + 2 );
+    ctx->layer.cols = hdr1[0];
+    ctx->layer.rows = hdr1[1];
+    ctx->layer.grid = layerGrids;
+    ctx->layer.flags = LAYERF_DRAWN | LAYERF_DIRTY_ALL;
+    ctx->layer.grid->dirty = 1;
+    ctx->layer.srcX = 0;
+    ctx->layer.srcY = 0;
+    ctx->layer.bright = 0xFF;
+    Btl_InitLayerPrims( ctx );
 }
 
 /* ===== Setting up a battle ===== */
@@ -635,7 +634,7 @@ void Btl_ResetScreen( btlCtx_t *ctx )
 }
 
 // the battle overlay's work area at a fixed address: 32 effect records, 12 unit objects, then
-// D_800D3020's area (invented name)
+// btlWorkFree's area (invented name)
 #define BTL_WORK_AREA       0x8016B578
 // the size of one party model's animation buffer, three of them from quadAreas (invented name)
 #define BTL_ANIM_BUF_SIZE   0x1800
@@ -646,10 +645,10 @@ Btl_InitCtx
 
 Clears all of ctx and sets up a battle: the colours, vector, turn and matrix from .data, the
 screen offsets (Btl_ResetScreen), and carves the pools: per buffer the POLY_FT3s, sprites and
-DR_MODEs in D_800EB9D8 and the POLY_F3s and lines in D_80106538; the objects, models and parts
-in the second record of the field's quadLists (marked in use and empty, as Fld_InitQuadLists does);
-the part data and vertices in D_800F7F28; the effects and unit objects in the overlay's work
-area; the party's animation buffers, and the party group ctx->groups.group[GROUP_PARTY]
+DR_MODEs in layerTilePrims and the POLY_F3s and lines in layerUpperPrims; the objects, models and
+parts in the second record of the field's quadLists (marked in use and empty, as Fld_InitQuadLists
+does); the part data and vertices in layerGlowPrims; the effects and unit objects in the overlay's
+work area; the party's animation buffers, and the party group ctx->groups.group[GROUP_PARTY]
 ================
 */
 void Btl_InitCtx( btlCtx_t *ctx )
@@ -658,15 +657,15 @@ void Btl_InitCtx( btlCtx_t *ctx )
     u8              *pool;
 
     memset( ctx, 0, sizeof( *ctx ) );
-    ctx->unk_7534 = D_800D2748;
-    ctx->unk_7538 = D_800D274C;
-    ctx->unk_753C = D_800D2750;
+    ctx->tmdColor = btlTmdColorInit;
+    ctx->colorGT3 = btlColorGT3Init;
+    ctx->colorG3 = btlColorG3Init;
     ctx->centre = btlCentreInit;
     ctx->turn = btlTurnInit;
     ctx->shadowMatrix = btlShadowInit;
     Btl_ResetScreen( ctx );
     for ( i = 0; i < 2; i++ ) {
-        pool = (u8 *)D_800EB9D8[i];
+        pool = (u8 *)layerTilePrims[i];
         btlModelFT3s[i] = (POLY_FT3 *)pool;
         pool += 512 * sizeof( POLY_FT3 );
         btlNumPrims[i] = (POLY_FT4 *)pool;
@@ -674,7 +673,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
         btlDrModes[i] = (DR_MODE *)pool;
     }
     for ( i = 0; i < 2; i++ ) {
-        pool = (u8 *)D_80106538[i];
+        pool = (u8 *)layerUpperPrims[i];
         btlModelF3s[i] = (POLY_F3 *)pool;
         pool += 512 * sizeof( POLY_F3 );
         btlLinePrims[i] = (LINE_G2 *)pool;
@@ -687,7 +686,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
     btlModels = (btlModel_t *)pool;
     pool += 72 * sizeof( btlModel_t );
     btlLineSets = (btlLineSet_t *)pool;
-    pool = (u8 *)D_800F7F28;
+    pool = (u8 *)layerGlowPrims;
     btlLines = (btlLine_t *)pool;
     pool += 256 * sizeof( btlLine_t );
     ctx->shadowVerts = (SVECTOR *)pool;
@@ -700,7 +699,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
     for ( i = 0; i < 3; i++ ) {
         ctx->animBufs[i] = (u8 *)quadAreas + i * BTL_ANIM_BUF_SIZE;
     }
-    D_800D3020 = pool;
+    btlWorkFree = pool;
     ctx->party = &ctx->groups.group[GROUP_PARTY];
     btlEffectsLeft = 0;
 }
@@ -710,7 +709,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
 Btl_InitField
 
 Sets up the field model of the battle: file 0 of kind 1 in ctx->fieldTex, its textures at
-0x1C0, 0x100 with CLUT row 0x1ED, the view unk_6D68, the grey colour 0x80 (red for field 10)
+0x1C0, 0x100 with CLUT row 0x1ED, the view fieldView, the grey colour 0x80 (red for field 10)
 and the colour of fieldDefs[btlBackdropId]. The 8 bytes at sp+0x18 that nothing touches are a
 declared local (decision B3); RECT is a guess, as in Btl_InitAnimObjs
 ================
@@ -725,7 +724,7 @@ s32 Btl_InitField( btlCtx_t *ctx )
     file = Btl_GetFile( 1, 0 );
     tex = &ctx->fieldTex;
     ctx->fieldTex.data = (u8 *)file;
-    ctx->fieldTex.unk_8 = (u8 *)file + file[1];
+    ctx->fieldTex.recs = (u8 *)file + file[1];
     ctx->fieldTex.verts = tex->data + ( (u_long *)tex->data )[2];
     Btl_SetFieldTexture( tex, 0x1C0, 0x100, 0, 0x1ED, 0 );
     ctx->fieldFlags = 1;
@@ -810,7 +809,7 @@ s32 Btl_InitAnimObjs( btlCtx_t *ctx )
         mdl->entrySet = -1;
         mdl->shown = 1;
         mdl->entry = 0;
-        mdl->unk_15 = 0;
+        mdl->paused = 0;
         mdl->loops = 0;
         obj->anim.scale.vz = 0x1000;
         obj->anim.scale.vy = 0x1000;
@@ -1005,7 +1004,7 @@ s32 Btl_InitParty( btlCtx_t *ctx )
     step = Btl_RunPartyHandler;
     group = &ctx->groups.group[GROUP_PARTY];
     group->index = GROUP_PARTY;
-    group->unk_6 = 0;
+    group->menuChoice = 0;
     group->name = 0;
     group->count = partySize;
     Btl_BuildPartyList();
@@ -1027,11 +1026,11 @@ s32 Btl_InitParty( btlCtx_t *ctx )
         Btl_ResetAbilities( unit, 0 );
         unit->radius = 50;
         unit->height = 50;
-        unit->unk_109[0] = 0;
-        unit->unk_109[1] = 0;
-        unit->unk_10B = 0;
-        unit->unk_10C = 0;
-        unit->unk_1D4 = 0;
+        unit->stealItem = 0;
+        unit->stealChance = 0;
+        unit->dropItem = 0;
+        unit->dropChance = 0;
+        unit->stolenGella = 0;
         unit->sizeKind = 2;
         unit->hits = 0;
         unit->hitAmount = 0;
@@ -1044,11 +1043,11 @@ s32 Btl_InitParty( btlCtx_t *ctx )
         unit->offset.vx = 0;
         unit->offset.vy = -50;
         unit->offset.vz = 0;
-        unit->unk_178.vx = 0;
-        unit->unk_178.vy = -70;
-        unit->unk_178.vz = -15;
-        memset( &unit->unk_188, 0, 4 );
-        unit->unk_18C = 16;
+        unit->camOffset.vx = 0;
+        unit->camOffset.vy = -70;
+        unit->camOffset.vz = -15;
+        memset( &unit->fileIds, 0, 4 );
+        unit->beatenAnim = 16;
         unit->handler = 0;
         unit->stepFn = step;
         unit->objId = i;
@@ -1077,7 +1076,7 @@ void func_80068394( void )
 Btl_InitGroups
 
 Sets up the groups of the battle file btlFile as ctx->groups.group[0..]: their list
-ctx->groups.ids, then per group its record's units, each pointing at the record (unk_8), with
+ctx->groups.ids, then per group its record's units, each pointing at the record (def), with
 its stats, states and gauges (99), its start from its slot (y at most 0), its offsets from the
 record, step handler Btl_RunMonsterHandler and model id 3
 ================
@@ -1107,7 +1106,7 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
         rec = &btlFile->groups[g];
         group = &list->group[g];
         group->index = g;
-        group->unk_6 = 0;
+        group->menuChoice = 0;
         group->name = rec->monster.name;
         group->count = rec->monster.count;
         for ( i = 0; i < group->count; i++ ) {
@@ -1129,10 +1128,10 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             Btl_SetupElements( unit, 0 );
             Btl_UpdateGauge( unit, GAUGE_RESET );
             Btl_ResetAbilities( unit, 0 );
-            unit->unk_109[0] = rec->monster.unk_80[2];
-            unit->unk_109[1] = rec->monster.unk_80[3];
-            unit->unk_10B = rec->monster.unk_80[4];
-            unit->unk_10C = rec->monster.unk_85;
+            unit->stealItem = rec->monster.stealItem;
+            unit->stealChance = rec->monster.stealChance;
+            unit->dropItem = rec->monster.dropItem;
+            unit->dropChance = rec->monster.dropChance;
             unit->radius = rec->monster.radius * 10;
             unit->height = rec->monster.height * 10;
             unit->sizeKind = rec->monster.sizeKind;
@@ -1147,14 +1146,14 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             unit->home.vx = slot->x;
             unit->home.vy = slot->y;
             unit->home.vz = slot->z;
-            unit->offset.vx = rec->monster.unk_14;
-            unit->offset.vy = rec->monster.unk_18;
-            unit->offset.vz = rec->monster.unk_1C;
-            unit->unk_178.vx = rec->monster.unk_20;
-            unit->unk_178.vy = rec->monster.unk_24;
-            unit->unk_178.vz = rec->monster.unk_28;
-            unit->unk_18C = rec->monster.unk_8A;
-            unit->unk_188 = slot->files.word;
+            unit->offset.vx = rec->monster.offsetX;
+            unit->offset.vy = rec->monster.offsetY;
+            unit->offset.vz = rec->monster.offsetZ;
+            unit->camOffset.vx = rec->monster.camOffsetX;
+            unit->camOffset.vy = rec->monster.camOffsetY;
+            unit->camOffset.vz = rec->monster.camOffsetZ;
+            unit->beatenAnim = rec->monster.beatenAnim;
+            unit->fileIds = slot->files.word;
             unit->handler = 0;
             unit->stepFn = step;
             Btl_ClearMove( &unit->move );
@@ -1269,15 +1268,15 @@ Btl_Reset
 
 Resets parts of the battle by the bits of what: 0x1 the state flags and counters (with system
 flag 0x2 flags 0x9, and 0x10 or 0x30 for a btlEncounter listed in eventEncounters; else
-Btl_RollSurprise) and every unit's unk_100; 0x2 the units and the party order; 0x4 the handlers 2,
-3 and 10; 0x8 unk_28 and handler 11
+Btl_RollSurprise) and every unit's flags; 0x2 the units and the party order; 0x4 the handlers 2,
+3 and 10; 0x8 orderPos and handler 11
 ================
 */
 void Btl_Reset( btlCtx_t *ctx, s32 what )
 {
     btlGroup_t          *group;
     btlUnit_t           *unit;
-    s32                 id;     // the unit's index in its group's unk_1C, in both loops
+    s32                 id;     // the unit's index in its group's unit, in both loops
     s32                 i;
     s32                 j;
 
@@ -1437,11 +1436,11 @@ void Btl_Enter( void )
     Btl_OpenBoxes( ctx );
     Gfx_StartFade( 1 );
     D_800D2CF4 = 0;
-    D_800D2D78 = 0;
+    btlFrameMode = BTLMODE_RUN;
     D_800D2D2C = 0;
     D_800D2CF8 = 0;
     D_800D2D7C = 0;
-    D_800D2CD8 = 0;
+    actingObjId = 0;
     D_800D2D5C = 0;
     D_800D2D40 = 0x40;
     D_800D2D54 = 0;
@@ -1494,9 +1493,9 @@ void Btl_Leave( void )
 Btl_Frame
 
 The battle's frame with the buttons pad (kept in btlButtons and ctx->buttons, the new presses
-in unk_752C): waits for the read of Btl_Enter first; in camera mode (D_800D2D78 0x80, left
-with button 0x08000000) the buttons move the camera; in mode 0 runs the state handler, the
-effects and the camera and light handlers, in mode 1 counts D_800D2E50 down. Returns pad
+in pressed): waits for the read of Btl_Enter first; in BTLMODE_CAMERA (btlFrameMode; left with
+button 0x08000000) the buttons move the camera; in BTLMODE_RUN runs the state handler, the
+effects and the camera and light handlers, in BTLMODE_HOLD counts btlHoldFrames down. Returns pad
 ================
 */
 s32 Btl_Frame( u32 pad )
@@ -1515,17 +1514,17 @@ s32 Btl_Frame( u32 pad )
     }
     ctx->pressed = ~ctx->buttons & pad;
     ctx->buttons = pad;
-    if ( D_800D2D78 & 0x80 ) {
+    if ( btlFrameMode & BTLMODE_CAMERA ) {
         if ( pad & 0x08000000 ) {
             pad &= ~0x08000000;
-            D_800D2D78 &= ~0x80;
+            btlFrameMode &= ~BTLMODE_CAMERA;
         }
         Btl_PadCamera( pad, ctx );
     }
-    switch ( D_800D2D78 ) {
-    case 0:
+    switch ( btlFrameMode ) {
+    case BTLMODE_RUN:
         if ( ( debugFlags & 0x1 ) && ( pad & 0x08000000 ) ) {
-            D_800D2D78 = 0x80;
+            btlFrameMode = BTLMODE_CAMERA;
         }
         ctx->stateFn( ctx->state, ctx );
         Btl_ListEffects();
@@ -1539,9 +1538,9 @@ s32 Btl_Frame( u32 pad )
         Btl_RunLight( ctx, &ctx->light );
         Btl_AnimateObjs( ctx );
         break;
-    case 1:
-        if ( --D_800D2E50 == 0 ) {
-            D_800D2D78 = 0;
+    case BTLMODE_HOLD:
+        if ( --btlHoldFrames == 0 ) {
+            btlFrameMode = BTLMODE_RUN;
         }
         break;
     }
@@ -2070,7 +2069,7 @@ void Btl_AddBoxes( void )
 ================
 Btl_OpenBoxes
 
-Opens the panels of btlMsgBox and btlStatusBox again and clears their unk_0 and unk_24; after
+Opens the panels of btlMsgBox and btlStatusBox again and clears their state and timer; after
 each, frees ctx's eleven number records
 ================
 */
@@ -2112,9 +2111,9 @@ void Btl_CloseBoxes( void )
 ================
 Btl_DrawBoxes
 
-Draws the two battle panels into ot[4] of main()'s OTs: btlMsgBox (while unk_24 counts down;
-flag 0x2 holds it at 127) with its text centred by width unk_28 (or 248 from x 8) and, with
-flag 0x4, the icon of entry unk_3 beside it, closed by flag 0x1 when ctx->pressed has 0x80;
+Draws the two battle panels into ot[4] of main()'s OTs: btlMsgBox (while timer counts down;
+flag 0x2 holds it at 127) with its text centred by width textW (or 248 from x 8) and, with
+flag 0x4, the icon of item icon beside it, closed by flag 0x1 when ctx->pressed has 0x80;
 then btlStatusBox over a grey semi-transparent backdrop (buffer buf's second btlBackdrops)
 ================
 */
@@ -2337,7 +2336,7 @@ void Btl_StackNums( btlCtx_t *ctx, u8 *list, u8 n, s32 kind )
     for ( i = 0; i < n; i++ ) {
         num = &ctx->nums[list[i]];
         obj = &btlObjs[num->objId];
-        // BUG: scale keeps the previous record's value (or none) when unk_58 is 0
+        // BUG: scale keeps the previous record's value (or none) when depth is 0
         if ( obj->depth != 0 ) {
             scale = 0x4000 / obj->depth;
         }
@@ -2373,8 +2372,8 @@ Draws the number records ctx->nums into ot[4] of main()'s OTs (sprites from btlN
 first counts the live ones per btlObjs record (numCounts) and lists them, the party's
 (records 0..2, units in partyList) and the others', for Btl_StackNums to stack; then kind 0
 fades out by 0x10 a frame, kinds 4..6 are drawn at their record's screen position, scaled by
-the record's depth (0x4000 / unk_58, 0x40..0x80) and grown by unk_4E, each sprite turning
-about its middle by unk_44 (CLUT row 13, 14 for kind 5, the font's for kind 6)
+the record's depth (0x4000 / depth, 0x40..0x80) and grown by grow, each sprite turning
+about its middle by turn (CLUT row 13, 14 for kind 5, the font's for kind 6)
 ================
 */
 void Btl_DrawNums( btlCtx_t *ctx, u_long **ot, s32 buf )

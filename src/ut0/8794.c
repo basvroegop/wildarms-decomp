@@ -186,7 +186,7 @@ void Card_Save( void )
         D_801BFA1C = 0;
         break;
     case CARD_STEP_ERROR:
-        Menu_DrawText( (u8 *)D_800195B0[14], 0xC0, 0x1F4, 15, 0, textColour | 0x300 );
+        Menu_DrawText( (u8 *)cardTexts[14], 0xC0, 0x1F4, 15, 0, textColour | 0x300 );
         D_801BFA1E++;
         break;
     }
@@ -252,7 +252,7 @@ void Card_Load( void )
         D_801BFA1C = 0;
         break;
     case CARD_STEP_ERROR:
-        Menu_DrawText( (u8 *)D_800195B0[15], 0xC0, 0x1F4, 15, 0, textColour | 0x300 );
+        Menu_DrawText( (u8 *)cardTexts[15], 0xC0, 0x1F4, 15, 0, textColour | 0x300 );
         D_801BFA1E++;
         break;
     }
