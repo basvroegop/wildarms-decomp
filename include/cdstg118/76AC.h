@@ -23,7 +23,7 @@ extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 extern DR_TWIN              D_8015A5D8[2][2];   // per buffer: the strips' texture windows
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
-extern s16                  D_8015B00C[2];  // Map_StepHoppers's two timers (guess: an array)
+extern s16                  D_8015B00C[2];  // Map_StepHoppers' two timers (guess: an array)
 extern progRec_t        *D_8015B010;    // the record that counts them
 
 // this unit's .data (still asm)

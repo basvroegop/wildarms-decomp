@@ -8,6 +8,8 @@
 /*
 ================
 Map_ToggleActorsHeld
+
+For a script: lets the actors stand still, or move again (RUNF_ACTORS_HELD)
 ================
 */
 void Map_ToggleActorsHeld( void )
@@ -19,8 +21,8 @@ void Map_ToggleActorsHeld( void )
 ================
 Map_StartTintFlicker
 
-Init handler: takes the first free record for handler n, brightness 128 moving by 2 (turning
-by -1), and starts main's colour fade (mapTint) at grey 128
+Start handler: takes the first free record for handler n, brightness 128 moving by 2 (turning by
+-1), and starts the map's tint (mapTint) at grey 128
 ================
 */
 void Map_StartTintFlicker( s32 n )
@@ -50,9 +52,9 @@ void Map_StartTintFlicker( s32 n )
 ================
 Map_StepTintFlicker
 
-Update handler of Map_StartTintFlicker's record: a record turned off (unk_4 < 0) is freed; else
-moves the brightness unk_14 by unk_18 and turns back (at twice unk_16) once it leaves 104..176;
-the first two components of main's colour fade get it
+Step handler of Map_StartTintFlicker's record: a record turned off (id < 0) is freed; else moves
+the brightness unk_14 by unk_18 and turns back (at twice unk_16) once it leaves 104..176; the
+first two components of the map's tint (mapTint) get it
 ================
 */
 void Map_StepTintFlicker( progRec_t *rec )
@@ -87,8 +89,8 @@ void Map_StepTintFlicker( progRec_t *rec )
 ================
 Map_StartRedFlicker
 
-Init handler: takes the first free record for handler n, brightness 128 moving by 2 (turning
-by -1), and starts main's colour fade (mapTint) at 240, 128, 128
+Start handler: takes the first free record for handler n, brightness 128 moving by 2 (turning by
+-1), and starts the map's tint (mapTint) at 240, 128, 128
 ================
 */
 void Map_StartRedFlicker( s32 n )
@@ -118,8 +120,8 @@ void Map_StartRedFlicker( s32 n )
 ================
 Map_StepRedFlicker
 
-Update handler of Map_StartRedFlicker's record: as Map_StepTintFlicker, within 88..128, for the
-last two components of main's colour fade
+Step handler of Map_StartRedFlicker's record: as Map_StepTintFlicker, within 88..128, for the last
+two components of the map's tint (mapTint)
 ================
 */
 void Map_StepRedFlicker( progRec_t *rec )
@@ -154,8 +156,8 @@ void Map_StepRedFlicker( progRec_t *rec )
 ================
 Map_StartSparkSource
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_10 cleared
+Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+cleared
 ================
 */
 void Map_StartSparkSource( s32 id )
@@ -178,9 +180,9 @@ void Map_StartSparkSource( s32 id )
 ================
 Map_StepSparkSource
 
-Update handler: a record turned off (unk_4 < 0) is freed; else every fourth frame gives the
-first free record handler 4 at a random place (x 96..216, y 112..168, in steps of 8), with its
-own animation record (resource 402, entry 13) there on the screen
+Step handler: a record turned off (id < 0) is freed; else every fourth frame gives the first free
+record handler 4 at a random place (x 96..216, y 112..168, in steps of 8), with its own animation
+record (resource 402, entry 13) there on the screen
 ================
 */
 void Map_StepSparkSource( progRec_t *rec )
@@ -219,7 +221,7 @@ void Map_StepSparkSource( progRec_t *rec )
 ================
 Map_StepSpark
 
-Update handler of Map_StepSparkSource's records: keeps the animation at the record's place on the
+Step handler of Map_StepSparkSource's records: keeps the animation at the record's place on the
 screen, for 31 frames
 ================
 */
@@ -236,8 +238,8 @@ void Map_StepSpark( progRec_t *rec )
 ================
 Map_StartFlashSource
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_10 cleared
+Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+cleared
 ================
 */
 void Map_StartFlashSource( s32 id )
@@ -260,9 +262,9 @@ void Map_StartFlashSource( s32 id )
 ================
 Map_StepFlashSource
 
-Update handler: a record turned off (unk_4 < 0) is freed; else every fourth frame gives the
-first free record handler 6 with its own animation record (resource 402, entry 16) at a random
-place on the screen (steps of 16)
+Step handler: a record turned off (id < 0) is freed; else every fourth frame gives the first free
+record handler 6 with its own animation record (resource 402, entry 16) at a random place on the
+screen (steps of 16)
 ================
 */
 void Map_StepFlashSource( progRec_t *rec )
@@ -299,7 +301,7 @@ void Map_StepFlashSource( progRec_t *rec )
 ================
 Map_StepOneShot
 
-Update handler of Map_StepFlashSource's records: ends them after 40 frames
+Step handler of Map_StepFlashSource's records: ends them after 40 frames
 ================
 */
 void Map_StepOneShot( progRec_t *rec )

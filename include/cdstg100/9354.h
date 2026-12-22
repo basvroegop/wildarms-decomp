@@ -12,7 +12,7 @@ void Map_StepFloaters( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern mapPlace_t           D_80158BE8[6];  // the places of Map_StartFloaters's records
+extern mapPlace_t           floaterPlaces[6]; // the places of Map_StartFloaters' records
 extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 extern DR_MODE              D_80159660[2];  // per buffer: the draw mode of the sprites
 extern SPRT                 D_80159678[2][4];   // per buffer: four sprites

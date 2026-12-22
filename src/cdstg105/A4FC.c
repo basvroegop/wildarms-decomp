@@ -9,9 +9,9 @@
 ================
 func_801594FC
 
-Init handler: takes the first free record for handler n, without an animation, and sets up both
-buffers' two semi-transparent shaded quads (the left one black on its left edge and grey 0xC0
-on its right, the right one the other way round) and their draw mode
+Start handler: takes the first free record for handler n, without an animation, and sets up both
+buffers' two semi-transparent shaded quads (the left one black on its left edge and grey 0xC0 on
+its right, the right one the other way round) and their draw mode
 ================
 */
 void func_801594FC( s32 n )
@@ -55,9 +55,9 @@ void func_801594FC( s32 n )
 ================
 func_80159610
 
-Update handler of func_801594FC's record: unless main's flags 0x60000000, the buffer's two
-halves of the screen and their draw mode into entry 1 of the third ordering table, their bright
-edges at grey 48 times script variable 0. A record with a negative id ends
+Step handler of func_801594FC's record: unless a battle or a screen is on, the buffer's two halves
+of the screen and their draw mode into entry 1 of the third ordering table, their bright edges at
+grey 48 times script variable 0. A record with a negative id ends
 ================
 */
 void func_80159610( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -127,7 +127,7 @@ int main( int argc, char **argv )
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )

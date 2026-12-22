@@ -27,6 +27,8 @@ void func_8015D7B4( void )
 /*
 ================
 Map_SetHurtSound
+
+For a script: a hurting floor sounds with the map's sound 14
 ================
 */
 void Map_SetHurtSound( void )

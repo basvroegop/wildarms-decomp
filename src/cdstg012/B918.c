@@ -7,6 +7,8 @@
 /*
 ================
 Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 3
 ================
 */
 void Map_SetFootprintSound( void )
@@ -29,8 +31,8 @@ int main( int argc, char **argv )
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )
@@ -46,6 +48,8 @@ void Map_PushTouchedActor( void )
 /*
 ================
 Map_SetStepSound
+
+For a script: the leader's steps sound with the map's sound 2
 ================
 */
 void Map_SetStepSound( void )
@@ -56,6 +60,8 @@ void Map_SetStepSound( void )
 /*
 ================
 Map_ResetStepSound
+
+For a script: the leader's steps sound as usual again
 ================
 */
 void Map_ResetStepSound( void )
@@ -66,6 +72,8 @@ void Map_ResetStepSound( void )
 /*
 ================
 Map_TeachForce
+
+For a script: teaches the party Jack's "Sonic Vision" (forceRecord_t.known)
 ================
 */
 void Map_TeachForce( void )

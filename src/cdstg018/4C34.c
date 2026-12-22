@@ -57,6 +57,8 @@ INCLUDE_RODATA("asm/cdstg018/nonmatchings/4C34", D_8015109C);
 /*
 ================
 Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 10
 ================
 */
 void Map_SetFootprintSound( void )
@@ -68,9 +70,9 @@ void Map_SetFootprintSound( void )
 ================
 Map_StartLightBeams
 
-Init handler: a record of handler -n (turned off) is turned on again as n; else the first free
-record takes handler n, and the first time also sets up both buffers' six semi-transparent
-quads (three pairs, each lit at a different corner) and their draw mode (as cdstg037's
+Start handler: a record of handler -n (turned off) is turned on again as n; else the first free
+record takes handler n, and the first time also sets up both buffers' six semi-transparent quads
+(three pairs, each lit at a different corner) and their draw mode (as cdstg037's
 Map_StartLightBeams)
 ================
 */
@@ -131,7 +133,7 @@ void Map_StartLightBeams( s32 n )
 ================
 Map_StepLightBeams
 
-Update handler of Map_StartLightBeams's record: unless main's flags 0x60000000 (a record turned
+Step handler of Map_StartLightBeams' record: unless a battle or a screen is on (a record turned
 off is freed), places the six quads at their corners of D_80155868 about the spot D_8015580C of
 the interface's unk_30, in map coordinates, and adds them and their draw mode to entry 1 of the
 fourth ordering table (as cdstg037's Map_StepLightBeams). The corners are locals of their own:
@@ -188,9 +190,9 @@ void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTwoLayerScroll
 
-Init handler: takes the first free record for handler n with unk_C and unk_1C at -0x800, and
-sets up both buffers' two sprites (320 x 384, each with a texture window of its 128 x 128
-tile), their draw mode, and a texture window of the whole page after them
+Start handler: takes the first free record for handler n with unk_C and unk_1C at -0x800, and sets
+up both buffers' two sprites (320 x 384, each with a texture window of its 128 x 128 tile), their
+draw mode, and a texture window of the whole page after them
 ================
 */
 void Map_StartTwoLayerScroll( s32 n )
@@ -236,11 +238,11 @@ void Map_StartTwoLayerScroll( s32 n )
 ================
 Map_StepTwoLayerScroll
 
-Update handler of Map_StartTwoLayerScroll's record: adds the buffer's page window, both sprites with
-their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at
-unk_C / 16 and unk_1C / 16 below the screen offset. While script variable 4 is 0, variable 3
-(their brightness) goes up by 1 a frame to 0x80. Both offsets scroll against the player's z
-step, the second at half the speed, and wrap in -0x800..0
+Step handler of Map_StartTwoLayerScroll's record: adds the buffer's page window, both sprites with
+their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at unk_C / 16
+and unk_1C / 16 below the screen offset. While script variable 4 is 0, variable 3 (their
+brightness) goes up by 1 a frame to 0x80. Both offsets scroll against the player's z step, the
+second at half the speed, and wrap in -0x800..0
 ================
 */
 void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -351,7 +353,7 @@ void func_801547D8( s32 i )
 ================
 func_80154AB8
 
-Init handler: the turn, move (0, 0, 0x200) and scale (1.0) of func_80154FD4 and the colour pick
+Start handler: the turn, move (0, 0, 0x200) and scale (1.0) of func_80154FD4 and the colour pick
 D_80157A98 start again; the first free record takes handler n, and both buffers' 64 lines
 (semi-transparent, grey 128; func_801545D0) and 64 tiles (2 x 2, semi-transparent, grey 128;
 func_801547D8) are set up
@@ -470,11 +472,10 @@ void func_80154F1C( LINE_F2 *line, TILE *tile, s32 i )
 ================
 func_80154FD4
 
-Update handler: unless main's flag 0x40000000 is set, turns the streaks (by -8 a frame down to
--0x400 about x while script variable 0 is 1), scales and moves them (D_80157A38, D_80157A40,
-D_80157A50 through D_80157A60), and adds every streak's line (unless hidden) and tile, in its
-colour, to entry 509 of the first ordering table; then moves them (func_80154C40) and the
-colour pick D_80157A98 on
+Step handler: unless a battle is on, turns the streaks (by -8 a frame down to -0x400 about x while
+script variable 0 is 1), scales and moves them (D_80157A38, D_80157A40, D_80157A50 through
+D_80157A60), and adds every streak's line (unless hidden) and tile, in its colour, to entry 509 of
+the first ordering table; then moves them (func_80154C40) and the colour pick D_80157A98 on
 ================
 */
 void func_80154FD4( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -543,9 +544,9 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_StartActorGlide
 
-Init handler: takes the first free record for handler n, without an animation, at the place of
-the actor of kind 58, 32 on in z (in 16ths), with a step of 4 per unit in the direction of
-script variable 5 (unk_14 its sine, unk_16 its cosine part; as cdstg087's Map_StartActorGlide)
+Start handler: takes the first free record for handler n, without an animation, at the place of
+the actor of kind 58, 32 on in z (in 16ths), with a step of 4 per unit in the direction of script
+variable 5 (unk_14 its sine, unk_16 its cosine part; as cdstg087's Map_StartActorGlide)
 ================
 */
 void Map_StartActorGlide( s32 n )
@@ -575,7 +576,7 @@ void Map_StartActorGlide( s32 n )
 ================
 Map_StepActorGlide
 
-Update handler of Map_StartActorGlide's record: unless main's flags 0x60000000, puts the actor of
+Step handler of Map_StartActorGlide's record: unless a battle or a screen is on, puts the actor of
 kind 59 at the record's place, then moves the place by its step. A record with a negative id ends
 (as cdstg088's Map_StepActorGlide)
 ================

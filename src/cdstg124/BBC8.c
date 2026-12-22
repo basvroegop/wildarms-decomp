@@ -30,7 +30,7 @@ void Map_PlaceInwardSpark( progRec_t *rec, s32 speed )
 ================
 Map_StartInwardSpark
 
-Init handler: takes the first free record for handler n, with its own animation record, and
+Start handler: takes the first free record for handler n, with its own animation record, and
 starts it (Map_PlaceInwardSpark, speed 16)
 ================
 */
@@ -54,9 +54,9 @@ void Map_StartInwardSpark( s32 n )
 ================
 Map_StepInwardSpark
 
-Update handler of func_80158A94's record: the animation falls in towards the point 64 above the
+Step handler of func_80158A94's record: the animation falls in towards the point 64 above the
 screen's centre, faster each frame (unk_14, up to 64), and starts again once within 8 (or the
-record ends, when unk_4 is negative)
+record ends, when id is negative)
 ================
 */
 void Map_StepInwardSpark( progRec_t *rec )
@@ -106,7 +106,7 @@ void Map_PlaceOutwardSpark( progRec_t *rec, s32 speed )
 ================
 Map_StartOutwardSpark
 
-Init handler: takes the first free record for handler n, with its own animation record, and
+Start handler: takes the first free record for handler n, with its own animation record, and
 starts it (Map_PlaceOutwardSpark, speed 16)
 ================
 */
@@ -130,9 +130,9 @@ void Map_StartOutwardSpark( s32 n )
 ================
 Map_StepOutwardSpark
 
-Update handler of Map_StartOutwardSpark's record: the animation flies out from the point 72 above
+Step handler of Map_StartOutwardSpark's record: the animation flies out from the point 72 above
 the screen's centre, faster each frame (unk_14, up to 64), and starts again once at radius 192 (or
-the record ends, when unk_4 is negative)
+the record ends, when id is negative)
 ================
 */
 void Map_StepOutwardSpark( progRec_t *rec )
@@ -161,9 +161,9 @@ void Map_StepOutwardSpark( progRec_t *rec )
 ================
 Map_StartFallers
 
-Init handler: starts up to 8 free records with handler n, each with its own animation record
-(resource 400, entry 25) at a random point above the top of the screen and a random fall speed
-of 32..63 in unk_16
+Start handler: starts up to 8 free records with handler n, each with its own animation record
+(resource 400, entry 25) at a random point above the top of the screen and a random fall speed of
+32..63 in unk_16
 ================
 */
 void Map_StartFallers( s32 n )
@@ -199,9 +199,9 @@ void Map_StartFallers( s32 n )
 ================
 Map_StepFallers
 
-Update handler: lets the record's animation fall by unk_16 (in 16ths) against the player's
-step, and starts it again at a random point above the top once it is past the
-bottom (or ends the record, when unk_4 is negative)
+Step handler: lets the record's animation fall by unk_16 (in 16ths) against the player's step, and
+starts it again at a random point above the top once it is past the bottom (or ends the record,
+when id is negative)
 ================
 */
 void Map_StepFallers( progRec_t *rec )
@@ -227,7 +227,7 @@ void Map_StepFallers( progRec_t *rec )
 ================
 Map_StartScreenRisers
 
-Init handler: starts up to 8 free records with handler n: the slot in unk_10 and unk_1C, the
+Start handler: starts up to 8 free records with handler n: the slot in unk_10 and unk_1C, the
 count in unk_8, a random direction (0 or 1) in unk_18 and a delay of 1, 5, 9, ... in unk_1E
 ================
 */
@@ -261,7 +261,7 @@ void Map_StartScreenRisers( s32 n )
 ================
 Map_StepScreenRisers
 
-Update handler of Map_StartScreenRisers's records: after the delay unk_1E, takes animation record
+Step handler of Map_StartScreenRisers' records: after the delay unk_1E, takes animation record
 unk_1C (resource 602, entry 3) at a random place on the screen, with a random speed in unk_14;
 then drifts it up and sideways (by unk_18), and waits again (unk_1E 1, no animation) once the
 animation has played its entry to the end
@@ -311,7 +311,7 @@ void Map_StepScreenRisers( progRec_t *rec )
 ================
 Map_StartPlaceRisers
 
-Init handler: starts up to 4 free records with handler n: unk_18 from the script variable
+Start handler: starts up to 4 free records with handler n: unk_18 from the script variable
 scriptBlock.unk_68, the slot in unk_1C and a delay of 1, 17, 33, 49 in unk_1E
 ================
 */
@@ -343,11 +343,11 @@ void Map_StartPlaceRisers( s32 n )
 ================
 Map_StepPlaceRisers
 
-Update handler of Map_StartPlaceRisers's records: after the delay unk_1E, takes animation record
+Step handler of Map_StartPlaceRisers' records: after the delay unk_1E, takes animation record
 unk_1C (resource 400, entry 23) near the place D_8015BDD8 / D_8015BDE8 of index unk_18, with a
-random speed in unk_14; then drifts it up and away from the place sideways. Once the animation
-is stopped or has played its entry to the end it waits again (unk_1E 1, no animation), or ends
-the record after 300 frames (unk_16)
+random speed in unk_14; then drifts it up and away from the place sideways. Once the animation is
+stopped or has played its entry to the end it waits again (unk_1E 1, no animation), or ends the
+record after 300 frames (unk_16)
 ================
 */
 void Map_StepPlaceRisers( progRec_t *rec )
@@ -401,8 +401,7 @@ void Map_StepPlaceRisers( progRec_t *rec )
 ================
 Map_StartRepeatSound
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_10 cleared
+Takes the first free record for effect n, without an animation, its frame count unk_10 cleared
 ================
 */
 void Map_StartRepeatSound( s32 id )
@@ -424,6 +423,8 @@ void Map_StartRepeatSound( s32 id )
 /*
 ================
 Map_StepRepeatSound
+
+Plays system sound 9 every 30 frames, until the effect is turned off (id < 0)
 ================
 */
 void Map_StepRepeatSound( progRec_t *rec )
@@ -474,7 +475,7 @@ int main( int argc, char **argv )
 ================
 Map_MoveActorsDown
 
-Every actor of the kind in script variable 18: 64 further in z
+For a script: moves every actor of kind script variable 18 down by 64 (z)
 ================
 */
 void Map_MoveActorsDown( void )
@@ -493,6 +494,8 @@ void Map_MoveActorsDown( void )
 /*
 ================
 Map_SetHurtSound
+
+For a script: a hurting floor sounds with the map's sound 14
 ================
 */
 void Map_SetHurtSound( void )

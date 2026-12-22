@@ -35,7 +35,7 @@ extern SVECTOR              D_80159CE8[64];     // the second grid's points
 extern DR_TWIN              D_80159EE8[2][2];   // per buffer: the second grid's texture windows
 
 // this unit's .data (still asm)
-extern s32                  D_801567A0;     // the frame count of Map_StepTwinGrids's scroll
+extern s32                  D_801567A0;     // the frame count of Map_StepTwinGrids' scroll
 extern DR_MODE              D_80156800[2];  // per buffer: the draw mode of D_80156818
 extern POLY_G4              D_80156818[2];  // per buffer: a quad over the screen
 

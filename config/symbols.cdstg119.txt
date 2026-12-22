@@ -83,5 +83,6 @@ Map_StartKnockBack = 0x8015B920; // type:func
 Map_StepKnockBack = 0x8015B968; // type:func
 Map_PushTouchedActor = 0x8015BA38; // type:func
 Map_ReleaseActors = 0x8015BAA4; // type:func
+layerSpots = 0x8015BEA4;
 mapHandlers = 0x8015BEC0;
 mapRecs = 0x8015BF00;

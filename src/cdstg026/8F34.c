@@ -7,6 +7,8 @@
 /*
 ================
 Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 2
 ================
 */
 void Map_SetFootprintSound( void )

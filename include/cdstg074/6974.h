@@ -14,7 +14,7 @@ void Map_StepLayerBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern mapPlace_t           D_8015646C[6];  // the places of Map_StartFloaters's records
+extern mapPlace_t           floaterPlaces[6]; // the places of Map_StartFloaters' records
 extern mapHandler_t         mapHandlers[3]; // the program's effects, by number
 extern DR_MODE              D_801564E8[2];  // per buffer: the draw mode of the sprites
 extern SPRT                 D_80156500[2][4];   // per buffer: four sprites

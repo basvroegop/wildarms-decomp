@@ -9,9 +9,9 @@
 ================
 Map_StartAnimRing
 
-Init handler: takes the first eight free records for handler n, each with its own angle (0x200
-apart, in unk_10), radii unk_1A and unk_1C of 0, and its own animation record (resource 400,
-entry 20)
+Start handler: takes the first eight free records for handler n, each with its own angle (0x200
+apart, in unk_10), radii unk_1A and unk_1C of 0, and its own animation record (resource 400, entry
+20)
 ================
 */
 void Map_StartAnimRing( s32 n )
@@ -46,10 +46,10 @@ void Map_StartAnimRing( s32 n )
 ================
 Map_StepAnimRing
 
-Update handler: unless main's flags 0xE0000004, the record's animation circles the point of
-script variables 0 and 1, at radii unk_1A (x) and unk_1C (y), its angle unk_10 going on by 0x40
-a frame. The radii grow by 2 a frame; once the record's id is negative they shrink by 2, and at
-0 the record ends and sets script variable 2 to 1
+Step handler: unless the debug view, a battle, a screen or the menu is on, the record's animation
+circles the point of script variables 0 and 1, at radii unk_1A (x) and unk_1C (y), its angle
+unk_10 going on by 0x40 a frame. The radii grow by 2 a frame; once the record's id is negative
+they shrink by 2, and at 0 the record ends and sets script variable 2 to 1
 ================
 */
 void Map_StepAnimRing( progRec_t *rec )
@@ -106,7 +106,7 @@ int main( int argc, char **argv )
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )

@@ -7,12 +7,12 @@
 
 /*
 ================
-Map_IsText0Emiko
+Map_IsNameRight
 
-1 when the string of script variable 0 is the one D_8015A334 points at ("Demon Gate"), else 0
+1 when the string of script variable 0 is the one rightName points at ("Demon Gate"), else 0
 ================
 */
-s32 Map_IsText0Emiko( void )
+s32 Map_IsNameRight( void )
 {
     char    *a;
     char    *b;
@@ -26,7 +26,7 @@ s32 Map_IsText0Emiko( void )
     while ( *a++ != '\0' ) {
         i++;
     }
-    b = D_8015A334;
+    b = rightName;
     len = 0;
     while ( *b++ != '\0' ) {
         len++;
@@ -35,7 +35,7 @@ s32 Map_IsText0Emiko( void )
         return 0;
     }
     a = mainIface->script->vars[0].str;
-    b = D_8015A334;
+    b = rightName;
     for ( i = 0; i < len; i++ ) {
         if ( *b++ != *a++ ) {
             break;
@@ -48,9 +48,9 @@ s32 Map_IsText0Emiko( void )
 ================
 Map_StartLeaderAnim
 
-Init handler: takes the first free record for handler n and gives it its own animation record
-(resource 400, entry 30) at the party leader's place on the screen (layer record 0's offsets,
-160 and 104 off)
+Start handler: takes the first free record for handler n and gives it its own animation record
+(resource 400, entry 30) at the party leader's place on the screen (layer record 0's offsets, 160
+and 104 off)
 ================
 */
 void Map_StartLeaderAnim( s32 n )
@@ -105,8 +105,8 @@ s32 Map_IsAnimDone( progRec_t *rec )
 ================
 Map_StepLeaderAnim
 
-Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its animation is
-done
+Unless the debug view, a battle, a screen or the menu is on: turns the record off (id 0) once its
+animation is done
 ================
 */
 void Map_StepLeaderAnim( progRec_t *rec )
@@ -121,7 +121,7 @@ void Map_StepLeaderAnim( progRec_t *rec )
 ================
 Map_StartKnockBack
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Takes the first free record for effect n, without an animation (Map_StepKnockBack)
 ================
 */
 void Map_StartKnockBack( s32 id )
@@ -142,6 +142,8 @@ void Map_StartKnockBack( s32 id )
 /*
 ================
 Map_StepKnockBack
+
+Asks main to knock the leader back (MAPREQ_KNOCK_BACK) and ends at once
 ================
 */
 void Map_StepKnockBack( progRec_t *rec )

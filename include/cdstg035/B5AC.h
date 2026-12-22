@@ -26,7 +26,7 @@ extern POLY_FT4             D_8015BF58[2][120]; // per buffer: the wave's strips
 extern DR_TWIN              D_8015E4D8[2][2];   // per buffer: the strips' texture windows
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
-extern s16                  D_8015EF0C[2];  // Map_StepHoppers's two timers (guess: an array)
+extern s16                  D_8015EF0C[2];  // Map_StepHoppers' two timers (guess: an array)
 extern progRec_t        *D_8015EF10;    // the record that counts them
 
 #endif /* CDSTG035_B5AC_H */

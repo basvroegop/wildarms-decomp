@@ -7,12 +7,12 @@
 
 /*
 ================
-Map_IsText0Emiko
+Map_IsNameRight
 
-1 when the string of script variable 0 is the one D_8015C904 points at ("Metal Bird"), else 0
+1 when the string of script variable 0 is the one rightName points at ("Metal Bird"), else 0
 ================
 */
-s32 Map_IsText0Emiko( void )
+s32 Map_IsNameRight( void )
 {
     char    *a;
     char    *b;
@@ -26,7 +26,7 @@ s32 Map_IsText0Emiko( void )
     while ( *a++ != '\0' ) {
         i++;
     }
-    b = D_8015C904;
+    b = rightName;
     len = 0;
     while ( *b++ != '\0' ) {
         len++;
@@ -35,7 +35,7 @@ s32 Map_IsText0Emiko( void )
         return 0;
     }
     a = mainIface->script->vars[0].str;
-    b = D_8015C904;
+    b = rightName;
     for ( i = 0; i < len; i++ ) {
         if ( *b++ != *a++ ) {
             break;
@@ -69,7 +69,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_SetFlag
 
-Sets flag n of the game's flag words (gameFlags)
+Sets flag n of the game (gameFlags)
 ================
 */
 void Map_SetFlag( s32 n )
@@ -81,8 +81,8 @@ void Map_SetFlag( s32 n )
 ================
 Map_TakeActorItem
 
-Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
-actor of kind script variable 1 to -1
+For a script: sets flag 0x1E0 while the leader touches an actor, and takes the item from the
+definition of the first actor of kind script variable 1
 ================
 */
 void Map_TakeActorItem( void )
@@ -118,8 +118,8 @@ void Map_ReleaseActors( void )
 ================
 func_8015BF20
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n, without an animation and with unk_C cleared, and sets up both buffers' sprite (320 x 176,
+Start handler: unless a record already runs handler 1, takes the first free record for handler n,
+without an animation and with unk_C cleared, and sets up both buffers' sprite (320 x 176,
 semi-transparent), its draw mode and two semi-transparent quads on the texture's band below it
 (160 x 64 texels)
 ================
@@ -174,9 +174,9 @@ void func_8015BF20( s32 n )
 ================
 func_8015C084
 
-Update handler of func_8015BF20's record: unless main's flags 0x40000000, the buffer's sprite
-at the view's origin, its draw mode and the two quads on the band below it (176..240; the
-second one mirrored, on the right half) into entry 511 of the first ordering table
+Step handler of func_8015BF20's record: unless a battle is on, the buffer's sprite at the view's
+origin, its draw mode and the two quads on the band below it (176..240; the second one mirrored,
+on the right half) into entry 511 of the first ordering table
 ================
 */
 void func_8015C084( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -209,7 +209,7 @@ void func_8015C084( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartKnockBack
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Takes the first free record for effect n, without an animation (Map_StepKnockBack)
 ================
 */
 void Map_StartKnockBack( s32 id )
@@ -230,6 +230,8 @@ void Map_StartKnockBack( s32 id )
 /*
 ================
 Map_StepKnockBack
+
+Asks main to knock the leader back (MAPREQ_KNOCK_BACK) and ends at once
 ================
 */
 void Map_StepKnockBack( progRec_t *rec )
@@ -242,7 +244,7 @@ void Map_StepKnockBack( progRec_t *rec )
 ================
 Map_StartSparkSource
 
-Init handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with unk_10
 cleared, at the place of the actor of the kind in script variable 0, 32 up in z
 ================
 */
@@ -270,7 +272,7 @@ void Map_StartSparkSource( s32 n )
 ================
 Map_StepSparkSource
 
-Update handler of Map_StartSparkSource's record: every 12 frames (unk_10) takes the first free
+Step handler of Map_StartSparkSource's record: every 12 frames (unk_10) takes the first free
 record for handler 4 as a spark at a random spot within 32 of the record's place, with its own
 animation record (resource 400, entry 36 or 37) there on the screen. A record with a negative id
 ends
@@ -312,7 +314,7 @@ void Map_StepSparkSource( progRec_t *rec )
 ================
 Map_StepSpark
 
-Update handler: unk_C down by one per frame; the animation's offsets are (unk_8, unk_C) less layer
+Step handler: unk_C down by one per frame; the animation's offsets are (unk_8, unk_C) less layer
 record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 40 frames
 ================
 */
@@ -359,6 +361,8 @@ int main( int argc, char **argv )
 /*
 ================
 Map_SetPushSound
+
+For a script: a pushing floor sounds with the map's sound 1
 ================
 */
 void Map_SetPushSound( void )
@@ -369,6 +373,8 @@ void Map_SetPushSound( void )
 /*
 ================
 Map_ClearPushSound
+
+For a script: a pushing floor makes no sound any more
 ================
 */
 void Map_ClearPushSound( void )

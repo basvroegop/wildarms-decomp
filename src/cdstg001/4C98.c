@@ -118,10 +118,10 @@ INCLUDE_RODATA("asm/cdstg001/nonmatchings/4C98", D_80150518);
 ================
 func_80153C98
 
-Init handler: a record that runs handler 1 switches to handler n; else takes the first free
-record for handler n with its scroll unk_8 / unk_C cleared, and sets up both buffers' 5 x 6
-grid of semi-transparent textured quads (their points D_80155990: 64 apart, from -200, -160)
-and two texture windows (the 128 x 128 tile and the whole page)
+Start handler: a record that runs handler 1 switches to handler n; else takes the first free
+record for handler n with its scroll unk_8 / unk_C cleared, and sets up both buffers' 5 x 6 grid
+of semi-transparent textured quads (their points D_80155990: 64 apart, from -200, -160) and two
+texture windows (the 128 x 128 tile and the whole page)
 ================
 */
 void func_80153C98( s32 n )
@@ -187,11 +187,11 @@ INCLUDE_ASM("asm/cdstg001/nonmatchings/4C98", func_80153F40);
 ================
 func_80153F40
 
-Update handler of func_80153C98's record: unless main's flags 0x40000000, or while the layer
-record's unk_0 is set or the player record's escape is 2 or 3, projects the grid into ordering
-table 0 (entry 511) inside the tile's texture window, each quad 64 x 64 with a quarter of the
-tile, the texture scrolled by unk_8 / 16 and unk_C / 16; then, unless main's flags 4, the
-scroll moves on by 8 plus 16 times the player record's x and z steps
+Step handler of func_80153C98's record: unless a battle is on, or while the layer record's unk_0
+is set or the player record's escape is 2 or 3, projects the grid into ordering table 0 (entry
+511) inside the tile's texture window, each quad 64 x 64 with a quarter of the tile, the texture
+scrolled by unk_8 / 16 and unk_C / 16; then, unless the menu is on, the scroll moves on by 8 plus
+16 times the player record's x and z steps
 
 Parked: exact except the frame. Retail has a 0x20-byte frame of which only the SVECTOR at sp+0
 is used: 16 unused bytes at sp+8 (a VECTOR's size), as in the grid updates of cdstg073 / 125

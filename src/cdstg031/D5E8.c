@@ -9,8 +9,8 @@
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )
@@ -26,6 +26,8 @@ void Map_PushTouchedActor( void )
 /*
 ================
 Map_PlaceRudyOffMap
+
+For a script: puts Rudy (character 0) on map 30, but outside of it (x and z -16)
 ================
 */
 void Map_PlaceRudyOffMap( void )
@@ -81,7 +83,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_StartActorPulse
 
-Init handler: takes the first free record for handler n, brightness 128 rising by 1, and gives
+Start handler: takes the first free record for handler n, brightness 128 rising by 1, and gives
 the first actor of kind script variable 9 its colour (animation flag 8) at grey 128
 ================
 */
@@ -111,8 +113,8 @@ void Map_StartActorPulse( s32 n )
 ================
 Map_StepActorPulse
 
-Update handler of Map_StartActorPulse's record: the actor's grey pulses between 96 and 192 by 1 a
-frame; a record turned off (unk_4 < 0) ends once it is back at 128
+Step handler of Map_StartActorPulse's record: the actor's grey pulses between 96 and 192 by 1 a
+frame; a record turned off (id < 0) ends once it is back at 128
 ================
 */
 void Map_StepActorPulse( progRec_t *rec )

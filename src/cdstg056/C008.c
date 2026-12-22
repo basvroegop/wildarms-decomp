@@ -7,6 +7,8 @@
 /*
 ================
 Map_TeachForce
+
+For a script: teaches the party Cecilia's third Force command (forceRecord_t.known)
 ================
 */
 void Map_TeachForce( void )

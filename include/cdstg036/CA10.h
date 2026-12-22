@@ -19,7 +19,7 @@ void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor );
 void Map_StartTopShade( s32 n );
 void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_StartGreyMap( s32 n );
-s32  Map_IsText0Emiko( void );
+s32  Map_IsNameRight( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -28,8 +28,8 @@ extern mapHandler_t         mapHandlers[6]; // the program's effects, by number
 // this unit's .data (still asm)
 extern s8                   D_8015D7CC[32]; // the shake of Map_ActorCrumblingFloor's actor: x
                                             // offsets
-extern char                 *D_8015D81C;    // the word Map_IsText0Emiko looks for ("Emiko")
-extern u16                  D_8015D850[256];   // the colours Map_StepGreyMap loads
+extern char                 *rightName;     // the word Map_IsNameRight looks for ("Emiko")
+extern u16                  greyClut[256];     // the colours Map_StepGreyMap loads
 extern POLY_FT4             D_8015DA50[2][120]; // per buffer: the wave's strips
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

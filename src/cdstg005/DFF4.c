@@ -324,9 +324,9 @@ s32 func_8015D3E8( void )
 ================
 func_8015D61C
 
-Init handler: takes the first 22 free records for handler n, each spreading from (0x180, 0x290)
-in its own direction (the count times 0xBA) at a random speed of 0..28 (twice that in x), 20 frames,
-with its own animation record (resource 400, entry 15) at that place on the screen
+Start handler: takes the first 22 free records for handler n, each spreading from (0x180, 0x290)
+in its own direction (the count times 0xBA) at a random speed of 0..28 (twice that in x), 20
+frames, with its own animation record (resource 400, entry 15) at that place on the screen
 ================
 */
 void func_8015D61C( s32 n )
@@ -371,10 +371,10 @@ void func_8015D61C( s32 n )
 ================
 func_8015D838
 
-Update handler: unless main's flags 0xE0000004, ends the record once its frames unk_10 have run
-out; else keeps the animation at the record's place (unk_1A, unk_1C) plus its offset (unk_14,
-unk_16, in 16ths) on the screen and moves the offset by the step (unk_8, unk_C; as cdstg076's
-func_801558B4)
+Step handler: unless the debug view, a battle, a screen or the menu is on, ends the record once
+its frames unk_10 have run out; else keeps the animation at the record's place (unk_1A, unk_1C)
+plus its offset (unk_14, unk_16, in 16ths) on the screen and moves the offset by the step (unk_8,
+unk_C; as cdstg076's func_801558B4)
 ================
 */
 void func_8015D838( progRec_t *rec )
@@ -436,9 +436,9 @@ void Map_StartDrifters( s32 id )
 Map_StepDrifters
 
 A drifting particle: after its delay unk_1E it takes animation record unk_18 at a random place;
-then it moves by unk_14 / unk_16 (in 1/64) against the player's step, and starts again at the
-top (or the record ends, when unk_4 is negative) once it leaves the screen (cdstg027's
-Map_StepDrifters with entry 9)
+then it moves by unk_14 / unk_16 (in 1/64) against the player's step, and starts again at the top
+(or the record ends, when id is negative) once it leaves the screen (cdstg027's Map_StepDrifters
+with entry 9)
 ================
 */
 void Map_StepDrifters( progRec_t *rec )
@@ -484,9 +484,8 @@ void Map_StepDrifters( progRec_t *rec )
 ================
 Map_StartRedFlicker
 
-Init handler: takes the first free record for handler n, brightness 128 moving by 1 (turning
-by -1), and starts main's colour fade (mapTint) at (160, 128, 128) (as cdstg068's
-Map_StartTintFlicker)
+Start handler: takes the first free record for handler n, brightness 128 moving by 1 (turning by
+-1), and starts the map's tint (mapTint) at (160, 128, 128) (as cdstg068's Map_StartTintFlicker)
 ================
 */
 void Map_StartRedFlicker( s32 n )
@@ -516,8 +515,8 @@ void Map_StartRedFlicker( s32 n )
 ================
 Map_StepRedFlicker
 
-Update handler: moves the brightness unk_14 by unk_18 and turns back (at once or twice unk_16,
-at random) once it leaves 104..128; the last two components of main's colour fade get it (as
+Step handler: moves the brightness unk_14 by unk_18 and turns back (at once or twice unk_16, at
+random) once it leaves 104..128; the last two components of the map's tint (mapTint) get it (as
 cdstg081's Map_StepRedFlicker)
 ================
 */
@@ -583,13 +582,12 @@ s32 Map_IsActorAnimDone( fldActor_t *actor )
 ================
 func_8015E008
 
-Actor behaviour (state unk_8D, timer unk_8E, resource 400): waits for script variable 36 to be
-1, then plays entry 13; puts itself on a random tile (func_8015DF10) with entry 11 and main's
-flags 0x1040002, plays entry 12 on its own layer 0 for 16..64 frames, comes back on layer 1
-with entry 13 and plays it out, then waits 8..64 frames and starts over at the random tile.
-State 0x45 (main's) restarts it at the come-back, in a loop of its own (10..11) while script
-variable 36 is 3; state 12 puts it at x (kind * 16 - 0x3F8), z 0x3AC with entry 11, and state
-13 back to 0 with entry 14
+Actor behaviour (state unk_8D, timer unk_8E, resource 400): waits for script variable 36 to be 1,
+then plays entry 13; puts itself on a random tile (func_8015DF10) with entry 11 and the map's
+sound 2, plays entry 12 on its own layer 0 for 16..64 frames, comes back on layer 1 with entry 13
+and plays it out, then waits 8..64 frames and starts over at the random tile. State 0x45 (main's)
+restarts it at the come-back, in a loop of its own (10..11) while script variable 36 is 3; state
+12 puts it at x (kind * 16 - 0x3F8), z 0x3AC with entry 11, and state 13 back to 0 with entry 14
 ================
 */
 void func_8015E008( s32 n, fldActor_t *actor )
@@ -686,7 +684,7 @@ void func_8015E008( s32 n, fldActor_t *actor )
 ================
 func_8015E358
 
-Init handler: takes the first free record for handler n (unk_C 0x800, the rest cleared) and sets
+Start handler: takes the first free record for handler n (unk_C 0x800, the rest cleared) and sets
 up both buffers' two semi-transparent textured quads side by side (96 and 56 texels wide)
 ================
 */
@@ -734,11 +732,11 @@ void func_8015E358( s32 n )
 ================
 func_8015E480
 
-Update handler of func_8015E358's record (state unk_10): the left quad turns (unk_C, 256 per
-frame) about the screen's middle and opens (half size 48 / 4096 and 1 / 256 of the sine of unk_8,
-16 per frame) until unk_8 passes 0x400; its corners stay in D_80160BFC..D_80160C18. Then it
-fades out by 2 from 128 there; then the right quad fades out by 2 from (132, 74), its place
-(unk_14, unk_16) moving by the view's origin every frame, and the record ends
+Step handler of func_8015E358's record (state unk_10): the left quad turns (unk_C, 256 per frame)
+about the screen's middle and opens (half size 48 / 4096 and 1 / 256 of the sine of unk_8, 16 per
+frame) until unk_8 passes 0x400; its corners stay in D_80160BFC..D_80160C18. Then it fades out by
+2 from 128 there; then the right quad fades out by 2 from (132, 74), its place (unk_14, unk_16)
+moving by the view's origin every frame, and the record ends
 ================
 */
 void func_8015E480( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -825,9 +823,9 @@ void func_8015E480( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 func_8015EBB8
 
-Update handler of func_8015E358's record (state unk_10): the left quad slides in from the right
-edge over 32 frames (104 / 16 per frame, its x in D_80160BFC), then fades out by 2 from 128
-where it came to rest; then the right quad the same (94 / 16 per frame), and the record ends
+Step handler of func_8015E358's record (state unk_10): the left quad slides in from the right edge
+over 32 frames (104 / 16 per frame, its x in D_80160BFC), then fades out by 2 from 128 where it
+came to rest; then the right quad the same (94 / 16 per frame), and the record ends
 ================
 */
 void func_8015EBB8( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -893,9 +891,9 @@ void func_8015EBB8( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 func_8015EEC0
 
-Update handler of func_8015E358's record (state unk_10): the left quad rises out of the line
-y = 106 over 32 frames, its texture following (its height in D_80160C04), then fades out by 2
-from 128; then the right quad the same, and the record ends
+Step handler of func_8015E358's record (state unk_10): the left quad rises out of the line y = 106
+over 32 frames, its texture following (its height in D_80160C04), then fades out by 2 from 128;
+then the right quad the same, and the record ends
 ================
 */
 void func_8015EEC0( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -991,10 +989,10 @@ void Map_ResetQuad( s32 i )
 ================
 Map_StartTumblingQuads
 
-Init handler: unless a record already runs handler 9, takes the first free record for handler
-n, clears the three turns and sets up the 32 quads: started by Map_ResetQuad, at scale 1,
-unturned, each with a random colour of D_801600F0 and a semi-transparent quad per buffer, and
-both buffers' draw mode
+Start handler: unless a record already runs handler 9, takes the first free record for handler n,
+clears the three turns and sets up the 32 quads: started by Map_ResetQuad, at scale 1, unturned,
+each with a random colour of D_801600F0 and a semi-transparent quad per buffer, and both buffers'
+draw mode
 ================
 */
 void Map_StartTumblingQuads( s32 n )
@@ -1047,12 +1045,12 @@ void Map_StartTumblingQuads( s32 n )
 ================
 Map_StepTumblingQuads
 
-Update handler: the 32 quads. Each one is placed in the view: its point turned by D_801610C8,
-then the turn D_80160C70, its own turn D_80160E98 and scale D_80160C78 about it (as cdstg098's
-Map_StepFlakes); its quad goes into entry 1 of the fourth ordering table. Unless main's flag
-0x4, it moves by its step against the player's, its turn moves on by a random 0..56 about x
-and y, and past x +-176 or y +-136 it comes in again from the other side with a new step. The
-draw mode goes in last
+Step handler: the 32 quads. Each one is placed in the view: its point turned by D_801610C8, then
+the turn D_80160C70, its own turn D_80160E98 and scale D_80160C78 about it (as cdstg098's
+Map_StepFlakes); its quad goes into entry 1 of the fourth ordering table. Unless the menu is on,
+it moves by its step against the player's, its turn moves on by a random 0..56 about x and y, and
+past x +-176 or y +-136 it comes in again from the other side with a new step. The draw mode goes
+in last
 ================
 */
 void Map_StepTumblingQuads( progRec_t *rec, mapOts_t *arg, s32 buf )

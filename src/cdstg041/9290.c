@@ -40,7 +40,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_SetFlag
 
-Sets flag n of the game's flag words (gameFlags)
+Sets flag n of the game (gameFlags)
 ================
 */
 void Map_SetFlag( s32 n )
@@ -52,8 +52,8 @@ void Map_SetFlag( s32 n )
 ================
 Map_TakeActorItem
 
-Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
-actor of kind script variable 1 to -1
+For a script: sets flag 0x1E0 while the leader touches an actor, and takes the item from the
+definition of the first actor of kind script variable 1
 ================
 */
 void Map_TakeActorItem( void )
@@ -71,9 +71,9 @@ void Map_TakeActorItem( void )
 ================
 Map_StartTiledBackdrop
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n and sets up both buffers' four sprites (160 x 128 each, a 2 x 2 tiling of the texture, grey
-128) and draw mode (as cdstg087's Map_StartTiledBackdrop)
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
+and sets up both buffers' four sprites (160 x 128 each, a 2 x 2 tiling of the texture, grey 128)
+and draw mode (as cdstg087's Map_StartTiledBackdrop)
 ================
 */
 void Map_StartTiledBackdrop( s32 n )
@@ -119,10 +119,9 @@ void Map_StartTiledBackdrop( s32 n )
 ================
 Map_StepTiledBackdrop
 
-Update handler of Map_StartTiledBackdrop's record: unless main's flag 0x40000000 is set, places
-the four sprites at the view's origin less 64 in y, in the colour of main's unk_34 (unk_6, unk_A,
-unk_E), and adds them and their draw mode to the ordering table (as cdstg087's
-Map_StepTiledBackdrop)
+Step handler of Map_StartTiledBackdrop's record: unless a battle is on, places the four sprites at
+the view's origin less 64 in y, in the colour of the map's tint (mapTint), and adds them and their
+draw mode to the ordering table (as cdstg087's Map_StepTiledBackdrop)
 ================
 */
 void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -176,9 +175,9 @@ void func_80158664( progRec_t *rec )
 ================
 Map_StartDriftField
 
-Init handler: unless a record already runs handler 2, gives the first 20 free records handler
-n at a random point (func_80158664), each with its own animation record (resource 400, entry
-14) (as cdstg044's Map_StartDriftField)
+Start handler: unless a record already runs handler 2, gives the first 20 free records handler n
+at a random point (func_80158664), each with its own animation record (resource 400, entry 14) (as
+cdstg044's Map_StartDriftField)
 ================
 */
 void Map_StartDriftField( s32 n )
@@ -218,10 +217,11 @@ void Map_StartDriftField( s32 n )
 ================
 Map_StepDriftField
 
-Update handler of Map_StartDriftField's records: unless main's flags 0xE0000004 are set (a record
-turned off is freed, but still drawn), places the animation at the record's point, swaying by
-sin( unk_1A ) / 256 in x, and moves it by (unk_1E, unk_C) against the player's step, wrapping
-round the screen; the sway's angle goes on by unk_8 (as cdstg044's Map_StepDriftField)
+Step handler of Map_StartDriftField's records: unless the debug view, a battle, a screen or the
+menu is on (a record turned off is freed, but still drawn), places the animation at the record's
+point, swaying by sin( unk_1A ) / 256 in x, and moves it by (unk_1E, unk_C) against the player's
+step, wrapping round the screen; the sway's angle goes on by unk_8 (as cdstg044's
+Map_StepDriftField)
 ================
 */
 void Map_StepDriftField( progRec_t *rec )
@@ -260,10 +260,10 @@ void Map_StepDriftField( progRec_t *rec )
 ================
 Map_StartGroupRisers
 
-Init handler: clears D_8015A214 and sets D_8015A218 to -64, then starts up to 3 free records
-with handler n: a delay in unk_1E (1 for the first, then 16 more each plus 0..7 at random), the
-slot in unk_10 and unk_1C, the count in unk_8 and a random direction (0 or 1) in unk_18 (as
-cdstg027's Map_StartScreenRisers)
+Start handler: clears D_8015A214 and sets D_8015A218 to -64, then starts up to 3 free records with
+handler n: a delay in unk_1E (1 for the first, then 16 more each plus 0..7 at random), the slot in
+unk_10 and unk_1C, the count in unk_8 and a random direction (0 or 1) in unk_18 (as cdstg027's
+Map_StartScreenRisers)
 ================
 */
 void Map_StartGroupRisers( s32 n )
@@ -300,13 +300,13 @@ void Map_StartGroupRisers( s32 n )
 ================
 Map_StepGroupRisers
 
-Update handler of Map_StartGroupRisers's records: unless main's flags 0xE0000004, the first record
-(unk_8 0) moves the common place D_8015A214, D_8015A218 against the player's step. After the delay
-unk_1E, takes animation record unk_1C (resource 400, entry 13) at that place, with a random speed
-in unk_14; then drifts it up and sideways (by unk_18) and against the player's step, inside
--192..192 x -152..152, and once the animation has played its entry to the end (or is stopped)
-waits again (unk_1E 1, no animation) while script variable 0 is 0, else ends (as cdstg027's
-Map_StepScreenRisers)
+Step handler of Map_StartGroupRisers' records: unless the debug view, a battle, a screen or the
+menu is on, the first record (unk_8 0) moves the common place D_8015A214, D_8015A218 against the
+player's step. After the delay unk_1E, takes animation record unk_1C (resource 400, entry 13) at
+that place, with a random speed in unk_14; then drifts it up and sideways (by unk_18) and against
+the player's step, inside -192..192 x -152..152, and once the animation has played its entry to
+the end (or is stopped) waits again (unk_1E 1, no animation) while script variable 0 is 0, else
+ends (as cdstg027's Map_StepScreenRisers)
 ================
 */
 void Map_StepGroupRisers( progRec_t *rec )
@@ -374,7 +374,7 @@ void Map_StepGroupRisers( progRec_t *rec )
 ================
 func_80158EC8
 
-Init handler: takes the first eight free records for handler n, each at (0, -64) with a random
+Start handler: takes the first eight free records for handler n, each at (0, -64) with a random
 angle unk_1E (0..4095), its number in unk_18, unk_14 and unk_16 cleared, and its own animation
 record (resource 400, entry 13) there
 ================
@@ -416,10 +416,10 @@ void func_80158EC8( s32 n )
 ================
 func_80159000
 
-Update handler of func_80158EC8's records: unless main's flags 0xE0000004, the animation moves
-out from its record's place along the angle unk_1E (the offsets unk_14, unk_16 grow by cos and
-sin / 2048), and the record ends once the animation has played its entry to the end (or is
-stopped)
+Step handler of func_80158EC8's records: unless the debug view, a battle, a screen or the menu is
+on, the animation moves out from its record's place along the angle unk_1E (the offsets unk_14,
+unk_16 grow by cos and sin / 2048), and the record ends once the animation has played its entry to
+the end (or is stopped)
 ================
 */
 void func_80159000( progRec_t *rec )
@@ -445,7 +445,7 @@ void func_80159000( progRec_t *rec )
 ================
 Map_StartKnockBack
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Takes the first free record for effect n, without an animation (Map_StepKnockBack)
 ================
 */
 void Map_StartKnockBack( s32 id )
@@ -466,6 +466,8 @@ void Map_StartKnockBack( s32 id )
 /*
 ================
 Map_StepKnockBack
+
+Asks main to knock the leader back (MAPREQ_KNOCK_BACK) and ends at once
 ================
 */
 void Map_StepKnockBack( progRec_t *rec )
@@ -532,7 +534,7 @@ s32 Map_IsAnimDone( progRec_t *rec )
 ================
 Map_StepOneShot
 
-Update handler: ends the record after 41 frames
+Step handler: ends the record after 41 frames
 ================
 */
 void Map_StepOneShot( progRec_t *rec )
@@ -546,9 +548,9 @@ void Map_StepOneShot( progRec_t *rec )
 ================
 func_801592B8
 
-Init handler: gives the first three free records handler n, with unk_8 cleared, their unk_10
-from D_801597A0, and their own animation record (resource 400, entry 20) at x D_80159798 (from
-the left edge) and y -152 (as cdstg074's Map_StartFloaters)
+Start handler: gives the first three free records handler n, with unk_8 cleared, their unk_10 from
+D_801597A0, and their own animation record (resource 400, entry 20) at x D_80159798 (from the left
+edge) and y -152 (as cdstg074's Map_StartFloaters)
 ================
 */
 void func_801592B8( s32 n )
@@ -584,9 +586,9 @@ void func_801592B8( s32 n )
 ================
 func_80159394
 
-Update handler: while the delay unk_10 runs, counts it down (main's unk_60 0x1040003 at its
-end); then the animation sinks 4 a frame, every 6th frame func_8015917C starts a splash at its
-position, and the record ends below y 152
+Step handler: while the delay unk_10 runs, counts it down (the map's sound 3 at its end); then the
+animation sinks 4 a frame, every 6th frame func_8015917C starts a splash at its position, and the
+record ends below y 152
 ================
 */
 void func_80159394( progRec_t *rec )

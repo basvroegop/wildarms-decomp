@@ -54,11 +54,11 @@ void func_8015C684( void )
 ================
 Map_StartOrbiters
 
-Init handler (as cdstg003's Map_StartOrbiters, the animation start written out): takes the first
+Start handler (as cdstg003's Map_StartOrbiters, the animation start written out): takes the first
 two free records for handler n at the party leader's place (unk_14, unk_16), each with its own
-angle (0 and 0x800, unk_18), unk_1C 5 + its number, unk_1E and unk_8 cleared, and animation
-record i (resource 403, entry 6) 24 out from the place along the angle; then the free records
-become risers (func_8015C684)
+angle (0 and 0x800, unk_18), unk_1C 5 + its number, unk_1E and unk_8 cleared, and animation record
+i (resource 403, entry 6) 24 out from the place along the angle; then the free records become
+risers (func_8015C684)
 ================
 */
 void Map_StartOrbiters( s32 n )
@@ -159,12 +159,12 @@ void Map_SpawnTrail( progRec_t *src, s16 rise )
 ================
 Map_StepOrbiters
 
-Update handler of Map_StartOrbiters's records (as cdstg003's Map_StepOrbiters, with two flying
-states less): unless main's flags 0xE0000004, state 0 waits for Map_IsAnimDone and starts the
-animation (entry 5); state 1 circles the place (unk_14, unk_16) 24 out, the angle unk_18 going
-down 0x40 a frame, until unk_1C turns are done; then state 2 flies off in a straight line from the
-place, in 16ths, for 64 frames (the record is freed then). Every 4th frame of a running record
-Map_SpawnTrail starts a riser from it
+Step handler of Map_StartOrbiters' records (as cdstg003's Map_StepOrbiters, with two flying states
+less): unless the debug view, a battle, a screen or the menu is on, state 0 waits for
+Map_IsAnimDone and starts the animation (entry 5); state 1 circles the place (unk_14, unk_16) 24
+out, the angle unk_18 going down 0x40 a frame, until unk_1C turns are done; then state 2 flies off
+in a straight line from the place, in 16ths, for 64 frames (the record is freed then). Every 4th
+frame of a running record Map_SpawnTrail starts a riser from it
 ================
 */
 void Map_StepOrbiters( progRec_t *rec )
@@ -220,8 +220,8 @@ void Map_StepOrbiters( progRec_t *rec )
 ================
 Map_StartTwinkles
 
-Init handler (as cdstg003's Map_StartTwinkles, at a fixed place and with the animation start written
-out): takes the first two free records for handler n at the place (0x230, 0x2E6) (unk_14,
+Start handler (as cdstg003's Map_StartTwinkles, at a fixed place and with the animation start
+written out): takes the first two free records for handler n at the place (0x230, 0x2E6) (unk_14,
 unk_16), with delays of 20 and 30 frames (unk_18) and animation record i (resource 403, mode 1,
 entry 7) at a random spot by the place on the screen (x 0..31, y 0..47 past it)
 ================
@@ -262,9 +262,9 @@ void Map_StartTwinkles( s32 n )
 ================
 Map_StepTwinkles
 
-Update handler: unless main's flags 0xE0000004, every 20 frames (unk_18) the animation starts
-again at a new random spot by the record's place (unk_14, unk_16). A record with a negative id
-ends (as cdstg003's Map_StepTwinkles)
+Step handler: unless the debug view, a battle, a screen or the menu is on, every 20 frames
+(unk_18) the animation starts again at a new random spot by the record's place (unk_14, unk_16). A
+record with a negative id ends (as cdstg003's Map_StepTwinkles)
 ================
 */
 void Map_StepTwinkles( progRec_t *rec )
@@ -292,10 +292,10 @@ void Map_StepTwinkles( progRec_t *rec )
 ================
 Map_StepTrail
 
-Update handler of the records Map_SpawnTrail starts: unless main's flags 0xE0000004, while
-running (unk_18) the animation is drawn at the record's place (unk_14, unk_16) less layer record
-0's offsets and the half screen, moving down by 2 a frame when unk_1E is 1, until it has played
-(Map_IsAnimDone). A record with a negative id ends
+Step handler of the records Map_SpawnTrail starts: unless the debug view, a battle, a screen or
+the menu is on, while running (unk_18) the animation is drawn at the record's place (unk_14,
+unk_16) less layer record 0's offsets and the half screen, moving down by 2 a frame when unk_1E is
+1, until it has played (Map_IsAnimDone). A record with a negative id ends
 ================
 */
 void Map_StepTrail( progRec_t *rec )
@@ -328,7 +328,7 @@ void Map_StepTrail( progRec_t *rec )
 ================
 func_8015D0E8
 
-Init handler: takes the first free record for handler n, with unk_8 and unk_10 cleared (for
+Start handler: takes the first free record for handler n, with unk_8 and unk_10 cleared (for
 handler 6 also the place unk_14, unk_16 at 0x6E40, 0x2E40 and unk_1A, unk_1C cleared), with
 animation record i (resource 403, entry 5) in the middle of the screen; then the free records
 become handler 4 (func_8015C684)
@@ -385,10 +385,11 @@ void func_8015D1CC( progRec_t *rec, s16 angle, s16 x, s16 y )
 ================
 func_8015D290
 
-Update handler (handler 4): unless main's flags 0xE0000004, a record turned off (unk_4 < 0) is
-freed; at frames 0, 120, 200, 280, 370 and 470 (unk_10) it starts a new straight line
-(func_8015D1CC); every frame it moves along the line, the animation at the position, and every
-3rd frame Map_SpawnTrail starts a riser from it. Off the screen (x past 180, y past 140) it stops
+Step handler (handler 4): unless the debug view, a battle, a screen or the menu is on, a record
+turned off (id < 0) is freed; at frames 0, 120, 200, 280, 370 and 470 (unk_10) it starts a new
+straight line (func_8015D1CC); every frame it moves along the line, the animation at the position,
+and every 3rd frame Map_SpawnTrail starts a riser from it. Off the screen (x past 180, y past 140)
+it stops
 ================
 */
 void func_8015D290( progRec_t *rec )
@@ -439,10 +440,10 @@ void func_8015D290( progRec_t *rec )
 ================
 func_8015D49C
 
-Update handler (handler 5): unless main's flags 0xE0000004, a record turned off (unk_4 < 0) is
-freed; else its animation sits at the place (unk_14, unk_16) less the offset (unk_1A, unk_1C),
-in 16ths, on the screen, the y offset growing by 4 a frame, and every 7th frame Map_SpawnTrail
-starts a rising riser from it
+Step handler (handler 5): unless the debug view, a battle, a screen or the menu is on, a record
+turned off (id < 0) is freed; else its animation sits at the place (unk_14, unk_16) less the
+offset (unk_1A, unk_1C), in 16ths, on the screen, the y offset growing by 4 a frame, and every 7th
+frame Map_SpawnTrail starts a rising riser from it
 ================
 */
 void func_8015D49C( progRec_t *rec )
@@ -470,7 +471,7 @@ mapHandler_t mapHandlers[6] = {
     { NULL, NULL },
     { Map_StartOrbiters, Map_StepOrbiters },
     { Map_StartTwinkles, Map_StepTwinkles },
-    // an update handler in the init slot as well: main would run it with argc as its record
+    // a step handler in the start slot as well: main would run it with argc as its record
     { (void (*)( s32 n ))Map_StepTrail, Map_StepTrail },
     { func_8015D0E8, func_8015D290 },
     { func_8015D0E8, func_8015D49C },

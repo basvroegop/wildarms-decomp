@@ -1141,7 +1141,7 @@ typedef struct {
                                         // program's main passes it to the handler
     gameState_t         *gameState;
     fldLayer_t          *layers[2];     // fldLayers (Fld_ResetMapProgram); the programs index
-                                        // them by a direction / 2 (cdstg067's Map_SetPartyLayer)
+                                        // them by body.layer / 2 (cdstg067's Map_SetPartyLayer)
     progRec_t           *rec;           // the record main runs the program for
                                         // (Fld_RunMapProgram)
     s32                 actorCount;     // the actors in use

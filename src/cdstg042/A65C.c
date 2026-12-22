@@ -7,6 +7,8 @@
 /*
 ================
 Map_SetHurtSound
+
+For a script: a hurting floor sounds with the map's sound 10
 ================
 */
 void Map_SetHurtSound( void )

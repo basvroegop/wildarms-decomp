@@ -31,9 +31,9 @@ void func_8015606C( s32 i )
 ================
 func_801561B0
 
-Init handler: takes the first free record for handler n, without an animation, and for both
-buffers starts the 64 particles (func_8015606C), each 4 frames after the one before (unk_8),
-with their sprites (16 x 16) and the sprites' draw mode
+Start handler: takes the first free record for handler n, without an animation, and for both
+buffers starts the 64 particles (func_8015606C), each 4 frames after the one before (unk_8), with
+their sprites (16 x 16) and the sprites' draw mode
 ================
 */
 void func_801561B0( s32 n )
@@ -72,11 +72,11 @@ void func_801561B0( s32 n )
 ================
 func_801562EC
 
-Update handler of func_801561B0's record: unless main's flags 0x40000000 (a record turned off is
-freed), each of the 64 particles waits out its delay, then is drawn into entry 1 of the second
-ordering table at its place (in 16ths, centred 8 left and up of the view's origin) with frame
-unk_A / 8 of its texture strip, moves on by its step and starts again (func_8015606C) once it
-is outside -256..0x1400 x -256..0xF00; then the particles' draw mode
+Step handler of func_801561B0's record: unless a battle is on (a record turned off is freed), each
+of the 64 particles waits out its delay, then is drawn into entry 1 of the second ordering table
+at its place (in 16ths, centred 8 left and up of the view's origin) with frame unk_A / 8 of its
+texture strip, moves on by its step and starts again (func_8015606C) once it is outside
+-256..0x1400 x -256..0xF00; then the particles' draw mode
 ================
 */
 void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -121,7 +121,7 @@ void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartRisers
 
-Init handler: starts up to 16 free records with handler n, each with a random rise speed of
+Start handler: starts up to 16 free records with handler n, each with a random rise speed of
 16..47 in unk_16 and a random depth below the screen (unk_C, in 16ths), and its own animation
 record (resource 400, entry 28 or 29, grey 192) at a random x of -32..31 and that depth (as
 cdstg092's Map_StartRisers)
@@ -161,9 +161,10 @@ void Map_StartRisers( s32 n )
 ================
 Map_StepRisers
 
-Update handler of Map_StartRisers's records: unless main's flags 0xE0000004, the animation rises
-by unk_16 a frame (in 16ths); once it is past the top it starts again at the bottom (y -136)
-with a random entry and x, or the record ends if it is turned off (as cdstg092's Map_StepRisers)
+Step handler of Map_StartRisers' records: unless the debug view, a battle, a screen or the menu is
+on, the animation rises by unk_16 a frame (in 16ths); once it is past the top it starts again at
+the bottom (y -136) with a random entry and x, or the record ends if it is turned off (as
+cdstg092's Map_StepRisers)
 ================
 */
 void Map_StepRisers( progRec_t *rec )

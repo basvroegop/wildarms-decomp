@@ -22,7 +22,7 @@ extern mapHandler_t         mapHandlers[4]; // the program's effects, by number
 extern s16                  D_8015C0B8[10]; // the kinds of Map_StartColumnScroll's sprites, by
                                             // column % 10
 extern RECT                 D_8015C0CC[6];  // per kind: its texture area (x, y used as u0, v0)
-extern u16                  D_8015C150[256];   // the colours Map_StepGreyMap loads
+extern u16                  greyClut[256];     // the colours Map_StepGreyMap loads
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

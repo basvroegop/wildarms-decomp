@@ -115,8 +115,8 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
 void Map_ProjectActors( void )
@@ -143,7 +143,7 @@ void Map_ProjectActors( void )
 ================
 Map_StartTiledScroll
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler n
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
 (its scroll unk_C at 0) and sets up both buffers' screen sprite, its draw mode and two texture
 windows (a 128 x 128 tile, then the whole page again)
 
@@ -193,10 +193,9 @@ void Map_StartTiledScroll( s32 n )
 ================
 Map_StepTiledScroll
 
-Update handler: unless main's flag 0x40000000 is set, adds the screen sprite (its texture's v
-the record's scroll unk_C / 16, mod 256, on even lines) inside its texture window and draw mode
-to entry 511 of the first ordering table; the scroll follows the player's step in z (8 per
-step) unless main's flag 4 is set
+Step handler: unless a battle is on, adds the screen sprite (its texture's v the record's scroll
+unk_C / 16, mod 256, on even lines) inside its texture window and draw mode to entry 511 of the
+first ordering table; the scroll follows the player's step in z (8 per step) unless the menu is on
 ================
 */
 void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -229,6 +228,8 @@ void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 /*
 ================
 Map_IsLeaderShown
+
+1 while the party leader is on the screen and does not fall, else 0
 ================
 */
 s32 Map_IsLeaderShown( void )
@@ -244,7 +245,7 @@ Map_ActorCrumblingFloor
 Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
 party leader (Map_IsLeaderShown) inside its extent; state 1 waits 32 frames; state 2 shakes it
 about its place for 32 frames (D_8015A9D0), then makes it fall (state 8, scale 1, grey 128,
-animation resource 400 + unk_6 / 100) and sets main's flags 0x1040003
+animation resource 400 + unk_6 / 100) and requests the map's sound 3
 ================
 */
 void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
@@ -318,9 +319,8 @@ void Map_PlaceDrifter( progRec_t *rec )
 ================
 Map_StartDriftField
 
-Init handler: unless a record already runs handler 3, gives the first 15 free records handler
-n at a random point (Map_PlaceDrifter), each with its own animation record (resource 400, entry
-10)
+Start handler: unless a record already runs handler 3, gives the first 15 free records handler n
+at a random point (Map_PlaceDrifter), each with its own animation record (resource 400, entry 10)
 ================
 */
 void Map_StartDriftField( s32 n )
@@ -360,9 +360,9 @@ void Map_StartDriftField( s32 n )
 ================
 Map_StepDriftField
 
-Update handler of Map_StartDriftField's records: unless main's flags 0xE0000004 are set (a record
-turned off is freed, but still drawn), places the animation at the record's point and moves it
-left by its speed against the player's step, wrapping round the screen
+Step handler of Map_StartDriftField's records: unless the debug view, a battle, a screen or the
+menu is on (a record turned off is freed, but still drawn), places the animation at the record's
+point and moves it left by its speed against the player's step, wrapping round the screen
 ================
 */
 void Map_StepDriftField( progRec_t *rec )

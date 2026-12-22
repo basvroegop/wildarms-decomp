@@ -9,7 +9,7 @@
 ================
 Map_StartSparkSource
 
-Init handler: takes the first free record for handler n, at 160, 208, with unk_10 cleared
+Start handler: takes the first free record for handler n, at 160, 208, with unk_10 cleared
 ================
 */
 void Map_StartSparkSource( s32 n )
@@ -34,9 +34,9 @@ void Map_StartSparkSource( s32 n )
 ================
 Map_StepSparkSource
 
-Update handler of Map_StartSparkSource's record: now and then sets main's flags 0x1040002, and every
-fourth frame starts a record of handler 2 at a random place around its own, with its own
-animation record (resource 401, entry 17)
+Step handler of Map_StartSparkSource's record: now and then requests the map's sound 2, and every
+fourth frame starts a record of handler 2 at a random place around its own, with its own animation
+record (resource 401, entry 17)
 ================
 */
 void Map_StepSparkSource( progRec_t *rec )
@@ -78,7 +78,7 @@ void Map_StepSparkSource( progRec_t *rec )
 ================
 Map_StepSpark
 
-Update handler of Map_StepSparkSource's records: keeps the animation at the record's place on the
+Step handler of Map_StepSparkSource's records: keeps the animation at the record's place on the
 screen, and ends the record after 32 frames
 ================
 */
@@ -95,7 +95,7 @@ void Map_StepSpark( progRec_t *rec )
 ================
 func_80156C9C
 
-Init handler: takes the first free record for handler n with unk_10 cleared, and sets up both
+Start handler: takes the first free record for handler n with unk_10 cleared, and sets up both
 buffers' two textured quads
 ================
 */
@@ -134,9 +134,9 @@ void func_80156C9C( s32 n )
 ================
 func_80156D70
 
-Update handler of func_80156C9C's record: unless main's flags 0x40000000, adds both quads of the
-buffer to ordering table 2 (entry 1) at the screen offset, the second one mirrored next to the
-first, with the colour table moving on every second frame of a 10-frame cycle
+Step handler of func_80156C9C's record: unless a battle is on, adds both quads of the buffer to
+ordering table 2 (entry 1) at the screen offset, the second one mirrored next to the first, with
+the colour table moving on every second frame of a 10-frame cycle
 ================
 */
 void func_80156D70( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -209,7 +209,7 @@ s32 Map_TakeActorSlot( void )
 ================
 Map_StartActorSparks
 
-Init handler: frees all 32 actor slots, then takes the first free record for handler n with
+Start handler: frees all 32 actor slots, then takes the first free record for handler n with
 unk_10 cleared
 ================
 */
@@ -237,9 +237,9 @@ void Map_StartActorSparks( s32 n )
 ================
 Map_StepActorSparks
 
-Update handler of Map_StartActorSparks's record: every script variable 2 frames, a record of
-handler 5 for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length
-variable 5 in a random direction; the actor of kind variable 0 + its slot is shown at scale 0
+Step handler of Map_StartActorSparks' record: every script variable 2 frames, a record of handler
+5 for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length variable 5
+in a random direction; the actor of kind variable 0 + its slot is shown at scale 0
 ================
 */
 void Map_StepActorSparks( progRec_t *rec )
@@ -284,8 +284,8 @@ void Map_StepActorSparks( progRec_t *rec )
 ================
 Map_StepActorSpark
 
-Update handler of Map_StepActorSparks's records: moves the actor of kind script variable 0 + the
-slot by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
+Step handler of Map_StepActorSparks' records: moves the actor of kind script variable 0 + the slot
+by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
 variable 6 frames
 ================
 */
@@ -310,7 +310,7 @@ void Map_StepActorSpark( progRec_t *rec )
 ================
 Map_StartSparkSourceB
 
-Init handler: takes the first free record for handler n, at 160, 224, with unk_10 cleared
+Start handler: takes the first free record for handler n, at 160, 224, with unk_10 cleared
 ================
 */
 void Map_StartSparkSourceB( s32 n )
@@ -335,7 +335,7 @@ void Map_StartSparkSourceB( s32 n )
 ================
 Map_StepSparkSourceB
 
-Update handler of Map_StartSparkSourceB's record: every 32 frames starts a record of handler 7 at a
+Step handler of Map_StartSparkSourceB's record: every 32 frames starts a record of handler 7 at a
 random place around its own, with its own animation record (resource 402, entry 6)
 ================
 */
@@ -375,7 +375,7 @@ void Map_StepSparkSourceB( progRec_t *rec )
 ================
 Map_StepSparkB
 
-Update handler of Map_StepSparkSourceB's records: keeps the animation at the record's place on the
+Step handler of Map_StepSparkSourceB's records: keeps the animation at the record's place on the
 screen, and ends the record after 16 frames
 ================
 */

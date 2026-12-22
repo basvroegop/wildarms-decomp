@@ -9,8 +9,8 @@
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )
@@ -27,8 +27,8 @@ void Map_PushTouchedActor( void )
 ================
 Map_StartLeaderAnim
 
-Init handler: takes the first free record for handler n, with its own animation record
-(resource 400, entry 26) on the screen at the party leader's place
+Start handler: takes the first free record for handler n, with its own animation record (resource
+400, entry 26) on the screen at the party leader's place
 ================
 */
 void Map_StartLeaderAnim( s32 n )
@@ -83,8 +83,8 @@ s32 Map_IsAnimDone( progRec_t *rec )
 ================
 Map_StepLeaderAnim
 
-Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its animation is
-done
+Unless the debug view, a battle, a screen or the menu is on: turns the record off (id 0) once its
+animation is done
 ================
 */
 void Map_StepLeaderAnim( progRec_t *rec )
@@ -99,7 +99,7 @@ void Map_StepLeaderAnim( progRec_t *rec )
 ================
 Map_StartKnockBack
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Takes the first free record for effect n, without an animation (Map_StepKnockBack)
 ================
 */
 void Map_StartKnockBack( s32 id )
@@ -120,6 +120,8 @@ void Map_StartKnockBack( s32 id )
 /*
 ================
 Map_StepKnockBack
+
+Asks main to knock the leader back (MAPREQ_KNOCK_BACK) and ends at once
 ================
 */
 void Map_StepKnockBack( progRec_t *rec )
@@ -157,8 +159,8 @@ void Map_HurtParty( void )
 ================
 Map_StartLeaderBlink
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_10 cleared
+Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+cleared
 ================
 */
 void Map_StartLeaderBlink( s32 id )
@@ -181,8 +183,8 @@ void Map_StartLeaderBlink( s32 id )
 ================
 Map_StepLeaderBlink
 
-Update handler: blinks the first character record (body flag 1 every other frame); a record
-turned off (unk_4 < 0) is freed with the flag set
+Step handler: blinks the first character record (body flag 1 every other frame); a record turned
+off (id < 0) is freed with the flag set
 ================
 */
 void Map_StepLeaderBlink( progRec_t *rec )
@@ -206,6 +208,8 @@ void Map_StepLeaderBlink( progRec_t *rec )
 /*
 ================
 Map_IsLeaderShown
+
+1 while the party leader is on the screen and does not fall, else 0
 ================
 */
 s32 Map_IsLeaderShown( void )
@@ -221,7 +225,7 @@ Map_ActorCrumblingFloor
 Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
 party leader (Map_IsLeaderShown) inside its extent; state 1 waits 32 frames; state 2 shakes it
 about its place for 32 frames (D_80160390), then makes it fall (state 8, scale 1, grey 128,
-animation resource 400 + unk_6 / 100) and sets main's flags 0x1040009
+animation resource 400 + unk_6 / 100) and requests the map's sound 9
 ================
 */
 void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
@@ -455,6 +459,8 @@ int main( int argc, char **argv )
 /*
 ================
 Map_SetStepSound
+
+For a script: the leader's steps sound with the map's sound 6
 ================
 */
 void Map_SetStepSound( void )
@@ -465,6 +471,8 @@ void Map_SetStepSound( void )
 /*
 ================
 Map_ResetStepSound
+
+For a script: the leader's steps sound as usual again
 ================
 */
 void Map_ResetStepSound( void )
@@ -476,7 +484,7 @@ void Map_ResetStepSound( void )
 ================
 Map_SaveEncounters
 
-Keeps the encounters of the map's first 31 rectangles (fldMap.rects) in D_80160E98
+For a script: keeps the encounters of the map's first 31 rectangles, for Map_RestoreEncounters
 ================
 */
 void Map_SaveEncounters( void )
@@ -486,7 +494,7 @@ void Map_SaveEncounters( void )
 
     for ( i = 0; i < 31; i++ ) {
         tile = &mainIface->map->rects[i];
-        D_80160E98[i] = tile->encounters;
+        keptEncounters[i] = tile->encounters;
     }
 }
 
@@ -494,8 +502,8 @@ void Map_SaveEncounters( void )
 ================
 Map_RestoreEncounters
 
-Gives the map's first 31 rectangles their kept encounters back (Map_SaveEncounters), or 0 while
-script variable 0 is 0
+For a script: gives the map's first 31 rectangles their kept encounters back (Map_SaveEncounters),
+or none while script variable 0 is 0
 ================
 */
 void Map_RestoreEncounters( void )
@@ -509,7 +517,7 @@ void Map_RestoreEncounters( void )
             tile->encounters = 0;
         } else {
             tile = &mainIface->map->rects[i];
-            tile->encounters = D_80160E98[i];
+            tile->encounters = keptEncounters[i];
         }
     }
 }
@@ -518,9 +526,9 @@ void Map_RestoreEncounters( void )
 ================
 Map_SetPartyLayer
 
-Finds the party's spot (main's partyX, partyZ) in spot list script variable 0: the first
-script variable 1 party characters face its direction, the map's view takes the layer of that
-direction (/ 2), and main's flags get 0x10040006 for direction 0, else 0x10000000
+For a script: finds the party's place (partyX, partyZ) in list script variable 0 of the layer
+spots, and puts the first script variable 1 characters of the party and the player on the spot's
+layer; the leader's steps then sound with the map's sound 6 on layer 0, else as usual
 
 The script variables and the spot are read through mainIface; the interface local is taken
 after them (retail copies the loaded pointer into a register of its own)
@@ -543,7 +551,7 @@ void Map_SetPartyLayer( void )
     list = mainIface->script->vars[0].n;
     ifc = mainIface;
     for ( i = 0; ; i++ ) {
-        spots = D_80160448[list];
+        spots = layerSpots[list];
         if ( spots[i].layer == -1 ) {
             return;
         }

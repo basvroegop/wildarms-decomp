@@ -18,6 +18,8 @@ s32 func_80158510( void )
 /*
 ================
 Map_TeachForce
+
+For a script: teaches the party Cecilia's "Dual Cast" (forceRecord_t.known)
 ================
 */
 void Map_TeachForce( void )
@@ -50,8 +52,8 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
 void Map_ProjectActors( void )
@@ -78,8 +80,8 @@ void Map_ProjectActors( void )
 ================
 Map_FlattenActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and clears
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and draws them flat again (animation flag 2 off; see Map_ProjectActors)
 ================
 */
 void Map_FlattenActors( void )
@@ -106,7 +108,7 @@ void Map_FlattenActors( void )
 ================
 func_8015872C
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler n
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
 (unk_8, unk_C cleared) and sets up both buffers' two sets of four 144 x 112 sprites (their places
 D_801598AC scaled by 16, every other one from v 112), their draw modes and a blue semi-transparent
 tile over the screen
@@ -174,11 +176,11 @@ void func_8015872C( s32 n )
 ================
 func_801589A0
 
-Update handler of func_8015872C's record: unless main's flag 0x40000000 is set, adds the first
-four sprites (at their places D_801598AC, in 16ths, less (144, 112) from the view's origin), their
-draw mode and the tile to entry 511 of the first ordering table, the other four and theirs to
-entry 1 of the fourth; unless main's flag 4 is set, the places move against the player's step
-(times 16, plus 4 and 8) and wrap around at 0x1D00 by 0x1600
+Step handler of func_8015872C's record: unless a battle is on, adds the first four sprites (at
+their places D_801598AC, in 16ths, less (144, 112) from the view's origin), their draw mode and
+the tile to entry 511 of the first ordering table, the other four and theirs to entry 1 of the
+fourth; unless the menu is on, the places move against the player's step (times 16, plus 4 and 8)
+and wrap around at 0x1D00 by 0x1600
 ================
 */
 void func_801589A0( progRec_t *rec, mapOts_t *arg, s32 buf )

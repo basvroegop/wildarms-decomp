@@ -63,7 +63,7 @@ INCLUDE_RODATA("asm/cdstg109/nonmatchings/7060", D_80151B30);
 ================
 Map_StartTiledBackdrop
 
-Init handler: takes the first free record for handler n and sets up both buffers' four sprites
+Start handler: takes the first free record for handler n and sets up both buffers' four sprites
 (160 x 128 each, a 2 x 2 tiling of the texture) and draw mode
 ================
 */
@@ -102,8 +102,8 @@ void Map_StartTiledBackdrop( s32 n )
 ================
 Map_StepTiledBackdrop
 
-Update handler: unless main's flag 0x40000000 is set, places the four sprites at the view's
-origin and adds them and their draw mode to the ordering table
+Step handler: unless a battle is on, places the four sprites at the view's origin and adds them
+and their draw mode to the ordering table
 ================
 */
 void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -153,7 +153,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_StartActorSlide
 
-Init handler: takes the first free record for handler n, from the place of the first actor of
+Start handler: takes the first free record for handler n, from the place of the first actor of
 kind 8 (in 16ths), for 16 frames
 ================
 */
@@ -181,8 +181,8 @@ void Map_StartActorSlide( s32 n )
 ================
 Map_StepActorSlide
 
-Update handler: moves the first actor of kind 8 to the record's place, and the place by
-(4, 1.5) a frame, until the record's frames are up
+Step handler: moves the first actor of kind 8 to the record's place, and the place by (4, 1.5) a
+frame, until the record's frames are up
 ================
 */
 void Map_StepActorSlide( progRec_t *rec )
@@ -203,9 +203,9 @@ void Map_StepActorSlide( progRec_t *rec )
 ================
 Map_StartBand
 
-Init handler: takes the first free record for handler n and sets up both buffers' sprite (a
-320 x 96 band), its draw mode and two texture windows: the band's 64 x 128 tile, and the whole
-page again after it
+Start handler: takes the first free record for handler n and sets up both buffers' sprite (a 320 x
+96 band), its draw mode and two texture windows: the band's 64 x 128 tile, and the whole page
+again after it
 ================
 */
 void Map_StartBand( s32 n )
@@ -244,9 +244,9 @@ void Map_StartBand( s32 n )
 ================
 Map_StepBand
 
-Update handler: a record turned off (unk_4 < 0) is freed; else adds the band 144 lines below the
-view's origin to ordering table entry 1, inside its texture window and draw mode, and moves the
-counter D_8015860C on by 32 (mod 4096)
+Step handler: a record turned off (id < 0) is freed; else adds the band 144 lines below the view's
+origin to ordering table entry 1, inside its texture window and draw mode, and moves the counter
+D_8015860C on by 32 (mod 4096)
 ================
 */
 void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -276,9 +276,9 @@ void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTintFlicker
 
-Init handler: takes the first free record for handler n, at brightness 128 (unk_14) going down
-(unk_16 -1, unk_18 1) without an animation, and starts main's colour fade: the first component
-to 240 for handler 4, else 160, the other two to grey 128
+Start handler: takes the first free record for handler n, at brightness 128 (unk_14) going down
+(unk_16 -1, unk_18 1) without an animation, and starts the map's tint (mapTint): the first
+component to 240 for handler 4, else 160, the other two to grey 128
 ================
 */
 void Map_StartTintFlicker( s32 n )
@@ -308,10 +308,10 @@ void Map_StartTintFlicker( s32 n )
 ================
 Map_StepTintFlicker
 
-Update handler of Map_StartTintFlicker's record: a record turned off (unk_4 < 0) is freed; else
-moves the brightness unk_14 by unk_18 and, once it leaves 88..128 (104..128 for other handlers
-than 4), turns back at a random speed of unk_16 or twice it; the colour fade of main (mapTint)
-gets it as all its components. The same as cdstg027's Map_StepTintFlicker, with handler 4 for 9
+Step handler of Map_StartTintFlicker's record: a record turned off (id < 0) is freed; else moves
+the brightness unk_14 by unk_18 and, once it leaves 88..128 (104..128 for other handlers than 4),
+turns back at a random speed of unk_16 or twice it; the map's tint (mapTint) gets it as all its
+components. The same as cdstg027's Map_StepTintFlicker, with handler 4 for 9
 ================
 */
 void Map_StepTintFlicker( progRec_t *rec )
@@ -376,7 +376,7 @@ void Map_ResetFlake( s32 i )
 ================
 Map_StartFlakes
 
-Init handler: takes the first free record for handler n, clears the three turns and sets up the
+Start handler: takes the first free record for handler n, clears the three turns and sets up the
 48 flakes: started by Map_ResetFlake, each 6 frames after the one before, at scale 1, unturned,
 with a grey semi-transparent triangle per buffer
 ================
@@ -423,11 +423,11 @@ void Map_StartFlakes( s32 n )
 ================
 Map_StepFlakes
 
-Update handler: the 48 flakes. Each one whose timer has run out (-99: never) is placed in the
-view: its point turned by D_80159328, then its own turn D_80158998 and scale D_80158618 about
-it; its triangle (shape D_80158918) goes into entry 1 of the fourth ordering table. It falls by
-its speed down to 152, and starts again from the top below that; its turn moves on by a random
-0..56 about x and y
+Step handler: the 48 flakes. Each one whose timer has run out (-99: never) is placed in the view:
+its point turned by D_80159328, then its own turn D_80158998 and scale D_80158618 about it; its
+triangle (shape D_80158918) goes into entry 1 of the fourth ordering table. It falls by its speed
+down to 152, and starts again from the top below that; its turn moves on by a random 0..56 about x
+and y
 ================
 */
 void Map_StepFlakes( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -505,7 +505,7 @@ void Map_StepFlakes( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartColourBackdrop
 
-Init handler: takes the first free record for handler n, with unk_8 and the three colour phases
+Start handler: takes the first free record for handler n, with unk_8 and the three colour phases
 cleared, and sets up both buffers' screen quad and its draw mode
 ================
 */
@@ -542,10 +542,10 @@ void Map_StartColourBackdrop( s32 n )
 ================
 Map_StepColourBackdrop
 
-Update handler: unless main's flag 0x40000000 is set (a record turned off is freed), draws the
-screen quad, additive, into entry 1 of the third ordering table: its corners mix three colour
-waves (amplitudes 100, 70 and 45, phases D_801585FC, D_80158600, D_80158604), all faded in by
-the sine of the record's unk_8, which grows by 8 a frame up to 0x400
+Step handler: unless a battle is on (a record turned off is freed), draws the screen quad,
+additive, into entry 1 of the third ordering table: its corners mix three colour waves (amplitudes
+100, 70 and 45, phases D_801585FC, D_80158600, D_80158604), all faded in by the sine of the
+record's unk_8, which grows by 8 a frame up to 0x400
 ================
 */
 void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )

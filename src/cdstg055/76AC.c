@@ -19,8 +19,8 @@ s32 func_801566AC( void )
 ================
 Map_StartAmbientSound
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n, with unk_14 cleared and no animation
+Start handler: unless a record already runs handler 1, takes the first free record for handler n,
+with unk_14 cleared and no animation
 ================
 */
 void Map_StartAmbientSound( s32 n )
@@ -49,10 +49,10 @@ void Map_StartAmbientSound( s32 n )
 ================
 Map_StepAmbientSound
 
-Update handler: random flashes. Without one (unk_14 0), one chance in 256 a frame starts one:
-main's flags word unk_60 to 0x01040000, a length unk_18 of 0..127 and the count unk_16 from 0.
-Once the count is past the length + 128, or main's flags 0xE0000004 are set, or the record is
-turned off (negative id: freed), a running flash ends with unk_60 0x01060000
+Plays the looping sound 0 of the map now and then: one chance in 256 a frame starts it, for 128 to
+255 frames (the length unk_18 against the count unk_16, unk_14 while it plays), then it is stopped
+(0x20000). It also stops while the debug view, a battle, a screen or the menu is on, and when the
+effect is turned off (id < 0)
 ================
 */
 void Map_StepAmbientSound( progRec_t *rec )

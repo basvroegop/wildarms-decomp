@@ -68,8 +68,8 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
 void Map_ProjectActors( void )
@@ -96,8 +96,8 @@ void Map_ProjectActors( void )
 ================
 Map_FlattenActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and clears
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and draws them flat again (animation flag 2 off; see Map_ProjectActors)
 ================
 */
 void Map_FlattenActors( void )
@@ -152,7 +152,7 @@ s32 Map_GetLeaderSpot( void )
 ================
 Map_SetFlag
 
-Sets flag n of the game's flag words (gameFlags)
+Sets flag n of the game (gameFlags)
 ================
 */
 void Map_SetFlag( s32 n )
@@ -164,8 +164,8 @@ void Map_SetFlag( s32 n )
 ================
 Map_TakeActorItem
 
-Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
-actor of kind script variable 1 to -1
+For a script: sets flag 0x1E0 while the leader touches an actor, and takes the item from the
+definition of the first actor of kind script variable 1
 ================
 */
 void Map_TakeActorItem( void )
@@ -183,7 +183,7 @@ void Map_TakeActorItem( void )
 ================
 Map_StartLightBeams
 
-Init handler: takes the first free record for handler n, with its counters cleared, and sets up
+Start handler: takes the first free record for handler n, with its counters cleared, and sets up
 both buffers' six semi-transparent quads (three pairs, each lit at a different corner) and their
 draw mode
 
@@ -242,9 +242,9 @@ void Map_StartLightBeams( s32 n )
 ================
 Map_StepLightBeams
 
-Update handler of Map_StartLightBeams's record: unless main's flag 0x40000000 is set (a record
-turned off is freed), places the six quads at their corners of D_8015E5B0 about the view's origin
-and adds them and their draw mode to entry 1 of the fourth ordering table
+Step handler of Map_StartLightBeams' record: unless a battle is on (a record turned off is freed),
+places the six quads at their corners of D_8015E5B0 about the view's origin and adds them and
+their draw mode to entry 1 of the fourth ordering table
 ================
 */
 void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -278,9 +278,9 @@ void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_SetPartyLayer
 
-Finds the party's spot (main's partyX, partyZ) in spot list script variable 0: the first
-script variable 1 party characters face its direction, and the map's view takes the layer of
-that direction (/ 2). As cdstg067's Map_SetPartyLayer, without the flags
+For a script: finds the party's place (partyX, partyZ) in list script variable 0 of the layer
+spots, and puts the first script variable 1 characters of the party and the player on the spot's
+layer (cdstg067's Map_SetPartyLayer without the sound)
 
 The script variables and the spot are read through mainIface; the interface local is taken
 after them (retail copies the loaded pointer into a register of its own)
@@ -303,7 +303,7 @@ void Map_SetPartyLayer( void )
     list = mainIface->script->vars[0].n;
     ifc = mainIface;
     for ( i = 0; ; i++ ) {
-        spots = D_8015E6D0[list];
+        spots = layerSpots[list];
         if ( spots[i].layer == -1 ) {
             return;
         }
@@ -320,6 +320,8 @@ void Map_SetPartyLayer( void )
 /*
 ================
 Map_IsLeaderNorth
+
+For a script: 1 while the party is above z 0x29D of the map, else 0
 ================
 */
 s32 Map_IsLeaderNorth( void )
@@ -331,7 +333,7 @@ s32 Map_IsLeaderNorth( void )
 ================
 Map_StartKnockBack
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Takes the first free record for effect n, without an animation (Map_StepKnockBack)
 ================
 */
 void Map_StartKnockBack( s32 id )
@@ -352,6 +354,8 @@ void Map_StartKnockBack( s32 id )
 /*
 ================
 Map_StepKnockBack
+
+Asks main to knock the leader back (MAPREQ_KNOCK_BACK) and ends at once
 ================
 */
 void Map_StepKnockBack( progRec_t *rec )
@@ -402,8 +406,8 @@ s32 func_8015E25C( void )
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )

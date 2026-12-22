@@ -98,7 +98,7 @@ void func_8015989C( void )
 ================
 Map_StartLeaderLight
 
-Init handler: a record of handler -n (turned off) is turned on again as n; else takes the first
+Start handler: a record of handler -n (turned off) is turned on again as n; else takes the first
 free record for handler n, and the first time also sets up both buffers' two textured quads
 (cdstg038's Map_StartLeaderLight with other texels)
 ================
@@ -152,9 +152,9 @@ void Map_StartLeaderLight( s32 n )
 ================
 Map_StepLeaderLight
 
-Update handler of Map_StartLeaderLight's record: unless main's flags 0x40000000, and while unk_8 is
-0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
-leader on the screen
+Step handler of Map_StartLeaderLight's record: unless a battle is on, and while unk_8 is 0, adds
+both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party leader on the
+screen
 
 The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: retail computes
 x's corners before it loads y's operands
@@ -198,10 +198,10 @@ void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTintTimeline
 
-Init handler: a record of handler n has its counter unk_8 cleared; else the first free record
-takes handler n (unk_8 cleared) and main's colour fade stops (its components at 0), layer record
-0 getting flags 0x3. A record of handler 1 gets unk_8 1 (cdstg038's Map_StartTintTimeline with
-handler 1)
+Start handler: a record of handler n has its counter unk_8 cleared; else the first free record
+takes handler n (unk_8 cleared) and the map's tint (mapTint) stops (its components at 0), layer
+record 0 getting flags 0x3. A record of handler 1 gets unk_8 1 (cdstg038's Map_StartTintTimeline
+with handler 1)
 ================
 */
 void Map_StartTintTimeline( s32 n )
@@ -251,12 +251,12 @@ void Map_StartTintTimeline( s32 n )
 ================
 Map_StepTintTimeline
 
-Update handler of Map_StartTintTimeline's record: unless main's flags 0xE0000004 (a record turned
-off is freed), a timeline in frames (unk_8): at 0 main's colour fade starts towards grey 128 and
-the record viewClip is cleared; at 1080 the fade goes towards 64, at 1400 towards black; at 1416
-towards grey 128 again, viewClip gets 2 and 0x60, 0x60, and the record of handler 1 has its
-counter cleared; at 1432 the fade stops at grey 128, layer record 0 gets flags 0x3 and the record
-ends (cdstg038's Map_StepTintTimeline with handler 1)
+Step handler of Map_StartTintTimeline's record: unless the debug view, a battle, a screen or the
+menu is on (a record turned off is freed), a timeline in frames (unk_8): at 0 the map's tint
+(mapTint) starts towards grey 128 and the record viewClip is cleared; at 1080 the fade goes
+towards 64, at 1400 towards black; at 1416 towards grey 128 again, viewClip gets 2 and 0x60, 0x60,
+and the record of handler 1 has its counter cleared; at 1432 the fade stops at grey 128, layer
+record 0 gets flags 0x3 and the record ends (cdstg038's Map_StepTintTimeline with handler 1)
 ================
 */
 void Map_StepTintTimeline( progRec_t *rec )
@@ -331,7 +331,7 @@ void Map_StepTintTimeline( progRec_t *rec )
 ================
 Map_StartWaveStrips
 
-Init handler: records that run handler 3 switch to handler n; else takes the first free record
+Start handler: records that run handler 3 switch to handler n; else takes the first free record
 for handler n, with its counters cleared and a random start line (0..236, a multiple of 4), and
 sets up both buffers' 120 semi-transparent textured strips and their texture windows (as
 cdstg059's Map_StartWaveStrips with handler 3)
@@ -393,7 +393,7 @@ INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", Map_StepWaveStrips);
 ================
 Map_StepWaveStrips
 
-Update handler of Map_StartWaveStrips's record: cdstg059's Map_StepWaveStrips byte for byte (the
+Step handler of Map_StartWaveStrips' record: cdstg059's Map_StepWaveStrips byte for byte (the
 draft is ported; cdstg035's wave, every other strip for handler 3)
 
 Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
@@ -496,8 +496,8 @@ int main( int argc, char **argv )
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )

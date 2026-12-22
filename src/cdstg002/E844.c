@@ -9,8 +9,8 @@
 ================
 Map_StartSwayRisers
 
-Init handler: takes the first eight free records for handler n, each at a random place
-(x 96..223, y 240..367) with a random sideways step (16..79, either way, in unk_1A) and speed
+Start handler: takes the first eight free records for handler n, each at a random place (x
+96..223, y 240..367) with a random sideways step (16..79, either way, in unk_1A) and speed
 (16..47), and its own animation record (resource 400, entry 55; as cdstg000's Map_StartSwayRisers)
 ================
 */
@@ -49,10 +49,10 @@ void Map_StartSwayRisers( s32 n )
 ================
 Map_StepSwayRisers
 
-Update handler: unless main's flags 0xE0000004, the record moves: below y 240 against the
-game's unk_410 step first, then x by unk_14 / 16 times unk_1A (unk_14 going down by one a
-frame), y by its speed unk_16 in 16ths (the fraction kept in unk_1C); its animation follows,
-and the record ends above y -32 or when its id is negative
+Step handler: unless the debug view, a battle, a screen or the menu is on, the record moves: below
+y 240 against the game's unk_410 step first, then x by unk_14 / 16 times unk_1A (unk_14 going down
+by one a frame), y by its speed unk_16 in 16ths (the fraction kept in unk_1C); its animation
+follows, and the record ends above y -32 or when its id is negative
 ================
 */
 void Map_StepSwayRisers( progRec_t *rec )
@@ -84,7 +84,7 @@ void Map_StepSwayRisers( progRec_t *rec )
 ================
 Map_StartTopShade
 
-Init handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
+Start handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
 and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's
 Map_StartScreenShade)
 ================
@@ -121,9 +121,9 @@ void Map_StartTopShade( s32 n )
 ================
 Map_StepTopShade
 
-Update handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey
-unk_14 / 16 and the bottom ones black, into entry 1 of the third ordering table; for 64 frames
-unk_14 goes up by 22 a frame
+Step handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey unk_14
+/ 16 and the bottom ones black, into entry 1 of the third ordering table; for 64 frames unk_14
+goes up by 22 a frame
 ================
 */
 void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -156,7 +156,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartGreyMap
 
-Init handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with unk_10
 cleared
 ================
 */
@@ -179,6 +179,9 @@ void Map_StartGreyMap( s32 n )
 /*
 ================
 Map_StepGreyMap
+
+Fades the map's colour tables towards grey, a quarter of a step a frame, the record's unk_10
+counting 0..60; once the effect is turned off (id < 0) it fades them back and ends
 ================
 */
 void Map_StepGreyMap( progRec_t *rec )
@@ -223,7 +226,7 @@ void Map_StepGreyMap( progRec_t *rec )
             continue;
         }
         n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
-        dst = D_8015E5E0;
+        dst = greyClut;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         for ( k = 0; k < n; k++ ) {
             r = *src & 0x1F;
@@ -268,7 +271,7 @@ void Map_StepGreyMap( progRec_t *rec )
             }
             *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
         }
-        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015E5E0 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)greyClut );
         mainIface->DrawSync( 0 );
         loaded++;
     }
@@ -318,8 +321,8 @@ void func_8015E090( void )
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )
@@ -335,6 +338,8 @@ void Map_PushTouchedActor( void )
 /*
 ================
 Map_PlaceRudy
+
+For a script: puts Rudy (character 0) at a place on map 0, facing down
 ================
 */
 void Map_PlaceRudy( void )
@@ -348,6 +353,8 @@ void Map_PlaceRudy( void )
 /*
 ================
 Map_ToggleActorsHeld
+
+For a script: lets the actors stand still, or move again (RUNF_ACTORS_HELD)
 ================
 */
 void Map_ToggleActorsHeld( void )
@@ -370,7 +377,7 @@ s16 func_8015E15C( void )
 Map_RestoreMapCluts
 
 Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap's unk_38 in use (x not
-negative), the next 256-entry CLUT of the map data is copied to D_8015E7E0 and loaded into it
+negative), the next 256-entry CLUT of the map data is copied to mapClut and loaded into it
 (Map_StepGreyMap loads them faded to grey)
 ================
 */
@@ -390,11 +397,11 @@ void Map_RestoreMapCluts( void )
         }
         n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
-        dst = D_8015E7E0;
+        dst = mapClut;
         for ( k = 0; k < n; k++ ) {
             *dst++ = *src++;
         }
-        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015E7E0 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)mapClut );
         mainIface->DrawSync( 0 );
         loaded++;
     }
@@ -403,6 +410,8 @@ void Map_RestoreMapCluts( void )
 /*
 ================
 Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 5
 ================
 */
 void Map_SetFootprintSound( void )
@@ -414,7 +423,7 @@ void Map_SetFootprintSound( void )
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )

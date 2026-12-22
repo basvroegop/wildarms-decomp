@@ -83,7 +83,7 @@ INCLUDE_RODATA("asm/cdstg059/nonmatchings/5AA4", D_8015146C);
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )
@@ -108,9 +108,9 @@ void Map_HealParty( void )
 ================
 Map_StartScrollScreen
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n, without an animation and with its scroll unk_8, unk_C cleared, and sets up both buffers'
-sprite (322 x 242, semi-transparent mode 1, unshaded) and its draw mode (as cdstg017's
+Start handler: unless a record already runs handler 1, takes the first free record for handler n,
+without an animation and with its scroll unk_8, unk_C cleared, and sets up both buffers' sprite
+(322 x 242, semi-transparent mode 1, unshaded) and its draw mode (as cdstg017's
 Map_StartScrollScreen)
 ================
 */
@@ -154,11 +154,10 @@ void Map_StartScrollScreen( s32 n )
 ================
 Map_StepScrollScreen
 
-Update handler of Map_StartScrollScreen's record: unless main's flags 0x40000000, the buffer's
-sprite and its draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8,
-unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's
-Map_StepScrollScreen); unless main's flag 0x4 the scroll moves with the player's step, 16 per
-unit, plus 8 in x and z
+Step handler of Map_StartScrollScreen's record: unless a battle is on, the buffer's sprite and its
+draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8, unk_C) / 16 mod 256
+(the even part; the odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen);
+unless the menu is on the scroll moves with the player's step, 16 per unit, plus 8 in x and z
 ================
 */
 void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -194,7 +193,7 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartWaveStrips
 
-Init handler: records that run handler 2 switch to handler n; else takes the first free record
+Start handler: records that run handler 2 switch to handler n; else takes the first free record
 for handler n, with its counters cleared and a random start line (0..236, a multiple of 4), and
 sets up both buffers' 120 semi-transparent textured strips and their texture windows (as
 cdstg035's Map_StartWaveStrips)
@@ -256,7 +255,7 @@ INCLUDE_ASM("asm/cdstg059/nonmatchings/5AA4", Map_StepWaveStrips);
 ================
 Map_StepWaveStrips
 
-Update handler of Map_StartWaveStrips's record: cdstg035's wave (Map_StepWaveStrips), every other
+Step handler of Map_StartWaveStrips' record: cdstg035's wave (Map_StepWaveStrips), every other
 strip for handler 3. Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i *
 2 set before the odd test and the lower line as ( i + 1 ) * 2 give retail's induction variables
 (only i * 2 + 2 is reduced; i * 2 is computed afresh before the test). Left: retail's v2 is

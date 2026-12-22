@@ -39,7 +39,7 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[9]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern CVECTOR              D_801600F0[7];  // the colours of Map_StartTumblingQuads's quads
+extern CVECTOR              D_801600F0[7];  // the colours of Map_StartTumblingQuads' quads
 extern SVECTOR              D_8016010C[4];  // the quads' corners
 extern POLY_FT4             D_801601A8[2];  // per buffer: func_8015E358's left quad
 extern progRec_t            mapRecs[32];    // the effects that run
@@ -58,15 +58,15 @@ extern s32                  D_80160C10;     // corner 3's x
 extern s32                  D_80160C14;     // corner 2's y
 extern s32                  D_80160C18;     // corner 3's y
 extern POLY_FT4             D_80160C20[2];  // per buffer: func_8015E358's right quad
-extern SVECTOR              D_80160C70;     // Map_StartTumblingQuads's quads: a turn
+extern SVECTOR              D_80160C70;     // Map_StartTumblingQuads' quads: a turn
 extern SVECTOR              D_80160C78[32]; // per quad: its scale
 extern SVECTOR              D_80160D78[32]; // per quad: its point
 extern MATRIX               D_80160E78;     // the quad's matrix
 extern SVECTOR              D_80160E98[32]; // per quad: its turn
-extern SVECTOR              D_80160FA0;     // Map_StartTumblingQuads's quads: a turn
+extern SVECTOR              D_80160FA0;     // Map_StartTumblingQuads' quads: a turn
 extern MATRIX               D_80160FA8;     // the quad's own turn as a matrix
 extern SVECTOR              D_80160FC8[32]; // per quad: its step (1..3 in x and y)
-extern SVECTOR              D_801610C8;     // Map_StartTumblingQuads's quads: a turn
+extern SVECTOR              D_801610C8;     // Map_StartTumblingQuads' quads: a turn
 extern VECTOR               D_801610D0;     // a quad's point, turned
 extern MATRIX               D_801610E0;     // D_801610C8 as a matrix
 extern DR_MODE              D_80161100[2];  // per buffer: the quads' draw mode

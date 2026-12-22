@@ -9,7 +9,7 @@
 ================
 Map_StartTiledBackdrop
 
-Init handler: takes the first free record for handler n and sets up both buffers' four sprites
+Start handler: takes the first free record for handler n and sets up both buffers' four sprites
 (160 x 128 each, a 2 x 2 tiling of the texture) and draw mode
 ================
 */
@@ -48,8 +48,8 @@ void Map_StartTiledBackdrop( s32 n )
 ================
 Map_StepTiledBackdrop
 
-Update handler: unless main's flag 0x40000000 is set, places the four sprites at the view's
-origin and adds them and their draw mode to the ordering table
+Step handler: unless a battle is on, places the four sprites at the view's origin and adds them
+and their draw mode to the ordering table
 ================
 */
 void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -99,7 +99,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_StartActorGlide
 
-Init handler: takes the first free record for handler n, without an animation, at the place of
+Start handler: takes the first free record for handler n, without an animation, at the place of
 the actor of the kind in script variable 0 (in 16ths), with a step of 12 in the direction of
 script variable 1 (unk_14 its sine, unk_16 its cosine part)
 ================
@@ -131,7 +131,7 @@ void Map_StartActorGlide( s32 n )
 ================
 Map_StepActorGlide
 
-Update handler of Map_StartActorGlide's record: unless main's flags 0x60000000, puts the actor of
+Step handler of Map_StartActorGlide's record: unless a battle or a screen is on, puts the actor of
 the kind in script variable 0 at the record's place, then moves the place by its step; below x
 0x130 (in 16ths), or with a negative id, the record ends
 ================

@@ -51,7 +51,7 @@ extern mapHandler_t         mapHandlers[12]; // the program's effects, by number
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
 extern DR_MODE              D_80161B88[2];  // per buffer: the draw mode of D_80161BC0
-extern s32                  D_80161BA0[4];  // x and y of Map_StartGroupRisers's places
+extern s32                  D_80161BA0[4];  // x and y of Map_StartGroupRisers' places
 extern s32                  D_80161BB0[4];
 extern POLY_G4              D_80161BC0[2];  // per buffer: a quad over the screen
 extern s32                  D_80161C08[6];  // x and y the animation restarts at, by place

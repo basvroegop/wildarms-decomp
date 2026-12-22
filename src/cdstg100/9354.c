@@ -8,7 +8,7 @@
 mapIface_t *mainIface = (mapIface_t *)0x80011420;
 
 // the places Map_StartFloaters gives its records
-mapPlace_t D_80158BE8[6] = {
+mapPlace_t floaterPlaces[6] = {
     { 16, 478 },
     { 16, 372 },
     { 16, 266 },
@@ -21,7 +21,7 @@ mapPlace_t D_80158BE8[6] = {
 ================
 Map_StartLayerBackdrop
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler n
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
 and sets up both buffers' four sprites and draw mode
 ================
 */
@@ -86,8 +86,8 @@ void Map_StartLayerBackdrop( s32 n )
 ================
 Map_StepLayerBackdrop
 
-Update handler: keeps the record on the layer, and adds the sprites still above the bottom of
-the screen (by their place below the record's y) and their draw mode to the ordering table
+Step handler: keeps the record on the layer, and adds the sprites still above the bottom of the
+screen (by their place below the record's y) and their draw mode to the ordering table
 ================
 */
 void Map_StepLayerBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -98,7 +98,7 @@ void Map_StepLayerBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32     y;
     s32     dy;
     s32     h;
-    // R36: computed and never used; cdstg074's update handler Map_StepScrollBackdrop makes the
+    // R36: computed and never used; cdstg074's step handler Map_StepScrollBackdrop makes the
     // same value its sprite's v0. Retail keeps the rounding step of the division (bgez, addiu 15)
     s32     v;
 
@@ -144,8 +144,8 @@ void Map_StepLayerBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartFloaters
 
-Init handler: gives the first six free records handler n, a place from D_80158BE8 and their
-own animation record (resource 402, entry 14)
+Start handler: gives the first six free records handler n, a place from floaterPlaces and their own
+animation record (resource 402, entry 14)
 ================
 */
 void Map_StartFloaters( s32 n )
@@ -162,8 +162,8 @@ void Map_StartFloaters( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_8 = D_80158BE8[count].x;
-            rec->unk_C = D_80158BE8[count].y;
+            rec->unk_8 = floaterPlaces[count].x;
+            rec->unk_C = floaterPlaces[count].y;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
@@ -181,8 +181,8 @@ void Map_StartFloaters( s32 n )
 ================
 Map_StepFloaters
 
-Update handler: unless main's flags 0xE0000004 are set, places the record's animation at its
-point on the screen, and moves the point up by one, back down to 488 below 169
+Step handler: unless the debug view, a battle, a screen or the menu is on, places the record's
+animation at its point on the screen, and moves the point up by one, back down to 488 below 169
 ================
 */
 void Map_StepFloaters( progRec_t *rec )

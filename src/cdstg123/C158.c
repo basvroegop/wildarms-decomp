@@ -93,10 +93,10 @@ void Map_ReleaseActors( void )
 ================
 Map_StartColumnScroll
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n (unk_C 0x200, unk_8 and unk_10 cleared, unk_1A 2), and sets up both buffers' 20 sprites (32 x
-160, each with the texture area and window of its kind, by column % 10: D_8015C0B8), their draw
-mode, and a texture window of the whole page after them
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
+(unk_C 0x200, unk_8 and unk_10 cleared, unk_1A 2), and sets up both buffers' 20 sprites (32 x 160,
+each with the texture area and window of its kind, by column % 10: D_8015C0B8), their draw mode,
+and a texture window of the whole page after them
 ================
 */
 void Map_StartColumnScroll( s32 n )
@@ -152,7 +152,8 @@ void Map_StartColumnScroll( s32 n )
 ================
 Map_RunColumnScroll
 
-Sets unk_1A of the first record that runs handler 1 or 2 to 1
+For a script: sets the running Map_StartColumnScroll effect off (unk_1A 1: it speeds up, runs and
+slows down again)
 ================
 */
 void Map_RunColumnScroll( void )
@@ -173,11 +174,11 @@ void Map_RunColumnScroll( void )
 ================
 Map_StepColumnScroll
 
-Update handler of Map_StartColumnScroll's record: unless main's flags 0x60000000, adds to ordering
-table 0 (entry 511) the buffer's page window, then the 20 sprites with their texture windows
-(two rows of ten, 32 apart, the rows 160 apart from unk_C / 16 - 32 up, moved with the screen
-offset and the view's shake), and the draw mode. unk_C scrolls by the speed unk_8 (down while
-the id is 1, else up) and wraps in 0..0x200. With unk_1A 1 the speed goes up by one every 4
+Step handler of Map_StartColumnScroll's record: unless a battle or a screen is on, adds to
+ordering table 0 (entry 511) the buffer's page window, then the 20 sprites with their texture
+windows (two rows of ten, 32 apart, the rows 160 apart from unk_C / 16 - 32 up, moved with the
+screen offset and the view's shake), and the draw mode. unk_C scrolls by the speed unk_8 (down
+while the id is 1, else up) and wraps in 0..0x200. With unk_1A 1 the speed goes up by one every 4
 frames to 32, then unk_1A goes to 0 with unk_10 -300; with unk_1A 0, once unk_10 is past 0, it
 goes down by one every 8 frames
 ================
@@ -248,7 +249,7 @@ void Map_StepColumnScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartBottomShade
 
-Init handler: takes the first free record for handler n and sets up both buffers' screen quad
+Start handler: takes the first free record for handler n and sets up both buffers' screen quad
 (semi-transparent, black at the top to grey 56 at the bottom) and its draw mode
 ================
 */
@@ -286,8 +287,8 @@ void Map_StartBottomShade( s32 n )
 ================
 Map_StepBottomShade
 
-Update handler of Map_StartBottomShade's record: unless main's flags 0x60000000 are set, adds the
-screen quad and its draw mode to entry 1 of the fourth ordering table
+Step handler of Map_StartBottomShade's record: unless a battle or a screen is on, adds the screen
+quad and its draw mode to entry 1 of the fourth ordering table
 ================
 */
 void Map_StepBottomShade( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -311,7 +312,7 @@ void Map_StepBottomShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartGreyMap
 
-Init handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with unk_10
 cleared
 ================
 */
@@ -335,8 +336,8 @@ void Map_StartGreyMap( s32 n )
 ================
 Map_StepGreyMap
 
-Fades the map's colour tables toward grey and back: the record's unk_10 counts 0..60 (back to
-0 and the record off when its unk_4 is negative); the colours move a quarter of it per step
+Fades the map's colour tables towards grey, a quarter of a step a frame, the record's unk_10
+counting 0..60; once the effect is turned off (id < 0) it fades them back and ends
 ================
 */
 void Map_StepGreyMap( progRec_t *rec )
@@ -381,7 +382,7 @@ void Map_StepGreyMap( progRec_t *rec )
             continue;
         }
         n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
-        dst = D_8015C150;
+        dst = greyClut;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         for ( k = 0; k < n; k++ ) {
             r = *src & 0x1F;
@@ -426,7 +427,7 @@ void Map_StepGreyMap( progRec_t *rec )
             }
             *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
         }
-        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015C150 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)greyClut );
         mainIface->DrawSync( 0 );
         loaded++;
     }

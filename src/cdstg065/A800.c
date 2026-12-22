@@ -30,8 +30,8 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
 void Map_ProjectActors( void )
@@ -58,8 +58,8 @@ void Map_ProjectActors( void )
 ================
 Map_FlattenActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and clears
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and draws them flat again (animation flag 2 off; see Map_ProjectActors)
 ================
 */
 void Map_FlattenActors( void )
@@ -121,6 +121,8 @@ void Map_PutActorsOnLayer0( void )
 /*
 ================
 Map_SetHurtSound
+
+For a script: a hurting floor sounds with the map's sound 9
 ================
 */
 void Map_SetHurtSound( void )
@@ -132,7 +134,7 @@ void Map_SetHurtSound( void )
 ================
 Map_StartColourBackdrop
 
-Init handler: takes the first free record for handler n, with unk_8 and the three colour phases
+Start handler: takes the first free record for handler n, with unk_8 and the three colour phases
 cleared, and sets up both buffers' screen quad and its draw mode
 ================
 */
@@ -169,10 +171,10 @@ void Map_StartColourBackdrop( s32 n )
 ================
 Map_StepColourBackdrop
 
-Update handler of Map_StartColourBackdrop's record: unless main's flags 0x40000000, adds the
-buffer's screen quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue
-swing with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to
-0x400; cdstg084's Map_StepColourBackdrop without its colour offsets)
+Step handler of Map_StartColourBackdrop's record: unless a battle is on, adds the buffer's screen
+quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue swing with the
+three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400; cdstg084's
+Map_StepColourBackdrop without its colour offsets)
 ================
 */
 void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )

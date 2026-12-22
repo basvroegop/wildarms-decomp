@@ -75,8 +75,8 @@ s32 func_80156CF0( void )
 ================
 Map_StartScreenTexture
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n and sets up both buffers' quad: semi-transparent (mode 2), texels 48..208 of the page
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
+and sets up both buffers' quad: semi-transparent (mode 2), texels 48..208 of the page
 ================
 */
 void Map_StartScreenTexture( s32 n )
@@ -116,7 +116,7 @@ void Map_StartScreenTexture( s32 n )
 ================
 Map_StepScreenTexture
 
-Update handler of Map_StartScreenTexture's record: unless main's flags 0x60000000, the buffer's
+Step handler of Map_StartScreenTexture's record: unless a battle or a screen is on, the buffer's
 quad over the screen, into entry 1 of the fourth ordering table
 ================
 */
@@ -142,9 +142,9 @@ void Map_StepScreenTexture( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartScreenFrame
 
-Init handler: unless a record already runs handler 2, takes the first free record for handler
-n and sets up both buffers' three semi-transparent sprites (one 256 x 240, two 32 x 240, all
-from v 8), their draw mode and two texture windows (a 16-wide strip and the whole page)
+Start handler: unless a record already runs handler 2, takes the first free record for handler n
+and sets up both buffers' three semi-transparent sprites (one 256 x 240, two 32 x 240, all from v
+8), their draw mode and two texture windows (a 16-wide strip and the whole page)
 ================
 */
 void Map_StartScreenFrame( s32 n )
@@ -200,9 +200,9 @@ void Map_StartScreenFrame( s32 n )
 ================
 Map_StepScreenFrame
 
-Update handler of Map_StartScreenFrame's record: unless main's flags 0x40000000, adds to entry 1 of
-ordering table 3 the wide sprite at the screen offset + 32 inside the strip window, the two
-narrow ones at 0 and 288 inside the page window, and the draw mode
+Step handler of Map_StartScreenFrame's record: unless a battle is on, adds to entry 1 of ordering
+table 3 the wide sprite at the screen offset + 32 inside the strip window, the two narrow ones at
+0 and 288 inside the page window, and the draw mode
 ================
 */
 void Map_StepScreenFrame( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -263,6 +263,8 @@ int main( int argc, char **argv )
 /*
 ================
 Map_SetPushSound
+
+For a script: a pushing floor sounds with the map's sound 2
 ================
 */
 void Map_SetPushSound( void )
@@ -273,6 +275,8 @@ void Map_SetPushSound( void )
 /*
 ================
 Map_ClearPushSound
+
+For a script: a pushing floor makes no sound any more
 ================
 */
 void Map_ClearPushSound( void )

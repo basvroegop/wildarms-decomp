@@ -30,8 +30,8 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
 void Map_ProjectActors( void )
@@ -57,6 +57,8 @@ void Map_ProjectActors( void )
 /*
 ================
 Map_SetStepSound
+
+For a script: the leader's steps sound with the map's sound 1
 ================
 */
 void Map_SetStepSound( void )
@@ -67,6 +69,8 @@ void Map_SetStepSound( void )
 /*
 ================
 Map_ResetStepSound
+
+For a script: the leader's steps sound as usual again
 ================
 */
 void Map_ResetStepSound( void )
@@ -78,7 +82,7 @@ void Map_ResetStepSound( void )
 ================
 func_80158CA0
 
-Init handler: unless a record already runs handler 1, turns off every record of handler 4 and
+Start handler: unless a record already runs handler 1, turns off every record of handler 4 and
 takes the first free record for handler n (unk_8, unk_C cleared); sets up both buffers' screen
 sprite (322 x 242, unshaded) and its draw mode, and four semi-transparent 144 x 112 sprites (their
 places D_8015A498 scaled by 16, every other one from v 112) and theirs (as cdstg062's
@@ -144,12 +148,12 @@ void func_80158CA0( s32 n )
 ================
 func_80158EAC
 
-Update handler of func_80158CA0's record: unless main's flag 0x40000000 is set, adds the four
-sprites (at their places D_8015A498, in 16ths, less (144, 112) from the view's origin), their draw
-mode, the screen sprite (its texture at the scroll unk_8, unk_C / 16 mod 256, as
-Map_StepScrollScreen) and its draw mode to entry 511 of the first ordering table, all in main's
-fade colour; unless main's flag 4 is set, the places move against the player's step (times 16,
-plus 8) and wrap around at 0x1D00 by 0x1600, and the scroll with it (plus 4)
+Step handler of func_80158CA0's record: unless a battle is on, adds the four sprites (at their
+places D_8015A498, in 16ths, less (144, 112) from the view's origin), their draw mode, the screen
+sprite (its texture at the scroll unk_8, unk_C / 16 mod 256, as Map_StepScrollScreen) and its draw
+mode to entry 511 of the first ordering table, all in the map's tint (mapTint); unless the menu is on,
+the places move against the player's step (times 16, plus 8) and wrap around at 0x1D00 by 0x1600,
+and the scroll with it (plus 4)
 ================
 */
 void func_80158EAC( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -216,9 +220,9 @@ void func_80158EAC( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 func_8015926C
 
-Init handler: takes the first free record for handler n, with its own animation record
-(resource 400, entry 13) at the place the actor behaviour func_80159500 last saw its actor at
-(D_8015B120, D_8015B124), unk_1A cleared and unk_1C at 60 (as cdstg073's Map_StartCentreAnim)
+Start handler: takes the first free record for handler n, with its own animation record (resource
+400, entry 13) at the place the actor behaviour func_80159500 last saw its actor at (D_8015B120,
+D_8015B124), unk_1A cleared and unk_1C at 60 (as cdstg073's Map_StartCentreAnim)
 ================
 */
 void func_8015926C( s32 n )
@@ -249,9 +253,9 @@ void func_8015926C( s32 n )
 ================
 func_80159334
 
-Update handler of func_8015926C's record: unless main's flags 0xE0000004, the animation moves
-against the player's step; state 0 plays entry 13, state 1 entry 15 after 30 frames, and the
-record ends 30 frames later (or when turned off)
+Step handler of func_8015926C's record: unless the debug view, a battle, a screen or the menu is
+on, the animation moves against the player's step; state 0 plays entry 13, state 1 entry 15 after
+30 frames, and the record ends 30 frames later (or when turned off)
 ================
 */
 void func_80159334( progRec_t *rec )
@@ -486,10 +490,10 @@ void func_80159500( s32 n, fldActor_t *actor )
 ================
 Map_StartScrollScreen
 
-Init handler: turns off every record of handler 1; then, unless a record already runs handler
-4, takes the first free record for handler n, without an animation and with its scroll unk_8,
-unk_C cleared, and sets up both buffers' sprite (322 x 242, semi-transparent mode 2, unshaded)
-and its draw mode (as cdstg059's Map_StartScrollScreen)
+Start handler: turns off every record of handler 1; then, unless a record already runs handler 4,
+takes the first free record for handler n, without an animation and with its scroll unk_8, unk_C
+cleared, and sets up both buffers' sprite (322 x 242, semi-transparent mode 2, unshaded) and its
+draw mode (as cdstg059's Map_StartScrollScreen)
 ================
 */
 void Map_StartScrollScreen( s32 n )
@@ -538,11 +542,11 @@ void Map_StartScrollScreen( s32 n )
 ================
 Map_StepScrollScreen
 
-Update handler of Map_StartScrollScreen's record: unless main's flags 0x40000000, the buffer's
-sprite and its draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8,
-unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's
-Map_StepScrollScreen); unless main's flag 0x4 the scroll moves with the player's step, 16 per
-unit, plus 8 in x and -8 in z
+Step handler of Map_StartScrollScreen's record: unless a battle is on, the buffer's sprite and its
+draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8, unk_C) / 16 mod 256
+(the even part; the odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen);
+unless the menu is on the scroll moves with the player's step, 16 per unit, plus 8 in x and -8 in
+z
 ================
 */
 void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )

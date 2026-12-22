@@ -67,5 +67,7 @@ Map_RestoreMapCluts = 0x8015E184; // type:func
 Map_SetFootprintSound = 0x8015E298; // type:func
 Map_HealParty = 0x8015E2B0; // type:func
 mapHandlers = 0x8015E598;
+greyClut = 0x8015E5E0;
+mapClut = 0x8015E7E0;
 mapRecs = 0x8015E9F8;
 mapRecAnims = 0x8015EDF8;

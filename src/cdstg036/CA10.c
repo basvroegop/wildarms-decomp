@@ -81,7 +81,7 @@ INCLUDE_RODATA("asm/cdstg036/nonmatchings/CA10", D_80154E3C);
 ================
 Map_StartWaveStrips
 
-Init handler: records that run handler 1 switch to handler n; else takes the first free record
+Start handler: records that run handler 1 switch to handler n; else takes the first free record
 for handler n, with its counters cleared and a random start line (0..236, a multiple of 4), and
 sets up both buffers' 120 textured strips and their texture windows (cdstg059's
 Map_StartWaveStrips with handler 1, opaque)
@@ -136,7 +136,7 @@ void Map_StartWaveStrips( s32 n )
     }
 }
 
-// the word D_8015D81C points at ("Emiko"); its .data is still asm
+// the word rightName points at ("Emiko"); its .data is still asm
 INCLUDE_RODATA("asm/cdstg036/nonmatchings/CA10", D_8015BA08);
 
 INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", Map_StepWaveStrips);
@@ -155,6 +155,8 @@ void func_8015C1C8( void )
 /*
 ================
 Map_IsLeaderStanding
+
+1 while the party leader is on the screen and neither falls nor drops, else 0
 ================
 */
 s32 Map_IsLeaderStanding( void )
@@ -175,7 +177,7 @@ s32 Map_IsLeaderStanding( void )
 Map_ActorLungeDown
 
 Behaviour of an actor: cdstg050's Map_ActorLungeDown, waiting for the party leader within its half
-width only (any z), with main's flags 0x1040004
+width only (any z), with the map's sound 4
 ================
 */
 void Map_ActorLungeDown( s32 n, fldActor_t *actor )
@@ -241,10 +243,10 @@ void Map_ActorLungeDown( s32 n, fldActor_t *actor )
 ================
 Map_ActorFloorTrap
 
-Behaviour of an actor: cdstg050's Map_ActorFloorTrap with main's flags 0x1040011 and entry 21 of
+Behaviour of an actor: cdstg050's Map_ActorFloorTrap with the map's sound 17 and entry 21 of
 resource 402 in state 3. argv is the actor (main's Fld_UpdateActors runs the program with it);
-retail keeps both the argument and the typed local in registers (a copy at the start), which
-the cast to a local gives
+retail keeps both the argument and the typed local in registers (a copy at the start), which the
+cast to a local gives
 ================
 */
 void Map_ActorFloorTrap( s32 n, char **argv )
@@ -343,7 +345,7 @@ Map_ActorCrumblingFloor
 Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
 party leader (Map_IsLeaderStanding) inside its extent; state 1 waits 32 frames; state 2 shakes it
 about its place for 32 frames (D_8015D7CC), then makes it fall (state 8, scale 1, grey 128,
-animation resource 400 + unk_6 / 100) and sets main's flags 0x104000E
+animation resource 400 + unk_6 / 100) and requests the map's sound 14
 ================
 */
 void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
@@ -403,7 +405,7 @@ void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
 ================
 Map_StartTopShade
 
-Init handler: takes the first free record for handler n, with unk_0, its three colour levels
+Start handler: takes the first free record for handler n, with unk_0, its three colour levels
 unk_14..unk_18 and unk_10 cleared, and sets up both buffers' semi-transparent quad and its draw
 mode (as cdstg002's Map_StartTopShade)
 ================
@@ -442,9 +444,9 @@ void Map_StartTopShade( s32 n )
 ================
 Map_StepTopShade
 
-Update handler of Map_StartTopShade's record: draws its quad over the whole screen, the top corners
-at the colour (unk_14, unk_16, unk_18) / 16 and the bottom ones black, into entry 1 of the
-fourth ordering table; for 64 frames the three levels go up by 22 a frame (as cdstg002's
+Step handler of Map_StartTopShade's record: draws its quad over the whole screen, the top corners
+at the colour (unk_14, unk_16, unk_18) / 16 and the bottom ones black, into entry 1 of the fourth
+ordering table; for 64 frames the three levels go up by 22 a frame (as cdstg002's
 Map_StepTopShade)
 ================
 */
@@ -486,7 +488,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartGreyMap
 
-Init handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with unk_10
 cleared
 ================
 */
@@ -510,8 +512,8 @@ void Map_StartGreyMap( s32 n )
 ================
 Map_StepGreyMap
 
-Fades the map's colour tables toward grey and back: the record's unk_10 counts 0..60 (back to
-0 and the record off when its unk_4 is negative); the colours move a quarter of it per step
+Fades the map's colour tables towards grey, a quarter of a step a frame, the record's unk_10
+counting 0..60; once the effect is turned off (id < 0) it fades them back and ends
 ================
 */
 void Map_StepGreyMap( progRec_t *rec )
@@ -556,7 +558,7 @@ void Map_StepGreyMap( progRec_t *rec )
             continue;
         }
         n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
-        dst = D_8015D850;
+        dst = greyClut;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         for ( k = 0; k < n; k++ ) {
             r = *src & 0x1F;
@@ -601,7 +603,7 @@ void Map_StepGreyMap( progRec_t *rec )
             }
             *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
         }
-        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015D850 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)greyClut );
         mainIface->DrawSync( 0 );
         loaded++;
     }
@@ -644,12 +646,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-Map_IsText0Emiko
+Map_IsNameRight
 
-1 when the string of script variable 0 is the one D_8015D81C points at ("Emiko"), else 0
+1 when the string of script variable 0 is the one rightName points at ("Emiko"), else 0
 ================
 */
-s32 Map_IsText0Emiko( void )
+s32 Map_IsNameRight( void )
 {
     char    *a;
     char    *b;
@@ -663,7 +665,7 @@ s32 Map_IsText0Emiko( void )
     while ( *a++ != '\0' ) {
         i++;
     }
-    b = D_8015D81C;
+    b = rightName;
     len = 0;
     while ( *b++ != '\0' ) {
         len++;
@@ -672,7 +674,7 @@ s32 Map_IsText0Emiko( void )
         return 0;
     }
     a = mainIface->script->vars[0].str;
-    b = D_8015D81C;
+    b = rightName;
     for ( i = 0; i < len; i++ ) {
         if ( *b++ != *a++ ) {
             break;
@@ -683,13 +685,13 @@ s32 Map_IsText0Emiko( void )
 
 /*
 ================
-Map_IsText9Emiko
+Map_IsNameRightVar9
 
-1 when the string of script variable 9 is the one D_8015D81C points at ("Emiko"), else 0 (as
-Map_IsText0Emiko)
+1 when the string of script variable 9 is the one rightName points at ("Emiko"), else 0 (as
+Map_IsNameRight)
 ================
 */
-s32 Map_IsText9Emiko( void )
+s32 Map_IsNameRightVar9( void )
 {
     char    *a;
     char    *b;
@@ -703,7 +705,7 @@ s32 Map_IsText9Emiko( void )
     while ( *a++ != '\0' ) {
         i++;
     }
-    b = D_8015D81C;
+    b = rightName;
     len = 0;
     while ( *b++ != '\0' ) {
         len++;
@@ -712,7 +714,7 @@ s32 Map_IsText9Emiko( void )
         return 0;
     }
     a = mainIface->script->vars[9].str;
-    b = D_8015D81C;
+    b = rightName;
     for ( i = 0; i < len; i++ ) {
         if ( *b++ != *a++ ) {
             break;
@@ -725,8 +727,8 @@ s32 Map_IsText9Emiko( void )
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )
@@ -742,6 +744,8 @@ void Map_PushTouchedActor( void )
 /*
 ================
 Map_PlaceJack
+
+For a script: puts Jack (character 1) at a place on map 0, facing down
 ================
 */
 void Map_PlaceJack( void )
@@ -755,6 +759,8 @@ void Map_PlaceJack( void )
 /*
 ================
 Map_ToggleActorsHeld
+
+For a script: lets the actors stand still, or move again (RUNF_ACTORS_HELD)
 ================
 */
 void Map_ToggleActorsHeld( void )
@@ -766,7 +772,7 @@ void Map_ToggleActorsHeld( void )
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )

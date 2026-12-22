@@ -30,7 +30,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_StartActorGlide
 
-Init handler: takes the first free record for handler n, without an animation, at the place of
+Start handler: takes the first free record for handler n, without an animation, at the place of
 the actor of the kind in script variable 0 (in 16ths), with a step in the direction of script
 variable 1 and of the speed in variable 2 (unk_14 its sine, unk_16 its cosine part; cdstg087's
 Map_StartActorGlide with the speed)
@@ -66,7 +66,7 @@ void Map_StartActorGlide( s32 n )
 ================
 Map_StepActorGlide
 
-Update handler of Map_StartActorGlide's record: unless main's flags 0x60000000, puts the actor of
+Step handler of Map_StartActorGlide's record: unless a battle or a screen is on, puts the actor of
 the kind in script variable 0 at the record's place, then moves the place by its step. A record
 with a negative id ends
 ================
@@ -93,9 +93,9 @@ void Map_StepActorGlide( progRec_t *rec )
 ================
 Map_StartActorAnim
 
-Init handler: takes the first free record for handler n and gives it its own animation record
-(resource 401, entry 0) at the place on the screen of the actor of the kind in script variable
-0 (layer record 0's offsets, 160 and 104 off; as cdstg057's Map_StartLeaderAnim)
+Start handler: takes the first free record for handler n and gives it its own animation record
+(resource 401, entry 0) at the place on the screen of the actor of the kind in script variable 0
+(layer record 0's offsets, 160 and 104 off; as cdstg057's Map_StartLeaderAnim)
 ================
 */
 void Map_StartActorAnim( s32 n )
@@ -150,8 +150,8 @@ s32 Map_IsAnimDone( progRec_t *rec )
 ================
 Map_StepActorAnim
 
-Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its animation is
-done
+Unless the debug view, a battle, a screen or the menu is on: turns the record off (id 0) once its
+animation is done
 ================
 */
 void Map_StepActorAnim( progRec_t *rec )
@@ -166,7 +166,7 @@ void Map_StepActorAnim( progRec_t *rec )
 ================
 Map_StartSparkSource
 
-Init handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with unk_10
 cleared, at the place of the actor of the kind in script variable 0, 8 down in z
 ================
 */
@@ -194,7 +194,7 @@ void Map_StartSparkSource( s32 n )
 ================
 Map_StepSparkSource
 
-Update handler of Map_StartSparkSource's record: every 12 frames (unk_10) takes the first free
+Step handler of Map_StartSparkSource's record: every 12 frames (unk_10) takes the first free
 record for handler 4 as a spark at a random spot within 8 of the record's place, with its own
 animation record (resource 400, entry 43 or 44, mode 1) there on the screen. A record with a
 negative id ends
@@ -236,7 +236,7 @@ void Map_StepSparkSource( progRec_t *rec )
 ================
 Map_StepSpark
 
-Update handler: unk_C down by one per frame; the animation's offsets are (unk_8, unk_C) less layer
+Step handler: unk_C down by one per frame; the animation's offsets are (unk_8, unk_C) less layer
 record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 40 frames
 ================
 */

@@ -8,6 +8,8 @@
 /*
 ================
 Map_PlaceParty
+
+For a script: puts the three characters at places of their own on this map (charMaps, places)
 ================
 */
 void Map_PlaceParty( void )
@@ -81,7 +83,7 @@ void func_8015DD0C( void )
 ================
 Map_ClearActorDir
 
-The first actor of kind script variable 18: its direction and unk_22 to -1
+For a script: the first actor of kind script variable 18 gets no direction and no facing (-1)
 ================
 */
 void Map_ClearActorDir( void )
@@ -105,7 +107,7 @@ void Map_ClearActorDir( void )
 ================
 Map_TurnActorDown
 
-The first actor of kind script variable 18: its direction and unk_22 to 12
+For a script: turns the first actor of kind script variable 18 to face down
 ================
 */
 void Map_TurnActorDown( void )
@@ -164,8 +166,8 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
 void Map_ProjectActors( void )
@@ -192,8 +194,8 @@ void Map_ProjectActors( void )
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )
@@ -210,7 +212,7 @@ void Map_PushTouchedActor( void )
 ================
 Map_StartColourBackdrop
 
-Init handler: takes the first free record for handler n, with unk_8 and the three colour phases
+Start handler: takes the first free record for handler n, with unk_8 and the three colour phases
 cleared, and sets up both buffers' screen quad and its draw mode (as cdstg098's
 Map_StartColourBackdrop)
 ================
@@ -248,11 +250,11 @@ void Map_StartColourBackdrop( s32 n )
 ================
 Map_StepColourBackdrop
 
-Update handler of Map_StartColourBackdrop's record: unless main's flags 0x40000000, adds the
-buffer's screen quad and its draw mode to ordering table 0 (entry 511): its corners' green and
-blue swing with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to
-0x400); the phases move by script variable 0 (the first) and 1 (the other two). cdstg058's
-Map_StepColourBackdrop with other colours and speeds
+Step handler of Map_StartColourBackdrop's record: unless a battle is on, adds the buffer's screen
+quad and its draw mode to ordering table 0 (entry 511): its corners' green and blue swing with the
+three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400); the phases
+move by script variable 0 (the first) and 1 (the other two). cdstg058's Map_StepColourBackdrop
+with other colours and speeds
 ================
 */
 void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )

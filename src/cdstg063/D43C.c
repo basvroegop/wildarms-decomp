@@ -7,6 +7,8 @@
 /*
 ================
 Map_PlaceParty
+
+For a script: puts the three characters at places of their own on this map (charMaps, places)
 ================
 */
 void Map_PlaceParty( void )
@@ -50,8 +52,8 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
 void Map_ProjectActors( void )
@@ -88,6 +90,8 @@ int main( int argc, char **argv )
 /*
 ================
 Map_SetStepSound
+
+For a script: the leader's steps sound with the map's sound 8
 ================
 */
 void Map_SetStepSound( void )
@@ -98,6 +102,8 @@ void Map_SetStepSound( void )
 /*
 ================
 Map_ResetStepSound
+
+For a script: the leader's steps sound as usual again
 ================
 */
 void Map_ResetStepSound( void )
@@ -108,6 +114,8 @@ void Map_ResetStepSound( void )
 /*
 ================
 Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 0
 ================
 */
 void Map_SetFootprintSound( void )
@@ -119,7 +127,7 @@ void Map_SetFootprintSound( void )
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )

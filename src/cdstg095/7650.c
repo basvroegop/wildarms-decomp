@@ -9,11 +9,11 @@
 ================
 func_80156650
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n with its three layers' scroll (unk_8 / unk_C, unk_14 / unk_16, unk_1A / unk_1C), unk_10 and
-the three wave phases D_80157DB4..D_80157DBC cleared, and sets up both buffers' three
-semi-transparent sprites (322 x 242, the CLUTs of rows 481..483), each with its draw mode,
-and a shaded quad with the first draw mode again
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
+with its three layers' scroll (unk_8 / unk_C, unk_14 / unk_16, unk_1A / unk_1C), unk_10 and the
+three wave phases D_80157DB4..D_80157DBC cleared, and sets up both buffers' three semi-transparent
+sprites (322 x 242, the CLUTs of rows 481..483), each with its draw mode, and a shaded quad with
+the first draw mode again
 ================
 */
 void func_80156650( s32 n )
@@ -81,14 +81,14 @@ void func_80156650( s32 n )
 ================
 func_80156850
 
-Update handler of func_80156650's record: unless main's flags 0x40000000, adds the three
-layers to the ordering tables (the first, with its draw mode, to entry 1 of table 3; the other
-two to entry 511 of table 0), each sprite's texture at its scroll / 16 mod 256 (the even part;
-the odd pixel moves the sprite instead), then the shaded quad over the screen, its corners
-mixing three colour waves (amplitudes 100, 70 and 45, phases D_80157DB4..D_80157DBC) faded in
-by the sine of unk_10, which grows by 8 a frame up to 0x400. Unless main's flag 4 the three
-scrolls move down with the player's z step (16 per unit) plus the speed scriptBlock.unk_50, the
-second layer's at half, the third's at a sixteenth of it
+Step handler of func_80156650's record: unless a battle is on, adds the three layers to the
+ordering tables (the first, with its draw mode, to entry 1 of table 3; the other two to entry 511
+of table 0), each sprite's texture at its scroll / 16 mod 256 (the even part; the odd pixel moves
+the sprite instead), then the shaded quad over the screen, its corners mixing three colour waves
+(amplitudes 100, 70 and 45, phases D_80157DB4..D_80157DBC) faded in by the sine of unk_10, which
+grows by 8 a frame up to 0x400. Unless the menu is on, the three scrolls move down with the
+player's z step (16 per unit) plus the speed scriptBlock.unk_50, the second layer's at half, the
+third's at a sixteenth of it
 ================
 */
 void func_80156850( progRec_t *rec, mapOts_t *arg, s32 buf )

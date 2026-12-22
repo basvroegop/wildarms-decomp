@@ -9,10 +9,10 @@
 ================
 Map_StartLeaderLight
 
-Init handler: a record already running handler |n| takes n (a negative n turns it off) with
-unk_8 cleared. Else the first free record takes n, without an animation and with unk_8
-cleared, and the first time (D_8015CC70) both buffers' two semi-transparent quads are set up:
-96 x 96 texels each, side by side in the texture, the first in mode 2 and the second in mode 1
+Start handler: a record already running handler |n| takes n (a negative n turns it off) with unk_8
+cleared. Else the first free record takes n, without an animation and with unk_8 cleared, and the
+first time (D_8015CC70) both buffers' two semi-transparent quads are set up: 96 x 96 texels each,
+side by side in the texture, the first in mode 2 and the second in mode 1
 ================
 */
 void Map_StartLeaderLight( s32 n )
@@ -65,9 +65,9 @@ void Map_StartLeaderLight( s32 n )
 ================
 Map_StepLeaderLight
 
-Update handler of Map_StartLeaderLight's record: unless main's flags 0x40000000, and while unk_8 is
-0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
-leader on the screen
+Step handler of Map_StartLeaderLight's record: unless a battle is on, and while unk_8 is 0, adds
+both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party leader on the
+screen
 
 The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: retail computes
 x's corners before it loads y's operands

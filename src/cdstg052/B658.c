@@ -18,6 +18,8 @@ int main( int argc, char **argv )
 /*
 ================
 Map_StopEncounters
+
+For a script: no more random encounters in the map's first three rectangles
 ================
 */
 void Map_StopEncounters( void )

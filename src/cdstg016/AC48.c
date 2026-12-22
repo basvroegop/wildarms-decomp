@@ -8,6 +8,8 @@
 /*
 ================
 Map_TeachForce
+
+For a script: teaches the party Rudy's "Fury Shot" (forceRecord_t.known)
 ================
 */
 void Map_TeachForce( void )
@@ -19,8 +21,8 @@ void Map_TeachForce( void )
 ================
 Map_StartScreenTexture
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n and sets up both buffers' quad: semi-transparent (mode 2), the whole 256 x 256 texture
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
+and sets up both buffers' quad: semi-transparent (mode 2), the whole 256 x 256 texture
 ================
 */
 void Map_StartScreenTexture( s32 n )
@@ -60,7 +62,7 @@ void Map_StartScreenTexture( s32 n )
 ================
 Map_StepScreenTexture
 
-Update handler of Map_StartScreenTexture's record: unless main's flags 0x60000000, the buffer's
+Step handler of Map_StartScreenTexture's record: unless a battle or a screen is on, the buffer's
 quad over the screen and 32 past each edge, into entry 1 of the fourth ordering table
 ================
 */
@@ -130,6 +132,8 @@ void Map_ReleaseActors( void )
 /*
 ================
 Map_PlaceRudy
+
+For a script: puts Rudy (character 0) at a place on map 16, facing down
 ================
 */
 void Map_PlaceRudy( void )
@@ -143,6 +147,8 @@ void Map_PlaceRudy( void )
 /*
 ================
 Map_PlaceJack
+
+For a script: puts Jack (character 1) at a place on map 16, facing up
 ================
 */
 void Map_PlaceJack( void )
@@ -157,7 +163,7 @@ void Map_PlaceJack( void )
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )

@@ -11,9 +11,9 @@
 ================
 Map_StartDiagonalFallers
 
-Init handler: takes the first 30 free records for handler n, each drifting left and down by a
-random multiple (1..4) of 4 sin 0x600 (in 16ths), with its own animation record
-(resource 400, entry 1 or 2) at a random place along the top
+Start handler: takes the first 30 free records for handler n, each drifting left and down by a
+random multiple (1..4) of 4 sin 0x600 (in 16ths), with its own animation record (resource 400,
+entry 1 or 2) at a random place along the top
 ================
 */
 void Map_StartDiagonalFallers( s32 n )
@@ -53,10 +53,10 @@ void Map_StartDiagonalFallers( s32 n )
 ================
 Map_StepDiagonalFallers
 
-Update handler of Map_StartDiagonalFallers's records: unless main's flags 0xE0000004, the record's
-animation drifts left by unk_14 and down by unk_16 (in 16ths; the fractions kept in unk_1A,
-unk_1C); once it is past the bottom or the left edge, it starts again at a random x along the
-top, or ends if the record is turned off
+Step handler of Map_StartDiagonalFallers' records: unless the debug view, a battle, a screen or
+the menu is on, the record's animation drifts left by unk_14 and down by unk_16 (in 16ths; the
+fractions kept in unk_1A, unk_1C); once it is past the bottom or the left edge, it starts again at
+a random x along the top, or ends if the record is turned off
 ================
 */
 void Map_StepDiagonalFallers( progRec_t *rec )
@@ -114,10 +114,10 @@ void Map_ResetQuad( s32 i )
 ================
 Map_StartTumblingQuads
 
-Init handler: unless a record already runs handler 9, takes the first free record for handler
-n, clears the three turns and sets up the 32 quads: started by Map_ResetQuad, at scale 1,
-unturned, each with a random colour of D_801579E4 and a semi-transparent quad per buffer, and
-both buffers' draw mode
+Start handler: unless a record already runs handler 9, takes the first free record for handler n,
+clears the three turns and sets up the 32 quads: started by Map_ResetQuad, at scale 1, unturned,
+each with a random colour of D_801579E4 and a semi-transparent quad per buffer, and both buffers'
+draw mode
 ================
 */
 void Map_StartTumblingQuads( s32 n )
@@ -170,12 +170,12 @@ void Map_StartTumblingQuads( s32 n )
 ================
 Map_StepTumblingQuads
 
-Update handler: the 32 quads. Each one is placed in the view: its point turned by D_801588C0,
-then the turn D_80158468, its own turn D_80158690 and scale D_80158470 about it (as cdstg098's
-Map_StepFlakes); its quad goes into entry 1 of the fourth ordering table. Unless main's flag
-0x4, it moves by its step against the player's, its turn moves on by a random 0..56 about x
-and y, and past x +-176 or y +-136 it comes in again from the other side with a new step. The
-draw mode goes in last
+Step handler: the 32 quads. Each one is placed in the view: its point turned by D_801588C0, then
+the turn D_80158468, its own turn D_80158690 and scale D_80158470 about it (as cdstg098's
+Map_StepFlakes); its quad goes into entry 1 of the fourth ordering table. Unless the menu is on,
+it moves by its step against the player's, its turn moves on by a random 0..56 about x and y, and
+past x +-176 or y +-136 it comes in again from the other side with a new step. The draw mode goes
+in last
 ================
 */
 void Map_StepTumblingQuads( progRec_t *rec, mapOts_t *arg, s32 buf )

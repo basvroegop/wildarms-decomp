@@ -9,10 +9,10 @@
 ================
 func_8015A560
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n, without an animation and with both scrolls (unk_8, unk_C and unk_14, unk_16) cleared, and sets
-up both buffers' two sprites (322 x 242, semi-transparent; the second one without shading) and
-their draw mode
+Start handler: unless a record already runs handler 1, takes the first free record for handler n,
+without an animation and with both scrolls (unk_8, unk_C and unk_14, unk_16) cleared, and sets up
+both buffers' two sprites (322 x 242, semi-transparent; the second one without shading) and their
+draw mode
 ================
 */
 void func_8015A560( s32 n )
@@ -65,11 +65,11 @@ void func_8015A560( s32 n )
 ================
 func_8015A68C
 
-Update handler of func_8015A560's record: unless main's flags 0x40000000, the buffer's two
-sprites and their draw mode into entry 511 of the first ordering table, the second sprite's
-texture at the scroll (unk_8, unk_C) / 16 mod 256, the first's at (unk_14, unk_16) / 16 mod 256
-(the even part; the odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen); unless
-main's flag 0x4 both scrolls move with the player's step, 16 per unit, plus 4 and 2
+Step handler of func_8015A560's record: unless a battle is on, the buffer's two sprites and their
+draw mode into entry 511 of the first ordering table, the second sprite's texture at the scroll
+(unk_8, unk_C) / 16 mod 256, the first's at (unk_14, unk_16) / 16 mod 256 (the even part; the odd
+pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen); unless the menu is on both
+scrolls move with the player's step, 16 per unit, plus 4 and 2
 ================
 */
 void func_8015A68C( progRec_t *rec, mapOts_t *arg, s32 buf )

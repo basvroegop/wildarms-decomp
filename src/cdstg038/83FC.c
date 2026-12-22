@@ -63,7 +63,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_SetFlag
 
-Sets flag n of the game's flag words (gameFlags)
+Sets flag n of the game (gameFlags)
 ================
 */
 void Map_SetFlag( s32 n )
@@ -75,8 +75,8 @@ void Map_SetFlag( s32 n )
 ================
 Map_TakeActorItem
 
-Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
-actor of kind script variable 1 to -1
+For a script: sets flag 0x1E0 while the leader touches an actor, and takes the item from the
+definition of the first actor of kind script variable 1
 ================
 */
 void Map_TakeActorItem( void )
@@ -97,7 +97,7 @@ INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_8015752C);
 ================
 func_8015752C
 
-Init handler: turns every record of handler 1 to handler n; if there was none, takes the first
+Start handler: turns every record of handler 1 to handler n; if there was none, takes the first
 free record for handler n and sets up both buffers' four textured quads (D_80159DF0), the row of
 five textured quads (D_8015A058) and their points (D_8015A1E8: x -160 + 64 k, y -48), the texture
 windows from the local RECTs, two shaded bands (D_80159F30) with their points D_8015A038 and draw
@@ -233,11 +233,11 @@ INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", func_80157B24);
 ================
 func_80157B24
 
-Update handler of func_8015752C's record: unless main's flag 0x40000000, projects the two shaded
-bands (points D_8015A038), the row of five textured quads (D_8015A1E8; u scrolls with the
-layer's x / 4, v with the frame count D_80159218) and the four quads (corners D_8015921C) and the
-white band through the GTE into entry 511 of the first ordering table, with their draw modes and
-texture windows
+Step handler of func_8015752C's record: unless a battle is on, projects the two shaded bands
+(points D_8015A038), the row of five textured quads (D_8015A1E8; u scrolls with the layer's x / 4,
+v with the frame count D_80159218) and the four quads (corners D_8015921C) and the white band
+through the GTE into entry 511 of the first ordering table, with their draw modes and texture
+windows
 
 Parked (2026-12-02): exact except 3 words and the frame. The frame: retail has 16 unread bytes
 at sp+8 beside the SVECTOR at sp+0 (as cdstg000 func_8015D4B4, 001 func_80153F40, 073 / 125's
@@ -430,9 +430,9 @@ void func_80157B24( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartDiagonalFallers
 
-Init handler: takes the first 24 free records for handler n, each drifting left and down by a
-random multiple (1..4) of 4 sin 0x600 (in 16ths), with its own animation record
-(resource 400, entry 10 or 11) at a random place along the top
+Start handler: takes the first 24 free records for handler n, each drifting left and down by a
+random multiple (1..4) of 4 sin 0x600 (in 16ths), with its own animation record (resource 400,
+entry 10 or 11) at a random place along the top
 ================
 */
 void Map_StartDiagonalFallers( s32 n )
@@ -472,10 +472,10 @@ void Map_StartDiagonalFallers( s32 n )
 ================
 Map_StepDiagonalFallers
 
-Update handler of Map_StartDiagonalFallers's records: unless main's flags 0xE0000004, the record's
-animation drifts left by unk_14 and down by unk_16 (in 16ths; the fractions kept in unk_1A,
-unk_1C); once it is past the bottom or the left edge, it starts again at a random x along the
-top, or ends if the record is turned off
+Step handler of Map_StartDiagonalFallers' records: unless the debug view, a battle, a screen or
+the menu is on, the record's animation drifts left by unk_14 and down by unk_16 (in 16ths; the
+fractions kept in unk_1A, unk_1C); once it is past the bottom or the left edge, it starts again at
+a random x along the top, or ends if the record is turned off
 ================
 */
 void Map_StepDiagonalFallers( progRec_t *rec )
@@ -503,7 +503,7 @@ void Map_StepDiagonalFallers( progRec_t *rec )
 ================
 Map_StartLeaderLight
 
-Init handler: a record of handler -n (turned off) is turned on again as n; else takes the first
+Start handler: a record of handler -n (turned off) is turned on again as n; else takes the first
 free record for handler n, and the first time also sets up both buffers' two textured quads
 ================
 */
@@ -556,9 +556,9 @@ void Map_StartLeaderLight( s32 n )
 ================
 Map_StepLeaderLight
 
-Update handler of Map_StartLeaderLight's record: unless main's flags 0x40000000, and while unk_8 is
-0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
-leader on the screen
+Step handler of Map_StartLeaderLight's record: unless a battle is on, and while unk_8 is 0, adds
+both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party leader on the
+screen
 
 The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: retail computes
 x's corners before it loads y's operands
@@ -602,9 +602,9 @@ void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTintTimeline
 
-Init handler: a record of handler n has its counter unk_8 cleared; else the first free record
-takes handler n (unk_8 cleared) and main's colour fade stops (its components at 0), layer record
-0 getting flags 0x3. A record of handler 3 gets unk_8 1
+Start handler: a record of handler n has its counter unk_8 cleared; else the first free record
+takes handler n (unk_8 cleared) and the map's tint (mapTint) stops (its components at 0), layer
+record 0 getting flags 0x3. A record of handler 3 gets unk_8 1
 ================
 */
 void Map_StartTintTimeline( s32 n )
@@ -654,12 +654,12 @@ void Map_StartTintTimeline( s32 n )
 ================
 Map_StepTintTimeline
 
-Update handler of Map_StartTintTimeline's record: unless main's flags 0xE0000004 (a record turned
-off is freed), a timeline in frames (unk_8): at 0 main's colour fade starts towards grey 128 and
-the record viewClip is cleared; at 1080 the fade goes towards 64, at 1400 towards black; at 1416
-towards grey 128 again, viewClip gets 2 and 0x60, 0x60, and the record of handler 3 has its
-counter cleared; at 1432 the fade stops at grey 128, layer record 0 gets flags 0x3 and the record
-ends
+Step handler of Map_StartTintTimeline's record: unless the debug view, a battle, a screen or the
+menu is on (a record turned off is freed), a timeline in frames (unk_8): at 0 the map's tint
+(mapTint) starts towards grey 128 and the record viewClip is cleared; at 1080 the fade goes
+towards 64, at 1400 towards black; at 1416 towards grey 128 again, viewClip gets 2 and 0x60, 0x60,
+and the record of handler 3 has its counter cleared; at 1432 the fade stops at grey 128, layer
+record 0 gets flags 0x3 and the record ends
 ================
 */
 void Map_StepTintTimeline( progRec_t *rec )
@@ -734,7 +734,7 @@ void Map_StepTintTimeline( progRec_t *rec )
 ================
 Map_StartKnockBack
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Takes the first free record for effect n, without an animation (Map_StepKnockBack)
 ================
 */
 void Map_StartKnockBack( s32 id )
@@ -755,6 +755,8 @@ void Map_StartKnockBack( s32 id )
 /*
 ================
 Map_StepKnockBack
+
+Asks main to knock the leader back (MAPREQ_KNOCK_BACK) and ends at once
 ================
 */
 void Map_StepKnockBack( progRec_t *rec )
@@ -797,6 +799,8 @@ int main( int argc, char **argv )
 /*
 ================
 Map_SetHurtSound
+
+For a script: a hurting floor sounds with the map's sound 6
 ================
 */
 void Map_SetHurtSound( void )

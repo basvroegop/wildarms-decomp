@@ -24,7 +24,7 @@ extern RECT                 D_8015ADB4[6];  // per kind: its texture area (x, y 
 extern mapHandler_t         mapHandlers[4]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern u16                  D_8015AE38[256];   // the colours Map_StepGreyMap loads
+extern u16                  greyClut[256];     // the colours Map_StepGreyMap loads
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

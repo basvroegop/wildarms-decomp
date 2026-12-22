@@ -57,10 +57,10 @@ INCLUDE_RODATA("asm/cdstg089/nonmatchings/5F98", D_80150B98);
 ================
 Map_StartTiledScroll
 
-Init handler: takes the first free record for handler n, without an animation, with unk_8 and
+Start handler: takes the first free record for handler n, without an animation, with unk_8 and
 unk_C cleared and layer record 0's place (unk_C, unk_10) in unk_14 / unk_16, and sets up both
-buffers' sprite (322 x 242), its draw mode and two texture windows: a 64 x 64 tile, and the
-whole page again after it (as cdstg080's Map_StartBand)
+buffers' sprite (322 x 242), its draw mode and two texture windows: a 64 x 64 tile, and the whole
+page again after it (as cdstg080's Map_StartBand)
 ================
 */
 void Map_StartTiledScroll( s32 n )
@@ -101,11 +101,11 @@ void Map_StartTiledScroll( s32 n )
 ================
 Map_StepTiledScroll
 
-Update handler of Map_StartTiledScroll's record: unless main's flags 0x40000000, moves the scroll
-(unk_8, unk_C) by how far layer record 0 moved since the last frame (16 per unit, and 96 a
-frame to -x), and adds to entry 511 of the first ordering table, inside the tile's texture
-window and draw mode, the sprite at the view's origin with its texture at the scroll / 16 mod
-256 (the even part; the odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen)
+Step handler of Map_StartTiledScroll's record: unless a battle is on, moves the scroll (unk_8,
+unk_C) by how far layer record 0 moved since the last frame (16 per unit, and 96 a frame to -x),
+and adds to entry 511 of the first ordering table, inside the tile's texture window and draw mode,
+the sprite at the view's origin with its texture at the scroll / 16 mod 256 (the even part; the
+odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen)
 ================
 */
 void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -146,8 +146,8 @@ void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartStreaks
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_10 cleared
+Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+cleared
 ================
 */
 void Map_StartStreaks( s32 id )
@@ -171,7 +171,7 @@ void Map_StartStreaks( s32 id )
 func_80155428
 
 Gives the record animation record i (resource 401, entry 0) at its place (unk_8, unk_C) on the
-screen, and sets main's flags 0x1040000
+screen, and requests the map's sound 0
 ================
 */
 void func_80155428( progRec_t *rec, s32 i )
@@ -191,8 +191,8 @@ void func_80155428( progRec_t *rec, s32 i )
 ================
 Map_StepStreaks
 
-Update handler of Map_StartStreaks's record: every 12th frame starts three records of handler 3,
-each in the first free record, at (352, 136), (384, 104) and (384, 168), with their animation
+Step handler of Map_StartStreaks' record: every 12th frame starts three records of handler 3, each
+in the first free record, at (352, 136), (384, 104) and (384, 168), with their animation
 (func_80155428); counts the frames in unk_10. A record with a negative id ends
 ================
 */
@@ -269,9 +269,9 @@ s32 Map_IsAnimDone( progRec_t *rec )
 ================
 Map_StepStreak
 
-Update handler: unk_8 up by 4 per frame; the animation's offsets are (unk_8, unk_C) less layer
-record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 55 frames
-(as cdstg051's Map_StepSpark)
+Step handler: unk_8 up by 4 per frame; the animation's offsets are (unk_8, unk_C) less layer
+record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 55 frames (as
+cdstg051's Map_StepSpark)
 ================
 */
 void Map_StepStreak( progRec_t *rec )
@@ -309,7 +309,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_StartSparkSource
 
-Init handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with unk_10
 cleared, at the place of the actor of the kind in script variable 0 (as cdstg051's
 Map_StartSparkSource)
 ================
@@ -338,9 +338,9 @@ void Map_StartSparkSource( s32 n )
 ================
 Map_StepSparkSource
 
-Update handler of Map_StartSparkSource's record: every 16th frame starts a spark (handler 5) at its
-place, with its own animation record (resource 401, entry 1 or 2) there on the screen; counts
-the frames in unk_10. A record with a negative id ends
+Step handler of Map_StartSparkSource's record: every 16th frame starts a spark (handler 5) at its
+place, with its own animation record (resource 401, entry 1 or 2) there on the screen; counts the
+frames in unk_10. A record with a negative id ends
 ================
 */
 void Map_StepSparkSource( progRec_t *rec )
@@ -379,7 +379,7 @@ void Map_StepSparkSource( progRec_t *rec )
 ================
 Map_StepSpark
 
-Update handler of Map_StepSparkSource's sparks: unk_8 up and unk_C down by 2 per frame; the
+Step handler of Map_StepSparkSource's sparks: unk_8 up and unk_C down by 2 per frame; the
 animation's offsets are (unk_8, unk_C) less layer record 0's unk_C / unk_10 and the half screen
 (160, 120); the record goes off after 31 frames (as Map_StepStreak)
 ================
@@ -399,8 +399,7 @@ void Map_StepSpark( progRec_t *rec )
 ================
 Map_StartRandomSound
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_14 cleared
+Takes the first free record for effect n, without an animation, with unk_14 cleared
 ================
 */
 void Map_StartRandomSound( s32 id )
@@ -422,6 +421,9 @@ void Map_StartRandomSound( s32 id )
 /*
 ================
 Map_StepRandomSound
+
+Plays the map's sound 5 now and then (one chance in 256 a frame), until the effect is turned off
+(id < 0)
 ================
 */
 void Map_StepRandomSound( progRec_t *rec )
@@ -439,8 +441,7 @@ void Map_StepRandomSound( progRec_t *rec )
 ================
 Map_StartRepeatSound
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_10 cleared
+Takes the first free record for effect n, without an animation, its frame count unk_10 cleared
 ================
 */
 void Map_StartRepeatSound( s32 id )
@@ -462,6 +463,8 @@ void Map_StartRepeatSound( s32 id )
 /*
 ================
 Map_StepRepeatSound
+
+Plays system sound 9 every 60 frames, until the effect is turned off (id < 0)
 ================
 */
 void Map_StepRepeatSound( progRec_t *rec )

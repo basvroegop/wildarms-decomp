@@ -9,10 +9,10 @@
 ================
 Map_StartDiagonalFallers
 
-Init handler: takes the first twelve free records for handler n, with the frame count unk_10
-cleared, each drifting right and down by a random multiple (1..4) of 4 sin 0x600 (in 16ths),
-with its own animation record (resource 400, entry 2 or 3, mode 1) at a random place left of
-and above the screen (cdstg038's Map_StartDiagonalFallers, the other way)
+Start handler: takes the first twelve free records for handler n, with the frame count unk_10
+cleared, each drifting right and down by a random multiple (1..4) of 4 sin 0x600 (in 16ths), with
+its own animation record (resource 400, entry 2 or 3, mode 1) at a random place left of and above
+the screen (cdstg038's Map_StartDiagonalFallers, the other way)
 ================
 */
 void Map_StartDiagonalFallers( s32 n )
@@ -53,7 +53,7 @@ void Map_StartDiagonalFallers( s32 n )
 ================
 Map_StepDiagonalFallers
 
-Update handler of Map_StartDiagonalFallers's records: unless main's flag 0x80000000, the record's
+Step handler of Map_StartDiagonalFallers' records: unless the debug view is on, the record's
 animation drifts right by unk_14 in 32nds and down by unk_16 in 64ths (the fractions kept in
 unk_1A, unk_1C); once it is past the bottom or the right edge, it starts again at a random x left
 of the screen, or ends after frame 420 (unk_10)
@@ -85,9 +85,9 @@ void Map_StepDiagonalFallers( progRec_t *rec )
 ================
 func_80153074
 
-Init handler: records already running handler 2 take n. If there are none, the first free
-record takes n, without an animation and with unk_14 and its width unk_1A cleared, and both
-buffers' band (a black tile, 0 x 240) is set up
+Start handler: records already running handler 2 take n. If there are none, the first free record
+takes n, without an animation and with unk_14 and its width unk_1A cleared, and both buffers' band
+(a black tile, 0 x 240) is set up
 ================
 */
 void func_80153074( s32 n )
@@ -139,8 +139,8 @@ void func_80153074( s32 n )
 ================
 func_80153170
 
-Update handler of func_80153074's record: the buffer's band into entry 4 of the fifth ordering
-table, its width unk_1A growing (unless main's flag 0x80000000) by the script's |unk_14| in 16ths
+Step handler of func_80153074's record: the buffer's band into entry 4 of the fifth ordering
+table, its width unk_1A growing (unless the debug view is on) by the script's |unk_14| in 16ths
 (the fraction kept in unk_14). A record with a negative id ends
 ================
 */
@@ -171,9 +171,9 @@ void func_80153170( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 func_80153258
 
-Init handler: takes the first four free records for handler n, with a fall speed of 8 (unk_16)
-and the fraction unk_1C cleared, each with its own animation record (resource 402, entry 18) at
-x 160, 76 apart from 152 above the screen
+Start handler: takes the first four free records for handler n, with a fall speed of 8 (unk_16)
+and the fraction unk_1C cleared, each with its own animation record (resource 402, entry 18) at x
+160, 76 apart from 152 above the screen
 ================
 */
 void func_80153258( s32 n )
@@ -209,9 +209,9 @@ void func_80153258( s32 n )
 ================
 func_80153328
 
-Update handler of func_80153258's records: unless main's flag 0x80000000, the animation falls by
-the record's speed unk_16 less the script's unk_18, in 16ths (the fraction kept in unk_1C); below
-y 176 it starts again from 128 above the screen, or ends if the record is turned off
+Step handler of func_80153258's records: unless the debug view is on, the animation falls by the
+record's speed unk_16 less the script's unk_18, in 16ths (the fraction kept in unk_1C); below y
+176 it starts again from 128 above the screen, or ends if the record is turned off
 ================
 */
 void func_80153328( progRec_t *rec )
@@ -256,7 +256,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_StartActorGlide
 
-Init handler: takes the first free record for handler n, without an animation and with its frame
+Start handler: takes the first free record for handler n, without an animation and with its frame
 count unk_10 cleared, at the place of the actor of the kind in script variable 0 (in 16ths), with
 a step in the direction of script variable 1 and of the speed in variable 2 (unk_14 its sine,
 unk_16 its cosine part; as cdstg088's Map_StartActorGlide)
@@ -293,7 +293,7 @@ void Map_StartActorGlide( s32 n )
 ================
 Map_StepActorGlide
 
-Update handler of Map_StartActorGlide's record: unless main's flags 0x60000000, puts the actor of
+Step handler of Map_StartActorGlide's record: unless a battle or a screen is on, puts the actor of
 the kind in script variable 0 at the record's place, then moves the place by its step; the record
 ends after 166 frames (unk_10)
 ================
@@ -320,7 +320,7 @@ void Map_StepActorGlide( progRec_t *rec )
 ================
 Map_StartCaption
 
-Init handler: takes the first free record for handler n, without an animation, with its
+Start handler: takes the first free record for handler n, without an animation, with its
 brightness unk_10 and frame count unk_8 cleared, and sets up both buffers' sprite (120 x 24,
 black) and its draw mode (dithered, drawing to the display area allowed)
 ================
@@ -360,10 +360,10 @@ void Map_StartCaption( s32 n )
 ================
 Map_StepCaption
 
-Update handler of Map_StartCaption's record: unless main's flags 0x40000000, the buffer's sprite at
-(100, 98) from the view's origin, at grey unk_10, and its draw mode into entry 1 of the fifth
-ordering table; the grey goes up by one a frame for the first 128 frames (unk_8) and down to 0
-after frame 248
+Step handler of Map_StartCaption's record: unless a battle is on, the buffer's sprite at (100, 98)
+from the view's origin, at grey unk_10, and its draw mode into entry 1 of the fifth ordering
+table; the grey goes up by one a frame for the first 128 frames (unk_8) and down to 0 after frame
+248
 ================
 */
 void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf )

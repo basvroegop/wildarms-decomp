@@ -40,7 +40,7 @@ void Map_ResetActorsFacing( void )
 ================
 Map_ResetActorsFacing5E
 
-Every actor of kind 0x5E: its unk_3C.unk_22 to -1
+For a script: every actor of kind 0x5E is set to show its facing afresh (facing -1)
 ================
 */
 void Map_ResetActorsFacing5E( void )
@@ -58,7 +58,7 @@ void Map_ResetActorsFacing5E( void )
 ================
 Map_SetActorsOnTouch
 
-Every actor of 18 kinds: flags 0x10008 on
+For a script: the actors of 18 kinds start their scripts on touch, from any side (flags 0x10008)
 ================
 */
 void Map_SetActorsOnTouch( void )

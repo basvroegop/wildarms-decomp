@@ -9,8 +9,8 @@
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )
@@ -26,6 +26,8 @@ void Map_PushTouchedActor( void )
 /*
 ================
 Map_TeachForce
+
+For a script: teaches the party Rudy's "Protector" (forceRecord_t.known)
 ================
 */
 void Map_TeachForce( void )
@@ -36,6 +38,8 @@ void Map_TeachForce( void )
 /*
 ================
 Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 1
 ================
 */
 void Map_SetFootprintSound( void )
@@ -47,7 +51,7 @@ void Map_SetFootprintSound( void )
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )
@@ -71,6 +75,9 @@ void Map_HealParty( void )
 /*
 ================
 Map_SetActorExtents
+
+For a script: every actor of kind 0x2F and up gets an extent of 16 x 16 about a point 4 above its
+feet
 ================
 */
 void Map_SetActorExtents( void )
@@ -93,8 +100,7 @@ void Map_SetActorExtents( void )
 ================
 Map_StartRandomSound
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_14 cleared
+Takes the first free record for effect n, without an animation, with unk_14 cleared
 ================
 */
 void Map_StartRandomSound( s32 id )
@@ -116,6 +122,9 @@ void Map_StartRandomSound( s32 id )
 /*
 ================
 Map_StepRandomSound
+
+Plays the map's sound 10 now and then (one chance in 256 a frame), until the effect is turned off
+(id < 0)
 ================
 */
 void Map_StepRandomSound( progRec_t *rec )
@@ -133,8 +142,7 @@ void Map_StepRandomSound( progRec_t *rec )
 ================
 Map_StartRandomSoundB
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_14 cleared
+Takes the first free record for effect n, without an animation, with unk_14 cleared
 ================
 */
 void Map_StartRandomSoundB( s32 id )
@@ -156,6 +164,9 @@ void Map_StartRandomSoundB( s32 id )
 /*
 ================
 Map_StepRandomSoundB
+
+Plays the map's sound 11 now and then (one chance in 256 a frame), until the effect is turned off
+(id < 0)
 ================
 */
 void Map_StepRandomSoundB( progRec_t *rec )
@@ -173,8 +184,8 @@ void Map_StepRandomSoundB( progRec_t *rec )
 ================
 func_8015B86C
 
-Init handler: takes the first free record for handler n, at brightness 0x200 (unk_14) with
-unk_18 cleared and no animation, and starts main's colour fade from dark (32, 32, 128)
+Start handler: takes the first free record for handler n, at brightness 0x200 (unk_14) with unk_18
+cleared and no animation, and starts the map's tint (mapTint) from dark (32, 32, 128)
 ================
 */
 void func_8015B86C( s32 n )
@@ -203,10 +214,10 @@ void func_8015B86C( s32 n )
 ================
 func_8015B920
 
-Update handler of func_8015B86C's record: unless main's flags 0xE0000004, the brightness unk_14
-goes up by 3 a frame, and the first two components of main's colour fade follow it (/ 16); at
-0x600 main's flags word unk_60 is set to 0x01060008 once (unk_18). At 0x800 the record ends and
-the fade stops at grey 128. Layer record 0 gets flags 0x3
+Step handler of func_8015B86C's record: unless the debug view, a battle, a screen or the menu is
+on, the brightness unk_14 goes up by 3 a frame, and the first two components of the map's tint
+(mapTint) follow it (/ 16); at 0x600 requests the stop of the map's sound 8 once (unk_18). At
+0x800 the record ends and the fade stops at grey 128. Layer record 0 gets flags 0x3
 ================
 */
 void func_8015B920( progRec_t *rec )

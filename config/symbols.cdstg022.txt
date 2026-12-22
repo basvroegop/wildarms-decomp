@@ -54,4 +54,4 @@ mainIface = 0x80154C3C; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
 Map_HealParty = 0x8015489C; // type:func
-Map_HurtParty = 0x8015491C; // type:func
+Map_DrainParty = 0x8015491C; // type:func

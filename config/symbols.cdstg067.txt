@@ -78,5 +78,7 @@ Map_SaveEncounters = 0x8015FF20; // type:func
 Map_RestoreEncounters = 0x8015FF74; // type:func
 Map_SetPartyLayer = 0x8015FFF4; // type:func
 mapHandlers = 0x801603B0;
+layerSpots = 0x80160448;
 mapRecs = 0x80160490;
 mapRecAnims = 0x80160890;
+keptEncounters = 0x80160E98;

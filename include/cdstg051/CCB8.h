@@ -18,7 +18,7 @@ void Map_StepSpark( progRec_t *rec );
 void Map_ClearPushSound( void );
 void Map_SetPushSound( void );
 void Map_ReleaseActors( void );
-s32  Map_IsText0Emiko( void );
+s32  Map_IsNameRight( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -29,7 +29,7 @@ extern SPRT                 D_8015C958[2];  // per buffer: func_8015BF20's sprit
 extern POLY_FT4             D_8015C980[2][2];   // per buffer: func_8015BF20's two quads
 
 // this unit's .data (still asm)
-extern char                 *D_8015C904;    // the word Map_IsText0Emiko looks for ("Metal Bird")
+extern char                 *rightName;     // the word Map_IsNameRight looks for ("Metal Bird")
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // per record: the animation of Map_StepSparkSource's
                                              // sparks

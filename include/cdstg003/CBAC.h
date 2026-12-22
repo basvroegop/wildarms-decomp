@@ -30,6 +30,6 @@ extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 // this unit's .data (still asm)
 extern RECT                 D_8015CF54[3];  // the texture areas of Map_StartSpriteField's sprites
-extern mapSprite_t          D_8015CF6C[15]; // Map_StartSpriteField's sprite places
+extern mapSprite_t          fieldSprites[15]; // Map_StartSpriteField's sprite places
 
 #endif /* CDSTG003_CBAC_H */

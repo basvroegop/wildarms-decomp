@@ -30,7 +30,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_StartSparkSource
 
-Init handler: takes the first free record for handler n, for the actor of the kind in script
+Start handler: takes the first free record for handler n, for the actor of the kind in script
 variable 0 (unk_18), with unk_10 cleared
 ================
 */
@@ -55,11 +55,11 @@ void Map_StartSparkSource( s32 n )
 ================
 Map_StepSparkSource
 
-Update handler: each frame, takes the first free record for handler 2 at a random place by the
-actor of the kind in script variable 0 (x -64..56 in steps of 8, z 80..95 past it), with its
-own animation record (resource 402, entry 9) at that place on the screen; counts the frames in
-unk_10. A record with a negative id ends. The two sums are spelled so that GCC's folder keeps
-retail's terms (x - 64, rand() % 16 + 80), as in cdstg051's spark spawner
+Step handler: each frame, takes the first free record for handler 2 at a random place by the actor
+of the kind in script variable 0 (x -64..56 in steps of 8, z 80..95 past it), with its own
+animation record (resource 402, entry 9) at that place on the screen; counts the frames in unk_10.
+A record with a negative id ends. The two sums are spelled so that GCC's folder keeps retail's
+terms (x - 64, rand() % 16 + 80), as in cdstg051's spark spawner
 ================
 */
 void Map_StepSparkSource( progRec_t *rec )
@@ -100,8 +100,8 @@ void Map_StepSparkSource( progRec_t *rec )
 ================
 Map_StepSpark
 
-Update handler: keeps the animation at the record's place on the screen, and ends the record
-after 25 frames
+Step handler: keeps the animation at the record's place on the screen, and ends the record after
+25 frames
 ================
 */
 void Map_StepSpark( progRec_t *rec )

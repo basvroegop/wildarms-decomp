@@ -18,6 +18,8 @@ s32 func_80159AD0( void )
 /*
 ================
 Map_TeachForce
+
+For a script: teaches the party Jack's "Double Attack" (forceRecord_t.known)
 ================
 */
 void Map_TeachForce( void )
@@ -29,9 +31,9 @@ void Map_TeachForce( void )
 ================
 func_80159B20
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n and sets up both buffers' two semi-transparent shaded triangles (one corner 0xA0 0x88 0xB8,
-the others 0x20 0 0x20) and their draw mode
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
+and sets up both buffers' two semi-transparent shaded triangles (one corner 0xA0 0x88 0xB8, the
+others 0x20 0 0x20) and their draw mode
 ================
 */
 void func_80159B20( s32 n )
@@ -77,9 +79,9 @@ void func_80159B20( s32 n )
 ================
 func_80159C44
 
-Update handler of func_80159B20's record: unless main's flags 0x60000000, the buffer's two
-triangles over the screen (the bright corners top left and bottom right) and their draw mode,
-into entry 1 of the fourth ordering table
+Step handler of func_80159B20's record: unless a battle or a screen is on, the buffer's two
+triangles over the screen (the bright corners top left and bottom right) and their draw mode, into
+entry 1 of the fourth ordering table
 ================
 */
 void func_80159C44( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -108,7 +110,7 @@ void func_80159C44( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_SetFlag
 
-Sets flag n of the game's flag words (gameFlags)
+Sets flag n of the game (gameFlags)
 ================
 */
 void Map_SetFlag( s32 n )
@@ -120,7 +122,7 @@ void Map_SetFlag( s32 n )
 ================
 Map_ClearFlag
 
-Clears flag n of the game's flag words (gameFlags)
+Clears flag n of the game (gameFlags)
 ================
 */
 void Map_ClearFlag( s32 n )
@@ -132,7 +134,7 @@ void Map_ClearFlag( s32 n )
 ================
 Map_TestFlag
 
-Flag n of the game's flag words (gameFlags): -1 if set, else 0
+Flag n of the game (gameFlags): -1 if set, else 0
 ================
 */
 s32 Map_TestFlag( s32 n )
@@ -168,7 +170,7 @@ s32 Map_FindActor( s32 kind )
 ================
 func_80159EB4
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Puts id into the first free record of the map's 32 (id 0), without an animation
 ================
 */
 void func_80159EB4( s32 id )
@@ -237,8 +239,8 @@ int main( int argc, char **argv )
 ================
 Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
 void Map_ProjectActors( void )
@@ -265,8 +267,8 @@ void Map_ProjectActors( void )
 ================
 Map_FlattenActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and clears
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and draws them flat again (animation flag 2 off; see Map_ProjectActors)
 ================
 */
 void Map_FlattenActors( void )

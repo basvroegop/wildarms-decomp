@@ -61,9 +61,9 @@ INCLUDE_RODATA("asm/cdstg106/nonmatchings/98B4", D_80151994);
 ================
 func_801588B4
 
-Init handler: unless a record of handler 1 runs already, takes the first free record for
-handler n with unk_10 (the brightness) at 0x80, and sets up both buffers' two sprites (160 x 240
-each, colour tables 484 and 485) with their draw modes
+Start handler: unless a record of handler 1 runs already, takes the first free record for handler
+n with unk_10 (the brightness) at 0x80, and sets up both buffers' two sprites (160 x 240 each,
+colour tables 484 and 485) with their draw modes
 ================
 */
 void func_801588B4( s32 n )
@@ -114,10 +114,10 @@ void func_801588B4( s32 n )
 ================
 func_80158A1C
 
-Update handler of func_801588B4's record: unless main's flags 0x40000000, adds both sprites of
-the buffer (the second one at the screen offset, the first 160 to its right) with their draw
-modes to ordering table 0 (entry 511), at the record's brightness; while script variable 9 is 1,
-the brightness goes down by 1 a frame to 0
+Step handler of func_801588B4's record: unless a battle is on, adds both sprites of the buffer
+(the second one at the screen offset, the first 160 to its right) with their draw modes to
+ordering table 0 (entry 511), at the record's brightness; while script variable 9 is 1, the
+brightness goes down by 1 a frame to 0
 ================
 */
 void func_80158A1C( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -151,9 +151,9 @@ void func_80158A1C( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTwoLayerScroll
 
-Init handler: takes the first free record for handler n with unk_C and unk_1C at -0x800, and
-sets up both buffers' two sprites (320 x 384, each with a texture window of its 128 x 128
-tile), their draw mode, and a texture window of the whole page after them
+Start handler: takes the first free record for handler n with unk_C and unk_1C at -0x800, and sets
+up both buffers' two sprites (320 x 384, each with a texture window of its 128 x 128 tile), their
+draw mode, and a texture window of the whole page after them
 ================
 */
 void Map_StartTwoLayerScroll( s32 n )
@@ -199,11 +199,11 @@ void Map_StartTwoLayerScroll( s32 n )
 ================
 Map_StepTwoLayerScroll
 
-Update handler of Map_StartTwoLayerScroll's record: adds the buffer's page window, both sprites with
-their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at
-unk_C / 16 and unk_1C / 16 below the screen offset. While script variable 4 is 0, variable 3
-(their brightness) goes up by 1 a frame to 0x80. Both offsets scroll against the player's z
-step, the second at half the speed, and wrap in -0x800..0
+Step handler of Map_StartTwoLayerScroll's record: adds the buffer's page window, both sprites with
+their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at unk_C / 16
+and unk_1C / 16 below the screen offset. While script variable 4 is 0, variable 3 (their
+brightness) goes up by 1 a frame to 0x80. Both offsets scroll against the player's z step, the
+second at half the speed, and wrap in -0x800..0
 ================
 */
 void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -263,10 +263,10 @@ void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 func_8015911C
 
-Init handler: clears the turns of the whole and of the row and the row's translation, takes
-the first free record for handler n with unk_10 cleared, and sets up the 11 quads of the row:
-each at z -850 + 170 i, unturned, its point at 0, -64, 512 and at scale 1 x 1, and both
-buffers' textured quads
+Start handler: clears the turns of the whole and of the row and the row's translation, takes the
+first free record for handler n with unk_10 cleared, and sets up the 11 quads of the row: each at
+z -850 + 170 i, unturned, its point at 0, -64, 512 and at scale 1 x 1, and both buffers' textured
+quads
 ================
 */
 void func_8015911C( s32 n )
@@ -325,7 +325,7 @@ INCLUDE_ASM("asm/cdstg106/nonmatchings/98B4", func_801592C0);
 ================
 func_801592C0
 
-Update handler of func_8015911C's record: the 11 quads of the row. Each one is placed in the
+Step handler of func_8015911C's record: the 11 quads of the row. Each one is placed in the
 view: its point turned by D_8015AD60, then the row's turn D_8015ABA8 and its scale about it,
 then its own turn D_8015AC98; its quad (shape D_8015A088) goes into entry 1 of ordering table
 0. For the first 97 frames each quad's scale grows by 0x80 in z a frame
@@ -456,7 +456,7 @@ s32 Map_TakeActorSlot( void )
 ================
 Map_StartActorSparks
 
-Init handler: frees all 32 actor slots, then takes the first free record for handler n with
+Start handler: frees all 32 actor slots, then takes the first free record for handler n with
 unk_10 cleared
 ================
 */
@@ -484,9 +484,9 @@ void Map_StartActorSparks( s32 n )
 ================
 Map_StepActorSparks
 
-Update handler of Map_StartActorSparks's record: every script variable 2 frames, a record of
-handler 5 for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length
-variable 5 in a random direction; the actor of kind variable 0 + its slot is shown at scale 0
+Step handler of Map_StartActorSparks' record: every script variable 2 frames, a record of handler
+5 for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length variable 5
+in a random direction; the actor of kind variable 0 + its slot is shown at scale 0
 ================
 */
 void Map_StepActorSparks( progRec_t *rec )
@@ -531,8 +531,8 @@ void Map_StepActorSparks( progRec_t *rec )
 ================
 Map_StepActorSpark
 
-Update handler of Map_StepActorSparks's records: moves the actor of kind script variable 0 + the
-slot by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
+Step handler of Map_StepActorSparks' records: moves the actor of kind script variable 0 + the slot
+by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
 variable 6 frames
 ================
 */
@@ -557,8 +557,8 @@ void Map_StepActorSpark( progRec_t *rec )
 ================
 func_80159C94
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_10 cleared
+Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+cleared
 ================
 */
 void func_80159C94( s32 id )
@@ -581,8 +581,8 @@ void func_80159C94( s32 id )
 ================
 func_80159CE0
 
-Update handler of func_80159C94's record: puts the actor of kind 10 just above the one of kind
-9, by that one's height (unk_80 scaled to 255)
+Step handler of func_80159C94's record: puts the actor of kind 10 just above the one of kind 9, by
+that one's height (unk_80 scaled to 255)
 ================
 */
 void func_80159CE0( void )

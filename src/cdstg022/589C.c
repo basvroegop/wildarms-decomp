@@ -8,7 +8,7 @@
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )
@@ -31,13 +31,13 @@ void Map_HealParty( void )
 
 /*
 ================
-Map_HurtParty
+Map_DrainParty
 
-Per party character: unk_4 down by 9999, but not below 1; the same for unk_8, except for
-character 0
+For a script: takes 9999 HP and MP from every character of the party, but leaves it 1 of each;
+Rudy (character 0) keeps his MP
 ================
 */
-void Map_HurtParty( void )
+void Map_DrainParty( void )
 {
     gameState_t *game;
     s32 i;

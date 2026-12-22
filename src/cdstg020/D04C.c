@@ -9,10 +9,10 @@
 ================
 Map_StartSpriteField
 
-Init handler: unless a record already runs handler 1, takes the first 15 free records for
-handler n, one per place of D_8015CEC4 (its index in unk_10, x and y in 16ths in unk_8 and unk_C,
-its kind in unk_1A), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with
-the texture area of its kind
+Start handler: unless a record already runs handler 1, takes the first 15 free records for handler
+n, one per place of fieldSprites (its index in unk_10, x and y in 16ths in unk_8 and unk_C, its kind
+in unk_1A), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with the
+texture area of its kind
 ================
 */
 void Map_StartSpriteField( s32 n )
@@ -40,9 +40,9 @@ void Map_StartSpriteField( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_10 = count;
-            rec->unk_8 = D_8015CEC4[count].x << 4;
-            rec->unk_C = D_8015CEC4[count].y << 4;
-            kind = D_8015CEC4[count].kind;
+            rec->unk_8 = fieldSprites[count].x << 4;
+            rec->unk_C = fieldSprites[count].y << 4;
+            kind = fieldSprites[count].kind;
             rec->unk_1A = kind;
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2D
@@ -71,10 +71,10 @@ INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", Map_StepSpriteField);
 ================
 Map_StepSpriteField
 
-Update handler of Map_StartSpriteField's records: the record's sprite, at its place in 16ths less
-(128, 64) from the view's origin, into entry 511 of the first ordering table; unless main's
-flags 0x404, the place then moves against the player's step (times 16, plus 4) and wraps around
-at 0x1C00 by 0x1400. A record with a negative id ends
+Step handler of Map_StartSpriteField's records: the record's sprite, at its place in 16ths less
+(128, 64) from the view's origin, into entry 511 of the first ordering table; unless the menu or
+RUNF_ACTORS_HELD is on, the place then moves against the player's step (times 16, plus 4) and
+wraps around at 0x1C00 by 0x1400. A record with a negative id ends
 
 Parked: the constant association is solved (div - 128 + x keeps x - 128 together, unk_8 - 4 -
 step * 16 keeps step * 16 + 4; the old draft's locals and interface copy are gone); one
@@ -139,7 +139,7 @@ void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTopShade
 
-Init handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
+Start handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
 and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's
 Map_StartScreenShade)
 ================
@@ -176,9 +176,9 @@ void Map_StartTopShade( s32 n )
 ================
 Map_StepTopShade
 
-Update handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey
-unk_14 / 16 and the bottom ones black, into entry 1 of the fourth ordering table; for 64 frames
-unk_14 goes up by 22 a frame (cdstg002's Map_StepTopShade with another table)
+Step handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey unk_14
+/ 16 and the bottom ones black, into entry 1 of the fourth ordering table; for 64 frames unk_14
+goes up by 22 a frame (cdstg002's Map_StepTopShade with another table)
 ================
 */
 void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -211,7 +211,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartGreyMap
 
-Init handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with unk_10
 cleared
 ================
 */
@@ -235,8 +235,8 @@ void Map_StartGreyMap( s32 n )
 ================
 Map_StepGreyMap
 
-Fades the map's colour tables toward grey and back: the record's unk_10 counts 0..60 (back to
-0 and the record off when its unk_4 is negative); the colours move a quarter of it per step
+Fades the map's colour tables towards grey, a quarter of a step a frame, the record's unk_10
+counting 0..60; once the effect is turned off (id < 0) it fades them back and ends
 ================
 */
 void Map_StepGreyMap( progRec_t *rec )
@@ -281,7 +281,7 @@ void Map_StepGreyMap( progRec_t *rec )
             continue;
         }
         n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
-        dst = D_8015CF88;
+        dst = greyClut;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         for ( k = 0; k < n; k++ ) {
             r = *src & 0x1F;
@@ -326,7 +326,7 @@ void Map_StepGreyMap( progRec_t *rec )
             }
             *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
         }
-        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015CF88 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)greyClut );
         mainIface->DrawSync( 0 );
         loaded++;
     }
@@ -364,6 +364,8 @@ int main( int argc, char **argv )
 /*
 ================
 Map_PlaceCecilia
+
+For a script: puts Cecilia (character 2) at a place on map 0, facing down
 ================
 */
 void Map_PlaceCecilia( void )
@@ -377,6 +379,8 @@ void Map_PlaceCecilia( void )
 /*
 ================
 Map_ToggleActorsHeld
+
+For a script: lets the actors stand still, or move again (RUNF_ACTORS_HELD)
 ================
 */
 void Map_ToggleActorsHeld( void )
@@ -389,7 +393,7 @@ void Map_ToggleActorsHeld( void )
 Map_RestoreMapCluts
 
 Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap's unk_38 in use (x not
-negative), the next 256-entry CLUT of the map data is copied to D_8015D188 and loaded into it
+negative), the next 256-entry CLUT of the map data is copied to mapClut and loaded into it
 (Map_StepGreyMap loads them faded to grey)
 ================
 */
@@ -409,11 +413,11 @@ void Map_RestoreMapCluts( void )
         }
         n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
-        dst = D_8015D188;
+        dst = mapClut;
         for ( k = 0; k < n; k++ ) {
             *dst++ = *src++;
         }
-        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015D188 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)mapClut );
         mainIface->DrawSync( 0 );
         loaded++;
     }
@@ -423,7 +427,7 @@ void Map_RestoreMapCluts( void )
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )

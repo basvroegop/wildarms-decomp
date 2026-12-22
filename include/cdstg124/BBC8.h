@@ -24,7 +24,7 @@ void Map_MoveActorsDown( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern s32                  D_8015BDD8[4];  // x and y of Map_StartPlaceRisers's places
+extern s32                  D_8015BDD8[4];  // x and y of Map_StartPlaceRisers' places
 extern s32                  D_8015BDE8[4];
 extern mapHandler_t         mapHandlers[6]; // the program's effects, by number
 

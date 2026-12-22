@@ -9,8 +9,8 @@
 ================
 func_80155D84
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_10 cleared
+Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+cleared
 ================
 */
 void func_80155D84( s32 id )
@@ -33,7 +33,7 @@ void func_80155D84( s32 id )
 ================
 func_80155DD0
 
-Update handler (a record turned off is freed): every 16 frames (unk_10) the first free record
+Step handler (a record turned off is freed): every 16 frames (unk_10) the first free record
 becomes handler 2, at a random angle from 256..1023 200 out from the screen's middle, in 16ths
 (unk_8, unk_C), with its own animation record (resource 401, entry 0) there, and a step (unk_14,
 unk_16) of 32, 64 or 96 / 4096 along a random angle from 320..831
@@ -83,8 +83,8 @@ void func_80155DD0( progRec_t *src )
 ================
 func_80156118
 
-Update handler: the record's place (unk_8, unk_C, in 16ths) moves by its step (unk_14 right,
-unk_16 up) and its animation follows it on the screen; the record ends past x 180
+Step handler: the record's place (unk_8, unk_C, in 16ths) moves by its step (unk_14 right, unk_16
+up) and its animation follows it on the screen; the record ends past x 180
 ================
 */
 void func_80156118( progRec_t *rec )
@@ -102,7 +102,7 @@ void func_80156118( progRec_t *rec )
 ================
 func_801561C8
 
-Init handler: takes the first three free records for handler n (unk_10 cleared), placed k / 1..3
+Start handler: takes the first three free records for handler n (unk_10 cleared), placed k / 1..3
 of the way along a line at angle 0x400, 48 long, from (196, 824) (in 16ths, unk_8 and unk_C), with
 a step (unk_14, unk_16) of 1 / 16 of the way back, and each its own animation record (resource
 401, mode 1, entry k, black) there; k is the count of records taken so far plus one
@@ -148,10 +148,10 @@ void func_801561C8( s32 n )
 ================
 func_80156434
 
-Update handler of func_801561C8's records: unless main's flags 0xE0000004, and while script
-variable 0 is set, the animation sits at the record's place; for 256 frames (unk_10) it brightens
-by 2 a frame up to 32 and the place moves by the step (unk_14, unk_16), then it darkens by 4 a
-frame down to 0
+Step handler of func_801561C8's records: unless the debug view, a battle, a screen or the menu is
+on, and while script variable 0 is set, the animation sits at the record's place; for 256 frames
+(unk_10) it brightens by 2 a frame up to 32 and the place moves by the step (unk_14, unk_16), then
+it darkens by 4 a frame down to 0
 ================
 */
 void func_80156434( progRec_t *rec )
@@ -184,9 +184,9 @@ void func_80156434( progRec_t *rec )
 ================
 Map_StartCaption
 
-Init handler: takes the first free record for handler n, without an animation and with its
-brightness unk_10 cleared, and sets up both buffers' sprite (72 x 24, black, semi-transparent)
-and its draw mode (dithered, drawing to the display area allowed; as cdstg077's Map_StartCaption)
+Start handler: takes the first free record for handler n, without an animation and with its
+brightness unk_10 cleared, and sets up both buffers' sprite (72 x 24, black, semi-transparent) and
+its draw mode (dithered, drawing to the display area allowed; as cdstg077's Map_StartCaption)
 ================
 */
 void Map_StartCaption( s32 n )
@@ -223,9 +223,9 @@ void Map_StartCaption( s32 n )
 ================
 Map_StepCaption
 
-Update handler of Map_StartCaption's record: unless main's flags 0x40000000, the buffer's sprite at
-(216, 184) from the view's origin, at grey unk_10, and its draw mode into entry 1 of the fifth
-ordering table; the grey goes up by one a frame to 128 (as cdstg077's Map_StepCaption)
+Step handler of Map_StartCaption's record: unless a battle is on, the buffer's sprite at (216,
+184) from the view's origin, at grey unk_10, and its draw mode into entry 1 of the fifth ordering
+table; the grey goes up by one a frame to 128 (as cdstg077's Map_StepCaption)
 ================
 */
 void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf )

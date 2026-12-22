@@ -18,6 +18,8 @@ int main( int argc, char **argv )
 /*
 ================
 Map_PlaceRudyOffMap
+
+For a script: puts Rudy (character 0) on map 15, but outside of it (x and z -16)
 ================
 */
 void Map_PlaceRudyOffMap( void )
@@ -32,7 +34,7 @@ void Map_PlaceRudyOffMap( void )
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )

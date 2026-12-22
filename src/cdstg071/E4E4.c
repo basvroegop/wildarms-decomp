@@ -29,9 +29,9 @@ int main( int argc, char **argv )
 ================
 Map_SetPartyLayer
 
-Finds the party's spot (main's partyX, partyZ) in spot list script variable 0: the first
-script variable 1 party characters face its direction, the map's view takes the layer of that
-direction (/ 2), and main's flags get 0x10040006 for direction 0, else 0x10000000
+For a script: finds the party's place (partyX, partyZ) in list script variable 0 of the layer
+spots, and puts the first script variable 1 characters of the party and the player on the spot's
+layer; the leader's steps then sound with the map's sound 6 on layer 0, else as usual
 
 The script variables and the spot are read through mainIface; the interface local is taken
 after them (retail copies the loaded pointer into a register of its own)
@@ -54,7 +54,7 @@ void Map_SetPartyLayer( void )
     list = mainIface->script->vars[0].n;
     ifc = mainIface;
     for ( i = 0; ; i++ ) {
-        spots = D_8015D900[list];
+        spots = layerSpots[list];
         if ( spots[i].layer == -1 ) {
             return;
         }

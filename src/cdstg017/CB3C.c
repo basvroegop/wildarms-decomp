@@ -9,9 +9,9 @@
 ================
 Map_StartScrollScreen
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n, without an animation and with its scroll unk_8, unk_C cleared, and sets up both buffers'
-sprite (322 x 242, semi-transparent) and its draw mode
+Start handler: unless a record already runs handler 1, takes the first free record for handler n,
+without an animation and with its scroll unk_8, unk_C cleared, and sets up both buffers' sprite
+(322 x 242, semi-transparent) and its draw mode
 ================
 */
 void Map_StartScrollScreen( s32 n )
@@ -54,10 +54,10 @@ void Map_StartScrollScreen( s32 n )
 ================
 Map_StepScrollScreen
 
-Update handler of Map_StartScrollScreen's record: unless main's flags 0x40000000, the buffer's
-sprite and its draw mode into entry 511 of the first ordering table, its texture at the scroll
-(unk_8, unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead); unless main's
-flag 0x4 the scroll moves with the player's step, 8 per unit
+Step handler of Map_StartScrollScreen's record: unless a battle is on, the buffer's sprite and its
+draw mode into entry 511 of the first ordering table, its texture at the scroll (unk_8, unk_C) /
+16 mod 256 (the even part; the odd pixel moves the sprite instead); unless the menu is on the
+scroll moves with the player's step, 8 per unit
 ================
 */
 void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )

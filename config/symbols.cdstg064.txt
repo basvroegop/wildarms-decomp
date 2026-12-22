@@ -69,4 +69,5 @@ Map_StepBottomShade = 0x8015A6B4; // type:func
 Map_StartGreyMap = 0x8015A7A4; // type:func
 Map_StepGreyMap = 0x8015A7F0; // type:func
 mapHandlers = 0x8015ADE4;
+greyClut = 0x8015AE38;
 mapRecs = 0x8015B038;

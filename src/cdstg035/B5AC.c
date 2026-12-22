@@ -68,7 +68,7 @@ INCLUDE_RODATA("asm/cdstg035/nonmatchings/B5AC", D_801541D0);
 ================
 Map_StartFallers
 
-Init handler: starts up to 8 free records with handler n, each with its own animation record
+Start handler: starts up to 8 free records with handler n, each with its own animation record
 (resource 402, entry 7..9 at random) at a random point above the top of the screen and a random
 fall speed of 32..63 in unk_16
 ================
@@ -106,9 +106,9 @@ void Map_StartFallers( s32 n )
 ================
 Map_StepFallers
 
-Update handler: lets the record's animation fall by unk_16 (in 16ths) against the player's
-step, and starts it again at a random point above the top once it is past the
-bottom (or ends the record, when unk_4 is negative)
+Step handler: lets the record's animation fall by unk_16 (in 16ths) against the player's step, and
+starts it again at a random point above the top once it is past the bottom (or ends the record,
+when id is negative)
 ================
 */
 void Map_StepFallers( progRec_t *rec )
@@ -134,9 +134,9 @@ void Map_StepFallers( progRec_t *rec )
 ================
 Map_StartWaveStrips
 
-Init handler: records that run handler 2 or 5 switch to handler n; else takes the first free
-record for handler n, with its counters cleared and a random start line (0..236, a multiple of
-4), and sets up both buffers' 120 semi-transparent textured strips and their texture windows
+Start handler: records that run handler 2 or 5 switch to handler n; else takes the first free
+record for handler n, with its counters cleared and a random start line (0..236, a multiple of 4),
+and sets up both buffers' 120 semi-transparent textured strips and their texture windows
 ================
 */
 void Map_StartWaveStrips( s32 n )
@@ -195,12 +195,12 @@ INCLUDE_ASM("asm/cdstg035/nonmatchings/B5AC", Map_StepWaveStrips);
 ================
 Map_StepWaveStrips
 
-Update handler of Map_StartWaveStrips's record: the wave. Unless main's flags 0x60000004 are set (a
-record turned off is freed), adds the 120 strips (every other one for handler 2) to entry 4 of
-the fifth ordering table, inside their texture window. While main's flags 0x80000004 are clear
-it moves the phases unk_1A, unk_1C on (mod 256) and the start line unk_1E by 4 every 16 frames,
-and bends each strip by the sine of its line: the odd ones over the whole screen, the even ones
-on the start line's band
+Step handler of Map_StartWaveStrips' record: the wave. Unless a battle, a screen or the menu is on
+(a record turned off is freed), adds the 120 strips (every other one for handler 2) to entry 4 of
+the fifth ordering table, inside their texture window. While neither the debug view nor the menu
+is on it moves the phases unk_1A, unk_1C on (mod 256) and the start line unk_1E by 4 every 16
+frames, and bends each strip by the sine of its line: the odd ones over the whole screen, the even
+ones on the start line's band
 
 Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
 test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
@@ -276,7 +276,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartCirclers
 
-Init handler: starts up to 8 free records with handler n, each with its own animation record
+Start handler: starts up to 8 free records with handler n, each with its own animation record
 (resource 400, entry 18) about a random point (unk_8, unk_C) of the screen, circling it with
 random phases unk_14 / unk_16, steps unk_1A / unk_1C, radius unk_18 and delay unk_10
 ================
@@ -318,10 +318,10 @@ void Map_StartCirclers( s32 n )
 ================
 Map_StepCirclers
 
-Update handler of Map_StartCirclers's records: ends a record with unk_4 < 0. Holds the animation
-for the delay unk_10, then circles it about the point against the player's step; once it has
-played its entry to the end, is stopped or leaves the screen, starts it again about a new
-random point after a new delay
+Step handler of Map_StartCirclers' records: ends a record with id < 0. Holds the animation for the
+delay unk_10, then circles it about the point against the player's step; once it has played its
+entry to the end, is stopped or leaves the screen, starts it again about a new random point after
+a new delay
 ================
 */
 void Map_StepCirclers( progRec_t *rec )
@@ -366,10 +366,10 @@ void Map_StepCirclers( progRec_t *rec )
 ================
 Map_StartHoppers
 
-Init handler: up to 12 records with handler n in all; each new one circles a random point
-near the top left with its own animation record (resource 400, entry 17) and a random radius
-step. The first also restarts the two timers D_8015EF0C, keeps itself in D_8015EF10 and sets
-main's flags 0x1040008
+Start handler: up to 12 records with handler n in all; each new one circles a random point near
+the top left with its own animation record (resource 400, entry 17) and a random radius step. The
+first also restarts the two timers D_8015EF0C, keeps itself in D_8015EF10 and requests the map's
+sound 8
 ================
 */
 void Map_StartHoppers( s32 n )
@@ -422,11 +422,11 @@ void Map_StartHoppers( s32 n )
 ================
 Map_StepHoppers
 
-Update handler of Map_StartHoppers's records: circles the animation about the point against the
-player's step. While it is on the ground (unk_1D 0) it takes depth 3 over a tile of the layer
-with bits 0x7000; else it now and then jumps (unk_18 up to -384, then back down to 0). The
-first record counts the timers: every 40 frames main's flags 0x1040004, every 64 plus a random
-part 0x1040008. A record ends once it is off the screen or unk_4 is negative
+Step handler of Map_StartHoppers' records: circles the animation about the point against the
+player's step. While it is on the ground (unk_1D 0) it takes depth 3 over a tile of the layer with
+bits 0x7000; else it now and then jumps (unk_18 up to -384, then back down to 0). The first record
+counts the timers: every 40 frames the map's sound 4, every 64 plus a random part the map's sound
+8. A record ends once it is off the screen or id is negative
 ================
 */
 void Map_StepHoppers( progRec_t *rec )
@@ -528,6 +528,8 @@ int main( int argc, char **argv )
 /*
 ================
 Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 16
 ================
 */
 void Map_SetFootprintSound( void )

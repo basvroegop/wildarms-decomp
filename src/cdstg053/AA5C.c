@@ -19,8 +19,8 @@ s32 func_80159A5C( void )
 ================
 func_80159A84
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n, without an animation and with its scroll unk_C cleared, and sets up both buffers' six
+Start handler: unless a record already runs handler 1, takes the first free record for handler n,
+without an animation and with its scroll unk_C cleared, and sets up both buffers' six
 semi-transparent quads (160 x 128 texels each)
 ================
 */
@@ -65,11 +65,11 @@ void func_80159A84( s32 n )
 ================
 func_80159B84
 
-Update handler of func_80159A84's record: unless main's flags 0x40000000, adds to ordering
-table 0 (entry 511) the buffer's six quads: three rows of two, 160 x 128 each, the left one
-mirrored (width -161, so it ends at x - 1), scrolled down by unk_C / 16 within 128 and moved
-with the screen offset; then, unless main's flags 4, unk_C goes back by eight times the
-player record's unk_8. The scroll is read as unsigned (retail shifts it with srl)
+Step handler of func_80159A84's record: unless a battle is on, adds to ordering table 0 (entry
+511) the buffer's six quads: three rows of two, 160 x 128 each, the left one mirrored (width -161,
+so it ends at x - 1), scrolled down by unk_C / 16 within 128 and moved with the screen offset;
+then, unless the menu is on, unk_C goes back by eight times the player record's unk_8. The scroll
+is read as unsigned (retail shifts it with srl)
 ================
 */
 void func_80159B84( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -144,10 +144,10 @@ void Map_ActorSway( s32 n, fldActor_t *actor )
 ================
 Map_StartLeaderAnim
 
-Init handler: takes the first free record for handler n and gives it its own animation record
-(resource 400, entry 25) at the party leader's place on the screen (layer record 0's offsets,
-160 and 104 off), then sets main's flags word unk_60 to 0x01040000 (cdstg057's Map_StartLeaderAnim
-with another entry and the flags)
+Start handler: takes the first free record for handler n and gives it its own animation record
+(resource 400, entry 25) at the party leader's place on the screen (layer record 0's offsets, 160
+and 104 off), then requests the map's sound 0 (cdstg057's Map_StartLeaderAnim with another entry
+and the flags)
 ================
 */
 void Map_StartLeaderAnim( s32 n )
@@ -203,8 +203,8 @@ s32 Map_IsAnimDone( progRec_t *rec )
 ================
 Map_StepLeaderAnim
 
-Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its animation is
-done
+Unless the debug view, a battle, a screen or the menu is on: turns the record off (id 0) once its
+animation is done
 ================
 */
 void Map_StepLeaderAnim( progRec_t *rec )
@@ -219,7 +219,7 @@ void Map_StepLeaderAnim( progRec_t *rec )
 ================
 Map_StartKnockBack
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Takes the first free record for effect n, without an animation (Map_StepKnockBack)
 ================
 */
 void Map_StartKnockBack( s32 id )
@@ -240,6 +240,8 @@ void Map_StartKnockBack( s32 id )
 /*
 ================
 Map_StepKnockBack
+
+Asks main to knock the leader back (MAPREQ_KNOCK_BACK) and ends at once
 ================
 */
 void Map_StepKnockBack( progRec_t *rec )

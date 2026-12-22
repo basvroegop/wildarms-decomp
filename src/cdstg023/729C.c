@@ -19,8 +19,8 @@ int main( int argc, char **argv )
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )
@@ -36,6 +36,8 @@ void Map_PushTouchedActor( void )
 /*
 ================
 Map_PlaceRudyOffMap
+
+For a script: puts Rudy (character 0) on map 30, but outside of it (x and z -16)
 ================
 */
 void Map_PlaceRudyOffMap( void )
@@ -50,7 +52,7 @@ void Map_PlaceRudyOffMap( void )
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )

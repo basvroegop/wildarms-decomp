@@ -9,10 +9,10 @@
 ================
 Map_StartSpriteField
 
-Init handler: unless a record already runs handler 1, takes the first 15 free records for
-handler n, one per place of D_8015CF6C (its index in unk_10, x and y in 16ths in unk_8 and unk_C,
-its kind in unk_1A), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with
-the texture area of its kind
+Start handler: unless a record already runs handler 1, takes the first 15 free records for handler
+n, one per place of fieldSprites (its index in unk_10, x and y in 16ths in unk_8 and unk_C, its kind
+in unk_1A), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with the
+texture area of its kind
 ================
 */
 void Map_StartSpriteField( s32 n )
@@ -40,9 +40,9 @@ void Map_StartSpriteField( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_10 = count;
-            rec->unk_8 = D_8015CF6C[count].x << 4;
-            rec->unk_C = D_8015CF6C[count].y << 4;
-            kind = D_8015CF6C[count].kind;
+            rec->unk_8 = fieldSprites[count].x << 4;
+            rec->unk_C = fieldSprites[count].y << 4;
+            kind = fieldSprites[count].kind;
             rec->unk_1A = kind;
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2D
@@ -71,9 +71,9 @@ INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", Map_StepSpriteField);
 ================
 Map_StepSpriteField
 
-Update handler of Map_StartSpriteField's records: the buffer's sprite of the record's place at its
+Step handler of Map_StartSpriteField's records: the buffer's sprite of the record's place at its
 (unk_8, unk_C) / 16 less (128, 64) from the view's origin, the size of its kind's texture area,
-into entry 511 of the first ordering table; unless main's flag 0x4 the place moves against the
+into entry 511 of the first ordering table; unless the menu is on the place moves against the
 player's step (times 16, plus 4), wrapping at 0x1C00 and 0x1400 (a record turned off is freed)
 
 Parked: cdstg020's Map_StepSpriteField with flag 0x4 instead of 0x404. The constant association is
@@ -182,11 +182,11 @@ void func_8015C0B0( void )
 ================
 Map_StartOrbiters
 
-Init handler: takes the first two free records for handler n at the party leader's place
-(unk_14, unk_16), each with its own angle (0 and 0x800, unk_18), unk_1C 5 + its number, unk_1E
-and unk_8 cleared, and animation record i (entry 6) 24 out from the place along the angle; then
-the free records become risers (func_8015C0B0). The places are spelled A - B - 160 + c, which
-GCC's folder turns into retail's A - B + (c - 160)
+Start handler: takes the first two free records for handler n at the party leader's place (unk_14,
+unk_16), each with its own angle (0 and 0x800, unk_18), unk_1C 5 + its number, unk_1E and unk_8
+cleared, and animation record i (entry 6) 24 out from the place along the angle; then the free
+records become risers (func_8015C0B0). The places are spelled A - B - 160 + c, which GCC's folder
+turns into retail's A - B + (c - 160)
 ================
 */
 void Map_StartOrbiters( s32 n )
@@ -282,12 +282,13 @@ void Map_SpawnTrail( progRec_t *src, s16 rise )
 ================
 Map_StepOrbiters
 
-Update handler of Map_StartOrbiters's records: unless main's flags 0xE0000004, state 0 waits for
-Map_IsAnimDone and starts the animation (entry 5); state 1 circles the place (unk_14, unk_16)
-24 out, the angle unk_18 going down 0x40 a frame, until unk_1C turns are done; then (states 2
-and 3) it flies off in a straight line from the place, in 16ths, for 64 frames (the record is
-freed then). Every 4th frame of a running record Map_SpawnTrail starts a riser from it. State
-1's places are spelled A - B - 160 + c, which GCC's folder turns into retail's A - B + (c - 160)
+Step handler of Map_StartOrbiters' records: unless the debug view, a battle, a screen or the menu
+is on, state 0 waits for Map_IsAnimDone and starts the animation (entry 5); state 1 circles the
+place (unk_14, unk_16) 24 out, the angle unk_18 going down 0x40 a frame, until unk_1C turns are
+done; then (states 2 and 3) it flies off in a straight line from the place, in 16ths, for 64
+frames (the record is freed then). Every 4th frame of a running record Map_SpawnTrail starts a
+riser from it. State 1's places are spelled A - B - 160 + c, which GCC's folder turns into
+retail's A - B + (c - 160)
 ================
 */
 void Map_StepOrbiters( progRec_t *rec )
@@ -344,7 +345,7 @@ void Map_StepOrbiters( progRec_t *rec )
 ================
 Map_StartTwinkles
 
-Init handler: takes the first two free records for handler n at the place in script variables 0
+Start handler: takes the first two free records for handler n at the place in script variables 0
 and 1 (unk_14, unk_16), with delays of 20 and 30 frames (unk_18) and animation record i (mode 1,
 entry 7) at a random spot by the place on the screen (x 0..31, y 0..47 past it)
 ================
@@ -381,9 +382,9 @@ void Map_StartTwinkles( s32 n )
 ================
 Map_StepTwinkles
 
-Update handler of Map_StartTwinkles's records: unless main's flags 0xE0000004, every 20 frames
-(unk_18) the animation starts again at a new random spot by the record's place (as
-Map_StartTwinkles places it). A record with a negative id ends
+Step handler of Map_StartTwinkles' records: unless the debug view, a battle, a screen or the menu
+is on, every 20 frames (unk_18) the animation starts again at a new random spot by the record's
+place (as Map_StartTwinkles places it). A record with a negative id ends
 ================
 */
 void Map_StepTwinkles( progRec_t *rec )
@@ -412,10 +413,10 @@ void Map_StepTwinkles( progRec_t *rec )
 ================
 Map_StepTrail
 
-Update handler of the records Map_SpawnTrail starts: unless main's flags 0xE0000004, while
-running (unk_18) the animation is drawn at the record's place (unk_14, unk_16) less layer record
-0's offsets and the half screen, moving down by 2 a frame when unk_1E is 1, until it has played
-(Map_IsAnimDone). A record with a negative id ends
+Step handler of the records Map_SpawnTrail starts: unless the debug view, a battle, a screen or
+the menu is on, while running (unk_18) the animation is drawn at the record's place (unk_14,
+unk_16) less layer record 0's offsets and the half screen, moving down by 2 a frame when unk_1E is
+1, until it has played (Map_IsAnimDone). A record with a negative id ends
 ================
 */
 void Map_StepTrail( progRec_t *rec )
@@ -464,9 +465,9 @@ void func_8015CA9C( progRec_t *rec, s16 angle )
 ================
 func_8015CB40
 
-Init handler: takes the first eight free records for handler n, at (0x6E00, 0x3F00) with unk_18
-0x40 and unk_1E 2, each with the step of its own angle (0x200 apart, func_8015CA9C) and
-animation record i (entry 5) in the middle of the screen; then the free records become risers
+Start handler: takes the first eight free records for handler n, at (0x6E00, 0x3F00) with unk_18
+0x40 and unk_1E 2, each with the step of its own angle (0x200 apart, func_8015CA9C) and animation
+record i (entry 5) in the middle of the screen; then the free records become risers
 (func_8015C0B0)
 ================
 */
@@ -506,7 +507,7 @@ mapHandler_t mapHandlers[5] = {
     { Map_StartSpriteField, Map_StepSpriteField },
     { Map_StartOrbiters, Map_StepOrbiters },
     { Map_StartTwinkles, Map_StepTwinkles },
-    // an update handler in the init slot as well: main would run it with argc as its record
+    // a step handler in the start slot as well: main would run it with argc as its record
     { (void (*)( s32 n ))Map_StepTrail, Map_StepTrail },
     { func_8015CB40, Map_StepOrbiters },
 };

@@ -29,7 +29,7 @@ extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern s16                  D_8015E5B0[6][8];   // the six quads' corners about the view's origin
-extern layerSpot_t          *D_8015E6D0[7]; // the party's spot lists, by script variable 0
+extern layerSpot_t          *layerSpots[7]; // the party's spot lists, by script variable 0
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

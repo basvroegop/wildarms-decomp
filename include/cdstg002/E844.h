@@ -24,13 +24,13 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[3]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern u16                  D_8015E5E0[256];   // the colours Map_StepGreyMap loads
-extern u16                  D_8015E7E0[256];   // the colours Map_RestoreMapCluts loads
+extern u16                  greyClut[256];     // the colours Map_StepGreyMap loads
+extern u16                  mapClut[256];      // the colours Map_RestoreMapCluts loads
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_MODE              D_8015E9E0[2];  // per buffer: the draw mode of Map_StartTopShade's quad
 extern progRec_t            mapRecs[32];    // the effects that run
-extern fldAnim_t            mapRecAnims[32]; // per record: the animation of Map_StartSwayRisers's
+extern fldAnim_t            mapRecAnims[32]; // per record: the animation of Map_StartSwayRisers'
 extern POLY_G4              D_8015F400[2];  // per buffer: Map_StartTopShade's quad
 
 #endif /* CDSTG002_E844_H */

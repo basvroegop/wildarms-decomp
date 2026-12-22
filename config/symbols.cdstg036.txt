@@ -51,7 +51,7 @@ D_80154E20 = 0x80154E20; // force_not_migration:True
 D_80154E38 = 0x80154E38; // force_not_migration:True
 D_80154E3C = 0x80154E3C; // force_not_migration:True
 D_8015B9F8 = 0x8015B9F8; // force_not_migration:True
-D_8015BA08 = 0x8015BA08; // force_not_migration:True size:0x8 (the string "Emiko" D_8015D81C points at)
+D_8015BA08 = 0x8015BA08; // force_not_migration:True size:0x8 (the string "Emiko" rightName points at)
 
 // ===== The common unit: src/cdstg000/103D0.c, linked by every map program (invented names, R7) =====
 Map_GetLeaderDir = 0x8015D564; // type:func size:0x28
@@ -75,11 +75,13 @@ Map_StartTopShade = 0x8015CCA4; // type:func
 Map_StepTopShade = 0x8015CD54; // type:func
 Map_StartGreyMap = 0x8015CEDC; // type:func
 Map_StepGreyMap = 0x8015CF28; // type:func
-Map_IsText0Emiko = 0x8015D2A0; // type:func
-Map_IsText9Emiko = 0x8015D360; // type:func
+Map_IsNameRight = 0x8015D2A0; // type:func
+Map_IsNameRightVar9 = 0x8015D360; // type:func
 Map_PushTouchedActor = 0x8015D420; // type:func
 Map_PlaceJack = 0x8015D48C; // type:func
 Map_ToggleActorsHeld = 0x8015D4CC; // type:func
 Map_HealParty = 0x8015D4E4; // type:func
 mapHandlers = 0x8015D7EC;
+rightName = 0x8015D81C;
+greyClut = 0x8015D850;
 mapRecs = 0x80160018;

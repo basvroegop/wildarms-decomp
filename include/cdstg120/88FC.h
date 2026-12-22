@@ -30,11 +30,11 @@ extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 // this unit's .data (still asm)
 extern s8                   D_80158700[32]; // the shake of Map_ActorCrumblingFloor's actor: x
                                             // offsets
-extern layerSpot_t          *D_801587B8[5]; // the party's spot lists, by script variable 0
+extern layerSpot_t          *layerSpots[5]; // the party's spot lists, by script variable 0
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
-extern s16                  D_80159208[31]; // the kept unk_19 of the map's rectangles
+extern s16                  keptEncounters[31]; // the kept encounters of the map's rectangles
 
 #endif /* CDSTG120_88FC_H */

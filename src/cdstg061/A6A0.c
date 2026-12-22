@@ -30,7 +30,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_SetFlag
 
-Sets flag n of the game's flag words (gameFlags)
+Sets flag n of the game (gameFlags)
 ================
 */
 void Map_SetFlag( s32 n )
@@ -42,8 +42,8 @@ void Map_SetFlag( s32 n )
 ================
 Map_TakeActorItem
 
-Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
-actor of kind script variable 1 to -1
+For a script: sets flag 0x1E0 while the leader touches an actor, and takes the item from the
+definition of the first actor of kind script variable 1
 ================
 */
 void Map_TakeActorItem( void )
@@ -61,9 +61,9 @@ void Map_TakeActorItem( void )
 ================
 Map_StartActorBounce
 
-Init handler: takes the first free record for handler n at the place of the first actor of
-kind script variable 0, for a bounce: x speed script variable 1, falling from 896 up (in 16ths)
-at -128 and gravity 4
+Start handler: takes the first free record for handler n at the place of the first actor of kind
+script variable 0, for a bounce: x speed script variable 1, falling from 896 up (in 16ths) at -128
+and gravity 4
 ================
 */
 void Map_StartActorBounce( s32 n )
@@ -96,9 +96,9 @@ void Map_StartActorBounce( s32 n )
 ================
 Map_StepActorBounce
 
-Update handler of Map_StartActorBounce's record: moves the actor of kind script variable 0 along the
-bounce. Each landing (896) sets main's flags 0x1000016 and halves the bounce; it ends once the
-bounce is gone
+Step handler of Map_StartActorBounce's record: moves the actor of kind script variable 0 along the
+bounce. Each landing (896) requests system sound 22 and halves the bounce; it ends once the bounce
+is gone
 ================
 */
 void Map_StepActorBounce( progRec_t *rec )
@@ -128,8 +128,8 @@ void Map_StepActorBounce( progRec_t *rec )
 ================
 Map_StartActorWalkOff
 
-Init handler: takes the first free record for handler n at the place of the first actor of
-kind script variable 0, in state 0 with its frame count cleared
+Start handler: takes the first free record for handler n at the place of the first actor of kind
+script variable 0, in state 0 with its frame count cleared
 ================
 */
 void Map_StartActorWalkOff( s32 n )
@@ -157,9 +157,9 @@ void Map_StartActorWalkOff( s32 n )
 ================
 Map_StepActorWalkOff
 
-Update handler of Map_StartActorWalkOff's record: after 60 frames (state 0) the actor of kind script
-variable 0 gets animation unk_26 0, then (state 1) walks right by 4 until past 688, where it
-gets unk_8C 8 and the record ends
+Step handler of Map_StartActorWalkOff's record: after 60 frames (state 0) the actor of kind script
+variable 0 gets animation unk_26 0, then (state 1) walks right by 4 until past 688, where it gets
+unk_8C 8 and the record ends
 ================
 */
 void Map_StepActorWalkOff( progRec_t *rec )
@@ -191,7 +191,7 @@ void Map_StepActorWalkOff( progRec_t *rec )
 ================
 Map_StartPartyWalkOff
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Puts id into the first free record of the map's 32 (id 0), without an animation
 ================
 */
 void Map_StartPartyWalkOff( s32 id )
@@ -213,8 +213,8 @@ void Map_StartPartyWalkOff( s32 id )
 ================
 Map_StepPartyWalkOff
 
-Update handler: walks each party character right by 4 with the layer's view (x - 160, y - 120)
-on it; once one is past 672, script variable 1 goes to 1 and the record ends
+Step handler: walks each party character right by 4 with the layer's view (x - 160, y - 120) on
+it; once one is past 672, script variable 1 goes to 1 and the record ends
 ================
 */
 void Map_StepPartyWalkOff( progRec_t *rec )
@@ -248,7 +248,7 @@ void Map_StepPartyWalkOff( progRec_t *rec )
 ================
 Map_StartKnockBack
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Takes the first free record for effect n, without an animation (Map_StepKnockBack)
 ================
 */
 void Map_StartKnockBack( s32 id )
@@ -269,6 +269,8 @@ void Map_StartKnockBack( s32 id )
 /*
 ================
 Map_StepKnockBack
+
+Asks main to knock the leader back (MAPREQ_KNOCK_BACK) and ends at once
 ================
 */
 void Map_StepKnockBack( progRec_t *rec )
@@ -333,8 +335,8 @@ void func_80159E18( void )
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )

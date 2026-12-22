@@ -9,7 +9,7 @@
 ================
 Map_StartPlaceFall
 
-Init handler, by n, for the first record it applies to: 1 takes a free record (D_801610A4 in
+Start handler, by n, for the first record it applies to: 1 takes a free record (D_801610A4 in
 unk_18, eight times it in unk_1E); 2 gives a record of handler 1 whose unk_18 is the script
 variable scriptBlock.unk_68 its animation record at the place of that index; 3 restarts the
 animation of such a record of handler 2 at the place D_80161C08 / D_80161C20 hold
@@ -71,10 +71,10 @@ void Map_StartPlaceFall( s32 n )
 ================
 Map_StepPlaceFall
 
-Update handler of Map_StartPlaceFall's records: ends a record with unk_4 < 0. Handler 2: after the
-delay unk_1E, raises the animation by 8 a frame; once it is 32 or less from the top, keeps its
-place in D_80161C08 / D_80161C20 for the place index, sets the index's word of scriptBlock.unk_78
-and main's flags 0x1040004. Handler 3 places the animation there
+Step handler of Map_StartPlaceFall's records: ends a record with id < 0. Handler 2: after the
+delay unk_1E, lets the animation fall by 8 a frame from 240 above its place; once it is 32 or less
+above it, keeps its place in D_80161C08 / D_80161C20 for the place index, sets the index's word of
+scriptBlock.unk_78 and requests the map's sound 4. Handler 3 places the animation there
 ================
 */
 void Map_StepPlaceFall( progRec_t *rec )
@@ -115,9 +115,9 @@ void Map_StepPlaceFall( progRec_t *rec )
 ================
 Map_StartPlaceRisers
 
-Init handler: starts up to 4 free records with handler n: the frame count cleared, unk_18 from
-the script variable scriptBlock.unk_68, the slot in unk_1C and a delay in unk_1E (1 for the
-first, 1..32 at random for the others)
+Start handler: starts up to 4 free records with handler n: the frame count cleared, unk_18 from
+the script variable scriptBlock.unk_68, the slot in unk_1C and a delay in unk_1E (1 for the first,
+1..32 at random for the others)
 ================
 */
 void Map_StartPlaceRisers( s32 n )
@@ -152,11 +152,11 @@ void Map_StartPlaceRisers( s32 n )
 ================
 Map_StepPlaceRisers
 
-Update handler of Map_StartPlaceRisers's records: ends a record with unk_4 < 0. After the delay
-unk_1E, takes animation record unk_1C (resource 602, entry 3) within 15 of the place
-D_80161C08 / D_80161C20 of index unk_18, facing up when below it, with a random speed in unk_14;
-then drifts it up and away from the place sideways, and waits again (unk_1E 1, no animation)
-once the animation has played its entry to the end
+Step handler of Map_StartPlaceRisers' records: ends a record with id < 0. After the delay unk_1E,
+takes animation record unk_1C (resource 602, entry 3) within 15 of the place D_80161C08 /
+D_80161C20 of index unk_18, facing up when below it, with a random speed in unk_14; then drifts it
+up and away from the place sideways, and waits again (unk_1E 1, no animation) once the animation
+has played its entry to the end
 ================
 */
 void Map_StepPlaceRisers( progRec_t *rec )
@@ -209,7 +209,7 @@ void Map_StepPlaceRisers( progRec_t *rec )
 ================
 Map_StartScreenRisers
 
-Init handler: starts up to 8 free records with handler n: unk_14 cleared, a delay in unk_1E (1
+Start handler: starts up to 8 free records with handler n: unk_14 cleared, a delay in unk_1E (1
 for the first, 1..32 at random for the others), the slot in unk_10 and unk_1C, and a random
 direction (0 or 1) in unk_18
 ================
@@ -247,11 +247,11 @@ void Map_StartScreenRisers( s32 n )
 ================
 Map_StepScreenRisers
 
-Update handler of Map_StartScreenRisers's records: ends a record with unk_4 < 0. After the delay
-unk_1E, takes animation record unk_1C (resource 602, entry 3) at a random place on the screen,
-with a random speed in unk_14, and sets main's flags 0x1040004; then drifts it up and sideways
-(by unk_18), and waits again (unk_1E 1, no animation) once the animation has played its entry
-to the end
+Step handler of Map_StartScreenRisers' records: ends a record with id < 0. After the delay unk_1E,
+takes animation record unk_1C (resource 602, entry 3) at a random place on the screen, with a
+random speed in unk_14, and requests the map's sound 4; then drifts it up and sideways (by
+unk_18), and waits again (unk_1E 1, no animation) once the animation has played its entry to the
+end
 ================
 */
 void Map_StepScreenRisers( progRec_t *rec )
@@ -303,10 +303,10 @@ void Map_StepScreenRisers( progRec_t *rec )
 ================
 Map_StartGroupRisers
 
-Init handler: picks a random place (x -160..159, y -120..119) for the place index of
-scriptBlock.unk_9C, and takes up to three free records for handler n there, their delays 1, 17
-and 33 (the later two up to 7 frames more), each with its slot, a random direction and its
-number among the three
+Start handler: picks a random place (x -160..159, y -120..119) for the place index of
+scriptBlock.unk_9C, and takes up to three free records for handler n there, their delays 1, 17 and
+33 (the later two up to 7 frames more), each with its slot, a random direction and its number
+among the three
 ================
 */
 void Map_StartGroupRisers( s32 n )
@@ -345,12 +345,12 @@ void Map_StartGroupRisers( s32 n )
 ================
 Map_StepGroupRisers
 
-Update handler of Map_StartGroupRisers's records: the first record of a place (unk_8 0) moves the
+Step handler of Map_StartGroupRisers' records: the first record of a place (unk_8 0) moves the
 place D_80161BA0 / D_80161BB0 of index unk_C against the player's step, and wraps it round the
-screen to a random point on the far edge. After the delay unk_1E, takes animation record
-unk_1C (resource 602, entry 3) at the place, with a random speed in unk_14; then drifts it up
-and sideways (by unk_18) against the player's step, within the screen, and waits again (unk_1E
-1, no animation) once the animation has played its entry to the end
+screen to a random point on the far edge. After the delay unk_1E, takes animation record unk_1C
+(resource 602, entry 3) at the place, with a random speed in unk_14; then drifts it up and
+sideways (by unk_18) against the player's step, within the screen, and waits again (unk_1E 1, no
+animation) once the animation has played its entry to the end
 ================
 */
 void Map_StepGroupRisers( progRec_t *rec )
@@ -432,9 +432,9 @@ void Map_StepGroupRisers( progRec_t *rec )
 ================
 Map_StartActorRisers
 
-Init handler: starts up to 8 free records with handler n at the last actor whose definition has
-kind 0xAB (unk_C): the slot in unk_10 and unk_1C, the count in unk_8, a random direction (0 or
-1) in unk_18 and a delay in unk_1E of 1, 7, 13, ... plus 0..7 at random after the first
+Start handler: starts up to 8 free records with handler n at the last actor whose definition has
+kind 0xAB (unk_C): the slot in unk_10 and unk_1C, the count in unk_8, a random direction (0 or 1)
+in unk_18 and a delay in unk_1E of 1, 7, 13, ... plus 0..7 at random after the first
 ================
 */
 void Map_StartActorRisers( s32 n )
@@ -477,10 +477,10 @@ void Map_StartActorRisers( s32 n )
 ================
 Map_StepActorRisers
 
-Update handler of Map_StartActorRisers's records: after the delay unk_1E, takes animation record
-unk_1C (resource 602) at the actor unk_C, 32 above it, with a random speed in unk_14; then
-drifts it up and sideways (by unk_18) against the player's step, and waits again (unk_1E 1,
-no animation) once the animation has played its entry to the end
+Step handler of Map_StartActorRisers' records: after the delay unk_1E, takes animation record
+unk_1C (resource 602) at the actor unk_C, 32 above it, with a random speed in unk_14; then drifts
+it up and sideways (by unk_18) against the player's step, and waits again (unk_1E 1, no animation)
+once the animation has played its entry to the end
 ================
 */
 void Map_StepActorRisers( progRec_t *rec )
@@ -567,8 +567,8 @@ void Map_StartDrifters( s32 id )
 Map_StepDrifters
 
 A drifting particle: after its delay unk_1E it takes animation record unk_18 at a random place;
-then it moves by unk_14 / unk_16 (in 1/64) against the player's step, and starts again at the
-top (or the record ends, when unk_4 is negative) once it leaves the screen
+then it moves by unk_14 / unk_16 (in 1/64) against the player's step, and starts again at the top
+(or the record ends, when id is negative) once it leaves the screen
 ================
 */
 void Map_StepDrifters( progRec_t *rec )
@@ -614,9 +614,9 @@ void Map_StepDrifters( progRec_t *rec )
 ================
 Map_StartTintFlicker
 
-Init handler: takes the first free record for handler n, at brightness 128 (unk_14) going down
-(unk_16 -1, unk_18 1) without an animation, and starts main's colour fade: the first component
-to 240 for handler 9, else 160, the other two to grey 128
+Start handler: takes the first free record for handler n, at brightness 128 (unk_14) going down
+(unk_16 -1, unk_18 1) without an animation, and starts the map's tint (mapTint): the first
+component to 240 for handler 9, else 160, the other two to grey 128
 ================
 */
 void Map_StartTintFlicker( s32 n )
@@ -646,9 +646,9 @@ void Map_StartTintFlicker( s32 n )
 ================
 Map_StepTintFlicker
 
-Update handler of Map_StartTintFlicker's record: moves the brightness unk_14 by unk_18 and, once it
-leaves 88..128 (104..128 for handler 9), turns back at a random speed of unk_16 or twice it;
-the colour fade of main (mapTint) gets it as all its components
+Step handler of Map_StartTintFlicker's record: moves the brightness unk_14 by unk_18 and, once it
+leaves 88..128 (104..128 for handler 9), turns back at a random speed of unk_16 or twice it; the
+map's tint (mapTint) gets it as all its components
 ================
 */
 void Map_StepTintFlicker( progRec_t *rec )
@@ -692,7 +692,7 @@ void Map_StepTintFlicker( progRec_t *rec )
 ================
 Map_StartScreenShade
 
-Init handler: takes the first free record for handler n, with unk_10 cleared, and sets up both
+Start handler: takes the first free record for handler n, with unk_10 cleared, and sets up both
 buffers' semi-transparent screen quad and its draw mode
 ================
 */
@@ -727,9 +727,9 @@ void Map_StartScreenShade( s32 n )
 ================
 Map_StepScreenShade
 
-Update handler: draws the screen quad over the whole screen, fading in by the record's unk_10
-(15 a frame, in 16ths, up to 0x780): first the top-right corner up to grey 60, then the other
-three corners after it, into entry 1 of the second ordering table
+Step handler: draws the screen quad over the whole screen, fading in by the record's unk_10 (15 a
+frame, in 16ths, up to 0x780): first the top-right corner up to grey 60, then the other three
+corners after it, into entry 1 of the second ordering table
 ================
 */
 void Map_StepScreenShade( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -769,8 +769,8 @@ void Map_StepScreenShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartAmbientSound
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_14 cleared
+Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_14
+cleared
 ================
 */
 void Map_StartAmbientSound( s32 id )
@@ -793,9 +793,10 @@ void Map_StartAmbientSound( s32 id )
 ================
 Map_StepAmbientSound
 
-Update handler of Map_StartAmbientSound's record: now and then (1 in 256 frames) sets main's flags
-0x1040009 and runs for 128 to 255 frames (unk_16 against unk_18), then sets 0x1060009; also
-when main's flags 0xE0000004 stop it, or the record ends (unk_4 < 0)
+Plays the looping sound 9 of the map now and then: one chance in 256 a frame starts it, for 128 to
+255 frames (the length unk_18 against the count unk_16, unk_14 while it plays), then it is stopped
+(0x20000). It also stops while the debug view, a battle, a screen or the menu is on, and when the
+effect is turned off (id < 0)
 ================
 */
 void Map_StepAmbientSound( progRec_t *rec )
@@ -869,6 +870,8 @@ int main( int argc, char **argv )
 /*
 ================
 Map_PlaceCecilia
+
+For a script: puts Cecilia (character 2) at a place on map 6, facing down
 ================
 */
 void Map_PlaceCecilia( void )
@@ -939,7 +942,8 @@ void Map_ResetActorsFacing( void )
 ================
 Map_SetWideTouchA6
 
-Every actor of kind 0xA6..0xAA: flags 0x10009 on, its body's extent half as large again
+For a script: actors of kind 0xA6..0xAA no longer stop the leader and start their scripts on
+touch, from any side (flags 0x10009), in an extent half as large again
 ================
 */
 void Map_SetWideTouchA6( void )
@@ -961,8 +965,8 @@ void Map_SetWideTouchA6( void )
 ================
 Map_SetWideTouchAB
 
-Every actor of kind 0xAB..0xAF or 0xBF..0xC8: flags 0x10009 on, its body's extent half as large
-again
+For a script: actors of kind 0xAB..0xAF and 0xBF..0xC8 no longer stop the leader and start their
+scripts on touch, from any side (flags 0x10009), in an extent half as large again
 ================
 */
 void Map_SetWideTouchAB( void )
@@ -984,8 +988,8 @@ void Map_SetWideTouchAB( void )
 ================
 Map_GrowActors
 
-Gives every actor whose definition has the kind in script variable 18 a
-random unk_78 of 1..256
+For a script: lets every actor of kind script variable 18 grow, each at its own random speed
+(scaleSpeedX, 1..256)
 ================
 */
 void Map_GrowActors( void )
@@ -1005,9 +1009,8 @@ void Map_GrowActors( void )
 ================
 Map_IsActorGrown
 
-For the first actor whose definition has the kind in script variable 18,
-clamps unk_7C and unk_80 to 0x1000; once both are there, clears its body's flag 0x40 and
-returns 1, else 0
+For a script: 1 once the first actor of kind script variable 18 has grown to full scale (0x1000,
+where it is held); its own scale (BODYF_SCALED) then goes off
 ================
 */
 s32 Map_IsActorGrown( void )
@@ -1108,8 +1111,8 @@ void Map_PutActorsAtPlaceUp6( void )
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )
@@ -1126,8 +1129,8 @@ void Map_PushTouchedActor( void )
 ================
 Map_RestCecilia
 
-Character 2: unk_4 from unk_6 (unless flag 0x40 is set), unk_8 from unk_A, and unk_1C one up or
-down by chance, within 0..4
+For a script: Map_RestParty for Cecilia (character 2) alone: her HP (unless she has Disease) and
+MP full, and her luck one step up or down by chance
 ================
 */
 void Map_RestCecilia( void )
@@ -1151,6 +1154,8 @@ void Map_RestCecilia( void )
 /*
 ================
 Map_CureCecilia
+
+For a script: clears every state of Cecilia (character 2)
 ================
 */
 void Map_CureCecilia( void )
@@ -1162,7 +1167,8 @@ void Map_CureCecilia( void )
 ================
 Map_PlaceCeciliaAtActor
 
-Character 2 to the place of every actor of kind 0x8B
+For a script: puts Cecilia (character 2) on map 29, where the actor of kind 0x8B stands, facing
+down
 ================
 */
 void Map_PlaceCeciliaAtActor( void )

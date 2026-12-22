@@ -10,9 +10,9 @@
 ================
 Map_StartScreenFrame
 
-Init handler: takes the first free record for handler n with its brightness unk_10 at 0, and
-sets up both buffers' three semi-transparent sprites (one 256 x 240, two 32 x 240, all from
-v 8), their draw mode and two texture windows (a 16-wide strip and the whole page)
+Start handler: takes the first free record for handler n with its brightness unk_10 at 0, and sets
+up both buffers' three semi-transparent sprites (one 256 x 240, two 32 x 240, all from v 8), their
+draw mode and two texture windows (a 16-wide strip and the whole page)
 ================
 */
 void Map_StartScreenFrame( s32 n )
@@ -66,11 +66,11 @@ void Map_StartScreenFrame( s32 n )
 ================
 Map_StepScreenFrame
 
-Update handler of Map_StartScreenFrame's record: unless main's flags 0x40000000, the brightness goes
-up by 2 to 0xC0 while script variable 0 is 0, else down by 2 (the record is freed once it is
-below 0); then adds to entry 1 of ordering table 3 the wide sprite at the screen offset + 32
-inside the strip window, the two narrow ones at 0 and 288 inside the page window, and the draw
-mode, all at the brightness of the frame before
+Step handler of Map_StartScreenFrame's record: unless a battle is on, the brightness goes up by 2
+to 0xC0 while script variable 0 is 0, else down by 2 (the record is freed once it is below 0);
+then adds to entry 1 of ordering table 3 the wide sprite at the screen offset + 32 inside the
+strip window, the two narrow ones at 0 and 288 inside the page window, and the draw mode, all at
+the brightness of the frame before
 ================
 */
 void Map_StepScreenFrame( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -155,8 +155,8 @@ int main( int argc, char **argv )
 ================
 Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
 void Map_PushTouchedActor( void )
@@ -173,7 +173,7 @@ void Map_PushTouchedActor( void )
 ================
 Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
 void Map_HealParty( void )
