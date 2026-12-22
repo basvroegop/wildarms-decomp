@@ -488,6 +488,19 @@ table of six handlers and a dispatcher; `mainMenuWindows` gives the numbers (`MA
 | 4E220 | the Auto Battle window (6) | 8005FA78-800600BC | `Menu_AutoBattleWin*`, `Menu_AutoBattleWindow` | .data `autoBattleWinHandlers` |
 | 4E220 | the Options window (8) | 800600BC-80060588 | `Menu_OptionsWin*`, `Menu_OptionsWindow` (`OPTION_*`) | .data `optionsWinHandlers`; common `optionCount` |
 | 515FC | the Tools windows (9-11) | 8006210C-80062804 | `Menu_ToolsWin*`, `Menu_ToolsWindow` (`toolNames`, `toolHelp`) | .data `toolsWinHandlers` |
+| 546B4 | the encounter | 800652D4-80065310, 800653D0-80065B20 | `Fld_ResetEncounter`, `Fld_IsEncounterPending`, `Fld_RunEncounter`, `Fld_RefreshEncounters`, `Fld_FindEncounters`, `Fld_SetEncounter`, `Fld_GetEncounterKind`, `Fld_StepEncounters` | rest_bss `fldEncounter`; commons `encountersOn`, `worldRegion`; the map's `fldMap.encounterTables`, `regions` |
+| 546B4 | the wipe from the field to a battle | 80065310-800653D0, 80065B20-80066330 | `Btl_StartWipe`, `Btl_DrawWipe` | .sbss 800D29E0-800D2A24 (`wipeMode`, the `wipe*` statics; `546B4_tail`); .bss `wipeMatrix` |
+
+The windows follow each other in `mainMenuWindows` order except that Status (7) comes before Auto
+Battle (6); 4F968's option pages (12) lie between 4E220 and 515FC. Each window
+is self-contained, which fits one file per window (AGENTS.md), but only the string copies cut them.
+`Menu_GetSkillWinChar` is shared by the main menu's and the battle's Skill window,
+`Menu_GetMemberBright` by Equip and Auto Battle. The two themes of 546B4 are
+interleaved (`Btl_StartWipe` sits between the encounter's first two functions), so it is one file.
+
+Suggested files: `menu_main.c` (472B0), `menu_party.c` (48D0C), `menu_item.c` and `menu_skill.c`
+(4A38C), `menu_equip.c` (4C9D8), `menu_status.c`, `menu_autobattle.c` and `menu_options.c` (4E220),
+`menu_tools.c` (515FC), `fld_encounter.c` (546B4).
 
 ## 6. Config and source layout
 
@@ -579,7 +592,7 @@ whether they reach it through `$gp`; no symbol is reached through `$gp` from bot
   function (whose start has low confidence, section 3).
 - `515FC | 51BE4` at func_80062804: the weak boundary of section 8. `515FC` keeps the Tools window and its
   .data; the jump table, all of the .sdata and the volume commons are `51BE4`'s.
-- `53710 | 53D38` at func_80064958 and `53D38 | 546B4` at func_800652D4. Boot and opening link `53D38`
+- `53710 | 53D38` at func_80064958 and `53D38 | 546B4` at Fld_ResetEncounter. Boot and opening link `53D38`
   before `53710`, so they are two files; `546B4` is the rest of the old `53710` range, with its .sbss
   (0x800D29E4) and the .bss from 0x800DCA08, used only by its functions.
 
@@ -693,6 +706,6 @@ one Menu_EquipListWinDraw matches. The choice is left to the user.
 **Not cut (no evidence):** the windows without strings (itemMenuWinHandlers after Menu_ItemWinDraw's window;
 autoBattleWinHandlers and optionsWinHandlers after Menu_StatusWinDraw's; the 827E4 windows D_800CA4C0, D_800CA4D8, D_800CA500)
 may be files of their own (AGENTS.md: probably one file per window), but nothing in the binary shows it.
-The .sbss word D_800D29E0 stays in `48D0C`'s subsegment; its only user is `546B4` (through $gp), so it
+The .sbss word wipeMode stays in `48D0C`'s subsegment; its only user is `546B4` (through $gp), so it
 is probably `546B4`'s first .sbss variable (open).
 

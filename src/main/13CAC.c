@@ -1214,8 +1214,8 @@ void Fld_SetupLayer( fldLayer_t *rec, s32 layer, s32 i )
     D_8011FB28.unk_A = D_8011FB28.unk_C = cur->unk_17;
     D_8011FB28.unk_E = D_8011FB28.unk_10 = cur->unk_18;
     if ( !worldMode ) {
-        func_800654CC();
-        func_800654E0();
+        Fld_RefreshEncounters();
+        Fld_FindEncounters();
     }
 }
 
@@ -3813,8 +3813,8 @@ void Gfx_AddScreenArea( u_long *ot, s32 i )
 ================
 Fld_DrawPlaceName
 
-Shows the place name of the actor D_800D2EBE - 1 the leader stands in (placeNames by its
-definition's unk_6; 33EE8 sets D_800D2EBE) under the player: drawn once into VRAM by
+Shows the place name of the actor placeActor - 1 the leader stands in (placeNames by its
+definition's unk_6; 33EE8 sets placeActor) under the player: drawn once into VRAM by
 Menu_DrawText, then a sprite rising with placeNameRise, into ot. Off while D_800D2D9C[2] is set
 or D_800D2C50 has bit 29 or 30
 ================
@@ -3826,15 +3826,15 @@ void Fld_DrawPlaceName( u_long *ot, s32 buf )
     DR_MODE *mode;
 
     if ( D_800D2D9C[2] != 0 || ( D_800D2C50 & 0x60000000 ) ) {
-        D_800D2EBE = 0;
+        placeActor = 0;
         return;
     }
-    if ( gameState.player->unk_F2 == 0 && D_800D2EBE != 0 ) {
-        if ( D_800D2EBE > 0 ) {
+    if ( gameState.player->unk_F2 == 0 && placeActor != 0 ) {
+        if ( placeActor > 0 ) {
             placeNameW = Menu_DrawText(
-                (u8 *)placeNames[Fld_GetActor( D_800D2EBE - 1 )->def->unk_6], 320, 500, 15, 0,
+                (u8 *)placeNames[Fld_GetActor( placeActor - 1 )->def->unk_6], 320, 500, 15, 0,
                 textColour | 0x300 );
-            D_800D2EBE = -D_800D2EBE;
+            placeActor = -placeActor;
         }
         if ( placeNameRise != 0 && placeNameRise < 56 ) {
             placeNameRise++;

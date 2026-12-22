@@ -460,7 +460,7 @@ s32 Menu_IsPlayerFree( void )
          || D_800D2D9C[2] != 0 ) {
         return 0;
     }
-    return func_800653D0() == 0;
+    return Fld_IsEncounterPending() == 0;
 }
 
 /*
@@ -494,7 +494,7 @@ s32 Menu_RunMainMenu( s32 pad )
                  && gameState.player->unk_F2 == 0
                  && ( gameState.player->lift.actor == 0
                       || gameState.player->lift.state == 3 )
-                 && func_800653D0() == 0 ) {
+                 && Fld_IsEncounterPending() == 0 ) {
                 if ( pad & 0x40000 ) {
                     if ( gameSettings.cursorMemory != 0 ) {
                         if ( menuState->slot >= partySize ) {

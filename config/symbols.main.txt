@@ -1193,12 +1193,12 @@ D_800D2AF0 = 0x800D2AF0; // size:0x4 allow_duplicated:True
 D_800CA458_rects = 0x800CA458; // size:0x0 allow_duplicated:True
 D_800CA458 = 0x800CA458; // size:0x18 allow_duplicated:True
 // .sbss: the empty panel list of the windows without panels (48D0C, 4F968, 515FC, 546B4; a
-// zero-length list at the address of the .sbss variable D_800D29E0, which 546B4 reaches through
+// zero-length list at the address of the .sbss variable wipeMode, which 546B4 reaches through
 // $gp)
 noPanels = 0x800D29E0; // size:0x0 allow_duplicated:True
-D_800D29E0 = 0x800D29E0; // size:0x4 allow_duplicated:True
-// 546B4 .sbss (C, static): the SVECTOR whose members func_80065B20's asm reaches as $gp + 2 / + 4
-D_800D2A1C = 0x800D2A1C; // size:0x8
+wipeMode = 0x800D29E0; // size:0x4 allow_duplicated:True
+// 546B4 .sbss (C, static): the SVECTOR whose members Btl_DrawWipe's asm reaches as $gp + 2 / + 4
+wipeRot = 0x800D2A1C; // size:0x8
 // 966F8 .sdata (C): the panel rects; the asm users reach the members of D_800D2940 as
 // D_800D2940 + n
 D_800D2930 = 0x800D2930; // type:RECT size:0x8
@@ -1721,6 +1721,14 @@ debugFlags = 0x800D2C5C;
 levelCap = 0x800D2D50;
 optionCount = 0x800D2E28;
 statusWinPanels = 0x800DC998;
+// 546B4 (lane 123): the random encounters of the field and the wipe that opens a battle; the script
+// command that sets one (33EE8), the battle's music (55710, 62670), the place name's actor (13CAC, 33EE8)
+encountersOn = 0x800D2C94;
+btlMusic = 0x800D2CCC;
+encounterDelay = 0x800D2D3C;
+placeActor = 0x800D2EBE;
+wipeMatrix = 0x800DCA08;
+fldEncounter = 0x800E10F8;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3163,6 +3171,19 @@ Menu_OptionsWinOpen = 0x800600BC; // type:func
 Menu_OptionsWinClose = 0x8006012C; // type:func
 Menu_OptionsWinUpdate = 0x80060154; // type:func
 Menu_OptionsWinDraw = 0x800602F8; // type:func
+// 546B4 (lane 123): the random encounters of the field and the wipe that opens a battle; the script
+// command that sets one (33EE8), the battle's music (55710, 62670), the place name's actor (13CAC, 33EE8)
+Fld_ScrEncounter = 0x8004E9F0; // type:func
+Fld_ResetEncounter = 0x800652D4; // type:func
+Btl_StartWipe = 0x80065310; // type:func
+Fld_IsEncounterPending = 0x800653D0; // type:func
+Fld_RunEncounter = 0x800653E0; // type:func
+Fld_RefreshEncounters = 0x800654CC; // type:func
+Fld_FindEncounters = 0x800654E0; // type:func
+Fld_SetEncounter = 0x800656DC; // type:func
+Fld_GetEncounterKind = 0x800657C8; // type:func
+Fld_StepEncounters = 0x800659B0; // type:func
+Btl_DrawWipe = 0x80065B20; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

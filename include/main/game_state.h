@@ -549,7 +549,7 @@ typedef struct {
 typedef struct {
     s16                 dir;        // direction, 0..23 (Fld_StepFall)
     s16                 unk_2;
-    s32                 stepX;      // the step x and z of the frame (func_800659B0)
+    s32                 stepX;      // the step x and z of the frame (Fld_StepEncounters)
     s32                 stepZ;
     s16                 tileX;      // x and z in tiles: leader's x, z / 16
     s16                 tileZ;      // (Fld_Init)
@@ -877,7 +877,8 @@ typedef struct {
     u8      unk_16;         // three bytes copied to D_8011FB28.unk_6..unk_10 (Fld_SetupLayer,
     u8      unk_17;         // Gfx_RunFades)
     u8      unk_18;
-    s8      unk_19;         // func_800657C8 returns it for record currentRect
+    s8      encounters;     // random encounters: 0 none, 2 the Guitar starts map script 2 instead
+                            // of one (Fld_GetEncounterKind; invented name, R7)
 } unk8012D134_t;
 
 // the two VRAM rects of one image record (placeholder names, R7)
@@ -952,31 +953,30 @@ typedef struct {
     u8          mask;       // mask bits (Snd_SetupSfx)
 } sndSfx_t;
 
-// the record fldMap.unk_78 points at (placeholder names, R7)
+// the random encounters of a place (546B4; invented names, R7)
 typedef struct {
-    u8  unk_0;
-    u8  unk_1;
-    s16 unk_2[1];               /* a list ended by -1; func_800654E0 counts it into
-                                   D_800E10F8.unk_6 */
-} UnkStruct_8012D180;
+    u8  rate;                   // how fast the steps to one add up
+    u8  backdrop;               // the battle's backdrop (btlBackdropId)
+    s16 ids[1];                 // the battles (btlEncounter), ended by -1
+} encounterSet_t;
 
-// the map's tables of UnkStruct_8012D180 records at fldMap.unk_74 (placeholder names, R7):
-// one pointer, two layouts (decision C), read by func_800654E0 (546B4). On the world map
-// (worldMode) it points at two tables, picked by the player record's unk_12, each by region
+// the map's tables of encounterSet_t records (invented names, R7): one pointer, two layouts
+// (decision C), read by Fld_FindEncounters (546B4). On the world map
+// (worldMode) it points at two tables, by whether the player rides a vehicle, each by region
 // (worldRegion); on other maps at one table, by currentRect rectangle
 typedef union {
-    UnkStruct_8012D180  **unk_0;    // by currentRect rectangle
-    UnkStruct_8012D180  ***unk_1;   // the world map: [unk_12 != 0][region]
-} unk8012D17C_t;
+    encounterSet_t  **byRect;       // by currentRect rectangle
+    encounterSet_t  ***byRegion;    // the world map: [vehicle != 0][region]
+} encounterTables_t;
 
-// a region of the world map in fldMap.unk_7C's lists (placeholder names, R7): a tile
-// rectangle, both edges inside; func_800654E0 takes the first one the party leader stands in
+// a region of the world map in fldMap.regions' lists (invented names, R7): a tile
+// rectangle, both edges inside; Fld_FindEncounters takes the first one the party leader stands in
 typedef struct {
-    u8  unk_0;                  // x from
-    u8  unk_1;                  // z from
-    u8  unk_2;                  // x to
-    u8  unk_3;                  // z to
-} UnkRegion_8012D184;
+    u8  x0;
+    u8  z0;
+    u8  x1;
+    u8  z1;
+} mapRegion_t;
 
 // The 32 0x20-byte records D_800D2D38 points at: part of the map data (Fld_LoadMapData sets
 // D_800D2D38 from the map's pointer table), run by the map's exec (Fld_CallMapProgram,
@@ -1053,10 +1053,10 @@ typedef struct {
     u8                  *soundBanks; // bits 0-1: the map's VABs, bit 7: its sequences
                                     // (Snd_OpenMapVabs)
     u8                  *unk_70;
-    unk8012D17C_t       unk_74;
-    UnkStruct_8012D180  *unk_78;    // set by func_800654E0
-    UnkRegion_8012D184  **unk_7C;   // the world map's two region lists, picked like unk_74's
-                                    // tables (func_800654E0)
+    encounterTables_t   encounterTables; // the random encounters of the map
+    encounterSet_t      *encounterSet; // those of the leader's place (Fld_FindEncounters)
+    mapRegion_t         **regions;  // the world map's two region lists, picked like
+                                    // encounterTables' tables
     scriptLoop_t        loops[20];  // the loop stack (Fld_ScrWhile)
 } fldMap_t;
 
@@ -1242,7 +1242,7 @@ extern s32              menuListShown;      // the entries shown: less while the
 #define WORLDF_FLYING           0x80
 extern u8               worldMode;
 extern s16              worldRegion;        // the world map's region the party leader is in
-                                            // (func_800654E0, 546B4); the debug line's first
+                                            // (Fld_FindEncounters, 546B4); the debug line's first
                                             // number with worldMode set (func_80022684, 10770)
 
 // .sbss commons in main's range that only the overlays use so far

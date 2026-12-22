@@ -278,7 +278,7 @@ typedef struct {
 
 // the empty panel list passed by the windows without panels (used by 4A38C, 4E220, 4F968,
 // 515FC; invented name, R7): a zero-length list at the address of the .sbss
-// variable D_800D29E0 (546B4.h)
+// variable wipeMode (546B4.h)
 extern menuPanel_t  noPanels[];
 
 // the window list of Menu_AddWindow (41554 owns the count, it reaches it through $gp), in the

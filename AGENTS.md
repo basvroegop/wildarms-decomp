@@ -708,7 +708,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 
 | geval | functies | wat er beslist moet worden |
 |---|---|---|
-| `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `unk8010DFB8Ext_t` (guard `D_8010DFB8_AS_EXT` in `game_state.h`; EU adresseert ze als blok-offsets); `D_8010E150` blijft los voor `Fld_ScrReturn` (was `func_8004C150`); 546B4 `func_800653E0` leest `D_8010E158` los (zelfde bytes, besluit D) | — |
+| `D_8010E158`/`D_8010E14C` als members van `D_8010DFB8` | **opgelost 2026-12-13 onder besluit R** (lane 85): 13CAC en 74684 zien +0x190/+0x194 als members van een unit-view `unk8010DFB8Ext_t` (guard `D_8010DFB8_AS_EXT` in `game_state.h`; EU adresseert ze als blok-offsets); `D_8010E150` blijft los voor `Fld_ScrReturn` (was `func_8004C150`); 546B4 `Fld_RunEncounter` (was `func_800653E0`) leest `D_8010E158` los (zelfde bytes, besluit D) | — |
 | Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: 33EE8 `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), 13CAC `Sys_ExecOpening` (was `func_80024F48`) (0x68), 712B4 `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `func_8017D16C` (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), 83188 `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Registerprioriteit door een ongeïnitialiseerde local | 5BA18 `Btl_CalcDamage` (was `func_80070B78`): dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
 | CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `func_8015D4B4`, cdstg001 `func_80153F40`, cdstg038 `func_80157B24`, cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`. **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel) | een zuster of ander bewijs voor het type |
@@ -860,7 +860,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `+= index` (cdstg005 `func_8015D310`). Een pointer in de `for`-init zetten verkort zijn live range en kan een bijna-gelijke
   registerprioriteit omdraaien (cdstg106 `func_801592C0`).
 - **Bekende spellingen (lane 75):** een giv krijgt alleen een eigen register als hij vroeg in de lusbody berekend wordt
-  (`left = i * 16 - 4;` bovenaan, 546B4 `func_80065B20`). Hoogt retail `i` vóór `p` op, dan hoort `p++` in de `for`-kop.
+  (`left = i * 16 - 4;` bovenaan, 546B4 `Btl_DrawWipe` (was `func_80065B20`)). Hoogt retail `i` vóór `p` op, dan hoort `p++` in de `for`-kop.
 - **Bekende spelling (lane 89): de SDK-macro groepeert de som.** Waar retail een optelling anders associeert dan de
   draft, geeft vaak `setXYWH( p, x, y, w, h )` (of `setXY4`) de goede groepering: een `+1` in de breedte wordt
   `( x0 + 1 ) + w` (83188 `Btl_StatusWinDraw` (was `func_8009488C`)). Een smalle cast `( s16 )( ... )` op een coördinaat kan nodig zijn als beide
@@ -895,7 +895,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `x & 0xFF` mee, dan is de parameter `u8` (`s16`) (51BE4 `func_80062A50`). `lbu`, `sll 24`, `bltz`, `sra` komt uit
   `s16 v = (s8)rec->veld;`. Zet retail iets vóór het adres uit een indexparameter, schrijf de parameter als `first` en loop met
   `for ( i = first; ...)` (281D4 `func_8003A130`). Absolute `lui`-toegang tot twee members, gelezen en geschreven: `p = &D_x;
-  p->a += ...;` (546B4 `func_800659B0`; EU houdt de basis in een register). Herlaadt EU een net opgeslagen waarde, dan
+  p->a += ...;` (546B4 `Fld_StepEncounters` (was `func_800659B0`); EU houdt de basis in een register). Herlaadt EU een net opgeslagen waarde, dan
   switcht de bron op het veld zelf (41554 `func_80054950`). In een cijferlus de store vóór `n /= base` (53710 `func_80064330`).
   Open: 6491C `Btl_MarkGroundFaces` (was `func_80076DF0`) (twee recordpointers met stap 0x4C; US 24, EU 23 woorden).
 - **Bekende spellingen (lane 100):** een lopende pointer die ook op offset 0 gelezen wordt, kost een register; indexeer bij

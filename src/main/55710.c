@@ -301,8 +301,9 @@ Sys_DebugKeys
 
 The debug view keys, with debug flag 0x1 of debugFlags: key 0x1000 turns the free view
 (D_800D2C50 bit 31) on, else off. While it is on, 0x1000000 ends it; in flags 0x22 of
-sysFlags, 0x8000000 hands over to func_800656DC once func_800657C8 allows it (and swallows
-pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles flag 0x20 of sysFlags.
+sysFlags, 0x8000000 starts an encounter (Fld_SetEncounter) where Fld_GetEncounterKind allows one
+(and swallows pad), 0x2000000 steps the leader's layer. 0x4000000 with 0x500 toggles flag 0x20 of
+sysFlags.
 Without flags 0x60000000, in flags 0x22 and with 0x2000 held, the keys turn and move the view
 fldView (viewTurnSteps counts a step of 8 frames); then Fld_RedrawLayers rebuilds it
 ================
@@ -326,8 +327,8 @@ u32 Sys_DebugKeys( u32 pad )
                 D_800D2C50 &= 0x7FFFFFFF;
             } else if ( sysFlags & 0x22 ) {
                 if ( pad & 0x8000000 ) {
-                    if ( func_800657C8() ) {
-                        func_800656DC( -1, -1, 0, 0, 0 );
+                    if ( Fld_GetEncounterKind() ) {
+                        Fld_SetEncounter( -1, -1, 0, 0, 0 );
                         pad = 0;
                         D_800D2C50 &= 0x7FFFFFFF;
                     }
@@ -1363,7 +1364,7 @@ Btl_Start
 
 Starts a battle: sets up btlCtx (Btl_InitCtx), sets system flag 0x40000000, counts the
 battles in gameState.battles (up to 0xFFFF), takes the field btlBackdropId from Btl_GetBackdrop,
-runs Snd_PlayMusic on D_800D2CCC and resets the context's moves and parts
+runs Snd_PlayMusic on btlMusic and resets the context's moves and parts
 ================
 */
 void Btl_Start( s32 arg0 )
@@ -1380,7 +1381,7 @@ void Btl_Start( s32 arg0 )
     }
     btlBackdropId = Btl_GetBackdrop();
     D_800D2EE0 = 0;
-    Snd_PlayMusic( D_800D2CCC );
+    Snd_PlayMusic( btlMusic );
     Btl_ResetCamera( ctx );
     Btl_InitLight( ctx );
     Btl_ClearEffects( ctx );

@@ -50,7 +50,7 @@ s16 D_800D2F6E;
 s16 currentRect;
 s16 pendingStartCount;
 s16 D_800D2E40;
-u8 D_800D2D3C;
+u8 encounterDelay;
 RECT *textBoxRects;
 s32 D_800D2F0C;
 s32 areaLeft;
@@ -274,7 +274,7 @@ func_80044F88
 
 While worldMode is set: finds the nearest actor with body flag 2 and actor flag 0x800 within
 96 of body (with flag 1; not those whose definition's unk_C is negative while the player
-holds a character in mode 2), and keeps in D_800D2EBE 1 + the one body stands inside (0 for
+holds a character in mode 2), and keeps in placeActor 1 + the one body stands inside (0 for
 none). Unless the player holds one in mode 1, D_800D2EE8 moves by 2 towards three times how
 much nearer than 96 it is (0 without one), with Fld_RedrawLayers( 60 ) on each step
 ================
@@ -324,11 +324,11 @@ void func_80044F88( fldBody_t *body )
             }
         }
         if ( inside != 0 ) {
-            if ( inside != ABS( D_800D2EBE ) ) {
-                D_800D2EBE = inside;
+            if ( inside != ABS( placeActor ) ) {
+                placeActor = inside;
             }
         } else {
-            D_800D2EBE = 0;
+            placeActor = 0;
         }
     }
     if ( gameState.player->vehicle != 0 && gameState.player->vehicleKind == 1 ) {
@@ -357,7 +357,7 @@ void func_80044F88( fldBody_t *body )
             }
             Fld_RedrawLayers( 60 );
         }
-        D_800D2EBE = 0;
+        placeActor = 0;
     }
 }
 
@@ -3529,8 +3529,9 @@ One step of Fld_RunPlayer's chain: runs the player's action unk_14A (Fld_StartTo
 by its kind, with its sound (kind + 10). State 1 starts the action; -1 and -2 run it; on 1 or 3
 afterwards it ends, starting the script of the actor the leader touches when the kind asks for
 it (Fld_StartToolScript), and 1 then goes on to 2, which waits for the player's animation to end
-(the Guitar then takes the map's exit, func_800657C8). The Skates also hold the player and the party
-(flags | 0x30000000). toolRequest is cleared once the action is over
+(the Guitar then calls a random encounter, or starts map script 2 where Fld_GetEncounterKind says
+so). The Skates also hold the player and the party (flags | 0x30000000). toolRequest is cleared once
+the action is over
 ================
 */
 s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
@@ -3821,14 +3822,14 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             act->state = 0;
             if ( act->kind == TOOL_GUITAR ) {
                 Snd_PlayPanned( 0x20011, D_800D2FD8 );
-                switch ( func_800657C8() ) {
+                switch ( Fld_GetEncounterKind() ) {
                 case 0:
                     break;
                 case 2:
                     Fld_StartMapScript( 2 );
                     break;
                 default:
-                    func_800656DC( -1, -1, 0, 0, 1 );
+                    Fld_SetEncounter( -1, -1, 0, 0, 1 );
                     break;
                 }
             }
@@ -3922,8 +3923,8 @@ void Fld_LoadMapData( void )
     fldMap.scripts = fldMap.base[8];
     fldMap.soundBanks = fldMap.base[9];
     fldMap.sounds = fldMap.base[10];
-    fldMap.unk_74.unk_0 = fldMap.base[11];
-    fldMap.unk_7C = fldMap.base[12];
+    fldMap.encounterTables.byRect = fldMap.base[11];
+    fldMap.regions = fldMap.base[12];
     fldMap.unk_70 = fldMap.base[13];
     fldMap.unk_48 = fldMap.base[14];
     D_800D2D38 = fldMap.base[15];
@@ -3970,7 +3971,7 @@ void Fld_StartMap( void )
     D_800D2D9C[1] = D_800C75E8[D_800D2E2C][1];
     D_800D2D9C[2] = D_800C75E8[D_800D2E2C][2];
     D_800D2EE8 = 0;
-    D_800D2EBE = 0;
+    placeActor = 0;
     pendingStartCount = 0;
     scriptResult = 0;
     D_800D2E54 = 0;
@@ -3997,7 +3998,7 @@ void Fld_StartMap( void )
     D_8010E160 = 0;
     D_80120340.unk_0 = 0;
     D_80120340.unk_2 = 0;
-    D_800D2D3C = 2;
+    encounterDelay = 2;
     D_80120340.unk_4 = D_80120340.unk_6 = gameSettings.screenW;
     D_80120340.unk_8 = D_80120340.unk_A = gameSettings.screenH;
 }
@@ -4717,7 +4718,7 @@ s32 Fld_ScrGoTo( void )
             D_800D2C38 = -1;
             D_800D2DD0 = 3;
         } else {
-            D_800D2D3C = 2;
+            encounterDelay = 2;
             redraw = 1;
             if ( kept ) {
                 if ( D_8010E150 >= 0 ) {
@@ -5350,14 +5351,14 @@ s32 Fld_ScrScreen( void )
 
 /*
 ================
-func_8004E9F0
+Fld_ScrEncounter
 
-Script command: func_800656DC with the signed byte, the 16-bit value, the byte and the 24-bit
-value after it, unless areaGlow is set or Fld_GetArea has one; scriptResult tells whether it
-ran
+Script command: starts a battle, Fld_SetEncounter with the backdrop (a signed byte), the battle (16
+bits), the wipe's mode (a byte) and the music (24 bits) after it, unless areaGlow is set or
+Fld_GetArea has one; scriptResult tells whether it ran
 ================
 */
-s32 func_8004E9F0( void )
+s32 Fld_ScrEncounter( void )
 {
     s16 kind;
     s32 a;
@@ -5371,7 +5372,7 @@ s32 func_8004E9F0( void )
     c = fldMap.script[0] | ( fldMap.script[1] << 8 ) | ( fldMap.script[2] << 16 );
     fldMap.script += 3;
     if ( areaGlow == 0 && Fld_GetArea() < 0 ) {
-        func_800656DC( kind, a, b, c, 0 );
+        Fld_SetEncounter( kind, a, b, c, 0 );
         scriptResult = 1;
     } else {
         scriptResult = 0;

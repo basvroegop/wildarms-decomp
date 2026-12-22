@@ -273,7 +273,7 @@ s32  func_8004D5E0( s32 arg0 );
 s32  Fld_ScrShowActor( s32 op );
 s32  Fld_ScrMoves( void );
 s32  Fld_ScrScreen( void );
-s32  func_8004E9F0( void );
+s32  Fld_ScrEncounter( void );
 s32  func_8004ECB0( void );
 s32  Fld_ScrTint( s32 op );
 s32  func_8004F394( void );

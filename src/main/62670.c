@@ -559,7 +559,7 @@ s32 Btl_StateRun( btlCtx_t *ctx )
             Btl_ForEachUnit( ctx, UNITS_COME_BACK );
             Btl_ShowMessage( BTL_MSG_RUN_FAILED, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
             Snd_Play( 0x30 );
-            Snd_PlayMusic( D_800D2CCC );
+            Snd_PlayMusic( btlMusic );
             Btl_SetState( ctx, BTL_STATE_RUN_FAILED );
         }
         break;

@@ -1,4 +1,5 @@
-// 546B4.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 546B4.c -- the random encounters of the field, and the wipe from the field to a battle (boundary
+// evidence in reports/units.md)
 
 #include "common.h"
 #include "main/main.h"
@@ -7,116 +8,131 @@
 #include <rand.h>
 #include <inline_c.h>
 
-// .sbss commons this unit reaches through $gp (tentative definition): the effect's mode. The empty
+// .sbss commons this unit reaches through $gp (tentative definition): the wipe's mode. The empty
 // panel list noPanels (menu_window.h) shares its address
-s32 D_800D29E0;
+s32 wipeMode;
 
-// .sbss, in retail order: the state of the effect of func_80065310 and func_80065B20
-// (func_80065B20 reaches D_800D2A1C's members as $gp + 2 and + 4, which aspsx does only in the
+// .sbss, in retail order: the state of the wipe (Btl_StartWipe, Btl_DrawWipe). The ones that keep
+// their placeholder names are set and never read
+// (Btl_DrawWipe reaches wipeRot's members as $gp + 2 and + 4, which aspsx does only in the
 // unit's own section, never in a common)
-static s32 D_800D29E4;
-static s32 D_800D29E8;
-static s32 D_800D29EC;
-static s32 D_800D29F0;
-static s32 D_800D29F4;
+static s32 wipeFrames;      // the buffers whose tiles are set up, 0..2
+static s32 wipeHalfW;       // half the rectangle: mode 0 draws the tiles in it, mode 1 the ones
+static s32 wipeHalfH;       // outside the cross of its width and height
+static s32 wipeJitter;      // mode 0: the range of the tiles' offsets
+static s32 wipeBright;      // fades out at the end
 static s32 D_800D29F8;      // random phase, 0..127
 static s32 D_800D29FC;      // random direction, 1 or -1
 static s32 D_800D2A00;
 static s32 D_800D2A04;
 static s32 D_800D2A08;
 static s32 D_800D2A0C;
-static s32 D_800D2A10;
+static s32 wipeAngle;       // mode 1: the tiles' angle, odd columns the other way round
 static s32 D_800D2A14;
-static s32 D_800D2A18;
-static SVECTOR D_800D2A1C;  // the tiles' rotation (mode 1)
+static s32 wipeSpin;        // its step (times 16), growing
+static SVECTOR wipeRot;  // the tiles' rotation (mode 1)
 
 // .bss
-MATRIX D_800DCA08;
+MATRIX wipeMatrix;
 
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
-u8 D_800D2C94;
+u8 encountersOn;
 s16 worldRegion;
 s16 currentRect;
 
+/* ===== The encounter ===== */
+
+// fldEncounter: a battle that is about to start, and the steps to the next random one. The map
+// gives the sets of battles (fldMap.encounterTables), one per rectangle of the map or region of the
+// world map
+
 /*
 ================
-func_800652D4
+Fld_ResetEncounter
+
+No encounter pending and no steps walked (a new map, and each battle)
 ================
 */
-void func_800652D4( void )
+void Fld_ResetEncounter( void )
 {
-    D_800E10F8.unk_C = 0;
-    D_800E10F8.unk_8 = 0;
-    D_800E10F8.unk_4 = 0;
-    D_800E10F8.unk_2 = 0;
-    D_800E10F8.unk_1 = 0;
-    D_800E10F8.unk_0 = 0;
-    D_800D2C94 = 0;
+    fldEncounter.walkedZ = 0;
+    fldEncounter.walkedX = 0;
+    fldEncounter.id = 0;
+    fldEncounter.backdrop = 0;
+    fldEncounter.refresh = 0;
+    fldEncounter.flags = 0;
+    encountersOn = 0;
 }
 
+/* ===== Starting the wipe ===== */
+
 /*
 ================
-func_80065310
+Btl_StartWipe
 
-Starts the effect in mode (mode 1 starts at 0x6A, 0x50) with a random phase and direction, and
-sets D_800D2C50 bit 0x4000000
+Starts the wipe in mode (mode 1 starts at a half width of 0x6A and a half height of 0x50), and sets
+D_800D2C50 bit 0x4000000
 ================
 */
-void func_80065310( s32 mode )
+void Btl_StartWipe( s32 mode )
 {
-    D_800D29F0 = 2;
-    D_800D29F4 = 0x80;
-    D_800D29E0 = mode;
-    D_800D29EC = 0;
-    D_800D29E8 = 0;
-    D_800D29E4 = 0;
+    wipeJitter = 2;
+    wipeBright = 0x80;
+    wipeMode = mode;
+    wipeHalfH = 0;
+    wipeHalfW = 0;
+    wipeFrames = 0;
     D_800D2C50 |= 0x4000000;
     D_800D29F8 = rand() & 0x7F;
     D_800D29FC = ( rand() & 1 ) ? 1 : -1;
     D_800D2A00 = 0x200;
     D_800D2A08 = 0x400;
-    D_800D2A18 = 0x100;
+    wipeSpin = 0x100;
     D_800D2A04 = 0;
     D_800D2A0C = 0;
-    D_800D2A10 = 0;
+    wipeAngle = 0;
     D_800D2A14 = 0;
-    if ( D_800D29E0 == 1 ) {
-        D_800D29E8 = 0x6A;
-        D_800D29EC = 0x50;
+    if ( wipeMode == 1 ) {
+        wipeHalfW = 0x6A;
+        wipeHalfH = 0x50;
     }
 }
 
+/* ===== Finding, setting and starting an encounter ===== */
+
 /*
 ================
-func_800653D0
+Fld_IsEncounterPending
+
+Returns whether an encounter is about to start (its ENCF_* flags)
 ================
 */
-s32 func_800653D0( void )
+s32 Fld_IsEncounterPending( void )
 {
-    return D_800E10F8.unk_0;
+    return fldEncounter.flags;
 }
 
 /*
 ================
-func_800653E0
+Fld_RunEncounter
 
-Runs the pending start of D_800E10F8: flags 0x2 or 0x4 drop it while D_800D2C50 bit 0x2 is set;
-flag 0x2 alone sets it to 5; otherwise sets the game up (Snd_Play with D_8010E158, or 0x30)
-and starts the battle at unk_2, unk_4 with the effect in mode unk_10
+Starts the battle of a pending encounter: stops the dash, plays its sound (D_8010E158, or 0x30) and
+starts the wipe. A random one waits a frame, and is dropped when a script runs by then (D_800D2C50
+bit 0x2)
 ================
 */
-void func_800653E0( void )
+void Fld_RunEncounter( void )
 {
-    UnkStruct_800E10F8 *p;
+    fldEncounter_t *p;
 
-    p = &D_800E10F8;
-    if ( p->unk_0 == 0 ) {
+    p = &fldEncounter;
+    if ( p->flags == 0 ) {
         return;
     }
-    if ( ( p->unk_0 & 6 ) && ( D_800D2C50 & 2 ) ) {
-        p->unk_0 = 0;
-    } else if ( p->unk_0 & 2 ) {
-        p->unk_0 = 5;
+    if ( ( p->flags & ( ENCF_RANDOM | ENCF_WAITED ) ) && ( D_800D2C50 & 2 ) ) {
+        p->flags = 0;
+    } else if ( p->flags & ENCF_RANDOM ) {
+        p->flags = ENCF_SET | ENCF_WAITED;
     } else {
         Fld_StopDash( &gameState );
         if ( D_8010E158 != 0 ) {
@@ -124,102 +140,107 @@ void func_800653E0( void )
         } else {
             Snd_Play( 0x30 );
         }
-        Btl_SetEncounter( p->unk_2, p->unk_4 );
+        Btl_SetEncounter( p->backdrop, p->id );
         Btl_Start( 0 );
-        func_800652D4();
+        Fld_ResetEncounter();
         D_800D2C68 = 0;
-        func_80065310( p->unk_10 );
+        Btl_StartWipe( p->wipe );
     }
 }
 
 /*
 ================
-func_800654CC
+Fld_RefreshEncounters
+
+Lets the next Fld_FindEncounters look up the encounters again
 ================
 */
-void func_800654CC( void )
+void Fld_RefreshEncounters( void )
 {
-    D_800E10F8.unk_1 = 1;
+    fldEncounter.refresh = 1;
 }
 
 /*
 ================
-func_800654E0
+Fld_FindEncounters
 
-While D_800E10F8.unk_1 is set and the map has tables at fldMap.unk_74: takes the record of
-the party leader's place into fldMap.unk_78 (on the world map that of the first region of
-unk_7C it stands in, worldRegion; elsewhere that of rectangle currentRect), counts its list into
-D_800E10F8.unk_6 and clears unk_1
+While fldEncounter.refresh is set and the map has encounter tables: takes the set of the party
+leader's place into fldMap.encounterSet (on the world map that of the first region of
+fldMap.regions they stand in, worldRegion; elsewhere that of rectangle currentRect), and counts its
+battles
 ================
 */
-void func_800654E0( void )
+void Fld_FindEncounters( void )
 {
-    UnkStruct_800E10F8  *p;
-    UnkRegion_8012D184  *region;
+    fldEncounter_t  *p;
+    mapRegion_t  *region;
     s32                 x;
     s32                 z;
 
-    p = &D_800E10F8;
-    if ( p->unk_1 == 0 ) {
+    p = &fldEncounter;
+    if ( p->refresh == 0 ) {
         return;
     }
-    if ( fldMap.unk_74.unk_0 != NULL ) {
+    if ( fldMap.encounterTables.byRect != NULL ) {
         if ( worldMode ) {
-            region = fldMap.unk_7C[gameState.player->vehicle != 0];
+            region = fldMap.regions[gameState.player->vehicle != 0];
             worldRegion = 0;
             x = gameState.leader->body.x >> 4;
             z = gameState.leader->body.z >> 4;
-            while ( x < region->unk_0 || region->unk_2 < x || z < region->unk_1
-                    || region->unk_3 < z ) {
+            while ( x < region->x0 || region->x1 < x || z < region->z0
+                    || region->z1 < z ) {
                 worldRegion++;
                 region++;
             }
-            fldMap.unk_78 =
-                fldMap.unk_74.unk_1[gameState.player->vehicle != 0][worldRegion];
-            for ( p->unk_6 = 0; fldMap.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
+            fldMap.encounterSet =
+                fldMap.encounterTables.byRegion[gameState.player->vehicle != 0][worldRegion];
+            for ( p->count = 0; fldMap.encounterSet->ids[p->count] != -1; p->count++ ) {
             }
         } else {
-            fldMap.unk_78 = fldMap.unk_74.unk_0[currentRect];
-            for ( p->unk_6 = 0; fldMap.unk_78->unk_2[p->unk_6] != -1; p->unk_6++ ) {
+            fldMap.encounterSet = fldMap.encounterTables.byRect[currentRect];
+            for ( p->count = 0; fldMap.encounterSet->ids[p->count] != -1; p->count++ ) {
             }
         }
     }
-    p->unk_1 = 0;
+    p->refresh = 0;
 }
 
 /*
 ================
-func_800656DC
+Fld_SetEncounter
 
-Sets up D_800E10F8 for a start; a negative arg0 takes fldMap.unk_78's unk_1, a negative arg1 a
-random entry of its list
+Sets an encounter to start: battle id, or a random one of the current set when negative, on backdrop
+(negative: the set's), with the wipe's mode and the battle's music. random: it can still be dropped
+(Fld_RunEncounter)
 ================
 */
-void func_800656DC( s16 arg0, s16 arg1, u8 arg2, s32 arg3, s32 arg4 )
+void Fld_SetEncounter( s16 backdrop, s16 id, u8 wipe, s32 music, s32 random )
 {
-    UnkStruct_800E10F8 *p;
+    fldEncounter_t *p;
 
-    p = &D_800E10F8;
-    p->unk_0 = ( arg4 << 1 ) | 1;
-    p->unk_2 = ( arg0 < 0 ) ? fldMap.unk_78->unk_1 : arg0;
-    if ( arg1 >= 0 ) {
-        p->unk_4 = arg1;
+    p = &fldEncounter;
+    p->flags = ( random << 1 ) | ENCF_SET;
+    p->backdrop = ( backdrop < 0 ) ? fldMap.encounterSet->backdrop : backdrop;
+    if ( id >= 0 ) {
+        p->id = id;
     } else {
-        p->unk_4 = fldMap.unk_78->unk_2[rand() % p->unk_6];
+        p->id = fldMap.encounterSet->ids[rand() % p->count];
     }
-    p->unk_10 = arg2;
-    D_800D2CCC = arg3;
+    p->wipe = wipe;
+    btlMusic = music;
 }
 
 /*
 ================
-func_800657C8
+Fld_GetEncounterKind
 
-The value unk_19 of the current map record currentRect, or 0 while anything else runs: a battle,
-a menu, a message, an effect, a script or the start of D_800E10F8
+Whether a random encounter can start now: the encounters member of rectangle currentRect's record
+(2: the Guitar starts map script 2 instead), or 0 while anything else runs: a battle, a menu, a
+message, a fade, a script, a pending encounter, a move of the player other than walking or dashing,
+or a vehicle of a kind above 0
 ================
 */
-s32 func_800657C8( void )
+s32 Fld_GetEncounterKind( void )
 {
     fldPlayer_t *p;
 
@@ -227,9 +248,9 @@ s32 func_800657C8( void )
         return 0;
     }
     if ( D_800D2C38 != 0 || D_800D2C7C != 0 || areaGlow != 0 || Fld_GetArea() >= 0
-         || D_8010DFB8.unk_D4 != 0 || D_800D2C94 == 0 || D_800D2EBE != 0
-         || ( pushX | pushZ ) != 0 || D_800D2D3C != 0 || D_800D2620 != 0
-         || D_800E10F8.unk_0 != 0 || ( gameState.leader->body.flags & 0x80 ) ) {
+         || D_8010DFB8.unk_D4 != 0 || encountersOn == 0 || placeActor != 0
+         || ( pushX | pushZ ) != 0 || encounterDelay != 0 || D_800D2620 != 0
+         || fldEncounter.flags != 0 || ( gameState.leader->body.flags & 0x80 ) ) {
         return 0;
     }
     p = gameState.player;
@@ -242,45 +263,46 @@ s32 func_800657C8( void )
     if ( p->vehicle != 0 && p->vehicleKind > 0 ) {
         return 0;
     }
-    return Fld_GetRect( currentRect )->unk_19;
+    return Fld_GetRect( currentRect )->encounters;
 }
 
 /*
 ================
-func_800659B0
+Fld_StepEncounters
 
-Steps D_800E10F8 each frame: counts the distance walked (gameState.player's stepX, stepZ) and,
-past 1000 weighted steps, starts a random one at 1 in 128
+One frame of the random encounters: adds up the distance walked and, once distance / 16 times the
+set's rate passes 1000 (8 times as fast under a curse, a quarter as fast with Invisible), starts one
+at 1 chance in 128 a frame. Never with sysFlags 0x22 (debug)
 ================
 */
-void func_800659B0( void )
+void Fld_StepEncounters( void )
 {
-    UnkStruct_800E10F8  *p;
+    fldEncounter_t  *p;
     fldPlayer_t         *pl;
     s32                 dx;
     s32                 dy;
     s32                 steps;
 
     if ( worldMode ) {
-        D_800E10F8.unk_1 = 1;
+        fldEncounter.refresh = 1;
     }
-    func_800654E0();
-    if ( D_800D2D3C != 0 ) {
-        D_800D2D3C--;
+    Fld_FindEncounters();
+    if ( encounterDelay != 0 ) {
+        encounterDelay--;
     }
-    if ( func_800657C8() == 0 || ( sysFlags & 0x22 ) ) {
+    if ( Fld_GetEncounterKind() == 0 || ( sysFlags & 0x22 ) ) {
         return;
     }
     pl = gameState.player;
-    p = &D_800E10F8;
+    p = &fldEncounter;
     dx = abs( pl->stepX );
     dy = abs( pl->stepZ );
     if ( ( dx | dy ) == 0 ) {
         return;
     }
-    p->unk_8 += dx;
-    p->unk_C += dy;
-    steps = ( p->unk_8 + p->unk_C ) / 16 * fldMap.unk_78->unk_0;
+    p->walkedX += dx;
+    p->walkedZ += dy;
+    steps = ( p->walkedX + p->walkedZ ) / 16 * fldMap.encounterSet->rate;
     if ( pl->unk_F6 != 0 ) {
         steps *= 8;
     }
@@ -288,22 +310,24 @@ void func_800659B0( void )
         steps /= 4;
     }
     if ( steps >= 1000 && ( rand() & 0x7F ) == 0 ) {
-        func_800656DC( -1, -1, 0, 0, 1 );
+        Fld_SetEncounter( -1, -1, 0, 0, 1 );
     }
 }
 
+/* ===== Drawing the wipe ===== */
+
 /*
 ================
-func_80065B20
+Btl_DrawWipe
 
-Draws the effect of func_80065310 while D_800D2C50 bit 30 is set: the screen copy at y 240 as
+Draws the wipe of Btl_StartWipe while D_800D2C50 bit 30 is set: the screen copy at y 240 as
 20 x 15 tiles of 16 x 16 (POLY_FT4s at the start of the buffer's D_800EB9D8 pool, set up on the
 first two calls) into ot[3]. Mode 0 gathers them from random offsets into a growing rectangle;
 mode 1 turns each tile about its centre and lets them fly apart outside a shrinking cross. Once
 btlLoadState is -1, clears bit 0x4000000 and the screen copy instead
 ================
 */
-void func_80065B20( u_long *ot, s32 buf )
+void Btl_DrawWipe( u_long *ot, s32 buf )
 {
     RECT        rect;
     SVECTOR     v[4];
@@ -325,8 +349,8 @@ void func_80065B20( u_long *ot, s32 buf )
         ClearImage( &rect, 0, 0, 0 );
         return;
     }
-    if ( D_800D29E4 < 2 ) {
-        D_800D29E4++;
+    if ( wipeFrames < 2 ) {
+        wipeFrames++;
         p = &D_800EB9D8[0][0][buf * 300];
         for ( j = 0; j < 15; j++ ) {
             for ( i = 0; i < 20; i++ ) {
@@ -339,11 +363,11 @@ void func_80065B20( u_long *ot, s32 buf )
         }
     }
     p = &D_800EB9D8[0][0][buf * 300];
-    switch ( D_800D29E0 ) {
+    switch ( wipeMode ) {
     case 0:
         for ( j = 0; j < 15; j++ ) {
             for ( i = 0; i < 20; i++, p++ ) {
-                p->r0 = p->g0 = p->b0 = D_800D29F4;
+                p->r0 = p->g0 = p->b0 = wipeBright;
                 p->u0 = p->u2 = i * 16;
                 p->u1 = p->u3 = i * 16 + 16;
                 p->v0 = p->v1 = j * 16 - 16;
@@ -356,42 +380,42 @@ void func_80065B20( u_long *ot, s32 buf )
                     p->v2--;
                     p->v3--;
                 }
-                x = i * 16 + ( rand() % ( D_800D29F0 / 2 ) - D_800D29F0 / 4 );
-                y = j * 16 + 8 + ( rand() % ( D_800D29F0 / 2 ) - D_800D29F0 / 4 );
+                x = i * 16 + ( rand() % ( wipeJitter / 2 ) - wipeJitter / 4 );
+                y = j * 16 + 8 + ( rand() % ( wipeJitter / 2 ) - wipeJitter / 4 );
                 p->x0 = p->x2 = x;
                 p->x1 = p->x3 = x + 16;
                 p->y0 = p->y1 = y;
                 p->y2 = p->y3 = y + 16;
-                if ( x >= 160 - D_800D29E8 && x <= 160 + D_800D29E8 && y >= 120 - D_800D29EC
-                     && y <= 120 + D_800D29EC ) {
+                if ( x >= 160 - wipeHalfW && x <= 160 + wipeHalfW && y >= 120 - wipeHalfH
+                     && y <= 120 + wipeHalfH ) {
                     addPrim( ot + 3, p );
                 }
             }
         }
-        if ( D_800D29E8 < 176 ) {
-            D_800D29E8 += 12;
+        if ( wipeHalfW < 176 ) {
+            wipeHalfW += 12;
         }
-        if ( D_800D29EC < 120 ) {
-            D_800D29EC += 8;
+        if ( wipeHalfH < 120 ) {
+            wipeHalfH += 8;
         }
-        if ( D_800D29F0 < 18 ) {
-            D_800D29F0++;
-        } else if ( D_800D29F4 != 0 ) {
-            D_800D29F4 -= 4;
-            if ( D_800D29F4 < 0 ) {
-                D_800D29F4 = 0;
+        if ( wipeJitter < 18 ) {
+            wipeJitter++;
+        } else if ( wipeBright != 0 ) {
+            wipeBright -= 4;
+            if ( wipeBright < 0 ) {
+                wipeBright = 0;
             }
         }
         break;
     case 1:
         v[0].vz = v[1].vz = v[2].vz = v[3].vz = 0;
-        D_800D2A1C.vx = D_800D2A1C.vy = 0;
+        wipeRot.vx = wipeRot.vy = 0;
         for ( j = 0; j < 15; j++ ) {
             rx = rand();
             ry = rand();
             for ( i = 0; i < 20; i++, p++ ) {
                 left = i * 16 - 4;
-                p->r0 = p->g0 = p->b0 = D_800D29F4;
+                p->r0 = p->g0 = p->b0 = wipeBright;
                 p->u0 = p->u2 = i * 16;
                 p->u1 = p->u3 = i * 16 + 16;
                 p->v0 = p->v1 = j * 16 - 16;
@@ -411,11 +435,11 @@ void func_80065B20( u_long *ot, s32 buf )
                 v[1].vx = v[3].vx = x + 16;
                 v[0].vy = v[1].vy = y;
                 v[2].vy = v[3].vy = y + 16;
-                if ( !( -D_800D29E8 < x && x < D_800D29E8 )
-                     && !( -D_800D29EC < y && y < D_800D29EC ) ) {
-                    D_800D2A1C.vz = D_800D29F4 ? ( ( i & 1 ) ? D_800D2A10 : -D_800D2A10 ) : 0;
-                    RotMatrix( &D_800D2A1C, &D_800DCA08 );
-                    gte_SetRotMatrix( &D_800DCA08 );
+                if ( !( -wipeHalfW < x && x < wipeHalfW )
+                     && !( -wipeHalfH < y && y < wipeHalfH ) ) {
+                    wipeRot.vz = wipeBright ? ( ( i & 1 ) ? wipeAngle : -wipeAngle ) : 0;
+                    RotMatrix( &wipeRot, &wipeMatrix );
+                    gte_SetRotMatrix( &wipeMatrix );
                     gte_ldv3( &v[0], &v[1], &v[2] );
                     gte_rtpt();
                     gte_stsxy3_ft4( p );
@@ -426,24 +450,24 @@ void func_80065B20( u_long *ot, s32 buf )
                 }
             }
         }
-        if ( D_800D29E8 > 0 ) {
-            D_800D29E8 -= 4;
+        if ( wipeHalfW > 0 ) {
+            wipeHalfW -= 4;
         }
-        if ( D_800D29EC > 0 ) {
-            D_800D29EC -= 2;
+        if ( wipeHalfH > 0 ) {
+            wipeHalfH -= 2;
         }
-        if ( D_800D29F0 < 18 ) {
-            D_800D29F0++;
-        } else if ( D_800D29F4 != 0 ) {
-            D_800D29F4 -= 4;
-            if ( D_800D29F4 < 0 ) {
-                D_800D29F4 = 0;
+        if ( wipeJitter < 18 ) {
+            wipeJitter++;
+        } else if ( wipeBright != 0 ) {
+            wipeBright -= 4;
+            if ( wipeBright < 0 ) {
+                wipeBright = 0;
             }
         }
-        D_800D2A14 += D_800D2A18;
-        D_800D2A10 += D_800D2A18 >> 4;
-        if ( D_800D2A18 < 0x800 ) {
-            D_800D2A18 += 0x80;
+        D_800D2A14 += wipeSpin;
+        wipeAngle += wipeSpin >> 4;
+        if ( wipeSpin < 0x800 ) {
+            wipeSpin += 0x80;
         }
         D_800D2A14 &= 0xF;
         break;

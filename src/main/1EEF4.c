@@ -113,7 +113,7 @@ void Fld_DoMapRequests( s32 flags )
         D_800D2C50 ^= flags & 0xFFFFFF;
     }
     if ( flags & 0x8000000 ) {
-        D_800D2C94 = 0;
+        encountersOn = 0;
     }
     if ( flags & 0x10000000 ) {
         D_800D2604 = flags & 0xFFFFFF;
@@ -3560,7 +3560,7 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
         pl->stepZ = D_800D2E0A;
     }
     Fld_StepLeader( game, v, pl->dir, &pl->stepX, &pl->stepZ, walk );
-    func_800659B0();
+    Fld_StepEncounters();
     Fld_CountSteps();
     Fld_ScrollView( game, &pl->stepX, &pl->stepZ );
     if ( pos->body.flags & 0x1000 ) {

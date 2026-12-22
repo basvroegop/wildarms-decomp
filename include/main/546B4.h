@@ -1,48 +1,56 @@
-// 546B4.h -- what 546B4.c defines
+// 546B4.h -- what 546B4.c defines: the random encounters of the field and the wipe that opens a
+// battle (invented names, R7)
 
 #ifndef MAIN_546B4_H
 #define MAIN_546B4_H
 
 #include "common.h"
 
-// a state block at 0x800E10F8 (rest_bss, owner open; only this unit reaches it)
+/* ===== The encounter ===== */
+
+#define ENCF_SET                0x1     // about to start
+#define ENCF_RANDOM             0x2     // waits a frame first (Fld_RunEncounter)
+#define ENCF_WAITED             0x4     // has waited: starts unless a script runs
+
 typedef struct {
-    u8  unk_0;                  /* flags: 0x2, 0x4 (func_800653E0) */
-    u8  unk_1;
-    s16 unk_2;
-    s16 unk_4;
-    s16 unk_6;
-    s32 unk_8;
-    s32 unk_C;
-    u8  unk_10;
-} UnkStruct_800E10F8;
+    u8  flags;                  // ENCF_*, 0 for none
+    u8  refresh;                // look fldMap.encounterSet up again
+    s16 backdrop;
+    s16 id;                     // the battle (btlEncounter)
+    s16 count;                  // the battles of fldMap.encounterSet
+    s32 walkedX;                // the distance walked since the last battle
+    s32 walkedZ;
+    u8  wipe;                   // the mode of Btl_StartWipe
+} fldEncounter_t;
 
-// .sbss common this unit reaches through $gp: the mode of the effect of func_80065310 and
-// func_80065B20 (placeholder names, R7; the rest of its state is static in 546B4.c). The empty
-// panel list noPanels (menu_window.h) shares its address
-extern s32  D_800D29E0;         // mode
-extern MATRIX  D_800DCA08;     // the effect's matrix (.bss)
+// read only by this unit's C so far (owners open; fldEncounter is rest_bss, the others are .sbss
+// commons)
+extern fldEncounter_t fldEncounter;
+extern s16  placeActor;         // 1 + the actor whose place name shows, 0 for none, negative once
+                                // it is drawn (33EE8 sets it, 13CAC's Fld_DrawPlaceName)
+extern u8   encounterDelay;     // frames without encounters after a map change (33EE8 sets it to 2)
 
-// .sbss commons this unit reaches through $gp
-extern u8   D_800D2C94;         // also 10770, 1EEF4
+// .sbss common this unit reaches through $gp
+extern u8   encountersOn;       // encounters of the current rectangle's record (10770, each frame);
+                                // Fld_DoMapRequests can clear it (1EEF4)
 
-// read only by this unit's C so far (owners open)
-extern UnkStruct_800E10F8 D_800E10F8;
-extern s16  D_800D2EBE;
-extern u8   D_800D2D3C;
+void Fld_ResetEncounter( void );
+s32  Fld_IsEncounterPending( void );
+void Fld_RunEncounter( void );
+void Fld_RefreshEncounters( void );
+void Fld_FindEncounters( void );
+void Fld_SetEncounter( s16 backdrop, s16 id, u8 wipe, s32 music, s32 random );
+s32  Fld_GetEncounterKind( void );
+void Fld_StepEncounters( void );
 
-//
-// 546B4.c
-//
-void func_800652D4( void );
-void func_80065310( s32 mode );
-s32  func_800653D0( void );
-void func_800653E0( void );
-void func_800654CC( void );
-void func_800654E0( void );
-s32  func_800657C8( void );
-void func_800659B0( void );
-void func_80065B20( u_long *ot, s32 buf );    // main passes ot[4] and the buffer
-void func_800656DC( s16 arg0, s16 arg1, u8 arg2, s32 arg3, s32 arg4 );
+/* ===== The wipe ===== */
+
+// .sbss common this unit reaches through $gp: the wipe's mode (the rest of its state is static in
+// 546B4.c). The empty panel list noPanels (menu_window.h) shares its address
+extern s32      wipeMode;
+extern MATRIX   wipeMatrix;     // a tile's rotation (.bss)
+
+void Btl_StartWipe( s32 mode );
+void Btl_DrawWipe( u_long *ot, s32 buf );    // main passes ot[4] and the buffer
 
 #endif /* MAIN_546B4_H */

@@ -383,7 +383,7 @@ void func_8002198C( void )
         func_8002F250();
         func_8002F8F4();
         func_8002F878();
-        func_800652D4();
+        Fld_ResetEncounter();
         Fld_ShowLayers( 1 );
         if ( screenFade.mode <= 256 ) {
             Gfx_StartFade( 1 );
@@ -463,7 +463,7 @@ void main( void )
         }
         D_800D3010 = D_800D3014;
         pad = Sys_DebugKeys( pad );
-        func_800653E0();
+        Fld_RunEncounter();
         if ( D_800D2C50 & 0x40000000 ) {
             ot[0] = D_80117AA0[0][D_80104F00.unk_8];
             ClearOTagR( ot[0], 0x800 );
@@ -505,7 +505,7 @@ void main( void )
             if ( D_800D2C50 & 0x4000000 ) {
                 Btl_Frame( pad );
                 Btl_Draw( ot, D_80104F00.unk_8 );
-                func_80065B20( root, D_80104F00.unk_8 );
+                Btl_DrawWipe( root, D_80104F00.unk_8 );
             } else {
                 func_8002F388();
                 state = D_800D2C7C;
@@ -556,7 +556,7 @@ void main( void )
                     func_80090C0C( pad );
                     func_80022E0C( D_80104F00.unk_8 );
                     pad = Fld_PlayerFrame( pad );
-                    D_800D2C94 = Fld_GetRect( currentRect )->unk_19;
+                    encountersOn = Fld_GetRect( currentRect )->encounters;
                     pad = Fld_UpdateLayers( pad );
                     pad = Fld_RunActors( pad );
                     pad = Btl_Frame( pad );
