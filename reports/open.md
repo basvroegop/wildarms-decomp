@@ -34,7 +34,7 @@ table. State of 2026-12-22 (lane 141).
 | main | `Game_TestFlag` | `fld_expr.c` | 68 | 0 | 1 | none: byte-exact, but only with two locals that steer the compiler (R17) | equal, 753 | all |
 | main | `Menu_DrawSprites` | `menu_sprite.c` | 1176 | 32 (29) | 66 | registers: du and dx swapped | equal, 796 | all |
 | main | `Menu_MoveCursor` | `menu_main.c` | 1208 | 18 (17) | 17 | registers: scroll and step swapped in the page keys | equal, 911 | 292/293, 89/90 |
-| main | `Menu_OptionPageUpdate` | `menu_optionpage.c` | 2300 | 7 (5) | 193 | the first test: the shift of sel's sign extension split over the branch | equal, 1500 | all |
+| main | `Menu_OptionPageUpdate` | `menu_optionpage.c` | 2300 | 7 (5) | 193 | the first test: sel's sign extension split over the branch; exact when that is written out by hand (R17) | equal, 1500 | all |
 | main | `Menu_Printf` | `menu_prim.c` | 888 | 208 (77) | 53 | a phantom 8-byte slot and a copy of textSpacing.advance | equal, 768 | 220/222, 32/34 |
 | main | `Menu_SkillWinUpdate` | `menu_skill.c` | 1952 | 107 (41) | 181 | one address: the operands of an addition and its place; not looked into yet | equal, 1422 | all |
 | main | `Snd_Tick` | `snd_driver.c` | 640 | 145 (74) | 69 | frame and registers (a phantom slot); not looked into yet | equal, 784 | all |

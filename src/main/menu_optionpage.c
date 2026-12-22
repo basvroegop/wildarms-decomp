@@ -263,6 +263,9 @@ INCLUDE_ASM("asm/main/nonmatchings/menu_optionpage", Menu_OptionPageUpdate);
 // s32 sel or (s16) casts (one lh), an inline s16 helper (lh), the test as a switch on unk_20,
 // a goto, nested ifs, a page local; | (scc code), the sel test first (lh first); sel in a local
 // struct (stack). do { } while ( 0 ) gives retail's load order but keeps the sll after the branch
+// Lane 142: byte-exact with the extension written out by hand, one half on each side of the test:
+// v = ( u16 )sel << 16; ... || v >> 16 < 2. So retail had an int with the entry in its upper half;
+// where that comes from is unknown (no other use of it is left), so it is a lead, not a match (R17)
 /*
 ================
 Menu_OptionPageUpdate
