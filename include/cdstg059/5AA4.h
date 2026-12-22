@@ -5,11 +5,11 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80154AA4( void );
-void func_80154B24( s32 n );
-void func_80154C10( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80154DC0( s32 n );
-void func_801550CC( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_HealParty( void );
+void Map_StartScrollScreen( s32 n );
+void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartWaveStrips( s32 n );
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -21,7 +21,7 @@ extern POLY_FT4             D_80155900[2][120]; // per buffer: the wave's strips
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_TWIN              D_80157E80[2][2];   // per buffer: the strips' texture windows
 extern progRec_t            mapRecs[32];    // the effects that run
-extern DR_MODE              D_801588B8[2];      // per buffer: func_80154B24's draw mode
+extern DR_MODE              D_801588B8[2];      // per buffer: Map_StartScrollScreen's draw mode
 extern SPRT                 D_801588D0[2];      // per buffer: its sprite
 
 #endif /* CDSTG059_5AA4_H */

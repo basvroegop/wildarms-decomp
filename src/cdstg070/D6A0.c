@@ -7,7 +7,7 @@
 
 /*
 ================
-func_8015C6A0
+Map_StartLeaderLight
 
 Init handler: a record already running handler |n| takes n (a negative n turns it off) with
 unk_8 cleared. Else the first free record takes n, without an animation and with unk_8
@@ -15,7 +15,7 @@ cleared, and the first time (D_8015CC70) both buffers' two semi-transparent quad
 96 x 96 texels each, side by side in the texture, the first in mode 2 and the second in mode 1
 ================
 */
-void func_8015C6A0( s32 n )
+void Map_StartLeaderLight( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
@@ -63,9 +63,9 @@ void func_8015C6A0( s32 n )
 
 /*
 ================
-func_8015C7FC
+Map_StepLeaderLight
 
-Update handler of func_8015C6A0's record: unless main's flags 0x40000000, and while unk_8 is
+Update handler of Map_StartLeaderLight's record: unless main's flags 0x40000000, and while unk_8 is
 0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
 leader on the screen
 
@@ -73,7 +73,7 @@ The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: ret
 x's corners before it loads y's operands
 ================
 */
-void func_8015C7FC( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long          *ot;
     fldPlace_t      *leader;
@@ -109,7 +109,7 @@ void func_8015C7FC( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_8015C6A0, func_8015C7FC },
+    { Map_StartLeaderLight, Map_StepLeaderLight },
 };
 
 /*

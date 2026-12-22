@@ -60,6 +60,23 @@ restLuckSteps = 0x8016045C; // size:0x30
 mainIface = 0x8016038C; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_PushTouchedActor = 0x8015F58C; // type:func
+Map_StartLeaderAnim = 0x8015F5F8; // type:func
+Map_IsAnimDone = 0x8015F6D8; // type:func
+Map_StepLeaderAnim = 0x8015F728; // type:func
+Map_StartKnockBack = 0x8015F77C; // type:func
+Map_StepKnockBack = 0x8015F7C4; // type:func
+Map_HurtParty = 0x8015F7DC; // type:func
+Map_StartLeaderBlink = 0x8015F850; // type:func
+Map_StepLeaderBlink = 0x8015F89C; // type:func
+Map_IsLeaderShown = 0x8015F914; // type:func
+Map_ActorCrumblingFloor = 0x8015F948; // type:func
+Map_ActorWalkRect = 0x8015FBEC; // type:func
+Map_SetStepSound = 0x8015FEF4; // type:func
+Map_ResetStepSound = 0x8015FF0C; // type:func
+Map_SaveEncounters = 0x8015FF20; // type:func
+Map_RestoreEncounters = 0x8015FF74; // type:func
+Map_SetPartyLayer = 0x8015FFF4; // type:func
 mapHandlers = 0x801603B0;
 mapRecs = 0x80160490;
 mapRecAnims = 0x80160890;

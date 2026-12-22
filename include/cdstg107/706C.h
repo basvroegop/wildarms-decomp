@@ -18,8 +18,8 @@ typedef struct {
 void func_8015606C( s32 i );
 void func_801561B0( s32 n );
 void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_801565C4( s32 n );
-void func_801567B8( progRec_t *rec );
+void Map_StartRisers( s32 n );
+void Map_StepRisers( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data

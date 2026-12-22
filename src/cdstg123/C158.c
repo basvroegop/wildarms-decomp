@@ -73,12 +73,12 @@ INCLUDE_RODATA("asm/cdstg123/nonmatchings/C158", D_801529FC);
 
 /*
 ================
-func_8015B158
+Map_ReleaseActors
 
 Every actor of kind 0x42: its unk_64 to 0
 ================
 */
-void func_8015B158( void )
+void Map_ReleaseActors( void )
 {
     s32 i;
 
@@ -91,7 +91,7 @@ void func_8015B158( void )
 
 /*
 ================
-func_8015B1D0
+Map_StartColumnScroll
 
 Init handler: unless a record already runs handler 1, takes the first free record for handler
 n (unk_C 0x200, unk_8 and unk_10 cleared, unk_1A 2), and sets up both buffers' 20 sprites (32 x
@@ -99,7 +99,7 @@ n (unk_C 0x200, unk_8 and unk_10 cleared, unk_1A 2), and sets up both buffers' 2
 mode, and a texture window of the whole page after them
 ================
 */
-void func_8015B1D0( s32 n )
+void Map_StartColumnScroll( s32 n )
 {
     RECT            tw[7] = { { 0, 0, 256, 32 }, { 0, 0, 256, 32 }, { 0, 32, 256, 32 },
                               { 0, 32, 256, 32 }, { 0, 0, 256, 32 }, { 0, 0, 256, 32 },
@@ -150,12 +150,12 @@ void func_8015B1D0( s32 n )
 
 /*
 ================
-func_8015B52C
+Map_RunColumnScroll
 
 Sets unk_1A of the first record that runs handler 1 or 2 to 1
 ================
 */
-void func_8015B52C( void )
+void Map_RunColumnScroll( void )
 {
     progRec_t   *rec;
     s32             i;
@@ -171,9 +171,9 @@ void func_8015B52C( void )
 
 /*
 ================
-func_8015B574
+Map_StepColumnScroll
 
-Update handler of func_8015B1D0's record: unless main's flags 0x60000000, adds to ordering
+Update handler of Map_StartColumnScroll's record: unless main's flags 0x60000000, adds to ordering
 table 0 (entry 511) the buffer's page window, then the 20 sprites with their texture windows
 (two rows of ten, 32 apart, the rows 160 apart from unk_C / 16 - 32 up, moved with the screen
 offset and the view's shake), and the draw mode. unk_C scrolls by the speed unk_8 (down while
@@ -182,7 +182,7 @@ frames to 32, then unk_1A goes to 0 with unk_10 -300; with unk_1A 0, once unk_10
 goes down by one every 8 frames
 ================
 */
-void func_8015B574( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepColumnScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
@@ -246,13 +246,13 @@ void func_8015B574( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015B8FC
+Map_StartBottomShade
 
 Init handler: takes the first free record for handler n and sets up both buffers' screen quad
 (semi-transparent, black at the top to grey 56 at the bottom) and its draw mode
 ================
 */
-void func_8015B8FC( s32 n )
+void Map_StartBottomShade( s32 n )
 {
     progRec_t   *rec;
     POLY_G4         *poly;
@@ -284,13 +284,13 @@ void func_8015B8FC( s32 n )
 
 /*
 ================
-func_8015B9CC
+Map_StepBottomShade
 
-Update handler of func_8015B8FC's record: unless main's flags 0x60000000 are set, adds the
+Update handler of Map_StartBottomShade's record: unless main's flags 0x60000000 are set, adds the
 screen quad and its draw mode to entry 1 of the fourth ordering table
 ================
 */
-void func_8015B9CC( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepBottomShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     s32     x;
@@ -309,13 +309,13 @@ void func_8015B9CC( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015BABC
+Map_StartGreyMap
 
 Init handler: takes the first free record for handler n, without an animation and with unk_10
 cleared
 ================
 */
-void func_8015BABC( s32 n )
+void Map_StartGreyMap( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -333,13 +333,13 @@ void func_8015BABC( s32 n )
 
 /*
 ================
-func_8015BB08
+Map_StepGreyMap
 
 Fades the map's colour tables toward grey and back: the record's unk_10 counts 0..60 (back to
 0 and the record off when its unk_4 is negative); the colours move a quarter of it per step
 ================
 */
-void func_8015BB08( progRec_t *rec )
+void Map_StepGreyMap( progRec_t *rec )
 {
     u16 *src;
     u16 *dst;
@@ -434,10 +434,10 @@ void func_8015BB08( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[4] = {
-    { func_8015B1D0, func_8015B574 },
-    { func_8015B1D0, func_8015B574 },
-    { func_8015B8FC, func_8015B9CC },
-    { func_8015BABC, func_8015BB08 },
+    { Map_StartColumnScroll, Map_StepColumnScroll },
+    { Map_StartColumnScroll, Map_StepColumnScroll },
+    { Map_StartBottomShade, Map_StepBottomShade },
+    { Map_StartGreyMap, Map_StepGreyMap },
 };
 
 /*

@@ -51,5 +51,10 @@ restLuckSteps = 0x80156D10; // size:0x30
 mainIface = 0x80156CFC; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartTiledBackdrop = 0x8015655C; // type:func
+Map_StepTiledBackdrop = 0x8015664C; // type:func
+Map_FindActor = 0x80156768; // type:func
+Map_StartActorGlide = 0x801567C4; // type:func
+Map_StepActorGlide = 0x80156900; // type:func
 mapHandlers = 0x80156D00;
 mapRecs = 0x80156D40;

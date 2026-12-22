@@ -5,14 +5,14 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80159800( s32 kind );
-void func_8015985C( void );
-void func_80159914( void );
-void func_80159AD8( s32 n );
-void func_80159B94( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80159AC0( void );
-void func_801599CC( void );
-void func_80159A48( void );
+s32  Map_FindActor( s32 kind );
+void Map_ProjectActors( void );
+void Map_FlattenActors( void );
+void Map_StartColourBackdrop( s32 n );
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_SetHurtSound( void );
+void Map_PutActorsOnLayer1( void );
+void Map_PutActorsOnLayer0( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

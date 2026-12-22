@@ -68,5 +68,20 @@ restLuckSteps = 0x8015BED0; // size:0x30
 mainIface = 0x8015BD80; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_GetLeaderArea = 0x8015B138; // type:func
+Map_FindActor = 0x8015B194; // type:func
+Map_ProjectActors = 0x8015B1F0; // type:func
+Map_FlattenActors = 0x8015B2A8; // type:func
+Map_GetLeaderSpot = 0x8015B360; // type:func
+Map_SetFlag = 0x8015B3FC; // type:func
+Map_TakeActorItem = 0x8015B444; // type:func
+Map_StartLightBeams = 0x8015B4D0; // type:func
+Map_StepLightBeams = 0x8015B630; // type:func
+Map_SetPartyLayer = 0x8015B7F0; // type:func
+Map_IsLeaderNorth = 0x8015B900; // type:func
+Map_StartKnockBack = 0x8015B920; // type:func
+Map_StepKnockBack = 0x8015B968; // type:func
+Map_PushTouchedActor = 0x8015BA38; // type:func
+Map_ReleaseActors = 0x8015BAA4; // type:func
 mapHandlers = 0x8015BEC0;
 mapRecs = 0x8015BF00;

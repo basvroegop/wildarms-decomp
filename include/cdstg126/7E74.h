@@ -5,18 +5,18 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80156E74( s32 kind );
-void func_80157658( void );
-void func_80156ED0( s32 n );
-void func_80156F18( void );
-void func_801573C8( s32 id );
-void func_801574DC( s32 id );
-void func_80156FA4( s32 n );
-void func_80157088( progRec_t *rec );
-void func_801571F4( s32 n );
-void func_801572B0( progRec_t *rec );
-void func_80157410( progRec_t *rec );
-void func_80157524( progRec_t *rec );
+s32  Map_FindActor( s32 kind );
+void Map_PushTouchedActor( void );
+void Map_SetFlag( s32 n );
+void Map_TakeActorItem( void );
+void Map_StartPartyWalkOff( s32 id );
+void Map_StartKnockBack( s32 id );
+void Map_StartActorBounce( s32 n );
+void Map_StepActorBounce( progRec_t *rec );
+void Map_StartActorWalkOff( s32 n );
+void Map_StepActorWalkOff( progRec_t *rec );
+void Map_StepPartyWalkOff( progRec_t *rec );
+void Map_StepKnockBack( progRec_t *rec );
 void func_801575EC( void );
 int  main( int argc, char **argv );
 

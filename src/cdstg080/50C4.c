@@ -57,14 +57,14 @@ INCLUDE_RODATA("asm/cdstg080/nonmatchings/50C4", D_801501EC);
 
 /*
 ================
-func_801540C4
+Map_StartBand
 
 Init handler: takes the first free record for handler n and sets up both buffers' sprite (a
 320 x 96 band), its draw mode and two texture windows: the band's 64 x 128 tile, and the whole
-page again after it; the wave phase D_80158034 starts at 0 (as cdstg098's func_80158028)
+page again after it; the wave phase D_80158034 starts at 0 (as cdstg098's Map_StartBand)
 ================
 */
-void func_801540C4( s32 n )
+void Map_StartBand( s32 n )
 {
     RECT            tw[2] = { { 0, 128, 64, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -79,7 +79,7 @@ void func_801540C4( s32 n )
             rec->anim = NULL;
             D_80158034 = 0;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
-            // cdstg074's func_80155974
+            // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 sprt = &D_80155058[buf];
                 sprt->tag = 4 << 24;
@@ -98,16 +98,16 @@ void func_801540C4( s32 n )
 
 /*
 ================
-func_801542E0
+Map_StepBand
 
-Update handler of func_801540C4's record: a record turned off (unk_4 < 0) is freed; else adds
+Update handler of Map_StartBand's record: a record turned off (unk_4 < 0) is freed; else adds
 the band to entry 1 of the third ordering table, inside its texture window and draw mode, 172
 lines below the view's origin and bobbing by the cosine of the wave phase D_80158034 (/ 1024
 while script variable 0 is 0, else / 512), and moves the phase on by 32 (mod 4096; as
-cdstg098's func_80158244)
+cdstg098's Map_StepBand)
 ================
 */
-void func_801542E0( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -271,12 +271,12 @@ void func_801547EC( s32 n )
 
 /*
 ================
-func_80154968
+Map_IsAnimDone
 
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_80154968( progRec_t *rec )
+s32 Map_IsAnimDone( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -321,7 +321,7 @@ void func_801549B8( progRec_t *rec )
         rec->unk_10 = -1;
         mainIface->requests = MAPREQ_SOUND | SND_MAP;
     }
-    if ( rec->unk_10 == -1 && func_80154968( rec ) ) {
+    if ( rec->unk_10 == -1 && Map_IsAnimDone( rec ) ) {
         rec->anim->frame = -1;
         rec->anim->hold = 0;
         mainIface->requests = MAPREQ_SOUND | SND_MAP;
@@ -330,12 +330,12 @@ void func_801549B8( progRec_t *rec )
 
 /*
 ================
-func_80154AAC
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80154AAC( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -374,7 +374,7 @@ void func_80154B08( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_10 = count + 4;
-            actor = func_80154AAC( count + 4 );
+            actor = Map_FindActor( count + 4 );
             rec->unk_8 = mainIface->actors[actor].body.x;
             rec->unk_C = mainIface->actors[actor].body.z;
             count++;
@@ -395,7 +395,7 @@ void func_80154BE0( progRec_t *rec )
 {
     s32 actor;
 
-    actor = func_80154AAC( rec->unk_10 );
+    actor = Map_FindActor( rec->unk_10 );
     if ( mainIface->script->vars[0].n == 0 ) {
         mainIface->actors[actor].body.z =
             rec->unk_C + mainIface->rcos( D_80158034 ) / 1024;
@@ -407,7 +407,7 @@ void func_80154BE0( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[4] = {
-    { func_801540C4, func_801542E0 },
+    { Map_StartBand, Map_StepBand },
     { func_801544DC, func_801545C8 },
     { func_801547EC, func_801549B8 },
     { func_80154B08, func_80154BE0 },

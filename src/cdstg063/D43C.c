@@ -6,10 +6,10 @@
 
 /*
 ================
-func_8015C43C
+Map_PlaceParty
 ================
 */
-void func_8015C43C( void )
+void Map_PlaceParty( void )
 {
     mainIface->gameState->charMaps[0] = 0x3F;
     mainIface->gameState->places[0].body.x = 0x300;
@@ -27,12 +27,12 @@ void func_8015C43C( void )
 
 /*
 ================
-func_8015C4D8
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_8015C4D8( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -48,13 +48,13 @@ s32 func_8015C4D8( s32 kind )
 
 /*
 ================
-func_8015C534
+Map_ProjectActors
 
 Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
 animation flag 2
 ================
 */
-void func_8015C534( void )
+void Map_ProjectActors( void )
 {
     s32 n;
     s32 kind;
@@ -68,7 +68,7 @@ void func_8015C534( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_8015C4D8( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags |= 2;
     }
@@ -87,42 +87,42 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015C60C
+Map_SetStepSound
 ================
 */
-void func_8015C60C( void )
+void Map_SetStepSound( void )
 {
     mainIface->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x8;
 }
 
 /*
 ================
-func_8015C624
+Map_ResetStepSound
 ================
 */
-void func_8015C624( void )
+void Map_ResetStepSound( void )
 {
     mainIface->requests = MAPREQ_STEP_SOUND;
 }
 
 /*
 ================
-func_8015C638
+Map_SetFootprintSound
 ================
 */
-void func_8015C638( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP;
 }
 
 /*
 ================
-func_8015C64C
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_8015C64C( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

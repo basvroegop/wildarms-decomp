@@ -7,14 +7,14 @@
 
 /*
 ================
-func_8015D844
+Map_StartSwayRisers
 
 Init handler: takes the first eight free records for handler n, each at a random place
 (x 96..223, y 240..367) with a random sideways step (16..79, either way, in unk_1A) and speed
-(16..47), and its own animation record (resource 400, entry 55; as cdstg000's func_8015E404)
+(16..47), and its own animation record (resource 400, entry 55; as cdstg000's Map_StartSwayRisers)
 ================
 */
-void func_8015D844( s32 n )
+void Map_StartSwayRisers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -47,7 +47,7 @@ void func_8015D844( s32 n )
 
 /*
 ================
-func_8015D9E8
+Map_StepSwayRisers
 
 Update handler: unless main's flags 0xE0000004, the record moves: below y 240 against the
 game's unk_410 step first, then x by unk_14 / 16 times unk_1A (unk_14 going down by one a
@@ -55,7 +55,7 @@ frame), y by its speed unk_16 in 16ths (the fraction kept in unk_1C); its animat
 and the record ends above y -32 or when its id is negative
 ================
 */
-void func_8015D9E8( progRec_t *rec )
+void Map_StepSwayRisers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -82,13 +82,14 @@ void func_8015D9E8( progRec_t *rec )
 
 /*
 ================
-func_8015DB10
+Map_StartTopShade
 
 Init handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
-and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's func_8015F3C4)
+and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's
+Map_StartScreenShade)
 ================
 */
-void func_8015DB10( s32 n )
+void Map_StartTopShade( s32 n )
 {
     progRec_t *rec;
     POLY_G4 *poly;
@@ -118,14 +119,14 @@ void func_8015DB10( s32 n )
 
 /*
 ================
-func_8015DBB8
+Map_StepTopShade
 
-Update handler: draws func_8015DB10's quad over the whole screen, the top corners at grey
+Update handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey
 unk_14 / 16 and the bottom ones black, into entry 1 of the third ordering table; for 64 frames
 unk_14 goes up by 22 a frame
 ================
 */
-void func_8015DBB8( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -153,13 +154,13 @@ void func_8015DBB8( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015DCFC
+Map_StartGreyMap
 
 Init handler: takes the first free record for handler n, without an animation and with unk_10
 cleared
 ================
 */
-void func_8015DCFC( s32 n )
+void Map_StartGreyMap( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -177,10 +178,10 @@ void func_8015DCFC( s32 n )
 
 /*
 ================
-func_8015DD48
+Map_StepGreyMap
 ================
 */
-void func_8015DD48( progRec_t *rec )
+void Map_StepGreyMap( progRec_t *rec )
 {
     u16 *src;
     u16 *dst;
@@ -275,9 +276,9 @@ void func_8015DD48( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[3] = {
-    { func_8015D844, func_8015D9E8 },
-    { func_8015DB10, func_8015DBB8 },
-    { func_8015DCFC, func_8015DD48 },
+    { Map_StartSwayRisers, Map_StepSwayRisers },
+    { Map_StartTopShade, Map_StepTopShade },
+    { Map_StartGreyMap, Map_StepGreyMap },
 };
 
 /*
@@ -315,13 +316,13 @@ void func_8015E090( void )
 
 /*
 ================
-func_8015E098
+Map_PushTouchedActor
 
 The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
 direction
 ================
 */
-void func_8015E098( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -333,10 +334,10 @@ void func_8015E098( void )
 
 /*
 ================
-func_8015E104
+Map_PlaceRudy
 ================
 */
-void func_8015E104( void )
+void Map_PlaceRudy( void )
 {
     mainIface->gameState->charMaps[0] = 0;
     mainIface->gameState->places[0].body.x = 0x638;
@@ -346,10 +347,10 @@ void func_8015E104( void )
 
 /*
 ================
-func_8015E144
+Map_ToggleActorsHeld
 ================
 */
-void func_8015E144( void )
+void Map_ToggleActorsHeld( void )
 {
     mainIface->requests = MAPREQ_TOGGLE_RUNF | RUNF_ACTORS_HELD;
 }
@@ -366,14 +367,14 @@ s16 func_8015E15C( void )
 
 /*
 ================
-func_8015E184
+Map_RestoreMapCluts
 
 Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap's unk_38 in use (x not
 negative), the next 256-entry CLUT of the map data is copied to D_8015E7E0 and loaded into it
-(func_8015DD48 loads them faded to grey)
+(Map_StepGreyMap loads them faded to grey)
 ================
 */
-void func_8015E184( void )
+void Map_RestoreMapCluts( void )
 {
     s32 i;
     s32 n;
@@ -401,22 +402,22 @@ void func_8015E184( void )
 
 /*
 ================
-func_8015E298
+Map_SetFootprintSound
 ================
 */
-void func_8015E298( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0x5;
 }
 
 /*
 ================
-func_8015E2B0
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_8015E2B0( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

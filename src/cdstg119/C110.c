@@ -17,13 +17,13 @@ s32 func_8015B110( void )
 
 /*
 ================
-func_8015B138
+Map_GetLeaderArea
 
 The part of the map the party leader is in: 0 at x 0x610 and on, 1 below x 0x5F1, else 2 below
 z 0x6E1 and 3 from there (as cdstg005's func_8015D19C)
 ================
 */
-s32 func_8015B138( void )
+s32 Map_GetLeaderArea( void )
 {
     s32 x;
     s32 z;
@@ -45,12 +45,12 @@ s32 func_8015B138( void )
 
 /*
 ================
-func_8015B194
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_8015B194( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -66,13 +66,13 @@ s32 func_8015B194( s32 kind )
 
 /*
 ================
-func_8015B1F0
+Map_ProjectActors
 
 Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
 animation flag 2
 ================
 */
-void func_8015B1F0( void )
+void Map_ProjectActors( void )
 {
     s32 n;
     s32 kind;
@@ -86,7 +86,7 @@ void func_8015B1F0( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_8015B194( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags |= 2;
     }
@@ -94,13 +94,13 @@ void func_8015B1F0( void )
 
 /*
 ================
-func_8015B2A8
+Map_FlattenActors
 
 Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and clears
 animation flag 2
 ================
 */
-void func_8015B2A8( void )
+void Map_FlattenActors( void )
 {
     s32 n;
     s32 kind;
@@ -114,7 +114,7 @@ void func_8015B2A8( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_8015B194( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags &= ~2;
     }
@@ -122,12 +122,12 @@ void func_8015B2A8( void )
 
 /*
 ================
-func_8015B360
+Map_GetLeaderSpot
 
 Which of three areas the party leader stands in (1..3), 0 for none
 ================
 */
-s32 func_8015B360( void )
+s32 Map_GetLeaderSpot( void )
 {
     fldPlace_t *leader;
     s32 x;
@@ -150,38 +150,38 @@ s32 func_8015B360( void )
 
 /*
 ================
-func_8015B3FC
+Map_SetFlag
 
 Sets flag n of the game's flag words (gameFlags)
 ================
 */
-void func_8015B3FC( s32 n )
+void Map_SetFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
 ================
-func_8015B444
+Map_TakeActorItem
 
 Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
 actor of kind script variable 1 to -1
 ================
 */
-void func_8015B444( void )
+void Map_TakeActorItem( void )
 {
     fldActor_t *actor;
 
     if ( mainIface->gameState->leader->touched != 0 ) {
-        func_8015B3FC( 0x1E0 );
+        Map_SetFlag( 0x1E0 );
     }
-    actor = &mainIface->actors[func_8015B194( mainIface->script->vars[1].n )];
+    actor = &mainIface->actors[Map_FindActor( mainIface->script->vars[1].n )];
     actor->def->item = -1;
 }
 
 /*
 ================
-func_8015B4D0
+Map_StartLightBeams
 
 Init handler: takes the first free record for handler n, with its counters cleared, and sets up
 both buffers' six semi-transparent quads (three pairs, each lit at a different corner) and their
@@ -191,7 +191,7 @@ Each pair's quads are counted by one index (quad): retail computes the second's 
 from it, which GCC does for a local set twice in the loop, not for k * 2 + 1
 ================
 */
-void func_8015B4D0( s32 n )
+void Map_StartLightBeams( s32 n )
 {
     progRec_t   *rec;
     POLY_G4         *poly;
@@ -240,14 +240,14 @@ void func_8015B4D0( s32 n )
 
 /*
 ================
-func_8015B630
+Map_StepLightBeams
 
-Update handler of func_8015B4D0's record: unless main's flag 0x40000000 is set (a record turned
-off is freed), places the six quads at their corners of D_8015BD84 about the view's origin and
-adds them and their draw mode to entry 1 of the fourth ordering table
+Update handler of Map_StartLightBeams's record: unless main's flag 0x40000000 is set (a record
+turned off is freed), places the six quads at their corners of D_8015BD84 about the view's origin
+and adds them and their draw mode to entry 1 of the fourth ordering table
 ================
 */
-void func_8015B630( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     s32     x;
@@ -276,17 +276,17 @@ void func_8015B630( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015B7F0
+Map_SetPartyLayer
 
 Finds the party's spot (main's partyX, partyZ) in spot list script variable 0: the first
 script variable 1 party characters face its direction, and the map's view takes the layer of
-that direction (/ 2). As cdstg067's func_8015FFF4, without the flags
+that direction (/ 2). As cdstg067's Map_SetPartyLayer, without the flags
 
 The script variables and the spot are read through mainIface; the interface local is taken
 after them (retail copies the loaded pointer into a register of its own)
 ================
 */
-void func_8015B7F0( void )
+void Map_SetPartyLayer( void )
 {
     mapIface_t   *ifc;
     layerSpot_t  *spots;
@@ -319,22 +319,22 @@ void func_8015B7F0( void )
 
 /*
 ================
-func_8015B900
+Map_IsLeaderNorth
 ================
 */
-s32 func_8015B900( void )
+s32 Map_IsLeaderNorth( void )
 {
     return mainIface->gameState->partyZ < 0x29D;
 }
 
 /*
 ================
-func_8015B920
+Map_StartKnockBack
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation
 ================
 */
-void func_8015B920( s32 id )
+void Map_StartKnockBack( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -351,10 +351,10 @@ void func_8015B920( s32 id )
 
 /*
 ================
-func_8015B968
+Map_StepKnockBack
 ================
 */
-void func_8015B968( progRec_t *rec )
+void Map_StepKnockBack( progRec_t *rec )
 {
     mainIface->requests = MAPREQ_KNOCK_BACK;
     rec->id = 0;
@@ -362,8 +362,8 @@ void func_8015B968( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
-    { func_8015B4D0, func_8015B630 },
-    { func_8015B920, func_8015B968 },
+    { Map_StartLightBeams, Map_StepLightBeams },
+    { Map_StartKnockBack, Map_StepKnockBack },
 };
 
 /*
@@ -400,13 +400,13 @@ s32 func_8015BA30( void )
 
 /*
 ================
-func_8015BA38
+Map_PushTouchedActor
 
 The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
 direction
 ================
 */
-void func_8015BA38( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -418,12 +418,12 @@ void func_8015BA38( void )
 
 /*
 ================
-func_8015BAA4
+Map_ReleaseActors
 
 Every actor of kind 0x47: its unk_64 to 0
 ================
 */
-void func_8015BAA4( void )
+void Map_ReleaseActors( void )
 {
     s32 i;
 

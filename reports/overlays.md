@@ -1261,7 +1261,7 @@ the header address in D_8012D154.
 - **Parked walls:** cdstg035/118 func_8015B7CC / func_801578CC (tile lookup: retail loads the
   four view fields first and keeps mainIface in a register; permuter without an honest
   state); cdstg073/125 func_8015E364 and func_8015E450 (exact with scriptBlock +0x50/+0x54 as
-  s32, header request); cdstg035 func_8015A884 / func_8015AB9C (a 120-polygon wave with a
+  s32, header request); cdstg035 Map_StartWaveStrips / func_8015AB9C (a 120-polygon wave with a
   texture window built from a local RECT pair by a formula that is not libgpu's `_get_tw`: not
   attempted yet).
 - **Header requests (game_state.h, `scriptBlock_t`):** +0x50 and +0x54 as two s32 (cdstg073,
@@ -1302,14 +1302,14 @@ the header address in D_8012D154.
   068 / 086, 081 / 108, 061 / 126, 067 / 120, 030..033, 044 / 122, 064 / 123, 058 / 065 / 084, and
   cdstg125's twins of cdstg073 (the header lane's members).
 - **R30 exceptions** (one counter for two loops, both in one register in retail): cdstg073
-  func_8015E4F0 (i, rows) and cdstg035 func_8015A884 (count, strips), and their twins.
+  Map_StartTwinGrids (i, rows) and cdstg035 Map_StartWaveStrips (count, strips), and their twins.
 - **Parked with drafts** (`#ifdef NON_MATCHING`, the reason in each banner):
-  cdstg098 func_80158FC8 (registers of x, y, buf), cdstg067 func_8015FFF4 (the permuter closes it
-  only with a second copy of the interface pointer), cdstg073 func_8015E8BC (a 0x18-byte frame of
-  which only an SVECTOR is used: an unused stack area, deferred list), cdstg035 func_8015AB9C
-  (strength reduction of the strip's lower line), cdstg044 func_80159C78 (rec / i swap a0 and
+  cdstg098 Map_StepColourBackdrop (registers of x, y, buf), cdstg067 Map_SetPartyLayer (the permuter closes it
+  only with a second copy of the interface pointer), cdstg073 Map_StepTwinGrids (a 0x18-byte frame of
+  which only an SVECTOR is used: an unused stack area, deferred list), cdstg035 Map_StepWaveStrips
+  (strength reduction of the strip's lower line), cdstg044 Map_StartTiledScroll (rec / i swap a0 and
   a1), cdstg037's four (registers, strength reduction).
-- **Deferred, not drafted:** cdstg098 func_80158398 and its twin cdstg109 func_8015679C are a
+- **Deferred, not drafted:** cdstg098 Map_StartTintFlicker and its twin cdstg109 Map_StartTintFlicker are a
   fourth case of the no-op store (`sh; lhu; sh` of the fade's unk_8, as func_8015F158). cdstg117's
   two own functions: func_8015C164 is a twin of 027's func_8015E310 (still parked by the header
   lane) and func_8015CFAC one of func_8015F158 (no-op store).
@@ -1345,14 +1345,14 @@ the header address in D_8012D154.
   and stays unk. cdstg000's spot tables (`s16 [n][2]`), 106's quad row (SVECTOR / MATRIX /
   POLY_FT4 [2][11], the same shape as 098's flakes), and the primitive tables of 084, 096,
   106, 018, 038, 076 as libgpu types.
-- **Parked with drafts** (reason in each banner): cdstg084 func_80155900 (the same wall as
+- **Parked with drafts** (reason in each banner): cdstg084 Map_StepColourBackdrop (the same wall as
   098's func_80158FC8: x / y / buf registers), cdstg106 func_801592C0 (ot / shape registers;
   the permuter cannot parse the GTE macros), cdstg000 func_8015D03C (register choice of a
-  0x44 test; permuter: no honest state), cdstg038 func_801589A8 (load order of the layer and
+  0x44 test; permuter: no honest state), cdstg038 Map_StepLeaderLight (load order of the layer and
   screen-offset records), cdstg005 func_8015CFF4 (retail's copy loop is not rotated).
-- **Not touched (deferred):** group B, cdstg073 func_8015E8BC / cdstg125 func_80156C2C (an
-  unused 0x18-byte frame); the no-op stores, cdstg027 func_8015F158, cdstg029 func_8015FD88,
-  cdstg117 func_8015CFAC, cdstg098 func_80158398, cdstg109 func_8015679C.
+- **Not touched (deferred):** group B, cdstg073 Map_StepTwinGrids / cdstg125 Map_StepTwinGrids (an
+  unused 0x18-byte frame); the no-op stores, cdstg027 Map_StartTintFlicker, cdstg029 Map_StartTintFlicker,
+  cdstg117 Map_StartTintFlicker, cdstg098 Map_StartTintFlicker, cdstg109 Map_StartTintFlicker.
 
 ### Part 7: tools, the last twin groups, the "no-op stores"
 

@@ -19,14 +19,14 @@ typedef struct {
     s16                 unk_6;
 } unkStage083PlaceStep_t;
 
-s32  func_80153858( s32 kind );
-s32  func_80153A4C( progRec_t *rec );
+s32  Map_FindActor( s32 kind );
+s32  Map_IsAnimDone( progRec_t *rec );
 void func_80152B24( s32 n, s32 arg );
 void func_801538B4( void );
 void func_80152F44( s32 i );
 void func_80152C2C( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_801530C0( s32 n );
-void func_80153240( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartFlakes( s32 n );
+void Map_StepFlakes( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80153988( s32 n );
 void func_80153A9C( progRec_t *rec );
 void func_80153C70( s32 n );

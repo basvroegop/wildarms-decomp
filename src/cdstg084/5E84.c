@@ -54,7 +54,7 @@ INCLUDE_RODATA("asm/cdstg084/nonmatchings/5E84", D_80150A7C);
 
 /*
 ================
-func_80154E84
+Map_StartTwinGrids
 
 Init handler: a record that runs handler 1 switches to handler n; else takes the first free
 record for handler n and sets up both buffers' two 8 x 8 grids of semi-transparent textured
@@ -62,7 +62,7 @@ quads (their points D_801586B8 and D_80159CE8: 128 apart, rising and sinking by 
 their texture windows
 ================
 */
-void func_80154E84( s32 n )
+void Map_StartTwinGrids( s32 n )
 {
     RECT            tw[3] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -126,25 +126,25 @@ void func_80154E84( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg084/nonmatchings/5E84", func_80155250);
+INCLUDE_ASM("asm/cdstg084/nonmatchings/5E84", Map_StepTwinGrids);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_80155250
+Map_StepTwinGrids
 
-Update handler of func_80154E84's record: unless main's flag 0x40000000 is set (a record turned
+Update handler of Map_StartTwinGrids's record: unless main's flag 0x40000000 is set (a record turned
 off is freed), projects both grids (each quad 128 wide and deep, the first one stepping down by
 16, the second up) into entry 1 of the first ordering table, inside their texture windows; the
-texture scrolls by 4 a frame (the frame count D_801567A0), as cdstg073's func_8015E8BC
+texture scrolls by 4 a frame (the frame count D_801567A0), as cdstg073's Map_StepTwinGrids
 
 Parked: retail has a 0x18-byte frame of which only the SVECTOR at sp+0 is used: 16 unused bytes
-at sp+8 (a VECTOR's size), as in cdstg073's func_8015E8BC and cdstg001's func_80153F40; no
+at sp+8 (a VECTOR's size), as in cdstg073's Map_StepTwinGrids and cdstg001's func_80153F40; no
 sibling has a real local in that slot (decision B2, deferred). The draft also differs in
 registers (buf in t4, not t5; mainIface in v0, not a2), not pursued while the frame is open
 ================
 */
-void func_80155250( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SVECTOR     v;
     u_long      *ot;
@@ -228,13 +228,13 @@ void func_80155250( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80155844
+Map_StartColourBackdrop
 
 Init handler: takes the first free record for handler n, with unk_8 and the three colour phases
 cleared, and sets up both buffers' screen quad and its draw mode
 ================
 */
-void func_80155844( s32 n )
+void Map_StartColourBackdrop( s32 n )
 {
     progRec_t   *rec;
     POLY_G4         *poly;
@@ -265,14 +265,15 @@ void func_80155844( s32 n )
 
 /*
 ================
-func_80155900
+Map_StepColourBackdrop
 
-Update handler of func_80155844's record: unless main's flags 0x40000000, adds the buffer's
-screen quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue swing
-with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400)
+Update handler of Map_StartColourBackdrop's record: unless main's flags 0x40000000, adds the
+buffer's screen quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue
+swing with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to
+0x400)
 ================
 */
-void func_80155900( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     POLY_G4     *poly;
     u_long      *ot;
@@ -315,12 +316,12 @@ void func_80155900( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80155C40
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80155C40( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -380,16 +381,16 @@ void func_80155CF8( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    i = func_80155C40( mainIface->script->unk_50 );
+    i = Map_FindActor( mainIface->script->unk_50 );
     mainIface->actors[i].body.x = mainIface->rsin( rec->unk_10 ) * 24 / 4096 + 400;
     mainIface->actors[i].body.z = mainIface->rcos( rec->unk_10 ) * 24 / 4096 + 144;
-    i = func_80155C40( mainIface->script->unk_54 );
+    i = Map_FindActor( mainIface->script->unk_54 );
     mainIface->actors[i].body.x = mainIface->rsin( rec->unk_18 ) * 24 / 4096 + 560;
     mainIface->actors[i].body.z = mainIface->rcos( rec->unk_18 ) * 24 / 4096 + 144;
-    i = func_80155C40( mainIface->script->unk_58 );
+    i = Map_FindActor( mainIface->script->unk_58 );
     mainIface->actors[i].body.x = mainIface->rsin( rec->unk_1E ) * 24 / 4096 + 480;
     mainIface->actors[i].body.z = mainIface->rcos( rec->unk_1E ) * 24 / 4096 + 144;
-    i = func_80155C40( mainIface->script->unk_5C );
+    i = Map_FindActor( mainIface->script->unk_5C );
     mainIface->actors[i].body.x = mainIface->rsin( rec->unk_1E ) * 24 / 4096 + 481;
     mainIface->actors[i].body.z = mainIface->rcos( rec->unk_1E ) * 24 / 4096 + 132;
     rec->unk_10 = ( rec->unk_10 + 24 ) & 0xFFF;
@@ -399,12 +400,12 @@ void func_80155CF8( progRec_t *rec )
 
 /*
 ================
-func_80156048
+Map_TakeActorSlot
 
 Takes the first free one of the 32 actor slots D_80158678: its index, or -1 when all are taken
 ================
 */
-s32 func_80156048( void )
+s32 Map_TakeActorSlot( void )
 {
     s32 i;
 
@@ -419,13 +420,13 @@ s32 func_80156048( void )
 
 /*
 ================
-func_8015608C
+Map_StartActorSparks
 
 Init handler: frees all 32 actor slots, then takes the first free record for handler n with
 unk_10 cleared
 ================
 */
-void func_8015608C( s32 n )
+void Map_StartActorSparks( s32 n )
 {
     progRec_t   *rec;
     s32             slot;
@@ -447,14 +448,14 @@ void func_8015608C( s32 n )
 
 /*
 ================
-func_801560F4
+Map_StepActorSparks
 
-Update handler of func_8015608C's record: every script variable 2 frames, a record of handler 5
-for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length variable 5
-in a random direction; the actor of kind variable 0 + its slot is shown at full scale
+Update handler of Map_StartActorSparks's record: every script variable 2 frames, a record of
+handler 5 for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length
+variable 5 in a random direction; the actor of kind variable 0 + its slot is shown at full scale
 ================
 */
-void func_801560F4( progRec_t *rec )
+void Map_StepActorSparks( progRec_t *rec )
 {
     progRec_t   *spawn;
     s32             i;
@@ -469,7 +470,7 @@ void func_801560F4( progRec_t *rec )
         spawn = mapRecs;
         for ( i = 0; i < 32; i++, spawn++ ) {
             if ( spawn->id == 0 ) {
-                slot = spawn->unk_10 = func_80156048();
+                slot = spawn->unk_10 = Map_TakeActorSlot();
                 if ( slot == -1 ) {
                     break;
                 }
@@ -481,7 +482,7 @@ void func_801560F4( progRec_t *rec )
                 spawn->unk_14 = mainIface->script->vars[5].n * mainIface->rsin( angle ) / 4096;
                 spawn->unk_16 = mainIface->script->vars[5].n * mainIface->rcos( angle ) / 4096;
                 spawn->anim = NULL;
-                i = func_80155C40( spawn->unk_10 + mainIface->script->vars[0].n );
+                i = Map_FindActor( spawn->unk_10 + mainIface->script->vars[0].n );
                 mainIface->actors[i].body.flags |= BODYF_SCALED;
                 mainIface->actors[i].scaleX = 0x1000;
                 mainIface->actors[i].scaleY = 0x1000;
@@ -494,18 +495,18 @@ void func_801560F4( progRec_t *rec )
 
 /*
 ================
-func_80156350
+Map_StepActorSpark
 
-Update handler of func_801560F4's records: moves the actor of kind script variable 0 + the slot
-by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
+Update handler of Map_StepActorSparks's records: moves the actor of kind script variable 0 + the
+slot by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
 variable 6 frames
 ================
 */
-void func_80156350( progRec_t *rec )
+void Map_StepActorSpark( progRec_t *rec )
 {
     s32 i;
 
-    i = func_80155C40( rec->unk_10 + mainIface->script->vars[0].n );
+    i = Map_FindActor( rec->unk_10 + mainIface->script->vars[0].n );
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
     mainIface->actors[i].body.x = rec->unk_8 / 16;
@@ -520,11 +521,11 @@ void func_80156350( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[5] = {
-    { func_80154E84, func_80155250 },
-    { func_80155844, func_80155900 },
+    { Map_StartTwinGrids, Map_StepTwinGrids },
+    { Map_StartColourBackdrop, Map_StepColourBackdrop },
     { func_80155C9C, func_80155CF8 },
-    { func_8015608C, func_801560F4 },
-    { NULL, func_80156350 },
+    { Map_StartActorSparks, Map_StepActorSparks },
+    { NULL, Map_StepActorSpark },
 };
 
 /*

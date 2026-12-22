@@ -5,13 +5,13 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80155554( void );
-void func_80154CC4( s32 n );
-void func_80154DB8( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80154F6C( s32 n );
-void func_801551EC( progRec_t *rec );
-void func_8015533C( s32 id );
-void func_80155388( progRec_t *rec );
+void Map_HealParty( void );
+void Map_StartScrollScreen( s32 n );
+void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartDiagonalFallers( s32 n );
+void Map_StepDiagonalFallers( progRec_t *rec );
+void Map_StartAmbientSound( s32 id );
+void Map_StepAmbientSound( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data

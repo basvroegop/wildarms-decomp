@@ -73,13 +73,13 @@ s32 func_80156CF0( void )
 
 /*
 ================
-func_80156D18
+Map_StartScreenTexture
 
 Init handler: unless a record already runs handler 1, takes the first free record for handler
 n and sets up both buffers' quad: semi-transparent (mode 2), texels 48..208 of the page
 ================
 */
-void func_80156D18( s32 n )
+void Map_StartScreenTexture( s32 n )
 {
     s32             i;
     s32             buf;
@@ -114,13 +114,13 @@ void func_80156D18( s32 n )
 
 /*
 ================
-func_80156DF8
+Map_StepScreenTexture
 
-Update handler of func_80156D18's record: unless main's flags 0x60000000, the buffer's quad over
-the screen, into entry 1 of the fourth ordering table
+Update handler of Map_StartScreenTexture's record: unless main's flags 0x60000000, the buffer's
+quad over the screen, into entry 1 of the fourth ordering table
 ================
 */
-void func_80156DF8( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepScreenTexture( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -140,14 +140,14 @@ void func_80156DF8( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80156EA8
+Map_StartScreenFrame
 
 Init handler: unless a record already runs handler 2, takes the first free record for handler
 n and sets up both buffers' three semi-transparent sprites (one 256 x 240, two 32 x 240, all
 from v 8), their draw mode and two texture windows (a 16-wide strip and the whole page)
 ================
 */
-void func_80156EA8( s32 n )
+void Map_StartScreenFrame( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 16, 256 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -198,14 +198,14 @@ void func_80156EA8( s32 n )
 
 /*
 ================
-func_80157140
+Map_StepScreenFrame
 
-Update handler of func_80156EA8's record: unless main's flags 0x40000000, adds to entry 1 of
+Update handler of Map_StartScreenFrame's record: unless main's flags 0x40000000, adds to entry 1 of
 ordering table 3 the wide sprite at the screen offset + 32 inside the strip window, the two
 narrow ones at 0 and 288 inside the page window, and the draw mode
 ================
 */
-void func_80157140( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepScreenFrame( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
@@ -234,8 +234,8 @@ void func_80157140( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
-    { func_80156D18, func_80156DF8 },
-    { func_80156EA8, func_80157140 },
+    { Map_StartScreenTexture, Map_StepScreenTexture },
+    { Map_StartScreenFrame, Map_StepScreenFrame },
 };
 
 /*
@@ -262,20 +262,20 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_801573B0
+Map_SetPushSound
 ================
 */
-void func_801573B0( void )
+void Map_SetPushSound( void )
 {
     mainIface->requests = MAPREQ_PUSH_SOUND | SND_MAP | 0x2;
 }
 
 /*
 ================
-func_801573C8
+Map_ClearPushSound
 ================
 */
-void func_801573C8( void )
+void Map_ClearPushSound( void )
 {
     mainIface->requests = MAPREQ_PUSH_SOUND;
 }

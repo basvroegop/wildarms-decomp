@@ -7,7 +7,7 @@
 
 /*
 ================
-func_8015C04C
+Map_StartSpriteField
 
 Init handler: unless a record already runs handler 1, takes the first 15 free records for
 handler n, one per place of D_8015CEC4 (its index in unk_10, x and y in 16ths in unk_8 and unk_C,
@@ -15,7 +15,7 @@ its kind in unk_1A), and sets up both buffers' sprite for each: a semi-transpare
 the texture area of its kind
 ================
 */
-void func_8015C04C( s32 n )
+void Map_StartSpriteField( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
@@ -64,14 +64,14 @@ void func_8015C04C( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C240);
+INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", Map_StepSpriteField);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_8015C240
+Map_StepSpriteField
 
-Update handler of func_8015C04C's records: the record's sprite, at its place in 16ths less
+Update handler of Map_StartSpriteField's records: the record's sprite, at its place in 16ths less
 (128, 64) from the view's origin, into entry 511 of the first ordering table; unless main's
 flags 0x404, the place then moves against the player's step (times 16, plus 4) and wraps around
 at 0x1C00 by 0x1400. A record with a negative id ends
@@ -80,7 +80,7 @@ Parked: the constant association is solved (div - 128 + x keeps x - 128 together
 step * 16 keeps step * 16 + 4; the old draft's locals and interface copy are gone); one
 register choice is left: retail loads kind right after unk_10 into the register it shifts in
 place (t0, before x and y), this source later into another, which costs a delay slot (the same
-in cdstg003's twin func_8015BDA0). Declaration orders and kind first were compiled
+in cdstg003's twin Map_StepSpriteField). Declaration orders and kind first were compiled
 Lane 105: kind's register follows the evaluation order of x1, not kind's statement: retail
 loads w (kind * 8) after x1's division, so the sum came first; with w first (w + ( ... )), the
 draft's, GCC gives kind v1 and the load sits late. 54 term orders of x1 compiled: sum-first
@@ -91,7 +91,7 @@ Permuter (control, from that state): exact only with a ( long long ) cast on x1'
 (Section F, not taken)
 ================
 */
-void func_8015C240( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -137,13 +137,14 @@ void func_8015C240( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015C4D8
+Map_StartTopShade
 
 Init handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
-and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's func_8015F3C4)
+and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's
+Map_StartScreenShade)
 ================
 */
-void func_8015C4D8( s32 n )
+void Map_StartTopShade( s32 n )
 {
     progRec_t *rec;
     POLY_G4 *poly;
@@ -173,14 +174,14 @@ void func_8015C4D8( s32 n )
 
 /*
 ================
-func_8015C580
+Map_StepTopShade
 
-Update handler: draws func_8015C4D8's quad over the whole screen, the top corners at grey
+Update handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey
 unk_14 / 16 and the bottom ones black, into entry 1 of the fourth ordering table; for 64 frames
-unk_14 goes up by 22 a frame (cdstg002's func_8015DBB8 with another table)
+unk_14 goes up by 22 a frame (cdstg002's Map_StepTopShade with another table)
 ================
 */
-void func_8015C580( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -208,13 +209,13 @@ void func_8015C580( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015C6C4
+Map_StartGreyMap
 
 Init handler: takes the first free record for handler n, without an animation and with unk_10
 cleared
 ================
 */
-void func_8015C6C4( s32 n )
+void Map_StartGreyMap( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -232,13 +233,13 @@ void func_8015C6C4( s32 n )
 
 /*
 ================
-func_8015C710
+Map_StepGreyMap
 
 Fades the map's colour tables toward grey and back: the record's unk_10 counts 0..60 (back to
 0 and the record off when its unk_4 is negative); the colours move a quarter of it per step
 ================
 */
-void func_8015C710( progRec_t *rec )
+void Map_StepGreyMap( progRec_t *rec )
 {
     u16 *src;
     u16 *dst;
@@ -333,9 +334,9 @@ void func_8015C710( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[3] = {
-    { func_8015C04C, func_8015C240 },
-    { func_8015C4D8, func_8015C580 },
-    { func_8015C6C4, func_8015C710 },
+    { Map_StartSpriteField, Map_StepSpriteField },
+    { Map_StartTopShade, Map_StepTopShade },
+    { Map_StartGreyMap, Map_StepGreyMap },
 };
 
 /*
@@ -362,10 +363,10 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015CA58
+Map_PlaceCecilia
 ================
 */
-void func_8015CA58( void )
+void Map_PlaceCecilia( void )
 {
     mainIface->gameState->charMaps[2] = 0;
     mainIface->gameState->places[2].body.x = 0x528;
@@ -375,24 +376,24 @@ void func_8015CA58( void )
 
 /*
 ================
-func_8015CA98
+Map_ToggleActorsHeld
 ================
 */
-void func_8015CA98( void )
+void Map_ToggleActorsHeld( void )
 {
     mainIface->requests = MAPREQ_TOGGLE_RUNF | RUNF_ACTORS_HELD;
 }
 
 /*
 ================
-func_8015CAB0
+Map_RestoreMapCluts
 
 Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap's unk_38 in use (x not
 negative), the next 256-entry CLUT of the map data is copied to D_8015D188 and loaded into it
-(func_8015C710 loads them faded to grey)
+(Map_StepGreyMap loads them faded to grey)
 ================
 */
-void func_8015CAB0( void )
+void Map_RestoreMapCluts( void )
 {
     s32 i;
     s32 n;
@@ -420,12 +421,12 @@ void func_8015CAB0( void )
 
 /*
 ================
-func_8015CBC4
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_8015CBC4( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

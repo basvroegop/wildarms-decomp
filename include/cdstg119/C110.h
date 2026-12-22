@@ -5,23 +5,23 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_8015B194( s32 kind );
-void func_8015BA38( void );
-void func_8015B1F0( void );
-void func_8015B2A8( void );
-void func_8015B3FC( s32 n );
+s32  Map_FindActor( s32 kind );
+void Map_PushTouchedActor( void );
+void Map_ProjectActors( void );
+void Map_FlattenActors( void );
+void Map_SetFlag( s32 n );
 s32  func_8015B110( void );
-void func_8015B444( void );
-void func_8015B920( s32 id );
-void func_8015B4D0( s32 n );
-void func_8015B630( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015B968( progRec_t *rec );
-s32  func_8015B900( void );
+void Map_TakeActorItem( void );
+void Map_StartKnockBack( s32 id );
+void Map_StartLightBeams( s32 n );
+void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StepKnockBack( progRec_t *rec );
+s32  Map_IsLeaderNorth( void );
 s32  func_8015BA30( void );
-void func_8015BAA4( void );
-s32  func_8015B360( void );
-s32  func_8015B138( void );
-void func_8015B7F0( void );
+void Map_ReleaseActors( void );
+s32  Map_GetLeaderSpot( void );
+s32  Map_GetLeaderArea( void );
+void Map_SetPartyLayer( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

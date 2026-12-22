@@ -5,15 +5,15 @@
 
 #include "cdstg/cdstg.h"
 
-void func_801566AC( s32 n );
-void func_80156870( progRec_t *rec );
-void func_80156984( s32 n );
-void func_80156C9C( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80157174( s32 n );
-void func_801573B4( progRec_t *rec );
-void func_80157674( s32 n );
-void func_801578CC( progRec_t *rec );
-void func_80157D80( void );
+void Map_StartFallers( s32 n );
+void Map_StepFallers( progRec_t *rec );
+void Map_StartWaveStrips( s32 n );
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartCirclers( s32 n );
+void Map_StepCirclers( progRec_t *rec );
+void Map_StartHoppers( s32 n );
+void Map_StepHoppers( progRec_t *rec );
+void Map_SetFootprintSound( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -23,7 +23,7 @@ extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 extern DR_TWIN              D_8015A5D8[2][2];   // per buffer: the strips' texture windows
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
-extern s16                  D_8015B00C[2];  // func_801578CC's two timers (guess: an array)
+extern s16                  D_8015B00C[2];  // Map_StepHoppers's two timers (guess: an array)
 extern progRec_t        *D_8015B010;    // the record that counts them
 
 // this unit's .data (still asm)

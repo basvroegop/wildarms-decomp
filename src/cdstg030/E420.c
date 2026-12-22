@@ -7,13 +7,13 @@
 
 /*
 ================
-func_8015D420
+Map_PushTouchedActor
 
 The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
 direction
 ================
 */
-void func_8015D420( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -25,10 +25,10 @@ void func_8015D420( void )
 
 /*
 ================
-func_8015D48C
+Map_PlaceRudyOffMap
 ================
 */
-void func_8015D48C( void )
+void Map_PlaceRudyOffMap( void )
 {
     mainIface->gameState->charMaps[0] = 0x1E;
     mainIface->gameState->places[0].body.x = 0xFFF0;
@@ -38,12 +38,12 @@ void func_8015D48C( void )
 
 /*
 ================
-func_8015D4CC
+Map_ReleaseActors
 
 Every actor of kind 0x3A, 0x7C: its unk_64 to 0
 ================
 */
-void func_8015D4CC( void )
+void Map_ReleaseActors( void )
 {
     s32 i;
     s32 kind;
@@ -58,12 +58,12 @@ void func_8015D4CC( void )
 
 /*
 ================
-func_8015D550
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_8015D550( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -79,13 +79,13 @@ s32 func_8015D550( s32 kind )
 
 /*
 ================
-func_8015D5AC
+Map_StartActorPulse
 
 Init handler: takes the first free record for handler n, brightness 128 rising by 1, and gives
 the first actor of kind script variable 9 its colour (animation flag 8) at grey 128
 ================
 */
-void func_8015D5AC( s32 n )
+void Map_StartActorPulse( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -98,7 +98,7 @@ void func_8015D5AC( s32 n )
             rec->anim = NULL;
             rec->unk_10 = 128;
             rec->unk_8 = 1;
-            actor = func_8015D550( mainIface->script->vars[9].n );
+            actor = Map_FindActor( mainIface->script->vars[9].n );
             mainIface->actors[actor].anim.flags |= 8;
             mainIface->actors[actor].anim.r = mainIface->actors[actor].anim.g =
                 mainIface->actors[actor].anim.b = 128;
@@ -109,13 +109,13 @@ void func_8015D5AC( s32 n )
 
 /*
 ================
-func_8015D678
+Map_StepActorPulse
 
-Update handler of func_8015D5AC's record: the actor's grey pulses between 96 and 192 by 1 a
+Update handler of Map_StartActorPulse's record: the actor's grey pulses between 96 and 192 by 1 a
 frame; a record turned off (unk_4 < 0) ends once it is back at 128
 ================
 */
-void func_8015D678( progRec_t *rec )
+void Map_StepActorPulse( progRec_t *rec )
 {
     s32 actor;
 
@@ -129,7 +129,7 @@ void func_8015D678( progRec_t *rec )
     if ( rec->unk_10 == 96 ) {
         rec->unk_8 = 1;
     }
-    actor = func_8015D550( mainIface->script->vars[9].n );
+    actor = Map_FindActor( mainIface->script->vars[9].n );
     mainIface->actors[actor].anim.r = mainIface->actors[actor].anim.g =
         mainIface->actors[actor].anim.b = rec->unk_10;
     if ( rec->id < 0 && rec->unk_10 == 128 ) {
@@ -139,7 +139,7 @@ void func_8015D678( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_8015D5AC, func_8015D678 },
+    { Map_StartActorPulse, Map_StepActorPulse },
 };
 
 /*

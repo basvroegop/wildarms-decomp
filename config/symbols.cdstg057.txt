@@ -79,6 +79,13 @@ restLuckSteps = 0x8015A348; // size:0x30
 mainIface = 0x8015A330; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_IsText0Emiko = 0x80159CD4; // type:func
+Map_StartLeaderAnim = 0x80159D94; // type:func
+Map_IsAnimDone = 0x80159E74; // type:func
+Map_StepLeaderAnim = 0x80159EC4; // type:func
+Map_StartKnockBack = 0x80159F18; // type:func
+Map_StepKnockBack = 0x80159F60; // type:func
+Map_HurtParty = 0x80159F78; // type:func
 mapHandlers = 0x8015A338;
 mapRecs = 0x8015A378;
 mapRecAnims = 0x8015A778;

@@ -61,5 +61,12 @@ restLuckSteps = 0x8015AAE4; // size:0x30
 mainIface = 0x8015AAC4; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartLeaderLight = 0x80159918; // type:func
+Map_StepLeaderLight = 0x80159A7C; // type:func
+Map_StartTintTimeline = 0x80159BD8; // type:func
+Map_StepTintTimeline = 0x80159D00; // type:func
+Map_StartWaveStrips = 0x80159F5C; // type:func
+Map_StepWaveStrips = 0x8015A268; // type:func
+Map_PushTouchedActor = 0x8015A7F4; // type:func
 mapHandlers = 0x8015AACC;
 mapRecs = 0x8015D0C8;

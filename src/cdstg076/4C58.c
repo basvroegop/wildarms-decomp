@@ -127,15 +127,15 @@ void func_80153D38( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80153DDC
+Map_StartColumnScroll
 
 Init handler: takes the first free record for handler n (unk_8 32, unk_C 0x200, unk_10 and
 unk_1A cleared) and sets up both buffers' ten semi-transparent sprites (32 x 176, each with the
 texture area of its kind D_80156604 and that area's texture window), their draw mode, and the
-whole page's texture window (as cdstg064's func_80159EB8)
+whole page's texture window (as cdstg064's Map_StartColumnScroll)
 ================
 */
-void func_80153DDC( s32 n )
+void Map_StartColumnScroll( s32 n )
 {
     RECT            tw[7] = { { 0, 0, 256, 32 }, { 0, 0, 256, 32 }, { 0, 32, 256, 32 },
                               { 0, 32, 256, 32 }, { 0, 0, 256, 32 }, { 0, 0, 256, 32 },
@@ -180,16 +180,16 @@ void func_80153DDC( s32 n )
 
 /*
 ================
-func_801540C0
+Map_StepColumnScroll
 
-Update handler of func_80153DDC's record (a record turned off is freed): adds the ten sprites, a
-row 32 apart scrolled down by unk_C / 16 and shaken with the view, with their texture windows
-inside the whole page's and the draw mode, to entry 511 of the first ordering table; the scroll
-runs up by unk_8 and wraps at 0x200, and while unk_1A is 1 the speed drops by 1 every 8 frames
-down to 0 (as cdstg064's func_8015A25C)
+Update handler of Map_StartColumnScroll's record (a record turned off is freed): adds the ten
+sprites, a row 32 apart scrolled down by unk_C / 16 and shaken with the view, with their texture
+windows inside the whole page's and the draw mode, to entry 511 of the first ordering table; the
+scroll runs up by unk_8 and wraps at 0x200, and while unk_1A is 1 the speed drops by 1 every 8
+frames down to 0 (as cdstg064's Map_StepColumnScroll)
 ================
 */
-void func_801540C0( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepColumnScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -229,12 +229,12 @@ void func_801540C0( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80154358
+Map_StopColumnScroll
 
 Sets unk_1A of the first record of handler 2
 ================
 */
-void func_80154358( void )
+void Map_StopColumnScroll( void )
 {
     progRec_t   *rec;
     s32             i;
@@ -696,14 +696,14 @@ void func_801551A0( progRec_t *rec )
 
 /*
 ================
-func_80155270
+Map_StartDrifters
 
 Starts up to 16 free records with handler n: random unk_14 and unk_16 (rsin( 0x600 ) times
 1..4, / 1024, times 16), the slot in unk_18 and a random delay of 1..64 frames in unk_1E (as
-cdstg005's func_8015D904)
+cdstg005's Map_StartDrifters)
 ================
 */
-void func_80155270( s32 n )
+void Map_StartDrifters( s32 n )
 {
     progRec_t *rec;
     s32 count;
@@ -733,15 +733,15 @@ void func_80155270( s32 n )
 
 /*
 ================
-func_80155420
+Map_StepDrifters
 
-A drifting particle (cdstg027's func_8015EECC without main's flags test): a record turned off
+A drifting particle (cdstg027's Map_StepDrifters without main's flags test): a record turned off
 is freed at once; after its delay unk_1E it takes animation record unk_18 (resource 403, entry
 1) at a random place; then it moves by unk_14 / unk_16 (in 1/64) against the player's step, and
 starts again at the top once it leaves the screen
 ================
 */
-void func_80155420( progRec_t *rec )
+void Map_StepDrifters( progRec_t *rec )
 {
     fldAnim_t *anim;
 
@@ -1082,14 +1082,14 @@ void func_80155EDC( progRec_t *rec, mapOts_t *arg, s32 buf )
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[12] = {
     { func_80153C58, func_80153D38 },
-    { func_80153DDC, func_801540C0 },
+    { Map_StartColumnScroll, Map_StepColumnScroll },
     { func_8015448C, func_801545F0 },
     { func_80154958, func_80154A5C },
     { func_80154C08, func_80154CE4 },
     { func_80154DDC, func_80154F04 },
     { func_80154DDC, func_80154F04 },
     { func_801550F4, func_801551A0 },
-    { func_80155270, func_80155420 },
+    { Map_StartDrifters, Map_StepDrifters },
     { func_80155778, func_801558B4 },
     { func_80155AA4, func_80155B8C },
     { func_80155D5C, func_80155EDC },

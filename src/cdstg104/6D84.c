@@ -182,14 +182,14 @@ void func_80156434( progRec_t *rec )
 
 /*
 ================
-func_801565B8
+Map_StartCaption
 
 Init handler: takes the first free record for handler n, without an animation and with its
 brightness unk_10 cleared, and sets up both buffers' sprite (72 x 24, black, semi-transparent)
-and its draw mode (dithered, drawing to the display area allowed; as cdstg077's func_80153644)
+and its draw mode (dithered, drawing to the display area allowed; as cdstg077's Map_StartCaption)
 ================
 */
-void func_801565B8( s32 n )
+void Map_StartCaption( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -221,14 +221,14 @@ void func_801565B8( s32 n )
 
 /*
 ================
-func_80156688
+Map_StepCaption
 
-Update handler of func_801565B8's record: unless main's flags 0x40000000, the buffer's sprite at
+Update handler of Map_StartCaption's record: unless main's flags 0x40000000, the buffer's sprite at
 (216, 184) from the view's origin, at grey unk_10, and its draw mode into entry 1 of the fifth
-ordering table; the grey goes up by one a frame to 128 (as cdstg077's func_80153718)
+ordering table; the grey goes up by one a frame to 128 (as cdstg077's Map_StepCaption)
 ================
 */
-void func_80156688( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -256,7 +256,7 @@ mapHandler_t mapHandlers[4] = {
     { func_80155D84, func_80155DD0 },
     { NULL, func_80156118 },
     { func_801561C8, func_80156434 },
-    { func_801565B8, func_80156688 },
+    { Map_StartCaption, Map_StepCaption },
 };
 
 /*

@@ -5,13 +5,13 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015A7F4( void );
-void func_80159918( s32 n );
-void func_80159A7C( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80159BD8( s32 n );
-void func_80159D00( progRec_t *rec );
-void func_80159F5C( s32 n );
-void func_8015A268( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_PushTouchedActor( void );
+void Map_StartLeaderLight( s32 n );
+void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartTintTimeline( s32 n );
+void Map_StepTintTimeline( progRec_t *rec );
+void Map_StartWaveStrips( s32 n );
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015989C( void );
 int  main( int argc, char **argv );
 
@@ -19,7 +19,7 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[3]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern s16                  D_8015AAC8;     // 1 once func_80159918 has set up D_8015DAD0
+extern s16                  D_8015AAC8;     // 1 once Map_StartLeaderLight has set up D_8015DAD0
 extern POLY_FT4             D_8015AB18[2][120]; // per buffer: the wave's strips
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

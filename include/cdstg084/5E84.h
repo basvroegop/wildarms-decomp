@@ -5,17 +5,17 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80155C40( s32 kind );
-void func_80154E84( s32 n );
-void func_80155250( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80155844( s32 n );
-void func_80155900( progRec_t *rec, mapOts_t *arg, s32 buf );
+s32  Map_FindActor( s32 kind );
+void Map_StartTwinGrids( s32 n );
+void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartColourBackdrop( s32 n );
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80155C9C( s32 n );
 void func_80155CF8( progRec_t *rec );
-s32  func_80156048( void );
-void func_8015608C( s32 n );
-void func_801560F4( progRec_t *rec );
-void func_80156350( progRec_t *rec );
+s32  Map_TakeActorSlot( void );
+void Map_StartActorSparks( s32 n );
+void Map_StepActorSparks( progRec_t *rec );
+void Map_StepActorSpark( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -23,7 +23,7 @@ extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern progRec_t            mapRecs[32];    // the effects that run
-extern s16                  D_80158678[32]; // the actor slots in use (func_80156048)
+extern s16                  D_80158678[32]; // the actor slots in use (Map_TakeActorSlot)
 extern s32                  D_80157264;     // the phase of the first colour wave
 extern s32                  D_80157268;     // the phase of the second colour wave
 extern s32                  D_8015726C;     // the phase of the third colour wave
@@ -35,7 +35,7 @@ extern SVECTOR              D_80159CE8[64];     // the second grid's points
 extern DR_TWIN              D_80159EE8[2][2];   // per buffer: the second grid's texture windows
 
 // this unit's .data (still asm)
-extern s32                  D_801567A0;     // the frame count of func_80155250's scroll
+extern s32                  D_801567A0;     // the frame count of Map_StepTwinGrids's scroll
 extern DR_MODE              D_80156800[2];  // per buffer: the draw mode of D_80156818
 extern POLY_G4              D_80156818[2];  // per buffer: a quad over the screen
 

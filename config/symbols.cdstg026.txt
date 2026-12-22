@@ -49,3 +49,6 @@ restLuckSteps = 0x801581D4; // size:0x30
 
 // ===== The map unit's pointer to WILDARMS.EXE's table at 0x80011420 (include/cdstg/cdstg.h) =====
 mainIface = 0x801581D0; // size:0x4
+
+// ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_SetFootprintSound = 0x80157F34; // type:func

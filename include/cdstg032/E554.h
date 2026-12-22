@@ -5,12 +5,12 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_8015D684( s32 kind );
-void func_8015D554( void );
-void func_8015D6E0( s32 n );
-void func_8015D7AC( progRec_t *rec );
-void func_8015D5C0( void );
-void func_8015D600( void );
+s32  Map_FindActor( s32 kind );
+void Map_PushTouchedActor( void );
+void Map_StartActorPulse( s32 n );
+void Map_StepActorPulse( progRec_t *rec );
+void Map_PlaceRudyOffMap( void );
+void Map_ReleaseActors( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

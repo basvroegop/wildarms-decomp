@@ -8,14 +8,14 @@
 
 /*
 ================
-func_8015B988
+Map_StartScreenFrame
 
 Init handler: takes the first free record for handler n with its brightness unk_10 at 0, and
 sets up both buffers' three semi-transparent sprites (one 256 x 240, two 32 x 240, all from
 v 8), their draw mode and two texture windows (a 16-wide strip and the whole page)
 ================
 */
-void func_8015B988( s32 n )
+void Map_StartScreenFrame( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 16, 256 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -64,16 +64,16 @@ void func_8015B988( s32 n )
 
 /*
 ================
-func_8015BC28
+Map_StepScreenFrame
 
-Update handler of func_8015B988's record: unless main's flags 0x40000000, the brightness goes
+Update handler of Map_StartScreenFrame's record: unless main's flags 0x40000000, the brightness goes
 up by 2 to 0xC0 while script variable 0 is 0, else down by 2 (the record is freed once it is
 below 0); then adds to entry 1 of ordering table 3 the wide sprite at the screen offset + 32
 inside the strip window, the two narrow ones at 0 and 288 inside the page window, and the draw
 mode, all at the brightness of the frame before
 ================
 */
-void func_8015BC28( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepScreenFrame( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
@@ -119,11 +119,11 @@ void func_8015BC28( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[5] = {
-    { NULL, func_8015ABA0 },
-    { NULL, func_8015B0C4 },
-    { NULL, func_8015B3A8 },
-    { NULL, func_8015B698 },
-    { func_8015B988, func_8015BC28 },
+    { NULL, Map_ActorFloorTrap },
+    { NULL, Map_ActorLungeDown },
+    { NULL, Map_ActorLungeRight },
+    { NULL, Map_ActorLungeLeft },
+    { Map_StartScreenFrame, Map_StepScreenFrame },
 };
 
 /*
@@ -153,13 +153,13 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015BF44
+Map_PushTouchedActor
 
 The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
 direction
 ================
 */
-void func_8015BF44( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -171,12 +171,12 @@ void func_8015BF44( void )
 
 /*
 ================
-func_8015BFB0
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_8015BFB0( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

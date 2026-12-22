@@ -125,12 +125,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_80159894
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_80159894( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

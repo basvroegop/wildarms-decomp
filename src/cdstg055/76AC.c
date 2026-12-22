@@ -17,13 +17,13 @@ s32 func_801566AC( void )
 
 /*
 ================
-func_801566D4
+Map_StartAmbientSound
 
 Init handler: unless a record already runs handler 1, takes the first free record for handler
 n, with unk_14 cleared and no animation
 ================
 */
-void func_801566D4( s32 n )
+void Map_StartAmbientSound( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -47,7 +47,7 @@ void func_801566D4( s32 n )
 
 /*
 ================
-func_80156750
+Map_StepAmbientSound
 
 Update handler: random flashes. Without one (unk_14 0), one chance in 256 a frame starts one:
 main's flags word unk_60 to 0x01040000, a length unk_18 of 0..127 and the count unk_16 from 0.
@@ -55,7 +55,7 @@ Once the count is past the length + 128, or main's flags 0xE0000004 are set, or 
 turned off (negative id: freed), a running flash ends with unk_60 0x01060000
 ================
 */
-void func_80156750( progRec_t *rec )
+void Map_StepAmbientSound( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         if ( rec->unk_14 != 0 ) {
@@ -89,7 +89,7 @@ void func_80156750( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_801566D4, func_80156750 },
+    { Map_StartAmbientSound, Map_StepAmbientSound },
 };
 
 /*

@@ -7,12 +7,12 @@
 
 /*
 ================
-func_80158B60
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80158B60( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -28,13 +28,13 @@ s32 func_80158B60( s32 kind )
 
 /*
 ================
-func_80158BBC
+Map_ProjectActors
 
 Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
 animation flag 2
 ================
 */
-void func_80158BBC( void )
+void Map_ProjectActors( void )
 {
     s32 n;
     s32 kind;
@@ -48,7 +48,7 @@ void func_80158BBC( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_80158B60( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags |= 2;
     }
@@ -56,20 +56,20 @@ void func_80158BBC( void )
 
 /*
 ================
-func_80158C74
+Map_SetStepSound
 ================
 */
-void func_80158C74( void )
+void Map_SetStepSound( void )
 {
     mainIface->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x1;
 }
 
 /*
 ================
-func_80158C8C
+Map_ResetStepSound
 ================
 */
-void func_80158C8C( void )
+void Map_ResetStepSound( void )
 {
     mainIface->requests = MAPREQ_STEP_SOUND;
 }
@@ -146,10 +146,10 @@ func_80158EAC
 
 Update handler of func_80158CA0's record: unless main's flag 0x40000000 is set, adds the four
 sprites (at their places D_8015A498, in 16ths, less (144, 112) from the view's origin), their draw
-mode, the screen sprite (its texture at the scroll unk_8, unk_C / 16 mod 256, as func_80159DE0)
-and its draw mode to entry 511 of the first ordering table, all in main's fade colour; unless
-main's flag 4 is set, the places move against the player's step (times 16, plus 8) and wrap
-around at 0x1D00 by 0x1600, and the scroll with it (plus 4)
+mode, the screen sprite (its texture at the scroll unk_8, unk_C / 16 mod 256, as
+Map_StepScrollScreen) and its draw mode to entry 511 of the first ordering table, all in main's
+fade colour; unless main's flag 4 is set, the places move against the player's step (times 16,
+plus 8) and wrap around at 0x1D00 by 0x1600, and the scroll with it (plus 4)
 ================
 */
 void func_80158EAC( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -218,7 +218,7 @@ func_8015926C
 
 Init handler: takes the first free record for handler n, with its own animation record
 (resource 400, entry 13) at the place the actor behaviour func_80159500 last saw its actor at
-(D_8015B120, D_8015B124), unk_1A cleared and unk_1C at 60 (as cdstg073's func_8015E2A0)
+(D_8015B120, D_8015B124), unk_1A cleared and unk_1C at 60 (as cdstg073's Map_StartCentreAnim)
 ================
 */
 void func_8015926C( s32 n )
@@ -292,12 +292,12 @@ void func_80159334( progRec_t *rec )
 
 /*
 ================
-func_801594B4
+Map_IsActorAnimDone
 
 1 once the actor's animation has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_801594B4( fldActor_t *actor )
+s32 Map_IsActorAnimDone( fldActor_t *actor )
 {
     fldAnimEntry_t *entry;
     s32 done;
@@ -436,7 +436,7 @@ void func_80159500( s32 n, fldActor_t *actor )
         actor->anim.flags |= 0x1000;
         break;
     case 5:
-        if ( func_801594B4( actor ) ) {
+        if ( Map_IsActorAnimDone( actor ) ) {
             actor->stage = 0;
             actor->anim.entry = -1;
         }
@@ -451,7 +451,7 @@ void func_80159500( s32 n, fldActor_t *actor )
         actor->anim.flags |= 0x1000;
         break;
     case 101:
-        if ( func_801594B4( actor ) ) {
+        if ( Map_IsActorAnimDone( actor ) ) {
             actor->timer = 120;
             actor->anim.resId = 400;
             actor->anim.entry = 19;
@@ -472,7 +472,7 @@ void func_80159500( s32 n, fldActor_t *actor )
         }
         break;
     case 103:
-        if ( func_801594B4( actor ) ) {
+        if ( Map_IsActorAnimDone( actor ) ) {
             actor->stage = 0;
             actor->anim.entry = -1;
             mainIface->script->unk_B8 = 0;
@@ -484,15 +484,15 @@ void func_80159500( s32 n, fldActor_t *actor )
 
 /*
 ================
-func_80159CC4
+Map_StartScrollScreen
 
 Init handler: turns off every record of handler 1; then, unless a record already runs handler
 4, takes the first free record for handler n, without an animation and with its scroll unk_8,
 unk_C cleared, and sets up both buffers' sprite (322 x 242, semi-transparent mode 2, unshaded)
-and its draw mode (as cdstg059's func_80154B24)
+and its draw mode (as cdstg059's Map_StartScrollScreen)
 ================
 */
-void func_80159CC4( s32 n )
+void Map_StartScrollScreen( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -536,15 +536,16 @@ void func_80159CC4( s32 n )
 
 /*
 ================
-func_80159DE0
+Map_StepScrollScreen
 
-Update handler of func_80159CC4's record: unless main's flags 0x40000000, the buffer's sprite and
-its draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8, unk_C) / 16
-mod 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's func_8015BC28);
-unless main's flag 0x4 the scroll moves with the player's step, 16 per unit, plus 8 in x and -8 in z
+Update handler of Map_StartScrollScreen's record: unless main's flags 0x40000000, the buffer's
+sprite and its draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8,
+unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's
+Map_StepScrollScreen); unless main's flag 0x4 the scroll moves with the player's step, 16 per
+unit, plus 8 in x and -8 in z
 ================
 */
-void func_80159DE0( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -578,7 +579,7 @@ mapHandler_t mapHandlers[4] = {
     { func_80158CA0, func_80158EAC },
     { func_8015926C, func_80159334 },
     { NULL, func_80159500 },
-    { func_80159CC4, func_80159DE0 },
+    { Map_StartScrollScreen, Map_StepScrollScreen },
 };
 
 /*

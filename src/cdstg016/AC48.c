@@ -7,23 +7,23 @@
 
 /*
 ================
-func_80159C48
+Map_TeachForce
 ================
 */
-void func_80159C48( void )
+void Map_TeachForce( void )
 {
     mainIface->gameState->forces[0].known |= 8;
 }
 
 /*
 ================
-func_80159C70
+Map_StartScreenTexture
 
 Init handler: unless a record already runs handler 1, takes the first free record for handler
 n and sets up both buffers' quad: semi-transparent (mode 2), the whole 256 x 256 texture
 ================
 */
-void func_80159C70( s32 n )
+void Map_StartScreenTexture( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
@@ -58,13 +58,13 @@ void func_80159C70( s32 n )
 
 /*
 ================
-func_80159D4C
+Map_StepScreenTexture
 
-Update handler of func_80159C70's record: unless main's flags 0x60000000, the buffer's quad over
-the screen and 32 past each edge, into entry 1 of the fourth ordering table
+Update handler of Map_StartScreenTexture's record: unless main's flags 0x60000000, the buffer's
+quad over the screen and 32 past each edge, into entry 1 of the fourth ordering table
 ================
 */
-void func_80159D4C( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepScreenTexture( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -84,7 +84,7 @@ void func_80159D4C( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_80159C70, func_80159D4C },
+    { Map_StartScreenTexture, Map_StepScreenTexture },
 };
 
 /*
@@ -111,12 +111,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_80159EB0
+Map_ReleaseActors
 
 Every actor of kind script variable 18: its unk_64 to 0
 ================
 */
-void func_80159EB0( void )
+void Map_ReleaseActors( void )
 {
     s32 i;
 
@@ -129,10 +129,10 @@ void func_80159EB0( void )
 
 /*
 ================
-func_80159F28
+Map_PlaceRudy
 ================
 */
-void func_80159F28( void )
+void Map_PlaceRudy( void )
 {
     mainIface->gameState->charMaps[0] = 0x10;
     mainIface->gameState->places[0].body.x = 0x230;
@@ -142,10 +142,10 @@ void func_80159F28( void )
 
 /*
 ================
-func_80159F68
+Map_PlaceJack
 ================
 */
-void func_80159F68( void )
+void Map_PlaceJack( void )
 {
     mainIface->gameState->charMaps[1] = 0x10;
     mainIface->gameState->places[1].body.x = 0xA0;
@@ -155,12 +155,12 @@ void func_80159F68( void )
 
 /*
 ================
-func_80159FA4
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_80159FA4( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

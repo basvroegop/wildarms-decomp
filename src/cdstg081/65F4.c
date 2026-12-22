@@ -7,13 +7,13 @@
 
 /*
 ================
-func_801555F4
+Map_StartRedFlicker
 
 Init handler: takes the first free record for handler n, brightness 128 moving by 2 (turning
 by -1), and starts main's colour fade (mapTint) at 240, 128, 128
 ================
 */
-void func_801555F4( s32 n )
+void Map_StartRedFlicker( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -38,13 +38,13 @@ void func_801555F4( s32 n )
 
 /*
 ================
-func_801556B0
+Map_StepRedFlicker
 
-Update handler of func_801555F4's record: moves the brightness unk_14 by unk_18 and turns back
+Update handler of Map_StartRedFlicker's record: moves the brightness unk_14 by unk_18 and turns back
 (at twice unk_16) once it leaves 88..128; the last two components of main's colour fade get it
 ================
 */
-void func_801556B0( progRec_t *rec )
+void Map_StepRedFlicker( progRec_t *rec )
 {
     mapTint_t *fade;
 
@@ -70,14 +70,14 @@ void func_801556B0( progRec_t *rec )
 
 /*
 ================
-func_80155798
+Map_SetFade
 
 Starts main's screen fade (screenFade) from the colour (arg0, arg1, arg2) to (arg3, arg4,
 arg5); the sign of arg7 picks the kind, its size goes to unk_4. A copy of WILDARMS.EXE's
 Gfx_SetFade, through the interface table; nothing in this program calls it
 ================
 */
-void func_80155798( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
+void Map_SetFade( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
                     s32 arg7 )
 {
     if ( arg7 != 0 ) {
@@ -97,13 +97,13 @@ void func_80155798( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
 
 /*
 ================
-func_8015586C
+Map_StartLightning
 
 Init handler: takes the first free record for handler n, with its frame count cleared and the
 first flash 60 frames on
 ================
 */
-void func_8015586C( s32 n )
+void Map_StartLightning( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -122,14 +122,14 @@ void func_8015586C( s32 n )
 
 /*
 ================
-func_801558C0
+Map_StepLightning
 
-Update handler of func_8015586C's record: lightning. Every unk_18 frames main's colour fade goes
-back to grey 128 and the next flash is set 20..78 frames on; 8 frames into each period the fade
-starts to 24 (speed 4). A record turned off (unk_4 < 0) is freed, with the fade at 128
+Update handler of Map_StartLightning's record: lightning. Every unk_18 frames main's colour fade
+goes back to grey 128 and the next flash is set 20..78 frames on; 8 frames into each period the
+fade starts to 24 (speed 4). A record turned off (unk_4 < 0) is freed, with the fade at 128
 ================
 */
-void func_801558C0( progRec_t *rec )
+void Map_StepLightning( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -165,13 +165,13 @@ void func_801558C0( progRec_t *rec )
 
 /*
 ================
-func_80155AEC
+Map_StartSparkSource
 
 Init handler: takes the first free record for handler n, at (160, 240), with its frame count
 cleared
 ================
 */
-void func_80155AEC( s32 n )
+void Map_StartSparkSource( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -191,14 +191,14 @@ void func_80155AEC( s32 n )
 
 /*
 ================
-func_80155B48
+Map_StepSparkSource
 
-Update handler of func_80155AEC's record: a record turned off (unk_4 < 0) is freed; else every
-32 frames gives the first free record handler 4 at a random place about the record's (x -160..
-128, y -80..48, in steps of 32), with its own animation record (resource 402, entry 11)
+Update handler of Map_StartSparkSource's record: a record turned off (unk_4 < 0) is freed; else
+every 32 frames gives the first free record handler 4 at a random place about the record's (x
+-160.. 128, y -80..48, in steps of 32), with its own animation record (resource 402, entry 11)
 ================
 */
-void func_80155B48( progRec_t *rec )
+void Map_StepSparkSource( progRec_t *rec )
 {
     progRec_t   *spark;
     s32             i;
@@ -232,13 +232,13 @@ void func_80155B48( progRec_t *rec )
 
 /*
 ================
-func_80155D30
+Map_StepSpark
 
-Update handler of func_80155B48's records: keeps the animation at the record's place on the
+Update handler of Map_StepSparkSource's records: keeps the animation at the record's place on the
 screen, for 49 frames
 ================
 */
-void func_80155D30( progRec_t *rec )
+void Map_StepSpark( progRec_t *rec )
 {
     rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
     rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
@@ -249,10 +249,10 @@ void func_80155D30( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[4] = {
-    { func_801555F4, func_801556B0 },
-    { func_8015586C, func_801558C0 },
-    { func_80155AEC, func_80155B48 },
-    { NULL, func_80155D30 },
+    { Map_StartRedFlicker, Map_StepRedFlicker },
+    { Map_StartLightning, Map_StepLightning },
+    { Map_StartSparkSource, Map_StepSparkSource },
+    { NULL, Map_StepSpark },
 };
 
 /*

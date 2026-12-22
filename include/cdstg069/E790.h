@@ -7,7 +7,7 @@
 
 void func_8015D790( void );
 void func_8015D7B4( void );
-void func_8015D7D8( void );
+void Map_SetHurtSound( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG069_E790_H */

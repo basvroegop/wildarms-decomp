@@ -5,17 +5,17 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015B528( void );
-void func_8015B5D4( void );
-void func_8015B704( s32 id );
-void func_8015B750( progRec_t *rec );
-void func_8015B7B8( s32 id );
-void func_8015B804( progRec_t *rec );
+void Map_PushTouchedActor( void );
+void Map_HealParty( void );
+void Map_StartRandomSound( s32 id );
+void Map_StepRandomSound( progRec_t *rec );
+void Map_StartRandomSoundB( s32 id );
+void Map_StepRandomSoundB( progRec_t *rec );
 void func_8015B86C( s32 n );
 void func_8015B920( progRec_t *rec );
-void func_8015B5BC( void );
-void func_8015B594( void );
-void func_8015B654( void );
+void Map_SetFootprintSound( void );
+void Map_TeachForce( void );
+void Map_SetActorExtents( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

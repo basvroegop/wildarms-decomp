@@ -17,10 +17,10 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_801563FC
+Map_PlaceRudyOffMap
 ================
 */
-void func_801563FC( void )
+void Map_PlaceRudyOffMap( void )
 {
     mainIface->gameState->charMaps[0] = 0xF;
     mainIface->gameState->places[0].body.x = 0xFFF0;
@@ -30,12 +30,12 @@ void func_801563FC( void )
 
 /*
 ================
-func_8015643C
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_8015643C( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

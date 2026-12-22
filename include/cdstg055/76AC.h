@@ -6,8 +6,8 @@
 #include "cdstg/cdstg.h"
 
 s32  func_801566AC( void );
-void func_801566D4( s32 n );
-void func_80156750( progRec_t *rec );
+void Map_StartAmbientSound( s32 n );
+void Map_StepAmbientSound( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data

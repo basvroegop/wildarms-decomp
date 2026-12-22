@@ -7,14 +7,14 @@
 
 /*
 ================
-func_8015A820
+Map_StartAnimRing
 
 Init handler: takes the first eight free records for handler n, each with its own angle (0x200
 apart, in unk_10), radii unk_1A and unk_1C of 0, and its own animation record (resource 400,
 entry 20)
 ================
 */
-void func_8015A820( s32 n )
+void Map_StartAnimRing( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -44,7 +44,7 @@ void func_8015A820( s32 n )
 
 /*
 ================
-func_8015A8D0
+Map_StepAnimRing
 
 Update handler: unless main's flags 0xE0000004, the record's animation circles the point of
 script variables 0 and 1, at radii unk_1A (x) and unk_1C (y), its angle unk_10 going on by 0x40
@@ -52,7 +52,7 @@ a frame. The radii grow by 2 a frame; once the record's id is negative they shri
 0 the record ends and sets script variable 2 to 1
 ================
 */
-void func_8015A8D0( progRec_t *rec )
+void Map_StepAnimRing( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -77,7 +77,7 @@ void func_8015A8D0( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_8015A820, func_8015A8D0 },
+    { Map_StartAnimRing, Map_StepAnimRing },
 };
 
 /*
@@ -104,12 +104,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015AACC
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_8015AACC( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

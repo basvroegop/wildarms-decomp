@@ -5,11 +5,11 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015E470( void );
+void Map_PushTouchedActor( void );
 void func_8015E598( void );
 s32  func_8015E554( void );
 void func_8015E5DC( void );
-void func_8015E4DC( void );
+void Map_ReleaseActors( void );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)

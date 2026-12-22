@@ -79,15 +79,15 @@ INCLUDE_RODATA("asm/cdstg036/nonmatchings/CA10", D_80154E3C);
 
 /*
 ================
-func_8015BA10
+Map_StartWaveStrips
 
 Init handler: records that run handler 1 switch to handler n; else takes the first free record
 for handler n, with its counters cleared and a random start line (0..236, a multiple of 4), and
 sets up both buffers' 120 textured strips and their texture windows (cdstg059's
-func_80154DC0 with handler 1, opaque)
+Map_StartWaveStrips with handler 1, opaque)
 ================
 */
-void func_8015BA10( s32 n )
+void Map_StartWaveStrips( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -120,7 +120,7 @@ void func_8015BA10( s32 n )
             // once
             for ( buf = 0; buf < 2; buf++ ) {
                 // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
-                // one register, as cdstg035's func_8015A884
+                // one register, as cdstg035's Map_StartWaveStrips
                 for ( count = 0; count < 120; count++ ) {
                     poly = &D_8015DA50[buf][count];
                     poly->tag = 9 << 24;
@@ -139,7 +139,7 @@ void func_8015BA10( s32 n )
 // the word D_8015D81C points at ("Emiko"); its .data is still asm
 INCLUDE_RODATA("asm/cdstg036/nonmatchings/CA10", D_8015BA08);
 
-INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", func_8015BD1C);
+INCLUDE_ASM("asm/cdstg036/nonmatchings/CA10", Map_StepWaveStrips);
 
 /*
 ================
@@ -154,10 +154,10 @@ void func_8015C1C8( void )
 
 /*
 ================
-func_8015C1D0
+Map_IsLeaderStanding
 ================
 */
-s32 func_8015C1D0( void )
+s32 Map_IsLeaderStanding( void )
 {
     gameState_t *game;
     s32 result;
@@ -172,13 +172,13 @@ s32 func_8015C1D0( void )
 
 /*
 ================
-func_8015C21C
+Map_ActorLungeDown
 
-Behaviour of an actor: cdstg050's func_8015B0C4, waiting for the party leader within its half
+Behaviour of an actor: cdstg050's Map_ActorLungeDown, waiting for the party leader within its half
 width only (any z), with main's flags 0x1040004
 ================
 */
-void func_8015C21C( s32 n, fldActor_t *actor )
+void Map_ActorLungeDown( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     fldBody_t       *body;
@@ -191,7 +191,7 @@ void func_8015C21C( s32 n, fldActor_t *actor )
     body = &actor->body;
     switch ( actor->stage ) {
     case 0:
-        if ( ( actor->body.flags & BODYF_IN_VIEW ) && func_8015C1D0() ) {
+        if ( ( actor->body.flags & BODYF_IN_VIEW ) && Map_IsLeaderStanding() ) {
             x = leader->body.x + leader->body.centreX;
             dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
             if ( dx <= actor->body.width / 2 ) {
@@ -226,7 +226,7 @@ void func_8015C21C( s32 n, fldActor_t *actor )
         }
         break;
     }
-    if ( ( actor->body.flags & BODYF_IN_VIEW ) && func_8015C1D0() ) {
+    if ( ( actor->body.flags & BODYF_IN_VIEW ) && Map_IsLeaderStanding() ) {
         x = leader->body.x + leader->body.centreX;
         z = leader->body.z + leader->body.centreZ;
         dx = ABS( x - ( body->x + body->centreX ) );
@@ -239,15 +239,15 @@ void func_8015C21C( s32 n, fldActor_t *actor )
 
 /*
 ================
-func_8015C4DC
+Map_ActorFloorTrap
 
-Behaviour of an actor: cdstg050's func_8015ABA0 with main's flags 0x1040011 and entry 21 of
+Behaviour of an actor: cdstg050's Map_ActorFloorTrap with main's flags 0x1040011 and entry 21 of
 resource 402 in state 3. argv is the actor (main's Fld_UpdateActors runs the program with it);
 retail keeps both the argument and the typed local in registers (a copy at the start), which
 the cast to a local gives
 ================
 */
-void func_8015C4DC( s32 n, char **argv )
+void Map_ActorFloorTrap( s32 n, char **argv )
 {
     fldActor_t          *actor;
     fldPlace_t          *leader;
@@ -261,7 +261,7 @@ void func_8015C4DC( s32 n, char **argv )
     actor = (fldActor_t *)argv;
     switch ( actor->stage ) {
     case 0:
-        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_8015C1D0() ) {
+        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !Map_IsLeaderStanding() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
@@ -306,7 +306,7 @@ void func_8015C4DC( s32 n, char **argv )
             dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
             if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
                 mainIface->requests = MAPREQ_NO_ENCOUNTERS;
-                if ( func_8015C1D0() ) {
+                if ( Map_IsLeaderStanding() ) {
                     mainIface->requests |= MAPREQ_KNOCK_BACK;
                 }
                 actor->timer = 300;
@@ -338,15 +338,15 @@ void func_8015C4DC( s32 n, char **argv )
 
 /*
 ================
-func_8015CA00
+Map_ActorCrumblingFloor
 
 Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
-party leader (func_8015C1D0) inside its extent; state 1 waits 32 frames; state 2 shakes it
+party leader (Map_IsLeaderStanding) inside its extent; state 1 waits 32 frames; state 2 shakes it
 about its place for 32 frames (D_8015D7CC), then makes it fall (state 8, scale 1, grey 128,
 animation resource 400 + unk_6 / 100) and sets main's flags 0x104000E
 ================
 */
-void func_8015CA00( s32 n, fldActor_t *actor )
+void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     s32             x;
@@ -357,7 +357,7 @@ void func_8015CA00( s32 n, fldActor_t *actor )
     leader = mainIface->gameState->leader;
     switch ( actor->stage ) {
     case 0:
-        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_8015C1D0() ) {
+        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !Map_IsLeaderStanding() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
@@ -401,14 +401,14 @@ void func_8015CA00( s32 n, fldActor_t *actor )
 
 /*
 ================
-func_8015CCA4
+Map_StartTopShade
 
 Init handler: takes the first free record for handler n, with unk_0, its three colour levels
 unk_14..unk_18 and unk_10 cleared, and sets up both buffers' semi-transparent quad and its draw
-mode (as cdstg002's func_8015DB10)
+mode (as cdstg002's Map_StartTopShade)
 ================
 */
-void func_8015CCA4( s32 n )
+void Map_StartTopShade( s32 n )
 {
     progRec_t *rec;
     POLY_G4 *poly;
@@ -440,15 +440,15 @@ void func_8015CCA4( s32 n )
 
 /*
 ================
-func_8015CD54
+Map_StepTopShade
 
-Update handler of func_8015CCA4's record: draws its quad over the whole screen, the top corners
+Update handler of Map_StartTopShade's record: draws its quad over the whole screen, the top corners
 at the colour (unk_14, unk_16, unk_18) / 16 and the bottom ones black, into entry 1 of the
 fourth ordering table; for 64 frames the three levels go up by 22 a frame (as cdstg002's
-func_8015DBB8)
+Map_StepTopShade)
 ================
 */
-void func_8015CD54( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -484,13 +484,13 @@ void func_8015CD54( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015CEDC
+Map_StartGreyMap
 
 Init handler: takes the first free record for handler n, without an animation and with unk_10
 cleared
 ================
 */
-void func_8015CEDC( s32 n )
+void Map_StartGreyMap( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -508,13 +508,13 @@ void func_8015CEDC( s32 n )
 
 /*
 ================
-func_8015CF28
+Map_StepGreyMap
 
 Fades the map's colour tables toward grey and back: the record's unk_10 counts 0..60 (back to
 0 and the record off when its unk_4 is negative); the colours move a quarter of it per step
 ================
 */
-void func_8015CF28( progRec_t *rec )
+void Map_StepGreyMap( progRec_t *rec )
 {
     u16 *src;
     u16 *dst;
@@ -609,12 +609,12 @@ void func_8015CF28( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[6] = {
-    { func_8015BA10, func_8015BD1C },
-    { NULL, func_8015C21C },
-    { NULL, func_8015C4DC },
-    { NULL, func_8015CA00 },
-    { func_8015CCA4, func_8015CD54 },
-    { func_8015CEDC, func_8015CF28 },
+    { Map_StartWaveStrips, Map_StepWaveStrips },
+    { NULL, Map_ActorLungeDown },
+    { NULL, Map_ActorFloorTrap },
+    { NULL, Map_ActorCrumblingFloor },
+    { Map_StartTopShade, Map_StepTopShade },
+    { Map_StartGreyMap, Map_StepGreyMap },
 };
 
 /*
@@ -644,12 +644,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015D2A0
+Map_IsText0Emiko
 
 1 when the string of script variable 0 is the one D_8015D81C points at ("Emiko"), else 0
 ================
 */
-s32 func_8015D2A0( void )
+s32 Map_IsText0Emiko( void )
 {
     char    *a;
     char    *b;
@@ -683,13 +683,13 @@ s32 func_8015D2A0( void )
 
 /*
 ================
-func_8015D360
+Map_IsText9Emiko
 
 1 when the string of script variable 9 is the one D_8015D81C points at ("Emiko"), else 0 (as
-func_8015D2A0)
+Map_IsText0Emiko)
 ================
 */
-s32 func_8015D360( void )
+s32 Map_IsText9Emiko( void )
 {
     char    *a;
     char    *b;
@@ -723,13 +723,13 @@ s32 func_8015D360( void )
 
 /*
 ================
-func_8015D420
+Map_PushTouchedActor
 
 The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
 direction
 ================
 */
-void func_8015D420( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -741,10 +741,10 @@ void func_8015D420( void )
 
 /*
 ================
-func_8015D48C
+Map_PlaceJack
 ================
 */
-void func_8015D48C( void )
+void Map_PlaceJack( void )
 {
     mainIface->gameState->charMaps[1] = 0;
     mainIface->gameState->places[1].body.x = 0x318;
@@ -754,22 +754,22 @@ void func_8015D48C( void )
 
 /*
 ================
-func_8015D4CC
+Map_ToggleActorsHeld
 ================
 */
-void func_8015D4CC( void )
+void Map_ToggleActorsHeld( void )
 {
     mainIface->requests = MAPREQ_TOGGLE_RUNF | RUNF_ACTORS_HELD;
 }
 
 /*
 ================
-func_8015D4E4
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_8015D4E4( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

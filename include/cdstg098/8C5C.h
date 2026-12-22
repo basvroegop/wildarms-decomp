@@ -5,20 +5,20 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80157E68( s32 kind );
-void func_8015861C( s32 i );
-void func_80157C5C( s32 n );
-void func_80157D4C( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80157EC4( s32 n );
-void func_80157F7C( progRec_t *rec );
-void func_80158028( s32 n );
-void func_80158244( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80158398( s32 n );
-void func_8015846C( progRec_t *rec );
-void func_80158738( s32 n );
-void func_801588EC( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80158F0C( s32 n );
-void func_80158FC8( progRec_t *rec, mapOts_t *arg, s32 buf );
+s32  Map_FindActor( s32 kind );
+void Map_ResetFlake( s32 i );
+void Map_StartTiledBackdrop( s32 n );
+void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartActorSlide( s32 n );
+void Map_StepActorSlide( progRec_t *rec );
+void Map_StartBand( s32 n );
+void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartTintFlicker( s32 n );
+void Map_StepTintFlicker( progRec_t *rec );
+void Map_StartFlakes( s32 n );
+void Map_StepFlakes( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartColourBackdrop( s32 n );
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -50,7 +50,7 @@ extern MATRIX               D_8015AF38;     // D_8015AF20 as a matrix
 extern s32                  D_8015A1F4;     // the phase of the first colour wave
 extern s32                  D_8015A1F8;     // the phase of the second colour wave
 extern s32                  D_8015A1FC;     // the phase of the third colour wave
-extern s32                  D_8015A204;     // a counter func_80158244 moves on by 32, mod 4096
+extern s32                  D_8015A204;     // a counter Map_StepBand moves on by 32, mod 4096
 extern DR_MODE              D_8015B010[2];  // per buffer: the draw mode of the band
 extern DR_MODE              D_8015AF58[2];  // per buffer: the draw mode of D_8015AF70
 extern SPRT                 D_8015AF70[2][4];   // per buffer: four sprites

@@ -30,27 +30,27 @@ typedef struct {
     s16         unk_8;          // a speed: 12..19 or 24..31, then 5 or 15 more
 } unkStage018Spark_t;
 
-s32  func_801552A0( s32 kind );
-void func_80153C4C( s32 n );
-void func_80153DF0( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015407C( s32 n );
-void func_801542FC( progRec_t *rec, mapOts_t *arg, s32 buf );
+s32  Map_FindActor( s32 kind );
+void Map_StartLightBeams( s32 n );
+void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartTwoLayerScroll( s32 n );
+void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80154AB8( s32 n );
 void func_801545D0( s32 i );
 void func_801547D8( s32 i );
 void func_80154C40( void );
 void func_80154F1C( LINE_F2 *line, TILE *tile, s32 i );
 void func_80154FD4( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_801552FC( s32 n );
-void func_80155420( progRec_t *rec );
-void func_80153C34( void );
+void Map_StartActorGlide( s32 n );
+void Map_StepActorGlide( progRec_t *rec );
+void Map_SetFootprintSound( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
 extern mapHandler_t         mapHandlers[4]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern s16                  D_80155808;     // 1 once func_80153C4C has set up its quads
+extern s16                  D_80155808;     // 1 once Map_StartLightBeams has set up its quads
 extern s16                  D_8015580C[23][2];  // per interface unk_30: the quads' x, y
 extern s16                  D_80155868[6][8];   // per quad: its corners about that
 extern s16                  D_801558C8[7][3]; // colours: r, then b, then g (func_80154F1C)

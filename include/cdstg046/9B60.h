@@ -21,18 +21,18 @@ typedef struct {
     unkStage046Leg_t    unk_6[3];
 } unkStage046Route_t;
 
-s32  func_80158B60( s32 kind );
-void func_80158BBC( void );
-void func_80158C8C( void );
-void func_80158C74( void );
-s32  func_801594B4( fldActor_t *actor );
+s32  Map_FindActor( s32 kind );
+void Map_ProjectActors( void );
+void Map_ResetStepSound( void );
+void Map_SetStepSound( void );
+s32  Map_IsActorAnimDone( fldActor_t *actor );
 void func_80158CA0( s32 n );
 void func_80158EAC( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015926C( s32 n );
 void func_80159334( progRec_t *rec );
 void func_80159500( s32 n, fldActor_t *actor );
-void func_80159CC4( s32 n );
-void func_80159DE0( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartScrollScreen( s32 n );
+void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -50,7 +50,7 @@ extern s32                  D_8015A5BC;
 extern s32                  D_8015A5C4;         // the leg's start, x and z
 extern s32                  D_8015A5C8;
 extern DR_MODE              D_8015A620[2];      // per buffer: the draw mode of D_8015A650
-extern DR_MODE              D_8015A638[2];      // per buffer: func_80159CC4's draw mode
+extern DR_MODE              D_8015A638[2];      // per buffer: Map_StartScrollScreen's draw mode
 extern SPRT                 D_8015A650[2][4];   // per buffer: four semi-transparent sprites
 extern SPRT                 D_8015A6F0[2];      // per buffer: its sprite
 extern progRec_t            mapRecs[32];    // the effects that run

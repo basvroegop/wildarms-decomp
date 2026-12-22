@@ -6,7 +6,7 @@
 #include "cdstg/cdstg.h"
 
 s32  func_8015D4E4( void );
-void func_8015D52C( void );
+void Map_SetPartyLayer( void );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)

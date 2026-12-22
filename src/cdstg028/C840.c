@@ -17,10 +17,10 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015B860
+Map_PlaceCecilia
 ================
 */
-void func_8015B860( void )
+void Map_PlaceCecilia( void )
 {
     mainIface->gameState->charMaps[2] = 0x1C;
     mainIface->gameState->places[2].body.x = 0xC8;
@@ -30,12 +30,12 @@ void func_8015B860( void )
 
 /*
 ================
-func_8015B8A0
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_8015B8A0( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

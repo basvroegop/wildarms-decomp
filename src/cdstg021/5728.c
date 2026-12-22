@@ -6,12 +6,12 @@
 
 /*
 ================
-func_80154728
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_80154728( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;
@@ -31,13 +31,13 @@ void func_80154728( void )
 
 /*
 ================
-func_801547A8
+Map_HurtParty
 
 Per party character: unk_4 down by 9999, but not below 1; the same for unk_8, except for
 character 0
 ================
 */
-void func_801547A8( void )
+void Map_HurtParty( void )
 {
     gameState_t *game;
     s32 i;

@@ -7,12 +7,12 @@
 
 /*
 ================
-func_8015BCB8
+Map_IsText0Emiko
 
 1 when the string of script variable 0 is the one D_8015C904 points at ("Metal Bird"), else 0
 ================
 */
-s32 func_8015BCB8( void )
+s32 Map_IsText0Emiko( void )
 {
     char    *a;
     char    *b;
@@ -46,12 +46,12 @@ s32 func_8015BCB8( void )
 
 /*
 ================
-func_8015BD78
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_8015BD78( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -67,43 +67,43 @@ s32 func_8015BD78( s32 kind )
 
 /*
 ================
-func_8015BDD4
+Map_SetFlag
 
 Sets flag n of the game's flag words (gameFlags)
 ================
 */
-void func_8015BDD4( s32 n )
+void Map_SetFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
 ================
-func_8015BE1C
+Map_TakeActorItem
 
 Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
 actor of kind script variable 1 to -1
 ================
 */
-void func_8015BE1C( void )
+void Map_TakeActorItem( void )
 {
     fldActor_t *actor;
 
     if ( mainIface->gameState->leader->touched != 0 ) {
-        func_8015BDD4( 0x1E0 );
+        Map_SetFlag( 0x1E0 );
     }
-    actor = &mainIface->actors[func_8015BD78( mainIface->script->vars[1].n )];
+    actor = &mainIface->actors[Map_FindActor( mainIface->script->vars[1].n )];
     actor->def->item = -1;
 }
 
 /*
 ================
-func_8015BEA8
+Map_ReleaseActors
 
 Every actor of kind 0x32: its unk_64 to 0
 ================
 */
-void func_8015BEA8( void )
+void Map_ReleaseActors( void )
 {
     s32 i;
 
@@ -207,12 +207,12 @@ void func_8015C084( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015C218
+Map_StartKnockBack
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation
 ================
 */
-void func_8015C218( s32 id )
+void Map_StartKnockBack( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -229,10 +229,10 @@ void func_8015C218( s32 id )
 
 /*
 ================
-func_8015C260
+Map_StepKnockBack
 ================
 */
-void func_8015C260( progRec_t *rec )
+void Map_StepKnockBack( progRec_t *rec )
 {
     mainIface->requests = MAPREQ_KNOCK_BACK;
     rec->id = 0;
@@ -240,13 +240,13 @@ void func_8015C260( progRec_t *rec )
 
 /*
 ================
-func_8015C278
+Map_StartSparkSource
 
 Init handler: takes the first free record for handler n, without an animation and with unk_10
 cleared, at the place of the actor of the kind in script variable 0, 32 up in z
 ================
 */
-void func_8015C278( s32 n )
+void Map_StartSparkSource( s32 n )
 {
     progRec_t   *rec;
     s32             actor;
@@ -257,7 +257,7 @@ void func_8015C278( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            actor = func_8015BD78( mainIface->script->vars[0].n );
+            actor = Map_FindActor( mainIface->script->vars[0].n );
             rec->unk_8 = mainIface->actors[actor].body.x;
             rec->unk_C = mainIface->actors[actor].body.z - 32;
             rec->unk_10 = 0;
@@ -268,15 +268,15 @@ void func_8015C278( s32 n )
 
 /*
 ================
-func_8015C334
+Map_StepSparkSource
 
-Update handler of func_8015C278's record: every 12 frames (unk_10) takes the first free record
-for handler 4 as a spark at a random spot within 32 of the record's place, with its own
-animation record (resource 400, entry 36 or 37) there on the screen. A record with a negative
-id ends
+Update handler of Map_StartSparkSource's record: every 12 frames (unk_10) takes the first free
+record for handler 4 as a spark at a random spot within 32 of the record's place, with its own
+animation record (resource 400, entry 36 or 37) there on the screen. A record with a negative id
+ends
 ================
 */
-void func_8015C334( progRec_t *rec )
+void Map_StepSparkSource( progRec_t *rec )
 {
     progRec_t   *spark;
     s32             i;
@@ -310,13 +310,13 @@ void func_8015C334( progRec_t *rec )
 
 /*
 ================
-func_8015C540
+Map_StepSpark
 
 Update handler: unk_C down by one per frame; the animation's offsets are (unk_8, unk_C) less layer
 record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 40 frames
 ================
 */
-void func_8015C540( progRec_t *rec )
+void Map_StepSpark( progRec_t *rec )
 {
     rec->unk_C--;
     rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
@@ -329,9 +329,9 @@ void func_8015C540( progRec_t *rec )
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[4] = {
     { func_8015BF20, func_8015C084 },
-    { func_8015C218, func_8015C260 },
-    { func_8015C278, func_8015C334 },
-    { NULL, func_8015C540 },
+    { Map_StartKnockBack, Map_StepKnockBack },
+    { Map_StartSparkSource, Map_StepSparkSource },
+    { NULL, Map_StepSpark },
 };
 
 /*
@@ -358,20 +358,20 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015C670
+Map_SetPushSound
 ================
 */
-void func_8015C670( void )
+void Map_SetPushSound( void )
 {
     mainIface->requests = MAPREQ_PUSH_SOUND | SND_MAP | 0x1;
 }
 
 /*
 ================
-func_8015C688
+Map_ClearPushSound
 ================
 */
-void func_8015C688( void )
+void Map_ClearPushSound( void )
 {
     mainIface->requests = MAPREQ_PUSH_SOUND;
 }

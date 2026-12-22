@@ -5,11 +5,11 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80156768( s32 kind );
-void func_8015655C( s32 n );
-void func_8015664C( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_801567C4( s32 n );
-void func_80156900( progRec_t *rec );
+s32  Map_FindActor( s32 kind );
+void Map_StartTiledBackdrop( s32 n );
+void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartActorGlide( s32 n );
+void Map_StepActorGlide( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data

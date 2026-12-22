@@ -65,5 +65,10 @@ restLuckSteps = 0x801558D0; // size:0x30
 mainIface = 0x801558BC; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_HealParty = 0x80154AA4; // type:func
+Map_StartScrollScreen = 0x80154B24; // type:func
+Map_StepScrollScreen = 0x80154C10; // type:func
+Map_StartWaveStrips = 0x80154DC0; // type:func
+Map_StepWaveStrips = 0x801550CC; // type:func
 mapHandlers = 0x801558C0;
 mapRecs = 0x80157EB0;

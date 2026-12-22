@@ -5,20 +5,20 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_8015626C( s32 kind );
-void func_80156060( s32 n );
-void func_80156150( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_801562C8( s32 n );
-void func_80156380( progRec_t *rec );
-void func_8015642C( s32 n );
-void func_80156648( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015679C( s32 n );
-void func_80156870( progRec_t *rec );
-void func_80156B3C( s32 n );
-void func_80156CF0( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80157310( s32 n );
-void func_801573CC( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80156A20( s32 i );
+s32  Map_FindActor( s32 kind );
+void Map_StartTiledBackdrop( s32 n );
+void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartActorSlide( s32 n );
+void Map_StepActorSlide( progRec_t *rec );
+void Map_StartBand( s32 n );
+void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartTintFlicker( s32 n );
+void Map_StepTintFlicker( progRec_t *rec );
+void Map_StartFlakes( s32 n );
+void Map_StepFlakes( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartColourBackdrop( s32 n );
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_ResetFlake( s32 i );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -37,7 +37,7 @@ extern progRec_t            mapRecs[32];    // the effects that run
 extern s32                  D_801585FC;     // the phase of the first colour wave
 extern s32                  D_80158600;     // the phase of the second colour wave
 extern s32                  D_80158604;     // the phase of the third colour wave
-extern s32                  D_8015860C;     // a counter func_80156648 moves on by 32, mod 4096
+extern s32                  D_8015860C;     // a counter Map_StepBand moves on by 32, mod 4096
 extern SVECTOR              D_80158610;     // the flakes' turn about their point
 extern SVECTOR              D_80158618[48]; // per flake: its scale (0x1000: 1)
 extern SVECTOR              D_80158798[48]; // per flake: its point

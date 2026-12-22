@@ -6,10 +6,10 @@
 
 /*
 ================
-func_8015B008
+Map_TeachForce
 ================
 */
-void func_8015B008( void )
+void Map_TeachForce( void )
 {
     mainIface->gameState->forces[2].known |= 4;
 }

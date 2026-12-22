@@ -7,12 +7,12 @@
 
 /*
 ================
-func_80159CD4
+Map_IsText0Emiko
 
 1 when the string of script variable 0 is the one D_8015A334 points at ("Demon Gate"), else 0
 ================
 */
-s32 func_80159CD4( void )
+s32 Map_IsText0Emiko( void )
 {
     char    *a;
     char    *b;
@@ -46,14 +46,14 @@ s32 func_80159CD4( void )
 
 /*
 ================
-func_80159D94
+Map_StartLeaderAnim
 
 Init handler: takes the first free record for handler n and gives it its own animation record
 (resource 400, entry 30) at the party leader's place on the screen (layer record 0's offsets,
 160 and 104 off)
 ================
 */
-void func_80159D94( s32 n )
+void Map_StartLeaderAnim( s32 n )
 {
     progRec_t   *rec;
     fldPlace_t      *leader;
@@ -81,12 +81,12 @@ void func_80159D94( s32 n )
 
 /*
 ================
-func_80159E74
+Map_IsAnimDone
 
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_80159E74( progRec_t *rec )
+s32 Map_IsAnimDone( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -103,28 +103,28 @@ s32 func_80159E74( progRec_t *rec )
 
 /*
 ================
-func_80159EC4
+Map_StepLeaderAnim
 
 Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its animation is
 done
 ================
 */
-void func_80159EC4( progRec_t *rec )
+void Map_StepLeaderAnim( progRec_t *rec )
 {
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) )
-         && func_80159E74( rec ) ) {
+         && Map_IsAnimDone( rec ) ) {
         rec->id = 0;
     }
 }
 
 /*
 ================
-func_80159F18
+Map_StartKnockBack
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation
 ================
 */
-void func_80159F18( s32 id )
+void Map_StartKnockBack( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -141,10 +141,10 @@ void func_80159F18( s32 id )
 
 /*
 ================
-func_80159F60
+Map_StepKnockBack
 ================
 */
-void func_80159F60( progRec_t *rec )
+void Map_StepKnockBack( progRec_t *rec )
 {
     mainIface->requests = MAPREQ_KNOCK_BACK;
     rec->id = 0;
@@ -152,12 +152,12 @@ void func_80159F60( progRec_t *rec )
 
 /*
 ================
-func_80159F78
+Map_HurtParty
 
 Every party character's unk_4 down by 42, to 1 at the least
 ================
 */
-void func_80159F78( void )
+void Map_HurtParty( void )
 {
     gameState_t *game;
     s32 i;
@@ -177,8 +177,8 @@ void func_80159F78( void )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
-    { func_80159D94, func_80159EC4 },
-    { func_80159F18, func_80159F60 },
+    { Map_StartLeaderAnim, Map_StepLeaderAnim },
+    { Map_StartKnockBack, Map_StepKnockBack },
 };
 
 /*

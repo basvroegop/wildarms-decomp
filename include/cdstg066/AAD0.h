@@ -5,18 +5,18 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80159E58( s32 kind );
-void func_8015A020( void );
-void func_8015A0D8( void );
-void func_80159D78( s32 n );
-void func_80159DC0( s32 n );
-s32  func_80159E0C( s32 n );
+s32  Map_FindActor( s32 kind );
+void Map_ProjectActors( void );
+void Map_FlattenActors( void );
+void Map_SetFlag( s32 n );
+void Map_ClearFlag( s32 n );
+s32  Map_TestFlag( s32 n );
 s32  func_80159AD0( void );
 void func_80159EB4( s32 id );
 void func_80159B20( s32 n );
 void func_80159C44( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80159EFC( void );
-void func_80159AF8( void );
+void Map_TeachForce( void );
 s32  func_8015A190( void );
 int  main( int argc, char **argv );
 

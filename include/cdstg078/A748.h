@@ -5,16 +5,16 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80159748( s32 n );
-void func_80159858( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_801599AC( s32 n );
-void func_80159A94( progRec_t *rec );
-void func_80159B1C( s32 n );
-void func_80159CBC( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartScrollBackdrop( s32 n );
+void Map_StepScrollBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartFloaters( s32 n );
+void Map_StepFloaters( progRec_t *rec );
+void Map_StartLayerBackdrop( s32 n );
+void Map_StepLayerBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern mapPlace_t           D_8015A240[6];  // the places of func_801599AC's records
+extern mapPlace_t           D_8015A240[6];  // the places of Map_StartFloaters's records
 extern mapHandler_t         mapHandlers[3]; // the program's effects, by number
 extern DR_MODE              D_8015A2B8[2];  // per buffer: the draw mode of the sprites
 extern SPRT                 D_8015A2D0[2][4];   // per buffer: four sprites

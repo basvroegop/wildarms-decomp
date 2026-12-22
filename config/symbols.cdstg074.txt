@@ -56,6 +56,12 @@ mainIface = 0x80156468; // size:0x4
 D_8015646C = 0x8015646C; // size:0x30
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartScrollBackdrop = 0x80155974; // type:func
+Map_StepScrollBackdrop = 0x80155A84; // type:func
+Map_StartFloaters = 0x80155BD8; // type:func
+Map_StepFloaters = 0x80155CC0; // type:func
+Map_StartLayerBackdrop = 0x80155D48; // type:func
+Map_StepLayerBackdrop = 0x80155EE8; // type:func
 mapHandlers = 0x8015649C;
 mapRecs = 0x801565A0;
 mapRecAnims = 0x801569A0;

@@ -56,5 +56,7 @@ restLuckSteps = 0x80156B70; // size:0x30
 mainIface = 0x80156B64; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartAmbientSound = 0x801566D4; // type:func
+Map_StepAmbientSound = 0x80156750; // type:func
 mapHandlers = 0x80156B68;
 mapRecs = 0x80156BA0;

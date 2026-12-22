@@ -5,7 +5,7 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80159F6C( void );
+void Map_PushTouchedActor( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG054_AF4C_H */

@@ -27,7 +27,7 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015D52C
+Map_SetPartyLayer
 
 Finds the party's spot (main's partyX, partyZ) in spot list script variable 0: the first
 script variable 1 party characters face its direction, the map's view takes the layer of that
@@ -37,7 +37,7 @@ The script variables and the spot are read through mainIface; the interface loca
 after them (retail copies the loaded pointer into a register of its own)
 ================
 */
-void func_8015D52C( void )
+void Map_SetPartyLayer( void )
 {
     mapIface_t   *ifc;
     layerSpot_t  *spots;

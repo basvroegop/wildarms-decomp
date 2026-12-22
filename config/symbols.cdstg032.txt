@@ -54,5 +54,11 @@ restLuckSteps = 0x8015DBB0; // size:0x30
 mainIface = 0x8015DBA4; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_PushTouchedActor = 0x8015D554; // type:func
+Map_PlaceRudyOffMap = 0x8015D5C0; // type:func
+Map_ReleaseActors = 0x8015D600; // type:func
+Map_FindActor = 0x8015D684; // type:func
+Map_StartActorPulse = 0x8015D6E0; // type:func
+Map_StepActorPulse = 0x8015D7AC; // type:func
 mapHandlers = 0x8015DBA8;
 mapRecs = 0x8015DBE0;

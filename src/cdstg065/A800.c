@@ -7,12 +7,12 @@
 
 /*
 ================
-func_80159800
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80159800( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -28,13 +28,13 @@ s32 func_80159800( s32 kind )
 
 /*
 ================
-func_8015985C
+Map_ProjectActors
 
 Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
 animation flag 2
 ================
 */
-void func_8015985C( void )
+void Map_ProjectActors( void )
 {
     s32 n;
     s32 kind;
@@ -48,7 +48,7 @@ void func_8015985C( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_80159800( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags |= 2;
     }
@@ -56,13 +56,13 @@ void func_8015985C( void )
 
 /*
 ================
-func_80159914
+Map_FlattenActors
 
 Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and clears
 animation flag 2
 ================
 */
-void func_80159914( void )
+void Map_FlattenActors( void )
 {
     s32 n;
     s32 kind;
@@ -76,7 +76,7 @@ void func_80159914( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_80159800( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags &= ~2;
     }
@@ -84,12 +84,12 @@ void func_80159914( void )
 
 /*
 ================
-func_801599CC
+Map_PutActorsOnLayer1
 
 Every actor of kind 0x6E: its unk_3C.unk_26 to 1
 ================
 */
-void func_801599CC( void )
+void Map_PutActorsOnLayer1( void )
 {
     s32 i;
 
@@ -102,12 +102,12 @@ void func_801599CC( void )
 
 /*
 ================
-func_80159A48
+Map_PutActorsOnLayer0
 
 Every actor of kind 0x6E: its unk_3C.unk_26 to 0
 ================
 */
-void func_80159A48( void )
+void Map_PutActorsOnLayer0( void )
 {
     s32 i;
 
@@ -120,23 +120,23 @@ void func_80159A48( void )
 
 /*
 ================
-func_80159AC0
+Map_SetHurtSound
 ================
 */
-void func_80159AC0( void )
+void Map_SetHurtSound( void )
 {
     mainIface->requests = MAPREQ_HURT_SOUND | SND_MAP | 0x9;
 }
 
 /*
 ================
-func_80159AD8
+Map_StartColourBackdrop
 
 Init handler: takes the first free record for handler n, with unk_8 and the three colour phases
 cleared, and sets up both buffers' screen quad and its draw mode
 ================
 */
-void func_80159AD8( s32 n )
+void Map_StartColourBackdrop( s32 n )
 {
     progRec_t   *rec;
     POLY_G4         *poly;
@@ -167,15 +167,15 @@ void func_80159AD8( s32 n )
 
 /*
 ================
-func_80159B94
+Map_StepColourBackdrop
 
-Update handler of func_80159AD8's record: unless main's flags 0x40000000, adds the buffer's
-screen quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue swing
-with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400;
-cdstg084's func_80155900 without its colour offsets)
+Update handler of Map_StartColourBackdrop's record: unless main's flags 0x40000000, adds the
+buffer's screen quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue
+swing with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to
+0x400; cdstg084's Map_StepColourBackdrop without its colour offsets)
 ================
 */
-void func_80159B94( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     POLY_G4     *poly;
     u_long      *ot;
@@ -214,7 +214,7 @@ void func_80159B94( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_80159AD8, func_80159B94 },
+    { Map_StartColourBackdrop, Map_StepColourBackdrop },
 };
 
 /*

@@ -17,13 +17,13 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015E470
+Map_PushTouchedActor
 
 The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
 direction
 ================
 */
-void func_8015E470( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -35,12 +35,12 @@ void func_8015E470( void )
 
 /*
 ================
-func_8015E4DC
+Map_ReleaseActors
 
 Every actor of kind 0x30: its unk_64 to 0
 ================
 */
-void func_8015E4DC( void )
+void Map_ReleaseActors( void )
 {
     s32 i;
 

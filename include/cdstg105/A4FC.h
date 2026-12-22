@@ -5,7 +5,7 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80159894( void );
+void Map_HealParty( void );
 void func_801594FC( s32 n );
 void func_80159610( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );

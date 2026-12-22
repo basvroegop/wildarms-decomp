@@ -7,15 +7,15 @@
 
 /*
 ================
-func_80154CC4
+Map_StartScrollScreen
 
 Init handler: unless a record already runs handler 1, takes the first free record for handler
 n, without an animation, with its scroll unk_8, unk_C cleared and unk_16 at 0x300, and sets up
 both buffers' sprite (322 x 242, semi-transparent mode 2, unshaded) and its draw mode (as
-cdstg017's func_8015BB3C)
+cdstg017's Map_StartScrollScreen)
 ================
 */
-void func_80154CC4( s32 n )
+void Map_StartScrollScreen( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -54,16 +54,16 @@ void func_80154CC4( s32 n )
 
 /*
 ================
-func_80154DB8
+Map_StepScrollScreen
 
-Update handler of func_80154CC4's record: unless main's flags 0x40000000 (a record turned off
-is freed), the buffer's sprite and its draw mode into entry 1 of ordering table 3, its texture
-at the scroll (unk_8, unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite
-instead, as cdstg017's func_8015BC28); the scroll moves with the player's step, 16 per unit,
-plus 8 in x and -8 in z
+Update handler of Map_StartScrollScreen's record: unless main's flags 0x40000000 (a record turned
+off is freed), the buffer's sprite and its draw mode into entry 1 of ordering table 3, its texture
+at the scroll (unk_8, unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead,
+as cdstg017's Map_StepScrollScreen); the scroll moves with the player's step, 16 per unit, plus 8
+in x and -8 in z
 ================
 */
-void func_80154DB8( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -95,14 +95,14 @@ void func_80154DB8( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80154F6C
+Map_StartDiagonalFallers
 
 Init handler: takes the first 24 free records for handler n, each drifting left and down by a
 random multiple (1..2) of 4 sin 0x600 (in 16ths), with its own animation record
 (resource 400, entry 10 or 11) at a random place along the top
 ================
 */
-void func_80154F6C( s32 n )
+void Map_StartDiagonalFallers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -137,15 +137,15 @@ void func_80154F6C( s32 n )
 
 /*
 ================
-func_801551EC
+Map_StepDiagonalFallers
 
-Update handler of func_80154F6C's records: unless main's flags 0xE0000004, the record's
+Update handler of Map_StartDiagonalFallers's records: unless main's flags 0xE0000004, the record's
 animation drifts left by unk_14 and down by unk_16 (in 16ths; the fractions kept in unk_1A,
 unk_1C); once it is past the bottom or the left edge, it starts again at a random x along the
 top, or ends if the record is turned off
 ================
 */
-void func_801551EC( progRec_t *rec )
+void Map_StepDiagonalFallers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -168,13 +168,13 @@ void func_801551EC( progRec_t *rec )
 
 /*
 ================
-func_8015533C
+Map_StartAmbientSound
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
 unk_14 cleared
 ================
 */
-void func_8015533C( s32 id )
+void Map_StartAmbientSound( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -192,16 +192,16 @@ void func_8015533C( s32 id )
 
 /*
 ================
-func_80155388
+Map_StepAmbientSound
 
-Update handler: random flashes (cdstg055's func_80156750 with other flag words). Without one
+Update handler: random flashes (cdstg055's Map_StepAmbientSound with other flag words). Without one
 (unk_14 0), one chance in 256 a frame starts one: main's flags word unk_60 to 0x01040004, a
 length unk_18 of 0..127 and the count unk_16 from 0.
 Once the count is past the length + 128, or main's flags 0xE0000004 are set, or the record is
 turned off (negative id: freed), a running flash ends with unk_60 0x01060004
 ================
 */
-void func_80155388( progRec_t *rec )
+void Map_StepAmbientSound( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         if ( rec->unk_14 != 0 ) {
@@ -235,9 +235,9 @@ void func_80155388( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[3] = {
-    { func_80154CC4, func_80154DB8 },
-    { func_80154F6C, func_801551EC },
-    { func_8015533C, func_80155388 },
+    { Map_StartScrollScreen, Map_StepScrollScreen },
+    { Map_StartDiagonalFallers, Map_StepDiagonalFallers },
+    { Map_StartAmbientSound, Map_StepAmbientSound },
 };
 
 /*
@@ -264,12 +264,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_80155554
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_80155554( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

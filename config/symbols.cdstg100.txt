@@ -55,6 +55,10 @@ mainIface = 0x80158BE4; // size:0x4
 D_80158BE8 = 0x80158BE8; // size:0x30
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartLayerBackdrop = 0x80158354; // type:func
+Map_StepLayerBackdrop = 0x801584F4; // type:func
+Map_StartFloaters = 0x80158760; // type:func
+Map_StepFloaters = 0x80158848; // type:func
 mapHandlers = 0x80158C18;
 mapRecs = 0x80158C58;
 mapRecAnims = 0x80159058;

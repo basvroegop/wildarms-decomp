@@ -72,14 +72,14 @@ typedef struct {
 // link), the draw mode word and no texture window. libgpu.h has only the function SetDrawMode (its
 // macro setDrawMode came with library 4.6, and stores the length alone). Retail evaluates the
 // primitive's address afresh at each of the three stores, as a macro argument is (cdstg074's
-// func_80155D48 and its copies; invented name, R7)
+// Map_StartLayerBackdrop and its copies; invented name, R7)
 #define setStgDrawMode( p, dfe, dtd, tpage ) \
     ( (p)->tag = 2 << 24, (p)->code[0] = _get_mode( dfe, dtd, tpage ), (p)->code[1] = 0 )
 
 // A DR_TWIN set up in place from a RECT, the way the map programs do it: the whole tag word
 // (length 2, no link), the texture window word and a zero word. The window word is not libgpu's
 // _get_tw (which masks with 0xFF and takes the complement of w - 1, h - 1): the programs shift x
-// and y and divide w and h by 8 (cdstg098's func_80158028 and its copies; invented name, R7)
+// and y and divide w and h by 8 (cdstg098's Map_StartBand and its copies; invented name, R7)
 #define setStgTexWindow( p, tw ) \
     ( (p)->tag = 2 << 24, \
       (p)->code[0] = 0xE2000000 | (tw)->y >> 3 << 15 | (tw)->x >> 3 << 10 | \
@@ -87,7 +87,7 @@ typedef struct {
       (p)->code[1] = 0 )
 
 // The colour tables in the map data (block -5 + 0x100): 256 colours per image record of the map's
-// fldMap.images (cdstg002's func_8015DD48 and its copies)
+// fldMap.images (cdstg002's Map_StepGreyMap and its copies)
 #define CDSTG_MAP_CLUTS     ( (u16 *)0x80164100 )
 
 // The pointer to it, 0x80011420: the first datum of the map unit. It is in .data and every access

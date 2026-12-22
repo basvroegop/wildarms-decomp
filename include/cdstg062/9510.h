@@ -5,11 +5,11 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80158560( s32 kind );
-void func_801585BC( void );
-void func_80158674( void );
+s32  Map_FindActor( s32 kind );
+void Map_ProjectActors( void );
+void Map_FlattenActors( void );
 s32  func_80158510( void );
-void func_80158538( void );
+void Map_TeachForce( void );
 void func_8015872C( s32 n );
 void func_801589A0( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80158DFC( fldBody_t *body, s32 x, s32 z );

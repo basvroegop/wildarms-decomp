@@ -5,17 +5,17 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_8015DEEC( s32 kind );
-void func_8015E000( void );
-void func_8015DF48( void );
-void func_8015E06C( s32 n );
-void func_8015E128( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015DB6C( void );
+s32  Map_FindActor( s32 kind );
+void Map_PushTouchedActor( void );
+void Map_ProjectActors( void );
+void Map_StartColourBackdrop( s32 n );
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_PlaceParty( void );
 void func_8015DEAC( void );
 void func_8015DD0C( void );
 void func_8015DC08( void );
-void func_8015DDD4( void );
-void func_8015DE40( void );
+void Map_ClearActorDir( void );
+void Map_TurnActorDown( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

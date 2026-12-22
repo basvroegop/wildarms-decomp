@@ -7,7 +7,7 @@
 
 mapIface_t *mainIface = (mapIface_t *)0x80011420;
 
-// the places func_801599AC gives its records
+// the places Map_StartFloaters gives its records
 mapPlace_t D_8015A240[6] = {
     { 16, 478 },
     { 16, 372 },
@@ -19,13 +19,13 @@ mapPlace_t D_8015A240[6] = {
 
 /*
 ================
-func_80159748
+Map_StartScrollBackdrop
 
 Init handler: unless a record already runs handler 1, takes the first free record for handler n
 and sets up both buffers' sprite and draw mode
 ================
 */
-void func_80159748( s32 n )
+void Map_StartScrollBackdrop( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -65,14 +65,14 @@ void func_80159748( s32 n )
 
 /*
 ================
-func_80159858
+Map_StepScrollBackdrop
 
 Update handler: keeps the record on the layer, scrolls the sprite's texture down by the
 record's unk_C (8 a frame, in 16ths) and adds the sprite, while above the bottom of the screen,
 and its draw mode to the ordering table
 ================
 */
-void func_80159858( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepScrollBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -106,13 +106,13 @@ void func_80159858( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_801599AC
+Map_StartFloaters
 
 Init handler: gives the first six free records handler n, a place from D_8015A240 and their
 own animation record (resource 400, entry 14)
 ================
 */
-void func_801599AC( s32 n )
+void Map_StartFloaters( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -143,13 +143,13 @@ void func_801599AC( s32 n )
 
 /*
 ================
-func_80159A94
+Map_StepFloaters
 
 Update handler: unless main's flags 0xE0000004 are set, places the record's animation at its
 point on the screen, and moves the point up by one, back down to 488 below 169
 ================
 */
-void func_80159A94( progRec_t *rec )
+void Map_StepFloaters( progRec_t *rec )
 {
     fldLayer_t      *layer;
 
@@ -166,13 +166,13 @@ void func_80159A94( progRec_t *rec )
 
 /*
 ================
-func_80159B1C
+Map_StartLayerBackdrop
 
 Init handler: unless a record already runs handler 1, takes the first free record for handler n
 and sets up both buffers' four sprites and draw mode
 ================
 */
-void func_80159B1C( s32 n )
+void Map_StartLayerBackdrop( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -231,13 +231,13 @@ void func_80159B1C( s32 n )
 
 /*
 ================
-func_80159CBC
+Map_StepLayerBackdrop
 
 Update handler: keeps the record on the layer, and adds the sprites still above the bottom of
 the screen (by their place below the record's y) and their draw mode to the ordering table
 ================
 */
-void func_80159CBC( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepLayerBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -245,8 +245,8 @@ void func_80159CBC( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32     y;
     s32     dy;
     s32     h;
-    // R36: computed and never used; cdstg074's update handler func_80155A84 makes the same value
-    // its sprite's v0. Retail keeps the rounding step of the division (bgez, addiu 15)
+    // R36: computed and never used; cdstg074's update handler Map_StepScrollBackdrop makes the
+    // same value its sprite's v0. Retail keeps the rounding step of the division (bgez, addiu 15)
     s32     v;
 
     ot = arg->ot[0];
@@ -289,9 +289,9 @@ void func_80159CBC( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[3] = {
-    { func_80159748, func_80159858 },
-    { func_801599AC, func_80159A94 },
-    { func_80159B1C, func_80159CBC },
+    { Map_StartScrollBackdrop, Map_StepScrollBackdrop },
+    { Map_StartFloaters, Map_StepFloaters },
+    { Map_StartLayerBackdrop, Map_StepLayerBackdrop },
 };
 
 /*

@@ -17,10 +17,10 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015A678
+Map_StopEncounters
 ================
 */
-void func_8015A678( void )
+void Map_StopEncounters( void )
 {
     mapRect_t *tile;
     s32 i;
@@ -33,12 +33,12 @@ void func_8015A678( void )
 
 /*
 ================
-func_8015A6B8
+Map_ReleaseActors
 
 Every actor of kind 0x44, 0x4F, 0x5E: its unk_64 to 0
 ================
 */
-void func_8015A6B8( void )
+void Map_ReleaseActors( void )
 {
     s32 i;
     s32 kind;

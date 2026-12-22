@@ -81,12 +81,12 @@ INCLUDE_RODATA("asm/cdstg059/nonmatchings/5AA4", D_8015146C);
 
 /*
 ================
-func_80154AA4
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_80154AA4( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;
@@ -106,15 +106,15 @@ void func_80154AA4( void )
 
 /*
 ================
-func_80154B24
+Map_StartScrollScreen
 
 Init handler: unless a record already runs handler 1, takes the first free record for handler
 n, without an animation and with its scroll unk_8, unk_C cleared, and sets up both buffers'
 sprite (322 x 242, semi-transparent mode 1, unshaded) and its draw mode (as cdstg017's
-func_8015BB3C)
+Map_StartScrollScreen)
 ================
 */
-void func_80154B24( s32 n )
+void Map_StartScrollScreen( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -152,15 +152,16 @@ void func_80154B24( s32 n )
 
 /*
 ================
-func_80154C10
+Map_StepScrollScreen
 
-Update handler of func_80154B24's record: unless main's flags 0x40000000, the buffer's sprite and
-its draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8, unk_C) / 16
-mod 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's func_8015BC28);
-unless main's flag 0x4 the scroll moves with the player's step, 16 per unit, plus 8 in x and z
+Update handler of Map_StartScrollScreen's record: unless main's flags 0x40000000, the buffer's
+sprite and its draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8,
+unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's
+Map_StepScrollScreen); unless main's flag 0x4 the scroll moves with the player's step, 16 per
+unit, plus 8 in x and z
 ================
 */
-void func_80154C10( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -191,15 +192,15 @@ void func_80154C10( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80154DC0
+Map_StartWaveStrips
 
 Init handler: records that run handler 2 switch to handler n; else takes the first free record
 for handler n, with its counters cleared and a random start line (0..236, a multiple of 4), and
 sets up both buffers' 120 semi-transparent textured strips and their texture windows (as
-cdstg035's func_8015A884)
+cdstg035's Map_StartWaveStrips)
 ================
 */
-void func_80154DC0( s32 n )
+void Map_StartWaveStrips( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -232,7 +233,7 @@ void func_80154DC0( s32 n )
             // no link, and code 0x2F once
             for ( buf = 0; buf < 2; buf++ ) {
                 // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
-                // one register, as cdstg035's func_8015A884
+                // one register, as cdstg035's Map_StartWaveStrips
                 for ( count = 0; count < 120; count++ ) {
                     poly = &D_80155900[buf][count];
                     poly->tag = 9 << 24;
@@ -248,23 +249,23 @@ void func_80154DC0( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg059/nonmatchings/5AA4", func_801550CC);
+INCLUDE_ASM("asm/cdstg059/nonmatchings/5AA4", Map_StepWaveStrips);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_801550CC
+Map_StepWaveStrips
 
-Update handler of func_80154DC0's record: cdstg035's wave (func_8015AB9C), every other strip
-for handler 3. 
-Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
-test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
-reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->unk_1C / 2 + ( i + 1 )
-with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two inside the lower lines
-and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
+Update handler of Map_StartWaveStrips's record: cdstg035's wave (Map_StepWaveStrips), every other
+strip for handler 3. Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i *
+2 set before the odd test and the lower line as ( i + 1 ) * 2 give retail's induction variables
+(only i * 2 + 2 is reduced; i * 2 is computed afresh before the test). Left: retail's v2 is
+rec->unk_1C / 2 + ( i + 1 ) with i + 1 computed afresh; spelled so, GCC combines that i + 1 with
+the two inside the lower lines and reduces it (-dL: worth while with three, not with two); without
+the grouping it adds i, then 1
 ================
 */
-void func_801550CC( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -326,8 +327,8 @@ void func_801550CC( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
-    { func_80154B24, func_80154C10 },
-    { func_80154DC0, func_801550CC },
+    { Map_StartScrollScreen, Map_StepScrollScreen },
+    { Map_StartWaveStrips, Map_StepWaveStrips },
 };
 
 /*

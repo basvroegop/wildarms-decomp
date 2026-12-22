@@ -149,14 +149,14 @@ void func_80158A1C( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80158BC8
+Map_StartTwoLayerScroll
 
 Init handler: takes the first free record for handler n with unk_C and unk_1C at -0x800, and
 sets up both buffers' two sprites (320 x 384, each with a texture window of its 128 x 128
 tile), their draw mode, and a texture window of the whole page after them
 ================
 */
-void func_80158BC8( s32 n )
+void Map_StartTwoLayerScroll( s32 n )
 {
     RECT            tw[3] = { { 0, 0, 128, 128 }, { 0, 128, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -197,16 +197,16 @@ void func_80158BC8( s32 n )
 
 /*
 ================
-func_80158E48
+Map_StepTwoLayerScroll
 
-Update handler of func_80158BC8's record: adds the buffer's page window, both sprites with
+Update handler of Map_StartTwoLayerScroll's record: adds the buffer's page window, both sprites with
 their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at
 unk_C / 16 and unk_1C / 16 below the screen offset. While script variable 4 is 0, variable 3
 (their brightness) goes up by 1 a frame to 0x80. Both offsets scroll against the player's z
 step, the second at half the speed, and wrap in -0x800..0
 ================
 */
-void func_80158E48( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SPRT        *sprt;
     u_long      *ot;
@@ -413,12 +413,12 @@ void func_801592C0( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80159804
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80159804( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -434,12 +434,12 @@ s32 func_80159804( s32 kind )
 
 /*
 ================
-func_80159860
+Map_TakeActorSlot
 
 Takes the first free one of the 32 actor slots D_8015AD20: its index, or -1 when all are taken
 ================
 */
-s32 func_80159860( void )
+s32 Map_TakeActorSlot( void )
 {
     s32 i;
 
@@ -454,13 +454,13 @@ s32 func_80159860( void )
 
 /*
 ================
-func_801598A4
+Map_StartActorSparks
 
 Init handler: frees all 32 actor slots, then takes the first free record for handler n with
 unk_10 cleared
 ================
 */
-void func_801598A4( s32 n )
+void Map_StartActorSparks( s32 n )
 {
     progRec_t   *rec;
     s32             slot;
@@ -482,14 +482,14 @@ void func_801598A4( s32 n )
 
 /*
 ================
-func_8015990C
+Map_StepActorSparks
 
-Update handler of func_801598A4's record: every script variable 2 frames, a record of handler 5
-for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length variable 5
-in a random direction; the actor of kind variable 0 + its slot is shown at scale 0
+Update handler of Map_StartActorSparks's record: every script variable 2 frames, a record of
+handler 5 for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length
+variable 5 in a random direction; the actor of kind variable 0 + its slot is shown at scale 0
 ================
 */
-void func_8015990C( progRec_t *rec )
+void Map_StepActorSparks( progRec_t *rec )
 {
     progRec_t   *spawn;
     s32             i;
@@ -504,7 +504,7 @@ void func_8015990C( progRec_t *rec )
         spawn = mapRecs;
         for ( i = 0; i < 32; i++, spawn++ ) {
             if ( spawn->id == 0 ) {
-                slot = spawn->unk_10 = func_80159860();
+                slot = spawn->unk_10 = Map_TakeActorSlot();
                 if ( slot == -1 ) {
                     break;
                 }
@@ -516,7 +516,7 @@ void func_8015990C( progRec_t *rec )
                 spawn->unk_14 = mainIface->script->vars[5].n * mainIface->rsin( angle ) / 4096;
                 spawn->unk_16 = mainIface->script->vars[5].n * mainIface->rcos( angle ) / 4096;
                 spawn->anim = NULL;
-                i = func_80159804( spawn->unk_10 + mainIface->script->vars[0].n );
+                i = Map_FindActor( spawn->unk_10 + mainIface->script->vars[0].n );
                 mainIface->actors[i].body.flags |= BODYF_SCALED;
                 mainIface->actors[i].scaleX = 0;
                 mainIface->actors[i].scaleY = 0;
@@ -529,18 +529,18 @@ void func_8015990C( progRec_t *rec )
 
 /*
 ================
-func_80159B5C
+Map_StepActorSpark
 
-Update handler of func_8015990C's records: moves the actor of kind script variable 0 + the slot
-by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
+Update handler of Map_StepActorSparks's records: moves the actor of kind script variable 0 + the
+slot by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
 variable 6 frames
 ================
 */
-void func_80159B5C( progRec_t *rec )
+void Map_StepActorSpark( progRec_t *rec )
 {
     s32 i;
 
-    i = func_80159804( rec->unk_10 + mainIface->script->vars[0].n );
+    i = Map_FindActor( rec->unk_10 + mainIface->script->vars[0].n );
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
     mainIface->actors[i].body.x = rec->unk_8 / 16;
@@ -591,8 +591,8 @@ void func_80159CE0( void )
     s32 above;
     s32 height;
 
-    below = func_80159804( 9 );
-    above = func_80159804( 10 );
+    below = Map_FindActor( 9 );
+    above = Map_FindActor( 10 );
     height = mainIface->actors[below].scaleY * 255 / 4096;
     mainIface->actors[above].body.z = mainIface->actors[below].body.z - height - 2;
 }
@@ -600,10 +600,10 @@ void func_80159CE0( void )
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[6] = {
     { func_801588B4, func_80158A1C },
-    { func_80158BC8, func_80158E48 },
+    { Map_StartTwoLayerScroll, Map_StepTwoLayerScroll },
     { func_8015911C, func_801592C0 },
-    { func_801598A4, func_8015990C },
-    { NULL, func_80159B5C },
+    { Map_StartActorSparks, Map_StepActorSparks },
+    { NULL, Map_StepActorSpark },
     { func_80159C94, func_80159CE0 },
 };
 

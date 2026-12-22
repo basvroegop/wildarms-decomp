@@ -57,13 +57,13 @@ INCLUDE_RODATA("asm/cdstg125/nonmatchings/73D8", D_80151940);
 
 /*
 ================
-func_801563D8
+Map_StartScrollScreen
 
 Init handler: unless a record already runs handler 1, takes the first free record for handler n
 (its scroll unk_8, unk_C at 0) and sets up both buffers' screen sprite and its draw mode
 ================
 */
-void func_801563D8( s32 n )
+void Map_StartScrollScreen( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -101,14 +101,14 @@ void func_801563D8( s32 n )
 
 /*
 ================
-func_801564C4
+Map_StepScrollScreen
 
-Update handler of func_801563D8's record: adds the screen sprite, its texture scrolled by the
-record's unk_8, unk_C (in 16ths; an odd offset moves the sprite back by one instead), and its
+Update handler of Map_StartScrollScreen's record: adds the screen sprite, its texture scrolled by
+the record's unk_8, unk_C (in 16ths; an odd offset moves the sprite back by one instead), and its
 draw mode to the ordering table
 ================
 */
-void func_801564C4( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -134,13 +134,13 @@ void func_801564C4( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80156610
+Map_StartCentreAnim
 
 Init handler: takes the first free record for handler n, with its own animation record
 (resource 402, entry 1) at the screen's centre
 ================
 */
-void func_80156610( s32 n )
+void Map_StartCentreAnim( s32 n )
 {
     progRec_t *rec;
     s32 i;
@@ -164,10 +164,10 @@ void func_80156610( s32 n )
 
 /*
 ================
-func_801566B8
+Map_StepCentreAnim
 ================
 */
-void func_801566B8( progRec_t *rec )
+void Map_StepCentreAnim( progRec_t *rec )
 {
     if ( rec->id < 0 ) {
         rec->id = 0;
@@ -176,14 +176,14 @@ void func_801566B8( progRec_t *rec )
 
 /*
 ================
-func_801566D4
+Map_StartCentreSlide
 
 Init handler: takes the first free record for handler n, with its own animation record
 (resource 402, entry 2) and a timer of 3200 (unk_10); at 200, 200 unless scriptBlock.unk_54 is
 set, else at the screen's centre
 ================
 */
-void func_801566D4( s32 n )
+void Map_StartCentreSlide( s32 n )
 {
     progRec_t *rec;
     s32 i;
@@ -213,14 +213,14 @@ void func_801566D4( s32 n )
 
 /*
 ================
-func_801567C0
+Map_StepCentreSlide
 
-Update handler of func_801566D4's record: turns it off once unk_4 < 0; unless scriptBlock.unk_54
-is set, while its animation is right of the centre, moves it to the timer / 16 on both axes and
-counts the timer down by 4
+Update handler of Map_StartCentreSlide's record: turns it off once unk_4 < 0; unless
+scriptBlock.unk_54 is set, while its animation is right of the centre, moves it to the timer / 16
+on both axes and counts the timer down by 4
 ================
 */
-void func_801567C0( progRec_t *rec )
+void Map_StepCentreSlide( progRec_t *rec )
 {
     if ( rec->id < 0 ) {
         rec->id = 0;
@@ -234,7 +234,7 @@ void func_801567C0( progRec_t *rec )
 
 /*
 ================
-func_80156860
+Map_StartTwinGrids
 
 Init handler: a record that runs handler 4 switches to handler n; else takes the first free
 record for handler n and sets up both buffers' two 8 x 8 grids of semi-transparent textured
@@ -242,7 +242,7 @@ quads (their points D_80159708 and D_8015AD50: 128 apart, rising and sinking by 
 their texture windows
 ================
 */
-void func_80156860( s32 n )
+void Map_StartTwinGrids( s32 n )
 {
     RECT            tw[3] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -306,17 +306,17 @@ void func_80156860( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg125/nonmatchings/73D8", func_80156C2C);
+INCLUDE_ASM("asm/cdstg125/nonmatchings/73D8", Map_StepTwinGrids);
 
 /*
 ================
-func_8015724C
+Map_StartSparkBurst
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
 unk_10 cleared
 ================
 */
-void func_8015724C( s32 id )
+void Map_StartSparkBurst( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -334,14 +334,14 @@ void func_8015724C( s32 id )
 
 /*
 ================
-func_80157298
+Map_StepSparkBurst
 
 Update handler: a record turned off (unk_4 < 0) is freed; else every other frame gives the first
 free record handler 6 at a random point 200 from the centre (in 16ths), moving out in 32 frames
 (64 while scriptBlock.unk_58 is set), with its own animation record (resource 403, entry 20)
 ================
 */
-void func_80157298( progRec_t *rec )
+void Map_StepSparkBurst( progRec_t *rec )
 {
     progRec_t   *spark;
     s32             i;
@@ -385,13 +385,13 @@ void func_80157298( progRec_t *rec )
 
 /*
 ================
-func_8015750C
+Map_StepBurstSpark
 
 Update handler: moves the record's point (unk_8, unk_C, in 16ths) by -unk_14 / -unk_16 and
 places its animation there, for unk_10 frames; then the record ends
 ================
 */
-void func_8015750C( progRec_t *rec )
+void Map_StepBurstSpark( progRec_t *rec )
 {
     rec->unk_8 -= rec->unk_14;
     rec->unk_C -= rec->unk_16;
@@ -404,12 +404,12 @@ void func_8015750C( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[6] = {
-    { func_801563D8, func_801564C4 },
-    { func_80156610, func_801566B8 },
-    { func_801566D4, func_801567C0 },
-    { func_80156860, func_80156C2C },
-    { func_8015724C, func_80157298 },
-    { NULL, func_8015750C },
+    { Map_StartScrollScreen, Map_StepScrollScreen },
+    { Map_StartCentreAnim, Map_StepCentreAnim },
+    { Map_StartCentreSlide, Map_StepCentreSlide },
+    { Map_StartTwinGrids, Map_StepTwinGrids },
+    { Map_StartSparkBurst, Map_StepSparkBurst },
+    { NULL, Map_StepBurstSpark },
 };
 
 /*

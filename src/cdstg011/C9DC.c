@@ -17,10 +17,10 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015B9FC
+Map_StopEncounters
 ================
 */
-void func_8015B9FC( void )
+void Map_StopEncounters( void )
 {
     mapRect_t *tile;
     s32 i;
@@ -33,13 +33,13 @@ void func_8015B9FC( void )
 
 /*
 ================
-func_8015BA3C
+Map_PushTouchedActor
 
 The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
 direction
 ================
 */
-void func_8015BA3C( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 

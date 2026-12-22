@@ -5,30 +5,31 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015D420( void );
-void func_8015D4E4( void );
-void func_8015D4CC( void );
-void func_8015D48C( void );
-void func_8015CF28( progRec_t *rec );
-s32  func_8015C1D0( void );
-void func_8015BA10( s32 n );
-void func_8015BD1C( progRec_t *rec, char **argv, u32 arg );
-void func_8015C21C( s32 n, fldActor_t *actor );
-void func_8015C4DC( s32 n, char **argv );
-void func_8015CA00( s32 n, fldActor_t *actor );
-void func_8015CCA4( s32 n );
-void func_8015CD54( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015CEDC( s32 n );
-s32  func_8015D2A0( void );
+void Map_PushTouchedActor( void );
+void Map_HealParty( void );
+void Map_ToggleActorsHeld( void );
+void Map_PlaceJack( void );
+void Map_StepGreyMap( progRec_t *rec );
+s32  Map_IsLeaderStanding( void );
+void Map_StartWaveStrips( s32 n );
+void Map_StepWaveStrips( progRec_t *rec, char **argv, u32 arg );
+void Map_ActorLungeDown( s32 n, fldActor_t *actor );
+void Map_ActorFloorTrap( s32 n, char **argv );
+void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor );
+void Map_StartTopShade( s32 n );
+void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartGreyMap( s32 n );
+s32  Map_IsText0Emiko( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
 extern mapHandler_t         mapHandlers[6]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern s8                   D_8015D7CC[32]; // the shake of func_8015CA00's actor: x offsets
-extern char                 *D_8015D81C;    // the word func_8015D2A0 looks for ("Emiko")
-extern u16                  D_8015D850[256];   // the colours func_8015CF28 loads
+extern s8                   D_8015D7CC[32]; // the shake of Map_ActorCrumblingFloor's actor: x
+                                            // offsets
+extern char                 *D_8015D81C;    // the word Map_IsText0Emiko looks for ("Emiko")
+extern u16                  D_8015D850[256];   // the colours Map_StepGreyMap loads
 extern POLY_FT4             D_8015DA50[2][120]; // per buffer: the wave's strips
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

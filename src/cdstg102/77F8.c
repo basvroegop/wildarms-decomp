@@ -9,14 +9,14 @@
 
 /*
 ================
-func_801567F8
+Map_StartDiagonalFallers
 
 Init handler: takes the first 30 free records for handler n, each drifting left and down by a
 random multiple (1..4) of 4 sin 0x600 (in 16ths), with its own animation record
 (resource 400, entry 1 or 2) at a random place along the top
 ================
 */
-void func_801567F8( s32 n )
+void Map_StartDiagonalFallers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -51,15 +51,15 @@ void func_801567F8( s32 n )
 
 /*
 ================
-func_80156A80
+Map_StepDiagonalFallers
 
-Update handler of func_801567F8's records: unless main's flags 0xE0000004, the record's
+Update handler of Map_StartDiagonalFallers's records: unless main's flags 0xE0000004, the record's
 animation drifts left by unk_14 and down by unk_16 (in 16ths; the fractions kept in unk_1A,
 unk_1C); once it is past the bottom or the left edge, it starts again at a random x along the
 top, or ends if the record is turned off
 ================
 */
-void func_80156A80( progRec_t *rec )
+void Map_StepDiagonalFallers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -82,12 +82,12 @@ void func_80156A80( progRec_t *rec )
 
 /*
 ================
-func_80156BD0
+Map_RollQuadStep
 
 Gives quad i a random step: 1..3 in x and y, none in z
 ================
 */
-void func_80156BD0( s32 i )
+void Map_RollQuadStep( s32 i )
 {
     D_801587C0[i].vx = mainIface->rand() % 3 + 1;
     D_801587C0[i].vy = mainIface->rand() % 3 + 1;
@@ -96,31 +96,31 @@ void func_80156BD0( s32 i )
 
 /*
 ================
-func_80156C98
+Map_ResetQuad
 
 Starts quad i again: at a random point of the screen (x -160..159, y -120..119), 512 deep, with
-a new step (func_80156BD0)
+a new step (Map_RollQuadStep)
 ================
 */
-void func_80156C98( s32 i )
+void Map_ResetQuad( s32 i )
 {
     D_80158570[i].vx = mainIface->rand() % 320 - 160;
     D_80158570[i].vy = mainIface->rand() % 240 - 120;
     D_80158570[i].vz = 512;
-    func_80156BD0( i );
+    Map_RollQuadStep( i );
 }
 
 /*
 ================
-func_80156D88
+Map_StartTumblingQuads
 
 Init handler: unless a record already runs handler 9, takes the first free record for handler
-n, clears the three turns and sets up the 32 quads: started by func_80156C98, at scale 1,
+n, clears the three turns and sets up the 32 quads: started by Map_ResetQuad, at scale 1,
 unturned, each with a random colour of D_801579E4 and a semi-transparent quad per buffer, and
 both buffers' draw mode
 ================
 */
-void func_80156D88( s32 n )
+void Map_StartTumblingQuads( s32 n )
 {
     progRec_t   *rec;
     POLY_F4         *poly;
@@ -149,7 +149,7 @@ void func_80156D88( s32 n )
             for ( k = 0; k < 32; k++ ) {
                 c = mainIface->rand() % 7;
                 for ( buf = 0; buf < 2; buf++ ) {
-                    func_80156C98( k );
+                    Map_ResetQuad( k );
                     D_80158470[k].vx = 0x1000;
                     D_80158470[k].vy = 0x1000;
                     D_80158470[k].vz = 0x1000;
@@ -168,17 +168,17 @@ void func_80156D88( s32 n )
 
 /*
 ================
-func_80156FE8
+Map_StepTumblingQuads
 
 Update handler: the 32 quads. Each one is placed in the view: its point turned by D_801588C0,
 then the turn D_80158468, its own turn D_80158690 and scale D_80158470 about it (as cdstg098's
-func_801588EC); its quad goes into entry 1 of the fourth ordering table. Unless main's flag
+Map_StepFlakes); its quad goes into entry 1 of the fourth ordering table. Unless main's flag
 0x4, it moves by its step against the player's, its turn moves on by a random 0..56 about x
 and y, and past x +-176 or y +-136 it comes in again from the other side with a new step. The
 draw mode goes in last
 ================
 */
-void func_80156FE8( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTumblingQuads( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_F4 *poly;
@@ -246,19 +246,19 @@ void func_80156FE8( progRec_t *rec, mapOts_t *arg, s32 buf )
         D_80158690[i].vy += mainIface->rand() % 8 * 8;
         if ( D_80158570[i].vx > 176 ) {
             D_80158570[i].vx = -176;
-            func_80156BD0( i );
+            Map_RollQuadStep( i );
         }
         if ( D_80158570[i].vx < -176 ) {
             D_80158570[i].vx = 176;
-            func_80156BD0( i );
+            Map_RollQuadStep( i );
         }
         if ( D_80158570[i].vy > 136 ) {
             D_80158570[i].vy = -136;
-            func_80156BD0( i );
+            Map_RollQuadStep( i );
         }
         if ( D_80158570[i].vy < -136 ) {
             D_80158570[i].vy = 136;
-            func_80156BD0( i );
+            Map_RollQuadStep( i );
         }
     }
     addPrim( ot, &D_801588F8[buf] );
@@ -266,8 +266,8 @@ void func_80156FE8( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
-    { func_801567F8, func_80156A80 },
-    { func_80156D88, func_80156FE8 },
+    { Map_StartDiagonalFallers, Map_StepDiagonalFallers },
+    { Map_StartTumblingQuads, Map_StepTumblingQuads },
 };
 
 /*

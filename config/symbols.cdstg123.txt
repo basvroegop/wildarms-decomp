@@ -60,5 +60,13 @@ restLuckSteps = 0x8015C11C; // size:0x30
 mainIface = 0x8015C0B4; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_ReleaseActors = 0x8015B158; // type:func
+Map_StartColumnScroll = 0x8015B1D0; // type:func
+Map_RunColumnScroll = 0x8015B52C; // type:func
+Map_StepColumnScroll = 0x8015B574; // type:func
+Map_StartBottomShade = 0x8015B8FC; // type:func
+Map_StepBottomShade = 0x8015B9CC; // type:func
+Map_StartGreyMap = 0x8015BABC; // type:func
+Map_StepGreyMap = 0x8015BB08; // type:func
 mapHandlers = 0x8015C0FC;
 mapRecs = 0x8015C350;

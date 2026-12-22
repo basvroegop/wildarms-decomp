@@ -5,8 +5,8 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015BB3C( s32 n );
-void func_8015BC28( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartScrollScreen( s32 n );
+void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data

@@ -7,12 +7,12 @@
 
 /*
 ================
-func_801569A4
+Map_StartSparkSource
 
 Init handler: takes the first free record for handler n, at 160, 208, with unk_10 cleared
 ================
 */
-void func_801569A4( s32 n )
+void Map_StartSparkSource( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -32,14 +32,14 @@ void func_801569A4( s32 n )
 
 /*
 ================
-func_80156A00
+Map_StepSparkSource
 
-Update handler of func_801569A4's record: now and then sets main's flags 0x1040002, and every
+Update handler of Map_StartSparkSource's record: now and then sets main's flags 0x1040002, and every
 fourth frame starts a record of handler 2 at a random place around its own, with its own
 animation record (resource 401, entry 17)
 ================
 */
-void func_80156A00( progRec_t *rec )
+void Map_StepSparkSource( progRec_t *rec )
 {
     s32             i;
     progRec_t   *spark;
@@ -76,13 +76,13 @@ void func_80156A00( progRec_t *rec )
 
 /*
 ================
-func_80156C24
+Map_StepSpark
 
-Update handler of func_80156A00's records: keeps the animation at the record's place on the
+Update handler of Map_StepSparkSource's records: keeps the animation at the record's place on the
 screen, and ends the record after 32 frames
 ================
 */
-void func_80156C24( progRec_t *rec )
+void Map_StepSpark( progRec_t *rec )
 {
     rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
     rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
@@ -166,12 +166,12 @@ void func_80156D70( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80156EF4
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80156EF4( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -187,12 +187,12 @@ s32 func_80156EF4( s32 kind )
 
 /*
 ================
-func_80156F50
+Map_TakeActorSlot
 
 Takes the first free one of the 32 actor slots D_80158468: its index, or -1 when all are taken
 ================
 */
-s32 func_80156F50( void )
+s32 Map_TakeActorSlot( void )
 {
     s32 i;
 
@@ -207,13 +207,13 @@ s32 func_80156F50( void )
 
 /*
 ================
-func_80156F94
+Map_StartActorSparks
 
 Init handler: frees all 32 actor slots, then takes the first free record for handler n with
 unk_10 cleared
 ================
 */
-void func_80156F94( s32 n )
+void Map_StartActorSparks( s32 n )
 {
     progRec_t   *rec;
     s32             slot;
@@ -235,14 +235,14 @@ void func_80156F94( s32 n )
 
 /*
 ================
-func_80156FFC
+Map_StepActorSparks
 
-Update handler of func_80156F94's record: every script variable 2 frames, a record of handler 5
-for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length variable 5
-in a random direction; the actor of kind variable 0 + its slot is shown at scale 0
+Update handler of Map_StartActorSparks's record: every script variable 2 frames, a record of
+handler 5 for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length
+variable 5 in a random direction; the actor of kind variable 0 + its slot is shown at scale 0
 ================
 */
-void func_80156FFC( progRec_t *rec )
+void Map_StepActorSparks( progRec_t *rec )
 {
     progRec_t   *spawn;
     s32             i;
@@ -257,7 +257,7 @@ void func_80156FFC( progRec_t *rec )
         spawn = mapRecs;
         for ( i = 0; i < 32; i++, spawn++ ) {
             if ( spawn->id == 0 ) {
-                slot = spawn->unk_10 = func_80156F50();
+                slot = spawn->unk_10 = Map_TakeActorSlot();
                 if ( slot == -1 ) {
                     break;
                 }
@@ -269,7 +269,7 @@ void func_80156FFC( progRec_t *rec )
                 spawn->unk_14 = mainIface->script->vars[5].n * mainIface->rsin( angle ) / 4096;
                 spawn->unk_16 = mainIface->script->vars[5].n * mainIface->rcos( angle ) / 4096;
                 spawn->anim = NULL;
-                i = func_80156EF4( spawn->unk_10 + mainIface->script->vars[0].n );
+                i = Map_FindActor( spawn->unk_10 + mainIface->script->vars[0].n );
                 mainIface->actors[i].body.flags |= BODYF_SCALED;
                 mainIface->actors[i].scaleX = 0;
                 mainIface->actors[i].scaleY = 0;
@@ -282,18 +282,18 @@ void func_80156FFC( progRec_t *rec )
 
 /*
 ================
-func_8015724C
+Map_StepActorSpark
 
-Update handler of func_80156FFC's records: moves the actor of kind script variable 0 + the slot
-by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
+Update handler of Map_StepActorSparks's records: moves the actor of kind script variable 0 + the
+slot by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
 variable 6 frames
 ================
 */
-void func_8015724C( progRec_t *rec )
+void Map_StepActorSpark( progRec_t *rec )
 {
     s32 i;
 
-    i = func_80156EF4( rec->unk_10 + mainIface->script->vars[0].n );
+    i = Map_FindActor( rec->unk_10 + mainIface->script->vars[0].n );
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
     mainIface->actors[i].body.x = rec->unk_8 / 16;
@@ -308,12 +308,12 @@ void func_8015724C( progRec_t *rec )
 
 /*
 ================
-func_80157384
+Map_StartSparkSourceB
 
 Init handler: takes the first free record for handler n, at 160, 224, with unk_10 cleared
 ================
 */
-void func_80157384( s32 n )
+void Map_StartSparkSourceB( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -333,13 +333,13 @@ void func_80157384( s32 n )
 
 /*
 ================
-func_801573E0
+Map_StepSparkSourceB
 
-Update handler of func_80157384's record: every 32 frames starts a record of handler 7 at a
+Update handler of Map_StartSparkSourceB's record: every 32 frames starts a record of handler 7 at a
 random place around its own, with its own animation record (resource 402, entry 6)
 ================
 */
-void func_801573E0( progRec_t *rec )
+void Map_StepSparkSourceB( progRec_t *rec )
 {
     s32             i;
     progRec_t   *spark;
@@ -373,13 +373,13 @@ void func_801573E0( progRec_t *rec )
 
 /*
 ================
-func_801575C8
+Map_StepSparkB
 
-Update handler of func_801573E0's records: keeps the animation at the record's place on the
+Update handler of Map_StepSparkSourceB's records: keeps the animation at the record's place on the
 screen, and ends the record after 16 frames
 ================
 */
-void func_801575C8( progRec_t *rec )
+void Map_StepSparkB( progRec_t *rec )
 {
     rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
     rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
@@ -390,13 +390,13 @@ void func_801575C8( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[7] = {
-    { func_801569A4, func_80156A00 },
-    { NULL, func_80156C24 },
+    { Map_StartSparkSource, Map_StepSparkSource },
+    { NULL, Map_StepSpark },
     { func_80156C9C, func_80156D70 },
-    { func_80156F94, func_80156FFC },
-    { NULL, func_8015724C },
-    { func_80157384, func_801573E0 },
-    { NULL, func_801575C8 },
+    { Map_StartActorSparks, Map_StepActorSparks },
+    { NULL, Map_StepActorSpark },
+    { Map_StartSparkSourceB, Map_StepSparkSourceB },
+    { NULL, Map_StepSparkB },
 };
 
 /*

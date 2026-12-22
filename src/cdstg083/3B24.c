@@ -148,7 +148,7 @@ func_80152F44
 
 Starts flake i again: 120 above the middle and 512 deep, at a random x in a band whose width
 follows the flake's timer D_80154744 (-99, never started, counts as 480), with a random shape
-(0..3) and fall speed (1..2), as cdstg098's func_8015861C
+(0..3) and fall speed (1..2), as cdstg098's Map_ResetFlake
 ================
 */
 void func_80152F44( s32 i )
@@ -175,14 +175,14 @@ void func_80152F44( s32 i )
 
 /*
 ================
-func_801530C0
+Map_StartFlakes
 
 Init handler: takes the first free record for handler n, clears the three turns and sets up the
 54 flakes: started by func_80152F44 (their timers D_80154744 are data), at scale 1, unturned,
-with a grey semi-transparent triangle per buffer (cdstg098's func_80158738 without the timers)
+with a grey semi-transparent triangle per buffer (cdstg098's Map_StartFlakes without the timers)
 ================
 */
-void func_801530C0( s32 n )
+void Map_StartFlakes( s32 n )
 {
     progRec_t   *rec;
     POLY_F3         *poly;
@@ -221,16 +221,16 @@ void func_801530C0( s32 n )
 
 /*
 ================
-func_80153240
+Map_StepFlakes
 
-Update handler: the 54 flakes, as cdstg098's func_801588EC: each one whose timer has run out
+Update handler: the 54 flakes, as cdstg098's Map_StepFlakes: each one whose timer has run out
 (-99: never) is placed in the view: its point turned by D_801568B0, then its own turn
 D_80155DF0 and scale D_80155A00 about it; its triangle (shape D_80155D60) goes into entry 1 of
 the second ordering table. It falls by its speed down to 152 and stays there (it does not start
 again); its turn moves on by a random 0..56 about x and y
 ================
 */
-void func_80153240( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepFlakes( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_F3 *poly;
@@ -301,12 +301,12 @@ void func_80153240( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80153858
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80153858( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -334,7 +334,7 @@ void func_801538B4( void )
     s32 actor;
 
     n = mainIface->script->vars[1].n;
-    actor = func_80153858( n );
+    actor = Map_FindActor( n );
     D_80155BB0[n].vx = mainIface->actors[actor].body.x - mainIface->layers[0]->scrollX - 160;
     D_80155BB0[n].vy = mainIface->actors[actor].body.z - mainIface->layers[0]->scrollY - 120;
     D_80155BB0[n].vz = 512;
@@ -376,12 +376,12 @@ void func_80153988( s32 n )
 
 /*
 ================
-func_80153A4C
+Map_IsAnimDone
 
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_80153A4C( progRec_t *rec )
+s32 Map_IsAnimDone( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -439,7 +439,7 @@ void func_80153A9C( progRec_t *rec )
         mainIface->fade->mode = 0x101;
         break;
     default:
-        if ( rec->unk_10 < 0 && func_80153A4C( rec ) ) {
+        if ( rec->unk_10 < 0 && Map_IsAnimDone( rec ) ) {
             rec->unk_10 = D_801547B0[rec->unk_8].unk_0;
             rec->anim->pos.vx = 320;
         }
@@ -516,7 +516,7 @@ void func_80153E00( progRec_t *rec )
 {
     switch ( rec->unk_10 ) {
     case 0:
-        if ( func_80153A4C( rec ) ) {
+        if ( Map_IsAnimDone( rec ) ) {
             rec->anim->flags = 0x1002;
             rec->anim->entry = 13;
             rec->unk_8 = 24;
@@ -532,7 +532,7 @@ void func_80153E00( progRec_t *rec )
         }
         break;
     case 2:
-        if ( func_80153A4C( rec ) ) {
+        if ( Map_IsAnimDone( rec ) ) {
             rec->id = 0;
         }
         break;
@@ -557,7 +557,7 @@ void func_80153EE0( progRec_t *rec )
         rec->anim->pos.vy = rec->unk_C;
     } else if ( rec->unk_10 < 0 ) {
         rec->anim->pos.vy--;
-        if ( func_80153A4C( rec ) ) {
+        if ( Map_IsAnimDone( rec ) ) {
             rec->id = 0;
         }
     }
@@ -581,7 +581,7 @@ void func_80153F8C( progRec_t *rec )
         rec->anim->pos.vy = rec->unk_C;
     } else if ( rec->unk_10 < 0 ) {
         rec->anim->pos.vy -= 3;
-        if ( func_80153A4C( rec ) ) {
+        if ( Map_IsAnimDone( rec ) ) {
             rec->id = 0;
         }
     }
@@ -638,7 +638,7 @@ void func_801540F4( progRec_t *rec )
         rec->anim->resId = 400;
         rec->anim->entry = 17;
         mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x9;
-    } else if ( rec->unk_10 < 0 && func_80153A4C( rec ) ) {
+    } else if ( rec->unk_10 < 0 && Map_IsAnimDone( rec ) ) {
         rec->id = 0;
     }
 }
@@ -698,7 +698,7 @@ void func_8015426C( progRec_t *rec )
         rec->anim->pos.vx = D_801547CC[rec->unk_8].unk_4 - mainIface->layers[0]->scrollX - 160;
         rec->anim->pos.vy = D_801547CC[rec->unk_8].unk_6 - mainIface->layers[0]->scrollY - 120;
         rec->unk_8++;
-    } else if ( rec->unk_10 < 0 && func_80153A4C( rec ) ) {
+    } else if ( rec->unk_10 < 0 && Map_IsAnimDone( rec ) ) {
         rec->unk_10 = D_801547CC[rec->unk_8].unk_0;
         rec->anim->pos.vx = 320;
         rec->anim->pos.vy = 0;
@@ -709,7 +709,7 @@ void func_8015426C( progRec_t *rec )
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[8] = {
     { (void (*)( s32 n ))func_80152B24, func_80152C2C },
-    { func_801530C0, func_80153240 },
+    { Map_StartFlakes, Map_StepFlakes },
     { func_80153988, func_80153A9C },
     { func_80153C70, func_80153E00 },
     { NULL, func_80153EE0 },

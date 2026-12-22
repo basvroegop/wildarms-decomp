@@ -5,17 +5,17 @@
 
 #include "cdstg/cdstg.h"
 
-void func_801539D8( s32 n );
-void func_80153A90( progRec_t *rec );
-void func_80153B90( s32 n );
-void func_80153C4C( progRec_t *rec );
-void func_80153D4C( s32 id );
-void func_80153D98( progRec_t *rec );
-void func_80153F64( progRec_t *rec );
-void func_80153FDC( s32 id );
-void func_80154028( progRec_t *rec );
-void func_801541C0( progRec_t *rec );
-void func_801539C0( void );
+void Map_StartTintFlicker( s32 n );
+void Map_StepTintFlicker( progRec_t *rec );
+void Map_StartRedFlicker( s32 n );
+void Map_StepRedFlicker( progRec_t *rec );
+void Map_StartSparkSource( s32 id );
+void Map_StepSparkSource( progRec_t *rec );
+void Map_StepSpark( progRec_t *rec );
+void Map_StartFlashSource( s32 id );
+void Map_StepFlashSource( progRec_t *rec );
+void Map_StepOneShot( progRec_t *rec );
+void Map_ToggleActorsHeld( void );
 int  main( int argc, char **argv );
 
 // this unit's .data

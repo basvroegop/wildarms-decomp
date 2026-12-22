@@ -68,7 +68,7 @@ func_8015A68C
 Update handler of func_8015A560's record: unless main's flags 0x40000000, the buffer's two
 sprites and their draw mode into entry 511 of the first ordering table, the second sprite's
 texture at the scroll (unk_8, unk_C) / 16 mod 256, the first's at (unk_14, unk_16) / 16 mod 256
-(the even part; the odd pixel moves the sprite instead, as cdstg017's func_8015BC28); unless
+(the even part; the odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen); unless
 main's flag 0x4 both scrolls move with the player's step, 16 per unit, plus 4 and 2
 ================
 */

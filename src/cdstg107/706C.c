@@ -50,7 +50,7 @@ void func_801561B0( s32 n )
             rec->id = n;
             rec->anim = NULL;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
-            // cdstg074's func_80155974
+            // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 64; j++ ) {
                     func_8015606C( j );
@@ -119,15 +119,15 @@ void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_801565C4
+Map_StartRisers
 
 Init handler: starts up to 16 free records with handler n, each with a random rise speed of
 16..47 in unk_16 and a random depth below the screen (unk_C, in 16ths), and its own animation
 record (resource 400, entry 28 or 29, grey 192) at a random x of -32..31 and that depth (as
-cdstg092's func_80153220)
+cdstg092's Map_StartRisers)
 ================
 */
-void func_801565C4( s32 n )
+void Map_StartRisers( s32 n )
 {
     progRec_t *rec;
     s32 count;
@@ -159,14 +159,14 @@ void func_801565C4( s32 n )
 
 /*
 ================
-func_801567B8
+Map_StepRisers
 
-Update handler of func_801565C4's records: unless main's flags 0xE0000004, the animation rises
+Update handler of Map_StartRisers's records: unless main's flags 0xE0000004, the animation rises
 by unk_16 a frame (in 16ths); once it is past the top it starts again at the bottom (y -136)
-with a random entry and x, or the record ends if it is turned off (as cdstg092's func_80153410)
+with a random entry and x, or the record ends if it is turned off (as cdstg092's Map_StepRisers)
 ================
 */
-void func_801567B8( progRec_t *rec )
+void Map_StepRisers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -191,7 +191,7 @@ void func_801567B8( progRec_t *rec )
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
     { func_801561B0, func_801562EC },
-    { func_801565C4, func_801567B8 },
+    { Map_StartRisers, Map_StepRisers },
 };
 
 /*

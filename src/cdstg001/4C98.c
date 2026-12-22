@@ -195,7 +195,7 @@ scroll moves on by 8 plus 16 times the player record's x and z steps
 
 Parked: exact except the frame. Retail has a 0x20-byte frame of which only the SVECTOR at sp+0
 is used: 16 unused bytes at sp+8 (a VECTOR's size), as in the grid updates of cdstg073 / 125
-(func_8015E8BC, func_80156C2C); no sibling has a real local in that slot (decision B2, deferred)
+(Map_StepTwinGrids, func_80156C2C); no sibling has a real local in that slot (decision B2, deferred)
 ================
 */
 void func_80153F40( progRec_t *rec, mapOts_t *arg, s32 buf )

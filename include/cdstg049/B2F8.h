@@ -17,14 +17,14 @@ typedef struct {
     s16         unk_12;
 } unkStage049Line_t;
 
-s32  func_8015B7BC( s32 kind );
-void func_8015A39C( s32 n );
-void func_8015A3E4( s32 n );
-s32  func_8015A430( s32 n );
-void func_8015A554( s32 n );
-void func_8015A824( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015AD2C( s32 n );
-void func_8015ADE8( progRec_t *rec, mapOts_t *arg, s32 buf );
+s32  Map_FindActor( s32 kind );
+void Map_SetFlag( s32 n );
+void Map_ClearFlag( s32 n );
+s32  Map_TestFlag( s32 n );
+void Map_StartWaveStrips( s32 n );
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartColourBackdrop( s32 n );
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015B10C( s32 i );
 void func_8015B354( s32 n );
 void func_8015B454( progRec_t *rec, mapOts_t *arg, s32 buf );

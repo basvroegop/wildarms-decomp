@@ -65,5 +65,21 @@ restLuckSteps = 0x8015D820; // size:0x30
 mainIface = 0x8015D7C8; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartWaveStrips = 0x8015BA10; // type:func
+Map_StepWaveStrips = 0x8015BD1C; // type:func
+Map_IsLeaderStanding = 0x8015C1D0; // type:func
+Map_ActorLungeDown = 0x8015C21C; // type:func
+Map_ActorFloorTrap = 0x8015C4DC; // type:func
+Map_ActorCrumblingFloor = 0x8015CA00; // type:func
+Map_StartTopShade = 0x8015CCA4; // type:func
+Map_StepTopShade = 0x8015CD54; // type:func
+Map_StartGreyMap = 0x8015CEDC; // type:func
+Map_StepGreyMap = 0x8015CF28; // type:func
+Map_IsText0Emiko = 0x8015D2A0; // type:func
+Map_IsText9Emiko = 0x8015D360; // type:func
+Map_PushTouchedActor = 0x8015D420; // type:func
+Map_PlaceJack = 0x8015D48C; // type:func
+Map_ToggleActorsHeld = 0x8015D4CC; // type:func
+Map_HealParty = 0x8015D4E4; // type:func
 mapHandlers = 0x8015D7EC;
 mapRecs = 0x80160018;

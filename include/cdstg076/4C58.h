@@ -18,7 +18,7 @@ typedef struct {
 // R7): its primitives and points, per buffer. guess: the end is open
 typedef struct {
     TILE                unk_0[2][2];    // two black tiles (func_80153C58)
-    SPRT                unk_40[2][10];  // ten sprites (func_80153DDC)
+    SPRT                unk_40[2][10];  // ten sprites (Map_StartColumnScroll)
     DR_MODE             unk_1D0[2];     // their draw mode
     DR_TWIN             unk_1E8[2][10]; // their texture windows
     DR_TWIN             unk_2D8[2];     // the whole page again
@@ -41,9 +41,9 @@ typedef struct {
 
 void func_80153C58( s32 n );
 void func_80153D38( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80153DDC( s32 n );
-void func_801540C0( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_80154358( void );
+void Map_StartColumnScroll( s32 n );
+void Map_StepColumnScroll( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StopColumnScroll( void );
 void func_8015448C( s32 n );
 void func_801545F0( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80154958( s32 n );
@@ -55,8 +55,8 @@ void func_80154DDC( s32 n );
 void func_80154F04( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_801550F4( s32 n );
 void func_801551A0( progRec_t *rec );
-void func_80155270( s32 n );
-void func_80155420( progRec_t *rec );
+void Map_StartDrifters( s32 n );
+void Map_StepDrifters( progRec_t *rec );
 void func_80155698( progRec_t *rec, s16 angle );
 void func_80155778( s32 n );
 void func_801558B4( progRec_t *rec );
@@ -75,7 +75,7 @@ extern mapHandler_t         mapHandlers[12]; // the program's effects, by number
 extern SVECTOR              D_80156648[4];  // the corners of a point's quad (func_801545F0)
 
 // this unit's .data (still asm)
-extern s16                  D_80156604[10]; // the kinds of func_80153DDC's sprites
+extern s16                  D_80156604[10]; // the kinds of Map_StartColumnScroll's sprites
 extern RECT                 D_80156618[6];  // per kind: its texture area (x, y used as u0, v0)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

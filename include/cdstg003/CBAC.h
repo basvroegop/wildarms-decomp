@@ -5,15 +5,15 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_8015C318( progRec_t *rec );
-void func_8015BBAC( s32 n );
-void func_8015BDA0( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015C168( s32 n );
-void func_8015C438( progRec_t *rec );
-void func_8015C704( s32 n );
-void func_8015C884( progRec_t *rec );
-void func_8015C368( progRec_t *src, s16 rise );
-void func_8015C9B4( progRec_t *rec );
+s32  Map_IsAnimDone( progRec_t *rec );
+void Map_StartSpriteField( s32 n );
+void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartOrbiters( s32 n );
+void Map_StepOrbiters( progRec_t *rec );
+void Map_StartTwinkles( s32 n );
+void Map_StepTwinkles( progRec_t *rec );
+void Map_SpawnTrail( progRec_t *src, s16 rise );
+void Map_StepTrail( progRec_t *rec );
 void func_8015C0B0( void );
 void func_8015CA9C( progRec_t *rec, s16 angle );
 void func_8015CB40( s32 n );
@@ -24,12 +24,12 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern POLY_FT4             D_8015D040[2][15];  // per buffer: func_8015BBAC's sprites
+extern POLY_FT4             D_8015D040[2][15];  // per buffer: Map_StartSpriteField's sprites
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 // this unit's .data (still asm)
-extern RECT                 D_8015CF54[3];  // the texture areas of func_8015BBAC's sprites
-extern mapSprite_t          D_8015CF6C[15]; // func_8015BBAC's sprite places
+extern RECT                 D_8015CF54[3];  // the texture areas of Map_StartSpriteField's sprites
+extern mapSprite_t          D_8015CF6C[15]; // Map_StartSpriteField's sprite places
 
 #endif /* CDSTG003_CBAC_H */

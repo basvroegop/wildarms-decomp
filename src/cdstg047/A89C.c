@@ -96,14 +96,14 @@ void func_8015989C( void )
 
 /*
 ================
-func_80159918
+Map_StartLeaderLight
 
 Init handler: a record of handler -n (turned off) is turned on again as n; else takes the first
 free record for handler n, and the first time also sets up both buffers' two textured quads
-(cdstg038's func_80158844 with other texels)
+(cdstg038's Map_StartLeaderLight with other texels)
 ================
 */
-void func_80159918( s32 n )
+void Map_StartLeaderLight( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
@@ -150,9 +150,9 @@ void func_80159918( s32 n )
 
 /*
 ================
-func_80159A7C
+Map_StepLeaderLight
 
-Update handler of func_80159918's record: unless main's flags 0x40000000, and while unk_8 is
+Update handler of Map_StartLeaderLight's record: unless main's flags 0x40000000, and while unk_8 is
 0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
 leader on the screen
 
@@ -160,7 +160,7 @@ The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: ret
 x's corners before it loads y's operands
 ================
 */
-void func_80159A7C( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long          *ot;
     fldPlace_t      *leader;
@@ -196,14 +196,15 @@ void func_80159A7C( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80159BD8
+Map_StartTintTimeline
 
 Init handler: a record of handler n has its counter unk_8 cleared; else the first free record
 takes handler n (unk_8 cleared) and main's colour fade stops (its components at 0), layer record
-0 getting flags 0x3. A record of handler 1 gets unk_8 1 (cdstg038's func_80158B04 with handler 1)
+0 getting flags 0x3. A record of handler 1 gets unk_8 1 (cdstg038's Map_StartTintTimeline with
+handler 1)
 ================
 */
-void func_80159BD8( s32 n )
+void Map_StartTintTimeline( s32 n )
 {
     progRec_t   *rec;
     s32             slot;
@@ -248,17 +249,17 @@ void func_80159BD8( s32 n )
 
 /*
 ================
-func_80159D00
+Map_StepTintTimeline
 
-Update handler of func_80159BD8's record: unless main's flags 0xE0000004 (a record turned off is
-freed), a timeline in frames (unk_8): at 0 main's colour fade starts towards grey 128 and the
-record viewClip is cleared; at 1080 the fade goes towards 64, at 1400 towards black; at 1416
+Update handler of Map_StartTintTimeline's record: unless main's flags 0xE0000004 (a record turned
+off is freed), a timeline in frames (unk_8): at 0 main's colour fade starts towards grey 128 and
+the record viewClip is cleared; at 1080 the fade goes towards 64, at 1400 towards black; at 1416
 towards grey 128 again, viewClip gets 2 and 0x60, 0x60, and the record of handler 1 has its
-counter cleared; at 1432 the fade stops at grey 128, layer record 0 gets flags 0x3 and the
-record ends (cdstg038's func_80158C2C with handler 1)
+counter cleared; at 1432 the fade stops at grey 128, layer record 0 gets flags 0x3 and the record
+ends (cdstg038's Map_StepTintTimeline with handler 1)
 ================
 */
-void func_80159D00( progRec_t *rec )
+void Map_StepTintTimeline( progRec_t *rec )
 {
     progRec_t   *other;
     s32             i;
@@ -328,15 +329,15 @@ void func_80159D00( progRec_t *rec )
 
 /*
 ================
-func_80159F5C
+Map_StartWaveStrips
 
 Init handler: records that run handler 3 switch to handler n; else takes the first free record
 for handler n, with its counters cleared and a random start line (0..236, a multiple of 4), and
 sets up both buffers' 120 semi-transparent textured strips and their texture windows (as
-cdstg059's func_80154DC0 with handler 3)
+cdstg059's Map_StartWaveStrips with handler 3)
 ================
 */
-void func_80159F5C( s32 n )
+void Map_StartWaveStrips( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -369,7 +370,7 @@ void func_80159F5C( s32 n )
             // no link, and code 0x2F once
             for ( buf = 0; buf < 2; buf++ ) {
                 // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
-                // one register, as cdstg035's func_8015A884
+                // one register, as cdstg035's Map_StartWaveStrips
                 for ( count = 0; count < 120; count++ ) {
                     poly = &D_8015AB18[buf][count];
                     poly->tag = 9 << 24;
@@ -385,15 +386,15 @@ void func_80159F5C( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", func_8015A268);
+INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", Map_StepWaveStrips);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_8015A268
+Map_StepWaveStrips
 
-Update handler of func_80159F5C's record: cdstg059's func_801550CC byte for byte (the draft is
-ported; cdstg035's wave, every other strip for handler 3)
+Update handler of Map_StartWaveStrips's record: cdstg059's Map_StepWaveStrips byte for byte (the
+draft is ported; cdstg035's wave, every other strip for handler 3)
 
 Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
 test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
@@ -402,7 +403,7 @@ with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two ins
 and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
 ================
 */
-void func_8015A268( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -464,9 +465,9 @@ void func_8015A268( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[3] = {
-    { func_80159918, func_80159A7C },
-    { func_80159BD8, func_80159D00 },
-    { func_80159F5C, func_8015A268 },
+    { Map_StartLeaderLight, Map_StepLeaderLight },
+    { Map_StartTintTimeline, Map_StepTintTimeline },
+    { Map_StartWaveStrips, Map_StepWaveStrips },
 };
 
 /*
@@ -493,13 +494,13 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015A7F4
+Map_PushTouchedActor
 
 The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
 direction
 ================
 */
-void func_8015A7F4( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 

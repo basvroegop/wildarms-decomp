@@ -40,12 +40,12 @@ INCLUDE_RODATA("asm/cdstg038/nonmatchings/83FC", D_801573E4);
 
 /*
 ================
-func_801573FC
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_801573FC( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -61,32 +61,32 @@ s32 func_801573FC( s32 kind )
 
 /*
 ================
-func_80157458
+Map_SetFlag
 
 Sets flag n of the game's flag words (gameFlags)
 ================
 */
-void func_80157458( s32 n )
+void Map_SetFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
 ================
-func_801574A0
+Map_TakeActorItem
 
 Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
 actor of kind script variable 1 to -1
 ================
 */
-void func_801574A0( void )
+void Map_TakeActorItem( void )
 {
     fldActor_t *actor;
 
     if ( mainIface->gameState->leader->touched != 0 ) {
-        func_80157458( 0x1E0 );
+        Map_SetFlag( 0x1E0 );
     }
-    actor = &mainIface->actors[func_801573FC( mainIface->script->vars[1].n )];
+    actor = &mainIface->actors[Map_FindActor( mainIface->script->vars[1].n )];
     actor->def->item = -1;
 }
 
@@ -428,14 +428,14 @@ void func_80157B24( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015846C
+Map_StartDiagonalFallers
 
 Init handler: takes the first 24 free records for handler n, each drifting left and down by a
 random multiple (1..4) of 4 sin 0x600 (in 16ths), with its own animation record
 (resource 400, entry 10 or 11) at a random place along the top
 ================
 */
-void func_8015846C( s32 n )
+void Map_StartDiagonalFallers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -470,15 +470,15 @@ void func_8015846C( s32 n )
 
 /*
 ================
-func_801586F4
+Map_StepDiagonalFallers
 
-Update handler of func_8015846C's records: unless main's flags 0xE0000004, the record's
+Update handler of Map_StartDiagonalFallers's records: unless main's flags 0xE0000004, the record's
 animation drifts left by unk_14 and down by unk_16 (in 16ths; the fractions kept in unk_1A,
 unk_1C); once it is past the bottom or the left edge, it starts again at a random x along the
 top, or ends if the record is turned off
 ================
 */
-void func_801586F4( progRec_t *rec )
+void Map_StepDiagonalFallers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -501,13 +501,13 @@ void func_801586F4( progRec_t *rec )
 
 /*
 ================
-func_80158844
+Map_StartLeaderLight
 
 Init handler: a record of handler -n (turned off) is turned on again as n; else takes the first
 free record for handler n, and the first time also sets up both buffers' two textured quads
 ================
 */
-void func_80158844( s32 n )
+void Map_StartLeaderLight( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
@@ -554,9 +554,9 @@ void func_80158844( s32 n )
 
 /*
 ================
-func_801589A8
+Map_StepLeaderLight
 
-Update handler of func_80158844's record: unless main's flags 0x40000000, and while unk_8 is
+Update handler of Map_StartLeaderLight's record: unless main's flags 0x40000000, and while unk_8 is
 0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
 leader on the screen
 
@@ -564,7 +564,7 @@ The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: ret
 x's corners before it loads y's operands
 ================
 */
-void func_801589A8( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long          *ot;
     fldPlace_t      *leader;
@@ -600,14 +600,14 @@ void func_801589A8( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80158B04
+Map_StartTintTimeline
 
 Init handler: a record of handler n has its counter unk_8 cleared; else the first free record
 takes handler n (unk_8 cleared) and main's colour fade stops (its components at 0), layer record
 0 getting flags 0x3. A record of handler 3 gets unk_8 1
 ================
 */
-void func_80158B04( s32 n )
+void Map_StartTintTimeline( s32 n )
 {
     progRec_t   *rec;
     s32             slot;
@@ -652,17 +652,17 @@ void func_80158B04( s32 n )
 
 /*
 ================
-func_80158C2C
+Map_StepTintTimeline
 
-Update handler of func_80158B04's record: unless main's flags 0xE0000004 (a record turned off is
-freed), a timeline in frames (unk_8): at 0 main's colour fade starts towards grey 128 and the
-record viewClip is cleared; at 1080 the fade goes towards 64, at 1400 towards black; at 1416
+Update handler of Map_StartTintTimeline's record: unless main's flags 0xE0000004 (a record turned
+off is freed), a timeline in frames (unk_8): at 0 main's colour fade starts towards grey 128 and
+the record viewClip is cleared; at 1080 the fade goes towards 64, at 1400 towards black; at 1416
 towards grey 128 again, viewClip gets 2 and 0x60, 0x60, and the record of handler 3 has its
-counter cleared; at 1432 the fade stops at grey 128, layer record 0 gets flags 0x3 and the
-record ends
+counter cleared; at 1432 the fade stops at grey 128, layer record 0 gets flags 0x3 and the record
+ends
 ================
 */
-void func_80158C2C( progRec_t *rec )
+void Map_StepTintTimeline( progRec_t *rec )
 {
     progRec_t   *other;
     s32             i;
@@ -732,12 +732,12 @@ void func_80158C2C( progRec_t *rec )
 
 /*
 ================
-func_80158E88
+Map_StartKnockBack
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation
 ================
 */
-void func_80158E88( s32 id )
+void Map_StartKnockBack( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -754,10 +754,10 @@ void func_80158E88( s32 id )
 
 /*
 ================
-func_80158ED0
+Map_StepKnockBack
 ================
 */
-void func_80158ED0( progRec_t *rec )
+void Map_StepKnockBack( progRec_t *rec )
 {
     mainIface->requests = MAPREQ_KNOCK_BACK;
     rec->id = 0;
@@ -766,10 +766,10 @@ void func_80158ED0( progRec_t *rec )
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[5] = {
     { func_8015752C, func_80157B24 },
-    { func_8015846C, func_801586F4 },
-    { func_80158844, func_801589A8 },
-    { func_80158B04, func_80158C2C },
-    { func_80158E88, func_80158ED0 },
+    { Map_StartDiagonalFallers, Map_StepDiagonalFallers },
+    { Map_StartLeaderLight, Map_StepLeaderLight },
+    { Map_StartTintTimeline, Map_StepTintTimeline },
+    { Map_StartKnockBack, Map_StepKnockBack },
 };
 
 /*
@@ -796,10 +796,10 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_80158F98
+Map_SetHurtSound
 ================
 */
-void func_80158F98( void )
+void Map_SetHurtSound( void )
 {
     mainIface->requests = MAPREQ_HURT_SOUND | SND_MAP | 0x6;
 }

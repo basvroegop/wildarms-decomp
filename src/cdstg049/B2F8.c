@@ -109,36 +109,36 @@ void func_8015A2F8( void )
 
 /*
 ================
-func_8015A39C
+Map_SetFlag
 
 Sets flag n of the game's flag words (gameFlags)
 ================
 */
-void func_8015A39C( s32 n )
+void Map_SetFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
 ================
-func_8015A3E4
+Map_ClearFlag
 
 Clears flag n of the game's flag words (gameFlags)
 ================
 */
-void func_8015A3E4( s32 n )
+void Map_ClearFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] &= ~( 1 << ( n % 32 ) );
 }
 
 /*
 ================
-func_8015A430
+Map_TestFlag
 
 Flag n of the game's flag words (gameFlags): -1 if set, else 0
 ================
 */
-s32 func_8015A430( s32 n )
+s32 Map_TestFlag( s32 n )
 {
     u32 flag;
 
@@ -157,17 +157,17 @@ the exit, so it falls off the end with no return, as retail
 */
 s32 func_8015A47C( void )
 {
-    if ( func_8015A430( 0x487 ) == 0 ) {
+    if ( Map_TestFlag( 0x487 ) == 0 ) {
         mainIface->gameState->places[0].body.x = 0x280;
         mainIface->gameState->places[0].body.z = 0x28C;
         mainIface->gameState->places[0].body.dir = 12;
     }
-    if ( func_8015A430( 0x488 ) == 0 ) {
+    if ( Map_TestFlag( 0x488 ) == 0 ) {
         mainIface->gameState->places[1].body.x = 0x293;
         mainIface->gameState->places[1].body.z = 0x297;
         mainIface->gameState->places[1].body.dir = 18;
     }
-    if ( func_8015A430( 0x489 ) == 0 ) {
+    if ( Map_TestFlag( 0x489 ) == 0 ) {
         mainIface->gameState->places[2].body.x = 0x26D;
         mainIface->gameState->places[2].body.z = 0x297;
         mainIface->gameState->places[2].body.dir = 6;
@@ -176,14 +176,14 @@ s32 func_8015A47C( void )
 
 /*
 ================
-func_8015A554
+Map_StartWaveStrips
 
 Init handler: takes the first free record for handler n, with its counters cleared and a random
 start line (0..236, a multiple of 4), and sets up both buffers' 120 semi-transparent strips and
-their texture windows (cdstg059's func_80154DC0 without its handler switch)
+their texture windows (cdstg059's Map_StartWaveStrips without its handler switch)
 ================
 */
-void func_8015A554( s32 n )
+void Map_StartWaveStrips( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -221,16 +221,16 @@ void func_8015A554( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015A824);
+INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", Map_StepWaveStrips);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_8015A824
+Map_StepWaveStrips
 
-Update handler of func_8015A554's record: cdstg059's wave (func_801550CC) without the handler
-switch, every other strip unless the record runs handler 1, its brightness unk_8 rising by 2 to
-0xC0
+Update handler of Map_StartWaveStrips's record: cdstg059's wave (Map_StepWaveStrips) without the
+handler switch, every other strip unless the record runs handler 1, its brightness unk_8 rising by
+2 to 0xC0
 
 Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
 test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
@@ -239,7 +239,7 @@ with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two ins
 and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
 ================
 */
-void func_8015A824( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -305,13 +305,14 @@ void func_8015A824( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015AD2C
+Map_StartColourBackdrop
 
 Init handler: takes the first free record for handler n, with unk_8 and the three colour phases
-cleared, and sets up both buffers' screen quad and its draw mode (as cdstg040's func_8015E06C)
+cleared, and sets up both buffers' screen quad and its draw mode (as cdstg040's
+Map_StartColourBackdrop)
 ================
 */
-void func_8015AD2C( s32 n )
+void Map_StartColourBackdrop( s32 n )
 {
     progRec_t   *rec;
     POLY_G4         *poly;
@@ -342,15 +343,15 @@ void func_8015AD2C( s32 n )
 
 /*
 ================
-func_8015ADE8
+Map_StepColourBackdrop
 
-Update handler of func_8015AD2C's record: unless main's flags 0x40000000, adds the buffer's
-screen quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue swing
-with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400;
-cdstg084's func_80155900 without its colour offsets)
+Update handler of Map_StartColourBackdrop's record: unless main's flags 0x40000000, adds the
+buffer's screen quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue
+swing with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to
+0x400; cdstg084's Map_StepColourBackdrop without its colour offsets)
 ================
 */
-void func_8015ADE8( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     POLY_G4     *poly;
     u_long      *ot;
@@ -509,12 +510,12 @@ void func_8015B454( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015B7BC
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_8015B7BC( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -548,11 +549,11 @@ void func_8015B818( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            id = func_8015B7BC( mainIface->script->vars[0].n + 87 );
+            id = Map_FindActor( mainIface->script->vars[0].n + 87 );
             rec->unk_14 = mainIface->actors[id].body.x;
             rec->unk_16 = mainIface->actors[id].body.z;
             rec->unk_18 = id;
-            id = func_8015B7BC( mainIface->script->vars[1].n + 87 );
+            id = Map_FindActor( mainIface->script->vars[1].n + 87 );
             rec->unk_1A = mainIface->actors[id].body.x;
             rec->unk_1C = mainIface->actors[id].body.z;
             rec->unk_1E = id;
@@ -633,8 +634,8 @@ void func_8015B96C( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[4] = {
-    { func_8015A554, func_8015A824 },
-    { func_8015AD2C, func_8015ADE8 },
+    { Map_StartWaveStrips, Map_StepWaveStrips },
+    { Map_StartColourBackdrop, Map_StepColourBackdrop },
     { func_8015B354, func_8015B454 },
     { func_8015B818, func_8015B96C },
 };

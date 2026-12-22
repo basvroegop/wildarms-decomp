@@ -104,14 +104,14 @@ void func_80159B84( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80159D28
+Map_ActorSway
 
 Actor behaviour: the actor sways in x about the place it had when it started (unk_9C), its
 offset unk_9E going up by 2 a frame to 80 (state unk_8D 1) and down by 2 to -80 (state 2); it
 starts going up when run with n 2, else down. Run with n 4, the actor keeps its place
 ================
 */
-void func_80159D28( s32 n, fldActor_t *actor )
+void Map_ActorSway( s32 n, fldActor_t *actor )
 {
     fldBody_t *body;
 
@@ -142,15 +142,15 @@ void func_80159D28( s32 n, fldActor_t *actor )
 
 /*
 ================
-func_80159E04
+Map_StartLeaderAnim
 
 Init handler: takes the first free record for handler n and gives it its own animation record
 (resource 400, entry 25) at the party leader's place on the screen (layer record 0's offsets,
-160 and 104 off), then sets main's flags word unk_60 to 0x01040000 (cdstg057's func_80159D94
+160 and 104 off), then sets main's flags word unk_60 to 0x01040000 (cdstg057's Map_StartLeaderAnim
 with another entry and the flags)
 ================
 */
-void func_80159E04( s32 n )
+void Map_StartLeaderAnim( s32 n )
 {
     progRec_t   *rec;
     fldPlace_t      *leader;
@@ -179,12 +179,12 @@ void func_80159E04( s32 n )
 
 /*
 ================
-func_80159EF4
+Map_IsAnimDone
 
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_80159EF4( progRec_t *rec )
+s32 Map_IsAnimDone( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -201,28 +201,28 @@ s32 func_80159EF4( progRec_t *rec )
 
 /*
 ================
-func_80159F44
+Map_StepLeaderAnim
 
 Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its animation is
 done
 ================
 */
-void func_80159F44( progRec_t *rec )
+void Map_StepLeaderAnim( progRec_t *rec )
 {
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) )
-         && func_80159EF4( rec ) ) {
+         && Map_IsAnimDone( rec ) ) {
         rec->id = 0;
     }
 }
 
 /*
 ================
-func_80159F98
+Map_StartKnockBack
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation
 ================
 */
-void func_80159F98( s32 id )
+void Map_StartKnockBack( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -239,10 +239,10 @@ void func_80159F98( s32 id )
 
 /*
 ================
-func_80159FE0
+Map_StepKnockBack
 ================
 */
-void func_80159FE0( progRec_t *rec )
+void Map_StepKnockBack( progRec_t *rec )
 {
     mainIface->requests = MAPREQ_KNOCK_BACK;
     rec->id = 0;
@@ -250,12 +250,12 @@ void func_80159FE0( progRec_t *rec )
 
 /*
 ================
-func_80159FF8
+Map_HurtParty
 
 Every party character's unk_4 down by 42, to 1 at the least
 ================
 */
-void func_80159FF8( void )
+void Map_HurtParty( void )
 {
     gameState_t *game;
     s32 i;
@@ -276,11 +276,11 @@ void func_80159FF8( void )
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[6] = {
     { func_80159A84, func_80159B84 },
-    { NULL, func_80159D28 },
-    { NULL, func_80159D28 },
-    { NULL, func_80159D28 },
-    { func_80159E04, func_80159F44 },
-    { func_80159F98, func_80159FE0 },
+    { NULL, Map_ActorSway },
+    { NULL, Map_ActorSway },
+    { NULL, Map_ActorSway },
+    { Map_StartLeaderAnim, Map_StepLeaderAnim },
+    { Map_StartKnockBack, Map_StepKnockBack },
 };
 
 /*

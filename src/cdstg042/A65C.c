@@ -6,10 +6,10 @@
 
 /*
 ================
-func_8015965C
+Map_SetHurtSound
 ================
 */
-void func_8015965C( void )
+void Map_SetHurtSound( void )
 {
     mainIface->requests = MAPREQ_HURT_SOUND | SND_MAP | 0xA;
 }

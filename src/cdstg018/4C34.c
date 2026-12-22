@@ -56,25 +56,25 @@ INCLUDE_RODATA("asm/cdstg018/nonmatchings/4C34", D_8015109C);
 
 /*
 ================
-func_80153C34
+Map_SetFootprintSound
 ================
 */
-void func_80153C34( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0xA;
 }
 
 /*
 ================
-func_80153C4C
+Map_StartLightBeams
 
 Init handler: a record of handler -n (turned off) is turned on again as n; else the first free
 record takes handler n, and the first time also sets up both buffers' six semi-transparent
 quads (three pairs, each lit at a different corner) and their draw mode (as cdstg037's
-func_8015DCFC)
+Map_StartLightBeams)
 ================
 */
-void func_80153C4C( s32 n )
+void Map_StartLightBeams( s32 n )
 {
     progRec_t   *rec;
     POLY_G4         *poly;
@@ -129,16 +129,16 @@ void func_80153C4C( s32 n )
 
 /*
 ================
-func_80153DF0
+Map_StepLightBeams
 
-Update handler of func_80153C4C's record: unless main's flags 0x60000000 (a record turned off is
-freed), places the six quads at their corners of D_80155868 about the spot D_8015580C of the
-interface's unk_30, in map coordinates, and adds them and their draw mode to entry 1 of the
-fourth ordering table (as cdstg037's func_8015DE5C). The corners are locals of their own:
+Update handler of Map_StartLightBeams's record: unless main's flags 0x60000000 (a record turned
+off is freed), places the six quads at their corners of D_80155868 about the spot D_8015580C of
+the interface's unk_30, in map coordinates, and adds them and their draw mode to entry 1 of the
+fourth ordering table (as cdstg037's Map_StepLightBeams). The corners are locals of their own:
 retail reads all eight before it stores any
 ================
 */
-void func_80153DF0( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     s32     spot;
@@ -186,14 +186,14 @@ void func_80153DF0( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_8015407C
+Map_StartTwoLayerScroll
 
 Init handler: takes the first free record for handler n with unk_C and unk_1C at -0x800, and
 sets up both buffers' two sprites (320 x 384, each with a texture window of its 128 x 128
 tile), their draw mode, and a texture window of the whole page after them
 ================
 */
-void func_8015407C( s32 n )
+void Map_StartTwoLayerScroll( s32 n )
 {
     RECT            tw[3] = { { 0, 0, 128, 128 }, { 0, 128, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -234,16 +234,16 @@ void func_8015407C( s32 n )
 
 /*
 ================
-func_801542FC
+Map_StepTwoLayerScroll
 
-Update handler of func_8015407C's record: adds the buffer's page window, both sprites with
+Update handler of Map_StartTwoLayerScroll's record: adds the buffer's page window, both sprites with
 their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at
 unk_C / 16 and unk_1C / 16 below the screen offset. While script variable 4 is 0, variable 3
 (their brightness) goes up by 1 a frame to 0x80. Both offsets scroll against the player's z
 step, the second at half the speed, and wrap in -0x800..0
 ================
 */
-void func_801542FC( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SPRT        *sprt;
     u_long      *ot;
@@ -520,12 +520,12 @@ void func_80154FD4( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_801552A0
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_801552A0( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -541,14 +541,14 @@ s32 func_801552A0( s32 kind )
 
 /*
 ================
-func_801552FC
+Map_StartActorGlide
 
 Init handler: takes the first free record for handler n, without an animation, at the place of
 the actor of kind 58, 32 on in z (in 16ths), with a step of 4 per unit in the direction of
-script variable 5 (unk_14 its sine, unk_16 its cosine part; as cdstg087's func_801567C4)
+script variable 5 (unk_14 its sine, unk_16 its cosine part; as cdstg087's Map_StartActorGlide)
 ================
 */
-void func_801552FC( s32 n )
+void Map_StartActorGlide( s32 n )
 {
     progRec_t   *rec;
     s32             actor;
@@ -560,7 +560,7 @@ void func_801552FC( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            actor = func_801552A0( 58 );
+            actor = Map_FindActor( 58 );
             rec->unk_8 = mainIface->actors[actor].body.x << 4;
             rec->unk_C = ( mainIface->actors[actor].body.z + 32 ) << 4;
             dir = mainIface->script->vars[5].n;
@@ -573,14 +573,14 @@ void func_801552FC( s32 n )
 
 /*
 ================
-func_80155420
+Map_StepActorGlide
 
-Update handler of func_801552FC's record: unless main's flags 0x60000000, puts the actor of kind
-59 at the record's place, then moves the place by its step. A record with a negative id ends
-(as cdstg088's func_801530AC)
+Update handler of Map_StartActorGlide's record: unless main's flags 0x60000000, puts the actor of
+kind 59 at the record's place, then moves the place by its step. A record with a negative id ends
+(as cdstg088's Map_StepActorGlide)
 ================
 */
-void func_80155420( progRec_t *rec )
+void Map_StepActorGlide( progRec_t *rec )
 {
     s32 actor;
 
@@ -591,7 +591,7 @@ void func_80155420( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    actor = func_801552A0( 59 );
+    actor = Map_FindActor( 59 );
     mainIface->actors[actor].body.x = rec->unk_8 / 16;
     mainIface->actors[actor].body.z = rec->unk_C / 16;
     rec->unk_8 += rec->unk_14;
@@ -600,10 +600,10 @@ void func_80155420( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[4] = {
-    { func_80153C4C, func_80153DF0 },
-    { func_8015407C, func_801542FC },
+    { Map_StartLightBeams, Map_StepLightBeams },
+    { Map_StartTwoLayerScroll, Map_StepTwoLayerScroll },
     { func_80154AB8, func_80154FD4 },
-    { func_801552FC, func_80155420 },
+    { Map_StartActorGlide, Map_StepActorGlide },
 };
 
 /*

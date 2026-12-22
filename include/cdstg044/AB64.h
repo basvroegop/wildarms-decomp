@@ -5,19 +5,20 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80159B64( s32 kind );
-void func_80159BC0( void );
-s32  func_8015A074( void );
-void func_80159C78( s32 n );
-void func_80159EB0( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8015A0A8( s32 n, fldActor_t *actor );
-void func_8015A34C( progRec_t *rec );
-void func_8015A450( s32 n );
-void func_8015A570( progRec_t *rec );
+s32  Map_FindActor( s32 kind );
+void Map_ProjectActors( void );
+s32  Map_IsLeaderShown( void );
+void Map_StartTiledScroll( s32 n );
+void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor );
+void Map_PlaceDrifter( progRec_t *rec );
+void Map_StartDriftField( s32 n );
+void Map_StepDriftField( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)
-extern s8                   D_8015A9D0[32]; // the shake of func_8015A0A8's actor: x offsets
+extern s8                   D_8015A9D0[32]; // the shake of Map_ActorCrumblingFloor's actor: x
+                                            // offsets
 
 // this unit's .data
 extern mapHandler_t         mapHandlers[3]; // the program's effects, by number

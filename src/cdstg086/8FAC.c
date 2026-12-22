@@ -7,23 +7,23 @@
 
 /*
 ================
-func_80157FAC
+Map_ToggleActorsHeld
 ================
 */
-void func_80157FAC( void )
+void Map_ToggleActorsHeld( void )
 {
     mainIface->requests = MAPREQ_TOGGLE_RUNF | RUNF_ACTORS_HELD;
 }
 
 /*
 ================
-func_80157FC4
+Map_StartTintFlicker
 
 Init handler: takes the first free record for handler n, brightness 128 moving by 2 (turning
 by -1), and starts main's colour fade (mapTint) at grey 128
 ================
 */
-void func_80157FC4( s32 n )
+void Map_StartTintFlicker( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -48,14 +48,14 @@ void func_80157FC4( s32 n )
 
 /*
 ================
-func_8015807C
+Map_StepTintFlicker
 
-Update handler of func_80157FC4's record: a record turned off (unk_4 < 0) is freed; else moves
-the brightness unk_14 by unk_18 and turns back (at twice unk_16) once it leaves 104..176; the
-first two components of main's colour fade get it
+Update handler of Map_StartTintFlicker's record: a record turned off (unk_4 < 0) is freed; else
+moves the brightness unk_14 by unk_18 and turns back (at twice unk_16) once it leaves 104..176;
+the first two components of main's colour fade get it
 ================
 */
-void func_8015807C( progRec_t *rec )
+void Map_StepTintFlicker( progRec_t *rec )
 {
     mapTint_t *fade;
 
@@ -85,13 +85,13 @@ void func_8015807C( progRec_t *rec )
 
 /*
 ================
-func_8015817C
+Map_StartRedFlicker
 
 Init handler: takes the first free record for handler n, brightness 128 moving by 2 (turning
 by -1), and starts main's colour fade (mapTint) at 240, 128, 128
 ================
 */
-void func_8015817C( s32 n )
+void Map_StartRedFlicker( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -116,13 +116,13 @@ void func_8015817C( s32 n )
 
 /*
 ================
-func_80158238
+Map_StepRedFlicker
 
-Update handler of func_8015817C's record: as func_8015807C, within 88..128, for the last two
-components of main's colour fade
+Update handler of Map_StartRedFlicker's record: as Map_StepTintFlicker, within 88..128, for the
+last two components of main's colour fade
 ================
 */
-void func_80158238( progRec_t *rec )
+void Map_StepRedFlicker( progRec_t *rec )
 {
     mapTint_t *fade;
 
@@ -152,13 +152,13 @@ void func_80158238( progRec_t *rec )
 
 /*
 ================
-func_80158338
+Map_StartSparkSource
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
 unk_10 cleared
 ================
 */
-void func_80158338( s32 id )
+void Map_StartSparkSource( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -176,14 +176,14 @@ void func_80158338( s32 id )
 
 /*
 ================
-func_80158384
+Map_StepSparkSource
 
 Update handler: a record turned off (unk_4 < 0) is freed; else every fourth frame gives the
 first free record handler 4 at a random place (x 96..216, y 112..168, in steps of 8), with its
 own animation record (resource 402, entry 13) there on the screen
 ================
 */
-void func_80158384( progRec_t *rec )
+void Map_StepSparkSource( progRec_t *rec )
 {
     progRec_t   *spark;
     s32             i;
@@ -217,13 +217,13 @@ void func_80158384( progRec_t *rec )
 
 /*
 ================
-func_80158550
+Map_StepSpark
 
-Update handler of func_80158384's records: keeps the animation at the record's place on the
+Update handler of Map_StepSparkSource's records: keeps the animation at the record's place on the
 screen, for 31 frames
 ================
 */
-void func_80158550( progRec_t *rec )
+void Map_StepSpark( progRec_t *rec )
 {
     rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
     rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
@@ -234,13 +234,13 @@ void func_80158550( progRec_t *rec )
 
 /*
 ================
-func_801585C8
+Map_StartFlashSource
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
 unk_10 cleared
 ================
 */
-void func_801585C8( s32 id )
+void Map_StartFlashSource( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -258,14 +258,14 @@ void func_801585C8( s32 id )
 
 /*
 ================
-func_80158614
+Map_StepFlashSource
 
 Update handler: a record turned off (unk_4 < 0) is freed; else every fourth frame gives the
 first free record handler 6 with its own animation record (resource 402, entry 16) at a random
 place on the screen (steps of 16)
 ================
 */
-void func_80158614( progRec_t *rec )
+void Map_StepFlashSource( progRec_t *rec )
 {
     progRec_t   *spark;
     s32             i;
@@ -297,12 +297,12 @@ void func_80158614( progRec_t *rec )
 
 /*
 ================
-func_801587AC
+Map_StepOneShot
 
-Update handler of func_80158614's records: ends them after 40 frames
+Update handler of Map_StepFlashSource's records: ends them after 40 frames
 ================
 */
-void func_801587AC( progRec_t *rec )
+void Map_StepOneShot( progRec_t *rec )
 {
     if ( ++rec->unk_10 >= 40 ) {
         rec->id = 0;
@@ -311,12 +311,12 @@ void func_801587AC( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[6] = {
-    { func_80157FC4, func_8015807C },
-    { func_8015817C, func_80158238 },
-    { func_80158338, func_80158384 },
-    { NULL, func_80158550 },
-    { func_801585C8, func_80158614 },
-    { NULL, func_801587AC },
+    { Map_StartTintFlicker, Map_StepTintFlicker },
+    { Map_StartRedFlicker, Map_StepRedFlicker },
+    { Map_StartSparkSource, Map_StepSparkSource },
+    { NULL, Map_StepSpark },
+    { Map_StartFlashSource, Map_StepFlashSource },
+    { NULL, Map_StepOneShot },
 };
 
 /*

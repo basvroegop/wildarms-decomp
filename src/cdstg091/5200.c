@@ -7,12 +7,12 @@
 
 /*
 ================
-func_80154200
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80154200( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -28,13 +28,13 @@ s32 func_80154200( s32 kind )
 
 /*
 ================
-func_8015425C
+Map_StartSparkSource
 
 Init handler: takes the first free record for handler n, for the actor of the kind in script
 variable 0 (unk_18), with unk_10 cleared
 ================
 */
-void func_8015425C( s32 n )
+void Map_StartSparkSource( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -45,7 +45,7 @@ void func_8015425C( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_10 = 0;
-            rec->unk_18 = func_80154200( mainIface->script->vars[0].n );
+            rec->unk_18 = Map_FindActor( mainIface->script->vars[0].n );
             return;
         }
     }
@@ -53,7 +53,7 @@ void func_8015425C( s32 n )
 
 /*
 ================
-func_801542DC
+Map_StepSparkSource
 
 Update handler: each frame, takes the first free record for handler 2 at a random place by the
 actor of the kind in script variable 0 (x -64..56 in steps of 8, z 80..95 past it), with its
@@ -62,7 +62,7 @@ unk_10. A record with a negative id ends. The two sums are spelled so that GCC's
 retail's terms (x - 64, rand() % 16 + 80), as in cdstg051's spark spawner
 ================
 */
-void func_801542DC( progRec_t *rec )
+void Map_StepSparkSource( progRec_t *rec )
 {
     progRec_t   *spark;
     s32             actor;
@@ -73,7 +73,7 @@ void func_801542DC( progRec_t *rec )
         return;
     }
     spark = mapRecs;
-    actor = func_80154200( mainIface->script->vars[0].n );
+    actor = Map_FindActor( mainIface->script->vars[0].n );
     for ( i = 0; i < 32; i++, spark++ ) {
         if ( spark->id == 0 ) {
             spark->id = 2;
@@ -98,13 +98,13 @@ void func_801542DC( progRec_t *rec )
 
 /*
 ================
-func_801544E4
+Map_StepSpark
 
 Update handler: keeps the animation at the record's place on the screen, and ends the record
 after 25 frames
 ================
 */
-void func_801544E4( progRec_t *rec )
+void Map_StepSpark( progRec_t *rec )
 {
     rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
     rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
@@ -115,8 +115,8 @@ void func_801544E4( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
-    { func_8015425C, func_801542DC },
-    { NULL, func_801544E4 },
+    { Map_StartSparkSource, Map_StepSparkSource },
+    { NULL, Map_StepSpark },
 };
 
 /*

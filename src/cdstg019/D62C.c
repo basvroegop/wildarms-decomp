@@ -52,16 +52,16 @@ void func_8015C684( void )
 
 /*
 ================
-func_8015C73C
+Map_StartOrbiters
 
-Init handler (as cdstg003's func_8015C168, the animation start written out): takes the first
+Init handler (as cdstg003's Map_StartOrbiters, the animation start written out): takes the first
 two free records for handler n at the party leader's place (unk_14, unk_16), each with its own
 angle (0 and 0x800, unk_18), unk_1C 5 + its number, unk_1E and unk_8 cleared, and animation
 record i (resource 403, entry 6) 24 out from the place along the angle; then the free records
 become risers (func_8015C684)
 ================
 */
-void func_8015C73C( s32 n )
+void Map_StartOrbiters( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -101,12 +101,12 @@ void func_8015C73C( s32 n )
 
 /*
 ================
-func_8015C938
+Map_IsAnimDone
 
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_8015C938( progRec_t *rec )
+s32 Map_IsAnimDone( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -123,15 +123,15 @@ s32 func_8015C938( progRec_t *rec )
 
 /*
 ================
-func_8015C988
+Map_SpawnTrail
 
 Starts the first record of handler 4 that is not running (unk_18 0) at the place of src's
 animation, in map coordinates (layer record 0's offsets and the half screen added): its
-animation from the start, unk_18 1, and unk_1E 1 when rise is set (func_8015D000 then moves
+animation from the start, unk_18 1, and unk_1E 1 when rise is set (Map_StepTrail then moves
 it down by 2 a frame)
 ================
 */
-void func_8015C988( progRec_t *src, s16 rise )
+void Map_SpawnTrail( progRec_t *src, s16 rise )
 {
     fldLayer_t      *layer;
     progRec_t   *rec;
@@ -157,17 +157,17 @@ void func_8015C988( progRec_t *src, s16 rise )
 
 /*
 ================
-func_8015CA58
+Map_StepOrbiters
 
-Update handler of func_8015C73C's records (as cdstg003's func_8015C438, with two flying states
-less): unless main's flags 0xE0000004, state 0 waits for func_8015C938 and starts the animation
-(entry 5); state 1 circles the place (unk_14, unk_16) 24 out, the angle unk_18 going down 0x40 a
-frame, until unk_1C turns are done; then state 2 flies off in a straight line from the place, in
-16ths, for 64 frames (the record is freed then). Every 4th frame of a running record
-func_8015C988 starts a riser from it
+Update handler of Map_StartOrbiters's records (as cdstg003's Map_StepOrbiters, with two flying
+states less): unless main's flags 0xE0000004, state 0 waits for Map_IsAnimDone and starts the
+animation (entry 5); state 1 circles the place (unk_14, unk_16) 24 out, the angle unk_18 going
+down 0x40 a frame, until unk_1C turns are done; then state 2 flies off in a straight line from the
+place, in 16ths, for 64 frames (the record is freed then). Every 4th frame of a running record
+Map_SpawnTrail starts a riser from it
 ================
 */
-void func_8015CA58( progRec_t *rec )
+void Map_StepOrbiters( progRec_t *rec )
 {
     fldLayer_t      *layer;
     s32             angle;
@@ -178,7 +178,7 @@ void func_8015CA58( progRec_t *rec )
     }
     switch ( rec->unk_1E ) {
     case 0:
-        if ( func_8015C938( rec ) ) {
+        if ( Map_IsAnimDone( rec ) ) {
             rec->unk_1E = 1;
             rec->anim->frame = -1;
             rec->anim->hold = 0;
@@ -212,21 +212,21 @@ void func_8015CA58( progRec_t *rec )
         break;
     }
     if ( !( ++rec->unk_8 & 3 ) && rec->unk_1E != 0 ) {
-        func_8015C988( rec, 0 );
+        Map_SpawnTrail( rec, 0 );
     }
 }
 
 /*
 ================
-func_8015CD24
+Map_StartTwinkles
 
-Init handler (as cdstg003's func_8015C704, at a fixed place and with the animation start written
+Init handler (as cdstg003's Map_StartTwinkles, at a fixed place and with the animation start written
 out): takes the first two free records for handler n at the place (0x230, 0x2E6) (unk_14,
 unk_16), with delays of 20 and 30 frames (unk_18) and animation record i (resource 403, mode 1,
 entry 7) at a random spot by the place on the screen (x 0..31, y 0..47 past it)
 ================
 */
-void func_8015CD24( s32 n )
+void Map_StartTwinkles( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -260,14 +260,14 @@ void func_8015CD24( s32 n )
 
 /*
 ================
-func_8015CECC
+Map_StepTwinkles
 
 Update handler: unless main's flags 0xE0000004, every 20 frames (unk_18) the animation starts
 again at a new random spot by the record's place (unk_14, unk_16). A record with a negative id
-ends (as cdstg003's func_8015C884)
+ends (as cdstg003's Map_StepTwinkles)
 ================
 */
-void func_8015CECC( progRec_t *rec )
+void Map_StepTwinkles( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -290,15 +290,15 @@ void func_8015CECC( progRec_t *rec )
 
 /*
 ================
-func_8015D000
+Map_StepTrail
 
-Update handler of the records func_8015C988 starts: unless main's flags 0xE0000004, while
+Update handler of the records Map_SpawnTrail starts: unless main's flags 0xE0000004, while
 running (unk_18) the animation is drawn at the record's place (unk_14, unk_16) less layer record
 0's offsets and the half screen, moving down by 2 a frame when unk_1E is 1, until it has played
-(func_8015C938). A record with a negative id ends
+(Map_IsAnimDone). A record with a negative id ends
 ================
 */
-void func_8015D000( progRec_t *rec )
+void Map_StepTrail( progRec_t *rec )
 {
     fldLayer_t      *layer;
 
@@ -313,7 +313,7 @@ void func_8015D000( progRec_t *rec )
     if ( rec->unk_18 == 0 ) {
         return;
     }
-    if ( func_8015C938( rec ) ) {
+    if ( Map_IsAnimDone( rec ) ) {
         rec->unk_18 = 0;
         return;
     }
@@ -388,7 +388,7 @@ func_8015D290
 Update handler (handler 4): unless main's flags 0xE0000004, a record turned off (unk_4 < 0) is
 freed; at frames 0, 120, 200, 280, 370 and 470 (unk_10) it starts a new straight line
 (func_8015D1CC); every frame it moves along the line, the animation at the position, and every
-3rd frame func_8015C988 starts a riser from it. Off the screen (x past 180, y past 140) it stops
+3rd frame Map_SpawnTrail starts a riser from it. Off the screen (x past 180, y past 140) it stops
 ================
 */
 void func_8015D290( progRec_t *rec )
@@ -426,7 +426,7 @@ void func_8015D290( progRec_t *rec )
     rec->anim->pos.vx = rec->unk_1A / 16;
     rec->anim->pos.vy = rec->unk_1C / 16;
     if ( ++rec->unk_8 % 3 == 0 ) {
-        func_8015C988( rec, 0 );
+        Map_SpawnTrail( rec, 0 );
     }
     if ( rec->anim->pos.vx < -180 || rec->anim->pos.vx > 180 ||
          rec->anim->pos.vy < -140 || rec->anim->pos.vy > 140 ) {
@@ -441,7 +441,7 @@ func_8015D49C
 
 Update handler (handler 5): unless main's flags 0xE0000004, a record turned off (unk_4 < 0) is
 freed; else its animation sits at the place (unk_14, unk_16) less the offset (unk_1A, unk_1C),
-in 16ths, on the screen, the y offset growing by 4 a frame, and every 7th frame func_8015C988
+in 16ths, on the screen, the y offset growing by 4 a frame, and every 7th frame Map_SpawnTrail
 starts a rising riser from it
 ================
 */
@@ -461,17 +461,17 @@ void func_8015D49C( progRec_t *rec )
     rec->anim->pos.vy = ( rec->unk_16 - rec->unk_1C ) / 16 - layer->scrollY - 120;
     rec->unk_1C += 4;
     if ( ++rec->unk_8 % 7 == 0 ) {
-        func_8015C988( rec, 1 );
+        Map_SpawnTrail( rec, 1 );
     }
 }
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[6] = {
     { NULL, NULL },
-    { func_8015C73C, func_8015CA58 },
-    { func_8015CD24, func_8015CECC },
+    { Map_StartOrbiters, Map_StepOrbiters },
+    { Map_StartTwinkles, Map_StepTwinkles },
     // an update handler in the init slot as well: main would run it with argc as its record
-    { (void (*)( s32 n ))func_8015D000, func_8015D000 },
+    { (void (*)( s32 n ))Map_StepTrail, Map_StepTrail },
     { func_8015D0E8, func_8015D290 },
     { func_8015D0E8, func_8015D49C },
 };

@@ -5,12 +5,12 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015C6A0( s32 n );
-void func_8015C7FC( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartLeaderLight( s32 n );
+void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)
-extern s16                  D_8015CC70;     // 1 once func_8015C6A0 has set up the quads
+extern s16                  D_8015CC70;     // 1 once Map_StartLeaderLight has set up the quads
 
 // this unit's .data
 extern mapHandler_t         mapHandlers[1]; // the program's effects, by number

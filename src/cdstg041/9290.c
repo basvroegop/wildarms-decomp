@@ -17,12 +17,12 @@ s32 func_80158290( void )
 
 /*
 ================
-func_801582B8
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_801582B8( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -38,45 +38,45 @@ s32 func_801582B8( s32 kind )
 
 /*
 ================
-func_80158314
+Map_SetFlag
 
 Sets flag n of the game's flag words (gameFlags)
 ================
 */
-void func_80158314( s32 n )
+void Map_SetFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
 ================
-func_8015835C
+Map_TakeActorItem
 
 Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
 actor of kind script variable 1 to -1
 ================
 */
-void func_8015835C( void )
+void Map_TakeActorItem( void )
 {
     fldActor_t *actor;
 
     if ( mainIface->gameState->leader->touched != 0 ) {
-        func_80158314( 0x1E0 );
+        Map_SetFlag( 0x1E0 );
     }
-    actor = &mainIface->actors[func_801582B8( mainIface->script->vars[1].n )];
+    actor = &mainIface->actors[Map_FindActor( mainIface->script->vars[1].n )];
     actor->def->item = -1;
 }
 
 /*
 ================
-func_801583E8
+Map_StartTiledBackdrop
 
 Init handler: unless a record already runs handler 1, takes the first free record for handler
 n and sets up both buffers' four sprites (160 x 128 each, a 2 x 2 tiling of the texture, grey
-128) and draw mode (as cdstg087's func_8015655C)
+128) and draw mode (as cdstg087's Map_StartTiledBackdrop)
 ================
 */
-void func_801583E8( s32 n )
+void Map_StartTiledBackdrop( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -97,7 +97,7 @@ void func_801583E8( s32 n )
             rec->anim = NULL;
             rec->unk_C = 0;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x64 at once, as in
-            // cdstg074's func_80155974
+            // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 4; k++ ) {
                     sprt = &D_8015A240[buf][k];
@@ -117,14 +117,15 @@ void func_801583E8( s32 n )
 
 /*
 ================
-func_80158518
+Map_StepTiledBackdrop
 
-Update handler of func_801583E8's record: unless main's flag 0x40000000 is set, places the four
-sprites at the view's origin less 64 in y, in the colour of main's unk_34 (unk_6, unk_A, unk_E),
-and adds them and their draw mode to the ordering table (as cdstg087's func_8015664C)
+Update handler of Map_StartTiledBackdrop's record: unless main's flag 0x40000000 is set, places
+the four sprites at the view's origin less 64 in y, in the colour of main's unk_34 (unk_6, unk_A,
+unk_E), and adds them and their draw mode to the ordering table (as cdstg087's
+Map_StepTiledBackdrop)
 ================
 */
-void func_80158518( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -173,14 +174,14 @@ void func_80158664( progRec_t *rec )
 
 /*
 ================
-func_801587F4
+Map_StartDriftField
 
 Init handler: unless a record already runs handler 2, gives the first 20 free records handler
 n at a random point (func_80158664), each with its own animation record (resource 400, entry
-14) (as cdstg044's func_8015A450)
+14) (as cdstg044's Map_StartDriftField)
 ================
 */
-void func_801587F4( s32 n )
+void Map_StartDriftField( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -215,15 +216,15 @@ void func_801587F4( s32 n )
 
 /*
 ================
-func_80158914
+Map_StepDriftField
 
-Update handler of func_801587F4's records: unless main's flags 0xE0000004 are set (a record
+Update handler of Map_StartDriftField's records: unless main's flags 0xE0000004 are set (a record
 turned off is freed, but still drawn), places the animation at the record's point, swaying by
 sin( unk_1A ) / 256 in x, and moves it by (unk_1E, unk_C) against the player's step, wrapping
-round the screen; the sway's angle goes on by unk_8 (as cdstg044's func_8015A570)
+round the screen; the sway's angle goes on by unk_8 (as cdstg044's Map_StepDriftField)
 ================
 */
-void func_80158914( progRec_t *rec )
+void Map_StepDriftField( progRec_t *rec )
 {
     s32 dx;
     s32 dz;
@@ -257,15 +258,15 @@ void func_80158914( progRec_t *rec )
 
 /*
 ================
-func_80158A8C
+Map_StartGroupRisers
 
 Init handler: clears D_8015A214 and sets D_8015A218 to -64, then starts up to 3 free records
 with handler n: a delay in unk_1E (1 for the first, then 16 more each plus 0..7 at random), the
 slot in unk_10 and unk_1C, the count in unk_8 and a random direction (0 or 1) in unk_18 (as
-cdstg027's func_8015DFB8)
+cdstg027's Map_StartScreenRisers)
 ================
 */
-void func_80158A8C( s32 n )
+void Map_StartGroupRisers( s32 n )
 {
     progRec_t *rec;
     s32 count;
@@ -297,18 +298,18 @@ void func_80158A8C( s32 n )
 
 /*
 ================
-func_80158BB8
+Map_StepGroupRisers
 
-Update handler of func_80158A8C's records: unless main's flags 0xE0000004, the first record (unk_8
-0) moves the common place D_8015A214, D_8015A218 against the player's step. After the delay
+Update handler of Map_StartGroupRisers's records: unless main's flags 0xE0000004, the first record
+(unk_8 0) moves the common place D_8015A214, D_8015A218 against the player's step. After the delay
 unk_1E, takes animation record unk_1C (resource 400, entry 13) at that place, with a random speed
 in unk_14; then drifts it up and sideways (by unk_18) and against the player's step, inside
 -192..192 x -152..152, and once the animation has played its entry to the end (or is stopped)
 waits again (unk_1E 1, no animation) while script variable 0 is 0, else ends (as cdstg027's
-func_8015E0A8)
+Map_StepScreenRisers)
 ================
 */
-void func_80158BB8( progRec_t *rec )
+void Map_StepGroupRisers( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -442,12 +443,12 @@ void func_80159000( progRec_t *rec )
 
 /*
 ================
-func_8015911C
+Map_StartKnockBack
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation
 ================
 */
-void func_8015911C( s32 id )
+void Map_StartKnockBack( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -464,10 +465,10 @@ void func_8015911C( s32 id )
 
 /*
 ================
-func_80159164
+Map_StepKnockBack
 ================
 */
-void func_80159164( progRec_t *rec )
+void Map_StepKnockBack( progRec_t *rec )
 {
     mainIface->requests = MAPREQ_KNOCK_BACK;
     rec->id = 0;
@@ -507,12 +508,12 @@ void func_8015917C( SVECTOR pos )
 
 /*
 ================
-func_80159240
+Map_IsAnimDone
 
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_80159240( progRec_t *rec )
+s32 Map_IsAnimDone( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -529,12 +530,12 @@ s32 func_80159240( progRec_t *rec )
 
 /*
 ================
-func_80159290
+Map_StepOneShot
 
 Update handler: ends the record after 41 frames
 ================
 */
-void func_80159290( progRec_t *rec )
+void Map_StepOneShot( progRec_t *rec )
 {
     if ( ++rec->unk_10 > 40 ) {
         rec->id = 0;
@@ -547,7 +548,7 @@ func_801592B8
 
 Init handler: gives the first three free records handler n, with unk_8 cleared, their unk_10
 from D_801597A0, and their own animation record (resource 400, entry 20) at x D_80159798 (from
-the left edge) and y -152 (as cdstg074's func_80155BD8)
+the left edge) and y -152 (as cdstg074's Map_StartFloaters)
 ================
 */
 void func_801592B8( s32 n )
@@ -608,13 +609,13 @@ void func_80159394( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[7] = {
-    { func_801583E8, func_80158518 },
-    { func_801587F4, func_80158914 },
-    { func_80158A8C, func_80158BB8 },
+    { Map_StartTiledBackdrop, Map_StepTiledBackdrop },
+    { Map_StartDriftField, Map_StepDriftField },
+    { Map_StartGroupRisers, Map_StepGroupRisers },
     { func_80158EC8, func_80159000 },
-    { func_8015911C, func_80159164 },
+    { Map_StartKnockBack, Map_StepKnockBack },
     { func_801592B8, func_80159394 },
-    { NULL, func_80159290 },
+    { NULL, Map_StepOneShot },
 };
 
 /*

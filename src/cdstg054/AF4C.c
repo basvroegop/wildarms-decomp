@@ -17,13 +17,13 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_80159F6C
+Map_PushTouchedActor
 
 The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
 direction
 ================
 */
-void func_80159F6C( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 

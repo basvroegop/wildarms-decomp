@@ -92,10 +92,10 @@ s32 func_8015D03C( void )
 
 /*
 ================
-func_8015D080
+Map_SetStepSound
 ================
 */
-void func_8015D080( void )
+void Map_SetStepSound( void )
 {
     mainIface->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x2;
 }
@@ -383,7 +383,7 @@ func_8015DD98
 Init handler: starts up to 3 free records with handler n: random unk_14 (rsin( 0x600 ) times
 2..4) and unk_16 (times 1..3; / 1024, times 16), the slot in unk_18 and a random delay of 1..64
 frames in unk_1E, with its own animation record (resource 402, entry 0, grey 32) at a random
-place left of the screen (as cdstg005's func_8015D904)
+place left of the screen (as cdstg005's Map_StartDrifters)
 ================
 */
 void func_8015DD98( s32 n )
@@ -490,14 +490,14 @@ void func_8015E028( progRec_t *rec )
 
 /*
 ================
-func_8015E404
+Map_StartSwayRisers
 
 Init handler: takes the first eight free records for handler n, each at a random place
 (x 96..223, y 240..367) with a random sideways step (16..79, either way, in unk_1A) and fall
 speed (16..47), a delay of 60 frames and its own animation record (resource 401, entry 3)
 ================
 */
-void func_8015E404( s32 n )
+void Map_StartSwayRisers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -533,14 +533,14 @@ void func_8015E404( s32 n )
 
 /*
 ================
-func_8015E5C8
+Map_StepSwayRisers
 
 Update handler: unless main's flags 0xE0000004, once the delay unk_10 has run out, the record
 falls: x by unk_14 / 16 times unk_1A (unk_14 going down to -96), y by its speed unk_16 in 16ths
 (the fraction kept in unk_1C); its animation follows, and the record ends above y -6
 ================
 */
-void func_8015E5C8( progRec_t *rec )
+void Map_StepSwayRisers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -657,12 +657,12 @@ void func_8015E910( progRec_t *rec )
 
 /*
 ================
-func_8015EAA0
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_8015EAA0( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -678,13 +678,13 @@ s32 func_8015EAA0( s32 kind )
 
 /*
 ================
-func_8015EAFC
+Map_StartSparkRing
 
 Init handler: takes the first free record for handler n with unk_8 0, unk_C 8 and unk_10
 cleared
 ================
 */
-void func_8015EAFC( s32 n )
+void Map_StartSparkRing( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -695,7 +695,7 @@ void func_8015EAFC( s32 n )
             rec->id = n;
             rec->anim = NULL;
             // R36: the actor's index is looked up and not used
-            func_8015EAA0( mainIface->script->vars[0].n );
+            Map_FindActor( mainIface->script->vars[0].n );
             rec->unk_8 = 0;
             rec->unk_C = 8;
             rec->unk_10 = 0;
@@ -706,15 +706,15 @@ void func_8015EAFC( s32 n )
 
 /*
 ================
-func_8015EB8C
+Map_StepSparkRing
 
 Update handler: a record turned off (unk_4 < 0) is freed; else every other frame gives the first
 free record handler 6 at the record's place plus a step along an angle that turns 0x100 every 2
 frames (in 16ths), moving on by that step, with its own animation record (resource 400, entry
-script variable 0 + 32) there (as cdstg073's func_8015EF28)
+script variable 0 + 32) there (as cdstg073's Map_StepSparkBurst)
 ================
 */
-void func_8015EB8C( progRec_t *rec )
+void Map_StepSparkRing( progRec_t *rec )
 {
     progRec_t   *spark;
     s32             i;
@@ -752,13 +752,13 @@ void func_8015EB8C( progRec_t *rec )
 
 /*
 ================
-func_8015EDC8
+Map_StepRingSpark
 
 Update handler: moves the record by its step (unk_14, unk_16, in 16ths), puts its animation
 there, and ends the record after 24 frames
 ================
 */
-void func_8015EDC8( progRec_t *rec )
+void Map_StepRingSpark( progRec_t *rec )
 {
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
@@ -771,13 +771,13 @@ void func_8015EDC8( progRec_t *rec )
 
 /*
 ================
-func_8015EE48
+Map_StartActorSpots8
 
 Init handler: takes the first free record for handler n, for the actor of the kind in script
 variable 0 (unk_18), with unk_10 cleared
 ================
 */
-void func_8015EE48( s32 n )
+void Map_StartActorSpots8( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -787,7 +787,7 @@ void func_8015EE48( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_18 = func_8015EAA0( mainIface->script->vars[0].n );
+            rec->unk_18 = Map_FindActor( mainIface->script->vars[0].n );
             rec->unk_10 = 0;
             return;
         }
@@ -796,13 +796,13 @@ void func_8015EE48( s32 n )
 
 /*
 ================
-func_8015EEC8
+Map_StepActorSpots8
 
-Update handler of func_8015EE48's record: every 420 frames puts its actor on one of the eight
+Update handler of Map_StartActorSpots8's record: every 420 frames puts its actor on one of the eight
 spots D_8015F63C at random; the count stops while the party leader is within 16 of the actor
 ================
 */
-void func_8015EEC8( progRec_t *rec )
+void Map_StepActorSpots8( progRec_t *rec )
 {
     fldPlace_t          *leader;
     s32                 spot;
@@ -825,12 +825,12 @@ void func_8015EEC8( progRec_t *rec )
 
 /*
 ================
-func_8015F020
+Map_StartActorSpots4
 
-Init handler: as func_8015EE48
+Init handler: as Map_StartActorSpots8
 ================
 */
-void func_8015F020( s32 n )
+void Map_StartActorSpots4( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -840,7 +840,7 @@ void func_8015F020( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_18 = func_8015EAA0( mainIface->script->vars[0].n );
+            rec->unk_18 = Map_FindActor( mainIface->script->vars[0].n );
             rec->unk_10 = 0;
             return;
         }
@@ -849,13 +849,13 @@ void func_8015F020( s32 n )
 
 /*
 ================
-func_8015F0A0
+Map_StepActorSpots4
 
-Update handler of func_8015F020's record: every 300 frames puts its actor on one of the four
+Update handler of Map_StartActorSpots4's record: every 300 frames puts its actor on one of the four
 spots D_8015F65C at random
 ================
 */
-void func_8015F0A0( progRec_t *rec )
+void Map_StepActorSpots4( progRec_t *rec )
 {
     s32 spot;
 
@@ -874,12 +874,12 @@ void func_8015F0A0( progRec_t *rec )
 
 /*
 ================
-func_8015F198
+Map_StartActorSpots10
 
-Init handler: as func_8015EE48
+Init handler: as Map_StartActorSpots8
 ================
 */
-void func_8015F198( s32 n )
+void Map_StartActorSpots10( s32 n )
 {
     progRec_t   *rec;
     s32             i;
@@ -889,7 +889,7 @@ void func_8015F198( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_18 = func_8015EAA0( mainIface->script->vars[0].n );
+            rec->unk_18 = Map_FindActor( mainIface->script->vars[0].n );
             rec->unk_10 = 0;
             return;
         }
@@ -898,13 +898,13 @@ void func_8015F198( s32 n )
 
 /*
 ================
-func_8015F218
+Map_StepActorSpots10
 
-Update handler of func_8015F198's record: every 300 frames puts its actor on one of the ten
+Update handler of Map_StartActorSpots10's record: every 300 frames puts its actor on one of the ten
 spots D_8015F66C at random
 ================
 */
-void func_8015F218( progRec_t *rec )
+void Map_StepActorSpots10( progRec_t *rec )
 {
     s32 spot;
 
@@ -925,13 +925,13 @@ void func_8015F218( progRec_t *rec )
 mapHandler_t mapHandlers[9] = {
     { func_8015D098, func_8015D4B4 },
     { func_8015DD98, func_8015E028 },
-    { func_8015E404, func_8015E5C8 },
+    { Map_StartSwayRisers, Map_StepSwayRisers },
     { func_8015E824, func_8015E910 },
-    { func_8015EAFC, func_8015EB8C },
-    { NULL, func_8015EDC8 },
-    { func_8015EE48, func_8015EEC8 },
-    { func_8015F020, func_8015F0A0 },
-    { func_8015F198, func_8015F218 },
+    { Map_StartSparkRing, Map_StepSparkRing },
+    { NULL, Map_StepRingSpark },
+    { Map_StartActorSpots8, Map_StepActorSpots8 },
+    { Map_StartActorSpots4, Map_StepActorSpots4 },
+    { Map_StartActorSpots10, Map_StepActorSpots10 },
 };
 
 /*

@@ -7,13 +7,13 @@
 
 /*
 ================
-func_8015B528
+Map_PushTouchedActor
 
 The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
 direction
 ================
 */
-void func_8015B528( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -25,32 +25,32 @@ void func_8015B528( void )
 
 /*
 ================
-func_8015B594
+Map_TeachForce
 ================
 */
-void func_8015B594( void )
+void Map_TeachForce( void )
 {
     mainIface->gameState->forces[0].known |= 4;
 }
 
 /*
 ================
-func_8015B5BC
+Map_SetFootprintSound
 ================
 */
-void func_8015B5BC( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0x1;
 }
 
 /*
 ================
-func_8015B5D4
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_8015B5D4( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;
@@ -70,10 +70,10 @@ void func_8015B5D4( void )
 
 /*
 ================
-func_8015B654
+Map_SetActorExtents
 ================
 */
-void func_8015B654( void )
+void Map_SetActorExtents( void )
 {
     s32 i;
     s32 kind;
@@ -91,13 +91,13 @@ void func_8015B654( void )
 
 /*
 ================
-func_8015B704
+Map_StartRandomSound
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
 unk_14 cleared
 ================
 */
-void func_8015B704( s32 id )
+void Map_StartRandomSound( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -115,10 +115,10 @@ void func_8015B704( s32 id )
 
 /*
 ================
-func_8015B750
+Map_StepRandomSound
 ================
 */
-void func_8015B750( progRec_t *rec )
+void Map_StepRandomSound( progRec_t *rec )
 {
     if ( rec->id < 0 ) {
         rec->id = 0;
@@ -131,13 +131,13 @@ void func_8015B750( progRec_t *rec )
 
 /*
 ================
-func_8015B7B8
+Map_StartRandomSoundB
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
 unk_14 cleared
 ================
 */
-void func_8015B7B8( s32 id )
+void Map_StartRandomSoundB( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -155,10 +155,10 @@ void func_8015B7B8( s32 id )
 
 /*
 ================
-func_8015B804
+Map_StepRandomSoundB
 ================
 */
-void func_8015B804( progRec_t *rec )
+void Map_StepRandomSoundB( progRec_t *rec )
 {
     if ( rec->id < 0 ) {
         rec->id = 0;
@@ -237,8 +237,8 @@ void func_8015B920( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[3] = {
-    { func_8015B704, func_8015B750 },
-    { func_8015B7B8, func_8015B804 },
+    { Map_StartRandomSound, Map_StepRandomSound },
+    { Map_StartRandomSoundB, Map_StepRandomSoundB },
     { func_8015B86C, func_8015B920 },
 };
 

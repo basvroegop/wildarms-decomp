@@ -7,14 +7,14 @@
 
 /*
 ================
-func_8015BB3C
+Map_StartScrollScreen
 
 Init handler: unless a record already runs handler 1, takes the first free record for handler
 n, without an animation and with its scroll unk_8, unk_C cleared, and sets up both buffers'
 sprite (322 x 242, semi-transparent) and its draw mode
 ================
 */
-void func_8015BB3C( s32 n )
+void Map_StartScrollScreen( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -52,15 +52,15 @@ void func_8015BB3C( s32 n )
 
 /*
 ================
-func_8015BC28
+Map_StepScrollScreen
 
-Update handler of func_8015BB3C's record: unless main's flags 0x40000000, the buffer's sprite and
-its draw mode into entry 511 of the first ordering table, its texture at the scroll (unk_8,
-unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead); unless main's flag
-0x4 the scroll moves with the player's step, 8 per unit
+Update handler of Map_StartScrollScreen's record: unless main's flags 0x40000000, the buffer's
+sprite and its draw mode into entry 511 of the first ordering table, its texture at the scroll
+(unk_8, unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead); unless main's
+flag 0x4 the scroll moves with the player's step, 8 per unit
 ================
 */
-void func_8015BC28( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -91,7 +91,7 @@ void func_8015BC28( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
-    { func_8015BB3C, func_8015BC28 },
+    { Map_StartScrollScreen, Map_StepScrollScreen },
 };
 
 /*

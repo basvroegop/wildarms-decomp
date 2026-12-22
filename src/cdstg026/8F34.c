@@ -6,10 +6,10 @@
 
 /*
 ================
-func_80157F34
+Map_SetFootprintSound
 ================
 */
-void func_80157F34( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0x2;
 }

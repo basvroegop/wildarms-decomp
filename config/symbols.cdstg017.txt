@@ -59,5 +59,7 @@ restLuckSteps = 0x8015C0F8; // size:0x30
 mainIface = 0x8015C0EC; // size:0x4
 
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartScrollScreen = 0x8015BB3C; // type:func
+Map_StepScrollScreen = 0x8015BC28; // type:func
 mapHandlers = 0x8015C0F0;
 mapRecs = 0x8015C128;

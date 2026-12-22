@@ -7,15 +7,15 @@
 
 /*
 ================
-func_80152C94
+Map_StartDiagonalFallers
 
 Init handler: takes the first twelve free records for handler n, with the frame count unk_10
 cleared, each drifting right and down by a random multiple (1..4) of 4 sin 0x600 (in 16ths),
 with its own animation record (resource 400, entry 2 or 3, mode 1) at a random place left of
-and above the screen (cdstg038's func_8015846C, the other way)
+and above the screen (cdstg038's Map_StartDiagonalFallers, the other way)
 ================
 */
-void func_80152C94( s32 n )
+void Map_StartDiagonalFallers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
@@ -51,15 +51,15 @@ void func_80152C94( s32 n )
 
 /*
 ================
-func_80152F1C
+Map_StepDiagonalFallers
 
-Update handler of func_80152C94's records: unless main's flag 0x80000000, the record's animation
-drifts right by unk_14 in 32nds and down by unk_16 in 64ths (the fractions kept in unk_1A,
-unk_1C); once it is past the bottom or the right edge, it starts again at a random x left of the
-screen, or ends after frame 420 (unk_10)
+Update handler of Map_StartDiagonalFallers's records: unless main's flag 0x80000000, the record's
+animation drifts right by unk_14 in 32nds and down by unk_16 in 64ths (the fractions kept in
+unk_1A, unk_1C); once it is past the bottom or the right edge, it starts again at a random x left
+of the screen, or ends after frame 420 (unk_10)
 ================
 */
-void func_80152F1C( progRec_t *rec )
+void Map_StepDiagonalFallers( progRec_t *rec )
 {
     if ( mainIface->runFlags & RUNF_DEBUG_VIEW ) {
         return;
@@ -233,12 +233,12 @@ void func_80153328( progRec_t *rec )
 
 /*
 ================
-func_801533C0
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_801533C0( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -254,15 +254,15 @@ s32 func_801533C0( s32 kind )
 
 /*
 ================
-func_8015341C
+Map_StartActorGlide
 
 Init handler: takes the first free record for handler n, without an animation and with its frame
 count unk_10 cleared, at the place of the actor of the kind in script variable 0 (in 16ths), with
 a step in the direction of script variable 1 and of the speed in variable 2 (unk_14 its sine,
-unk_16 its cosine part; as cdstg088's func_80152F74)
+unk_16 its cosine part; as cdstg088's Map_StartActorGlide)
 ================
 */
-void func_8015341C( s32 n )
+void Map_StartActorGlide( s32 n )
 {
     progRec_t   *rec;
     s32             actor;
@@ -275,7 +275,7 @@ void func_8015341C( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_10 = 0;
-            actor = func_801533C0( mainIface->script->vars[0].n );
+            actor = Map_FindActor( mainIface->script->vars[0].n );
             rec->unk_8 = mainIface->actors[actor].body.x << 4;
             rec->unk_C = mainIface->actors[actor].body.z << 4;
             dir = mainIface->script->vars[1].n;
@@ -291,14 +291,14 @@ void func_8015341C( s32 n )
 
 /*
 ================
-func_80153558
+Map_StepActorGlide
 
-Update handler of func_8015341C's record: unless main's flags 0x60000000, puts the actor of the
-kind in script variable 0 at the record's place, then moves the place by its step; the record
+Update handler of Map_StartActorGlide's record: unless main's flags 0x60000000, puts the actor of
+the kind in script variable 0 at the record's place, then moves the place by its step; the record
 ends after 166 frames (unk_10)
 ================
 */
-void func_80153558( progRec_t *rec )
+void Map_StepActorGlide( progRec_t *rec )
 {
     s32 actor;
 
@@ -309,7 +309,7 @@ void func_80153558( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    actor = func_801533C0( mainIface->script->vars[0].n );
+    actor = Map_FindActor( mainIface->script->vars[0].n );
     mainIface->actors[actor].body.x = rec->unk_8 / 16;
     mainIface->actors[actor].body.z = rec->unk_C / 16;
     rec->unk_8 += rec->unk_14;
@@ -318,14 +318,14 @@ void func_80153558( progRec_t *rec )
 
 /*
 ================
-func_80153644
+Map_StartCaption
 
 Init handler: takes the first free record for handler n, without an animation, with its
 brightness unk_10 and frame count unk_8 cleared, and sets up both buffers' sprite (120 x 24,
 black) and its draw mode (dithered, drawing to the display area allowed)
 ================
 */
-void func_80153644( s32 n )
+void Map_StartCaption( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -358,15 +358,15 @@ void func_80153644( s32 n )
 
 /*
 ================
-func_80153718
+Map_StepCaption
 
-Update handler of func_80153644's record: unless main's flags 0x40000000, the buffer's sprite at
+Update handler of Map_StartCaption's record: unless main's flags 0x40000000, the buffer's sprite at
 (100, 98) from the view's origin, at grey unk_10, and its draw mode into entry 1 of the fifth
 ordering table; the grey goes up by one a frame for the first 128 frames (unk_8) and down to 0
 after frame 248
 ================
 */
-void func_80153718( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -395,11 +395,11 @@ void func_80153718( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[5] = {
-    { func_80152C94, func_80152F1C },
+    { Map_StartDiagonalFallers, Map_StepDiagonalFallers },
     { func_80153074, func_80153170 },
     { func_80153258, func_80153328 },
-    { func_8015341C, func_80153558 },
-    { func_80153644, func_80153718 },
+    { Map_StartActorGlide, Map_StepActorGlide },
+    { Map_StartCaption, Map_StepCaption },
 };
 
 /*

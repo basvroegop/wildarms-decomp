@@ -5,26 +5,26 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015ABC8( progRec_t *rec, s32 speed );
-void func_8015AC94( s32 n );
-void func_8015AD04( progRec_t *rec );
-void func_8015AE44( progRec_t *rec, s32 speed );
-void func_8015AF2C( s32 n );
-void func_8015AF9C( progRec_t *rec );
-void func_8015B0DC( s32 n );
-void func_8015B264( progRec_t *rec );
-void func_8015B378( s32 n );
-void func_8015B44C( progRec_t *rec );
-void func_8015B688( s32 n );
-void func_8015B70C( progRec_t *rec );
-void func_8015B958( s32 id );
-void func_8015B9A4( progRec_t *rec );
-void func_8015BB58( void );
-void func_8015BACC( void );
+void Map_PlaceInwardSpark( progRec_t *rec, s32 speed );
+void Map_StartInwardSpark( s32 n );
+void Map_StepInwardSpark( progRec_t *rec );
+void Map_PlaceOutwardSpark( progRec_t *rec, s32 speed );
+void Map_StartOutwardSpark( s32 n );
+void Map_StepOutwardSpark( progRec_t *rec );
+void Map_StartFallers( s32 n );
+void Map_StepFallers( progRec_t *rec );
+void Map_StartScreenRisers( s32 n );
+void Map_StepScreenRisers( progRec_t *rec );
+void Map_StartPlaceRisers( s32 n );
+void Map_StepPlaceRisers( progRec_t *rec );
+void Map_StartRepeatSound( s32 id );
+void Map_StepRepeatSound( progRec_t *rec );
+void Map_SetHurtSound( void );
+void Map_MoveActorsDown( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern s32                  D_8015BDD8[4];  // x and y of func_8015B688's places
+extern s32                  D_8015BDD8[4];  // x and y of Map_StartPlaceRisers's places
 extern s32                  D_8015BDE8[4];
 extern mapHandler_t         mapHandlers[6]; // the program's effects, by number
 

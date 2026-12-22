@@ -6,10 +6,10 @@
 
 /*
 ================
-func_8015A918
+Map_SetFootprintSound
 ================
 */
-void func_8015A918( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0x3;
 }
@@ -27,13 +27,13 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015A950
+Map_PushTouchedActor
 
 The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
 direction
 ================
 */
-void func_8015A950( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -45,30 +45,30 @@ void func_8015A950( void )
 
 /*
 ================
-func_8015A9BC
+Map_SetStepSound
 ================
 */
-void func_8015A9BC( void )
+void Map_SetStepSound( void )
 {
     mainIface->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x2;
 }
 
 /*
 ================
-func_8015A9D4
+Map_ResetStepSound
 ================
 */
-void func_8015A9D4( void )
+void Map_ResetStepSound( void )
 {
     mainIface->requests = MAPREQ_STEP_SOUND;
 }
 
 /*
 ================
-func_8015A9E8
+Map_TeachForce
 ================
 */
-void func_8015A9E8( void )
+void Map_TeachForce( void )
 {
     mainIface->gameState->forces[1].known |= 4;
 }

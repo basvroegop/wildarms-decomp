@@ -5,39 +5,39 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80160C28( void );
-void func_8015E508( s32 n );
-void func_8015E778( progRec_t *rec );
-void func_8015E8BC( s32 n );
-void func_8015E9A4( progRec_t *rec );
-void func_8015EBE8( s32 n );
-void func_8015ECD8( progRec_t *rec );
-void func_8015EF40( s32 n );
-void func_8015F118( progRec_t *rec );
-void func_8015F5B4( s32 n );
-void func_8015F730( progRec_t *rec );
-void func_8015F94C( s32 id );
-void func_8015FAFC( progRec_t *rec );
-void func_8015FD88( s32 n );
-void func_8015FE5C( progRec_t *rec );
-void func_8015FFF4( s32 n );
-void func_80160098( progRec_t *rec, mapOts_t *arg, s32 buf );
-void func_8016021C( s32 id );
-void func_80160268( progRec_t *rec );
-void func_80160434( void );
-void func_80160D60( void );
-void func_80160474( void );
-void func_801604F0( void );
-void func_80160C94( void );
-void func_8016056C( void );
-void func_80160D78( void );
-void func_801607D4( void );
-s32  func_80160884( void );
-void func_80160964( void );
-void func_80160A58( void );
-void func_80160B40( void );
-void func_801605F8( void );
-void func_801606E0( void );
+void Map_PushTouchedActor( void );
+void Map_StartPlaceFall( s32 n );
+void Map_StepPlaceFall( progRec_t *rec );
+void Map_StartPlaceRisers( s32 n );
+void Map_StepPlaceRisers( progRec_t *rec );
+void Map_StartScreenRisers( s32 n );
+void Map_StepScreenRisers( progRec_t *rec );
+void Map_StartGroupRisers( s32 n );
+void Map_StepGroupRisers( progRec_t *rec );
+void Map_StartActorRisers( s32 n );
+void Map_StepActorRisers( progRec_t *rec );
+void Map_StartDrifters( s32 id );
+void Map_StepDrifters( progRec_t *rec );
+void Map_StartTintFlicker( s32 n );
+void Map_StepTintFlicker( progRec_t *rec );
+void Map_StartScreenShade( s32 n );
+void Map_StepScreenShade( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartAmbientSound( s32 id );
+void Map_StepAmbientSound( progRec_t *rec );
+void Map_PlaceCecilia( void );
+void Map_CureCecilia( void );
+void Map_FaceActorsDown( void );
+void Map_ResetActorsFacing8B( void );
+void Map_RestCecilia( void );
+void Map_ResetActorsFacing( void );
+void Map_PlaceCeciliaAtActor( void );
+void Map_GrowActors( void );
+s32  Map_IsActorGrown( void );
+void Map_PutActorsAtPlace( void );
+void Map_PutActorsAtPlaceUp12( void );
+void Map_PutActorsAtPlaceUp6( void );
+void Map_SetWideTouchA6( void );
+void Map_SetWideTouchAB( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -51,7 +51,7 @@ extern mapHandler_t         mapHandlers[12]; // the program's effects, by number
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
 extern DR_MODE              D_80161B88[2];  // per buffer: the draw mode of D_80161BC0
-extern s32                  D_80161BA0[4];  // x and y of func_8015EF40's places
+extern s32                  D_80161BA0[4];  // x and y of Map_StartGroupRisers's places
 extern s32                  D_80161BB0[4];
 extern POLY_G4              D_80161BC0[2];  // per buffer: a quad over the screen
 extern s32                  D_80161C08[6];  // x and y the animation restarts at, by place

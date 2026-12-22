@@ -52,3 +52,8 @@ restLuckSteps = 0x80156650; // size:0x30
 
 // ===== The map unit's pointer to WILDARMS.EXE's table at 0x80011420 (include/cdstg/cdstg.h) =====
 mainIface = 0x8015664C; // size:0x4
+
+// ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_PushTouchedActor = 0x801562BC; // type:func
+Map_PlaceRudyOffMap = 0x80156328; // type:func
+Map_HealParty = 0x80156368; // type:func

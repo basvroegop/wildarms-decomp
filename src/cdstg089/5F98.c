@@ -55,15 +55,15 @@ INCLUDE_RODATA("asm/cdstg089/nonmatchings/5F98", D_80150B98);
 
 /*
 ================
-func_80154F98
+Map_StartTiledScroll
 
 Init handler: takes the first free record for handler n, without an animation, with unk_8 and
 unk_C cleared and layer record 0's place (unk_C, unk_10) in unk_14 / unk_16, and sets up both
 buffers' sprite (322 x 242), its draw mode and two texture windows: a 64 x 64 tile, and the
-whole page again after it (as cdstg080's func_801540C4)
+whole page again after it (as cdstg080's Map_StartBand)
 ================
 */
-void func_80154F98( s32 n )
+void Map_StartTiledScroll( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 64, 64 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -81,7 +81,7 @@ void func_80154F98( s32 n )
             rec->unk_14 = mainIface->layers[0]->scrollX;
             rec->unk_16 = mainIface->layers[0]->scrollY;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
-            // cdstg074's func_80155974
+            // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 sprt = &D_80156930[buf];
                 sprt->tag = 4 << 24;
@@ -99,16 +99,16 @@ void func_80154F98( s32 n )
 
 /*
 ================
-func_801551C8
+Map_StepTiledScroll
 
-Update handler of func_80154F98's record: unless main's flags 0x40000000, moves the scroll
+Update handler of Map_StartTiledScroll's record: unless main's flags 0x40000000, moves the scroll
 (unk_8, unk_C) by how far layer record 0 moved since the last frame (16 per unit, and 96 a
 frame to -x), and adds to entry 511 of the first ordering table, inside the tile's texture
 window and draw mode, the sprite at the view's origin with its texture at the scroll / 16 mod
-256 (the even part; the odd pixel moves the sprite instead, as cdstg017's func_8015BC28)
+256 (the even part; the odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen)
 ================
 */
-void func_801551C8( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -144,13 +144,13 @@ void func_801551C8( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_801553DC
+Map_StartStreaks
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
 unk_10 cleared
 ================
 */
-void func_801553DC( s32 id )
+void Map_StartStreaks( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -189,14 +189,14 @@ void func_80155428( progRec_t *rec, s32 i )
 
 /*
 ================
-func_801554D0
+Map_StepStreaks
 
-Update handler of func_801553DC's record: every 12th frame starts three records of handler 3,
+Update handler of Map_StartStreaks's record: every 12th frame starts three records of handler 3,
 each in the first free record, at (352, 136), (384, 104) and (384, 168), with their animation
 (func_80155428); counts the frames in unk_10. A record with a negative id ends
 ================
 */
-void func_801554D0( progRec_t *rec )
+void Map_StepStreaks( progRec_t *rec )
 {
     progRec_t   *spark;
     s32             i;
@@ -245,12 +245,12 @@ void func_801554D0( progRec_t *rec )
 
 /*
 ================
-func_8015563C
+Map_IsAnimDone
 
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_8015563C( progRec_t *rec )
+s32 Map_IsAnimDone( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -267,14 +267,14 @@ s32 func_8015563C( progRec_t *rec )
 
 /*
 ================
-func_8015568C
+Map_StepStreak
 
 Update handler: unk_8 up by 4 per frame; the animation's offsets are (unk_8, unk_C) less layer
 record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 55 frames
-(as cdstg051's func_8015C540)
+(as cdstg051's Map_StepSpark)
 ================
 */
-void func_8015568C( progRec_t *rec )
+void Map_StepStreak( progRec_t *rec )
 {
     rec->unk_8 += 4;
     rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
@@ -286,12 +286,12 @@ void func_8015568C( progRec_t *rec )
 
 /*
 ================
-func_8015570C
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_8015570C( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -307,14 +307,14 @@ s32 func_8015570C( s32 kind )
 
 /*
 ================
-func_80155768
+Map_StartSparkSource
 
 Init handler: takes the first free record for handler n, without an animation and with unk_10
 cleared, at the place of the actor of the kind in script variable 0 (as cdstg051's
-func_8015C278)
+Map_StartSparkSource)
 ================
 */
-void func_80155768( s32 n )
+void Map_StartSparkSource( s32 n )
 {
     progRec_t   *rec;
     s32             actor;
@@ -325,7 +325,7 @@ void func_80155768( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            actor = func_8015570C( mainIface->script->vars[0].n );
+            actor = Map_FindActor( mainIface->script->vars[0].n );
             rec->unk_8 = mainIface->actors[actor].body.x;
             rec->unk_C = mainIface->actors[actor].body.z;
             rec->unk_10 = 0;
@@ -336,14 +336,14 @@ void func_80155768( s32 n )
 
 /*
 ================
-func_80155820
+Map_StepSparkSource
 
-Update handler of func_80155768's record: every 16th frame starts a spark (handler 5) at its
+Update handler of Map_StartSparkSource's record: every 16th frame starts a spark (handler 5) at its
 place, with its own animation record (resource 401, entry 1 or 2) there on the screen; counts
 the frames in unk_10. A record with a negative id ends
 ================
 */
-void func_80155820( progRec_t *rec )
+void Map_StepSparkSource( progRec_t *rec )
 {
     progRec_t   *spark;
     s32             i;
@@ -377,14 +377,14 @@ void func_80155820( progRec_t *rec )
 
 /*
 ================
-func_80155988
+Map_StepSpark
 
-Update handler of func_80155820's sparks: unk_8 up and unk_C down by 2 per frame; the
+Update handler of Map_StepSparkSource's sparks: unk_8 up and unk_C down by 2 per frame; the
 animation's offsets are (unk_8, unk_C) less layer record 0's unk_C / unk_10 and the half screen
-(160, 120); the record goes off after 31 frames (as func_8015568C)
+(160, 120); the record goes off after 31 frames (as Map_StepStreak)
 ================
 */
-void func_80155988( progRec_t *rec )
+void Map_StepSpark( progRec_t *rec )
 {
     rec->unk_8 += 2;
     rec->unk_C -= 2;
@@ -397,13 +397,13 @@ void func_80155988( progRec_t *rec )
 
 /*
 ================
-func_80155A18
+Map_StartRandomSound
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
 unk_14 cleared
 ================
 */
-void func_80155A18( s32 id )
+void Map_StartRandomSound( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -421,10 +421,10 @@ void func_80155A18( s32 id )
 
 /*
 ================
-func_80155A64
+Map_StepRandomSound
 ================
 */
-void func_80155A64( progRec_t *rec )
+void Map_StepRandomSound( progRec_t *rec )
 {
     if ( rec->id < 0 ) {
         rec->id = 0;
@@ -437,13 +437,13 @@ void func_80155A64( progRec_t *rec )
 
 /*
 ================
-func_80155ACC
+Map_StartRepeatSound
 
 Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
 unk_10 cleared
 ================
 */
-void func_80155ACC( s32 id )
+void Map_StartRepeatSound( s32 id )
 {
     progRec_t *rec;
     s32 i;
@@ -461,10 +461,10 @@ void func_80155ACC( s32 id )
 
 /*
 ================
-func_80155B18
+Map_StepRepeatSound
 ================
 */
-void func_80155B18( progRec_t *rec )
+void Map_StepRepeatSound( progRec_t *rec )
 {
     if ( rec->id < 0 ) {
         rec->id = 0;
@@ -476,13 +476,13 @@ void func_80155B18( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[7] = {
-    { func_80154F98, func_801551C8 },
-    { func_801553DC, func_801554D0 },
-    { NULL, func_8015568C },
-    { func_80155768, func_80155820 },
-    { NULL, func_80155988 },
-    { func_80155A18, func_80155A64 },
-    { func_80155ACC, func_80155B18 },
+    { Map_StartTiledScroll, Map_StepTiledScroll },
+    { Map_StartStreaks, Map_StepStreaks },
+    { NULL, Map_StepStreak },
+    { Map_StartSparkSource, Map_StepSparkSource },
+    { NULL, Map_StepSpark },
+    { Map_StartRandomSound, Map_StepRandomSound },
+    { Map_StartRepeatSound, Map_StepRepeatSound },
 };
 
 /*

@@ -6,22 +6,22 @@
 
 /*
 ================
-func_8015AC58
+Map_SetFootprintSound
 ================
 */
-void func_8015AC58( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP;
 }
 
 /*
 ================
-func_8015AC6C
+Map_ReleaseActors
 
 Every actor of kind 0x21: its unk_64 to 0
 ================
 */
-void func_8015AC6C( void )
+void Map_ReleaseActors( void )
 {
     s32 i;
 
@@ -55,12 +55,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015AD2C
+Map_HealParty
 
 Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
 ================
 */
-void func_8015AD2C( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

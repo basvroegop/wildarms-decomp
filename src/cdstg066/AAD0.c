@@ -17,10 +17,10 @@ s32 func_80159AD0( void )
 
 /*
 ================
-func_80159AF8
+Map_TeachForce
 ================
 */
-void func_80159AF8( void )
+void Map_TeachForce( void )
 {
     mainIface->gameState->forces[1].known |= 8;
 }
@@ -106,36 +106,36 @@ void func_80159C44( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80159D78
+Map_SetFlag
 
 Sets flag n of the game's flag words (gameFlags)
 ================
 */
-void func_80159D78( s32 n )
+void Map_SetFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
 ================
-func_80159DC0
+Map_ClearFlag
 
 Clears flag n of the game's flag words (gameFlags)
 ================
 */
-void func_80159DC0( s32 n )
+void Map_ClearFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] &= ~( 1 << ( n % 32 ) );
 }
 
 /*
 ================
-func_80159E0C
+Map_TestFlag
 
 Flag n of the game's flag words (gameFlags): -1 if set, else 0
 ================
 */
-s32 func_80159E0C( s32 n )
+s32 Map_TestFlag( s32 n )
 {
     u32 flag;
 
@@ -145,12 +145,12 @@ s32 func_80159E0C( s32 n )
 
 /*
 ================
-func_80159E58
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80159E58( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -198,10 +198,10 @@ void func_80159EFC( void )
 {
     s32 id;
 
-    id = func_80159E58( 0x73 );
-    if ( func_80159E0C( 0x271 ) == 0 && ( mainIface->actors[id].body.flags & BODYF_FALLING ) ) {
+    id = Map_FindActor( 0x73 );
+    if ( Map_TestFlag( 0x271 ) == 0 && ( mainIface->actors[id].body.flags & BODYF_FALLING ) ) {
         mainIface->actors[id].state = 8;
-        func_80159D78( 0x271 );
+        Map_SetFlag( 0x271 );
     }
 }
 
@@ -235,13 +235,13 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015A020
+Map_ProjectActors
 
 Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
 animation flag 2
 ================
 */
-void func_8015A020( void )
+void Map_ProjectActors( void )
 {
     s32 n;
     s32 kind;
@@ -255,7 +255,7 @@ void func_8015A020( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_80159E58( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags |= 2;
     }
@@ -263,13 +263,13 @@ void func_8015A020( void )
 
 /*
 ================
-func_8015A0D8
+Map_FlattenActors
 
 Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and clears
 animation flag 2
 ================
 */
-void func_8015A0D8( void )
+void Map_FlattenActors( void )
 {
     s32 n;
     s32 kind;
@@ -283,7 +283,7 @@ void func_8015A0D8( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_80159E58( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags &= ~2;
     }

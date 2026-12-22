@@ -5,19 +5,19 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_8015C938( progRec_t *rec );
-void func_8015C73C( s32 n );
-void func_8015CA58( progRec_t *rec );
-void func_8015CD24( s32 n );
-void func_8015CECC( progRec_t *rec );
-void func_8015D000( progRec_t *rec );
+s32  Map_IsAnimDone( progRec_t *rec );
+void Map_StartOrbiters( s32 n );
+void Map_StepOrbiters( progRec_t *rec );
+void Map_StartTwinkles( s32 n );
+void Map_StepTwinkles( progRec_t *rec );
+void Map_StepTrail( progRec_t *rec );
 void func_8015C684( void );
 void func_8015D0E8( s32 n );
 void func_8015D1CC( progRec_t *rec, s16 angle, s16 x, s16 y );
 void func_8015D290( progRec_t *rec );
 void func_8015D49C( progRec_t *rec );
 void func_8015C62C( void );
-void func_8015C988( progRec_t *src, s16 rise );
+void Map_SpawnTrail( progRec_t *src, s16 rise );
 int  main( int argc, char **argv );
 
 // this unit's .data

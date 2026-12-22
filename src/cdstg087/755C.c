@@ -7,13 +7,13 @@
 
 /*
 ================
-func_8015655C
+Map_StartTiledBackdrop
 
 Init handler: takes the first free record for handler n and sets up both buffers' four sprites
 (160 x 128 each, a 2 x 2 tiling of the texture) and draw mode
 ================
 */
-void func_8015655C( s32 n )
+void Map_StartTiledBackdrop( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
@@ -27,7 +27,7 @@ void func_8015655C( s32 n )
             rec->id = n;
             rec->anim = NULL;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
-            // cdstg074's func_80155974
+            // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 4; k++ ) {
                     sprt = &D_80157760[buf][k];
@@ -46,13 +46,13 @@ void func_8015655C( s32 n )
 
 /*
 ================
-func_8015664C
+Map_StepTiledBackdrop
 
 Update handler: unless main's flag 0x40000000 is set, places the four sprites at the view's
 origin and adds them and their draw mode to the ordering table
 ================
 */
-void func_8015664C( progRec_t *rec, mapOts_t *arg, s32 buf )
+void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -76,12 +76,12 @@ void func_8015664C( progRec_t *rec, mapOts_t *arg, s32 buf )
 
 /*
 ================
-func_80156768
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80156768( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -97,14 +97,14 @@ s32 func_80156768( s32 kind )
 
 /*
 ================
-func_801567C4
+Map_StartActorGlide
 
 Init handler: takes the first free record for handler n, without an animation, at the place of
 the actor of the kind in script variable 0 (in 16ths), with a step of 12 in the direction of
 script variable 1 (unk_14 its sine, unk_16 its cosine part)
 ================
 */
-void func_801567C4( s32 n )
+void Map_StartActorGlide( s32 n )
 {
     progRec_t   *rec;
     s32             actor;
@@ -116,7 +116,7 @@ void func_801567C4( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            actor = func_80156768( mainIface->script->vars[0].n );
+            actor = Map_FindActor( mainIface->script->vars[0].n );
             rec->unk_8 = mainIface->actors[actor].body.x << 4;
             rec->unk_C = mainIface->actors[actor].body.z << 4;
             dir = mainIface->script->vars[1].n;
@@ -129,14 +129,14 @@ void func_801567C4( s32 n )
 
 /*
 ================
-func_80156900
+Map_StepActorGlide
 
-Update handler of func_801567C4's record: unless main's flags 0x60000000, puts the actor of the
-kind in script variable 0 at the record's place, then moves the place by its step; below x 0x130
-(in 16ths), or with a negative id, the record ends
+Update handler of Map_StartActorGlide's record: unless main's flags 0x60000000, puts the actor of
+the kind in script variable 0 at the record's place, then moves the place by its step; below x
+0x130 (in 16ths), or with a negative id, the record ends
 ================
 */
-void func_80156900( progRec_t *rec )
+void Map_StepActorGlide( progRec_t *rec )
 {
     s32 actor;
 
@@ -144,7 +144,7 @@ void func_80156900( progRec_t *rec )
         return;
     }
     if ( rec->id >= 0 ) {
-        actor = func_80156768( mainIface->script->vars[0].n );
+        actor = Map_FindActor( mainIface->script->vars[0].n );
         mainIface->actors[actor].body.x = rec->unk_8 / 16;
         mainIface->actors[actor].body.z = rec->unk_C / 16;
         rec->unk_8 += rec->unk_14;
@@ -158,8 +158,8 @@ void func_80156900( progRec_t *rec )
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[2] = {
-    { func_8015655C, func_8015664C },
-    { func_801567C4, func_80156900 },
+    { Map_StartTiledBackdrop, Map_StepTiledBackdrop },
+    { Map_StartActorGlide, Map_StepActorGlide },
 };
 
 /*
