@@ -3092,7 +3092,7 @@ spellCmds handler of "Saint", "Glow Blast", "Hi Saint": runs Btl_RunAttackSpell 
 */
 s32 Btl_SpellCmdSaint( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C024, func_8017C168,
+    return Btl_RunAttackSpell( ctx, unit, obj, Btl_AttackSpellShot, Btl_FxSaint, Btl_FxSaintHit,
                           Btl_SpellHitTargetsStill );
 }
 
@@ -3105,7 +3105,7 @@ spellCmds handler of "Life Drain": runs Btl_RunDrainSpell (invented name, R7)
 */
 s32 Btl_SpellCmdLifeDrain( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunDrainSpell( ctx, unit, obj, Btl_CamWideCentre, func_8017C208,
+    return Btl_RunDrainSpell( ctx, unit, obj, Btl_CamWideCentre, Btl_FxLifeDrain,
                               Btl_SpellHitTargetsStill );
 }
 
@@ -3118,7 +3118,7 @@ spellCmds handler of "Banish", "Hi Vanish": runs Btl_RunStateSpell (invented nam
 */
 s32 Btl_SpellCmdBanish( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, func_8017C34C, func_8017C3BC,
+    return Btl_RunStateSpell( ctx, unit, obj, Btl_AttackSpellShot, Btl_FxBanish, Btl_FxBanishHit,
                               NULL, UST_BANISH );
 }
 

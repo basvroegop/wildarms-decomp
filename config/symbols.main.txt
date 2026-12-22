@@ -3858,14 +3858,9 @@ saveTitles = 0x80019978; // size:0xC
 // ===== Battle overlay (loaded at 0x8017C000, not split yet) =====
 // Functions that 7762C's command handlers pass to its drivers as callbacks (called through the
 // pointer with ctx, unit, target); placeholder names, the overlay's code is not in this module.
-func_8017C024 = 0x8017C024; // type:func
 func_8017C07C = 0x8017C07C; // type:func
-func_8017C168 = 0x8017C168; // type:func
-func_8017C208 = 0x8017C208; // type:func
 func_8017C258 = 0x8017C258; // type:func
 func_8017C2D0 = 0x8017C2D0; // type:func
-func_8017C34C = 0x8017C34C; // type:func
-func_8017C3BC = 0x8017C3BC; // type:func
 func_8017C414 = 0x8017C414; // type:func
 func_8017C4AC = 0x8017C4AC; // type:func
 func_8017C5F0 = 0x8017C5F0; // type:func
@@ -3943,6 +3938,12 @@ Btl_FxSilence = 0x8017D140; // type:func
 Btl_FxSilenceHit = 0x8017D2B0; // type:func
 Btl_FxVortex = 0x8017D398; // type:func
 Btl_FxVortexHit = 0x8017D468; // type:func
+// cdef11
+Btl_FxSaint = 0x8017C024; // type:func
+Btl_FxSaintHit = 0x8017C168; // type:func
+Btl_FxLifeDrain = 0x8017C208; // type:func
+Btl_FxBanish = 0x8017C34C; // type:func
+Btl_FxBanishHit = 0x8017C3BC; // type:func
 
 // The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, 8CCB8): one per
 // hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds

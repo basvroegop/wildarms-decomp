@@ -459,7 +459,7 @@ Effect handler. Step 1: shows each entry's model (flags 0x1, 0x4, model 4) place
 0x3000, as a 0x20-frame move with 0x20 + i * 4 frames left. Step 2: each entry counts down to
 0x20, then (after Btl_FlinchTargetBy on the record's target from its unit at 0x20) moves
 (Btl_StepMove) and places its model, turned at random; it is dropped when its frames run out
-(cdef11 func_8017CE9C with model 4). The record ends when no entry is left, and takes one from
+(cdef11 Btl_EffectLifeDrain with model 4). The record ends when no entry is left, and takes one from
 btlEffectsLeft
 ================
 */

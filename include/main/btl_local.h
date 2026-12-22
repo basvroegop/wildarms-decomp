@@ -1168,18 +1168,18 @@ void Btl_FxMystic( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 // 7D52C's enemySkillKinds lists
 void func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
                                     // cdef04: Btl_FxLockOn, which Btl_PartyAim (712B4) calls
-void func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxSaint( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxFlashStart( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C07C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxSaintHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxBreak( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C208( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxLifeDrain( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxBlast( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C258( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C2D0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C34C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxBanish( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxBreakHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C3BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxBanishHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxArmDown( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxSlowDown( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C414( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );

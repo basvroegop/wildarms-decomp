@@ -425,7 +425,7 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
 
 cdef/cdgd under the rules: 527 -> 548 of 655 (cdef 286 -> 303, cdgd 241 -> 245). 20 are first
 drafts of functions no lane had drafted (a callee-multiset comparison against the matched C
-functions, a scratch script, found their siblings); cdef11 func_8017D394 finished an unfinished
+functions, a scratch script, found their siblings); cdef11 Btl_EffectBanish finished an unfinished
 draft.
 
 - **The "aim along the step" handler** (models that stretch toward where their move went this
@@ -436,10 +436,10 @@ draft.
   call before the model's shrink as retail has it. Closed: cdef05 Btl_EffectBeam (and its byte
   twin Btl_EffectCrimsonStorm, by hand: twinport refuses a same-unit twin whose source calls an
   undeclared function), Btl_EffectNegativeRainbow (with a delay), cdef01 Btl_EffectSkyBeam, Btl_EffectPhaser (the
-  length is called for and dropped), cdef08 Btl_EffectFreeze, cdef11 func_8017C508, cdef12
+  length is called for and dropped), cdef08 Btl_EffectFreeze, cdef11 Btl_EffectSaint, cdef12
   func_8017C854, func_8017CE3C, cdgd10 func_8017C79C, cdgd11 func_8017CFC8, cdgd13
   func_8017C8B4, cdgd15 func_8017C65C.
-- **The camera call at the end of each step** (cdef12 func_8017CE3C/C854, cdef11 func_8017C508,
+- **The camera call at the end of each step** (cdef12 func_8017CE3C/C854, cdef11 Btl_EffectSaint,
   cdef05 Btl_EffectBreath, cdef08 Btl_EffectPrison): writing `func_80079FA8( ctx, ... )` in each case
   (and in step 2 as the else of the "nothing left" test) instead of once after the switch gives
   the record pointer the extra references that win it retail's register over the live count;
@@ -460,7 +460,7 @@ draft.
   same place). D_80180C90 (cdef01) is one CVECTOR (config/symbols.cdef01.txt now sizes it).
 - **Also new C:** cdef05 Btl_EffectBreath (as Btl_EffectFireBreath), cdef08 Btl_EffectRiseRing (a ring that
   widens, turns and sinks), Btl_EffectBreak (models thrown along a func_800A1B10 arc).
-- **setVector, and one local for step and count:** cdef11 func_8017D394 sets the circle with
+- **setVector, and one local for step and count:** cdef11 Btl_EffectBanish sets the circle with
   `setVector( &entry->unk_4.unk_1C, angle, angle, rec->unk_6 )` (retail reloads vy for the call
   and stores vz in its delay slot, which the three plain stores do not give), counts live after
   func_8006CF9C (the permuter's lead), and keeps the angle step of step 1 and the live count of
@@ -560,7 +560,7 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
 - **Locals for values the switch carries:** cdef08 Btl_RunAnalyzeSpell keeps group and slot in a1/a2
   until step 34's message call (locals, not re-reads), the square's bounds in two stack arrays
   `x[2]`, `y[2]` and walks the lines with `lines++`; a `part = &D_800D2C44[i]` pointer (main's
-  idiom for parts) gives the base-first add. cdef11 func_8017CA8C (byte twin of main's
+  idiom for parts) gives the base-first add. cdef11 Btl_EffectAwakenCopy (byte twin of main's
   func_800A4EB4, which main can now port): one local holds the ground height -0x1400 and then
   0 once landed (RULE-EXCEPTION R30: retail keeps both in $s3); `live = 0` before the timer test
   gives retail's `slt` on the loop entry.
