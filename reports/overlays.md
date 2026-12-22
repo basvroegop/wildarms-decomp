@@ -152,10 +152,10 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   0x34A0 until lane 77: its pad word at 0x34 is the 8-alignment of a jump table within one object.
 - **Entry points main calls:** main calls these at 0x8017C000 directly:
   - from Btl_PartyAim (btl_party): func_8017C000, Btl_FxFuryShot (0x8017C0B4) and Btl_FxMystic (0x8017C170);
-  - from Btl_ArmWildBunch (btl_spellcmd): Btl_FxWildBunchStart (0x8017CE20), Btl_FxWildBunch (0x8017CEB0) and
+  - from Btl_ArmWildBunch (btl_armcmd): Btl_FxWildBunchStart (0x8017CE20), Btl_FxWildBunch (0x8017CEB0) and
     Btl_FxWildBunchSpray (0x8017CFD0).
 
-  The battle command handlers in btl_spellcmd, btl_enemycmd and btl_itemcmd also pass constants into 0x8017C000 as
+  The battle command handlers in btl_armcmd to btl_itemcmd also pass constants into 0x8017C000 as
   callbacks (`config/symbols.main.txt`, "Battle overlays"). Main refers to 80 distinct addresses there.
   Each of them is a function start in at least one CDEF or CDGD module:
 
@@ -182,8 +182,8 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 ### What cdef00-cdef12 serve, and their names (naming rounds 128 and 129, 2026-12-22)
 
 All names are invented (R7). **Which skill an entry serves is strong evidence:** main's action files name the
-entry (actionFiles_t.ids[0], by action), btl_spellcmd's armCmds, fastDrawCmds and spellCmds, btl_itemcmd's
-itemCmds, btl_enemycmd's enemySkillKinds and btl_party's Btl_PartyAim name the callbacks, and
+entry (actionFiles_t.ids[0], by action), btl_armcmd's armCmds, btl_fastdrawcmd's fastDrawCmds,
+btl_spellcmd's spellCmds, btl_itemcmd's itemCmds, btl_enemycmd's enemySkillKinds and btl_party's Btl_PartyAim name the callbacks, and
 armNames, fastDrawNames, spellNames, itemNames, enemySkillNames and the Force texts name the skill. **What a
 helper does is behaviour only**: Scatter, Glow, Spray, Models, SkyBeam, CirclingOrbs, StretchIn (cdef00-03);
 Aura, Motes, Spread, Swell, Gather, Sparkle, Coil, RiseRing, TargetLight, BlastRise, FreezeModel, FlashRing
@@ -405,7 +405,7 @@ enemy skills and Guardians) also starts there, so main keeps the address and a c
 | 0x8017C65C | cdef06 Btl_FxBulletClip (btl_itemcmd), cdgd15 Btl_EffectRays |
 | 0x8017CBF4 | cdef10 Btl_FxHiHeal (btl_spellcmd), cdgd01 Btl_EffectShots |
 | 0x8017CF28 | cdef08 Btl_FxDispell (btl_spellcmd), cdgd08 Btl_EffectSurge |
-| 0x8017CFC8 | cdef02 Btl_FxMeteorDiveStart (btl_spellcmd), cdgd11 Btl_EffectFreeze, cdgd20 Btl_EffectGather |
+| 0x8017CFC8 | cdef02 Btl_FxMeteorDiveStart (btl_fastdrawcmd), cdgd11 Btl_EffectFreeze, cdgd20 Btl_EffectGather |
 | 0x8017D368 | cdef07 Btl_FxRage (btl_spellcmd), cdgd17 Btl_EffectShotTrail |
 
 The cdgd functions are entries of btl_uppereffect's table of Guardian effects, btlOverlayEffectFns.

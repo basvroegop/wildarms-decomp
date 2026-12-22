@@ -1080,11 +1080,11 @@ liftThrowDir = 0x800D25F8; // size:0x2
 pushX = 0x800D25FA; // size:0x2
 pushZ = 0x800D25FC; // size:0x2
 
-// btl_spellcmd .data (still asm): the offsets of func_800893A8 (two records) and the frame tables of
-// func_80089688 and func_80089A50 after them
+// btl_armcmd .data (still asm): the offsets of Btl_AimAtTarget (two records) and the frame tables of
+// Btl_ArmShot and Btl_ArmRocket after them
 armMuzzles = 0x800C963C; // size:0x10
 armFireFrames = 0x800C964C; // size:0x10
-// btl_spellcmd .sdata
+// btl_effect, btl_armcmd, btl_fastdrawcmd .sdata
 objLightColor = 0x800D2880; // size:0x4
 armHoldFrames = 0x800D2884; // size:0x4
 aimPitch = 0x800D2888; // size:0x4
@@ -1495,7 +1495,7 @@ fldMap = 0x8012D108;
 currentArea = 0x800D2630;
 nextArea = 0x800D2634;
 areaGlow = 0x800D2638;
-// btl_model, btl_turn, btl_status, btl_target, btl_state, btl_spellcmd (lane 115): the battle logic
+// btl_model, btl_turn, btl_status, btl_target, btl_state, btl_effect .. btl_spellcmd (lane 115): the battle logic
 armCmds = 0x800C966C;
 fastDrawCmds = 0x800C976C;
 spellCmds = 0x800C98AC;
@@ -1952,7 +1952,7 @@ breakScriptForced = 0x8010E160;
 mapTint = 0x8011FB28;
 viewClip = 0x80120340;
 padBlock = 0x8012D228;
-// btl_status, btl_spellcmd, btl_uppereffect: the action files, aiming, bursts (lane 126)
+// btl_status, btl_armcmd, btl_fastdrawcmd, btl_spellcmd, btl_uppereffect: the action files, aiming, bursts (lane 126)
 enemySkillFiles = 0x8001C8D8;
 summonFiles = 0x8001D930;
 actionFileLists = 0x800C8FAC;
@@ -2739,8 +2739,8 @@ Fld_UpdateArea = 0x8004CEF8; // type:func
 Fld_GetArea = 0x8004CF6C; // type:func
 Fld_PlaceParty = 0x8004CF78; // type:func
 Fld_EnterLeaderRect = 0x8004D000; // type:func
-// btl_model, btl_turn, btl_status, btl_target, btl_state, btl_spellcmd (lane 115): the battle state handlers, turn
-// order, commands, hits and damage, the effect system
+// btl_model, btl_turn, btl_status, btl_target, btl_state, btl_effect .. btl_spellcmd (lane 115): the battle state
+// handlers, turn order, commands, hits and damage, the effect system
 Btl_StateStart = 0x80073150; // type:func
 Btl_StateLoadParty = 0x80073290; // type:func
 Btl_StatePartyEnter = 0x800735B4; // type:func
@@ -3886,8 +3886,8 @@ func_8017C07C = 0x8017C07C; // type:func
 func_8017CBF4 = 0x8017CBF4; // type:func
 func_8017CF28 = 0x8017CF28; // type:func
 func_8017D368 = 0x8017D368; // type:func
-// Overlay functions with invented names (R7) that btl_spellcmd, btl_party, btl_enemycmd and btl_itemcmd call: addresses
-// main uses for one overlay only, so they have its name (config/symbols.cdefNN.txt). cdef04
+// Overlay functions with invented names (R7) that btl_party and btl_armcmd .. btl_itemcmd call: addresses main uses
+// for one overlay only, so they have its name (config/symbols.cdefNN.txt). cdef04
 Btl_FxFuryShot = 0x8017C0B4; // type:func
 Btl_FxMystic = 0x8017C170; // type:func
 // cdef02

@@ -37,7 +37,7 @@ typedef s32 (*fastDrawFn_t)();
 // R7)
 typedef s32 (*skillFn_t)( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 
-// an effect handler of the kinds from 100 (Btl_RunUpperEffects), as btl_spellcmd's btlEffectFns
+// an effect handler of the kinds from 100 (Btl_RunUpperEffects), as btl_effect's btlEffectFns
 // below 100 (invented name, R7)
 typedef void (*btlEffectFn_t)( btlCtx_t *ctx, btlEffect_t *rec );
 

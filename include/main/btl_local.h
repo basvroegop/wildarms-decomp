@@ -2,11 +2,11 @@
 // objects
 //
 // Owner: the battle units together (btl_model, btl_turn, btl_status, btl_target, btl_state,
-// btl_anim, btl_draw, btl_camera, btl_shot, btl_unit, btl_party, btl_monster, btl_spellcmd,
-// btl_enemycmd, btl_itemcmd, btl_stateeffect, btl_menu, btl_partywin, btl_auto, btl_auto_jack,
-// btl_auto_cecilia, btl_uppereffect). The battle context btlCtx and the other objects here are
-// commons whose defining unit is open, so the shared-headers lane keeps this header; each battle
-// unit's own prototypes and data are in its unit header.
+// btl_anim, btl_draw, btl_camera, btl_shot, btl_unit, btl_party, btl_monster, btl_effect,
+// btl_armcmd, btl_fastdrawcmd, btl_spellcmd, btl_enemycmd, btl_itemcmd, btl_stateeffect, btl_menu,
+// btl_partywin, btl_auto, btl_auto_jack, btl_auto_cecilia, btl_uppereffect). The battle context
+// btlCtx and the other objects here are commons whose defining unit is open, so the shared-headers
+// lane keeps this header; each battle unit's own prototypes and data are in its unit header.
 
 #ifndef MAIN_BTL_LOCAL_H
 #define MAIN_BTL_LOCAL_H
@@ -56,8 +56,8 @@ typedef struct btlCtx_t btlCtx_t;
 
 // btlLight_t.flags and handlers
 #define LIGHTF_MOVE             0x1     // the light's handler is running
-#define LIGHTF_COLOR            0x2     // colorMove runs (btl_spellcmd)
-#define LIGHTF_BACK             0x4     // backMove runs (btl_spellcmd)
+#define LIGHTF_COLOR            0x2     // colorMove runs (btl_effect)
+#define LIGHTF_BACK             0x4     // backMove runs (btl_effect)
 #define LIGHTH_STOP             0
 #define LIGHTH_HOME             1
 #define LIGHTH_MOVE             2
@@ -390,7 +390,7 @@ typedef struct {
 } btlEffectEntry_t;
 
 // An effect (0x40C bytes; type and member names invented, R7): the 32 records btlEffects points at
-// (used by btl_party, btl_monster, btl_spellcmd, btl_stateeffect, btl_uppereffect); btl_spellcmd's
+// (used by btl_party, btl_monster, btl_effect, btl_stateeffect, btl_uppereffect); btl_effect's
 // Btl_RunEffects runs handler kind of btlEffectFns on each record in use (Btl_ListEffects: step not
 // 0)
 typedef struct {
@@ -398,7 +398,7 @@ typedef struct {
     s16                     kind;       /* the handler: btlEffectFns below 100, from 100
                                            btl_uppereffect's Btl_RunUpperEffects */
     s16                     count;      /* entries used */
-    s16                     timer;      /* btl_spellcmd sets 60, btl_stateeffect 0x7D00 and, to end
+    s16                     timer;      /* btl_effect sets 60, btl_stateeffect 0x7D00 and, to end
                                            it, 1 */
     btlEffectEntry_t        entries[16];
     btlUnit_t               *unit;      /* the unit the effect belongs to */
@@ -620,7 +620,7 @@ typedef struct {
 
 // A mesh (type and member names invented, R7): what Btl_SetMeshTexture sets up at btlObj_t.mesh,
 // cursors into the model data (Btl_SetMeshTexture sets the textures of the kinds 0x8 and 0xA,
-// btl_spellcmd's Btl_ResetObjColors the colours of 0xA and 0xE)
+// btl_effect's Btl_ResetObjColors the colours of 0xA and 0xE)
 typedef struct {
     u8                  *data;
     u8                  *verts;     /* data + its word 2 (Btl_InitField, btl_main) */
@@ -668,7 +668,7 @@ typedef struct {
 // The light (0x140 bytes at btlCtx_t.light; type and member names invented, R7): its place is a
 // move, run by handler `handler` of lightHandlers (btl_camera's Btl_RunLight); Btl_DrawObjs turns
 // the light matrix towards each model from it. The colour matrix and the back colour have moves of
-// their own (btl_spellcmd)
+// their own (btl_effect)
 typedef struct {
     u32                 flags;      /* LIGHTF_* */
     VECTOR              home;       /* where the move goes back to (Btl_SetMoveTo,
@@ -765,21 +765,20 @@ struct btlCtx_t {
     SVECTOR             *shadowVerts;   /* 1200 vertices at layerGlowPrims + 0x1800 (Btl_InitCtx);
                                            pad is a flag, Btl_ResetRecords clears it */
     s32                 fieldFlags;     /* not 0: the field is drawn (Btl_Draw); bit 0x2:
-                                           fieldColorMove runs (btl_spellcmd), waited on by
+                                           fieldColorMove runs (btl_effect), waited on by
                                            btl_party, btl_monster */
     view_t              fieldView;      /* the field model's view (Btl_InitField, Btl_DrawField) */
     btlMesh_t           fieldTex;       /* set up by Btl_SetFieldTexture (Btl_InitField) */
     CVECTOR             fieldColorHome; /* the colour Btl_ReturnFieldColor returns fieldColor to */
-    CVECTOR             fieldColor;     /* the field's tint, moved by fieldColorMove (btl_spellcmd)
-                                           */
+    CVECTOR             fieldColor;     /* the field's tint, moved by fieldColorMove (btl_effect) */
     CVECTOR             backdropColor;  /* the backdrop's colour, times fieldColor / 128 */
-    btlMove_t           fieldColorMove; /* from `from` to `to`, now pos (btl_spellcmd) */
+    btlMove_t           fieldColorMove; /* from `from` to `to`, now pos (btl_effect) */
     u8                  unk_6E28[0x4];
     view_t              layerView;      /* a map layer in the battle, like the field's fldLayers: */
     fldLayer_t          layer;          /* only the unreachable Btl_InitLayer, Btl_InitLayerPrims
                                            (btl_main) and Btl_AddLayer (btl_draw) use it */
     u8                  unk_6ED8[0xC];
-    btlLight_t          light;          /* run by Btl_RunLight (btl_camera); btl_spellcmd moves its
+    btlLight_t          light;          /* run by Btl_RunLight (btl_camera); btl_effect moves its
                                            colour */
     btlCam_t            cam;            /* run by Btl_RunCamEye, Btl_RunCamAt (btl_camera) */
     btlEffect_t         *effects;       /* the effect records */
@@ -855,7 +854,8 @@ typedef struct {
                                    restart keeps 0x4 and 0x8 */
     u8      unk_D[0x3];
     u8      *unk_10;            /* file + 8 */
-    s16     frame;              /* the frame (btl_state, btl_party, btl_enemycmd, btl_spellcmd) */
+    s16     frame;              /* the frame (btl_state, btl_party, btl_armcmd ..
+                                   btl_enemycmd) */
     u8      partCount;          /* parts from 5 on that are copied to ctx->partMatrices */
     u8      next;               /* the animation to load (btl_model); Btl_PartyIdle waits for 4 */
     u8      loaded;             /* the one loaded; 0xFF none (btl_model), Btl_AnimateObj loads next
@@ -881,14 +881,14 @@ typedef union {
 // A unit's model (0xA94 bytes; type and member names invented, R7): the records btlObjs points at,
 // one per unit objId; the third argument of the enemySkillCmds handlers (used by btl_state,
 // btl_monster, btl_enemycmd, btl_itemcmd). It starts with the unit's view: Btl_RunState (btl_anim)
-// hands the record to the view functions as a view, Btl_SetObjLight (btl_spellcmd) reads the
+// hands the record to the view functions as a view, Btl_SetObjLight (btl_effect) reads the
 // translation at +0xC and the word after the view, and btl_state counts the view's heading and
 // grows its scale
 typedef struct {
     view_t          view;       /* btl_state: view.heading < 0 counts up, 0 starts, then grows the
                                    scale; btl_monster sets the facing rot.vy (Btl_AngleTo) */
     SVECTOR anchor;             /* the unit's offset (Btl_SetObjAnchor); added to the translation by
-                                   Btl_SetObjLight (btl_spellcmd); the point Btl_DrawObjs projects
+                                   Btl_SetObjLight (btl_effect); the point Btl_DrawObjs projects
                                    with RotTransPers for the numbers */
     btlSxy_t screen;            /* its screen position */
     s16 depth;                  /* RotTransPers's result (Btl_DrawObjs); 0 off screen */
@@ -906,12 +906,29 @@ typedef struct {
     u32 colorMode : 4;          /* mode of Btl_SetObjTint (a bitfield in the word at flags) */
     u32 clutRow :   4;          /* its CLUT row (Btl_UpdateObjTints) */
     u8  colorStep;              /* step of the mode (Btl_UpdateObjTints) */
-    VECTOR  lightPos;           /* the translation plus anchor (Btl_SetObjLight, btl_spellcmd) */
+    VECTOR  lightPos;           /* the translation plus anchor (Btl_SetObjLight, btl_effect) */
     SVECTOR lightAngles;        /* copied whole to ctx->light.angles, then each of vx, vy, vz
                                    turned by 0x80 (Btl_DrawObjs) */
-    MATRIX  colorMatrix;        /* a colour matrix and a colour (Btl_SetObjLight, btl_spellcmd) */
+    MATRIX  colorMatrix;        /* a colour matrix and a colour (Btl_SetObjLight, btl_effect) */
     CVECTOR backColor;
 } btlObj_t;
+
+// the battle commands of the ARMs and the Fast Draws (Btl_RunArmCmd, Btl_RunFastDrawCmd): a
+// driver, its flags and three callbacks, which the drivers call on a target with a fourth
+// argument (0, or 4)
+typedef void (*btlSkillActFn_t)( btlCtx_t *ctx, btlUnit_t *unit,
+                                 btlUnit_t *target, s32 arg3 );
+typedef s32 (*btlSkillCmdFn_t)( btlCtx_t *ctx, btlUnit_t *unit,
+                                btlObj_t *obj, s32 flags, btlSkillActFn_t act,
+                                btlSkillActFn_t act2, btlSkillActFn_t act3 );
+
+typedef struct {
+    btlSkillCmdFn_t     run;        /* the driver: Btl_ArmShot, Btl_FastDrawTrickster, ... */
+    s32                 flags;      /* the driver's flags, e.g. 0x800, 0x2000 */
+    btlSkillActFn_t     act;
+    btlSkillActFn_t     act2;
+    btlSkillActFn_t     act3;
+} btlSkillCmd_t;
 
 // The units to take out of the battle (invented names, R7): Btl_QueueRemoval (btl_turn) appends
 // one, Btl_StateActed (btl_state) runs Btl_RemoveUnit on each and empties it. One object: both
@@ -1147,15 +1164,16 @@ extern btlAnimObj_t     *btlAnimObjs;       // 72 animated sprite objects (btl_m
                                             // btl_uppereffect)
 extern btlRemovals_t    btlRemovals;    // the units to take out (Btl_QueueRemoval)
 extern btlBox_t         btlStatusBox;      // the party's status panel (Btl_DrawPartyStatus)
-extern btlEffect_t      *btlEffects;        // the 32 effect records (btl_main, btl_spellcmd,
+extern btlEffect_t      *btlEffects;        // the 32 effect records (btl_main, btl_effect,
                                             // btl_uppereffect)
 extern s16              btlEffectList[32];  // the indices of those in use, -1 ends (btl_main,
-                                            // btl_spellcmd, btl_uppereffect)
+                                            // btl_effect, btl_uppereffect)
 extern u32              btlButtons;         // the controller's buttons; set by Btl_Frame (btl_main,
                                             // $gp), read by Btl_PickEncounter (btl_model)
 extern btlBox_t         btlMsgBox;          // the message box; state tested by the btl_enemycmd
-                                            // state machine (btl_state, btl_party, btl_spellcmd,
-                                            // btl_enemycmd, btl_itemcmd)
+                                            // state machine (btl_state, btl_party, btl_monster,
+                                            // btl_fastdrawcmd, btl_spellcmd, btl_enemycmd,
+                                            // btl_itemcmd)
 extern s32              btlLoadState;       // .sbss common: the read of the battle field
                                             // (Btl_LoadFile kind 1), -1 once it is in; cleared when
                                             // a battle starts (Btl_Start, btl_main, through $gp);
@@ -1258,7 +1276,7 @@ void Btl_FxAirScreen( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxVortexHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxQuick( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
-// cdef02's effects that the drivers of the Fast Draws (btl_spellcmd) call
+// cdef02's effects that the drivers of the Fast Draws (btl_fastdrawcmd) call
 void Btl_FxHealBlade( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxFastDrawHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxPsychoCrack( btlCtx_t *ctx, btlUnit_t *target );
@@ -1266,7 +1284,7 @@ void func_8017CFC8( btlCtx_t *ctx, btlUnit_t *unit );   // cdef02: Btl_FxMeteorD
                                     // cdgd11: Btl_EffectFreeze; cdgd20: Btl_EffectGather
 void Btl_FxMeteorDiveHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
-// cdef01's effect functions that Btl_ArmWildBunch (btl_spellcmd) calls; retail passes no target to
+// cdef01's effect functions that Btl_ArmWildBunch (btl_armcmd) calls; retail passes no target to
 // Btl_FxWildBunchStart and Btl_FxWildBunchSpray (cdef01 defines them as command callbacks whose
 // target they never read)
 void Btl_FxWildBunchStart( btlCtx_t *ctx, btlUnit_t *unit );

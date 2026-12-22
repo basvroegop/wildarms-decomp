@@ -74,7 +74,10 @@ segments:
       - [0xDD70, .rodata, btl_unit]
       - [0xDEBC, .rodata, btl_party]
       - [0xDFE8, .rodata, btl_monster]
-      - [0xE0AC, .rodata, btl_spellcmd]
+      - [0xE0AC, .rodata, btl_effect]
+      - [0xE0EC, .rodata, btl_armcmd]
+      - [0xE104, .rodata, btl_fastdrawcmd]
+      - [0xE184, .rodata, btl_spellcmd]
       - [0xE198, .rodata, btl_enemycmd]
       - [0xE208, .rodata, btl_menu]
       - [0xE244, .rodata, btl_memberwin]
@@ -183,8 +186,13 @@ segments:
       # btl_monster starts at Btl_MonsterIdle since lane 137: the party's dispatcher before it, with its table
       # partyHandlers, went to btl_party (section 11: a reading choice)
       - [0x746F4, c, btl_monster]
-      # btl_spellcmd starts at func_800877E8 (0x800877E8): the effect system its D_800C9614 dispatches
-      - [0x76BC8, c, btl_spellcmd]
+      # btl_effect starts at Btl_StartEffect (0x800877E8): the effect system its btlEffectFns dispatches;
+      # it was one unit with the three after it until lane 138 (7762C.c, then btl_spellcmd.c; section 11:
+      # group boundaries)
+      - [0x76BC8, c, btl_effect]
+      - [0x78788, c, btl_armcmd]
+      - [0x79B18, c, btl_fastdrawcmd]
+      - [0x7B038, c, btl_spellcmd]
       - [0x7D52C, c, btl_enemycmd]
       # btl_itemcmd: btl_enemycmd's end (from Btl_ItemCmdHealBerry) and btl_menu's start (from
       # Btl_ItemCmdBulletClip, 0x7EDCC) until lane 138; btl_stateeffect: from btl_menu (section 11: group
@@ -484,7 +492,10 @@ segments:
       - [0xB8800, data, btl_unit]
       - [0xB8938, data, btl_party]
       - [0xB89B4, data, btl_monster]
-      - [0xB89F4, data, btl_spellcmd]
+      - [0xB89F4, data, btl_effect]
+      - [0xB8A0C, data, btl_armcmd]
+      - [0xB8AEC, data, btl_fastdrawcmd]
+      - [0xB8C8C, data, btl_spellcmd]
       - [0xB8E44, data, btl_enemycmd]
       - [0xB93AC, data, btl_itemcmd]
       - [0xB96D4, data, btl_menu]
@@ -547,7 +558,9 @@ segments:
       - [0xC1C58, .sdata, btl_party]
       # btl_party's .sdata is one byte (D_800D2878); the 3 bytes before btl_monster's are linker fill
       - [0xC1C5C, .sdata, btl_monster]
-      - [0xC1C60, .sdata, btl_spellcmd]
+      - [0xC1C60, .sdata, btl_effect]
+      - [0xC1C64, .sdata, btl_armcmd]
+      - [0xC1C74, .sdata, btl_fastdrawcmd]
       - [0xC1C7C, .sdata, btl_menu]
       - [0xC1C80, .sdata, btl_partywin]
       - [0xC1C88, .sdata, btl_memberwin]
@@ -584,7 +597,8 @@ segments:
       - { type: sbss, vram: 0x800D2A90, name: btl_unit }
       - { type: sbss, vram: 0x800D2A9C, name: btl_party }
       - { type: sbss, vram: 0x800D2AB0, name: btl_monster }
-      - { type: sbss, vram: 0x800D2AD0, name: btl_spellcmd }
+      - { type: sbss, vram: 0x800D2AD0, name: btl_fastdrawcmd }
+      - { type: sbss, vram: 0x800D2AD8, name: btl_spellcmd }
       - { type: sbss, vram: 0x800D2AE8, name: btl_menu }
       - { type: sbss, vram: 0x800D2B08, name: btl_memberwin }
       # btl_uppereffect's .sbss in C (effectLightColor, the unused D_800D2B24 (decision U), D_800D2B28); the 4 bytes
@@ -608,7 +622,7 @@ segments:
       - { type: bss, vram: 0x800DCA88, name: btl_state }
       - { type: bss, vram: 0x800DCA98, name: btl_unit }
       - { type: bss, vram: 0x800DCAC8, name: btl_monster }
-      - { type: bss, vram: 0x800DCCC8, name: btl_spellcmd }
+      - { type: bss, vram: 0x800DCCC8, name: btl_fastdrawcmd }
       - { type: bss, vram: 0x800DCCE8, name: btl_menu }
       - { type: bss, vram: 0x800DD2E8, name: btl_memberwin }
       - { type: bss, vram: 0x800DD430, name: btl_auto }

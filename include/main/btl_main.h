@@ -112,8 +112,8 @@ extern u_long   **effectFiles;
 extern u_long   **guardianFiles;
 
 extern s16      btlEffectsLeft;     // effects still running: the overlays count it down, the
-                                    // command handlers (btl_spellcmd, btl_enemycmd, btl_itemcmd)
-                                    // wait for 0
+                                    // command handlers (btl_armcmd, btl_fastdrawcmd, btl_spellcmd,
+                                    // btl_enemycmd, btl_itemcmd) wait for 0
 extern u8       *btlWorkFree;       // .sbss common: the overlay work area after its unit objects
                                     // (Btl_InitCtx); type open, no other reader known
 extern s32      fieldClutAnim;      // .sbss: the field's CLUT animation (Gfx_StartClutAnim),
