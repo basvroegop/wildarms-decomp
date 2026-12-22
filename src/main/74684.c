@@ -1,4 +1,4 @@
-// 74684.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 74684.c -- the monsters' unit handlers (monsterHandlers) and the two dispatchers
 
 #define BATTLE_MENU_RING_AS_FIELDS /* decision N: see 7EDCC.h */
 #define D_8010E14C_AS_MEMBER    /* decision R: see 74684.h */
@@ -24,11 +24,14 @@ CVECTOR D_800D287C = { 0x20, 0x00, 0x40, 0x00 };
 s32 D_800D2AB0;                     /* .sbss: this unit reaches them through $gp */
 u8 D_800D2AB8;
 
+/* ===== The party's dispatcher (partyHandlers) ===== */
+
 /*
 ================
 Btl_RunPartyHandler
 
-Runs 712B4's handler idx for unit
+A party unit's step function (55710's Btl_InitParty sets it): runs handler idx of
+partyHandlers (712B4's Btl_Party*) for unit (invented name, R7)
 ================
 */
 s32 Btl_RunPartyHandler( s32 idx, btlCtx_t *ctx, btlUnit_t *unit )
@@ -40,11 +43,13 @@ s32 Btl_RunPartyHandler( s32 idx, btlCtx_t *ctx, btlUnit_t *unit )
     return 0;
 }
 
+/* ===== The monsters' unit handlers: a command ===== */
+
 /*
 ================
 Btl_MonsterIdle
 
-Starts the next step at once
+UNITH_IDLE for a monster (invented name, R7): the unit stays idle
 ================
 */
 s32 Btl_MonsterIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -58,11 +63,14 @@ s32 Btl_MonsterIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterAim
 
-Step 0: faces and starts the move to the command's target (Btl_SetMoveToTarget; func_8007F4C0 for
-kind 0xFF). Then by kind: 0xFF moves on by the target's distance / 20 and starts step 3; 0xFD
-and 0xFE wait for Btl_IsCameraMoving and start step 11. Each func_8006FF60 result goes through one
-local, dist: retail divides it in $a2, which only global allocation (a local used in more than
-one block) gives; US and EU (cdk) are exact with it
+UNITH_AIM for a monster (invented name, R7). Step 0 faces the command's target and sets the
+move up (Btl_SetMoveToTarget; for a plain attack, CMD_ENEMY_ATTACK, func_8007F4C0 too); a skill
+or spell starts the camera (func_8007B138). Then a plain attack shortens the move to the target
+(func_800819B4 kind 0), moves in target's distance / 20 frames and goes to UNITH_ATTACK; a skill
+(flag 0x80 of unk_87: once, state bit 45, the same approach) or a spell goes to UNITH_SKILL once
+the camera stops (Btl_IsCameraMoving). Each func_8006FF60 result goes through one local, dist:
+retail divides it in $a2, which only global allocation (a local used in more than one block)
+gives; US and EU (cdk) are exact with it
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -130,9 +138,11 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterAttack
 
-Runs the unit's attack animation by the kind func_800819B4 returns, stepping at the frames of
-unk_8->unk_2C (Btl_IsAnimAt): kind 0 one hit, kinds 1 and 2 up to four hits after a jump
-(Btl_CamLookAt), kind 3 up to four hits in place; then waits for bit 0x1 of unk_A38.unk_C
+UNITH_ATTACK for a monster, the plain attack (invented name, R7): animation 1 and the sound of
+its attack row (unk_2C[0]), stepping at the row's frames (Btl_IsAnimAt) by the kind
+func_800819B4 returns: kind 0 one hit (func_80080F04) after a move, kinds 1 and 2 up to four
+hits after a jump (Btl_CamLookAt), kind 3 up to four hits in place; the hits stop at a frame 99
+or 0xFF. Then UNITH_RETURN once the animation is done. Flag 0x2 plays the attack without hits
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -317,7 +327,8 @@ s32 Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterReturn
 
-Moves unit from unit->unk_158 in 4 frames (Btl_StepMove), then Gfx_ResetViewTurn and the next step
+UNITH_RETURN for a monster (invented name, R7): the unit moves back to its home in 4 frames
+(Btl_StepMove), then its view turned back (Gfx_ResetViewTurn) and UNITH_IDLE
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -338,13 +349,19 @@ s32 Btl_MonsterReturn( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
 }
 
+/* ===== The monsters' unit handlers: a hit taken ===== */
+
 /*
 ================
 Btl_MonsterTakeHit
 
-712B4's Btl_PartyTakeHit for this unit's handlers: bit 25 of unk_1D ends the command at once
-(func_8002DC34, Btl_SetDown, Btl_StartModelBurst), bit 8 may run func_8008086C, and a negative
-hitAmount skips Btl_RollCritical
+UNITH_TAKE_HIT for a monster, a hit taken (invented name, R7): 712B4's Btl_PartyTakeHit for
+the monsters. Once per hit (flag 0x10) Btl_TryParry, told to parry under UST_HIDE. UST_PRISON
+ends the unit at once (a flash, Btl_SetDown, Btl_StartModelBurst; UNITH_DOWN at step 11).
+Otherwise an unparried hit may wake it from UST_SLEEP (25 in 100, func_8008086C), then
+Btl_RollCritical and Btl_CalcDamage: a negative hitAmount heals (UNITH_DAMAGE), else UNITH_REACT;
+a "miss" (hitAmount below 0 on arrival) shows its number and goes to UNITH_DAMAGE. A parried
+hit goes to UNITH_DODGE
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -428,13 +445,15 @@ INCLUDE_ASM("asm/main/nonmatchings/74684", Btl_MonsterReact);
 ================
 Btl_MonsterReact
 
-The party member's answer to unit (target: the party slot hitBySlot). Step 0: Btl_PlayAnim for
-flag 0x100 (not for command 5), the sound of the unit's first frame list for commands 1 and 5
-(command 5 then waits at step 11); for command 3 D_800D2AB0 is 0x20 after func_8009D8B4 or
-func_8009E090 (by the target's kind, 2 with flag 0x880), else -1 and the effects func_800A2D5C,
-Btl_StartElementBurst and, with flag 0x1, func_800707F4, func_800A2E04 and func_8007D2EC (then step 1, or
-func_8007D660 effect 0x1D with the side view on). Steps 1-5 run func_8007C624 twice; steps 10
-and 11 end the command (step 7 unless flag 0x8)
+UNITH_REACT for a monster, the hit's reaction (invented name, R7); target is the party member
+that hit it (hitBySlot). Step 0: the hurt animation (flag 0x100, not for a Guardian) and, for a
+plain attack or a Guardian, the sound of its row (a Guardian then ends at step 11). A skill
+(CMD_SKILL) by Rudy reads his ARM's (func_8009D8B4), by Jack his Fast Draw's (func_8009E090) and
+D_800D2AB0 becomes 0x20 (Cecilia, or flag 0x880: nothing). Any other hit: func_800A2D5C, the
+attacker's elements (Btl_StartElementBurst) and, for a critical hit (flag 0x1), its effects;
+then "A Critical Hit!!!" (BTL_MSG_CRITICAL), with the battle view MVS_MOTION only after steps
+1-5 (func_8007D3AC and func_8007C624 twice). Steps 10 and 11: UNITH_IDLE with flag 0x8, else
+UNITH_DAMAGE
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -543,10 +562,11 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterDamage
 
-First step: unless hitAmount is negative or state bit 9 is set, func_8007DDBC sprite kind 4 for the
-target. Next step: once func_80080F94 is done, Btl_PlayAnim and Btl_SetDown, then step 10 (for
-flag 0x8000 of unk_88 the menu record's sound 0x2A and func_80090540); otherwise Btl_PlayAnim
-(-1, 1 with state bit 8) and step 9
+UNITH_DAMAGE for a monster (invented name, R7). Step 0: the damage's number (func_8007DDBC
+kind 4) unless it heals or the unit is down. Step 1 takes it off the HP (func_80080F94): at 0
+the unit is down (Btl_SetDown) and goes to UNITH_DOWN, to be beaten (a boss, flag 0x8000 of
+unk_88: battleMenuRingSound 0x2A and func_80090540); else back to its pose (asleep: still) and
+UNITH_COUNTER
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -581,9 +601,10 @@ s32 Btl_MonsterDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterCounter
 
-First step: with flag 0x2 of unk_87 in the unit's stats and func_80081634, func_8007D660 effect
-0x28, else the command ends; next step the unit's counter command (unk_120, Btl_SetMonsterAttack)
-targets its hitByGroup/hitBySlot and becomes kind 2
+UNITH_COUNTER for a monster (invented name, R7): with flag 0x2 of unk_87 and func_80081634,
+"Counterattack!" (BTL_MSG_COUNTER), then its counter command (counterCmd) becomes a plain
+attack (Btl_SetMonsterAttack) at the unit that hit it, from UNITH_AIM (flag 0x4). Otherwise
+UNITH_IDLE
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -613,8 +634,9 @@ s32 Btl_MonsterCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterDodge
 
-Without bit 0x1 of unk_87: hitAmount -1 and func_8007DDBC( 6 ), then waits for the target unit's
-step 4. With it, the unit first moves off in 4 frames, back once the target reaches step 4
+UNITH_DODGE for a monster, a parried hit (invented name, R7). With flag 0x1 of unk_87 the unit
+steps off in 4 frames and comes back with "miss" (hitAmount -1, func_8007DDBC kind 6) when the
+attacker reaches UNITH_RETURN; without it, "miss" at once. Then UNITH_COUNTER
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -653,13 +675,15 @@ s32 Btl_MonsterDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
 }
 
+/* ===== The monsters' unit handlers: beaten ===== */
+
 /*
 ================
 Btl_StepBeatenRays
 
 Sets up the n lines from the rays of beatenRays around obj's screen position: grey to black
 from the inner to the outer end, the outer end shrinking and the ray turning each frame. Returns
-the rays still running
+the rays still running (invented name, R7)
 ================
 */
 s32 Btl_StepBeatenRays( btlLine_t *line, s32 n, btlObj_t *obj )
@@ -718,10 +742,16 @@ s32 Btl_StepBeatenRays( btlLine_t *line, s32 n, btlObj_t *obj )
 ================
 Btl_MonsterBeaten
 
-Handler of a unit's special command (the rays of Btl_StepBeatenRays, Btl_SetFieldColor/Btl_SetLightColor,
-then the fade): on its own it starts the rays and ends with Btl_SetObjLight shrinking obj; with
-unk_88 bit 0x8000 for group 0 it ends every unit's step instead (ctx->flags bit 0x10) or runs
-func_80079824. The last step books the unit's results into ctx
+UNITH_DOWN for a monster: beaten (invented name, R7). Step 0, once func_8007DAF4 has no number
+left: a boss (flag 0x8000 of unk_88) in group 0 either ends every unit at once (ctx->flags
+0x10; step 13) or dies in rays (func_80079824, music, steps 1-2: the 64 rays of
+Btl_StepBeatenRays, the field and lights darkened, then a fade and its last animation, steps 8-9).
+Otherwise by the hit that beat it: a party skill (CMD_SKILL) starts the slot's finishing effect
+(func_800A287C Rudy, func_800A28E0 Jack, func_800A2968 Cecilia, also for a Guardian), waited for
+at step 10; a plain attack goes to step 11. Step 11 shrinks the model away (Btl_SetObjLight; a
+boss fades out instead, step 14). The last step books exp, gella and the drop (unk_10B at
+unk_10C in 100, at most 6) into ctx and removes the unit (Btl_QueueRemoval). Each call counts
+D_800D2AB8 up; step 0 of a monster that is not such a boss counts D_8010DFB8.unk_194 up
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -920,15 +950,18 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
 }
 
+/* ===== The monsters' unit handlers: skills, running away, restless ===== */
+
 /*
 ================
 Btl_MonsterStartSkill
 
-Command 0xFE (an item): step 0 func_8007D660 effect 0x27, Btl_PlayAnim, the entry's sound and
-func_80071740 mode 0 (kind 2); step 1 waits for the hit frame (func_8008E14C) and starts
-func_800A2C08 or func_800A2BBC by the spellDefs entry; step 2 waits for btlEffectsLeft and the
-animation, then func_800817D4 and step 12. Other commands: the same effect at the target, kind 3,
-waiting for D_80104C88
+UNITH_SKILL for a monster: the skill's name (BTL_MSG_ENEMY_SKILL) and the menu record's sound
+from its enemy-skill entry (invented name, R7). A spell (CMD_ENEMY_SPELL): animation 3,
+func_80071740 kind 2, at the hit frame (func_8008E14C) func_800A2C08 for an absorbable spell
+(spellDef_t.absorbable) or func_800A2BBC, then once the effects and the animation are done
+func_800817D4. A skill: the name at the target, func_80071740 kind 3 until D_80104C88 clears.
+Both go to UNITH_RUN_SKILL
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -996,8 +1029,8 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterRunSkill
 
-Runs unit's effect command (func_8008EEBC): when it is done (1), the view is reset and the unit
-goes back to handler 0; a result of 2 goes to handler 4
+UNITH_RUN_SKILL for a monster: runs the skill's effect (func_8008EEBC) (invented name, R7).
+Done (1): the view and pose back, UNITH_IDLE; 2: UNITH_RETURN
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1028,9 +1061,10 @@ s32 Btl_MonsterRunSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterRunAway
 
-Step 0: func_8007D660 effect 2 for the acting unit, both handlers of ctx->cam to 1; 1: once
-D_80104C88 clears, state bit 9 and sound 0x44; 2: the model shrinks by a tenth a frame in x and
-z, turns and rises until both are below 0x80, then Btl_QueueRemoval ends it
+UNITH_RUN_AWAY for a monster, CMD_RUN_AWAY (invented name, R7): " runs away."
+(BTL_MSG_RUNS_AWAY) with the camera home; once the message is gone UST_DOWN and sound 0x44; then
+the model shrinks by a tenth a frame in x and z, turns and rises until both are below 0x80, and
+the unit is removed (Btl_QueueRemoval)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1076,8 +1110,8 @@ s32 Btl_MonsterRunAway( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_MonsterRestless
 
-First step: Btl_PlayAnim and func_8007D660 effect 0x29 for the acting unit, both handlers of
-ctx->cam to 1; then waits for D_80104C88 to clear
+UNITH_RESTLESS for a monster, CMD_RESTLESS (invented name, R7): its animation and " is
+restless!" (BTL_MSG_RESTLESS) with the camera home; UNITH_IDLE once the message is gone
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1099,6 +1133,8 @@ s32 Btl_MonsterRestless( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 /*
 ================
 func_8008775C
+
+Counts the step up once and does nothing else: in no table and without a caller (role open)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1109,11 +1145,14 @@ s32 func_8008775C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
 }
 
+/* ===== The monsters' dispatcher (monsterHandlers) ===== */
+
 /*
 ================
 Btl_RunMonsterHandler
 
-Runs this unit's handler idx for unit
+A monster unit's step function (55710's Btl_InitGroups sets it): runs handler idx of
+monsterHandlers for unit (invented name, R7)
 ================
 */
 s32 Btl_RunMonsterHandler( s32 idx, btlCtx_t *ctx, btlUnit_t *unit )
