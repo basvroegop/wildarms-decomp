@@ -44,7 +44,6 @@ table. State of 2026-12-22 (lane 141).
 | main | `Sys_InitMeter` | `sys_meter.c` | 388 | 0 | 1 | none: byte-exact, but only with address arithmetic (R4) | equal, 751 | all |
 | boot | `main` | `boot_main.c` | 3016 | 0 | 391 | none: byte-exact, but it needs the unread locals `rect` and `tile` (R17) | equal, 1500 | 745/752, 61/66 |
 | opening | `main` | `title_main.c` | 6156 | 1451 (449) | 324 | registers, all through the function; a first draft | equal, 1444 | 1507/1537, 212/224 |
-| ut0 | `Card_DrawFileScreen` | `card_events.c` | 4832 | 3 (3) | 462 | 3 words: a temporary in $v0, retail $v1 | equal, 1183 | all |
 | cdef03 | `Btl_StepCosmicNova` | `btl_fx_fastdraw2.c` | 812 | 159 (74) | 45 | schedule: `live = 1` sinks past a call, which moves the registers | equal, 774 | all |
 | cdef05 | `Btl_EffectEmLaser` | `btl_fx_enemy.c` | 2336 | 261 (104) | 191 | registers: move and the loop pointer swapped in step 1; order of the `ofs` stores | equal, 785 | 582/584, 49/50 |
 | cdef06 | `Btl_EffectRevive` | `btl_fx_item.c` | 1352 | 313 (159) | 164 | registers: `&entry->move` gets no loop register of its own; frame 8 bytes short | equal, 764 | 331/334, 37/39 |

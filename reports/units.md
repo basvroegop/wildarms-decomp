@@ -678,7 +678,7 @@ one header, `ut0.h`, by group. The `.data` (801BE23C-801BFA20) is one block, sti
 | unit | group | text | what | data |
 |---|---|---|---|---|
 | card_events | erasing, the events pending | 801B09AC-801B0AD4 | `Card_Erase`, `Card_ClearEvents`, `Card_PulseBright`, `Card_ForgetEvents` | `eraseTries`, `pulseFrame` |
-| card_events | drawing the file screen | 801B0AD4-801B1DB4 | `Card_DrawFileScreen` (still assembly, with a draft) | `cardAskTitles`, `cardMessageRect`, `framePulse*`, `backdropPulse*` |
+| card_events | drawing the file screen | 801B0AD4-801B1DB4 | `Card_DrawFileScreen` | `cardAskTitles`, `cardMessageRect`, `framePulse*`, `backdropPulse*` |
 | card_events | opening the events | 801B1DB4-801B20A0 | `Card_OpenEvents`, `Card_CloseEvents` | `cardEvent`, `cardEventsOpen`, `swCard*`, `hwCard*` |
 | card_files | the file screen (`MSCREEN_CARD_FILES`) | 801B20A0-801B260C, 801B2830-801B4738 | opening and closing it, its messages (`cardMessages`, `CARDMSG_*`), `Card_WatchCards`, `Card_FileScreenFrame` (`CARDSTATE_*`, `CARDMODE_*`, `CARDMENU_*`) | `cardDirs`, `cardMode`, `cardCursor`, `cardCursorRow`, `chosenCard`, `chosenFile`, `watchStep`, `undeleteFailed`; with the save screen `cardScreenState`, `cardStep`, `cardPick` |
 | card_files | Shift-JIS titles | 801B260C-801B2830 | `Card_AsciiToSjis` (the SDK's kanji sample), `Card_TextToSjis` | `asciiTable`, `asciiKTable` |
