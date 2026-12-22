@@ -1,4 +1,7 @@
-// 6824C.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 6824C.c -- the battle's camera and light: the rings of lines (Jack's Force, an effect step),
+// placing and moving the camera and the light, the handlers of their moves, the shake, and the
+// shots: their kinds (camShotKind), drawn from camShotChances, with their follow-ups and the shots
+// of commands and spells (invented names, R7; placeholder unit name, reports/units.md section 5)
 
 #include "common.h"
 #include "main/main.h"
@@ -10,6 +13,8 @@
 static s32 ringFrame;              // frames Btl_ForceRings has run
 static s32 ringInner;              // its inner radius
 static s32 ringOuter;              // its outer radius
+
+/* ===== The rings of lines ===== */
 
 /*
 ================
@@ -120,6 +125,8 @@ void Btl_StepLineRing( s32 step )
     }
 }
 
+/* ===== Placing the camera ===== */
+
 /*
 ================
 Btl_StopCamera
@@ -149,7 +156,8 @@ void Btl_StopCamera( btlCtx_t *ctx, s32 mask )
 // stack diffs, 10 minutes): only do { } while ( 0 ) around the group (fixes the swap, not the
 // slot; Section F).
 // Lane 69: an id local for ctx->groups.ids[i], ctx->groups.group + index, a while with i++
-// first, unk_A > 0: none removes the slot. EU (cdk) has the same 72-byte frame as ours, so US's source differs here
+// first, unk_A > 0: none removes the slot. EU (cdk) has the same 72-byte frame as ours, so US's
+// source differs here
 /*
 ================
 Btl_PlaceCamera
@@ -157,7 +165,8 @@ Btl_PlaceCamera
 Places the two moves of ctx->cam (handler 4, 16 frames) for the camera setting
 gameSettings.battleView (MVS): below MVS_SIDE handler 1 for both; MVS_SIDE a side view, each at
 its start's distance (ctx->cam.home[0], ctx->cam.home[1]) from the middle, with the picture
-btlEncounter 0x179 or 0xA0 shifted by 100; above (MVS_FRONT), a view from the front. The places are kept in camPresets
+btlEncounter 0x179 or 0xA0 shifted by 100; above (MVS_FRONT), a view from the front. The places
+are kept in camPresets
 ================
 */
 void Btl_PlaceCamera( btlCtx_t *ctx )
@@ -487,6 +496,8 @@ void Btl_CamOrbit( btlCtx_t *ctx, s32 step )
     ctx->cam.handler[CAM_AT] = CAMH_STOP;
 }
 
+/* ===== Moving the light ===== */
+
 /*
 ================
 Btl_PlaceLight
@@ -575,6 +586,8 @@ void Btl_MoveLight( btlCtx_t *ctx, VECTOR *from, VECTOR *to,
     ctx->light.move.ease = 0;
     ctx->light.handler = LIGHTH_MOVE;
 }
+
+/* ===== The handlers of the eye ===== */
 
 /*
 ================
@@ -761,6 +774,8 @@ void Btl_RunCamEye( btlCtx_t *ctx, btlCam_t *cam )
     camEyeHandlers[cam->handler[CAM_EYE]]( ctx, cam, CAM_EYE );
 }
 
+/* ===== The handlers of the point looked at ===== */
+
 /*
 ================
 Btl_CamAtStop
@@ -900,6 +915,8 @@ s32 Btl_CamAtUnit( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 /*
 ================
 Btl_CamAtIdle
+
+The last handler of the point looked at: does nothing
 ================
 */
 s32 Btl_CamAtIdle( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
@@ -928,6 +945,8 @@ void Btl_RunCamAt( btlCtx_t *ctx, btlCam_t *cam )
     }
     camAtHandlers[cam->handler[CAM_AT]]( ctx, cam, CAM_AT );
 }
+
+/* ===== The handlers of the light ===== */
 
 /*
 ================
@@ -1025,6 +1044,8 @@ s32 Btl_LightCircle( btlCtx_t *ctx, btlLight_t *obj )
 /*
 ================
 Btl_LightIdle
+
+The last handler of the light: does nothing
 ================
 */
 s32 Btl_LightIdle( btlCtx_t *ctx, btlLight_t *obj )
@@ -1047,6 +1068,8 @@ void Btl_RunLight( btlCtx_t *ctx, btlLight_t *obj )
     obj->flags |= LIGHTF_MOVE;
     lightHandlers[obj->handler]( ctx, obj );
 }
+
+/* ===== The shake ===== */
 
 /*
 ================
@@ -1075,6 +1098,8 @@ void Btl_ShakeCamera( btlCtx_t *ctx )
         }
     }
 }
+
+/* ===== The shots ===== */
 
 /*
 ================
@@ -1215,7 +1240,7 @@ void Btl_ShotOverview( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
 ================
 Btl_ShotSpiral
 
-Kind 6 (once): stops move 1 of ctx->cam at the middle of where unit's move runs, high up;
+Kind 4 (once): stops move 1 of ctx->cam at the middle of where unit's move runs, high up;
 move 0 circles it from there (handler 6), from radius 100 and turn 0x200, growing
 ================
 */
@@ -1406,12 +1431,18 @@ inline s32 Btl_IsCameraMoving( btlCtx_t *ctx )
     return ctx->cam.flags & ( CAMF_EYE | CAMF_AT );
 }
 
+/* ===== The follow-ups of the shots ===== */
+
 /*
 ================
 Btl_ShotTurnDue
+
+Whether the follow-up of the shot is due during a unit's move (left of its frames to go): with
+kind 1 (Btl_ShotBesideUnitNext), once less than three quarters of it is left; never with other
+kinds
 ================
 */
-s32 Btl_ShotTurnDue( btlCtx_t *ctx, s32 arg1, s32 arg2 )
+s32 Btl_ShotTurnDue( btlCtx_t *ctx, s32 left, s32 frames )
 {
     s32 result;
 
@@ -1420,7 +1451,7 @@ s32 Btl_ShotTurnDue( btlCtx_t *ctx, s32 arg1, s32 arg2 )
     case 0:
         break;
     case 1:
-        result = arg1 < arg2 * 3 / 4;
+        result = left < frames * 3 / 4;
         break;
     }
     return result;
@@ -1581,6 +1612,8 @@ s32 Btl_ShotUnitAndTargetNext( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target
     }
     // R36: falls off its end, like retail (implicit int)
 }
+
+/* ===== More shots ===== */
 
 /*
 ================
@@ -1768,6 +1801,8 @@ void Btl_StepShotTurns( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
 }
 
+/* ===== Shots on a place ===== */
+
 /*
 ================
 Btl_CamDropToPos
@@ -1894,6 +1929,8 @@ void Btl_CamDropToPosSide( btlCtx_t *ctx, VECTOR pos, s32 again )
     }
 }
 
+/* ===== Picking a shot ===== */
+
 /*
 ================
 Btl_PickCamShot
@@ -1960,6 +1997,8 @@ void Btl_PickCamShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 /*
 ================
 Btl_PickUnitShot
+
+Picks a shot on unit alone (row 0 of camShotChances)
 ================
 */
 void Btl_PickUnitShot( btlCtx_t *ctx, btlUnit_t *unit )
@@ -1970,6 +2009,9 @@ void Btl_PickUnitShot( btlCtx_t *ctx, btlUnit_t *unit )
 /*
 ================
 Btl_PickAttackShot
+
+Picks a shot of unit attacking target: row 1, plus 1 when unit's flags 0x404 are set and plus
+2 when bit 15 of target's def->unk_88 is
 ================
 */
 void Btl_PickAttackShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -1989,6 +2031,9 @@ void Btl_PickAttackShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 /*
 ================
 Btl_PickFastDrawShot
+
+Picks a shot of unit's Fast Draw on target: row 5, or 6 when bit 15 of target's def->unk_88 is
+set
 ================
 */
 void Btl_PickFastDrawShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -1999,6 +2044,9 @@ void Btl_PickFastDrawShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 /*
 ================
 Btl_ShotCmdTarget
+
+Points the camera at the target of unit's command: the leader for target group -3, the place of a
+whole group (Btl_CamDropToPos) for slot -1, else that unit (Btl_PickUnitShot)
 ================
 */
 void Btl_ShotCmdTarget( btlCtx_t *ctx, btlUnit_t *unit )
@@ -2020,6 +2068,9 @@ void Btl_ShotCmdTarget( btlCtx_t *ctx, btlUnit_t *unit )
 /*
 ================
 Btl_ShotCmdTargetSide
+
+Points the camera from the side at the place of the target of unit's command
+(Btl_CamDropToPosSide)
 ================
 */
 void Btl_ShotCmdTargetSide( btlCtx_t *ctx, btlUnit_t *unit )
@@ -2056,6 +2107,8 @@ void Btl_StartShotTurns( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 /*
 ================
 Btl_ShotTurnsDone
+
+Whether the turns of kind 12 (Btl_StartShotTurns) are done: the camera stands still
 ================
 */
 s32 Btl_ShotTurnsDone( btlCtx_t *ctx )
@@ -2113,6 +2166,9 @@ void Btl_PickMagicShot( btlCtx_t *ctx, btlUnit_t *unit )
 /*
 ================
 Btl_SupportSpellShot
+
+The camera of a support spell (7762C's Btl_RunSupportSpell and some effect overlays): with kind
+0 a close-in on unit for action 16, else the target of its command (Btl_ShotCmdTarget)
 ================
 */
 void Btl_SupportSpellShot( btlCtx_t *ctx, btlUnit_t *unit )
@@ -2129,6 +2185,10 @@ void Btl_SupportSpellShot( btlCtx_t *ctx, btlUnit_t *unit )
 /*
 ================
 Btl_AttackSpellShot
+
+The camera of an attack or state spell (Btl_RunAttackSpell, Btl_RunStateSpell): with kind 0 a
+close-in on unit for action 28, else the target of its command from the side
+(Btl_ShotCmdTargetSide)
 ================
 */
 void Btl_AttackSpellShot( btlCtx_t *ctx, btlUnit_t *unit )
