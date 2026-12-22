@@ -19,7 +19,6 @@ table. State of 2026-12-22 (lane 141).
 | Module | Function | File | Bytes | US off | EU off | The wall | Behaviour, runs | Coverage |
 |---|---|---|---|---|---|---|---|---|
 | main | `Btl_CalcDamage` | `btl_turn.c` | 1140 | 58 (58) | 34 | registers: value, kind and unit rotate (value is unset on one path) | equal, 830 | 283/284, 48/50 |
-| main | `Btl_MarkGroundFaces` | `btl_draw.c` | 336 | 73 (24) | 23 | loop: retail walks two pointers, this source one | equal, 101 | all |
 | main | `Btl_MonsterReact` | `btl_monster.c` | 844 | 2 (2) | 2 | 2 words: a constant -1 in $v0, retail $a2 | equal, 842 | all |
 | main | `Btl_PlaceCamera` | `btl_camera.c` | 1072 | 16 (16) | 6 | a phantom 8-byte slot of the search loop; i and the cursor swapped | equal, 778 | all |
 | main | `Btl_UseItem` | `game_item.c` | 220 | 8 (8) | frame | frame only: 0x20 unread bytes of no known type | equal, 753 | all |

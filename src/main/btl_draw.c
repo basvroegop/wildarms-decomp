@@ -161,29 +161,23 @@ void Btl_DrawShadow( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: the group walk is exact; loop wall in the record loop: retail keeps two
-// pointers, to poly[0] and poly[2] (poly[1] at -4), stepped by 0x4C held in a register;
-// here GCC keeps one record pointer. Tried: rec++ and rec[i].
-// Lane 99: EU (cdk) has the same two pointers and the same 0x4C register (make why: source, 23
-// words in both). Also tried: a u_long * to poly for [0] (load and mark) with [1], [2] via
-// rec[i] (no change), an inner j loop over the three offsets (53), i as s16/u16/u8/u32 (none
-// closer), rec++ (23 words; GCC rebases rec to &poly[0] but keeps one pointer). Permuter
-// default 15 min: 965 -> 795, only by reusing g as a temp (not source). Open
 /*
 ================
 Btl_MarkGroundFaces
 
 Marks (bit 15 of its first vertex offset) every record of the first block of each group of tex's
-model whose three vertices all lie at a height of -10 or more
+model whose three vertices all lie at a height of -10 or more. The records are walked by their size
+in words, with a second cursor on their vertex offsets
 ================
 */
 void Btl_MarkGroundFaces( btlMesh_t *tex )
 {
     btlMeshFT3_t        *rec;
+    u_long              *offsets;       // rec's vertOffsets
     SVECTOR             *v[3];
     u32                 g;
     s32                 i;
+    s32                 step;           // a record's size in words
 
     tex->cursor = (u_long *)( tex->data + 0xC );
     tex->groups = *tex->cursor;
@@ -193,20 +187,20 @@ void Btl_MarkGroundFaces( btlMesh_t *tex )
         tex->cursor++;
         tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
         tex->cursor++;
+        step = sizeof( btlMeshFT3_t ) / sizeof( u_long );
         rec = (btlMeshFT3_t *)( tex->block + 1 );
-        for ( i = 0; i < tex->block->count; i++ ) {
-            v[0] = (SVECTOR *)( tex->verts + ( rec[i].vertOffsets[0] & 0x7FFF ) );
-            v[1] = (SVECTOR *)( tex->verts + ( rec[i].vertOffsets[1] & 0x7FFF ) );
-            v[2] = (SVECTOR *)( tex->verts + ( rec[i].vertOffsets[2] & 0x7FFF ) );
+        offsets = rec->vertOffsets;
+        for ( i = 0; i < tex->block->count;
+              i++, rec = (btlMeshFT3_t *)( (u_long *)rec + step ), offsets += step ) {
+            v[0] = (SVECTOR *)( tex->verts + ( offsets[0] & 0x7FFF ) );
+            v[1] = (SVECTOR *)( tex->verts + ( rec->vertOffsets[1] & 0x7FFF ) );
+            v[2] = (SVECTOR *)( tex->verts + ( rec->vertOffsets[2] & 0x7FFF ) );
             if ( v[0]->vy >= -10 && v[1]->vy >= -10 && v[2]->vy >= -10 ) {
-                rec[i].vertOffsets[0] |= 0x8000;
+                offsets[0] |= 0x8000;
             }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/btl_draw", Btl_MarkGroundFaces);
-#endif
 
 /*
 ================
