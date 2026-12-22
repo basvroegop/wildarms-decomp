@@ -156,7 +156,8 @@ s32 Btl_RunEnemySkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         case 7:
             if ( obj->anim.flags & 0x1 ) {
                 unit->step++;
-                if ( unit->cmd->targetGroup == GROUP_PARTY && Btl_TestBit( ctx->states.bits, BST_AWAKEN )
+                if ( unit->cmd->targetGroup == GROUP_PARTY && Btl_TestBit( ctx->states.bits,
+                                                                           BST_AWAKEN )
                      && Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
                     unit->step++;
                     Btl_StartAwaken( ctx );
@@ -250,7 +251,8 @@ s32 Btl_RunEnemySkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             if ( obj->anim.flags & 0x1 ) {
                 unit->step++;
                 Btl_StopCamera( ctx, 2 );
-                if ( unit->cmd->targetGroup == GROUP_PARTY && Btl_TestBit( ctx->states.bits, BST_AWAKEN )
+                if ( unit->cmd->targetGroup == GROUP_PARTY && Btl_TestBit( ctx->states.bits,
+                                                                           BST_AWAKEN )
                      && Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
                     unit->step++;
                     Btl_StartAwaken( ctx );
@@ -448,7 +450,7 @@ s32 Btl_RunEnemySkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 Btl_ItemCmdHealBerry
 
 The Heal Berry's command (itemCmds; invented name, R7, as the others below: each is named for its
-item in itemNames): starts the battle overlay's effect func_8017C290 on the target member, or on
+item in itemNames): starts the battle overlay's effect Btl_FxHealBerry on the target member, or on
 the whole party with all (Cecilia's Force "Mystic"), then waits until no effect is left
 (btlEffectsLeft). What the item does is Btl_UseItem's (33EE8)
 ================
@@ -463,10 +465,10 @@ s32 Btl_ItemCmdHealBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all
         unit->step++;
         if ( all ) {
             for ( i = 0; i < partySize; i++ ) {
-                func_8017C290( ctx, &ctx->party->unit[partyList.ids[i]] );
+                Btl_FxHealBerry( ctx, &ctx->party->unit[partyList.ids[i]] );
             }
         } else {
-            func_8017C290( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
+            Btl_FxHealBerry( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
         }
         break;
     case 1:
@@ -483,7 +485,8 @@ s32 Btl_ItemCmdHealBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all
 ================
 Btl_ItemCmdPotionBerry
 
-The Potion Berry's command (itemCmds): as the Heal Berry's, with effect func_8017C2B4
+The Potion Berry's command (itemCmds): as the Heal Berry's, with cdef06's Btl_FxPotionBerry
+(func_8017C2B4 here: that address is another function in other overlays)
 ================
 */
 s32 Btl_ItemCmdPotionBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
@@ -516,7 +519,7 @@ s32 Btl_ItemCmdPotionBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 a
 ================
 Btl_ItemCmdMegaBerry
 
-The Mega Berry's command (itemCmds): as the Heal Berry's, with effect func_8017C2D8
+The Mega Berry's command (itemCmds): as the Heal Berry's, with effect Btl_FxMegaBerry
 ================
 */
 s32 Btl_ItemCmdMegaBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
@@ -529,10 +532,10 @@ s32 Btl_ItemCmdMegaBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all
         unit->step++;
         if ( all ) {
             for ( i = 0; i < partySize; i++ ) {
-                func_8017C2D8( ctx, &ctx->party->unit[partyList.ids[i]] );
+                Btl_FxMegaBerry( ctx, &ctx->party->unit[partyList.ids[i]] );
             }
         } else {
-            func_8017C2D8( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
+            Btl_FxMegaBerry( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
         }
         break;
     case 1:
@@ -549,7 +552,7 @@ s32 Btl_ItemCmdMegaBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all
 ================
 Btl_ItemCmdMagicCarrot
 
-The Magic Carrot's command (itemCmds): as the Heal Berry's, with effect func_8017C2FC
+The Magic Carrot's command (itemCmds): as the Heal Berry's, with effect Btl_FxMagicCarrot
 ================
 */
 s32 Btl_ItemCmdMagicCarrot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
@@ -562,10 +565,10 @@ s32 Btl_ItemCmdMagicCarrot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 a
         unit->step++;
         if ( all ) {
             for ( i = 0; i < partySize; i++ ) {
-                func_8017C2FC( ctx, &ctx->party->unit[partyList.ids[i]] );
+                Btl_FxMagicCarrot( ctx, &ctx->party->unit[partyList.ids[i]] );
             }
         } else {
-            func_8017C2FC( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
+            Btl_FxMagicCarrot( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
         }
         break;
     case 1:
@@ -582,7 +585,7 @@ s32 Btl_ItemCmdMagicCarrot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 a
 ================
 Btl_ItemCmdReviveFruit
 
-The Revive Fruit's command (itemCmds): as the Heal Berry's, with effect func_8017C474
+The Revive Fruit's command (itemCmds): as the Heal Berry's, with effect Btl_FxReviveFruit
 ================
 */
 s32 Btl_ItemCmdReviveFruit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
@@ -595,10 +598,10 @@ s32 Btl_ItemCmdReviveFruit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 a
         unit->step++;
         if ( all ) {
             for ( i = 0; i < partySize; i++ ) {
-                func_8017C474( ctx, &ctx->party->unit[partyList.ids[i]] );
+                Btl_FxReviveFruit( ctx, &ctx->party->unit[partyList.ids[i]] );
             }
         } else {
-            func_8017C474( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
+            Btl_FxReviveFruit( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
         }
         break;
     case 1:
@@ -615,7 +618,7 @@ s32 Btl_ItemCmdReviveFruit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 a
 ================
 Btl_ItemCmdFullRevive
 
-The Full Revive's command (itemCmds): as the Heal Berry's, with effect func_8017C494
+The Full Revive's command (itemCmds): as the Heal Berry's, with effect Btl_FxFullRevive
 ================
 */
 s32 Btl_ItemCmdFullRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
@@ -628,10 +631,10 @@ s32 Btl_ItemCmdFullRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 al
         unit->step++;
         if ( all ) {
             for ( i = 0; i < partySize; i++ ) {
-                func_8017C494( ctx, &ctx->party->unit[partyList.ids[i]] );
+                Btl_FxFullRevive( ctx, &ctx->party->unit[partyList.ids[i]] );
             }
         } else {
-            func_8017C494( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
+            Btl_FxFullRevive( ctx, &ctx->party->unit[unit->cmd->targetSlot] );
         }
         break;
     case 1:
@@ -649,7 +652,7 @@ s32 Btl_ItemCmdFullRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 al
 Btl_ItemCmdCure
 
 The command of the eight items that cure a state, "Antidote" to "Light Shroom" (itemCmds;
-ITEM_ANTIDOTE on): as the Heal Berry's, with effect func_8017C5FC of the item's id
+ITEM_ANTIDOTE on): as the Heal Berry's, with effect Btl_FxCure of the item's id
 ================
 */
 s32 Btl_ItemCmdCure( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
@@ -662,12 +665,12 @@ s32 Btl_ItemCmdCure( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
         unit->step++;
         if ( all ) {
             for ( i = 0; i < partySize; i++ ) {
-                func_8017C5FC( ctx, &ctx->party->unit[partyList.ids[i]],
-                               unit->cmd->action );
+                Btl_FxCure( ctx, &ctx->party->unit[partyList.ids[i]],
+                            unit->cmd->action );
             }
         } else {
-            func_8017C5FC( ctx, &ctx->party->unit[unit->cmd->targetSlot],
-                           unit->cmd->action );
+            Btl_FxCure( ctx, &ctx->party->unit[unit->cmd->targetSlot],
+                        unit->cmd->action );
         }
         break;
     case 1:
@@ -684,7 +687,7 @@ s32 Btl_ItemCmdCure( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 ================
 Btl_ItemCmdNectar
 
-The command of "Nectar" and "Ambrosia" (itemCmds): effect func_8017C628 of the item's id, on
+The command of "Nectar" and "Ambrosia" (itemCmds): effect Btl_FxNectar of the item's id, on
 the whole party when the command has no slot ("Recover status & MAX HP/All.")
 ================
 */
@@ -698,12 +701,12 @@ s32 Btl_ItemCmdNectar( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
         unit->step++;
         if ( unit->cmd->targetSlot == -1 ) {
             for ( i = 0; i < partySize; i++ ) {
-                func_8017C628( ctx, &ctx->party->unit[partyList.ids[i]],
-                               unit->cmd->action );
+                Btl_FxNectar( ctx, &ctx->party->unit[partyList.ids[i]],
+                              unit->cmd->action );
             }
         } else {
-            func_8017C628( ctx, &ctx->party->unit[unit->cmd->targetSlot],
-                           unit->cmd->action );
+            Btl_FxNectar( ctx, &ctx->party->unit[unit->cmd->targetSlot],
+                          unit->cmd->action );
         }
         break;
     case 1:
@@ -720,7 +723,7 @@ s32 Btl_ItemCmdNectar( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )
 ================
 Btl_ItemCmdSheriffWhop
 
-The Sheriff Whop's command (itemCmds; "Arrest outlaws."): the overlay's func_8017C654 (empty in
+The Sheriff Whop's command (itemCmds; "Arrest outlaws."): the overlay's Btl_FxSheriffWhop (empty in
 cdef06) on the target, a unit of any group
 ================
 */
@@ -731,8 +734,8 @@ s32 Btl_ItemCmdSheriffWhop( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 a
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        func_8017C654( ctx,
-                       &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot] );
+        Btl_FxSheriffWhop( ctx,
+                           &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot] );
         break;
     case 1:
         if ( btlEffectsLeft <= 0 ) {

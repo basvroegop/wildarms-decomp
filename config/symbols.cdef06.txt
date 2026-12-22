@@ -4,20 +4,30 @@
 // ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
 // jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
 
-// ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
-// same address is a function start in this overlay; reports/overlays.md) =====
-func_8017C000 = 0x8017C000; // type:func
-func_8017C290 = 0x8017C290; // type:func
-func_8017C2B4 = 0x8017C2B4; // type:func
-func_8017C2D8 = 0x8017C2D8; // type:func
-func_8017C2FC = 0x8017C2FC; // type:func
-func_8017C474 = 0x8017C474; // type:func
-func_8017C494 = 0x8017C494; // type:func
-func_8017C5FC = 0x8017C5FC; // type:func
-func_8017C628 = 0x8017C628; // type:func
-func_8017C654 = 0x8017C654; // type:func
-func_8017C65C = 0x8017C65C; // type:func
-
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
+
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_SpawnHeal = 0x8017C000; // type:func
+Btl_SpawnGather = 0x8017C14C; // type:func
+Btl_FxHealBerry = 0x8017C290; // type:func
+Btl_FxPotionBerry = 0x8017C2B4; // type:func
+Btl_FxMegaBerry = 0x8017C2D8; // type:func
+Btl_FxMagicCarrot = 0x8017C2FC; // type:func
+Btl_SpawnRevive = 0x8017C328; // type:func
+Btl_FxReviveFruit = 0x8017C474; // type:func
+Btl_FxFullRevive = 0x8017C494; // type:func
+Btl_FxCure = 0x8017C5FC; // type:func
+Btl_FxNectar = 0x8017C628; // type:func
+Btl_FxSheriffWhop = 0x8017C654; // type:func
+Btl_FxBulletClip = 0x8017C65C; // type:func
+Btl_EffectHeal = 0x8017C798; // type:func
+Btl_EffectBulletClip = 0x8017CB60; // type:func
+Btl_EffectGather = 0x8017CF60; // type:func
+Btl_EffectRevive = 0x8017D4F0; // type:func
+Btl_EffectSparkle = 0x8017DA38; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+cureSprites = 0x8017DE34; // size:0xA
+lightBackColor = 0x8017DE54; // size:0x4

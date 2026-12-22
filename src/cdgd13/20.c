@@ -309,12 +309,12 @@ func_8017C8B4
 
 Effect handler. Step 1: the record moves on; each entry with a model turns it on (Btl_SetModel,
 flags 0x1 and 0x4, clutRow = 6) facing along its move (Btl_AngleTo; pitched by Btl_NegAngleTo less
-a quarter) at scale 0x6000, 0x6000, 0, over 4 frames; an entry without one shows its object
-(kind gfxId, 1) over 16. Step 2 counts the record's timer up; each model steps its move but
-stays at the place before the step and stretches to half the length of the step (from its
-start's height, Btl_MoveLength); once its frames are out it shrinks by 0x400 a frame and goes at
-0. Each object steps and shows Btl_StartPlainEffect's kind 0, 0x7A at its place every fourth frame until
-its frames run out. When nothing is left the record ends, takes one from btlEffectsLeft and is freed
+a quarter) at scale 0x6000, 0x6000, 0, over 4 frames; an entry without one shows its object (kind
+gfxId, 1) over 16. Step 2 counts the record's timer up; each model steps its move but stays at the
+place before the step and stretches to half the length of the step (from its start's height,
+Btl_MoveLength); once its frames are out it shrinks by 0x400 a frame and goes at 0. Each object
+steps and shows Btl_StartPlainEffect's kind 0, 0x7A at its place every fourth frame until its
+frames run out. When nothing is left the record ends, takes one from btlEffectsLeft and is freed
 ================
 */
 void func_8017C8B4( btlCtx_t *ctx, btlEffect_t *rec )
@@ -747,7 +747,7 @@ Effect handler. Step 1, after the record's delay: the record moves on; an entry 
 turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind gfxId, 1)
 at the record's btlEffectArgs size arg and moves it from its place to a random point up to 7
 units off on each axis, times the entry's number, in 12..43 frames (as cdef06's
-func_8017CF60). Step 2: the models go when the record's timer runs out; each object moves and
+Btl_EffectGather). Step 2: the models go when the record's timer runs out; each object moves and
 shrinks with its frames left and goes once its move ends; the record ends when nothing is
 left, and once btlEffectsLeft runs out it starts func_8017C72C from the first entry's start
 ================
@@ -774,7 +774,7 @@ void func_8017D9A0( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         // R36: copied and never read, as retail (a dead store to the stack, as in cdef06's
-        // func_8017CF60)
+        // Btl_EffectGather)
         center = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( entry->flags & 0x1 ) {
@@ -824,7 +824,7 @@ void func_8017D9A0( btlCtx_t *ctx, btlEffect_t *rec )
         }
     } else {
         // RULE-EXCEPTION: R30, n is the scatter offset in step 1 and the count of what is
-        // left here: retail keeps both in one saved register (as cdef06's func_8017CF60)
+        // left here: retail keeps both in one saved register (as cdef06's Btl_EffectGather)
         n = 0;
         if ( rec->timer < 0x7D00 ) {
             rec->timer--;

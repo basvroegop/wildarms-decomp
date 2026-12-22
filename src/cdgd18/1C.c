@@ -273,10 +273,10 @@ the unused 0x40 at sp+0x10 is cdef06 func_8017CB60's burst at the same offset
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
-// live at the exit, so a delay slot stays empty; as cdef06's func_8017CB60)
+// live at the exit, so a delay slot stays empty; as cdef06's Btl_EffectBulletClip)
 s32 func_8017C760( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // R36: declared, unused; cdef06 func_8017CB60 uses it at sp+0x10
+    // R36: declared, unused; cdef06 Btl_EffectBulletClip uses it at sp+0x10
     btlEffectEntry_t burst;
     btlModel_t              *model;
     btlAnimObj_t            *obj;
@@ -419,7 +419,7 @@ Effect handler. Step 1, after the record's delay: the record moves on; an entry 
 turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind gfxId, 1)
 at the record's btlEffectArgs size arg and moves it from its place to a random point up to 7
 units off on each axis, times the entry's number, in 12..43 frames (as cdef06's
-func_8017CF60). Step 2: the models go when the record's timer runs out; each object moves and
+Btl_EffectGather). Step 2: the models go when the record's timer runs out; each object moves and
 shrinks with its frames left and goes once its move ends; the record ends when nothing is
 left, and takes one from btlEffectsLeft (as cdgd15's func_8017D46C)
 ================
@@ -446,7 +446,7 @@ void func_8017CCC0( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         // R36: copied and never read, as retail (a dead store to the stack, as in cdef06's
-        // func_8017CF60)
+        // Btl_EffectGather)
         center = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( entry->flags & 0x1 ) {
@@ -496,7 +496,7 @@ void func_8017CCC0( btlCtx_t *ctx, btlEffect_t *rec )
         }
     } else {
         // RULE-EXCEPTION: R30, n is the scatter offset in step 1 and the count of what is
-        // left here: retail keeps both in one saved register (as cdef06's func_8017CF60)
+        // left here: retail keeps both in one saved register (as cdef06's Btl_EffectGather)
         n = 0;
         if ( rec->timer < 0x7D00 ) {
             rec->timer--;

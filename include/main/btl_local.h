@@ -399,7 +399,7 @@ typedef struct {
     btlUnit_t               *unit;      /* the unit the effect belongs to */
 } btlEffect_t;
 
-// one ray of a burst (used by 74684's Btl_StepBeatenRays and cdef07's func_8017CD74; invented
+// one ray of a burst (used by 74684's Btl_StepBeatenRays and cdef07's Btl_StepBlowRays; invented
 // names, R7): drawn from outer - length to outer, grey at the outer end
 typedef struct {
     s16 length;                 /* the ray's length (100..149) */
@@ -1143,21 +1143,20 @@ extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches
 // R7); the rest keep func_8017xxxx, with the overlay's name in a comment where it has one.
 #ifndef BTL_OVERLAY
 //
-// the battle overlay (not split yet)
+// the battle overlays: cdef06's effects of the items (7D52C, 7EDCC)
 //
 s32  Card_PollEvents( void );         // reads the controllers in battle; 0 lets Sys_ReadPads
                                     // (13CAC) read them
-void func_8017C290( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C2B4( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C2D8( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C2FC( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C474( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C494( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C5FC( btlCtx_t *ctx, btlUnit_t *target, s32 arg2 );
-void func_8017C628( btlCtx_t *ctx, btlUnit_t *target, u8 arg2 );
-void func_8017C654( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C65C( btlCtx_t *ctx, btlUnit_t *target );
-
+void Btl_FxHealBerry( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017C2B4( btlCtx_t *ctx, btlUnit_t *target );     // cdef06: Btl_FxPotionBerry
+void Btl_FxMegaBerry( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxMagicCarrot( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxReviveFruit( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxFullRevive( btlCtx_t *ctx, btlUnit_t *target );
+void Btl_FxCure( btlCtx_t *ctx, btlUnit_t *target, s32 item );
+void Btl_FxNectar( btlCtx_t *ctx, btlUnit_t *target, u8 item );
+void Btl_FxSheriffWhop( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017C65C( btlCtx_t *ctx, btlUnit_t *target );     // cdef06: Btl_FxBulletClip
 
 // cdef04's effects of the Force commands "Fury Shot" and "Mystic", which Btl_PartyAim (712B4)
 // starts on a target
@@ -1167,62 +1166,67 @@ void Btl_FxMystic( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 // command callbacks (btlActFn_t) that 7762C's handlers pass to its drivers, and that
 // 7D52C's enemySkillKinds lists
 void func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-                                    // cdef04: Btl_FxLockOn, which Btl_PartyAim (712B4) calls
-void func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C054( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+                                    // cdef04: Btl_FxLockOn, which Btl_PartyAim (712B4) calls;
+                                    // cdef12: Btl_FxRainbow; cdef05: Btl_FxEnemyAttack
+void Btl_FxSaint( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxFlashStart( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C07C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C1F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C208( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C23C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C258( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C2D0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C34C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C354( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C3BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C3D0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C3F8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C414( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C420( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C4AC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C4D8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C528( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C5F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C634( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C6E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C764( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C7EC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C848( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C854( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C874( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C878( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C8E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C988( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C9A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CA80( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+                                    // cdef09: Btl_FxFlash; cdef05: Btl_FxEnemyAilment
+void Btl_FxSaintHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxBreak( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxLifeDrain( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxBlast( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxRainbowHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxDarkness( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxBanish( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxBreakHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxBanishHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxArmDown( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxSlowDown( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxDarknessHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxSleepStart( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxMpDrain( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxSleep( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxFlame( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxLuckyShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxSleepHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxFlameHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxConfusion( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxLuckyShotHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxShield( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxLifeGuard( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxHyper( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxConfusionHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxProtect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxSuction( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxHide( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxHiRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CBF4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC1C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC30( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC50( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC60( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CC98( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CD74( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CDA4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CE40( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CE90( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+                                    // cdef10: Btl_FxHiHeal
+void Btl_FxRestore( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxHeal( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxFreeze( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxField( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxCounterUp( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxAntiMagic( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxBomb( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxFreezeHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CF28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CF80( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CF98( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CFE8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D0C0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D140( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D2B0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+                                    // cdef08: Btl_FxDispell
+void Btl_FxSoulGuard( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxDispellHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxLockState( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxSilence( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxSilenceHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017D368( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D398( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D3E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D408( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D468( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D4FC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+                                    // cdef07: Btl_FxRage
+void Btl_FxVortex( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxAirScreen( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxVortexHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxQuick( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 // cdef02's effects that the drivers of the Fast Draws (7762C) call
 void Btl_FxHealBlade( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -1239,10 +1243,10 @@ void Btl_FxWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxWildBunchSpray( btlCtx_t *ctx, btlUnit_t *unit );
 
 // command handlers that 7762C's spellCmds handlers hand on to
-s32  func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_RunAnalyzeSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_RunValkyrieSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_RunBlowSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+s32  Btl_RunPrisonSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 #endif /* BTL_OVERLAY */
 
 //

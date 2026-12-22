@@ -4,21 +4,39 @@
 // ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
 // jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
 
-// ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
-// same address is a function start in this overlay; reports/overlays.md) =====
-func_8017C000 = 0x8017C000; // type:func
-func_8017C854 = 0x8017C854; // type:func
-func_8017C874 = 0x8017C874; // type:func
-func_8017CA80 = 0x8017CA80; // type:func
-func_8017CBF4 = 0x8017CBF4; // type:func
-func_8017CC1C = 0x8017CC1C; // type:func
-func_8017CD74 = 0x8017CD74; // type:func
-func_8017CDA4 = 0x8017CDA4; // type:func
-func_8017CE40 = 0x8017CE40; // type:func
-func_8017CF80 = 0x8017CF80; // type:func
-func_8017D0C0 = 0x8017D0C0; // type:func
-func_8017D1D8 = 0x8017D1D8; // type:func
-
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
+
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_SpawnAura = 0x8017C000; // type:func
+Btl_SpawnMotes = 0x8017C120; // type:func
+Btl_SpawnSpread = 0x8017C328; // type:func
+Btl_SpawnSwell = 0x8017C488; // type:func
+Btl_SpawnHeal = 0x8017C5C4; // type:func
+Btl_SpawnGather = 0x8017C710; // type:func
+Btl_FxLifeGuard = 0x8017C854; // type:func
+Btl_FxHyper = 0x8017C874; // type:func
+Btl_SpawnRevive = 0x8017C940; // type:func
+Btl_FxHiRevive = 0x8017CA80; // type:func
+Btl_FxHiHeal = 0x8017CBF4; // type:func
+Btl_FxRestore = 0x8017CC1C; // type:func
+Btl_FxCounterUp = 0x8017CD74; // type:func
+Btl_FxAntiMagic = 0x8017CDA4; // type:func
+Btl_FxBomb = 0x8017CE40; // type:func
+Btl_FxSoulGuard = 0x8017CF80; // type:func
+Btl_FxLockState = 0x8017D0C0; // type:func
+Btl_EffectAura = 0x8017D1D8; // type:func
+Btl_EffectMotes = 0x8017D770; // type:func
+Btl_EffectSpread = 0x8017D984; // type:func
+Btl_EffectHeal = 0x8017DD8C; // type:func
+Btl_EffectRevive = 0x8017E154; // type:func
+Btl_EffectSparkle = 0x8017E69C; // type:func
+Btl_EffectGather = 0x8017EA98; // type:func
+Btl_EffectField = 0x8017F028; // type:func
+Btl_EffectCoil = 0x8017F490; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+restoreSprites = 0x8017F6DC; // size:0x8
+auraCluts = 0x8017F6E4; // size:0x8
+lightBackColor = 0x8017F714; // size:0x4

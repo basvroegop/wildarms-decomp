@@ -298,18 +298,18 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | source | cdef02 | Btl_EffectHealBladeRing | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.93 |
 | source | cdef02 | Btl_EffectDivideShot | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.93 |
 | source | cdef03 | Btl_EffectVoid | asm | gap | 200 | - | 84 | 160 | - | 84 | 0.94 |
-| source | cdef05 | func_8017D778 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
+| source | cdef05 | Btl_EffectBlast | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
 | source | cdef05 | func_80180114 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
 | source | cdef05 | func_801804E4 | asm | gap | 152 | - | 80 | 128 | - | 80 | 0.95 |
-| source | cdef06 | func_8017D4F0 | draft | frame | 176 | 168 | -1 | 152 | 144 | -1 | 0.95 |
-| source | cdef07 | func_8017D59C | asm | gap | 176 | - | 68 | 160 | - | 68 | 0.93 |
-| source | cdef07 | func_8017EA80 | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.88 |
-| source | cdef07 | func_8017F510 | asm | gap | 192 | - | 84 | 160 | - | 84 | 0.94 |
-| source | cdef07 | func_8017F978 | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.95 |
-| source | cdef09 | func_8017FAEC | asm | gap | 200 | - | 52 | 160 | - | 52 | 0.97 |
-| source | cdef10 | func_8017D1D8 | asm | gap | 192 | - | 68 | 160 | - | 68 | 0.93 |
-| source | cdef10 | func_8017F028 | asm | gap | 192 | - | 84 | 160 | - | 84 | 0.94 |
-| source | cdef12 | func_8017D6AC | asm | gap | 160 | - | 74 | 152 | - | 74 | 0.98 |
+| source | cdef06 | Btl_EffectRevive | draft | frame | 176 | 168 | -1 | 152 | 144 | -1 | 0.95 |
+| source | cdef07 | Btl_EffectAura | asm | gap | 176 | - | 68 | 160 | - | 68 | 0.93 |
+| source | cdef07 | Btl_EffectHide | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.88 |
+| source | cdef07 | Btl_EffectField | asm | gap | 192 | - | 84 | 160 | - | 84 | 0.94 |
+| source | cdef07 | Btl_EffectAirScreen | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.95 |
+| source | cdef09 | Btl_EffectVortex | asm | gap | 200 | - | 52 | 160 | - | 52 | 0.97 |
+| source | cdef10 | Btl_EffectAura | asm | gap | 192 | - | 68 | 160 | - | 68 | 0.93 |
+| source | cdef10 | Btl_EffectField | asm | gap | 192 | - | 84 | 160 | - | 84 | 0.94 |
+| source | cdef12 | Btl_EffectLuckyShot | asm | gap | 160 | - | 74 | 152 | - | 74 | 0.98 |
 | source | cdgd00 | func_8017C01C | asm | gap | 96 | - | 28 | 96 | - | 28 | 0.94 |
 | source | cdgd00 | func_8017C580 | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.94 |
 | source | cdgd00 | func_8017D1EC | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |
@@ -401,7 +401,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | artefact | ut0 | func_801B6F28 | asm | gap | 40 | - | 8 | 40 | - | 0 | 0.79 |
 | artefact | ut0 | func_801B9E5C | asm | gap | 128 | - | 24 | 104 | - | 4 | 0.89 |
 | artefact | ut0 | func_801BBA8C | asm | gap | 56 | - | 20 | 40 | - | 4 | 0.91 |
-| artefact | cdef09 | func_8017CBCC | draft | frame | 96 | 80 | -1 | 80 | 80 | -1 | 0.93 |
+| artefact | cdef09 | Btl_RunValkyrieSpell | draft | frame | 96 | 80 | -1 | 80 | 80 | -1 | 0.93 |
 
 ### (c) list: 3 functions
 

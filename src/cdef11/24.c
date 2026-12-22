@@ -1,20 +1,26 @@
-// 24.c -- BIN\CDEF.BIN entry 11, a battle effect overlay; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 24.c -- the effects of Cecilia's spells on enemies, third part: Saint, Life Drain, Banish and
+// their stronger ones (spellNames 49, 51, 52, 69, 91, 94); also of the enemy skill "Body Power
+// Steal!" (BIN\CDEF.BIN entry 11, loaded at 0x8017C000). All names are invented (R7): the spells'
+// own names come from main's tables, the other names say what the code does. Map and evidence:
+// reports/overlays.md, section 4. The unit name is a placeholder.
 
 #include "common.h"
 #include "cdef11/24.h"
 
 #include <rand.h>
 
+/* ===== The spells' effects ===== */
+
 /*
 ================
-func_8017C024
+Btl_FxSaint
 
-Starts effect 0x2BC from unit to target: two entries from the one's place to the other's (each
-plus its offset), the first of kind 0x70, the second of kind 0x4F; sound 0x1A
+The spells "Saint", "Glow Blast", "Hi Saint" (7762C's Btl_SpellCmdSaint): a sprite (0x70) that
+flies from unit to target, with a beam (model 0x4F) stretched out behind it (FXKIND_SAINT), and
+sound 0x1A
 ================
 */
-s32 func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxSaint( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entries[2];
     s32 i;
@@ -33,7 +39,7 @@ s32 func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
     }
-    id = Btl_StartUpperEffect( ctx, 0x2BC, 2, entries );
+    id = Btl_StartUpperEffect( ctx, FXKIND_SAINT, 2, entries );
     if ( id >= 0 ) {
         btlEffectArgs[id].target = target;
     }
@@ -43,12 +49,12 @@ s32 func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017C168
+Btl_FxSaintHit
 
-Command callback
+The hit of "Saint" and its family: sound 0x1D, a burst (0x88), a model burst (2) and a flinch
 ================
 */
-void func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+void Btl_FxSaintHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x1D );
     Btl_StartBurst( ctx, target, 0x11, 2, 7, 0x88, 0x88 );
@@ -56,20 +62,29 @@ void func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     Btl_FlinchTargetBy( ctx, target, unit );
 }
 
-void func_8017C200(void) {
+/*
+================
+func_8017C200
+
+Empty; nothing here or in main calls it
+================
+*/
+void func_8017C200( void )
+{
 }
 
 /*
 ================
-func_8017C208
+Btl_FxLifeDrain
 
-Starts effect 0x2BE from unit to target: 16 entries of kind 0x50 from target's place to unit's
-(each plus its offset)
+The spell "Life Drain" (7762C's Btl_SpellCmdLifeDrain) and the enemy skill "Body Power Steal!"
+(enemySkillKinds[21]): 16 models (0x50) that fly one after the other from target to unit
+(FXKIND_LIFE_DRAIN)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
 // live at the exit)
-s32 func_8017C208( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxLifeDrain( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entries[16];
     s32 i;
@@ -83,7 +98,7 @@ s32 func_8017C208( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].move.to = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( unit ) );
     }
-    id = Btl_StartUpperEffect( ctx, 0x2BE, 16, entries );
+    id = Btl_StartUpperEffect( ctx, FXKIND_LIFE_DRAIN, 16, entries );
     if ( id >= 0 ) {
         btlEffectArgs[id].unit = unit;
         btlEffectArgs[id].target = target;
@@ -92,12 +107,13 @@ s32 func_8017C208( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017C34C
+Btl_FxBanish
 
-Starts effect 0x2BF on target: one entry of kind 0x60, 0x40 frames left
+The start of the spells "Banish", "Hi Vanish" (7762C's Btl_SpellCmdBanish): target in a light of
+its own for 64 frames (FXKIND_TARGET_LIGHT; as cdef08's Btl_FxDispell)
 ================
 */
-s32 func_8017C34C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxBanish( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entry;
     s32 id;
@@ -105,7 +121,7 @@ s32 func_8017C34C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.flags = 4;
     entry.gfxId = 0x60;
     entry.move.left = 0x40;
-    id = Btl_StartUpperEffect( ctx, 0x2BF, 1, &entry );
+    id = Btl_StartUpperEffect( ctx, FXKIND_TARGET_LIGHT, 1, &entry );
     if ( id >= 0 ) {
         btlEffectArgs[id].target = target;
     }
@@ -114,13 +130,13 @@ s32 func_8017C34C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017C3BC
+Btl_FxBanishHit
 
-Starts effect 0x2C0 on target: 16 entries of kind 0x58 at its place plus its offset, each two
-frames after the one before; sound 5
+The spells "Banish", "Hi Vanish" once the light is over: 16 sprites (0x58) that spiral in on target
+while it shrinks (FXKIND_BANISH), and sound 5
 ================
 */
-s32 func_8017C3BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxBanishHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entries[16];
     btlEffect_t *effect;
@@ -134,7 +150,7 @@ s32 func_8017C3BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
         entries[i].move.frames = i * 2;
     }
-    id = Btl_StartUpperEffect( ctx, 0x2C0, 16, entries );
+    id = Btl_StartUpperEffect( ctx, FXKIND_BANISH, 16, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256 + 0x14;
@@ -144,33 +160,44 @@ s32 func_8017C3BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     return 0;
 }
 
-void func_8017C500(void) {
+/*
+================
+func_8017C500
+
+Empty; nothing here or in main calls it
+================
+*/
+void func_8017C500( void )
+{
 }
+
+/* ===== Their handlers ===== */
 
 /*
 ================
-func_8017C508
+Btl_EffectSaint
 
-Effect handler, as cdef12 func_8017CE3C (models flagged clutRow = 2; objects show kind 0x70): as
-cdef05 func_8017DEB0, but a model that has shrunk to 0 only goes. Each step ends with the camera
-on the first entry's place, unless step 2 found nothing left: then the screen fades
-(Gfx_SetFade), the record ends, takes one from btlEffectsLeft, is freed and the colours go back
+The handler of FXKIND_SAINT ("Saint" and its family), as cdef12's Btl_EffectDarkness (models on
+CLUT row 2; sprites leave plain effects 0x70): as cdef05's Btl_EffectBeam, but a model that has
+shrunk to 0 only goes. Each step ends with the light on the first entry's place, unless step 2
+found nothing left: then the screen fades from white (Gfx_SetFade), the record ends, takes one from
+btlEffectsLeft, is freed and the light goes back
 ================
 */
-void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectSaint( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    VECTOR                  prev;
-    VECTOR                  next;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
+    VECTOR prev;
+    VECTOR next;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
     btlEffectEntry_t *entry;
-    btlMove_t        *move;
-    s32                     i;
-    s32                     live;
-    s32                     angle;
-    s32                     dy;
-    s32                     dxz;
-    s32                     dist;
+    btlMove_t *move;
+    s32 i;
+    s32 live;
+    s32 angle;
+    s32 dy;
+    s32 dxz;
+    s32 dist;
 
     switch ( rec->step ) {
     case 1:
@@ -181,8 +208,8 @@ void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
             if ( entry->flags & 0x1 ) {
                 if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
                     Btl_SetModel( entry->objId, entry->gfxId );
-                    model->flags |= 0x1;
-                    model->flags |= 0x4;
+                    model->flags |= MDLF_SHOWN;
+                    model->flags |= MDLF_CLUT;
                     model->clutRow = 2;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
@@ -209,9 +236,10 @@ void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
                 }
             }
         }
-        D_8017D720.r = D_8017D720.g = D_8017D720.b = 0x20;
-        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        Btl_SetLightColor( ctx, D_8017D720.r, D_8017D720.g, D_8017D720.b, 0, 0, 4 );
+        lightBackColor.r = lightBackColor.g = lightBackColor.b = 0x20;
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, LIGHTF_COLOR );
+        Btl_SetLightColor( ctx, lightBackColor.r, lightBackColor.g, lightBackColor.b, 0, 0,
+                           LIGHTF_BACK );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
@@ -258,7 +286,7 @@ void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );
-            Btl_ReturnLightColor( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, LIGHTF_COLOR | LIGHTF_BACK );
             Btl_ReturnLight( ctx, 0x20 );
         } else {
             Btl_PlaceLight( ctx, rec->entries[0].move.pos );
@@ -269,34 +297,34 @@ void func_8017C508( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017CA8C
+Btl_EffectAwakenCopy
 
-Effect handler (byte twin of main's Btl_EffectAwaken). Step 1: the record moves on; an entry with
-a model shows it (Btl_SetModel, flag 0x1) at its place, one with an object shows it (kind
-gfxId, 0) on a circle around its place at angle i * 0x1000 / n - 0xA66 and the first entry's
-radius (Btl_CircleMoveXY). Step 2: the timer counts down (below 0x7D00); each entry falls by 0x4000
-a frame down to height -0x1400. Once it is down, a model shakes by up to 7 units on each axis and
-an object plays (anim.shown). When the timer runs out each model is dropped and leaves effect
-0x64 (one entry of kind 0x42 at its place), each object is dropped; until then the objects
-move round their circle, their scale flickering between 0x2000 and 0x1000 every two frames. The
-record ends when no entry is left, and takes one from btlEffectsLeft
+A byte twin of main's Btl_EffectAwaken (the "Copy" only keeps the two names apart); nothing here
+starts its kind, FXKIND_CDEF11 + 1. Step 1: the record moves on; an entry with a model shows it at
+its place, one with a sprite shows it (gfxId, 0) on a circle around its place at angle i * 0x1000 /
+n - 0xA66 and the first entry's radius (Btl_CircleMoveXY). Step 2: the timer counts down (below
+0x7D00); each entry falls by 0x4000 a frame down to height -0x1400. Once it is down, a model shakes
+by up to 7 units on each axis and a sprite plays (anim.shown). When the timer runs out each model
+goes and leaves a plain effect (0x42) at its place, each sprite goes; until then the sprites move
+round their circle, their scale flickering between 0x2000 and 0x1000 every two frames. The record
+ends when no entry is left, and takes one from btlEffectsLeft
 ================
 */
-void func_8017CA8C( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectAwakenCopy( btlCtx_t *ctx, btlEffect_t *rec )
 {
     btlEffectEntry_t spawn;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
     btlEffectEntry_t *entry;
-    btlMove_t        *move;
-    s32                     i;
-    s32                     angle;
-    s32                     step;
-    s32                     live;
-    s32                     ground;
-    s32                     x;
-    s32                     y;
-    s32                     z;
+    btlMove_t *move;
+    s32 i;
+    s32 angle;
+    s32 step;
+    s32 live;
+    s32 ground;
+    s32 x;
+    s32 y;
+    s32 z;
 
     if ( rec->step == 1 ) {
         rec->step++;
@@ -307,7 +335,7 @@ void func_8017CA8C( btlCtx_t *ctx, btlEffect_t *rec )
             if ( entry->flags & 0x1 ) {
                 if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
                     Btl_SetModel( entry->objId, entry->gfxId );
-                    model->flags |= 0x1;
+                    model->flags |= MDLF_SHOWN;
                     move = &entry->move;
                     Btl_PlaceView( move, &model->view );
                 } else {
@@ -403,23 +431,24 @@ void func_8017CA8C( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017CE9C
+Btl_EffectLifeDrain
 
-Effect handler. Step 1: shows each entry's model (flags 0x1, 0x4, model 0) placed, at scale
-0x3000, as a 0x20-frame move with 0x20 + i * 4 frames left. Step 2: each entry counts down to
-0x20, then (after Btl_FlinchTargetBy on the record's target from its unit at 0x20) moves
-(Btl_StepMove) and places its model, turned at random; it is dropped when its frames run
-out. The record ends when no entry is left, and takes one from btlEffectsLeft
+The handler of FXKIND_LIFE_DRAIN ("Life Drain", "Body Power Steal!"). Step 1: shows each entry's
+model (MDLF_CLUT, CLUT row 0) at its place at scale 0x3000, for a move of 0x20 frames after i * 4
+frames. Step 2: each entry counts down to 0x20, makes the record's target flinch there, then moves
+(Btl_StepMove), turned at random every frame; it goes when its frames run out. The record ends when
+no entry is left, and takes one from btlEffectsLeft. cdef12's Btl_EffectMpDrain is the same handler
+on CLUT row 4
 ================
 */
-void func_8017CE9C( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectLifeDrain( btlCtx_t *ctx, btlEffect_t *rec )
 {
     btlEffectEntry_t *entry;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
-    btlMove_t        *move;
-    s32                     i;
-    s32                     live;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
+    btlMove_t *move;
+    s32 i;
+    s32 live;
 
     switch ( rec->step ) {
     case 1:
@@ -429,8 +458,8 @@ void func_8017CE9C( btlCtx_t *ctx, btlEffect_t *rec )
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 Btl_SetModel( entry->objId, entry->gfxId );
-                model->flags |= 0x1;
-                model->flags |= 0x4;
+                model->flags |= MDLF_SHOWN;
+                model->flags |= MDLF_CLUT;
                 model->clutRow = 0;
                 Btl_PlaceView( move, &model->view );
                 move->left = i * 4 + 0x20;
@@ -478,25 +507,25 @@ void func_8017CE9C( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017D188
+Btl_EffectTargetLight
 
-Effect handler. Step 1: for each entry that Btl_GetEntryObj finds no model for, colours the
-record target's Btl_GetUnitObj object (identity colour matrix, grey 0x40) on its first frame
-(64 frames left), then counts it down and drops the colour when it runs out; the record ends
-when no entry is left, takes one from btlEffectsLeft and is freed (Btl_FreeEffectObjs). cdef08's
-func_8017F0AC is this function
+The handler of FXKIND_TARGET_LIGHT (named for what it does; "Banish", "Hi Vanish"): for each entry
+with a sprite, gives the record target's object a light of its own (an identity colour matrix, back
+colour 0x40; Btl_SetObjLight) on its first frame (64 frames left), then counts it down and takes
+the light away; the record ends when no entry is left, takes one from btlEffectsLeft and is freed
+(Btl_FreeEffectObjs). cdef08's Btl_EffectTargetLight is this function
 ================
 */
-void func_8017D188( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectTargetLight( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    MATRIX                  colours = { { { ONE, 0, 0 }, { 0, ONE, 0 }, { 0, 0, ONE } } };
-    CVECTOR                 colour = { 0x40, 0x40, 0x40 };
+    MATRIX colours = { { { ONE, 0, 0 }, { 0, ONE, 0 }, { 0, 0, ONE } } };
+    CVECTOR colour = { 0x40, 0x40, 0x40 };
     btlEffectEntry_t *entry;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
-    btlObj_t                *target;
-    s32                     i;
-    s32                     live;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
+    btlObj_t *target;
+    s32 i;
+    s32 live;
 
     if ( rec->step == 1 ) {
         live = 0;
@@ -525,34 +554,34 @@ void func_8017D188( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017D394
+Btl_EffectBanish
 
-Effect handler. Step 1: shows each entry's obj (kind gfxId, 1) on a circle of radius
-rec->timer around its place, a turn split evenly between the entries from a random start,
-colours the unit's Btl_GetUnitObj object (Btl_SetObjPlainLight) and sets D_8017D728 to its height
-step. Step 2: each obj spirals in by 2 a frame, swaying up and down, until its radius runs
-out; while the last one is still in its outer half the object sinks by D_8017D728. When no
-entry is left, drops the colour, ends the record, takes one from btlEffectsLeft and frees it
-(Btl_FreeEffectObjs)
+The handler of FXKIND_BANISH ("Banish", "Hi Vanish"). Step 1: shows each entry's sprite on a circle
+of radius rec->timer around its place, a turn split evenly between the entries from a random start,
+gives the unit's object a plain light (Btl_SetObjPlainLight) and sets banishShrink to a step of its
+height scale. Step 2: each sprite spirals in by 2 a frame, swaying up and down, until its radius
+runs out; while the last one is still in its outer half the object's height shrinks by
+banishShrink, to half. When no entry is left, takes the light away, ends the record, takes one from
+btlEffectsLeft and frees it (Btl_FreeEffectObjs)
 ================
 */
-void func_8017D394( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectBanish( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    btlObj_t                *target = Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].unit );
+    btlObj_t *target = Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].unit );
     btlEffectEntry_t *entry;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
-    btlMove_t        *move;  // BUG: read after the step-2 loop even when no entry set it
-    s32                     i;
-    s32                     n;
-    s32                     angle;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
+    btlMove_t *move;  // BUG: read after the step-2 loop even when no entry set it
+    s32 i;
+    s32 n;
+    s32 angle;
 
     switch ( rec->step ) {
     case 1:
         rec->step++;
         entry = rec->entries;
         // RULE-EXCEPTION: R30, n is the angle step here and the count of what is left in
-        // step 2: retail keeps both in one saved register (as cdef06 func_8017CF60)
+        // step 2: retail keeps both in one saved register (as cdef06 Btl_EffectGather)
         n = 0x1000 / rec->count;
         angle = rand() & 0xFFF;
         for ( i = 0; i < rec->count; i++, entry++, angle += n ) {
@@ -565,7 +594,7 @@ void func_8017D394( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         Btl_SetObjPlainLight( target );
-        D_8017D728 = target->view.scale.vy / 2 / ( rec->timer / 2 ) * 2;
+        banishShrink = target->view.scale.vy / 2 / ( rec->timer / 2 ) * 2;
         break;
     case 2:
         n = 0;
@@ -586,7 +615,7 @@ void func_8017D394( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( move->to.vz >= rec->timer / 2 ) {
-            target->view.scale.vy -= D_8017D728;
+            target->view.scale.vy -= banishShrink;
         }
         if ( !n ) {
             Btl_ClearObjLight( target );
@@ -598,5 +627,13 @@ void func_8017D394( btlCtx_t *ctx, btlEffect_t *rec )
     }
 }
 
-void func_8017D700(void) {
+/*
+================
+func_8017D700
+
+Empty; the handler of kind FXKIND_CDEF11 + 5, which nothing starts
+================
+*/
+void func_8017D700( void )
+{
 }

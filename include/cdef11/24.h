@@ -1,4 +1,5 @@
-// 24.h -- what cdef11's 24.c defines (BIN\CDEF.BIN entry 11; placeholder unit name, R7)
+// 24.h -- what cdef11's 24.c defines: the effects of Cecilia's spells on enemies, Saint .. Banish
+// (BIN\CDEF.BIN entry 11). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDEF11_24_H
 #define CDEF11_24_H
@@ -8,10 +9,17 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly: asm/cdef11/data/1708.data.s)
-extern CVECTOR              D_8017D720;     // the light colour of func_8017C508
-extern s32                  D_8017D728;     // the rise step of func_8017D394
+// the effect kinds of cdef11EffectFns; nothing starts + 1 (Btl_EffectAwakenCopy) and + 5
+// (func_8017D700, empty)
+#define FXKIND_SAINT            ( FXKIND_CDEF11 + 0 )     // Btl_EffectSaint
+#define FXKIND_LIFE_DRAIN       ( FXKIND_CDEF11 + 2 )     // Btl_EffectLifeDrain
+#define FXKIND_TARGET_LIGHT     ( FXKIND_CDEF11 + 3 )     // Btl_EffectTargetLight
+#define FXKIND_BANISH           ( FXKIND_CDEF11 + 4 )     // Btl_EffectBanish
 
-void func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+// .data (still assembly: asm/cdef11/data/1708.data.s)
+extern CVECTOR     lightBackColor;          // the back colour Btl_EffectSaint sets
+extern s32         banishShrink;            // the height scale Btl_EffectBanish takes off a frame
+
+void Btl_FxSaintHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 #endif /* CDEF11_24_H */

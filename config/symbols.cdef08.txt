@@ -6,26 +6,39 @@
 D_8017C0A0 = 0x8017C0A0; // force_not_migration:True
 D_8017C0C0 = 0x8017C0C0; // force_not_migration:True
 
-// ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
-// same address is a function start in this overlay; reports/overlays.md) =====
-func_8017C1F0 = 0x8017C1F0; // type:func
-func_8017C354 = 0x8017C354; // type:func
-func_8017C3D0 = 0x8017C3D0; // type:func
-func_8017C3F8 = 0x8017C3F8; // type:func
-func_8017C420 = 0x8017C420; // type:func
-func_8017C4D8 = 0x8017C4D8; // type:func
-func_8017C634 = 0x8017C634; // type:func
-func_8017C6F4 = 0x8017C6F4; // type:func
-func_8017CC60 = 0x8017CC60; // type:func
-func_8017CDA4 = 0x8017CDA4; // type:func
-func_8017CF28 = 0x8017CF28; // type:func
-func_8017CF98 = 0x8017CF98; // type:func
-func_8017D1D8 = 0x8017D1D8; // type:func
-
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
 D_800D2D30 = 0x800D2D30; // size:0x4
 
 // ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_SpawnRiseRing = 0x8017C0C4; // type:func
+Btl_FxBreak = 0x8017C1F0; // type:func
+Btl_FxBreakHit = 0x8017C354; // type:func
+Btl_FxArmDown = 0x8017C3D0; // type:func
+Btl_FxSlowDown = 0x8017C3F8; // type:func
+Btl_FxSleepStart = 0x8017C420; // type:func
+Btl_FxSleep = 0x8017C4D8; // type:func
+Btl_FxSleepHit = 0x8017C634; // type:func
+Btl_RunAnalyzeSpell = 0x8017C6F4; // type:func
+Btl_FxFreeze = 0x8017CC60; // type:func
+Btl_FxFreezeModel = 0x8017CDA4; // type:func
 Btl_FxFreezeHit = 0x8017CE90; // type:func
+Btl_FxDispell = 0x8017CF28; // type:func
+Btl_FxDispellHit = 0x8017CF98; // type:func
+Btl_FxPrison = 0x8017D090; // type:func
+Btl_FxPrisonHit = 0x8017D18C; // type:func
+Btl_RunPrisonSpell = 0x8017D1D8; // type:func
+Btl_EffectBreak = 0x8017DA18; // type:func
+Btl_LeaveRingTrail = 0x8017E008; // type:func
+Btl_EffectRiseRing = 0x8017E06C; // type:func
+Btl_EffectSleep = 0x8017E45C; // type:func
+Btl_EffectFreeze = 0x8017E82C; // type:func
+Btl_EffectFreezeModel = 0x8017EDDC; // type:func
+Btl_EffectTargetLight = 0x8017F0AC; // type:func
+Btl_EffectDispell = 0x8017F2B8; // type:func
+Btl_EffectPrison = 0x8017F5D8; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+analyzeDelays = 0x8017F994; // size:0x40
+lightBackColor = 0x8017F9D4; // size:0x4

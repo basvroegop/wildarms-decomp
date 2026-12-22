@@ -1,20 +1,25 @@
-// 0.c -- BIN\CDEF.BIN entry 6, a battle effect overlay; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 0.c -- the effects of the items used in battle: the berries, Magic Carrot, Revive Fruit, Full
+// Revive, the cures (Antidote .. Light Shroom), Nectar, Ambrosia and Bullet Clip (itemNames 0-13,
+// 15, 16, 25) (BIN\CDEF.BIN entry 6, loaded at 0x8017C000). All names are invented (R7): the
+// items' own names come from main's tables, the other names say what the code does. Map and
+// evidence: reports/overlays.md, section 4. The unit name is a placeholder.
 
 #include "common.h"
 #include "cdef06/0.h"
 
 #include <rand.h>
 
+/* ===== The shared effects ===== */
+
 /*
 ================
-func_8017C000
+Btl_SpawnHeal
 
-Starts effect 0xC8 on unit: 16 entries of the given kind at the unit's place, raised by its
-height, each starting two frames after the one before
+Starts FXKIND_HEAL on unit: 16 sprites gfxId that circle over it and sink to the ground, each two
+frames after the one before; timer < 0: without the sparks they leave
 ================
 */
-s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
+s32 Btl_SpawnHeal( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 timer )
 {
     btlEffectEntry_t entries[16];
     btlEffect_t *effect;
@@ -23,17 +28,17 @@ s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
 
     for ( i = 0; i < 16; i++ ) {
         entries[i].flags = 4;
-        entries[i].gfxId = kind;
+        entries[i].gfxId = gfxId;
         entries[i].arg = 0;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         entries[i].move.from.vy -= 0x800 + Btl_GetUnitHeight( unit );
         entries[i].move.left = i * 2;
     }
-    n = Btl_StartUpperEffect( ctx, 0xC8, 16, entries );
+    n = Btl_StartUpperEffect( ctx, FXKIND_HEAL, 16, entries );
     if ( n >= 0 ) {
         effect = &btlEffects[n];
-        effect->timer = time;
+        effect->timer = timer;
         effect->entries[0].move.to.vz = 0;
         effect->entries[0].move.ease = Btl_GetUnitRadius( unit ) / 256;
     }
@@ -42,13 +47,13 @@ s32 func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
 
 /*
 ================
-func_8017C14C
+Btl_SpawnGather
 
-Starts effect 0xCA count times on unit, four frames apart: 16 entries of the given kind at its
-place plus its offset; the records' btlEffectArgs word arg is arg4
+Starts FXKIND_GATHER count times on unit, four frames apart: 16 sprites gfxId of the size scale
+that fly together to its place
 ================
 */
-s32 func_8017C14C( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 count, s32 arg4 )
+s32 Btl_SpawnGather( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 count, s32 scale )
 {
     btlEffectEntry_t entries[16];
     btlEffect_t *effect;
@@ -57,70 +62,83 @@ s32 func_8017C14C( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 count, s32 arg4
 
     for ( i = 0; i < 16; i++ ) {
         entries[i].flags = 4;
-        entries[i].gfxId = kind;
+        entries[i].gfxId = gfxId;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
     for ( i = 0; i < count; i++ ) {
-        id = Btl_StartUpperEffect( ctx, 0xCA, 16, entries );
+        id = Btl_StartUpperEffect( ctx, FXKIND_GATHER, 16, entries );
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 4;
-            btlEffectArgs[id].arg = arg4;
+            btlEffectArgs[id].arg = scale;
         }
     }
     return 0;
 }
 
+/* ===== The items' effects ===== */
+
 /*
 ================
-func_8017C290
+Btl_FxHealBerry
+
+The item "Heal Berry" (7D52C's Btl_ItemCmdHealBerry): the healing sprites 0x15 (Btl_SpawnHeal)
 ================
 */
-void func_8017C290( btlCtx_t *ctx, btlUnit_t *target )
+void Btl_FxHealBerry( btlCtx_t *ctx, btlUnit_t *target )
 {
-    func_8017C000( ctx, target, 0x15, 0 );
+    Btl_SpawnHeal( ctx, target, 0x15, 0 );
 }
 
 /*
 ================
-func_8017C2B4
+Btl_FxPotionBerry
+
+The item "Potion Berry" (7D52C's Btl_ItemCmdPotionBerry): the healing sprites 0x17 without sparks
+(Btl_SpawnHeal)
 ================
 */
-void func_8017C2B4( btlCtx_t *ctx, btlUnit_t *target )
+void Btl_FxPotionBerry( btlCtx_t *ctx, btlUnit_t *target )
 {
-    func_8017C000( ctx, target, 0x17, -1 );
+    Btl_SpawnHeal( ctx, target, 0x17, -1 );
 }
 
 /*
 ================
-func_8017C2D8
+Btl_FxMegaBerry
+
+The item "Mega Berry" (7D52C's Btl_ItemCmdMegaBerry): the healing sprites 0x58 without sparks
+(Btl_SpawnHeal)
 ================
 */
-void func_8017C2D8( btlCtx_t *ctx, btlUnit_t *target )
+void Btl_FxMegaBerry( btlCtx_t *ctx, btlUnit_t *target )
 {
-    func_8017C000( ctx, target, 0x58, -1 );
+    Btl_SpawnHeal( ctx, target, 0x58, -1 );
 }
 
 /*
 ================
-func_8017C2FC
+Btl_FxMagicCarrot
+
+The item "Magic Carrot" (7D52C's Btl_ItemCmdMagicCarrot): sprites 0x58 that fly together to target
+(Btl_SpawnGather)
 ================
 */
-void func_8017C2FC( btlCtx_t *ctx, btlUnit_t *target )
+void Btl_FxMagicCarrot( btlCtx_t *ctx, btlUnit_t *target )
 {
-    func_8017C14C( ctx, target, 0x58, 1, 4 );
+    Btl_SpawnGather( ctx, target, 0x58, 1, 4 );
 }
 
 /*
 ================
-func_8017C328
+Btl_SpawnRevive
 
-Starts effect 0xCB on unit after time frames: 16 entries of kind 0x3B at its place plus its
-offset, on the ground; the record keeps unit and its Btl_SizeKindRadius value
+Starts FXKIND_REVIVE on unit: 16 sprites (0x3B) in a circle on the ground as wide as unit, that
+rise one after the other; timer is not read by the handler
 ================
 */
-void func_8017C328( btlCtx_t *ctx, btlUnit_t *unit, s16 time )
+void Btl_SpawnRevive( btlCtx_t *ctx, btlUnit_t *unit, s16 timer )
 {
     btlEffectEntry_t entries[16];
     btlEffect_t *effect;
@@ -134,10 +152,10 @@ void func_8017C328( btlCtx_t *ctx, btlUnit_t *unit, s16 time )
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         entries[i].move.from.vy = 0;
     }
-    id = Btl_StartUpperEffect( ctx, 0xCB, 16, entries );
+    id = Btl_StartUpperEffect( ctx, FXKIND_REVIVE, 16, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
-        effect->timer = time;
+        effect->timer = timer;
         btlEffectArgs[id].unit = unit;
         btlEffectArgs[id].arg = Btl_SizeKindRadius( Btl_GetUnitSizeKind( unit ) ) / 256;
     }
@@ -145,24 +163,25 @@ void func_8017C328( btlCtx_t *ctx, btlUnit_t *unit, s16 time )
 
 /*
 ================
-func_8017C474
+Btl_FxReviveFruit
+
+The item "Revive Fruit" (7D52C's Btl_ItemCmdReviveFruit): Btl_SpawnRevive
 ================
 */
-void func_8017C474( btlCtx_t *ctx, btlUnit_t *target )
+void Btl_FxReviveFruit( btlCtx_t *ctx, btlUnit_t *target )
 {
-    func_8017C328( ctx, target, 0 );
+    Btl_SpawnRevive( ctx, target, 0 );
 }
 
 /*
 ================
-func_8017C494
+Btl_FxFullRevive
 
-Starts effect 0xCC on target: eight entries of kind 0x3D at its place plus its offset, timer
-0x60; the record keeps target's Btl_SizeKindRadius value and its height (Btl_GetUnitHeight), each
-/ 2560; then func_8017C328 on target with time 0
+The item "Full Revive" (7D52C's Btl_ItemCmdFullRevive): eight sparkling sprites (0x3D) all over
+target after 0x60 frames (FXKIND_SPARKLE), and Btl_SpawnRevive
 ================
 */
-void func_8017C494( btlCtx_t *ctx, btlUnit_t *target )
+void Btl_FxFullRevive( btlCtx_t *ctx, btlUnit_t *target )
 {
     btlEffectEntry_t entries[8];
     btlEffect_t *effect;
@@ -175,48 +194,65 @@ void func_8017C494( btlCtx_t *ctx, btlUnit_t *target )
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
     }
-    id = Btl_StartUpperEffect( ctx, 0xCC, 8, entries );
+    id = Btl_StartUpperEffect( ctx, FXKIND_SPARKLE, 8, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 0x60;
         btlEffectArgs[id].arg = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 2560;
         btlEffectArgs[id].arg2 = Btl_GetUnitHeight( target ) / 2560;
     }
-    func_8017C328( ctx, target, 0 );
+    Btl_SpawnRevive( ctx, target, 0 );
 }
 
 /*
 ================
-func_8017C5FC
+Btl_FxCure
+
+The items that cure an ailment (7D52C's Btl_ItemCmdCure, ITEM_ANTIDOTE on: "Antidote", "Medicine",
+"Violet Rose", "Heat Salve", "Pin Wheel", "Toy Hammer", "Holy Symbol", "Light Shroom"): the healing
+sprites of the item (cureSprites)
 ================
 */
-void func_8017C5FC( btlCtx_t *ctx, btlUnit_t *target, s32 arg2 )
+void Btl_FxCure( btlCtx_t *ctx, btlUnit_t *target, s32 item )
 {
-    func_8017C000( ctx, target, D_8017DE34[arg2 - 6], 0 );
+    Btl_SpawnHeal( ctx, target, cureSprites[item - ITEM_ANTIDOTE], 0 );
 }
 
 /*
 ================
-func_8017C628
+Btl_FxNectar
+
+The items "Nectar" and "Ambrosia" (7D52C's Btl_ItemCmdNectar): the healing sprites of the item
+(cureSprites, whose last two are theirs: item id 14 has no sprite)
 ================
 */
-void func_8017C628( btlCtx_t *ctx, btlUnit_t *target, s32 arg2 )
+void Btl_FxNectar( btlCtx_t *ctx, btlUnit_t *target, s32 item )
 {
-    func_8017C000( ctx, target, D_8017DE34[arg2 - 7], 0 );
-}
-
-void func_8017C654(void) {
+    Btl_SpawnHeal( ctx, target, cureSprites[item - 7], 0 );
 }
 
 /*
 ================
-func_8017C65C
+Btl_FxSheriffWhop
 
-Starts effect 0xC9 on unit: 12 entries of kind 0x40 at its place plus its offset, each starting
-a frame after the one before; the effect's timer is its own record number
+The item "Sheriff Whop" (7D52C's Btl_ItemCmdSheriffWhop): nothing. The item's action files name no
+overlay, so main calls it in whichever overlay is loaded
 ================
 */
-s32 func_8017C65C( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_FxSheriffWhop( void )
+{
+}
+
+/*
+================
+Btl_FxBulletClip
+
+The item "Bullet Clip" (7EDCC's Btl_ItemCmdBulletClip): 12 sprites (0x40) in a circle around unit
+that close in on it, each a frame after the one before (FXKIND_BULLET_CLIP); the timer is the
+record's own number
+================
+*/
+s32 Btl_FxBulletClip( btlCtx_t *ctx, btlUnit_t *unit )
 {
     btlEffectEntry_t entries[12];
     btlEffect_t *effect;
@@ -231,7 +267,7 @@ s32 func_8017C65C( btlCtx_t *ctx, btlUnit_t *unit )
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         entries[i].move.left = i;
     }
-    n = Btl_StartUpperEffect( ctx, 0xC9, 12, entries );
+    n = Btl_StartUpperEffect( ctx, FXKIND_BULLET_CLIP, 12, entries );
     if ( n >= 0 ) {
         effect = &btlEffects[n];
         effect->timer = n;
@@ -242,36 +278,38 @@ s32 func_8017C65C( btlCtx_t *ctx, btlUnit_t *unit )
     return 0;
 }
 
+/* ===== Their handlers ===== */
+
 /*
 ================
-func_8017C798
+Btl_EffectHeal
 
-Effect handler. Step 1: the record moves on and each entry shows its object (kind gfxId, 1) on a
-circle around its place: angle i * 0x1000 / n (to.vy) at the first entry's radius
-(to.vz), Btl_CircleMoveXZ; the light goes to 0x40 and the camera looks at the first entry's
-place. Step 2: each entry whose object plays widens its radius by 4 a frame up to the first
-entry's move.ease, then waits out its frames; then it rises by 0x600 a frame to its place, where its
-object stops, and one entry picked at random shows Btl_StartPlainEffect's kind 0, gfxId + 1 at its
-place (while the record's timer is not negative). The camera follows the first entry still
-playing; the record ends when none is left, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs)
-and the colours and view go back. B2 holds for the unused 0x40 (cdef06 func_8017CB60's burst).
-cdef07 func_8017E128 and cdef10 func_8017DD8C are the same function
+The handler of FXKIND_HEAL (the berries, the cures, "Nectar" and "Ambrosia"). Step 1: the record
+moves on and each entry shows its object (gfxId, 1) on a circle around its place: angle i * 0x1000
+/ n (to.vy) at the first entry's radius (to.vz), Btl_CircleMoveXZ; the back colour goes to 0x40 and
+the light to the first entry's place. Step 2: each entry whose object plays widens its radius by 4
+a frame up to the first entry's move.ease, then waits out its frames; then it sinks by 0x600 a
+frame to the ground, where its object stops, and one entry picked at random leaves a plain effect
+of the next sprite (gfxId + 1) at its place (while the record's timer is not negative). The light
+follows the first entry still playing; the record ends when none is left, takes one from
+btlEffectsLeft, is freed (Btl_FreeEffectObjs) and the light goes back. B2 holds for the unused 0x40
+(cdef06 Btl_EffectBulletClip's burst). cdef07 and cdef10 have byte twins of it
 ================
 */
-void func_8017C798( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectHeal( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // cdef06 func_8017CB60 uses it at sp+0x10, the same slot among its locals (here sp+0x20,
+    // cdef06 Btl_EffectBulletClip uses it at sp+0x10, the same slot among its locals (here sp+0x20,
     // above the outgoing arguments). R36: declared, unused
     btlEffectEntry_t burst;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
     btlEffectEntry_t *entry;
-    btlMove_t        *move;
-    s32                     i;
-    s32                     angle;
-    s32                     step;
-    s32                     live;
-    s32                     pick;
+    btlMove_t *move;
+    s32 i;
+    s32 angle;
+    s32 step;
+    s32 live;
+    s32 pick;
 
     if ( rec->step == 1 ) {
         rec->step++;
@@ -288,8 +326,8 @@ void func_8017C798( btlCtx_t *ctx, btlEffect_t *rec )
                                &obj->view );
             }
         }
-        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        Btl_SetLightColor( ctx, 0x40, 0x40, 0x40, 0, 0, 4 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, LIGHTF_COLOR );
+        Btl_SetLightColor( ctx, 0x40, 0x40, 0x40, 0, 0, LIGHTF_BACK );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
     } else {
@@ -330,7 +368,7 @@ void func_8017C798( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );
-            Btl_ReturnLightColor( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, LIGHTF_COLOR | LIGHTF_BACK );
             Btl_ReturnLight( ctx, 0x20 );
         }
     }
@@ -338,32 +376,33 @@ void func_8017C798( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017CB60
+Btl_EffectBulletClip
 
-Effect handler. Step 1: the record moves on and each entry shows its object (kind gfxId, 0) on a
-circle around its place: angle i * 0x1000 / n (to.vy) at the first entry's radius
-(to.vz), Btl_CircleMoveXZ. Step 2: each entry waits out its frames, then lets its object play
-(anim.shown) and pulls its radius in by 0x20 a frame down to the first entry's move.ease; once every
-radius is in, the record moves on and starts effect 0x64 (kind 0x41) at the unit's place 0x1000
-above it plus its height, 60 frames later. Step 3: each radius shrinks by 4 to 0; the record
-ends when every one is 0, takes one from btlEffectsLeft and is freed (Btl_FreeEffectObjs)
+The handler of FXKIND_BULLET_CLIP ("Bullet Clip"). Step 1: the record moves on and each entry shows
+its object (kind gfxId, 0) on a circle around its place: angle i * 0x1000 / n (to.vy) at the first
+entry's radius (to.vz), Btl_CircleMoveXZ. Step 2: each entry waits out its frames, then lets its
+object play (anim.shown) and pulls its radius in by 0x20 a frame down to the first entry's
+move.ease; once every radius is in, the record moves on and starts a plain effect (0x41) at the
+unit's place 0x1000 above it plus its height, 60 frames later. Step 3: each radius shrinks by 4 to
+0; the record ends when every one is 0, takes one from btlEffectsLeft and is freed
+(Btl_FreeEffectObjs)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
 // live at the exit)
-s32 func_8017CB60( btlCtx_t *ctx, btlEffect_t *rec )
+s32 Btl_EffectBulletClip( btlCtx_t *ctx, btlEffect_t *rec )
 {
     btlEffectEntry_t burst;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
     btlEffectEntry_t *entry;
-    btlMove_t        *move;
-    btlUnit_t               *unit;
-    s32                     i;
-    s32                     angle;
-    s32                     step;
-    s32                     live;
-    s32                     id;
+    btlMove_t *move;
+    btlUnit_t *unit;
+    s32 i;
+    s32 angle;
+    s32 step;
+    s32 live;
+    s32 id;
 
     switch ( rec->step ) {
     case 1:
@@ -445,30 +484,31 @@ s32 func_8017CB60( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017CF60
+Btl_EffectGather
 
-Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model
-turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind gfxId, 1)
-at the record's btlEffectArgs size arg and moves it from its place to a random point up to 7
-units off on each axis, times the entry's number, in 12..43 frames; the light D_8017DE54 starts
-at 0x20 and the camera looks at the first entry's start (at height 0). Step 2: the models go
-when the record's timer runs out; each object moves and shrinks with its frames left and goes
-once its move ends; while something is left the light grows by one up to 0x80 and the camera
-keeps looking, else the record ends, and once btlEffectsLeft runs out the colours go back
+The handler of FXKIND_GATHER (named for what it does; "Magic Carrot"): sprites that fly together to
+a place and shrink. Step 1, after the record's delay: the record moves on; an entry with a model
+turns it on (Btl_SetModel, MDLF_SHOWN) and places it, one with an object shows it (gfxId, 1) at the
+size arg of the record's btlEffectArgs and moves it to its place from a random point up to 7 units
+off on each axis, times the entry's number, in 12..43 frames; the back colour lightBackColor starts
+at 0x20 and the light goes to the first entry's place (at height 0). Step 2: the models go when the
+record's timer runs out; each object moves and shrinks with its frames left and goes once its move
+ends; while something is left the back colour grows by one up to 0x80, else the record ends, and
+once btlEffectsLeft runs out the light goes back. cdef07 and cdef10 have byte twins of it
 ================
 */
-void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectGather( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    VECTOR                  center;
-    VECTOR                  pos;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
+    VECTOR center;
+    VECTOR pos;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
     btlEffectEntry_t *entry;
-    s32                     i;
-    s32                     r;
-    s32                     m;
-    s32                     n;
-    s32                     more;
+    s32 i;
+    s32 r;
+    s32 m;
+    s32 n;
+    s32 more;
 
     if ( rec->step == 1 ) {
         if ( rec->timer != 0 ) {
@@ -484,7 +524,7 @@ void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec )
             if ( entry->flags & 0x1 ) {
                 if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
                     Btl_SetModel( entry->objId, entry->gfxId );
-                    model->flags |= 0x1;
+                    model->flags |= MDLF_SHOWN;
                     Btl_PlaceView( &entry->move, &model->view );
                 } else {
                     Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
@@ -526,9 +566,10 @@ void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec )
                 }
             }
         }
-        D_8017DE54.r = D_8017DE54.g = D_8017DE54.b = 0x20;
-        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        Btl_SetLightColor( ctx, D_8017DE54.r, D_8017DE54.g, D_8017DE54.b, 0, 0, 4 );
+        lightBackColor.r = lightBackColor.g = lightBackColor.b = 0x20;
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, LIGHTF_COLOR );
+        Btl_SetLightColor( ctx, lightBackColor.r, lightBackColor.g, lightBackColor.b, 0, 0,
+                           LIGHTF_BACK );
         Btl_StopLight( ctx );
         pos = rec->entries[0].move.to;
         pos.vy = 0;
@@ -568,11 +609,12 @@ void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( n ) {
-            if ( D_8017DE54.r < 0x80 ) {
-                D_8017DE54.r++;
-                D_8017DE54.g++;
-                D_8017DE54.b++;
-                Btl_SetLightColor( ctx, D_8017DE54.r, D_8017DE54.g, D_8017DE54.b, 0, 0, 4 );
+            if ( lightBackColor.r < 0x80 ) {
+                lightBackColor.r++;
+                lightBackColor.g++;
+                lightBackColor.b++;
+                Btl_SetLightColor( ctx, lightBackColor.r, lightBackColor.g, lightBackColor.b, 0, 0,
+                                   LIGHTF_BACK );
             }
             pos = rec->entries[0].move.to;
             pos.vy = 0;
@@ -581,30 +623,30 @@ void func_8017CF60( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             if ( --btlEffectsLeft <= 0 ) {
                 btlEffectsLeft = 0;
-                Btl_ReturnLightColor( ctx, 0x20, 6 );
+                Btl_ReturnLightColor( ctx, 0x20, LIGHTF_COLOR | LIGHTF_BACK );
                 Btl_ReturnLight( ctx, 0x20 );
             }
         }
     }
 }
 
-INCLUDE_ASM("asm/cdef06/nonmatchings/0", func_8017D4F0);
+INCLUDE_ASM("asm/cdef06/nonmatchings/0", Btl_EffectRevive);
 #ifdef NON_MATCHING
 /*
 ================
-func_8017D4F0
+Btl_EffectRevive
 
-Effect handler. Step 1: the record moves on; the entries' objects show (kind gfxId, 1) on a
-circle (Btl_CircleMoveXZ, angle i * 0x1000 / n, radius the record's btlEffectArgs word arg), each
-to rise from height -0x9600 to its place in 32 frames, started after 32 + 4 * k frames in a
-shuffled order k; the screen fades from grey, the light goes to 0x20, the camera looks at the
-first entry's start and the unit's object takes colour mode 5 (Btl_SetObjTint). Step 2: each
-entry counts down, then moves and shows Btl_StartPlainEffect's kind 0, 0x3C at its place every 8th
-frame; once its frames run out it goes; the record ends when no entry is left, takes one from
-btlEffectsLeft and the colours go back
+The handler of FXKIND_REVIVE ("Revive Fruit", "Full Revive"). Step 1: the record moves on; the
+entries' objects show (gfxId, 1) on a circle (Btl_CircleMoveXZ, angle i * 0x1000 / n, radius arg of
+the record's btlEffectArgs) on the ground, each to rise from its place to height -0x9600 in 32
+frames, started after 4 * k frames in a shuffled order k; the field darkens, the back colour goes
+to 0x20, the light to the first entry's end and the unit's object takes colour mode 5
+(Btl_SetObjTint). Step 2: each entry counts down, then moves and leaves a plain effect (0x3C) at
+its place every eighth frame; once its frames run out it goes; the record ends when no entry is
+left, takes one from btlEffectsLeft and the colours go back
 NON_MATCHING: first draft (315 words; frame 8 bytes short, registers). Also group B: retail's
 frame has 16 bytes at sp+0x20, below pos (sp+0x30), that nothing touches (the unused VECTOR
-here); func_8017CF60 has its center VECTOR (written, never read) at the same offset. Open:
+here); Btl_EffectGather has its center VECTOR (written, never read) at the same offset. Open:
 retail spills the angle step (sp+0x68) and keeps unit in $fp. cdef07 func_8017EFC8 and cdef10
 func_8017E154 are the same function
 Lane 104: on opcodes only 8 of 336 differ; the rest is colouring. Retail reduces &entry->move in
@@ -616,23 +658,23 @@ Btl_StartEntryAnim, with or without move in step 2, block-scoped), &rec->entries
 entry++, step before entry (EU's order)
 ================
 */
-void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    VECTOR                  center;     // group B: the unused 16 bytes of retail's frame
-    VECTOR                  pos;
-    s16                     order[16];
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
-    btlUnit_t               *unit = btlEffectArgs[rec - btlEffects].unit;
+    VECTOR center;     // group B: the unused 16 bytes of retail's frame
+    VECTOR pos;
+    s16 order[16];
+    btlModel_t *model;
+    btlAnimObj_t *obj;
+    btlUnit_t *unit = btlEffectArgs[rec - btlEffects].unit;
     btlEffectEntry_t *entry;
-    btlMove_t        *move;
-    s32                     i;
-    s32                     a;
-    s32                     b;
-    s32                     t;
-    s32                     angle;
-    s32                     step;
-    s32                     live;
+    btlMove_t *move;
+    s32 i;
+    s32 a;
+    s32 b;
+    s32 t;
+    s32 angle;
+    s32 step;
+    s32 live;
 
     switch ( rec->step ) {
     case 1:
@@ -664,8 +706,8 @@ void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         Btl_SetFieldColor( ctx, 0x20, 0x20, 0x20, 0x20, 0 );
-        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        Btl_SetLightColor( ctx, 0x20, 0x20, 0x20, 0, 0, 4 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, LIGHTF_COLOR );
+        Btl_SetLightColor( ctx, 0x20, 0x20, 0x20, 0, 0, LIGHTF_BACK );
         Btl_StopLight( ctx );
         pos = rec->entries[0].move.to;
         Btl_PlaceLight( ctx, pos );
@@ -700,7 +742,7 @@ void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             Btl_SetObjTint( ctx, Btl_GetUnitObjId( unit ), 0, Btl_GetUnitSlot( unit ) );
-            Btl_ReturnLightColor( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, LIGHTF_COLOR | LIGHTF_BACK );
             Btl_ReturnLight( ctx, 0x20 );
             Btl_ReturnFieldColor( ctx, 0x20 );
         }
@@ -711,26 +753,27 @@ void func_8017D4F0( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017DA38
+Btl_EffectSparkle
 
-Effect handler. Step 1 (after the record's delay): shows each entry's obj (kind gfxId, 1),
-scatters it by a random amount in both directions within the record's btlEffectArgs ranges (arg
-across, arg2 up, in 10-unit steps), places it and starts it i * 4 + 1 frames later. Step 2:
-counts each entry down, then lets its obj play (anim.shown, anim.loops 2) and drops the entry once
-it has stopped; the record ends when no entry is left, and takes one from btlEffectsLeft. cdef10's
-func_8017E69C is this function
+The handler of FXKIND_SPARKLE (named for what it does; "Full Revive"): sprites that sparkle one
+after the other all over the unit. Step 1, after the record's delay: shows each entry's object
+(gfxId, 1), moves it by a random amount within the ranges of the record's btlEffectArgs (arg
+across, arg2 up and down, in 10-unit steps) and hides it for i * 4 + 1 frames. Step 2: each entry
+counts down, then lets its object play twice (anim.shown, anim.loops 2) and goes once it has
+stopped; the record ends when no entry is left, and takes one from btlEffectsLeft. cdef10 has a
+byte twin of it
 ================
 */
-void func_8017DA38( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectSparkle( btlCtx_t *ctx, btlEffect_t *rec )
 {
     btlEffectEntry_t *entry;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
-    btlMove_t        *move;
-    s32                     i;
-    s32                     n;
-    s32                     d;
-    s32                     live;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
+    btlMove_t *move;
+    s32 i;
+    s32 n;
+    s32 d;
+    s32 live;
 
     switch ( rec->step ) {
     case 1:

@@ -1,4 +1,5 @@
-// 0.h -- what cdef10's 0.c defines (BIN\CDEF.BIN entry 10; placeholder unit name, R7)
+// 0.h -- what cdef10's 0.c defines: the effects of Cecilia's spells on allies, Life Guard .. Lock
+// State (BIN\CDEF.BIN entry 10). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDEF10_0_H
 #define CDEF10_0_H
@@ -8,30 +9,46 @@
 #include "common.h"
 #include "main/main.h"
 
+// the effect kinds of cdef10EffectFns
+#define FXKIND_AURA             ( FXKIND_CDEF10 + 0 )     // Btl_EffectAura
+#define FXKIND_MOTES            ( FXKIND_CDEF10 + 1 )     // Btl_EffectMotes
+#define FXKIND_SPREAD           ( FXKIND_CDEF10 + 2 )     // Btl_EffectSpread, of sprites
+#define FXKIND_SWELL            ( FXKIND_CDEF10 + 3 )     // Btl_EffectSpread, of one model
+#define FXKIND_HEAL             ( FXKIND_CDEF10 + 4 )     // Btl_EffectHeal
+#define FXKIND_REVIVE           ( FXKIND_CDEF10 + 5 )     // Btl_EffectRevive
+#define FXKIND_SPARKLE          ( FXKIND_CDEF10 + 6 )     // Btl_EffectSparkle
+#define FXKIND_GATHER           ( FXKIND_CDEF10 + 7 )     // Btl_EffectGather
+#define FXKIND_FIELD            ( FXKIND_CDEF10 + 8 )     // Btl_EffectField
+#define FXKIND_COIL             ( FXKIND_CDEF10 + 9 )     // Btl_EffectCoil
+
 // .data (still assembly: asm/cdef10/data/36DC.data.s)
-extern u8                   D_8017F6DC[8];  // the entry kinds of func_8017CC1C
-extern u8                   D_8017F6E4[48]; // the model kinds of func_8017D1D8, by entry (guess:
-                                            // the size runs to the next label)
+extern u8          restoreSprites[8];       // the sprites of Btl_FxRestore
+extern u8          auraCluts[8];            // the CLUT rows of Btl_FxLockState's models
+extern CVECTOR     lightBackColor;          // the back colour Btl_EffectGather sets
 
-s32  func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 n );
-s32  func_8017C120( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 kind,
-                    s32 radius );
-s32  func_8017C328( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 kind,
-                    s32 count, s32 arg5, s32 time );
-s32  func_8017C488( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 kind,
-                    s32 arg4, s32 time );
-s32  func_8017C5C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time );
-s32  func_8017C710( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 count, s32 arg4 );
-void func_8017C854( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CBF4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017CD74( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-s32  func_8017CDA4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D770( btlCtx_t *ctx, btlEffect_t *rec );
-void func_8017EA98( btlCtx_t *ctx, btlEffect_t *rec );
-void func_8017E69C( btlCtx_t *ctx, btlEffect_t *rec );
-void func_8017DD8C( btlCtx_t *ctx, btlEffect_t *rec );
+/* ===== The shared effects ===== */
 
-// this unit's .data (still asm)
-extern CVECTOR D_8017F714;      // the light colour of func_8017EA98
+s32  Btl_SpawnAura( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 clutRow );
+s32  Btl_SpawnMotes( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 gfxId, s32 radius );
+s32  Btl_SpawnSpread( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 gfxId, s32 count,
+                      s32 radius, s32 timer );
+s32  Btl_SpawnSwell( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 gfxId, s32 radius,
+                     s32 timer );
+s32  Btl_SpawnHeal( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 timer );
+s32  Btl_SpawnGather( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 count, s32 scale );
+
+/* ===== The spells' effects ===== */
+
+void Btl_FxLifeGuard( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxHiHeal( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxCounterUp( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  Btl_FxAntiMagic( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+
+/* ===== Their handlers ===== */
+
+void Btl_EffectMotes( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectHeal( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectSparkle( btlCtx_t *ctx, btlEffect_t *rec );
+void Btl_EffectGather( btlCtx_t *ctx, btlEffect_t *rec );
 
 #endif /* CDEF10_0_H */

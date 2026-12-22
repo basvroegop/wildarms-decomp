@@ -1,4 +1,5 @@
-// C4.h -- what cdef08's C4.c defines (BIN\CDEF.BIN entry 8; placeholder unit name, R7)
+// C4.h -- what cdef08's C4.c defines: the effects of Cecilia's spells on enemies, Break .. Prison
+// (BIN\CDEF.BIN entry 8). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDEF08_C4_H
 #define CDEF08_C4_H
@@ -8,12 +9,23 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly: asm/cdef08/data/3974.data.s)
-extern s32                  D_8017F994[16]; // frames to wait, one per frame line (func_8017C6F4)
+// the effect kinds of cdef08EffectFns
+#define FXKIND_BREAK            ( FXKIND_CDEF08 + 0 )     // Btl_EffectBreak
+#define FXKIND_RISE_RING        ( FXKIND_CDEF08 + 1 )     // Btl_EffectRiseRing
+#define FXKIND_SLEEP            ( FXKIND_CDEF08 + 2 )     // Btl_EffectSleep
+#define FXKIND_FREEZE           ( FXKIND_CDEF08 + 3 )     // Btl_EffectFreeze
+#define FXKIND_FREEZE_MODEL     ( FXKIND_CDEF08 + 4 )     // Btl_EffectFreezeModel
+#define FXKIND_TARGET_LIGHT     ( FXKIND_CDEF08 + 5 )     // Btl_EffectTargetLight (30AC.c)
+#define FXKIND_DISPELL          ( FXKIND_CDEF08 + 6 )     // Btl_EffectDispell (30AC.c)
+#define FXKIND_PRISON           ( FXKIND_CDEF08 + 7 )     // Btl_EffectPrison (30AC.c)
 
-s32  func_8017C0C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time );
-void func_8017D18C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C354( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+// .data (still assembly: asm/cdef08/data/3974.data.s)
+extern s32         analyzeDelays[16];       // frames to wait, one per square of
+                                            // Btl_RunAnalyzeSpell
+
+s32  Btl_SpawnRiseRing( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 trailGfxId );
+void Btl_FxBreakHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxFreezeHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxPrisonHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 #endif /* CDEF08_C4_H */

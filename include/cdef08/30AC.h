@@ -1,4 +1,5 @@
-// 30AC.h -- what cdef08's 30AC.c defines (BIN\CDEF.BIN entry 8; placeholder unit name, R7)
+// 30AC.h -- what cdef08's 30AC.c defines: its last effect handlers (BIN\CDEF.BIN entry 8). Names
+// invented (R7); the unit name is a placeholder
 
 #ifndef CDEF08_30AC_H
 #define CDEF08_30AC_H
@@ -9,7 +10,6 @@
 #include "main/main.h"
 
 // .data (still assembly: asm/cdef08/data/3974.data.s)
-extern CVECTOR              D_8017F9D4;     // the light colour of C4.c func_8017E82C and of
-                                            // func_8017F2B8
+extern CVECTOR     lightBackColor;          // the back colour the handlers set
 
 #endif /* CDEF08_30AC_H */

@@ -465,13 +465,33 @@ modules en alle workers:
   - Constanten: `FXKIND_CDEFnn` (de honderdtallen van main), main's eigen soorten `FXKIND_PLAIN` .. `FXKIND_FADE_OUT` en de
     gedeelde vlaggen `FXF_*` in `btl_local.h`; de soorten, modes en eigen vlaggen van een overlay in haar header.
   - Main noemt een overlayfunctie alleen bij naam als hij het adres voor één overlay gebruikt (negen functies, blok achter
-    "Battle overlay" in `symbols.main.txt`); anders blijft `func_8017xxxx` staan, met de overlaynaam in commentaar. Een
+    "Battle overlays" in `symbols.main.txt`); anders blijft `func_8017xxxx` staan, met de overlaynaam in commentaar. Een
     tweeling krijgt in elke overlay dezelfde naam (cdef03/cdef08 `Btl_FxFreezeHit`).
 
   Alleen op gedrag berusten Scatter, Glow, Spray, Models, SkyBeam, CirclingOrbs en `Btl_MoveStretchIn`. Houden hun placeholder:
   cdef00 `func_8017C690`, cdef01 `func_8017C6AC`, cdef02 `func_8017C700` (zetten zes woorden die niemand leest), cdef01
   `func_8017D178` (geen caller) en de lege cdef02 `func_8017D54C`, cdef03 `func_8017E4C4`, cdef04 `func_8017C168`. Het commentaar van
   alle cdef- en cdgd-units volgt nu de membernamen van main's typen. Kaart per overlay: `reports/overlays.md` §4.
+- **Naamronde 129 (lane 129, 2026-12-22): de effect-overlays cdef05-cdef12.** Volgens het patroon van ronde 128. Welke
+  skill een overlay bedient, volgt weer uit main (sterk bewijs: `actionFiles_t.ids[0]`, `spellCmds`, `itemCmds`,
+  `enemySkillKinds`, met `spellNames`, `itemNames`, `enemySkillNames`): cdef05 = de meeste enemy skills, cdef06 = de items,
+  cdef07 en cdef10 = Cecilia's spreuken op de partij, cdef08, cdef09, cdef11 en cdef12 = haar spreuken op vijanden (met
+  enkele enemy skills). Aanvullingen op het patroon, ook voor cdgd00-20:
+  - `Btl_Fx<Skill>Start`/`Btl_Fx<Skill>`/`Btl_Fx<Skill>Hit`: de eerste, tweede en laatste callback van een skill (Sleep, Flash).
+  - `Btl_Run<Skill>Spell`: een hele commandohandler in de overlay (Blow, Analyze, Prison, Valkyrie).
+  - `Btl_FxEnemy<Familie>`: een callback van een record van `enemySkillKinds` dat veel skills bedient (cdef05).
+  - `Btl_Spawn<Naam>` start in een overlay zonder spawner zelf de gedeelde soort `FXKIND_<NAAM>`.
+  - Een overlaynaam mag niet gelijk zijn aan een main-functie op een ander adres: de overlay verliest dan ongemerkt die
+    functie (de gate faalt, `make progress` telt er een minder). Daarom `Btl_EffectRiseRing` (cdef08) en `Btl_EffectAwakenCopy`
+    (cdef11, bytetweeling van main's `Btl_EffectAwaken`).
+
+  Main gebruikt de naam waar hij het adres voor één overlay gebruikt; acht adressen houden `func_8017xxxx` met de
+  overlaynaam in commentaar (C000, C07C, C2B4, C65C, CBF4, CF28, CFC8, D368). `0x8017C654` is opgelost: cdef06's lege
+  `Btl_FxSheriffWhop`. Alleen op gedrag berusten Aura, Motes, Spread, Swell, Gather, Sparkle, Coil, RiseRing, TargetLight,
+  BlastRise, FreezeModel, FlashRing en in cdef05 de familienamen (Attack, Ailment, Magic, Bolt, Blast, Missile, Beam, Breath,
+  Fireball, Invert). Houden hun placeholder: cdef05 `func_8017CAE4`/`func_8017ECB0` (geen caller) en `func_8017CE34`/
+  `func_80180114`, `func_8017CF2C`/`func_801804E4` (`enemySkillKinds[28]`/`[29]`, die geen skill heeft), de lege cdef11
+  `func_8017C200`, `func_8017C500`, `func_8017D700`, en `D_800D2D30`. Kaart per overlay: `reports/overlays.md` §4.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -672,9 +692,9 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 
   **Uitgevoerd (2026-11-29):** 18 functies (16 overlays, `func_80065010`, `func_80054AA8`). Afgewezen (voorwaarde 3):
   48D0C `Menu_AutoBattleWinDraw` (was `func_8005FE24`), `Menu_OptionsWinDraw` (was `func_800602F8`), `Menu_EquipWinDraw` (was `func_8005DA60`) (`func_80064958` is een ander sjabloon) en de 0x50-familie.
-  Kandidaten onder de relatieve lezing (nog uit te voeren): cdef08 `func_8017E008`, 6491C `func_80078280`/`784E4`/
+  Kandidaten onder de relatieve lezing (nog uit te voeren): cdef08 `Btl_LeaveRingTrail` (was `func_8017E008`), 6491C `func_80078280`/`784E4`/
   `787E0`/`78B18`, 51BE4 `func_80063C94`, 6824C `Btl_ShotCircle` (was `func_8007B744`), cdef00/01 `Btl_EffectGlow` (was `func_8017DCDC`/`func_8017DBC8`).
-  Het label noemt de zuster en de offset: `// R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10`
+  Het label noemt de zuster en de offset: `// R36: declared, unused; cdef08 Btl_FxBreak uses it at sp+0x10`
   (bij een andere `sp`-offset: `... uses it at sp+0x40, the same slot among its locals`).
   Gevallen zonder zuster met een echte local op die plek blijven open. De checker verandert niet (een R36-label laat
   een ongebruikte local al door); de reviewer controleert bij de merge dat het label een zuster en offset noemt.
@@ -728,7 +748,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **O. Een dode regel uit een zusterstap (besluit van de gebruiker, 2026-12-12).** Een toewijzing die in deze stap niet
   gelezen wordt, telt als echte bron (R17-genuine, R36-label) als (1) dezelfde regel letterlijk zo in een zusterstap of
   zusterfunctie staat waar hij wel gebruikt wordt (gekopieerde code), en (2) EU onder cdk met de regel exact is. Het
-  label noemt beide. Wordt EU er slechter van (cdef07 `func_8017F510`), dan blijft het een fakematch. Toegepast: 7762C
+  label noemt beide. Wordt EU er slechter van (cdef07 `Btl_EffectField` (was `func_8017F510`)), dan blijft het een fakematch. Toegepast: 7762C
   `Btl_RunAttackSpell` (was `func_8008BC8C`), `Btl_RunStateSpell` (was `func_8008C438`), `Btl_RunDrainSpell` (was `func_8008CC7C`) (de `target = ...`-kop van steps 0/1).
 - **P. Kopieën van stack-argumenten (besluit van de gebruiker, 2026-12-12): geaccepteerd.** De locals die de 5e en volgende
   argumenten bij de entry kopiëren (6491C `func_80076908`, `func_80076B88`) tellen als echte locals, omdat US en EU exact
@@ -910,7 +930,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   - `rec->unk_6 *= -1` geeft retails `lh`, `= -rec->unk_6` geeft `lhu`;
   - EU's code beslist tussen entry- en move-toegang (cdgd01 D4A4, cdgd06 C7D8, cdgd14 C79C, cdgd00 C580).
 - **Open uit de B3-lane:** 7EDCC `Btl_MonsterWinDraw` (was `func_80092E0C`) (8 bytes, waarschijnlijk een `RECT`) wacht op 7EDCC's `.sdata` in de
-  dot-vorm; cdef07 `func_8017F510` (1 woord) en tweeling cdef10 `func_8017F028`; cdef06 `func_8017D4F0` en tweelingen
+  dot-vorm; cdef07 `Btl_EffectField` (was `func_8017F510`) (1 woord) en tweeling cdef10 `Btl_EffectField` (was `func_8017F028`); cdef06 `Btl_EffectRevive` (was `func_8017D4F0`) en tweelingen
   (spill-muur, geen B3).
 - **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
   `Btl_StateLoadMonsters` (was `func_80073934`) matched. R4 vangt nu ook `((T *)&x)[i]`.
@@ -934,11 +954,11 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `.sbss` staat in C.
 - **Bekende spelling (lane 42): `move` in alle stappen.** In de effect-handlers van de overlays wisselen `move` en een
   andere variabele van register als de ene stap `move` gebruikt en de andere `entry->unk_4`. `move = &entry->unk_4;` in
-  elke stap en overal via `move` geeft `move` genoeg referenties (cdef03 `Btl_EffectVoid` (was `func_80181EE4`), cdef10 `func_8017D1D8`; US en EU
+  elke stap en overal via `move` geeft `move` genoeg referenties (cdef03 `Btl_EffectVoid` (was `func_80181EE4`), cdef10 `Btl_EffectAura` (was `func_8017D1D8`); US en EU
   exact). Andere handlers die beide mengen, zijn kandidaten.
 - **Opgelost (lane 45):** `displayState` (was `D_80104F00`) staat in `symbols.main.txt` (zonder grootte; main's asm blijft gelijk), ut0
   `func_801B9E5C` matched. `tools/permute` geeft ongeprototypeerde callees `int f();` in de base (besluit A).
-- **Open (lane 45):** cdef07 `func_8017F510` is alleen exact met een tweede, dode `move = &entry->unk_4` in de `for`-kop
+- **Open (lane 45):** cdef07 `Btl_EffectField` (was `func_8017F510`) is alleen exact met een tweede, dode `move = &entry->unk_4` in de `for`-kop
   (bevestigt GCC's `loop.c`: `move` moet twee keer gezet worden); EU wordt er slechter van, dus niet overgenomen.
 - **Open uit lane 44 (2026-12-07):** 4A38C `Menu_SkillWinDraw` (was `func_8005CBB8`) roept `func_800AB9D0` zonder prototype aan (retail sign-extendt
   het resultaat niet, 97C70 wel): guard `FUNC_800AB9D0_UNPROTOTYPED` in `97C70.h` onder besluit A; de aanroep heeft nog een
@@ -1047,8 +1067,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   apart, zet dan `live = 1;` in de andere cases ná de staptest (cdef03 `Btl_StepTrumpCard` (was `func_8017F158`), US en EU exact; ook de declaratievolgorde
   `move`, `unit`, `target`, `flags` telde voor EU). Blijft een constante store na een call bij ons naar beneden schuiven, dan helpt
   geen plaatsing: zoek een echte lus of macro (cdef03 `Btl_StepCosmicNova` (was `func_80180C04`), open). Besluit Y toegepast op zes spawn-wrappers (ook
-  cdef02 `Btl_SpawnGlow` (was `func_8017CAAC`), cdef03 `Btl_SpawnGlow` (was `func_8017CB70`)). Open: cdef06 `func_8017D4F0` en tweelingen cdef10 `func_8017E154`, cdef07
-  `func_8017EFC8` (retail geeft `&entry->unk_4` een eigen register in de step-1-lus; `step` naar de stack, `unit` in `$fp`).
+  cdef02 `Btl_SpawnGlow` (was `func_8017CAAC`), cdef03 `Btl_SpawnGlow` (was `func_8017CB70`)). Open: cdef06 `Btl_EffectRevive` (was `func_8017D4F0`) en tweelingen cdef10 `Btl_EffectRevive` (was `func_8017E154`), cdef07
+  `Btl_EffectRevive` (was `func_8017EFC8`) (retail geeft `&entry->unk_4` een eigen register in de step-1-lus; `step` naar de stack, `unit` in `$fp`).
 - **Bekende spellingen (lane 105, CDSTG):** de luspass haalt constanten alleen uit de lus zolang het budget het toelaat, en
   dat krimpt per verplaatste waarde: de volgorde van de verplaatsbare waarden bepaalt welke constanten in de lus blijven
   (cdstg083). Een constante die in `$a1` in de lus herbouwd wordt, is nooit verplaatst; `$a3` wijst op reload (cdstg106).
@@ -1068,7 +1088,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   - binnen 8CCB8 het menublok vanaf 0x800A6548 (lane 116: eerder vanaf 0x800A6510, `Menu_GetScreenImage`; `reports/units.md` §5);
   - `6491C | 6824C`;
   - `Fld_ResetMapProgram` (was `func_8002FAA8`) (unit 1EE88) hoort waarschijnlijk in 1EEF4.
-- **Overlays:** `0x8017C654` is in geen enkele entry een functiestart; de `.data` van CDSTG is nog niet aan
+- **Overlays:** de `.data` van CDSTG is nog niet aan
   units toegewezen.
 
 ### Rule-wijzigingen ten opzichte van de catalogus
@@ -1211,7 +1231,7 @@ Open:
      en CDEN. Zie `reports/overlays.md`.
    - **Totaal:** 165 byte gates, en een schone rebuild duurt ongeveer 2 minuten.
    - **Open:**
-     - `0x8017C654` (een aanroep vanuit 7D52C) is in geen enkele CDEF/CDGD-entry een functiestart;
+     - ~~`0x8017C654` (een aanroep vanuit 7D52C)~~: opgelost (lane 129), cdef06's lege `Btl_FxSheriffWhop`;
      - de `.data` van CDSTG is nog niet aan units toegewezen;
      - de gecomprimeerde resources in de databestanden zijn niet uitgepakt, dus verborgen code is daar nog niet
        uitgesloten. Oude tekst:

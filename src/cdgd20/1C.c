@@ -532,13 +532,13 @@ s32 func_8017CE9C( btlCtx_t *ctx, VECTOR *pos )
 ================
 func_8017CFC8
 
-Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model
-turns it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind gfxId, 1)
-at the record's btlEffectArgs size arg and moves it from its place to a random point, times
-the entry's number, in 12..43 frames: up to 7 units either way in x, 0..31 units in +y and
-0..15 units in +z (cdgd15's func_8017D46C scatters all three axes both ways). Step 2: the models go when the record's timer runs out; each object moves and
-shrinks with its frames left and goes once its move ends; the record ends when nothing is
-left, and takes one from btlEffectsLeft (as cdgd15's func_8017D46C)
+Effect handler. Step 1, after the record's delay: the record moves on; an entry with a model turns
+it on (Btl_SetModel, flag 0x1) and places it, one with an object shows it (kind gfxId, 1) at the
+record's btlEffectArgs size arg and moves it from its place to a random point, times the entry's
+number, in 12..43 frames: up to 7 units either way in x, 0..31 units in +y and 0..15 units in +z
+(cdgd15's func_8017D46C scatters all three axes both ways). Step 2: the models go when the record's
+timer runs out; each object moves and shrinks with its frames left and goes once its move ends; the
+record ends when nothing is left, and takes one from btlEffectsLeft (as cdgd15's func_8017D46C)
 ================
 */
 void func_8017CFC8( btlCtx_t *ctx, btlEffect_t *rec )
@@ -563,7 +563,7 @@ void func_8017CFC8( btlCtx_t *ctx, btlEffect_t *rec )
         rec->step++;
         entry = rec->entries;
         // R36: copied and never read, as retail (a dead store to the stack, as in cdef06's
-        // func_8017CF60)
+        // Btl_EffectGather)
         center = rec->entries[0].move.pos;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( entry->flags & 0x1 ) {
@@ -601,7 +601,7 @@ void func_8017CFC8( btlCtx_t *ctx, btlEffect_t *rec )
         }
     } else {
         // RULE-EXCEPTION: R30, n is the scatter offset in step 1 and the count of what is
-        // left here: retail keeps both in one saved register (as cdef06's func_8017CF60)
+        // left here: retail keeps both in one saved register (as cdef06's Btl_EffectGather)
         n = 0;
         if ( rec->timer < 0x7D00 ) {
             rec->timer--;
