@@ -19,8 +19,8 @@ extern menuWindowHandler_t   btlPartyWinHandlers[6];
 
 // read only by this unit's C so far (owners open)
 // (invented names, R7)
-extern s32  doubleAttackStep;       // Jack's Force "Double Attack" (btl_auto sets 1): 1 picking the
-                                    // first of the member's two commands, here and in
+extern s32  doubleAttackStep;       // Jack's Force "Double Attack" (btl_forcewin sets 1): 1 picking
+                                    // the first of the member's two commands, here and in
                                     // btl_memberwin, 2 the second; 0 one command (btl_menu steps
                                     // it)
 extern s32  pickingTarget;          // set while the party's or the monsters' window picks a member

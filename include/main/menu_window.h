@@ -109,7 +109,7 @@ enum {
 // index of its window in battleMenuWindows
 enum {
     MENU_UNIT = 9,          // the unit formation window (btl_memberwin)
-    MENU_FORCE,             // the Force window (btl_auto)
+    MENU_FORCE,             // the Force window (btl_forcewin)
     MENU_FIGHT = 50,        // the first ring: on to the second
     MENU_ATTACK = 60,
     MENU_DEFEND,

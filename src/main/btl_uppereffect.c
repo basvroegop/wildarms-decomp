@@ -849,7 +849,7 @@ s32 func_8009EED4( s32 id )
 ================
 Btl_IsEnemySkillSpell
 
-Flag 0x2 of id's enemySkillDefs record (invented name, R7): the skill is a spell, which btl_auto
+Flag 0x2 of id's enemySkillDefs record (invented name, R7): the skill is a spell, which btl_ai
 gives command kind 0xFE and has the unit pay for (Btl_CanPaySpell); 0xFD otherwise. The ids
 of the spells come first in enemySkillNames ("Shield", "Revive", "Heal", ..)
 ================
@@ -863,7 +863,7 @@ s32 Btl_IsEnemySkillSpell( s32 id )
 ================
 Btl_GetEnemySkillTarget
 
-The 5-bit target field of id's enemySkillDefs record (invented name, R7; btl_auto's
+The 5-bit target field of id's enemySkillDefs record (invented name, R7; btl_ai's
 Btl_TargetMonsterCmd reads it as Game_GetSpellTarget for the spells)
 ================
 */

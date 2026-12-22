@@ -81,7 +81,8 @@ segments:
       - [0xE198, .rodata, btl_enemycmd]
       - [0xE208, .rodata, btl_menu]
       - [0xE244, .rodata, btl_memberwin]
-      - [0xE304, .rodata, btl_auto]
+      - [0xE304, .rodata, btl_forcewin]
+      - [0xE334, .rodata, btl_auto_rudy]
       - [0xE348, .rodata, btl_auto_jack]
       - [0xE374, .rodata, btl_auto_cecilia]
       - [0xE3A0, .rodata, btl_uppereffect]
@@ -203,9 +204,13 @@ segments:
       - [0x827E4, c, btl_partywin]
       # btl_memberwin has its own copies of btl_partywin's "%8s" and "%4d" (reports/units.md section 10)
       - [0x83188, c, btl_memberwin]
-      # btl_auto starts at func_8009648C (0x8009648C): its handler table D_800CA518 lists it
-      - [0x8586C, c, btl_auto]
-      - [0x8ACEC, c, btl_auto_jack]
+      # btl_forcewin starts at func_8009648C (0x8009648C): its handler table D_800CA518 lists it
+      - [0x8586C, c, btl_forcewin]
+      - [0x86024, c, btl_tmd]
+      - [0x86BF4, c, btl_ai]
+      - [0x87B98, c, btl_auto]
+      - [0x88BF0, c, btl_auto_rudy]
+      - [0x89CC8, c, btl_auto_jack]
       - [0x8B14C, c, btl_auto_cecilia]
       - [0x8CCB8, c, btl_uppereffect]
       - [0x966F8, c, menu_name]
@@ -501,7 +506,11 @@ segments:
       - [0xB96D4, data, btl_menu]
       - [0xB9850, .data, btl_partywin]
       - [0xB9868, .data, btl_memberwin]
-      - [0xB98F8, .data, btl_auto]
+      - [0xB98F8, .data, btl_forcewin]
+      - [0xB9910, .data, btl_ai]
+      - [0xB9938, .data, btl_auto]
+      - [0xB99D8, .data, btl_auto_rudy]
+      - [0xB9A08, .data, btl_auto_jack]
       - [0xB9A38, data, btl_auto_cecilia]
       - [0xB9A68, data, btl_uppereffect]
       - [0xBA064, data, menu_name]
@@ -564,7 +573,8 @@ segments:
       - [0xC1C7C, .sdata, btl_menu]
       - [0xC1C80, .sdata, btl_partywin]
       - [0xC1C88, .sdata, btl_memberwin]
-      - [0xC1CA0, .sdata, btl_auto]
+      - [0xC1CA0, .sdata, btl_auto_rudy]
+      - [0xC1CA8, .sdata, btl_auto_jack]
       - [0xC1CB0, sdata, btl_auto_cecilia]
       - [0xC1CB8, .sdata, btl_uppereffect]
       # btl_uppereffect's .sdata ends on "" (Menu_PrintDebug's literal, 0x55 bytes); the 3 bytes before
@@ -625,7 +635,7 @@ segments:
       - { type: bss, vram: 0x800DCCC8, name: btl_fastdrawcmd }
       - { type: bss, vram: 0x800DCCE8, name: btl_menu }
       - { type: bss, vram: 0x800DD2E8, name: btl_memberwin }
-      - { type: bss, vram: 0x800DD430, name: btl_auto }
+      - { type: bss, vram: 0x800DD430, name: btl_ai }
       - { type: bss, vram: 0x800DD454, name: btl_uppereffect }
       - { type: bss, vram: 0x800DD468, name: menu_name }
       - { type: bss, vram: 0x800DD4C8, name: menu_shop }

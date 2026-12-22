@@ -4,9 +4,9 @@
 // Owner: the battle units together (btl_model, btl_turn, btl_status, btl_target, btl_state,
 // btl_anim, btl_draw, btl_camera, btl_shot, btl_unit, btl_party, btl_monster, btl_effect,
 // btl_armcmd, btl_fastdrawcmd, btl_spellcmd, btl_enemycmd, btl_itemcmd, btl_stateeffect, btl_menu,
-// btl_partywin, btl_auto, btl_auto_jack, btl_auto_cecilia, btl_uppereffect). The battle context
-// btlCtx and the other objects here are commons whose defining unit is open, so the shared-headers
-// lane keeps this header; each battle unit's own prototypes and data are in its unit header.
+// btl_partywin, btl_forcewin .. btl_auto_cecilia, btl_uppereffect). The battle context btlCtx and
+// the other objects here are commons whose defining unit is open, so the shared-headers lane keeps
+// this header; each battle unit's own prototypes and data are in its unit header.
 
 #ifndef MAIN_BTL_LOCAL_H
 #define MAIN_BTL_LOCAL_H
@@ -240,8 +240,8 @@ enum {
 
 // A monster kind (type and member names invented, R7): the group record of the battle file that a
 // unit's def points at, shared by all units of the group (Btl_InitGroups, btl_main; used by
-// btl_turn, btl_status, btl_target, btl_state, btl_auto_jack). A monster unit takes
-// its HP and MP from here (Btl_LoadHp, Btl_LoadMp), a party unit from its gameChar_t
+// btl_turn, btl_status, btl_target, btl_state, btl_ai, btl_auto_rudy, btl_auto_jack). A monster
+// unit takes its HP and MP from here (Btl_LoadHp, Btl_LoadMp), a party unit from its gameChar_t
 typedef struct {
     u8  count;                  /* units in the group (Btl_InitGroups) */
     u8  texPage;                /* the texture page of its models, from x 0x140 on (0xFF: none; */
@@ -280,18 +280,18 @@ typedef struct {
     u16 response;
     u16 parry;
     u16 resistance;
-    u8  runRates[2];            /* the AI (btl_auto, copied to aiRunRates): [0] the chance in 100
+    u8  runRates[2];            /* the AI (btl_ai, copied to aiRunRates): [0] the chance in 100
                                    that the monster gives up its skills, [1] that it then runs
                                    away (CMD_RUN_AWAY) rather than idles (CMD_RESTLESS) */
     u8  skills[8];              /* the command slots (the command's entry): an enemySkillNames id,
                                    0xFF a plain attack (CMD_ENEMY_ATTACK; Btl_SetMonsterAttack
                                    takes the last slot i with skillRates[i] set and skills[i] 0xFF,
                                    or i 7) */
-    u8  skillRates[8];          /* each slot's chance in 100 (btl_auto's Btl_PickMonsterSkill,
+    u8  skillRates[8];          /* each slot's chance in 100 (btl_ai's Btl_PickMonsterSkill,
                                    copied to aiSkillRates) */
     u16 gella;                  /* the rewards: added to ctx->gella and ctx->exp when the */
     u16 exp;                    /* unit is beaten (btl_monster); btl_state pays them out */
-    u8  ai;                     /* the AI (monsterAiFns, btl_auto) */
+    u8  ai;                     /* the AI (monsterAiFns, btl_ai) */
     u8  unk_81;
     u8  stealItem;              /* the item Jack's "Trickster" steals and the chance in 100 */
     u8  stealChance;            /* (Btl_FastDrawHitTrickster, btl_uppereffect) */
@@ -322,8 +322,8 @@ typedef struct {
                                         // btl_enemycmd), taking half as long again
 
 // The kinds of a command (btlCmd_t.kind; invented names, R7): the party's from the battle
-// menu's callbacks (btl_unit's Btl_PickAttack ..) and the Auto Battle (btl_auto), through
-// Btl_SetPartyCmd and its wrappers; the monsters' from btl_auto's picker. Btl_CalcDamage takes
+// menu's callbacks (btl_unit's Btl_PickAttack ..) and the Auto Battle (btl_auto ..), through
+// Btl_SetPartyCmd and its wrappers; the monsters' from btl_ai's picker. Btl_CalcDamage takes
 // each kind's amount and element: CMD_SKILL by the party slot an ARM (armDefs), a Fast Draw
 // (fastDrawDefs) or a spell (spellDefs), CMD_GUARDIAN guardianDefs, CMD_ENEMY_SKILL
 // enemySkillDefs, CMD_ENEMY_SPELL spellDefs. CMD_DEFEND raises defence, resistance and parry by
@@ -335,7 +335,7 @@ typedef struct {
 #define CMD_ITEM                4
 #define CMD_GUARDIAN            5
 #define CMD_RESTLESS            0xFB    // a monster does nothing: " is restless!"
-                                        // (Btl_MonsterRestless; btl_auto's picker)
+                                        // (Btl_MonsterRestless; btl_ai's picker)
 #define CMD_RUN_AWAY            0xFC    // a monster flees: " runs away." (Btl_MonsterRunAway)
 #define CMD_ENEMY_SKILL         0xFD
 #define CMD_ENEMY_SPELL         0xFE
@@ -344,7 +344,7 @@ typedef struct {
                                         // FORCE_DOUBLE_ATTACK, Btl_StatePartyAct)
 
 // A command (type and member names invented, R7): a unit's cmds and cmd (used by btl_unit,
-// btl_monster, btl_enemycmd, btl_itemcmd, btl_auto_jack, btl_auto_cecilia). Word-aligned:
+// btl_monster, btl_enemycmd, btl_itemcmd, btl_ai .. btl_auto_cecilia). Word-aligned:
 // btl_turn's Btl_BuildOrder copies whole records with lw/sw (a 2-aligned record gives lwl/lwr); no
 // member is read as a word, so the alignment is stated rather than modelled by a guessed member
 typedef struct {
@@ -417,8 +417,9 @@ typedef struct {
 
 // A battle unit (0x1D8 bytes; type and member names invented, R7): the element that
 // Btl_PickUnitByHp and Btl_GetCharUnit return (used by btl_model, btl_turn, btl_status, btl_target,
-// btl_state, btl_enemycmd, btl_itemcmd, btl_stateeffect, btl_partywin, btl_auto, btl_auto_jack,
-// btl_auto_cecilia). A party unit's chr is its character; a monster's def its monster kind
+// btl_state, btl_enemycmd, btl_itemcmd, btl_stateeffect, btl_partywin, btl_forcewin,
+// btl_ai .. btl_auto_cecilia). A party unit's chr is its character; a monster's def its monster
+// kind
 struct btlUnit_t {
     s16                     slot;           /* its index in its group's unit[]; btl_itemcmd tests
                                                2 */
@@ -597,10 +598,10 @@ typedef struct {
     u16     kind;                   /* bits 0-3: the record kind, 0x8, 0xA or 0xE */
 } btlMeshBlock_t;
 
-// the last three words of a record: byte offsets of its vertices (Btl_TmdConvG3, btl_auto)
+// the last three words of a record: byte offsets of its vertices (Btl_TmdConvG3, btl_tmd)
 typedef struct {
     POLY_FT3    poly[2];            /* kind 0x8 */
-    u_long      vertOffsets[3];     /* not written by btl_auto's Btl_TmdConvFT3 */
+    u_long      vertOffsets[3];     /* not written by btl_tmd's Btl_TmdConvFT3 */
 } btlMeshFT3_t;
 
 typedef struct {
@@ -609,7 +610,7 @@ typedef struct {
 } btlMeshGT3_t;
 
 typedef struct {
-    POLY_F3     poly[2];            /* kind 0xC (btl_auto's Btl_TmdConvF3) */
+    POLY_F3     poly[2];            /* kind 0xC (btl_tmd's Btl_TmdConvF3) */
     u_long      vertOffsets[3];
 } btlMeshF3_t;
 
@@ -713,10 +714,10 @@ typedef struct {
 /* ===== The battle context ===== */
 
 // The battle context, btlCtx (type and member names invented, R7; searched by Btl_PickUnitByHp;
-// used by btl_model .. btl_state, btl_enemycmd .. btl_partywin, btl_auto, btl_auto_jack,
-// btl_auto_cecilia). Btl_InitCtx (btl_main) clears all 0x7578 bytes. light and cam are objects of
-// their own: Btl_Frame (btl_main) passes them by address to btl_camera's Btl_RunLight and
-// Btl_RunCamEye/Btl_RunCamAt
+// used by btl_model .. btl_state, btl_enemycmd .. btl_partywin, btl_forcewin,
+// btl_ai .. btl_auto_cecilia). Btl_InitCtx (btl_main) clears all 0x7578 bytes. light and cam are
+// objects of their own: Btl_Frame (btl_main) passes them by address to btl_camera's Btl_RunLight
+// and Btl_RunCamEye/Btl_RunCamAt
 struct btlCtx_t {
     u16                 step;           /* step within the current state; 0 on entry */
     u16                 state;          /* the btlStateHandlers entry (Btl_SetState) */
@@ -1003,7 +1004,7 @@ typedef struct {
 // The primitives of a TMD (invented type names, R7): the header word of each, then its body by the
 // header's mode. The member names are those of the PsyQ libgs TMD_P_F3, TMD_P_TF3, TMD_P_G3G,
 // TMD_P_TG3, TMD_P_NF3 and TMD_P_TNF3, whose layouts these are less that word. Btl_TmdConvPrims
-// (btl_auto) converts the lit ones, Btl_SetTmdTexture (btl_model) moves the texture of tmdGT3_t,
+// (btl_tmd) converts the lit ones, Btl_SetTmdTexture (btl_model) moves the texture of tmdGT3_t,
 // and Btl_DrawTmd (btl_draw) draws the two unlit ones
 typedef struct {
     u8  olen;
@@ -1146,8 +1147,8 @@ typedef struct {
 extern btlCtx_t         *btlCtx;            // the battle context (also read by game_item,
                                             // game_spell, btl_main, btl_model, btl_turn,
                                             // btl_status, btl_target, btl_anim, btl_draw,
-                                            // btl_unit, btl_stateeffect, btl_menu, btl_auto,
-                                            // btl_uppereffect)
+                                            // btl_unit, btl_stateeffect, btl_menu,
+                                            // btl_forcewin, btl_auto, btl_uppereffect)
 extern btlObj_t         *btlObjs;           // the units' models, one record per objId
 extern btlLineSet_t     *btlLineSets;       // 16 line sets (btl_draw, btl_main, btl_camera,
                                             // btl_monster)

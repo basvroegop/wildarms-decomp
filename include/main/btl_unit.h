@@ -119,7 +119,8 @@ void Btl_ListRunes( void );
 void Btl_CopyPartyList( void );
 void Btl_PickRun( menuWindow_t *win );
 void Btl_PickFight( menuWindow_t *win );
-// btl_auto's Btl_ForceWinUpdate calls it without this prototype and with two arguments (decision A)
+// btl_forcewin's Btl_ForceWinUpdate calls it without this prototype and with two arguments
+// (decision A)
 #ifndef FUNC_8007EA84_UNPROTOTYPED
 void Btl_PickAttack( menuWindow_t *win, s32 slot, s32 which );
 #endif

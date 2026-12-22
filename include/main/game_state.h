@@ -181,8 +181,8 @@ typedef struct {
 
 // The menu state: the target of menuState (records mainMenuState for the main menu, battleMenuState
 // for the battle menus; used by game_item, game_spell, menu_main, menu_party .. menu_status,
-// btl_unit, btl_menu, btl_partywin, btl_memberwin, btl_auto, btl_uppereffect; type and member names
-// invented, R7)
+// btl_unit, btl_menu, btl_partywin, btl_memberwin, btl_forcewin, btl_uppereffect; type and member
+// names invented, R7)
 typedef struct {
     s16     icon;       // the ring's selected icon, kept while its window is open (btl_menu)
     s16     slot;       // party slot, indexes gameState.party
@@ -290,7 +290,8 @@ typedef struct {
                         // itemDef_t.abilities goes to the battle unit (Btl_LoadAccessoryAbilities);
                         // [4] the Guardian rune (btl_auto_cecilia, btl_auto test ITEM_LIFE_RUNE ..)
     u8      autoBattle; // the Auto Battle plan, 0..5: autoBattleNames[id * 6 + plan] ("Manual",
-                        // "All Out", ..); 1..5 select the btl_auto_jack handler
+                        // "All Out", ..); 1..5 select the btl_auto_rudy, btl_auto_jack or
+                        // btl_auto_cecilia handler
     u8      tools[4];   // the character's four tools, toolNames ids ("Bombs", .. "Wand"),
                         // 0xFF = none (menu_tools, fld_party, fld_player)
     u8      unk_33;
@@ -621,10 +622,10 @@ typedef struct {
 } fldPlayer_t;
 
 // A party slot's Force record (4 bytes; type and member names invented, R7): gameState.forces,
-// by party slot (used by btl_unit, btl_auto, btl_auto_cecilia)
+// by party slot (used by btl_unit, btl_forcewin, btl_auto .. btl_auto_cecilia)
 typedef struct {
     u8  known;                  /* the Force commands learned: bit n - 1 for command n (forceNames;
-                                   btl_auto's Force window shows "?????" for the others) */
+                                   btl_forcewin shows "?????" for the others) */
     u8  gauge;                  /* the Force gauge between battles: a battle unit's gauge starts
                                    from it (Btl_UpdateGauge, GAUGE_LOAD); Game_InitForces (btl_unit)
                                    sets both bytes */
@@ -1306,9 +1307,9 @@ extern menuRing_t *menuRing;
 
 // the entry list the item, skill and equipment windows and the shops show (invented names, R7),
 // filled by menu_list (Menu_FillItemList, Menu_FillSkillList, ...), and by the Auto Battle for its
-// own choice (btl_auto). An entry is an item, ARM, Fast Draw or spell id, 0xFF for none; its count
-// is the items held, an ARM's bullets, a skill's cost, or in menu_shop's ARM lists the index in
-// gameState.arms
+// own choice (btl_auto ..). An entry is an item, ARM, Fast Draw or spell id, 0xFF for none; its
+// count is the items held, an ARM's bullets, a skill's cost, or in menu_shop's ARM lists the index
+// in gameState.arms
 extern u8               menuListIds[];
 extern u8               menuListCounts[];
 
