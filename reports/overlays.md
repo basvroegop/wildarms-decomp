@@ -82,7 +82,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 - **Entry points main calls:** 16 `jal` targets in four groups of four, one of each per screen
   (`MSCREEN_CARD_FILES`, `MSCREEN_CARD_SAVE`, `MSCREEN_ICON_EDITOR`, `MSCREEN_WINDOW_EDITOR`):
 
-  | btl_uppereffect | file screen | save screen | icon editor | window editor |
+  | menu_screen | file screen | save screen | icon editor | window editor |
   |---|---|---|---|---|
   | Menu_EnterScreen | Card_OpenFileScreen | Card_OpenSaveScreen | Menu_OpenIconEditor | Menu_OpenWindowEditor |
   | Menu_LeaveScreen | Card_CloseFileScreen | Card_CloseSaveScreen | Menu_CloseIconEditor | Menu_CloseWindowEditor |
@@ -408,7 +408,7 @@ enemy skills and Guardians) also starts there, so main keeps the address and a c
 | 0x8017CFC8 | cdef02 Btl_FxMeteorDiveStart (btl_fastdrawcmd), cdgd11 Btl_EffectFreeze, cdgd20 Btl_EffectGather |
 | 0x8017D368 | cdef07 Btl_FxRage (btl_spellcmd), cdgd17 Btl_EffectShotTrail |
 
-The cdgd functions are entries of btl_uppereffect's table of Guardian effects, btlOverlayEffectFns.
+The cdgd functions are entries of btl_upperstart's table of Guardian effects, btlOverlayEffectFns.
 
 ## 5. BIN\CDGD.BIN: modules cdgd00-cdgd20 (part 1)
 
@@ -439,7 +439,7 @@ The pattern is that of section 4, with these additions:
 |---|---|
 | `Btl_Run<Guardian>Cmd` | the command, the entry function: guardianCmds[n] |
 | `Btl_Cam<Moment>[High]` | the camera the command sets at a moment: Enter (step 0), Grown (the model has its full size), Charge, Attack, Hit; High is the High Guardian's own |
-| `Btl_Spawn<Name>`, `Btl_Effect<Name>` | the starter and the handler of `FXKIND_<NAME>`, which is FXKIND_OVERLAY (1500) + its index in btl_uppereffect's btlOverlayEffectFns |
+| `Btl_Spawn<Name>`, `Btl_Effect<Name>` | the starter and the handler of `FXKIND_<NAME>`, which is FXKIND_OVERLAY (1500) + its index in btl_upperstart's btlOverlayEffectFns |
 | `guardianAnims`, `guardianSounds` | the animation per step and the sound with its cue frames per animation, for both forms |
 
 **The shared templates.** One name per template in every overlay; the copies differ in constants (count, model, colour,

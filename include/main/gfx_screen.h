@@ -59,7 +59,7 @@ extern s16              cullWin1Right;      // right
 extern s16              cullWin1Top;        // top
 extern s16              cullWin1Bottom;     // bottom
 extern s16              screenDepth;        // the menu screens open, indexes screenStack
-                                            // (btl_uppereffect)
+                                            // (menu_screen)
 extern s32              screenStack[];      // the menu screen ids (MSCREEN_*) by depth, from 1
                                             // (Menu_EnterScreen); 13: the geometry offset is not
                                             // shaken

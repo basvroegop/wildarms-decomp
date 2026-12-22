@@ -1,4 +1,4 @@
-// menu_shop.c -- the shops' menu screens (btl_uppereffect's Menu_EnterScreen): buying, selling, the
+// menu_shop.c -- the shops' menu screens (menu_screen's Menu_EnterScreen): buying, selling, the
 // ARM upgrade, the Magic Guild and the ammunition (invented names, R7; reports/units.md section 5)
 // Starts at file offset 0x97C70 of WILDARMS.EXE, formerly 97C70.c; the file name is invented (R7).
 

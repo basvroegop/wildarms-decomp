@@ -1,4 +1,4 @@
-// menu_shop.h -- what menu_shop.c defines: the shops' menu screens (btl_uppereffect's
+// menu_shop.h -- what menu_shop.c defines: the shops' menu screens (menu_screen's
 // Menu_EnterScreen)
 
 #ifndef MAIN_MENU_SHOP_H

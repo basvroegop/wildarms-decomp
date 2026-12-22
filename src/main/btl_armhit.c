@@ -1,8 +1,9 @@
 // btl_armhit.c -- the hits of Rudy's ARMs (armFns): the accessors of armDefs, bullets, chance and
 // damage, the handlers
 // Starts at file offset 0x8CC04 of WILDARMS.EXE; split from btl_uppereffect.c (formerly 8CCB8.c)
-// in lane 139, with the four accessors before it, until then the end of btl_auto_cecilia.c (8B14C.c).
-// The cuts are group boundaries, see reports/units.md, section 11; the file name is invented (R7).
+// in lane 139, with the four accessors before it, until then the end of btl_auto_cecilia.c
+// (8B14C.c). The cuts are group boundaries, see reports/units.md, section 11; the file name is
+// invented (R7).
 
 #include "common.h"
 #include "main/main.h"

@@ -4,9 +4,9 @@
 // Owner: the battle units together (btl_model, btl_turn, btl_status, btl_target, btl_state,
 // btl_anim, btl_draw, btl_camera, btl_shot, btl_unit, btl_party, btl_monster, btl_effect,
 // btl_armcmd, btl_fastdrawcmd, btl_spellcmd, btl_enemycmd, btl_itemcmd, btl_stateeffect, btl_menu,
-// btl_partywin, btl_forcewin .. btl_uppereffect). The battle context btlCtx and
-// the other objects here are commons whose defining unit is open, so the shared-headers lane keeps
-// this header; each battle unit's own prototypes and data are in its unit header.
+// btl_partywin, btl_forcewin .. btl_uppereffect). The battle context btlCtx and the other objects
+// here are commons whose defining unit is open, so the shared-headers lane keeps this header; each
+// battle unit's own prototypes and data are in its unit header.
 
 #ifndef MAIN_BTL_LOCAL_H
 #define MAIN_BTL_LOCAL_H
@@ -364,7 +364,7 @@ typedef struct {
 // 24.8 fixed point (Btl_SetMovePos and Btl_SetMoveTo shift a VECTOR up by 8, Btl_PlaceView divides
 // by 256). Btl_StepMove sets pos = to + ( from - to ) * left / frames, so pos starts at from;
 // Btl_EaseMove instead shrinks the distance by ease / 256 a frame. The circling handlers
-// (btl_camera, btl_uppereffect's Btl_CircleMoveXZ) use `to` as a radius and an angle around `from`,
+// (btl_camera, btl_upperstart's Btl_CircleMoveXZ) use `to` as a radius and an angle around `from`,
 // and ease as the turn per frame. The three positions are PsyQ VECTORs: btl_camera's Btl_ForceRings
 // copies one whole into a view's VECTOR translation
 typedef struct {
@@ -390,13 +390,13 @@ typedef struct {
 } btlEffectEntry_t;
 
 // An effect (0x40C bytes; type and member names invented, R7): the 32 records btlEffects points at
-// (used by btl_party, btl_monster, btl_effect, btl_stateeffect, btl_uppereffect); btl_effect's
-// Btl_RunEffects runs handler kind of btlEffectFns on each record in use (Btl_ListEffects: step not
-// 0)
+// (used by btl_party, btl_monster, btl_effect, btl_stateeffect, btl_upperstart,
+// btl_uppereffect); btl_effect's Btl_RunEffects runs handler kind of btlEffectFns on each record in
+// use (Btl_ListEffects: step not 0)
 typedef struct {
     s16                     step;       /* the handler's step; 0 free */
     s16                     kind;       /* the handler: btlEffectFns below 100, from 100
-                                           btl_uppereffect's Btl_RunUpperEffects */
+                                           btl_upperstart's Btl_RunUpperEffects */
     s16                     count;      /* entries used */
     s16                     timer;      /* btl_effect sets 60, btl_stateeffect 0x7D00 and, to end
                                            it, 1 */
@@ -405,8 +405,8 @@ typedef struct {
 } btlEffect_t;
 
 // An effect's arguments (0x14 bytes; invented names, R7): btlEffectArgs[i] belongs to effect record
-// i of btlEffects. The spawners fill it (btl_uppereffect, the overlays' Btl_SpawnEffects), the
-// effect handlers read it
+// i of btlEffects. The spawners fill it (btl_upperstart, the overlays' Btl_SpawnEffects), the
+// effect handlers read it (btl_uppereffect, the overlays)
 typedef struct {
     btlUnit_t           *unit;      /* the unit the effect comes from */
     btlUnit_t           *target;    /* its target */
@@ -564,7 +564,7 @@ struct btlUnit_t {
 // keeps it in a register to reach value 1
 typedef struct {
     u8  bits[2];                /* the state bits: tested with Btl_TestBit, set with
-                                   Btl_SetBit (btl_uppereffect, game_item, game_spell) */
+                                   Btl_SetBit (btl_enemyhit, game_item, game_spell) */
     s8  timers[16];             /* a counter per state bit (btl_enemyhit sets [1] to -10) */
     u16 values[16];             /* a value per state bit: [1] flags (btl_enemyhit sets 0x20,
                                    btl_unit reads its low byte), [5] counted up by
@@ -822,7 +822,7 @@ struct btlCtx_t {
 // Btl_RunSupportSpell, Btl_RunAttackSpell, Btl_RunStateSpell and Btl_RunDrainSpell): start runs
 // once when the command starts, act and actAll on a target, slotFn on the target's group and slot
 typedef void (*btlUnitFn_t)( btlCtx_t *ctx, btlUnit_t *unit );
-// RULE-EXCEPTION: R25, act returns int: the callbacks with C bodies (btl_uppereffect's
+// RULE-EXCEPTION: R25, act returns int: the callbacks with C bodies (btl_upperstart's
 // Btl_StartAwakenEffect, func_800A32A4, Btl_StartDummyDollEffect) are int functions that return no
 // value (retail keeps $v0 live at their exits: implicit int); the drivers ignore the result
 typedef s32 (*btlActFn_t)( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -1170,7 +1170,7 @@ extern btlCtx_t         *btlCtx;            // the battle context (also read by 
 extern btlObj_t         *btlObjs;           // the units' models, one record per objId
 extern btlLineSet_t     *btlLineSets;       // 16 line sets (btl_draw, btl_main, btl_camera,
                                             // btl_monster)
-extern btlModel_t       *btlModels;         // 72 models (btl_draw, btl_main, btl_uppereffect)
+extern btlModel_t       *btlModels;         // 72 models (btl_draw, btl_main, btl_upperstart)
 extern btlLine_t        *btlLines;          // the lines of the line sets (btl_draw, btl_camera)
 // the battle's primitive pools, one per buffer: set up by Btl_InitCtx and Btl_ResetRecords
 // (btl_main)
@@ -1180,14 +1180,14 @@ extern POLY_F3          *btlModelF3s[2];    // 512 (Btl_DrawModels)
 extern LINE_G2          *btlLinePrims[2];   // 256 (btl_draw's Btl_DrawLineSets)
 extern btlObjView_t     btlObjViews[12];    // .bss (btl_draw, btl_main)
 extern btlAnimObj_t     *btlAnimObjs;       // 72 animated sprite objects (btl_main,
-                                            // btl_uppereffect)
+                                            // btl_upperstart, btl_uppereffect)
 extern btlRemovals_t    btlRemovals;    // the units to take out (Btl_QueueRemoval)
 extern btlBox_t         btlStatusBox;      // the party's status panel (Btl_DrawPartyStatus)
 extern btlEffect_t      *btlEffects;        // the 32 effect records (btl_main, btl_effect,
-                                            // btl_uppereffect)
+                                            // btl_upperstart, btl_uppereffect)
 extern btlEffectArg_t   btlEffectArgs[32];  // their arguments, record by record (.bss common)
 extern s16              btlEffectList[32];  // the indices of those in use, -1 ends (btl_main,
-                                            // btl_effect, btl_uppereffect)
+                                            // btl_effect, btl_upperstart)
 extern u32              btlButtons;         // the controller's buttons; set by Btl_Frame (btl_main,
                                             // $gp), read by Btl_PickEncounter (btl_model)
 extern btlBox_t         btlMsgBox;          // the message box; state tested by the btl_enemycmd
@@ -1341,7 +1341,7 @@ typedef struct {
     s32     arg2;           /* to btlEffectArgs[id].arg2 */
     s16     fromLift;       /* SPAWNF_LIFT_FROM */
     s16     toLift;         /* SPAWNF_LIFT_TO */
-    s32     kind;           /* the effect kind for Btl_StartUpperEffect (btl_uppereffect) */
+    s32     kind;           /* the effect kind for Btl_StartUpperEffect (btl_upperstart) */
     VECTOR  *from;          /* SPAWNF_POINTS: where the entries start */
     VECTOR  *to;            /* SPAWNF_POINTS: where they go */
 } btlSpawn_t;
@@ -1357,7 +1357,7 @@ typedef struct {
 #define SPAWNF_TIMER_STEP       0x80000000  // the records' timer is timer times the entry count
 
 // the effect kinds from 100 on (btlEffect_t.kind, invented names, R7): Btl_RunUpperEffects
-// (btl_uppereffect) runs kind FXKIND_CDEFnn + i with cdefnnEffectFns[i], and FXKIND_OVERLAY + i
+// (btl_upperstart) runs kind FXKIND_CDEFnn + i with cdefnnEffectFns[i], and FXKIND_OVERLAY + i
 // with btlOverlayEffectFns[i] (the Guardians, cdgd00..20). Each overlay's header names its own
 // kinds after the handler (FXKIND_GLOW: Btl_EffectGlow)
 #define FXKIND_PLAIN            100     // Btl_EffectPlain, and so on: btlUpperEffectFns

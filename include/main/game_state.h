@@ -1355,7 +1355,7 @@ extern s16              worldRegion;        // the world map's region the party 
 
 // .sbss commons in main's range that only the overlays use so far
 extern s16              saveScreenMode;     // UT0.OVR: what the save screen is opened for,
-                                            // SAVEMODE_* (btl_uppereffect.h)
+                                            // SAVEMODE_* (menu_screen.h)
 
 /*
 ================

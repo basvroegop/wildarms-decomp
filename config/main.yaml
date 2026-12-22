@@ -85,7 +85,7 @@ segments:
       - [0xE334, .rodata, btl_auto_rudy]
       - [0xE348, .rodata, btl_auto_jack]
       - [0xE374, .rodata, btl_auto_cecilia]
-      - [0xE3A0, .rodata, btl_uppereffect]
+      - [0xE3A0, .rodata, menu_screen]
       - [0xE488, .rodata, menu_name]
       - [0xE4D0, .rodata, menu_shop]
       - [0xE4DC, .rodata, menu_saver]
@@ -219,7 +219,9 @@ segments:
       - [0x8D3B8, c, btl_fastdrawhit]
       - [0x8E298, c, btl_enemyhit]
       - [0x9010C, c, btl_guardianhit]
-      - [0x90B58, c, btl_uppereffect]
+      - [0x90B58, c, btl_upperstart]
+      - [0x92A00, c, btl_uppereffect]
+      - [0x958F0, c, menu_screen]
       - [0x966F8, c, menu_name]
       - [0x97C70, c, menu_shop]
       - [0x9E058, c, menu_controller]
@@ -523,7 +525,8 @@ segments:
       - [0xB9A90, data, btl_fastdrawhit]
       - [0xB9AE4, data, btl_enemyhit]
       - [0xB9E64, data, btl_guardianhit]
-      - [0xB9EB8, data, btl_uppereffect]
+      - [0xB9EB8, data, btl_upperstart]
+      - [0xBA04C, data, menu_screen]
       - [0xBA064, data, menu_name]
       - [0xBA0E8, .data, menu_shop]
       - [0xBA0F4, data, menu_controller]
@@ -588,8 +591,8 @@ segments:
       - [0xC1CA8, .sdata, btl_auto_jack]
       - [0xC1CB0, sdata, btl_auto_cecilia]
       - [0xC1CB8, .sdata, btl_fastdrawhit]
-      - [0xC1CBC, .sdata, btl_uppereffect]
-      # btl_uppereffect's .sdata ends on "" (Menu_PrintDebug's literal, 0x51 bytes); the 3 bytes before
+      - [0xC1CBC, .sdata, menu_screen]
+      # menu_screen's .sdata ends on "" (Menu_PrintDebug's literal, 0x51 bytes); the 3 bytes before
       # menu_name's are linker fill
       - [0xC1D10, .sdata, menu_name]
       # menu_name's .sdata ends on " " (0x22 bytes); the 2 bytes before menu_shop's are linker fill
@@ -623,10 +626,13 @@ segments:
       - { type: sbss, vram: 0x800D2AD8, name: btl_spellcmd }
       - { type: sbss, vram: 0x800D2AE8, name: btl_menu }
       - { type: sbss, vram: 0x800D2B08, name: btl_memberwin }
-      # btl_uppereffect's .sbss in C (effectLightColor, the unused D_800D2B24 (decision U), D_800D2B28); the 4 bytes
-      # after them have no known user and stay asm.
+      # btl_uppereffect's .sbss (effectLightColor) and menu_screen's (screenReenter) in C; the 4 bytes after
+      # each have no known user and stay asm. They were one file's until lane 139, with an unused static
+      # for the first gap (decision U).
       - { type: .sbss, vram: 0x800D2B20, name: btl_uppereffect }
-      - { type: sbss, vram: 0x800D2B2C, name: btl_uppereffect_tail }
+      - { type: sbss, vram: 0x800D2B24, name: btl_uppereffect_tail }
+      - { type: .sbss, vram: 0x800D2B28, name: menu_screen }
+      - { type: sbss, vram: 0x800D2B2C, name: menu_screen_tail }
       - { type: sbss, vram: 0x800D2B30, name: menu_name }
       - { type: sbss, vram: 0x800D2B50, name: menu_shop }
       - { type: sbss, vram: 0x800D2B80, name: menu_controller }
@@ -648,7 +654,7 @@ segments:
       - { type: bss, vram: 0x800DCCE8, name: btl_menu }
       - { type: bss, vram: 0x800DD2E8, name: btl_memberwin }
       - { type: bss, vram: 0x800DD430, name: btl_ai }
-      - { type: bss, vram: 0x800DD454, name: btl_uppereffect }
+      - { type: bss, vram: 0x800DD454, name: menu_screen }
       - { type: bss, vram: 0x800DD468, name: menu_name }
       - { type: bss, vram: 0x800DD4C8, name: menu_shop }
       - { type: bss, vram: 0x800DD5D0, name: menu_controller }
