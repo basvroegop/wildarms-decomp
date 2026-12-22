@@ -161,7 +161,7 @@ s32 Btl_StatePartyEnter( btlCtx_t *ctx )
         break;
     case 3:
         Btl_LoadFile( 0x1E, 1 );
-        btlFile = (UnkFile_800D2FB0 *)Btl_GetFile( 3, 0 );
+        btlFile = (btlFile_t *)Btl_GetFile( 3, 0 );
         if ( sysFlags & SYSF_FILES ) {
             Btl_LoadFile( 4, 0 );
         }
@@ -219,8 +219,8 @@ each. After the last group, BTL_STATE_MONSTERS_APPEAR
 */
 s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
 {
-    UnkFileGroup_800D2FB0   *group;
-    UnkFileSlot_800D2FB0    *slot;
+    btlFileGroup_t   *group;
+    btlFileSlot_t    *slot;
     btlUnit_t               *unit;
     btlObj_t                *rec;
     btlMesh_t               *tex;
@@ -360,7 +360,7 @@ s32 Btl_StateMonstersAppear( btlCtx_t *ctx )
 Btl_StateEncounter
 
 BTL_STATE_ENCOUNTER (invented name, R7): a round starts (rounds, at most 99); a surprise round
-shows "Preemptive Strike!!!" or "Ambushed!!!" and waits for the message box D_80104C88. Then the
+shows "Preemptive Strike!!!" or "Ambushed!!!" and waits for the message box btlMsgBox. Then the
 party gives its commands (BTL_STATE_INPUT), unless it was ambushed (BTL_STATE_TURN)
 ================
 */
@@ -382,7 +382,7 @@ s32 Btl_StateEncounter( btlCtx_t *ctx )
         case BTLF_FIRST:
             break;
         }
-    } else if ( D_80104C88.unk_0 == 0 ) {
+    } else if ( btlMsgBox.unk_0 == 0 ) {
         if ( ctx->flags & BTLF_FIRST ) {
             Btl_SetState( ctx, BTL_STATE_INPUT );
         } else {
@@ -418,7 +418,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
         if ( ++ctx->step == 3 ) {
             if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
                 ctx->flags |= BTLF_INPUT;
-                D_80114CD0.unk_0 = 0;
+                btlStatusBox.unk_0 = 0;
             } else {
                 Btl_SetState( ctx, BTL_STATE_TURN );
             }
@@ -465,7 +465,7 @@ s32 Btl_StateRunFailed( btlCtx_t *ctx )
 
     switch ( ctx->step ) {
     case 0:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             ctx->step++;
             func_8002DB64( 1 );
         }
@@ -544,7 +544,7 @@ s32 Btl_StateRun( btlCtx_t *ctx )
         break;
     case 2:
     case 12:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             if ( ctx->step == 2 ) {
                 Btl_SetState( ctx, BTL_STATE_END );
             } else {
@@ -578,7 +578,7 @@ step makes Btl_Frame (55710) leave the battle (Btl_Leave)
 s32 Btl_StateEnd( btlCtx_t *ctx )
 {
     if ( ctx->step == 0 ) {
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             ctx->step++;
             func_8002DB64( 0 );
         }
@@ -763,11 +763,11 @@ s32 Btl_StateActed( btlCtx_t *ctx )
                 func_80024560();
             }
             if ( ctx->flags & BTLF_EVENT ) {
-                D_80114CD0.unk_0 = 0;
+                btlStatusBox.unk_0 = 0;
                 Btl_SetState( ctx, BTL_STATE_EVENT_END );
             } else if ( ctx->exp != 0 ) {
                 Snd_PlayMusic( 2 );
-                D_80114CD0.unk_0 = 0;
+                btlStatusBox.unk_0 = 0;
                 Btl_SetState( ctx, BTL_STATE_VICTORY );
             } else {
                 Btl_SetState( ctx, BTL_STATE_WON_NO_EXP );
@@ -787,7 +787,7 @@ s32 Btl_StateActed( btlCtx_t *ctx )
             ctx->cam.handler[CAM_EYE] = CAMH_HOME;
             ctx->cam.handler[CAM_AT] = CAMH_HOME;
             Snd_PlayMusic( 1 );
-            D_80114CD0.unk_0 = 0;
+            btlStatusBox.unk_0 = 0;
             Btl_SetState( ctx, BTL_STATE_END );
             D_800D2C50 |= 0x8000;
             Btl_ShowMessage( BTL_MSG_EXHAUSTED, GROUP_PARTY, partyList.ids[0], 0, 0, 0 );
@@ -892,7 +892,7 @@ ctx->exp among the living party (doubled with BST_LUCKY_CARD) and shows BTL_MSG_
 to the next member); step 8 adds the gella (doubled with BST_LUCKY_CARD or, for the first unit
 with ABIL_DOUBLE_GELLA, by a 25% chance) and extraGella to gameState.gella (at most 9999999) with
 BTL_MSG_GELLA; step 10 shows BTL_MSG_ITEM for each of the dropCount items in drops that
-Game_ChangeItem takes; the odd steps and 11 wait for the message box D_80104C88; step 12 goes to
+Game_ChangeItem takes; the odd steps and 11 wait for the message box btlMsgBox; step 12 goes to
 BTL_STATE_END. Units with UST_AMNESIA get no experience
 ================
 */
@@ -955,7 +955,7 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
     case 5:
     case 7:
     case 9:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             ctx->step++;
         }
         break;
@@ -997,7 +997,7 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
         }
         break;
     case 11:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             ctx->step = 10;
         }
         break;

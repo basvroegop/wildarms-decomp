@@ -66,7 +66,7 @@ s32 func_8008FA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 1:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             ret = 1;
         }
         break;
@@ -78,7 +78,7 @@ s32 func_8008FA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 func_8008FB5C
 
-Command handler: one effect, then waits for D_80104C88
+Command handler: one effect, then waits for btlMsgBox
 ================
 */
 s32 func_8008FB5C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -93,7 +93,7 @@ s32 func_8008FB5C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Snd_Play( 5 );
         break;
     case 1:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             ret = 1;
         }
         break;
@@ -133,7 +133,7 @@ s32 func_8008FBF4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 func_8008FCA4
 
-Command handler: waits for D_80104C88
+Command handler: waits for btlMsgBox
 ================
 */
 s32 func_8008FCA4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -146,7 +146,7 @@ s32 func_8008FCA4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->step++;
         break;
     case 1:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             ret = 1;
         }
         break;
@@ -321,7 +321,7 @@ void func_8009007C( btlCtx_t *ctx, btlUnit_t *unit )
 func_800903C0
 
 Runs func_8009007C on every party member and every unit of the groups in unk_54, when
-D_800D2C50 bit 30 is set, D_800D301C is -1 and the battle state is 6 or later
+D_800D2C50 bit 30 is set, btlLoadState is -1 and the battle state is 6 or later
 ================
 */
 void func_800903C0( u_long **ot, s32 buf )
@@ -332,7 +332,7 @@ void func_800903C0( u_long **ot, s32 buf )
     s32 j;
 
     ctx = btlCtx;
-    if ( ( D_800D2C50 & 0x40000000 ) && D_800D301C == -1 && ctx->state >= 6 ) {
+    if ( ( D_800D2C50 & 0x40000000 ) && btlLoadState == -1 && ctx->state >= 6 ) {
         for ( i = 0; i < partySize; i++ ) {
             func_8009007C( ctx, &ctx->party->unit[partyList.ids[i]] );
         }

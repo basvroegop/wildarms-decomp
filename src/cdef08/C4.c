@@ -191,7 +191,7 @@ screen place in 16 steps, its corners white and black in turn. Step 17 sets the 
 (the first 8, the rest 0); steps 18-33 drop the parts one by one, and step 18 + k jumps to step
 39 when Btl_IsMagicBlocked says the command is over. Steps 34-38 show the battle messages
 msg..msg + 4 (0x10, or 0x16 for a target with stats flag 0x8000) with the target's name, unk_1C,
-unk_C / unk_10, unk_14 / unk_18 and its Btl_LowestBit rank, each once D_80104C88 is idle; step
+unk_C / unk_10, unk_14 / unk_18 and its Btl_LowestBit rank, each once btlMsgBox is idle; step
 39 frees the parts, runs Btl_CastSpell and returns 1
 ================
 */
@@ -352,31 +352,31 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
         unit->step++;
         break;
     case 35:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             Btl_ShowMessage( msg + 1, 0, 0, target->level, 0, 1 );
             unit->step++;
         }
         break;
     case 36:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             Btl_ShowMessage( msg + 2, 0, 0, target->hp, target->maxHp, 1 );
             unit->step++;
         }
         break;
     case 37:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             Btl_ShowMessage( msg + 3, 0, 0, target->mp, target->maxMp, 1 );
             unit->step++;
         }
         break;
     case 38:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             Btl_ShowMessage( msg + 4, 0, 0, Btl_LowestBit( target->weakElements, 8 ) + 1, 0, 1 );
             unit->step++;
         }
         break;
     case 39:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             Btl_FreeLineSets();
             done = 1;
             Btl_CastSpell( ctx );

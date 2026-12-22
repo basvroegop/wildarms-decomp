@@ -213,6 +213,6 @@ extern s16 D_800D2EA8;
 extern s32 D_800D2D60;                  // .sbss: func_80071740's last entry index (mode 2)
 extern s16 D_800D2EB6;
 extern u8  D_80114CFC[4];               // .bss commons: set by Btl_ShowStatusPanel, the next object
-extern u8  D_80114D00[4];               // after D_80114CD0; 0x40 when D_80114CFC is set
+extern u8  D_80114D00[4];               // after btlStatusBox; 0x40 when D_80114CFC is set
 
 #endif /* MAIN_5BA18_H */

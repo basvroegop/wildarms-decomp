@@ -68,11 +68,11 @@ btlLineSet_t *Btl_NewLineSet( s32 idx, s16 count, u8 flags, s16 arg3 );
 
 // this unit's .data (still asm): the argument sizes of the model script's commands 1 and 10, in
 // halfwords, by bits 5-7 of their second byte (Btl_AnimateObj)
-extern u32 D_800C9024[8];
-extern u32 D_800C9044[8];
-// this unit's .data (still asm): per background of D_800C8BCC, whether models draw into the
+extern u32 poseCmdSizes[8];
+extern u32 poseAtCmdSizes[8];
+// this unit's .data (still asm): per background of fieldDefs, whether models draw into the
 // first OT (Btl_DrawFieldMesh)
-extern u8 D_800C9064[67];
+extern u8 fieldInBack[67];
 
 // read only by this unit's C so far (owners open: .sbss commons)
 extern s32 btlLinesUsed;            // btlLines records the parts use

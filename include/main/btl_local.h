@@ -45,7 +45,7 @@ typedef struct btlCtx_t btlCtx_t;
 #define CAMH_STOP               0
 #define CAMH_HOME               1       // from where it is back home in 16 frames
 #define CAMH_SET_HOME           2       // at home at once
-#define CAMH_PRESET             3       // at home, or with camera setting 2 and up at D_8012D760
+#define CAMH_PRESET             3       // at home, or with camera setting 2 and up at camPresets
 #define CAMH_MOVE               4       // runs the move from where it is (eased with its ease)
 #define CAMH_EYE_CIRCLE         5       // the eye circles `from`: to.vx the radius, to.vy the angle
 #define CAMH_EYE_SPIRAL         6       // ... with a growing radius, falling
@@ -97,7 +97,7 @@ enum {
 // btlCtx_t.flags (invented names, R7). Btl_Reset (55710) sets them as a battle starts:
 // BTLF_SURPRISE one time in ten, then BTLF_FIRST by a chance (Btl_RollSurprise; the accessory
 // ABIL_NO_SURPRISE takes the surprise back); a battle of the map (D_800D2C50 bit 0x2) has
-// BTLF_FIRST | BTLF_NO_RUN, and BTLF_EVENT for the encounters (btlEncounter) listed in D_800C8CD8
+// BTLF_FIRST | BTLF_NO_RUN, and BTLF_EVENT for the encounters (btlEncounter) listed in eventEncounters
 #define BTLF_FIRST              0x1     // the party moves first: with BTLF_SURPRISE
                                         // "Preemptive Strike!!!" (the monsters wait a round)
 #define BTLF_SURPRISE           0x2     // a surprise round; without BTLF_FIRST "Ambushed!!!"
@@ -748,7 +748,7 @@ struct btlCtx_t {
                                            (Btl_SetMoveToTarget); the camera looks at it */
     SVECTOR             turn;           /* a turn of the camera, copied whole from btlTurnInit
                                            (55710; lwl/lwr: SVECTOR's halfword alignment) */
-    MATRIX              shadowMatrix;   /* from D_800C8B8C (identity) */
+    MATRIX              shadowMatrix;   /* from btlShadowInit (identity) */
 };
 
 // the callbacks of the command drivers (7D52C's func_8008E25C, 7762C's Btl_RunSupportSpell,
@@ -867,8 +867,8 @@ typedef struct {
 
 // 55710 sets up the panel unk_4 at the rect unk_1C (Btl_CountRounds). The battle state handlers
 // clear unk_0; retail orders those stores as in-struct references. Two objects have this type,
-// D_80114CD0 and D_80104C88 (55710's Btl_AddBoxes..Btl_DrawBoxes reach both at the same
-// offsets); 0x2C bytes, the size that puts D_80114CD0's end at D_80114CFC
+// btlStatusBox and btlMsgBox (55710's Btl_AddBoxes..Btl_DrawBoxes reach both at the same
+// offsets); 0x2C bytes, the size that puts btlStatusBox's end at D_80114CFC
 typedef struct {
     s16         unk_0;
     u8          unk_2;
@@ -877,7 +877,7 @@ typedef struct {
     RECT        unk_1C;
     s32         unk_24;
     s32         unk_28;
-} UnkStruct_80114CD0;
+} btlBox_t;
 
 // one of the 24-byte records of the pool btlLines, a line in 3D with a colour at each end
 // (invented names, R7); a line set takes count of them from first
@@ -1008,15 +1008,15 @@ extern LINE_G2          *btlLinePrims[2];   // 256 (6491C's Btl_DrawLineSets)
 extern btlObjView_t     btlObjViews[12];    // .bss (6491C, 55710)
 extern btlAnimObj_t     *btlAnimObjs;       // 72 animated sprite objects (55710, 8CCB8)
 extern UnkList_801179E8 btlRemovals;    // the units to take out (Btl_QueueRemoval)
-extern UnkStruct_80114CD0 D_80114CD0;
+extern btlBox_t btlStatusBox;
 extern btlEffect_t      *btlEffects;        // the 32 effect records (55710, 7762C, 8CCB8)
 extern s16              btlEffectList[32];  // the indices of those in use, -1 ends (55710, 7762C,
                                             // 8CCB8)
 extern u32              btlButtons;         // the controller's buttons; set by Btl_Frame (55710,
                                             // $gp), read by Btl_PickEncounter (5BA18)
-extern UnkStruct_80114CD0 D_80104C88;       // unk_0 tested by the 7D52C state machine (62670,
+extern btlBox_t btlMsgBox;       // unk_0 tested by the 7D52C state machine (62670,
                                             // 712B4, 7762C, 7D52C, 7EDCC)
-extern s32              D_800D301C;         // .sbss common: cleared when a battle starts
+extern s32              btlLoadState;         // .sbss common: cleared when a battle starts
                                             // (Btl_Start, 55710, through $gp); 7EDCC, 546B4
 extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches: the battle
                                             // overlays point it at a place (cdef08, cdef09)

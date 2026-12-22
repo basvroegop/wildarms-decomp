@@ -395,7 +395,7 @@ cdef/cdgd under the rules: 548 -> 554 of 655 (cdef 303 -> 309, cdgd 245).
 - **cdef05 func_8018087C** (CLUT fade to the complement and back): D_801814B0 is one
   u16[4][256] (rows 0..2 saved, row 3 the work row; retail addresses row 3 as base + 0x600), so
   the two splat labels are one object (config/symbols.cdef05.txt). Retail keeps &area in one
-  register from the struct copy on (as main's Btl_LoadImages does with its copies of D_800C8DBC):
+  register from the struct copy on (as main's Btl_LoadImages does with its copies of fieldImageArea0):
   a pointer to the copy. Step 1 clears its row count before the step's stores.
 - **cdef09, group B under B2** (the unused 0x40 above the outgoing arguments is cdef06
   func_8017CB60's burst slot, first among the locals): func_8018074C (same template as cdef08

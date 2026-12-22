@@ -1768,7 +1768,7 @@ s32 func_801804E4( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8018087C
 
-Effect handler that fades the target unit's CLUT row (D_800C8DE0's place, down by the unit's
+Effect handler that fades the target unit's CLUT row (partyImageArea's place, down by the unit's
 unk_0) to its complement and back, through the buffer D_801814B0 (rows 0..2 saved, row 3 the
 work row). Step 1 saves the row (StoreImage). Step 2 moves each colour's r, g and b by the
 timer (unk_6, +4 a frame) toward 0x1F minus itself, then holds from 0x21 and at 0x61 runs
@@ -1778,9 +1778,9 @@ record ends and takes one from btlEffectsLeft. Bit 0x8000 of the unit's unk_100 
 */
 void func_8018087C( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    UnkArea_80069CE0 area;
-    UnkArea_80069CE0 *pa;   // retail keeps &area in one register from the copy on (so does
-                            // Btl_LoadImages with its copies of D_800C8DBC)
+    btlImageArea_t area;
+    btlImageArea_t *pa;   // retail keeps &area in one register from the copy on (so does
+                            // Btl_LoadImages with its copies of fieldImageArea0)
     RECT             rect;
     btlUnit_t *unit;
     u16              *src;
@@ -1794,7 +1794,7 @@ void func_8018087C( btlCtx_t *ctx, btlEffect_t *rec )
     s32              tg;
     s32              tb;
 
-    area = D_800C8DE0;
+    area = partyImageArea;
     pa = &area;
     DrawSync( 0 );
     unit = btlEffectArgs[rec - btlEffects].target;

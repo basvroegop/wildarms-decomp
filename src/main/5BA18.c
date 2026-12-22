@@ -934,7 +934,7 @@ void Btl_SetEncounter( s16 arg0, s16 arg1 )
 ================
 Btl_GetBackdrop
 
-The battle's backdrop (its entry of 55710's D_800C8BCC; invented name, R7). Without flag 0x80 of
+The battle's backdrop (its entry of 55710's fieldDefs; invented name, R7). Without flag 0x80 of
 sysFlags, the byte at 0x801F8000; 0xFF and 0xFE pick by gameState.map (below 2: by the
 player's unk_18 low nibble, though pics has eight entries; 0xFE then 11 below 32, else 8 or 9 at
 random); 0xFF from 2 on is 0, and an id past 66 wraps to 0. An int: retail returns the table word
@@ -2562,7 +2562,7 @@ void Btl_ClearStatusPanels( s32 arg0 )
 {
     s32 i;
 
-    D_80114CD0.unk_0 = 1;
+    btlStatusBox.unk_0 = 1;
     for ( i = 0; i < 4; i++ ) {
         D_80114CFC[i] = 0;
         D_80114D00[i] = 0;

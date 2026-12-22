@@ -29,7 +29,7 @@ Lays out btlMessageText in the message box (Menu_DrawText; invented name, R7). T
 the message id as a second argument that the body never reads
 ================
 */
-void Btl_PrintMessage( UnkStruct_80114CD0 *box, s32 arg1 )
+void Btl_PrintMessage( btlBox_t *box, s32 arg1 )
 {
     box->unk_28 = Menu_DrawText( btlMessageText, 0x100, 500, 31, 0, textColour | 0x340 );
 }
@@ -38,7 +38,7 @@ void Btl_PrintMessage( UnkStruct_80114CD0 *box, s32 arg1 )
 ================
 Btl_ShowMessage
 
-Puts battle message id (BTL_MSG_*) in the message box D_80104C88 (invented name, R7), built in
+Puts battle message id (BTL_MSG_*) in the message box btlMsgBox (invented name, R7), built in
 btlMessageText by the id's kind (btlMessageKinds): btlMessages[id] alone; a character's name
 (group GROUP_PARTY: for a party of two or more the next message) or a monster group's before it;
 an item's name (itemNames, also kept in the box); a party skill's (D_800C75FC: the ARM, Fast
@@ -57,13 +57,13 @@ void Btl_ShowMessage( id, group, slot, arg3, arg4, arg5 )
     s32 arg4;
     u16 arg5;
 {
-    UnkStruct_80114CD0 *box;
+    btlBox_t *box;
     btlCtx_t *ctx;
     char            **names;
     s32             len;
     s32             n;
 
-    box = &D_80104C88;
+    box = &btlMsgBox;
     names = D_800C75FC[slot];
     box->unk_0 = 1;
     box->unk_24 = 40;

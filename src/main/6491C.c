@@ -107,9 +107,9 @@ void Btl_AnimateObj( s32 id, btlCtx_t *ctx )
         for ( i = 0; i < count; ) {
             kind = anim->cursor[1] & 0xF;
             if ( kind == 1 ) {
-                size = D_800C9024[anim->cursor[1] >> 5];
+                size = poseCmdSizes[anim->cursor[1] >> 5];
             } else if ( kind == 10 ) {
-                size = D_800C9044[anim->cursor[1] >> 5];
+                size = poseAtCmdSizes[anim->cursor[1] >> 5];
             } else {
                 size = anim->cursor[1] >> 5;
                 if ( kind == 9 ) {
@@ -666,7 +666,7 @@ INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_MarkGroundFaces);
 Btl_DrawFieldMesh
 
 Draws the first block of each group of tex's model (kind 0x8, Btl_DrawFieldBlock) at the depth of pos,
-into ot[0] at 11 when D_800C9064 flags the background btlBackdropId, else into ot[2] at 14, in the
+into ot[0] at 11 when fieldInBack flags the background btlBackdropId, else into ot[2] at 14, in the
 colour ctx->fieldColor
 ================
 */
@@ -691,7 +691,7 @@ void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VEC
         v.vy = pos->vy;
         v.vz = pos->vz;
         otz = RotTransPers( &v, &sxy, &p, &flag );
-        if ( D_800C9064[btlBackdropId] ) {
+        if ( fieldInBack[btlBackdropId] ) {
             Btl_DrawFieldBlock( tex->block, tex->verts, ot[0], 11, ot[0], 11, buf, &ctx->fieldColor,
                            otz );
         } else {

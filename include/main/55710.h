@@ -11,27 +11,27 @@ typedef struct {
     s16 unk_0;                  /* first row */
     s16 unk_2;                  /* last row */
     s16 unk_4[3];               /* colour */
-} UnkBar_80066330;
+} meterBar_t;
 
 // per btlObjs record, its number records in this frame (Btl_DrawNums counts them in unk_0;
 // Btl_StackNums reads unk_0 and steps unk_1)
 typedef struct {
     u8  unk_0;
     u8  unk_1;
-} UnkNumCount_8006B530;
+} btlNumCount_t;
 
-// the entry of D_800C8BCC per btlBackdropId (Btl_InitField, Btl_StartFieldClutAnim)
+// the entry of fieldDefs per btlBackdropId (Btl_InitField, Btl_StartFieldClutAnim)
 typedef struct {
     u8  unk_0;
     u8  unk_1;
     u8  unk_2;
     u8  unk_3;                  /* width of the image Btl_StartFieldClutAnim loads, 0 none */
-} UnkBg_800C8BCC;
+} btlFieldDef_t;
 
 typedef struct {
     s16 unk_0;                  /* compared with btlEncounter, -1 ends */
     s16 unk_2;                  /* flag */
-} UnkPair_800689A4;
+} eventEncounter_t;
 
 // copied whole by Btl_LoadImages and Btl_EffectFadeOut (8CCB8)
 typedef struct {
@@ -41,7 +41,7 @@ typedef struct {
     s16 unk_6;
     s16 unk_8;
     s16 unk_A;
-} UnkArea_80069CE0;
+} btlImageArea_t;
 
 // one unit slot of a battle file group (Btl_InitGroups; placeholder names, R7)
 typedef struct {
@@ -53,14 +53,14 @@ typedef struct {
     s32     unk_4;          // unk_4..unk_C: the unit's start unk_158; unk_8 is raised to 0
     s32     unk_8;
     s32     unk_C;
-} UnkFileSlot_800D2FB0;
+} btlFileSlot_t;
 
 // a group of the battle file: its record, which the units point at (unit->unk_8), and its four
 // unit slots
 typedef struct {
     btlMonster_t            unk_0;
-    UnkFileSlot_800D2FB0    unk_8C[4];
-} UnkFileGroup_800D2FB0;
+    btlFileSlot_t    unk_8C[4];
+} btlFileGroup_t;
 
 // the start of the battle file Btl_GetFile( 3, 0 ), which 62670's Btl_StatePartyEnter keeps in
 // btlFile (invented name, R7; member names placeholders)
@@ -74,28 +74,28 @@ typedef struct {
     s32     unk_20;
     s32     unk_24;
     s32     unk_28;
-    UnkFileGroup_800D2FB0 unk_2C[4];    // the groups, unk_6 of them (Btl_InitGroups); guess: 4,
+    btlFileGroup_t unk_2C[4];    // the groups, unk_6 of them (Btl_InitGroups); guess: 4,
                                         // since the party is ctx->groups.group[GROUP_PARTY]
-} UnkFile_800D2FB0;
+} btlFile_t;
 
 // .data
-extern UnkBar_80066330  D_800C8B2C[8];
+extern meterBar_t  meterBars[8];
 extern VECTOR           btlCentreInit;      // copied whole into ctx->centre (Btl_InitCtx)
-extern MATRIX           D_800C8B8C;
-extern MATRIX           D_800C8BAC;
-extern UnkBg_800C8BCC   D_800C8BCC[67];
-extern UnkPair_800689A4 D_800C8CD8[23];
-extern char             *D_800C8D34[13];
-extern char             *D_800C8D68[21];
-extern UnkArea_80069CE0 D_800C8DBC;
-extern UnkArea_80069CE0 D_800C8DC8;
-extern UnkArea_80069CE0 D_800C8DD4;
-extern UnkArea_80069CE0 D_800C8DE0;
-extern UnkArea_80069CE0 D_800C8DEC;
-extern UnkArea_80069CE0 D_800C8DF8;
+extern MATRIX           btlShadowInit;
+extern MATRIX           btlColorMatrixInit;
+extern btlFieldDef_t   fieldDefs[67];
+extern eventEncounter_t eventEncounters[23];
+extern char             *effectFileNames[13];
+extern char             *guardianFileNames[21];
+extern btlImageArea_t fieldImageArea0;
+extern btlImageArea_t fieldImageArea1;
+extern btlImageArea_t fieldImageArea2;
+extern btlImageArea_t partyImageArea;
+extern btlImageArea_t encounterImageArea;
+extern btlImageArea_t overlayImageArea;
 
 // .sdata
-extern s32      D_800D2744;         // Sys_DebugKeys
+extern s32      viewTurnSteps;         // Sys_DebugKeys
 extern CVECTOR  D_800D2748;         // locals of Btl_InitCtx
 extern CVECTOR  D_800D274C;
 extern CVECTOR  D_800D2750;
@@ -103,29 +103,29 @@ extern SVECTOR  btlTurnInit;        // copied whole into ctx->turn (Btl_InitCtx)
 extern CVECTOR  btlLightColor;      // the colour of Btl_InitLight
 
 // the file tables of Btl_GetFile
-extern u_long   **D_800D2760;
-extern u_long   **D_800D2764;
-extern u_long   **D_800D2768;
-extern u_long   **D_800D276C;
-extern u_long   **D_800D2770;
-extern u_long   **D_800D2774;
+extern u_long   **fieldFiles;
+extern u_long   **partyFiles;
+extern u_long   **encounterFiles;
+extern u_long   **monsterFiles;
+extern u_long   **effectFiles;
+extern u_long   **guardianFiles;
 
 extern s16 btlEffectsLeft;          // effects still running: the overlays count it down, the
                                     // command handlers (7762C, 7D52C, 7EDCC) wait for 0
 extern u8  *D_800D3020;             // .sbss common: the overlay work area after its unit objects
                                     // (Btl_InitCtx); type open, no other reader known
-extern s32 D_800D2A28;              // .sbss: the id Btl_StartFieldClutAnim gets from func_8002F6E8, -1 none
-extern s32 D_800D2A2C;              // .sbss: the state of Btl_StepRead's read
-extern s32 D_800D2A30;              // .sbss: Btl_LoadImages's step state (0, 99 out of turn)
-extern UnkArea_80069CE0 D_800DCA28[2];  // .bss: the areas Btl_LoadImages continues from
-extern u8  D_800D2A38;              // .sbss: entries in D_800D2A40 (Btl_DrawNums)
-extern u8  D_800D2A3C;              // .sbss: entries in D_800D2A44
-extern u8  D_800D2A40[4];           // .sbss: the number records of party units (Btl_DrawNums)
-extern u8  D_800D2A44[12];          // .sbss: the number records of the others (size: to the end
+extern s32 fieldClutAnim;              // .sbss: the id Btl_StartFieldClutAnim gets from func_8002F6E8, -1 none
+extern s32 readState;              // .sbss: the state of Btl_StepRead's read
+extern s32 imageStep;              // .sbss: Btl_LoadImages's step state (0, 99 out of turn)
+extern btlImageArea_t imageAreas[2];  // .bss: the areas Btl_LoadImages continues from
+extern u8  partyNumCount;              // .sbss: entries in partyNums (Btl_DrawNums)
+extern u8  otherNumCount;              // .sbss: entries in otherNums
+extern u8  partyNums[4];           // .sbss: the number records of party units (Btl_DrawNums)
+extern u8  otherNums[12];          // .sbss: the number records of the others (size: to the end
                                     // of .sbss)
-extern UnkNumCount_8006B530 D_800DCA40[11];   // .bss: per btlObjs record (Btl_DrawNums,
+extern btlNumCount_t numCounts[11];   // .bss: per btlObjs record (Btl_DrawNums,
                                               // Btl_StackNums)
-extern s32 D_800DCA58[12];          // .bss: per number record, added to its y (Btl_StackNums
+extern s32 numOffsets[12];          // .bss: per number record, added to its y (Btl_StackNums
                                     // sets it; size: to the end of .bss)
 extern DR_MODE *btlNextDrMode;      // .sbss common: the next free DR_MODE (5BA18's Btl_AddDrMode)
 
@@ -136,7 +136,7 @@ extern DR_MODE  *btlDrModes[2];     // the DR_MODEs per buffer (Btl_Draw starts 
 extern s16      btlEncounter;       // .sbss common: the encounter, -1 none (5BA18, 6824C)
 extern s16      summonPlace;        // .sbss common 55710 reaches through $gp: indexes 6824C's
                                     // summonEyes (712B4 sets it)
-extern s16      btlBackdropId;      // .sbss common: indexes D_800C8BCC (5BA18, 6491C, 6824C)
+extern s16      btlBackdropId;      // .sbss common: indexes fieldDefs (5BA18, 6491C, 6824C)
 extern s16      D_800D2EE0;         // .sbss common: cleared by Btl_Start
 extern u8       D_800D2CAA;         // .sbss common: cleared by Btl_Start
 extern s32      D_800D2CF4;         // .sbss commons Btl_Enter clears when a battle is set
@@ -149,14 +149,14 @@ extern s32      D_800D2D78;
 extern s32      D_800D2D7C;
 extern s32      D_800D2DB0;         // .sbss common 55710 reaches through $gp (Btl_LoadFile);
                                     // 5BA18's func_80071740 sets it (mode 2)
-extern s16      D_800D2FA8[2];      // .sbss common: frames D_800D2FD0[i] is held (Sys_HoldMeterPeak)
-extern UnkFile_800D2FB0 *btlFile;     // .sbss common: the battle file (62670 sets it)
-extern s16      D_800D2FD0[2];      // .sbss common: peak levels (Sys_HoldMeterPeak)
+extern s16      meterHolds[2];      // .sbss common: frames meterPeaks[i] is held (Sys_HoldMeterPeak)
+extern btlFile_t *btlFile;     // .sbss common: the battle file (62670 sets it)
+extern s16      meterPeaks[2];      // .sbss common: peak levels (Sys_HoldMeterPeak)
 extern POLY_G4  btlBackdrops[2][2]; // .bss common: per buffer, set up by Btl_ResetRecords; [0] the
                                     // battle's backdrop (Btl_DrawField, 6491C)
-extern POLY_F4  D_80132458[2][8];   // .bss common: the debug meter's bars, per buffer
-extern u8       D_80114D08[2][0x50]; // .bss common: the debug meter's text primitives, per buffer
-extern u8       D_80117718[2][0x140]; // .bss common: Fld_DrawModeChars's text primitives, per buffer
+extern POLY_F4  meterPrims[2][8];   // .bss common: the debug meter's bars, per buffer
+extern u8       meterTextPrims[2][0x50]; // .bss common: the debug meter's text primitives, per buffer
+extern u8       modeCharPrims[2][0x140]; // .bss common: Fld_DrawModeChars's text primitives, per buffer
 
 //
 // 55710.c

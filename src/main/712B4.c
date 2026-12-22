@@ -234,7 +234,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( forceStartKind > 0 ) {
             func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 1 );
         }
-        if ( D_80104C88.unk_0 == 0 && ( obj->anim.flags & 0x1 ) ) {
+        if ( btlMsgBox.unk_0 == 0 && ( obj->anim.flags & 0x1 ) ) {
             unit->step++;
             if ( forceStartKind > 0 ) {
                 func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 2 );
@@ -749,7 +749,7 @@ UNITH_DOWN, HP 0 (invented name, R7). Step 0, once Btl_CountNums has no number l
 Guard" (UST_LIFE_GUARD) or an accessory with ABIL_SACRIFICE ("<item> takes the blow!", the
 accessory used up) brings the unit back with three times its STAT_VITALITY; else it falls
 (Btl_SetDown; Rudy under UST_PROTECTOR first back at his place, keeping UST_PROTECTOR and state
-44), animation 4 and Btl_CamCloseIn. Steps 1 and 2 wait for the animation and D_80104C88, then
+44), animation 4 and Btl_CamCloseIn. Steps 1 and 2 wait for the animation and btlMsgBox, then
 UNITH_IDLE (UNITH_GO_HOME under UST_PROTECTOR)
 ================
 */
@@ -797,7 +797,7 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 1:
     case 2:
-        if ( ( obj->anim.flags & 0x1 ) && D_80104C88.unk_0 == 0 ) {
+        if ( ( obj->anim.flags & 0x1 ) && btlMsgBox.unk_0 == 0 ) {
             if ( unit->step == 1 ) {
                 Btl_SetDown( ctx, unit );
             }
@@ -853,7 +853,7 @@ void Btl_SetRandomAttack( btlCtx_t *ctx, btlCmd_t *cmd )
 Btl_PartyStartSkill
 
 UNITH_SKILL, a skill's start, by party slot (ctx->slot; invented name, R7). Rudy: the ARM's name
-(BTL_MSG_SKILL), its sound, a move of 3 frames, then UNITH_RUN_SKILL once D_80104C88 is done.
+(BTL_MSG_SKILL), its sound, a move of 3 frames, then UNITH_RUN_SKILL once btlMsgBox is done.
 Jack: a Fast Draw of his list with an id of 0x10 or more must first come off (Btl_RollFastDraw;
 if not, its name and, unless UST_NULLIFY or UST_SLEEP clears the commands, a random attack,
 Btl_SetRandomAttack, through Btl_StartCmd); then its name (kind 0xB: 0x20 when a unit of the
@@ -891,8 +891,8 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_ShotOverMove( ctx, &unit->move, 3 );
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
-            D_80104C88.unk_24 = 20;
-        } else if ( D_80104C88.unk_0 == 0 ) {
+            btlMsgBox.unk_24 = 20;
+        } else if ( btlMsgBox.unk_0 == 0 ) {
             func_80071740( (s32)ctx, 0, unit->cmd->action, 2 );
             unit->step = 0;
             unit->handler = UNITH_RUN_SKILL;
@@ -928,14 +928,14 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, kind, 0, 0, 0 );
-            D_80104C88.unk_24 = 20;
+            btlMsgBox.unk_24 = 20;
             gameState.fastDraws[unit->cmd->unk_2].id &= 0xF;
             unit->cmd->action &= 0xF;
             break;
         miss:
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
-            D_80104C88.unk_24 = 20;
+            btlMsgBox.unk_24 = 20;
             if ( Btl_TestBit( unit->stateBits, UST_NULLIFY )
                  || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
                 Btl_ClearCmds( 0, unit->group, unit->slot );
@@ -945,7 +945,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_StartCmd( ctx, unit, unit->cmd->kind );
             break;
         case 1:
-            if ( D_80104C88.unk_0 == 0 ) {
+            if ( btlMsgBox.unk_0 == 0 ) {
                 func_80071740( (s32)ctx, 1, unit->cmd->action, 2 );
                 if ( gameState.chars[CHAR_JACK].mp - gameState.fastDraws[unit->cmd->unk_2].cost
                      < 0 ) {
@@ -978,7 +978,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             break;
         case 2:
-            if ( D_80104C88.unk_0 == 0 ) {
+            if ( btlMsgBox.unk_0 == 0 ) {
                 unit->step = 0;
                 unit->handler = UNITH_IDLE;
             }
@@ -1046,7 +1046,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             }
             break;
         case 3:
-            if ( D_80104C88.unk_0 == 0 ) {
+            if ( btlMsgBox.unk_0 == 0 ) {
                 Btl_ResetPartyPose( ctx, unit->slot );
                 unit->step = 0;
                 unit->handler = UNITH_IDLE;
@@ -1128,7 +1128,7 @@ UNITH_USE_ITEM (invented name, R7). Step 0: the unit stays where it is, Btl_Pick
 item's sound battleMenuRingSound (0x2F; none for ITEM_GELLA_COIN and ITEM_LUCKY_CARD; under
 Cecilia's FORCE_MYSTIC by bit 10 of the item's unk_1C) and func_80071740 mode 0. Step 1:
 animation 8, "<item> used!" (BTL_MSG_ITEM_USED; "power released!" under FORCE_MYSTIC) and
-Btl_StartSpiral. Step 2, once D_80104C88, btlEffectsLeft and the animation are done:
+Btl_StartSpiral. Step 2, once btlMsgBox, btlEffectsLeft and the animation are done:
 Btl_IdlePartyUnit, Btl_ShotCmdTarget (not for a Mystic item without bit 10) and UNITH_RUN_ITEM
 ================
 */
@@ -1167,7 +1167,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Btl_StartSpiral( ctx, unit, unit->cmd->action );
         break;
     case 2:
-        if ( D_80104C88.unk_0 == 0 && btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
+        if ( btlMsgBox.unk_0 == 0 && btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
             btlEffectsLeft = 0;
             func_80071740( (s32)ctx, 5, unit->cmd->action, 2 );
             Btl_IdlePartyUnit( ctx, ctx->slot );
@@ -1302,7 +1302,7 @@ func_8008FDC0 (the battle overlay's handler) each time btlObjs[11] reaches a new
 its animation). Once it is done: Btl_SetObjFlags, the colour back, the party's textures again
 (records 0..2), the camera home and savedBattleView back, a white fade (func_8002DC34) and
 Btl_SummonGuardian (after Btl_HitTargets, except for Guardians 15, 16, 18, 36 and 37), then
-UNITH_IDLE once D_80104C88 is done
+UNITH_IDLE once btlMsgBox is done
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1385,7 +1385,7 @@ s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 105:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             func_80071A54();
             unit->step = 0;
             unit->handler = UNITH_IDLE;

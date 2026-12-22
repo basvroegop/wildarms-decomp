@@ -468,7 +468,7 @@ func_8017CFD4
 Command handler: step 0 turns the view (func_8017CD34 for command kind 9, else func_8017CD54),
 sets up 64 ray lines (part kind 9) with random lengths, angles and start delays around the
 target's model; step 1 redraws them, restarting each ray that ran out, until no effect is left,
-then frees the parts and runs Btl_CastSpell; step 2 waits for D_80104C88. As main's 74684
+then frees the parts and runs Btl_CastSpell; step 2 waits for btlMsgBox. As main's 74684
 handler around Btl_StepBeatenRays
 ================
 */
@@ -519,7 +519,7 @@ s32 func_8017CFD4( btlCtx_t *ctx, btlUnit_t *unit )
         }
         break;
     case 2:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             done = 1;
         }
         break;

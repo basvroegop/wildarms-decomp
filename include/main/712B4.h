@@ -23,8 +23,8 @@ extern btlModelTex_t guardianModel; // .data (still asm): the Guardian's model, 
                                     // (Btl_PartySummon); files[0], [1] two kind-6 files
 extern s32  D_800C9570[3];          // .data (still asm)
 
-// the 0x2000-byte table of file pointers of one Btl_GetFile kind (55710's D_800D2764 and
-// D_800D2770 point at two of them); Btl_PartySummon copies one over the other
+// the 0x2000-byte table of file pointers of one Btl_GetFile kind (55710's partyFiles and
+// effectFiles point at two of them); Btl_PartySummon copies one over the other
 typedef struct {
     u_long  *unk_0[0x800];
 } UnkFileTable_80084A88;

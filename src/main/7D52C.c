@@ -148,7 +148,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
             break;
         case 8:
-            if ( D_80104C88.unk_0 == 0 ) {
+            if ( btlMsgBox.unk_0 == 0 ) {
                 ret = 2;
             }
             break;
@@ -242,7 +242,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
             break;
         case 8:
-            if ( D_80104C88.unk_0 == 0 ) {
+            if ( btlMsgBox.unk_0 == 0 ) {
                 ret = 2;
             }
             break;
@@ -362,7 +362,7 @@ s32 func_8008E25C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             }
             break;
         case 6:
-            if ( D_80104C88.unk_0 == 0 ) {
+            if ( btlMsgBox.unk_0 == 0 ) {
                 ret = 1;
             }
             break;

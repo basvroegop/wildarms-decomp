@@ -13,20 +13,20 @@ typedef s32 (*btlLightFn_t)( btlCtx_t *ctx, btlLight_t *obj );
 // this unit's .data (still asm)
 extern VECTOR               summonEyes[21];     // where Btl_CamSummon starts move 0, by summonPlace
 extern VECTOR               summonAt[2];
-extern VECTOR               D_800C92E4;
-extern VECTOR               D_800C92F4[3];
+extern VECTOR               camFixedEye;
+extern VECTOR               camFixedPlaces[3];
 extern u8                   camShotChances[7][17]; // percent chance of each kind, by row
-extern s32                  D_800C936C[5];      // turns of Btl_ShotUnitAndTarget
-extern s32                  D_800C9380[4];
-extern s32                  D_800C9390[6];
+extern s32                  unitShotTurns[5];      // turns of Btl_ShotUnitAndTarget
+extern s32                  unitShotFollowTurns[4];
+extern s32                  targetShotTurns[6];
 extern btlCamFn_t           camEyeHandlers[7];
 extern btlCamFn_t           camAtHandlers[7];
 extern btlLightFn_t         lightHandlers[4];
 
 // read only by this unit's C so far (owners open: .sbss/.bss commons)
 extern s32              camShotKind;        // the kind Btl_PickCamShot drew
-extern s32              D_800D2FDC;         // set once kind 11 stopped the moves
-extern VECTOR           D_8012D760[2];      // where handler 3 starts move i from
+extern s32              camShotStep;         // set once kind 11 stopped the moves
+extern VECTOR           camPresets[2];      // where handler 3 starts move i from
 
 //
 // 6824C.c

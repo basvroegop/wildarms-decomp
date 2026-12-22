@@ -7,9 +7,9 @@
 #include <rand.h>
 
 // this unit's .sbss (statics; the 4 bytes after them have no known user and stay asm: 6824C_tail)
-static s32 D_800D2A80;              // frames Btl_ForceRings has run
-static s32 D_800D2A84;              // its inner radius
-static s32 D_800D2A88;              // its outer radius
+static s32 ringFrame;              // frames Btl_ForceRings has run
+static s32 ringInner;              // its inner radius
+static s32 ringOuter;              // its outer radius
 
 /*
 ================
@@ -36,10 +36,10 @@ s32 Btl_ForceRings( btlUnit_t *unit, s32 again )
         for ( i = 0; i < 8; i++ ) {
             Btl_NewLineSet( i, 8, 7, 1 );
         }
-        D_800D2A80 = 0;
+        ringFrame = 0;
     }
-    D_800D2A88 = D_800D2A80 * 8 + 32;
-    D_800D2A84 = ( D_800D2A80 << 7 ) / 12;
+    ringOuter = ringFrame * 8 + 32;
+    ringInner = ( ringFrame << 7 ) / 12;
     pos = unit->move.pos;
     Btl_AddPos( &pos, &unit->offset );
     pos.vx /= 256;
@@ -51,11 +51,11 @@ s32 Btl_ForceRings( btlUnit_t *unit, s32 again )
         part->view.rot.vy = turn;
         line = part->lines;
         for ( angle = ( i & 1 ) << 8; angle < 0x1000; angle += 0x200, line++ ) {
-            line->p0.vx = rcos( angle ) * D_800D2A84 / 4096;
-            line->p0.vy = rsin( angle ) * D_800D2A84 / 4096;
+            line->p0.vx = rcos( angle ) * ringInner / 4096;
+            line->p0.vy = rsin( angle ) * ringInner / 4096;
             line->p0.vz = 0;
-            line->p1.vx = rcos( angle ) * D_800D2A88 / 4096;
-            line->p1.vy = rsin( angle ) * D_800D2A88 / 4096;
+            line->p1.vx = rcos( angle ) * ringOuter / 4096;
+            line->p1.vy = rsin( angle ) * ringOuter / 4096;
             line->p1.vz = 0;
             r = rand() & 1;
             g = rand() & 1;
@@ -68,7 +68,7 @@ s32 Btl_ForceRings( btlUnit_t *unit, s32 again )
             line->color1.b = b * 255;
         }
     }
-    if ( ++D_800D2A80 >= 13 ) {
+    if ( ++ringFrame >= 13 ) {
         Btl_FreeLineSets();
         running = 0;
     }
@@ -157,7 +157,7 @@ Btl_PlaceCamera
 Places the two moves of ctx->cam (handler 4, 16 frames) for the camera setting
 gameSettings.battleView (MVS): below MVS_SIDE handler 1 for both; MVS_SIDE a side view, each at
 its start's distance (ctx->cam.home[0], ctx->cam.home[1]) from the middle, with the picture
-btlEncounter 0x179 or 0xA0 shifted by 100; above (MVS_FRONT), a view from the front. The places are kept in D_8012D760
+btlEncounter 0x179 or 0xA0 shifted by 100; above (MVS_FRONT), a view from the front. The places are kept in camPresets
 ================
 */
 void Btl_PlaceCamera( btlCtx_t *ctx )
@@ -219,13 +219,13 @@ void Btl_PlaceCamera( btlCtx_t *ctx )
     ctx->cam.moves[CAM_EYE].left = 16;
     ctx->cam.moves[CAM_EYE].ease = 0;
     ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
-    D_8012D760[0] = to0;
+    camPresets[0] = to0;
     Btl_SetMoveTo( &ctx->cam.moves[CAM_AT], &to1 );
     ctx->cam.moves[CAM_AT].frames = 16;
     ctx->cam.moves[CAM_AT].left = 16;
     ctx->cam.moves[CAM_AT].ease = 0;
     ctx->cam.handler[CAM_AT] = CAMH_MOVE;
-    D_8012D760[1] = to1;
+    camPresets[1] = to1;
 }
 #else
 INCLUDE_ASM("asm/main/nonmatchings/6824C", Btl_PlaceCamera);
@@ -260,13 +260,13 @@ void Btl_CamSummon( btlCtx_t *ctx )
 ================
 Btl_CamFixedOnUnit
 
-Moves 0 and 1 of ctx->cam (handler 4) in 32 frames: move 0 to D_800C92E4, mirrored at
+Moves 0 and 1 of ctx->cam (handler 4) in 32 frames: move 0 to camFixedEye, mirrored at
 random, move 1 to where unit is, plus its unk_168
 ================
 */
 void Btl_CamFixedOnUnit( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &D_800C92E4 );
+    Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &camFixedEye );
     if ( rand() & 1 ) {
         ctx->cam.moves[CAM_EYE].to.vx = -ctx->cam.moves[CAM_EYE].to.vx;
     }
@@ -286,16 +286,16 @@ void Btl_CamFixedOnUnit( btlCtx_t *ctx, btlUnit_t *unit )
 ================
 Btl_CamFixedShot
 
-Kind 17: moves 0 and 1 of ctx->cam (handler 4) in 32 frames to places of D_800C92F4; move
+Kind 17: moves 0 and 1 of ctx->cam (handler 4) in 32 frames to places of camFixedPlaces; move
 0 to its second place with btlBackdropId 8 or 9, mirrored at random
 ================
 */
 void Btl_CamFixedShot( btlCtx_t *ctx )
 {
     camShotKind = 17;
-    Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &D_800C92F4[0] );
+    Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &camFixedPlaces[0] );
     if ( btlBackdropId == 8 || btlBackdropId == 9 ) {
-        Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &D_800C92F4[1] );
+        Btl_SetMoveTo( &ctx->cam.moves[CAM_EYE], &camFixedPlaces[1] );
     }
     if ( rand() & 1 ) {
         ctx->cam.moves[CAM_EYE].to.vx = -ctx->cam.moves[CAM_EYE].to.vx;
@@ -304,7 +304,7 @@ void Btl_CamFixedShot( btlCtx_t *ctx )
     ctx->cam.moves[CAM_EYE].left = 32;
     ctx->cam.moves[CAM_EYE].ease = 0xE0;
     ctx->cam.handler[CAM_EYE] = CAMH_MOVE;
-    Btl_SetMoveTo( &ctx->cam.moves[CAM_AT], &D_800C92F4[2] );
+    Btl_SetMoveTo( &ctx->cam.moves[CAM_AT], &camFixedPlaces[2] );
     ctx->cam.moves[CAM_AT].frames = 32;
     ctx->cam.moves[CAM_AT].left = 32;
     ctx->cam.moves[CAM_AT].ease = 0xE0;
@@ -616,7 +616,7 @@ s32 Btl_CamEyeHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 Btl_CamEyeSetHome
 
 Handlers 2 and 3 (CAMH_SET_HOME, CAMH_PRESET) of the eye: puts it at cam->home (CAMH_PRESET at
-D_8012D760 when the camera setting gameSettings.battleView is MVS_SIDE or more)
+camPresets when the camera setting gameSettings.battleView is MVS_SIDE or more)
 ================
 */
 s32 Btl_CamEyeSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
@@ -626,7 +626,7 @@ s32 Btl_CamEyeSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
     move = &cam->moves[idx];
     Btl_SetMoveTo( move, &cam->home[idx] );
     if ( cam->handler[idx] == CAMH_PRESET && gameSettings.battleView >= MVS_SIDE ) {
-        Btl_SetMoveTo( move, &D_8012D760[idx] );
+        Btl_SetMoveTo( move, &camPresets[idx] );
     }
     cam->moves[idx].from = cam->moves[idx].to;
     cam->moves[idx].pos = cam->moves[idx].from;
@@ -801,7 +801,7 @@ s32 Btl_CamAtHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
 Btl_CamAtSetHome
 
 Handlers 2 and 3 (CAMH_SET_HOME, CAMH_PRESET) of the point looked at: puts it at cam->home
-(CAMH_PRESET at D_8012D760 when the camera setting gameSettings.battleView is MVS_SIDE or more)
+(CAMH_PRESET at camPresets when the camera setting gameSettings.battleView is MVS_SIDE or more)
 ================
 */
 s32 Btl_CamAtSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
@@ -811,7 +811,7 @@ s32 Btl_CamAtSetHome( btlCtx_t *ctx, btlCam_t *cam, s32 idx )
     move = &cam->moves[idx];
     Btl_SetMoveTo( move, &cam->home[idx] );
     if ( cam->handler[idx] == CAMH_PRESET && gameSettings.battleView >= MVS_SIDE ) {
-        Btl_SetMoveTo( move, &D_8012D760[idx] );
+        Btl_SetMoveTo( move, &camPresets[idx] );
     }
     cam->moves[idx].from = cam->moves[idx].to;
     cam->moves[idx].pos = cam->moves[idx].from;
@@ -1293,9 +1293,9 @@ void Btl_ShotCircle( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
 ================
 Btl_ShotUnitAndTarget
 
-Kind 7, step again: 0, Btl_ShotNearUnit with the five turns of D_800C936C; 1, move 1 of
-ctx->cam follows unit (handler 6) and move 0 stops at one of the turns of D_800C9380;
-2, Btl_ShotNearUnit at 32 frames and 0xE0 with the six turns of D_800C9390
+Kind 7, step again: 0, Btl_ShotNearUnit with the five turns of unitShotTurns; 1, move 1 of
+ctx->cam follows unit (handler 6) and move 0 stops at one of the turns of unitShotFollowTurns;
+2, Btl_ShotNearUnit at 32 frames and 0xE0 with the six turns of targetShotTurns
 ================
 */
 void Btl_ShotUnitAndTarget( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
@@ -1305,7 +1305,7 @@ void Btl_ShotUnitAndTarget( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
 
     switch ( again ) {
     case 0:
-        Btl_ShotNearUnit( ctx, unit, 16, 0, 0, D_800C936C, 5, 0x300 );
+        Btl_ShotNearUnit( ctx, unit, 16, 0, 0, unitShotTurns, 5, 0x300 );
         break;
     case 1:
         ctx->cam.moves[CAM_AT].pos = unit->move.pos;
@@ -1313,7 +1313,7 @@ void Btl_ShotUnitAndTarget( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         ctx->cam.follow[CAM_AT] = unit;
         ctx->cam.handler[CAM_AT] = CAMH_AT_UNIT;
         angle = Btl_GetUnitObj( unit )->view.rot.vy;
-        turn = D_800C9380[rand() % 4];     // as Btl_ShotNearUnit picks its turn
+        turn = unitShotFollowTurns[rand() % 4];     // as Btl_ShotNearUnit picks its turn
         Btl_PosAround( &ctx->cam.moves[CAM_EYE].pos, &unit->move.pos, angle, unit->unk_108,
                        turn, 0x200 );
         ctx->cam.moves[CAM_EYE].pos.vy = -0x2000;
@@ -1321,7 +1321,7 @@ void Btl_ShotUnitAndTarget( btlCtx_t *ctx, btlUnit_t *unit, s32 again )
         ctx->cam.handler[CAM_EYE] = CAMH_STOP;
         break;
     case 2:
-        Btl_ShotNearUnit( ctx, unit, 32, 0xE0, 0, D_800C9390, 6, 0x300 );
+        Btl_ShotNearUnit( ctx, unit, 32, 0xE0, 0, targetShotTurns, 6, 0x300 );
         break;
     }
 }
@@ -1438,9 +1438,9 @@ s32 Btl_ShotOverMoveNext( btlCtx_t *ctx, btlUnit_t *unit )
     if ( camShotKind != 0 ) {
         return 0;
     }
-    switch ( D_800D2FDC ) {
+    switch ( camShotStep ) {
     case 0:
-        D_800D2FDC = 1;
+        camShotStep = 1;
         Btl_CamFollowUnit( ctx, unit );
         Btl_CamEyeToward( ctx, &unit->move.to, 32 );
         break;
@@ -1463,14 +1463,14 @@ s32 Btl_ShotBesideUnitNext( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     if ( camShotKind != 1 ) {
         return 0;
     }
-    switch ( D_800D2FDC ) {
+    switch ( camShotStep ) {
     case 0:
-        D_800D2FDC = 1;
+        camShotStep = 1;
         Btl_CamLookAtUnit( ctx, target, 8 );
         break;
     case 1:
         if ( !( ctx->cam.flags & ( CAMF_EYE | CAMF_AT ) ) ) {
-            D_800D2FDC = 2;
+            camShotStep = 2;
             Btl_StopCamera( ctx, 3 );
         }
         break;
@@ -1492,9 +1492,9 @@ s32 Btl_ShotAboveUnitNext( btlCtx_t *ctx, btlUnit_t *unit )
     if ( camShotKind != 2 ) {
         return 0;
     }
-    switch ( D_800D2FDC ) {
+    switch ( camShotStep ) {
     case 0:
-        D_800D2FDC = 1;
+        camShotStep = 1;
         Btl_ShotAboveUnit( ctx, unit, 1 );
         break;
     case 1:
@@ -1517,9 +1517,9 @@ s32 Btl_ShotSpiralNext( btlCtx_t *ctx, btlUnit_t *unit )
     if ( camShotKind != 4 ) {
         return 0;
     }
-    switch ( D_800D2FDC ) {
+    switch ( camShotStep ) {
     case 0:
-        D_800D2FDC = 1;
+        camShotStep = 1;
         Btl_CamFollowUnit( ctx, unit );
         Btl_CamEyeTowardBy( ctx, &unit->move.to, 16, 0, 6 );
         break;
@@ -1542,9 +1542,9 @@ s32 Btl_ShotCircleNext( btlCtx_t *ctx, btlUnit_t *unit )
     if ( camShotKind != 5 ) {
         return 0;
     }
-    switch ( D_800D2FDC ) {
+    switch ( camShotStep ) {
     case 0:
-        D_800D2FDC = 1;
+        camShotStep = 1;
         Btl_CamFollowUnit( ctx, unit );
         Btl_ShotCircle( ctx, unit, 1 );
         break;
@@ -1567,13 +1567,13 @@ s32 Btl_ShotUnitAndTargetNext( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target
     if ( camShotKind != 7 ) {
         return 0;
     }
-    switch ( D_800D2FDC ) {
+    switch ( camShotStep ) {
     case 0:
-        D_800D2FDC = 1;
+        camShotStep = 1;
         Btl_ShotUnitAndTarget( ctx, unit, 1 );
         break;
     case 1:
-        D_800D2FDC = 2;
+        camShotStep = 2;
         Btl_ShotUnitAndTarget( ctx, target, 2 );
         break;
     case 2:         // done
@@ -1676,8 +1676,8 @@ s32 Btl_ShotCircleHighNext( btlCtx_t *ctx, btlUnit_t *unit )
     if ( camShotKind != 11 ) {
         return 0;
     }
-    if ( D_800D2FDC == 0 ) {
-        D_800D2FDC = 1;
+    if ( camShotStep == 0 ) {
+        camShotStep = 1;
         Btl_StopCamera( ctx, 3 );
     }
     // R36: falls off its end, like retail (implicit int)
@@ -1707,7 +1707,7 @@ void Btl_CamToCmdTarget( btlCtx_t *ctx, btlUnit_t *unit )
     ctx->cam.moves[CAM_AT].ease = 0;
     ctx->cam.handler[CAM_AT] = CAMH_MOVE;
     camShotKind = -1;
-    D_800D2FDC = 0;
+    camShotStep = 0;
 }
 
 /*
@@ -1715,7 +1715,7 @@ void Btl_CamToCmdTarget( btlCtx_t *ctx, btlUnit_t *unit )
 Btl_StepShotTurns
 
 Kind 12, one step: move 1 of ctx->cam to where target is (plus its unk_168), move 0 in 3
-frames to turn D_800D2FDC of twelve around unit, at one of three heights
+frames to turn camShotStep of twelve around unit, at one of three heights
 ================
 */
 void Btl_StepShotTurns( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -1734,7 +1734,7 @@ void Btl_StepShotTurns( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     move1->from = move1->to;
     ctx->cam.handler[CAM_AT] = CAMH_STOP;
     height = rand() % 3;
-    turn = turns[D_800D2FDC++];
+    turn = turns[camShotStep++];
     Btl_PosAround( &move0->from, &unit->move.pos, 0, unit->unk_108, turn, 0x200 );
     move0->from.vy = -0x800;
     switch ( height ) {
@@ -1920,7 +1920,7 @@ void Btl_PickCamShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
         }
     }
     camShotKind = kind;
-    D_800D2FDC = 0;
+    camShotStep = 0;
     switch ( kind ) {
     case 0:
         Btl_ShotOverMove( ctx, &unit->move, ( unit->unk_104 + target->unk_104 ) / 20 );
@@ -2042,8 +2042,8 @@ Starts kind 12 at a random one of the four turn groups of Btl_StepShotTurns
 void Btl_StartShotTurns( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     camShotKind = 12;
-    D_800D2FDC = rand() % 4 * 3;
-    switch ( D_800D2FDC ) {
+    camShotStep = rand() % 4 * 3;
+    switch ( camShotStep ) {
     case 0:
     case 3:
     case 6:
@@ -2088,7 +2088,7 @@ void Btl_PickMagicShot( btlCtx_t *ctx, btlUnit_t *unit )
     if ( unit->cmd->action == 6 || unit->cmd->action == 7 ) {
         kind = 1;
     }
-    D_800D2FDC = 0;
+    camShotStep = 0;
     switch ( kind ) {
     case 0:
         camShotKind = 0;

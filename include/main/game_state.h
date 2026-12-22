@@ -538,7 +538,7 @@ typedef struct {
 } fldAct_t;
 
 // The 0x150-byte player record fldPlayer, the target of gameState.player (Fld_Init points it
-// there; it ends at 55710's D_80132458; invented names, R7): the party leader's state on the field
+// there; it ends at 55710's meterPrims; invented names, R7): the party leader's state on the field
 // besides its place (gameState.leader). func_80058A08 and Menu_RunMainMenu test lift to act
 typedef struct {
     s16                 dir;        // direction, 0..23 (Fld_StepFall)

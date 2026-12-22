@@ -1704,7 +1704,7 @@ s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
         break;
     case 5:
         if ( unit->cmd->unk_3 != 0 ) {
-            if ( D_80104C88.unk_0 != 0 ) {
+            if ( btlMsgBox.unk_0 != 0 ) {
                 break;
             }
             Btl_ShowMastered( ctx, unit );
@@ -1911,7 +1911,7 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
         break;
     case 7:
         if ( unit->cmd->unk_3 != 0 ) {
-            if ( D_80104C88.unk_0 != 0 ) {
+            if ( btlMsgBox.unk_0 != 0 ) {
                 break;
             }
             Btl_ShowMastered( ctx, unit );
@@ -2307,7 +2307,7 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         }
         break;
     case 3:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             n = 0;
             if ( unit->cmd->targetSlot < 0 ) {
                 first = unit->cmd->targetGroup;
@@ -2464,7 +2464,7 @@ Btl_RunSupportSpell
 spellCmds driver of the support spells ("Shield", "Heal", "Revive", "Quick", ...; invented name,
 R7): runs start, then act on the command's target (with all and no slot: on every live unit of
 the groups, or every unit for "Regenerate", 0x47), then waits for the frame counter
-(Btl_CastSpell) and for D_80104C88
+(Btl_CastSpell) and for btlMsgBox
 ================
 */
 s32 Btl_RunSupportSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
@@ -2518,7 +2518,7 @@ s32 Btl_RunSupportSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
         }
         break;
     case 2:
-        if ( D_80104C88.unk_0 == 0 ) {
+        if ( btlMsgBox.unk_0 == 0 ) {
             ret = 1;
         }
         break;

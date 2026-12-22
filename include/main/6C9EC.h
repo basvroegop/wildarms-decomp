@@ -92,7 +92,7 @@ extern char btlMessageText[0x30];
 //
 
 /* ===== Messages ===== */
-void Btl_PrintMessage( UnkStruct_80114CD0 *box, s32 arg1 );
+void Btl_PrintMessage( btlBox_t *box, s32 arg1 );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads six arguments (arg4 a word at 0x40,
 // arg5 a halfword at 0x44 of its caller's frame); 62670, 7EDCC and 8CCB8 pass six, 712B4 and
 // 74684 seven, and 33EE8's Game_UseSpellItem seven on one path and six on the other

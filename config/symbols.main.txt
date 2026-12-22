@@ -1092,33 +1092,33 @@ D_800D288C = 0x800D288C; // size:0x8
 D_800D2894 = 0x800D2894; // size:0x8
 
 // 55710 .data
-D_800C8B2C = 0x800C8B2C; // size:0x50
+meterBars = 0x800C8B2C; // size:0x50
 btlCentreInit = 0x800C8B7C; // size:0x10
-D_800C8B8C = 0x800C8B8C; // size:0x20
-D_800C8BAC = 0x800C8BAC; // size:0x20
-D_800C8BCC = 0x800C8BCC; // size:0x10C
-D_800C8CD8 = 0x800C8CD8; // size:0x5C
-D_800C8D34 = 0x800C8D34; // size:0x34
-D_800C8D68 = 0x800C8D68; // size:0x54
-D_800C8DBC = 0x800C8DBC; // size:0xC
-D_800C8DC8 = 0x800C8DC8; // size:0xC
-D_800C8DD4 = 0x800C8DD4; // size:0xC
-D_800C8DE0 = 0x800C8DE0; // size:0xC
-D_800C8DEC = 0x800C8DEC; // size:0xC
-D_800C8DF8 = 0x800C8DF8; // size:0xC
+btlShadowInit = 0x800C8B8C; // size:0x20
+btlColorMatrixInit = 0x800C8BAC; // size:0x20
+fieldDefs = 0x800C8BCC; // size:0x10C
+eventEncounters = 0x800C8CD8; // size:0x5C
+effectFileNames = 0x800C8D34; // size:0x34
+guardianFileNames = 0x800C8D68; // size:0x54
+fieldImageArea0 = 0x800C8DBC; // size:0xC
+fieldImageArea1 = 0x800C8DC8; // size:0xC
+fieldImageArea2 = 0x800C8DD4; // size:0xC
+partyImageArea = 0x800C8DE0; // size:0xC
+encounterImageArea = 0x800C8DEC; // size:0xC
+overlayImageArea = 0x800C8DF8; // size:0xC
 // 55710 .sdata
-D_800D2744 = 0x800D2744; // size:0x4
+viewTurnSteps = 0x800D2744; // size:0x4
 D_800D2748 = 0x800D2748; // size:0x4
 D_800D274C = 0x800D274C; // size:0x4
 D_800D2750 = 0x800D2750; // size:0x4
 btlTurnInit = 0x800D2754; // size:0x8
 btlLightColor = 0x800D275C; // size:0x4
-D_800D2760 = 0x800D2760; // size:0x4
-D_800D2764 = 0x800D2764; // size:0x4
-D_800D2768 = 0x800D2768; // size:0x4
-D_800D276C = 0x800D276C; // size:0x4
-D_800D2770 = 0x800D2770; // size:0x4
-D_800D2774 = 0x800D2774; // size:0x4
+fieldFiles = 0x800D2760; // size:0x4
+partyFiles = 0x800D2764; // size:0x4
+encounterFiles = 0x800D2768; // size:0x4
+monsterFiles = 0x800D276C; // size:0x4
+effectFiles = 0x800D2770; // size:0x4
+guardianFiles = 0x800D2774; // size:0x4
 // 97C70 .data and .sdata
 elementBurstFrames = 0x800CAAD8; // size:0x20
 btlUpperEffectFns = 0x800CAAF8; // size:0x2C
@@ -1594,6 +1594,37 @@ fldLeaderMove = 0x8012F9F8;
 stripSpeeds = 0x80104CC0;
 stripOffsets = 0x80106460;
 // @@GLOBALS112
+
+// 55710, 6491C, 6824C (lane 121): the debug meter, the battle's reads and images, the numbers,
+// the message and status boxes, the model script, the camera shots
+imageAreas = 0x800DCA28;
+fieldClutAnim = 0x800D2A28;
+readState = 0x800D2A2C;
+imageStep = 0x800D2A30;
+partyNumCount = 0x800D2A38;
+otherNumCount = 0x800D2A3C;
+partyNums = 0x800D2A40;
+otherNums = 0x800D2A44;
+numCounts = 0x800DCA40;
+numOffsets = 0x800DCA58;
+btlLoadState = 0x800D301C;
+meterHolds = 0x800D2FA8;
+meterPeaks = 0x800D2FD0;
+meterPrims = 0x80132458;
+meterTextPrims = 0x80114D08;
+modeCharPrims = 0x80117718;
+btlMsgBox = 0x80104C88;
+btlStatusBox = 0x80114CD0;
+poseCmdSizes = 0x800C9024;
+poseAtCmdSizes = 0x800C9044;
+fieldInBack = 0x800C9064;
+camFixedEye = 0x800C92E4;
+camFixedPlaces = 0x800C92F4;
+unitShotTurns = 0x800C936C;
+unitShotFollowTurns = 0x800C9380;
+targetShotTurns = 0x800C9390;
+camShotStep = 0x800D2FDC;
+camPresets = 0x8012D760;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
