@@ -1296,10 +1296,10 @@ Btl_ArmWildBunch
 armCmds driver of "Wild Bunch" (invented name, R7): once the battle is ready
 (Btl_IsCameraMoving) moves the unit towards the target and starts its animation; at frame
 wildBunchFrames[0] of the record starts the unit's move for the frames up to wildBunchFrames[1]
-(half again) and the overlay's effect func_8017CE20; at frame [1] the overlay's func_8017CEB0 on the
-target and func_8017CFD0; at frame [2] the move back home; then waits for the move and the frame
-counter, ends with Btl_HitTargetsStill (flag 0x2000) or Btl_HitTargets, and returns 2 once the
-record's animation is done
+(half again) and cdef01's effect Btl_FxWildBunchStart; at frame [1] its Btl_FxWildBunch on the
+target and Btl_FxWildBunchSpray; at frame [2] the move back home; then waits for the move and the
+frame counter, ends with Btl_HitTargetsStill (flag 0x2000) or Btl_HitTargets, and returns 2 once
+the record's animation is done
 ================
 */
 s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
@@ -1325,7 +1325,7 @@ s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
                                                     - wildBunchFrames[0] ) * 3 / 2;
             unit->move.ease = 0xE0;
             Btl_CamCloseIn( ctx, unit, 0x40 );
-            func_8017CE20( ctx, unit );
+            Btl_FxWildBunchStart( ctx, unit );
             Snd_Play( SND_XA | SND_HOLD );
         }
         break;
@@ -1333,8 +1333,8 @@ s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         Btl_EaseMove( &unit->move );
         if ( obj->anim.frame == wildBunchFrames[1] ) {
             unit->step++;
-            func_8017CEB0( ctx, unit, target );
-            func_8017CFD0( ctx, unit );
+            Btl_FxWildBunch( ctx, unit, target );
+            Btl_FxWildBunchSpray( ctx, unit );
         }
         break;
     case 3:
@@ -1445,7 +1445,7 @@ s32 Btl_FastDrawPsychoCrack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
             Btl_ShotUnitAndTargetNext( ctx, unit, target );
             Snd_Play( SND_XA | SND_HOLD );
             Btl_PlayAnim( ctx, unit->objId, -1, 1 );
-            func_8017CC44( ctx, target );
+            Btl_FxPsychoCrack( ctx, target );
         }
         if ( Btl_ShotTurnDue( ctx, unit->move.left, unit->move.frames ) ) {
             Btl_ShotBesideUnitNext( ctx, unit, target );
@@ -1459,7 +1459,7 @@ s32 Btl_FastDrawPsychoCrack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
             Btl_PlayAnim( ctx, unit->objId, -1, 4 );
             Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
             Btl_UseFastDraw( ctx );
-            func_8017CDE4( ctx, unit, target );
+            Btl_FxFastDrawHit( ctx, unit, target );
             Btl_ShotBesideUnitNext( ctx, unit, target );
             Btl_ShotAboveUnitNext( ctx, unit );
             Btl_ShotSpiralNext( ctx, unit );
@@ -1489,9 +1489,11 @@ s32 Btl_FastDrawPsychoCrack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
 ================
 Btl_FastDrawMeteorDive
 
-fastDrawCmds driver of "Meteor Dive" (invented name, R7): a jump attack. func_8017CFC8 and a
-frame wait, then animation 1 through the frames of meteorDiveFrames, the unit rising on a sine over
-the move, func_8017D040 on the target at the middle frame; returns 2 once the fade is done
+fastDrawCmds driver of "Meteor Dive" (invented name, R7): a jump attack. cdef02's
+Btl_FxMeteorDiveStart (func_8017CFC8 here: that address is another function in other overlays) and
+a frame wait, then animation 1 through the frames of meteorDiveFrames, the unit rising on a sine
+over the move, Btl_FxMeteorDiveHit on the target at the middle frame; returns 2 once the fade is
+done
 ================
 */
 s32 Btl_FastDrawMeteorDive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
@@ -1507,7 +1509,7 @@ s32 Btl_FastDrawMeteorDive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 f
         if ( !Btl_IsCameraMoving( ctx ) ) {
             unit->step++;
             Btl_CamCloseIn( ctx, unit, 0x40 );
-            func_8017CFC8( ctx, unit );
+            func_8017CFC8( ctx, unit );         // cdef02: Btl_FxMeteorDiveStart
             Snd_Play( SND_XA | SND_HOLD );
         }
         break;
@@ -1537,7 +1539,7 @@ s32 Btl_FastDrawMeteorDive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 f
         }
         if ( obj->anim.frame == meteorDiveFrames[1] ) {
             unit->step++;
-            func_8017D040( ctx, unit, target );
+            Btl_FxMeteorDiveHit( ctx, unit, target );
             obj->anim.flags |= 0x1;
         }
         break;
@@ -1579,7 +1581,7 @@ s32 Btl_FastDrawMeteorDive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 f
 Btl_FastDrawHealBlade
 
 fastDrawCmds driver of "Heal Blade" (invented name, R7): waits for Btl_IsCameraMoving, then for
-the record's bit 0x1 of anim.flags to run func_8017D214 on the target, then for the frame
+the record's bit 0x1 of anim.flags to run Btl_FxHealBlade on the target, then for the frame
 counter to end it
 ================
 */
@@ -1601,7 +1603,7 @@ s32 Btl_FastDrawHealBlade( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
     case 1:
         if ( obj->anim.flags & 0x1 ) {
             unit->step++;
-            func_8017D214( ctx, unit, target );
+            Btl_FxHealBlade( ctx, unit, target );
             Snd_Play( SND_XA | SND_HOLD );
         }
         break;

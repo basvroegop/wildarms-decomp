@@ -2232,7 +2232,7 @@ void Btl_StartPlainEffect( btlCtx_t *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 tim
     entry.flags = arg1;
     entry.gfxId = arg2;
     entry.move.from = pos;
-    i = Btl_StartUpperEffect( ctx, 100, 1, &entry );
+    i = Btl_StartUpperEffect( ctx, FXKIND_PLAIN, 1, &entry );
     if ( i >= 0 ) {
         btlEffects[i].timer = time;
     }
@@ -2335,36 +2335,36 @@ s32 Btl_RunUpperEffects( btlCtx_t *ctx )
             break;
         }
         rec = &btlEffects[btlEffectList[i]];
-        if ( rec->kind >= 1500 ) {
-            btlOverlayEffectFns[rec->kind - 1500]( ctx, rec );
-        } else if ( rec->kind >= 1400 ) {
-            cdef01EffectFns[rec->kind - 1400]( ctx, rec );
-        } else if ( rec->kind >= 1300 ) {
-            cdef03EffectFns[rec->kind - 1300]( ctx, rec );
-        } else if ( rec->kind >= 1200 ) {
-            cdef12EffectFns[rec->kind - 1200]( ctx, rec );
-        } else if ( rec->kind >= 1100 ) {
-            cdef09EffectFns[rec->kind - 1100]( ctx, rec );
-        } else if ( rec->kind >= 1000 ) {
-            cdef02EffectFns[rec->kind - 1000]( ctx, rec );
-        } else if ( rec->kind >= 900 ) {
-            cdef00EffectFns[rec->kind - 900]( ctx, rec );
-        } else if ( rec->kind >= 800 ) {
-            cdef05EffectFns[rec->kind - 800]( ctx, rec );
-        } else if ( rec->kind >= 700 ) {
-            cdef11EffectFns[rec->kind - 700]( ctx, rec );
-        } else if ( rec->kind >= 600 ) {
-            cdef10EffectFns[rec->kind - 600]( ctx, rec );
-        } else if ( rec->kind >= 500 ) {
-            cdef08EffectFns[rec->kind - 500]( ctx, rec );
-        } else if ( rec->kind >= 400 ) {
-            cdef07EffectFns[rec->kind - 400]( ctx, rec );
-        } else if ( rec->kind >= 300 ) {
-            cdef04EffectFns[rec->kind - 300]( ctx, rec );
-        } else if ( rec->kind >= 200 ) {
-            cdef06EffectFns[rec->kind - 200]( ctx, rec );
-        } else if ( rec->kind >= 100 ) {
-            btlUpperEffectFns[rec->kind - 100]( ctx, rec );
+        if ( rec->kind >= FXKIND_OVERLAY ) {
+            btlOverlayEffectFns[rec->kind - FXKIND_OVERLAY]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF01 ) {
+            cdef01EffectFns[rec->kind - FXKIND_CDEF01]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF03 ) {
+            cdef03EffectFns[rec->kind - FXKIND_CDEF03]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF12 ) {
+            cdef12EffectFns[rec->kind - FXKIND_CDEF12]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF09 ) {
+            cdef09EffectFns[rec->kind - FXKIND_CDEF09]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF02 ) {
+            cdef02EffectFns[rec->kind - FXKIND_CDEF02]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF00 ) {
+            cdef00EffectFns[rec->kind - FXKIND_CDEF00]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF05 ) {
+            cdef05EffectFns[rec->kind - FXKIND_CDEF05]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF11 ) {
+            cdef11EffectFns[rec->kind - FXKIND_CDEF11]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF10 ) {
+            cdef10EffectFns[rec->kind - FXKIND_CDEF10]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF08 ) {
+            cdef08EffectFns[rec->kind - FXKIND_CDEF08]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF07 ) {
+            cdef07EffectFns[rec->kind - FXKIND_CDEF07]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF04 ) {
+            cdef04EffectFns[rec->kind - FXKIND_CDEF04]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_CDEF06 ) {
+            cdef06EffectFns[rec->kind - FXKIND_CDEF06]( ctx, rec );
+        } else if ( rec->kind >= FXKIND_PLAIN ) {
+            btlUpperEffectFns[rec->kind - FXKIND_PLAIN]( ctx, rec );
         }
     }
 }
@@ -2399,7 +2399,7 @@ s32 Btl_StartBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
     for ( i = 0; i < count; i++ ) {
-        k = Btl_StartUpperEffect( ctx, 0x65, n, entries );
+        k = Btl_StartUpperEffect( ctx, FXKIND_BURST, n, entries );
         if ( k >= 0 ) {
             effect = &btlEffects[k];
             effect->timer = i * 4;
@@ -2433,7 +2433,7 @@ s32 Btl_StartFadingBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
     for ( i = 0; i < count; i++ ) {
-        k = Btl_StartUpperEffect( ctx, 0x65, n - i, entries );
+        k = Btl_StartUpperEffect( ctx, FXKIND_BURST, n - i, entries );
         if ( k >= 0 ) {
             effect = &btlEffects[k];
             effect->timer = i * 5;
@@ -2467,7 +2467,7 @@ s32 Btl_StartModelBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s3
         entries[i].move.left = arg2;
     }
     for ( i = 0; i < count; i++ ) {
-        k = Btl_StartUpperEffect( ctx, 0x66, n, entries );
+        k = Btl_StartUpperEffect( ctx, FXKIND_MODEL_BURST, n, entries );
         if ( k >= 0 ) {
             effect = &btlEffects[k];
             effect->timer = i * 5;
@@ -2516,7 +2516,7 @@ s32 Btl_StartScatteredBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count
         entries[i].move.from.vy -= rand() % depth;
     }
     for ( i = 0; i < count; i++ ) {
-        k = Btl_StartUpperEffect( ctx, 0x65, n, entries );
+        k = Btl_StartUpperEffect( ctx, FXKIND_BURST, n, entries );
         if ( k >= 0 ) {
             effect = &btlEffects[k];
             effect->timer = i * 4;
@@ -2593,7 +2593,7 @@ s32 Btl_StartRunFailedMark( btlCtx_t *ctx, btlUnit_t *unit )
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.from.vy -= 0x1800 + Btl_GetUnitHeight( unit );
-    i = Btl_StartUpperEffect( ctx, 100, 1, &entry );
+    i = Btl_StartUpperEffect( ctx, FXKIND_PLAIN, 1, &entry );
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = 30;
@@ -2618,7 +2618,7 @@ s32 Btl_StartRing( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 time )
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.left = 0;
-    i = Btl_StartUpperEffect( ctx, 0x68, 1, &entry );
+    i = Btl_StartUpperEffect( ctx, FXKIND_RING, 1, &entry );
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = time;
@@ -2690,7 +2690,7 @@ s32 Btl_StartSpiral( btlCtx_t *ctx, btlUnit_t *unit, s32 id )
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     entry.move.from.vy -= Btl_GetUnitHeight( unit );
     entry.move.left = 0;
-    i = Btl_StartUpperEffect( ctx, 0x67, 1, &entry );
+    i = Btl_StartUpperEffect( ctx, FXKIND_SPIRAL, 1, &entry );
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = 60;
@@ -2767,7 +2767,7 @@ s32 Btl_StartEnterEffect( btlCtx_t *ctx, btlUnit_t *unit )
     entry.flags = 8;
     entry.gfxId = 12;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
-    i = Btl_StartUpperEffect( ctx, 100, 1, &entry );
+    i = Btl_StartUpperEffect( ctx, FXKIND_PLAIN, 1, &entry );
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = 0x7D00;
@@ -2795,7 +2795,7 @@ s32 Btl_StartAbsorbEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].move.from.vz += i == 0 ? 0x8000 : 0xA000;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
     }
-    i = Btl_StartUpperEffect( ctx, 0x69, 16, entries );
+    i = Btl_StartUpperEffect( ctx, FXKIND_ABSORB, 16, entries );
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = 16;
@@ -2831,7 +2831,7 @@ s32 Btl_StartReflectEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
             break;
         }
     }
-    Btl_StartUpperEffect( ctx, 0x6B, 3, entries );
+    Btl_StartUpperEffect( ctx, FXKIND_REFLECT, 3, entries );
     return 0;
 }
 
@@ -2858,7 +2858,7 @@ s32 Btl_StartAwakenEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.move.from.vz = 0;
     entry.move.from.vx = 0;
     entry.move.from.vy = -0x20000;
-    k = Btl_StartUpperEffect( ctx, 0x6A, 1, &entry );
+    k = Btl_StartUpperEffect( ctx, FXKIND_AWAKEN, 1, &entry );
     if ( k >= 0 ) {
         effect = &btlEffects[k];
         effect->timer = 60;
@@ -2872,7 +2872,7 @@ s32 Btl_StartAwakenEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].move.from.vy = entry.move.from.vy;
         entries[i].move.left = rand() & 3;
     }
-    k = Btl_StartUpperEffect( ctx, 0x6A, 5, entries );
+    k = Btl_StartUpperEffect( ctx, FXKIND_AWAKEN, 5, entries );
     if ( k >= 0 ) {
         effect = &btlEffects[k];
         effect->timer = 60;
@@ -2930,7 +2930,7 @@ s32 Btl_StartDummyDollEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target 
     entry.move.from = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     entry.move.from.vy -= 0x1400;
-    i = Btl_StartUpperEffect( ctx, 0x6C, 1, &entry );
+    i = Btl_StartUpperEffect( ctx, FXKIND_DUMMY_DOLL, 1, &entry );
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = 12;
@@ -2973,7 +2973,7 @@ s32 Btl_StartFadeOut( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.move.from.vy = 0;
     entry.move.to = Btl_GetUnitMove( target )->pos;
     entry.move.to.vy = 0;
-    i = Btl_StartUpperEffect( ctx, 0x6E, 1, &entry );
+    i = Btl_StartUpperEffect( ctx, FXKIND_FADE_OUT, 1, &entry );
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = 0;
@@ -3711,7 +3711,7 @@ void Btl_EffectAwaken( btlCtx_t *ctx, btlEffect_t *rec )
                     spawn.flags = 0;
                     spawn.gfxId = 0x42;
                     spawn.move.from = move->pos;
-                    Btl_StartUpperEffect( ctx, 0x64, 1, &spawn );
+                    Btl_StartUpperEffect( ctx, FXKIND_PLAIN, 1, &spawn );
                 } else {
                     x = move->from.vx;
                     if ( !ground ) {

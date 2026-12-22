@@ -341,7 +341,7 @@ s32 func_8017C874( btlCtx_t *ctx, VECTOR *pos )
         entries[i].move.from.vz = pos->vz;
     }
     for ( i = 0; i < 1; i++ ) {
-        id = Btl_StartUpperEffect( ctx, 0x65, 4, entries );
+        id = Btl_StartUpperEffect( ctx, FXKIND_BURST, 4, entries );
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 4;

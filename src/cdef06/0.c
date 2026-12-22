@@ -412,7 +412,7 @@ s32 func_8017CB60( btlCtx_t *ctx, btlEffect_t *rec )
             burst.move.from = Btl_GetUnitMove( unit )->pos;
             Btl_AddPos( &burst.move.from, Btl_GetUnitOffset( unit ) );
             burst.move.from.vy -= 0x1000 + Btl_GetUnitHeight( unit );
-            id = Btl_StartUpperEffect( ctx, 0x64, 1, &burst );
+            id = Btl_StartUpperEffect( ctx, FXKIND_PLAIN, 1, &burst );
             if ( id >= 0 ) {
                 btlEffects[id].timer = 60;
             }

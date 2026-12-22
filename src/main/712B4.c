@@ -162,8 +162,9 @@ flag 0x2, Btl_PickConfusedSpot) and sets its move up; not for CMD_ITEM. Step 1, 
 paid for (forceCost), plays its start sequence forceStartKind (forceStartKinds, by party slot
 and Force): BTL_MSG_FORCE, Btl_PickUnitShot, the sound and the animation; else step 4. Step 2 waits
 for the animation, then runs the sequence on the command's targets: the battle overlay's
-func_8017C000 ("ARM Lock On") or func_8017C0B4 ("Fury Shot") on each, Btl_ForceRings for Jack's,
-func_8017C170 for "Mystic". Step 3 waits for that; step 4 hands on by the command: UNITH_ATTACK,
+(cdef04) func_8017C000 ("ARM Lock On"; Btl_FxLockOn there, but the address is another function in
+other overlays) or Btl_FxFuryShot ("Fury Shot") on each, Btl_ForceRings for Jack's, Btl_FxMystic
+for "Mystic". Step 3 waits for that; step 4 hands on by the command: UNITH_ATTACK,
 UNITH_SKILL or UNITH_USE_ITEM
 ================
 */
@@ -253,7 +254,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                             if ( forceStartKind == 1 ) {
                                 func_8017C000( ctx, unit, target );
                             } else {
-                                func_8017C0B4( ctx, unit, target );
+                                Btl_FxFuryShot( ctx, unit, target );
                             }
                         }
                     }
@@ -265,7 +266,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                         if ( forceStartKind == 1 ) {
                             func_8017C000( ctx, unit, target );
                         } else {
-                            func_8017C0B4( ctx, unit, target );
+                            Btl_FxFuryShot( ctx, unit, target );
                         }
                     }
                 } else {
@@ -273,7 +274,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     if ( forceStartKind == 1 ) {
                         func_8017C000( ctx, unit, target );
                     } else {
-                        func_8017C0B4( ctx, unit, target );
+                        Btl_FxFuryShot( ctx, unit, target );
                     }
                 }
                 break;
@@ -282,7 +283,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 break;
             case 3:
                 // BUG: target is never set on this path (retail passes whatever $s4 holds)
-                func_8017C170( ctx, unit, target );
+                Btl_FxMystic( ctx, unit, target );
                 break;
             }
         }

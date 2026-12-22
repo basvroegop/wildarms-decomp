@@ -471,7 +471,7 @@ s32 func_8017CEA0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
     }
     for ( i = 0; i < 1; i++ ) {
-        id = Btl_StartUpperEffect( ctx, 0x65, 12, entries );
+        id = Btl_StartUpperEffect( ctx, FXKIND_BURST, 12, entries );
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 4;

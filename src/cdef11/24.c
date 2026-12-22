@@ -351,7 +351,7 @@ void func_8017CA8C( btlCtx_t *ctx, btlEffect_t *rec )
                     spawn.flags = 0;
                     spawn.gfxId = 0x42;
                     spawn.move.from = move->pos;
-                    Btl_StartUpperEffect( ctx, 0x64, 1, &spawn );
+                    Btl_StartUpperEffect( ctx, FXKIND_PLAIN, 1, &spawn );
                 } else {
                     x = move->from.vx;
                     if ( !ground ) {
