@@ -90,6 +90,7 @@ draft's, GCC gives kind v1 and the load sits late. 54 term orders of x1 compiled
 spellings give kind t0 (retail's x and y registers too) but fold reassociates the sum (x - 128
 no longer shared); the closest, x + ( rec->workA / 16 - 128 ) + w, is one operand order off
 (not adopted: not a spelling anyone writes beside x0's). setXYWH (any x0 spelling): worse.
+Lane 142: locals for x0, y0, w and h make CSE merge the divisions, which retail keeps apart: excluded
 ================
 */
 void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )

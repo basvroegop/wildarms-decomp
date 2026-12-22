@@ -442,6 +442,8 @@ two givs, 93 off). Left are registers, all one off from retail's: the layer's sc
 early, used after the x stores) takes t0 where retail has a1, because local-alloc gives block 2's
 effectWork a1 and mainIface a0 (retail a0 and a3). The place of poly's assignment (before the
 stores, before dx, in the for) and stores through poly[k] (worse) were compiled
+Lane 142: about 1350 forms, none nearer. Retail loads the layers' pointer only after it has used the
+address of the effect's record, and has scrollY in $a1, the record in $a0, mainIface in $a3
 ================
 */
 void Map_StepRushBand( progRec_t *rec, mapOts_t *arg, s32 buf )

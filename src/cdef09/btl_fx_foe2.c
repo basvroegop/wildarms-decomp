@@ -1553,6 +1553,8 @@ Lane 67: the radii read directly (no pointer) and line declared per case: EU 26 
 US residue 29 -> 20 (only step 2 left). Retail gives step 2's line $a0 before the copy of
 rec->step ($a2); here the copy wins. The permuter's 30 and 60 both wrap the else arm or its
 call in do { } while ( 0 ) (loop depth weights line's references): fake
+Lane 142: about 900 forms, none below 5 words in EU. Step 2's line must rank above the switch's copy
+of rec->step in the allocation; here it ranks below it (4000 against 5333)
 ================
 */
 s32 Btl_EffectFlashRing( btlCtx_t *ctx, btlEffect_t *rec )

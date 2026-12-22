@@ -9,6 +9,9 @@ audio) and `STR\` (movies) are outside this report.
 `map_*`, `card_*`); before, a unit was called after the offset of its text. The parts that log a lane ("Part
 6" ..) and the appendix keep the offsets; `reports/units.md`, section 12, converts them.
 
+**Open functions.** The logs call functions "parked" or "still open" as they stood then. What is open now stands in
+`reports/open.md`.
+
 Status after this lane: 165 byte gates OK after `rm -rf build asm && make split && make -j12 check`.
 
 ## 1. How it was determined

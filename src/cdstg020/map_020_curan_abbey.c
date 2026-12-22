@@ -92,6 +92,7 @@ no longer shared); the closest, x + ( rec->workA / 16 - 128 ) + w, is one operan
 (not adopted: not a spelling anyone writes beside x0's). setXYWH (any x0 spelling): worse.
 Permuter (control, from that state): exact only with a ( long long ) cast on x1's division
 (Section F, not taken)
+Lane 142: as in cdstg003's
 ================
 */
 void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
