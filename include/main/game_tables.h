@@ -427,7 +427,7 @@ extern char             *D_8001D7F8[];      // texts, the first character skippe
 extern actionFiles_t    *summonFiles[RUNE_COUNT]; // by summonPlace, the Guardian summoned
                                             // (Btl_PartySummon)
 extern guardianDef_t    guardianDefs[];     // by rune index
-extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,
+extern u_long *const    ut0Buffer;          // the last word of the tables: a load buffer,
                                             // 0x801B0000 (Menu_EnterOverlayScreen, 55710)
 
 // the fonts, in the unattributed zero table 0x8001F110-0x80020910 after the tables (read by 41554)

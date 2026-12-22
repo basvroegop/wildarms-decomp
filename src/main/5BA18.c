@@ -2526,8 +2526,8 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf )
         if ( D_80114CFC[id] == 0 ) {
             textSpacing.advance = -8;
             colour = Menu_CharColour( ch );
-            if ( ch->autoBattle != 0 && ( D_800D2EDA & 0x1 ) && ( D_800D2EDA & 0x6 ) != 0x6
-                 && ( D_800D2A50 & 1 ) ) {
+            if ( ch->autoBattle != 0 && ( autoBattleFlags & 0x1 )
+                 && ( autoBattleFlags & 0x6 ) != 0x6 && ( D_800D2A50 & 1 ) ) {
                 colour = textColour;
             }
             Menu_Printf( statusSlotX[last][i] + 4, 1, colour, 0, D_800D2854, charNames[id] );

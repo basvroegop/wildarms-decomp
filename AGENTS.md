@@ -346,8 +346,8 @@ modules en alle workers:
   Grapple: `grappleRope` (was `D_800D2CA0`; de guard van besluit R heet nu `GRAPPLE_ROPE_AS_ARRAY`) en `ropeLines`.
   Boot en opening volgen voor hun stand-ins (`Fld_ReloadMap`, `Sys_InitPads`, `Sys_StopPads`, `Sys_GetResource`).
   Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_800258EC`
-  (lege hook), `func_8002652C` (geeft de kopie `D_800D2F30`); de soorten 6..11 en 13 van de effecten (geen naam, geen
-  bewijs); globals `D_800D25B0`..`D_800D25DC` (de vaste buffers), `D_800D305C`/`D_800D3060`, `D_800D2F48`.
+  (lege hook), `func_8002652C` (geeft de kopie `padActionsCopy` (was `D_800D2F30`)); de soorten 6..11 en 13 van de effecten (geen naam, geen
+  bewijs); globals `syBuffer` (was `D_800D25B0`)..`utBuffer` (was `D_800D25DC`) (de vaste buffers), `D_800D305C`/`D_800D3060`, `layerTileSize` (was `D_800D2F48`).
 - **Naamronde 123 (lane 123, 2026-12-22): units 48D0C, 4A38C, 4C9D8, 4E220, 546B4 (en 472B0, 515FC).** De vensters van het
   hoofdmenu, parallel aan de gevechtsvensters van ronde 119: per venster `Menu_XxxWinOpen/Close/Update/Draw` met
   `xxxWinPanels`/`Rects`/`Handlers`: party (`Menu_PartyWin*`, met het partymenu `Menu_RunPartyMenu`), Item en het itemmenu
@@ -642,9 +642,9 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   `Btl_SetVSyncMode` (was `func_8006C638`) leest hem direct na zijn eigen store terug, de lege wachtlus in `func_800784E4` laadt hem elke ronde,
   en `Gfx_InitScreen` (was `func_8002298C`) zet de store vóór die van `frameStep` (was `D_800D300C`). Met `volatile` blijven alle C-functies exact; 55710's
   `Sys_DrawMeter` (was `func_8006656C`) leest hem één keer (`if ( ( mode = vsyncMode ) != 0 ) div = mode;`), zoals retail.
-- **I. `D_8012D790`: twee declaraties in het origineel (besluit van de gebruiker, 2026-12-01).** 13CAC gebruikt de
+- **I. `layerGlowCounts` (was `D_8012D790`): twee declaraties in het origineel (besluit van de gebruiker, 2026-12-01).** 13CAC gebruikt de
   global als laagaantallen (`s32[2][2]`); de onbereikbare functies 55710 `func_80067714` en 6491C `func_800770C4` zijn
-  alleen exact met `extern s32 *D_8012D790;`. Die twee units definiëren `D_8012D790_AS_POINTER` (verbergt 13CAC.h's
+  alleen exact met `extern s32 *layerGlowCounts;`. Die twee units definiëren `LAYER_GLOW_COUNTS_AS_POINTER` (was `D_8012D790_AS_POINTER`) (verbergt 13CAC.h's
   declaratie) en declareren de pointer zelf, met een `BUG`-label en `// RULE-EXCEPTION: R2` op de declaratieregel. De
   checker laat R2 alleen door met die notitie op of direct boven de regel; elke andere R2-uitzondering vraagt een
   besluit van de gebruiker.
@@ -746,7 +746,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   - **Nog open uit C:** `func_8002A0EC`. Alleen de cast-pun houdt de positie op de stack.
 - **C. Twee kijken op hetzelfde geheugen: als `union`.** Retail gebruikt beide kijken, dus een union is de eerlijke
   C-vorm, en die haalt R4. Een cast-pun doet dat niet.
-- **D. Layoutkeuzes zonder byte-effect: laten staan**, met een `guess:`-commentaar. `D_8012D790` (array of pointer)
+- **D. Layoutkeuzes zonder byte-effect: laten staan**, met een `guess:`-commentaar. `layerGlowCounts` (was `D_8012D790`) (array of pointer)
   blijft open tot er meer bewijs is.
 - **E. Losse gevallen:**
   - **Muisfuncties:** zelf declareren, met de signature uit de code van `MOUSE.OBJ` en `// RULE-EXCEPTION: R6`
@@ -1041,7 +1041,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   een `volatile:`-notitie die een `<bestand>.c:<regel>` of `<bestand>.h:<regel>` noemt. Eerste geval: opening
   `func_801458D4` (`strSync` uit de moviesample). Niet bedoeld voor `volatile` die alleen uit de bytes is
   afgeleid (`frameStep` (was `D_800D300C`), `vsyncMode` (was `D_800D3024`)): die volgen hun eigen besluit.
-- **Verder versoepeld:** alleen besluit I (R2 voor `D_8012D790` in twee units, met notitie). R2 blijft verder streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
+- **Verder versoepeld:** alleen besluit I (R2 voor `layerGlowCounts` (was `D_8012D790`) in twee units, met notitie). R2 blijft verder streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
   is geen overgebleven bron die laat zien dat Media.Vision dat deed, en door de gp-relatieve adressering kost
   een verkeerde `extern` hier echt bytes.
 - **Projectspecifiek (verduidelijking, geen nieuwe rule):**

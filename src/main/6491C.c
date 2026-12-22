@@ -3,17 +3,17 @@
 // TMD models and the lines, the camera and the draw passes of Btl_Draw, the model and line-set
 // records (invented names, R7; placeholder unit name, reports/units.md section 5)
 
-#define D_8012D790_AS_POINTER   /* decision I: see 13CAC.h */
+#define LAYER_GLOW_COUNTS_AS_POINTER  /* decision I: see 13CAC.h */
 #include "common.h"
 #include "main/main.h"
 
 #include <inline_c.h>
 
 // BUG: the original compiled this unit against a pointer declaration of 13CAC's layer counts
-// D_8012D790 (decision I): only the unreachable func_800770C4 reads it, as a pointer.
+// layerGlowCounts (decision I): only the unreachable func_800770C4 reads it, as a pointer.
 // RULE-EXCEPTION: R2, retail loads it as an s32 * and stores through it; no declaration shared
 // with 13CAC gives those bytes (an array of pointers, struct or union: 13 words differ)
-extern s32              *D_8012D790;    // RULE-EXCEPTION: R2, decision I (see above)
+extern s32              *layerGlowCounts;  // RULE-EXCEPTION: R2, decision I (see above)
 
 s16 partySize;                      /* .sbss common: this unit reaches it through $gp */
 
@@ -716,11 +716,11 @@ void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VEC
 ================
 func_800770C4
 
-When ctx's grey unk_6E96 is set and its flags 0xC0000000 are, adds the first *D_8012D790 quads
-of buffer buf of D_800F7F28 (set up by 55710's func_80067714) to entry 0x7FF of ot
+When ctx's grey unk_6E96 is set and its flags 0xC0000000 are, adds the first *layerGlowCounts quads
+of buffer buf of layerGlowPrims (set up by 55710's func_80067714) to entry 0x7FF of ot
 
-BUG: dereferences 13CAC's layer count D_8012D790 as a pointer (this unit's declaration, decision
-I). Referenced nowhere (no jal, data word or address pair in main or any overlay)
+BUG: dereferences 13CAC's layer count layerGlowCounts as a pointer (this unit's declaration,
+decision I). Referenced nowhere (no jal, data word or address pair in main or any overlay)
 ================
 */
 void func_800770C4( u_long *ot, s32 buf, btlCtx_t *ctx )
@@ -734,8 +734,8 @@ void func_800770C4( u_long *ot, s32 buf, btlCtx_t *ctx )
     if ( ( ctx->unk_6E78 & 0xC0000000 ) != 0xC0000000 ) {
         return;
     }
-    prim = &D_800F7F28[buf][0][0];
-    for ( i = 0; i < *D_8012D790; i++, prim++ ) {
+    prim = &layerGlowPrims[buf][0][0];
+    for ( i = 0; i < *layerGlowCounts; i++, prim++ ) {
         addPrim( &ot[BTL_OT_LEN - 1], prim );
     }
 }

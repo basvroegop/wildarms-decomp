@@ -321,7 +321,7 @@ void Fld_StepEncounters( void )
 Btl_DrawWipe
 
 Draws the wipe of Btl_StartWipe while RUNF_BATTLE is set: the screen copy at y 240 as
-20 x 15 tiles of 16 x 16 (POLY_FT4s at the start of the buffer's D_800EB9D8 pool, set up on the
+20 x 15 tiles of 16 x 16 (POLY_FT4s at the start of the buffer's layerTilePrims pool, set up on the
 first two calls) into ot[3]. Mode 0 gathers them from random offsets into a growing rectangle;
 mode 1 turns each tile about its centre and lets them fly apart outside a shrinking cross. Once
 btlLoadState is -1, clears bit 0x4000000 and the screen copy instead
@@ -351,7 +351,7 @@ void Btl_DrawWipe( u_long *ot, s32 buf )
     }
     if ( wipeFrames < 2 ) {
         wipeFrames++;
-        p = &D_800EB9D8[0][0][buf * 300];
+        p = &layerTilePrims[0][0][buf * 300];
         for ( j = 0; j < 15; j++ ) {
             for ( i = 0; i < 20; i++ ) {
                 SetPolyFT4( p );
@@ -362,7 +362,7 @@ void Btl_DrawWipe( u_long *ot, s32 buf )
             }
         }
     }
-    p = &D_800EB9D8[0][0][buf * 300];
+    p = &layerTilePrims[0][0][buf * 300];
     switch ( wipeMode ) {
     case 0:
         for ( j = 0; j < 15; j++ ) {

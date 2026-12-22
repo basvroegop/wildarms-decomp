@@ -63,8 +63,8 @@ s32 textBoxColour;
 s32 textPanelFlags;
 s16 levelCap;
 progRec_t *progRecs;
-u8 *D_800D2C80;
-u8 *D_800D2C74;
+u8 *mapSoundOffsets;
+u8 *mapSoundData;
 
 /* ===== Field: bodies against the party leader and the actors ===== */
 
@@ -3914,7 +3914,7 @@ void Fld_ResetAreaMove( void )
 Fld_LoadMapData
 
 Takes the map data (Sys_GetResource buffer -4): its pointer table at +0x40 gives fldMap's
-map record pointers, progRecs, D_800D2C80 and D_800D2C74; then unk_24 becomes the buffer's
+map record pointers, progRecs, mapSoundOffsets and mapSoundData; then unk_24 becomes the buffer's
 64K base. The exec header (a buffer -4 too) only when the map's unk_2 is set
 ================
 */
@@ -3937,8 +3937,8 @@ void Fld_LoadMapData( void )
     fldMap.unk_70 = fldMap.base[13];
     fldMap.unk_48 = fldMap.base[14];
     progRecs = fldMap.base[15];
-    D_800D2C80 = fldMap.base[16];
-    D_800D2C74 = fldMap.base[17];
+    mapSoundOffsets = fldMap.base[16];
+    mapSoundData = fldMap.base[17];
     fldMap.base = (void **)( (u32)Sys_GetResource( -4 ) & 0xFFFF0000 );
     if ( fldMap.header->hasProgram != 0 ) {
         fldMap.exec = Sys_GetResource( -4 );

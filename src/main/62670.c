@@ -8,7 +8,7 @@
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 partySize;
-u8  D_800D2EDA;
+u8  autoBattleFlags;
 
 // This unit's own .sbss (asm still): tentative definitions, so that GCC reaches them through $gp
 s32     D_800D2A58;
@@ -336,7 +336,7 @@ s32 Btl_StateMonstersAppear( btlCtx_t *ctx )
         }
         break;
     case 1:
-        D_800D2EDA = 0;
+        autoBattleFlags = 0;
         if ( Btl_IsCameraMoving( ctx ) == 0 ) {
             ctx->step++;
             Btl_Reset( ctx, 0xFFFF );
@@ -397,7 +397,7 @@ Btl_StateInput
 
 BTL_STATE_INPUT (invented name, R7): step 0 readies the party units (Btl_IdleParty) and the
 battle menu (Btl_ForEachUnit UNITS_MARK_DOWN); steps 1, 2 wait two frames, then open the menu
-(BTLF_INPUT), unless every unit fights on Auto Battle (D_800D2EDA bits 0 and 1: BTL_STATE_TURN
+(BTLF_INPUT), unless every unit fights on Auto Battle (autoBattleFlags bits 0 and 1: BTL_STATE_TURN
 at once). Once the menu is done (RUNF_MENU clear): the party's choice 2 (party->unk_6)
 runs away (BTL_MSG_RUNS_AWAY; Btl_TryRun says whether it works: BTL_STATE_RUN, or its failed
 part at step 10; gameState.escapes counts the escapes), anything else starts the turn
@@ -416,7 +416,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
         Btl_ForEachUnit( ctx, UNITS_MARK_DOWN );
     } else if ( ctx->step < 3 ) {
         if ( ++ctx->step == 3 ) {
-            if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
+            if ( !( autoBattleFlags & 1 && autoBattleFlags & 2 ) ) {
                 ctx->flags |= BTLF_INPUT;
                 btlStatusBox.state = 0;
             } else {
@@ -425,9 +425,9 @@ s32 Btl_StateInput( btlCtx_t *ctx )
         }
     } else if ( !( runFlags & RUNF_MENU ) ) {
         if ( Btl_IsAllAuto( ctx ) != 0 ) {
-            D_800D2EDA |= 1;
+            autoBattleFlags |= 1;
         } else {
-            D_800D2EDA &= ~1;
+            autoBattleFlags &= ~1;
         }
         ctx->flags &= ~BTLF_INPUT;
         leader = ctx->party->unk_6;
@@ -443,7 +443,7 @@ s32 Btl_StateInput( btlCtx_t *ctx )
             }
         } else {
             Btl_SetState( ctx, BTL_STATE_TURN );
-            D_800D2EDA |= 6;
+            autoBattleFlags |= 6;
         }
     }
 }
@@ -813,7 +813,7 @@ s32 Btl_StateTurnEnd( btlCtx_t *ctx )
         }
         Btl_Reset( ctx, 12 );
         ctx->rounds = ( ++ctx->rounds > 99 ) ? 99 : ctx->rounds;
-        if ( !( D_800D2EDA & 1 && D_800D2EDA & 2 ) ) {
+        if ( !( autoBattleFlags & 1 && autoBattleFlags & 2 ) ) {
             ctx->cam.handler[CAM_EYE] = CAMH_HOME;
             ctx->cam.handler[CAM_AT] = CAMH_HOME;
         }

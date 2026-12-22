@@ -5,7 +5,7 @@
 // drawers of the models' blocks (invented names, R7; placeholder unit name, reports/units.md
 // section 5)
 
-#define D_8012D790_AS_POINTER   /* decision I: see 13CAC.h */
+#define LAYER_GLOW_COUNTS_AS_POINTER  /* decision I: see 13CAC.h */
 #define FUNC_800647A0_UNPROTOTYPED  /* decision A: see Fld_DrawModeChars */
 #include "common.h"
 #include <libapi.h>
@@ -15,10 +15,10 @@
 #include "main/main.h"
 
 // BUG: the original compiled this unit against a pointer declaration of 13CAC's layer counts
-// D_8012D790 (decision I): only the unreachable func_80067714 reads it, as a pointer.
+// layerGlowCounts (decision I): only the unreachable func_80067714 reads it, as a pointer.
 // RULE-EXCEPTION: R2, retail loads it as an s32 * and stores through it; no declaration shared
 // with 13CAC gives those bytes (an array of pointers, struct or union: 13 words differ)
-extern s32              *D_8012D790;    // RULE-EXCEPTION: R2, decision I (see above)
+extern s32              *layerGlowCounts;  // RULE-EXCEPTION: R2, decision I (see above)
 
 // .sbss
 s32 fieldClutAnim;
@@ -552,10 +552,10 @@ void Btl_Init( void )
 ================
 func_80067714
 
-Sets flags 0x3 of ctx, clears the word D_8012D790 points at, and makes the 625 POLY_FT4s of each
-of the two buffers at D_800F7F28 opaque, shaded textured quads in grey ctx->unk_6E96
+Sets flags 0x3 of ctx, clears the word layerGlowCounts points at, and makes the 625 POLY_FT4s of
+each of the two buffers at layerGlowPrims opaque, shaded textured quads in grey ctx->unk_6E96
 
-BUG: D_8012D790 is 13CAC's layer counts; this unit saw it declared as a pointer, so the store
+BUG: layerGlowCounts is 13CAC's layer counts; this unit saw it declared as a pointer, so the store
 goes to whatever a count addresses. Unreachable: its only caller, func_800677E8, is referenced
 nowhere (no jal, data word or address pair in main, UT0.OVR or any CDEF, CDGD or CDSTG entry)
 ================
@@ -567,9 +567,9 @@ void func_80067714( btlCtx_t *ctx )
     s32             i;
 
     ctx->unk_6E78 |= 0x3;
-    *D_8012D790 = 0;
+    *layerGlowCounts = 0;
     for ( buf = 0; buf < 2; buf++ ) {
-        prim = D_800F7F28[buf][0];
+        prim = layerGlowPrims[buf][0];
         for ( i = 0; i < 625; i++, prim++ ) {
             SetPolyFT4( prim );
             SetSemiTrans( prim, 0 );
@@ -646,10 +646,10 @@ Btl_InitCtx
 
 Clears all of ctx and sets up a battle: the colours, vector, turn and matrix from .data, the
 screen offsets (Btl_ResetScreen), and carves the pools: per buffer the POLY_FT3s, sprites and
-DR_MODEs in D_800EB9D8 and the POLY_F3s and lines in D_80106538; the objects, models and parts
-in the second record of the field's quadLists (marked in use and empty, as Fld_InitQuadLists does);
-the part data and vertices in D_800F7F28; the effects and unit objects in the overlay's work
-area; the party's animation buffers, and the party group ctx->groups.group[GROUP_PARTY]
+DR_MODEs in layerTilePrims and the POLY_F3s and lines in layerUpperPrims; the objects, models and
+parts in the second record of the field's quadLists (marked in use and empty, as Fld_InitQuadLists
+does); the part data and vertices in layerGlowPrims; the effects and unit objects in the overlay's
+work area; the party's animation buffers, and the party group ctx->groups.group[GROUP_PARTY]
 ================
 */
 void Btl_InitCtx( btlCtx_t *ctx )
@@ -666,7 +666,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
     ctx->shadowMatrix = btlShadowInit;
     Btl_ResetScreen( ctx );
     for ( i = 0; i < 2; i++ ) {
-        pool = (u8 *)D_800EB9D8[i];
+        pool = (u8 *)layerTilePrims[i];
         btlModelFT3s[i] = (POLY_FT3 *)pool;
         pool += 512 * sizeof( POLY_FT3 );
         btlNumPrims[i] = (POLY_FT4 *)pool;
@@ -674,7 +674,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
         btlDrModes[i] = (DR_MODE *)pool;
     }
     for ( i = 0; i < 2; i++ ) {
-        pool = (u8 *)D_80106538[i];
+        pool = (u8 *)layerUpperPrims[i];
         btlModelF3s[i] = (POLY_F3 *)pool;
         pool += 512 * sizeof( POLY_F3 );
         btlLinePrims[i] = (LINE_G2 *)pool;
@@ -687,7 +687,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
     btlModels = (btlModel_t *)pool;
     pool += 72 * sizeof( btlModel_t );
     btlLineSets = (btlLineSet_t *)pool;
-    pool = (u8 *)D_800F7F28;
+    pool = (u8 *)layerGlowPrims;
     btlLines = (btlLine_t *)pool;
     pool += 256 * sizeof( btlLine_t );
     ctx->shadowVerts = (SVECTOR *)pool;

@@ -6,7 +6,8 @@
 #include "common.h"
 #include "main/712B4.h"
 
-extern u8   D_800D2EDA;             // .sbss common; flags 0x1, 0x2
+extern u8   autoBattleFlags;        // .sbss common: 0x1 every unit is on Auto Battle, 0x6 the
+                                    // round started that way (Btl_StateInput; any button ends it)
 
 extern s32      D_800D2A58;         // .sbss (asm still): Btl_LoadFile's result, once (Btl_StatePartyEnter)
 extern s32      D_800D2A5C;         // .sbss (asm still): the record Btl_StateLoadParty sets up next

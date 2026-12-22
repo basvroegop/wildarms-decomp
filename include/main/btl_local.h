@@ -702,7 +702,7 @@ struct btlCtx_t {
                                            VectorNormal output (Btl_DrawObjs); Btl_DrawShadow
                                            divides vx << 12 by vy */
     MATRIX              shadowCamMatrix; /* Btl_DrawShadow: cam.matrix times shadowMatrix */
-    SVECTOR             *shadowVerts;   /* 1200 vertices at D_800F7F28 + 0x1800 (Btl_InitCtx);
+    SVECTOR             *shadowVerts;   /* 1200 vertices at layerGlowPrims + 0x1800 (Btl_InitCtx);
                                            pad is a flag, Btl_ResetRecords clears it */
     s32                 fieldFlags;     /* not 0: the field is drawn (Btl_Draw); bit 0x2:
                                            fieldColorMove runs (7762C), waited on by 712B4,

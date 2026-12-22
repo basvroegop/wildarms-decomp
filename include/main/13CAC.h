@@ -99,34 +99,35 @@ extern u8               repeatActions[6];   // .data: the padActionMasks entries
 extern s16              repeatCounts[10];   // .data: their hold counters
 extern DVECTOR          iconCorners[4];     // .data: the corners of an item icon
                                             // (Fld_QueueItemIcon)
-extern char             D_800D25AC[];       // .sdata: "UT0", Menu_EnterOverlayScreen's directory
-extern void             **D_800D25B0;       // .sdata: the fixed buffers of Sys_GetResource
-extern u8               *D_800D25B4;
-extern void             **D_800D25B8;
-extern u8               *D_800D25BC;
-extern u8               *D_800D25C0;
-extern u8               *D_800D25C4;
-extern u8               *D_800D25C8;
-extern void             **D_800D25CC;
-extern u8               *D_800D25D0;
-extern u8               *D_800D25D4;
-extern void             **D_800D25D8;
-extern u8               *D_800D25DC;
+extern char             ut0FileName[];      // .sdata: "UT0", Menu_EnterOverlayScreen's directory
+extern void             **syBuffer;         // .sdata: the fixed buffers of Sys_GetResource
+                                            // (named after what it puts in them, R7)
+extern u8               *vabBodyBuffer;
+extern void             **pcBuffer;
+extern u8               *newGameBuffer;
+extern u8               *vabHeadBuffer;
+extern u8               *seqBuffer;
+extern u8               *mapDataBuffer;
+extern void             **mapImagesBuffer;
+extern u8               *mapSoundsBuffer;
+extern u8               *mapCellsBuffer;
+extern void             **chBuffer;
+extern u8               *utBuffer;
 extern s32              resetHeld[2];       // .sdata: frames the reset buttons are held (only
                                             // [0] is used)
 extern s16              scrollBounds[4];    // .sbss common: the bounds of Fld_EnterRect's
                                             // rectangle, x0, z0, x1, z1 ([1].. absolute)
 extern void             *lastResource;      // .sbss commons: the last result of Sys_GetResource,
-extern s32              mapImagesEnd;       // the entry of D_800D25CC after the map's images
+extern s32              mapImagesEnd;       // the entry of mapImagesBuffer after the map's images
                                             // (Fld_LoadMapImages: the images loaded + 6),
-extern s32              D_800D2EF8;         // and the last 400..499 resource and its entry
-extern s32              D_800D2F00;
+extern s32              lastMapResource;    // and the last 400..499 resource and its entry
+extern s32              lastMapResourceEntry;
 extern u8               fldLayerCount;      // .sbss common: records used in fldLayers
 extern s32              padActions;         // .sbss common: the game's action bits of the frame
                                             // (Sys_ReadPads; -1: reset)
-extern s32              D_800D2F30;         // .sbss common: Sys_ReadPads copies padActions
+extern s32              padActionsCopy;     // .sbss common: Sys_ReadPads copies padActions
 extern u8               bgB;                // .sbss commons: the background colour
-extern u8               D_800D2F48;         // Fld_SetBgColour keeps; D_800D2F48: 15 while the
+extern u8               layerTileSize;      // Fld_SetBgColour keeps; layerTileSize: 15 while the
 extern u8               bgG;                // view moves, else 16 (Fld_UpdateLayers)
 extern u8               bgR;
 extern u8               placeNameRise;      // .sbss common: the rise of the place name
@@ -142,52 +143,54 @@ extern quadList_t       quadLists[2];
 extern LINE_F2          ropeLines[2][2];    // per quad list and frame buffer: the rope
                                             // (Fld_InitQuadLists, Fld_RunAnim)
 extern DR_AREA          quadAreas[2][256];  // per frame buffer (Fld_AddQuadLists); guess: 256
-extern POLY_F4          D_8011FB40[2][2];   // per fldWindows window, per frame buffer
-extern lineF5_t         D_8012D670[2][2];   // the outline of each fldWindows window, per frame
+extern POLY_F4          fldWindowBoxes[2][2];  // per fldWindows window, per frame buffer
+extern lineF5_t         fldWindowLines[2][2];  // the outline of each fldWindows window, per frame
                                             // buffer
-extern DR_AREA          D_8011FE20[2];      // Gfx_AddScreenArea
+extern DR_AREA          screenAreaPrims[2];  // Gfx_AddScreenArea
 extern screenFade_t     screenFade;
 extern fldLayer_t       fldLayers[2];       // the .bss of the records is not split yet
-extern DR_AREA          D_80120268[2];      // the draw areas of Gfx_AddDrawArea, per frame buffer
+extern DR_AREA          drawAreaPrims[2];   // the draw areas of Gfx_AddDrawArea, per frame buffer
 extern fldWindow_t      fldWindows[];
 extern fldBorder_t      layerBorders[2];    // per fldLayers record
 // per fldLayers record and frame buffer ([layer][buf]): counts of the layer drawing
 // (Fld_DrawLayer, Fld_DrawLayerGlow, Fld_DrawWorldLayer); Fld_PlaceWindowGrid clears layer 1's
-// (placeholder names, R7; owners open: rest_bss)
-extern s32              D_8012D750[2][2];
-extern s32              D_8012D780[2][2];
-// D_8012D790: 13CAC's layer counts. The dead battle functions 55710 func_80067714 and 6491C
+// (invented names, R7; owners open: rest_bss)
+extern s32              layerQuadCounts[2][2];
+extern s32              layerTileCounts[2][2];
+// layerGlowCounts: 13CAC's layer counts. The dead battle functions 55710 func_80067714 and 6491C
 // func_800770C4 were compiled against another declaration, a pointer (decision I in AGENTS.md):
-// those two units define D_8012D790_AS_POINTER and declare it themselves
-#ifndef D_8012D790_AS_POINTER
-extern s32              D_8012D790[2][2];
+// those two units define LAYER_GLOW_COUNTS_AS_POINTER and declare it themselves
+#ifndef LAYER_GLOW_COUNTS_AS_POINTER
+extern s32              layerGlowCounts[2][2];
 #endif
-extern s32              D_8012DAA8[2][2];
+extern s32              layerUpperCounts[2][2];
 // per layer and frame buffer: where the layer's primitives start in the pools; [i + 1] is
-// layer i's D_8012D780, D_8012DAA8, D_8012D790 after its last full draw (Fld_UpdateLayers)
-extern s32              D_8012D800[3][2];
-extern s32              D_8012DB00[3][2];
-extern s32              D_8012D848[3][2];
+// layer i's layerTileCounts, layerUpperCounts, layerGlowCounts after its last full draw
+// (Fld_UpdateLayers)
+extern s32              layerTileStarts[3][2];
+extern s32              layerUpperStarts[3][2];
+extern s32              layerGlowStarts[3][2];
 
 // read only by this unit's C so far (owners open)
 extern u32              padHeld;            // the buttons held (Sys_ReadPads)
 extern u32              padHeldLast;        // last frame's padHeld
 extern s32              padReleased;        // Sys_ReleasedButtons of them
-extern s32              D_800D2F64;         // func_800258EC of the buttons pressed
-extern s32              D_800D2F68;
+extern s32              padHookResult;      // func_800258EC of the buttons pressed
+extern s32              padHookHeld;
 extern s16              placeNameW;         // the place name's width (Fld_DrawPlaceName)
 extern SPRT             placeNameSprts[2];  // the place name, per frame buffer
 extern DR_MODE          placeNameModes[2];
 // the layers' primitive pools, per frame buffer and layer, and their flags (also 55710, 6824C).
 // guess: [buf][layer][n]. Fld_InitLayerPrims sets them up per layer, but the draws index a layer
-// from its start in the buffer (D_8012D800, D_8012D848, D_8012DB00; layer 1 starts where layer 0
-// ends), as [buf][0][start + k]; [2][630] is byte-identical for every user (lane main-11)
-extern POLY_FT4         D_800EB9D8[2][2][315];
-extern u8               D_80104F70[2][2][315];
-extern POLY_FT4         D_800F7F28[2][2][315];  // semi-transparent
-extern u8               D_8010E1B8[2][2][315];
-extern POLY_FT4         D_80106538[2][2][196];
-extern u8               D_8010EB20[2][2][196];
+// from its start in the buffer (layerTileStarts, layerGlowStarts, layerUpperStarts; layer 1 starts
+// where layer 0 ends), as [buf][0][start + k]; [2][630] is byte-identical for every user (lane
+// main-11)
+extern POLY_FT4         layerTilePrims[2][2][315];
+extern u8               layerTileFlags[2][2][315];
+extern POLY_FT4         layerGlowPrims[2][2][315];  // semi-transparent
+extern u8               layerGlowFlags[2][2][315];
+extern POLY_FT4         layerUpperPrims[2][2][196];
+extern u8               layerUpperFlags[2][2][196];
 extern fldLayerGrid_t   layerGrids[2];      // the layers' grid points (fldLayer_t.unk_38)
 extern DVECTOR          layerPoints[2][353];    // their screen points (fldLayer_t.unk_3C)
 extern mouseCursor_t    mouseCursor[2];     // .bss: per frame buffer
@@ -221,7 +224,7 @@ s32  func_800258EC( u32 pressed );
 s32  Sys_ReadPads( void );                  // reads the controllers; returns padActions (-1:
                                             // reset), falling off the end (main tests it)
 s32  Sys_GetPadActions( void );
-s32  func_8002652C( void );                 // D_800D2F30
+s32  func_8002652C( void );                 // padActionsCopy
 void Gfx_AddMouseCursor( u_long *ot, s32 i );
 
 /* ===== The view ===== */
