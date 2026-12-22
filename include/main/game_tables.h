@@ -312,7 +312,7 @@ extern char             *menuCaptions[];    // the main menu icons' captions ("I
                                             // "Skill: Use innate skill", ..; 472B0)
 extern char             *btlCmdCaptions[11]; // the captions of the battle commands, by their
                                             // unk_15 ("Fight: Attack the enemy." ..; 7EDCC)
-extern char             *D_8001D5F4;        // "Force limited to once a turn!" (7EDCC, 858BC)
+extern char             *forceOnceText;     // "Force limited to once a turn!" (7EDCC, 858BC)
 extern itemName_t       *itemNames[256];    // by item id: icon palette and name
 extern char             *itemHelp[256];     // by item id: "Recover 200HP.", ..
 extern itemDef_t        itemDefs[256];      // by item id
@@ -340,7 +340,7 @@ extern menuEntry_t      *itemMenuEntries[]; // the item window's list: "Use/Trad
 
 // the labels of the option pages (Menu_OptionPageDraw), page n for entry n of optionEntries; the
 // first character of each is skipped when shown
-extern char             *D_80017D90;        // page 0: "Stereo", a leftover (the entry opens
+extern char             *stereoText;        // page 0: "Stereo", a leftover (the entry opens
                                             // MSCREEN_CONTROLLER instead)
 extern char             *soundLabels[2];    // page 2: "Stereo", "Mono" (gameSettings.soundMode)
 extern char             *cursorLabels[2];   // page 4, first row: "Return", "Memory"
@@ -363,22 +363,23 @@ extern char             *itemMenuHelp[];    // help of itemMenuEntries: "Item ma
 extern char             *equipTexts[];      // the equip window's help: [EQUIP_*] "Nothing
                                             // equipped.", [5] "Auto equip weapons and armor.",
                                             // [6] "Remaining bullets", [7], [8] "MP consumption"
-extern char             *D_80017FAC[];      // { "-------", "Cannot select." } (4E220, 515FC)
+extern char             *noneTexts[];       // { "-------", "Cannot select." } (4E220, 515FC)
 extern char             *placeNames[];      // the place names, "Filgaia", "Elw World", "Surf
                                             // Village", .., by map (4F968's pages OPTION_MAP and
                                             // OPTION_TELEPORT)
-extern char             *D_80019128[];      // messages: a flag byte (1: with sound 3), then the
-                                            // text (UT0.OVR's Card_ShowMessage)
-extern char             *D_8001945C[21];    // the colour screen's texts ("Item" .. "Icon");
+extern char             *cardMessages[];    // "Copy save data to..", ..: a flag byte (1: with sound
+                                            // 3), then the text (UT0.OVR's Card_ShowMessage)
+extern char             *iconEditorTexts[21];  // the colour screen's texts ("Item" .. "Icon");
                                             // [20] is a message argument (UT0.OVR)
-extern char             *D_80019528[10];    // the button screen's texts ("0 Corner" ..
+extern char             *windowEditorTexts[10];  // the button screen's texts ("0 Corner" ..
                                             // "Window"); [9] is a message argument (UT0.OVR)
 extern teleportPlace_t teleportPlaces[];
 extern u8               hiddenMaps[];       // the maps the page OPTION_MAP leaves out: 25 (no
                                             // program), then 0xFF
 extern charLevel_t      *charLevels[];      // per character id, its table of levels
-extern char             *D_800195B0[22];    // messages: [20] and [21] are 97C70's titles,
-                                            // [0] and [2]..[7] the load screen's (UT0.OVR)
+extern char             *cardTexts[22];     // "Checking Memory card.", ..; [20] and [21] are
+                                            // 97C70's titles, [0] and [2]..[7] the load screen's
+                                            // (UT0.OVR)
 extern s16              armAttackUps[][8];  // the attack an ARM's attack level adds, per ARM
                                             // id and level (Game_GetArmAttack)
 extern u16              armUpgradeCosts[][7][3]; // the Gella of the next level, per ARM id,

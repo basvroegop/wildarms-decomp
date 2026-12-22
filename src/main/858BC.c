@@ -653,9 +653,9 @@ s32 Btl_CanPaySpell( btlUnit_t *unit, s32 id )
 Btl_PickMonsterSkill
 
 A monster's default command: with the chance aiRunRates[0] in 100 CMD_RUN_AWAY (with the chance
-aiRunRates[1]) or CMD_RESTLESS; else the skill D_800D2D34 when it is set; else one of its eight
-skills by a roll weighted with aiSkillRates, a spell only when the unit can pay for it; an empty
-skill (0xFF) or the last one is a plain attack (CMD_ENEMY_ATTACK)
+aiRunRates[1]) or CMD_RESTLESS; else the skill forcedEnemySkill when it is set; else one of its
+eight skills by a roll weighted with aiSkillRates, a spell only when the unit can pay for it; an
+empty skill (0xFF) or the last one is a plain attack (CMD_ENEMY_ATTACK)
 ================
 */
 void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
@@ -675,11 +675,12 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
         unit->cmd->unk_2 = 0xFF;
         return;
     }
-    if ( D_800D2D34 >= 0 ) {
-        unit->cmd->kind = Btl_IsEnemySkillSpell( D_800D2D34 ) ? CMD_ENEMY_SPELL : CMD_ENEMY_SKILL;
-        unit->cmd->action = D_800D2D34;
+    if ( forcedEnemySkill >= 0 ) {
+        unit->cmd->kind = Btl_IsEnemySkillSpell( forcedEnemySkill ) ? CMD_ENEMY_SPELL
+                                                                    : CMD_ENEMY_SKILL;
+        unit->cmd->action = forcedEnemySkill;
         for ( i = 0; i < 8; i++ ) {
-            if ( unit->def->skills[i] == D_800D2D34 ) {
+            if ( unit->def->skills[i] == forcedEnemySkill ) {
                 unit->cmd->unk_2 = i;
                 return;
             }

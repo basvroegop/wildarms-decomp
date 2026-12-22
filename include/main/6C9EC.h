@@ -167,7 +167,7 @@ void Btl_WakeUp( btlCtx_t *ctx, btlUnit_t *unit );
 /* ===== The Force gauge ===== */
 void Btl_GainForce( btlUnit_t *unit, s32 kind );
 s32  Btl_UpdateGauge( btlUnit_t *unit, s32 kind );
-void Game_InitForces( void );       // every party slot's gameState.forces from D_800D2CAC
+void Game_InitForces( void );       // every party slot's gameState.forces from startForce
 
 /* ===== Hits taken ===== */
 s32  Btl_StartTakeHit( btlCtx_t *ctx, btlUnit_t *unit, s32 flags );    // no value (implicit int)

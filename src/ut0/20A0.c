@@ -84,16 +84,16 @@ Shows message id in the text box; message 6 gets the title of the card's file fi
 */
 void Card_ShowMessage( s16 id, s16 file, s16 card )
 {
-    if ( *D_80019128[id] == 1 ) {
+    if ( *cardMessages[id] == 1 ) {
         Snd_Play( 3 );
     }
     if ( id == 6 ) {
-        memcpy( D_80019128[6] + 1, cardDirs[card][file].title, sizeof( cardDirs[0][0].title ) );
-        memcpy( D_80019128[6] + 0x22, cardDirs[card][file].title2,
+        memcpy( cardMessages[6] + 1, cardDirs[card][file].title, sizeof( cardDirs[0][0].title ) );
+        memcpy( cardMessages[6] + 0x22, cardDirs[card][file].title2,
                 sizeof( cardDirs[0][0].title2 ) );
-        Menu_OpenTextBox( &textBox, D_80019128[6] + 1, NULL, textColour | 0x380 );
+        Menu_OpenTextBox( &textBox, cardMessages[6] + 1, NULL, textColour | 0x380 );
     } else {
-        Menu_OpenTextBox( &textBox, D_80019128[id] + 1, NULL, textColour | 0x300 );
+        Menu_OpenTextBox( &textBox, cardMessages[id] + 1, NULL, textColour | 0x300 );
     }
 }
 
@@ -646,9 +646,9 @@ void Card_FileScreenFrame( s32 pad )
                 break;
             case 0x64:
                 if ( D_801BE4B0 == 2 || D_801BE4B0 == 3 ) {
-                    Menu_DrawText( D_800195B0[16], 0x100, 500, 17, 0, textColour | 0x300 );
+                    Menu_DrawText( cardTexts[16], 0x100, 500, 17, 0, textColour | 0x300 );
                 } else {
-                    Menu_DrawText( D_800195B0[17], 0x100, 500, 15, 0, textColour | 0x300 );
+                    Menu_DrawText( cardTexts[17], 0x100, 500, 15, 0, textColour | 0x300 );
                 }
                 D_801BFA16++;
                 break;
@@ -924,7 +924,7 @@ void Card_FileScreenFrame( s32 pad )
             }
             break;
         case 110:
-            Menu_DrawText( D_800195B0[19], 0x100, 500, 12, 0, textColour | 0x300 );
+            Menu_DrawText( cardTexts[19], 0x100, 500, 12, 0, textColour | 0x300 );
             D_801BFA1E++;
             break;
         case 111:

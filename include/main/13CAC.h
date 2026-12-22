@@ -137,7 +137,7 @@ extern u8               placeNameRise;      // .sbss common: the rise of the pla
 #ifndef GRAPPLE_ROPE_AS_ARRAY
 extern RECT             grappleRope;        // .sbss common: the Grapple's rope, from (x, y) to
                                             // (w, h): Fld_EffectGrapple (2D704) sets 0, 0,
-                                            // D_800D305C, D_800D3060; Fld_RunAnim draws it
+                                            // grappleReachX, grappleReachZ; Fld_RunAnim draws it
 #endif
 extern quadList_t       quadLists[2];
 extern LINE_F2          ropeLines[2][2];    // per quad list and frame buffer: the rope

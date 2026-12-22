@@ -19,7 +19,7 @@ extern s16              battleMenuRingSound; // RULE-EXCEPTION: R2, decision N (
 // EU's code adds +0x194 to the address of scriptBlock
 extern scriptBlockExt_t scriptBlock;     // RULE-EXCEPTION: R2, decision R
 
-CVECTOR D_800D287C = { 0x20, 0x00, 0x40, 0x00 };
+CVECTOR beatenLightColor = { 0x20, 0x00, 0x40, 0x00 };
 
 s32 D_800D2AB0;                     /* .sbss: this unit reaches them through $gp */
 u8 D_800D2AB8;
@@ -898,7 +898,7 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             MATRIX  shape = { { { 2, 0, 0 }, { 0, 1, 0 }, { 1, 1, 2 } }, { 0, 0, 0 } };
             CVECTOR pair;
 
-            pair = D_800D287C;
+            pair = beatenLightColor;
             for ( i = 0; i < 3; i++ ) {
                 for ( j = 0; j < 3; j++ ) {
                     shape.m[i][j] *= obj->view.scale.vy;

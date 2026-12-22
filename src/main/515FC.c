@@ -31,7 +31,7 @@ void Menu_ToolsWinOpen( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *pane
 
     Game_TestFlag( win->mode + 500 );
     if ( Game_TestFlag( win->mode + 500 ) ) {
-        str = D_80017FAC[1];
+        str = noneTexts[1];
     } else {
         str = placeNames[gameState.charMaps[win->mode]];
     }

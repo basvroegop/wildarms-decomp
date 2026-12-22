@@ -310,7 +310,7 @@ modules en alle workers:
   de sprite, `stripSpeeds`/`stripOffsets`), `Fld_PlayerFrame`, `leaderShadow` (was `D_800E1110`), `windowsOn`/`windowsDelay`,
   `fldRunning`, `toolRequest`, `vehicleBoarded`, `dirPadBits`, `sectorDirs`. Kaart en voorgestelde bestanden in
   `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_80030ED8` (geen caller), `func_80032964`
-  (leeg), `D_80117A34`/`D_80117A38` (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
+  (leeg), `groundSlippery` (was `D_80117A34`)/`groundSlipperyLast` (was `D_80117A38`) (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
   moeten) en de geluiden van 281D4 die `Fld_DoMapRequests` zet (`stepSound` (was `D_800D2604`) ..).
 - **Naamronde 121 (lane 121, 2026-12-22): units 55710, 6491C, 6824C.** Het frame, het tekenen en de camera van het
   gevecht, in 12 + 7 + 12 banners (R33). 55710: de debugmeter van main (`Sys_InitMeter` .. `Sys_DebugKeys`, `meterBar_t`),
@@ -347,7 +347,7 @@ modules en alle workers:
   Boot en opening volgen voor hun stand-ins (`Fld_ReloadMap`, `Sys_InitPads`, `Sys_StopPads`, `Sys_GetResource`).
   Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_800258EC`
   (lege hook), `func_8002652C` (geeft de kopie `padActionsCopy` (was `D_800D2F30`)); de soorten 6..11 en 13 van de effecten (geen naam, geen
-  bewijs); globals `syBuffer` (was `D_800D25B0`)..`utBuffer` (was `D_800D25DC`) (de vaste buffers), `D_800D305C`/`D_800D3060`, `layerTileSize` (was `D_800D2F48`).
+  bewijs); globals `syBuffer` (was `D_800D25B0`)..`utBuffer` (was `D_800D25DC`) (de vaste buffers), `grappleReachX` (was `D_800D305C`)/`grappleReachZ` (was `D_800D3060`), `layerTileSize` (was `D_800D2F48`).
 - **Naamronde 123 (lane 123, 2026-12-22): units 48D0C, 4A38C, 4C9D8, 4E220, 546B4 (en 472B0, 515FC).** De vensters van het
   hoofdmenu, parallel aan de gevechtsvensters van ronde 119: per venster `Menu_XxxWinOpen/Close/Update/Draw` met
   `xxxWinPanels`/`Rects`/`Handlers`: party (`Menu_PartyWin*`, met het partymenu `Menu_RunPartyMenu`), Item en het itemmenu
@@ -363,7 +363,7 @@ modules en alle workers:
   rechthoekrecord, dat zes mapprogramma's zetten) en de overgang naar het gevecht (`Btl_StartWipe`, `Btl_DrawWipe`,
   `wipe*`). Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. De vensteropties (0x100, 0x1000,
   0x8000) en de modes (100.., 200..) blijven getallen. Zonder duidelijke rol: `func_8005C054` (leeg), `Menu_SetAutoBattleListLen` (was `func_800458BC`) (zet
-  alleen de lijstlengte op 6), `D_80017FAC`, `encounterSound` (was `D_8010E158`) (het geluid van een gevecht, maar in het bereik van `scriptBlock` (was `D_8010DFB8`))
+  alleen de lijstlengte op 6), `noneTexts` (was `D_80017FAC`), `encounterSound` (was `D_8010E158`) (het geluid van een gevecht, maar in het bereik van `scriptBlock` (was `D_8010DFB8`))
   en zeven statics van de overgang die gezet maar nooit gelezen worden (`D_800D29F8`..`D_800D2A0C`, `D_800D2A14`).
 - **Naamronde 124 (lane 124, 2026-12-22): units 7EDCC, 97C70, 4F968, 966F8, 9E058.** 7EDCC: het gevechtsmenu
   (`Btl_InitMenu`, `Btl_RunMenu`, `Btl_CloseMenu` met `MENUCLOSE_*`, de twee ringen `battleMenuIcons`/`ringCol`/`ringRow`, het
@@ -381,7 +381,7 @@ modules en alle workers:
   `CTRLROW_*`, `CTRLTEXT_*`) en `Menu_DrawMagicMap` (`mapDots`). Nieuw in `MSCREEN_*`: `MAGIC_GUILD`, `RELOAD`,
   `CONTROLLER`; 13 en 14 zijn van 9EC7C en houden hun nummer. Kaart en voorgestelde bestanden in `reports/units.md` (§5);
   geen grens verlegd (aanwijzingen: `7D52C | 7EDCC` eerder, `966F8` vanaf 0x800A792C, `9E058 | 9EC7C` op 0x800AF580). Geen
-  functie van deze units houdt `func_`. Zonder duidelijke rol: `D_80017D90` (het label "Stereo" op de pagina Controller, een
+  functie van deze units houdt `func_`. Zonder duidelijke rol: `stereoText` (was `D_80017D90`) (het label "Stereo" op de pagina Controller, een
   restant), `D_800D2718` (een literal van een draft) en de gedeelde records `scriptBlock` (was `D_8010DFB8`), `viewClip` (was `D_80120340`), `padBlock` (was `D_8012D228`),
   `frameTimer` (was `D_801322B8`); de knopbits (0x4000, 0x200000, ..) blijven getallen.
 - **Naamronde 125 (lane 125, 2026-12-22): units 281D4, 12B34, 1E30C, 10770, 11D28.** 281D4: de actors van een map, in acht
@@ -680,7 +680,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   aangrenzende globals (displaymasker, vorig masker, buffer) zijn één struct `displayState_t` (was `unk80104F00_t`) in `11D28.h`; `main()` is matched.
 - **N. De records op `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C`: twee declaraties, zoals besluit I (besluit van de gebruiker,
   2026-12-07).** De header houdt de record-struct van 8 bytes (7EDCC leest `unk_6`). Units die het veld op +6 alleen als
-  losse `s16` lezen (1EEF4 `func_80036AFC`: `D_800D2E0A`; 712B4 `Btl_PartyAim` (was `func_8008225C`), 74684 `Btl_MonsterStartSkill` (was `func_800871B4`): `D_800D2DFA`;
+  losse `s16` lezen (1EEF4 `func_80036AFC`: `grappleStepZ` (was `D_800D2E0A`); 712B4 `Btl_PartyAim` (was `func_8008225C`), 74684 `Btl_MonsterStartSkill` (was `func_800871B4`): `D_800D2DFA`;
   `partyMenuRequest` (was `D_800D2E12`) waar dat geldt) verbergen de struct-declaratie met een guard-macro in de header en declareren de losse
   global zelf, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision N` op de declaratieregel. Elke unit alleen als de
   bytes het tonen. (Nu `battleMenuRing`/`mainMenuRing`/`partyMenuRing` met de guards `BATTLE_MENU_RING_AS_FIELDS`,
@@ -697,11 +697,11 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   haar familie (`RECT rects[2]`, `UnkEffectEntry_80087A74 entries[17]`), als `make eucheck` het gat als **source** indeelt.
   Het label noemt type, aantal en het EU-bewijs. Zonder EU-bevestiging (eu-only, mixed zonder EU-deel) blijft het open.
 - **R. Twee views op één global, zoals I en N (besluit van de gebruiker, 2026-12-12).** 2D704 ziet `grappleRope` (was `D_800D2CA0`) als groter
-  object (`Fld_EffectGrapple` (was `func_80041AE8`)), 1EEF4 ziet `D_80117A38` zo (`Fld_StepDash` (was `func_800329B8`)). Die unit verbergt de header-declaratie met een
+  object (`Fld_EffectGrapple` (was `func_80041AE8`)), 1EEF4 ziet `groundSlipperyLast` (was `D_80117A38`) zo (`Fld_StepDash` (was `func_800329B8`)). Die unit verbergt de header-declaratie met een
   guard en declareert de global zelf als array, met een `BUG`-label en `// RULE-EXCEPTION: R2, decision R`. Alleen waar de
   bytes het tonen. Ongesized (`extern RECT D_800D2CA0[];`) waar de bytes alleen tonen dat het object niet klein is en geen
   grootte (een gesizede `s32[3]` zou libcd's `D_80117A3C` overlappen); dit is de enige toegestane vorm van `extern x[]`, en
-  alleen onder deze guard. Uitgevoerd 2026-12-12 (`GRAPPLE_ROPE_AS_ARRAY` (was `D_800D2CA0_AS_ARRAY`), `D_80117A38_AS_ARRAY`). **Uitgebreid (gebruiker,
+  alleen onder deze guard. Uitgevoerd 2026-12-12 (`GRAPPLE_ROPE_AS_ARRAY` (was `D_800D2CA0_AS_ARRAY`), `GROUND_SLIPPERY_LAST_AS_ARRAY` (was `D_80117A38_AS_ARRAY`)). **Uitgebreid (gebruiker,
   2026-12-13):** R geldt ook voor de eigenaar zelf als er maar één view is, mits US en EU het object als groot behandelen
   (6C9EC `D_800C9468_AS_ARRAY`, `func_8007F42C`).
 - **S. Een local met een handleradres (besluit van de gebruiker, 2026-12-12): geaccepteerd als EU het bevestigt.** 55710

@@ -16,7 +16,7 @@ extern s32 (*monsterHandlers[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 // the 64 rays of a beaten monster (Btl_StepBeatenRays; this unit's .bss, still asm; invented name,
 // R7)
 extern btlRay_t beatenRays[64];
-extern CVECTOR D_800D287C;          // .sdata (defined in 74684.c)
+extern CVECTOR beatenLightColor;    // .sdata (defined in 74684.c)
 extern s32  D_800D2AB0;             // .sbss (tentative definition in 74684.c): 0x20 when the hit
                                     // Btl_MonsterReact shows is an ARM's or a Fast Draw's, else -1
 extern u8   D_800D2AB8;             // .sbss (tentative definition in 74684.c); counted up by

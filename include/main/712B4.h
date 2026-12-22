@@ -9,7 +9,7 @@
 // A model's texture place and files (invented names, R7): the texture page and CLUT that
 // Btl_SetMeshTexture points the model at, and the files of Btl_GetFile. 62670's
 // Btl_StateLoadParty and Btl_PartyGuardian step one record to the next party member's (tx by 64,
-// cy by 1, files by D_800C9570[i])
+// cy by 1, files by partyFileSteps[i])
 typedef struct {
     u16 tx;                         /* the texture page, x */
     u16 ty;
@@ -21,7 +21,7 @@ typedef struct {
 
 extern btlModelTex_t guardianModel; // .data (still asm): the Guardian's model, btlObjs[11]
                                     // (Btl_PartySummon); files[0], [1] two kind-6 files
-extern s32  D_800C9570[3];          // .data (still asm)
+extern s32  partyFileSteps[3];      // .data (still asm)
 
 // read only by this unit's C so far (owners open)
 extern actionFiles_t *actionFiles;  // .sbss common: the files of the action under way

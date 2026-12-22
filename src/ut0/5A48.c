@@ -9,7 +9,7 @@
 Card_DrawSaveScreen
 
 Draws the save screen's panels (Card_OpenSaveScreen opens it) to ot, buf: in state 5 the three party
-panels; else the message panels of states 1, 3 and 4, the mode buttons (D_800D2DF0, the one of
+panels; else the message panels of states 1, 3 and 4, the mode buttons (saveScreenMode, the one of
 D_801BF3E8 lit), the two cards and their saves, the cursor, and the chosen save's party,
 levels, name and play time. Nothing in state CARD_STEP_DONE
 ================
@@ -54,7 +54,7 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
             if ( j == 1 ) {
                 startCharPanels[1].bright = 0x80;
                 textSpacing.advance = -8;
-                Menu_Printf( -8, 0x66, textColour, 0, D_800195B0[8] );
+                Menu_Printf( -8, 0x66, textColour, 0, cardTexts[8] );
                 Menu_SetTPage( 0x3C0, 0x100 );
                 Menu_SetTPage( 0x180, 0x100 );
             }
@@ -75,9 +75,9 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
         Menu_DrawPanel( &saveAskPanel, ot, buf, 0 );
     }
     if ( D_801BFA02 == 3 ) {
-        u = ( D_800D2DF0 == 1 ) ? 0 : 0x58;
+        u = ( saveScreenMode == 1 ) ? 0 : 0x58;
         w = 0x40;
-        if ( D_800D2DF0 == 1 ) {
+        if ( saveScreenMode == 1 ) {
             w = 0x58;
         }
         Menu_DrawSprt( ( saveAskRect.w - w ) / 2, 0x10, w, 0xC, u, 0xF4, 0x3C0, 0x10F );
@@ -94,7 +94,7 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     if ( D_801BFA02 == 4 ) {
         if ( D_801BFA1E < 101 ) {
             i = 0x60;
-            if ( D_800D2DF0 == 1 ) {
+            if ( saveScreenMode == 1 ) {
                 i = 0x58;
             }
             Menu_DrawSprt( ( 0xA0 - i ) / 2, 0x1A, i, 0xC, 0, 0xF4, 0x3C0, 0x10F );
@@ -114,7 +114,7 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
     } else {
         i = 0x80;
     }
-    switch ( D_800D2DF0 ) {
+    switch ( saveScreenMode ) {
     case 0:
         saveSlotsPanel.bright = ( D_801BF3E8 == 0 ) ? i : 0x40;
         Menu_DrawSprt( 0, -0x10, 0x60, 0x10, 0xA0, 0x28, 0x1A0, 0x1E7 );
@@ -246,7 +246,7 @@ void Card_DrawSaveScreen( u_long *ot, s32 buf )
 Card_OpenSaveScreen
 
 Opens the save screen: the memory card events, its panels and frame style, the state (mode in
-D_800D2DF0; a demo build starts at state 5), all saves unknown (-2), the empty icon and the
+saveScreenMode; a demo build starts at state 5), all saves unknown (-2), the empty icon and the
 messages
 ================
 */
@@ -255,7 +255,7 @@ void Card_OpenSaveScreen( u8 mode )
     s32 i;
     s32 j;
 
-    D_800D2DF0 = mode;
+    saveScreenMode = mode;
     Card_OpenEvents();
     Menu_OpenPanel( &saveSlotsPanel, &saveSlotsRect, PANELF_INSTANT );
     panelStyles[1].tpage = 0x36;
@@ -289,13 +289,13 @@ void Card_OpenSaveScreen( u8 mode )
     // constants, so the bytes are the same either way
     Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
     Gfx_LoadImage( saveBlock, 0x182, 0x108, 8, 32 );
-    Menu_DrawText( (u8 *)D_800195B0[0], 0, 500, 26, 0, 0x304 );
-    Menu_DrawText( (u8 *)D_800195B0[2], 0x80, 500, 29, 0, textColour | 0x300 );
-    Menu_DrawText( (u8 *)D_800195B0[3], 0xC0, 500, 32, 0, textColour | 0x300 );
-    Menu_DrawText( (u8 *)D_800195B0[4], 0x100, 500, 24, 0, textColour | 0x300 );
-    Menu_DrawText( (u8 *)D_800195B0[5], 0x190, 0x100, 21, 0, 0x303 );
-    Menu_DrawText( (u8 *)D_800195B0[6], 0x190, 0x10C, 21, 0, 0x303 );
-    Menu_DrawText( (u8 *)D_800195B0[7], 0x190, 0x118, 21, 0, 0x303 );
+    Menu_DrawText( (u8 *)cardTexts[0], 0, 500, 26, 0, 0x304 );
+    Menu_DrawText( (u8 *)cardTexts[2], 0x80, 500, 29, 0, textColour | 0x300 );
+    Menu_DrawText( (u8 *)cardTexts[3], 0xC0, 500, 32, 0, textColour | 0x300 );
+    Menu_DrawText( (u8 *)cardTexts[4], 0x100, 500, 24, 0, textColour | 0x300 );
+    Menu_DrawText( (u8 *)cardTexts[5], 0x190, 0x100, 21, 0, 0x303 );
+    Menu_DrawText( (u8 *)cardTexts[6], 0x190, 0x10C, 21, 0, 0x303 );
+    Menu_DrawText( (u8 *)cardTexts[7], 0x190, 0x118, 21, 0, 0x303 );
 }
 
 /*
@@ -401,7 +401,7 @@ void Card_SaveScreenFrame( s32 pad )
         case 3:
             if ( D_801BFA08[curCard] == CARD_UNFORMATTED ) {
                 scriptBlock.vars[0].n = curCard + 1;
-                Menu_DrawText( (u8 *)D_800195B0[1], 0x40, 500, 29, 0, 0x304 );
+                Menu_DrawText( (u8 *)cardTexts[1], 0x40, 500, 29, 0, 0x304 );
                 D_801BE4B0 = 1;
                 D_801BE4B4 = 1;
                 D_801BFA1E++;
@@ -414,7 +414,7 @@ void Card_SaveScreenFrame( s32 pad )
                 D_801BE4B0 = 2;
                 D_801BFA1E++;
                 scriptBlock.vars[0].n = curCard + 1;
-                Menu_DrawText( (u8 *)D_800195B0[11], 0x40, 500, 26, 0, 0x304 );
+                Menu_DrawText( (u8 *)cardTexts[11], 0x40, 500, 26, 0, 0x304 );
                 if ( D_801BE4B4 != 0 ) {
                     D_801BFA1E = 9;
                     D_801BE4B0 = 0;
@@ -588,7 +588,7 @@ void Card_SaveScreenFrame( s32 pad )
             }
         }
         if ( pad & 0x20000 ) {
-            switch ( D_800D2DF0 ) {
+            switch ( saveScreenMode ) {
             case 0:
                 if ( ++D_801BF3E8 >= 3 ) {
                     D_801BF3E8 = 2;
@@ -609,14 +609,15 @@ void Card_SaveScreenFrame( s32 pad )
             }
         }
         if ( pad & 0x200000 ) {
-            if ( ( D_800D2DF0 == 0 && D_801BF3E8 == 2 ) || ( D_800D2DF0 == 1 && D_801BF3E8 == 1 )
-                 || ( D_800D2DF0 == 2 && D_801BF3E8 == 1 ) ) {
+            if ( ( saveScreenMode == 0 && D_801BF3E8 == 2 )
+                 || ( saveScreenMode == 1 && D_801BF3E8 == 1 )
+                 || ( saveScreenMode == 2 && D_801BF3E8 == 1 ) ) {
                 Snd_Play( 1 );
                 Card_CloseSaveScreen();
                 Menu_EnterScreen( MSCREEN_CARD_FILES, 0, 0 );
                 return;
             }
-            if ( D_800D2DF0 == 0 && D_801BF3E8 == 1 ) {
+            if ( saveScreenMode == 0 && D_801BF3E8 == 1 ) {
                 Snd_Play( 1 );
                 D_801BFA02 = 5;
                 startChoice = 1;
@@ -630,9 +631,9 @@ void Card_SaveScreenFrame( s32 pad )
             }
             Snd_Play( 3 );
         }
-        if ( ( pad & 0x80000 ) && D_800D2DF0 != 0 ) {
+        if ( ( pad & 0x80000 ) && saveScreenMode != 0 ) {
             Snd_Play( 2 );
-            if ( D_800D2DF0 == 2 ) {
+            if ( saveScreenMode == 2 ) {
                 startChoice = START_NONE;
             }
             Menu_LeaveScreen();
@@ -667,12 +668,12 @@ void Card_SaveScreenFrame( s32 pad )
             Card_ShowSave();
         }
         if ( pad & 0x200000 ) {
-            if ( ( ( D_800D2DF0 != 0 && D_800D2DF0 != 2 ) || D_801BF3E8 != 0
+            if ( ( ( saveScreenMode != 0 && saveScreenMode != 2 ) || D_801BF3E8 != 0
                    || cardSaves[saveCard][saveSlot].state != 0 )
                  && cardSaves[saveCard][saveSlot].state >= 0 ) {
                 Snd_Play( 1 );
                 D_801BFA02 = 3;
-                D_801BE4B4 = D_800D2DF0 == 1;
+                D_801BE4B4 = saveScreenMode == 1;
             } else {
                 Snd_Play( 3 );
             }
@@ -704,16 +705,16 @@ void Card_SaveScreenFrame( s32 pad )
             Snd_Play( 1 );
             D_801BFA02 = ( D_801BE4B4 == 0 ) ? 4 : 2;
             D_801BFA1E = 0;
-            if ( D_800D2DF0 != 1 && D_801BFA02 == 4
+            if ( saveScreenMode != 1 && D_801BFA02 == 4
                  && cardSaves[saveCard][saveSlot].state == 0 ) {
                 D_801BFA02 = 5;
                 startChoice = 3;
             }
             if ( D_801BFA02 == 4 ) {
-                if ( D_800D2DF0 == 1 ) {
-                    Menu_DrawText( (u8 *)D_800195B0[12], 0xC0, 500, 15, 0, textColour | 0x300 );
+                if ( saveScreenMode == 1 ) {
+                    Menu_DrawText( (u8 *)cardTexts[12], 0xC0, 500, 15, 0, textColour | 0x300 );
                 } else {
-                    Menu_DrawText( (u8 *)D_800195B0[13], 0xC0, 500, 17, 0, textColour | 0x300 );
+                    Menu_DrawText( (u8 *)cardTexts[13], 0xC0, 500, 17, 0, textColour | 0x300 );
                 }
             }
             return;
@@ -724,7 +725,7 @@ void Card_SaveScreenFrame( s32 pad )
         }
     } else if ( D_801BFA02 == 4 ) {
         if ( D_801BFA1E < 101 ) {
-            switch ( D_800D2DF0 ) {
+            switch ( saveScreenMode ) {
             case 1:
                 Card_Save();
                 return;
@@ -765,7 +766,7 @@ void Card_SaveScreenFrame( s32 pad )
             D_801BFA02 = startChoice;
         }
     } else if ( D_801BFA02 == CARD_STEP_DONE ) {
-        if ( D_800D2DF0 != 1 ) {
+        if ( saveScreenMode != 1 ) {
             startChoice = START_LOAD;
         }
         Menu_LeaveScreen();
@@ -820,7 +821,7 @@ s32 Card_PickFirstSave( void )
     if ( D_801BFA08[0] != CARD_READY && D_801BFA08[1] != CARD_READY ) {
         return 0;
     }
-    if ( D_800D2DF0 == 0 ) {
+    if ( saveScreenMode == 0 ) {
         saveSlot = 0;
         saveCard = 0;
         if ( D_801BFA08[0] != CARD_READY ) {

@@ -15,9 +15,9 @@
 // its address in a register (Fld_EffectGrapple), which GCC 2.7 does only for an object that is not
 // small data; 13CAC reaches the same RECT through $gp. US and EU exact with this view
 extern RECT grappleRope[];   // RULE-EXCEPTION: R2, decision R
-// BUG: the loose field D_800D2E0A (unk_6 of the menu record mainMenuRing), not the record
+// BUG: the loose field grappleStepZ (unk_6 of the menu record mainMenuRing), not the record
 // (decision N): Fld_EffectGrapple stores it as a scalar of its own (EU orders that store so)
-extern s16  D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see above)
+extern s16  grappleStepZ;   // RULE-EXCEPTION: R2, decision N (see above)
 
 // this unit's .sdata
 s32 effectFrames = 0;
@@ -27,8 +27,8 @@ s32 footprintSide;
 s32 bombCount;
 s32 footprintCount;
 s32 effectsMade;
-s32 D_800D305C;
-s32 D_800D3060;
+s32 grappleReachX;
+s32 grappleReachZ;
 u16 groundAhead;
 
 /* ===== The effect records ===== */
@@ -1377,8 +1377,8 @@ Fld_StartGrapple
 
 Start handler (effectKinds): a 4 x 4 extent raised by 4, unk_6C from grappleIndex, the start place
 kept in unk_70, unk_74; starts its animation id at its direction's grappleAnims, grappleFlips
-entries (or at entry arg2 with flags 0x20 when unk_6C is set), and clears D_800D305C,
-D_800D3060 and the rect grappleRope with grappleState set
+entries (or at entry arg2 with flags 0x20 when unk_6C is set), and clears grappleReachX,
+grappleReachZ and the rect grappleRope with grappleState set
 ================
 */
 void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
@@ -1405,8 +1405,8 @@ void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
     }
     rec->anim.depth = body->layer;
     grappleState = 1;
-    D_800D305C = 0;
-    D_800D3060 = 0;
+    grappleReachX = 0;
+    grappleReachZ = 0;
     grappleRope[0].h = 0;
     grappleRope[0].w = 0;
     grappleRope[0].y = 0;
@@ -1423,13 +1423,13 @@ direction for 30 frames (unk_68 0), back again until unk_64 is 0 (1, then it end
 grappleState 3 (2). While it runs it moves by whole tiles of the swing, the remainder kept in
 unk_10 and unk_14: an actor with flag 0x2000000 that it hits starts the slide (state 2, sound
 0x10), flag 0x4000000 sound 0x1E7; blocked it returns (a splash and sound 0x29), else it
-carries the slide offset D_800D305C, D_800D3060; off screen it returns. The followers copy the
+carries the slide offset grappleReachX, grappleReachZ; off screen it returns. The followers copy the
 slide: grappleState 1 starts the RECT grappleRope from 0, 0 towards the offset, 2 steps its x and
 y by the swing until they reach it (then 3, and ends the record), 0 ends it. Drawn while on
 screen
 
 The followers' step of grappleRope (case 2's else) reaches its x through the address in a
-register (lui/addiu, then 0($v1)) and stores x, h, D_800D2DFC, y, w, D_800D2E0A in that order:
+register (lui/addiu, then 0($v1)) and stores x, h, grappleStepX, y, w, grappleStepZ in that order:
 GCC does that only for an object that is not small data, so this unit saw grappleRope as a larger
 object (decision R, declaration at the top). Case 0 comes first in the switch (retail cross-jumps
 its end into case 2's)
@@ -1511,10 +1511,10 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                         moved = 1;
                         rec->unk_68 = 1;
                     } else {
-                        D_800D305C += x;
-                        place->body.x = rec->unk_70 + D_800D305C;
-                        D_800D3060 += z;
-                        place->body.z = rec->unk_74 + D_800D3060;
+                        grappleReachX += x;
+                        place->body.x = rec->unk_70 + grappleReachX;
+                        grappleReachZ += z;
+                        place->body.z = rec->unk_74 + grappleReachZ;
                     }
                 }
                 if ( moved ) {
@@ -1541,8 +1541,8 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 place->body.z = rec->unk_74;
                 grappleRope[0].x = 0;
                 grappleRope[0].y = 0;
-                grappleRope[0].w = D_800D305C;
-                grappleRope[0].h = D_800D3060;
+                grappleRope[0].w = grappleReachX;
+                grappleRope[0].h = grappleReachZ;
                 break;
             case 2:
                 place->body.fracX += vx;
@@ -1558,10 +1558,10 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 } else {
                     grappleRope[0].x += dx;
                     grappleRope[0].y += dz;
-                    grappleRope[0].w = D_800D305C;
-                    grappleRope[0].h = D_800D3060;
-                    D_800D2DFC = dx;
-                    D_800D2E0A = dz;
+                    grappleRope[0].w = grappleReachX;
+                    grappleRope[0].h = grappleReachZ;
+                    grappleStepX = dx;
+                    grappleStepZ = dz;
                 }
                 break;
             }
@@ -1897,8 +1897,8 @@ void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
 Fld_GetQuarterAttr
 
 The 3-bit attribute of the quarter tile at body's place moved by dx, dz (its layer's row half
-unk_26 % 2; 5 counts as 0 and 6 as 7). For the leader with worldMode set, mode unk_14E 0 of
-D_801341E8 maps it through D_800C7F64, and tiles of kind 0x7000 (and 0x5000 in mode 2, 0x1000
+layer % 2; 5 counts as 0 and 6 as 7). For the leader with worldMode set, vehicle kind 0 maps it
+through vehicleAttrs, and tiles of kind 0x7000 (and 0x5000 in mode 2, 0x1000
 outside unk_12) count as 0
 ================
 */
@@ -1943,7 +1943,7 @@ s32 Fld_GetQuarterAttr( fldBody_t *body, s32 dx, s32 dz )
         bits = tile & 0x7000;
         if ( gameState.player->vehicle ) {
             if ( gameState.player->vehicleKind == 0 ) {
-                kind = D_800C7F64[kind];
+                kind = vehicleAttrs[kind];
             }
             if ( gameState.player->vehicleKind == 2 && ( bits == 0x5000 || bits == 0x7000 ) ) {
                 kind = 0;
@@ -1962,7 +1962,7 @@ Fld_ReadTileAhead
 Unless system flag 0x20000000 or 0x40000000 is set, the attribute word of the tile ahead of the
 leader: mask units in its direction (the tile under it with mask 0, which with flag also stores
 the tile, its kind bits and the word in the player record, the word before in unk_1C). The kind
-bits go to groundAhead and the word's low half to D_800D304A
+bits go to groundAhead and the word's low half to attrAhead
 
 The map row as its own local tz (as Fld_FindSlope's tile coordinates): with the row inline in
 the index the wrapped z sits in the wrong temporary
@@ -2013,7 +2013,7 @@ s32 Fld_ReadTileAhead( gameState_t *game, s32 mask, s32 flag )
             }
         }
         groundAhead = tile & 0x7000;
-        D_800D304A = *attr;
+        attrAhead = *attr;
         return *attr;
     }
     // R36: falls off the end as retail does, which leaves the tested runFlags bits in $v0
@@ -2083,8 +2083,8 @@ Fld_LoadQuarterAttrs
 Fills quarterAttrs with the quarter-tile attributes (3 bits each) of the 3 x 3 tiles around the
 place x, z of body's layer, wrapped around the map. For the party leader on a wrapped map
 (worldMode), the player record's mode then clears the quarters of other tiles: with unk_12 clear
-those of kinds 1 and 7; else by unk_14E 0 maps them through D_800C7F64, 1 (once flightView[2] has
-reached flightViews[1][2]) clears all but kind 3, 2 those of kinds 5 and 7
+those of kinds 1 and 7; else by vehicleKind 0 maps them through vehicleAttrs, 1 (once flightView[2]
+has reached flightViews[1][2]) clears all but kind 3, 2 those of kinds 5 and 7
 ================
 */
 void Fld_LoadQuarterAttrs( fldBody_t *body, s32 x, s32 z )
@@ -2133,7 +2133,7 @@ void Fld_LoadQuarterAttrs( fldBody_t *body, s32 x, s32 z )
             case 0:
                 for ( i = 0; i < 6; i++ ) {
                     for ( j = 0; j < 6; j++ ) {
-                        quarterAttrs[i][j] = D_800C7F64[quarterAttrs[i][j]];
+                        quarterAttrs[i][j] = vehicleAttrs[quarterAttrs[i][j]];
                     }
                 }
                 break;
@@ -2358,8 +2358,8 @@ Fld_BlockStep
 
 Moves body's step *dx, *dz out of the quarter tiles it would run into (Fld_LoadQuarterAttrs sets
 them up around the new place): for the party leader those of kind 5 or more (kind 5 with the player
-record's unk_60 clear only counts D_800D304E), for others any but 0 and 6 (with body flag 0x8) or 5
-and more. Mode 0x1 stops the step at the first; 0x2 and 0x4 lengthen the probe by 2 for some
+record's unk_60 clear only counts noCarryQuarters), for others any but 0 and 6 (with body flag 0x8)
+or 5 and more. Mode 0x1 stops the step at the first; 0x2 and 0x4 lengthen the probe by 2 for some
 directions. The leader is also kept inside scrollBounds. 1 when the step ends up 0
 ================
 */
@@ -2416,7 +2416,7 @@ s32 Fld_BlockStep( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
     x = x < 0 ? w + x % w : x;
     z = z < 0 ? h + z % h : z;
     if ( body == &gameState.leader->body ) {
-        D_800D304E = 0;
+        noCarryQuarters = 0;
         if ( x < scrollBounds[0] || x >= scrollBounds[2]
              || z < scrollBounds[1] || z >= scrollBounds[3] ) {
             return blocked;
@@ -2463,7 +2463,7 @@ s32 Fld_BlockStep( fldBody_t *body, s32 *dx, s32 *dz, s32 mode )
             if ( adx <= hw && adz <= hd && adx < hw && adz < hd ) {
                 if ( body == &gameState.leader->body && gameState.player->lift.actor == 0
                      && quarterAttrs[i][j] == 5 ) {
-                    D_800D304E++;
+                    noCarryQuarters++;
                     continue;
                 }
                 if ( mode & 0x1 ) {

@@ -86,7 +86,7 @@ extern u8   aiRunRates[2];          // btlMonster_t runRates
 extern menuPanel_t   D_800D2B20_panels[];
 
 // read only by this unit's C so far (owners open)
-extern s16  D_800D2D34;             // a skill every monster uses while it is set (< 0 for none),
+extern s16  forcedEnemySkill;       // a skill every monster uses while it is set (< 0 for none),
                                     // loaded with a new game (1EEF4)
 
 //

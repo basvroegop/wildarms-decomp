@@ -2125,6 +2125,34 @@ meteorDiveLen = 0x800D2AD4;
 sleepCount = 0x800D2AD8;
 wasBanished = 0x800D2ADC;
 armHits = 0x8012D860;
+partyTexInit = 0x800C8FC4;
+partyTexNext = 0x800DCA88;
+encounterRead = 0x800D2A58;
+loadSlot = 0x800D2A5C;
+loadGroup = 0x800D2A60;
+loadObjId = 0x800D2A64;
+loadCount = 0x800D2A68;
+enterMarks = 0x800D2A70;
+vehicleAttrs = 0x800C7F64;
+grappleStepX = 0x800D2DFC;
+grappleStepZ = 0x800D2E0A;
+attrAhead = 0x800D304A;
+noCarryQuarters = 0x800D304E;
+grappleReachX = 0x800D305C;
+grappleReachZ = 0x800D3060;
+startForce = 0x800D2CAC;
+forcedEnemySkill = 0x800D2D34;
+groundSlippery = 0x80117A34;
+groundSlipperyLast = 0x80117A38;
+beatenLightColor = 0x800D287C;
+partyFileSteps = 0x800C9570;
+cardMessages = 0x80019128;
+iconEditorTexts = 0x8001945C;
+windowEditorTexts = 0x80019528;
+noneTexts = 0x80017FAC;
+forceOnceText = 0x8001D5F4;
+stereoText = 0x80017D90;
+saveScreenMode = 0x800D2DF0;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3820,7 +3848,7 @@ Btl_AddLayer = 0x800770C4; // type:func
 vehicleDefs = 0x80019B34; // size:0x48
 vehicleKinds = 0x80019B80; // size:0x80
 // the 22 message pointers (game_tables.h); 97C70 reads [20] and [21], UT0.OVR [0] and [2]..[7]
-D_800195B0 = 0x800195B0; // size:0x58
+cardTexts = 0x800195B0; // size:0x58
 // a name table (game_tables.h); UT0.OVR's func_801B8794 saves name [7]
 armNames = 0x80015DD0;
 // three pointers: [1], [2] the Shift-JIS titles of a save (UT0.OVR's func_801B8794)

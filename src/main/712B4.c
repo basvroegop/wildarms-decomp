@@ -1350,7 +1350,7 @@ s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_SetMeshTexture( &btlObjs[i].mesh, pos.tx, pos.ty, pos.cx, pos.cy, 0 );
             pos.cy++;
             pos.tx += 0x40;
-            add = D_800C9570[i];
+            add = partyFileSteps[i];
             pos.files[0] += add;
             pos.files[1] += add;
             pos.files[2] += add;

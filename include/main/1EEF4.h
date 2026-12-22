@@ -53,16 +53,20 @@ extern s16              grappleState;       // the Grapple's line: 1 flies out, 
 extern s32              leaderScreenX;      // the leader's x from the screen's centre (10770),
                                             // where the leader's sounds are heard
                                             // (Snd_PlayPanned)
-extern u16              D_800D304E;
+extern u16              noCarryQuarters;    // the quarter tiles of attribute 5 the leader is
+                                            // on: no lifting there (Fld_BlockStep; invented
+                                            // name, R7)
 extern s32              momentum[24];       // the leader's speed per direction on ground
                                             // with attribute 0x40000 and in the flying vehicle
                                             // (Fld_StepDash, Fld_MoveLeader; invented name, R7)
-extern s16              D_800D2DFC;         // read with D_800D2E0A as a place (Fld_MoveLeader)
-extern s32              D_80117A34;         // ground attribute 0x40000 under the leader this
-// D_80117A38: 1EEF4.c was compiled against another declaration, a larger object (decision R in
-// AGENTS.md): it defines D_80117A38_AS_ARRAY and declares it itself
-#ifndef D_80117A38_AS_ARRAY
-extern s32              D_80117A38;         // frame and the one before (Fld_StepDash)
+extern s16              grappleStepX;       // with grappleStepZ: the step the Grapple pulls the
+                                            // leader by (Fld_EffectGrapple, Fld_MoveLeader)
+extern s32              groundSlippery;     // slippery ground (attribute 0x40000: momentum,
+                                            // slideAnims) under the leader this
+// groundSlipperyLast: 1EEF4.c was compiled against another declaration, a larger object (decision R
+// in AGENTS.md): it defines GROUND_SLIPPERY_LAST_AS_ARRAY and declares it itself
+#ifndef GROUND_SLIPPERY_LAST_AS_ARRAY
+extern s32              groundSlipperyLast;  // frame and the one before (Fld_StepDash)
 #endif
 extern fldAnim_t        liftShadow;         // the carried actor's shadow (Fld_StepLift places it,
                                             // Fld_RunFrame draws it), set up like leaderShadow

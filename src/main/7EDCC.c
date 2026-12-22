@@ -1011,7 +1011,7 @@ void Btl_RunMenu( s32 pad )
                                menuState->icon != menuRing->icon || menuHelp->shown == 0,
                                24, 190, 272, 32, PANELF_INSTANT );
             } else if ( menuRing->icon == 6 && ctx->party->unit[id].forceCost ) {
-                Menu_OpenHelp( D_8001D5F4, 1, 24, 190, 272, 32, PANELF_INSTANT );
+                Menu_OpenHelp( forceOnceText, 1, 24, 190, 272, 32, PANELF_INSTANT );
             } else {
                 Menu_CloseHelp();
             }

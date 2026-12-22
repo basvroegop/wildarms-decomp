@@ -253,7 +253,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
         pose = pushAnims[dir];
         flags = pushFlags[dir];
     } else if ( !( lead->touchedFlags & ACTF_PUSHED ) && walking ) {
-        if ( D_80117A34 && !( pad & 0x1000000F ) ) {
+        if ( groundSlippery && !( pad & 0x1000000F ) ) {
             pose = slideAnims[dir];
             flags = slideFlags[dir];
         } else {

@@ -1847,7 +1847,7 @@ s32 Btl_UpdateGauge( btlUnit_t *unit, s32 kind )
 ================
 Game_InitForces
 
-Sets every party slot's Force record (gameState.forces) from the two bytes of D_800D2CAC, which
+Sets every party slot's Force record (gameState.forces) from the two bytes of startForce, which
 1EEF4 loads with a new game (invented name, R7)
 ================
 */
@@ -1856,8 +1856,8 @@ void Game_InitForces( void )
     s32 i;
 
     for ( i = 0; i < 3; i++ ) {
-        gameState.forces[i].known = D_800D2CAC[0];
-        gameState.forces[i].gauge = D_800D2CAC[1];
+        gameState.forces[i].known = startForce[0];
+        gameState.forces[i].gauge = startForce[1];
     }
 }
 

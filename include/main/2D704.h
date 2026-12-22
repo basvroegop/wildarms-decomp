@@ -65,8 +65,8 @@ extern u8               grappleFlips[24];
 extern fldEffectKind_t  effectKinds[];          // per kind (FLDFX_*); FLDFX_FREE has none
 extern s8               shardDX[6];             // Fld_BreakActor: the x and y offsets of the six
 extern s8               shardDY[6];             // pieces
-extern u8               D_800C7F64[8];          // Fld_GetQuarterAttr: the attribute in mode 0 of
-                                                // D_801341E8
+extern u8               vehicleAttrs[8];        // Fld_GetQuarterAttr: what each attribute counts
+                                                // as for vehicle kind 0 (invented name, R7)
 
 // this unit's .sdata
 extern s32              effectFrames;           // frames counted by Fld_RunEffects (also read by
@@ -79,13 +79,14 @@ extern s32              footprintTime;          // the footprints' grey, counted
 extern s32              bombCount;              // FLDFX_BOMBS records running
 extern s32              footprintCount;         // FLDFX_FOOTPRINT records running
 extern s32              effectsMade;            // records made, modulo 40
-extern s32              D_800D305C;             // cleared by Fld_StartGrapple; Fld_EffectGrapple
-extern s32              D_800D3060;
+extern s32              grappleReachX;          // how far the Grapple has flown, x and z
+                                                // (Fld_EffectGrapple; invented names, R7)
+extern s32              grappleReachZ;
 
 // read only by this unit's C so far (owners open: .bss, .sbss)
 extern fldEffect_t      fldEffects[40];
 extern s32              fldRunning;
-extern u16              D_800D304A;             // the low half of Fld_ReadTileAhead's
+extern u16              attrAhead;              // the low half of Fld_ReadTileAhead's
                                                 // attribute word
 extern fldAnim_t        effectShadow;           // the shadow drawn under a bouncing effect
 // the Hanpan's trail (Fld_StartHanpan fills 16 entries): animation entry, direction, x and z

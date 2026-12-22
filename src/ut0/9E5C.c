@@ -300,8 +300,8 @@ void Menu_OpenIconEditor( void )
     }
     Gfx_StoreImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
     Gfx_StoreImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
-    scriptBlock.vars[0].str = D_8001945C[20];
-    Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
+    scriptBlock.vars[0].str = iconEditorTexts[20];
+    Menu_DrawText( (u8 *)iconEditorTexts[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
     padBlock.flags = ( padBlock.flags & 0x7F ) | MOUSEF_PLACE;
     padBlock.mouse.x = 0xA0;
     padBlock.mouse.y = 0x78;
@@ -709,9 +709,10 @@ void Menu_IconEditorFrame( s32 pad )
         if ( D_801BF9EC >= i % 4 * 28 + 0xBE && D_801BF9EC < i % 4 * 28 + 0xCE
           && D_801BF9F0 >= i / 4 * 28 + 0x20 && D_801BF9F0 < i / 4 * 28 + 0x30 ) {
             Snd_Play( 1 );
-            scriptBlock.vars[0].str = D_8001945C[20];
+            scriptBlock.vars[0].str = iconEditorTexts[20];
             D_801BF9DC = i;
-            Menu_DrawText( (u8 *)D_8001945C[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
+            Menu_DrawText( (u8 *)iconEditorTexts[D_801BF9DC], 0x100, 500, 14, 0,
+                           textColour | 0x300 );
             break;
         }
     }
@@ -864,8 +865,8 @@ void Menu_OpenWindowEditor( void )
     Gfx_LoadImage( cardPrims->unk_684, 0x190, 0x1E6, 16, 1 );
     Gfx_StoreImage( cardPrims->unk_584.w, 0x18B, 0x108, 4, 16 );
     Gfx_StoreImage( cardPrims->unk_684, 0x1A0, 0x1E6, 16, 1 );
-    scriptBlock.vars[0].str = D_80019528[9];
-    Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
+    scriptBlock.vars[0].str = windowEditorTexts[9];
+    Menu_DrawText( (u8 *)windowEditorTexts[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
     padBlock.flags = ( padBlock.flags & 0x7F ) | MOUSEF_PLACE;
     padBlock.mouse.x = 0xA0;
     padBlock.mouse.y = 0x78;
@@ -908,9 +909,10 @@ void Menu_WindowEditorFrame( s32 pad )
           && D_801BF9F0 >= D_801BE424[i].y + 0x10
           && D_801BF9F0 < D_801BE424[i].y + 0x10 + D_801BE424[i].h ) {
             Snd_Play( 1 );
-            scriptBlock.vars[0].str = D_80019528[9];
+            scriptBlock.vars[0].str = windowEditorTexts[9];
             D_801BF9DC = i;
-            Menu_DrawText( (u8 *)D_80019528[D_801BF9DC], 0x100, 500, 14, 0, textColour | 0x300 );
+            Menu_DrawText( (u8 *)windowEditorTexts[D_801BF9DC], 0x100, 500, 14, 0,
+                           textColour | 0x300 );
             break;
         }
     }

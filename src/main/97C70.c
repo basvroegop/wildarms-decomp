@@ -305,7 +305,7 @@ void Menu_DrawShopBuy( u_long *ot, s32 buf )
         id = menuListIds[shopListWin.cursor[0]];
         textSpacing.advance = -7;
         Menu_Printf( 33, 24, textColour, 0, "%10s", itemNames[id]->name );
-        Menu_Printf( 8, 80, 4, 0, D_800195B0[21] );
+        Menu_Printf( 8, 80, 4, 0, cardTexts[21] );
         textSpacing.advance = 8;
         Menu_Printf( 80, 92, 4, 0, ":" );
         Menu_Printf( 72, 44, textColour, 0, "%2d", shopCount );
@@ -811,7 +811,7 @@ void Menu_DrawShopSell( u_long *ot, s32 arg1 )
         id = menuListIds[shopListWin.cursor[0]];
         textSpacing.advance = -7;
         Menu_Printf( 25, 24, textColour, 0, "%10s", itemNames[id]->name );
-        Menu_Printf( 8, 80, 4, 0, D_800195B0[21] );
+        Menu_Printf( 8, 80, 4, 0, cardTexts[21] );
         textSpacing.advance = 8;
         Menu_Printf( 76, 92, 4, 0, ":" );
         Menu_Printf( 68, 44, textColour, 0, "%2d", shopCount );
@@ -1617,7 +1617,7 @@ void Menu_DrawMagicGuild( u_long *ot, s32 arg1 )
 
         Menu_SetDrawTarget( ot, &screenPanel );
         textSpacing.advance = -7;
-        Menu_Printf( 8, 10, 4, 0, D_800195B0[20] );
+        Menu_Printf( 8, 10, 4, 0, cardTexts[20] );
         n = Game_CountItem( ITEM_CREST_GRAPH );
         textSpacing.advance = 8;
         Menu_Printf( 88, 10, 4, 0, ":" );

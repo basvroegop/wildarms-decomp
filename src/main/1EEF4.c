@@ -5,7 +5,7 @@
 // names, R7; unit name a placeholder, boundary evidence in reports/units.md)
 
 #define MAIN_MENU_RING_AS_FIELDS /* decision N: see 472B0.h */
-#define D_80117A38_AS_ARRAY     /* decision R: see 1EEF4.h */
+#define GROUND_SLIPPERY_LAST_AS_ARRAY  /* decision R: see 1EEF4.h */
 #define GROUND_AHEAD_AS_ARRAY     /* decision R: see 33EE8.h */
 #include "common.h"
 #include <abs.h>
@@ -13,16 +13,17 @@
 #include <rand.h>
 #include "main/main.h"
 
-// BUG: this unit was compiled against the loose field D_800D2E0A (the field unk_6 of the menu
+// BUG: this unit was compiled against the loose field grappleStepZ (the field unk_6 of the menu
 // record mainMenuRing), not the record (decision N in AGENTS.md): Fld_MoveLeader reads it as a
 // scalar of its own (with the struct member: 164 words off and 8 bytes longer)
-extern s16              D_800D2E0A;     // RULE-EXCEPTION: R2, decision N (see above)
+extern s16              grappleStepZ;   // RULE-EXCEPTION: R2, decision N (see above)
 
 // BUG: a lone 4-byte common (between infoPanel and libcd's D_80117A3C), declared here as a
 // larger object of unknown size (decision R): Fld_StepDash keeps its address in a register,
 // which GCC 2.7 does only for an object that is not small data. No EU key: EU's Fld_StepDash is
-// other source (frame 48, 98 words off), though it too reaches D_80117A34/38 from one register
-extern s32              D_80117A38[];   // RULE-EXCEPTION: R2, decision R
+// other source (frame 48, 98 words off), though it too reaches groundSlippery and the last frame's
+// from one register
+extern s32              groundSlipperyLast[];  // RULE-EXCEPTION: R2, decision R
 // BUG: 2D704's ground value, declared here as a larger object of unknown size (decision R), as in
 // 33EE8: Fld_StepLeader keeps its address in a register over each probe pair, which GCC 2.7 does
 // only for an object that is not small data; 2D704 reaches the same u16 through $gp
@@ -36,7 +37,7 @@ s16 liftThrowDir = 0;
 s16 pushX = 0;
 s16 pushZ = 0;
 
-u8  D_800D2CAC[2];                  /* .sbss commons: this unit reaches them through $gp */
+u8  startForce[2];                  /* .sbss commons: this unit reaches them through $gp */
 s32 dropTimer;
 s16 teleportPlace;
 s16 dashMaxSpeed;
@@ -244,7 +245,7 @@ void Sys_ResetSaver( void )
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", Game_InitNewGame);
 #ifdef NON_MATCHING
 // NON_MATCHING (draft, 268 of 300 words differ): gameState_t.unk_4 (s16) and leaderId (defined
-// here) are in, and so is u8 D_800D2CAC[2] (a .sbss common: [0] through $gp, [1] by symbol, as
+// here) are in, and so is u8 startForce[2] (a .sbss common: [0] through $gp, [1] by symbol, as
 // aspsx does for an offset into a common). Open: retail keeps four of the
 // section pointers (levels, equip, arms, money) and its strength-reduced loop values on the
 // stack (frame 0x90, here 0x80), and does not take gameState.player's address as a base for
@@ -291,10 +292,10 @@ void Game_InitNewGame( void )
     bytes = (u8 *)res + res[8];
     flags = (u8 *)res + res[9];
     entry = (u16 *)( (u8 *)res + res[10] );
-    D_800D2CAC[0] = bytes[0];
-    D_800D2CAC[1] = bytes[1];
+    startForce[0] = bytes[0];
+    startForce[1] = bytes[1];
     Game_InitForces();
-    D_800D2D34 = *entry;
+    forcedEnemySkill = *entry;
     Sys_ResetSaver();
     gameState.player = &fldPlayer;
     gameState.leaderMove = &fldLeaderMove;
@@ -1154,12 +1155,13 @@ s32 Fld_IsLiftThrown( void )
 Fld_GrabActor
 
 Grabs the actor the party leader touches (the lift), with sound 0x2B, unless its flag
-0x80000000 is set or D_800D304E
+0x80000000 is set or it overlaps noCarryQuarters
 ================
 */
 void Fld_GrabActor( gameState_t *game )
 {
-    if ( !( Fld_GetActor( game->leader->touched - 1 )->flags & ACTF_LOOSE ) && D_800D304E == 0 ) {
+    if ( !( Fld_GetActor( game->leader->touched - 1 )->flags & ACTF_LOOSE )
+         && noCarryQuarters == 0 ) {
         game->player->lift.actor = game->leader->touched;
         Snd_PlayPanned( 0x2B, leaderScreenX );
     }
@@ -1382,7 +1384,7 @@ void Fld_StopDash( gameState_t *game )
     }
 }
 
-// The dash is fldDash_t (&pl->unk_58 in $s1, as retail). Retail computes &D_80117A38 once
+// The dash is fldDash_t (&pl->unk_58 in $s1, as retail). Retail computes &groundSlipperyLast once
 // into $s0 for its store before Fld_ReadTileAhead and its load after; cc1 does that only for an
 // object it does not see as small data: this unit's view of it is a larger object (decision R,
 // declaration at the top)
@@ -1392,8 +1394,8 @@ Fld_StepDash
 
 One step of Fld_RunPlayer's chain: the player's dash. Held 0x10000000 starts it (with
 0x20000000) and builds its speed up to dashMaxSpeed; let go it slows by 0x20. On ground with
-attribute 0x40000 (D_80117A34) and in the flying vehicle the leader's speed per direction
-(momentum) runs instead
+attribute 0x40000 (groundSlippery: it slides on) and in the flying vehicle the leader's speed per
+direction (momentum) runs instead
 ================
 */
 s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
@@ -1415,19 +1417,19 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
         return v;
     }
     if ( ( worldMode & 1 ) || ( pl->act.state != 0 && pl->act.kind == TOOL_SKATES ) ) {
-        D_80117A34 = 0;
-        D_80117A38[0] = 0;
+        groundSlippery = 0;
+        groundSlipperyLast[0] = 0;
     } else {
-        D_80117A38[0] = D_80117A34;
-        D_80117A34 = Fld_ReadTileAhead( game, 0, 0 ) & 0x40000;
-        if ( D_80117A34 != D_80117A38[0] && D_80117A34 != 0 ) {
+        groundSlipperyLast[0] = groundSlippery;
+        groundSlippery = Fld_ReadTileAhead( game, 0, 0 ) & 0x40000;
+        if ( groundSlippery != groundSlipperyLast[0] && groundSlippery != 0 ) {
             Fld_ClearMomentum();
             Fld_StopDash( game );
         }
     }
-    if ( ( worldMode != 0 && pl->vehicle != 0 ) || D_80117A34 != 0 ) {
+    if ( ( worldMode != 0 && pl->vehicle != 0 ) || groundSlippery != 0 ) {
         dir = pl->dir;
-        if ( D_80117A34 != 0 ) {
+        if ( groundSlippery != 0 ) {
             up = 8;
             down = 8;
             max = 0x400;
@@ -1436,7 +1438,7 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
             up = 16;
             max = 0x600;
         }
-        if ( pl->vehicle < 0 || D_80117A34 != 0 ) {
+        if ( pl->vehicle < 0 || groundSlippery != 0 ) {
             if ( v & 0x1000000F ) {
                 if ( momentum[dir] < max && Fld_OtherMomentum( dir ) == 0 ) {
                     momentum[dir] += up;
@@ -3393,14 +3395,14 @@ void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
 
 INCLUDE_ASM("asm/main/nonmatchings/1EEF4", Fld_MoveLeader);
 #ifdef NON_MATCHING
-// NON_MATCHING (46 of 617 words, with the loose D_800D2E0A of decision N): only pl and x trade
+// NON_MATCHING (46 of 617 words, with the loose grappleStepZ of decision N): only pl and x trade
 // $s4/$s5. Cause (cc1 -dl, global-alloc priority floor_log2(refs) * refs / live length): pl has
 // 26 refs over 456 insns (0.228), x 21 over 355 (0.237), so x is allocated first; retail needs one
 // more weighted ref on pl or one less on x. Lane 46: the permuter (decl, temps; 15 min each)
 // gets there only with fake code (a do { } while ( 0 ) round the three calls after the move, or
 // the dash block duplicated under a test). Lane N: the call to Fld_StepLeader in both arms of the
-// D_800D2DFC test (31 refs) puts pl in $s4, but the calls no longer share &pl->unk_4/&pl->unk_8 in
-// $s1/$s0 (129 words). Also tried: declaration orders, tx/tz order, the stores to pos/pl chained
+// grappleStepX test (31 refs) puts pl in $s4, but the calls no longer share &pl->unk_4/&pl->unk_8
+// in $s1/$s0 (129 words). Also tried: declaration orders, tx/tz order, the stores to pos/pl chained
 // (also as one expression), pos before pl, x/z loaded inside the walk test, x/z folded into tx/tz,
 // dir by if/else, the slope move as two statements
 // Lane near-55 (make why) confirms: x 21/355 (2366) before pl 26/456 (2280); no new spelling
@@ -3447,7 +3449,7 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
     x = pos->body.fracX;
     z = pos->body.fracZ;
     if ( walk != 0 || pushX != 0 || pushZ != 0 ) {
-        if ( ( pl->vehicle != 0 && pl->vehicleKind == 1 ) || D_80117A34 != 0 ) {
+        if ( ( pl->vehicle != 0 && pl->vehicleKind == 1 ) || groundSlippery != 0 ) {
             for ( i = 0; i < 24; i++ ) {
                 if ( momentum[i] != 0 ) {
                     x += rsin( i / 3 << 9 ) * momentum[i] >> 8;
@@ -3564,8 +3566,8 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
     }
     if ( pl->act.kind == TOOL_GRAPPLE && grappleState == 2
          && !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) ) ) {
-        pl->stepX = D_800D2DFC;
-        pl->stepZ = D_800D2E0A;
+        pl->stepX = grappleStepX;
+        pl->stepZ = grappleStepZ;
     }
     Fld_StepLeader( game, v, pl->dir, &pl->stepX, &pl->stepZ, walk );
     Fld_StepEncounters();
@@ -3726,7 +3728,7 @@ s32 Fld_RunPlayer( s32 v )
                 walk = 0;
             }
             if ( ( v & 0x100000 ) && pl->unk_E0 == 0
-                 && ( D_80117A34 == 0 || Fld_AnyMomentum() == 0 ) && scriptBlock.unk_D4 == 0 ) {
+                 && ( groundSlippery == 0 || Fld_AnyMomentum() == 0 ) && scriptBlock.unk_D4 == 0 ) {
                 Fld_EndJump( game );
                 v = 0;
                 walk = 0;

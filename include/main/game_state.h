@@ -1227,7 +1227,7 @@ extern s16              scriptWindows;      // the script keeps the windows open
                                             // (Fld_StartCommonScript); invented name, R7; .sbss
                                             // common (1EEF4 reaches it through $gp)
 
-extern u8               D_800D2CAC[2];      // what Game_InitForces (6C9EC) copies into each
+extern u8               startForce[2];      // what Game_InitForces (6C9EC) copies into each
                                             // gameState.forces entry; a .sbss common, defined
                                             // by 1EEF4 (Game_InitNewGame sets [0] through $gp and
                                             // [1] by symbol, as aspsx does in a common)
@@ -1323,8 +1323,8 @@ extern s16              worldRegion;        // the world map's region the party 
                                             // number with worldMode set (Sys_DrawDebugLine, 10770)
 
 // .sbss commons in main's range that only the overlays use so far
-extern s16              D_800D2DF0;         // UT0.OVR: the save screen's mode
-                                            // (Card_OpenSaveScreen)
+extern s16              saveScreenMode;     // UT0.OVR: the save screen's mode: 1 saves, 0 and 2
+                                            // load (Card_OpenSaveScreen)
 
 /*
 ================
