@@ -1,4 +1,4 @@
-// 6F68.h -- what cdstg094's map unit defines (src/cdstg094/6F68.c; placeholder names, R7)
+// 6F68.h -- what cdstg094's map unit defines (src/cdstg094/6F68.c; invented names, R7)
 
 #ifndef CDSTG094_6F68_H
 #define CDSTG094_6F68_H

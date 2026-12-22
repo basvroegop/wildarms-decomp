@@ -149,15 +149,15 @@ void Map_StartStillBackdrop( s32 n )
             // (sb) and the code twice; retail writes the whole tag word, length 4 or 9 and no
             // link, and code 0x65 or 0x2D once
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_8015C958[buf];
+                sprt = &stillBackdrops[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 16, 488 );
                 setUV0( sprt, 0, 0 );
                 setWH( sprt, 320, 176 );
-                setStgDrawMode( &D_8015D428[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
+                setStgDrawMode( &stillBackdropModes[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
                 for ( k = 0; k < 2; k++ ) {
-                    poly = &D_8015C980[buf][k];
+                    poly = &stillBackdropQuads[buf][k];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 832, 0 );
@@ -193,14 +193,14 @@ void Map_StepStillBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    sprt = &D_8015C958[buf];
+    sprt = &stillBackdrops[buf];
     setXY0( sprt, x, y );
     addPrim( ot, sprt );
-    addPrim( ot, &D_8015D428[buf] );
-    poly = &D_8015C980[buf][0];
+    addPrim( ot, &stillBackdropModes[buf] );
+    poly = &stillBackdropQuads[buf][0];
     setXY4( poly, x, y + 176, x + 160, y + 176, x, y + 240, x + 160, y + 240 );
     addPrim( ot, poly );
-    poly = &D_8015C980[buf][1];
+    poly = &stillBackdropQuads[buf][1];
     setXY4( poly, x + 320, y + 176, x + 159, y + 176, x + 320, y + 240, x + 159, y + 240 );
     addPrim( ot, poly );
 }

@@ -344,7 +344,7 @@ void Map_StartPlaceRisers( s32 n )
 Map_StepPlaceRisers
 
 Step handler of Map_StartPlaceRisers' records: after the delay unk_1E, takes animation record
-unk_1C (resource 400, entry 23) near the place D_8015BDD8 / D_8015BDE8 of index unk_18, with a
+unk_1C (resource 400, entry 23) near the place placeScreenXs / placeScreenYs of index unk_18, with a
 random speed in unk_14; then drifts it up and away from the place sideways. Once the animation is
 stopped or has played its entry to the end it waits again (unk_1E 1, no animation), or ends the
 record after 300 frames (unk_16)
@@ -366,8 +366,8 @@ void Map_StepPlaceRisers( progRec_t *rec )
             rec->anim->flags = 0x1000;
             rec->anim->resId = 400;
             rec->anim->entry = 23;
-            rec->anim->pos.vx = D_8015BDD8[place] + ( mainIface->rand() & 0xF ) - 7;
-            rec->anim->pos.vy = D_8015BDE8[place] - ( mainIface->rand() & 0xF );
+            rec->anim->pos.vx = placeScreenXs[place] + ( mainIface->rand() & 0xF ) - 7;
+            rec->anim->pos.vy = placeScreenYs[place] - ( mainIface->rand() & 0xF );
             rec->anim->pos.vz = 0;
             rec->anim->depth = 1;
             rec->unk_14 = mainIface->rand() & 0xF;
@@ -375,7 +375,7 @@ void Map_StepPlaceRisers( progRec_t *rec )
         }
     } else {
         rec->unk_1A += rec->unk_14;
-        if ( rec->anim->pos.vx >= D_8015BDD8[place] ) {
+        if ( rec->anim->pos.vx >= placeScreenXs[place] ) {
             rec->anim->pos.vx += rec->unk_1A >> 5;
         } else {
             rec->anim->pos.vx -= rec->unk_1A >> 5;

@@ -1,4 +1,4 @@
-// A800.h -- what cdstg065's map unit defines (src/cdstg065/A800.c; placeholder names, R7)
+// A800.h -- what cdstg065's map unit defines (src/cdstg065/A800.c; invented names, R7)
 
 #ifndef CDSTG065_A800_H
 #define CDSTG065_A800_H
@@ -22,10 +22,10 @@ extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern s32                  D_8015AC0C;     // the phase of the first colour wave
-extern s32                  D_8015AC10;     // the phase of the second colour wave
-extern s32                  D_8015AC14;     // the phase of the third colour wave
-extern DR_MODE              D_8015AC20[2];  // per buffer: the draw mode of D_8015AC38
-extern POLY_G4              D_8015AC38[2];  // per buffer: a quad over the screen
+extern s32                  colourPhase1;   // the phase of the first colour wave
+extern s32                  colourPhase2;   // the phase of the second colour wave
+extern s32                  colourPhase3;   // the phase of the third colour wave
+extern DR_MODE              colourBackdropModes[2]; // per buffer: the draw mode of colourBackdrops
+extern POLY_G4              colourBackdrops[2]; // per buffer: a quad over the screen
 
 #endif /* CDSTG065_A800_H */

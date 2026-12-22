@@ -1,4 +1,4 @@
-// 9718.h -- what cdstg058's map unit defines (src/cdstg058/9718.c; placeholder names, R7)
+// 9718.h -- what cdstg058's map unit defines (src/cdstg058/9718.c; invented names, R7)
 
 #ifndef CDSTG058_9718_H
 #define CDSTG058_9718_H
@@ -22,10 +22,10 @@ extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern s32                  D_80159B24;     // the phase of the first colour wave
-extern s32                  D_80159B28;     // the phase of the second colour wave
-extern s32                  D_80159B2C;     // the phase of the third colour wave
-extern DR_MODE              D_80159B38[2];  // per buffer: the draw mode of D_80159B50
-extern POLY_G4              D_80159B50[2];  // per buffer: a quad over the screen
+extern s32                  colourPhase1;   // the phase of the first colour wave
+extern s32                  colourPhase2;   // the phase of the second colour wave
+extern s32                  colourPhase3;   // the phase of the third colour wave
+extern DR_MODE              colourBackdropModes[2]; // per buffer: the draw mode of colourBackdrops
+extern POLY_G4              colourBackdrops[2]; // per buffer: a quad over the screen
 
 #endif /* CDSTG058_9718_H */

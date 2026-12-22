@@ -57,3 +57,5 @@ Map_StepMiddleShade = 0x80159610; // type:func
 Map_HealParty = 0x80159894; // type:func
 mapHandlers = 0x80159B7C;
 mapRecs = 0x80159BB8;
+middleShadeModes = 0x8015A5C0;
+middleShades = 0x8015A5D8;

@@ -1,4 +1,4 @@
-// 3C94.h -- what cdstg077's map unit defines (src/cdstg077/3C94.c; placeholder names, R7)
+// 3C94.h -- what cdstg077's map unit defines (src/cdstg077/3C94.c; invented names, R7)
 
 #ifndef CDSTG077_3C94_H
 #define CDSTG077_3C94_H
@@ -26,8 +26,8 @@ extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern TILE                 D_801545E0[2][1];   // per buffer: Map_StartLeftCover's band
-extern DR_MODE              D_80154600[2];  // per buffer: the draw mode of D_80154618
-extern SPRT                 D_80154618[2];  // per buffer: Map_StartCaption's sprite
+extern TILE                 leftCovers[2][1];   // per buffer: Map_StartLeftCover's band
+extern DR_MODE              captionModes[2]; // per buffer: the draw mode of captions
+extern SPRT                 captions[2];    // per buffer: Map_StartCaption's sprite
 
 #endif /* CDSTG077_3C94_H */

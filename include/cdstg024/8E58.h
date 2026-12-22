@@ -1,4 +1,4 @@
-// 8E58.h -- what cdstg024's map unit defines (src/cdstg024/8E58.c; placeholder names, R7)
+// 8E58.h -- what cdstg024's map unit defines (src/cdstg024/8E58.c; invented names, R7)
 
 #ifndef CDSTG024_8E58_H
 #define CDSTG024_8E58_H

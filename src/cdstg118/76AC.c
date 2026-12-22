@@ -174,14 +174,14 @@ void Map_StartWaveStrips( s32 n )
                 // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
                 // one register, and a counter of its own moves the record loop's i
                 for ( count = 0; count < 120; count++ ) {
-                    poly = &D_80158058[buf][count];
+                    poly = &waveStrips[buf][count];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2F );
                     poly->tpage = getTPage( 0, 1, 704, 0 );
                     poly->clut = getClut( 16, 486 );
                 }
-                setStgTexWindow( &D_8015A5D8[buf][0], &tw[0] );
-                setStgTexWindow( &D_8015A5D8[buf][1], &tw[1] );
+                setStgTexWindow( &waveStripWindows[buf][0], &tw[0] );
+                setStgTexWindow( &waveStripWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -228,7 +228,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    addPrim( ot, &D_8015A5D8[buf][1] );
+    addPrim( ot, &waveStripWindows[buf][1] );
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
         if ( !( ++rec->unk_18 & 0xF ) ) {
             rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
@@ -245,7 +245,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     for ( i = 0; i < 120; i += step ) {
         odd = i & 1;
         x = mainIface->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
-        poly = &D_80158058[buf][i];
+        poly = &waveStrips[buf][i];
         if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
             y = i * 2;
             if ( odd ) {
@@ -266,7 +266,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
         addPrim( ot, poly );
     }
-    addPrim( ot, &D_8015A5D8[buf][0] );
+    addPrim( ot, &waveStripWindows[buf][0] );
 }
 #endif
 
@@ -366,8 +366,8 @@ Map_StartHoppers
 
 Start handler: up to 12 records with handler n in all; each new one circles a random point near
 the top left with its own animation record (resource 400, entry 17) and a random radius step. The
-first also restarts the two timers D_8015B00C, keeps itself in D_8015B010 and requests the map's
-sound 8
+first also restarts the two timers hopperTimers, keeps itself in hopperTimerRec and requests the
+map's sound 8
 ================
 */
 void Map_StartHoppers( s32 n )
@@ -406,9 +406,9 @@ void Map_StartHoppers( s32 n )
             rec->anim->entry = 17;
             rec->anim->pos.vz = 0;
             if ( count == 0 ) {
-                D_8015B00C[0] = 0;
-                D_8015B010 = rec;
-                D_8015B00C[1] = mainIface->rand() & 0x1F;
+                hopperTimers[0] = 0;
+                hopperTimerRec = rec;
+                hopperTimers[1] = mainIface->rand() & 0x1F;
                 mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x8;
             }
             count++;
@@ -421,7 +421,7 @@ void Map_StartHoppers( s32 n )
 Map_StepHoppers
 
 Step handler of Map_StartHoppers' records (cdstg035's Map_StepHoppers, byte for byte): circles the
-animation about the point against the player's step. While it is on the ground (unk_1D 0) it takes
+animation about the point against the player's step. While it is on the ground (depth 0) it takes
 depth 3 over a tile of the layer with bits 0x7000; else it now and then jumps (unk_18 up to -384,
 then back down to 0). The first record counts the timers: every 40 frames the map's sound 4, every
 64 plus a random part the map's sound 8. A record ends once it is off the screen or id is negative
@@ -474,13 +474,13 @@ void Map_StepHoppers( progRec_t *rec )
                 rec->unk_18 = -rec->unk_18;
             }
         }
-        if ( rec == D_8015B010 ) {
-            if ( ++D_8015B00C[0] > 40 ) {
-                D_8015B00C[0] = 0;
+        if ( rec == hopperTimerRec ) {
+            if ( ++hopperTimers[0] > 40 ) {
+                hopperTimers[0] = 0;
                 mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x4;
             }
-            if ( ++D_8015B00C[1] >= 64 ) {
-                D_8015B00C[1] = mainIface->rand() & 0x1F;
+            if ( ++hopperTimers[1] >= 64 ) {
+                hopperTimers[1] = mainIface->rand() & 0x1F;
                 mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x8;
             }
         }

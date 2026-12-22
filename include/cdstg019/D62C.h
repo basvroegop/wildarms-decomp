@@ -1,4 +1,4 @@
-// D62C.h -- what cdstg019's map unit defines (src/cdstg019/D62C.c; placeholder names, R7)
+// D62C.h -- what cdstg019's map unit defines (src/cdstg019/D62C.c; invented names, R7)
 
 #ifndef CDSTG019_D62C_H
 #define CDSTG019_D62C_H

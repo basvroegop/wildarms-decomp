@@ -1,4 +1,4 @@
-// 1058C.h -- what cdstg067's map unit defines (src/cdstg067/1058C.c; placeholder names, R7)
+// 1058C.h -- what cdstg067's map unit defines (src/cdstg067/1058C.c; invented names, R7)
 
 #ifndef CDSTG067_1058C_H
 #define CDSTG067_1058C_H
@@ -25,7 +25,7 @@ void Map_SetPartyLayer( void );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)
-extern s8                   D_80160390[32]; // the shake of Map_ActorCrumblingFloor's actor: x
+extern s8                   floorShakes[32]; // the shake of Map_ActorCrumblingFloor's actor: x
                                             // offsets
 
 // this unit's .data

@@ -61,7 +61,7 @@ Map_StartBand
 
 Start handler: takes the first free record for handler n and sets up both buffers' sprite (a 320 x
 96 band), its draw mode and two texture windows: the band's 64 x 128 tile, and the whole page
-again after it; the wave phase D_80158034 starts at 0 (as cdstg098's Map_StartBand)
+again after it; the wave phase bandPhase starts at 0 (as cdstg098's Map_StartBand)
 ================
 */
 void Map_StartBand( s32 n )
@@ -77,19 +77,19 @@ void Map_StartBand( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            D_80158034 = 0;
+            bandPhase = 0;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_80155058[buf];
+                sprt = &bands[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 16, 480 );
                 setUV0( sprt, 0, 128 );
                 setWH( sprt, 320, 96 );
-                setStgDrawMode( &D_80158040[buf], 0, 1, getTPage( 0, 1, 320, 0 ) );
-                setStgTexWindow( &D_80155080[buf][0], &tw[0] );
-                setStgTexWindow( &D_80155080[buf][1], &tw[1] );
+                setStgDrawMode( &bandModes[buf], 0, 1, getTPage( 0, 1, 320, 0 ) );
+                setStgTexWindow( &bandWindows[buf][0], &tw[0] );
+                setStgTexWindow( &bandWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -102,7 +102,7 @@ Map_StepBand
 
 Step handler of Map_StartBand's record: a record turned off (id < 0) is freed; else adds the band
 to entry 1 of the third ordering table, inside its texture window and draw mode, 172 lines below
-the view's origin and bobbing by the cosine of the wave phase D_80158034 (/ 1024 while script
+the view's origin and bobbing by the cosine of the wave phase bandPhase (/ 1024 while script
 variable 0 is 0, else / 512), and moves the phase on by 32 (mod 4096; as cdstg098's Map_StepBand)
 ================
 */
@@ -122,17 +122,17 @@ void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     if ( mainIface->script->vars[0].n == 0 ) {
-        dy = mainIface->rcos( D_80158034 ) / 1024 + 172;
+        dy = mainIface->rcos( bandPhase ) / 1024 + 172;
     } else {
-        dy = mainIface->rcos( D_80158034 ) / 512 + 172;
+        dy = mainIface->rcos( bandPhase ) / 512 + 172;
     }
-    addPrim( ot, &D_80155080[buf][1] );
-    sprt = &D_80155058[buf];
+    addPrim( ot, &bandWindows[buf][1] );
+    sprt = &bands[buf];
     setXY0( sprt, x, dy + y );
     addPrim( ot, sprt );
-    addPrim( ot, &D_80158040[buf] );
-    addPrim( ot, &D_80155080[buf][0] );
-    D_80158034 = ( D_80158034 + 32 ) & 0xFFF;
+    addPrim( ot, &bandModes[buf] );
+    addPrim( ot, &bandWindows[buf][0] );
+    bandPhase = ( bandPhase + 32 ) & 0xFFF;
 }
 
 /*
@@ -165,14 +165,14 @@ void Map_StartLineWave( s32 n )
             // no link, then code 0x67
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( line = 0; line < 240; line++ ) {
-                    sprt = &D_801550B0[buf][line];
+                    sprt = &lineWaveSprites[buf][line];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x67 );
                     sprt->clut = getClut( 0, 483 );
                     setUV0( sprt, 0, line );
                     setWH( sprt, 224, 1 );
                 }
-                setStgDrawMode( &D_80155040[buf], 0, 1, getTPage( 0, 3, 512, 0 ) );
+                setStgDrawMode( &lineWaveModes[buf], 0, 1, getTPage( 0, 3, 512, 0 ) );
             }
             return;
         }
@@ -213,7 +213,7 @@ void Map_StepLineWave( progRec_t *rec, mapOts_t *arg, s32 buf )
     even = rec->unk_8;
     odd = rec->unk_C;
     for ( line = 0; line < 240; line++ ) {
-        sprt = &D_801550B0[buf][line];
+        sprt = &lineWaveSprites[buf][line];
         if ( !( line & 1 ) ) {
             dx = 48 - mainIface->rcos( even ) / 32;
         } else {
@@ -224,7 +224,7 @@ void Map_StepLineWave( progRec_t *rec, mapOts_t *arg, s32 buf )
         setXY0( sprt, dx + x, line + y );
         addPrim( ot, sprt );
     }
-    addPrim( ot, &D_80155040[buf] );
+    addPrim( ot, &lineWaveModes[buf] );
     rec->unk_8 = ( rec->unk_8 + 4 ) & 0xFFF;
     rec->unk_C = ( rec->unk_C + 4 ) & 0xFFF;
 }
@@ -389,7 +389,7 @@ void Map_StartActorBob( s32 n )
 Map_StepActorBob
 
 Step handler of Map_StartActorBob's records: the actor of the record's kind bobs in z about its
-place by the cosine of the wave phase D_80158034, / 1024 while script variable 0 is 0, else / 512
+place by the cosine of the wave phase bandPhase, / 1024 while script variable 0 is 0, else / 512
 ================
 */
 void Map_StepActorBob( progRec_t *rec )
@@ -399,10 +399,10 @@ void Map_StepActorBob( progRec_t *rec )
     actor = Map_FindActor( rec->unk_10 );
     if ( mainIface->script->vars[0].n == 0 ) {
         mainIface->actors[actor].body.z =
-            rec->unk_C + mainIface->rcos( D_80158034 ) / 1024;
+            rec->unk_C + mainIface->rcos( bandPhase ) / 1024;
     } else {
         mainIface->actors[actor].body.z =
-            rec->unk_C + mainIface->rcos( D_80158034 ) / 512;
+            rec->unk_C + mainIface->rcos( bandPhase ) / 512;
     }
 }
 

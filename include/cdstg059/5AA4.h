@@ -1,4 +1,4 @@
-// 5AA4.h -- what cdstg059's map unit defines (src/cdstg059/5AA4.c; placeholder names, R7)
+// 5AA4.h -- what cdstg059's map unit defines (src/cdstg059/5AA4.c; invented names, R7)
 
 #ifndef CDSTG059_5AA4_H
 #define CDSTG059_5AA4_H
@@ -16,12 +16,12 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern POLY_FT4             D_80155900[2][120]; // per buffer: the wave's strips
+extern POLY_FT4             waveStrips[2][120]; // per buffer: the wave's strips
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_TWIN              D_80157E80[2][2];   // per buffer: the strips' texture windows
+extern DR_TWIN              waveStripWindows[2][2]; // per buffer: the strips' texture windows
 extern progRec_t            mapRecs[32];    // the effects that run
-extern DR_MODE              D_801588B8[2];      // per buffer: Map_StartScrollScreen's draw mode
-extern SPRT                 D_801588D0[2];      // per buffer: its sprite
+extern DR_MODE              scrollScreenModes[2]; // per buffer: Map_StartScrollScreen's draw mode
+extern SPRT                 scrollScreens[2];   // per buffer: its sprite
 
 #endif /* CDSTG059_5AA4_H */

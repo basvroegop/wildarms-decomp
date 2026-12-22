@@ -138,12 +138,12 @@ void Map_StartScrollScreen( s32 n )
             // (sb) and the code more than once; retail writes the whole tag word, length 4 and
             // no link, then code 0x67
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_801588D0[buf];
+                sprt = &scrollScreens[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x67 );
                 sprt->clut = getClut( 0, 484 );
                 setWH( sprt, 322, 242 );
-                setStgDrawMode( &D_801588B8[buf], 0, 1, getTPage( 0, 1, 576, 0 ) );
+                setStgDrawMode( &scrollScreenModes[buf], 0, 1, getTPage( 0, 1, 576, 0 ) );
             }
             return;
         }
@@ -177,11 +177,11 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     u = rec->unk_8 / 16 % 256;
     v = rec->unk_C / 16 % 256;
-    sprt = &D_801588D0[buf];
+    sprt = &scrollScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
-    addPrim( ot, &D_801588B8[buf] );
+    addPrim( ot, &scrollScreenModes[buf] );
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
@@ -234,14 +234,14 @@ void Map_StartWaveStrips( s32 n )
                 // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
                 // one register, as cdstg035's Map_StartWaveStrips
                 for ( count = 0; count < 120; count++ ) {
-                    poly = &D_80155900[buf][count];
+                    poly = &waveStrips[buf][count];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2F );
                     poly->tpage = getTPage( 0, 1, 576, 0 );
                     poly->clut = getClut( 0, 484 );
                 }
-                setStgTexWindow( &D_80157E80[buf][0], &tw[0] );
-                setStgTexWindow( &D_80157E80[buf][1], &tw[1] );
+                setStgTexWindow( &waveStripWindows[buf][0], &tw[0] );
+                setStgTexWindow( &waveStripWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -282,7 +282,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    addPrim( ot, &D_80157E80[buf][1] );
+    addPrim( ot, &waveStripWindows[buf][1] );
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
         if ( !( ++rec->unk_18 & 0xF ) ) {
             rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
@@ -299,7 +299,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     for ( i = 0; i < 120; i += step ) {
         odd = i & 1;
         x = mainIface->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
-        poly = &D_80155900[buf][i];
+        poly = &waveStrips[buf][i];
         if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
             y = i * 2;
             if ( odd ) {
@@ -320,7 +320,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
         addPrim( ot, poly );
     }
-    addPrim( ot, &D_80157E80[buf][0] );
+    addPrim( ot, &waveStripWindows[buf][0] );
 }
 #endif
 

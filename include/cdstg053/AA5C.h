@@ -1,4 +1,4 @@
-// AA5C.h -- what cdstg053's map unit defines (src/cdstg053/AA5C.c; placeholder names, R7)
+// AA5C.h -- what cdstg053's map unit defines (src/cdstg053/AA5C.c; invented names, R7)
 
 #ifndef CDSTG053_AA5C_H
 #define CDSTG053_AA5C_H
@@ -25,6 +25,7 @@ extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // per record: the animation of Map_StartLeaderAnim's
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern POLY_FT4             D_8015AE20[2][6];   // per buffer: Map_StartMirrorScroll's six quads
+extern POLY_FT4             mirrorScrollQuads[2][6]; // per buffer: Map_StartMirrorScroll's six
+                                                     // quads
 
 #endif /* CDSTG053_AA5C_H */

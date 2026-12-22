@@ -1,4 +1,4 @@
-// BC58.h -- what cdstg013's map unit defines (src/cdstg013/BC58.c; placeholder names, R7)
+// BC58.h -- what cdstg013's map unit defines (src/cdstg013/BC58.c; invented names, R7)
 
 #ifndef CDSTG013_BC58_H
 #define CDSTG013_BC58_H

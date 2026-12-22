@@ -70,5 +70,7 @@ mainIface = 0x8015CC6C; // size:0x4
 // ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
 Map_StartLeaderLight = 0x8015C6A0; // type:func
 Map_StepLeaderLight = 0x8015C7FC; // type:func
+leaderLightReady = 0x8015CC70;
 mapHandlers = 0x8015CC74;
 mapRecs = 0x8015CCB0;
+leaderLights = 0x8015D6B8;

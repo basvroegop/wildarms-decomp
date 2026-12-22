@@ -61,3 +61,5 @@ Map_StepCaption = 0x80156688; // type:func
 mapHandlers = 0x80156AA8;
 mapRecs = 0x80156AF8;
 mapRecAnims = 0x80156EF8;
+captionModes = 0x80157500;
+captions = 0x80157518;

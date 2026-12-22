@@ -1,4 +1,4 @@
-// 6D84.h -- what cdstg104's map unit defines (src/cdstg104/6D84.c; placeholder names, R7)
+// 6D84.h -- what cdstg104's map unit defines (src/cdstg104/6D84.c; invented names, R7)
 
 #ifndef CDSTG104_6D84_H
 #define CDSTG104_6D84_H
@@ -22,7 +22,7 @@ extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_80157500[2];  // per buffer: Map_StartCaption's draw mode
-extern SPRT                 D_80157518[2];  // per buffer: its sprite
+extern DR_MODE              captionModes[2]; // per buffer: Map_StartCaption's draw mode
+extern SPRT                 captions[2];    // per buffer: its sprite
 
 #endif /* CDSTG104_6D84_H */

@@ -1,4 +1,4 @@
-// D5E8.h -- what cdstg031's map unit defines (src/cdstg031/D5E8.c; placeholder names, R7)
+// D5E8.h -- what cdstg031's map unit defines (src/cdstg031/D5E8.c; invented names, R7)
 
 #ifndef CDSTG031_D5E8_H
 #define CDSTG031_D5E8_H

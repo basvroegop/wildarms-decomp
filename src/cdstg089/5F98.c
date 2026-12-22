@@ -83,14 +83,14 @@ void Map_StartTiledScroll( s32 n )
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_80156930[buf];
+                sprt = &tiledScrolls[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 192, 487 );
                 setWH( sprt, 322, 242 );
-                setStgDrawMode( &D_80156918[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
-                setStgTexWindow( &D_80156958[buf][0], &tw[0] );
-                setStgTexWindow( &D_80156958[buf][1], &tw[1] );
+                setStgDrawMode( &tiledScrollModes[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
+                setStgTexWindow( &tiledScrollWindows[buf][0], &tw[0] );
+                setStgTexWindow( &tiledScrollWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -131,13 +131,13 @@ void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     rec->unk_16 = mainIface->layers[0]->scrollY;
     u = rec->unk_8 / 16 % 256;
     v = rec->unk_C / 16 % 256;
-    addPrim( ot, &D_80156958[buf][1] );
-    sprt = &D_80156930[buf];
+    addPrim( ot, &tiledScrollWindows[buf][1] );
+    sprt = &tiledScrolls[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
-    addPrim( ot, &D_80156918[buf] );
-    addPrim( ot, &D_80156958[buf][0] );
+    addPrim( ot, &tiledScrollModes[buf] );
+    addPrim( ot, &tiledScrollWindows[buf][0] );
     rec->unk_8 += dx * 16 - 96;
     rec->unk_C += dz * 16;
 }

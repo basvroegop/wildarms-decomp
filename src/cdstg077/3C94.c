@@ -123,7 +123,7 @@ void Map_StartLeftCover( s32 n )
                 // RULE-EXCEPTION: R30, retail counts the tiles in the register of the
                 // re-entry count (found is dead here)
                 for ( found = 0; found < 1; found++ ) {
-                    tile = &D_801545E0[buf][found];
+                    tile = &leftCovers[buf][found];
                     tile->tag = 3 << 24;
                     setcode( tile, 0x61 );
                     setRGB0( tile, 0, 0, 0 );
@@ -157,7 +157,7 @@ void Map_StepLeftCover( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     for ( k = 0; k < 1; k++ ) {
-        tile = &D_801545E0[buf][k];
+        tile = &leftCovers[buf][k];
         if ( !( mainIface->runFlags & RUNF_DEBUG_VIEW ) ) {
             rec->unk_14 += ABS( mainIface->map->scrollX );
             rec->unk_1A += rec->unk_14 >> 4;
@@ -343,14 +343,14 @@ void Map_StartCaption( s32 n )
             // RULE-EXCEPTION: R31, setSprt stores the length alone (sb); retail writes the
             // whole tag word, length 4 and no link, then code 0x64
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_80154618[buf];
+                sprt = &captions[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x64 );
                 sprt->clut = getClut( 128, 497 );
                 setUV0( sprt, 0, 40 );
                 setWH( sprt, 120, 24 );
                 setRGB0( sprt, 0, 0, 0 );
-                setStgDrawMode( &D_80154600[buf], 1, 1, getTPage( 0, 1, 704, 256 ) );
+                setStgDrawMode( &captionModes[buf], 1, 1, getTPage( 0, 1, 704, 256 ) );
             }
             return;
         }
@@ -380,11 +380,11 @@ void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    sprt = &D_80154618[buf];
+    sprt = &captions[buf];
     setXY0( sprt, x + 100, y + 98 );
     setRGB0( sprt, rec->unk_10, rec->unk_10, rec->unk_10 );
     addPrim( ot, sprt );
-    addPrim( ot, &D_80154600[buf] );
+    addPrim( ot, &captionModes[buf] );
     if ( rec->unk_8 < 128 ) {
         rec->unk_10++;
     }

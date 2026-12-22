@@ -11,7 +11,7 @@
 ================
 Map_InitRunnerNames
 
-For a script: the first five names of "Best 5 Runners!!" (D_801600D8) into main's 18-byte name
+For a script: the first five names of "Best 5 Runners!!" (firstRunners) into main's 18-byte name
 slots (interface +0x74)
 
 The copy is a goto loop: retail tests at the top and jumps back at the end, which GCC 2.7
@@ -26,7 +26,7 @@ void Map_InitRunnerNames( void )
 
     for ( i = 0; i < 5; i++ ) {
         dst = mainIface->runnerNames + i * 18;
-        src = D_801600D8[i];
+        src = firstRunners[i];
     copy:
         if ( ( *dst = *src ) != '\0' ) {
             dst++;
@@ -42,7 +42,7 @@ Map_GetChickenRun
 
 For the script of the Ultimate Chicken: how the run stands. 0 on the first call; after that 2
 once the leader no longer moves (x unchanged since the last call: at the wall), else 1 when the
-Dash button (0x10000000) was pressed: the brake, or 0: still running. Keeps the x in D_801600EC
+Dash button (0x10000000) was pressed: the brake, or 0: still running. Keeps the x in chickenX
 ================
 */
 s32 Map_GetChickenRun( void )
@@ -52,16 +52,16 @@ s32 Map_GetChickenRun( void )
 
     leader = mainIface->gameState->leader;
     ret = 0;
-    if ( D_801600EC == 0 ) {
-        D_801600EC = leader->body.x;
+    if ( chickenX == 0 ) {
+        chickenX = leader->body.x;
     } else {
         if ( mainIface->unk_68 & 0x10000000 ) {
             ret = 1;
         }
-        if ( D_801600EC == leader->body.x ) {
+        if ( chickenX == leader->body.x ) {
             ret = 2;
         } else {
-            D_801600EC = leader->body.x;
+            chickenX = leader->body.x;
         }
     }
     return ret;
@@ -123,7 +123,7 @@ void Map_StartChickenBrake( void )
     leader->body.speed = 0;
     leader->body.flags &= ~BODYF_SCRIPTED;
     player->dash.dir = mainIface->gameState->player->dir;
-    D_801600EC = 0;
+    chickenX = 0;
     player->dash.speed = 0x400;
     player->dash.state = 1;
     player->dash.stage = 3;
@@ -726,14 +726,14 @@ void Map_StartReadyGo( s32 n )
             // the code twice; retail writes the whole tag word, length 9 and no link, and code
             // 0x2E once
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_801601A8[buf];
+                poly = &readyQuads[buf];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2E );
                 setRGB0( poly, 128, 128, 128 );
                 poly->tpage = getTPage( 0, 1, 704, 256 );
                 poly->clut = getClut( 160, 497 );
                 setUV4( poly, 0, 48, 96, 48, 0, 80, 96, 80 );
-                poly = &D_80160C20[buf];
+                poly = &goQuads[buf];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2E );
                 setRGB0( poly, 128, 128, 128 );
@@ -752,7 +752,7 @@ Map_StepReadyGoSpin
 
 Step handler of Map_StartReadyGo's record (state unk_10): the left quad turns (unk_C, 256 per frame)
 about the screen's middle and opens (half size 48 / 4096 and 1 / 256 of the sine of unk_8, 16 per
-frame) until unk_8 passes 0x400; its corners stay in D_80160BFC..D_80160C18. Then it fades out by
+frame) until unk_8 passes 0x400; its corners stay in readyX0..readyY3. Then it fades out by
 2 from 128 there; then the right quad fades out by 2 from (132, 74), its place (unk_14, unk_16)
 moving by the view's origin every frame, and the record ends
 ================
@@ -777,25 +777,25 @@ void Map_StepReadyGoSpin( progRec_t *rec, mapOts_t *arg, s32 buf )
     case 0:
         x = mainIface->rsin( rec->unk_8 ) * 48 / 4096;
         y = mainIface->rsin( rec->unk_8 ) / 256;
-        D_80160BFC = cx + 160 - ( ( -x ) * mainIface->rcos( rec->unk_C )
+        readyX0 = cx + 160 - ( ( -x ) * mainIface->rcos( rec->unk_C )
                                   - ( -y ) * mainIface->rsin( rec->unk_C ) ) / 4096;
-        D_80160C04 = cy + 90 - ( ( -x ) * mainIface->rsin( rec->unk_C )
+        readyY0 = cy + 90 - ( ( -x ) * mainIface->rsin( rec->unk_C )
                                  + ( -y ) * mainIface->rcos( rec->unk_C ) ) / 4096;
-        D_80160C00 = cx + 160 - ( x * mainIface->rcos( rec->unk_C )
+        readyX1 = cx + 160 - ( x * mainIface->rcos( rec->unk_C )
                                   - ( -y ) * mainIface->rsin( rec->unk_C ) ) / 4096;
-        D_80160C0C = cy + 90 - ( x * mainIface->rsin( rec->unk_C )
+        readyY1 = cy + 90 - ( x * mainIface->rsin( rec->unk_C )
                                  + ( -y ) * mainIface->rcos( rec->unk_C ) ) / 4096;
-        D_80160C08 = cx + 160 - ( ( -x ) * mainIface->rcos( rec->unk_C )
+        readyX2 = cx + 160 - ( ( -x ) * mainIface->rcos( rec->unk_C )
                                   - y * mainIface->rsin( rec->unk_C ) ) / 4096;
-        D_80160C14 = cy + 90 - ( ( -x ) * mainIface->rsin( rec->unk_C )
+        readyY2 = cy + 90 - ( ( -x ) * mainIface->rsin( rec->unk_C )
                                  + y * mainIface->rcos( rec->unk_C ) ) / 4096;
-        D_80160C10 = cx + 160 - ( x * mainIface->rcos( rec->unk_C )
+        readyX3 = cx + 160 - ( x * mainIface->rcos( rec->unk_C )
                                   - y * mainIface->rsin( rec->unk_C ) ) / 4096;
-        D_80160C18 = cy + 90 - ( x * mainIface->rsin( rec->unk_C )
+        readyY3 = cy + 90 - ( x * mainIface->rsin( rec->unk_C )
                                  + y * mainIface->rcos( rec->unk_C ) ) / 4096;
-        poly = &D_801601A8[buf];
-        setXY4( poly, D_80160BFC, D_80160C04, D_80160C00, D_80160C0C, D_80160C08, D_80160C14,
-                D_80160C10, D_80160C18 );
+        poly = &readyQuads[buf];
+        setXY4( poly, readyX0, readyY0, readyX1, readyY1, readyX2, readyY2,
+                readyX3, readyY3 );
         addPrim( ot, poly );
         rec->unk_8 = ( rec->unk_8 + 16 ) & 0xFFF;
         rec->unk_C = ( rec->unk_C + 256 ) & 0xFFF;
@@ -805,11 +805,11 @@ void Map_StepReadyGoSpin( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
         break;
     case 1:
-        poly = &D_801601A8[buf];
+        poly = &readyQuads[buf];
         c = rec->unk_8;
         setRGB0( poly, c, c, c );
-        setXY4( poly, D_80160BFC, D_80160C04, D_80160C00, D_80160C0C, D_80160C08, D_80160C14,
-                D_80160C10, D_80160C18 );
+        setXY4( poly, readyX0, readyY0, readyX1, readyY1, readyX2, readyY2,
+                readyX3, readyY3 );
         addPrim( ot, poly );
         rec->unk_8 -= 2;
         if ( rec->unk_8 == 0 ) {
@@ -820,7 +820,7 @@ void Map_StepReadyGoSpin( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
         break;
     case 2:
-        poly = &D_80160C20[buf];
+        poly = &goQuads[buf];
         x = rec->unk_14 + cx;
         y = rec->unk_16 + cy;
         c = rec->unk_8;
@@ -842,7 +842,7 @@ void Map_StepReadyGoSpin( progRec_t *rec, mapOts_t *arg, s32 buf )
 Map_StepReadyGoSlide
 
 Step handler of Map_StartReadyGo's record (state unk_10): the left quad slides in from the right
-edge over 32 frames (104 / 16 per frame, its x in D_80160BFC), then fades out by 2 from 128 where
+edge over 32 frames (104 / 16 per frame, its x in readyX0), then fades out by 2 from 128 where
 it came to rest; then the right quad the same (94 / 16 per frame), and the record ends
 ================
 */
@@ -855,10 +855,10 @@ void Map_StepReadyGoSlide( progRec_t *rec, mapOts_t *arg, s32 buf )
     ot = &arg->ot[3][1];
     switch ( rec->unk_10 ) {
     case 0:
-        D_80160BFC = 320 - rec->unk_14 * 104 / 16;
-        poly = &D_801601A8[buf];
-        setXY4( poly, D_80160BFC, 74, D_80160BFC + 96, 74, D_80160BFC, 106,
-                D_80160BFC + 96, 106 );
+        readyX0 = 320 - rec->unk_14 * 104 / 16;
+        poly = &readyQuads[buf];
+        setXY4( poly, readyX0, 74, readyX0 + 96, 74, readyX0, 106,
+                readyX0 + 96, 106 );
         addPrim( ot, poly );
         if ( ++rec->unk_14 >= 32 ) {
             rec->unk_8 = 128;
@@ -866,11 +866,11 @@ void Map_StepReadyGoSlide( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
         break;
     case 1:
-        poly = &D_801601A8[buf];
+        poly = &readyQuads[buf];
         c = rec->unk_8;
         setRGB0( poly, c, c, c );
-        setXY4( poly, D_80160BFC, 74, D_80160BFC + 96, 74, D_80160BFC, 106,
-                D_80160BFC + 96, 106 );
+        setXY4( poly, readyX0, 74, readyX0 + 96, 74, readyX0, 106,
+                readyX0 + 96, 106 );
         addPrim( ot, poly );
         rec->unk_8 -= 2;
         if ( rec->unk_8 == 0 ) {
@@ -880,10 +880,10 @@ void Map_StepReadyGoSlide( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
         break;
     case 2:
-        D_80160BFC = 320 - rec->unk_14 * 94 / 16;
-        poly = &D_80160C20[buf];
-        setXY4( poly, D_80160BFC, 74, D_80160BFC + 56, 74, D_80160BFC, 106,
-                D_80160BFC + 56, 106 );
+        readyX0 = 320 - rec->unk_14 * 94 / 16;
+        poly = &goQuads[buf];
+        setXY4( poly, readyX0, 74, readyX0 + 56, 74, readyX0, 106,
+                readyX0 + 56, 106 );
         addPrim( ot, poly );
         if ( ++rec->unk_14 >= 32 ) {
             rec->unk_8 = 128;
@@ -891,11 +891,11 @@ void Map_StepReadyGoSlide( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
         break;
     case 3:
-        poly = &D_80160C20[buf];
+        poly = &goQuads[buf];
         c = rec->unk_8;
         setRGB0( poly, c, c, c );
-        setXY4( poly, D_80160BFC, 74, D_80160BFC + 56, 74, D_80160BFC, 106,
-                D_80160BFC + 56, 106 );
+        setXY4( poly, readyX0, 74, readyX0 + 56, 74, readyX0, 106,
+                readyX0 + 56, 106 );
         addPrim( ot, poly );
         rec->unk_8 -= 2;
         if ( rec->unk_8 == 0 ) {
@@ -910,7 +910,7 @@ void Map_StepReadyGoSlide( progRec_t *rec, mapOts_t *arg, s32 buf )
 Map_StepReadyGoRise
 
 Step handler of Map_StartReadyGo's record (state unk_10): the left quad rises out of the line y =
-106 over 32 frames, its texture following (its height in D_80160C04), then fades out by 2 from
+106 over 32 frames, its texture following (its height in readyY0), then fades out by 2 from
 128; then the right quad the same, and the record ends
 ================
 */
@@ -923,10 +923,10 @@ void Map_StepReadyGoRise( progRec_t *rec, mapOts_t *arg, s32 buf )
     ot = &arg->ot[3][1];
     switch ( rec->unk_10 ) {
     case 0:
-        poly = &D_801601A8[buf];
-        D_80160C04 = rec->unk_14;
-        setXY4( poly, 112, 106 - D_80160C04, 208, 106 - D_80160C04, 112, 106, 208, 106 );
-        setUV4( poly, 0, 48, 96, 48, 0, D_80160C04 + 48, 96, D_80160C04 + 48 );
+        poly = &readyQuads[buf];
+        readyY0 = rec->unk_14;
+        setXY4( poly, 112, 106 - readyY0, 208, 106 - readyY0, 112, 106, 208, 106 );
+        setUV4( poly, 0, 48, 96, 48, 0, readyY0 + 48, 96, readyY0 + 48 );
         addPrim( ot, poly );
         if ( ++rec->unk_14 > 32 ) {
             rec->unk_8 = 128;
@@ -934,11 +934,11 @@ void Map_StepReadyGoRise( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
         break;
     case 1:
-        poly = &D_801601A8[buf];
+        poly = &readyQuads[buf];
         c = rec->unk_8;
         setRGB0( poly, c, c, c );
-        setXY4( poly, 112, 106 - D_80160C04, 208, 106 - D_80160C04, 112, 106, 208, 106 );
-        setUV4( poly, 0, 48, 96, 48, 0, D_80160C04 + 48, 96, D_80160C04 + 48 );
+        setXY4( poly, 112, 106 - readyY0, 208, 106 - readyY0, 112, 106, 208, 106 );
+        setUV4( poly, 0, 48, 96, 48, 0, readyY0 + 48, 96, readyY0 + 48 );
         addPrim( ot, poly );
         rec->unk_8 -= 2;
         if ( rec->unk_8 == 0 ) {
@@ -948,10 +948,10 @@ void Map_StepReadyGoRise( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
         break;
     case 2:
-        poly = &D_80160C20[buf];
-        D_80160C04 = rec->unk_14;
-        setXY4( poly, 132, 106 - D_80160C04, 188, 106 - D_80160C04, 132, 106, 188, 106 );
-        setUV4( poly, 96, 48, 152, 48, 96, D_80160C04 + 48, 152, D_80160C04 + 48 );
+        poly = &goQuads[buf];
+        readyY0 = rec->unk_14;
+        setXY4( poly, 132, 106 - readyY0, 188, 106 - readyY0, 132, 106, 188, 106 );
+        setUV4( poly, 96, 48, 152, 48, 96, readyY0 + 48, 152, readyY0 + 48 );
         addPrim( ot, poly );
         if ( ++rec->unk_14 > 32 ) {
             rec->unk_8 = 128;
@@ -959,11 +959,11 @@ void Map_StepReadyGoRise( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
         break;
     case 3:
-        poly = &D_80160C20[buf];
+        poly = &goQuads[buf];
         c = rec->unk_8;
         setRGB0( poly, c, c, c );
-        setXY4( poly, 132, 106 - D_80160C04, 188, 106 - D_80160C04, 132, 106, 188, 106 );
-        setUV4( poly, 96, 48, 152, 48, 96, D_80160C04 + 48, 152, D_80160C04 + 48 );
+        setXY4( poly, 132, 106 - readyY0, 188, 106 - readyY0, 132, 106, 188, 106 );
+        setUV4( poly, 96, 48, 152, 48, 96, readyY0 + 48, 152, readyY0 + 48 );
         addPrim( ot, poly );
         rec->unk_8 -= 2;
         if ( rec->unk_8 == 0 ) {
@@ -982,9 +982,9 @@ Gives quad i a random step: 1..3 in x and y, none in z
 */
 void Map_RollQuadStep( s32 i )
 {
-    D_80160FC8[i].vx = mainIface->rand() % 3 + 1;
-    D_80160FC8[i].vy = mainIface->rand() % 3 + 1;
-    D_80160FC8[i].vz = 0;
+    tumbleSteps[i].vx = mainIface->rand() % 3 + 1;
+    tumbleSteps[i].vy = mainIface->rand() % 3 + 1;
+    tumbleSteps[i].vz = 0;
 }
 
 /*
@@ -997,9 +997,9 @@ a new step (Map_RollQuadStep)
 */
 void Map_ResetQuad( s32 i )
 {
-    D_80160D78[i].vx = mainIface->rand() % 320 - 160;
-    D_80160D78[i].vy = mainIface->rand() % 240 - 120;
-    D_80160D78[i].vz = 512;
+    tumblePoints[i].vx = mainIface->rand() % 320 - 160;
+    tumblePoints[i].vy = mainIface->rand() % 240 - 120;
+    tumblePoints[i].vz = 512;
     Map_RollQuadStep( i );
 }
 
@@ -1009,7 +1009,7 @@ Map_StartTumblingQuads
 
 Start handler: unless a record already runs handler 9, takes the first free record for handler n,
 clears the three turns and sets up the 32 quads: started by Map_ResetQuad, at scale 1, unturned,
-each with a random colour of D_801600F0 and a semi-transparent quad per buffer, and both buffers'
+each with a random colour of tumbleColours and a semi-transparent quad per buffer, and both buffers'
 draw mode
 ================
 */
@@ -1033,9 +1033,9 @@ void Map_StartTumblingQuads( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            D_801610C8.vx = D_801610C8.vy = D_801610C8.vz = 0;
-            D_80160C70.vx = D_80160C70.vy = D_80160C70.vz = 0;
-            D_80160FA0.vx = D_80160FA0.vy = D_80160FA0.vz = 0;
+            tumbleFieldTurn.vx = tumbleFieldTurn.vy = tumbleFieldTurn.vz = 0;
+            tumbleCommonTurn.vx = tumbleCommonTurn.vy = tumbleCommonTurn.vz = 0;
+            tumbleTrans.vx = tumbleTrans.vy = tumbleTrans.vz = 0;
             // RULE-EXCEPTION: R31, setPolyF4 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 5 and no link,
             // and code 0x2A once
@@ -1043,15 +1043,15 @@ void Map_StartTumblingQuads( s32 n )
                 c = mainIface->rand() % 7;
                 for ( buf = 0; buf < 2; buf++ ) {
                     Map_ResetQuad( k );
-                    D_80160C78[k].vx = 0x1000;
-                    D_80160C78[k].vy = 0x1000;
-                    D_80160C78[k].vz = 0x1000;
-                    D_80160E98[k].vx = D_80160E98[k].vy = D_80160E98[k].vz = 0;
-                    poly = &D_80161118[buf][k];
+                    tumbleScales[k].vx = 0x1000;
+                    tumbleScales[k].vy = 0x1000;
+                    tumbleScales[k].vz = 0x1000;
+                    tumbleTurns[k].vx = tumbleTurns[k].vy = tumbleTurns[k].vz = 0;
+                    poly = &tumbleQuads[buf][k];
                     poly->tag = 5 << 24;
                     setcode( poly, 0x2A );
-                    setRGB0( poly, D_801600F0[c].r, D_801600F0[c].g, D_801600F0[c].b );
-                    setStgDrawMode( &D_80161100[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                    setRGB0( poly, tumbleColours[c].r, tumbleColours[c].g, tumbleColours[c].b );
+                    setStgDrawMode( &tumbleModes[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
                 }
             }
             return;
@@ -1063,12 +1063,12 @@ void Map_StartTumblingQuads( s32 n )
 ================
 Map_StepTumblingQuads
 
-Step handler: the 32 quads. Each one is placed in the view: its point turned by D_801610C8, then
-the turn D_80160C70, its own turn D_80160E98 and scale D_80160C78 about it (as cdstg098's
-Map_StepFlakes); its quad goes into entry 1 of the fourth ordering table. Unless the menu is on,
-it moves by its step against the player's, its turn moves on by a random 0..56 about x and y, and
-past x +-176 or y +-136 it comes in again from the other side with a new step. The draw mode goes
-in last
+Step handler: the 32 quads. Each one is placed in the view: its point turned by tumbleFieldTurn,
+then the turn tumbleCommonTurn, its own turn tumbleTurns and scale tumbleScales about it (as
+cdstg098's Map_StepFlakes); its quad goes into entry 1 of the fourth ordering table. Unless the
+menu is on, it moves by its step against the player's, its turn moves on by a random 0..56 about x
+and y, and past x +-176 or y +-136 it comes in again from the other side with a new step. The draw
+mode goes in last
 ================
 */
 void Map_StepTumblingQuads( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -1082,79 +1082,79 @@ void Map_StepTumblingQuads( progRec_t *rec, mapOts_t *arg, s32 buf )
     ot = &arg->ot[3][1];
     dx = mainIface->gameState->player->stepX;
     dz = mainIface->gameState->player->stepZ;
-    mainIface->RotMatrix( &D_801610C8, &D_801610E0 );
+    mainIface->RotMatrix( &tumbleFieldTurn, &tumbleFieldMatrix );
     for ( i = 0; i < 32; i++ ) {
-        gte_SetRotMatrix( &D_801610E0 );
-        gte_SetTransMatrix( &D_801610E0 );
-        gte_ApplyRotMatrix( &D_80160D78[i], &D_801610D0 );
-        mainIface->TransMatrix( &D_80160E78, &D_801610D0 );
-        mainIface->RotMatrix( &D_80160C70, &D_80160E78 );
-        gte_ldclmv( &D_80160E78 );
+        gte_SetRotMatrix( &tumbleFieldMatrix );
+        gte_SetTransMatrix( &tumbleFieldMatrix );
+        gte_ApplyRotMatrix( &tumblePoints[i], &tumblePlace );
+        mainIface->TransMatrix( &tumbleMatrix, &tumblePlace );
+        mainIface->RotMatrix( &tumbleCommonTurn, &tumbleMatrix );
+        gte_ldclmv( &tumbleMatrix );
         gte_rtir();
-        gte_stclmv( &D_80160E78 );
-        gte_ldclmv( (char *)&D_80160E78 + 2 );
+        gte_stclmv( &tumbleMatrix );
+        gte_ldclmv( (char *)&tumbleMatrix + 2 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80160E78 + 2 );
-        gte_ldclmv( (char *)&D_80160E78 + 4 );
+        gte_stclmv( (char *)&tumbleMatrix + 2 );
+        gte_ldclmv( (char *)&tumbleMatrix + 4 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80160E78 + 4 );
-        // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and D_80160FA0 are
+        gte_stclmv( (char *)&tumbleMatrix + 4 );
+        // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and tumbleTrans are
         // SVECTORs
-        mainIface->ScaleMatrix( &D_80160E78, &D_80160C78[i] );
-        mainIface->RotMatrix( &D_80160E98[i], &D_80160FA8 );
-        mainIface->TransMatrix( &D_80160FA8, &D_80160FA0 );
-        gte_SetRotMatrix( &D_80160FA8 );
-        gte_SetTransMatrix( &D_80160FA8 );
-        gte_ldclmv( &D_80160E78 );
+        mainIface->ScaleMatrix( &tumbleMatrix, &tumbleScales[i] );
+        mainIface->RotMatrix( &tumbleTurns[i], &tumbleTurnMatrix );
+        mainIface->TransMatrix( &tumbleTurnMatrix, &tumbleTrans );
+        gte_SetRotMatrix( &tumbleTurnMatrix );
+        gte_SetTransMatrix( &tumbleTurnMatrix );
+        gte_ldclmv( &tumbleMatrix );
         gte_rtir();
-        gte_stclmv( &D_80160E78 );
-        gte_ldclmv( (char *)&D_80160E78 + 2 );
+        gte_stclmv( &tumbleMatrix );
+        gte_ldclmv( (char *)&tumbleMatrix + 2 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80160E78 + 2 );
-        gte_ldclmv( (char *)&D_80160E78 + 4 );
+        gte_stclmv( (char *)&tumbleMatrix + 2 );
+        gte_ldclmv( (char *)&tumbleMatrix + 4 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80160E78 + 4 );
-        gte_SetRotMatrix( &D_80160E78 );
-        gte_SetTransMatrix( &D_80160E78 );
-        poly = &D_80161118[buf][i];
-        gte_ldv0( &D_8016010C[0] );
+        gte_stclmv( (char *)&tumbleMatrix + 4 );
+        gte_SetRotMatrix( &tumbleMatrix );
+        gte_SetTransMatrix( &tumbleMatrix );
+        poly = &tumbleQuads[buf][i];
+        gte_ldv0( &tumbleCorners[0] );
         gte_rtps();
         gte_stsxy( &poly->x0 );
-        gte_ldv0( &D_8016010C[1] );
+        gte_ldv0( &tumbleCorners[1] );
         gte_rtps();
         gte_stsxy( &poly->x1 );
-        gte_ldv0( &D_8016010C[2] );
+        gte_ldv0( &tumbleCorners[2] );
         gte_rtps();
         gte_stsxy( &poly->x2 );
-        gte_ldv0( &D_8016010C[3] );
+        gte_ldv0( &tumbleCorners[3] );
         gte_rtps();
         gte_stsxy( &poly->x3 );
         addPrim( ot, poly );
         if ( mainIface->runFlags & RUNF_MENU ) {
             continue;
         }
-        D_80160D78[i].vx += D_80160FC8[i].vx - dx;
-        D_80160D78[i].vy += D_80160FC8[i].vy - dz;
-        D_80160E98[i].vx += mainIface->rand() % 8 * 8;
-        D_80160E98[i].vy += mainIface->rand() % 8 * 8;
-        if ( D_80160D78[i].vx > 176 ) {
-            D_80160D78[i].vx = -176;
+        tumblePoints[i].vx += tumbleSteps[i].vx - dx;
+        tumblePoints[i].vy += tumbleSteps[i].vy - dz;
+        tumbleTurns[i].vx += mainIface->rand() % 8 * 8;
+        tumbleTurns[i].vy += mainIface->rand() % 8 * 8;
+        if ( tumblePoints[i].vx > 176 ) {
+            tumblePoints[i].vx = -176;
             Map_RollQuadStep( i );
         }
-        if ( D_80160D78[i].vx < -176 ) {
-            D_80160D78[i].vx = 176;
+        if ( tumblePoints[i].vx < -176 ) {
+            tumblePoints[i].vx = 176;
             Map_RollQuadStep( i );
         }
-        if ( D_80160D78[i].vy > 136 ) {
-            D_80160D78[i].vy = -136;
+        if ( tumblePoints[i].vy > 136 ) {
+            tumblePoints[i].vy = -136;
             Map_RollQuadStep( i );
         }
-        if ( D_80160D78[i].vy < -136 ) {
-            D_80160D78[i].vy = 136;
+        if ( tumblePoints[i].vy < -136 ) {
+            tumblePoints[i].vy = 136;
             Map_RollQuadStep( i );
         }
     }
-    addPrim( ot, &D_80161100[buf] );
+    addPrim( ot, &tumbleModes[buf] );
 }
 
 // the program's effects, by number (cdstg.h)

@@ -124,24 +124,24 @@ void Map_StartLeaderLight( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_8 = 0;
-            if ( D_8015AAC8 == 0 ) {
+            if ( leaderLightReady == 0 ) {
                 // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes
                 // the whole tag word, length 9 and no link, then the code
                 for ( buf = 0; buf < 2; buf++ ) {
-                    poly = &D_8015DAD0[buf][0];
+                    poly = &leaderLights[buf][0];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2F );
                     poly->tpage = getTPage( 0, 2, 704, 256 );
                     poly->clut = getClut( 112, 497 );
                     setUV4( poly, 0, 152, 96, 152, 0, 248, 96, 248 );
-                    poly = &D_8015DAD0[buf][1];
+                    poly = &leaderLights[buf][1];
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 704, 256 );
                     poly->tag = 9 << 24;
                     poly->clut = getClut( 112, 497 );
                     setUV4( poly, 96, 152, 192, 152, 96, 248, 192, 248 );
                 }
-                D_8015AAC8 = 1;
+                leaderLightReady = 1;
             }
             return;
         }
@@ -187,10 +187,10 @@ void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
         x1 = x + 48;
         y0 = y - 48;
         y1 = y + 48;
-        setXY4( &D_8015DAD0[buf][1], x0, y0, x1, y0, x0, y1, x1, y1 );
-        addPrim( &ot[1], &D_8015DAD0[buf][1] );
-        setXY4( &D_8015DAD0[buf][0], x0, y0, x1, y0, x0, y1, x1, y1 );
-        addPrim( &ot[1], &D_8015DAD0[buf][0] );
+        setXY4( &leaderLights[buf][1], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &leaderLights[buf][1] );
+        setXY4( &leaderLights[buf][0], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &leaderLights[buf][0] );
     }
 }
 
@@ -372,14 +372,14 @@ void Map_StartWaveStrips( s32 n )
                 // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
                 // one register, as cdstg035's Map_StartWaveStrips
                 for ( count = 0; count < 120; count++ ) {
-                    poly = &D_8015AB18[buf][count];
+                    poly = &waveStrips[buf][count];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2F );
                     poly->tpage = getTPage( 0, 1, 768, 0 );
                     poly->clut = getClut( 0, 487 );
                 }
-                setStgTexWindow( &D_8015D098[buf][0], &tw[0] );
-                setStgTexWindow( &D_8015D098[buf][1], &tw[1] );
+                setStgTexWindow( &waveStripWindows[buf][0], &tw[0] );
+                setStgTexWindow( &waveStripWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -421,7 +421,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    addPrim( ot, &D_8015D098[buf][1] );
+    addPrim( ot, &waveStripWindows[buf][1] );
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
         if ( !( ++rec->unk_18 & 0xF ) ) {
             rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
@@ -438,7 +438,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     for ( i = 0; i < 120; i += step ) {
         odd = i & 1;
         x = mainIface->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
-        poly = &D_8015AB18[buf][i];
+        poly = &waveStrips[buf][i];
         if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
             y = i * 2;
             if ( odd ) {
@@ -459,7 +459,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
         addPrim( ot, poly );
     }
-    addPrim( ot, &D_8015D098[buf][0] );
+    addPrim( ot, &waveStripWindows[buf][0] );
 }
 #endif
 

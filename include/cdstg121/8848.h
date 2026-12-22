@@ -1,4 +1,4 @@
-// 8848.h -- what cdstg121's map unit defines (src/cdstg121/8848.c; placeholder names, R7)
+// 8848.h -- what cdstg121's map unit defines (src/cdstg121/8848.c; invented names, R7)
 
 #ifndef CDSTG121_8848_H
 #define CDSTG121_8848_H

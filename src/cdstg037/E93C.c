@@ -217,7 +217,7 @@ void Map_StartLightBeams( s32 n )
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 3; k++ ) {
                     quad = k * 2;
-                    poly = &D_8015F150[buf][quad];
+                    poly = &lightBeams[buf][quad];
                     poly->tag = 8 << 24;
                     setcode( poly, 0x3A );
                     setRGB0( poly, 1, 0, 0 );
@@ -225,7 +225,7 @@ void Map_StartLightBeams( s32 n )
                     setRGB2( poly, 1, 0, 0 );
                     setRGB3( poly, 1, 0, 0 );
                     quad++;
-                    poly = &D_8015F150[buf][quad];
+                    poly = &lightBeams[buf][quad];
                     poly->tag = 8 << 24;
                     setcode( poly, 0x3A );
                     setRGB0( poly, 0x78, 0x68, 1 );
@@ -233,7 +233,7 @@ void Map_StartLightBeams( s32 n )
                     setRGB2( poly, 1, 0, 0 );
                     setRGB3( poly, 1, 0, 0 );
                 }
-                setStgDrawMode( &D_8015F138[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                setStgDrawMode( &lightBeamModes[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
             }
             return;
         }
@@ -245,7 +245,7 @@ void Map_StartLightBeams( s32 n )
 Map_StepLightBeams
 
 Step handler of Map_StartLightBeams' record: unless a battle is on (a record turned off is freed),
-places the six quads at their corners of D_8015E5B0 about the view's origin and adds them and
+places the six quads at their corners of lightBeamCorners about the view's origin and adds them and
 their draw mode to entry 1 of the fourth ordering table
 ================
 */
@@ -267,13 +267,13 @@ void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     for ( k = 0; k < 6; k++ ) {
-        setXY4( &D_8015F150[buf][k],
-                D_8015E5B0[k][0] + x, D_8015E5B0[k][1] + y, D_8015E5B0[k][2] + x,
-                D_8015E5B0[k][3] + y, D_8015E5B0[k][4] + x, D_8015E5B0[k][5] + y,
-                D_8015E5B0[k][6] + x, D_8015E5B0[k][7] + y );
-        addPrim( ot, &D_8015F150[buf][k] );
+        setXY4( &lightBeams[buf][k],
+                lightBeamCorners[k][0] + x, lightBeamCorners[k][1] + y, lightBeamCorners[k][2] + x,
+                lightBeamCorners[k][3] + y, lightBeamCorners[k][4] + x, lightBeamCorners[k][5] + y,
+                lightBeamCorners[k][6] + x, lightBeamCorners[k][7] + y );
+        addPrim( ot, &lightBeams[buf][k] );
     }
-    addPrim( ot, &D_8015F138[buf] );
+    addPrim( ot, &lightBeamModes[buf] );
 }
 
 /*

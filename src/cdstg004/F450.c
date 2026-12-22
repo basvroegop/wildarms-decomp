@@ -61,9 +61,9 @@ For a script: keeps the party leader's place, for Map_RestoreLeaderPlace; 1 once
 */
 s32 Map_KeepLeaderPlace( void )
 {
-    D_8015F2B4 = mainIface->gameState->leader->body.x;
-    D_8015F2B8 = mainIface->gameState->leader->body.z;
-    return D_8015F2B8 > 1200;
+    keptLeaderX = mainIface->gameState->leader->body.x;
+    keptLeaderZ = mainIface->gameState->leader->body.z;
+    return keptLeaderZ > 1200;
 }
 
 /*
@@ -75,8 +75,8 @@ For a script: puts the party leader back at the place Map_KeepLeaderPlace kept
 */
 void Map_RestoreLeaderPlace( void )
 {
-    mainIface->gameState->leader->body.x = D_8015F2B4;
-    mainIface->gameState->leader->body.z = D_8015F2B8;
+    mainIface->gameState->leader->body.x = keptLeaderX;
+    mainIface->gameState->leader->body.z = keptLeaderZ;
 }
 
 /*

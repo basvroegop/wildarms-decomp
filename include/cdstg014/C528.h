@@ -1,4 +1,4 @@
-// C528.h -- what cdstg014's map unit defines (src/cdstg014/C528.c; placeholder names, R7)
+// C528.h -- what cdstg014's map unit defines (src/cdstg014/C528.c; invented names, R7)
 
 #ifndef CDSTG014_C528_H
 #define CDSTG014_C528_H

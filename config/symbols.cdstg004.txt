@@ -60,3 +60,5 @@ Map_ReleaseActors = 0x8015E4DC; // type:func
 Map_KeepLeaderPlace = 0x8015E554; // type:func
 Map_RestoreLeaderPlace = 0x8015E598; // type:func
 Map_TeachAllForces = 0x8015E5DC; // type:func
+keptLeaderX = 0x8015F2B4;
+keptLeaderZ = 0x8015F2B8;

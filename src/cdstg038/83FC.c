@@ -99,10 +99,10 @@ Map_StartHorizon
 
 What lies behind the pass: shaded bands, a row of quads and a ground of four quads in 3D. Start
 handler: turns every record of handler 1 to handler n; if there was none, takes the first free
-record for handler n and sets up both buffers' four textured quads (D_80159DF0), the row of five
-textured quads (D_8015A058) and their points (D_8015A1E8: x -160 + 64 k, y -48), the texture
-windows from the local RECTs, two shaded bands (D_80159F30) with their points D_8015A038 and draw
-modes, and a white band (D_8015A258) with its draw mode
+record for handler n and sets up both buffers' four textured quads (horizonQuads), the row of five
+textured quads (horizonRow) and their points (horizonRowPoints: x -160 + 64 k, y -48), the texture
+windows from the local RECTs, two shaded bands (horizonBands) with their points horizonBandPoints
+and draw modes, and a white band (horizonWhiteBands) with its draw mode
 
 Parked (2026-12-02): the quads' texture coordinates are chained assignments (retail stores them
 in pairs: v2 = v3, u0 = u2, u1 = u3, v0 = v1); the INCLUDE_RODATA list moved to the top so the
@@ -140,7 +140,7 @@ void Map_StartHorizon( s32 n )
             rec->id = n;
             rec->anim = NULL;
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_80159DF0[buf][0];
+                poly = &horizonQuads[buf][0];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2D );
                 poly->tpage = getTPage( 0, 1, 704, 0 );
@@ -149,7 +149,7 @@ void Map_StartHorizon( s32 n )
                 poly->u1 = poly->u3 = 255;
                 poly->v0 = poly->v1 = 0;
                 poly->v2 = poly->v3 = 80;
-                poly = &D_80159DF0[buf][1];
+                poly = &horizonQuads[buf][1];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2D );
                 poly->tpage = getTPage( 0, 1, 704, 0 );
@@ -158,7 +158,7 @@ void Map_StartHorizon( s32 n )
                 poly->u1 = poly->u3 = 255;
                 poly->v0 = poly->v1 = 80;
                 poly->v2 = poly->v3 = 144;
-                poly = &D_80159DF0[buf][2];
+                poly = &horizonQuads[buf][2];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2D );
                 poly->tpage = getTPage( 0, 1, 704, 0 );
@@ -167,7 +167,7 @@ void Map_StartHorizon( s32 n )
                 poly->u1 = poly->u3 = 64;
                 poly->v0 = poly->v1 = 144;
                 poly->v2 = poly->v3 = 224;
-                poly = &D_80159DF0[buf][3];
+                poly = &horizonQuads[buf][3];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2D );
                 poly->tpage = getTPage( 0, 1, 704, 0 );
@@ -176,50 +176,50 @@ void Map_StartHorizon( s32 n )
                 poly->u1 = poly->u3 = 128;
                 poly->v0 = poly->v1 = 144;
                 poly->v2 = poly->v3 = 208;
-                setStgTexWindow( &D_8015A008[buf][1], &tw[1] );
+                setStgTexWindow( &horizonWindows[buf][1], &tw[1] );
                 for ( k = 0; k < 5; k++ ) {
-                    poly = &D_8015A058[buf][k];
+                    poly = &horizonRow[buf][k];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 832, 0 );
                     poly->clut = getClut( 160, 488 );
-                    p = &D_8015A1E8[k];
+                    p = &horizonRowPoints[k];
                     p->vx = k * 64 - 160;
                     p->vy = -48;
                     p->vz = 0;
                 }
-                setStgTexWindow( &D_8015A210[buf][0], &tw[2] );
-                setStgTexWindow( &D_8015A210[buf][1], &tw[1] );
-                band = &D_80159F30[buf][0];
+                setStgTexWindow( &horizonRowWindows[buf][0], &tw[2] );
+                setStgTexWindow( &horizonRowWindows[buf][1], &tw[1] );
+                band = &horizonBands[buf][0];
                 band->tag = 8 << 24;
                 setcode( band, 0x3A );
                 setRGB0( band, 232, 240, 184 );
                 setRGB1( band, 232, 240, 184 );
                 setRGB2( band, 0, 0, 0 );
                 setRGB3( band, 0, 0, 0 );
-                D_8015A038[0].vx = -160;
-                D_8015A038[0].vy = -112;
-                D_8015A038[0].vz = 0;
-                setStgDrawMode( &D_80159DA8[buf][0], 0, 1, getTPage( 0, 1, 0, 0 ) );
-                band = &D_80159F30[buf][1];
+                horizonBandPoints[0].vx = -160;
+                horizonBandPoints[0].vy = -112;
+                horizonBandPoints[0].vz = 0;
+                setStgDrawMode( &horizonModes[buf][0], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                band = &horizonBands[buf][1];
                 band->tag = 8 << 24;
                 setcode( band, 0x3A );
                 setRGB0( band, 174, 180, 138 );
                 setRGB1( band, 174, 180, 138 );
                 setRGB2( band, 0, 0, 0 );
                 setRGB3( band, 0, 0, 0 );
-                D_8015A038[1].vx = -160;
-                D_8015A038[1].vy = -48;
-                D_8015A038[1].vz = 0;
-                setStgDrawMode( &D_80159DA8[buf][1], 0, 1, getTPage( 0, 1, 0, 0 ) );
-                band = &D_8015A258[buf];
+                horizonBandPoints[1].vx = -160;
+                horizonBandPoints[1].vy = -48;
+                horizonBandPoints[1].vz = 0;
+                setStgDrawMode( &horizonModes[buf][1], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                band = &horizonWhiteBands[buf];
                 band->tag = 8 << 24;
                 setcode( band, 0x38 );
                 setRGB0( band, 255, 255, 255 );
                 setRGB1( band, 255, 255, 255 );
                 setRGB2( band, 255, 255, 255 );
                 setRGB3( band, 255, 255, 255 );
-                setStgDrawMode( &D_8015A240[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                setStgDrawMode( &horizonWhiteModes[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
             }
             return;
         }
@@ -235,10 +235,10 @@ INCLUDE_ASM("asm/cdstg038/nonmatchings/83FC", Map_StepHorizon);
 Map_StepHorizon
 
 Step handler of Map_StartHorizon's record: unless a battle is on, projects the two shaded bands
-(points D_8015A038), the row of five textured quads (D_8015A1E8; u scrolls with the layer's x / 4,
-v with the frame count D_80159218) and the four quads (corners D_8015921C) and the white band
-through the GTE into entry 511 of the first ordering table, with their draw modes and texture
-windows
+(points horizonBandPoints), the row of five textured quads (horizonRowPoints; u scrolls with the
+layer's x / 4, v with the frame count horizonTicks) and the four quads (corners horizonCorners)
+and the white band through the GTE into entry 511 of the first ordering table, with their draw
+modes and texture windows
 
 Parked (2026-12-02): exact except 3 words and the frame. The frame: retail has 16 unread bytes
 at sp+8 beside the SVECTOR at sp+0 (as cdstg000 Map_StepFlightSky, 001 Map_StepTileGrid, 073 / 125's
@@ -277,8 +277,8 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     ot = arg->ot[0];
 
-    p = D_8015A038;
-    band = &D_80159F30[buf][0];
+    p = horizonBandPoints;
+    band = &horizonBands[buf][0];
     v.vz = 0;
     v.vx = p->vx;
     v.vy = p->vy + 80;
@@ -301,10 +301,10 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     gte_rtps();
     gte_stsxy( &band->x3 );
     addPrim( &ot[511], band );
-    addPrim( &ot[511], &D_80159DA8[buf][0] );
+    addPrim( &ot[511], &horizonModes[buf][0] );
 
     p++;
-    band = &D_80159F30[buf][1];
+    band = &horizonBands[buf][1];
     v.vx = p->vx;
     v.vy = p->vy;
     v.vz = p->vz;
@@ -330,12 +330,12 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     gte_rtps();
     gte_stsxy( &band->x3 );
     addPrim( &ot[511], band );
-    addPrim( &ot[511], &D_80159DA8[buf][1] );
-    addPrim( &ot[511], &D_8015A210[buf][1] );
+    addPrim( &ot[511], &horizonModes[buf][1] );
+    addPrim( &ot[511], &horizonRowWindows[buf][1] );
 
     for ( k = 0; k < 5; k++ ) {
-        p = &D_8015A1E8[k];
-        poly = &D_8015A058[buf][k];
+        p = &horizonRowPoints[k];
+        poly = &horizonRow[buf][k];
         v.vx = p->vx;
         v.vy = p->vy;
         v.vz = p->vz;
@@ -362,34 +362,34 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
         gte_stsxy( &poly->x3 );
         poly->u0 = poly->u2 = scroll / 4 % 128 + k % 2 * 64;
         poly->u1 = poly->u3 = scroll / 4 % 128 + k % 2 * 64 + 64;
-        poly->v0 = poly->v1 = -D_80159218 / 2 % 128;
-        poly->v2 = poly->v3 = -D_80159218 / 2 % 128 + 64;
+        poly->v0 = poly->v1 = -horizonTicks / 2 % 128;
+        poly->v2 = poly->v3 = -horizonTicks / 2 % 128 + 64;
         addPrim( &ot[511], poly );
     }
-    addPrim( &ot[511], &D_8015A210[buf][0] );
+    addPrim( &ot[511], &horizonRowWindows[buf][0] );
 
     for ( i = 0; i < 4; i++ ) {
-        poly = &D_80159DF0[buf][i];
-        p = &D_8015921C[i][0];
+        poly = &horizonQuads[buf][i];
+        p = &horizonCorners[i][0];
         v.vz = p->vz;
         v.vx = p->vx - 160;
         v.vy = p->vy - 112;
         gte_ldv0( &v );
         gte_rtps();
         gte_stsxy( &poly->x0 );
-        p = &D_8015921C[i][1];
+        p = &horizonCorners[i][1];
         v.vx = p->vx - 160;
         v.vy = p->vy - 112;
         gte_ldv0( &v );
         gte_rtps();
         gte_stsxy( &poly->x1 );
-        p = &D_8015921C[i][2];
+        p = &horizonCorners[i][2];
         v.vx = p->vx - 160;
         v.vy = p->vy - 112;
         gte_ldv0( &v );
         gte_rtps();
         gte_stsxy( &poly->x2 );
-        p = &D_8015921C[i][3];
+        p = &horizonCorners[i][3];
         v.vx = p->vx - 160;
         v.vy = p->vy - 112;
         gte_ldv0( &v );
@@ -397,9 +397,9 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
         gte_stsxy( &poly->x3 );
         addPrim( &ot[511], poly );
     }
-    addPrim( &ot[511], &D_8015A008[buf][1] );
+    addPrim( &ot[511], &horizonWindows[buf][1] );
 
-    band = &D_8015A258[buf];
+    band = &horizonWhiteBands[buf];
     v.vz = 0;
     v.vx = -160;
     v.vy = -48;
@@ -422,8 +422,8 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     gte_rtps();
     gte_stsxy( &band->x3 );
     addPrim( &ot[511], band );
-    addPrim( &ot[511], &D_8015A240[buf] );
-    D_80159218++;
+    addPrim( &ot[511], &horizonWhiteModes[buf] );
+    horizonTicks++;
 }
 #endif
 
@@ -529,24 +529,24 @@ void Map_StartLeaderLight( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_8 = 0;
-            if ( D_8015929C == 0 ) {
+            if ( leaderLightReady == 0 ) {
                 // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes
                 // the whole tag word, length 9 and no link, then the code
                 for ( buf = 0; buf < 2; buf++ ) {
-                    poly = &D_80159D00[buf][0];
+                    poly = &leaderLights[buf][0];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2F );
                     poly->tpage = getTPage( 0, 2, 704, 256 );
                     poly->clut = getClut( 64, 497 );
                     setUV4( poly, 0, 112, 96, 112, 0, 208, 96, 208 );
-                    poly = &D_80159D00[buf][1];
+                    poly = &leaderLights[buf][1];
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 704, 256 );
                     poly->tag = 9 << 24;
                     poly->clut = getClut( 64, 497 );
                     setUV4( poly, 96, 112, 192, 112, 96, 208, 192, 208 );
                 }
-                D_8015929C = 1;
+                leaderLightReady = 1;
             }
             return;
         }
@@ -592,10 +592,10 @@ void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
         x1 = x + 48;
         y0 = y - 48;
         y1 = y + 48;
-        setXY4( &D_80159D00[buf][1], x0, y0, x1, y0, x0, y1, x1, y1 );
-        addPrim( &ot[1], &D_80159D00[buf][1] );
-        setXY4( &D_80159D00[buf][0], x0, y0, x1, y0, x0, y1, x1, y1 );
-        addPrim( &ot[1], &D_80159D00[buf][0] );
+        setXY4( &leaderLights[buf][1], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &leaderLights[buf][1] );
+        setXY4( &leaderLights[buf][0], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &leaderLights[buf][0] );
     }
 }
 

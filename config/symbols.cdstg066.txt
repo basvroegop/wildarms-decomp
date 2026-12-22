@@ -101,3 +101,5 @@ Map_FlattenActors = 0x8015A0D8; // type:func
 Map_IsLeaderAtSpot = 0x8015A190; // type:func
 mapHandlers = 0x8015A43C;
 mapRecs = 0x8015A480;
+cornerShadeModes = 0x8015AE88;
+cornerShades = 0x8015AEA0;

@@ -46,7 +46,7 @@ void Map_StartScreenTexture( s32 n )
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2F
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015A2C8[buf];
+                poly = &screenTextures[buf];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2F );
                 poly->tpage = getTPage( 0, 2, 960, 0 );
@@ -79,7 +79,7 @@ void Map_StepScreenTexture( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    poly = &D_8015A2C8[buf];
+    poly = &screenTextures[buf];
     setXY4( poly, x - 32, y - 32, x + 352, y - 32, x - 32, y + 288, x + 352, y + 288 );
     addPrim( ot, poly );
 }

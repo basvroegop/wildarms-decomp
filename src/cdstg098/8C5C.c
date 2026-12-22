@@ -83,14 +83,14 @@ void Map_StartTiledBackdrop( s32 n )
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 4; k++ ) {
-                    sprt = &D_8015AF70[buf][k];
+                    sprt = &tiledBackdrops[buf][k];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x65 );
                     sprt->clut = getClut( 0, 482 );
                     setUV0( sprt, 0, k / 2 * 128 );
                     setWH( sprt, 160, 128 );
                 }
-                setStgDrawMode( &D_8015AF58[buf], 0, 1, getTPage( 0, 1, 448, 0 ) );
+                setStgDrawMode( &tiledBackdropModes[buf], 0, 1, getTPage( 0, 1, 448, 0 ) );
             }
             return;
         }
@@ -120,11 +120,11 @@ void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     for ( k = 0; k < 4; k++ ) {
-        sprt = &D_8015AF70[buf][k];
+        sprt = &tiledBackdrops[buf][k];
         setXY0( sprt, k % 2 * 160 + x, k / 2 * 128 + y );
         addPrim( ot, sprt );
     }
-    addPrim( ot, &D_8015AF58[buf] );
+    addPrim( ot, &tiledBackdropModes[buf] );
 }
 
 /*
@@ -220,19 +220,19 @@ void Map_StartBand( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            D_8015A204 = 0;
+            bandPhase = 0;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_801596D8[buf];
+                sprt = &bands[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 32, 489 );
                 setUV0( sprt, 0, 128 );
                 setWH( sprt, 320, 96 );
-                setStgDrawMode( &D_8015B010[buf], 0, 1, getTPage( 0, 1, 896, 0 ) );
-                setStgTexWindow( &D_80159718[buf][0], &tw[0] );
-                setStgTexWindow( &D_80159718[buf][1], &tw[1] );
+                setStgDrawMode( &bandModes[buf], 0, 1, getTPage( 0, 1, 896, 0 ) );
+                setStgTexWindow( &bandWindows[buf][0], &tw[0] );
+                setStgTexWindow( &bandWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -245,7 +245,7 @@ Map_StepBand
 
 Step handler: a record turned off (id < 0) is freed; else adds the band 144 lines below the view's
 origin to ordering table entry 1, inside its texture window and draw mode, and moves the counter
-D_8015A204 on by 32 (mod 4096)
+bandPhase on by 32 (mod 4096)
 ================
 */
 void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -262,13 +262,13 @@ void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    addPrim( &ot[1], &D_80159718[buf][1] );
-    sprt = &D_801596D8[buf];
+    addPrim( &ot[1], &bandWindows[buf][1] );
+    sprt = &bands[buf];
     setXY0( sprt, x, y + 144 );
     addPrim( &ot[1], sprt );
-    addPrim( &ot[1], &D_8015B010[buf] );
-    addPrim( &ot[1], &D_80159718[buf][0] );
-    D_8015A204 = ( D_8015A204 + 32 ) & 0xFFF;
+    addPrim( &ot[1], &bandModes[buf] );
+    addPrim( &ot[1], &bandWindows[buf][0] );
+    bandPhase = ( bandPhase + 32 ) & 0xFFF;
 }
 
 /*
@@ -364,11 +364,11 @@ deep, with a random shape (0..3) and fall speed (1..2)
 */
 void Map_ResetFlake( s32 i )
 {
-    D_8015A390[i].vx = mainIface->rand() % 40 * 8 - 160;
-    D_8015A390[i].vy = -120;
-    D_8015A390[i].vz = 512;
-    D_8015A510[i] = mainIface->rand() % 4;
-    D_8015AEC0[i] = mainIface->rand() % 2 + 1;
+    flakePoints[i].vx = mainIface->rand() % 40 * 8 - 160;
+    flakePoints[i].vy = -120;
+    flakePoints[i].vz = 512;
+    flakeKinds[i] = mainIface->rand() % 4;
+    flakeSpeeds[i] = mainIface->rand() % 2 + 1;
 }
 
 /*
@@ -393,21 +393,21 @@ void Map_StartFlakes( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            D_8015AF20.vx = D_8015AF20.vy = D_8015AF20.vz = 0;
-            D_8015A208.vx = D_8015A208.vy = D_8015A208.vz = 0;
-            D_8015AE98.vx = D_8015AE98.vy = D_8015AE98.vz = 0;
+            flakeFieldTurn.vx = flakeFieldTurn.vy = flakeFieldTurn.vz = 0;
+            flakeCommonTurn.vx = flakeCommonTurn.vy = flakeCommonTurn.vz = 0;
+            flakeTrans.vx = flakeTrans.vy = flakeTrans.vz = 0;
             // RULE-EXCEPTION: R31, setPolyF3 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 4 and no link,
             // and code 0x22 once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 48; k++ ) {
                     Map_ResetFlake( k );
-                    D_80159748[k] = k * 6;
-                    D_8015A210[k].vx = 0x1000;
-                    D_8015A210[k].vy = 0x1000;
-                    D_8015A210[k].vz = 0x1000;
-                    D_8015A590[k].vx = D_8015A590[k].vy = D_8015A590[k].vz = 0;
-                    poly = &D_8015A718[buf][k];
+                    flakeDelays[k] = k * 6;
+                    flakeScales[k].vx = 0x1000;
+                    flakeScales[k].vy = 0x1000;
+                    flakeScales[k].vz = 0x1000;
+                    flakeTurns[k].vx = flakeTurns[k].vy = flakeTurns[k].vz = 0;
+                    poly = &flakePrims[buf][k];
                     poly->tag = 4 << 24;
                     setcode( poly, 0x22 );
                     setRGB0( poly, 0xC0, 0xC0, 0xC0 );
@@ -423,8 +423,8 @@ void Map_StartFlakes( s32 n )
 Map_StepFlakes
 
 Step handler: the 48 flakes. Each one whose timer has run out (-99: never) is placed in the view:
-its point turned by D_8015AF20, then its own turn D_8015A590 and scale D_8015A210 about it; its
-triangle (shape D_8015A510) goes into entry 1 of the fourth ordering table. It falls by its speed
+its point turned by flakeFieldTurn, then its own turn flakeTurns and scale flakeScales about it; its
+triangle (shape flakeKinds) goes into entry 1 of the fourth ordering table. It falls by its speed
 down to 152, and starts again from the top below that; its turn moves on by a random 0..56 about x
 and y
 ================
@@ -437,66 +437,66 @@ void Map_StepFlakes( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32     i;
 
     ot = &arg->ot[3][1];
-    mainIface->RotMatrix( &D_8015AF20, &D_8015AF38 );
+    mainIface->RotMatrix( &flakeFieldTurn, &flakeFieldMatrix );
     for ( i = 0; i < 48; i++ ) {
-        if ( D_80159748[i] == -99 ) {
+        if ( flakeDelays[i] == -99 ) {
             continue;
         }
-        if ( --D_80159748[i] > 0 ) {
+        if ( --flakeDelays[i] > 0 ) {
             continue;
         }
-        D_80159748[i] = 1;
-        gte_SetRotMatrix( &D_8015AF38 );
-        gte_SetTransMatrix( &D_8015AF38 );
-        gte_ApplyRotMatrix( &D_8015A390[i], &D_8015AF28 );
-        mainIface->TransMatrix( &D_8015A570, &D_8015AF28 );
-        mainIface->RotMatrix( &D_8015A208, &D_8015A570 );
-        gte_ldclmv( &D_8015A570 );
+        flakeDelays[i] = 1;
+        gte_SetRotMatrix( &flakeFieldMatrix );
+        gte_SetTransMatrix( &flakeFieldMatrix );
+        gte_ApplyRotMatrix( &flakePoints[i], &flakePlace );
+        mainIface->TransMatrix( &flakeMatrix, &flakePlace );
+        mainIface->RotMatrix( &flakeCommonTurn, &flakeMatrix );
+        gte_ldclmv( &flakeMatrix );
         gte_rtir();
-        gte_stclmv( &D_8015A570 );
-        gte_ldclmv( (char *)&D_8015A570 + 2 );
+        gte_stclmv( &flakeMatrix );
+        gte_ldclmv( (char *)&flakeMatrix + 2 );
         gte_rtir();
-        gte_stclmv( (char *)&D_8015A570 + 2 );
-        gte_ldclmv( (char *)&D_8015A570 + 4 );
+        gte_stclmv( (char *)&flakeMatrix + 2 );
+        gte_ldclmv( (char *)&flakeMatrix + 4 );
         gte_rtir();
-        gte_stclmv( (char *)&D_8015A570 + 4 );
-        // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and D_8015AE98 are
+        gte_stclmv( (char *)&flakeMatrix + 4 );
+        // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and flakeTrans are
         // SVECTORs
-        mainIface->ScaleMatrix( &D_8015A570, &D_8015A210[i] );
-        mainIface->RotMatrix( &D_8015A590[i], &D_8015AEA0 );
-        mainIface->TransMatrix( &D_8015AEA0, &D_8015AE98 );
-        gte_SetRotMatrix( &D_8015AEA0 );
-        gte_SetTransMatrix( &D_8015AEA0 );
-        gte_ldclmv( &D_8015A570 );
+        mainIface->ScaleMatrix( &flakeMatrix, &flakeScales[i] );
+        mainIface->RotMatrix( &flakeTurns[i], &flakeTurnMatrix );
+        mainIface->TransMatrix( &flakeTurnMatrix, &flakeTrans );
+        gte_SetRotMatrix( &flakeTurnMatrix );
+        gte_SetTransMatrix( &flakeTurnMatrix );
+        gte_ldclmv( &flakeMatrix );
         gte_rtir();
-        gte_stclmv( &D_8015A570 );
-        gte_ldclmv( (char *)&D_8015A570 + 2 );
+        gte_stclmv( &flakeMatrix );
+        gte_ldclmv( (char *)&flakeMatrix + 2 );
         gte_rtir();
-        gte_stclmv( (char *)&D_8015A570 + 2 );
-        gte_ldclmv( (char *)&D_8015A570 + 4 );
+        gte_stclmv( (char *)&flakeMatrix + 2 );
+        gte_ldclmv( (char *)&flakeMatrix + 4 );
         gte_rtir();
-        gte_stclmv( (char *)&D_8015A570 + 4 );
-        gte_SetRotMatrix( &D_8015A570 );
-        gte_SetTransMatrix( &D_8015A570 );
-        poly = &D_8015A718[buf][i];
-        shape = D_8015A510[i];
-        gte_ldv0( &D_80159618[shape][0] );
+        gte_stclmv( (char *)&flakeMatrix + 4 );
+        gte_SetRotMatrix( &flakeMatrix );
+        gte_SetTransMatrix( &flakeMatrix );
+        poly = &flakePrims[buf][i];
+        shape = flakeKinds[i];
+        gte_ldv0( &flakeShapes[shape][0] );
         gte_rtps();
         gte_stsxy( &poly->x0 );
-        gte_ldv0( &D_80159618[shape][1] );
+        gte_ldv0( &flakeShapes[shape][1] );
         gte_rtps();
         gte_stsxy( &poly->x1 );
-        gte_ldv0( &D_80159618[shape][2] );
+        gte_ldv0( &flakeShapes[shape][2] );
         gte_rtps();
         gte_stsxy( &poly->x2 );
         addPrim( ot, poly );
-        if ( D_8015A390[i].vy < 152 ) {
-            D_8015A390[i].vy += D_8015AEC0[i];
+        if ( flakePoints[i].vy < 152 ) {
+            flakePoints[i].vy += flakeSpeeds[i];
         } else {
             Map_ResetFlake( i );
         }
-        D_8015A590[i].vx += mainIface->rand() % 8 * 8;
-        D_8015A590[i].vy += mainIface->rand() % 8 * 8;
+        flakeTurns[i].vx += mainIface->rand() % 8 * 8;
+        flakeTurns[i].vy += mainIface->rand() % 8 * 8;
     }
 }
 
@@ -521,16 +521,16 @@ void Map_StartColourBackdrop( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_8 = 0;
-            D_8015A1F4 = 0;
-            D_8015A1F8 = 0;
-            D_8015A1FC = 0;
+            colourPhase1 = 0;
+            colourPhase2 = 0;
+            colourPhase3 = 0;
             // RULE-EXCEPTION: R31, setPolyG4 stores the length alone (sb); retail writes the
             // whole tag word, length 8 and no link, then code 0x38
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_801597A8[buf];
+                poly = &colourBackdrops[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x38 );
-                setStgDrawMode( &D_80159700[buf], 0, 1, getTPage( 0, 1, 448, 0 ) );
+                setStgDrawMode( &colourBackdropModes[buf], 0, 1, getTPage( 0, 1, 448, 0 ) );
             }
             return;
         }
@@ -543,7 +543,7 @@ Map_StepColourBackdrop
 
 Step handler: unless a battle is on (a record turned off is freed), draws the screen quad,
 additive, into entry 1 of the third ordering table: its corners mix three colour waves (amplitudes
-100, 70 and 45, phases D_8015A1F4, D_8015A1F8, D_8015A1FC), all faded in by the sine of the
+100, 70 and 45, phases colourPhase1, colourPhase2, colourPhase3), all faded in by the sine of the
 record's unk_8, which grows by 8 a frame up to 0x400
 ================
 */
@@ -568,21 +568,21 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    poly = &D_801597A8[buf];
+    poly = &colourBackdrops[buf];
     fade = rec->unk_8;
-    a = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( D_8015A1F4 ) / 4096;
-    b = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( D_8015A1F8 ) / 4096;
-    c = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( D_8015A1FC ) / 4096;
+    a = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( colourPhase1 ) / 4096;
+    b = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( colourPhase2 ) / 4096;
+    c = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( colourPhase3 ) / 4096;
     setRGB0( poly, a, b, 0 );
     setRGB1( poly, a, c, b );
     setRGB2( poly, a, c, 0 );
     setRGB3( poly, a, b, c );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
-    D_8015A1F4 = ( D_8015A1F4 + 16 ) & 0x7FF;
-    D_8015A1F8 = ( D_8015A1F8 + 24 ) & 0x7FF;
-    D_8015A1FC = ( D_8015A1FC + 24 ) & 0x7FF;
+    colourPhase1 = ( colourPhase1 + 16 ) & 0x7FF;
+    colourPhase2 = ( colourPhase2 + 24 ) & 0x7FF;
+    colourPhase3 = ( colourPhase3 + 24 ) & 0x7FF;
     addPrim( &ot[1], poly );
-    addPrim( &ot[1], &D_80159700[buf] );
+    addPrim( &ot[1], &colourBackdropModes[buf] );
     if ( rec->unk_8 != 0x400 ) {
         rec->unk_8 += 8;
     }

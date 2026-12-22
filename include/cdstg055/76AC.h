@@ -1,4 +1,4 @@
-// 76AC.h -- what cdstg055's map unit defines (src/cdstg055/76AC.c; placeholder names, R7)
+// 76AC.h -- what cdstg055's map unit defines (src/cdstg055/76AC.c; invented names, R7)
 
 #ifndef CDSTG055_76AC_H
 #define CDSTG055_76AC_H

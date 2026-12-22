@@ -1,4 +1,4 @@
-// 9E20.h -- what cdstg122's map unit defines (src/cdstg122/9E20.c; placeholder names, R7)
+// 9E20.h -- what cdstg122's map unit defines (src/cdstg122/9E20.c; invented names, R7)
 
 #ifndef CDSTG122_9E20_H
 #define CDSTG122_9E20_H
@@ -21,12 +21,12 @@ extern mapHandler_t         mapHandlers[3]; // the program's effects, by number
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
-extern DR_MODE              D_8015A700[2];  // per buffer: the draw mode of D_8015A718
-extern SPRT                 D_8015A718[2];  // per buffer: the screen sprite
-extern DR_TWIN              D_8015A740[2][2];   // per buffer: its texture windows
+extern DR_MODE              tiledScrollModes[2]; // per buffer: the draw mode of tiledScrolls
+extern SPRT                 tiledScrolls[2]; // per buffer: the screen sprite
+extern DR_TWIN              tiledScrollWindows[2][2]; // per buffer: its texture windows
 
 // this unit's .data (still asm)
-extern s8                   D_80159C8C[32]; // the shake of Map_ActorCrumblingFloor's actor: x
+extern s8                   floorShakes[32]; // the shake of Map_ActorCrumblingFloor's actor: x
                                             // offsets
 extern progRec_t            mapRecs[32];    // the effects that run
 

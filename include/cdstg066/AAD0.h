@@ -1,4 +1,4 @@
-// AAD0.h -- what cdstg066's map unit defines (src/cdstg066/AAD0.c; placeholder names, R7)
+// AAD0.h -- what cdstg066's map unit defines (src/cdstg066/AAD0.c; invented names, R7)
 
 #ifndef CDSTG066_AAD0_H
 #define CDSTG066_AAD0_H
@@ -27,7 +27,7 @@ extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_8015AE88[2];  // per buffer: the draw mode of D_8015AEA0
-extern POLY_G3              D_8015AEA0[2][2];   // per buffer: two triangles over the screen
+extern DR_MODE              cornerShadeModes[2]; // per buffer: the draw mode of cornerShades
+extern POLY_G3              cornerShades[2][2]; // per buffer: two triangles over the screen
 
 #endif /* CDSTG066_AAD0_H */

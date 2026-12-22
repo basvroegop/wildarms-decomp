@@ -47,17 +47,19 @@ void Map_StartSpriteField( s32 n )
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2D
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015D040[buf][count];
+                poly = &fieldSpritePrims[buf][count];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2D );
                 poly->tpage = getTPage( 0, 1, 896, 0 );
                 poly->clut = getClut( 0, 489 );
                 setUV4( poly,
-                        D_8015CF54[kind].x, D_8015CF54[kind].y,
-                        D_8015CF54[kind].x + D_8015CF54[kind].w, D_8015CF54[kind].y,
-                        D_8015CF54[kind].x, D_8015CF54[kind].y + D_8015CF54[kind].h,
-                        D_8015CF54[kind].x + D_8015CF54[kind].w,
-                        D_8015CF54[kind].y + D_8015CF54[kind].h );
+                        fieldSpriteAreas[kind].x, fieldSpriteAreas[kind].y,
+                        fieldSpriteAreas[kind].x + fieldSpriteAreas[kind].w,
+                        fieldSpriteAreas[kind].y,
+                        fieldSpriteAreas[kind].x,
+                        fieldSpriteAreas[kind].y + fieldSpriteAreas[kind].h,
+                        fieldSpriteAreas[kind].x + fieldSpriteAreas[kind].w,
+                        fieldSpriteAreas[kind].y + fieldSpriteAreas[kind].h );
             }
             count++;
         }
@@ -104,14 +106,14 @@ void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    poly = &D_8015D040[buf][rec->unk_10];
+    poly = &fieldSpritePrims[buf][rec->unk_10];
     kind = rec->unk_1A;
     setXY4( poly,
             rec->unk_8 / 16 - 128 + x, rec->unk_C / 16 - 64 + y,
-            D_8015CF54[kind].w + ( rec->unk_8 / 16 - 128 + x ), rec->unk_C / 16 - 64 + y,
-            rec->unk_8 / 16 - 128 + x, D_8015CF54[kind].h + ( rec->unk_C / 16 - 64 + y ),
-            D_8015CF54[kind].w + ( rec->unk_8 / 16 - 128 + x ),
-            D_8015CF54[kind].h + ( rec->unk_C / 16 - 64 + y ) );
+            fieldSpriteAreas[kind].w + ( rec->unk_8 / 16 - 128 + x ), rec->unk_C / 16 - 64 + y,
+            rec->unk_8 / 16 - 128 + x, fieldSpriteAreas[kind].h + ( rec->unk_C / 16 - 64 + y ),
+            fieldSpriteAreas[kind].w + ( rec->unk_8 / 16 - 128 + x ),
+            fieldSpriteAreas[kind].h + ( rec->unk_C / 16 - 64 + y ) );
     addPrim( ot, poly );
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
@@ -137,14 +139,14 @@ void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_SetRecordAnim
 
-Gives the record animation record i (resource 403, entry entry, mode unk_1D), at full colour
+Gives the record animation record i (resource 403) at its depth and entry, at full colour
 ================
 */
-void Map_SetRecordAnim( progRec_t *rec, s32 i, s32 mode, s32 entry )
+void Map_SetRecordAnim( progRec_t *rec, s32 i, s32 depth, s32 entry )
 {
     rec->anim = &mapRecAnims[i];
     rec->anim->flags = 0x1008;
-    rec->anim->depth = mode;
+    rec->anim->depth = depth;
     rec->anim->resId = 403;
     rec->anim->entry = entry;
     rec->anim->pos.vz = 0;

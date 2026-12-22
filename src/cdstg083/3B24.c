@@ -25,7 +25,7 @@ change that (tried). Lane 68: -dL shows the inner loop at 28 insns; at 30 (setco
 ?: inline) the loop pass keeps 0x78C0 in the loop as retail, but then the code is set after the tag.
 Lane 105: -dL moves the tag word (regno 102) and 0x78C0 (103) at life 1 and then finds 176 and 2
 not desirable (the threshold falls as movables are moved); retail moves only the tag. A walking
-sprt (sprt++), the stores through &D_80154870[buf][row][k] without sprt, setClut, sprt->w / h:
+sprt (sprt++), the stores through &risingStrips[buf][row][k] without sprt, setClut, sprt->w / h:
 no better (the pointer walk and no-local forms worse)
 ================
 */
@@ -56,7 +56,7 @@ void Map_StartRisingStrips( s32 n, s32 arg )
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( row = 0; row < 2; row++ ) {
                     for ( k = 0; k < 24; k++ ) {
-                        sprt = &D_80154870[buf][row][k];
+                        sprt = &risingStrips[buf][row][k];
                         code = 0x65;
                         if ( row == 0 ) {
                             code = 0x66;
@@ -67,7 +67,7 @@ void Map_StartRisingStrips( s32 n, s32 arg )
                         setWH( sprt, 176, 2 );
                     }
                 }
-                setStgDrawMode( &D_801568E8[buf], 0, 1, getTPage( 0, 1, 512, 0 ) );
+                setStgDrawMode( &risingStripModes[buf], 0, 1, getTPage( 0, 1, 512, 0 ) );
             }
             return;
         }
@@ -119,7 +119,7 @@ void Map_StepRisingStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     rise = rec->unk_16 / 16;
     for ( row = 0; row < 2; row++ ) {
         for ( i = 0; i < 24; i++ ) {
-            sprt = &D_80154870[buf][row][i];
+            sprt = &risingStrips[buf][row][i];
             u = 40 - mainIface->rsin( phase ) * 40 / 4096;
             if ( row == 0 ) {
                 v = i * 2 + 140;
@@ -134,7 +134,7 @@ void Map_StepRisingStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
             addPrim( ot, sprt );
         }
     }
-    addPrim( ot, &D_801568E8[buf] );
+    addPrim( ot, &risingStripModes[buf] );
     rec->unk_8 = ( rec->unk_8 + 16 ) & 0xFFF;
     rec->unk_C = ( rec->unk_C + 8 ) & 0xFFF;
     if ( rec->unk_16 != 0 ) {
@@ -147,7 +147,7 @@ void Map_StepRisingStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 Map_ResetFlake
 
 Starts flake i again: 120 above the middle and 512 deep, at a random x in a band whose width
-follows the flake's timer D_80154744 (-99, never started, counts as 480), with a random shape
+follows the flake's timer flakeDelays (-99, never started, counts as 480), with a random shape
 (0..3) and fall speed (1..2), as cdstg098's Map_ResetFlake
 ================
 */
@@ -157,7 +157,7 @@ void Map_ResetFlake( s32 i )
     s32 w;
     s32 n;
 
-    t = D_80154744[i];
+    t = flakeDelays[i];
     if ( t == -99 ) {
         t = 480;
     }
@@ -166,11 +166,11 @@ void Map_ResetFlake( s32 i )
         w = t - 416;
     }
     n = ( w >> 6 ) + 1;
-    D_80155BB0[i].vx = mainIface->rand() % n * 9 - n * 9 / 2;
-    D_80155BB0[i].vy = -120;
-    D_80155BB0[i].vz = 512;
-    D_80155D60[i] = mainIface->rand() % 4;
-    D_80156840[i] = mainIface->rand() % 2 + 1;
+    flakePoints[i].vx = mainIface->rand() % n * 9 - n * 9 / 2;
+    flakePoints[i].vy = -120;
+    flakePoints[i].vz = 512;
+    flakeKinds[i] = mainIface->rand() % 4;
+    flakeSpeeds[i] = mainIface->rand() % 2 + 1;
 }
 
 /*
@@ -178,7 +178,7 @@ void Map_ResetFlake( s32 i )
 Map_StartFlakes
 
 Start handler: takes the first free record for handler n, clears the three turns and sets up the
-54 flakes: started by Map_ResetFlake (their timers D_80154744 are data), at scale 1, unturned, with
+54 flakes: started by Map_ResetFlake (their timers flakeDelays are data), at scale 1, unturned, with
 a grey semi-transparent triangle per buffer (cdstg098's Map_StartFlakes without the timers)
 ================
 */
@@ -195,20 +195,20 @@ void Map_StartFlakes( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            D_801568B0.vx = D_801568B0.vy = D_801568B0.vz = 0;
-            D_801559F8.vx = D_801559F8.vy = D_801559F8.vz = 0;
-            D_80156818.vx = D_80156818.vy = D_80156818.vz = 0;
+            flakeFieldTurn.vx = flakeFieldTurn.vy = flakeFieldTurn.vz = 0;
+            flakeCommonTurn.vx = flakeCommonTurn.vy = flakeCommonTurn.vz = 0;
+            flakeTrans.vx = flakeTrans.vy = flakeTrans.vz = 0;
             // RULE-EXCEPTION: R31, setPolyF3 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 4 and no link,
             // and code 0x22 once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 54; k++ ) {
                     Map_ResetFlake( k );
-                    D_80155A00[k].vx = 0x1000;
-                    D_80155A00[k].vy = 0x1000;
-                    D_80155A00[k].vz = 0x1000;
-                    D_80155DF0[k].vx = D_80155DF0[k].vy = D_80155DF0[k].vz = 0;
-                    poly = &D_80155FA8[buf][k];
+                    flakeScales[k].vx = 0x1000;
+                    flakeScales[k].vy = 0x1000;
+                    flakeScales[k].vz = 0x1000;
+                    flakeTurns[k].vx = flakeTurns[k].vy = flakeTurns[k].vz = 0;
+                    poly = &flakePrims[buf][k];
                     poly->tag = 4 << 24;
                     setcode( poly, 0x22 );
                     setRGB0( poly, 0xC0, 0xC0, 0xC0 );
@@ -224,8 +224,8 @@ void Map_StartFlakes( s32 n )
 Map_StepFlakes
 
 Step handler: the 54 flakes, as cdstg098's Map_StepFlakes: each one whose timer has run out (-99:
-never) is placed in the view: its point turned by D_801568B0, then its own turn D_80155DF0 and
-scale D_80155A00 about it; its triangle (shape D_80155D60) goes into entry 1 of the second
+never) is placed in the view: its point turned by flakeFieldTurn, then its own turn flakeTurns and
+scale flakeScales about it; its triangle (shape flakeKinds) goes into entry 1 of the second
 ordering table. It falls by its speed down to 152 and stays there (it does not start again); its
 turn moves on by a random 0..56 about x and y
 ================
@@ -238,64 +238,64 @@ void Map_StepFlakes( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32     i;
 
     ot = &arg->ot[1][1];
-    mainIface->RotMatrix( &D_801568B0, &D_801568C8 );
+    mainIface->RotMatrix( &flakeFieldTurn, &flakeFieldMatrix );
     for ( i = 0; i < 54; i++ ) {
-        if ( D_80154744[i] == -99 ) {
+        if ( flakeDelays[i] == -99 ) {
             continue;
         }
-        if ( --D_80154744[i] > 0 ) {
+        if ( --flakeDelays[i] > 0 ) {
             continue;
         }
-        D_80154744[i] = 1;
-        gte_SetRotMatrix( &D_801568C8 );
-        gte_SetTransMatrix( &D_801568C8 );
-        gte_ApplyRotMatrix( &D_80155BB0[i], &D_801568B8 );
-        mainIface->TransMatrix( &D_80155DD0, &D_801568B8 );
-        mainIface->RotMatrix( &D_801559F8, &D_80155DD0 );
-        gte_ldclmv( &D_80155DD0 );
+        flakeDelays[i] = 1;
+        gte_SetRotMatrix( &flakeFieldMatrix );
+        gte_SetTransMatrix( &flakeFieldMatrix );
+        gte_ApplyRotMatrix( &flakePoints[i], &flakePlace );
+        mainIface->TransMatrix( &flakeMatrix, &flakePlace );
+        mainIface->RotMatrix( &flakeCommonTurn, &flakeMatrix );
+        gte_ldclmv( &flakeMatrix );
         gte_rtir();
-        gte_stclmv( &D_80155DD0 );
-        gte_ldclmv( (char *)&D_80155DD0 + 2 );
+        gte_stclmv( &flakeMatrix );
+        gte_ldclmv( (char *)&flakeMatrix + 2 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80155DD0 + 2 );
-        gte_ldclmv( (char *)&D_80155DD0 + 4 );
+        gte_stclmv( (char *)&flakeMatrix + 2 );
+        gte_ldclmv( (char *)&flakeMatrix + 4 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80155DD0 + 4 );
-        // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and D_80156818 are
+        gte_stclmv( (char *)&flakeMatrix + 4 );
+        // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and flakeTrans are
         // SVECTORs
-        mainIface->ScaleMatrix( &D_80155DD0, &D_80155A00[i] );
-        mainIface->RotMatrix( &D_80155DF0[i], &D_80156820 );
-        mainIface->TransMatrix( &D_80156820, &D_80156818 );
-        gte_SetRotMatrix( &D_80156820 );
-        gte_SetTransMatrix( &D_80156820 );
-        gte_ldclmv( &D_80155DD0 );
+        mainIface->ScaleMatrix( &flakeMatrix, &flakeScales[i] );
+        mainIface->RotMatrix( &flakeTurns[i], &flakeTurnMatrix );
+        mainIface->TransMatrix( &flakeTurnMatrix, &flakeTrans );
+        gte_SetRotMatrix( &flakeTurnMatrix );
+        gte_SetTransMatrix( &flakeTurnMatrix );
+        gte_ldclmv( &flakeMatrix );
         gte_rtir();
-        gte_stclmv( &D_80155DD0 );
-        gte_ldclmv( (char *)&D_80155DD0 + 2 );
+        gte_stclmv( &flakeMatrix );
+        gte_ldclmv( (char *)&flakeMatrix + 2 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80155DD0 + 2 );
-        gte_ldclmv( (char *)&D_80155DD0 + 4 );
+        gte_stclmv( (char *)&flakeMatrix + 2 );
+        gte_ldclmv( (char *)&flakeMatrix + 4 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80155DD0 + 4 );
-        gte_SetRotMatrix( &D_80155DD0 );
-        gte_SetTransMatrix( &D_80155DD0 );
-        poly = &D_80155FA8[buf][i];
-        shape = D_80155D60[i];
-        gte_ldv0( &D_801546E4[shape][0] );
+        gte_stclmv( (char *)&flakeMatrix + 4 );
+        gte_SetRotMatrix( &flakeMatrix );
+        gte_SetTransMatrix( &flakeMatrix );
+        poly = &flakePrims[buf][i];
+        shape = flakeKinds[i];
+        gte_ldv0( &flakeShapes[shape][0] );
         gte_rtps();
         gte_stsxy( &poly->x0 );
-        gte_ldv0( &D_801546E4[shape][1] );
+        gte_ldv0( &flakeShapes[shape][1] );
         gte_rtps();
         gte_stsxy( &poly->x1 );
-        gte_ldv0( &D_801546E4[shape][2] );
+        gte_ldv0( &flakeShapes[shape][2] );
         gte_rtps();
         gte_stsxy( &poly->x2 );
         addPrim( ot, poly );
-        if ( D_80155BB0[i].vy < 152 ) {
-            D_80155BB0[i].vy += D_80156840[i];
+        if ( flakePoints[i].vy < 152 ) {
+            flakePoints[i].vy += flakeSpeeds[i];
         }
-        D_80155DF0[i].vx += mainIface->rand() % 8 * 8;
-        D_80155DF0[i].vy += mainIface->rand() % 8 * 8;
+        flakeTurns[i].vx += mainIface->rand() % 8 * 8;
+        flakeTurns[i].vy += mainIface->rand() % 8 * 8;
     }
 }
 
@@ -335,11 +335,11 @@ void Map_DropFlakeAtActor( void )
 
     n = mainIface->script->vars[1].n;
     actor = Map_FindActor( n );
-    D_80155BB0[n].vx = mainIface->actors[actor].body.x - mainIface->layers[0]->scrollX - 160;
-    D_80155BB0[n].vy = mainIface->actors[actor].body.z - mainIface->layers[0]->scrollY - 120;
-    D_80155BB0[n].vz = 512;
-    D_80154744[n] = 1;
-    D_80155D60[n] = 1;
+    flakePoints[n].vx = mainIface->actors[actor].body.x - mainIface->layers[0]->scrollX - 160;
+    flakePoints[n].vy = mainIface->actors[actor].body.z - mainIface->layers[0]->scrollY - 120;
+    flakePoints[n].vz = 512;
+    flakeDelays[n] = 1;
+    flakeKinds[n] = 1;
 }
 
 /*
@@ -347,7 +347,7 @@ void Map_DropFlakeAtActor( void )
 Map_StartFlashTimeline
 
 Seven flashes with a sound at fixed times. Start handler: takes the first free record for handler
-n at step 0 of D_801547B0 (its delay in unk_10) and gives it its own animation record (resource
+n at step 0 of flashSteps (its delay in unk_10) and gives it its own animation record (resource
 400, entry 11) at 320, 0
 ================
 */
@@ -361,7 +361,7 @@ void Map_StartFlashTimeline( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->unk_8 = 0;
-            rec->unk_10 = D_801547B0[rec->unk_8].unk_0;
+            rec->unk_10 = flashSteps[rec->unk_8].delay;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
@@ -402,7 +402,7 @@ s32 Map_IsAnimDone( progRec_t *rec )
 Map_StepFlashTimeline
 
 Step handler of Map_StartFlashTimeline's record: unk_10 counts down; at 0 the animation starts
-again at step unk_8 of D_801547B0 (mirrored when the step says so) and the screen fades from 0x40
+again at step unk_8 of flashSteps (mirrored when the step says so) and the screen fades from 0x40
 to 0xC0 in 0x20 frames, with the map's sound 6; at -5 it fades back in 4 frames; below that, once
 the animation is done, the next step's delay goes to unk_10
 ================
@@ -411,7 +411,7 @@ void Map_StepFlashTimeline( progRec_t *rec )
 {
     switch ( rec->unk_10 ) {
     case 0:
-        if ( D_801547B0[rec->unk_8++].unk_2 == 0 ) {
+        if ( flashSteps[rec->unk_8++].mirror == 0 ) {
             rec->anim->flags = 0x1002;
         } else {
             rec->anim->flags = 0x1003;
@@ -441,7 +441,7 @@ void Map_StepFlashTimeline( progRec_t *rec )
         break;
     default:
         if ( rec->unk_10 < 0 && Map_IsAnimDone( rec ) ) {
-            rec->unk_10 = D_801547B0[rec->unk_8].unk_0;
+            rec->unk_10 = flashSteps[rec->unk_8].delay;
             rec->anim->pos.vx = 320;
         }
         break;
@@ -650,7 +650,7 @@ void Map_StepLoneRiser( progRec_t *rec )
 Map_StartPlaceTimeline
 
 Six animations at fixed times and places of the map. Start handler: takes the first free record
-for handler n at step 0 of D_801547CC (its delay in unk_10) and gives it its own animation record
+for handler n at step 0 of placeSteps (its delay in unk_10) and gives it its own animation record
 (resource 400, entry 18) at 320, 0
 ================
 */
@@ -664,7 +664,7 @@ void Map_StartPlaceTimeline( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->unk_8 = 0;
-            rec->unk_10 = D_801547CC[rec->unk_8].unk_0;
+            rec->unk_10 = placeSteps[rec->unk_8].delay;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
@@ -683,7 +683,7 @@ void Map_StartPlaceTimeline( s32 n )
 Map_StepPlaceTimeline
 
 Step handler of Map_StartPlaceTimeline's record: unk_10 counts down; at 0 the animation starts
-again at step unk_8 of D_801547CC (mirrored when the step says so), at the step's map place on the
+again at step unk_8 of placeSteps (mirrored when the step says so), at the step's map place on the
 screen; below 0, once the animation is done, the next step's delay goes to unk_10 and the
 animation moves off screen
 ================
@@ -691,18 +691,18 @@ animation moves off screen
 void Map_StepPlaceTimeline( progRec_t *rec )
 {
     if ( rec->unk_10 == 0 ) {
-        if ( D_801547CC[rec->unk_8].unk_2 == 0 ) {
+        if ( placeSteps[rec->unk_8].mirror == 0 ) {
             rec->anim->flags = 0x1002;
         } else {
             rec->anim->flags = 0x1003;
         }
         rec->anim->frame = -1;
         rec->anim->hold = 0;
-        rec->anim->pos.vx = D_801547CC[rec->unk_8].unk_4 - mainIface->layers[0]->scrollX - 160;
-        rec->anim->pos.vy = D_801547CC[rec->unk_8].unk_6 - mainIface->layers[0]->scrollY - 120;
+        rec->anim->pos.vx = placeSteps[rec->unk_8].x - mainIface->layers[0]->scrollX - 160;
+        rec->anim->pos.vy = placeSteps[rec->unk_8].z - mainIface->layers[0]->scrollY - 120;
         rec->unk_8++;
     } else if ( rec->unk_10 < 0 && Map_IsAnimDone( rec ) ) {
-        rec->unk_10 = D_801547CC[rec->unk_8].unk_0;
+        rec->unk_10 = placeSteps[rec->unk_8].delay;
         rec->anim->pos.vx = 320;
         rec->anim->pos.vy = 0;
     }

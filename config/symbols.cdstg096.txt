@@ -65,5 +65,7 @@ Map_StartSparkSourceB = 0x80157384; // type:func
 Map_StepSparkSourceB = 0x801573E0; // type:func
 Map_StepSparkB = 0x801575C8; // type:func
 mapHandlers = 0x80157958;
+mirrorBackdrops = 0x801579C0;
 mapRecs = 0x80157A60;
 mapRecAnims = 0x80157E60;
+takenActorSlots = 0x80158468;

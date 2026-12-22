@@ -1,4 +1,4 @@
-// 9510.h -- what cdstg062's map unit defines (src/cdstg062/9510.c; placeholder names, R7)
+// 9510.h -- what cdstg062's map unit defines (src/cdstg062/9510.c; invented names, R7)
 
 #ifndef CDSTG062_9510_H
 #define CDSTG062_9510_H
@@ -21,20 +21,21 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern s16                  D_801598AC[2][4][4];    // per set and sprite of Map_StartFloatLayers:
+extern s16                  floatSpots[2][4][4];    // per set and sprite of Map_StartFloatLayers:
                                                     // x, y, both * 16
-extern DR_MODE              D_80159930[2];      // per buffer: the draw mode of D_80159960
-extern DR_MODE              D_80159948[2];      // per buffer: the draw mode of D_80159A00
-extern SPRT                 D_80159960[2][4];   // per buffer: four semi-transparent sprites
-extern SPRT                 D_80159A00[2][4];   // per buffer: four more (code 0x67)
+extern DR_MODE              floatModesBack[2];  // per buffer: the draw mode of floatSpritesBack
+extern DR_MODE              floatModesFront[2]; // per buffer: the draw mode of floatSpritesFront
+extern SPRT                 floatSpritesBack[2][4]; // per buffer: four semi-transparent sprites
+extern SPRT                 floatSpritesFront[2][4]; // per buffer: four more (code 0x67)
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern TILE                 D_8015A4D8[2];      // per buffer: a blue screen-wide tile
-extern s32                  D_8015A4A4;     // the party leader's x last frame
+extern TILE                 floatTiles[2];      // per buffer: a blue screen-wide tile
+extern s32                  lastLeaderX;    // the party leader's x last frame
                                             // (Map_ActorMirrorLeader)
-extern s32                  D_8015A4A8;     // and z
-extern u8                   D_8015A4B0[6][6];   // the 3 x 3 tiles about a place in half tiles: their
+extern s32                  lastLeaderZ;    // and z
+extern u8                   groundKinds[6][6];  // the 3 x 3 tiles about a place in half tiles:
+                                                // their
                                                 // ground kinds (Map_ReadGroundKinds)
 
 #endif /* CDSTG062_9510_H */

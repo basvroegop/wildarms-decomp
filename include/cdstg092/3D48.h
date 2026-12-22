@@ -1,4 +1,4 @@
-// 3D48.h -- what cdstg092's map unit defines (src/cdstg092/3D48.c; placeholder names, R7)
+// 3D48.h -- what cdstg092's map unit defines (src/cdstg092/3D48.c; invented names, R7)
 
 #ifndef CDSTG092_3D48_H
 #define CDSTG092_3D48_H

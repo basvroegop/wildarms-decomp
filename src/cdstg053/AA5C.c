@@ -51,7 +51,7 @@ void Map_StartMirrorScroll( s32 n )
             // whole tag word, length 9 and no link, then code 0x2D
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 6; k++ ) {
-                    poly = &D_8015AE20[buf][k];
+                    poly = &mirrorScrollQuads[buf][k];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 576, 0 );
@@ -92,7 +92,7 @@ void Map_StepMirrorScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     scroll = rec->unk_C;
     for ( i = 0; i < 6; i++ ) {
-        poly = &D_8015AE20[buf][i];
+        poly = &mirrorScrollQuads[buf][i];
         if ( i % 2 == 0 ) {
             setXYWH( poly, x + 160, ( scroll >> 4 & 0x7F ) + i / 2 * 128 - 128 + y, -161, 128 );
         } else {

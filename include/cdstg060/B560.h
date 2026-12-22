@@ -1,4 +1,4 @@
-// B560.h -- what cdstg060's map unit defines (src/cdstg060/B560.c; placeholder names, R7)
+// B560.h -- what cdstg060's map unit defines (src/cdstg060/B560.c; invented names, R7)
 
 #ifndef CDSTG060_B560_H
 #define CDSTG060_B560_H
@@ -17,7 +17,7 @@ extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_8015B6C8[2];  // per buffer: the draw mode of D_8015B6E0
-extern SPRT                 D_8015B6E0[2][2];   // per buffer: two sprites over the screen
+extern DR_MODE              doubleScrollModes[2]; // per buffer: the draw mode of doubleScrolls
+extern SPRT                 doubleScrolls[2][2]; // per buffer: two sprites over the screen
 
 #endif /* CDSTG060_B560_H */

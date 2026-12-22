@@ -1,4 +1,4 @@
-// 589C.h -- what cdstg022's map unit defines (src/cdstg022/589C.c; placeholder names, R7)
+// 589C.h -- what cdstg022's map unit defines (src/cdstg022/589C.c; invented names, R7)
 
 #ifndef CDSTG022_589C_H
 #define CDSTG022_589C_H

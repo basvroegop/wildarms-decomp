@@ -87,12 +87,12 @@ void Map_StartScrollScreen( s32 n )
             // and the code twice; retail writes the whole tag word, length 4 and no link, and code
             // 0x65 once
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_80162C10[buf];
+                sprt = &scrollScreens[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 487 );
                 setWH( sprt, 320, 240 );
-                setStgDrawMode( &D_801615C8[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
+                setStgDrawMode( &scrollScreenModes[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
             }
             return;
         }
@@ -125,11 +125,11 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     u = rec->unk_8 / 16 % 256;
     v = rec->unk_C / 16 % 256;
-    sprt = &D_80162C10[buf];
+    sprt = &scrollScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( &ot[511], sprt );
-    addPrim( &ot[511], &D_801615C8[buf] );
+    addPrim( &ot[511], &scrollScreenModes[buf] );
 }
 
 /*
@@ -240,7 +240,7 @@ Map_StartTwinGrids
 
 Start handler: a record that runs handler 4 switches to handler n; else takes the first free
 record for handler n and sets up both buffers' two 8 x 8 grids of semi-transparent textured quads
-(their points D_80161398 and D_801629E0: 128 apart, rising and sinking by 16 a step) and their
+(their points gridPoints1 and gridPoints2: 128 apart, rising and sinking by 16 a step) and their
 texture windows
 ================
 */
@@ -278,30 +278,30 @@ void Map_StartTwinGrids( s32 n )
                 // keeps both in one register (t0), and a row variable of its own moves it
                 for ( i = 0; i < 8; i++ ) {
                     for ( col = 0; col < 8; col++ ) {
-                        poly = &D_8015FF98[buf][i * 8 + col];
+                        poly = &gridQuads1[buf][i * 8 + col];
                         poly->tag = 9 << 24;
                         setcode( poly, 0x2F );
                         poly->tpage = getTPage( 0, 1, 832, 0 );
                         poly->clut = getClut( 0, 488 );
-                        v = &D_80161398[i * 8 + col];
+                        v = &gridPoints1[i * 8 + col];
                         v->vx = i * 128;
                         v->vy = -16 * col;
                         v->vz = 0x400 - col * 128;
-                        poly = &D_801615E0[buf][i * 8 + col];
+                        poly = &gridQuads2[buf][i * 8 + col];
                         poly->tag = 9 << 24;
                         setcode( poly, 0x2F );
                         poly->tpage = getTPage( 0, 1, 832, 0 );
                         poly->clut = getClut( 0, 488 );
-                        v = &D_801629E0[i * 8 + col];
+                        v = &gridPoints2[i * 8 + col];
                         v->vy = col * 16;
                         v->vx = i * 128;
                         v->vz = 0x400 - col * 128;
                     }
                 }
-                setStgTexWindow( &D_80161598[buf][0], &tw[2] );
-                setStgTexWindow( &D_80161598[buf][1], &tw[1] );
-                setStgTexWindow( &D_80162BE0[buf][0], &tw[2] );
-                setStgTexWindow( &D_80162BE0[buf][1], &tw[1] );
+                setStgTexWindow( &gridWindows1[buf][0], &tw[2] );
+                setStgTexWindow( &gridWindows1[buf][1], &tw[1] );
+                setStgTexWindow( &gridWindows2[buf][0], &tw[2] );
+                setStgTexWindow( &gridWindows2[buf][1], &tw[1] );
             }
             return;
         }
@@ -318,7 +318,7 @@ Map_StepTwinGrids
 Step handler of Map_StartTwinGrids' record: unless a battle is on (a record turned off is freed),
 projects both grids (each quad 128 wide and deep, the first one stepping down by 16, the second
 up) into entry 1 of the first ordering table, inside their texture windows; the texture scrolls by
-scriptBlock.unk_50 a frame (the frame count D_8015F52C)
+scriptBlock.unk_50 a frame (the frame count gridTicks)
 
 Parked: retail has a 0x18-byte frame of which only the SVECTOR at sp+0 is used (an unused stack
 area, AGENTS.md deferred list), and loads scriptBlock.unk_50 before the ordering table
@@ -344,12 +344,12 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     speed = mainIface->script->unk_50;
     ot = arg->ot[0];
-    addPrim( &ot[1], &D_80161598[buf][1] );
+    addPrim( &ot[1], &gridWindows1[buf][1] );
     for ( row = 0; row < 8; row++ ) {
         u = row % 2 * 64;
         for ( col = 0; col < 8; col++ ) {
-            p = &D_80161398[row * 8 + col];
-            poly = &D_8015FF98[buf][row * 8 + col];
+            p = &gridPoints1[row * 8 + col];
+            poly = &gridQuads1[buf][row * 8 + col];
             setVector( &v, p->vx - 512, p->vy, p->vz );
             gte_ldv0( &v );
             gte_rtps();
@@ -368,18 +368,18 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
             gte_stsxy( &poly->x3 );
             poly->u0 = poly->u2 = u;
             poly->u1 = poly->u3 = u + 64;
-            poly->v0 = poly->v1 = ( -D_8015F52C * speed & 0x7F ) + col % 2 * 64;
-            poly->v2 = poly->v3 = ( -D_8015F52C * speed & 0x7F ) + col % 2 * 64 + 64;
+            poly->v0 = poly->v1 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64;
+            poly->v2 = poly->v3 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64 + 64;
             addPrim( &ot[1], poly );
         }
     }
-    addPrim( &ot[1], &D_80161598[buf][0] );
-    addPrim( &ot[1], &D_80162BE0[buf][1] );
+    addPrim( &ot[1], &gridWindows1[buf][0] );
+    addPrim( &ot[1], &gridWindows2[buf][1] );
     for ( row = 0; row < 8; row++ ) {
         u = row % 2 * 64;
         for ( col = 0; col < 8; col++ ) {
-            p = &D_801629E0[row * 8 + col];
-            poly = &D_801615E0[buf][row * 8 + col];
+            p = &gridPoints2[row * 8 + col];
+            poly = &gridQuads2[buf][row * 8 + col];
             setVector( &v, p->vx - 512, p->vy, p->vz );
             gte_ldv0( &v );
             gte_rtps();
@@ -398,13 +398,13 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
             gte_stsxy( &poly->x3 );
             poly->u0 = poly->u2 = u;
             poly->u1 = poly->u3 = u + 64;
-            poly->v0 = poly->v1 = ( -D_8015F52C * speed & 0x7F ) + col % 2 * 64;
-            poly->v2 = poly->v3 = ( -D_8015F52C * speed & 0x7F ) + col % 2 * 64 + 64;
+            poly->v0 = poly->v1 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64;
+            poly->v2 = poly->v3 = ( -gridTicks * speed & 0x7F ) + col % 2 * 64 + 64;
             addPrim( &ot[1], poly );
         }
     }
-    addPrim( &ot[1], &D_80162BE0[buf][0] );
-    D_8015F52C++;
+    addPrim( &ot[1], &gridWindows2[buf][0] );
+    gridTicks++;
 }
 #endif
 

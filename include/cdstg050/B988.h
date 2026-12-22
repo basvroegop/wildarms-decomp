@@ -1,4 +1,4 @@
-// B988.h -- what cdstg050's unit B988 defines (src/cdstg050/B988.c; placeholder names, R7)
+// B988.h -- what cdstg050's unit B988 defines (src/cdstg050/B988.c; invented names, R7)
 
 #ifndef CDSTG050_B988_H
 #define CDSTG050_B988_H

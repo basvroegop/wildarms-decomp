@@ -9,7 +9,7 @@
 ================
 Map_ResetFountainPoint
 
-Starts particle i of D_80157690 again at (0xA00, 0xB20) with a random step of 32..71 along a
+Starts particle i of fountainPoints again at (0xA00, 0xB20) with a random step of 32..71 along a
 random angle (/ 4096)
 ================
 */
@@ -18,13 +18,13 @@ void Map_ResetFountainPoint( s32 i )
     s32 angle;
     s32 speed;
 
-    D_80157690[i].unk_0 = 0xA00;
-    D_80157690[i].unk_2 = 0xB20;
+    fountainPoints[i].x = 0xA00;
+    fountainPoints[i].y = 0xB20;
     angle = mainIface->rand() & 0xFFF;
     speed = mainIface->rand() % 40 + 32;
-    D_80157690[i].unk_4 = speed * mainIface->rsin( angle ) / 4096;
-    D_80157690[i].unk_6 = speed * mainIface->rcos( angle ) / 4096;
-    D_80157690[i].unk_A = 0;
+    fountainPoints[i].stepX = speed * mainIface->rsin( angle ) / 4096;
+    fountainPoints[i].stepY = speed * mainIface->rcos( angle ) / 4096;
+    fountainPoints[i].ticks = 0;
 }
 
 /*
@@ -33,7 +33,7 @@ Map_StartFountain
 
 A fountain of 64 particles. Start handler: takes the first free record for handler n, without an
 animation, and for both buffers starts the 64 particles (Map_ResetFountainPoint), each 4 frames
-after the one before (unk_8), with their sprites (16 x 16) and the sprites' draw mode
+after the one before (delay), with their sprites (16 x 16) and the sprites' draw mode
 ================
 */
 void Map_StartFountain( s32 n )
@@ -54,14 +54,14 @@ void Map_StartFountain( s32 n )
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 64; j++ ) {
                     Map_ResetFountainPoint( j );
-                    D_80157690[j].unk_8 = j * 4;
-                    sprt = &D_801579B0[buf][j];
+                    fountainPoints[j].delay = j * 4;
+                    sprt = &fountainSprites[buf][j];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x65 );
                     sprt->clut = getClut( 0, 497 );
                     setWH( sprt, 16, 16 );
                 }
-                setStgDrawMode( &D_80157998[buf], 0, 1, getTPage( 0, 1, 704, 256 ) );
+                setStgDrawMode( &fountainModes[buf], 0, 1, getTPage( 0, 1, 704, 256 ) );
             }
             return;
         }
@@ -74,7 +74,7 @@ Map_StepFountain
 
 Step handler of Map_StartFountain's record: unless a battle is on (a record turned off is freed),
 each of the 64 particles waits out its delay, then is drawn into entry 1 of the second ordering
-table at its place (in 16ths, centred 8 left and up of the view's origin) with frame unk_A / 8 of
+table at its place (in 16ths, centred 8 left and up of the view's origin) with frame ticks / 8 of
 its texture strip, moves on by its step and starts again (Map_ResetFountainPoint) once it is
 outside -256..0x1400 x -256..0xF00; then the particles' draw mode
 ================
@@ -98,23 +98,23 @@ void Map_StepFountain( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     for ( i = 0; i < 64; i++ ) {
-        sprt = &D_801579B0[buf][i];
-        if ( D_80157690[i].unk_8 != 0 ) {
-            D_80157690[i].unk_8--;
+        sprt = &fountainSprites[buf][i];
+        if ( fountainPoints[i].delay != 0 ) {
+            fountainPoints[i].delay--;
             continue;
         }
-        setXY0( sprt, D_80157690[i].unk_0 / 16 - 8 + x, D_80157690[i].unk_2 / 16 - 8 + y );
-        setUV0( sprt, D_80157690[i].unk_A / 8 * 16, 0 );
+        setXY0( sprt, fountainPoints[i].x / 16 - 8 + x, fountainPoints[i].y / 16 - 8 + y );
+        setUV0( sprt, fountainPoints[i].ticks / 8 * 16, 0 );
         addPrim( ot, sprt );
-        D_80157690[i].unk_0 += D_80157690[i].unk_4;
-        D_80157690[i].unk_2 += D_80157690[i].unk_6;
-        D_80157690[i].unk_A = ( D_80157690[i].unk_A + 1 ) % 32;
-        if ( D_80157690[i].unk_0 < -256 || D_80157690[i].unk_0 > 0x1400
-             || D_80157690[i].unk_2 < -256 || D_80157690[i].unk_2 > 0xF00 ) {
+        fountainPoints[i].x += fountainPoints[i].stepX;
+        fountainPoints[i].y += fountainPoints[i].stepY;
+        fountainPoints[i].ticks = ( fountainPoints[i].ticks + 1 ) % 32;
+        if ( fountainPoints[i].x < -256 || fountainPoints[i].x > 0x1400
+             || fountainPoints[i].y < -256 || fountainPoints[i].y > 0xF00 ) {
             Map_ResetFountainPoint( i );
         }
     }
-    addPrim( ot, &D_80157998[buf] );
+    addPrim( ot, &fountainModes[buf] );
 }
 
 /*

@@ -1,4 +1,4 @@
-// ED7C.h -- what cdstg033's map unit defines (src/cdstg033/ED7C.c; placeholder names, R7)
+// ED7C.h -- what cdstg033's map unit defines (src/cdstg033/ED7C.c; invented names, R7)
 
 #ifndef CDSTG033_ED7C_H
 #define CDSTG033_ED7C_H

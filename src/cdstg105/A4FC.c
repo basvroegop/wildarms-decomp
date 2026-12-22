@@ -31,21 +31,21 @@ void Map_StartMiddleShade( s32 n )
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015A5D8[buf][0];
+                poly = &middleShades[buf][0];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
                 setRGB0( poly, 0, 0, 0 );
                 setRGB1( poly, 0xC0, 0xC0, 0xC0 );
                 setRGB2( poly, 0, 0, 0 );
                 setRGB3( poly, 0xC0, 0xC0, 0xC0 );
-                poly = &D_8015A5D8[buf][1];
+                poly = &middleShades[buf][1];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
                 setRGB0( poly, 0xC0, 0xC0, 0xC0 );
                 setRGB1( poly, 0, 0, 0 );
                 setRGB2( poly, 0xC0, 0xC0, 0xC0 );
                 setRGB3( poly, 0, 0, 0 );
-                setStgDrawMode( &D_8015A5C0[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &middleShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -79,7 +79,7 @@ void Map_StepMiddleShade( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    poly = &D_8015A5D8[buf][0];
+    poly = &middleShades[buf][0];
     c = mainIface->script->vars[0].n * 48;
     setRGB0( poly, 0, 0, 0 );
     setRGB1( poly, c, c, c );
@@ -87,14 +87,14 @@ void Map_StepMiddleShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     setRGB3( poly, c, c, c );
     setXY4( poly, x, y, x + 160, y, x, y + 240, x + 160, y + 240 );
     addPrim( ot, poly );
-    poly = &D_8015A5D8[buf][1];
+    poly = &middleShades[buf][1];
     setRGB0( poly, c, c, c );
     setRGB1( poly, 0, 0, 0 );
     setRGB2( poly, c, c, c );
     setRGB3( poly, 0, 0, 0 );
     setXY4( poly, x + 160, y, x + 320, y, x + 160, y + 240, x + 320, y + 240 );
     addPrim( ot, poly );
-    addPrim( ot, &D_8015A5C0[buf] );
+    addPrim( ot, &middleShadeModes[buf] );
 }
 
 // the program's effects, by number (cdstg.h)

@@ -76,3 +76,5 @@ Map_StepDoubleScroll = 0x8015A68C; // type:func
 Map_GetPlayerDir = 0x8015A9F8; // type:func
 mapHandlers = 0x8015AC88;
 mapRecs = 0x8015ACC0;
+doubleScrollModes = 0x8015B6C8;
+doubleScrolls = 0x8015B6E0;

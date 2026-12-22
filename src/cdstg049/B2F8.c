@@ -208,14 +208,14 @@ void Map_StartWaveStrips( s32 n )
             // 0x2E once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( strip = 0; strip < 120; strip++ ) {
-                    poly = &D_8015C178[buf][strip];
+                    poly = &waveStrips[buf][strip];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2E );
                     poly->tpage = getTPage( 0, 1, 576, 0 );
                     poly->clut = getClut( 0, 484 );
                 }
-                setStgTexWindow( &D_8015E6F8[buf][0], &tw[0] );
-                setStgTexWindow( &D_8015E6F8[buf][1], &tw[1] );
+                setStgTexWindow( &waveStripWindows[buf][0], &tw[0] );
+                setStgTexWindow( &waveStripWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -258,7 +258,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    addPrim( ot, &D_8015E6F8[buf][1] );
+    addPrim( ot, &waveStripWindows[buf][1] );
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
         if ( !( ++rec->unk_18 & 0xF ) ) {
             rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
@@ -278,7 +278,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     for ( i = 0; i < 120; i += step ) {
         odd = i & 1;
         x = mainIface->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
-        poly = &D_8015C178[buf][i];
+        poly = &waveStrips[buf][i];
         if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
             y = i * 2;
             if ( odd ) {
@@ -300,7 +300,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         setRGB0( poly, rec->unk_8, rec->unk_8, rec->unk_8 );
         addPrim( ot, poly );
     }
-    addPrim( ot, &D_8015E6F8[buf][0] );
+    addPrim( ot, &waveStripWindows[buf][0] );
 }
 #endif
 
@@ -326,16 +326,16 @@ void Map_StartColourBackdrop( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_8 = 0;
-            D_8015F12C = 0;
-            D_8015F130 = 0;
-            D_8015F134 = 0;
+            colourPhase1 = 0;
+            colourPhase2 = 0;
+            colourPhase3 = 0;
             // RULE-EXCEPTION: R31, setPolyG4 stores the length alone (sb); retail writes the
             // whole tag word, length 8 and no link, then code 0x38
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015F3B0[buf];
+                poly = &colourBackdrops[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x38 );
-                setStgDrawMode( &D_8015F398[buf], 0, 1, getTPage( 0, 1, 576, 0 ) );
+                setStgDrawMode( &colourBackdropModes[buf], 0, 1, getTPage( 0, 1, 576, 0 ) );
             }
             return;
         }
@@ -369,21 +369,21 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    poly = &D_8015F3B0[buf];
+    poly = &colourBackdrops[buf];
     fade = rec->unk_8;
-    blue = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( D_8015F12C ) / 4096;
-    red0 = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( D_8015F130 ) / 4096;
-    red1 = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( D_8015F134 ) / 4096;
+    blue = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( colourPhase1 ) / 4096;
+    red0 = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( colourPhase2 ) / 4096;
+    red1 = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( colourPhase3 ) / 4096;
     setRGB0( poly, red0, 0, blue );
     setRGB1( poly, red1, 0, blue );
     setRGB2( poly, red1, 0, blue );
     setRGB3( poly, red0, 0, blue );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
-    D_8015F12C = ( D_8015F12C + 16 ) & 0x7FF;
-    D_8015F130 = ( D_8015F130 + 24 ) & 0x7FF;
-    D_8015F134 = ( D_8015F134 + 24 ) & 0x7FF;
+    colourPhase1 = ( colourPhase1 + 16 ) & 0x7FF;
+    colourPhase2 = ( colourPhase2 + 24 ) & 0x7FF;
+    colourPhase3 = ( colourPhase3 + 24 ) & 0x7FF;
     addPrim( &ot[511], poly );
-    addPrim( &ot[511], &D_8015F398[buf] );
+    addPrim( &ot[511], &colourBackdropModes[buf] );
     if ( rec->unk_8 != 0x400 ) {
         rec->unk_8 += 8;
     }
@@ -394,21 +394,21 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 Map_ResetTargetLine
 
 Starts line i again: both ends at a random point of the screen (in 16ths), 6..11 steps, a step
-per frame that reaches the target point (D_8015C120, D_8015C124) in that many, and 3 steps less
+per frame that reaches the target point (targetLineX, targetLineY) in that many, and 3 steps less
 left (as cdstg018's Map_ResetZoomLine)
 ================
 */
 void Map_ResetTargetLine( s32 i )
 {
-    D_8015F138[i].unk_0.vx = D_8015F138[i].unk_4.vx = mainIface->rand() % 320 * 16;
-    D_8015F138[i].unk_0.vy = D_8015F138[i].unk_4.vy = mainIface->rand() % 240 * 16;
-    D_8015F138[i].unk_C = D_8015F138[i].unk_E = mainIface->rand() % 6 + 6;
-    D_8015F138[i].unk_10 = 0;
-    D_8015F138[i].unk_12 = 0;
-    D_8015F138[i].unk_8.vx = ( D_8015C120 * 16 - D_8015F138[i].unk_0.vx ) / D_8015F138[i].unk_C;
-    D_8015F138[i].unk_8.vy = ( D_8015C124 * 16 - D_8015F138[i].unk_0.vy ) / D_8015F138[i].unk_C;
-    D_8015F138[i].unk_C -= 3;
-    D_8015F138[i].unk_E = D_8015F138[i].unk_C;
+    targetLines[i].head.vx = targetLines[i].tail.vx = mainIface->rand() % 320 * 16;
+    targetLines[i].head.vy = targetLines[i].tail.vy = mainIface->rand() % 240 * 16;
+    targetLines[i].steps = targetLines[i].left = mainIface->rand() % 6 + 6;
+    targetLines[i].tailMoves = 0;
+    targetLines[i].colourTicks = 0;
+    targetLines[i].step.vx = ( targetLineX * 16 - targetLines[i].head.vx ) / targetLines[i].steps;
+    targetLines[i].step.vy = ( targetLineY * 16 - targetLines[i].head.vy ) / targetLines[i].steps;
+    targetLines[i].steps -= 3;
+    targetLines[i].left = targetLines[i].steps;
 }
 
 /*
@@ -445,7 +445,7 @@ void Map_StartTargetLines( s32 n )
             // the code twice; retail writes the whole tag word, length 3 and no link, then code
             // 0x42
             for ( buf = 0; buf < 2; buf++ ) {
-                line = &D_8015F3F8[buf][count];
+                line = &targetLinePrims[buf][count];
                 line->tag = 3 << 24;
                 setcode( line, 0x42 );
             }
@@ -460,8 +460,8 @@ Map_StepTargetLines
 
 Step handler of Map_StartTargetLines's records: unless a battle is on, once the record's delay
 unk_18 has run out, adds its line (the record's number unk_10; both ends in 16ths from the view's
-origin, colour unk_12 mod 7 of D_8015C0F4) to entry 510 of the first ordering table; moves the
-head by the step until the steps have run out, then the tail, and starts the line again
+origin, colour colourTicks mod 7 of targetLineColours) to entry 510 of the first ordering table;
+moves the head by the step until the steps have run out, then the tail, and starts the line again
 (Map_ResetTargetLine) when the tail has run out as well
 ================
 */
@@ -485,27 +485,27 @@ void Map_StepTargetLines( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     i = rec->unk_10;
     rec->unk_18 = 0;
-    c = D_8015F138[i].unk_12 % 7;
-    line = &D_8015F3F8[buf][i];
-    setXY2( line, D_8015F138[i].unk_0.vx / 16 + x, D_8015F138[i].unk_0.vy / 16 + y,
-            D_8015F138[i].unk_4.vx / 16 + x, D_8015F138[i].unk_4.vy / 16 + y );
-    setRGB0( line, D_8015C0F4[c][0], D_8015C0F4[c][2], D_8015C0F4[c][1] );
+    c = targetLines[i].colourTicks % 7;
+    line = &targetLinePrims[buf][i];
+    setXY2( line, targetLines[i].head.vx / 16 + x, targetLines[i].head.vy / 16 + y,
+            targetLines[i].tail.vx / 16 + x, targetLines[i].tail.vy / 16 + y );
+    setRGB0( line, targetLineColours[c][0], targetLineColours[c][2], targetLineColours[c][1] );
     addPrim( &ot[510], line );
-    if ( D_8015F138[i].unk_10 == 0 ) {
-        D_8015F138[i].unk_0.vx += D_8015F138[i].unk_8.vx;
-        D_8015F138[i].unk_0.vy += D_8015F138[i].unk_8.vy;
+    if ( targetLines[i].tailMoves == 0 ) {
+        targetLines[i].head.vx += targetLines[i].step.vx;
+        targetLines[i].head.vy += targetLines[i].step.vy;
     } else {
-        D_8015F138[i].unk_4.vx += D_8015F138[i].unk_8.vx;
-        D_8015F138[i].unk_4.vy += D_8015F138[i].unk_8.vy;
+        targetLines[i].tail.vx += targetLines[i].step.vx;
+        targetLines[i].tail.vy += targetLines[i].step.vy;
     }
-    if ( D_8015F138[i].unk_E != 0 ) {
-        D_8015F138[i].unk_E--;
+    if ( targetLines[i].left != 0 ) {
+        targetLines[i].left--;
     } else {
-        D_8015F138[i].unk_10 = 1;
-        D_8015F138[i].unk_E = D_8015F138[i].unk_C;
+        targetLines[i].tailMoves = 1;
+        targetLines[i].left = targetLines[i].steps;
     }
-    D_8015F138[i].unk_12++;
-    if ( D_8015F138[i].unk_E == 0 && D_8015F138[i].unk_10 == 1 ) {
+    targetLines[i].colourTicks++;
+    if ( targetLines[i].left == 0 && targetLines[i].tailMoves == 1 ) {
         Map_ResetTargetLine( i );
     }
 }

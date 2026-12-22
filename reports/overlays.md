@@ -1545,7 +1545,7 @@ the units (`map_common.c`, one per map) are a round of their own, for all module
   handler declared as its body reads its arguments; the (-argc, argv) call goes through the
   unprototyped update slot that already carries the R25 exception.
 - **Memory past the program:** some programs use addresses past t_size (cdstg076's SVECTOR table
-  D_8015DE90, for example): their bss. The modules do not model it yet; C declares such data
+  rushPoints, for example): their bss. The modules do not model it yet; C declares such data
   `extern` and the linker resolves it from the undefined-symbols list.
 - **scriptBlock** (interface +0x44) is read at +0x58, +0x5C, +0x60 and +0x68 by several maps; part 3
   made them members of `scriptBlock_t` (header grant).
@@ -1675,7 +1675,7 @@ the units (`map_common.c`, one per map) are a round of their own, for all module
   Map_StartSparkRing looks up an actor and drops the result.
 - **R31 exception, new kind:** 096 Map_StepMirrorBackdrop ors the colour table's x into the clut word
   unmasked (`483 << 6 | x >> 4`); libgpu's getClut masks with 0x3F (3.5 and 4.4 alike).
-- **Data typed:** the 076 work area `unkStage076Work_t` (D_8015DE50 points at D_80159A00): the
+- **Data typed:** the 076 work area `effectWork_t` (effectWork points at effectWorkArea): the
   black tiles, the 128 points at +0x3B20, the shaded band and its draw mode; the rest of it
   (+0x40..+0x3B20, +0x3F20..+0x4160, past +0x41C0) is used by the 13 functions still in asm
   and stays unk. cdstg000's spot tables (`s16 [n][2]`), 106's quad row (SVECTOR / MATRIX /
@@ -1788,8 +1788,8 @@ From the merge commit (the lane was stopped before writing this section):
   order of stores the scheduler keeps (041, 092, 089).
 - **R30 / R36:** 092 `Map_StartSplashingActor` keeps the speed in the actor's register as 077 (R30); 092
   `Map_StepSplashingActor` looks an actor up and drops the result (R36, as 000's `Map_StartSparkRing`).
-- **Types and data:** 107's particles `unkStage107Particle_t`; 076's work area member
-  `unk_4020` (four textured quads); 041's, 046's, 089's, 092's, 107's record and animation
+- **Types and data:** 107's particles `fountainPoint_t`; 076's work area member
+  `rushBands` (four textured quads); 041's, 046's, 089's, 092's, 107's record and animation
   tables, primitives and draw modes declared (in .data or past the image, by address).
 - **Parked / left:** 059 `Map_StepWaveStrips` (the wave update: 035's strength-reduction wall; those of
   047, 036 and 118 are the same family); 076
@@ -1829,7 +1829,7 @@ From the merge commit (the lane was stopped before writing this section):
     `col = ( col + 1 ) % w` (062 `Map_ReadGroundKinds`), a store moved last to pick the strength-reduced
     base (049 `Map_StartActorSwap`), declaration order for a rec / i pair (005 `Map_StartReadyGo`).
 - **Undrafted singles written:** 005 `Map_PutMoleOnTile`, `Map_StartReadyGo`; 018 all eight (the streak
-  records `unkStage018Streak_t` / `unkStage018Spark_t`, the lines and tiles, the GTE update
+  records `zoomLine_t` / `zoomDot_t`, the lines and tiles, the GTE update
   `Map_StepZoomLines`); 019 all; 049 `Map_StartActorSwap`; 062 `Map_StartFloatLayers`, `Map_StepFloatLayers`,
   `Map_ReadGroundKinds`, `Map_ActorMirrorLeader`; 076 `Map_StepColumnScroll`, `Map_StartSpray`, `Map_StepSpray`,
   `Map_StartScreenGlow`, `Map_StepScreenGlow` (the work area typed further: sprites, texture windows, the
@@ -1856,7 +1856,7 @@ From the merge commit (the lane was stopped before writing this section):
 
 - **Closed (9):** 005 `Map_InitRunnerNames`, `Map_StartOvalBurst`, `Map_ActorMole`; 046 `Map_StartFloatScreen`,
   `Map_StepFloatScreen` (cdstg062's sprite-set init and update with a screen sprite); 049
-  `Map_ResetTargetLine`, `Map_StepTargetLines` (the line record `unkStage049Line_t`, as cdstg018's streaks),
+  `Map_ResetTargetLine`, `Map_StepTargetLines` (the line record `targetLine_t`, as cdstg018's streaks),
   `Map_StepActorSwap` (two actors' half turn); 000 `Map_StepWorldDrifters`.
 - **Forms that closed functions** (each an A/B in the real unit, plain C):
   - *a goto loop* (005 `Map_InitRunnerNames`): retail tests at the top of the copy loop and jumps back
@@ -1904,7 +1904,7 @@ From the merge commit (the lane was stopped before writing this section):
   - 000 `Map_StepFlightSky` (the bands and textured quads through the GTE): exact except the frame:
     16 unused bytes at sp+8 (a VECTOR's size) beside the used SVECTOR at sp+0, the same as
     cdstg001 `Map_StepTileGrid` and the grid updates of 073 / 125 (B2 without a sibling, deferred).
-    The band points go through a pointer (`p = D_80160238; ... p += 2;`): retail reads the first
+    The band points go through a pointer (`p = skyBandPoints; ... p += 2;`): retail reads the first
     field by register and the others by address, which is what GCC makes of a pointer known to
     hold a constant address; the texture u as one expression per pair; the second ordering table
     in the same `ot`;
@@ -1934,13 +1934,13 @@ From the merge commit (the lane was stopped before writing this section):
     in the expression, puts it before (or into the call's delay slot). With `( count + 1 )` in the
     uses CSE keeps the sum, and the increment at the end becomes the add retail has;
   - *a global set first and drawn from* (005 `Map_StepReadyGoSlide`, as `Map_StepReadyGoRise`):
-    `D_80160BFC = 320 - rec->unk_14 * 104 / 16;` before the quad's address, then `setXY4` from
-    `D_80160BFC`. The old draft's local `x` with the store after `addPrim` scheduled differently;
+    `readyX0 = 320 - rec->unk_14 * 104 / 16;` before the quad's address, then `setXY4` from
+    `readyX0`. The old draft's local `x` with the store after `addPrim` scheduled differently;
   - *generic locals shared by states* (005 `Map_StepReadyGoSpin`): the corner offsets of state 0 and the
     place of state 2 live in the same saved registers, which state 2 (no calls) would not use, so
     they are the same `x`, `y` (`RULE-EXCEPTION: R30`); the colour read once into `c`;
   - *the primitive's address as a pointer local after the point's last field* (076
-    `Map_StepRushPoints`), and for the second loop's `D_8015DD38[i]`.
+    `Map_StepRushPoints`), and for the second loop's `rushDrawn[i]`.
 - **The wave family (`Map_StepWaveStrips` of 035, 049 and 059) to 10
   words:** the strip's upper line as a local `y = i * 2` set just before the odd test (one use, so loop.c
   does not reduce it, and it is computed afresh as retail does) and the lower line as `( i + 1 ) * 2` (one
@@ -1976,15 +1976,15 @@ From the merge commit (the lane was stopped before writing this section):
 
 - **Closed:** none; 1729 of 1755 as before. New drafts and ports, all parked:
   - 046 `Map_ActorRoute` (the route walker, an actor behaviour `( s32 n, UnkActor_8003ADE8 *actor )`):
-    the eight routes `unkStage046Route_t D_8015A4B8[8]` (start x, z, speed, three legs `{ length,
-    entry, dx, dz }`) and the walker's state (`D_8015A5A8`..`D_8015A5C8`, `D_8015B11A`/`B`) typed in
+    the eight routes `route_t routes[8]` (start x, z, speed, three legs `{ length,
+    entry, dx, dz }`) and the walker's state (`routeFrames`..`routeStartZ`, `routeLeg`) typed in
     the unit header. Proved with an uncommitted copy of `game_state.h` that has `s32 unk_B8`: then
     2 places off. Retail loads `mainIface` at the top, before the state test, and uses that copy
     only for the first `rsin` (only a single-use local gives it; the permuter's best state is that
     local), and the registers of `rand() % 8` and the route's start differ in state 0. The draft
     reaches +0xB8 through a cast until the header has the member (drafts are not checked).
   - 038 `Map_StepHorizon` (the GTE update of 038's bands and quads): 3 words and the frame off. The
-    four quads read each corner through a pointer (`p = &D_8015921C[i][j]`; retail forms the
+    four quads read each corner through a pointer (`p = &horizonCorners[i][j]`; retail forms the
     address per corner), which took it from 120 to 3 words. Left: retail loads the layer into the
     interface pointer's register (a2, here v0; the `-dg` dump shows no preference that would give
     it). The frame has 16 unread bytes at sp+8 beside the SVECTOR at sp+0, as 000 `Map_StepFlightSky`,

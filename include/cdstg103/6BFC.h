@@ -1,4 +1,4 @@
-// 6BFC.h -- what cdstg103's map unit defines (src/cdstg103/6BFC.c; placeholder names, R7)
+// 6BFC.h -- what cdstg103's map unit defines (src/cdstg103/6BFC.c; invented names, R7)
 
 #ifndef CDSTG103_6BFC_H
 #define CDSTG103_6BFC_H

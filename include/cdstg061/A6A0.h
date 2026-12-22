@@ -1,4 +1,4 @@
-// A6A0.h -- what cdstg061's map unit defines (src/cdstg061/A6A0.c; placeholder names, R7)
+// A6A0.h -- what cdstg061's map unit defines (src/cdstg061/A6A0.c; invented names, R7)
 
 #ifndef CDSTG061_A6A0_H
 #define CDSTG061_A6A0_H

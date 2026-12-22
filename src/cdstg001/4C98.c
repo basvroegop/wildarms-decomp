@@ -120,7 +120,7 @@ Map_StartTileGrid
 
 Start handler: a record that runs handler 1 switches to handler n; else takes the first free
 record for handler n with its scroll unk_8 / unk_C cleared, and sets up both buffers' 5 x 6 grid
-of semi-transparent textured quads (their points D_80155990: 64 apart, from -200, -160) and two
+of semi-transparent textured quads (their points gridPoints: 64 apart, from -200, -160) and two
 texture windows (the 128 x 128 tile and the whole page)
 ================
 */
@@ -161,19 +161,19 @@ void Map_StartTileGrid( s32 n )
                 // register (a3, a1), and row and column locals of their own move them
                 for ( j = 0; j < 5; j++ ) {
                     for ( i = 0; i < 6; i++ ) {
-                        poly = &D_80155030[buf][j * 6 + i];
+                        poly = &gridQuads[buf][j * 6 + i];
                         poly->tag = 9 << 24;
                         setcode( poly, 0x2D );
                         poly->tpage = getTPage( 0, 1, 448, 0 );
                         poly->clut = getClut( 0, 482 );
-                        v = &D_80155990[j * 6 + i];
+                        v = &gridPoints[j * 6 + i];
                         v->vx = i * 64 - 200;
                         v->vy = j * 64 - 160;
                         v->vz = 0;
                     }
                 }
-                setStgTexWindow( &D_80155A80[buf][0], &tw[0] );
-                setStgTexWindow( &D_80155A80[buf][1], &tw[1] );
+                setStgTexWindow( &gridWindows[buf][0], &tw[0] );
+                setStgTexWindow( &gridWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -221,11 +221,11 @@ void Map_StepTileGrid( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     ot = arg->ot[0];
-    addPrim( &ot[511], &D_80155A80[buf][1] );
+    addPrim( &ot[511], &gridWindows[buf][1] );
     for ( j = 0; j < 5; j++ ) {
         for ( i = 0; i < 6; i++ ) {
-            p = &D_80155990[j * 6 + i];
-            poly = &D_80155030[buf][j * 6 + i];
+            p = &gridPoints[j * 6 + i];
+            poly = &gridQuads[buf][j * 6 + i];
             v.vz = p->vz;
             v.vx = p->vx;
             v.vy = p->vy;
@@ -254,7 +254,7 @@ void Map_StepTileGrid( progRec_t *rec, mapOts_t *arg, s32 buf )
             addPrim( &ot[511], poly );
         }
     }
-    addPrim( &ot[511], &D_80155A80[buf][0] );
+    addPrim( &ot[511], &gridWindows[buf][0] );
     if ( !( mainIface->runFlags & RUNF_MENU ) ) {
         rec->unk_8 += 8 + mainIface->gameState->player->stepX * 16;
         rec->unk_C += 8 + mainIface->gameState->player->stepZ * 16;

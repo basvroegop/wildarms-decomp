@@ -64,14 +64,14 @@ void Map_StartCornerShade( s32 n )
                 // RULE-EXCEPTION: R30, retail counts the triangles in the record loop's
                 // register (i is dead here: the loop returns after it)
                 for ( i = 0; i < 2; i++ ) {
-                    poly = &D_8015AEA0[buf][i];
+                    poly = &cornerShades[buf][i];
                     poly->tag = 6 << 24;
                     setcode( poly, 0x32 );
                     setRGB0( poly, 0xA0, 0x88, 0xB8 );
                     setRGB1( poly, 0x20, 0, 0x20 );
                     setRGB2( poly, 0x20, 0, 0x20 );
                 }
-                setStgDrawMode( &D_8015AE88[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &cornerShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -100,13 +100,13 @@ void Map_StepCornerShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    poly = &D_8015AEA0[buf][0];
+    poly = &cornerShades[buf][0];
     setXY3( poly, x, y, x + 320, y, x, y + 240 );
     addPrim( ot, poly );
-    poly = &D_8015AEA0[buf][1];
+    poly = &cornerShades[buf][1];
     setXY3( poly, x + 320, y + 240, x, y + 240, x + 320, y );
     addPrim( ot, poly );
-    addPrim( ot, &D_8015AE88[buf] );
+    addPrim( ot, &cornerShadeModes[buf] );
 }
 
 /*

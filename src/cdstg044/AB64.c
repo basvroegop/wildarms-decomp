@@ -175,14 +175,14 @@ void Map_StartTiledScroll( s32 n )
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_8015B458[buf];
+                sprt = &tiledScrolls[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 486 );
                 setWH( sprt, 320, 242 );
-                setStgDrawMode( &D_8015B440[buf], 0, 1, getTPage( 0, 1, 704, 0 ) );
-                setStgTexWindow( &D_8015B480[buf][0], &tw[0] );
-                setStgTexWindow( &D_8015B480[buf][1], &tw[1] );
+                setStgDrawMode( &tiledScrollModes[buf], 0, 1, getTPage( 0, 1, 704, 0 ) );
+                setStgTexWindow( &tiledScrollWindows[buf][0], &tw[0] );
+                setStgTexWindow( &tiledScrollWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -213,13 +213,13 @@ void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     v = rec->unk_C / 16 % 256;
-    addPrim( &ot[511], &D_8015B480[buf][1] );
-    sprt = &D_8015B458[buf];
+    addPrim( &ot[511], &tiledScrollWindows[buf][1] );
+    sprt = &tiledScrolls[buf];
     setXY0( sprt, x, y - ( v & 1 ) );
     setUV0( sprt, 0, v & 0xFE );
     addPrim( &ot[511], sprt );
-    addPrim( &ot[511], &D_8015B440[buf] );
-    addPrim( &ot[511], &D_8015B480[buf][0] );
+    addPrim( &ot[511], &tiledScrollModes[buf] );
+    addPrim( &ot[511], &tiledScrollWindows[buf][0] );
     if ( !( mainIface->runFlags & RUNF_MENU ) ) {
         rec->unk_C += mainIface->gameState->player->stepZ * 8;
     }
@@ -244,7 +244,7 @@ Map_ActorCrumblingFloor
 
 Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
 party leader (Map_IsLeaderShown) inside its extent; state 1 waits 32 frames; state 2 shakes it
-about its place for 32 frames (D_8015A9D0), then makes it fall (state 8, scale 1, grey 128,
+about its place for 32 frames (floorShakes), then makes it fall (state 8, scale 1, grey 128,
 its altAnim) and requests the map's sound 3
 ================
 */
@@ -296,7 +296,7 @@ void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
             mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x3;
             return;
         }
-        actor->body.x = actor->body.fracX + D_8015A9D0[32 - actor->timer];
+        actor->body.x = actor->body.fracX + floorShakes[32 - actor->timer];
         break;
     }
 }

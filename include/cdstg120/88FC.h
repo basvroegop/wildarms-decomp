@@ -1,4 +1,4 @@
-// 88FC.h -- what cdstg120's map unit defines (src/cdstg120/88FC.c; placeholder names, R7)
+// 88FC.h -- what cdstg120's map unit defines (src/cdstg120/88FC.c; invented names, R7)
 
 #ifndef CDSTG120_88FC_H
 #define CDSTG120_88FC_H
@@ -28,7 +28,7 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern s8                   D_80158700[32]; // the shake of Map_ActorCrumblingFloor's actor: x
+extern s8                   floorShakes[32]; // the shake of Map_ActorCrumblingFloor's actor: x
                                             // offsets
 extern layerSpot_t          *layerSpots[5]; // the party's spot lists, by script variable 0
 extern progRec_t            mapRecs[32];    // the effects that run

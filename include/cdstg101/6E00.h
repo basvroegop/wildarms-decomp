@@ -1,4 +1,4 @@
-// 6E00.h -- what cdstg101's map unit defines (src/cdstg101/6E00.c; placeholder names, R7)
+// 6E00.h -- what cdstg101's map unit defines (src/cdstg101/6E00.c; invented names, R7)
 
 #ifndef CDSTG101_6E00_H
 #define CDSTG101_6E00_H

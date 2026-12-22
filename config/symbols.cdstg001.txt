@@ -87,3 +87,6 @@ Map_StartTileGrid = 0x80153C98; // type:func
 Map_StepTileGrid = 0x80153F40; // type:func
 mapHandlers = 0x801545EC;
 mapRecs = 0x80154628;
+gridQuads = 0x80155030;
+gridPoints = 0x80155990;
+gridWindows = 0x80155A80;

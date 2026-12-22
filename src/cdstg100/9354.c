@@ -52,31 +52,31 @@ void Map_StartLayerBackdrop( s32 n )
             // and the code twice; retail writes the whole tag word, length 4 and no link, and code
             // 0x65 once
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_80159678[buf][0];
+                sprt = &layerBackdrops[buf][0];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 489 );
                 setUV0( sprt, 0, 72 );
                 setWH( sprt, 256, 184 );
-                sprt = &D_80159678[buf][1];
+                sprt = &layerBackdrops[buf][1];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 489 );
                 setUV0( sprt, 0, 16 );
                 setWH( sprt, 64, 56 );
-                sprt = &D_80159678[buf][2];
+                sprt = &layerBackdrops[buf][2];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 489 );
                 setUV0( sprt, 64, 16 );
                 setWH( sprt, 64, 56 );
-                sprt = &D_80159678[buf][3];
+                sprt = &layerBackdrops[buf][3];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 489 );
                 setUV0( sprt, 128, 0 );
                 setWH( sprt, 64, 72 );
-                setStgDrawMode( &D_80159660[buf], 0, 1, getTPage( 1, 1, 896, 0 ) );
+                setStgDrawMode( &layerBackdropModes[buf], 0, 1, getTPage( 1, 1, 896, 0 ) );
             }
             return;
         }
@@ -115,30 +115,30 @@ void Map_StepLayerBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     v = rec->unk_C / 16 % 256;
     h = 240 - dy;
     if ( h > 0 ) {
-        sprt = &D_80159678[buf][0];
+        sprt = &layerBackdrops[buf][0];
         setWH( sprt, 256, h );
         setXY0( sprt, x, dy + y );
         addPrim( &ot[511], sprt );
     }
     h = 240 - dy;
     if ( h > 0 ) {
-        sprt = &D_80159678[buf][1];
+        sprt = &layerBackdrops[buf][1];
         setXY0( sprt, x + 256, dy + y );
         addPrim( &ot[511], sprt );
     }
     h = 184 - dy;
     if ( h > 0 ) {
-        sprt = &D_80159678[buf][2];
+        sprt = &layerBackdrops[buf][2];
         setXY0( sprt, x + 256, dy + 56 + y );
         addPrim( &ot[511], sprt );
     }
     h = 128 - dy;
     if ( h > 0 ) {
-        sprt = &D_80159678[buf][3];
+        sprt = &layerBackdrops[buf][3];
         setXY0( sprt, x + 256, dy + 112 + y );
         addPrim( &ot[511], sprt );
     }
-    addPrim( &ot[511], &D_80159660[buf] );
+    addPrim( &ot[511], &layerBackdropModes[buf] );
 }
 
 /*

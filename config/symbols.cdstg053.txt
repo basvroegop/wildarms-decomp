@@ -80,3 +80,4 @@ Map_HurtParty = 0x80159FF8; // type:func
 mapHandlers = 0x8015A3B4;
 mapRecs = 0x8015A418;
 mapRecAnims = 0x8015A818;
+mirrorScrollQuads = 0x8015AE20;

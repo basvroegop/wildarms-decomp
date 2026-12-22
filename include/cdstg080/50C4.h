@@ -1,4 +1,4 @@
-// 50C4.h -- what cdstg080's map unit defines (src/cdstg080/50C4.c; placeholder names, R7)
+// 50C4.h -- what cdstg080's map unit defines (src/cdstg080/50C4.c; invented names, R7)
 
 #ifndef CDSTG080_50C4_H
 #define CDSTG080_50C4_H
@@ -21,13 +21,13 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[4]; // the program's effects, by number
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_80155040[2];  // per buffer: the draw mode of D_801550B0
-extern SPRT                 D_80155058[2];  // per buffer: Map_StartBand's band
-extern DR_TWIN              D_80155080[2][2];   // per buffer: the band's texture windows
-extern SPRT                 D_801550B0[2][240]; // per buffer: one sprite per screen line
+extern DR_MODE              lineWaveModes[2]; // per buffer: the draw mode of lineWaveSprites
+extern SPRT                 bands[2];       // per buffer: Map_StartBand's band
+extern DR_TWIN              bandWindows[2][2];  // per buffer: the band's texture windows
+extern SPRT                 lineWaveSprites[2][240]; // per buffer: one sprite per screen line
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // per record: the animation of Map_StartRowAnims's
-extern s32                  D_80158034;     // a wave phase (Map_StartBand clears it)
-extern DR_MODE              D_80158040[2];  // per buffer: the draw mode of D_80155058
+extern s32                  bandPhase;      // a wave phase (Map_StartBand clears it)
+extern DR_MODE              bandModes[2];   // per buffer: the draw mode of bands
 
 #endif /* CDSTG080_50C4_H */

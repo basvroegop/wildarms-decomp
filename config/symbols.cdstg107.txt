@@ -59,3 +59,6 @@ Map_StepRisers = 0x801567B8; // type:func
 mapHandlers = 0x80156C48;
 mapRecs = 0x80156C88;
 mapRecAnims = 0x80157088;
+fountainPoints = 0x80157690;
+fountainModes = 0x80157998;
+fountainSprites = 0x801579B0;

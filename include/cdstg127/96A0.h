@@ -1,4 +1,4 @@
-// 96A0.h -- what cdstg127's map unit defines (src/cdstg127/96A0.c; placeholder names, R7)
+// 96A0.h -- what cdstg127's map unit defines (src/cdstg127/96A0.c; invented names, R7)
 
 #ifndef CDSTG127_96A0_H
 #define CDSTG127_96A0_H
@@ -16,11 +16,11 @@ int  main( int argc, char **argv );
 // this unit's .data
 extern mapPlace_t           floaterPlaces[6]; // the places of Map_StartFloaters' records
 extern mapHandler_t         mapHandlers[3]; // the program's effects, by number
-extern DR_MODE              D_80159210[2];  // per buffer: the draw mode of the sprites
-extern SPRT                 D_80159228[2][4];   // per buffer: four sprites
+extern DR_MODE              layerBackdropModes[2]; // per buffer: the draw mode of the sprites
+extern SPRT                 layerBackdrops[2][4]; // per buffer: four sprites
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
-extern DR_MODE              D_80159CD0[2];  // per buffer: the draw mode of D_80159CE8
-extern SPRT                 D_80159CE8[2];  // per buffer: a sprite
+extern DR_MODE              scrollBackdropModes[2]; // per buffer: the draw mode of scrollBackdrops
+extern SPRT                 scrollBackdrops[2]; // per buffer: a sprite
 
 #endif /* CDSTG127_96A0_H */

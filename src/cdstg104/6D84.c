@@ -206,14 +206,14 @@ void Map_StartCaption( s32 n )
             // RULE-EXCEPTION: R31, setSprt and setSemiTrans store the length alone (sb) and the
             // code twice; retail writes the whole tag word, length 4 and no link, then code 0x66
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_80157518[buf];
+                sprt = &captions[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x66 );
                 sprt->clut = getClut( 48, 497 );
                 setUV0( sprt, 40, 0 );
                 setWH( sprt, 72, 24 );
                 setRGB0( sprt, 0, 0, 0 );
-                setStgDrawMode( &D_80157500[buf], 1, 1, getTPage( 0, 2, 704, 256 ) );
+                setStgDrawMode( &captionModes[buf], 1, 1, getTPage( 0, 2, 704, 256 ) );
             }
             return;
         }
@@ -242,11 +242,11 @@ void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    sprt = &D_80157518[buf];
+    sprt = &captions[buf];
     setXY0( sprt, x + 216, y + 184 );
     setRGB0( sprt, rec->unk_10, rec->unk_10, rec->unk_10 );
     addPrim( ot, sprt );
-    addPrim( ot, &D_80157500[buf] );
+    addPrim( ot, &captionModes[buf] );
     if ( rec->unk_10 < 128 ) {
         rec->unk_10++;
     }

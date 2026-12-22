@@ -47,17 +47,19 @@ void Map_StartSpriteField( s32 n )
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2D
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015D388[buf][count];
+                poly = &fieldSpritePrims[buf][count];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2D );
                 poly->tpage = getTPage( 0, 1, 896, 0 );
                 poly->clut = getClut( 0, 489 );
                 setUV4( poly,
-                        D_8015CEAC[kind].x, D_8015CEAC[kind].y,
-                        D_8015CEAC[kind].x + D_8015CEAC[kind].w, D_8015CEAC[kind].y,
-                        D_8015CEAC[kind].x, D_8015CEAC[kind].y + D_8015CEAC[kind].h,
-                        D_8015CEAC[kind].x + D_8015CEAC[kind].w,
-                        D_8015CEAC[kind].y + D_8015CEAC[kind].h );
+                        fieldSpriteAreas[kind].x, fieldSpriteAreas[kind].y,
+                        fieldSpriteAreas[kind].x + fieldSpriteAreas[kind].w,
+                        fieldSpriteAreas[kind].y,
+                        fieldSpriteAreas[kind].x,
+                        fieldSpriteAreas[kind].y + fieldSpriteAreas[kind].h,
+                        fieldSpriteAreas[kind].x + fieldSpriteAreas[kind].w,
+                        fieldSpriteAreas[kind].y + fieldSpriteAreas[kind].h );
             }
             count++;
         }
@@ -106,14 +108,14 @@ void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    poly = &D_8015D388[buf][rec->unk_10];
+    poly = &fieldSpritePrims[buf][rec->unk_10];
     kind = rec->unk_1A;
     setXY4( poly,
             rec->unk_8 / 16 - 128 + x, rec->unk_C / 16 - 64 + y,
-            D_8015CEAC[kind].w + ( rec->unk_8 / 16 - 128 + x ), rec->unk_C / 16 - 64 + y,
-            rec->unk_8 / 16 - 128 + x, D_8015CEAC[kind].h + ( rec->unk_C / 16 - 64 + y ),
-            D_8015CEAC[kind].w + ( rec->unk_8 / 16 - 128 + x ),
-            D_8015CEAC[kind].h + ( rec->unk_C / 16 - 64 + y ) );
+            fieldSpriteAreas[kind].w + ( rec->unk_8 / 16 - 128 + x ), rec->unk_C / 16 - 64 + y,
+            rec->unk_8 / 16 - 128 + x, fieldSpriteAreas[kind].h + ( rec->unk_C / 16 - 64 + y ),
+            fieldSpriteAreas[kind].w + ( rec->unk_8 / 16 - 128 + x ),
+            fieldSpriteAreas[kind].h + ( rec->unk_C / 16 - 64 + y ) );
     addPrim( ot, poly );
     if ( mainIface->runFlags & ( RUNF_ACTORS_HELD | RUNF_MENU ) ) {
         return;
@@ -162,10 +164,10 @@ void Map_StartTopShade( s32 n )
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015E258[buf];
+                poly = &topShades[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
-                setStgDrawMode( &D_8015D838[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &topShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -189,7 +191,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32     y;
     s32     c;
 
-    poly = &D_8015E258[buf];
+    poly = &topShades[buf];
     ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
@@ -200,7 +202,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     setRGB3( poly, 0, 0, 0 );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
     addPrim( ot, poly );
-    addPrim( ot, &D_8015D838[buf] );
+    addPrim( ot, &topShadeModes[buf] );
     if ( rec->unk_10 < 64 ) {
         rec->unk_10++;
         rec->unk_14 += 22;

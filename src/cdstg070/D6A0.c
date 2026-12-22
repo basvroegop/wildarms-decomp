@@ -11,8 +11,8 @@ Map_StartLeaderLight
 
 Start handler: a record already running handler |n| takes n (a negative n turns it off) with unk_8
 cleared. Else the first free record takes n, without an animation and with unk_8 cleared, and the
-first time (D_8015CC70) both buffers' two semi-transparent quads are set up: 96 x 96 texels each,
-side by side in the texture, the first in mode 2 and the second in mode 1
+first time (leaderLightReady) both buffers' two semi-transparent quads are set up: 96 x 96 texels
+each, side by side in the texture, the first in mode 2 and the second in mode 1
 ================
 */
 void Map_StartLeaderLight( s32 n )
@@ -36,26 +36,26 @@ void Map_StartLeaderLight( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_8 = 0;
-            if ( D_8015CC70 != 0 ) {
+            if ( leaderLightReady != 0 ) {
                 return;
             }
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2F or 0x2D
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015D6B8[buf][0];
+                poly = &leaderLights[buf][0];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2F );
                 poly->tpage = getTPage( 0, 2, 640, 256 );
                 poly->clut = getClut( 0, 496 );
                 setUV4( poly, 0, 0, 96, 0, 0, 96, 96, 96 );
-                poly = &D_8015D6B8[buf][1];
+                poly = &leaderLights[buf][1];
                 poly->tag = 9 << 24;
                 setcode( poly, 0x2D );
                 poly->tpage = getTPage( 0, 1, 640, 256 );
                 poly->clut = getClut( 0, 496 );
                 setUV4( poly, 96, 0, 192, 0, 96, 96, 192, 96 );
             }
-            D_8015CC70 = 1;
+            leaderLightReady = 1;
             return;
         }
     }
@@ -100,10 +100,10 @@ void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
         x1 = x + 48;
         y0 = y - 48;
         y1 = y + 48;
-        setXY4( &D_8015D6B8[buf][1], x0, y0, x1, y0, x0, y1, x1, y1 );
-        addPrim( &ot[1], &D_8015D6B8[buf][1] );
-        setXY4( &D_8015D6B8[buf][0], x0, y0, x1, y0, x0, y1, x1, y1 );
-        addPrim( &ot[1], &D_8015D6B8[buf][0] );
+        setXY4( &leaderLights[buf][1], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &leaderLights[buf][1] );
+        setXY4( &leaderLights[buf][0], x0, y0, x1, y0, x0, y1, x1, y1 );
+        addPrim( &ot[1], &leaderLights[buf][0] );
     }
 }
 

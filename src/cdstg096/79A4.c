@@ -117,7 +117,7 @@ void Map_StartMirrorBackdrop( s32 n )
             // whole tag word, length 9 and no link, then code 0x2D
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 2; j++ ) {
-                    poly = &D_801579C0[buf][j];
+                    poly = &mirrorBackdrops[buf][j];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 512, 0 );
@@ -150,13 +150,13 @@ void Map_StepMirrorBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( ( mainIface->runFlags & RUNF_BATTLE ) == 0 ) {
-        poly = &D_801579C0[buf][0];
+        poly = &mirrorBackdrops[buf][0];
         setXY4( poly, x, y, x + 160, y, x, y + 240, x + 160, y + 240 );
         // RULE-EXCEPTION: R31, getClut masks x >> 4 with 0x3F; retail ors the colour table's x
         // into the word unmasked
         poly->clut = 483 << 6 | rec->unk_10 / 2 * 16 >> 4;
         addPrim( &ot[1], poly );
-        poly = &D_801579C0[buf][1];
+        poly = &mirrorBackdrops[buf][1];
         setXY4( poly, x + 320, y, x + 159, y, x + 320, y + 240, x + 159, y + 240 );
         poly->clut = 483 << 6 | rec->unk_10 / 2 * 16 >> 4;
         addPrim( &ot[1], poly );
@@ -189,7 +189,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_TakeActorSlot
 
-Takes the first free one of the 32 actor slots D_80158468: its index, or -1 when all are taken
+Takes the first free one of the 32 actor slots takenActorSlots: its index, or -1 when all are taken
 ================
 */
 s32 Map_TakeActorSlot( void )
@@ -197,8 +197,8 @@ s32 Map_TakeActorSlot( void )
     s32 i;
 
     for ( i = 0; i < 32; i++ ) {
-        if ( D_80158468[i] == 0 ) {
-            D_80158468[i] = 1;
+        if ( takenActorSlots[i] == 0 ) {
+            takenActorSlots[i] = 1;
             return i;
         }
     }
@@ -220,7 +220,7 @@ void Map_StartActorSparks( s32 n )
     s32             i;
 
     for ( slot = 31; slot >= 0; slot-- ) {
-        D_80158468[slot] = 0;
+        takenActorSlots[slot] = 0;
     }
     rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
@@ -301,7 +301,7 @@ void Map_StepActorSpark( progRec_t *rec )
     mainIface->actors[i].scaleX += mainIface->script->vars[1].n;
     mainIface->actors[i].scaleY += mainIface->script->vars[1].n;
     if ( ++rec->unk_18 >= mainIface->script->vars[6].n ) {
-        D_80158468[rec->unk_10] = 0;
+        takenActorSlots[rec->unk_10] = 0;
         rec->id = 0;
     }
 }

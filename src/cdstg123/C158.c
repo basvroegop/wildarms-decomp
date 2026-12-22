@@ -95,7 +95,7 @@ Map_StartColumnScroll
 
 Start handler: unless a record already runs handler 1, takes the first free record for handler n
 (unk_C 0x200, unk_8 and unk_10 cleared, unk_1A 2), and sets up both buffers' 20 sprites (32 x 160,
-each with the texture area and window of its kind, by column % 10: D_8015C0B8), their draw mode,
+each with the texture area and window of its kind, by column % 10: columnKinds), their draw mode,
 and a texture window of the whole page after them
 ================
 */
@@ -131,17 +131,17 @@ void Map_StartColumnScroll( s32 n )
             // and code 0x65 once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 20; j++ ) {
-                    sprt = &D_8015CD70[buf][j];
+                    sprt = &columnSprites[buf][j];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x65 );
                     sprt->clut = getClut( 0, 486 );
-                    kind = D_8015C0B8[j % 10];
-                    setUV0( sprt, D_8015C0CC[kind].x, D_8015C0CC[kind].y );
+                    kind = columnKinds[j % 10];
+                    setUV0( sprt, columnKindAreas[kind].x, columnKindAreas[kind].y );
                     setWH( sprt, 32, 160 );
-                    setStgTexWindow( &D_8015D090[buf][j], &tw[kind] );
+                    setStgTexWindow( &columnWindows[buf][j], &tw[kind] );
                 }
-                setStgDrawMode( &D_8015CD58[buf], 0, 1, getTPage( 1, 1, 704, 0 ) );
-                setStgTexWindow( &D_8015D278[buf], &tw[6] );
+                setStgDrawMode( &columnModes[buf], 0, 1, getTPage( 1, 1, 704, 0 ) );
+                setStgTexWindow( &columnPages[buf], &tw[6] );
             }
             return;
         }
@@ -203,14 +203,14 @@ void Map_StepColumnScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     shakex = mainIface->motion->offsets[mainIface->motion->shakeX.half.step];
     shakey = mainIface->motion->offsets[mainIface->motion->shakeY.half.step];
     top = rec->unk_C / 16;
-    addPrim( ot, &D_8015D278[buf] );
+    addPrim( ot, &columnPages[buf] );
     for ( j = 0; j < 20; j++ ) {
-        sprt = &D_8015CD70[buf][j];
+        sprt = &columnSprites[buf][j];
         setXY0( sprt, j % 10 * 32 + x + shakex, top + ( j / 10 * 160 - 32 ) + y + shakey );
         addPrim( ot, sprt );
-        addPrim( ot, &D_8015D090[buf][j] );
+        addPrim( ot, &columnWindows[buf][j] );
     }
-    addPrim( ot, &D_8015CD58[buf] );
+    addPrim( ot, &columnModes[buf] );
     if ( rec->id == 1 ) {
         rec->unk_C -= rec->unk_8;
         if ( rec->unk_C / 16 <= 0 ) {
@@ -269,14 +269,14 @@ void Map_StartBottomShade( s32 n )
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015D2A8[buf];
+                poly = &bottomShades[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
                 setRGB0( poly, 0, 0, 0 );
                 setRGB1( poly, 0, 0, 0 );
                 setRGB2( poly, 56, 56, 56 );
                 setRGB3( poly, 56, 56, 56 );
-                setStgDrawMode( &D_8015D290[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &bottomShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -303,9 +303,9 @@ void Map_StepBottomShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    setXY4( &D_8015D2A8[buf], x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
-    addPrim( &ot[1], &D_8015D2A8[buf] );
-    addPrim( &ot[1], &D_8015D290[buf] );
+    setXY4( &bottomShades[buf], x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
+    addPrim( &ot[1], &bottomShades[buf] );
+    addPrim( &ot[1], &bottomShadeModes[buf] );
 }
 
 /*

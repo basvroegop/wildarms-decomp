@@ -1,4 +1,4 @@
-// ACD4.h -- what cdstg057's map unit defines (src/cdstg057/ACD4.c; placeholder names, R7)
+// ACD4.h -- what cdstg057's map unit defines (src/cdstg057/ACD4.c; invented names, R7)
 
 #ifndef CDSTG057_ACD4_H
 #define CDSTG057_ACD4_H

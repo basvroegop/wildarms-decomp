@@ -1,4 +1,4 @@
-// CCB8.h -- what cdstg051's map unit defines (src/cdstg051/CCB8.c; placeholder names, R7)
+// CCB8.h -- what cdstg051's map unit defines (src/cdstg051/CCB8.c; invented names, R7)
 
 #ifndef CDSTG051_CCB8_H
 #define CDSTG051_CCB8_H
@@ -25,8 +25,9 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[4]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern SPRT                 D_8015C958[2];  // per buffer: Map_StartStillBackdrop's sprite
-extern POLY_FT4             D_8015C980[2][2];   // per buffer: Map_StartStillBackdrop's two quads
+extern SPRT                 stillBackdrops[2]; // per buffer: Map_StartStillBackdrop's sprite
+extern POLY_FT4             stillBackdropQuads[2][2]; // per buffer: Map_StartStillBackdrop's two
+                                                      // quads
 
 // this unit's .data (still asm)
 extern char                 *rightName;     // the word Map_IsNameRight looks for ("Metal Bird")
@@ -35,6 +36,6 @@ extern fldAnim_t            mapRecAnims[32]; // per record: the animation of Map
                                              // sparks
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_8015D428[2];  // per buffer: the draw mode of D_8015C958
+extern DR_MODE              stillBackdropModes[2]; // per buffer: the draw mode of stillBackdrops
 
 #endif /* CDSTG051_CCB8_H */

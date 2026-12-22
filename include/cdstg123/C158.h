@@ -1,4 +1,4 @@
-// C158.h -- what cdstg123's map unit defines (src/cdstg123/C158.c; placeholder names, R7)
+// C158.h -- what cdstg123's map unit defines (src/cdstg123/C158.c; invented names, R7)
 
 #ifndef CDSTG123_C158_H
 #define CDSTG123_C158_H
@@ -19,19 +19,19 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[4]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern s16                  D_8015C0B8[10]; // the kinds of Map_StartColumnScroll's sprites, by
+extern s16                  columnKinds[10]; // the kinds of Map_StartColumnScroll's sprites, by
                                             // column % 10
-extern RECT                 D_8015C0CC[6];  // per kind: its texture area (x, y used as u0, v0)
+extern RECT                 columnKindAreas[6]; // per kind: its texture area (x, y used as u0, v0)
 extern u16                  greyClut[256];     // the colours Map_StepGreyMap loads
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_8015CD58[2];  // per buffer: the draw mode of Map_StartColumnScroll's
+extern DR_MODE              columnModes[2]; // per buffer: the draw mode of Map_StartColumnScroll's
                                             // sprites
-extern SPRT                 D_8015CD70[2][20];  // per buffer: Map_StartColumnScroll's sprites
-extern DR_TWIN              D_8015D090[2][20];  // per buffer and sprite: its texture window
-extern DR_TWIN              D_8015D278[2];  // per buffer: the texture window of the page
-extern DR_MODE              D_8015D290[2];  // per buffer: the draw mode of D_8015D2A8
-extern POLY_G4              D_8015D2A8[2];  // per buffer: a quad over the screen
+extern SPRT                 columnSprites[2][20]; // per buffer: Map_StartColumnScroll's sprites
+extern DR_TWIN              columnWindows[2][20]; // per buffer and sprite: its texture window
+extern DR_TWIN              columnPages[2]; // per buffer: the texture window of the page
+extern DR_MODE              bottomShadeModes[2]; // per buffer: the draw mode of bottomShades
+extern POLY_G4              bottomShades[2]; // per buffer: a quad over the screen
 
 #endif /* CDSTG123_C158_H */

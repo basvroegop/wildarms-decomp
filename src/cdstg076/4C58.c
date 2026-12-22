@@ -56,8 +56,8 @@ INCLUDE_RODATA("asm/cdstg076/nonmatchings/4C58", D_80151FE8);
 ================
 Map_StartLetterbox
 
-Black bars at the top and the bottom of the screen. Start handler: points D_8015DE50 at the work
-area D_80159A00; unless a record of handler 1 runs already, takes the first free record for
+Black bars at the top and the bottom of the screen. Start handler: points effectWork at the work
+area effectWorkArea; unless a record of handler 1 runs already, takes the first free record for
 handler n and sets up both buffers' two black tiles
 ================
 */
@@ -69,7 +69,7 @@ void Map_StartLetterbox( s32 n )
     s32             buf;
     s32             j;
 
-    D_8015DE50 = &D_80159A00;
+    effectWork = &effectWorkArea;
     rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
@@ -85,7 +85,7 @@ void Map_StartLetterbox( s32 n )
             // whole tag word, length 3 and no link, then code 0x61
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 2; j++ ) {
-                    tile = &D_8015DE50->unk_0[buf][j];
+                    tile = &effectWork->bars[buf][j];
                     tile->tag = 3 << 24;
                     setcode( tile, 0x61 );
                     setRGB0( tile, 0, 0, 0 );
@@ -116,7 +116,7 @@ void Map_StepLetterbox( progRec_t *rec, mapOts_t *arg, s32 buf )
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY - 32;
     for ( j = 0; j < 2; j++ ) {
-        tile = &D_8015DE50->unk_0[buf][j];
+        tile = &effectWork->bars[buf][j];
         tile->y0 = y;
         y += 208;
         tile->x0 = x;
@@ -131,7 +131,7 @@ Map_StartColumnScroll
 
 Start handler: takes the first free record for handler n (unk_8 32, unk_C 0x200, unk_10 and unk_1A
 cleared) and sets up both buffers' ten semi-transparent sprites (32 x 176, each with the texture
-area of its kind D_80156604 and that area's texture window), their draw mode, and the whole page's
+area of its kind columnKinds and that area's texture window), their draw mode, and the whole page's
 texture window (as cdstg064's Map_StartColumnScroll)
 ================
 */
@@ -161,17 +161,17 @@ void Map_StartColumnScroll( s32 n )
             // and code 0x65 once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 10; j++ ) {
-                    sprt = &D_8015DE50->unk_40[buf][j];
+                    sprt = &effectWork->columnSprites[buf][j];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x65 );
                     sprt->clut = getClut( 0, 486 );
-                    kind = D_80156604[j];
-                    setUV0( sprt, D_80156618[kind].x, D_80156618[kind].y );
+                    kind = columnKinds[j];
+                    setUV0( sprt, columnKindAreas[kind].x, columnKindAreas[kind].y );
                     setWH( sprt, 32, 176 );
-                    setStgTexWindow( &D_8015DE50->unk_1E8[buf][j], &tw[kind] );
+                    setStgTexWindow( &effectWork->columnWindows[buf][j], &tw[kind] );
                 }
-                setStgDrawMode( &D_8015DE50->unk_1D0[buf], 0, 1, getTPage( 1, 1, 704, 0 ) );
-                setStgTexWindow( &D_8015DE50->unk_2D8[buf], &tw[6] );
+                setStgDrawMode( &effectWork->columnModes[buf], 0, 1, getTPage( 1, 1, 704, 0 ) );
+                setStgTexWindow( &effectWork->columnPages[buf], &tw[6] );
             }
             return;
         }
@@ -210,14 +210,14 @@ void Map_StepColumnScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     shakex = mainIface->motion->offsets[mainIface->motion->shakeX.half.step];
     shakey = mainIface->motion->offsets[mainIface->motion->shakeY.half.step];
     top = rec->unk_C / 16;
-    addPrim( ot, &D_8015DE50->unk_2D8[buf] );
+    addPrim( ot, &effectWork->columnPages[buf] );
     for ( j = 0; j < 10; j++ ) {
-        sprt = &D_8015DE50->unk_40[buf][j];
+        sprt = &effectWork->columnSprites[buf][j];
         setXY0( sprt, j * 32 + x + shakex, top + y + shakey );
         addPrim( ot, sprt );
-        addPrim( ot, &D_8015DE50->unk_1E8[buf][j] );
+        addPrim( ot, &effectWork->columnWindows[buf][j] );
     }
-    addPrim( ot, &D_8015DE50->unk_1D0[buf] );
+    addPrim( ot, &effectWork->columnModes[buf] );
     rec->unk_C -= rec->unk_8;
     if ( rec->unk_C / 16 <= 0 ) {
         rec->unk_C += 0x200;
@@ -252,15 +252,15 @@ void Map_StopColumnScroll( void )
 ================
 Map_ResetSprayPoint
 
-Starts point i of the work area again: at 0, -256, with a random z and unk_6 in -120..119
+Starts point i of the work area again: at 0, -256, with a random step of -120..119
 ================
 */
 void Map_ResetSprayPoint( s32 i )
 {
-    D_8015DE50->unk_3B20[i].unk_0 = 0;
-    D_8015DE50->unk_3B20[i].unk_2 = -256;
-    D_8015DE50->unk_3B20[i].unk_4 = mainIface->rand() % 240 - 120;
-    D_8015DE50->unk_3B20[i].unk_6 = mainIface->rand() % 240 - 120;
+    effectWork->sprayPoints[i].x = 0;
+    effectWork->sprayPoints[i].y = -256;
+    effectWork->sprayPoints[i].stepX = mainIface->rand() % 240 - 120;
+    effectWork->sprayPoints[i].stepY = mainIface->rand() % 240 - 120;
 }
 
 /*
@@ -268,7 +268,7 @@ void Map_ResetSprayPoint( s32 i )
 Map_StartSpray
 
 128 points that spray out from the middle of the screen and grow. Start handler: takes the first
-free record for handler n, clears the work area's unk_3AF0, and starts the 128 points
+free record for handler n, clears the points' turn, and starts the 128 points
 (Map_ResetSprayPoint) with their counters 4 apart, moves and scales, and both buffers' quads
 (semi-transparent, an 8 x 8 texel)
 ================
@@ -286,21 +286,21 @@ void Map_StartSpray( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            D_8015DE50->unk_3AF0.vx = D_8015DE50->unk_3AF0.vy = D_8015DE50->unk_3AF0.vz = 0;
+            effectWork->sprayTurn.vx = effectWork->sprayTurn.vy = effectWork->sprayTurn.vz = 0;
             // RULE-EXCEPTION: R31, setPolyFT4 and setSemiTrans store the length alone (sb) and
             // the code twice; retail writes the whole tag word, length 9 and no link, and code
             // 0x2F once
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 128; k++ ) {
                     Map_ResetSprayPoint( k );
-                    D_8015DE50->unk_3F20[k] = k * 4;
-                    D_8015DE50->unk_2AF0[k].vx = 0;
-                    D_8015DE50->unk_2AF0[k].vy = 0;
-                    D_8015DE50->unk_2AF0[k].vz = 0x200;
-                    D_8015DE50->unk_32F0[k].vx = 0x800;
-                    D_8015DE50->unk_32F0[k].vy = 0x800;
-                    D_8015DE50->unk_32F0[k].vz = 0x1000;
-                    poly = &D_8015DE50->unk_2F0[buf][k];
+                    effectWork->sprayCounts[k] = k * 4;
+                    effectWork->sprayMoves[k].vx = 0;
+                    effectWork->sprayMoves[k].vy = 0;
+                    effectWork->sprayMoves[k].vz = 0x200;
+                    effectWork->sprayScales[k].vx = 0x800;
+                    effectWork->sprayScales[k].vy = 0x800;
+                    effectWork->sprayScales[k].vz = 0x1000;
+                    poly = &effectWork->sprayQuads[buf][k];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2F );
                     poly->tpage = getTPage( 0, 1, 704, 256 );
@@ -336,42 +336,42 @@ void Map_StepSpray( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     for ( k = 0; k < 128; k++ ) {
-        if ( --D_8015DE50->unk_3F20[k] >= 5 ) {
+        if ( --effectWork->sprayCounts[k] >= 5 ) {
             continue;
         }
-        if ( D_8015DE50->unk_3F20[k] < -20 || ABS( D_8015DE50->unk_2AF0[k].vx ) >= 168 ||
-             ABS( D_8015DE50->unk_2AF0[k].vy ) >= 80 ) {
+        if ( effectWork->sprayCounts[k] < -20 || ABS( effectWork->sprayMoves[k].vx ) >= 168 ||
+             ABS( effectWork->sprayMoves[k].vy ) >= 80 ) {
             Map_ResetSprayPoint( k );
-            D_8015DE50->unk_2AF0[k].vy = -16;
-            D_8015DE50->unk_32F0[k].vy = D_8015DE50->unk_32F0[k].vx = 0x400;
-            D_8015DE50->unk_2AF0[k].vx = 0;
-            D_8015DE50->unk_3F20[k] = 10;
+            effectWork->sprayMoves[k].vy = -16;
+            effectWork->sprayScales[k].vy = effectWork->sprayScales[k].vx = 0x400;
+            effectWork->sprayMoves[k].vx = 0;
+            effectWork->sprayCounts[k] = 10;
             continue;
         }
-        D_8015DE50->unk_2AF0[k].vx = D_8015DE50->unk_3B20[k].unk_0 / 16;
-        D_8015DE50->unk_2AF0[k].vy = D_8015DE50->unk_3B20[k].unk_2 / 16;
-        D_8015DE50->unk_3B20[k].unk_0 += D_8015DE50->unk_3B20[k].unk_4;
-        D_8015DE50->unk_3B20[k].unk_2 += D_8015DE50->unk_3B20[k].unk_6;
-        D_8015DE50->unk_32F0[k].vx += 0x80;
-        D_8015DE50->unk_32F0[k].vy += 0x80;
-        if ( D_8015DE50->unk_3F20[k] < 0 ) {
+        effectWork->sprayMoves[k].vx = effectWork->sprayPoints[k].x / 16;
+        effectWork->sprayMoves[k].vy = effectWork->sprayPoints[k].y / 16;
+        effectWork->sprayPoints[k].x += effectWork->sprayPoints[k].stepX;
+        effectWork->sprayPoints[k].y += effectWork->sprayPoints[k].stepY;
+        effectWork->sprayScales[k].vx += 0x80;
+        effectWork->sprayScales[k].vy += 0x80;
+        if ( effectWork->sprayCounts[k] < 0 ) {
             // the turn is a VECTOR (Map_StartSpray clears it as three words), handed over as is
-            mainIface->RotMatrix( &D_8015DE50->unk_3AF0, &D_8015DE50->unk_3B00 );
-            mainIface->ScaleMatrix( &D_8015DE50->unk_3B00, &D_8015DE50->unk_32F0[k] );
-            mainIface->TransMatrix( &D_8015DE50->unk_3B00, &D_8015DE50->unk_2AF0[k] );
-            gte_SetRotMatrix( &D_8015DE50->unk_3B00 );
-            gte_SetTransMatrix( &D_8015DE50->unk_3B00 );
-            poly = &D_8015DE50->unk_2F0[buf][k];
-            gte_ldv0( &D_80156648[0] );
+            mainIface->RotMatrix( &effectWork->sprayTurn, &effectWork->sprayMatrix );
+            mainIface->ScaleMatrix( &effectWork->sprayMatrix, &effectWork->sprayScales[k] );
+            mainIface->TransMatrix( &effectWork->sprayMatrix, &effectWork->sprayMoves[k] );
+            gte_SetRotMatrix( &effectWork->sprayMatrix );
+            gte_SetTransMatrix( &effectWork->sprayMatrix );
+            poly = &effectWork->sprayQuads[buf][k];
+            gte_ldv0( &sprayCorners[0] );
             gte_rtps();
             gte_stsxy( &poly->x0 );
-            gte_ldv0( &D_80156648[1] );
+            gte_ldv0( &sprayCorners[1] );
             gte_rtps();
             gte_stsxy( &poly->x1 );
-            gte_ldv0( &D_80156648[2] );
+            gte_ldv0( &sprayCorners[2] );
             gte_rtps();
             gte_stsxy( &poly->x2 );
-            gte_ldv0( &D_80156648[3] );
+            gte_ldv0( &sprayCorners[3] );
             gte_rtps();
             gte_stsxy( &poly->x3 );
             addPrim( ot, poly );
@@ -385,7 +385,7 @@ Map_StartRushBand
 
 A mirrored band that rushes to the left. Start handler: takes the first free record for handler n,
 without an animation and with unk_8 cleared, sets up both buffers' four semi-transparent textured
-quads of the work area, and keeps layer record 0's place (D_8015DE8C, D_8015E290; as cdstg096's
+quads of the work area, and keeps layer record 0's place (rushBandX, rushBandY; as cdstg096's
 Map_StartMirrorBackdrop)
 ================
 */
@@ -408,7 +408,7 @@ void Map_StartRushBand( s32 n )
             // 0x2F
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 4; j++ ) {
-                    poly = &D_8015DE50->unk_4020[buf][j];
+                    poly = &effectWork->rushBands[buf][j];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2F );
                     poly->tpage = getTPage( 0, 3, 384, 0 );
@@ -416,8 +416,8 @@ void Map_StartRushBand( s32 n )
                     setUV4( poly, 0, 200, 127, 200, 0, 240, 127, 240 );
                 }
             }
-            D_8015DE8C = mainIface->layers[0]->scrollX;
-            D_8015E290 = mainIface->layers[0]->scrollY;
+            rushBandX = mainIface->layers[0]->scrollX;
+            rushBandY = mainIface->layers[0]->scrollY;
             return;
         }
     }
@@ -432,14 +432,14 @@ Map_StepRushBand
 
 Step handler of Map_StartRushBand's record: adds the four quads (the second and fourth mirrored) at
 the scroll unk_8 and script variable 0 below the screen offset, with layer record 0's move since
-the init (D_8015E290), to entry 1 of ordering table 2; the scroll goes 32 to the left per frame
+the init (rushBandY), to entry 1 of ordering table 2; the scroll goes 32 to the left per frame
 and wraps at -512
 
 Parked, 50 words (LCS) off, the same length as retail (2026-12-17): addPrim through the loop
-pointer poly (one giv, as retail's t0; addPrim on &unk_4020[buf][j] reloaded D_8015DE50 and gave
-two givs, 93 off). Left are registers, all one off from retail's: the layer's unk_10 (loaded early,
-used after the x stores) takes t0 where retail has a1, because local-alloc gives block 2's
-D_8015DE50 a1 and mainIface a0 (retail a0 and a3). The place of poly's assignment (before the
+pointer poly (one giv, as retail's t0; addPrim on &rushBands[buf][j] reloaded effectWork and gave
+two givs, 93 off). Left are registers, all one off from retail's: the layer's unk_10 (loaded
+early, used after the x stores) takes t0 where retail has a1, because local-alloc gives block 2's
+effectWork a1 and mainIface a0 (retail a0 and a3). The place of poly's assignment (before the
 stores, before dx, in the for) and stores through poly[k] (worse) were compiled
 ================
 */
@@ -464,17 +464,17 @@ void Map_StepRushBand( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     dx = rec->unk_8;
-    y += D_8015E290 - mainIface->layers[0]->scrollY;
+    y += rushBandY - mainIface->layers[0]->scrollY;
     top = dy + 36 + y;
     left = dx + x;
-    setXYWH( &D_8015DE50->unk_4020[buf][0], left, top, 256, 140 );
-    setXY4( &D_8015DE50->unk_4020[buf][1], dx + 512 + x, top, dx + 256 + x, top,
+    setXYWH( &effectWork->rushBands[buf][0], left, top, 256, 140 );
+    setXY4( &effectWork->rushBands[buf][1], dx + 512 + x, top, dx + 256 + x, top,
             dx + 512 + x, dy + 176 + y, dx + 256 + x, dy + 176 + y );
     left = dx + 512 + x;
-    setXYWH( &D_8015DE50->unk_4020[buf][2], left, top, 256, 140 );
-    setXY4( &D_8015DE50->unk_4020[buf][3], dx + 1024 + x, top, dx + 768 + x, top,
+    setXYWH( &effectWork->rushBands[buf][2], left, top, 256, 140 );
+    setXY4( &effectWork->rushBands[buf][3], dx + 1024 + x, top, dx + 768 + x, top,
             dx + 1024 + x, dy + 176 + y, dx + 768 + x, dy + 176 + y );
-    poly = D_8015DE50->unk_4020[buf];
+    poly = effectWork->rushBands[buf];
     for ( j = 0; j < 4; j++, poly++ ) {
         addPrim( ot, poly );
     }
@@ -509,14 +509,14 @@ void Map_StartBandShade( s32 n )
             // RULE-EXCEPTION: R31, setPolyG4 stores the length alone (sb); retail writes the
             // whole tag word, length 8 and no link, then code 0x3A
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015DE50->unk_4160[buf];
+                poly = &effectWork->bandShades[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
                 setRGB0( poly, 0, 0, 0 );
                 setRGB1( poly, 0, 0, 0 );
                 setRGB2( poly, 0x2D, 0x2D, 0x2D );
                 setRGB3( poly, 0x2D, 0x2D, 0x2D );
-                setStgDrawMode( &D_8015DE50->unk_41A8[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &effectWork->bandShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -544,9 +544,10 @@ void Map_StepBandShade( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    setXY4( &D_8015DE50->unk_4160[buf], x, y + 32, x + 320, y + 32, x, y + 176, x + 320, y + 176 );
-    addPrim( &ot[1], &D_8015DE50->unk_4160[buf] );
-    addPrim( &ot[1], &D_8015DE50->unk_41A8[buf] );
+    setXY4( &effectWork->bandShades[buf], x, y + 32, x + 320, y + 32,
+            x, y + 176, x + 320, y + 176 );
+    addPrim( &ot[1], &effectWork->bandShades[buf] );
+    addPrim( &ot[1], &effectWork->bandShadeModes[buf] );
 }
 
 /*
@@ -575,20 +576,22 @@ void Map_StartScreenGlow( s32 n )
             if ( n == 6 ) {
                 rec->unk_8 = 0;
                 for ( buf = 0; buf < 2; buf++ ) {
-                    tile = &D_8015DE50->unk_41C0[buf];
+                    tile = &effectWork->glowBlacks[buf];
                     tile->tag = 3 << 24;
                     setcode( tile, 0x63 );
                     setRGB0( tile, 0, 0, 0 );
-                    setStgDrawMode( &D_8015DE50->unk_41E0[buf], 0, 0, getTPage( 0, 1, 0, 0 ) );
+                    setStgDrawMode( &effectWork->glowBlackModes[buf], 0, 0,
+                                    getTPage( 0, 1, 0, 0 ) );
                 }
             } else {
                 rec->unk_8 = 255;
                 for ( buf = 0; buf < 2; buf++ ) {
-                    tile = &D_8015DE50->unk_41F8[buf];
+                    tile = &effectWork->glowWhites[buf];
                     tile->tag = 3 << 24;
                     setcode( tile, 0x63 );
                     setRGB0( tile, 255, 255, 255 );
-                    setStgDrawMode( &D_8015DE50->unk_4218[buf], 0, 0, getTPage( 0, 1, 0, 0 ) );
+                    setStgDrawMode( &effectWork->glowWhiteModes[buf], 0, 0,
+                                    getTPage( 0, 1, 0, 0 ) );
                 }
             }
             return;
@@ -623,23 +626,23 @@ void Map_StepScreenGlow( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     bright = rec->unk_8;
     if ( rec->id == 6 ) {
-        tile = &D_8015DE50->unk_41C0[buf];
+        tile = &effectWork->glowBlacks[buf];
         setXY0( tile, x, y + 32 );
         setRGB0( tile, bright, bright, bright );
         setWH( tile, 320, 144 );
         addPrim( &ot[1], tile );
-        addPrim( &ot[1], &D_8015DE50->unk_41E0[buf] );
+        addPrim( &ot[1], &effectWork->glowBlackModes[buf] );
         rec->unk_8 += 4;
         if ( rec->unk_8 >= 256 ) {
             rec->unk_8 = 255;
         }
     } else {
-        tile = &D_8015DE50->unk_41F8[buf];
+        tile = &effectWork->glowWhites[buf];
         setXY0( tile, x, y + 32 );
         setRGB0( tile, bright, bright, bright );
         setWH( tile, 320, 144 );
         addPrim( &ot[1], tile );
-        addPrim( &ot[1], &D_8015DE50->unk_4218[buf] );
+        addPrim( &ot[1], &effectWork->glowWhiteModes[buf] );
         rec->unk_8 -= 2;
         if ( rec->unk_8 < 0 ) {
             rec->unk_8 = 0;
@@ -950,14 +953,14 @@ void Map_StepMiddleFallers( progRec_t *rec )
 ================
 Map_ResetRushPoint
 
-Starts point i of D_8015DE90 again: x -250..249, y -200..199, z 0x1000
+Starts point i of rushPoints again: x -250..249, y -200..199, z 0x1000
 ================
 */
 void Map_ResetRushPoint( s32 i )
 {
-    D_8015DE90[i].vx = mainIface->rand() % 500 - 250;
-    D_8015DE90[i].vy = mainIface->rand() % 400 - 200;
-    D_8015DE90[i].vz = 0x1000;
+    rushPoints[i].vx = mainIface->rand() % 500 - 250;
+    rushPoints[i].vy = mainIface->rand() % 400 - 200;
+    rushPoints[i].vz = 0x1000;
 }
 
 /*
@@ -965,9 +968,9 @@ void Map_ResetRushPoint( s32 i )
 Map_StartRushPoints
 
 128 points that rush towards the eye. Start handler: takes the first free record for handler n,
-clears the turn D_8015DE38, sets the translation (0, -64, 512) and the scale (1.5, 1.5, 1), and
-starts the 128 points of D_8015DE90 with their quads (8 x 8) in both buffers and their order
-D_80158EF8 (4 i)
+clears the turn rushTurn, sets the translation (0, -64, 512) and the scale (1.5, 1.5, 1), and
+starts the 128 points of rushPoints with their quads (8 x 8) in both buffers and their order
+rushDelays (4 i)
 ================
 */
 void Map_StartRushPoints( s32 n )
@@ -983,22 +986,22 @@ void Map_StartRushPoints( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            D_8015DE38.vx = 0;
-            D_8015DE38.vy = 0;
-            D_8015DE38.vz = 0;
-            D_8015DE58.vx = 0;
-            D_8015DE58.vy = -64;
-            D_8015DE58.vz = 512;
-            D_8015DE40.vx = 0x1800;
-            D_8015DE40.vy = 0x1800;
-            D_8015DE40.vz = 0x1000;
+            rushTurn.vx = 0;
+            rushTurn.vy = 0;
+            rushTurn.vz = 0;
+            rushTrans.vx = 0;
+            rushTrans.vy = -64;
+            rushTrans.vz = 512;
+            rushScale.vx = 0x1800;
+            rushScale.vy = 0x1800;
+            rushScale.vz = 0x1000;
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2F
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 128; j++ ) {
                     Map_ResetRushPoint( j );
-                    D_80158EF8[j] = j * 4;
-                    poly = &D_801566F8[buf][j];
+                    rushDelays[j] = j * 4;
+                    poly = &rushQuads[buf][j];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2F );
                     poly->tpage = getTPage( 0, 1, 704, 256 );
@@ -1015,11 +1018,11 @@ void Map_StartRushPoints( s32 n )
 ================
 Map_StepRushPoints
 
-Step handler of Map_StartRushPoints's record: turns, scales and moves the points' matrix D_8015DE68
-(D_8015DE38, D_8015DE40, D_8015DE58) into the GTE; a point still waiting (D_80158EF8) counts down
+Step handler of Map_StartRushPoints's record: turns, scales and moves the points' matrix rushMatrix
+(rushTurn, rushScale, rushTrans) into the GTE; a point still waiting (rushDelays) counts down
 and is not drawn, the others come 160 nearer (started again by Map_ResetRushPoint at 0x200 or
 less) and get their 12 x 12 quad projected around them; then the quads drawn this frame
-(D_8015DD38) go into entry 1 of the fourth ordering table
+(rushDrawn) go into entry 1 of the fourth ordering table
 ================
 */
 void Map_StepRushPoints( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -1034,53 +1037,53 @@ void Map_StepRushPoints( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    mainIface->RotMatrix( &D_8015DE38, &D_8015DE68 );
-    mainIface->ScaleMatrix( &D_8015DE68, &D_8015DE40 );
-    mainIface->TransMatrix( &D_8015DE68, &D_8015DE58 );
-    gte_SetRotMatrix( &D_8015DE68 );
-    gte_SetTransMatrix( &D_8015DE68 );
+    mainIface->RotMatrix( &rushTurn, &rushMatrix );
+    mainIface->ScaleMatrix( &rushMatrix, &rushScale );
+    mainIface->TransMatrix( &rushMatrix, &rushTrans );
+    gte_SetRotMatrix( &rushMatrix );
+    gte_SetTransMatrix( &rushMatrix );
     for ( i = 0; i < 128; i++ ) {
-        if ( D_80158EF8[i] != 0 ) {
-            D_80158EF8[i]--;
-            D_8015DC30[i] = D_8015DE90[i].vz;
-            D_8015DD38[i] = -1;
+        if ( rushDelays[i] != 0 ) {
+            rushDelays[i]--;
+            rushDepths[i] = rushPoints[i].vz;
+            rushDrawn[i] = -1;
         } else {
-            D_8015DE90[i].vz -= 160;
-            if ( D_8015DE90[i].vz <= 0x200 ) {
+            rushPoints[i].vz -= 160;
+            if ( rushPoints[i].vz <= 0x200 ) {
                 Map_ResetRushPoint( i );
             }
-            v.vx = D_8015DE90[i].vx - 6;
-            v.vy = D_8015DE90[i].vy - 6;
-            v.vz = D_8015DE90[i].vz;
-            poly = &D_801566F8[buf][i];
+            v.vx = rushPoints[i].vx - 6;
+            v.vy = rushPoints[i].vy - 6;
+            v.vz = rushPoints[i].vz;
+            poly = &rushQuads[buf][i];
             gte_ldv0( &v );
             gte_rtps();
             gte_stsxy( &poly->x0 );
-            v.vx = D_8015DE90[i].vx + 6;
-            v.vy = D_8015DE90[i].vy - 6;
-            v.vz = D_8015DE90[i].vz;
+            v.vx = rushPoints[i].vx + 6;
+            v.vy = rushPoints[i].vy - 6;
+            v.vz = rushPoints[i].vz;
             gte_ldv0( &v );
             gte_rtps();
             gte_stsxy( &poly->x1 );
-            v.vx = D_8015DE90[i].vx - 6;
-            v.vy = D_8015DE90[i].vy + 6;
-            v.vz = D_8015DE90[i].vz;
+            v.vx = rushPoints[i].vx - 6;
+            v.vy = rushPoints[i].vy + 6;
+            v.vz = rushPoints[i].vz;
             gte_ldv0( &v );
             gte_rtps();
             gte_stsxy( &poly->x2 );
-            v.vx = D_8015DE90[i].vx + 6;
-            v.vy = D_8015DE90[i].vy + 6;
-            v.vz = D_8015DE90[i].vz;
+            v.vx = rushPoints[i].vx + 6;
+            v.vy = rushPoints[i].vy + 6;
+            v.vz = rushPoints[i].vz;
             gte_ldv0( &v );
             gte_rtps();
             gte_stsxy( &poly->x3 );
-            D_8015DC30[i] = D_8015DE90[i].vz;
-            D_8015DD38[i] = i;
+            rushDepths[i] = rushPoints[i].vz;
+            rushDrawn[i] = i;
         }
     }
     for ( i = 0; i < 128; i++ ) {
-        if ( D_8015DD38[i] != -1 ) {
-            poly = &D_801566F8[buf][D_8015DD38[i]];
+        if ( rushDrawn[i] != -1 ) {
+            poly = &rushQuads[buf][rushDrawn[i]];
             addPrim( ot, poly );
         }
     }

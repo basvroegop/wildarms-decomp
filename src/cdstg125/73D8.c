@@ -87,12 +87,12 @@ void Map_StartScrollScreen( s32 n )
             // and the code twice; retail writes the whole tag word, length 4 and no link, and code
             // 0x65 once
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_8015AF80[buf];
+                sprt = &scrollScreens[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 487 );
                 setWH( sprt, 320, 240 );
-                setStgDrawMode( &D_80159938[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
+                setStgDrawMode( &scrollScreenModes[buf], 0, 1, getTPage( 0, 1, 768, 0 ) );
             }
             return;
         }
@@ -125,11 +125,11 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     u = rec->unk_8 / 16 % 256;
     v = rec->unk_C / 16 % 256;
-    sprt = &D_8015AF80[buf];
+    sprt = &scrollScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( &ot[511], sprt );
-    addPrim( &ot[511], &D_80159938[buf] );
+    addPrim( &ot[511], &scrollScreenModes[buf] );
 }
 
 /*
@@ -240,7 +240,7 @@ Map_StartTwinGrids
 
 Start handler: a record that runs handler 4 switches to handler n; else takes the first free
 record for handler n and sets up both buffers' two 8 x 8 grids of semi-transparent textured quads
-(their points D_80159708 and D_8015AD50: 128 apart, rising and sinking by 16 a step) and their
+(their points gridPoints1 and gridPoints2: 128 apart, rising and sinking by 16 a step) and their
 texture windows
 ================
 */
@@ -278,30 +278,30 @@ void Map_StartTwinGrids( s32 n )
                 // keeps both in one register (t0), and a row variable of its own moves it
                 for ( i = 0; i < 8; i++ ) {
                     for ( col = 0; col < 8; col++ ) {
-                        poly = &D_80158308[buf][i * 8 + col];
+                        poly = &gridQuads1[buf][i * 8 + col];
                         poly->tag = 9 << 24;
                         setcode( poly, 0x2F );
                         poly->tpage = getTPage( 0, 1, 832, 0 );
                         poly->clut = getClut( 0, 488 );
-                        v = &D_80159708[i * 8 + col];
+                        v = &gridPoints1[i * 8 + col];
                         v->vx = i * 128;
                         v->vy = -16 * col;
                         v->vz = 0x400 - col * 128;
-                        poly = &D_80159950[buf][i * 8 + col];
+                        poly = &gridQuads2[buf][i * 8 + col];
                         poly->tag = 9 << 24;
                         setcode( poly, 0x2F );
                         poly->tpage = getTPage( 0, 1, 832, 0 );
                         poly->clut = getClut( 0, 488 );
-                        v = &D_8015AD50[i * 8 + col];
+                        v = &gridPoints2[i * 8 + col];
                         v->vy = col * 16;
                         v->vx = i * 128;
                         v->vz = 0x400 - col * 128;
                     }
                 }
-                setStgTexWindow( &D_80159908[buf][0], &tw[2] );
-                setStgTexWindow( &D_80159908[buf][1], &tw[1] );
-                setStgTexWindow( &D_8015AF50[buf][0], &tw[2] );
-                setStgTexWindow( &D_8015AF50[buf][1], &tw[1] );
+                setStgTexWindow( &gridWindows1[buf][0], &tw[2] );
+                setStgTexWindow( &gridWindows1[buf][1], &tw[1] );
+                setStgTexWindow( &gridWindows2[buf][0], &tw[2] );
+                setStgTexWindow( &gridWindows2[buf][1], &tw[1] );
             }
             return;
         }

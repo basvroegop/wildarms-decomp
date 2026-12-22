@@ -43,7 +43,7 @@ void Map_StartDoubleScroll( s32 n )
             // no link, then code 0x65 or 0x67
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 2; k++ ) {
-                    sprt = &D_8015B6E0[buf][k];
+                    sprt = &doubleScrolls[buf][k];
                     if ( k == 0 ) {
                         sprt->tag = 4 << 24;
                         setcode( sprt, 0x65 );
@@ -54,7 +54,7 @@ void Map_StartDoubleScroll( s32 n )
                     sprt->clut = getClut( 0, 483 );
                     setWH( sprt, 322, 242 );
                 }
-                setStgDrawMode( &D_8015B6C8[buf], 0, 1, getTPage( 0, 2, 512, 0 ) );
+                setStgDrawMode( &doubleScrollModes[buf], 0, 1, getTPage( 0, 2, 512, 0 ) );
             }
             return;
         }
@@ -89,17 +89,17 @@ void Map_StepDoubleScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     u = rec->unk_8 / 16 % 256;
     v = rec->unk_C / 16 % 256;
-    sprt = &D_8015B6E0[buf][1];
+    sprt = &doubleScrolls[buf][1];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
     u = (s16)( rec->unk_14 / 16 % 256 );
     v = (s16)( rec->unk_16 / 16 % 256 );
-    sprt = &D_8015B6E0[buf][0];
+    sprt = &doubleScrolls[buf][0];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
-    addPrim( ot, &D_8015B6C8[buf] );
+    addPrim( ot, &doubleScrollModes[buf] );
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }

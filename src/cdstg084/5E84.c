@@ -58,7 +58,7 @@ Map_StartTwinGrids
 
 Start handler: a record that runs handler 1 switches to handler n; else takes the first free
 record for handler n and sets up both buffers' two 8 x 8 grids of semi-transparent textured quads
-(their points D_801586B8 and D_80159CE8: 128 apart, rising and sinking by 16 a step) and their
+(their points gridPoints1 and gridPoints2: 128 apart, rising and sinking by 16 a step) and their
 texture windows
 ================
 */
@@ -96,30 +96,30 @@ void Map_StartTwinGrids( s32 n )
                 // keeps both in one register (t0), and a row variable of its own moves it
                 for ( i = 0; i < 8; i++ ) {
                     for ( col = 0; col < 8; col++ ) {
-                        poly = &D_80157278[buf][i * 8 + col];
+                        poly = &gridQuads1[buf][i * 8 + col];
                         poly->tag = 9 << 24;
                         setcode( poly, 0x2F );
                         poly->tpage = getTPage( 0, 2, 384, 0 );
                         poly->clut = getClut( 0, 481 );
-                        v = &D_801586B8[i * 8 + col];
+                        v = &gridPoints1[i * 8 + col];
                         v->vx = i * 128;
                         v->vy = -16 * col;
                         v->vz = 0x400 - col * 128;
-                        poly = &D_801588E8[buf][i * 8 + col];
+                        poly = &gridQuads2[buf][i * 8 + col];
                         poly->tag = 9 << 24;
                         setcode( poly, 0x2F );
                         poly->tpage = getTPage( 0, 2, 384, 0 );
                         poly->clut = getClut( 0, 481 );
-                        v = &D_80159CE8[i * 8 + col];
+                        v = &gridPoints2[i * 8 + col];
                         v->vy = col * 16;
                         v->vx = i * 128;
                         v->vz = 0x400 - col * 128;
                     }
                 }
-                setStgTexWindow( &D_801588B8[buf][0], &tw[2] );
-                setStgTexWindow( &D_801588B8[buf][1], &tw[1] );
-                setStgTexWindow( &D_80159EE8[buf][0], &tw[2] );
-                setStgTexWindow( &D_80159EE8[buf][1], &tw[1] );
+                setStgTexWindow( &gridWindows1[buf][0], &tw[2] );
+                setStgTexWindow( &gridWindows1[buf][1], &tw[1] );
+                setStgTexWindow( &gridWindows2[buf][0], &tw[2] );
+                setStgTexWindow( &gridWindows2[buf][1], &tw[1] );
             }
             return;
         }
@@ -136,7 +136,7 @@ Map_StepTwinGrids
 Step handler of Map_StartTwinGrids' record: unless a battle is on (a record turned off is freed),
 projects both grids (each quad 128 wide and deep, the first one stepping down by 16, the second
 up) into entry 1 of the first ordering table, inside their texture windows; the texture scrolls by
-4 a frame (the frame count D_801567A0), as cdstg073's Map_StepTwinGrids
+4 a frame (the frame count gridTicks), as cdstg073's Map_StepTwinGrids
 
 Parked: retail has a 0x18-byte frame of which only the SVECTOR at sp+0 is used: 16 unused bytes
 at sp+8 (a VECTOR's size), as in cdstg073's Map_StepTwinGrids and cdstg001's Map_StepTileGrid; no
@@ -162,12 +162,12 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     ot = arg->ot[0];
-    addPrim( &ot[1], &D_801588B8[buf][1] );
+    addPrim( &ot[1], &gridWindows1[buf][1] );
     for ( row = 0; row < 8; row++ ) {
         u = row % 2 * 64;
         for ( col = 0; col < 8; col++ ) {
-            p = &D_801586B8[row * 8 + col];
-            poly = &D_80157278[buf][row * 8 + col];
+            p = &gridPoints1[row * 8 + col];
+            poly = &gridQuads1[buf][row * 8 + col];
             setVector( &v, p->vx - 512, p->vy, p->vz );
             gte_ldv0( &v );
             gte_rtps();
@@ -186,18 +186,18 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
             gte_stsxy( &poly->x3 );
             poly->u0 = poly->u2 = u;
             poly->u1 = poly->u3 = u + 64;
-            poly->v0 = poly->v1 = ( -D_801567A0 * 4 & 0x7F ) + col % 2 * 64;
-            poly->v2 = poly->v3 = ( -D_801567A0 * 4 & 0x7F ) + col % 2 * 64 + 64;
+            poly->v0 = poly->v1 = ( -gridTicks * 4 & 0x7F ) + col % 2 * 64;
+            poly->v2 = poly->v3 = ( -gridTicks * 4 & 0x7F ) + col % 2 * 64 + 64;
             addPrim( &ot[1], poly );
         }
     }
-    addPrim( &ot[1], &D_801588B8[buf][0] );
-    addPrim( &ot[1], &D_80159EE8[buf][1] );
+    addPrim( &ot[1], &gridWindows1[buf][0] );
+    addPrim( &ot[1], &gridWindows2[buf][1] );
     for ( row = 0; row < 8; row++ ) {
         u = row % 2 * 64;
         for ( col = 0; col < 8; col++ ) {
-            p = &D_80159CE8[row * 8 + col];
-            poly = &D_801588E8[buf][row * 8 + col];
+            p = &gridPoints2[row * 8 + col];
+            poly = &gridQuads2[buf][row * 8 + col];
             setVector( &v, p->vx - 512, p->vy, p->vz );
             gte_ldv0( &v );
             gte_rtps();
@@ -216,13 +216,13 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
             gte_stsxy( &poly->x3 );
             poly->u0 = poly->u2 = u;
             poly->u1 = poly->u3 = u + 64;
-            poly->v0 = poly->v1 = ( -D_801567A0 * 4 & 0x7F ) + col % 2 * 64;
-            poly->v2 = poly->v3 = ( -D_801567A0 * 4 & 0x7F ) + col % 2 * 64 + 64;
+            poly->v0 = poly->v1 = ( -gridTicks * 4 & 0x7F ) + col % 2 * 64;
+            poly->v2 = poly->v3 = ( -gridTicks * 4 & 0x7F ) + col % 2 * 64 + 64;
             addPrim( &ot[1], poly );
         }
     }
-    addPrim( &ot[1], &D_80159EE8[buf][0] );
-    D_801567A0++;
+    addPrim( &ot[1], &gridWindows2[buf][0] );
+    gridTicks++;
 }
 #endif
 
@@ -247,16 +247,16 @@ void Map_StartColourBackdrop( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_8 = 0;
-            D_80157264 = 0;
-            D_80157268 = 0;
-            D_8015726C = 0;
+            colourPhase1 = 0;
+            colourPhase2 = 0;
+            colourPhase3 = 0;
             // RULE-EXCEPTION: R31, setPolyG4 stores the length alone (sb); retail writes the
             // whole tag word, length 8 and no link, then code 0x38
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_80156818[buf];
+                poly = &colourBackdrops[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x38 );
-                setStgDrawMode( &D_80156800[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                setStgDrawMode( &colourBackdropModes[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
             }
             return;
         }
@@ -293,21 +293,21 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    poly = &D_80156818[buf];
+    poly = &colourBackdrops[buf];
     fade = rec->unk_8;
-    blue = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( D_80157264 ) / 4096 + 32;
-    red0 = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( D_80157268 ) / 4096 + 64;
-    red1 = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( D_8015726C ) / 4096 + 8;
+    blue = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( colourPhase1 ) / 4096 + 32;
+    red0 = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( colourPhase2 ) / 4096 + 64;
+    red1 = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( colourPhase3 ) / 4096 + 8;
     setRGB0( poly, red0, 0, blue );
     setRGB1( poly, red1, 0, blue );
     setRGB2( poly, red1, 0, blue );
     setRGB3( poly, red0, 0, blue );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
-    D_80157264 = ( D_80157264 + 16 ) & 0x7FF;
-    D_80157268 = ( D_80157268 + 24 ) & 0x7FF;
-    D_8015726C = ( D_8015726C + 24 ) & 0x7FF;
+    colourPhase1 = ( colourPhase1 + 16 ) & 0x7FF;
+    colourPhase2 = ( colourPhase2 + 24 ) & 0x7FF;
+    colourPhase3 = ( colourPhase3 + 24 ) & 0x7FF;
     addPrim( &ot[511], poly );
-    addPrim( &ot[511], &D_80156800[buf] );
+    addPrim( &ot[511], &colourBackdropModes[buf] );
     if ( rec->unk_8 != 0x400 ) {
         rec->unk_8 += 8;
     }
@@ -401,7 +401,7 @@ void Map_StepActorCircles( progRec_t *rec )
 ================
 Map_TakeActorSlot
 
-Takes the first free one of the 32 actor slots D_80158678: its index, or -1 when all are taken
+Takes the first free one of the 32 actor slots takenActorSlots: its index, or -1 when all are taken
 ================
 */
 s32 Map_TakeActorSlot( void )
@@ -409,8 +409,8 @@ s32 Map_TakeActorSlot( void )
     s32 i;
 
     for ( i = 0; i < 32; i++ ) {
-        if ( D_80158678[i] == 0 ) {
-            D_80158678[i] = 1;
+        if ( takenActorSlots[i] == 0 ) {
+            takenActorSlots[i] = 1;
             return i;
         }
     }
@@ -432,7 +432,7 @@ void Map_StartActorSparks( s32 n )
     s32             i;
 
     for ( slot = 31; slot >= 0; slot-- ) {
-        D_80158678[slot] = 0;
+        takenActorSlots[slot] = 0;
     }
     rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
@@ -513,7 +513,7 @@ void Map_StepActorSpark( progRec_t *rec )
     mainIface->actors[i].scaleX += mainIface->script->vars[1].n;
     mainIface->actors[i].scaleY += mainIface->script->vars[1].n;
     if ( ++rec->unk_18 >= mainIface->script->vars[6].n ) {
-        D_80158678[rec->unk_10] = 0;
+        takenActorSlots[rec->unk_10] = 0;
         rec->id = 0;
     }
 }

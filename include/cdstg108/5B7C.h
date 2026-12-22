@@ -1,4 +1,4 @@
-// 5B7C.h -- what cdstg108's map unit defines (src/cdstg108/5B7C.c; placeholder names, R7)
+// 5B7C.h -- what cdstg108's map unit defines (src/cdstg108/5B7C.c; invented names, R7)
 
 #ifndef CDSTG108_5B7C_H
 #define CDSTG108_5B7C_H

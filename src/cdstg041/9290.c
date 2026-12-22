@@ -102,7 +102,7 @@ void Map_StartTiledBackdrop( s32 n )
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 4; k++ ) {
-                    sprt = &D_8015A240[buf][k];
+                    sprt = &tiledBackdrops[buf][k];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x64 );
                     sprt->clut = getClut( 0, 486 );
@@ -110,7 +110,7 @@ void Map_StartTiledBackdrop( s32 n )
                     setWH( sprt, 160, 128 );
                     setRGB0( sprt, 128, 128, 128 );
                 }
-                setStgDrawMode( &D_8015A228[buf], 0, 1, getTPage( 0, 1, 704, 0 ) );
+                setStgDrawMode( &tiledBackdropModes[buf], 0, 1, getTPage( 0, 1, 704, 0 ) );
             }
             return;
         }
@@ -147,12 +147,12 @@ void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     g = mainIface->tint->g;
     b = mainIface->tint->b;
     for ( k = 0; k < 4; k++ ) {
-        sprt = &D_8015A240[buf][k];
+        sprt = &tiledBackdrops[buf][k];
         setXY0( sprt, k % 2 * 160 + x, k / 2 * 128 - 64 + y );
         setRGB0( sprt, r, g, b );
         addPrim( ot, sprt );
     }
-    addPrim( ot, &D_8015A228[buf] );
+    addPrim( ot, &tiledBackdropModes[buf] );
 }
 
 /*
@@ -263,7 +263,7 @@ void Map_StepDriftField( progRec_t *rec )
 ================
 Map_StartGroupRisers
 
-Start handler: clears D_8015A214 and sets D_8015A218 to -64, then starts up to 3 free records with
+Start handler: clears groupX and sets groupY to -64, then starts up to 3 free records with
 handler n: a delay in unk_1E (1 for the first, then 16 more each plus 0..7 at random), the slot in
 unk_10 and unk_1C, the count in unk_8 and a random direction (0 or 1) in unk_18 (as cdstg027's
 Map_StartScreenRisers)
@@ -275,8 +275,8 @@ void Map_StartGroupRisers( s32 n )
     s32 count;
     s32 i;
 
-    D_8015A214 = 0;
-    D_8015A218 = -64;
+    groupX = 0;
+    groupY = -64;
     rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
@@ -304,7 +304,7 @@ void Map_StartGroupRisers( s32 n )
 Map_StepGroupRisers
 
 Step handler of Map_StartGroupRisers' records: unless the debug view, a battle, a screen or the
-menu is on, the first record (unk_8 0) moves the common place D_8015A214, D_8015A218 against the
+menu is on, the first record (unk_8 0) moves the common place groupX, groupY against the
 player's step. After the delay unk_1E, takes animation record unk_1C (resource 400, entry 13) at
 that place, with a random speed in unk_14; then drifts it up and sideways (by unk_18) and against
 the player's step, inside -192..192 x -152..152, and once the animation has played its entry to
@@ -321,8 +321,8 @@ void Map_StepGroupRisers( progRec_t *rec )
         return;
     }
     if ( rec->unk_8 == 0 ) {
-        D_8015A214 -= mainIface->gameState->player->stepX;
-        D_8015A218 -= mainIface->gameState->player->stepZ;
+        groupX -= mainIface->gameState->player->stepX;
+        groupY -= mainIface->gameState->player->stepZ;
     }
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
@@ -330,8 +330,8 @@ void Map_StepGroupRisers( progRec_t *rec )
             rec->anim->flags = 0x1200;
             rec->anim->resId = 400;
             rec->anim->entry = 13;
-            rec->anim->pos.vx = D_8015A214;
-            rec->anim->pos.vy = D_8015A218;
+            rec->anim->pos.vx = groupX;
+            rec->anim->pos.vy = groupY;
             rec->anim->pos.vz = 0;
             rec->anim->depth = 1;
             rec->unk_14 = mainIface->rand() & 0x1F;
@@ -553,8 +553,8 @@ Map_StartSinkers
 
 Three that sink down the screen, one after the other, each leaving short animations
 (Map_SpawnOneShot). Start handler: gives the first three free records handler n, with unk_8
-cleared, their unk_10 from D_801597A0, and their own animation record (resource 400, entry 20) at
-x D_80159798 (from the left edge) and y -152 (as cdstg074's Map_StartFloaters)
+cleared, their unk_10 from sinkerDelays, and their own animation record (resource 400, entry 20) at
+x sinkerXs (from the left edge) and y -152 (as cdstg074's Map_StartFloaters)
 ================
 */
 void Map_StartSinkers( s32 n )
@@ -571,14 +571,14 @@ void Map_StartSinkers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_10 = D_801597A0[count];
+            rec->unk_10 = sinkerDelays[count];
             rec->unk_8 = 0;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 3;
             rec->anim->resId = 400;
             rec->anim->entry = 20;
-            rec->anim->pos.vx = D_80159798[count] - 160;
+            rec->anim->pos.vx = sinkerXs[count] - 160;
             rec->anim->pos.vy = -152;
             rec->anim->pos.vz = 0;
             count++;

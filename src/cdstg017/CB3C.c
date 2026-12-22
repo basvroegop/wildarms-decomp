@@ -38,12 +38,12 @@ void Map_StartScrollScreen( s32 n )
             // (sb) and the code twice; retail writes the whole tag word, length 4 and no link,
             // and code 0x65 once
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_8015CB48[buf];
+                sprt = &scrollScreens[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x65 );
                 sprt->clut = getClut( 0, 488 );
                 setWH( sprt, 322, 242 );
-                setStgDrawMode( &D_8015CB30[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
+                setStgDrawMode( &scrollScreenModes[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
             }
             return;
         }
@@ -77,11 +77,11 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     u = rec->unk_8 / 16 % 256;
     v = rec->unk_C / 16 % 256;
-    sprt = &D_8015CB48[buf];
+    sprt = &scrollScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
-    addPrim( ot, &D_8015CB30[buf] );
+    addPrim( ot, &scrollScreenModes[buf] );
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }

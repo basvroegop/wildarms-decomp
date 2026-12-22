@@ -1,4 +1,4 @@
-// E4E4.h -- what cdstg071's map unit defines (src/cdstg071/E4E4.c; placeholder names, R7)
+// E4E4.h -- what cdstg071's map unit defines (src/cdstg071/E4E4.c; invented names, R7)
 
 #ifndef CDSTG071_E4E4_H
 #define CDSTG071_E4E4_H

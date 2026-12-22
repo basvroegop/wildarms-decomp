@@ -89,9 +89,9 @@ Gives quad i a random step: 1..3 in x and y, none in z
 */
 void Map_RollQuadStep( s32 i )
 {
-    D_801587C0[i].vx = mainIface->rand() % 3 + 1;
-    D_801587C0[i].vy = mainIface->rand() % 3 + 1;
-    D_801587C0[i].vz = 0;
+    tumbleSteps[i].vx = mainIface->rand() % 3 + 1;
+    tumbleSteps[i].vy = mainIface->rand() % 3 + 1;
+    tumbleSteps[i].vz = 0;
 }
 
 /*
@@ -104,9 +104,9 @@ a new step (Map_RollQuadStep)
 */
 void Map_ResetQuad( s32 i )
 {
-    D_80158570[i].vx = mainIface->rand() % 320 - 160;
-    D_80158570[i].vy = mainIface->rand() % 240 - 120;
-    D_80158570[i].vz = 512;
+    tumblePoints[i].vx = mainIface->rand() % 320 - 160;
+    tumblePoints[i].vy = mainIface->rand() % 240 - 120;
+    tumblePoints[i].vz = 512;
     Map_RollQuadStep( i );
 }
 
@@ -116,7 +116,7 @@ Map_StartTumblingQuads
 
 Start handler: unless a record already runs handler 9, takes the first free record for handler n,
 clears the three turns and sets up the 32 quads: started by Map_ResetQuad, at scale 1, unturned,
-each with a random colour of D_801579E4 and a semi-transparent quad per buffer, and both buffers'
+each with a random colour of tumbleColours and a semi-transparent quad per buffer, and both buffers'
 draw mode
 ================
 */
@@ -140,9 +140,9 @@ void Map_StartTumblingQuads( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            D_801588C0.vx = D_801588C0.vy = D_801588C0.vz = 0;
-            D_80158468.vx = D_80158468.vy = D_80158468.vz = 0;
-            D_80158798.vx = D_80158798.vy = D_80158798.vz = 0;
+            tumbleFieldTurn.vx = tumbleFieldTurn.vy = tumbleFieldTurn.vz = 0;
+            tumbleCommonTurn.vx = tumbleCommonTurn.vy = tumbleCommonTurn.vz = 0;
+            tumbleTrans.vx = tumbleTrans.vy = tumbleTrans.vz = 0;
             // RULE-EXCEPTION: R31, setPolyF4 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 5 and no link,
             // and code 0x2A once
@@ -150,15 +150,15 @@ void Map_StartTumblingQuads( s32 n )
                 c = mainIface->rand() % 7;
                 for ( buf = 0; buf < 2; buf++ ) {
                     Map_ResetQuad( k );
-                    D_80158470[k].vx = 0x1000;
-                    D_80158470[k].vy = 0x1000;
-                    D_80158470[k].vz = 0x1000;
-                    D_80158690[k].vx = D_80158690[k].vy = D_80158690[k].vz = 0;
-                    poly = &D_80158910[buf][k];
+                    tumbleScales[k].vx = 0x1000;
+                    tumbleScales[k].vy = 0x1000;
+                    tumbleScales[k].vz = 0x1000;
+                    tumbleTurns[k].vx = tumbleTurns[k].vy = tumbleTurns[k].vz = 0;
+                    poly = &tumbleQuads[buf][k];
                     poly->tag = 5 << 24;
                     setcode( poly, 0x2A );
-                    setRGB0( poly, D_801579E4[c].r, D_801579E4[c].g, D_801579E4[c].b );
-                    setStgDrawMode( &D_801588F8[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                    setRGB0( poly, tumbleColours[c].r, tumbleColours[c].g, tumbleColours[c].b );
+                    setStgDrawMode( &tumbleModes[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
                 }
             }
             return;
@@ -170,12 +170,12 @@ void Map_StartTumblingQuads( s32 n )
 ================
 Map_StepTumblingQuads
 
-Step handler: the 32 quads. Each one is placed in the view: its point turned by D_801588C0, then
-the turn D_80158468, its own turn D_80158690 and scale D_80158470 about it (as cdstg098's
-Map_StepFlakes); its quad goes into entry 1 of the fourth ordering table. Unless the menu is on,
-it moves by its step against the player's, its turn moves on by a random 0..56 about x and y, and
-past x +-176 or y +-136 it comes in again from the other side with a new step. The draw mode goes
-in last
+Step handler: the 32 quads. Each one is placed in the view: its point turned by tumbleFieldTurn,
+then the turn tumbleCommonTurn, its own turn tumbleTurns and scale tumbleScales about it (as
+cdstg098's Map_StepFlakes); its quad goes into entry 1 of the fourth ordering table. Unless the
+menu is on, it moves by its step against the player's, its turn moves on by a random 0..56 about x
+and y, and past x +-176 or y +-136 it comes in again from the other side with a new step. The draw
+mode goes in last
 ================
 */
 void Map_StepTumblingQuads( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -189,79 +189,79 @@ void Map_StepTumblingQuads( progRec_t *rec, mapOts_t *arg, s32 buf )
     ot = &arg->ot[3][1];
     dx = mainIface->gameState->player->stepX;
     dz = mainIface->gameState->player->stepZ;
-    mainIface->RotMatrix( &D_801588C0, &D_801588D8 );
+    mainIface->RotMatrix( &tumbleFieldTurn, &tumbleFieldMatrix );
     for ( i = 0; i < 32; i++ ) {
-        gte_SetRotMatrix( &D_801588D8 );
-        gte_SetTransMatrix( &D_801588D8 );
-        gte_ApplyRotMatrix( &D_80158570[i], &D_801588C8 );
-        mainIface->TransMatrix( &D_80158670, &D_801588C8 );
-        mainIface->RotMatrix( &D_80158468, &D_80158670 );
-        gte_ldclmv( &D_80158670 );
+        gte_SetRotMatrix( &tumbleFieldMatrix );
+        gte_SetTransMatrix( &tumbleFieldMatrix );
+        gte_ApplyRotMatrix( &tumblePoints[i], &tumblePlace );
+        mainIface->TransMatrix( &tumbleMatrix, &tumblePlace );
+        mainIface->RotMatrix( &tumbleCommonTurn, &tumbleMatrix );
+        gte_ldclmv( &tumbleMatrix );
         gte_rtir();
-        gte_stclmv( &D_80158670 );
-        gte_ldclmv( (char *)&D_80158670 + 2 );
+        gte_stclmv( &tumbleMatrix );
+        gte_ldclmv( (char *)&tumbleMatrix + 2 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80158670 + 2 );
-        gte_ldclmv( (char *)&D_80158670 + 4 );
+        gte_stclmv( (char *)&tumbleMatrix + 2 );
+        gte_ldclmv( (char *)&tumbleMatrix + 4 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80158670 + 4 );
-        // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and D_80158798 are
+        gte_stclmv( (char *)&tumbleMatrix + 4 );
+        // BUG: ScaleMatrix and TransMatrix take a VECTOR (longs); the scale and tumbleTrans are
         // SVECTORs
-        mainIface->ScaleMatrix( &D_80158670, &D_80158470[i] );
-        mainIface->RotMatrix( &D_80158690[i], &D_801587A0 );
-        mainIface->TransMatrix( &D_801587A0, &D_80158798 );
-        gte_SetRotMatrix( &D_801587A0 );
-        gte_SetTransMatrix( &D_801587A0 );
-        gte_ldclmv( &D_80158670 );
+        mainIface->ScaleMatrix( &tumbleMatrix, &tumbleScales[i] );
+        mainIface->RotMatrix( &tumbleTurns[i], &tumbleTurnMatrix );
+        mainIface->TransMatrix( &tumbleTurnMatrix, &tumbleTrans );
+        gte_SetRotMatrix( &tumbleTurnMatrix );
+        gte_SetTransMatrix( &tumbleTurnMatrix );
+        gte_ldclmv( &tumbleMatrix );
         gte_rtir();
-        gte_stclmv( &D_80158670 );
-        gte_ldclmv( (char *)&D_80158670 + 2 );
+        gte_stclmv( &tumbleMatrix );
+        gte_ldclmv( (char *)&tumbleMatrix + 2 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80158670 + 2 );
-        gte_ldclmv( (char *)&D_80158670 + 4 );
+        gte_stclmv( (char *)&tumbleMatrix + 2 );
+        gte_ldclmv( (char *)&tumbleMatrix + 4 );
         gte_rtir();
-        gte_stclmv( (char *)&D_80158670 + 4 );
-        gte_SetRotMatrix( &D_80158670 );
-        gte_SetTransMatrix( &D_80158670 );
-        poly = &D_80158910[buf][i];
-        gte_ldv0( &D_80157A00[0] );
+        gte_stclmv( (char *)&tumbleMatrix + 4 );
+        gte_SetRotMatrix( &tumbleMatrix );
+        gte_SetTransMatrix( &tumbleMatrix );
+        poly = &tumbleQuads[buf][i];
+        gte_ldv0( &tumbleCorners[0] );
         gte_rtps();
         gte_stsxy( &poly->x0 );
-        gte_ldv0( &D_80157A00[1] );
+        gte_ldv0( &tumbleCorners[1] );
         gte_rtps();
         gte_stsxy( &poly->x1 );
-        gte_ldv0( &D_80157A00[2] );
+        gte_ldv0( &tumbleCorners[2] );
         gte_rtps();
         gte_stsxy( &poly->x2 );
-        gte_ldv0( &D_80157A00[3] );
+        gte_ldv0( &tumbleCorners[3] );
         gte_rtps();
         gte_stsxy( &poly->x3 );
         addPrim( ot, poly );
         if ( mainIface->runFlags & RUNF_MENU ) {
             continue;
         }
-        D_80158570[i].vx += D_801587C0[i].vx - dx;
-        D_80158570[i].vy += D_801587C0[i].vy - dz;
-        D_80158690[i].vx += mainIface->rand() % 8 * 8;
-        D_80158690[i].vy += mainIface->rand() % 8 * 8;
-        if ( D_80158570[i].vx > 176 ) {
-            D_80158570[i].vx = -176;
+        tumblePoints[i].vx += tumbleSteps[i].vx - dx;
+        tumblePoints[i].vy += tumbleSteps[i].vy - dz;
+        tumbleTurns[i].vx += mainIface->rand() % 8 * 8;
+        tumbleTurns[i].vy += mainIface->rand() % 8 * 8;
+        if ( tumblePoints[i].vx > 176 ) {
+            tumblePoints[i].vx = -176;
             Map_RollQuadStep( i );
         }
-        if ( D_80158570[i].vx < -176 ) {
-            D_80158570[i].vx = 176;
+        if ( tumblePoints[i].vx < -176 ) {
+            tumblePoints[i].vx = 176;
             Map_RollQuadStep( i );
         }
-        if ( D_80158570[i].vy > 136 ) {
-            D_80158570[i].vy = -136;
+        if ( tumblePoints[i].vy > 136 ) {
+            tumblePoints[i].vy = -136;
             Map_RollQuadStep( i );
         }
-        if ( D_80158570[i].vy < -136 ) {
-            D_80158570[i].vy = 136;
+        if ( tumblePoints[i].vy < -136 ) {
+            tumblePoints[i].vy = 136;
             Map_RollQuadStep( i );
         }
     }
-    addPrim( ot, &D_801588F8[buf] );
+    addPrim( ot, &tumbleModes[buf] );
 }
 
 // the program's effects, by number (cdstg.h)

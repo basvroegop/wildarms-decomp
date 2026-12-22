@@ -107,10 +107,10 @@ void Map_StartTopShade( s32 n )
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_8015F400[buf];
+                poly = &topShades[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
-                setStgDrawMode( &D_8015E9E0[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &topShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -134,7 +134,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32     y;
     s32     c;
 
-    poly = &D_8015F400[buf];
+    poly = &topShades[buf];
     ot = &arg->ot[2][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
@@ -145,7 +145,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     setRGB3( poly, 0, 0, 0 );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
     addPrim( ot, poly );
-    addPrim( ot, &D_8015E9E0[buf] );
+    addPrim( ot, &topShadeModes[buf] );
     if ( rec->unk_10 < 64 ) {
         rec->unk_10++;
         rec->unk_14 += 22;

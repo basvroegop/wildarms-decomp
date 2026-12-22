@@ -32,30 +32,30 @@ void Map_StartScreenFrame( s32 n )
             // RULE-EXCEPTION: R31, setSprt and setSemiTrans store the length alone (sb) and the
             // code twice; retail writes the whole tag word, length 4 and no link, then code 0x66
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_8015C2F0[buf];
+                sprt = &frameWides[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x66 );
                 sprt->clut = getClut( 0, 489 );
                 setWH( sprt, 256, 240 );
                 setUV0( sprt, 0, 8 );
                 setRGB0( sprt, 0xC0, 0xC0, 0xC0 );
-                sprt = &D_8015C318[buf];
+                sprt = &frameLefts[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x66 );
                 sprt->clut = getClut( 0, 489 );
                 setWH( sprt, 32, 240 );
                 setUV0( sprt, 0, 8 );
                 setRGB0( sprt, 0xC0, 0xC0, 0xC0 );
-                sprt = &D_8015C340[buf];
+                sprt = &frameRights[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x66 );
                 sprt->clut = getClut( 0, 489 );
                 setWH( sprt, 32, 240 );
                 setUV0( sprt, 0, 8 );
                 setRGB0( sprt, 0xC0, 0xC0, 0xC0 );
-                setStgDrawMode( &D_8015CD70[buf], 0, 1, getTPage( 0, 2, 896, 0 ) );
-                setStgTexWindow( &D_8015CD88[buf][0], &tw[0] );
-                setStgTexWindow( &D_8015CD88[buf][1], &tw[1] );
+                setStgDrawMode( &frameModes[buf], 0, 1, getTPage( 0, 2, 896, 0 ) );
+                setStgTexWindow( &frameWindows[buf][0], &tw[0] );
+                setStgTexWindow( &frameWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -100,21 +100,21 @@ void Map_StepScreenFrame( progRec_t *rec, mapOts_t *arg, s32 buf )
         bright = rec->unk_10;
         rec->unk_10 -= 2;
     }
-    sprt = &D_8015C2F0[buf];
+    sprt = &frameWides[buf];
     setXY0( sprt, x + 32, y );
     setRGB0( sprt, bright, bright, bright );
     addPrim( ot, sprt );
-    addPrim( ot, &D_8015CD88[buf][1] );
-    sprt = &D_8015C318[buf];
+    addPrim( ot, &frameWindows[buf][1] );
+    sprt = &frameLefts[buf];
     setXY0( sprt, x, y );
     setRGB0( sprt, bright, bright, bright );
     addPrim( ot, sprt );
-    sprt = &D_8015C340[buf];
+    sprt = &frameRights[buf];
     setXY0( sprt, x + 288, y );
     setRGB0( sprt, bright, bright, bright );
     addPrim( ot, sprt );
-    addPrim( ot, &D_8015CD88[buf][0] );
-    addPrim( ot, &D_8015CD70[buf] );
+    addPrim( ot, &frameWindows[buf][0] );
+    addPrim( ot, &frameModes[buf] );
 }
 
 // the program's effects, by number (cdstg.h)

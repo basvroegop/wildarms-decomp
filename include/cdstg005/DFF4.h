@@ -1,4 +1,4 @@
-// DFF4.h -- what cdstg005's map unit defines (src/cdstg005/DFF4.c; placeholder names, R7)
+// DFF4.h -- what cdstg005's map unit defines (src/cdstg005/DFF4.c; invented names, R7)
 
 #ifndef CDSTG005_DFF4_H
 #define CDSTG005_DFF4_H
@@ -39,38 +39,38 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[9]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern CVECTOR              D_801600F0[7];  // the colours of Map_StartTumblingQuads' quads
-extern SVECTOR              D_8016010C[4];  // the quads' corners
-extern POLY_FT4             D_801601A8[2];  // per buffer: Map_StartReadyGo's left quad
+extern CVECTOR              tumbleColours[7]; // the colours of Map_StartTumblingQuads' quads
+extern SVECTOR              tumbleCorners[4]; // the quads' corners
+extern POLY_FT4             readyQuads[2];  // per buffer: Map_StartReadyGo's left quad
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
-extern char                 *D_801600D8[5]; // the names Map_InitRunnerNames copies
-extern s32                  D_801600EC;     // the party leader's last x (Map_GetChickenRun)
+extern char                 *firstRunners[5]; // the names Map_InitRunnerNames copies
+extern s32                  chickenX;       // the party leader's last x (Map_GetChickenRun)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern s32                  D_80160BFC;     // where Map_StepReadyGoSlide's quads came to rest: x;
+extern s32                  readyX0;        // where Map_StepReadyGoSlide's quads came to rest: x;
                                             // Map_StepReadyGoSpin's turning quad: corner 0's x
-extern s32                  D_80160C00;     // Map_StepReadyGoSpin's turning quad: corner 1's x
-extern s32                  D_80160C04;     // corner 0's y; Map_StepReadyGoRise's quads: their
+extern s32                  readyX1;        // Map_StepReadyGoSpin's turning quad: corner 1's x
+extern s32                  readyY0;        // corner 0's y; Map_StepReadyGoRise's quads: their
                                             // height
-extern s32                  D_80160C08;     // corner 2's x
-extern s32                  D_80160C0C;     // corner 1's y
-extern s32                  D_80160C10;     // corner 3's x
-extern s32                  D_80160C14;     // corner 2's y
-extern s32                  D_80160C18;     // corner 3's y
-extern POLY_FT4             D_80160C20[2];  // per buffer: Map_StartReadyGo's right quad
-extern SVECTOR              D_80160C70;     // Map_StartTumblingQuads' quads: a turn
-extern SVECTOR              D_80160C78[32]; // per quad: its scale
-extern SVECTOR              D_80160D78[32]; // per quad: its point
-extern MATRIX               D_80160E78;     // the quad's matrix
-extern SVECTOR              D_80160E98[32]; // per quad: its turn
-extern SVECTOR              D_80160FA0;     // Map_StartTumblingQuads' quads: a turn
-extern MATRIX               D_80160FA8;     // the quad's own turn as a matrix
-extern SVECTOR              D_80160FC8[32]; // per quad: its step (1..3 in x and y)
-extern SVECTOR              D_801610C8;     // Map_StartTumblingQuads' quads: a turn
-extern VECTOR               D_801610D0;     // a quad's point, turned
-extern MATRIX               D_801610E0;     // D_801610C8 as a matrix
-extern DR_MODE              D_80161100[2];  // per buffer: the quads' draw mode
-extern POLY_F4              D_80161118[2][32];  // per buffer: the quads
+extern s32                  readyX2;        // corner 2's x
+extern s32                  readyY1;        // corner 1's y
+extern s32                  readyX3;        // corner 3's x
+extern s32                  readyY2;        // corner 2's y
+extern s32                  readyY3;        // corner 3's y
+extern POLY_FT4             goQuads[2];     // per buffer: Map_StartReadyGo's right quad
+extern SVECTOR              tumbleCommonTurn; // the turn every quad has about its point
+extern SVECTOR              tumbleScales[32]; // per quad: its scale
+extern SVECTOR              tumblePoints[32]; // per quad: its point
+extern MATRIX               tumbleMatrix;   // the quad's matrix
+extern SVECTOR              tumbleTurns[32]; // per quad: its turn
+extern SVECTOR              tumbleTrans;    // a quad's translation (passed as a VECTOR)
+extern MATRIX               tumbleTurnMatrix; // the quad's own turn as a matrix
+extern SVECTOR              tumbleSteps[32]; // per quad: its step (1..3 in x and y)
+extern SVECTOR              tumbleFieldTurn; // the turn of all quads about the middle
+extern VECTOR               tumblePlace;    // a quad's point, turned
+extern MATRIX               tumbleFieldMatrix; // tumbleFieldTurn as a matrix
+extern DR_MODE              tumbleModes[2]; // per buffer: the quads' draw mode
+extern POLY_F4              tumbleQuads[2][32]; // per buffer: the quads
 
 #endif /* CDSTG005_DFF4_H */

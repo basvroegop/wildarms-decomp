@@ -1,4 +1,4 @@
-// 5F98.h -- what cdstg089's map unit defines (src/cdstg089/5F98.c; placeholder names, R7)
+// 5F98.h -- what cdstg089's map unit defines (src/cdstg089/5F98.c; invented names, R7)
 
 #ifndef CDSTG089_5F98_H
 #define CDSTG089_5F98_H
@@ -30,8 +30,9 @@ extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
-extern DR_MODE              D_80156918[2];      // per buffer: Map_StartTiledScroll's draw mode
-extern SPRT                 D_80156930[2];      // per buffer: its sprite
-extern DR_TWIN              D_80156958[2][2];   // per buffer: the tile's and the page's texture window
+extern DR_MODE              tiledScrollModes[2]; // per buffer: Map_StartTiledScroll's draw mode
+extern SPRT                 tiledScrolls[2];    // per buffer: its sprite
+extern DR_TWIN              tiledScrollWindows[2][2]; // per buffer: the tile's and the page's
+                                                      // texture window
 
 #endif /* CDSTG089_5F98_H */

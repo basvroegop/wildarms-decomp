@@ -60,4 +60,5 @@ Map_PlaceRudy = 0x80159F28; // type:func
 Map_PlaceJack = 0x80159F68; // type:func
 Map_HealParty = 0x80159FA4; // type:func
 mapHandlers = 0x8015A28C;
+screenTextures = 0x8015A2C8;
 mapRecs = 0x8015A318;

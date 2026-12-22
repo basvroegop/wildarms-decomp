@@ -1,4 +1,4 @@
-// 9354.h -- what cdstg100's map unit defines (src/cdstg100/9354.c; placeholder names, R7)
+// 9354.h -- what cdstg100's map unit defines (src/cdstg100/9354.c; invented names, R7)
 
 #ifndef CDSTG100_9354_H
 #define CDSTG100_9354_H
@@ -14,8 +14,8 @@ int  main( int argc, char **argv );
 // this unit's .data
 extern mapPlace_t           floaterPlaces[6]; // the places of Map_StartFloaters' records
 extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
-extern DR_MODE              D_80159660[2];  // per buffer: the draw mode of the sprites
-extern SPRT                 D_80159678[2][4];   // per buffer: four sprites
+extern DR_MODE              layerBackdropModes[2]; // per buffer: the draw mode of the sprites
+extern SPRT                 layerBackdrops[2][4]; // per buffer: four sprites
 extern progRec_t            mapRecs[32];    // the effects that run
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
 

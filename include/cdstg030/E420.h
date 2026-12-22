@@ -1,4 +1,4 @@
-// E420.h -- what cdstg030's map unit defines (src/cdstg030/E420.c; placeholder names, R7)
+// E420.h -- what cdstg030's map unit defines (src/cdstg030/E420.c; invented names, R7)
 
 #ifndef CDSTG030_E420_H
 #define CDSTG030_E420_H

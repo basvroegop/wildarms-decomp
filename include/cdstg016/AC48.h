@@ -1,4 +1,4 @@
-// AC48.h -- what cdstg016's map unit defines (src/cdstg016/AC48.c; placeholder names, R7)
+// AC48.h -- what cdstg016's map unit defines (src/cdstg016/AC48.c; invented names, R7)
 
 #ifndef CDSTG016_AC48_H
 #define CDSTG016_AC48_H
@@ -18,7 +18,7 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern POLY_FT4             D_8015A2C8[2];  // per buffer: a quad over the screen
+extern POLY_FT4             screenTextures[2]; // per buffer: a quad over the screen
 extern progRec_t            mapRecs[32];    // the effects that run
 
 #endif /* CDSTG016_AC48_H */

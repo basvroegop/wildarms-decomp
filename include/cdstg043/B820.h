@@ -1,4 +1,4 @@
-// B820.h -- what cdstg043's map unit defines (src/cdstg043/B820.c; placeholder names, R7)
+// B820.h -- what cdstg043's map unit defines (src/cdstg043/B820.c; invented names, R7)
 
 #ifndef CDSTG043_B820_H
 #define CDSTG043_B820_H

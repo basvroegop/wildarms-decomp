@@ -112,7 +112,7 @@ Map_StartFlightSky
 
 The sky of the flying vehicle. Start handler: turns every record of handler 1 to handler n; if
 there was none, takes the first free record for handler n and sets up both buffers' six textured
-quads (their points D_80160438 in a row, 64 apart, at y -184, z -16), two texture windows, and
+quads (their points skyQuadPoints in a row, 64 apart, at y -184, z -16), two texture windows, and
 three semi-transparent shaded bands (green-grey and grey fading to black, and a white one) with
 their draw modes and points
 
@@ -151,41 +151,41 @@ void Map_StartFlightSky( s32 n )
             rec->anim = NULL;
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 6; k++ ) {
-                    poly = &D_80160258[buf][k];
+                    poly = &skyQuads[buf][k];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 384, 0 );
                     poly->clut = getClut( 112, 481 );
-                    v = &D_80160438[k];
+                    v = &skyQuadPoints[k];
                     v->vx = k * 64 - 200;
                     v->vy = -184;
                     v->vz = z = -16;
                 }
-                setStgTexWindow( &D_80160468[buf][0], &tw[2] );
-                setStgTexWindow( &D_80160468[buf][1], &tw[1] );
-                band = &D_80160160[buf][0];
+                setStgTexWindow( &skyWindows[buf][0], &tw[2] );
+                setStgTexWindow( &skyWindows[buf][1], &tw[1] );
+                band = &skyBands[buf][0];
                 band->r0 = band->r1 = 0xE8;
                 band->g0 = band->g1 = 0xF0;
                 band->b0 = band->b1 = 0xB8;
                 band->tag = 8 << 24;
                 setcode( band, 0x3A );
                 band->r2 = band->g2 = band->b2 = band->r3 = band->g3 = band->b3 = 0;
-                D_80160238[0].vx = -200;
-                D_80160238[0].vy = -184;
-                D_80160238[0].vz = 0;
-                setStgDrawMode( &D_80160118[buf][0], 0, 1, getTPage( 0, 1, 0, 0 ) );
-                band = &D_80160160[buf][1];
+                skyBandPoints[0].vx = -200;
+                skyBandPoints[0].vy = -184;
+                skyBandPoints[0].vz = 0;
+                setStgDrawMode( &skyModes[buf][0], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                band = &skyBands[buf][1];
                 band->r0 = band->r1 = 0xAE;
                 band->g0 = band->g1 = 0xB4;
                 band->b0 = band->b1 = 0x8A;
                 band->tag = 8 << 24;
                 setcode( band, 0x3A );
                 band->r2 = band->g2 = band->b2 = band->r3 = band->g3 = band->b3 = 0;
-                D_80160238[1].vx = -200;
-                D_80160238[1].vy = -184;
-                D_80160238[1].vz = z;
-                setStgDrawMode( &D_80160118[buf][1], 0, 1, getTPage( 0, 1, 0, 0 ) );
-                band = &D_80160160[buf][2];
+                skyBandPoints[1].vx = -200;
+                skyBandPoints[1].vy = -184;
+                skyBandPoints[1].vz = z;
+                setStgDrawMode( &skyModes[buf][1], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                band = &skyBands[buf][2];
                 band->r0 = band->r1 = 0xFF;
                 band->g0 = band->g1 = 0xFF;
                 band->b0 = band->b1 = 0xFF;
@@ -194,10 +194,10 @@ void Map_StartFlightSky( s32 n )
                 band->b2 = band->b3 = 0xFF;
                 band->tag = 8 << 24;
                 setcode( band, 0x3A );
-                D_80160238[2].vx = -200;
-                D_80160238[2].vy = -184;
-                D_80160238[2].vz = 4;
-                setStgDrawMode( &D_80160118[buf][2], 0, 1, getTPage( 0, 1, 0, 0 ) );
+                skyBandPoints[2].vx = -200;
+                skyBandPoints[2].vy = -184;
+                skyBandPoints[2].vz = 4;
+                setStgDrawMode( &skyModes[buf][2], 0, 1, getTPage( 0, 1, 0, 0 ) );
             }
             return;
         }
@@ -217,7 +217,7 @@ Step handler of Map_StartFlightSky's record: unless a battle is on, while the pl
 view's x turn, band 2 20 deep) into entry 5 of ordering table 4 with their draw modes; unless its
 escape is 2 or 3, also band 1 (64 down and 64 deep) and the six textured quads (64 x 48, 128 deep)
 into entry 1 of ordering table 0 inside their texture windows, the texture scrolled by the layer's
-place (x / 4, y / 8) and the frame count D_8015F638 / 2; the frame count goes up by one
+place (x / 4, y / 8) and the frame count skyTicks / 2; the frame count goes up by one
 
 Parked: exact except the frame (2026-12-02). Retail has a 0x20-byte frame of which only the
 SVECTOR at sp+0 is used: 16 unused bytes at sp+8 (a VECTOR's size), as in cdstg001's
@@ -257,8 +257,8 @@ void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
     ot = &arg->ot[4][4];
     if ( player->vehicle != 0 && player->vehicleKind == 1 ) {
         v.vz = 0;
-        p = D_80160238;
-        band = &D_80160160[buf][0];
+        p = skyBandPoints;
+        band = &skyBands[buf][0];
         v.vx = p->vx;
         v.vy = p->vy;
         gte_ldv0( &v );
@@ -280,9 +280,9 @@ void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
         gte_rtps();
         gte_stsxy( &band->x3 );
         addPrim( &ot[1], band );
-        addPrim( &ot[1], &D_80160118[buf][0] );
+        addPrim( &ot[1], &skyModes[buf][0] );
         p += 2;
-        band = &D_80160160[buf][2];
+        band = &skyBands[buf][2];
         v.vy = p->vy;
         v.vx = p->vx;
         v.vz = p->vz;
@@ -305,13 +305,13 @@ void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
         gte_rtps();
         gte_stsxy( &band->x3 );
         addPrim( &ot[1], band );
-        addPrim( &ot[1], &D_80160118[buf][2] );
+        addPrim( &ot[1], &skyModes[buf][2] );
     }
     player = mainIface->gameState->player;
     if ( player->escape != 2 && player->escape != 3 && player->vehicle != 0
          && player->vehicleKind == 1 ) {
-        p = &D_80160238[1];
-        band = &D_80160160[buf][1];
+        p = &skyBandPoints[1];
+        band = &skyBands[buf][1];
         v.vx = p->vx;
         v.vy = p->vy;
         v.vz = p->vz;
@@ -337,15 +337,15 @@ void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
         gte_rtps();
         gte_stsxy( &band->x3 );
         addPrim( &ot[1], band );
-        addPrim( &ot[1], &D_80160118[buf][1] );
+        addPrim( &ot[1], &skyModes[buf][1] );
         ot = arg->ot[0];
-        addPrim( &ot[1], &D_80160468[buf][1] );
+        addPrim( &ot[1], &skyWindows[buf][1] );
         for ( k = 0; k < 6; k++ ) {
-            p = &D_80160438[k];
+            p = &skyQuadPoints[k];
             v.vx = p->vx;
             v.vy = p->vy;
             v.vz = p->vz;
-            poly = &D_80160258[buf][k];
+            poly = &skyQuads[buf][k];
             gte_ldv0( &v );
             gte_rtps();
             gte_stsxy( &poly->x0 );
@@ -369,13 +369,13 @@ void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
             gte_stsxy( &poly->x3 );
             poly->u0 = poly->u2 = x / 4 % 128 + k % 2 * 64;
             poly->u1 = poly->u3 = x / 4 % 128 + k % 2 * 64 + 64;
-            poly->v0 = poly->v1 = ( -D_8015F638 >> 1 ) + y / 8 & 0x7F;
-            poly->v2 = poly->v3 = ( ( -D_8015F638 >> 1 ) + y / 8 & 0x7F ) + 64;
+            poly->v0 = poly->v1 = ( -skyTicks >> 1 ) + y / 8 & 0x7F;
+            poly->v2 = poly->v3 = ( ( -skyTicks >> 1 ) + y / 8 & 0x7F ) + 64;
             addPrim( &ot[1], poly );
         }
-        addPrim( &ot[1], &D_80160468[buf][0] );
+        addPrim( &ot[1], &skyWindows[buf][0] );
     }
-    D_8015F638++;
+    skyTicks++;
 }
 #endif
 
@@ -804,7 +804,7 @@ void Map_StartActorSpots8( s32 n )
 Map_StepActorSpots8
 
 Step handler of Map_StartActorSpots8's record: every 420 frames puts its actor on one of the eight
-spots D_8015F63C at random; the count stops while the party leader is within 16 of the actor
+spots actorSpots8 at random; the count stops while the party leader is within 16 of the actor
 ================
 */
 void Map_StepActorSpots8( progRec_t *rec )
@@ -816,8 +816,8 @@ void Map_StepActorSpots8( progRec_t *rec )
 
     if ( rec->unk_10 == 0 ) {
         spot = mainIface->rand() % 8;
-        mainIface->actors[rec->unk_18].body.x = D_8015F63C[spot][0];
-        mainIface->actors[rec->unk_18].body.z = D_8015F63C[spot][1];
+        mainIface->actors[rec->unk_18].body.x = actorSpots8[spot][0];
+        mainIface->actors[rec->unk_18].body.z = actorSpots8[spot][1];
         rec->unk_10 = 420;
     }
     leader = mainIface->gameState->leader;
@@ -857,7 +857,7 @@ void Map_StartActorSpots4( s32 n )
 Map_StepActorSpots4
 
 Step handler of Map_StartActorSpots4's record: every 300 frames puts its actor on one of the four
-spots D_8015F65C at random
+spots actorSpots4 at random
 ================
 */
 void Map_StepActorSpots4( progRec_t *rec )
@@ -870,8 +870,8 @@ void Map_StepActorSpots4( progRec_t *rec )
     }
     if ( rec->unk_10 == 0 ) {
         spot = mainIface->rand() % 4;
-        mainIface->actors[rec->unk_18].body.x = D_8015F65C[spot][0];
-        mainIface->actors[rec->unk_18].body.z = D_8015F65C[spot][1];
+        mainIface->actors[rec->unk_18].body.x = actorSpots4[spot][0];
+        mainIface->actors[rec->unk_18].body.z = actorSpots4[spot][1];
         rec->unk_10 = 300;
     }
     rec->unk_10--;
@@ -906,7 +906,7 @@ void Map_StartActorSpots10( s32 n )
 Map_StepActorSpots10
 
 Step handler of Map_StartActorSpots10's record: every 300 frames puts its actor on one of the ten
-spots D_8015F66C at random
+spots actorSpots10 at random
 ================
 */
 void Map_StepActorSpots10( progRec_t *rec )
@@ -919,8 +919,8 @@ void Map_StepActorSpots10( progRec_t *rec )
     }
     if ( rec->unk_10 == 0 ) {
         spot = mainIface->rand() % 10;
-        mainIface->actors[rec->unk_18].body.x = D_8015F66C[spot][0];
-        mainIface->actors[rec->unk_18].body.z = D_8015F66C[spot][1];
+        mainIface->actors[rec->unk_18].body.x = actorSpots10[spot][0];
+        mainIface->actors[rec->unk_18].body.z = actorSpots10[spot][1];
         rec->unk_10 = 300;
     }
     rec->unk_10--;

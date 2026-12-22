@@ -63,3 +63,5 @@ Map_StartScrollScreen = 0x8015BB3C; // type:func
 Map_StepScrollScreen = 0x8015BC28; // type:func
 mapHandlers = 0x8015C0F0;
 mapRecs = 0x8015C128;
+scrollScreenModes = 0x8015CB30;
+scrollScreens = 0x8015CB48;

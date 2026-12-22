@@ -122,14 +122,14 @@ void Map_StartWaveStrips( s32 n )
                 // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
                 // one register, as cdstg035's Map_StartWaveStrips
                 for ( count = 0; count < 120; count++ ) {
-                    poly = &D_8015DA50[buf][count];
+                    poly = &waveStrips[buf][count];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 512, 0 );
                     poly->clut = getClut( 0, 483 );
                 }
-                setStgTexWindow( &D_8015FFD0[buf][0], &tw[0] );
-                setStgTexWindow( &D_8015FFD0[buf][1], &tw[1] );
+                setStgTexWindow( &waveStripWindows[buf][0], &tw[0] );
+                setStgTexWindow( &waveStripWindows[buf][1], &tw[1] );
             }
             return;
         }
@@ -344,7 +344,7 @@ Map_ActorCrumblingFloor
 
 Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
 party leader (Map_IsLeaderStanding) inside its extent; state 1 waits 32 frames; state 2 shakes it
-about its place for 32 frames (D_8015D7CC), then makes it fall (state 8, scale 1, grey 128,
+about its place for 32 frames (floorShakes), then makes it fall (state 8, scale 1, grey 128,
 its altAnim) and requests the map's sound 14
 ================
 */
@@ -396,7 +396,7 @@ void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
             mainIface->requests = MAPREQ_SOUND | SND_MAP | 0xE;
             return;
         }
-        actor->body.x = actor->body.fracX + D_8015D7CC[32 - actor->timer];
+        actor->body.x = actor->body.fracX + floorShakes[32 - actor->timer];
         break;
     }
 }
@@ -430,10 +430,10 @@ void Map_StartTopShade( s32 n )
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_80160A20[buf];
+                poly = &topShades[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
-                setStgDrawMode( &D_80160000[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &topShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -461,7 +461,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32     g;
     s32     b;
 
-    poly = &D_80160A20[buf];
+    poly = &topShades[buf];
     ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
@@ -475,7 +475,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     setRGB3( poly, 0, 0, 0 );
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
     addPrim( ot, poly );
-    addPrim( ot, &D_80160000[buf] );
+    addPrim( ot, &topShadeModes[buf] );
     if ( time < 64 ) {
         rec->unk_10++;
         rec->unk_14 += 22;

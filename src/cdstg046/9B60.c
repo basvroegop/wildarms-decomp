@@ -85,7 +85,7 @@ Map_StartFloatScreen
 A screen-sized texture and four large sprites float past behind the map. Start handler: unless a
 record already runs handler 1, turns off every record of handler 4 and takes the first free record
 for handler n (unk_8, unk_C cleared); sets up both buffers' screen sprite (322 x 242, unshaded)
-and its draw mode, and four semi-transparent 144 x 112 sprites (their places D_8015A498 scaled by
+and its draw mode, and four semi-transparent 144 x 112 sprites (their places floatSpots scaled by
 16, every other one from v 112) and theirs (as cdstg062's Map_StartFloatLayers)
 ================
 */
@@ -119,17 +119,17 @@ void Map_StartFloatScreen( s32 n )
             // RULE-EXCEPTION: R31, setSprt and setSemiTrans store the length alone (sb) and the
             // code twice; retail writes the whole tag word, length 4 and no link, then the code
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_8015B148[buf];
+                sprt = &floatScreens[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x64 );
                 sprt->clut = getClut( 0, 488 );
                 setWH( sprt, 322, 242 );
                 setRGB0( sprt, 0x80, 0x80, 0x80 );
-                setStgDrawMode( &D_8015B130[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
+                setStgDrawMode( &floatScreenModes[buf], 0, 1, getTPage( 0, 1, 832, 0 ) );
                 for ( k = 0; k < 4; k++ ) {
-                    D_8015A498[k][2] = D_8015A498[k][0] * 16;
-                    D_8015A498[k][3] = D_8015A498[k][1] * 16;
-                    sprt = &D_8015A650[buf][k];
+                    floatSpots[k][2] = floatSpots[k][0] * 16;
+                    floatSpots[k][3] = floatSpots[k][1] * 16;
+                    sprt = &floatSprites[buf][k];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x66 );
                     sprt->clut = getClut( 0, 489 );
@@ -137,7 +137,7 @@ void Map_StartFloatScreen( s32 n )
                     setWH( sprt, 144, 112 );
                     setRGB0( sprt, 0x80, 0x80, 0x80 );
                 }
-                setStgDrawMode( &D_8015A620[buf], 0, 1, getTPage( 0, 1, 896, 0 ) );
+                setStgDrawMode( &floatSpriteModes[buf], 0, 1, getTPage( 0, 1, 896, 0 ) );
             }
             return;
         }
@@ -149,7 +149,7 @@ void Map_StartFloatScreen( s32 n )
 Map_StepFloatScreen
 
 Step handler of Map_StartFloatScreen's record: unless a battle is on, adds the four sprites (at
-their places D_8015A498, in 16ths, less (144, 112) from the view's origin), their draw mode, the
+their places floatSpots, in 16ths, less (144, 112) from the view's origin), their draw mode, the
 screen sprite (its texture at the scroll unk_8, unk_C / 16 mod 256, as Map_StepScrollScreen) and
 its draw mode to entry 511 of the first ordering table, all in the map's tint (mapTint); unless
 the menu is on, the places move against the player's step (times 16, plus 8) and wrap around at
@@ -179,36 +179,36 @@ void Map_StepFloatScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     g = mainIface->tint->g;
     b = mainIface->tint->b;
     for ( k = 0; k < 4; k++ ) {
-        sprt = &D_8015A650[buf][k];
-        setXY0( sprt, D_8015A498[k][2] / 16 - 144 + x, D_8015A498[k][3] / 16 - 112 + y );
+        sprt = &floatSprites[buf][k];
+        setXY0( sprt, floatSpots[k][2] / 16 - 144 + x, floatSpots[k][3] / 16 - 112 + y );
         setRGB0( sprt, r, g, b );
         addPrim( ot, sprt );
         if ( !( mainIface->runFlags & RUNF_MENU ) ) {
-            D_8015A498[k][2] = D_8015A498[k][2] - 8 - mainIface->gameState->player->stepX * 16;
-            D_8015A498[k][3] = D_8015A498[k][3] - 8 - mainIface->gameState->player->stepZ * 16;
-            if ( D_8015A498[k][2] > 0x1D00 ) {
-                D_8015A498[k][2] -= 0x1D00;
+            floatSpots[k][2] = floatSpots[k][2] - 8 - mainIface->gameState->player->stepX * 16;
+            floatSpots[k][3] = floatSpots[k][3] - 8 - mainIface->gameState->player->stepZ * 16;
+            if ( floatSpots[k][2] > 0x1D00 ) {
+                floatSpots[k][2] -= 0x1D00;
             }
-            if ( D_8015A498[k][2] < 0 ) {
-                D_8015A498[k][2] += 0x1D00;
+            if ( floatSpots[k][2] < 0 ) {
+                floatSpots[k][2] += 0x1D00;
             }
-            if ( D_8015A498[k][3] > 0x1600 ) {
-                D_8015A498[k][3] -= 0x1600;
+            if ( floatSpots[k][3] > 0x1600 ) {
+                floatSpots[k][3] -= 0x1600;
             }
-            if ( D_8015A498[k][3] < 0 ) {
-                D_8015A498[k][3] += 0x1600;
+            if ( floatSpots[k][3] < 0 ) {
+                floatSpots[k][3] += 0x1600;
             }
         }
     }
-    addPrim( ot, &D_8015A620[buf] );
+    addPrim( ot, &floatSpriteModes[buf] );
     u = rec->unk_8 / 16 % 256;
     v = rec->unk_C / 16 % 256;
-    sprt = &D_8015B148[buf];
+    sprt = &floatScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     setRGB0( sprt, r, g, b );
     addPrim( ot, sprt );
-    addPrim( ot, &D_8015B130[buf] );
+    addPrim( ot, &floatScreenModes[buf] );
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
@@ -222,7 +222,7 @@ Map_StartLastSeenAnim
 
 What Map_ActorRoute's actor leaves on the screen where it was last seen. Start handler: takes the
 first free record for handler n, with its own animation record (resource 400, entry 13) at the
-place the actor behaviour Map_ActorRoute last saw its actor at (D_8015B120, D_8015B124), unk_1A
+place the actor behaviour Map_ActorRoute last saw its actor at (lastSeenX, lastSeenY), unk_1A
 cleared and unk_1C at 60 (as cdstg073's Map_StartCentreAnim)
 ================
 */
@@ -240,8 +240,8 @@ void Map_StartLastSeenAnim( s32 n )
             rec->anim->depth = 0;
             rec->anim->resId = 400;
             rec->anim->entry = 13;
-            rec->anim->pos.vx = D_8015B120;
-            rec->anim->pos.vy = D_8015B124;
+            rec->anim->pos.vx = lastSeenX;
+            rec->anim->pos.vy = lastSeenY;
             rec->anim->pos.vz = 0;
             rec->unk_1A = 0;
             rec->unk_1C = 60;
@@ -323,36 +323,36 @@ INCLUDE_ASM("asm/cdstg046/nonmatchings/9B60", Map_ActorRoute);
 ================
 Map_ActorRoute
 
-Actor behaviour: the actor walks one of eight routes (D_8015A4B8, picked at random) leg by leg,
+Actor behaviour: the actor walks one of eight routes (routes, picked at random) leg by leg,
 swaying about its path while a leg has no step, and spawns Map_StartLastSeenAnim's record now and
 then; states 100..103 (when scriptBlock's unk_B8 is 1) stop it, play entries 18..20 and clear it
 again
 
 Parked (2026-12-02), 2 places off: retail loads mainIface at the top, before the state test,
-and uses it only for the first rsin (only a single-use local gives that; the permuter's best state is the same local), and the
-registers of rand() % 8 and the route's start (x, z) in state 0
+and uses it only for the first rsin (only a single-use local gives that; the permuter's best
+state is the same local), and the registers of rand() % 8 and the route's start (x, z) in state 0
 ================
 */
 void Map_ActorRoute( s32 n, fldActor_t *actor )
 {
-    D_8015B120 = actor->anim.pos.vx;
-    D_8015B124 = actor->anim.pos.vy;
+    lastSeenX = actor->anim.pos.vx;
+    lastSeenY = actor->anim.pos.vy;
     if ( actor->stage < 100 ) {
         if ( actor->stage == 2 ) {
-            D_8015A5B4 += 0x60;
+            routeSway += 0x60;
         }
-        if ( D_8015A5AC ) {
-            D_8015A5B8 += D_8015A5AC;
+        if ( routeStepX ) {
+            routeOffsetX += routeStepX;
         } else {
-            D_8015A5B8 = mainIface->rsin( D_8015A5B4 ) * 3 / 4096;
+            routeOffsetX = mainIface->rsin( routeSway ) * 3 / 4096;
         }
-        if ( D_8015A5B0 ) {
-            D_8015A5BC += D_8015A5B0;
+        if ( routeStepZ ) {
+            routeOffsetZ += routeStepZ;
         } else {
-            D_8015A5BC = mainIface->rsin( D_8015A5B4 ) * 3 / 4096;
+            routeOffsetZ = mainIface->rsin( routeSway ) * 3 / 4096;
         }
-        actor->body.x = D_8015A5C4 + D_8015A5B8;
-        actor->body.z = D_8015A5C8 + D_8015A5BC;
+        actor->body.x = routeStartX + routeOffsetX;
+        actor->body.z = routeStartZ + routeOffsetZ;
         if ( mainIface->script->unk_B8 == 1 ) {
             actor->stage = 100;
         }
@@ -361,19 +361,19 @@ void Map_ActorRoute( s32 n, fldActor_t *actor )
     case 0:
         actor->flags |= ACTF_BREAK_SCRIPT;
         actor->def->breakKind = 99;
-        D_8015B11A = mainIface->rand() % 8;
-        D_8015A5C4 = D_8015A4B8[D_8015B11A].unk_0;
-        D_8015A5C8 = D_8015A4B8[D_8015B11A].unk_2;
+        routeIndex = mainIface->rand() % 8;
+        routeStartX = routes[routeIndex].x;
+        routeStartZ = routes[routeIndex].z;
         actor->timer = 60;
         actor->anim.resId = 400;
         actor->anim.entry = 17;
         actor->body.width = actor->body.depth = 16;
-        D_8015B11B = 0;
-        D_8015A5A8 = 0;
-        D_8015A5AC = 0;
-        D_8015A5B0 = 0;
-        D_8015A5B8 = 0;
-        D_8015A5BC = 0;
+        routeLeg = 0;
+        routeFrames = 0;
+        routeStepX = 0;
+        routeStepZ = 0;
+        routeOffsetX = 0;
+        routeOffsetZ = 0;
         actor->body.centreX = 0;
         actor->body.centreZ = 0;
         actor->anim.flags |= 0x1000;
@@ -381,17 +381,17 @@ void Map_ActorRoute( s32 n, fldActor_t *actor )
         break;
     case 1:
         if ( --actor->timer == 0 ) {
-            D_8015A5A8 = D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_0
-                         / D_8015A4B8[D_8015B11A].unk_4;
-            D_8015A5AC = D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_4
-                         * D_8015A4B8[D_8015B11A].unk_4;
-            D_8015A5B0 = D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_6
-                         * D_8015A4B8[D_8015B11A].unk_4;
+            routeFrames = routes[routeIndex].legs[routeLeg].length
+                         / routes[routeIndex].speed;
+            routeStepX = routes[routeIndex].legs[routeLeg].stepX
+                         * routes[routeIndex].speed;
+            routeStepZ = routes[routeIndex].legs[routeLeg].stepZ
+                         * routes[routeIndex].speed;
             actor->timer = 1;
             actor->anim.flags = ( actor->anim.flags | 0x1000 ) & ~1;
             actor->stage++;
-            actor->anim.entry = ABS( D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_2 );
-            if ( D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_2 < 0 ) {
+            actor->anim.entry = ABS( routes[routeIndex].legs[routeLeg].entry );
+            if ( routes[routeIndex].legs[routeLeg].entry < 0 ) {
                 actor->anim.flags |= 1;
             }
             mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x2;
@@ -400,20 +400,20 @@ void Map_ActorRoute( s32 n, fldActor_t *actor )
         }
         break;
     case 2:
-        if ( --D_8015A5A8 == 0 ) {
-            D_8015A5C4 += D_8015A5B8;
-            D_8015A5C8 += D_8015A5BC;
-            D_8015A5B8 = 0;
-            D_8015A5BC = 0;
-            D_8015B11B++;
-            if ( D_8015A4B8[D_8015B11A].unk_6[D_8015B11B].unk_0 > 0 ) {
+        if ( --routeFrames == 0 ) {
+            routeStartX += routeOffsetX;
+            routeStartZ += routeOffsetZ;
+            routeOffsetX = 0;
+            routeOffsetZ = 0;
+            routeLeg++;
+            if ( routes[routeIndex].legs[routeLeg].length > 0 ) {
                 mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP | 0x2;
                 actor->stage = 1;
                 actor->timer = 1;
             } else {
-                D_8015A5A8 = 60;
-                D_8015A5AC = 0;
-                D_8015A5B0 = 0;
+                routeFrames = 60;
+                routeStepX = 0;
+                routeStepZ = 0;
                 actor->stage = 3;
                 actor->timer = 4;
             }
@@ -423,10 +423,10 @@ void Map_ActorRoute( s32 n, fldActor_t *actor )
         }
         break;
     case 3:
-        if ( --D_8015A5A8 == 0 ) {
-            D_8015A5A8 = 0;
-            D_8015A5AC = 0;
-            D_8015A5B0 = 0;
+        if ( --routeFrames == 0 ) {
+            routeFrames = 0;
+            routeStepX = 0;
+            routeStepZ = 0;
             actor->stage = 4;
         } else if ( --actor->timer == 0 ) {
             actor->timer = 4;
@@ -527,12 +527,12 @@ void Map_StartScrollScreen( s32 n )
             // (sb) and the code more than once; retail writes the whole tag word, length 4 and
             // no link, then code 0x67
             for ( buf = 0; buf < 2; buf++ ) {
-                sprt = &D_8015A6F0[buf];
+                sprt = &scrollScreens[buf];
                 sprt->tag = 4 << 24;
                 setcode( sprt, 0x67 );
                 sprt->clut = getClut( 0, 487 );
                 setWH( sprt, 322, 242 );
-                setStgDrawMode( &D_8015A638[buf], 0, 1, getTPage( 0, 2, 768, 0 ) );
+                setStgDrawMode( &scrollScreenModes[buf], 0, 1, getTPage( 0, 2, 768, 0 ) );
             }
             return;
         }
@@ -567,11 +567,11 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     u = rec->unk_8 / 16 % 256;
     v = rec->unk_C / 16 % 256;
-    sprt = &D_8015A6F0[buf];
+    sprt = &scrollScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
-    addPrim( ot, &D_8015A638[buf] );
+    addPrim( ot, &scrollScreenModes[buf] );
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }

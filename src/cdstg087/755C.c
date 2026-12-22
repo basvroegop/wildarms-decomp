@@ -30,14 +30,14 @@ void Map_StartTiledBackdrop( s32 n )
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( k = 0; k < 4; k++ ) {
-                    sprt = &D_80157760[buf][k];
+                    sprt = &tiledBackdrops[buf][k];
                     sprt->tag = 4 << 24;
                     setcode( sprt, 0x65 );
                     sprt->clut = getClut( 0, 482 );
                     setUV0( sprt, 0, k / 2 * 128 );
                     setWH( sprt, 160, 128 );
                 }
-                setStgDrawMode( &D_80157748[buf], 0, 1, getTPage( 0, 1, 448, 0 ) );
+                setStgDrawMode( &tiledBackdropModes[buf], 0, 1, getTPage( 0, 1, 448, 0 ) );
             }
             return;
         }
@@ -67,11 +67,11 @@ void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     for ( k = 0; k < 4; k++ ) {
-        sprt = &D_80157760[buf][k];
+        sprt = &tiledBackdrops[buf][k];
         setXY0( sprt, k % 2 * 160 + x, k / 2 * 128 + y );
         addPrim( ot, sprt );
     }
-    addPrim( ot, &D_80157748[buf] );
+    addPrim( ot, &tiledBackdropModes[buf] );
 }
 
 /*

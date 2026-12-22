@@ -1,4 +1,4 @@
-// B918.h -- what cdstg012's map unit defines (src/cdstg012/B918.c; placeholder names, R7)
+// B918.h -- what cdstg012's map unit defines (src/cdstg012/B918.c; invented names, R7)
 
 #ifndef CDSTG012_B918_H
 #define CDSTG012_B918_H

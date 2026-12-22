@@ -9,10 +9,10 @@
 ================
 Map_StartPlaceFall
 
-Start handler, by n, for the first record it applies to: 1 takes a free record (D_801610A4 in
+Start handler, by n, for the first record it applies to: 1 takes a free record (placeIndex in
 unk_18, eight times it in unk_1E); 2 gives a record of handler 1 whose unk_18 is the script
 variable scriptBlock.unk_68 its animation record at the place of that index; 3 restarts the
-animation of such a record of handler 2 at the place D_80161C08 / D_80161C20 hold
+animation of such a record of handler 2 at the place placeScreenXs / placeScreenYs hold
 ================
 */
 void Map_StartPlaceFall( s32 n )
@@ -27,8 +27,8 @@ void Map_StartPlaceFall( s32 n )
             if ( rec->id == 0 ) {
                 rec->id = n;
                 rec->unk_16 = 240;
-                rec->unk_1E = D_801610A4 * 8;
-                rec->unk_18 = D_801610A4;
+                rec->unk_1E = placeIndex * 8;
+                rec->unk_18 = placeIndex;
                 rec->anim = NULL;
                 i = 32;
             }
@@ -38,14 +38,14 @@ void Map_StartPlaceFall( s32 n )
                  && rec->unk_18 == mainIface->script->unk_68 ) {
                 rec->id = n;
                 rec->unk_16 = 240;
-                rec->unk_1C = D_801610C0[rec->unk_18];
+                rec->unk_1C = placeYs[rec->unk_18];
                 rec->anim = &mapRecAnims[i];
                 rec->anim->flags = 0x1000;
-                rec->anim->depth = D_801610D8[rec->unk_18];
+                rec->anim->depth = placeDepths[rec->unk_18];
                 rec->anim->resId = 400;
                 rec->anim->entry = 32;
-                rec->anim->pos.vx = D_801610A8[rec->unk_18] - 160;
-                rec->anim->pos.vy = D_801610C0[rec->unk_18] - 120;
+                rec->anim->pos.vx = placeXs[rec->unk_18] - 160;
+                rec->anim->pos.vy = placeYs[rec->unk_18] - 120;
                 rec->anim->pos.vz = 0;
                 i = 32;
             }
@@ -58,8 +58,8 @@ void Map_StartPlaceFall( s32 n )
                 rec->anim->resId = 400;
                 rec->anim->entry = 33;
                 rec->anim->depth = 0;
-                rec->anim->pos.vx = D_80161C08[rec->unk_18];
-                rec->anim->pos.vy = D_80161C20[rec->unk_18];
+                rec->anim->pos.vx = placeScreenXs[rec->unk_18];
+                rec->anim->pos.vy = placeScreenYs[rec->unk_18];
                 i = 32;
             }
             break;
@@ -73,8 +73,8 @@ Map_StepPlaceFall
 
 Step handler of Map_StartPlaceFall's records: ends a record with id < 0. Handler 2: after the
 delay unk_1E, lets the animation fall by 8 a frame from 240 above its place; once it is 32 or less
-above it, keeps its place in D_80161C08 / D_80161C20 for the place index, sets the index's word of
-scriptBlock.unk_78 and requests the map's sound 4. Handler 3 places the animation there
+above it, keeps its place in placeScreenXs / placeScreenYs for the place index, sets the index's
+word of scriptBlock.unk_78 and requests the map's sound 4. Handler 3 places the animation there
 ================
 */
 void Map_StepPlaceFall( progRec_t *rec )
@@ -98,15 +98,15 @@ void Map_StepPlaceFall( progRec_t *rec )
         }
         rec->anim->pos.vy = rec->unk_1C - rec->unk_16 - 120;
         if ( rec->unk_16 <= 32 ) {
-            D_80161C08[idx] = rec->anim->pos.vx;
-            D_80161C20[idx] = rec->unk_1C - 124;
+            placeScreenXs[idx] = rec->anim->pos.vx;
+            placeScreenYs[idx] = rec->unk_1C - 124;
             mainIface->script->unk_78[idx] = 1;
             mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x4;
         }
         break;
     case 3:
-        rec->anim->pos.vx = D_80161C08[idx];
-        rec->anim->pos.vy = D_80161C20[idx];
+        rec->anim->pos.vx = placeScreenXs[idx];
+        rec->anim->pos.vy = placeScreenYs[idx];
         break;
     }
 }
@@ -153,10 +153,10 @@ void Map_StartPlaceRisers( s32 n )
 Map_StepPlaceRisers
 
 Step handler of Map_StartPlaceRisers' records: ends a record with id < 0. After the delay unk_1E,
-takes animation record unk_1C (resource 602, entry 3) within 15 of the place D_80161C08 /
-D_80161C20 of index unk_18, facing up when below it, with a random speed in unk_14; then drifts it
-up and away from the place sideways, and waits again (unk_1E 1, no animation) once the animation
-has played its entry to the end
+takes animation record unk_1C (resource 602, entry 3) within 15 of the place placeScreenXs /
+placeScreenYs of index unk_18, facing up when below it, with a random speed in unk_14; then drifts
+it up and away from the place sideways, and waits again (unk_1E 1, no animation) once the
+animation has played its entry to the end
 ================
 */
 void Map_StepPlaceRisers( progRec_t *rec )
@@ -179,16 +179,16 @@ void Map_StepPlaceRisers( progRec_t *rec )
             rec->anim->flags = 0x1000;
             rec->anim->resId = 602;
             rec->anim->entry = 3;
-            rec->anim->pos.vx = D_80161C08[place] + ( mainIface->rand() & 0x1F ) - 15;
-            rec->anim->pos.vy = D_80161C20[place] + ( mainIface->rand() & 0x1F ) - 15;
+            rec->anim->pos.vx = placeScreenXs[place] + ( mainIface->rand() & 0x1F ) - 15;
+            rec->anim->pos.vy = placeScreenYs[place] + ( mainIface->rand() & 0x1F ) - 15;
             rec->anim->pos.vz = 0;
-            rec->anim->depth = rec->anim->pos.vy >= D_80161C20[place];
+            rec->anim->depth = rec->anim->pos.vy >= placeScreenYs[place];
             rec->unk_14 = mainIface->rand() & 0x1F;
             rec->unk_1A = 0;
         }
     } else {
         rec->unk_1A += rec->unk_14;
-        if ( rec->anim->pos.vx >= D_80161C08[place] ) {
+        if ( rec->anim->pos.vx >= placeScreenXs[place] ) {
             rec->anim->pos.vx += rec->unk_1A >> 5;
         } else {
             rec->anim->pos.vx -= rec->unk_1A >> 5;
@@ -317,8 +317,8 @@ void Map_StartGroupRisers( s32 n )
     s32             i;
 
     place = mainIface->script->unk_9C;
-    D_80161BA0[place] = mainIface->rand() % 320 - 160;
-    D_80161BB0[place] = mainIface->rand() % 240 - 120;
+    groupXs[place] = mainIface->rand() % 320 - 160;
+    groupYs[place] = mainIface->rand() % 240 - 120;
     count = 0;
     rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
@@ -346,7 +346,7 @@ void Map_StartGroupRisers( s32 n )
 Map_StepGroupRisers
 
 Step handler of Map_StartGroupRisers' records: the first record of a place (unk_8 0) moves the
-place D_80161BA0 / D_80161BB0 of index unk_C against the player's step, and wraps it round the
+place groupXs / groupYs of index unk_C against the player's step, and wraps it round the
 screen to a random point on the far edge. After the delay unk_1E, takes animation record unk_1C
 (resource 602, entry 3) at the place, with a random speed in unk_14; then drifts it up and
 sideways (by unk_18) against the player's step, within the screen, and waits again (unk_1E 1, no
@@ -364,23 +364,23 @@ void Map_StepGroupRisers( progRec_t *rec )
     }
     place = rec->unk_C;
     if ( rec->unk_8 == 0 ) {
-        D_80161BA0[place] -= mainIface->gameState->player->stepX;
-        D_80161BB0[place] -= mainIface->gameState->player->stepZ;
-        if ( D_80161BA0[place] < -192 ) {
-            D_80161BA0[place] = 192;
-            D_80161BB0[place] = mainIface->rand() % 240 - 120;
+        groupXs[place] -= mainIface->gameState->player->stepX;
+        groupYs[place] -= mainIface->gameState->player->stepZ;
+        if ( groupXs[place] < -192 ) {
+            groupXs[place] = 192;
+            groupYs[place] = mainIface->rand() % 240 - 120;
         }
-        if ( D_80161BA0[place] > 192 ) {
-            D_80161BA0[place] = -192;
-            D_80161BB0[place] = mainIface->rand() % 240 - 120;
+        if ( groupXs[place] > 192 ) {
+            groupXs[place] = -192;
+            groupYs[place] = mainIface->rand() % 240 - 120;
         }
-        if ( D_80161BB0[place] < -152 ) {
-            D_80161BB0[place] = 152;
-            D_80161BA0[place] = mainIface->rand() % 320 - 160;
+        if ( groupYs[place] < -152 ) {
+            groupYs[place] = 152;
+            groupXs[place] = mainIface->rand() % 320 - 160;
         }
-        if ( D_80161BB0[place] > 152 ) {
-            D_80161BB0[place] = -152;
-            D_80161BA0[place] = mainIface->rand() % 320 - 160;
+        if ( groupYs[place] > 152 ) {
+            groupYs[place] = -152;
+            groupXs[place] = mainIface->rand() % 320 - 160;
         }
     }
     if ( rec->unk_1E != 0 ) {
@@ -389,8 +389,8 @@ void Map_StepGroupRisers( progRec_t *rec )
             rec->anim->flags = 0x1000;
             rec->anim->resId = 602;
             rec->anim->entry = 3;
-            rec->anim->pos.vx = D_80161BA0[place];
-            rec->anim->pos.vy = D_80161BB0[place];
+            rec->anim->pos.vx = groupXs[place];
+            rec->anim->pos.vy = groupYs[place];
             rec->anim->pos.vz = 0;
             rec->anim->depth = 1;
             rec->unk_14 = mainIface->rand() & 0x1F;
@@ -713,10 +713,10 @@ void Map_StartScreenShade( s32 n )
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
             for ( buf = 0; buf < 2; buf++ ) {
-                poly = &D_80161BC0[buf];
+                poly = &screenShades[buf];
                 poly->tag = 8 << 24;
                 setcode( poly, 0x3A );
-                setStgDrawMode( &D_80161B88[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
+                setStgDrawMode( &screenShadeModes[buf], 0, 1, getTPage( 0, 2, 0, 0 ) );
             }
             return;
         }
@@ -744,7 +744,7 @@ void Map_StepScreenShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     c = rec->unk_10 / 16;
-    poly = &D_80161BC0[buf];
+    poly = &screenShades[buf];
     if ( c < 60 ) {
         setRGB0( poly, 0, 0, 0 );
         setRGB1( poly, c, c, c );
@@ -759,7 +759,7 @@ void Map_StepScreenShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
     addPrim( ot, poly );
-    addPrim( ot, &D_80161B88[buf] );
+    addPrim( ot, &screenShadeModes[buf] );
     if ( rec->unk_10 < 0x780 ) {
         rec->unk_10 += 15;
     }
@@ -1044,7 +1044,7 @@ s32 Map_IsActorGrown( void )
 Map_PutActorsAtPlace
 
 Puts every actor whose definition has the kind in script variable 18 at the
-place the script variable scriptBlock.unk_68 picks (kept in D_801610A4), on its layer
+place the script variable scriptBlock.unk_68 picks (kept in placeIndex), on its layer
 ================
 */
 void Map_PutActorsAtPlace( void )
@@ -1053,11 +1053,11 @@ void Map_PutActorsAtPlace( void )
 
     for ( i = 0; i < mainIface->actorCount; i++ ) {
         if ( mainIface->actors[i].def->kind == mainIface->script->vars[18].n ) {
-            D_801610A4 = mainIface->script->unk_68;
-            mainIface->actors[i].body.x = mainIface->layers[0]->scrollX + D_801610A8[D_801610A4];
+            placeIndex = mainIface->script->unk_68;
+            mainIface->actors[i].body.x = mainIface->layers[0]->scrollX + placeXs[placeIndex];
             mainIface->actors[i].body.z =
-                mainIface->layers[0]->scrollY + D_801610C0[D_801610A4];
-            mainIface->actors[i].body.layer = D_801610D8[D_801610A4];
+                mainIface->layers[0]->scrollY + placeYs[placeIndex];
+            mainIface->actors[i].body.layer = placeDepths[placeIndex];
         }
     }
 }
@@ -1076,10 +1076,10 @@ void Map_PutActorsAtPlaceUp12( void )
 
     for ( i = 0; i < mainIface->actorCount; i++ ) {
         if ( mainIface->actors[i].def->kind == mainIface->script->vars[18].n ) {
-            place = D_801610A4 = mainIface->script->unk_68;
-            mainIface->actors[i].body.x = mainIface->layers[0]->scrollX + D_801610A8[place];
+            place = placeIndex = mainIface->script->unk_68;
+            mainIface->actors[i].body.x = mainIface->layers[0]->scrollX + placeXs[place];
             mainIface->actors[i].body.z =
-                mainIface->layers[0]->scrollY + D_801610C0[place] - 12;
+                mainIface->layers[0]->scrollY + placeYs[place] - 12;
             mainIface->actors[i].body.layer = 0;
         }
     }
@@ -1099,9 +1099,9 @@ void Map_PutActorsAtPlaceUp6( void )
 
     for ( i = 0; i < mainIface->actorCount; i++ ) {
         if ( mainIface->actors[i].def->kind == mainIface->script->vars[18].n ) {
-            place = D_801610A4 = mainIface->script->unk_68;
-            mainIface->actors[i].body.x = mainIface->layers[0]->scrollX + D_801610A8[place];
-            mainIface->actors[i].body.z = mainIface->layers[0]->scrollY + D_801610C0[place] - 6;
+            place = placeIndex = mainIface->script->unk_68;
+            mainIface->actors[i].body.x = mainIface->layers[0]->scrollX + placeXs[place];
+            mainIface->actors[i].body.z = mainIface->layers[0]->scrollY + placeYs[place] - 6;
             mainIface->actors[i].body.layer = 0;
         }
     }

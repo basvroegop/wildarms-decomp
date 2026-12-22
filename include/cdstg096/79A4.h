@@ -1,4 +1,4 @@
-// 79A4.h -- what cdstg096's map unit defines (src/cdstg096/79A4.c; placeholder names, R7)
+// 79A4.h -- what cdstg096's map unit defines (src/cdstg096/79A4.c; invented names, R7)
 
 #ifndef CDSTG096_79A4_H
 #define CDSTG096_79A4_H
@@ -24,11 +24,11 @@ int  main( int argc, char **argv );
 extern mapHandler_t         mapHandlers[7]; // the program's effects, by number
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern s16                  D_80158468[32]; // the actor slots in use (Map_TakeActorSlot)
+extern s16                  takenActorSlots[32]; // the actor slots in use (Map_TakeActorSlot)
 
 // this unit's .data (still asm)
 extern progRec_t            mapRecs[32];    // the effects that run
-extern POLY_FT4             D_801579C0[2][2]; // per buffer: two textured quads
+extern POLY_FT4             mirrorBackdrops[2][2]; // per buffer: two textured quads
                                               // (Map_StartMirrorBackdrop)
 extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
