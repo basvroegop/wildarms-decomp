@@ -331,7 +331,8 @@ typedef struct {
 typedef struct {
     u8      id;             // the low four bits are its kind, the fastDrawDefs record (858BC);
                             // 0xFF = empty
-    u8      cost;           // cost, against the character's mp (Btl_FindAutoFastDraw); fastDrawDef_t.cost
+    u8      cost;           // cost, against the character's mp (Btl_FindAutoFastDraw);
+                            // fastDrawDef_t.cost
 } fastDrawSlot_t;
 
 // The party: character id per slot (gameState.party, partyList, 7EDCC's D_800DD2D8). Copied
@@ -632,8 +633,9 @@ typedef struct {
     fldPlayer_t         *player;        // the player record fldPlayer (= D_801341E8)
     forceRecord_t       forces[3];      // per party slot (= D_801341EC; 858BC reads [2] as
                                         // D_801341F4)
-    s32                 unk_420[3];     // character id per slot, in the order Btl_FormationWinUpdate
-                                        // sets (= D_801341F8)
+    s32                 formation[3];   // the party's character ids in their battle order ("Unit:
+                                        // Change unit formation.", Btl_FormationWinUpdate; 55710
+                                        // builds partyList from it) (= D_801341F8)
     u32                 unk_42C;        // 55710 clears it (= D_80134204)
     u16                 unk_430;        // counted up by 62670 (capped at 9999 by 55710;
                                         // = D_80134208)

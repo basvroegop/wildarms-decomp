@@ -62,10 +62,10 @@ void Btl_FormationWinClose( menuWindow_t *win )
 ================
 Btl_FormationWinUpdate
 
-WINMSG_UPDATE: the party order window. Steps 0-2 pick the member for each new slot
-(formationOld holds those left to pick, formationNew the new order, formationCursors the cursor of each
-step); step 3 confirms and reorders the party. Cancel takes back the last pick, or leaves the
-window on step 0
+WINMSG_UPDATE: the party order window. Steps 0-2 pick the member for each new slot (formationOld
+holds those left to pick, formationNew the new order, formationCursors the cursor of each step);
+step 3 confirms and reorders the party. Cancel takes back the last pick, or leaves the window on
+step 0
 ================
 */
 s32 Btl_FormationWinUpdate( menuWindow_t *win )
@@ -109,11 +109,11 @@ s32 Btl_FormationWinUpdate( menuWindow_t *win )
         case 3:
             for ( i = 2; i >= 0; i-- ) {
                 for ( j = 0; j < partySize; j++ ) {
-                    if ( formationNew[i] >= 0 && formationNew[i] == gameState.unk_420[j] ) {
+                    if ( formationNew[i] >= 0 && formationNew[i] == gameState.formation[j] ) {
                         for ( k = j; k > 0; k-- ) {
-                            gameState.unk_420[k] = gameState.unk_420[k - 1];
+                            gameState.formation[k] = gameState.formation[k - 1];
                         }
-                        gameState.unk_420[k] = formationNew[i];
+                        gameState.formation[k] = formationNew[i];
                         break;
                     }
                 }
@@ -251,7 +251,8 @@ battleMenuWindows[9]'s dispatcher: runs handler msg of btlFormationWinHandlers
 */
 void Btl_FormationWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    btlFormationWinHandlers[msg]( win, arg2, arg3, btlFormationWinPanels, btlFormationWinRects, 2, 2 );
+    btlFormationWinHandlers[msg]( win, arg2, arg3, btlFormationWinPanels, btlFormationWinRects, 2,
+                                  2 );
 }
 
 /* ===== The status window ===== */
@@ -299,7 +300,8 @@ void Btl_StatusWinSetup( menuPanel_t *base )
             }
         }
     }
-    Menu_AddPanels( base, btlStatusWinPanels, btlStatusWinRects, PANELF_NO_SHADOW | PANELF_INSTANT, 2 );
+    Menu_AddPanels( base, btlStatusWinPanels, btlStatusWinRects, PANELF_NO_SHADOW | PANELF_INSTANT,
+                    2 );
 }
 
 /*
@@ -368,8 +370,8 @@ s32 Btl_StatusWinUpdate( menuWindow_t *win )
 Btl_StatusWinDraw
 
 WINMSG_DRAW: the current character's status panel: the gauge (two gouraud quads of
-statusGaugePolys[buf], the part still to come and the whole), its level boxes, the state icons and the
-two value pairs of ch
+statusGaugePolys[buf], the part still to come and the whole), its level boxes, the state icons and
+the two value pairs of ch
 ================
 */
 void Btl_StatusWinDraw( menuWindow_t *win, u_long *ot, s32 buf )
@@ -606,8 +608,8 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
     s32 result;
     s32 prev;
     s32 id;
-    // RULE-EXCEPTION: R30, val holds Menu_GetItemTarget's result and later the swapped entry id, kind
-    // the use kind and later the swapped count: retail keeps each pair in one register ($a0,
+    // RULE-EXCEPTION: R30, val holds Menu_GetItemTarget's result and later the swapped entry id,
+    // kind the use kind and later the swapped count: retail keeps each pair in one register ($a0,
     // $t0), which separate locals do not reproduce
     s32 kind;
     s32 val;
@@ -1097,9 +1099,9 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         texts = D_800C7608[id];
-        Menu_OpenHelp( D_8010E6C0[cursor] != 0xFF ? texts[D_8010E6C0[cursor]] : NULL, changed, win->panel.rect.x,
-                       win->panel.rect.y + win->panel.rect.h - 32, win->panel.rect.w, 32,
-                       PANELF_NO_SHADOW | PANELF_INSTANT );
+        Menu_OpenHelp( D_8010E6C0[cursor] != 0xFF ? texts[D_8010E6C0[cursor]] : NULL, changed,
+                       win->panel.rect.x, win->panel.rect.y + win->panel.rect.h - 32,
+                       win->panel.rect.w, 32, PANELF_NO_SHADOW | PANELF_INSTANT );
     } else {
         Menu_CloseHelp();
     }

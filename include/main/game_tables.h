@@ -387,7 +387,8 @@ extern UnkEntry_8001C8D8 *D_8001C8D8[214];  // by skill id; func_80071740 takes 
                                             // own list is empty
 extern enemySkillDef_t  enemySkillDefs[214]; // by skill id (5BA18, 6C9EC, 8CCB8)
 extern char             *forceHelp[];       // per party id, the help texts of its four Force
-                                            // commands (858BC Btl_ForceWinUpdate: [id * 4 + command])
+                                            // commands (858BC Btl_ForceWinUpdate:
+                                            // [id * 4 + command])
 extern char             *forceNames[13];    // the Force commands, four per character id: "ARM
                                             // Lock On", "Summon Guardian", "Protector", "Fury
                                             // Shot" (Rudy), "Accelerator", .. (Jack), "Mystic",

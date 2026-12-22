@@ -77,8 +77,8 @@ Btl_CeciliaAutoDefend
 
 Has Cecilia (member) defend when she is down to ceciliaDefendPcts of her plan, the party has no
 Mega, Potion or Heal Berry and she cannot pay for "Heal" herself; 1 when it did. 858BC's
-Btl_RudyAutoDefend and Btl_JackAutoDefend are Rudy's and Jack's: they defend while Cecilia can heal them
-(invented name, R7)
+Btl_RudyAutoDefend and Btl_JackAutoDefend are Rudy's and Jack's: they defend while Cecilia can heal
+them (invented name, R7)
 ================
 */
 s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -108,13 +108,13 @@ s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which
 ================
 Btl_CeciliaAutoRecover
 
-Cecilia looks after the party, in the order ceciliaHealOrder, counting the members at 3/4 of
-their HP or less. A member that is down: the Life Rune's Guardian at Force level 3, else (not
-under "Reserve") "Revive" or a Revive Fruit. A member at ceciliaHealPcts of the plan or less:
-diseased (UST_DISEASE) the Life Rune (858BC's Btl_AutoLifeRune), "Restore" or Medicine; else
-Btl_AutoHealRunes and "Heal" or an item (Btl_AutoHealBerryByPlan), the item first when two or more are low.
-With an item and two or more low, the Force at level 1 for every target. Returns 1 (an item), 2
-(a Guardian), 3 (a spell) or 0 (invented name, R7)
+Cecilia looks after the party, in the order ceciliaHealOrder, counting the members at 3/4 of their
+HP or less. A member that is down: the Life Rune's Guardian at Force level 3, else (not under
+"Reserve") "Revive" or a Revive Fruit. A member at ceciliaHealPcts of the plan or less: diseased
+(UST_DISEASE) the Life Rune (858BC's Btl_AutoLifeRune), "Restore" or Medicine; else
+Btl_AutoHealRunes and "Heal" or an item (Btl_AutoHealBerryByPlan), the item first when two or more
+are low. With an item and two or more low, the Force at level 1 for every target. Returns 1 (an
+item), 2 (a Guardian), 3 (a spell) or 0 (invented name, R7)
 ================
 */
 s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -180,7 +180,8 @@ s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 whic
                  && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_RESTORE ) ) {
                 ret = 3;
             }
-            if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_MEDICINE ) ) {
+            if ( ret == 0
+                 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_MEDICINE ) ) {
                 ret = 1;
             }
         } else {

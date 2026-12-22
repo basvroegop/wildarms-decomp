@@ -504,7 +504,7 @@ u_long *func_8006760C( s32 kind, s32 id )
 ================
 func_80067698
 
-Points the battle context at 0x80164000, puts the characters 0..2 in unk_420's slots, clears the
+Points the battle context at 0x80164000, puts the characters 0..2 in gameState.formation, clears the
 counters unk_42C and unk_430 and sets up the two panels of func_8006A590
 ================
 */
@@ -514,7 +514,7 @@ void func_80067698( void )
 
     btlCtx = (btlCtx_t *)0x80164000;
     for ( i = 2; i >= 0; i-- ) {
-        gameState.unk_420[i] = i;
+        gameState.formation[i] = i;
     }
     Game_InitForces();
     gameState.unk_430 = 0;
@@ -926,8 +926,8 @@ void func_800680DC( btlCtx_t *ctx )
 ================
 func_80068108
 
-Rebuilds the party list partyList from unk_420: the characters there that are in the party, in
-the order of unk_420, then -1
+Rebuilds the party list partyList from gameState.formation: the characters there that are in the
+party, in the order of formation, then -1
 ================
 */
 void func_80068108( void )
@@ -939,8 +939,8 @@ void func_80068108( void )
     n = 0;
     for ( i = 0; i < 3; i++ ) {
         for ( j = 0; j < partySize; j++ ) {
-            if ( gameState.unk_420[i] == gameState.party.ids[j] ) {
-                partyList.ids[n++] = gameState.unk_420[i];
+            if ( gameState.formation[i] == gameState.party.ids[j] ) {
+                partyList.ids[n++] = gameState.formation[i];
             }
         }
     }
@@ -2524,9 +2524,9 @@ void Btl_PadCamera( s32 pad, btlCtx_t *ctx )
 ================
 Btl_PrintCamera
 
-With system flag 0x40000000, prints the battle's btlEncounter, btlBackdropId and camShotKind and the two
-camera points (ctx->cam.moves[0] and cam.moves[1]) into ot from prim; returns the next
-free primitive. The distance and the two angles between the points are computed and dropped
+With system flag 0x40000000, prints the battle's btlEncounter, btlBackdropId and camShotKind and the
+two camera points (ctx->cam.moves[0] and cam.moves[1]) into ot from prim; returns the next free
+primitive. The distance and the two angles between the points are computed and dropped
 ================
 */
 void *Btl_PrintCamera( u_long *ot, void *prim )

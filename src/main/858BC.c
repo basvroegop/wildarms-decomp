@@ -1,7 +1,7 @@
-// 858BC.c -- the battle menu's Force window (battleMenuWindows[10]), the TMD converter for battle
-// models, the monsters' AI (monsterAiFns) and the party's Auto Battle: the lists and helpers, Rudy's
-// plans and most of Jack's (the rest in 8ACEC.c, Cecilia's in 8B14C.c) (invented names, R7;
-// reports/units.md section 5)
+// 858BC.c -- the battle menu's Force window (battleMenuWindows[10]), the TMD converter for
+// battle models, the monsters' AI (monsterAiFns) and the party's Auto Battle: the lists and
+// helpers, Rudy's plans and most of Jack's (the rest in 8ACEC.c, Cecilia's in 8B14C.c) (invented
+// names, R7; reports/units.md section 5)
 
 #define FUNC_8007EA84_UNPROTOTYPED  // Btl_ForceWinUpdate (R25, decision A)
 
@@ -1131,8 +1131,8 @@ s32 Btl_TargetMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )
             if ( Btl_Chance( 100, 50 ) ) {
                 group = ctx->group;
             } else {
-                // RULE-EXCEPTION: R30, as Btl_TargetMonsterCmdSlot: one register for the list position
-                // and the group it holds
+                // RULE-EXCEPTION: R30, as Btl_TargetMonsterCmdSlot: one register for the list
+                // position and the group it holds
                 group = ctx->groups.count != 0 ? rand() % ctx->groups.count : 0;
                 group = ctx->groups.ids[group];
             }
@@ -1553,7 +1553,8 @@ s32 Btl_AutoHealBerry( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 id, s32
                    s32 plan, s32 ret )
 {
     if ( ret == 0 ) {
-        if ( target->maxHp - target->hp >= 1000 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_POTION_BERRY ) ) {
+        if ( target->maxHp - target->hp >= 1000
+             && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_POTION_BERRY ) ) {
             ret = 1;
         }
         if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_HEAL_BERRY ) ) {
@@ -1575,14 +1576,16 @@ s32 Btl_AutoHealBerryDefense( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 
                    s32 plan, s32 ret )
 {
     if ( ret == 0 ) {
-        if ( target->maxHp - target->hp >= 3000 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_MEGA_BERRY ) ) {
+        if ( target->maxHp - target->hp >= 3000
+             && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_MEGA_BERRY ) ) {
             ret = 1;
         }
         if ( ret == 0 && target->maxHp - target->hp < 500
              && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_HEAL_BERRY ) ) {
             ret = 1;
         }
-        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_POTION_BERRY ) ) {
+        if ( ret == 0
+             && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_POTION_BERRY ) ) {
             ret = 1;
         }
     }
@@ -1649,7 +1652,8 @@ s32 Btl_AutoLoveRune( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 wh
             Btl_SetGuardianCmd( ctx, 2, which, RUNE_COUNT + ITEM_LOVE_RUNE - ITEM_FIRST_RUNE );
             Btl_SetForce( ctx, 2, n - 1 );
             ret = 2;
-        } else if ( ( n = Btl_GetAutoForce( unit, gameState.forces[member].known, FORCE_SUMMON ) ) != 0 ) {
+        } else if ( ( n = Btl_GetAutoForce( unit, gameState.forces[member].known,
+                                            FORCE_SUMMON ) ) != 0 ) {
             Btl_SetGuardianCmd( ctx, member, which, ITEM_LOVE_RUNE - ITEM_FIRST_RUNE );
             Btl_SetForce( ctx, member, n - 1 );
             ret = 2;
@@ -1677,7 +1681,8 @@ s32 Btl_AutoLifeRune( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 wh
             Btl_SetGuardianCmd( ctx, 2, which, RUNE_COUNT + ITEM_LIFE_RUNE - ITEM_FIRST_RUNE );
             Btl_SetForce( ctx, 2, n - 1 );
             ret = 2;
-        } else if ( ( n = Btl_GetAutoForce( unit, gameState.forces[member].known, FORCE_SUMMON ) ) != 0 ) {
+        } else if ( ( n = Btl_GetAutoForce( unit, gameState.forces[member].known,
+                                            FORCE_SUMMON ) ) != 0 ) {
             Btl_SetGuardianCmd( ctx, member, which, ITEM_LIFE_RUNE - ITEM_FIRST_RUNE );
             Btl_SetForce( ctx, member, n - 1 );
             ret = 2;
@@ -1725,7 +1730,8 @@ s32 Btl_AutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
 {
     Btl_ClearCmds( 0, 4, unit->slot );
     if ( Btl_TestBit( unit->stateBits, UST_NULLIFY ) || Btl_TestBit( unit->stateBits, UST_SLEEP )
-         || Btl_TestBit( unit->stateBits, UST_CONFUSION ) || Btl_TestBit( unit->stateBits, UST_RAGE ) ) {
+         || Btl_TestBit( unit->stateBits, UST_CONFUSION )
+         || Btl_TestBit( unit->stateBits, UST_RAGE ) ) {
         return;
     }
     switch ( unit->slot ) {
@@ -1757,7 +1763,8 @@ s32 Btl_PickAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
     s16 group;
     s16 slot;
 
-    if ( Btl_TestBit( unit->stateBits, UST_NULLIFY ) || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
+    if ( Btl_TestBit( unit->stateBits, UST_NULLIFY )
+         || Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
         return;
     }
     if ( Btl_TestBit( unit->stateBits, UST_CONFUSION ) ) {
@@ -1872,7 +1879,8 @@ s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
         if ( target == NULL || target->hp != 0 ) {
             continue;
         }
-        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_REVIVE_FRUIT ) ) {
+        if ( ret == 0
+             && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_REVIVE_FRUIT ) ) {
             ret = 1;
         }
         if ( ret != 0 ) {
@@ -1895,7 +1903,8 @@ s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
         }
         if ( Btl_TestBit( target->stateBits, UST_DISEASE ) ) {
             ret = Btl_AutoLifeRune( ctx, unit, member, id, which, plan, ret );
-            if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_MEDICINE ) ) {
+            if ( ret == 0
+                 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_MEDICINE ) ) {
                 ret = 1;
             }
         } else {
@@ -2389,7 +2398,8 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
         if ( target == NULL || target->hp != 0 ) {
             continue;
         }
-        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_REVIVE_FRUIT ) ) {
+        if ( ret == 0
+             && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_REVIVE_FRUIT ) ) {
             ret = 1;
         }
         if ( ret != 0 ) {
@@ -2423,7 +2433,8 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
                     ret = 3;
                 }
             }
-            if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_MEDICINE ) ) {
+            if ( ret == 0
+                 && Btl_AutoUseItem( ctx, member, which, GROUP_PARTY, id, ITEM_MEDICINE ) ) {
                 ret = 1;
             }
         } else {
@@ -2679,7 +2690,8 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32
     for ( i = 0; i < 3; i++ ) {
         n = Btl_ListAutoFastDraws( jackBalancedMasks[i] );
         for ( j = 0; j < n; j++ ) {
-            if ( D_8010E6C0[j] < 16 && Btl_CheckFastDrawTarget( ctx, unit, id = D_8010E6C0[j] ) != -1 ) {
+            if ( D_8010E6C0[j] < 16
+                 && Btl_CheckFastDrawTarget( ctx, unit, id = D_8010E6C0[j] ) != -1 ) {
                 i = 3;
                 break;
             }

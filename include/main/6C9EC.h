@@ -124,8 +124,8 @@ void Btl_PickAttack( menuWindow_t *win, s32 slot, s32 which );
 #endif
 void Btl_PickDefend( menuWindow_t *win, s32 slot, s32 which );
 // RULE-EXCEPTION: R25, no parameter list: the definition takes ( menuWindow_t *win, s32 slot,
-// s32 id, s32 target, s32 kind ); its only caller, 83188's Btl_SkillWinUpdate, passes five arguments
-// three times and four once (retail stores no fifth argument before that call)
+// s32 id, s32 target, s32 kind ); its only caller, 83188's Btl_SkillWinUpdate, passes five
+// arguments three times and four once (retail stores no fifth argument before that call)
 void Btl_PickSkill();
 void func_8007EC70( menuWindow_t *win, s32 slot, s32 id, s32 which );
 void Btl_PickItem( menuWindow_t *win, s32 slot, s32 id, s32 target, s32 which, s32 group );
