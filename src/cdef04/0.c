@@ -68,7 +68,7 @@ s32 Btl_FxFuryShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C168
 
 Command callback that does nothing. Main uses this address only for another overlay's effect
-(cdef12, 7762C), so its role is open and it keeps its placeholder
+(cdef11's Btl_FxSaintHit, 7762C), so its role is open and it keeps its placeholder
 ================
 */
 s32 func_8017C168( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )

@@ -485,7 +485,8 @@ s32 Btl_ItemCmdHealBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all
 ================
 Btl_ItemCmdPotionBerry
 
-The Potion Berry's command (itemCmds): as the Heal Berry's, with effect func_8017C2B4
+The Potion Berry's command (itemCmds): as the Heal Berry's, with cdef06's Btl_FxPotionBerry
+(func_8017C2B4 here: that address is another function in other overlays)
 ================
 */
 s32 Btl_ItemCmdPotionBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )

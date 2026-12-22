@@ -22,8 +22,9 @@ menuRing_t battleMenuRing;
 ================
 Btl_ItemCmdBulletClip
 
-The Bullet Clip's command (itemCmds): starts the battle overlay's effect func_8017C65C on the first
-party member (Rudy), then waits until no effect is left (btlEffectsLeft)
+The Bullet Clip's command (itemCmds): starts cdef06's Btl_FxBulletClip (func_8017C65C here: that
+address is another function in other overlays) on the first party member (Rudy), then waits until no
+effect is left (btlEffectsLeft)
 ================
 */
 s32 Btl_ItemCmdBulletClip( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )

@@ -27,7 +27,8 @@
 extern u8          rainbowCluts[7];         // the CLUT rows of "Negative Rainbow!"'s models
 extern u8          rainbowSprites[7];       // the sprites beside them
 extern CVECTOR     lightBackColor;          // the back colour the handlers set
-extern u16         invertCluts[4][256];     // Btl_EffectInvert's CLUT rows: 0..2 saved, 3 the work row
+extern u16         invertCluts[4][256];     // Btl_EffectInvert's CLUT rows: 0..2 saved, 3 the
+                                            // work row
 
 /* ===== The enemy skills' hits ===== */
 

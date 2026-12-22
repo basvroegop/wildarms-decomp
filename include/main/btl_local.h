@@ -1143,21 +1143,20 @@ extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches
 // R7); the rest keep func_8017xxxx, with the overlay's name in a comment where it has one.
 #ifndef BTL_OVERLAY
 //
-// the battle overlay (not split yet)
+// the battle overlays: cdef06's effects of the items (7D52C, 7EDCC)
 //
 s32  Card_PollEvents( void );         // reads the controllers in battle; 0 lets Sys_ReadPads
                                     // (13CAC) read them
 void Btl_FxHealBerry( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C2B4( btlCtx_t *ctx, btlUnit_t *target );
+void func_8017C2B4( btlCtx_t *ctx, btlUnit_t *target );     // cdef06: Btl_FxPotionBerry
 void Btl_FxMegaBerry( btlCtx_t *ctx, btlUnit_t *target );
 void Btl_FxMagicCarrot( btlCtx_t *ctx, btlUnit_t *target );
 void Btl_FxReviveFruit( btlCtx_t *ctx, btlUnit_t *target );
 void Btl_FxFullRevive( btlCtx_t *ctx, btlUnit_t *target );
-void Btl_FxCure( btlCtx_t *ctx, btlUnit_t *target, s32 arg2 );
-void Btl_FxNectar( btlCtx_t *ctx, btlUnit_t *target, u8 arg2 );
+void Btl_FxCure( btlCtx_t *ctx, btlUnit_t *target, s32 item );
+void Btl_FxNectar( btlCtx_t *ctx, btlUnit_t *target, u8 item );
 void Btl_FxSheriffWhop( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C65C( btlCtx_t *ctx, btlUnit_t *target );
-
+void func_8017C65C( btlCtx_t *ctx, btlUnit_t *target );     // cdef06: Btl_FxBulletClip
 
 // cdef04's effects of the Force commands "Fury Shot" and "Mystic", which Btl_PartyAim (712B4)
 // starts on a target
@@ -1167,10 +1166,12 @@ void Btl_FxMystic( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 // command callbacks (btlActFn_t) that 7762C's handlers pass to its drivers, and that
 // 7D52C's enemySkillKinds lists
 void func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-                                    // cdef04: Btl_FxLockOn, which Btl_PartyAim (712B4) calls
+                                    // cdef04: Btl_FxLockOn, which Btl_PartyAim (712B4) calls;
+                                    // cdef12: Btl_FxRainbow; cdef05: Btl_FxEnemyAttack
 void Btl_FxSaint( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxFlashStart( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C07C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+                                    // cdef09: Btl_FxFlash; cdef05: Btl_FxEnemyAilment
 void Btl_FxSaintHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxBreak( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxLifeDrain( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -1201,6 +1202,7 @@ void Btl_FxSuction( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxHide( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxHiRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CBF4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+                                    // cdef10: Btl_FxHiHeal
 void Btl_FxRestore( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxHeal( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -1211,6 +1213,7 @@ void Btl_FxAntiMagic( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxBomb( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxFreezeHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CF28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+                                    // cdef08: Btl_FxDispell
 void Btl_FxSoulGuard( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxDispellHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -1218,6 +1221,7 @@ void Btl_FxLockState( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxSilence( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxSilenceHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017D368( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+                                    // cdef07: Btl_FxRage
 void Btl_FxVortex( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxAirScreen( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );

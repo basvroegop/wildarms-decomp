@@ -3855,15 +3855,16 @@ armNames = 0x80015DD0;
 // three pointers: [1], [2] the Shift-JIS titles of a save (UT0.OVR's func_801B8794)
 saveTitles = 0x80019978; // size:0xC
 
-// ===== Battle overlay (loaded at 0x8017C000, not split yet) =====
+// ===== Battle overlays (loaded at 0x8017C000: modules cdefNN and cdgdNN) =====
 // Functions that 7762C's command handlers pass to its drivers as callbacks (called through the
-// pointer with ctx, unit, target); placeholder names, the overlay's code is not in this module.
+// pointer with ctx, unit, target); placeholder names, because other overlays have another function at
+// the address: cdef09's Btl_FxFlash, cdef10's Btl_FxHiHeal, cdef08's Btl_FxDispell, cdef07's Btl_FxRage
 func_8017C07C = 0x8017C07C; // type:func
 func_8017CBF4 = 0x8017CBF4; // type:func
 func_8017CF28 = 0x8017CF28; // type:func
 func_8017D368 = 0x8017D368; // type:func
-// Overlay functions with invented names (R7) that 7762C and 712B4 call: addresses main uses for one
-// overlay only, so they have its name (config/symbols.cdefNN.txt). cdef04
+// Overlay functions with invented names (R7) that 7762C, 712B4, 7D52C and 7EDCC call: addresses main
+// uses for one overlay only, so they have its name (config/symbols.cdefNN.txt). cdef04
 Btl_FxFuryShot = 0x8017C0B4; // type:func
 Btl_FxMystic = 0x8017C170; // type:func
 // cdef02

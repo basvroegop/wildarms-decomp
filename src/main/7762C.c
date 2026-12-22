@@ -2682,7 +2682,8 @@ s32 Btl_SpellCmdBlow( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_SpellCmdRage
 
-spellCmds handler of "Rage", "Anger": runs Btl_RunSupportSpell (invented name, R7)
+spellCmds handler of "Rage", "Anger": runs Btl_RunSupportSpell (invented name, R7) with cdef07's
+Btl_FxRage (func_8017D368 here: that address is another function in other overlays)
 ================
 */
 s32 Btl_SpellCmdRage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -2808,6 +2809,8 @@ s32 Btl_SpellCmdFreeze( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 Btl_SpellCmdDispell
 
 spellCmds handler of "Dispell", "Eraser", "Hi-Dispell": runs Btl_RunStateSpell (invented name, R7)
+with cdef08's Btl_FxDispell (func_8017CF28 here: that address is another function in other
+overlays)
 ================
 */
 s32 Btl_SpellCmdDispell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -2833,7 +2836,8 @@ s32 Btl_SpellCmdPrison( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_SpellCmdFlash
 
-spellCmds handler of "Flash": runs Btl_RunStateSpell (invented name, R7)
+spellCmds handler of "Flash": runs Btl_RunStateSpell (invented name, R7) with cdef09's Btl_FxFlash
+(func_8017C07C here: that address is another function in other overlays)
 ================
 */
 s32 Btl_SpellCmdFlash( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -2977,7 +2981,8 @@ s32 Btl_SpellCmdHiRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_SpellCmdHiHeal
 
-spellCmds handler of "Hi-Heal", "Hi-Remedy": runs Btl_RunSupportSpell (invented name, R7)
+spellCmds handler of "Hi-Heal", "Hi-Remedy": runs Btl_RunSupportSpell (invented name, R7) with
+cdef10's Btl_FxHiHeal (func_8017CBF4 here: that address is another function in other overlays)
 ================
 */
 s32 Btl_SpellCmdHiHeal( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -3125,7 +3130,8 @@ s32 Btl_SpellCmdBanish( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_SpellCmdRainbow
 
-spellCmds handler of "Rainbow", "Hi Rainbow": runs Btl_RunAttackSpell (invented name, R7)
+spellCmds handler of "Rainbow", "Hi Rainbow": runs Btl_RunAttackSpell (invented name, R7) with
+cdef12's Btl_FxRainbow (func_8017C000 here: that address is another function in other overlays)
 ================
 */
 s32 Btl_SpellCmdRainbow( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
