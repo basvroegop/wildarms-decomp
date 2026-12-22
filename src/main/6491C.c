@@ -452,8 +452,8 @@ held:
             mdl->cell++;
         } else {
             quad = ctx->quadCount;
-            entry = &quadLists[0].unk_4[quad];
-            p = &entry->unk_0[buf];
+            entry = &quadLists[0].quads[quad];
+            p = &entry->poly[buf];
             p->tpage = cell->tpage;
             p->clut = cell->clut;
             p->code = ( p->code & ~2 ) | cell->flags;

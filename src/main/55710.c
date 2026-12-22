@@ -677,9 +677,9 @@ void Btl_InitCtx( btlCtx_t *ctx )
         pool += 512 * sizeof( POLY_F3 );
         btlLinePrims[i] = (LINE_G2 *)pool;
     }
-    quadLists[1].unk_2 = 1;
-    quadLists[1].unk_0 = 0;
-    pool = (u8 *)quadLists[1].unk_4;
+    quadLists[1].used = 1;
+    quadLists[1].count = 0;
+    pool = (u8 *)quadLists[1].quads;
     btlAnimObjs = (btlAnimObj_t *)pool;
     pool += 72 * sizeof( btlAnimObj_t );
     btlModels = (btlModel_t *)pool;
@@ -1459,7 +1459,7 @@ void Btl_RestoreFieldQuads( void )
 
     for ( i = 0; i < 256; i++ ) {
         for ( j = 0; j < 2; j++ ) {
-            SetPolyFT4( &quadLists[1].unk_4[i].unk_0[j] );
+            SetPolyFT4( &quadLists[1].quads[i].poly[j] );
         }
     }
 }

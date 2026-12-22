@@ -103,14 +103,14 @@ void Fld_SetCullBounds( void )
     cullTop = top - 32;
     cullRight = w / 2 + 32;
     cullBottom = h / 2 + 64;
-    cullWin0Left = left - 32 + fldWindows[0].unk_8;
-    cullWin0Top = top - 32 + fldWindows[0].unk_A;
-    cullWin0Right = left + 32 + fldWindows[0].unk_8 + fldWindows[0].unk_4 * 16;
-    cullWin0Bottom = top + 64 + fldWindows[0].unk_A + fldWindows[0].unk_6 * 16;
-    cullWin1Left = left - 32 + fldWindows[1].unk_8;
-    cullWin1Top = top - 32 + fldWindows[1].unk_A;
-    cullWin1Right = left + 32 + fldWindows[1].unk_8 + fldWindows[1].unk_4 * 16;
-    cullWin1Bottom = top + 64 + fldWindows[1].unk_A + fldWindows[1].unk_6 * 16;
+    cullWin0Left = left - 32 + fldWindows[0].x;
+    cullWin0Top = top - 32 + fldWindows[0].y;
+    cullWin0Right = left + 32 + fldWindows[0].x + fldWindows[0].w * 16;
+    cullWin0Bottom = top + 64 + fldWindows[0].y + fldWindows[0].h * 16;
+    cullWin1Left = left - 32 + fldWindows[1].x;
+    cullWin1Top = top - 32 + fldWindows[1].y;
+    cullWin1Right = left + 32 + fldWindows[1].x + fldWindows[1].w * 16;
+    cullWin1Bottom = top + 64 + fldWindows[1].y + fldWindows[1].h * 16;
 }
 
 /*

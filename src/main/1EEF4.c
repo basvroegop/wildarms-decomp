@@ -3747,7 +3747,7 @@ s32 Fld_RunPlayer( s32 v )
         v = Fld_StepLift( game, v, &walk );
         func_80044F88( body );
         windowsOn = fldMap.header->unk_9 && walk == 0 && pl->dash.state == 0
-                     && pl->act.state == 0 && screenFade.unk_0 == 0
+                     && pl->act.state == 0 && screenFade.mode == 0
                      && !( D_800D2C50 & 0x40000006 );
         if ( ( D_800D2C50 & 0x2 ) && D_800D2DC0 ) {
             windowsOn = 1;
@@ -3772,8 +3772,8 @@ s32 Fld_RunPlayer( s32 v )
             if ( ( gameState.leader->body.flags & 0x1 ) && pl->knock.state == 0
                  && !( gameState.leader->body.flags & 0x80 ) && Fld_GetFootprints()
                  && VSYNC_EVERY( 7 ) ) {
-                Fld_SpawnEffect( 5, 0x25A, ( ( D_801322B8.unk_0 & 0xF ) >> 3 ) + 7, body->x,
-                               body->z, body->y, body->dir, body->layer, -1 );
+                Fld_SpawnEffect( FLDFX_FOOTPRINT, 0x25A, ( ( D_801322B8.unk_0 & 0xF ) >> 3 ) + 7,
+                                 body->x, body->z, body->y, body->dir, body->layer, -1 );
             }
             if ( pl->unk_10 ) {
                 kind = -1;
@@ -3784,7 +3784,7 @@ s32 Fld_RunPlayer( s32 v )
                 dir = body->dir;
                 layer = body->layer;
                 if ( flags & 0x1 ) {
-                    kind = 2;
+                    kind = FLDFX_SCATTER;
                     res = 0x25A;
                     entry = 1;
                     if ( pl->knock.state ) {
@@ -3830,8 +3830,8 @@ s32 Fld_RunPlayer( s32 v )
                     res = 0x25A;
                     entry = 0x2E;
                 }
-                if ( ( flags & 0x40 ) && Fld_CountEffects( 12 ) == 0 ) {
-                    kind = 12;
+                if ( ( flags & 0x40 ) && Fld_CountEffects( FLDFX_ORBIT ) == 0 ) {
+                    kind = FLDFX_ORBIT;
                     res = 0x25A;
                     entry = 0x11;
                 }
@@ -3926,8 +3926,8 @@ s32 Fld_RunPlayer( s32 v )
     leaderShadow.flags &= 0x3FFF;
     if ( windowsOn ) {
         if ( fldLayers[1].flags & LAYERF_WINDOW0 ) {
-            wx = body->x - fldWindows[0].unk_0 * 16 + fldWindows[0].unk_8 - viewW / 2;
-            wz = body->z - fldWindows[0].unk_2 * 16 - 8 + fldWindows[0].unk_A - viewH / 2;
+            wx = body->x - fldWindows[0].tileX * 16 + fldWindows[0].x - viewW / 2;
+            wz = body->z - fldWindows[0].tileZ * 16 - 8 + fldWindows[0].y - viewH / 2;
             if ( cullWin0Left < wx && wx < cullWin0Right
                  && cullWin0Top < wz && wz < cullWin0Bottom ) {
                 body->flags |= 0x10000;
@@ -3936,8 +3936,8 @@ s32 Fld_RunPlayer( s32 v )
             }
         }
         if ( fldLayers[1].flags & LAYERF_WINDOW1 ) {
-            wx = body->x - fldWindows[1].unk_0 * 16 + fldWindows[1].unk_8 - viewW / 2;
-            wz = body->z - fldWindows[1].unk_2 * 16 - 8 + fldWindows[1].unk_A - viewH / 2;
+            wx = body->x - fldWindows[1].tileX * 16 + fldWindows[1].x - viewW / 2;
+            wz = body->z - fldWindows[1].tileZ * 16 - 8 + fldWindows[1].y - viewH / 2;
             if ( cullWin1Left < wx && wx < cullWin1Right
                  && cullWin1Top < wz && wz < cullWin1Bottom ) {
                 body->flags |= 0x20000;
@@ -4024,18 +4024,18 @@ void Fld_RunFrame( u_long **ot, s32 buf )
         }
     }
     if ( game->leader->body.flags & 0x10000 ) {
-        fldWindows[0].unk_C = fldWindows[0].unk_8
-                              + ( game->leader->body.x - fldWindows[0].unk_0 * 16 )
+        fldWindows[0].unk_C = fldWindows[0].x
+                              + ( game->leader->body.x - fldWindows[0].tileX * 16 )
                               - viewW / 2;
-        fldWindows[0].unk_E = game->leader->body.z - fldWindows[0].unk_2 * 16 - 8
-                              + fldWindows[0].unk_A - viewH / 2;
+        fldWindows[0].unk_E = game->leader->body.z - fldWindows[0].tileZ * 16 - 8
+                              + fldWindows[0].y - viewH / 2;
     }
     if ( game->leader->body.flags & 0x20000 ) {
-        fldWindows[1].unk_C = fldWindows[1].unk_8
-                              + ( game->leader->body.x - fldWindows[1].unk_0 * 16 )
+        fldWindows[1].unk_C = fldWindows[1].x
+                              + ( game->leader->body.x - fldWindows[1].tileX * 16 )
                               - viewW / 2;
-        fldWindows[1].unk_E = game->leader->body.z - fldWindows[1].unk_2 * 16 - 8
-                              + fldWindows[1].unk_A - viewH / 2;
+        fldWindows[1].unk_E = game->leader->body.z - fldWindows[1].tileZ * 16 - 8
+                              + fldWindows[1].y - viewH / 2;
     }
     if ( draw ) {
         y = game->leader->body.y >> 5;
@@ -4044,7 +4044,7 @@ void Fld_RunFrame( u_long **ot, s32 buf )
             pl->view.scale.vx = game->leaderMove->fallScaleX;
             pl->view.scale.vy = game->leaderMove->fallScaleY;
             Fld_RunAnim( &pl->anim, y, game->leaderMove->unk_18 ? 0x1FA : 0x1F8,
-                           &pl->view );
+                         &pl->view );
         } else if ( game->leader->body.flags & 0x40 ) {
             pl->view = *pl->layer->view;
             pl->view.scale.vx = game->leaderMove->scale.x;

@@ -784,8 +784,8 @@ void Fld_PlaceActors( void )
             actor->body.dir = actor->body.facing = gameState.places[i].body.dir;
             if ( fldMap.header->unk_9 != 0 ) {
                 win = &fldWindows[n];
-                win->unk_0 = actor->body.x / 16 - win->unk_4 / 2;
-                win->unk_2 = actor->body.z / 16 - win->unk_6 / 2;
+                win->tileX = actor->body.x / 16 - win->w / 2;
+                win->tileZ = actor->body.z / 16 - win->h / 2;
                 fldLayers[1].flags |= LAYERF_DRAWN;
                 switch ( n ) {
                 case 0:
@@ -1455,9 +1455,9 @@ void Fld_ActorWander( fldActor_t *actor )
     if ( windowsOn != 0 && ( fldLayers[1].flags & LAYERF_WINDOWS ) ) {
         in = 0;
         if ( fldLayers[1].flags & LAYERF_WINDOW0 ) {
-            sx = place.body.x - fldWindows[0].unk_0 * 16 + fldWindows[0].unk_8
+            sx = place.body.x - fldWindows[0].tileX * 16 + fldWindows[0].x
                 - viewW / 2;
-            sy = place.body.z - fldWindows[0].unk_2 * 16 - 8 + fldWindows[0].unk_A
+            sy = place.body.z - fldWindows[0].tileZ * 16 - 8 + fldWindows[0].y
                 - viewH / 2;
             if ( cullWin0Left < sx && sx < cullWin0Right
                  && cullWin0Top < sy && sy < cullWin0Bottom ) {
@@ -1465,9 +1465,9 @@ void Fld_ActorWander( fldActor_t *actor )
             }
         }
         if ( fldLayers[1].flags & LAYERF_WINDOW1 ) {
-            sx = place.body.x - fldWindows[1].unk_0 * 16 + fldWindows[1].unk_8
+            sx = place.body.x - fldWindows[1].tileX * 16 + fldWindows[1].x
                 - viewW / 2;
-            sy = place.body.z - fldWindows[1].unk_2 * 16 - 8 + fldWindows[1].unk_A
+            sy = place.body.z - fldWindows[1].tileZ * 16 - 8 + fldWindows[1].y
                 - viewH / 2;
             if ( cullWin1Left < sx && sx < cullWin1Right
                  && cullWin1Top < sy && sy < cullWin1Bottom ) {
@@ -2156,8 +2156,8 @@ void Fld_UpdateActors( void )
         actor->body.flags &= ~0x30000;
         anim->flags &= 0x3FFF;
         if ( win1 ) {
-            sx = actor->body.x - area1->unk_0 * 16 + area1->unk_8 - viewW / 2;
-            sz = actor->body.z - area1->unk_2 * 16 - 8 + area1->unk_A
+            sx = actor->body.x - area1->tileX * 16 + area1->x - viewW / 2;
+            sz = actor->body.z - area1->tileZ * 16 - 8 + area1->y
                  - viewH / 2;
             if ( left1 < sx && sx < right1 && top1 < sz && sz < bottom1 ) {
                 actor->body.flags |= 0x10000;
@@ -2165,8 +2165,8 @@ void Fld_UpdateActors( void )
             }
         }
         if ( win2 ) {
-            sx = actor->body.x - area2->unk_0 * 16 + area2->unk_8 - viewW / 2;
-            sz = actor->body.z - area2->unk_2 * 16 - 8 + area2->unk_A
+            sx = actor->body.x - area2->tileX * 16 + area2->x - viewW / 2;
+            sz = actor->body.z - area2->tileZ * 16 - 8 + area2->y
                  - viewH / 2;
             if ( left2 < sx && sx < right2 && top2 < sz && sz < bottom2 ) {
                 actor->body.flags |= 0x20000;
@@ -2261,17 +2261,17 @@ void Fld_DrawActors( u_long *ot, s32 buf )
         }
         if ( windowsOn != 0 ) {
             if ( flags & 0x10000 ) {
-                win0->unk_C = win0->unk_8
-                                      + ( body->x - win0->unk_0 * 16 )
+                win0->unk_C = win0->x
+                                      + ( body->x - win0->tileX * 16 )
                                       - viewW / 2;
-                win0->unk_E = body->z - win0->unk_2 * 16 - 8 + win0->unk_A
+                win0->unk_E = body->z - win0->tileZ * 16 - 8 + win0->y
                                       - viewH / 2;
             }
             if ( flags & 0x20000 ) {
-                win1->unk_C = win1->unk_8
-                                      + ( body->x - win1->unk_0 * 16 )
+                win1->unk_C = win1->x
+                                      + ( body->x - win1->tileX * 16 )
                                       - viewW / 2;
-                win1->unk_E = body->z - win1->unk_2 * 16 - 8 + win1->unk_A
+                win1->unk_E = body->z - win1->tileZ * 16 - 8 + win1->y
                                       - viewH / 2;
             }
         }

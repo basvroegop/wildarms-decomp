@@ -3496,7 +3496,7 @@ void Fld_StartTool( gameState_t *game, s32 kind )
     if ( worldMode == 0 && D_800D2C38 == 0 && kind != 0xFF && player->act.state == 0
          && !Fld_IsPlayerBusy() && player->dash.state == 0 && player->lift.actor == 0
          && !( game->leader->body.flags & 0x80 ) && !( player->attr & 0x8E000 )
-         && ( player->act.kind != TOOL_HANPAN || !Fld_CountEffects( 0x10 ) ) ) {
+         && ( player->act.kind != TOOL_HANPAN || !Fld_CountEffects( FLDFX_HANPAN ) ) ) {
         player->act.state = 1;
         player->act.kind = kind;
         return;
@@ -3558,9 +3558,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
     D_8010DFB8.unk_0[13].n = act->kind;
     switch ( act->kind ) {
     case TOOL_BOMBS:
-        Fld_SpawnEffect( 3, 0x25A, 2, leader->body.x, leader->body.z, leader->body.y,
-                       pl->knock.state != 0 ? -1 : leader->body.dir, leader->body.layer,
-                       -1 );
+        Fld_SpawnEffect( FLDFX_BOMBS, 0x25A, 2, leader->body.x, leader->body.z, leader->body.y,
+                         pl->knock.state != 0 ? -1 : leader->body.dir, leader->body.layer, -1 );
         act->state = 0;
         break;
     case TOOL_RADAR:
@@ -3569,8 +3568,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             x = game->leader->body.x;
             z = game->leader->body.z;
             for ( i = 0; i < 20; i++ ) {
-                Fld_SpawnEffect( 0x13, 0x25A, 0x2E, x + D_800C8554[i], z + D_800C857C[i],
-                               leader->body.y, -1, leader->body.layer, -1 );
+                Fld_SpawnEffect( FLDFX_RADAR, 0x25A, 0x2E, x + D_800C8554[i], z + D_800C857C[i],
+                                 leader->body.y, -1, leader->body.layer, -1 );
             }
             act->state = -1;
         } else if ( D_800D2F24 == 0 ) {
@@ -3582,11 +3581,11 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                      && Fld_ActorDefFlagOff( actor->def ) ) {
                     if ( actor->body.flags & 1 ) {
                         // BUG: z is not set on this path (retail passes whatever $s2 holds)
-                        n = Fld_SpawnEffect( 0x14, 0x25A, 0x23,
-                                           actor->body.z + actor->body.centreZ, z,
-                                           actor->body.y, -1, actor->body.layer, i );
+                        n = Fld_SpawnEffect( FLDFX_RADAR_MARK, 0x25A, 0x23,
+                                             actor->body.z + actor->body.centreZ, z, actor->body.y,
+                                             -1, actor->body.layer, i );
                         if ( n >= 0 ) {
-                            Fld_GetEffect( n )->unk_0.loops = 3;
+                            Fld_GetEffect( n )->anim.loops = 3;
                         }
                     }
                     Snd_Play( 0x28 );
@@ -3614,12 +3613,12 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                     if ( pl->unk_F4 == 2 ) {
                         break;
                     }
-                    n = Fld_SpawnEffect( 0xF, 0x6A, 8, x, z, leader->body.y,
-                                       leader->body.dir, leader->body.layer, -1 );
+                    n = Fld_SpawnEffect( FLDFX_SKATES, 0x6A, 8, x, z, leader->body.y,
+                                         leader->body.dir, leader->body.layer, -1 );
                     if ( n < 0 ) {
                         break;
                     }
-                    anim = &Fld_GetEffect( n )->unk_0;
+                    anim = &Fld_GetEffect( n )->anim;
                     anim->r = anim->g = anim->b = 0x40 - i * 8;
                     anim->loops = 0;
                 }
@@ -3640,8 +3639,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                 z = game->leader->body.z - rcos( (s16)( game->player->dir / 3 ) << 9 ) / 512;
                 if ( leader->touched != 0 ) {
                     actor = Fld_GetActor( leader->touched - 1 );
-                    Fld_SpawnEffect( 1, 0x25A, 0x24, x, z, leader->body.y - 0x200, -1,
-                                   leader->body.layer, -1 );
+                    Fld_SpawnEffect( FLDFX_ANIM, 0x25A, 0x24, x, z, leader->body.y - 0x200, -1,
+                                     leader->body.layer, -1 );
                     if ( actor->body.flags & 0x2000 ) {
                         touched = 0;
                     } else {
@@ -3651,8 +3650,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                     viewMotion.shakeY.half.step = 0x1F;
                     viewMotion.shakeY.half.start = 0;
                     for ( i = 0; i < 8; i++ ) {
-                        Fld_SpawnEffect( 0x15, 0x25A, 0x2B, x, z, leader->body.y, -1,
-                                       leader->body.layer, -1 );
+                        Fld_SpawnEffect( FLDFX_PGLOVE, 0x25A, 0x2B, x, z, leader->body.y, -1,
+                                         leader->body.layer, -1 );
                     }
                     touched = 0;
                 }
@@ -3669,12 +3668,12 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                 - rcos( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
             for ( i = 0; i < 4; ) {
                 D_800D2F38 = i;
-                n = Fld_SpawnEffect( 0x10, 0x25A, 0, x, z, 0, game->player->dir,
-                                   leader->body.layer, -1 );
+                n = Fld_SpawnEffect( FLDFX_HANPAN, 0x25A, 0, x, z, 0, game->player->dir,
+                                     leader->body.layer, -1 );
                 if ( n < 0 ) {
                     break;
                 }
-                anim = &Fld_GetEffect( n )->unk_0;
+                anim = &Fld_GetEffect( n )->anim;
                 c = 0x80 - i * 32;
                 i++;
                 anim->r = anim->g = anim->b = c;
@@ -3692,8 +3691,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                     + rsin( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
                 z = game->leader->body.z
                     - rcos( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
-                Fld_SpawnEffect( 1, 0x25A, 0x25, x, z, leader->body.y - 0x300, -1,
-                               leader->body.layer, -1 );
+                Fld_SpawnEffect( FLDFX_ANIM, 0x25A, 0x25, x, z, leader->body.y - 0x300, -1,
+                                 leader->body.layer, -1 );
                 touched = 1;
                 act->state = 1;
             }
@@ -3707,8 +3706,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             z = game->leader->body.z - rcos( (s16)( game->player->dir / 3 ) << 9 ) / 1024;
             for ( i = 0; i < 2; i++ ) {
                 D_800D2F2E = i;
-                if ( Fld_SpawnEffect( 0x11, 0x25A, 0x2B, x, z, leader->body.y - 0x180,
-                                    game->player->dir, leader->body.layer, -1 ) < 0 ) {
+                if ( Fld_SpawnEffect( FLDFX_GRAPPLE, 0x25A, 0x2B, x, z, leader->body.y - 0x180,
+                                      game->player->dir, leader->body.layer, -1 ) < 0 ) {
                     break;
                 }
             }
@@ -3725,9 +3724,9 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             act->state = 2;
             x = game->leader->body.x;
             z = game->leader->body.z;
-            Fld_GetEffect( Fld_SpawnEffect( 0xE, 0x25A, ( rand() & 1 ) | 0x2C, x, z,
-                                          leader->body.y - 0x200, -1, leader->body.layer,
-                                          -1 ) )->unk_0.loops = 0;
+            Fld_GetEffect( Fld_SpawnEffect( FLDFX_GUITAR, 0x25A, ( rand() & 1 ) | 0x2C, x, z,
+                                            leader->body.y - 0x200, -1, leader->body.layer,
+                                            -1 ) )->anim.loops = 0;
         }
         break;
     case TOOL_TEAR:
@@ -3741,8 +3740,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
             } else {
                 x = game->leader->body.x;
                 z = game->leader->body.z;
-                Fld_SpawnEffect( 0x12, 0x25A, 0x2E, x - 8, z, leader->body.y - 0x2C0, -1,
-                               leader->body.layer, -1 );
+                Fld_SpawnEffect( FLDFX_TEAR, 0x25A, 0x2E, x - 8, z, leader->body.y - 0x2C0, -1,
+                                 leader->body.layer, -1 );
             }
         } else if ( act->state == -2 ) {
             if ( D_800D2F1E == 0 ) {
@@ -3763,7 +3762,7 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                 act->state = -2;
             }
         } else if ( act->state == -2 ) {
-            if ( screenFade.unk_0 == 2 ) {
+            if ( screenFade.mode == 2 ) {
                 act->state = 0;
             }
         }
@@ -3778,8 +3777,9 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                 + rsin( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
             z = game->leader->body.z
                 - rcos( (s16)( game->player->dir / 3 ) << 9 ) * 12 / 4096;
-            anim = &Fld_GetEffect( Fld_SpawnEffect( 1, 0x25A, 0x2F, x, z - 4, leader->body.y,
-                                                  -1, leader->body.layer, -1 ) )->unk_0;
+            anim = &Fld_GetEffect( Fld_SpawnEffect( FLDFX_ANIM, 0x25A, 0x2F, x, z - 4,
+                                                    leader->body.y, -1, leader->body.layer,
+                                                    -1 ) )->anim;
             touched = 1;
             anim->flags |= 2;
             act->state = 1;
@@ -3797,8 +3797,8 @@ s32 Fld_RunTool( gameState_t *game, s32 v, s32 *p )
                 if ( leader->touched != 0 ) {
                     actor = Fld_GetActor( leader->touched - 1 );
                     if ( actor->flags & 0x80000 ) {
-                        Fld_SpawnEffect( 1, 0x25A, 0x30, actor->body.x, actor->body.z + 2,
-                                       0, -1, leader->body.layer, -1 );
+                        Fld_SpawnEffect( FLDFX_ANIM, 0x25A, 0x30, actor->body.x, actor->body.z + 2,
+                                         0, -1, leader->body.layer, -1 );
                     }
                 }
             }
@@ -4930,7 +4930,7 @@ s32 Fld_ScrShowActor( s32 op )
     id = fldMap.script[0] | ( fldMap.script[1] << 8 );
     fldMap.script += 2;
     if ( id == 1000 ) {
-        Fld_FreeEffects( 0x10 );
+        Fld_FreeEffects( FLDFX_HANPAN );
         return SCR_NEXT;
     }
     if ( id == 0 ) {
@@ -5769,16 +5769,16 @@ s32 Fld_ScrWindow( void )
     fldMap.script += 2;
     if ( mode != 0 ) {
         win = &fldWindows[ABS( mode ) - 1];
-        win->unk_0 = id;
-        win->unk_2 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        win->tileX = id;
+        win->tileZ = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
-        win->unk_4 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        win->w = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
-        win->unk_6 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        win->h = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
-        win->unk_8 = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        win->x = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
-        win->unk_A = fldMap.script[0] | ( fldMap.script[1] << 8 );
+        win->y = fldMap.script[0] | ( fldMap.script[1] << 8 );
         fldMap.script += 2;
         if ( mode == 1 ) {
             fldLayers[1].flags |= LAYERF_WINDOW0;
@@ -5808,8 +5808,8 @@ s32 Fld_ScrWindow( void )
             actor = Fld_GetActor( func_8003AE04( id, 0 ) );
             i = ( fldLayers[1].flags >> 16 ) & 1;
             win = &fldWindows[i];
-            win->unk_0 = actor->body.x / 16 - win->unk_4 / 2;
-            win->unk_2 = actor->body.z / 16 - win->unk_6 / 2;
+            win->tileX = actor->body.x / 16 - win->w / 2;
+            win->tileZ = actor->body.z / 16 - win->h / 2;
             fldLayers[1].flags |= LAYERF_DRAWN;
             switch ( i ) {
             case 0:
@@ -6254,7 +6254,7 @@ s32 Fld_RunScript( s32 pad )
             // jumps from the first into the one copy GCC keeps (cross-jumping)
             if ( ( pad & 0x200000 ) && pl->unk_F2 == 0 && pl->unk_F8 == 0 && pl->act.state == 0
                  && pl->knock.state == 0 && pl->unk_E0 == 0 && pl->unk_E8 == 0
-                 && pl->lift.actor == 0 && Fld_CountEffects( 0x10 ) == 0 && ok ) {
+                 && pl->lift.actor == 0 && Fld_CountEffects( FLDFX_HANPAN ) == 0 && ok ) {
                 if ( !( game->leader->unk_2C & 0x10000 ) ) {
                     touch = 1;
                     Fld_StopDash( &gameState );

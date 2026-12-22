@@ -1086,7 +1086,7 @@ typedef struct {
     s32                 *unk_40;                            // gameFlags
     unk8010DFB8_t       *unk_44;                            // D_8010DFB8
     fldMap_t       *unk_48;                            // fldMap
-    screenFade_t       *unk_4C;                            // screenFade
+    screenFade_t        *unk_4C;                            // screenFade
     MATRIX              *(*RotMatrix)( SVECTOR *r, MATRIX *m );
     MATRIX              *(*TransMatrix)( MATRIX *m, VECTOR *v );
     MATRIX              *(*ScaleMatrix)( MATRIX *m, VECTOR *v );

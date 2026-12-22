@@ -81,18 +81,18 @@ void func_80155798( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
                     s32 arg7 )
 {
     if ( arg7 != 0 ) {
-        D_8015F634->unk_4C->unk_0 = ( arg7 > 0 ) ? 0x101 : 0x201;
+        D_8015F634->unk_4C->mode = ( arg7 > 0 ) ? 0x101 : 0x201;
     } else {
-        D_8015F634->unk_4C->unk_0 = 0;
+        D_8015F634->unk_4C->mode = 0;
     }
-    D_8015F634->unk_4C->unk_2 = arg6;
-    D_8015F634->unk_4C->unk_4 = ABS( arg7 );
-    D_8015F634->unk_4C->unk_6 = arg0;
-    D_8015F634->unk_4C->unk_A = arg1;
-    D_8015F634->unk_4C->unk_E = arg2;
-    D_8015F634->unk_4C->unk_8 = arg3;
-    D_8015F634->unk_4C->unk_C = arg4;
-    D_8015F634->unk_4C->unk_10 = arg5;
+    D_8015F634->unk_4C->abr = arg6;
+    D_8015F634->unk_4C->speed = ABS( arg7 );
+    D_8015F634->unk_4C->r = arg0;
+    D_8015F634->unk_4C->g = arg1;
+    D_8015F634->unk_4C->b = arg2;
+    D_8015F634->unk_4C->rTo = arg3;
+    D_8015F634->unk_4C->gTo = arg4;
+    D_8015F634->unk_4C->bTo = arg5;
 }
 
 /*

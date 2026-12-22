@@ -1,4 +1,9 @@
-// 13CAC.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 13CAC.c -- the field's frame around the layers: resuming the field after a menu or a battle,
+// running OPENING.EXE, the resources and their buffers, the controllers and the mouse, the GTE
+// view, the layers (rectangles, set-up, drawing the tiles, the grid and the windows), the view's
+// motion, the quad lists of the animations and their drawing, the fades, the draw areas and the
+// place name (invented names, R7; unit name a placeholder, boundary evidence in
+// reports/units.md)
 
 #define D_8010E148_AS_MEMBER    /* decision R: see 62670.h */
 #define D_8010DFB8_AS_EXT       /* decision R: see game_state.h */
@@ -54,6 +59,8 @@ u8  bgR;
 u8  placeNameRise;
 s16 partySize;
 RECT grappleRope;
+
+/* ===== Resuming the field, another program and the resources ===== */
 
 /*
 ================
@@ -448,6 +455,8 @@ void *Sys_GetDevBuffer( s32 id )
     return buf;
 }
 
+/* ===== The controllers and the mouse ===== */
+
 /*
 ================
 Sys_InitPads
@@ -514,7 +523,7 @@ void Sys_InitMouse( void )
     D_8012D228.unk_1A = 0x80;
     D_8012D228.unk_18 = 0;
     for ( i = 0; i < 2; i++ ) {
-        SetDrawMode( &mouseCursor[i].unk_190, 0, 0, GetTPage( 0, 1, 0x380, 0x100 ), &D_800D2548 );
+        SetDrawMode( &mouseCursor[i].mode, 0, 0, GetTPage( 0, 1, 0x380, 0x100 ), &D_800D2548 );
     }
     resetHeld[0] = 0;
 }
@@ -821,19 +830,21 @@ void Gfx_AddMouseCursor( u_long *ot, s32 i )
             return;
         }
     }
-    SetSprt( &cur->unk_0 );
-    SetSemiTrans( &cur->unk_0, 0 );
-    SetShadeTex( &cur->unk_0, 1 );
-    cur->unk_0.clut = GetClut( 0x3D0, 0x101 );
+    SetSprt( &cur->sprt );
+    SetSemiTrans( &cur->sprt, 0 );
+    SetShadeTex( &cur->sprt, 1 );
+    cur->sprt.clut = GetClut( 0x3D0, 0x101 );
     // the low half of the mouse position: retail adds 0xFFFB, not -5
-    setXY0( &cur->unk_0, (u16)D_8012D228.unk_0.x - 5 + gameSettings.screenX,
+    setXY0( &cur->sprt, (u16)D_8012D228.unk_0.x - 5 + gameSettings.screenX,
             D_8012D228.unk_0.y + gameSettings.screenY );
-    setWH( &cur->unk_0, 16, 16 );
-    setUV0( &cur->unk_0, 0x28, 0x18 );
-    AddPrim( ot, &cur->unk_0 );
-    AddPrim( ot, &cur->unk_190 );
+    setWH( &cur->sprt, 16, 16 );
+    setUV0( &cur->sprt, 0x28, 0x18 );
+    AddPrim( ot, &cur->sprt );
+    AddPrim( ot, &cur->mode );
     AddPrim( ot, &cur->unk_19C );
 }
+
+/* ===== The view ===== */
 
 /*
 ================
@@ -941,6 +952,8 @@ s32 Gfx_IsViewMoved( view_t *view )
     return ret;
 }
 
+/* ===== The layers: colours, rectangles and set-up ===== */
+
 /*
 ================
 Fld_ShowLayers
@@ -1002,11 +1015,11 @@ void Fld_ResetWindows( void )
     for ( i = 0; i < 2; i++ ) {
         rec = &fldWindows[i];
         if ( i != 0 ) {
-            rec->unk_8 = 212;
+            rec->x = 212;
         } else {
-            rec->unk_8 = 8;
+            rec->x = 8;
         }
-        rec->unk_A = 16;
+        rec->y = 16;
     }
 }
 
@@ -1393,17 +1406,17 @@ void Fld_InitLayers( void )
         for ( j = 0; j < 2; j++ ) {
             win = &fldWindows[j];
             if ( j != 0 ) {
-                win->unk_0 = 0x19;
+                win->tileX = 0x19;
             } else {
-                win->unk_0 = 0x2E;
+                win->tileX = 0x2E;
             }
             if ( j != 0 ) {
-                win->unk_2 = 0x2B;
+                win->tileZ = 0x2B;
             } else {
-                win->unk_2 = 0x17;
+                win->tileZ = 0x17;
             }
-            win->unk_4 = 6;
-            win->unk_6 = 4;
+            win->w = 6;
+            win->h = 4;
             for ( k = 0; k < 2; k++ ) {
                 line = &D_8012D670[j][k];
                 setLineF5( line );
@@ -1486,7 +1499,7 @@ void Fld_SetLayerBorder( fldLayer_t *rec, s32 x, s32 y )
     v[3].vy = y + 4;
 }
 
-/* ===== Layer tiles ===== */
+/* ===== Drawing the layer tiles ===== */
 
 /* Sets the far texture edge a and b of a tile: the near one plus the tile size, or 255 where
    that wraps to 0 (invented name, R7) */
@@ -1610,8 +1623,8 @@ void Fld_DrawLayer( fldLayer_t *rec, s32 buf, u32 n )
     half = n;
     n = n != 0;
     count = &D_8012D750[n][buf];
-    entry = &quadLists[n].unk_4[*count];
-    depth = &quadLists[n].unk_5004[*count];
+    entry = &quadLists[n].quads[*count];
+    depth = &quadLists[n].depths[*count];
     r = D_8011FB28.unk_6;
     g = D_8011FB28.unk_A;
     b = D_8011FB28.unk_E;
@@ -1630,10 +1643,10 @@ void Fld_DrawLayer( fldLayer_t *rec, s32 buf, u32 n )
         z = half << 11;
         half = half >= 2;
         win = &fldWindows[half];
-        x0 = win->unk_0;
-        y = win->unk_2;
-        cols = win->unk_4;
-        rows = win->unk_6;
+        x0 = win->tileX;
+        y = win->tileZ;
+        cols = win->w;
+        rows = win->h;
         size = 16;
     } else {
         z = 0;
@@ -1694,7 +1707,7 @@ void Fld_DrawLayer( fldLayer_t *rec, s32 buf, u32 n )
             if ( upper & 0xFFF ) {
                 tile = &tiles[upper & 0xFFF];
                 if ( ( upper & 0x6000 ) == 0x2000 ) {
-                    prim = &entry->unk_0[buf];
+                    prim = &entry->poly[buf];
                     setcode( prim, 0x2C );
                     prim->tpage = tile->tpage;
                     prim->clut = tile->clut;
@@ -1844,8 +1857,8 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
     half = n;
     n = n != 0;
     count = &D_8012D750[n][buf];
-    entry = &quadLists[n].unk_4[*count];
-    depth = &quadLists[n].unk_5004[*count];
+    entry = &quadLists[n].quads[*count];
+    depth = &quadLists[n].depths[*count];
     glow = areaGlow;
     ft4 = &D_800EB9D8[buf][0][D_8012D800[n][buf] + D_8012D780[n][buf]];
     ft4Flag = &D_80104F70[buf][0][D_8012D800[n][buf] + D_8012D780[n][buf]];
@@ -1873,8 +1886,8 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
         z = half << 10;
         half = half >= 2;
         win = &fldWindows[half];
-        cols = win->unk_4;
-        rows = win->unk_6;
+        cols = win->w;
+        rows = win->h;
         size = 16;
     } else {
         z = 0;
@@ -1884,7 +1897,7 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
         size = Gfx_IsViewMoved( rec->view ) ? 15 : 16;
     }
     if ( rec->flags & LAYERF_WINDOW0 ) {
-        y = win->unk_2;
+        y = win->tileZ;
     } else {
         y = rec->tileY;
     }
@@ -1894,7 +1907,7 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
         p2 = p0 + FLD_GRID_COLS;
         p3 = p0 + FLD_GRID_COLS + 1;
         if ( rec->flags & LAYERF_WINDOW0 ) {
-            x = win->unk_0;
+            x = win->tileX;
         } else {
             x = rec->tileX;
         }
@@ -1944,7 +1957,7 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
             if ( upper & 0xFFF ) {
                 tile = &tiles[upper & 0xFFF];
                 if ( ( upper & 0x6000 ) == 0x2000 ) {
-                    prim = &entry->unk_0[buf];
+                    prim = &entry->poly[buf];
                     setcode( prim, 0x2C );
                     if ( hit ) {
             prim->tpage = ( tile->tpage & ~0x60 ) | 0x20;
@@ -2105,8 +2118,8 @@ void Fld_DrawWorldLayer( fldLayer_t *rec, s32 buf, s32 layer )
     u8                  b;
 
     count = &D_8012D750[layer][buf];
-    entry = &quadLists[layer].unk_4[*count];
-    depth = &quadLists[layer].unk_5004[*count];
+    entry = &quadLists[layer].quads[*count];
+    depth = &quadLists[layer].depths[*count];
     ft4 = &D_800EB9D8[buf][0][D_8012D800[layer][buf]];
     ft4Flag = &D_80104F70[buf][0][D_8012D800[layer][buf]];
     top = &D_80106538[buf][0][D_8012DB00[layer][buf]];
@@ -2154,7 +2167,7 @@ void Fld_DrawWorldLayer( fldLayer_t *rec, s32 buf, s32 layer )
             if ( upper & 0xFFF ) {
                 tile = &tiles[tile->upper & 0xFFF];
                 if ( ( upper & 0x6000 ) == 0x2000 ) {
-                    prim = &entry->unk_0[buf];
+                    prim = &entry->poly[buf];
                     setcode( prim, 0x2C );
                     prim->tpage = tile->tpage;
                     prim->clut = tile->clut;
@@ -2226,6 +2239,8 @@ void Fld_DrawWorldLayer( fldLayer_t *rec, s32 buf, s32 layer )
     D_8012D780[layer][buf] = ft4 - &D_800EB9D8[buf][0][D_8012D800[layer][buf]];
     D_8012DAA8[layer][buf] = top - &D_80106538[buf][0][D_8012DB00[layer][buf]];
 }
+
+/* ===== The layer grid, the windows and the layers' frame ===== */
 
 /* Copies the screen point d into the x and y of grid vertex v (invented name, R7). Retail moves
    it as one word (lw/sw), reading d from its stack slot */
@@ -2359,12 +2374,12 @@ void Fld_PlaceWindowGrid( fldLayer_t *rec, s32 buf )
     }
     if ( rec->flags & LAYERF_WINDOW0 ) {
         win = &fldWindows[0];
-        w = win->unk_4 + 1;
-        h = win->unk_6 + 1;
-        y = gameSettings.screenY + win->unk_A;
+        w = win->w + 1;
+        h = win->h + 1;
+        y = gameSettings.screenY + win->y;
         for ( row = 0; row < h; y += 16, row++ ) {
             pt = &rec->gridXY[row * 22];
-            x = gameSettings.screenX + win->unk_8;
+            x = gameSettings.screenX + win->x;
             for ( col = 0; col < w; col++, pt++ ) {
                 pt->vx = x;
                 x += 16;
@@ -2377,12 +2392,12 @@ void Fld_PlaceWindowGrid( fldLayer_t *rec, s32 buf )
     }
     if ( rec->flags & LAYERF_WINDOW1 ) {
         win = &fldWindows[1];
-        w = win->unk_4 + 1;
-        h = win->unk_6 + 1;
-        y = gameSettings.screenY + win->unk_A;
+        w = win->w + 1;
+        h = win->h + 1;
+        y = gameSettings.screenY + win->y;
         for ( row = 0; row < h; y += 16, row++ ) {
             pt = &rec->gridXY[row * 22] + 11;
-            x = gameSettings.screenX + win->unk_8;
+            x = gameSettings.screenX + win->x;
             for ( col = 0; col < w; col++, pt++ ) {
                 pt->vx = x;
                 x += 16;
@@ -2421,14 +2436,14 @@ void Fld_PlaceWindows( void )
             win = &fldWindows[i];
             line = &D_8012D670[i][buf];
             box = &D_8011FB40[i][buf];
-            line->x0 = line->x3 = line->x4 = win->unk_8 + gameSettings.screenX;
-            line->x1 = line->x2 = win->unk_8 + gameSettings.screenX + win->unk_4 * 16;
-            line->y0 = line->y1 = line->y4 = win->unk_A + gameSettings.screenY;
-            line->y2 = line->y3 = win->unk_A + gameSettings.screenY + win->unk_6 * 16;
-            box->x0 = box->x2 = win->unk_8 + gameSettings.screenX;
-            box->x1 = box->x3 = win->unk_8 + gameSettings.screenX + win->unk_4 * 16;
-            box->y0 = box->y1 = win->unk_A + gameSettings.screenY;
-            box->y2 = box->y3 = win->unk_A + gameSettings.screenY + win->unk_6 * 16;
+            line->x0 = line->x3 = line->x4 = win->x + gameSettings.screenX;
+            line->x1 = line->x2 = win->x + gameSettings.screenX + win->w * 16;
+            line->y0 = line->y1 = line->y4 = win->y + gameSettings.screenY;
+            line->y2 = line->y3 = win->y + gameSettings.screenY + win->h * 16;
+            box->x0 = box->x2 = win->x + gameSettings.screenX;
+            box->x1 = box->x3 = win->x + gameSettings.screenX + win->w * 16;
+            box->y0 = box->y1 = win->y + gameSettings.screenY;
+            box->y2 = box->y3 = win->y + gameSettings.screenY + win->h * 16;
         }
     }
 }
@@ -2519,14 +2534,14 @@ s32 Fld_UpdateLayers( s32 arg0 )
             off:
                 D_8012D750[i][buf] = 0;
             }
-            quadLists[i].unk_0 = D_8012D750[i][buf];
+            quadLists[i].count = D_8012D750[i][buf];
         }
         if ( fldLayers[1].flags & LAYERF_WINDOW_DIRTY ) {
             Fld_PlaceWindowGrid( &fldLayers[1], buf );
             fldLayers[1].flags &= ~( LAYERF_WINDOW_DIRTY_BUF << buf );
         }
         if ( fldLayers[1].flags & LAYERF_WINDOWS ) {
-            quadLists[1].unk_0 = D_8012D750[1][buf];
+            quadLists[1].count = D_8012D750[1][buf];
         }
         SetSp( D_800D2F04 );
     }
@@ -2644,6 +2659,8 @@ void Fld_AddLayers( u_long **ot, s32 buf )
     }
 }
 
+/* ===== The view's motion ===== */
+
 #ifdef NON_MATCHING
 // NON_MATCHING: same calls and CFG. Retail forms &viewMotion.unk_1C first and derives the move
 // and turn pointers from it (- 0x1C, - 0xC), reads x through it, and has an 8-byte larger frame
@@ -2698,6 +2715,8 @@ void Fld_StepViewMotion( void )
 INCLUDE_ASM("asm/main/nonmatchings/13CAC", Fld_StepViewMotion);
 #endif
 
+/* ===== The quad lists and the animations ===== */
+
 /*
 ================
 Fld_InitQuadLists
@@ -2715,12 +2734,12 @@ void Fld_InitQuadLists( void )
 
     for ( i = 0; i < 2; i++ ) {
         D_8012D750[i][0] = D_8012D750[i][1] = 0;
-        quadLists[i].unk_2 = 1;
-        quadLists[i].unk_0 = 0;
+        quadLists[i].used = 1;
+        quadLists[i].count = 0;
         for ( j = 0; j < 256; j++ ) {
-            entry = &quadLists[i].unk_4[j];
+            entry = &quadLists[i].quads[j];
             for ( k = 0; k < 2; k++ ) {
-                SetPolyFT4( &entry->unk_0[k] );
+                SetPolyFT4( &entry->poly[k] );
             }
         }
     }
@@ -2779,10 +2798,10 @@ void Fld_InitAnim( fldAnim_t *rec, s32 id, s32 arg2, s32 arg3, s32 flags, s32 ar
     rec->flags = ( flags & ~1 ) | arg3 | 0x2000;
     rec->loops = arg5;
     if ( res != NULL && arg2 >= 0 ) {
-        rec->entries = (fldAnimEntry_t *)&res->unk_10[res->unk_0[0]];
-        rec->frames = (fldAnimFrame_t *)&res->unk_10[res->unk_0[1]];
-        rec->parts = (fldAnimPart_t *)&res->unk_10[res->unk_0[2]];
-        rec->cells = (fldAnimCell_t *)&res->unk_10[res->unk_0[3]];
+        rec->entries = (fldAnimEntry_t *)&res->data[res->offsets[0]];
+        rec->frames = (fldAnimFrame_t *)&res->data[res->offsets[1]];
+        rec->parts = (fldAnimPart_t *)&res->data[res->offsets[2]];
+        rec->cells = (fldAnimCell_t *)&res->data[res->offsets[3]];
     }
 }
 
@@ -2797,7 +2816,7 @@ void Fld_ClearQuadLists( void )
 
     if ( !( D_800D2C50 & 0x40000000 ) ) {
         for ( i = 0; i < 2; i++ ) {
-            quadLists[i].unk_0 = 0;
+            quadLists[i].count = 0;
         }
     }
 }
@@ -2985,11 +3004,11 @@ void Fld_QueueItemIcon( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *vie
     if ( anim->flags & 0x2000 ) {
         list = &quadLists[n / 2];
         odd = n % 2;
-        i = list->unk_0;
+        i = list->count;
         x = anim->pos.vx;
         y = anim->pos.vy;
-        p = &list->unk_4[i].unk_0[D_80104F00.unk_8];
-        z = &list->unk_5004[i];
+        p = &list->quads[i].poly[D_80104F00.unk_8];
+        z = &list->depths[i];
         setcode( p, 0x2C );
         setRGB0( p, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
         p->tpage = GetTPage( 0, 0, 0x340, 0x100 );
@@ -3004,7 +3023,7 @@ void Fld_QueueItemIcon( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *vie
         if ( odd ) {
             *z += 0x200;
         }
-        list->unk_0++;
+        list->count++;
     }
 }
 
@@ -3147,8 +3166,8 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
         half = n / 2;
         n %= 2;
         list = &quadLists[half];
-        entry = &list->unk_4[list->unk_0];
-        depth = &list->unk_5004[list->unk_0];
+        entry = &list->quads[list->count];
+        depth = &list->depths[list->count];
         if ( view != NULL ) {
             sx = cur->scale.vx;
             if ( f1 ) {
@@ -3179,7 +3198,7 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
             count = part->unk_0;
         }
         for ( i = 0; i < count; i++, entry++, depth++ ) {
-            poly = &entry->unk_0[D_80104F00.unk_8];
+            poly = &entry->poly[D_80104F00.unk_8];
             if ( ( cell->flags & 2 ) || ( flags & 0x10 ) ) {
                 setcode( poly, 0x2E );
             } else {
@@ -3366,7 +3385,7 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
             if ( f100 ) {
                 *depth -= 1;
             }
-            list->unk_0++;
+            list->count++;
             if ( !( flags & 4 ) ) {
                 cell++;
             }
@@ -3413,8 +3432,8 @@ void Fld_AddQuadLists( u_long **ot, s32 buf )
     }
     area = quadAreas[buf];
     for ( i = 0, rec = quadLists; i < 2; i++, rec++ ) {
-        entry = rec->unk_4;
-        depth = rec->unk_5004;
+        entry = rec->quads;
+        depth = rec->depths;
         top = ot[4];
         ot0 = ot[i * 2];
         ot1 = ot[i * 2 + 1];
@@ -3445,12 +3464,12 @@ void Fld_AddQuadLists( u_long **ot, s32 buf )
             }
             ropePending[i] = 0;
         }
-        for ( j = 0; j < rec->unk_0; j++, entry++, depth++ ) {
+        for ( j = 0; j < rec->count; j++, entry++, depth++ ) {
             if ( *depth == -1 ) {
                 continue;
             }
             z = *depth;
-            poly = &entry->unk_0[buf];
+            poly = &entry->poly[buf];
             if ( z >= 0x1000 ) {
                 z -= 0x1000;
                 win = 2;
@@ -3463,10 +3482,10 @@ void Fld_AddQuadLists( u_long **ot, s32 buf )
             }
             if ( win != 0 ) {
                 w = &fldWindows[win - 1];
-                rect.x = w->unk_8 + gameSettings.screenX + 1;
-                rect.y = gameSettings.screenY + ( w->unk_A + buf * gameSettings.screenH ) + 1;
-                rect.w = w->unk_4 * 16 - 1;
-                rect.h = w->unk_6 * 16 - 1;
+                rect.x = w->x + gameSettings.screenX + 1;
+                rect.y = gameSettings.screenY + ( w->y + buf * gameSettings.screenH ) + 1;
+                rect.w = w->w * 16 - 1;
+                rect.h = w->h * 16 - 1;
                 Gfx_ClipToScreen( &rect );
                 SetDrawArea( area, &rect );
             }
@@ -3494,6 +3513,8 @@ void Fld_AddQuadLists( u_long **ot, s32 buf )
     }
 }
 
+/* ===== The fades ===== */
+
 /*
 ================
 Gfx_InitFade
@@ -3506,9 +3527,9 @@ void Gfx_InitFade( void )
     TILE    *tile;
     s32     i;
 
-    screenFade.unk_0 = 0;
+    screenFade.mode = 0;
     for ( i = 0; i < 2; i++ ) {
-        tile = &screenFade.unk_14[i];
+        tile = &screenFade.tiles[i];
         SetTile( tile );
         setSemiTrans( tile, 1 );
         tile->x0 = gameSettings.screenX;
@@ -3529,20 +3550,20 @@ void Gfx_StartFade( s32 mode )
 {
     switch ( mode ) {
     case 0:
-        screenFade.unk_0 = 1;
-        screenFade.unk_2 = 2;
-        screenFade.unk_6 = screenFade.unk_A = screenFade.unk_E = 0;
-        screenFade.unk_8 = screenFade.unk_C = screenFade.unk_10 = 255;
+        screenFade.mode = 1;
+        screenFade.abr = 2;
+        screenFade.r = screenFade.g = screenFade.b = 0;
+        screenFade.rTo = screenFade.gTo = screenFade.bTo = 255;
         break;
     case 1:
-        screenFade.unk_0 = 2;
-        screenFade.unk_2 = 2;
-        screenFade.unk_4 = 4;
-        screenFade.unk_6 = screenFade.unk_A = screenFade.unk_E = 255;
-        screenFade.unk_8 = screenFade.unk_C = screenFade.unk_10 = 0;
+        screenFade.mode = 2;
+        screenFade.abr = 2;
+        screenFade.speed = 4;
+        screenFade.r = screenFade.g = screenFade.b = 255;
+        screenFade.rTo = screenFade.gTo = screenFade.bTo = 0;
         break;
     }
-    screenFade.unk_4 = 4;
+    screenFade.speed = 4;
 }
 
 /*
@@ -3554,21 +3575,21 @@ the kind (see Gfx_StartFade), its size goes to unk_4
 ================
 */
 void Gfx_SetFade( s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
-                    s32 arg7 )
+                  s32 arg7 )
 {
     if ( arg7 != 0 ) {
-        screenFade.unk_0 = ( arg7 > 0 ) ? 0x101 : 0x201;
+        screenFade.mode = ( arg7 > 0 ) ? 0x101 : 0x201;
     } else {
-        screenFade.unk_0 = 0;
+        screenFade.mode = 0;
     }
-    screenFade.unk_2 = arg6;
-    screenFade.unk_4 = abs( arg7 );
-    screenFade.unk_6 = arg0;
-    screenFade.unk_A = arg1;
-    screenFade.unk_E = arg2;
-    screenFade.unk_8 = arg3;
-    screenFade.unk_C = arg4;
-    screenFade.unk_10 = arg5;
+    screenFade.abr = arg6;
+    screenFade.speed = abs( arg7 );
+    screenFade.r = arg0;
+    screenFade.g = arg1;
+    screenFade.b = arg2;
+    screenFade.rTo = arg3;
+    screenFade.gTo = arg4;
+    screenFade.bTo = arg5;
 }
 
 /*
@@ -3580,8 +3601,8 @@ s32 Gfx_IsFading( void )
 {
     s32 ret = 0;
 
-    if ( screenFade.unk_0 != 0 ) {
-        ret = ( screenFade.unk_0 & 0xFF ) < 0x80;
+    if ( screenFade.mode != 0 ) {
+        ret = ( screenFade.mode & 0xFF ) < 0x80;
     }
     return ret;
 }
@@ -3600,49 +3621,49 @@ void Gfx_RunFades( u_long *ot, s32 buf )
 {
     TILE *tile;
 
-    if ( screenFade.unk_0 != 0 && !( D_800D2C50 & 0x100 ) ) {
-        switch ( screenFade.unk_0 ) {
+    if ( screenFade.mode != 0 && !( D_800D2C50 & 0x100 ) ) {
+        switch ( screenFade.mode ) {
         case 1:
-            STEP_UP( screenFade.unk_6, screenFade.unk_8, screenFade.unk_4 * D_800D300C );
-            STEP_UP( screenFade.unk_A, screenFade.unk_C, screenFade.unk_4 * D_800D300C );
-            STEP_UP( screenFade.unk_E, screenFade.unk_10, screenFade.unk_4 * D_800D300C );
-            if ( screenFade.unk_6 == screenFade.unk_8 && screenFade.unk_A == screenFade.unk_C
-                 && screenFade.unk_E == screenFade.unk_10 ) {
-                screenFade.unk_0 += 0x80;
+            STEP_UP( screenFade.r, screenFade.rTo, screenFade.speed * D_800D300C );
+            STEP_UP( screenFade.g, screenFade.gTo, screenFade.speed * D_800D300C );
+            STEP_UP( screenFade.b, screenFade.bTo, screenFade.speed * D_800D300C );
+            if ( screenFade.r == screenFade.rTo && screenFade.g == screenFade.gTo
+                 && screenFade.b == screenFade.bTo ) {
+                screenFade.mode += 0x80;
             }
             break;
         case 2:
-            STEP_DOWN( screenFade.unk_6, screenFade.unk_8, screenFade.unk_4 * D_800D300C );
-            STEP_DOWN( screenFade.unk_A, screenFade.unk_C, screenFade.unk_4 * D_800D300C );
-            STEP_DOWN( screenFade.unk_E, screenFade.unk_10, screenFade.unk_4 * D_800D300C );
-            if ( screenFade.unk_6 == screenFade.unk_8 && screenFade.unk_A == screenFade.unk_C
-                 && screenFade.unk_E == screenFade.unk_10 ) {
-                screenFade.unk_0 = 0;
+            STEP_DOWN( screenFade.r, screenFade.rTo, screenFade.speed * D_800D300C );
+            STEP_DOWN( screenFade.g, screenFade.gTo, screenFade.speed * D_800D300C );
+            STEP_DOWN( screenFade.b, screenFade.bTo, screenFade.speed * D_800D300C );
+            if ( screenFade.r == screenFade.rTo && screenFade.g == screenFade.gTo
+                 && screenFade.b == screenFade.bTo ) {
+                screenFade.mode = 0;
             }
             break;
         case 0x101:
         case 0x201:
-            STEP_DOWN( screenFade.unk_6, screenFade.unk_8, screenFade.unk_4 * D_800D300C );
-            STEP_UP( screenFade.unk_6, screenFade.unk_8, screenFade.unk_4 * D_800D300C );
-            STEP_DOWN( screenFade.unk_A, screenFade.unk_C, screenFade.unk_4 * D_800D300C );
-            STEP_UP( screenFade.unk_A, screenFade.unk_C, screenFade.unk_4 * D_800D300C );
-            STEP_DOWN( screenFade.unk_E, screenFade.unk_10, screenFade.unk_4 * D_800D300C );
-            STEP_UP( screenFade.unk_E, screenFade.unk_10, screenFade.unk_4 * D_800D300C );
-            if ( screenFade.unk_6 == screenFade.unk_8 && screenFade.unk_A == screenFade.unk_C
-                 && screenFade.unk_E == screenFade.unk_10 ) {
-                if ( screenFade.unk_0 == 0x201 ) {
-                    screenFade.unk_0 = 0;
+            STEP_DOWN( screenFade.r, screenFade.rTo, screenFade.speed * D_800D300C );
+            STEP_UP( screenFade.r, screenFade.rTo, screenFade.speed * D_800D300C );
+            STEP_DOWN( screenFade.g, screenFade.gTo, screenFade.speed * D_800D300C );
+            STEP_UP( screenFade.g, screenFade.gTo, screenFade.speed * D_800D300C );
+            STEP_DOWN( screenFade.b, screenFade.bTo, screenFade.speed * D_800D300C );
+            STEP_UP( screenFade.b, screenFade.bTo, screenFade.speed * D_800D300C );
+            if ( screenFade.r == screenFade.rTo && screenFade.g == screenFade.gTo
+                 && screenFade.b == screenFade.bTo ) {
+                if ( screenFade.mode == 0x201 ) {
+                    screenFade.mode = 0;
                 } else {
-                    screenFade.unk_0 += 0x80;
+                    screenFade.mode += 0x80;
                 }
             }
             break;
         }
-        tile = &screenFade.unk_14[buf];
-        setRGB0( tile, screenFade.unk_6, screenFade.unk_A, screenFade.unk_E );
+        tile = &screenFade.tiles[buf];
+        setRGB0( tile, screenFade.r, screenFade.g, screenFade.b );
         AddPrim( ot, tile );
-        SetDrawMode( &screenFade.unk_34[buf], 0, 0, GetTPage( 0, screenFade.unk_2, 0, 0 ), &D_800D2548 );
-        AddPrim( ot, &screenFade.unk_34[buf] );
+        SetDrawMode( &screenFade.modes[buf], 0, 0, GetTPage( 0, screenFade.abr, 0, 0 ), &D_800D2548 );
+        AddPrim( ot, &screenFade.modes[buf] );
     }
     if ( D_800D2C50 & 0x40000004 ) {
         return;
@@ -3681,6 +3702,8 @@ void Gfx_RunFades( u_long *ot, s32 buf )
         break;
     }
 }
+
+/* ===== The draw areas ===== */
 
 /*
 ================
@@ -3761,6 +3784,8 @@ void Gfx_AddScreenArea( u_long *ot, s32 i )
     SetDrawArea( area, &D_80120230[0] );
     addPrim( ot, area );
 }
+
+/* ===== The place name ===== */
 
 /*
 ================

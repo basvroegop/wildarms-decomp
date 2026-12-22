@@ -42,8 +42,8 @@ void Fld_ClearEffects( s32 keep )
 
     effectsMade = 0;
     for ( i = 0, rec = fldEffects; i < 40; i++, rec++ ) {
-        if ( keep <= 0 || ( rec->unk_60 != 12 && rec->unk_60 != 13 && rec->unk_60 != 15 ) ) {
-            rec->unk_60 = 0;
+        if ( keep <= 0 || ( rec->kind != FLDFX_ORBIT && rec->kind != 13 && rec->kind != FLDFX_SKATES ) ) {
+            rec->kind = 0;
         }
     }
     bombCount = 0;
@@ -79,8 +79,8 @@ void Fld_StartAnimEffect( fldEffect_t *rec, s32 id, s32 arg2 )
     fldActor_t *actor;
 
     rec->unk_64 = 0;
-    Fld_InitAnim( &rec->unk_0, id, arg2, 0, rec->unk_60 == 20 ? 0x200 : 0, 1 );
-    rec->unk_0.depth = rec->unk_30.body.layer;
+    Fld_InitAnim( &rec->anim, id, arg2, 0, rec->kind == FLDFX_RADAR_MARK ? 0x200 : 0, 1 );
+    rec->anim.depth = rec->place.body.layer;
     if ( rec->unk_7C >= 0 ) {
         actor = Fld_GetActor( rec->unk_7C );
         if ( D_8010E160 ) {
@@ -117,17 +117,17 @@ void Fld_EffectAnim( fldEffect_t *rec )
     s16                 sy;
 
     layer = gameState.player->layer;
-    body = &rec->unk_30.body;
+    body = &rec->place.body;
     if ( rec->unk_7C >= 0 ) {
         actor = Fld_GetActor( rec->unk_7C );
-        rec->unk_30.body.x = actor->body.x;
+        rec->place.body.x = actor->body.x;
         z = actor->body.z;
-        if ( rec->unk_60 == 20 ) {
+        if ( rec->kind == FLDFX_RADAR_MARK ) {
             z -= 12;
         }
-        rec->unk_30.body.z = z;
-        if ( rec->unk_60 == 20 && !( actor->body.flags & 0x2 ) ) {
-            rec->unk_60 = 0;
+        rec->place.body.z = z;
+        if ( rec->kind == FLDFX_RADAR_MARK && !( actor->body.flags & 0x2 ) ) {
+            rec->kind = 0;
         }
     }
     if ( worldMode ) {
@@ -135,7 +135,7 @@ void Fld_EffectAnim( fldEffect_t *rec )
     } else {
         sx = ( body->x - layer->scrollX - viewW / 2 ) * scaleX;
     }
-    rec->unk_0.pos.vx = sx;
+    rec->anim.pos.vx = sx;
     scale = scaleY;
     if ( worldMode ) {
         if ( worldMode & WORLDF_FLYING ) {
@@ -147,12 +147,12 @@ void Fld_EffectAnim( fldEffect_t *rec )
     } else {
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
-    rec->unk_0.pos.vy = sy;
-    if ( Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL ) ) {
-        rec->unk_60 = 0;
+    rec->anim.pos.vy = sy;
+    if ( Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL ) ) {
+        rec->kind = 0;
     }
     if ( fldRunning == 0 ) {
-        rec->unk_0.hold++;
+        rec->anim.hold++;
     }
 }
 
@@ -176,14 +176,14 @@ void Fld_StartScatter( fldEffect_t *rec, s32 id, s32 arg2 )
     s32             flags;
     s32             angle;
 
-    body = &rec->unk_30.body;
+    body = &rec->place.body;
     r = rand();
     flags = 0;
     dx = r & 0xF;
     dz = ( r >> 4 ) & 0xF;
     k = ( r >> 8 ) & 0xF;
-    switch ( rec->unk_60 ) {
-    case 2:
+    switch ( rec->kind ) {
+    case FLDFX_SCATTER:
         rec->unk_70 += dx - 8;
         rec->unk_74 += dz - 8;
         body->y -= ( ( k & 3 ) + 4 ) * 32;
@@ -240,8 +240,8 @@ void Fld_StartScatter( fldEffect_t *rec, s32 id, s32 arg2 )
         break;
     }
     rec->unk_64 = ( body->dir >= 0 ) ? k & 3 : 0;
-    Fld_InitAnim( &rec->unk_0, id, arg2, 0, flags, 1 );
-    rec->unk_0.depth = body->layer;
+    Fld_InitAnim( &rec->anim, id, arg2, 0, flags, 1 );
+    rec->anim.depth = body->layer;
 }
 
 /*
@@ -268,9 +268,9 @@ void Fld_EffectScatter( fldEffect_t *rec )
     s16             sy;
 
     layer = gameState.player->layer;
-    body = &rec->unk_30.body;
-    anim = &rec->unk_0;
-    switch ( rec->unk_60 ) {
+    body = &rec->place.body;
+    anim = &rec->anim;
+    switch ( rec->kind ) {
     case 6:
     case 10:
         if ( fldRunning ) {
@@ -283,7 +283,7 @@ void Fld_EffectScatter( fldEffect_t *rec )
             rec->unk_68--;
             body->y += rec->unk_68;
             if ( body->y >= -32 ) {
-                rec->unk_60 = 0;
+                rec->kind = 0;
                 body->y = -32;
             }
         }
@@ -312,7 +312,7 @@ void Fld_EffectScatter( fldEffect_t *rec )
     }
     anim->pos.vy = sy;
     if ( Fld_RunAnim( anim, body->y >> 5, -1, NULL ) ) {
-        rec->unk_60 = 0;
+        rec->kind = 0;
     } else if ( fldRunning && body->dir >= 0 ) {
         rec->unk_64++;
     }
@@ -336,16 +336,16 @@ void Fld_StartBombs( fldEffect_t *rec, s32 id, s32 arg2 )
         Snd_PlayPanned( 10, D_800D2FD8 );
         rec->unk_64 = 0;
         bombCount++;
-        Fld_InitAnim( &rec->unk_0, 0x25A, 2, 0, 0, 1 );
-        rec->unk_30.body.depth = 0x18;
-        rec->unk_30.body.width = 0x18;
-        rec->unk_30.body.y = 0;
-        rec->unk_30.body.centreZ = 0;
-        rec->unk_30.body.centreX = 0;
-        rec->unk_0.depth = rec->unk_30.body.layer;
+        Fld_InitAnim( &rec->anim, 0x25A, 2, 0, 0, 1 );
+        rec->place.body.depth = 0x18;
+        rec->place.body.width = 0x18;
+        rec->place.body.y = 0;
+        rec->place.body.centreZ = 0;
+        rec->place.body.centreX = 0;
+        rec->anim.depth = rec->place.body.layer;
         Fld_InitAnim( &effectShadow, 0x25A, 0x13, 0, 2, 0 );
     } else {
-        rec->unk_60 = 0;
+        rec->kind = 0;
     }
 }
 
@@ -378,8 +378,8 @@ void Fld_EffectBombs( fldEffect_t *rec )
     s16                 sy;
 
     layer = gameState.player->layer;
-    body = &rec->unk_30.body;
-    anim = &rec->unk_0;
+    body = &rec->place.body;
+    anim = &rec->anim;
     if ( worldMode ) {
         sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - viewW / 2 ) * scaleX;
     } else {
@@ -418,7 +418,7 @@ void Fld_EffectBombs( fldEffect_t *rec )
                 Fld_BreakActor( body, actor, actor->def->unk_B );
             }
         } else {
-            rec->unk_60 = 0;
+            rec->kind = 0;
             bombCount--;
         }
     } else if ( body->flags == 0 ) {
@@ -451,19 +451,19 @@ void Fld_StartShard( fldEffect_t *rec, s32 id, s32 arg2 )
 
     r = rand();
     rec->unk_64 = ( r >> 10 ) & 3;
-    Fld_InitAnim( &rec->unk_0, id, arg2, r & 1, 0, 0 );
+    Fld_InitAnim( &rec->anim, id, arg2, r & 1, 0, 0 );
     rec->unk_68 = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
     rec->unk_78 = rec->unk_68 - 0xC0;
-    rec->unk_0.frame = 0;
-    rec->unk_0.hold = ( r >> 14 ) & 0x3F;
-    rec->unk_0.depth = rec->unk_30.body.layer;
+    rec->anim.frame = 0;
+    rec->anim.hold = ( r >> 14 ) & 0x3F;
+    rec->anim.depth = rec->place.body.layer;
     r = rand();
-    rec->unk_30.body.width = 4;
-    rec->unk_30.body.depth = 4;
+    rec->place.body.width = 4;
+    rec->place.body.depth = 4;
     rec->unk_6C = 1;
-    rec->unk_30.body.centreX = 0;
-    rec->unk_30.body.centreZ = 0;
-    rec->unk_30.body.dir = r % 24;
+    rec->place.body.centreX = 0;
+    rec->place.body.centreZ = 0;
+    rec->place.body.dir = r % 24;
     Fld_InitAnim( &effectShadow, 0x25A, 0x13, 0, 2, 0 );
 }
 
@@ -494,7 +494,7 @@ void Fld_EffectShard( fldEffect_t *rec )
     s16             sy;
 
     layer = gameState.player->layer;
-    body = &rec->unk_30.body;
+    body = &rec->place.body;
     x = -( rsin( body->dir * 170 ) * ( rec->unk_64 >> 1 ) ) / 4096;
     dx = x;
     z = rcos( body->dir * 170 ) * ( rec->unk_64 >> 1 ) / 4096;
@@ -513,7 +513,7 @@ void Fld_EffectShard( fldEffect_t *rec )
     } else {
         sx = ( body->x - layer->scrollX - viewW / 2 ) * scaleX;
     }
-    rec->unk_0.pos.vx = sx;
+    rec->anim.pos.vx = sx;
     scale = scaleY;
     if ( worldMode ) {
         if ( worldMode & WORLDF_FLYING ) {
@@ -525,12 +525,12 @@ void Fld_EffectShard( fldEffect_t *rec )
     } else {
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
-    rec->unk_0.pos.vy = sy;
+    rec->anim.pos.vy = sy;
     if ( rec->unk_6C & 1 ) {
-        Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL );
-        effectShadow.pos.vx = rec->unk_0.pos.vx;
-        effectShadow.pos.vy = rec->unk_0.pos.vy;
-        effectShadow.pos.vz = rec->unk_0.pos.vz;
+        Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
+        effectShadow.pos.vx = rec->anim.pos.vx;
+        effectShadow.pos.vy = rec->anim.pos.vy;
+        effectShadow.pos.vz = rec->anim.pos.vz;
         Fld_RunAnim( &effectShadow, 0, -1, NULL );
     }
     if ( fldRunning ) {
@@ -559,14 +559,14 @@ void Fld_EffectShard( fldEffect_t *rec )
                 rec->unk_78 /= 2;
                 rec->unk_68 = rec->unk_78;
                 if ( rec->unk_68 == 0 ) {
-                    rec->unk_60 = 0;
+                    rec->kind = 0;
                 }
                 body->flags = 2;
             }
             break;
         }
     } else {
-        rec->unk_0.hold++;
+        rec->anim.hold++;
     }
 }
 
@@ -586,15 +586,15 @@ void Fld_StartPGlove( fldEffect_t *rec, s32 id, s32 arg2 )
     s32 r;
 
     r = rand();
-    body = &rec->unk_30.body;
+    body = &rec->place.body;
     rec->unk_64 = ( r >> 10 ) & 3;
     if ( rec->unk_64 == 0 ) {
         rec->unk_64 = 3;
     }
     rec->unk_68 = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
     rec->unk_78 = rec->unk_68 - 0xC0;
-    rec->unk_0.frame = 0;
-    rec->unk_0.hold = ( r >> 14 ) & 0x3F;
+    rec->anim.frame = 0;
+    rec->anim.hold = ( r >> 14 ) & 0x3F;
     r = rand();
     rec->unk_6C = 1;
     body->dir = r % 24;
@@ -608,8 +608,8 @@ void Fld_StartPGlove( fldEffect_t *rec, s32 id, s32 arg2 )
     body->centreZ = actor->body.centreZ;
     body->width = actor->body.width;
     body->depth = actor->body.depth;
-    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0, 0 );
-    rec->unk_0.depth = body->layer;
+    Fld_InitAnim( &rec->anim, id, arg2, 0, 0, 0 );
+    rec->anim.depth = body->layer;
     Fld_InitAnim( &effectShadow, 0x25A, 0x13, 0, 2, 0 );
 }
 
@@ -649,7 +649,7 @@ void Fld_EffectPGlove( fldEffect_t *rec )
     s16             sy;
 
     layer = gameState.player->layer;
-    body = &rec->unk_30.body;
+    body = &rec->place.body;
     x = -( rsin( body->dir * 170 ) * ( rec->unk_64 >> 1 ) ) / 4096;
     dx = x;
     z = rcos( body->dir * 170 ) * ( rec->unk_64 >> 1 ) / 4096;
@@ -668,7 +668,7 @@ void Fld_EffectPGlove( fldEffect_t *rec )
     } else {
         sx = ( body->x - layer->scrollX - viewW / 2 ) * scaleX;
     }
-    rec->unk_0.pos.vx = sx;
+    rec->anim.pos.vx = sx;
     scale = scaleY;
     if ( worldMode ) {
         if ( worldMode & WORLDF_FLYING ) {
@@ -680,10 +680,10 @@ void Fld_EffectPGlove( fldEffect_t *rec )
     } else {
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
-    rec->unk_0.pos.vy = sy;
+    rec->anim.pos.vy = sy;
     draw = 1;
     if ( draw ) {
-        Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL );
+        Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
     }
     if ( fldRunning ) {
         if ( !moved ) {
@@ -711,14 +711,14 @@ void Fld_EffectPGlove( fldEffect_t *rec )
                 rec->unk_78 /= 2;
                 rec->unk_68 = rec->unk_78;
                 if ( rec->unk_68 == 0 ) {
-                    rec->unk_60 = 0;
+                    rec->kind = 0;
                 }
                 body->flags = 2;
             }
             break;
         }
     } else {
-        rec->unk_0.hold++;
+        rec->anim.hold++;
     }
 }
 #endif
@@ -760,17 +760,17 @@ negative side) and colours it grey footprintTime; the record is freed otherwise
 void Fld_StartFootprint( fldEffect_t *rec, s32 id, s32 arg2 )
 {
     if ( footprintCount < 20 && footprintTime != 0 ) {
-        rec->unk_30.body.x += footprintDX[rec->unk_30.body.dir] * footprintSide;
-        rec->unk_30.body.z += footprintDZ[rec->unk_30.body.dir] * footprintSide - 4;
+        rec->place.body.x += footprintDX[rec->place.body.dir] * footprintSide;
+        rec->place.body.z += footprintDZ[rec->place.body.dir] * footprintSide - 4;
         rec->unk_6C = 0x80;
-        Fld_InitAnim( &rec->unk_0, id, footprintAnims[rec->unk_30.body.dir] + ( footprintSide < 1 ),
-                       footprintFlips[rec->unk_30.body.dir], 10, 0 );
-        rec->unk_0.r = rec->unk_0.g = rec->unk_0.b = footprintTime;
-        rec->unk_0.depth = rec->unk_30.body.layer;
+        Fld_InitAnim( &rec->anim, id, footprintAnims[rec->place.body.dir] + ( footprintSide < 1 ),
+                       footprintFlips[rec->place.body.dir], 10, 0 );
+        rec->anim.r = rec->anim.g = rec->anim.b = footprintTime;
+        rec->anim.depth = rec->place.body.layer;
         footprintCount++;
         footprintSide = -footprintSide;
     } else {
-        rec->unk_60 = 0;
+        rec->kind = 0;
     }
 }
 
@@ -798,13 +798,13 @@ void Fld_EffectFootprint( fldEffect_t *rec )
     s16 sy;
 
     layer = gameState.player->layer;
-    body = &rec->unk_30.body;
+    body = &rec->place.body;
     if ( worldMode ) {
         sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - viewW / 2 ) * scaleX;
     } else {
         sx = ( body->x - layer->scrollX - viewW / 2 ) * scaleX;
     }
-    rec->unk_0.pos.vx = sx;
+    rec->anim.pos.vx = sx;
     scale = scaleY;
     if ( worldMode ) {
         if ( worldMode & WORLDF_FLYING ) {
@@ -816,14 +816,14 @@ void Fld_EffectFootprint( fldEffect_t *rec )
     } else {
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
-    rec->unk_0.pos.vy = sy;
-    Fld_RunAnim( &rec->unk_0, 0, -1, NULL );
-    if ( fldRunning != 0 && --rec->unk_6C <= rec->unk_0.r ) {
-        rec->unk_0.r -= 1;
-        rec->unk_0.g -= 1;
-        rec->unk_0.b -= 1;
-        if ( rec->unk_0.r < 2 ) {
-            rec->unk_60 = 0;
+    rec->anim.pos.vy = sy;
+    Fld_RunAnim( &rec->anim, 0, -1, NULL );
+    if ( fldRunning != 0 && --rec->unk_6C <= rec->anim.r ) {
+        rec->anim.r -= 1;
+        rec->anim.g -= 1;
+        rec->anim.b -= 1;
+        if ( rec->anim.r < 2 ) {
+            rec->kind = 0;
             footprintCount--;
         }
     }
@@ -839,12 +839,12 @@ unk_6C 1, unk_68 0; sets up the animation of resource id
 */
 void Fld_StartOrbit( fldEffect_t *rec, s32 id, s32 arg2 )
 {
-    rec->unk_30.body.y = -0x300;
-    rec->unk_30.body.centreX = rec->unk_30.body.centreZ = rand() & 0xFFF;
+    rec->place.body.y = -0x300;
+    rec->place.body.centreX = rec->place.body.centreZ = rand() & 0xFFF;
     rec->unk_64 = 160;
     rec->unk_6C = 1;
     rec->unk_68 = 0;
-    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0, 0 );
+    Fld_InitAnim( &rec->anim, id, arg2, 0, 0, 0 );
 }
 
 /*
@@ -870,7 +870,7 @@ void Fld_EffectOrbit( fldEffect_t *rec )
     s16             sy;
 
     layer = gameState.player->layer;
-    body = &rec->unk_30.body;
+    body = &rec->place.body;
     rec->unk_70 = leaderTrailX[rec->unk_68];
     rec->unk_74 = leaderTrailZ[rec->unk_68];
     body->x = rec->unk_70 - rsin( body->centreX ) * rec->unk_64 / 4096;
@@ -881,7 +881,7 @@ void Fld_EffectOrbit( fldEffect_t *rec )
     } else {
         sx = ( body->x - layer->scrollX - viewW / 2 ) * scaleX;
     }
-    rec->unk_0.pos.vx = sx;
+    rec->anim.pos.vx = sx;
     scale = scaleY;
     if ( worldMode ) {
         if ( worldMode & WORLDF_FLYING ) {
@@ -893,10 +893,10 @@ void Fld_EffectOrbit( fldEffect_t *rec )
     } else {
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
-    rec->unk_0.pos.vy = sy;
-    rec->unk_0.depth = body->layer;
+    rec->anim.pos.vy = sy;
+    rec->anim.depth = body->layer;
     if ( gameState.leader->body.flags & 0x1 ) {
-        Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL );
+        Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
     }
     if ( fldRunning ) {
         body->centreX = ( body->centreX + 0x40 ) & 0xFFF;
@@ -918,12 +918,12 @@ void Fld_EffectOrbit( fldEffect_t *rec )
         } else {
             rec->unk_64++;
             if ( rec->unk_64 > 160 ) {
-                rec->unk_60 = 0;
+                rec->kind = 0;
                 gameState.player->unk_F6 = 0;
             }
         }
     } else {
-        rec->unk_0.hold++;
+        rec->anim.hold++;
     }
 }
 
@@ -956,18 +956,18 @@ void Fld_StartGuitar( fldEffect_t *rec, s32 id, s32 arg2 )
     s32 sway;
 
     leader = &gameState.leader->body;
-    rec->unk_30.body.centreX = leader->x;
-    rec->unk_30.body.centreZ = leader->z * 2;
-    rec->unk_30.body.fracZ = 0;
+    rec->place.body.centreX = leader->x;
+    rec->place.body.centreZ = leader->z * 2;
+    rec->place.body.fracZ = 0;
     rec->unk_74 = 64;
-    rec->unk_30.body.fracX = ( rand() & 7 ) - 3;
+    rec->place.body.fracX = ( rand() & 7 ) - 3;
     sway = rand() & 0xF;
     sway += 8;
     if ( !( rand() & 1 ) ) {
         sway = -sway;
     }
     rec->unk_70 = sway;
-    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0x200, 0 );
+    Fld_InitAnim( &rec->anim, id, arg2, 0, 0x200, 0 );
 }
 
 /*
@@ -984,19 +984,19 @@ void Fld_EffectGuitar( fldEffect_t *rec )
 {
     fldLayer_t *layer = gameState.player->layer;
 
-    rec->unk_30.body.x = rec->unk_30.body.centreX + ( rec->unk_30.body.fracZ >> 6 );
-    rec->unk_30.body.z = ( rec->unk_30.body.centreZ >> 1 ) - ( rec->unk_30.body.fracX >> 5 );
-    rec->unk_30.body.layer = gameState.leader->body.layer;
-    Fld_PlaceAnim( &rec->unk_0, &rec->unk_30.body, layer );
-    rec->unk_0.depth = rec->unk_30.body.layer;
-    Fld_RunAnim( &rec->unk_0, rec->unk_30.body.y >> 5, -1, NULL );
+    rec->place.body.x = rec->place.body.centreX + ( rec->place.body.fracZ >> 6 );
+    rec->place.body.z = ( rec->place.body.centreZ >> 1 ) - ( rec->place.body.fracX >> 5 );
+    rec->place.body.layer = gameState.leader->body.layer;
+    Fld_PlaceAnim( &rec->anim, &rec->place.body, layer );
+    rec->anim.depth = rec->place.body.layer;
+    Fld_RunAnim( &rec->anim, rec->place.body.y >> 5, -1, NULL );
     if ( fldRunning != 0 ) {
-        rec->unk_30.body.fracZ += rec->unk_74;
+        rec->place.body.fracZ += rec->unk_74;
         if ( --rec->unk_74 == 0 ) {
-            rec->unk_60 = 0;
+            rec->kind = 0;
         } else {
-            rec->unk_30.body.centreZ--;
-            rec->unk_30.body.fracX += rec->unk_70;
+            rec->place.body.centreZ--;
+            rec->place.body.fracX += rec->unk_70;
             if ( rec->unk_70 > 0 ) {
                 if ( --rec->unk_70 == 0 ) {
                     rec->unk_70 = -( ( rand() & 0xF ) + 8 );
@@ -1023,10 +1023,10 @@ void Fld_StartSkates( fldEffect_t *rec, s32 id, s32 arg2 )
     fldBody_t *leader;
 
     leader = &gameState.leader->body;
-    rec->unk_30.body.centreX = leader->x;
-    rec->unk_30.body.centreZ = leader->z;
+    rec->place.body.centreX = leader->x;
+    rec->place.body.centreZ = leader->z;
     rec->unk_6C = D_800D2F26;
-    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0, 0 );
+    Fld_InitAnim( &rec->anim, id, arg2, 0, 0, 0 );
 }
 
 /*
@@ -1042,17 +1042,17 @@ void Fld_EffectSkates( fldEffect_t *rec )
 {
     fldLayer_t *layer = gameState.player->layer;
 
-    rec->unk_30.body.x = leaderTrailX[14 - rec->unk_6C];
-    rec->unk_30.body.z = leaderTrailZ[14 - rec->unk_6C];
-    rec->unk_30.body.layer = gameState.leader->body.layer;
-    Fld_PlaceAnim( &rec->unk_0, &rec->unk_30.body, layer );
-    rec->unk_0.depth = rec->unk_30.body.layer;
-    rec->unk_0.resId = gameState.player->anim.resId;
-    rec->unk_0.entry = gameState.player->anim.entry;
-    rec->unk_0.flags = gameState.player->anim.flags | 0x18;
-    Fld_RunAnim( &rec->unk_0, rec->unk_30.body.y >> 5, -1, NULL );
+    rec->place.body.x = leaderTrailX[14 - rec->unk_6C];
+    rec->place.body.z = leaderTrailZ[14 - rec->unk_6C];
+    rec->place.body.layer = gameState.leader->body.layer;
+    Fld_PlaceAnim( &rec->anim, &rec->place.body, layer );
+    rec->anim.depth = rec->place.body.layer;
+    rec->anim.resId = gameState.player->anim.resId;
+    rec->anim.entry = gameState.player->anim.entry;
+    rec->anim.flags = gameState.player->anim.flags | 0x18;
+    Fld_RunAnim( &rec->anim, rec->place.body.y >> 5, -1, NULL );
     if ( gameState.player->act.state == 0 ) {
-        rec->unk_60 = 0;
+        rec->kind = 0;
     }
 }
 
@@ -1071,7 +1071,7 @@ void Fld_StartHanpan( fldEffect_t *rec, s32 id, s32 arg2 )
     fldBody_t *body;
     s32 i;
 
-    body = &rec->unk_30.body;
+    body = &rec->place.body;
     body->speed = 3;
     body->centreZ = -4;
     rec->unk_68 = 0;
@@ -1081,16 +1081,16 @@ void Fld_StartHanpan( fldEffect_t *rec, s32 id, s32 arg2 )
     body->width = 12;
     body->depth = 12;
     rec->unk_6C = D_800D2F38;
-    Fld_InitAnim( &rec->unk_0, id, hanpanAnims[body->dir] - 5,
+    Fld_InitAnim( &rec->anim, id, hanpanAnims[body->dir] - 5,
                    hanpanFlips[body->dir], 0, 0 );
-    rec->unk_0.depth = body->layer;
+    rec->anim.depth = body->layer;
     Fld_InitAnim( &effectShadow, 0x25A, 0x13, 0, 2, 0 );
     if ( rec->unk_6C == 0 ) {
         for ( i = 0; i < 16; i++ ) {
             hanpanTrailX[i] = body->x;
             hanpanTrailZ[i] = body->z;
             hanpanTrailDirs[i] = body->dir;
-            hanpanTrailAnims[i] = rec->unk_0.entry;
+            hanpanTrailAnims[i] = rec->anim.entry;
         }
     }
     rec->unk_7C = 15;
@@ -1136,7 +1136,7 @@ void Fld_EffectHanpan( fldEffect_t *rec )
     draw = 1;
     moved = 0;
     layer = gameState.player->layer;
-    place = &rec->unk_30;
+    place = &rec->place;
     if ( rec->unk_6C == 0 ) {
         step = 0;
         switch ( rec->unk_68 ) {
@@ -1266,7 +1266,7 @@ void Fld_EffectHanpan( fldEffect_t *rec )
                 if ( rec->unk_7C != 0 ) {
                     rec->unk_7C--;
                 } else {
-                    rec->unk_60 = 0;
+                    rec->kind = 0;
                 }
             }
             draw = 0;
@@ -1285,22 +1285,22 @@ void Fld_EffectHanpan( fldEffect_t *rec )
             break;
         }
         if ( step != 0 ) {
-            Fld_InitAnim( &rec->unk_0, rec->unk_0.resId, hanpanAnims[place->body.dir] - step,
+            Fld_InitAnim( &rec->anim, rec->anim.resId, hanpanAnims[place->body.dir] - step,
                            hanpanFlips[place->body.dir], 0, 0 );
         }
     } else if ( hanpanTrailX[15 - rec->unk_6C * 4] == 0 ) {
-        rec->unk_60 = 0;
+        rec->kind = 0;
         draw = 0;
     } else if ( fldRunning ) {
         place->body.x = hanpanTrailX[15 - rec->unk_6C * 4];
         place->body.z = hanpanTrailZ[15 - rec->unk_6C * 4];
-        if ( rec->unk_0.entry != hanpanTrailAnims[15 - rec->unk_6C * 4]
+        if ( rec->anim.entry != hanpanTrailAnims[15 - rec->unk_6C * 4]
              || place->body.dir != hanpanTrailDirs[15 - rec->unk_6C * 4] ) {
             place->body.dir = hanpanTrailDirs[15 - rec->unk_6C * 4];
-            Fld_InitAnim( &rec->unk_0, rec->unk_0.resId, hanpanTrailAnims[15 - rec->unk_6C * 4],
+            Fld_InitAnim( &rec->anim, rec->anim.resId, hanpanTrailAnims[15 - rec->unk_6C * 4],
                            hanpanFlips[place->body.dir], 0, 0 );
         }
-        rec->unk_0.flags |= 0x18;
+        rec->anim.flags |= 0x18;
     }
     if ( fldRunning && rec->unk_6C == 0 ) {
         for ( i = 0; i < rec->unk_7C; i++ ) {
@@ -1318,24 +1318,24 @@ void Fld_EffectHanpan( fldEffect_t *rec )
             hanpanTrailX[i] = place->body.x;
             hanpanTrailZ[i] = place->body.z;
             hanpanTrailDirs[i] = place->body.dir;
-            hanpanTrailAnims[i] = rec->unk_0.entry;
+            hanpanTrailAnims[i] = rec->anim.entry;
         }
     }
     if ( draw ) {
-        Fld_PlaceAnim( &rec->unk_0, &place->body, layer );
-        if ( rec->unk_0.pos.vx > cullLeft && rec->unk_0.pos.vx < cullRight
-             && rec->unk_0.pos.vy > cullTop && rec->unk_0.pos.vy < cullBottom ) {
+        Fld_PlaceAnim( &rec->anim, &place->body, layer );
+        if ( rec->anim.pos.vx > cullLeft && rec->anim.pos.vx < cullRight
+             && rec->anim.pos.vy > cullTop && rec->anim.pos.vy < cullBottom ) {
             if ( rec->unk_6C == 0 ) {
-                Fld_RunAnim( &rec->unk_0, place->body.y >> 5, -1, NULL );
+                Fld_RunAnim( &rec->anim, place->body.y >> 5, -1, NULL );
                 if ( rec->unk_68 == 3 ) {
-                    effectShadow.pos.vx = rec->unk_0.pos.vx;
-                    effectShadow.pos.vy = rec->unk_0.pos.vy;
-                    effectShadow.pos.vz = rec->unk_0.pos.vz;
+                    effectShadow.pos.vx = rec->anim.pos.vx;
+                    effectShadow.pos.vy = rec->anim.pos.vy;
+                    effectShadow.pos.vz = rec->anim.pos.vz;
                     Fld_RunAnim( &effectShadow, 0, -1, NULL );
                 }
             } else if ( place->body.x != hanpanTrailX[rec->unk_7C]
                         || place->body.z != hanpanTrailZ[rec->unk_7C] ) {
-                Fld_RunAnim( &rec->unk_0, place->body.y >> 5, -1, NULL );
+                Fld_RunAnim( &rec->anim, place->body.y >> 5, -1, NULL );
             }
         }
     }
@@ -1355,7 +1355,7 @@ void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
 {
     fldBody_t *body;
 
-    body = &rec->unk_30.body;
+    body = &rec->place.body;
     body->speed = 5;
     body->centreZ = -4;
     body->width = 4;
@@ -1369,11 +1369,11 @@ void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
     rec->unk_70 = body->x;
     rec->unk_74 = body->z;
     if ( rec->unk_6C == 0 ) {
-        Fld_InitAnim( &rec->unk_0, id, grappleAnims[body->dir], grappleFlips[body->dir], 0, 0 );
+        Fld_InitAnim( &rec->anim, id, grappleAnims[body->dir], grappleFlips[body->dir], 0, 0 );
     } else {
-        Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0x20, 0 );
+        Fld_InitAnim( &rec->anim, id, arg2, 0, 0x20, 0 );
     }
-    rec->unk_0.depth = body->layer;
+    rec->anim.depth = body->layer;
     D_800D2F18 = 1;
     D_800D305C = 0;
     D_800D3060 = 0;
@@ -1423,7 +1423,7 @@ void Fld_EffectGrapple( fldEffect_t *rec )
 
     moved = 0;
     layer = gameState.player->layer;
-    place = &rec->unk_30;
+    place = &rec->place;
     if ( fldRunning ) {
         vx = ( rsin( place->body.dir / 3 << 9 ) << 4 ) * place->body.speed / 4096;
         vz = ( rcos( place->body.dir / 3 << 9 ) << 4 ) * place->body.speed / 4096;
@@ -1442,16 +1442,16 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 place->body.fracZ -= vz;
                 rec->unk_64--;
                 if ( rec->unk_64 <= 0 ) {
-                    rec->unk_60 = 0;
+                    rec->kind = 0;
                 }
                 break;
             case 2:
                 if ( D_800D2F18 == 3 ) {
-                    rec->unk_60 = 0;
+                    rec->kind = 0;
                 }
                 break;
             }
-            if ( rec->unk_60 != 0 ) {
+            if ( rec->kind != 0 ) {
                 dx = place->body.fracX / 16;
                 x = dx;
                 dz = -place->body.fracZ / 16;
@@ -1488,8 +1488,8 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                     }
                 }
                 if ( moved ) {
-                    Fld_SpawnEffect( 1, 0x25A, 0x24, place->body.x, place->body.z,
-                                   place->body.y, -1, place->body.layer, -1 );
+                    Fld_SpawnEffect( FLDFX_ANIM, 0x25A, 0x24, place->body.x, place->body.z,
+                                     place->body.y, -1, place->body.layer, -1 );
                     Snd_PlayPanned( 0x29, place->body.x - layer->scrollX - viewW / 2 );
                 }
                 sx = ( place->body.x - layer->scrollX - viewW / 2 ) * scaleX;
@@ -1504,7 +1504,7 @@ void Fld_EffectGrapple( fldEffect_t *rec )
         } else {
             switch ( D_800D2F18 ) {
             case 0:
-                rec->unk_60 = 0;
+                rec->kind = 0;
                 break;
             case 1:
                 place->body.x = rec->unk_70;
@@ -1523,7 +1523,7 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 place->body.fracZ %= 16;
                 if ( grappleRope[0].x == grappleRope[0].w && grappleRope[0].y == grappleRope[0].h ) {
                     D_800D2F18 = 3;
-                    rec->unk_60 = 0;
+                    rec->kind = 0;
                 } else {
                     grappleRope[0].x += dx;
                     grappleRope[0].y += dz;
@@ -1536,11 +1536,11 @@ void Fld_EffectGrapple( fldEffect_t *rec )
             }
         }
     }
-    if ( rec->unk_60 != 0 ) {
-        Fld_PlaceAnim( &rec->unk_0, &place->body, layer );
-        if ( rec->unk_0.pos.vx > cullLeft && rec->unk_0.pos.vx < cullRight
-             && rec->unk_0.pos.vy > cullTop && rec->unk_0.pos.vy < cullBottom ) {
-            Fld_RunAnim( &rec->unk_0, place->body.y >> 5, -1, NULL );
+    if ( rec->kind != 0 ) {
+        Fld_PlaceAnim( &rec->anim, &place->body, layer );
+        if ( rec->anim.pos.vx > cullLeft && rec->anim.pos.vx < cullRight
+             && rec->anim.pos.vy > cullTop && rec->anim.pos.vy < cullBottom ) {
+            Fld_RunAnim( &rec->anim, place->body.y >> 5, -1, NULL );
         }
     }
 }
@@ -1556,12 +1556,12 @@ in D_800D2F1E
 */
 void Fld_StartTear( fldEffect_t *rec, s32 id, s32 arg2 )
 {
-    rec->unk_70 = rec->unk_30.body.x;
-    rec->unk_74 = rec->unk_30.body.z;
+    rec->unk_70 = rec->place.body.x;
+    rec->unk_74 = rec->place.body.z;
     rec->unk_64 = rand() & 0xFF;
     rec->unk_6C = rand() & 0xFFF;
-    rec->unk_30.body.speed = ( rand() & 7 ) + 2;
-    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0x200, 0 );
+    rec->place.body.speed = ( rand() & 7 ) + 2;
+    Fld_InitAnim( &rec->anim, id, arg2, 0, 0x200, 0 );
     D_800D2F1E++;
 }
 
@@ -1580,17 +1580,17 @@ void Fld_EffectTear( fldEffect_t *rec )
     fldBody_t *body;
 
     layer = gameState.player->layer;
-    body = &rec->unk_30.body;
+    body = &rec->place.body;
     if ( fldRunning ) {
         body->x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
         body->z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
         rec->unk_64 -= body->speed;
     }
-    Fld_PlaceAnim( &rec->unk_0, body, layer );
-    rec->unk_0.depth = body->layer;
-    Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL );
+    Fld_PlaceAnim( &rec->anim, body, layer );
+    rec->anim.depth = body->layer;
+    Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
     if ( rec->unk_64 <= 0 ) {
-        rec->unk_60 = 0;
+        rec->kind = 0;
         D_800D2F1E--;
     }
 }
@@ -1609,17 +1609,17 @@ void Fld_StartRadar( fldEffect_t *rec, s32 id, s32 arg2 )
     s32 dx;
     s32 dz;
 
-    rec->unk_70 = rec->unk_30.body.x;
-    rec->unk_74 = rec->unk_30.body.z;
+    rec->unk_70 = rec->place.body.x;
+    rec->unk_74 = rec->place.body.z;
     dx = ( rec->unk_70 - gameState.leader->body.x ) << 5;
     dz = ( rec->unk_74 - gameState.leader->body.z ) << 5;
     rec->unk_6C = ratan2( dx, dz );
     rec->unk_64 = 0;
     rec->unk_68 = SquareRoot0( dx * dx + dz * dz );
     rec->unk_78 = 0;
-    rec->unk_30.body.x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
-    rec->unk_30.body.z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
-    Fld_InitAnim( &rec->unk_0, id, arg2, 0, 0x200, 0 );
+    rec->place.body.x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
+    rec->place.body.z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
+    Fld_InitAnim( &rec->anim, id, arg2, 0, 0x200, 0 );
     rec->unk_7C = 0;
     D_800D2F24 = 1;
 }
@@ -1639,7 +1639,7 @@ void Fld_EffectRadar( fldEffect_t *rec )
     fldBody_t *body;
 
     layer = gameState.player->layer;
-    body = &rec->unk_30.body;
+    body = &rec->place.body;
     if ( fldRunning ) {
         body->x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
         body->z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
@@ -1649,11 +1649,11 @@ void Fld_EffectRadar( fldEffect_t *rec )
         rec->unk_7C++;
         rec->unk_78 &= 0x3F;
     }
-    Fld_PlaceAnim( &rec->unk_0, body, layer );
-    rec->unk_0.depth = body->layer;
-    Fld_RunAnim( &rec->unk_0, body->y >> 5, -1, NULL );
+    Fld_PlaceAnim( &rec->anim, body, layer );
+    rec->anim.depth = body->layer;
+    Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
     if ( rec->unk_7C > 60 ) {
-        rec->unk_60 = 0;
+        rec->kind = 0;
         D_800D2F24 = 0;
     }
 }
@@ -1667,24 +1667,24 @@ with arg1, arg2; effectsMade counts the records made, modulo 40. The record's in
 none is free
 ================
 */
-s32 Fld_SpawnEffect( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
-                   s32 arg7, s32 arg8 )
+s32 Fld_SpawnEffect( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7,
+                     s32 arg8 )
 {
     fldEffect_t *rec;
     s32 i;
 
     for ( rec = fldEffects, i = 0; i < 40; i++, rec++ ) {
-        if ( rec->unk_60 == 0 ) {
-            rec->unk_60 = kind;
-            rec->unk_30.body.flags = 0;
-            rec->unk_30.body.x = rec->unk_70 = arg3;
-            rec->unk_30.body.z = rec->unk_74 = arg4;
-            rec->unk_30.body.y = rec->unk_78 = arg5;
-            rec->unk_30.body.dir = arg6;
-            rec->unk_30.body.layer = arg7;
-            rec->unk_0.pos.vx = rec->unk_0.pos.vy = rec->unk_0.pos.vz = 0;
+        if ( rec->kind == 0 ) {
+            rec->kind = kind;
+            rec->place.body.flags = 0;
+            rec->place.body.x = rec->unk_70 = arg3;
+            rec->place.body.z = rec->unk_74 = arg4;
+            rec->place.body.y = rec->unk_78 = arg5;
+            rec->place.body.dir = arg6;
+            rec->place.body.layer = arg7;
+            rec->anim.pos.vx = rec->anim.pos.vy = rec->anim.pos.vz = 0;
             rec->unk_7C = arg8;
-            effectKinds[rec->unk_60].unk_0( rec, arg1, arg2 );
+            effectKinds[rec->kind].start( rec, arg1, arg2 );
             effectsMade = ( effectsMade + 1 ) % 40;
             break;
         }
@@ -1712,8 +1712,8 @@ void Fld_RunEffects( void )
         footprintTime--;
     }
     for ( rec = fldEffects, i = 0; i < 40; i++, rec++ ) {
-        if ( rec->unk_60 != 0 ) {
-            effectKinds[rec->unk_60].unk_4( rec );
+        if ( rec->kind != 0 ) {
+            effectKinds[rec->kind].run( rec );
         }
     }
     effectFrames++;
@@ -1735,7 +1735,7 @@ s32 Fld_CountEffects( s32 kind )
     rec = fldEffects;
     n = 0;
     for ( i = 0; i < 40; i++, rec++ ) {
-        if ( rec->unk_60 == kind ) {
+        if ( rec->kind == kind ) {
             n++;
         }
     }
@@ -1754,8 +1754,8 @@ void Fld_FreeEffects( s32 kind )
     s32 i;
 
     for ( i = 0; i < 40; i++ ) {
-        if ( fldEffects[i].unk_60 == kind ) {
-            fldEffects[i].unk_60 = 0;
+        if ( fldEffects[i].kind == kind ) {
+            fldEffects[i].kind = 0;
         }
     }
 }
@@ -1797,7 +1797,8 @@ void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
         height = 16;
         sound = 44;
         for ( i = 0; i < 6; i++ ) {
-            Fld_SpawnEffect( 4, res, entry + i % 2, x, z, body->y - 0x300, -1, body->layer, -1 );
+            Fld_SpawnEffect( FLDFX_SHARD, res, entry + i % 2, x, z, body->y - 0x300, -1,
+                             body->layer, -1 );
         }
         break;
     case 2:
@@ -1805,7 +1806,7 @@ void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
         height = 24;
         sound = 44;
         for ( i = 0; i < 6; i++ ) {
-            Fld_SpawnEffect( 4, res, entry + i, x + shardDX[i], z,
+            Fld_SpawnEffect( FLDFX_SHARD, res, entry + i, x + shardDX[i], z,
                              body->y + ( shardDY[i] << 5 ), -1, body->layer, -1 );
         }
         break;
@@ -1814,7 +1815,7 @@ void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
         height = 16;
         sound = 44;
         for ( i = 0; i < 6; i++ ) {
-            Fld_SpawnEffect( 4, res, entry + i % 2, x, z, body->y - 0x300, -1, 1, -1 );
+            Fld_SpawnEffect( FLDFX_SHARD, res, entry + i % 2, x, z, body->y - 0x300, -1, 1, -1 );
         }
         break;
     case 4:
@@ -1835,7 +1836,8 @@ void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
         break;
     }
     if ( frames != 0 ) {
-        Fld_SpawnEffect( 1, 0x25A, frames, x, z, body->y - ( height << 5 ), -1, body->layer, id );
+        Fld_SpawnEffect( FLDFX_ANIM, 0x25A, frames, x, z, body->y - ( height << 5 ), -1,
+                         body->layer, id );
     }
     if ( D_800D2E24 >= 0 ) {
         Snd_PlayPanned( D_800D2E24, actor->body.x - actor->layer->scrollX - viewW / 2 );

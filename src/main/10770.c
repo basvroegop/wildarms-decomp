@@ -282,7 +282,7 @@ void func_8002198C( void )
     if ( D_800D2C38 < 0 ) {
         if ( ++D_800D2C38 == 0 ) {
             D_800D2C38 = 1;
-            if ( ( screenFade.unk_0 & 0x7F ) != 1 ) {
+            if ( ( screenFade.mode & 0x7F ) != 1 ) {
                 Gfx_StartFade( 0 );
             }
         }
@@ -385,7 +385,7 @@ void func_8002198C( void )
         func_8002F878();
         func_800652D4();
         Fld_ShowLayers( 1 );
-        if ( screenFade.unk_0 <= 256 ) {
+        if ( screenFade.mode <= 256 ) {
             Gfx_StartFade( 1 );
         }
         D_801322B8.unk_8 = 0;
