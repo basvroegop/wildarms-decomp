@@ -387,22 +387,12 @@ s32 Btl_RunValkyrieSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /* ===== Spark ===== */
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/btl_fx_foe2", Btl_FxSpark);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_FxSpark
 
 The spells "Spark", "Hi-Spark", "Plasma" (btl_spellcmd's Btl_SpellCmdSpark): two crossed models
 (0x5D) that fly from above unit (at height 0x258) over target and as far past it (FXKIND_SPARK)
-NON_MATCHING: scheduling wall in the loop tail. Retail loads the destination's vz only after it
-stores the new vx (as if the two could alias), and fills the loop branch's delay slot with the next
-iteration's first move; this build hoists the load. Tried: index form, x + (x - c) Lane 12: from /
-to pointer locals (other base registers for the alias test), the indexed entries[i] form, and to.vy
-copied from from.vy: no change or worse; the order is sched1's priority, not a memory dependence
-Lane 67: the vy store between vx and vz, vz before vx, every mix of x + (x - c), -c + x and x -= c -
-x: 11..15 words (EU the same); x * 2 - c gives retail's word count but an sll. The permuter's best
-(55) loads from.vx and from.vz into temporaries first: retail reads both from values before to.vz
 ================
 */
 s32 Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -411,6 +401,7 @@ s32 Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     btlEffectEntry_t *entry;
     s32 i;
     s32 id;
+    s32 dist;
 
     for ( i = 0; i < 2; i++ ) {
         entry = &entries[i];
@@ -420,8 +411,10 @@ s32 Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entry->move.from.vy = -0x25800;
         entry->move.to = Btl_GetUnitMove( target )->pos;
         entry->move.to.vy = -0x25800;
-        entry->move.to.vx += entry->move.to.vx - entry->move.from.vx;
-        entry->move.to.vz += entry->move.to.vz - entry->move.from.vz;
+        dist = entry->move.to.vx - entry->move.from.vx;
+        entry->move.to.vx += dist;
+        dist = entry->move.to.vz - entry->move.from.vz;
+        entry->move.to.vz += dist;
     }
     id = Btl_StartUpperEffect( ctx, FXKIND_SPARK, 2, entries );
     if ( id >= 0 ) {
@@ -430,7 +423,6 @@ s32 Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     }
     return 0;
 }
-#endif
 
 /* ===== Silence ===== */
 
