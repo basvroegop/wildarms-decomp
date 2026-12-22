@@ -44,7 +44,7 @@ typedef struct {
                                     // Menu_DrawShopBuy)
     u8      unk_4[0x4];
     u32     frameVsyncs;            // VSyncs since the main loop last took them; the type of
-                                    // vsyncs: func_8002298C (11D28) clears both in one chained
+                                    // vsyncs: Gfx_InitScreen (11D28) clears both in one chained
                                     // assignment, exact only with one type
     u8      unk_C[0x4];
     s32     vsyncLine;              // at the last VSync

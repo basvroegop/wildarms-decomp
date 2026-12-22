@@ -50,7 +50,7 @@ array initialiser, initialised and uninitialised statics, top-level `__asm__`).
 - **Position inside the feasible range** (soft evidence, so lower confidence): the cut was placed where the
   fewest calls with all callers in the two neighbouring units, and the fewest data symbols used only by
   those units, cross it, and where the .sdata, .data, .sbss and .bss orders (owner = unit of the first
-  user) need the fewest exceptions. Two were placed by hand: `11D28` starts at `func_80022948` (its only
+  user) need the fewest exceptions. Two were placed by hand: `11D28` starts at `Gfx_SetClearColour` (its only
   callers are in `11D28`, and `10770`'s data order ends with `func_80022920`'s datum), and `53710` starts at
   `func_80064330` (the pointer to its unit's string "0123456789ABCDEF" in .sdata is used only by
   `func_80064330` and `func_800643BC`).
@@ -639,11 +639,21 @@ tail 11BCC), with their own `main`.
 |---|---|---|---|---|
 | 10770 | the frame callbacks | 80021390-80021644 | the VSync and DrawSync callbacks and the marks of the debug meter: `Sys_VSyncCallback`, `Sys_DrawSyncCallback`, `Sys_MarkWorkEnd` and their setters | .bss `frameTimer` (`frameTimer_t`); .sbss `vsyncMode`, `frameStep` (both `volatile`, see AGENTS.md) |
 | 10770 | the view | 80021644-8002184C | `Gfx_SetView`, `Gfx_SetViewOwnScale` | .data `flightScale`, `flightViews`; `flightView`, `flightLevel`, `viewZoom` |
-| 10770 | starting up | 8002184C-8002198C | `Sys_StartUp`, `Sys_LoadCommonFiles`, `Game_Init` | .sdata `bootSettings` (`bootSettings_t`), `lzRing`; `startState` (`START_*`), `startChoice`, `startChar`, `attractMode`, `showEnding`, `newGame` |
+| 10770 | starting up | 8002184C-8002198C | `Sys_StartUp`, `Sys_LoadCommonFiles`, `Game_Init` | .sdata `bootSettings` (`bootSettings_t`), `lzRing`; `startState`, `startChoice` (`START_*`), `startChar`, `attractMode`, `showEnding`, `newGame` |
 | 10770 | the map change | 8002198C-80021D48 | `Fld_StepMapChange` (the steps of `mapChange`), `Game_Restart` | `mapChange`, `mapChangeFlags` (`MAPCHGF_*`) |
 | 10770 | the main loop | 80021D48-800227EC | `main`, `Sys_DrawDebugLine` | `runFlags` (`RUNF_*`), the ordering tables `bigOts`, `smallOts`, `rootOts` with `otMask`/`nextOtMask`, `debugPrims` |
 
 Suggested file: one, `main.c`.
+
+**`11D28`: the screen (lane 125, 2026-12-22; no boundary moved).** Three banners in the `.c` (R33).
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 11D28 | setting up the screen | 80022948-80022BB8 | `Gfx_SetClearColour`, `Gfx_InitScreen` (also the settings' defaults); `func_80022980` sets a byte nothing reads | commons `frameEnvs` (`frameEnv_t`), `displayState` (`displayState_t`, decision M), `D_800D2EFC` |
+| 11D28 | the cull bounds and the screen offset | 80022BB8-80022E0C | `Fld_SetCullBounds`, `Gfx_SetScreenOffset` | `cull*`, `viewW`/`viewH`, `projDist` |
+| 11D28 | the environments of a frame | 80022E0C-80022FC8 | `Gfx_UpdateDrawArea` (still assembly), `Gfx_PutEnvs` | `drawAreas` |
+
+Suggested file: one, `gfx_screen.c`.
 
 ## 6. Config and source layout
 
@@ -726,7 +736,7 @@ source file, linked into each program that has it:
 
 **Boundaries this moved in main** (all text cuts; every data symbol was checked for its users and
 whether they reach it through `$gp`; no symbol is reached through `$gp` from both sides of a cut):
-- `11D28 | 123A8` at func_80022FC8. `11D28` keeps func_80022948-func_80022EE0 and has no rodata or .sdata
+- `11D28 | 123A8` at func_80022FC8. `11D28` keeps Gfx_SetClearColour-Gfx_PutEnvs and has no rodata or .sdata
   left; the string, the .sdata and the file-id commons are `123A8`'s.
 - `13CAC | 1E30C` at func_8002EF2C; `1E30C | 1EE88` at func_8002FAA8, since opening's file ends with
   Gfx_StepClutAnims. `1E30C` takes `13CAC`'s last .sdata word and the commons `tileAnimCount`, `D_800D2E58`.

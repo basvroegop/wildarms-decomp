@@ -1206,9 +1206,9 @@ nameFaceRect = 0x800D2938; // type:RECT size:0x8
 nameTextRect = 0x800D2940; // type:RECT size:0x8
 // 9E058 .sdata (C): the panel rect; the asm users reach its members as screenPanelRect + n
 screenPanelRect = 0x800D29B4; // type:RECT size:0x8
-// rest_bss: main()'s display masks and buffer (11D28.h unk80104F00_t, decision M); named here so that
+// rest_bss: main()'s display masks and buffer (11D28.h displayState_t, decision M); named here so that
 // the overlays (ut0 func_801B9E5C) link it. No size: main's asm keeps its own labels
-D_80104F00 = 0x80104F00;
+displayState = 0x80104F00;
 
 // ===== Game globals with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols); no size,
@@ -1920,10 +1920,9 @@ smallOts = 0x80115698;
 rootOts = 0x80117A48;
 bigOts = 0x80117AA0;
 frameTimer = 0x801322B8;
-// @@GLOBALS125
-// @@GLOBALS125
-// @@GLOBALS125
-// @@GLOBALS125
+// 11D28: the draw and display environments, the draw areas
+frameEnvs = 0x80104D20;
+drawAreas = 0x80120230;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3532,6 +3531,11 @@ Fld_StepMapChange = 0x8002198C; // type:func
 Game_Restart = 0x80021D14; // type:func
 Sys_DrawDebugLine = 0x80022684; // type:func
 Fld_ScrEnding = 0x8004FFDC; // type:func
+// 11D28: the screen
+Gfx_SetClearColour = 0x80022948; // type:func
+Gfx_InitScreen = 0x8002298C; // type:func
+Gfx_UpdateDrawArea = 0x80022E0C; // type:func
+Gfx_PutEnvs = 0x80022EE0; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

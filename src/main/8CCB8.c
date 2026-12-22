@@ -4375,7 +4375,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         setRECT( &rect, 0x190, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, Menu_GetScreenImage( 6 ) );
         DrawSync( 0 );
-        func_80022948( 0, 0, 0 );
+        Gfx_SetClearColour( 0, 0, 0 );
         Menu_OpenIconEditor();
         break;
     case MSCREEN_WINDOW_EDITOR:
@@ -4387,7 +4387,7 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         setRECT( &rect, 0x1A0, 0x1E6, 0x10, 0x10 );
         LoadImage( &rect, Menu_GetScreenImage( 4 ) );
         DrawSync( 0 );
-        func_80022948( 0, 0, 0 );
+        Gfx_SetClearColour( 0, 0, 0 );
         Menu_OpenWindowEditor();
         break;
     case MSCREEN_ARM_UPGRADE:
@@ -4439,13 +4439,13 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         LoadImage( &rect, Menu_GetScreenImage( 0 ) );
         DrawSync( 0 );
         Fld_Resume( RUNF_SCREEN );
-        func_80022948( 0, 0, 0 );
+        Gfx_SetClearColour( 0, 0, 0 );
         func_800AF89C( arg1 );
         break;
     case 13:
         runFlags |= RUNF_NO_WINDOWS;
         Fld_ShowLayers( 0x10 );
-        func_80022948( 0, 0, 0 );
+        Gfx_SetClearColour( 0, 0, 0 );
         func_800AFFAC();
         break;
     case 14:

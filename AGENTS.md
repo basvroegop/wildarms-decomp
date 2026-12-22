@@ -592,7 +592,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   een ongebruikte local al door); de reviewer controleert bij de merge dat het label een zuster en offset noemt.
 - **H. `volatile` op `vsyncMode` (was `D_800D3024`) (besluit van de gebruiker, 2026-11-30): geaccepteerd**, zoals `frameStep` (was `D_800D300C`). Bewijs:
   `Btl_SetVSyncMode` (was `func_8006C638`) leest hem direct na zijn eigen store terug, de lege wachtlus in `func_800784E4` laadt hem elke ronde,
-  en `func_8002298C` zet de store vóór die van `frameStep` (was `D_800D300C`). Met `volatile` blijven alle C-functies exact; 55710's
+  en `Gfx_InitScreen` (was `func_8002298C`) zet de store vóór die van `frameStep` (was `D_800D300C`). Met `volatile` blijven alle C-functies exact; 55710's
   `Sys_DrawMeter` (was `func_8006656C`) leest hem één keer (`if ( ( mode = D_800D3024 ) != 0 ) div = mode;`), zoals retail.
 - **I. `D_8012D790`: twee declaraties in het origineel (besluit van de gebruiker, 2026-12-01).** 13CAC gebruikt de
   global als laagaantallen (`s32[2][2]`); de onbereikbare functies 55710 `func_80067714` en 6491C `func_800770C4` zijn
@@ -627,9 +627,9 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   patroon, nooit los in een functie, (2) als per patroon is aangetoond dat een gewone toewijzing en een union andere
   bytes geven, en (3) met `// RULE-EXCEPTION: R4, <bewijs>` bij de macro. Toegepast (2026-12-02): `setTileXY4` en `setVertexXY` (13CAC),
   `clearCdLoc` (123A8), elk met de bytegroottes van toewijzing en union als bewijs.
-- **M. `D_80104F00`..`F08` als één object van 12 bytes (besluit van de gebruiker, 2026-12-07).** `main()` houdt
+- **M. `displayState` (was `D_80104F00`)..`F08` als één object van 12 bytes (besluit van de gebruiker, 2026-12-07).** `main()` houdt
   `&D_80104F08` over de framelus in een register, wat GCC 2.7 alleen doet voor een object groter dan small data. De drie
-  aangrenzende globals (displaymasker, vorig masker, buffer) zijn één struct `unk80104F00_t` in `11D28.h`; `main()` is matched.
+  aangrenzende globals (displaymasker, vorig masker, buffer) zijn één struct `displayState_t` in `11D28.h`; `main()` is matched.
 - **N. De records op `D_800D2DF4`/`D_800D2E04`/`D_800D2E0C`: twee declaraties, zoals besluit I (besluit van de gebruiker,
   2026-12-07).** De header houdt de record-struct van 8 bytes (7EDCC leest `unk_6`). Units die het veld op +6 alleen als
   losse `s16` lezen (1EEF4 `func_80036AFC`: `D_800D2E0A`; 712B4 `Btl_PartyAim` (was `func_8008225C`), 74684 `Btl_MonsterStartSkill` (was `func_800871B4`): `D_800D2DFA`;
@@ -800,7 +800,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Header-lane ronde 16 (2026-12-02):** de verzoeken uit main-lane 13 zijn verwerkt: de secties van een actoranimatie
   in `game_state.h` (`unkActorAnimRec_t.unk_2` als `u16`, `unk_8`/`unk_C` als `unkActorAnimPart_t *`/`unkActorAnimCell_t *`),
   `stepSound` (was `D_800D2604`)/`footprintStepSound` (was `D_800D2614`) in `281D4.h`, en `unk801322B8_t.unk_0`/`unk_8` als `u32` (de lezers schuiven en delen
-  unsigned; `unk_8` volgt omdat `func_8002298C` beide in één geketende toewijzing wist). 281D4 `func_80038DF4` matcht.
+  unsigned; `unk_8` volgt omdat `Gfx_InitScreen` (was `func_8002298C`) beide in één geketende toewijzing wist). 281D4 `func_80038DF4` matcht.
 - **Bekende spelling (header-lane ronde 16): een `?:`-index.** `&p[c ? i + d : i]` laat fold de som over beide armen
   verdelen: de basis wordt vóór de test geladen, retail telt basis + index op (basis eerst), en cse volgt de join van
   de armen niet, zodat een pointer-local erna in een register blijft (`func_80038DF4`; ook de wraps in 13CAC
@@ -848,7 +848,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   andere variabele van register als de ene stap `move` gebruikt en de andere `entry->unk_4`. `move = &entry->unk_4;` in
   elke stap en overal via `move` geeft `move` genoeg referenties (cdef03 `func_80181EE4`, cdef10 `func_8017D1D8`; US en EU
   exact). Andere handlers die beide mengen, zijn kandidaten.
-- **Opgelost (lane 45):** `D_80104F00` staat in `symbols.main.txt` (zonder grootte; main's asm blijft gelijk), ut0
+- **Opgelost (lane 45):** `displayState` (was `D_80104F00`) staat in `symbols.main.txt` (zonder grootte; main's asm blijft gelijk), ut0
   `func_801B9E5C` matched. `tools/permute` geeft ongeprototypeerde callees `int f();` in de base (besluit A).
 - **Open (lane 45):** cdef07 `func_8017F510` is alleen exact met een tweede, dode `move = &entry->unk_4` in de `for`-kop
   (bevestigt GCC's `loop.c`: `move` moet twee keer gezet worden); EU wordt er slechter van, dus niet overgenomen.

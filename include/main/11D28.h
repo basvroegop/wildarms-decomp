@@ -1,31 +1,38 @@
-// 11D28.h -- what 11D28.c defines: the screen set-up
+// 11D28.h -- what 11D28.c defines: the screen's set-up, its draw and display environments, the cull
+// bounds and the GTE screen offset (invented names, R7)
 
 #ifndef MAIN_11D28_H
 #define MAIN_11D28_H
 
 #include "common.h"
 
-// The draw and display environments of one frame buffer, two at D_80104D20 (placeholder names,
-// R7)
+/* ===== The screen's environments ===== */
+
+// The draw and display environments of one frame buffer (Gfx_InitScreen): buffer 0 is drawn at
+// y 0 while the display shows buffer 1, and the other way round
 typedef struct {
     DRAWENV draw;
     DISPENV disp;
-} unk80104D20_t;
+} frameEnv_t;
 
 // read only by this unit's C so far (owners open: .bss commons)
-extern unk80104D20_t    D_80104D20[2];
-// One 12-byte object (user decision, 2026-12-07): main() keeps &D_80104F00.unk_8 in a register across its
-// frame loop, which GCC 2.7 does only for an object larger than small data. guess: the grouping's name
+extern frameEnv_t       frameEnvs[2];       // by frame buffer (Gfx_PutEnvs)
+// One 12-byte object (user decision, 2026-12-07): main() keeps &displayState.buffer in a register
+// across its frame loop, which GCC 2.7 does only for an object larger than small data. guess: the
+// grouping's name
 typedef struct {
-    s32 unk_0;      // display mask, applied by func_80022EE0
-    s32 unk_4;      // the display mask last applied
-    s32 unk_8;      // the frame buffer drawn into, 0 or 1
-} unk80104F00_t;
-extern unk80104F00_t    D_80104F00;
-extern s32              nextOtMask;
+    s32 mask;       // the display mask (SetDispMask), applied by Gfx_PutEnvs
+    s32 shownMask;  // the display mask last applied
+    s32 buffer;     // the frame buffer drawn into, 0 or 1
+} displayState_t;
+extern displayState_t   displayState;
+extern s32              nextOtMask;         // otMask (10770.h) of the next frame
 extern volatile s32     vsyncMode;         // VSync mode of the main loop; volatile: see below
 // volatile: re-read after its own store (Btl_SetVSyncMode), reloaded on each pass of a wait loop
-// (Btl_DrawAnimObjs), stored ahead of the volatile frameStep (func_8002298C)
+// (Btl_DrawAnimObjs), stored ahead of the volatile frameStep (Gfx_InitScreen)
+
+/* ===== The view, its cull bounds, the menu screens' stack ===== */
+
 // The field view's size in pixels (33EE8's Fld_SetViewSize: FLD_VIEW_COLS x FLD_VIEW_ROWS tiles,
 // 320 x 224, or FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE, 400 x 320). The camera keeps the party
 // leader at its centre: a layer's scroll is the leader's place less half of it (Fld_PlaceLayer),
@@ -57,15 +64,14 @@ extern s32              screenStack[];      // the menu screen ids (MSCREEN_*) b
 extern s16              projDist;           // GTE projection distance (Fld_SetViewSize: 0x200, the
                                             // large layout 0x80; Gfx_SetScreenOffset)
 
-//
-// 11D28.c
-//
-void    func_80022948( u8 r, u8 g, u8 b );
-void    func_80022980( s32 arg0 );
-void    func_8002298C( void );
+/* ===== 11D28.c ===== */
+
+void    Gfx_SetClearColour( u8 r, u8 g, u8 b );
+void    func_80022980( s32 arg0 );          // sets D_800D2EFC, which nothing reads
+void    Gfx_InitScreen( void );
 void    Fld_SetCullBounds( void );
 void    Gfx_SetScreenOffset( void );
-void    func_80022E0C( s32 frame );
-void    func_80022EE0( u_long *ot, s32 frame );
+void    Gfx_UpdateDrawArea( s32 frame );    // frame: the frame buffer
+void    Gfx_PutEnvs( u_long *ot, s32 frame );
 
 #endif /* MAIN_11D28_H */

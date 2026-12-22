@@ -2288,12 +2288,12 @@ void Menu_BeginFrame( void )
     D_800D2670 = 0;
     D_800D2674 = 0;
     D_800D2678 = 0;
-    D_800D2DB4 = D_800D5F30[D_80104F00.unk_8];
-    D_800D2DA4 = D_800DAD50[D_80104F00.unk_8];
-    D_800D2D84 = D_800DBD18[D_80104F00.unk_8];
-    D_800D2DAC = D_800DBFE8[D_80104F00.unk_8];
-    D_800D2DBC = D_800DC4C8[D_80104F00.unk_8];
-    D_800D2DC8 = D_800DC518[D_80104F00.unk_8];
+    D_800D2DB4 = D_800D5F30[displayState.buffer];
+    D_800D2DA4 = D_800DAD50[displayState.buffer];
+    D_800D2D84 = D_800DBD18[displayState.buffer];
+    D_800D2DAC = D_800DBFE8[displayState.buffer];
+    D_800D2DBC = D_800DC4C8[displayState.buffer];
+    D_800D2DC8 = D_800DC518[displayState.buffer];
 }
 
 /*
@@ -2389,7 +2389,7 @@ void Menu_DrawSprtFade( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32
     if ( drawPanel->bright == 0x80 ) {
         Menu_DrawSprt( x, y, w, h, u, v, clutX, clutY );
     } else {
-        Menu_SetSprt( x, y, w, h, u, v, clutX, clutY, D_800DBCF0[D_80104F00.unk_8] );
+        Menu_SetSprt( x, y, w, h, u, v, clutX, clutY, D_800DBCF0[displayState.buffer] );
     }
 }
 

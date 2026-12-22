@@ -1001,15 +1001,15 @@ void Fld_ShowLayers( s32 flags )
 ================
 Fld_SetBgColour
 
-Sets the colour func_80022948 is given and keeps it; r < 0 sets the kept colour again
+Sets the colour Gfx_SetClearColour is given and keeps it; r < 0 sets the kept colour again
 ================
 */
 void Fld_SetBgColour( s32 r, s32 g, s32 b )
 {
     if ( r < 0 ) {
-        func_80022948( bgR, bgG, bgB );
+        Gfx_SetClearColour( bgR, bgG, bgB );
     } else {
-        func_80022948( bgR = r, bgG = g, bgB = b );
+        Gfx_SetClearColour( bgR = r, bgG = g, bgB = b );
     }
 }
 
@@ -2482,7 +2482,7 @@ s32 Fld_UpdateLayers( s32 arg0 )
 
     if ( !( runFlags & RUNF_BATTLE ) ) {
         savedSp = SetSp( 0x1F8003C0 );
-        buf = D_80104F00.unk_8;
+        buf = displayState.buffer;
         if ( areaGlow != 0 ) {
             Fld_UpdateArea();
         }
@@ -2577,7 +2577,7 @@ void Fld_AddWindow( u_long *ot, u_long *ots, s32 buf, s32 i )
     line = &D_8012D670[i][buf];
     addPrim( &ots[2], line );
     box = &D_8011FB40[i][buf];
-    setRGB0( box, D_80104D20[0].draw.r0, D_80104D20[0].draw.g0, D_80104D20[0].draw.b0 );
+    setRGB0( box, frameEnvs[0].draw.r0, frameEnvs[0].draw.g0, frameEnvs[0].draw.b0 );
     if ( ot != NULL ) {
         addPrim( ot, box );
     } else {
@@ -3027,7 +3027,7 @@ void Fld_QueueItemIcon( fldAnim_t *anim, s32 n, s32 dy, s32 project, view_t *vie
         i = list->count;
         x = anim->pos.vx;
         y = anim->pos.vy;
-        p = &list->quads[i].poly[D_80104F00.unk_8];
+        p = &list->quads[i].poly[displayState.buffer];
         z = &list->depths[i];
         setcode( p, 0x2C );
         setRGB0( p, D_8011FB28.unk_6, D_8011FB28.unk_A, D_8011FB28.unk_E );
@@ -3219,7 +3219,7 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
             count = part->unk_0;
         }
         for ( i = 0; i < count; i++, entry++, depth++ ) {
-            poly = &entry->poly[D_80104F00.unk_8];
+            poly = &entry->poly[displayState.buffer];
             if ( ( cell->flags & 2 ) || ( flags & 0x10 ) ) {
                 setcode( poly, 0x2E );
             } else {
@@ -3353,12 +3353,12 @@ s32 Fld_RunAnim( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                         *depth += pass << 11;
                     }
                 } else if ( f20 ) {
-                    setLineF2( &ropeLines[half][D_80104F00.unk_8] );
+                    setLineF2( &ropeLines[half][displayState.buffer] );
                     xy[0].vx = ( grappleRope.x * sx ) >> 12;
                     xy[2].vx = ( grappleRope.w * sx ) >> 12;
                     xy[0].vy = ( grappleRope.y * sy ) >> 12;
                     xy[2].vy = ( grappleRope.h * sy ) >> 12;
-                    ropeDepth[half] = Fld_PlaceLine( &ropeLines[half][D_80104F00.unk_8], xy, x,
+                    ropeDepth[half] = Fld_PlaceLine( &ropeLines[half][displayState.buffer], xy, x,
                                                       yy, z, y, project, cur );
                     if ( n ) {
                         ropeDepth[half] += 0x200;
@@ -3463,7 +3463,7 @@ void Fld_AddQuadLists( u_long **ot, s32 buf )
         }
         if ( D_80120340.unk_0 == 0 ) {
             rect.x = gameSettings.screenX;
-            rect.y = gameSettings.screenY + D_80104F00.unk_8 * gameSettings.screenH;
+            rect.y = gameSettings.screenY + displayState.buffer * gameSettings.screenH;
             rect.w = gameSettings.screenW;
             rect.h = gameSettings.screenH;
             Gfx_ClipToScreen( &rect );
@@ -3733,24 +3733,24 @@ void Gfx_RunFades( u_long *ot, s32 buf )
 ================
 Gfx_ClipToScreen
 
-Clips rect r to the screen D_80120230[0]
+Clips rect r to the screen drawAreas[0]
 ================
 */
 void Gfx_ClipToScreen( RECT *r )
 {
-    if ( r->x < D_80120230[0].x ) {
-        r->w -= D_80120230[0].x - r->x;
-        r->x = D_80120230[0].x;
+    if ( r->x < drawAreas[0].x ) {
+        r->w -= drawAreas[0].x - r->x;
+        r->x = drawAreas[0].x;
     }
-    if ( r->x + r->w > D_80120230[0].x + D_80120230[0].w ) {
-        r->w -= ( r->x + r->w ) - ( D_80120230[0].x + D_80120230[0].w );
+    if ( r->x + r->w > drawAreas[0].x + drawAreas[0].w ) {
+        r->w -= ( r->x + r->w ) - ( drawAreas[0].x + drawAreas[0].w );
     }
-    if ( r->y < D_80120230[0].y ) {
-        r->h -= D_80120230[0].y - r->y;
-        r->y = D_80120230[0].y;
+    if ( r->y < drawAreas[0].y ) {
+        r->h -= drawAreas[0].y - r->y;
+        r->y = drawAreas[0].y;
     }
-    if ( r->y + r->h > D_80120230[0].y + D_80120230[0].h ) {
-        r->h -= ( r->y + r->h ) - ( D_80120230[0].y + D_80120230[0].h );
+    if ( r->y + r->h > drawAreas[0].y + drawAreas[0].h ) {
+        r->h -= ( r->y + r->h ) - ( drawAreas[0].y + drawAreas[0].h );
     }
 }
 
@@ -3759,7 +3759,7 @@ void Gfx_ClipToScreen( RECT *r )
 Gfx_AddDrawArea
 
 Adds the draw area of frame buffer i to the ordering table entry ot: while D_80120340 is set
-(and RUNF_BATTLE clear), the window D_80120230[1] of its size, centred on the view's
+(and RUNF_BATTLE clear), the window drawAreas[1] of its size, centred on the view's
 offset in the settings' screen place and clipped to the screen; else the screen
 ================
 */
@@ -3774,7 +3774,7 @@ void Gfx_AddDrawArea( u_long *ot, s32 i )
     s16     h;
     s16     y;
 
-    screen = D_80120230;
+    screen = drawAreas;
     sh = gameSettings.screenH - 8;
     sw = gameSettings.screenW;
     x = gameSettings.screenX;
@@ -3797,7 +3797,7 @@ void Gfx_AddDrawArea( u_long *ot, s32 i )
 ================
 Gfx_AddScreenArea
 
-Adds draw area i (the screen, D_80120230[0]) to the ordering table entry ot
+Adds draw area i (the screen, drawAreas[0]) to the ordering table entry ot
 ================
 */
 void Gfx_AddScreenArea( u_long *ot, s32 i )
@@ -3805,7 +3805,7 @@ void Gfx_AddScreenArea( u_long *ot, s32 i )
     DR_AREA *area;
 
     area = &D_8011FE20[i];
-    SetDrawArea( area, &D_80120230[0] );
+    SetDrawArea( area, &drawAreas[0] );
     addPrim( ot, area );
 }
 

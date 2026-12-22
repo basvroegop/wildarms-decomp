@@ -35,7 +35,7 @@ void Menu_DrawEditor( u_long *ot, s32 buf )
 
     if ( D_801BF9BC >= 5 ) {
         setRECT( &rect, gameSettings.screenX,
-                 gameSettings.screenY + D_80104F00.unk_8 * gameSettings.screenH, 320, 240 );
+                 gameSettings.screenY + displayState.buffer * gameSettings.screenH, 320, 240 );
         SetDrawArea( &cardPrims->unk_2A0[buf][0], &rect );
         AddPrim( ot, &cardPrims->unk_2A0[buf][0] );
     }
@@ -131,7 +131,7 @@ void Menu_DrawEditor( u_long *ot, s32 buf )
     AddPrim( ot, &cardPrims->unk_0[buf] );
     if ( D_801BF9BC >= 5 ) {
         setRECT( &rect, gameSettings.screenX + 24,
-                 D_80104F00.unk_8 * gameSettings.screenH + 32 + gameSettings.screenY, 128, 128 );
+                 displayState.buffer * gameSettings.screenH + 32 + gameSettings.screenY, 128, 128 );
         SetDrawArea( &cardPrims->unk_2A0[buf][1], &rect );
         AddPrim( ot, &cardPrims->unk_2A0[buf][1] );
     }

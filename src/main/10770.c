@@ -231,7 +231,7 @@ void Sys_StartUp( void )
 {
     Sys_Init( 0, attractMode );
     ResetGraph( 0 );
-    func_8002298C();
+    Gfx_InitScreen();
     Sys_InitMouse();
     Sys_SetVSyncCallback();
     Sys_SetDrawSyncCallback();
@@ -481,40 +481,40 @@ void main( void )
             saverIdle = 0;
         }
         if ( !( runFlags & RUNF_DEBUG_VIEW ) ) {
-            D_80104F00.unk_8 ^= 1;
+            displayState.buffer ^= 1;
         }
         otMask = nextOtMask;
         pad = Sys_DebugKeys( pad );
         Fld_RunEncounter();
         if ( runFlags & RUNF_BATTLE ) {
-            ot[0] = bigOts[0][D_80104F00.unk_8];
+            ot[0] = bigOts[0][displayState.buffer];
             ClearOTagR( ot[0], 0x800 );
-            ot[1] = smallOts[0][D_80104F00.unk_8];
+            ot[1] = smallOts[0][displayState.buffer];
             ClearOTagR( ot[1], 0x200 );
-            ot[2] = bigOts[1][D_80104F00.unk_8];
+            ot[2] = bigOts[1][displayState.buffer];
             ClearOTagR( ot[2], 0x800 );
-            ot[3] = smallOts[1][D_80104F00.unk_8];
+            ot[3] = smallOts[1][displayState.buffer];
             ClearOTagR( ot[3], 0x200 );
         } else {
             for ( i = 0; i < 4; i += 2 ) {
                 if ( otMask & ( 1 << i ) ) {
-                    ot[i] = bigOts[i / 2][D_80104F00.unk_8];
+                    ot[i] = bigOts[i / 2][displayState.buffer];
                     ClearOTagR( ot[i], 0x200 );
                 }
             }
             for ( i = 1; i < 4; i += 2 ) {
                 if ( otMask & ( 1 << i ) ) {
-                    ot[i] = smallOts[i / 2][D_80104F00.unk_8];
+                    ot[i] = smallOts[i / 2][displayState.buffer];
                     ClearOTagR( ot[i], 0x200 );
                 }
             }
         }
-        root = rootOts[D_80104F00.unk_8];
+        root = rootOts[displayState.buffer];
         ot[4] = root;
         ClearOTagR( root, 10 );
         Fld_StepMapChange();
         Snd_StepXaTracks();
-        func_80022E0C( D_80104F00.unk_8 );
+        Gfx_UpdateDrawArea( displayState.buffer );
         Gfx_ClearVramQueue();
         func_80054A9C();
         Menu_BeginFrame();
@@ -526,8 +526,8 @@ void main( void )
         if ( !( runFlags & RUNF_DEBUG_VIEW ) ) {
             if ( runFlags & RUNF_WIPE ) {
                 Btl_Frame( pad );
-                Btl_Draw( ot, D_80104F00.unk_8 );
-                Btl_DrawWipe( root, D_80104F00.unk_8 );
+                Btl_Draw( ot, displayState.buffer );
+                Btl_DrawWipe( root, displayState.buffer );
             } else {
                 Menu_StepCursorPattern();
                 state = startState;
@@ -576,36 +576,36 @@ void main( void )
                     pad = Menu_RunMainMenu( pad );
                     pad = Menu_RunPartyMenu( pad );
                     Btl_RunMenu( pad );
-                    func_80022E0C( D_80104F00.unk_8 );
+                    Gfx_UpdateDrawArea( displayState.buffer );
                     pad = Fld_PlayerFrame( pad );
                     encountersOn = Fld_GetRect( currentRect )->encounters;
                     pad = Fld_UpdateLayers( pad );
                     pad = Fld_RunActors( pad );
                     pad = Btl_Frame( pad );
-                    Fld_AddLayers( ot, D_80104F00.unk_8 );
-                    Fld_RunDrawActors( ot[1], D_80104F00.unk_8 );
-                    Fld_Frame( ot, D_80104F00.unk_8 );
-                    Btl_Draw( ot, D_80104F00.unk_8 );
-                    Fld_RunMapProgram( ot, D_80104F00.unk_8 );
+                    Fld_AddLayers( ot, displayState.buffer );
+                    Fld_RunDrawActors( ot[1], displayState.buffer );
+                    Fld_Frame( ot, displayState.buffer );
+                    Btl_Draw( ot, displayState.buffer );
+                    Fld_RunMapProgram( ot, displayState.buffer );
                 }
                 Menu_SortWindows();
                 Menu_TypeText();
                 Menu_StepSprites();
                 Menu_ScreenInput( pad );
                 Menu_StepPanels();
-                Gfx_AddMouseCursor( root + 1, D_80104F00.unk_8 );
-                Menu_DrawScreen( ot, D_80104F00.unk_8 );
-                Menu_DrawTextBoxes( root + 1, D_80104F00.unk_8 );
-                Menu_DrawSprites( root + 1, D_80104F00.unk_8 );
-                Menu_DrawWindows( root + 1, D_80104F00.unk_8 );
-                Fld_AddQuadLists( ot, D_80104F00.unk_8 );
-                func_80066BB4( root + 1, D_80104F00.unk_8 );
-                Fld_DrawPlaceName( root + 1, D_80104F00.unk_8 );
+                Gfx_AddMouseCursor( root + 1, displayState.buffer );
+                Menu_DrawScreen( ot, displayState.buffer );
+                Menu_DrawTextBoxes( root + 1, displayState.buffer );
+                Menu_DrawSprites( root + 1, displayState.buffer );
+                Menu_DrawWindows( root + 1, displayState.buffer );
+                Fld_AddQuadLists( ot, displayState.buffer );
+                func_80066BB4( root + 1, displayState.buffer );
+                Fld_DrawPlaceName( root + 1, displayState.buffer );
             }
         }
-        Gfx_RunFades( root + 1, D_80104F00.unk_8 );
-        Gfx_AddScreenArea( root + 3, D_80104F00.unk_8 );
-        Gfx_AddDrawArea( root + 8, D_80104F00.unk_8 );
+        Gfx_RunFades( root + 1, displayState.buffer );
+        Gfx_AddScreenArea( root + 3, displayState.buffer );
+        Gfx_AddDrawArea( root + 8, displayState.buffer );
         if ( runFlags & RUNF_BATTLE ) {
             AddPrims( root + 7, ot[0] + 0x7FF, ot[0] );
             AddPrims( root + 6, ot[1] + 0x1FF, ot[1] );
@@ -618,16 +618,16 @@ void main( void )
                 }
             }
         }
-        Sys_DrawDebugLine( root, debugPrims[D_80104F00.unk_8] );
+        Sys_DrawDebugLine( root, debugPrims[displayState.buffer] );
         Sys_MarkWorkEnd();
         DrawSync( 0 );
         frameTimer.drawn = 1;
         Sys_LzStepStream();
         Gfx_RunVramQueue();
         VSync( vsyncMode );
-        Sys_DrawMeter( root, D_80104F00.unk_8 );
+        Sys_DrawMeter( root, displayState.buffer );
         Sys_ResetMeter();
-        func_80022EE0( root + 9, D_80104F00.unk_8 );
+        Gfx_PutEnvs( root + 9, displayState.buffer );
         Fld_StepViewMotion();
         frameStep = frameTimer.frameVsyncs ? frameTimer.frameVsyncs : 1;
         frameTimer.frameVsyncs = 0;
@@ -672,7 +672,7 @@ void Sys_DrawDebugLine( u_long *ot, void *prim )
             prim = Sys_Print( 0, 12, ot, prim, "%2d (%04X,%04X)%2d %3d(%3d)\n",
                                   worldMode ? worldRegion : currentRect, pos->body.x, pos->body.z,
                                   game->player->dir, pos->touched, id );
-            setRECT( &rect, 0, D_80104F00.unk_8 * gameSettings.screenH, gameSettings.screenW,
+            setRECT( &rect, 0, displayState.buffer * gameSettings.screenH, gameSettings.screenW,
                      gameSettings.screenH );
             SetDrawArea( prim, &rect );
             AddPrim( ot, prim );

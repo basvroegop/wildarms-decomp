@@ -697,7 +697,7 @@ typedef struct {
                                         // GCC does only for a member of the same object
 } gameState_t;
 
-// The screen (invented names, R7): func_8002298C (11D28) sets the frame buffers to SCREEN_W x
+// The screen (invented names, R7): Gfx_InitScreen (11D28) sets the frame buffers to SCREEN_W x
 // SCREEN_H (gameSettings.screenW, screenH). The GTE's screen centre is SCREEN_CENTRE_X,
 // SCREEN_CENTRE_Y, moved by the settings' screen offset (Gfx_SetScreenOffset), and the sprite
 // placement of 13CAC (Fld_PlaceQuad, Fld_PlaceLine) puts a place (0, 0) there too. Y 120 is the
@@ -722,13 +722,13 @@ typedef struct {
     u8  screenSaver;                // page 3, "OFF"/"ON" (saverLabels): 10770 counts saverIdle
                                     // up to saverDelay only when it is on
     u8  saverMinutes;               // page 3, "Time" "%2d:%02d": saverDelay / 3600 (frames) and
-    u8  saverSeconds;               // saverDelay % 3600 / 60; 5:00 for a new game (func_8002298C)
+    u8  saverSeconds;               // saverDelay % 3600 / 60; 5:00 for a new game (Gfx_InitScreen)
     s16 cmdCursorFixed;             // page 4, "Battle Command": "Neutral" (0) or "Fixed" (1,
                                     // cmdCursorLabels); 7EDCC picks the ring icon by it
     s16 screenX;                    // the screen offset: -32..32 on page 5; every screen
     s16 screenY;                    // position is moved by it (Gfx_SetScreenOffset, func_8002A6F4)
     s16 screenW;                    // the frame buffers' size, SCREEN_W x SCREEN_H
-    s16 screenH;                    // (func_8002298C); buffer 1 is screenH lines down
+    s16 screenH;                    // (Gfx_InitScreen); buffer 1 is screenH lines down
 } gameSettings_t;
 
 // gameSettings.soundMode: the labels "Stereo", "Mono" of the Sound page (invented names, R7)
@@ -821,7 +821,7 @@ typedef union {
 typedef struct {
     VECTOR  move;           // moves the view each frame (Fld_StepViewMotion: Gfx_MoveView)
     SVECTOR turn;           // turns the view each frame (Gfx_TurnView)
-    s8      *offsets;       // the shake offsets (shakeOffsets; func_8002298C)
+    s8      *offsets;       // the shake offsets (shakeOffsets; Gfx_InitScreen)
     fldShake_t shakeX;      // the x shake: the GTE screen offset (Gfx_SetScreenOffset)
     fldShake_t shakeY;      // the y shake
 } fldMotion_t;
@@ -1222,7 +1222,7 @@ extern unk80011420_t    D_80011420;
 extern unk8012D228_t    D_8012D228;
 
 // the screen (owners open: .bss)
-extern RECT             D_80120230[2];      // the draw areas: func_80022E0C sets [0] from the
+extern RECT             drawAreas[2];      // the draw areas: Gfx_UpdateDrawArea sets [0] from the
                                             // settings, Gfx_ClipToScreen (13CAC) clips [1] to it
 extern fldMotion_t      viewMotion;
 extern unk80120340_t    D_80120340;
