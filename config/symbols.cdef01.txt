@@ -4,17 +4,52 @@
 // ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
 // jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
 
-// ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
-// same address is a function start in this overlay; reports/overlays.md) =====
-func_8017CC50 = 0x8017CC50; // type:func
-func_8017CE20 = 0x8017CE20; // type:func
-func_8017CEB0 = 0x8017CEB0; // type:func
-func_8017CFD0 = 0x8017CFD0; // type:func
-func_8017D1D8 = 0x8017D1D8; // type:func
-
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
 
-// ===== This overlay's .data =====
-D_80180C90 = 0x80180C90; // size:0x4
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_SpawnEffects = 0x8017C08C; // type:func
+Btl_SetObjColorMatrix = 0x8017C5B4; // type:func
+Btl_SetSpawnScale = 0x8017C62C; // type:func
+Btl_SetSpawnTurn = 0x8017C66C; // type:func
+Btl_PlaceMove = 0x8017C6F8; // type:func
+Btl_SpawnScatter = 0x8017C7F8; // type:func
+Btl_SpawnGlow = 0x8017C8C8; // type:func
+Btl_SpawnSpray = 0x8017C99C; // type:func
+Btl_FxBazooka = 0x8017CA5C; // type:func
+Btl_FxBazookaBlast = 0x8017CC50; // type:func
+Btl_FxShotHit = 0x8017CDC0; // type:func
+Btl_FxWildBunchStart = 0x8017CE20; // type:func
+Btl_FxWildBunch = 0x8017CEB0; // type:func
+Btl_FxWildBunchSpray = 0x8017CFD0; // type:func
+Btl_FxSkyBeam = 0x8017D05C; // type:func
+Btl_TurnAlongMove = 0x8017D1D8; // type:func
+Btl_TurnAlongMoveNeg = 0x8017D39C; // type:func
+Btl_ScatterMove = 0x8017D560; // type:func
+Btl_EffectScatter = 0x8017D6DC; // type:func
+Btl_EffectGlow = 0x8017DBC8; // type:func
+Btl_SetSprayMove = 0x8017E0E8; // type:func
+Btl_EffectSpray = 0x8017E3CC; // type:func
+Btl_StepBazooka = 0x8017E6D0; // type:func
+Btl_StepBazookaBlast = 0x8017E80C; // type:func
+Btl_MoveBazookaBlast = 0x8017EAA8; // type:func
+Btl_StepWildBunch = 0x8017ECC4; // type:func
+Btl_MoveStretchIn = 0x8017EFF4; // type:func
+Btl_EffectModels = 0x8017F084; // type:func
+Btl_EffectSkyBeam = 0x8017F90C; // type:func
+Btl_FxPhaser = 0x8017FE20; // type:func
+Btl_EffectPhaser = 0x8017FFEC; // type:func
+Btl_FxArchSmashBlast = 0x80180490; // type:func
+Btl_EffectArchSmash = 0x80180698; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+objColorMatrix = 0x80180C68; // size:0x20
+archSmashBackColor = 0x80180C88; // size:0x4
+objBackColor = 0x80180C8C; // size:0x4
+lightBackColor = 0x80180C90; // size:0x4
+spawnScale = 0x80180C94; // size:0x8
+spawnTurn = 0x80180CA4; // size:0x8
+spawn = 0x80180CE8; // size:0x24
+modelsFrames = 0x80180D0C; // size:0x4
+sprayRestarts = 0x80180D10; // size:0x4
