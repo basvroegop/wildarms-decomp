@@ -24,7 +24,6 @@ table. State of 2026-12-22 (lane 141).
 | main | `Fld_DrawLayer` | `fld_layer.c` | 2972 | 17 (16) | 16 | registers: 16 words | equal, 1011 | 743/743, 81/82 |
 | main | `Fld_EffectPGlove` | `fld_effect.c` | 1104 | 0 | 0 | none: byte-exact, but only with a flag that means nothing (R17) | equal, 892 | all |
 | main | `Fld_MoveLeader` | `fld_player.c` | 2468 | 46 (46) | 43 | registers: pl and x swapped (priorities 0.228 and 0.237) | equal, 1428 | all |
-| main | `Fld_StepViewMotion` | `fld_layer.c` | 424 | 103 (46) | 25 | the base the addresses are formed from; a phantom 8-byte slot | equal, 828 | all |
 | main | `Game_InitNewGame` | `fld_player.c` | 1204 | 267 (170) | 168 | registers and frame: what is spilled (four section pointers); a first draft | equal, 756 | 301/301, 27/28 |
 | main | `Game_TestFlag` | `fld_expr.c` | 68 | 0 | 1 | none: byte-exact, but only with two locals that steer the compiler (R17) | equal, 753 | all |
 | main | `Menu_MoveCursor` | `menu_main.c` | 1208 | 18 (17) | 17 | registers: scroll and step swapped in the page keys | equal, 911 | 292/293, 89/90 |

@@ -1841,16 +1841,6 @@ void Fld_AddLayers( u_long **ot, s32 buf )
 
 /* ===== The view's motion ===== */
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same calls and CFG. Retail forms &viewMotion.shakeX first and derives the move
-// and turn pointers from it (- 0x1C, - 0xC), reads x through it, and has an 8-byte larger frame
-// (a dead pseudo); s16 and s32 x/y, direct members and pointer locals tried.
-// Lane 100: an fldShake_t *shake = &viewMotion.shakeX set first, with x = shake->half.step and
-// shake->half.step = shake->half.step == 0 ? shake->half.start : shake->half.step - 1, gives
-// retail's prologue and frame (48) and leaves 34 words: the countdown results land in v1, not v0,
-// and shake gets a1 (global-alloc gives the x copy a0 first). EU has no such pointer (it bases
-// everything on &viewMotion), so the pointer is US-only and not taken. The permuter (1200 s,
-// best 345 of 1115) only got closer with a do { } while ( 0 ) around the second countdown.
 /*
 ================
 Fld_StepViewMotion
@@ -1863,21 +1853,28 @@ void Fld_StepViewMotion( void )
 {
     VECTOR          *move;
     SVECTOR         *turn;
-    view_t   *view;
+    view_t          *view;
     s32             x;
     s32             y;
 
     view = &fldView;
-    move = &viewMotion.move;
-    turn = &viewMotion.turn;
     x = viewMotion.shakeX.half.step;
     y = viewMotion.shakeY.half.step;
+    move = &viewMotion.move;
+    turn = &viewMotion.turn;
     if ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    viewMotion.shakeX.half.step = x ? x - 1 : viewMotion.shakeX.half.start;
-    viewMotion.shakeY.half.step = viewMotion.shakeY.half.step ? viewMotion.shakeY.half.step - 1
-                                                                : viewMotion.shakeY.half.start;
+    if ( viewMotion.shakeX.half.step ) {
+        viewMotion.shakeX.half.step--;
+    } else {
+        viewMotion.shakeX.half.step = viewMotion.shakeX.half.start;
+    }
+    if ( viewMotion.shakeY.half.step ) {
+        viewMotion.shakeY.half.step--;
+    } else {
+        viewMotion.shakeY.half.step = viewMotion.shakeY.half.start;
+    }
     if ( ( viewMotion.shakeX.word == 0 && x != viewMotion.shakeX.half.step )
          || ( viewMotion.shakeY.word == 0 && y != viewMotion.shakeY.half.step ) ) {
         Fld_RedrawLayers( 60 );
@@ -1891,6 +1888,3 @@ void Fld_StepViewMotion( void )
         Fld_RedrawLayers( 60 );
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/fld_layer", Fld_StepViewMotion);
-#endif
