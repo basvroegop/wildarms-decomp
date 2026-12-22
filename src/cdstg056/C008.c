@@ -11,7 +11,7 @@ func_8015B008
 */
 void func_8015B008( void )
 {
-    D_8015F634->unk_18->unk_414[2].unk_0 |= 4;
+    D_8015F634->unk_18->forces[2].known |= 4;
 }
 
 /*

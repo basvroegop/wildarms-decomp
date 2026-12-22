@@ -61,14 +61,14 @@ s32 Btl_StateLoadParty( btlCtx_t *ctx )
             anim = &rec->anim;
             tex = &rec->mesh;
             tex->data = (u8 *)func_8006760C( 2, pos->files[0] );
-            tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
-            tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
+            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             Btl_SetMeshTexture( tex, pos->tx, pos->ty, pos->cx, pos->cy, 0 );
             rec->normals = func_8006760C( 2, pos->files[1] );
             tex = &rec->shadowMesh;
             tex->data = (u8 *)func_8006760C( 2, pos->files[2] );
-            tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
-            tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
+            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             tex->cursor = (u_long *)( tex->data + 0xC );
             tex->unk_24 = (u8 *)ctx->shadowVerts;
             rec->shadow |= 0x1;
@@ -243,8 +243,8 @@ s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
             rec = &btlObjs[unit->objId];
             tex = &rec->mesh;
             tex->data = (u8 *)func_8006760C( 4, slot->unk_0.file[0] );
-            tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
-            tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
+            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             if ( group->unk_0.unk_1[0] != 0xFF ) {
                 Btl_SetMeshTexture( tex, ( group->unk_0.unk_1[0] << 6 ) + 0x140, 0, 0,
                                group->unk_0.unk_1[1] + 0x1E0, group->unk_0.unk_1[2] );
@@ -252,8 +252,8 @@ s32 Btl_StateLoadMonsters( btlCtx_t *ctx )
             rec->normals = func_8006760C( 4, slot->unk_0.file[1] );
             tex = &rec->shadowMesh;
             tex->data = (u8 *)func_8006760C( 4, slot->unk_0.file[2] );
-            tex->unk_8 = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_4;
-            tex->verts = tex->data + ( (UnkTexFile_80097728 *)tex->data )->unk_8;
+            tex->unk_8 = tex->data + ( (btlMeshHeader_t *)tex->data )->recOffset;
+            tex->verts = tex->data + ( (btlMeshHeader_t *)tex->data )->vertOffset;
             tex->cursor = (u_long *)( tex->data + 0xC );
             tex->unk_24 = (u8 *)ctx->shadowVerts;
             rec->shadow |= 0x1;

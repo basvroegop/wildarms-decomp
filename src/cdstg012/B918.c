@@ -70,7 +70,7 @@ func_8015A9E8
 */
 void func_8015A9E8( void )
 {
-    D_8015F634->unk_18->unk_414[1].unk_0 |= 4;
+    D_8015F634->unk_18->forces[1].known |= 4;
 }
 
 INCLUDE_RODATA("asm/cdstg012/nonmatchings/B918", D_8014F040);

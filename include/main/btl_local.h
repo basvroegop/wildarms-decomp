@@ -259,13 +259,19 @@ typedef struct {
     u16 response;
     u16 parry;
     u16 resistance;
-    u8  unk_6A[2];              /* copied to aiRunRates (Btl_LoadMonsterAi, 858BC) */
-    u8  unk_6C[8];              /* Btl_SetMonsterAttack takes the last slot i with unk_74[i] set and
-                                   unk_6C[i] 0xFF (or i 7) as the command's unk_2 */
-    u8  unk_74[8];
+    u8  runRates[2];            /* the AI (858BC, copied to aiRunRates): [0] the chance in 100
+                                   that the monster gives up its skills, [1] that it then runs
+                                   away (CMD_RUN_AWAY) rather than idles (CMD_RESTLESS) */
+    u8  skills[8];              /* the command slots (the command's unk_2): an enemySkillNames id,
+                                   0xFF a plain attack (CMD_ENEMY_ATTACK; Btl_SetMonsterAttack
+                                   takes the last slot i with skillRates[i] set and skills[i] 0xFF,
+                                   or i 7) */
+    u8  skillRates[8];          /* each slot's chance in 100 (858BC's Btl_PickMonsterSkill, copied
+                                   to aiSkillRates) */
     u16 gella;                  /* the rewards: added to ctx->gella and ctx->exp when the */
     u16 exp;                    /* unit is beaten (74684); 62670 pays them out */
-    u8  unk_80[0x5];
+    u8  unk_80[0x5];            /* [0] the AI (monsterAiFns, 858BC); [2], [3] the item and the
+                                   chance in 100 that Jack's "Trickster" steals (8CCB8) */
     u8  unk_85;
     u8  unk_86;
     u8  unk_87;                 /* 7D52C tests 0x80 */

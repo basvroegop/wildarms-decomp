@@ -86,7 +86,7 @@ void func_8015E5DC( void )
     s32 i;
 
     for ( i = 0; i < 3; i++ ) {
-        D_8015F634->unk_18->unk_414[i].unk_0 = 15;
+        D_8015F634->unk_18->forces[i].known = 15;
     }
 }
 

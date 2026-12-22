@@ -554,8 +554,8 @@ Window handler 1 (open)
 void Btl_ItemWinOpen( menuWindow_t *win )
 {
     win->mode = 100;
-    win->top = menuState->unk_A;
-    win->cursor[0] = menuState->unk_C;
+    win->top = menuState->itemTop;
+    win->cursor[0] = menuState->itemSlot;
     Menu_OpenWindow( win, D_800D2B18_panels, 0 );
     Menu_FillItemList( win );
     D_800D2F88 = D_800D2E80 = ( win->panel.rect.h - 16 ) / 12 * 2;
@@ -603,9 +603,9 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
     ctx = btlCtx;
     id = partyList.ids[menuState->slot];
     changed = 0;
-    menuState->unk_A = win->top;
-    menuState->unk_C = win->cursor[0];
-    menuState->unk_8 = D_8010E6C0[win->cursor[0]];
+    menuState->itemTop = win->top;
+    menuState->itemSlot = win->cursor[0];
+    menuState->itemId = D_8010E6C0[win->cursor[0]];
     D_800D2CB4 &= ~0x2;
     win->panel.rect.x = 24;
     result = 0;
@@ -835,11 +835,11 @@ void Btl_SkillWinOpen( menuWindow_t *win )
     } else {
         win->mode = 201;
     }
-    win->top = ( win->flags & 0x8000 ) ? menuState->unk_14[0]
-                                           : menuState->unk_14[partyList.ids[menuState->slot]];
+    win->top = ( win->flags & 0x8000 ) ? menuState->skillTop[0]
+                                           : menuState->skillTop[partyList.ids[menuState->slot]];
     win->cursor[1] = win->cursor[0] = ( win->flags & 0x8000 )
-                                    ? menuState->unk_1A[0]
-                                    : menuState->unk_1A[partyList.ids[menuState->slot]];
+                                    ? menuState->skillSlot[0]
+                                    : menuState->skillSlot[partyList.ids[menuState->slot]];
     Menu_OpenWindow( win, btlSkillWinPanels, 2 );
     Menu_FillSkillList( win, ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : menuState->slot );
     D_800D2EC0 = -1;
@@ -901,12 +901,12 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
     } else {
         cols = 1;
     }
-    menuState->unk_14[id] = win->top;
+    menuState->skillTop[id] = win->top;
     D_800D2CB4 &= ~0x2;
     switch ( win->mode ) {
     case 200:
-        menuState->unk_1A[id] = win->cursor[0];
-        menuState->unk_E[id] = D_8010E6C0[win->cursor[0]];
+        menuState->skillSlot[id] = win->cursor[0];
+        menuState->skillId[id] = D_8010E6C0[win->cursor[0]];
         prev = win->cursor[0];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / cols, cols, 0 ) ) {
         case -1:
@@ -917,11 +917,11 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
             break;
         case 1:
             if ( D_8010E6C0[win->cursor[0]] != 0xFF
-                 && Btl_CanAffordSkill( win->cursor[0], menuState->unk_E[id], id ) != 0
-                 && Btl_IsSkillUsable( menuState->unk_E[id], id ) != 0 ) {
+                 && Btl_CanAffordSkill( win->cursor[0], menuState->skillId[id], id ) != 0
+                 && Btl_IsSkillUsable( menuState->skillId[id], id ) != 0 ) {
                 Snd_Play( 1 );
                 win->mode = 202;
-                skillTargetBits = flags = Btl_GetSkillTarget( menuState->unk_E[id], id );
+                skillTargetBits = flags = Btl_GetSkillTarget( menuState->skillId[id], id );
                 if ( flags != 0 ) {
                     result = WINR_OPEN | 0x200;
                     if ( flags & 7 ) {
@@ -962,8 +962,8 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
         }
         break;
     case 201:
-        menuState->unk_1A[id] = win->cursor[1];
-        menuState->unk_E[id] = D_8010E6C0[win->cursor[1]];
+        menuState->skillSlot[id] = win->cursor[1];
+        menuState->skillId[id] = D_8010E6C0[win->cursor[1]];
         prev = win->cursor[1];
         switch ( Menu_MoveCursor( win, D_800D2D5A, D_800D2F88 / cols, cols, 1 ) ) {
         case -1:
@@ -994,11 +994,11 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                     Snd_Play( 3 );
                 }
             } else if ( D_8010E6C0[win->cursor[1]] != 0xFF
-                        && Btl_CanAffordSkill( win->cursor[1], menuState->unk_E[id], id ) != 0
-                        && Btl_IsSkillUsable( menuState->unk_E[id], id ) != 0 ) {
+                        && Btl_CanAffordSkill( win->cursor[1], menuState->skillId[id], id ) != 0
+                        && Btl_IsSkillUsable( menuState->skillId[id], id ) != 0 ) {
                 Snd_Play( 1 );
                 win->mode = 203;
-                flags = Btl_GetSkillTarget( menuState->unk_E[id], id );
+                flags = Btl_GetSkillTarget( menuState->skillId[id], id );
                 if ( flags != 0 ) {
                     result = WINR_OPEN | 0x200;
                     if ( flags & 7 ) {

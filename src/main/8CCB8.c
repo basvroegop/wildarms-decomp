@@ -206,7 +206,7 @@ s32 Btl_ArmHitRocket( btlCtx_t *ctx, s32 kind, s32 i, s32 group, s32 slot, s32 n
 ================
 Game_UseArm
 
-Uses ARM menuState->unk_E[0] from the menu (invented name, R7; the ARM counterpart of 33EE8's
+Uses ARM menuState->skillId[0] from the menu (invented name, R7; the ARM counterpart of 33EE8's
 Game_CastSpell, which nothing calls): runs its armFns handler on the character in party slot
 menuState->unk_4, or on -1 when the ARM's target field has bit 3 (Game_GetArmTarget). The handler
 gets two of its six arguments
@@ -218,7 +218,7 @@ s32 Game_UseArm( void )
     s32 kind;
     s32 target;
 
-    kind = menuState->unk_E[0];
+    kind = menuState->skillId[0];
     if ( Game_GetArmTarget( kind ) & 8 ) {
         target = -1;
     } else {
@@ -734,7 +734,7 @@ s32 Btl_FastDrawHitSlashRave( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
 ================
 Game_UseFastDraw
 
-Uses Fast Draw menuState->unk_E[1] from the menu (invented name, R7; the counterpart of 33EE8's
+Uses Fast Draw menuState->skillId[1] from the menu (invented name, R7; the counterpart of 33EE8's
 Game_CastSpell, which nothing calls): runs its fastDrawFns handler on the character in party slot
 menuState->unk_4, or on -1 when its target field has bit 3 (Game_GetFastDrawTarget). The
 handler gets two of its five arguments
@@ -746,7 +746,7 @@ s32 Game_UseFastDraw( void )
     s32 id;
     s32 target;
 
-    id = menuState->unk_E[1];
+    id = menuState->skillId[1];
     if ( Game_GetFastDrawTarget( id ) & 8 ) {
         target = -1;
     } else {

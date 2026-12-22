@@ -19,7 +19,7 @@
 
 // What Btl_UpdateGauge does to a unit's Force gauge (btlUnit_t.gauge, forceLevel; invented
 // names, R7)
-#define GAUGE_LOAD              0       // from the party slot's gameState.unk_414 record
+#define GAUGE_LOAD              0       // from the party slot's gameState.forces record
 #define GAUGE_CLEAR_FORCE       2       // no Force command in use (force, forceCost 0)
 #define GAUGE_PAY               3       // takes the Force command's forceCost off
 #define GAUGE_GAIN              4       // adds forceGain (Btl_GainForce): a new level shows
@@ -167,7 +167,7 @@ void Btl_WakeUp( btlCtx_t *ctx, btlUnit_t *unit );
 /* ===== The Force gauge ===== */
 void Btl_GainForce( btlUnit_t *unit, s32 kind );
 s32  Btl_UpdateGauge( btlUnit_t *unit, s32 kind );
-void Game_InitForces( void );       // every party slot's gameState.unk_414 from D_800D2CAC
+void Game_InitForces( void );       // every party slot's gameState.forces from D_800D2CAC
 
 /* ===== Hits taken ===== */
 s32  Btl_StartTakeHit( btlCtx_t *ctx, btlUnit_t *unit, s32 flags );    // no value (implicit int)

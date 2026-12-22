@@ -294,18 +294,18 @@ void func_800585CC( menuState_t *state )
     state->unk_4 = 0;
     state->slot = 0;
     state->unk_6 = 0;
-    state->unk_A = 0;
-    state->unk_8 = 0;
-    state->unk_C = 0;
-    state->unk_1A[2] = 0;
-    state->unk_1A[1] = 0;
-    state->unk_1A[0] = 0;
-    state->unk_14[2] = 0;
-    state->unk_14[1] = 0;
-    state->unk_14[0] = 0;
-    state->unk_E[2] = 0;
-    state->unk_E[1] = 0;
-    state->unk_E[0] = 0;
+    state->itemTop = 0;
+    state->itemId = 0;
+    state->itemSlot = 0;
+    state->skillSlot[2] = 0;
+    state->skillSlot[1] = 0;
+    state->skillSlot[0] = 0;
+    state->skillTop[2] = 0;
+    state->skillTop[1] = 0;
+    state->skillTop[0] = 0;
+    state->skillId[2] = 0;
+    state->skillId[1] = 0;
+    state->skillId[0] = 0;
 }
 
 /*
@@ -368,7 +368,7 @@ s32 func_800588A4( menuWindow_t *win )
     s32 ret;
     fldActor_t *actor;
 
-    D_8010DFB8.unk_0[13].n = gameState.items[menuState->unk_C];
+    D_8010DFB8.unk_0[13].n = gameState.items[menuState->itemSlot];
     ret = Game_UseItem();
     switch ( ret ) {
     case 2:

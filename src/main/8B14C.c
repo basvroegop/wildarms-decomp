@@ -143,7 +143,7 @@ s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 whic
             continue;
         }
         if ( unit->chr->equip[EQUIP_RUNE] == ITEM_LIFE_RUNE ) {
-            n = Btl_GetAutoForce( unit, gameState.unk_414[member].unk_0, 3 );
+            n = Btl_GetAutoForce( unit, gameState.forces[member].known, 3 );
             if ( n != 0 ) {
                 Btl_SetGuardianCmd( ctx, member, which,
                                     RUNE_COUNT + ITEM_LIFE_RUNE - ITEM_FIRST_RUNE );
@@ -185,7 +185,7 @@ s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 whic
             }
         } else {
             ret = Btl_AutoHealRunes( ctx, unit, member, id, which, plan, ret );
-            if ( lowCount >= 2 && Btl_GetAutoForce( unit, gameState.unk_414[member].unk_0, 1 ) ) {
+            if ( lowCount >= 2 && Btl_GetAutoForce( unit, gameState.forces[member].known, 1 ) ) {
                 ret = Btl_AutoHealBerryByPlan( ctx, target, member, id, which, plan, ret );
                 if ( plan != 4 && ret == 0
                      && Btl_CeciliaCast( ctx, unit, member, which, GROUP_PARTY, id, SPELL_HEAL ) ) {
@@ -205,7 +205,7 @@ s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 whic
     }
 
     if ( ret == 1 && lowCount >= 2 ) {
-        n = Btl_GetAutoForce( unit, gameState.unk_414[member].unk_0, 1 );
+        n = Btl_GetAutoForce( unit, gameState.forces[member].known, 1 );
         if ( n != 0 ) {
             Btl_SetForce( ctx, member, n - 1 );
             unit->cmds[0].targetSlot = -1;
@@ -278,7 +278,7 @@ s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s3
     s32 mask;
     s32 ret;
 
-    key = gameState.unk_414[member].unk_0;
+    key = gameState.forces[member].known;
     idx = Btl_GetRuneIndex( unit );
     if ( idx >= 0 && !func_80072460( ctx, guardianDefs[idx].element, 4 ) ) {
         n = Btl_GetAutoForce( unit, key, 3 );
@@ -414,7 +414,7 @@ s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
     s32 mask;
     s32 ret;
 
-    key = gameState.unk_414[member].unk_0;
+    key = gameState.forces[member].known;
     idx = Btl_GetRuneIndex( unit );
     if ( idx >= 0 && !func_80072460( ctx, guardianDefs[idx].element, 4 ) ) {
         i = Btl_GetAutoForce( unit, key, 3 );

@@ -1382,14 +1382,14 @@ s32 Game_GetItemTarget( s32 id )
 ================
 Game_UseUpItem
 
-Takes one of the current list slot (menuState->unk_C) when rec's flag bit 0 is set; returns
+Takes one of the current list slot (menuState->itemSlot) when rec's flag bit 0 is set; returns
 how many are left
 ================
 */
 s32 Game_UseUpItem( itemDef_t *rec )
 {
-    gameState.itemCounts[menuState->unk_C] -= rec->unk_2.half & 1;
-    return gameState.itemCounts[menuState->unk_C];
+    gameState.itemCounts[menuState->itemSlot] -= rec->unk_2.half & 1;
+    return gameState.itemCounts[menuState->itemSlot];
 }
 
 /* ===== Item use: the handlers of the item table ===== */
@@ -1576,9 +1576,9 @@ s32 Game_UseBulletClip( s32 id, s32 mode, s32 target )
 
     rec = Game_GetItemDef( id );
     if ( D_800D2C50 & 0x40000000 ) {
-        result = Game_UpdateArmBullets( menuState->unk_E[0] );
+        result = Game_UpdateArmBullets( menuState->skillId[0] );
     } else {
-        result = Game_UpdateArmBullets( menuState->unk_1A[0] );
+        result = Game_UpdateArmBullets( menuState->skillSlot[0] );
     }
     if ( result != 0 && Game_UseUpItem( rec ) == 0 ) {
         result = 2;
@@ -1604,9 +1604,9 @@ s32 Game_UseSecretSign( s32 id, s32 mode, s32 target )
 
     rec = Game_GetItemDef( id );
     if ( D_800D2C50 & 0x40000000 ) {
-        slot = menuState->unk_E[1];
+        slot = menuState->skillId[1];
     } else {
-        slot = menuState->unk_1A[1];
+        slot = menuState->skillSlot[1];
     }
     e = &gameState.fastDraws[slot & 0xF];
     result = 0;
@@ -1818,7 +1818,7 @@ s32 Game_UseSheriffWhop( s32 id, s32 mode, s32 target )
 ================
 Game_UseItem
 
-Uses the entry of the current list slot (menuState->unk_C): runs its itemUseFns handler in
+Uses the entry of the current list slot (menuState->itemSlot): runs its itemUseFns handler in
 mode 4, on the character in party slot menuState->unk_4 unless the entry's flags have bit 3
 (target -1); 0 when the slot is empty, -1 when the entry has no handler
 ================
@@ -1828,10 +1828,10 @@ s32 Game_UseItem( void )
     s32 id;
     s32 target;
 
-    if ( gameState.itemCounts[menuState->unk_C] == 0 ) {
+    if ( gameState.itemCounts[menuState->itemSlot] == 0 ) {
         return 0;
     }
-    id = menuState->unk_8;
+    id = menuState->itemId;
     if ( Game_GetItemTarget( id ) & 8 ) {
         target = -1;
     } else {
@@ -1870,10 +1870,10 @@ s32 Btl_UseItem( btlCtx_t *ctx, btlUnit_t *unit )
     id = unit->cmd->action;
     group = unit->cmd->targetGroup;
     slot = unit->cmd->targetSlot;
-    savedSlot = menuState->unk_C;
-    menuState->unk_C = unit->cmd->unk_2;
-    savedChar = menuState->unk_E[0];
-    menuState->unk_E[0] = unit->cmd->unk_3;
+    savedSlot = menuState->itemSlot;
+    menuState->itemSlot = unit->cmd->unk_2;
+    savedChar = menuState->skillId[0];
+    menuState->skillId[0] = unit->cmd->unk_3;
     if ( group == -3 ) {
         result = itemUseFns[id]( id, -3, 0 );
     } else if ( group == 4 ) {
@@ -1881,8 +1881,8 @@ s32 Btl_UseItem( btlCtx_t *ctx, btlUnit_t *unit )
     } else {
         result = itemUseFns[id]( id, group, slot );
     }
-    menuState->unk_C = savedSlot;
-    menuState->unk_E[0] = savedChar;
+    menuState->itemSlot = savedSlot;
+    menuState->skillId[0] = savedChar;
     return result;
 }
 #endif
@@ -3253,7 +3253,7 @@ void func_8004A338( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 ================
 Game_CastSpell
 
-Uses entry menuState->unk_E[2] from the menu with its spellFns handler (no unit, mode 4) on
+Uses entry menuState->skillId[2] from the menu with its spellFns handler (no unit, mode 4) on
 the character in party slot menuState->unk_4 unless the entry's flags have bit 3 (target
 -1); 0 when Game_CanCastSpell refuses it, -1 when the entry has no handler
 ================
@@ -3263,7 +3263,7 @@ s32 Game_CastSpell( void )
     s32 id;
     s32 target;
 
-    id = menuState->unk_E[2];
+    id = menuState->skillId[2];
     if ( !Game_CanCastSpell( id ) ) {
         return 0;
     }

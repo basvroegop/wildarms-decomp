@@ -8,7 +8,7 @@
 #include <libgs.h>
 
 s16 partySize;                      /* .sbss commons: this unit reaches them through $gp */
-UnkTmdConv_80097728 *tmdConv;
+tmdConv_t *tmdConv;
 
 // this unit's .sdata
 s16 rudyHealOrder[4] = { 2, 1, 0, 0 };     /* party ids in the order Btl_RudyAutoRecover tries them */
@@ -47,7 +47,7 @@ void Btl_ForceWinClose( menuWindow_t *win )
 Btl_ForceWinUpdate
 
 Window handler 3 (update): the four commands of the current party member (bits of its
-gameState.unk_414 entry; no more than the unit's forceLevel). A pick sets the unit's force and
+gameState.forces entry; no more than the unit's forceLevel). A pick sets the unit's force and
 the result by command and member; the help text of the command under the cursor (forceHelp)
 ================
 */
@@ -55,7 +55,7 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
 {
     btlUnit_t           *unit;
     gameChar_t          *ch;
-    UnkEntry_801341EC   *cmds;
+    forceRecord_t   *force;
     s32                 id;
     s32                 result;
     s32                 cursor;
@@ -72,7 +72,7 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
     D_800D2CB4 &= ~0x2;
     prev = win->cursor[0];
     ch = &gameState.chars[id];
-    cmds = &gameState.unk_414[id];
+    force = &gameState.forces[id];
     switch ( Menu_MoveCursor( win, 4, 4, 1, 0 ) ) {
     case -1:
         cursor = win->cursor[0];
@@ -81,7 +81,7 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
         }
         break;
     case 1:
-        if ( ( cmds->unk_0 >> win->cursor[0] & 1 ) && win->cursor[0] < unit->forceLevel ) {
+        if ( ( force->known >> win->cursor[0] & 1 ) && win->cursor[0] < unit->forceLevel ) {
             unit->force = win->cursor[0] + 1;
             switch ( win->cursor[0] ) {
             case 0:
@@ -175,7 +175,7 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
     case 6:
         break;
     }
-    if ( cursor >= 0 && !( win->flags & WINF_HOVER ) && ( cmds->unk_0 >> win->cursor[0] & 1 ) ) {
+    if ( cursor >= 0 && !( win->flags & WINF_HOVER ) && ( force->known >> win->cursor[0] & 1 ) ) {
         Menu_OpenHelp( forceHelp[id * 4 + win->cursor[0]], changed, 24, 190, 272, 32,
                        PANELF_INSTANT );
     } else {
@@ -203,10 +203,10 @@ void Btl_ForceWinDraw( menuWindow_t *win, u_long *ot )
     btlCtx_t            *ctx = btlCtx;
     s32                 id = partyList.ids[menuState->slot];
     s32                 clut[4] = { 8, 1, 6, 6 };
-    // Btl_ForceWinUpdate sets ch the same way and reads its tool (decision O); EU (cdk) forms cmds
+    // Btl_ForceWinUpdate sets ch the same way and reads its tool (decision O); EU (cdk) forms force
     // from this base + 0x400 and is exact with it only (make eucheck). R36: dead here
     gameChar_t          *ch = &gameState.chars[id];
-    UnkEntry_801341EC   *cmds = &gameState.unk_414[id];
+    forceRecord_t   *force = &gameState.forces[id];
     s32                 i;
     s32                 colour;
 
@@ -218,7 +218,7 @@ void Btl_ForceWinDraw( menuWindow_t *win, u_long *ot )
         Menu_SetTPage( 0x340, 0x100 );
         textSpacing.unk_0 = -7;
         for ( i = 0; i < 4; i++ ) {
-            if ( cmds->unk_0 >> i & 1 ) {
+            if ( force->known >> i & 1 ) {
                 if ( ( i == 1 || ( id == 2 && i == id ) )
                      && ctx->party->unit[id].chr->equip[EQUIP_RUNE] < 0 ) {
                     Menu_Printf( 22, i * 16 + 11, 6, 0, forceNames[id * 4 + i] );
@@ -272,12 +272,12 @@ table
 */
 void Btl_TmdConvBegin( void )
 {
-    UnkTmdConv_80097728 *conv = tmdConv;
+    tmdConv_t *conv = tmdConv;
 
-    conv->unk_10 = conv->unk_0;
-    conv->unk_14 = (struct TMD_STRUCT *)( conv->unk_0 + 3 );
-    conv->unk_28 = (UnkTexFile_80097728 *)conv->unk_4;
-    conv->unk_2C = (u_long *)( conv->unk_4 + 12 );
+    conv->hdr = conv->tmd;
+    conv->obj = (struct TMD_STRUCT *)( conv->tmd + 3 );
+    conv->meshHdr = (btlMeshHeader_t *)conv->out;
+    conv->blockCursor = (u_long *)( conv->out + 12 );
 }
 
 /*
@@ -297,57 +297,57 @@ void Btl_TmdConvCount( void )
     u_long  *count;
     u8      mode;
 
-    tmdConv->unk_20 = 0;
-    tmdConv->unk_24 = 0;
-    tmdConv->unk_26 = 0;
-    for ( i = 0; i < tmdConv->unk_10[2]; i++ ) {
-        tmdConv->unk_20 += tmdConv->unk_14->primn;
-        tmdConv->unk_24 += tmdConv->unk_14->vern;
-        tmdConv->unk_26 += tmdConv->unk_14->norn;
-        tmdConv->unk_14++;
+    tmdConv->primCount = 0;
+    tmdConv->vertCount = 0;
+    tmdConv->normCount = 0;
+    for ( i = 0; i < tmdConv->hdr[2]; i++ ) {
+        tmdConv->primCount += tmdConv->obj->primn;
+        tmdConv->vertCount += tmdConv->obj->vern;
+        tmdConv->normCount += tmdConv->obj->norn;
+        tmdConv->obj++;
     }
 
-    tmdConv->unk_18 = (u8 *)tmdConv->unk_14;
-    tmdConv->unk_14 = (struct TMD_STRUCT *)( tmdConv->unk_0 + 3 );
-    *tmdConv->unk_2C = tmdConv->unk_10[2];
-    tmdConv->unk_2C++;
-    for ( i = 0; i < tmdConv->unk_10[2]; i++ ) {
-        tmdConv->unk_1C = tmdConv->unk_18;
-        count = tmdConv->unk_2C;
+    tmdConv->prim = (u8 *)tmdConv->obj;
+    tmdConv->obj = (struct TMD_STRUCT *)( tmdConv->tmd + 3 );
+    *tmdConv->blockCursor = tmdConv->hdr[2];
+    tmdConv->blockCursor++;
+    for ( i = 0; i < tmdConv->hdr[2]; i++ ) {
+        tmdConv->primHdr = tmdConv->prim;
+        count = tmdConv->blockCursor;
         *count = 0;
-        tmdConv->unk_2C++;
+        tmdConv->blockCursor++;
         mode = 0xFF;
-        for ( j = 0; j < tmdConv->unk_14->primn; j++ ) {
-            if ( tmdConv->unk_1C[3] != mode ) {
+        for ( j = 0; j < tmdConv->obj->primn; j++ ) {
+            if ( tmdConv->primHdr[3] != mode ) {
                 ( *count )++;
-                tmdConv->unk_2C++;
-                mode = tmdConv->unk_1C[3];
+                tmdConv->blockCursor++;
+                mode = tmdConv->primHdr[3];
             }
-            tmdConv->unk_18 += 4;
+            tmdConv->prim += 4;
             switch ( mode & 0xFC ) {
             case 0x20:
-                tmdConv->unk_18 += sizeof( UnkTmdF3_80096FA4 );
+                tmdConv->prim += sizeof( tmdF3_t );
                 break;
             case 0x24:
-                tmdConv->unk_18 += sizeof( UnkTmdTF3_8009706C );
+                tmdConv->prim += sizeof( tmdFT3_t );
                 break;
             case 0x30:
-                tmdConv->unk_18 += sizeof( UnkTmdG3_800971C8 );
+                tmdConv->prim += sizeof( tmdG3_t );
                 break;
             case 0x34:
-                tmdConv->unk_18 += sizeof( UnkTmdTG3_80097320 );
+                tmdConv->prim += sizeof( tmdGT3_t );
                 break;
             }
         }
-        tmdConv->unk_14++;
+        tmdConv->obj++;
     }
 
-    tmdConv->unk_34 = (u8 *)tmdConv->unk_2C;
-    tmdConv->unk_18 = (u8 *)tmdConv->unk_14;
-    tmdConv->unk_14 = (struct TMD_STRUCT *)( tmdConv->unk_0 + 3 );
-    tmdConv->unk_2C = (u_long *)( tmdConv->unk_4 + 12 );
-    tmdConv->unk_28->unk_0 = 0x42;
-    tmdConv->unk_28->unk_4 = tmdConv->unk_34 - tmdConv->unk_4;
+    tmdConv->rec = (u8 *)tmdConv->blockCursor;
+    tmdConv->prim = (u8 *)tmdConv->obj;
+    tmdConv->obj = (struct TMD_STRUCT *)( tmdConv->tmd + 3 );
+    tmdConv->blockCursor = (u_long *)( tmdConv->out + 12 );
+    tmdConv->meshHdr->unk_0 = 0x42;
+    tmdConv->meshHdr->recOffset = tmdConv->rec - tmdConv->out;
 }
 
 /*
@@ -404,8 +404,8 @@ and the offsets of its vertices
 */
 void Btl_TmdConvF3( s32 code )
 {
-    UnkTmdF3_80096FA4   *src = (UnkTmdF3_80096FA4 *)tmdConv->unk_18;
-    btlMeshF3_t         *rec = (btlMeshF3_t *)tmdConv->unk_34;
+    tmdF3_t   *src = (tmdF3_t *)tmdConv->prim;
+    btlMeshF3_t         *rec = (btlMeshF3_t *)tmdConv->rec;
 
     rec->unk_0[0].tag = 4 << 24;
     rec->unk_0[0].code = code;
@@ -413,11 +413,11 @@ void Btl_TmdConvF3( s32 code )
     rec->unk_0[1].code = code;
     setRGB0( &rec->unk_0[0], src->r0, src->g0, src->b0 );
     setRGB0( &rec->unk_0[1], src->r0, src->g0, src->b0 );
-    rec->unk_28[0] = tmdConv->unk_22 + src->v0 * 8;
-    rec->unk_28[1] = tmdConv->unk_22 + src->v1 * 8;
-    rec->unk_28[2] = tmdConv->unk_22 + src->v2 * 8;
-    tmdConv->unk_18 += sizeof( UnkTmdF3_80096FA4 );
-    tmdConv->unk_34 += sizeof( btlMeshF3_t );
+    rec->unk_28[0] = tmdConv->objVerts + src->v0 * 8;
+    rec->unk_28[1] = tmdConv->objVerts + src->v1 * 8;
+    rec->unk_28[2] = tmdConv->objVerts + src->v2 * 8;
+    tmdConv->prim += sizeof( tmdF3_t );
+    tmdConv->rec += sizeof( btlMeshF3_t );
 }
 
 /*
@@ -431,8 +431,8 @@ leaves the record's vertex offsets unwritten
 */
 void Btl_TmdConvFT3( s32 code )
 {
-    UnkTmdTF3_8009706C  *src = (UnkTmdTF3_8009706C *)tmdConv->unk_18;
-    btlMeshFT3_t        *rec = (btlMeshFT3_t *)tmdConv->unk_34;
+    tmdFT3_t  *src = (tmdFT3_t *)tmdConv->prim;
+    btlMeshFT3_t        *rec = (btlMeshFT3_t *)tmdConv->rec;
     u16                 tpage;
     u16                 clut;
 
@@ -440,8 +440,8 @@ void Btl_TmdConvFT3( s32 code )
     rec->unk_0[0].code = code;
     rec->unk_0[1].tag = 7 << 24;
     rec->unk_0[1].code = code;
-    tpage = Btl_TmdMoveTPage( src->tpage, tmdConv->unk_8, tmdConv->unk_A );
-    clut = Btl_TmdMoveClut( src->tpage, src->clut, tmdConv->unk_C, tmdConv->unk_E );
+    tpage = Btl_TmdMoveTPage( src->tpage, tmdConv->tpageX, tmdConv->tpageY );
+    clut = Btl_TmdMoveClut( src->tpage, src->clut, tmdConv->clutX, tmdConv->clutY );
     rec->unk_0[0].tpage = tpage;
     rec->unk_0[1].tpage = tpage;
     rec->unk_0[0].clut = clut;
@@ -450,8 +450,8 @@ void Btl_TmdConvFT3( s32 code )
     setUV3( &rec->unk_0[1], src->tu0, src->tv0, src->tu1, src->tv1, src->tu2, src->tv2 );
     setRGB0( &rec->unk_0[0], 0x80, 0x80, 0x80 );
     setRGB0( &rec->unk_0[1], 0x80, 0x80, 0x80 );
-    tmdConv->unk_18 += sizeof( UnkTmdTF3_8009706C );
-    tmdConv->unk_34 += sizeof( btlMeshFT3_t );
+    tmdConv->prim += sizeof( tmdFT3_t );
+    tmdConv->rec += sizeof( btlMeshFT3_t );
 }
 
 /*
@@ -464,8 +464,8 @@ and the offsets of its vertices
 */
 void Btl_TmdConvG3( s32 code )
 {
-    UnkTmdG3_800971C8   *src = (UnkTmdG3_800971C8 *)tmdConv->unk_18;
-    btlMeshG3_t         *rec = (btlMeshG3_t *)tmdConv->unk_34;
+    tmdG3_t   *src = (tmdG3_t *)tmdConv->prim;
+    btlMeshG3_t         *rec = (btlMeshG3_t *)tmdConv->rec;
 
     rec->unk_0[0].tag = 6 << 24;
     rec->unk_0[0].code = code;
@@ -477,11 +477,11 @@ void Btl_TmdConvG3( s32 code )
     setRGB0( &rec->unk_0[1], src->r0, src->g0, src->b0 );
     setRGB1( &rec->unk_0[1], src->r1, src->g1, src->b1 );
     setRGB2( &rec->unk_0[1], src->r2, src->g2, src->b2 );
-    rec->unk_38[0] = tmdConv->unk_22 + src->v0 * 8;
-    rec->unk_38[1] = tmdConv->unk_22 + src->v1 * 8;
-    rec->unk_38[2] = tmdConv->unk_22 + src->v2 * 8;
-    tmdConv->unk_18 += sizeof( UnkTmdG3_800971C8 );
-    tmdConv->unk_34 += sizeof( btlMeshG3_t );
+    rec->unk_38[0] = tmdConv->objVerts + src->v0 * 8;
+    rec->unk_38[1] = tmdConv->objVerts + src->v1 * 8;
+    rec->unk_38[2] = tmdConv->objVerts + src->v2 * 8;
+    tmdConv->prim += sizeof( tmdG3_t );
+    tmdConv->rec += sizeof( btlMeshG3_t );
 }
 
 /*
@@ -495,8 +495,8 @@ offsets of its vertices
 */
 void Btl_TmdConvGT3( s32 code )
 {
-    UnkTmdTG3_80097320  *src = (UnkTmdTG3_80097320 *)tmdConv->unk_18;
-    btlMeshGT3_t        *rec = (btlMeshGT3_t *)tmdConv->unk_34;
+    tmdGT3_t  *src = (tmdGT3_t *)tmdConv->prim;
+    btlMeshGT3_t        *rec = (btlMeshGT3_t *)tmdConv->rec;
     u16                 tpage;
     u16                 clut;
 
@@ -504,8 +504,8 @@ void Btl_TmdConvGT3( s32 code )
     rec->unk_0[0].code = code;
     rec->unk_0[1].tag = 9 << 24;
     rec->unk_0[1].code = code;
-    tpage = Btl_TmdMoveTPage( src->tpage, tmdConv->unk_8, tmdConv->unk_A );
-    clut = Btl_TmdMoveClut( src->tpage, src->clut, tmdConv->unk_C, tmdConv->unk_E );
+    tpage = Btl_TmdMoveTPage( src->tpage, tmdConv->tpageX, tmdConv->tpageY );
+    clut = Btl_TmdMoveClut( src->tpage, src->clut, tmdConv->clutX, tmdConv->clutY );
     rec->unk_0[0].tpage = tpage;
     rec->unk_0[1].tpage = tpage;
     rec->unk_0[0].clut = clut;
@@ -518,11 +518,11 @@ void Btl_TmdConvGT3( s32 code )
     setRGB0( &rec->unk_0[1], 0x80, 0x80, 0x80 );
     setRGB1( &rec->unk_0[1], 0x80, 0x80, 0x80 );
     setRGB2( &rec->unk_0[1], 0x80, 0x80, 0x80 );
-    rec->unk_50[0] = tmdConv->unk_22 + src->v0 * 8;
-    rec->unk_50[1] = tmdConv->unk_22 + src->v1 * 8;
-    rec->unk_50[2] = tmdConv->unk_22 + src->v2 * 8;
-    tmdConv->unk_18 += sizeof( UnkTmdTG3_80097320 );
-    tmdConv->unk_34 += sizeof( btlMeshGT3_t );
+    rec->unk_50[0] = tmdConv->objVerts + src->v0 * 8;
+    rec->unk_50[1] = tmdConv->objVerts + src->v1 * 8;
+    rec->unk_50[2] = tmdConv->objVerts + src->v2 * 8;
+    tmdConv->prim += sizeof( tmdGT3_t );
+    tmdConv->rec += sizeof( btlMeshGT3_t );
 }
 
 /*
@@ -539,45 +539,45 @@ void Btl_TmdConvPrims( void )
     u_long  j;
     s32     mode;
 
-    tmdConv->unk_22 = 0;
-    *tmdConv->unk_2C = tmdConv->unk_10[2];
-    tmdConv->unk_2C++;
-    for ( i = 0; i < tmdConv->unk_10[2]; i++ ) {
+    tmdConv->objVerts = 0;
+    *tmdConv->blockCursor = tmdConv->hdr[2];
+    tmdConv->blockCursor++;
+    for ( i = 0; i < tmdConv->hdr[2]; i++ ) {
         mode = 0xFF;
-        tmdConv->unk_2C++;
-        for ( j = 0; j < tmdConv->unk_14->primn; j++ ) {
-            tmdConv->unk_1C = tmdConv->unk_18;
-            if ( tmdConv->unk_1C[3] != mode ) {
-                *tmdConv->unk_2C = tmdConv->unk_34 - tmdConv->unk_4;
-                tmdConv->unk_2C++;
-                mode = tmdConv->unk_1C[3];
-                tmdConv->unk_30 = (btlMeshBlock_t *)tmdConv->unk_34;
-                tmdConv->unk_30->unk_0 = 0;
-                tmdConv->unk_34 += sizeof( btlMeshBlock_t );
+        tmdConv->blockCursor++;
+        for ( j = 0; j < tmdConv->obj->primn; j++ ) {
+            tmdConv->primHdr = tmdConv->prim;
+            if ( tmdConv->primHdr[3] != mode ) {
+                *tmdConv->blockCursor = tmdConv->rec - tmdConv->out;
+                tmdConv->blockCursor++;
+                mode = tmdConv->primHdr[3];
+                tmdConv->block = (btlMeshBlock_t *)tmdConv->rec;
+                tmdConv->block->unk_0 = 0;
+                tmdConv->rec += sizeof( btlMeshBlock_t );
             }
-            tmdConv->unk_18 += 4;
+            tmdConv->prim += 4;
             switch ( mode & 0xFC ) {
             case 0x20:
-                tmdConv->unk_30->unk_2 = 0xC;
+                tmdConv->block->unk_2 = 0xC;
                 Btl_TmdConvF3( mode );
                 break;
             case 0x24:
-                tmdConv->unk_30->unk_2 = 0x8;
+                tmdConv->block->unk_2 = 0x8;
                 Btl_TmdConvFT3( mode );
                 break;
             case 0x30:
-                tmdConv->unk_30->unk_2 = 0xE;
+                tmdConv->block->unk_2 = 0xE;
                 Btl_TmdConvG3( mode );
                 break;
             case 0x34:
-                tmdConv->unk_30->unk_2 = 0xA;
+                tmdConv->block->unk_2 = 0xA;
                 Btl_TmdConvGT3( mode );
                 break;
             }
-            tmdConv->unk_30->unk_0++;
+            tmdConv->block->unk_0++;
         }
-        tmdConv->unk_22 += tmdConv->unk_14->vern * 8;
-        tmdConv->unk_14++;
+        tmdConv->objVerts += tmdConv->obj->vern * 8;
+        tmdConv->obj++;
     }
 }
 
@@ -591,29 +591,29 @@ vertices), or NULL. Returns the end of the records, rounded up. R36: the roundin
 (4 - end % 4) * 4, not 4 - end % 4
 ================
 */
-s32 Btl_ConvertTmd( u8 **arg0, u_long *tmd, u8 *out, UnkTmdConv_80097728 *conv, s16 tpx, s16 tpy,
+s32 Btl_ConvertTmd( u8 **normals, u_long *tmd, u8 *out, tmdConv_t *conv, s16 tpx, s16 tpy,
                    s16 clutx, s16 cluty )
 {
     s32 end;
 
     tmdConv = conv;
-    conv->unk_0 = tmd;
-    conv->unk_4 = out;
-    conv->unk_8 = tpx;
-    conv->unk_A = tpy;
-    conv->unk_C = clutx;
-    conv->unk_E = cluty;
+    conv->tmd = tmd;
+    conv->out = out;
+    conv->tpageX = tpx;
+    conv->tpageY = tpy;
+    conv->clutX = clutx;
+    conv->clutY = cluty;
     Btl_TmdConvBegin();
     Btl_TmdConvCount();
     Btl_TmdConvPrims();
-    tmdConv->unk_28->unk_8 = tmdConv->unk_18 - tmdConv->unk_4;
-    tmdConv->unk_18 += tmdConv->unk_24 * 8;
-    if ( tmdConv->unk_26 == 0 ) {
-        *arg0 = NULL;
+    tmdConv->meshHdr->vertOffset = tmdConv->prim - tmdConv->out;
+    tmdConv->prim += tmdConv->vertCount * 8;
+    if ( tmdConv->normCount == 0 ) {
+        *normals = NULL;
     } else {
-        *arg0 = tmdConv->unk_18;
+        *normals = tmdConv->prim;
     }
-    end = (s32)tmdConv->unk_34;
+    end = (s32)tmdConv->rec;
     if ( !( end & 3 ) ) {
         return end;
     }
@@ -663,7 +663,7 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
         unit->cmd->kind = Btl_IsEnemySkillSpell( D_800D2D34 ) ? 0xFE : 0xFD;
         unit->cmd->action = D_800D2D34;
         for ( i = 0; i < 8; i++ ) {
-            if ( unit->def->unk_6C[i] == D_800D2D34 ) {
+            if ( unit->def->skills[i] == D_800D2D34 ) {
                 unit->cmd->unk_2 = i;
                 return;
             }
@@ -675,7 +675,7 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
         if ( aiSkillRates[i] == 0 ) {
             continue;
         }
-        id = unit->def->unk_6C[i];
+        id = unit->def->skills[i];
         sum += aiSkillRates[i];
         if ( id == 0xFF || i == 7 ) {
             unit->cmd->kind = 0xFF;
@@ -697,7 +697,7 @@ void Btl_PickMonsterSkill( btlCtx_t *ctx, btlUnit_t *unit )
         } else {
             unit->cmd->kind = 0xFD;
         }
-        unit->cmd->action = unit->def->unk_6C[i];
+        unit->cmd->action = unit->def->skills[i];
         unit->cmd->unk_2 = i;
         return;
     }
@@ -715,10 +715,10 @@ void Btl_LoadMonsterAi( btlUnit_t *unit )
     s32 i;
 
     for ( i = 0; i < 8; i++ ) {
-        aiSkillRates[i] = unit->def->unk_74[i];
+        aiSkillRates[i] = unit->def->skillRates[i];
     }
     for ( i = 0; i < 2; i++ ) {
-        aiRunRates[i] = unit->def->unk_6A[i];
+        aiRunRates[i] = unit->def->runRates[i];
     }
 }
 
@@ -729,7 +729,7 @@ Btl_PartyOutlevels
 1 when the highest level in the party plus 1, less arg0, is at least arg1
 ================
 */
-s32 Btl_PartyOutlevels( u8 arg0, u8 arg1 )
+s32 Btl_PartyOutlevels( u8 ownLevel, u8 by )
 {
     u8  level;
     s32 i;
@@ -743,7 +743,7 @@ s32 Btl_PartyOutlevels( u8 arg0, u8 arg1 )
         }
     }
     level++;
-    return level - arg0 >= arg1;
+    return level - ownLevel >= by;
 }
 
 /*
@@ -760,7 +760,7 @@ s32 Btl_TryMonsterSkill( btlUnit_t *unit, s32 slot, s32 chance )
     s32 id;
 
     ok = 0;
-    id = unit->def->unk_6C[slot];
+    id = unit->def->skills[slot];
     if ( Btl_Chance( 100, chance ) ) {
         if ( Btl_IsEnemySkillSpell( id ) ) {
             if ( Btl_CanPaySpell( unit, id ) ) {
@@ -994,7 +994,7 @@ s32 Btl_AiAmbushSkill( btlCtx_t *ctx, btlUnit_t *unit )
     return ok;
 }
 
-UnkAiFn_80098264 monsterAiFns[10] = {
+monsterAiFn_t monsterAiFns[10] = {
     Btl_AiNone,
     Btl_AiFleeOutleveled,
     Btl_AiSkillOutleveled,
@@ -1475,13 +1475,13 @@ Btl_GetAutoForce
 arg2 when the unit's forceLevel reaches it and bit arg2 - 1 of arg1 is set, else 0
 ================
 */
-s32 Btl_GetAutoForce( btlUnit_t *unit, s32 arg1, s32 arg2 )
+s32 Btl_GetAutoForce( btlUnit_t *unit, s32 known, s32 level )
 {
     s32 ret;
 
     ret = 0;
-    if ( unit->forceLevel >= arg2 ) {
-        ret = ( arg1 >> ( arg2 - 1 ) ) & 1 ? arg2 : 0;
+    if ( unit->forceLevel >= level ) {
+        ret = ( known >> ( level - 1 ) ) & 1 ? level : 0;
     }
     return ret;
 }
@@ -1493,15 +1493,15 @@ Btl_AutoUseItem
 Has the unit at group, slot use entry when the list holds it (Btl_FindAutoItem); 1 when it does
 ================
 */
-s32 Btl_AutoUseItem( btlCtx_t *ctx, s32 arg1, s32 arg2, s32 arg3, s32 id, s32 entry )
+s32 Btl_AutoUseItem( btlCtx_t *ctx, s32 member, s32 which, s32 group, s32 id, s32 item )
 {
     s32 ok;
     s32 slot;
 
     ok = 0;
-    slot = Btl_FindAutoItem( entry );
+    slot = Btl_FindAutoItem( item );
     if ( slot >= 0 ) {
-        Btl_SetItemCmd( ctx, arg1, arg2, arg3, id, entry, slot, 0 );
+        Btl_SetItemCmd( ctx, member, which, group, id, item, slot, 0 );
         ok = 1;
     }
     return ok;
@@ -1514,14 +1514,14 @@ Btl_AutoHealBerry
 Unless ret is set: entry 1 when the target misses 1000 or more of its unk_10, else entry 0
 ================
 */
-s32 Btl_AutoHealBerry( btlCtx_t *ctx, btlUnit_t *target, s32 arg2, s32 id, s32 arg4,
-                   s32 kind, s32 ret )
+s32 Btl_AutoHealBerry( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 id, s32 which,
+                   s32 plan, s32 ret )
 {
     if ( ret == 0 ) {
-        if ( target->maxHp - target->hp >= 1000 && Btl_AutoUseItem( ctx, arg2, arg4, 4, id, 1 ) ) {
+        if ( target->maxHp - target->hp >= 1000 && Btl_AutoUseItem( ctx, member, which, 4, id, 1 ) ) {
             ret = 1;
         }
-        if ( ret == 0 && Btl_AutoUseItem( ctx, arg2, arg4, 4, id, 0 ) ) {
+        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 0 ) ) {
             ret = 1;
         }
     }
@@ -1536,18 +1536,18 @@ Unless ret is set: entry 2 when the target misses 3000 or more of its unk_10, en
 misses less than 500, else entry 1
 ================
 */
-s32 Btl_AutoHealBerryDefense( btlCtx_t *ctx, btlUnit_t *target, s32 arg2, s32 id, s32 arg4,
-                   s32 kind, s32 ret )
+s32 Btl_AutoHealBerryDefense( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 id, s32 which,
+                   s32 plan, s32 ret )
 {
     if ( ret == 0 ) {
-        if ( target->maxHp - target->hp >= 3000 && Btl_AutoUseItem( ctx, arg2, arg4, 4, id, 2 ) ) {
+        if ( target->maxHp - target->hp >= 3000 && Btl_AutoUseItem( ctx, member, which, 4, id, 2 ) ) {
             ret = 1;
         }
         if ( ret == 0 && target->maxHp - target->hp < 500
-             && Btl_AutoUseItem( ctx, arg2, arg4, 4, id, 0 ) ) {
+             && Btl_AutoUseItem( ctx, member, which, 4, id, 0 ) ) {
             ret = 1;
         }
-        if ( ret == 0 && Btl_AutoUseItem( ctx, arg2, arg4, 4, id, 1 ) ) {
+        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 1 ) ) {
             ret = 1;
         }
     }
@@ -1562,13 +1562,13 @@ Btl_AutoHealBerry for arg2 2; else, unless ret is set, entry 0 when the target m
 500 of its unk_10
 ================
 */
-s32 Btl_AutoHealBerryReserve( btlCtx_t *ctx, btlUnit_t *target, s32 arg2, s32 id, s32 arg4,
-                   s32 kind, s32 ret )
+s32 Btl_AutoHealBerryReserve( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 id, s32 which,
+                   s32 plan, s32 ret )
 {
-    if ( arg2 == 2 ) {
-        ret = Btl_AutoHealBerry( ctx, target, 2, id, arg4, kind, ret );
+    if ( member == 2 ) {
+        ret = Btl_AutoHealBerry( ctx, target, 2, id, which, plan, ret );
     } else if ( ret == 0 && target->maxHp - target->hp < 500
-                && Btl_AutoUseItem( ctx, arg2, arg4, 4, id, 0 ) ) {
+                && Btl_AutoUseItem( ctx, member, which, 4, id, 0 ) ) {
         ret = 1;
     }
     return ret;
@@ -1581,15 +1581,15 @@ Btl_AutoHealBerryByPlan
 Btl_AutoHealBerryDefense for kind 2, Btl_AutoHealBerryReserve for kind 4, else Btl_AutoHealBerry
 ================
 */
-s32 Btl_AutoHealBerryByPlan( btlCtx_t *ctx, btlUnit_t *target, s32 arg2, s32 id, s32 arg4,
-                   s32 kind, s32 ret )
+s32 Btl_AutoHealBerryByPlan( btlCtx_t *ctx, btlUnit_t *target, s32 member, s32 id, s32 which,
+                   s32 plan, s32 ret )
 {
-    if ( kind == 2 ) {
-        ret = Btl_AutoHealBerryDefense( ctx, target, arg2, id, arg4, kind, ret );
-    } else if ( kind == 4 ) {
-        ret = Btl_AutoHealBerryReserve( ctx, target, arg2, id, arg4, kind, ret );
+    if ( plan == 2 ) {
+        ret = Btl_AutoHealBerryDefense( ctx, target, member, id, which, plan, ret );
+    } else if ( plan == 4 ) {
+        ret = Btl_AutoHealBerryReserve( ctx, target, member, id, which, plan, ret );
     } else {
-        ret = Btl_AutoHealBerry( ctx, target, arg2, id, arg4, kind, ret );
+        ret = Btl_AutoHealBerry( ctx, target, member, id, which, plan, ret );
     }
     return ret;
 }
@@ -1598,24 +1598,24 @@ s32 Btl_AutoHealBerryByPlan( btlCtx_t *ctx, btlUnit_t *target, s32 arg2, s32 id,
 ================
 Btl_AutoLoveRune
 
-Unless ret is set, for a unit whose rune is ITEM_LOVE_RUNE: by bits of the gameState.unk_414
+Unless ret is set, for a unit whose rune is ITEM_LOVE_RUNE: by bits of the gameState.forces
 entry (Btl_GetAutoForce), sets the command of the unit at arg2, arg4 (Btl_SetGuardianCmd, Btl_SetForce):
 0x27 from bit 3 of entry 2 for arg2 2, else 0x12 from bit 2 of entry arg2; then 2
 ================
 */
-s32 Btl_AutoLoveRune( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
-                   s32 kind, s32 ret )
+s32 Btl_AutoLoveRune( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 which,
+                   s32 plan, s32 ret )
 {
     s32 n;
 
     if ( ret == 0 && unit->chr->equip[EQUIP_RUNE] == ITEM_LOVE_RUNE ) {
-        if ( arg2 == 2 && ( n = Btl_GetAutoForce( unit, gameState.unk_414[2].unk_0, 3 ) ) != 0 ) {
-            Btl_SetGuardianCmd( ctx, 2, arg4, 0x27 );
+        if ( member == 2 && ( n = Btl_GetAutoForce( unit, gameState.forces[2].known, 3 ) ) != 0 ) {
+            Btl_SetGuardianCmd( ctx, 2, which, 0x27 );
             Btl_SetForce( ctx, 2, n - 1 );
             ret = 2;
-        } else if ( ( n = Btl_GetAutoForce( unit, gameState.unk_414[arg2].unk_0, 2 ) ) != 0 ) {
-            Btl_SetGuardianCmd( ctx, arg2, arg4, 0x12 );
-            Btl_SetForce( ctx, arg2, n - 1 );
+        } else if ( ( n = Btl_GetAutoForce( unit, gameState.forces[member].known, 2 ) ) != 0 ) {
+            Btl_SetGuardianCmd( ctx, member, which, 0x12 );
+            Btl_SetForce( ctx, member, n - 1 );
             ret = 2;
         }
     }
@@ -1626,24 +1626,24 @@ s32 Btl_AutoLoveRune( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4
 ================
 Btl_AutoLifeRune
 
-Unless ret is set, for a unit whose rune is ITEM_LIFE_RUNE: by bits of the gameState.unk_414
+Unless ret is set, for a unit whose rune is ITEM_LIFE_RUNE: by bits of the gameState.forces
 entry (Btl_GetAutoForce), sets the command of the unit at arg2, arg4 (Btl_SetGuardianCmd, Btl_SetForce):
 0x25 from bit 3 of entry 2 for arg2 2, else 0x10 from bit 2 of entry arg2; then 2
 ================
 */
-s32 Btl_AutoLifeRune( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
-                   s32 kind, s32 ret )
+s32 Btl_AutoLifeRune( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 which,
+                   s32 plan, s32 ret )
 {
     s32 n;
 
     if ( ret == 0 && unit->chr->equip[EQUIP_RUNE] == ITEM_LIFE_RUNE ) {
-        if ( arg2 == 2 && ( n = Btl_GetAutoForce( unit, gameState.unk_414[2].unk_0, 3 ) ) != 0 ) {
-            Btl_SetGuardianCmd( ctx, 2, arg4, 0x25 );
+        if ( member == 2 && ( n = Btl_GetAutoForce( unit, gameState.forces[2].known, 3 ) ) != 0 ) {
+            Btl_SetGuardianCmd( ctx, 2, which, 0x25 );
             Btl_SetForce( ctx, 2, n - 1 );
             ret = 2;
-        } else if ( ( n = Btl_GetAutoForce( unit, gameState.unk_414[arg2].unk_0, 2 ) ) != 0 ) {
-            Btl_SetGuardianCmd( ctx, arg2, arg4, 0x10 );
-            Btl_SetForce( ctx, arg2, n - 1 );
+        } else if ( ( n = Btl_GetAutoForce( unit, gameState.forces[member].known, 2 ) ) != 0 ) {
+            Btl_SetGuardianCmd( ctx, member, which, 0x10 );
+            Btl_SetForce( ctx, member, n - 1 );
             ret = 2;
         }
     }
@@ -1657,11 +1657,11 @@ Btl_AutoHealRunes
 Btl_AutoLoveRune, then Btl_AutoLifeRune
 ================
 */
-s32 Btl_AutoHealRunes( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 id, s32 arg4,
-                   s32 kind, s32 ret )
+s32 Btl_AutoHealRunes( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 id, s32 which,
+                   s32 plan, s32 ret )
 {
-    ret = Btl_AutoLoveRune( ctx, unit, arg2, id, arg4, kind, ret );
-    return Btl_AutoLifeRune( ctx, unit, arg2, id, arg4, kind, ret );
+    ret = Btl_AutoLoveRune( ctx, unit, member, id, which, plan, ret );
+    return Btl_AutoLifeRune( ctx, unit, member, id, which, plan, ret );
 }
 
 void func_800995D0(void) {
@@ -1753,15 +1753,15 @@ Btl_RudyAutoDefend
 As Btl_JackAutoDefend, for the party's unit 0 and the percentages rudyDefendPcts
 ================
 */
-s32 Btl_RudyAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_RudyAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
-    s32 kind = unit->chr->autoBattle - 1;
+    s32 plan = unit->chr->autoBattle - 1;
     btlUnit_t *target = Btl_GetCharUnit( 0 );
 
-    if ( target == NULL || rudyDefendPcts[kind] == 0 ) {
+    if ( target == NULL || rudyDefendPcts[plan] == 0 ) {
         return 0;
     }
-    if ( target->maxHp * rudyDefendPcts[kind] / 100 < target->hp ) {
+    if ( target->maxHp * rudyDefendPcts[plan] / 100 < target->hp ) {
         return 0;
     }
     if ( Btl_FindAutoItem( 2 ) >= 0 || Btl_FindAutoItem( 1 ) >= 0 || Btl_FindAutoItem( 0 ) >= 0 ) {
@@ -1773,8 +1773,8 @@ s32 Btl_RudyAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 
     if ( Btl_GetCharUnit( 2 )->mp < spellDefs[5].cost ) {
         return 0;
     }
-    Btl_SetDefendCmd( ctx, arg2, arg3 );
-    Btl_CountDefends( ctx, arg2 );
+    Btl_SetDefendCmd( ctx, member, which );
+    Btl_CountDefends( ctx, member );
     return 1;
 }
 
@@ -1796,17 +1796,17 @@ down to rudyHealPcts[kind][id] percent of its unk_10, a command of Btl_AutoLifeR
 it has state bit 1, else of Btl_AutoHealRunes and Btl_AutoHealBerryByPlan. 1 or 2 when one was set
 ================
 */
-s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s32 ret;
-    s32 kind;
+    s32 plan;
     s32 i;
     s32 id;
     s32 pct;
     btlUnit_t *target;
 
     ret = 0;
-    kind = unit->chr->autoBattle - 1;
+    plan = unit->chr->autoBattle - 1;
     // RULE-EXCEPTION: R30, retail keeps the random bit in the loop counter's register ($s3,
     // which only a value live across calls gets), so one variable holds both
     i = rand() & 1;
@@ -1815,14 +1815,14 @@ s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32
 
     for ( i = 0; i < 3; i++ ) {
         id = rudyHealOrder[i];
-        if ( kind != 2 || !func_8003050C( id ) ) {
+        if ( plan != 2 || !func_8003050C( id ) ) {
             continue;
         }
         target = Btl_GetCharUnit( id );
         if ( target == NULL || target->hp != 0 ) {
             continue;
         }
-        if ( ret == 0 && Btl_AutoUseItem( ctx, arg2, arg3, 4, id, 4 ) ) {
+        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 4 ) ) {
             ret = 1;
         }
         if ( ret != 0 ) {
@@ -1839,18 +1839,18 @@ s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32
         if ( target == NULL ) {
             continue;
         }
-        pct = rudyHealPcts[kind][id];
+        pct = rudyHealPcts[plan][id];
         if ( pct == 0 || target->hp == 0 || target->maxHp * pct / 100 < target->hp ) {
             continue;
         }
         if ( Btl_TestBit( target->stateBits, UST_DISEASE ) ) {
-            ret = Btl_AutoLifeRune( ctx, unit, arg2, id, arg3, kind, ret );
-            if ( ret == 0 && Btl_AutoUseItem( ctx, arg2, arg3, 4, id, 7 ) ) {
+            ret = Btl_AutoLifeRune( ctx, unit, member, id, which, plan, ret );
+            if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 7 ) ) {
                 ret = 1;
             }
         } else {
-            ret = Btl_AutoHealRunes( ctx, unit, arg2, id, arg3, kind, ret );
-            ret = Btl_AutoHealBerryByPlan( ctx, target, arg2, id, arg3, kind, ret );
+            ret = Btl_AutoHealRunes( ctx, unit, member, id, which, plan, ret );
+            ret = Btl_AutoHealBerryByPlan( ctx, target, member, id, which, plan, ret );
         }
         if ( ret != 0 ) {
             break;
@@ -1870,7 +1870,7 @@ mask (element) of id's armDefs record; id is dropped when no unit fits. With an 
 command of list entry 4 (else 1)
 ================
 */
-s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s32 ret;
     s32 n;
@@ -1885,7 +1885,7 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4
 
     id = -1;
     entry = -1;
-    list = gameState.unk_414[arg2].unk_0;
+    list = gameState.forces[member].known;
     cmd = -1;
     if ( Btl_CountMonsters() == 1 ) {
         if ( Btl_ListAutoArms( 4 ) > 0 ) {
@@ -1973,10 +1973,10 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4
         if ( entry == 0 ) {
             entry = Btl_GetAutoForce( unit, list, 1 );
         }
-        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, id, Btl_FindAutoArm( id ) );
+        Btl_SetSkillCmd( ctx, member, which, group, slot, id, Btl_FindAutoArm( id ) );
         ret = 3;
     } else if ( cmd >= 0 ) {
-        Btl_SetGuardianCmd( ctx, arg2, arg3, cmd );
+        Btl_SetGuardianCmd( ctx, member, which, cmd );
         ret = 4;
     } else {
         if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
@@ -1985,10 +1985,10 @@ s32 Btl_RudyAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4
             Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, member, which, group, slot );
     }
     if ( entry > 0 ) {
-        Btl_SetForce( ctx, arg2, entry - 1 );
+        Btl_SetForce( ctx, member, entry - 1 );
     }
     return ret;
 }
@@ -2004,7 +2004,7 @@ As Btl_RudyAllOut, with the list scans of rudyBalancedMasks: first the entry of 
 then the command of the Btl_GetRuneIndex slot. The target comes from the bits of id's record
 ================
 */
-s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s32 ret;
     s32 i;
@@ -2021,7 +2021,7 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 ar
     id = -1;
     entry = -1;
     cmd = -1;
-    list = gameState.unk_414[arg2].unk_0;
+    list = gameState.forces[member].known;
     for ( i = 0; i < 3; i++ ) {
         n = Btl_ListAutoArms( rudyBalancedMasks[i] );
         for ( j = 0; j < n; j++ ) {
@@ -2091,10 +2091,10 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 ar
         if ( entry == 0 ) {
             entry = Btl_GetAutoForce( unit, list, 1 );
         }
-        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, id, Btl_FindAutoArm( id ) );
+        Btl_SetSkillCmd( ctx, member, which, group, slot, id, Btl_FindAutoArm( id ) );
         ret = 3;
     } else if ( cmd >= 0 ) {
-        Btl_SetGuardianCmd( ctx, arg2, arg3, cmd );
+        Btl_SetGuardianCmd( ctx, member, which, cmd );
         ret = 4;
     } else {
         if ( Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
@@ -2103,10 +2103,10 @@ s32 Btl_RudyBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 ar
             Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, member, which, group, slot );
     }
     if ( entry > 0 ) {
-        Btl_SetForce( ctx, arg2, entry - 1 );
+        Btl_SetForce( ctx, member, entry - 1 );
     }
     return ret;
 }
@@ -2119,16 +2119,16 @@ Kind 2 of Btl_RudyAutoCmd: Btl_RudyAllOut when Btl_PickUnitByLevel finds a unit 
 unk_4->unk_2 + 5, else Btl_RudyBalanced
 ================
 */
-s32 Btl_RudyDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_RudyDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s16 group;
     s16 slot;
     s32 ret;
 
     if ( Btl_PickUnitByLevel( ctx, &group, &slot, unit->chr->level + 5 ) ) {
-        ret = Btl_RudyAllOut( ctx, unit, arg2, arg3, 1 );
+        ret = Btl_RudyAllOut( ctx, unit, member, which, 1 );
     } else {
-        ret = Btl_RudyBalanced( ctx, unit, arg2, arg3, 1 );
+        ret = Btl_RudyBalanced( ctx, unit, member, which, 1 );
     }
     return ret;
 }
@@ -2142,7 +2142,7 @@ of at least the unit's unk_4->unk_2 + 5; else an attack on a unit of the unit's 
 (Btl_PickWeakUnit), or on the one Btl_PickUnitByHp picks
 ================
 */
-s32 Btl_RudySurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_RudySurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -2150,12 +2150,12 @@ s32 Btl_RudySurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 ar
 
     target = Btl_PickUnitByHp( ctx, &group, &slot, 0 );
     if ( target->def->level >= unit->chr->level + 5 ) {
-        return Btl_RudyBalanced( ctx, unit, arg2, arg3, 1 );
+        return Btl_RudyBalanced( ctx, unit, member, which, 1 );
     }
     if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
         Btl_PickUnitByHp( ctx, &group, &slot, 0 );
     }
-    Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+    Btl_SetAttackCmd( ctx, member, which, group, slot );
     return 1;
 }
 
@@ -2167,7 +2167,7 @@ Kind 4 of Btl_RudyAutoCmd: an attack on a unit of the unit's attackElements mask
 the one Btl_PickUnitByHp picks
 ================
 */
-s32 Btl_RudyReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_RudyReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -2175,7 +2175,7 @@ s32 Btl_RudyReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg
     if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
         Btl_PickUnitByHp( ctx, &group, &slot, 0 );
     }
-    Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+    Btl_SetAttackCmd( ctx, member, which, group, slot );
     return 1;
 }
 
@@ -2184,27 +2184,27 @@ s32 Btl_RudyReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg
 Btl_RudyAutoTurn
 
 Unless Btl_RudyAutoDefend picks the command: for kind 3 (unk_4->autoBattle), Btl_RudyBalanced, and when
-that gives 2, without state bit 43, a command from bit 3 of gameState.unk_414[0]
+that gives 2, without state bit 43, a command from bit 3 of gameState.forces[0]
 ================
 */
 void Btl_RudyAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    s32 kind;
+    s32 plan;
     s32 n;
 
     if ( Btl_RudyAutoDefend( ctx, unit, 0, 0, 1 ) ) {
         return;
     }
-    kind = unit->chr->autoBattle - 1;
-    if ( kind != 2 ) {
+    plan = unit->chr->autoBattle - 1;
+    if ( plan != 2 ) {
         return;
     }
     n = Btl_RudyBalanced( ctx, unit, 0, 0, 0 );
     unit->cmds[0].kind = 0;
     unit->forceCost = 0;
     unit->force = 0;
-    if ( n == kind && !Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
-        n = Btl_GetAutoForce( unit, gameState.unk_414[0].unk_0, 3 );
+    if ( n == plan && !Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) {
+        n = Btl_GetAutoForce( unit, gameState.forces[0].known, 3 );
         if ( n != 0 ) {
             Btl_SetForce( ctx, 0, n - 1 );
         }
@@ -2222,34 +2222,34 @@ Btl_RudySurvival or Btl_RudyReserve
 */
 void Btl_RudyAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    s32 kind;
-    s32 arg2;
-    s32 arg3;
+    s32 plan;
+    s32 member;
+    s32 which;
 
     if ( unit->cmd->kind == 2 || unit->force == 3 ) {
         return;
     }
-    arg2 = 0;
-    arg3 = 0;
-    kind = unit->chr->autoBattle - 1;
-    if ( Btl_RudyAutoRecover( ctx, unit, arg2, arg3, 1 ) ) {
+    member = 0;
+    which = 0;
+    plan = unit->chr->autoBattle - 1;
+    if ( Btl_RudyAutoRecover( ctx, unit, member, which, 1 ) ) {
         return;
     }
-    switch ( kind ) {
+    switch ( plan ) {
     case 0:
-        Btl_RudyAllOut( ctx, unit, arg2, arg3, 1 );
+        Btl_RudyAllOut( ctx, unit, member, which, 1 );
         break;
     case 1:
-        Btl_RudyBalanced( ctx, unit, arg2, arg3, 1 );
+        Btl_RudyBalanced( ctx, unit, member, which, 1 );
         break;
     case 2:
-        Btl_RudyDefense( ctx, unit, arg2, arg3, 1 );
+        Btl_RudyDefense( ctx, unit, member, which, 1 );
         break;
     case 3:
-        Btl_RudySurvival( ctx, unit, arg2, arg3, 1 );
+        Btl_RudySurvival( ctx, unit, member, which, 1 );
         break;
     case 4:
-        Btl_RudyReserve( ctx, unit, arg2, arg3, 1 );
+        Btl_RudyReserve( ctx, unit, member, which, 1 );
         break;
     }
 }
@@ -2265,15 +2265,15 @@ of entries 0..2 and unit 2 can pay for spell 5: has the unit at arg2, arg3 cast 
 Btl_AutoDefendMember, 8B14C)
 ================
 */
-s32 Btl_JackAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_JackAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
-    s32 kind = unit->chr->autoBattle - 1;
+    s32 plan = unit->chr->autoBattle - 1;
     btlUnit_t *target = Btl_GetCharUnit( 1 );
 
-    if ( target == NULL || jackDefendPcts[kind] == 0 ) {
+    if ( target == NULL || jackDefendPcts[plan] == 0 ) {
         return 0;
     }
-    if ( target->maxHp * jackDefendPcts[kind] / 100 < target->hp ) {
+    if ( target->maxHp * jackDefendPcts[plan] / 100 < target->hp ) {
         return 0;
     }
     if ( Btl_FindAutoItem( 2 ) >= 0 || Btl_FindAutoItem( 1 ) >= 0 || Btl_FindAutoItem( 0 ) >= 0 ) {
@@ -2285,8 +2285,8 @@ s32 Btl_JackAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 
     if ( Btl_GetCharUnit( 2 )->mp < spellDefs[5].cost ) {
         return 0;
     }
-    Btl_SetDefendCmd( ctx, arg2, arg3 );
-    Btl_CountDefends( ctx, arg2 );
+    Btl_SetDefendCmd( ctx, member, which );
+    Btl_CountDefends( ctx, member );
     return 1;
 }
 
@@ -2304,14 +2304,14 @@ Btl_JackAutoRecover
 
 As Btl_RudyAutoRecover for the party ids in the order jackHealOrder, with entry 4 of character 1's list
 (Btl_ListAutoFastDraws) tried before entry 7 or Btl_AutoHealBerryByPlan; then, unless the unit's force or arg4 is
-set, a command from bit 1 of the gameState.unk_414 entry of arg2
+set, a command from bit 1 of the gameState.forces entry of arg2
 ================
 */
-s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s32 ret;
     s32 i;
-    s32 kind;
+    s32 plan;
     s32 j;
     s32 n;
     s32 id;
@@ -2321,18 +2321,18 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32
     btlUnit_t *target;
 
     ret = 0;
-    kind = unit->chr->autoBattle - 1;
+    plan = unit->chr->autoBattle - 1;
 
     for ( i = 0; i < 3; i++ ) {
         id = jackHealOrder[i];
-        if ( kind != 2 || !func_8003050C( id ) ) {
+        if ( plan != 2 || !func_8003050C( id ) ) {
             continue;
         }
         target = Btl_GetCharUnit( id );
         if ( target == NULL || target->hp != 0 ) {
             continue;
         }
-        if ( ret == 0 && Btl_AutoUseItem( ctx, arg2, arg3, 4, id, 4 ) ) {
+        if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 4 ) ) {
             ret = 1;
         }
         if ( ret != 0 ) {
@@ -2349,38 +2349,38 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32
         if ( target == NULL ) {
             continue;
         }
-        pct = jackHealPcts[kind][id];
+        pct = jackHealPcts[plan][id];
         if ( pct == 0 || target->hp == 0 || target->maxHp * pct / 100 < target->hp ) {
             continue;
         }
         if ( Btl_TestBit( target->stateBits, UST_DISEASE ) ) {
-            ret = Btl_AutoLifeRune( ctx, unit, arg2, id, arg3, kind, ret );
+            ret = Btl_AutoLifeRune( ctx, unit, member, id, which, plan, ret );
             if ( ret != 0 ) {
                 break;
             }
             n = Btl_ListAutoFastDraws( 16 );
             for ( j = 0; j < n; j++ ) {
                 if ( D_8010E6C0[j] == 4 ) {
-                    Btl_SetSkillCmd( ctx, arg2, arg3, 4, id, 4, Btl_FindAutoFastDraw( 4 ) );
+                    Btl_SetSkillCmd( ctx, member, which, 4, id, 4, Btl_FindAutoFastDraw( 4 ) );
                     ret = 3;
                 }
             }
-            if ( ret == 0 && Btl_AutoUseItem( ctx, arg2, arg3, 4, id, 7 ) ) {
+            if ( ret == 0 && Btl_AutoUseItem( ctx, member, which, 4, id, 7 ) ) {
                 ret = 1;
             }
         } else {
-            ret = Btl_AutoHealRunes( ctx, unit, arg2, id, arg3, kind, ret );
+            ret = Btl_AutoHealRunes( ctx, unit, member, id, which, plan, ret );
             if ( ret == 0 ) {
                 n = Btl_ListAutoFastDraws( 16 );
                 for ( j = 0; j < n; j++ ) {
                     listId = D_8010E6C0[j];
                     if ( listId == 4 ) {
-                        Btl_SetSkillCmd( ctx, arg2, arg3, 4, id, listId, Btl_FindAutoFastDraw( 4 ) );
+                        Btl_SetSkillCmd( ctx, member, which, 4, id, listId, Btl_FindAutoFastDraw( 4 ) );
                         ret = 3;
                     }
                 }
             }
-            ret = Btl_AutoHealBerryByPlan( ctx, target, arg2, id, arg3, kind, ret );
+            ret = Btl_AutoHealBerryByPlan( ctx, target, member, id, which, plan, ret );
         }
         if ( ret != 0 ) {
             break;
@@ -2388,9 +2388,9 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32
     }
 
     if ( ret != 0 && unit->force == 0 && arg4 == 0 ) {
-        entry = Btl_GetAutoForce( unit, gameState.unk_414[arg2].unk_0, 1 );
+        entry = Btl_GetAutoForce( unit, gameState.forces[member].known, 1 );
         if ( entry != 0 ) {
-            Btl_SetForce( ctx, arg2, entry - 1 );
+            Btl_SetForce( ctx, member, entry - 1 );
         }
     }
     return ret;
@@ -2438,7 +2438,7 @@ else mask 2 (with at least two units, ctx->groups.count), mask 1, and mask 4 whe
 empty list leaves id at -1. The target bits come from the record of id's kind (id % 16)
 ================
 */
-s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s32 ret;
     s32 j;
@@ -2454,7 +2454,7 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4
     id = -1;
     entry = -1;
     cmd = -1;
-    list = gameState.unk_414[arg2].unk_0;
+    list = gameState.forces[member].known;
     if ( Btl_CountMonsters() == 1 ) {
         n = Btl_ListAutoFastDraws( 4 );
         if ( n > 0 ) {
@@ -2562,10 +2562,10 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4
         if ( arg4 == 0 ) {
             entry = Btl_GetAutoForce( unit, list, 1 );
         }
-        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, id, Btl_FindAutoFastDraw( id ) );
+        Btl_SetSkillCmd( ctx, member, which, group, slot, id, Btl_FindAutoFastDraw( id ) );
         ret = 3;
     } else if ( cmd >= 0 ) {
-        Btl_SetGuardianCmd( ctx, arg2, arg3, cmd );
+        Btl_SetGuardianCmd( ctx, member, which, cmd );
         ret = 4;
     } else {
         if ( arg4 == 0 ) {
@@ -2577,10 +2577,10 @@ s32 Btl_JackAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4
             Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, member, which, group, slot );
     }
     if ( entry > 0 ) {
-        Btl_SetForce( ctx, arg2, entry - 1 );
+        Btl_SetForce( ctx, member, entry - 1 );
     }
     return ret;
 }
@@ -2598,7 +2598,7 @@ or 2 by how it found the target. Unless arg4 is set, also the command of the lis
 (Btl_GetAutoForce)
 ================
 */
-s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s32 ret;
     s32 i;
@@ -2614,7 +2614,7 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 ar
     id = -1;
     entry = -1;
     cmd = -1;
-    list = gameState.unk_414[arg2].unk_0;
+    list = gameState.forces[member].known;
     for ( i = 0; i < 3; i++ ) {
         n = Btl_ListAutoFastDraws( jackBalancedMasks[i] );
         for ( j = 0; j < n; j++ ) {
@@ -2656,10 +2656,10 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 ar
         if ( arg4 == 0 ) {
             entry = Btl_GetAutoForce( unit, list, 1 );
         }
-        Btl_SetSkillCmd( ctx, arg2, arg3, group, slot, id, Btl_FindAutoFastDraw( id ) );
+        Btl_SetSkillCmd( ctx, member, which, group, slot, id, Btl_FindAutoFastDraw( id ) );
         ret = 3;
     } else if ( cmd >= 0 ) {
-        Btl_SetGuardianCmd( ctx, arg2, arg3, cmd );
+        Btl_SetGuardianCmd( ctx, member, which, cmd );
         ret = 4;
     } else {
         if ( arg4 == 0 ) {
@@ -2671,10 +2671,10 @@ s32 Btl_JackBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 ar
             Btl_PickUnitByHp( ctx, &group, &slot, 0 );
             ret = 2;
         }
-        Btl_SetAttackCmd( ctx, arg2, arg3, group, slot );
+        Btl_SetAttackCmd( ctx, member, which, group, slot );
     }
     if ( entry > 0 ) {
-        Btl_SetForce( ctx, arg2, entry - 1 );
+        Btl_SetForce( ctx, member, entry - 1 );
     }
     return ret;
 }
@@ -2687,14 +2687,14 @@ Btl_JackAllOut when Btl_PickUnitByLevel finds a unit of at least the unit's unk_
 Btl_JackBalanced
 ================
 */
-void Btl_JackDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+void Btl_JackDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
 {
     s16 group;
     s16 slot;
 
     if ( Btl_PickUnitByLevel( ctx, &group, &slot, unit->chr->level + 3 ) ) {
-        Btl_JackAllOut( ctx, unit, arg2, arg3, 1 );
+        Btl_JackAllOut( ctx, unit, member, which, 1 );
     } else {
-        Btl_JackBalanced( ctx, unit, arg2, arg3, 1 );
+        Btl_JackBalanced( ctx, unit, member, which, 1 );
     }
 }

@@ -1511,7 +1511,7 @@ void Btl_SetMonsterAttack( btlUnit_t *unit )
         battleMenuRing.sound = -1;
     }
     for ( i = 0; i < 8; i++ ) {
-        if ( unit->def->unk_74[i] != 0 && ( unit->def->unk_6C[i] == 0xFF || i == 7 ) ) {
+        if ( unit->def->skillRates[i] != 0 && ( unit->def->skills[i] == 0xFF || i == 7 ) ) {
             unit->cmd->unk_2 = i;
         }
     }
