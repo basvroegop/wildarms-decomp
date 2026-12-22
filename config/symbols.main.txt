@@ -1533,6 +1533,23 @@ ceciliaDefendPcts = 0x800CA658;
 ceciliaHealPcts = 0x800CA664;
 ceciliaBalancedKinds = 0x800CA684;
 ceciliaHealOrder = 0x800D28D0;
+// 6C9EC (lane 118): the message text and kinds, the confused spots, the stat boosts, the timed states,
+// the counter chances, the Force gain (forceGains in the tables), the attacker of the next hits
+btlMessageText = 0x800DCA98;
+btlMessageKinds = 0x800C9420;
+confusedSpots = 0x800C946C;
+boostStates = 0x800C94EC;
+boostStats = 0x800C94F8;
+sonicVisionBoosts = 0x800C9504;
+timedStates = 0x800C9510;
+timedBattleStates = 0x800C952C;
+stateEndChances = 0x800C9530;
+counterLuckChances = 0x800C9544;
+forceGain = 0x800D2870;
+secondCmdMember = 0x800D2874;
+nextHitByGroup = 0x800D2A90;
+nextHitBySlot = 0x800D2A94;
+forceGains = 0x8001D7CC;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -2509,6 +2526,74 @@ Btl_CeciliaAutoTurn = 0x8009D6A0; // type:func
 Btl_CeciliaAutoCmd = 0x8009D6CC; // type:func
 Game_IsArmUsable = 0x8009D840; // type:func
 Game_GetArmTarget = 0x8009D888; // type:func
+// 6C9EC (lane 118): the battle messages and numbers, the battle menu's picks, the stats, elements,
+// state timers and Force gauge of a unit, its hits taken, the per-unit steps, the monsters' animations
+Btl_PrintMessage = 0x8007D60C; // type:func
+Btl_ShowMessage = 0x8007D660; // type:func
+Btl_CountNums = 0x8007DAF4; // type:func
+Btl_SetNumDigits = 0x8007DB28; // type:func
+Btl_ShowNum = 0x8007DDBC; // type:func
+Btl_DrawTargetCursor = 0x8007E088; // type:func
+Btl_ListMonsters = 0x8007E160; // type:func
+Btl_IsSkillUsable = 0x8007E220; // type:func
+Btl_GetSkillTarget = 0x8007E2B0; // type:func
+Btl_CanAffordSkill = 0x8007E340; // type:func
+Btl_GetMpLeft = 0x8007E554; // type:func
+Btl_GetItemCountLeft = 0x8007E640; // type:func
+Btl_CopyPartyList = 0x8007E934; // type:func
+Btl_PickRun = 0x8007E964; // type:func
+Btl_PickFight = 0x8007E9F0; // type:func
+Btl_PickAttack = 0x8007EA84; // type:func
+Btl_PickDefend = 0x8007EB3C; // type:func
+Btl_PickSkill = 0x8007EBF4; // type:func
+Btl_PickItem = 0x8007ECD4; // type:func
+Btl_PickGuardian = 0x8007EE0C; // type:func
+Btl_CountDefends = 0x8007EF14; // type:func
+Btl_CountMemberDefends = 0x8007EFB0; // type:func
+Btl_PickMonsterTarget = 0x8007EFE8; // type:func
+Btl_PickPartyTarget = 0x8007F12C; // type:func
+Btl_SwapOrderPlace = 0x8007F1CC; // type:func
+Btl_NextOrderPlace = 0x8007F298; // type:func
+Btl_FindReadyMember = 0x8007F378; // type:func
+Btl_PickConfusedSpot = 0x8007F4C0; // type:func
+Btl_LoadMonsterStats = 0x8007F588; // type:func
+Btl_SetupStats = 0x8007F5E0; // type:func
+Btl_ApplyStateStats = 0x8007F710; // type:func
+Btl_RefreshUnits = 0x8007FA2C; // type:func
+Btl_ApplyTurnStates = 0x8007FBAC; // type:func
+Btl_LoadElements = 0x80080018; // type:func
+Btl_ElementFactor = 0x80080168; // type:func
+Btl_SetupElements = 0x80080284; // type:func
+Btl_ApplyStateElements = 0x80080364; // type:func
+Btl_AddPercent = 0x8008046C; // type:func
+Btl_StepUnitStates = 0x800804C4; // type:func
+Btl_StepBattleStates = 0x80080554; // type:func
+Btl_StepUnitState = 0x800805CC; // type:func
+Btl_StepBattleState = 0x80080720; // type:func
+Btl_StepAllStates = 0x800807C4; // type:func
+Btl_EndHide = 0x80080800; // type:func
+Btl_WakeUp = 0x8008086C; // type:func
+Btl_GainForce = 0x800808A8; // type:func
+Btl_UpdateGauge = 0x800808E0; // type:func
+Game_InitForces = 0x80080B90; // type:func
+Btl_StartTakeHit = 0x80080BD4; // type:func
+Btl_StartTakeHits = 0x80080D0C; // type:func
+Btl_SpellHitTargets = 0x80080EC4; // type:func
+Btl_SpellHitTargetsStill = 0x80080EE4; // type:func
+Btl_HitTargets = 0x80080F04; // type:func
+Btl_HitTargetsStill = 0x80080F24; // type:func
+Btl_FlinchTargets = 0x80080F44; // type:func
+Btl_FlinchTargetsBy = 0x80080F64; // type:func
+Btl_TakeDamage = 0x80080F94; // type:func
+Btl_ForEachUnit = 0x80081074; // type:func
+Btl_TryCounter = 0x80081634; // type:func
+Btl_PaySpell = 0x800817D4; // type:func
+Btl_GetMonsterAnim = 0x800818B8; // type:func
+Btl_GetMonsterAnimFrames = 0x800818DC; // type:func
+Btl_GetMonsterMoveKind = 0x800819B4; // type:func
+Btl_GetMonsterCmdMoveKind = 0x80081A90; // type:func
+Btl_TryReflect = 0x80081C1C; // type:func
+Btl_GetSpellAmount = 0x80081D3C; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

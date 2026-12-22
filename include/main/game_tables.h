@@ -56,7 +56,7 @@ typedef struct {
     itemDefHalf_t   unk_2;          // half: bit 0 used up (Game_UseUpItem), bits 1-2 tested by
                                     // func_800950E4, bits 3-7 a field; byte[1]: a status mask
                                     // (Spell_Field), with unk_4..unk_7 or-ed into a battle
-                                    // unit's attackElements..nullElements (func_80080018)
+                                    // unit's attackElements..nullElements (Btl_LoadElements)
     u8              unk_4;
     u8              unk_5;
     u8              unk_6;
@@ -141,7 +141,8 @@ typedef struct {
     u8  cost;                   /* the MP it takes (Game_PaySpell, Btl_CanPaySpell): "Heal" 3,
                                    "Revive" 12 */
     u16 unk_2;
-    u16 power;                  /* multiplies a unit's stats[STAT_SORCERY] (func_80081D3C, 6C9EC: lhu);
+    u16 power;                  /* multiplies a unit's stats[STAT_SORCERY] (Btl_GetSpellAmount,
+                                   6C9EC: lhu);
                                    the amount of a healing spell ("Heal" 100, "Hi-Heal" 9999) */
     u16 unk_6_0 : 2;
     u16 unk_6_2 : 5;            /* 5BA18 tests 0x18, 8B14C tests 0x1 and 0x2 */
@@ -366,7 +367,7 @@ extern u8               *D_80019B08[];      // scripts Fld_StartCommonScript sta
 extern UnkActorDef_800588A4 D_80019B34[4];  // the vehicles' actor definitions, [v + 1]
 extern unkActorKind_t   D_80019B80[4];      // their kind records alike (Fld_PlaceVehicle,
                                             // the only user)
-// func_8007D660 (6C9EC), the battle messages:
+// Btl_ShowMessage (6C9EC), the battle messages:
 extern char             *btlMessages[];     // by message id: "Preemptive Strike!!!",
                                             // "Ambushed!!!", " runs away.", ..; the first
                                             // character is skipped by some (D_80019DB0 is
@@ -385,12 +386,12 @@ extern char             *forceNames[13];    // the Force commands, four per char
                                             // Lock On", "Summon Guardian", "Protector", "Fury
                                             // Shot" (Rudy), "Accelerator", .. (Jack), "Mystic",
                                             // .. (Cecilia); [12] the missing one (858BC); also
-                                            // message arguments (func_8007D660)
-extern s16              D_8001D7CC[];       // func_800808A8 (6C9EC)
+                                            // message arguments (Btl_ShowMessage)
+extern s16              forceGains[];       // Btl_GainForce (6C9EC)
 extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's forceLevel (5BA18,
                                             // 6C9EC)
 extern char             *D_8001D7F8[];      // texts, the first character skipped
-                                            // (func_8007D660)
+                                            // (Btl_ShowMessage)
 extern UnkEntry_8001C8D8 *D_8001D930[RUNE_COUNT]; // by summonPlace, the Guardian summoned
                                             // (Btl_PartySummon)
 extern guardianDef_t    guardianDefs[];     // by rune index

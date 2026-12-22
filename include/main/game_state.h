@@ -234,10 +234,11 @@ typedef struct {
 // follow the items' help lines ("Increase Strength 1 point.", .. "Increase Response 1 point."
 // for the stat items' stats[0..3], "Increase luck one level." for stats[8]) and the battle's
 // messages ("Defense power raised", "Magic resistance raised", "Parry rate raised"): the states
-// that raise them (6C9EC's func_8007F710: UST_SHIELD, UST_PROTECT, UST_QUICK, UST_AIR_SCREEN) are
-// the spells whose help lines say "Increase defense", "MGR", "response", "parry rate". The four
-// derived stats start from the first four (Game_CalcStats: attack from strength, defence and
-// resistance from half of vitality and sorcery, parry from a tenth of response)
+// that raise them (6C9EC's Btl_ApplyStateStats: UST_SHIELD, UST_PROTECT, UST_QUICK,
+// UST_AIR_SCREEN) are the spells whose help lines say "Increase defense", "MGR", "response",
+// "parry rate". The four derived stats start from the first four (Game_CalcStats: attack from
+// strength, defence and resistance from half of vitality and sorcery, parry from a tenth of
+// response)
 #define STAT_STRENGTH           0
 #define STAT_VITALITY           1       // a party unit's HP back a turn: 3 times it (33EE8)
 #define STAT_SORCERY            2       // times a spell's power (6C9EC)
@@ -334,7 +335,7 @@ typedef struct {
 } fastDrawSlot_t;
 
 // The party: character id per slot (gameState.party, partyList, 7EDCC's D_800DD2D8). Copied
-// as one 12-byte object (func_80093E68, func_800906C8, func_8007E934), so a struct
+// as one 12-byte object (func_80093E68, func_800906C8, Btl_CopyPartyList), so a struct
 // (invented names, R7)
 typedef struct {
     s32     ids[3];
@@ -579,7 +580,9 @@ typedef struct {
 // 6C9EC, 858BC, 8B14C)
 typedef struct {
     u8  unk_0;
-    u8  unk_1;                  /* 6C9EC sets both bytes (func_80080B90) */
+    u8  gauge;                  /* the Force gauge between battles: a battle unit's gauge starts
+                                   from it (Btl_UpdateGauge, GAUGE_LOAD); Game_InitForces (6C9EC)
+                                   sets both bytes */
     u8  unk_2[0x2];
 } UnkEntry_801341EC;
 
@@ -1125,7 +1128,7 @@ extern s16              currentRect;        // the fldMap.rects rectangle the vi
 extern s16              D_800D2DC0;         // cleared when a script starts (Fld_StartCommonScript);
                                             // .sbss common (1EEF4 reaches it through $gp)
 
-extern u8               D_800D2CAC[2];      // what func_80080B90 (6C9EC) copies into each
+extern u8               D_800D2CAC[2];      // what Game_InitForces (6C9EC) copies into each
                                             // gameState.unk_414 entry; a .sbss common, defined
                                             // by 1EEF4 (func_80030058 sets [0] through $gp and
                                             // [1] by symbol, as aspsx does in a common)

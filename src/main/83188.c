@@ -115,7 +115,7 @@ s32 func_80093E68( menuWindow_t *win )
             ret = WINR_CLOSE;
             func_80068108();
             gameState.party = partyList;
-            func_8007E934();
+            Btl_CopyPartyList();
             Btl_PlaceParty( ctx );
             D_800D2C50 |= 0x8000000;
             break;
@@ -339,7 +339,7 @@ s32 func_800947C0( menuWindow_t *win )
         switch ( Menu_MoveCursor( win, 1, 1, 1, 0 ) ) {
         case 1:
         case 2:
-            func_8007F1CC( menuState->slot, D_800D2B10 );
+            Btl_SwapOrderPlace( menuState->slot, D_800D2B10 );
             break;
         case -1:
         case 0:
@@ -400,7 +400,7 @@ void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf )
         Menu_DrawSprt( rx + 8, ry + 44, 32, 8, 112, 40, 960, 263 );
         Menu_SetTPage( 896, 256 );
         p = D_800DD370[buf];
-        func_800808E0( &ctx->party->unit[id], 5 );
+        Btl_UpdateGauge( &ctx->party->unit[id], GAUGE_LEVEL );
         i = ctx->party->unit[id].gauge;
         level = i - ctx->party->unit[id].forceCost;
         if ( level < 0 ) {
@@ -578,7 +578,7 @@ void func_800952C4( menuWindow_t *win )
 func_800952EC
 
 Window handler 3 (update): the D_8010E6C0 list. Mode 100 picks an entry, mode 101 picks a
-second one: the same entry uses it on the current character (func_8007ECD4), another one swaps
+second one: the same entry uses it on the current character (Btl_PickItem), another one swaps
 the two entries
 ================
 */
@@ -649,7 +649,7 @@ s32 func_800952EC( menuWindow_t *win )
         case 1:
             if ( win->cursor[0] == win->cursor[1] ) {
                 win->mode = 102;
-                if ( func_8007E640( win->cursor[0] ) != 0
+                if ( Btl_GetItemCountLeft( win->cursor[0] ) != 0
                      && func_800950E4( D_8010E6C0[win->cursor[0]] ) != 0 ) {
                     if ( D_8010E6C0[win->cursor[0]] == 25 ) {
                         if ( func_8003050C( 0 ) != 0 ) {
@@ -689,15 +689,15 @@ s32 func_800952EC( menuWindow_t *win )
                     if ( kind < 0xFF ) {
                         switch ( D_800D2F08 ) {
                         case 0:
-                            func_8007ECD4( win, menuState->slot, D_8010E6C0[win->cursor[0]],
+                            Btl_PickItem( win, menuState->slot, D_8010E6C0[win->cursor[0]],
                                            win->cursor[1], 1, kind );
                             break;
                         case 1:
-                            func_8007ECD4( win, menuState->slot, D_8010E6C0[win->cursor[0]],
+                            Btl_PickItem( win, menuState->slot, D_8010E6C0[win->cursor[0]],
                                            win->cursor[1], 0, kind );
                             break;
                         case 2:
-                            func_8007ECD4( win, menuState->slot, D_8010E6C0[win->cursor[0]],
+                            Btl_PickItem( win, menuState->slot, D_8010E6C0[win->cursor[0]],
                                            win->cursor[1], 2, kind );
                             break;
                         }
@@ -762,15 +762,15 @@ s32 func_800952EC( menuWindow_t *win )
 ================
 func_80095904
 
-Sets panel->unk_6 to value, or to half of it unless slot is usable (func_8007E640) and its
-entry passes func_800950E4; returns func_8007E640's result
+Sets panel->unk_6 to value, or to half of it unless slot is usable (Btl_GetItemCountLeft) and its
+entry passes func_800950E4; returns Btl_GetItemCountLeft's result
 ================
 */
 s32 func_80095904( s32 slot, s32 value, menuPanel_t *panel )
 {
     s32 ok;
 
-    ok = func_8007E640( slot );
+    ok = Btl_GetItemCountLeft( slot );
     if ( ok != 0 && func_800950E4( D_8010E6C0[slot] ) != 0 ) {
         panel->bright = value;
     } else {
@@ -864,7 +864,7 @@ void func_80095BCC( menuWindow_t *win )
 func_80095BF4
 
 Window handler 3 (update): the list of character id's entries (D_8010E6C0), in one or two
-columns. Mode 200 picks an entry and uses it (func_8007EBF4); with window flag 0x8000 mode 201
+columns. Mode 200 picks an entry and uses it (Btl_PickSkill); with window flag 0x8000 mode 201
 only picks the entry for func_8007EC70, else mode 201 picks the target of the entry
 
 Byte-exact only with an unused local of 9 to 16 bytes. EU (cdk) keeps the same 0x10 (make
@@ -917,11 +917,11 @@ s32 func_80095BF4( menuWindow_t *win )
             break;
         case 1:
             if ( D_8010E6C0[win->cursor[0]] != 0xFF
-                 && func_8007E340( win->cursor[0], menuState->unk_E[id], id ) != 0
-                 && func_8007E220( menuState->unk_E[id], id ) != 0 ) {
+                 && Btl_CanAffordSkill( win->cursor[0], menuState->unk_E[id], id ) != 0
+                 && Btl_IsSkillUsable( menuState->unk_E[id], id ) != 0 ) {
                 Snd_Play( 1 );
                 win->mode = 202;
-                D_800D2B18 = flags = func_8007E2B0( menuState->unk_E[id], id );
+                D_800D2B18 = flags = Btl_GetSkillTarget( menuState->unk_E[id], id );
                 if ( flags != 0 ) {
                     result = WINR_OPEN | 0x200;
                     if ( flags & 7 ) {
@@ -942,7 +942,7 @@ s32 func_80095BF4( menuWindow_t *win )
                 }
                 // BUG: no kind: the callee reads its fifth argument from a stack slot this call
                 // leaves as it was
-                func_8007EBF4( win, menuState->slot, D_8010E6C0[win->cursor[0]], 0 );
+                Btl_PickSkill( win, menuState->slot, D_8010E6C0[win->cursor[0]], 0 );
                 D_800D28BC = 1;
                 D_800D2EAC = -1;
             } else {
@@ -994,11 +994,11 @@ s32 func_80095BF4( menuWindow_t *win )
                     Snd_Play( 3 );
                 }
             } else if ( D_8010E6C0[win->cursor[1]] != 0xFF
-                        && func_8007E340( win->cursor[1], menuState->unk_E[id], id ) != 0
-                        && func_8007E220( menuState->unk_E[id], id ) != 0 ) {
+                        && Btl_CanAffordSkill( win->cursor[1], menuState->unk_E[id], id ) != 0
+                        && Btl_IsSkillUsable( menuState->unk_E[id], id ) != 0 ) {
                 Snd_Play( 1 );
                 win->mode = 203;
-                flags = func_8007E2B0( menuState->unk_E[id], id );
+                flags = Btl_GetSkillTarget( menuState->unk_E[id], id );
                 if ( flags != 0 ) {
                     result = WINR_OPEN | 0x200;
                     if ( flags & 7 ) {
@@ -1016,22 +1016,22 @@ s32 func_80095BF4( menuWindow_t *win )
                 switch ( D_800D2F08 ) {
                 case 0:
                     if ( win->flags & 0x1000 ) {
-                        func_8007EBF4( win, menuState->slot, D_8010E6C0[win->cursor[1]],
+                        Btl_PickSkill( win, menuState->slot, D_8010E6C0[win->cursor[1]],
                                        win->cursor[1], 2 );
                         if ( flags != 0 ) {
                             result |= 0x1000;
                         }
                     } else {
-                        func_8007EBF4( win, menuState->slot, D_8010E6C0[win->cursor[1]],
+                        Btl_PickSkill( win, menuState->slot, D_8010E6C0[win->cursor[1]],
                                        win->cursor[1], 1 );
                     }
                     break;
                 case 1:
-                    func_8007EBF4( win, menuState->slot, D_8010E6C0[win->cursor[1]],
+                    Btl_PickSkill( win, menuState->slot, D_8010E6C0[win->cursor[1]],
                                    win->cursor[1], 0 );
                     break;
                 case 2:
-                    func_8007EBF4( win, menuState->slot, D_8010E6C0[win->cursor[1]],
+                    Btl_PickSkill( win, menuState->slot, D_8010E6C0[win->cursor[1]],
                                    win->cursor[1], 2 );
                     break;
                 }

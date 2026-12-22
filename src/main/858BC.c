@@ -102,7 +102,7 @@ s32 func_80096504( menuWindow_t *win )
                 break;
             case 1:
                 if ( ch->equip[EQUIP_RUNE] >= 0 ) {
-                    func_8007EE0C( win, menuState->slot, ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE,
+                    Btl_PickGuardian( win, menuState->slot, ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE,
                                    0 );
                     result = WINR_CLOSE | WINR_ACTION;
                     Snd_Play( 1 );
@@ -115,7 +115,7 @@ s32 func_80096504( menuWindow_t *win )
             case 2:
                 switch ( id ) {
                 case 0:
-                    func_8007EB3C( win, menuState->slot, 2 );
+                    Btl_PickDefend( win, menuState->slot, 2 );
                     result = WINR_CLOSE | WINR_ACTION;
                     Snd_Play( 1 );
                     break;
@@ -123,13 +123,14 @@ s32 func_80096504( menuWindow_t *win )
                     win->panel.rect.x = 640;
                     // RULE-EXCEPTION: R25, called without 6C9EC's prototype and without its
                     // third argument (retail sets no $a2 for this call; decision A)
-                    func_8007EA84( win, menuState->slot );
+                    Btl_PickAttack( win, menuState->slot );
                     result = WINR_OPEN | 0x200 | 8;
                     Snd_Play( 1 );
                     break;
                 case 2:
                     if ( ch->equip[EQUIP_RUNE] >= 0 ) {
-                        func_8007EE0C( win, menuState->slot, ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE, 3 );
+                        Btl_PickGuardian( win, menuState->slot,
+                                          ch->equip[EQUIP_RUNE] - ITEM_FIRST_RUNE, 3 );
                         result = WINR_CLOSE | WINR_ACTION;
                         Snd_Play( 1 );
                     } else {
@@ -1445,7 +1446,7 @@ s32 Btl_GetRuneIndex( btlUnit_t *unit )
 func_80098E9C
 
 Copies the entry lists gameState.items and itemCounts to D_8010E6C0 and D_80104E00, and returns
-the last slot that holds id with a nonzero count, or -1 (also when func_8007E640 gives none)
+the last slot that holds id with a nonzero count, or -1 (also when Btl_GetItemCountLeft gives none)
 ================
 */
 s32 func_80098E9C( s32 id )
@@ -1461,7 +1462,7 @@ s32 func_80098E9C( s32 id )
             slot = i;
         }
     }
-    if ( slot >= 0 && func_8007E640( slot ) <= 0 ) {
+    if ( slot >= 0 && Btl_GetItemCountLeft( slot ) <= 0 ) {
         slot = -1;
     }
     return slot;
@@ -1773,7 +1774,7 @@ s32 func_80099810( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         return 0;
     }
     Btl_SetDefendCmd( ctx, arg2, arg3 );
-    func_8007EF14( ctx, arg2 );
+    Btl_CountDefends( ctx, arg2 );
     return 1;
 }
 
@@ -2285,7 +2286,7 @@ s32 func_8009A8E8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
         return 0;
     }
     Btl_SetDefendCmd( ctx, arg2, arg3 );
-    func_8007EF14( ctx, arg2 );
+    Btl_CountDefends( ctx, arg2 );
     return 1;
 }
 

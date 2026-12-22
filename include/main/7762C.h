@@ -91,7 +91,7 @@ extern u8               D_800C964C[2][8];   // frames by pitch (Btl_ArmShot, Btl
 typedef struct {
     btlUnit_t           *caster;    /* the spell's caster */
     btlUnit_t           *target;    /* a target under UST_REFLECT: the spell bounces back to the
-                                       caster (func_80081C1C) */
+                                       caster (Btl_TryReflect) */
 } btlReflect_t;
 
 extern s32  D_800C970C[3];          // frames of Btl_FastDrawPsychoCrack's attack (this unit's .data, asm)

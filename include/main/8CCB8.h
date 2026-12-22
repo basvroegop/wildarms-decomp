@@ -159,7 +159,7 @@ extern menuPanel_t       D_8012F2A8;
 // 8CCB8.c
 //
 /* ARMs */
-// RULE-EXCEPTION: R25, Btl_GetArmBulletsLeft (u16) has no declaration: 6C9EC's func_8007E340
+// RULE-EXCEPTION: R25, Btl_GetArmBulletsLeft (u16) has no declaration: 6C9EC's Btl_CanAffordSkill
 // returns its result without masking it, as an undeclared (int) call
 u16  Btl_UseArmBullet( btlCtx_t *ctx );            // returns the count left
 void func_8009D950( void );                         // empty

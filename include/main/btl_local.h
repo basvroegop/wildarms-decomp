@@ -109,9 +109,9 @@ enum {
 #define BTLF_EVENT_GELLA        0x20    // ... except with this (74684)
 #define BTLF_SURPRISE_MASK      ( BTLF_FIRST | BTLF_SURPRISE )
 
-// The battle's messages (invented names, R7): the ids of func_8007D660 (6C9EC), which builds
+// The battle's messages (invented names, R7): the ids of Btl_ShowMessage (6C9EC), which builds
 // btlMessages[id] ("Preemptive Strike!!!", ..; for a party of two or more the next entry, "'s
-// party runs away.") with the names and numbers its kind (D_800C9420[id]) puts in
+// party runs away.") with the names and numbers its kind (btlMessageKinds[id]) puts in
 #define BTL_MSG_PREEMPTIVE      0       // "Preemptive Strike!!!"
 #define BTL_MSG_AMBUSHED        1       // "Ambushed!!!"
 #define BTL_MSG_RUNS_AWAY       2       // " runs away."
@@ -209,7 +209,7 @@ enum {
 #define UST_BANISH              32
 #define UST_DUMMY_DOLL          40      // its value: the unit's maxHp
 #define UST_RANDOMIZER          41      // the spell was drawn by "Randomizer" (SPELL_RANDOMIZER,
-                                        // Btl_StartCmd): its cost is paid, once (func_800817D4)
+                                        // Btl_StartCmd): its cost is paid, once (Btl_PaySpell)
 #define UST_ERASER              42
 #define UST_PROTECTOR           43      // Rudy's FORCE_PROTECTOR is on (Btl_ReadyParty): he takes
                                         // the hits meant for the others (Btl_PartyProtect)
@@ -232,7 +232,8 @@ typedef struct {
     u8  unk_1[0x3];
     u16 name;                   /* the group's name (btlGroup_t.name) */
     u16 unk_6;                  /* times 10: the unit's unk_104 */
-    u8  unk_8[8];               /* per command slot (the command's unk_2): func_800818B8 (6C9EC) */
+    u8  unk_8[8];               /* per command slot (the command's unk_2): its animation
+                                   (Btl_GetMonsterAnim, 6C9EC) */
     u8  unk_10;                 /* the unit's unk_108 */
     u8  unk_11;                 /* times 10: the unit's unk_106 */
     u16 unk_12;                 /* the unit's scale */
@@ -243,7 +244,8 @@ typedef struct {
     s32 unk_24;
     s32 unk_28;
     u8  unk_2C[4][8];           /* four frame lists of the attack animation, one per command
-                                   kind (func_800818DC, 6C9EC); 99 or 0xFF ends a list (74684).
+                                   kind (Btl_GetMonsterAnimFrames, 6C9EC); 99 or 0xFF ends a
+                                   list (74684).
                                    unk_2C[0][6] is an id 0x39..0x43 for Snd_Play (74684) */
     s32 hp;                     /* a monster unit's hp and maxHp (Btl_LoadHp) */
     s32 maxHp;
@@ -251,7 +253,7 @@ typedef struct {
     s16 maxMp;
     u8  level;                  /* the unit's level (Btl_InitGroups, 55710) */
     u8  unk_59[0x5];
-    u16 attack;                 /* six stats func_8007F588 (6C9EC) copies to a unit's */
+    u16 attack;                 /* six stats Btl_LoadMonsterStats (6C9EC) copies to a unit's */
     u16 sorcery;                /* baseStats (STAT_*); its STAT_LUCK is always 2 */
     u16 defence;
     u16 response;
@@ -269,16 +271,17 @@ typedef struct {
     u8  unk_87;                 /* 7D52C tests 0x80 */
     u16 unk_88;                 /* flags; 74684 tests 0x8000 */
     u8  unk_8A;
-    u8  unk_8B;                 /* four 2-bit fields, one per command kind (func_800819B4, 6C9EC) */
+    u8  unk_8B;                 /* four 2-bit fields, one per command kind: how the monster
+                                   moves (Btl_GetMonsterMoveKind, 6C9EC) */
 } btlMonster_t;
 
-// The kinds of a command (btlCmd_t.kind; invented names, R7): the party's from the battle menu's
-// callbacks (6C9EC's func_8007EA84 ..) and the Auto Battle (858BC), through Btl_SetPartyCmd and
-// its wrappers; the monsters' from 858BC's picker. Btl_CalcDamage takes each kind's amount and
-// element: CMD_SKILL by the party slot an ARM (armDefs), a Fast Draw (fastDrawDefs) or a spell
-// (spellDefs), CMD_GUARDIAN guardianDefs, CMD_ENEMY_SKILL enemySkillDefs, CMD_ENEMY_SPELL
-// spellDefs. CMD_DEFEND raises defence, resistance and parry by 50 (func_8007F710) and the Force
-// gauge twice as fast (func_800808E0)
+// The kinds of a command (btlCmd_t.kind; invented names, R7): the party's from the battle
+// menu's callbacks (6C9EC's Btl_PickAttack ..) and the Auto Battle (858BC), through
+// Btl_SetPartyCmd and its wrappers; the monsters' from 858BC's picker. Btl_CalcDamage takes
+// each kind's amount and element: CMD_SKILL by the party slot an ARM (armDefs), a Fast Draw
+// (fastDrawDefs) or a spell (spellDefs), CMD_GUARDIAN guardianDefs, CMD_ENEMY_SKILL
+// enemySkillDefs, CMD_ENEMY_SPELL spellDefs. CMD_DEFEND raises defence, resistance and parry by
+// 50 (Btl_ApplyStateStats) and the Force gauge twice as fast (Btl_UpdateGauge)
 #define CMD_NONE                0
 #define CMD_ATTACK              1
 #define CMD_DEFEND              2
@@ -377,19 +380,19 @@ struct btlUnit_t {
                                                first byte is kept in chr->unk_1 */
     s8                      stateTimers[0x38]; /* a counter per state bit (Btl_ClearStates) */
     s16                     stateValues[0x38]; /* a value per state bit (Btl_GetStateValue) */
-    s16                     baseStats[STAT_COUNT]; /* by STAT_*: func_8007F5E0 (6C9EC) fills
+    s16                     baseStats[STAT_COUNT]; /* by STAT_*: Btl_SetupStats (6C9EC) fills
                                                them from D_801064C0 or the def record
-                                               (func_8007F588) */
-    s16                     stats[STAT_COUNT]; /* the stats in use, by STAT_*: func_8007F5E0
-                                               copies baseStats here, func_8007F710 adds the
+                                               (Btl_LoadMonsterStats) */
+    s16                     stats[STAT_COUNT]; /* the stats in use, by STAT_*: Btl_SetupStats
+                                               copies baseStats here, Btl_ApplyStateStats adds the
                                                states' boosts */
     u8                      attackElements; /* ELEM_* of its plain attack (Btl_CalcDamage): the
-                                               equipment's and the def's (func_80080018); the
+                                               equipment's and the def's (Btl_LoadElements); the
                                                Dark and Light Blow states make it ELEM_EVIL,
                                                ELEM_HOLY */
     u8                      weakElements;   /* the ELEM_* that hit it double, resistElements */
     u8                      resistElements; /* half, absorbElements as healing, nullElements */
-    u8                      absorbElements; /* not at all (func_80080168, 6C9EC); from the */
+    u8                      absorbElements; /* not at all (Btl_ElementFactor, 6C9EC); from the */
     u8                      nullElements;   /* equipment's itemDef_t unk_4..unk_7 or the def */
     u8                      abilities[4];   /* the ABIL_* bits of the accessory (its
                                                itemDef_t.unk_20, Btl_LoadAccessoryAbilities) or of the
@@ -399,7 +402,7 @@ struct btlUnit_t {
     u8                      forceLevel;     /* the Force gauge's level, one per 25 (0..4) */
     u8                      forceCost;      /* the gauge points the Force command in use takes
                                                (25 a level, Btl_SetForce) */
-    s16                     gauge;          /* the Force gauge, 0..100 (func_800808E0, 6C9EC) */
+    s16                     gauge;          /* the Force gauge, 0..100 (Btl_UpdateGauge, 6C9EC) */
     u8                      unk_FE[2];
     u32                     flags;          /* 7D52C tests 0x2 */
     u16                     unk_104;        /* passed to func_8006FF60 (74684) */
@@ -408,11 +411,13 @@ struct btlUnit_t {
     u8                      unk_109[0x2];
     u8                      unk_10B;        /* the item it drops: stored in ctx->drops (74684) */
     u8                      unk_10C;        /* percent chance of that (Btl_Chance) */
-    u8                      unk_10D;        /* cleared by Btl_ClearCmds */
+    u8                      defends;        /* its CMD_DEFEND commands this turn, 1 under
+                                               UST_PROTECTOR (Btl_CountDefends, 6C9EC): the
+                                               guard pose (5BA18); cleared by Btl_ClearCmds */
     u8                      hitElements;    /* the ELEM_* of the hit it takes (Btl_CalcDamage) */
     u8                      unk_10F;
     btlCmd_t                cmds[2];        /* commands; kind bit 0x10 selects [1] (62670) */
-    btlCmd_t                counterCmd;     /* a counter command func_80081C1C (6C9EC) sets up */
+    btlCmd_t                counterCmd;     /* a counter command Btl_TryReflect (6C9EC) sets up */
     btlCmd_t                *cmd;           /* the current one of cmds */
     u16                     hitByGroup;     /* the unit that hits it: its group and slot */
     u16                     hitBySlot;      /* (Btl_CalcDamage) */
@@ -433,7 +438,7 @@ struct btlUnit_t {
                                                Btl_InitParty clears it with memset */
     u8                      unk_18C;        /* 62670 passes unk_18C - 1 to Btl_PlayAnim */
     u8                      step;           /* step of the unit's handler (712B4, 74684) */
-    u16                     handler;        /* UNITH_*: func_80081074 (6C9EC) runs entry handler
+    u16                     handler;        /* UNITH_*: Btl_ForEachUnit (6C9EC) runs entry handler
                                                of partyHandlers or monsterHandlers; lhu
                                                everywhere */
     s32                     (*stepFn)( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
@@ -474,11 +479,11 @@ struct btlUnit_t {
 #define UNITH_PROTECT           20      // the party: Rudy takes a hit for another (UST_PROTECTOR)
 #define UNITH_GO_HOME           21      // the party: back to its place once the effects are done
 
-// The battle's state record at btlCtx_t.states (invented names, R7), the context's counterpart of
-// a unit's stateBits, stateTimers, stateValues. One object: 6C9EC's func_800807C4 passes its
-// address to func_80080554, which hands it with a bit number to func_80080720; that one reaches
-// the counter at +2 and the value at +0x12 from it, and 33EE8's Spell_Field keeps it in a
-// register to reach value 1
+// The battle's state record at btlCtx_t.states (invented names, R7), the context's counterpart
+// of a unit's stateBits, stateTimers, stateValues. One object: 6C9EC's Btl_StepAllStates passes
+// its address to Btl_StepBattleStates, which hands it with a bit number to Btl_StepBattleState;
+// that one reaches the counter at +2 and the value at +0x12 from it, and 33EE8's Spell_Field
+// keeps it in a register to reach value 1
 typedef struct {
     u8  bits[2];                /* the state bits: tested with Btl_TestBit, set with
                                    Btl_SetBit (8CCB8, 33EE8) */
@@ -495,7 +500,7 @@ typedef struct {
     u8                  unk_4[0x2];
     s16                 unk_6;          /* 62670 compares it with Btl_TryRun's result */
     u16                 name;           /* the group's name in monsterNames (loaded with lhu:
-                                           func_8007D660, func_80092E0C) */
+                                           Btl_ShowMessage, func_80092E0C) */
     s16                 count;          /* entries used in ids */
     s32                 ids[4];         /* indices into unit */
     btlUnit_t           unit[4];
@@ -572,18 +577,18 @@ typedef struct {
 } btlNumRect_t;
 
 // A number (0x5C bytes; type and member names invented, R7): the 11 records at btlCtx_t.nums, a
-// number or word drawn as up to five sprites (6C9EC's func_8007DDBC takes a free one,
-// func_8007DB28 sets the digits; 55710's func_8006B530 draws them with func_8006AAB4,
+// number or word drawn as up to five sprites (6C9EC's Btl_ShowNum takes a free one,
+// Btl_SetNumDigits sets the digits; 55710's func_8006B530 draws them with func_8006AAB4,
 // func_8006A63C clears them)
 typedef struct {
-    s32                 state;      /* 0 free; 1 set by func_8007DDBC */
-    s32                 kind;       /* 0..6 (func_8007DDBC's jump table) */
+    s32                 state;      /* 0 free; 1 set by Btl_ShowNum */
+    s32                 kind;       /* 0..6 (Btl_ShowNum's jump table) */
     btlNumRect_t        rects[5];   /* per sprite: its texture rectangle */
     s16                 x[5];       /* per sprite: its place */
     s16                 y[5];
-    s16                 turn[5];    /* per sprite (func_8007DB28; func_8006B530 steps it) */
+    s16                 turn[5];    /* per sprite (Btl_SetNumDigits; func_8006B530 steps it) */
     u16                 grow;       /* counted down by 0x10 (func_8006B530) */
-    s32                 count;      /* sprites used in rects (func_8007DB28: 5 at most) */
+    s32                 count;      /* sprites used in rects (Btl_SetNumDigits: 5 at most) */
     s32                 frames;     /* frames left */
     s32                 objId;      /* the btlObjs record it belongs to */
 } btlNum_t;

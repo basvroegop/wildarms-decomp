@@ -90,7 +90,7 @@ extern s16              D_800C75E8[][3];    // .data: three halfwords per record
                                             // which reaches [i][2] as D_800C75EC); [1][2] is
                                             // the D_800D2D9C[2] threshold of 2D704's func_800437C0
 extern char             **D_800C75FC[3];    // .data: the name tables armNames, fastDrawNames,
-                                            // spellNames (func_8007D660, 4A38C's func_8005CBB8)
+                                            // spellNames (Btl_ShowMessage, 4A38C's func_8005CBB8)
 extern char             *D_800C7614[3];     // .data: three names (.sdata strings; [0]: the
                                             // PCsim file of func_80025130; [0] and [2]: the
                                             // files of 55710's func_80069604)

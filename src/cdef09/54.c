@@ -283,15 +283,15 @@ func_8017CBCC
 Command driver: step 0 lists the live party slots (when unit has no character), then picks 8
 targets, each a random unit of a random group (or a random listed party slot), noted in
 D_80180B3C / D_80180B5C; each target Btl_TestBit finds with bit 23 is listed in btlReflects
-(Btl_StartReflectEffect, once per unit), and func_8017C8C4 starts part i on it. Step 1, once btlEffectsLeft
-is down, runs func_80081C1C on the listed ones and func_80080EE4 on the other live ones, then
-Btl_CastSpell; returns 1 when done
-NON_MATCHING: lane 103 draft, US 125 words (LCS), EU (cdk) 76 (was 157 / 116). From both
-compilers: group is set to 4 in the party arm and stored from its register; the slot-list loop and
-step 1 compute target first (target's register); EU has no party pointer (US's spilled ctx +
-0x1E64 is 2.7.2's hoisted invariant). Open: both load unit->unk_100 at the end of each arm and
-test it at the join (the tail written in both arms does not cross-jump: 14 calls); the registers
-(EU: unit $s5, ctx $s4, count $fp, i $s3; US spills ret, count and the hoisted pointer)
+(Btl_StartReflectEffect, once per unit), and func_8017C8C4 starts part i on it. Step 1, once
+btlEffectsLeft is down, runs Btl_TryReflect on the listed ones and Btl_SpellHitTargetsStill on
+the other live ones, then Btl_CastSpell; returns 1 when done NON_MATCHING: lane 103 draft, US
+125 words (LCS), EU (cdk) 76 (was 157 / 116). From both compilers: group is set to 4 in the
+party arm and stored from its register; the slot-list loop and step 1 compute target first
+(target's register); EU has no party pointer (US's spilled ctx + 0x1E64 is 2.7.2's hoisted
+invariant). Open: both load unit->unk_100 at the end of each arm and test it at the join (the
+tail written in both arms does not cross-jump: 14 calls); the registers (EU: unit $s5, ctx $s4,
+count $fp, i $s3; US spills ret, count and the hoisted pointer)
 ================
 */
 s32 func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -351,9 +351,9 @@ s32 func_8017CBCC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 slot = D_80180B5C[i];
                 target = &ctx->groups.group[group].unit[slot];
                 if ( btlReflects[i].target != NULL ) {
-                    func_80081C1C( ctx, btlReflects[i].caster, btlReflects[i].target );
+                    Btl_TryReflect( ctx, btlReflects[i].caster, btlReflects[i].target );
                 } else if ( target->hp != 0 ) {
-                    func_80080EE4( ctx, group, slot );
+                    Btl_SpellHitTargetsStill( ctx, group, slot );
                 }
             }
             Btl_CastSpell( ctx );

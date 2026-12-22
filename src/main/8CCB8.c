@@ -561,7 +561,7 @@ s32 Btl_FastDrawHitHealBlade( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
     } else {
         target->hitAmount = 0;
     }
-    func_8007DDBC( 5, group, slot );
+    Btl_ShowNum( BTLNUM_HEAL, group, slot );
     Btl_SaveHp( target );
     return 1;
 }
@@ -585,13 +585,13 @@ s32 Btl_FastDrawHitTrickster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 sl
     if ( !( target->flags & 0x4000 ) && target->def->unk_80[3] != 0 ) {
         if ( Btl_Chance( 100, target->def->unk_80[3] )
              && !Game_ChangeItem( target->def->unk_80[2], 1 ) ) {
-            func_8007D660( BTL_MSG_ITEM, 0, target->def->unk_80[2], 0, 0, 0 );
+            Btl_ShowMessage( BTL_MSG_ITEM, 0, target->def->unk_80[2], 0, 0, 0 );
             target->flags |= 0x4000;
         } else {
-            func_8007D660( 0x3F, 0, target->def->unk_80[2], 0, 0, 0 );
+            Btl_ShowMessage( 0x3F, 0, target->def->unk_80[2], 0, 0, 0 );
         }
     } else {
-        func_8007D660( 0x44, 0, target->def->unk_80[2], 0, 0, 0 );
+        Btl_ShowMessage( 0x44, 0, target->def->unk_80[2], 0, 0, 0 );
     }
     target->hitAmount = Btl_FastDrawDamage( ctx, target, entry->power );
     return 1;
@@ -765,7 +765,7 @@ Uses Jack's Fast Draw (invented name, R7; the counterpart of 33EE8's Btl_CastSpe
 fastDrawFns handler of the kind (low four bits) of party unit 1's command on its targets: the
 unit of the command's group and slot, every party member (slot -1 of GROUP_PARTY), every unit
 of the groups in use (group -1) or of the group (slot -1); then updates every unit
-(func_8007FA2C) and pays for the list slot (Btl_PayFastDraw). Returns the last handler's result
+(Btl_RefreshUnits) and pays for the list slot (Btl_PayFastDraw). Returns the last handler's result
 ================
 */
 s32 Btl_UseFastDraw( btlCtx_t *ctx )
@@ -813,7 +813,7 @@ s32 Btl_UseFastDraw( btlCtx_t *ctx )
     } else {
         result = fastDrawFns[id]( ctx, id, i, group, slot );
     }
-    func_8007FA2C( 1 );
+    Btl_RefreshUnits( 1 );
     Btl_PayFastDraw( unit, i );
     return result;
 }
@@ -906,10 +906,10 @@ s32 Btl_SkillSetState( btlUnit_t *unit, s32 id, s32 group, s32 slot, s32 bit )
             if ( Btl_TestBit( target->stateBits, UST_NULLIFY )
                  || Btl_TestBit( target->stateBits, UST_SLEEP ) ) {
                 Btl_ClearCmds( 0, group, slot );
-                target->unk_10D = 0;
+                target->defends = 0;
             } else {
                 Btl_SetRandomAttack( ctx, target->cmds );
-                target->unk_10D = 0;
+                target->defends = 0;
             }
             Btl_CancelForce( 0, group, slot );
             break;
@@ -1030,7 +1030,7 @@ s32 Btl_SkillGravityGas( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         if ( target->stateValues[UST_QUICK] < -100 ) {
             target->stateValues[UST_QUICK] = -100;
         }
-        func_8007D660( 0x32, group, slot, n - target->stateValues[UST_QUICK], 0, 0 );
+        Btl_ShowMessage( 0x32, group, slot, n - target->stateValues[UST_QUICK], 0, 0 );
     }
     return 1;
 }
@@ -1094,7 +1094,7 @@ The enemySkillFns handler of "Flash!" (invented name, R7): UST_FLASH, with messa
 s32 Btl_SkillFlash( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     if ( Btl_SkillSetState( unit, id, group, slot, UST_FLASH ) ) {
-        func_8007D660( 0x45, group, slot, 0, 0, 0 );
+        Btl_ShowMessage( 0x45, group, slot, 0, 0, 0 );
     }
     return 1;
 }
@@ -1160,7 +1160,7 @@ s32 Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         unit->hp = unit->maxHp;
     }
     unit->hitAmount = target->hitAmount = unit->hp - old;
-    func_8007DDBC( 5, unit->group, unit->slot );
+    Btl_ShowNum( BTLNUM_HEAL, unit->group, unit->slot );
     unit->hitAmount = 0;
     Btl_SaveHp( unit );
     return 1;
@@ -1235,7 +1235,7 @@ s32 Btl_SkillPickpocket( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     // BUG: with nothing stolen i is still 256, past the slots: the message
     // names whatever entry D_8010E6C0[256] holds (message 0x3F presumably does not show it)
     // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
-    func_8007D660( msg, 0, gameState.items[D_8010E6C0[i]], 0, 0, 0 );
+    Btl_ShowMessage( msg, 0, gameState.items[D_8010E6C0[i]], 0, 0, 0 );
     return Btl_SkillHit( unit, id, group, slot );
 }
 
@@ -1277,7 +1277,7 @@ s32 Btl_SkillGellaEater( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     }
     gameState.gella -= take;
     target->hitAmount /= 2;
-    func_8007D660( take != 0 ? 0x40 : 0x3F, group, slot, take, 0, 0 );
+    Btl_ShowMessage( take != 0 ? 0x40 : 0x3F, group, slot, take, 0, 0 );
     unit->unk_1D4 += take;
     return 1;
 }
@@ -1345,7 +1345,7 @@ s32 Btl_SkillMindDamage( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         target->mp = 0;
     }
     target->hitAmount = target->mp - old;
-    func_8007DDBC( 4, group, slot );
+    Btl_ShowNum( BTLNUM_DAMAGE, group, slot );
     target->hitAmount = 0;
     Btl_SaveMp( target );
     return 1;
@@ -1431,7 +1431,7 @@ Btl_SkillMagicHit
 s32 Btl_SkillFlashBomb( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     if ( Btl_SkillSetState( unit, id, group, slot, UST_FLASH ) ) {
-        func_8007D660( 0x45, group, slot, 0, 0, 0 );
+        Btl_ShowMessage( 0x45, group, slot, 0, 0, 0 );
     }
     return Btl_SkillMagicHit( unit, id, group, slot );
 }
@@ -1609,7 +1609,7 @@ unit of group and slot (Btl_ClearBoosts), message 0x35 for it, then Btl_SkillMag
 s32 Btl_SkillPhatimasMiracle( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     Btl_ClearBoosts( &btlCtx->groups.group[group].unit[slot] );
-    func_8007D660( 0x35, group, slot, 0, 0, 0 );
+    Btl_ShowMessage( 0x35, group, slot, 0, 0, 0 );
     return Btl_SkillMagicHit( unit, id, group, slot );
 }
 
@@ -1628,7 +1628,7 @@ s32 Btl_SkillFreezingZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     Btl_SetBit( NULL, ctx->states.bits, 1 );
     ctx->states.timers[1] = -10;
     ctx->states.values[1] |= 0x20;
-    func_8007D660( 0x36, group, slot, 5, 0, 0 );
+    Btl_ShowMessage( 0x36, group, slot, 5, 0, 0 );
     return Btl_SkillMagicHit( unit, id, group, slot );
 }
 
@@ -1692,7 +1692,7 @@ s32 Btl_SkillUnbalanceZone( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( unit->stateValues[UST_AIR_SCREEN] > 100 ) {
         unit->stateValues[UST_AIR_SCREEN] = 100;
     }
-    func_8007D660( 0x3B, group, slot, entry->unk_5, 0, 0 );
+    Btl_ShowMessage( 0x3B, group, slot, entry->unk_5, 0, 0 );
     return 1;
 }
 
@@ -1724,7 +1724,7 @@ s32 Btl_SkillBustis( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( unit->stateValues[UST_AIR_SCREEN] > 100 ) {
         unit->stateValues[UST_AIR_SCREEN] = 100;
     }
-    func_8007D660( 0x3C, group, slot, entry->unk_5, 0, 0 );
+    Btl_ShowMessage( 0x3C, group, slot, entry->unk_5, 0, 0 );
     return 1;
 }
 
@@ -1736,7 +1736,7 @@ Uses the acting unit's enemy skill (invented name, R7; the counterpart of 33EE8'
 Btl_CastSpell): runs the enemySkillFns handler of its command's id on its targets: the unit of
 the command's group and slot, every party member in the fight with hp left (slot -1 of
 GROUP_PARTY), every unit of the groups in use (group -1) or of the group (slot -1); then updates
-every unit (func_8007FA2C). Returns the last handler's result
+every unit (Btl_RefreshUnits). Returns the last handler's result
 ================
 */
 s32 Btl_UseEnemySkill( btlCtx_t *ctx )
@@ -1785,7 +1785,7 @@ s32 Btl_UseEnemySkill( btlCtx_t *ctx )
     } else {
         result = enemySkillFns[id]( unit, id, group, slot );
     }
-    func_8007FA2C( 1 );
+    Btl_RefreshUnits( 1 );
     return result;
 }
 
@@ -1890,7 +1890,7 @@ s32 Btl_GuardianCastleRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     if ( target->stateValues[UST_SHIELD] >= 1000 ) {
         target->stateValues[UST_SHIELD] = 999;
     }
-    func_8007D660( 0x2C, group, slot, target->stateValues[UST_SHIELD] - old, 0, 0 );
+    Btl_ShowMessage( 0x2C, group, slot, target->stateValues[UST_SHIELD] - old, 0, 0 );
     Btl_ClearBit( target, target->stateBits, 0x2E );
     target->stateTimers[0x2E] = 0;
     Btl_ClearBit( target, target->stateBits, 0x2F );
@@ -1936,7 +1936,7 @@ s32 Btl_GuardianLifeRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         target->hp = target->maxHp;
     }
     target->hitAmount = target->hp - old;
-    func_8007DDBC( 5, group, slot );
+    Btl_ShowNum( BTLNUM_HEAL, group, slot );
     target->hitAmount = 0;
     Btl_SaveHp( target );
     if ( target->chr != NULL ) {
@@ -2011,7 +2011,7 @@ s32 Btl_GuardianLoveRune( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         target->hp = target->maxHp;
     }
     target->hitAmount = target->hp - old;
-    func_8007DDBC( 5, group, slot );
+    Btl_ShowNum( BTLNUM_HEAL, group, slot );
     target->hitAmount = 0;
     Btl_SaveHp( target );
     if ( target->chr != NULL ) {
@@ -2027,7 +2027,7 @@ Btl_SummonGuardian
 Summons the acting unit's Guardian (invented name, R7): runs the guardianFns handler of its
 command id (mod RUNE_COUNT, the rune index) with the id: on every party member in the fight (with
 hp left, or any for id 0x25) when id's guardianDefs entry has unk_9 set, else on every unit of
-the groups in use; then updates every unit (func_8007FA2C). Returns the last handler's result
+the groups in use; then updates every unit (Btl_RefreshUnits). Returns the last handler's result
 ================
 */
 s32 Btl_SummonGuardian( btlCtx_t *ctx )
@@ -2058,7 +2058,7 @@ s32 Btl_SummonGuardian( btlCtx_t *ctx )
             }
         }
     }
-    func_8007FA2C( 1 );
+    Btl_RefreshUnits( 1 );
     return result;
 }
 
@@ -2242,12 +2242,12 @@ void Btl_StartPlainEffect( btlCtx_t *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 tim
 ================
 func_800A1C3C
 
-func_80080F64 on target's group and slot (unk_2, unk_0), with the unit it comes from
+Btl_FlinchTargetsBy on target's group and slot (unk_2, unk_0), with the unit it comes from
 ================
 */
 void func_800A1C3C( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit )
 {
-    func_80080F64( ctx, target->group, target->slot, unit );
+    Btl_FlinchTargetsBy( ctx, target->group, target->slot, unit );
 }
 
 /*
