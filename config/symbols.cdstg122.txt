@@ -2,11 +2,10 @@
 // outside it are WILDARMS.EXE's (config/symbols.main.txt, filtered by make split into build/symbols.main_ext.txt).
 
 // ===== Entry point main calls =====
-// Fld_RunMapProgram (1EEF4, argc 0) and func_8003D060 (281D4, argc 0x40 - n for an object whose behaviour
-// id n is 0x40 or more) run the program with Exec(0x8014F000, argc, argv): the BIOS calls pc0,
-// __SN_ENTRY_POINT, which sets $gp and jumps to main. main calls the first handler of entry argc - 1 of
-// its handler table (.data) for argc != 0, else the second handler of the entry selected through the
-// table at 0x80011420 (+0x24).
+// Fld_CallMapProgram and Fld_RunMapProgram (1EEF4, argc n and 0) and Fld_UpdateActors (281D4, argc
+// 0x40 - s for an actor in state s above 0x40) run the program with Exec(0x8014F000, argc, argv): the
+// BIOS calls pc0, __SN_ENTRY_POINT, which sets $gp and jumps to main. main dispatches through
+// mapHandlers (include/cdstg/cdstg.h).
 // NONE2.OBJ (PsyQ; the signature set has it up to 3.6.1, identical in all): the no-startup crt0, __main
 // (empty) and __SN_ENTRY_POINT (stup0-stup2 are labels inside it). Its `j main` and the `jal __main` that
 // starts the function name main.
@@ -59,13 +58,27 @@ D_8015252C = 0x8015252C; // force_not_migration:True
 D_80152530 = 0x80152530; // force_not_migration:True
 D_80158E10 = 0x80158E10; // force_not_migration:True
 
-// ===== The common unit: src/cdstg000/103D0.c, linked by every map program, with cdstg000's names =====
-func_8015F3D0 = 0x80159A24; // type:func size:0x28
-func_8015F3F8 = 0x80159A4C; // type:func size:0x28
-func_8015F420 = 0x80159A74; // type:func size:0x3C
-func_8015F45C = 0x80159AB0; // type:func size:0x168
-func_8015F5C4 = 0x80159C18; // type:func size:0x58
-D_8015F6DC = 0x80159CC4; // size:0x30
+// ===== The common unit: src/cdstg000/103D0.c, linked by every map program (invented names, R7) =====
+Map_GetLeaderDir = 0x80159A24; // type:func size:0x28
+Map_GetDashState = 0x80159A4C; // type:func size:0x28
+Map_IsActorChest = 0x80159A74; // type:func size:0x3C
+Map_RestParty = 0x80159AB0; // type:func size:0x168
+Map_CureParty = 0x80159C18; // type:func size:0x58
+restLuckSteps = 0x80159CC4; // size:0x30
 
 // ===== The map unit's pointer to WILDARMS.EXE's table at 0x80011420 (include/cdstg/cdstg.h) =====
 mainIface = 0x80159C88; // size:0x4
+
+// ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_FindActor = 0x80158E20; // type:func
+Map_ProjectActors = 0x80158E7C; // type:func
+Map_StartTiledScroll = 0x80158F34; // type:func
+Map_StepTiledScroll = 0x8015916C; // type:func
+Map_IsLeaderShown = 0x80159330; // type:func
+Map_ActorCrumblingFloor = 0x80159364; // type:func
+Map_PlaceDrifter = 0x80159608; // type:func
+Map_StartDriftField = 0x8015970C; // type:func
+Map_StepDriftField = 0x8015982C; // type:func
+mapHandlers = 0x80159CAC;
+mapRecs = 0x80159CF8;
+mapRecAnims = 0x8015A0F8;

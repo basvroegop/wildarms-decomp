@@ -1,5 +1,5 @@
-// A6A0.c -- BIN\CDSTG.BIN entry 61, the program of map 61; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// A6A0.c -- the program of map 61, Gemini's Corpse; BIN\CDSTG.BIN entry 61; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -7,12 +7,12 @@
 
 /*
 ================
-func_801596A0
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_801596A0( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -28,56 +28,56 @@ s32 func_801596A0( s32 kind )
 
 /*
 ================
-func_801596FC
+Map_SetFlag
 
-Sets flag n of the game's flag words (gameFlags)
+Sets flag n of the game (gameFlags)
 ================
 */
-void func_801596FC( s32 n )
+void Map_SetFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
 ================
-func_80159744
+Map_TakeActorItem
 
-Sets flag 0x1E0 if the party leader touches an actor, then the animation entry of the first
-actor of kind script variable 1 to -1
+For a script: sets flag 0x1E0 while the leader touches an actor, and takes the item from the
+definition of the first actor of kind script variable 1
 ================
 */
-void func_80159744( void )
+void Map_TakeActorItem( void )
 {
     fldActor_t *actor;
 
     if ( mainIface->gameState->leader->touched != 0 ) {
-        func_801596FC( 0x1E0 );
+        Map_SetFlag( 0x1E0 );
     }
-    actor = &mainIface->actors[func_801596A0( mainIface->script->vars[1].n )];
+    actor = &mainIface->actors[Map_FindActor( mainIface->script->vars[1].n )];
     actor->def->item = -1;
 }
 
 /*
 ================
-func_801597D0
+Map_StartActorBounce
 
-Init handler: takes the first free record for handler n at the place of the first actor of
-kind script variable 0, for a bounce: x speed script variable 1, falling from 896 up (in 16ths)
-at -128 and gravity 4
+Start handler: takes the first free record for handler n at the place of the first actor of kind
+script variable 0, for a bounce: x speed script variable 1, falling from 896 up (in 16ths) at -128
+and gravity 4
 ================
 */
-void func_801597D0( s32 n )
+void Map_StartActorBounce( s32 n )
 {
     progRec_t   *rec;
     s32             i;
     s32             actor;
 
-    rec = D_8015A1A8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            actor = func_801596A0( mainIface->script->vars[0].n );
+            actor = Map_FindActor( mainIface->script->vars[0].n );
             rec->unk_8 = mainIface->actors[actor].body.x;
             rec->unk_C = mainIface->actors[actor].body.z;
             rec->unk_14 = 0;
@@ -94,14 +94,14 @@ void func_801597D0( s32 n )
 
 /*
 ================
-func_801598B4
+Map_StepActorBounce
 
-Update handler of func_801597D0's record: moves the actor of kind script variable 0 along the
-bounce. Each landing (896) sets main's flags 0x1000016 and halves the bounce; it ends once the
-bounce is gone
+Step handler of Map_StartActorBounce's record: moves the actor of kind script variable 0 along the
+bounce. Each landing (896) requests system sound 22 and halves the bounce; it ends once the bounce
+is gone
 ================
 */
-void func_801598B4( progRec_t *rec )
+void Map_StepActorBounce( progRec_t *rec )
 {
     s32 actor;
 
@@ -119,31 +119,31 @@ void func_801598B4( progRec_t *rec )
             rec->id = 0;
         }
     }
-    actor = func_801596A0( mainIface->script->vars[0].n );
+    actor = Map_FindActor( mainIface->script->vars[0].n );
     mainIface->actors[actor].body.x = rec->unk_8 + rec->unk_14 / 16;
     mainIface->actors[actor].body.z = rec->unk_C + rec->unk_16 / 16;
 }
 
 /*
 ================
-func_80159A20
+Map_StartActorWalkOff
 
-Init handler: takes the first free record for handler n at the place of the first actor of
-kind script variable 0, in state 0 with its frame count cleared
+Start handler: takes the first free record for handler n at the place of the first actor of kind
+script variable 0, in state 0 with its frame count cleared
 ================
 */
-void func_80159A20( s32 n )
+void Map_StartActorWalkOff( s32 n )
 {
     progRec_t   *rec;
     s32             i;
     s32             actor;
 
-    rec = D_8015A1A8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            actor = func_801596A0( mainIface->script->vars[0].n );
+            actor = Map_FindActor( mainIface->script->vars[0].n );
             rec->unk_8 = mainIface->actors[actor].body.x;
             rec->unk_C = mainIface->actors[actor].body.z;
             rec->unk_10 = 0;
@@ -155,21 +155,21 @@ void func_80159A20( s32 n )
 
 /*
 ================
-func_80159ADC
+Map_StepActorWalkOff
 
-Update handler of func_80159A20's record: after 60 frames (state 0) the actor of kind script
-variable 0 gets animation unk_26 0, then (state 1) walks right by 4 until past 688, where it
-gets unk_8C 8 and the record ends
+Step handler of Map_StartActorWalkOff's record: after 60 frames (state 0) the actor of kind script
+variable 0 gets animation unk_26 0, then (state 1) walks right by 4 until past 688, where it gets
+unk_8C 8 and the record ends
 ================
 */
-void func_80159ADC( progRec_t *rec )
+void Map_StepActorWalkOff( progRec_t *rec )
 {
     s32 actor;
 
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    actor = func_801596A0( mainIface->script->vars[0].n );
+    actor = Map_FindActor( mainIface->script->vars[0].n );
     switch ( rec->unk_10 ) {
     case 0:
         if ( ++rec->unk_18 > 60 ) {
@@ -189,17 +189,17 @@ void func_80159ADC( progRec_t *rec )
 
 /*
 ================
-func_80159BF4
+Map_StartPartyWalkOff
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Puts id into the first free record of the map's 32 (id 0), without an animation
 ================
 */
-void func_80159BF4( s32 id )
+void Map_StartPartyWalkOff( s32 id )
 {
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015A1A8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -211,13 +211,13 @@ void func_80159BF4( s32 id )
 
 /*
 ================
-func_80159C3C
+Map_StepPartyWalkOff
 
-Update handler: walks each party character right by 4 with the layer's view (x - 160, y - 120)
-on it; once one is past 672, script variable 1 goes to 1 and the record ends
+Step handler: walks each party character right by 4 with the layer's view (x - 160, y - 120) on
+it; once one is past 672, script variable 1 goes to 1 and the record ends
 ================
 */
-void func_80159C3C( progRec_t *rec )
+void Map_StepPartyWalkOff( progRec_t *rec )
 {
     fldLayer_t      *layer;
     gameState_t     *game;
@@ -246,17 +246,17 @@ void func_80159C3C( progRec_t *rec )
 
 /*
 ================
-func_80159D08
+Map_StartKnockBack
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Takes the first free record for effect n, without an animation (Map_StepKnockBack)
 ================
 */
-void func_80159D08( s32 id )
+void Map_StartKnockBack( s32 id )
 {
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015A1A8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -268,29 +268,31 @@ void func_80159D08( s32 id )
 
 /*
 ================
-func_80159D50
+Map_StepKnockBack
+
+Asks main to knock the leader back (MAPREQ_KNOCK_BACK) and ends at once
 ================
 */
-void func_80159D50( progRec_t *rec )
+void Map_StepKnockBack( progRec_t *rec )
 {
     mainIface->requests = MAPREQ_KNOCK_BACK;
     rec->id = 0;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015A158[4] = {
-    { func_801597D0, func_801598B4 },
-    { func_80159A20, func_80159ADC },
-    { func_80159BF4, func_80159C3C },
-    { func_80159D08, func_80159D50 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[4] = {
+    { Map_StartActorBounce, Map_StepActorBounce },
+    { Map_StartActorWalkOff, Map_StepActorWalkOff },
+    { Map_StartPartyWalkOff, Map_StepPartyWalkOff },
+    { Map_StartKnockBack, Map_StepKnockBack },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -298,11 +300,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015A158[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015A158[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
@@ -331,13 +333,13 @@ void func_80159E18( void )
 
 /*
 ================
-func_80159E84
+Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
-void func_80159E84( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 

@@ -5,41 +5,41 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_801582B8( s32 kind );
-void func_80158314( s32 n );
-s32  func_80159240( progRec_t *rec );
+s32  Map_FindActor( s32 kind );
+void Map_SetFlag( s32 n );
+s32  Map_IsAnimDone( progRec_t *rec );
 s32  func_80158290( void );
-void func_8015835C( void );
-void func_8015911C( s32 id );
+void Map_TakeActorItem( void );
+void Map_StartKnockBack( s32 id );
 void func_8015917C( SVECTOR pos );
-void func_801583E8( s32 n );
-void func_80158518( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void Map_StartTiledBackdrop( s32 n );
+void Map_StepTiledBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80158664( progRec_t *rec );
-void func_801587F4( s32 n );
-void func_80158914( progRec_t *rec );
-void func_80158A8C( s32 n );
-void func_80158BB8( progRec_t *rec );
+void Map_StartDriftField( s32 n );
+void Map_StepDriftField( progRec_t *rec );
+void Map_StartGroupRisers( s32 n );
+void Map_StepGroupRisers( progRec_t *rec );
 void func_80158EC8( s32 n );
 void func_80159000( progRec_t *rec );
-void func_80159164( progRec_t *rec );
+void Map_StepKnockBack( progRec_t *rec );
 void func_801592B8( s32 n );
 void func_80159394( progRec_t *rec );
-void func_80159290( progRec_t *rec );
+void Map_StepOneShot( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_801597A8[7];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[7]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern s16                  D_80159798[3];  // the x of func_801592B8's animations
 extern s16                  D_801597A0[3];  // the unk_10 of its records
-extern progRec_t D_80159810[32];    // this map's progRecs (the map descriptor points here)
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern fldAnim_t            D_80159C10[32]; // the animation records of the records
-extern s32                  D_8015A214;     // cleared by func_80158A8C
-extern s32                  D_8015A218;     // -64 from func_80158A8C
-extern DR_MODE              D_8015A228[2];      // per buffer: func_801583E8's draw mode
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
+extern s32                  D_8015A214;     // cleared by Map_StartGroupRisers
+extern s32                  D_8015A218;     // -64 from Map_StartGroupRisers
+extern DR_MODE              D_8015A228[2];      // per buffer: Map_StartTiledBackdrop's draw mode
 extern SPRT                 D_8015A240[2][4];   // per buffer: its four sprites
 
 #endif /* CDSTG041_9290_H */

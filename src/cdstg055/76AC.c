@@ -1,5 +1,5 @@
-// 76AC.c -- BIN\CDSTG.BIN entry 55, the program of map 55; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 76AC.c -- the program of map 55, Wandering Isle; BIN\CDSTG.BIN entry 55; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -17,24 +17,24 @@ s32 func_801566AC( void )
 
 /*
 ================
-func_801566D4
+Map_StartAmbientSound
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n, with unk_14 cleared and no animation
+Start handler: unless a record already runs handler 1, takes the first free record for handler n,
+with unk_14 cleared and no animation
 ================
 */
-void func_801566D4( s32 n )
+void Map_StartAmbientSound( s32 n )
 {
     progRec_t   *rec;
     s32             i;
 
-    rec = D_80156BA0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_80156BA0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -47,15 +47,15 @@ void func_801566D4( s32 n )
 
 /*
 ================
-func_80156750
+Map_StepAmbientSound
 
-Update handler: random flashes. Without one (unk_14 0), one chance in 256 a frame starts one:
-main's flags word unk_60 to 0x01040000, a length unk_18 of 0..127 and the count unk_16 from 0.
-Once the count is past the length + 128, or main's flags 0xE0000004 are set, or the record is
-turned off (negative id: freed), a running flash ends with unk_60 0x01060000
+Plays the looping sound 0 of the map now and then: one chance in 256 a frame starts it, for 128 to
+255 frames (the length unk_18 against the count unk_16, unk_14 while it plays), then it is stopped
+(0x20000). It also stops while the debug view, a battle, a screen or the menu is on, and when the
+effect is turned off (id < 0)
 ================
 */
-void func_80156750( progRec_t *rec )
+void Map_StepAmbientSound( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         if ( rec->unk_14 != 0 ) {
@@ -87,17 +87,17 @@ void func_80156750( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80156B68[1] = {
-    { func_801566D4, func_80156750 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[1] = {
+    { Map_StartAmbientSound, Map_StepAmbientSound },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -105,11 +105,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80156B68[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80156B68[ABS( rec->id ) - 1].unk_4( rec );
+            mapHandlers[ABS( rec->id ) - 1].step( rec );
         }
     }
 }

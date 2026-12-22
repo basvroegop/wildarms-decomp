@@ -1,5 +1,5 @@
-// 9A74.c -- BIN\CDSTG.BIN entry 115, the program of map 115; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9A74.c -- the program of map 115, Photosphere; BIN\CDSTG.BIN entry 115; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg115/9A74.h"

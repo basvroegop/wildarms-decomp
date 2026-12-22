@@ -5,18 +5,18 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_8015D550( s32 kind );
-void func_8015D420( void );
-void func_8015D5AC( s32 n );
-void func_8015D678( progRec_t *rec );
-void func_8015D48C( void );
-void func_8015D4CC( void );
+s32  Map_FindActor( s32 kind );
+void Map_PushTouchedActor( void );
+void Map_StartActorPulse( s32 n );
+void Map_StepActorPulse( progRec_t *rec );
+void Map_PlaceRudyOffMap( void );
+void Map_ReleaseActors( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015DA74[1];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t        D_8015DAB0[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 
 #endif /* CDSTG030_E420_H */

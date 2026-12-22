@@ -5,10 +5,10 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015AD2C( void );
+void Map_HealParty( void );
 s16  func_8015ACE4( void );
-void func_8015AC58( void );
-void func_8015AC6C( void );
+void Map_SetFootprintSound( void );
+void Map_ReleaseActors( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG013_BC58_H */

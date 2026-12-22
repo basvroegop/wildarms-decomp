@@ -1,4 +1,4 @@
-// 729C.c -- BIN\CDSTG.BIN entry 23, the program of map 23; placeholder unit name (R7)
+// 729C.c -- the program of map 23, Adlehyde; BIN\CDSTG.BIN entry 23; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
@@ -17,13 +17,13 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_801562BC
+Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
-void func_801562BC( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -35,10 +35,12 @@ void func_801562BC( void )
 
 /*
 ================
-func_80156328
+Map_PlaceRudyOffMap
+
+For a script: puts Rudy (character 0) on map 30, but outside of it (x and z -16)
 ================
 */
-void func_80156328( void )
+void Map_PlaceRudyOffMap( void )
 {
     mainIface->gameState->charMaps[0] = 0x1E;
     mainIface->gameState->places[0].body.x = 0xFFF0;
@@ -48,12 +50,12 @@ void func_80156328( void )
 
 /*
 ================
-func_80156368
+Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
-void func_80156368( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

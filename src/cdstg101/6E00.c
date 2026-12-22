@@ -1,5 +1,5 @@
-// 6E00.c -- BIN\CDSTG.BIN entry 101, the program of map 101; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 6E00.c -- the program of map 101 (nameless: the epilogue, part 3); BIN\CDSTG.BIN entry 101;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg101/6E00.h"

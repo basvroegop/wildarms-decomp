@@ -1,5 +1,5 @@
-// 5AA4.c -- BIN\CDSTG.BIN entry 59, the program of map 59; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 5AA4.c -- the program of map 59, Forest Prison; BIN\CDSTG.BIN entry 59; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -81,12 +81,12 @@ INCLUDE_RODATA("asm/cdstg059/nonmatchings/5AA4", D_8015146C);
 
 /*
 ================
-func_80154AA4
+Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
-void func_80154AA4( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;
@@ -106,28 +106,28 @@ void func_80154AA4( void )
 
 /*
 ================
-func_80154B24
+Map_StartScrollScreen
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n, without an animation and with its scroll unk_8, unk_C cleared, and sets up both buffers'
-sprite (322 x 242, semi-transparent mode 1, unshaded) and its draw mode (as cdstg017's
-func_8015BB3C)
+Start handler: unless a record already runs handler 1, takes the first free record for handler n,
+without an animation and with its scroll unk_8, unk_C cleared, and sets up both buffers' sprite
+(322 x 242, semi-transparent mode 1, unshaded) and its draw mode (as cdstg017's
+Map_StartScrollScreen)
 ================
 */
-void func_80154B24( s32 n )
+void Map_StartScrollScreen( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
 
-    rec = D_80157EB0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_80157EB0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -152,15 +152,15 @@ void func_80154B24( s32 n )
 
 /*
 ================
-func_80154C10
+Map_StepScrollScreen
 
-Update handler of func_80154B24's record: unless main's flags 0x40000000, the buffer's sprite and
-its draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8, unk_C) / 16
-mod 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's func_8015BC28);
-unless main's flag 0x4 the scroll moves with the player's step, 16 per unit, plus 8 in x and z
+Step handler of Map_StartScrollScreen's record: unless a battle is on, the buffer's sprite and its
+draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8, unk_C) / 16 mod 256
+(the even part; the odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen);
+unless the menu is on the scroll moves with the player's step, 16 per unit, plus 8 in x and z
 ================
 */
-void func_80154C10( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -169,7 +169,7 @@ void func_80154C10( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
     u_long  v;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -191,15 +191,15 @@ void func_80154C10( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_80154DC0
+Map_StartWaveStrips
 
-Init handler: records that run handler 2 switch to handler n; else takes the first free record
+Start handler: records that run handler 2 switch to handler n; else takes the first free record
 for handler n, with its counters cleared and a random start line (0..236, a multiple of 4), and
 sets up both buffers' 120 semi-transparent textured strips and their texture windows (as
-cdstg035's func_8015A884)
+cdstg035's Map_StartWaveStrips)
 ================
 */
-void func_80154DC0( s32 n )
+void Map_StartWaveStrips( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -210,15 +210,15 @@ void func_80154DC0( s32 n )
 
     count = 0;
     for ( i = 0; i < 32; i++ ) {
-        if ( D_80157EB0[i].id == 2 ) {
-            D_80157EB0[i].id = n;
+        if ( mapRecs[i].id == 2 ) {
+            mapRecs[i].id = n;
             count++;
         }
     }
     if ( count != 0 ) {
         return;
     }
-    rec = D_80157EB0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -232,7 +232,7 @@ void func_80154DC0( s32 n )
             // no link, and code 0x2F once
             for ( buf = 0; buf < 2; buf++ ) {
                 // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
-                // one register, as cdstg035's func_8015A884
+                // one register, as cdstg035's Map_StartWaveStrips
                 for ( count = 0; count < 120; count++ ) {
                     poly = &D_80155900[buf][count];
                     poly->tag = 9 << 24;
@@ -248,23 +248,23 @@ void func_80154DC0( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg059/nonmatchings/5AA4", func_801550CC);
+INCLUDE_ASM("asm/cdstg059/nonmatchings/5AA4", Map_StepWaveStrips);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_801550CC
+Map_StepWaveStrips
 
-Update handler of func_80154DC0's record: cdstg035's wave (func_8015AB9C), every other strip
-for handler 3. 
-Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
-test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
-reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->unk_1C / 2 + ( i + 1 )
-with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two inside the lower lines
-and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
+Step handler of Map_StartWaveStrips' record: cdstg035's wave (Map_StepWaveStrips), every other
+strip for handler 3. Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i *
+2 set before the odd test and the lower line as ( i + 1 ) * 2 give retail's induction variables
+(only i * 2 + 2 is reduced; i * 2 is computed afresh before the test). Left: retail's v2 is
+rec->unk_1C / 2 + ( i + 1 ) with i + 1 computed afresh; spelled so, GCC combines that i + 1 with
+the two inside the lower lines and reduces it (-dL: worth while with three, not with two); without
+the grouping it adds i, then 1
 ================
 */
-void func_801550CC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -274,7 +274,7 @@ void func_801550CC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         x;
     s32         y;
 
-    ot = &arg->unk_0[4][4];
+    ot = &arg->ot[4][4];
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
@@ -324,18 +324,18 @@ void func_801550CC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 }
 #endif
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_801558C0[2] = {
-    { func_80154B24, func_80154C10 },
-    { func_80154DC0, func_801550CC },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[2] = {
+    { Map_StartScrollScreen, Map_StepScrollScreen },
+    { Map_StartWaveStrips, Map_StepWaveStrips },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -343,11 +343,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_801558C0[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_801558C0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

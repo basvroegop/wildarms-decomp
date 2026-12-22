@@ -1,4 +1,4 @@
-// D6A0.c -- BIN\CDSTG.BIN entry 70, the program of map 70; placeholder unit name (R7)
+// D6A0.c -- the program of map 70, The Abyss; BIN\CDSTG.BIN entry 70; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
@@ -7,22 +7,22 @@
 
 /*
 ================
-func_8015C6A0
+Map_StartLeaderLight
 
-Init handler: a record already running handler |n| takes n (a negative n turns it off) with
-unk_8 cleared. Else the first free record takes n, without an animation and with unk_8
-cleared, and the first time (D_8015CC70) both buffers' two semi-transparent quads are set up:
-96 x 96 texels each, side by side in the texture, the first in mode 2 and the second in mode 1
+Start handler: a record already running handler |n| takes n (a negative n turns it off) with unk_8
+cleared. Else the first free record takes n, without an animation and with unk_8 cleared, and the
+first time (D_8015CC70) both buffers' two semi-transparent quads are set up: 96 x 96 texels each,
+side by side in the texture, the first in mode 2 and the second in mode 1
 ================
 */
-void func_8015C6A0( s32 n )
+void Map_StartLeaderLight( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
     s32             i;
     s32             buf;
 
-    rec = D_8015CCB0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == ABS( n ) ) {
             rec->id = n;
@@ -30,7 +30,7 @@ void func_8015C6A0( s32 n )
             return;
         }
     }
-    rec = D_8015CCB0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -63,17 +63,17 @@ void func_8015C6A0( s32 n )
 
 /*
 ================
-func_8015C7FC
+Map_StepLeaderLight
 
-Update handler of func_8015C6A0's record: unless main's flags 0x40000000, and while unk_8 is
-0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
-leader on the screen
+Step handler of Map_StartLeaderLight's record: unless a battle is on, and while unk_8 is 0, adds
+both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party leader on the
+screen
 
 The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: retail computes
 x's corners before it loads y's operands
 ================
 */
-void func_8015C7FC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long          *ot;
     fldPlace_t      *leader;
@@ -84,7 +84,7 @@ void func_8015C7FC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s16             y0;
     s16             y1;
 
-    ot = arg->unk_0[3];
+    ot = arg->ot[3];
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
@@ -107,17 +107,17 @@ void func_8015C7FC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015CC74[1] = {
-    { func_8015C6A0, func_8015C7FC },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[1] = {
+    { Map_StartLeaderLight, Map_StepLeaderLight },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -125,11 +125,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015CC74[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015CC74[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

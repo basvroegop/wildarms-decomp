@@ -1,5 +1,5 @@
-// 76AC.c -- BIN\CDSTG.BIN entry 118, the program of map 118; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 76AC.c -- the program of map 118, Berry Cave; BIN\CDSTG.BIN entry 118; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -66,20 +66,20 @@ INCLUDE_RODATA("asm/cdstg118/nonmatchings/76AC", D_801541C8);
 
 /*
 ================
-func_801566AC
+Map_StartFallers
 
-Init handler: starts up to 8 free records with handler n, each with its own animation record
+Start handler: starts up to 8 free records with handler n, each with its own animation record
 (resource 402, entry 7..9 at random) at a random point above the top of the screen and a random
 fall speed of 32..63 in unk_16
 ================
 */
-void func_801566AC( s32 n )
+void Map_StartFallers( s32 n )
 {
     progRec_t *rec;
     s32 count;
     s32 i;
 
-    rec = D_8015A608;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 8 ) {
@@ -90,7 +90,7 @@ void func_801566AC( s32 n )
             rec->unk_1C = 0;
             count++;
             rec->unk_16 = ( mainIface->rand() & 0x1F ) + 32;
-            rec->anim = &D_8015AA08[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 0;
             rec->anim->resId = 402;
@@ -104,14 +104,14 @@ void func_801566AC( s32 n )
 
 /*
 ================
-func_80156870
+Map_StepFallers
 
-Update handler: lets the record's animation fall by unk_16 (in 16ths) against the player's
-step, and starts it again at a random point above the top once it is past the
-bottom (or ends the record, when unk_4 is negative)
+Step handler: lets the record's animation fall by unk_16 (in 16ths) against the player's step, and
+starts it again at a random point above the top once it is past the bottom (or ends the record,
+when id is negative)
 ================
 */
-void func_80156870( progRec_t *rec )
+void Map_StepFallers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -132,14 +132,14 @@ void func_80156870( progRec_t *rec )
 
 /*
 ================
-func_80156984
+Map_StartWaveStrips
 
-Init handler: records that run handler 2 or 5 switch to handler n; else takes the first free
-record for handler n, with its counters cleared and a random start line (0..236, a multiple of
-4), and sets up both buffers' 120 semi-transparent textured strips and their texture windows
+Start handler: records that run handler 2 or 5 switch to handler n; else takes the first free
+record for handler n, with its counters cleared and a random start line (0..236, a multiple of 4),
+and sets up both buffers' 120 semi-transparent textured strips and their texture windows
 ================
 */
-void func_80156984( s32 n )
+void Map_StartWaveStrips( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -150,15 +150,15 @@ void func_80156984( s32 n )
 
     count = 0;
     for ( i = 0; i < 32; i++ ) {
-        if ( D_8015A608[i].id == 2 || D_8015A608[i].id == 5 ) {
-            D_8015A608[i].id = n;
+        if ( mapRecs[i].id == 2 || mapRecs[i].id == 5 ) {
+            mapRecs[i].id = n;
             count++;
         }
     }
     if ( count != 0 ) {
         return;
     }
-    rec = D_8015A608;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -188,19 +188,20 @@ void func_80156984( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg118/nonmatchings/76AC", func_80156C9C);
+INCLUDE_ASM("asm/cdstg118/nonmatchings/76AC", Map_StepWaveStrips);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_80156C9C
+Map_StepWaveStrips
 
-Update handler of func_80156984's record, cdstg035's func_8015AB9C byte for byte (the draft is
-ported): the wave. Unless main's flags 0x60000004 are set (a record turned off is freed), adds
-the 120 strips (every other one for handler 2) to entry 4 of the fifth ordering table, inside
-their texture window. While main's flags 0x80000004 are clear it moves the phases unk_1A, unk_1C
-on (mod 256) and the start line unk_1E by 4 every 16 frames, and bends each strip by the sine of
-its line: the odd ones over the whole screen, the even ones on the start line's band
+Step handler of Map_StartWaveStrips' record, cdstg035's Map_StepWaveStrips byte for byte (the
+draft is ported): the wave. Unless a battle, a screen or the menu is on (a record turned off is
+freed), adds the 120 strips (every other one for handler 2) to entry 4 of the fifth ordering
+table, inside their texture window. While neither the debug view nor the menu is on it moves the
+phases unk_1A, unk_1C on (mod 256) and the start line unk_1E by 4 every 16 frames, and bends each
+strip by the sine of its line: the odd ones over the whole screen, the even ones on the start
+line's band
 
 Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
 test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
@@ -209,7 +210,7 @@ with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two ins
 and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
 ================
 */
-void func_80156C9C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -219,7 +220,7 @@ void func_80156C9C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         x;
     s32         y;
 
-    ot = &arg->unk_0[4][4];
+    ot = &arg->ot[4][4];
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
@@ -271,20 +272,20 @@ void func_80156C9C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_80157174
+Map_StartCirclers
 
-Init handler: starts up to 8 free records with handler n, each with its own animation record
+Start handler: starts up to 8 free records with handler n, each with its own animation record
 (resource 400, entry 18) about a random point (unk_8, unk_C) of the screen, circling it with
 random phases unk_14 / unk_16, steps unk_1A / unk_1C, radius unk_18 and delay unk_10
 ================
 */
-void func_80157174( s32 n )
+void Map_StartCirclers( s32 n )
 {
     progRec_t *rec;
     s32 count;
     s32 i;
 
-    rec = D_8015A608;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 8 ) {
@@ -301,7 +302,7 @@ void func_80157174( s32 n )
             rec->unk_1C = mainIface->rand() & 0x1F;
             rec->unk_10 = mainIface->rand() & 0x3F;
             rec->unk_18 = mainIface->rand() & 0x3F;
-            rec->anim = &D_8015AA08[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 3;
             rec->anim->resId = 400;
@@ -313,15 +314,15 @@ void func_80157174( s32 n )
 
 /*
 ================
-func_801573B4
+Map_StepCirclers
 
-Update handler of func_80157174's records: ends a record with unk_4 < 0. Holds the animation
-for the delay unk_10, then circles it about the point against the player's step; once it has
-played its entry to the end, is stopped or leaves the screen, starts it again about a new
-random point after a new delay
+Step handler of Map_StartCirclers' records: ends a record with id < 0. Holds the animation for the
+delay unk_10, then circles it about the point against the player's step; once it has played its
+entry to the end, is stopped or leaves the screen, starts it again about a new random point after
+a new delay
 ================
 */
-void func_801573B4( progRec_t *rec )
+void Map_StepCirclers( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -361,28 +362,28 @@ void func_801573B4( progRec_t *rec )
 
 /*
 ================
-func_80157674
+Map_StartHoppers
 
-Init handler: up to 12 records with handler n in all; each new one circles a random point
-near the top left with its own animation record (resource 400, entry 17) and a random radius
-step. The first also restarts the two timers D_8015B00C, keeps itself in D_8015B010 and sets
-main's flags 0x1040008
+Start handler: up to 12 records with handler n in all; each new one circles a random point near
+the top left with its own animation record (resource 400, entry 17) and a random radius step. The
+first also restarts the two timers D_8015B00C, keeps itself in D_8015B010 and requests the map's
+sound 8
 ================
 */
-void func_80157674( s32 n )
+void Map_StartHoppers( s32 n )
 {
     progRec_t *rec;
     s32 count;
     s32 i;
 
-    rec = D_8015A608;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == n ) {
             count++;
         }
     }
-    rec = D_8015A608;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 12 ) {
             return;
@@ -398,7 +399,7 @@ void func_80157674( s32 n )
             rec->unk_10 = 0;
             rec->unk_18 = 4;
             rec->unk_1E = ( mainIface->rand() & 0x3F ) + 15;
-            rec->anim = &D_8015AA08[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 0;
             rec->anim->resId = 400;
@@ -417,17 +418,16 @@ void func_80157674( s32 n )
 
 /*
 ================
-func_801578CC
+Map_StepHoppers
 
-Update handler of func_80157674's records (cdstg035's func_8015B7CC, byte for byte): circles
-the animation about the point against the player's step. While it is on the ground (unk_1D 0)
-it takes depth 3 over a tile of the layer with bits 0x7000; else it now and then jumps (unk_18
-up to -384, then back down to 0). The first record counts the timers: every 40 frames main's
-flags 0x1040004, every 64 plus a random part 0x1040008. A record ends once it is off the screen
-or unk_4 is negative
+Step handler of Map_StartHoppers' records (cdstg035's Map_StepHoppers, byte for byte): circles the
+animation about the point against the player's step. While it is on the ground (unk_1D 0) it takes
+depth 3 over a tile of the layer with bits 0x7000; else it now and then jumps (unk_18 up to -384,
+then back down to 0). The first record counts the timers: every 40 frames the map's sound 4, every
+64 plus a random part the map's sound 8. A record ends once it is off the screen or id is negative
 ================
 */
-void func_801578CC( progRec_t *rec )
+void Map_StepHoppers( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldLayer_t *layer;
@@ -492,21 +492,21 @@ void func_801578CC( progRec_t *rec )
     rec->id = 0;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80158000[5] = {
-    { func_801566AC, func_80156870 },
-    { func_80156984, func_80156C9C },
-    { func_80157174, func_801573B4 },
-    { func_80157674, func_801578CC },
-    { func_80156984, func_80156C9C },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[5] = {
+    { Map_StartFallers, Map_StepFallers },
+    { Map_StartWaveStrips, Map_StepWaveStrips },
+    { Map_StartCirclers, Map_StepCirclers },
+    { Map_StartHoppers, Map_StepHoppers },
+    { Map_StartWaveStrips, Map_StepWaveStrips },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -514,21 +514,23 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80158000[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80158000[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
 
 /*
 ================
-func_80157D80
+Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 16
 ================
 */
-void func_80157D80( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0x10;
 }

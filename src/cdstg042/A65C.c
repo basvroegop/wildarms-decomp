@@ -1,15 +1,17 @@
-// A65C.c -- BIN\CDSTG.BIN entry 42, the program of map 42; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// A65C.c -- the program of map 42, Maze of Death; BIN\CDSTG.BIN entry 42; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg042/A65C.h"
 
 /*
 ================
-func_8015965C
+Map_SetHurtSound
+
+For a script: a hurting floor sounds with the map's sound 10
 ================
 */
-void func_8015965C( void )
+void Map_SetHurtSound( void )
 {
     mainIface->requests = MAPREQ_HURT_SOUND | SND_MAP | 0xA;
 }

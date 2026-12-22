@@ -1,5 +1,5 @@
-// 9A2C.c -- BIN\CDSTG.BIN entry 93, the program of map 93; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9A2C.c -- the program of map 93 (nameless: an event before Ka Dingel); BIN\CDSTG.BIN entry 93;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg093/9A2C.h"

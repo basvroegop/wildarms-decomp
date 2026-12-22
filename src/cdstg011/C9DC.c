@@ -1,5 +1,5 @@
-// C9DC.c -- BIN\CDSTG.BIN entry 11, the program of map 11; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C9DC.c -- the program of map 11, Saint Centour; BIN\CDSTG.BIN entry 11; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg011/C9DC.h"
@@ -17,10 +17,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015B9FC
+Map_StopEncounters
+
+For a script: no more random encounters in the map's first three rectangles
 ================
 */
-void func_8015B9FC( void )
+void Map_StopEncounters( void )
 {
     mapRect_t *tile;
     s32 i;
@@ -33,13 +35,13 @@ void func_8015B9FC( void )
 
 /*
 ================
-func_8015BA3C
+Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
-void func_8015BA3C( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 

@@ -1,5 +1,5 @@
-// ACD4.c -- BIN\CDSTG.BIN entry 57, the program of map 57; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// ACD4.c -- the program of map 57, Demon's Lab; BIN\CDSTG.BIN entry 57; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -7,12 +7,12 @@
 
 /*
 ================
-func_80159CD4
+Map_IsNameRight
 
-1 when the string of script variable 0 is the one D_8015A334 points at ("Demon Gate"), else 0
+1 when the string of script variable 0 is the one rightName points at ("Demon Gate"), else 0
 ================
 */
-s32 func_80159CD4( void )
+s32 Map_IsNameRight( void )
 {
     char    *a;
     char    *b;
@@ -26,7 +26,7 @@ s32 func_80159CD4( void )
     while ( *a++ != '\0' ) {
         i++;
     }
-    b = D_8015A334;
+    b = rightName;
     len = 0;
     while ( *b++ != '\0' ) {
         len++;
@@ -35,7 +35,7 @@ s32 func_80159CD4( void )
         return 0;
     }
     a = mainIface->script->vars[0].str;
-    b = D_8015A334;
+    b = rightName;
     for ( i = 0; i < len; i++ ) {
         if ( *b++ != *a++ ) {
             break;
@@ -46,14 +46,14 @@ s32 func_80159CD4( void )
 
 /*
 ================
-func_80159D94
+Map_StartLeaderAnim
 
-Init handler: takes the first free record for handler n and gives it its own animation record
-(resource 400, entry 30) at the party leader's place on the screen (layer record 0's offsets,
-160 and 104 off)
+Start handler: takes the first free record for handler n and gives it its own animation record
+(resource 400, entry 30) at the party leader's place on the screen (layer record 0's offsets, 160
+and 104 off)
 ================
 */
-void func_80159D94( s32 n )
+void Map_StartLeaderAnim( s32 n )
 {
     progRec_t   *rec;
     fldPlace_t      *leader;
@@ -62,11 +62,11 @@ void func_80159D94( s32 n )
 
     leader = mainIface->gameState->leader;
     layer = mainIface->layers[0];
-    rec = D_8015A378;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->anim = &D_8015A778[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -81,12 +81,12 @@ void func_80159D94( s32 n )
 
 /*
 ================
-func_80159E74
+Map_IsAnimDone
 
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_80159E74( progRec_t *rec )
+s32 Map_IsAnimDone( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -103,33 +103,33 @@ s32 func_80159E74( progRec_t *rec )
 
 /*
 ================
-func_80159EC4
+Map_StepLeaderAnim
 
-Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its animation is
-done
+Unless the debug view, a battle, a screen or the menu is on: turns the record off (id 0) once its
+animation is done
 ================
 */
-void func_80159EC4( progRec_t *rec )
+void Map_StepLeaderAnim( progRec_t *rec )
 {
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) )
-         && func_80159E74( rec ) ) {
+         && Map_IsAnimDone( rec ) ) {
         rec->id = 0;
     }
 }
 
 /*
 ================
-func_80159F18
+Map_StartKnockBack
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Takes the first free record for effect n, without an animation (Map_StepKnockBack)
 ================
 */
-void func_80159F18( s32 id )
+void Map_StartKnockBack( s32 id )
 {
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015A378;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -141,10 +141,12 @@ void func_80159F18( s32 id )
 
 /*
 ================
-func_80159F60
+Map_StepKnockBack
+
+Asks main to knock the leader back (MAPREQ_KNOCK_BACK) and ends at once
 ================
 */
-void func_80159F60( progRec_t *rec )
+void Map_StepKnockBack( progRec_t *rec )
 {
     mainIface->requests = MAPREQ_KNOCK_BACK;
     rec->id = 0;
@@ -152,12 +154,12 @@ void func_80159F60( progRec_t *rec )
 
 /*
 ================
-func_80159F78
+Map_HurtParty
 
 Every party character's unk_4 down by 42, to 1 at the least
 ================
 */
-void func_80159F78( void )
+void Map_HurtParty( void )
 {
     gameState_t *game;
     s32 i;
@@ -175,19 +177,19 @@ void func_80159F78( void )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015A338[2] = {
-    { func_80159D94, func_80159EC4 },
-    { func_80159F18, func_80159F60 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[2] = {
+    { Map_StartLeaderAnim, Map_StepLeaderAnim },
+    { Map_StartKnockBack, Map_StepKnockBack },
 };
 
 /*
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -195,13 +197,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_8015A338[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_8015A338[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015A338[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

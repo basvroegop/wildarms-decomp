@@ -5,18 +5,18 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015C6A0( s32 n );
-void func_8015C7FC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void Map_StartLeaderLight( s32 n );
+void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)
-extern s16                  D_8015CC70;     // 1 once func_8015C6A0 has set up the quads
+extern s16                  D_8015CC70;     // 1 once Map_StartLeaderLight has set up the quads
 
 // this unit's .data
-extern unkStageHandler_t    D_8015CC74[1];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t        D_8015CCB0[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern POLY_FT4             D_8015D6B8[2][2];   // per buffer: two textured quads

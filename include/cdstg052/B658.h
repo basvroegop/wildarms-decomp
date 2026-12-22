@@ -5,8 +5,8 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015A678( void );
-void func_8015A6B8( void );
+void Map_StopEncounters( void );
+void Map_ReleaseActors( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG052_B658_H */

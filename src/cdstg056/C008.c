@@ -1,15 +1,17 @@
-// C008.c -- BIN\CDSTG.BIN entry 56, the program of map 56; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C008.c -- the program of map 56, Dead Sanctuary; BIN\CDSTG.BIN entry 56; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg056/C008.h"
 
 /*
 ================
-func_8015B008
+Map_TeachForce
+
+For a script: teaches the party Cecilia's third Force command (forceRecord_t.known)
 ================
 */
-void func_8015B008( void )
+void Map_TeachForce( void )
 {
     mainIface->gameState->forces[2].known |= 4;
 }

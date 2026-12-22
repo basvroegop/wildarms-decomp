@@ -1,9 +1,9 @@
 # BIN\CDSTG.BIN (file id 16) entry 79 of 128: the program of map 79, at 0x8014F000 (reports/overlays.md).
-# Load: Fld_SeekMap/Fld_ReadMap (12B34) read entry D_80133DD8.unk_6 (0x91000 bytes at 0x91000 * n) to
+# Load: Fld_SeekMap/Fld_ReadMap (12B34) read entry gameState.map (0x91000 bytes at 0x91000 * n) to
 # block -4 + 0x15000, and Fld_MoveMap moves it down to block -4 (0x8014F000). The program is the
 # first 0x40 + t_size = 0x7040 bytes: a struct EXEC (pc0, t_addr 0x8014F040, t_size; "Sony" at +0x3C)
 # and the image linked at 0x8014F040 with its own $gp. Main runs it with Exec(header, argc, argv)
-# (func_8002FD50, func_8003D060); the rest of the entry is map data (block -5 at 0x80164000).
+# (Fld_RunMapProgram, Fld_UpdateActors); the rest of the entry is map data (block -5 at 0x80164000).
 # Cut out of the archive by make blobs; reaches WILDARMS.EXE through the table at 0x80011420.
 name: CDSTG_079.BIN
 sha1: 38d6359adc87842cb2b0cc5b5c9e7260ee8c8948

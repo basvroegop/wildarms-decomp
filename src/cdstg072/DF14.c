@@ -1,4 +1,4 @@
-// DF14.c -- BIN\CDSTG.BIN entry 72, the program of map 72; placeholder unit name (R7)
+// DF14.c -- the program of map 72, Malduke; BIN\CDSTG.BIN entry 72; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"

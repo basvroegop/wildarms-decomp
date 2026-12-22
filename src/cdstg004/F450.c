@@ -1,4 +1,4 @@
-// F450.c -- BIN\CDSTG.BIN entry 4, the program of map 4; placeholder unit name (R7)
+// F450.c -- the program of map 4, Adlehyde; BIN\CDSTG.BIN entry 4; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
@@ -17,13 +17,13 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015E470
+Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
-void func_8015E470( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -35,12 +35,12 @@ void func_8015E470( void )
 
 /*
 ================
-func_8015E4DC
+Map_ReleaseActors
 
 Every actor of kind 0x30: its unk_64 to 0
 ================
 */
-void func_8015E4DC( void )
+void Map_ReleaseActors( void )
 {
     s32 i;
 

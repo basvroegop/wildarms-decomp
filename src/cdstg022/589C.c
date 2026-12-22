@@ -1,17 +1,17 @@
-// 589C.c -- BIN\CDSTG.BIN entry 22, the program of map 22; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 589C.c -- the program of map 22, Isolated Guild; BIN\CDSTG.BIN entry 22; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg022/589C.h"
 
 /*
 ================
-func_8015489C
+Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
-void func_8015489C( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;
@@ -31,13 +31,13 @@ void func_8015489C( void )
 
 /*
 ================
-func_8015491C
+Map_DrainParty
 
-Per party character: unk_4 down by 9999, but not below 1; the same for unk_8, except for
-character 0
+For a script: takes 9999 HP and MP from every character of the party, but leaves it 1 of each;
+Rudy (character 0) keeps his MP
 ================
 */
-void func_8015491C( void )
+void Map_DrainParty( void )
 {
     gameState_t *game;
     s32 i;

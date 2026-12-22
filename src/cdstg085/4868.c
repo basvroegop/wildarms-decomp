@@ -1,5 +1,5 @@
-// 4868.c -- BIN\CDSTG.BIN entry 85, the program of map 85; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 4868.c -- the program of map 85 (nameless: an event before the Dragon Shrine); BIN\CDSTG.BIN
+// entry 85; placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg085/4868.h"

@@ -1,5 +1,5 @@
-// 99C8.c -- BIN\CDSTG.BIN entry 48, the program of map 48; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 99C8.c -- the program of map 48, Volcannon Trap; BIN\CDSTG.BIN entry 48; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -7,13 +7,13 @@
 
 /*
 ================
-func_801589C8
+Map_PlaceInwardSpark
 
 Starts the record's animation (resource 403, entry 18) at radius 64..127 and a random angle,
 with the given speed in unk_14
 ================
 */
-void func_801589C8( progRec_t *rec, s32 speed )
+void Map_PlaceInwardSpark( progRec_t *rec, s32 speed )
 {
     rec->unk_8 = ( mainIface->rand() & 0x3F ) + 64;
     rec->unk_1A = 0;
@@ -28,23 +28,23 @@ void func_801589C8( progRec_t *rec, s32 speed )
 
 /*
 ================
-func_80158A94
+Map_StartInwardSpark
 
-Init handler: takes the first free record for handler n, with its own animation record, and
-starts it (func_801589C8, speed 16)
+Start handler: takes the first free record for handler n, with its own animation record, and
+starts it (Map_PlaceInwardSpark, speed 16)
 ================
 */
-void func_80158A94( s32 n )
+void Map_StartInwardSpark( s32 n )
 {
     progRec_t *rec;
     s32 i;
 
-    rec = D_80159C58;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->anim = &D_8015A058[i];
-            func_801589C8( rec, 16 );
+            rec->anim = &mapRecAnims[i];
+            Map_PlaceInwardSpark( rec, 16 );
             return;
         }
     }
@@ -52,14 +52,14 @@ void func_80158A94( s32 n )
 
 /*
 ================
-func_80158B04
+Map_StepInwardSpark
 
-Update handler of func_80158A94's record: the animation falls in towards the point 64 above the
-screen's centre, faster each frame (unk_14, up to 64), and starts again once within 8 (or the
-record ends, when unk_4 is negative)
+Step handler of Map_StartInwardSpark's record: the animation falls in towards the point 64 above
+the screen's centre, faster each frame (unk_14, up to 64), and starts again once within 8 (or the
+record ends, when id is negative)
 ================
 */
-void func_80158B04( progRec_t *rec )
+void Map_StepInwardSpark( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -77,19 +77,19 @@ void func_80158B04( progRec_t *rec )
             rec->id = 0;
             return;
         }
-        func_801589C8( rec, 64 );
+        Map_PlaceInwardSpark( rec, 64 );
     }
 }
 
 /*
 ================
-func_80158C44
+Map_PlaceOutwardSpark
 
 Starts the record's animation (resource 403, entry 18) at radius 0..31 and a random angle, with
 the given speed plus 0..31 in unk_14
 ================
 */
-void func_80158C44( progRec_t *rec, s32 speed )
+void Map_PlaceOutwardSpark( progRec_t *rec, s32 speed )
 {
     rec->unk_8 = mainIface->rand() & 0x1F;
     rec->unk_1A = 0;
@@ -104,23 +104,23 @@ void func_80158C44( progRec_t *rec, s32 speed )
 
 /*
 ================
-func_80158D2C
+Map_StartOutwardSpark
 
-Init handler: takes the first free record for handler n, with its own animation record, and
-starts it (func_80158C44, speed 16)
+Start handler: takes the first free record for handler n, with its own animation record, and
+starts it (Map_PlaceOutwardSpark, speed 16)
 ================
 */
-void func_80158D2C( s32 n )
+void Map_StartOutwardSpark( s32 n )
 {
     progRec_t *rec;
     s32 i;
 
-    rec = D_80159C58;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->anim = &D_8015A058[i];
-            func_80158C44( rec, 16 );
+            rec->anim = &mapRecAnims[i];
+            Map_PlaceOutwardSpark( rec, 16 );
             return;
         }
     }
@@ -128,14 +128,14 @@ void func_80158D2C( s32 n )
 
 /*
 ================
-func_80158D9C
+Map_StepOutwardSpark
 
-Update handler of func_80158D2C's record: the animation flies out from the point 72 above the
-screen's centre, faster each frame (unk_14, up to 64), and starts again once at radius 192 (or
-the record ends, when unk_4 is negative)
+Step handler of Map_StartOutwardSpark's record: the animation flies out from the point 72 above
+the screen's centre, faster each frame (unk_14, up to 64), and starts again once at radius 192 (or
+the record ends, when id is negative)
 ================
 */
-void func_80158D9C( progRec_t *rec )
+void Map_StepOutwardSpark( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -153,26 +153,26 @@ void func_80158D9C( progRec_t *rec )
             rec->id = 0;
             return;
         }
-        func_80158C44( rec, 64 );
+        Map_PlaceOutwardSpark( rec, 64 );
     }
 }
 
 /*
 ================
-func_80158EDC
+Map_StartFallers
 
-Init handler: starts up to 8 free records with handler n, each with its own animation record
-(resource 400, entry 25) at a random point above the top of the screen and a random fall speed
-of 32..63 in unk_16
+Start handler: starts up to 8 free records with handler n, each with its own animation record
+(resource 400, entry 25) at a random point above the top of the screen and a random fall speed of
+32..63 in unk_16
 ================
 */
-void func_80158EDC( s32 n )
+void Map_StartFallers( s32 n )
 {
     progRec_t *rec;
     s32 count;
     s32 i;
 
-    rec = D_80159C58;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 8 ) {
@@ -183,7 +183,7 @@ void func_80158EDC( s32 n )
             rec->unk_1C = 0;
             count++;
             rec->unk_16 = ( mainIface->rand() & 0x1F ) + 32;
-            rec->anim = &D_8015A058[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -197,14 +197,14 @@ void func_80158EDC( s32 n )
 
 /*
 ================
-func_80159064
+Map_StepFallers
 
-Update handler: lets the record's animation fall by unk_16 (in 16ths) against the player's
-step, and starts it again at a random point above the top once it is past the
-bottom (or ends the record, when unk_4 is negative)
+Step handler: lets the record's animation fall by unk_16 (in 16ths) against the player's step, and
+starts it again at a random point above the top once it is past the bottom (or ends the record,
+when id is negative)
 ================
 */
-void func_80159064( progRec_t *rec )
+void Map_StepFallers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -225,19 +225,19 @@ void func_80159064( progRec_t *rec )
 
 /*
 ================
-func_80159178
+Map_StartScreenRisers
 
-Init handler: starts up to 8 free records with handler n: the slot in unk_10 and unk_1C, the
+Start handler: starts up to 8 free records with handler n: the slot in unk_10 and unk_1C, the
 count in unk_8, a random direction (0 or 1) in unk_18 and a delay of 1, 5, 9, ... in unk_1E
 ================
 */
-void func_80159178( s32 n )
+void Map_StartScreenRisers( s32 n )
 {
     progRec_t *rec;
     s32 count;
     s32 i;
 
-    rec = D_80159C58;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 8 ) {
@@ -259,15 +259,15 @@ void func_80159178( s32 n )
 
 /*
 ================
-func_8015924C
+Map_StepScreenRisers
 
-Update handler of func_80159178's records: after the delay unk_1E, takes animation record
+Step handler of Map_StartScreenRisers' records: after the delay unk_1E, takes animation record
 unk_1C (resource 602, entry 3) at a random place on the screen, with a random speed in unk_14;
 then drifts it up and sideways (by unk_18), and waits again (unk_1E 1, no animation) once the
 animation has played its entry to the end
 ================
 */
-void func_8015924C( progRec_t *rec )
+void Map_StepScreenRisers( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -277,7 +277,7 @@ void func_8015924C( progRec_t *rec )
     }
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
-            rec->anim = &D_8015A058[rec->unk_1C];
+            rec->anim = &mapRecAnims[rec->unk_1C];
             rec->anim->flags = 0x1000;
             rec->anim->resId = 602;
             rec->anim->entry = 3;
@@ -309,19 +309,19 @@ void func_8015924C( progRec_t *rec )
 
 /*
 ================
-func_80159488
+Map_StartPlaceRisers
 
-Init handler: starts up to 4 free records with handler n: unk_18 from the script variable
+Start handler: starts up to 4 free records with handler n: unk_18 from the script variable
 scriptBlock.unk_68, the slot in unk_1C and a delay of 1, 17, 33, 49 in unk_1E
 ================
 */
-void func_80159488( s32 n )
+void Map_StartPlaceRisers( s32 n )
 {
     progRec_t *rec;
     s32 count;
     s32 i;
 
-    rec = D_80159C58;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 4 ) {
@@ -341,16 +341,16 @@ void func_80159488( s32 n )
 
 /*
 ================
-func_8015950C
+Map_StepPlaceRisers
 
-Update handler of func_80159488's records: after the delay unk_1E, takes animation record
+Step handler of Map_StartPlaceRisers' records: after the delay unk_1E, takes animation record
 unk_1C (resource 400, entry 23) near the place D_80159BD8 / D_80159BE8 of index unk_18, with a
-random speed in unk_14; then drifts it up and away from the place sideways. Once the animation
-is stopped or has played its entry to the end it waits again (unk_1E 1, no animation), or ends
-the record after 300 frames (unk_16)
+random speed in unk_14; then drifts it up and away from the place sideways. Once the animation is
+stopped or has played its entry to the end it waits again (unk_1E 1, no animation), or ends the
+record after 300 frames (unk_16)
 ================
 */
-void func_8015950C( progRec_t *rec )
+void Map_StepPlaceRisers( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -362,7 +362,7 @@ void func_8015950C( progRec_t *rec )
     }
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
-            rec->anim = &D_8015A058[rec->unk_1C];
+            rec->anim = &mapRecAnims[rec->unk_1C];
             rec->anim->flags = 0x1000;
             rec->anim->resId = 400;
             rec->anim->entry = 23;
@@ -399,18 +399,17 @@ void func_8015950C( progRec_t *rec )
 
 /*
 ================
-func_80159758
+Map_StartRepeatSound
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_10 cleared
+Takes the first free record for effect n, without an animation, its frame count unk_10 cleared
 ================
 */
-void func_80159758( s32 id )
+void Map_StartRepeatSound( s32 id )
 {
     progRec_t *rec;
     s32 i;
 
-    rec = D_80159C58;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -423,10 +422,12 @@ void func_80159758( s32 id )
 
 /*
 ================
-func_801597A4
+Map_StepRepeatSound
+
+Plays system sound 9 every 30 frames, until the effect is turned off (id < 0)
 ================
 */
-void func_801597A4( progRec_t *rec )
+void Map_StepRepeatSound( progRec_t *rec )
 {
     if ( rec->id < 0 ) {
         rec->id = 0;
@@ -438,22 +439,22 @@ void func_801597A4( progRec_t *rec )
     rec->unk_10 += 1;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80159BF8[6] = {
-    { func_80158A94, func_80158B04 },
-    { func_80158D2C, func_80158D9C },
-    { func_80158EDC, func_80159064 },
-    { func_80159178, func_8015924C },
-    { func_80159488, func_8015950C },
-    { func_80159758, func_801597A4 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[6] = {
+    { Map_StartInwardSpark, Map_StepInwardSpark },
+    { Map_StartOutwardSpark, Map_StepOutwardSpark },
+    { Map_StartFallers, Map_StepFallers },
+    { Map_StartScreenRisers, Map_StepScreenRisers },
+    { Map_StartPlaceRisers, Map_StepPlaceRisers },
+    { Map_StartRepeatSound, Map_StepRepeatSound },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -461,23 +462,23 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80159BF8[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80159BF8[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
 
 /*
 ================
-func_801598CC
+Map_MoveActorsDown
 
-Every actor of the kind in script variable 18: 64 further in z
+For a script: moves every actor of kind script variable 18 down by 64 (z)
 ================
 */
-void func_801598CC( void )
+void Map_MoveActorsDown( void )
 {
     fldActor_t *actor;
     s32 i;
@@ -492,10 +493,12 @@ void func_801598CC( void )
 
 /*
 ================
-func_80159958
+Map_SetHurtSound
+
+For a script: a hurting floor sounds with the map's sound 14
 ================
 */
-void func_80159958( void )
+void Map_SetHurtSound( void )
 {
     mainIface->requests = MAPREQ_HURT_SOUND | SND_MAP | 0xE;
 }

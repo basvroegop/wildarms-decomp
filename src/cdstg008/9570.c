@@ -1,15 +1,17 @@
-// 9570.c -- BIN\CDSTG.BIN entry 8, the program of map 8; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9570.c -- the program of map 8, Baskar Village; BIN\CDSTG.BIN entry 8; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg008/9570.h"
 
 /*
 ================
-func_80158570
+Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 0
 ================
 */
-void func_80158570( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP;
 }

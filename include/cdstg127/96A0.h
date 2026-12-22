@@ -5,21 +5,21 @@
 
 #include "cdstg/cdstg.h"
 
-void func_801586A0( s32 n );
-void func_801587B0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
-void func_80158904( s32 n );
-void func_801589EC( progRec_t *rec );
-void func_80158A74( s32 n );
-void func_80158C14( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void Map_StartScrollBackdrop( s32 n );
+void Map_StepScrollBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartFloaters( s32 n );
+void Map_StepFloaters( progRec_t *rec );
+void Map_StartLayerBackdrop( s32 n );
+void Map_StepLayerBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStagePlace_t      D_80159198[6];  // the places of func_80158904's records
-extern unkStageHandler_t    D_801591C8[3];  // the handler table main dispatches through
+extern mapPlace_t           floaterPlaces[6]; // the places of Map_StartFloaters' records
+extern mapHandler_t         mapHandlers[3]; // the program's effects, by number
 extern DR_MODE              D_80159210[2];  // per buffer: the draw mode of the sprites
 extern SPRT                 D_80159228[2][4];   // per buffer: four sprites
-extern progRec_t        D_801592C8[32]; // the records main runs the program for
-extern fldAnim_t            D_801596C8[32]; // the animation records of the records
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 extern DR_MODE              D_80159CD0[2];  // per buffer: the draw mode of D_80159CE8
 extern SPRT                 D_80159CE8[2];  // per buffer: a sprite
 

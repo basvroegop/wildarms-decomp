@@ -5,30 +5,32 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80159EB8( s32 n );
-void func_8015A25C( progRec_t *rec, unkStageArg_t *arg, s32 buf );
-void func_8015A5E4( s32 n );
-void func_8015A6B4( progRec_t *rec, unkStageArg_t *arg, s32 buf );
-void func_8015A7A4( s32 n );
-void func_8015A7F0( progRec_t *rec );
-void func_80159E40( void );
-void func_8015A214( void );
+void Map_StartColumnScroll( s32 n );
+void Map_StepColumnScroll( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartBottomShade( s32 n );
+void Map_StepBottomShade( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartGreyMap( s32 n );
+void Map_StepGreyMap( progRec_t *rec );
+void Map_ReleaseActors( void );
+void Map_RunColumnScroll( void );
 int  main( int argc, char **argv );
 
 // this unit's .data (still asm)
-extern s16                  D_8015ADA0[10]; // the kinds of func_80159EB8's sprites, by column % 10
+extern s16                  D_8015ADA0[10]; // the kinds of Map_StartColumnScroll's sprites, by
+                                            // column % 10
 extern RECT                 D_8015ADB4[6];  // per kind: its texture area (x, y used as u0, v0)
 
 // this unit's .data
-extern unkStageHandler_t    D_8015ADE4[4];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[4]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern u16                  D_8015AE38[256];   // the colours func_8015A7F0 loads
-extern progRec_t        D_8015B038[32]; // the records main runs the program for
+extern u16                  greyClut[256];     // the colours Map_StepGreyMap loads
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern DR_MODE              D_8015BA40[2];  // per buffer: the draw mode of func_80159EB8's sprites
-extern SPRT                 D_8015BA58[2][20];  // per buffer: func_80159EB8's sprites
+extern DR_MODE              D_8015BA40[2];  // per buffer: the draw mode of Map_StartColumnScroll's
+                                            // sprites
+extern SPRT                 D_8015BA58[2][20];  // per buffer: Map_StartColumnScroll's sprites
 extern DR_TWIN              D_8015BD78[2][20];  // per buffer and sprite: its texture window
 extern DR_TWIN              D_8015BF60[2];  // per buffer: the texture window of the page
 extern DR_MODE              D_8015BF78[2];  // per buffer: the draw mode of D_8015BF90

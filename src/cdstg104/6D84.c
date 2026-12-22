@@ -1,5 +1,5 @@
-// 6D84.c -- BIN\CDSTG.BIN entry 104, the program of map 104; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 6D84.c -- the program of map 104 (nameless: the epilogue, the last part); BIN\CDSTG.BIN entry
+// 104; placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -9,8 +9,8 @@
 ================
 func_80155D84
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_10 cleared
+Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+cleared
 ================
 */
 void func_80155D84( s32 id )
@@ -18,7 +18,7 @@ void func_80155D84( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_80156AF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -33,7 +33,7 @@ void func_80155D84( s32 id )
 ================
 func_80155DD0
 
-Update handler (a record turned off is freed): every 16 frames (unk_10) the first free record
+Step handler (a record turned off is freed): every 16 frames (unk_10) the first free record
 becomes handler 2, at a random angle from 256..1023 200 out from the screen's middle, in 16ths
 (unk_8, unk_C), with its own animation record (resource 401, entry 0) there, and a step (unk_14,
 unk_16) of 32, 64 or 96 / 4096 along a random angle from 320..831
@@ -51,7 +51,7 @@ void func_80155DD0( progRec_t *src )
         return;
     }
     if ( !( src->unk_10 & 0xF ) ) {
-        rec = D_80156AF8;
+        rec = mapRecs;
         for ( i = 0; i < 32; i++, rec++ ) {
             if ( rec->id == 0 ) {
                 rec->id = 2;
@@ -60,7 +60,7 @@ void func_80155DD0( progRec_t *src )
                                mainIface->rsin( angle ) * 200 / 4096 ) * 16;
                 rec->unk_C = ( mainIface->layers[0]->scrollY + 160 +
                                mainIface->rcos( angle ) * 200 / 4096 ) * 16;
-                rec->anim = &D_80156EF8[i];
+                rec->anim = &mapRecAnims[i];
                 rec->anim->flags = 0x1000;
                 rec->anim->depth = 0;
                 rec->anim->resId = 401;
@@ -83,8 +83,8 @@ void func_80155DD0( progRec_t *src )
 ================
 func_80156118
 
-Update handler: the record's place (unk_8, unk_C, in 16ths) moves by its step (unk_14 right,
-unk_16 up) and its animation follows it on the screen; the record ends past x 180
+Step handler: the record's place (unk_8, unk_C, in 16ths) moves by its step (unk_14 right, unk_16
+up) and its animation follows it on the screen; the record ends past x 180
 ================
 */
 void func_80156118( progRec_t *rec )
@@ -102,7 +102,7 @@ void func_80156118( progRec_t *rec )
 ================
 func_801561C8
 
-Init handler: takes the first three free records for handler n (unk_10 cleared), placed k / 1..3
+Start handler: takes the first three free records for handler n (unk_10 cleared), placed k / 1..3
 of the way along a line at angle 0x400, 48 long, from (196, 824) (in 16ths, unk_8 and unk_C), with
 a step (unk_14, unk_16) of 1 / 16 of the way back, and each its own animation record (resource
 401, mode 1, entry k, black) there; k is the count of records taken so far plus one
@@ -114,7 +114,7 @@ void func_801561C8( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80156AF8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 3 ) {
@@ -128,7 +128,7 @@ void func_801561C8( s32 n )
             rec->unk_C = ( ( count + 1 ) * 48 * mainIface->rsin( 0x400 ) / 4096 + 824 ) * 16;
             rec->unk_14 = ( 196 - rec->unk_8 / 16 ) / 16;
             rec->unk_16 = ( 824 - rec->unk_C / 16 ) / 16;
-            rec->anim = &D_80156EF8[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1008;
             rec->anim->r = 0;
             rec->anim->g = 0;
@@ -148,10 +148,10 @@ void func_801561C8( s32 n )
 ================
 func_80156434
 
-Update handler of func_801561C8's records: unless main's flags 0xE0000004, and while script
-variable 0 is set, the animation sits at the record's place; for 256 frames (unk_10) it brightens
-by 2 a frame up to 32 and the place moves by the step (unk_14, unk_16), then it darkens by 4 a
-frame down to 0
+Step handler of func_801561C8's records: unless the debug view, a battle, a screen or the menu is
+on, and while script variable 0 is set, the animation sits at the record's place; for 256 frames
+(unk_10) it brightens by 2 a frame up to 32 and the place moves by the step (unk_14, unk_16), then
+it darkens by 4 a frame down to 0
 ================
 */
 void func_80156434( progRec_t *rec )
@@ -182,21 +182,21 @@ void func_80156434( progRec_t *rec )
 
 /*
 ================
-func_801565B8
+Map_StartCaption
 
-Init handler: takes the first free record for handler n, without an animation and with its
-brightness unk_10 cleared, and sets up both buffers' sprite (72 x 24, black, semi-transparent)
-and its draw mode (dithered, drawing to the display area allowed; as cdstg077's func_80153644)
+Start handler: takes the first free record for handler n, without an animation and with its
+brightness unk_10 cleared, and sets up both buffers' sprite (72 x 24, black, semi-transparent) and
+its draw mode (dithered, drawing to the display area allowed; as cdstg077's Map_StartCaption)
 ================
 */
-void func_801565B8( s32 n )
+void Map_StartCaption( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
 
-    rec = D_80156AF8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -221,21 +221,21 @@ void func_801565B8( s32 n )
 
 /*
 ================
-func_80156688
+Map_StepCaption
 
-Update handler of func_801565B8's record: unless main's flags 0x40000000, the buffer's sprite at
-(216, 184) from the view's origin, at grey unk_10, and its draw mode into entry 1 of the fifth
-ordering table; the grey goes up by one a frame to 128 (as cdstg077's func_80153718)
+Step handler of Map_StartCaption's record: unless a battle is on, the buffer's sprite at (216,
+184) from the view's origin, at grey unk_10, and its draw mode into entry 1 of the fifth ordering
+table; the grey goes up by one a frame to 128 (as cdstg077's Map_StepCaption)
 ================
 */
-void func_80156688( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
     s32     x;
     s32     y;
 
-    ot = &arg->unk_0[4][1];
+    ot = &arg->ot[4][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -251,20 +251,20 @@ void func_80156688( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80156AA8[4] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[4] = {
     { func_80155D84, func_80155DD0 },
     { NULL, func_80156118 },
     { func_801561C8, func_80156434 },
-    { func_801565B8, func_80156688 },
+    { Map_StartCaption, Map_StepCaption },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -272,11 +272,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80156AA8[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80156AA8[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

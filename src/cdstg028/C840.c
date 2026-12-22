@@ -1,5 +1,5 @@
-// C840.c -- BIN\CDSTG.BIN entry 28, the program of map 28; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C840.c -- the program of map 28, Adlehyde Castle; BIN\CDSTG.BIN entry 28; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg028/C840.h"
@@ -17,10 +17,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015B860
+Map_PlaceCecilia
+
+For a script: puts Cecilia (character 2) at a place on map 28, facing down
 ================
 */
-void func_8015B860( void )
+void Map_PlaceCecilia( void )
 {
     mainIface->gameState->charMaps[2] = 0x1C;
     mainIface->gameState->places[2].body.x = 0xC8;
@@ -30,12 +32,12 @@ void func_8015B860( void )
 
 /*
 ================
-func_8015B8A0
+Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
-void func_8015B8A0( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

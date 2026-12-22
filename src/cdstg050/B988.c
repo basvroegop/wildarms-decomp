@@ -1,5 +1,6 @@
-// B988.c -- BIN\CDSTG.BIN entry 50, unit 1 of 2 of the program of map 50; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md. The map data before it is an object of its own
+// B988.c -- unit 1 of 2 of the program of map 50, Giant's Cradle; BIN\CDSTG.BIN entry 50;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md. The map data before
+// it is an object of its own
 // (config/cdstg050.yaml, mapdata): this unit's .rodata holds only its jump tables.
 
 #include "common.h"
@@ -8,12 +9,12 @@
 
 /*
 ================
-func_8015A988
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_8015A988( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -29,13 +30,13 @@ s32 func_8015A988( s32 kind )
 
 /*
 ================
-func_8015A9E4
+Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
-void func_8015A9E4( void )
+void Map_ProjectActors( void )
 {
     s32 n;
     s32 kind;
@@ -49,7 +50,7 @@ void func_8015A9E4( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_8015A988( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags |= 2;
     }
@@ -57,13 +58,13 @@ void func_8015A9E4( void )
 
 /*
 ================
-func_8015AA9C
+Map_FlattenActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and clears
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and draws them flat again (animation flag 2 off; see Map_ProjectActors)
 ================
 */
-void func_8015AA9C( void )
+void Map_FlattenActors( void )
 {
     s32 n;
     s32 kind;
@@ -77,7 +78,7 @@ void func_8015AA9C( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_8015A988( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags &= ~2;
     }
@@ -85,10 +86,12 @@ void func_8015AA9C( void )
 
 /*
 ================
-func_8015AB54
+Map_IsLeaderStanding
+
+1 while the party leader is on the screen and neither falls nor drops, else 0
 ================
 */
-s32 func_8015AB54( void )
+s32 Map_IsLeaderStanding( void )
 {
     gameState_t *game;
     s32 result;
@@ -103,19 +106,20 @@ s32 func_8015AB54( void )
 
 /*
 ================
-func_8015ABA0
+Map_ActorFloorTrap
 
-Behaviour of an actor: state 0 waits for the party leader (func_8015AB54) inside its extent,
-then sets main's flags 0x8000000 and waits 30 frames (state 1, main's flags 0x8000000 while
-the leader stays inside); then the animation of unk_6 for 300 frames (state 2): the leader
-inside sets 0x8000000 (and 0x2000000 with func_8015AB54) and restarts the 300, the time
-running out plays entry 26 of resource 402 (state 3); once that has played to the end, or
-the actor is turned off in state 2, back to state 0 with the animation of unk_4. argv is the
-actor (main's Fld_UpdateActors runs the program with it); retail keeps both the argument and the
-typed local in registers (a copy at the start), which the cast to a local gives
+Behaviour of an actor: state 0 waits for the party leader (Map_IsLeaderStanding) inside its
+extent, then stops the encounters (MAPREQ_NO_ENCOUNTERS) and waits 30 frames (state 1, no
+encounters while the leader stays inside); then the animation of unk_6 for 300 frames (state 2): a
+leader inside stops the encounters, is knocked back (MAPREQ_KNOCK_BACK) while
+Map_IsLeaderStanding, and restarts the 300, the time running out plays entry 26 of resource 402
+(state 3); once that has played to the end, or the actor is turned off in state 2, back to state 0
+with the animation of unk_4. argv is the actor (main's Fld_UpdateActors runs the program with it);
+retail keeps both the argument and the typed local in registers (a copy at the start), which the
+cast to a local gives
 ================
 */
-void func_8015ABA0( s32 n, char **argv )
+void Map_ActorFloorTrap( s32 n, char **argv )
 {
     fldActor_t          *actor;
     fldPlace_t          *leader;
@@ -129,7 +133,7 @@ void func_8015ABA0( s32 n, char **argv )
     actor = (fldActor_t *)argv;
     switch ( actor->stage ) {
     case 0:
-        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_8015AB54() ) {
+        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !Map_IsLeaderStanding() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
@@ -174,7 +178,7 @@ void func_8015ABA0( s32 n, char **argv )
             dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
             if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
                 mainIface->requests = MAPREQ_NO_ENCOUNTERS;
-                if ( func_8015AB54() ) {
+                if ( Map_IsLeaderStanding() ) {
                     mainIface->requests |= MAPREQ_KNOCK_BACK;
                 }
                 actor->timer = 300;
@@ -206,15 +210,15 @@ void func_8015ABA0( s32 n, char **argv )
 
 /*
 ================
-func_8015B0C4
+Map_ActorLungeDown
 
-Behaviour of an actor: state 0 waits for the party leader (func_8015AB54) within its half
-width across and 0..120 in front of it, then sets main's flags 0x1040002 and moves it 12 frames
-6 a frame (state 1), stays 30 frames (state 2), and moves it back 24 frames 3 a frame
-(state 3); in every state main's flags become 0x2000000 while the leader is inside its extent
+Behaviour of an actor: state 0 waits for the party leader (Map_IsLeaderStanding) within its half
+width across and 0..120 in front of it, then requests the map's sound 2 and moves it 12 frames 6 a
+frame (state 1), stays 30 frames (state 2), and moves it back 24 frames 3 a frame (state 3); in
+every state it knocks the leader back (MAPREQ_KNOCK_BACK) while the leader is inside its extent
 ================
 */
-void func_8015B0C4( s32 n, fldActor_t *actor )
+void Map_ActorLungeDown( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     fldBody_t       *body;
@@ -227,7 +231,7 @@ void func_8015B0C4( s32 n, fldActor_t *actor )
     body = &actor->body;
     switch ( actor->stage ) {
     case 0:
-        if ( ( actor->body.flags & BODYF_IN_VIEW ) && func_8015AB54() ) {
+        if ( ( actor->body.flags & BODYF_IN_VIEW ) && Map_IsLeaderStanding() ) {
             x = leader->body.x + leader->body.centreX;
             dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
             z = leader->body.z + leader->body.centreZ;
@@ -264,7 +268,7 @@ void func_8015B0C4( s32 n, fldActor_t *actor )
         }
         break;
     }
-    if ( ( actor->body.flags & BODYF_IN_VIEW ) && func_8015AB54() ) {
+    if ( ( actor->body.flags & BODYF_IN_VIEW ) && Map_IsLeaderStanding() ) {
         x = leader->body.x + leader->body.centreX;
         z = leader->body.z + leader->body.centreZ;
         dx = ABS( x - ( body->x + body->centreX ) );
@@ -277,16 +281,16 @@ void func_8015B0C4( s32 n, fldActor_t *actor )
 
 /*
 ================
-func_8015B3A8
+Map_ActorLungeRight
 
-Behaviour of an actor: state 0 waits for the party leader (func_8015AB54) level with it
-(within its half depth), then sets main's flags 0x1040001 and waits 3 frames (state 1) and 12
-more (state 2 on), moves it to +x 12 frames 6 a frame (state 2), stays 30 frames (state 3)
-and moves it back 24 frames 3 a frame (state 4); in every state main's flags become 0x2000000
+Behaviour of an actor: state 0 waits for the party leader (Map_IsLeaderStanding) level with it
+(within its half depth), then requests the map's sound 1 and waits 3 frames (state 1) and 12 more
+(state 2 on), moves it to +x 12 frames 6 a frame (state 2), stays 30 frames (state 3) and moves it
+back 24 frames 3 a frame (state 4); in every state it knocks the leader back (MAPREQ_KNOCK_BACK)
 while the leader is inside its extent
 ================
 */
-void func_8015B3A8( s32 n, fldActor_t *actor )
+void Map_ActorLungeRight( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     fldBody_t       *body;
@@ -299,7 +303,7 @@ void func_8015B3A8( s32 n, fldActor_t *actor )
     body = &actor->body;
     switch ( actor->stage ) {
     case 0:
-        if ( ( actor->body.flags & BODYF_IN_VIEW ) && func_8015AB54() ) {
+        if ( ( actor->body.flags & BODYF_IN_VIEW ) && Map_IsLeaderStanding() ) {
             z = leader->body.z + leader->body.centreZ;
             dz = ABS( z - ( body->z + body->centreZ ) );
             if ( dz <= body->depth / 2 ) {
@@ -340,7 +344,7 @@ void func_8015B3A8( s32 n, fldActor_t *actor )
         }
         break;
     }
-    if ( ( actor->body.flags & BODYF_IN_VIEW ) && func_8015AB54() ) {
+    if ( ( actor->body.flags & BODYF_IN_VIEW ) && Map_IsLeaderStanding() ) {
         z = leader->body.z + leader->body.centreZ;
         x = leader->body.x + leader->body.centreX;
         dx = ABS( x - ( body->x + body->centreX ) );
@@ -353,12 +357,12 @@ void func_8015B3A8( s32 n, fldActor_t *actor )
 
 /*
 ================
-func_8015B698
+Map_ActorLungeLeft
 
-func_8015B3A8 the other way: the actor moves to -x first
+Map_ActorLungeRight the other way: the actor moves to -x first
 ================
 */
-void func_8015B698( s32 n, fldActor_t *actor )
+void Map_ActorLungeLeft( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     fldBody_t       *body;
@@ -371,7 +375,7 @@ void func_8015B698( s32 n, fldActor_t *actor )
     body = &actor->body;
     switch ( actor->stage ) {
     case 0:
-        if ( ( actor->body.flags & BODYF_IN_VIEW ) && func_8015AB54() ) {
+        if ( ( actor->body.flags & BODYF_IN_VIEW ) && Map_IsLeaderStanding() ) {
             z = leader->body.z + leader->body.centreZ;
             dz = ABS( z - ( body->z + body->centreZ ) );
             if ( dz <= body->depth / 2 ) {
@@ -412,7 +416,7 @@ void func_8015B698( s32 n, fldActor_t *actor )
         }
         break;
     }
-    if ( ( actor->body.flags & BODYF_IN_VIEW ) && func_8015AB54() ) {
+    if ( ( actor->body.flags & BODYF_IN_VIEW ) && Map_IsLeaderStanding() ) {
         z = leader->body.z + leader->body.centreZ;
         x = leader->body.x + leader->body.centreX;
         dx = ABS( x - ( body->x + body->centreX ) );

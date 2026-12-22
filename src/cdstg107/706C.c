@@ -1,5 +1,5 @@
-// 706C.c -- BIN\CDSTG.BIN entry 107, the program of map 107; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 706C.c -- the program of map 107 (nameless: the epilogue, part 1); BIN\CDSTG.BIN entry 107;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -31,9 +31,9 @@ void func_8015606C( s32 i )
 ================
 func_801561B0
 
-Init handler: takes the first free record for handler n, without an animation, and for both
-buffers starts the 64 particles (func_8015606C), each 4 frames after the one before (unk_8),
-with their sprites (16 x 16) and the sprites' draw mode
+Start handler: takes the first free record for handler n, without an animation, and for both
+buffers starts the 64 particles (func_8015606C), each 4 frames after the one before (unk_8), with
+their sprites (16 x 16) and the sprites' draw mode
 ================
 */
 void func_801561B0( s32 n )
@@ -44,13 +44,13 @@ void func_801561B0( s32 n )
     s32             buf;
     s32             j;
 
-    rec = D_80156C88;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
-            // cdstg074's func_80155974
+            // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 for ( j = 0; j < 64; j++ ) {
                     func_8015606C( j );
@@ -72,14 +72,14 @@ void func_801561B0( s32 n )
 ================
 func_801562EC
 
-Update handler of func_801561B0's record: unless main's flags 0x40000000 (a record turned off is
-freed), each of the 64 particles waits out its delay, then is drawn into entry 1 of the second
-ordering table at its place (in 16ths, centred 8 left and up of the view's origin) with frame
-unk_A / 8 of its texture strip, moves on by its step and starts again (func_8015606C) once it
-is outside -256..0x1400 x -256..0xF00; then the particles' draw mode
+Step handler of func_801561B0's record: unless a battle is on (a record turned off is freed), each
+of the 64 particles waits out its delay, then is drawn into entry 1 of the second ordering table
+at its place (in 16ths, centred 8 left and up of the view's origin) with frame unk_A / 8 of its
+texture strip, moves on by its step and starts again (func_8015606C) once it is outside
+-256..0x1400 x -256..0xF00; then the particles' draw mode
 ================
 */
-void func_801562EC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801562EC( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -87,7 +87,7 @@ void func_801562EC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     i;
 
-    ot = &arg->unk_0[1][1];
+    ot = &arg->ot[1][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -119,21 +119,21 @@ void func_801562EC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_801565C4
+Map_StartRisers
 
-Init handler: starts up to 16 free records with handler n, each with a random rise speed of
+Start handler: starts up to 16 free records with handler n, each with a random rise speed of
 16..47 in unk_16 and a random depth below the screen (unk_C, in 16ths), and its own animation
 record (resource 400, entry 28 or 29, grey 192) at a random x of -32..31 and that depth (as
-cdstg092's func_80153220)
+cdstg092's Map_StartRisers)
 ================
 */
-void func_801565C4( s32 n )
+void Map_StartRisers( s32 n )
 {
     progRec_t *rec;
     s32 count;
     s32 i;
 
-    rec = D_80156C88;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 16 ) {
@@ -143,7 +143,7 @@ void func_801565C4( s32 n )
             rec->id = n;
             rec->unk_16 = mainIface->rand() % 32 + 16;
             rec->unk_C = ( -120 - ( mainIface->rand() & 0x7F ) ) * 16;
-            rec->anim = &D_80157088[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x100A;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -159,14 +159,15 @@ void func_801565C4( s32 n )
 
 /*
 ================
-func_801567B8
+Map_StepRisers
 
-Update handler of func_801565C4's records: unless main's flags 0xE0000004, the animation rises
-by unk_16 a frame (in 16ths); once it is past the top it starts again at the bottom (y -136)
-with a random entry and x, or the record ends if it is turned off (as cdstg092's func_80153410)
+Step handler of Map_StartRisers' records: unless the debug view, a battle, a screen or the menu is
+on, the animation rises by unk_16 a frame (in 16ths); once it is past the top it starts again at
+the bottom (y -136) with a random entry and x, or the record ends if it is turned off (as
+cdstg092's Map_StepRisers)
 ================
 */
-void func_801567B8( progRec_t *rec )
+void Map_StepRisers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -188,19 +189,19 @@ void func_801567B8( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80156C48[2] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[2] = {
     { func_801561B0, func_801562EC },
-    { func_801565C4, func_801567B8 },
+    { Map_StartRisers, Map_StepRisers },
 };
 
 /*
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -208,13 +209,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_80156C48[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_80156C48[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80156C48[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

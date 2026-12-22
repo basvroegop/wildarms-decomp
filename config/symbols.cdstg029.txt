@@ -2,11 +2,10 @@
 // outside it are WILDARMS.EXE's (config/symbols.main.txt, filtered by make split into build/symbols.main_ext.txt).
 
 // ===== Entry point main calls =====
-// Fld_RunMapProgram (1EEF4, argc 0) and func_8003D060 (281D4, argc 0x40 - n for an object whose behaviour
-// id n is 0x40 or more) run the program with Exec(0x8014F000, argc, argv): the BIOS calls pc0,
-// __SN_ENTRY_POINT, which sets $gp and jumps to main. main calls the first handler of entry argc - 1 of
-// its handler table (.data) for argc != 0, else the second handler of the entry selected through the
-// table at 0x80011420 (+0x24).
+// Fld_CallMapProgram and Fld_RunMapProgram (1EEF4, argc n and 0) and Fld_UpdateActors (281D4, argc
+// 0x40 - s for an actor in state s above 0x40) run the program with Exec(0x8014F000, argc, argv): the
+// BIOS calls pc0, __SN_ENTRY_POINT, which sets $gp and jumps to main. main dispatches through
+// mapHandlers (include/cdstg/cdstg.h).
 // NONE2.OBJ (PsyQ; the signature set has it up to 3.6.1, identical in all): the no-startup crt0, __main
 // (empty) and __SN_ENTRY_POINT (stup0-stup2 are labels inside it). Its `j main` and the `jal __main` that
 // starts the function name main.
@@ -44,13 +43,51 @@ D_80156504 = 0x80156504; // force_not_migration:True
 D_80156520 = 0x80156520; // force_not_migration:True
 D_80156524 = 0x80156524; // force_not_migration:True
 
-// ===== The common unit: src/cdstg000/103D0.c, linked by every map program, with cdstg000's names =====
-func_8015F3D0 = 0x80160E3C; // type:func size:0x28
-func_8015F3F8 = 0x80160E64; // type:func size:0x28
-func_8015F420 = 0x80160E8C; // type:func size:0x3C
-func_8015F45C = 0x80160EC8; // type:func size:0x168
-func_8015F5C4 = 0x80161030; // type:func size:0x58
-D_8015F6DC = 0x80161150; // size:0x30
+// ===== The common unit: src/cdstg000/103D0.c, linked by every map program (invented names, R7) =====
+Map_GetLeaderDir = 0x80160E3C; // type:func size:0x28
+Map_GetDashState = 0x80160E64; // type:func size:0x28
+Map_IsActorChest = 0x80160E8C; // type:func size:0x3C
+Map_RestParty = 0x80160EC8; // type:func size:0x168
+Map_CureParty = 0x80161030; // type:func size:0x58
+restLuckSteps = 0x80161150; // size:0x30
 
 // ===== The map unit's pointer to WILDARMS.EXE's table at 0x80011420 (include/cdstg/cdstg.h) =====
 mainIface = 0x801610A0; // size:0x4
+
+// ===== Functions and data of the program with invented names (R7; reports/overlays.md, section 6) =====
+Map_StartPlaceFall = 0x8015E508; // type:func
+Map_StepPlaceFall = 0x8015E778; // type:func
+Map_StartPlaceRisers = 0x8015E8BC; // type:func
+Map_StepPlaceRisers = 0x8015E9A4; // type:func
+Map_StartScreenRisers = 0x8015EBE8; // type:func
+Map_StepScreenRisers = 0x8015ECD8; // type:func
+Map_StartGroupRisers = 0x8015EF40; // type:func
+Map_StepGroupRisers = 0x8015F118; // type:func
+Map_StartActorRisers = 0x8015F5B4; // type:func
+Map_StepActorRisers = 0x8015F730; // type:func
+Map_StartDrifters = 0x8015F94C; // type:func
+Map_StepDrifters = 0x8015FAFC; // type:func
+Map_StartTintFlicker = 0x8015FD88; // type:func
+Map_StepTintFlicker = 0x8015FE5C; // type:func
+Map_StartScreenShade = 0x8015FFF4; // type:func
+Map_StepScreenShade = 0x80160098; // type:func
+Map_StartAmbientSound = 0x8016021C; // type:func
+Map_StepAmbientSound = 0x80160268; // type:func
+Map_PlaceCecilia = 0x80160434; // type:func
+Map_FaceActorsDown = 0x80160474; // type:func
+Map_ResetActorsFacing8B = 0x801604F0; // type:func
+Map_ResetActorsFacing = 0x8016056C; // type:func
+Map_SetWideTouchA6 = 0x801605F8; // type:func
+Map_SetWideTouchAB = 0x801606E0; // type:func
+Map_GrowActors = 0x801607D4; // type:func
+Map_IsActorGrown = 0x80160884; // type:func
+Map_PutActorsAtPlace = 0x80160964; // type:func
+Map_PutActorsAtPlaceUp12 = 0x80160A58; // type:func
+Map_PutActorsAtPlaceUp6 = 0x80160B40; // type:func
+Map_PushTouchedActor = 0x80160C28; // type:func
+Map_RestCecilia = 0x80160C94; // type:func
+Map_CureCecilia = 0x80160D60; // type:func
+Map_PlaceCeciliaAtActor = 0x80160D78; // type:func
+mapHandlers = 0x801610F0;
+mapRecs = 0x80161180;
+mapRecAnims = 0x80161580;

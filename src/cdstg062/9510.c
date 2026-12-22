@@ -1,5 +1,5 @@
-// 9510.c -- BIN\CDSTG.BIN entry 62, the program of map 62; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9510.c -- the program of map 62, Heaven Corridor; BIN\CDSTG.BIN entry 62; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -17,22 +17,24 @@ s32 func_80158510( void )
 
 /*
 ================
-func_80158538
+Map_TeachForce
+
+For a script: teaches the party Cecilia's "Dual Cast" (forceRecord_t.known)
 ================
 */
-void func_80158538( void )
+void Map_TeachForce( void )
 {
     mainIface->gameState->forces[2].known |= 8;
 }
 
 /*
 ================
-func_80158560
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80158560( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -48,13 +50,13 @@ s32 func_80158560( s32 kind )
 
 /*
 ================
-func_801585BC
+Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
-void func_801585BC( void )
+void Map_ProjectActors( void )
 {
     s32 n;
     s32 kind;
@@ -68,7 +70,7 @@ void func_801585BC( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_80158560( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags |= 2;
     }
@@ -76,13 +78,13 @@ void func_801585BC( void )
 
 /*
 ================
-func_80158674
+Map_FlattenActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and clears
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and draws them flat again (animation flag 2 off; see Map_ProjectActors)
 ================
 */
-void func_80158674( void )
+void Map_FlattenActors( void )
 {
     s32 n;
     s32 kind;
@@ -96,7 +98,7 @@ void func_80158674( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_80158560( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags &= ~2;
     }
@@ -106,7 +108,7 @@ void func_80158674( void )
 ================
 func_8015872C
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler n
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
 (unk_8, unk_C cleared) and sets up both buffers' two sets of four 144 x 112 sprites (their places
 D_801598AC scaled by 16, every other one from v 112), their draw modes and a blue semi-transparent
 tile over the screen
@@ -121,13 +123,13 @@ void func_8015872C( s32 n )
     s32             buf;
     s32             k;
 
-    rec = D_80159AA0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_80159AA0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -174,14 +176,14 @@ void func_8015872C( s32 n )
 ================
 func_801589A0
 
-Update handler of func_8015872C's record: unless main's flag 0x40000000 is set, adds the first
-four sprites (at their places D_801598AC, in 16ths, less (144, 112) from the view's origin), their
-draw mode and the tile to entry 511 of the first ordering table, the other four and theirs to
-entry 1 of the fourth; unless main's flag 4 is set, the places move against the player's step
-(times 16, plus 4 and 8) and wrap around at 0x1D00 by 0x1600
+Step handler of func_8015872C's record: unless a battle is on, adds the first four sprites (at
+their places D_801598AC, in 16ths, less (144, 112) from the view's origin), their draw mode and
+the tile to entry 511 of the first ordering table, the other four and theirs to entry 1 of the
+fourth; unless the menu is on, the places move against the player's step (times 16, plus 4 and 8)
+and wrap around at 0x1D00 by 0x1600
 ================
 */
-void func_801589A0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801589A0( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -195,7 +197,7 @@ void func_801589A0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    ot = &arg->unk_0[0][511];
+    ot = &arg->ot[0][511];
     for ( k = 0; k < 4; k++ ) {
         sprt = &D_80159960[buf][k];
         setXY0( sprt, D_801598AC[0][k][2] / 16 - 144 + x, D_801598AC[0][k][3] / 16 - 112 + y );
@@ -223,7 +225,7 @@ void func_801589A0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     tile = &D_8015A4D8[buf];
     setXY0( tile, x, y );
     addPrim( ot, tile );
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     for ( k = 0; k < 4; k++ ) {
         sprt = &D_80159A00[buf][k];
         setXY0( sprt, D_801598AC[1][k][2] / 16 - 144 + x, D_801598AC[1][k][3] / 16 - 112 + y );
@@ -435,8 +437,8 @@ void func_80159470( s32 n, fldActor_t *actor )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_801598EC[2] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[2] = {
     { func_8015872C, func_801589A0 },
     { NULL, func_80159470 },
 };
@@ -445,9 +447,9 @@ unkStageHandler_t D_801598EC[2] = {
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -455,13 +457,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_801598EC[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_801598EC[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_801598EC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

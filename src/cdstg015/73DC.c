@@ -1,5 +1,5 @@
-// 73DC.c -- BIN\CDSTG.BIN entry 15, the program of map 15; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 73DC.c -- the program of map 15, Tarjon Village; BIN\CDSTG.BIN entry 15; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg015/73DC.h"
@@ -17,10 +17,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_801563FC
+Map_PlaceRudyOffMap
+
+For a script: puts Rudy (character 0) on map 15, but outside of it (x and z -16)
 ================
 */
-void func_801563FC( void )
+void Map_PlaceRudyOffMap( void )
 {
     mainIface->gameState->charMaps[0] = 0xF;
     mainIface->gameState->places[0].body.x = 0xFFF0;
@@ -30,12 +32,12 @@ void func_801563FC( void )
 
 /*
 ================
-func_8015643C
+Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
-void func_8015643C( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

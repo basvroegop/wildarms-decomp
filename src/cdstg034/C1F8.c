@@ -1,5 +1,5 @@
-// C1F8.c -- BIN\CDSTG.BIN entry 34, the program of map 34; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C1F8.c -- the program of map 34, Sacred Shrine; BIN\CDSTG.BIN entry 34; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg034/C1F8.h"
@@ -17,10 +17,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015B218
+Map_StopEncounters
+
+For a script: no more random encounters in the map's first three rectangles
 ================
 */
-void func_8015B218( void )
+void Map_StopEncounters( void )
 {
     mapRect_t *tile;
     s32 i;
@@ -33,12 +35,12 @@ void func_8015B218( void )
 
 /*
 ================
-func_8015B258
+Map_ReleaseActors
 
 Every actor of kind 0x44, 0x4F, 0x5E: its unk_64 to 0
 ================
 */
-void func_8015B258( void )
+void Map_ReleaseActors( void )
 {
     s32 i;
     s32 kind;

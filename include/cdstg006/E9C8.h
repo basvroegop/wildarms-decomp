@@ -5,9 +5,9 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015DA9C( void );
-void func_8015D9E8( void );
-void func_8015DB18( void );
+void Map_ResetActorsFacing5E( void );
+void Map_ResetActorsFacing( void );
+void Map_SetActorsOnTouch( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG006_E9C8_H */

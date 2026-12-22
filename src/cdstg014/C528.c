@@ -1,5 +1,5 @@
-// C528.c -- BIN\CDSTG.BIN entry 14, the program of map 14; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C528.c -- the program of map 14, Court Seim; BIN\CDSTG.BIN entry 14; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -7,13 +7,13 @@
 
 /*
 ================
-func_8015B528
+Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
-void func_8015B528( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -25,32 +25,36 @@ void func_8015B528( void )
 
 /*
 ================
-func_8015B594
+Map_TeachForce
+
+For a script: teaches the party Rudy's "Protector" (forceRecord_t.known)
 ================
 */
-void func_8015B594( void )
+void Map_TeachForce( void )
 {
     mainIface->gameState->forces[0].known |= 4;
 }
 
 /*
 ================
-func_8015B5BC
+Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 1
 ================
 */
-void func_8015B5BC( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0x1;
 }
 
 /*
 ================
-func_8015B5D4
+Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
-void func_8015B5D4( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;
@@ -70,10 +74,13 @@ void func_8015B5D4( void )
 
 /*
 ================
-func_8015B654
+Map_SetActorExtents
+
+For a script: every actor of kind 0x2F and up gets an extent of 16 x 16 about a point 4 above its
+feet
 ================
 */
-void func_8015B654( void )
+void Map_SetActorExtents( void )
 {
     s32 i;
     s32 kind;
@@ -91,18 +98,17 @@ void func_8015B654( void )
 
 /*
 ================
-func_8015B704
+Map_StartRandomSound
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_14 cleared
+Takes the first free record for effect n, without an animation, with unk_14 cleared
 ================
 */
-void func_8015B704( s32 id )
+void Map_StartRandomSound( s32 id )
 {
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015BDA8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -115,10 +121,13 @@ void func_8015B704( s32 id )
 
 /*
 ================
-func_8015B750
+Map_StepRandomSound
+
+Plays the map's sound 10 now and then (one chance in 256 a frame), until the effect is turned off
+(id < 0)
 ================
 */
-void func_8015B750( progRec_t *rec )
+void Map_StepRandomSound( progRec_t *rec )
 {
     if ( rec->id < 0 ) {
         rec->id = 0;
@@ -131,18 +140,17 @@ void func_8015B750( progRec_t *rec )
 
 /*
 ================
-func_8015B7B8
+Map_StartRandomSoundB
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_14 cleared
+Takes the first free record for effect n, without an animation, with unk_14 cleared
 ================
 */
-void func_8015B7B8( s32 id )
+void Map_StartRandomSoundB( s32 id )
 {
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015BDA8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -155,10 +163,13 @@ void func_8015B7B8( s32 id )
 
 /*
 ================
-func_8015B804
+Map_StepRandomSoundB
+
+Plays the map's sound 11 now and then (one chance in 256 a frame), until the effect is turned off
+(id < 0)
 ================
 */
-void func_8015B804( progRec_t *rec )
+void Map_StepRandomSoundB( progRec_t *rec )
 {
     if ( rec->id < 0 ) {
         rec->id = 0;
@@ -173,8 +184,8 @@ void func_8015B804( progRec_t *rec )
 ================
 func_8015B86C
 
-Init handler: takes the first free record for handler n, at brightness 0x200 (unk_14) with
-unk_18 cleared and no animation, and starts main's colour fade from dark (32, 32, 128)
+Start handler: takes the first free record for handler n, at brightness 0x200 (unk_14) with unk_18
+cleared and no animation, and starts the map's tint (mapTint) from dark (32, 32, 128)
 ================
 */
 void func_8015B86C( s32 n )
@@ -182,7 +193,7 @@ void func_8015B86C( s32 n )
     progRec_t   *rec;
     s32             i;
 
-    rec = D_8015BDA8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -203,10 +214,10 @@ void func_8015B86C( s32 n )
 ================
 func_8015B920
 
-Update handler of func_8015B86C's record: unless main's flags 0xE0000004, the brightness unk_14
-goes up by 3 a frame, and the first two components of main's colour fade follow it (/ 16); at
-0x600 main's flags word unk_60 is set to 0x01060008 once (unk_18). At 0x800 the record ends and
-the fade stops at grey 128. Layer record 0 gets flags 0x3
+Step handler of func_8015B86C's record: unless the debug view, a battle, a screen or the menu is
+on, the brightness unk_14 goes up by 3 a frame, and the first two components of the map's tint
+(mapTint) follow it (/ 16); at 0x600 requests the stop of the map's sound 8 once (unk_18). At
+0x800 the record ends and the fade stops at grey 128. Layer record 0 gets flags 0x3
 ================
 */
 void func_8015B920( progRec_t *rec )
@@ -235,10 +246,10 @@ void func_8015B920( progRec_t *rec )
     mainIface->layers[0]->flags |= 3;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015BD5C[3] = {
-    { func_8015B704, func_8015B750 },
-    { func_8015B7B8, func_8015B804 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
+    { Map_StartRandomSound, Map_StepRandomSound },
+    { Map_StartRandomSoundB, Map_StepRandomSoundB },
     { func_8015B86C, func_8015B920 },
 };
 
@@ -246,8 +257,8 @@ unkStageHandler_t D_8015BD5C[3] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -255,11 +266,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015BD5C[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015BD5C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

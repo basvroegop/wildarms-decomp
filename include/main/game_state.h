@@ -779,9 +779,10 @@ typedef struct {
     s32             unk_68;         // the map programs: an index of 4-byte records (cdstg027)
     u8              unk_6C[0xC];
     s32             unk_78[6];      // the map programs: one word per place (cdstg027's
-                                    // func_8015DB48 sets the place's to 1)
+                                    // Map_StepPlaceFall sets the place's to 1)
     u8              unk_90[0xC];
-    s32             unk_9C;         // a place index (cdstg027's func_8015E310 loads it as a word)
+    s32             unk_9C;         // a place index (cdstg027's Map_StartGroupRisers loads it as a
+                                    // word)
     u8              unk_A0[0x18];
     s32             unk_B8;         // the map programs: cdstg046's func_80159500 tests it for 1
                                     // and clears it
@@ -1140,7 +1141,7 @@ typedef struct {
                                         // program's main passes it to the handler
     gameState_t         *gameState;
     fldLayer_t          *layers[2];     // fldLayers (Fld_ResetMapProgram); the programs index
-                                        // them by a direction / 2 (cdstg067's func_8015FFF4)
+                                        // them by body.layer / 2 (cdstg067's Map_SetPartyLayer)
     progRec_t           *rec;           // the record main runs the program for
                                         // (Fld_RunMapProgram)
     s32                 actorCount;     // the actors in use

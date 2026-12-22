@@ -1,5 +1,5 @@
-// 50C4.c -- BIN\CDSTG.BIN entry 80, the program of map 80; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 50C4.c -- the program of map 80 (nameless: an event after the Ghost Ship); BIN\CDSTG.BIN entry
+// 80; placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -57,14 +57,14 @@ INCLUDE_RODATA("asm/cdstg080/nonmatchings/50C4", D_801501EC);
 
 /*
 ================
-func_801540C4
+Map_StartBand
 
-Init handler: takes the first free record for handler n and sets up both buffers' sprite (a
-320 x 96 band), its draw mode and two texture windows: the band's 64 x 128 tile, and the whole
-page again after it; the wave phase D_80158034 starts at 0 (as cdstg098's func_80158028)
+Start handler: takes the first free record for handler n and sets up both buffers' sprite (a 320 x
+96 band), its draw mode and two texture windows: the band's 64 x 128 tile, and the whole page
+again after it; the wave phase D_80158034 starts at 0 (as cdstg098's Map_StartBand)
 ================
 */
-void func_801540C4( s32 n )
+void Map_StartBand( s32 n )
 {
     RECT            tw[2] = { { 0, 128, 64, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -72,14 +72,14 @@ void func_801540C4( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_80157630;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
             D_80158034 = 0;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
-            // cdstg074's func_80155974
+            // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 sprt = &D_80155058[buf];
                 sprt->tag = 4 << 24;
@@ -98,16 +98,15 @@ void func_801540C4( s32 n )
 
 /*
 ================
-func_801542E0
+Map_StepBand
 
-Update handler of func_801540C4's record: a record turned off (unk_4 < 0) is freed; else adds
-the band to entry 1 of the third ordering table, inside its texture window and draw mode, 172
-lines below the view's origin and bobbing by the cosine of the wave phase D_80158034 (/ 1024
-while script variable 0 is 0, else / 512), and moves the phase on by 32 (mod 4096; as
-cdstg098's func_80158244)
+Step handler of Map_StartBand's record: a record turned off (id < 0) is freed; else adds the band
+to entry 1 of the third ordering table, inside its texture window and draw mode, 172 lines below
+the view's origin and bobbing by the cosine of the wave phase D_80158034 (/ 1024 while script
+variable 0 is 0, else / 512), and moves the phase on by 32 (mod 4096; as cdstg098's Map_StepBand)
 ================
 */
-void func_801542E0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -115,7 +114,7 @@ void func_801542E0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     dy;
 
-    ot = &arg->unk_0[2][1];
+    ot = &arg->ot[2][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( rec->id < 0 ) {
@@ -140,9 +139,9 @@ void func_801542E0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 ================
 func_801544DC
 
-Init handler: takes the first free record for handler n, without an animation, with unk_8 0
-and unk_C 0x800, and sets up both buffers' 240 one-line sprites (224 wide, each on its own
-texture line, semi-transparent mode 3, unshaded) and their draw mode
+Start handler: takes the first free record for handler n, without an animation, with unk_8 0 and
+unk_C 0x800, and sets up both buffers' 240 one-line sprites (224 wide, each on its own texture
+line, semi-transparent mode 3, unshaded) and their draw mode
 ================
 */
 void func_801544DC( s32 n )
@@ -153,7 +152,7 @@ void func_801544DC( s32 n )
     s32             buf;
     s32             line;
 
-    rec = D_80157630;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -183,13 +182,13 @@ void func_801544DC( s32 n )
 ================
 func_801545C8
 
-Update handler of func_801544DC's record: unless main's flags 0x60000004, the buffer's 240 line
-sprites and their draw mode into entry 1 of the fourth ordering table, each line shifted by
-48 - its cosine / 32: the even lines by the phase unk_8, the odd ones by unk_C, both moving on
+Step handler of func_801544DC's record: unless a battle, a screen or the menu is on, the buffer's
+240 line sprites and their draw mode into entry 1 of the fourth ordering table, each line shifted
+by 48 - its cosine / 32: the even lines by the phase unk_8, the odd ones by unk_C, both moving on
 by 0x80 a line; the phases move on by 4 a frame. A record with a negative id ends
 ================
 */
-void func_801545C8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801545C8( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -200,7 +199,7 @@ void func_801545C8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     dx;
     s32     line;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
@@ -233,9 +232,9 @@ void func_801545C8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 ================
 func_801547EC
 
-Init handler: takes the first five free records for handler n, each with a random delay of
-0..31 frames (unk_10) and its own animation record (resource 400, entry 5, mode 2, full
-colour), 16 apart in a row at the top left of the map on the screen
+Start handler: takes the first five free records for handler n, each with a random delay of 0..31
+frames (unk_10) and its own animation record (resource 400, entry 5, mode 2, full colour), 16
+apart in a row at the top left of the map on the screen
 ================
 */
 void func_801547EC( s32 n )
@@ -246,7 +245,7 @@ void func_801547EC( s32 n )
     s32             i;
 
     layer = mainIface->layers[0];
-    rec = D_80157630;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 5 ) {
@@ -255,7 +254,7 @@ void func_801547EC( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->unk_10 = mainIface->rand() % 32;
-            rec->anim = &D_80157A30[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x100A;
             rec->anim->depth = 2;
             rec->anim->resId = 400;
@@ -271,12 +270,12 @@ void func_801547EC( s32 n )
 
 /*
 ================
-func_80154968
+Map_IsAnimDone
 
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_80154968( progRec_t *rec )
+s32 Map_IsAnimDone( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -295,10 +294,10 @@ s32 func_80154968( progRec_t *rec )
 ================
 func_801549B8
 
-Update handler of func_801547EC's records: unless main's flags 0xE0000004, the delay unk_10
-counts down; at 0 the animation starts entry 3, unk_10 goes to -1 and main's flags word unk_60
-to 0x01040000. After that, each time the animation has played, it starts again and unk_60 is
-set again. A record with a negative id ends
+Step handler of func_801547EC's records: unless the debug view, a battle, a screen or the menu is
+on, the delay unk_10 counts down; at 0 the animation starts entry 3, unk_10 goes to -1 and
+requests the map's sound 0. After that, each time the animation has played, it starts again and
+plays the sound again. A record with a negative id ends
 ================
 */
 void func_801549B8( progRec_t *rec )
@@ -321,7 +320,7 @@ void func_801549B8( progRec_t *rec )
         rec->unk_10 = -1;
         mainIface->requests = MAPREQ_SOUND | SND_MAP;
     }
-    if ( rec->unk_10 == -1 && func_80154968( rec ) ) {
+    if ( rec->unk_10 == -1 && Map_IsAnimDone( rec ) ) {
         rec->anim->frame = -1;
         rec->anim->hold = 0;
         mainIface->requests = MAPREQ_SOUND | SND_MAP;
@@ -330,12 +329,12 @@ void func_801549B8( progRec_t *rec )
 
 /*
 ================
-func_80154AAC
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80154AAC( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -353,8 +352,8 @@ s32 func_80154AAC( s32 kind )
 ================
 func_80154B08
 
-Init handler: takes the first ten free records for handler n, without an animation, one per
-actor kind 4..13 (unk_10), each at the place of the first actor of its kind (unk_8, unk_C)
+Start handler: takes the first ten free records for handler n, without an animation, one per actor
+kind 4..13 (unk_10), each at the place of the first actor of its kind (unk_8, unk_C)
 ================
 */
 void func_80154B08( s32 n )
@@ -364,7 +363,7 @@ void func_80154B08( s32 n )
     s32             count;
     s32             i;
 
-    rec = D_80157630;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 10 ) {
@@ -374,7 +373,7 @@ void func_80154B08( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_10 = count + 4;
-            actor = func_80154AAC( count + 4 );
+            actor = Map_FindActor( count + 4 );
             rec->unk_8 = mainIface->actors[actor].body.x;
             rec->unk_C = mainIface->actors[actor].body.z;
             count++;
@@ -386,16 +385,15 @@ void func_80154B08( s32 n )
 ================
 func_80154BE0
 
-Update handler of func_80154B08's records: the actor of the record's kind bobs in z about its
-place by the cosine of the wave phase D_80158034, / 1024 while script variable 0 is 0, else
-/ 512
+Step handler of func_80154B08's records: the actor of the record's kind bobs in z about its place
+by the cosine of the wave phase D_80158034, / 1024 while script variable 0 is 0, else / 512
 ================
 */
 void func_80154BE0( progRec_t *rec )
 {
     s32 actor;
 
-    actor = func_80154AAC( rec->unk_10 );
+    actor = Map_FindActor( rec->unk_10 );
     if ( mainIface->script->vars[0].n == 0 ) {
         mainIface->actors[actor].body.z =
             rec->unk_C + mainIface->rcos( D_80158034 ) / 1024;
@@ -405,9 +403,9 @@ void func_80154BE0( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80154FF0[4] = {
-    { func_801540C4, func_801542E0 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[4] = {
+    { Map_StartBand, Map_StepBand },
     { func_801544DC, func_801545C8 },
     { func_801547EC, func_801549B8 },
     { func_80154B08, func_80154BE0 },
@@ -417,8 +415,8 @@ unkStageHandler_t D_80154FF0[4] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -426,11 +424,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80154FF0[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80154FF0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

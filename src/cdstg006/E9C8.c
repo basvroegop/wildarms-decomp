@@ -1,5 +1,5 @@
-// E9C8.c -- BIN\CDSTG.BIN entry 6, the program of map 6; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// E9C8.c -- the program of map 6, Adlehyde Castle; BIN\CDSTG.BIN entry 6; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg006/E9C8.h"
@@ -17,12 +17,12 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_8015D9E8
+Map_ResetActorsFacing
 
 Every actor of kind 0x71, 0x72, 0x73, 0x35, 0x36 or 0x67: its unk_3C.unk_22 to -1
 ================
 */
-void func_8015D9E8( void )
+void Map_ResetActorsFacing( void )
 {
     s32 i;
     s32 kind;
@@ -38,10 +38,12 @@ void func_8015D9E8( void )
 
 /*
 ================
-func_8015DA9C
+Map_ResetActorsFacing5E
+
+For a script: every actor of kind 0x5E is set to show its facing afresh (facing -1)
 ================
 */
-void func_8015DA9C( void )
+void Map_ResetActorsFacing5E( void )
 {
     s32 i;
 
@@ -54,12 +56,12 @@ void func_8015DA9C( void )
 
 /*
 ================
-func_8015DB18
+Map_SetActorsOnTouch
 
-Every actor of 18 kinds: flags 0x10008 on
+For a script: the actors of 18 kinds start their scripts on touch, from any side (flags 0x10008)
 ================
 */
-void func_8015DB18( void )
+void Map_SetActorsOnTouch( void )
 {
     s32 i;
     s32 kind;

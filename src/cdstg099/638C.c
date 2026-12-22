@@ -1,5 +1,5 @@
-// 638C.c -- BIN\CDSTG.BIN entry 99, the program of map 99; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 638C.c -- the program of map 99 (nameless: aboard Bartholomew's ship); BIN\CDSTG.BIN entry 99;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg099/638C.h"

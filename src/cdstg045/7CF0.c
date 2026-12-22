@@ -1,5 +1,5 @@
-// 7CF0.c -- BIN\CDSTG.BIN entry 45, the program of map 45; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 7CF0.c -- the program of map 45, Sand River; BIN\CDSTG.BIN entry 45; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -73,26 +73,26 @@ s32 func_80156CF0( void )
 
 /*
 ================
-func_80156D18
+Map_StartScreenTexture
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n and sets up both buffers' quad: semi-transparent (mode 2), texels 48..208 of the page
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
+and sets up both buffers' quad: semi-transparent (mode 2), texels 48..208 of the page
 ================
 */
-void func_80156D18( s32 n )
+void Map_StartScreenTexture( s32 n )
 {
     s32             i;
     s32             buf;
     progRec_t   *rec;
     POLY_FT4        *poly;
 
-    rec = D_80157750;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_80157750;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -114,20 +114,20 @@ void func_80156D18( s32 n )
 
 /*
 ================
-func_80156DF8
+Map_StepScreenTexture
 
-Update handler of func_80156D18's record: unless main's flags 0x60000000, the buffer's quad over
-the screen, into entry 1 of the fourth ordering table
+Step handler of Map_StartScreenTexture's record: unless a battle or a screen is on, the buffer's
+quad over the screen, into entry 1 of the fourth ordering table
 ================
 */
-void func_80156DF8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepScreenTexture( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
     s32         x;
     s32         y;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
@@ -140,14 +140,14 @@ void func_80156DF8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_80156EA8
+Map_StartScreenFrame
 
-Init handler: unless a record already runs handler 2, takes the first free record for handler
-n and sets up both buffers' three semi-transparent sprites (one 256 x 240, two 32 x 240, all
-from v 8), their draw mode and two texture windows (a 16-wide strip and the whole page)
+Start handler: unless a record already runs handler 2, takes the first free record for handler n
+and sets up both buffers' three semi-transparent sprites (one 256 x 240, two 32 x 240, all from v
+8), their draw mode and two texture windows (a 16-wide strip and the whole page)
 ================
 */
-void func_80156EA8( s32 n )
+void Map_StartScreenFrame( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 16, 256 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -155,13 +155,13 @@ void func_80156EA8( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_80157750;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 2 ) {
             return;
         }
     }
-    rec = D_80157750;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -198,21 +198,21 @@ void func_80156EA8( s32 n )
 
 /*
 ================
-func_80157140
+Map_StepScreenFrame
 
-Update handler of func_80156EA8's record: unless main's flags 0x40000000, adds to entry 1 of
-ordering table 3 the wide sprite at the screen offset + 32 inside the strip window, the two
-narrow ones at 0 and 288 inside the page window, and the draw mode
+Step handler of Map_StartScreenFrame's record: unless a battle is on, adds to entry 1 of ordering
+table 3 the wide sprite at the screen offset + 32 inside the strip window, the two narrow ones at
+0 and 288 inside the page window, and the draw mode
 ================
 */
-void func_80157140( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepScreenFrame( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
     s32         x;
     s32         y;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -232,18 +232,18 @@ void func_80157140( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     addPrim( ot, &D_80158158[buf] );
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80157644[2] = {
-    { func_80156D18, func_80156DF8 },
-    { func_80156EA8, func_80157140 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[2] = {
+    { Map_StartScreenTexture, Map_StepScreenTexture },
+    { Map_StartScreenFrame, Map_StepScreenFrame },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -251,31 +251,35 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80157644[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80157644[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
 
 /*
 ================
-func_801573B0
+Map_SetPushSound
+
+For a script: a pushing floor sounds with the map's sound 2
 ================
 */
-void func_801573B0( void )
+void Map_SetPushSound( void )
 {
     mainIface->requests = MAPREQ_PUSH_SOUND | SND_MAP | 0x2;
 }
 
 /*
 ================
-func_801573C8
+Map_ClearPushSound
+
+For a script: a pushing floor makes no sound any more
 ================
 */
-void func_801573C8( void )
+void Map_ClearPushSound( void )
 {
     mainIface->requests = MAPREQ_PUSH_SOUND;
 }

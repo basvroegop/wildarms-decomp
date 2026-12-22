@@ -1,4 +1,4 @@
-// AAD0.c -- BIN\CDSTG.BIN entry 66, the program of map 66; placeholder unit name (R7)
+// AAD0.c -- the program of map 66, Ka Dingel; BIN\CDSTG.BIN entry 66; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
@@ -17,10 +17,12 @@ s32 func_80159AD0( void )
 
 /*
 ================
-func_80159AF8
+Map_TeachForce
+
+For a script: teaches the party Jack's "Double Attack" (forceRecord_t.known)
 ================
 */
-void func_80159AF8( void )
+void Map_TeachForce( void )
 {
     mainIface->gameState->forces[1].known |= 8;
 }
@@ -29,9 +31,9 @@ void func_80159AF8( void )
 ================
 func_80159B20
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n and sets up both buffers' two semi-transparent shaded triangles (one corner 0xA0 0x88 0xB8,
-the others 0x20 0 0x20) and their draw mode
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
+and sets up both buffers' two semi-transparent shaded triangles (one corner 0xA0 0x88 0xB8, the
+others 0x20 0 0x20) and their draw mode
 ================
 */
 void func_80159B20( s32 n )
@@ -41,13 +43,13 @@ void func_80159B20( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_8015A480;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_8015A480;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -77,19 +79,19 @@ void func_80159B20( s32 n )
 ================
 func_80159C44
 
-Update handler of func_80159B20's record: unless main's flags 0x60000000, the buffer's two
-triangles over the screen (the bright corners top left and bottom right) and their draw mode,
-into entry 1 of the fourth ordering table
+Step handler of func_80159B20's record: unless a battle or a screen is on, the buffer's two
+triangles over the screen (the bright corners top left and bottom right) and their draw mode, into
+entry 1 of the fourth ordering table
 ================
 */
-void func_80159C44( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80159C44( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G3 *poly;
     s32     x;
     s32     y;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
@@ -106,36 +108,36 @@ void func_80159C44( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_80159D78
+Map_SetFlag
 
-Sets flag n of the game's flag words (gameFlags)
+Sets flag n of the game (gameFlags)
 ================
 */
-void func_80159D78( s32 n )
+void Map_SetFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
 ================
-func_80159DC0
+Map_ClearFlag
 
-Clears flag n of the game's flag words (gameFlags)
+Clears flag n of the game (gameFlags)
 ================
 */
-void func_80159DC0( s32 n )
+void Map_ClearFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] &= ~( 1 << ( n % 32 ) );
 }
 
 /*
 ================
-func_80159E0C
+Map_TestFlag
 
-Flag n of the game's flag words (gameFlags): -1 if set, else 0
+Flag n of the game (gameFlags): -1 if set, else 0
 ================
 */
-s32 func_80159E0C( s32 n )
+s32 Map_TestFlag( s32 n )
 {
     u32 flag;
 
@@ -145,12 +147,12 @@ s32 func_80159E0C( s32 n )
 
 /*
 ================
-func_80159E58
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80159E58( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -168,7 +170,7 @@ s32 func_80159E58( s32 kind )
 ================
 func_80159EB4
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Puts id into the first free record of the map's 32 (id 0), without an animation
 ================
 */
 void func_80159EB4( s32 id )
@@ -176,7 +178,7 @@ void func_80159EB4( s32 id )
     progRec_t *rec;
     s32 i;
 
-    rec = D_8015A480;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -198,15 +200,15 @@ void func_80159EFC( void )
 {
     s32 id;
 
-    id = func_80159E58( 0x73 );
-    if ( func_80159E0C( 0x271 ) == 0 && ( mainIface->actors[id].body.flags & BODYF_FALLING ) ) {
+    id = Map_FindActor( 0x73 );
+    if ( Map_TestFlag( 0x271 ) == 0 && ( mainIface->actors[id].body.flags & BODYF_FALLING ) ) {
         mainIface->actors[id].state = 8;
-        func_80159D78( 0x271 );
+        Map_SetFlag( 0x271 );
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015A43C[2] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[2] = {
     { func_80159B20, func_80159C44 },
     { func_80159EB4, func_80159EFC },
 };
@@ -215,8 +217,8 @@ unkStageHandler_t D_8015A43C[2] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -224,24 +226,24 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015A43C[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015A43C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
 
 /*
 ================
-func_8015A020
+Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
-void func_8015A020( void )
+void Map_ProjectActors( void )
 {
     s32 n;
     s32 kind;
@@ -255,7 +257,7 @@ void func_8015A020( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_80159E58( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags |= 2;
     }
@@ -263,13 +265,13 @@ void func_8015A020( void )
 
 /*
 ================
-func_8015A0D8
+Map_FlattenActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and clears
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and draws them flat again (animation flag 2 off; see Map_ProjectActors)
 ================
 */
-void func_8015A0D8( void )
+void Map_FlattenActors( void )
 {
     s32 n;
     s32 kind;
@@ -283,7 +285,7 @@ void func_8015A0D8( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_80159E58( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags &= ~2;
     }

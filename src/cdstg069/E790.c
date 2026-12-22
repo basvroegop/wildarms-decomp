@@ -1,4 +1,4 @@
-// E790.c -- BIN\CDSTG.BIN entry 69, the program of map 69; placeholder unit name (R7)
+// E790.c -- the program of map 69, Malduke; BIN\CDSTG.BIN entry 69; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
@@ -26,10 +26,12 @@ void func_8015D7B4( void )
 
 /*
 ================
-func_8015D7D8
+Map_SetHurtSound
+
+For a script: a hurting floor sounds with the map's sound 14
 ================
 */
-void func_8015D7D8( void )
+void Map_SetHurtSound( void )
 {
     mainIface->requests = MAPREQ_HURT_SOUND | SND_MAP | 0xE;
 }

@@ -1,5 +1,5 @@
-// AF4C.c -- BIN\CDSTG.BIN entry 54, the program of map 54; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// AF4C.c -- the program of map 54, Dragon Shrine; BIN\CDSTG.BIN entry 54; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg054/AF4C.h"
@@ -17,13 +17,13 @@ int main( int argc, char **argv )
 
 /*
 ================
-func_80159F6C
+Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
-void func_80159F6C( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 

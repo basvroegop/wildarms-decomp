@@ -1,13 +1,14 @@
 // 103D0.c -- the unit every map program of BIN\CDSTG.BIN links last (the same bytes in all 127,
-// relocations aside): small helpers on the game state, reached through WILDARMS.EXE's interface
-// table. One file, built for each program (config/cdstg<nnn>.yaml: dir: ../cdstg000); placeholder
-// unit name (R7). Boundaries and evidence: reports/overlays.md.
+// relocations aside): what the scripts of any map may ask or do through opcode 24 (CallCode): where
+// the leader faces or dashes, a chest or not, an inn's rest and a cure. One file, built for each
+// program (config/cdstg<nnn>.yaml: dir: ../cdstg000); placeholder unit name (R7), its functions
+// and data have invented names (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "cdstg000/103D0.h"
 
-// the step func_8015F45C adds to a character's unk_1C: row 0 at 4, row 1 at 0, row 2 between;
-// the column is rand() & 0xF
-s8 D_8015F6DC[3][16] = {
+// the step Map_RestParty adds to a character's luck (condition, 0..4), by row: 0 at 4 (it can only
+// go down), 1 at 0 (only up), 2 between; the column is rand() & 0xF
+s8 restLuckSteps[3][16] = {
     { 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1 },
     { 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0 },
     { 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, 0 },
@@ -15,40 +16,49 @@ s8 D_8015F6DC[3][16] = {
 
 /*
 ================
-func_8015F3D0
+Map_GetLeaderDir
+
+The direction the party leader faces, for a script (the chest scripts of many maps test it for 6)
 ================
 */
-s32 func_8015F3D0( void )
+s32 Map_GetLeaderDir( void )
 {
     return mainIface->gameState->leader->body.dir;
 }
 
 /*
 ================
-func_8015F3F8
+Map_GetDashState
+
+The state of the leader's dash, for a script
 ================
 */
-s32 func_8015F3F8( void )
+s32 Map_GetDashState( void )
 {
     return mainIface->gameState->player->dash.state;
 }
 
 /*
 ================
-func_8015F420
+Map_IsActorChest
+
+Whether the script's actor is a chest (0 if not)
 ================
 */
-u32 func_8015F420( void )
+u32 Map_IsActorChest( void )
 {
     return mainIface->actors[mainIface->map->actor].flags & ACTF_CHEST;
 }
 
 /*
 ================
-func_8015F45C
+Map_RestParty
+
+A night at an inn: every character of the party gets its HP (unless it has Disease) and MP back,
+and its luck goes up or down by one step, by chance
 ================
 */
-void func_8015F45C( void )
+void Map_RestParty( void )
 {
     gameState_t *game;
     s32 i;
@@ -66,7 +76,7 @@ void func_8015F45C( void )
         }
         game->chars[id].mp = game->chars[id].maxMp;
         row = ( game->chars[id].condition == 4 ) ? 0 : ( game->chars[id].condition == 0 ) ? 1 : 2;
-        game->chars[id].condition += D_8015F6DC[row][mainIface->rand() & 0xF];
+        game->chars[id].condition += restLuckSteps[row][mainIface->rand() & 0xF];
         if ( game->chars[id].condition >= 5 ) {
             game->chars[id].condition = 4;
         }
@@ -78,10 +88,12 @@ void func_8015F45C( void )
 
 /*
 ================
-func_8015F5C4
+Map_CureParty
+
+Clears every state of the party's characters
 ================
 */
-void func_8015F5C4( void )
+void Map_CureParty( void )
 {
     gameState_t *game;
     s32 i;

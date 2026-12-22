@@ -5,9 +5,9 @@
 
 #include "cdstg/cdstg.h"
 
-void func_801562BC( void );
-void func_80156368( void );
-void func_80156328( void );
+void Map_PushTouchedActor( void );
+void Map_HealParty( void );
+void Map_PlaceRudyOffMap( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG023_729C_H */

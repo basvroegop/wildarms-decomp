@@ -1,5 +1,5 @@
-// E844.c -- BIN\CDSTG.BIN entry 2, the program of map 2; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// E844.c -- the program of map 2, Surf Village; BIN\CDSTG.BIN entry 2; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -7,20 +7,20 @@
 
 /*
 ================
-func_8015D844
+Map_StartSwayRisers
 
-Init handler: takes the first eight free records for handler n, each at a random place
-(x 96..223, y 240..367) with a random sideways step (16..79, either way, in unk_1A) and speed
-(16..47), and its own animation record (resource 400, entry 55; as cdstg000's func_8015E404)
+Start handler: takes the first eight free records for handler n, each at a random place (x
+96..223, y 240..367) with a random sideways step (16..79, either way, in unk_1A) and speed
+(16..47), and its own animation record (resource 400, entry 55; as cdstg000's Map_StartSwayRisers)
 ================
 */
-void func_8015D844( s32 n )
+void Map_StartSwayRisers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
     s32             i;
 
-    rec = D_8015E9F8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 8 ) {
@@ -35,7 +35,7 @@ void func_8015D844( s32 n )
             count++;
             rec->unk_16 = ( mainIface->rand() & 0x1F ) + 16;
             rec->unk_1C = 0;
-            rec->anim = &D_8015EDF8[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 2;
             rec->anim->resId = 400;
@@ -47,15 +47,15 @@ void func_8015D844( s32 n )
 
 /*
 ================
-func_8015D9E8
+Map_StepSwayRisers
 
-Update handler: unless main's flags 0xE0000004, the record moves: below y 240 against the
-game's unk_410 step first, then x by unk_14 / 16 times unk_1A (unk_14 going down by one a
-frame), y by its speed unk_16 in 16ths (the fraction kept in unk_1C); its animation follows,
-and the record ends above y -32 or when its id is negative
+Step handler: unless the debug view, a battle, a screen or the menu is on, the record moves: below
+y 240 against the game's unk_410 step first, then x by unk_14 / 16 times unk_1A (unk_14 going down
+by one a frame), y by its speed unk_16 in 16ths (the fraction kept in unk_1C); its animation
+follows, and the record ends above y -32 or when its id is negative
 ================
 */
-void func_8015D9E8( progRec_t *rec )
+void Map_StepSwayRisers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -82,20 +82,21 @@ void func_8015D9E8( progRec_t *rec )
 
 /*
 ================
-func_8015DB10
+Map_StartTopShade
 
-Init handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
-and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's func_8015F3C4)
+Start handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
+and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's
+Map_StartScreenShade)
 ================
 */
-void func_8015DB10( s32 n )
+void Map_StartTopShade( s32 n )
 {
     progRec_t *rec;
     POLY_G4 *poly;
     s32 i;
     s32 buf;
 
-    rec = D_8015E9F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -118,14 +119,14 @@ void func_8015DB10( s32 n )
 
 /*
 ================
-func_8015DBB8
+Map_StepTopShade
 
-Update handler: draws func_8015DB10's quad over the whole screen, the top corners at grey
-unk_14 / 16 and the bottom ones black, into entry 1 of the third ordering table; for 64 frames
-unk_14 goes up by 22 a frame
+Step handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey unk_14
+/ 16 and the bottom ones black, into entry 1 of the third ordering table; for 64 frames unk_14
+goes up by 22 a frame
 ================
 */
-void func_8015DBB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -134,7 +135,7 @@ void func_8015DBB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     c;
 
     poly = &D_8015F400[buf];
-    ot = &arg->unk_0[2][1];
+    ot = &arg->ot[2][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     c = rec->unk_14 / 16;
@@ -153,18 +154,18 @@ void func_8015DBB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_8015DCFC
+Map_StartGreyMap
 
-Init handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with unk_10
 cleared
 ================
 */
-void func_8015DCFC( s32 n )
+void Map_StartGreyMap( s32 n )
 {
     progRec_t   *rec;
     s32             i;
 
-    rec = D_8015E9F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -177,10 +178,13 @@ void func_8015DCFC( s32 n )
 
 /*
 ================
-func_8015DD48
+Map_StepGreyMap
+
+Fades the map's colour tables towards grey, a quarter of a step a frame, the record's unk_10
+counting 0..60; once the effect is turned off (id < 0) it fades them back and ends
 ================
 */
-void func_8015DD48( progRec_t *rec )
+void Map_StepGreyMap( progRec_t *rec )
 {
     u16 *src;
     u16 *dst;
@@ -222,7 +226,7 @@ void func_8015DD48( progRec_t *rec )
             continue;
         }
         n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
-        dst = D_8015E5E0;
+        dst = greyClut;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         for ( k = 0; k < n; k++ ) {
             r = *src & 0x1F;
@@ -267,25 +271,25 @@ void func_8015DD48( progRec_t *rec )
             }
             *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
         }
-        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015E5E0 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)greyClut );
         mainIface->DrawSync( 0 );
         loaded++;
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015E598[3] = {
-    { func_8015D844, func_8015D9E8 },
-    { func_8015DB10, func_8015DBB8 },
-    { func_8015DCFC, func_8015DD48 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
+    { Map_StartSwayRisers, Map_StepSwayRisers },
+    { Map_StartTopShade, Map_StepTopShade },
+    { Map_StartGreyMap, Map_StepGreyMap },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -293,11 +297,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015E598[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015E598[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
@@ -315,13 +319,13 @@ void func_8015E090( void )
 
 /*
 ================
-func_8015E098
+Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
-void func_8015E098( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -333,10 +337,12 @@ void func_8015E098( void )
 
 /*
 ================
-func_8015E104
+Map_PlaceRudy
+
+For a script: puts Rudy (character 0) at a place on map 0, facing down
 ================
 */
-void func_8015E104( void )
+void Map_PlaceRudy( void )
 {
     mainIface->gameState->charMaps[0] = 0;
     mainIface->gameState->places[0].body.x = 0x638;
@@ -346,10 +352,12 @@ void func_8015E104( void )
 
 /*
 ================
-func_8015E144
+Map_ToggleActorsHeld
+
+For a script: lets the actors stand still, or move again (RUNF_ACTORS_HELD)
 ================
 */
-void func_8015E144( void )
+void Map_ToggleActorsHeld( void )
 {
     mainIface->requests = MAPREQ_TOGGLE_RUNF | RUNF_ACTORS_HELD;
 }
@@ -366,14 +374,14 @@ s16 func_8015E15C( void )
 
 /*
 ================
-func_8015E184
+Map_RestoreMapCluts
 
 Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap's unk_38 in use (x not
-negative), the next 256-entry CLUT of the map data is copied to D_8015E7E0 and loaded into it
-(func_8015DD48 loads them faded to grey)
+negative), the next 256-entry CLUT of the map data is copied to mapClut and loaded into it
+(Map_StepGreyMap loads them faded to grey)
 ================
 */
-void func_8015E184( void )
+void Map_RestoreMapCluts( void )
 {
     s32 i;
     s32 n;
@@ -389,11 +397,11 @@ void func_8015E184( void )
         }
         n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
-        dst = D_8015E7E0;
+        dst = mapClut;
         for ( k = 0; k < n; k++ ) {
             *dst++ = *src++;
         }
-        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015E7E0 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)mapClut );
         mainIface->DrawSync( 0 );
         loaded++;
     }
@@ -401,22 +409,24 @@ void func_8015E184( void )
 
 /*
 ================
-func_8015E298
+Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 5
 ================
 */
-void func_8015E298( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0x5;
 }
 
 /*
 ================
-func_8015E2B0
+Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
-void func_8015E2B0( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

@@ -5,13 +5,13 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_8015C4D8( s32 kind );
-void func_8015C64C( void );
-void func_8015C534( void );
-void func_8015C43C( void );
-void func_8015C624( void );
-void func_8015C638( void );
-void func_8015C60C( void );
+s32  Map_FindActor( s32 kind );
+void Map_HealParty( void );
+void Map_ProjectActors( void );
+void Map_PlaceParty( void );
+void Map_ResetStepSound( void );
+void Map_SetFootprintSound( void );
+void Map_SetStepSound( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG063_D43C_H */

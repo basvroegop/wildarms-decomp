@@ -1,4 +1,4 @@
-// DFF4.c -- BIN\CDSTG.BIN entry 5, the program of map 5; placeholder unit name (R7)
+// DFF4.c -- the program of map 5, Adlehyde; BIN\CDSTG.BIN entry 5; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
@@ -160,12 +160,12 @@ s32 func_8015D208( void )
 
 /*
 ================
-func_8015D230
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_8015D230( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -324,9 +324,9 @@ s32 func_8015D3E8( void )
 ================
 func_8015D61C
 
-Init handler: takes the first 22 free records for handler n, each spreading from (0x180, 0x290)
-in its own direction (the count times 0xBA) at a random speed of 0..28 (twice that in x), 20 frames,
-with its own animation record (resource 400, entry 15) at that place on the screen
+Start handler: takes the first 22 free records for handler n, each spreading from (0x180, 0x290)
+in its own direction (the count times 0xBA) at a random speed of 0..28 (twice that in x), 20
+frames, with its own animation record (resource 400, entry 15) at that place on the screen
 ================
 */
 void func_8015D61C( s32 n )
@@ -338,7 +338,7 @@ void func_8015D61C( s32 n )
     s32                 i;
 
     layer = mainIface->layers[0];
-    rec = D_801601F8;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 22 ) {
@@ -354,7 +354,7 @@ void func_8015D61C( s32 n )
             rec->unk_1C = 0x290;
             rec->unk_14 = 0;
             rec->unk_16 = 0;
-            rec->anim = &D_801605F8[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 0;
             rec->anim->resId = 400;
@@ -371,10 +371,10 @@ void func_8015D61C( s32 n )
 ================
 func_8015D838
 
-Update handler: unless main's flags 0xE0000004, ends the record once its frames unk_10 have run
-out; else keeps the animation at the record's place (unk_1A, unk_1C) plus its offset (unk_14,
-unk_16, in 16ths) on the screen and moves the offset by the step (unk_8, unk_C; as cdstg076's
-func_801558B4)
+Step handler: unless the debug view, a battle, a screen or the menu is on, ends the record once
+its frames unk_10 have run out; else keeps the animation at the record's place (unk_1A, unk_1C)
+plus its offset (unk_14, unk_16, in 16ths) on the screen and moves the offset by the step (unk_8,
+unk_C; as cdstg076's func_801558B4)
 ================
 */
 void func_8015D838( progRec_t *rec )
@@ -397,19 +397,19 @@ void func_8015D838( progRec_t *rec )
 
 /*
 ================
-func_8015D904
+Map_StartDrifters
 
 Starts up to 8 free records of the map's 32 with id: random unk_14 and unk_16 (rsin( 0x600 ) times
 1..4, / 1024, times 16), the slot in unk_18 and a random delay of 1..64 frames in unk_1E
 ================
 */
-void func_8015D904( s32 id )
+void Map_StartDrifters( s32 id )
 {
     progRec_t *rec;
     s32 n;
     s32 i;
 
-    rec = D_801601F8;
+    rec = mapRecs;
     n = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( n >= 8 ) {
@@ -433,15 +433,15 @@ void func_8015D904( s32 id )
 
 /*
 ================
-func_8015DAB4
+Map_StepDrifters
 
 A drifting particle: after its delay unk_1E it takes animation record unk_18 at a random place;
-then it moves by unk_14 / unk_16 (in 1/64) against the player's step, and starts again at the
-top (or the record ends, when unk_4 is negative) once it leaves the screen (cdstg027's
-func_8015EECC with entry 9)
+then it moves by unk_14 / unk_16 (in 1/64) against the player's step, and starts again at the top
+(or the record ends, when id is negative) once it leaves the screen (cdstg027's Map_StepDrifters
+with entry 9)
 ================
 */
-void func_8015DAB4( progRec_t *rec )
+void Map_StepDrifters( progRec_t *rec )
 {
     fldAnim_t *anim;
 
@@ -450,7 +450,7 @@ void func_8015DAB4( progRec_t *rec )
     }
     if ( rec->unk_1E != 0 ) {
         if ( --rec->unk_1E == 0 ) {
-            anim = &D_801605F8[rec->unk_18];
+            anim = &mapRecAnims[rec->unk_18];
             rec->anim = anim;
             anim->flags = 0x1000;
             rec->anim->depth = 1;
@@ -482,19 +482,18 @@ void func_8015DAB4( progRec_t *rec )
 
 /*
 ================
-func_8015DD40
+Map_StartRedFlicker
 
-Init handler: takes the first free record for handler n, brightness 128 moving by 1 (turning
-by -1), and starts main's colour fade (mapTint) at (160, 128, 128) (as cdstg068's
-func_801539D8)
+Start handler: takes the first free record for handler n, brightness 128 moving by 1 (turning by
+-1), and starts the map's tint (mapTint) at (160, 128, 128) (as cdstg068's Map_StartTintFlicker)
 ================
 */
-void func_8015DD40( s32 n )
+void Map_StartRedFlicker( s32 n )
 {
     progRec_t   *rec;
     s32             i;
 
-    rec = D_801601F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -514,14 +513,14 @@ void func_8015DD40( s32 n )
 
 /*
 ================
-func_8015DDF8
+Map_StepRedFlicker
 
-Update handler: moves the brightness unk_14 by unk_18 and turns back (at once or twice unk_16,
-at random) once it leaves 104..128; the last two components of main's colour fade get it (as
-cdstg081's func_801556B0)
+Step handler: moves the brightness unk_14 by unk_18 and turns back (at once or twice unk_16, at
+random) once it leaves 104..128; the last two components of the map's tint (mapTint) get it (as
+cdstg081's Map_StepRedFlicker)
 ================
 */
-void func_8015DDF8( progRec_t *rec )
+void Map_StepRedFlicker( progRec_t *rec )
 {
     mapTint_t *fade;
 
@@ -560,12 +559,12 @@ void func_8015DF10( fldActor_t *actor )
 
 /*
 ================
-func_8015DFBC
+Map_IsActorAnimDone
 
 1 once the actor's animation has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_8015DFBC( fldActor_t *actor )
+s32 Map_IsActorAnimDone( fldActor_t *actor )
 {
     fldAnimEntry_t *entry;
     s32 done;
@@ -583,13 +582,12 @@ s32 func_8015DFBC( fldActor_t *actor )
 ================
 func_8015E008
 
-Actor behaviour (state unk_8D, timer unk_8E, resource 400): waits for script variable 36 to be
-1, then plays entry 13; puts itself on a random tile (func_8015DF10) with entry 11 and main's
-flags 0x1040002, plays entry 12 on its own layer 0 for 16..64 frames, comes back on layer 1
-with entry 13 and plays it out, then waits 8..64 frames and starts over at the random tile.
-State 0x45 (main's) restarts it at the come-back, in a loop of its own (10..11) while script
-variable 36 is 3; state 12 puts it at x (kind * 16 - 0x3F8), z 0x3AC with entry 11, and state
-13 back to 0 with entry 14
+Actor behaviour (state unk_8D, timer unk_8E, resource 400): waits for script variable 36 to be 1,
+then plays entry 13; puts itself on a random tile (func_8015DF10) with entry 11 and the map's
+sound 2, plays entry 12 on its own layer 0 for 16..64 frames, comes back on layer 1 with entry 13
+and plays it out, then waits 8..64 frames and starts over at the random tile. State 0x45 (main's)
+restarts it at the come-back, in a loop of its own (10..11) while script variable 36 is 3; state
+12 puts it at x (kind * 16 - 0x3F8), z 0x3AC with entry 11, and state 13 back to 0 with entry 14
 ================
 */
 void func_8015E008( s32 n, fldActor_t *actor )
@@ -613,7 +611,7 @@ void func_8015E008( s32 n, fldActor_t *actor )
         }
         break;
     case 1:
-        if ( func_8015DFBC( actor ) ) {
+        if ( Map_IsActorAnimDone( actor ) ) {
             actor->stage++;
         }
         break;
@@ -626,7 +624,7 @@ void func_8015E008( s32 n, fldActor_t *actor )
         mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x2;
         break;
     case 3:
-        if ( func_8015DFBC( actor ) ) {
+        if ( Map_IsActorAnimDone( actor ) ) {
             actor->anim.resId = 400;
             actor->anim.entry = 12;
             actor->body.flags |= BODYF_PASSES_LEADER;
@@ -648,7 +646,7 @@ void func_8015E008( s32 n, fldActor_t *actor )
         break;
     case 5:
     case 11:
-        if ( func_8015DFBC( actor ) ) {
+        if ( Map_IsActorAnimDone( actor ) ) {
             if ( mainIface->script->vars[36].n != 3 || actor->stage == 11 ) {
                 actor->timer = ( mainIface->rand() % 8 + 1 ) * 8;
                 actor->stage++;
@@ -672,7 +670,7 @@ void func_8015E008( s32 n, fldActor_t *actor )
         actor->stage++;
         break;
     case 13:
-        if ( func_8015DFBC( actor ) ) {
+        if ( Map_IsActorAnimDone( actor ) ) {
             actor->anim.resId = 400;
             actor->anim.entry = 14;
             actor->stage = 0;
@@ -686,7 +684,7 @@ void func_8015E008( s32 n, fldActor_t *actor )
 ================
 func_8015E358
 
-Init handler: takes the first free record for handler n (unk_C 0x800, the rest cleared) and sets
+Start handler: takes the first free record for handler n (unk_C 0x800, the rest cleared) and sets
 up both buffers' two semi-transparent textured quads side by side (96 and 56 texels wide)
 ================
 */
@@ -697,7 +695,7 @@ void func_8015E358( s32 n )
     POLY_FT4        *poly;
     s32             buf;
 
-    rec = D_801601F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -734,14 +732,14 @@ void func_8015E358( s32 n )
 ================
 func_8015E480
 
-Update handler of func_8015E358's record (state unk_10): the left quad turns (unk_C, 256 per
-frame) about the screen's middle and opens (half size 48 / 4096 and 1 / 256 of the sine of unk_8,
-16 per frame) until unk_8 passes 0x400; its corners stay in D_80160BFC..D_80160C18. Then it
-fades out by 2 from 128 there; then the right quad fades out by 2 from (132, 74), its place
-(unk_14, unk_16) moving by the view's origin every frame, and the record ends
+Step handler of func_8015E358's record (state unk_10): the left quad turns (unk_C, 256 per frame)
+about the screen's middle and opens (half size 48 / 4096 and 1 / 256 of the sine of unk_8, 16 per
+frame) until unk_8 passes 0x400; its corners stay in D_80160BFC..D_80160C18. Then it fades out by
+2 from 128 there; then the right quad fades out by 2 from (132, 74), its place (unk_14, unk_16)
+moving by the view's origin every frame, and the record ends
 ================
 */
-void func_8015E480( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015E480( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -754,7 +752,7 @@ void func_8015E480( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
     s32         c;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     cx = mainIface->settings->screenX;
     cy = mainIface->settings->screenY;
     switch ( rec->unk_10 ) {
@@ -825,18 +823,18 @@ void func_8015E480( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 ================
 func_8015EBB8
 
-Update handler of func_8015E358's record (state unk_10): the left quad slides in from the right
-edge over 32 frames (104 / 16 per frame, its x in D_80160BFC), then fades out by 2 from 128
-where it came to rest; then the right quad the same (94 / 16 per frame), and the record ends
+Step handler of func_8015E358's record (state unk_10): the left quad slides in from the right edge
+over 32 frames (104 / 16 per frame, its x in D_80160BFC), then fades out by 2 from 128 where it
+came to rest; then the right quad the same (94 / 16 per frame), and the record ends
 ================
 */
-void func_8015EBB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015EBB8( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
     s32         c;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     switch ( rec->unk_10 ) {
     case 0:
         D_80160BFC = 320 - rec->unk_14 * 104 / 16;
@@ -893,18 +891,18 @@ void func_8015EBB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 ================
 func_8015EEC0
 
-Update handler of func_8015E358's record (state unk_10): the left quad rises out of the line
-y = 106 over 32 frames, its texture following (its height in D_80160C04), then fades out by 2
-from 128; then the right quad the same, and the record ends
+Step handler of func_8015E358's record (state unk_10): the left quad rises out of the line y = 106
+over 32 frames, its texture following (its height in D_80160C04), then fades out by 2 from 128;
+then the right quad the same, and the record ends
 ================
 */
-void func_8015EEC0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015EEC0( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
     s32         c;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     switch ( rec->unk_10 ) {
     case 0:
         poly = &D_801601A8[buf];
@@ -959,12 +957,12 @@ void func_8015EEC0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_8015F294
+Map_RollQuadStep
 
 Gives quad i a random step: 1..3 in x and y, none in z
 ================
 */
-void func_8015F294( s32 i )
+void Map_RollQuadStep( s32 i )
 {
     D_80160FC8[i].vx = mainIface->rand() % 3 + 1;
     D_80160FC8[i].vy = mainIface->rand() % 3 + 1;
@@ -973,31 +971,31 @@ void func_8015F294( s32 i )
 
 /*
 ================
-func_8015F35C
+Map_ResetQuad
 
 Starts quad i again: at a random point of the screen (x -160..159, y -120..119), 512 deep, with
-a new step (func_8015F294)
+a new step (Map_RollQuadStep)
 ================
 */
-void func_8015F35C( s32 i )
+void Map_ResetQuad( s32 i )
 {
     D_80160D78[i].vx = mainIface->rand() % 320 - 160;
     D_80160D78[i].vy = mainIface->rand() % 240 - 120;
     D_80160D78[i].vz = 512;
-    func_8015F294( i );
+    Map_RollQuadStep( i );
 }
 
 /*
 ================
-func_8015F44C
+Map_StartTumblingQuads
 
-Init handler: unless a record already runs handler 9, takes the first free record for handler
-n, clears the three turns and sets up the 32 quads: started by func_8015F35C, at scale 1,
-unturned, each with a random colour of D_801600F0 and a semi-transparent quad per buffer, and
-both buffers' draw mode
+Start handler: unless a record already runs handler 9, takes the first free record for handler n,
+clears the three turns and sets up the 32 quads: started by Map_ResetQuad, at scale 1, unturned,
+each with a random colour of D_801600F0 and a semi-transparent quad per buffer, and both buffers'
+draw mode
 ================
 */
-void func_8015F44C( s32 n )
+void Map_StartTumblingQuads( s32 n )
 {
     progRec_t   *rec;
     POLY_F4         *poly;
@@ -1006,13 +1004,13 @@ void func_8015F44C( s32 n )
     s32             k;
     s32             c;
 
-    rec = D_801601F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 9 ) {
             return;
         }
     }
-    rec = D_801601F8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -1026,7 +1024,7 @@ void func_8015F44C( s32 n )
             for ( k = 0; k < 32; k++ ) {
                 c = mainIface->rand() % 7;
                 for ( buf = 0; buf < 2; buf++ ) {
-                    func_8015F35C( k );
+                    Map_ResetQuad( k );
                     D_80160C78[k].vx = 0x1000;
                     D_80160C78[k].vy = 0x1000;
                     D_80160C78[k].vz = 0x1000;
@@ -1045,17 +1043,17 @@ void func_8015F44C( s32 n )
 
 /*
 ================
-func_8015F6AC
+Map_StepTumblingQuads
 
-Update handler: the 32 quads. Each one is placed in the view: its point turned by D_801610C8,
-then the turn D_80160C70, its own turn D_80160E98 and scale D_80160C78 about it (as cdstg098's
-func_801588EC); its quad goes into entry 1 of the fourth ordering table. Unless main's flag
-0x4, it moves by its step against the player's, its turn moves on by a random 0..56 about x
-and y, and past x +-176 or y +-136 it comes in again from the other side with a new step. The
-draw mode goes in last
+Step handler: the 32 quads. Each one is placed in the view: its point turned by D_801610C8, then
+the turn D_80160C70, its own turn D_80160E98 and scale D_80160C78 about it (as cdstg098's
+Map_StepFlakes); its quad goes into entry 1 of the fourth ordering table. Unless the menu is on,
+it moves by its step against the player's, its turn moves on by a random 0..56 about x and y, and
+past x +-176 or y +-136 it comes in again from the other side with a new step. The draw mode goes
+in last
 ================
 */
-void func_8015F6AC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepTumblingQuads( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_F4 *poly;
@@ -1063,7 +1061,7 @@ void func_8015F6AC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     dz;
     s32     i;
 
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     dx = mainIface->gameState->player->stepX;
     dz = mainIface->gameState->player->stepZ;
     mainIface->RotMatrix( &D_801610C8, &D_801610E0 );
@@ -1123,44 +1121,44 @@ void func_8015F6AC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
         D_80160E98[i].vy += mainIface->rand() % 8 * 8;
         if ( D_80160D78[i].vx > 176 ) {
             D_80160D78[i].vx = -176;
-            func_8015F294( i );
+            Map_RollQuadStep( i );
         }
         if ( D_80160D78[i].vx < -176 ) {
             D_80160D78[i].vx = 176;
-            func_8015F294( i );
+            Map_RollQuadStep( i );
         }
         if ( D_80160D78[i].vy > 136 ) {
             D_80160D78[i].vy = -136;
-            func_8015F294( i );
+            Map_RollQuadStep( i );
         }
         if ( D_80160D78[i].vy < -136 ) {
             D_80160D78[i].vy = 136;
-            func_8015F294( i );
+            Map_RollQuadStep( i );
         }
     }
     addPrim( ot, &D_80161100[buf] );
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8016012C[9] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[9] = {
     { func_8015D61C, func_8015D838 },
-    { func_8015D904, func_8015DAB4 },
-    { func_8015DD40, func_8015DDF8 },
+    { Map_StartDrifters, Map_StepDrifters },
+    { Map_StartRedFlicker, Map_StepRedFlicker },
     { NULL, func_8015E008 },
     { NULL, func_8015E008 },
     { func_8015E358, func_8015E480 },
     { func_8015E358, func_8015EBB8 },
     { func_8015E358, func_8015EEC0 },
-    { func_8015F44C, func_8015F6AC },
+    { Map_StartTumblingQuads, Map_StepTumblingQuads },
 };
 
 /*
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -1168,13 +1166,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_8016012C[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_8016012C[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8016012C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

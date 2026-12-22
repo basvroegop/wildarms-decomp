@@ -1,5 +1,5 @@
-// D04C.c -- BIN\CDSTG.BIN entry 20, the program of map 20; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// D04C.c -- the program of map 20, Curan Abbey; BIN\CDSTG.BIN entry 20; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -7,15 +7,15 @@
 
 /*
 ================
-func_8015C04C
+Map_StartSpriteField
 
-Init handler: unless a record already runs handler 1, takes the first 15 free records for
-handler n, one per place of D_8015CEC4 (its index in unk_10, x and y in 16ths in unk_8 and unk_C,
-its kind in unk_1A), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with
-the texture area of its kind
+Start handler: unless a record already runs handler 1, takes the first 15 free records for handler
+n, one per place of fieldSprites (its index in unk_10, x and y in 16ths in unk_8 and unk_C, its kind
+in unk_1A), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with the
+texture area of its kind
 ================
 */
-void func_8015C04C( s32 n )
+void Map_StartSpriteField( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
@@ -24,13 +24,13 @@ void func_8015C04C( s32 n )
     s32             kind;
     s32             buf;
 
-    rec = D_8015D850;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_8015D850;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 15 ) {
@@ -40,9 +40,9 @@ void func_8015C04C( s32 n )
             rec->id = n;
             rec->anim = NULL;
             rec->unk_10 = count;
-            rec->unk_8 = D_8015CEC4[count].unk_0 << 4;
-            rec->unk_C = D_8015CEC4[count].unk_2 << 4;
-            kind = D_8015CEC4[count].unk_4;
+            rec->unk_8 = fieldSprites[count].x << 4;
+            rec->unk_C = fieldSprites[count].y << 4;
+            kind = fieldSprites[count].kind;
             rec->unk_1A = kind;
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2D
@@ -64,23 +64,23 @@ void func_8015C04C( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", func_8015C240);
+INCLUDE_ASM("asm/cdstg020/nonmatchings/D04C", Map_StepSpriteField);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_8015C240
+Map_StepSpriteField
 
-Update handler of func_8015C04C's records: the record's sprite, at its place in 16ths less
-(128, 64) from the view's origin, into entry 511 of the first ordering table; unless main's
-flags 0x404, the place then moves against the player's step (times 16, plus 4) and wraps around
-at 0x1C00 by 0x1400. A record with a negative id ends
+Step handler of Map_StartSpriteField's records: the record's sprite, at its place in 16ths less
+(128, 64) from the view's origin, into entry 511 of the first ordering table; unless the menu or
+RUNF_ACTORS_HELD is on, the place then moves against the player's step (times 16, plus 4) and
+wraps around at 0x1C00 by 0x1400. A record with a negative id ends
 
 Parked: the constant association is solved (div - 128 + x keeps x - 128 together, unk_8 - 4 -
 step * 16 keeps step * 16 + 4; the old draft's locals and interface copy are gone); one
 register choice is left: retail loads kind right after unk_10 into the register it shifts in
 place (t0, before x and y), this source later into another, which costs a delay slot (the same
-in cdstg003's twin func_8015BDA0). Declaration orders and kind first were compiled
+in cdstg003's twin Map_StepSpriteField). Declaration orders and kind first were compiled
 Lane 105: kind's register follows the evaluation order of x1, not kind's statement: retail
 loads w (kind * 8) after x1's division, so the sum came first; with w first (w + ( ... )), the
 draft's, GCC gives kind v1 and the load sits late. 54 term orders of x1 compiled: sum-first
@@ -91,7 +91,7 @@ Permuter (control, from that state): exact only with a ( long long ) cast on x1'
 (Section F, not taken)
 ================
 */
-void func_8015C240( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -99,7 +99,7 @@ void func_8015C240( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
     s32         kind;
 
-    ot = &arg->unk_0[0][511];
+    ot = &arg->ot[0][511];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( rec->id < 0 ) {
@@ -137,20 +137,21 @@ void func_8015C240( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_8015C4D8
+Map_StartTopShade
 
-Init handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
-and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's func_8015F3C4)
+Start handler: takes the first free record for handler n, with unk_0, unk_14 and unk_10 cleared,
+and sets up both buffers' semi-transparent quad and its draw mode (as cdstg027's
+Map_StartScreenShade)
 ================
 */
-void func_8015C4D8( s32 n )
+void Map_StartTopShade( s32 n )
 {
     progRec_t *rec;
     POLY_G4 *poly;
     s32 i;
     s32 buf;
 
-    rec = D_8015D850;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -173,14 +174,14 @@ void func_8015C4D8( s32 n )
 
 /*
 ================
-func_8015C580
+Map_StepTopShade
 
-Update handler: draws func_8015C4D8's quad over the whole screen, the top corners at grey
-unk_14 / 16 and the bottom ones black, into entry 1 of the fourth ordering table; for 64 frames
-unk_14 goes up by 22 a frame (cdstg002's func_8015DBB8 with another table)
+Step handler: draws Map_StartTopShade's quad over the whole screen, the top corners at grey unk_14
+/ 16 and the bottom ones black, into entry 1 of the fourth ordering table; for 64 frames unk_14
+goes up by 22 a frame (cdstg002's Map_StepTopShade with another table)
 ================
 */
-void func_8015C580( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -189,7 +190,7 @@ void func_8015C580( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     c;
 
     poly = &D_8015E258[buf];
-    ot = &arg->unk_0[3][1];
+    ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     c = rec->unk_14 / 16;
@@ -208,18 +209,18 @@ void func_8015C580( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_8015C6C4
+Map_StartGreyMap
 
-Init handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with unk_10
 cleared
 ================
 */
-void func_8015C6C4( s32 n )
+void Map_StartGreyMap( s32 n )
 {
     progRec_t   *rec;
     s32             i;
 
-    rec = D_8015D850;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -232,13 +233,13 @@ void func_8015C6C4( s32 n )
 
 /*
 ================
-func_8015C710
+Map_StepGreyMap
 
-Fades the map's colour tables toward grey and back: the record's unk_10 counts 0..60 (back to
-0 and the record off when its unk_4 is negative); the colours move a quarter of it per step
+Fades the map's colour tables towards grey, a quarter of a step a frame, the record's unk_10
+counting 0..60; once the effect is turned off (id < 0) it fades them back and ends
 ================
 */
-void func_8015C710( progRec_t *rec )
+void Map_StepGreyMap( progRec_t *rec )
 {
     u16 *src;
     u16 *dst;
@@ -280,7 +281,7 @@ void func_8015C710( progRec_t *rec )
             continue;
         }
         n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
-        dst = D_8015CF88;
+        dst = greyClut;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         for ( k = 0; k < n; k++ ) {
             r = *src & 0x1F;
@@ -325,25 +326,25 @@ void func_8015C710( progRec_t *rec )
             }
             *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
         }
-        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015CF88 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)greyClut );
         mainIface->DrawSync( 0 );
         loaded++;
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015CF3C[3] = {
-    { func_8015C04C, func_8015C240 },
-    { func_8015C4D8, func_8015C580 },
-    { func_8015C6C4, func_8015C710 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
+    { Map_StartSpriteField, Map_StepSpriteField },
+    { Map_StartTopShade, Map_StepTopShade },
+    { Map_StartGreyMap, Map_StepGreyMap },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -351,21 +352,23 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015CF3C[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015CF3C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
 
 /*
 ================
-func_8015CA58
+Map_PlaceCecilia
+
+For a script: puts Cecilia (character 2) at a place on map 0, facing down
 ================
 */
-void func_8015CA58( void )
+void Map_PlaceCecilia( void )
 {
     mainIface->gameState->charMaps[2] = 0;
     mainIface->gameState->places[2].body.x = 0x528;
@@ -375,24 +378,26 @@ void func_8015CA58( void )
 
 /*
 ================
-func_8015CA98
+Map_ToggleActorsHeld
+
+For a script: lets the actors stand still, or move again (RUNF_ACTORS_HELD)
 ================
 */
-void func_8015CA98( void )
+void Map_ToggleActorsHeld( void )
 {
     mainIface->requests = MAPREQ_TOGGLE_RUNF | RUNF_ACTORS_HELD;
 }
 
 /*
 ================
-func_8015CAB0
+Map_RestoreMapCluts
 
 Loads the map's CLUTs unchanged: for each of the 18 rects of fldMap's unk_38 in use (x not
-negative), the next 256-entry CLUT of the map data is copied to D_8015D188 and loaded into it
-(func_8015C710 loads them faded to grey)
+negative), the next 256-entry CLUT of the map data is copied to mapClut and loaded into it
+(Map_StepGreyMap loads them faded to grey)
 ================
 */
-void func_8015CAB0( void )
+void Map_RestoreMapCluts( void )
 {
     s32 i;
     s32 n;
@@ -408,11 +413,11 @@ void func_8015CAB0( void )
         }
         n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
-        dst = D_8015D188;
+        dst = mapClut;
         for ( k = 0; k < n; k++ ) {
             *dst++ = *src++;
         }
-        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015D188 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)mapClut );
         mainIface->DrawSync( 0 );
         loaded++;
     }
@@ -420,12 +425,12 @@ void func_8015CAB0( void )
 
 /*
 ================
-func_8015CBC4
+Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
-void func_8015CBC4( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

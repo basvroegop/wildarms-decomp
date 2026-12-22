@@ -1,5 +1,6 @@
-// 6974.c -- BIN\CDSTG.BIN entry 74, the program of map 74; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 6974.c -- the program of map 74 (nameless: the demons' talk after the Guardian Shrine);
+// BIN\CDSTG.BIN entry 74; placeholder unit name (R7). Boundaries and evidence:
+// reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -7,8 +8,8 @@
 
 mapIface_t *mainIface = (mapIface_t *)0x80011420;
 
-// the places func_80155BD8 gives its records
-unkStagePlace_t D_8015646C[6] = {
+// the places Map_StartFloaters gives its records
+mapPlace_t floaterPlaces[6] = {
     { 16, 478 },
     { 16, 372 },
     { 16, 266 },
@@ -19,26 +20,26 @@ unkStagePlace_t D_8015646C[6] = {
 
 /*
 ================
-func_80155974
+Map_StartScrollBackdrop
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler n
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
 and sets up both buffers' sprite and draw mode
 ================
 */
-void func_80155974( s32 n )
+void Map_StartScrollBackdrop( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
 
-    rec = D_801565A0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_801565A0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -65,14 +66,14 @@ void func_80155974( s32 n )
 
 /*
 ================
-func_80155A84
+Map_StepScrollBackdrop
 
-Update handler: keeps the record on the layer, scrolls the sprite's texture down by the
-record's unk_C (8 a frame, in 16ths) and adds the sprite, while above the bottom of the screen,
-and its draw mode to the ordering table
+Step handler: keeps the record on the layer, scrolls the sprite's texture down by the record's
+unk_C (8 a frame, in 16ths) and adds the sprite, while above the bottom of the screen, and its
+draw mode to the ordering table
 ================
 */
-void func_80155A84( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepScrollBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -82,7 +83,7 @@ void func_80155A84( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     h;
     s32     v;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -106,19 +107,19 @@ void func_80155A84( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_80155BD8
+Map_StartFloaters
 
-Init handler: gives the first six free records handler n, a place from D_8015646C and their
-own animation record (resource 400, entry 14)
+Start handler: gives the first six free records handler n, a place from floaterPlaces and their own
+animation record (resource 400, entry 14)
 ================
 */
-void func_80155BD8( s32 n )
+void Map_StartFloaters( s32 n )
 {
     progRec_t   *rec;
     s32             count;
     s32             i;
 
-    rec = D_801565A0;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 6 ) {
@@ -126,9 +127,9 @@ void func_80155BD8( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_8 = D_8015646C[count].unk_0;
-            rec->unk_C = D_8015646C[count].unk_2;
-            rec->anim = &D_801569A0[i];
+            rec->unk_8 = floaterPlaces[count].x;
+            rec->unk_C = floaterPlaces[count].y;
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -143,13 +144,13 @@ void func_80155BD8( s32 n )
 
 /*
 ================
-func_80155CC0
+Map_StepFloaters
 
-Update handler: unless main's flags 0xE0000004 are set, places the record's animation at its
-point on the screen, and moves the point up by one, back down to 488 below 169
+Step handler: unless the debug view, a battle, a screen or the menu is on, places the record's
+animation at its point on the screen, and moves the point up by one, back down to 488 below 169
 ================
 */
-void func_80155CC0( progRec_t *rec )
+void Map_StepFloaters( progRec_t *rec )
 {
     fldLayer_t      *layer;
 
@@ -166,26 +167,26 @@ void func_80155CC0( progRec_t *rec )
 
 /*
 ================
-func_80155D48
+Map_StartLayerBackdrop
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler n
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
 and sets up both buffers' four sprites and draw mode
 ================
 */
-void func_80155D48( s32 n )
+void Map_StartLayerBackdrop( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
 
-    rec = D_801565A0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_801565A0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -228,13 +229,13 @@ void func_80155D48( s32 n )
 
 /*
 ================
-func_80155EE8
+Map_StepLayerBackdrop
 
-Update handler: keeps the record on the layer, and adds the sprites still above the bottom of
-the screen (by their place below the record's y) and their draw mode to the ordering table
+Step handler: keeps the record on the layer, and adds the sprites still above the bottom of the
+screen (by their place below the record's y) and their draw mode to the ordering table
 ================
 */
-void func_80155EE8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepLayerBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -242,11 +243,11 @@ void func_80155EE8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     dy;
     s32     h;
-    // R36: computed and never used; cdstg074's update handler func_80155A84 makes the same value
-    // its sprite's v0. Retail keeps the rounding step of the division (bgez, addiu 15)
+    // R36: computed and never used; cdstg074's step handler Map_StepScrollBackdrop makes the
+    // same value its sprite's v0. Retail keeps the rounding step of the division (bgez, addiu 15)
     s32     v;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -284,19 +285,19 @@ void func_80155EE8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     addPrim( &ot[511], &D_801564E8[buf] );
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015649C[3] = {
-    { func_80155974, func_80155A84 },
-    { func_80155BD8, func_80155CC0 },
-    { func_80155D48, func_80155EE8 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
+    { Map_StartScrollBackdrop, Map_StepScrollBackdrop },
+    { Map_StartFloaters, Map_StepFloaters },
+    { Map_StartLayerBackdrop, Map_StepLayerBackdrop },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -304,11 +305,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015649C[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015649C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

@@ -1,15 +1,17 @@
-// 8F34.c -- BIN\CDSTG.BIN entry 26, the program of map 26; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 8F34.c -- the program of map 26, Graveyard Docks; BIN\CDSTG.BIN entry 26; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg026/8F34.h"
 
 /*
 ================
-func_80157F34
+Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 2
 ================
 */
-void func_80157F34( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0x2;
 }

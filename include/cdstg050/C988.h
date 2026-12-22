@@ -5,20 +5,20 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015BF44( void );
-void func_8015BFB0( void );
-void func_8015B988( s32 n );
-void func_8015BC28( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void Map_PushTouchedActor( void );
+void Map_HealParty( void );
+void Map_StartScreenFrame( s32 n );
+void Map_StepScreenFrame( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015C298[5];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern SPRT                 D_8015C2F0[2];      // per buffer: func_8015B988's wide sprite
+extern SPRT                 D_8015C2F0[2];      // per buffer: Map_StartScreenFrame's wide sprite
 extern SPRT                 D_8015C318[2];      // per buffer: its narrow sprites
 extern SPRT                 D_8015C340[2];
-extern progRec_t        D_8015C368[32];     // this map's progRecs (the map descriptor points here)
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_MODE              D_8015CD70[2];      // per buffer: the sprites' draw mode

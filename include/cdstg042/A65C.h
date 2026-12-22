@@ -5,7 +5,7 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015965C( void );
+void Map_SetHurtSound( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG042_A65C_H */

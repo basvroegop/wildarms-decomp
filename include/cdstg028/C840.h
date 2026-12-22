@@ -5,8 +5,8 @@
 
 #include "cdstg/cdstg.h"
 
-void func_8015B8A0( void );
-void func_8015B860( void );
+void Map_HealParty( void );
+void Map_PlaceCecilia( void );
 void func_8015B920( void );
 int  main( int argc, char **argv );
 

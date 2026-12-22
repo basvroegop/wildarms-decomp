@@ -1,5 +1,5 @@
-// B560.c -- BIN\CDSTG.BIN entry 60, the program of map 60; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// B560.c -- the program of map 60, De Le Metalica; BIN\CDSTG.BIN entry 60; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -9,10 +9,10 @@
 ================
 func_8015A560
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n, without an animation and with both scrolls (unk_8, unk_C and unk_14, unk_16) cleared, and sets
-up both buffers' two sprites (322 x 242, semi-transparent; the second one without shading) and
-their draw mode
+Start handler: unless a record already runs handler 1, takes the first free record for handler n,
+without an animation and with both scrolls (unk_8, unk_C and unk_14, unk_16) cleared, and sets up
+both buffers' two sprites (322 x 242, semi-transparent; the second one without shading) and their
+draw mode
 ================
 */
 void func_8015A560( s32 n )
@@ -23,13 +23,13 @@ void func_8015A560( s32 n )
     s32             buf;
     s32             k;
 
-    rec = D_8015ACC0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_8015ACC0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -65,14 +65,14 @@ void func_8015A560( s32 n )
 ================
 func_8015A68C
 
-Update handler of func_8015A560's record: unless main's flags 0x40000000, the buffer's two
-sprites and their draw mode into entry 511 of the first ordering table, the second sprite's
-texture at the scroll (unk_8, unk_C) / 16 mod 256, the first's at (unk_14, unk_16) / 16 mod 256
-(the even part; the odd pixel moves the sprite instead, as cdstg017's func_8015BC28); unless
-main's flag 0x4 both scrolls move with the player's step, 16 per unit, plus 4 and 2
+Step handler of func_8015A560's record: unless a battle is on, the buffer's two sprites and their
+draw mode into entry 511 of the first ordering table, the second sprite's texture at the scroll
+(unk_8, unk_C) / 16 mod 256, the first's at (unk_14, unk_16) / 16 mod 256 (the even part; the odd
+pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen); unless the menu is on both
+scrolls move with the player's step, 16 per unit, plus 4 and 2
 ================
 */
-void func_8015A68C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015A68C( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -81,7 +81,7 @@ void func_8015A68C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
     u_long  v;
 
-    ot = &arg->unk_0[0][511];
+    ot = &arg->ot[0][511];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -109,8 +109,8 @@ void func_8015A68C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     rec->unk_16 += mainIface->gameState->player->stepZ * 16 + 2;
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015AC88[1] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[1] = {
     { func_8015A560, func_8015A68C },
 };
 
@@ -118,8 +118,8 @@ unkStageHandler_t D_8015AC88[1] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -127,11 +127,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015AC88[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015AC88[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

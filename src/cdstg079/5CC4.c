@@ -1,5 +1,5 @@
-// 5CC4.c -- BIN\CDSTG.BIN entry 79, the program of map 79; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 5CC4.c -- the program of map 79 (nameless: the place of the seal); BIN\CDSTG.BIN entry 79;
+// placeholder unit name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -7,28 +7,28 @@
 
 /*
 ================
-func_80154CC4
+Map_StartScrollScreen
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n, without an animation, with its scroll unk_8, unk_C cleared and unk_16 at 0x300, and sets up
-both buffers' sprite (322 x 242, semi-transparent mode 2, unshaded) and its draw mode (as
-cdstg017's func_8015BB3C)
+Start handler: unless a record already runs handler 1, takes the first free record for handler n,
+without an animation, with its scroll unk_8, unk_C cleared and unk_16 at 0x300, and sets up both
+buffers' sprite (322 x 242, semi-transparent mode 2, unshaded) and its draw mode (as cdstg017's
+Map_StartScrollScreen)
 ================
 */
-void func_80154CC4( s32 n )
+void Map_StartScrollScreen( s32 n )
 {
     progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
 
-    rec = D_80155888;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_80155888;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -54,16 +54,16 @@ void func_80154CC4( s32 n )
 
 /*
 ================
-func_80154DB8
+Map_StepScrollScreen
 
-Update handler of func_80154CC4's record: unless main's flags 0x40000000 (a record turned off
-is freed), the buffer's sprite and its draw mode into entry 1 of ordering table 3, its texture
-at the scroll (unk_8, unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite
-instead, as cdstg017's func_8015BC28); the scroll moves with the player's step, 16 per unit,
-plus 8 in x and -8 in z
+Step handler of Map_StartScrollScreen's record: unless a battle is on (a record turned off is
+freed), the buffer's sprite and its draw mode into entry 1 of ordering table 3, its texture at the
+scroll (unk_8, unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead, as
+cdstg017's Map_StepScrollScreen); the scroll moves with the player's step, 16 per unit, plus 8 in
+x and -8 in z
 ================
 */
-void func_80154DB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -72,7 +72,7 @@ void func_80154DB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  u;      // the texel offsets, unsigned: retail masks them with andi 0xFE
     u_long  v;
 
-    ot = arg->unk_0[3];
+    ot = arg->ot[3];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -95,20 +95,20 @@ void func_80154DB8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_80154F6C
+Map_StartDiagonalFallers
 
-Init handler: takes the first 24 free records for handler n, each drifting left and down by a
-random multiple (1..2) of 4 sin 0x600 (in 16ths), with its own animation record
-(resource 400, entry 10 or 11) at a random place along the top
+Start handler: takes the first 24 free records for handler n, each drifting left and down by a
+random multiple (1..2) of 4 sin 0x600 (in 16ths), with its own animation record (resource 400,
+entry 10 or 11) at a random place along the top
 ================
 */
-void func_80154F6C( s32 n )
+void Map_StartDiagonalFallers( s32 n )
 {
     progRec_t   *rec;
     s32             count;
     s32             i;
 
-    rec = D_80155888;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 24 ) {
@@ -122,7 +122,7 @@ void func_80154F6C( s32 n )
                           * ( mainIface->rand() % 2 + 1 ) / 4096 * 16;
             rec->unk_1A = 0;
             rec->unk_1C = 0;
-            rec->anim = &D_80155C88[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -137,15 +137,15 @@ void func_80154F6C( s32 n )
 
 /*
 ================
-func_801551EC
+Map_StepDiagonalFallers
 
-Update handler of func_80154F6C's records: unless main's flags 0xE0000004, the record's
-animation drifts left by unk_14 and down by unk_16 (in 16ths; the fractions kept in unk_1A,
-unk_1C); once it is past the bottom or the left edge, it starts again at a random x along the
-top, or ends if the record is turned off
+Step handler of Map_StartDiagonalFallers' records: unless the debug view, a battle, a screen or
+the menu is on, the record's animation drifts left by unk_14 and down by unk_16 (in 16ths; the
+fractions kept in unk_1A, unk_1C); once it is past the bottom or the left edge, it starts again at
+a random x along the top, or ends if the record is turned off
 ================
 */
-void func_801551EC( progRec_t *rec )
+void Map_StepDiagonalFallers( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -168,18 +168,18 @@ void func_801551EC( progRec_t *rec )
 
 /*
 ================
-func_8015533C
+Map_StartAmbientSound
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_14 cleared
+Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_14
+cleared
 ================
 */
-void func_8015533C( s32 id )
+void Map_StartAmbientSound( s32 id )
 {
     progRec_t *rec;
     s32 i;
 
-    rec = D_80155888;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -192,16 +192,15 @@ void func_8015533C( s32 id )
 
 /*
 ================
-func_80155388
+Map_StepAmbientSound
 
-Update handler: random flashes (cdstg055's func_80156750 with other flag words). Without one
-(unk_14 0), one chance in 256 a frame starts one: main's flags word unk_60 to 0x01040004, a
-length unk_18 of 0..127 and the count unk_16 from 0.
-Once the count is past the length + 128, or main's flags 0xE0000004 are set, or the record is
-turned off (negative id: freed), a running flash ends with unk_60 0x01060004
+Plays the looping sound 4 of the map now and then: one chance in 256 a frame starts it, for 128 to
+255 frames (the length unk_18 against the count unk_16, unk_14 while it plays), then it is stopped
+(0x20000). It also stops while the debug view, a battle, a screen or the menu is on, and when the
+effect is turned off (id < 0)
 ================
 */
-void func_80155388( progRec_t *rec )
+void Map_StepAmbientSound( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         if ( rec->unk_14 != 0 ) {
@@ -233,19 +232,19 @@ void func_80155388( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015583C[3] = {
-    { func_80154CC4, func_80154DB8 },
-    { func_80154F6C, func_801551EC },
-    { func_8015533C, func_80155388 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
+    { Map_StartScrollScreen, Map_StepScrollScreen },
+    { Map_StartDiagonalFallers, Map_StepDiagonalFallers },
+    { Map_StartAmbientSound, Map_StepAmbientSound },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -253,23 +252,23 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015583C[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015583C[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
 
 /*
 ================
-func_80155554
+Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
-void func_80155554( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

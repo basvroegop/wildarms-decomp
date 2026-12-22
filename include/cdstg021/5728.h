@@ -5,8 +5,8 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80154728( void );
-void func_801547A8( void );
+void Map_HealParty( void );
+void Map_DrainParty( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG021_5728_H */

@@ -1,5 +1,5 @@
-// AB64.c -- BIN\CDSTG.BIN entry 44, the program of map 44; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// AB64.c -- the program of map 44, Cage Tower; BIN\CDSTG.BIN entry 44; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -92,12 +92,12 @@ INCLUDE_RODATA("asm/cdstg044/nonmatchings/AB64", D_80152530);
 
 /*
 ================
-func_80159B64
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_80159B64( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -113,13 +113,13 @@ s32 func_80159B64( s32 kind )
 
 /*
 ================
-func_80159BC0
+Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
-void func_80159BC0( void )
+void Map_ProjectActors( void )
 {
     s32 n;
     s32 kind;
@@ -133,7 +133,7 @@ void func_80159BC0( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_80159B64( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags |= 2;
     }
@@ -141,9 +141,9 @@ void func_80159BC0( void )
 
 /*
 ================
-func_80159C78
+Map_StartTiledScroll
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler n
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
 (its scroll unk_C at 0) and sets up both buffers' screen sprite, its draw mode and two texture
 windows (a 128 x 128 tile, then the whole page again)
 
@@ -151,7 +151,7 @@ The running test counts in a local of its own (j): retail keeps that counter in 
 register than the take loop's i
 ================
 */
-void func_80159C78( s32 n )
+void Map_StartTiledScroll( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -160,20 +160,20 @@ void func_80159C78( s32 n )
     s32             buf;
     s32             j;
 
-    rec = D_8015AA38;
+    rec = mapRecs;
     for ( j = 0; j < 32; j++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_8015AA38;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
             rec->unk_C = 0;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
-            // cdstg074's func_80155974
+            // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
                 sprt = &D_8015B458[buf];
                 sprt->tag = 4 << 24;
@@ -191,15 +191,14 @@ void func_80159C78( s32 n )
 
 /*
 ================
-func_80159EB0
+Map_StepTiledScroll
 
-Update handler: unless main's flag 0x40000000 is set, adds the screen sprite (its texture's v
-the record's scroll unk_C / 16, mod 256, on even lines) inside its texture window and draw mode
-to entry 511 of the first ordering table; the scroll follows the player's step in z (8 per
-step) unless main's flag 4 is set
+Step handler: unless a battle is on, adds the screen sprite (its texture's v the record's scroll
+unk_C / 16, mod 256, on even lines) inside its texture window and draw mode to entry 511 of the
+first ordering table; the scroll follows the player's step in z (8 per step) unless the menu is on
 ================
 */
-void func_80159EB0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -207,7 +206,7 @@ void func_80159EB0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     y;
     s32     v;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -228,10 +227,12 @@ void func_80159EB0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_8015A074
+Map_IsLeaderShown
+
+1 while the party leader is on the screen and does not fall, else 0
 ================
 */
-s32 func_8015A074( void )
+s32 Map_IsLeaderShown( void )
 {
     return ( mainIface->gameState->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) )
            == BODYF_IN_VIEW;
@@ -239,15 +240,15 @@ s32 func_8015A074( void )
 
 /*
 ================
-func_8015A0A8
+Map_ActorCrumblingFloor
 
 Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
-party leader (func_8015A074) inside its extent; state 1 waits 32 frames; state 2 shakes it
+party leader (Map_IsLeaderShown) inside its extent; state 1 waits 32 frames; state 2 shakes it
 about its place for 32 frames (D_8015A9D0), then makes it fall (state 8, scale 1, grey 128,
-animation resource 400 + unk_6 / 100) and sets main's flags 0x1040003
+animation resource 400 + unk_6 / 100) and requests the map's sound 3
 ================
 */
-void func_8015A0A8( s32 n, fldActor_t *actor )
+void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     s32             x;
@@ -258,7 +259,7 @@ void func_8015A0A8( s32 n, fldActor_t *actor )
     leader = mainIface->gameState->leader;
     switch ( actor->stage ) {
     case 0:
-        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_8015A074() ) {
+        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !Map_IsLeaderShown() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
@@ -302,12 +303,12 @@ void func_8015A0A8( s32 n, fldActor_t *actor )
 
 /*
 ================
-func_8015A34C
+Map_PlaceDrifter
 
 Puts a record at a random point of the screen (in 16ths) with a random speed of 64..126
 ================
 */
-void func_8015A34C( progRec_t *rec )
+void Map_PlaceDrifter( progRec_t *rec )
 {
     rec->unk_14 = ( mainIface->rand() % 320 - 160 ) * 16;
     rec->unk_16 = ( mainIface->rand() % 240 - 120 ) * 16;
@@ -316,26 +317,25 @@ void func_8015A34C( progRec_t *rec )
 
 /*
 ================
-func_8015A450
+Map_StartDriftField
 
-Init handler: unless a record already runs handler 3, gives the first 15 free records handler
-n at a random point (func_8015A34C), each with its own animation record (resource 400, entry
-10)
+Start handler: unless a record already runs handler 3, gives the first 15 free records handler n
+at a random point (Map_PlaceDrifter), each with its own animation record (resource 400, entry 10)
 ================
 */
-void func_8015A450( s32 n )
+void Map_StartDriftField( s32 n )
 {
     progRec_t   *rec;
     s32             count;
     s32             i;
 
-    rec = D_8015AA38;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 3 ) {
             return;
         }
     }
-    rec = D_8015AA38;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 15 ) {
@@ -343,8 +343,8 @@ void func_8015A450( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            func_8015A34C( rec );
-            rec->anim = &D_8015AE38[i];
+            Map_PlaceDrifter( rec );
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 3;
             rec->anim->resId = 400;
@@ -358,14 +358,14 @@ void func_8015A450( s32 n )
 
 /*
 ================
-func_8015A570
+Map_StepDriftField
 
-Update handler of func_8015A450's records: unless main's flags 0xE0000004 are set (a record
-turned off is freed, but still drawn), places the animation at the record's point and moves it
-left by its speed against the player's step, wrapping round the screen
+Step handler of Map_StartDriftField's records: unless the debug view, a battle, a screen or the
+menu is on (a record turned off is freed, but still drawn), places the animation at the record's
+point and moves it left by its speed against the player's step, wrapping round the screen
 ================
 */
-void func_8015A570( progRec_t *rec )
+void Map_StepDriftField( progRec_t *rec )
 {
     s32 dx;
     s32 dz;
@@ -396,20 +396,20 @@ void func_8015A570( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015A9F0[3] = {
-    { func_80159C78, func_80159EB0 },
-    { NULL, func_8015A0A8 },
-    { func_8015A450, func_8015A570 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
+    { Map_StartTiledScroll, Map_StepTiledScroll },
+    { NULL, Map_ActorCrumblingFloor },
+    { Map_StartDriftField, Map_StepDriftField },
 };
 
 /*
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -417,13 +417,13 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_8015A9F0[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_8015A9F0[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015A9F0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

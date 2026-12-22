@@ -1,4 +1,4 @@
-// 1058C.c -- BIN\CDSTG.BIN entry 67, the program of map 67; placeholder unit name (R7)
+// 1058C.c -- the program of map 67, Malduke; BIN\CDSTG.BIN entry 67; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
@@ -7,13 +7,13 @@
 
 /*
 ================
-func_8015F58C
+Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
-void func_8015F58C( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -25,26 +25,26 @@ void func_8015F58C( void )
 
 /*
 ================
-func_8015F5F8
+Map_StartLeaderAnim
 
-Init handler: takes the first free record for handler n, with its own animation record
-(resource 400, entry 26) on the screen at the party leader's place
+Start handler: takes the first free record for handler n, with its own animation record (resource
+400, entry 26) on the screen at the party leader's place
 ================
 */
-void func_8015F5F8( s32 n )
+void Map_StartLeaderAnim( s32 n )
 {
     progRec_t   *rec;
     fldLayer_t      *layer;
     fldPlace_t      *leader;
     s32             i;
 
-    rec = D_80160490;
+    rec = mapRecs;
     layer = mainIface->layers[0];
     leader = mainIface->gameState->leader;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->anim = &D_80160890[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
@@ -59,12 +59,12 @@ void func_8015F5F8( s32 n )
 
 /*
 ================
-func_8015F6D8
+Map_IsAnimDone
 
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_8015F6D8( progRec_t *rec )
+s32 Map_IsAnimDone( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
@@ -81,33 +81,33 @@ s32 func_8015F6D8( progRec_t *rec )
 
 /*
 ================
-func_8015F728
+Map_StepLeaderAnim
 
-Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its animation is
-done
+Unless the debug view, a battle, a screen or the menu is on: turns the record off (id 0) once its
+animation is done
 ================
 */
-void func_8015F728( progRec_t *rec )
+void Map_StepLeaderAnim( progRec_t *rec )
 {
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) )
-         && func_8015F6D8( rec ) ) {
+         && Map_IsAnimDone( rec ) ) {
         rec->id = 0;
     }
 }
 
 /*
 ================
-func_8015F77C
+Map_StartKnockBack
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation
+Takes the first free record for effect n, without an animation (Map_StepKnockBack)
 ================
 */
-void func_8015F77C( s32 id )
+void Map_StartKnockBack( s32 id )
 {
     progRec_t *rec;
     s32 i;
 
-    rec = D_80160490;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -119,10 +119,12 @@ void func_8015F77C( s32 id )
 
 /*
 ================
-func_8015F7C4
+Map_StepKnockBack
+
+Asks main to knock the leader back (MAPREQ_KNOCK_BACK) and ends at once
 ================
 */
-void func_8015F7C4( progRec_t *rec )
+void Map_StepKnockBack( progRec_t *rec )
 {
     mainIface->requests = MAPREQ_KNOCK_BACK;
     rec->id = 0;
@@ -130,12 +132,12 @@ void func_8015F7C4( progRec_t *rec )
 
 /*
 ================
-func_8015F7DC
+Map_HurtParty
 
 Every party character's unk_4 down by 92, to 1 at the least
 ================
 */
-void func_8015F7DC( void )
+void Map_HurtParty( void )
 {
     gameState_t *game;
     s32 i;
@@ -155,18 +157,18 @@ void func_8015F7DC( void )
 
 /*
 ================
-func_8015F850
+Map_StartLeaderBlink
 
-Puts id into the first free record of the map's 32 (unk_4 0), without an animation and with
-unk_10 cleared
+Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+cleared
 ================
 */
-void func_8015F850( s32 id )
+void Map_StartLeaderBlink( s32 id )
 {
     progRec_t *rec;
     s32 i;
 
-    rec = D_80160490;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
@@ -179,13 +181,13 @@ void func_8015F850( s32 id )
 
 /*
 ================
-func_8015F89C
+Map_StepLeaderBlink
 
-Update handler: blinks the first character record (body flag 1 every other frame); a record
-turned off (unk_4 < 0) is freed with the flag set
+Step handler: blinks the first character record (body flag 1 every other frame); a record turned
+off (id < 0) is freed with the flag set
 ================
 */
-void func_8015F89C( progRec_t *rec )
+void Map_StepLeaderBlink( progRec_t *rec )
 {
     gameState_t *game;
 
@@ -205,10 +207,12 @@ void func_8015F89C( progRec_t *rec )
 
 /*
 ================
-func_8015F914
+Map_IsLeaderShown
+
+1 while the party leader is on the screen and does not fall, else 0
 ================
 */
-s32 func_8015F914( void )
+s32 Map_IsLeaderShown( void )
 {
     return ( mainIface->gameState->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) )
            == BODYF_IN_VIEW;
@@ -216,15 +220,15 @@ s32 func_8015F914( void )
 
 /*
 ================
-func_8015F948
+Map_ActorCrumblingFloor
 
 Behaviour of an actor (main's Fld_UpdateActors runs the program with it): state 0 waits for the
-party leader (func_8015F914) inside its extent; state 1 waits 32 frames; state 2 shakes it
+party leader (Map_IsLeaderShown) inside its extent; state 1 waits 32 frames; state 2 shakes it
 about its place for 32 frames (D_80160390), then makes it fall (state 8, scale 1, grey 128,
-animation resource 400 + unk_6 / 100) and sets main's flags 0x1040009
+animation resource 400 + unk_6 / 100) and requests the map's sound 9
 ================
 */
-void func_8015F948( s32 n, fldActor_t *actor )
+void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
 {
     fldPlace_t      *leader;
     s32             x;
@@ -235,7 +239,7 @@ void func_8015F948( s32 n, fldActor_t *actor )
     leader = mainIface->gameState->leader;
     switch ( actor->stage ) {
     case 0:
-        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_8015F914() ) {
+        if ( !( actor->body.flags & BODYF_IN_VIEW ) || !Map_IsLeaderShown() ) {
             return;
         }
         x = leader->body.x + leader->body.centreX;
@@ -343,13 +347,13 @@ INCLUDE_RODATA("asm/cdstg067/nonmatchings/1058C", D_80153064);
 
 /*
 ================
-func_8015FBEC
+Map_ActorWalkRect
 
 Behaviour of an actor: walks it round a rectangle, 4 a frame, for 216 / 272 / 336 frames a side
 (states 1..8, then back to 1)
 ================
 */
-void func_8015FBEC( s32 n, fldActor_t *actor )
+void Map_ActorWalkRect( s32 n, fldActor_t *actor )
 {
     fldBody_t *body;
 
@@ -418,22 +422,22 @@ void func_8015FBEC( s32 n, fldActor_t *actor )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_801603B0[5] = {
-    { func_8015F5F8, func_8015F728 },
-    { func_8015F77C, func_8015F7C4 },
-    { func_8015F850, func_8015F89C },
-    { NULL, func_8015F948 },
-    { NULL, func_8015FBEC },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[5] = {
+    { Map_StartLeaderAnim, Map_StepLeaderAnim },
+    { Map_StartKnockBack, Map_StepKnockBack },
+    { Map_StartLeaderBlink, Map_StepLeaderBlink },
+    { NULL, Map_ActorCrumblingFloor },
+    { NULL, Map_ActorWalkRect },
 };
 
 /*
 ================
 main
 
-The program's entry, run with argc n: n < 0 runs the update handler of entry -n - 1 with -n;
-n > 0 the init handler of entry n - 1; n = 0 the update handler of the entry the record
-WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for; n < 0 runs behaviour -n for the actor argv
+points to
 ================
 */
 int main( int argc, char **argv )
@@ -441,64 +445,68 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc < 0 ) {
-        D_801603B0[-argc - 1].unk_4( -argc, argv );
+        mapHandlers[-argc - 1].step( -argc, argv );
     } else if ( argc != 0 ) {
-        D_801603B0[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_801603B0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
 
 /*
 ================
-func_8015FEF4
+Map_SetStepSound
+
+For a script: the leader's steps sound with the map's sound 6
 ================
 */
-void func_8015FEF4( void )
+void Map_SetStepSound( void )
 {
     mainIface->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x6;
 }
 
 /*
 ================
-func_8015FF0C
+Map_ResetStepSound
+
+For a script: the leader's steps sound as usual again
 ================
 */
-void func_8015FF0C( void )
+void Map_ResetStepSound( void )
 {
     mainIface->requests = MAPREQ_STEP_SOUND;
 }
 
 /*
 ================
-func_8015FF20
+Map_SaveEncounters
 
-Keeps the encounters of the map's first 31 rectangles (fldMap.rects) in D_80160E98
+For a script: keeps the encounters of the map's first 31 rectangles, for Map_RestoreEncounters
 ================
 */
-void func_8015FF20( void )
+void Map_SaveEncounters( void )
 {
     mapRect_t   *tile;
     s32             i;
 
     for ( i = 0; i < 31; i++ ) {
         tile = &mainIface->map->rects[i];
-        D_80160E98[i] = tile->encounters;
+        keptEncounters[i] = tile->encounters;
     }
 }
 
 /*
 ================
-func_8015FF74
+Map_RestoreEncounters
 
-Gives the map's first 31 rectangles their kept encounters back (func_8015FF20), or 0 while script
-variable 0 is 0
+For a script: gives the map's first 31 rectangles their kept encounters back (Map_SaveEncounters),
+or none while script variable 0 is 0
 ================
 */
-void func_8015FF74( void )
+void Map_RestoreEncounters( void )
 {
     mapRect_t   *tile;
     s32             i;
@@ -509,27 +517,27 @@ void func_8015FF74( void )
             tile->encounters = 0;
         } else {
             tile = &mainIface->map->rects[i];
-            tile->encounters = D_80160E98[i];
+            tile->encounters = keptEncounters[i];
         }
     }
 }
 
 /*
 ================
-func_8015FFF4
+Map_SetPartyLayer
 
-Finds the party's spot (main's partyX, partyZ) in spot list script variable 0: the first
-script variable 1 party characters face its direction, the map's view takes the layer of that
-direction (/ 2), and main's flags get 0x10040006 for direction 0, else 0x10000000
+For a script: finds the party's place (partyX, partyZ) in list script variable 0 of the layer
+spots, and puts the first script variable 1 characters of the party and the player on the spot's
+layer; the leader's steps then sound with the map's sound 6 on layer 0, else as usual
 
 The script variables and the spot are read through mainIface; the interface local is taken
 after them (retail copies the loaded pointer into a register of its own)
 ================
 */
-void func_8015FFF4( void )
+void Map_SetPartyLayer( void )
 {
     mapIface_t   *ifc;
-    unkStageSpot_t  *spots;
+    layerSpot_t  *spots;
     s32             count;
     s32             list;
     s32             x;
@@ -543,16 +551,16 @@ void func_8015FFF4( void )
     list = mainIface->script->vars[0].n;
     ifc = mainIface;
     for ( i = 0; ; i++ ) {
-        spots = D_80160448[list];
-        if ( spots[i].unk_4 == -1 ) {
+        spots = layerSpots[list];
+        if ( spots[i].layer == -1 ) {
             return;
         }
-        if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
+        if ( x == spots[i].x && z == spots[i].z ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->gameState->places[ifc->gameState->party.ids[k]].body.layer = spots[i].unk_4;
-                ifc->gameState->player->layer = ifc->layers[spots[i].unk_4 / 2];
+                ifc->gameState->places[ifc->gameState->party.ids[k]].body.layer = spots[i].layer;
+                ifc->gameState->player->layer = ifc->layers[spots[i].layer / 2];
             }
-            if ( spots[i].unk_4 == 0 ) {
+            if ( spots[i].layer == 0 ) {
                 ifc->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x6;
             } else {
                 ifc->requests = MAPREQ_STEP_SOUND;

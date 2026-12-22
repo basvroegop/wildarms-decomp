@@ -1053,14 +1053,16 @@ cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
 
 ### Load and run
 
-1. Fld_SeekMap (12B34) seeks to entry `D_80133DD8.unk_6` (the map), at 0x91000 * n in file id 16.
+1. Fld_SeekMap (12B34) seeks to entry `gameState.map`, at 0x91000 * n in file id 16.
 2. Fld_ReadMap reads the 0x91000 bytes to block -4 + 0x15000 (0x80164000).
 3. Fld_MoveMap moves them down to block -4, so the entry sits at 0x8014F000-0x801E0000.
-4. func_8004BBE4 (33EE8) reads the 18-word descriptor at 0x8014F040 into D_8012D130 and the following
-   variables, and keeps 0x8014F000 in D_8012D154 when byte 2 of the first record is set.
-5. func_8002FD50 (1EEF4, argc 0) and func_8003D060 (281D4) then run the program with BIOS `Exec(D_8012D154,
-   argc, argv)`. func_8003D060 does so for an object whose behaviour id n is 0x40 or more, with argc
-   0x40 - n; ids below 0x40 go through main's own table actorStateFns.
+4. Fld_LoadMapData (33EE8) reads the 18-word descriptor at 0x8014F040 into `fldMap` (0x8012D108; the
+   descriptor from 0x8012D130 on), and keeps 0x8014F000 in `fldMap.exec` when byte 2 of the first record
+   is set.
+5. Fld_RunMapProgram (1EEF4, argc 0), Fld_CallMapProgram (1EEF4, argc > 0: the script command and the
+   rectangles of the map that start an effect) and Fld_UpdateActors (281D4) then run the program with
+   BIOS `Exec( fldMap.exec, argc, argv )`. Fld_UpdateActors does so for an actor in state ACTS_PROGRAM
+   (0x40) or higher, with argc 0x40 - state; the states below go through main's own table actorStateFns.
 
 ### Layout of an entry
 
@@ -1069,7 +1071,7 @@ cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
 | 0x0-0x40 | A `struct EXEC` (libapi.h): pc0, gp0 0, t_addr 0x8014F040, t_size, s_addr 0x801FFFF0, and "Sony" at +0x3C. Module: a `bin` subsegment. |
 | 0x40-text | .rodata: the map descriptor main reads, followed by the map data (scripts, tables). Mostly unreferenced by the program's code, because main reads it through the descriptor. |
 | text | The map's own C (one unit, two in cdstg050), then the common unit (below), then NONE2.OBJ. |
-| pc0 + 0x10 | .data (the $gp base points here, but no map program has a $gp-relative access, and the header's gp0 is 0: every access is `lui`/`lw`). In order: the map unit's data, whose first word is the pointer `mainIface` (cdstg000's name in all programs), initialised to 0x80011420; the common unit's table (0x30 bytes); then zeros to the end of the program. 0x80011420 is WILDARMS.EXE's interface table (self-pointer words, rsin, rcos, rand, D_80133DD8, ...; some slots filled in at run time by func_8002FD50): `mapIface_t` in `include/cdstg/cdstg.h`. The program calls main only through this table: for example `jalr` through +0xC for rand. It has no direct `jal` into main. The map unit's data also holds the handler table main dispatches through. |
+| pc0 + 0x10 | .data (the $gp base points here, but no map program has a $gp-relative access, and the header's gp0 is 0: every access is `lui`/`lw`). In order: the map unit's data, whose first word is the pointer `mainIface` (cdstg000's name in all programs), initialised to 0x80011420; the common unit's table (0x30 bytes); then zeros to the end of the program. 0x80011420 is WILDARMS.EXE's interface table (self-pointer words, rsin, rcos, rand, gameState, ...; some slots filled in at run time by Fld_RunMapProgram): `mapIface_t` in `include/cdstg/cdstg.h`. The program calls main only through this table: for example `jalr` through +0xC for rand. It has no direct `jal` into main. The map unit's data also holds the handler table main dispatches through. |
 | 0x40 + t_size - 0x15000 | **Not part of the program** (t_size bounds it). In all entries together it holds 3918 `jr $ra` words: code fragments. Most likely they are stale buffer contents, as in CDEF, but this is **not verified**. |
 | 0x15000-0x91000 | Map data (block -5 at 0x80164000). Not code: 15 `jr $ra` words in 16M words. |
 
@@ -1102,10 +1104,10 @@ prologue and the lowest `jal` target is a function start. From there the scan go
    `$a0-$a3`, `$sp` or `$gp`.
 
 Every first instruction found this way is a prologue (48 programs), a `lui` (77) or a `move`/`li` from
-`$zero` (2), and the words before it are data (the map scripts end in `...2F` bytes). In 3 programs (5,
-67, 120) the words just before the text are a jump table (pointers into the text). The text ends exactly at pc0 - 8 in all 127. Confidence: high for the
-end, good for the start. A wrong start would show up as a function made of data at the start of the
-unit, and the gate would still pass.
+`$zero` (2), and the words before it are data (the map scripts end in `...2F` bytes). In 3 programs (5, 67,
+120) the words just before the text are a jump table (pointers into the text). The text ends exactly at
+pc0 - 8 in all 127. Confidence: high for the end, good for the start. A wrong start would show up as a function
+made of data at the start of the unit, and the gate would still pass.
 
 ### Entry points main calls
 
@@ -1114,12 +1116,16 @@ unit, and the gate would still pass.
 | `__SN_ENTRY_POINT` | pc0, the entry stub: `lui/addiu $gp; j main` | NONE2.OBJ signature label |
 | `main` | the dispatcher: 0xB0 bytes in 72 programs, 0xE0 in 12, 0x98 in 1, 0x20 in 42 (no handlers; among them the 19 programs without map code). See "Shared code" | NONE2's `j main`, and the `jal __main` GCC puts at the start of main |
 
-With argc > 0, main calls the first function of handler-table entry argc - 1 with argc. With argc 0 it
-calls the second function of the entry that the record at interface table +0x24 selects (main's
-func_8002FD50 stores the record it runs the program for there, an progRec_t). The handler table is in
-.data: 8-byte entries {init, update}, at 0x8015F694 in cdstg000. Main never calls an address inside a map
-program directly, so nothing was added to `config/symbols.main.txt`. Main's only handle on the program is
-the header address in D_8012D154.
+With argc > 0, main calls the first function of entry argc - 1 of the handler table with argc. With argc 0
+it calls the second function of the entry that the record at interface table +0x24 selects (main's
+Fld_RunMapProgram stores the record it runs the program for there, a `progRec_t`). With argc < 0 (the 12
+programs with the 0xE0 main) it calls the second function of entry -argc - 1 with the actor. The handler
+table is `mapHandlers` in every program: `mapHandler_t` entries of 8 bytes, {start, step}.
+
+Main's own code never calls an address inside a map program, so nothing was added to
+`config/symbols.main.txt`; its only handle is the header address in `fldMap.exec`. The scripts of the map
+do: opcode 24 (`Fld_ScrCallCode`) calls the function at the address in the script, and its result goes to
+`scriptResult`. That is how the functions outside `mapHandlers` are reached.
 
 ### Libraries
 
@@ -1141,24 +1147,24 @@ the header address in D_8012D154.
 
 - **The common unit:** the last 0x24C bytes before NONE2 are the same five functions, of 0x28, 0x28, 0x3C,
   0x168 and 0x58 bytes, in all 127 programs (bytes equal with relocations masked), and the 0x30-byte
-  table `D_8015F6DC` is the last datum before the zeros in all 127. In 83 programs it follows main
+  table `restLuckSteps` is the last datum before the zeros in all 127. In 83 programs it follows main
   directly, in the others more map code comes in between. It is one source file that every map
   program links last, and it is now one file in the tree as well, after the model of main's shared
   units: `src/cdstg000/103D0.c` (header `include/cdstg000/103D0.h`), built by every program for
-  itself; each `config/symbols.cdstg<nnn>.txt` gives cdstg000's names (`func_8015F3D0` ..
-  `func_8015F5C4`, `D_8015F6DC`, and the map unit's `mainIface`) their addresses in that program.
+  itself; each `config/symbols.cdstg<nnn>.txt` gives cdstg000's names (`Map_GetLeaderDir` ..
+  `Map_CureParty`, `restLuckSteps`, and the map unit's `mainIface`) their addresses in that program.
   All five functions and the table are C and matched under the rules in all 127 programs.
 - **main** is in each program's map unit, not in a shared file: in 44 programs more map code
   follows it inside the unit, and it comes in four forms (twin finder, `make twins`):
-  - 0xB0, 72 programs: argc > 0 runs the init handler of entry argc - 1, argc 0 the update handler
+  - 0xB0, 72 programs: argc > 0 runs the start handler of entry argc - 1, argc 0 the step handler
     of the entry the record `mainIface->unk_24` names (its unk_4, by absolute value), with the
     record, argv and the table's unk_14;
-  - 0xE0, 12 programs: also argc < 0, the update handler of entry -argc - 1 with -argc and argv;
-  - 0x98, cdstg055 only: the update handler gets only the record;
+  - 0xE0, 12 programs: also argc < 0, the step handler of entry -argc - 1 with -argc and argv;
+  - 0x98, cdstg055 only: the step handler gets only the record;
   - 0x20, 42 programs: no handlers, only GCC's `__main` call (19 of them have no other code).
 
-  The update slot is called with different arguments in different programs, and with two
-  different argument lists in one program (cdstg005), so the handler entry `unkStageHandler_t`
+  The step slot is called with different arguments in different programs, and with two
+  different argument lists in one program (cdstg005), so the handler entry `mapHandler_t`
   (`include/cdstg/cdstg.h`) declares it without a prototype (RULE-EXCEPTION R25). All 127 mains are
   C and matched under the rules.
 - **Map code in more than one program:**
@@ -1173,14 +1179,14 @@ the header address in D_8012D154.
 
   | size | programs | what it does |
   |---|---|---|
-  | 0x5C | 38 | the first actor whose definition has a given kind (unk_4->unk_A), else the actor count |
-  | 0x6C | 25 | the actor the party leader touched: timer -1, flag 0x40000000, the player's direction |
-  | 0x80 | 18 | per party character: unk_4 from unk_6 (unless flag 0x40), unk_8 from unk_A |
-  | 0xB8 | 12 + 7 | script variables 0..3: actor flags for n actors from a kind, animation flag 2 set / cleared |
-  | 0x50 | 12 | 1 when a record's animation has played its entry to the end, or is stopped |
-  | 0x28 | 10 | the player record's unk_E0 |
-  | 0x48 / 0x4C | 9 + 2 + 2 | set, clear and test flag n of the flag words D_80104570 (interface +0x40) |
-  | 0x8C | 7 | flag 0x1E0 if the leader touches an actor, then an actor definition's unk_C to -1 |
+  | 0x5C | 38 | `Map_FindActor`: the first actor whose definition has a given kind (unk_4->unk_A), else the actor count |
+  | 0x6C | 25 | `Map_PushTouchedActor`: the actor the party leader touched: timer -1, flag 0x40000000, the player's direction |
+  | 0x80 | 18 | `Map_HealParty`: per party character: unk_4 from unk_6 (unless flag 0x40), unk_8 from unk_A |
+  | 0xB8 | 12 + 7 | `Map_ProjectActors` / `Map_FlattenActors`: script variables 0..3: actor flags for n actors from a kind, animation flag 2 set / cleared |
+  | 0x50 | 12 | `Map_IsAnimDone`: 1 when a record's animation has played its entry to the end, or is stopped |
+  | 0x28 | 10 | `Map_SetFootprintSound`: the player record's unk_E0 |
+  | 0x48 / 0x4C | 9 + 2 + 2 | `Map_SetFlag`, `Map_ClearFlag`, `Map_TestFlag`: set, clear and test flag n of the flag words gameFlags (interface +0x40) |
+  | 0x8C | 7 | `Map_TakeActorItem`: flag 0x1E0 if the leader touches an actor, then an actor definition's unk_C to -1 |
   | 0x54 | 5 | unless main's flags 0xE0000004: the record off once its animation is done |
 
   The twin finder lists the rest (`make twins A="-m 'cdstg*'"`). Lane 2 added the free-record
@@ -1190,15 +1196,345 @@ the header address in D_8012D154.
 - **With the other modules:** nothing shared except the empty functions and 0x20-byte wrappers (the
   0x20 main has the masked bytes of a `void f( void ) { g(); }` wrapper).
 
+### What the map programs serve, and their names (naming round 131, 2026-12-22)
+
+All names here are invented (R7). They stand in the block "Functions and data of the program with
+invented names" of each `config/symbols.cdstg<nnn>.txt`, because the addresses differ per program. A
+function (or its table) that several programs have a copy of has the same name in all of them; small
+differences between the copies (a kind, a colour, a count) are in the doc at each copy.
+
+**The pattern.** The prefix is `Map_`.
+
+- `Map_Start<Effect>( s32 n )`: the first function of an entry of `mapHandlers` (`mapHandler_t.start`).
+  It takes one or more free records of `mapRecs`, puts n in `id` and sets up the effect and its primitives.
+- `Map_Step<Effect>( progRec_t *rec, mapOts_t *arg, s32 buf )`: the second (`.step`), once a frame per
+  record; it also draws. An `id` below 0 means the effect was turned off: the step ends it. A step without
+  a start of its own is that of the records another effect makes (`Map_StepSpark`).
+- `Map_Actor<Behaviour>( s32 n, fldActor_t *actor )`: the behaviour of an actor in state ACTS_PROGRAM + n
+  (the step slot, with argc < 0; the 12 programs with the 0xE0 main).
+- `Map_<VerbNoun>`: what the scripts of the map call (opcode 24, CallCode; `Map_Is*`, `Map_Get*` and
+  `Map_Test*` give the script a result), and helpers.
+- The generic start templates (take a free record, with or without an animation) are named after the
+  effect whose entry they stand in, not after the template.
+- Data: `mainIface`, `mapHandlers`, `mapRecs`, `mapRecAnims` in every program that has them; further
+  lowerCamel, the same name in every copy (`layerSpots`, `keptEncounters`, `greyClut`, `floaterPlaces`,
+  `rightName`, `fieldSprites`).
+- Types and macros of all programs are in `include/cdstg/cdstg.h`.
+- `progRec_t.unk_8` .. `unk_1E` keep their placeholders: they are work fields that each effect uses in its
+  own way (often x, y, time, step x, step y, a slot, a delay). The docs say what an effect keeps in them.
+  GCC 2.7.2 takes no anonymous unions, so views with names per effect are not possible without changing
+  every access.
+
+**The evidence.** The names of effects rest on what the code does, and on nothing else: no text names them.
+Stronger are the names of functions the scripts call, by the script around the call or by the data they
+write: `Map_PushTouchedActor` runs when a tool was used on an actor (flag 0x1E7) and script variable 13 is
+3, `TOOL_P_GLOVE`; `Map_IsNameRight` follows the name entry; `Map_TeachForce` sets the bit of a Force
+command in `gameState.forces`; `Map_RestParty`, `Map_HealParty` and `Map_CureParty` write the HP, MP, luck
+and states of the party.
+
+**Shared effects** (programs by map number):
+
+| effect | programs | which | what it does |
+|---|---|---|---|
+| `KnockBack` | 11 | 037, 038, 041, 051, 053, 057, 061, 067, 119, 120, 126 | knocks the leader back |
+| `SparkSource` | 9 | 051, 068, 081, 086, 088, 089, 091, 096, 108 | every few frames a spark (Map_StepSpark) near its place |
+| `ColourBackdrop` | 7 | 040, 049, 058, 065, 084, 098, 109 | a quad behind the map with waves of colour in its corners |
+| `TintFlicker` | 7 | 027, 029, 068, 086, 098, 109, 117 | the map's tint flickers (mapTint) |
+| `ScrollScreen` | 6 | 017, 046, 059, 073, 079, 125 | a screen-sized sprite whose texture scrolls with the player |
+| `WaveStrips` | 6 | 035, 036, 047, 049, 059, 118 | the screen in 120 strips that wave, each with a texture window |
+| `AmbientSound` | 5 | 027, 029, 055, 079, 117 | a looping sound of the map that runs now and then |
+| `Drifters` | 5 | 005, 027, 029, 076, 117 | 8 particles drifting over the screen against the player's step |
+| `Fallers` | 5 | 035, 048, 092, 118, 124 | particles falling from the top of the screen |
+| `GreyMap` | 5 | 002, 020, 036, 064, 123 | fades the map's colour tables to grey, and back when it ends |
+| `PlaceRisers` | 5 | 027, 029, 048, 117, 124 | up to 4 animations rising and drifting off from the place script variable 26 names |
+| `RedFlicker` | 5 | 005, 068, 081, 086, 108 | the map's tint flickers, in its green and blue parts only (the red stays) |
+| `ScreenRisers` | 5 | 027, 029, 048, 117, 124 | up to 8 rising from random places on the screen |
+| `ActorGlide` | 4 | 018, 077, 087, 088 | an actor moves in one direction at its own speed |
+| `ActorPulse` | 4 | 030, 031, 032, 033 | an actor's grey pulses |
+| `DiagonalFallers` | 4 | 038, 077, 079, 102 | 12 or 24 particles drifting down and sideways |
+| `Floaters` | 4 | 074, 078, 100, 127 | 6 at fixed places moving up by one a frame, wrapping |
+| `GroupRisers` | 4 | 027, 029, 041, 117 | three at a time rising from a random place |
+| `LayerBackdrop` | 4 | 074, 078, 100, 127 | four sprites that keep their place on the layer |
+| `LeaderAnim` | 4 | 053, 057, 067, 120 | one animation at the leader, once |
+| `TiledBackdrop` | 4 | 041, 087, 098, 109 | four sprites behind the map in the map's tint |
+| `ActorRisers` | 3 | 027, 029, 117 | up to 8 rising from an actor |
+| `ActorSparks` | 3 | 084, 096, 106 | actors used as sparks: each flies out and grows (Map_StepActorSpark, Map_TakeActorSlot) |
+| `Band` | 3 | 080, 098, 109 | a tiled band at a fixed height that sways |
+| `ColumnScroll` | 3 | 064, 076, 123 | ten columns of tiles that run past, speeding up and slowing down (Map_RunColumnScroll, Map_StopColumnScroll) |
+| `DriftField` | 3 | 041, 044, 122 | 15 or 20 particles moving left across the screen, wrapping |
+| `Flakes` | 3 | 083, 098, 109 | 48 or 54 triangles that turn in 3D while they fall (GTE) |
+| `LeaderLight` | 3 | 038, 047, 070 | two 96 x 96 quads round the leader |
+| `LightBeams` | 3 | 018, 037, 119 | three pairs of quads, each lit from another corner |
+| `PlaceFall` | 3 | 027, 029, 117 | three steps of one thing at the places of a list: waits (1), falls from 240 above its place (2), stays there (3) |
+| `RepeatSound` | 3 | 048, 089, 124 | a sound every 30 or 60 frames |
+| `ScreenShade` | 3 | 027, 029, 117 | a dark quad fades in over the screen |
+| `ScrollBackdrop` | 3 | 074, 078, 127 | a sprite behind the map whose texture scrolls down |
+| `TiledScroll` | 3 | 044, 089, 122 | a screen-sized sprite of a small tile (texture window) that scrolls with the player |
+| `TopShade` | 3 | 002, 020, 036 | the top of the screen darkens in 64 frames |
+| `TwinGrids` | 3 | 073, 084, 125 | two 8 x 8 grids of textured quads in 3D (GTE) |
+| `ActorBounce` | 2 | 061, 126 | an actor bounces off to one side |
+| `ActorSlide` | 2 | 098, 109 | an actor moves off by a fixed step for 16 frames |
+| `ActorWalkOff` | 2 | 061, 126 | an actor walks off to the right |
+| `AnimRing` | 2 | 043, 121 | 8 circling a point, the ring growing and shrinking |
+| `BottomShade` | 2 | 064, 123 | the bottom of the screen is darkened |
+| `Caption` | 2 | 077, 104 | a small sprite that fades in (and out) at a fixed place |
+| `CentreAnim` | 2 | 073, 125 | one animation in the middle of the screen |
+| `CentreSlide` | 2 | 073, 125 | one animation that slides to the middle of the screen |
+| `Circlers` | 2 | 035, 118 | 8 circling random points of the screen |
+| `FlashSource` | 2 | 068, 086 | every 4th frame a short animation somewhere on the screen (Map_StepOneShot) |
+| `Hoppers` | 2 | 035, 118 | up to 12 small ones that circle a point, hop and make sounds |
+| `InwardSpark` | 2 | 048, 124 | a spark that falls in towards a point above the middle of the screen |
+| `LeaderBlink` | 2 | 067, 120 | the leader blinks |
+| `Lightning` | 2 | 081, 108 | flashes of the map's tint at random times |
+| `Orbiters` | 2 | 003, 019 | two circle the leader and fly off, leaving a trail |
+| `OutwardSpark` | 2 | 048, 124 | a spark that flies out from it |
+| `PartyWalkOff` | 2 | 061, 126 | the party walks off to the right |
+| `RandomSound` | 2 | 014, 089 | a sound of the map now and then (RandomSoundB: a second one) |
+| `Risers` | 2 | 092, 107 | particles rising from the bottom of the screen |
+| `ScreenFrame` | 2 | 045, 050 | a wide sprite with two narrow ones at the sides, over the screen |
+| `ScreenTexture` | 2 | 016, 045 | a dark texture (subtracted) over the whole screen |
+| `SparkBurst` | 2 | 073, 125 | sparks from a ring about the middle of the screen (Map_StepBurstSpark) |
+| `SpriteField` | 2 | 003, 020 | 15 sprites at the places of a table, moving with the player |
+| `SwayRisers` | 2 | 000, 002 | 8 rising with a sideways swing |
+| `TintTimeline` | 2 | 038, 047 | a fixed timeline of tints |
+| `TumblingQuads` | 2 | 005, 102 | 32 coloured quads that turn in 3D while they fly (GTE) |
+| `Twinkles` | 2 | 003, 019 | two that play again and again at random spots by a place |
+| `TwoLayerScroll` | 2 | 018, 106 | two tiled sprites scrolling at two speeds |
+| `ActorAnim` | 1 | 088 | one animation at an actor, once |
+| `ActorSpots8` | 1 | 000 | an actor moves to one of 8 spots at random (ActorSpots4, ActorSpots10) |
+| `SparkRing` | 1 | 000 | sparks on a circle (Map_StepRingSpark) |
+| `SplashingActor` | 1 | 092 | an actor moves in one direction, with a splash where it goes under |
+| `Streaks` | 1 | 089 | every 12 frames three that fly right (Map_StepStreak) |
+
+**Shared functions** the scripts call, helpers and behaviours of actors:
+
+| function | programs | which | what it does |
+|---|---|---|---|
+| `Map_FindActor` | 38 | 000, 005, 018, 030, 031, 032, 033, 037, 038, 040, 041, 044, 046, 049, 050, 051, 058, 061, 062, 063, 065, 066, 077, 080, 083, 084, 087, 088, 089, 091, 092, 096, 098, 106, 109, 119, 122, 126 | The first actor of the map whose definition has the given kind, or the number of actors |
+| `Map_PushTouchedActor` | 25 | 002, 004, 009, 011, 012, 014, 023, 027, 029, 030, 031, 032, 033, 036, 037, 040, 047, 050, 054, 061, 067, 117, 119, 120, 126 | script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is pushed off (ACTF_PUSHED) the way the player faces |
+| `Map_HealParty` | 18 | 002, 013, 014, 015, 016, 020, 021, 022, 023, 028, 036, 043, 050, 059, 063, 079, 105, 121 | script: gives every character of the party its HP (unless it has Disease) and MP back |
+| `Map_ReleaseActors` | 15 | 004, 009, 013, 016, 030, 031, 032, 033, 034, 037, 051, 052, 064, 119, 123 | script: lets go (held 0) of the actors of a few kinds (Map_ReleaseActors35, Map_ReleaseActors40: by the kind) |
+| `Map_IsAnimDone` | 12 | 003, 019, 041, 053, 057, 067, 080, 083, 088, 089, 092, 120 | 1 once a record's animation has played to the end, or is stopped |
+| `Map_ProjectActors` | 12 | 037, 040, 044, 046, 050, 058, 062, 063, 065, 066, 119, 122 | script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 \| variable 2, and lets the GTE project them (animation flag 2) |
+| `Map_SetFootprintSound` | 11 | 002, 008, 010, 012, 013, 014, 018, 026, 035, 063, 118 | script: the footprints of the map sound with a sound of the map |
+| `Map_SetFlag` | 9 | 037, 038, 041, 049, 051, 061, 066, 119, 126 | Sets flag n of the game (gameFlags) |
+| `Map_FlattenActors` | 7 | 037, 050, 058, 062, 065, 066, 119 | script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 \| variable 2, and draws them flat again (animation flag 2 off; see Map_ProjectActors) |
+| `Map_SetHurtSound` | 7 | 038, 042, 048, 058, 065, 069, 124 | script: a hurting floor sounds with a sound of the map |
+| `Map_TakeActorItem` | 7 | 037, 038, 041, 051, 061, 119, 126 | script: sets flag 0x1E0 while the leader touches an actor, and takes the item from the definition of the first actor of kind script variable 1 |
+| `Map_PlaceRudyOffMap` | 6 | 015, 023, 030, 031, 032, 033 | script: puts Rudy on a map, but outside of it |
+| `Map_SetStepSound` | 6 | 000, 012, 046, 063, 067, 120 | script: the leader's steps sound with a sound of the map (Map_ResetStepSound: as usual again) |
+| `Map_TeachForce` | 6 | 012, 014, 016, 056, 062, 066 | script: a character learns its third or fourth Force command |
+| `Map_PlaceCecilia` | 5 | 020, 027, 028, 029, 117 | script: puts Cecilia at a place on a map |
+| `Map_ResetActorsFacing` | 5 | 006, 027, 029, 116, 117 | script: the actors of a few kinds show their facing afresh (facing -1); Map_ResetActorsFacing5E, Map_ResetActorsFacing8B by the kind |
+| `Map_SetPartyLayer` | 5 | 037, 067, 071, 119, 120 | script: puts the party on the layer of the spot it stands on (layerSpots) |
+| `Map_ToggleActorsHeld` | 5 | 002, 020, 036, 068, 086 | script: lets the actors stand still, or move again (RUNF_ACTORS_HELD) |
+| `Map_HurtParty` | 4 | 053, 057, 067, 120 | script: every character of the party loses 42 or 92 HP, down to 1 at the least |
+| `Map_IsLeaderShown` | 4 | 044, 067, 120, 122 | 1 while the party leader is on the screen and does not fall, else 0 |
+| `Map_CureCecilia` | 3 | 027, 029, 117 | script: clears every state of Cecilia (character 2) |
+| `Map_FaceActorsDown` | 3 | 027, 029, 117 | script: the actors of kind 0x8B show their facing down |
+| `Map_GrowActors` | 3 | 027, 029, 117 | script: lets every actor of kind script variable 18 grow, each at its own random speed (scaleSpeedX, 1..256) |
+| `Map_IsActorGrown` | 3 | 027, 029, 117 | script: 1 once the first actor of kind script variable 18 has grown to full scale (0x1000, where it is held); its own scale (BODYF_SCALED) then goes off |
+| `Map_IsNameRight` | 3 | 036, 051, 057 | script, after the name entry: 1 when the name in script variable 0 is rightName (Map_IsNameRightVar9: variable 9) |
+| `Map_PlaceCeciliaAtActor` | 3 | 027, 029, 117 | script: puts Cecilia (character 2) on map 29, where the actor of kind 0x8B stands, facing down |
+| `Map_PutActorsAtPlace` | 3 | 027, 029, 117 | script: puts the actors of kind script variable 18 at the place script variable 26 names (Map_PutActorsAtPlaceUp6, Up12: 6 or 12 higher, on layer 0) |
+| `Map_RestCecilia` | 3 | 027, 029, 117 | script: Map_RestParty for Cecilia (character 2) alone: her HP (unless she has Disease) and MP full, and her luck one step up or down by chance |
+| `Map_SetWideTouchA6` | 3 | 027, 029, 117 | script: some kinds of actors start their scripts on touch, in a wider extent (Map_SetWideTouchAB: other kinds) |
+| `Map_StopEncounters` | 3 | 011, 034, 052 | script: no more random encounters in the map's first three rectangles |
+| `Map_ClearFlag` | 2 | 049, 066 | Clears flag n of the game (gameFlags) |
+| `Map_DrainParty` | 2 | 021, 022 | script: takes 9999 HP and MP from every character of the party, but leaves it 1 of each; Rudy (character 0) keeps his MP |
+| `Map_GetLeaderArea` | 2 | 037, 119 | script: which part of the map the leader is in, 0..3 (Map_GetLeaderSpot: which of three spots, 1..3) |
+| `Map_IsActorAnimDone` | 2 | 005, 046 | 1 once an actor's animation has played to the end, or is stopped |
+| `Map_IsLeaderNorth` | 2 | 037, 119 | script: 1 while the party is above z 0x29D of the map, else 0 |
+| `Map_IsLeaderStanding` | 2 | 036, 050 | 1 while the party leader is on the screen and neither falls nor drops, else 0 |
+| `Map_MoveActorsDown` | 2 | 048, 124 | script: moves every actor of kind script variable 18 down by 64 (z) |
+| `Map_PlaceJack` | 2 | 016, 036 | script: puts Jack at a place on a map |
+| `Map_PlaceParty` | 2 | 040, 063 | script: puts the three characters at places of their own on this map (charMaps, places) |
+| `Map_PlaceRudy` | 2 | 002, 016 | script: puts Rudy at a place on a map |
+| `Map_PutActorsOnLayer0` | 2 | 058, 065 | script: puts the actors of kind 0x6E on layer 0 (Map_PutActorsOnLayer1: 1) |
+| `Map_RestoreEncounters` | 2 | 067, 120 | script: gives the map's first 31 rectangles their kept encounters back (Map_SaveEncounters), or none while script variable 0 is 0 |
+| `Map_RestoreMapCluts` | 2 | 002, 020 | script: loads the map's colour tables as they were (after Map_StepGreyMap) |
+| `Map_RunColumnScroll` | 2 | 064, 123 | script: sets the running Map_StartColumnScroll effect off (unk_1A 1: it speeds up, runs and slows down again) |
+| `Map_SaveEncounters` | 2 | 067, 120 | script: keeps the encounters of the map's first 31 rectangles, for Map_RestoreEncounters |
+| `Map_SetActorsOnTouch` | 2 | 006, 116 | script: the actors of 18 kinds start their scripts on touch, from any side (flags 0x10008) |
+| `Map_SetFade` | 2 | 081, 108 | main's Gfx_SetFade once more; no caller |
+| `Map_SetPushSound` | 2 | 045, 051 | script: a pushing floor sounds with a sound of the map (Map_ClearPushSound: with none) |
+| `Map_TestFlag` | 2 | 049, 066 | Flag n of the game (gameFlags): -1 if set, else 0 |
+| `Map_ClearActorDir` | 1 | 040 | script: the first actor of kind script variable 18 gets no direction and no facing (-1) |
+| `Map_SetActorExtents` | 1 | 014 | script: every actor of kind 0x2F and up gets an extent of 16 x 16 about a point 4 above its feet |
+| `Map_StopColumnScroll` | 1 | 076 | script: lets the running Map_StartColumnScroll effect slow down to a stop (unk_1A 1) |
+| `Map_TurnActorDown` | 1 | 040 | script: turns the first actor of kind script variable 18 to face down |
+| `Map_ActorCrumblingFloor` | 5 | 036, 044, 067, 120, 122 | a floor that shakes 32 frames after the leader steps on it, and falls |
+| `Map_ActorFloorTrap` | 2 | 036, 050 | a trap: the leader on it for 30 frames sets off its animation, which knocks the leader back |
+| `Map_ActorLungeDown` | 2 | 036, 050 | waits for the leader in front of it, strikes and draws back (Map_ActorLungeLeft, Map_ActorLungeRight) |
+| `Map_ActorWalkRect` | 2 | 067, 120 | walks round a rectangle |
+| `Map_ActorSway` | 1 | 053 | sways left and right about its place |
+
+**The places.** Map n is entry n of the archive. The place is `placeNames[n]` of main (the name the field
+and the save screens show for `gameState.map`), which is strong evidence, except for three second copies
+whose name does not fit. Maps 74-109 and 127 have an empty name: their place comes from the scripts (which
+maps link to them and where they go, and what is said there), which is weaker. "Functions" counts those of
+the map unit, without main and the common unit, "left" those that are still `func_`.
+
+| map | place | evidence | effects | functions | left |
+|---|---|---|---|---|---|
+| 0 | Filgaia | `placeNames`; the world map (worldMode) | 9 | 21 | 8 |
+| 1 | Elw World | `placeNames`; the world map of the Elws | 1 | 2 | 2 |
+| 2 | Surf Village | `placeNames` | 3 | 14 | 2 |
+| 3 | Curan Abbey | `placeNames` | 5 | 13 | 4 |
+| 4 | Adlehyde | `placeNames` | - | 5 | 3 |
+| 5 | Adlehyde | `placeNames` | 9 | 29 | 19 |
+| 6 | Adlehyde Castle | `placeNames` | - | 3 | 0 |
+| 7 | Milama Village | `placeNames` | - | 0 | 0 |
+| 8 | Baskar Village | `placeNames` | - | 1 | 0 |
+| 9 | Port Timney | `placeNames` | - | 3 | 0 |
+| 10 | Timney Harbor | `placeNames` | - | 1 | 0 |
+| 11 | Saint Centour | `placeNames` | - | 2 | 0 |
+| 12 | Ship Graveyard | `placeNames` | - | 5 | 0 |
+| 13 | Rosetta Town | `placeNames` | - | 4 | 1 |
+| 14 | Court Seim | `placeNames` | 3 | 11 | 2 |
+| 15 | Tarjon Village | `placeNames` | - | 2 | 0 |
+| 16 | Vassim's Lab | `placeNames` | 1 | 7 | 0 |
+| 17 | Ancient Arena | `placeNames` | 1 | 2 | 0 |
+| 18 | Elw Pyramid | `placeNames` | 4 | 14 | 6 |
+| 19 | Sealed Library | `placeNames` | 6 | 13 | 6 |
+| 20 | Curan Abbey | `placeNames` | 3 | 10 | 0 |
+| 21 | Isolated Guild | `placeNames` | - | 2 | 0 |
+| 22 | Isolated Guild | `placeNames` | - | 2 | 0 |
+| 23 | Adlehyde | `placeNames` | - | 3 | 0 |
+| 24 | Forest Mound | `placeNames` | 1 | 2 | 2 |
+| 26 | Graveyard Docks | `placeNames` | - | 1 | 0 |
+| 27 | Adlehyde | `placeNames` | 12 | 33 | 0 |
+| 28 | Adlehyde Castle | `placeNames` | - | 3 | 1 |
+| 29 | Adlehyde | `placeNames` | 12 | 33 | 0 |
+| 30 | Adlehyde | `placeNames` | 1 | 6 | 0 |
+| 31 | Adlehyde | `placeNames` | 1 | 6 | 0 |
+| 32 | Adlehyde | `placeNames` | 1 | 6 | 0 |
+| 33 | Adlehyde | `placeNames` | 1 | 6 | 0 |
+| 34 | Sacred Shrine | `placeNames` | - | 2 | 0 |
+| 35 | Berry Cave | `placeNames` | 5 | 9 | 0 |
+| 36 | Memory Temple | `placeNames` | 6 | 17 | 1 |
+| 37 | Lolithia's Tomb | `placeNames` | 2 | 17 | 2 |
+| 38 | Mountain Pass | `placeNames` | 5 | 14 | 2 |
+| 39 | Secret Passage | `placeNames` | - | 0 | 0 |
+| 40 | Guardian Shrine | `placeNames` | 1 | 11 | 3 |
+| 41 | Mount Zenom | `placeNames` | 7 | 20 | 7 |
+| 42 | Maze of Death | `placeNames` | - | 1 | 0 |
+| 43 | Sweet Candy | `placeNames` | 1 | 3 | 0 |
+| 44 | Cage Tower | `placeNames` | 3 | 9 | 0 |
+| 45 | Sand River | `placeNames` | 2 | 7 | 1 |
+| 46 | Pleasing Garden | `placeNames` | 4 | 15 | 8 |
+| 47 | Ghost Ship | `placeNames` | 3 | 8 | 1 |
+| 48 | Volcannon Trap | `placeNames` | 6 | 16 | 0 |
+| 49 | Tripillar | `placeNames` | 4 | 15 | 7 |
+| 50 | Giant's Cradle | `placeNames` | 5 | 12 | 0 |
+| 51 | Epitaph Sea | `placeNames` | 4 | 14 | 2 |
+| 52 | Sacred Shrine | `placeNames` | - | 2 | 0 |
+| 53 | Photosphere | `placeNames` | 6 | 10 | 3 |
+| 54 | Dragon Shrine | `placeNames` | - | 1 | 0 |
+| 55 | Wandering Isle | `placeNames` | 1 | 3 | 1 |
+| 56 | Dead Sanctuary | `placeNames` | - | 1 | 0 |
+| 57 | Demon's Lab | `placeNames` | 2 | 7 | 0 |
+| 58 | Gate Generator | `placeNames` | 1 | 8 | 0 |
+| 59 | Forest Prison | `placeNames` | 2 | 5 | 0 |
+| 60 | De Le Metalica | `placeNames` | 1 | 3 | 3 |
+| 61 | Gemini's Corpse | `placeNames` | 4 | 13 | 1 |
+| 62 | Heaven Corridor | `placeNames` | 2 | 10 | 6 |
+| 63 | Pandemonium | `placeNames` | - | 7 | 0 |
+| 64 | Arctica Castle | `placeNames` | 4 | 8 | 0 |
+| 65 | Gate Generator | `placeNames` | 1 | 8 | 0 |
+| 66 | Ka Dingel | `placeNames` | 2 | 13 | 6 |
+| 67 | Malduke | `placeNames` | 5 | 17 | 0 |
+| 68 | Gate Generator | `placeNames` | 6 | 11 | 0 |
+| 69 | Malduke | `placeNames` | - | 3 | 2 |
+| 70 | The Abyss | `placeNames` | 1 | 2 | 0 |
+| 71 | Malduke | `placeNames` | - | 2 | 1 |
+| 72 | Malduke | `placeNames` | - | 0 | 0 |
+| 73 | Malduke | `placeNames` | 6 | 11 | 0 |
+| 74 | the demons' talk after the Guardian Shrine | from 40, to 79 and 81; the texts | 3 | 6 | 0 |
+| 75 | an event after Lolithia's Tomb | from 37 and 119, to and from the world map | - | 0 | 0 |
+| 76 | an event with a cocoon | no links; the texts | 12 | 27 | 22 |
+| 77 | an event after Adlehyde Castle | from 6 and 116, to 28 | 5 | 11 | 4 |
+| 78 | another talk of the demons | from 9, 11 and 41, to 79 and 81 | 3 | 6 | 0 |
+| 79 | the place of the seal | from 74, 78 and 127, to 14; the texts | 3 | 7 | 0 |
+| 80 | an event after the Ghost Ship | from 47, to 26 | 4 | 10 | 6 |
+| 81 | the fallen Photosphere | from 74, 78 and 127, to 23 and 99; the texts | 4 | 8 | 0 |
+| 82 | an event before the Photosphere | from the world map and 100, to 53 | - | 0 | 0 |
+| 83 | the sky over Adlehyde | from 27, 29, 56, 57 and 117, to 27 and 58 | 8 | 18 | 14 |
+| 84 | near Adlehyde | from 68 and 86, to 108; the texts | 5 | 11 | 2 |
+| 85 | an event before the Dragon Shrine | from the world map, to 54; the texts | - | 0 | 0 |
+| 86 | the Gate Generator | from 58 and 65, to 84; shares its effects with map 68 | 6 | 11 | 0 |
+| 87 | an event at Court Seim | to and from 14 | 2 | 5 | 0 |
+| 88 | an event after the Forest Mound | from 24, to 28 | 4 | 9 | 0 |
+| 89 | aboard Bartholomew's ship | to and from 28; the texts | 7 | 15 | 1 |
+| 90 | an event before the world map | from 105, to the world map | - | 0 | 0 |
+| 91 | an event with a narration | to and from 106 | 2 | 4 | 0 |
+| 92 | an event after Arctica Castle | from 64 and 123; the texts | 5 | 11 | 3 |
+| 93 | an event before Ka Dingel | to and from the world map and 66 | - | 0 | 0 |
+| 94 | no place known | no links | - | 0 | 0 |
+| 95 | an event between Ka Dingel and Malduke | from 66, 67 and 120, to 66, 67 and 96 | 1 | 2 | 2 |
+| 96 | an event after map 95 | from 95, to 107 | 7 | 13 | 2 |
+| 97 | the epilogue, part 2 | from 107, to 101 | - | 0 | 0 |
+| 98 | a dream at Vassim's Lab | to and from 16; the texts | 6 | 14 | 0 |
+| 99 | aboard Bartholomew's ship | from 81 and 108, to 28; the texts | - | 0 | 0 |
+| 100 | the demons' talk after the Volcannon Trap | from 48 and 124, to 82 | 2 | 4 | 0 |
+| 101 | the epilogue, part 3 | from 97, to 102 | - | 0 | 0 |
+| 102 | the epilogue, part 4 | from 101, to 103 | 2 | 6 | 0 |
+| 103 | the epilogue, part 5 | from 102, to 104 | - | 0 | 0 |
+| 104 | the epilogue, the last part | from 103, no links on | 4 | 7 | 5 |
+| 105 | the ruins under Adlehyde Castle | from 28 and 30..33, to the world map and 90; the texts | 1 | 3 | 2 |
+| 106 | Pandemonium | from 63 and 91, to 91 and 123 | 6 | 13 | 6 |
+| 107 | the epilogue, part 1 | from 96, to 97 | 2 | 5 | 3 |
+| 108 | the fallen Photosphere | from 84, to 23 and 99; a second copy of map 81 | 4 | 8 | 0 |
+| 109 | an event at Vassim's Lab | to 16; shares its effects with map 98 | 6 | 14 | 0 |
+| 110 | Forgotten Ruins | `placeNames` | - | 0 | 0 |
+| 111 | Illusion Temple | `placeNames` | - | 0 | 0 |
+| 112 | Deserted Island | `placeNames` | - | 0 | 0 |
+| 113 | Ancient Altar | `placeNames` | - | 0 | 0 |
+| 114 | Snow Ravine | `placeNames` | - | 0 | 0 |
+| 115 | Photosphere | `placeNames` | - | 0 | 0 |
+| 116 | Adlehyde Castle | `placeNames`; a second copy of map 6 (the same functions) | - | 3 | 0 |
+| 117 | Adlehyde | `placeNames`; a second copy of map 29 (the same functions) | 12 | 33 | 0 |
+| 118 | Berry Cave | `placeNames`; a second copy of map 35 | 5 | 9 | 0 |
+| 119 | Lolithia's Tomb | `placeNames`; a second copy of map 37 | 2 | 17 | 2 |
+| 120 | Malduke | a second copy of map 67: the same functions, and the scripts' links go to 69, 71, 72, 73, 95 and 125. `placeNames` says "Mountain Pass" | 5 | 17 | 0 |
+| 121 | Sweet Candy | `placeNames`; a second copy of map 43 | 1 | 3 | 0 |
+| 122 | Cage Tower | `placeNames`; a second copy of map 44 | 3 | 9 | 0 |
+| 123 | Arctica Castle | a second copy of map 64, by its functions. `placeNames` says "Sand River" | 4 | 8 | 0 |
+| 124 | Volcannon Trap | `placeNames`; a second copy of map 48 | 6 | 16 | 0 |
+| 125 | Malduke | a second copy of map 73, by its functions. `placeNames` says "Wandering Isle" | 6 | 11 | 0 |
+| 126 | Gemini's Corpse | `placeNames`; a second copy of map 61 | 4 | 13 | 1 |
+| 127 | another talk of the demons | to 79 and 81; a second copy of map 78 | 3 | 6 | 0 |
+
+**What is left.** 188 of the 993 functions of the map units are still `func_`: most stand in one program (or
+in one and its second copy), and this round named only what programs share. In shared groups these keep
+`func_` for a reason: the empty functions (002 `func_8015E090`, 036 `func_8015C1C8`), those that only return 0
+(037 `func_8015E25C`, 119 `func_8015BA30`), the setter of animation flag 0x400 (061 `func_80159E18`, 126
+`func_801575EC`: the role of the flag is not known), and starts whose own step is a single and has no name
+yet. The C also uses 457 data symbols of the programs by their `D_` name (primitives, tables, textures), and
+every program has some 23 `INCLUDE_RODATA` blocks (the descriptor at 0x8014F040, the scripts and the tables
+it points at).
+
+**Proposed lanes**, by family; a function and its copy in the other program go together:
+
+| lane | programs | functions | data |
+|---|---|---|---|
+| the nameless maps (74-109, 127) | 076, 083, 084, 079, 077, 078, 080, 087, 089, 092, 095, 096, 098/109, 100, 102, 104-107, 074, 127 | 72 | 184 |
+| the named maps and second copies | 000/001, 002, 003/019, 004-005, 013-018, 020, 024, 027/029/117, 028, 035/118, 036, 037/119, 038/047, 040-041, 044/122, 045-046, 048/124, 049-051, 053, 055, 058-062, 064/123, 065-066, 067/120, 069-071, 073/125, 126 | 116 | 273 |
+| the map data, by script | all 127: the descriptor and what it points at, after `fldMap_t` (the same blocks in every program) | - | about 3600 blocks |
+
+The first two are small enough for one lane if the work fields of `progRec_t` stay as they are. File names of
+the units (`map_common.c`, one per map) are a round of their own, for all modules at once.
+
 ### Part 2: data, flags and what blocks the rest
 
 - **Compile flags:** the CDSTG modules build with -G0 (the per-module `GSIZE`). Evidence: no map
   program has a $gp-relative access, the exec headers have gp0 0, and cdstg001's 8-byte handler
   table is in .data and reached with lui/addiu (-G8 puts it in .sdata, and the link fails).
-- **Handler tables:** in C (`unkStageHandler_t <table>[n]`, the map unit's .data subsegment) in the
-  73 programs with the 0xB0 or 0x98 main (and, since part 3, the 12 with the 0xE0 main), with a prototype for every handler: init `( s32 n )`,
-  update with the arguments its body reads of main's (record, argv, the table's unk_14). Ten
-  handlers sit in both slots and keep the init form. (Part 2 left the 12 programs with the 0xE0 main in asm; part 3 converted them, see below.)
+- **Handler tables:** in C (`mapHandler_t <table>[n]`, the map unit's .data subsegment) in the 73 programs
+  with the 0xB0 or 0x98 main (and, since part 3, the 12 with the 0xE0 main), with a prototype for every
+  handler: start `( s32 n )`, step with the arguments its body reads of main's (record, argv, the table's
+  unk_14). Ten handlers sit in both slots and keep the start form. (Part 2 left the 12 programs with the 0xE0
+  main in asm; part 3 converted them, see below.)
 - **The 32 records of a map:** the map descriptor (rodata at 0x8014F040) points at a table of 32
   0x20-byte records in the map unit's data: main's `progRec_t` (progRecs), declared as
   such per program. The map programs use the 0x18 bytes past unk_4 as their own: over all update
@@ -1228,13 +1564,13 @@ the header address in D_8012D154.
     only the function SetDrawMode (its macro came with library 4.6), and retail evaluates the
     primitive's address afresh at each of the three stores, which only a macro argument gives:
     `setStgDrawMode` in `include/cdstg/cdstg.h` (invented name).
-- **argv is main's frame struct.** The update handlers read two ordering tables from what main
-  passes as argv: +0 (entry 511, cdstg074) and +0xC (entry 1, cdstg027). `unkStageArg_t`
+- **argv is main's frame struct.** The step handlers read two ordering tables from what main
+  passes as argv: +0 (entry 511, cdstg074) and +0xC (entry 1, cdstg027). `mapOts_t`
   (cdstg.h) models just that; main's own type for it is still open (AGENTS.md deferred list).
-  Handlers that use it are declared `( rec, unkStageArg_t *arg, s32 buf )`: the third argument
+  Handlers that use it are declared `( rec, mapOts_t *arg, s32 buf )`: the third argument
   (interface +0x14) is the buffer index.
 - **Record and place tables in C.** cdstg074, 078, 100 and 127 now have their whole map unit
-  .data in C (`mainIface`, the 6-entry place table `unkStagePlace_t` of cdstg.h, the handler
+  .data in C (`mainIface`, the 6-entry place table `mapPlace_t` of cdstg.h, the handler
   table): one `.data` subsegment per program from the pointer on. In 027/029/117 the place
   tables (`s16` index, `s32 [6]` x / y / flag) are typed in the unit header; their .data is still
   asm.
@@ -1245,28 +1581,28 @@ the header address in D_8012D154.
   program, the end of .data (after the common table), a `bss_size` covering the highest address
   used, and the zero tail up to `t_size` as an `exe_padding`-style bin segment, as in main.
 - **The 0x268 / 0x244 classes (027/029/117)** closed in plain C: no wall was left once the
-  update handler's structure (unk_4 < 0 first, then the delay, then the drift, then the
+  step handler's structure (unk_4 < 0 first, then the delay, then the drift, then the
   animation-end test through an `entry` local) was right. Their whole cluster (20 classes)
   is C except four functions:
-  - func_8015DB48 (0x144) and func_8015E310 (0x1D8): exact only with members of scriptBlock
+  - Map_StepPlaceFall (0x144) and Map_StartGroupRisers (0x1D8): exact only with members of scriptBlock
     that game_state.h does not have (header request below); parked with a draft;
-  - func_8015F158 (0xD4): retail stores the fade's unk_8, reads it back and stores it again
+  - Map_StartTintFlicker (0xD4): retail stores the fade's unk_8, reads it back and stores it again
     (`sh; lhu; sh` through two copies of the pointer): the no-op-store pattern of the deferred
-    list (func_80063B00, func_8004F9D8), a third case; not drafted;
+    list (Snd_PlayMusic, Fld_ScrTimer), a third case; not drafted;
   - cdstg117's two own functions.
 - **Unused computations (R36).** cdstg074's 0x26C update computes `rec->unk_C / 16 % 256` and
   never uses it; retail keeps the division's rounding step. The sibling update of the same
   program makes that value its sprite's v0, so the dead copy is a copy-paste leftover: an R36
   local, in its 4 programs.
-- **Parked walls:** cdstg035/118 func_8015B7CC / func_801578CC (tile lookup: retail loads the
+- **Parked walls:** cdstg035/118 Map_StepHoppers (tile lookup: retail loads the
   four view fields first and keeps mainIface in a register; permuter without an honest
-  state); cdstg073/125 func_8015E364 and func_8015E450 (exact with scriptBlock +0x50/+0x54 as
-  s32, header request); cdstg035 func_8015A884 / func_8015AB9C (a 120-polygon wave with a
+  state); cdstg073/125 Map_StartCentreSlide and Map_StepCentreSlide (exact with scriptBlock +0x50/+0x54 as
+  s32, header request); cdstg035 Map_StartWaveStrips / Map_StepWaveStrips (a 120-polygon wave with a
   texture window built from a local RECT pair by a formula that is not libgpu's `_get_tw`: not
   attempted yet).
 - **Header requests (game_state.h, `scriptBlock_t`):** +0x50 and +0x54 as two s32 (cdstg073,
   084, 095, 125 read them as words); `s32 unk_78[6]` (+0x78..+0x8F, indexed by the place,
-  cdstg027/029/117's func_8015DB48 writes 1); a word at +0x9C (027/029/117's func_8015E310
+  cdstg027/029/117's Map_StepPlaceFall writes 1); a word at +0x9C (027/029/117's Map_StartGroupRisers
   reads the place index from it). The rest of `unk_6C` is read by single programs at +0x90
   (cdstg005), +0xB8..+0xC0 (cdstg046).
 
@@ -1292,27 +1628,27 @@ the header address in D_8012D154.
   .rodata where the compiler meets it; retail has it after the map data. Such a unit has its
   INCLUDE_RODATA block (the map data) after the #includes instead of at its end (cdstg035, 044,
   073, 098 and the twins).
-- **Types:** `unkStageArg_t` is main's array of ordering tables (decision F), `u_long *unk_0[5]`
+- **Types:** `mapOts_t` is main's array of ordering tables (decision F), `u_long *ot[5]`
   (table 4 is used by cdstg035; guess: main's object may be larger). The interface table's layer
-  records are `unk_1C[2]`: cdstg067's spot finder indexes them by direction / 2. The party's
-  spot lists are `unkStageSpot_t` (x, z, direction; -1 ends). Actor behaviours (main's
-  func_8003D060 runs the program with argc < 0 and the actor as argv) are
+  records are `unk_1C[2]`: cdstg067's spot finder indexes them by `body.layer / 2`. The party's
+  spot lists are `layerSpot_t` (x, z, layer; -1 ends). Actor behaviours (main's
+  Fld_UpdateActors runs the program with argc < 0 and the actor as argv) are
   `( s32 n, UnkActor_8003ADE8 *actor )` (cdstg044, 067, 120, 122).
 - **Programs done or nearly:** 098 / 109 / 087 (flakes through inline_c, sprites, fade, band),
   068 / 086, 081 / 108, 061 / 126, 067 / 120, 030..033, 044 / 122, 064 / 123, 058 / 065 / 084, and
   cdstg125's twins of cdstg073 (the header lane's members).
 - **R30 exceptions** (one counter for two loops, both in one register in retail): cdstg073
-  func_8015E4F0 (i, rows) and cdstg035 func_8015A884 (count, strips), and their twins.
+  Map_StartTwinGrids (i, rows) and cdstg035 Map_StartWaveStrips (count, strips), and their twins.
 - **Parked with drafts** (`#ifdef NON_MATCHING`, the reason in each banner):
-  cdstg098 func_80158FC8 (registers of x, y, buf), cdstg067 func_8015FFF4 (the permuter closes it
-  only with a second copy of the interface pointer), cdstg073 func_8015E8BC (a 0x18-byte frame of
-  which only an SVECTOR is used: an unused stack area, deferred list), cdstg035 func_8015AB9C
-  (strength reduction of the strip's lower line), cdstg044 func_80159C78 (rec / i swap a0 and
+  cdstg098 Map_StepColourBackdrop (registers of x, y, buf), cdstg067 Map_SetPartyLayer (the permuter closes it
+  only with a second copy of the interface pointer), cdstg073 Map_StepTwinGrids (a 0x18-byte frame of
+  which only an SVECTOR is used: an unused stack area, deferred list), cdstg035 Map_StepWaveStrips
+  (strength reduction of the strip's lower line), cdstg044 Map_StartTiledScroll (rec / i swap a0 and
   a1), cdstg037's four (registers, strength reduction).
-- **Deferred, not drafted:** cdstg098 func_80158398 and its twin cdstg109 func_8015679C are a
-  fourth case of the no-op store (`sh; lhu; sh` of the fade's unk_8, as func_8015F158). cdstg117's
-  two own functions: func_8015C164 is a twin of 027's func_8015E310 (still parked by the header
-  lane) and func_8015CFAC one of func_8015F158 (no-op store).
+- **Deferred, not drafted:** cdstg098 Map_StartTintFlicker and its twin cdstg109 Map_StartTintFlicker are a
+  fourth case of the no-op store (`sh; lhu; sh` of the fade's unk_8, as Map_StartTintFlicker). cdstg117's
+  two own functions: Map_StartGroupRisers is a twin of 027's (still parked by the header
+  lane) and Map_StartTintFlicker one of Map_StartTintFlicker (no-op store).
 - **Not modelled (task 3):** no function needed the bss past the image modelled to match; data
   there stays `extern` (resolved from the undefined-symbols list).
 
@@ -1324,19 +1660,19 @@ the header address in D_8012D154.
   five by hand where one constant or table differs (106's spawner in 096/106 with scale 0, the
   sprite-pair init 106 -> 018, the drift init 038 -> 079 / 102).
 - **Forms that closed walls** (each an A/B in the real unit, all plain C):
-  - a strength-reduced s16 copy (027 func_8015E310): the delay is `count * 16 + 1`, not a
+  - a strength-reduced s16 copy (027 Map_StartGroupRisers): the delay is `count * 16 + 1`, not a
     second counter;
   - random offsets as `base + ( rand() % m - k )` (096's sparks), `( rsin( 0x600 ) << 2 ) *
     ( rand() % 4 + 1 )` (038's drift init);
   - per-branch divisions that cross-jumping merges (`dy = rec->unk_C / 16` in both arms,
-    106 func_80158E48);
+    106 Map_StepTwoLayerScroll);
   - a local for a value read after byte stores (`bright` before setRGB0) and for the fade
     (`fade = rec->unk_8`), separate loop counters where retail keeps two registers;
   - actor loops as `n = unk_28; actor = unk_2C; for ( ...; actor++ )` (040, 047), with the
-    leader as the only local (000 func_8015EEC8).
-- **Bugs kept (R36):** 106 func_80158BC8 sets each sprite's v0 from a local `row` that nothing
+    leader as the only local (000 Map_StepActorSpots8).
+- **Bugs kept (R36):** 106 Map_StartTwoLayerScroll sets each sprite's v0 from a local `row` that nothing
   writes (retail reads a saved register; the texture windows say `j` was meant). 000
-  func_8015EAFC looks up an actor and drops the result.
+  Map_StartSparkRing looks up an actor and drops the result.
 - **R31 exception, new kind:** 096 func_80156D70 ors the colour table's x into the clut word
   unmasked (`483 << 6 | x >> 4`); libgpu's getClut masks with 0x3F (3.5 and 4.4 alike).
 - **Data typed:** the 076 work area `unkStage076Work_t` (D_8015DE50 points at D_80159A00): the
@@ -1345,14 +1681,14 @@ the header address in D_8012D154.
   and stays unk. cdstg000's spot tables (`s16 [n][2]`), 106's quad row (SVECTOR / MATRIX /
   POLY_FT4 [2][11], the same shape as 098's flakes), and the primitive tables of 084, 096,
   106, 018, 038, 076 as libgpu types.
-- **Parked with drafts** (reason in each banner): cdstg084 func_80155900 (the same wall as
-  098's func_80158FC8: x / y / buf registers), cdstg106 func_801592C0 (ot / shape registers;
+- **Parked with drafts** (reason in each banner): cdstg084 Map_StepColourBackdrop (the same wall as
+  098's Map_StepColourBackdrop: x / y / buf registers), cdstg106 func_801592C0 (ot / shape registers;
   the permuter cannot parse the GTE macros), cdstg000 func_8015D03C (register choice of a
-  0x44 test; permuter: no honest state), cdstg038 func_801589A8 (load order of the layer and
+  0x44 test; permuter: no honest state), cdstg038 Map_StepLeaderLight (load order of the layer and
   screen-offset records), cdstg005 func_8015CFF4 (retail's copy loop is not rotated).
-- **Not touched (deferred):** group B, cdstg073 func_8015E8BC / cdstg125 func_80156C2C (an
-  unused 0x18-byte frame); the no-op stores, cdstg027 func_8015F158, cdstg029 func_8015FD88,
-  cdstg117 func_8015CFAC, cdstg098 func_80158398, cdstg109 func_8015679C.
+- **Not touched (deferred):** group B, cdstg073 Map_StepTwinGrids / cdstg125 Map_StepTwinGrids (an
+  unused 0x18-byte frame); the no-op stores, cdstg027 Map_StartTintFlicker, cdstg029 Map_StartTintFlicker,
+  cdstg117 Map_StartTintFlicker, cdstg098 Map_StartTintFlicker, cdstg109 Map_StartTintFlicker.
 
 ### Part 7: tools, the last twin groups, the "no-op stores"
 
@@ -1365,46 +1701,46 @@ the header address in D_8012D154.
   written in both programs: 021/022, 051/088, 002/020 (three), 043/121 (two), 102/005 (four),
   003/019 (two), 064/123 (two), 058/049/065, 020/003. The remaining groups are the parked walls
   below and the B2 pair 073/125.
-- **The no-op stores were not no-op stores.** cdstg027 `func_8015F158`, 029, 117, 098
-  `func_80158398`, 109: `fade->unk_6 = fade->unk_8 = n == 9 ? 240 : 160;`. GCC 2.7 itself reloads
+- **The no-op stores were not no-op stores.** cdstg027 `Map_StartTintFlicker`, 029, 117, 098
+  `Map_StartTintFlicker`, 109: `fade->unk_6 = fade->unk_8 = n == 9 ? 240 : 160;`. GCC 2.7 itself reloads
   and stores back the inner member of a chained assignment whose value is a conditional. No macro
   (`setVector` does not apply: the fade has no vector fields), no `volatile`. Main's
-  `func_80063B00` / `func_8004F9D8` may be the same form (not checked: main is not this lane's).
-- **Parked walls closed.** cdstg084 `func_80155900` and cdstg098 `func_80158FC8` (+ cdstg109): the
-  three colour-phase updates come *before* the two addPrims (058/049/065's twin showed it); the
-  register difference of the old drafts followed from the order.
+  `Snd_PlayMusic` / `Fld_ScrTimer` may be the same form (not checked: main is not this lane's).
+- **Parked walls closed.** cdstg084 `Map_StepColourBackdrop` and cdstg098 `Map_StepColourBackdrop` (+
+  cdstg109): the three colour-phase updates come *before* the two addPrims (058/049/065's twin showed it);
+  the register difference of the old drafts followed from the order.
 - **Forms that closed functions** (each an A/B in the real unit, plain C):
   - one interface or layer pointer local where retail never reloads it (020, 057, 053's
-    `func_80159E04`); an actor body pointer local (053's `func_80159D28`);
+    `Map_StartLeaderAnim`); an actor body pointer local (053's `Map_ActorSway`);
   - an identical statement written in both arms of an if/else, merged by cross-jumping:
     014's `func_8015B920` (the closing `unk_1C[0]->unk_0 |= 3`), 080's line wave (the call and its
     scaling), 080's band (`+ 172` in each arm);
-  - `count * 10 + 20` instead of a delay counter (003's `func_8015C704`: GCC's strength
+  - `count * 10 + 20` instead of a delay counter (003's `Map_StartTwinkles`: GCC's strength
     reduction gives retail's separate register);
   - a default store before the test (`unk_1E = 0; if ( rise ) unk_1E = 1;`), `turn = 0` before
     the flags test (024);
-  - statement order for loads the scheduler cannot move (002's `func_8015DBB8`, 040's phases
+  - statement order for loads the scheduler cannot move (002's `Map_StepTopShade`, 040's phases
     between the colours and the corners).
 - **Exceptions.** RULE-EXCEPTION R30 in cdstg066 `func_80159B20` (the triangle loop counts in the
   record loop's register, as in cdstg073). cdstg003/019's handler in both slots is now typed as
-  the update handler it is, with a cast in the init slot of the table.
+  the step handler it is, with a cast in the start slot of the table.
 - **New walls, parked with drafts:**
-  - *andi 0xFE* (cdstg017 `func_8015BC28`, cdstg060 `func_8015A68C`; cdstg079 `func_80154DB8`
+  - *andi 0xFE* (cdstg017 `Map_StepScrollScreen`, cdstg060 `func_8015A68C`; cdstg079 `Map_StepScrollScreen`
     is the same, not drafted): retail masks the texture offset with `andi 0xFE`; GCC narrows the
     mask to the byte store and keeps -2 in a register. An int temporary for the mask is exact in
     017 but not in 060, so it is not the source.
-  - *constant association* (cdstg091 `func_801542DC`, cdstg003 `func_8015C168`): retail adds
+  - *constant association* (cdstg091 `Map_StepSparkSource`, cdstg003 `Map_StartOrbiters`): retail adds
     `(r * 24 / 4096 - 160)` as one term; GCC's folder moves the constant out. An `(s16)` cast on
     the term closes 003's, but changes nothing else: a steering cast, not counted.
-  - cdstg020 `func_8015C240` (37 words, registers; the permuter's best states add junk).
-- **B2 (relative reading).** cdstg073 `func_8015E8BC` / cdstg125 `func_80156C2C`: 16 unused bytes
+  - cdstg020 `Map_StepSpriteField` (37 words, registers; the permuter's best states add junk).
+- **B2 (relative reading).** cdstg073 / cdstg125 `Map_StepTwinGrids`: 16 unused bytes
   at sp+8 (a VECTOR's size) in a leaf; the template has no other member, and 073's init has a
   `RECT tw[3]` (0x18 bytes), so no sibling has a real local in that slot. Not applied.
 - **Later in part 7.** cdstg051/088's spark spawner closed with `x - ( 32 - rand() % 64 )` (the
   same constant-association shape; the subtraction keeps the constant with the base). The same
   spelling does not close 091's or 003's. Two more R30 exceptions of the "generic local" kind
   (the team reuses a dead local): cdstg077 `func_80153074` (the tile loop in the re-entry
-  count's register) and cdstg088 `func_80152F74` (the speed in the actor index's local; the
+  count's register) and cdstg088 `Map_StartActorGlide` (the speed in the actor index's local; the
   permuter found it). cdstg077 and 080 are all C now (the drift, band, line-wave and mover
   templates of 038, 098, 087).
 - **Map code all C since part 7:** 002, 014, 016, 021, 022, 024, 027, 029, 040, 043, 051, 055,
@@ -1413,13 +1749,13 @@ the header address in D_8012D154.
 ### Part 8 (stopped early): the 083/084/079 families, unsigned texel offsets
 
 From the merge commit (the lane was stopped before writing this section):
-- **andi 0xFE closed** (cdstg017 `func_8015BC28`, 060 `func_8015A68C`, 079 `func_80154DB8`): the
+- **andi 0xFE closed** (cdstg017 `Map_StepScrollScreen`, 060 `func_8015A68C`, 079 `Map_StepScrollScreen`): the
   texel offsets are unsigned (`u_long u, v`); `u & 0xFE` then stays an `andi` on the word.
 - **R31, new kind:** retail stores a primitive's length alone (`sb`) with `setSemiTrans`.
 - 083's animation records, flakes and strips, 084's two-grid init, 095's three-layer scroll, 050's
   three-sprite fade and 053's quad scroller in C; 001's grid init (R30, generic i / j).
 - Parked: 083 `func_80152B24` (R25: a second parameter main never passes; a hoisted CLUT
-  constant), 084 `func_80155250` and 001 `func_80153F40` (16 unused bytes, B2 without a sibling).
+  constant), 084 `Map_StepTwinGrids` and 001 `func_80153F40` (16 unused bytes, B2 without a sibling).
 
 ### Part 9: the opcode-similarity sweep, constant association, argv as the actor
 
@@ -1433,11 +1769,11 @@ From the merge commit (the lane was stopped before writing this section):
   operand of `+` to the other: `(P - K) + Q` becomes `P + (Q - K)`, `(P - K) - Q` becomes
   `P - (Q + K)`. So retail's `div + (x - 8)` comes from `div - 8 + x`, `A - B + (c - 160)` from
   `A - B - 160 + c`, `a - (s * 16 + 4)` from `a - 4 - s * 16`, `(x - 64) + r` from
-  `x - ( 64 - r )` (cdstg051's spark spawner). Closed with it: 003 `func_8015C168`,
-  `func_8015C438`, 091 `func_801542DC`, 041 `func_80158518`, 107 `func_801562EC`. 020
-  `func_8015C240` and its twin 003 `func_8015BDA0` lose their steering locals and keep one
+  `x - ( 64 - r )` (cdstg051's spark spawner). Closed with it: 003 `Map_StartOrbiters`,
+  `Map_StepOrbiters`, 091 `Map_StepSparkSource`, 041 `Map_StepTiledBackdrop`, 107 `func_801562EC`. 020
+  `Map_StepSpriteField` and its twin 003 `Map_StepSpriteField` lose their steering locals and keep one
   register choice (kind's load), still parked.
-- **argv is the actor.** 050's `func_8015ABA0` (and 036's copy `func_8015C4DC`) keep the argument
+- **argv is the actor.** 050's `Map_ActorFloorTrap` (and 036's copy) keep the argument
   and the actor in two registers (a copy at the start): `( s32 n, char **argv )` with
   `actor = (UnkActor_8003ADE8 *)argv;` after the leader's load gives it. The other behaviours
   keep the typed parameter.
@@ -1450,13 +1786,13 @@ From the merge commit (the lane was stopped before writing this section):
   init); a record pointer loop (`rec = D; ...; rec++`) instead of `D[i]` (046's turn-off loop);
   locals for values read before stores that may alias (036's `time`, 041's colour); statement
   order of stores the scheduler keeps (041, 092, 089).
-- **R30 / R36:** 092 `func_801535B8` keeps the speed in the actor's register as 077 (R30); 092
-  `func_80153704` looks an actor up and drops the result (R36, as 000's `func_8015EAFC`).
+- **R30 / R36:** 092 `Map_StartSplashingActor` keeps the speed in the actor's register as 077 (R30); 092
+  `Map_StepSplashingActor` looks an actor up and drops the result (R36, as 000's `Map_StartSparkRing`).
 - **Types and data:** 107's particles `unkStage107Particle_t`; 076's work area member
   `unk_4020` (four textured quads); 041's, 046's, 089's, 092's, 107's record and animation
   tables, primitives and draw modes declared (in .data or past the image, by address).
-- **Parked / left:** 059 `func_801550CC` (the wave update: 035's strength-reduction wall; 047
-  `func_8015A268`, 036 `func_8015BD1C`, 118 `func_80156C9C` are the same family); 076
+- **Parked / left:** 059 `Map_StepWaveStrips` (the wave update: 035's strength-reduction wall; those of
+  047, 036 and 118 are the same family); 076
   `func_80154A5C` (four quads, not drafted); 000 `func_8015E028` (grey from `viewZoom` with
   `srl`: retail shifts it unsigned, main declares it `s32`; constants in saved registers).
 - **Blocked on main's headers (done in header lane 13):** 046 `func_8015A070`, `func_8015A104`,
@@ -1467,35 +1803,35 @@ From the merge commit (the lane was stopped before writing this section):
 
 ### Part 10: the near pairs, register choices from locals, undrafted singles
 
-- **Near pairs (template tool):** 019 `func_8015CA58` / `func_8015C73C` (003's handlers with
-  states 0-2 and the animation start written out), 044 `func_80159C78` + 122's twin, 041
-  `func_8015917C`, 076 `func_80153DDC`, 037 / 119 `func_8015D964` (an else-if chain). 083
+- **Near pairs (template tool):** 019 `Map_StepOrbiters` / `Map_StartOrbiters` (003's handlers with
+  states 0-2 and the animation start written out), 044 `Map_StartTiledScroll` + 122's twin, 041
+  `func_8015917C`, 076 `Map_StartColumnScroll`, 037 / 119 `Map_GetLeaderArea` (an else-if chain). 083
   `func_80152B24` stays parked: the loop pass hoists the CLUT constant (`-dL` shows the movable
   budget running out one constant later than retail); a flat 48-strip index and a strip pointer
   were tried.
-- **All-asm template groups:** 038 / 047 `func_80158B04` (the record pointer reset after the
-  scan, the free slot as `rec[slot]`), `func_80158C2C` (the fade timeline); 038 `func_801589A8`
+- **All-asm template groups:** 038 / 047 `Map_StartTintTimeline` (the record pointer reset after the
+  scan, the free slot as `rec[slot]`), `Map_StepTintTimeline` (the fade timeline); 038 `Map_StepLeaderLight`
   with 047 / 070 (the quads' corners as locals `x0, x1, y0, y1`); 037 / 119's three and 067 /
   071 / 120's spot finder (below).
 - **Forms that closed register walls** (each an A/B in the real unit, plain C):
   - a loop counter of its own for a separate loop (044's running test `j`): retail keeps it in
     another register than the take loop's `i`;
-  - an index set twice in the loop body (`quad = k * 2; ...; quad++;`, 037 `func_8015DCFC`):
+  - an index set twice in the loop body (`quad = k * 2; ...; quad++;`, 037 `Map_StartLightBeams`):
     GCC recomputes the second address from it, as retail does, instead of strength-reducing
     `k * 2 + 1`;
-  - the interface local taken *after* the reads through `mainIface` (037 `func_8015E01C`, 067
-    `func_8015FFF4` and twins): retail copies the loaded pointer into a register of its own. This
+  - the interface local taken *after* the reads through `mainIface` (037 `Map_SetPartyLayer`, 067
+    `Map_SetPartyLayer` and twins): retail copies the loaded pointer into a register of its own. This
     closes the old 067 wall (part 6 had only a permuter copy);
   - corner locals where retail reads every operand before the first store (018
-    `func_80153DF0`'s eight, 038's four); `setXY4` on the array element instead of a pointer
-    local (037 `func_8015DE5C`);
+    `Map_StepLightBeams`'s eight, 038's four); `setXY4` on the array element instead of a pointer
+    local (037 `Map_StepLightBeams`);
   - the OT entry's address up front (`ot = &arg->unk_0[3][1]`), `col++; col %= w;` instead of
     `col = ( col + 1 ) % w` (062 `func_80158DFC`), a store moved last to pick the strength-reduced
     base (049 `func_8015B818`), declaration order for a rec / i pair (005 `func_8015E358`).
 - **Undrafted singles written:** 005 `func_8015DF10`, `func_8015E358`; 018 all eight (the streak
   records `unkStage018Streak_t` / `unkStage018Spark_t`, the lines and tiles, the GTE update
   `func_80154FD4`); 019 all; 049 `func_8015B818`; 062 `func_8015872C`, `func_801589A0`,
-  `func_80158DFC`, `func_80159470`; 076 `func_801540C0`, `func_8015448C`, `func_801545F0`,
+  `func_80158DFC`, `func_80159470`; 076 `Map_StepColumnScroll`, `func_8015448C`, `func_801545F0`,
   `func_80154DDC`, `func_80154F04` (the work area typed further: sprites, texture windows, the
   point quads, moves, scales, the turn and its matrix, the tiles); 104 `func_80155DD0`,
   `func_80156118`, `func_80156434`.
@@ -1508,12 +1844,12 @@ From the merge commit (the lane was stopped before writing this section):
   `rsin * ( count * 48 )`, which loop strength-reduces; only a temporary keeps it), 005
   `func_8015D310` (registers; with the actor index in the distance's local and dz in the ring's,
   3 words), 062 `func_80159008` (registers, 14 words: ddx and its absolute value swap). 020 / 003
-  `func_8015C240` / `func_8015BDA0`: `s16 kind` gives retail's register but adds the extension; a
+  `Map_StepSpriteField`: `s16 kind` gives retail's register but adds the extension; a
   RECT pointer and other orders: no.
 - **Not attempted (largest / GTE heavy):** 000 `func_8015D098`, `func_8015D4B4`; 005
   `func_8015D3E8`, `func_8015D61C`, `func_8015E008`, `func_8015E480`, `func_8015EBB8`,
   `func_8015EEC0`; 038 `func_8015752C`, `func_80157B24`; 046 `func_80158CA0`, `func_80158EAC`,
-  `func_80159500`; 049 `func_8015A824`, `func_8015B10C`, `func_8015B454`, `func_8015B96C`; 076
+  `func_80159500`; 049 `Map_StepWaveStrips`, `func_8015B10C`, `func_8015B454`, `func_8015B96C`; 076
   `func_80154A5C`, `func_80155EDC`; the wave family (059, 047, 036, 035 / 118).
 
 ### Part 11: goto loops, constants in variables, the map data as its own object
@@ -1543,8 +1879,8 @@ From the merge commit (the lane was stopped before writing this section):
   (D_8015D024, the last rodata before the text) can follow it once that function is C.
 - **cdstg.h:** the interface's `unk_64` (main's viewZoom) is `u32 *`: the map programs shift it
   with `srl` (000 `func_8015E028`); main keeps its own `s32` declaration. No other map C reads it.
-- **Prototypes:** the update handlers 046 `func_80158EAC`, 049 `func_8015A824` /
-  `func_8015B454`, 005 `func_8015EBB8`, 076 `func_80154A5C` take `( rec, unkStageArg_t *arg,
+- **Prototypes:** the step handlers 046 `func_80158EAC`, 049 `Map_StepWaveStrips` /
+  `func_8015B454`, 005 `func_8015EBB8`, 076 `func_80154A5C` take `( rec, mapOts_t *arg,
   s32 buf )`; 005 `func_8015E008` is a behaviour `( s32 n, UnkActor_8003ADE8 *actor )`; 005
   `func_8015D3E8` is `s32 ( void )`.
 - **New drafts (parked):**
@@ -1557,7 +1893,7 @@ From the merge commit (the lane was stopped before writing this section):
     corners) and its sibling `func_8015EEC0` (not drafted, the same template).
   - 000 `func_8015D098` (203 words; the quads' z = -16 lives in s0 from the quad loop to a band's
     point in retail, GCC hoists it).
-  - 049 `func_8015A824` (the wave family's induction wall: GCC reduces i * 2, retail i * 2 + 2;
+  - 049 `Map_StepWaveStrips` (the wave family's induction wall: GCC reduces i * 2, retail i * 2 + 2;
     a second counter, a local, ( i + 1 ) * 2: no).
   - 076 `func_80154A5C` (four quads; retail sets every x before any y; ~100 words).
 - **Improved drafts:** 104 `func_801561C8` is 7 words off with `count * 48 * rsin( 0x400 )`
@@ -1580,7 +1916,7 @@ From the merge commit (the lane was stopped before writing this section):
     desirable) and spills the row's base, which shifts the whole allocation (frame 0x48 / 0x40).
 - **Tried without result:** 000 `func_8015D03C` (the full chain gives the record in a0, the
   result register still differs), 005 `func_8015D310` (exact only with the permuter's
-  `ring = 0x48; ring -= z`), 035 `func_8015B7CC` (a 20-minute permuter run: best state a
+  `ring = 0x48; ring -= z`), 035 `Map_StepHoppers` (a 20-minute permuter run: best state a
   `do { } while ( 0 )` around the view load, junk).
 - **Tools** (`/tmp/lane-cdstg-11/`, not committed): `fc.py` compiles one or many variants of a
   function in one container run (cpp | cc1 | maspsx | as | dmpsx) and compares them with the
@@ -1605,19 +1941,18 @@ From the merge commit (the lane was stopped before writing this section):
     they are the same `x`, `y` (`RULE-EXCEPTION: R30`); the colour read once into `c`;
   - *the primitive's address as a pointer local after the point's last field* (076
     `func_80155EDC`), and for the second loop's `D_8015DD38[i]`.
-- **The wave family (035 `func_8015AB9C`, 049 `func_8015A824`, 059 `func_801550CC`) to 10 words:**
-  the strip's upper line as a local `y = i * 2` set just before the odd test (one use, so loop.c
-  does not reduce it, and it is computed afresh as retail does) and the lower line as
-  `( i + 1 ) * 2` (one reduced induction variable from 2, by `2 * step`). Left: retail's v2 is
-  `rec->unk_1C / 2 + ( i + 1 )` with `i + 1` computed afresh; spelled so, loop.c combines that
-  `i + 1` with the two inside the lower lines and finds the three worth reducing (`-dL`: two are
-  not, 124 vs 187); without the grouping GCC adds `i`, then 1. 047, 036 and 118 have no drafts yet
-  (the same body with other constants).
+- **The wave family (`Map_StepWaveStrips` of 035, 049 and 059) to 10
+  words:** the strip's upper line as a local `y = i * 2` set just before the odd test (one use, so loop.c
+  does not reduce it, and it is computed afresh as retail does) and the lower line as `( i + 1 ) * 2` (one
+  reduced induction variable from 2, by `2 * step`). Left: retail's v2 is `rec->unk_1C / 2 + ( i + 1 )` with
+  `i + 1` computed afresh; spelled so, loop.c combines that `i + 1` with the two inside the lower lines and
+  finds the three worth reducing (`-dL`: two are not, 124 vs 187); without the grouping GCC adds `i`, then
+  1. 047, 036 and 118 have no drafts yet (the same body with other constants).
 - **Improved, still parked:**
   - 005 `func_8015D310`: exact with `m = 0x48; m -= actor->z;` and `n * n` written as
     `( 0x250 - x ) * ( 0x250 - x )`, plus `n`, `m` reused for the index/distance and dz/ring
     (`/tmp/lane-cdstg-12/d310/g1.c`); not adopted (the 0x48 form is register steering);
-  - 035 `func_8015B7CC` (and 118 `func_801578CC`): `x = anim->unk_26.vx + 160 + view->unk_C`
+  - `Map_StepHoppers` of 035 (and 118): `x = anim->unk_26.vx + 160 + view->unk_C`
     gives retail's association (`vx + ( C + 160 )`); left are the loads of the view's four fields
     (retail loads all four before the first division and reuses the view's register for the
     layer), 39 words; statement orders do not change the schedule;
@@ -1655,9 +1990,9 @@ From the merge commit (the lane was stopped before writing this section):
     it). The frame has 16 unread bytes at sp+8 beside the SVECTOR at sp+0, as 000 `func_8015D4B4`,
     001 `func_80153F40` and 073 / 125's grid updates: a fifth case of the same layout, still
     without a B2 sibling (the draft holds it with an unused VECTOR).
-  - Ports of byte twins (same wall, same draft): 118 `func_801578CC` (035's `func_8015B7CC`, 39
-    words), 118 `func_80156C9C` (035's wave), 047 `func_8015A268` (059's wave). 036
-    `func_8015BD1C` is not a byte twin of any wave (266 lines differ) and stays undrafted.
+  - Ports of byte twins (same wall, same draft): 118 `Map_StepHoppers` (035's, 39
+    words), 118 `Map_StepWaveStrips` (035's wave), 047 `Map_StepWaveStrips` (059's wave). 036
+    `Map_StepWaveStrips` is not a byte twin of any wave (266 lines differ) and stays undrafted.
 - **The wave family (035, 049, 059 and now 047, 118), measured with `-dL`:** retail reduces one
   giv `i * 2 + 2` (s3) and leaves `i * 2` (y, a user variable, non-replaceable) and the v line's
   `i + 1` unreduced. `( i + 1 ) * 2` expands as an inner `i + 1` giv plus the `* 2` giv, so two
@@ -1679,7 +2014,7 @@ From the merge commit (the lane was stopped before writing this section):
   probably had one (a pointer member or a local); not adopted, still parked.
 - **Tried without result:** 062 `func_80159008` (the absolute value as `adx = ddx; if ( ... )`,
   in place, `ABS()`, without a `ddx` variable: always the same CSE copy swap or worse); 020
-  `func_8015C240` (the kind's load at every statement position: retail's kind is live while
+  `Map_StepSpriteField` (the kind's load at every statement position: retail's kind is live while
   `unk_10` still is, which no position gives); 035 / 118 tile lookup (locals for the four view
   fields compile identically; the order is the scheduler's and the registers follow anim's t0);
   005 `func_8015D310` (`-z + 0x48` is 2 words off, the steering form 0); 106 `func_801592C0`
@@ -1692,14 +2027,14 @@ From the merge commit (the lane was stopped before writing this section):
 
 ### Progress (`make progress`)
 
-All 127 modules: 1729 of 1755 functions in C under the rules (before lane 1: 2; after lane 1:
-911; after part 2: 1089; after part 3: 1129; after part 4: 1244; after part 5: 1370; after part 6:
-1455; after part 7: 1557; after part 8: 1582; after part 9: 1660; after part 10: 1711; after part 11: 1724; after part 12: 1729; after part 13: 1729). Map code all C since part 9:
-045, 089, 091, 092, 107 (and 050's unit B988); since part 10: 018, 019, 037, 044, 067,
-071, 119, 120, 122. Programs whose map code is all
-C: 074, 078, 100, 127, 048, 124 (and the 19 without map code), and since part 5 030, 031, 032, 033,
-061, 068, 081, 086, 108, 126, and since part 6 004, 069 and 096, and since part 7 the 28 listed there. The 254 NONE2 functions are excluded as ORIGINAL-ASM. The
-per-module numbers in the appendix are those of the split (before the C).
+All 127 modules: 1729 of 1755 functions in C under the rules (before lane 1: 2; after lane 1: 911; after
+part 2: 1089; after part 3: 1129; after part 4: 1244; after part 5: 1370; after part 6: 1455; after part 7:
+1557; after part 8: 1582; after part 9: 1660; after part 10: 1711; after part 11: 1724; after part 12: 1729;
+after part 13: 1729). Map code all C since part 9: 045, 089, 091, 092, 107 (and 050's unit B988); since part
+10: 018, 019, 037, 044, 067, 071, 119, 120, 122. Programs whose map code is all C: 074, 078, 100, 127, 048,
+124 (and the 19 without map code), and since part 5 030, 031, 032, 033, 061, 068, 081, 086, 108, 126, and
+since part 6 004, 069 and 096, and since part 7 the 28 listed there. The 254 NONE2 functions are excluded as
+ORIGINAL-ASM. The per-module numbers in the appendix are those of the split (before the C).
 
 ## 7. Data files (not modules)
 
@@ -1726,7 +2061,7 @@ main points into any of the data blocks above.
 1. ~~0x8017C654~~: solved, it is cdef06's empty Btl_FxSheriffWhop (section 4).
 2. **CDSTG between t_size and 0x15000:** code fragments. Stale buffer contents is the likely reading, but
    it is not verified.
-3. **CDSTG .data:** partly attributed: the common unit's table D_8015F6DC is C in all 127 programs (2026-11-28); the map units' handler tables are still asm. Otherwise not attributed to the units. It holds the map unit's handler table and the common
+3. **CDSTG .data:** partly attributed: the common unit's table restLuckSteps is C in all 127 programs (2026-11-28); the map units' handler tables are still asm. Otherwise not attributed to the units. It holds the map unit's handler table and the common
    unit's tables (for example cdstg000's 0x8015F6DC, signed bytes read by the 0x168-byte function).
 4. **CDSTG bss:** the headers have b_addr/b_size 0, and whether the programs use memory past t_size was not
    checked.

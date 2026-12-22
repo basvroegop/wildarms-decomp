@@ -1,5 +1,5 @@
-// 94EC.c -- BIN\CDSTG.BIN entry 39, the program of map 39; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 94EC.c -- the program of map 39, Secret Passage; BIN\CDSTG.BIN entry 39; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg039/94EC.h"

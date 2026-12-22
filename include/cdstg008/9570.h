@@ -5,7 +5,7 @@
 
 #include "cdstg/cdstg.h"
 
-void func_80158570( void );
+void Map_SetFootprintSound( void );
 int  main( int argc, char **argv );
 
 #endif /* CDSTG008_9570_H */

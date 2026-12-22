@@ -6,14 +6,14 @@
 #include "cdstg/cdstg.h"
 
 s32  func_801566AC( void );
-void func_801566D4( s32 n );
-void func_80156750( progRec_t *rec );
+void Map_StartAmbientSound( s32 n );
+void Map_StepAmbientSound( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_80156B68[1];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t        D_80156BA0[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 
 #endif /* CDSTG055_76AC_H */

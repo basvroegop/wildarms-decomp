@@ -1,5 +1,5 @@
-// A89C.c -- BIN\CDSTG.BIN entry 47, the program of map 47; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// A89C.c -- the program of map 47, Ghost Ship; BIN\CDSTG.BIN entry 47; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -96,21 +96,21 @@ void func_8015989C( void )
 
 /*
 ================
-func_80159918
+Map_StartLeaderLight
 
-Init handler: a record of handler -n (turned off) is turned on again as n; else takes the first
+Start handler: a record of handler -n (turned off) is turned on again as n; else takes the first
 free record for handler n, and the first time also sets up both buffers' two textured quads
-(cdstg038's func_80158844 with other texels)
+(cdstg038's Map_StartLeaderLight with other texels)
 ================
 */
-void func_80159918( s32 n )
+void Map_StartLeaderLight( s32 n )
 {
     progRec_t   *rec;
     POLY_FT4        *poly;
     s32             i;
     s32             buf;
 
-    rec = D_8015D0C8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == ABS( n ) ) {
             rec->id = n;
@@ -118,7 +118,7 @@ void func_80159918( s32 n )
             return;
         }
     }
-    rec = D_8015D0C8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -150,17 +150,17 @@ void func_80159918( s32 n )
 
 /*
 ================
-func_80159A7C
+Map_StepLeaderLight
 
-Update handler of func_80159918's record: unless main's flags 0x40000000, and while unk_8 is
-0, adds both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party
-leader on the screen
+Step handler of Map_StartLeaderLight's record: unless a battle is on, and while unk_8 is 0, adds
+both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party leader on the
+screen
 
 The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: retail computes
 x's corners before it loads y's operands
 ================
 */
-void func_80159A7C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long          *ot;
     fldPlace_t      *leader;
@@ -171,7 +171,7 @@ void func_80159A7C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s16             y0;
     s16             y1;
 
-    ot = arg->unk_0[3];
+    ot = arg->ot[3];
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
@@ -196,14 +196,15 @@ void func_80159A7C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_80159BD8
+Map_StartTintTimeline
 
-Init handler: a record of handler n has its counter unk_8 cleared; else the first free record
-takes handler n (unk_8 cleared) and main's colour fade stops (its components at 0), layer record
-0 getting flags 0x3. A record of handler 1 gets unk_8 1 (cdstg038's func_80158B04 with handler 1)
+Start handler: a record of handler n has its counter unk_8 cleared; else the first free record
+takes handler n (unk_8 cleared) and the map's tint (mapTint) stops (its components at 0), layer
+record 0 getting flags 0x3. A record of handler 1 gets unk_8 1 (cdstg038's Map_StartTintTimeline
+with handler 1)
 ================
 */
-void func_80159BD8( s32 n )
+void Map_StartTintTimeline( s32 n )
 {
     progRec_t   *rec;
     s32             slot;
@@ -214,7 +215,7 @@ void func_80159BD8( s32 n )
     slot = -1;
     found = -1;
     other = -1;
-    rec = D_8015D0C8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 && slot == -1 ) {
             slot = i;
@@ -226,7 +227,7 @@ void func_80159BD8( s32 n )
             other = i;
         }
     }
-    rec = D_8015D0C8;
+    rec = mapRecs;
     if ( found != -1 ) {
         rec[found].unk_8 = 0;
     } else if ( slot != -1 ) {
@@ -242,23 +243,23 @@ void func_80159BD8( s32 n )
         mainIface->layers[0]->flags |= 3;
     }
     if ( other != -1 ) {
-        D_8015D0C8[other].unk_8 = 1;
+        mapRecs[other].unk_8 = 1;
     }
 }
 
 /*
 ================
-func_80159D00
+Map_StepTintTimeline
 
-Update handler of func_80159BD8's record: unless main's flags 0xE0000004 (a record turned off is
-freed), a timeline in frames (unk_8): at 0 main's colour fade starts towards grey 128 and the
-record viewClip is cleared; at 1080 the fade goes towards 64, at 1400 towards black; at 1416
-towards grey 128 again, viewClip gets 2 and 0x60, 0x60, and the record of handler 1 has its
-counter cleared; at 1432 the fade stops at grey 128, layer record 0 gets flags 0x3 and the
-record ends (cdstg038's func_80158C2C with handler 1)
+Step handler of Map_StartTintTimeline's record: unless the debug view, a battle, a screen or the
+menu is on (a record turned off is freed), a timeline in frames (unk_8): at 0 the map's tint
+(mapTint) starts towards grey 128 and the record viewClip is cleared; at 1080 the fade goes
+towards 64, at 1400 towards black; at 1416 towards grey 128 again, viewClip gets 2 and 0x60, 0x60,
+and the record of handler 1 has its counter cleared; at 1432 the fade stops at grey 128, layer
+record 0 gets flags 0x3 and the record ends (cdstg038's Map_StepTintTimeline with handler 1)
 ================
 */
-void func_80159D00( progRec_t *rec )
+void Map_StepTintTimeline( progRec_t *rec )
 {
     progRec_t   *other;
     s32             i;
@@ -306,7 +307,7 @@ void func_80159D00( progRec_t *rec )
         mainIface->viewClip->state = VIEWCLIP_HELD;
         mainIface->viewClip->w = 0x60;
         mainIface->viewClip->h = 0x60;
-        other = D_8015D0C8;
+        other = mapRecs;
         for ( i = 0; i < 32; i++, other++ ) {
             if ( other->id == 1 ) {
                 other->unk_8 = 0;
@@ -328,15 +329,15 @@ void func_80159D00( progRec_t *rec )
 
 /*
 ================
-func_80159F5C
+Map_StartWaveStrips
 
-Init handler: records that run handler 3 switch to handler n; else takes the first free record
+Start handler: records that run handler 3 switch to handler n; else takes the first free record
 for handler n, with its counters cleared and a random start line (0..236, a multiple of 4), and
 sets up both buffers' 120 semi-transparent textured strips and their texture windows (as
-cdstg059's func_80154DC0 with handler 3)
+cdstg059's Map_StartWaveStrips with handler 3)
 ================
 */
-void func_80159F5C( s32 n )
+void Map_StartWaveStrips( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -347,15 +348,15 @@ void func_80159F5C( s32 n )
 
     count = 0;
     for ( i = 0; i < 32; i++ ) {
-        if ( D_8015D0C8[i].id == 3 ) {
-            D_8015D0C8[i].id = n;
+        if ( mapRecs[i].id == 3 ) {
+            mapRecs[i].id = n;
             count++;
         }
     }
     if ( count != 0 ) {
         return;
     }
-    rec = D_8015D0C8;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -369,7 +370,7 @@ void func_80159F5C( s32 n )
             // no link, and code 0x2F once
             for ( buf = 0; buf < 2; buf++ ) {
                 // RULE-EXCEPTION: R30, count is the strips' counter as well: retail keeps both in
-                // one register, as cdstg035's func_8015A884
+                // one register, as cdstg035's Map_StartWaveStrips
                 for ( count = 0; count < 120; count++ ) {
                     poly = &D_8015AB18[buf][count];
                     poly->tag = 9 << 24;
@@ -385,15 +386,15 @@ void func_80159F5C( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", func_8015A268);
+INCLUDE_ASM("asm/cdstg047/nonmatchings/A89C", Map_StepWaveStrips);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_8015A268
+Map_StepWaveStrips
 
-Update handler of func_80159F5C's record: cdstg059's func_801550CC byte for byte (the draft is
-ported; cdstg035's wave, every other strip for handler 3)
+Step handler of Map_StartWaveStrips' record: cdstg059's Map_StepWaveStrips byte for byte (the
+draft is ported; cdstg035's wave, every other strip for handler 3)
 
 Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
 test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
@@ -402,7 +403,7 @@ with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two ins
 and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
 ================
 */
-void func_8015A268( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -412,7 +413,7 @@ void func_8015A268( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         x;
     s32         y;
 
-    ot = &arg->unk_0[4][4];
+    ot = &arg->ot[4][4];
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
@@ -462,19 +463,19 @@ void func_8015A268( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 }
 #endif
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015AACC[3] = {
-    { func_80159918, func_80159A7C },
-    { func_80159BD8, func_80159D00 },
-    { func_80159F5C, func_8015A268 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[3] = {
+    { Map_StartLeaderLight, Map_StepLeaderLight },
+    { Map_StartTintTimeline, Map_StepTintTimeline },
+    { Map_StartWaveStrips, Map_StepWaveStrips },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -482,24 +483,24 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015AACC[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015AACC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
 
 /*
 ================
-func_8015A7F4
+Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
-void func_8015A7F4( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 

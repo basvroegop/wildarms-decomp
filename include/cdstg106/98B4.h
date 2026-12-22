@@ -5,27 +5,27 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80159804( s32 kind );
+s32  Map_FindActor( s32 kind );
 void func_801588B4( s32 n );
-void func_80158A1C( progRec_t *rec, unkStageArg_t *arg, s32 buf );
-void func_80158BC8( s32 n );
-void func_80158E48( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80158A1C( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartTwoLayerScroll( s32 n );
+void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015911C( s32 n );
-void func_801592C0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
-void func_801598A4( s32 n );
-void func_8015990C( progRec_t *rec );
-void func_80159B5C( progRec_t *rec );
+void func_801592C0( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartActorSparks( s32 n );
+void Map_StepActorSparks( progRec_t *rec );
+void Map_StepActorSpark( progRec_t *rec );
 void func_80159C94( s32 id );
 void func_80159CE0( void );
-s32  func_80159860( void );
+s32  Map_TakeActorSlot( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015A0A8[6];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[6]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern SVECTOR              D_8015A088[4];  // the row's quad
-extern progRec_t D_8015A108[32];    // this map's progRecs (the map descriptor points here)
+extern progRec_t            mapRecs[32];    // the effects that run
 extern SVECTOR              D_8015ABA8;     // the row's turn about the quads' points
 extern SVECTOR              D_8015ABB0[11]; // per quad: its scale (0x1000: 1)
 extern SVECTOR              D_8015AC08[11]; // per quad: its point
@@ -45,6 +45,6 @@ extern DR_MODE              D_8015AD98[2][2]; // per buffer: the draw modes of D
 extern SPRT                 D_8015ADC8[2][2]; // per buffer: two sprites side by side
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern s16                  D_8015AD20[32]; // the actor slots in use (func_80159860)
+extern s16                  D_8015AD20[32]; // the actor slots in use (Map_TakeActorSlot)
 
 #endif /* CDSTG106_98B4_H */

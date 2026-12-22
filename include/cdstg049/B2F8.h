@@ -17,17 +17,17 @@ typedef struct {
     s16         unk_12;
 } unkStage049Line_t;
 
-s32  func_8015B7BC( s32 kind );
-void func_8015A39C( s32 n );
-void func_8015A3E4( s32 n );
-s32  func_8015A430( s32 n );
-void func_8015A554( s32 n );
-void func_8015A824( progRec_t *rec, unkStageArg_t *arg, s32 buf );
-void func_8015AD2C( s32 n );
-void func_8015ADE8( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+s32  Map_FindActor( s32 kind );
+void Map_SetFlag( s32 n );
+void Map_ClearFlag( s32 n );
+s32  Map_TestFlag( s32 n );
+void Map_StartWaveStrips( s32 n );
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartColourBackdrop( s32 n );
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015B10C( s32 i );
 void func_8015B354( s32 n );
-void func_8015B454( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015B454( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_8015B818( s32 n );
 void func_8015B96C( progRec_t *rec );
 s32  func_8015A47C( void );
@@ -35,7 +35,7 @@ void func_8015A2F8( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015C128[4];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[4]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern s16                  D_8015C0F4[7][3];   // colours: r, then b, then g
@@ -45,7 +45,7 @@ extern POLY_FT4             D_8015C178[2][120]; // per buffer: the wave's strips
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_TWIN              D_8015E6F8[2][2];   // per buffer: the strips' texture windows
-extern progRec_t        D_8015E728[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 extern s32                  D_8015F12C;     // the phase of the first colour wave
 extern s32                  D_8015F130;     // the phase of the second colour wave
 extern s32                  D_8015F134;     // the phase of the third colour wave

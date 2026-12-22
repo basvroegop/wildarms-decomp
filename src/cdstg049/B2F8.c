@@ -1,4 +1,4 @@
-// B2F8.c -- BIN\CDSTG.BIN entry 49, the program of map 49; placeholder unit name (R7)
+// B2F8.c -- the program of map 49, Tripillar; BIN\CDSTG.BIN entry 49; placeholder unit name (R7).
 // Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
@@ -109,36 +109,36 @@ void func_8015A2F8( void )
 
 /*
 ================
-func_8015A39C
+Map_SetFlag
 
-Sets flag n of the game's flag words (gameFlags)
+Sets flag n of the game (gameFlags)
 ================
 */
-void func_8015A39C( s32 n )
+void Map_SetFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
 ================
-func_8015A3E4
+Map_ClearFlag
 
-Clears flag n of the game's flag words (gameFlags)
+Clears flag n of the game (gameFlags)
 ================
 */
-void func_8015A3E4( s32 n )
+void Map_ClearFlag( s32 n )
 {
     mainIface->gameFlags[n / 32] &= ~( 1 << ( n % 32 ) );
 }
 
 /*
 ================
-func_8015A430
+Map_TestFlag
 
-Flag n of the game's flag words (gameFlags): -1 if set, else 0
+Flag n of the game (gameFlags): -1 if set, else 0
 ================
 */
-s32 func_8015A430( s32 n )
+s32 Map_TestFlag( s32 n )
 {
     u32 flag;
 
@@ -157,17 +157,17 @@ the exit, so it falls off the end with no return, as retail
 */
 s32 func_8015A47C( void )
 {
-    if ( func_8015A430( 0x487 ) == 0 ) {
+    if ( Map_TestFlag( 0x487 ) == 0 ) {
         mainIface->gameState->places[0].body.x = 0x280;
         mainIface->gameState->places[0].body.z = 0x28C;
         mainIface->gameState->places[0].body.dir = 12;
     }
-    if ( func_8015A430( 0x488 ) == 0 ) {
+    if ( Map_TestFlag( 0x488 ) == 0 ) {
         mainIface->gameState->places[1].body.x = 0x293;
         mainIface->gameState->places[1].body.z = 0x297;
         mainIface->gameState->places[1].body.dir = 18;
     }
-    if ( func_8015A430( 0x489 ) == 0 ) {
+    if ( Map_TestFlag( 0x489 ) == 0 ) {
         mainIface->gameState->places[2].body.x = 0x26D;
         mainIface->gameState->places[2].body.z = 0x297;
         mainIface->gameState->places[2].body.dir = 6;
@@ -176,14 +176,14 @@ s32 func_8015A47C( void )
 
 /*
 ================
-func_8015A554
+Map_StartWaveStrips
 
-Init handler: takes the first free record for handler n, with its counters cleared and a random
+Start handler: takes the first free record for handler n, with its counters cleared and a random
 start line (0..236, a multiple of 4), and sets up both buffers' 120 semi-transparent strips and
-their texture windows (cdstg059's func_80154DC0 without its handler switch)
+their texture windows (cdstg059's Map_StartWaveStrips without its handler switch)
 ================
 */
-void func_8015A554( s32 n )
+void Map_StartWaveStrips( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
     progRec_t   *rec;
@@ -192,7 +192,7 @@ void func_8015A554( s32 n )
     s32             buf;
     s32             strip;
 
-    rec = D_8015E728;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -221,16 +221,16 @@ void func_8015A554( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", func_8015A824);
+INCLUDE_ASM("asm/cdstg049/nonmatchings/B2F8", Map_StepWaveStrips);
 
 #ifdef NON_MATCHING
 /*
 ================
-func_8015A824
+Map_StepWaveStrips
 
-Update handler of func_8015A554's record: cdstg059's wave (func_801550CC) without the handler
-switch, every other strip unless the record runs handler 1, its brightness unk_8 rising by 2 to
-0xC0
+Step handler of Map_StartWaveStrips' record: cdstg059's wave (Map_StepWaveStrips) without the
+handler switch, every other strip unless the record runs handler 1, its brightness unk_8 rising by
+2 to 0xC0
 
 Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
 test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
@@ -239,7 +239,7 @@ with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two ins
 and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
 ================
 */
-void func_8015A824( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -249,7 +249,7 @@ void func_8015A824( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         x;
     s32         y;
 
-    ot = &arg->unk_0[4][4];
+    ot = &arg->ot[4][4];
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
@@ -305,20 +305,21 @@ void func_8015A824( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_8015AD2C
+Map_StartColourBackdrop
 
-Init handler: takes the first free record for handler n, with unk_8 and the three colour phases
-cleared, and sets up both buffers' screen quad and its draw mode (as cdstg040's func_8015E06C)
+Start handler: takes the first free record for handler n, with unk_8 and the three colour phases
+cleared, and sets up both buffers' screen quad and its draw mode (as cdstg040's
+Map_StartColourBackdrop)
 ================
 */
-void func_8015AD2C( s32 n )
+void Map_StartColourBackdrop( s32 n )
 {
     progRec_t   *rec;
     POLY_G4         *poly;
     s32             i;
     s32             buf;
 
-    rec = D_8015E728;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -342,15 +343,15 @@ void func_8015AD2C( s32 n )
 
 /*
 ================
-func_8015ADE8
+Map_StepColourBackdrop
 
-Update handler of func_8015AD2C's record: unless main's flags 0x40000000, adds the buffer's
-screen quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue swing
-with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400;
-cdstg084's func_80155900 without its colour offsets)
+Step handler of Map_StartColourBackdrop's record: unless a battle is on, adds the buffer's screen
+quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue swing with the
+three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400; cdstg084's
+Map_StepColourBackdrop without its colour offsets)
 ================
 */
-void func_8015ADE8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     POLY_G4     *poly;
     u_long      *ot;
@@ -361,7 +362,7 @@ void func_8015ADE8( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         red0;
     s32         red1;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -413,7 +414,7 @@ void func_8015B10C( s32 i )
 ================
 func_8015B354
 
-Init handler: takes the first 30 free records for handler n, without an animation, each with its
+Start handler: takes the first 30 free records for handler n, without an animation, each with its
 number in unk_10 and 10 times it in unk_18, starts its line (func_8015B10C) and sets up both
 buffers' semi-transparent line
 ================
@@ -426,7 +427,7 @@ void func_8015B354( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_8015E728;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 30 ) {
@@ -455,14 +456,14 @@ void func_8015B354( s32 n )
 ================
 func_8015B454
 
-Update handler of func_8015B354's records: unless main's flag 0x40000000 is set, once the
-record's delay unk_18 has run out, adds its line (the record's number unk_10; both ends in 16ths
-from the view's origin, colour unk_12 mod 7 of D_8015C0F4) to entry 510 of the first ordering
-table; moves the head by the step until the steps have run out, then the tail, and starts the
-line again (func_8015B10C) when the tail has run out as well
+Step handler of func_8015B354's records: unless a battle is on, once the record's delay unk_18 has
+run out, adds its line (the record's number unk_10; both ends in 16ths from the view's origin,
+colour unk_12 mod 7 of D_8015C0F4) to entry 510 of the first ordering table; moves the head by the
+step until the steps have run out, then the tail, and starts the line again (func_8015B10C) when
+the tail has run out as well
 ================
 */
-void func_8015B454( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015B454( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long  *ot;
     LINE_F2 *line;
@@ -471,7 +472,7 @@ void func_8015B454( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32     i;
     s32     c;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -509,12 +510,12 @@ void func_8015B454( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 
 /*
 ================
-func_8015B7BC
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_8015B7BC( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -532,7 +533,7 @@ s32 func_8015B7BC( s32 kind )
 ================
 func_8015B818
 
-Init handler: takes the first free record for handler n, between the actors of kind 87 + script
+Start handler: takes the first free record for handler n, between the actors of kind 87 + script
 variables 0 and 1 (their places unk_14, unk_16 and unk_1A, unk_1C, their indexes unk_18 and
 unk_1E): its place (unk_8, unk_C) is half way, unk_10 cleared
 ================
@@ -543,16 +544,16 @@ void func_8015B818( s32 n )
     s32             id;
     s32             i;
 
-    rec = D_8015E728;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            id = func_8015B7BC( mainIface->script->vars[0].n + 87 );
+            id = Map_FindActor( mainIface->script->vars[0].n + 87 );
             rec->unk_14 = mainIface->actors[id].body.x;
             rec->unk_16 = mainIface->actors[id].body.z;
             rec->unk_18 = id;
-            id = func_8015B7BC( mainIface->script->vars[1].n + 87 );
+            id = Map_FindActor( mainIface->script->vars[1].n + 87 );
             rec->unk_1A = mainIface->actors[id].body.x;
             rec->unk_1C = mainIface->actors[id].body.z;
             rec->unk_1E = id;
@@ -568,10 +569,10 @@ void func_8015B818( s32 n )
 ================
 func_8015B96C
 
-Update handler of func_8015B818's record: unless main's flags 0x60000004, turns both actors
-about the record's place (unk_8, unk_C) by unk_10, and main's records unk_E4 of script variables 0
-and 1 with them; at a half turn (0x800) each stands on the other's starting place; the turn goes
-on by 0x20 per frame, and the record ends after the half turn
+Step handler of func_8015B818's record: unless a battle, a screen or the menu is on, turns both
+actors about the record's place (unk_8, unk_C) by unk_10, and the places of the characters in script
+variables 0 and 1 (gameState.places) with them; at a half turn (0x800) each stands on the other's
+starting place; the turn goes on by 0x20 per frame, and the record ends after the half turn
 ================
 */
 void func_8015B96C( progRec_t *rec )
@@ -631,10 +632,10 @@ void func_8015B96C( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015C128[4] = {
-    { func_8015A554, func_8015A824 },
-    { func_8015AD2C, func_8015ADE8 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[4] = {
+    { Map_StartWaveStrips, Map_StepWaveStrips },
+    { Map_StartColourBackdrop, Map_StepColourBackdrop },
     { func_8015B354, func_8015B454 },
     { func_8015B818, func_8015B96C },
 };
@@ -643,8 +644,8 @@ unkStageHandler_t D_8015C128[4] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -652,11 +653,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015C128[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015C128[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

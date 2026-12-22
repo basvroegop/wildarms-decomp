@@ -5,21 +5,21 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80159800( s32 kind );
-void func_8015985C( void );
-void func_80159914( void );
-void func_80159AD8( s32 n );
-void func_80159B94( progRec_t *rec, unkStageArg_t *arg, s32 buf );
-void func_80159AC0( void );
-void func_801599CC( void );
-void func_80159A48( void );
+s32  Map_FindActor( s32 kind );
+void Map_ProjectActors( void );
+void Map_FlattenActors( void );
+void Map_StartColourBackdrop( s32 n );
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_SetHurtSound( void );
+void Map_PutActorsOnLayer1( void );
+void Map_PutActorsOnLayer0( void );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_8015A1D0[1];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[1]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t        D_8015A208[32]; // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern s32                  D_8015AC0C;     // the phase of the first colour wave

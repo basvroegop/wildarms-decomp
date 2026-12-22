@@ -1,5 +1,5 @@
-// B820.c -- BIN\CDSTG.BIN entry 43, the program of map 43; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// B820.c -- the program of map 43, Sweet Candy; BIN\CDSTG.BIN entry 43; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -7,20 +7,20 @@
 
 /*
 ================
-func_8015A820
+Map_StartAnimRing
 
-Init handler: takes the first eight free records for handler n, each with its own angle (0x200
-apart, in unk_10), radii unk_1A and unk_1C of 0, and its own animation record (resource 400,
-entry 20)
+Start handler: takes the first eight free records for handler n, each with its own angle (0x200
+apart, in unk_10), radii unk_1A and unk_1C of 0, and its own animation record (resource 400, entry
+20)
 ================
 */
-void func_8015A820( s32 n )
+void Map_StartAnimRing( s32 n )
 {
     progRec_t   *rec;
     s32             count;
     s32             i;
 
-    rec = D_8015ADF0;
+    rec = mapRecs;
     count = 0;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( count >= 8 ) {
@@ -31,7 +31,7 @@ void func_8015A820( s32 n )
             rec->unk_1A = 0;
             rec->unk_1C = 0;
             rec->unk_10 = count << 9;
-            rec->anim = &D_8015B1F0[i];
+            rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 3;
             rec->anim->resId = 400;
@@ -44,15 +44,15 @@ void func_8015A820( s32 n )
 
 /*
 ================
-func_8015A8D0
+Map_StepAnimRing
 
-Update handler: unless main's flags 0xE0000004, the record's animation circles the point of
-script variables 0 and 1, at radii unk_1A (x) and unk_1C (y), its angle unk_10 going on by 0x40
-a frame. The radii grow by 2 a frame; once the record's id is negative they shrink by 2, and at
-0 the record ends and sets script variable 2 to 1
+Step handler: unless the debug view, a battle, a screen or the menu is on, the record's animation
+circles the point of script variables 0 and 1, at radii unk_1A (x) and unk_1C (y), its angle
+unk_10 going on by 0x40 a frame. The radii grow by 2 a frame; once the record's id is negative
+they shrink by 2, and at 0 the record ends and sets script variable 2 to 1
 ================
 */
-void func_8015A8D0( progRec_t *rec )
+void Map_StepAnimRing( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
@@ -75,17 +75,17 @@ void func_8015A8D0( progRec_t *rec )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015ADB4[1] = {
-    { func_8015A820, func_8015A8D0 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[1] = {
+    { Map_StartAnimRing, Map_StepAnimRing },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -93,23 +93,23 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015ADB4[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015ADB4[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }
 
 /*
 ================
-func_8015AACC
+Map_HealParty
 
-Per party character: unk_4 from unk_6 (unless flag 0x40 is set) and unk_8 from unk_A
+For a script: gives every character of the party its HP (unless it has Disease) and MP back
 ================
 */
-void func_8015AACC( void )
+void Map_HealParty( void )
 {
     gameState_t *game;
     s32 i;

@@ -1,5 +1,6 @@
-// 7650.c -- BIN\CDSTG.BIN entry 95, the program of map 95; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 7650.c -- the program of map 95 (nameless: an event between Ka Dingel and Malduke);
+// BIN\CDSTG.BIN entry 95; placeholder unit name (R7). Boundaries and evidence:
+// reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -9,11 +10,11 @@
 ================
 func_80156650
 
-Init handler: unless a record already runs handler 1, takes the first free record for handler
-n with its three layers' scroll (unk_8 / unk_C, unk_14 / unk_16, unk_1A / unk_1C), unk_10 and
-the three wave phases D_80157DB4..D_80157DBC cleared, and sets up both buffers' three
-semi-transparent sprites (322 x 242, the CLUTs of rows 481..483), each with its draw mode,
-and a shaded quad with the first draw mode again
+Start handler: unless a record already runs handler 1, takes the first free record for handler n
+with its three layers' scroll (unk_8 / unk_C, unk_14 / unk_16, unk_1A / unk_1C), unk_10 and the
+three wave phases D_80157DB4..D_80157DBC cleared, and sets up both buffers' three semi-transparent
+sprites (322 x 242, the CLUTs of rows 481..483), each with its draw mode, and a shaded quad with
+the first draw mode again
 ================
 */
 void func_80156650( s32 n )
@@ -24,13 +25,13 @@ void func_80156650( s32 n )
     s32             i;
     s32             buf;
 
-    rec = D_801573B0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 1 ) {
             return;
         }
     }
-    rec = D_801573B0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -81,17 +82,17 @@ void func_80156650( s32 n )
 ================
 func_80156850
 
-Update handler of func_80156650's record: unless main's flags 0x40000000, adds the three
-layers to the ordering tables (the first, with its draw mode, to entry 1 of table 3; the other
-two to entry 511 of table 0), each sprite's texture at its scroll / 16 mod 256 (the even part;
-the odd pixel moves the sprite instead), then the shaded quad over the screen, its corners
-mixing three colour waves (amplitudes 100, 70 and 45, phases D_80157DB4..D_80157DBC) faded in
-by the sine of unk_10, which grows by 8 a frame up to 0x400. Unless main's flag 4 the three
-scrolls move down with the player's z step (16 per unit) plus the speed scriptBlock.unk_50, the
-second layer's at half, the third's at a sixteenth of it
+Step handler of func_80156650's record: unless a battle is on, adds the three layers to the
+ordering tables (the first, with its draw mode, to entry 1 of table 3; the other two to entry 511
+of table 0), each sprite's texture at its scroll / 16 mod 256 (the even part; the odd pixel moves
+the sprite instead), then the shaded quad over the screen, its corners mixing three colour waves
+(amplitudes 100, 70 and 45, phases D_80157DB4..D_80157DBC) faded in by the sine of unk_10, which
+grows by 8 a frame up to 0x400. Unless the menu is on, the three scrolls move down with the
+player's z step (16 per unit) plus the speed scriptBlock.unk_50, the second layer's at half, the
+third's at a sixteenth of it
 ================
 */
-void func_80156850( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80156850( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     u_long      *ot;
     u_long      *ot3;       // ordering table 3
@@ -107,7 +108,7 @@ void func_80156850( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         c;
     s32         speed;
 
-    ot3 = arg->unk_0[3];
+    ot3 = arg->ot[3];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -120,7 +121,7 @@ void func_80156850( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( &ot3[1], sprt );
     addPrim( &ot3[1], &D_80157290[buf] );
-    ot = &arg->unk_0[0][511];
+    ot = &arg->ot[0][511];
     u = rec->unk_14 / 16 % 256;
     v = rec->unk_16 / 16 % 256;
     sprt = &D_80157318[buf];
@@ -162,8 +163,8 @@ void func_80156850( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     rec->unk_1C += speed / 16 + ( mainIface->gameState->player->stepZ << 4 );
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_80157258[1] = {
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[1] = {
     { func_80156650, func_80156850 },
 };
 
@@ -171,8 +172,8 @@ unkStageHandler_t D_80157258[1] = {
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -180,11 +181,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_80157258[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_80157258[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

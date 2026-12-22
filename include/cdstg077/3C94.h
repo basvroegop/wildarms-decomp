@@ -5,29 +5,29 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_801533C0( s32 kind );
-void func_80152C94( s32 n );
-void func_80152F1C( progRec_t *rec );
+s32  Map_FindActor( s32 kind );
+void Map_StartDiagonalFallers( s32 n );
+void Map_StepDiagonalFallers( progRec_t *rec );
 void func_80153074( s32 n );
-void func_80153170( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80153170( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80153258( s32 n );
 void func_80153328( progRec_t *rec );
-void func_8015341C( s32 n );
-void func_80153558( progRec_t *rec );
-void func_80153644( s32 n );
-void func_80153718( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void Map_StartActorGlide( s32 n );
+void Map_StepActorGlide( progRec_t *rec );
+void Map_StartCaption( s32 n );
+void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_80153B7C[5];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[5]; // the program's effects, by number
 
 // this unit's .data (still asm)
-extern progRec_t        D_80153BD8[32]; // the records main runs the program for
-extern fldAnim_t            D_80153FD8[32]; // the animation records of the records
+extern progRec_t            mapRecs[32];    // the effects that run
+extern fldAnim_t            mapRecAnims[32]; // the records' animations
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern TILE                 D_801545E0[2][1];   // per buffer: func_80153074's band
 extern DR_MODE              D_80154600[2];  // per buffer: the draw mode of D_80154618
-extern SPRT                 D_80154618[2];  // per buffer: func_80153644's sprite
+extern SPRT                 D_80154618[2];  // per buffer: Map_StartCaption's sprite
 
 #endif /* CDSTG077_3C94_H */

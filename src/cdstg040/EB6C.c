@@ -1,5 +1,5 @@
-// EB6C.c -- BIN\CDSTG.BIN entry 40, the program of map 40; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// EB6C.c -- the program of map 40, Guardian Shrine; BIN\CDSTG.BIN entry 40; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include <abs.h>
@@ -7,10 +7,12 @@
 
 /*
 ================
-func_8015DB6C
+Map_PlaceParty
+
+For a script: puts the three characters at places of their own on this map (charMaps, places)
 ================
 */
-void func_8015DB6C( void )
+void Map_PlaceParty( void )
 {
     mainIface->gameState->charMaps[0] = 0x28;
     mainIface->gameState->places[0].body.x = 0xAA0;
@@ -79,12 +81,12 @@ void func_8015DD0C( void )
 
 /*
 ================
-func_8015DDD4
+Map_ClearActorDir
 
-The first actor of kind script variable 18: its direction and unk_22 to -1
+For a script: the first actor of kind script variable 18 gets no direction and no facing (-1)
 ================
 */
-void func_8015DDD4( void )
+void Map_ClearActorDir( void )
 {
     fldActor_t          *actor;
     s32                 n;
@@ -103,12 +105,12 @@ void func_8015DDD4( void )
 
 /*
 ================
-func_8015DE40
+Map_TurnActorDown
 
-The first actor of kind script variable 18: its direction and unk_22 to 12
+For a script: turns the first actor of kind script variable 18 to face down
 ================
 */
-void func_8015DE40( void )
+void Map_TurnActorDown( void )
 {
     fldActor_t          *actor;
     s32                 n;
@@ -141,12 +143,12 @@ void func_8015DEAC( void )
 
 /*
 ================
-func_8015DEEC
+Map_FindActor
 
 The first actor of the map whose definition has the given kind, or the number of actors
 ================
 */
-s32 func_8015DEEC( s32 kind )
+s32 Map_FindActor( s32 kind )
 {
     s32 n;
     s32 i;
@@ -162,13 +164,13 @@ s32 func_8015DEEC( s32 kind )
 
 /*
 ================
-func_8015DF48
+Map_ProjectActors
 
-Script variables 0..3: for the n actors from kind 1 on, sets the flags (3 << 16 | 2) and
-animation flag 2
+For a script: gives the n actors (variable 0) from kind variable 1 on the flags variable 3 << 16 |
+variable 2, and lets the GTE project them (animation flag 2)
 ================
 */
-void func_8015DF48( void )
+void Map_ProjectActors( void )
 {
     s32 n;
     s32 kind;
@@ -182,7 +184,7 @@ void func_8015DF48( void )
     lo = mainIface->script->vars[2].n;
     hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
-        id = func_8015DEEC( kind + i );
+        id = Map_FindActor( kind + i );
         mainIface->actors[id].flags = hi << 16 | lo;
         mainIface->actors[id].anim.flags |= 2;
     }
@@ -190,13 +192,13 @@ void func_8015DF48( void )
 
 /*
 ================
-func_8015E000
+Map_PushTouchedActor
 
-The actor the party leader touched: its timer to -1, flag 0x40000000 on, and the player's
-direction
+For a script, when the P-Glove (TOOL_P_GLOVE) hits an actor: the actor the leader touches is
+pushed off (ACTF_PUSHED) the way the player faces
 ================
 */
-void func_8015E000( void )
+void Map_PushTouchedActor( void )
 {
     fldActor_t *actor;
 
@@ -208,20 +210,21 @@ void func_8015E000( void )
 
 /*
 ================
-func_8015E06C
+Map_StartColourBackdrop
 
-Init handler: takes the first free record for handler n, with unk_8 and the three colour phases
-cleared, and sets up both buffers' screen quad and its draw mode (as cdstg098's func_80158F0C)
+Start handler: takes the first free record for handler n, with unk_8 and the three colour phases
+cleared, and sets up both buffers' screen quad and its draw mode (as cdstg098's
+Map_StartColourBackdrop)
 ================
 */
-void func_8015E06C( s32 n )
+void Map_StartColourBackdrop( s32 n )
 {
     progRec_t   *rec;
     POLY_G4         *poly;
     s32             i;
     s32             buf;
 
-    rec = D_8015E7C0;
+    rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
@@ -245,16 +248,16 @@ void func_8015E06C( s32 n )
 
 /*
 ================
-func_8015E128
+Map_StepColourBackdrop
 
-Update handler of func_8015E06C's record: unless main's flags 0x40000000, adds the buffer's
-screen quad and its draw mode to ordering table 0 (entry 511): its corners' green and blue swing
-with the three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400);
-the phases move by script variable 0 (the first) and 1 (the other two). cdstg058's func_80158AAC
+Step handler of Map_StartColourBackdrop's record: unless a battle is on, adds the buffer's screen
+quad and its draw mode to ordering table 0 (entry 511): its corners' green and blue swing with the
+three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400); the phases
+move by script variable 0 (the first) and 1 (the other two). cdstg058's Map_StepColourBackdrop
 with other colours and speeds
 ================
 */
-void func_8015E128( progRec_t *rec, unkStageArg_t *arg, s32 buf )
+void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     POLY_G4     *poly;
     u_long      *ot;
@@ -265,7 +268,7 @@ void func_8015E128( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     s32         blue0;
     s32         blue1;
 
-    ot = arg->unk_0[0];
+    ot = arg->ot[0];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( mainIface->runFlags & RUNF_BATTLE ) {
@@ -291,17 +294,17 @@ void func_8015E128( progRec_t *rec, unkStageArg_t *arg, s32 buf )
     }
 }
 
-// the handlers main runs, by script argument
-unkStageHandler_t D_8015E788[1] = {
-    { func_8015E06C, func_8015E128 },
+// the program's effects, by number (cdstg.h)
+mapHandler_t mapHandlers[1] = {
+    { Map_StartColourBackdrop, Map_StepColourBackdrop },
 };
 
 /*
 ================
 main
 
-The program's entry, run by main's Exec with argc n: n > 0 runs the init handler of entry n - 1;
-n = 0 the update handler of the entry the record WILDARMS.EXE runs the program for names
+The program's entry, run by WILDARMS.EXE's Exec with argc n: n > 0 starts effect n; n = 0 steps the
+effect of the record WILDARMS.EXE runs the program for
 ================
 */
 int main( int argc, char **argv )
@@ -309,11 +312,11 @@ int main( int argc, char **argv )
     progRec_t *rec;
 
     if ( argc != 0 ) {
-        D_8015E788[argc - 1].unk_0( argc );
+        mapHandlers[argc - 1].start( argc );
     } else {
         rec = mainIface->rec;
         if ( rec->id != 0 ) {
-            D_8015E788[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
+            mapHandlers[ABS( rec->id ) - 1].step( rec, argv, mainIface->buf );
         }
     }
 }

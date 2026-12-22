@@ -19,14 +19,14 @@ typedef struct {
     s16                 unk_6;
 } unkStage083PlaceStep_t;
 
-s32  func_80153858( s32 kind );
-s32  func_80153A4C( progRec_t *rec );
+s32  Map_FindActor( s32 kind );
+s32  Map_IsAnimDone( progRec_t *rec );
 void func_80152B24( s32 n, s32 arg );
 void func_801538B4( void );
 void func_80152F44( s32 i );
-void func_80152C2C( progRec_t *rec, unkStageArg_t *arg, s32 buf );
-void func_801530C0( s32 n );
-void func_80153240( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80152C2C( progRec_t *rec, mapOts_t *arg, s32 buf );
+void Map_StartFlakes( s32 n );
+void Map_StepFlakes( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80153988( s32 n );
 void func_80153A9C( progRec_t *rec );
 void func_80153C70( s32 n );
@@ -40,7 +40,7 @@ void func_8015426C( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_801547FC[8];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[8]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern SPRT                 D_80154870[2][2][24];   // per buffer: func_80152B24's two rows of strips
@@ -48,10 +48,10 @@ extern SVECTOR              D_801546E4[4][3];   // the flakes' four triangle sha
 extern s16                  D_80154744[54];     // per flake: frames to its start, -99 never
 extern unkStage083Step_t    D_801547B0[7];      // func_80153A9C's steps
 extern unkStage083PlaceStep_t D_801547CC[6];    // func_8015426C's steps
-extern progRec_t        D_80154FF0[32];     // this map's progRecs (the map descriptor points here)
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern fldAnim_t            D_801553F0[32];     // the animation records of the records
+extern fldAnim_t            mapRecAnims[32];    // the records' animations
 extern SVECTOR              D_801559F8;         // the flakes' turn about their point
 extern SVECTOR              D_80155A00[54];     // per flake: its scale (0x1000: 1)
 extern SVECTOR              D_80155BB0[54];     // per flake: its point

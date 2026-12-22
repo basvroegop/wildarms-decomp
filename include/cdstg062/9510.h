@@ -5,20 +5,20 @@
 
 #include "cdstg/cdstg.h"
 
-s32  func_80158560( s32 kind );
-void func_801585BC( void );
-void func_80158674( void );
+s32  Map_FindActor( s32 kind );
+void Map_ProjectActors( void );
+void Map_FlattenActors( void );
 s32  func_80158510( void );
-void func_80158538( void );
+void Map_TeachForce( void );
 void func_8015872C( s32 n );
-void func_801589A0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_801589A0( progRec_t *rec, mapOts_t *arg, s32 buf );
 void func_80158DFC( fldBody_t *body, s32 x, s32 z );
 s32  func_80159008( fldBody_t *body, s32 *dx, s32 *dz );
 void func_80159470( s32 n, fldActor_t *actor );
 int  main( int argc, char **argv );
 
 // this unit's .data
-extern unkStageHandler_t    D_801598EC[2];  // the handler table main dispatches through
+extern mapHandler_t         mapHandlers[2]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern s16                  D_801598AC[2][4][4];    // per set and sprite of func_8015872C: x, y, both * 16
@@ -26,7 +26,7 @@ extern DR_MODE              D_80159930[2];      // per buffer: the draw mode of 
 extern DR_MODE              D_80159948[2];      // per buffer: the draw mode of D_80159A00
 extern SPRT                 D_80159960[2][4];   // per buffer: four semi-transparent sprites
 extern SPRT                 D_80159A00[2][4];   // per buffer: four more (code 0x67)
-extern progRec_t        D_80159AA0[32];     // the records main runs the program for
+extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern TILE                 D_8015A4D8[2];      // per buffer: a blue screen-wide tile

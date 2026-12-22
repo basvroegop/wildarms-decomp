@@ -1,15 +1,17 @@
-// 5AB4.c -- BIN\CDSTG.BIN entry 10, the program of map 10; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 5AB4.c -- the program of map 10, Timney Harbor; BIN\CDSTG.BIN entry 10; placeholder unit name
+// (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg010/5AB4.h"
 
 /*
 ================
-func_80154AB4
+Map_SetFootprintSound
+
+For a script: the footprints of the map sound with the map's sound 2
 ================
 */
-void func_80154AB4( void )
+void Map_SetFootprintSound( void )
 {
     mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP | 0x2;
 }

@@ -1,5 +1,5 @@
-// 9D94.c -- BIN\CDSTG.BIN entry 111, the program of map 111; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 9D94.c -- the program of map 111, Illusion Temple; BIN\CDSTG.BIN entry 111; placeholder unit
+// name (R7). Boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "cdstg111/9D94.h"
