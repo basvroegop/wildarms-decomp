@@ -13,7 +13,7 @@ void Map_PlaceJack( void );
 void Map_StepGreyMap( progRec_t *rec );
 s32  Map_IsLeaderStanding( void );
 void Map_StartWaveStrips( s32 n );
-void Map_StepWaveStrips( progRec_t *rec, char **argv, u32 arg );
+void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf );
 void Map_ActorLungeDown( s32 n, fldActor_t *actor );
 void Map_ActorFloorTrap( s32 n, char **argv );
 void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor );
