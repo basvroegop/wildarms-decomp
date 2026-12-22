@@ -275,6 +275,36 @@ help lines of "Defense" and "Survival" read swapped against what the two plans d
 8CCB8's ARM file (`btl_arm.c`) than close this one. Suggested file: `btl_auto_cecilia.c`
 (8009BD6C-8009D824). Not moved: no byte evidence.
 
+**`6C9EC`: a battle unit's bookkeeping (lane 118, 2026-12-22; no boundary moved).** Banners in
+`6C9EC.c` and `6C9EC.h`:
+
+| group | text | what | data |
+|---|---|---|---|
+| messages | 8007D60C-8007DAF4 | `Btl_PrintMessage`, `Btl_ShowMessage` (a `BTL_MSG_*` id built by its kind: names, items, skills, Force commands) | .data 800C9420 (`btlMessageKinds`); .bss 800DCA98 (`btlMessageText`); rodata (a jump table) |
+| numbers | 8007DAF4-8007E088 | `Btl_CountNums`, `Btl_SetNumDigits` ("MISS!", digits), `Btl_ShowNum` (`BTLNUM_*`), `func_8007E064` (no caller) | .sdata 800D2868 (the "MISS!" initializer); rodata (the `left` initializer, a jump table) |
+| the battle menu: targets, skills, items | 8007E088-8007E934 | `Btl_DrawTargetCursor`, `Btl_ListMonsters`, `Btl_IsSkillUsable`, `Btl_GetSkillTarget`, `Btl_CanAffordSkill`, `Btl_GetMpLeft`, `Btl_GetItemCountLeft`, `Btl_ListRunes`; `func_8007E92C` (empty) | - |
+| the battle menu: the picks | 8007E934-8007F42C | `Btl_PickRun`/`Btl_PickFight` (the ring's escape and fight), `Btl_PickAttack` .. `Btl_PickGuardian` (`CMD_*` into `cmds[]`), `Btl_CountDefends`, the target picks, the turn order places, `Btl_FindReadyMember`; `func_8007EC70` (a command's `unk_3`) | - |
+| stats | 8007F42C-8007FEF0 | `func_8007F42C` (no caller), `Btl_PickConfusedSpot`, `Btl_LoadMonsterStats`, `Btl_SetupStats`, `Btl_ApplyStateStats`, `Btl_RefreshUnits`, `Btl_ApplyTurnStates` (regeneration, poison) | .data 800C9468, 800C946C (`confusedSpots`), 800C94EC-800C9510 (`boostStates`, `boostStats`, `sonicVisionBoosts`) |
+| states and elements | 8007FEF0-800804C4 | `Btl_ResistsState`, `Btl_LoadElements`, `Btl_ElementFactor`, `Btl_SetupElements`, `Btl_ApplyStateElements`, `Btl_AddPercent` | - |
+| state timers | 800804C4-800808A8 | `Btl_StepUnitStates`/`Btl_StepUnitState`, `Btl_StepBattleStates`/`Btl_StepBattleState`, `Btl_StepAllStates`, `Btl_EndHide`, `Btl_WakeUp` | .data 800C9510-800C9544 (`timedStates`, `timedBattleStates`, `stateEndChances`) |
+| the Force gauge | 800808A8-80080BD4 | `Btl_GainForce` (by `forceGains`), `Btl_UpdateGauge` (`GAUGE_*`), `Game_InitForces` | .sdata 800D2870 (`forceGain`), 800D2874 (`secondCmdMember`) |
+| hits taken | 80080BD4-80081074 | `Btl_StartTakeHit`, `Btl_StartTakeHits` (`HITF_*`) and its six wrappers (`Btl_HitTargets`, `Btl_SpellHitTargets`, `Btl_FlinchTargets`, ...), `Btl_TakeDamage` | .sbss 800D2A90-800D2A9C (`nextHitByGroup`, `nextHitBySlot`) |
+| every unit | 80081074-80081634 | `Btl_ForEachUnit` (`UNITS_*`) | rodata (two jump tables) |
+| counters and spell costs | 80081634-800818B8 | `Btl_TryCounter`, `Btl_PaySpell` | .data 800C9544 (`counterLuckChances`) |
+| the monsters' animations | 800818B8-80081C1C | `Btl_GetMonsterAnim`, `Btl_GetMonsterAnimFrames`, `Btl_GetMonsterMoveKind`, `Btl_GetMonsterCmdMoveKind`, `func_80081BA0` (an index into the frame list) | rodata (the `lists` initializer, a jump table) |
+| spells | 80081C1C-80081ED4 | `Btl_TryReflect`, `Btl_GetSpellAmount`, `Btl_TryAbsorbMagic` | - |
+
+The unit's `.data` follows its text group by group (the message kinds, then the stats' tables, the
+timers', the counter's), which fits one file as well as several in that order. The groups fall into
+three themes: the battle's messages and numbers with the battle menu's checks and picks (8007D60C-
+8007F42C, the callers in 7EDCC, 827E4, 83188, 858BC), a unit's stats, states, elements, timers and
+gauge (8007F42C-80080BD4), and the hits, the steps over every unit and the monsters' animations
+(80080BD4-80081ED4, the callers in 712B4, 74684, 7762C, 7D52C). The spell group leads straight into
+712B4's helpers (`Btl_AbsorbsSpell` tests the same states as `Btl_TryAbsorbMagic`), so it could also
+open 712B4's file. Suggested files: `btl_message.c` (messages and numbers), `btl_menu_cmd.c` (the two
+menu groups), `btl_stats.c` (stats .. the Force gauge), `btl_unit.c` (hits taken .. spells). Not
+moved: no byte evidence for a boundary inside the unit.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`
