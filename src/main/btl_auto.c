@@ -108,8 +108,6 @@ u8 autoFastDrawOrder[][3] = {
     { 0xFF, 0xFF, 0x00 }
 };
 
-INCLUDE_ASM("asm/main/nonmatchings/btl_auto", Btl_ListAutoFastDraws);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_ListAutoFastDraws
@@ -117,21 +115,6 @@ Btl_ListAutoFastDraws
 Lists in menuListIds (costs in menuListCounts) Jack's Fast Draws (gameState.fastDraws) that he can
 pay for, in the order of a random column of autoFastDrawOrder, the rows whose target bits match
 mask; returns how many. None with his flag 0x20
-
-NON_MATCHING: one difference: retail masks id with 0xFF again (andi) before the 0xFF and 0xF
-tests, so id is an unpromoted QImode value there; a u8 local, an s32 local with (u8) casts and
-an assignment in the condition all lose the andi. Exact only when id comes from an inline
-function returning u8 (a probe); no evidence of such a helper, so open
-Decision W lane (2026-12-12): EU does not confirm the helper. Under cdk the u8 helper, this draft
-and plain field reads (no id local) are all 9 words off EU (r0.83): EU loads fastDraws[i].id a
-second time after the 0xFF test (lbu v0, then lbu a0), which none of the three gives. Stays parked
-Lane 107: this draft (the test reads the field, id = the field again in the condition, s32 id, no
-helper) is EU exact under cdk; US (2.7.2) lacks only retail's redundant andi 0xFF before the 0xFF
-test (one word). US's andi needs the value in a QImode pseudo first: a u8 inline helper gives it in
-any placement (US exact), but every u8-helper form is 6 or 9 words off EU, and every EU-exact form
-(helper returning u16/s16/s32, or a 16/32-bit id) loses the andi in US. Tried: u8/s8/u16/s16/s32/u32
-id, the test, the id or both through the helper, id before the test, continue: no form exact in
-both. Perhaps US's source differed here (EU is the later build); W does not apply
 ================
 */
 s32 Btl_ListAutoFastDraws( s32 mask )
@@ -140,7 +123,6 @@ s32 Btl_ListAutoFastDraws( s32 mask )
     s32 col;
     s32 row;
     s32 i;
-    s32 id;
 
     if ( gameState.chars[CHAR_JACK].states & 0x20 ) {
         return 0;
@@ -150,8 +132,8 @@ s32 Btl_ListAutoFastDraws( s32 mask )
     for ( row = 0; autoFastDrawOrder[row][col] != 0xFF; row++ ) {
         for ( i = 0; i < 16; i++ ) {
             if ( gameState.fastDraws[i].id != 0xFF
-                 && ( ( id = gameState.fastDraws[i].id ) & 0xF ) == autoFastDrawOrder[row][col] ) {
-                menuListIds[n] = id;
+                 && gameState.fastDraws[i].id % 16 == autoFastDrawOrder[row][col] ) {
+                menuListIds[n] = gameState.fastDraws[i].id;
                 menuListCounts[n] = gameState.fastDraws[i].cost;
                 if ( menuListCounts[n] <= gameState.chars[CHAR_JACK].mp
                      && ( autoFastDrawOrder[row][2] & mask ) ) {
@@ -162,7 +144,6 @@ s32 Btl_ListAutoFastDraws( s32 mask )
     }
     return n;
 }
-#endif
 
 /*
 ================
