@@ -278,7 +278,7 @@ void func_8015B630( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 ================
 func_8015B7F0
 
-Finds the party's spot (main's unk_470, unk_474) in spot list script variable 0: the first
+Finds the party's spot (main's partyX, partyZ) in spot list script variable 0: the first
 script variable 1 party characters face its direction, and the map's view takes the layer of
 that direction (/ 2). As cdstg067's func_8015FFF4, without the flags
 
@@ -298,8 +298,8 @@ void func_8015B7F0( void )
     s32             k;
 
     count = mainIface->script->vars[1].n;
-    x = mainIface->gameState->unk_470;
-    z = mainIface->gameState->unk_474;
+    x = mainIface->gameState->partyX;
+    z = mainIface->gameState->partyZ;
     list = mainIface->script->vars[0].n;
     ifc = mainIface;
     for ( i = 0; ; i++ ) {
@@ -324,7 +324,7 @@ func_8015B900
 */
 s32 func_8015B900( void )
 {
-    return mainIface->gameState->unk_474 < 0x29D;
+    return mainIface->gameState->partyZ < 0x29D;
 }
 
 /*

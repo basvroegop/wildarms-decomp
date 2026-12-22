@@ -298,7 +298,7 @@ void Menu_AutoBattleWinOpen( menuWindow_t *win )
     win->top = 0;
     win->cursor[0] = gameState.chars[gameState.party.ids[menuState->slot]].autoBattle;
     Menu_OpenWindow( win, noPanels, 0 );
-    func_800458BC( menuState->slot );
+    Menu_SetAutoBattleListLen( menuState->slot );
 }
 
 /*
@@ -370,7 +370,7 @@ s32 Menu_AutoBattleWinUpdate( menuWindow_t *win )
         break;
     }
     if ( refresh ) {
-        func_800458BC( menuState->slot );
+        Menu_SetAutoBattleListLen( menuState->slot );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         scriptBlock.vars[0].n = skillNames[gameState.party.ids[menuState->slot]];

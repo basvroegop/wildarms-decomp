@@ -298,8 +298,8 @@ typedef struct {
 } guardianDef_t;
 
 // in address order
-extern s16              D_80011AB0[3];      // 10, 100, 500 (Fld_StepDamageFloor)
-extern s16              D_80011AB6;         // 8 (Fld_KnockBack)
+extern s16              floorDamage[3];     // 10, 100, 500 (Fld_StepDamageFloor)
+extern s16              knockBackDamage;    // 8 (Fld_KnockBack)
 extern char             charNames[][17];    // by character id (CHAR_*): "Rudy", "Jack",
                                             // "Cecilia", "Hanpan"; 17 bytes each (also read by
                                             // 33EE8, 41554, 48D0C, 4A38C, 5BA18, 6C9EC, 827E4,
@@ -394,7 +394,7 @@ extern u8               runnerNames[0x5A];  // the names of the best five runner
                                             // save data)
 extern char             runnersTitle[];     // "Best 5 Runners!!", their title (Menu_DrawBestRunners,
                                             // 9EC7C)
-extern u8               *D_80019B08[];      // scripts Fld_StartCommonScript starts by number
+extern u8               *commonScripts[];   // scripts Fld_StartCommonScript starts by number
 extern actorDef_t       vehicleDefs[4];     // the vehicles' actor definitions, [v + 1], and
 extern actorKind_t      vehicleKinds[4];    // their kind records (Fld_PlaceVehicle, the only
                                             // user; invented names, R7)
@@ -431,6 +431,6 @@ extern u_long *const    D_8001E508;         // the last word of the tables: a lo
                                             // 0x801B0000 (Menu_EnterOverlayScreen, 55710)
 
 // the fonts, in the unattributed zero table 0x8001F110-0x80020910 after the tables (read by 41554)
-extern u8               D_8001F110[][96 * 16];  // 96 glyphs of 8x16 pixels (16 bytes) per font
+extern u8               fontGlyphs[][96 * 16]; // 96 glyphs of 8x16 pixels (16 bytes) per font
 
 #endif /* MAIN_GAME_TABLES_H */

@@ -29,7 +29,7 @@ int main( int argc, char **argv )
 ================
 func_8015D52C
 
-Finds the party's spot (main's unk_470, unk_474) in spot list script variable 0: the first
+Finds the party's spot (main's partyX, partyZ) in spot list script variable 0: the first
 script variable 1 party characters face its direction, the map's view takes the layer of that
 direction (/ 2), and main's flags get 0x10040006 for direction 0, else 0x10000000
 
@@ -49,8 +49,8 @@ void func_8015D52C( void )
     s32             k;
 
     count = mainIface->script->vars[1].n;
-    x = mainIface->gameState->unk_470;
-    z = mainIface->gameState->unk_474;
+    x = mainIface->gameState->partyX;
+    z = mainIface->gameState->partyZ;
     list = mainIface->script->vars[0].n;
     ifc = mainIface;
     for ( i = 0; ; i++ ) {

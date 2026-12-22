@@ -1801,7 +1801,7 @@ The layer drawing of Fld_DrawLayer with the glow of an area (areaGlow): draws la
 rows (n 0: the scroll view, cols 20 or 21 by rows 14 or 15; n 1, 2: fldWindows window n - 1)
 from the grid points rec->unk_3C into the pools after what they hold: the base tiles into
 D_800EB9D8, the upper tiles into quadLists's quads (kind 0x2000, with their depth) or
-D_80106538, and where the area D_800D2CC0.. (areaCols x areaRows) differs from its source
+D_80106538, and where the area areaToX.. (areaCols x areaRows) differs from its source
 (the map at areaLeft.., or the halfwords in lzRing) a glowing copy of the source tile into
 D_800F7F28. Ends with the new counts (D_8012D780, D_8012DAA8, D_8012D790)
 
@@ -1889,8 +1889,8 @@ void Fld_DrawLayerGlow( fldLayer_t *rec, s32 buf, u32 n )
     pts = rec->gridXY;
     from0 = currentArea;
     from1 = nextArea;
-    areaX = D_800D2CC0;
-    areaY = D_800D2CC8;
+    areaX = areaToX;
+    areaY = areaToZ;
     srcX = areaLeft;
     srcY = areaTop;
     areaW = areaCols;

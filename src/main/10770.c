@@ -516,7 +516,7 @@ void main( void )
         Snd_StepXaTracks();
         Gfx_UpdateDrawArea( displayState.buffer );
         Gfx_ClearVramQueue();
-        func_80054A9C();
+        Menu_ClearPanelPrims();
         Menu_BeginFrame();
         Fld_ClearQuadLists();
         Gfx_SetView( &fldView );

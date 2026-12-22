@@ -744,7 +744,7 @@ s32 Menu_RunMainMenu( s32 pad )
                                 startState = 2;
                             } else {
                                 mapChange = -1;
-                                D_800D2F0C = 0;
+                                keepPartyPlace = 0;
                                 mapChangeFlags = MAPCHGF_SET | MAPCHGF_LOAD;
                             }
                         } else {

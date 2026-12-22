@@ -164,14 +164,14 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
             }
             break;
         case TOOL_P_GLOVE:
-            if ( !D_800D2F1A ) {
+            if ( !gloveTouched ) {
                 pose += 3;
-            } else if ( Fld_GetActor( D_800D2F1A - 1 )->flags & ACTF_PASSABLE ) {
+            } else if ( Fld_GetActor( gloveTouched - 1 )->flags & ACTF_PASSABLE ) {
                 pose += 3;
             }
             break;
         case TOOL_GRAPPLE:
-            if ( D_800D2F18 == 2 ) {
+            if ( grappleState == 2 ) {
                 pose = bounceAnims[dir];
                 flags = bounceFlags[dir];
             }
@@ -305,7 +305,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
                 if ( pl->act.kind != TOOL_GRAPPLE ) {
                     reset = ( lead->touchedFlags & ACTF_PASSABLE ) ? 0 : -1;
                 }
-            } else if ( pl->act.kind != TOOL_GRAPPLE || D_800D2F18 != 2 ) {
+            } else if ( pl->act.kind != TOOL_GRAPPLE || grappleState != 2 ) {
                 reset = -1;
             }
             if ( reset ) {
@@ -787,7 +787,7 @@ void Fld_PlaceActors( void )
     n = 0;
     for ( i = 0; i < 3; i++ ) {
         if ( Game_FindInParty( i ) == 0 && gameState.charMaps[i] == gameState.map
-             && gameState.unk_43A[i] != 1 ) {
+             && gameState.partyRoles[i] != 1 ) {
             actor = Fld_GetActor( actorCount );
             actorCount = Fld_SetupActorKind( actor, 0, 0, fldMap.header->charKinds[i] );
             actor->body.x = gameState.places[i].body.x;

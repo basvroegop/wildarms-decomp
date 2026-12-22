@@ -686,14 +686,18 @@ typedef struct {
                                         // (charStarts; Fld_SetLeader changes to the new
                                         // leader's; 515FC shows its placeNames entry; invented
                                         // name, R7; = D_8013420C)
-    s16                 unk_43A[3];     // per character id (= D_80134212; 1EEF4, 33EE8)
+    s16                 partyRoles[3];  // per character id: 0 on their own, 1 in the party,
+                                        // 2 its leader (Fld_SetLeader, Fld_PlaceActors;
+                                        // = D_80134212; invented name, R7)
     gameVehicle_t       vehicles[3];    // (= D_80134218)
-    s32                 unk_464;        // (= D_8013423C..D_80134244; 33EE8's func_80050014
-    s32                 unk_468;        // stores them)
-    s32                 unk_46C;
-    s32                 unk_470;        // the new leader's x, z and direction / 3
-    s32                 unk_474;        // (= D_80134248..D_80134250; Fld_SetLeader). Members:
-    s32                 unk_478;        // retail loads places[id] after each store to them, as
+    s32                 entranceX;      // where the Escape spell puts the party ("Warp to
+    s32                 entranceZ;      // dungeon entrance"; Fld_StepEscape): x, z and
+    s32                 entranceDir;    // direction / 3, set by a script (Fld_ScrSetEntrance;
+                                        // = D_8013423C..D_80134244; invented names, R7)
+    s32                 partyX;         // where the party starts on the map to load: x, z and
+    s32                 partyZ;         // direction / 3 (Fld_SetLeader, Fld_StartMap; invented
+    s32                 partyDir;       // names, R7; = D_80134248..D_80134250). Members:
+                                        // retail loads places[id] after each store to them, as
                                         // GCC does only for a member of the same object
 } gameState_t;
 
@@ -898,7 +902,7 @@ typedef struct {
     u8      windows;        // nonzero: the characters outside the party get a fldWindows window
                             // (Fld_PlaceActors, Fld_RunPlayer, Fld_ScrWindow)
     u16     startX;         // the leader's place in a new map, x, z and direction / 3: copied to
-    u16     startZ;         // gameState.unk_470..unk_478 (Fld_StartMap)
+    u16     startZ;         // gameState.partyX..partyDir (Fld_StartMap)
     u16     startDir;
     u8      canEscape;      // nonzero: the Escape spell works here (Menu_CanCastSpellHere)
 } mapHeader_t;
@@ -1218,8 +1222,10 @@ extern s16              currentRect;        // the fldMap.rects rectangle the vi
                                             // .sbss common, defined by the units that reach it
                                             // through $gp (10770, 13CAC, 1EEF4, 33EE8)
 
-extern s16              D_800D2DC0;         // cleared when a script starts (Fld_StartCommonScript);
-                                            // .sbss common (1EEF4 reaches it through $gp)
+extern s16              scriptWindows;      // the script keeps the windows open (Fld_ScrWindow,
+                                            // Fld_RunPlayer); cleared when a script starts
+                                            // (Fld_StartCommonScript); invented name, R7; .sbss
+                                            // common (1EEF4 reaches it through $gp)
 
 extern u8               D_800D2CAC[2];      // what Game_InitForces (6C9EC) copies into each
                                             // gameState.forces entry; a .sbss common, defined

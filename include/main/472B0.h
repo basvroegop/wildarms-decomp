@@ -76,7 +76,9 @@ extern menuHelp_t           *menuHelp;
 // tested or set by Menu_RunMainMenu (owners open)
 extern u8  toolRequest;                 // also defined by 1EEF4 (.sbss common)
 extern s16 windowsOn;
-extern s32 D_800D2F0C;
+extern s32 keepPartyPlace;                  // the next map starts the party at gameState.partyX..,
+                                            // not at its header's place (Fld_StartMap; invented
+                                            // name, R7)
 
 //
 // 472B0.c

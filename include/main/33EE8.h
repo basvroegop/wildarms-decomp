@@ -13,54 +13,61 @@
 
 extern s8               conditionSteps[3][16];  // .data (still asm): Game_RaiseLevelStats's
                                             // condition steps, by row (condition at 4, at 0, else)
-extern s16              D_800C8554[20];     // .data (still asm): x and z offsets of the 20
-extern s16              D_800C857C[20];     // effects Fld_RunTool starts around the leader
-extern RECT             D_800C85A4[];       // .data: the text box panel rects (41554); [3] the
-                                            // choice panel's, [4]..[6] D_80117A18's ([4] and [5]
+extern s16              radarOffsetX[20];   // .data (still asm): x and z offsets of the 20
+extern s16              radarOffsetZ[20];   // effects Fld_RunTool starts around the leader
+extern RECT             textPanelRects[];   // .data: the text box panel rects (41554); [3] the
+                                            // choice panel's, [4]..[6] infoPanel's ([4] and [5]
                                             // the timer without and with tenths)
 extern s32              pushFrames;
-extern s32              D_800D2624;
-extern s16              D_800D2628;
-extern s16              D_800D262A;
-extern s16              D_800D262C;
+extern s32              viewZoomTarget;     // what viewZoom moves towards (Fld_StepViewZoom)
+extern s16              stateWalkX;         // the distance walked since the last step (32)
+extern s16              stateWalkZ;         // and up to four steps (Fld_CountSteps, for the
+extern s16              stateWalkSteps;     // states and accessories that work per step)
 extern s32              currentArea;         // returned by Fld_GetArea, -1 for none
 extern s32              nextArea;
 extern s32              areaGlow;
 extern s32              leavingArea;         // set by Fld_MarkActorsLeaving (281D4)
-extern s32              D_800D2640;
-extern s16              D_800D2E54;         // .sbss common
-extern s32              D_800D2E24;         // .sbss common: a sound id (Fld_ScrSound)
+extern s32              resetAreaMove;      // Fld_UpdateArea ends the change of area with
+                                            // Fld_ResetAreaMove
+extern s16              scriptWait;         // .sbss common: what Fld_ScrWait waits for: frames
+                                            // left, or a kind below 0
+extern s32              breakSound;         // .sbss common: the sound of the next Fld_BreakActor
+                                            // (Fld_ScrSound), -1 for 44
 // .sbss commons this unit reaches through $gp (2D704 reaches some of them absolutely); cleared
-// together by Fld_ResetTools. The counters of Fld_RunTool's actions: D_800D2F1A the actor the
-// leader touched (kind 3), D_800D2F1C and D_800D2F36 frames left (kinds 9 and 8)
-extern s16              D_800D2F1A;         // also 281D4
-extern s16              D_800D2F1C;
-extern s16              D_800D2F1E;
-extern s16              D_800D2F24;
-extern s16              D_800D2F26;
-extern s16              D_800D2F2C;
-extern s16              D_800D2F2E;
-extern s16              D_800D2F34;
-extern s16              D_800D2F36;
-extern s16              D_800D2F38;
-extern s16              D_800D2F6C;
-extern s16              D_800D2F6E;
+// together by Fld_ResetTools: the counters of Fld_RunTool's actions, after the tools of toolNames
+// (invented names, R7)
+extern s16              gloveTouched;       // also 281D4: 1 + the actor the leader touched as the
+                                            // P-Glove struck
+extern s16              watchTime;          // frames until the Watch starts its script
+extern s16              tearDropCount;      // the FLDFX_TEAR drops still falling (2D704)
+extern s16              radarRunning;       // the FLDFX_RADAR sparks still run (2D704)
+extern s16              skatesIndex;        // the number of the effect being started, for its
+                                            // start handler (2D704): of the Skates,
+extern s16              gloveTime;          // frames the P-Glove swings; it strikes at 16
+extern s16              grappleIndex;       // of the Grapple,
+extern s16              lighterTime;        // frames of the Lighter
+extern s16              tearTime;           // frames the Tear Drop goes on
+extern s16              hanpanIndex;        // of the Hanpan
+extern s16              vaseTime;           // cleared as the Vase starts, never read
+extern s16              wandTime;           // frames of the Wand; it works at 20
 extern s32              areaLeft;           // the current area's tile rectangle: left, top
 extern s32              areaTop;            // (Fld_SelectArea; also 13CAC)
 extern s32              areaCols;           // columns
 extern s32              areaRows;           // rows
-extern s32              D_800D2CC0;         // where it is placed
-extern s32              D_800D2CC8;
+extern s32              areaToX;            // where it is placed
+extern s32              areaToZ;
 extern RECT             *textBoxRects;      // the text box's panel rects (Fld_SetupScriptTextBox)
 extern s32              textBoxColour;      // the text box's colour flags
-extern s32              D_800D2FB8;
+extern s32              textPanelFlags;     // the PANELF_* flags of the text box's panel
+                                            // (Fld_ScrPlaceTextBox)
 // read only by this unit's C so far (owners open: .sbss commons)
 extern s16              scaleY;             // set to 1 by Fld_SetViewSize
 extern s16              drawCols;           // the screen's columns + 1 (Fld_SetViewSize)
 extern s16              drawRows;           // its rows + 1
 extern s16              viewCols;           // its columns
-extern s16              D_800D2E5C;         // the menu Fld_ScrOpenMenu opens
-extern s16              D_800D2E40;         // .sbss common defined here (Fld_ScrWait)
+extern s16              scriptScreen;       // the MSCREEN_* screen Fld_ScrOpenMenu opens
+extern s16              scriptWaitActor;    // .sbss common defined here: the actor Fld_ScrWait
+                                            // waits for
 extern s32              flightLevel;        // how high the leader flies: indexes
                                             // flightViews (Fld_StartMap)
 extern u8               newGame;            // .sbss common: nonzero clears the flags and script
@@ -69,10 +76,10 @@ extern s32              encounterSound;     // script variable 104: a map sound 
                                             // battle, 0 for the common one (Fld_RunEncounter)
 extern s32              timerSound;         // script variable 105: a map sound each second of the
                                             // on-screen timer, 0 for none (invented names, R7)
-// D_800D3048: 33EE8 was compiled against another declaration, a larger object (decision R in
-// AGENTS.md): 33EE8.c defines D_800D3048_AS_ARRAY and declares it itself
-#ifndef D_800D3048_AS_ARRAY
-extern u16              D_800D3048;         // the ground Fld_ReadTileAhead found (2D704 reaches
+// groundAhead: 33EE8 was compiled against another declaration, a larger object (decision R in
+// AGENTS.md): 33EE8.c defines GROUND_AHEAD_AS_ARRAY and declares it itself
+#ifndef GROUND_AHEAD_AS_ARRAY
+extern u16              groundAhead;        // the ground Fld_ReadTileAhead found (2D704 reaches
                                             // it through $gp)
 #endif
 extern s16              pendingStartCount;  // .sbss common defined here: how many script
@@ -135,12 +142,12 @@ enum {
 //
 void Fld_StopAtLeader( fldBody_t *body, s32 *dx, s32 *dz );
 s32  Fld_MoveAgainstActors( fldBody_t *body, s32 mask, s32 *dx, s32 *dz );   // 1 + the actor hit
-void func_80044F64( void );
-void func_80044F78( void );
-void func_80044F88( fldBody_t *body );
+void Fld_StartViewZoom( void );
+void Fld_ClearViewZoom( void );
+void Fld_StepViewZoom( fldBody_t *body );
 s32  Fld_TouchActors( gameState_t *game, s32 dir, s32 dx, s32 dz, s32 push );
 s32  Fld_FindActorAt( fldBody_t *body );     // 1 + the actor at body's place, or 0
-void func_800458BC( s32 slot );
+void Menu_SetAutoBattleListLen( s32 slot );
 void Menu_DrawCharName( s32 slot );
 s32  Menu_FillSkillList( menuWindow_t *win, s32 slot );    // implicit int (no return value)
 void Menu_FillItemList( menuWindow_t *win );        // the callee does not read win
@@ -238,7 +245,7 @@ s32  Spell_Disease( btlUnit_t *unit, s32 id );
 s32  Spell_SilenceState( btlUnit_t *unit, s32 id );
 s32  Spell_BadOmen( btlUnit_t *unit, s32 id );
 s32  Spell_Heavy( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-void func_8004A338( btlUnit_t *unit, s32 id, s32 group, s32 slot );
+void Spell_DownState( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Game_CastSpell( void );          // Game_UseItem for the battle handlers
 s32  Btl_IsMagicBlocked( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_CastSpell( btlCtx_t *ctx );            // the last handler's result (the callers drop it)
@@ -277,14 +284,14 @@ s32  Fld_ScrShowActor( s32 op );
 s32  Fld_ScrMoves( void );
 s32  Fld_ScrScreen( void );
 s32  Fld_ScrEncounter( void );
-s32  func_8004ECB0( void );
+s32  Fld_ScrMapProgram( void );
 s32  Fld_ScrTint( s32 op );
-s32  func_8004F394( void );
+s32  Fld_ScrBreakActor( void );
 s32  Fld_ScrSetTarget( void );
 s32  Fld_ScrSound( void );
 s32  Fld_ScrMusic( void );
 void Fld_ScrEnding( void );
-s32  func_80050014( void );
+s32  Fld_ScrSetEntrance( void );
 void Fld_ScrRestart( void );
 s32  Fld_ScrAnimTile( void );
 void Fld_StartActorScript( s32 kind, s32 flag, fldActor_t *actor );

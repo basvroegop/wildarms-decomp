@@ -627,7 +627,7 @@ void Menu_ShopBuyInput( s32 pad )
             }
         }
     } else if ( shopMode == 100 ) {
-        if ( textBox.unk_9E == 1 || textBox.unk_9E == 4 ) {
+        if ( textBox.state == TEXTBOX_ENDED || textBox.state == TEXTBOX_DONE ) {
             Snd_Play( 24 );
             shopMode = 101;
             shopAskRect.x = 24;
@@ -683,7 +683,7 @@ void Menu_ShopBuyInput( s32 pad )
             shopTraded = 1;
         }
     } else if ( shopMode == 102 ) {
-        if ( textBox.unk_9E == 1 || textBox.unk_9E == 4 ) {
+        if ( textBox.state == TEXTBOX_ENDED || textBox.state == TEXTBOX_DONE ) {
             Snd_Play( 24 );
             shopMode = 103;
             shopAskRect.x = 24;
@@ -1839,7 +1839,7 @@ void Menu_BindSpellInput( s32 pad )
         break;
 
     case 3:
-        if ( textBox.unk_9E == 1 || textBox.unk_9E == 4 ) {
+        if ( textBox.state == TEXTBOX_ENDED || textBox.state == TEXTBOX_DONE ) {
             Snd_Play( 24 );
             shopMode = 4;
             guildAskRect.x = 24;
@@ -2168,7 +2168,7 @@ void Menu_ReloadInput( s32 pad )
 
     switch ( shopMode ) {
     case 0:
-        if ( textBox.unk_9E == 1 || textBox.unk_9E == 4 ) {
+        if ( textBox.state == TEXTBOX_ENDED || textBox.state == TEXTBOX_DONE ) {
             Snd_Play( 24 );
             shopMode = 1;
             shopMoneyRect.x = 184;
@@ -2230,7 +2230,7 @@ void Menu_ReloadInput( s32 pad )
         break;
 
     case 3:
-        if ( textBox.unk_9E == 4 ) {
+        if ( textBox.state == TEXTBOX_DONE ) {
             Snd_Play( 25 );
             Menu_LeaveScreen();
         }

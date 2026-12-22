@@ -362,7 +362,7 @@ modules en alle workers:
   `Fld_ScrEncounter`; de maptabellen `encounterSet_t`/`encounterTables_t`/`mapRegion_t` in `fldMap_t`, en `encounters` in het
   rechthoekrecord, dat zes mapprogramma's zetten) en de overgang naar het gevecht (`Btl_StartWipe`, `Btl_DrawWipe`,
   `wipe*`). Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. De vensteropties (0x100, 0x1000,
-  0x8000) en de modes (100.., 200..) blijven getallen. Zonder duidelijke rol: `func_8005C054` (leeg), `func_800458BC` (zet
+  0x8000) en de modes (100.., 200..) blijven getallen. Zonder duidelijke rol: `func_8005C054` (leeg), `Menu_SetAutoBattleListLen` (was `func_800458BC`) (zet
   alleen de lijstlengte op 6), `D_80017FAC`, `encounterSound` (was `D_8010E158`) (het geluid van een gevecht, maar in het bereik van `scriptBlock` (was `D_8010DFB8`))
   en zeven statics van de overgang die gezet maar nooit gelezen worden (`D_800D29F8`..`D_800D2A0C`, `D_800D2A14`).
 - **Naamronde 124 (lane 124, 2026-12-22): units 7EDCC, 97C70, 4F968, 966F8, 9E058.** 7EDCC: het gevechtsmenu
@@ -406,9 +406,9 @@ modules en alle workers:
   volgen. Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Alleen op gedrag berusten
   `ACTF_LIFTABLE`, `ACTF_CHEST`, `ACTF_LOOSE`, `ACTF_HANPAN`, `ACTF_PLACE`, `ACTF_ANY_SIDE`, `BODYF_TESTED`,
   `BODYF_PASSES_LEADER` en `BODYF_SOLID`; van `RUNF_ACTORS_HELD` is in main geen schrijver gevonden. Zonder duidelijke rol:
-  `func_80022980` (zet `D_800D2EFC`, dat niets leest), `D_800D2550`, `D_800D2560`, `D_800D2F0C`, `textSpacing.unk_2` en
+  `func_80022980` (zet `D_800D2EFC`, dat niets leest), `D_800D2550`, `D_800D2560`, `keepPartyPlace` (was `D_800D2F0C`), `textSpacing.unk_2` en
   `fldActor_t.unk_84`/`unk_9C`/`unk_9E` (werkwoorden van de mapprogramma's); de extensies `D_800D2568`/`70`/`78` en
-  33EE8's `func_80044F64`/`78`/`88` met `D_800D2624` (`viewZoom` bij een plaats op de wereldkaart) wachten op een naam.
+  33EE8's `func_80044F64`/`78`/`88` met `D_800D2624` (`viewZoom` bij een plaats op de wereldkaart): benoemd in ronde 126.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -807,7 +807,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   Retails `div + (x - 8)` komt dus uit `div - 8 + x`. Dat is gewone C, geen fakematch; herbekijk zulke muren zo.
 - **Header-lane ronde 13 (2026-12-01):** de verzoeken uit main-lane 7 en CDSTG deel 9 zijn verwerkt (`Btl_PosAround` (was `func_80081F84`)
   K&R onder besluit A, `unkActorAnim_t.unk_26` als `SVECTOR`, `scriptBlock_t.unk_BC` (was `unk8010DFB8_t`)/`unk_C0`, tabelrecords met bitfields).
-  `viewZoom` (was `D_800D2EE8`) blijft signed (main's `func_80044F88` bewijst het); de unsigned view hoort bij cdstg's interfaceveld `unk_64`.
+  `viewZoom` (was `D_800D2EE8`) blijft signed (main's `Fld_StepViewZoom` (was `func_80044F88`) bewijst het); de unsigned view hoort bij cdstg's interfaceveld `unk_64`.
   De `<rand.h>`- en prototypegaten in cdef06, cdgd18, cdgd01 en cdgd06 zijn gedicht (overlays deel 10).
 - **Header-lane ronde 14 (2026-12-01):** de verzoeken uit main-lane 8 en overlays deel 11 zijn verwerkt (dash- en
   lift-sub-structs, `VSYNC_EVERY( mask )` in `10770.h` (verzonnen naam), `Btl_StartEntryAnim( …, s32, s32 )` (was `func_800A17F0`)). Open: de draft van
@@ -853,7 +853,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `Btl_StateLoadMonsters` (was `func_80073934`) matched. R4 vangt nu ook `((T *)&x)[i]`.
 - **Header-lane ronde 17 (2026-12-07):** de verzoeken uit ut0 (lanes 26, 27, 29, 32) zijn verwerkt: `D_80019978[3]` staat
   in `game_tables.h`, `startChoice` (was `D_800D2C5E`) in `10770.h` (rest_sbss-common; 10770 leest hem absoluut), `D_800DFF28[2]` in `8CCB8.h`
-  (rest_bss, direct na 41554's glyphschaduw `D_800DFE98`, die `D_800D2F82 * 9` = 0x90 bytes is; main heeft geen gebruiker).
+  (rest_bss, direct na 41554's glyphschaduw `glyphShadow` (was `D_800DFE98`), die `D_800D2F82 * 9` = 0x90 bytes is; main heeft geen gebruiker).
   `D_801BFA0C`/`D_801BFA0E` zijn `D_801BFA08[2]`/`[3]` (één object, `s16[4]`; de US-bytes zijn gelijk, een struct blijft
   een `guess:`). De opmerkingen met unitnamen in de subsysteemheaders volgen de split van 48D0C en 827E4.
   Open: `unkCardHeader_t` volgt de `_CARD`-layout van de SDK-samples uit het geheugen van de worker (de samples zitten niet

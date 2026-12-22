@@ -26,7 +26,7 @@ s16 jackHealOrder[4] = { 1, 2, 0, 0 };
 ================
 Btl_ForceWinOpen
 
-WINMSG_OPEN: mode 400 on the first command, and the member's name (func_800458BC)
+WINMSG_OPEN: mode 400 on the first command, and the member's name (Menu_SetAutoBattleListLen)
 ================
 */
 void Btl_ForceWinOpen( menuWindow_t *win )
@@ -35,7 +35,7 @@ void Btl_ForceWinOpen( menuWindow_t *win )
     win->top = 0;
     win->cursor[0] = 0;
     Menu_OpenWindow( win, D_800D2B20_panels, 0 );
-    func_800458BC( menuState->slot );
+    Menu_SetAutoBattleListLen( menuState->slot );
 }
 
 /*
