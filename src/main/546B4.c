@@ -118,7 +118,7 @@ void func_800653E0( void )
     } else if ( p->unk_0 & 2 ) {
         p->unk_0 = 5;
     } else {
-        func_8003296C( &gameState );
+        Fld_StopDash( &gameState );
         if ( D_8010E158 != 0 ) {
             Snd_Play( D_8010E158 | 0x40000 );
         } else {

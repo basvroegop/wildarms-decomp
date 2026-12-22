@@ -399,7 +399,7 @@ func_80066BBC
 
 Steps and prints the player record's eight one-character records into ot[4] of main()'s OTs:
 one waiting (unk_2 > 0) counts down while the mode unk_7E.unk_0 is 3 and stops otherwise;
-one running rises (unk_4 by unk_6, which counts down to a restart, func_80033E4C) and sways
+one running rises (unk_4 by unk_6, which counts down to a restart, Fld_InitModeChar) and sways
 (unk_8 by unk_A, which turns at 0 with a new random speed of 8..23)
 ================
 */
@@ -425,7 +425,7 @@ void func_80066BBC( u_long **ot, s32 buf )
             e->unk_4 += e->unk_6;
             if ( --e->unk_6 == 0 ) {
                 if ( mode->state == 3 ) {
-                    func_80033E4C( e, 7 );
+                    Fld_InitModeChar( e, 7 );
                 } else {
                     e->wait = -1;
                 }

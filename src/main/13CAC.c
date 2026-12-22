@@ -166,7 +166,7 @@ void func_80024C40( s32 flag )
             Fld_LoadMapData();
             Snd_CloseMapVabs();
             func_800247AC( 0 );
-            func_8002FAA8();
+            Fld_ResetMapProgram();
         } else {
             do {
                 func_80024560();
@@ -203,7 +203,7 @@ void func_80024C40( s32 flag )
         }
         func_80043024( &gameState, 0, 1 );
         Fld_ResetSteps();
-        func_80031338();
+        Fld_ShuffleDirPads();
         scriptResult = 1;
         break;
     case 0x20000000:
@@ -1119,7 +1119,7 @@ Fld_EnterRect
 
 Finds the fldMap.rects rectangle at (x, z) (Fld_FindRect) and keeps its bounds in
 scrollBounds, widened to at least viewW x viewH; sets up its unk_8 nibbles
-(func_8002FB14, D_800D3014) and returns its index (-1 for none, which still reads record -1)
+(Fld_CallMapProgram, D_800D3014) and returns its index (-1 for none, which still reads record -1)
 ================
 */
 s32 Fld_EnterRect( s32 x, s32 z )
@@ -1137,7 +1137,7 @@ s32 Fld_EnterRect( s32 x, s32 z )
         }
     }
     i = found - 1;
-    func_8002FB14( ( Fld_GetRect( i )->unk_8 >> 8 ) & 0xF );
+    Fld_CallMapProgram( ( Fld_GetRect( i )->unk_8 >> 8 ) & 0xF );
     D_800D3014 = Fld_GetRect( i )->unk_8 >> 12;
     if ( D_800D3014 == 0 ) {
         D_800D3014 = 15;

@@ -24,7 +24,7 @@ s32 D_800D2D1C;                     /* .sbss common: this unit reaches it throug
 Fld_PickLeaderAnim
 
 Picks the party leader's animation for the frame from its state, by its view-relative direction
-(func_8002FFBC, unless the record's flag 2 holds it): the fall of D_800D2D9C[2], the carrying,
+(Fld_ViewDir, unless the record's flag 2 holds it): the fall of D_800D2D9C[2], the carrying,
 dash and lift states, the actions of unk_14A (D_800C7C3C..), knock-back, pushing, walking
 (arg2) or standing, after 0x708 idle frames (D_800D2600) the idle pose. Sets the record and
 D_800E1110 up when the choice or the ground kind ((unk_18 >> 4) & 0x3F) changed, starts the
@@ -64,12 +64,12 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
         if ( pl->anim.flags & 2 ) {
             dir = lead->body.facing;
         } else {
-            dir = func_8002FFBC( lead->body.facing );
+            dir = Fld_ViewDir( lead->body.facing );
         }
     } else if ( pl->anim.flags & 2 ) {
         dir = lead->body.dir;
     } else {
-        dir = func_8002FFBC( lead->body.dir );
+        dir = Fld_ViewDir( lead->body.dir );
     }
     pl->anim.flags &= ~2;
     if ( D_800D2D9C[2] ) {
@@ -270,7 +270,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
     if ( arg1 || D_800D2C50 ) {
         D_800D2600 = 0;
     }
-    if ( func_8002FF34() ) {
+    if ( Fld_IsDebugWalk() ) {
         mode = 0;
         prev = 0;
     } else {
@@ -304,7 +304,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 )
                 reset = -1;
             }
             if ( reset ) {
-                func_80033AF4( &gameState );
+                Fld_StartFall( &gameState );
                 Fld_StartCommonScript( 0 );
                 gameState.leader->touched = gameState.leader->unk_2A =
                     gameState.leader->unk_2C = 0;
@@ -385,7 +385,7 @@ flags 0x40000200 Fld_MoveAgainstActors) may cut; the fraction is kept
 void Fld_MoveActor( fldActor_t *actor )
 {
     // RULE-EXCEPTION: R19, retail narrows the direction / 3 to 16 bits before the shift, at both
-    // uses (1EEF4's func_8003214C does the same; perhaps a shared macro)
+    // uses (1EEF4's Fld_StepLift does the same; perhaps a shared macro)
     actor->body.fracX
         += rsin( (s16)( actor->body.dir / 3 ) << 9 ) * actor->body.speed >> 8;
     actor->body.fracZ
@@ -412,7 +412,7 @@ void Fld_MoveActor( fldActor_t *actor )
 Fld_FaceActor
 
 Picks the animation entry and flip for the actor's facing unk_3C.unk_22 turned by the view
-(func_8002FFBC) and offset (dir); a negative facing keeps the base entry. A change restarts the
+(Fld_ViewDir) and offset (dir); a negative facing keeps the base entry. A change restarts the
 animation (func_8002B6A4)
 ================
 */
@@ -426,7 +426,7 @@ void Fld_FaceActor( fldActor_t *actor, s32 dir )
         entry = actor->anim.baseEntry;
         flip = actor->anim.flags & 1;
     } else {
-        n = func_8002FFBC( actor->body.facing );
+        n = Fld_ViewDir( actor->body.facing );
         if ( actor->flags & 0x80 ) {
             entry = D_800C7DA8[dir * 2 + n / 12] + actor->anim.baseEntry;
             flip = D_800C7DB0[dir * 2 + n / 12];
@@ -775,7 +775,7 @@ void Fld_PlaceActors( void )
     }
     n = 0;
     for ( i = 0; i < 3; i++ ) {
-        if ( func_8003050C( i ) == 0 && gameState.unk_434[i] == gameState.unk_6
+        if ( Game_FindInParty( i ) == 0 && gameState.unk_434[i] == gameState.unk_6
              && gameState.unk_43A[i] != 1 ) {
             actor = Fld_GetActor( D_800D2D1C );
             D_800D2D1C = Fld_SetupActorKind( actor, 0, 0, fldMap.header->unk_6[i] );
@@ -1214,7 +1214,7 @@ s32 func_8003B7B4( s32 id )
 ================
 func_8003B83C
 
-Sets the body flags and colour of actor id by mode (func_80034214)
+Sets the body flags and colour of actor id by mode (Fld_SetTint)
 ================
 */
 void func_8003B83C( s32 id, s32 mode, s32 flag, u8 r, u8 g, u8 b )
@@ -1222,14 +1222,14 @@ void func_8003B83C( s32 id, s32 mode, s32 flag, u8 r, u8 g, u8 b )
     fldActor_t *actor;
 
     actor = &D_80120350[id];
-    func_80034214( &actor->body, &actor->anim, mode, flag, r, g, b );
+    Fld_SetTint( &actor->body, &actor->anim, mode, flag, r, g, b );
 }
 
 /*
 ================
 func_8003B8A0
 
-func_80034330 on actor id's body and animation
+Fld_IsTintDone on actor id's body and animation
 ================
 */
 s32 func_8003B8A0( s32 id )
@@ -1237,7 +1237,7 @@ s32 func_8003B8A0( s32 id )
     fldActor_t *actor;
 
     actor = &D_80120350[id];
-    return func_80034330( &actor->body, &actor->anim );
+    return Fld_IsTintDone( &actor->body, &actor->anim );
 }
 
 /*
@@ -1527,7 +1527,7 @@ s32 Fld_Direction8( s32 dx, s32 dz )
 func_8003C3A4
 
 While body flag 0x100 is set: with flag 0x1000 the actor turns towards the target place D_8011FB08
-(as 1EEF4's func_80031188 turns the leader), every 30 frames; otherwise it runs its script
+(as 1EEF4's Fld_FaceTarget turns the leader), every 30 frames; otherwise it runs its script
 unk_70: two-byte steps (direction, kind; frames), the kind-15 steps three bytes longer with an
 animation (flip, id, entry). 0xFE goes back to the script's start, 0xFF ends it.
 ================
@@ -2047,7 +2047,7 @@ void Fld_UpdateActors( void )
             // the map program gets the actor as its argv
             Exec( fldMap.exec, 64 - state, (char **)actor );
             if ( D_80011420.unk_60 != 0 ) {
-                func_8002FC1C( D_80011420.unk_60 );
+                Fld_DoMapRequests( D_80011420.unk_60 );
             }
             if ( anim->flags & 0x1000 ) {
                 anim->flags &= ~0x1000;
@@ -2201,7 +2201,7 @@ s32 Fld_RunActors( s32 arg0 )
 Fld_DrawActors
 
 Draws the actors: each shown one (body flags 0x2 and one of 0x30001, not 0x40000000, playing an
-entry) gets its layer, its fade colour (areaGlow) or func_800343C8's, and moves the
+entry) gets its layer, its fade colour (areaGlow) or Fld_StepTint's, and moves the
 D_8012D288 window it carries (0x10000, 0x20000); state 8 draws with the layer's view scaled by
 unk_86/unk_88, flag 0x40 with it scaled by the growing unk_7C/unk_80; state 4 draws D_80104610
 over it
@@ -2257,7 +2257,7 @@ void Fld_DrawActors( u_long *ot, s32 buf )
                 }
             }
         } else {
-            func_800343C8( body, anim );
+            Fld_StepTint( body, anim );
         }
         if ( D_800D2D8C != 0 ) {
             if ( flags & 0x10000 ) {

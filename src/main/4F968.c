@@ -264,7 +264,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
     s32 pad;
     s32 ret;
     s32 i;      // RULE-EXCEPTION: R30, the row in the list redraw, the new option bits on page 2 and
-                // the argument of func_800309A0 on pages 9/10; retail keeps all three in $s0
+                // the argument of Fld_SetMap on pages 9/10; retail keeps all three in $s0
     s16 sel;
     s32 n;
     s32 bit;
@@ -331,7 +331,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                         if ( win->mode == 9 ) {
                             i = n - 1;
                         }
-                        func_800309A0( i );
+                        Fld_SetMap( i );
                         ret = WINR_ACTION | WINR_EXIT;
                     }
                 }

@@ -132,7 +132,7 @@ s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 whic
 
     for ( i = 0; i < 3; i++ ) {
         id = ceciliaHealOrder[i];
-        if ( !func_8003050C( id ) ) {
+        if ( !Game_FindInParty( id ) ) {
             continue;
         }
         target = Btl_GetCharUnit( id );
@@ -163,7 +163,7 @@ s32 Btl_CeciliaAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 whic
 
     for ( i = 0; i < 3; i++ ) {
         id = ceciliaHealOrder[i];
-        if ( !func_8003050C( id ) ) {
+        if ( !Game_FindInParty( id ) ) {
             continue;
         }
         target = Btl_GetCharUnit( id );

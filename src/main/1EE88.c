@@ -7,13 +7,13 @@ unk800D2D38_t *D_800D2D38;          /* .sbss common: this unit reaches it throug
 
 /*
 ================
-func_8002FAA8
+Fld_ResetMapProgram
 
 Resets the map program's side of the lead block: clears its flags, points it at the two layer
 records again and, with a map exec loaded, clears the 32 records it runs
 ================
 */
-void func_8002FAA8( void )
+void Fld_ResetMapProgram( void )
 {
     unk800D2D38_t   *rec;
     s32             i;
