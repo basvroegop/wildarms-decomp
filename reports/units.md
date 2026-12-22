@@ -502,6 +502,27 @@ Suggested files: `menu_main.c` (472B0), `menu_party.c` (48D0C), `menu_item.c` an
 (4A38C), `menu_equip.c` (4C9D8), `menu_status.c`, `menu_autobattle.c` and `menu_options.c` (4E220),
 `menu_tools.c` (515FC), `fld_encounter.c` (546B4).
 
+**`7EDCC`: the battle menu (lane 124, 2026-12-22; no boundary moved).** Banners in the `.c` file and
+its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 7EDCC | the items' and the Guardians' commands | 8008F9EC-8008FE78 | `Btl_ItemCmdBulletClip`, `Btl_ItemCmdGellaCoin`, `Btl_ItemCmdLuckyCard`, `Btl_ItemCmdNullify`, `Btl_ItemCmdNone`; `Btl_RunItemCmd`, `Btl_RunGuardianCmd` (712B4's handlers call them) | .data 800C9FCC-800CA2F4 (`itemCmds`, by `itemNames` id; `guardianCmds`, by rune) |
+| 7EDCC | the effects of a unit's states | 8008FE78-80090540 | `Btl_ShowStateEffect`, `Btl_EndStateEffect`, `Btl_UpdateStateEffects`, `Btl_RunStateEffects` (each frame, 55710's `Btl_Draw`) | - |
+| 7EDCC | the skill's sound | 80090540-80090584 | `Btl_CueSkillSound` (the XA sound, held until the command starts) | common `battleMenuRing` (its sound) |
+| 7EDCC | the battle menu's rings | 80090584-80090A9C | `Btl_GetWindowX`, `Btl_ShowMenuIcon`, `Btl_ShowMenuRing`, `Btl_CloseMenu` (`MENUCLOSE_*`), `Btl_MoveRingCursor` | .data `battleMenuIcons`; .sbss `ringCol`, `ringRow`; .bss `battleMenuSpritePrims` |
+| 7EDCC | the battle menu | 80090A9C-80092928 | `Btl_InitMenu`, `Btl_RunMenu` | .data `battleMenuWindowDescs`; .bss `savedParty`; `battleMenuSprites`, `battleMenuWindows` (owners open); common `doubleAttackStep` |
+| 7EDCC | the monsters' window (8) | 80092928-80093404 | `Btl_MonsterWin*`, `Btl_MonsterWindow` | .data `btlMonsterWinHandlers`; .sbss `monsterWinCount`, `monsterWinRows`, `monsterWinGroups`, `monsterWinSlots`; common `pickingTarget` |
+
+7EDCC opens with the end of 7D52C's theme: `itemCmds` is in 7EDCC's `.data` but lists 7D52C's nine
+item handlers (8008EF38-8008F9EC) ahead of this unit's five, and `armCmds`, `fastDrawCmds` and
+`spellCmds` lie with their handlers in 7762C. Section 3 lets 7EDCC start anywhere from 8008EE10, so
+the items' handlers could all belong to this file (or, with the state effects, be a file of their own
+that ends before `Btl_GetWindowX`; the `.sbss` starts with the ring's cursor).
+
+Suggested files: `btl_itemcmd.c` (the item and Guardian commands), `btl_stateeffect.c` (the states'
+effects), `btl_menu.c` (the rings, the menu, the monsters' window).
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`

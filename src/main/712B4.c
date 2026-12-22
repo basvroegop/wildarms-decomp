@@ -1188,7 +1188,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyRunItem
 
-UNITH_RUN_ITEM (invented name, R7): runs the item's handler (7EDCC's func_8008FCF8); once it is
+UNITH_RUN_ITEM (invented name, R7): runs the item's handler (7EDCC's Btl_RunItemCmd); once it is
 done Btl_UseItem, Btl_GainForce and Btl_ShotCircleHighNext, then UNITH_IDLE unless the command is
 CMD_SKILL
 ================
@@ -1196,7 +1196,7 @@ CMD_SKILL
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
 s32 Btl_PartyRunItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    if ( func_8008FCF8( ctx, unit, obj ) ) {
+    if ( Btl_RunItemCmd( ctx, unit, obj ) ) {
         Btl_UseItem( ctx, unit );
         Btl_GainForce( unit, 3 );
         Btl_ShotCircleHighNext( ctx, unit );
@@ -1298,7 +1298,7 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 Btl_PartyGuardian
 
 UNITH_GUARDIAN, the Guardian's attack (invented name, R7): runs the command through
-func_8008FDC0 (the battle overlay's handler) each time btlObjs[11] reaches a new frame (or ends
+Btl_RunGuardianCmd (the battle overlay's handler) each time btlObjs[11] reaches a new frame (or ends
 its animation). Once it is done: Btl_SetObjFlags, the colour back, the party's textures again
 (records 0..2), the camera home and savedBattleView back, a white fade (Gfx_SetFade) and
 Btl_SummonGuardian (after Btl_HitTargets, except for Guardians 15, 16, 18, 36 and 37), then
@@ -1318,12 +1318,12 @@ s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step < 100 ) {
         if ( unit->step == 0 ) {
             guardianFrame = 0;
-            done = func_8008FDC0( ctx, unit, rec );
+            done = Btl_RunGuardianCmd( ctx, unit, rec );
         } else if ( rec->anim.frame == guardianFrame && !( rec->anim.flags & 0x1 ) ) {
             done = 0;
         } else {
             guardianFrame = rec->anim.frame;
-            done = func_8008FDC0( ctx, unit, rec );
+            done = Btl_RunGuardianCmd( ctx, unit, rec );
         }
         if ( done ) {
             unit->step = 100;

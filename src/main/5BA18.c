@@ -2589,7 +2589,7 @@ void Btl_ShowStatusPanel( s32 i, u8 arg1 )
 func_80071740
 
 Takes entry list idx of kind as D_800D2DC4 (an empty one: D_8001C8D8[0], and in mode 0
-func_80090540); then mode 0 keeps its first id in D_800D2EA8 and opens Btl_LoadFile( 7, 0 ),
+Btl_CueSkillSound); then mode 0 keeps its first id in D_800D2EA8 and opens Btl_LoadFile( 7, 0 ),
 mode 1 Btl_LoadFile( 7, 1 ), mode 2 keeps its last index and first id for Btl_LoadFile( 0x46,
 1 ). Returns 1, 0 in mode 0, or Btl_LoadFile's result
 ================
@@ -2604,7 +2604,7 @@ s32 func_80071740( s32 arg0, s32 kind, s32 idx, s32 mode )
     if ( list->unk_0 == 0 ) {
         D_800D2DC4 = D_8001C8D8[0];
         if ( mode == 0 ) {
-            func_80090540();
+            Btl_CueSkillSound();
         }
     } else {
         D_800D2DC4 = list;

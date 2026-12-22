@@ -1956,7 +1956,7 @@ Adds the window to the window list, places its panel and sends it WINMSG_SETUP. 
 the window's index in the list.
 
 BUG: the callers' prototype (menu_window.h) has an s16 flags and this definition an int, out of
-sight of it: the callers (472B0 Menu_InitMainMenu, 7EDCC func_80090A9C) sign-extend flags to a
+sight of it: the callers (472B0 Menu_InitMainMenu, 7EDCC Btl_InitMenu) sign-extend flags to a
 short, and the body passes it on to Menu_AddPanel without extending it again.
 guess: decision T. The other source with the same bytes in US and EU is an s32 prototype with
 (s16)( unk_8 | 0x8 ) at the four calls; four casts nobody needed read less like the original.

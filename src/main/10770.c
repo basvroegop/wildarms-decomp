@@ -258,7 +258,7 @@ void func_80021904( void )
     Menu_ClearWindows();
     Menu_ClearSprites();
     Menu_InitMainMenu();
-    func_80090A9C();
+    Btl_InitMenu();
     Menu_InitScreens();
     Btl_Init();
     Fld_ResetWindows();
@@ -553,7 +553,7 @@ void main( void )
                     pad = Fld_RunScript( pad );
                     pad = Menu_RunMainMenu( pad );
                     pad = Menu_RunPartyMenu( pad );
-                    func_80090C0C( pad );
+                    Btl_RunMenu( pad );
                     func_80022E0C( D_80104F00.unk_8 );
                     pad = Fld_PlayerFrame( pad );
                     encountersOn = Fld_GetRect( currentRect )->encounters;

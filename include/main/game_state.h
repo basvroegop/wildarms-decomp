@@ -341,8 +341,8 @@ typedef struct {
                             // fastDrawDef_t.cost
 } fastDrawSlot_t;
 
-// The party: character id per slot (gameState.party, partyList, 7EDCC's D_800DD2D8). Copied
-// as one 12-byte object (Btl_FormationWinUpdate, func_800906C8, Btl_CopyPartyList), so a struct
+// The party: character id per slot (gameState.party, partyList, 7EDCC's savedParty). Copied
+// as one 12-byte object (Btl_FormationWinUpdate, Btl_CloseMenu, Btl_CopyPartyList), so a struct
 // (invented names, R7)
 typedef struct {
     s32     ids[3];

@@ -396,10 +396,10 @@ void Btl_StatusWinDraw( menuWindow_t *win, u_long *ot, s32 buf )
     ctx = btlCtx;
     if ( win->panel.state == PANEL_OPEN ) {
         Menu_SetDrawTarget( ot, &win->panel );
-        if ( D_800D2F28 != 0 ) {
+        if ( pickingTarget != 0 ) {
             win->panel.rect.x = 640;
         } else {
-            win->panel.rect.x = func_80090584( 7 );
+            win->panel.rect.x = Btl_GetWindowX( MENU_STATUS );
         }
         Game_CalcStats( ch, -1, -1 );
         rx = btlStatusWinRects[0].x;
@@ -671,7 +671,7 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                     if ( menuListIds[win->cursor[0]] == ITEM_BULLET_CLIP ) {
                         if ( Game_FindInParty( 0 ) != 0 ) {
                             Snd_Play( 1 );
-                            result = WINR_CLOSE | WINR_OPEN | 0x8000 | 3;
+                            result = WINR_CLOSE | WINR_OPEN | 0x8000 | MENU_SKILL;
                             kind = -3;
                         } else {
                             Snd_Play( 3 );
@@ -683,7 +683,7 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                         if ( val != 0 ) {
                             result = WINR_OPEN | 0x200;
                             if ( val & 7 ) {
-                                result = WINR_OPEN | 0x200 | 8;
+                                result = WINR_OPEN | 0x200 | BTLWIN_MONSTERS;
                             }
                             if ( val & 0xA ) {
                                 result |= 0x400;
@@ -704,7 +704,7 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                         }
                     }
                     if ( kind < 0xFF ) {
-                        switch ( D_800D2F08 ) {
+                        switch ( doubleAttackStep ) {
                         case 0:
                             Btl_PickItem( win, menuState->slot, menuListIds[win->cursor[0]],
                                            win->cursor[1], 1, kind );
@@ -946,7 +946,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                 if ( flags != 0 ) {
                     result = WINR_OPEN | 0x200;
                     if ( flags & 7 ) {
-                        result = WINR_OPEN | 0x200 | 8;
+                        result = WINR_OPEN | 0x200 | BTLWIN_MONSTERS;
                     }
                     if ( flags & 0xA ) {
                         result |= 0x400;
@@ -997,7 +997,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
             if ( win->flags & 0x8000 ) {
                 if ( menuListIds[win->cursor[1]] != 0xFF ) {
                     Snd_Play( 1 );
-                    switch ( D_800D2F08 ) {
+                    switch ( doubleAttackStep ) {
                     case 0:
                         func_8007EC70( win, menuState->slot, win->cursor[1], 1 );
                         break;
@@ -1023,7 +1023,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                 if ( flags != 0 ) {
                     result = WINR_OPEN | 0x200;
                     if ( flags & 7 ) {
-                        result = WINR_OPEN | 0x200 | 8;
+                        result = WINR_OPEN | 0x200 | BTLWIN_MONSTERS;
                     }
                     if ( flags & 0xA ) {
                         result |= 0x400;
@@ -1034,7 +1034,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
                 } else {
                     result = WINR_ACTION | WINR_EXIT;
                 }
-                switch ( D_800D2F08 ) {
+                switch ( doubleAttackStep ) {
                 case 0:
                     if ( win->flags & 0x1000 ) {
                         Btl_PickSkill( win, menuState->slot, menuListIds[win->cursor[1]],
@@ -1065,7 +1065,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
         case CURSOR_CANCEL:
             if ( win->flags & 0x8000 ) {
                 win->flags &= ~0x8000;
-                result = WINR_CLOSE | WINR_OPEN | 1;
+                result = WINR_CLOSE | WINR_OPEN | MENU_ITEM;
             } else if ( win->flags & 0x1000 ) {
                 win->mode = 200;
                 if ( skillTargetBits != 0 ) {

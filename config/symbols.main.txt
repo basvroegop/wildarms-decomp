@@ -1186,12 +1186,12 @@ D_800D2B20_panels = 0x800D2B20; // size:0x0 allow_duplicated:True
 D_800D2B20 = 0x800D2B20; // size:0x4 allow_duplicated:True
 // 7EDCC .sbss: the empty panel list of its window (a zero-length list at the address of the
 // .sbss variable after it)
-D_800D2AF0_panels = 0x800D2AF0; // size:0x0 allow_duplicated:True
-D_800D2AF0 = 0x800D2AF0; // size:0x4 allow_duplicated:True
+btlMonsterWinPanels = 0x800D2AF0; // size:0x0 allow_duplicated:True
+monsterWinCount = 0x800D2AF0; // size:0x4 allow_duplicated:True
 // 7EDCC .data (still asm): the empty rect list of its window (a zero-length RECT array at the
-// address of the handler table D_800CA458)
-D_800CA458_rects = 0x800CA458; // size:0x0 allow_duplicated:True
-D_800CA458 = 0x800CA458; // size:0x18 allow_duplicated:True
+// address of the handler table btlMonsterWinHandlers)
+btlMonsterWinRects = 0x800CA458; // size:0x0 allow_duplicated:True
+btlMonsterWinHandlers = 0x800CA458; // size:0x18 allow_duplicated:True
 // .sbss: the empty panel list of the windows without panels (48D0C, 4F968, 515FC, 546B4; a
 // zero-length list at the address of the .sbss variable wipeMode, which 546B4 reaches through
 // $gp)
@@ -1729,6 +1729,22 @@ encounterDelay = 0x800D2D3C;
 placeActor = 0x800D2EBE;
 wipeMatrix = 0x800DCA08;
 fldEncounter = 0x800E10F8;
+// 7EDCC (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
+// commands, the states' effects; 827E4's two flags of the menu
+itemCmds = 0x800C9FCC;
+guardianCmds = 0x800CA2A0;
+battleMenuIcons = 0x800CA2F4;
+battleMenuWindowDescs = 0x800CA3A8;
+ringCol = 0x800D2AE8;
+ringRow = 0x800D2AEC;
+monsterWinRows = 0x800D2AF4;
+monsterWinGroups = 0x800D2AF8;
+monsterWinSlots = 0x800D2B00;
+doubleAttackStep = 0x800D2F08;
+pickingTarget = 0x800D2F28;
+battleMenuSpritePrims = 0x800DCCE8;
+savedParty = 0x800DD2D8;
+battleMenuSprites = 0x8012F390;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3187,6 +3203,32 @@ Btl_DrawWipe = 0x80065B20; // type:func
 // 33EE8 (lane 123): the face and sprites the status windows, the shop and the map loader take
 // for a character
 Game_GetCharLook = 0x80045F84; // type:func
+// 7EDCC (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
+// commands, the states' effects; 827E4's two flags of the menu
+Btl_ItemCmdBulletClip = 0x8008F9EC; // type:func
+Btl_ItemCmdGellaCoin = 0x8008FA74; // type:func
+Btl_ItemCmdLuckyCard = 0x8008FB5C; // type:func
+Btl_ItemCmdNullify = 0x8008FBF4; // type:func
+Btl_ItemCmdNone = 0x8008FCA4; // type:func
+Btl_RunItemCmd = 0x8008FCF8; // type:func
+Btl_RunGuardianCmd = 0x8008FDC0; // type:func
+Btl_ShowStateEffect = 0x8008FE78; // type:func
+Btl_EndStateEffect = 0x80090054; // type:func
+Btl_UpdateStateEffects = 0x8009007C; // type:func
+Btl_RunStateEffects = 0x800903C0; // type:func
+Btl_CueSkillSound = 0x80090540; // type:func
+Btl_GetWindowX = 0x80090584; // type:func
+Btl_ShowMenuIcon = 0x8009059C; // type:func
+Btl_ShowMenuRing = 0x80090624; // type:func
+Btl_CloseMenu = 0x800906C8; // type:func
+Btl_MoveRingCursor = 0x80090810; // type:func
+Btl_InitMenu = 0x80090A9C; // type:func
+Btl_RunMenu = 0x80090C0C; // type:func
+Btl_MonsterWinOpen = 0x80092928; // type:func
+Btl_MonsterWinClose = 0x80092A10; // type:func
+Btl_MonsterWinUpdate = 0x80092A38; // type:func
+Btl_MonsterWinDraw = 0x80092E0C; // type:func
+Btl_MonsterWindow = 0x800933A8; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

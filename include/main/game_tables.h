@@ -103,6 +103,8 @@ typedef struct {
 #define ITEM_POTION_BERRY       0x01        // "Potion Berry"
 #define ITEM_MEGA_BERRY         0x02        // "Mega Berry"
 #define ITEM_REVIVE_FRUIT       0x04        // "Revive Fruit"
+#define ITEM_ANTIDOTE           0x06        // "Antidote": "Cure ~Poison^.", the first of the
+                                            // eight items that cure a state (7EDCC)
 #define ITEM_MEDICINE           0x07        // "Medicine"
 #define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
@@ -116,6 +118,9 @@ typedef struct {
                                             // (48D0C marks the stat)
 #define ITEM_LUCKY_CARD         0x21        // "Lucky Card"
 #define ITEM_DIST_DIMS          0x47        // "Dist Dims": "Weapon for the right arm." (83188)
+#define ITEM_FIRST_CHARM        0x48        // "Moon Stone": "Nullify ~Poison^.", the first of the
+                                            // eight accessories that keep a state off, in the
+                                            // order of the cures from ITEM_ANTIDOTE (7EDCC)
 #define ITEM_FIRST_RUNE         0xB5        // "Earth Rune"
 #define ITEM_DEATH_RUNE         0xBC
 #define ITEM_CASTLE_RUNE        0xC4

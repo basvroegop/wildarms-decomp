@@ -17,10 +17,12 @@ extern RECT                 btlPartyWinRects[];
 extern menuWindowHandler_t   btlPartyWinHandlers[6];
 
 // read only by this unit's C so far (owners open)
-extern s32  D_800D2F08;             // the battle menu's second command (7EDCC sets it: 1 a member
-                                    // gets two commands, as Jack's Double Attack; 2 picking the
-                                    // second); with 1 a pick here and in 83188 is the first of two
-extern s32  D_800D2F28;             // set while the window picks a member
+// (invented names, R7)
+extern s32  doubleAttackStep;       // Jack's Force "Double Attack" (858BC sets 1): 1 picking the
+                                    // first of the member's two commands, here and in 83188, 2
+                                    // the second; 0 one command (7EDCC steps it)
+extern s32  pickingTarget;          // set while the party's or the monsters' window picks a member
+                                    // or a target: the status window makes room (83188)
 
 //
 // 827E4.c

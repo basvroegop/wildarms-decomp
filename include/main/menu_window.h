@@ -101,8 +101,8 @@ enum {
     MENU_OPTIONS
 };
 
-// The battle ring's other menus (menuIconDesc_t menu of 7EDCC's D_800CA2F4; invented names, R7,
-// after btlCmdCaptions: "Fight", "Unit: Change unit formation.", "Force", "Attack", "Defend",
+// The battle rings' other menus (menuIconDesc_t menu of 7EDCC's battleMenuIcons; invented names,
+// R7, after btlCmdCaptions: "Fight", "Unit: Change unit formation.", "Force", "Attack", "Defend",
 // "Run"). Item, Skill, Equip and Auto Battle use the values above; a menu below 50 is also the
 // index of its window in battleMenuWindows
 enum {
@@ -133,7 +133,7 @@ typedef struct menuWindow_s {
 } menuWindow_t;
 
 // A window descriptor (0x10 bytes; invented name, R7): 472B0's mainMenuWindowDescs, one per
-// mainMenuWindows window; 7EDCC's D_800CA3A8
+// mainMenuWindows window; 7EDCC's battleMenuWindowDescs
 typedef struct {
     RECT    rect;               // the window's placement (Menu_SetPanelRect copies it)
     u16     flags;              // its panel's PANELF_*; Menu_InitMainMenu adds PANELF_INSTANT
@@ -142,7 +142,7 @@ typedef struct {
 } menuWindowDesc_t;
 
 // A menu icon descriptor (0x12 bytes; invented name, R7): 472B0's mainMenuIcons, one per
-// mainMenuSprites icon; 7EDCC's D_800CA2F4
+// mainMenuSprites icon; 7EDCC's battleMenuIcons
 typedef struct {
     s16     pos[4];             // x, y (Menu_AddSprite reads pos[0], pos[1])
     s16     tex[4];             // u, v, then the CLUT's x, y (Menu_AddSprite)
@@ -170,13 +170,13 @@ typedef struct {
 } menuSpriteFrame_t;
 
 // A menu sprite's primitives in both frame buffers (0x98 bytes; invented name, R7): 472B0's
-// mainMenuSpritePrims, 7EDCC's D_800DCCE8
+// mainMenuSpritePrims, 7EDCC's battleMenuSpritePrims
 typedef struct {
     menuSpriteFrame_t   frame[2];
 } menuSpritePrims_t;
 
 // A menu sprite (0x1C bytes; invented name, R7), set up by Menu_AddSprite: 472B0's mainMenuSprites,
-// the six icons of the main menu that Menu_RunMainMenu cycles through; 7EDCC's D_8012F390
+// the six icons of the main menu that Menu_RunMainMenu cycles through; 7EDCC's battleMenuSprites
 typedef struct {
     s16     x;                  // x, y: Menu_SetSpritePos stores them relative to spriteX,
     s16     y;                  // spriteY

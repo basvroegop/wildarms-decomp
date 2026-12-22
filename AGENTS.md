@@ -602,7 +602,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **L. Gematcht maar niet EU (besluit van de gebruiker, 2026-12-02): blijft matched, wel herwerken.** De 303 functies
   uit lijst (a) van `reports/eucheck.md` tellen als matched (US-bytes en rules kloppen). Ze staan op een herwerklijst;
   lanes zoeken met EU de echte spelling, eerst de vier waar EU's bytes gelijk zijn aan US (`func_80063F48`,
-  `func_80064DA8`, `Btl_ShotTurnDue` (was `func_8007BD34`), `func_80092928`). Een herschrijving moet de US-gate en de rules blijven halen.
+  `func_80064DA8`, `Btl_ShotTurnDue` (was `func_8007BD34`), `Btl_MonsterWinOpen` (was `func_80092928`)). Een herschrijving moet de US-gate en de rules blijven halen.
 - **K. Woordkopie via een cast (besluit van de gebruiker, 2026-12-02): toegestaan, smal.** `*(u_long *)&x` (twee
   halfwords of een `DVECTOR`/`CVECTOR` als één woord, retail `lw`/`sw`) mag alleen (1) binnen één benoemde macro per
   patroon, nooit los in een functie, (2) als per patroon is aangetoond dat een gewone toewijzing en een union andere
@@ -758,7 +758,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   extern staat in `5BA18.h`).
 - **Header-lane ronde 12 (2026-11-30):** de verzoeken uit main-lane 6b zijn verwerkt (`D_8012D108.unk_74` als union
   van de twee views, besluit C; `partyMenuOffsets` (was `D_800C892C`) hoort bij 48D0C). Open: 7EDCC's `.sdata` naar de dot-vorm zodra
-  `func_80092E0C` C is (die mist alleen nog 8 frame-bytes zonder B2-zuster).
+  `Btl_MonsterWinDraw` (was `func_80092E0C`) C is (die mist alleen nog 8 frame-bytes zonder B2-zuster).
 - **Bekende spelling (CDSTG deel 9):** GCC 2.7 vouwt een constante over een `+`: `(P - K) + Q` wordt `P + (Q - K)`.
   Retails `div + (x - 8)` komt dus uit `div - 8 + x`. Dat is gewone C, geen fakematch; herbekijk zulke muren zo.
 - **Header-lane ronde 13 (2026-12-01):** de verzoeken uit main-lane 7 en CDSTG deel 9 zijn verwerkt (`Btl_PosAround` (was `func_80081F84`)
@@ -802,7 +802,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
     lusregister te geven (sloot meerdere step-1-lussen);
   - `rec->unk_6 *= -1` geeft retails `lh`, `= -rec->unk_6` geeft `lhu`;
   - EU's code beslist tussen entry- en move-toegang (cdgd01 D4A4, cdgd06 C7D8, cdgd14 C79C, cdgd00 C580).
-- **Open uit de B3-lane:** 7EDCC `func_80092E0C` (8 bytes, waarschijnlijk een `RECT`) wacht op 7EDCC's `.sdata` in de
+- **Open uit de B3-lane:** 7EDCC `Btl_MonsterWinDraw` (was `func_80092E0C`) (8 bytes, waarschijnlijk een `RECT`) wacht op 7EDCC's `.sdata` in de
   dot-vorm; cdef07 `func_8017F510` (1 woord) en tweeling cdef10 `func_8017F028`; cdef06 `func_8017D4F0` en tweelingen
   (spill-muur, geen B3).
 - **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
