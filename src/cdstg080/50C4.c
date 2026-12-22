@@ -140,7 +140,7 @@ void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf )
 Map_StartLineWave
 
 The screen as 240 lines, the even and the odd ones waving apart. Start handler: takes the first
-free record for handler n, without an animation, with unk_8 0 and unk_C 0x800, and sets up both
+free record for handler n, without an animation, with workA 0 and y 0x800, and sets up both
 buffers' 240 one-line sprites (224 wide, each on its own texture line, semi-transparent mode 3,
 unshaded) and their draw mode
 ================
@@ -158,8 +158,8 @@ void Map_StartLineWave( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0x800;
+            rec->workA = 0;
+            rec->y = 0x800;
             // RULE-EXCEPTION: R31, setSprt, setSemiTrans and setShadeTex store the length alone
             // (sb) and the code more than once; retail writes the whole tag word, length 4 and
             // no link, then code 0x67
@@ -185,7 +185,7 @@ Map_StepLineWave
 
 Step handler of Map_StartLineWave's record: unless a battle, a screen or the menu is on, the
 buffer's 240 line sprites and their draw mode into entry 1 of the fourth ordering table, each line
-shifted by 48 - its cosine / 32: the even lines by the phase unk_8, the odd ones by unk_C, both
+shifted by 48 - its cosine / 32: the even lines by the phase workA, the odd ones by y, both
 moving on by 0x80 a line; the phases move on by 4 a frame. A record with a negative id ends
 ================
 */
@@ -210,8 +210,8 @@ void Map_StepLineWave( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    even = rec->unk_8;
-    odd = rec->unk_C;
+    even = rec->workA;
+    odd = rec->y;
     for ( line = 0; line < 240; line++ ) {
         sprt = &lineWaveSprites[buf][line];
         if ( !( line & 1 ) ) {
@@ -225,8 +225,8 @@ void Map_StepLineWave( progRec_t *rec, mapOts_t *arg, s32 buf )
         addPrim( ot, sprt );
     }
     addPrim( ot, &lineWaveModes[buf] );
-    rec->unk_8 = ( rec->unk_8 + 4 ) & 0xFFF;
-    rec->unk_C = ( rec->unk_C + 4 ) & 0xFFF;
+    rec->workA = ( rec->workA + 4 ) & 0xFFF;
+    rec->y = ( rec->y + 4 ) & 0xFFF;
 }
 
 /*
@@ -234,7 +234,7 @@ void Map_StepLineWave( progRec_t *rec, mapOts_t *arg, s32 buf )
 Map_StartRowAnims
 
 Five animations in a row that play again and again, with a sound. Start handler: takes the first
-five free records for handler n, each with a random delay of 0..31 frames (unk_10) and its own
+five free records for handler n, each with a random delay of 0..31 frames (workB) and its own
 animation record (resource 400, entry 5, mode 2, full colour), 16 apart in a row at the top left
 of the map on the screen
 ================
@@ -255,7 +255,7 @@ void Map_StartRowAnims( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_10 = mainIface->rand() % 32;
+            rec->workB = mainIface->rand() % 32;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x100A;
             rec->anim->depth = 2;
@@ -297,7 +297,7 @@ s32 Map_IsAnimDone( progRec_t *rec )
 Map_StepRowAnims
 
 Step handler of Map_StartRowAnims's records: unless the debug view, a battle, a screen or the menu
-is on, the delay unk_10 counts down; at 0 the animation starts entry 3, unk_10 goes to -1 and
+is on, the delay workB counts down; at 0 the animation starts entry 3, workB goes to -1 and
 requests the map's sound 0. After that, each time the animation has played, it starts again and
 plays the sound again. A record with a negative id ends
 ================
@@ -311,18 +311,18 @@ void Map_StepRowAnims( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 != 0 ) {
-        if ( rec->unk_10 > 0 ) {
-            rec->unk_10--;
+    if ( rec->workB != 0 ) {
+        if ( rec->workB > 0 ) {
+            rec->workB--;
         }
     } else {
         rec->anim->entry = 3;
         rec->anim->frame = -1;
         rec->anim->hold = 0;
-        rec->unk_10 = -1;
+        rec->workB = -1;
         mainIface->requests = MAPREQ_SOUND | SND_MAP;
     }
-    if ( rec->unk_10 == -1 && Map_IsAnimDone( rec ) ) {
+    if ( rec->workB == -1 && Map_IsAnimDone( rec ) ) {
         rec->anim->frame = -1;
         rec->anim->hold = 0;
         mainIface->requests = MAPREQ_SOUND | SND_MAP;
@@ -355,8 +355,8 @@ s32 Map_FindActor( s32 kind )
 Map_StartActorBob
 
 Ten actors bob up and down on the wave of Map_StartBand. Start handler: takes the first ten free
-records for handler n, without an animation, one per actor kind 4..13 (unk_10), each at the place
-of the first actor of its kind (unk_8, unk_C)
+records for handler n, without an animation, one per actor kind 4..13 (workB), each at the place
+of the first actor of its kind (workA, y)
 ================
 */
 void Map_StartActorBob( s32 n )
@@ -375,10 +375,10 @@ void Map_StartActorBob( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = count + 4;
+            rec->workB = count + 4;
             actor = Map_FindActor( count + 4 );
-            rec->unk_8 = mainIface->actors[actor].body.x;
-            rec->unk_C = mainIface->actors[actor].body.z;
+            rec->workA = mainIface->actors[actor].body.x;
+            rec->y = mainIface->actors[actor].body.z;
             count++;
         }
     }
@@ -396,13 +396,13 @@ void Map_StepActorBob( progRec_t *rec )
 {
     s32 actor;
 
-    actor = Map_FindActor( rec->unk_10 );
+    actor = Map_FindActor( rec->workB );
     if ( mainIface->script->vars[0].n == 0 ) {
         mainIface->actors[actor].body.z =
-            rec->unk_C + mainIface->rcos( bandPhase ) / 1024;
+            rec->y + mainIface->rcos( bandPhase ) / 1024;
     } else {
         mainIface->actors[actor].body.z =
-            rec->unk_C + mainIface->rcos( bandPhase ) / 512;
+            rec->y + mainIface->rcos( bandPhase ) / 512;
     }
 }
 

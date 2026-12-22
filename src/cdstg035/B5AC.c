@@ -70,7 +70,7 @@ Map_StartFallers
 
 Start handler: starts up to 8 free records with handler n, each with its own animation record
 (resource 402, entry 7..9 at random) at a random point above the top of the screen and a random
-fall speed of 32..63 in unk_16
+fall speed of 32..63 in workD
 ================
 */
 void Map_StartFallers( s32 n )
@@ -87,9 +87,9 @@ void Map_StartFallers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_1C = 0;
+            rec->workG = 0;
             count++;
-            rec->unk_16 = ( mainIface->rand() & 0x1F ) + 32;
+            rec->workD = ( mainIface->rand() & 0x1F ) + 32;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 0;
@@ -106,9 +106,9 @@ void Map_StartFallers( s32 n )
 ================
 Map_StepFallers
 
-Step handler: lets the record's animation fall by unk_16 (in 16ths) against the player's step, and
+Step handler: lets the record's animation fall by workD (in 16ths) against the player's step, and
 starts it again at a random point above the top once it is past the bottom (or ends the record,
-when id is negative)
+when id is negative). The part of the way not yet moved is kept in workG, in 16ths
 ================
 */
 void Map_StepFallers( progRec_t *rec )
@@ -116,10 +116,10 @@ void Map_StepFallers( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_1C -= mainIface->gameState->player->stepZ;
-    rec->unk_1C += rec->unk_16;
-    rec->anim->pos.vy += rec->unk_1C >> 4;
-    rec->unk_1C &= 0xF;
+    rec->workG -= mainIface->gameState->player->stepZ;
+    rec->workG += rec->workD;
+    rec->anim->pos.vy += rec->workG >> 4;
+    rec->workG &= 0xF;
     if ( rec->anim->pos.vy > 120 ) {
         if ( rec->id < 0 ) {
             rec->id = 0;
@@ -163,10 +163,10 @@ void Map_StartWaveStrips( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
-            rec->unk_18 = 0;
-            rec->unk_1E = ABS( mainIface->rand() ) % 240 & ~3;
+            rec->workF = 0;
+            rec->workG = 0;
+            rec->workE = 0;
+            rec->workH = ABS( mainIface->rand() ) % 240 & ~3;
             // RULE-EXCEPTION: R31, setPolyFT4, setSemiTrans and setShadeTex store the length
             // alone (sb) and the code three times; retail writes the whole tag word, length 9 and
             // no link, and code 0x2F once
@@ -198,13 +198,14 @@ Map_StepWaveStrips
 Step handler of Map_StartWaveStrips' record: the wave. Unless a battle, a screen or the menu is on
 (a record turned off is freed), adds the 120 strips (every other one for handler 2) to entry 4 of
 the fifth ordering table, inside their texture window. While neither the debug view nor the menu
-is on it moves the phases unk_1A, unk_1C on (mod 256) and the start line unk_1E by 4 every 16
-frames, and bends each strip by the sine of its line: the odd ones over the whole screen, the even
-ones on the start line's band
+is on it moves the phases workF, workG on (mod 256) and the start line workH by 4 every 16 frames,
+and bends each strip by the sine of its line: the odd ones over the whole screen, the even ones on
+the start line's band. The record counts the frames in workE, the phases in workF / workG; the
+start line is workH
 
 Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
 test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
-reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->unk_1C / 2 + ( i + 1 )
+reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->workG / 2 + ( i + 1 )
 with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two inside the lower lines
 and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1.
 Lane 68: 216 spellings of the upper / lower lines and v2 (i * 2 + 2, 2 * ( i + 1 ), << 1, a y2
@@ -232,13 +233,13 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     addPrim( ot, &waveStripWindows[buf][1] );
     if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
-        if ( !( ++rec->unk_18 & 0xF ) ) {
-            rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
+        if ( !( ++rec->workE & 0xF ) ) {
+            rec->workH = ( rec->workH + 4 ) % 240;
         }
-        rec->unk_1A++;
-        rec->unk_1A %= 256;
-        rec->unk_1C++;
-        rec->unk_1C %= 256;
+        rec->workF++;
+        rec->workF %= 256;
+        rec->workG++;
+        rec->workG %= 256;
     }
     step = 2;
     if ( rec->id == 2 ) {
@@ -246,7 +247,7 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     for ( i = 0; i < 120; i += step ) {
         odd = i & 1;
-        x = mainIface->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        x = mainIface->rsin( ( ( rec->workF + i ) << 5 ) + ( odd << 11 ) ) / 64;
         poly = &waveStrips[buf][i];
         if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
             y = i * 2;
@@ -255,16 +256,16 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
                 poly->y0 = poly->y1 = y;
                 poly->x1 = poly->x3 = x + 384;
                 poly->y2 = poly->y3 = ( i + 1 ) * 2;
-            } else if ( ( y + rec->unk_1E ) % 240 < ( ( i + 1 ) * 2 + rec->unk_1E ) % 240 ) {
+            } else if ( ( y + rec->workH ) % 240 < ( ( i + 1 ) * 2 + rec->workH ) % 240 ) {
                 poly->x0 = poly->x2 = x - 64;
                 poly->x1 = poly->x3 = x + 384;
-                poly->y0 = poly->y1 = ( y + rec->unk_1E ) % 240;
-                poly->y2 = poly->y3 = ( ( i + 1 ) * 2 + rec->unk_1E ) % 240;
+                poly->y0 = poly->y1 = ( y + rec->workH ) % 240;
+                poly->y2 = poly->y3 = ( ( i + 1 ) * 2 + rec->workH ) % 240;
             }
-            poly->u0 = poly->u2 = rec->unk_1A / 2;
-            poly->u1 = poly->u3 = rec->unk_1A / 2 + 127;
-            poly->v0 = poly->v1 = rec->unk_1C / 2 + i;
-            poly->v2 = poly->v3 = rec->unk_1C / 2 + i + 1;
+            poly->u0 = poly->u2 = rec->workF / 2;
+            poly->u1 = poly->u3 = rec->workF / 2 + 127;
+            poly->v0 = poly->v1 = rec->workG / 2 + i;
+            poly->v2 = poly->v3 = rec->workG / 2 + i + 1;
         }
         addPrim( ot, poly );
     }
@@ -277,8 +278,8 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
 Map_StartCirclers
 
 Start handler: starts up to 8 free records with handler n, each with its own animation record
-(resource 400, entry 18) about a random point (unk_8, unk_C) of the screen, circling it with
-random phases unk_14 / unk_16, steps unk_1A / unk_1C, radius unk_18 and delay unk_10
+(resource 400, entry 18) about a random point (workA, y) of the screen, circling it with
+random phases workC / workD, steps workF / workG, radius workE and delay workB
 ================
 */
 void Map_StartCirclers( s32 n )
@@ -296,14 +297,14 @@ void Map_StartCirclers( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             count++;
-            rec->unk_8 = mainIface->rand() % 320 - 160;
-            rec->unk_C = mainIface->rand() % 240 - 120;
-            rec->unk_14 = mainIface->rand() & 0xFFF;
-            rec->unk_16 = mainIface->rand() & 0xFFF;
-            rec->unk_1A = mainIface->rand() & 0x1F;
-            rec->unk_1C = mainIface->rand() & 0x1F;
-            rec->unk_10 = mainIface->rand() & 0x3F;
-            rec->unk_18 = mainIface->rand() & 0x3F;
+            rec->workA = mainIface->rand() % 320 - 160;
+            rec->y = mainIface->rand() % 240 - 120;
+            rec->workC = mainIface->rand() & 0xFFF;
+            rec->workD = mainIface->rand() & 0xFFF;
+            rec->workF = mainIface->rand() & 0x1F;
+            rec->workG = mainIface->rand() & 0x1F;
+            rec->workB = mainIface->rand() & 0x3F;
+            rec->workE = mainIface->rand() & 0x3F;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 3;
@@ -319,7 +320,7 @@ void Map_StartCirclers( s32 n )
 Map_StepCirclers
 
 Step handler of Map_StartCirclers' records: ends a record with id < 0. Holds the animation for the
-delay unk_10, then circles it about the point against the player's step; once it has played its
+delay workB, then circles it about the point against the player's step; once it has played its
 entry to the end, is stopped or leaves the screen, starts it again about a new random point after
 a new delay
 ================
@@ -336,27 +337,27 @@ void Map_StepCirclers( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 != 0 ) {
-        rec->unk_10--;
+    if ( rec->workB != 0 ) {
+        rec->workB--;
         if ( rec->anim->frame >= 0 ) {
             rec->anim->hold++;
         }
     }
-    rec->unk_8 -= mainIface->gameState->player->stepX;
-    rec->unk_C -= mainIface->gameState->player->stepZ;
+    rec->workA -= mainIface->gameState->player->stepX;
+    rec->y -= mainIface->gameState->player->stepZ;
     rec->anim->pos.vx =
-        rec->unk_8 + mainIface->rsin( rec->unk_14 & 0xFFF ) * rec->unk_18 / 4096;
+        rec->workA + mainIface->rsin( rec->workC & 0xFFF ) * rec->workE / 4096;
     rec->anim->pos.vy =
-        rec->unk_C + mainIface->rsin( rec->unk_16 & 0xFFF ) * rec->unk_18 / 4096;
-    rec->unk_14 += rec->unk_1A;
-    rec->unk_16 += rec->unk_1C;
+        rec->y + mainIface->rsin( rec->workD & 0xFFF ) * rec->workE / 4096;
+    rec->workC += rec->workF;
+    rec->workD += rec->workG;
     anim = rec->anim;
     entry = &anim->entries[anim->entry];
     if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000
          || anim->pos.vy < -136 || anim->pos.vy > 136 ) {
-        rec->unk_8 = mainIface->rand() % 320 - 160;
-        rec->unk_C = mainIface->rand() % 240 - 120;
-        rec->unk_10 = mainIface->rand() & 0x3F;
+        rec->workA = mainIface->rand() % 320 - 160;
+        rec->y = mainIface->rand() % 240 - 120;
+        rec->workB = mainIface->rand() & 0x3F;
         rec->anim->frame = -1;
         rec->anim->hold = 0;
     }
@@ -392,15 +393,15 @@ void Map_StartHoppers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_8 = ( mainIface->rand() & 0x1F ) - 15;
-            rec->unk_C = ( mainIface->rand() & 0x1F ) + 15;
-            rec->unk_14 = mainIface->rand() & 0xFFF;
-            rec->unk_16 = mainIface->rand() & 0xFFF;
-            rec->unk_1A = mainIface->rand() & 0x1F;
-            rec->unk_1C = mainIface->rand() & 0x1F;
-            rec->unk_10 = 0;
-            rec->unk_18 = 4;
-            rec->unk_1E = ( mainIface->rand() & 0x3F ) + 15;
+            rec->workA = ( mainIface->rand() & 0x1F ) - 15;
+            rec->y = ( mainIface->rand() & 0x1F ) + 15;
+            rec->workC = mainIface->rand() & 0xFFF;
+            rec->workD = mainIface->rand() & 0xFFF;
+            rec->workF = mainIface->rand() & 0x1F;
+            rec->workG = mainIface->rand() & 0x1F;
+            rec->workB = 0;
+            rec->workE = 4;
+            rec->workH = ( mainIface->rand() & 0x3F ) + 15;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 0;
@@ -424,9 +425,11 @@ Map_StepHoppers
 
 Step handler of Map_StartHoppers' records: circles the animation about the point against the
 player's step. While it is on the ground (depth 0) it takes depth 3 over a tile of the layer with
-bits 0x7000; else it now and then jumps (unk_18 up to -384, then back down to 0). The first record
+bits 0x7000; else it now and then jumps (workE up to -384, then back down to 0). The first record
 counts the timers: every 40 frames the map's sound 4, every 64 plus a random part the map's sound
-8. A record ends once it is off the screen or id is negative
+8. A record ends once it is off the screen or id is negative. The point is workA / y, the angles
+of the circle in x and y workC / workD, their steps workF / workG, the radius workH; workB is not
+used
 ================
 */
 void Map_StepHoppers( progRec_t *rec )
@@ -440,14 +443,14 @@ void Map_StepHoppers( progRec_t *rec )
         return;
     }
     if ( rec->id >= 0 ) {
-        rec->unk_8 -= mainIface->gameState->player->stepX;
-        rec->unk_C -= mainIface->gameState->player->stepZ;
+        rec->workA -= mainIface->gameState->player->stepX;
+        rec->y -= mainIface->gameState->player->stepZ;
         rec->anim->pos.vx =
-            rec->unk_8 + mainIface->rsin( rec->unk_14 & 0xFFF ) * rec->unk_1E / 4096;
+            rec->workA + mainIface->rsin( rec->workC & 0xFFF ) * rec->workH / 4096;
         rec->anim->pos.vy =
-            rec->unk_C + mainIface->rsin( rec->unk_16 & 0xFFF ) * rec->unk_1E / 4096;
-        rec->unk_14 += rec->unk_1A;
-        rec->unk_16 += rec->unk_1C;
+            rec->y + mainIface->rsin( rec->workD & 0xFFF ) * rec->workH / 4096;
+        rec->workC += rec->workF;
+        rec->workD += rec->workG;
         anim = rec->anim;
         if ( anim->depth == 0 ) {
             // RULE-EXCEPTION: R30, one layer pointer for both layer records: retail reads the
@@ -463,17 +466,17 @@ void Map_StepHoppers( progRec_t *rec )
             }
         } else if ( anim->pos.vz == 0 ) {
             if ( ( mainIface->rand() & 0xFF ) == 0 ) {
-                rec->anim->pos.vz -= rec->unk_18;
+                rec->anim->pos.vz -= rec->workE;
             }
         } else {
-            anim->pos.vz -= rec->unk_18;
-            if ( rec->unk_18 > 0 ) {
+            anim->pos.vz -= rec->workE;
+            if ( rec->workE > 0 ) {
                 if ( rec->anim->pos.vz < -384 ) {
-                    rec->unk_18 = -rec->unk_18;
+                    rec->workE = -rec->workE;
                 }
             } else if ( rec->anim->pos.vz >= 0 ) {
                 rec->anim->pos.vz = 0;
-                rec->unk_18 = -rec->unk_18;
+                rec->workE = -rec->workE;
             }
         }
         if ( rec == hopperTimerRec ) {

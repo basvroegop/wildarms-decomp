@@ -30,12 +30,12 @@ void Map_StartDiagonalFallers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_14 = ( mainIface->rsin( 0x600 ) << 2 )
+            rec->workC = ( mainIface->rsin( 0x600 ) << 2 )
                           * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
-            rec->unk_16 = ( mainIface->rsin( 0x600 ) << 2 )
+            rec->workD = ( mainIface->rsin( 0x600 ) << 2 )
                           * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
+            rec->workF = 0;
+            rec->workG = 0;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
@@ -54,8 +54,8 @@ void Map_StartDiagonalFallers( s32 n )
 Map_StepDiagonalFallers
 
 Step handler of Map_StartDiagonalFallers' records: unless the debug view, a battle, a screen or
-the menu is on, the record's animation drifts left by unk_14 and down by unk_16 (in 16ths; the
-fractions kept in unk_1A, unk_1C); once it is past the bottom or the left edge, it starts again at
+the menu is on, the record's animation drifts left by workC and down by workD (in 16ths; the
+fractions kept in workF, workG); once it is past the bottom or the left edge, it starts again at
 a random x along the top, or ends if the record is turned off
 ================
 */
@@ -64,12 +64,12 @@ void Map_StepDiagonalFallers( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_1A -= rec->unk_14;
-    rec->unk_1C += rec->unk_16;
-    rec->anim->pos.vx += rec->unk_1A >> 4;
-    rec->anim->pos.vy += rec->unk_1C >> 4;
-    rec->unk_1A &= 0xF;
-    rec->unk_1C &= 0xF;
+    rec->workF -= rec->workC;
+    rec->workG += rec->workD;
+    rec->anim->pos.vx += rec->workF >> 4;
+    rec->anim->pos.vy += rec->workG >> 4;
+    rec->workF &= 0xF;
+    rec->workG &= 0xF;
     if ( rec->anim->pos.vy > 120 || rec->anim->pos.vx < -160 ) {
         if ( rec->id < 0 ) {
             rec->id = 0;

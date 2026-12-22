@@ -23,7 +23,7 @@ Map_StartMirrorScroll
 
 A texture behind the map, mirrored about the middle, that scrolls with the player. Start handler:
 unless a record already runs handler 1, takes the first free record for handler n, without an
-animation and with its scroll unk_C cleared, and sets up both buffers' six semi-transparent quads
+animation and with its scroll y cleared, and sets up both buffers' six semi-transparent quads
 (160 x 128 texels each)
 ================
 */
@@ -46,7 +46,7 @@ void Map_StartMirrorScroll( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_C = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2D
             for ( buf = 0; buf < 2; buf++ ) {
@@ -70,9 +70,9 @@ Map_StepMirrorScroll
 
 Step handler of Map_StartMirrorScroll's record: unless a battle is on, adds to ordering table 0
 (entry 511) the buffer's six quads: three rows of two, 160 x 128 each, the left one mirrored
-(width -161, so it ends at x - 1), scrolled down by unk_C / 16 within 128 and moved with the
-screen offset; then, unless the menu is on, unk_C goes back by eight times the player record's
-unk_8. The scroll is read as unsigned (retail shifts it with srl)
+(width -161, so it ends at x - 1), scrolled down by y / 16 within 128 and moved with the
+screen offset; then, unless the menu is on, y goes back by eight times the player record's
+workA. The scroll is read as unsigned (retail shifts it with srl)
 ================
 */
 void Map_StepMirrorScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -90,7 +90,7 @@ void Map_StepMirrorScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    scroll = rec->unk_C;
+    scroll = rec->y;
     for ( i = 0; i < 6; i++ ) {
         poly = &mirrorScrollQuads[buf][i];
         if ( i % 2 == 0 ) {
@@ -101,7 +101,7 @@ void Map_StepMirrorScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
         addPrim( ot, poly );
     }
     if ( !( mainIface->runFlags & RUNF_MENU ) ) {
-        rec->unk_C -= mainIface->gameState->player->stepZ * 8;
+        rec->y -= mainIface->gameState->player->stepZ * 8;
     }
 }
 

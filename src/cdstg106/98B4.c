@@ -62,7 +62,7 @@ INCLUDE_RODATA("asm/cdstg106/nonmatchings/98B4", D_80151994);
 Map_StartFadingBackdrop
 
 A picture behind the map that fades out when the script asks. Start handler: unless a record of
-handler 1 runs already, takes the first free record for handler n with unk_10 (the brightness) at
+handler 1 runs already, takes the first free record for handler n with workB (the brightness) at
 0x80, and sets up both buffers' two sprites (160 x 240 each, colour tables 484 and 485) with their
 draw modes
 ================
@@ -85,7 +85,7 @@ void Map_StartFadingBackdrop( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0x80;
+            rec->workB = 0x80;
             // RULE-EXCEPTION: R31, setSprt stores the length alone (sb); retail writes the
             // whole tag word, length 4 and no link, then code 0x64
             for ( buf = 0; buf < 2; buf++ ) {
@@ -132,18 +132,18 @@ void Map_StepFadingBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
     if ( ( mainIface->runFlags & RUNF_BATTLE ) == 0 ) {
-        if ( mainIface->script->vars[9].n == 1 && rec->unk_10 != 0 ) {
-            rec->unk_10--;
+        if ( mainIface->script->vars[9].n == 1 && rec->workB != 0 ) {
+            rec->workB--;
         }
         sprt = &fadingBackdrops[buf][0];
         setXY0( sprt, x + 160, y );
         addPrim( ot, sprt );
-        setRGB0( sprt, rec->unk_10, rec->unk_10, rec->unk_10 );
+        setRGB0( sprt, rec->workB, rec->workB, rec->workB );
         addPrim( ot, &fadingBackdropModes[buf][0] );
         sprt = &fadingBackdrops[buf][1];
         setXY0( sprt, x, y );
         addPrim( ot, sprt );
-        setRGB0( sprt, rec->unk_10, rec->unk_10, rec->unk_10 );
+        setRGB0( sprt, rec->workB, rec->workB, rec->workB );
         addPrim( ot, &fadingBackdropModes[buf][1] );
     }
 }
@@ -152,7 +152,7 @@ void Map_StepFadingBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTwoLayerScroll
 
-Start handler: takes the first free record for handler n with unk_C and unk_1C at -0x800, and sets
+Start handler: takes the first free record for handler n with y and workG at -0x800, and sets
 up both buffers' two sprites (320 x 384, each with a texture window of its 128 x 128 tile), their
 draw mode, and a texture window of the whole page after them
 ================
@@ -172,8 +172,8 @@ void Map_StartTwoLayerScroll( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_C = -0x800;
-            rec->unk_1C = -0x800;
+            rec->y = -0x800;
+            rec->workG = -0x800;
             // RULE-EXCEPTION: R31, setSprt stores the length alone (sb); retail writes the
             // whole tag word, length 4 and no link, then code 0x64
             for ( buf = 0; buf < 2; buf++ ) {
@@ -201,8 +201,8 @@ void Map_StartTwoLayerScroll( s32 n )
 Map_StepTwoLayerScroll
 
 Step handler of Map_StartTwoLayerScroll's record: adds the buffer's page window, both sprites with
-their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at unk_C / 16
-and unk_1C / 16 below the screen offset. While script variable 4 is 0, variable 3 (their
+their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at y / 16
+and workG / 16 below the screen offset. While script variable 4 is 0, variable 3 (their
 brightness) goes up by 1 a frame to 0x80. Both offsets scroll against the player's z step, the
 second at half the speed, and wrap in -0x800..0
 ================
@@ -230,9 +230,9 @@ void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     for ( j = 0; j < 2; j++ ) {
         sprt = &twoLayerSprites[buf][j];
         if ( j == 0 ) {
-            dy = rec->unk_C / 16;
+            dy = rec->y / 16;
         } else {
-            dy = rec->unk_1C / 16;
+            dy = rec->workG / 16;
         }
         setXY0( sprt, x, dy + y );
         if ( mainIface->script->vars[4].n == 0 && mainIface->script->vars[3].n != 0x80 ) {
@@ -244,19 +244,19 @@ void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
         addPrim( ot, &twoLayerWindows[buf][j] );
     }
     addPrim( ot, &twoLayerModes[buf] );
-    rec->unk_C -= ( step << 4 ) >> 1;
-    rec->unk_1C -= ( step << 4 ) >> 2;
-    if ( rec->unk_C < -0x800 ) {
-        rec->unk_C += 0x800;
+    rec->y -= ( step << 4 ) >> 1;
+    rec->workG -= ( step << 4 ) >> 2;
+    if ( rec->y < -0x800 ) {
+        rec->y += 0x800;
     }
-    if ( rec->unk_1C < -0x800 ) {
-        rec->unk_1C += 0x800;
+    if ( rec->workG < -0x800 ) {
+        rec->workG += 0x800;
     }
-    if ( rec->unk_C > 0 ) {
-        rec->unk_C -= 0x800;
+    if ( rec->y > 0 ) {
+        rec->y -= 0x800;
     }
-    if ( rec->unk_1C > 0 ) {
-        rec->unk_1C -= 0x800;
+    if ( rec->workG > 0 ) {
+        rec->workG -= 0x800;
     }
 }
 
@@ -265,7 +265,7 @@ void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
 Map_StartQuadRow
 
 A row of 11 quads into the depth (GTE). Start handler: clears the turns of the whole and of the
-row and the row's translation, takes the first free record for handler n with unk_10 cleared, and
+row and the row's translation, takes the first free record for handler n with workB cleared, and
 sets up the 11 quads of the row: each at z -850 + 170 i, unturned, its point at 0, -64, 512 and at
 scale 1 x 1, and both buffers' textured quads
 ================
@@ -292,7 +292,7 @@ void Map_StartQuadRow( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2D
             for ( buf = 0; buf < 2; buf++ ) {
@@ -404,11 +404,11 @@ void Map_StepQuadRow( progRec_t *rec, mapOts_t *arg, s32 buf )
         gte_rtps();
         gte_stsxy( &poly->x3 );
         addPrim( ot, poly );
-        if ( rec->unk_10 <= 96 ) {
+        if ( rec->workB <= 96 ) {
             rowScales[i].vz += 0x80;
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 #endif
 
@@ -458,7 +458,7 @@ s32 Map_TakeActorSlot( void )
 Map_StartActorSparks
 
 Start handler: frees all 32 actor slots, then takes the first free record for handler n with
-unk_10 cleared
+workB cleared
 ================
 */
 void Map_StartActorSparks( s32 n )
@@ -475,7 +475,7 @@ void Map_StartActorSparks( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -487,7 +487,9 @@ Map_StepActorSparks
 
 Step handler of Map_StartActorSparks' record: every script variable 2 frames, a record of handler
 5 for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length variable 5
-in a random direction; the actor of kind variable 0 + its slot is shown at scale 0
+in a random direction; the actor of kind variable 0 + its slot is shown at scale 0. workB counts
+the frames. The actor's record gets its place in workA / y, its step in workC / workD, the slot in
+workB and its frame count in workE
 ================
 */
 void Map_StepActorSparks( progRec_t *rec )
@@ -501,23 +503,23 @@ void Map_StepActorSparks( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 % mainIface->script->vars[2].n == 0 ) {
+    if ( rec->workB % mainIface->script->vars[2].n == 0 ) {
         spawn = mapRecs;
         for ( i = 0; i < 32; i++, spawn++ ) {
             if ( spawn->id == 0 ) {
-                slot = spawn->unk_10 = Map_TakeActorSlot();
+                slot = spawn->workB = Map_TakeActorSlot();
                 if ( slot == -1 ) {
                     break;
                 }
                 spawn->id = 5;
-                spawn->unk_8 = mainIface->script->vars[3].n * 16;
-                spawn->unk_C = mainIface->script->vars[4].n * 16;
-                spawn->unk_18 = 0;
+                spawn->workA = mainIface->script->vars[3].n * 16;
+                spawn->y = mainIface->script->vars[4].n * 16;
+                spawn->workE = 0;
                 angle = mainIface->rand() & 0xFFF;
-                spawn->unk_14 = mainIface->script->vars[5].n * mainIface->rsin( angle ) / 4096;
-                spawn->unk_16 = mainIface->script->vars[5].n * mainIface->rcos( angle ) / 4096;
+                spawn->workC = mainIface->script->vars[5].n * mainIface->rsin( angle ) / 4096;
+                spawn->workD = mainIface->script->vars[5].n * mainIface->rcos( angle ) / 4096;
                 spawn->anim = NULL;
-                i = Map_FindActor( spawn->unk_10 + mainIface->script->vars[0].n );
+                i = Map_FindActor( spawn->workB + mainIface->script->vars[0].n );
                 mainIface->actors[i].body.flags |= BODYF_SCALED;
                 mainIface->actors[i].scaleX = 0;
                 mainIface->actors[i].scaleY = 0;
@@ -525,7 +527,7 @@ void Map_StepActorSparks( progRec_t *rec )
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
@@ -534,22 +536,23 @@ Map_StepActorSpark
 
 Step handler of Map_StepActorSparks' records: moves the actor of kind script variable 0 + the slot
 by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
-variable 6 frames
+variable 6 frames. The place is workA / y and the step workC / workD (in 16ths), the slot workB,
+the frame count workE
 ================
 */
 void Map_StepActorSpark( progRec_t *rec )
 {
     s32 i;
 
-    i = Map_FindActor( rec->unk_10 + mainIface->script->vars[0].n );
-    rec->unk_8 += rec->unk_14;
-    rec->unk_C += rec->unk_16;
-    mainIface->actors[i].body.x = rec->unk_8 / 16;
-    mainIface->actors[i].body.z = rec->unk_C / 16;
+    i = Map_FindActor( rec->workB + mainIface->script->vars[0].n );
+    rec->workA += rec->workC;
+    rec->y += rec->workD;
+    mainIface->actors[i].body.x = rec->workA / 16;
+    mainIface->actors[i].body.z = rec->y / 16;
     mainIface->actors[i].scaleX += mainIface->script->vars[1].n;
     mainIface->actors[i].scaleY += mainIface->script->vars[1].n;
-    if ( ++rec->unk_18 >= mainIface->script->vars[6].n ) {
-        takenActorSlots[rec->unk_10] = 0;
+    if ( ++rec->workE >= mainIface->script->vars[6].n ) {
+        takenActorSlots[rec->workB] = 0;
         rec->id = 0;
     }
 }
@@ -571,7 +574,7 @@ void Map_StartActorStack( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -582,7 +585,7 @@ void Map_StartActorStack( s32 id )
 Map_StepActorStack
 
 Step handler: keeps the actor of kind 10 on top of the one of kind 9, by that one's height (scaleY
-of 255)
+of 255). workB is cleared but not used
 ================
 */
 void Map_StepActorStack( void )

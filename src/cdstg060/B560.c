@@ -11,7 +11,7 @@ Map_StartDoubleScroll
 
 Two screen-sized textures behind the map, scrolling at two speeds. Start handler: unless a record
 already runs handler 1, takes the first free record for handler n, without an animation and with
-both scrolls (unk_8, unk_C and unk_14, unk_16) cleared, and sets up both buffers' two sprites (322
+both scrolls (workA, y and workC, workD) cleared, and sets up both buffers' two sprites (322
 x 242, semi-transparent; the second one without shading) and their draw mode
 ================
 */
@@ -34,10 +34,10 @@ void Map_StartDoubleScroll( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
-            rec->unk_14 = 0;
-            rec->unk_16 = 0;
+            rec->workA = 0;
+            rec->y = 0;
+            rec->workC = 0;
+            rec->workD = 0;
             // RULE-EXCEPTION: R31, setSprt, setSemiTrans and setShadeTex store the length alone
             // (sb) and the code more than once; retail writes the whole tag word, length 4 and
             // no link, then code 0x65 or 0x67
@@ -67,7 +67,7 @@ Map_StepDoubleScroll
 
 Step handler of Map_StartDoubleScroll's record: unless a battle is on, the buffer's two sprites
 and their draw mode into entry 511 of the first ordering table, the second sprite's texture at the
-scroll (unk_8, unk_C) / 16 mod 256, the first's at (unk_14, unk_16) / 16 mod 256 (the even part;
+scroll (workA, y) / 16 mod 256, the first's at (workC, workD) / 16 mod 256 (the even part;
 the odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen); unless the menu is on
 both scrolls move with the player's step, 16 per unit, plus 4 and 2
 ================
@@ -87,14 +87,14 @@ void Map_StepDoubleScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    u = rec->unk_8 / 16 % 256;
-    v = rec->unk_C / 16 % 256;
+    u = rec->workA / 16 % 256;
+    v = rec->y / 16 % 256;
     sprt = &doubleScrolls[buf][1];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
-    u = (s16)( rec->unk_14 / 16 % 256 );
-    v = (s16)( rec->unk_16 / 16 % 256 );
+    u = (s16)( rec->workC / 16 % 256 );
+    v = (s16)( rec->workD / 16 % 256 );
     sprt = &doubleScrolls[buf][0];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
@@ -103,10 +103,10 @@ void Map_StepDoubleScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
-    rec->unk_8 += mainIface->gameState->player->stepX * 16 + 4;
-    rec->unk_C += mainIface->gameState->player->stepZ * 16 + 4;
-    rec->unk_14 += mainIface->gameState->player->stepX * 16 + 2;
-    rec->unk_16 += mainIface->gameState->player->stepZ * 16 + 2;
+    rec->workA += mainIface->gameState->player->stepX * 16 + 4;
+    rec->y += mainIface->gameState->player->stepZ * 16 + 4;
+    rec->workC += mainIface->gameState->player->stepX * 16 + 2;
+    rec->workD += mainIface->gameState->player->stepZ * 16 + 2;
 }
 
 // the program's effects, by number (cdstg.h)

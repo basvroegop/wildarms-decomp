@@ -12,7 +12,7 @@ Map_StartTripleScroll
 
 Three screen-sized textures that scroll down at three speeds, under a quad with waves of colour.
 Start handler: unless a record already runs handler 1, takes the first free record for handler n
-with its three layers' scroll (unk_8 / unk_C, unk_14 / unk_16, unk_1A / unk_1C), unk_10 and the
+with its three layers' scroll (workA / y, workC / workD, workF / workG), workB and the
 three wave phases shadePhase1..shadePhase3 cleared, and sets up both buffers' three semi-transparent
 sprites (322 x 242, the CLUTs of rows 481..483), each with its draw mode, and a shaded quad with
 the first draw mode again
@@ -37,13 +37,13 @@ void Map_StartTripleScroll( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
-            rec->unk_14 = 0;
-            rec->unk_16 = 0;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
-            rec->unk_10 = 0;
+            rec->workA = 0;
+            rec->y = 0;
+            rec->workC = 0;
+            rec->workD = 0;
+            rec->workF = 0;
+            rec->workG = 0;
+            rec->workB = 0;
             shadePhase1 = 0;
             shadePhase2 = 0;
             shadePhase3 = 0;
@@ -87,7 +87,7 @@ Step handler of Map_StartTripleScroll's record: unless a battle is on, adds the 
 ordering tables (the first, with its draw mode, to entry 1 of table 3; the other two to entry 511
 of table 0), each sprite's texture at its scroll / 16 mod 256 (the even part; the odd pixel moves
 the sprite instead), then the shaded quad over the screen, its corners mixing three colour waves
-(amplitudes 100, 70 and 45, phases shadePhase1..shadePhase3) faded in by the sine of unk_10, which
+(amplitudes 100, 70 and 45, phases shadePhase1..shadePhase3) faded in by the sine of workB, which
 grows by 8 a frame up to 0x400. Unless the menu is on, the three scrolls move down with the
 player's z step (16 per unit) plus the speed scriptBlock.unk_50, the second layer's at half, the
 third's at a sixteenth of it
@@ -115,30 +115,30 @@ void Map_StepTripleScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    u = rec->unk_8 / 16 % 256;
-    v = rec->unk_C / 16 % 256;
+    u = rec->workA / 16 % 256;
+    v = rec->y / 16 % 256;
     sprt = &tripleScrolls1[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( &ot3[1], sprt );
     addPrim( &ot3[1], &tripleScrollModes1[buf] );
     ot = &arg->ot[0][511];
-    u = rec->unk_14 / 16 % 256;
-    v = rec->unk_16 / 16 % 256;
+    u = rec->workC / 16 % 256;
+    v = rec->workD / 16 % 256;
     sprt = &tripleScrolls2[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
     addPrim( ot, &tripleScrollModes2[buf] );
-    u = rec->unk_1A / 16 % 256;
-    v = rec->unk_1C / 16 % 256;
+    u = rec->workF / 16 % 256;
+    v = rec->workG / 16 % 256;
     sprt = &tripleScrolls3[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
     addPrim( ot, &tripleScrollModes3[buf] );
     poly = &tripleScrollShades[buf];
-    fade = rec->unk_10;
+    fade = rec->workB;
     a = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( shadePhase1 ) / 4096;
     b = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( shadePhase2 ) / 4096;
     c = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( shadePhase3 ) / 4096;
@@ -152,16 +152,16 @@ void Map_StepTripleScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     shadePhase3 = ( shadePhase3 + 24 ) & 0x7FF;
     addPrim( ot, poly );
     addPrim( ot, &tripleScrollShadeModes[buf] );
-    if ( rec->unk_10 != 0x400 ) {
-        rec->unk_10 += 8;
+    if ( rec->workB != 0x400 ) {
+        rec->workB += 8;
     }
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
     speed = mainIface->script->unk_50;
-    rec->unk_C += speed + ( mainIface->gameState->player->stepZ << 4 );
-    rec->unk_16 += speed / 2 + ( mainIface->gameState->player->stepZ << 4 );
-    rec->unk_1C += speed / 16 + ( mainIface->gameState->player->stepZ << 4 );
+    rec->y += speed + ( mainIface->gameState->player->stepZ << 4 );
+    rec->workD += speed / 2 + ( mainIface->gameState->player->stepZ << 4 );
+    rec->workG += speed / 16 + ( mainIface->gameState->player->stepZ << 4 );
 }
 
 // the program's effects, by number (cdstg.h)

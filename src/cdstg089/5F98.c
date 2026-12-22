@@ -57,8 +57,8 @@ INCLUDE_RODATA("asm/cdstg089/nonmatchings/5F98", D_80150B98);
 ================
 Map_StartTiledScroll
 
-Start handler: takes the first free record for handler n, without an animation, with unk_8 and
-unk_C cleared and layer record 0's place (unk_C, unk_10) in unk_14 / unk_16, and sets up both
+Start handler: takes the first free record for handler n, without an animation, with workA and
+y cleared and layer record 0's scrollX / scrollY in workC / workD, and sets up both
 buffers' sprite (322 x 242), its draw mode and two texture windows: a 64 x 64 tile, and the whole
 page again after it (as cdstg080's Map_StartBand)
 ================
@@ -76,10 +76,10 @@ void Map_StartTiledScroll( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
-            rec->unk_14 = mainIface->layers[0]->scrollX;
-            rec->unk_16 = mainIface->layers[0]->scrollY;
+            rec->workA = 0;
+            rec->y = 0;
+            rec->workC = mainIface->layers[0]->scrollX;
+            rec->workD = mainIface->layers[0]->scrollY;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
             // cdstg074's Map_StartScrollBackdrop
             for ( buf = 0; buf < 2; buf++ ) {
@@ -101,8 +101,8 @@ void Map_StartTiledScroll( s32 n )
 ================
 Map_StepTiledScroll
 
-Step handler of Map_StartTiledScroll's record: unless a battle is on, moves the scroll (unk_8,
-unk_C) by how far layer record 0 moved since the last frame (16 per unit, and 96 a frame to -x),
+Step handler of Map_StartTiledScroll's record: unless a battle is on, moves the scroll (workA,
+y) by how far layer record 0 moved since the last frame (16 per unit, and 96 a frame to -x),
 and adds to entry 511 of the first ordering table, inside the tile's texture window and draw mode,
 the sprite at the view's origin with its texture at the scroll / 16 mod 256 (the even part; the
 odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen)
@@ -125,12 +125,12 @@ void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    dx = mainIface->layers[0]->scrollX - rec->unk_14;
-    dz = mainIface->layers[0]->scrollY - rec->unk_16;
-    rec->unk_14 = mainIface->layers[0]->scrollX;
-    rec->unk_16 = mainIface->layers[0]->scrollY;
-    u = rec->unk_8 / 16 % 256;
-    v = rec->unk_C / 16 % 256;
+    dx = mainIface->layers[0]->scrollX - rec->workC;
+    dz = mainIface->layers[0]->scrollY - rec->workD;
+    rec->workC = mainIface->layers[0]->scrollX;
+    rec->workD = mainIface->layers[0]->scrollY;
+    u = rec->workA / 16 % 256;
+    v = rec->y / 16 % 256;
     addPrim( ot, &tiledScrollWindows[buf][1] );
     sprt = &tiledScrolls[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
@@ -138,15 +138,15 @@ void Map_StepTiledScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     addPrim( ot, sprt );
     addPrim( ot, &tiledScrollModes[buf] );
     addPrim( ot, &tiledScrollWindows[buf][0] );
-    rec->unk_8 += dx * 16 - 96;
-    rec->unk_C += dz * 16;
+    rec->workA += dx * 16 - 96;
+    rec->y += dz * 16;
 }
 
 /*
 ================
 Map_StartStreaks
 
-Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+Puts id into the first free record of the map's 32 (id 0), without an animation and with workB
 cleared
 ================
 */
@@ -160,7 +160,7 @@ void Map_StartStreaks( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -170,7 +170,7 @@ void Map_StartStreaks( s32 id )
 ================
 Map_SetStreakAnim
 
-Gives a streak animation record i (resource 401, entry 0) at its place (unk_8, unk_C) on the
+Gives a streak animation record i (resource 401, entry 0) at its place (workA, y) on the
 screen, and requests the map's sound 0
 ================
 */
@@ -181,8 +181,8 @@ void Map_SetStreakAnim( progRec_t *rec, s32 i )
     rec->anim->depth = 0;
     rec->anim->resId = 401;
     rec->anim->entry = 0;
-    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
+    rec->anim->pos.vx = rec->workA - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->y - mainIface->layers[0]->scrollY - 120;
     rec->anim->pos.vz = 0;
     mainIface->requests = MAPREQ_SOUND | SND_MAP;
 }
@@ -193,7 +193,8 @@ Map_StepStreaks
 
 Step handler of Map_StartStreaks' record: every 12th frame starts three records of handler 3, each
 in the first free record, at (352, 136), (384, 104) and (384, 168), with their animation
-(Map_SetStreakAnim); counts the frames in unk_10. A record with a negative id ends
+(Map_SetStreakAnim); counts the frames in workB. A record with a negative id ends. A streak gets
+its place in workA / y
 ================
 */
 void Map_StepStreaks( progRec_t *rec )
@@ -205,14 +206,14 @@ void Map_StepStreaks( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 % 12 == 0 ) {
+    if ( rec->workB % 12 == 0 ) {
         spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 3;
-                spark->unk_8 = 352;
-                spark->unk_C = 136;
-                spark->unk_10 = 0;
+                spark->workA = 352;
+                spark->y = 136;
+                spark->workB = 0;
                 Map_SetStreakAnim( spark, i );
                 break;
             }
@@ -221,9 +222,9 @@ void Map_StepStreaks( progRec_t *rec )
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 3;
-                spark->unk_8 = 384;
-                spark->unk_C = 104;
-                spark->unk_10 = 0;
+                spark->workA = 384;
+                spark->y = 104;
+                spark->workB = 0;
                 Map_SetStreakAnim( spark, i );
                 break;
             }
@@ -232,15 +233,15 @@ void Map_StepStreaks( progRec_t *rec )
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 3;
-                spark->unk_8 = 384;
-                spark->unk_C = 168;
-                spark->unk_10 = 0;
+                spark->workA = 384;
+                spark->y = 168;
+                spark->workB = 0;
                 Map_SetStreakAnim( spark, i );
                 break;
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
@@ -269,17 +270,17 @@ s32 Map_IsAnimDone( progRec_t *rec )
 ================
 Map_StepStreak
 
-Step handler: unk_8 up by 4 per frame; the animation's offsets are (unk_8, unk_C) less layer
-record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 55 frames (as
+Step handler: workA up by 4 per frame; the animation's offsets are (workA, y) less layer
+record 0's y / workB and the half screen (160, 120); the record goes off after 55 frames (as
 cdstg051's Map_StepSpark)
 ================
 */
 void Map_StepStreak( progRec_t *rec )
 {
-    rec->unk_8 += 4;
-    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
-    if ( ++rec->unk_10 >= 55 ) {
+    rec->workA += 4;
+    rec->anim->pos.vx = rec->workA - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->y - mainIface->layers[0]->scrollY - 120;
+    if ( ++rec->workB >= 55 ) {
         rec->id = 0;
     }
 }
@@ -309,7 +310,7 @@ s32 Map_FindActor( s32 kind )
 ================
 Map_StartSparkSource
 
-Start handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with workB
 cleared, at the place of the actor of the kind in script variable 0 (as cdstg051's
 Map_StartSparkSource)
 ================
@@ -326,9 +327,9 @@ void Map_StartSparkSource( s32 n )
             rec->id = n;
             rec->anim = NULL;
             actor = Map_FindActor( mainIface->script->vars[0].n );
-            rec->unk_8 = mainIface->actors[actor].body.x;
-            rec->unk_C = mainIface->actors[actor].body.z;
-            rec->unk_10 = 0;
+            rec->workA = mainIface->actors[actor].body.x;
+            rec->y = mainIface->actors[actor].body.z;
+            rec->workB = 0;
             return;
         }
     }
@@ -340,7 +341,7 @@ Map_StepSparkSource
 
 Step handler of Map_StartSparkSource's record: every 16th frame starts a spark (handler 5) at its
 place, with its own animation record (resource 401, entry 1 or 2) there on the screen; counts the
-frames in unk_10. A record with a negative id ends
+frames in workB. A record with a negative id ends. The place is workA / y
 ================
 */
 void Map_StepSparkSource( progRec_t *rec )
@@ -352,45 +353,45 @@ void Map_StepSparkSource( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( !( rec->unk_10 & 0xF ) ) {
+    if ( !( rec->workB & 0xF ) ) {
         spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 5;
-                spark->unk_8 = rec->unk_8;
-                spark->unk_C = rec->unk_C;
-                spark->unk_10 = 0;
+                spark->workA = rec->workA;
+                spark->y = rec->y;
+                spark->workB = 0;
                 spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1000;
                 spark->anim->depth = 0;
                 spark->anim->resId = 401;
                 spark->anim->entry = ( mainIface->rand() & 1 ) + 1;
-                spark->anim->pos.vx = spark->unk_8 - mainIface->layers[0]->scrollX - 160;
-                spark->anim->pos.vy = spark->unk_C - mainIface->layers[0]->scrollY - 120;
+                spark->anim->pos.vx = spark->workA - mainIface->layers[0]->scrollX - 160;
+                spark->anim->pos.vy = spark->y - mainIface->layers[0]->scrollY - 120;
                 spark->anim->pos.vz = 0;
                 break;
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
 ================
 Map_StepSpark
 
-Step handler of Map_StepSparkSource's sparks: unk_8 up and unk_C down by 2 per frame; the
-animation's offsets are (unk_8, unk_C) less layer record 0's unk_C / unk_10 and the half screen
-(160, 120); the record goes off after 31 frames (as Map_StepStreak)
+Step handler of Map_StepSparkSource's sparks: workA up and y down by 2 per frame; the animation's
+offsets are (workA, y) less layer record 0's scrollX / scrollY and the half screen (160, 120); the
+record goes off after 31 frames (as Map_StepStreak). workB counts the frames
 ================
 */
 void Map_StepSpark( progRec_t *rec )
 {
-    rec->unk_8 += 2;
-    rec->unk_C -= 2;
-    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
-    if ( ++rec->unk_10 >= 31 ) {
+    rec->workA += 2;
+    rec->y -= 2;
+    rec->anim->pos.vx = rec->workA - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->y - mainIface->layers[0]->scrollY - 120;
+    if ( ++rec->workB >= 31 ) {
         rec->id = 0;
     }
 }
@@ -399,7 +400,7 @@ void Map_StepSpark( progRec_t *rec )
 ================
 Map_StartRandomSound
 
-Takes the first free record for effect n, without an animation, with unk_14 cleared
+Takes the first free record for effect n, without an animation, with workC cleared
 ================
 */
 void Map_StartRandomSound( s32 id )
@@ -411,7 +412,7 @@ void Map_StartRandomSound( s32 id )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
-            rec->unk_14 = 0;
+            rec->workC = 0;
             rec->anim = NULL;
             return;
         }
@@ -441,7 +442,7 @@ void Map_StepRandomSound( progRec_t *rec )
 ================
 Map_StartRepeatSound
 
-Takes the first free record for effect n, without an animation, its frame count unk_10 cleared
+Takes the first free record for effect n, without an animation, its frame count workB cleared
 ================
 */
 void Map_StartRepeatSound( s32 id )
@@ -454,7 +455,7 @@ void Map_StartRepeatSound( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -471,10 +472,10 @@ void Map_StepRepeatSound( progRec_t *rec )
 {
     if ( rec->id < 0 ) {
         rec->id = 0;
-    } else if ( rec->unk_10 == ( ( rec->unk_10 / 60 ) * 0x3C ) ) {
+    } else if ( rec->workB == ( ( rec->workB / 60 ) * 0x3C ) ) {
         mainIface->requests = MAPREQ_SOUND | 0x9;
     }
-    rec->unk_10 += 1;
+    rec->workB += 1;
 }
 
 // the program's effects, by number (cdstg.h)

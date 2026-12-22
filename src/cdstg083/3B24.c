@@ -14,8 +14,8 @@ INCLUDE_ASM("asm/cdstg083/nonmatchings/3B24", Map_StartRisingStrips);
 ================
 Map_StartRisingStrips
 
-Start handler: takes the first free record for handler n with unk_10 from the second argument,
-unk_8 and unk_C cleared and unk_16 at 0xF00, and sets up both buffers' two rows of 24 strips (176
+Start handler: takes the first free record for handler n with workB from the second argument,
+workA and y cleared and workD at 0xF00, and sets up both buffers' two rows of 24 strips (176
 x 2, the first row semi-transparent) and their draw mode
 
 Parked: registers only. GCC hoists the CLUT constant 0x78C0 out of the strip loop (into t2),
@@ -46,10 +46,10 @@ void Map_StartRisingStrips( s32 n, s32 arg )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = arg;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
-            rec->unk_16 = 0xF00;
+            rec->workB = arg;
+            rec->workA = 0;
+            rec->y = 0;
+            rec->workD = 0xF00;
             // RULE-EXCEPTION: R31, setSprt and setSemiTrans store the length alone (sb) and the
             // code twice; retail writes the whole tag word, length 4 and no link, then code 0x66
             // or 0x65
@@ -81,10 +81,10 @@ Map_StepRisingStrips
 
 Step handler of Map_StartRisingStrips's record: unless a battle or a screen is on (a record turned
 off is freed), adds to ordering table 0 (entry 511) both rows of 24 two-pixel strips at the screen
-offset + 64, 24 down and rising with unk_16 / 16: each strip's u waves with the phase unk_8 (64 on
-per strip), the first row's v from 140 with a brightness waving with unk_8, the second row's v
-from 64 less a 64th of the sine of unk_C; then the draw mode. unk_8 moves on by 16, unk_C by 8,
-and unk_16 goes down by 2 to 0
+offset + 64, 24 down and rising with workD / 16: each strip's u waves with the phase workA (64 on
+per strip), the first row's v from 140 with a brightness waving with workA, the second row's v
+from 64 less a 64th of the sine of y; then the draw mode. workA moves on by 16, y by 8, and workD
+goes down by 2 to 0. workB keeps the start handler's argument, which nothing reads
 ================
 */
 void Map_StepRisingStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -113,10 +113,10 @@ void Map_StepRisingStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    phase = rec->unk_8;
-    wave = rec->unk_8;
-    top = 64 - mainIface->rsin( rec->unk_C ) / 64;
-    rise = rec->unk_16 / 16;
+    phase = rec->workA;
+    wave = rec->workA;
+    top = 64 - mainIface->rsin( rec->y ) / 64;
+    rise = rec->workD / 16;
     for ( row = 0; row < 2; row++ ) {
         for ( i = 0; i < 24; i++ ) {
             sprt = &risingStrips[buf][row][i];
@@ -135,10 +135,10 @@ void Map_StepRisingStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
     }
     addPrim( ot, &risingStripModes[buf] );
-    rec->unk_8 = ( rec->unk_8 + 16 ) & 0xFFF;
-    rec->unk_C = ( rec->unk_C + 8 ) & 0xFFF;
-    if ( rec->unk_16 != 0 ) {
-        rec->unk_16 -= 2;
+    rec->workA = ( rec->workA + 16 ) & 0xFFF;
+    rec->y = ( rec->y + 8 ) & 0xFFF;
+    if ( rec->workD != 0 ) {
+        rec->workD -= 2;
     }
 }
 
@@ -347,7 +347,7 @@ void Map_DropFlakeAtActor( void )
 Map_StartFlashTimeline
 
 Seven flashes with a sound at fixed times. Start handler: takes the first free record for handler
-n at step 0 of flashSteps (its delay in unk_10) and gives it its own animation record (resource
+n at step 0 of flashSteps (its delay in workB) and gives it its own animation record (resource
 400, entry 11) at 320, 0
 ================
 */
@@ -360,8 +360,8 @@ void Map_StartFlashTimeline( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_8 = 0;
-            rec->unk_10 = flashSteps[rec->unk_8].delay;
+            rec->workA = 0;
+            rec->workB = flashSteps[rec->workA].delay;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
@@ -401,17 +401,17 @@ s32 Map_IsAnimDone( progRec_t *rec )
 ================
 Map_StepFlashTimeline
 
-Step handler of Map_StartFlashTimeline's record: unk_10 counts down; at 0 the animation starts
-again at step unk_8 of flashSteps (mirrored when the step says so) and the screen fades from 0x40
+Step handler of Map_StartFlashTimeline's record: workB counts down; at 0 the animation starts
+again at step workA of flashSteps (mirrored when the step says so) and the screen fades from 0x40
 to 0xC0 in 0x20 frames, with the map's sound 6; at -5 it fades back in 4 frames; below that, once
-the animation is done, the next step's delay goes to unk_10
+the animation is done, the next step's delay goes to workB
 ================
 */
 void Map_StepFlashTimeline( progRec_t *rec )
 {
-    switch ( rec->unk_10 ) {
+    switch ( rec->workB ) {
     case 0:
-        if ( flashSteps[rec->unk_8++].mirror == 0 ) {
+        if ( flashSteps[rec->workA++].mirror == 0 ) {
             rec->anim->flags = 0x1002;
         } else {
             rec->anim->flags = 0x1003;
@@ -440,13 +440,13 @@ void Map_StepFlashTimeline( progRec_t *rec )
         mainIface->fade->mode = 0x101;
         break;
     default:
-        if ( rec->unk_10 < 0 && Map_IsAnimDone( rec ) ) {
-            rec->unk_10 = flashSteps[rec->unk_8].delay;
+        if ( rec->workB < 0 && Map_IsAnimDone( rec ) ) {
+            rec->workB = flashSteps[rec->workA].delay;
             rec->anim->pos.vx = 320;
         }
         break;
     }
-    rec->unk_10--;
+    rec->workB--;
 }
 
 /*
@@ -456,7 +456,7 @@ Map_StartBlast
 A blast at a place the script gives, and two that rise from it. Start handler: takes the first
 three free records, for handlers n, n + 1 and n + 2, each with its own animation record (resource
 400): the first (entry 12) at the place in script variables 0 and 1; the other two (entries 15 and
-20) waiting 22 frames, with that place in unk_8 / unk_C, 32 and 64 lower
+20) waiting 22 frames, with that place in workA / y, 32 and 64 lower
 ================
 */
 void Map_StartBlast( s32 n )
@@ -479,22 +479,22 @@ void Map_StartBlast( s32 n )
             rec->anim->resId = 400;
             rec->anim->pos.vz = 0;
             if ( count == 0 ) {
-                rec->unk_10 = 0;
+                rec->workB = 0;
                 rec->anim->entry = 12;
                 rec->anim->pos.vx = mainIface->script->vars[0].n;
                 rec->anim->pos.vy = mainIface->script->vars[1].n;
             } else {
                 if ( count == 1 ) {
-                    rec->unk_8 = mainIface->script->vars[0].n;
-                    rec->unk_C = mainIface->script->vars[1].n + 32;
-                    rec->unk_10 = 22;
+                    rec->workA = mainIface->script->vars[0].n;
+                    rec->y = mainIface->script->vars[1].n + 32;
+                    rec->workB = 22;
                     rec->anim->entry = 15;
                     rec->anim->pos.vx = 320;
                     rec->anim->pos.vy = 0;
                 } else {
-                    rec->unk_8 = mainIface->script->vars[0].n;
-                    rec->unk_C = mainIface->script->vars[1].n + 64;
-                    rec->unk_10 = 22;
+                    rec->workA = mainIface->script->vars[0].n;
+                    rec->y = mainIface->script->vars[1].n + 64;
+                    rec->workB = 22;
                     rec->anim->entry = 20;
                     rec->anim->pos.vx = 320;
                     rec->anim->pos.vy = 0;
@@ -510,26 +510,27 @@ void Map_StartBlast( s32 n )
 Map_StepBlast
 
 Step handler of the first of Map_StartBlast's records: once its animation is done it plays entry
-13; 24 frames later entry 16; once that is done the record is freed
+13; 24 frames later entry 16; once that is done the record is freed. The state is workB, the
+frames left workA
 ================
 */
 void Map_StepBlast( progRec_t *rec )
 {
-    switch ( rec->unk_10 ) {
+    switch ( rec->workB ) {
     case 0:
         if ( Map_IsAnimDone( rec ) ) {
             rec->anim->flags = 0x1002;
             rec->anim->entry = 13;
-            rec->unk_8 = 24;
-            rec->unk_10++;
+            rec->workA = 24;
+            rec->workB++;
         }
         break;
     case 1:
-        if ( --rec->unk_8 == 0 ) {
+        if ( --rec->workA == 0 ) {
             rec->anim->flags = 0x1002;
             rec->anim->entry = 16;
-            rec->unk_8 = 24;
-            rec->unk_10++;
+            rec->workA = 24;
+            rec->workB++;
         }
         break;
     case 2:
@@ -544,25 +545,25 @@ void Map_StepBlast( progRec_t *rec )
 ================
 Map_StepBlastRiser
 
-Step handler of the second of Map_StartBlast's records: when its wait runs out it plays entry 15 at
-its place unk_8 / unk_C, then rises by 1 a frame until the animation is done and the record is
-freed
+Step handler of the second of Map_StartBlast's records: when its wait runs out it plays entry 15
+at its place workA / y, then rises by 1 a frame until the animation is done and the record is
+freed. The wait is workB
 ================
 */
 void Map_StepBlastRiser( progRec_t *rec )
 {
-    if ( rec->unk_10 == 0 ) {
+    if ( rec->workB == 0 ) {
         rec->anim->flags = 0x1002;
         rec->anim->entry = 15;
-        rec->anim->pos.vx = rec->unk_8;
-        rec->anim->pos.vy = rec->unk_C;
-    } else if ( rec->unk_10 < 0 ) {
+        rec->anim->pos.vx = rec->workA;
+        rec->anim->pos.vy = rec->y;
+    } else if ( rec->workB < 0 ) {
         rec->anim->pos.vy--;
         if ( Map_IsAnimDone( rec ) ) {
             rec->id = 0;
         }
     }
-    rec->unk_10--;
+    rec->workB--;
 }
 
 /*
@@ -570,23 +571,23 @@ void Map_StepBlastRiser( progRec_t *rec )
 Map_StepBlastRiserFast
 
 Step handler of the third of Map_StartBlast's records: as Map_StepBlastRiser with entry 20, rising
-by 3 a frame
+by 3 a frame. The place is workA / y, the wait workB
 ================
 */
 void Map_StepBlastRiserFast( progRec_t *rec )
 {
-    if ( rec->unk_10 == 0 ) {
+    if ( rec->workB == 0 ) {
         rec->anim->flags = 0x1002;
         rec->anim->entry = 20;
-        rec->anim->pos.vx = rec->unk_8;
-        rec->anim->pos.vy = rec->unk_C;
-    } else if ( rec->unk_10 < 0 ) {
+        rec->anim->pos.vx = rec->workA;
+        rec->anim->pos.vy = rec->y;
+    } else if ( rec->workB < 0 ) {
         rec->anim->pos.vy -= 3;
         if ( Map_IsAnimDone( rec ) ) {
             rec->id = 0;
         }
     }
-    rec->unk_10--;
+    rec->workB--;
 }
 
 /*
@@ -594,7 +595,7 @@ void Map_StepBlastRiserFast( progRec_t *rec )
 Map_StartLoneRiser
 
 One that rises from below the screen. Start handler: takes the first free record for handler n,
-its height unk_C at 0xC00 (in 16ths) and 810 frames to wait, with its own animation record
+its height y at 0xC00 (in 16ths) and 810 frames to wait, with its own animation record
 (resource 400, entry 14) at 0, 192
 ================
 */
@@ -607,8 +608,8 @@ void Map_StartLoneRiser( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_C = 0xC00;
-            rec->unk_10 = 810;
+            rec->y = 0xC00;
+            rec->workB = 810;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 0;
@@ -626,21 +627,21 @@ void Map_StartLoneRiser( s32 n )
 ================
 Map_StepLoneRiser
 
-Step handler of Map_StartLoneRiser's record: the animation rises with unk_C / 16 (4 a frame in
-16ths); when the wait runs out it plays entry 17 and requests the map's sound 9; once that is done
-the record is freed
+Step handler of Map_StartLoneRiser's record: the animation rises with y / 16 (4 a frame in 16ths);
+when the wait runs out it plays entry 17 and requests the map's sound 9; once that is done the
+record is freed. The wait is workB
 ================
 */
 void Map_StepLoneRiser( progRec_t *rec )
 {
-    rec->anim->pos.vy = rec->unk_C / 16;
-    rec->unk_C -= 4;
-    if ( --rec->unk_10 == 0 ) {
+    rec->anim->pos.vy = rec->y / 16;
+    rec->y -= 4;
+    if ( --rec->workB == 0 ) {
         rec->anim->flags = 0x1002;
         rec->anim->resId = 400;
         rec->anim->entry = 17;
         mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x9;
-    } else if ( rec->unk_10 < 0 && Map_IsAnimDone( rec ) ) {
+    } else if ( rec->workB < 0 && Map_IsAnimDone( rec ) ) {
         rec->id = 0;
     }
 }
@@ -650,7 +651,7 @@ void Map_StepLoneRiser( progRec_t *rec )
 Map_StartPlaceTimeline
 
 Six animations at fixed times and places of the map. Start handler: takes the first free record
-for handler n at step 0 of placeSteps (its delay in unk_10) and gives it its own animation record
+for handler n at step 0 of placeSteps (its delay in workB) and gives it its own animation record
 (resource 400, entry 18) at 320, 0
 ================
 */
@@ -663,8 +664,8 @@ void Map_StartPlaceTimeline( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_8 = 0;
-            rec->unk_10 = placeSteps[rec->unk_8].delay;
+            rec->workA = 0;
+            rec->workB = placeSteps[rec->workA].delay;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
@@ -682,31 +683,31 @@ void Map_StartPlaceTimeline( s32 n )
 ================
 Map_StepPlaceTimeline
 
-Step handler of Map_StartPlaceTimeline's record: unk_10 counts down; at 0 the animation starts
-again at step unk_8 of placeSteps (mirrored when the step says so), at the step's map place on the
-screen; below 0, once the animation is done, the next step's delay goes to unk_10 and the
+Step handler of Map_StartPlaceTimeline's record: workB counts down; at 0 the animation starts
+again at step workA of placeSteps (mirrored when the step says so), at the step's map place on the
+screen; below 0, once the animation is done, the next step's delay goes to workB and the
 animation moves off screen
 ================
 */
 void Map_StepPlaceTimeline( progRec_t *rec )
 {
-    if ( rec->unk_10 == 0 ) {
-        if ( placeSteps[rec->unk_8].mirror == 0 ) {
+    if ( rec->workB == 0 ) {
+        if ( placeSteps[rec->workA].mirror == 0 ) {
             rec->anim->flags = 0x1002;
         } else {
             rec->anim->flags = 0x1003;
         }
         rec->anim->frame = -1;
         rec->anim->hold = 0;
-        rec->anim->pos.vx = placeSteps[rec->unk_8].x - mainIface->layers[0]->scrollX - 160;
-        rec->anim->pos.vy = placeSteps[rec->unk_8].z - mainIface->layers[0]->scrollY - 120;
-        rec->unk_8++;
-    } else if ( rec->unk_10 < 0 && Map_IsAnimDone( rec ) ) {
-        rec->unk_10 = placeSteps[rec->unk_8].delay;
+        rec->anim->pos.vx = placeSteps[rec->workA].x - mainIface->layers[0]->scrollX - 160;
+        rec->anim->pos.vy = placeSteps[rec->workA].z - mainIface->layers[0]->scrollY - 120;
+        rec->workA++;
+    } else if ( rec->workB < 0 && Map_IsAnimDone( rec ) ) {
+        rec->workB = placeSteps[rec->workA].delay;
         rec->anim->pos.vx = 320;
         rec->anim->pos.vy = 0;
     }
-    rec->unk_10--;
+    rec->workB--;
 }
 
 // the program's effects, by number (cdstg.h)

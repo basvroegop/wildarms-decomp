@@ -22,7 +22,7 @@ s32 Map_GetJumpState( void )
 Map_StartAmbientSound
 
 Start handler: unless a record already runs handler 1, takes the first free record for handler n,
-with unk_14 cleared and no animation
+with workC cleared and no animation
 ================
 */
 void Map_StartAmbientSound( s32 n )
@@ -40,7 +40,7 @@ void Map_StartAmbientSound( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_14 = 0;
+            rec->workC = 0;
             rec->anim = NULL;
             return;
         }
@@ -52,7 +52,7 @@ void Map_StartAmbientSound( s32 n )
 Map_StepAmbientSound
 
 Plays the looping sound 0 of the map now and then: one chance in 256 a frame starts it, for 128 to
-255 frames (the length unk_18 against the count unk_16, unk_14 while it plays), then it is stopped
+255 frames (the length workE against the count workD, workC while it plays), then it is stopped
 (0x20000). It also stops while the debug view, a battle, a screen or the menu is on, and when the
 effect is turned off (id < 0)
 ================
@@ -60,32 +60,32 @@ effect is turned off (id < 0)
 void Map_StepAmbientSound( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
-        if ( rec->unk_14 != 0 ) {
+        if ( rec->workC != 0 ) {
             mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP;
-            rec->unk_14 = 0;
+            rec->workC = 0;
         }
         return;
     }
     if ( rec->id < 0 ) {
         rec->id = 0;
-        if ( rec->unk_14 != 0 ) {
+        if ( rec->workC != 0 ) {
             mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP;
-            rec->unk_14 = 0;
+            rec->workC = 0;
         }
         return;
     }
-    if ( rec->unk_14 != 0 ) {
-        if ( ++rec->unk_16 > rec->unk_18 + 128 ) {
+    if ( rec->workC != 0 ) {
+        if ( ++rec->workD > rec->workE + 128 ) {
             mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP;
-            rec->unk_14 = 0;
+            rec->workC = 0;
         }
         return;
     }
     if ( ( mainIface->rand() & 0xFF ) == 0 ) {
         mainIface->requests = MAPREQ_SOUND | SND_MAP;
-        rec->unk_14 = 1;
-        rec->unk_16 = 0;
-        rec->unk_18 = mainIface->rand() & 0x7F;
+        rec->workC = 1;
+        rec->workD = 0;
+        rec->workE = mainIface->rand() & 0x7F;
     }
 }
 

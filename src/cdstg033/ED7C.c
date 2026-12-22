@@ -98,8 +98,8 @@ void Map_StartActorPulse( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 128;
-            rec->unk_8 = 1;
+            rec->workB = 128;
+            rec->workA = 1;
             actor = Map_FindActor( mainIface->script->vars[9].n );
             mainIface->actors[actor].anim.flags |= 8;
             mainIface->actors[actor].anim.r = mainIface->actors[actor].anim.g =
@@ -114,7 +114,8 @@ void Map_StartActorPulse( s32 n )
 Map_StepActorPulse
 
 Step handler of Map_StartActorPulse's record: the actor's grey pulses between 96 and 192 by 1 a
-frame; a record turned off (id < 0) ends once it is back at 128
+frame; a record turned off (id < 0) ends once it is back at 128. The brightness is workB, its step
+workA
 ================
 */
 void Map_StepActorPulse( progRec_t *rec )
@@ -124,17 +125,17 @@ void Map_StepActorPulse( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    rec->unk_10 += rec->unk_8;
-    if ( rec->unk_10 == 192 ) {
-        rec->unk_8 = -1;
+    rec->workB += rec->workA;
+    if ( rec->workB == 192 ) {
+        rec->workA = -1;
     }
-    if ( rec->unk_10 == 96 ) {
-        rec->unk_8 = 1;
+    if ( rec->workB == 96 ) {
+        rec->workA = 1;
     }
     actor = Map_FindActor( mainIface->script->vars[9].n );
     mainIface->actors[actor].anim.r = mainIface->actors[actor].anim.g =
-        mainIface->actors[actor].anim.b = rec->unk_10;
-    if ( rec->id < 0 && rec->unk_10 == 128 ) {
+        mainIface->actors[actor].anim.b = rec->workB;
+    if ( rec->id < 0 && rec->workB == 128 ) {
         rec->id = 0;
     }
 }

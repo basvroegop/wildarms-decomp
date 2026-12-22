@@ -119,7 +119,7 @@ void Map_ReleaseActors( void )
 Map_StartStillBackdrop
 
 A picture that stands still behind the map. Start handler: unless a record already runs handler 1,
-takes the first free record for handler n, without an animation and with unk_C cleared, and sets
+takes the first free record for handler n, without an animation and with y cleared, and sets
 up both buffers' sprite (320 x 176, semi-transparent), its draw mode and two semi-transparent
 quads on the texture's band below it (160 x 64 texels)
 ================
@@ -144,7 +144,7 @@ void Map_StartStillBackdrop( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_C = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, setSprt / setPolyFT4 and setSemiTrans store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 4 or 9 and no
             // link, and code 0x65 or 0x2D once
@@ -244,7 +244,7 @@ void Map_StepKnockBack( progRec_t *rec )
 ================
 Map_StartSparkSource
 
-Start handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with workB
 cleared, at the place of the actor of the kind in script variable 0, 32 up in z
 ================
 */
@@ -260,9 +260,9 @@ void Map_StartSparkSource( s32 n )
             rec->id = n;
             rec->anim = NULL;
             actor = Map_FindActor( mainIface->script->vars[0].n );
-            rec->unk_8 = mainIface->actors[actor].body.x;
-            rec->unk_C = mainIface->actors[actor].body.z - 32;
-            rec->unk_10 = 0;
+            rec->workA = mainIface->actors[actor].body.x;
+            rec->y = mainIface->actors[actor].body.z - 32;
+            rec->workB = 0;
             return;
         }
     }
@@ -272,10 +272,10 @@ void Map_StartSparkSource( s32 n )
 ================
 Map_StepSparkSource
 
-Step handler of Map_StartSparkSource's record: every 12 frames (unk_10) takes the first free
-record for handler 4 as a spark at a random spot within 32 of the record's place, with its own
-animation record (resource 400, entry 36 or 37) there on the screen. A record with a negative id
-ends
+Step handler of Map_StartSparkSource's record: every 12 frames (workB) takes the first free record
+for handler 4 as a spark at a random spot within 32 of the record's place, with its own animation
+record (resource 400, entry 36 or 37) there on the screen. A record with a negative id ends. The
+place is workA / y
 ================
 */
 void Map_StepSparkSource( progRec_t *rec )
@@ -287,43 +287,43 @@ void Map_StepSparkSource( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 % 12 == 0 ) {
+    if ( rec->workB % 12 == 0 ) {
         spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 4;
-                spark->unk_8 = rec->unk_8 - ( 32 - mainIface->rand() % 64 );
-                spark->unk_C = rec->unk_C - ( 32 - mainIface->rand() % 64 );
-                spark->unk_10 = 0;
+                spark->workA = rec->workA - ( 32 - mainIface->rand() % 64 );
+                spark->y = rec->y - ( 32 - mainIface->rand() % 64 );
+                spark->workB = 0;
                 spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1000;
                 spark->anim->depth = 0;
                 spark->anim->resId = 400;
                 spark->anim->entry = ( mainIface->rand() & 1 ) + 36;
-                spark->anim->pos.vx = spark->unk_8 - mainIface->layers[0]->scrollX - 160;
-                spark->anim->pos.vy = spark->unk_C - mainIface->layers[0]->scrollY - 120;
+                spark->anim->pos.vx = spark->workA - mainIface->layers[0]->scrollX - 160;
+                spark->anim->pos.vy = spark->y - mainIface->layers[0]->scrollY - 120;
                 spark->anim->pos.vz = 0;
                 break;
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
 ================
 Map_StepSpark
 
-Step handler: unk_C down by one per frame; the animation's offsets are (unk_8, unk_C) less layer
-record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 40 frames
+Step handler: y down by one per frame; the animation's offsets are (workA, y) less layer
+record 0's y / workB and the half screen (160, 120); the record goes off after 40 frames
 ================
 */
 void Map_StepSpark( progRec_t *rec )
 {
-    rec->unk_C--;
-    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
-    if ( ++rec->unk_10 >= 40 ) {
+    rec->y--;
+    rec->anim->pos.vx = rec->workA - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->y - mainIface->layers[0]->scrollY - 120;
+    if ( ++rec->workB >= 40 ) {
         rec->id = 0;
     }
 }

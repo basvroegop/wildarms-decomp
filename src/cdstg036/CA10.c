@@ -84,7 +84,8 @@ Map_StartWaveStrips
 Start handler: records that run handler 1 switch to handler n; else takes the first free record
 for handler n, with its counters cleared and a random start line (0..236, a multiple of 4), and
 sets up both buffers' 120 textured strips and their texture windows (cdstg059's
-Map_StartWaveStrips with handler 1, opaque)
+Map_StartWaveStrips with handler 1, opaque). The record counts the frames in workE, the phases in
+workF / workG; the start line is workH
 ================
 */
 void Map_StartWaveStrips( s32 n )
@@ -111,10 +112,10 @@ void Map_StartWaveStrips( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
-            rec->unk_18 = 0;
-            rec->unk_1E = ABS( mainIface->rand() ) % 240 & ~3;
+            rec->workF = 0;
+            rec->workG = 0;
+            rec->workE = 0;
+            rec->workH = ABS( mainIface->rand() ) % 240 & ~3;
             // RULE-EXCEPTION: R31, setPolyFT4 and setShadeTex store the length alone (sb) and the
             // code twice; retail writes the whole tag word, length 9 and no link, and code 0x2D
             // once
@@ -406,7 +407,7 @@ void Map_ActorCrumblingFloor( s32 n, fldActor_t *actor )
 Map_StartTopShade
 
 Start handler: takes the first free record for handler n, with unk_0, its three colour levels
-unk_14..unk_18 and unk_10 cleared, and sets up both buffers' semi-transparent quad and its draw
+workC..workE and workB cleared, and sets up both buffers' semi-transparent quad and its draw
 mode (as cdstg002's Map_StartTopShade)
 ================
 */
@@ -422,10 +423,10 @@ void Map_StartTopShade( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_14 = 0;
-            rec->unk_16 = 0;
-            rec->unk_18 = 0;
-            rec->unk_10 = 0;
+            rec->workC = 0;
+            rec->workD = 0;
+            rec->workE = 0;
+            rec->workB = 0;
             // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
@@ -445,7 +446,7 @@ void Map_StartTopShade( s32 n )
 Map_StepTopShade
 
 Step handler of Map_StartTopShade's record: draws its quad over the whole screen, the top corners
-at the colour (unk_14, unk_16, unk_18) / 16 and the bottom ones black, into entry 1 of the fourth
+at the colour (workC, workD, workE) / 16 and the bottom ones black, into entry 1 of the fourth
 ordering table; for 64 frames the three levels go up by 22 a frame (as cdstg002's
 Map_StepTopShade)
 ================
@@ -465,10 +466,10 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     ot = &arg->ot[3][1];
     x = mainIface->settings->screenX;
     y = mainIface->settings->screenY;
-    time = rec->unk_10;
-    r = rec->unk_14 / 16;
-    g = rec->unk_16 / 16;
-    b = rec->unk_18 / 16;
+    time = rec->workB;
+    r = rec->workC / 16;
+    g = rec->workD / 16;
+    b = rec->workE / 16;
     setRGB0( poly, r, g, b );
     setRGB1( poly, r, g, b );
     setRGB2( poly, 0, 0, 0 );
@@ -477,10 +478,10 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
     addPrim( ot, poly );
     addPrim( ot, &topShadeModes[buf] );
     if ( time < 64 ) {
-        rec->unk_10++;
-        rec->unk_14 += 22;
-        rec->unk_16 += 22;
-        rec->unk_18 += 22;
+        rec->workB++;
+        rec->workC += 22;
+        rec->workD += 22;
+        rec->workE += 22;
     }
 }
 
@@ -488,7 +489,7 @@ void Map_StepTopShade( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartGreyMap
 
-Start handler: takes the first free record for handler n, without an animation and with unk_10
+Start handler: takes the first free record for handler n, without an animation and with workB
 cleared
 ================
 */
@@ -501,7 +502,7 @@ void Map_StartGreyMap( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             rec->anim = NULL;
             return;
         }
@@ -512,7 +513,7 @@ void Map_StartGreyMap( s32 n )
 ================
 Map_StepGreyMap
 
-Fades the map's colour tables towards grey, a quarter of a step a frame, the record's unk_10
+Fades the map's colour tables towards grey, a quarter of a step a frame, the record's workB
 counting 0..60; once the effect is turned off (id < 0) it fades them back and ends
 ================
 */
@@ -533,22 +534,22 @@ void Map_StepGreyMap( progRec_t *rec )
 
     done = 0;
     if ( rec->id < 0 ) {
-        if ( rec->unk_10 > 0 ) {
-            rec->unk_10--;
+        if ( rec->workB > 0 ) {
+            rec->workB--;
         }
-        if ( rec->unk_10 == 0 ) {
+        if ( rec->workB == 0 ) {
             done = 1;
             rec->id = 0;
         }
     } else {
-        if ( rec->unk_10 < 60 ) {
-            rec->unk_10++;
+        if ( rec->workB < 60 ) {
+            rec->workB++;
         }
-        if ( rec->unk_10 == 60 ) {
+        if ( rec->workB == 60 ) {
             done = 1;
         }
     }
-    step = rec->unk_10 >> 2;
+    step = rec->workB >> 2;
     if ( done ) {
         return;
     }

@@ -1044,21 +1044,26 @@ typedef struct {
 // A record of the map program (progRecs, 32 of them; invented names, R7): part of the map data
 // (Fld_LoadMapData sets progRecs from the map's pointer table). Fld_RunMapProgram runs the map's
 // exec once a frame for each one in use and then draws its animation; Fld_CallMapProgram turns the
-// ones of an id off
+// ones of an id off. The fields from workA on are the map program's own (BIN\CDSTG.BIN; its 127
+// programs' accesses agree on the widths). y is the y of a place on the screen or the map, or of a
+// scroll, in units or 16ths, in 43 of the 50 effects that use it. The work fields differ per
+// effect; the docs of its start and step handlers say what each holds. Most often workA is the x
+// that goes with y, workB a frame count or a delay, workC / workD a step or a second place in x and
+// y, and workF / workG the fractions the step leaves
 typedef struct {
     fldAnim_t       *anim;          // its animation, NULL for none; with flag 0x1000 it is set
                                     // up again (Fld_InitAnim)
     s32             id;             // what set it up, the argument of Fld_CallMapProgram: 0 not in
                                     // use, < 0 turned off
-    s32             unk_8;          // the rest is the map program's (BIN\CDSTG.BIN): the
-    s32             unk_C;          // widths of its 127 programs' accesses agree
-    s32             unk_10;
-    s16             unk_14;
-    s16             unk_16;
-    s16             unk_18;
-    s16             unk_1A;
-    s16             unk_1C;
-    s16             unk_1E;
+    s32             workA;
+    s32             y;
+    s32             workB;
+    s16             workC;
+    s16             workD;
+    s16             workE;
+    s16             workF;
+    s16             workG;
+    s16             workH;
 } progRec_t;
 
 // one level of the script's loop stack, fldMap.loops (Fld_ScrWhile; invented names, R7)

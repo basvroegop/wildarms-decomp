@@ -22,7 +22,7 @@ void Map_StartFlierSource( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -32,10 +32,10 @@ void Map_StartFlierSource( s32 id )
 ================
 Map_StepFlierSource
 
-Step handler (a record turned off is freed): every 16 frames (unk_10) the first free record
+Step handler (a record turned off is freed): every 16 frames (workB) the first free record
 becomes handler 2, at a random angle from 256..1023 200 out from the screen's middle, in 16ths
-(unk_8, unk_C), with its own animation record (resource 401, entry 0) there, and a step (unk_14,
-unk_16) of 32, 64 or 96 / 4096 along a random angle from 320..831
+(workA, y), with its own animation record (resource 401, entry 0) there, and a step (workC,
+workD) of 32, 64 or 96 / 4096 along a random angle from 320..831
 ================
 */
 void Map_StepFlierSource( progRec_t *src )
@@ -49,50 +49,50 @@ void Map_StepFlierSource( progRec_t *src )
         src->id = 0;
         return;
     }
-    if ( !( src->unk_10 & 0xF ) ) {
+    if ( !( src->workB & 0xF ) ) {
         rec = mapRecs;
         for ( i = 0; i < 32; i++, rec++ ) {
             if ( rec->id == 0 ) {
                 rec->id = 2;
                 angle = mainIface->rand() % 768 + 256;
-                rec->unk_8 = ( mainIface->layers[0]->scrollX + 160 -
+                rec->workA = ( mainIface->layers[0]->scrollX + 160 -
                                mainIface->rsin( angle ) * 200 / 4096 ) * 16;
-                rec->unk_C = ( mainIface->layers[0]->scrollY + 160 +
+                rec->y = ( mainIface->layers[0]->scrollY + 160 +
                                mainIface->rcos( angle ) * 200 / 4096 ) * 16;
                 rec->anim = &mapRecAnims[i];
                 rec->anim->flags = 0x1000;
                 rec->anim->depth = 0;
                 rec->anim->resId = 401;
                 rec->anim->entry = 0;
-                rec->anim->pos.vx = rec->unk_8 / 16 - mainIface->layers[0]->scrollX - 160;
-                rec->anim->pos.vy = rec->unk_C / 16 - mainIface->layers[0]->scrollY - 120;
+                rec->anim->pos.vx = rec->workA / 16 - mainIface->layers[0]->scrollX - 160;
+                rec->anim->pos.vy = rec->y / 16 - mainIface->layers[0]->scrollY - 120;
                 rec->anim->pos.vz = 0;
                 angle = mainIface->rand() % 512 + 320;
                 speed = ( mainIface->rand() % 3 + 1 ) * 32;
-                rec->unk_14 = speed * mainIface->rsin( angle ) / 4096;
-                rec->unk_16 = speed * mainIface->rcos( angle ) / 4096;
+                rec->workC = speed * mainIface->rsin( angle ) / 4096;
+                rec->workD = speed * mainIface->rcos( angle ) / 4096;
                 break;
             }
         }
     }
-    src->unk_10++;
+    src->workB++;
 }
 
 /*
 ================
 Map_StepFlier
 
-Step handler of a flier Map_StepFlierSource started: the record's place (unk_8, unk_C, in 16ths)
-moves by its step (unk_14 right, unk_16 up) and its animation follows it on the screen; the record
+Step handler of a flier Map_StepFlierSource started: the record's place (workA, y, in 16ths)
+moves by its step (workC right, workD up) and its animation follows it on the screen; the record
 ends past x 180
 ================
 */
 void Map_StepFlier( progRec_t *rec )
 {
-    rec->unk_8 += rec->unk_14;
-    rec->unk_C -= rec->unk_16;
-    rec->anim->pos.vx = rec->unk_8 / 16 - mainIface->layers[0]->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_C / 16 - mainIface->layers[0]->scrollY - 120;
+    rec->workA += rec->workC;
+    rec->y -= rec->workD;
+    rec->anim->pos.vx = rec->workA / 16 - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->y / 16 - mainIface->layers[0]->scrollY - 120;
     if ( rec->anim->pos.vx >= 180 ) {
         rec->id = 0;
     }
@@ -103,8 +103,8 @@ void Map_StepFlier( progRec_t *rec )
 Map_StartFadingTrio
 
 Three that come up out of the dark, draw together and fade again. Start handler: takes the first
-three free records for handler n (unk_10 cleared), placed k / 1..3 of the way along a line at
-angle 0x400, 48 long, from (196, 824) (in 16ths, unk_8 and unk_C), with a step (unk_14, unk_16) of
+three free records for handler n (workB cleared), placed k / 1..3 of the way along a line at
+angle 0x400, 48 long, from (196, 824) (in 16ths, workA and y), with a step (workC, workD) of
 1 / 16 of the way back, and each its own animation record (resource 401, mode 1, entry k, black)
 there; k is the count of records taken so far plus one
 ================
@@ -123,12 +123,12 @@ void Map_StartFadingTrio( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_10 = 0;
-            rec->unk_8 = ( 196 - ( count + 1 ) * 48 * mainIface->rsin( 0x400 ) / 4096 ) * 16;
+            rec->workB = 0;
+            rec->workA = ( 196 - ( count + 1 ) * 48 * mainIface->rsin( 0x400 ) / 4096 ) * 16;
             // rsin again, as retail (rcos may have been meant)
-            rec->unk_C = ( ( count + 1 ) * 48 * mainIface->rsin( 0x400 ) / 4096 + 824 ) * 16;
-            rec->unk_14 = ( 196 - rec->unk_8 / 16 ) / 16;
-            rec->unk_16 = ( 824 - rec->unk_C / 16 ) / 16;
+            rec->y = ( ( count + 1 ) * 48 * mainIface->rsin( 0x400 ) / 4096 + 824 ) * 16;
+            rec->workC = ( 196 - rec->workA / 16 ) / 16;
+            rec->workD = ( 824 - rec->y / 16 ) / 16;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1008;
             rec->anim->r = 0;
@@ -137,8 +137,8 @@ void Map_StartFadingTrio( s32 n )
             rec->anim->depth = 1;
             rec->anim->resId = 401;
             rec->anim->entry = count + 1;
-            rec->anim->pos.vx = rec->unk_8 / 16 - mainIface->layers[0]->scrollX - 160;
-            rec->anim->pos.vy = rec->unk_C / 16 - mainIface->layers[0]->scrollY - 120;
+            rec->anim->pos.vx = rec->workA / 16 - mainIface->layers[0]->scrollX - 160;
+            rec->anim->pos.vy = rec->y / 16 - mainIface->layers[0]->scrollY - 120;
             rec->anim->pos.vz = 0;
             count++;
         }
@@ -151,8 +151,8 @@ Map_StepFadingTrio
 
 Step handler of Map_StartFadingTrio's records: unless the debug view, a battle, a screen or the
 menu is on, and while script variable 0 is set, the animation sits at the record's place; for 256
-frames (unk_10) it brightens by 2 a frame up to 32 and the place moves by the step (unk_14,
-unk_16), then it darkens by 4 a frame down to 0
+frames (workB) it brightens by 2 a frame up to 32 and the place moves by the step (workC,
+workD), then it darkens by 4 a frame down to 0
 ================
 */
 void Map_StepFadingTrio( progRec_t *rec )
@@ -163,22 +163,22 @@ void Map_StepFadingTrio( progRec_t *rec )
     if ( mainIface->script->vars[0].n == 0 ) {
         return;
     }
-    rec->anim->pos.vx = rec->unk_8 / 16 - mainIface->layers[0]->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_C / 16 - mainIface->layers[0]->scrollY - 120;
-    if ( rec->unk_10 < 256 ) {
+    rec->anim->pos.vx = rec->workA / 16 - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->y / 16 - mainIface->layers[0]->scrollY - 120;
+    if ( rec->workB < 256 ) {
         if ( rec->anim->r < 32 ) {
             rec->anim->r += 2;
             rec->anim->g += 2;
             rec->anim->b += 2;
         }
-        rec->unk_8 += rec->unk_14;
-        rec->unk_C += rec->unk_16;
+        rec->workA += rec->workC;
+        rec->y += rec->workD;
     } else if ( rec->anim->r != 0 ) {
         rec->anim->r -= 4;
         rec->anim->g -= 4;
         rec->anim->b -= 4;
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
@@ -186,7 +186,7 @@ void Map_StepFadingTrio( progRec_t *rec )
 Map_StartCaption
 
 Start handler: takes the first free record for handler n, without an animation and with its
-brightness unk_10 cleared, and sets up both buffers' sprite (72 x 24, black, semi-transparent) and
+brightness workB cleared, and sets up both buffers' sprite (72 x 24, black, semi-transparent) and
 its draw mode (dithered, drawing to the display area allowed; as cdstg077's Map_StartCaption)
 ================
 */
@@ -202,7 +202,7 @@ void Map_StartCaption( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             // RULE-EXCEPTION: R31, setSprt and setSemiTrans store the length alone (sb) and the
             // code twice; retail writes the whole tag word, length 4 and no link, then code 0x66
             for ( buf = 0; buf < 2; buf++ ) {
@@ -225,7 +225,7 @@ void Map_StartCaption( s32 n )
 Map_StepCaption
 
 Step handler of Map_StartCaption's record: unless a battle is on, the buffer's sprite at (216,
-184) from the view's origin, at grey unk_10, and its draw mode into entry 1 of the fifth ordering
+184) from the view's origin, at grey workB, and its draw mode into entry 1 of the fifth ordering
 table; the grey goes up by one a frame to 128 (as cdstg077's Map_StepCaption)
 ================
 */
@@ -244,11 +244,11 @@ void Map_StepCaption( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     sprt = &captions[buf];
     setXY0( sprt, x + 216, y + 184 );
-    setRGB0( sprt, rec->unk_10, rec->unk_10, rec->unk_10 );
+    setRGB0( sprt, rec->workB, rec->workB, rec->workB );
     addPrim( ot, sprt );
     addPrim( ot, &captionModes[buf] );
-    if ( rec->unk_10 < 128 ) {
-        rec->unk_10++;
+    if ( rec->workB < 128 ) {
+        rec->workB++;
     }
 }
 

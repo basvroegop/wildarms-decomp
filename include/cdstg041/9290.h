@@ -32,7 +32,7 @@ extern mapHandler_t         mapHandlers[7]; // the program's effects, by number
 
 // this unit's .data (still asm)
 extern s16                  sinkerXs[3];    // the x of Map_StartSinkers's animations
-extern s16                  sinkerDelays[3]; // the unk_10 of its records
+extern s16                  sinkerDelays[3]; // the workB of its records
 extern progRec_t            mapRecs[32];    // the effects that run
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

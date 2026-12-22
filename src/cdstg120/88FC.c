@@ -159,7 +159,7 @@ void Map_HurtParty( void )
 ================
 Map_StartLeaderBlink
 
-Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+Puts id into the first free record of the map's 32 (id 0), without an animation and with workB
 cleared
 ================
 */
@@ -173,7 +173,7 @@ void Map_StartLeaderBlink( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -197,12 +197,12 @@ void Map_StepLeaderBlink( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 & 1 ) {
+    if ( rec->workB & 1 ) {
         game->places[0].body.flags |= BODYF_IN_VIEW;
     } else {
         game->places[0].body.flags &= ~BODYF_IN_VIEW;
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*

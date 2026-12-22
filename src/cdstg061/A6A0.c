@@ -78,15 +78,15 @@ void Map_StartActorBounce( s32 n )
             rec->id = n;
             rec->anim = NULL;
             actor = Map_FindActor( mainIface->script->vars[0].n );
-            rec->unk_8 = mainIface->actors[actor].body.x;
-            rec->unk_C = mainIface->actors[actor].body.z;
-            rec->unk_14 = 0;
-            rec->unk_16 = 0;
-            rec->unk_18 = 0x380;
-            rec->unk_1C = 0;
-            rec->unk_1E = -128;
-            rec->unk_1A = mainIface->script->vars[1].n;
-            rec->unk_10 = 0;
+            rec->workA = mainIface->actors[actor].body.x;
+            rec->y = mainIface->actors[actor].body.z;
+            rec->workC = 0;
+            rec->workD = 0;
+            rec->workE = 0x380;
+            rec->workG = 0;
+            rec->workH = -128;
+            rec->workF = mainIface->script->vars[1].n;
+            rec->workB = 0;
             return;
         }
     }
@@ -98,7 +98,9 @@ Map_StepActorBounce
 
 Step handler of Map_StartActorBounce's record: moves the actor of kind script variable 0 along the
 bounce. Each landing (896) requests system sound 22 and halves the bounce; it ends once the bounce
-is gone
+is gone. The record keeps the start in workA / y, the way gone in workC / workD and the speeds in
+workF / workG (all but the start in 16ths), the next bounce's speed in workH; workE is worked out
+but never used. workB is not used either
 ================
 */
 void Map_StepActorBounce( progRec_t *rec )
@@ -108,20 +110,20 @@ void Map_StepActorBounce( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_14 += rec->unk_1A;
-    rec->unk_16 += rec->unk_1C += 4;
-    if ( rec->unk_16 > 0x380 ) {
+    rec->workC += rec->workF;
+    rec->workD += rec->workG += 4;
+    if ( rec->workD > 0x380 ) {
         mainIface->requests = MAPREQ_SOUND | 0x16;
-        rec->unk_16 = 0x380;
-        rec->unk_1C = rec->unk_1E = rec->unk_1E / 2;
-        rec->unk_18 /= 3;
-        if ( rec->unk_1C == 0 ) {
+        rec->workD = 0x380;
+        rec->workG = rec->workH = rec->workH / 2;
+        rec->workE /= 3;
+        if ( rec->workG == 0 ) {
             rec->id = 0;
         }
     }
     actor = Map_FindActor( mainIface->script->vars[0].n );
-    mainIface->actors[actor].body.x = rec->unk_8 + rec->unk_14 / 16;
-    mainIface->actors[actor].body.z = rec->unk_C + rec->unk_16 / 16;
+    mainIface->actors[actor].body.x = rec->workA + rec->workC / 16;
+    mainIface->actors[actor].body.z = rec->y + rec->workD / 16;
 }
 
 /*
@@ -144,10 +146,10 @@ void Map_StartActorWalkOff( s32 n )
             rec->id = n;
             rec->anim = NULL;
             actor = Map_FindActor( mainIface->script->vars[0].n );
-            rec->unk_8 = mainIface->actors[actor].body.x;
-            rec->unk_C = mainIface->actors[actor].body.z;
-            rec->unk_10 = 0;
-            rec->unk_18 = 0;
+            rec->workA = mainIface->actors[actor].body.x;
+            rec->y = mainIface->actors[actor].body.z;
+            rec->workB = 0;
+            rec->workE = 0;
             return;
         }
     }
@@ -158,8 +160,8 @@ void Map_StartActorWalkOff( s32 n )
 Map_StepActorWalkOff
 
 Step handler of Map_StartActorWalkOff's record: after 60 frames (state 0) the actor of kind script
-variable 0 goes to layer 0, then (state 1) walks right by 4 until past 688, where it gets
-state 8 and the record ends
+variable 0 goes to layer 0, then (state 1) walks right by 4 until past 688, where it gets state 8
+and the record ends. The state is workB, the frame count workE; the start in workA / y is not used
 ================
 */
 void Map_StepActorWalkOff( progRec_t *rec )
@@ -170,11 +172,11 @@ void Map_StepActorWalkOff( progRec_t *rec )
         return;
     }
     actor = Map_FindActor( mainIface->script->vars[0].n );
-    switch ( rec->unk_10 ) {
+    switch ( rec->workB ) {
     case 0:
-        if ( ++rec->unk_18 > 60 ) {
+        if ( ++rec->workE > 60 ) {
             mainIface->actors[actor].body.layer = 0;
-            rec->unk_10 = 1;
+            rec->workB = 1;
         }
         break;
     case 1:

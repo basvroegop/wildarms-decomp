@@ -450,12 +450,12 @@ void Map_StartDiagonalFallers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_14 = ( mainIface->rsin( 0x600 ) << 2 )
+            rec->workC = ( mainIface->rsin( 0x600 ) << 2 )
                           * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
-            rec->unk_16 = ( mainIface->rsin( 0x600 ) << 2 )
+            rec->workD = ( mainIface->rsin( 0x600 ) << 2 )
                           * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
+            rec->workF = 0;
+            rec->workG = 0;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 0;
@@ -474,8 +474,8 @@ void Map_StartDiagonalFallers( s32 n )
 Map_StepDiagonalFallers
 
 Step handler of Map_StartDiagonalFallers' records: unless the debug view, a battle, a screen or
-the menu is on, the record's animation drifts left by unk_14 and down by unk_16 (in 16ths; the
-fractions kept in unk_1A, unk_1C); once it is past the bottom or the left edge, it starts again at
+the menu is on, the record's animation drifts left by workC and down by workD (in 16ths; the
+fractions kept in workF, workG); once it is past the bottom or the left edge, it starts again at
 a random x along the top, or ends if the record is turned off
 ================
 */
@@ -484,12 +484,12 @@ void Map_StepDiagonalFallers( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_1A -= rec->unk_14;
-    rec->unk_1C += rec->unk_16;
-    rec->anim->pos.vx += rec->unk_1A >> 4;
-    rec->anim->pos.vy += rec->unk_1C >> 4;
-    rec->unk_1A &= 0xF;
-    rec->unk_1C &= 0xF;
+    rec->workF -= rec->workC;
+    rec->workG += rec->workD;
+    rec->anim->pos.vx += rec->workF >> 4;
+    rec->anim->pos.vy += rec->workG >> 4;
+    rec->workF &= 0xF;
+    rec->workG &= 0xF;
     if ( rec->anim->pos.vy > 120 || rec->anim->pos.vx < -160 ) {
         if ( rec->id < 0 ) {
             rec->id = 0;
@@ -519,7 +519,7 @@ void Map_StartLeaderLight( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == ABS( n ) ) {
             rec->id = n;
-            rec->unk_8 = 0;
+            rec->workA = 0;
             return;
         }
     }
@@ -528,7 +528,7 @@ void Map_StartLeaderLight( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
+            rec->workA = 0;
             if ( leaderLightReady == 0 ) {
                 // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes
                 // the whole tag word, length 9 and no link, then the code
@@ -557,7 +557,7 @@ void Map_StartLeaderLight( s32 n )
 ================
 Map_StepLeaderLight
 
-Step handler of Map_StartLeaderLight's record: unless a battle is on, and while unk_8 is 0, adds
+Step handler of Map_StartLeaderLight's record: unless a battle is on, and while workA is 0, adds
 both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party leader on the
 screen
 
@@ -584,7 +584,7 @@ void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_8 == 0 ) {
+    if ( rec->workA == 0 ) {
         leader = mainIface->gameState->leader;
         x = leader->body.x - mainIface->layers[0]->scrollX + mainIface->settings->screenX;
         y = leader->body.z - mainIface->layers[0]->scrollY - 8 + mainIface->settings->screenY;
@@ -603,9 +603,9 @@ void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTintTimeline
 
-Start handler: a record of handler n has its counter unk_8 cleared; else the first free record
-takes handler n (unk_8 cleared) and the map's tint (mapTint) stops (its components at 0), layer
-record 0 getting flags 0x3. A record of handler 3 gets unk_8 1
+Start handler: a record of handler n has its counter workA cleared; else the first free record
+takes handler n (workA cleared) and the map's tint (mapTint) stops (its components at 0), layer
+record 0 getting flags 0x3. A record of handler 3 gets workA 1
 ================
 */
 void Map_StartTintTimeline( s32 n )
@@ -633,11 +633,11 @@ void Map_StartTintTimeline( s32 n )
     }
     rec = mapRecs;
     if ( found != -1 ) {
-        rec[found].unk_8 = 0;
+        rec[found].workA = 0;
     } else if ( slot != -1 ) {
         rec[slot].id = n;
         rec[slot].anim = NULL;
-        rec[slot].unk_8 = 0;
+        rec[slot].workA = 0;
         mainIface->tint->on = 0;
         mainIface->tint->r = 0;
         mainIface->tint->g = 0;
@@ -647,7 +647,7 @@ void Map_StartTintTimeline( s32 n )
         mainIface->layers[0]->flags |= 3;
     }
     if ( other != -1 ) {
-        mapRecs[other].unk_8 = 1;
+        mapRecs[other].workA = 1;
     }
 }
 
@@ -656,7 +656,7 @@ void Map_StartTintTimeline( s32 n )
 Map_StepTintTimeline
 
 Step handler of Map_StartTintTimeline's record: unless the debug view, a battle, a screen or the
-menu is on (a record turned off is freed), a timeline in frames (unk_8): at 0 the map's tint
+menu is on (a record turned off is freed), a timeline in frames (workA): at 0 the map's tint
 (mapTint) starts towards grey 128 and the record viewClip is cleared; at 1080 the fade goes
 towards 64, at 1400 towards black; at 1416 towards grey 128 again, viewClip gets 2 and 0x60, 0x60,
 and the record of handler 3 has its counter cleared; at 1432 the fade stops at grey 128, layer
@@ -675,7 +675,7 @@ void Map_StepTintTimeline( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    switch ( rec->unk_8 ) {
+    switch ( rec->workA ) {
     case 0:
         mainIface->tint->on = 1;
         mainIface->tint->rTo = 128;
@@ -714,7 +714,7 @@ void Map_StepTintTimeline( progRec_t *rec )
         other = mapRecs;
         for ( i = 0; i < 32; i++, other++ ) {
             if ( other->id == 3 ) {
-                other->unk_8 = 0;
+                other->workA = 0;
                 break;
             }
         }
@@ -728,7 +728,7 @@ void Map_StepTintTimeline( progRec_t *rec )
         rec->id = 0;
         break;
     }
-    rec->unk_8++;
+    rec->workA++;
 }
 
 /*

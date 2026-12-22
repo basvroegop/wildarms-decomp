@@ -9,8 +9,8 @@
 ================
 Map_StartLeaderLight
 
-Start handler: a record already running handler |n| takes n (a negative n turns it off) with unk_8
-cleared. Else the first free record takes n, without an animation and with unk_8 cleared, and the
+Start handler: a record already running handler |n| takes n (a negative n turns it off) with workA
+cleared. Else the first free record takes n, without an animation and with workA cleared, and the
 first time (leaderLightReady) both buffers' two semi-transparent quads are set up: 96 x 96 texels
 each, side by side in the texture, the first in mode 2 and the second in mode 1
 ================
@@ -26,7 +26,7 @@ void Map_StartLeaderLight( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == ABS( n ) ) {
             rec->id = n;
-            rec->unk_8 = 0;
+            rec->workA = 0;
             return;
         }
     }
@@ -35,7 +35,7 @@ void Map_StartLeaderLight( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
+            rec->workA = 0;
             if ( leaderLightReady != 0 ) {
                 return;
             }
@@ -65,7 +65,7 @@ void Map_StartLeaderLight( s32 n )
 ================
 Map_StepLeaderLight
 
-Step handler of Map_StartLeaderLight's record: unless a battle is on, and while unk_8 is 0, adds
+Step handler of Map_StartLeaderLight's record: unless a battle is on, and while workA is 0, adds
 both quads of the buffer to ordering table 3 (entry 1), 96 x 96 around the party leader on the
 screen
 
@@ -92,7 +92,7 @@ void Map_StepLeaderLight( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_8 == 0 ) {
+    if ( rec->workA == 0 ) {
         leader = mainIface->gameState->leader;
         x = leader->body.x - mainIface->layers[0]->scrollX + mainIface->settings->screenX;
         y = leader->body.z - mainIface->layers[0]->scrollY - 8 + mainIface->settings->screenY;

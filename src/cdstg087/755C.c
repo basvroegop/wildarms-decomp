@@ -101,7 +101,7 @@ Map_StartActorGlide
 
 Start handler: takes the first free record for handler n, without an animation, at the place of
 the actor of the kind in script variable 0 (in 16ths), with a step of 12 in the direction of
-script variable 1 (unk_14 its sine, unk_16 its cosine part)
+script variable 1 (workC its sine, workD its cosine part)
 ================
 */
 void Map_StartActorGlide( s32 n )
@@ -117,11 +117,11 @@ void Map_StartActorGlide( s32 n )
             rec->id = n;
             rec->anim = NULL;
             actor = Map_FindActor( mainIface->script->vars[0].n );
-            rec->unk_8 = mainIface->actors[actor].body.x << 4;
-            rec->unk_C = mainIface->actors[actor].body.z << 4;
+            rec->workA = mainIface->actors[actor].body.x << 4;
+            rec->y = mainIface->actors[actor].body.z << 4;
             dir = mainIface->script->vars[1].n;
-            rec->unk_14 = mainIface->rsin( dir ) * 12 / 4096;
-            rec->unk_16 = mainIface->rcos( dir ) * 12 / 4096;
+            rec->workC = mainIface->rsin( dir ) * 12 / 4096;
+            rec->workD = mainIface->rcos( dir ) * 12 / 4096;
             return;
         }
     }
@@ -133,7 +133,7 @@ Map_StepActorGlide
 
 Step handler of Map_StartActorGlide's record: unless a battle or a screen is on, puts the actor of
 the kind in script variable 0 at the record's place, then moves the place by its step; below x
-0x130 (in 16ths), or with a negative id, the record ends
+0x130 (in 16ths), or with a negative id, the record ends. The place is workA / y, in 16ths
 ================
 */
 void Map_StepActorGlide( progRec_t *rec )
@@ -145,11 +145,11 @@ void Map_StepActorGlide( progRec_t *rec )
     }
     if ( rec->id >= 0 ) {
         actor = Map_FindActor( mainIface->script->vars[0].n );
-        mainIface->actors[actor].body.x = rec->unk_8 / 16;
-        mainIface->actors[actor].body.z = rec->unk_C / 16;
-        rec->unk_8 += rec->unk_14;
-        rec->unk_C += rec->unk_16;
-        if ( rec->unk_8 >= 0x130 ) {
+        mainIface->actors[actor].body.x = rec->workA / 16;
+        mainIface->actors[actor].body.z = rec->y / 16;
+        rec->workA += rec->workC;
+        rec->y += rec->workD;
+        if ( rec->workA >= 0x130 ) {
             return;
         }
     }

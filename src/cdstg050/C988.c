@@ -10,7 +10,7 @@
 ================
 Map_StartScreenFrame
 
-Start handler: takes the first free record for handler n with its brightness unk_10 at 0, and sets
+Start handler: takes the first free record for handler n with its brightness workB at 0, and sets
 up both buffers' three semi-transparent sprites (one 256 x 240, two 32 x 240, all from v 8), their
 draw mode and two texture windows (a 16-wide strip and the whole page)
 ================
@@ -28,7 +28,7 @@ void Map_StartScreenFrame( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             // RULE-EXCEPTION: R31, setSprt and setSemiTrans store the length alone (sb) and the
             // code twice; retail writes the whole tag word, length 4 and no link, then code 0x66
             for ( buf = 0; buf < 2; buf++ ) {
@@ -88,17 +88,17 @@ void Map_StepScreenFrame( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     if ( mainIface->script->vars[0].n == 0 ) {
-        bright = rec->unk_10;
+        bright = rec->workB;
         if ( bright < 0xC0 ) {
-            rec->unk_10 = bright + 2;
+            rec->workB = bright + 2;
         }
     } else {
-        if ( rec->unk_10 < 0 ) {
+        if ( rec->workB < 0 ) {
             rec->id = 0;
             return;
         }
-        bright = rec->unk_10;
-        rec->unk_10 -= 2;
+        bright = rec->workB;
+        rec->workB -= 2;
     }
     sprt = &frameWides[buf];
     setXY0( sprt, x + 32, y );

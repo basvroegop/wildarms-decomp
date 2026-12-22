@@ -207,10 +207,10 @@ void Map_StartLightBeams( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
-            rec->unk_18 = 0;
-            rec->unk_1E = 0;
+            rec->workF = 0;
+            rec->workG = 0;
+            rec->workE = 0;
+            rec->workH = 0;
             // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
@@ -245,8 +245,9 @@ void Map_StartLightBeams( s32 n )
 Map_StepLightBeams
 
 Step handler of Map_StartLightBeams' record: unless a battle is on (a record turned off is freed),
-places the six quads at their corners of lightBeamCorners about the view's origin and adds them and
-their draw mode to entry 1 of the fourth ordering table
+places the six quads at their corners of lightBeamCorners about the view's origin and adds them
+and their draw mode to entry 1 of the fourth ordering table. The record's counters workE .. workH
+are cleared but not used
 ================
 */
 void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf )

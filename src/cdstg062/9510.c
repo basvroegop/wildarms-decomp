@@ -112,7 +112,7 @@ Map_StartFloatLayers
 
 Two sets of large sprites float past, one behind the map and one before it, with a blue tile
 behind them. Start handler: unless a record already runs handler 1, takes the first free record
-for handler n (unk_8, unk_C cleared) and sets up both buffers' two sets of four 144 x 112 sprites
+for handler n (workA, y cleared) and sets up both buffers' two sets of four 144 x 112 sprites
 (their places floatSpots scaled by 16, every other one from v 112), their draw modes and a blue
 semi-transparent tile over the screen
 ================
@@ -137,8 +137,8 @@ void Map_StartFloatLayers( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
+            rec->workA = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, setSprt / setTile and setSemiTrans store the length alone
             // (sb) and the code twice; retail writes the whole tag word and the code once
             for ( buf = 0; buf < 2; buf++ ) {

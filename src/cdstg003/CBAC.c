@@ -10,8 +10,8 @@
 Map_StartSpriteField
 
 Start handler: unless a record already runs handler 1, takes the first 15 free records for handler
-n, one per place of fieldSprites (its index in unk_10, x and y in 16ths in unk_8 and unk_C, its kind
-in unk_1A), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with the
+n, one per place of fieldSprites (its index in workB, x and y in 16ths in workA and y, its kind
+in workF), and sets up both buffers' sprite for each: a semi-transparent POLY_FT4 with the
 texture area of its kind
 ================
 */
@@ -39,11 +39,11 @@ void Map_StartSpriteField( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = count;
-            rec->unk_8 = fieldSprites[count].x << 4;
-            rec->unk_C = fieldSprites[count].y << 4;
+            rec->workB = count;
+            rec->workA = fieldSprites[count].x << 4;
+            rec->y = fieldSprites[count].y << 4;
             kind = fieldSprites[count].kind;
-            rec->unk_1A = kind;
+            rec->workF = kind;
             // RULE-EXCEPTION: R31, setPolyFT4 stores the length alone (sb); retail writes the
             // whole tag word, length 9 and no link, then code 0x2D
             for ( buf = 0; buf < 2; buf++ ) {
@@ -74,20 +74,20 @@ INCLUDE_ASM("asm/cdstg003/nonmatchings/CBAC", Map_StepSpriteField);
 Map_StepSpriteField
 
 Step handler of Map_StartSpriteField's records: the buffer's sprite of the record's place at its
-(unk_8, unk_C) / 16 less (128, 64) from the view's origin, the size of its kind's texture area,
+(workA, y) / 16 less (128, 64) from the view's origin, the size of its kind's texture area,
 into entry 511 of the first ordering table; unless the menu is on the place moves against the
 player's step (times 16, plus 4), wrapping at 0x1C00 and 0x1400 (a record turned off is freed)
 
 Parked: cdstg020's Map_StepSpriteField with flag 0x4 instead of 0x404. The constant association is
-solved (div - 128 + x keeps x - 128 together; unk_8 - 4 - step * 16 keeps step * 16 + 4); what is
-left is one instruction: retail loads kind (unk_1A) right after unk_10 into the register it
+solved (div - 128 + x keeps x - 128 together; workA - 4 - step * 16 keeps step * 16 + 4); what is
+left is one instruction: retail loads kind (workF) right after workB into the register it
 shifts in place (t0), this source later into another (v1), which costs a delay slot. All
 declaration orders, kind first, kind as s16 (loads early but sign-extends) were compiled
 Lane 105: kind's register follows the evaluation order of x1, not kind's statement: retail
 loads w (kind * 8) after x1's division, so the sum came first; with w first (w + ( ... )), the
 draft's, GCC gives kind v1 and the load sits late. 54 term orders of x1 compiled: sum-first
 spellings give kind t0 (retail's x and y registers too) but fold reassociates the sum (x - 128
-no longer shared); the closest, x + ( rec->unk_8 / 16 - 128 ) + w, is one operand order off
+no longer shared); the closest, x + ( rec->workA / 16 - 128 ) + w, is one operand order off
 (not adopted: not a spelling anyone writes beside x0's). setXYWH (any x0 spelling): worse.
 ================
 */
@@ -106,31 +106,31 @@ void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    poly = &fieldSpritePrims[buf][rec->unk_10];
-    kind = rec->unk_1A;
+    poly = &fieldSpritePrims[buf][rec->workB];
+    kind = rec->workF;
     setXY4( poly,
-            rec->unk_8 / 16 - 128 + x, rec->unk_C / 16 - 64 + y,
-            fieldSpriteAreas[kind].w + ( rec->unk_8 / 16 - 128 + x ), rec->unk_C / 16 - 64 + y,
-            rec->unk_8 / 16 - 128 + x, fieldSpriteAreas[kind].h + ( rec->unk_C / 16 - 64 + y ),
-            fieldSpriteAreas[kind].w + ( rec->unk_8 / 16 - 128 + x ),
-            fieldSpriteAreas[kind].h + ( rec->unk_C / 16 - 64 + y ) );
+            rec->workA / 16 - 128 + x, rec->y / 16 - 64 + y,
+            fieldSpriteAreas[kind].w + ( rec->workA / 16 - 128 + x ), rec->y / 16 - 64 + y,
+            rec->workA / 16 - 128 + x, fieldSpriteAreas[kind].h + ( rec->y / 16 - 64 + y ),
+            fieldSpriteAreas[kind].w + ( rec->workA / 16 - 128 + x ),
+            fieldSpriteAreas[kind].h + ( rec->y / 16 - 64 + y ) );
     addPrim( ot, poly );
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
-    rec->unk_8 = rec->unk_8 - 4 - mainIface->gameState->player->stepX * 16;
-    rec->unk_C = rec->unk_C - 4 - mainIface->gameState->player->stepZ * 16;
-    if ( rec->unk_8 > 0x1C00 ) {
-        rec->unk_8 -= 0x1C00;
+    rec->workA = rec->workA - 4 - mainIface->gameState->player->stepX * 16;
+    rec->y = rec->y - 4 - mainIface->gameState->player->stepZ * 16;
+    if ( rec->workA > 0x1C00 ) {
+        rec->workA -= 0x1C00;
     }
-    if ( rec->unk_8 < 0 ) {
-        rec->unk_8 += 0x1C00;
+    if ( rec->workA < 0 ) {
+        rec->workA += 0x1C00;
     }
-    if ( rec->unk_C > 0x1400 ) {
-        rec->unk_C -= 0x1400;
+    if ( rec->y > 0x1400 ) {
+        rec->y -= 0x1400;
     }
-    if ( rec->unk_C < 0 ) {
-        rec->unk_C += 0x1400;
+    if ( rec->y < 0 ) {
+        rec->y += 0x1400;
     }
 }
 #endif
@@ -159,7 +159,7 @@ void Map_SetRecordAnim( progRec_t *rec, s32 i, s32 depth, s32 entry )
 ================
 Map_FillTrailRecs
 
-Every free record becomes a riser (handler 4, not running: unk_18 0) with animation record i
+Every free record becomes a riser (handler 4, not running: workE 0) with animation record i
 (entry 12) in the middle of the screen
 ================
 */
@@ -172,7 +172,7 @@ void Map_FillTrailRecs( void )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = 4;
-            rec->unk_18 = 0;
+            rec->workE = 0;
             Map_SetRecordAnim( rec, i, 0, 12 );
             rec->anim->pos.vx = 320;
             rec->anim->pos.vy = 240;
@@ -184,8 +184,8 @@ void Map_FillTrailRecs( void )
 ================
 Map_StartOrbiters
 
-Start handler: takes the first two free records for handler n at the party leader's place (unk_14,
-unk_16), each with its own angle (0 and 0x800, unk_18), unk_1C 5 + its number, unk_1E and unk_8
+Start handler: takes the first two free records for handler n at the party leader's place (workC,
+workD), each with its own angle (0 and 0x800, workE), workG 5 + its number, workH and workA
 cleared, and animation record i (entry 6) 24 out from the place along the angle; then the free
 records become risers (Map_FillTrailRecs). The places are spelled A - B - 160 + c, which GCC's
 folder turns into retail's A - B + (c - 160)
@@ -207,16 +207,16 @@ void Map_StartOrbiters( s32 n )
         if ( rec->id == 0 ) {
             angle = count * 0x800;
             rec->id = n;
-            rec->unk_14 = mainIface->gameState->leader->body.x;
-            rec->unk_16 = mainIface->gameState->leader->body.z;
-            rec->unk_1C = count + 5;
-            rec->unk_1E = 0;
-            rec->unk_18 = angle;
-            rec->unk_8 = 0;
+            rec->workC = mainIface->gameState->leader->body.x;
+            rec->workD = mainIface->gameState->leader->body.z;
+            rec->workG = count + 5;
+            rec->workH = 0;
+            rec->workE = angle;
+            rec->workA = 0;
             Map_SetRecordAnim( rec, i, 0, 6 );
-            rec->anim->pos.vx = rec->unk_14 - mainIface->layers[0]->scrollX - 160 +
+            rec->anim->pos.vx = rec->workC - mainIface->layers[0]->scrollX - 160 +
                                 mainIface->rcos( angle ) * 24 / 4096;
-            rec->anim->pos.vy = rec->unk_16 - mainIface->layers[0]->scrollY - 120 +
+            rec->anim->pos.vy = rec->workD - mainIface->layers[0]->scrollY - 120 +
                                 mainIface->rsin( angle ) * 24 / 4096;
             count++;
         }
@@ -250,10 +250,10 @@ s32 Map_IsAnimDone( progRec_t *rec )
 ================
 Map_SpawnTrail
 
-Starts the first record of handler 4 that is not running (unk_18 0) at the place of src's
-animation, in map coordinates (layer record 0's offsets and the half screen added): its
-animation from the start, unk_18 1, and unk_1E 1 when rise is set (Map_StepTrail then moves
-it down by 2 a frame)
+Starts the first record of handler 4 that is not running (workE 0) at the place of src's
+animation, in map coordinates (layer record 0's offsets and the half screen added): its animation
+from the start, workE 1, and workH 1 when rise is set (Map_StepTrail then moves it down by 2 a
+frame). The place goes in workC / workD
 ================
 */
 void Map_SpawnTrail( progRec_t *src, s16 rise )
@@ -265,15 +265,15 @@ void Map_SpawnTrail( progRec_t *src, s16 rise )
     layer = mainIface->layers[0];
     rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->id == 4 && rec->unk_18 == 0 ) {
-            rec->unk_14 = src->anim->pos.vx + layer->scrollX + 160;
-            rec->unk_16 = src->anim->pos.vy + layer->scrollY + 120;
+        if ( rec->id == 4 && rec->workE == 0 ) {
+            rec->workC = src->anim->pos.vx + layer->scrollX + 160;
+            rec->workD = src->anim->pos.vy + layer->scrollY + 120;
             rec->anim->frame = -1;
             rec->anim->hold = 0;
-            rec->unk_18 = 1;
-            rec->unk_1E = 0;
+            rec->workE = 1;
+            rec->workH = 0;
             if ( rise ) {
-                rec->unk_1E = 1;
+                rec->workH = 1;
             }
             return;
         }
@@ -286,11 +286,12 @@ Map_StepOrbiters
 
 Step handler of Map_StartOrbiters' records: unless the debug view, a battle, a screen or the menu
 is on, state 0 waits for Map_IsAnimDone and starts the animation (entry 5); state 1 circles the
-place (unk_14, unk_16) 24 out, the angle unk_18 going down 0x40 a frame, until unk_1C turns are
-done; then (states 2 and 3) it flies off in a straight line from the place, in 16ths, for 64
-frames (the record is freed then). Every 4th frame of a running record Map_SpawnTrail starts a
-riser from it. State 1's places are spelled A - B - 160 + c, which GCC's folder turns into
-retail's A - B + (c - 160)
+place (workC, workD) 24 out, the angle workE going down 0x40 a frame, until workG turns are done;
+then (states 2 and 3) it flies off in a straight line from the place, in 16ths, for 64 frames (the
+record is freed then). Every 4th frame of a running record Map_SpawnTrail starts a riser from it.
+State 1's places are spelled A - B - 160 + c, which GCC's folder turns into retail's A - B + (c -
+160). In states 2 and 3 workF / workG are the step in x and y; workA counts the frames for the
+risers
 ================
 */
 void Map_StepOrbiters( progRec_t *rec )
@@ -302,43 +303,43 @@ void Map_StepOrbiters( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    switch ( rec->unk_1E ) {
+    switch ( rec->workH ) {
     case 0:
         if ( Map_IsAnimDone( rec ) ) {
-            rec->unk_1E = 1;
+            rec->workH = 1;
             rec->anim->frame = -1;
             rec->anim->hold = 0;
             rec->anim->entry = 5;
         }
         break;
     case 1:
-        angle = rec->unk_18;
+        angle = rec->workE;
         rec->anim->pos.vx =
-            rec->unk_14 - layer->scrollX - 160 + mainIface->rcos( angle ) * 24 / 4096;
+            rec->workC - layer->scrollX - 160 + mainIface->rcos( angle ) * 24 / 4096;
         rec->anim->pos.vy =
-            rec->unk_16 - layer->scrollY - 120 + mainIface->rsin( angle ) * 24 / 4096;
-        rec->unk_18 = ( rec->unk_18 - 64 ) & 0xFFF;
-        if ( rec->unk_18 == 0 && --rec->unk_1C == 0 ) {
-            rec->unk_1E = 3;
-            rec->unk_18 = 64;
-            rec->unk_14 = ( rec->unk_14 + 24 ) * 16;
-            rec->unk_16 *= 16;
-            rec->unk_1A = ( 0x3000 - rec->unk_14 ) / 64;
-            rec->unk_1C = ( 0x700 - rec->unk_16 ) / 64;
+            rec->workD - layer->scrollY - 120 + mainIface->rsin( angle ) * 24 / 4096;
+        rec->workE = ( rec->workE - 64 ) & 0xFFF;
+        if ( rec->workE == 0 && --rec->workG == 0 ) {
+            rec->workH = 3;
+            rec->workE = 64;
+            rec->workC = ( rec->workC + 24 ) * 16;
+            rec->workD *= 16;
+            rec->workF = ( 0x3000 - rec->workC ) / 64;
+            rec->workG = ( 0x700 - rec->workD ) / 64;
         }
         break;
     case 2:
     case 3:
-        rec->unk_14 += rec->unk_1A;
-        rec->unk_16 += rec->unk_1C;
-        rec->anim->pos.vx = rec->unk_14 / 16 - layer->scrollX - 160;
-        rec->anim->pos.vy = rec->unk_16 / 16 - layer->scrollY - 120;
-        if ( --rec->unk_18 == 0 ) {
+        rec->workC += rec->workF;
+        rec->workD += rec->workG;
+        rec->anim->pos.vx = rec->workC / 16 - layer->scrollX - 160;
+        rec->anim->pos.vy = rec->workD / 16 - layer->scrollY - 120;
+        if ( --rec->workE == 0 ) {
             rec->id = 0;
         }
         break;
     }
-    if ( !( ++rec->unk_8 & 3 ) && rec->unk_1E != 0 ) {
+    if ( !( ++rec->workA & 3 ) && rec->workH != 0 ) {
         Map_SpawnTrail( rec, 0 );
     }
 }
@@ -348,7 +349,7 @@ void Map_StepOrbiters( progRec_t *rec )
 Map_StartTwinkles
 
 Start handler: takes the first two free records for handler n at the place in script variables 0
-and 1 (unk_14, unk_16), with delays of 20 and 30 frames (unk_18) and animation record i (mode 1,
+and 1 (workC, workD), with delays of 20 and 30 frames (workE) and animation record i (mode 1,
 entry 7) at a random spot by the place on the screen (x 0..31, y 0..47 past it)
 ================
 */
@@ -368,14 +369,14 @@ void Map_StartTwinkles( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_14 = mainIface->script->vars[0].n;
-            rec->unk_16 = mainIface->script->vars[1].n;
-            rec->unk_18 = count * 10 + 20;
+            rec->workC = mainIface->script->vars[0].n;
+            rec->workD = mainIface->script->vars[1].n;
+            rec->workE = count * 10 + 20;
             Map_SetRecordAnim( rec, i, 1, 7 );
             count++;
             rec->anim->pos.vx =
-                rec->unk_14 + ( mainIface->rand() & 0x1F ) - layer->scrollX - 176;
-            rec->anim->pos.vy = rec->unk_16 + mainIface->rand() % 48 - layer->scrollY - 144;
+                rec->workC + ( mainIface->rand() & 0x1F ) - layer->scrollX - 176;
+            rec->anim->pos.vy = rec->workD + mainIface->rand() % 48 - layer->scrollY - 144;
         }
     }
 }
@@ -385,7 +386,7 @@ void Map_StartTwinkles( s32 n )
 Map_StepTwinkles
 
 Step handler of Map_StartTwinkles' records: unless the debug view, a battle, a screen or the menu
-is on, every 20 frames (unk_18) the animation starts again at a new random spot by the record's
+is on, every 20 frames (workE) the animation starts again at a new random spot by the record's
 place (as Map_StartTwinkles places it). A record with a negative id ends
 ================
 */
@@ -401,14 +402,14 @@ void Map_StepTwinkles( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( --rec->unk_18 != 0 ) {
+    if ( --rec->workE != 0 ) {
         return;
     }
-    rec->unk_18 = 20;
+    rec->workE = 20;
     rec->anim->frame = -1;
     rec->anim->hold = 0;
-    rec->anim->pos.vx = rec->unk_14 + ( mainIface->rand() & 0x1F ) - layer->scrollX - 176;
-    rec->anim->pos.vy = rec->unk_16 + mainIface->rand() % 48 - layer->scrollY - 144;
+    rec->anim->pos.vx = rec->workC + ( mainIface->rand() & 0x1F ) - layer->scrollX - 176;
+    rec->anim->pos.vy = rec->workD + mainIface->rand() % 48 - layer->scrollY - 144;
 }
 
 /*
@@ -416,8 +417,8 @@ void Map_StepTwinkles( progRec_t *rec )
 Map_StepTrail
 
 Step handler of the records Map_SpawnTrail starts: unless the debug view, a battle, a screen or
-the menu is on, while running (unk_18) the animation is drawn at the record's place (unk_14,
-unk_16) less layer record 0's offsets and the half screen, moving down by 2 a frame when unk_1E is
+the menu is on, while running (workE) the animation is drawn at the record's place (workC,
+workD) less layer record 0's offsets and the half screen, moving down by 2 a frame when workH is
 1, until it has played (Map_IsAnimDone). A record with a negative id ends
 ================
 */
@@ -433,17 +434,17 @@ void Map_StepTrail( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_18 == 0 ) {
+    if ( rec->workE == 0 ) {
         return;
     }
     if ( Map_IsAnimDone( rec ) ) {
-        rec->unk_18 = 0;
+        rec->workE = 0;
         return;
     }
-    rec->anim->pos.vx = rec->unk_14 - layer->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_16 - layer->scrollY - 120;
-    if ( rec->unk_1E == 1 ) {
-        rec->unk_16 += 2;
+    rec->anim->pos.vx = rec->workC - layer->scrollX - 160;
+    rec->anim->pos.vy = rec->workD - layer->scrollY - 120;
+    if ( rec->workH == 1 ) {
+        rec->workD += 2;
     }
 }
 
@@ -451,7 +452,7 @@ void Map_StepTrail( progRec_t *rec )
 ================
 Map_SetOrbiterStep
 
-The record's step for the angle: unk_1A its cosine / 64, unk_1C its sine times 42 / 4096
+The record's step for the angle: workF its cosine / 64, workG its sine times 42 / 4096
 ================
 */
 void Map_SetOrbiterStep( progRec_t *rec, s16 angle )
@@ -459,8 +460,8 @@ void Map_SetOrbiterStep( progRec_t *rec, s16 angle )
     s32 s;
 
     s = mainIface->rsin( angle );
-    rec->unk_1A = mainIface->rcos( angle ) / 64;
-    rec->unk_1C = s * 42 / 4096;
+    rec->workF = mainIface->rcos( angle ) / 64;
+    rec->workG = s * 42 / 4096;
 }
 
 /*
@@ -468,9 +469,10 @@ void Map_SetOrbiterStep( progRec_t *rec, s16 angle )
 Map_StartOrbiters8
 
 Eight orbiters round the middle of the screen, stepped by Map_StepOrbiters. Start handler: takes
-the first eight free records for handler n, at (0x6E00, 0x3F00) with unk_18 0x40 and unk_1E 2,
-each with the step of its own angle (0x200 apart, Map_SetOrbiterStep) and animation record i
-(entry 5) in the middle of the screen; then the free records become risers (Map_FillTrailRecs)
+the first eight free records for handler n, at (0x6E00, 0x3F00) with workE 0x40 and workH 2, each
+with the step of its own angle (0x200 apart, Map_SetOrbiterStep) and animation record i (entry 5)
+in the middle of the screen; then the free records become risers (Map_FillTrailRecs). The place is
+workC / workD, the step workF / workG; workA counts the frames
 ================
 */
 void Map_StartOrbiters8( s32 n )
@@ -486,14 +488,14 @@ void Map_StartOrbiters8( s32 n )
             break;
         }
         if ( rec->id == 0 ) {
-            rec->unk_14 = 0x6E00;
-            rec->unk_16 = 0x3F00;
-            rec->unk_18 = 0x40;
+            rec->workC = 0x6E00;
+            rec->workD = 0x3F00;
+            rec->workE = 0x40;
             rec->id = n;
-            rec->unk_8 = 0;
-            rec->unk_1E = 2;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
+            rec->workA = 0;
+            rec->workH = 2;
+            rec->workF = 0;
+            rec->workG = 0;
             Map_SetOrbiterStep( rec, count << 9 );
             Map_SetRecordAnim( rec, i, 0, 5 );
             count++;

@@ -60,7 +60,7 @@ INCLUDE_RODATA("asm/cdstg125/nonmatchings/73D8", D_80151940);
 Map_StartScrollScreen
 
 Start handler: unless a record already runs handler 1, takes the first free record for handler n
-(its scroll unk_8, unk_C at 0) and sets up both buffers' screen sprite and its draw mode
+(its scroll workA, y at 0) and sets up both buffers' screen sprite and its draw mode
 ================
 */
 void Map_StartScrollScreen( s32 n )
@@ -81,8 +81,8 @@ void Map_StartScrollScreen( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
+            rec->workA = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, setSprt and setShadeTex( sprt, 1 ) store the length alone (sb)
             // and the code twice; retail writes the whole tag word, length 4 and no link, and code
             // 0x65 once
@@ -104,7 +104,7 @@ void Map_StartScrollScreen( s32 n )
 Map_StepScrollScreen
 
 Step handler of Map_StartScrollScreen's record: adds the screen sprite, its texture scrolled by
-the record's unk_8, unk_C (in 16ths; an odd offset moves the sprite back by one instead), and its
+the record's workA, y (in 16ths; an odd offset moves the sprite back by one instead), and its
 draw mode to the ordering table
 ================
 */
@@ -123,8 +123,8 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    u = rec->unk_8 / 16 % 256;
-    v = rec->unk_C / 16 % 256;
+    u = rec->workA / 16 % 256;
+    v = rec->y / 16 % 256;
     sprt = &scrollScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
@@ -181,7 +181,7 @@ void Map_StepCentreAnim( progRec_t *rec )
 Map_StartCentreSlide
 
 Start handler: takes the first free record for handler n, with its own animation record (resource
-402, entry 2) and a timer of 3200 (unk_10); at 200, 200 unless scriptBlock.unk_54 is set, else at
+402, entry 2) and a timer of 3200 (workB); at 200, 200 unless scriptBlock.unk_54 is set, else at
 the screen's centre
 ================
 */
@@ -194,7 +194,7 @@ void Map_StartCentreSlide( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_10 = 3200;
+            rec->workB = 3200;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1002;
             rec->anim->depth = 1;
@@ -228,9 +228,9 @@ void Map_StepCentreSlide( progRec_t *rec )
         rec->id = 0;
     }
     if ( mainIface->script->unk_54 == 0 && rec->anim->pos.vx > 0 ) {
-        rec->anim->pos.vx = rec->unk_10 / 16;
-        rec->anim->pos.vy = rec->unk_10 / 16;
-        rec->unk_10 -= 4;
+        rec->anim->pos.vx = rec->workB / 16;
+        rec->anim->pos.vy = rec->workB / 16;
+        rec->workB -= 4;
     }
 }
 
@@ -314,7 +314,7 @@ INCLUDE_ASM("asm/cdstg125/nonmatchings/73D8", Map_StepTwinGrids);
 ================
 Map_StartSparkBurst
 
-Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_10
+Puts id into the first free record of the map's 32 (id 0), without an animation and with workB
 cleared
 ================
 */
@@ -328,7 +328,7 @@ void Map_StartSparkBurst( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -339,8 +339,9 @@ void Map_StartSparkBurst( s32 id )
 Map_StepSparkBurst
 
 Step handler: a record turned off (id < 0) is freed; else every other frame gives the first free
-record handler 6 at a random point 200 from the centre (in 16ths), moving out in 32 frames (64
-while scriptBlock.unk_58 is set), with its own animation record (resource 403, entry 20)
+record handler 6 at a random point 200 from the centre (in 16ths), moving in to it in 32 frames
+(64 while scriptBlock.unk_58 is set), with its own animation record (resource 403, entry 20). The
+spark gets its place in workA / y, the step inwards in workC / workD and its frames in workB
 ================
 */
 void Map_StepSparkBurst( progRec_t *rec )
@@ -353,53 +354,53 @@ void Map_StepSparkBurst( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( !( rec->unk_10 & 1 ) ) {
+    if ( !( rec->workB & 1 ) ) {
         spark = mapRecs;
         for ( i = 0; i < 32; i++, spark++ ) {
             if ( spark->id == 0 ) {
                 spark->id = 6;
                 angle = mainIface->rand() & 0xFFF;
-                spark->unk_8 = mainIface->rsin( angle ) * 200 / 4096 * 16;
-                spark->unk_C = mainIface->rcos( angle ) * 200 / 4096 * 16;
+                spark->workA = mainIface->rsin( angle ) * 200 / 4096 * 16;
+                spark->y = mainIface->rcos( angle ) * 200 / 4096 * 16;
                 if ( mainIface->script->unk_58 == 0 ) {
-                    spark->unk_14 = spark->unk_8 / 32;
-                    spark->unk_16 = spark->unk_C / 32;
-                    spark->unk_10 = 32;
+                    spark->workC = spark->workA / 32;
+                    spark->workD = spark->y / 32;
+                    spark->workB = 32;
                 } else {
-                    spark->unk_14 = spark->unk_8 / 64;
-                    spark->unk_16 = spark->unk_C / 64;
-                    spark->unk_10 = 64;
+                    spark->workC = spark->workA / 64;
+                    spark->workD = spark->y / 64;
+                    spark->workB = 64;
                 }
                 spark->anim = &mapRecAnims[i];
                 spark->anim->flags = 0x1002;
                 spark->anim->depth = 3;
                 spark->anim->resId = 403;
                 spark->anim->entry = 20;
-                spark->anim->pos.vx = spark->unk_8 / 16;
-                spark->anim->pos.vy = spark->unk_C / 16;
+                spark->anim->pos.vx = spark->workA / 16;
+                spark->anim->pos.vy = spark->y / 16;
                 spark->anim->pos.vz = 0;
                 break;
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
 ================
 Map_StepBurstSpark
 
-Step handler: moves the record's point (unk_8, unk_C, in 16ths) by -unk_14 / -unk_16 and places
-its animation there, for unk_10 frames; then the record ends
+Step handler: moves the record's point (workA, y, in 16ths) by -workC / -workD and places
+its animation there, for workB frames; then the record ends
 ================
 */
 void Map_StepBurstSpark( progRec_t *rec )
 {
-    rec->unk_8 -= rec->unk_14;
-    rec->unk_C -= rec->unk_16;
-    rec->anim->pos.vx = rec->unk_8 / 16;
-    rec->anim->pos.vy = rec->unk_C / 16;
-    if ( --rec->unk_10 <= 0 ) {
+    rec->workA -= rec->workC;
+    rec->y -= rec->workD;
+    rec->anim->pos.vx = rec->workA / 16;
+    rec->anim->pos.vy = rec->y / 16;
+    if ( --rec->workB <= 0 ) {
         rec->id = 0;
     }
 }

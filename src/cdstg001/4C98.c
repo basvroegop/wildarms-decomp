@@ -119,7 +119,7 @@ INCLUDE_RODATA("asm/cdstg001/nonmatchings/4C98", D_80150518);
 Map_StartTileGrid
 
 Start handler: a record that runs handler 1 switches to handler n; else takes the first free
-record for handler n with its scroll unk_8 / unk_C cleared, and sets up both buffers' 5 x 6 grid
+record for handler n with its scroll workA / y cleared, and sets up both buffers' 5 x 6 grid
 of semi-transparent textured quads (their points gridPoints: 64 apart, from -200, -160) and two
 texture windows (the 128 x 128 tile and the whole page)
 ================
@@ -150,8 +150,8 @@ void Map_StartTileGrid( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
+            rec->workA = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, setPolyFT4 and setSemiTrans store the length alone (sb) and
             // the code twice; retail writes the whole tag word, length 9 and no link, then code
             // 0x2D
@@ -190,7 +190,7 @@ Map_StepTileGrid
 Step handler of Map_StartTileGrid's record: unless a battle is on, or while the layer record's off
 is set or the player record's escape is 2 or 3, projects the grid into ordering table 0 (entry
 511) inside the tile's texture window, each quad 64 x 64 with a quarter of the tile, the texture
-scrolled by unk_8 / 16 and unk_C / 16; then, unless the menu is on, the scroll moves on by 8 plus
+scrolled by workA / 16 and y / 16; then, unless the menu is on, the scroll moves on by 8 plus
 16 times the player record's x and z steps
 
 Parked: exact except the frame. Retail has a 0x20-byte frame of which only the SVECTOR at sp+0
@@ -215,8 +215,8 @@ void Map_StepTileGrid( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->viewClip->state != VIEWCLIP_OFF ) {
         return;
     }
-    u = rec->unk_8 / 16;
-    w = rec->unk_C / 16;
+    u = rec->workA / 16;
+    w = rec->y / 16;
     if ( mainIface->gameState->player->escape == 2 || mainIface->gameState->player->escape == 3 ) {
         return;
     }
@@ -256,8 +256,8 @@ void Map_StepTileGrid( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     addPrim( &ot[511], &gridWindows[buf][0] );
     if ( !( mainIface->runFlags & RUNF_MENU ) ) {
-        rec->unk_8 += 8 + mainIface->gameState->player->stepX * 16;
-        rec->unk_C += 8 + mainIface->gameState->player->stepZ * 16;
+        rec->workA += 8 + mainIface->gameState->player->stepX * 16;
+        rec->y += 8 + mainIface->gameState->player->stepZ * 16;
     }
 }
 #endif

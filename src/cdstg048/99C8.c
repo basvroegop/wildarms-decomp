@@ -9,16 +9,17 @@
 ================
 Map_PlaceInwardSpark
 
-Starts the record's animation (resource 403, entry 18) at radius 64..127 and a random angle,
-with the given speed in unk_14
+Starts the record's animation (resource 403, entry 18) at radius 64..127 and a random angle, with
+the given speed in workC. The radius goes in workA (its fraction workF, cleared), the angle in
+workB
 ================
 */
 void Map_PlaceInwardSpark( progRec_t *rec, s32 speed )
 {
-    rec->unk_8 = ( mainIface->rand() & 0x3F ) + 64;
-    rec->unk_1A = 0;
-    rec->unk_14 = speed;
-    rec->unk_10 = mainIface->rand() % 4096;
+    rec->workA = ( mainIface->rand() & 0x3F ) + 64;
+    rec->workF = 0;
+    rec->workC = speed;
+    rec->workB = mainIface->rand() % 4096;
     rec->anim->flags = 0x1000;
     rec->anim->depth = 1;
     rec->anim->resId = 403;
@@ -55,8 +56,8 @@ void Map_StartInwardSpark( s32 n )
 Map_StepInwardSpark
 
 Step handler of Map_StartInwardSpark's record: the animation falls in towards the point 64 above
-the screen's centre, faster each frame (unk_14, up to 64), and starts again once within 8 (or the
-record ends, when id is negative)
+the screen's centre, faster each frame (workC, up to 64), and starts again once within 8 (or the
+record ends, when id is negative). The radius is workA (its fraction workF), the angle workB
 ================
 */
 void Map_StepInwardSpark( progRec_t *rec )
@@ -64,15 +65,15 @@ void Map_StepInwardSpark( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->anim->pos.vx = mainIface->rcos( rec->unk_10 ) * rec->unk_8 / 4096;
-    rec->anim->pos.vy = mainIface->rsin( rec->unk_10 ) * rec->unk_8 / 4096 - 64;
-    if ( rec->unk_14 < 64 ) {
-        rec->unk_14++;
+    rec->anim->pos.vx = mainIface->rcos( rec->workB ) * rec->workA / 4096;
+    rec->anim->pos.vy = mainIface->rsin( rec->workB ) * rec->workA / 4096 - 64;
+    if ( rec->workC < 64 ) {
+        rec->workC++;
     }
-    rec->unk_1A += rec->unk_14;
-    rec->unk_8 -= rec->unk_1A >> 4;
-    rec->unk_1A &= 0xF;
-    if ( rec->unk_8 < 9 ) {
+    rec->workF += rec->workC;
+    rec->workA -= rec->workF >> 4;
+    rec->workF &= 0xF;
+    if ( rec->workA < 9 ) {
         if ( rec->id < 0 ) {
             rec->id = 0;
             return;
@@ -86,15 +87,16 @@ void Map_StepInwardSpark( progRec_t *rec )
 Map_PlaceOutwardSpark
 
 Starts the record's animation (resource 403, entry 18) at radius 0..31 and a random angle, with
-the given speed plus 0..31 in unk_14
+the given speed plus 0..31 in workC. The radius goes in workA (its fraction workF, cleared), the
+angle in workB
 ================
 */
 void Map_PlaceOutwardSpark( progRec_t *rec, s32 speed )
 {
-    rec->unk_8 = mainIface->rand() & 0x1F;
-    rec->unk_1A = 0;
-    rec->unk_14 = speed + ( mainIface->rand() & 0x1F );
-    rec->unk_10 = mainIface->rand() % 4096;
+    rec->workA = mainIface->rand() & 0x1F;
+    rec->workF = 0;
+    rec->workC = speed + ( mainIface->rand() & 0x1F );
+    rec->workB = mainIface->rand() % 4096;
     rec->anim->flags = 0x1000;
     rec->anim->depth = 1;
     rec->anim->resId = 403;
@@ -131,8 +133,8 @@ void Map_StartOutwardSpark( s32 n )
 Map_StepOutwardSpark
 
 Step handler of Map_StartOutwardSpark's record: the animation flies out from the point 72 above
-the screen's centre, faster each frame (unk_14, up to 64), and starts again once at radius 192 (or
-the record ends, when id is negative)
+the screen's centre, faster each frame (workC, up to 64), and starts again once at radius 192 (or
+the record ends, when id is negative). The radius is workA (its fraction workF), the angle workB
 ================
 */
 void Map_StepOutwardSpark( progRec_t *rec )
@@ -140,15 +142,15 @@ void Map_StepOutwardSpark( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->anim->pos.vx = mainIface->rcos( rec->unk_10 ) * rec->unk_8 / 4096;
-    rec->anim->pos.vy = mainIface->rsin( rec->unk_10 ) * rec->unk_8 / 4096 - 72;
-    if ( rec->unk_14 < 64 ) {
-        rec->unk_14++;
+    rec->anim->pos.vx = mainIface->rcos( rec->workB ) * rec->workA / 4096;
+    rec->anim->pos.vy = mainIface->rsin( rec->workB ) * rec->workA / 4096 - 72;
+    if ( rec->workC < 64 ) {
+        rec->workC++;
     }
-    rec->unk_1A += rec->unk_14;
-    rec->unk_8 += rec->unk_1A >> 4;
-    rec->unk_1A &= 0xF;
-    if ( rec->unk_8 >= 192 ) {
+    rec->workF += rec->workC;
+    rec->workA += rec->workF >> 4;
+    rec->workF &= 0xF;
+    if ( rec->workA >= 192 ) {
         if ( rec->id < 0 ) {
             rec->id = 0;
             return;
@@ -163,7 +165,7 @@ Map_StartFallers
 
 Start handler: starts up to 8 free records with handler n, each with its own animation record
 (resource 400, entry 25) at a random point above the top of the screen and a random fall speed of
-32..63 in unk_16
+32..63 in workD
 ================
 */
 void Map_StartFallers( s32 n )
@@ -180,9 +182,9 @@ void Map_StartFallers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_1C = 0;
+            rec->workG = 0;
             count++;
-            rec->unk_16 = ( mainIface->rand() & 0x1F ) + 32;
+            rec->workD = ( mainIface->rand() & 0x1F ) + 32;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
@@ -199,9 +201,9 @@ void Map_StartFallers( s32 n )
 ================
 Map_StepFallers
 
-Step handler: lets the record's animation fall by unk_16 (in 16ths) against the player's step, and
+Step handler: lets the record's animation fall by workD (in 16ths) against the player's step, and
 starts it again at a random point above the top once it is past the bottom (or ends the record,
-when id is negative)
+when id is negative). The part of the way not yet moved is kept in workG, in 16ths
 ================
 */
 void Map_StepFallers( progRec_t *rec )
@@ -209,10 +211,10 @@ void Map_StepFallers( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_1C -= mainIface->gameState->player->stepZ;
-    rec->unk_1C += rec->unk_16;
-    rec->anim->pos.vy += rec->unk_1C >> 4;
-    rec->unk_1C &= 0xF;
+    rec->workG -= mainIface->gameState->player->stepZ;
+    rec->workG += rec->workD;
+    rec->anim->pos.vy += rec->workG >> 4;
+    rec->workG &= 0xF;
     if ( rec->anim->pos.vy > 120 ) {
         if ( rec->id < 0 ) {
             rec->id = 0;
@@ -227,8 +229,8 @@ void Map_StepFallers( progRec_t *rec )
 ================
 Map_StartScreenRisers
 
-Start handler: starts up to 8 free records with handler n: the slot in unk_10 and unk_1C, the
-count in unk_8, a random direction (0 or 1) in unk_18 and a delay of 1, 5, 9, ... in unk_1E
+Start handler: starts up to 8 free records with handler n: the slot in workB and workG, the
+count in workA, a random direction (0 or 1) in workE and a delay of 1, 5, 9, ... in workH
 ================
 */
 void Map_StartScreenRisers( s32 n )
@@ -245,13 +247,13 @@ void Map_StartScreenRisers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_16 = 0;
-            rec->unk_1E = count * 4 + 1;
-            rec->unk_10 = i;
-            rec->unk_1C = i;
-            rec->unk_18 = mainIface->rand() & 1;
+            rec->workD = 0;
+            rec->workH = count * 4 + 1;
+            rec->workB = i;
+            rec->workG = i;
+            rec->workE = mainIface->rand() & 1;
             rec->anim = NULL;
-            rec->unk_8 = count;
+            rec->workA = count;
             count++;
         }
     }
@@ -261,10 +263,11 @@ void Map_StartScreenRisers( s32 n )
 ================
 Map_StepScreenRisers
 
-Step handler of Map_StartScreenRisers' records: after the delay unk_1E, takes animation record
-unk_1C (resource 602, entry 3) at a random place on the screen, with a random speed in unk_14;
-then drifts it up and sideways (by unk_18), and waits again (unk_1E 1, no animation) once the
-animation has played its entry to the end
+Step handler of Map_StartScreenRisers' records: after the delay workH, takes animation record
+workG (resource 602, entry 3) at a random place on the screen, with a random speed in workC; then
+drifts it up and sideways (by workE), and waits again (workH 1, no animation) once the animation
+has played its entry to the end. The sideways way gone is workF, in 1/32; workD is cleared but not
+used
 ================
 */
 void Map_StepScreenRisers( progRec_t *rec )
@@ -275,9 +278,9 @@ void Map_StepScreenRisers( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    if ( rec->unk_1E != 0 ) {
-        if ( --rec->unk_1E == 0 ) {
-            rec->anim = &mapRecAnims[rec->unk_1C];
+    if ( rec->workH != 0 ) {
+        if ( --rec->workH == 0 ) {
+            rec->anim = &mapRecAnims[rec->workG];
             rec->anim->flags = 0x1000;
             rec->anim->resId = 602;
             rec->anim->entry = 3;
@@ -285,23 +288,23 @@ void Map_StepScreenRisers( progRec_t *rec )
             rec->anim->pos.vy = mainIface->rand() % 240 - 120;
             rec->anim->pos.vz = 0;
             rec->anim->depth = 1;
-            rec->unk_14 = mainIface->rand() & 0x1F;
-            rec->unk_1A = 0;
+            rec->workC = mainIface->rand() & 0x1F;
+            rec->workF = 0;
         }
     } else {
-        rec->unk_1A += rec->unk_14;
-        if ( rec->unk_18 != 0 ) {
-            rec->anim->pos.vx += rec->unk_1A >> 5;
+        rec->workF += rec->workC;
+        if ( rec->workE != 0 ) {
+            rec->anim->pos.vx += rec->workF >> 5;
         } else {
-            rec->anim->pos.vx -= rec->unk_1A >> 5;
+            rec->anim->pos.vx -= rec->workF >> 5;
         }
-        rec->unk_1A &= 0x1F;
+        rec->workF &= 0x1F;
         rec->anim->pos.vy--;
         anim = rec->anim;
         entry = &anim->entries[anim->entry];
         if ( anim->hold == 1 && anim->frame + 1 == entry->count ) {
-            rec->unk_16 = 0;
-            rec->unk_1E = 1;
+            rec->workD = 0;
+            rec->workH = 1;
             rec->anim = NULL;
         }
     }
@@ -311,8 +314,8 @@ void Map_StepScreenRisers( progRec_t *rec )
 ================
 Map_StartPlaceRisers
 
-Start handler: starts up to 4 free records with handler n: unk_18 from the script variable
-scriptBlock.unk_68, the slot in unk_1C and a delay of 1, 17, 33, 49 in unk_1E
+Start handler: starts up to 4 free records with handler n: workE from the script variable
+scriptBlock.unk_68, the slot in workG and a delay of 1, 17, 33, 49 in workH
 ================
 */
 void Map_StartPlaceRisers( s32 n )
@@ -329,11 +332,11 @@ void Map_StartPlaceRisers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_18 = mainIface->script->unk_68;
-            rec->unk_1E = count * 16 + 1;
+            rec->workE = mainIface->script->unk_68;
+            rec->workH = count * 16 + 1;
             count++;
-            rec->unk_16 = 0;
-            rec->unk_1C = i;
+            rec->workD = 0;
+            rec->workG = i;
             rec->anim = NULL;
         }
     }
@@ -343,11 +346,11 @@ void Map_StartPlaceRisers( s32 n )
 ================
 Map_StepPlaceRisers
 
-Step handler of Map_StartPlaceRisers' records: after the delay unk_1E, takes animation record
-unk_1C (resource 400, entry 23) near the place placeScreenXs / placeScreenYs of index unk_18, with a
-random speed in unk_14; then drifts it up and away from the place sideways. Once the animation is
-stopped or has played its entry to the end it waits again (unk_1E 1, no animation), or ends the
-record after 300 frames (unk_16)
+Step handler of Map_StartPlaceRisers' records: after the delay workH, takes animation record workG
+(resource 400, entry 23) near the place placeScreenXs / placeScreenYs of index workE, with a
+random speed in workC; then drifts it up and away from the place sideways. Once the animation is
+stopped or has played its entry to the end it waits again (workH 1, no animation), or ends the
+record after 300 frames (workD). The sideways way gone is workF, in 1/32
 ================
 */
 void Map_StepPlaceRisers( progRec_t *rec )
@@ -356,13 +359,13 @@ void Map_StepPlaceRisers( progRec_t *rec )
     fldAnimEntry_t *entry;
     s32 place;
 
-    place = rec->unk_18;
+    place = rec->workE;
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    if ( rec->unk_1E != 0 ) {
-        if ( --rec->unk_1E == 0 ) {
-            rec->anim = &mapRecAnims[rec->unk_1C];
+    if ( rec->workH != 0 ) {
+        if ( --rec->workH == 0 ) {
+            rec->anim = &mapRecAnims[rec->workG];
             rec->anim->flags = 0x1000;
             rec->anim->resId = 400;
             rec->anim->entry = 23;
@@ -370,27 +373,27 @@ void Map_StepPlaceRisers( progRec_t *rec )
             rec->anim->pos.vy = placeScreenYs[place] - ( mainIface->rand() & 0xF );
             rec->anim->pos.vz = 0;
             rec->anim->depth = 1;
-            rec->unk_14 = mainIface->rand() & 0xF;
-            rec->unk_1A = 0;
+            rec->workC = mainIface->rand() & 0xF;
+            rec->workF = 0;
         }
     } else {
-        rec->unk_1A += rec->unk_14;
+        rec->workF += rec->workC;
         if ( rec->anim->pos.vx >= placeScreenXs[place] ) {
-            rec->anim->pos.vx += rec->unk_1A >> 5;
+            rec->anim->pos.vx += rec->workF >> 5;
         } else {
-            rec->anim->pos.vx -= rec->unk_1A >> 5;
+            rec->anim->pos.vx -= rec->workF >> 5;
         }
-        rec->unk_1A &= 0x1F;
+        rec->workF &= 0x1F;
         rec->anim->pos.vy--;
         anim = rec->anim;
         entry = &anim->entries[anim->entry];
-        rec->unk_16++;
+        rec->workD++;
         if ( anim->hold == 0x8000
              || ( rec->anim->hold == 1 && anim->frame + 1 == entry->count ) ) {
-            if ( rec->unk_16 >= 300 ) {
+            if ( rec->workD >= 300 ) {
                 rec->id = 0;
             } else {
-                rec->unk_1E = 1;
+                rec->workH = 1;
                 rec->anim = NULL;
             }
         }
@@ -401,7 +404,7 @@ void Map_StepPlaceRisers( progRec_t *rec )
 ================
 Map_StartRepeatSound
 
-Takes the first free record for effect n, without an animation, its frame count unk_10 cleared
+Takes the first free record for effect n, without an animation, its frame count workB cleared
 ================
 */
 void Map_StartRepeatSound( s32 id )
@@ -414,7 +417,7 @@ void Map_StartRepeatSound( s32 id )
         if ( rec->id == 0 ) {
             rec->id = id;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -433,10 +436,10 @@ void Map_StepRepeatSound( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 == ( ( rec->unk_10 / 30 ) * 0x1E ) ) {
+    if ( rec->workB == ( ( rec->workB / 30 ) * 0x1E ) ) {
         mainIface->requests = MAPREQ_SOUND | 0x9;
     }
-    rec->unk_10 += 1;
+    rec->workB += 1;
 }
 
 // the program's effects, by number (cdstg.h)

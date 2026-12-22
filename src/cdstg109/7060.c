@@ -169,9 +169,9 @@ void Map_StartActorSlide( s32 n )
             rec->id = n;
             rec->anim = NULL;
             actor = Map_FindActor( 8 );
-            rec->unk_8 = mainIface->actors[actor].body.x * 16;
-            rec->unk_C = mainIface->actors[actor].body.z * 16;
-            rec->unk_10 = 16;
+            rec->workA = mainIface->actors[actor].body.x * 16;
+            rec->y = mainIface->actors[actor].body.z * 16;
+            rec->workB = 16;
             return;
         }
     }
@@ -182,7 +182,7 @@ void Map_StartActorSlide( s32 n )
 Map_StepActorSlide
 
 Step handler: moves the first actor of kind 8 to the record's place, and the place by (4, 1.5) a
-frame, until the record's frames are up
+frame, until the record's frames are up. The place is workA / y (in 16ths), the frames left workB
 ================
 */
 void Map_StepActorSlide( progRec_t *rec )
@@ -190,11 +190,11 @@ void Map_StepActorSlide( progRec_t *rec )
     s32 actor;
 
     actor = Map_FindActor( 8 );
-    mainIface->actors[actor].body.x = rec->unk_8 / 16;
-    mainIface->actors[actor].body.z = rec->unk_C / 16;
-    rec->unk_8 += 64;
-    rec->unk_C += 24;
-    if ( --rec->unk_10 == 0 ) {
+    mainIface->actors[actor].body.x = rec->workA / 16;
+    mainIface->actors[actor].body.z = rec->y / 16;
+    rec->workA += 64;
+    rec->y += 24;
+    if ( --rec->workB == 0 ) {
         rec->id = 0;
     }
 }
@@ -276,8 +276,8 @@ void Map_StepBand( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTintFlicker
 
-Start handler: takes the first free record for handler n, at brightness 128 (unk_14) going down
-(unk_16 -1, unk_18 1) without an animation, and starts the map's tint (mapTint): the first
+Start handler: takes the first free record for handler n, at brightness 128 (workC) going down
+(workD -1, workE 1) without an animation, and starts the map's tint (mapTint): the first
 component to 240 for handler 4, else 160, the other two to grey 128
 ================
 */
@@ -290,9 +290,9 @@ void Map_StartTintFlicker( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_14 = 128;
-            rec->unk_16 = -1;
-            rec->unk_18 = 1;
+            rec->workC = 128;
+            rec->workD = -1;
+            rec->workE = 1;
             mainIface->tint->on = 1;
             mainIface->tint->frames = 0x7FFF;
             mainIface->tint->r = mainIface->tint->rTo = n == 4 ? 240 : 160;
@@ -309,8 +309,8 @@ void Map_StartTintFlicker( s32 n )
 Map_StepTintFlicker
 
 Step handler of Map_StartTintFlicker's record: a record turned off (id < 0) is freed; else moves
-the brightness unk_14 by unk_18 and, once it leaves 88..128 (104..128 for other handlers than 4),
-turns back at a random speed of unk_16 or twice it; the map's tint (mapTint) gets it as all its
+the brightness workC by workE and, once it leaves 88..128 (104..128 for other handlers than 4),
+turns back at a random speed of workD or twice it; the map's tint (mapTint) gets it as all its
 components. The same as cdstg027's Map_StepTintFlicker, with handler 4 for 9
 ================
 */
@@ -325,33 +325,33 @@ void Map_StepTintFlicker( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    rec->unk_14 += rec->unk_18;
+    rec->workC += rec->workE;
     if ( rec->id == 4 ) {
-        if ( rec->unk_14 < 88 || rec->unk_14 > 128 ) {
-            rec->unk_16 = -rec->unk_16;
-            rec->unk_18 = rec->unk_16 << ( mainIface->rand() & 1 );
+        if ( rec->workC < 88 || rec->workC > 128 ) {
+            rec->workD = -rec->workD;
+            rec->workE = rec->workD << ( mainIface->rand() & 1 );
         }
-        if ( rec->unk_14 > 128 ) {
-            rec->unk_14 = 128;
+        if ( rec->workC > 128 ) {
+            rec->workC = 128;
         }
-        if ( rec->unk_14 < 88 ) {
-            rec->unk_14 = 88;
+        if ( rec->workC < 88 ) {
+            rec->workC = 88;
         }
     } else {
-        if ( rec->unk_14 < 104 || rec->unk_14 > 128 ) {
-            rec->unk_16 = -rec->unk_16;
-            rec->unk_18 = rec->unk_16 << ( mainIface->rand() & 1 );
+        if ( rec->workC < 104 || rec->workC > 128 ) {
+            rec->workD = -rec->workD;
+            rec->workE = rec->workD << ( mainIface->rand() & 1 );
         }
-        if ( rec->unk_14 > 128 ) {
-            rec->unk_14 = 128;
+        if ( rec->workC > 128 ) {
+            rec->workC = 128;
         }
-        if ( rec->unk_14 < 104 ) {
-            rec->unk_14 = 104;
+        if ( rec->workC < 104 ) {
+            rec->workC = 104;
         }
     }
     mainIface->tint->frames = 0x7FFF;
     fade = mainIface->tint;
-    fade->g = fade->gTo = fade->b = fade->bTo = rec->unk_14;
+    fade->g = fade->gTo = fade->b = fade->bTo = rec->workC;
     mainIface->layers[0]->flags |= 3;
 }
 
@@ -505,7 +505,7 @@ void Map_StepFlakes( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartColourBackdrop
 
-Start handler: takes the first free record for handler n, with unk_8 and the three colour phases
+Start handler: takes the first free record for handler n, with workA and the three colour phases
 cleared, and sets up both buffers' screen quad and its draw mode
 ================
 */
@@ -521,7 +521,7 @@ void Map_StartColourBackdrop( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
+            rec->workA = 0;
             colourPhase1 = 0;
             colourPhase2 = 0;
             colourPhase3 = 0;
@@ -545,7 +545,7 @@ Map_StepColourBackdrop
 Step handler: unless a battle is on (a record turned off is freed), draws the screen quad,
 additive, into entry 1 of the third ordering table: its corners mix three colour waves (amplitudes
 100, 70 and 45, phases colourPhase1, colourPhase2, colourPhase3), all faded in by the sine of the
-record's unk_8, which grows by 8 a frame up to 0x400
+record's workA, which grows by 8 a frame up to 0x400
 ================
 */
 void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -570,7 +570,7 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     poly = &colourBackdrops[buf];
-    fade = rec->unk_8;
+    fade = rec->workA;
     a = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( colourPhase1 ) / 4096;
     b = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( colourPhase2 ) / 4096;
     c = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( colourPhase3 ) / 4096;
@@ -584,8 +584,8 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     colourPhase3 = ( colourPhase3 + 24 ) & 0x7FF;
     addPrim( &ot[1], poly );
     addPrim( &ot[1], &colourBackdropModes[buf] );
-    if ( rec->unk_8 != 0x400 ) {
-        rec->unk_8 += 8;
+    if ( rec->workA != 0x400 ) {
+        rec->workA += 8;
     }
 }
 

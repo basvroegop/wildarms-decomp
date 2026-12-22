@@ -10,7 +10,7 @@
 Map_StartScrollScreen
 
 Start handler: unless a record already runs handler 1, takes the first free record for handler n,
-without an animation, with its scroll unk_8, unk_C cleared and unk_16 at 0x300, and sets up both
+without an animation, with its scroll workA, y cleared and workD at 0x300, and sets up both
 buffers' sprite (322 x 242, semi-transparent mode 2, unshaded) and its draw mode (as cdstg017's
 Map_StartScrollScreen)
 ================
@@ -33,9 +33,9 @@ void Map_StartScrollScreen( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
-            rec->unk_16 = 0x300;
+            rec->workA = 0;
+            rec->y = 0;
+            rec->workD = 0x300;
             // RULE-EXCEPTION: R31, setSprt, setSemiTrans and setShadeTex store the length alone
             // (sb) and the code more than once; retail writes the whole tag word, length 4 and
             // no link, then code 0x67
@@ -58,7 +58,7 @@ Map_StepScrollScreen
 
 Step handler of Map_StartScrollScreen's record: unless a battle is on (a record turned off is
 freed), the buffer's sprite and its draw mode into entry 1 of ordering table 3, its texture at the
-scroll (unk_8, unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead, as
+scroll (workA, y) / 16 mod 256 (the even part; the odd pixel moves the sprite instead, as
 cdstg017's Map_StepScrollScreen); the scroll moves with the player's step, 16 per unit, plus 8 in
 x and -8 in z
 ================
@@ -82,15 +82,15 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    u = rec->unk_8 / 16 % 256;
-    v = rec->unk_C / 16 % 256;
+    u = rec->workA / 16 % 256;
+    v = rec->y / 16 % 256;
     sprt = &scrollScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( &ot[1], sprt );
     addPrim( &ot[1], &scrollScreenModes[buf] );
-    rec->unk_8 += mainIface->gameState->player->stepX * 16 + 8;
-    rec->unk_C += mainIface->gameState->player->stepZ * 16 - 8;
+    rec->workA += mainIface->gameState->player->stepX * 16 + 8;
+    rec->y += mainIface->gameState->player->stepZ * 16 - 8;
 }
 
 /*
@@ -116,12 +116,12 @@ void Map_StartDiagonalFallers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_14 = ( mainIface->rsin( 0x600 ) << 2 )
+            rec->workC = ( mainIface->rsin( 0x600 ) << 2 )
                           * ( mainIface->rand() % 2 + 1 ) / 4096 * 16;
-            rec->unk_16 = ( mainIface->rsin( 0x600 ) << 2 )
+            rec->workD = ( mainIface->rsin( 0x600 ) << 2 )
                           * ( mainIface->rand() % 2 + 1 ) / 4096 * 16;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
+            rec->workF = 0;
+            rec->workG = 0;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 1;
@@ -140,8 +140,8 @@ void Map_StartDiagonalFallers( s32 n )
 Map_StepDiagonalFallers
 
 Step handler of Map_StartDiagonalFallers' records: unless the debug view, a battle, a screen or
-the menu is on, the record's animation drifts left by unk_14 and down by unk_16 (in 16ths; the
-fractions kept in unk_1A, unk_1C); once it is past the bottom or the left edge, it starts again at
+the menu is on, the record's animation drifts left by workC and down by workD (in 16ths; the
+fractions kept in workF, workG); once it is past the bottom or the left edge, it starts again at
 a random x along the top, or ends if the record is turned off
 ================
 */
@@ -150,12 +150,12 @@ void Map_StepDiagonalFallers( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_1A -= rec->unk_14;
-    rec->unk_1C += rec->unk_16;
-    rec->anim->pos.vx += rec->unk_1A >> 4;
-    rec->anim->pos.vy += rec->unk_1C >> 4;
-    rec->unk_1A &= 0xF;
-    rec->unk_1C &= 0xF;
+    rec->workF -= rec->workC;
+    rec->workG += rec->workD;
+    rec->anim->pos.vx += rec->workF >> 4;
+    rec->anim->pos.vy += rec->workG >> 4;
+    rec->workF &= 0xF;
+    rec->workG &= 0xF;
     if ( rec->anim->pos.vy > 120 || rec->anim->pos.vx < -160 ) {
         if ( rec->id < 0 ) {
             rec->id = 0;
@@ -170,7 +170,7 @@ void Map_StepDiagonalFallers( progRec_t *rec )
 ================
 Map_StartAmbientSound
 
-Puts id into the first free record of the map's 32 (id 0), without an animation and with unk_14
+Puts id into the first free record of the map's 32 (id 0), without an animation and with workC
 cleared
 ================
 */
@@ -183,7 +183,7 @@ void Map_StartAmbientSound( s32 id )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
-            rec->unk_14 = 0;
+            rec->workC = 0;
             rec->anim = NULL;
             return;
         }
@@ -195,7 +195,7 @@ void Map_StartAmbientSound( s32 id )
 Map_StepAmbientSound
 
 Plays the looping sound 4 of the map now and then: one chance in 256 a frame starts it, for 128 to
-255 frames (the length unk_18 against the count unk_16, unk_14 while it plays), then it is stopped
+255 frames (the length workE against the count workD, workC while it plays), then it is stopped
 (0x20000). It also stops while the debug view, a battle, a screen or the menu is on, and when the
 effect is turned off (id < 0)
 ================
@@ -203,32 +203,32 @@ effect is turned off (id < 0)
 void Map_StepAmbientSound( progRec_t *rec )
 {
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
-        if ( rec->unk_14 != 0 ) {
+        if ( rec->workC != 0 ) {
             mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP | 0x4;
-            rec->unk_14 = 0;
+            rec->workC = 0;
         }
         return;
     }
     if ( rec->id < 0 ) {
         rec->id = 0;
-        if ( rec->unk_14 != 0 ) {
+        if ( rec->workC != 0 ) {
             mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP | 0x4;
-            rec->unk_14 = 0;
+            rec->workC = 0;
         }
         return;
     }
-    if ( rec->unk_14 != 0 ) {
-        if ( ++rec->unk_16 > rec->unk_18 + 128 ) {
+    if ( rec->workC != 0 ) {
+        if ( ++rec->workD > rec->workE + 128 ) {
             mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP | 0x4;
-            rec->unk_14 = 0;
+            rec->workC = 0;
         }
         return;
     }
     if ( ( mainIface->rand() & 0xFF ) == 0 ) {
         mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x4;
-        rec->unk_14 = 1;
-        rec->unk_16 = 0;
-        rec->unk_18 = mainIface->rand() & 0x7F;
+        rec->workC = 1;
+        rec->workD = 0;
+        rec->workE = mainIface->rand() & 0x7F;
     }
 }
 

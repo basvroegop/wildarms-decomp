@@ -1293,7 +1293,7 @@ and states of the party.
 | `Risers` | 2 | 092, 107 | particles rising from the bottom of the screen |
 | `ScreenFrame` | 2 | 045, 050 | a wide sprite with two narrow ones at the sides, over the screen |
 | `ScreenTexture` | 2 | 016, 045 | a dark texture (subtracted) over the whole screen |
-| `SparkBurst` | 2 | 073, 125 | sparks from a ring about the middle of the screen (Map_StepBurstSpark) |
+| `SparkBurst` | 2 | 073, 125 | sparks that fly in to the middle of the screen from a ring about it (Map_StepBurstSpark) |
 | `SpriteField` | 2 | 003, 020 | 15 sprites at the places of a table, moving with the player |
 | `SwayRisers` | 2 | 000, 002 | 8 rising with a sideways swing |
 | `TintTimeline` | 2 | 038, 047 | a fixed timeline of tints |

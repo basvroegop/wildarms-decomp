@@ -190,7 +190,7 @@ void Map_StepLightBeams( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartTwoLayerScroll
 
-Start handler: takes the first free record for handler n with unk_C and unk_1C at -0x800, and sets
+Start handler: takes the first free record for handler n with y and workG at -0x800, and sets
 up both buffers' two sprites (320 x 384, each with a texture window of its 128 x 128 tile), their
 draw mode, and a texture window of the whole page after them
 ================
@@ -210,8 +210,8 @@ void Map_StartTwoLayerScroll( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_C = -0x800;
-            rec->unk_1C = -0x800;
+            rec->y = -0x800;
+            rec->workG = -0x800;
             // RULE-EXCEPTION: R31, setSprt stores the length alone (sb); retail writes the
             // whole tag word, length 4 and no link, then code 0x64
             for ( buf = 0; buf < 2; buf++ ) {
@@ -239,8 +239,8 @@ void Map_StartTwoLayerScroll( s32 n )
 Map_StepTwoLayerScroll
 
 Step handler of Map_StartTwoLayerScroll's record: adds the buffer's page window, both sprites with
-their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at unk_C / 16
-and unk_1C / 16 below the screen offset. While script variable 4 is 0, variable 3 (their
+their texture windows and the draw mode to ordering table 0 (entry 511), the sprites at y / 16
+and workG / 16 below the screen offset. While script variable 4 is 0, variable 3 (their
 brightness) goes up by 1 a frame to 0x80. Both offsets scroll against the player's z step, the
 second at half the speed, and wrap in -0x800..0
 ================
@@ -268,9 +268,9 @@ void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     for ( j = 0; j < 2; j++ ) {
         sprt = &twoLayerSprites[buf][j];
         if ( j == 0 ) {
-            dy = rec->unk_C / 16;
+            dy = rec->y / 16;
         } else {
-            dy = rec->unk_1C / 16;
+            dy = rec->workG / 16;
         }
         setXY0( sprt, x, dy + y );
         if ( mainIface->script->vars[4].n == 0 && mainIface->script->vars[3].n != 0x80 ) {
@@ -282,19 +282,19 @@ void Map_StepTwoLayerScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
         addPrim( ot, &twoLayerWindows[buf][j] );
     }
     addPrim( ot, &twoLayerModes[buf] );
-    rec->unk_C -= ( step << 4 ) >> 1;
-    rec->unk_1C -= ( step << 4 ) >> 2;
-    if ( rec->unk_C < -0x800 ) {
-        rec->unk_C += 0x800;
+    rec->y -= ( step << 4 ) >> 1;
+    rec->workG -= ( step << 4 ) >> 2;
+    if ( rec->y < -0x800 ) {
+        rec->y += 0x800;
     }
-    if ( rec->unk_1C < -0x800 ) {
-        rec->unk_1C += 0x800;
+    if ( rec->workG < -0x800 ) {
+        rec->workG += 0x800;
     }
-    if ( rec->unk_C > 0 ) {
-        rec->unk_C -= 0x800;
+    if ( rec->y > 0 ) {
+        rec->y -= 0x800;
     }
-    if ( rec->unk_1C > 0 ) {
-        rec->unk_1C -= 0x800;
+    if ( rec->workG > 0 ) {
+        rec->workG -= 0x800;
     }
 }
 
@@ -545,7 +545,7 @@ Map_StartActorGlide
 
 Start handler: takes the first free record for handler n, without an animation, at the place of
 the actor of kind 58, 32 on in z (in 16ths), with a step of 4 per unit in the direction of script
-variable 5 (unk_14 its sine, unk_16 its cosine part; as cdstg087's Map_StartActorGlide)
+variable 5 (workC its sine, workD its cosine part; as cdstg087's Map_StartActorGlide)
 ================
 */
 void Map_StartActorGlide( s32 n )
@@ -561,11 +561,11 @@ void Map_StartActorGlide( s32 n )
             rec->id = n;
             rec->anim = NULL;
             actor = Map_FindActor( 58 );
-            rec->unk_8 = mainIface->actors[actor].body.x << 4;
-            rec->unk_C = ( mainIface->actors[actor].body.z + 32 ) << 4;
+            rec->workA = mainIface->actors[actor].body.x << 4;
+            rec->y = ( mainIface->actors[actor].body.z + 32 ) << 4;
             dir = mainIface->script->vars[5].n;
-            rec->unk_14 = mainIface->rsin( dir ) / 1024 * 16;
-            rec->unk_16 = mainIface->rcos( dir ) / 1024 * 16;
+            rec->workC = mainIface->rsin( dir ) / 1024 * 16;
+            rec->workD = mainIface->rcos( dir ) / 1024 * 16;
             return;
         }
     }
@@ -577,7 +577,7 @@ Map_StepActorGlide
 
 Step handler of Map_StartActorGlide's record: unless a battle or a screen is on, puts the actor of
 kind 59 at the record's place, then moves the place by its step. A record with a negative id ends
-(as cdstg088's Map_StepActorGlide)
+(as cdstg088's Map_StepActorGlide). The place is workA / y, in 16ths
 ================
 */
 void Map_StepActorGlide( progRec_t *rec )
@@ -592,10 +592,10 @@ void Map_StepActorGlide( progRec_t *rec )
         return;
     }
     actor = Map_FindActor( 59 );
-    mainIface->actors[actor].body.x = rec->unk_8 / 16;
-    mainIface->actors[actor].body.z = rec->unk_C / 16;
-    rec->unk_8 += rec->unk_14;
-    rec->unk_C += rec->unk_16;
+    mainIface->actors[actor].body.x = rec->workA / 16;
+    mainIface->actors[actor].body.z = rec->y / 16;
+    rec->workA += rec->workC;
+    rec->y += rec->workD;
 }
 
 // the program's effects, by number (cdstg.h)

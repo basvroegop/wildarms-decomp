@@ -362,20 +362,20 @@ void Map_StartOvalBurst( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             speed = ( mainIface->rand() & 7 ) * 4;
-            rec->unk_8 = speed * 2 * mainIface->rcos( count * 0xBA ) / 4096;
-            rec->unk_C = speed * mainIface->rsin( count * 0xBA ) / 4096;
-            rec->unk_10 = 20;
-            rec->unk_1A = 0x180;
-            rec->unk_1C = 0x290;
-            rec->unk_14 = 0;
-            rec->unk_16 = 0;
+            rec->workA = speed * 2 * mainIface->rcos( count * 0xBA ) / 4096;
+            rec->y = speed * mainIface->rsin( count * 0xBA ) / 4096;
+            rec->workB = 20;
+            rec->workF = 0x180;
+            rec->workG = 0x290;
+            rec->workC = 0;
+            rec->workD = 0;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x1000;
             rec->anim->depth = 0;
             rec->anim->resId = 400;
             rec->anim->entry = 15;
-            rec->anim->pos.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
-            rec->anim->pos.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
+            rec->anim->pos.vx = rec->workF + rec->workC / 16 - layer->scrollX - 160;
+            rec->anim->pos.vy = rec->workG + rec->workD / 16 - layer->scrollY - 120;
             count++;
             rec->anim->pos.vz = 0;
         }
@@ -387,9 +387,9 @@ void Map_StartOvalBurst( s32 n )
 Map_StepOvalBurst
 
 Step handler: unless the debug view, a battle, a screen or the menu is on, ends the record once
-its frames unk_10 have run out; else keeps the animation at the record's place (unk_1A, unk_1C)
-plus its offset (unk_14, unk_16, in 16ths) on the screen and moves the offset by the step (unk_8,
-unk_C; as cdstg076's Map_StepPlaceBurst)
+its frames workB have run out; else keeps the animation at the record's place (workF, workG)
+plus its offset (workC, workD, in 16ths) on the screen and moves the offset by the step (workA,
+y; as cdstg076's Map_StepPlaceBurst)
 ================
 */
 void Map_StepOvalBurst( progRec_t *rec )
@@ -400,22 +400,22 @@ void Map_StepOvalBurst( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    if ( --rec->unk_10 == 0 ) {
+    if ( --rec->workB == 0 ) {
         rec->id = 0;
         return;
     }
-    rec->anim->pos.vx = rec->unk_1A + rec->unk_14 / 16 - layer->scrollX - 160;
-    rec->anim->pos.vy = rec->unk_1C + rec->unk_16 / 16 - layer->scrollY - 120;
-    rec->unk_14 += rec->unk_8;
-    rec->unk_16 += rec->unk_C;
+    rec->anim->pos.vx = rec->workF + rec->workC / 16 - layer->scrollX - 160;
+    rec->anim->pos.vy = rec->workG + rec->workD / 16 - layer->scrollY - 120;
+    rec->workC += rec->workA;
+    rec->workD += rec->y;
 }
 
 /*
 ================
 Map_StartDrifters
 
-Starts up to 8 free records of the map's 32 with id: random unk_14 and unk_16 (rsin( 0x600 ) times
-1..4, / 1024, times 16), the slot in unk_18 and a random delay of 1..64 frames in unk_1E
+Starts up to 8 free records of the map's 32 with id: random workC and workD (rsin( 0x600 ) times
+1..4, / 1024, times 16), the slot in workE and a random delay of 1..64 frames in workH
 ================
 */
 void Map_StartDrifters( s32 id )
@@ -432,15 +432,15 @@ void Map_StartDrifters( s32 id )
         }
         if ( rec->id == 0 ) {
             rec->id = id;
-            rec->unk_14 = ( mainIface->rsin( 0x600 ) << 2 )
+            rec->workC = ( mainIface->rsin( 0x600 ) << 2 )
                           * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
-            rec->unk_16 = ( mainIface->rsin( 0x600 ) << 2 )
+            rec->workD = ( mainIface->rsin( 0x600 ) << 2 )
                           * ( mainIface->rand() % 4 + 1 ) / 4096 * 16;
-            rec->unk_18 = i;
+            rec->workE = i;
             n++;
-            rec->unk_1E = ( mainIface->rand() & 0x3F ) + 1;
-            rec->unk_1A = 0;
-            rec->unk_1C = 0;
+            rec->workH = ( mainIface->rand() & 0x3F ) + 1;
+            rec->workF = 0;
+            rec->workG = 0;
             rec->anim = NULL;
         }
     }
@@ -450,10 +450,10 @@ void Map_StartDrifters( s32 id )
 ================
 Map_StepDrifters
 
-A drifting particle: after its delay unk_1E it takes animation record unk_18 at a random place;
-then it moves by unk_14 / unk_16 (in 1/64) against the player's step, and starts again at the top
-(or the record ends, when id is negative) once it leaves the screen (cdstg027's Map_StepDrifters
-with entry 9)
+A drifting particle: after its delay workH it takes animation record workE at a random place; then
+it moves by workC / workD (in 1/64) against the player's step, and starts again at the top (or the
+record ends, when id is negative) once it leaves the screen (cdstg027's Map_StepDrifters with
+entry 9). The part of the way not yet moved is kept in workF / workG
 ================
 */
 void Map_StepDrifters( progRec_t *rec )
@@ -463,9 +463,9 @@ void Map_StepDrifters( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    if ( rec->unk_1E != 0 ) {
-        if ( --rec->unk_1E == 0 ) {
-            anim = &mapRecAnims[rec->unk_18];
+    if ( rec->workH != 0 ) {
+        if ( --rec->workH == 0 ) {
+            anim = &mapRecAnims[rec->workE];
             rec->anim = anim;
             anim->flags = 0x1000;
             rec->anim->depth = 1;
@@ -476,14 +476,14 @@ void Map_StepDrifters( progRec_t *rec )
             rec->anim->pos.vz = 0;
         }
     } else {
-        rec->unk_1A += rec->unk_14;
-        rec->unk_1C += rec->unk_16;
-        rec->anim->pos.vx += rec->unk_1A >> 6;
-        rec->anim->pos.vy -= rec->unk_1C >> 6;
+        rec->workF += rec->workC;
+        rec->workG += rec->workD;
+        rec->anim->pos.vx += rec->workF >> 6;
+        rec->anim->pos.vy -= rec->workG >> 6;
         rec->anim->pos.vx -= mainIface->gameState->player->stepX;
         rec->anim->pos.vy -= mainIface->gameState->player->stepZ;
-        rec->unk_1A &= 0x3F;
-        rec->unk_1C &= 0x3F;
+        rec->workF &= 0x3F;
+        rec->workG &= 0x3F;
         if ( rec->anim->pos.vy < -120 || rec->anim->pos.vx > 160 ) {
             if ( rec->id < 0 ) {
                 rec->id = 0;
@@ -512,9 +512,9 @@ void Map_StartRedFlicker( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_14 = 128;
-            rec->unk_16 = -1;
-            rec->unk_18 = 1;
+            rec->workC = 128;
+            rec->workD = -1;
+            rec->workE = 1;
             mainIface->tint->on = 1;
             mainIface->tint->frames = 0x7FFF;
             mainIface->tint->r = mainIface->tint->rTo = 160;
@@ -530,7 +530,7 @@ void Map_StartRedFlicker( s32 n )
 ================
 Map_StepRedFlicker
 
-Step handler: moves the brightness unk_14 by unk_18 and turns back (at once or twice unk_16, at
+Step handler: moves the brightness workC by workE and turns back (at once or twice workD, at
 random) once it leaves 104..128; the last two components of the map's tint (mapTint) get it (as
 cdstg081's Map_StepRedFlicker)
 ================
@@ -542,20 +542,20 @@ void Map_StepRedFlicker( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_14 += rec->unk_18;
-    if ( rec->unk_14 < 104 || rec->unk_14 > 128 ) {
-        rec->unk_16 = -rec->unk_16;
-        rec->unk_18 = rec->unk_16 << ( mainIface->rand() & 1 );
+    rec->workC += rec->workE;
+    if ( rec->workC < 104 || rec->workC > 128 ) {
+        rec->workD = -rec->workD;
+        rec->workE = rec->workD << ( mainIface->rand() & 1 );
     }
-    if ( rec->unk_14 > 128 ) {
-        rec->unk_14 = 128;
+    if ( rec->workC > 128 ) {
+        rec->workC = 128;
     }
-    if ( rec->unk_14 < 104 ) {
-        rec->unk_14 = 104;
+    if ( rec->workC < 104 ) {
+        rec->workC = 104;
     }
     mainIface->tint->frames = 0x7FFF;
     fade = mainIface->tint;
-    fade->g = fade->gTo = fade->b = fade->bTo = rec->unk_14;
+    fade->g = fade->gTo = fade->b = fade->bTo = rec->workC;
     mainIface->layers[0]->flags |= 3;
 }
 
@@ -702,8 +702,9 @@ Map_StartReadyGo
 
 Two words on the screen before a game starts ("OK, you look ready!"), one after the other; three
 handlers move them in three ways (Map_StepReadyGoSpin, Slide, Rise). Start handler: takes the
-first free record for handler n (unk_C 0x800, the rest cleared) and sets up both buffers' two
-semi-transparent textured quads side by side (96 and 56 texels wide)
+first free record for handler n (y 0x800, the rest cleared) and sets up both buffers' two
+semi-transparent textured quads side by side (96 and 56 texels wide). workA is the angle or the
+brightness and workB the state of the handler that runs, workC its frame count or place
 ================
 */
 void Map_StartReadyGo( s32 n )
@@ -718,10 +719,10 @@ void Map_StartReadyGo( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0x800;
-            rec->unk_10 = 0;
-            rec->unk_14 = 0;
+            rec->workA = 0;
+            rec->y = 0x800;
+            rec->workB = 0;
+            rec->workC = 0;
             // RULE-EXCEPTION: R31, setPolyFT4 and setSemiTrans store the length alone (sb) and
             // the code twice; retail writes the whole tag word, length 9 and no link, and code
             // 0x2E once
@@ -750,10 +751,10 @@ void Map_StartReadyGo( s32 n )
 ================
 Map_StepReadyGoSpin
 
-Step handler of Map_StartReadyGo's record (state unk_10): the left quad turns (unk_C, 256 per frame)
-about the screen's middle and opens (half size 48 / 4096 and 1 / 256 of the sine of unk_8, 16 per
-frame) until unk_8 passes 0x400; its corners stay in readyX0..readyY3. Then it fades out by
-2 from 128 there; then the right quad fades out by 2 from (132, 74), its place (unk_14, unk_16)
+Step handler of Map_StartReadyGo's record (state workB): the left quad turns (y, 256 per frame)
+about the screen's middle and opens (half size 48 / 4096 and 1 / 256 of the sine of workA, 16 per
+frame) until workA passes 0x400; its corners stay in readyX0..readyY3. Then it fades out by
+2 from 128 there; then the right quad fades out by 2 from (132, 74), its place (workC, workD)
 moving by the view's origin every frame, and the record ends
 ================
 */
@@ -773,64 +774,64 @@ void Map_StepReadyGoSpin( progRec_t *rec, mapOts_t *arg, s32 buf )
     ot = &arg->ot[3][1];
     cx = mainIface->settings->screenX;
     cy = mainIface->settings->screenY;
-    switch ( rec->unk_10 ) {
+    switch ( rec->workB ) {
     case 0:
-        x = mainIface->rsin( rec->unk_8 ) * 48 / 4096;
-        y = mainIface->rsin( rec->unk_8 ) / 256;
-        readyX0 = cx + 160 - ( ( -x ) * mainIface->rcos( rec->unk_C )
-                                  - ( -y ) * mainIface->rsin( rec->unk_C ) ) / 4096;
-        readyY0 = cy + 90 - ( ( -x ) * mainIface->rsin( rec->unk_C )
-                                 + ( -y ) * mainIface->rcos( rec->unk_C ) ) / 4096;
-        readyX1 = cx + 160 - ( x * mainIface->rcos( rec->unk_C )
-                                  - ( -y ) * mainIface->rsin( rec->unk_C ) ) / 4096;
-        readyY1 = cy + 90 - ( x * mainIface->rsin( rec->unk_C )
-                                 + ( -y ) * mainIface->rcos( rec->unk_C ) ) / 4096;
-        readyX2 = cx + 160 - ( ( -x ) * mainIface->rcos( rec->unk_C )
-                                  - y * mainIface->rsin( rec->unk_C ) ) / 4096;
-        readyY2 = cy + 90 - ( ( -x ) * mainIface->rsin( rec->unk_C )
-                                 + y * mainIface->rcos( rec->unk_C ) ) / 4096;
-        readyX3 = cx + 160 - ( x * mainIface->rcos( rec->unk_C )
-                                  - y * mainIface->rsin( rec->unk_C ) ) / 4096;
-        readyY3 = cy + 90 - ( x * mainIface->rsin( rec->unk_C )
-                                 + y * mainIface->rcos( rec->unk_C ) ) / 4096;
+        x = mainIface->rsin( rec->workA ) * 48 / 4096;
+        y = mainIface->rsin( rec->workA ) / 256;
+        readyX0 = cx + 160 - ( ( -x ) * mainIface->rcos( rec->y )
+                                  - ( -y ) * mainIface->rsin( rec->y ) ) / 4096;
+        readyY0 = cy + 90 - ( ( -x ) * mainIface->rsin( rec->y )
+                                 + ( -y ) * mainIface->rcos( rec->y ) ) / 4096;
+        readyX1 = cx + 160 - ( x * mainIface->rcos( rec->y )
+                                  - ( -y ) * mainIface->rsin( rec->y ) ) / 4096;
+        readyY1 = cy + 90 - ( x * mainIface->rsin( rec->y )
+                                 + ( -y ) * mainIface->rcos( rec->y ) ) / 4096;
+        readyX2 = cx + 160 - ( ( -x ) * mainIface->rcos( rec->y )
+                                  - y * mainIface->rsin( rec->y ) ) / 4096;
+        readyY2 = cy + 90 - ( ( -x ) * mainIface->rsin( rec->y )
+                                 + y * mainIface->rcos( rec->y ) ) / 4096;
+        readyX3 = cx + 160 - ( x * mainIface->rcos( rec->y )
+                                  - y * mainIface->rsin( rec->y ) ) / 4096;
+        readyY3 = cy + 90 - ( x * mainIface->rsin( rec->y )
+                                 + y * mainIface->rcos( rec->y ) ) / 4096;
         poly = &readyQuads[buf];
         setXY4( poly, readyX0, readyY0, readyX1, readyY1, readyX2, readyY2,
                 readyX3, readyY3 );
         addPrim( ot, poly );
-        rec->unk_8 = ( rec->unk_8 + 16 ) & 0xFFF;
-        rec->unk_C = ( rec->unk_C + 256 ) & 0xFFF;
-        if ( rec->unk_8 > 0x400 ) {
-            rec->unk_8 = 128;
-            rec->unk_10++;
+        rec->workA = ( rec->workA + 16 ) & 0xFFF;
+        rec->y = ( rec->y + 256 ) & 0xFFF;
+        if ( rec->workA > 0x400 ) {
+            rec->workA = 128;
+            rec->workB++;
         }
         break;
     case 1:
         poly = &readyQuads[buf];
-        c = rec->unk_8;
+        c = rec->workA;
         setRGB0( poly, c, c, c );
         setXY4( poly, readyX0, readyY0, readyX1, readyY1, readyX2, readyY2,
                 readyX3, readyY3 );
         addPrim( ot, poly );
-        rec->unk_8 -= 2;
-        if ( rec->unk_8 == 0 ) {
-            rec->unk_8 = 128;
-            rec->unk_14 = 132;
-            rec->unk_16 = 74;
-            rec->unk_10++;
+        rec->workA -= 2;
+        if ( rec->workA == 0 ) {
+            rec->workA = 128;
+            rec->workC = 132;
+            rec->workD = 74;
+            rec->workB++;
         }
         break;
     case 2:
         poly = &goQuads[buf];
-        x = rec->unk_14 + cx;
-        y = rec->unk_16 + cy;
-        c = rec->unk_8;
+        x = rec->workC + cx;
+        y = rec->workD + cy;
+        c = rec->workA;
         setRGB0( poly, c, c, c );
         setXY4( poly, x, y, x + 56, y, x, y + 32, x + 56, y + 32 );
         addPrim( ot, poly );
-        rec->unk_14 = x;
-        rec->unk_16 = y;
-        rec->unk_8 -= 2;
-        if ( rec->unk_8 == 0 ) {
+        rec->workC = x;
+        rec->workD = y;
+        rec->workA -= 2;
+        if ( rec->workA == 0 ) {
             rec->id = 0;
         }
         break;
@@ -841,9 +842,10 @@ void Map_StepReadyGoSpin( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StepReadyGoSlide
 
-Step handler of Map_StartReadyGo's record (state unk_10): the left quad slides in from the right
-edge over 32 frames (104 / 16 per frame, its x in readyX0), then fades out by 2 from 128 where
-it came to rest; then the right quad the same (94 / 16 per frame), and the record ends
+Step handler of Map_StartReadyGo's record (state workB): the left quad slides in from the right
+edge over 32 frames (104 / 16 per frame, its x in readyX0), then fades out by 2 from 128 where it
+came to rest; then the right quad the same (94 / 16 per frame), and the record ends. The
+brightness is workA, the frame count of a slide workC
 ================
 */
 void Map_StepReadyGoSlide( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -853,52 +855,52 @@ void Map_StepReadyGoSlide( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32         c;
 
     ot = &arg->ot[3][1];
-    switch ( rec->unk_10 ) {
+    switch ( rec->workB ) {
     case 0:
-        readyX0 = 320 - rec->unk_14 * 104 / 16;
+        readyX0 = 320 - rec->workC * 104 / 16;
         poly = &readyQuads[buf];
         setXY4( poly, readyX0, 74, readyX0 + 96, 74, readyX0, 106,
                 readyX0 + 96, 106 );
         addPrim( ot, poly );
-        if ( ++rec->unk_14 >= 32 ) {
-            rec->unk_8 = 128;
-            rec->unk_10++;
+        if ( ++rec->workC >= 32 ) {
+            rec->workA = 128;
+            rec->workB++;
         }
         break;
     case 1:
         poly = &readyQuads[buf];
-        c = rec->unk_8;
+        c = rec->workA;
         setRGB0( poly, c, c, c );
         setXY4( poly, readyX0, 74, readyX0 + 96, 74, readyX0, 106,
                 readyX0 + 96, 106 );
         addPrim( ot, poly );
-        rec->unk_8 -= 2;
-        if ( rec->unk_8 == 0 ) {
-            rec->unk_8 = 128;
-            rec->unk_14 = 0;
-            rec->unk_10++;
+        rec->workA -= 2;
+        if ( rec->workA == 0 ) {
+            rec->workA = 128;
+            rec->workC = 0;
+            rec->workB++;
         }
         break;
     case 2:
-        readyX0 = 320 - rec->unk_14 * 94 / 16;
+        readyX0 = 320 - rec->workC * 94 / 16;
         poly = &goQuads[buf];
         setXY4( poly, readyX0, 74, readyX0 + 56, 74, readyX0, 106,
                 readyX0 + 56, 106 );
         addPrim( ot, poly );
-        if ( ++rec->unk_14 >= 32 ) {
-            rec->unk_8 = 128;
-            rec->unk_10++;
+        if ( ++rec->workC >= 32 ) {
+            rec->workA = 128;
+            rec->workB++;
         }
         break;
     case 3:
         poly = &goQuads[buf];
-        c = rec->unk_8;
+        c = rec->workA;
         setRGB0( poly, c, c, c );
         setXY4( poly, readyX0, 74, readyX0 + 56, 74, readyX0, 106,
                 readyX0 + 56, 106 );
         addPrim( ot, poly );
-        rec->unk_8 -= 2;
-        if ( rec->unk_8 == 0 ) {
+        rec->workA -= 2;
+        if ( rec->workA == 0 ) {
             rec->id = 0;
         }
         break;
@@ -909,9 +911,9 @@ void Map_StepReadyGoSlide( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StepReadyGoRise
 
-Step handler of Map_StartReadyGo's record (state unk_10): the left quad rises out of the line y =
-106 over 32 frames, its texture following (its height in readyY0), then fades out by 2 from
-128; then the right quad the same, and the record ends
+Step handler of Map_StartReadyGo's record (state workB): the left quad rises out of the line y =
+106 over 32 frames, its texture following (its height in readyY0), then fades out by 2 from 128;
+then the right quad the same, and the record ends. The brightness is workA, the height workC
 ================
 */
 void Map_StepReadyGoRise( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -921,52 +923,52 @@ void Map_StepReadyGoRise( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32         c;
 
     ot = &arg->ot[3][1];
-    switch ( rec->unk_10 ) {
+    switch ( rec->workB ) {
     case 0:
         poly = &readyQuads[buf];
-        readyY0 = rec->unk_14;
+        readyY0 = rec->workC;
         setXY4( poly, 112, 106 - readyY0, 208, 106 - readyY0, 112, 106, 208, 106 );
         setUV4( poly, 0, 48, 96, 48, 0, readyY0 + 48, 96, readyY0 + 48 );
         addPrim( ot, poly );
-        if ( ++rec->unk_14 > 32 ) {
-            rec->unk_8 = 128;
-            rec->unk_10++;
+        if ( ++rec->workC > 32 ) {
+            rec->workA = 128;
+            rec->workB++;
         }
         break;
     case 1:
         poly = &readyQuads[buf];
-        c = rec->unk_8;
+        c = rec->workA;
         setRGB0( poly, c, c, c );
         setXY4( poly, 112, 106 - readyY0, 208, 106 - readyY0, 112, 106, 208, 106 );
         setUV4( poly, 0, 48, 96, 48, 0, readyY0 + 48, 96, readyY0 + 48 );
         addPrim( ot, poly );
-        rec->unk_8 -= 2;
-        if ( rec->unk_8 == 0 ) {
-            rec->unk_8 = 128;
-            rec->unk_14 = 0;
-            rec->unk_10++;
+        rec->workA -= 2;
+        if ( rec->workA == 0 ) {
+            rec->workA = 128;
+            rec->workC = 0;
+            rec->workB++;
         }
         break;
     case 2:
         poly = &goQuads[buf];
-        readyY0 = rec->unk_14;
+        readyY0 = rec->workC;
         setXY4( poly, 132, 106 - readyY0, 188, 106 - readyY0, 132, 106, 188, 106 );
         setUV4( poly, 96, 48, 152, 48, 96, readyY0 + 48, 152, readyY0 + 48 );
         addPrim( ot, poly );
-        if ( ++rec->unk_14 > 32 ) {
-            rec->unk_8 = 128;
-            rec->unk_10++;
+        if ( ++rec->workC > 32 ) {
+            rec->workA = 128;
+            rec->workB++;
         }
         break;
     case 3:
         poly = &goQuads[buf];
-        c = rec->unk_8;
+        c = rec->workA;
         setRGB0( poly, c, c, c );
         setXY4( poly, 132, 106 - readyY0, 188, 106 - readyY0, 132, 106, 188, 106 );
         setUV4( poly, 96, 48, 152, 48, 96, readyY0 + 48, 152, readyY0 + 48 );
         addPrim( ot, poly );
-        rec->unk_8 -= 2;
-        if ( rec->unk_8 == 0 ) {
+        rec->workA -= 2;
+        if ( rec->workA == 0 ) {
             rec->id = 0;
         }
         break;

@@ -84,7 +84,7 @@ Map_StartFloatScreen
 
 A screen-sized texture and four large sprites float past behind the map. Start handler: unless a
 record already runs handler 1, turns off every record of handler 4 and takes the first free record
-for handler n (unk_8, unk_C cleared); sets up both buffers' screen sprite (322 x 242, unshaded)
+for handler n (workA, y cleared); sets up both buffers' screen sprite (322 x 242, unshaded)
 and its draw mode, and four semi-transparent 144 x 112 sprites (their places floatSpots scaled by
 16, every other one from v 112) and theirs (as cdstg062's Map_StartFloatLayers)
 ================
@@ -114,8 +114,8 @@ void Map_StartFloatScreen( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
+            rec->workA = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, setSprt and setSemiTrans store the length alone (sb) and the
             // code twice; retail writes the whole tag word, length 4 and no link, then the code
             for ( buf = 0; buf < 2; buf++ ) {
@@ -150,7 +150,7 @@ Map_StepFloatScreen
 
 Step handler of Map_StartFloatScreen's record: unless a battle is on, adds the four sprites (at
 their places floatSpots, in 16ths, less (144, 112) from the view's origin), their draw mode, the
-screen sprite (its texture at the scroll unk_8, unk_C / 16 mod 256, as Map_StepScrollScreen) and
+screen sprite (its texture at the scroll workA, y / 16 mod 256, as Map_StepScrollScreen) and
 its draw mode to entry 511 of the first ordering table, all in the map's tint (mapTint); unless
 the menu is on, the places move against the player's step (times 16, plus 8) and wrap around at
 0x1D00 by 0x1600, and the scroll with it (plus 4)
@@ -201,8 +201,8 @@ void Map_StepFloatScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
         }
     }
     addPrim( ot, &floatSpriteModes[buf] );
-    u = rec->unk_8 / 16 % 256;
-    v = rec->unk_C / 16 % 256;
+    u = rec->workA / 16 % 256;
+    v = rec->y / 16 % 256;
     sprt = &floatScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
@@ -212,8 +212,8 @@ void Map_StepFloatScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
-    rec->unk_8 += mainIface->gameState->player->stepX * 16 + 4;
-    rec->unk_C += mainIface->gameState->player->stepZ * 16 + 4;
+    rec->workA += mainIface->gameState->player->stepX * 16 + 4;
+    rec->y += mainIface->gameState->player->stepZ * 16 + 4;
 }
 
 /*
@@ -222,8 +222,8 @@ Map_StartLastSeenAnim
 
 What Map_ActorRoute's actor leaves on the screen where it was last seen. Start handler: takes the
 first free record for handler n, with its own animation record (resource 400, entry 13) at the
-place the actor behaviour Map_ActorRoute last saw its actor at (lastSeenX, lastSeenY), unk_1A
-cleared and unk_1C at 60 (as cdstg073's Map_StartCentreAnim)
+place the actor behaviour Map_ActorRoute last saw its actor at (lastSeenX, lastSeenY), workF
+cleared and workG at 60 (as cdstg073's Map_StartCentreAnim)
 ================
 */
 void Map_StartLastSeenAnim( s32 n )
@@ -243,8 +243,8 @@ void Map_StartLastSeenAnim( s32 n )
             rec->anim->pos.vx = lastSeenX;
             rec->anim->pos.vy = lastSeenY;
             rec->anim->pos.vz = 0;
-            rec->unk_1A = 0;
-            rec->unk_1C = 60;
+            rec->workF = 0;
+            rec->workG = 60;
             return;
         }
     }
@@ -270,25 +270,25 @@ void Map_StepLastSeenAnim( progRec_t *rec )
     }
     rec->anim->pos.vx -= mainIface->gameState->player->stepX;
     rec->anim->pos.vy -= mainIface->gameState->player->stepZ;
-    switch ( rec->unk_1A ) {
+    switch ( rec->workF ) {
     case 0:
-        rec->unk_1A++;
-        rec->unk_1C = 30;
+        rec->workF++;
+        rec->workG = 30;
         rec->anim->flags |= 0x1000;
         rec->anim->resId = 400;
         rec->anim->entry = 13;
         break;
     case 1:
-        if ( --rec->unk_1C == 0 ) {
-            rec->unk_1C = 30;
-            rec->unk_1A++;
+        if ( --rec->workG == 0 ) {
+            rec->workG = 30;
+            rec->workF++;
             rec->anim->flags |= 0x1000;
             rec->anim->resId = 400;
             rec->anim->entry = 15;
         }
         break;
     case 2:
-        if ( --rec->unk_1C == 0 ) {
+        if ( --rec->workG == 0 ) {
             rec->id = 0;
         }
         break;
@@ -492,7 +492,7 @@ void Map_ActorRoute( s32 n, fldActor_t *actor )
 Map_StartScrollScreen
 
 Start handler: turns off every record of handler 1; then, unless a record already runs handler 4,
-takes the first free record for handler n, without an animation and with its scroll unk_8, unk_C
+takes the first free record for handler n, without an animation and with its scroll workA, y
 cleared, and sets up both buffers' sprite (322 x 242, semi-transparent mode 2, unshaded) and its
 draw mode (as cdstg059's Map_StartScrollScreen)
 ================
@@ -521,8 +521,8 @@ void Map_StartScrollScreen( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
-            rec->unk_C = 0;
+            rec->workA = 0;
+            rec->y = 0;
             // RULE-EXCEPTION: R31, setSprt, setSemiTrans and setShadeTex store the length alone
             // (sb) and the code more than once; retail writes the whole tag word, length 4 and
             // no link, then code 0x67
@@ -544,7 +544,7 @@ void Map_StartScrollScreen( s32 n )
 Map_StepScrollScreen
 
 Step handler of Map_StartScrollScreen's record: unless a battle is on, the buffer's sprite and its
-draw mode into entry 1 of ordering table 3, its texture at the scroll (unk_8, unk_C) / 16 mod 256
+draw mode into entry 1 of ordering table 3, its texture at the scroll (workA, y) / 16 mod 256
 (the even part; the odd pixel moves the sprite instead, as cdstg017's Map_StepScrollScreen);
 unless the menu is on the scroll moves with the player's step, 16 per unit, plus 8 in x and -8 in
 z
@@ -565,8 +565,8 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    u = rec->unk_8 / 16 % 256;
-    v = rec->unk_C / 16 % 256;
+    u = rec->workA / 16 % 256;
+    v = rec->y / 16 % 256;
     sprt = &scrollScreens[buf];
     setXY0( sprt, x - ( u & 1 ), y - ( v & 1 ) );
     setUV0( sprt, u & 0xFE, v & 0xFE );
@@ -575,8 +575,8 @@ void Map_StepScrollScreen( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
-    rec->unk_8 += mainIface->gameState->player->stepX * 16 + 8;
-    rec->unk_C += mainIface->gameState->player->stepZ * 16 - 8;
+    rec->workA += mainIface->gameState->player->stepX * 16 + 8;
+    rec->y += mainIface->gameState->player->stepZ * 16 - 8;
 }
 
 // the program's effects, by number (cdstg.h)

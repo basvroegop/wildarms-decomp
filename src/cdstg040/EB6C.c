@@ -221,7 +221,7 @@ void Map_PushTouchedActor( void )
 ================
 Map_StartColourBackdrop
 
-Start handler: takes the first free record for handler n, with unk_8 and the three colour phases
+Start handler: takes the first free record for handler n, with workA and the three colour phases
 cleared, and sets up both buffers' screen quad and its draw mode (as cdstg098's
 Map_StartColourBackdrop)
 ================
@@ -238,7 +238,7 @@ void Map_StartColourBackdrop( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
+            rec->workA = 0;
             colourPhase1 = 0;
             colourPhase2 = 0;
             colourPhase3 = 0;
@@ -261,7 +261,7 @@ Map_StepColourBackdrop
 
 Step handler of Map_StartColourBackdrop's record: unless a battle is on, adds the buffer's screen
 quad and its draw mode to ordering table 0 (entry 511): its corners' green and blue swing with the
-three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400); the phases
+three colour phases, scaled by the record's fade-in workA (up by 8 a frame to 0x400); the phases
 move by script variable 0 (the first) and 1 (the other two). cdstg058's Map_StepColourBackdrop
 with other colours and speeds
 ================
@@ -284,7 +284,7 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     poly = &colourBackdrops[buf];
-    fade = rec->unk_8;
+    fade = rec->workA;
     green = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( colourPhase1 ) / 4096;
     blue0 = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( colourPhase2 ) / 4096;
     blue1 = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( colourPhase3 ) / 4096;
@@ -298,8 +298,8 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     setXY4( poly, x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
     addPrim( &ot[511], poly );
     addPrim( &ot[511], &colourBackdropModes[buf] );
-    if ( rec->unk_8 != 0x400 ) {
-        rec->unk_8 += 8;
+    if ( rec->workA != 0x400 ) {
+        rec->workA += 8;
     }
 }
 

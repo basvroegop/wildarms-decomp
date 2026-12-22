@@ -100,7 +100,7 @@ void Map_SetActorExtents( void )
 ================
 Map_StartRandomSound
 
-Takes the first free record for effect n, without an animation, with unk_14 cleared
+Takes the first free record for effect n, without an animation, with workC cleared
 ================
 */
 void Map_StartRandomSound( s32 id )
@@ -112,7 +112,7 @@ void Map_StartRandomSound( s32 id )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
-            rec->unk_14 = 0;
+            rec->workC = 0;
             rec->anim = NULL;
             return;
         }
@@ -142,7 +142,7 @@ void Map_StepRandomSound( progRec_t *rec )
 ================
 Map_StartRandomSoundB
 
-Takes the first free record for effect n, without an animation, with unk_14 cleared
+Takes the first free record for effect n, without an animation, with workC cleared
 ================
 */
 void Map_StartRandomSoundB( s32 id )
@@ -154,7 +154,7 @@ void Map_StartRandomSoundB( s32 id )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = id;
-            rec->unk_14 = 0;
+            rec->workC = 0;
             rec->anim = NULL;
             return;
         }
@@ -185,7 +185,7 @@ void Map_StepRandomSoundB( progRec_t *rec )
 Map_StartDawn
 
 The dawn: the map goes from dark blue to its full colours. Start handler: takes the first free
-record for handler n, at brightness 0x200 (unk_14) with unk_18 cleared and no animation, and
+record for handler n, at brightness 0x200 (workC) with workE cleared and no animation, and
 starts the map's tint (mapTint) from dark (32, 32, 128)
 ================
 */
@@ -198,8 +198,8 @@ void Map_StartDawn( s32 n )
     for ( i = 0; i < 32; i++, rec++ ) {
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_14 = 0x200;
-            rec->unk_18 = 0;
+            rec->workC = 0x200;
+            rec->workE = 0;
             mainIface->tint->on = 1;
             mainIface->tint->frames = 0x7FFF;
             mainIface->tint->r = mainIface->tint->rTo = 32;
@@ -216,8 +216,8 @@ void Map_StartDawn( s32 n )
 Map_StepDawn
 
 Step handler of Map_StartDawn's record: unless the debug view, a battle, a screen or the menu is
-on, the brightness unk_14 goes up by 3 a frame, and the first two components of the map's tint
-(mapTint) follow it (/ 16); at 0x600 requests the stop of the map's sound 8 once (unk_18). At
+on, the brightness workC goes up by 3 a frame, and the first two components of the map's tint
+(mapTint) follow it (/ 16); at 0x600 requests the stop of the map's sound 8 once (workE). At
 0x800 the record ends and the fade stops at grey 128. Layer record 0 gets flags 0x3
 ================
 */
@@ -226,7 +226,7 @@ void Map_StepDawn( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    if ( rec->unk_14 >= 0x800 ) {
+    if ( rec->workC >= 0x800 ) {
         rec->id = 0;
         mainIface->tint->on = 0;
         mainIface->tint->frames = 0;
@@ -236,14 +236,14 @@ void Map_StepDawn( progRec_t *rec )
         mainIface->layers[0]->flags |= 3;
         return;
     }
-    rec->unk_14 += 3;
-    if ( rec->unk_14 >= 0x600 && rec->unk_18 == 0 ) {
-        rec->unk_18 = 1;
+    rec->workC += 3;
+    if ( rec->workC >= 0x600 && rec->workE == 0 ) {
+        rec->workE = 1;
         mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP | 0x8;
     }
     mainIface->tint->frames = 0x7FFF;
     mainIface->tint->r = mainIface->tint->rTo = mainIface->tint->g =
-        mainIface->tint->gTo = rec->unk_14 / 16;
+        mainIface->tint->gTo = rec->workC / 16;
     mainIface->layers[0]->flags |= 3;
 }
 

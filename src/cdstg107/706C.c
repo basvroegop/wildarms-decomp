@@ -122,7 +122,7 @@ void Map_StepFountain( progRec_t *rec, mapOts_t *arg, s32 buf )
 Map_StartRisers
 
 Start handler: starts up to 16 free records with handler n, each with a random rise speed of
-16..47 in unk_16 and a random depth below the screen (unk_C, in 16ths), and its own animation
+16..47 in workD and a random depth below the screen (y, in 16ths), and its own animation
 record (resource 400, entry 28 or 29, grey 192) at a random x of -32..31 and that depth (as
 cdstg092's Map_StartRisers)
 ================
@@ -141,15 +141,15 @@ void Map_StartRisers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->unk_16 = mainIface->rand() % 32 + 16;
-            rec->unk_C = ( -120 - ( mainIface->rand() & 0x7F ) ) * 16;
+            rec->workD = mainIface->rand() % 32 + 16;
+            rec->y = ( -120 - ( mainIface->rand() & 0x7F ) ) * 16;
             rec->anim = &mapRecAnims[i];
             rec->anim->flags = 0x100A;
             rec->anim->depth = 1;
             rec->anim->resId = 400;
             rec->anim->entry = mainIface->rand() % 2 + 28;
             rec->anim->pos.vx = mainIface->rand() % 64 - 32;
-            rec->anim->pos.vy = rec->unk_C / 16;
+            rec->anim->pos.vy = rec->y / 16;
             rec->anim->pos.vz = 0;
             count++;
             rec->anim->r = rec->anim->g = rec->anim->b = 0xC0;
@@ -162,7 +162,7 @@ void Map_StartRisers( s32 n )
 Map_StepRisers
 
 Step handler of Map_StartRisers' records: unless the debug view, a battle, a screen or the menu is
-on, the animation rises by unk_16 a frame (in 16ths); once it is past the top it starts again at
+on, the animation rises by workD a frame (in 16ths); once it is past the top it starts again at
 the bottom (y -136) with a random entry and x, or the record ends if it is turned off (as
 cdstg092's Map_StepRisers)
 ================
@@ -172,8 +172,8 @@ void Map_StepRisers( progRec_t *rec )
     if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_C += rec->unk_16;
-    rec->anim->pos.vy = rec->unk_C / 16;
+    rec->y += rec->workD;
+    rec->anim->pos.vy = rec->y / 16;
     if ( rec->anim->pos.vy > 120 ) {
         if ( rec->id < 0 ) {
             rec->id = 0;
@@ -184,7 +184,7 @@ void Map_StepRisers( progRec_t *rec )
         rec->anim->hold = 0;
         rec->anim->flags = 0x100A;
         rec->anim->pos.vx = mainIface->rand() % 64 - 32;
-        rec->unk_C = -0x880;
+        rec->y = -0x880;
         rec->anim->pos.vy = -136;
     }
 }

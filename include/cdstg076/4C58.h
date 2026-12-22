@@ -94,8 +94,8 @@ extern SVECTOR              rushTurn;       // the points' turn
 extern VECTOR               rushScale;      // their scale
 extern VECTOR               rushTrans;      // their translation
 extern MATRIX               rushMatrix;     // their matrix (Map_StepRushPoints)
-extern s32                  rushBandX;      // layer record 0's unk_C when Map_StartRushBand ran
+extern s32                  rushBandX;      // layer record 0's scrollX when Map_StartRushBand ran
 extern SVECTOR              rushPoints[];
-extern s32                  rushBandY;      // and its unk_10
+extern s32                  rushBandY;      // and its scrollY
 
 #endif /* CDSTG076_4C58_H */

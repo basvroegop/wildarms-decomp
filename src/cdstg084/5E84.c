@@ -230,7 +230,7 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
 ================
 Map_StartColourBackdrop
 
-Start handler: takes the first free record for handler n, with unk_8 and the three colour phases
+Start handler: takes the first free record for handler n, with workA and the three colour phases
 cleared, and sets up both buffers' screen quad and its draw mode
 ================
 */
@@ -246,7 +246,7 @@ void Map_StartColourBackdrop( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_8 = 0;
+            rec->workA = 0;
             colourPhase1 = 0;
             colourPhase2 = 0;
             colourPhase3 = 0;
@@ -269,7 +269,7 @@ Map_StepColourBackdrop
 
 Step handler of Map_StartColourBackdrop's record: unless a battle is on, adds the buffer's screen
 quad and its draw mode to ordering table 0 (entry 511): its corners' red and blue swing with the
-three colour phases, scaled by the record's fade-in unk_8 (up by 8 a frame to 0x400)
+three colour phases, scaled by the record's fade-in workA (up by 8 a frame to 0x400)
 ================
 */
 void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -294,7 +294,7 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
         return;
     }
     poly = &colourBackdrops[buf];
-    fade = rec->unk_8;
+    fade = rec->workA;
     blue = mainIface->rsin( fade ) * 100 / 4096 * mainIface->rsin( colourPhase1 ) / 4096 + 32;
     red0 = mainIface->rsin( fade ) * 70 / 4096 * mainIface->rsin( colourPhase2 ) / 4096 + 64;
     red1 = mainIface->rsin( fade ) * 45 / 4096 * mainIface->rsin( colourPhase3 ) / 4096 + 8;
@@ -308,8 +308,8 @@ void Map_StepColourBackdrop( progRec_t *rec, mapOts_t *arg, s32 buf )
     colourPhase3 = ( colourPhase3 + 24 ) & 0x7FF;
     addPrim( &ot[511], poly );
     addPrim( &ot[511], &colourBackdropModes[buf] );
-    if ( rec->unk_8 != 0x400 ) {
-        rec->unk_8 += 8;
+    if ( rec->workA != 0x400 ) {
+        rec->workA += 8;
     }
 }
 
@@ -339,7 +339,7 @@ s32 Map_FindActor( s32 kind )
 Map_StartActorCircles
 
 Four actors go round in small circles. Start handler: takes the first free record for handler n,
-with unk_10 cleared and unk_18 / unk_1E at 0x555 / 0xAAA
+with workB cleared and workE / workH at 0x555 / 0xAAA
 ================
 */
 void Map_StartActorCircles( s32 n )
@@ -352,9 +352,9 @@ void Map_StartActorCircles( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0;
-            rec->unk_18 = 0x555;
-            rec->unk_1E = 0xAAA;
+            rec->workB = 0;
+            rec->workE = 0x555;
+            rec->workH = 0xAAA;
             return;
         }
     }
@@ -366,7 +366,7 @@ Map_StepActorCircles
 
 Step handler of Map_StartActorCircles's record: unless a battle or a screen is on, moves the
 actors of the kinds in scriptBlock.unk_50..unk_5C on circles of radius 24 around their places, by
-the record's three angles (unk_10, unk_18, unk_1E; the last two actors share one)
+the record's three angles (workB, workE, workH; the last two actors share one)
 ================
 */
 void Map_StepActorCircles( progRec_t *rec )
@@ -381,20 +381,20 @@ void Map_StepActorCircles( progRec_t *rec )
         return;
     }
     i = Map_FindActor( mainIface->script->unk_50 );
-    mainIface->actors[i].body.x = mainIface->rsin( rec->unk_10 ) * 24 / 4096 + 400;
-    mainIface->actors[i].body.z = mainIface->rcos( rec->unk_10 ) * 24 / 4096 + 144;
+    mainIface->actors[i].body.x = mainIface->rsin( rec->workB ) * 24 / 4096 + 400;
+    mainIface->actors[i].body.z = mainIface->rcos( rec->workB ) * 24 / 4096 + 144;
     i = Map_FindActor( mainIface->script->unk_54 );
-    mainIface->actors[i].body.x = mainIface->rsin( rec->unk_18 ) * 24 / 4096 + 560;
-    mainIface->actors[i].body.z = mainIface->rcos( rec->unk_18 ) * 24 / 4096 + 144;
+    mainIface->actors[i].body.x = mainIface->rsin( rec->workE ) * 24 / 4096 + 560;
+    mainIface->actors[i].body.z = mainIface->rcos( rec->workE ) * 24 / 4096 + 144;
     i = Map_FindActor( mainIface->script->unk_58 );
-    mainIface->actors[i].body.x = mainIface->rsin( rec->unk_1E ) * 24 / 4096 + 480;
-    mainIface->actors[i].body.z = mainIface->rcos( rec->unk_1E ) * 24 / 4096 + 144;
+    mainIface->actors[i].body.x = mainIface->rsin( rec->workH ) * 24 / 4096 + 480;
+    mainIface->actors[i].body.z = mainIface->rcos( rec->workH ) * 24 / 4096 + 144;
     i = Map_FindActor( mainIface->script->unk_5C );
-    mainIface->actors[i].body.x = mainIface->rsin( rec->unk_1E ) * 24 / 4096 + 481;
-    mainIface->actors[i].body.z = mainIface->rcos( rec->unk_1E ) * 24 / 4096 + 132;
-    rec->unk_10 = ( rec->unk_10 + 24 ) & 0xFFF;
-    rec->unk_18 = ( rec->unk_18 + 32 ) & 0xFFF;
-    rec->unk_1E = ( rec->unk_1E - 24 ) & 0xFFF;
+    mainIface->actors[i].body.x = mainIface->rsin( rec->workH ) * 24 / 4096 + 481;
+    mainIface->actors[i].body.z = mainIface->rcos( rec->workH ) * 24 / 4096 + 132;
+    rec->workB = ( rec->workB + 24 ) & 0xFFF;
+    rec->workE = ( rec->workE + 32 ) & 0xFFF;
+    rec->workH = ( rec->workH - 24 ) & 0xFFF;
 }
 
 /*
@@ -422,7 +422,7 @@ s32 Map_TakeActorSlot( void )
 Map_StartActorSparks
 
 Start handler: frees all 32 actor slots, then takes the first free record for handler n with
-unk_10 cleared
+workB cleared
 ================
 */
 void Map_StartActorSparks( s32 n )
@@ -439,7 +439,7 @@ void Map_StartActorSparks( s32 n )
         if ( rec->id == 0 ) {
             rec->id = n;
             rec->anim = NULL;
-            rec->unk_10 = 0;
+            rec->workB = 0;
             return;
         }
     }
@@ -451,7 +451,9 @@ Map_StepActorSparks
 
 Step handler of Map_StartActorSparks' record: every script variable 2 frames, a record of handler
 5 for a free actor slot, at script variables 3 / 4 (in tiles) and with a step of length variable 5
-in a random direction; the actor of kind variable 0 + its slot is shown at full scale
+in a random direction; the actor of kind variable 0 + its slot is shown at full scale. workB
+counts the frames. The actor's record gets its place in workA / y, its step in workC / workD, the
+slot in workB and its frame count in workE
 ================
 */
 void Map_StepActorSparks( progRec_t *rec )
@@ -465,23 +467,23 @@ void Map_StepActorSparks( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    if ( rec->unk_10 % mainIface->script->vars[2].n == 0 ) {
+    if ( rec->workB % mainIface->script->vars[2].n == 0 ) {
         spawn = mapRecs;
         for ( i = 0; i < 32; i++, spawn++ ) {
             if ( spawn->id == 0 ) {
-                slot = spawn->unk_10 = Map_TakeActorSlot();
+                slot = spawn->workB = Map_TakeActorSlot();
                 if ( slot == -1 ) {
                     break;
                 }
                 spawn->id = 5;
-                spawn->unk_8 = mainIface->script->vars[3].n * 16;
-                spawn->unk_C = mainIface->script->vars[4].n * 16;
-                spawn->unk_18 = 0;
+                spawn->workA = mainIface->script->vars[3].n * 16;
+                spawn->y = mainIface->script->vars[4].n * 16;
+                spawn->workE = 0;
                 angle = mainIface->rand() & 0xFFF;
-                spawn->unk_14 = mainIface->script->vars[5].n * mainIface->rsin( angle ) / 4096;
-                spawn->unk_16 = mainIface->script->vars[5].n * mainIface->rcos( angle ) / 4096;
+                spawn->workC = mainIface->script->vars[5].n * mainIface->rsin( angle ) / 4096;
+                spawn->workD = mainIface->script->vars[5].n * mainIface->rcos( angle ) / 4096;
                 spawn->anim = NULL;
-                i = Map_FindActor( spawn->unk_10 + mainIface->script->vars[0].n );
+                i = Map_FindActor( spawn->workB + mainIface->script->vars[0].n );
                 mainIface->actors[i].body.flags |= BODYF_SCALED;
                 mainIface->actors[i].scaleX = 0x1000;
                 mainIface->actors[i].scaleY = 0x1000;
@@ -489,7 +491,7 @@ void Map_StepActorSparks( progRec_t *rec )
             }
         }
     }
-    rec->unk_10++;
+    rec->workB++;
 }
 
 /*
@@ -498,22 +500,23 @@ Map_StepActorSpark
 
 Step handler of Map_StepActorSparks' records: moves the actor of kind script variable 0 + the slot
 by the record's step, grows it by variable 1 a frame, and frees the slot and the record after
-variable 6 frames
+variable 6 frames. The place is workA / y and the step workC / workD (in 16ths), the slot workB,
+the frame count workE
 ================
 */
 void Map_StepActorSpark( progRec_t *rec )
 {
     s32 i;
 
-    i = Map_FindActor( rec->unk_10 + mainIface->script->vars[0].n );
-    rec->unk_8 += rec->unk_14;
-    rec->unk_C += rec->unk_16;
-    mainIface->actors[i].body.x = rec->unk_8 / 16;
-    mainIface->actors[i].body.z = rec->unk_C / 16;
+    i = Map_FindActor( rec->workB + mainIface->script->vars[0].n );
+    rec->workA += rec->workC;
+    rec->y += rec->workD;
+    mainIface->actors[i].body.x = rec->workA / 16;
+    mainIface->actors[i].body.z = rec->y / 16;
     mainIface->actors[i].scaleX += mainIface->script->vars[1].n;
     mainIface->actors[i].scaleY += mainIface->script->vars[1].n;
-    if ( ++rec->unk_18 >= mainIface->script->vars[6].n ) {
-        takenActorSlots[rec->unk_10] = 0;
+    if ( ++rec->workE >= mainIface->script->vars[6].n ) {
+        takenActorSlots[rec->workB] = 0;
         rec->id = 0;
     }
 }
