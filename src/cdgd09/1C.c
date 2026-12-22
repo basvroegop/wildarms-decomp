@@ -1,48 +1,55 @@
-// 1C.c -- BIN\CDGD.BIN entry 9, a guardian overlay; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// 1C.c -- the attack of Ione Paua, the Guardian of the Saint Rune (guardianNames, runeNames)
+// (BIN\CDGD.BIN entry 9, loaded at 0x8017C000 while it is summoned): its command, the camera and
+// the effects. All names are invented (R7): the Guardian and its rune come from main's tables, the
+// other names say what the code does. Map and evidence: reports/overlays.md, section 5. The unit
+// name is a placeholder.
 
 #include "common.h"
 #include "cdgd09/1C.h"
 
 #include <rand.h>
 
+/* ===== The command ===== */
+
 /*
 ================
-func_8017C01C
+Btl_RunIonePauaCmd
 
-The guardian's command handler (a guardianCmds handler), as cdgd05's: step 0 loads model 0xB at
-scale 0 and plays its first animation of D_8017D254, step 1 grows it to 0x1000, step 3 on frame
-34 flashes the screen and starts the effect of the kind (D_8017D2C4): on the first unit of the
-side, or on every unit of every group, steps 2-4 play the animations of the table one after the
-other, step 5 fades to white once no effect is left, step 6 waits for the fade and returns 1.
-Each frame plays the sound of the loaded animation's D_8017D274 row on its cue frames. The loop
-over every unit names each unit as &ctx->groups.group[k].unit[...] (as main's Btl_PartyAim),
-which gives retail's second copy of group
+The command of Ione Paua, the Guardian of the Saint Rune (guardianCmds[9]): main's
+Btl_RunGuardianCmd runs it on each new frame of the Guardian's animation, until it returns 1. Its
+attack: twelve shots at every enemy; as the High Guardian whirls in all colours around the first.
+Step 0 loads the Guardian (model 0xB) at scale 0 and plays its first animation of guardianAnims,
+step 1 grows it to 0x1000, step 3 on frame 34 flashes the screen and starts the attack (by
+highGuardian): on the first enemy, or on every enemy, steps 2-4 play the animations of the table one
+after the other, step 5 fades to white once no effect is left, step 6 waits for the fade and returns
+1. Each frame plays the sound of the animation it is in on its cue frames (guardianSounds). The loop
+over every unit names each unit as &ctx->groups.group[k].unit[...] (as main's Btl_PartyAim), which
+gives retail's second copy of group
 ================
 */
-s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_RunIonePauaCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     btlGroup_t *group;
-    s32               done;
-    s32               anim;
-    s32               k;
-    s32               i;
-    s32               j;
+    s32        done;
+    s32        anim;
+    s32        k;
+    s32        i;
+    s32        j;
 
-    D_8017D2C4 = unit->cmd->action >= 21;
+    highGuardian = unit->cmd->action >= RUNE_COUNT;
     done = 0;
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        Btl_SetObjFlags( 1, 0xB, ctx );
+        Btl_SetObjFlags( OBJF_LIVE, 0xB, ctx );
         obj->view.trans.vx = 0;
         obj->view.trans.vy = 0;
         obj->view.trans.vz = -0xFA;
         obj->view.scale.vx = 0;
         obj->view.scale.vy = 0;
         obj->view.scale.vz = 0;
-        Btl_PlayAnim( ctx, 0xB, D_8017D254[D_8017D2C4][0], 4 );
-        func_8017C4AC( ctx, obj );
+        Btl_PlayAnim( ctx, 0xB, guardianAnims[highGuardian][0], 4 );
+        Btl_CamEnter( ctx, obj );
         break;
     case 1:
         Btl_SetAnimDone( ctx, 0xB, 1 );
@@ -51,7 +58,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         obj->view.scale.vz += 0x80;
         if ( obj->view.scale.vx >= 0x1000 ) {
             unit->step++;
-            func_8017C534( ctx, obj );
+            Btl_CamGrown( ctx, obj );
             Btl_SetAnimDone( ctx, 0xB, 0 );
         }
         break;
@@ -59,9 +66,9 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 3:
         if ( unit->step == 3 && obj->anim.frame == 34 ) {
             Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
-            if ( D_8017D2C4 ) {
+            if ( highGuardian ) {
                 group = &ctx->groups.group[ctx->groups.ids[0]];
-                func_8017C600( ctx, unit, &group->unit[group->ids[0]] );
+                Btl_SpawnBarrage( ctx, unit, &group->unit[group->ids[0]] );
             } else {
                 for ( i = 0; i < ctx->groups.count; i++ ) {
                     // RULE-EXCEPTION: R30, k holds the group index here and the animation row
@@ -69,16 +76,16 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     k = ctx->groups.ids[i];
                     group = &ctx->groups.group[k];
                     for ( j = 0; j < group->count; j++ ) {
-                        func_8017CD24( ctx, unit, &ctx->groups.group[k].unit[group->ids[j]],
-                                       &obj->view.trans );
+                        Btl_SpawnShots( ctx, unit, &ctx->groups.group[k].unit[group->ids[j]],
+                                        &obj->view.trans );
                     }
                 }
             }
-            func_8017C598( ctx, obj );
+            Btl_CamAttack( ctx, obj );
         }
     case 4:
         if ( obj->anim.flags & 0x1 ) {
-            anim = D_8017D254[D_8017D2C4][unit->step - 1];
+            anim = guardianAnims[highGuardian][unit->step - 1];
             if ( anim >= 0 ) {
                 Btl_PlayAnim( ctx, 0xB, anim, 4 );
                 unit->step++;
@@ -97,7 +104,7 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 6:
         if ( !Gfx_IsFading() ) {
-            Btl_ReturnLightColor( ctx, 0, 6 );
+            Btl_ReturnLightColor( ctx, 0, LIGHTF_COLOR | LIGHTF_BACK );
             Btl_ReturnLight( ctx, 1 );
             done = 1;
         }
@@ -105,13 +112,13 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
     k = obj->anim.loaded;
     if ( k < 3 ) {
-        if ( k >= 0 && D_8017D274[k][0] >= 0 ) {
+        if ( k >= 0 && guardianSounds[k][0] >= 0 ) {
             for ( i = 1; i < 4; i++ ) {
-                if ( D_8017D274[k][i] < 0 ) {
+                if ( guardianSounds[k][i] < 0 ) {
                     break;
                 }
-                if ( obj->anim.frame == D_8017D274[k][i] ) {
-                    Snd_Play( D_8017D274[k][0] );
+                if ( obj->anim.frame == guardianSounds[k][i] ) {
+                    Snd_Play( guardianSounds[k][0] );
                     break;
                 }
             }
@@ -120,14 +127,17 @@ s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     return done;
 }
 
+/* ===== The camera ===== */
+
 /*
 ================
-func_8017C4AC
+Btl_CamEnter
 
-Moves the camera eye over 30 frames, and puts the camera target 0x9C above the model
+The camera as the Guardian comes in (step 0): the eye swings to its place in 30 frames and the
+target stays on the Guardian
 ================
 */
-void func_8017C4AC( btlCtx_t *ctx, btlObj_t *obj )
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[CAM_EYE].pos.vx = 0;
     ctx->cam.moves[CAM_EYE].pos.vy = 0x4B000;
@@ -147,12 +157,13 @@ void func_8017C4AC( btlCtx_t *ctx, btlObj_t *obj )
 
 /*
 ================
-func_8017C534
+Btl_CamGrown
 
-Moves the camera eye and target over 32 frames
+The camera once the Guardian has its full size (the end of step 1): the eye and the target move on
+in 32 frames
 ================
 */
-void func_8017C534( btlCtx_t *ctx, btlObj_t *obj )
+void Btl_CamGrown( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[CAM_EYE].to.vx = 0x34000;
     ctx->cam.moves[CAM_EYE].to.vy = -0xE400;
@@ -172,12 +183,12 @@ void func_8017C534( btlCtx_t *ctx, btlObj_t *obj )
 
 /*
 ================
-func_8017C598
+Btl_CamAttack
 
-Sets up the camera moves
+The camera as the attack starts: the eye and the target move on in 32 frames
 ================
 */
-void func_8017C598( btlCtx_t *ctx, btlObj_t *obj )
+void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[CAM_EYE].to.vx = 0x32400;
     ctx->cam.moves[CAM_EYE].to.vy = -0xE200;
@@ -195,15 +206,17 @@ void func_8017C598( btlCtx_t *ctx, btlObj_t *obj )
     ctx->cam.handler[CAM_AT] = CAMH_MOVE;
 }
 
+/* ===== The barrage ===== */
+
 /*
 ================
-func_8017C600
+Btl_SpawnBarrage
 
-Starts effect 0x613 on target: one entry at its place plus its offset, with x and y
-then cleared, 16 frames left
+Starts FXKIND_BARRAGE around target's place on the ground (x cleared): within 16 units at first, for
+20 frames
 ================
 */
-s32 func_8017C600( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_SpawnBarrage( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entries[16];
     btlEffect_t *effect;
@@ -219,7 +232,7 @@ s32 func_8017C600( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].move.from.vy = 0;
         entries[i].move.left = 0x10;
     }
-    id = Btl_StartUpperEffect( ctx, 0x613, 1, entries );
+    id = Btl_StartUpperEffect( ctx, FXKIND_BARRAGE, 1, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 0x14;
@@ -229,15 +242,16 @@ s32 func_8017C600( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017C6F8
+Btl_EffectBarrage
 
-Effect handler: while its timer runs, on every fourth frame starts func_8017C844 at a random
-place around the first entry's start (x and z within its spread move.left, which then grows
-by 0x20); then the record ends and takes one from btlEffectsLeft. cdgd07's func_8017C82C and
-cdgd10's func_8017D64C are this function on every other frame
+The handler of FXKIND_BARRAGE: the attack goes on for as long as its timer runs, at random places
+that lie further apart each time. While the record's timer runs, on every fourth frame starts
+Btl_SpawnWhirl at a random place around the first entry's start (x and z within its spread
+move.left, which then grows by 0x20); then the record ends and takes one from btlEffectsLeft.
+cdgd07's Btl_EffectBarrage and cdgd10's Btl_EffectBarrage are this function on every other frame
 ================
 */
-void func_8017C6F8( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectBarrage( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // R36: declared, unused; cdef08 Btl_FxBreak uses it at sp+0x10
     btlEffectEntry_t entry;
@@ -250,7 +264,7 @@ void func_8017C6F8( btlCtx_t *ctx, btlEffect_t *rec )
             d = rand() % move->left - move->left / 2;
             move->pos.vy = move->from.vy;
             move->pos.vz = move->from.vz + ( d << 8 );
-            func_8017C844( ctx, &move->pos );
+            Btl_SpawnWhirl( ctx, &move->pos );
             move->left += 0x20;
         }
         rec->timer--;
@@ -260,14 +274,16 @@ void func_8017C6F8( btlCtx_t *ctx, btlEffect_t *rec )
     }
 }
 
+/* ===== Whirls ===== */
+
 /*
 ================
-func_8017C844
+Btl_SpawnWhirl
 
-Starts effect 0x614: 1 entry
+Starts FXKIND_WHIRL: one model (0x57) at pos, in a random colour
 ================
 */
-s32 func_8017C844( btlCtx_t *ctx, VECTOR *pos )
+s32 Btl_SpawnWhirl( btlCtx_t *ctx, VECTOR *pos )
 {
     btlEffectEntry_t entries[16];
     btlEffect_t *effect;
@@ -284,7 +300,7 @@ s32 func_8017C844( btlCtx_t *ctx, VECTOR *pos )
         entries[i].move.ease = 0x40;
         entries[i].move.frames = -1;
     }
-    id = Btl_StartUpperEffect( ctx, 0x614, 1, entries );
+    id = Btl_StartUpperEffect( ctx, FXKIND_WHIRL, 1, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 8;
@@ -294,31 +310,32 @@ s32 func_8017C844( btlCtx_t *ctx, VECTOR *pos )
 
 /*
 ================
-func_8017C8FC
+Btl_EffectWhirl
 
-Effect handler. Step 1: the record moves on and each entry with a model turns it on
-(Btl_SetModel, flag 0x1) at its place at scale 0, coloured by row move.frames of D_8017D2A4
-(a random row when it is negative) times the record's timer, which becomes the entry's count.
-Steps 2 and 3: each model turns by move.ease, widens by move.left << 8 and grows by 0x100;
-its count and its lit colours move by timer. In step 2 a count reaching 0x80 holds the colours
-at 0x80; in step 3 a count reaching 0 drops the model. When nothing is left step 2 moves on to
-step 3 with timer negated, and step 3 ends the record and takes one from btlEffectsLeft
+The handler of FXKIND_WHIRL: models that turn, widen and light up, then fade. Step 1: the record
+moves on and each entry with a model turns it on (Btl_SetModel, MDLF_SHOWN) at its place at scale 0,
+coloured by row move.frames of whirlColors (a random row when it is negative) times the record's
+timer, which becomes the entry's count. Steps 2 and 3: each model turns by move.ease, widens by
+move.left << 8 and grows by 0x100; its count and its lit colours move by timer. In step 2 a count
+reaching 0x80 holds the colours at 0x80; in step 3 a count reaching 0 drops the model. When nothing
+is left step 2 moves on to step 3 with timer negated, and step 3 ends the record and takes one from
+btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
-// live at the exit, so a delay slot stays empty; as cdgd18's func_8017C760)
-s32 func_8017C8FC( btlCtx_t *ctx, btlEffect_t *rec )
+// live at the exit, so a delay slot stays empty; as cdgd18's Btl_EffectRiseRing)
+s32 Btl_EffectWhirl( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
     // type of model->view. R36: declared, unused
     view_t           view;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
+    btlModel_t       *model;
+    btlAnimObj_t     *obj;
     btlEffectEntry_t *entry;
     btlMove_t        *move;
-    s32                     i;
-    s32                     c;
-    s32                     live;
+    s32              i;
+    s32              c;
+    s32              live;
 
     switch ( rec->step ) {
     case 1:
@@ -328,19 +345,19 @@ s32 func_8017C8FC( btlCtx_t *ctx, btlEffect_t *rec )
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_SetModel( entry->objId, entry->gfxId );
                 move = &entry->move;
-                model->flags |= 0x1;
+                model->flags |= MDLF_SHOWN;
                 Btl_PlaceView( move, &model->view );
                 model->view.scale.vx = 0;
                 model->view.scale.vy = 0;
                 model->view.scale.vz = 0;
-                model->flags |= 0x8;
+                model->flags |= MDLF_COLOR;
                 c = move->frames;
                 if ( c < 0 ) {
                     c = rand() & 7;
                 }
-                model->color[0] = D_8017D2A4[c].r * rec->timer;
-                model->color[1] = D_8017D2A4[c].g * rec->timer;
-                model->color[2] = D_8017D2A4[c].b * rec->timer;
+                model->color[0] = whirlColors[c].r * rec->timer;
+                model->color[1] = whirlColors[c].g * rec->timer;
+                model->color[2] = whirlColors[c].b * rec->timer;
                 move->frames = rec->timer;
             }
         }
@@ -366,7 +383,7 @@ s32 func_8017C8FC( btlCtx_t *ctx, btlEffect_t *rec )
                 if ( model->color[2] ) {
                     model->color[2] += rec->timer;
                 }
-                model->flags |= 0x8;
+                model->flags |= MDLF_COLOR;
                 if ( rec->step == 2 ) {
                     if ( move->frames >= 0x80 ) {
                         if ( model->color[0] ) {
@@ -405,18 +422,19 @@ s32 func_8017C8FC( btlCtx_t *ctx, btlEffect_t *rec )
     }
 }
 
+/* ===== Shots ===== */
+
 /*
 ================
-func_8017CD24
+Btl_SpawnShots
 
-Starts effect 0x61F from unit on target: twelve entries of kind 0x62 from target's place plus
-its offset, scattered (x by -0x7F..0x80, y by -0xCF..-0x51) at depth pos->vz - 0x190, to that
-place pushed back by up to 0x1FF, 8 frames each, numbered 0..11 (move.ease); the record
-keeps both units
+Starts FXKIND_SHOTS on target, for unit: twelve models (0x62) from random points around target,
+0x190 in front of the Guardian's depth pos, to target and up to 0x1FF units past it, in 8 frames
+each, one frame after the other
 ================
 */
-s32 func_8017CD24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                   VECTOR *pos )
+s32 Btl_SpawnShots( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                    VECTOR *pos )
 {
     btlEffectEntry_t entries[16];
     s32 i;
@@ -439,7 +457,7 @@ s32 func_8017CD24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
             entries[i].move.frames = 8;
             entries[i].move.ease = j * 12 + i;
         }
-        id = Btl_StartUpperEffect( ctx, 0x61F, 12, entries );
+        id = Btl_StartUpperEffect( ctx, FXKIND_SHOTS, 12, entries );
         if ( id >= 0 ) {
             btlEffectArgs[id].unit = unit;
             btlEffectArgs[id].target = target;
@@ -450,28 +468,28 @@ s32 func_8017CD24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 
 /*
 ================
-func_8017CF0C
+Btl_EffectShots
 
-Effect handler. Step 1: the record moves on and each entry with a model places it
-(Btl_SetModel) at scale (0x1000, 0x200, 0x2000), turned a quarter (0x400) about z, flag 0x4,
-colour slot 6, and the colour D_8017D2C8 starts at 0x1000. Step 2: an entry whose delay
-move.ease runs turns its model on (flag 0x1) when the delay runs out; any other steps its
-move, narrows by 0x200 and deepens by 0x100; once its frames run out the model goes. Each frame
-of step 2 raises the colour by 0x80 up to 0x4000 and sets it (Btl_SetLightColor). When nothing is
-left the record ends, takes one from btlEffectsLeft and hits the record's target (Btl_StartBurst)
+The handler of FXKIND_SHOTS: models that fly at the target one after the other. Step 1: the record
+moves on and each entry with a model places it (Btl_SetModel) at scale (0x1000, 0x200, 0x2000),
+turned a quarter (0x400) about z, MDLF_CLUT, CLUT row 6, and lightColor starts at 0x1000. Step 2: an
+entry whose delay move.ease runs turns its model on (MDLF_SHOWN) when the delay runs out; any other
+steps its move, narrows by 0x200 and deepens by 0x100; once its frames run out the model goes. Each
+frame of step 2 raises lightColor by 0x80 up to 0x4000 and sets it (Btl_SetLightColor). When nothing
+is left the record ends, takes one from btlEffectsLeft and hits the record's target (Btl_StartBurst)
 ================
 */
-void func_8017CF0C( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectShots( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
     // type of model->view. R36: declared, unused
     view_t           view;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
+    btlModel_t       *model;
+    btlAnimObj_t     *obj;
     btlEffectEntry_t *entry;
     btlMove_t        *move;
-    s32                     i;
-    s32                     live;
+    s32              i;
+    s32              live;
 
     switch ( rec->step ) {
     case 1:
@@ -486,11 +504,11 @@ void func_8017CF0C( btlCtx_t *ctx, btlEffect_t *rec )
                 model->view.scale.vy = 0x200;
                 model->view.scale.vz = 0x2000;
                 model->view.rot.vz += 0x400;
-                model->flags |= 0x4;
+                model->flags |= MDLF_CLUT;
                 model->clutRow = 6;
             }
         }
-        D_8017D2C8.vx = D_8017D2C8.vy = D_8017D2C8.vz = 0x1000;
+        lightColor.vx = lightColor.vy = lightColor.vz = 0x1000;
         break;
     case 2:
         entry = rec->entries;
@@ -499,7 +517,7 @@ void func_8017CF0C( btlCtx_t *ctx, btlEffect_t *rec )
             if ( entry->flags & 0x1 ) {
                 if ( entry->move.ease != 0 ) {
                     if ( --entry->move.ease == 0 ) {
-                        model->flags |= 0x1;
+                        model->flags |= MDLF_SHOWN;
                     }
                     live++;
                 } else if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
@@ -517,12 +535,12 @@ void func_8017CF0C( btlCtx_t *ctx, btlEffect_t *rec )
                 }
             }
         }
-        if ( D_8017D2C8.vx < 0x4000 ) {
-            D_8017D2C8.vx += 0x80;
-            D_8017D2C8.vy += 0x80;
-            D_8017D2C8.vz += 0x80;
+        if ( lightColor.vx < 0x4000 ) {
+            lightColor.vx += 0x80;
+            lightColor.vy += 0x80;
+            lightColor.vz += 0x80;
         }
-        Btl_SetLightColor( ctx, D_8017D2C8.vx, D_8017D2C8.vy, D_8017D2C8.vz, 0, 0, 2 );
+        Btl_SetLightColor( ctx, lightColor.vx, lightColor.vy, lightColor.vz, 0, 0, LIGHTF_COLOR );
         if ( !live ) {
             rec->step = 0;
             btlEffectsLeft--;

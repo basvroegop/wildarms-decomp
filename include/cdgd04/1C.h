@@ -1,4 +1,5 @@
-// 1C.h -- what cdgd04's 1C.c defines (BIN\CDGD.BIN entry 4; placeholder unit name, R7)
+// 1C.h -- what cdgd04's 1C.c defines: the attack of Nua Shakks, the Guardian of the Thunder Rune
+// (BIN\CDGD.BIN entry 4). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDGD04_1C_H
 #define CDGD04_1C_H
@@ -8,26 +9,40 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly)
-extern s32                  D_8017D3E8[2][4];   // the animations of func_8017C01C's steps, per
-                                                // D_8017D438; -1 ends a row
-extern s32                  D_8017D408[3][4];   // per loaded animation: a sound id (-1 none),
-                                                // then up to 3 cue frames (-1 ends)
-extern u8                   D_8017D438;     // a flag func_8017C01C sets
-extern u8                   D_8017D43C;     // set once func_8017C01C has started the effect
+// its effect kinds (btlOverlayEffectFns)
+#define FXKIND_CHARGE           ( FXKIND_OVERLAY + 23 )  // Btl_EffectCharge
+#define FXKIND_ARC              ( FXKIND_OVERLAY + 24 )  // Btl_EffectArc
+#define FXKIND_BOLT             ( FXKIND_OVERLAY + 25 )  // Btl_EffectBolt
 
-void func_8017C930( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C7E8( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C6AC( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C780( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C70C( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C830( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C8B0( btlCtx_t *ctx, btlObj_t *obj );
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8017C974( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos, s32 dy, s32 dz );
-void func_8017CC28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos );
-s32  func_8017D0A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+// .data (still assembly)
+extern s32     guardianAnims[2][4];         // per highGuardian the animations of
+                                            // Btl_RunNuaShakksCmd's steps; -1 ends a row
+extern s32     guardianSounds[3][4];        // per animation a sound id (-1 none), then up to 3 cue
+                                            // frames (-1 ends)
+extern u8      highGuardian;                // the command is Cecilia's Force High Guardian (action
+                                            // RUNE_COUNT and up), not Summon Guardian
+extern u8      arcsStarted;                 // the arcs are on their way
+
+/* ===== The command ===== */
+
+s32  Btl_RunNuaShakksCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The camera ===== */
+
+void Btl_CamAttackHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamEnterHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamGrown( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamGrownHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamChargeHigh( btlCtx_t *ctx, btlObj_t *obj );
+
+/* ===== The effects ===== */
+
+s32  Btl_SpawnCharge( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                      VECTOR *pos, s32 dy, s32 dz );
+void Btl_SpawnArc( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                   VECTOR *pos );
+s32  Btl_SpawnBolt( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 #endif /* CDGD04_1C_H */

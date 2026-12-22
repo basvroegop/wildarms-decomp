@@ -1,4 +1,5 @@
-// 1C.h -- what cdgd09's 1C.c defines (BIN\CDGD.BIN entry 9; placeholder unit name, R7)
+// 1C.h -- what cdgd09's 1C.c defines: the attack of Ione Paua, the Guardian of the Saint Rune
+// (BIN\CDGD.BIN entry 9). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDGD09_1C_H
 #define CDGD09_1C_H
@@ -8,24 +9,37 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly)
-extern s32                  D_8017D254[2][4];   // the animations of func_8017C01C's steps, per
-                                                // D_8017D2C4; -1 ends a row
-extern s32                  D_8017D274[3][4];   // per loaded animation: a sound id (-1 none),
-                                                // then up to 3 cue frames (-1 ends)
-extern CVECTOR              D_8017D2A4[8];  // the colours func_8017C8FC picks from (0 or 1
-                                            // per channel)
-extern u8                   D_8017D2C4;     // a flag func_8017C01C sets
-extern VECTOR               D_8017D2C8;     // guess: a colour for Btl_SetLightColor (r, g, b in
-                                            // vx..vz), raised by func_8017CF0C
+// its effect kinds (btlOverlayEffectFns)
+#define FXKIND_BARRAGE          ( FXKIND_OVERLAY + 55 )  // Btl_EffectBarrage
+#define FXKIND_WHIRL            ( FXKIND_OVERLAY + 56 )  // Btl_EffectWhirl
+#define FXKIND_SHOTS            ( FXKIND_OVERLAY + 67 )  // Btl_EffectShots
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-void func_8017C4AC( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C534( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C598( btlCtx_t *ctx, btlObj_t *obj );
-s32  func_8017C600( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-s32  func_8017CD24( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos );
-s32  func_8017C844( btlCtx_t *ctx, VECTOR *pos );
+// .data (still assembly)
+extern s32     guardianAnims[2][4];         // per highGuardian the animations of
+                                            // Btl_RunIonePauaCmd's steps; -1 ends a row
+extern s32     guardianSounds[3][4];        // per animation a sound id (-1 none), then up to 3 cue
+                                            // frames (-1 ends)
+extern CVECTOR whirlColors[8];              // the colours of Btl_EffectWhirl (0 or 1 per channel)
+extern u8      highGuardian;                // the command is Cecilia's Force High Guardian (action
+                                            // RUNE_COUNT and up), not Summon Guardian
+extern VECTOR  lightColor;                  // guess: the light's colour (r, g, b in vx..vz), which
+                                            // grows during the attack
+
+/* ===== The command ===== */
+
+s32  Btl_RunIonePauaCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The camera ===== */
+
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamGrown( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj );
+
+/* ===== The effects ===== */
+
+s32  Btl_SpawnBarrage( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  Btl_SpawnShots( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                     VECTOR *pos );
+s32  Btl_SpawnWhirl( btlCtx_t *ctx, VECTOR *pos );
 
 #endif /* CDGD09_1C_H */

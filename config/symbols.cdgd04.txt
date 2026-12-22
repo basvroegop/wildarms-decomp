@@ -7,3 +7,25 @@
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
+
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 5) =====
+Btl_RunNuaShakksCmd = 0x8017C01C; // type:func
+Btl_CamEnter = 0x8017C6AC; // type:func
+Btl_CamGrown = 0x8017C70C; // type:func
+Btl_CamAttack = 0x8017C780; // type:func
+Btl_CamEnterHigh = 0x8017C7E8; // type:func
+Btl_CamGrownHigh = 0x8017C830; // type:func
+Btl_CamChargeHigh = 0x8017C8B0; // type:func
+Btl_CamAttackHigh = 0x8017C930; // type:func
+Btl_SpawnCharge = 0x8017C974; // type:func
+Btl_EffectCharge = 0x8017CA30; // type:func
+Btl_SpawnArc = 0x8017CC28; // type:func
+Btl_EffectArc = 0x8017CD4C; // type:func
+Btl_SpawnBolt = 0x8017D0A8; // type:func
+Btl_EffectBolt = 0x8017D180; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+guardianAnims = 0x8017D3E8; // size:0x20
+guardianSounds = 0x8017D408; // size:0x30
+highGuardian = 0x8017D438; // size:0x1
+arcsStarted = 0x8017D43C; // size:0x1

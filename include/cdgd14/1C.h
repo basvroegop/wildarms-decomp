@@ -1,4 +1,5 @@
-// 1C.h -- what cdgd14's 1C.c defines (BIN\CDGD.BIN entry 14; placeholder unit name, R7)
+// 1C.h -- what cdgd14's 1C.c defines: the attack of Equitess, the Guardian of the Sword Rune
+// (BIN\CDGD.BIN entry 14). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDGD14_1C_H
 #define CDGD14_1C_H
@@ -8,24 +9,39 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly)
-extern s32                  D_8017D6BC[2][4];   // the animations of func_8017C01C's steps, per
-                                                // D_8017D70C; -1 ends a row
-extern s32                  D_8017D6DC[3][4];   // per loaded animation: a sound id (-1 none),
-                                                // then up to 3 cue frames (-1 ends)
-extern u8                   D_8017D70C;     // a flag func_8017C01C sets
-extern VECTOR               D_8017D710;     // guess: a colour for Btl_SetLightColor (r, g, b in
-                                            // vx..vz), raised by func_8017CFF0
+// its effect kinds (btlOverlayEffectFns)
+#define FXKIND_THROW            ( FXKIND_OVERLAY + 43 )  // Btl_EffectThrow
+#define FXKIND_PUFFS            ( FXKIND_OVERLAY + 44 )  // Btl_EffectPuffs
+#define FXKIND_SHOTS            ( FXKIND_OVERLAY + 72 )  // Btl_EffectShots
+#define FXKIND_SHOT_TRAIL       ( FXKIND_OVERLAY + 73 )  // Btl_EffectShotTrail
 
-void func_8017C4F0( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C578( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C5DC( btlCtx_t *ctx, btlObj_t *obj );
-s32  func_8017CAB8( btlCtx_t *ctx, s32 x, s32 y, s32 z );
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8017C63C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos );
-s32  func_8017CE14( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos );
-s32  func_8017D354( btlCtx_t *ctx, VECTOR *pos, VECTOR *dest );
+// .data (still assembly)
+extern s32     guardianAnims[2][4];         // per highGuardian the animations of
+                                            // Btl_RunEquitessCmd's steps; -1 ends a row
+extern s32     guardianSounds[3][4];        // per animation a sound id (-1 none), then up to 3 cue
+                                            // frames (-1 ends)
+extern u8      highGuardian;                // the command is Cecilia's Force High Guardian (action
+                                            // RUNE_COUNT and up), not Summon Guardian
+extern VECTOR  lightColor;                  // guess: the light's colour (r, g, b in vx..vz), which
+                                            // grows during the attack
+
+/* ===== The command ===== */
+
+s32  Btl_RunEquitessCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The camera ===== */
+
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamGrown( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj );
+
+/* ===== The effects ===== */
+
+s32  Btl_SpawnPuffs( btlCtx_t *ctx, s32 x, s32 y, s32 z );
+s32  Btl_SpawnThrow( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                     VECTOR *pos );
+s32  Btl_SpawnShots( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                     VECTOR *pos );
+s32  Btl_SpawnShotTrail( btlCtx_t *ctx, VECTOR *pos, VECTOR *dest );
 
 #endif /* CDGD14_1C_H */

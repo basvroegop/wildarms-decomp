@@ -1,4 +1,5 @@
-// 1C.h -- what cdgd06's 1C.c defines (BIN\CDGD.BIN entry 06; placeholder unit name, R7)
+// 1C.h -- what cdgd06's 1C.c defines: the attack of Stare Roe, the Guardian of the Flash Rune
+// (BIN\CDGD.BIN entry 6). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDGD06_1C_H
 #define CDGD06_1C_H
@@ -8,22 +9,36 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly: asm/cdgd06/data/1448.data.s)
-extern s32                  D_8017D448[2][4];   // the animations of func_8017C01C's steps, per
-                                                // D_8017D498; -1 ends a row
-extern s32                  D_8017D468[3][4];   // per loaded animation: a sound id (-1 none),
-                                                // then up to 3 cue frames (-1 ends)
-extern u8                   D_8017D498;     // 1: one entry per start instead of 16
-extern VECTOR               D_8017D49C;     // guess: a colour for Btl_SetLightColor (r, g, b in
-                                            // vx..vz), raised by func_8017C7D8
+// its effect kinds (btlOverlayEffectFns)
+#define FXKIND_FALL             ( FXKIND_OVERLAY + 9 )   // Btl_EffectFall
+#define FXKIND_SHARDS           ( FXKIND_OVERLAY + 10 )  // Btl_EffectShards
+#define FXKIND_BLAST            ( FXKIND_OVERLAY + 11 )  // Btl_EffectBlast
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-void func_8017C428( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C558( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C4B0( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C4F0( btlCtx_t *ctx, btlObj_t *obj );
-s32  func_8017C5A4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-s32  func_8017D028( btlCtx_t *ctx, s32 x, s32 y, s32 z );
-void func_8017CAD8( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay );
+// .data (still assembly: asm/cdgd06/data/1448.data.s)
+extern s32     guardianAnims[2][4];         // per highGuardian the animations of
+                                            // Btl_RunStareRoeCmd's steps; -1 ends a row
+extern s32     guardianSounds[3][4];        // per animation a sound id (-1 none), then up to 3 cue
+                                            // frames (-1 ends)
+extern u8      highGuardian;                // the command is Cecilia's Force High Guardian (action
+                                            // RUNE_COUNT and up), not Summon Guardian
+extern VECTOR  lightColor;                  // guess: the light's colour (r, g, b in vx..vz), which
+                                            // grows during the attack
+
+/* ===== The command ===== */
+
+s32  Btl_RunStareRoeCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The camera ===== */
+
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamGrown( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamCharge( btlCtx_t *ctx, btlObj_t *obj );
+
+/* ===== The effects ===== */
+
+s32  Btl_SpawnFall( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  Btl_SpawnBlast( btlCtx_t *ctx, s32 x, s32 y, s32 z );
+void Btl_SpawnShards( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay );
 
 #endif /* CDGD06_1C_H */

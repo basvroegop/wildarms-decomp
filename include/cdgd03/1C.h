@@ -1,4 +1,5 @@
-// 1C.h -- what cdgd03's 1C.c defines (BIN\CDGD.BIN entry 3; placeholder unit name, R7)
+// 1C.h -- what cdgd03's 1C.c defines: the attack of Fengalon, the Guardian of the Wind Rune
+// (BIN\CDGD.BIN entry 3). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDGD03_1C_H
 #define CDGD03_1C_H
@@ -8,26 +9,39 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly: asm/cdgd03/data/1A30.data.s)
-extern s32                  D_8017DA30[2][4];   // the animations of func_8017C01C's steps, per
-                                                // D_8017DA80; -1 ends a row
-extern s32                  D_8017DA50[3][4];   // per loaded animation: a sound id (-1 none),
-                                                // then up to 3 cue frames (-1 ends)
-extern u8                   D_8017DA80;     // the kind func_8017C01C sets (0, 1); func_8017D018
-                                            // starts its effect that many times plus one
-extern VECTOR               D_8017DA84;     // guess: a colour for Btl_SetLightColor (r, g, b in
-                                            // vx..vz), raised by func_8017CC58
+// its effect kinds (btlOverlayEffectFns)
+#define FXKIND_SHOTS            ( FXKIND_OVERLAY + 7 )   // Btl_EffectShots
+#define FXKIND_SHARDS           ( FXKIND_OVERLAY + 8 )   // Btl_EffectShards
+#define FXKIND_WHIRL            ( FXKIND_OVERLAY + 62 )  // Btl_EffectWhirl
 
-void func_8017C794( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C860( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C7F8( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C8A8( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C910( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C708( btlCtx_t *ctx, btlObj_t *obj );
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-s32  func_8017C97C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos );
-s32  func_8017D518( btlCtx_t *ctx, btlUnit_t *unit );
-void func_8017D018( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay );
+// .data (still assembly: asm/cdgd03/data/1A30.data.s)
+extern s32     guardianAnims[2][4];         // per highGuardian the animations of
+                                            // Btl_RunFengalonCmd's steps; -1 ends a row
+extern s32     guardianSounds[3][4];        // per animation a sound id (-1 none), then up to 3 cue
+                                            // frames (-1 ends)
+extern u8      highGuardian;                // the command is Cecilia's Force High Guardian (action
+                                            // RUNE_COUNT and up), not Summon Guardian
+extern VECTOR  lightColor;                  // guess: the light's colour (r, g, b in vx..vz), which
+                                            // grows during the attack
+
+/* ===== The command ===== */
+
+s32  Btl_RunFengalonCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The camera ===== */
+
+void Btl_CamGrown( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamEnterHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamGrownHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttackHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj );
+
+/* ===== The effects ===== */
+
+s32  Btl_SpawnShots( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                     VECTOR *pos );
+s32  Btl_SpawnWhirl( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_SpawnShards( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay );
 
 #endif /* CDGD03_1C_H */

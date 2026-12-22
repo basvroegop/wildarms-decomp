@@ -78,8 +78,8 @@ extern skillFn_t        guardianFns[RUNE_COUNT];  // by rune index (Btl_SummonGu
 extern s32              elementBurstFrames[8];  // the model frame by element bit
                                                 // (Btl_StartElementBurst)
 extern btlEffectFn_t    btlUpperEffectFns[11];  // kinds 100..110, this unit's
-extern btlEffectFn_t    btlOverlayEffectFns[82];  // kinds 1500.., the battle overlays'
-                                                  // (0x8017C000)
+extern btlEffectFn_t    btlOverlayEffectFns[82];  // kinds 1500.., the Guardians' (cdgd00..20):
+                                                  // each header names its overlay's kinds
 extern RECT             startCharRects[3];  // the rects of the panels startCharPanels
                                             // (Menu_InitScreens)
 

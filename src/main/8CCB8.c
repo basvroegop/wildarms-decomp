@@ -3525,7 +3525,7 @@ the ground, the others hidden and scattered at random around it (x -0x40..0x3F, 
 z 0..0x7F, in << 9 units) with a delay of their index and 4..11 << 10 frames. Then each model waits
 out its delay and shows; all but the first fall by move.left a frame; the colours fade by the
 record's step (its timer): up to 0x80 (step 2), then, with the step negated, down to 0 (step 3),
-when the record ends and takes one from btlEffectsLeft. The template of cdgd06 func_8017D0B4
+when the record ends and takes one from btlEffectsLeft. The template of cdgd06 Btl_EffectBlast
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -4004,7 +4004,7 @@ looks at the first entry's place
 */
 void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // R36: declared, unused; cdgd13 func_8017D444 uses it at sp+0x20
+    // R36: declared, unused; cdgd13 Btl_EffectShards uses it at sp+0x20
     VECTOR              pos;
     btlEffectEntry_t    *entry;
     btlModel_t          *model;

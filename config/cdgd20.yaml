@@ -1,6 +1,6 @@
 # BIN\CDGD.BIN (file id 21) entry 20 of 21, first 0x2000 bytes: a guardian overlay, at 0x8017C000
-# (reports/overlays.md). Load: func_80069604 state 6 reads entry D_800D2EB4 (0x2D000 bytes) to 0x801A3000;
-# func_80084A88 copies its first 0x2000 bytes to 0x8017C000. The rest of the entry stays at 0x801A5000 as
+# (reports/overlays.md). Load: Btl_LoadFile state 6 reads entry summonPlace (0x2D000 bytes) to 0x801A3000;
+# Btl_PartySummon copies its first 0x2000 bytes to 0x8017C000. The rest of the entry stays at 0x801A5000 as
 # data and is not part of this module. Cut out of the archive by make blobs; links against WILDARMS.EXE.
 name: CDGD_20.BIN
 sha1: cef670491f54b8e009d947208cec8b8f653e3802

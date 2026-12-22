@@ -1,4 +1,5 @@
-// 1C.h -- what cdgd18's 1C.c defines (BIN\CDGD.BIN entry 18; placeholder unit name, R7)
+// 1C.h -- what cdgd18's 1C.c defines: the effect of Raftina, the Guardian of the Love Rune
+// (BIN\CDGD.BIN entry 18). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDGD18_1C_H
 #define CDGD18_1C_H
@@ -8,24 +9,39 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly: asm/cdgd18/data/18EC.data.s)
-extern s32                  D_8017D8EC[2][4];   // the animations of func_8017C01C's steps, per
-                                                // D_8017D93C; -1 ends a row
-extern s32                  D_8017D90C[3][4];   // per loaded animation: a sound id (-1 none),
-                                                // then up to 3 cue frames (-1 ends)
-extern u8                   D_8017D93C;     // a flag func_8017C01C sets
+// its effect kinds (btlOverlayEffectFns)
+#define FXKIND_RISE_RING        ( FXKIND_OVERLAY + 35 )  // Btl_EffectRiseRing
+#define FXKIND_GATHER           ( FXKIND_OVERLAY + 36 )  // Btl_EffectGather
+#define FXKIND_PUFFS            ( FXKIND_OVERLAY + 37 )  // Btl_EffectPuffs
+#define FXKIND_WHIRL            ( FXKIND_OVERLAY + 77 )  // Btl_EffectWhirl
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-void func_8017C52C( btlCtx_t *ctx );
-void func_8017C568( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C5C8( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C49C( btlCtx_t *ctx, btlObj_t *obj );
-s32  func_8017C628( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos );
-s32  func_8017CBB4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos );
-s32  func_8017D0E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos );
-s32  func_8017D480( btlCtx_t *ctx, VECTOR *pos );
+// .data (still assembly: asm/cdgd18/data/18EC.data.s)
+extern s32     guardianAnims[2][4];         // per highGuardian the animations of
+                                            // Btl_RunRaftinaCmd's steps; -1 ends a row
+extern s32     guardianSounds[3][4];        // per animation a sound id (-1 none), then up to 3 cue
+                                            // frames (-1 ends)
+extern u8      highGuardian;                // the command is Cecilia's Force High Guardian (action
+                                            // RUNE_COUNT and up), not Summon Guardian
+
+/* ===== The command ===== */
+
+s32  Btl_RunRaftinaCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The camera ===== */
+
+void Btl_CamGrown( btlCtx_t *ctx );
+void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttackHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj );
+
+/* ===== The effects ===== */
+
+s32  Btl_SpawnRiseRing( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                        VECTOR *pos );
+s32  Btl_SpawnGather( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                      VECTOR *pos );
+s32  Btl_SpawnPuffs( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                     VECTOR *pos );
+s32  Btl_SpawnWhirl( btlCtx_t *ctx, VECTOR *pos );
 
 #endif /* CDGD18_1C_H */

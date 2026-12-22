@@ -3858,7 +3858,9 @@ saveTitles = 0x80019978; // size:0xC
 // ===== Battle overlays (loaded at 0x8017C000: modules cdefNN and cdgdNN) =====
 // Functions that 7762C's command handlers pass to its drivers as callbacks (called through the
 // pointer with ctx, unit, target); placeholder names, because other overlays have another function at
-// the address: cdef09's Btl_FxFlash, cdef10's Btl_FxHiHeal, cdef08's Btl_FxDispell, cdef07's Btl_FxRage
+// the address: cdef09's Btl_FxFlash, cdef10's Btl_FxHiHeal, cdef08's Btl_FxDispell, cdef07's Btl_FxRage;
+// btlOverlayEffectFns (8CCB8) has the last three for a Guardian too: cdgd01's Btl_EffectShots, cdgd08's
+// Btl_EffectSurge, cdgd17's Btl_EffectShotTrail
 func_8017C07C = 0x8017C07C; // type:func
 func_8017CBF4 = 0x8017CBF4; // type:func
 func_8017CF28 = 0x8017CF28; // type:func

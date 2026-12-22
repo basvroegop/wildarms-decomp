@@ -1692,7 +1692,7 @@ btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
-// live at the exit, so a delay slot stays empty; as cdgd18's func_8017C760)
+// live at the exit, so a delay slot stays empty; as cdgd18's Btl_EffectRiseRing)
 s32 Btl_EffectHealBladeRing( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
@@ -1791,7 +1791,7 @@ animation goes on, the record ends and takes one from btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
-// live at the exit, so a delay slot stays empty; as cdgd18's func_8017C760)
+// live at the exit, so a delay slot stays empty; as cdgd18's Btl_EffectRiseRing)
 s32 Btl_EffectDivideShot( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
@@ -1877,7 +1877,7 @@ Btl_EffectPsychoCrack
 The handler of FXKIND_PSYCHO_CRACK ("Psycho Crack"). Step 1: the model shows, white, for 64 frames,
 and target's animation is dropped (Btl_PlayAnim, -1). Step 2: it rolls and fades by two a frame
 until its frames run out. The record ends when no entry is left, and takes one from btlEffectsLeft
-(as cdgd20's func_8017CBDC)
+(as cdgd20's Btl_EffectCrack)
 ================
 */
 void Btl_EffectPsychoCrack( btlCtx_t *ctx, btlEffect_t *rec )
