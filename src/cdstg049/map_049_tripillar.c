@@ -239,7 +239,6 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     POLY_FT4    *poly;
     s32         step;
     s32         i;
-    s32         odd;
     s32         x;
     s32         y;
     s32         y2;
@@ -270,13 +269,12 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         step = 1;
     }
     for ( i = 0; i < 120; i += step ) {
-        odd = i & 1;
-        x = mainIface->rsin( ( ( rec->workF + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        x = mainIface->rsin( ( ( rec->workF + i ) << 5 ) + ( ( i & 1 ) << 11 ) ) / 64;
         poly = &waveStrips[buf][i];
         if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
             y = i * 2;
             y2 = y + 2;
-            if ( odd ) {
+            if ( i & 1 ) {
                 poly->x0 = poly->x2 = x - 64;
                 poly->y0 = poly->y1 = y;
                 poly->x1 = poly->x3 = x + 384;

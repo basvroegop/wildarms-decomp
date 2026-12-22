@@ -141,9 +141,6 @@ void Map_StartWaveStrips( s32 n )
 // the word rightName points at ("Emiko"); its .data is still asm
 INCLUDE_RODATA("asm/cdstg036/nonmatchings/map_036_memory_temple", D_8015BA08);
 
-INCLUDE_ASM("asm/cdstg036/nonmatchings/map_036_memory_temple", Map_StepWaveStrips);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_StepWaveStrips
@@ -155,9 +152,6 @@ phases workF, workG on (mod 256) and the start line workH by 4 every 16 frames, 
 strip by the sine of its line: the odd ones over the whole screen, the even ones on the start
 line's band (cdstg035's Map_StepWaveStrips, which skips every other strip and wraps the lower line
 by itself). The record counts the frames in workE
-NON_MATCHING: 34 words, all registers: rec and odd swap $s1 and $s2 (priorities 4675 and 4444), and
-the wall of cdstg035's draft: retail's v2 is rec->workG / 2 + ( i + 1 ), but spelled so GCC reduces
-i + 1 to a register of its own (302 words instead of 299)
 ================
 */
 void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -166,7 +160,6 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     POLY_FT4    *poly;
     s32         step;
     s32         i;
-    s32         odd;
     s32         x;
     s32         y;
     s32         y2;
@@ -194,13 +187,12 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     step = 1;
     for ( i = 0; i < 120; i += step ) {
-        odd = i & 1;
-        x = mainIface->rsin( ( ( rec->workF + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        x = mainIface->rsin( ( ( rec->workF + i ) << 5 ) + ( ( i & 1 ) << 11 ) ) / 64;
         poly = &waveStrips[buf][i];
         if ( !( mainIface->runFlags & RUNF_MENU ) ) {
             y = i * 2;
             y2 = y + 2;
-            if ( odd ) {
+            if ( i & 1 ) {
                 poly->x0 = poly->x2 = x - 64;
                 poly->y0 = poly->y1 = y;
                 poly->x1 = poly->x3 = x + 384;
@@ -220,7 +212,6 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     addPrim( ot, &waveStripWindows[buf][0] );
 }
-#endif
 
 /*
 ================
