@@ -1,4 +1,4 @@
-// 712B4.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 712B4.c -- the party's unit handlers (partyHandlers): commands, hits, skills, items, Guardians
 
 #define BATTLE_MENU_RING_AS_FIELDS /* decision N: see 7EDCC.h */
 #include "common.h"
@@ -21,12 +21,15 @@ s32 attackSound;
 s8  forceStartKind;
 s32 guardianFrame;
 
+/* ===== Helpers: absorbed spells, a place around a unit, down ===== */
+
 /*
 ================
 Btl_AbsorbsSpell
 
-For an entry id with unk_D set: 1 when unit slot of group has bit 17 of unk_1D or bit 14 of
-abilities set
+1 when spell id is absorbable (spellDef_t.absorbable) and the unit of group and slot has
+UST_SUCTION or ABIL_ABSORB_MAGIC: 33EE8's Btl_CastSpell then turns the spell into MP for it
+(Spell_AbsorbMp) (invented name, R7)
 ================
 */
 s32 Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
@@ -37,7 +40,7 @@ s32 Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
     ret = 0;
     if ( spellDefs[id].absorbable ) {
         unit = &ctx->groups.group[group].unit[slot];
-        if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->abilities, 14 ) ) {
+        if ( Btl_TestBit( unit->stateBits, UST_SUCTION ) || Btl_TestBit( unit->abilities, ABIL_ABSORB_MAGIC ) ) {
             ret = 1;
         }
         return ret;
@@ -49,8 +52,9 @@ s32 Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
 ================
 Btl_PosAround
 
-out = base plus the offset of length func_80071B7C( kind ) / 256 * scale / 4096 in the direction
-angle + turn, on the x/z plane
+out = base plus a step on the x/z plane in the direction angle + turn, of length
+func_80071B7C( kind ) / 256 * scale / 4096 (by the unit's size kind): 6824C puts the camera's eye
+around a unit with it (invented name, R7)
 ================
 */
 // RULE-EXCEPTION: R25, a K&R definition of the declaration without a parameter list (712B4.h)
@@ -76,6 +80,9 @@ void Btl_PosAround( out, base, angle, kind, turn, scale )
 /*
 ================
 Btl_SetDown
+
+The unit is down: its states cleared (Btl_ClearStates mode 6), UST_DOWN set and flag 0x200
+(invented name, R7)
 ================
 */
 void Btl_SetDown( btlCtx_t *ctx, btlUnit_t *unit )
@@ -85,11 +92,14 @@ void Btl_SetDown( btlCtx_t *ctx, btlUnit_t *unit )
     unit->flags |= 0x200;
 }
 
+/* ===== The party's unit handlers (partyHandlers, UNITH_*): a command ===== */
+
 /*
 ================
 Btl_PartyIdle
 
-Runs Btl_ResetPartyPose when obj->unk_A38.unk_17 is 4 and Btl_IsStandingAt agrees, and starts the next step
+UNITH_IDLE (invented name, R7): Btl_ResetPartyPose when the model's next animation is 4 and the
+unit still stands (Btl_IsStandingAt); the unit stays idle
 ================
 */
 s32 Btl_PartyIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -106,8 +116,10 @@ s32 Btl_PartyIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyStart
 
-Step 0: Btl_RetargetCmd unless the command targets group -2 or 4 or Btl_IsStandingAt agrees. Step 1:
-waits once more for a command of kind 3 with unk_100 0x440. Step 2: waits for btlEffectsLeft
+UNITH_START, where Btl_StartCmd starts an attack or a skill (invented name, R7). Step 0:
+Btl_RetargetCmd when the target no longer stands (not for group -2 or GROUP_PARTY). Step 1: a
+skill command with flag 0x40 or 0x400 waits for btlEffectsLeft (step 2) and goes on to
+UNITH_RUN_SKILL; the others to UNITH_AIM
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -122,7 +134,7 @@ s32 Btl_PartyStart( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
         break;
     case 1:
-        if ( ( unit->flags & 0x440 ) && unit->cmd->kind == 3 ) {
+        if ( ( unit->flags & 0x440 ) && unit->cmd->kind == CMD_SKILL ) {
             unit->step++;
         } else {
             unit->step = 0;
@@ -143,13 +155,15 @@ s32 Btl_PartyStart( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyAim
 
-An attack or a counter. Step 0 turns the unit to its target (Btl_SetMoveToTarget into a move of its
-own; for kind 1 with state bit 4, at 75 in 100 the target is picked again, flag 0x2) and sets
-the move up. Step 1 takes the unit's kind forceStartKind from forceStartKinds (by ctx's unit and force)
-and with one starts it: func_80071864, func_8007D660 effect 0x2A, func_8007D11C and by its size
-the sound and Btl_PlayAnim. Step 2 waits for the animation, then runs the overlay's hit on
-every target of the command (func_8017C000 for kind 1, else func_8017C0B4), func_80078E6C for
-kind 2 or func_8017C170 for kind 3. Step 3 waits for that, step 4 ends the command by its kind
+UNITH_AIM (invented name, R7). Step 0 turns the unit to its target (Btl_SetMoveToTarget into a
+move of its own; a plain attack under UST_CONFUSION, at 75 in 100, goes to another target:
+flag 0x2, func_8007F4C0) and sets its move up; not for CMD_ITEM. Step 1, with a Force command
+paid for (forceCost), plays its start sequence forceStartKind (forceStartKinds, by party slot
+and Force): BTL_MSG_FORCE, func_8007D11C, the sound and the animation; else step 4. Step 2 waits
+for the animation, then runs the sequence on the command's targets: the battle overlay's
+func_8017C000 ("ARM Lock On") or func_8017C0B4 ("Fury Shot") on each, func_80078E6C for Jack's,
+func_8017C170 for "Mystic". Step 3 waits for that; step 4 hands on by the command: UNITH_ATTACK,
+UNITH_SKILL or UNITH_USE_ITEM
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -166,11 +180,11 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        if ( unit->cmd->kind == 4 ) {
+        if ( unit->cmd->kind == CMD_ITEM ) {
             break;
         }
         Btl_SetMoveToTarget( ctx, unit, &move, unit->cmd->targetGroup, unit->cmd->targetSlot );
-        if ( unit->cmd->kind == 1 && Btl_TestBit( unit->stateBits, UST_CONFUSION ) && Btl_Chance( 100, 75 ) ) {
+        if ( unit->cmd->kind == CMD_ATTACK && Btl_TestBit( unit->stateBits, UST_CONFUSION ) && Btl_Chance( 100, 75 ) ) {
             unit->flags |= 0x2;
             func_8007F4C0( ctx, unit, &move );
         }
@@ -290,7 +304,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 4:
         switch ( unit->cmd->kind ) {
-        case 1:
+        case CMD_ATTACK:
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
             Btl_ShortenMove( &unit->move, unit->unk_104 + target->unk_104 );
             if ( unit->flags & 0x2 ) {
@@ -301,11 +315,11 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step = 0;
             unit->handler = UNITH_ATTACK;
             break;
-        case 3:
+        case CMD_SKILL:
             unit->step = 0;
             unit->handler = UNITH_SKILL;
             break;
-        case 4:
+        case CMD_ITEM:
             unit->step = 0;
             unit->handler = UNITH_USE_ITEM;
             break;
@@ -318,9 +332,10 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyAttack
 
-Runs the unit's attack: starts animation 1 (5 when unk_4->unk_24[0] is negative) and takes the
-frame row of the slot from the matching table, then starts the move at the row's first frame,
-hits the target at its second and ends with the move; then waits for bit 0x1 of unk_A38.unk_C
+UNITH_ATTACK, the plain attack (invented name, R7): animation 1 (5 and the second rows without
+a weapon, EQUIP_WEAPON) and the frame row of the party slot (attackFrames) and its sound
+(attackSound). The move starts at the row's first frame, the hit (func_80080F04) comes at its
+second, the move ends at its third; then UNITH_RETURN once the animation is done
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -413,8 +428,8 @@ s32 Btl_PartyAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyReturn
 
-func_80080800, then moves unit from unit->unk_158 in 4 frames (Btl_StepMove); then
-Gfx_ResetViewTurn, Gfx_TurnView, Btl_ResetPartyPose and the next step
+UNITH_RETURN (invented name, R7): func_80080800, then the unit moves back to its home in 4
+frames (Btl_StepMove); then its view turned back, Btl_ResetPartyPose and UNITH_IDLE
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -438,13 +453,17 @@ s32 Btl_PartyReturn( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
 }
 
+/* ===== The party's unit handlers: a hit taken ===== */
+
 /*
 ================
 Btl_PartyTakeHit
 
-Once per command (unk_100 bit 0x10): Btl_TryParry on the target, which sets or clears unk_100
-bit 0x20. Then, unless bit 0x8 or 0x20 is set, Btl_RollCritical and Btl_CalcDamage: a negative
-result is added to unk_C (at most unk_10)
+UNITH_TAKE_HIT, a hit taken (invented name, R7). Once per hit (flag 0x10) Btl_TryParry, which
+sets or clears flag 0x20; it is told to parry for Jack under FORCE_SONIC_VISION, for the others
+while Rudy has UST_PROTECTOR, and under UST_HIDE. Without flag 0x8, an unparried hit:
+Btl_RollCritical and Btl_CalcDamage; a negative hitAmount heals (its number, UNITH_DAMAGE),
+else UNITH_REACT. A parried hit goes to UNITH_DODGE
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -507,16 +526,13 @@ s32 Btl_PartyTakeHit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyReact
 
-A unit's turn under state 0x28 (a handler of the unit table). Step 0: the unit's target is
-ctx->groups.group[hitByGroup].unit[hitBySlot]; when the target's command is none (0xFF) and the unit
-has state 0x28, the state's value unk_5C[0x28] drops by Btl_Vary of twice the target's stat
-stats[STAT_ATTACK] (10 percent); at 0 the state goes and Btl_StartDummyDollEffect runs for the unit alone, else
-against the target; then the unit's next handler is 0x15. Otherwise, with flag 0x100 or a none
-command of the target with unk_6 set, an idle unit (unk_0 0) and state 0x2B, the model plays
-(Btl_PlayAnim); with the target's command none the unit's effects follow (func_800A2D5C,
-Btl_StartElementBurst with the target's attackElements, and with flag 0x1 func_800707F4 at its place and
-func_800A2E04). Later steps wait for the animation (obj->unk_A38.unk_C bit 0x1): the next
-handler is 0 with flag 0x8, else 7
+UNITH_REACT, the hit's reaction (invented name, R7). Step 0: against a monster's plain attack
+(CMD_ENEMY_ATTACK) a unit with UST_DUMMY_DOLL takes Btl_Vary of twice the attacker's
+STAT_ATTACK off the doll's value instead; the doll takes the blow (Btl_StartDummyDollEffect; at
+0 the state goes) and the unit goes to UNITH_GO_HOME. Otherwise the hurt animation (flag 0x100,
+or Rudy under UST_PROTECTOR taking a blow meant for another) and, against a plain attack, its
+effects (func_800A2D5C, Btl_StartElementBurst; a critical hit, flag 0x1: func_800707F4 and
+func_800A2E04). Once the animation is done: UNITH_IDLE with flag 0x8, else UNITH_DAMAGE
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type, as Btl_PartyStartSkill)
@@ -530,7 +546,7 @@ s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         unit->step++;
         target = &ctx->groups.group[unit->hitByGroup].unit[unit->hitBySlot];
-        if ( target->cmd->kind == 0xFF && Btl_TestBit( unit->stateBits, UST_DUMMY_DOLL ) ) {
+        if ( target->cmd->kind == CMD_ENEMY_ATTACK && Btl_TestBit( unit->stateBits, UST_DUMMY_DOLL ) ) {
             unit->stateValues[UST_DUMMY_DOLL] -= Btl_Vary( target->stats[STAT_ATTACK] * 2, 10, 0 );
             if ( unit->stateValues[UST_DUMMY_DOLL] > 0 ) {
                 Btl_StartDummyDollEffect( ctx, target, unit );
@@ -543,11 +559,11 @@ s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             return;
         }
         if ( ( unit->flags & 0x100 )
-             || ( target->cmd->kind == 0xFF && target->cmd->targetSlot != 0
+             || ( target->cmd->kind == CMD_ENEMY_ATTACK && target->cmd->targetSlot != 0
                   && unit->slot == CHAR_RUDY && Btl_TestBit( unit->stateBits, UST_PROTECTOR ) ) ) {
             Btl_PlayAnim( ctx, unit->objId, 2, 4 );
         }
-        if ( target->cmd->kind == 0xFF ) {
+        if ( target->cmd->kind == CMD_ENEMY_ATTACK ) {
             func_800A2D5C( ctx, unit );
             if ( target->attackElements ) {
                 Btl_StartElementBurst( ctx, unit, target->attackElements );
@@ -572,9 +588,9 @@ s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyDamage
 
-Step 0: func_8007DDBC( 4 ) unless unk_154 < 0 or bit 9 of unk_1D is set, and func_800808A8( 5 )
-unless the target unit's command has a slot, for unit 0 with bit 43. Then the next step, after 10 or 9
-frames by func_80080F94
+UNITH_DAMAGE (invented name, R7). Step 0: the damage's number (func_8007DDBC kind 4) unless it
+heals or the unit is down, and func_800808A8 kind 5 (not for Rudy taking a blow under
+UST_PROTECTOR). Step 1 takes it off the HP (func_80080F94): at 0 UNITH_DOWN, else UNITH_COUNTER
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -607,10 +623,11 @@ s32 Btl_PartyDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyCounter
 
-First step: when the target's command is 0xFF and the unit has state bit 29, the bit goes and
-the unit's counter command (unk_120) becomes kind 3, 0x50 at the target (flag 0x400); else with
-func_80081634, func_8007D660 effect 0x28; else the unit steps back (Btl_ResetPartyPose,
-Btl_SetMovePos) and the command ends. Next step the counter command becomes kind 1 at the target
+UNITH_COUNTER (invented name, R7). After a monster's plain attack UST_BOMB goes off: it is
+cleared and the counter command (counterCmd) becomes CMD_SKILL 0x50 at the attacker (flag
+0x400), from UNITH_START. Else, when func_80081634 allows, "Counterattack!" (BTL_MSG_COUNTER),
+then a plain attack at the attacker from UNITH_AIM (flag 0x4). Else the unit goes back to its
+place and UNITH_IDLE
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -620,11 +637,11 @@ s32 Btl_PartyCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
     if ( unit->step == 0 ) {
         group = &ctx->groups.group[unit->hitByGroup];
-        if ( ( group->unit + unit->hitBySlot )->cmd->kind == 0xFF
+        if ( ( group->unit + unit->hitBySlot )->cmd->kind == CMD_ENEMY_ATTACK
              && Btl_TestBit( unit->stateBits, UST_BOMB ) ) {
             Btl_ClearBit( unit, unit->stateBits, UST_BOMB );
             unit->cmd = &unit->counterCmd;
-            unit->cmd->kind = 3;
+            unit->cmd->kind = CMD_SKILL;
             unit->flags |= 0x400;
             unit->cmd->action = 0x50;
             unit->cmd->targetGroup = unit->hitByGroup;
@@ -643,7 +660,7 @@ s32 Btl_PartyCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         }
     } else {
         unit->cmd = &unit->counterCmd;
-        unit->cmd->kind = 1;
+        unit->cmd->kind = CMD_ATTACK;
         unit->cmd->targetGroup = unit->hitByGroup;
         unit->cmd->targetSlot = unit->hitBySlot;
         unit->step = 0;
@@ -656,9 +673,11 @@ s32 Btl_PartyCounter( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyDodge
 
-When the target's command has a slot and party unit 0 has bit 43: the unit steps back in 4
-frames and hands party unit 0 step 20 at ctx's unit, coming back once that is done (or bit 44).
-Otherwise as Btl_MonsterDodge (74684): off in 4 frames, back when the target reaches step 4
+UNITH_DODGE, a parried hit (invented name, R7). When the attacker aimed at another member than
+Rudy and Rudy has UST_PROTECTOR: the unit steps back in 4 frames and hands Rudy UNITH_PROTECT for
+the hit; it comes back when Rudy is idle again (or has state 44). Otherwise as 74684's
+Btl_MonsterDodge: off in 4 frames, back with "miss" (hitAmount -1, func_8007DDBC kind 6) when
+the attacker reaches UNITH_RETURN, then UNITH_COUNTER
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -721,12 +740,12 @@ s32 Btl_PartyDodge( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyDown
 
-Step 0, unless func_8007DAF4: with state bit 26 the bit and bit 9 go and the unit heals by three
-times its stat stats[STAT_VITALITY] (func_8007DDBC kind 5), one step further; with bit 15 of abilities the
-same, plus func_8007D660 effect 0x3D for the unit's entry unk_24[1], which is used up; else the
-unit steps back (bit 43: Btl_ResetPartyPose, Btl_SetMovePos and bits 43, 44) and Btl_PlayAnim,
-func_80079BF8 run. Steps 1 and 2 wait for the animation and D_80104C88, then end the command
-(step 21 with bit 43)
+UNITH_DOWN, HP 0 (invented name, R7). Step 0, once func_8007DAF4 has no number left: "Life
+Guard" (UST_LIFE_GUARD) or an accessory with ABIL_SACRIFICE ("<item> takes the blow!", the
+accessory used up) brings the unit back with three times its STAT_VITALITY; else it falls
+(Btl_SetDown; Rudy under UST_PROTECTOR first back at his place, keeping UST_PROTECTOR and state
+44), animation 4 and func_80079BF8. Steps 1 and 2 wait for the animation and D_80104C88, then
+UNITH_IDLE (UNITH_GO_HOME under UST_PROTECTOR)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -745,8 +764,8 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_SaveHp( unit );
             func_8007DDBC( 5, ctx->group, ctx->slot );
             unit->step++;
-        } else if ( Btl_TestBit( unit->abilities, 15 ) ) {
-            Btl_ClearBit( unit, unit->abilities, 15 );
+        } else if ( Btl_TestBit( unit->abilities, ABIL_SACRIFICE ) ) {
+            Btl_ClearBit( unit, unit->abilities, ABIL_SACRIFICE );
             Btl_ClearBit( unit, unit->stateBits, UST_DOWN );
             unit->hitAmount = unit->stats[STAT_VITALITY] * 3;
             unit->hp = ( unit->maxHp < unit->hitAmount ) ? unit->maxHp : unit->hitAmount;
@@ -789,12 +808,15 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
 }
 
+/* ===== The party's unit handlers: skills and items ===== */
+
 /*
 ================
 Btl_SetRandomAttack
 
-Resolves the target of cmd: a negative group (or group 4) becomes one of ctx's groups and a
-negative slot one of that group's units, both at random
+Makes cmd a plain attack (CMD_ATTACK) on a unit at random: a negative group (or GROUP_PARTY)
+becomes one of ctx's groups, a negative slot one of that group's units. For UST_CONFUSION (33EE8,
+8CCB8) and a Fast Draw that failed (invented name, R7)
 ================
 */
 void Btl_SetRandomAttack( btlCtx_t *ctx, btlCmd_t *cmd )
@@ -803,7 +825,7 @@ void Btl_SetRandomAttack( btlCtx_t *ctx, btlCmd_t *cmd )
     s32 slot;
     s32 r;
 
-    cmd->kind = 1;
+    cmd->kind = CMD_ATTACK;
     cmd->action = 0;
     if ( cmd->targetGroup < 0 || cmd->targetGroup == GROUP_PARTY ) {
         r = ctx->groups.count != 0 ? rand() % ctx->groups.count : 0;
@@ -825,14 +847,17 @@ void Btl_SetRandomAttack( btlCtx_t *ctx, btlCmd_t *cmd )
 ================
 Btl_PartyStartSkill
 
-A party member's own command, by the acting character (ctx->slot). Character 0: func_8007D660
-effect 0x24, a move of 3 frames, then waits for D_80104C88. Character 1: an entry of its list
-fastDraws of kind 0x10 or more may fail (Btl_RollFastDraw: kind kept, unk_3 set); else the effect at
-its target, Btl_ClearCmds or Btl_SetRandomAttack by states 3 and 8, and Btl_StartCmd. Otherwise the
-entry's sound and effect (kind 0xB: 0x20 when a unit of the group has state 3) and its kind bits
-go; step 1 pays the cost from unk_8 (effect 0x42 when short, 0x43 with state 2) and moves to the
-target. Character 2: the same with spellDefs (entry 0x36 with state 41), the hit at frame
-frames[0] (func_800A2C08 or func_800A2BBC) and func_800817D4
+UNITH_SKILL, a skill's start, by party slot (ctx->slot; invented name, R7). Rudy: the ARM's name
+(BTL_MSG_SKILL), its sound, a move of 3 frames, then UNITH_RUN_SKILL once D_80104C88 is done.
+Jack: a Fast Draw of his list with an id of 0x10 or more must first come off (Btl_RollFastDraw;
+if not, its name and, unless UST_NULLIFY or UST_SLEEP clears the commands, a random attack,
+Btl_SetRandomAttack, through Btl_StartCmd); then its name (kind 0xB: 0x20 when a unit of the
+group has UST_NULLIFY) and the id's high bits go. Step 1: "Not enough MP!" (BTL_MSG_NO_MP)
+against Jack's MP, "Silenced!" under UST_SILENCE (step 2 ends the command); else the move to
+the target and UNITH_RUN_SKILL. Cecilia: under FORCE_MYSTIC straight on; else the spell's name,
+animation 9 and the cast at frame frames[0] (func_800A2C08 for an absorbable spell, else
+func_800A2BBC), then the cost (SPELL_RANDOMIZER's under UST_RANDOMIZER) against her MP and
+UST_SILENCE as Jack's, func_800817D4 and UNITH_RUN_SKILL
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1028,10 +1053,10 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_RunSkillCmd
 
-Runs unit's effect command: by the unit's group (ctx->slot; 2 when unit flag 0x40 or 0x400 is
-set) Btl_RunArmCmd, Btl_RunFastDrawCmd or Btl_RunSpellCmd. A result of 2 from the first two goes to
-handler 4. When it is done, the view is reset and the unit, unless flag 0x400 sends it to
-handler 21, back to handler 0
+UNITH_RUN_SKILL: by party slot (ctx->slot; Cecilia's for flag 0x40 or 0x400) Btl_RunArmCmd,
+Btl_RunFastDrawCmd or Btl_RunSpellCmd; a result of 2 from the first two goes to UNITH_RETURN.
+Once it is done, the view turns back and the unit goes to UNITH_IDLE (UNITH_GO_HOME with flag
+0x400, UST_BOMB's counter)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1091,12 +1116,12 @@ s32 Btl_RunSkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyUseItem
 
-Step 0: the unit moves back to its place (unk_194), func_8007D11C, the menu record's sound
-battleMenuRingSound (0x2F, or -1 for entries 0x15 and 0x21; for character 2 with force by bit 10
-of the entry) and func_80071740 mode 0. Step 1: mode 1, Btl_PlayAnim, func_8007D660 effect 0x1B
-(0x23 for that character) and Btl_StartSpiral. Step 2: mode 1 until D_80104C88, btlEffectsLeft and the
-animation are done, then mode 2, Btl_IdlePartyUnit, func_8007D1B8 (not for that character's entries
-without bit 10) and step 15
+UNITH_USE_ITEM (invented name, R7). Step 0: the unit stays where it is, func_8007D11C, the
+item's sound battleMenuRingSound (0x2F; none for ITEM_GELLA_COIN and ITEM_LUCKY_CARD; under
+Cecilia's FORCE_MYSTIC by bit 10 of the item's unk_1C) and func_80071740 mode 0. Step 1:
+animation 8, "<item> used!" (BTL_MSG_ITEM_USED; "power released!" under FORCE_MYSTIC) and
+Btl_StartSpiral. Step 2, once D_80104C88, btlEffectsLeft and the animation are done:
+Btl_IdlePartyUnit, func_8007D1B8 (not for a Mystic item without bit 10) and UNITH_RUN_ITEM
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1155,8 +1180,9 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyRunItem
 
-Runs the command's handler (func_8008FCF8); once it is done, Btl_UseItem, func_800808A8 and
-func_8007C504, then the next step unless the command is of kind 3
+UNITH_RUN_ITEM (invented name, R7): runs the item's handler (7EDCC's func_8008FCF8); once it is
+done Btl_UseItem, func_800808A8 and func_8007C504, then UNITH_IDLE unless the command is
+CMD_SKILL
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1166,7 +1192,7 @@ s32 Btl_PartyRunItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         Btl_UseItem( ctx, unit );
         func_800808A8( unit, 3 );
         func_8007C504( ctx, unit );
-        if ( unit->cmd->kind != 3 ) {
+        if ( unit->cmd->kind != CMD_SKILL ) {
             Btl_ResetPartyPose( ctx, ctx->slot );
             unit->step = 0;
             unit->handler = UNITH_IDLE;
@@ -1174,16 +1200,19 @@ s32 Btl_PartyRunItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
 }
 
+/* ===== The party's unit handlers: the Guardians ===== */
+
 /*
 ================
 Btl_PartySummon
 
-A summon (record 11): step 0 picks its place summonPlace (the entry id mod 21), Btl_CamSummon,
-func_8007D660 effect 0x38 and func_800808E0. Step 1 waits for Btl_IsCameraMoving, then
-Btl_SetPartyObjFlags, the entry's sound and a fade to its colour (Btl_SetFieldColor). Step 2 waits for the
-screen (func_80069604), step 3 loads kind 4 (func_80069CE0) and copies the kind-6 file table
-over the kind-1 one, step 4 loads the model of record 11 (guardianModel) and step 5 ends the
-command with the camera on MVS_MOTION (gameSettings.battleView kept in savedBattleView)
+UNITH_SUMMON, where Btl_StartCmd starts CMD_GUARDIAN (invented name, R7). Step 0: summonPlace
+(the Guardian id mod RUNE_COUNT), Btl_CamSummon, the Guardian's name (BTL_MSG_GUARDIAN) and
+func_800808E0. Step 1, once the camera stops: Btl_SetPartyObjFlags, the Guardian's sound and a
+fade to its colour (Btl_SetFieldColor). Step 2 waits for the screen (func_80069604), step 3
+loads kind 4 (func_80069CE0) and copies the kind-6 file table over the kind-1 one, step 4 loads
+the Guardian's model into btlObjs[11] (guardianModel), and step 5 goes to UNITH_GUARDIAN with
+the camera on MVS_MOTION (the setting kept in savedBattleView)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1259,9 +1288,12 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyGuardian
 
-Runs the command through func_8008FDC0 each time record 11 moves to a new frame (or has bit 0x1
-of unk_A38.unk_C); once done: Btl_SetObjFlags, the textures of records 0..2, a fade
-(func_8002DC34) and Btl_SummonGuardian, then waits for D_80104C88
+UNITH_GUARDIAN, the Guardian's attack (invented name, R7): runs the command through
+func_8008FDC0 (the battle overlay's handler) each time btlObjs[11] reaches a new frame (or ends
+its animation). Once it is done: Btl_SetObjFlags, the colour back, the party's textures again
+(records 0..2), the camera home and savedBattleView back, a white fade (func_8002DC34) and
+Btl_SummonGuardian (after func_80080F04, except for Guardians 15, 16, 18, 36 and 37), then
+UNITH_IDLE once D_80104C88 is done
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1353,11 +1385,14 @@ s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
 }
 
+/* ===== The party's unit handlers: Protector and the way back ===== */
+
 /*
 ================
 Btl_PartyProtect
 
-Moves unit to the party unit hitBySlot in 2 frames, then takes over its hitByGroup, hitBySlot
+UNITH_PROTECT (invented name, R7): Rudy under UST_PROTECTOR moves in 2 frames to the member
+hitBySlot, takes over its attacker and the hit (Btl_CalcDamage) and goes on to UNITH_REACT
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1387,8 +1422,8 @@ s32 Btl_PartyProtect( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyGoHome
 
-Once the frame counter btlEffectsLeft has run out: Btl_ResetPartyPose, restarts unit->unk_194 from
-unit->unk_158 and starts the next step
+UNITH_GO_HOME (invented name, R7): once btlEffectsLeft has run out, Btl_ResetPartyPose, the unit
+back at its home (Btl_SetMovePos) and UNITH_IDLE
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)
@@ -1405,6 +1440,9 @@ s32 Btl_PartyGoHome( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 /*
 ================
 func_80085288
+
+Counts its step to 1 and never hands on; in no table and without a caller (as 74684's
+func_8008775C)
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type)

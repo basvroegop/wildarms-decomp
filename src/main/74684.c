@@ -74,7 +74,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         unit->step++;
         Btl_SetMoveToTarget( ctx, unit, &move, unit->cmd->targetGroup, unit->cmd->targetSlot );
-        if ( unit->cmd->kind == 0xFF ) {
+        if ( unit->cmd->kind == CMD_ENEMY_ATTACK ) {
             func_8007F4C0( ctx, unit, &move );
         }
         // RULE-EXCEPTION: R25, undeclared (5BA18.h): its result goes to a halfword anyway
@@ -84,20 +84,20 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->move.to = move.pos;
         unit->move.to.vy = unit->move.pos.vy;
         switch ( unit->cmd->kind ) {
-        case 0xFD:
+        case CMD_ENEMY_SKILL:
             if ( unit->cmd->action == 0x22 ) {
                 obj->view.rot.vy = 0;
             }
             // fall through
-        case 0xFE:
+        case CMD_ENEMY_SPELL:
             func_8007B138( ctx, &unit->move, 7 );
             break;
         }
     } else {
         switch ( unit->cmd->kind ) {
-        case 0xFF:
+        case CMD_ENEMY_ATTACK:
             if ( !func_800819B4( unit ) ) {
-                dist = func_8006FF60( ctx, 4, unit->cmd->targetSlot, unit->unk_104 );
+                dist = func_8006FF60( ctx, GROUP_PARTY, unit->cmd->targetSlot, unit->unk_104 );
                 Btl_ShortenMove( &unit->move, dist );
             }
             move = unit->move;
@@ -107,15 +107,15 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step = 0;
             unit->handler = UNITH_ATTACK;
             break;
-        case 0xFD:
+        case CMD_ENEMY_SKILL:
             if ( ( unit->def->unk_87 & 0x80 ) && !Btl_TestBit( unit->stateBits, 45 )
                  && !func_800819B4( unit ) ) {
                 Btl_SetBit( unit, unit->stateBits, 45 );
-                dist = func_8006FF60( ctx, 4, unit->cmd->targetSlot, unit->unk_104 );
+                dist = func_8006FF60( ctx, GROUP_PARTY, unit->cmd->targetSlot, unit->unk_104 );
                 Btl_ShortenMove( &unit->move, dist );
             }
             // fall through
-        case 0xFE:
+        case CMD_ENEMY_SPELL:
             if ( !Btl_IsCameraMoving( ctx ) ) {
                 Btl_ClearBit( unit, unit->stateBits, 45 );
                 unit->step = 0;
@@ -449,34 +449,34 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step = 10;
-        if ( ( unit->flags & 0x100 ) && target->cmd->kind != 5 ) {
+        if ( ( unit->flags & 0x100 ) && target->cmd->kind != CMD_GUARDIAN ) {
             Btl_PlayAnim( ctx, unit->objId, 2, 4 );
         }
-        if ( target->cmd->kind == 1 || target->cmd->kind == 5 ) {
+        if ( target->cmd->kind == CMD_ATTACK || target->cmd->kind == CMD_GUARDIAN ) {
             if ( unit->def->unk_2C[0][7] >= 0x3A && unit->def->unk_2C[0][7] < 0x44 ) {
                 Snd_Play( unit->def->unk_2C[0][7] );
             }
-            if ( target->cmd->kind == 5 ) {
+            if ( target->cmd->kind == CMD_GUARDIAN ) {
                 unit->step = 11;
                 break;
             }
         }
         D_800D2AB0 = -1;
-        if ( target->cmd->kind == 3 ) {
+        if ( target->cmd->kind == CMD_SKILL ) {
             kind = target->slot;
             if ( unit->flags & 0x880 ) {
-                kind = 2;
+                kind = CHAR_CECILIA;
             }
             switch ( kind ) {
-            case 0:
+            case CHAR_RUDY:
                 func_8009D8B4( target->cmd->action );
                 D_800D2AB0 = 0x20;
                 break;
-            case 1:
+            case CHAR_JACK:
                 func_8009E090( target->cmd->action );
                 D_800D2AB0 = 0x20;
                 break;
-            case 2:
+            case CHAR_CECILIA:
                 break;
             }
         } else {
@@ -770,24 +770,24 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         }
         other = &ctx->party->unit[unit->hitBySlot];
-        if ( other->cmd->kind == 3 ) {
+        if ( other->cmd->kind == CMD_SKILL ) {
             unit->step = 10;
             kind = other->slot;
             if ( unit->flags & 0x880 ) {
-                kind = 2;
+                kind = CHAR_CECILIA;
             }
             switch ( kind ) {
-            case 0:
+            case CHAR_RUDY:
                 func_800A287C( ctx, unit );
                 break;
-            case 1:
+            case CHAR_JACK:
                 func_800A28E0( ctx, unit );
                 break;
-            case 2:
+            case CHAR_CECILIA:
                 func_800A2968( ctx, unit );
                 break;
             }
-        } else if ( other->cmd->kind == 5 ) {
+        } else if ( other->cmd->kind == CMD_GUARDIAN ) {
             unit->step = 10;
             func_800A2968( ctx, unit );
         } else {
@@ -890,7 +890,7 @@ s32 Btl_MonsterBeaten( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 13:
         other = &ctx->party->unit[unit->hitBySlot];
         cmd = other->cmd;
-        if ( cmd->kind == 3 && ( cmd->action == 0x3E || cmd->action == 0x5F )
+        if ( cmd->kind == CMD_SKILL && ( cmd->action == 0x3E || cmd->action == 0x5F )
              && unit->def->unk_85 ) {
             unit->unk_10C = 100;
         }
@@ -937,7 +937,7 @@ s32 Btl_MonsterStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     // R36: declared, unused; Btl_MonsterAim uses it at sp+0x18, the same slot among its locals
     btlMove_t    move;
 
-    if ( unit->cmd->kind == 0xFE ) {
+    if ( unit->cmd->kind == CMD_ENEMY_SPELL ) {
         switch ( unit->step ) {
         case 0:
             unit->step++;
