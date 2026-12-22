@@ -20,8 +20,8 @@ Status after this lane: 165 byte gates OK after `rm -rf build asm && make split 
   id 23. The CD positions of the ids are the CdlLOC table at 0x80011020, which boot fills in.
 - **Loaders.** Each file was followed from its id to the read call (func_8002356C in cd_file, the read state
   machine Btl_StepRead in btl_main), its destination and size. The destination buffers are the fixed
-  blocks of Sys_GetResource (fld_layer): block -1 0x80164000, -2 0x8013F000, -3 0x801A8000, -4 0x8014F000,
-  -5 0x80164000, -6 0x801C8000, -7 0x801A7FFC, -11 0x801A8000 (fld_layer .sdata).
+  blocks of Sys_GetResource (sys_res): block -1 0x80164000, -2 0x8013F000, -3 0x801A8000, -4 0x8014F000,
+  -5 0x80164000, -6 0x801C8000, -7 0x801A7FFC, -11 0x801A8000 (sys_res .sdata).
 - **Load addresses, checked in the data.** Every resource file starts with a table of absolute pointers
   into its own load address (for example SY0.BIN: 0x80164100, 0x80164F00, ...), which confirms the
   address the loader gives.
@@ -44,8 +44,8 @@ Status after this lane: 165 byte gates OK after `rm -rf build asm && make split 
 | 3 | SYS\SY1.BIN | data (resource table) | 0x80164000 (block -1) | 0x5B000 | Sys_LoadSyBin, when attractMode is set | - |
 | 4 | SYS\PC0.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | Sys_LoadPcBin (fld_load) | - |
 | 5 | SYS\PC1.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | Sys_LoadPcBin, when attractMode is set | - |
-| 6 | SYS\UT0.OVR | **code** | 0x801B0000 | 0x10800 (file 0xFA20) | Menu_EnterOverlayScreen (fld_layer) | ut0 |
-| 7 | SYS\UT0.BIN | data (resource table) | 0x801A8000 (block -3) | 0x7000 | Sys_LoadUtBin (fld_layer), which 0 | - |
+| 6 | SYS\UT0.OVR | **code** | 0x801B0000 | 0x10800 (file 0xFA20) | Menu_EnterOverlayScreen (sys_res) | ut0 |
+| 7 | SYS\UT0.BIN | data (resource table) | 0x801A8000 (block -3) | 0x7000 | Sys_LoadUtBin (sys_res), which 0 | - |
 | 8 | SYS\UT1.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | Sys_LoadUtBin, which 1 | - |
 | 9 | SYS\UT2.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | Sys_LoadUtBin, which 2 | - |
 | 10 | SYS\OP0.BIN | data (image data) | 0x80080000 | 0x40000 | OPENING.EXE func_80143C8C (not main) | - |
@@ -64,7 +64,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 
 ## 3. SYS\UT0.OVR: module ut0 (part 1)
 
-- **Load:** Menu_EnterOverlayScreen (fld_layer) reads 0x10800 bytes of file id 6 (`sysFileIds[4]`) to
+- **Load:** Menu_EnterOverlayScreen (sys_res) reads 0x10800 bytes of file id 6 (`sysFileIds[4]`) to
   ut0Buffer (= 0x801B0000). On the PCsim host it reads the file of the same name from directory "UT0".
   Then it calls Menu_EnterScreen.
 - **Layout:** there is no header. The file is .rodata, .text and .data from offset 0, 0xFA20 bytes in all.
@@ -89,7 +89,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   | Menu_ScreenInput | Card_FileScreenFrame | Card_SaveScreenFrame | Menu_IconEditorFrame | Menu_WindowEditorFrame |
   | Menu_DrawScreen | Card_DrawFileScreen | Card_DrawSaveScreen | Menu_DrawIconEditor | Menu_DrawWindowEditor |
 
-  Sys_ReadPads (fld_layer) calls Card_PollEvents as well. All 17 are in `config/symbols.ut0.txt` and
+  Sys_ReadPads (sys_pad) calls Card_PollEvents as well. All 17 are in `config/symbols.ut0.txt` and
   `config/symbols.main.txt`.
 - **Libraries:** none (`config/original_asm.ut0.txt`). Every libapi/libgpu/libc call (`_card_*`,
   `open`/`read`/`erase`, `TestEvent`, `SetPolyFT4`, `sprintf`, ...) goes to WILDARMS.EXE's copy.

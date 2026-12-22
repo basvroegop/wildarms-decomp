@@ -27,7 +27,7 @@ typedef struct {
 // commons)
 extern fldEncounter_t fldEncounter;
 extern s16  placeActor;         // 1 + the actor whose place name shows, 0 for none, negative once
-                                // it is drawn (fld_script sets it, fld_layer's Fld_DrawPlaceName)
+                                // it is drawn (fld_script sets it, gfx_fade's Fld_DrawPlaceName)
 extern u8   encounterDelay;     // frames without encounters after a map change (fld_script sets it
                                 // to 2)
 

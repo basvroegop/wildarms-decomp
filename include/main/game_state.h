@@ -16,9 +16,9 @@
 // defined in the unit headers, which main.h includes after this one; the lead block
 // (mapIface_t) points at both
 typedef struct fldActor_s fldActor_t;                   // fld_actor.h
-typedef struct screenFade_t screenFade_t;             // fld_layer.h
+typedef struct screenFade_t screenFade_t;             // gfx_fade.h
 
-/* Move cur one step toward target, without passing it (invented names, R7): fld_layer's
+/* Move cur one step toward target, without passing it (invented names, R7): gfx_fade's
    Gfx_RunFades steps each colour component of its fades this way, and menu_window's
    Menu_StepSprites a sprite's brightness and size. The test on the assignment's value is what
    retail shows: with the assignment as a statement of its own, Gfx_RunFades loses 0x40 bytes of its
@@ -40,7 +40,7 @@ typedef struct screenFade_t screenFade_t;             // fld_layer.h
 // built from them (RotMatrix, ScaleMatrix, TransMatrix: Gfx_SetView). The field's is fldView
 // (fld_layer), which main hands to Gfx_SetView (sys_main) each frame; the battle records
 // (btl_local.h: btlObj_t, btlLineSet_t, btlModel_t, btlAnimObj_t) start with or carry one, and
-// fld_layer's Gfx_ResetView..Gfx_IsViewMoved work on any of them
+// fld_layerinit's Gfx_ResetView..Gfx_IsViewMoved work on any of them
 typedef struct {
     s32     heading;                // rot.vz in 24 steps, 0..23 (4096 / 170; Gfx_SetView)
     SVECTOR rot;                    // RotMatrix's angles
@@ -382,7 +382,7 @@ typedef struct {
     u8      hidden;
 } fldAnimCell_t;
 
-/* An animation (invented names, R7): Fld_InitAnim (fld_layer) sets it up from a resource of four
+/* An animation (invented names, R7): Fld_InitAnim (fld_anim) sets it up from a resource of four
    sections, Fld_RunAnim steps it and queues its cell as quads; fld_actor's actors hold one at
    +0xC, the player record fldPlayer at +0x28 */
 typedef struct {
@@ -709,7 +709,7 @@ typedef struct {
 // The screen (invented names, R7): Gfx_InitScreen (gfx_screen) sets the frame buffers to SCREEN_W x
 // SCREEN_H (gameSettings.screenW, screenH). The GTE's screen centre is SCREEN_CENTRE_X,
 // SCREEN_CENTRE_Y, moved by the settings' screen offset (Gfx_SetScreenOffset), and the sprite
-// placement of fld_layer (Fld_PlaceQuad, Fld_PlaceLine) puts a place (0, 0) there too. Y 120 is the
+// placement of fld_anim (Fld_PlaceQuad, Fld_PlaceLine) puts a place (0, 0) there too. Y 120 is the
 // centre of 240 lines, not of SCREEN_H
 #define SCREEN_W                320
 #define SCREEN_H                232
@@ -717,11 +717,11 @@ typedef struct {
 #define SCREEN_CENTRE_Y         120
 
 // The settings block at 0x80134268 (the menu_optionpage menu pages edit it; used by gfx_screen,
-// fld_load, fld_layer, menu_window, menu_optionpage, btl_main, ...; invented names, R7). Its start
-// is not known: 0x80134250 is also referenced. The options list of the main menu (optionEntries:
-// "Controller", "MVS", "Sound", "Screen Svr", "Cursor", "Screen", ...) opens page n of
-// Menu_OptionPageWindow for its entry n; each member below is named by the labels its page shows
-// (the tables after optionHelp)
+// fld_load, sys_pad, fld_layer, fld_anim, gfx_fade, menu_window, menu_optionpage, btl_main, ...;
+// invented names, R7). Its start is not known: 0x80134250 is also referenced. The options list of
+// the main menu (optionEntries: "Controller", "MVS", "Sound", "Screen Svr", "Cursor", "Screen",
+// ...) opens page n of Menu_OptionPageWindow for its entry n; each member below is named by the
+// labels its page shows (the tables after optionHelp)
 typedef struct {
     u8  soundMode;                  // page 2, "Sound": SOUND_STEREO or SOUND_MONO (soundLabels),
                                     // passed to Snd_SetMono
@@ -812,7 +812,7 @@ typedef struct {
                                     // (Menu_DrawBestRunners; cdstg005 enters a new one)
 } scriptBlock_t;
 
-// The same block as fld_layer and btl_monster saw it, larger (decision R in AGENTS.md): retail
+// The same block as sys_res and btl_monster saw it, larger (decision R in AGENTS.md): retail
 // reaches wonMap and monstersBeaten from one register holding their address, which GCC 2.7 does
 // only for a member of an object that is not small data, and EU's code (cdk) adds +0x194 to the
 // address of scriptBlock (Btl_MonsterBeaten). Those units define SCRIPT_BLOCK_AS_EXT and declare it
@@ -822,7 +822,7 @@ typedef struct {
 typedef struct {
     scriptBlock_t   block;
     u8              unk_144[0x4C];
-    s32             wonMap;         // btl_state's wonMap (fld_layer)
+    s32             wonMap;         // btl_state's wonMap (sys_res)
     s32             monstersBeaten; // btl_monster's monstersBeaten: counted by Btl_MonsterBeaten
 } scriptBlockExt_t;
 
@@ -837,9 +837,10 @@ typedef union {
     s32     word;           // both halves at once
 } fldShake_t;
 
-// The view's motion and the screen shake at viewMotion (used by gfx_screen, fld_layer, fld_player,
-// fld_script; invented names, R7). One object: Fld_StepViewMotion (fld_layer) reaches its start
-// from the address of shakeX, and Fld_InitLayers clears it member by member
+// The view's motion and the screen shake at viewMotion (used by gfx_screen, fld_layerinit,
+// fld_layer, fld_anim, fld_player, fld_script; invented names, R7). One object: Fld_StepViewMotion
+// (fld_layer) reaches its start from the address of shakeX, and Fld_InitLayers clears it member by
+// member
 typedef struct {
     VECTOR  move;           // moves the view each frame (Fld_StepViewMotion: Gfx_MoveView)
     SVECTOR turn;           // turns the view each frame (Gfx_TurnView)
@@ -848,9 +849,10 @@ typedef struct {
     fldShake_t shakeY;      // the y shake
 } fldMotion_t;
 
-// The colour of the map, mapTint (used by fld_layer, fld_script, menu_saver and the map programs;
-// invented names, R7): Fld_RunAnim's sprites, the layers' tiles and the item icons are drawn in it.
-// Each component steps to its target; it starts from the rectangle's tint (Fld_SetupLayer)
+// The colour of the map, mapTint (used by fld_layerinit, fld_layer, fld_anim, gfx_fade, fld_script,
+// menu_saver and the map programs; invented names, R7): Fld_RunAnim's sprites, the layers' tiles
+// and the item icons are drawn in it. Each component steps to its target; it starts from the
+// rectangle's tint (Fld_SetupLayer)
 typedef struct {
     s16     on;             // 1 while it runs (Fld_ScrScreen, Gfx_RunFades)
     s16     frames;         // counts down; at 0 the targets become the rectangle's tint again
@@ -884,9 +886,10 @@ typedef struct {
 #define VIEWCLIP_HELD           2
 #define VIEWCLIP_STEP_OFF       3       // steps to its size, then VIEWCLIP_OFF
 
-// The window on the field, viewClip (used by fld_layer, fld_script, menu_name; invented names, R7):
-// while it is on, only w x h pixels around the player are drawn (Gfx_AddDrawArea). Fld_ScrScreen's
-// -15 sets it, the name entry shuts it (0 x 0), Gfx_RunFades steps it. Every access is a halfword
+// The window on the field, viewClip (used by fld_anim, gfx_fade, fld_script, menu_name; invented
+// names, R7): while it is on, only w x h pixels around the player are drawn (Gfx_AddDrawArea).
+// Fld_ScrScreen's -15 sets it, the name entry shuts it (0 x 0), Gfx_RunFades steps it. Every access
+// is a halfword
 typedef struct {
     s16     state;          // VIEWCLIP_*
     s16     step;           // what w and h move by per frame
@@ -1075,13 +1078,13 @@ typedef struct {
     u8                  *end;       // where the script goes on after it (Fld_ScrTarget)
 } scriptLoop_t;
 
-// The field map block fldMap (used by sys_main, fld_load, fld_layer, fld_player, fld_leaderanim,
-// fld_actor, fld_actorstate, fld_effect, fld_script, menu_window, menu_skill, menu_tools,
-// sys_print, btl_state and the map programs; invented names, R7): the state of the field script,
-// then pointers into the loaded map data, most of them set by Fld_LoadMapData (fld_script) from the
-// table at base. One object: Fld_LoadMapData and Fld_LoadMapImages (fld_load) hold a member's
-// address in a register and reach it through that. It ends at padBlock (after the loop stack).
-// The pointers whose targets no recovered code reads yet are u8 *
+// The field map block fldMap (used by sys_main, fld_load, sys_res, fld_layerinit, fld_layer,
+// fld_player, fld_leaderanim, fld_actor, fld_actorstate, fld_effect, fld_script, menu_window,
+// menu_skill, menu_tools, sys_print, btl_state and the map programs; invented names, R7): the state
+// of the field script, then pointers into the loaded map data, most of them set by Fld_LoadMapData
+// (fld_script) from the table at base. One object: Fld_LoadMapData and Fld_LoadMapImages (fld_load)
+// hold a member's address in a register and reach it through that. It ends at padBlock (after the
+// loop stack). The pointers whose targets no recovered code reads yet are u8 *
 typedef struct {
     u8                  *script;    // the script cursor (NULL: no script runs), read byte by
                                     // byte by the commands
@@ -1197,7 +1200,7 @@ typedef struct {
                                         // directional buttons move it (UT0.OVR's editors)
 #define MOUSEF_OFF              0x80    // no mouse is read or drawn
 
-// The controllers and the mouse, padBlock (used by sys_main, fld_layer, btl_main, menu_name,
+// The controllers and the mouse, padBlock (used by sys_main, sys_res, sys_pad, btl_main, menu_name,
 // UT0.OVR; invented names, R7). One object: Sys_VSyncCallback passes MouseRead the block's address,
 // formed from that of flags, and Sys_ReadPads reaches the controller buffers from the address of
 // the buttons
@@ -1232,11 +1235,11 @@ extern fldMap_t    fldMap;
 extern u8               *scriptReturnStack[10]; // the script's call stack: where each call returns
                                             // to (Fld_ScrCall, Fld_ScrReturn)
 extern progRec_t        *progRecs;          // .sbss common, defined by the units that reach it
-                                            // through $gp (fld_layer, fld_program, fld_script)
+                                            // through $gp (fld_program, fld_script)
 extern s16              currentRect;        // the fldMap.rects rectangle the view is in; a
                                             // .sbss common, defined by the units that reach it
-                                            // through $gp (sys_main, fld_layer, fld_program,
-                                            // fld_script)
+                                            // through $gp (sys_main, fld_layerinit, gfx_fade,
+                                            // fld_program, fld_script)
 
 extern s16              scriptWindows;      // the script keeps the windows open (Fld_ScrWindow,
                                             // Fld_RunPlayer); cleared when a script starts
@@ -1254,15 +1257,15 @@ extern s32              leaderTrailX[16];
 extern s32              leaderTrailZ[16];
 
 // Three halfwords set by fld_script's Fld_StartMap (owner open). One object: Gfx_ResetView
-// (fld_layer) does not move the load of [1] above its store, Fld_StepInput (fld_player) steps all
-// three against a table of 6-byte records (flightViews), and fld_player's handlers load [2] after
-// their member stores, as for an array element. Fld_StepInput moves each one step a frame towards
-// its flightViews value: [0] by 8, [1] by 1, [2] by 0x40
+// (fld_layerinit) does not move the load of [1] above its store, Fld_StepInput (fld_player) steps
+// all three against a table of 6-byte records (flightViews), and fld_player's handlers load [2]
+// after their member stores, as for an array element. Fld_StepInput moves each one step a frame
+// towards its flightViews value: [0] by 8, [1] by 1, [2] by 0x40
 extern s16              flightView[3];
 
 // The party leader's shadow, an animation record of the .bss (owner open; fld_player,
 // fld_leaderanim, fld_script; invented name, R7): fld_player's Fld_Init sets it up with
-// Fld_InitAnim (fld_layer), Fld_RunPlayer places it at the leader's place and Fld_RunFrame draws it
+// Fld_InitAnim (fld_anim), Fld_RunPlayer places it at the leader's place and Fld_RunFrame draws it
 // on the ground (also under the flying vehicle, not while the leader jumps or falls);
 // Fld_StepInvisible fades its colour r..b down to 3 or 4 and back up to 0x80. The asm still reaches
 // flags, depth..b, pos.vx and pos.vy as D_800E1126, D_800E112D..D_800E1130, D_800E1136 and
@@ -1280,7 +1283,7 @@ extern padBlock_t       padBlock;
 
 // the screen (owners open: .bss)
 extern RECT             drawAreas[2];      // the draw areas: Gfx_UpdateDrawArea sets [0] from the
-                                            // settings, Gfx_ClipToScreen (fld_layer) clips [1] to
+                                            // settings, Gfx_ClipToScreen (gfx_fade) clips [1] to
                                             // it
 extern fldMotion_t      viewMotion;
 extern viewClip_t       viewClip;

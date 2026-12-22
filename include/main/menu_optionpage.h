@@ -24,7 +24,7 @@ extern menuWindowHandler_t optionPageWinHandlers[6];
 
 // read only by this unit's C so far (owners open)
 extern s32  fldMusic;               // the field's music (Fld_ScrMusic, fld_script), played again
-                                    // when the field resumes (fld_layer) and when "BGM" is set on
+                                    // when the field resumes (sys_res) and when "BGM" is set on
 
 /* ===== The list of maps ===== */
 

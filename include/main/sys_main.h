@@ -126,7 +126,7 @@ extern volatile frameTimer_t frameTimer;
 // the frame step: main copies it from the VSync counter frameTimer.frameVsyncs each frame. Retail
 // loads it twice for the two arguments of one Menu_SetSpriteSize call in Menu_RunMainMenu
 // (menu_main), with no store between: only a volatile object gives that, so the original declared
-// it volatile. Unsigned: menu_window's fades compare the sum with it unsigned (sltiu), fld_layer
+// it volatile. Unsigned: menu_window's fades compare the sum with it unsigned (sltiu), gfx_fade
 // divides by it (divu)
 extern volatile u32     frameStep;          // .sbss common; volatile: two loads in one argument
                                             // list (Menu_RunMainMenu)

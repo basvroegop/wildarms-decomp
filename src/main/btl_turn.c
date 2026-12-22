@@ -940,7 +940,7 @@ The battle's backdrop (its entry of btl_main's fieldDefs; invented name, R7). Wi
 sysFlags, the byte at 0x801F8000; 0xFF and 0xFE pick by gameState.map (below 2: by the
 player's attr low nibble, though pics has eight entries; 0xFE then 11 below 32, else 8 or 9 at
 random); 0xFF from 2 on is 0, and an id past 66 wraps to 0. An int: retail returns the table word
-and the random pick unextended. 0x801F8000 is the buffer fld_layer loads an EXE header into
+and the random pick unextended. 0x801F8000 is the buffer sys_res loads an EXE header into
 (Sys_ExecOpening)
 ================
 */

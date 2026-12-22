@@ -1628,7 +1628,7 @@ targetShotTurns = 0x800C9390;
 camShotStep = 0x800D2FDC;
 camPresets = 0x8012D760;
 
-// fld_layer, fld_effect (lane 122): the field's windows, the quad lists, the screen fade, the mouse cursor,
+// sys_res .. gfx_fade, fld_effect (lane 122): the field's windows, the quad lists, the screen fade, the mouse cursor,
 // the place name, the controllers' actions, the grapple's rope, the resources; the field effects,
 // their kinds and tables, the Hanpan's trail, the quarter tiles
 fldWindows = 0x8012D288;
@@ -1724,7 +1724,7 @@ levelCap = 0x800D2D50;
 optionCount = 0x800D2E28;
 statusWinPanels = 0x800DC998;
 // fld_encounter (lane 123): the random encounters of the field and the wipe that opens a battle; the script command
-// that sets one (fld_script), the battle's music (btl_main, btl_state), the place name's actor (fld_layer,
+// that sets one (fld_script), the battle's music (btl_main, btl_state), the place name's actor (gfx_fade,
 // fld_script)
 encountersOn = 0x800D2C94;
 btlMusic = 0x800D2CCC;
@@ -3468,10 +3468,10 @@ Btl_ShotTurnsDone = 0x8007D3AC; // type:func
 Btl_PickMagicShot = 0x8007D3D8; // type:func
 Btl_SupportSpellShot = 0x8007D564; // type:func
 Btl_AttackSpellShot = 0x8007D5B8; // type:func
-// fld_layer, fld_effect, fld_ground (lane 122): reloading and resuming the field, resources, the controllers and the
-// mouse, the quad lists and the animations, the fades, the draw areas, the place name; the field
-// effects (Fld_Start*/Fld_Effect*, named by the tool or the kind that spawns them), the quarter
-// tiles, slopes and steps
+// sys_res .. gfx_fade, fld_effect, fld_ground (lane 122): reloading and resuming the field,
+// resources, the controllers and the mouse, the quad lists and the animations, the fades, the draw
+// areas, the place name; the field effects (Fld_Start*/Fld_Effect*, named by the tool or the kind
+// that spawns them), the quarter tiles, slopes and steps
 Fld_ReloadMap = 0x800248CC; // type:func
 Sys_LoadUtBin = 0x80024950; // type:func
 Fld_Resume = 0x80024C40; // type:func
@@ -3612,7 +3612,7 @@ Menu_OptionsWinClose = 0x8006012C; // type:func
 Menu_OptionsWinUpdate = 0x80060154; // type:func
 Menu_OptionsWinDraw = 0x800602F8; // type:func
 // fld_encounter (lane 123): the random encounters of the field and the wipe that opens a battle; the script command
-// that sets one (fld_script), the battle's music (btl_main, btl_state), the place name's actor (fld_layer,
+// that sets one (fld_script), the battle's music (btl_main, btl_state), the place name's actor (gfx_fade,
 // fld_script)
 Fld_ScrEncounter = 0x8004E9F0; // type:func
 Fld_ResetEncounter = 0x800652D4; // type:func
@@ -3985,7 +3985,7 @@ cdef01EffectFns = 0x80180CCC; // size:0x190
 // ===== UT0.OVR (loaded at 0x801B0000; module ut0, reports/overlays.md) =====
 // The entry points main calls: Menu_EnterScreen, Menu_LeaveScreen, Menu_ScreenInput and Menu_DrawScreen
 // (btl_uppereffect) one of each group of four (the file screen, the icon and window editors, the save screen),
-// func_800258F4 (fld_layer) the event poll. Invented names (R7), as in config/symbols.ut0.txt. (The battle callbacks
+// Sys_ReadPads (sys_pad) the event poll. Invented names (R7), as in config/symbols.ut0.txt. (The battle callbacks
 // at 0x8017C000 above are functions of the CDEF effect overlays, modules cdef00-cdef12.)
 Card_DrawFileScreen = 0x801B0AD4; // type:func
 Card_OpenFileScreen = 0x801B20A0; // type:func

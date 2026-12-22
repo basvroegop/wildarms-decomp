@@ -26,8 +26,8 @@ extern btlModelTex_t partyTexNext;  // .bss (asm still): the next record's (Btl_
 // read only by this unit's C so far (owners open)
 extern s32  btlMusic;              // the battle's music (Fld_SetEncounter; Snd_PlayMusic)
 extern s32  actingObjId;            // the objId of the unit whose command starts; no reader
-// wonMap: fld_layer was compiled against a larger scriptBlock that holds it at +0x190 (decision R
-// in AGENTS.md, game_state.h's scriptBlockExt_t): fld_layer.c defines WON_MAP_AS_MEMBER
+// wonMap: sys_res was compiled against a larger scriptBlock that holds it at +0x190 (decision R
+// in AGENTS.md, game_state.h's scriptBlockExt_t): sys_res.c defines WON_MAP_AS_MEMBER
 #ifndef WON_MAP_AS_MEMBER
 extern s32  wonMap;                 // script variable 100: the map the leader goes to when the
                                     // battle is won, 0 for none (invented name, R7)

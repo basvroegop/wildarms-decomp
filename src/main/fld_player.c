@@ -378,7 +378,7 @@ s32 Fld_IsPlayerBusy( void )
 ================
 Fld_ShuffleDirPads
 
-Shuffles the pad bits dirPadBits[i][0] at random from the plain column [1] (fld_layer, when a
+Shuffles the pad bits dirPadBits[i][0] at random from the plain column [1] (sys_res, when a
 map starts)
 ================
 */

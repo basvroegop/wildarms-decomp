@@ -5,16 +5,16 @@
 // end in lane 135, a group boundary: see reports/units.md, section 11); the file name is invented
 // (R7).
 
-#define GRAPPLE_ROPE_AS_ARRAY    /* decision R: see fld_layer.h */
+#define GRAPPLE_ROPE_AS_ARRAY    /* decision R: see fld_anim.h */
 #define MAIN_MENU_RING_AS_FIELDS /* decision N: see menu_main.h */
 #include "common.h"
 #include "main/main.h"
 #include <rand.h>
 #include <abs.h>
 
-// BUG: fld_layer's RECT, declared here as a larger object of unknown size (decision R): this unit
+// BUG: fld_anim's RECT, declared here as a larger object of unknown size (decision R): this unit
 // keeps its address in a register (Fld_EffectGrapple), which GCC 2.7 does only for an object that
-// is not small data; fld_layer reaches the same RECT through $gp. US and EU exact with this view
+// is not small data; fld_anim reaches the same RECT through $gp. US and EU exact with this view
 extern RECT grappleRope[];   // RULE-EXCEPTION: R2, decision R
 // BUG: the loose field grappleStepZ (sound of the menu record mainMenuRing), not the record
 // (decision N): Fld_EffectGrapple stores it as a scalar of its own (EU orders that store so)

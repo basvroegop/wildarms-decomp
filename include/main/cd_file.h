@@ -71,7 +71,7 @@ extern CdlLOC           *fileLocs;          // .sdata: the CD position per file 
                                             // filled by boot)
 extern hostNameTable_t  *hostNames;         // .sdata: the PCsim host's name tables
 
-// .sbss commons defined here: the file id lists, pointers into fileIds (fld_layer reads exeFileIds
+// .sbss commons defined here: the file id lists, pointers into fileIds (sys_res reads exeFileIds
 // and streamFileIds, btl_main binFileIds)
 extern u16              *exeFileIds;        // from FILE_EXE
 extern u16              *sysFileIds;        // from FILE_SYS

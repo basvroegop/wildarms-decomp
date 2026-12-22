@@ -875,10 +875,10 @@ typedef union {
                                         // (Btl_SetObjLight) instead of ctx->light
 
 // A unit's model (0xA94 bytes; type and member names invented, R7): the records btlObjs points at,
-// one per unit objId; the third argument of the enemySkillCmds handlers (used by fld_layer,
-// btl_state, btl_monster, btl_enemycmd, btl_menu). It starts with the unit's view: Btl_RunState
-// (btl_draw) hands the record to the view functions as a view, Btl_SetObjLight (btl_spellcmd) reads
-// the translation at +0xC and the word after the view, and btl_state counts the view's heading and
+// one per unit objId; the third argument of the enemySkillCmds handlers (used by btl_state,
+// btl_monster, btl_enemycmd, btl_menu). It starts with the unit's view: Btl_RunState (btl_draw)
+// hands the record to the view functions as a view, Btl_SetObjLight (btl_spellcmd) reads the
+// translation at +0xC and the word after the view, and btl_state counts the view's heading and
 // grows its scale
 typedef struct {
     view_t          view;       /* btl_state: view.heading < 0 counts up, 0 starts, then grows the
@@ -1071,7 +1071,7 @@ typedef struct {
 
 // The 0x3C-byte animation at +0x50 of a btlAnimObjs record (invented names, R7): Btl_StepQuadAnim
 // and Btl_DrawQuadAnim (btl_draw) take its address, and Btl_StepQuadAnim reaches +0x3B through it.
-// Its file has the four sections of an actor's animation (game_state.h, as fld_layer's Fld_InitAnim
+// Its file has the four sections of an actor's animation (game_state.h, as fld_anim's Fld_InitAnim
 // opens them)
 typedef struct {
     u_long              *file;          /* a file of Btl_GetFile (Btl_InitAnimObjs, btl_main) */
@@ -1169,7 +1169,7 @@ extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches
 // the battle overlays: cdef06's effects of the items (btl_enemycmd, btl_menu)
 //
 s32  Card_PollEvents( void );         // reads the controllers in battle; 0 lets Sys_ReadPads
-                                    // (fld_layer) read them
+                                    // (sys_pad) read them
 void Btl_FxHealBerry( btlCtx_t *ctx, btlUnit_t *target );
 void func_8017C2B4( btlCtx_t *ctx, btlUnit_t *target );     // cdef06: Btl_FxPotionBerry
 void Btl_FxMegaBerry( btlCtx_t *ctx, btlUnit_t *target );

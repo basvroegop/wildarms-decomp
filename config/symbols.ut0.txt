@@ -3,7 +3,7 @@
 
 // ===== Entry points main calls (invented names, R7) =====
 // Menu_EnterScreen / Menu_LeaveScreen / Menu_ScreenInput / Menu_DrawScreen (btl_uppereffect) each call one function
-// of four groups; Sys_ReadPads (fld_layer) calls the pad reader in the utility modes.
+// of four groups; Sys_ReadPads (sys_pad) calls the pad reader in the utility modes.
 Card_DrawFileScreen = 0x801B0AD4; // type:func
 Card_OpenFileScreen = 0x801B20A0; // type:func
 Card_CloseFileScreen = 0x801B2204; // type:func
