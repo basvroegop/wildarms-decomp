@@ -134,7 +134,7 @@ extern view_t           D_80117998;         // the view an actor is drawn with (
 // 281D4.c
 //
 // arg1 and arg2 are whole words: the callee does not extend them (it tests arg1 against the mask
-// 0x1000000F, arg2 only for zero), and 1EEF4's Fld_RunPlayer passes func_80035238's s32 and a
+// 0x1000000F, arg2 only for zero), and 1EEF4's Fld_RunPlayer passes Fld_StepStrips's s32 and a
 // word it loads from its frame; their signedness and meaning are open
 void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 );
 void Fld_MoveActor( fldActor_t *actor );

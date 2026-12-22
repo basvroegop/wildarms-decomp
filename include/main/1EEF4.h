@@ -8,25 +8,37 @@
 
 // .data
 extern u8               sectorDirs[8];      // a direction per Fld_Direction8 sector
+                                            // (Fld_FaceTarget; invented name, R7)
 
-// .sdata
-extern u8               vehicleBoarded;         // also 281D4, 33EE8
-extern u8               dirPadBits[4][2];   // shuffled by Fld_ShuffleDirPads
-extern s16              liftThrowDir;
-extern s16              pushX;         // also 48D0C, 53710
-extern s16              pushZ;
+// .sdata (invented names, R7)
+extern u8               vehicleBoarded;     // 1 once the leader stands on vehicle kind 0 or 2
+                                            // (Fld_StepInput), 0 off it (also 281D4, 33EE8's
+                                            // Fld_ScrVehicle)
+extern u8               dirPadBits[4][2];   // the pad bits that turn the player up, down, left,
+                                            // right: [1] as is, [0] shuffled at a map's start
+                                            // (Fld_ShuffleDirPads), used while the leader is
+                                            // free and its character has flag 8
+extern s16              liftThrowDir;       // the leader's direction when the lifted actor is
+                                            // thrown (Fld_StepLift)
+extern s16              pushX;              // the floor's push x, z of the frame, +-4
+extern s16              pushZ;              // (Fld_StepPushFloor; also 472B0, 48D0C, 546B4)
 
 // .sbss commons this unit reaches through $gp (defined here)
-extern s32              dropTimer;         // also 33EE8
-extern s16              D_800D2D0C;
-extern s16              dashMaxSpeed;         // also 281D4
+extern s32              dropTimer;          // frames until the drop ends (Fld_StepDrop; invented
+                                            // name, R7)
+extern s16              D_800D2D0C;         // the D_800186CC place Fld_StepEscape puts the party
+                                            // at while worldMode is set (Fld_SetMap: -n - 1 for
+                                            // n < 0)
+extern s16              dashMaxSpeed;       // the dash's top speed (0x400, 0x200 on a world map:
+                                            // Fld_Init; also 281D4; invented name, R7)
 extern s16              leaderSpeed;        // also 33EE8; the leader's speed unk_24 (0x200,
                                             // 0x400: Fld_Init), compared signed
                                             // (Fld_RunPlayer)
-extern s32              turnFrame;         // frame counter of Fld_StepTurn
-extern s32              savedInvisibleTime;         // the player's unk_F0, kept while func_80035238
-                                            // flashes
-extern s16              windowsDelay;         // cleared by Fld_Init
+extern s32              turnFrame;          // frame counter of Fld_StepTurn (invented name, R7)
+extern s32              savedInvisibleTime; // the player's unk_F0 (Invisible's time), kept while
+                                            // Fld_StepStrips runs (invented name, R7)
+extern s16              windowsDelay;       // frames before windowsOn may be set again (30;
+                                            // cleared by Fld_Init; invented name, R7)
 extern s32              leaderId;           // the party leader (Fld_SetLeader); passed to
                                             // func_80045F84 by 12B34's func_80024024
 
@@ -36,7 +48,9 @@ extern s32              saverIdle;          // frames without input, counted up 
 extern s16              D_800D2F18;         // also 281D4, 2D704, 33EE8
 extern s32              D_800D2FD8;
 extern u16              D_800D304E;
-extern s32              momentum[24];
+extern s32              momentum[24];       // the leader's speed per direction on ground
+                                            // with attribute 0x40000 and in the flying vehicle
+                                            // (Fld_StepDash, Fld_MoveLeader; invented name, R7)
 extern s16              D_800D2DFC;         // read with D_800D2E0A as a place (Fld_MoveLeader)
 extern s32              D_80117A34;         // ground attribute 0x40000 under the leader this
 // D_80117A38: 1EEF4.c was compiled against another declaration, a larger object (decision R in
@@ -44,9 +58,12 @@ extern s32              D_80117A34;         // ground attribute 0x40000 under th
 #ifndef D_80117A38_AS_ARRAY
 extern s32              D_80117A38;         // frame and the one before (Fld_StepDash)
 #endif
-extern fldAnim_t        liftShadow;         // set up like leaderShadow (Fld_Init)
-extern s32              D_80104CC0[24];     // also 13CAC
-extern s32              D_80106460[24];     // also 13CAC
+extern fldAnim_t        liftShadow;         // the carried actor's shadow (Fld_StepLift places it,
+                                            // Fld_RunFrame draws it), set up like leaderShadow
+                                            // (Fld_Init; invented name, R7)
+extern s32              stripSpeeds[24];    // the speed and offset of each strip of the leader's
+extern s32              stripOffsets[24];   // sprite (Fld_StepStrips; 13CAC's func_8002C0F8 moves
+                                            // the strips by stripOffsets; invented names, R7)
 extern s32              D_8010E150;         // set to -1 by Fld_SetLeader (also 33EE8)
 
 // read only by this unit's C so far (owner open: the game tables, rodata)
@@ -65,35 +82,47 @@ extern charStart_t      charStarts[3];
 //
 // 1EEF4.c
 //
+
+// the map programs
 void Fld_CallMapProgram( s32 n );
 void Fld_DoMapRequests( s32 flags );    // flag bits 24.. pick what it sets up
 void Fld_RunMapProgram( u_long **ot, s32 buf );
+
+// the party, a new game, the map
 s32  Fld_IsDebugWalk( void );
 void Fld_SetLeaderLayer( s16 layer );
-s32  Fld_ViewDir( s32 dir );      // dir turned by the view, 0..23
+s32  Fld_ViewDir( s32 dir );        // dir turned by the view, 0..23
 void Sys_ResetSaver( void );
 void Game_InitNewGame( void );
-s32  Game_FindInParty( s32 id );
+s32  Game_FindInParty( s32 id );    // 1 + id's party slot, 0 if not in the party
 void Fld_SetLeader( s32 id );       // makes id the current leaderId
-void Game_SetTool( s32 ch, s32 tool );     // sets gameState.chars[ch].unk_0
+void Game_SetTool( s32 ch, s32 tool );      // sets gameState.chars[ch].tool
 void Fld_SetMap( s32 n );
 void Fld_Init( s32 mode );
 s32  func_80030ED8( void );
+
+// momentum
 void Fld_ClearMomentum( void );
 void Fld_DecayMomentum( s32 skip, s32 n );
 s32  Fld_OtherMomentum( s32 skip );
 s32  Fld_AnyMomentum( void );
+
+// the player's steps (Fld_RunPlayer's chain): script, turn, input, lift, dash
 s32  Fld_StepLeaderScript( gameState_t *game, s32 v );   // v unread (Fld_RunPlayer passes it)
 s32  Fld_FaceTarget( gameState_t *game, s32 dir );   // turns the leader to D_8011FB08
-s32  Fld_IsPlayerBusy( void );        // 1 while the player is busy
+s32  Fld_IsPlayerBusy( void );      // 1 while the player is busy
 void Fld_ShuffleDirPads( void );
+s32  Fld_StepInput( gameState_t *game, s32 v, s32 *p );
 s32  Fld_StepTurn( gameState_t *game, s32 v, s32 *p );
-s32  Fld_StepLift( gameState_t *game, s32 v, s32 *p );
 s32  Fld_IsLiftThrown( void );
 void Fld_GrabActor( gameState_t *game );
 void Fld_DropLift( gameState_t *game );
+s32  Fld_StepLift( gameState_t *game, s32 v, s32 *p );
+void func_80032964( void );
 void Fld_StopDash( gameState_t *game );
 s32  Fld_StepDash( gameState_t *game, s32 v, s32 *p );
+
+// the player's steps: knock-back, jump, bounce, fall, drop, mode, scale
 void Fld_HurtParty( gameState_t *game, s32 amount, s32 time );
 void Fld_KnockBack( gameState_t *game, s32 shakeX, s32 shakeY, s32 n );
 void Fld_EndKnock( gameState_t *game );
@@ -115,27 +144,33 @@ void Fld_InitModeChar( fldPlayerChar_t *e, s32 i );
 void Fld_SetMode( gameState_t *game, s16 mode );
 void Fld_ClearMode( gameState_t *game );
 s32  Fld_StepMode( gameState_t *game, s32 v, s32 *p );
-void Fld_SetPartyScale( gameState_t *game, s16 mode, s16 x, s16 z, s16 vx, s16 vz );
+void Fld_SetPartyScale( gameState_t *game, s16 mode, s16 x, s16 y, s16 speedX, s16 speedY );
 s32  Fld_StepPartyScale( gameState_t *game, s32 v, s32 *p );
+
+// tints
 void Fld_ClearTint( fldBody_t *body, fldAnim_t *anim, s32 flag );
-void Fld_SetTint( fldBody_t *body, fldAnim_t *anim, s32 mode, s32 flag, u8 r, u8 g,
-                    u8 b );
+void Fld_SetTint( fldBody_t *body, fldAnim_t *anim, s32 mode, s32 flag, u8 r, u8 g, u8 b );
 s32  Fld_IsTintDone( fldBody_t *body, fldAnim_t *anim );
 void Fld_StepTint( fldBody_t *body, fldAnim_t *anim );
 void Fld_SetPartyTint( gameState_t *game, s32 mode, s32 flag, u8 r, u8 g, u8 b );
 s32  Fld_IsPartyTintDone( gameState_t *game );
 s32  Fld_StepPartyTint( gameState_t *game, s32 v, s32 *p );
+
+// floors and spells
 s32  Fld_StepDamageFloor( gameState_t *game, s32 v, s32 *p );
 s32  Fld_StepPushFloor( gameState_t *game, s32 v, s32 *p );
 void Fld_StopPlayerActs( gameState_t *game );
 void Fld_StartEscape( gameState_t *game );
+s32  Fld_StepEscape( gameState_t *game, s32 v, s32 *p );
 void Fld_StartInvisible( gameState_t *game );
 s32  Fld_StepInvisible( gameState_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
 void Fld_StartCurse( gameState_t *game, s32 n );
 void Fld_EndCurse( gameState_t *game );
 s32  Fld_StepCurse( gameState_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
-void func_800351B0( gameState_t *game, s32 n );
-s32  func_80035238( gameState_t *game, s32 v, s32 *p );   // p unread (Fld_RunPlayer passes it)
+void Fld_StartStrips( gameState_t *game, s32 n );
+s32  Fld_StepStrips( gameState_t *game, s32 v, s32 *p );  // p unread (Fld_RunPlayer passes it)
+
+// the walk and the frame
 void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 walk );
 void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz );
 s32  Fld_MoveLeader( gameState_t *game, s32 v, s32 walk );

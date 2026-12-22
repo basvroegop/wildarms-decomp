@@ -1,4 +1,8 @@
-// 1EEF4.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 1EEF4.c -- the party on the field: the map programs (BIN\CDSTG.BIN) main runs, the party and
+// a new game, the player's frame (Fld_RunPlayer) with its chain of steps (input, turn, lift,
+// dash, knock-back, jump, bounce, fall, drop, tints, floors, the spells Escape, Invisible and
+// Curse), the leader's walk and the view's scroll, and the field's frame (Fld_Frame) (invented
+// names, R7; unit name a placeholder, boundary evidence in reports/units.md)
 
 #define MAIN_MENU_RING_AS_FIELDS /* decision N: see 472B0.h */
 #define D_80117A38_AS_ARRAY     /* decision R: see 1EEF4.h */
@@ -24,6 +28,8 @@ extern s32              D_80117A38[];   // RULE-EXCEPTION: R2, decision R
 // only for an object that is not small data; 2D704 reaches the same u16 through $gp
 extern u16              D_800D3048[];   // RULE-EXCEPTION: R2, decision R
 
+/* ===== This unit's .sdata and commons ===== */
+
 u8  vehicleBoarded = 0;
 u8  dirPadBits[4][2] = { { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 8 } };
 s16 liftThrowDir = 0;
@@ -48,6 +54,8 @@ s16 D_800D2DC0;
 s32 D_800D302C;
 s32 D_800D3030;
 s16 currentRect;                    /* .sbss common: this unit reaches it through $gp */
+
+/* ===== The map programs ===== */
 
 /*
 ================
@@ -176,9 +184,14 @@ void Fld_RunMapProgram( u_long **ot, s32 buf )
     }
 }
 
+/* ===== The party, a new game, the map ===== */
+
 /*
 ================
 Fld_IsDebugWalk
+
+With the debug flags (sysFlags & 0x22), bit 0x20 of func_80026520's word: the leader then walks
+without the ground's effects (Fld_StepLeader, Fld_MoveLeader, the floors; 281D4's ground kind)
 ================
 */
 s32 Fld_IsDebugWalk( void )
@@ -205,6 +218,8 @@ void Fld_SetLeaderLayer( s16 layer )
 /*
 ================
 Fld_ViewDir
+
+Direction dir (0..23) turned by the heading of the player's layer's view
 ================
 */
 s32 Fld_ViewDir( s32 dir )
@@ -215,6 +230,9 @@ s32 Fld_ViewDir( s32 dir )
 /*
 ================
 Sys_ResetSaver
+
+Restarts the screen saver's count: saverIdle 0, saverDelay from the settings' minutes and
+seconds
 ================
 */
 void Sys_ResetSaver( void )
@@ -237,7 +255,7 @@ Game_InitNewGame
 
 Starts a new game from resource -15: a table of eleven offsets from its start to the sections
 that fill the game state (the entry lists, the money, the characters' levels, flags, equipment
-and ARM bytes)
+and ARM bytes); each character starts on the map and place of charStarts
 ================
 */
 void Game_InitNewGame( void )
@@ -350,6 +368,8 @@ void Game_InitNewGame( void )
 /*
 ================
 Game_FindInParty
+
+1 + the party slot of character id, 0 when id is not in the party
 ================
 */
 s32 Game_FindInParty( s32 id )
@@ -373,7 +393,8 @@ Fld_SetLeader
 
 Makes character id the party leader. When id is in the party it moves to the front and the
 leader's place and animation pass to it; otherwise the party is formed again from id and the
-characters with a gameState.unk_43A entry, and the leader starts where id's record stands
+characters with a gameState.unk_43A entry, the leader starts where id's record stands, and the
+map changes to id's (gameState.charMaps) when it is another
 ================
 */
 void Fld_SetLeader( s32 id )
@@ -462,6 +483,8 @@ void Fld_SetLeader( s32 id )
 /*
 ================
 Game_SetTool
+
+Selects tool slot tool (gameChar_t.tools) of character ch
 ================
 */
 void Game_SetTool( s32 ch, s32 tool )
@@ -477,6 +500,9 @@ void Game_SetTool( s32 ch, s32 tool )
 /*
 ================
 Fld_SetMap
+
+n >= 0: the map of the party (gameState.map and each member's charMaps); n < 0: the place
+D_800D2D0C (-n - 1) of D_800186CC that Fld_StepEscape uses while worldMode is set
 ================
 */
 void Fld_SetMap( s32 n )
@@ -613,6 +639,9 @@ void Fld_Init( s32 mode )
 /*
 ================
 func_80030ED8
+
+1 while the party leader has flag 0x1 without 0x80 (not falling) and no drop runs (no
+caller)
 ================
 */
 s32 func_80030ED8( void )
@@ -621,9 +650,13 @@ s32 func_80030ED8( void )
            && gameState.player->unk_7C == 0;
 }
 
+/* ===== Momentum ===== */
+
 /*
 ================
 Fld_ClearMomentum
+
+Clears the leader's speed in every direction (momentum)
 ================
 */
 void Fld_ClearMomentum( void )
@@ -638,6 +671,8 @@ void Fld_ClearMomentum( void )
 /*
 ================
 Fld_DecayMomentum
+
+Slows the leader's speed in every direction but skip by n, not below 0
 ================
 */
 void Fld_DecayMomentum( s32 skip, s32 n )
@@ -657,6 +692,9 @@ void Fld_DecayMomentum( s32 skip, s32 n )
 /*
 ================
 Fld_OtherMomentum
+
+The bits of half the leader's speed in every direction but skip, 0 on a world map (worldMode
+bit 0)
 ================
 */
 s32 Fld_OtherMomentum( s32 skip )
@@ -678,6 +716,8 @@ s32 Fld_OtherMomentum( s32 skip )
 /*
 ================
 Fld_AnyMomentum
+
+Not 0 while the leader has speed in any direction
 ================
 */
 s32 Fld_AnyMomentum( void )
@@ -691,6 +731,8 @@ s32 Fld_AnyMomentum( void )
     }
     return bits;
 }
+
+/* ===== Steps: the leader's script, the turn, the input ===== */
 
 /*
 ================
@@ -796,6 +838,9 @@ s32 Fld_IsPlayerBusy( void )
 /*
 ================
 Fld_ShuffleDirPads
+
+Shuffles the pad bits dirPadBits[i][0] at random from the plain column [1] (13CAC, when a
+map starts)
 ================
 */
 void Fld_ShuffleDirPads( void )
@@ -819,12 +864,12 @@ void Fld_ShuffleDirPads( void )
 Fld_StepInput
 
 One step of Fld_RunPlayer's chain: the player's input. Pad bit 0x80000 also sets the mouse.
-Unless the player is busy, the pad turns the player per dirPadBits's shuffled directions (the
-second column while the leader is in flag 0x100, the message block is up or the leader lacks
-character flag 8). Standing on an actor (unk_12) with mode unk_14E 0 or 2 snaps the leader onto
-it once; mode 1 steps the view D_800D2D9C towards D_800C75E8's record D_800D2E2C (0x200000 and
-0x80000 choose it) and, on its way up or down, mounts or leaves the actor. Then 0x200000 grabs
-the lifted actor (unk_60) or lets it go
+Unless the player is busy, the pad turns the player per dirPadBits (the plain column while the
+leader is in flag 0x100, the message block is up or the leader lacks character flag 8, else the
+shuffled one). On vehicle kind 0 or 2 the leader is put on the vehicle actor once
+(vehicleBoarded); in the flying vehicle (kind 1) 0x200000 and 0x80000 raise and lower the flight
+level D_800D2E2C, D_800D2D9C steps towards D_800C75E8's record of it, and on its way up or down
+the party takes off or lands. Then 0x200000 lifts the touched actor (lift) or throws it
 ================
 */
 s32 Fld_StepInput( gameState_t *game, s32 v, s32 *p )
@@ -1088,9 +1133,13 @@ s32 Fld_StepTurn( gameState_t *game, s32 v, s32 *p )
     return v;
 }
 
+/* ===== Steps: the lift ===== */
+
 /*
 ================
 Fld_IsLiftThrown
+
+1 once the lifted actor is thrown or dropped (lift.state 4 on)
 ================
 */
 s32 Fld_IsLiftThrown( void )
@@ -1101,6 +1150,9 @@ s32 Fld_IsLiftThrown( void )
 /*
 ================
 Fld_GrabActor
+
+Grabs the actor the party leader touches (the lift), with sound 0x2B, unless its flag
+0x80000000 is set or D_800D304E
 ================
 */
 void Fld_GrabActor( gameState_t *game )
@@ -1114,6 +1166,8 @@ void Fld_GrabActor( gameState_t *game )
 /*
 ================
 Fld_DropLift
+
+Lets the lifted actor go: clears the lift, the leader's touched and the actor's flag 0x8
 ================
 */
 void Fld_DropLift( gameState_t *game )
@@ -1136,10 +1190,10 @@ void Fld_DropLift( gameState_t *game )
 ================
 Fld_StepLift
 
-The actor the player carries (unk_60, its id + 1, set by Fld_GrabActor): 1 grabs it, 2 lifts it
-to height 23 while the anim plays out, 4 waits, 5 throws it in the leader's direction until it
-lands, 6 drops it. From state 2 on it moves with the player and its shadow liftShadow is placed
-under it on screen
+One step of Fld_RunPlayer's chain: the actor the player carries (lift.actor, its id + 1, set by
+Fld_GrabActor): 1 grabs it, 2 lifts it to height 23 while the anim plays out, 4 waits, 5
+throws it in the leader's direction (liftThrowDir) until it lands, 6 drops it. From state 2 on
+it moves with the player and its shadow liftShadow is placed under it on screen
 ================
 */
 s32 Fld_StepLift( gameState_t *game, s32 v, s32 *p )
@@ -1293,9 +1347,13 @@ s32 Fld_StepLift( gameState_t *game, s32 v, s32 *p )
     return v;
 }
 
+/* ===== Steps: the dash ===== */
+
 /*
 ================
 func_80032964
+
+Empty (no caller)
 ================
 */
 void func_80032964( void )
@@ -1305,6 +1363,8 @@ void func_80032964( void )
 /*
 ================
 Fld_StopDash
+
+Stops the player's dash, with sound 0x2000C
 ================
 */
 void Fld_StopDash( gameState_t *game )
@@ -1328,10 +1388,10 @@ void Fld_StopDash( gameState_t *game )
 ================
 Fld_StepDash
 
-One step of Fld_RunPlayer's chain: the player's dash (unk_58). Held 0x10000000 starts it
-(with 0x20000000) and builds its speed up to dashMaxSpeed; let go it slows by 0x20. On ground with
-attribute 0x40000 (or the worldMode debug walk) the per-direction counters momentum run
-instead
+One step of Fld_RunPlayer's chain: the player's dash. Held 0x10000000 starts it (with
+0x20000000) and builds its speed up to dashMaxSpeed; let go it slows by 0x20. On ground with
+attribute 0x40000 (D_80117A34) and in the flying vehicle the leader's speed per direction
+(momentum) runs instead
 ================
 */
 s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
@@ -1492,12 +1552,14 @@ s32 Fld_StepDash( gameState_t *game, s32 v, s32 *p )
     return v;
 }
 
+/* ===== Steps: knock-back ===== */
+
 /*
 ================
 Fld_HurtParty
 
-Takes amount from unk_4 of every party member (not below 1) and holds the player for time
-frames, with a flash
+Takes amount from the hp of every party member (not below 1) and holds the player for time
+frames (unk_148), with sound D_800D2618 and a red flash
 ================
 */
 void Fld_HurtParty( gameState_t *game, s32 amount, s32 time )
@@ -1521,7 +1583,7 @@ void Fld_HurtParty( gameState_t *game, s32 amount, s32 time )
 Fld_KnockBack
 
 Knocks the player back (n > 0) or down (n < 0, also Fld_HurtParty): turns the player to face
-away from the party leader's direction and starts the knock (unk_74), with an optional screen shake
+away from the party leader's direction and starts the knock, with an optional screen shake
 ================
 */
 void Fld_KnockBack( gameState_t *game, s32 shakeX, s32 shakeY, s32 n )
@@ -1574,6 +1636,9 @@ void Fld_KnockBack( gameState_t *game, s32 shakeX, s32 shakeY, s32 n )
 /*
 ================
 Fld_EndKnock
+
+Ends the knock: the player's direction before it, the leader back on the ground and at
+leaderSpeed
 ================
 */
 void Fld_EndKnock( gameState_t *game )
@@ -1593,6 +1658,8 @@ void Fld_EndKnock( gameState_t *game )
 /*
 ================
 Fld_IsDashFull
+
+1 while the dash runs at its full stage (and, unless system flag 0x2, at dashMaxSpeed)
 ================
 */
 s32 Fld_IsDashFull( gameState_t *game )
@@ -1608,8 +1675,8 @@ s32 Fld_IsDashFull( gameState_t *game )
 ================
 Fld_StepKnock
 
-One step of Fld_RunPlayer's chain: while the knock (unk_74) runs, moves the party leader's unk_C
-by its speed (falling by 2 a frame) and ends with Fld_EndKnock
+One step of Fld_RunPlayer's chain: while the knock runs, moves the party leader's height
+(body.y) by its speed (falling by 2 a frame) and ends with Fld_EndKnock
 ================
 */
 s32 Fld_StepKnock( gameState_t *game, s32 v, s32 *p )
@@ -1645,9 +1712,15 @@ s32 Fld_StepKnock( gameState_t *game, s32 v, s32 *p )
     return v;
 }
 
+/* ===== Steps: jump, bounce, fall, drop ===== */
+
 /*
 ================
 Fld_StartJump
+
+Starts the player's jump down a ledge of n (unk_E2) with sound 7, unless a jump runs or the
+player is held (unk_148); on a world map only unk_10's effect. Fld_StepLeader starts it after
+31 frames of walking against a ledge
 ================
 */
 void Fld_StartJump( gameState_t *game, s32 arg1, s32 arg2, s32 n )
@@ -1673,6 +1746,8 @@ void Fld_StartJump( gameState_t *game, s32 arg1, s32 arg2, s32 n )
 /*
 ================
 Fld_EndJump
+
+Ends the jump: the leader back on the ground
 ================
 */
 void Fld_EndJump( gameState_t *game )
@@ -1692,8 +1767,8 @@ void Fld_EndJump( gameState_t *game )
 Fld_StepJump
 
 One step of Fld_RunPlayer's chain: the player's jump (unk_E0): 1 rises by unk_E4 (falling by
-2), 2 falls back to D_800D2D9C[2], 3 drops faster and lands with a sound, 4 waits unk_E2 frames
-before Fld_EndJump ends it
+2), 2 falls back to D_800D2D9C[2] and moves the leader down by unk_E2, 3 drops faster and lands
+with a sound, 4 waits unk_E2 frames before Fld_EndJump ends it
 ================
 */
 s32 Fld_StepJump( gameState_t *game, s32 v, s32 *p )
@@ -1748,6 +1823,8 @@ s32 Fld_StepJump( gameState_t *game, s32 v, s32 *p )
 /*
 ================
 Fld_StartBounce
+
+Starts the player's bounce (unk_E8), with sound 0x16; on a world map only unk_10's effect
 ================
 */
 void Fld_StartBounce( gameState_t *game )
@@ -1773,6 +1850,8 @@ void Fld_StartBounce( gameState_t *game )
 /*
 ================
 Fld_EndBounce
+
+Ends the bounce: the leader back on the ground
 ================
 */
 void Fld_EndBounce( gameState_t *game )
@@ -1848,6 +1927,9 @@ s32 Fld_StepBounce( gameState_t *game, s32 v, s32 *p )
 /*
 ================
 Fld_StartFall
+
+Starts the party leader's fall (flag 0x80) into a hole, with sound 7, and ends the player's
+action; 281D4 starts it on ground kinds 2 and 3
 ================
 */
 void Fld_StartFall( gameState_t *game )
@@ -1868,6 +1950,8 @@ void Fld_StartFall( gameState_t *game )
 /*
 ================
 Fld_EndFall
+
+Ends the fall: clears flag 0x80 and the scales (fldLeaderMove)
 ================
 */
 void Fld_EndFall( gameState_t *game )
@@ -1889,8 +1973,9 @@ void Fld_EndFall( gameState_t *game )
 ================
 Fld_StepFall
 
-One step of Fld_RunPlayer's chain: while the party leader has flag 0x80, shrinks fldLeaderMove's
-scale, turns the player by one step and moves the leader down every other VSync
+One step of Fld_RunPlayer's chain: while the party leader falls (flag 0x80), shrinks
+fldLeaderMove's fall scales, turns the player by one step and moves the leader down every other
+VSync
 ================
 */
 s32 Fld_StepFall( gameState_t *game, s32 v, s32 *p )
@@ -1911,6 +1996,8 @@ s32 Fld_StepFall( gameState_t *game, s32 v, s32 *p )
 /*
 ================
 Fld_StartDrop
+
+Starts the player's drop from above (unk_7C): the leader 0x1700 above the ground, dropTimer 60
 ================
 */
 void Fld_StartDrop( gameState_t *game )
@@ -1928,6 +2015,8 @@ void Fld_StartDrop( gameState_t *game )
 /*
 ================
 Fld_EndDrop
+
+Ends the drop: the leader back on the ground
 ================
 */
 void Fld_EndDrop( gameState_t *game )
@@ -1945,7 +2034,7 @@ void Fld_EndDrop( gameState_t *game )
 ================
 Fld_StepDrop
 
-One step of Fld_RunPlayer's chain for the player's unk_7C: 1 raises the party leader's unk_C
+One step of Fld_RunPlayer's chain for the drop (unk_7C): 1 lowers the party leader (body.y)
 and turns the player until it reaches D_800D2D9C[2], then shakes the screen; later the
 countdown dropTimer ends it (Fld_EndDrop)
 ================
@@ -1975,12 +2064,15 @@ s32 Fld_StepDrop( gameState_t *game, s32 v, s32 *p )
     return v;
 }
 
+/* ===== Steps: the mode, the scale ===== */
+
 /*
 ================
 Fld_InitModeChar
 
-Starts record i of the player's eight (unk_80): its kind by the pad bits of func_80026520
-(0x2000 random, 0x1000 by the party leader), when it starts and how it drifts
+Starts record i of the player's eight (mode.chars): its character by the pad bits of
+func_80026520 (0x2000 random, 0x1000 by the party leader, else 'z'), when it starts and how it
+drifts
 ================
 */
 void Fld_InitModeChar( fldPlayerChar_t *e, s32 i )
@@ -2019,8 +2111,8 @@ void Fld_InitModeChar( fldPlayerChar_t *e, s32 i )
 ================
 Fld_SetMode
 
-Sets the mode of the player record's unk_7E: 2 plays sound 0x32 unless character 1 leads the
-party, 3 starts its eight records (Fld_InitModeChar)
+Sets the player's mode (mode.state; a leader script's 0xF0 step sets it too): 2 plays sound
+0x32 unless character 1 leads the party, 3 starts its eight records (Fld_InitModeChar)
 ================
 */
 void Fld_SetMode( gameState_t *game, s16 mode )
@@ -2047,6 +2139,8 @@ void Fld_SetMode( gameState_t *game, s16 mode )
 /*
 ================
 Fld_ClearMode
+
+Clears the player's mode
 ================
 */
 void Fld_ClearMode( gameState_t *game )
@@ -2063,7 +2157,7 @@ void Fld_ClearMode( gameState_t *game )
 ================
 Fld_StepMode
 
-One step of Fld_RunPlayer's chain that passes v on unchanged
+One step of Fld_RunPlayer's chain, after the mode's helpers; empty: passes v on unchanged
 ================
 */
 s32 Fld_StepMode( gameState_t *game, s32 v, s32 *p )
@@ -2075,36 +2169,36 @@ s32 Fld_StepMode( gameState_t *game, s32 v, s32 *p )
 ================
 Fld_SetPartyScale
 
-Sets fldLeaderMove's place (unless -1) and speed; flag 0x40 of the party leader is set while mode
-is -1
+Sets the party leader's sprite scale (fldLeaderMove.scale: x and y unless -1, and their speeds);
+the scale applies while mode is -1 (flag 0x40). The script's Fld_ScrMoveActor for id 0
 ================
 */
-void Fld_SetPartyScale( gameState_t *game, s16 mode, s16 x, s16 z, s16 vx, s16 vz )
+void Fld_SetPartyScale( gameState_t *game, s16 mode, s16 x, s16 y, s16 speedX, s16 speedY )
 {
-    fldScale_t *move;
+    fldScale_t *scale;
 
-    move = &game->leaderMove->scale;
+    scale = &game->leaderMove->scale;
     if ( mode == -1 ) {
         game->leader->body.flags |= 0x40;
     } else {
         game->leader->body.flags &= ~0x40;
     }
     if ( x != -1 ) {
-        move->x = x;
+        scale->x = x;
     }
-    if ( z != -1 ) {
-        move->y = z;
+    if ( y != -1 ) {
+        scale->y = y;
     }
-    move->speedX = vx;
-    move->speedY = vz;
+    scale->speedX = speedX;
+    scale->speedY = speedY;
 }
 
 /*
 ================
 Fld_StepPartyScale
 
-One step of Fld_RunPlayer's chain: while the party leader has flag 0x40, moves fldLeaderMove's
-place by its speed times the frame step, not below 0
+One step of Fld_RunPlayer's chain: while the party leader has flag 0x40, moves
+fldLeaderMove's scale by its speeds times the frame step, not below 0
 ================
 */
 s32 Fld_StepPartyScale( gameState_t *game, s32 v, s32 *p )
@@ -2125,9 +2219,14 @@ s32 Fld_StepPartyScale( gameState_t *game, s32 v, s32 *p )
     return v;
 }
 
+/* ===== Steps: tints ===== */
+
 /*
 ================
 Fld_ClearTint
+
+Ends a tint of body and anim: clears the fade flags (0x30 with flag, else 0x600), the colour
+back to 0x80
 ================
 */
 void Fld_ClearTint( fldBody_t *body, fldAnim_t *anim, s32 flag )
@@ -2150,6 +2249,10 @@ void Fld_ClearTint( fldBody_t *body, fldAnim_t *anim, s32 flag )
 /*
 ================
 Fld_SetTint
+
+Tints body and anim by mode: 0 fades the colour out, 1 fades it in, -1 sets r, g, b, -2 ends
+it (Fld_ClearTint); flag picks the second set of flags (281D4's actors, the script's
+Fld_ScrTint)
 ================
 */
 void Fld_SetTint( fldBody_t *body, fldAnim_t *anim, s32 mode, s32 flag, u8 r, u8 g,
@@ -2221,6 +2324,9 @@ s32 Fld_IsTintDone( fldBody_t *body, fldAnim_t *anim )
 /*
 ================
 Fld_StepTint
+
+Steps the fade of Fld_SetTint by 4 a frame (not while system flags 0x20000004 hold the
+field)
 ================
 */
 void Fld_StepTint( fldBody_t *body, fldAnim_t *anim )
@@ -2308,12 +2414,14 @@ s32 Fld_StepPartyTint( gameState_t *game, s32 v, s32 *p )
     return v;
 }
 
+/* ===== Steps: floors ===== */
+
 /*
 ================
 Fld_StepDamageFloor
 
-One step of Fld_RunPlayer's chain: on the player's unk_18 bits 16-17 (1..3) and while nothing
-else holds the player, Fld_HurtParty by 10, 100 or 500 for 20 frames
+One step of Fld_RunPlayer's chain: on ground with attribute bits 16-17 (1..3) and while nothing
+else holds the player, Fld_HurtParty by 10, 100 or 500 (D_80011AB0) for 20 frames
 ================
 */
 s32 Fld_StepDamageFloor( gameState_t *game, s32 v, s32 *p )
@@ -2343,8 +2451,8 @@ s32 Fld_StepDamageFloor( gameState_t *game, s32 v, s32 *p )
 ================
 Fld_StepPushFloor
 
-One step of Fld_RunPlayer's chain: the direction in the player's unk_18 bits 13-15 (1..4)
-pushes the screen offsets pushX/pushZ by 4 and starts the sound D_800D260C; with no
+One step of Fld_RunPlayer's chain: the direction in the ground's attribute bits 13-15 (1..4)
+pushes the leader by 4 a frame (pushX, pushZ) and starts the sound D_800D260C; with no
 direction it stops the sound
 ================
 */
@@ -2395,9 +2503,14 @@ s32 Fld_StepPushFloor( gameState_t *game, s32 v, s32 *p )
     return v;
 }
 
+/* ===== Steps: the spells Escape, Invisible and Curse, the strips ===== */
+
 /*
 ================
 Fld_StopPlayerActs
+
+Ends what the player does: the dash, the knock, the fall, the drop, the mode, the jump and a
+skating action (the script's Fld_ScrAnimate, action 0)
 ================
 */
 void Fld_StopPlayerActs( gameState_t *game )
@@ -2419,6 +2532,9 @@ void Fld_StopPlayerActs( gameState_t *game )
 /*
 ================
 Fld_StartEscape
+
+Starts the spell Escape ("Warp to dungeon entrance", Spell_Escape): the player's unk_F2 runs
+Fld_StepEscape, the leader's sprite cut into rows (flag 0x4)
 ================
 */
 void Fld_StartEscape( gameState_t *game )
@@ -2443,10 +2559,10 @@ void Fld_StartEscape( gameState_t *game )
 ================
 Fld_StepEscape
 
-One step of Fld_RunPlayer's chain: the player's unk_F2 runs a map change in five states. 1 counts
-the anim's unk_22 up to 48 while leaderShadow fades down, then fades the screen out (state 2); 3
-puts the party at the new place once the fade is done; 5 counts unk_22 back down and fades
-leaderShadow up
+One step of Fld_RunPlayer's chain: Escape (unk_F2) in five states. 1 counts the anim's unk_22
+up to 48 while leaderShadow fades down, then fades the screen out (state 2); 3 puts the party at
+the entrance (with worldMode set D_800186CC's place D_800D2D0C and the vehicles' places there,
+else gameState.unk_464..) once the fade is done; 5 counts unk_22 back down and fades leaderShadow up
 ================
 */
 s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
@@ -2565,6 +2681,10 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
 /*
 ================
 Fld_StartInvisible
+
+Starts the spell Invisible ("Decrease encounter rate", Spell_Invisible) for 1800 frames
+(unk_F4, unk_F0; 546B4 counts the steps to an encounter a quarter as fast), the leader's sprite
+cut into waving rows
 ================
 */
 void Fld_StartInvisible( gameState_t *game )
@@ -2575,8 +2695,8 @@ void Fld_StartInvisible( gameState_t *game )
     pl = game->player;
     if ( pl->vehicle == 0 && pl->unk_F4 == 0 ) {
         for ( i = 0; i < 24; i++ ) {
-            D_80104CC0[i] = 0;
-            D_80106460[i] = 0;
+            stripSpeeds[i] = 0;
+            stripOffsets[i] = 0;
         }
         pl->unk_F4 = 1;
         pl->unk_F0 = 1800;
@@ -2591,8 +2711,8 @@ void Fld_StartInvisible( gameState_t *game )
 ================
 Fld_StepInvisible
 
-One step of Fld_RunPlayer's chain: while unk_F4 runs (and the player is free), 1 counts the
-anim's unk_22 up to 48 while the colour of leaderShadow fades down, 2 waits unk_F0
+One step of Fld_RunPlayer's chain: while Invisible (unk_F4) runs and the player is free, 1
+counts the anim's unk_22 up to 48 while the colour of leaderShadow fades down, 2 waits unk_F0
 frames, 3 counts unk_22 back down and fades the colour up to 0x80, then ends
 ================
 */
@@ -2650,6 +2770,10 @@ s32 Fld_StepInvisible( gameState_t *game, s32 v, s32 *p )
 /*
 ================
 Fld_StartCurse
+
+Starts a curse (unk_F6): n > 0 the spell Curse ("Increase encounter rate", Spell_Curse; 546B4
+counts the steps to an encounter 8 times as fast), n < 0 while a party member has character flag
+2 (Fld_RunPlayer); 2D704's func_80040420 draws its circle
 ================
 */
 void Fld_StartCurse( gameState_t *game, s32 n )
@@ -2673,6 +2797,9 @@ void Fld_StartCurse( gameState_t *game, s32 n )
 /*
 ================
 Fld_EndCurse
+
+Ends a curse that came from a party member (unk_F6 < 0): Fld_RunPlayer, once no member has
+character flag 2
 ================
 */
 void Fld_EndCurse( gameState_t *game )
@@ -2687,8 +2814,8 @@ void Fld_EndCurse( gameState_t *game )
 ================
 Fld_StepCurse
 
-One step of Fld_RunPlayer's chain: a pending unk_F6 of 1 or -1 (Fld_StartCurse) becomes 2 or -2,
-for 1800 frames, and sets unk_10 to 0x40
+One step of Fld_RunPlayer's chain: a pending unk_F6 of 1 or -1 (Fld_StartCurse) becomes 2 or
+-2, for 1800 frames, and sets unk_10 to 0x40
 ================
 */
 s32 Fld_StepCurse( gameState_t *game, s32 v, s32 *p )
@@ -2720,10 +2847,13 @@ s32 Fld_StepCurse( gameState_t *game, s32 v, s32 *p )
 
 /*
 ================
-func_800351B0
+Fld_StartStrips
+
+Starts the strips of the leader's sprite (unk_F8 = n + 1; the script's Fld_ScrAnimate, action
+7): 3-pixel columns (anim.wave -3) that rise one by one (stripSpeeds, stripOffsets)
 ================
 */
-void func_800351B0( gameState_t *game, s32 n )
+void Fld_StartStrips( gameState_t *game, s32 n )
 {
     fldPlayer_t     *pl;
     s32             i;
@@ -2731,8 +2861,8 @@ void func_800351B0( gameState_t *game, s32 n )
     pl = game->player;
     if ( pl->vehicle == 0 && pl->unk_F8 == 0 ) {
         for ( i = 0; i < 24; i++ ) {
-            D_80104CC0[i] = 0;
-            D_80106460[i] = 0;
+            stripSpeeds[i] = 0;
+            stripOffsets[i] = 0;
         }
         pl->unk_F8 = n + 1;
         pl->anim.wave = -3;
@@ -2744,16 +2874,16 @@ void func_800351B0( gameState_t *game, s32 n )
 
 /*
 ================
-func_80035238
+Fld_StepStrips
 
-One step of Fld_RunPlayer's chain: the player's flash of 24 (func_800351B0 starts it with
-unk_F8). State 1 lights one cell at random every 16 frames and brightens the lit ones until all
-24 are lit, then state 2 holds them for unk_F0 frames, state 3 dims them back and ends; the
-actor's colour of leaderShadow drops meanwhile and comes back. unk_F8 above 100 runs the states
-to the end in one frame
+One step of Fld_RunPlayer's chain: the strips of the leader's sprite (Fld_StartStrips). State 1
+sets one strip moving at random every 16 frames and moves the moving ones up until all 24 move,
+then state 2 holds them for unk_F0 frames, state 3 brings them back and ends; the colour of
+leaderShadow drops meanwhile and comes back. unk_F8 above 100 runs the states to the end in one
+frame
 ================
 */
-s32 func_80035238( gameState_t *game, s32 v, s32 *p )
+s32 Fld_StepStrips( gameState_t *game, s32 v, s32 *p )
 {
     fldPlayer_t     *pl = game->player;
     s32             n;      // RULE-EXCEPTION: R30, also the random first cell of state 1:
@@ -2770,17 +2900,17 @@ s32 func_80035238( gameState_t *game, s32 v, s32 *p )
             if ( ( ++pl->anim.unk_22 >> 4 ) & 1 ) {
                 n = rand() % 24;
                 for ( i = 0; i < 24; i++ ) {
-                    if ( D_80106460[( n + i ) % 24] == 0 ) {
-                        D_80104CC0[( n + i ) % 24] = 8;
+                    if ( stripOffsets[( n + i ) % 24] == 0 ) {
+                        stripSpeeds[( n + i ) % 24] = 8;
                         break;
                     }
                 }
             }
             n = 0;
             for ( i = 0; i < 24; i++ ) {
-                if ( D_80104CC0[i] != 0 ) {
+                if ( stripSpeeds[i] != 0 ) {
                     n++;
-                    D_80106460[i] -= D_80104CC0[i]++ / 8;
+                    stripOffsets[i] -= stripSpeeds[i]++ / 8;
                 }
             }
             if ( n >= 24 ) {
@@ -2816,7 +2946,7 @@ s32 func_80035238( gameState_t *game, s32 v, s32 *p )
                 pl->unk_F8++;
             } else {
                 for ( i = 0; i < 24; i++ ) {
-                    D_80106460[i] -= D_80104CC0[i]++ / 8;
+                    stripOffsets[i] -= stripSpeeds[i]++ / 8;
                 }
             }
             if ( pl->unk_F8 > 100 ) {
@@ -2833,12 +2963,12 @@ s32 func_80035238( gameState_t *game, s32 v, s32 *p )
     case 3:
         n = 0;
         for ( i = 0; i < 24; i++ ) {
-            if ( D_80106460[i] == 0 ) {
+            if ( stripOffsets[i] == 0 ) {
                 n++;
             } else {
-                D_80106460[i] += D_80104CC0[i]-- / 8;
-                if ( D_80106460[i] > 0 ) {
-                    D_80106460[i] = 0;
+                stripOffsets[i] += stripSpeeds[i]-- / 8;
+                if ( stripOffsets[i] > 0 ) {
+                    stripOffsets[i] = 0;
                 }
             }
         }
@@ -2871,15 +3001,17 @@ s32 func_80035238( gameState_t *game, s32 v, s32 *p )
     return v;
 }
 
+/* ===== The walk ===== */
+
 /*
 ================
 Fld_StepLeader
 
-Checks the party leader's step dx, dz for the frame and then takes it: on attribute 0x1C00 ground
-(func_80043024) facing a straight direction it counts unk_E2 and at 31 calls Fld_StartJump, a blocked
-step shakes the screen (Fld_KnockBack); a follower (unk_12) is set down beside the leader when the
-ground on both sides of it is 0x6000 (unk_14E 0) or with pad bit 0x80000 when it is not 0x3000,
-0x4000 or 0x5000 (unk_14E 2). Then the leader moves and the other party members get its place
+Checks the party leader's step dx, dz for the frame and then takes it: on attribute 0x1C00
+ground (func_80043024) facing a straight direction it counts unk_E2 and at 31 calls
+Fld_StartJump, a blocked step knocks the player back (Fld_KnockBack); vehicle kind 0 is left when
+the ground on both sides of it is 0x6000, kind 2 with pad bit 0x80000 when it is not 0x3000,
+0x4000 or 0x5000. Then the leader moves and the other party members get its place
 ================
 */
 // BUG: moved is read uninitialized when the first test fails (retail never writes $s7 on that path).
@@ -3112,6 +3244,10 @@ void Fld_StepLeader( gameState_t *game, s32 v, s32 dir, s32 *dx, s32 *dz, s32 wa
 /*
 ================
 Fld_ScrollView
+
+Scrolls the player's layer by the step (or the script's scroll, fldMap.scrollTime), inside
+scrollBounds and while the leader is past the screen's middle, and the other active layers by
+their parallax and drift
 ================
 */
 void Fld_ScrollView( gameState_t *game, s32 *dx, s32 *dz )
@@ -3448,6 +3584,8 @@ s32 Fld_MoveLeader( gameState_t *game, s32 v, s32 walk )
 }
 #endif
 
+/* ===== The player's frame ===== */
+
 /*
 ================
 Fld_RunPlayer
@@ -3600,7 +3738,7 @@ s32 Fld_RunPlayer( s32 v )
             v = Fld_StepEscape( game, v, &walk );
             v = Fld_StepInvisible( game, v, &walk );
             v = Fld_StepCurse( game, v, &walk );
-            v = func_80035238( game, v, &walk );
+            v = Fld_StepStrips( game, v, &walk );
         }
         if ( !( D_800D2C50 & 0x40000004 ) ) {
             Fld_PickLeaderAnim( game, v, walk );
@@ -3828,6 +3966,8 @@ s32 Fld_RunPlayer( s32 v )
 /*
 ================
 Fld_PlayerFrame
+
+Fld_RunPlayer with pad v on the scratchpad stack (10770's frame loop)
 ================
 */
 s32 Fld_PlayerFrame( s32 v )
@@ -3839,6 +3979,8 @@ s32 Fld_PlayerFrame( s32 v )
     SetSp( D_800D2F04 );
     return ret;
 }
+
+/* ===== The field's frame ===== */
 
 /*
 ================

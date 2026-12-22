@@ -5107,7 +5107,7 @@ s32 Fld_ScrAnimate( void )
             Fld_StartBounce( &gameState );
         }
         if ( anim == 7 ) {
-            func_800351B0( &gameState, n );
+            Fld_StartStrips( &gameState, n );
         }
         if ( anim == 8 ) {
             Fld_StartJump( &gameState, 0, 0, n * 16 );

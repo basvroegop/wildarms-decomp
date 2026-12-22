@@ -3016,7 +3016,7 @@ Steps anim (the frame unk_1A of entry unk_14 while the hold unk_18 runs out; unk
 queues its cell's quads in D_800E1140[unk_1D / 2] (odd unk_1D: 0x200 deeper). Up to three passes:
 the anim, then copies at the D_8012D288 windows 1 and 2 (flags 0x4000, 0x8000). Flag 2 with a
 moving view goes through the GTE; flag 4 cuts the cell into 1-pixel strips (rows or columns by
-|unk_21|) that wave with rsin (or D_80106460); flag 0x20 places the D_800D3070 line from
+|unk_21|) that wave with rsin (or stripOffsets); flag 0x20 places the D_800D3070 line from
 D_800D2CA0 instead. Returns 1 when unk_1C runs out (with unk_18 0x8000)
 ================
 */
@@ -3291,11 +3291,11 @@ s32 func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                         poly->u0 = poly->u2 = poly->u0 + i;
                         xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
                         xy[1].vx = xy[3].vx = ( ( c0->vx + ( i + 1 ) ) * sx ) >> 12;
-                        a = D_80106460[i] * 2;
+                        a = stripOffsets[i] * 2;
                         if ( a < -0x400 ) {
                             a = -0x400;
                         }
-                        amp = D_80106460[i] / 3;
+                        amp = stripOffsets[i] / 3;
                         if ( amp < -0x400 ) {
                             amp = -0x400;
                         }

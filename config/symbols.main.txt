@@ -1591,6 +1591,8 @@ leaderShadow = 0x800E1110;
 sectorDirs = 0x800C7724;
 charStarts = 0x80011A94;
 fldLeaderMove = 0x8012F9F8;
+stripSpeeds = 0x80104CC0;
+stripOffsets = 0x80106460;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -2806,6 +2808,8 @@ Fld_StepInvisible = 0x80034E3C; // type:func
 Fld_StartCurse = 0x800350A8; // type:func
 Fld_EndCurse = 0x80035120; // type:func
 Fld_StepCurse = 0x80035150; // type:func
+Fld_StartStrips = 0x800351B0; // type:func
+Fld_StepStrips = 0x80035238; // type:func
 Fld_PlayerFrame = 0x80038778; // type:func
 // @@FUNCS112
 

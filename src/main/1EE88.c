@@ -1,4 +1,6 @@
-// 1EE88.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 1EE88.c -- Fld_ResetMapProgram alone: the reset of the map programs' records, which 1EEF4.c's
+// map program group calls; probably 1EEF4.c's first function (unit name a placeholder, R7;
+// boundary evidence in reports/units.md section 9)
 
 #include "common.h"
 #include "main/main.h"

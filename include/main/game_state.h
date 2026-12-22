@@ -397,7 +397,7 @@ typedef struct {
     u8      r;                      // colour r, g, b (0x80 by default, func_8003BADC)
     u8      g;
     u8      b;
-    s8      wave;                   // 1, -3 (1EEF4's Fld_StartEscape..func_80035238): flag 0x4's
+    s8      wave;                   // 1, -3 (1EEF4's Fld_StartEscape..Fld_StepStrips): flag 0x4's
                                     // strips are rows (>= 0) or columns, |wave| pixels each;
                                     // func_8002C0F8 reads it signed
     s16     unk_22;
