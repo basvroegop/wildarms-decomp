@@ -51,7 +51,8 @@ keep their `D_` placeholder until their role is clear.
 | `btl_local.h` | the battle context (`btlCtx_t`), camera and light (`btlCam_t`, `btlLight_t`, `btlMove_t`), group, unit, command and effect types, the models and draw records (`btlObj_t`, `btlModel_t`, `btlLineSet_t`, `btlAnimObj_t`), the spawn record (`btlSpawn_t`), the number records, `Btl_SetState`, the battle constants (`BTL_*`, `CAM*`, `LIGHT*`, `GROUP_PARTY`, the unit and battle states `UST_*`/`BST_*`, the unit handlers `UNITH_*`, `OBJF_`/`LSF_`/`MDLF_`/`AOF_`/`SPAWNF_`), the shared battle objects (`btlCtx`, `btlObjs`, ...), the battle overlay prototypes | the battle units together; shared-headers lane |
 | `mouse.h` | the PsyQ 3.0 mouse library (`MOUSE.OBJ`), which no SDK header declares: `InitMouse`, `RangeMouse`, `SenseMouse`, `SetMouse`, `MouseRead` and its record `mouseRead_t` (an R6 exception) | shared-headers lane |
 | `10770.h` | the system globals, text spacing and colour, the frame timing `D_801322B8` and its rate test `VSYNC_EVERY` | 10770 |
-| `11D28.h`, `12B34.h` | that unit's prototypes and data | the unit |
+| `11D28.h` | that unit's prototypes and data | 11D28 |
+| `12B34.h` | the loaders of the common files, the leader's look and the map's block; the sizes of the block's parts (`MAPDATA_SIZE` .. `MAPBLOCK_SIZE`) | 12B34 |
 | `6491C.h` | the battle's drawing: `btlStateHandlers`, the model script's sizes (`poseCmdSizes`, `poseAtCmdSizes`), `fieldInBack`, the TMD packet bodies, the line count `btlLinesUsed` | 6491C |
 | `6824C.h` | the battle's camera and light: the handler types and tables (`btlCamFn_t`, `camEyeHandlers`, `camAtHandlers`, `btlLightFn_t`, `lightHandlers`), the places (`summonEyes`, `summonAt`, `camFixedEye`, `camFixedPlaces`, `camPresets`), the shots (`camShotChances`, `camShotKind`, `camShotStep`, the turn lists) | 6824C |
 | `11BCC.h` | the system start-up and shut-down (`Sys_Init`, `Sys_Quit`, `Sys_Reset`), the BIOS reset vector `biosReset` | 11BCC |

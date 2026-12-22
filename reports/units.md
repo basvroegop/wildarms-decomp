@@ -72,7 +72,7 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `11D28.c` | 80022948-80022FC8 | - | - | - | - | - | 7 | $gp/abs conflict on D_800D2C50, D_800D300C, D_800D3024, D_800D3064; start feasible 800227EC..8002298C (7 positions), chosen by hand; end: section 9 | existence high, position medium |
 | `123A8.c` | 80022FC8-80023754 | 800114E4-800114F4 | - | 800D2580-800D25AC | - | - | 13 | boot and opening hold func_80022FC8-func_800236A0 as one file (section 9); rodata 800114E4 J→S | existence high, position high |
 | `12B34.c` | 80023754-800248CC | - | - | - | - | - | 14 | $gp/abs conflict on D_800D2EB8, D_800D2EEC; start feasible 80023314..80023754 (8 positions) | existence medium, position medium |
-| `13CAC.c` | 800248CC-8002EF2C | 800114F4-80011570 | 800C7654-800C7724 | 800D25AC-800D25E8 | 800D29C8-800D29D8 | - | 66 | $gp/abs conflict on D_800D2C98, D_800D3038; start feasible 800248B8..80025208 (8 positions); end: section 9 | existence medium, position medium |
+| `13CAC.c` | 800248CC-8002EF2C | 800114F4-80011570 | 800C7654-800C7724 | 800D25AC-800D25E8 | 800D29C8-800D29D8 | - | 66 | $gp/abs conflict on mapImagesEnd, D_800D3038; start feasible 800248B8..80025208 (8 positions); end: section 9 | existence medium, position medium |
 | `1E30C.c` | 8002EF2C-8002FAA8 | - | - | 800D25E8-800D25EC | - | - | 17 | opening holds func_8002EF2C-func_8002F934 as one file (section 9) | existence high, position high |
 | `1EE88.c` | 8002FAA8-8002FB14 | - | - | - | - | - | 1 | outside `1E30C`'s file (section 9); may be `1EEF4`'s first function | existence high, position low |
 | `1EEF4.c` | 8002FB14-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D2600 | - | - | 80 | rodata 80011570 J→D; $gp/abs conflict on D_800D2D8C, D_800D2E88; start feasible 8002DAC4..80030A14 (40 positions) | existence high, position low |
@@ -432,7 +432,7 @@ the light, the handlers, the shake), `btl_shot.c` (the shots and picking them).
 
 | unit | group | text | what | data |
 |---|---|---|---|---|
-| 13CAC | resuming the field, another program, the resources | 800248CC-80025504 | `Fld_ReloadMap`, `Sys_LoadUtBin` (UT0/1/2.BIN), `Fld_Resume` (after a menu or a battle), `Sys_SeekStream` (no caller), `Sys_ExecOpening` (asm; runs OPENING.EXE for good), `Menu_EnterOverlayScreen` (loads UT0.OVR), `Sys_GetResource`, `Sys_GetDevBuffer` | .sdata 800D25AC-800D25E0 (the directory "UT0", the fixed buffers); commons `lastResource`, `D_800D2C98`, `D_800D2EF8`, `D_800D2F00` |
+| 13CAC | resuming the field, another program, the resources | 800248CC-80025504 | `Fld_ReloadMap`, `Sys_LoadUtBin` (UT0/1/2.BIN), `Fld_Resume` (after a menu or a battle), `Sys_SeekStream` (no caller), `Sys_ExecOpening` (asm; runs OPENING.EXE for good), `Menu_EnterOverlayScreen` (loads UT0.OVR), `Sys_GetResource`, `Sys_GetDevBuffer` | .sdata 800D25AC-800D25E0 (the directory "UT0", the fixed buffers); commons `lastResource`, `mapImagesEnd`, `D_800D2EF8`, `D_800D2F00` |
 | 13CAC | the controllers and the mouse | 80025504-80026674 | `Sys_InitPads`, `Sys_StopPads`, `Sys_InitMouse`, `Sys_ReleasedButtons`, `Sys_PressedButtons` (with repeat), `func_800258EC` (an empty hook), `Sys_ReadPads` (the action bits), `Sys_GetPadActions`, `func_8002652C`, `Gfx_AddMouseCursor` | .data 800C7654-800C7714 (`padActionMasks`, `repeatActions`, `repeatCounts`); .sdata `resetHeld`; commons `padActions`, `D_800D2F30`; .bss `mouseCursor` |
 | 13CAC | the view | 80026674-80026838 | `Gfx_ResetView` .. `Gfx_IsViewMoved` | - |
 | 13CAC | the layers: colours, rectangles, set-up | 80026838-80027B58 | `Fld_ShowLayers`, `Fld_SetBgColour`, `Fld_ResetWindows`, `Fld_RedrawLayers`, `Fld_FindRect`, `Fld_EnterRect`, `Fld_SetupLayer`, `Fld_PlaceLayer`, `Fld_InitLayerPrims`, `Fld_LoadLayers`, `Fld_InitLayers`, `Fld_SetLayerBorder` | commons `scrollBounds`, `currentRect`, `fldLayerCount`, `bgR`/`bgG`/`bgB`, `partySize` |
@@ -608,6 +608,17 @@ so the boundary before it stays.
 
 Suggested files: `fld_leaderanim.c`, `fld_actor.c`.
 
+**`12B34`: the files of the field (lane 125, 2026-12-22; no boundary moved).** Three banners in the `.c`
+(R33). `func_800248B8` has empty stand-ins in boot and opening, which carry the new name too.
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 12B34 | the common files | 80023754-80024024 | `Sys_LoadSyBin` (SY0/SY1.BIN: the windows' images and sounds), `Sys_LoadSyImages`, `Sys_LoadPcBin` (PC0/PC1.BIN), `Sys_LoadPcImages` | `sysFileIds` |
+| 12B34 | the leader's look | 80024024-8002425C | `Sys_LoadChBin` (CH_R.BIN .. CH_H.BIN), `Fld_ClearLeaderImage`, `Fld_ResetLeaderImage` | `leaderClutShown`, `leaderCellShown` (1EEF4's) |
+| 12B34 | the map's block | 8002425C-800248D0 | the block of `gameState.map` in CDSTG.BIN (data, images, sounds: `MAPDATA_SIZE`, `MAPIMAGES_SIZE`, `MAPSOUNDS_SIZE`): `Fld_SeekMap`, `Fld_ReadMap`, `Fld_MoveMap`, `Fld_LoadMapImages`; the images alone after a menu: `Fld_SeekMapImages`, `Fld_ReadMapImages`; `Fld_RequestReload` | `stgFileIds`, `fldMap.images` (`mapImages_t`), `mapImagesEnd`, `reloadMap` |
+
+Suggested file: one, `fld_load.c`.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`
@@ -711,7 +722,7 @@ in `include/main/<unit>.h`, named by its main file offset). Boot's and opening's
   module's addresses (derived from the relocations of main's objects: the same instruction or data word
   in both programs). Functions of boot and opening that stand in for main functions the shared files
   call (empty stubs at the start of `8F70.c` and `3B9C.c`) carry those names: `Fld_GetArea` (was `func_8004CF6C`),
-  `func_800248B8`, `Fld_ReloadMap`, `Sys_GetResource`, and in opening also `func_80026980`, `func_800542C0`.
+  `Fld_RequestReload`, `Fld_ReloadMap`, `Sys_GetResource`, and in opening also `func_80026980`, `func_800542C0`.
 - **INCLUDE_ASM** in a shared file names main's asm (`asm/main/nonmatchings/<unit>`), in every program:
   the instructions are the same and so are the names.
 - **R1/R2 per program:** a shared file includes `main/main.h`, as every main unit does. Each program sees

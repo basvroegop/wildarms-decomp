@@ -69,7 +69,8 @@ extern u8               demoMode;           // .sbss common; nonzero on a demo d
                                             // setting byte 7); bit 0x2: the \DEMO1 directory
 extern u8               D_800D2CAB;         // .sbss common; main reaches it through $gp
 extern unk80011018_t    *D_800D2544;        // .sdata: the setting bytes
-extern u8               D_800D2C68;         // .sbss common; set by func_800248B8
+extern u8               reloadMap;          // .sbss common; Fld_ReloadMap has work to do
+                                            // (Fld_RequestReload; a battle clears it)
 extern s16              D_800D2CA8;         // .sbss common; main reads it absolutely (so another
                                             // unit defines it), UT0.OVR clears it
 extern s16              scaleX;             // .sbss common; main reaches it through $gp

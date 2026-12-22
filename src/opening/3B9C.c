@@ -75,12 +75,12 @@ s32 Fld_GetArea( void )
 
 /*
 ================
-func_800248B8
+Fld_RequestReload
 
-Stands in for main's func_800248B8
+Stands in for main's Fld_RequestReload
 ================
 */
-void func_800248B8( void )
+void Fld_RequestReload( void )
 {
 }
 

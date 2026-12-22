@@ -363,7 +363,7 @@ void Snd_StartTrack( sndTrack_t *track, s32 alt )
                 Sys_LzExpand( (s32 *)( data + offsets[mapVabCount + track->tune] ),
                                Sys_GetResource( -12 ), 0 );
                 if ( Fld_GetArea() >= 0 ) {
-                    func_800248B8();
+                    Fld_RequestReload();
                     Fld_ReloadMap();
                 }
             }
@@ -377,7 +377,7 @@ void Snd_StartTrack( sndTrack_t *track, s32 alt )
                     depth = 0x20;
                 }
                 if ( Fld_GetArea() >= 0 ) {
-                    func_800248B8();
+                    Fld_RequestReload();
                     Fld_ReloadMap();
                 }
             }

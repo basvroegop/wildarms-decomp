@@ -40,9 +40,11 @@ extern s32              savedInvisibleTime; // the player's spellTime (Invisible
 extern s16              windowsDelay;       // frames before windowsOn may be set again (30;
                                             // cleared by Fld_Init; invented name, R7)
 extern s32              leaderId;           // the party leader (Fld_SetLeader); passed to
-                                            // Game_GetCharLook by 12B34's func_80024024
+                                            // Game_GetCharLook by 12B34's Sys_LoadChBin
 
 // read only by this unit's C so far (owners open: .sbss, .bss)
+extern s32              leaderClutShown;    // what of the leader's look is in VRAM, -1 nothing
+extern s32              leaderCellShown;    // (281D4 loads it, Sys_LoadChBin resets it)
 extern s32              saverIdle;          // frames without input, counted up to
                                             // saverDelay (10770; invented name, R7)
 extern s16              D_800D2F18;         // also 281D4, 2D704, 33EE8

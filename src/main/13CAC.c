@@ -47,7 +47,7 @@ static s32 ropeDepth[2];    // its depth
 s16 scrollBounds[4];
 s16 currentRect;
 void *lastResource;
-s32 D_800D2C98;
+s32 mapImagesEnd;
 s32 D_800D2EF8;
 s32 D_800D2F00;
 s32 padActions;
@@ -67,7 +67,7 @@ RECT grappleRope;
 ================
 Fld_ReloadMap
 
-With D_800D2C68 set: unpacks resource -7 (Sys_LzExpand), sets up the layers again
+With reloadMap set: unpacks resource -7 (Sys_LzExpand), sets up the layers again
 (Fld_LoadLayers) and, when there is one, the currentArea entry (Fld_SaveAreaTiles,
 Fld_CopyAreaTiles); then Fld_StartMapScript( 0 )
 ================
@@ -77,7 +77,7 @@ void Fld_ReloadMap( void )
     void    *src;
     s32     n;
 
-    if ( D_800D2C68 ) {
+    if ( reloadMap ) {
         src = Sys_GetDevBuffer( -7 );
         Sys_LzExpand( src, Sys_GetResource( -7 ), 0 );
         Fld_LoadLayers();
@@ -131,14 +131,15 @@ Fld_Resume
 
 On flag 0x40000000: sets up the field again after a menu or a battle. The mouse goes back to its
 place and the VSync mode to 0; with D_800D2C50 bit 0x8000 only the layers come back. Otherwise
-the map is read again (func_8002425C/func_800242AC after a battle, func_80024560/func_800245BC
+the map is read again (Fld_SeekMap/Fld_ReadMap after a battle, Fld_SeekMapImages/Fld_ReadMapImages
 else, each until both reads succeed), the field is restarted and every party member with no
 unk_4 left gets 1. On flag 0x20000000: only Fld_ReloadMap
 ================
 */
 void Fld_Resume( s32 flag )
 {
-    // a RECT as in func_80023FA8 and func_800241F0, which this function calls to restore the field
+    // a RECT as in Sys_LoadPcImages and Fld_ClearLeaderImage, which this function calls to restore
+    // the field
     RECT    rect;   // R36: declared, unused; EU (cdk) keeps the same 8 bytes (make eucheck: source)
     // RULE-EXCEPTION: R30: the result of the CD polls and the party index; retail keeps both in
     // $a1, and with a local of its own the poll result goes to $v0
@@ -151,53 +152,53 @@ void Fld_Resume( s32 flag )
         D_800D3024 = 0;
         if ( D_800D2C50 & 0x8000 ) {
             D_8010DFB8.unk_190 = 0;
-            func_80023FA8();
-            func_800241F0();
+            Sys_LoadPcImages();
+            Fld_ClearLeaderImage();
             func_80021D14();
             return;
         }
         if ( D_8010DFB8.unk_190 != 0 ) {
             D_8010DFB8.unk_190 = 0;
             do {
-                func_8002425C();
+                Fld_SeekMap();
                 while ( ( i = Cd_Poll() ) > 0 ) {
                 }
                 if ( i != 0 ) {
                     continue;
                 }
-                func_800242AC();
+                Fld_ReadMap();
                 while ( ( i = Cd_SectorsLeft() ) > 0 ) {
                 }
             } while ( i != 0 );
             Snd_PlayMusic( 0x18000 );
-            func_800246CC();
+            Fld_MoveMap();
             Fld_LoadMapData();
             Snd_CloseMapVabs();
-            func_800247AC( 0 );
+            Fld_LoadMapImages( 0 );
             Fld_ResetMapProgram();
         } else {
             do {
-                func_80024560();
+                Fld_SeekMapImages();
                 while ( ( i = Cd_Poll() ) > 0 ) {
                 }
                 if ( i != 0 ) {
                     continue;
                 }
-                func_800245BC();
+                Fld_ReadMapImages();
                 while ( ( i = Cd_SectorsLeft() ) > 0 ) {
                 }
             } while ( i != 0 );
             Snd_PlayMusic( 0x4000 );
             Snd_PlayMusic( 0x18000 );
-            func_800247AC( 1 );
+            Fld_LoadMapImages( 1 );
         }
-        func_80023FA8();
-        func_800248B8();
+        Sys_LoadPcImages();
+        Fld_RequestReload();
         Fld_ReloadMap();
         Snd_PlayMusic( 0x20000 );
         Snd_ClearReverb();
-        func_80024024();
-        func_8002423C();
+        Sys_LoadChBin();
+        Fld_ResetLeaderImage();
         Fld_PickLeaderAnim( &gameState, 0, 0 );
         Fld_InitLayerPrims();
         if ( fldLayers[1].flags & LAYERF_WINDOWS ) {
@@ -316,7 +317,7 @@ Sys_GetResource
 
 Returns the buffer of resource id: the fixed buffers for -16..-1, and the entries of the
 loaded tables for 0..899 (100..199 from D_800D25D8, 200..299 and 500..599 from D_800D25CC,
-300..303 through the map's image slots, 400..499 past the D_800D2C98 loaded images, 600..899
+300..303 through fldMap.images->anims, 400..499 from its entry mapImagesEnd on, 600..899
 from D_800D25B8); NULL for anything else
 ================
 */
@@ -375,13 +376,13 @@ void *Sys_GetResource( s32 id )
         } else if ( id >= 500 ) {
             lastResource = D_800D25CC[id - 500];
         } else if ( id >= 400 ) {
-            D_800D2F00 = D_800D2C98 + ( id - 400 );
+            D_800D2F00 = mapImagesEnd + ( id - 400 );
             lastResource = D_800D25CC[D_800D2F00];
             D_800D2EF8 = id - 400;
         } else if ( id >= 300 ) {
-            n = fldMap.unk_38->unk_0[id - 300];
+            n = fldMap.images->anims[id - 300];
             if ( n != 0 ) {
-                lastResource = D_800D25CC[D_800D2C98 + n];
+                lastResource = D_800D25CC[mapImagesEnd + n];
             } else {
                 lastResource = NULL;
             }

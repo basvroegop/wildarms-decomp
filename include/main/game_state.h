@@ -911,19 +911,20 @@ typedef struct {
                             // of one (Fld_GetEncounterKind; invented name, R7)
 } unk8012D134_t;
 
-// the two VRAM rects of one image record (placeholder names, R7)
+// where one image of the map goes in VRAM (invented names, R7)
 typedef struct {
-    RECT    unk_0;                  // the colour table; x < 0: none
-    RECT    unk_8;                  // the image
-} unkImageRects_t;
+    RECT    clut;                   // its colour table; x < 0: the record is empty
+    RECT    image;
+} imageRects_t;
 
-// target of fldMap.unk_38: a loaded table of image records (placeholder names, R7)
+// fldMap.images: where the images of the map (Fld_LoadMapImages) and its colour animations
+// (func_8002F878) go (invented names, R7)
 typedef struct {
-    u8              unk_0[4];       // per resource 300 + i: its slot past D_800D2C98, 0 for none
-                                    // (Sys_GetResource)
-    unkImageRects_t unk_4[18];
-    RECT            unk_124[4];     // where the images of resources 300..303 go (func_8002F878)
-} unk8012D140_t;
+    u8              anims[4];       // per colour animation (resource 300 + i): its entry past
+                                    // mapImagesEnd, 0 for none (Sys_GetResource)
+    imageRects_t    recs[18];
+    RECT            animRects[4];   // per colour animation: the colours it changes
+} mapImages_t;
 
 // An actor definition (0x12 bytes): the map's records at fldMap.actorDefs, one per actor kind, and
 // the vehicles' at vehicleDefs; an actor's def points at its own (used by 281D4, 33EE8, 472B0,
@@ -1038,8 +1039,9 @@ typedef struct {
 // The field map block fldMap (used by 10770, 12B34, 13CAC, 1EEF4, 281D4, 2D704, 33EE8, 41554,
 // 4A38C, 515FC, 53710, 62670 and the map programs; invented names, R7): the state of the field
 // script, then pointers into the loaded map data, most of them set by Fld_LoadMapData (33EE8)
-// from the table at base. One object: Fld_LoadMapData and 12B34's func_800247AC hold a member's
-// address in a register and reach it through that. It ends at D_8012D228 (after the loop stack).
+// from the table at base. One object: Fld_LoadMapData and Fld_LoadMapImages (12B34) hold a
+// member's address in a register and reach it through that. It ends at D_8012D228 (after the loop
+// stack).
 // The pointers whose targets no recovered code reads yet are u8 *
 typedef struct {
     u8                  *script;    // the script cursor (NULL: no script runs), read byte by
@@ -1063,7 +1065,7 @@ typedef struct {
     mapArea_t    *areas;     // its areas (Fld_SelectArea)
     u16                 *unk_34;    // byte offsets from base, 64 at most, 0xFFFF ends
                                     // (func_8002F250)
-    unk8012D140_t       *unk_38;
+    mapImages_t         *images;    // where its images go (Fld_LoadMapImages)
     actorDef_t *actorDefs; // one per actor kind
     u16                 *kindScripts; // byte offsets from base, per actor kind: the script an
                                     // actor of that kind starts (Fld_StartActorScript; the

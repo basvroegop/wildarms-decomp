@@ -37,7 +37,7 @@ u8  debugFlags;
 u8  D_800D2CAB;
 u8  demoMode;
 u8  D_800D2C7C;
-u8  D_800D2C68;
+u8  reloadMap;
 s16 levelCap;
 u8  D_800D2DD0;
 u8  D_800D2DE0;
@@ -234,12 +234,12 @@ func_800218A4
 void func_800218A4( void )
 {
     Cd_InitFiles();
-    func_80023754();
-    func_80023A28();
-    func_80023C3C();
-    func_80023FA8();
+    Sys_LoadSyBin();
+    Sys_LoadSyImages();
+    Sys_LoadPcBin();
+    Sys_LoadPcImages();
     Snd_OpenVabs();
-    func_8002423C();
+    Fld_ResetLeaderImage();
     Snd_InitTables();
     Sys_InitMeter();
 }
@@ -291,7 +291,7 @@ void func_8002198C( void )
     switch ( D_800D2C38 ) {
     case 1:
         if ( D_800D2DD0 & 2 ) {
-            func_8002425C();
+            Fld_SeekMap();
         }
         D_801322B8.unk_8 = 0;
         D_800D2C38++;
@@ -316,7 +316,7 @@ void func_8002198C( void )
     case 4:
         if ( D_800D2DD0 & 2 ) {
             Snd_PlayMusic( 0x10000 );
-            func_800242AC();
+            Fld_ReadMap();
             do {
                 result = Cd_SectorsLeft();
             } while ( result > 0 );
@@ -333,9 +333,9 @@ void func_8002198C( void )
         if ( D_800D2DD0 & 2 ) {
             Snd_PlayMusic( 0x20000 );
             Snd_CloseMapVabs();
-            func_800246CC();
+            Fld_MoveMap();
             Fld_StartMap();
-            func_800247AC( 0 );
+            Fld_LoadMapImages( 0 );
             Fld_ResetLayerCounts();
             Fld_ResetMapProgram();
         }
@@ -374,7 +374,7 @@ void func_8002198C( void )
         Fld_Init( 1 );
         Fld_ResetTools();
         if ( D_800D2DD0 & 2 ) {
-            func_800248B8();
+            Fld_RequestReload();
             Fld_ReloadMap();
         }
         Fld_InitLayers();
@@ -448,7 +448,7 @@ void main( void )
     D_800D2C50 = 0;
     D_800D2C38 = 0;
     D_800D2C7C = 1;
-    D_800D2C68 = 0;
+    reloadMap = 0;
     D_800D2DD0 = 0;
     D_800D2DE0 = 1;
     while ( ( pad = Sys_ReadPads() ) != -1 ) {

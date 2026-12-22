@@ -412,7 +412,7 @@ void Fld_SetLeader( s32 id )
     }
     if ( Game_FindInParty( id ) ) {
         leaderId = id;
-        func_80024024();
+        Sys_LoadChBin();
         if ( partySize >= 2 ) {
             gameState.unk_43A[gameState.party.ids[0]] = 1;
         }

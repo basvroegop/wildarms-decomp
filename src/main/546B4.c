@@ -143,7 +143,7 @@ void Fld_RunEncounter( void )
         Btl_SetEncounter( p->backdrop, p->id );
         Btl_Start( 0 );
         Fld_ResetEncounter();
-        D_800D2C68 = 0;
+        reloadMap = 0;
         Btl_StartWipe( p->wipe );
     }
 }

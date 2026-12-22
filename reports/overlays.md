@@ -36,17 +36,17 @@ Status after this lane: 165 byte gates OK after `rm -rf build asm && make split 
 
 | id | file | kind | loaded at | bytes loaded | loader (main) | module(s) |
 |---|---|---|---|---|---|---|
-| 2 | SYS\SY0.BIN | data (resource table) | 0x80164000 (block -1) | 0x51000 | func_80023754 (12B34) | - |
-| 3 | SYS\SY1.BIN | data (resource table) | 0x80164000 (block -1) | 0x5B000 | func_80023754, when D_800D2C4F is set | - |
-| 4 | SYS\PC0.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | func_80023C3C (12B34) | - |
-| 5 | SYS\PC1.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | func_80023C3C, when D_800D2C4F is set | - |
+| 2 | SYS\SY0.BIN | data (resource table) | 0x80164000 (block -1) | 0x51000 | Sys_LoadSyBin (12B34) | - |
+| 3 | SYS\SY1.BIN | data (resource table) | 0x80164000 (block -1) | 0x5B000 | Sys_LoadSyBin, when D_800D2C4F is set | - |
+| 4 | SYS\PC0.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | Sys_LoadPcBin (12B34) | - |
+| 5 | SYS\PC1.BIN | data (resource table) | 0x8013F000 (block -2) | 0xCC00 | Sys_LoadPcBin, when D_800D2C4F is set | - |
 | 6 | SYS\UT0.OVR | **code** | 0x801B0000 | 0x10800 (file 0xFA20) | Menu_EnterOverlayScreen (13CAC) | ut0 |
 | 7 | SYS\UT0.BIN | data (resource table) | 0x801A8000 (block -3) | 0x7000 | Sys_LoadUtBin (13CAC), which 0 | - |
 | 8 | SYS\UT1.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | Sys_LoadUtBin, which 1 | - |
 | 9 | SYS\UT2.BIN | data (resource table) | 0x801A8000 (block -3) | 0x2000 | Sys_LoadUtBin, which 2 | - |
 | 10 | SYS\OP0.BIN | data (image data) | 0x80080000 | 0x40000 | OPENING.EXE func_80143C8C (not main) | - |
-| 11-15 | SYS\CH_R/Z/T/S/H.BIN | data (LZSS-packed) | 0x801A7FFC (block -7), unpacked to 0x801C8000 (block -6) | 0x16000 | func_80024024 (12B34) | - |
-| 16 | BIN\CDSTG.BIN | **code** + data, 128 entries of 0x91000 | 0x8014F000 (block -4 / -5) | 0x91000 | func_8002425C, func_800242AC, func_800246CC (12B34) | cdstg000-cdstg127 (not 025) |
+| 11-15 | SYS\CH_R/Z/T/S/H.BIN | data (LZSS-packed) | 0x801A7FFC (block -7), unpacked to 0x801C8000 (block -6) | 0x16000 | Sys_LoadChBin (12B34) | - |
+| 16 | BIN\CDSTG.BIN | **code** + data, 128 entries of 0x91000 | 0x8014F000 (block -4 / -5) | 0x91000 | Fld_SeekMap, Fld_ReadMap, Fld_MoveMap (12B34) | cdstg000-cdstg127 (not 025) |
 | 17 | BIN\CDFLR.BIN | data, 67 entries of 0x3A000 | 0x80183000 | 0x3A000 | Btl_LoadFile state 1 (55710) | - |
 | 18 | BIN\CDPL00.BIN | data (resource table) | 0x801A3000 | 0x2D000 / 0x35800 | Btl_LoadFile states 2, 5, 20, 50 | - |
 | 19 | BIN\CDPL01.BIN | data (resource table) | 0x801A3000 | as CDPL00 | the same states, when D_8010E004 is set | - |
@@ -576,9 +576,9 @@ cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
 
 ### Load and run
 
-1. func_8002425C (12B34) seeks to entry `D_80133DD8.unk_6` (the map), at 0x91000 * n in file id 16.
-2. func_800242AC reads the 0x91000 bytes to block -4 + 0x15000 (0x80164000).
-3. func_800246CC moves them down to block -4, so the entry sits at 0x8014F000-0x801E0000.
+1. Fld_SeekMap (12B34) seeks to entry `D_80133DD8.unk_6` (the map), at 0x91000 * n in file id 16.
+2. Fld_ReadMap reads the 0x91000 bytes to block -4 + 0x15000 (0x80164000).
+3. Fld_MoveMap moves them down to block -4, so the entry sits at 0x8014F000-0x801E0000.
 4. func_8004BBE4 (33EE8) reads the 18-word descriptor at 0x8014F040 into D_8012D130 and the following
    variables, and keeps 0x8014F000 in D_8012D154 when byte 2 of the first record is set.
 5. func_8002FD50 (1EEF4, argc 0) and func_8003D060 (281D4) then run the program with BIOS `Exec(D_8012D154,

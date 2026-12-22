@@ -1877,6 +1877,10 @@ actorShadow = 0x80104610;
 actorView = 0x80117998;
 moveTarget = 0x8011FB08;
 fldActors = 0x80120350;
+// 12B34 (lane 125): the map's images, the request of Fld_RequestReload
+reloadMap = 0x800D2C68;
+mapImagesEnd = 0x800D2C98;
+// @@GLOBALS125
 // @@GLOBALS125
 
 // ===== Game functions with invented names (R7) =====
@@ -3442,6 +3446,21 @@ Fld_ActorCarried = 0x8003CB64; // type:func
 Fld_PushActor = 0x8003CB6C; // type:func
 Fld_ActorPushed = 0x8003CBCC; // type:func
 Fld_ResetActors = 0x8003CFCC; // type:func
+// 12B34 (lane 125): the resource files and the map's block
+Sys_LoadSyBin = 0x80023754; // type:func
+Sys_LoadSyImages = 0x80023A28; // type:func
+Sys_LoadPcBin = 0x80023C3C; // type:func
+Sys_LoadPcImages = 0x80023FA8; // type:func
+Sys_LoadChBin = 0x80024024; // type:func
+Fld_ClearLeaderImage = 0x800241F0; // type:func
+Fld_ResetLeaderImage = 0x8002423C; // type:func
+Fld_SeekMap = 0x8002425C; // type:func
+Fld_ReadMap = 0x800242AC; // type:func
+Fld_SeekMapImages = 0x80024560; // type:func
+Fld_ReadMapImages = 0x800245BC; // type:func
+Fld_MoveMap = 0x800246CC; // type:func
+Fld_LoadMapImages = 0x800247AC; // type:func
+Fld_RequestReload = 0x800248B8; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

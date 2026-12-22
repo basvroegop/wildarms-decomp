@@ -377,7 +377,7 @@ void func_8002F844( s32 i )
 func_8002F878
 
 Loads the map's four extra images (resources 300..303, when present) to their VRAM rects
-fldMap.unk_38->unk_124
+fldMap.images->animRects
 ================
 */
 void func_8002F878( void )
@@ -389,7 +389,7 @@ void func_8002F878( void )
     for ( i = 0; i < 4; i++ ) {
         data = Sys_GetResource( i + 300 );
         if ( data != NULL ) {
-            rect = &fldMap.unk_38->unk_124[i];
+            rect = &fldMap.images->animRects[i];
             func_8002F6E8( data, rect->x, rect->y, rect->w, rect->h );
         }
     }

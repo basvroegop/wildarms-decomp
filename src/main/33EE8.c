@@ -3921,7 +3921,7 @@ void Fld_LoadMapData( void )
     fldMap.rects = fldMap.base[1];
     fldMap.areas = fldMap.base[2];
     fldMap.unk_34 = fldMap.base[3];
-    fldMap.unk_38 = fldMap.base[4];
+    fldMap.images = fldMap.base[4];
     fldMap.actorDefs = fldMap.base[5];
     fldMap.kindScripts = fldMap.base[6];
     fldMap.rectScripts = fldMap.base[7];

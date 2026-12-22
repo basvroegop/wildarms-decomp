@@ -1,30 +1,39 @@
-// 12B34.h -- what 12B34.c defines: loading the file blocks and their images into VRAM
+// 12B34.h -- what 12B34.c defines: loading the common files, the leader's look and the map's block
 
 #ifndef MAIN_12B34_H
 #define MAIN_12B34_H
 
 #include "common.h"
 
-// read only by this unit's C so far (owners open: .bss commons)
-extern s32              leaderClutShown;         // set to -1 by func_80024024
-extern s32              leaderCellShown;
+// The block of a map in CDSTG.BIN, its three parts one after the other: resource -4 (the map's data
+// and program), resource -5 (its images) and resource -11 (its sounds) (invented names, R7)
+#define MAPDATA_SIZE        0x15000
+#define MAPIMAGES_SIZE      0x44000
+#define MAPSOUNDS_SIZE      0x38000
+#define MAPBLOCK_SIZE       ( MAPDATA_SIZE + MAPIMAGES_SIZE + MAPSOUNDS_SIZE )
 
 //
 // 12B34.c
 //
-void func_80023754( void );
-void func_80023A28( void );
-void func_80023C3C( void );
-void func_80023FA8( void );
-void func_800241F0( void );
-void func_80024024( void );
-void func_8002423C( void );
-void func_800242AC( void );
-void func_8002425C( void );
-void func_80024560( void );
-void func_800245BC( void );
-void func_800246CC( void );
-void func_800247AC( s32 arg0 );
-void func_800248B8( void );
+
+// the common files
+void Sys_LoadSyBin( void );
+void Sys_LoadSyImages( void );
+void Sys_LoadPcBin( void );
+void Sys_LoadPcImages( void );
+
+// the leader's look
+void Sys_LoadChBin( void );
+void Fld_ClearLeaderImage( void );
+void Fld_ResetLeaderImage( void );
+
+// the map's block
+void Fld_SeekMap( void );
+void Fld_ReadMap( void );
+void Fld_SeekMapImages( void );
+void Fld_ReadMapImages( void );
+void Fld_MoveMap( void );
+void Fld_LoadMapImages( s32 imagesOnly );
+void Fld_RequestReload( void );
 
 #endif /* MAIN_12B34_H */

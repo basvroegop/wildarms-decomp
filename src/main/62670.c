@@ -758,9 +758,9 @@ s32 Btl_StateActed( btlCtx_t *ctx )
         if ( ctx->groups.count == 0 ) {
             if ( D_8010E148 != 0 ) {
                 gameState.map = D_8010E148;
-                func_8002425C();
+                Fld_SeekMap();
             } else {
-                func_80024560();
+                Fld_SeekMapImages();
             }
             if ( ctx->flags & BTLF_EVENT ) {
                 btlStatusBox.state = 0;
