@@ -180,7 +180,7 @@ extern u_long           debugPrims[2][250];     // Sys_DrawDebugLine's primitive
 // ClearOTagR and hands to the draw functions as u_long **ot with the buffer buf (Fld_AddLayers,
 // Fld_Frame, Btl_Draw, Fld_RunMapProgram, Menu_DrawScreen, Fld_AddQuadLists): [0] and [2] OTs of
 // 0x800 entries (the second at D_8011BAA0), [1] and [3] of 0x200 (the second at D_80116698), [4]
-// the 10 entries of rootOts for the buffer (btl_main's Fld_DrawModeChars draws into it). guess: 5
+// the 10 entries of rootOts for the buffer (sys_meter's Fld_DrawModeChars draws into it). guess: 5
 // words; main writes words 0..4, and the word after them is the frame's padding either way
 
 //

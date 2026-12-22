@@ -164,7 +164,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     `symbols.opening.txt` geven ze hun adres per programma.
   - **Matched:** een functie in een gedeeld bestand telt als matched in elk programma dat het bestand linkt.
 - **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **60 units** (na lane 136)
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **67 units** (na lane 137)
   (`src/main/<prefix>_<onderwerp>.c`, verzonnen namen). Bewijs, zekerheid, open grenzen en het bestandsplan staan in
   `reports/units.md`.
 - **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
@@ -239,14 +239,18 @@ modules en alle workers:
   - **Na een hernoeming of splitsing:** `tools/dk make split`, en verwijder de objecten van de oude namen onder
     `build/` (of bouw schoon). `make progress` en `make diff` lezen elk object dat er staat, dus oude objecten geven
     foute cijfers.
-- **Bestanden gesplitst (lanes 135 en 136, 2026-12-22): de lanes "field 1", "field 2" en "field 3" van het plan.** Geen
+- **Bestanden gesplitst (lanes 135-137, 2026-12-22): de lanes "field 1-3" en "battle 1-2" van het plan.** Geen
   grens geweigerd; de bytes van main zijn gelijk. Een groene gate bewijst alleen dat een grens *kan*, niet dat het
   origineel hem had.
   - `fld_actor` -> `fld_leaderanim`, `fld_actor`, `fld_actorstate`; `fld_effect` -> `fld_effect`, `fld_ground`;
   - `fld_program` + `fld_player` -> `fld_program`, `fld_party`, `fld_player`;
   - `fld_layer` -> `sys_res`, `sys_pad`, `fld_layerinit`, `fld_layer`, `fld_anim`, `gfx_fade`;
   - `fld_script` -> `fld_contact`, `menu_list`, `game_item`, `game_spell`, `fld_tool`, `fld_script`, `fld_expr` (lane 136;
-    alleen de common `partySize` gaat over de grenzen, en elke handlertabel houdt haar type in haar eigen header).
+    alleen de common `partySize` gaat over de grenzen, en elke handlertabel houdt haar type in haar eigen header);
+  - lane 137: `btl_main` -> `sys_meter`, `btl_main`, `btl_util`; `btl_turn` + `btl_state` -> `btl_model`, `btl_turn`,
+    `btl_status`, `btl_target`, `btl_state` (nu met `Btl_StateStart`; alleen `partySize` gaat over de grenzen); `btl_draw`
+    -> `btl_anim`, `btl_draw`; `btl_camera` -> `btl_camera`, `btl_shot`; `Btl_RunPartyHandler` en `partyHandlers` staan nu
+    in `btl_party`.
 
   Werkwijze per splitsing (bevindingen komen in `reports/units.md` §11, tabel "Done"):
   1. **Meet eerst** in de disassembly van retail welke globals elk deel via `$gp` en welke het absoluut bereikt. Een
@@ -258,7 +262,8 @@ modules en alle workers:
      `#include`s gaan alleen naar het bestand dat ze gebruikt.
   4. **Header:** per bestand een eigen header, in linkvolgorde in `main.h`. Een `extern` hoort bij de definiërende unit;
      controleer dat ook voor commons die al in een andere header stonden (lane 136: `grappleState`, `encounterDelay`,
-     `keepPartyPlace`, `newGame`).
+     `keepPartyPlace`, `newGame`; lane 137: `btlLinesUsed`, `camShotKind`, `btlHoldFrames`, `actionFiles`,
+     `effectOverlay`, `effectBin`, `actingObjId`, alle nu in `btl_main.h`).
   5. **cc1 draait met `-w`**, dus een vergeten `#include` valt niet op: compileer de nieuwe bestanden een keer met
      `-Wimplicit`, ook met `-DNON_MATCHING` (zo kwam `SetSp` in `fld_layer` boven).
   6. **Verwijzingen:** zoek de oude naam in `src`, `include`, `config`, `reports`, `tools` en de `Makefile`, en zet per
@@ -778,7 +783,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   vult woorden 0-3 met `ClearOTagR`, en `Fld_DrawModeChars` (was `func_80066BBC`) gebruikt woord 4 als OT. Typ het als `u_long *ot[N]` (of een
   struct die met zo'n array begint, als de bytes meer velden tonen). N en de rest van het object volgen uit main
   (`func_80038D70`, fld_player) en zijn gebruikers; wat niet bewezen is, krijgt een `guess:`-commentaar (D). Het
-  ontgrendelt `func_80069128`, `Fld_DrawModeChars` (was `func_80066BBC`) (btl_main) en de tekenfuncties van btl_draw.
+  ontgrendelt `func_80069128`, `Fld_DrawModeChars` (was `func_80066BBC`) (sys_meter) en de tekenfuncties van btl_draw.
 - **B2. Ongebruikte stackruimte als gedeclareerde, ongebruikte local (besluit van de gebruiker, 2026-11-29).** Een
   gedeclareerde local die nergens gebruikt wordt, telt als echt (R17-genuine, met een R36-label) als aan **alle vier**
   voorwaarden voldaan is:
@@ -796,7 +801,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   menu_status/menu_equip `Menu_AutoBattleWinDraw` (was `func_8005FE24`), `Menu_OptionsWinDraw` (was `func_800602F8`),
   `Menu_EquipWinDraw` (was `func_8005DA60`) (`func_80064958` is een ander sjabloon) en de 0x50-familie. Kandidaten
   onder de relatieve lezing (nog uit te voeren): cdef08 `Btl_LeaveRingTrail` (was `func_8017E008`), btl_draw
-  `func_80078280`/`784E4`/`787E0`/`78B18`, snd_driver `func_80063C94`, btl_camera `Btl_ShotCircle` (was
+  `func_80078280`/`784E4`/`787E0`/`78B18`, snd_driver `func_80063C94`, btl_shot `Btl_ShotCircle` (was
   `func_8007B744`), cdef00/01 `Btl_EffectGlow` (was `func_8017DCDC`/`func_8017DBC8`). Het label noemt de zuster en de
   offset: `// R36: declared, unused; cdef08 Btl_FxBreak uses it at sp+0x10` (bij een andere `sp`-offset: `... uses it
   at sp+0x40, the same slot among its locals`). Gevallen zonder zuster met een echte local op die plek blijven open. De
@@ -804,7 +809,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **H. `volatile` op `vsyncMode` (was `D_800D3024`) (besluit van de gebruiker, 2026-11-30): geaccepteerd**, zoals `frameStep` (was `D_800D300C`). Bewijs:
   `Btl_SetVSyncMode` (was `func_8006C638`) leest hem direct na zijn eigen store terug, de lege wachtlus in `func_800784E4` laadt hem elke ronde,
   en `Gfx_InitScreen` (was `func_8002298C`) zet de store vóór die van `frameStep` (was `D_800D300C`). Met `volatile`
-  blijven alle C-functies exact; btl_main's `Sys_DrawMeter` (was `func_8006656C`) leest hem één keer (`if ( ( mode =
+  blijven alle C-functies exact; sys_meter's `Sys_DrawMeter` (was `func_8006656C`) leest hem één keer (`if ( ( mode =
   vsyncMode ) != 0 ) div = mode;`), zoals retail.
 - **I. `layerGlowCounts` (was `D_8012D790`): twee declaraties in het origineel (besluit van de gebruiker,
   2026-12-01).** fld_layer gebruikt de global als laagaantallen (`s32[2][2]`); de onbereikbare functies btl_main
@@ -1317,11 +1322,11 @@ Klaar (2026-11-24):
 Open:
 1. ~~Tooling in C~~: klaar (`make diff`, `make rules`, `make progress`).
 2. ~~PsyQ-libs~~: klaar (PsyQ 3.7, 238 objecten afgesplitst, 507 functies ORIGINAL-ASM). Open: lib-bss.
-3. ~~Unitgrenzen~~: klaar (60 units na lane 136); het plan voor de verdere splitsing staat in
+3. ~~Unitgrenzen~~: klaar (67 units na lane 137); het plan voor de verdere splitsing staat in
    `reports/units.md` §11.
    - **Open:** 10 grensposities met lage zekerheid.
-   - **Waarschijnlijk meerdere units:** `btl_uppereffect` (142 functies), `btl_turn` (135) en `btl_spellcmd` (98). De
-     oude `fld_layer` en `fld_script` zijn gesplitst (lanes 135 en 136).
+   - **Waarschijnlijk meerdere units:** `btl_uppereffect` (142 functies) en `btl_spellcmd` (98). De oude `fld_layer`,
+     `fld_script`, `btl_main`, `btl_turn` en `btl_camera` zijn gesplitst (lanes 135-137).
    - **`menu_party` gesplitst (2026-12-03)** op de aparte literalkopieën: `menu_party` | `menu_skill` (0x8005AFAC,
      zekerheid medium; ook 0x8005B028 kan) | `menu_status` (0x8005EE40). **Besloten (gebruiker, 2026-12-12):**
      `menu_skill` | `menu_equip` op 0x8005D5F8. De bytes laten ook 0x8005DE0C toe; gekozen omdat window 4 (slot) window
@@ -1379,9 +1384,9 @@ Open:
 11. ~~`btl_partywin` meerdere bronbestanden~~: gesplitst (2026-12-03): `btl_partywin` | `btl_memberwin` (0x80093DA8);
     `btl_auto` begint nu op 0x8009648C (`btlForceWinHandlers` (was `D_800CA518`) noemt `Btl_ForceWinOpen` (was
     `func_8009648C`) als open-handler).
-12. **Tabel `D_800C8FD0`** (battle-state-handlers) staat in de `.data` van `btl_draw`, maar noemt `Btl_StateStart` (was
-    `func_80073150`) (`btl_turn`) en alle 20 functies van `btl_state`. Waarschijnlijk hoort hij bij `btl_state`, en is
-    `Btl_StateStart` (was `func_80073150`) daar de eerste functie.
+12. **Tabel `D_800C8FD0`** (battle-state-handlers) (nu `btlStateHandlers`) staat in de `.data` van `btl_anim`, maar
+    noemt alleen functies van `btl_state` (sinds lane 137 ook `Btl_StateStart`, was `func_80073150`). Waarschijnlijk hoort
+    hij daar.
 13. ~~Niet-additieve typewijzigingen~~: klaar (`unk_110[2]`, party als struct van 12 bytes, `unk_408`).
 14. ~~Sibling binaries~~: EU en JP verzameld (2026-12-02), geen symbolen; EU is een cdk-build (Cygnus 2.7.2-970404) van dezelfde
     bron (§2, bewijsbronnen 3); `make eucheck` is de kruiscontrole. Open: demoschijven.

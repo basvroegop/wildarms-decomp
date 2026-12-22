@@ -187,7 +187,7 @@ void Btl_EffectPrison( btlCtx_t *ctx, btlEffect_t *rec )
                 model->flags |= MDLF_SHOWN;
                 Btl_PlaceView( move, &model->view );
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                // (btl_turn.h)
+                // (btl_model.h)
                 model->view.rot.vy = Btl_AngleTo( entry->move.from.vz,
                                                        entry->move.from.vx,
                                                        entry->move.to.vz,

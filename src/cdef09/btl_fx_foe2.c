@@ -588,7 +588,7 @@ void Btl_EffectBlast( btlCtx_t *ctx, btlEffect_t *rec )
                 model->clutRow = 6;
                 Btl_PlaceView( move, &model->view );
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                // (btl_turn.h)
+                // (btl_model.h)
                 model->view.rot.vy = Btl_AngleTo( move->from.vz, move->from.vx,
                                                        move->to.vz, move->to.vx );
                 model->view.rot.vx = Btl_NegAngleTo( move->from.vy, move->from.vz,
@@ -621,7 +621,7 @@ void Btl_EffectBlast( btlCtx_t *ctx, btlEffect_t *rec )
                 move->to.vz += ofs << 8;
                 Btl_PlaceView( move, &model->view );
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                // (btl_turn.h)
+                // (btl_model.h)
                 model->view.rot.vy = Btl_AngleTo( move->from.vz, move->from.vx,
                                                        move->to.vz, move->to.vx );
                 model->view.rot.vx = Btl_NegAngleTo( move->from.vy, move->from.vz,

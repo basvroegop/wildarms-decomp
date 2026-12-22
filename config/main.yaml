@@ -65,10 +65,12 @@ segments:
       - [0xDD4, .rodata, sys_print]
       - [0xE70, rodata] # unattributed const game tables (data-only object(s))
       - [0xD8EC, .rodata, btl_main]
-      - [0xDAA0, .rodata, btl_turn]
+      - [0xDAA0, .rodata, btl_model]
+      - [0xDB20, .rodata, btl_turn]
+      - [0xDB48, .rodata, btl_target]
       - [0xDBB4, .rodata, btl_state]
-      - [0xDC38, .rodata, btl_draw]
-      - [0xDC60, .rodata, btl_camera]
+      - [0xDC38, .rodata, btl_anim]
+      - [0xDC60, .rodata, btl_shot]
       - [0xDD70, .rodata, btl_unit]
       - [0xDEBC, .rodata, btl_party]
       - [0xDFE8, .rodata, btl_monster]
@@ -159,14 +161,28 @@ segments:
       - [0x53710, c, sys_print]
       - [0x53D38, c, sys_lz]
       - [0x546B4, c, fld_encounter]
-      - [0x55710, c, btl_main]
-      - [0x5BA18, c, btl_turn]
-      - [0x62670, c, btl_state]
-      - [0x6491C, c, btl_draw]
+      # btl_main (55710.c) was one unit until lane 137; the cuts are group boundaries (section 11)
+      - [0x55710, c, sys_meter]
+      - [0x561A8, c, btl_main]
+      - [0x5B42C, c, btl_util]
+      # btl_turn (5BA18.c) was one unit until lane 137; the cuts are group boundaries (section 11)
+      - [0x5BA18, c, btl_model]
+      - [0x5D58C, c, btl_turn]
+      - [0x603CC, c, btl_status]
+      - [0x60D5C, c, btl_target]
+      # btl_state starts at the first battle state handler, Btl_StateStart (0x80073150)
+      - [0x62530, c, btl_state]
+      # btl_anim: btl_draw's start until lane 137 (section 11: a group boundary)
+      - [0x6491C, c, btl_anim]
+      - [0x65CE8, c, btl_draw]
       - [0x6824C, c, btl_camera]
+      # btl_shot: btl_camera's end until lane 137 (section 11: a group boundary)
+      - [0x6A518, c, btl_shot]
       - [0x6C9EC, c, btl_unit]
       - [0x712B4, c, btl_party]
-      - [0x74684, c, btl_monster]
+      # btl_monster starts at Btl_MonsterIdle since lane 137: the party's dispatcher before it, with its table
+      # partyHandlers, went to btl_party (section 11: a reading choice)
+      - [0x746F4, c, btl_monster]
       # btl_spellcmd starts at func_800877E8 (0x800877E8): the effect system its D_800C9614 dispatches
       - [0x76BC8, c, btl_spellcmd]
       - [0x7D52C, c, btl_enemycmd]
@@ -450,14 +466,19 @@ segments:
       - [0xB7DE8, .data, menu_status]
       - [0xB7EC8, .data, menu_optionpage]
       - [0xB7EF4, .data, menu_tools]
-      - [0xB7F0C, .data, btl_main]
-      - [0xB81E4, data, btl_turn]
+      - [0xB7F0C, .data, sys_meter]
+      - [0xB7F5C, .data, btl_main]
+      - [0xB81E4, data, btl_model]
+      - [0xB81F8, data, btl_turn]
+      - [0xB8378, data, btl_status]
       - [0xB83A4, data, btl_state]
-      - [0xB83B0, data, btl_draw]
+      - [0xB83B0, data, btl_anim]
+      - [0xB8444, data, btl_draw]
       - [0xB8554, data, btl_camera]
+      - [0xB874C, data, btl_shot]
       - [0xB8800, data, btl_unit]
       - [0xB8938, data, btl_party]
-      - [0xB895C, data, btl_monster]
+      - [0xB89B4, data, btl_monster]
       - [0xB89F4, data, btl_spellcmd]
       - [0xB8E44, data, btl_enemycmd]
       - [0xB93AC, data, btl_menu]
@@ -511,10 +532,11 @@ segments:
       - [0xC1B08, .sdata, snd_driver]
       - [0xC1B18, .sdata, sys_print]
       - [0xC1B1C, .sdata, sys_lz]
-      - [0xC1B20, .sdata, btl_main]
-      # btl_main's .sdata ends on "BGD00" (0x112 bytes); retail starts btl_turn's .sdata 4-aligned, which
-      # the SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
-      - [0xC1C34, sdata, btl_turn]
+      - [0xC1B20, .sdata, sys_meter]
+      - [0xC1B28, .sdata, btl_main]
+      # btl_main's .sdata ends on "BGD00" (0x112 bytes); retail starts btl_status's .sdata 4-aligned,
+      # which the SUBALIGN(2) link cannot reproduce for a C object: the 2 bytes are linker fill.
+      - [0xC1C34, sdata, btl_status]
       - [0xC1C48, .sdata, btl_unit]
       - [0xC1C58, .sdata, btl_party]
       # btl_party's .sdata is one byte (D_800D2878); the 3 bytes before btl_monster's are linker fill
@@ -547,7 +569,7 @@ segments:
       - { type: .sbss, vram: 0x800D29E4, name: fld_encounter }
       - { type: sbss, vram: 0x800D2A24, name: fld_encounter_tail }
       - { type: sbss, vram: 0x800D2A28, name: btl_main }
-      - { type: sbss, vram: 0x800D2A50, name: btl_turn }
+      - { type: sbss, vram: 0x800D2A50, name: btl_status }
       - { type: sbss, vram: 0x800D2A58, name: btl_state }
       # btl_camera's .sbss in C (D_800D2A80..D_800D2A88, func_80078E6C's statics); the 4 bytes after them have no
       # known user and stay asm.

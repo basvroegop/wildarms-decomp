@@ -1,5 +1,8 @@
-// btl_monster.c -- the monsters' unit handlers (monsterHandlers) and the two dispatchers
-// Starts at file offset 0x74684 of WILDARMS.EXE, formerly 74684.c; the file name is invented (R7).
+// btl_monster.c -- the monsters' unit handlers (monsterHandlers) and their dispatcher
+// Starts at file offset 0x746F4 of WILDARMS.EXE, formerly 74684.c. A unit boundary is proven near
+// its start, not its place: lane 137 moved the party's dispatcher to btl_party.c, so that each file
+// ends with its own (a reading choice), see reports/units.md, section 11. The file name is invented
+// (R7).
 
 #define BATTLE_MENU_RING_AS_FIELDS /* decision N: see btl_menu.h */
 #define MONSTERS_BEATEN_AS_MEMBER    /* decision R: see btl_monster.h */
@@ -24,25 +27,6 @@ CVECTOR beatenLightColor = { 0x20, 0x00, 0x40, 0x00 };
 
 s32 D_800D2AB0;                     /* .sbss: this unit reaches them through $gp */
 u8 D_800D2AB8;
-
-/* ===== The party's dispatcher (partyHandlers) ===== */
-
-/*
-================
-Btl_RunPartyHandler
-
-A party unit's step function (btl_main's Btl_InitParty sets it): runs handler idx of
-partyHandlers (btl_party's Btl_Party*) for unit (invented name, R7)
-================
-*/
-s32 Btl_RunPartyHandler( s32 idx, btlCtx_t *ctx, btlUnit_t *unit )
-{
-    btlObj_t *obj;
-
-    obj = &btlObjs[unit->objId];
-    partyHandlers[idx]( ctx, unit, obj );
-    return 0;
-}
 
 /* ===== The monsters' unit handlers: a command ===== */
 
@@ -86,7 +70,7 @@ s32 Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( unit->cmd->kind == CMD_ENEMY_ATTACK ) {
             Btl_PickConfusedSpot( ctx, unit, &move );
         }
-        // RULE-EXCEPTION: R25, undeclared (btl_turn.h): its result goes to a halfword anyway
+        // RULE-EXCEPTION: R25, undeclared (btl_model.h): its result goes to a halfword anyway
         obj->view.rot.vy = Btl_AngleTo( unit->move.pos.vz, unit->move.pos.vx,
                                               move.pos.vz, move.pos.vx );
         unit->move.from = unit->move.pos;

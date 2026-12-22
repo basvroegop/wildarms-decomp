@@ -484,7 +484,7 @@ void Btl_EffectArc( btlCtx_t *ctx, btlEffect_t *rec )
                 model->view.scale.vy = ( rec->timer << 12 ) / 300;
                 model->view.scale.vx = 0x400;
                 // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                // (btl_turn.h)
+                // (btl_model.h)
                 model->view.rot.vy = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                                        entry->move.to.vz,
                                                        entry->move.to.vx );

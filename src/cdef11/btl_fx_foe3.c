@@ -214,7 +214,7 @@ void Btl_EffectSaint( btlCtx_t *ctx, btlEffect_t *rec )
                     model->clutRow = 2;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
-                    // (btl_turn.h)
+                    // (btl_model.h)
                     angle = Btl_AngleTo( entry->move.from.vz, entry->move.from.vx,
                                            entry->move.to.vz, entry->move.to.vx );
                     model->view.rot.vy = angle;

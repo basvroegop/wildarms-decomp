@@ -2174,7 +2174,7 @@ btlMove_t *Btl_CircleMoveXY( btlMove_t *move, s32 angle, s32 r )
 ================
 Btl_AngleToPoint
 
-The angle from (x0, y0) to (x1, y1), by catan (the form of btl_turn's Btl_AngleTo; invented name,
+The angle from (x0, y0) to (x1, y1), by catan (the form of btl_model's Btl_AngleTo; invented name,
 R7). Nothing calls it
 ================
 */
@@ -3168,7 +3168,7 @@ void Btl_EffectBurst( btlCtx_t *ctx, btlEffect_t *rec )
             }
         }
         if ( arg == 2 ) {
-            // RULE-EXCEPTION: R25, a callee without a parameter list (btl_turn.h)
+            // RULE-EXCEPTION: R25, a callee without a parameter list (btl_target.h)
             Btl_SetObjPlainLight( Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].unit ) );
         }
         return;
@@ -3224,7 +3224,7 @@ void Btl_EffectBurst( btlCtx_t *ctx, btlEffect_t *rec )
         }
     }
     if ( arg < 16 ) {
-        // RULE-EXCEPTION: R25, a callee without a parameter list (btl_turn.h)
+        // RULE-EXCEPTION: R25, a callee without a parameter list (btl_target.h)
         unitObj = Btl_GetUnitObj( btlEffectArgs[rec - btlEffects].unit );
         if ( unitObj->view.scale.vx > 0 ) {
             live++;

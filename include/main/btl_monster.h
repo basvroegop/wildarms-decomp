@@ -1,5 +1,5 @@
 // btl_monster.h -- what btl_monster.c defines: the monsters' unit handlers (monsterHandlers,
-// UNITH_*) and the two dispatchers
+// UNITH_*) and their dispatcher
 
 #ifndef MAIN_BTL_MONSTER_H
 #define MAIN_BTL_MONSTER_H
@@ -7,10 +7,8 @@
 #include "common.h"
 #include "main/btl_local.h"
 
-// this unit's .data: the unit handler tables (invented names, R7), by btlUnit_t.handler (UNITH_*):
-// Btl_RunPartyHandler runs partyHandlers (btl_party's handlers), Btl_RunMonsterHandler
-// monsterHandlers (this unit's)
-extern s32 (*partyHandlers[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+// this unit's .data (still asm): the monsters' unit handlers (invented name, R7), by
+// btlUnit_t.handler (UNITH_*), run by Btl_RunMonsterHandler
 extern s32 (*monsterHandlers[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 
 // the 64 rays of a beaten monster (Btl_StepBeatenRays; this unit's .bss, still asm; invented name,
@@ -23,9 +21,7 @@ extern s32  D_800D2AB0;             // .sbss (tentative definition in btl_monste
 extern u8   D_800D2AB8;             // .sbss (tentative definition in btl_monster.c); counted up by
                                     // Btl_MonsterBeaten each frame, not read
 
-// read only by this unit's C so far (owners open)
-extern s32  btlHoldFrames;          // .sbss common: the frames left of BTLMODE_HOLD
-                                    // (Btl_MonsterReact: 12)
+// read only by this unit's C so far (owner open)
 // monstersBeaten: btl_monster was compiled against a larger scriptBlock that holds it at +0x194
 // (decision R in AGENTS.md, game_state.h's scriptBlockExt_t): btl_monster.c defines
 // MONSTERS_BEATEN_AS_MEMBER
@@ -37,7 +33,6 @@ extern s32  monstersBeaten;         // script variable 101: the monsters beaten 
 //
 // btl_monster.c
 //
-s32  Btl_RunPartyHandler( s32 idx, btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_MonsterIdle( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  Btl_MonsterAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  Btl_MonsterAttack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );

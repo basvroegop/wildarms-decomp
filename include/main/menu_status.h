@@ -26,7 +26,7 @@ extern u8                   statusSprtU[20];
 extern u8                   statusSprtV[20];
 
 // the debug keys, from boot's setting byte 5 (.sbss common of sys_main): 0x1 the levels in the
-// Status window, the free view and the debug battle camera (btl_main)
+// Status window, the free view (sys_meter) and the debug battle camera (btl_main)
 extern u8                   debugFlags;
 
 // the window handler its table lists ahead of its C definition

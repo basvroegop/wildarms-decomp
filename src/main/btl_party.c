@@ -1,6 +1,8 @@
-// btl_party.c -- the party's unit handlers (partyHandlers): commands, hits, skills, items,
-// Guardians
-// Starts at file offset 0x712B4 of WILDARMS.EXE, formerly 712B4.c; the file name is invented (R7).
+// btl_party.c -- the party's unit handlers (partyHandlers) and their dispatcher: commands, hits,
+// skills, items, Guardians
+// Starts at file offset 0x712B4 of WILDARMS.EXE, formerly 712B4.c. Lane 137 added the dispatcher at
+// its end, until then the start of btl_monster.c (a reading choice), see reports/units.md, section
+// 11. The file name is invented (R7).
 
 #define BATTLE_MENU_RING_AS_FIELDS /* decision N: see btl_menu.h */
 #include "common.h"
@@ -56,7 +58,7 @@ s32 Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
 Btl_PosAround
 
 out = base plus a step on the x/z plane in the direction angle + turn, of length
-Btl_SizeKindShotDist( kind ) / 256 * scale / 4096 (by the unit's size kind): btl_camera puts the
+Btl_SizeKindShotDist( kind ) / 256 * scale / 4096 (by the unit's size kind): btl_shot puts the
 camera's eye around a unit with it (invented name, R7)
 ================
 */
@@ -193,7 +195,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->flags |= 0x2;
             Btl_PickConfusedSpot( ctx, unit, &move );
         }
-        // RULE-EXCEPTION: R25, no declaration in scope (btl_turn.h): the result is stored as an int
+        // RULE-EXCEPTION: R25, no declaration in scope (btl_model.h): the result is stored as an int
         obj->view.rot.vy = Btl_AngleTo( unit->move.pos.vz, unit->move.pos.vx,
                                              move.pos.vz, move.pos.vx );
         unit->move.from = unit->move.pos;
@@ -1469,4 +1471,23 @@ s32 func_80085288( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         unit->step++;
     }
+}
+
+/* ===== The party's dispatcher (partyHandlers) ===== */
+
+/*
+================
+Btl_RunPartyHandler
+
+A party unit's step function (btl_main's Btl_InitParty sets it): runs handler idx of
+partyHandlers for unit (invented name, R7)
+================
+*/
+s32 Btl_RunPartyHandler( s32 idx, btlCtx_t *ctx, btlUnit_t *unit )
+{
+    btlObj_t *obj;
+
+    obj = &btlObjs[unit->objId];
+    partyHandlers[idx]( ctx, unit, obj );
+    return 0;
 }
