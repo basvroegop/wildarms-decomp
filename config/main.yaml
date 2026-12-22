@@ -53,7 +53,8 @@ segments:
       - [0x98C, .rodata, fld_leaderanim]
       - [0x9A0, .rodata, fld_effect]
       - [0x9C8, .rodata, fld_ground]
-      - [0x9DC, .rodata, fld_script]
+      - [0x9DC, .rodata, fld_tool]
+      - [0xA0C, .rodata, fld_script]
       - [0xA7C, .rodata, menu_window]
       - [0xB54, .rodata, menu_main]
       - [0xB98, .rodata, menu_skill]
@@ -134,13 +135,15 @@ segments:
       - [0x2D704, c, fld_effect]
       # fld_ground: fld_effect's end until lane 135 (section 11: a group boundary)
       - [0x32148, c, fld_ground]
-      # fld_contact, menu_list, game_item, game_spell, fld_script: one file (33EE8) until lane 136; the cuts
-      # are group boundaries (reports/units.md, section 11)
+      # fld_contact, menu_list, game_item, game_spell, fld_tool, fld_script, fld_expr: one file (33EE8) until
+      # lane 136; the cuts are group boundaries (reports/units.md, section 11)
       - [0x33EE8, c, fld_contact]
       - [0x34C9C, c, menu_list]
       - [0x35438, c, game_item]
       - [0x372C4, c, game_spell]
-      - [0x39DD8, c, fld_script]
+      - [0x39DD8, c, fld_tool]
+      - [0x3AEEC, c, fld_script]
+      - [0x3FFB4, c, fld_expr]
       - [0x41554, c, menu_window]
       - [0x472B0, c, menu_main]
       - [0x48D0C, c, menu_party]
@@ -432,7 +435,9 @@ segments:
       - [0xB7344, data, fld_ground]
       - [0xB734C, data, game_item]
       - [0xB777C, data, game_spell]
-      - [0xB7934, data, fld_script]
+      - [0xB7934, data, fld_tool]
+      - [0xB7984, data, fld_script]
+      - [0xB7A60, data, fld_expr]
       - [0xB7B0C, data, menu_window]
       - [0xB7BD0, data, menu_main]
       # 0x800C8928 is the last word of menu_main's window descriptors D_800C885C[13] (the 13th one's

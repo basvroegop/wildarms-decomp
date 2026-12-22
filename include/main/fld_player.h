@@ -45,9 +45,6 @@ extern s16              windowsDelay;       // frames before windowsOn may be se
 // read only by this unit's C so far (owners open: .sbss, .bss)
 extern s32              leaderClutShown;    // what of the leader's look is in VRAM, -1 nothing
 extern s32              leaderCellShown;    // (fld_leaderanim loads it, Sys_LoadChBin resets it)
-extern s16              grappleState;       // the Grapple's line: 1 flies out, 2 hooked, the
-                                            // leader is pulled, 3 there, 0 none (fld_effect,
-                                            // fld_script, fld_leaderanim; invented name, R7)
 extern s32              leaderScreenX;      // the leader's x from the screen's centre (sys_main),
                                             // where the leader's sounds are heard
                                             // (Snd_PlayPanned)

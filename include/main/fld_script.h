@@ -1,18 +1,13 @@
-// fld_script.h -- what fld_script.c defines: the character, entry and list helpers (signatures from
-// the call sites)
+// fld_script.h -- what fld_script.c defines: the map's start and its areas, the commands of the
+// field script and its interpreter
 
 #ifndef MAIN_FLD_SCRIPT_H
 #define MAIN_FLD_SCRIPT_H
 
 #include "common.h"
-#include "main/menu_window.h"
 #include "main/game_state.h"
 #include "main/fld_actor.h"
-#include "main/btl_local.h"
-#include "main/game_tables.h"
 
-extern s16              radarOffsetX[20];   // .data (still asm): x and z offsets of the 20
-extern s16              radarOffsetZ[20];   // effects Fld_RunTool starts around the leader
 extern RECT             textPanelRects[];   // .data: the text box panel rects (menu_window); [3]
                                             // the choice panel's, [4]..[6] infoPanel's ([4] and [5]
                                             // the timer without and with tenths)
@@ -26,23 +21,6 @@ extern s16              scriptWait;         // .sbss common: what Fld_ScrWait wa
                                             // left, or a kind below 0
 extern s32              breakSound;         // .sbss common: the sound of the next Fld_BreakActor
                                             // (Fld_ScrSound), -1 for 44
-// .sbss commons this unit reaches through $gp (fld_effect reaches some of them absolutely); cleared
-// together by Fld_ResetTools: the counters of Fld_RunTool's actions, after the tools of toolNames
-// (invented names, R7)
-extern s16              gloveTouched;       // also fld_leaderanim: 1 + the actor the leader
-                                            // touched as the P-Glove struck
-extern s16              watchTime;          // frames until the Watch starts its script
-extern s16              tearDropCount;      // the FLDFX_TEAR drops still falling (fld_effect)
-extern s16              radarRunning;       // the FLDFX_RADAR sparks still run (fld_effect)
-extern s16              skatesIndex;        // the number of the effect being started, for its
-                                            // start handler (fld_effect): of the Skates,
-extern s16              gloveTime;          // frames the P-Glove swings; it strikes at 16
-extern s16              grappleIndex;       // of the Grapple,
-extern s16              lighterTime;        // frames of the Lighter
-extern s16              tearTime;           // frames the Tear Drop goes on
-extern s16              hanpanIndex;        // of the Hanpan
-extern s16              vaseTime;           // cleared as the Vase starts, never read
-extern s16              wandTime;           // frames of the Wand; it works at 20
 extern s32              areaLeft;           // the current area's tile rectangle: left, top
 extern s32              areaTop;            // (Fld_SelectArea; also fld_layer)
 extern s32              areaCols;           // columns
@@ -53,6 +31,12 @@ extern RECT             *textBoxRects;      // the text box's panel rects (Fld_S
 extern s32              textBoxColour;      // the text box's colour flags
 extern s32              textPanelFlags;     // the PANELF_* flags of the text box's panel
                                             // (Fld_ScrPlaceTextBox)
+extern u8               encounterDelay;     // frames without encounters after a map change: set to
+                                            // 2 here, counted down by fld_encounter
+extern s32              keepPartyPlace;     // the next map starts the party at gameState.partyX..,
+                                            // not at its header's place (Fld_StartMap; invented
+                                            // name, R7)
+
 // read only by this unit's C so far (owners open: .sbss commons)
 extern s16              scaleY;             // set to 1 by Fld_SetViewSize
 extern s16              drawCols;           // the screen's columns + 1 (Fld_SetViewSize)
@@ -63,8 +47,6 @@ extern s16              scriptWaitActor;    // .sbss common defined here: the ac
                                             // waits for
 extern s32              flightLevel;        // how high the leader flies: indexes
                                             // flightViews (Fld_StartMap)
-extern u8               newGame;            // .sbss common: nonzero clears the flags and script
-                                            // variables when a map starts (Fld_StartMap)
 extern s32              encounterSound;     // script variable 104: a map sound for the start of a
                                             // battle, 0 for the common one (Fld_RunEncounter)
 extern s32              timerSound;         // script variable 105: a map sound each second of the
@@ -76,12 +58,6 @@ extern s32              pendingStartFlags[4];   // flag to set,
 extern fldActor_t       *pendingStartActors[4]; // and actor
 extern u8               *mapSoundOffsets;   // .sbss commons defined here: parts of the map data
 extern u8               *mapSoundData;      // (Fld_LoadMapData); Sys_GetResource's -9 and -16
-
-// a script operator (the table exprOps, indexed by the opcode byte): reads its operands at
-// *cursor; set > 0 makes a variable take the value of the expression after it
-typedef s32 (*exprOp_t)( u8 **cursor, s32 set );
-
-extern exprOp_t    exprOps[];       // .data (still asm): the script operators
 
 // a script command (the table scriptCmds, indexed by the opcode byte; 41 of them): returns -2 to
 // go on with the next opcode, -1 to stop for this frame, or an opcode to run again next frame.
@@ -111,10 +87,6 @@ enum {
 //
 // fld_script.c
 //
-void Fld_ResetTools( void );
-s32  Fld_StartToolScript( fldPlace_t *rec );
-void Fld_StartTool( gameState_t *game, s32 kind );
-s32  Fld_RunTool( gameState_t *game, s32 v, s32 *p ); // a step of Fld_RunPlayer's chain
 void Fld_SetViewSize( s32 flags );
 void Fld_ResetAreaMove( void );
 void Fld_LoadMapData( void );
@@ -160,45 +132,5 @@ void Fld_StartCommonScript( s32 i );
 void Fld_StartMapScript( s32 i );
 void Fld_StartTimerScript( void );
 s32  Fld_RunScript( s32 pad );
-u8   *Fld_MapPtr( u8 *p );
-u8   *Fld_ScrTarget( u8 *p );
-u8   *Fld_ScrBranch( u8 *p, s32 cond );
-s32  Fld_ScrEval( u8 **cursor );      // runs the script opcode at *cursor (exprOps)
-s32  Fld_ExprConst( u8 **cursor, s32 set );
-s32  Fld_ExprResult( u8 **cursor, s32 set );
-s32  Fld_ExprRand( u8 **cursor, s32 set );
-s32  Fld_ExprVar( u8 **cursor, s32 set );
-void Game_SetFlag( s32 i );
-void Game_ClearFlag( s32 i );
-s32  Game_TestFlag( s32 i );                    // flag i of gameFlags: -1 when set
-s32  Fld_ExprFlag( u8 **cursor, s32 set );
-s32  Fld_ExprAddr( u8 **cursor, s32 set );
-s16  Fld_ExprPartySize( void );
-s32  Fld_ExprGella( u8 **cursor, s32 set );
-s32  Fld_ExprParty( u8 **cursor, s32 set );
-s32  Fld_ExprLevel( u8 **cursor, s32 set );
-s32  Fld_ExprExp( u8 **cursor, s32 set );
-s32  Fld_ExprCharFlags( u8 **cursor, s32 set );
-s32  Game_ChangeItem( s32 id, s32 n );
-s32  Fld_ExprItem( u8 **cursor, s32 set );
-s32  Fld_ExprSpell( u8 **cursor, s32 set );
-s32  Fld_ExprArm( u8 **cursor, s32 set );
-s32  Fld_ExprFastDraw( u8 **cursor, s32 set );
-s32  Fld_ExprEq( u8 **cursor, s32 set );
-s32  Fld_ExprNe( u8 **cursor, s32 set );
-s32  Fld_ExprGt( u8 **cursor, s32 set );
-s32  Fld_ExprGe( u8 **cursor, s32 set );
-s32  Fld_ExprLt( u8 **cursor, s32 set );
-s32  Fld_ExprLe( u8 **cursor, s32 set );
-s32  Fld_ExprAnd( u8 **cursor, s32 set );
-s32  Fld_ExprOr( u8 **cursor, s32 set );
-s32  Fld_ExprXor( u8 **cursor, s32 set );
-s32  Fld_ExprNot( u8 **cursor, s32 set );
-s32  Fld_ExprAdd( u8 **cursor, s32 set );
-s32  Fld_ExprSub( u8 **cursor, s32 set );
-s32  Fld_ExprMul( u8 **cursor, s32 set );
-s32  Fld_ExprDiv( u8 **cursor, s32 set );
-s32  Fld_ExprMod( u8 **cursor, s32 set );
-s32  Fld_ScrEvalSet( u8 **cursor, s32 set );
 
 #endif /* MAIN_FLD_SCRIPT_H */

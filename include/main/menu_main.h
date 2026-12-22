@@ -78,9 +78,6 @@ extern menuHelp_t           *menuHelp;
 // tested or set by Menu_RunMainMenu (owners open)
 extern u8  toolRequest;                 // also defined by fld_player (.sbss common)
 extern s16 windowsOn;
-extern s32 keepPartyPlace;                  // the next map starts the party at gameState.partyX..,
-                                            // not at its header's place (Fld_StartMap; invented
-                                            // name, R7)
 
 //
 // menu_main.c

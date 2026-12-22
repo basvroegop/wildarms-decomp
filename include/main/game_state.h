@@ -336,7 +336,7 @@ typedef struct {
 } armSlot_t;
 
 // Jack's Fast Draws, gameState.fastDraws: 2-byte records; every retail user reads both bytes
-// with lbu (menu_list, game_item, fld_script, btl_unit, btl_party, btl_auto, btl_uppereffect)
+// with lbu (menu_list, game_item, fld_expr, btl_unit, btl_party, btl_auto, btl_uppereffect)
 typedef struct {
     u8      id;             // the low four bits are its kind, the fastDrawDefs record (btl_auto);
                             // 0xFF = empty
@@ -839,9 +839,9 @@ typedef union {
 } fldShake_t;
 
 // The view's motion and the screen shake at viewMotion (used by gfx_screen, fld_layerinit,
-// fld_layer, fld_anim, fld_player, fld_script; invented names, R7). One object: Fld_StepViewMotion
-// (fld_layer) reaches its start from the address of shakeX, and Fld_InitLayers clears it member by
-// member
+// fld_layer, fld_anim, fld_player, fld_tool, fld_script; invented names, R7). One object:
+// Fld_StepViewMotion (fld_layer) reaches its start from the address of shakeX, and Fld_InitLayers
+// clears it member by member
 typedef struct {
     VECTOR  move;           // moves the view each frame (Fld_StepViewMotion: Gfx_MoveView)
     SVECTOR turn;           // turns the view each frame (Gfx_TurnView)
@@ -963,7 +963,8 @@ typedef struct {
 
 // An actor definition (0x12 bytes): the map's records at fldMap.actorDefs, one per actor kind, and
 // the vehicles' at vehicleDefs; an actor's def points at its own (used by fld_actor,
-// fld_actorstate, fld_contact, fld_script, menu_main, sys_main; invented names, R7)
+// fld_actorstate, fld_contact, fld_tool, fld_script, fld_expr, menu_main, sys_main; invented names,
+// R7)
 typedef struct {
     s16     showFlag;       // flag ids for Game_TestFlag (Fld_SetupActor), < 0 none: showFlag not
     s16     hideFlag;       // set or hideFlag set hides the actor
@@ -1081,12 +1082,12 @@ typedef struct {
 
 // The field map block fldMap (used by sys_main, fld_load, sys_res, fld_layerinit, fld_layer,
 // fld_player, fld_leaderanim, fld_actor, fld_actorstate, fld_effect, fld_contact, fld_script,
-// menu_window, menu_skill, menu_tools, sys_print, btl_state and the map programs; invented names,
-// R7): the state of the field script, then pointers into the loaded map data, most of them set by
-// Fld_LoadMapData (fld_script) from the table at base. One object: Fld_LoadMapData and
-// Fld_LoadMapImages (fld_load) hold a member's address in a register and reach it through that. It
-// ends at padBlock (after the loop stack). The pointers whose targets no recovered code reads yet
-// are u8 *
+// fld_expr, menu_window, menu_skill, menu_tools, sys_print, btl_state and the map programs;
+// invented names, R7): the state of the field script, then pointers into the loaded map data, most
+// of them set by Fld_LoadMapData (fld_script) from the table at base. One object: Fld_LoadMapData
+// and Fld_LoadMapImages (fld_load) hold a member's address in a register and reach it through that.
+// It ends at padBlock (after the loop stack). The pointers whose targets no recovered code reads
+// yet are u8 *
 typedef struct {
     u8                  *script;    // the script cursor (NULL: no script runs), read byte by
                                     // byte by the commands

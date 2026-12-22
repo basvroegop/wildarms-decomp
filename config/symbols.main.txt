@@ -1482,7 +1482,7 @@ saveCard = 0x800D2C4A;
 itemUseFns = 0x800C7F9C;
 spellFns = 0x800C839C;
 conditionSteps = 0x800C7F6C;
-// fld_script (lane 114): the field script's tables, its result variable and the flag bits
+// fld_script, fld_expr (lane 114): the field script's tables, its result variable and the flag bits
 scriptCmds = 0x800C85DC;
 exprOps = 0x800C8680;
 scriptResult = 0x800D2D98;
@@ -1963,7 +1963,7 @@ effectBin = 0x800D2EB6;
 mainTargetSlot = 0x800D303C;
 mainTargetGroup = 0x800D3050;
 tricksterSlots = 0x800DCCC8;
-// fld_contact .. fld_script and menu_window: the leftovers (lane 126)
+// fld_contact .. fld_expr and menu_window: the leftovers (lane 126)
 floorDamage = 0x80011AB0;
 knockBackDamage = 0x80011AB6;
 commonScripts = 0x80019B08;
@@ -2632,8 +2632,8 @@ Btl_TestBit = 0x800705D0; // type:func
 Btl_SetBit = 0x80070600; // type:func
 Btl_ClearBit = 0x80070670; // type:func
 Btl_ResistsState = 0x8007FEF0; // type:func
-// fld_script (lane 114): the field script (commands scriptCmds by opcode, SCR_*; expression operators exprOps) and
-// the flags
+// fld_script, fld_expr (lane 114): the field script (commands scriptCmds by opcode, SCR_*; expression operators
+// exprOps) and the flags
 Fld_ScrSkipText = 0x8004BFCC; // type:func
 Fld_ScrSkipMoves = 0x8004C0BC; // type:func
 Fld_ScrGetActor = 0x8004C140; // type:func
@@ -2715,7 +2715,7 @@ Game_ChangeItem = 0x80051568; // type:func
 Game_SetFlag = 0x80050DC0; // type:func
 Game_ClearFlag = 0x80050E04; // type:func
 Game_TestFlag = 0x80050E4C; // type:func
-// fld_contact, fld_script (lane 114): the field's contact tests, the tools, the map start and the areas
+// fld_contact, fld_tool, fld_script (lane 114): the field's contact tests, the tools, the map start and the areas
 Fld_StopAtLeader = 0x80044B08; // type:func
 Fld_MoveAgainstActors = 0x80044BF4; // type:func
 Fld_TouchActors = 0x800452BC; // type:func
@@ -3843,7 +3843,7 @@ Btl_StartAbsorbableCastRing = 0x800A2C08; // type:func
 Btl_StartHitBurst = 0x800A2D5C; // type:func
 Btl_StartCriticalBurst = 0x800A2E04; // type:func
 Btl_StartEnterEffect = 0x800A2E80; // type:func
-// fld_contact .. fld_script and menu_window: the leftovers (lane 126)
+// fld_contact .. fld_expr and menu_window: the leftovers (lane 126)
 Fld_StartViewZoom = 0x80044F64; // type:func
 Fld_ClearViewZoom = 0x80044F78; // type:func
 Fld_StepViewZoom = 0x80044F88; // type:func
