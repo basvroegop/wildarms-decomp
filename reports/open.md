@@ -60,7 +60,6 @@ table. State of 2026-12-22 (lane 141).
 | cdstg059 | `Map_StepWaveStrips` | `map_059_forest_prison.c` | 1244 | 10 (10) | - | loop: as cdstg035's | equal, 901 | all |
 | cdstg073 | `Map_StepTwinGrids` | `map_073_malduke.c` | 1568 | 251 (130) | - | frame: 16 unread bytes of no proven type; then registers | equal, 754 | all |
 | cdstg076 | `Map_StepRushBand` | `map_076.c` | 428 | 59 (50) | - | registers: all one off from the layer's scrollY on | equal, 754 | all |
-| cdstg083 | `Map_StartRisingStrips` | `map_083_adlehyde_sky.c` | 264 | 35 (13) | - | loop: which constants are hoisted | equal, 818 | all |
 | cdstg084 | `Map_StepTwinGrids` | `map_084.c` | 1524 | 339 (125) | - | frame: as cdstg073's; then registers | equal, 754 | all |
 | cdstg106 | `Map_StepQuadRow` | `map_106_pandemonium.c` | 1348 | 3 (3) | - | 3 words: addPrim's mask hoisted, retail rebuilds it in the loop | equal, 754 | all |
 | cdstg118 | `Map_StepWaveStrips` | `map_118_berry_cave.c` | 1240 | 10 (10) | - | loop: as cdstg035's | equal, 846 | all |

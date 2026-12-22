@@ -8,9 +8,6 @@
 #include <gtemac.h>
 #include "cdstg083/map_083_adlehyde_sky.h"
 
-INCLUDE_ASM("asm/cdstg083/nonmatchings/map_083_adlehyde_sky", Map_StartRisingStrips);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_StartRisingStrips
@@ -18,16 +15,6 @@ Map_StartRisingStrips
 Start handler: takes the first free record for handler n with workB from the second argument,
 workA and y cleared and workD at 0xF00, and sets up both buffers' two rows of 24 strips (176
 x 2, the first row semi-transparent) and their draw mode
-
-Parked: registers only. GCC hoists the CLUT constant 0x78C0 out of the strip loop (into t2),
-retail builds it in the loop and keeps the tag word in t2 and the table in t3; the code as a
-default with an override, a ternary, if / else, and its place before or after the tag do not
-change that (tried). Lane 68: -dL shows the inner loop at 28 insns; at 30 (setcode with the
-?: inline) the loop pass keeps 0x78C0 in the loop as retail, but then the code is set after the tag.
-Lane 105: -dL moves the tag word (regno 102) and 0x78C0 (103) at life 1 and then finds 176 and 2
-not desirable (the threshold falls as movables are moved); retail moves only the tag. A walking
-sprt (sprt++), the stores through &risingStrips[buf][row][k] without sprt, setClut, sprt->w / h:
-no better (the pointer walk and no-local forms worse)
 ================
 */
 // RULE-EXCEPTION: R25, defined with a second parameter that main's call through the table
@@ -40,7 +27,6 @@ void Map_StartRisingStrips( s32 n, s32 arg )
     s32             buf;
     s32             row;
     s32             k;
-    s32             code;
 
     rec = mapRecs;
     for ( i = 0; i < 32; i++, rec++ ) {
@@ -58,12 +44,13 @@ void Map_StartRisingStrips( s32 n, s32 arg )
                 for ( row = 0; row < 2; row++ ) {
                     for ( k = 0; k < 24; k++ ) {
                         sprt = &risingStrips[buf][row][k];
-                        code = 0x65;
                         if ( row == 0 ) {
-                            code = 0x66;
+                            sprt->tag = 4 << 24;
+                            setcode( sprt, 0x66 );
+                        } else {
+                            sprt->tag = 4 << 24;
+                            setcode( sprt, 0x65 );
                         }
-                        sprt->tag = 4 << 24;
-                        setcode( sprt, code );
                         sprt->clut = getClut( 0, 483 );
                         setWH( sprt, 176, 2 );
                     }
@@ -74,7 +61,6 @@ void Map_StartRisingStrips( s32 n, s32 arg )
         }
     }
 }
-#endif
 
 /*
 ================
