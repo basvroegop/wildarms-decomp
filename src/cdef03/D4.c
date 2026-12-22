@@ -2380,7 +2380,7 @@ The handler of FXKIND_PHAZER_WATER (Btl_FxPhazerWater). Step 1: with 16 frames l
 shows its model as large as target (arg / 60) and target's animation is dropped (Btl_PlayAnim, -1);
 when the frames run out the record moves on with 4 more. Step 2: each model shrinks by a quarter a
 frame, then goes; when none is left Btl_FxFreezeHit runs on target, the record ends and takes one
-from btlEffectsLeft (as cdgd11's func_8017D490)
+from btlEffectsLeft (as cdgd11's Btl_EffectFreezeModel)
 ================
 */
 void Btl_EffectPhazerWater( btlCtx_t *ctx, btlEffect_t *rec )

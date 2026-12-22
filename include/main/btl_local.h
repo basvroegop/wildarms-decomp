@@ -1140,7 +1140,8 @@ extern VECTOR           *D_800D2D30;        // .sbss common no main code reaches
 // overlays can hold different functions at one address, so the overlay units (which define
 // BTL_OVERLAY, include/<module>/<unit>.h) declare their functions in their own headers instead.
 // Only an address that main uses for one overlay has that overlay's name here (Btl_Fx*, invented,
-// R7); the rest keep func_8017xxxx, with the overlay's name in a comment where it has one.
+// R7); the rest keep func_8017xxxx, with the overlays' names in a comment. A Guardian's functions
+// (cdgd00..20) main reaches only through its tables guardianCmds and btlOverlayEffectFns.
 #ifndef BTL_OVERLAY
 //
 // the battle overlays: cdef06's effects of the items (7D52C, 7EDCC)
@@ -1156,7 +1157,8 @@ void Btl_FxFullRevive( btlCtx_t *ctx, btlUnit_t *target );
 void Btl_FxCure( btlCtx_t *ctx, btlUnit_t *target, s32 item );
 void Btl_FxNectar( btlCtx_t *ctx, btlUnit_t *target, u8 item );
 void Btl_FxSheriffWhop( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017C65C( btlCtx_t *ctx, btlUnit_t *target );     // cdef06: Btl_FxBulletClip
+void func_8017C65C( btlCtx_t *ctx, btlUnit_t *target );     // cdef06: Btl_FxBulletClip;
+                                    // cdgd15: Btl_EffectRays
 
 // cdef04's effects of the Force commands "Fury Shot" and "Mystic", which Btl_PartyAim (712B4)
 // starts on a target
@@ -1202,7 +1204,7 @@ void Btl_FxSuction( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxHide( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxHiRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CBF4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-                                    // cdef10: Btl_FxHiHeal
+                                    // cdef10: Btl_FxHiHeal; cdgd01: Btl_EffectShots
 void Btl_FxRestore( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxRevive( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxHeal( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -1213,7 +1215,7 @@ void Btl_FxAntiMagic( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxBomb( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxFreezeHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017CF28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-                                    // cdef08: Btl_FxDispell
+                                    // cdef08: Btl_FxDispell; cdgd08: Btl_EffectSurge
 void Btl_FxSoulGuard( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxDispellHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -1221,7 +1223,7 @@ void Btl_FxLockState( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxSilence( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxSilenceHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017D368( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-                                    // cdef07: Btl_FxRage
+                                    // cdef07: Btl_FxRage; cdgd17: Btl_EffectShotTrail
 void Btl_FxVortex( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxReflect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxAirScreen( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
@@ -1232,7 +1234,8 @@ void Btl_FxQuick( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxHealBlade( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxFastDrawHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void Btl_FxPsychoCrack( btlCtx_t *ctx, btlUnit_t *target );
-void func_8017CFC8( btlCtx_t *ctx, btlUnit_t *unit );   // cdef02: Btl_FxMeteorDiveStart
+void func_8017CFC8( btlCtx_t *ctx, btlUnit_t *unit );   // cdef02: Btl_FxMeteorDiveStart;
+                                    // cdgd11: Btl_EffectFreeze; cdgd20: Btl_EffectGather
 void Btl_FxMeteorDiveHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 // cdef01's effect functions that Btl_ArmWildBunch (7762C) calls; retail passes no target to
@@ -1289,7 +1292,7 @@ typedef struct {
 
 // the effect kinds from 100 on (btlEffect_t.kind, invented names, R7): Btl_RunUpperEffects (8CCB8)
 // runs kind FXKIND_CDEFnn + i with cdefnnEffectFns[i], and FXKIND_OVERLAY + i with
-// btlOverlayEffectFns[i] (the guardians, cdgd00..20). Each overlay's header names its own
+// btlOverlayEffectFns[i] (the Guardians, cdgd00..20). Each overlay's header names its own
 // kinds after the handler (FXKIND_GLOW: Btl_EffectGlow)
 #define FXKIND_PLAIN            100     // Btl_EffectPlain, and so on: btlUpperEffectFns
 #define FXKIND_BURST            101

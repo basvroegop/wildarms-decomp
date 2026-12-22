@@ -13,10 +13,11 @@
 
 // Invented names (R7) in this header, unless marked. The commands of the items, by itemNames id
 // (btlCmd_t action; entries in 7D52C and here): all = 1 runs it on the whole party (Cecilia's Force
-// "Mystic"). Those of the Guardians, by rune (action modulo 21): the entry functions of the battle
-// overlays (CDGD). Both still asm data
+// "Mystic"). Those of the Guardians, by rune (action modulo RUNE_COUNT): the entry functions of the
+// overlays cdgd00..20, Btl_RunGurdijeffCmd .. Btl_RunZephyrCmd (reports/overlays.md, section 5),
+// all at 0x8017C01C or 0x8017C020. Both still asm data
 extern s32 (*itemCmds[])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
-extern s32 (*guardianCmds[21])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+extern s32 (*guardianCmds[RUNE_COUNT])( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 
 s32  Btl_RunItemCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  Btl_RunGuardianCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );

@@ -187,8 +187,9 @@ s32 Btl_RunItemCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_RunGuardianCmd
 
-Runs the Guardian's command (guardianCmds, by its rune), the battle overlay's entry function. The
-first step lets the held XA sound go (Btl_CueSkillSound)
+Runs the Guardian's command (guardianCmds, by its rune), the entry function of the overlay cdgdNN of
+that rune (Btl_RunGurdijeffCmd .. Btl_RunZephyrCmd). The first step lets the held XA sound go
+(Btl_CueSkillSound)
 ================
 */
 s32 Btl_RunGuardianCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -198,7 +199,7 @@ s32 Btl_RunGuardianCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     if ( unit->step == 0 ) {
         Snd_Play( SND_XA | SND_HOLD );
     }
-    index = unit->cmd->action % 21;
+    index = unit->cmd->action % RUNE_COUNT;
     return guardianCmds[index]( ctx, unit, obj );
 }
 

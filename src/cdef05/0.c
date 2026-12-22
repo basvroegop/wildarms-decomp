@@ -1077,7 +1077,7 @@ looks at the first entry's place
 */
 void Btl_EffectFireBreath( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // R36: declared, unused; cdgd13 func_8017D444 uses it at sp+0x20
+    // R36: declared, unused; cdgd13 Btl_EffectShards uses it at sp+0x20
     VECTOR pos;
     btlEffectEntry_t *entry;
     btlModel_t *model;

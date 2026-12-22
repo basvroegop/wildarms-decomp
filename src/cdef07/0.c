@@ -1304,7 +1304,7 @@ twice per loop, so not a giv); EU (cdk) gets worse (55 -> 66 words): a dead stor
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
-// live at the exit, so a delay slot stays empty; as cdgd18's func_8017C760)
+// live at the exit, so a delay slot stays empty; as cdgd18's Btl_EffectRiseRing)
 s32 Btl_EffectField( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
@@ -1416,7 +1416,7 @@ btlEffectsLeft
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
-// live at the exit, so a delay slot stays empty; as cdgd18's func_8017C760)
+// live at the exit, so a delay slot stays empty; as cdgd18's Btl_EffectRiseRing)
 s32 Btl_EffectAirScreen( btlCtx_t *ctx, btlEffect_t *rec )
 {
     // EU (cdk) keeps the same 0x50 below model and obj (make eucheck: source): one view, the
