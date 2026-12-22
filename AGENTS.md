@@ -164,7 +164,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     `symbols.opening.txt` geven ze hun adres per programma.
   - **Matched:** een functie in een gedeeld bestand telt als matched in elk programma dat het bestand linkt.
 - **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **82 units** (na lane 139)
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **91 units** (na lane 140)
   (`src/main/<prefix>_<onderwerp>.c`, verzonnen namen). Bewijs, zekerheid, open grenzen en het bestandsplan staan in
   `reports/units.md`.
 - **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
@@ -231,17 +231,18 @@ modules en alle workers:
   - **cdstg:** `map_<nummer>_<plaats>.c`, zonder plaats waar de scripts er geen geven; de gedeelde unit is
     `src/cdstg000/map_common.c`.
   - **Header, asm en config** volgen de naam van de unit (`include/<m>/<unit>.h`, `asm/<m>/nonmatchings/<unit>/`,
-    `config/<m>.yaml`). Alleen `menu_window.c` heeft de subsysteemheader `menu_window.h` als header.
+    `config/<m>.yaml`). Alleen `menu_text.c`, `menu_panel.c`, `menu_sprite.c`, `menu_window.c` en `menu_prim.c` delen één
+    header, de subsysteemheader `menu_window.h`, met een sectie per bestand.
   - **Omrekentabel oud -> nieuw:** `reports/units.md` §12. De notities van oude rondes en lanes (hieronder en bij
     "Verzoeken voor subsysteemheaders") en de commits gebruiken nog de oude namen.
-  - **Splitsen (besluit van de gebruiker, 2026-12-22):** de grote bestanden worden gesplitst. Het plan (namen, grenzen
-    met bewijs, risico's, de lanes op volgorde) staat in `reports/units.md` §11; de byte gate beslist per grens.
+  - **Splitsen (besluit van de gebruiker, 2026-12-22): klaar (lanes 135-140).** Het plan, de uitkomst per bestand, het
+    bewijs per grens en wat open blijft, staan in `reports/units.md` §11.
   - **Na een hernoeming of splitsing:** `tools/dk make split`, en verwijder de objecten van de oude namen onder
     `build/` (of bouw schoon). `make progress` en `make diff` lezen elk object dat er staat, dus oude objecten geven
     foute cijfers.
-- **Bestanden gesplitst (lanes 135-139, 2026-12-22): de lanes "field 1-3" en "battle 1-5" van het plan.** Geen
-  grens geweigerd; de bytes van main zijn gelijk. Een groene gate bewijst alleen dat een grens *kan*, niet dat het
-  origineel hem had.
+- **Bestanden gesplitst (lanes 135-140, 2026-12-22): klaar.** Main heeft nu **91** eigen bronbestanden (45 vóór lane
+  135), opening twee. Geen grens geweigerd; de bytes zijn gelijk. Een groene gate bewijst alleen dat een grens *kan*,
+  niet dat het origineel hem had.
   - `fld_actor` -> `fld_leaderanim`, `fld_actor`, `fld_actorstate`; `fld_effect` -> `fld_effect`, `fld_ground`;
   - `fld_program` + `fld_player` -> `fld_program`, `fld_party`, `fld_player`;
   - `fld_layer` -> `sys_res`, `sys_pad`, `fld_layerinit`, `fld_layer`, `fld_anim`, `gfx_fade`;
@@ -258,12 +259,29 @@ modules en alle workers:
   - lane 139: `btl_auto_cecilia` + `btl_uppereffect` -> `btl_auto_cecilia`, `btl_armhit` (met de vier ARM-accessors),
     `btl_fastdrawhit`, `btl_enemyhit`, `btl_guardianhit`, `btl_upperstart`, `btl_uppereffect`, `menu_screen` (alleen
     `partySize` gaat over de grenzen; `skillFn_t` en `btlEffectArgs` staan nu in `btl_local.h`). Het gat van besluit U
-    ligt nu aan het eind van `btl_uppereffect` en is weer asm.
+    ligt nu aan het eind van `btl_uppereffect` en is weer asm;
+  - lane 140: `menu_controller` + `menu_saver` -> `menu_controller`, `menu_map`, `menu_saver`, `menu_runners`;
+    `menu_skill` -> `menu_item`, `menu_skill`; `menu_window` -> `menu_text`, `menu_panel`, `menu_sprite`,
+    `menu_window`, `menu_prim`; `btl_menu` -> `btl_menu`, `btl_monsterwin`; `menu_name` -> `game_save`, `menu_name`; opening's `title_main` ->
+    `title_main`, `movie_play`. Geen enkel woord gaat via `$gp` over deze grenzen.
 
-  **EU als hulp bij grenzen (lane 139):** EU's linker lijkt per object, op 8 bytes uitgelijnd, eerst de statics en dan de
-  commons te zetten die dat object als eerste definieert. Een static *na* een common begint dan een nieuw object. Dat wijst
-  op vier grenzen die het plan niet heeft, binnen `menu_window`, `btl_menu`, `menu_name` en `menu_saver`: aan de gebruiker.
-  Bewijs: `reports/units.md` §11.
+  **Heel gebleven:** `fld_player`, `fld_script`, `menu_shop` (dezelfde kleine data via `$gp` van begin tot eind),
+  `btl_main`, `btl_unit` (strings of consts van latere functies staan vóór de jump tables van eerdere: één bestand),
+  `fld_effect`, `game_spell` (elk één tabel met haar handlers), en de battle-overlays en mapprogramma's (geen grens te
+  zien).
+
+  **EU's objectindeling als bewijs voor grenzen (lanes 139-140):** EU's linker zet `.sbss` en `.bss` per object neer, in
+  linkvolgorde en op 8 bytes uitgelijnd: eerst de statics, dan de commons die dat object als eerste definieert, in vaste
+  volgorde. Een static *na* een common, of een common die in de volgorde teruggaat, begint dus een nieuw object. Getoetst
+  aan de gedeelde bestanden, de libraryobjecten en opening: de regel klopt.
+  - **Vier grenzen erbij (besluit orchestrator):** `menu_prim`, `btl_monsterwin`, `menu_name` (na `game_save`) en
+    `menu_runners` beginnen waar EU een nieuw object begint. Ook `title_main` | `movie_play` is zo bewezen.
+  - **Tegengesproken, niet veranderd (aan de gebruiker):** `fld_party` | `fld_player` en `fld_layerinit` | `fld_layer`
+    (lane 135). Hun commons staan in EU door elkaar in één reeks: waarschijnlijk was het telkens één bestand.
+  - **Open:** `btl_monsterwin` en `btl_partywin` kunnen één bestand zijn; `game_save` kan het eind van `menu_screen` zijn;
+    `menu_main` | `menu_party` ligt waarschijnlijk na `Menu_RunPartyMenu`.
+  - **Grens van de methode:** EU zwijgt waar een bestand geen eigen commons of statics heeft. Bewijs:
+    `reports/units.md` §11.
 
   Werkwijze per splitsing (bevindingen komen in `reports/units.md` §11, tabel "Done"):
   1. **Meet eerst** in de disassembly van retail welke globals elk deel via `$gp` en welke het absoluut bereikt. Een
@@ -278,7 +296,8 @@ modules en alle workers:
      `keepPartyPlace`, `newGame`; lane 137: `btlLinesUsed`, `camShotKind`, `btlHoldFrames`, `actionFiles`,
      `effectOverlay`, `effectBin`, `actingObjId`, alle nu in `btl_main.h`; lane 138: `debugFlags`, `leaderScreenX` in
      `sys_main.h`, `fldRunning`, `toolRequest`, `windowsOn` in `fld_player.h`, `forcedEnemySkill` in `fld_party.h`;
-     lane 139: `screenDepth`, `screenStack` in `menu_screen.h`).
+     lane 139: `screenDepth`, `screenStack` in `menu_screen.h`; lane 140: `gameFlags`, `savedMap`, `workBuffer` in
+     `game_save.h`, `mapDots` in `menu_map.h`).
   5. **cc1 draait met `-w`**, dus een vergeten `#include` valt niet op: compileer de nieuwe bestanden een keer met
      `-Wimplicit`, ook met `-DNON_MATCHING` (zo kwam `SetSp` in `fld_layer` boven).
   6. **Verwijzingen:** zoek de oude naam in `src`, `include`, `config`, `reports`, `tools` en de `Makefile`, en zet per
@@ -1338,14 +1357,13 @@ Klaar (2026-11-24):
 Open:
 1. ~~Tooling in C~~: klaar (`make diff`, `make rules`, `make progress`).
 2. ~~PsyQ-libs~~: klaar (PsyQ 3.7, 238 objecten afgesplitst, 507 functies ORIGINAL-ASM). Open: lib-bss.
-3. ~~Unitgrenzen~~: klaar (82 units na lane 139); het plan voor de verdere splitsing staat in
-   `reports/units.md` §11.
+3. ~~Unitgrenzen~~: klaar (91 units na lane 140, de laatste splitsing); per grens het bewijs in
+   `reports/units.md` §3 en §11.
    - **Open:** 10 grensposities met lage zekerheid.
-   - **Waarschijnlijk meerdere units:** `menu_window` (79 functies), en volgens EU's `.sbss` ook `btl_menu`,
-     `menu_name` en `menu_saver` (`reports/units.md` §11). De oude `fld_layer`, `fld_script`, `btl_main`, `btl_turn`,
-     `btl_camera`, `btl_spellcmd`, `btl_auto` en `btl_uppereffect` zijn gesplitst (lanes 135-139).
+   - **Aan de gebruiker:** EU's objectindeling spreekt `fld_party` | `fld_player` en `fld_layerinit` | `fld_layer` tegen
+     (§2, "Bestanden gesplitst").
    - **`menu_party` gesplitst (2026-12-03)** op de aparte literalkopieën: `menu_party` | `menu_skill` (0x8005AFAC,
-     zekerheid medium; ook 0x8005B028 kan) | `menu_status` (0x8005EE40). **Besloten (gebruiker, 2026-12-12):**
+     sinds lane 140 `menu_item`; zekerheid medium; ook 0x8005B028 kan) | `menu_status` (0x8005EE40). **Besloten (gebruiker, 2026-12-12):**
      `menu_skill` | `menu_equip` op 0x8005D5F8. De bytes laten ook 0x8005DE0C toe; gekozen omdat window 4 (slot) window
      5 (`Menu_EquipListWinDraw` (was `func_8005E17C`)) opent en het slot doorgeeft. Bewijs: `reports/units.md` §10.
    - **`D_800C8928`** hoort bij `menu_main` (13e record van `D_800C8868`). Het staat als asm in subsegment

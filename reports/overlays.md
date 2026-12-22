@@ -104,7 +104,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   `addons/etc/CARD/MAX/CARD.C`, Card_WaitHwEvent), and the kanji sample's `ascii2sjis` (Card_AsciiToSjis,
   the int-returning `sample/kanji/ASC2SJIS/ASC2SJIS.C`, statement for statement; its two tables are
   asciiTable/asciiKTable). They are compiled into the overlay, not library objects.
-- **Calls without a prototype:** UT0's source had no prototype of Gfx_LoadImage/Gfx_StoreImage (menu_name)
+- **Calls without a prototype:** UT0's source had no prototype of Gfx_LoadImage/Gfx_StoreImage (game_save)
   in scope: 12 functions pass lhu-loaded halfwords and computed ints unextended into their s16
   parameters.
 - **Unit evidence found while matching:**
