@@ -161,10 +161,10 @@ void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj )
 ================
 Btl_CamAttack
 
-The camera as the attack starts: the eye moves on in 128 frames
+The camera as the attack starts: the eye moves on in 128 frames. obj is not read (the command
+passes it, as to the other Guardians' camera functions, which read it)
 ================
 */
-// obj is not read (the command passes it, as the other Guardians' camera functions that read it)
 void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj )
 {
     ctx->cam.moves[CAM_EYE].to.vx = -0x7D000;

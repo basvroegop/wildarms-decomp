@@ -1,17 +1,20 @@
-// 8794.c -- UT0.OVR, (the "SC" magic of a memory-card save header); placeholder unit name (R7)
+// 8794.c -- UT0.OVR: writing and reading a save file, and what the card screens and the editors
+// draw with; placeholder unit name (R7)
 // Unit boundaries and evidence: reports/overlays.md.
 
 #include "common.h"
 #include "ut0/ut0.h"
 
+/* ===== Saving and loading ===== */
+
 /*
 ================
 Card_Save
 
-Saves the game as save saveSlot of card saveCard, one step per call (D_801BFA1E): erase the
+Saves the game as save saveSlot of card saveCard, one step per call (cardStep): erase the
 save's old file, create the temporary file, write the header and the save data (30 tries for
-each), rename it to the save's name, then copy the save's record into cardSaves and its icon to
-VRAM
+each), rename it to the save's name, then copy the save's record into cardSaves and its image, the
+frame style of the game, to VRAM
 ================
 */
 void Card_Save( void )
@@ -23,29 +26,29 @@ void Card_Save( void )
     s32 y;
     u32 ev;
 
-    switch ( D_801BFA1E ) {
+    switch ( cardStep ) {
     case 0:
         Card_ClearEvents();
-        D_801BE4B4 = saveSlot;
+        cardPick = saveSlot;
         sprintf( cardPath, tmpFileName, CARD_PORT( saveCard ) );
         if ( demoMode == 0 ) {
-            sprintf( savePath, saveName, CARD_PORT( saveCard ), D_801BE4B4 );
+            sprintf( savePath, saveName, CARD_PORT( saveCard ), cardPick );
         } else {
-            sprintf( savePath, demoSaveName, CARD_PORT( saveCard ), D_801BE4B4 );
+            sprintf( savePath, demoSaveName, CARD_PORT( saveCard ), cardPick );
         }
         if ( cardSaves[saveCard][saveSlot].state == 0 ) {
-            D_801BFA1E = 2;
+            cardStep = 2;
             break;
         }
         Card_Erase( savePath, 0 );
-        D_801BFA1E++;
+        cardStep++;
         break;
     case 1:
         i = Card_Erase( savePath, 1 );
         if ( i == 1 ) {
-            D_801BFA1E++;
+            cardStep++;
         } else if ( i == 2 ) {
-            D_801BFA1E = CARD_STEP_ERROR;
+            cardStep = CARD_STEP_ERROR;
         }
         break;
     case 2:
@@ -53,15 +56,15 @@ void Card_Save( void )
         if ( cardFd != -1 ) {
             close( cardFd );
         }
-        D_801BFA1E++;
+        cardStep++;
         break;
     case 3:
         cardFd = open( cardPath, O_WRONLY | O_NOWAIT );
         if ( cardFd == -1 ) {
-            D_801BFA1E = CARD_STEP_ERROR;
+            cardStep = CARD_STEP_ERROR;
         } else {
             eraseTries = 0;
-            D_801BFA1E++;
+            cardStep++;
         }
         break;
     case 4:
@@ -70,31 +73,31 @@ void Card_Save( void )
         saveHeader.blocks = 1;
         if ( demoMode == 0 ) {
             memcpy( saveHeader.title, saveTitles[1], 0x40 );
-            Card_PutSjisNumber( &saveHeader.title[0x1C], D_801BE4B4 + 1, 0 );
+            Card_PutSjisNumber( &saveHeader.title[0x1C], cardPick + 1, 0 );
             Card_PutSjisNumber( &saveHeader.title[0x26],
                            gameState.chars[gameState.party.ids[0]].level, 1 );
         } else {
             memcpy( saveHeader.title, saveTitles[2], 0x40 );
-            Card_PutSjisNumber( &saveHeader.title[0x1C], D_801BE4B4 + 1, 0 );
+            Card_PutSjisNumber( &saveHeader.title[0x1C], cardPick + 1, 0 );
         }
-        memset( saveHeader.unk_44, 0, 0x1C );
+        memset( saveHeader.reserve, 0, 0x1C );
         Gfx_StoreImage( saveHeader.clut, 0x180, 0x168, 16, 1 );
         Gfx_StoreImage( saveHeader.icon, 0x180, 0x138, 4, 0x30 );
         lseek( cardFd, 0, SEEK_SET );
         while ( write( cardFd, &saveHeader, CARD_HEADER_SIZE ) != 0 ) {
         }
-        D_801BFA1E++;
+        cardStep++;
         break;
     case 5:
         ev = Card_GetEvent();
         if ( ev ) {
             if ( ev & CARDEV_IOE ) {
-                D_801BFA1E++;
+                cardStep++;
             } else if ( ++eraseTries < 30 ) {
-                D_801BFA1E = 4;
+                cardStep = 4;
             } else {
                 close( cardFd );
-                D_801BFA1E = CARD_STEP_ERROR;
+                cardStep = CARD_STEP_ERROR;
             }
         }
         break;
@@ -114,7 +117,7 @@ void Card_Save( void )
         SAVE_DATA->save.minutes = gameState.playTime / 3600 % 60;
         SAVE_DATA->save.hours = gameState.playTime / 216000;
         SAVE_DATA->save.place = gameState.map;
-        SAVE_DATA->save.unk_2C = scriptBlock.vars[19].n;
+        SAVE_DATA->save.ceciliaLook = scriptBlock.vars[19].n;
         memset( SAVE_DATA->save.name, 0, 0x12 );
         memcpy( SAVE_DATA->save.name, charNames[gameState.party.ids[0]],
                 strlen( charNames[gameState.party.ids[0]] ) );
@@ -133,41 +136,41 @@ void Card_Save( void )
         memcpy( SAVE_DATA->armName, armNames[7], 0x16 );
         memcpy( SAVE_DATA->game, &gameState, 0x47C );
         memcpy( SAVE_DATA->settings, &gameSettings, 0x10 );
-        memcpy( SAVE_DATA->unk_1938, gameFlags, 0xA0 );
-        memcpy( SAVE_DATA->unk_19D8, &scriptBlock, 0x200 );
-        memcpy( SAVE_DATA->unk_1BD8, padActionMasks, 0xA0 );
+        memcpy( SAVE_DATA->flags, gameFlags, 0xA0 );
+        memcpy( SAVE_DATA->script, &scriptBlock, 0x200 );
+        memcpy( SAVE_DATA->padMasks, padActionMasks, 0xA0 );
         memcpy( SAVE_DATA->runnerNames, runnerNames, 0x5A );
-        memset( SAVE_DATA->unk_1CD2, 0, 0x12C );
+        memset( SAVE_DATA->rest, 0, 0x12C );
         eraseTries = 0;
-        D_801BFA1E++;
+        cardStep++;
         break;
     case 7:
         lseek( cardFd, CARD_HEADER_SIZE, SEEK_SET );
         while ( write( cardFd, saveBlock, CARD_BLOCK_SIZE - CARD_HEADER_SIZE ) != 0 ) {
         }
-        D_801BFA1E++;
+        cardStep++;
         break;
     case 8:
         ev = Card_GetEvent();
         if ( ev ) {
             if ( ev & CARDEV_IOE ) {
-                D_801BFA1E = 0x61;
+                cardStep = 0x61;
             } else if ( ++eraseTries < 30 ) {
-                D_801BFA1E = 7;
+                cardStep = 7;
             } else {
                 close( cardFd );
-                D_801BFA1E = CARD_STEP_ERROR;
+                cardStep = CARD_STEP_ERROR;
             }
         }
         break;
     case 0x61:
         close( cardFd );
         eraseTries = 0;
-        D_801BFA1E++;
+        cardStep++;
         break;
     case 0x62:
         if ( rename( cardPath, savePath ) == 1 ) {
-            D_801BFA1E++;
+            cardStep++;
             // memcpy, not an assignment: retail adds the flat index (card * 15 + save) * 0x30 to
             // the base; a struct assignment adds card * 0x2D0 to it first
             memcpy( &cardSaves[saveCard][saveSlot], &SAVE_DATA->save,
@@ -178,16 +181,17 @@ void Card_Save( void )
             Gfx_LoadImage( SAVE_DATA->imageClut, 0x180 + saveCard * 16, 0x1E6 + saveSlot, 16, 1 );
             Card_ShowSave();
         } else if ( ++eraseTries >= 31 ) {
-            D_801BFA1E = CARD_STEP_ERROR;
+            cardStep = CARD_STEP_ERROR;
         }
         break;
     case CARD_STEP_DONE:
-        D_801BFA02 = 2;
-        D_801BFA1C = 0;
+        cardScreenState = CARDSTATE_PICK;
+        watchStep = 0;
         break;
     case CARD_STEP_ERROR:
-        Menu_DrawText( (u8 *)cardTexts[14], 0xC0, 0x1F4, 15, 0, textColour | 0x300 );
-        D_801BFA1E++;
+        Menu_DrawText( (u8 *)cardTexts[CARDTEXT_SAVE_FAILED], 0xC0, 0x1F4, 15, 0,
+                       textColour | 0x300 );
+        cardStep++;
         break;
     }
 }
@@ -196,7 +200,7 @@ void Card_Save( void )
 ================
 Card_Load
 
-Loads save saveSlot of card saveCard into saveBlock, one step per call (D_801BFA1E):
+Loads save saveSlot of card saveCard into saveBlock, one step per call (cardStep):
 open, read after the header, wait for the end of i/o (30 tries), close
 ================
 */
@@ -204,77 +208,80 @@ void Card_Load( void )
 {
     u32 ev;
 
-    switch ( D_801BFA1E ) {
+    switch ( cardStep ) {
     case 0:
         Card_ClearEvents();
-        D_801BE4B4 = saveSlot;
-        D_801BFA1E++;
+        cardPick = saveSlot;
+        cardStep++;
         break;
     case 1:
         if ( demoMode == 0 ) {
-            sprintf( savePath, saveName, CARD_PORT( saveCard ), D_801BE4B4 );
+            sprintf( savePath, saveName, CARD_PORT( saveCard ), cardPick );
         } else {
-            sprintf( savePath, demoSaveName, CARD_PORT( saveCard ), D_801BE4B4 );
+            sprintf( savePath, demoSaveName, CARD_PORT( saveCard ), cardPick );
         }
         cardFd = open( savePath, O_RDONLY | O_NOWAIT );
         if ( cardFd == -1 ) {
-            D_801BFA1E = CARD_STEP_ERROR;
+            cardStep = CARD_STEP_ERROR;
         } else {
             eraseTries = 0;
-            D_801BFA1E++;
+            cardStep++;
         }
         break;
     case 2:
         lseek( cardFd, CARD_HEADER_SIZE, SEEK_SET );
         while ( read( cardFd, saveBlock, CARD_BLOCK_SIZE - CARD_HEADER_SIZE ) != 0 ) {
         }
-        D_801BFA1E++;
+        cardStep++;
         break;
     case 3:
         ev = Card_GetEvent();
         if ( ev ) {
             if ( ev & CARDEV_IOE ) {
-                D_801BFA1E = 0x62;
+                cardStep = 0x62;
             } else if ( ++eraseTries < 30 ) {
-                D_801BFA1E = 2;
+                cardStep = 2;
             } else {
                 close( cardFd );
-                D_801BFA1E = CARD_STEP_ERROR;
+                cardStep = CARD_STEP_ERROR;
             }
         }
         break;
     case 0x62:
         close( cardFd );
-        D_801BFA1E = CARD_STEP_DONE;
+        cardStep = CARD_STEP_DONE;
         break;
     case CARD_STEP_DONE:
-        D_801BFA02 = CARD_STEP_DONE;
-        D_801BFA1C = 0;
+        cardScreenState = CARD_STEP_DONE;
+        watchStep = 0;
         break;
     case CARD_STEP_ERROR:
-        Menu_DrawText( (u8 *)cardTexts[15], 0xC0, 0x1F4, 15, 0, textColour | 0x300 );
-        D_801BFA1E++;
+        Menu_DrawText( (u8 *)cardTexts[CARDTEXT_LOAD_FAILED], 0xC0, 0x1F4, 15, 0,
+                       textColour | 0x300 );
+        cardStep++;
         break;
     }
 }
 
+/* ===== Drawing ===== */
+
 /*
 ================
-Card_SetupPrims
+Menu_SetupEditorPrims
 
-Sets up the primitives of the memory card screen (cardPrims, in the data block workBuffer)
+Sets up the primitives of the two editors (editorPrims, in the data block workBuffer)
 ================
 */
-void Card_SetupPrims( void )
+void Menu_SetupEditorPrims( void )
 {
     POLY_FT4    *ft4;
     TILE        *tile;
     s32         i;
     s32         j;
 
-    cardPrims = (cardPrims_t *)workBuffer;
+    editorPrims = (editorPrims_t *)workBuffer;
     for ( i = 0; i < 2; i++ ) {
-        ft4 = &cardPrims->unk_0[i];
+        ft4 = &editorPrims->canvas[i];
         SetPolyFT4( ft4 );
         SetSemiTrans( ft4, 0 );
         SetShadeTex( ft4, 1 );
@@ -283,7 +290,7 @@ void Card_SetupPrims( void )
         ft4->tpage = GetTPage( 0, 0, 0x180, 0x100 );
         ft4->clut = GetClut( 0x1A0, 0x1E6 );
 
-        ft4 = &cardPrims->unk_50[i];
+        ft4 = &editorPrims->canvasCopy[i];
         SetPolyFT4( ft4 );
         SetSemiTrans( ft4, 0 );
         SetShadeTex( ft4, 1 );
@@ -292,39 +299,39 @@ void Card_SetupPrims( void )
         ft4->tpage = GetTPage( 0, 0, 0x180, 0x100 );
         ft4->clut = GetClut( 0x1A0, 0x1E6 );
 
-        tile = &cardPrims->unk_A0[i];
+        tile = &editorPrims->backdropButton[i];
         SetTile( tile );
         setRGB0( tile, 1, 1, 1 );
         setWH( tile, 0x18, 0x18 );
 
-        tile = &cardPrims->unk_450[i];
+        tile = &editorPrims->partsBackdrop[i];
         SetTile( tile );
         setRGB0( tile, 1, 1, 1 );
         setWH( tile, 0x48, 0x48 );
 
         for ( j = 0; j < CARD_FILES; j++ ) {
-            tile = &cardPrims->unk_C0[i][j];
+            tile = &editorPrims->swatches[i][j];
             SetTile( tile );
             setWH( tile, 8, 16 );
         }
 
-        tile = &cardPrims->unk_470[i];
+        tile = &editorPrims->barR[i];
         SetTile( tile );
         setRGB0( tile, 200, 0, 0 );
         setWH( tile, 0x18, 4 );
 
-        tile = &cardPrims->unk_490[i];
+        tile = &editorPrims->barG[i];
         SetTile( tile );
         setRGB0( tile, 0, 200, 0 );
         setWH( tile, 0x18, 4 );
 
-        tile = &cardPrims->unk_4B0[i];
+        tile = &editorPrims->barB[i];
         SetTile( tile );
         setRGB0( tile, 0, 0, 200 );
         setWH( tile, 0x18, 4 );
 
         for ( j = 0; j < 6; j++ ) {
-            setLineF5( &cardPrims->unk_2D0[i][j] );
+            setLineF5( &editorPrims->frames[i][j] );
         }
     }
 }
@@ -355,5 +362,13 @@ void Card_DrawFrame( lineF5_t *line, u_long *ot, menuPanel_t *panel, s32 x, s32 
     AddPrim( ot, line );
 }
 
-void func_801B9E54(void) {
+/*
+================
+func_801B9E54
+
+Empty, and without a caller
+================
+*/
+void func_801B9E54( void )
+{
 }

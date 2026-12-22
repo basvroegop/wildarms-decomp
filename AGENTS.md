@@ -346,8 +346,8 @@ modules en alle workers:
   grond (`Fld_GetQuarterAttr`, `quarterAttrs`, `Fld_ReadTileAhead`, `Fld_FindSlope`, `Fld_BlockStep`). De lijn van de
   Grapple: `grappleRope` (was `D_800D2CA0`; de guard van besluit R heet nu `GRAPPLE_ROPE_AS_ARRAY`) en `ropeLines`.
   Boot en opening volgen voor hun stand-ins (`Fld_ReloadMap`, `Sys_InitPads`, `Sys_StopPads`, `Sys_GetResource`).
-  Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_800258EC`
-  (lege hook), `func_8002652C` (geeft de kopie `padActionsCopy` (was `D_800D2F30`)); de soorten 6..11 en 13 van de effecten (geen naam, geen
+  Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `Sys_PadHook` (was `func_800258EC`)
+  (lege hook), `Sys_GetPadActionsCopy` (was `func_8002652C`) (geeft de kopie `padActionsCopy` (was `D_800D2F30`)); de soorten 6..11 en 13 van de effecten (geen naam, geen
   bewijs); globals `syBuffer` (was `D_800D25B0`)..`utBuffer` (was `D_800D25DC`) (de vaste buffers), `grappleReachX` (was `D_800D305C`)/`grappleReachZ` (was `D_800D3060`), `layerTileSize` (was `D_800D2F48`).
 - **Naamronde 123 (lane 123, 2026-12-22): units 48D0C, 4A38C, 4C9D8, 4E220, 546B4 (en 472B0, 515FC).** De vensters van het
   hoofdmenu, parallel aan de gevechtsvensters van ronde 119: per venster `Menu_XxxWinOpen/Close/Update/Draw` met
@@ -407,8 +407,8 @@ modules en alle workers:
   volgen. Kaart en voorgestelde bestanden in `reports/units.md` (§5); geen grens verlegd. Alleen op gedrag berusten
   `ACTF_LIFTABLE`, `ACTF_CHEST`, `ACTF_LOOSE`, `ACTF_HANPAN`, `ACTF_PLACE`, `ACTF_ANY_SIDE`, `BODYF_TESTED`,
   `BODYF_PASSES_LEADER` en `BODYF_SOLID`; van `RUNF_ACTORS_HELD` is in main geen schrijver gevonden. Zonder duidelijke rol:
-  `func_80022980` (zet `D_800D2EFC`, dat niets leest), `D_800D2550`, `D_800D2560`, `keepPartyPlace` (was `D_800D2F0C`), `textSpacing.unk_2` en
-  `fldActor_t.unk_84`/`unk_9C`/`unk_9E` (werkwoorden van de mapprogramma's); de extensies `D_800D2568`/`70`/`78` en
+  `func_80022980` (zet `D_800D2EFC`, dat niets leest), `D_800D2550`, `emptyString` (was `D_800D2560`, de tekst achter `emptyText`), `keepPartyPlace` (was `D_800D2F0C`), `textSpacing.unk_2` en
+  `fldActor_t.unk_84`/`unk_9C`/`unk_9E` (werkwoorden van de mapprogramma's); de extensies `binExt`/`adrExt`/`ovrExt` (was `D_800D2568`/`70`/`78`; lane 133) en
   33EE8's `func_80044F64`/`78`/`88` met `D_800D2624` (`viewZoom` bij een plaats op de wereldkaart): benoemd in ronde 126.
 - **Naamronde 126 (lane 126, 2026-12-22): units 7D52C, 9EC7C, de laatste placeholdertypen en de restjes van main.**
   7D52C: de commando's achter de skills van de monsters (`enemySkillCmds`, 214 entries naar `enemySkillNames`, en
@@ -429,9 +429,9 @@ modules en alle workers:
   `reports/units.md` (§5); geen grens verlegd (aanwijzing: `7D52C | 7EDCC` misschien op 0x8008EF38). Alleen op gedrag
   berusten `breakScriptForced`, `Btl_SkillSetBadOmen`, `Spell_DownState` (geen gebruiker) en
   `Menu_SetAutoBattleListLen` (zet alleen 6). Zonder duidelijke rol, caller of inhoud: `func_80047C88`, `func_8004D5E0`,
-  `func_8005523C`, `func_800885C0`, `func_8008A668`, `func_8008DD28`, `func_8008E1CC`, `func_8009D950`/`D958`, `func_8009E090`,
+  `func_8005523C`, `func_800885C0`, `func_8008A668`, `func_8008DD28`, `func_8008E1CC`, `func_8009D950`/`D958`, `Btl_GetFastDrawHitChance` (was `func_8009E090`),
   `func_8009E154`/`E15C`, `func_8009EED4`, `func_800A2C54`, `func_800A32A4`, `func_800A34B0`, `func_800A5AC4` (spreuk 80
-  zonder naam), `func_800A72C0`; `scriptBlock.unk_50`..`unk_C0` en `unk_D4`. Zo'n 220 `D_`-globals van main wachten nog,
+  zonder naam), `Menu_PrintDebug` (was `func_800A72C0`); `scriptBlock.unk_50`..`unk_C0` en `unk_D4`. Zo'n 220 `D_`-globals van main wachten nog,
   de meeste in 13CAC, 8CCB8, 55710, 1EEF4, 7762C en 5BA18.
 - **Naamronde 127 (lane 127, 2026-12-22): de laatste globals en members van main.** De `unk_XX`-members van de
   gevechts- en veldtypen en de `D_`-globals die main's C nog gebruikte. Tabellen (bewijs: de eigen spelteksten, sterk): de
@@ -446,8 +446,8 @@ modules en alle workers:
   `fldPlayer_t` (`drop`, `jump`, `bounce`, ...). De panelen van de kaart- en opslagschermen (`card*`, `save*`, `editor*`,
   `startChar*`). Guards: `LAYER_GLOW_COUNTS_AS_POINTER` (I), `GROUND_SLIPPERY_LAST_AS_ARRAY` (R). Alleen op gedrag berusten
   `actingObjId`, `btlWorkFree`, `debugEncounter`, `padHook*`, `noCarryQuarters`, `groundSlippery`, `walkOnly`, `fallBehind`,
-  `workA`/`workB`, `MONT_*`. Houden hun placeholder: `fldEffect_t.unk_64`..`unk_7C` (werkwoorden met per soort een eigen
-  betekenis), members zonder lezer (`enemySkillDef_t.unk_4`, `armDef_t.unk_8`, `fldMap_t.unk_48`, ...), en globals die alleen
+  `workA`/`workB`, `MONT_*`. Houden hun placeholder: `fldEffect_t.unk_64`..`unk_7C` (sinds ronde 133 `workA`..`workF` en
+  `actorId`; werkwoorden met per soort een eigen betekenis), members zonder lezer (`enemySkillDef_t.unk_4`, `armDef_t.unk_8`, `fldMap_t.unk_48`, ...), en globals die alleen
   gewist of gezet worden (`D_800D29F8`..`D_800D2A14`, `D_800D2CF4`..`D_800D2D7C`, `D_800D2EAC`, `D_800D2EC0`, ...; `D_800D2D5C`
   wordt alleen met 4 vergeleken).
   Geen grens verlegd.
@@ -536,6 +536,19 @@ modules en alle workers:
   - Houden `func_`: 002 `func_8015E090` en 036 `func_8015C1C8` (leeg), 037 `func_8015E25C` en 119 `func_8015BA30` (geven 0,
     geen caller). Open: de datablokken van de maps en `scriptBlock_t.unk_50`..`unk_C0` (vragen de scripts), en de
     bestandsnamen van de units.
+- **Naamronde 133 (lane 133, 2026-12-22): ut0, opening, boot; de laatste naamronde.**
+  - **ut0:** de toestanden van het kaartscherm en de editors (`cardMode`, `cardScreenState`, `editorTool`, `windowParts`, ...),
+    `editorPrims_t`/`editorIcon_t`/`editorSprite_t`, de members van `saveData_t` en `CARDSTATE_*`, `CARDMODE_*`, `CARDMENU_*`,
+    `CARDMSG_*`, `CARDTEXT_*`, `EDTOOL_*`; `SAVEMODE_*` staat in `8CCB8.h` (ook main). Bewijs: de teksten van de overlay zelf
+    (`cardMessages`, `cardTexts`, de editorteksten); de tellers (`*Pulse*`) alleen gedrag.
+  - **opening:** het titelscherm (`Title_*`, `titleImage`, `promptImage`, `demoImage`, naar de uitgepakte beelden van OP0.BIN), de
+    stappen `OPSTEP_*` en `MOVIE_*` (naar de filmbestanden). De filmspeler heeft de namen van het SDK-sample `TUTO0.C`
+    (`strInit`, `strNextVlc`, `dec`, `Ring_Buff`, ...; sterk bewijs); wat het spel eromheen zelf schreef, heet `Movie_*`.
+  - **boot:** `bootFiles` (`bootFile_t`), `Boot_*`, `presents*`, `logo*` (naar de uitgepakte beelden). Gedeeld: main's namen
+    waar de global dezelfde is, `frameEnv_t`, `DEMOF_*` in `10770.h`.
+  - **Door nieuwere namen beslist:** `fldEffect_t.workA`..`workF`, `mapIface_t.padActions`, `fastDrawDef_t.hitChance` e.a.
+  - **Wat overblijft:** elke placeholder met zijn reden staat in `reports/placeholders.md`; kaarten in `reports/units.md` (§5);
+    geen grens verlegd. De checker meldt ook `FXKIND_CDEFnn` als placeholder (het `D_`-patroon): vals alarm.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -655,6 +668,8 @@ Alleen de succesregel van de byte gate telt. Een functie is pas matched als de g
 
 - **R36-markering:** een local die nergens gebruikt wordt, telt niet als nepcode (R17) als op zijn regel, of op de
   commentaarregel er direct boven, `R36` of `BUG` staat. Dat label vraagt het bewijs uit R36.
+- **R33 en notities:** een blok `//`-regels direct boven de functie dat met `R36`, `BUG` of `RULE-EXCEPTION` begint, mag
+  tussen de banner en de functie staan (sinds 2026-12-22). Ander commentaar hoort in de banner.
 - **R13:** niet geïmplementeerd. Het project is C, dus de rule is niet van toepassing.
 - **Bekende gaten** (de reviewer let erop):
   - R4 vangt niet `((u8 *)p)[N]` zonder `&` en niet `(s32)p + N` (wel `((T *)&x)[i]`, sinds 2026-12-04);
@@ -1039,8 +1054,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Lokalen met een betekenis (orchestrator, 2026-12-12):** een single-use local is geen Section F-temp als hij een eigen
   betekenis heeft en de functie ook tegen EU exact is (33EE8 `func_8004BB0C`: `scale`, `dist` naast `w`, `h`). Zonder
   EU-bevestiging blijft zo'n functie geparkeerd (`Game_TestFlag` (was `func_80050E4C`): EU 1 woord af, zusterfuncties zonder die locals).
-- **Boot (lane 66, orchestrator 2026-12-12):** `D_800326A8`/`D_800326B0` (de tekengebieden van logo en titel, beide naar
-  `SetDrawArea`) zijn één `RECT D_800326A8[2]` in `include/boot/8F70.h`, net als besluit M: boot's `main` houdt het adres
+- **Boot (lane 66, orchestrator 2026-12-12):** `logoAreas` (was `D_800326A8`/`D_800326B0`; de tekengebieden van de uitgeversregel en van
+  de boog in het logo, beide naar `SetDrawArea`) is één `RECT[2]` in `include/boot/8F70.h`, net als besluit M: boot's `main` houdt het adres
   van `[1]` in een register, wat GCC 2.7 alleen bij een groter object doet. Terug te draaien. Opening's `main`: de
   worker meldde dat `runFlags` (was `D_800D2C50`) als `u32` main heel laat; dat klopt niet (main's gate faalt), dus open.
 - **Bekende spellingen (lane 68, CDSTG):** één pointer-local twee keer zetten (`layer = ...[1]; ...; layer = ...[0];`)
@@ -1143,7 +1158,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   originele bron) precies die declaratie heeft. De notitie noemt die bron met pad en regel:
   `// volatile: ... (psyq/addons/cd/MOVIE/TUTO0.C:439)`. De checker laat een `volatile` local alleen door met
   een `volatile:`-notitie die een `<bestand>.c:<regel>` of `<bestand>.h:<regel>` noemt. Eerste geval: opening
-  `func_801458D4` (`strSync` uit de moviesample). Niet bedoeld voor `volatile` die alleen uit de bytes is
+  `strSync` (was `func_801458D4`; de naam uit de moviesample). Niet bedoeld voor `volatile` die alleen uit de bytes is
   afgeleid (`frameStep` (was `D_800D300C`), `vsyncMode` (was `D_800D3024`)): die volgen hun eigen besluit.
 - **Verder versoepeld:** alleen besluit I (R2 voor `layerGlowCounts` (was `D_8012D790`) in twee units, met notitie). R2 blijft verder streng, ook al schreef veel C uit de jaren negentig `extern`s in de `.c`. Er
   is geen overgebleven bron die laat zien dat Media.Vision dat deed, en door de gp-relatieve adressering kost

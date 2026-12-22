@@ -936,7 +936,15 @@ s32 Btl_FxTrumpCard( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     return 0;
 }
 
-void func_8017E4C4(void) {
+/*
+================
+func_8017E4C4
+
+Empty: the handler of kind FXKIND_CDEF03 + 0, the scatter of cdef00..02; nothing starts it here
+================
+*/
+void func_8017E4C4( void )
+{
 }
 
 /* ===== The shared effects' handlers ===== */

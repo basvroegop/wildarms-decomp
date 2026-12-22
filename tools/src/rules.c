@@ -884,6 +884,39 @@ static int is_r36(const srcfile_t *f, int line)
     return note_near(f, line, "R36") || note_near(f, line, "BUG");
 }
 
+/* The newlines of the file's text from offset a to b. */
+static int newlines(const srcfile_t *f, int a, int b)
+{
+    int n = 0;
+    for (; a < b; a++)
+        n += f->text[a] == '\n';
+    return n;
+}
+
+/* The note between a function's header comment and the function: a block of whole-line // comments
+   that ends with comment k, stands directly above offset `below`, and opens with one of the labels
+   R36, BUG (R36's other label) or RULE-EXCEPTION. Returns the block's first comment, -1 when
+   comment k ends no such block: any other comment is the header comment, or in its place. */
+static int note_run(const srcfile_t *f, int k, int below)
+{
+    if (k < 0 || newlines(f, f->com[k].endoff, below) > 1)
+        return -1;
+    int first = -1;
+    for (; k >= 0; k--) {
+        const comment_t *c = &f->com[k];
+        if (strncmp(f->text + c->off, "//", 2) || (c->off > 0 && f->text[c->off - 1] != '\n'))
+            break;
+        if (first >= 0 && c->endline != f->com[first].line - 1)
+            break;
+        first = k;
+    }
+    if (first < 0)
+        return -1;
+    const char *t = f->com[first].text;
+    t += strspn(t, " \t");
+    return !strncmp(t, "R36", 3) || !strncmp(t, "BUG", 3) || !strncmp(t, "RULE-EXCEPTION", 14) ? first : -1;
+}
+
 static void check_function(srcfile_t *f, int fi_index, int sdk)
 {
     tok_t *T = f->tok;
@@ -1158,23 +1191,22 @@ static void check_function(srcfile_t *f, int fi_index, int sdk)
         free(seen.keys);
         free(seen.vals);
 
-        /* R33 header comment */
+        /* R33 header comment, above any note lines (note_run) */
         int hoff = T[cf->head].off;
         int prev_end = cf->head > 0 ? T[cf->head - 1].off + T[cf->head - 1].len : 0;
-        const comment_t *hc = NULL;
-        for (int k = 0; k < f->ncom; k++)
-            if (f->com[k].endoff <= hoff && f->com[k].off >= prev_end)
-                hc = &f->com[k];
+        int k = f->ncom - 1;
+        while (k >= 0 && f->com[k].endoff > hoff)
+            k--;
+        for (int n0; (n0 = note_run(f, k, hoff)) >= 0 && f->com[n0].off >= prev_end; k = n0 - 1)
+            hoff = f->com[n0].off;
+        const comment_t *hc = k >= 0 && f->com[k].off >= prev_end ? &f->com[k] : NULL;
         int ok = 0;
         if (hc) {
-            int nl = 0;
-            for (int p = hc->endoff; p < hoff; p++)
-                nl += f->text[p] == '\n';
             int dir_between = 0;
-            for (int k = 0; k < f->ndir; k++)
-                if (f->dir[k].line > hc->endline && f->dir[k].line < cf->line)
+            for (int d = 0; d < f->ndir; d++)
+                if (f->dir[d].line > hc->endline && f->dir[d].line < cf->line)
                     dir_between = 1;
-            ok = nl <= 2 && !dir_between;
+            ok = newlines(f, hc->endoff, hoff) <= 2 && !dir_between;
         }
         if (!ok)
             add(f, cf->line, "R33", 0, fn, NULL, "no header comment above the function");

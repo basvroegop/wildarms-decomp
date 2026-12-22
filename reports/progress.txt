@@ -675,7 +675,7 @@ module boot (extracted/SCUS_946.08)
   matched under the rules      5 / 5     functions (100.0%)       1576 / 1576     bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)       1576 / 1576     bytes (100.0%)
  MATCH-PENDING (bytes match, a [match] rule fails): 1
-   main                         src/boot/8F70.c:354: R17 local 'rect' is never used
+   main                         src/boot/8F70.c:365: R17 local 'rect' is never used
  C functions whose bytes do not match: 0
  ORIGINAL-ASM (config/original_asm.boot.txt; excluded from both numbers): 432
    LoadExec                     0x8001DF34  0x10 bytes

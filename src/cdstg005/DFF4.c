@@ -55,7 +55,7 @@ s32 Map_GetChickenRun( void )
     if ( chickenX == 0 ) {
         chickenX = leader->body.x;
     } else {
-        if ( mainIface->unk_68 & 0x10000000 ) {
+        if ( mainIface->padActions & 0x10000000 ) {
             ret = 1;
         }
         if ( chickenX == leader->body.x ) {

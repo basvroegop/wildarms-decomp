@@ -139,9 +139,9 @@ Fld_RunMapProgram
 
 Runs the map's exec (fldMap.exec) with argc 0 and main()'s OTs as argv, on the
 scratchpad stack, for each progRecs record in use, after filling in mapIface (the system
-flags, buf, the actors, the rectangle the view is in, func_8002652C's result); then the setup
-the program asked for (Fld_DoMapRequests) and the record's animation. Not while runFlags has
-0x40000100
+flags, buf, the actors, the rectangle the view is in, the pad's actions); then the setup the
+program asked for (Fld_DoMapRequests) and the record's animation. Not while runFlags has
+RUNF_FIELD_HELD or RUNF_BATTLE
 ================
 */
 void Fld_RunMapProgram( u_long **ot, s32 buf )
@@ -155,7 +155,7 @@ void Fld_RunMapProgram( u_long **ot, s32 buf )
         mapIface.buf = buf;
         mapIface.actorCount = actorCount;
         mapIface.currentRect = currentRect;
-        mapIface.unk_68 = func_8002652C();
+        mapIface.padActions = Sys_GetPadActionsCopy();
         Gfx_SetView( gameState.player->layer->view );
         if ( fldMap.exec != NULL ) {
             for ( rec = progRecs, i = 0; i < 32; i++, rec++ ) {
@@ -4002,10 +4002,10 @@ Fld_RunFrame
 
 The field's frame: the view, the records (Fld_RunEffects), then the player's animation (scaled by
 fldLeaderMove while the leader has flag 0x80 or 0x40) and the two .bss animations leaderShadow and
-liftShadow; with leader flags 0x10000 and 0x20000 the fldWindows windows follow the leader
+liftShadow; with leader flags 0x10000 and 0x20000 the fldWindows windows follow the leader.
+guess: ot and buf unused: the body reads neither, and Fld_Frame passes them
 ================
 */
-// guess: ot and buf unused: the body reads neither, and Fld_Frame passes them
 void Fld_RunFrame( u_long **ot, s32 buf )
 {
     gameState_t     *game;

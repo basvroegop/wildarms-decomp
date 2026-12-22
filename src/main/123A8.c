@@ -30,12 +30,12 @@ u16             *sysFileIds;
 ================
 Cd_GetRootDir
 
-The CD path prefix: the demo directory on a demo disc (demoMode bit 0x2)
+The CD path prefix: the demo directory on a demo disc (DEMOF_DISC)
 ================
 */
 void Cd_GetRootDir( char *path )
 {
-    if ( demoMode & 0x2 ) {
+    if ( demoMode & DEMOF_DISC ) {
         strcpy( path, "\\DEMO1" );
     } else {
         strcpy( path, "" );

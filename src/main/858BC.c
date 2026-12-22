@@ -360,7 +360,7 @@ void Btl_TmdConvCount( void )
     tmdConv->prim = (u8 *)tmdConv->obj;
     tmdConv->obj = (struct TMD_STRUCT *)( tmdConv->tmd + 3 );
     tmdConv->blockCursor = (u_long *)( tmdConv->out + 12 );
-    tmdConv->meshHdr->unk_0 = 0x42;
+    tmdConv->meshHdr->id = 0x42;
     tmdConv->meshHdr->recOffset = tmdConv->rec - tmdConv->out;
 }
 

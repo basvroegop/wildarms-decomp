@@ -157,10 +157,26 @@ void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj )
     ctx->cam.handler[CAM_AT] = CAMH_STOP;
 }
 
-void func_8017C504(void) {
+/*
+================
+func_8017C504
+
+Empty; nothing calls it
+================
+*/
+void func_8017C504( void )
+{
 }
 
-void func_8017C50C(void) {
+/*
+================
+func_8017C50C
+
+Empty; nothing calls it
+================
+*/
+void func_8017C50C( void )
+{
 }
 
 /*

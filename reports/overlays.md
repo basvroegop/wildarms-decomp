@@ -60,57 +60,64 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 
 ## 3. SYS\UT0.OVR: module ut0 (part 1)
 
-- **Load:** Menu_EnterOverlayScreen (13CAC) reads 0x10800 bytes of file id 6 (`D_800D2EEC[4]`) to ut0Buffer
-  (= 0x801B0000). On the PCsim host it reads the file of the same name from directory "UT0". Then it calls
-  func_800A67B0.
+- **Load:** Menu_EnterOverlayScreen (13CAC) reads 0x10800 bytes of file id 6 (`sysFileIds[4]`) to
+  ut0Buffer (= 0x801B0000). On the PCsim host it reads the file of the same name from directory "UT0".
+  Then it calls Menu_EnterScreen.
 - **Layout:** there is no header. The file is .rodata, .text and .data from offset 0, 0xFA20 bytes in all.
   It links against WILDARMS.EXE: calls and data outside the overlay are main's symbols
   (`build/symbols.main_ext.txt`).
-- **Contents:** the memory-card and utility code. Its strings include the spell names and the save-file
-  names `bu%02X:BASCUS-94608WILDARM%X`.
+- **Contents:** the memory cards' file screen and save screen, and the two editors, of the menu icons
+  and of the windows' frame. A map with the groups and suggested files is in reports/units.md, section 5.
+  Its strings include the default spell and character names (`defaultSpellNames`, `defaultCharNames`)
+  and the save-file names `bu%02X:BASCUS-94608WILDARM%X`.
 - **Units:** five, from the rodata breaks (reports/units.md, section 1). Their rodata starts at 0x0, 0x338,
   0x620, 0x7C8 and 0x964; the text cuts are at 0x9AC, 0x20A0, 0x5A48, 0x8794 and 0x9E5C. The rodata starts
   are certain. Each text cut is placed just before the unit's first rodata user, so the functions between
   the previous unit's last user and that point can belong to either side. The .data at 0xE23C is not
   attributed yet.
-- **Entry points main calls:** 16 `jal` targets in four groups of four. func_800A67B0 calls func_801B20A0,
-  func_801B6BCC, func_801BB6D8 and func_801BD84C. func_800A6DE8 calls func_801B2204, func_801B6EAC,
-  func_801BBA3C and func_801BDB18. func_800A6FB0 calls func_801B2B50, func_801B6F28, func_801BCEAC and
-  func_801BDB78. func_800A7128 calls func_801B0AD4, func_801B5A48, func_801BB41C and func_801BD438.
-  Sys_ReadPads (13CAC) reaches the overlay's pad reader as well. All 17 placeholder names are in
-  `config/symbols.ut0.txt` and `config/symbols.main.txt`.
+- **Entry points main calls:** 16 `jal` targets in four groups of four, one of each per screen
+  (`MSCREEN_CARD_FILES`, `MSCREEN_CARD_SAVE`, `MSCREEN_ICON_EDITOR`, `MSCREEN_WINDOW_EDITOR`):
+
+  | 8CCB8 | file screen | save screen | icon editor | window editor |
+  |---|---|---|---|---|
+  | Menu_EnterScreen | Card_OpenFileScreen | Card_OpenSaveScreen | Menu_OpenIconEditor | Menu_OpenWindowEditor |
+  | Menu_LeaveScreen | Card_CloseFileScreen | Card_CloseSaveScreen | Menu_CloseIconEditor | Menu_CloseWindowEditor |
+  | Menu_ScreenInput | Card_FileScreenFrame | Card_SaveScreenFrame | Menu_IconEditorFrame | Menu_WindowEditorFrame |
+  | Menu_DrawScreen | Card_DrawFileScreen | Card_DrawSaveScreen | Menu_DrawIconEditor | Menu_DrawWindowEditor |
+
+  Sys_ReadPads (13CAC) calls Card_PollEvents as well. All 17 are in `config/symbols.ut0.txt` and
+  `config/symbols.main.txt`.
 - **Libraries:** none (`config/original_asm.ut0.txt`). Every libapi/libgpu/libc call (`_card_*`,
   `open`/`read`/`erase`, `TestEvent`, `SetPolyFT4`, `sprintf`, ...) goes to WILDARMS.EXE's copy.
 - **Build flags (2026-11-28):** `-G0`, like the battle overlays (Makefile, `build/ut0/%.o: GSIZE := 0`).
   None of the 47 functions addresses anything through `$gp` (0 of ~16000 instructions; main has
-  ~2300), while its small initialised data (the word D_801BE490, the halfwords D_801BE494 and
-  D_801BFA10 on) sits in its .data and is reached with `lui`/`addiu`, where `-G8` would give it a
+  ~2300), while its small initialised data (the word cardEvent, the halfwords cardEventsOpen and
+  eraseTries on) sits in its .data and is reached with `lui`/`addiu`, where `-G8` would give it a
   .sdata of its own.
 - **Source lineage:** the memory card layer follows the PsyQ card samples: the eight events
-  SwCARD/HwCARD x IOE/ERROR/TIMOUT/NEW of `sample/old/ETC/CARD/CARD.C` (func_801B1DB4,
-  func_801B1F68), its `_clear_event`/`_card_event_x` (func_801B0A1C with UnDeliverEvent as in
-  `addons/etc/CARD/MAX/CARD.C`, func_801B5924), and the kanji sample's `ascii2sjis` (func_801B260C,
+  SwCARD/HwCARD x IOE/ERROR/TIMOUT/NEW of `sample/old/ETC/CARD/CARD.C` (Card_OpenEvents,
+  Card_CloseEvents), its `_clear_event`/`_card_event_x` (Card_ClearEvents with UnDeliverEvent as in
+  `addons/etc/CARD/MAX/CARD.C`, Card_WaitHwEvent), and the kanji sample's `ascii2sjis` (Card_AsciiToSjis,
   the int-returning `sample/kanji/ASC2SJIS/ASC2SJIS.C`, statement for statement; its two tables are
-  D_801BE390/D_801BE39C). They are compiled into the overlay, not library objects.
-- **Calls without a prototype:** UT0's source had no prototype of func_800A7318/func_800A735C (966F8)
+  asciiTable/asciiKTable). They are compiled into the overlay, not library objects.
+- **Calls without a prototype:** UT0's source had no prototype of Gfx_LoadImage/Gfx_StoreImage (966F8)
   in scope: 12 functions pass lhu-loaded halfwords and computed ints unextended into their s16
-  parameters. The C of those functions is parked as exact drafts until 966F8.h drops the two
-  prototypes (a header request; 966F8's own callers follow the definitions, and main stays OK).
+  parameters.
 - **Unit evidence found while matching:**
-  - func_801B6F28 (unit 5A48 by its jump table at 0x638) loads "bu%02X:" and "bu%02X:*.*" from
+  - Card_SaveScreenFrame (unit 5A48 by its jump table at 0x638) loads "bu%02X:" and "bu%02X:*.*" from
     20A0's rodata (0x354, 0x35C), and 5A48's own rodata has no copy. Either 20A0 defines them as
     named const arrays that 5A48 declares, or the 20A0/5A48 cut is wrong; the jump-table order
     (20A0's at 0x378-0x620, then 5A48's strings at 0x620) supports the cut, so the arrays are the
     likelier reading.
-  - The .data table D_801BE23C (64 item names, func_801B599C) points at 9AC's rodata strings
+  - The .data table defaultSpellNames (the 64 spells' names, Card_CopyNames) points at 9AC's rodata strings
     (0x0-0x2EC), so the first .data object belongs to unit 9AC.
-- **Shared code:** func_801B0AC4, 0x10 bytes. Its masked bytes equal SsSetStereo/_SsVmDamperOff in
+- **Shared code:** Card_ForgetEvents, 0x10 bytes. Its masked bytes equal SsSetStereo/_SsVmDamperOff in
   main, boot and opening, but it is only a two-instruction store and is not a library copy.
-- **Progress:** 31 of 47 matched under the rules (was 2). Exact drafts waiting for the 966F8.h request:
-  func_801B8430, func_801B2830, func_801B6BCC, func_801BB6D8, func_801BD84C, func_801BCEAC. Drafts
-  with a residue: func_801B98AC (52 words), func_801BDB78 (32 words). Not started: the eight large
-  functions func_801B0AD4, func_801B2B50, func_801B4738, func_801B5A48, func_801B6F28,
-  func_801B8794, func_801B9E5C, func_801BBA8C.
+- **Progress:** 46 of 47 functions matched under the rules; Card_DrawFileScreen is a draft that does not
+  match yet. The .data is still assembly.
+- **Placeholders left (lane 133):** the two empty functions without a caller (`func_801B5A40`,
+  `func_801B9E54`) and four words that are set and never read (`D_801BF3F8`, `D_801BF3FC`, `D_801BF400`,
+  `D_801BF404`).
 
 ## 4. BIN\CDEF.BIN: modules cdef00-cdef12 (part 1)
 

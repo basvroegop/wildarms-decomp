@@ -254,8 +254,8 @@ typedef struct {
                                    UST_NULLIFY ("Shadow Bind"); of FASTDRAW_BLAST_CHARGE an
                                    amount (8CCB8) */
     u8  chance;                 /* out of 100 (Btl_Chance, Btl_FastDrawChance) */
-    u8  unk_8;                  /* 100, but 50 for FASTDRAW_SLASH_RAVE: its chance of each further
-                                   hit; func_8009E090 returns it for any */
+    u8  hitChance;              /* 100, but 50 for FASTDRAW_SLASH_RAVE: its chance of each further
+                                   hit (Btl_RollSlashRaveHit) */
     u8  unk_9;
     u8  sound;                  /* as armDef_t.sound */
     u8  unk_B;
@@ -420,10 +420,10 @@ extern char             *placeNames[];      // the place names, "Filgaia", "Elw 
                                             // OPTION_TELEPORT)
 extern char             *cardMessages[];    // "Copy save data to..", ..: a flag byte (1: with sound
                                             // 3), then the text (UT0.OVR's Card_ShowMessage)
-extern char             *iconEditorTexts[21];  // the colour screen's texts ("Item" .. "Icon");
-                                            // [20] is a message argument (UT0.OVR)
-extern char             *windowEditorTexts[10];  // the button screen's texts ("0 Corner" ..
-                                            // "Window"); [9] is a message argument (UT0.OVR)
+extern char             *iconEditorTexts[21];  // the icon editor's names of the menu icons (UT0);
+                                            // [20] is its title, "Icon"
+extern char             *windowEditorTexts[10];  // the window editor's names of the parts of the
+                                            // frame ("Corner" ..); [9] is its title, "Window"
 extern teleportPlace_t teleportPlaces[];
 extern u8               hiddenMaps[];       // the maps the page OPTION_MAP leaves out: 25 (no
                                             // program), then 0xFF

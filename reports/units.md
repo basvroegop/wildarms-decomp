@@ -433,7 +433,7 @@ the light, the handlers, the shake), `btl_shot.c` (the shots and picking them).
 | unit | group | text | what | data |
 |---|---|---|---|---|
 | 13CAC | resuming the field, another program, the resources | 800248CC-80025504 | `Fld_ReloadMap`, `Sys_LoadUtBin` (UT0/1/2.BIN), `Fld_Resume` (after a menu or a battle), `Sys_SeekStream` (no caller), `Sys_ExecOpening` (asm; runs OPENING.EXE for good), `Menu_EnterOverlayScreen` (loads UT0.OVR), `Sys_GetResource`, `Sys_GetDevBuffer` | .sdata 800D25AC-800D25E0 (the directory "UT0", the fixed buffers); commons `lastResource`, `mapImagesEnd`, `lastMapResource`, `lastMapResourceEntry` |
-| 13CAC | the controllers and the mouse | 80025504-80026674 | `Sys_InitPads`, `Sys_StopPads`, `Sys_InitMouse`, `Sys_ReleasedButtons`, `Sys_PressedButtons` (with repeat), `func_800258EC` (an empty hook), `Sys_ReadPads` (the action bits), `Sys_GetPadActions`, `func_8002652C`, `Gfx_AddMouseCursor` | .data 800C7654-800C7714 (`padActionMasks`, `repeatActions`, `repeatCounts`); .sdata `resetHeld`; commons `padActions`, `padActionsCopy`; .bss `mouseCursor` |
+| 13CAC | the controllers and the mouse | 80025504-80026674 | `Sys_InitPads`, `Sys_StopPads`, `Sys_InitMouse`, `Sys_ReleasedButtons`, `Sys_PressedButtons` (with repeat), `Sys_PadHook` (an empty hook), `Sys_ReadPads` (the action bits), `Sys_GetPadActions`, `Sys_GetPadActionsCopy`, `Gfx_AddMouseCursor` | .data 800C7654-800C7714 (`padActionMasks`, `repeatActions`, `repeatCounts`); .sdata `resetHeld`; commons `padActions`, `padActionsCopy`; .bss `mouseCursor` |
 | 13CAC | the view | 80026674-80026838 | `Gfx_ResetView` .. `Gfx_IsViewMoved` | - |
 | 13CAC | the layers: colours, rectangles, set-up | 80026838-80027B58 | `Fld_ShowLayers`, `Fld_SetBgColour`, `Fld_ResetWindows`, `Fld_RedrawLayers`, `Fld_FindRect`, `Fld_EnterRect`, `Fld_SetupLayer`, `Fld_PlaceLayer`, `Fld_InitLayerPrims`, `Fld_LoadLayers`, `Fld_InitLayers`, `Fld_SetLayerBorder` | commons `scrollBounds`, `currentRect`, `fldLayerCount`, `bgR`/`bgG`/`bgB`, `partySize` |
 | 13CAC | drawing the layer tiles | 80027B58-8002A0EC | `Fld_DrawLayer` (asm), `Fld_DrawLayerGlow`, `Fld_DrawWorldLayer` | - |
@@ -682,6 +682,62 @@ Suggested file: one, `main.c`.
 | 11D28 | the environments of a frame | 80022E0C-80022FC8 | `Gfx_UpdateDrawArea` (still assembly), `Gfx_PutEnvs` | `drawAreas` |
 
 Suggested file: one, `gfx_screen.c`.
+
+**`ut0` (UT0.OVR): the memory cards and the two editors (lane 133, 2026-12-22; no boundary moved).** Not
+a part of WILDARMS.EXE, but the overlay of four of 8CCB8's menu screens. Banners in the `.c` files (R33);
+one header, `ut0.h`, by group. The `.data` (801BE23C-801BFA20) is one block, still assembly.
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 9AC | erasing, the events pending | 801B09AC-801B0AD4 | `Card_Erase`, `Card_ClearEvents`, `Card_PulseBright`, `Card_ForgetEvents` | `eraseTries`, `pulseFrame` |
+| 9AC | drawing the file screen | 801B0AD4-801B1DB4 | `Card_DrawFileScreen` (still assembly, with a draft) | `cardAskTitles`, `cardMessageRect`, `framePulse*`, `backdropPulse*` |
+| 9AC | opening the events | 801B1DB4-801B20A0 | `Card_OpenEvents`, `Card_CloseEvents` | `cardEvent`, `cardEventsOpen`, `swCard*`, `hwCard*` |
+| 20A0 | the file screen (`MSCREEN_CARD_FILES`) | 801B20A0-801B260C, 801B2830-801B4738 | opening and closing it, its messages (`cardMessages`, `CARDMSG_*`), `Card_WatchCards`, `Card_FileScreenFrame` (`CARDSTATE_*`, `CARDMODE_*`, `CARDMENU_*`) | `cardDirs`, `cardMode`, `cardCursor`, `cardCursorRow`, `chosenCard`, `chosenFile`, `watchStep`, `undeleteFailed`; with the save screen `cardScreenState`, `cardStep`, `cardPick` |
+| 20A0 | Shift-JIS titles | 801B260C-801B2830 | `Card_AsciiToSjis` (the SDK's kanji sample), `Card_TextToSjis` | `asciiTable`, `asciiKTable` |
+| 20A0 | copying and deleting | 801B4738-801B55E0 | `Card_CopyFiles`, `Card_EraseFiles`, a step per frame | `fileOpStep`, `copy*`, `erased*`, `tmpFileName` |
+| 20A0 | the state of a card | 801B55E0-801B599C | `Card_CheckCard`, `Card_GetEvent`, `Card_PollEvents`, `Card_WaitHwEvent` | `cardStatus`, `lastCardEvent`, `infoWaits` |
+| 20A0 | the names of a new game | 801B599C-801B5A48 | `Card_CopyNames`; `func_801B5A40` is empty | `defaultSpellNames`, `defaultCharNames` |
+| 5A48 | the save screen (`MSCREEN_CARD_SAVE`) | 801B5A48-801B8794 | `Card_*SaveScreen*` (`SAVEMODE_*`), `Card_ShowSave`, `Card_PickFirstSave`, `Card_PutSjisNumber`; also the character a new game starts with | `cardSaves`, `startCharOrder` |
+| 8794 | saving and loading | 801B8794-801B98AC | `Card_Save`, `Card_Load` (`saveData_t`) | `saveHeader`, `saveName`, `savePath`, `demoSaveName` |
+| 8794 | drawing | 801B98AC-801B9E5C | `Menu_SetupEditorPrims` (the editors' primitives), `Card_DrawFrame` (the card screens' pulsing frame); `func_801B9E54` is empty | `editorPrims` |
+| 9E5C | both editors | 801B9E5C-801BB41C, 801BBA8C-801BCEAC | `Menu_DrawEditor`, `Menu_EditorInput` (the tools `EDTOOL_*`, the colours and the swatches) | `editorTool`, `editorColour`, `editorMixing`, `editorPulse*`, `editorBackdrops` |
+| 9E5C | the icon editor (`MSCREEN_ICON_EDITOR`) | 801BB41C-801BBA8C, 801BCEAC-801BD438 | `Menu_*IconEditor*` ("Icon", `iconEditorTexts`) | `editorPick`, `editorButtonHover` |
+| 9E5C | the window editor (`MSCREEN_WINDOW_EDITOR`) | 801BD438-801BE23C | `Menu_*WindowEditor*` ("Window", `windowEditorTexts`) | `windowParts`, `windowPreset` |
+
+The rodata breaks cut across the groups: 9AC and 20A0 are both the file screen and the events, and
+8794's `Menu_SetupEditorPrims` belongs with the editors. The original may well have had one file for the
+events and the files of a card, but nothing in the bytes says so.
+
+Suggested files: `card_events.c` (9AC), `card_files.c` (20A0), `card_savescreen.c` (5A48), `card_save.c`
+(8794), `menu_editor.c` (9E5C).
+
+**`3B9C` (OPENING.EXE): the movies and the title (lane 133, 2026-12-22; no boundary moved).** Five banners
+in the `.c` and its header (R33). Text 8014339C-80145C40; the stand-ins at its start take the place of
+main functions that the shared units call. The images of OP0.BIN were expanded to name them.
+
+| group | text | what | data |
+|---|---|---|---|
+| the stand-ins | 8014339C-801433DC | `Fld_GetArea` .. `Menu_LoadText`: main's names, empty | - |
+| the screen and the volume | 801433DC-80143668 | `Snd_SetFadeVol`, `Gfx_InitDisplay`, `Gfx_CopyEnvs`, `Gfx_LoadFont` | `fontImage`, `frameEnvs`, `frameOts`, `printPrims`, `fadeVol` |
+| the title | 80143668-80145498 | `Movie_Start`, `Title_*`, `main` (still assembly, with a draft; its step `OPSTEP_*` in `runFlags`) | `titleImage` ("WILD ARMS" in stone), `promptImage` ("PUSH START BUTTON", lit tile by tile: `promptTiles`), `demoImage` (the badge "DEMO"), `glowImage`, `vabHead`, `vabBody`; `debugCodes`; `*Setting` (pointers into `bootSettings`) |
+| the movie player | 80145498-80145974 | `strSetDefDecEnv` .. `strSync`: the SDK sample's functions, with its names (`TUTO0.C`); `func_8014596C` is empty | `dec`, `Ring_Buff`, `vlcbuf0`/`1`, `imgbuf0`/`1`, `StrWidth`, `StrHeight`, `Rewind_Switch` |
+| the movies | 80145974-80145C40 | `Movie_Open`, `Movie_DecodeNext`, `Movie_Close`, `Movie_StepFrame`, `Movie_SetDispEnv`, by id `MOVIE_OPENING` (WAOP), `MOVIE_DEMO` (WAPROMO), `MOVIE_ENDING` (WAEND) | `movieEnds`, `movieEnd` |
+
+Suggested files: `title.c` (up to `main`) and `movie.c` (the player and the movies). The `.sdata` and
+the `.sbss` do not contradict that cut: the player's `StrWidth`, `StrHeight` close the `.sdata`, and
+`Rewind_Switch` is the only `.sbss` static. They do not prove it either.
+
+**`8F70` (SCUS_946.08): the logos and the start of the next program (lane 133, 2026-12-22; no boundary
+moved).** Banners in the `.c` and its header (R33). Text 80019B90-8001AB7C.
+
+| group | text | what | data |
+|---|---|---|---|
+| the stand-ins | 80019B90-80019BC0 | `Fld_GetArea` .. `Sys_GetResource`: main's names, empty | - |
+| the screen | 80019BC0-80019DF0 | `Gfx_InitDisplay`, `Gfx_CopyEnvs`, `Gfx_LoadFont`: opening's three, at 640x480 | `fontImage`, `frameEnvs`, `frameOts` |
+| the logos | 80019DF0-80019FB4 | `Boot_LoadLogos`, `Boot_Reset`, `Boot_CountFrame` (no caller) | `presentsImage` ("Sony Computer Entertainment America Presents"), `logoImage` (Media.Vision), `curveImage`, `logoAreas`; `presents*`, `logo*`, `curveSpeed` |
+| the boot program | 80019FB4-8001AB7C | `main`: the logos, the file list, the start through LoadExec | `bootFiles` (`bootFile_t`, in the order of main's file ids), `bootDirs`, `bootExts`, `nextBootFile`, `nextFileLoc`, `nextProgram` |
+
+Suggested file: one, `boot.c`.
 
 ## 6. Config and source layout
 

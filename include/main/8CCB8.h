@@ -52,13 +52,19 @@ typedef void (*btlEffectFn_t)( btlCtx_t *ctx, btlEffect_t *rec );
 #define MSCREEN_WINDOW_EDITOR   6       // Menu_OpenWindowEditor (UT0.OVR)
 #define MSCREEN_ARM_UPGRADE     7       // Menu_ArmUpgradeInput (97C70)
 #define MSCREEN_MAGIC_GUILD     8       // Menu_MagicGuildInput (97C70): binding spells
-#define MSCREEN_CARD_SAVE       9       // Card_OpenSaveScreen (UT0.OVR)
+#define MSCREEN_CARD_SAVE       9       // Card_OpenSaveScreen (UT0.OVR); its argument SAVEMODE_*
 #define MSCREEN_RELOAD          10      // Menu_ReloadInput (97C70): "Reload the ammunition?"
 #define MSCREEN_CONTROLLER      11      // "Controller Config." (9E058): the option "Controller"
 #define MSCREEN_MAGIC_MAP       12      // opened by Game_UseMagicMap (Menu_DrawMagicMap, 9E058;
                                         // 9EC7C's Menu_OpenMagicMap)
 #define MSCREEN_SAVER           13      // the screen saver (9EC7C): main() at saverDelay
 #define MSCREEN_BEST_RUNNERS    14      // "Best 5 Runners!!" (9EC7C)
+
+// what MSCREEN_CARD_SAVE is opened for: its first argument, saveScreenMode (invented names, R7).
+// The last item of each menu opens MSCREEN_CARD_FILES
+#define SAVEMODE_START          0       // the start of the game: load, or a new game
+#define SAVEMODE_SAVE           1       // a script (Fld_ScrScreen): save
+#define SAVEMODE_LOAD           2       // the main menu's Options: load
 
 // .data (still asm)
 extern s8               armLuckBonus[8];        // added to an ARM's chance, by Rudy's luck
@@ -184,7 +190,7 @@ fastDrawDef_t *Btl_GetFastDrawDef( s32 id );
 s32  Game_IsFastDrawUsable( s32 id );   // flag 0x1 (RUNF_BATTLE) or 0x2 of the record
 s32  Game_GetFastDrawTarget( s32 id );
 s32  Btl_GetFastDrawClass( s32 id );    // the first byte of id's fastDrawDefs record
-s32  func_8009E090( s32 id );           // the unk_8 of id's record
+s32  Btl_GetFastDrawHitChance( s32 id );           // its hitChance
 s32  Btl_CanPayFastDraw( s32 i );
 s32  Btl_PayFastDraw( btlUnit_t *unit, s32 i );
 void func_8009E154( void );                         // empty
@@ -335,6 +341,6 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 );   // id: MSCREEN_*
 void Menu_LeaveScreen( void );
 s32  Menu_ScreenInput( s32 pad );
 void Menu_DrawScreen( u_long **ot, s32 buf );
-void *func_800A72C0( u_long *ot, void *prim );    // returns the next free primitive
+void *Menu_PrintDebug( u_long *ot, void *prim );    // returns the next free primitive
 
 #endif /* MAIN_8CCB8_H */

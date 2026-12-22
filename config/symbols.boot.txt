@@ -11,14 +11,54 @@ D_800114B8 = 0x800114B8; // force_not_migration:True
 // The image blocks: a CLUT of 0x200 bytes, then the compressed image. The code reaches both
 // halves from one address (the CLUT as the image's address - 0x200), so each block is one object
 // starting at its CLUT; the labels above are their images.
-D_80011740 = 0x80011740;
-D_800137A4 = 0x800137A4;
-D_80014EE0 = 0x80014EE0;
-D_8001780C = 0x8001780C;
+fontImage = 0x80011740;
+presentsImage = 0x800137A4;
+logoImage = 0x80014EE0;
+curveImage = 0x8001780C;
 
 // ===== Game code =====
 // The boot program's main: GCC calls __main at the start of main only.
 main = 0x80019FB4; // type:func
+
+// ===== Functions and globals with invented names (R7; lane 133) =====
+// The same object or role as in WILDARMS.EXE: main's names
+fileExts = 0x8003267C;
+textSpacing = 0x80034798;
+textColour = 0x8003479C;
+dimTextColour = 0x800347A0;
+emptyString = 0x800347A4;
+emptyText = 0x800347A8;
+binExt = 0x800347AC;
+adrExt = 0x800347B4;
+ovrExt = 0x800347BC;
+padHeldLast = 0x80034968;
+padPressed = 0x8003498C;
+padHeld = 0x800349B0;
+frameEnvs = 0x80037728;
+// This program's own
+bootDirs = 0x80011430;
+bootExts = 0x80011478;
+bootFiles = 0x800114B0;
+Gfx_InitDisplay = 0x80019BC0; // type:func
+Gfx_CopyEnvs = 0x80019CA0; // type:func
+Gfx_LoadFont = 0x80019D64; // type:func
+Boot_LoadLogos = 0x80019DF0; // type:func
+Boot_Reset = 0x80019F38; // type:func
+Boot_CountFrame = 0x80019F9C; // type:func
+logoAreas = 0x800326A8;
+cdDevice = 0x800347C4;
+nextBootFile = 0x800348D4;
+bootFilesDone = 0x800348D8;
+nextFileLoc = 0x800348E0;
+presentsBright = 0x80034940;
+logoFade = 0x80034944;
+logoHalfHeight = 0x80034948;
+presentsTime = 0x80034950;
+bootFrames = 0x80034954;
+curveSpeed = 0x8003496C;
+logoTime = 0x80034974;
+frameOts = 0x8003AB90;
+nextProgram = 0x80046F60;
 
 // ===== PsyQ runtime libraries (text 0x8001DF34-0x80032614) =====
 // Identified with the public signature set github.com/lab313ru/psx_psyq_signatures and by comparison with

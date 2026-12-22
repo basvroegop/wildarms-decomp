@@ -1,8 +1,9 @@
-// 8F70.c -- the boot program: main, its display and its file list; placeholder unit name (R7)
-// SYSTEM.CNF starts this program. It shows the logo and the title while it looks up the CD
-// position of every file of the game for WILDARMS.EXE (the table at 0x80011020), writes the
-// setting bytes at 0x80011018, and then starts OPENING.EXE, or WILDARMS.EXE with START held,
-// through LoadExec.
+// 8F70.c -- the boot program: the two logos, the positions of the game's files, and the start of
+// the next program; placeholder unit name (R7)
+// SYSTEM.CNF starts this program. It shows "Sony Computer Entertainment America Presents" and
+// Media.Vision's logo while it looks up the CD position of every file of the game for WILDARMS.EXE
+// (the table at 0x80011020), writes the setting bytes at 0x80011018, and then starts OPENING.EXE,
+// or WILDARMS.EXE with START held, through LoadExec.
 // Main's 11BCC (the system start-up and shut-down) is linked right after it. This file's .sdata
 // has the layout of 10770's. The small functions at its start stand in for main's functions;
 // those that the units it shares with main call carry main's names (reports/units.md, section 9).
@@ -15,37 +16,39 @@
 
 // .sdata, in the order and with the values of 10770's .sdata in main. The strings are named
 // arrays: the .data (still assembly) points at them. Only lzRing, bootSettings, noTexWindow and
-// D_800347C4 have users in this program
+// cdDevice have users in this program; D_80034794 has none in main either
 u8              *lzRing = (u8 *)0x80010000;
 bootSettings_t   *bootSettings = (bootSettings_t *)0x80011018;
 RECT            noTexWindow = { 0, 0, 0, 0 };
 s32             D_80034794 = 0;
-textSpacing_t   D_80034798 = { 8, 10 };
-s32             D_8003479C = 1;
-s32             D_800347A0 = 6;
-char            D_800347A4[] = "";
-char            *D_800347A8 = D_800347A4;
-char            D_800347AC[] = ".BIN";
-char            D_800347B4[] = ".ADR";
-char            D_800347BC[] = ".OVR";
-char            D_800347C4[] = "cdrom:";
+textSpacing_t   textSpacing = { 8, 10 };
+s32             textColour = 1;
+s32             dimTextColour = 6;
+char            emptyString[] = "";
+char            *emptyText = emptyString;
+char            binExt[] = ".BIN";
+char            adrExt[] = ".ADR";
+char            ovrExt[] = ".OVR";
+char            cdDevice[] = "cdrom:";
 
 u8                  sysFlags;     /* .sbss commons: this unit reaches them through $gp */
 u8                  demoMode;
 s32                 D_80034860;
-unkBootFile_t       *D_800348D4;
-s32                 D_800348D8;
-s32                 *D_800348E0;
-s32                 D_80034940;
-s32                 D_80034944;
-s32                 D_80034948;
-s32                 D_80034950;
-s32                 D_80034954;
-u32                 D_80034968;
-s32                 D_8003496C;
-s32                 D_80034974;
-u32                 D_8003498C;
-u32                 D_800349B0;
+bootFile_t       *nextBootFile;
+s32                 bootFilesDone;
+s32                 *nextFileLoc;
+s32                 presentsBright;
+s32                 logoFade;
+s32                 logoHalfHeight;
+s32                 presentsTime;
+s32                 bootFrames;
+u32                 padHeldLast;
+s32                 curveSpeed;
+s32                 logoTime;
+u32                 padPressed;
+u32                 padHeld;
+
+/* ===== The stand-ins for main's functions ===== */
 
 /*
 ================
@@ -115,54 +118,57 @@ void *Sys_GetResource( s32 id )
     return NULL;
 }
 
+/* ===== The screen ===== */
+
 /*
 ================
-func_80019BC0
+Gfx_InitDisplay
 
-Sets up the two display buffers (640x480, interlaced) and clears the frame buffer
+Sets up the environments of the two buffers (both the whole screen: 640x480, interlaced) and clears
+VRAM
 ================
 */
-void func_80019BC0( void )
+void Gfx_InitDisplay( void )
 {
-    SetDefDrawEnv( &D_80037728[0].draw, 0, 0, 640, 480 );
-    SetDefDrawEnv( &D_80037728[1].draw, 0, 0, 640, 480 );
-    SetDefDispEnv( &D_80037728[0].disp, 0, 0, 640, 480 );
-    SetDefDispEnv( &D_80037728[1].disp, 0, 0, 640, 480 );
-    D_80037728[0].draw.dtd = D_80037728[1].draw.dtd = 1;
-    D_80037728[0].draw.dfe = D_80037728[1].draw.dfe = 0;
-    D_80037728[0].draw.isbg = D_80037728[1].draw.isbg = 1;
-    D_80037728[0].disp.isinter = D_80037728[1].disp.isinter = 1;
+    SetDefDrawEnv( &frameEnvs[0].draw, 0, 0, BOOT_SCREEN_W, BOOT_SCREEN_H );
+    SetDefDrawEnv( &frameEnvs[1].draw, 0, 0, BOOT_SCREEN_W, BOOT_SCREEN_H );
+    SetDefDispEnv( &frameEnvs[0].disp, 0, 0, BOOT_SCREEN_W, BOOT_SCREEN_H );
+    SetDefDispEnv( &frameEnvs[1].disp, 0, 0, BOOT_SCREEN_W, BOOT_SCREEN_H );
+    frameEnvs[0].draw.dtd = frameEnvs[1].draw.dtd = 1;
+    frameEnvs[0].draw.dfe = frameEnvs[1].draw.dfe = 0;
+    frameEnvs[0].draw.isbg = frameEnvs[1].draw.isbg = 1;
+    frameEnvs[0].disp.isinter = frameEnvs[1].disp.isinter = 1;
     Sys_ClearVram();
 }
 
 /*
 ================
-func_80019CA0
+Gfx_CopyEnvs
 
-Copies display buffer buf
+Copies the environments of buffer buf, for main to put
 ================
 */
-void func_80019CA0( DISPENV *disp, DRAWENV *draw, s32 buf )
+void Gfx_CopyEnvs( DISPENV *disp, DRAWENV *draw, s32 buf )
 {
-    memcpy( disp, &D_80037728[buf].disp, sizeof( DISPENV ) );
-    memcpy( draw, &D_80037728[buf].draw, sizeof( DRAWENV ) );
+    memcpy( disp, &frameEnvs[buf].disp, sizeof( DISPENV ) );
+    memcpy( draw, &frameEnvs[buf].draw, sizeof( DRAWENV ) );
 }
 
 /*
 ================
-func_80019D64
+Gfx_LoadFont
 
 Loads the font and its CLUT into VRAM at 960,256 and sets up the printer's texture page there
 ================
 */
-void func_80019D64( void )
+void Gfx_LoadFont( void )
 {
     RECT    rect;
 
     setRECT( &rect, 960, 256, 64, 256 );
-    Sys_LzLoadImage( &rect, D_80011740 + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, fontImage + IMAGE_CLUT_SIZE );
     setRECT( &rect, 960, 256, 16, 16 );
-    LoadImage( &rect, (u_long *)D_80011740 );
+    LoadImage( &rect, (u_long *)fontImage );
     Sys_SetFontPage( 960, 256 );
 }
 
@@ -170,13 +176,13 @@ INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011420);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_8001142C);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011430);
+INCLUDE_RODATA("asm/boot/nonmatchings/8F70", bootDirs);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011448);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011474);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011478);
+INCLUDE_RODATA("asm/boot/nonmatchings/8F70", bootExts);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011490);
 
@@ -184,7 +190,7 @@ INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011498);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800114AC);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800114B0);
+INCLUDE_RODATA("asm/boot/nonmatchings/8F70", bootFiles);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800114B8);
 
@@ -246,93 +252,97 @@ INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_8001172C);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_8001173C);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011740);
+INCLUDE_RODATA("asm/boot/nonmatchings/8F70", fontImage);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80011940);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800137A0);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800137A4);
+INCLUDE_RODATA("asm/boot/nonmatchings/8F70", presentsImage);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800139A4);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80014EDC);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80014EE0);
+INCLUDE_RODATA("asm/boot/nonmatchings/8F70", logoImage);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_800150E0);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80017808);
 
-INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_8001780C);
+INCLUDE_RODATA("asm/boot/nonmatchings/8F70", curveImage);
 
 INCLUDE_RODATA("asm/boot/nonmatchings/8F70", D_80017A0C);
 
+/* ===== The logos ===== */
+
 /*
 ================
-func_80019DF0
+Boot_LoadLogos
 
-Loads the three logo images and their CLUTs into VRAM; fade and height are the logo's
-brightness and the title's half height to start from
+Loads the three images of the logos and their CLUTs into VRAM; fade and height are the brightness of
+the publisher's line and the half height of the logo to start from
 ================
 */
-void func_80019DF0( s32 fade, s32 height )
+void Boot_LoadLogos( s32 fade, s32 height )
 {
     RECT    rect;
 
     D_80034860 = 0;
     setRECT( &rect, 640, 0, 128, 96 );
-    Sys_LzLoadImage( &rect, D_800137A4 + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, presentsImage + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 480, 256, 1 );
-    LoadImage( &rect, (u_long *)D_800137A4 );
+    LoadImage( &rect, (u_long *)presentsImage );
     setRECT( &rect, 768, 0, 64, 256 );
-    Sys_LzLoadImage( &rect, D_80014EE0 + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, logoImage + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 481, 256, 1 );
-    LoadImage( &rect, (u_long *)D_80014EE0 );
+    LoadImage( &rect, (u_long *)logoImage );
     setRECT( &rect, 832, 0, 64, 256 );
-    Sys_LzLoadImage( &rect, D_8001780C + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, curveImage + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 482, 256, 1 );
-    LoadImage( &rect, (u_long *)D_8001780C );
-    D_80034940 = fade;
-    D_80034948 = height;
+    LoadImage( &rect, (u_long *)curveImage );
+    presentsBright = fade;
+    logoHalfHeight = height;
 }
 
 /*
 ================
-func_80019F38
+Boot_Reset
 
-Sets up the logo's timers and the title's draw area, and starts the file list at OPENING.EXE
-and the position table at its start
+Sets the logos' times and the draw area of the curve, and starts the file list at OPENING.EXE and
+the position table at its start
 ================
 */
-void func_80019F38( void )
+void Boot_Reset( void )
 {
-    D_80034950 = 210;
-    D_80034974 = 180;
-    D_800326A8[1].y = 284;
-    D_80034954 = 0;
-    D_80034940 = 0;
-    D_80034944 = 0;
-    D_80034948 = 0;
-    D_8003496C = 0;
-    D_800326A8[1].h = 0;
-    D_800348D4 = D_800114B0;
-    D_800348D8 = 0;
-    D_80046F60[0] = '\0';
-    D_800348E0 = (s32 *)fileLocs;
+    presentsTime = 210;
+    logoTime = 180;
+    logoAreas[1].y = 284;
+    bootFrames = 0;
+    presentsBright = 0;
+    logoFade = 0;
+    logoHalfHeight = 0;
+    curveSpeed = 0;
+    logoAreas[1].h = 0;
+    nextBootFile = bootFiles;
+    bootFilesDone = 0;
+    nextProgram[0] = '\0';
+    nextFileLoc = (s32 *)fileLocs;
 }
 
 /*
 ================
-func_80019F9C
+Boot_CountFrame
 
-Counts a frame
+Counts a frame; nothing calls it
 ================
 */
-void func_80019F9C( void )
+void Boot_CountFrame( void )
 {
-    D_80034954++;
+    bootFrames++;
 }
+
+/* ===== The boot program ===== */
 
 // MATCH-PENDING (R17): byte-exact, but only with two locals nothing reads (rect, tile): retail's
 // frame has 8 unused bytes below disp and 0x20 between poly and mode; without them the frame is
@@ -343,10 +353,11 @@ void func_80019F9C( void )
 ================
 main
 
-Shows the logo, then the title, while it looks up the CD position of each file of the list
-(one per frame). Once the list is done and the screen has faded out, it starts the first program
-of the list through LoadExec: OPENING.EXE, or WILDARMS.EXE with START held. START with
-L1+L2+R1+R2+SELECT resets the console instead
+Writes the setting bytes. Then it shows the publisher's line and Media.Vision's logo, which opens
+from a line and then gets its curve. While neither moves, it looks up the CD position of a file of
+the list each frame. Once the list is done and the logo has faded out, it starts OPENING.EXE, or
+WILDARMS.EXE with START held, through LoadExec. START with L1+L2+R1+R2+SELECT resets the console
+instead
 ================
 */
 void main( void )
@@ -370,9 +381,9 @@ void main( void )
 
     exec = 0;
     buf = 0;
-    bootSettings->sysFlags = 0xD8;
+    bootSettings->sysFlags = SYSF_FILES | SYSF_CD | SYSF_CARD_SCREEN | 0x8;
     bootSettings->map = 2;
-    bootSettings->sndFlags = 3;
+    bootSettings->sndFlags = SNDF_SE | SNDF_BGM;
     bootSettings->attract = 0;
     bootSettings->cdAudio = 1;
     bootSettings->debug = 0;
@@ -382,41 +393,43 @@ void main( void )
     demoMode = bootSettings->demo;
     Sys_Init( 1, 0 );
     ResetGraph( 0 );
-    func_80019BC0();
-    func_80019D64();
-    func_80019DF0( 0, 0 );
-    func_80019F38();
+    Gfx_InitDisplay();
+    Gfx_LoadFont();
+    Boot_LoadLogos( 0, 0 );
+    Boot_Reset();
     for ( ;; ) {
-        D_800349B0 = PadRead( 1 );
-        D_8003498C = ( D_80034968 ^ D_800349B0 ) & D_800349B0;
-        D_80034968 = D_800349B0;
-        if ( ( D_8003498C & PADstart ) && ( D_800349B0 & 0x10F ) == 0x10F ) {
+        padHeld = PadRead( 1 );
+        padPressed = ( padHeldLast ^ padHeld ) & padHeld;
+        padHeldLast = padHeld;
+        if ( ( padPressed & PADstart )
+             && ( padHeld & ( PADselect | PADL1 | PADL2 | PADR1 | PADR2 ) )
+                == ( PADselect | PADL1 | PADL2 | PADR1 | PADR2 ) ) {
             break;
         }
         buf ^= 1;
-        ot = D_8003AB90[buf];
+        ot = frameOts[buf];
         ClearOTagR( ot, 512 );
 
-        if ( D_80034950 != 0 ) {
-            D_80034950--;
-            STEP_UP( D_80034940, 128, 1 );
-        } else if ( D_80034940 > 0 ) {
-            STEP_DOWN( D_80034940, 0, 1 );
-        } else if ( D_800326A8[1].y < 125 ) {
-            if ( D_80034974 != 0 ) {
-                D_80034974--;
-            } else if ( D_800348D4->unk_0 < 0 ) {
-                STEP_UP( D_80034944, 128, 1 );
+        if ( presentsTime != 0 ) {
+            presentsTime--;
+            STEP_UP( presentsBright, 128, 1 );
+        } else if ( presentsBright > 0 ) {
+            STEP_DOWN( presentsBright, 0, 1 );
+        } else if ( logoAreas[1].y < 125 ) {
+            if ( logoTime != 0 ) {
+                logoTime--;
+            } else if ( nextBootFile->dir < 0 ) {
+                STEP_UP( logoFade, 128, 1 );
             }
         }
 
-        if ( D_80034940 != 0 ) {
+        if ( presentsBright != 0 ) {
             for ( i = 0; i < 4; i++ ) {
                 s = &sprt[i][buf];
                 SetSprt( s );
                 SetSemiTrans( s, 1 );
                 SetShadeTex( s, 0 );
-                setRGB0( s, D_80034940, D_80034940, D_80034940 );
+                setRGB0( s, presentsBright, presentsBright, presentsBright );
                 s->clut = GetClut( 0, 480 );
             }
             s = &sprt[0][buf];
@@ -440,29 +453,29 @@ void main( void )
             setXY0( s, 256, 238 );
             addPrim( ot, s );
             da = &area[0][buf];
-            SetDrawArea( da, &D_800326A8[0] );
+            SetDrawArea( da, &logoAreas[0] );
             addPrim( ot, da );
             dm = &mode[0][buf];
             SetDrawMode( dm, 0, 0, GetTPage( 1, 1, 640, 0 ), &noTexWindow );
             addPrim( ot, dm );
         }
 
-        if ( D_80034950 == 0 && D_80034940 < 64 ) {
-            if ( D_80034948 < 64 ) {
-                D_80034948++;
+        if ( presentsTime == 0 && presentsBright < 64 ) {
+            if ( logoHalfHeight < 64 ) {
+                logoHalfHeight++;
             }
-            if ( D_80034940 == 0 && D_800326A8[1].y >= 125 ) {
-                D_8003496C++;
-                D_800326A8[1].y -= D_8003496C >> 3;
-                D_800326A8[1].h += D_8003496C >> 3;
+            if ( presentsBright == 0 && logoAreas[1].y >= 125 ) {
+                curveSpeed++;
+                logoAreas[1].y -= curveSpeed >> 3;
+                logoAreas[1].h += curveSpeed >> 3;
             }
             for ( i = 0; i < 2; i++ ) {
                 s = &sprt[4 + i][buf];
                 SetSprt( s );
                 SetSemiTrans( s, 0 );
                 SetShadeTex( s, 0 );
-                setRGB0( s, 128 - D_80034940 - D_80034944, 128 - D_80034940 - D_80034944,
-                         128 - D_80034940 - D_80034944 );
+                setRGB0( s, 128 - presentsBright - logoFade, 128 - presentsBright - logoFade,
+                         128 - presentsBright - logoFade );
                 s->clut = GetClut( 0, 482 );
                 setUV0( s, 0, i * 128 );
                 setWH( s, 256, 128 );
@@ -470,7 +483,7 @@ void main( void )
                 addPrim( ot, s );
             }
             da = &area[1][buf];
-            SetDrawArea( da, &D_800326A8[1] );
+            SetDrawArea( da, &logoAreas[1] );
             addPrim( ot, da );
             dm = &mode[1][buf];
             SetDrawMode( dm, 0, 0, GetTPage( 0, 1, 832, 0 ), &noTexWindow );
@@ -480,49 +493,49 @@ void main( void )
                 SetPolyFT4( p );
                 SetSemiTrans( p, 0 );
                 SetShadeTex( p, 0 );
-                setRGB0( p, 128 - D_80034940 - D_80034944, 128 - D_80034940 - D_80034944,
-                         128 - D_80034940 - D_80034944 );
+                setRGB0( p, 128 - presentsBright - logoFade, 128 - presentsBright - logoFade,
+                         128 - presentsBright - logoFade );
                 p->tpage = GetTPage( 0, 1, 768, 0 );
                 p->clut = GetClut( 0, 481 );
                 setUV4( p, 0, i * 128, 255, i * 128, 0, 127 + i * 128, 255, 127 + i * 128 );
-                setXY4( p, 64 + i * 256, 220 - D_80034948, 320 + i * 256, 220 - D_80034948,
-                        64 + i * 256, 220 + D_80034948, 320 + i * 256, 220 + D_80034948 );
+                setXY4( p, 64 + i * 256, 220 - logoHalfHeight, 320 + i * 256, 220 - logoHalfHeight,
+                        64 + i * 256, 220 + logoHalfHeight, 320 + i * 256, 220 + logoHalfHeight );
                 addPrim( ot, p );
             }
         }
 
-        if ( ( D_80034950 != 0 && D_80034940 == 128 ) || D_800326A8[1].y < 125 ) {
+        if ( ( presentsTime != 0 && presentsBright == 128 ) || logoAreas[1].y < 125 ) {
             for ( ;; ) {
-                if ( D_800348D4->unk_0 != 0
-                     && ( D_800348D4->unk_0 < 0 || !demoMode || D_800348D4->unk_2 != 0 ) ) {
+                if ( nextBootFile->dir != 0
+                     && ( nextBootFile->dir < 0 || !demoMode || nextBootFile->onDemo != 0 ) ) {
                     break;
                 }
-                *D_800348E0 = 0;
-                D_800348D4++;
-                D_800348E0++;
+                *nextFileLoc = 0;
+                nextBootFile++;
+                nextFileLoc++;
             }
-            if ( D_800348D4->unk_0 > 0 ) {
-                Cd_MakePath( D_80046F60, D_80011430[D_800348D4->unk_0], D_800348D4->unk_4,
-                               D_80011478[D_800348D4->unk_1] );
-                if ( !Cd_FindFile( D_80046F60, (CdlLOC *)D_800348E0 ) ) {
-                    *D_800348E0 = 0;
+            if ( nextBootFile->dir > 0 ) {
+                Cd_MakePath( nextProgram, bootDirs[nextBootFile->dir], nextBootFile->name,
+                               bootExts[nextBootFile->ext] );
+                if ( !Cd_FindFile( nextProgram, (CdlLOC *)nextFileLoc ) ) {
+                    *nextFileLoc = 0;
                 }
-                D_800348D8++;
-                D_800348D4++;
-                D_800348E0++;
+                bootFilesDone++;
+                nextBootFile++;
+                nextFileLoc++;
             } else {
-                *D_800348E0 = -1;
-                D_80046F60[0] = '\0';
+                *nextFileLoc = -1;
+                nextProgram[0] = '\0';
             }
         }
 
-        if ( D_80034944 == 128 ) {
+        if ( logoFade == 128 ) {
             exec = 1;
             break;
         }
         DrawSync( 0 );
         VSync( 0 );
-        func_80019CA0( &disp, &draw, buf );
+        Gfx_CopyEnvs( &disp, &draw, buf );
         PutDispEnv( &disp );
         PutDrawEnv( &draw );
         SetDispMask( 1 );
@@ -531,17 +544,17 @@ void main( void )
     ResetGraph( 3 );
     Sys_Quit( 1, 0 );
     if ( exec ) {
-        if ( D_800349B0 & PADstart ) {
-            D_800348D4 = D_800114B8;
+        if ( padHeld & PADstart ) {
+            nextBootFile = &bootFiles[EXE_WILDARMS];
         } else {
-            D_800348D4 = D_800114B0;
+            nextBootFile = &bootFiles[EXE_OPENING];
         }
-        memcpy( D_80046F60, D_800347C4, sizeof( D_800347C4 ) );
-        Cd_MakePath( D_80046F60 + 6, D_80011430[D_800348D4->unk_0], D_800348D4->unk_4,
-                       D_80011478[D_800348D4->unk_1] );
+        memcpy( nextProgram, cdDevice, sizeof( cdDevice ) );
+        Cd_MakePath( nextProgram + 6, bootDirs[nextBootFile->dir], nextBootFile->name,
+                       bootExts[nextBootFile->ext] );
         _96_init();
         EnterCriticalSection();
-        LoadExec( D_80046F60, 0x801FFFF0, 0 );
+        LoadExec( nextProgram, 0x801FFFF0, 0 );
     } else {
         Sys_Reset();
     }

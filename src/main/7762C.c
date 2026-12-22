@@ -418,11 +418,11 @@ Btl_EmitEffects
 
 Every n frames of src (its move's frames left, move.left), starts one effect of kind 0 at
 src's end point with rec's timer as its gfxId; -1 when it starts none (or rec's timer is
-negative). No caller in retail (invented name, R7)
+negative). No caller in retail (invented name, R7).
+guess: rec and src as an effect record and one of its entries (only rec's s16 at +6 and src's
+word at +8 and VECTOR at +0x30 are read, which fits these types; nothing calls it)
 ================
 */
-// guess: rec and src as an effect record and one of its entries (only rec's s16 at +6 and src's
-// word at +8 and VECTOR at +0x30 are read, which fits these types; nothing calls it)
 s32 Btl_EmitEffects( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *src,
                      s32 n )
 {
@@ -1376,6 +1376,8 @@ s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
 /*
 ================
 func_8008A668
+
+The sum of its last two arguments; no caller
 ================
 */
 s32 func_8008A668( s32 arg0, s32 arg1, s32 arg2, s32 arg3 )

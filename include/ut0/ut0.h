@@ -18,15 +18,11 @@
 #include <memory.h>
 #include <strings.h>
 
-// ===== .rodata still assembly: strings whose first users are asm =====
+// Invented names (R7) in this header, unless a line says otherwise
 
-extern char             D_801B0354[];       // "bu%02X:"
-extern char             D_801B035C[];       // "bu%02X:*.*"
-extern char             D_801B0368[];       // "bu%02X:%s"
+/* ===== The memory card ===== */
 
-// ===== the memory card (invented names, R7) =====
-
-// the states of a card (D_801BFA08[card], Card_CheckCard)
+// the state of a card (cardStatus[card], Card_CheckCard)
 #define CARD_NONE               -1          // no card, or too many errors
 #define CARD_UNFORMATTED        50
 #define CARD_READY              100
@@ -46,19 +42,108 @@ extern char             D_801B0368[];       // "bu%02X:%s"
 #define CARD_STEP_DONE          0x63
 #define CARD_STEP_ERROR         100
 
-// ===== .data (still assembly, owners open) =====
+/* ===== The memory card screens ===== */
 
-// One file of a memory card's directory (0x5C bytes; invented names, R7)
+// cardScreenState: what the screen does. The file screen has the first two, the save screen all,
+// and CARD_STEP_DONE when it is to close
+#define CARDSTATE_READ          0           // reads the cards, a step of cardStep each frame
+#define CARDSTATE_MENU          1           // its menu (the file screen: all its input)
+#define CARDSTATE_PICK          2           // a save is picked
+#define CARDSTATE_ASK           3           // "OK to Save?", "Load OK?"
+#define CARDSTATE_RUN           4           // saves or loads (Card_Save, Card_Load)
+#define CARDSTATE_START_CHAR    5           // "Please select a character."
+
+// cardMode: what the file screen is asked to do. The save screen has only CARDMODE_FORMAT and
+// CARDMODE_FORMATTING
+#define CARDMODE_MENU           0           // nothing: the cursor is in the menu or on a card
+#define CARDMODE_FORMAT         1           // asks to format card curCard
+#define CARDMODE_COPY           2           // asks, then copies (Card_CopyFiles)
+#define CARDMODE_COPY_ALL       3
+#define CARDMODE_DELETE         4           // asks, then deletes (Card_EraseFiles)
+#define CARDMODE_DELETE_ALL     5
+#define CARDMODE_PICK           8           // plus one of the four: its file (or card) is picked
+#define CARDMODE_PICK_COPY      10
+#define CARDMODE_PICK_COPY_ALL  11
+#define CARDMODE_PICK_DELETE    12
+#define CARDMODE_PICK_DELETE_ALL 13
+#define CARDMODE_FORMATTING     2           // the save screen: "Formatting slot"
+
+// the file screen's menu (cardCursor in row 0), after its messages, which have the same numbers
+#define CARDMENU_COPY           0
+#define CARDMENU_COPY_ALL       1
+#define CARDMENU_DELETE         2
+#define CARDMENU_DELETE_ALL     3
+#define CARDMENU_UNDELETE       4
+#define CARDMENU_EXIT           5
+
+// the messages of the file screen (cardMessages, Card_ShowMessage), after their texts
+#define CARDMSG_COPY            0           // "Copy save data to another Memory card."
+#define CARDMSG_COPY_ALL        1           // "Copy all save data to another Memory card."
+#define CARDMSG_DELETE          2           // "Delete save data."
+#define CARDMSG_DELETE_ALL      3           // "Delete all save data."
+#define CARDMSG_UNDELETE        4           // "Undelete recently deleted data."
+#define CARDMSG_EXIT            5           // "Exit Memory card management screen."
+#define CARDMSG_TITLE           6           // two blank lines: a file's title is put there
+#define CARDMSG_FORMATTING      7           // "Formatting slot .."
+#define CARDMSG_NO_SECOND_CARD  8           // "No Memory card to copy to!"
+#define CARDMSG_NO_DATA_TO_COPY 9           // "No data to copy!"
+#define CARDMSG_NO_ROOM         10          // "Not enough free blocks on destination Memory card!"
+#define CARDMSG_COPYING         11          // "Copying save data."
+#define CARDMSG_NO_CARD         12          // "No Memory card inserted!"
+#define CARDMSG_NO_DATA_TO_DELETE 13        // "No data to delete!"
+#define CARDMSG_NO_DATA_TO_UNDELETE 14      // "No data to recover!"
+#define CARDMSG_PICK_COPY       15          // "Select save data to copy."
+#define CARDMSG_DELETING        16          // "Deleting save data."
+#define CARDMSG_PICK_DELETE     17          // "Select save data to delete."
+#define CARDMSG_READING         18          // "Reading data from Memory card."
+#define CARDMSG_NOT_FORMATTED   19          // "Slot .. is not formatted."
+
+// the other texts of the card screens (cardTexts), after their texts; [9] and [10] are empty
+#define CARDTEXT_CHECKING       0           // "Checking Memory card."
+#define CARDTEXT_NOT_FORMATTED  1           // "Slot .. not formatted."
+#define CARDTEXT_NO_DATA        2           // " Other Data", "No Data "
+#define CARDTEXT_BUSY           3           // "Now Saving", "Now Loading"
+#define CARDTEXT_CONFIRM        4           // "OK to Save?", "Load OK?"
+#define CARDTEXT_YOUTH          5           // "A wandering youth.": Rudy
+#define CARDTEXT_HUNTER         6           // "A treasure hunter.": Jack
+#define CARDTEXT_GIRL           7           // "A girl from an abbey.": Cecilia
+#define CARDTEXT_PICK_CHAR      8           // "Please select a character."
+#define CARDTEXT_FORMATTING     11          // "Formatting slot .."
+#define CARDTEXT_SAVING         12          // "Now saving."
+#define CARDTEXT_LOADING        13          // "Now loading."
+#define CARDTEXT_SAVE_FAILED    14          // "Save failed!"
+#define CARDTEXT_LOAD_FAILED    15          // "Load failed!"
+#define CARDTEXT_COPY_FAILED    16          // "Copy failed!"
+#define CARDTEXT_DELETE_FAILED  17          // "Delete failed!"
+#define CARDTEXT_UNDELETE       18          // "Undelete"
+#define CARDTEXT_FAILED         19          // "Failed!"
+
+/* ===== The editors ===== */
+
+// editorTool: the tool at work on the image, 1 + its button in editorToolHover (named after what
+// Menu_EditorInput does with the pixels)
+#define EDTOOL_FILL             1           // fills it with the picked colour
+#define EDTOOL_FLIP_X           2           // left and right change places
+#define EDTOOL_FLIP_Y           3           // top and bottom
+#define EDTOOL_TURN             4           // a quarter turn
+#define EDTOOL_UP               5           // a pixel up, round to the other side
+#define EDTOOL_DOWN             6
+#define EDTOOL_LEFT             7
+#define EDTOOL_RIGHT            8
+
+/* ===== Types ===== */
+
+// One file of a memory card's directory (0x5C bytes)
 typedef struct {
     char                name[0x16];         // the file name (Card_EraseFiles)
     u16                 blocks;             // its size in blocks (Card_FindBlockFile)
     char                title[0x20];        // the title's two lines (Card_ShowMessage)
     char                title2[0x20];
     u16                 iconFrames;         // its icon's frames, 1..3 (the header's type & 0xF)
-    u16                 slot;               // its slot in D_801BF2E4 (Card_EraseFiles)
+    u16                 slot;               // its slot in cardSlotsUsed: its icon's place in VRAM
 } cardFile_t;
 
-// One save of a memory card (0x30 bytes; invented names, R7)
+// One save of a memory card (0x30 bytes)
 typedef struct {
     s16                 state;              // 1: in use, 0 empty, -1 unreadable, -2 not looked at
     u8                  minutes;            // the play time: minutes
@@ -68,42 +153,42 @@ typedef struct {
     s32                 party[3];           // the party: a character per place, -1 for none
     u16                 levels[3];          // their levels, less one
     u8                  unk_2A[0x2];
-    u32                 unk_2C;             // scriptBlock.vars[19].n; 0: character 2 shows face 3
-                                            // (Card_DrawSaveScreen)
+    u32                 ceciliaLook;        // scriptBlock.vars[19].n: 0 for Cecilia's other face,
+                                            // as Game_GetCharLook (Card_DrawSaveScreen)
 } cardSave_t;
 
-// A 4-bit 16 x 16 icon in the icon editor's buffers: as words for Gfx_LoadImage/Gfx_StoreImage, and
+// A 4-bit 16 x 16 icon in the editors' buffers: as words for Gfx_LoadImage/Gfx_StoreImage, and
 // as bytes, 8 a row, two pixels each (the low nibble is the left pixel), for Menu_EditorInput's
-// edits (placeholder names, R7)
+// edits
 typedef union {
     u_long              w[0x20];
     u8                  px[0x80];
-} cardIcon_t;
+} editorIcon_t;
 
-// The primitives of the memory card screens and the editors, per frame buffer, in the data
-// block workBuffer (Card_SetupPrims sets them up; placeholder names, R7)
+// The primitives of the editors, per frame buffer, and their image buffers, in the data block
+// workBuffer (Menu_SetupEditorPrims sets them up)
 typedef struct {
-    POLY_FT4            unk_0[2];
-    POLY_FT4            unk_50[2];
-    TILE                unk_A0[2];
-    TILE                unk_C0[2][15];
-    DR_AREA             unk_2A0[2][2];      // the screen's and the preview's drawing areas
-    lineF5_t            unk_2D0[2][6];
-    TILE                unk_450[2];
-    TILE                unk_470[2];         // red
-    TILE                unk_490[2];         // green
-    TILE                unk_4B0[2];         // blue
-    s16                 unk_4D0[15][3];     // the fade: colours 1..15, r, g, b times 32
-    s16                 unk_52A[15][3];     // and their steps (Menu_EditorInput)
-    cardIcon_t       unk_584;            // image buffers: a 4 x 16 icon (Menu_OpenIconEditor)
-    cardIcon_t       unk_604;
-    u_short             unk_684[16];        // and a 16 x 1 CLUT
-    u_short             unk_6A4[16];
-} cardPrims_t;
+    POLY_FT4            canvas[2];          // the icon being edited, eight times its size
+    POLY_FT4            canvasCopy[2];      // and the one behind it, while a tool moves it round
+    TILE                backdropButton[2];  // the button that steps editorBackdrop, in its colour
+    TILE                swatches[2][15];    // the icon's colours 1..15
+    DR_AREA             areas[2][2];        // the drawing areas: the screen, the canvas
+    lineF5_t            frames[2][6];       // the pulsing frames, two lines each (Card_DrawFrame)
+    TILE                partsBackdrop[2];   // behind the window's parts, in editorBackdrop's colour
+    TILE                barR[2];            // the bars of the picked colour's red,
+    TILE                barG[2];            // green
+    TILE                barB[2];            // and blue
+    s16                 fade[15][3];        // EDTOOL_FILL: colours 1..15, r, g, b times 32
+    s16                 fadeStep[15][3];    // and their steps
+    editorIcon_t        icon;               // the icon being edited
+    editorIcon_t        work;               // the tools' result, and what is copied in VRAM
+    u_short             clut[16];           // the icon's colours
+    u_short             workClut[16];       // the colours while they fade, or are copied
+} editorPrims_t;
 
 // The header of a memory card file, its first CARD_HEADER_SIZE bytes (the layout of the card
 // samples' header, bytes only: retail copies the magic byte by byte; member names after the
-// samples' _CARD, invented, R7).
+// samples' _CARD).
 // guess: the member layout follows the SDK card samples' header from memory, not a header file
 // (decision D)
 typedef struct {
@@ -111,15 +196,14 @@ typedef struct {
     u8                  type;               // the icon: 0x11..0x13 for 1..3 frames
     u8                  blocks;             // the size in blocks
     char                title[0x40];        // the title, Shift-JIS (Card_TextToSjis)
-    u8                  unk_44[0x1C];
+    u8                  reserve[0x1C];      // cleared
     u8                  clut[0x20];         // the icon's 16 x 1 CLUT
     u8                  icon[3][0x80];      // and its 4 x 0x30 image, three frames
 } cardHeader_t;
 
 // The save data in the block workBuffer: the save file after its header, 0x1E00 bytes
 // (CARD_BLOCK_SIZE - CARD_HEADER_SIZE)
-// (Card_Save writes it; main's Game_RestoreSave reads it back with the same offsets; invented
-// names, R7)
+// (Card_Save writes it; main's Game_RestoreSave reads it back with the same offsets)
 typedef struct {
     u_long              image[0x80];        // the save's image, 8 x 32 (VRAM 0x382, 0x108)
     u_long              imageClut[8];       // and its CLUT (0x3D0, 0x100)
@@ -133,17 +217,17 @@ typedef struct {
     u8                  unk_14AA[0x2];
     u_long              game[0x11F];        // gameState, the game state
     u_long              settings[4];        // gameSettings, the settings
-    s32                 unk_1938[40];       // gameFlags
-    u_long              unk_19D8[0x80];     // scriptBlock
-    s32                 unk_1BD8[20][2];    // padActionMasks
+    s32                 flags[40];          // gameFlags
+    u_long              script[0x80];       // scriptBlock
+    s32                 padMasks[20][2];    // padActionMasks
     u8                  runnerNames[0x5A];  // runnerNames
-    u8                  unk_1CD2[0x12C];    // cleared
+    u8                  rest[0x12C];        // cleared
 } saveData_t;
 
 // The save data block saveBlock (= workBuffer) as save data
 #define SAVE_DATA       ( (saveData_t *)saveBlock )
 
-// A sprite: its screen rectangle and its texture position (invented name, R7)
+// A sprite: its screen rectangle and its texture position
 typedef struct {
     s16                 x;
     s16                 y;
@@ -151,51 +235,70 @@ typedef struct {
     s16                 h;
     s16                 u;
     s16                 v;
-} cardSprite_t;
+} editorSprite_t;
 
-extern char             *D_801BE23C[64];    // the item names (Card_CopyNames)
-extern char             *D_801BE33C[4];     // the character names
-extern RECT             D_801BE34C[6];      // the title sprites of D_801BE4B0's modes: u, v, w, h
-                                            // (Card_DrawFileScreen reads w and h)
+/* ===== Data ===== */
+
+// .rodata (still assembly): strings of 20A0's that 5A48 reads too
+extern char             cardDeviceFormat[];     // "bu%02X:"
+extern char             cardPatternFormat[];    // "bu%02X:*.*"
+extern char             cardFileFormat[];       // "bu%02X:%s"
+
+// .data, in address order. It is still one assembly block, whose owners are open: 5A48 and 20A0
+// share the card's state, and the editors use 8794's code
+extern char             *defaultSpellNames[64]; // the names a new game starts with
+extern char             *defaultCharNames[4];   // (Card_CopyNames)
+extern RECT             cardAskTitles[6];   // the titles of the questions as sprites, u, v, w, h:
+                                            // [cardMode / 2 - 1] for CARDMODE_COPY and _DELETE,
+                                            // [2] and [3] _COPY_ALL, [4] _DELETE_ALL, [5] _FORMAT
 extern char             *demoSaveName;      // "bu%02X:BASCUS-94609WILDARM%X" (demoMode set)
 extern char             *saveName;          // "bu%02X:BASCUS-94608WILDARM%X"
 extern char             *tmpFileName;       // "bu%02X:__tmp_file"
-extern RECT             D_801BE388;         // the message box (Card_OpenFileScreen)
+extern RECT             cardMessageRect;    // the message box of the file screen
 extern u_short          asciiTable[3][2];   // the sample's ascii_table: the Shift-JIS code of
                                             // '0', 'A' and 'a', and that ASCII code
 extern u_short          asciiKTable[33];    // the sample's ascii_k_table: the Shift-JIS codes
                                             // of the ASCII symbols
-extern s16              D_801BE3E0[3][3];   // the party order per startChar (Card_DrawSaveScreen)
-extern s16              D_801BE3F4[8][3];   // the colours of the icon editor: r, g, b
-extern cardSprite_t     D_801BE424[9];      // the buttons of the window editor: the nine
-                                            // parts of a window (Menu_DrawWindowEditor)
+extern s16              startCharOrder[3][3];   // the order the three characters are drawn in, per
+                                            // startChar: the picked one first
+extern s16              editorBackdrops[8][3];  // the colours behind the edited image: r, g, b
+extern editorSprite_t   windowParts[9];     // the nine parts of a window, as the window editor
+                                            // shows them (windowEditorTexts)
 extern u32              cardEvent;          // the last memory card event, a bit (Card_PollEvents)
 extern s16              cardEventsOpen;     // 1 while the memory card events are open
-extern s16              D_801BE498;
-extern s16              D_801BE49C;
-extern s16              D_801BE4A0;
-extern s16              D_801BE4A4;
-extern s16              D_801BE4A8;
-extern s16              D_801BE4AC;
-extern s16              D_801BE4B0;
-extern s16              D_801BE4B4;         // the save being loaded (Card_Load)
-extern s16              D_801BE4B8;
-extern s16              D_801BE4BC;         // 1 once the yes/no question is answered
+
+// the file screen's colours: the angles of the pulsing frame's r, g, b, and of the backdrop's
+// blue, of its red on one diagonal, and on the other
+extern s16              framePulseR;
+extern s16              framePulseG;
+extern s16              framePulseB;
+extern s16              backdropPulseB;
+extern s16              backdropPulseR;
+extern s16              backdropPulseR2;
+
+extern s16              cardMode;           // CARDMODE_*
+extern s16              cardPick;           // the answer to a question: 0 yes, 1 no; also a wait in
+                                            // frames (formatting), and the number of the save
+                                            // that is written or read (Card_Save, Card_Load)
+extern s16              cardsToCheck;       // the cards still to check, a bit each: 1, 2
+extern s16              cardAnswered;       // 1 once the question is answered
 extern cardHeader_t     saveHeader;         // the header of the save written (Card_Save); its
                                             // CLUT and icon also hold a file's over a copy
                                             // (Card_CopyFiles)
 extern cardFile_t       cardDirs[2][CARD_FILES]; // the directory of each card
 extern char             erasedNames[15][0x16]; // the names of the files erased (Card_EraseFiles)
 extern s16              erasedCount;        // files in erasedNames
-extern s16              erasedCard;         // their card
+extern s16              erasedCard;         // their card; the new file's slot over a copy
 extern s16              cardFilesFound[2];  // files found on each card (Card_FileScreenFrame)
-extern s16              cardFileCounts[2];  // files in each card's cardDirs
-extern s16              D_801BF2E4[2][15];
+extern s16              cardFileCounts[2];  // files in each card's cardDirs; the save screen: the
+                                            // blocks each card has in use
+extern s16              cardSlotsUsed[2][15];   // 1 for a slot with a file's icon (cardFile_t.slot)
 extern struct DIRENTRY  cardDirEntry;       // firstfile's answer (Card_CopyFiles)
 extern char             cardPath[0x10];     // the copy's temporary file name (Card_CopyFiles)
 extern char             savePath[0x28];     // a file name (Card_Load)
 extern char             copyPath[0x28];     // the copy's file name (Card_CopyFiles)
-extern s16              D_801BF3AC;         // a count down, or the file of Card_EraseFiles
+extern s16              curFile;            // the file or save the steps are at; also a wait in
+                                            // frames (Card_EraseFiles)
 extern s16              curCard;            // the card Card_WatchCards checks
 extern long             cardFd;             // its descriptor
 extern long             copyFd;             // the copy's descriptor (Card_CopyFiles)
@@ -209,52 +312,63 @@ extern u_long           hwCardIoe;          // and HwCARD
 extern u_long           hwCardError;
 extern u_long           hwCardTimeout;
 extern u_long           hwCardNew;
-extern s32              D_801BF3E4;
-extern s16              D_801BF3E8;
-extern s16              D_801BF3EC;
-extern s16              D_801BF3F0;
-extern s16              D_801BF3F4;
-extern s16              D_801BF3F8;
-extern s16              D_801BF3FC;
+extern s32              cardCounter;        // the file screen: frames, for the icons' animation;
+                                            // the save screen: the blocks still free
+extern s16              cardCursor;         // the cursor: the menu's item, or a card's file
+extern s16              cardCursorRow;      // its row: 0 the menu, 1 and 2 the cards
+extern s16              chosenFile;         // the file picked to copy or delete
+extern s16              chosenCard;         // and its card
+extern s16              D_801BF3F8;         // set to 5 as cardCursor and never read
+extern s16              D_801BF3FC;         // cleared and never read, as the next two
 extern s16              D_801BF400;
 extern s16              D_801BF404;
 extern cardSave_t       cardSaves[2][CARD_FILES];
-extern cardPrims_t      *cardPrims;
-extern s16              D_801BF9AC;         // the angles of the cursor's pulsing colour
-extern s16              D_801BF9B0;
-extern s16              D_801BF9B4;
-extern s16              D_801BF9B8;
-extern s16              D_801BF9BC;
-extern s16              D_801BF9C0;
-extern s16              D_801BF9C4;
-extern s16              D_801BF9C8;
-extern s16              D_801BF9CC[8];
-extern s16              D_801BF9DC;         // the colour picked in the 4 x 4 grid; the button
-                                            // in D_801BE424 (Menu_DrawWindowEditor)
-extern s16              D_801BF9E0[6];      // the buttons' states: 1 when clicked
-                                            // (Menu_IconEditorFrame)
-extern s16              D_801BF9EC;         // the mouse position on the screen
-extern s16              D_801BF9F0;
-extern s16              D_801BF9F4;
-extern s16              D_801BF9F8;
-extern s16              D_801BFA00;         // 1 when a file could not be restored
-                                            // (Card_FileScreenFrame)
-extern s16              D_801BFA02;
-extern s16              D_801BFA08[4];      // [0], [1] per card, the state of Card_CheckCard:
-                                            // 100 ready, 50 unformatted, -1 none; [2] the
-                                            // first file chosen, [3] the count after it. One
-                                            // object: EU's Card_CopyFiles reads [2] and [3] at
-                                            // +4/+6 from one base (lane 26); the US bytes are
-                                            // the same either way (guess: an array, not a
-                                            // struct)
-extern s16              eraseTries;         // erase retries (Card_Erase)
+
+// the editors
+extern editorPrims_t    *editorPrims;
+extern s16              editorPulseR;       // the angles of the frames' pulsing r, g, b
+extern s16              editorPulseG;
+extern s16              editorPulseB;
+extern s16              editorToolTime;     // the tool's angle or frame
+extern s16              editorTool;         // EDTOOL_*, 0 for none
+extern s16              editorBackdrop;     // the colour behind the image, in editorBackdrops
+extern s16              editorColour;       // the picked colour of the icon, 0..14 for its 1..15
+extern s16              editorMixing;       // 1 while its r, g, b are shown and changed
+extern s16              editorToolHover[8]; // 1 for the tool button under the mouse
+extern s16              editorPick;         // the icon picked (iconEditorTexts), or the part of the
+                                            // window (windowParts)
+extern s16              editorButtonHover[6];   // 1 for the other button under the mouse: [0] takes
+                                            // the picked image, [1] puts it back, [2]..[5] the
+                                            // buttons below
+extern s16              editorMouseX;       // the mouse position on the screen
+extern s16              editorMouseY;
+extern s16              windowPreset;       // the ready-made window style last fetched, 0..3
+extern s16              editorRepeatPhase;  // when the button went down, frames & 7: a held one
+                                            // changes the colour every 8 frames
+
+// the card screens' steps
+extern s16              undeleteFailed;     // 1 when a file could not be restored
+extern s16              cardScreenState;    // CARDSTATE_*
+extern s16              cardStatus[4];      // [0], [1] per card, the state of Card_CheckCard:
+                                            // CARD_* or its step; [2] the first file chosen, [3]
+                                            // the count after it (while the cards are read: -1 once
+                                            // the card has no more files). One object: EU's
+                                            // Card_CopyFiles reads [2] and [3] at +4/+6 from one
+                                            // base (lane 26); the US bytes are the same either way
+                                            // (guess: an array, not a struct)
+extern s16              eraseTries;         // tries: of an erase (Card_Erase), a read, a write, a
+                                            // rename
 extern s16              infoWaits;          // frames waited for the card's info (Card_WatchCards)
 extern s16              pulseFrame;         // a frame counter: the cursor's pulse
                                             // (Card_PulseBright)
-extern s16              D_801BFA16;
-extern s32              D_801BFA18;
-extern s16              D_801BFA1C;
-extern s16              D_801BFA1E;
+extern s16              fileOpStep;         // the step of the question and of Card_CopyFiles and
+                                            // Card_EraseFiles
+extern s32              lastCardEvent;      // the last event there was (Card_GetEvent); never read
+extern s16              watchStep;          // Card_WatchCards' step
+extern s16              cardStep;           // the step within cardScreenState: reading the cards,
+                                            // Card_Save, Card_Load
+
+/* ===== Functions ===== */
 
 //
 // 9AC.c
@@ -303,7 +417,7 @@ void Card_PutSjisNumber( u_char *p, s16 n, s16 oneBased );
 //
 void Card_Save( void );
 void Card_Load( void );
-void Card_SetupPrims( void );
+void Menu_SetupEditorPrims( void );
 void Card_DrawFrame( lineF5_t *line, u_long *ot, menuPanel_t *panel, s32 x, s32 y, s32 w, s32 h,
                     s16 r, s16 g, s16 b );
 

@@ -1,8 +1,10 @@
-// 3B9C.c -- the opening program: main and the movie player around it; placeholder unit name (R7)
-// SCUS_946.08 starts this program. It plays the opening movies from the CD (the PsyQ movie
-// sample's player, TUTO0.C) and shows the title over its images from OP0.BIN. START loads the
+// 3B9C.c -- the opening program: the movies, the title, and the start of the game; placeholder unit
+// name (R7)
+// SCUS_946.08 starts this program. It plays the opening movie from the CD (the PsyQ movie
+// sample's player, TUTO0.C) and shows the title with its images from OP0.BIN. START loads the
 // program file WILDARMS.EXE to 0x80011420 and runs it through Exec; a button combination leaves
-// through LoadExec of MAINMENU, or through the BIOS reset (Sys_Reset).
+// through LoadExec of MAINMENU, or through the BIOS reset (Sys_Reset). WILDARMS.EXE comes back here
+// for the ending movie.
 // Main's 11BCC (the system start-up and shut-down) is linked right after it. This file's .sdata
 // has the layout of 10770's. The small functions at its start stand in for main's functions;
 // those that the units it shares with main call carry main's names (reports/units.md, section 9).
@@ -14,52 +16,55 @@
 #include "opening/3B9C.h"
 
 // .sdata, in the order and with the values of 10770's .sdata in main, then this program's own.
-// The strings are named arrays: the .data (still assembly) points at them
+// The strings are named arrays: the .data (still assembly) points at them. D_801767C8 has no user,
+// in main either
 u8              *lzRing = (u8 *)0x80010000;
 bootSettings_t   *bootSettings = (bootSettings_t *)0x80011018;
 RECT            noTexWindow = { 0, 0, 0, 0 };
 s32             D_801767C8 = 0;
-textSpacing_t   D_801767CC = { 8, 10 };
-s32             D_801767D0 = 1;
-s32             D_801767D4 = 6;
-char            D_801767D8[] = "";
-char            *D_801767DC = D_801767D8;
-char            D_801767E0[] = ".BIN";
-char            D_801767E8[] = ".ADR";
-char            D_801767F0[] = ".OVR";
-s32             D_801767F8[1] = { 0 };
-s32             D_801767FC[1] = { 1 };
-char            D_80176800[] = "OP0";
-s32             D_80176804 = 0;
-s32             D_80176808 = 0;
+textSpacing_t   textSpacing = { 8, 10 };
+s32             textColour = 1;
+s32             dimTextColour = 6;
+char            emptyString[] = "";
+char            *emptyText = emptyString;
+char            binExt[] = ".BIN";
+char            adrExt[] = ".ADR";
+char            ovrExt[] = ".OVR";
+s32             debugCodePos[1] = { 0 };
+s32             debugCodeResults[1] = { 1 };
+char            op0FileName[] = "OP0";
+s32             StrWidth = 0;
+s32             StrHeight = 0;
 
 u8                  sysFlags;     /* .sbss commons: this unit reaches them through $gp */
-s32                 runFlags;     // here the step of main and of the movie, not RUNF_* flags
+s32                 runFlags;     // here OPSTEP_*, not main's RUNF_* flags
 u8                  sndFlags;
 u8                  cdAudio;
 volatile u32        frameStep;     // volatile: two loads in one argument list (Menu_RunMainMenu)
-s32                 D_80176858;     // 3B9C's own .sbss, still asm: a tentative definition so far
-u8                  *D_8017691C;
-u8                  *D_80176920;
-u8                  *D_80176928;
-u8                  *D_80176930;
-u8                  *D_80176934;
-u8                  *D_80176938;
-u8                  *D_8017693C;
-u8                  *D_80176940;
-u8                  *D_80176944;
-u32                 D_80176960;
-s32                 D_801769B8;
+s32                 Rewind_Switch;  // 3B9C's own .sbss, still asm: a tentative definition so far
+u8                  *attractSetting;
+u8                  *debugSetting;
+u8                  *demoSetting;
+u8                  *endingSetting;
+u8                  *titleImage;
+u8                  *promptImage;
+u8                  *demoImage;
+u8                  *glowImage;
+u8                  *glowClutAnim;
+u32                 movieEnd;
+s32                 titleBright;
 s32                 D_801769BC;
-s16                 D_801769D4;
-u32                 D_801769D8;
-u32                 D_801769F4;
-s32                 D_801769FC;
-s32                 D_80176A08;
-u32                 D_80176A20;
+s16                 fadeVol;
+u32                 padHeldLast;
+u32                 padPressed;
+s32                 promptTilesLit;
+s32                 promptGlow;
+u32                 padHeld;
 s32                 D_80176A24;
-u8                  *D_80176A30;
-u8                  *D_80176A3C;
+u8                  *vabBody;
+u8                  *vabHead;
+
+/* ===== The stand-ins for main's functions ===== */
 
 /*
 ================
@@ -99,7 +104,7 @@ void Fld_ReloadMap( void )
 ================
 Sys_InitPads
 
-Stands in for main's Sys_InitPads, the mouse set-up
+Stands in for main's Sys_InitPads
 ================
 */
 void Sys_InitPads( void )
@@ -110,7 +115,7 @@ void Sys_InitPads( void )
 ================
 Sys_StopPads
 
-Stands in for main's Sys_InitMouse
+Stands in for main's Sys_StopPads
 ================
 */
 void Sys_StopPads( void )
@@ -152,93 +157,98 @@ s32 Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     return 0;
 }
 
+/* ===== The screen and the volume ===== */
+
 /*
 ================
-func_801433DC
+Snd_SetFadeVol
 
-Sets the master volume
+Sets the master volume, and keeps it for the fade after a movie
 ================
 */
-void func_801433DC( s16 vol )
+void Snd_SetFadeVol( s16 vol )
 {
-    D_801769D4 = vol;
+    fadeVol = vol;
     SsSetMVol( vol, vol );
 }
 
 /*
 ================
-func_80143408
+Gfx_InitDisplay
 
-Sets up the two display buffers (512x480, interlaced) and clears the frame buffer
+Sets up the environments of the two buffers (both the whole screen: 512x480, interlaced) and clears
+VRAM
 ================
 */
-void func_80143408( void )
+void Gfx_InitDisplay( void )
 {
-    SetDefDrawEnv( &D_801CF5E8[0].draw, 0, 0, 512, 480 );
-    SetDefDrawEnv( &D_801CF5E8[1].draw, 0, 0, 512, 480 );
-    SetDefDispEnv( &D_801CF5E8[0].disp, 0, 0, 512, 480 );
-    SetDefDispEnv( &D_801CF5E8[1].disp, 0, 0, 512, 480 );
-    D_801CF5E8[0].draw.dtd = D_801CF5E8[1].draw.dtd = 1;
-    D_801CF5E8[0].draw.dfe = D_801CF5E8[1].draw.dfe = 0;
-    D_801CF5E8[0].draw.isbg = D_801CF5E8[1].draw.isbg = 1;
-    D_801CF5E8[0].disp.isinter = D_801CF5E8[1].disp.isinter = 1;
+    SetDefDrawEnv( &frameEnvs[0].draw, 0, 0, TITLE_SCREEN_W, TITLE_SCREEN_H );
+    SetDefDrawEnv( &frameEnvs[1].draw, 0, 0, TITLE_SCREEN_W, TITLE_SCREEN_H );
+    SetDefDispEnv( &frameEnvs[0].disp, 0, 0, TITLE_SCREEN_W, TITLE_SCREEN_H );
+    SetDefDispEnv( &frameEnvs[1].disp, 0, 0, TITLE_SCREEN_W, TITLE_SCREEN_H );
+    frameEnvs[0].draw.dtd = frameEnvs[1].draw.dtd = 1;
+    frameEnvs[0].draw.dfe = frameEnvs[1].draw.dfe = 0;
+    frameEnvs[0].draw.isbg = frameEnvs[1].draw.isbg = 1;
+    frameEnvs[0].disp.isinter = frameEnvs[1].disp.isinter = 1;
     Sys_ClearVram();
 }
 
 /*
 ================
-func_801434E8
+Gfx_CopyEnvs
 
-Copies display buffer buf and centres the geometry on ofs
+Copies the environments of buffer buf, for main to put, and centres the geometry on ofs
 ================
 */
-void func_801434E8( DISPENV *disp, DRAWENV *draw, s32 buf, DVECTOR *ofs )
+void Gfx_CopyEnvs( DISPENV *disp, DRAWENV *draw, s32 buf, DVECTOR *ofs )
 {
-    memcpy( disp, &D_801CF5E8[buf].disp, sizeof( DISPENV ) );
-    memcpy( draw, &D_801CF5E8[buf].draw, sizeof( DRAWENV ) );
+    memcpy( disp, &frameEnvs[buf].disp, sizeof( DISPENV ) );
+    memcpy( draw, &frameEnvs[buf].draw, sizeof( DRAWENV ) );
     SetGeomOffset( ofs->vx, ofs->vy );
     SetGeomScreen( 512 );
 }
 
 /*
 ================
-func_801435DC
+Gfx_LoadFont
 
 Loads the font and its CLUT into VRAM at 960,256 and sets up the printer's texture page there
 ================
 */
-void func_801435DC( void )
+void Gfx_LoadFont( void )
 {
     RECT    rect;
 
     setRECT( &rect, 960, 256, 64, 256 );
-    Sys_LzLoadImage( &rect, D_80140004 + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, fontImage + IMAGE_CLUT_SIZE );
     setRECT( &rect, 960, 256, 16, 16 );
-    LoadImage( &rect, (u_long *)D_80140004 );
+    LoadImage( &rect, (u_long *)fontImage );
     Sys_SetFontPage( 960, 256 );
 }
 
+/* ===== The title ===== */
+
 /*
 ================
-func_80143668
+Movie_Start
 
-Starts movie id
+Starts movie id (MOVIE_*)
 ================
 */
-void func_80143668( s32 id )
+void Movie_Start( s32 id )
 {
-    runFlags = 0x80;
-    func_80145974( &streamLocs[id], D_8015F4E8[id], id );
+    runFlags = OPSTEP_MOVIE;
+    Movie_Open( &streamLocs[id], movieEnds[id], id );
 }
 
 /*
 ================
-func_801436AC
+Title_ToneClut
 
-Tones n colours of clut by step towards a sepia of their grey, into D_80176A40
+Tones n colours of clut by step towards a sepia of their grey, into tonedClut, and returns that
 ================
 */
-u16 *func_801436AC( u16 *clut, s32 n, s32 step )
+u16 *Title_ToneClut( u16 *clut, s32 n, s32 step )
 {
     u16     *dst;
     s32     i;
@@ -249,7 +259,7 @@ u16 *func_801436AC( u16 *clut, s32 n, s32 step )
     s32     tg;
     s32     tb;
 
-    dst = D_80176A40;
+    dst = tonedClut;
     for ( i = 0; i < n; i++ ) {
         r = *clut & 0x1F;
         g = ( *clut >> 5 ) & 0x1F;
@@ -295,30 +305,30 @@ u16 *func_801436AC( u16 *clut, s32 n, s32 step )
         }
         *dst++ = r | ( g << 5 ) | ( b << 10 ) | ( *clut++ & 0x8000 );
     }
-    return D_80176A40;
+    return tonedClut;
 }
 
 /*
 ================
-func_80143820
+Title_ToneImages
 
-Tones the CLUTs of the first three images by step and loads them
+Tones the CLUTs of the title, the prompt and the badge by step and loads them; nothing calls it
 ================
 */
-void func_80143820( s32 step )
+void Title_ToneImages( s32 step )
 {
     RECT    rect;
     u16     *clut;
 
-    clut = func_801436AC( (u16 *)D_80176934, 256, step );
+    clut = Title_ToneClut( (u16 *)titleImage, 256, step );
     setRECT( &rect, 0, 483, 256, 1 );
     LoadImage( &rect, (u_long *)clut );
     DrawSync( 0 );
-    clut = func_801436AC( (u16 *)D_80176938, 256, step );
+    clut = Title_ToneClut( (u16 *)promptImage, 256, step );
     setRECT( &rect, 0, 482, 256, 1 );
     LoadImage( &rect, (u_long *)clut );
     DrawSync( 0 );
-    clut = func_801436AC( (u16 *)D_8017693C, 256, step );
+    clut = Title_ToneClut( (u16 *)demoImage, 256, step );
     setRECT( &rect, 0, 481, 256, 1 );
     LoadImage( &rect, (u_long *)clut );
     DrawSync( 0 );
@@ -326,57 +336,58 @@ void func_80143820( s32 step )
 
 /*
 ================
-func_80143904
+Title_Open
 
-Loads the four title images of OP0 and their CLUTs into VRAM, starts the title music, and
-clears D_801DCAD0; fade and arg1 are D_801769B8's and D_801769BC's start
+Loads the four images of the title and their CLUTs into VRAM, starts its music, and clears the
+prompt; bright and arg1 are titleBright's and D_801769BC's start
 ================
 */
-void func_80143904( s32 fade, s32 arg1 )
+void Title_Open( s32 bright, s32 arg1 )
 {
     RECT    rect;
     s32     i;
     s32     j;
 
-    runFlags = 0;
+    runFlags = OPSTEP_TITLE;
     setRECT( &rect, 640, 0, 256, 480 );
-    Sys_LzLoadImage( &rect, D_80176934 + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, titleImage + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 483, 256, 1 );
-    LoadImage( &rect, (u_long *)D_80176934 );
+    LoadImage( &rect, (u_long *)titleImage );
     setRECT( &rect, 896, 0, 64, 16 );
-    Sys_LzLoadImage( &rect, D_80176938 + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, promptImage + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 482, 256, 1 );
-    LoadImage( &rect, (u_long *)D_80176938 );
+    LoadImage( &rect, (u_long *)promptImage );
     setRECT( &rect, 896, 16, 16, 48 );
-    Sys_LzLoadImage( &rect, D_8017693C + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, demoImage + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 481, 256, 1 );
-    LoadImage( &rect, (u_long *)D_8017693C );
+    LoadImage( &rect, (u_long *)demoImage );
     setRECT( &rect, 960, 0, 64, 64 );
-    Sys_LzLoadImage( &rect, D_80176940 + IMAGE_CLUT_SIZE );
+    Sys_LzLoadImage( &rect, glowImage + IMAGE_CLUT_SIZE );
     setRECT( &rect, 0, 480, 256, 1 );
-    LoadImage( &rect, (u_long *)D_80176940 );
-    D_801769B8 = fade;
+    LoadImage( &rect, (u_long *)glowImage );
+    titleBright = bright;
     D_801769BC = arg1;
-    Snd_PlayMusic( 0x80001 );
-    func_801433DC( 127 );
+    Snd_PlayMusic( SND_XA | 1 );
+    Snd_SetFadeVol( SND_VOL_MAX );
     D_80176A24 = 1;
-    D_801769FC = 0;
-    D_80176A08 = 0;
+    promptTilesLit = 0;
+    promptGlow = 0;
     for ( i = 0; i < 4; i++ ) {
         for ( j = 31; j >= 0; j-- ) {
-            D_801DCAD0[i][j] = 0;
+            promptTiles[i][j] = 0;
         }
     }
 }
 
 /*
 ================
-func_80143AE8
+Title_ResetView
 
-Resets the view: no rotation, 512 in front of the camera, unit scale, the screen centre
+Resets the badge's view: no rotation, 512 in front of the camera, twice its size, at the lower
+right of the screen
 ================
 */
-void func_80143AE8( SVECTOR *rot, VECTOR *trans, VECTOR *scale, DVECTOR *ofs )
+void Title_ResetView( SVECTOR *rot, VECTOR *trans, VECTOR *scale, DVECTOR *ofs )
 {
     rot->vz = 0;
     rot->vy = 0;
@@ -393,29 +404,29 @@ void func_80143AE8( SVECTOR *rot, VECTOR *trans, VECTOR *scale, DVECTOR *ofs )
 
 /*
 ================
-func_80143B28
+Title_StepDebugCodes
 
-Steps the button sequences with the buttons pressed this frame; returns the value of the
-sequence that pressed completes, 0 for none
+Steps the button sequences with the buttons pressed this frame, not in the demo version; returns
+the result of the one they complete, 0 for none
 ================
 */
-s32 func_80143B28( u32 pressed )
+s32 Title_StepDebugCodes( u32 pressed )
 {
     s32     i;
     s32     ret;
 
     ret = 0;
-    if ( *D_80176928 == 0 && pressed != 0 ) {
+    if ( *demoSetting == 0 && pressed != 0 ) {
         for ( i = 0; i < 1; i++ ) {
-            if ( pressed & D_8015F4F4[i][D_801767F8[i]] ) {
-                D_801767F8[i]++;
-                if ( D_8015F4F4[i][D_801767F8[i]] == -1 ) {
-                    D_801767F8[i] = 0;
-                    ret = D_801767FC[i];
+            if ( pressed & debugCodes[i][debugCodePos[i]] ) {
+                debugCodePos[i]++;
+                if ( debugCodes[i][debugCodePos[i]] == -1 ) {
+                    debugCodePos[i] = 0;
+                    ret = debugCodeResults[i];
                     break;
                 }
             } else {
-                D_801767F8[i] = 0;
+                debugCodePos[i] = 0;
             }
         }
     }
@@ -424,50 +435,50 @@ s32 func_80143B28( u32 pressed )
 
 /*
 ================
-func_80143BD8
+Title_OpenVab
 
 Opens the VAB of OP0 and transfers it to the sound memory
 ================
 */
-void func_80143BD8( void )
+void Title_OpenVab( void )
 {
-    vabIds[0] = SsVabOpenHead( D_80176A3C, -1 );
-    vabIds[0] = SsVabTransBody( D_80176A30, vabIds[0] );
+    vabIds[0] = SsVabOpenHead( vabHead, -1 );
+    vabIds[0] = SsVabTransBody( vabBody, vabIds[0] );
     SsVabTransCompleted( SS_WAIT_COMPLETED );
     vabCount = 1;
 }
 
 /*
 ================
-func_80143C38
+Title_CloseVab
 
-Closes the VAB of func_80143BD8
+Closes the VAB that Title_OpenVab opened
 ================
 */
-void func_80143C38( void )
+void Title_CloseVab( void )
 {
     SsVabClose( vabIds[0] );
 }
 
 /*
 ================
-func_80143C60
+Title_FadeOut
 
 Fades the title down by 2; returns its brightness
 ================
 */
-s32 func_80143C60( void )
+s32 Title_FadeOut( void )
 {
-    if ( D_801769B8 > 0 ) {
-        D_801769B8 -= 2;
-        if ( D_801769B8 < 0 ) {
-            D_801769B8 = 0;
+    if ( titleBright > 0 ) {
+        titleBright -= 2;
+        if ( titleBright < 0 ) {
+            titleBright = 0;
         }
     }
-    return D_801769B8;
+    return titleBright;
 }
 
-INCLUDE_RODATA("asm/opening/nonmatchings/3B9C", D_80140004);
+INCLUDE_RODATA("asm/opening/nonmatchings/3B9C", fontImage);
 
 INCLUDE_RODATA("asm/opening/nonmatchings/3B9C", D_80142064);
 
@@ -476,25 +487,25 @@ INCLUDE_RODATA("asm/opening/nonmatchings/3B9C", D_80142064);
 // delay slots) in three places. Open, in order:
 // - Group B (AGENTS.md, "Ongebruikte stackgebieden"): retail's frame has three areas nothing
 //   reads: 8 bytes below disp (as in boot's main), 0x50 bytes after title (a fifth pair of
-//   quads?) and 0x38 bytes below logo. The draft holds them with three unused locals, so even
+//   quads?) and 0x38 bytes below badge. The draft holds them with three unused locals, so even
 //   byte-exact it is MATCH-PENDING (R17).
 // - runFlags must be unsigned: retail switches on runFlags & 0x7F with equality tests only
 //   and compares runFlags < 100 with sltiu. Both come out so only from an unsigned object;
 //   main's 10770.h declares it s32 (main itself only tests bits of it). With u32 in 10770.h and
 //   10770.c every C function of main still matches (tried); a request for the header lane.
 // - Register walls: the first block (retail keeps bootSettings in $v1 and stores semi first, in
-//   the load delay); the star search (retail has k in $s3 and &D_801DCAD0 in $s1, mine the other
-//   way round, and fills the delay slot of the D_801769FC test from the fall-through).
+//   the load delay); the tile search (retail has k in $s3 and &promptTiles in $s1, mine the other
+//   way round, and fills the delay slot of the promptTilesLit test from the fall-through).
 //   Tried: statement order of the first block and of semi = 0, declaration order of the loop
 //   counters, a separate row/column pair for the search.
 //   Lane 66: sched1 moves semi = 0 (a pseudo that crosses calls, so free to move) down into the
 //   load delay of sysFlags, wherever it stands in the first block; retail's store stays first,
 //   so something in retail's source ties it there. In the search retail gives the hoisted
-//   invariants (&D_801DCAD0, the row) the lower registers and the counters k, l the higher:
+//   invariants (&promptTiles, the row) the lower registers and the counters k, l the higher:
 //   global-alloc ranks the counters lower in retail. Tried also: k counting down.
 //   With u32 for runFlags the permuter score drops from 1335 to 530.
-// The images and sounds in OP0.BIN, which main loads to 0x80080000 (placeholder name, R7)
-static u8 *const D_80142068[] = {
+// The images and sounds in OP0.BIN, which main loads to OP0_BUFFER
+static u8 *const op0Data[] = {
     (u8 *)0x80080000, (u8 *)0x800AED74, (u8 *)0x800AF36C, (u8 *)0x800AFCDC,
     (u8 *)0x800B0328, (u8 *)0x800B0740, (u8 *)0x800B1360,
 };
@@ -503,11 +514,13 @@ static u8 *const D_80142068[] = {
 ================
 main
 
-Plays the opening movies, then shows the title (four images of OP0, the button prompt that
-sparkles in, the logo and the frame) until START. START loads the program file WILDARMS.EXE
-to 0x80011420 and runs it through Exec. START with L1+L2+R1+R2+SELECT (START+SELECT while
-setting byte 7 has bit 0x2) leaves through LoadExec of MAINMENU, or through the BIOS reset. The
-button sequence D_8015F4F4 toggles a debug mode, in which the pad moves the logo's view
+Plays the opening movie, or the one that bootSettings ask for, then shows the title (the stone,
+"PUSH START BUTTON", which appears tile by tile, and in the demo version its badge) until START.
+START loads the program file WILDARMS.EXE to 0x80011420 and runs it through Exec. When the title's
+music ends without START, the opening movie plays again, or WILDARMS.EXE runs with attract set.
+START with L1+L2+R1+R2+SELECT (START+SELECT with DEMOF_DISC) leaves through LoadExec of MAINMENU,
+or through the BIOS reset. The button sequence debugCodes toggles a debug mode, in which the pad
+moves the badge's view
 ================
 */
 void main( void )
@@ -519,9 +532,9 @@ void main( void )
     POLY_FT4        title[2 * 2][2];
     POLY_FT4        unused[2];      // R17: never used; retail has 0x50 unused bytes here
     POLY_FT4        prompt[4 * 32 + 1][2];
-    POLY_FT4        frame[2];
+    POLY_FT4        glow[2];
     u8              unused2[0x38];  // R17: never used; retail has 0x38 unused bytes here
-    POLY_FT4        logo[1][2];
+    POLY_FT4        badge[1][2];
     SVECTOR         v0;
     SVECTOR         v1;
     SVECTOR         v2;
@@ -553,10 +566,10 @@ void main( void )
     sysFlags = bootSettings->sysFlags;
     sndFlags = bootSettings->sndFlags;
     cdAudio = bootSettings->cdAudio;
-    D_8017691C = &bootSettings->attract;
-    D_80176920 = &bootSettings->debug;
-    D_80176930 = &bootSettings->ending;
-    D_80176928 = &bootSettings->demo;
+    attractSetting = &bootSettings->attract;
+    debugSetting = &bootSettings->debug;
+    endingSetting = &bootSettings->ending;
+    demoSetting = &bootSettings->demo;
     Sys_Init( 1, 0 );
     ResetGraph( 0 );
     Cd_InitFiles();
@@ -565,112 +578,113 @@ void main( void )
             do {
                 Cd_Seek( &sysFileIds[SYS_OP0] );
             } while ( Cd_Wait( 0 ) < 0 );
-            Cd_Read( &sysFileIds[SYS_OP0], (u_long *)0x80080000, 0x40000 );
+            Cd_Read( &sysFileIds[SYS_OP0], (u_long *)OP0_BUFFER, 0x40000 );
         } while ( Cd_Wait( 1 ) < 0 );
     } else {
-        Cd_ReadHost( D_80176800, D_8015F4C4, (void *)0x80080000, 0x40000 );
+        Cd_ReadHost( op0FileName, fileExts[2], (void *)OP0_BUFFER, 0x40000 );
     }
-    D_80176934 = D_80142068[0];
-    D_80176938 = D_80142068[1];
-    D_8017693C = D_80142068[2];
-    D_80176940 = D_80142068[3];
-    D_80176944 = D_80142068[4];
-    D_80176A3C = D_80142068[5];
-    D_80176A30 = D_80142068[6];
-    func_80143BD8();
+    titleImage = op0Data[0];
+    promptImage = op0Data[1];
+    demoImage = op0Data[2];
+    glowImage = op0Data[3];
+    glowClutAnim = op0Data[4];
+    vabHead = op0Data[5];
+    vabBody = op0Data[6];
+    Title_OpenVab();
     Snd_SetupSfxTables( 1, 1 );
-    func_80143408();
-    func_801435DC();
-    D_801769F4 = 0;
-    D_801769D8 = 0;
-    D_80176A20 = 0;
-    func_80143AE8( &rot, &trans, &scale, &ofs );
+    Gfx_InitDisplay();
+    Gfx_LoadFont();
+    padPressed = 0;
+    padHeldLast = 0;
+    padHeld = 0;
+    Title_ResetView( &rot, &trans, &scale, &ofs );
     buf = 0;
     count = 0;
-    if ( *D_80176930 ) {
-        *D_80176930 = 0;
-        if ( *D_80176928 ) {
-            func_80143668( 1 );
+    if ( *endingSetting ) {
+        *endingSetting = 0;
+        if ( *demoSetting ) {
+            Movie_Start( MOVIE_DEMO );
         } else {
-            func_80143668( 2 );
+            Movie_Start( MOVIE_ENDING );
         }
-    } else if ( *D_8017691C == 0 && !( *D_80176928 & 0x2 ) && *(u_long *)streamLocs != 0 ) {
-        func_80143668( 0 );
+    } else if ( *attractSetting == 0 && !( *demoSetting & DEMOF_DISC )
+                && *(u_long *)streamLocs != 0 ) {
+        Movie_Start( MOVIE_OPENING );
     } else {
-        func_80143904( 0, 255 );
+        Title_Open( 0, 255 );
     }
     Gfx_ClearClutAnims();
-    Gfx_StartClutAnim( D_80176944, 0, 480, 16, 1 );
+    Gfx_StartClutAnim( glowClutAnim, 0, 480, 16, 1 );
     for ( ;; ) {
-        D_80176A20 = PadRead( 1 );
-        D_801769F4 = ( D_801769D8 ^ D_80176A20 ) & D_80176A20;
-        D_801769D8 = D_80176A20;
-        if ( *D_80176928 & 0x2 ) {
-            if ( ( D_80176A20 & ( PADstart | PADselect ) ) == ( PADstart | PADselect ) ) {
+        padHeld = PadRead( 1 );
+        padPressed = ( padHeldLast ^ padHeld ) & padHeld;
+        padHeldLast = padHeld;
+        if ( *demoSetting & DEMOF_DISC ) {
+            if ( ( padHeld & ( PADstart | PADselect ) ) == ( PADstart | PADselect ) ) {
                 break;
             }
-        } else if ( ( D_801769F4 & PADstart )
-                    && ( D_80176A20 & ( PADselect | PADL1 | PADL2 | PADR1 | PADR2 ) )
+        } else if ( ( padPressed & PADstart )
+                    && ( padHeld & ( PADselect | PADL1 | PADL2 | PADR1 | PADR2 ) )
                        == ( PADselect | PADL1 | PADL2 | PADR1 | PADR2 ) ) {
             break;
         }
         buf ^= 1;
-        code = func_80143B28( D_801769F4 );
+        code = Title_StepDebugCodes( padPressed );
         if ( code ) {
-            D_801769F4 = 0;
+            padPressed = 0;
             if ( code & 0x1 ) {
-                *D_80176920 ^= 1;
+                *debugSetting ^= 1;
             } else if ( code & 0x2 ) {
-                *D_80176928 ^= 1;
+                *demoSetting ^= 1;
                 Sys_ClearVram();
-                func_80145AAC();
-                func_80143904( 0, 255 );
+                Movie_Close();
+                Title_Open( 0, 255 );
             }
         }
-        if ( *D_80176920 & 0x1 ) {
-            if ( D_80176A20 & PADLleft ) {
+        if ( *debugSetting & 0x1 ) {
+            if ( padHeld & PADLleft ) {
                 ofs.vx -= 2;
             }
-            if ( D_80176A20 & PADLright ) {
+            if ( padHeld & PADLright ) {
                 ofs.vx += 2;
             }
-            if ( D_80176A20 & PADLup ) {
+            if ( padHeld & PADLup ) {
                 ofs.vy -= 2;
             }
-            if ( D_80176A20 & PADLdown ) {
+            if ( padHeld & PADLdown ) {
                 ofs.vy += 2;
             }
-            if ( D_80176A20 & PADRleft ) {
+            if ( padHeld & PADRleft ) {
                 rot.vy -= 32;
             }
-            if ( D_80176A20 & PADRright ) {
+            if ( padHeld & PADRright ) {
                 rot.vy += 32;
             }
-            if ( D_80176A20 & PADRup ) {
+            if ( padHeld & PADRup ) {
                 rot.vx -= 32;
             }
-            if ( D_80176A20 & PADRdown ) {
+            if ( padHeld & PADRdown ) {
                 rot.vx += 32;
             }
-            if ( D_80176A20 & PADL1 ) {
+            if ( padHeld & PADL1 ) {
                 rot.vz -= 32;
             }
-            if ( D_80176A20 & PADR1 ) {
+            if ( padHeld & PADR1 ) {
                 rot.vz += 32;
             }
-            if ( D_80176A20 & PADL2 ) {
+            if ( padHeld & PADL2 ) {
                 scale.vx -= 256;
                 scale.vy -= 256;
             }
-            if ( D_80176A20 & PADR2 ) {
+            if ( padHeld & PADR2 ) {
                 scale.vx += 256;
                 scale.vy += 256;
             }
-            if ( D_801769F4 & PADselect ) {
+            if ( padPressed & PADselect ) {
                 semi ^= 1;
             }
-            if ( ( D_801769F4 & PADstart ) && ( D_80176A20 & PADselect ) ) {
-                func_80143AE8( &rot, &trans, &scale, &ofs );
+            if ( ( padPressed & PADstart ) && ( padHeld & PADselect ) ) {
+                Title_ResetView( &rot, &trans, &scale, &ofs );
             }
         }
         RotMatrix( &rot, &m );
@@ -680,89 +694,89 @@ void main( void )
         SetTransMatrix( &m );
         Gfx_ClearVramQueue();
 
-        if ( runFlags & 0x80 ) {
+        if ( runFlags & OPSTEP_MOVIE ) {
             mask = 1;
             switch ( runFlags & 0x7F ) {
             case 0:
-                func_80145A84();
+                Movie_DecodeNext();
                 runFlags++;
             case 1:
-                if ( func_80145B04() || ( D_801769F4 & PADstart ) ) {
-                    func_801433DC( D_801769D4 );
+                if ( Movie_StepFrame() || ( padPressed & PADstart ) ) {
+                    Snd_SetFadeVol( fadeVol );
                     Sys_ClearVram();
                     runFlags++;
                 }
                 break;
             case 2:
-                D_801769D4 -= 20;
-                if ( D_801769D4 <= 0 ) {
-                    D_801769D4 = 0;
+                fadeVol -= 20;
+                if ( fadeVol <= 0 ) {
+                    fadeVol = 0;
                     runFlags++;
                 }
-                func_801433DC( D_801769D4 );
+                Snd_SetFadeVol( fadeVol );
                 break;
             case 3:
-                if ( *D_80176928 & 0x2 ) {
+                if ( *demoSetting & DEMOF_DISC ) {
                     goto quit;
                 }
-                D_801769F4 = 0;
-                func_80145AAC();
-                func_80143904( 0, 255 );
+                padPressed = 0;
+                Movie_Close();
+                Title_Open( 0, 255 );
                 break;
             }
         }
-        if ( !( runFlags & 0x80 ) ) {
+        if ( !( runFlags & OPSTEP_MOVIE ) ) {
             mask = 1;
-            ot = D_801D2A50[buf];
+            ot = frameOts[buf];
             ClearOTagR( ot, 512 );
-            prim = D_801D0BC8[buf];
+            prim = printPrims[buf];
             if ( Snd_StepXaTracks() >= 7 ) {
-                if ( *D_80176928 & 0x2 ) {
-                    Snd_PlayMusic( 0x80001 );
+                if ( *demoSetting & DEMOF_DISC ) {
+                    Snd_PlayMusic( SND_XA | 1 );
                 } else {
                     if ( *(u_long *)streamLocs == 0 ) {
-                        *D_8017691C = 0;
+                        *attractSetting = 0;
                     }
-                    runFlags = 1;
+                    runFlags = OPSTEP_FADE;
                 }
-            } else if ( ( D_801769F4 & PADstart ) && !( D_80176A20 & PADselect ) ) {
-                if ( runFlags == 0 ) {
-                    if ( D_801769FC < 128 ) {
+            } else if ( ( padPressed & PADstart ) && !( padHeld & PADselect ) ) {
+                if ( runFlags == OPSTEP_TITLE ) {
+                    if ( promptTilesLit < 128 ) {
                         count = 0;
-                        D_801769FC = 128;
-                        D_80176A08 = 96;
+                        promptTilesLit = 128;
+                        promptGlow = 96;
                         for ( j = 0; j < 4; j++ ) {
                             for ( i = 31; i >= 0; i-- ) {
-                                D_801DCAD0[j][i] = 128;
+                                promptTiles[j][i] = 128;
                             }
                         }
                     } else {
-                        D_801769F4 = 0;
-                        runFlags = 2;
-                        *D_8017691C = 0;
-                        Snd_PlayMusic( 0x20000 );
+                        padPressed = 0;
+                        runFlags = OPSTEP_LOAD;
+                        *attractSetting = 0;
+                        Snd_PlayMusic( SND_STOP );
                         Snd_Play( 0 );
                     }
                 }
-            } else if ( ( D_801769F4 & PADselect ) && *D_80176920 && !*D_80176928 ) {
-                if ( *D_80176928 & 0x2 ) {
-                    func_80143904( 0, 255 );
+            } else if ( ( padPressed & PADselect ) && *debugSetting && !*demoSetting ) {
+                if ( *demoSetting & DEMOF_DISC ) {
+                    Title_Open( 0, 255 );
                 } else {
                     if ( *(u_long *)streamLocs == 0 ) {
-                        *D_8017691C = 0;
+                        *attractSetting = 0;
                     } else {
-                        *D_8017691C = 1;
+                        *attractSetting = 1;
                     }
-                    runFlags = 101;
-                    Snd_PlayMusic( 0x20000 );
+                    runFlags = OPSTEP_LEAVE;
+                    Snd_PlayMusic( SND_STOP );
                 }
             }
             switch ( runFlags ) {
-            case 0:
-                if ( D_801769B8 < 128 ) {
-                    D_801769B8 += 4;
-                    if ( D_801769B8 > 128 ) {
-                        D_801769B8 = 128;
+            case OPSTEP_TITLE:
+                if ( titleBright < 128 ) {
+                    titleBright += 4;
+                    if ( titleBright > 128 ) {
+                        titleBright = 128;
                     }
                 }
                 if ( D_801769BC > 0 ) {
@@ -772,32 +786,33 @@ void main( void )
                     }
                 }
                 break;
-            case 1:
-                if ( func_80143C60() == 0 ) {
-                    runFlags += 100;
+            case OPSTEP_FADE:
+                if ( Title_FadeOut() == 0 ) {
+                    runFlags += OPSTEP_LEAVE - OPSTEP_FADE;
                 }
                 break;
-            case 101:
-                Snd_PlayMusic( 0x20000 );
-                if ( *D_8017691C == 0 && *D_80176928 == 0 ) {
-                    runFlags = 2;
-                    *D_8017691C = 1;
+            case OPSTEP_LEAVE:
+                Snd_PlayMusic( SND_STOP );
+                if ( *attractSetting == 0 && *demoSetting == 0 ) {
+                    runFlags = OPSTEP_LOAD;
+                    *attractSetting = 1;
                 } else {
                     ResetGraph( 0 );
                     Sys_ClearVram();
                     mask = 0;
-                    if ( ( *D_80176920 & 0x1 ) && ( D_80176A20 & ( PADL1 | PADR1 ) ) == ( PADL1 | PADR1 ) ) {
-                        func_80143668( 2 );
+                    if ( ( *debugSetting & 0x1 )
+                         && ( padHeld & ( PADL1 | PADR1 ) ) == ( PADL1 | PADR1 ) ) {
+                        Movie_Start( MOVIE_ENDING );
                     } else {
-                        func_80143668( 0 );
+                        Movie_Start( MOVIE_OPENING );
                     }
-                    *D_8017691C = 0;
+                    *attractSetting = 0;
                 }
                 break;
-            case 2:
+            case OPSTEP_LOAD:
                 runFlags++;
                 break;
-            case 3:
+            case OPSTEP_SEEK:
                 if ( Cd_Seek( &exeFileIds[EXE_WILDARMS] ) ) {
                     runFlags++;
                 }
@@ -805,26 +820,26 @@ void main( void )
             case 4:
                 ret = Cd_Poll();
                 if ( ret < 0 ) {
-                    runFlags = 3;
+                    runFlags = OPSTEP_SEEK;
                 } else if ( ret == 0 ) {
                     Cd_Read( &exeFileIds[EXE_WILDARMS], (u_long *)0x80011420, 0x800 );
                     runFlags++;
                 }
-                func_80143C60();
+                Title_FadeOut();
                 break;
             case 5:
                 ret = Cd_SectorsLeft();
                 if ( ret < 0 ) {
-                    runFlags = 3;
+                    runFlags = OPSTEP_SEEK;
                 } else if ( ret == 0 ) {
                     memcpy( &exec, (void *)0x80011430, sizeof( struct EXEC ) );
                     exec.s_addr = 0x801FFFF0;
                     exec.s_size = 0;
                     runFlags++;
                 }
-                func_80143C60();
+                Title_FadeOut();
                 break;
-            case 6:
+            case OPSTEP_SEEK_BODY:
                 if ( Cd_SeekAt( &exeFileIds[EXE_WILDARMS], 0x800 ) ) {
                     runFlags++;
                 }
@@ -832,63 +847,63 @@ void main( void )
             case 7:
                 ret = Cd_Poll();
                 if ( ret < 0 ) {
-                    runFlags = 6;
+                    runFlags = OPSTEP_SEEK_BODY;
                 } else if ( ret == 0 ) {
                     Cd_Read( &exeFileIds[EXE_WILDARMS], (u_long *)0x80011420, 0xCB000 );
                     runFlags++;
                 }
-                func_80143C60();
+                Title_FadeOut();
                 break;
             case 8:
                 ret = Cd_SectorsLeft();
                 if ( ret < 0 ) {
-                    runFlags = 6;
+                    runFlags = OPSTEP_SEEK_BODY;
                 } else if ( ret == 0 ) {
                     runFlags++;
                 }
-                func_80143C60();
+                Title_FadeOut();
                 break;
             case 9:
-                if ( func_80143C60() == 0 ) {
-                    func_80143C38();
+                if ( Title_FadeOut() == 0 ) {
+                    Title_CloseVab();
                     ResetGraph( 3 );
                     Sys_Quit( 1, 0 );
                     EnterCriticalSection();
                     Exec( &exec, 0, 0 );
                     ExitCriticalSection();
                     Sys_Init( 1, 0 );
-                    runFlags = 3;
+                    runFlags = OPSTEP_SEEK;
                 }
                 break;
             }
-            if ( !( runFlags & 0x80 ) && runFlags < 100 ) {
-                if ( *D_80176920 & 0x1 ) {
+            if ( !( runFlags & OPSTEP_MOVIE ) && runFlags < 100 ) {
+                if ( *debugSetting & 0x1 ) {
                     Sys_Print( 216, 336, ot, prim, "DEBUG MODE %d", 0 );
                 }
-                if ( runFlags == 0 ) {
-                    if ( D_801769B8 >= 128 && D_801769FC < 128 ) {
+                if ( runFlags == OPSTEP_TITLE ) {
+                    if ( titleBright >= 128 && promptTilesLit < 128 ) {
                         for ( k = 0; k < 2; k++ ) {
                             r = rand();
                             j = r % 4;
                             i = ( r >> 4 ) % 32;
-                            if ( D_801DCAD0[j][i] ) {
+                            if ( promptTiles[j][i] ) {
                                 for ( l = 0; l < 4; l++ ) {
                                     for ( n = 0; n < 32; n++ ) {
-                                        if ( !D_801DCAD0[j][i] ) {
+                                        if ( !promptTiles[j][i] ) {
                                             break;
                                         }
                                         i = ( i + 1 ) % 32;
                                     }
-                                    if ( !D_801DCAD0[j][i] ) {
+                                    if ( !promptTiles[j][i] ) {
                                         break;
                                     }
                                     j = ( j + 1 ) % 4;
                                 }
                             }
-                            D_801DCAD0[j][i] = 8;
-                            D_801769FC++;
-                            if ( D_801769FC >= 128 ) {
-                                D_80176A08 = 0;
+                            promptTiles[j][i] = 8;
+                            promptTilesLit++;
+                            if ( promptTilesLit >= 128 ) {
+                                promptGlow = 0;
                             }
                         }
                         count = 0;
@@ -898,35 +913,38 @@ void main( void )
                             if ( count & 0x20 ) {
                                 break;
                             }
-                            if ( D_801DCAD0[j][i] ) {
-                                if ( D_801DCAD0[j][i] < 128 ) {
-                                    D_801DCAD0[j][i] += 2;
+                            if ( promptTiles[j][i] ) {
+                                if ( promptTiles[j][i] < 128 ) {
+                                    promptTiles[j][i] += 2;
                                 }
                                 pp = &prompt[j * 32 + i][buf];
                                 SetPolyFT4( pp );
                                 SetSemiTrans( pp, 1 );
                                 SetShadeTex( pp, 0 );
-                                setRGB0( pp, D_801DCAD0[j][i], D_801DCAD0[j][i], D_801DCAD0[j][i] );
+                                setRGB0( pp, promptTiles[j][i], promptTiles[j][i],
+                                         promptTiles[j][i] );
                                 pp->tpage = GetTPage( 0, 1, 896, 0 );
                                 pp->clut = GetClut( 0, 482 );
                                 setUV4( pp, i * 7, j * 4, ( i + 1 ) * 7, j * 4,
                                         i * 7, ( j + 1 ) * 4, ( i + 1 ) * 7, ( j + 1 ) * 4 );
-                                setXY4( pp, 144 + i * 7, 392 + j * 4, 144 + ( i + 1 ) * 7, 392 + j * 4,
-                                        144 + i * 7, 392 + ( j + 1 ) * 4, 144 + ( i + 1 ) * 7, 392 + ( j + 1 ) * 4 );
+                                setXY4( pp, 144 + i * 7, 392 + j * 4,
+                                        144 + ( i + 1 ) * 7, 392 + j * 4,
+                                        144 + i * 7, 392 + ( j + 1 ) * 4,
+                                        144 + ( i + 1 ) * 7, 392 + ( j + 1 ) * 4 );
                                 addPrim( ot, pp );
                             }
                         }
                     }
-                    if ( D_801769FC >= 128 && !( count & 0x20 ) ) {
-                        if ( D_80176A08 < 96 ) {
-                            D_80176A08++;
+                    if ( promptTilesLit >= 128 && !( count & 0x20 ) ) {
+                        if ( promptGlow < 96 ) {
+                            promptGlow++;
                             count = 0;
                         }
                         pp = &prompt[4 * 32][buf];
                         SetPolyFT4( pp );
                         SetSemiTrans( pp, 1 );
                         SetShadeTex( pp, 0 );
-                        setRGB0( pp, D_80176A08, D_80176A08, D_80176A08 );
+                        setRGB0( pp, promptGlow, promptGlow, promptGlow );
                         pp->tpage = GetTPage( 0, 2, 896, 0 );
                         pp->clut = GetClut( 0, 482 );
                         setUV4( pp, 0, 0, 224, 0, 0, 16, 224, 16 );
@@ -934,18 +952,19 @@ void main( void )
                         addPrim( ot, pp );
                     }
                 }
-                if ( *D_80176928 & 0x1 ) {
+                if ( *demoSetting & DEMOF_DEMO ) {
                     for ( i = 0; i < 1; i++ ) {
                         for ( j = 0; j < 1; j++ ) {
-                            pp = &logo[i + j][buf];
+                            pp = &badge[i + j][buf];
                             SetPolyFT4( pp );
                             SetSemiTrans( pp, semi );
                             SetShadeTex( pp, 0 );
-                            setRGB0( pp, D_801769B8, D_801769B8, D_801769B8 );
+                            setRGB0( pp, titleBright, titleBright, titleBright );
                             pp->tpage = GetTPage( 0, 1, 896, 16 );
                             pp->clut = GetClut( 0, 481 );
                             setUV4( pp, j * 63, 16 + i * 47, ( j + 1 ) * 63, 16 + i * 47,
-                                    j * 63, 16 + ( i + 1 ) * 47, ( j + 1 ) * 63, 16 + ( i + 1 ) * 47 );
+                                    j * 63, 16 + ( i + 1 ) * 47,
+                                    ( j + 1 ) * 63, 16 + ( i + 1 ) * 47 );
                             v0.vx = j * 63 - 31;
                             v0.vy = i * 47 - 23;
                             v1.vx = j * 63 + 32;
@@ -967,24 +986,26 @@ void main( void )
                         SetPolyFT4( pp );
                         SetSemiTrans( pp, 0 );
                         SetShadeTex( pp, 0 );
-                        setRGB0( pp, D_801769B8, D_801769B8, D_801769B8 );
+                        setRGB0( pp, titleBright, titleBright, titleBright );
                         pp->tpage = GetTPage( 1, 1, 640 + j * 128, i * 256 );
                         pp->clut = GetClut( 0, 483 );
                         if ( i == 0 ) {
                             setUV4( pp, 0, 0, 255, 0, 0, 255, 255, 255 );
-                            setXY4( pp, j * 256, 0, j * 256 + 256, 0, j * 256, 256, j * 256 + 256, 256 );
+                            setXY4( pp, j * 256, 0, j * 256 + 256, 0,
+                                    j * 256, 256, j * 256 + 256, 256 );
                         } else {
                             setUV4( pp, 0, 0, 255, 0, 0, 224, 255, 224 );
-                            setXY4( pp, j * 256, 256, j * 256 + 256, 256, j * 256, 480, j * 256 + 256, 480 );
+                            setXY4( pp, j * 256, 256, j * 256 + 256, 256,
+                                    j * 256, 480, j * 256 + 256, 480 );
                         }
                         addPrim( ot, pp );
                     }
                 }
-                pp = &frame[buf];
+                pp = &glow[buf];
                 SetPolyFT4( pp );
                 SetSemiTrans( pp, 0 );
                 SetShadeTex( pp, 0 );
-                setRGB0( pp, D_801769B8, D_801769B8, D_801769B8 );
+                setRGB0( pp, titleBright, titleBright, titleBright );
                 pp->tpage = GetTPage( 0, 1, 960, 0 );
                 pp->clut = GetClut( 0, 480 );
                 setUV4( pp, 0, 0, 224, 0, 0, 56, 224, 56 );
@@ -998,21 +1019,21 @@ void main( void )
         }
         VSync( 0 );
         count++;
-        if ( runFlags & 0x80 ) {
-            func_80145BC4( &disp, &draw );
+        if ( runFlags & OPSTEP_MOVIE ) {
+            Movie_SetDispEnv( &disp, &draw );
             PutDispEnv( &disp );
         } else {
-            func_801434E8( &disp, &draw, buf, &ofs );
+            Gfx_CopyEnvs( &disp, &draw, buf, &ofs );
             PutDispEnv( &disp );
             PutDrawEnv( &draw );
         }
         SetDispMask( mask );
-        if ( !( runFlags & 0x80 ) ) {
+        if ( !( runFlags & OPSTEP_MOVIE ) ) {
             DrawOTag( ot + 511 );
         }
     }
 quit:
-    if ( *D_80176928 & 0x2 ) {
+    if ( *demoSetting & DEMOF_DISC ) {
         ResetGraph( 3 );
         Sys_Quit( 1, 0 );
         _96_init();
@@ -1028,21 +1049,23 @@ quit:
 INCLUDE_ASM("asm/opening/nonmatchings/3B9C", main);
 #endif
 
+/* ===== The movie player: the SDK sample's ===== */
+
 /*
 ================
-func_80145498
+strSetDefDecEnv
 
-Sets up dec to decode into the frames at x0,y0 and x1,y1 (the sample's strSetDefDecEnv)
+Sets up dec to decode into the frames at x0,y0 and x1,y1 
 ================
 */
-void func_80145498( decEnv_t *dec, s32 x0, s32 y0, s32 x1, s32 y1 )
+void strSetDefDecEnv( decEnv_t *dec, s32 x0, s32 y0, s32 x1, s32 y1 )
 {
-    dec->vlcbuf[0] = D_80176C40;
-    dec->vlcbuf[1] = D_8019EC40;
+    dec->vlcbuf[0] = vlcbuf0;
+    dec->vlcbuf[1] = vlcbuf1;
     dec->vlcid = 0;
 
-    dec->imgbuf[0] = D_801C6C40;
-    dec->imgbuf[1] = D_801C9940;
+    dec->imgbuf[0] = imgbuf0;
+    dec->imgbuf[1] = imgbuf1;
     dec->imgid = 0;
 
     dec->rect[0].x = x0;
@@ -1060,12 +1083,12 @@ void func_80145498( decEnv_t *dec, s32 x0, s32 y0, s32 x1, s32 y1 )
 
 /*
 ================
-func_80145500
+strKickCD
 
-Seeks to loc and starts the stream (the sample's strKickCD)
+Seeks to loc and starts the stream 
 ================
 */
-void func_80145500( CdlLOC *loc )
+void strKickCD( CdlLOC *loc )
 {
 loop:
     while ( CdControl( CdlSetloc, (u_char *)loc, 0 ) == 0 ) {
@@ -1077,29 +1100,29 @@ loop:
 
 /*
 ================
-func_8014554C
+strInit
 
-Sets up the MDEC and the stream and starts the CD at loc (the sample's strInit)
+Sets up the MDEC and the stream and starts the CD at loc. The sample has no endframe: it gives
+StSetStream the constant 0xffffffff
 ================
 */
-void func_8014554C( CdlLOC *loc, u_long endframe, void (*callback)() )
+void strInit( CdlLOC *loc, u_long endframe, void (*callback)() )
 {
     DecDCTReset( 0 );
     DecDCToutCallback( callback );
-    StSetRing( D_801DDA38, RING_SIZE );
+    StSetRing( Ring_Buff, RING_SIZE );
     StSetStream( 1, 1, endframe, 0, 0 );
-    func_80145500( loc );
+    strKickCD( loc );
 }
 
 /*
 ================
-func_801455C8
+strCallback
 
-The MDEC callback: takes the next slice, and moves the decoded one to VRAM (the sample's
-strCallback)
+The MDEC callback: takes the next slice, and moves the decoded one to VRAM
 ================
 */
-void func_801455C8( void )
+void strCallback( void )
 {
     RECT    snap_rect;
     int     id;
@@ -1109,42 +1132,42 @@ void func_801455C8( void )
         StCdIntrFlag = 0;
     }
 
-    id = D_801DD6A0.imgid;
-    snap_rect = D_801DD6A0.slice;
+    id = dec.imgid;
+    snap_rect = dec.slice;
 
-    D_801DD6A0.imgid = D_801DD6A0.imgid ? 0 : 1;
+    dec.imgid = dec.imgid ? 0 : 1;
 
-    D_801DD6A0.slice.x += D_801DD6A0.slice.w;
+    dec.slice.x += dec.slice.w;
 
-    if ( D_801DD6A0.slice.x < D_801DD6A0.rect[D_801DD6A0.rectid].x
-                              + D_801DD6A0.rect[D_801DD6A0.rectid].w ) {
-        DecDCTout( (u_long *)D_801DD6A0.imgbuf[D_801DD6A0.imgid],
-                   D_801DD6A0.slice.w * D_801DD6A0.slice.h / 2 );
+    if ( dec.slice.x < dec.rect[dec.rectid].x
+                              + dec.rect[dec.rectid].w ) {
+        DecDCTout( (u_long *)dec.imgbuf[dec.imgid],
+                   dec.slice.w * dec.slice.h / 2 );
     } else {
-        D_801DD6A0.isdone = 1;
+        dec.isdone = 1;
 
-        D_801DD6A0.rectid = D_801DD6A0.rectid ? 0 : 1;
-        D_801DD6A0.slice.x = D_801DD6A0.rect[D_801DD6A0.rectid].x;
-        D_801DD6A0.slice.y = D_801DD6A0.rect[D_801DD6A0.rectid].y;
+        dec.rectid = dec.rectid ? 0 : 1;
+        dec.slice.x = dec.rect[dec.rectid].x;
+        dec.slice.y = dec.rect[dec.rectid].y;
     }
 
-    LoadImage( &snap_rect, (u_long *)D_801DD6A0.imgbuf[id] );
+    LoadImage( &snap_rect, (u_long *)dec.imgbuf[id] );
 }
 
 /*
 ================
-func_8014573C
+strNextVlc
 
-VLC-decodes the next frame of the stream (the sample's strNextVlc)
+VLC-decodes the next frame of the stream
 ================
 */
-void func_8014573C( decEnv_t *dec )
+void strNextVlc( decEnv_t *dec )
 {
     int     cnt;
     u_long  *next;
 
     cnt = WAIT_TIME;
-    while ( ( next = func_801457C4( dec ) ) == 0 ) {
+    while ( ( next = strNext( dec ) ) == 0 ) {
         if ( --cnt == 0 ) {
             return;
         }
@@ -1159,13 +1182,12 @@ void func_8014573C( decEnv_t *dec )
 
 /*
 ================
-func_801457C4
+strNext
 
-Takes the next frame of the stream from the ring buffer; NULL after the time-out (the sample's
-strNext)
+Takes the next frame of the stream from the ring buffer; NULL after the time-out
 ================
 */
-u_long *func_801457C4( decEnv_t *dec )
+u_long *strNext( decEnv_t *dec )
 {
     u_long      *addr;
     StHEADER    *sector;
@@ -1178,36 +1200,35 @@ u_long *func_801457C4( decEnv_t *dec )
         }
     }
 
-    if ( sector->frameCount >= D_80176960 ) {
-        D_80176858 = 1;
+    if ( sector->frameCount >= movieEnd ) {
+        Rewind_Switch = 1;
     }
 
-    if ( D_80176804 != sector->width || D_80176808 != sector->height ) {
+    if ( StrWidth != sector->width || StrHeight != sector->height ) {
         RECT    rect;
 
         setRECT( &rect, 0, 0, 320 * PPW, 240 * 2 );
         ClearImage( &rect, 0, 0, 0 );
 
-        D_80176804 = sector->width;
-        D_80176808 = sector->height;
+        StrWidth = sector->width;
+        StrHeight = sector->height;
     }
 
-    dec->rect[0].w = dec->rect[1].w = D_80176804 * PPW;
-    dec->rect[0].h = dec->rect[1].h = D_80176808;
-    dec->slice.h = D_80176808;
+    dec->rect[0].w = dec->rect[1].w = StrWidth * PPW;
+    dec->rect[0].h = dec->rect[1].h = StrHeight;
+    dec->slice.h = StrHeight;
 
     return addr;
 }
 
 /*
 ================
-func_801458D4
+strSync
 
-Waits for the frame to be decoded; after the time-out it moves on to the other frame (the
-sample's strSync)
+Waits for the frame to be decoded; after the time-out it moves on to the other frame
 ================
 */
-void func_801458D4( decEnv_t *dec, s32 mode )
+void strSync( decEnv_t *dec, s32 mode )
 {
     // volatile: the sample's delay loop, word for word (psyq/addons/cd/MOVIE/TUTO0.C:439)
     volatile u_long cnt;
@@ -1227,60 +1248,65 @@ void func_801458D4( decEnv_t *dec, s32 mode )
 /*
 ================
 func_8014596C
+
+Empty; nothing calls it
 ================
 */
 void func_8014596C( void )
 {
 }
 
+/* ===== The movies ===== */
+
 /*
 ================
-func_80145974
+Movie_Open
 
-Starts the movie at loc, which ends at endframe; kind picks its volume and position
+Starts movie id, which is at loc and ends at endframe; id picks its volume and its place on the
+screen
 ================
 */
-void func_80145974( CdlLOC *loc, u32 endframe, s32 kind )
+void Movie_Open( CdlLOC *loc, u32 endframe, s32 id )
 {
-    switch ( kind ) {
-    case 1:
+    switch ( id ) {
+    case MOVIE_DEMO:
         SsSetSerialVol( SS_SERIAL_A, 100, 100 );
-        func_80145498( &D_801DD6A0, 36, 32, 36, 272 );
+        strSetDefDecEnv( &dec, 36, 32, 36, 272 );
         break;
-    case 0:
+    case MOVIE_OPENING:
         SsSetSerialVol( SS_SERIAL_A, 110, 110 );
-        func_80145498( &D_801DD6A0, 0, 24, 0, 264 );
+        strSetDefDecEnv( &dec, 0, 24, 0, 264 );
         break;
-    case 2:
+    case MOVIE_ENDING:
         SsSetSerialVol( SS_SERIAL_A, 100, 100 );
-        func_80145498( &D_801DD6A0, 0, 0, 0, 240 );
+        strSetDefDecEnv( &dec, 0, 0, 0, 240 );
         break;
     }
-    func_8014554C( loc, 0x0FFFFFFF, func_801455C8 );
-    D_80176858 = 0;
-    D_80176960 = endframe;
+    strInit( loc, 0x0FFFFFFF, strCallback );
+    Rewind_Switch = 0;
+    movieEnd = endframe;
 }
 
 /*
 ================
-func_80145A84
+Movie_DecodeNext
 
 VLC-decodes the next frame of the movie
 ================
 */
-void func_80145A84( void )
+void Movie_DecodeNext( void )
 {
-    func_8014573C( &D_801DD6A0 );
+    strNextVlc( &dec );
 }
 
 /*
 ================
-func_80145AAC
+Movie_Close
 
 Stops the movie: normal speed, no callbacks, the CD paused
 ================
 */
-void func_80145AAC( void )
+void Movie_Close( void )
 {
     u_char  param;
 
@@ -1294,41 +1320,41 @@ void func_80145AAC( void )
 
 /*
 ================
-func_80145B04
+Movie_StepFrame
 
 Decodes one frame of the movie; returns 1 once its last frame is reached
 ================
 */
-s32 func_80145B04( void )
+s32 Movie_StepFrame( void )
 {
     s32     done;
 
     done = 0;
-    if ( D_80176858 == 1 ) {
+    if ( Rewind_Switch == 1 ) {
         done = 1;
     } else {
-        DecDCTin( D_801DD6A0.vlcbuf[D_801DD6A0.vlcid], DCT_MODE );
-        DecDCTout( (u_long *)D_801DD6A0.imgbuf[D_801DD6A0.imgid],
-                   D_801DD6A0.slice.w * D_801DD6A0.slice.h / 2 );
-        func_80145A84();
-        func_801458D4( &D_801DD6A0, 0 );
+        DecDCTin( dec.vlcbuf[dec.vlcid], DCT_MODE );
+        DecDCTout( (u_long *)dec.imgbuf[dec.imgid],
+                   dec.slice.w * dec.slice.h / 2 );
+        Movie_DecodeNext();
+        strSync( &dec, 0 );
     }
     return done;
 }
 
 /*
 ================
-func_80145BC4
+Movie_SetDispEnv
 
 Sets up disp to show the frame the movie does not decode into, in 24-bit colour; the movie
 needs no draw environment (main passes its own)
 ================
 */
-void func_80145BC4( DISPENV *disp, DRAWENV *draw )
+void Movie_SetDispEnv( DISPENV *disp, DRAWENV *draw )
 {
     int     id;
 
-    id = D_801DD6A0.rectid ? 0 : 1;
+    id = dec.rectid ? 0 : 1;
     SetDefDispEnv( disp, 0, id * 240, 320 * PPW, 240 );
     disp->isrgb24 = 1;
     disp->disp.w = disp->disp.w * 2 / 3;

@@ -1137,7 +1137,7 @@ typedef struct {
 // reach it only through this address, as mainIface). One object in main as well:
 // Fld_ResetMapProgram reaches layers from the address of requests, Fld_RunMapProgram rec and
 // requests from that of runFlags. The slots main fills at run time (code, runFlags..currentRect,
-// unk_68) hold their own address in retail, requests holds 0. The other members are named after the
+// padActions) hold their own address in retail, requests holds 0. The other members are named after the
 // object or the PsyQ function whose address they hold in retail (invented names, R7)
 typedef struct {
     u32                 code;           // the address of what Fld_ScrCallCode calls
@@ -1170,7 +1170,7 @@ typedef struct {
                                         // Fld_DoMapRequests, which clears it)
     u32                 *viewZoom;      // the map programs read it unsigned (cdstg000's
                                         // Map_StepWorldDrifters shifts it with srl), main as s32
-    u32                 unk_68;         // func_8002652C's result (Fld_RunMapProgram)
+    u32                 padActions;     // Sys_GetPadActionsCopy's result (Fld_RunMapProgram)
     int                 (*LoadImage)( RECT *rect, u_long *p );
     int                 (*DrawSync)( int mode );
     u8                  *runnerNames;
@@ -1334,8 +1334,8 @@ extern s16              worldRegion;        // the world map's region the party 
                                             // number with worldMode set (Sys_DrawDebugLine, 10770)
 
 // .sbss commons in main's range that only the overlays use so far
-extern s16              saveScreenMode;     // UT0.OVR: the save screen's mode: 1 saves, 0 and 2
-                                            // load (Card_OpenSaveScreen)
+extern s16              saveScreenMode;     // UT0.OVR: what the save screen is opened for,
+                                            // SAVEMODE_* (8CCB8.h)
 
 /*
 ================
