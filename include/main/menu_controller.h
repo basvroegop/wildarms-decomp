@@ -8,7 +8,7 @@
 // Invented names (R7) in this header
 
 extern RECT screenPanelRect;            // .sdata: screenPanel's placement (also menu_shop,
-                                        // menu_map, menu_saver)
+                                        // menu_map, menu_runners)
 
 /* ===== The button configuration (MSCREEN_CONTROLLER) ===== */
 

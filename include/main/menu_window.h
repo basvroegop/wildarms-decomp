@@ -3,8 +3,8 @@
 // Owners: menu_text, menu_panel, menu_sprite, menu_window and menu_prim, the units that define the
 // text box, panel, sprite, window and draw helpers declared at the end (one unit, menu_window,
 // until lane 140). Every menu unit (menu_main, menu_party, menu_item, menu_skill, menu_equip,
-// menu_status, menu_optionpage, menu_tools, sys_print, btl_menu .. btl_memberwin,
-// menu_shop, menu_controller, menu_map, menu_saver) builds on these types.
+// menu_status, menu_optionpage, menu_tools, sys_print, btl_menu .. btl_memberwin, menu_shop,
+// menu_controller, menu_map, menu_runners) builds on these types.
 
 #ifndef MAIN_MENU_WINDOW_H
 #define MAIN_MENU_WINDOW_H
@@ -308,9 +308,8 @@ extern menuWindow_t mainMenuWindows[];  /* the main menu's windows, 0x2C-byte st
 extern menuTextBox_t textBox;           // the text box (fld_script, menu_text, menu_shop);
                                         // owner open
 extern menuPanel_t  screenPanel;        // a panel of the menu screens (menu_shop: the Crest Graphs
-                                        // left; menu_controller, menu_map, menu_saver: the
-                                        // screen's own);
-                                        // owner open
+                                        // left; menu_controller, menu_map, menu_runners: the
+                                        // screen's own); owner open
 
 //
 // menu_text.c

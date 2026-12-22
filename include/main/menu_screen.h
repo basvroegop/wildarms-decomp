@@ -10,7 +10,7 @@
 // The menu screens of the screen stack (Menu_EnterScreen, by screenStack entry; invented names, R7,
 // only where the screen's functions say what it is: UT0.OVR's card screens and editors, menu_name's
 // name entry, menu_shop's shops, menu_controller's button configuration, menu_map's
-// "Magic Map" and menu_saver's two)
+// "Magic Map", menu_saver's screen saver and menu_runners's "Best 5 Runners!!")
 #define MSCREEN_CARD_FILES      1       // Card_OpenFileScreen (UT0.OVR)
 #define MSCREEN_NAME            2       // the name entry (menu_name)
 #define MSCREEN_SHOP_BUY        3       // Menu_ShopBuyInput (menu_shop)
@@ -26,7 +26,7 @@
 #define MSCREEN_MAGIC_MAP       12      // the Magic Map (menu_map), opened by
                                         // Game_UseMagicMap
 #define MSCREEN_SAVER           13      // the screen saver (menu_saver): main() at saverDelay
-#define MSCREEN_BEST_RUNNERS    14      // "Best 5 Runners!!" (menu_saver)
+#define MSCREEN_BEST_RUNNERS    14      // "Best 5 Runners!!" (menu_runners)
 
 // what MSCREEN_CARD_SAVE is opened for: its first argument, saveScreenMode (invented names, R7).
 // The last item of each menu opens MSCREEN_CARD_FILES

@@ -89,7 +89,7 @@ segments:
       - [0xE3A0, .rodata, menu_screen]
       - [0xE488, .rodata, menu_name]
       - [0xE4D0, .rodata, menu_shop]
-      - [0xE4DC, .rodata, menu_saver]
+      - [0xE4DC, .rodata, menu_runners]
       - [0xE4F0, rodata] # unattributed 0x1800-byte zero table
       # PsyQ library rodata, one subsegment per object, in link order.
       - [0xFCF0, rodata, psyq/mouse] # MOUSE.OBJ
@@ -239,7 +239,9 @@ segments:
       # menu_map: menu_controller's last function and menu_saver's first three (from 0x9EC7C) until lane 140
       # (reports/units.md, section 11)
       - [0x9E960, c, menu_map]
+      # menu_runners: the end of menu_saver until lane 140 (section 11)
       - [0x9EDD4, c, menu_saver]
+      - [0x9F680, c, menu_runners]
       # PsyQ runtime libraries, one subsegment per library object (see config/symbols.main.txt).
       - [0x9FA34, asm, psyq/2mbyte] # 2MBYTE.OBJ
       - [0x9FAF8, asm, psyq/mouse] # MOUSE.OBJ
@@ -619,7 +621,7 @@ segments:
       # menu_name's .sdata ends on " " (0x22 bytes); the 2 bytes before menu_shop's are linker fill
       - [0xC1D34, .sdata, menu_shop]
       - [0xC1D94, .sdata, menu_controller]
-      - [0xC1D9C, .sdata, menu_saver]
+      - [0xC1D9C, .sdata, menu_runners]
       - [0xC1DA0, sdata, psyq/mouse] # MOUSE.OBJ small data
       # Game .sbss/.bss per unit (file-local statics in link order); the rest holds the PsyQ
       # statics and the linker-allocated commons of game and libraries (not attributed).
@@ -658,7 +660,7 @@ segments:
       - { type: sbss, vram: 0x800D2B30, name: menu_name }
       - { type: sbss, vram: 0x800D2B50, name: menu_shop }
       - { type: sbss, vram: 0x800D2B80, name: menu_controller }
-      - { type: sbss, vram: 0x800D2B88, name: menu_saver }
+      - { type: sbss, vram: 0x800D2B88, name: menu_runners }
       - { type: sbss, vram: 0x800D2B98, name: rest_sbss } # PsyQ .sbss and .sbss commons
       - { type: bss, vram: 0x800D30B0, name: menu_panel }
       - { type: bss, vram: 0x800D5F30, name: menu_prim }

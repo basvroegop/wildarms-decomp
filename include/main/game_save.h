@@ -12,7 +12,8 @@
 // commons: saveBlock this unit's (it reaches it through $gp), the .bss ones' owners open
 extern u_long           *saveBlock;         // the save data, in workBuffer (UT0.OVR's SAVE_DATA)
 extern u_long           workBuffer[];       // a buffer users share: the save data, UT0.OVR's card
-                                            // screen, menu_saver's effects
+                                            // screen, the work areas of menu_saver and
+                                            // menu_runners
 extern s16              savedMap;           // in workBuffer: the map of the saved game state
 extern s32              gameFlags[40];      // copied from workBuffer by Game_RestoreSave
 

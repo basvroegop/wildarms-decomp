@@ -853,7 +853,7 @@ typedef struct {
 } fldMotion_t;
 
 // The colour of the map, mapTint (used by fld_layerinit, fld_layer, fld_anim, gfx_fade, fld_script,
-// menu_saver and the map programs; invented names, R7): Fld_RunAnim's sprites, the layers' tiles
+// menu_runners and the map programs; invented names, R7): Fld_RunAnim's sprites, the layers' tiles
 // and the item icons are drawn in it. Each component steps to its target; it starts from the
 // rectangle's tint (Fld_SetupLayer)
 typedef struct {

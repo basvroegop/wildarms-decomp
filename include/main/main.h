@@ -104,5 +104,6 @@
 #include "main/menu_controller.h"
 #include "main/menu_map.h"
 #include "main/menu_saver.h"
+#include "main/menu_runners.h"
 
 #endif /* MAIN_MAIN_H */

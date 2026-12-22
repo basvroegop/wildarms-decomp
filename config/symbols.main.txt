@@ -1782,7 +1782,7 @@ dimTextColour = 0x800D255C;
 teleportPlace = 0x800D2D0C;
 fldMusic = 0x800D2D18;
 // lane 124: the save data (game_save) and the name entry (menu_name)
-// and the race's five names (menu_saver)
+// and the race's five names (menu_runners)
 nameLetters = 0x800193FC;
 runnerNames = 0x80019A98;
 runnersTitle = 0x80019AF2;
@@ -1936,7 +1936,7 @@ drawAreas = 0x80120230;
 // btl_enemycmd (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they start with
 enemySkillKinds = 0x800C9A64;
 enemySkillCmds = 0x800C9C74;
-// menu_saver (lane 126): the screen saver, "Best 5 Runners!!"
+// menu_saver, menu_runners (lane 126): the screen saver, "Best 5 Runners!!"
 bestRunners = 0x800D2B88;
 saverWork = 0x800D2E70;
 // The field's shared records and the script variables (lane 126)
@@ -3691,7 +3691,7 @@ Menu_AddScreenPanel = 0x800AEC44; // type:func
 Menu_GetMapLetter = 0x80060588; // type:func
 Menu_GetMapNumber = 0x800605D8; // type:func
 // lane 124: the save data (game_save) and the name entry (menu_name)
-// and the race's five names (menu_saver)
+// and the race's five names (menu_runners)
 Gfx_LoadImage = 0x800A7318; // type:func
 Gfx_StoreImage = 0x800A735C; // type:func
 Game_RestoreSave = 0x800A73A0; // type:func
@@ -3807,7 +3807,7 @@ Btl_ItemCmdFullRevive = 0x8008F550; // type:func
 Btl_ItemCmdCure = 0x8008F688; // type:func
 Btl_ItemCmdNectar = 0x8008F7D4; // type:func
 Btl_ItemCmdSheriffWhop = 0x8008F924; // type:func
-// menu_map, menu_saver (lane 126): the Magic Map, the screen saver, "Best 5 Runners!!"
+// menu_map, menu_saver, menu_runners (lane 126): the Magic Map, the screen saver, "Best 5 Runners!!"
 Menu_OpenMagicMap = 0x800AF89C; // type:func
 Menu_CloseMagicMap = 0x800AF9A0; // type:func
 Menu_MagicMapInput = 0x800AF9C8; // type:func

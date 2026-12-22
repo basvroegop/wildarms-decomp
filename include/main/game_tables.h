@@ -454,7 +454,7 @@ extern u8               runnerNames[0x5A];  // the names of the best five runner
                                             // ("McDullen", "Peter", ..; NAME_RUNNER; in the
                                             // save data)
 extern char             runnersTitle[];     // "Best 5 Runners!!", their title
-                                            // (Menu_DrawBestRunners, menu_saver)
+                                            // (Menu_DrawBestRunners, menu_runners)
 extern u8               *commonScripts[];   // scripts Fld_StartCommonScript starts by number
 extern actorDef_t       vehicleDefs[4];     // the vehicles' actor definitions, [v + 1], and
 extern actorKind_t      vehicleKinds[4];    // their kind records (Fld_PlaceVehicle, the only

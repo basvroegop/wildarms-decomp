@@ -1,5 +1,4 @@
-// menu_saver.h -- what menu_saver.c defines: the menu screens of the screen saver and the
-// best runners
+// menu_saver.h -- what menu_saver.c defines: the menu screen of the screen saver
 
 #ifndef MAIN_MENU_SAVER_H
 #define MAIN_MENU_SAVER_H
@@ -43,22 +42,5 @@ void Menu_PlaceSaverIcon( s32 i );
 void Menu_OpenSaver( void );
 void Menu_CloseSaver( void );
 void Menu_SaverInput( s32 pad );
-
-/* ===== The best runners (MSCREEN_BEST_RUNNERS; runnersTitle: "Best 5 Runners!!") ===== */
-
-// the work area of the best runners, in the buffer workBuffer
-typedef struct {
-    s16     evenX;                  // x of the even rows: slides in by 8 to 0x48
-    s16     oddX;                   // x of the odd rows: slides in by 8 from the right
-    s16     blink;                  // a blink counter, 0..5
-    s16     rank;                   // the row shown highlighted (script variable 9)
-} bestRunners_t;
-
-extern bestRunners_t    *bestRunners;   // .sbss
-
-void Menu_DrawBestRunners( u_long *ot );
-void Menu_OpenBestRunners( void );
-void Menu_CloseBestRunners( void );
-void Menu_BestRunnersInput( s32 pad );
 
 #endif /* MAIN_MENU_SAVER_H */
