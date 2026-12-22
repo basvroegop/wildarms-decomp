@@ -157,9 +157,9 @@ extern fldBorder_t      layerBorders[2];    // per fldLayers record
 // (invented names, R7; owners open: rest_bss)
 extern s32              layerQuadCounts[2][2];
 extern s32              layerTileCounts[2][2];
-// layerGlowCounts: 13CAC's layer counts. The dead battle functions 55710 func_80067714 and 6491C
-// func_800770C4 were compiled against another declaration, a pointer (decision I in AGENTS.md):
-// those two units define LAYER_GLOW_COUNTS_AS_POINTER and declare it themselves
+// layerGlowCounts: 13CAC's layer counts. The dead battle functions 55710 Btl_InitLayerPrims and
+// 6491C Btl_AddLayer were compiled against another declaration, a pointer (decision I in
+// AGENTS.md): those two units define LAYER_GLOW_COUNTS_AS_POINTER and declare it themselves
 #ifndef LAYER_GLOW_COUNTS_AS_POINTER
 extern s32              layerGlowCounts[2][2];
 #endif

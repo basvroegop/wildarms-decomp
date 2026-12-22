@@ -94,6 +94,12 @@ enum {
     BTL_STATE_COUNT
 };
 
+// btlFrameMode: what Btl_Frame (55710) does this frame (invented names, R7)
+#define BTLMODE_RUN             0       // the battle goes on
+#define BTLMODE_HOLD            1       // it stands still for btlHoldFrames frames (a critical hit:
+                                        // Btl_MonsterReact, 74684)
+#define BTLMODE_CAMERA          0x80    // debug: the buttons move the camera (Btl_PadCamera)
+
 // btlCtx_t.flags (invented names, R7). Btl_Reset (55710) sets them as a battle starts:
 // BTLF_SURPRISE one time in ten, then BTLF_FIRST by a chance (Btl_RollSurprise; the accessory
 // ABIL_NO_SURPRISE takes the surprise back); a battle of the map (RUNF_SCRIPT) has
@@ -714,23 +720,10 @@ struct btlCtx_t {
     CVECTOR             backdropColor;  /* the backdrop's colour, times fieldColor / 128 */
     btlMove_t           fieldColorMove; /* from `from` to `to`, now pos (7762C) */
     u8                  unk_6E28[0x4];
-    view_t              unk_6E2C;       /* a view, reset by func_800677E8 (55710) */
-    u32                 unk_6E78;       /* flags; func_80067714 sets 0x3 */
-    view_t              *unk_6E7C;      /* &unk_6E2C */
-    s16                 unk_6E80;       /* the two halfwords of file 0x3F (func_800677E8) */
-    s16                 unk_6E82;
-    u8                  unk_6E84[0x10];
-    u16                 unk_6E94;       /* the first halfword of file 0x3E (func_800677E8) */
-    u8                  unk_6E96;       /* the colour func_80067714 gives its POLY_FT4s */
-    u8                  unk_6E97;
-    u_long              *unk_6E98;      /* into a file of Btl_GetFile (func_800677E8) */
-    u_long              *unk_6E9C;      /* into another */
-    u8                  unk_6EA0[0x10];
-    fldLayerGrid_t      *unk_6EB0;      /* layerGrids (func_800677E8 sets its unk_0) */
-    u8                  unk_6EB4[0x4];
-    s16                 unk_6EB8;
-    s16                 unk_6EBA;
-    u8                  unk_6EBC[0x28];
+    view_t              layerView;      /* a map layer in the battle, like the field's fldLayers: */
+    fldLayer_t          layer;          /* only the unreachable Btl_InitLayer, Btl_InitLayerPrims
+                                           (55710) and Btl_AddLayer (6491C) use it */
+    u8                  unk_6ED8[0xC];
     btlLight_t          light;          /* run by Btl_RunLight (6824C); 7762C moves its colour */
     btlCam_t            cam;            /* run by Btl_RunCamEye, Btl_RunCamAt (6824C) */
     btlEffect_t         *effects;       /* the effect records */
@@ -746,9 +739,9 @@ struct btlCtx_t {
                                            by Btl_StateWaitButtons */
     s32                 pressed;        /* the ones new this frame */
     u8                  unk_7530[0x4];
-    CVECTOR             unk_7534;       /* the three from D_800D2748.. (Btl_InitCtx, 55710) */
-    CVECTOR             unk_7538;
-    CVECTOR             unk_753C;
+    CVECTOR             tmdColor;       /* white; Btl_DrawTmd puts a packet's mode in cd */
+    CVECTOR             colorGT3;       /* white, code POLY_GT3 (Btl_DrawBlockGT3Lit) */
+    CVECTOR             colorG3;        /* white, code POLY_G3; no reader */
     VECTOR              centre;         /* the middle of the battle field: copied whole from
                                            btlCentreInit (55710) and into a move's pos
                                            (Btl_SetMoveToTarget); the camera looks at it */

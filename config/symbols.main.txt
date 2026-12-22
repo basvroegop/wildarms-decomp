@@ -1108,9 +1108,9 @@ encounterImageArea = 0x800C8DEC; // size:0xC
 overlayImageArea = 0x800C8DF8; // size:0xC
 // 55710 .sdata
 viewTurnSteps = 0x800D2744; // size:0x4
-D_800D2748 = 0x800D2748; // size:0x4
-D_800D274C = 0x800D274C; // size:0x4
-D_800D2750 = 0x800D2750; // size:0x4
+btlTmdColorInit = 0x800D2748; // size:0x4
+btlColorGT3Init = 0x800D274C; // size:0x4
+btlColorG3Init = 0x800D2750; // size:0x4
 btlTurnInit = 0x800D2754; // size:0x8
 btlLightColor = 0x800D275C; // size:0x4
 fieldFiles = 0x800D2760; // size:0x4
@@ -2097,6 +2097,11 @@ fldWindowLines = 0x8012D670;
 drawAreaPrims = 0x80120268;
 screenAreaPrims = 0x8011FE20;
 ut0Buffer = 0x8001E508;
+actingObjId = 0x800D2CD8;
+btlFrameMode = 0x800D2D78;
+btlHoldFrames = 0x800D2E50;
+debugEncounter = 0x800D2E7C;
+btlWorkFree = 0x800D3020;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3782,6 +3787,9 @@ Fld_ScrSetEntrance = 0x80050014; // type:func
 Menu_EndText = 0x800526B0; // type:func
 Menu_ClearPanelPrims = 0x80054A9C; // type:func
 // @@FUNCS112
+Btl_InitLayer = 0x800677E8; // type:func
+Btl_InitLayerPrims = 0x80067714; // type:func
+Btl_AddLayer = 0x800770C4; // type:func
 
 // ===== Game tables (unattributed rodata, still asm) =====
 // Sizes, so that the asm functions address members as symbol + offset.

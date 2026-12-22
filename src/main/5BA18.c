@@ -1006,20 +1006,20 @@ s32 Btl_PickEncounter( btlCtx_t *ctx )
         }
         if ( btlButtons & 0x200 ) {
             step = -1;
-            D_800D2E7C = 0;
+            debugEncounter = 0;
         }
         if ( step != 0 ) {
-            D_800D2E7C += step;
-            if ( D_800D2E7C < 0 ) {
-                D_800D2E7C = 0;
+            debugEncounter += step;
+            if ( debugEncounter < 0 ) {
+                debugEncounter = 0;
             }
-            if ( D_800D2E7C > 66 ) {
-                D_800D2E7C = 66;
+            if ( debugEncounter > 66 ) {
+                debugEncounter = 66;
             }
         } else if ( btlButtons & 0x100 ) {
             return rand() % 67;
         }
-        return D_800D2E7C;
+        return debugEncounter;
     }
     return btlEncounter;
 }

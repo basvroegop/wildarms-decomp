@@ -327,8 +327,8 @@ modules en alle workers:
   `Btl_AttackSpellShot`, `unitShotTurns`, `targetShotTurns`, `camShotStep`). Kaart, voorgestelde bestanden en het bewijs
   voor de grens `6491C | 6824C` in `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol of caller:
   `func_80066BB4`, `func_80068394`, `func_8006C04C`, `func_80076104` (leeg), `func_80067074` (ORIGINAL-ASM, geen caller),
-  `func_80067714`/`func_800677E8`/`func_800770C4` (onbereikbaar, besluit I), `func_800799D0` (geen caller); globals
-  `D_800D2748`..`D_800D2750`, `D_800D3020` en de `.sbss`-commons die `Btl_Start`/`Btl_Enter` wissen.
+  `Btl_InitLayerPrims` (was `func_80067714`)/`Btl_InitLayer` (was `func_800677E8`)/`Btl_AddLayer` (was `func_800770C4`) (onbereikbaar, besluit I), `func_800799D0` (geen caller); globals
+  `btlTmdColorInit` (was `D_800D2748`)..`btlColorG3Init` (was `D_800D2750`), `btlWorkFree` (was `D_800D3020`) en de `.sbss`-commons die `Btl_Start`/`Btl_Enter` wissen.
 - **Naamronde 122 (lane 122, 2026-12-22): units 13CAC, 2D704.** 13CAC is het frame van het veld rond de lagen, in 11
   banners (R33): het hervatten van het veld (`Fld_ReloadMap`, `Fld_Resume`), `Sys_ExecOpening` (start OPENING.EXE,
   `exeFileIds[EXE_OPENING]`), `Menu_EnterOverlayScreen` (laadt UT0.OVR), de resources (`Sys_GetResource`,
@@ -643,7 +643,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   en `Gfx_InitScreen` (was `func_8002298C`) zet de store vóór die van `frameStep` (was `D_800D300C`). Met `volatile` blijven alle C-functies exact; 55710's
   `Sys_DrawMeter` (was `func_8006656C`) leest hem één keer (`if ( ( mode = vsyncMode ) != 0 ) div = mode;`), zoals retail.
 - **I. `layerGlowCounts` (was `D_8012D790`): twee declaraties in het origineel (besluit van de gebruiker, 2026-12-01).** 13CAC gebruikt de
-  global als laagaantallen (`s32[2][2]`); de onbereikbare functies 55710 `func_80067714` en 6491C `func_800770C4` zijn
+  global als laagaantallen (`s32[2][2]`); de onbereikbare functies 55710 `Btl_InitLayerPrims` (was `func_80067714`) en 6491C `Btl_AddLayer` (was `func_800770C4`) zijn
   alleen exact met `extern s32 *layerGlowCounts;`. Die twee units definiëren `LAYER_GLOW_COUNTS_AS_POINTER` (was `D_8012D790_AS_POINTER`) (verbergt 13CAC.h's
   declaratie) en declareren de pointer zelf, met een `BUG`-label en `// RULE-EXCEPTION: R2` op de declaratieregel. De
   checker laat R2 alleen door met die notitie op of direct boven de regel; elke andere R2-uitzondering vraagt een

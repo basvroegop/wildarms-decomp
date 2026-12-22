@@ -102,9 +102,10 @@ extern btlImageArea_t   overlayImageArea;
 
 // .sdata
 extern s32      viewTurnSteps;      // the debug view's turn, frames left (Sys_DebugKeys)
-extern CVECTOR  D_800D2748;         // locals of Btl_InitCtx
-extern CVECTOR  D_800D274C;
-extern CVECTOR  D_800D2750;
+extern CVECTOR  btlTmdColorInit;    // the colours of ctx's tmdColor, colorGT3 and
+                                    // colorG3 (Btl_InitCtx)
+extern CVECTOR  btlColorGT3Init;
+extern CVECTOR  btlColorG3Init;
 extern SVECTOR  btlTurnInit;        // copied whole into ctx->turn (Btl_InitCtx)
 extern CVECTOR  btlLightColor;      // the colour of Btl_InitLight
 
@@ -121,7 +122,7 @@ extern u_long   **guardianFiles;
 
 extern s16      btlEffectsLeft;     // effects still running: the overlays count it down, the
                                     // command handlers (7762C, 7D52C, 7EDCC) wait for 0
-extern u8       *D_800D3020;        // .sbss common: the overlay work area after its unit objects
+extern u8       *btlWorkFree;       // .sbss common: the overlay work area after its unit objects
                                     // (Btl_InitCtx); type open, no other reader known
 extern s32      fieldClutAnim;      // .sbss: the field's CLUT animation (Gfx_StartClutAnim),
                                     // -1 none (Btl_StartFieldClutAnim)
@@ -139,7 +140,8 @@ extern s32      numOffsets[12];     // .bss: per number record, added to its y (
 extern DR_MODE  *btlNextDrMode;     // .sbss common: the next free DR_MODE (5BA18's Btl_AddDrMode)
 
 // read only by this unit's C so far (owners open)
-extern s32      D_800D2E7C;         // .sbss common (5BA18 too)
+extern s32      debugEncounter;     // .sbss common: the encounter picked with the buttons in
+                                    // debug mode (5BA18)
 extern DR_MODE  *btlDrModes[2];     // the DR_MODEs per buffer (Btl_Draw starts btlNextDrMode at
                                     // one)
 extern s16      btlEncounter;       // .sbss common: the encounter, -1 none (5BA18, 6824C)
@@ -149,12 +151,13 @@ extern s16      btlBackdropId;      // .sbss common: indexes fieldDefs (5BA18, 6
 extern s16      D_800D2EE0;         // .sbss common: cleared by Btl_Start
 extern u8       D_800D2CAA;         // .sbss common: cleared by Btl_Start
 extern s32      D_800D2CF4;         // .sbss commons Btl_Enter clears when a battle is set
-extern s32      D_800D2CF8;         // up (D_800D2D40 to 0x40); D_800D2D5C and D_800D2D78 are
-extern s32      D_800D2D2C;         // also read by 6491C (and 74684), from asm
+extern s32      D_800D2CF8;         // up (D_800D2D40 to 0x40); D_800D2D5C
+extern s32      D_800D2D2C;         // is also read by 6491C (4: quad animations step in
+                                    // BTLMODE_CAMERA)
 extern s32      D_800D2D40;
 extern s32      D_800D2D54;
 extern s32      D_800D2D5C;
-extern s32      D_800D2D78;
+extern s32      btlFrameMode;       // BTLMODE_* (Btl_Frame)
 extern s32      D_800D2D7C;
 extern s32      effectHostOverlay;  // the effect overlay Btl_LoadFile reads by name
                                     // (effectFileNames; Btl_LoadActionFiles; invented, R7)
@@ -212,8 +215,8 @@ u_long *Btl_GetFile( s32 kind, s32 id );        // file id of kind 1..6 (fieldFi
 
 // start-up
 void Btl_Init( void );
-void func_80067714( btlCtx_t *ctx );            // unreachable (see 55710.c)
-void func_800677E8( btlCtx_t *ctx );            // no caller
+void Btl_InitLayerPrims( btlCtx_t *ctx );       // unreachable (see 55710.c)
+void Btl_InitLayer( btlCtx_t *ctx );            // no caller
 
 // setting up a battle
 void Btl_ResetScreen( btlCtx_t *ctx );          // sets ctx->offsetX..projDist from gameSettings

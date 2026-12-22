@@ -15,7 +15,7 @@
 #include "main/main.h"
 
 // BUG: the original compiled this unit against a pointer declaration of 13CAC's layer counts
-// layerGlowCounts (decision I): only the unreachable func_80067714 reads it, as a pointer.
+// layerGlowCounts (decision I): only the unreachable Btl_InitLayerPrims reads it, as a pointer.
 // RULE-EXCEPTION: R2, retail loads it as an s32 * and stores through it; no declaration shared
 // with 13CAC gives those bytes (an array of pointers, struct or union: 13 words differ)
 extern s32              *layerGlowCounts;  // RULE-EXCEPTION: R2, decision I (see above)
@@ -30,14 +30,14 @@ u8 otherNumCount;
 // .sbss commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2)
 u8 D_800D2CAA;
 u32 btlButtons;
-s32 D_800D2CD8;
+s32 actingObjId;
 s32 D_800D2CF4;
 s32 D_800D2CF8;
 s32 D_800D2D2C;
 s32 D_800D2D40;
 s32 D_800D2D54;
 s32 D_800D2D5C;
-s32 D_800D2D78;
+s32 btlFrameMode;
 s32 D_800D2D7C;
 s32 effectHostOverlay;
 btlObj_t *btlObjs;
@@ -48,10 +48,10 @@ btlEffect_t *btlEffects;
 btlLine_t *btlLines;
 actionFiles_t *actionFiles;
 btlCtx_t *btlCtx;
-s32 D_800D2E50;
+s32 btlHoldFrames;
 DR_MODE *btlNextDrMode;
 s32 camShotKind;
-s32 D_800D2E7C;
+s32 debugEncounter;
 s16 partySize;
 s16 btlEncounter;
 s16 effectOverlay;
@@ -64,7 +64,7 @@ s16 meterHolds[2];
 btlFile_t *btlFile;
 s16 meterPeaks[2];
 s32 btlLoadState;
-u8 *D_800D3020;      // type open (see 55710.h)
+u8 *btlWorkFree;     // type open (see 55710.h)
 s16 btlEffectsLeft;
 
 /* ===== The debug meter and keys ===== */
@@ -200,9 +200,9 @@ void Sys_DrawMeter( u_long *ot, s32 buf )
 s32 viewTurnSteps = 0;
 // copied whole into the context by Btl_InitCtx (still asm; named objects or the initializers
 // of its locals, open): a colour and a GPU code, in the order of the CVECTOR fields
-CVECTOR D_800D2748 = { 0xFF, 0xFF, 0xFF, 0x00 };
-CVECTOR D_800D274C = { 0xFF, 0xFF, 0xFF, 0x34 };
-CVECTOR D_800D2750 = { 0xFF, 0xFF, 0xFF, 0x30 };
+CVECTOR btlTmdColorInit = { 0xFF, 0xFF, 0xFF, 0x00 };
+CVECTOR btlColorGT3Init = { 0xFF, 0xFF, 0xFF, 0x34 };
+CVECTOR btlColorG3Init = { 0xFF, 0xFF, 0xFF, 0x30 };
 SVECTOR btlTurnInit = { 0 };
 // the colour Btl_InitLight copies whole into ctx->light.backHome
 CVECTOR btlLightColor = { 0x40, 0x40, 0x40, 0x00 };
@@ -544,29 +544,29 @@ void Btl_Init( void )
     Btl_AddBoxes();
     btlEncounter = -1;
     btlBackdropId = 0xFE;
-    D_800D2E7C = 0;
+    debugEncounter = 0;
     func_800995D0();
 }
 
 /*
 ================
-func_80067714
+Btl_InitLayerPrims
 
-Sets flags 0x3 of ctx, clears the word layerGlowCounts points at, and makes the 625 POLY_FT4s of
-each of the two buffers at layerGlowPrims opaque, shaded textured quads in grey ctx->unk_6E96
+Marks ctx's layer dirty, clears the word layerGlowCounts points at, and makes the 625 POLY_FT4s of
+each of the two buffers at layerGlowPrims opaque, shaded textured quads in its brightness
 
 BUG: layerGlowCounts is 13CAC's layer counts; this unit saw it declared as a pointer, so the store
-goes to whatever a count addresses. Unreachable: its only caller, func_800677E8, is referenced
+goes to whatever a count addresses. Unreachable: its only caller, Btl_InitLayer, is referenced
 nowhere (no jal, data word or address pair in main, UT0.OVR or any CDEF, CDGD or CDSTG entry)
 ================
 */
-void func_80067714( btlCtx_t *ctx )
+void Btl_InitLayerPrims( btlCtx_t *ctx )
 {
     POLY_FT4        *prim;
     s32             buf;
     s32             i;
 
-    ctx->unk_6E78 |= 0x3;
+    ctx->layer.flags |= LAYERF_DIRTY;
     *layerGlowCounts = 0;
     for ( buf = 0; buf < 2; buf++ ) {
         prim = layerGlowPrims[buf][0];
@@ -574,22 +574,21 @@ void func_80067714( btlCtx_t *ctx )
             SetPolyFT4( prim );
             SetSemiTrans( prim, 0 );
             SetShadeTex( prim, 1 );
-            prim->r0 = prim->g0 = prim->b0 = ctx->unk_6E96;
+            prim->r0 = prim->g0 = prim->b0 = ctx->layer.bright;
         }
     }
 }
 
 /*
 ================
-func_800677E8
+Btl_InitLayer
 
-Sets up the view unk_6E2C (unk_6E7C points at it; scale 0x1120 in x and y), the two files 0x3E
-and 0x3F of Btl_GetFile's kind 0 (their leading halfwords to unk_6E94 and unk_6E80/unk_6E82,
-the data after them to unk_6E9C and unk_6E98), the grid record layerGrids and the flags
-0xC000003F, then func_80067714
+Sets up a map layer in the battle (invented name, R7), as the field's Fld_LoadLayers does: its view
+layerView (scale 0x1120 in x and y), the tile set and the map from the files 0x3E and 0x3F of
+Btl_GetFile's kind 0, the first of layerGrids, drawn and all dirty, then Btl_InitLayerPrims
 ================
 */
-void func_800677E8( btlCtx_t *ctx )
+void Btl_InitLayer( btlCtx_t *ctx )
 {
     u_long          *file0;
     u_long          *file1;
@@ -598,23 +597,23 @@ void func_800677E8( btlCtx_t *ctx )
 
     file0 = Btl_GetFile( 0, 0x3E );
     file1 = Btl_GetFile( 0, 0x3F );
-    ctx->unk_6E7C = &ctx->unk_6E2C;
-    Btl_ResetView( &ctx->unk_6E2C );
-    ctx->unk_6E7C->scale.vx = ctx->unk_6E7C->scale.vy = 0x1120;
+    ctx->layer.view = &ctx->layerView;
+    Btl_ResetView( &ctx->layerView );
+    ctx->layer.view->scale.vx = ctx->layer.view->scale.vy = 0x1120;
     hdr0 = (u16 *)file0;
     hdr1 = (u16 *)file1;
-    ctx->unk_6E94 = hdr0[0];
-    ctx->unk_6E98 = file1 + 1;
-    ctx->unk_6E9C = file0 + 1;
-    ctx->unk_6E80 = hdr1[0];
-    ctx->unk_6E82 = hdr1[1];
-    ctx->unk_6EB0 = layerGrids;
-    ctx->unk_6E78 = 0xC000003F;
-    ctx->unk_6EB0->dirty = 1;
-    ctx->unk_6EB8 = 0;
-    ctx->unk_6EBA = 0;
-    ctx->unk_6E96 = 0xFF;
-    func_80067714( ctx );
+    ctx->layer.tileCount = hdr0[0];
+    ctx->layer.cells = hdr1 + 2;
+    ctx->layer.tiles = (fldTile_t *)( hdr0 + 2 );
+    ctx->layer.cols = hdr1[0];
+    ctx->layer.rows = hdr1[1];
+    ctx->layer.grid = layerGrids;
+    ctx->layer.flags = LAYERF_DRAWN | LAYERF_DIRTY_ALL;
+    ctx->layer.grid->dirty = 1;
+    ctx->layer.srcX = 0;
+    ctx->layer.srcY = 0;
+    ctx->layer.bright = 0xFF;
+    Btl_InitLayerPrims( ctx );
 }
 
 /* ===== Setting up a battle ===== */
@@ -635,7 +634,7 @@ void Btl_ResetScreen( btlCtx_t *ctx )
 }
 
 // the battle overlay's work area at a fixed address: 32 effect records, 12 unit objects, then
-// D_800D3020's area (invented name)
+// btlWorkFree's area (invented name)
 #define BTL_WORK_AREA       0x8016B578
 // the size of one party model's animation buffer, three of them from quadAreas (invented name)
 #define BTL_ANIM_BUF_SIZE   0x1800
@@ -658,9 +657,9 @@ void Btl_InitCtx( btlCtx_t *ctx )
     u8              *pool;
 
     memset( ctx, 0, sizeof( *ctx ) );
-    ctx->unk_7534 = D_800D2748;
-    ctx->unk_7538 = D_800D274C;
-    ctx->unk_753C = D_800D2750;
+    ctx->tmdColor = btlTmdColorInit;
+    ctx->colorGT3 = btlColorGT3Init;
+    ctx->colorG3 = btlColorG3Init;
     ctx->centre = btlCentreInit;
     ctx->turn = btlTurnInit;
     ctx->shadowMatrix = btlShadowInit;
@@ -700,7 +699,7 @@ void Btl_InitCtx( btlCtx_t *ctx )
     for ( i = 0; i < 3; i++ ) {
         ctx->animBufs[i] = (u8 *)quadAreas + i * BTL_ANIM_BUF_SIZE;
     }
-    D_800D3020 = pool;
+    btlWorkFree = pool;
     ctx->party = &ctx->groups.group[GROUP_PARTY];
     btlEffectsLeft = 0;
 }
@@ -1437,11 +1436,11 @@ void Btl_Enter( void )
     Btl_OpenBoxes( ctx );
     Gfx_StartFade( 1 );
     D_800D2CF4 = 0;
-    D_800D2D78 = 0;
+    btlFrameMode = BTLMODE_RUN;
     D_800D2D2C = 0;
     D_800D2CF8 = 0;
     D_800D2D7C = 0;
-    D_800D2CD8 = 0;
+    actingObjId = 0;
     D_800D2D5C = 0;
     D_800D2D40 = 0x40;
     D_800D2D54 = 0;
@@ -1494,9 +1493,9 @@ void Btl_Leave( void )
 Btl_Frame
 
 The battle's frame with the buttons pad (kept in btlButtons and ctx->buttons, the new presses
-in unk_752C): waits for the read of Btl_Enter first; in camera mode (D_800D2D78 0x80, left
-with button 0x08000000) the buttons move the camera; in mode 0 runs the state handler, the
-effects and the camera and light handlers, in mode 1 counts D_800D2E50 down. Returns pad
+in pressed): waits for the read of Btl_Enter first; in BTLMODE_CAMERA (btlFrameMode; left with
+button 0x08000000) the buttons move the camera; in BTLMODE_RUN runs the state handler, the
+effects and the camera and light handlers, in BTLMODE_HOLD counts btlHoldFrames down. Returns pad
 ================
 */
 s32 Btl_Frame( u32 pad )
@@ -1515,17 +1514,17 @@ s32 Btl_Frame( u32 pad )
     }
     ctx->pressed = ~ctx->buttons & pad;
     ctx->buttons = pad;
-    if ( D_800D2D78 & 0x80 ) {
+    if ( btlFrameMode & BTLMODE_CAMERA ) {
         if ( pad & 0x08000000 ) {
             pad &= ~0x08000000;
-            D_800D2D78 &= ~0x80;
+            btlFrameMode &= ~BTLMODE_CAMERA;
         }
         Btl_PadCamera( pad, ctx );
     }
-    switch ( D_800D2D78 ) {
-    case 0:
+    switch ( btlFrameMode ) {
+    case BTLMODE_RUN:
         if ( ( debugFlags & 0x1 ) && ( pad & 0x08000000 ) ) {
-            D_800D2D78 = 0x80;
+            btlFrameMode = BTLMODE_CAMERA;
         }
         ctx->stateFn( ctx->state, ctx );
         Btl_ListEffects();
@@ -1539,9 +1538,9 @@ s32 Btl_Frame( u32 pad )
         Btl_RunLight( ctx, &ctx->light );
         Btl_AnimateObjs( ctx );
         break;
-    case 1:
-        if ( --D_800D2E50 == 0 ) {
-            D_800D2D78 = 0;
+    case BTLMODE_HOLD:
+        if ( --btlHoldFrames == 0 ) {
+            btlFrameMode = BTLMODE_RUN;
         }
         break;
     }

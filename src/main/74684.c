@@ -523,8 +523,8 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 1:
     case 3:
         if ( Btl_ShotTurnsDone( ctx ) ) {
-            D_800D2D78 = 1;
-            D_800D2E50 = 12;
+            btlFrameMode = BTLMODE_HOLD;
+            btlHoldFrames = 12;
             Btl_StartCriticalBurst( ctx, unit );
             unit->step++;
         }

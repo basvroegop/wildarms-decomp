@@ -10,7 +10,7 @@
 #include <inline_c.h>
 
 // BUG: the original compiled this unit against a pointer declaration of 13CAC's layer counts
-// layerGlowCounts (decision I): only the unreachable func_800770C4 reads it, as a pointer.
+// layerGlowCounts (decision I): only the unreachable Btl_AddLayer reads it, as a pointer.
 // RULE-EXCEPTION: R2, retail loads it as an s32 * and stores through it; no declaration shared
 // with 13CAC gives those bytes (an array of pointers, struct or union: 13 words differ)
 extern s32              *layerGlowCounts;  // RULE-EXCEPTION: R2, decision I (see above)
@@ -340,17 +340,17 @@ void Btl_ComposePart( btlObj_t *obj, s32 idx )
 INCLUDE_ASM("asm/main/nonmatchings/6491C", Btl_StepQuadAnim);
 #ifdef NON_MATCHING
 // NON_MATCHING: one instruction: retail has the constant 1 of "--mdl->unk_14 == 1" in a2 from
-// the top of the tick block (filled into the delay slot of the D_800D2D78 test); here it is
+// the top of the tick block (filled into the delay slot of the btlFrameMode test); here it is
 // loaded at the compare. EU (cdk) holds it in a register too, so it is source: a variable set to
 // 1 there whose other uses fold away (a flag "run = 1" gives the a2 but not the CFG). Permuter
 // (temps, 600 s): nothing below the base. The two "== 0x8000 ? 0x8000" stores of unk_34 are
 // retail's (a no-op store in the set-up) and still want their source form
 // Lane near-55 (make why): the only residue is that 1 (temporaries; EU the same, so source).
-// Probably a pseudo holding 1, set in the D_800D2D78 block, that cse reuses for the compare;
+// Probably a pseudo holding 1, set in the btlFrameMode block, that cse reuses for the compare;
 // the || as a value (local or static inline helper) keeps its 0/1 test (341 words for 336, worse)
-// Lane 92: the li is filled from before the D_800D2D78 branch (a2 = 1 on both paths), so its source
-// sits between the unk_15 and D_800D2D78 tests. No-change: ctx->quadCount read in the test and
-// quad set in the else (EU reloads it there; cdk still merges); worse: run flag set in the
+// Lane 92: the li is filled from before the btlFrameMode branch (a2 = 1 on both paths), so its
+// source sits between the unk_15 and btlFrameMode tests. No-change: ctx->quadCount read in the test
+// and quad set in the else (EU reloads it there; cdk still merges); worse: run flag set in the
 // condition (340), helpers returning the test as if/return (338..341). Decisions V/W need US or
 // EU exact first: neither is (EU also 1 word plus the 5D2C reload and the loop's register swap)
 /*
@@ -399,7 +399,7 @@ void Btl_StepQuadAnim( btlQuadAnim_t *mdl, s32 buf, s32 pass, s32 flags )
         mdl->unk_15 = 0;
     }
     if ( mdl->frameLeft != 0x8000 && mdl->unk_15 == 0
-         && ( !( D_800D2D78 & 0x80 ) || D_800D2D5C == 4 ) ) {
+         && ( !( btlFrameMode & BTLMODE_CAMERA ) || D_800D2D5C == 4 ) ) {
         if ( mdl->frameLeft-- == 0 ) {
             if ( --mdl->entryLeft != 0 ) {
                 mdl->frame++;
@@ -551,7 +551,7 @@ void Btl_DrawMesh( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, u8 *normals, MA
                 if ( tex->flags & OBJF_UNLIT ) {
                     Btl_DrawBlockGT3( tex->block, tex->verts, ot, 14, flag );
                 } else {
-                    Btl_DrawBlockGT3Lit( tex->block, tex->verts, n, &ctx->unk_7538, ot, 14, flag );
+                    Btl_DrawBlockGT3Lit( tex->block, tex->verts, n, &ctx->colorGT3, ot, 14, flag );
                 }
                 break;
             case 0xE:
@@ -714,24 +714,24 @@ void Btl_DrawFieldMesh( btlCtx_t *ctx, btlMesh_t *tex, u_long **ot, s32 buf, VEC
 
 /*
 ================
-func_800770C4
+Btl_AddLayer
 
-When ctx's grey unk_6E96 is set and its flags 0xC0000000 are, adds the first *layerGlowCounts quads
-of buffer buf of layerGlowPrims (set up by 55710's func_80067714) to entry 0x7FF of ot
+When ctx's layer is not black and is drawn (LAYERF_DRAWN), adds the first *layerGlowCounts quads
+of buffer buf of layerGlowPrims (set up by 55710's Btl_InitLayerPrims) to entry 0x7FF of ot
 
 BUG: dereferences 13CAC's layer count layerGlowCounts as a pointer (this unit's declaration,
 decision I). Referenced nowhere (no jal, data word or address pair in main or any overlay)
 ================
 */
-void func_800770C4( u_long *ot, s32 buf, btlCtx_t *ctx )
+void Btl_AddLayer( u_long *ot, s32 buf, btlCtx_t *ctx )
 {
     POLY_FT4        *prim;
     s32             i;
 
-    if ( ctx->unk_6E96 == 0 ) {
+    if ( ctx->layer.bright == 0 ) {
         return;
     }
-    if ( ( ctx->unk_6E78 & 0xC0000000 ) != 0xC0000000 ) {
+    if ( ( ctx->layer.flags & LAYERF_DRAWN ) != LAYERF_DRAWN ) {
         return;
     }
     prim = &layerGlowPrims[buf][0][0];
@@ -800,7 +800,7 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
             if ( ( hdr->mode & 0x25 ) != 0x25 ) {
                 break;
             }
-            ctx->unk_7534.cd = hdr->mode;
+            ctx->tmdColor.cd = hdr->mode;
             hdr++;
             tnf3 = (tmdTNF3_t *)hdr;
             gte_ldv3( (SVECTOR *)tmd->vertTop + tnf3->v0, (SVECTOR *)tmd->vertTop + tnf3->v1,
@@ -809,14 +809,14 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
             gte_nclip();
             gte_stopz( &opz );
             gte_avsz3();
-            if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
+            if ( ( ctx->tmdColor.cd & 0x2 ) || opz > 0 ) {
                 gte_stsxy3( &pft3->x0, &pft3->x1, &pft3->x2 );
                 gte_stotz( &otz );
                 if ( otz < BTL_OT_LEN ) {
                     if ( rec->flags & MDLF_OPAQUE ) {
-                        pft3->code = ctx->unk_7534.cd & 0xFC;
+                        pft3->code = ctx->tmdColor.cd & 0xFC;
                     } else {
-                        pft3->code = ctx->unk_7534.cd & 0xFE;
+                        pft3->code = ctx->tmdColor.cd & 0xFE;
                     }
                     if ( rec->flags & MDLF_COLOR ) {
                         setRGB0( pft3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
@@ -852,7 +852,7 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
             if ( ( hdr->mode & 0x25 ) != 0x21 ) {
                 break;
             }
-            ctx->unk_7534.cd = hdr->mode;
+            ctx->tmdColor.cd = hdr->mode;
             hdr++;
             nf3 = (tmdNF3_t *)hdr;
             gte_ldv3( (SVECTOR *)tmd->vertTop + nf3->v0, (SVECTOR *)tmd->vertTop + nf3->v1,
@@ -861,11 +861,11 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
             gte_nclip();
             gte_stopz( &opz );
             gte_avsz3();
-            if ( ( ctx->unk_7534.cd & 0x2 ) || opz > 0 ) {
+            if ( ( ctx->tmdColor.cd & 0x2 ) || opz > 0 ) {
                 gte_stsxy3( &pf3->x0, &pf3->x1, &pf3->x2 );
                 gte_stotz( &otz );
                 if ( otz < BTL_OT_LEN ) {
-                    pf3->code = ctx->unk_7534.cd & 0xF0;
+                    pf3->code = ctx->tmdColor.cd & 0xF0;
                     if ( rec->flags & MDLF_COLOR ) {
                         setRGB0( pf3, rec->unk_6C[0], rec->unk_6C[1], rec->unk_6C[2] );
                     } else {

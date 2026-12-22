@@ -667,7 +667,7 @@ s32 Btl_StatePartyAct( btlCtx_t *ctx )
                 }
                 unit->cmd = &unit->cmds[ctx->cmdSlot];
                 Btl_AutoCmd( ctx, unit );
-                D_800D2CD8 = unit->objId;
+                actingObjId = unit->objId;
             }
             Btl_StartCmd( ctx, unit, unit->cmd->kind );
         } else {
@@ -706,7 +706,7 @@ s32 Btl_StateMonsterAct( btlCtx_t *ctx )
                 unit->cmd = &unit->cmds[0];
                 Btl_PickMonsterCmd( ctx, unit );
                 Btl_TargetMonsterCmd( ctx, unit );
-                D_800D2CD8 = unit->objId;
+                actingObjId = unit->objId;
             }
             Btl_StartCmd( ctx, unit, unit->cmd->kind );
         } else {
