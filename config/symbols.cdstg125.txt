@@ -63,6 +63,7 @@ Map_StepTwinGrids = 0x80156C2C; // type:func
 Map_StartSparkBurst = 0x8015724C; // type:func
 Map_StepSparkBurst = 0x80157298; // type:func
 Map_StepBurstSpark = 0x8015750C; // type:func
+gridTicks = 0x8015789C;
 mapHandlers = 0x801578A0;
 mapRecs = 0x80157900;
 mapRecAnims = 0x80157D00;
