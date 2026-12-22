@@ -271,7 +271,7 @@ s32 Map_IsAnimDone( progRec_t *rec )
 Map_StepStreak
 
 Step handler: workA up by 4 per frame; the animation's offsets are (workA, y) less layer
-record 0's y / workB and the half screen (160, 120); the record goes off after 55 frames (as
+record 0's scrollX / scrollY and the half screen (160, 120); the record goes off after 55 frames (as
 cdstg051's Map_StepSpark)
 ================
 */

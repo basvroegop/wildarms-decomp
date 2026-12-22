@@ -315,7 +315,7 @@ void Map_StepSparkSource( progRec_t *rec )
 Map_StepSpark
 
 Step handler: y down by one per frame; the animation's offsets are (workA, y) less layer
-record 0's y / workB and the half screen (160, 120); the record goes off after 40 frames
+record 0's scrollX / scrollY and the half screen (160, 120); the record goes off after 40 frames
 ================
 */
 void Map_StepSpark( progRec_t *rec )

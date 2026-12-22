@@ -522,9 +522,20 @@ modules en alle workers:
     (na de naaminvoer), `Map_TeachForce` en de functies die HP, MP, vlaggen, geluiden, plaatsen en gevechten zetten.
   - Map n is entry n; de plaats komt uit `placeNames` (map 74-109 en 127 zijn naamloos: uit de scripts, zwakker). Tabellen
     van effecten, scriptfuncties, plaatsen en voorgestelde lanes: `reports/overlays.md` §6.
-  - Open: 188 van de 993 functies (vooral enkelingen), 457 datasymbolen, de datablokken van de maps, en
-    `progRec_t.unk_8`..`unk_1E`: werkvelden die elk effect anders gebruikt (GCC 2.7.2 kent geen anonieme unions). Een naam mag
-    niet gelijk zijn aan een symbool van main: dan falen alle gates.
+  - Een naam mag niet gelijk zijn aan een symbool van main: dan falen alle gates. Wat open bleef, staat in ronde 132.
+- **Naamronde 132 (lane 132, 2026-12-22): de rest van de mapprogramma's.** 184 functies (de effecten en scriptfuncties van
+  één map en haar tweede kopie) en alle 457 datasymbolen die de C gebruikt, naar het effect dat ze bezit (`skyQuads`,
+  `rushPoints`), in elke kopie gelijk. De records van een effect zijn typen in de header van de unit (`zoomLine_t`,
+  `targetLine_t`, `route_t`, `effectWork_t`, `flashStep_t`, `placeStep_t`, `fountainPoint_t`).
+  - **`progRec_t`:** geteld per effect. `y` is in 43 van de 50 effecten de y van een plaats of scroll. De andere velden hebben
+    geen duidelijke meerderheid (`workA` is 31 van 58 keer de x, `workB` 37 van 64 keer een teller) en heten `workA`..`workH`.
+    De docs van `Map_Start*`/`Map_Step*` zeggen wat het effect erin bewaart; houd dat bij als je een effect wijzigt.
+  - **`fldAnim_t.flags`:** 0x400 tekent achter de hele map, 0x200 vóór de map en achter de vensters.
+  - **Bewijs:** teksten van de scripts voor de Ultimate Chicken, "Lucky Mole Catching", "Best 5 Runners!!" en de
+    Force-commando's; de overige effecten alleen op gedrag.
+  - Houden `func_`: 002 `func_8015E090` en 036 `func_8015C1C8` (leeg), 037 `func_8015E25C` en 119 `func_8015BA30` (geven 0,
+    geen caller). Open: de datablokken van de maps en `scriptBlock_t.unk_50`..`unk_C0` (vragen de scripts), en de
+    bestandsnamen van de units.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.

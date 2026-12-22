@@ -70,9 +70,9 @@ Map_StepMirrorScroll
 
 Step handler of Map_StartMirrorScroll's record: unless a battle is on, adds to ordering table 0
 (entry 511) the buffer's six quads: three rows of two, 160 x 128 each, the left one mirrored
-(width -161, so it ends at x - 1), scrolled down by y / 16 within 128 and moved with the
-screen offset; then, unless the menu is on, y goes back by eight times the player record's
-workA. The scroll is read as unsigned (retail shifts it with srl)
+(width -161, so it ends at x - 1), scrolled down by y / 16 within 128 and moved with the screen
+offset; then, unless the menu is on, y goes back by eight times the player's stepZ. The scroll is
+read as unsigned (retail shifts it with srl)
 ================
 */
 void Map_StepMirrorScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
