@@ -449,7 +449,29 @@ modules en alle workers:
   `workA`/`workB`, `MONT_*`. Houden hun placeholder: `fldEffect_t.unk_64`..`unk_7C` (werkwoorden met per soort een eigen
   betekenis), members zonder lezer (`enemySkillDef_t.unk_4`, `armDef_t.unk_8`, `fldMap_t.unk_48`, ...), en globals die alleen
   gewist of gezet worden (`D_800D29F8`..`D_800D2A14`, `D_800D2CF4`..`D_800D2D7C`, `D_800D2EAC`, `D_800D2EC0`, ...; `D_800D2D5C`
-  wordt alleen met 4 vergeleken). Het commentaar van de overlays noemt nog oude `unk_XX`-namen van main's typen: werk voor de overlay-lanes. Geen grens verlegd.
+  wordt alleen met 4 vergeleken).
+  Geen grens verlegd.
+- **Naamronde 128 (lane 128, 2026-12-22): de effect-overlays cdef00-cdef04.** Eerste ronde van de overlays; het patroon
+  geldt ook voor cdef05-12 en cdgd00-20. Welke skill een overlay bedient, volgt uit main (sterk bewijs: `actionFiles_t.ids[0]`,
+  `armCmds`, `fastDrawCmds`, `enemySkillKinds`, `Btl_PartyAim`, met de naamtabellen van het spel): cdef00 = ARMs 0-3, cdef01 =
+  ARMs 4-7, cdef02 = Fast Draws 0-7, cdef03 = Fast Draws 8-15 en de enemy skills "Guilty Blade!"/"Magnum Fang!", cdef04 = de
+  Force-commando's ARM Lock On, Fury Shot en Mystic. Het patroon:
+  - `Btl_Fx<Skill>[Part]`: een effect dat main (of een ander effect) start, naar de skill (`Btl_FxBazooka`, `Btl_FxPhazerZappHit`;
+    enemy skills `Btl_FxEnemy<Skill>`).
+  - `Btl_SpawnEffects`: de spawner op het record `spawn` (`btlSpawn_t`), met `Btl_Spawn<Naam>` per gedeelde soort en
+    `Btl_SetSpawn*`/`Btl_SetObj*` voor de instellingen (`spawnScale`, `spawnTurn`, `objColorMatrix`).
+  - `Btl_Effect<Naam>`: de handler van `FXKIND_<NAAM>` (`cdefNNEffectFns`). `Btl_Step<Mode>` (eind van een etappe) en
+    `Btl_Move<Mode>` (de frames ertussen, met `FXF_MOVE`): de helften van een mode `MODELS_<MODE>` van `Btl_EffectModels`.
+  - Constanten: `FXKIND_CDEFnn` (de honderdtallen van main), main's eigen soorten `FXKIND_PLAIN` .. `FXKIND_FADE_OUT` en de
+    gedeelde vlaggen `FXF_*` in `btl_local.h`; de soorten, modes en eigen vlaggen van een overlay in haar header.
+  - Main noemt een overlayfunctie alleen bij naam als hij het adres voor één overlay gebruikt (negen functies, blok achter
+    "Battle overlay" in `symbols.main.txt`); anders blijft `func_8017xxxx` staan, met de overlaynaam in commentaar. Een
+    tweeling krijgt in elke overlay dezelfde naam (cdef03/cdef08 `Btl_FxFreezeHit`).
+
+  Alleen op gedrag berusten Scatter, Glow, Spray, Models, SkyBeam, CirclingOrbs en `Btl_MoveStretchIn`. Houden hun placeholder:
+  cdef00 `func_8017C690`, cdef01 `func_8017C6AC`, cdef02 `func_8017C700` (zetten zes woorden die niemand leest), cdef01
+  `func_8017D178` (geen caller) en de lege cdef02 `func_8017D54C`, cdef03 `func_8017E4C4`, cdef04 `func_8017C168`. Het commentaar van
+  alle cdef- en cdgd-units volgt nu de membernamen van main's typen. Kaart per overlay: `reports/overlays.md` §4.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -651,7 +673,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   **Uitgevoerd (2026-11-29):** 18 functies (16 overlays, `func_80065010`, `func_80054AA8`). Afgewezen (voorwaarde 3):
   48D0C `Menu_AutoBattleWinDraw` (was `func_8005FE24`), `Menu_OptionsWinDraw` (was `func_800602F8`), `Menu_EquipWinDraw` (was `func_8005DA60`) (`func_80064958` is een ander sjabloon) en de 0x50-familie.
   Kandidaten onder de relatieve lezing (nog uit te voeren): cdef08 `func_8017E008`, 6491C `func_80078280`/`784E4`/
-  `787E0`/`78B18`, 51BE4 `func_80063C94`, 6824C `Btl_ShotCircle` (was `func_8007B744`), cdef00/01 `func_8017DCDC`/`func_8017DBC8`.
+  `787E0`/`78B18`, 51BE4 `func_80063C94`, 6824C `Btl_ShotCircle` (was `func_8007B744`), cdef00/01 `Btl_EffectGlow` (was `func_8017DCDC`/`func_8017DBC8`).
   Het label noemt de zuster en de offset: `// R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10`
   (bij een andere `sp`-offset: `... uses it at sp+0x40, the same slot among its locals`).
   Gevallen zonder zuster met een echte local op die plek blijven open. De checker verandert niet (een R36-label laat
@@ -750,8 +772,8 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **Y. `who = NULL` in de spawn-wrappers (besluit van de gebruiker, 2026-12-17).** Zegt de vlag `0x1000000` dat `who` twee
   `VECTOR`s is, dan staat er `pos = who; who = NULL;` en daarna `target = who;` (er is dan geen unit als doel). Telt als echte bron:
   US en EU (cdk) zijn er exact mee, en geen andere vorm (helper, `target = NULL`, `target` na de `if`) is dat in een van beide.
-  Toegepast op cdef00 `func_8017C7DC`/`func_8017C8AC`, cdef01 `func_8017C7F8`/`func_8017C8C8`; dezelfde vorm geldt voor
-  cdef02 `func_8017CAAC` en cdef03 `func_8017CB70` als US en EU ermee exact zijn.
+  Toegepast op cdef00 `Btl_SpawnScatter` (was `func_8017C7DC`)/`Btl_SpawnGlow` (was `func_8017C8AC`), cdef01 `Btl_SpawnScatter` (was `func_8017C7F8`)/`Btl_SpawnGlow` (was `func_8017C8C8`); dezelfde vorm geldt voor
+  cdef02 `Btl_SpawnGlow` (was `func_8017CAAC`) en cdef03 `Btl_SpawnGlow` (was `func_8017CB70`) als US en EU ermee exact zijn.
 - **B. Ongebruikte stackruimte: niet met dummies.** Eerst een gerichte pass met expressievormen waarbij GCC zelf
   ruimte maakt (zie het bewijs bij `Gfx_RunFades` (was `func_8002DCFC`)). Wat dan overblijft, blijft open of `MATCH-PENDING`.
 - **Uitgevoerd (2026-11-27):** A, C en de muisfuncties.
@@ -780,9 +802,9 @@ Alleen keuzes zonder byte-effect of die de gate controleert, die terug te draaie
   komt exact uit `setVector` (libgpu.h) over de bestaande waarden, bijvoorbeeld `setVector( v, v->vx, v->vy + d, v->vz )`:
   `func_80078B18` is er byte-exact mee, en battle-overlays deel 5 schreef zulke draaiingen al zo. Dat is R16 (de
   PsyQ-macro herstellen), geen nieuwe rule. Pas het per functie toe op de 9 gevallen (CDSTG 027/029/117/098/109,
-  cdef01 `func_8017CA5C`, cdgd01 `func_8017C020`, main `func_80063B00`, `Fld_ScrTimer` (was `func_8004F9D8`)) met de SDK-macro die het
+  cdef01 `Btl_FxBazooka` (was `func_8017CA5C`), cdgd01 `func_8017C020`, main `func_80063B00`, `Fld_ScrTimer` (was `func_8004F9D8`)) met de SDK-macro die het
   geeft (`setVector`, `setRGB0`, `setXY0`, ...). Ook `applyVector( v, dx, dy, dz, op )` geeft het patroon (een
-  component 0 is laden-en-terugschrijven; cdef01 `func_8017CA5C`, cdgd01 `func_8017C020`). Waar geen SDK-macro het
+  component 0 is laden-en-terugschrijven; cdef01 `Btl_FxBazooka` (was `func_8017CA5C`), cdgd01 `func_8017C020`). Waar geen SDK-macro het
   patroon geeft, blijft de functie open: `Fld_ScrTimer` (was `func_8004F9D8`) (één `s32`-woord) en `func_80063B00` (één `s16`-vlag).
   **Derde bron (CDSTG deel 7, 2026-11-30):** een geketende toewijzing met een conditionele waarde,
   `a->x = a->y = c ? 240 : 160;`, laat GCC 2.7 zelf het binnenste veld herladen en terugschrijven. Zo sloten de vijf
@@ -912,7 +934,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `.sbss` staat in C.
 - **Bekende spelling (lane 42): `move` in alle stappen.** In de effect-handlers van de overlays wisselen `move` en een
   andere variabele van register als de ene stap `move` gebruikt en de andere `entry->unk_4`. `move = &entry->unk_4;` in
-  elke stap en overal via `move` geeft `move` genoeg referenties (cdef03 `func_80181EE4`, cdef10 `func_8017D1D8`; US en EU
+  elke stap en overal via `move` geeft `move` genoeg referenties (cdef03 `Btl_EffectVoid` (was `func_80181EE4`), cdef10 `func_8017D1D8`; US en EU
   exact). Andere handlers die beide mengen, zijn kandidaten.
 - **Opgelost (lane 45):** `displayState` (was `D_80104F00`) staat in `symbols.main.txt` (zonder grootte; main's asm blijft gelijk), ut0
   `func_801B9E5C` matched. `tools/permute` geeft ongeprototypeerde callees `int f();` in de base (besluit A).
@@ -1022,10 +1044,10 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   lopen over een kopie (`for ( p = fmt; ... )`). Open: 74684 `Btl_MonsterReact` (was `func_80085EA8`) (2 woorden), 8B14C `Btl_CeciliaBalanced` (was `func_8009CA04`) (29),
   6824C `func_80079348` (16), 41554 `func_80056068` (32).
 - **Bekende spellingen (lane 104):** GCC voegt gelijke staarten van switch-cases samen; houdt retail de staart van één case
-  apart, zet dan `live = 1;` in de andere cases ná de staptest (cdef03 `func_8017F158`, US en EU exact; ook de declaratievolgorde
+  apart, zet dan `live = 1;` in de andere cases ná de staptest (cdef03 `Btl_StepTrumpCard` (was `func_8017F158`), US en EU exact; ook de declaratievolgorde
   `move`, `unit`, `target`, `flags` telde voor EU). Blijft een constante store na een call bij ons naar beneden schuiven, dan helpt
-  geen plaatsing: zoek een echte lus of macro (cdef03 `func_80180C04`, open). Besluit Y toegepast op zes spawn-wrappers (ook
-  cdef02 `func_8017CAAC`, cdef03 `func_8017CB70`). Open: cdef06 `func_8017D4F0` en tweelingen cdef10 `func_8017E154`, cdef07
+  geen plaatsing: zoek een echte lus of macro (cdef03 `Btl_StepCosmicNova` (was `func_80180C04`), open). Besluit Y toegepast op zes spawn-wrappers (ook
+  cdef02 `Btl_SpawnGlow` (was `func_8017CAAC`), cdef03 `Btl_SpawnGlow` (was `func_8017CB70`)). Open: cdef06 `func_8017D4F0` en tweelingen cdef10 `func_8017E154`, cdef07
   `func_8017EFC8` (retail geeft `&entry->unk_4` een eigen register in de step-1-lus; `step` naar de stack, `unit` in `$fp`).
 - **Bekende spellingen (lane 105, CDSTG):** de luspass haalt constanten alleen uit de lus zolang het budget het toelaat, en
   dat krimpt per verplaatste waarde: de volgorde van de verplaatsbare waarden bepaalt welke constanten in de lus blijven

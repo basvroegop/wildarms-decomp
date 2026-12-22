@@ -140,8 +140,9 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 - **Units:** one per entry, except cdef08 (text cut at 0x30AC), from the rodata breaks. cdef02 was cut at
   0x34A0 until lane 77: its pad word at 0x34 is the 8-alignment of a jump table within one object.
 - **Entry points main calls:** main calls these at 0x8017C000 directly:
-  - from func_8008225C (712B4): func_8017C000, func_8017C0B4 and func_8017C170;
-  - from func_8008A320 (7762C): func_8017CE20, func_8017CEB0 and func_8017CFD0.
+  - from Btl_PartyAim (712B4): func_8017C000, Btl_FxFuryShot (0x8017C0B4) and Btl_FxMystic (0x8017C170);
+  - from Btl_ArmWildBunch (7762C): Btl_FxWildBunchStart (0x8017CE20), Btl_FxWildBunch (0x8017CEB0) and
+    Btl_FxWildBunchSpray (0x8017CFD0).
 
   The battle command handlers in 7762C, 7D52C and 7EDCC also pass constants into 0x8017C000 as
   callbacks (`config/symbols.main.txt`, "Battle overlay"). Main refers to 80 distinct addresses there.
@@ -166,6 +167,112 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
   - cdef05/cdef09, cdef05/cdef12 and cdef03/cdef08 each share one function.
   - Nothing is shared with main except 0x20-byte call wrappers whose masked bytes are generic.
 - **Progress:** 6 of 363 functions in C (the empty functions).
+
+### What cdef00-cdef04 serve, and their names (naming round 128, 2026-12-22)
+
+All names are invented (R7). **Which skill an entry serves is strong evidence:** main's action files name the
+entry (actionFiles_t.ids[0], by action), 7762C's armCmds and fastDrawCmds, 7D52C's enemySkillKinds and 712B4's
+Btl_PartyAim name the callbacks, and armNames, fastDrawNames, enemySkillNames and the Force texts name the skill.
+**What a helper does is behaviour only** (Scatter, Glow, Spray, Models, SkyBeam, CirclingOrbs, StretchIn).
+The tables below give each address less 0x80100000.
+
+| entry | kinds | serves |
+|---|---|---|
+| cdef00 | 900-903 | ARMs 0-3: "Hand Cann.", "Prism Ray", "Rocket L.", "Twin Orbs" |
+| cdef01 | 1400-1406 | ARMs 4-7: "Bazooka", "Phaser", "Wild Bunch", "Arch Smash" |
+| cdef02 | 1000-1006 | Fast Draws 0-7: "Psycho Crack", "Sonic Buster", "Meteor Dive", "Trickster", "Heal Blade", "Divide Shot", "Blast Charge", "Slash Rave" |
+| cdef03 | 1301-1305 | Fast Draws 8-15: "Soul Breaker", "Guilty Blade", "Magnum Fang", "Shadow Bind", "Phazer Zapp", "Cosmic Nova", "Void", "Trump Card"; enemy skills 136 "Guilty Blade!" and 137 "Magnum Fang!" |
+| cdef04 | 300-302 | Force commands "ARM Lock On", "Fury Shot", "Mystic" (also loaded for "Accelerator" and "Sonic Vision", which run main's Btl_ForceRings) |
+
+**The naming pattern**, for the other effect overlays:
+
+| form | meaning |
+|---|---|
+| `Btl_Fx<Skill>[Part]` | an effect of a skill that main (or another effect) starts, by the skill's own name; parts Start, Muzzle, Gather, Hit, Blast, Spray, Ring; `Btl_FxEnemy<Skill>` for an enemy skill |
+| `Btl_SpawnEffects` | the spawner: starts the records the static `spawn` (btlSpawn_t) describes; `Btl_Spawn<Name>` fills it for `FXKIND_<NAME>`; `Btl_SetSpawn*`, `Btl_SetObj*` set what it or the handlers read |
+| `Btl_Effect<Name>` | the handler of `FXKIND_<NAME>` in cdefNNEffectFns, as main's own Btl_Effect* |
+| `Btl_Step<Mode>`, `Btl_Move<Mode>` | the two halves of a mode `MODELS_<MODE>` of Btl_EffectModels: at the end of each leg (1 while the entry lives), and on the frames in between (FXF_MOVE) |
+| `Btl_PlaceMove`, `Btl_TurnAlongMove[Neg]`, `Btl_ScatterMove`, `Btl_SetSprayMove` | helpers on an entry's btlMove_t |
+| `FXKIND_CDEFnn` + n, `FXF_*` | main's bases of the kinds and the flags several overlays read (`btl_local.h`); an overlay's header has its own kinds, modes and private flags (`SPRAYF_*`, `GLOWF_*`, `MODELSF_*`) |
+
+**cdef00** (`src/cdef00/70.c`)
+
+| group | functions |
+|---|---|
+| The spawner and its settings | 7C070 Btl_SpawnEffects, 7C598 Btl_SetObjColorMatrix, 7C610 Btl_SetSpawnScale, 7C650 Btl_SetSpawnTurn, 7C690 func_8017C690, 7C6DC Btl_PlaceMove |
+| The shared effects (FXKIND_SCATTER, _GLOW, _SPRAY) | 7C7DC Btl_SpawnScatter, 7C8AC Btl_SpawnGlow, 7C980 Btl_SpawnSpray |
+| The ARMs' effects | 7CA40 Btl_FxHandCannon, 7CC10 Btl_FxShotHit, 7CC70 Btl_FxPrismRayMuzzle, 7CD4C Btl_FxPrismRay, 7CF30 Btl_FxRocketLauncher, 7D110 Btl_FxTwinOrbs, 7D204 Btl_FxCirclingOrbs |
+| Turning models and scattering moves | 7D2EC Btl_TurnAlongMove, 7D4B0 Btl_TurnAlongMoveNeg, 7D674 Btl_ScatterMove |
+| The shared effects' handlers | 7D7F0 Btl_EffectScatter, 7DCDC Btl_EffectGlow, 7E1FC Btl_SetSprayMove, 7E4E0 Btl_EffectSpray |
+| The steps of the models (FXKIND_MODELS) | 7E758 Btl_StepPrismRay, 7E9D8 Btl_MovePrismRay, 7EA28 Btl_StepRocket, 7EB90 Btl_MoveRocket, 7ED20 Btl_StepTwinOrbs, 7F4D8 Btl_MoveTwinOrbs, 7F7A0 Btl_StepCirclingOrbs, 7F940 Btl_MoveCirclingOrbs |
+| The models' handler | 7FAF4 Btl_EffectModels |
+| .data | 804A8 objColorMatrix, 804C8 objBackColor, 804CC lightBackColor, 804D0 spawnScale, 804E0 spawnTurn, 80508 rocketSwaysX, 80520 rocketSwaysY, 80548 spawn, 8056C modelsFrames |
+
+**cdef01** (`src/cdef01/8C.c`)
+
+| group | functions |
+|---|---|
+| The spawner and its settings | 7C08C Btl_SpawnEffects, 7C5B4 Btl_SetObjColorMatrix, 7C62C Btl_SetSpawnScale, 7C66C Btl_SetSpawnTurn, 7C6AC func_8017C6AC, 7C6F8 Btl_PlaceMove |
+| The shared effects (FXKIND_SCATTER, _GLOW, _SPRAY) | 7C7F8 Btl_SpawnScatter, 7C8C8 Btl_SpawnGlow, 7C99C Btl_SpawnSpray |
+| The ARMs' effects | 7CA5C Btl_FxBazooka, 7CC50 Btl_FxBazookaBlast, 7CDC0 Btl_FxShotHit, 7CE20 Btl_FxWildBunchStart, 7CEB0 Btl_FxWildBunch, 7CFD0 Btl_FxWildBunchSpray, 7D05C Btl_FxSkyBeam, 7D178 func_8017D178 |
+| Turning models and scattering moves | 7D1D8 Btl_TurnAlongMove, 7D39C Btl_TurnAlongMoveNeg, 7D560 Btl_ScatterMove |
+| The shared effects' handlers | 7D6DC Btl_EffectScatter, 7DBC8 Btl_EffectGlow, 7E0E8 Btl_SetSprayMove, 7E3CC Btl_EffectSpray |
+| The steps of the models (FXKIND_MODELS) | 7E6D0 Btl_StepBazooka, 7E80C Btl_StepBazookaBlast, 7EAA8 Btl_MoveBazookaBlast, 7ECC4 Btl_StepWildBunch, 7EFF4 Btl_MoveStretchIn |
+| The models' handler | 7F084 Btl_EffectModels |
+| The effects of their own kind: the sky beam, "Phaser", "Arch Smash" | 7F90C Btl_EffectSkyBeam, 7FE20 Btl_FxPhaser, 7FFEC Btl_EffectPhaser, 80490 Btl_FxArchSmashBlast, 80698 Btl_EffectArchSmash |
+| .data | 80C68 objColorMatrix, 80C88 archSmashBackColor, 80C8C objBackColor, 80C90 lightBackColor, 80C94 spawnScale, 80CA4 spawnTurn, 80CE8 spawn, 80D0C modelsFrames, 80D10 sprayRestarts |
+
+**cdef02** (`src/cdef02/AC.c`)
+
+| group | functions |
+|---|---|
+| The spawner and its settings | 7C0AC Btl_SpawnEffects, 7C608 Btl_SetObjColorMatrix, 7C680 Btl_SetSpawnScale, 7C6C0 Btl_SetSpawnTurn, 7C700 func_8017C700, 7C74C Btl_TurnAlongMove, 7C910 Btl_PlaceMove |
+| The shared effects (FXKIND_SCATTER, _GLOW, _SPRAY) | 7CA10 Btl_SpawnScatter, 7CAAC Btl_SpawnGlow, 7CB80 Btl_SpawnSpray |
+| The Fast Draws' effects | 7CC44 Btl_FxPsychoCrack, 7CDE4 Btl_FxFastDrawHit, 7CE6C Btl_FxSonicBuster, 7CFC8 Btl_FxMeteorDiveStart, 7D040 Btl_FxMeteorDiveHit, 7D104 Btl_FxTrickster, 7D214 Btl_FxHealBlade, 7D2C8 Btl_FxHealBladeRing, 7D408 Btl_FxDivideShot, 7D54C func_8017D54C, 7D554 Btl_FxBlastCharge, 7D5FC Btl_FxSlashRave |
+| The shared effects' handlers | 7D674 Btl_ScatterMove, 7D7F0 Btl_EffectScatter, 7DCDC Btl_EffectGlow, 7E32C Btl_SetSprayMove, 7E5C8 Btl_EffectSpray |
+| The steps of the models (FXKIND_MODELS) | 7E8B8 Btl_StepSonicBuster, 7E9D0 Btl_StepTrickster, 7EDCC Btl_MoveTrickster, 7EF64 Btl_StepBlastCharge, 7F198 Btl_MoveBlastCharge, 7F280 Btl_StepPhazerZapp, 7F4A0 Btl_StepHealBlade, 7F718 Btl_MoveHealBlade |
+| The models' handler | 7F7E0 Btl_EffectModels |
+| The effects of their own kind: "Heal Blade", "Divide Shot", "Psycho Crack" | 800EC Btl_EffectHealBladeRing, 80484 Btl_EffectDivideShot, 8082C Btl_EffectPsychoCrack |
+| .data | 80AFC objColorMatrix, 80B1C objBackColor, 80B20 lightBackColor, 80B24 spawnScale, 80B34 spawnTurn, 80B5C spraySoundFrames, 80B7C spawn, 80BA0 modelsFrames |
+
+**cdef03** (`src/cdef03/D4.c`)
+
+| group | functions |
+|---|---|
+| The spawner and its settings | 7C0D4 Btl_SpawnEffects, 7C630 Btl_SetObjColorMatrix, 7C6A8 Btl_SetSpawnScale, 7C6E8 Btl_TurnAlongMove, 7C8AC Btl_TurnAlongMoveNeg, 7CA70 Btl_PlaceMove |
+| The shared effects (FXKIND_GLOW, _SPRAY) | 7CB70 Btl_SpawnGlow, 7CC44 Btl_SpawnSpray |
+| The Fast Draws' effects | 7CD0C Btl_FxSoulBreaker, 7CE8C Btl_FxSoulBreakerHit, 7D024 Btl_FxGuiltyBlade, 7D18C Btl_FxEnemyGuiltyBlade, 7D21C Btl_FxGuiltyBladeHit, 7D24C Btl_FxEnemyGuiltyBladeHit, 7D29C Btl_FxMagnumFang, 7D3C4 Btl_FxMagnumFangHit, 7D44C Btl_FxEnemyMagnumFangHit, 7D49C Btl_FxShadowBind |
+| "Phazer Zapp" | 7D5A8 Btl_FxPhazerZappGather, 7D6F0 Btl_FxPhazerZapp, 7D850 Btl_FxPhazerZappHit, 7D924 Btl_FxPhazerEarth, 7DA54 Btl_FxPhazerWater, 7DB58 Btl_FxFreezeHit, 7DBF0 Btl_FxPhazerFire, 7DC6C Btl_FxPhazerWind, 7DD94 Btl_FxPhazerThunder, 7DEBC Btl_FxPhazerHoly, 7DF38 Btl_FxPhazerEvil, 7DFB4 Btl_FxPhazerPlain |
+| "Cosmic Nova", "Void" and "Trump Card" | 7E034 Btl_FxCosmicNova, 7E128 Btl_FxVoid, 7E264 Btl_SpawnTrumpCardSprays, 7E390 Btl_FxTrumpCardGather, 7E3BC Btl_FxTrumpCard, 7E4C4 func_8017E4C4 |
+| The shared effects' handlers | 7E4CC Btl_EffectGlow, 7EB3C Btl_SetSprayMove, 7EDD8 Btl_EffectSpray |
+| The steps of the models (FXKIND_MODELS) | 7F158 Btl_StepTrumpCard, 7F4F8 Btl_MoveTrumpCard, 7F558 Btl_StepSoulBreaker, 7F7D8 Btl_MoveSoulBreaker, 7F8D4 Btl_StepGuiltyBlade, 7FBC8 Btl_MoveGuiltyBlade, 7FC78 Btl_StepMagnumFang, 7FF10 Btl_MoveMagnumFang, 7FFE8 Btl_StepPhazerZapp, 80194 Btl_MovePhazerZapp, 801C8 Btl_StepPhazerEarth, 804B8 Btl_MovePhazerEarth, 8053C Btl_StepPhazerWind, 806BC Btl_MovePhazerWind, 80708 Btl_StepPhazerThunder, 8088C Btl_MovePhazerThunder, 80974 Btl_StepShadowBind, 80BC4 Btl_MoveShadowBind, 80C04 Btl_StepCosmicNova, 80F30 Btl_MoveStretchIn |
+| The models' handler | 80FC0 Btl_EffectModels |
+| The effects of their own kind: "Phazer Zapp" with water, "Void" | 81BB8 Btl_EffectPhazerWater, 81EE4 Btl_EffectVoid |
+| .data | 8234C objColorMatrix, 8236C objBackColor, 82370 lightBackColor, 82374 spawnScale, 82384 spawnTurn, 823AC voidPlaces, 823DC trumpCardSprays, 823E4 trumpCardSprays2, 823EC spraySoundFrames, 823F0 magnumFangTurns, 82408 magnumFangPitches, 82420 phazerZappCluts, 82458 spawn, 8247C modelsFrames |
+
+**cdef04** (`src/cdef04/0.c`)
+
+| group | functions |
+|---|---|
+| The Force commands' effects | 7C000 Btl_FxLockOn, 7C0B4 Btl_FxFuryShot, 7C168 func_8017C168, 7C170 Btl_FxMystic |
+| Their handlers | 7C270 Btl_EffectLockOn, 7C7F4 Btl_EffectMystic |
+| .data | 7CA40 lockOnFromX, 7CA4C lockOnFromY, 7CA58 lockOnScaleX, 7CA64 lockOnScaleY, 7CA70 lockOnShrinkX, 7CA7C lockOnShrinkY |
+
+Placeholders that stay, and why:
+- cdef00 func_8017C690, cdef01 func_8017C6AC and cdef02 func_8017C700 set six words that nothing reads, and
+  nothing calls them; those words (`D_`) and the unread second vectors beside spawnScale and spawnTurn keep
+  their names too.
+- cdef01 func_8017D178 (a burst on the unit) has no caller. cdef02 func_8017D54C and cdef03 func_8017E4C4 are
+  empty; cdef04 func_8017C168 does nothing and has no caller.
+- Named although nothing calls them, for what they do or as a copy: Btl_SpawnScatter (cdef00, cdef01),
+  Btl_SpawnGlow and Btl_SpawnSpray in cdef00, Btl_SetSpawnTurn in cdef00-02, Btl_FxCirclingOrbs, Btl_FxSkyBeam,
+  and cdef02's Btl_StepPhazerZapp (cdef03's step).
+- Flag 0x40, set by the Prism Ray and the Bazooka's blast, has no reader and stays a number.
+
+Main calls nine of these by name (addresses it uses for one overlay only): Btl_FxFuryShot, Btl_FxMystic,
+Btl_FxPsychoCrack, Btl_FxFastDrawHit, Btl_FxMeteorDiveHit, Btl_FxHealBlade, Btl_FxWildBunchStart, Btl_FxWildBunch
+and Btl_FxWildBunchSpray. func_8017C000 (cdef04: Btl_FxLockOn), func_8017CFC8 (cdef02: Btl_FxMeteorDiveStart)
+and func_8017CE90 (cdef08: Btl_FxFreezeHit) are other functions in other overlays, so main keeps the address.
 
 ## 5. BIN\CDGD.BIN: modules cdgd00-cdgd20 (part 1)
 
@@ -196,15 +303,15 @@ cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
   offset of step 1 and the live count of step 2 in one saved register (R30), and so do its
   twins cdef07 func_8017E4F0 and cdef10 func_8017EA98.
 - **Declaration order:** a `move = &entry->unk_4` pointer declared before the flags pointer
-  fixes the prologue schedule of the entry steps (cdef03 func_8017F8D4; cdef01 func_8017E80C
+  fixes the prologue schedule of the entry steps (cdef03 Btl_StepGuiltyBlade; cdef01 Btl_StepBazookaBlast
   down to 34 words).
 - **Jump tables decide case labels:** cdgd19 func_8017C01C's case 4 enters after the step-3
   block, which only the gate shows (fdiff compares the function, not its table).
-- **The spawner** (cdef00 func_8017C070 and its twin cdef01 func_8017C08C; cdef02
-  func_8017C0AC and cdef03 func_8017C0D4 add the objects' scale): the record loop and the
+- **The spawner** (cdef00 Btl_SpawnEffects and its twin cdef01 Btl_SpawnEffects; cdef02
+  Btl_SpawnEffects and cdef03 Btl_SpawnEffects add the objects' scale): the record loop and the
   model loop share one counter (BUG, R36).
-- **Others:** cdef00 func_8017D7F0 (MIN/MAX in the form a < b ? a : b; `( flags & 0x20 ) != 0`)
-  and its twins cdef01 func_8017D6DC, cdef02 func_8017D7F0; cdef06 func_8017DA38 (twin cdef10
+- **Others:** cdef00 Btl_EffectScatter (MIN/MAX in the form a < b ? a : b; `( flags & 0x20 ) != 0`)
+  and its twins cdef01 Btl_EffectScatter, cdef02 Btl_EffectScatter; cdef06 func_8017DA38 (twin cdef10
   func_8017E69C), func_8017CB60 (implicit int: retail keeps $v0 live at the exit, so a
   delay slot stays empty); cdef05 func_8017DB18.
 
@@ -213,19 +320,19 @@ cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
 Offsets are retail's (`sp+`); "tested" means the parked draft is byte-exact once an unused local
 of the named type is declared first (compiled in the real unit, then removed again).
 
-- **Blocked only by group B (13; 10 retested 2026-11-29, cdgd01 func_8017D4A4 and cdef00 func_8017CC70 from the earlier lanes' notes, cdef01 func_8017DBC8 by its twin):**
+- **Blocked only by group B (13; 10 retested 2026-11-29, cdgd01 func_8017D4A4 and cdef00 Btl_FxPrismRayMuzzle from the earlier lanes' notes, cdef01 Btl_EffectGlow by its twin):**
   - 0x40 = one `UnkEffectEntry_80087A74`, at sp+0x10 (frame 0x68, no other locals): cdgd00
     func_8017CFB4, cdgd05 func_8017C620, cdgd07 func_8017C82C, cdgd09 func_8017C6F8, cdgd10
     func_8017D64C, cdgd15 func_8017CF58, cdgd17 func_8017C6FC, cdgd19 func_8017C770; at sp+0x20,
     above the outgoing arguments (frame 0x68): cdef08 func_8017E008. Siblings with a real
     `UnkEffectEntry_80087A74 entry` at sp+0x10 in a 0x68 frame: cdef08 func_8017C1F0, cdef09
     func_8017C07C (spawners).
-  - 16 bytes = one `VECTOR`, directly below model (sp+0x28, model sp+0x38): cdef00 func_8017DCDC
-    and its byte twin cdef01 func_8017DBC8. Sibling: cdef00 func_8017D7F0 keeps a VECTOR it
+  - 16 bytes = one `VECTOR`, directly below model (sp+0x28, model sp+0x38): cdef00 Btl_EffectGlow
+    and its byte twin cdef01 Btl_EffectGlow. Sibling: cdef00 Btl_EffectScatter keeps a VECTOR it
     writes and never reads directly below its model (sp+0x18, model sp+0x28).
   - 0x50 below model and obj (sp+0x10, model sp+0x60): cdgd01 func_8017D4A4 (tested by an
     earlier lane). No matched overlay function has model at sp+0x60.
-  - 0x20 above entry's VECTOR (sp+0x30): cdef00 func_8017CC70 (the draft's note: code exact).
+  - 0x20 above entry's VECTOR (sp+0x30): cdef00 Btl_FxPrismRayMuzzle (the draft's note: code exact).
 - **Group B and something else:** cdgd19 func_8017CEE8 (shared shrink tail), cdgd06
   func_8017D0B4 and its twins cdgd12 func_8017CA9C, cdgd16 func_8017CB94 (loop pointer), cdgd20
   func_8017C960 (R25: &pos to func_80079FA8), cdef06 func_8017D4F0 and twins cdef07 func_8017EFC8,
@@ -236,14 +343,14 @@ of the named type is declared first (compiled in the real unit, then removed aga
     func_8017D46C, cdgd18 func_8017CCC0, cdgd20 func_8017CFC8, cdef05 func_8017E8B0; matched
     siblings with a real `VECTOR pos` at sp+0x20 and model at sp+0x30 in a 0x78 frame: cdgd13
     func_8017D444, cdgd00 func_8017CA00, cdgd01 func_8017CFA4, cdgd02 func_8017CE48 and 8 more.
-    Also VECTOR below model at sp+0x28 (model sp+0x38): cdef02 func_8017DCDC, cdef03
-    func_8017E4CC (larger siblings of cdef00 func_8017DCDC).
+    Also VECTOR below model at sp+0x28 (model sp+0x38): cdef02 Btl_EffectGlow, cdef03
+    Btl_EffectGlow (larger siblings of cdef00 Btl_EffectGlow).
   - 0x40 at sp+0x10, model sp+0x50: cdgd18 func_8017C760, cdef07 func_8017DD20, cdef10
     func_8017D984; matched sibling cdef06 func_8017CB60 has a real `UnkEffectEntry_80087A74 burst`
     at sp+0x10 and model at sp+0x50 (frame 0x98).
   - 0x40 at sp+0x20 above the outgoing arguments, model sp+0x60: cdef06 func_8017C798 (twins
     cdef07 func_8017E128, cdef10 func_8017DD8C), cdef09 func_8017EDA8, func_8017E9F0,
-    func_8017F53C, func_8018074C, func_8017D4D8, cdef04 func_8017C7F4, cdef10 func_8017F490;
+    func_8017F53C, func_8018074C, func_8017D4D8, cdef04 Btl_EffectMystic, cdef10 func_8017F490;
     cdef09 func_8017DD28 has 0x40 at sp+0x28 (model sp+0x90).
   - 0x50 at sp+0x10, model sp+0x60 (the 0x50 family, about 30): cdgd09 func_8017C8FC (twins
     cdgd17 func_8017C9C0, cdgd19 func_8017CA30), cdgd02 func_8017D69C (twin cdgd20
@@ -251,17 +358,17 @@ of the named type is declared first (compiled in the real unit, then removed aga
     func_8017D32C, func_8017D78C, func_8017C818, cdgd07 func_8017CF34, cdgd08 func_8017C644,
     func_8017CAD0, func_8017CF28, cdgd12 func_8017C79C, func_8017D3BC, cdgd14 func_8017C79C,
     func_8017D444, cdgd15 func_8017CB10, cdgd16 func_8017D044, cdgd17 func_8017D368, cdgd18
-    func_8017D52C, cdgd19 func_8017D66C, cdef02 func_801800EC, func_80180484, cdef05
+    func_8017D52C, cdgd19 func_8017D66C, cdef02 Btl_EffectHealBladeRing, Btl_EffectDivideShot, cdef05
     func_8017D778, func_80180114, func_801804E4, cdef07 func_8017F978. No sibling with a real
     0x50-byte local there.
   - 0x50 above the outgoing arguments, model sp+0x70 (frame 0xB0): cdgd00 func_8017C580, cdgd01
     func_8017CBF4, cdgd02 func_8017CA50, cdgd03 func_8017CC58, cdgd06 func_8017C7D8, cdgd09
     func_8017CF0C, cdgd11 func_8017C780, cdgd13 func_8017CF70, cdgd14 func_8017CFF0, cdgd17
     func_8017CFC4 (twin cdgd19 func_8017D2C8), cdef07 func_8017EA80, cdef07 func_8017F510 (twin
-    cdef10 func_8017F028; frame 0xC0), cdef03 func_80181EE4 (frame 0xC8).
+    cdef10 func_8017F028; frame 0xC0), cdef03 Btl_EffectVoid (frame 0xC8).
   - 0x80 at sp+0x10, model sp+0x90 (two entries' worth): cdgd07 func_8017CB88, cdgd12
     func_8017CF40. 0x44 below model sp+0x60: cdef07 func_8017D59C, cdef10 func_8017D1D8.
-- **No-op stores:** cdef01 func_8017CA5C (drafted, otherwise exact) and cdgd01 func_8017C020
+- **No-op stores:** cdef01 Btl_FxBazooka (drafted, otherwise exact) and cdgd01 func_8017C020
   (not drafted; retail loads the model's turn vx and vz and stores them back unchanged beside
   vy += 0x80, in step 1). A scan of every open cdef/cdgd function for a load stored back
   unchanged finds only these two.
@@ -272,7 +379,7 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
 
 - **Twin porter:** the dry run (`-n -a -m 'cdef*' -m 'cdgd*'`) finds no group with a C and an asm
   member; the 11 all-asm groups are the parked walls and the deferred group B families.
-- **The record's end test in each step** (cdef00 func_8017E4E0, cdef03 func_8017EDD8): the old
+- **The record's end test in each step** (cdef00 Btl_EffectSpray, cdef03 Btl_EffectSpray): the old
   rec / i register swap closes when `rec->unk_0 = 0; D_800D3034--;` is written in each step's
   branch instead of once after the if / else; cross-jumping merges the copies, and the extra
   references give rec retail's register. This is the plain C behind the permuter's
@@ -282,11 +389,11 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
 - **One index local in a cue** (R30): cdgd20 func_8017C01C's 123 cue loads the group's index and
   then the unit's slot into one local `n`; the 140 cue keeps the plain expression. Its flag
   D_8017D8E4 is now declared (u8; R2 compares globals within one program only).
-- **An assignment inside an expression:** cdef01 func_8017ECC4 sets `d = i * 10` inside the
+- **An assignment inside an expression:** cdef01 Btl_StepWildBunch sets `d = i * 10` inside the
   first offset's product, which is where retail computes it (after the first rsin returns).
 - **Store order from chained assignments:** cdgd03 func_8017C97C (the spawner of func_8017CA80's
   template) writes `unk_0 = unk_4 = n` and `D_8012D3F0[id].unk_0` before `.unk_4`.
-- **B2 (relative reading), new:** cdef04 func_8017C7F4 and its twin-in-all-but-constants cdef10
+- **B2 (relative reading), new:** cdef04 Btl_EffectMystic and its twin-in-all-but-constants cdef10
   func_8017F490 (turn 0xC0, kind rec->unk_6) have the unused 0x40 at sp+0x20, directly below model
   and above the outgoing arguments: cdef06 func_8017CB60's burst holds the same slot among its
   locals (its sp+0x10). The same layout and sibling hold for cdef06 func_8017C798 (twins cdef07
@@ -299,10 +406,10 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
     CB70): a pos pointer local with pos++ / ++pos / pos += 1, the record field read back,
     target set before the test, the else first, unit reused; the permuter (default, temps)
     finds no honest state;
-  - cdef01 func_8017E80C (permuter best 90 of 190, a dead copy of i), cdgd18 func_8017C760 (move
-    set after the step's tests: worse), cdef03 func_80180C04 (live = 1 before the call, or not
+  - cdef01 Btl_StepBazookaBlast (permuter best 90 of 190, a dead copy of i), cdgd18 func_8017C760 (move
+    set after the step's tests: worse), cdef03 Btl_StepCosmicNova (live = 1 before the call, or not
     set), cdef09 func_8017CFE8;
-  - cdef02 func_8017F280 is a layout matter, not code: its rodata initialiser must end AC.c's
+  - cdef02 Btl_StepPhazerZapp is a layout matter, not code: its rodata initialiser must end AC.c's
     .rodata with retail's pad word before jtbl_8017C038, which `subalign: 4` cannot give
     (request below).
 - **Requests (tools and config, not this lane's):**
@@ -311,7 +418,7 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
     scratch copy with the header joined, passed as `[src.c]`.
   - The permuter crashes on cdgd20 func_8017C01C ("No field unk_C in struct None" in its type
     map, also "struct deref of non-struct s32"); its single-pass families exit at once.
-  - cdef02 func_8017F280: the section alignment of a C object's .rodata with a jump table (8),
+  - cdef02 Btl_StepPhazerZapp: the section alignment of a C object's .rodata with a jump table (8),
     or a pad after the last object of a unit's .rodata, as aspsx may emit.
 
 ### Part 8 (2026-11-30): what closed, and why
@@ -328,7 +435,7 @@ draft.
   `SquareRoot0( dy * dy + dxz * dxz ) << 12 / 100` with its own local (dist), which puts the
   call before the model's shrink as retail has it. Closed: cdef05 func_8017DEB0 (and its byte
   twin func_8017FB40, by hand: twinport refuses a same-unit twin whose source calls an
-  undeclared function), func_80180E80 (with a delay), cdef01 func_8017F90C, func_8017FFEC (the
+  undeclared function), func_80180E80 (with a delay), cdef01 Btl_EffectSkyBeam, Btl_EffectPhaser (the
   length is called for and dropped), cdef08 func_8017E82C, cdef11 func_8017C508, cdef12
   func_8017C854, func_8017CE3C, cdgd10 func_8017C79C, cdgd11 func_8017CFC8, cdgd13
   func_8017C8B4, cdgd15 func_8017C65C.
@@ -342,8 +449,8 @@ draft.
   in-use test) when retail walks &entry->unk_4 from the start, inside the test when retail
   computes it in a delay slot there; frames and places read through entry->unk_4 when retail
   walks &entry->unk_4.unk_4 (cdef09 func_8017F1B8).
-- **Declaration order:** cdef02 func_8017E9D0 (entry step) is exact with move declared first, as
-  its sibling func_8017E8B8 has it; with move last only the prologue's schedule differs.
+- **Declaration order:** cdef02 Btl_StepTrickster (entry step) is exact with move declared first, as
+  its sibling Btl_StepSonicBuster has it; with move last only the prologue's schedule differs.
 - **Statement order the scheduler keeps:** cdgd15 func_8017C65C writes the model's width before
   its flag 0x8; cdgd10 func_8017C79C counts live after the call; cdef08 func_8017DA18 sets vz
   before vy = 0 and unk_0 before unk_4 = 0; cdef09 func_8017C8C4 stores the record's unk_C and
@@ -360,7 +467,7 @@ draft.
   step 2 in one local n (RULE-EXCEPTION R30, as cdef06 func_8017CF60). The same sharing does not
   move cdef08 func_8017E45C, func_8017F2B8 or cdef06 func_8017C798.
 - **Tried, still open:**
-  - cdef03 func_8017F158: retail keeps live in $s6 and spills unit; that needs live to cross a
+  - cdef03 Btl_StepTrumpCard: retail keeps live in $s6 and spills unit; that needs live to cross a
     call, which `live = 1` at the start of each case gives (scheduling then sinks it, as
     retail shows), but then live, not unit, is spilled. Move declared first changes nothing.
     Permuter (decl, default, 15 min): best 1060.
@@ -368,9 +475,9 @@ draft.
     wall (a1/a2/a3) stays. Permuter (default, temps, 10 min): best 350.
   - cdef09 func_8017CBCC: first draft parked (register allocation, 0x28 bytes short).
   - cdef08 func_8017F2B8 (the angle step in the for header: 53 words; frame 8 bytes too big),
-    func_8017E45C, cdef01 func_8017ECC4 (i * 10 written inline four times is not CSEd across
+    func_8017E45C, cdef01 Btl_StepWildBunch (i * 10 written inline four times is not CSEd across
     the rounding branches: worse).
-  - cdef02 func_8017F280: unchanged. GNU as without `-no-pad-sections` would pad AC.o's
+  - cdef02 Btl_StepPhazerZapp: unchanged. GNU as without `-no-pad-sections` would pad AC.o's
     .rodata to its jump table's 8, which is retail's layout, but that flag is global and no
     evidence yet says aspsx pads; left as a request.
 - **Not attempted (large, or group B):** the F084 family (cdef00 FAF4, cdef01 F084, cdef02
@@ -431,22 +538,22 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
   (fields still through `move`) makes `&entry->unk_4` the loop pointer with `move` a copy, as
   retail has it. Closed: cdgd18 func_8017C760; cdef06 func_8017C798 (also `move` set after the
   radius step and `live++` after the call) and its byte twins cdef07 func_8017E128 and cdef10
-  func_8017DD8C (twinport); cdef01 func_8017F084 (`func_8006CF9C( &entry->unk_4, ... )`).
+  func_8017DD8C (twinport); cdef01 Btl_EffectModels (`func_8006CF9C( &entry->unk_4, ... )`).
   Conversely cdef09 func_8017F53C needed `move` in step 1 too, which drops entry's references
   below the angle's and move's.
-- **The mode dispatchers** (cdef00 func_8017FAF4, cdef01 func_8017F084, cdef02 func_8017F7E0,
-  cdef03 func_80180FC0): one source shape, with each overlay's entry steps. The record word unk_10
+- **The mode dispatchers** (cdef00 Btl_EffectModels, cdef01 Btl_EffectModels, cdef02 Btl_EffectModels,
+  cdef03 Btl_EffectModels): one source shape, with each overlay's entry steps. The record word unk_10
   picks the mode; every switch lists labels up to the module's last mode (cdef01/02 have an empty
   `case 8`), which is why the tables are 9 (13, 6) words long and why GCC hoists `mode * 4` out of
   step 2's loop. The colour steps are plain `if ( c < 0x80 ) c += 8; else-if ( c ) c -= 8;`;
   cdef03 sets the matrix per branch, and `if ( !live ) ... else if ( flags & 0x800 )` gives
   retail's shared Btl_StepLineRing tail.
-- **cdef02's units:** func_8017F280 and its kinds initialiser (with the pad word) end AC.c's
-  .rodata; func_8017F7E0's jump tables start 34A0.c's (renamed from 3280.c, text cut at 0x34A0),
+- **cdef02's units:** Btl_StepPhazerZapp and its kinds initialiser (with the pad word) end AC.c's
+  .rodata; Btl_EffectModels's jump tables start 34A0.c's (renamed from 3280.c, text cut at 0x34A0),
   8-aligned at 0x8017C038, as GCC aligns them within the object. That was the evidence of the
-  pad word; the boundary moved in config/cdef02.yaml. func_8017F280 itself stays parked (its C
+  pad word; the boundary moved in config/cdef02.yaml. Btl_StepPhazerZapp itself stays parked (its C
   initialiser has no pad word).
-- **Cross-jumped tails show where a statement sits.** cdef00 func_8017ED20 (the swing entry
+- **Cross-jumped tails show where a statement sits.** cdef00 Btl_StepTwinOrbs (the swing entry
   step of mode 1): retail merges the tails of the i == 0 / else arms, which only happens when the
   vy update is in both arms (after vx, before vz for the dx/dz arms; with the Btl_GetUnitHeight call
   for the unit arms); `move` set before the two size calls fixes the switch index's register.
@@ -468,8 +575,8 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
   and copies it after: a clue for retail's reduced move register, no plain form found), the
   flags-0x01000000 spawners (cdef00 C7DC / C8AC etc.: a pos pointer, the if inverted, target
   from pos; CSE always folds the copy that retail keeps), cdef09 func_8017E194.
-- **Group B without a sibling (deferred):** cdef00 func_8017CC70 (0x20 above entry: no sibling
-  declares a second local after entry); cdef00/01/02/03 func_8017DCDC / DBC8 / DCDC / E4CC (no
+- **Group B without a sibling (deferred):** cdef00 Btl_FxPrismRayMuzzle (0x20 above entry: no sibling
+  declares a second local after entry); Btl_EffectGlow in cdef00/01/02/03 (no
   member of the family reads the VECTOR at sp+0x28); cdgd11 func_8017D8A8 (0x58 unread bytes);
   the 0x50 family and cdgd19 func_8017CEE8.
 - **R25 scan (header round 13):** `<rand.h>` in cdef06 and cdgd18, prototypes for cdgd01's
@@ -492,7 +599,7 @@ cdef/cdgd under the rules: 566 -> 567 of 655 (cdef 320 -> 321, cdgd 246).
 - **A constant moves across a product.** GCC 2.7 folds `a * 48 * b` to `a * (b * 48)`; retail's
   `(a * 48)` first comes from `a * ( ( 48 - lv ) * 48 )` (also `a * ( 48 * ( 48 - lv ) )`;
   `48 * a * b` and `b * ( a * 48 )` give the other operand order; measured on small probes).
-- **cdef04 func_8017C270** (undrafted until now): byte-exact, parked. Retail passes the model
+- **cdef04 Btl_EffectLockOn** (undrafted until now): byte-exact, parked. Retail passes the model
   id to func_800A17F0 as the full lw word; 8CCB8.h declares `s16 arg2, u8 arg3`, which narrows
   the load to lh. With `s32 arg2, s32 arg3` in 8CCB8.h and 8CCB8.c every gate stays green (main's
   callers pass u8 and 0 / 1 only; the body stores sh / sb either way): header request. Its
@@ -507,7 +614,7 @@ cdef/cdgd under the rules: 566 -> 567 of 655 (cdef 320 -> 321, cdgd 246).
   loop pointer (&entry->unk_4.unk_2C.vz, the last address of the body); left: a $s0/$s1
   swap in both steps (retail keeps move in $s0; in step 1 combine folds it into the call's $a0
   here) and the prologue's ofs schedule. The initialiser form is a .rodata copy (no).
-- **cdef03 func_8017F158:** `live = 1` at the start of case 1 (before its calls; the scheduler
+- **cdef03 Btl_StepTrumpCard:** `live = 1` at the start of case 1 (before its calls; the scheduler
   sinks it, as retail shows) and after the calls in cases 2-4 makes live cross calls, so unit
   is spilled at sp+0x20 as in retail (frame 0x50); left: model / steps / live in $s6 / $s7 /
   $fp against retail's $s7 / $fp / $s6, and case 1's tail cross-jumps into cases 2-4's here.
@@ -520,8 +627,8 @@ cdef/cdgd under the rules: 566 -> 567 of 655 (cdef 320 -> 321, cdgd 246).
   func_8017E45C (the fourth dead slot is the switch index's sign extension, which the matched
   siblings E06C / DA18 also have; retail has three), cdef08 func_8017F2B8 (spelling the place
   calls on &entry->unk_4 changes nothing), cdef09 func_8017E194 (statement orders of step 1's
-  head; retail rematerialises unk_4 for the loop test), cdef03 func_80180C04 (live set before
-  or after func_8006FC2C: same colouring), cdef01 func_8017E80C (unchanged).
+  head; retail rematerialises unk_4 for the loop test), cdef03 Btl_StepCosmicNova (live set before
+  or after func_8006FC2C: same colouring), cdef01 Btl_StepBazookaBlast (unchanged).
 - **Tool note:** `make diff F=<func>` checks the name in every module that has it, one line
   per module; a script that takes the first line can report another module's function (this
   lane's first C270 / D1D8 readings). Scratch scripts here call `build/tools/fdiff -m <module>`.
@@ -530,7 +637,7 @@ cdef/cdgd under the rules: 566 -> 567 of 655 (cdef 320 -> 321, cdgd 246).
 
 cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
 
-- **A constant moves across a product, again** (cdef01 func_8017ECC4, MATCH-PENDING by review
+- **A constant moves across a product, again** (cdef01 Btl_StepWildBunch, MATCH-PENDING by review
   until now): the offsets are `rsin( angle ) * 10 * i / 4096`. GCC 2.7 folds that to
   `rsin( angle ) * ( i * 10 )`, computes i * 10 after the first rsin and keeps it for all four
   offsets, which is retail's order; the embedded `d = i * 10` and the local are gone.
@@ -557,14 +664,14 @@ cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
     (lane 11's `unit = NULL`, or `pos = NULL` after `target = unit` in the else, also exact).
     Without one, unit leads (pos or target at the top, pos as the parameter, the test
     inverted, a ?: target, a pos++ walk: all 3 words off);
-  - cdef01 func_8017E80C: by global alloc's priority (log2(refs) * refs / live length) this
+  - cdef01 Btl_StepBazookaBlast: by global alloc's priority (log2(refs) * refs / live length) this
     build ranks unit 0.34 over rec 0.30 and the loop-1 pointer 0.82 over i 0.78; retail needs
     both the other way. The permuter (decl 900 s, control 600 s) reaches 75 only with
     `i++; i--;`.
 - **Tried, still open:** cdef09 func_8017CFE8 (from / to pointer locals, indexed entries,
   to.vy from from.vy), func_801804EC (steps 2 and 3 as one static inline helper: 9 words
   longer, 2.7 does not fold the inlined flag), cdef08 func_8017F2B8 (the 8 frame bytes are one
-  dead-pseudo slot, as in E45C). cdef01 func_80180698 (never drafted) is the 0x50 family
+  dead-pseudo slot, as in E45C). cdef01 Btl_EffectArchSmash (never drafted) is the 0x50 family
   (model at sp+0x78, 0x50 unread below it).
 - **Tools (scratch, /tmp/lane-ovl-12):** `f.py` compiles one unit with a variant in place of
   an INCLUDE_ASM (cpp | cc1 | maspsx | as | dmpsx, about 1 s) and compares the function with
