@@ -1,4 +1,5 @@
-// 1C.h -- what cdgd15's 1C.c defines (BIN\CDGD.BIN entry 15; placeholder unit name, R7)
+// 1C.h -- what cdgd15's 1C.c defines: the effect of Zeldukes, the Guardian of the Castle Rune
+// (BIN\CDGD.BIN entry 15). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDGD15_1C_H
 #define CDGD15_1C_H
@@ -8,23 +9,38 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly; asm/cdgd15/data/1894.data.s)
-extern s32                  D_8017D894[2][4];   // the animations of func_8017C01C's steps, per
-                                                // D_8017D904; -1 ends a row
-extern s32                  D_8017D8B4[3][4];   // per loaded animation: a sound id (-1 none),
-                                                // then up to 3 cue frames (-1 ends)
-extern CVECTOR              D_8017D8E4[8];  // model colours, one picked at random (func_8017D114)
-extern u8                   D_8017D904;     // set by func_8017C01C when the command kind is over
-                                            // 20; its object's extent is open
+// its effect kinds (btlOverlayEffectFns)
+#define FXKIND_RAYS             ( FXKIND_OVERLAY + 45 )  // Btl_EffectRays
+#define FXKIND_BLAST            ( FXKIND_OVERLAY + 46 )  // Btl_EffectBlast
+#define FXKIND_BARRAGE          ( FXKIND_OVERLAY + 47 )  // Btl_EffectBarrage
+#define FXKIND_PILLAR           ( FXKIND_OVERLAY + 48 )  // Btl_EffectPillar
+#define FXKIND_GATHER           ( FXKIND_OVERLAY + 49 )  // Btl_EffectGather
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-void func_8017C424( btlCtx_t *ctx );
-void func_8017C490( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C39C( btlCtx_t *ctx, btlObj_t *obj );
-s32  func_8017D360( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos );
-void func_8017D0C0( btlCtx_t *ctx, VECTOR *pos );
-s32  func_8017CA80( btlCtx_t *ctx, VECTOR *pos );
-s32  func_8017CEBC( btlCtx_t *ctx, VECTOR *pos );
+// .data (still assembly; asm/cdgd15/data/1894.data.s)
+extern s32     guardianAnims[2][4];         // per highGuardian the animations of
+                                            // Btl_RunZeldukesCmd's steps; -1 ends a row
+extern s32     guardianSounds[3][4];        // per animation a sound id (-1 none), then up to 3 cue
+                                            // frames (-1 ends)
+extern CVECTOR pillarColors[8];             // the colours of Btl_EffectPillar, picked at random
+extern u8      highGuardian;                // the command is Cecilia's Force High Guardian (action
+                                            // RUNE_COUNT and up), not Summon Guardian
+
+/* ===== The command ===== */
+
+s32  Btl_RunZeldukesCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The camera ===== */
+
+void Btl_CamGrown( btlCtx_t *ctx );
+void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj );
+
+/* ===== The effects ===== */
+
+s32  Btl_SpawnGather( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                      VECTOR *pos );
+void Btl_SpawnPillar( btlCtx_t *ctx, VECTOR *pos );
+s32  Btl_SpawnBlast( btlCtx_t *ctx, VECTOR *pos );
+s32  Btl_SpawnBarrage( btlCtx_t *ctx, VECTOR *pos );
 
 #endif /* CDGD15_1C_H */

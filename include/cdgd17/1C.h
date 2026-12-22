@@ -1,4 +1,5 @@
-// 1C.h -- what cdgd17's 1C.c defines (BIN\CDGD.BIN entry 17; placeholder unit name, R7)
+// 1C.h -- what cdgd17's 1C.c defines: the attack of Duras Drum, the Guardian of the Hades Rune
+// (BIN\CDGD.BIN entry 17). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDGD17_1C_H
 #define CDGD17_1C_H
@@ -8,24 +9,38 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly)
-extern s32                  D_8017D5E0[2][4];   // the animations of func_8017C01C's steps, per
-                                                // D_8017D650; -1 ends a row
-extern s32                  D_8017D600[3][4];   // per loaded animation: a sound id (-1 none),
-                                                // then up to 3 cue frames (-1 ends)
-extern CVECTOR              D_8017D630[8];  // the colours func_8017C9C0 picks from (0 or 1
-                                            // per channel)
-extern u8                   D_8017D650;     // a flag func_8017C01C sets
+// its effect kinds (btlOverlayEffectFns)
+#define FXKIND_BARRAGE          ( FXKIND_OVERLAY + 41 )  // Btl_EffectBarrage
+#define FXKIND_WHIRL            ( FXKIND_OVERLAY + 42 )  // Btl_EffectWhirl
+#define FXKIND_SHOTS            ( FXKIND_OVERLAY + 75 )  // Btl_EffectShots
+#define FXKIND_SHOT_TRAIL       ( FXKIND_OVERLAY + 76 )  // Btl_EffectShotTrail
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-void func_8017C4A0( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C524( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C594( btlCtx_t *ctx, btlObj_t *obj );
-s32  func_8017C90C( btlCtx_t *ctx, VECTOR *pos );
-s32  func_8017C854( btlCtx_t *ctx, VECTOR *pos );
-s32  func_8017C604( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-s32  func_8017CDE8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
-                    VECTOR *pos );
-s32  func_8017D278( btlCtx_t *ctx, VECTOR *pos, VECTOR *dest );
+// .data (still assembly)
+extern s32     guardianAnims[2][4];         // per highGuardian the animations of
+                                            // Btl_RunDurasDrumCmd's steps; -1 ends a row
+extern s32     guardianSounds[3][4];        // per animation a sound id (-1 none), then up to 3 cue
+                                            // frames (-1 ends)
+extern CVECTOR whirlColors[8];              // the colours of Btl_EffectWhirl (0 or 1 per channel)
+extern u8      highGuardian;                // the command is Cecilia's Force High Guardian (action
+                                            // RUNE_COUNT and up), not Summon Guardian
+
+/* ===== The command ===== */
+
+s32  Btl_RunDurasDrumCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The camera ===== */
+
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamGrown( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj );
+
+/* ===== The effects ===== */
+
+s32  Btl_SpawnBigWhirl( btlCtx_t *ctx, VECTOR *pos );
+s32  Btl_SpawnWhirl( btlCtx_t *ctx, VECTOR *pos );
+s32  Btl_SpawnBarrage( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+s32  Btl_SpawnShots( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+                     VECTOR *pos );
+s32  Btl_SpawnShotTrail( btlCtx_t *ctx, VECTOR *pos, VECTOR *dest );
 
 #endif /* CDGD17_1C_H */
