@@ -126,7 +126,7 @@ void Btl_GetUnitAimPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from
 void Btl_GetUnitPos( VECTOR *pos, btlUnit_t *unit, s32 dy );          // from unit->offset
 void Btl_LoadDefaultEffects( void );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads only the unit (arg0), nine callers
-// (fld_script, btl_camera, btl_unit) pass the unit alone and btl_state passes (unit, group); no one
+// (game_spell, btl_camera, btl_unit) pass the unit alone and btl_state passes (unit, group); no one
 // prototype fits
 btlObj_t *Btl_GetUnitObj();
 s32  Btl_GetUnitRadius( btlUnit_t *unit );      // radius << 8

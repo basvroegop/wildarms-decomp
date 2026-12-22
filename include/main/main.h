@@ -41,6 +41,8 @@
 #include "main/fld_ground.h"
 #include "main/fld_contact.h"
 #include "main/menu_list.h"
+#include "main/game_item.h"
+#include "main/game_spell.h"
 #include "main/fld_script.h"
 #include "main/menu_main.h"
 #include "main/menu_party.h"

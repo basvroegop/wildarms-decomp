@@ -30,7 +30,7 @@ s32 guardianFrame;
 Btl_AbsorbsSpell
 
 1 when spell id is absorbable (spellDef_t.absorbable) and the unit of group and slot has
-UST_SUCTION or ABIL_ABSORB_MAGIC: fld_script's Btl_CastSpell then turns the spell into MP for it
+UST_SUCTION or ABIL_ABSORB_MAGIC: game_spell's Btl_CastSpell then turns the spell into MP for it
 (Spell_AbsorbMp) (invented name, R7)
 ================
 */
@@ -824,7 +824,7 @@ s32 Btl_PartyDown( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 Btl_SetRandomAttack
 
 Makes cmd a plain attack (CMD_ATTACK) on a unit at random: a negative group (or GROUP_PARTY) becomes
-one of ctx's groups, a negative slot one of that group's units. For UST_CONFUSION (fld_script,
+one of ctx's groups, a negative slot one of that group's units. For UST_CONFUSION (game_spell,
 btl_uppereffect) and a Fast Draw that failed (invented name, R7)
 ================
 */

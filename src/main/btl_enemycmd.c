@@ -453,7 +453,7 @@ Btl_ItemCmdHealBerry
 The Heal Berry's command (itemCmds; invented name, R7, as the others below: each is named for its
 item in itemNames): starts the battle overlay's effect Btl_FxHealBerry on the target member, or on
 the whole party with all (Cecilia's Force "Mystic"), then waits until no effect is left
-(btlEffectsLeft). What the item does is Btl_UseItem's (fld_script)
+(btlEffectsLeft). What the item does is Btl_UseItem's (game_item)
 ================
 */
 s32 Btl_ItemCmdHealBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all )

@@ -189,7 +189,7 @@ enum {
 
 // A unit's state bits (stateBits, with stateTimers and stateValues per bit; Btl_TestBit,
 // Btl_SetBit, Btl_ClearBit), named after the spells that set them: their spellFns handlers
-// (fld_script), by spellNames id (invented names, R7). The ailments 0..8 are the modes of
+// (game_spell), by spellNames id (invented names, R7). The ailments 0..8 are the modes of
 // Spell_TryState that the last ten spell ids ("Poison" .. "Bad Omen") pass; Btl_ResistsState
 // refuses them all under UST_LOCK_STATE. The boosts take a value (stateValues; "Arm. Down",
 // "Slow Down" and "Heavy" make it negative)
@@ -229,7 +229,7 @@ enum {
                                         // the hits meant for the others (Btl_PartyProtect)
 
 // The battle's state bits (btlStates_t; invented names, R7), by the spell and item handlers
-// that set them (fld_script)
+// that set them (game_spell, game_item)
 #define BST_AWAKEN              0       // "Awaken"
 #define BST_ANTI_MAGIC          2       // "Anti Magic": no spell is cast (Btl_IsMagicBlocked)
 #define BST_GELLA_COIN          5       // "1 Gella Coin": its value counts to 3
@@ -545,15 +545,15 @@ struct btlUnit_t {
 // The battle's state record at btlCtx_t.states (invented names, R7), the context's counterpart
 // of a unit's stateBits, stateTimers, stateValues. One object: btl_unit's Btl_StepAllStates passes
 // its address to Btl_StepBattleStates, which hands it with a bit number to Btl_StepBattleState;
-// that one reaches the counter at +2 and the value at +0x12 from it, and fld_script's Spell_Field
+// that one reaches the counter at +2 and the value at +0x12 from it, and game_spell's Spell_Field
 // keeps it in a register to reach value 1
 typedef struct {
     u8  bits[2];                /* the state bits: tested with Btl_TestBit, set with
-                                   Btl_SetBit (btl_uppereffect, fld_script) */
+                                   Btl_SetBit (btl_uppereffect, game_item, game_spell) */
     s8  timers[16];             /* a counter per state bit (btl_uppereffect sets [1] to -10) */
     u16 values[16];             /* a value per state bit: [1] flags (btl_uppereffect sets 0x20,
                                    btl_unit reads its low byte), [5] counted up by
-                                   Btl_ItemCmdGellaCoin (btl_menu) and raised to 3 by fld_script */
+                                   Btl_ItemCmdGellaCoin (btl_menu) and raised to 3 by game_item */
 } btlStates_t;
 
 // A group of units (0x780 bytes in btlGroups_t; invented names, R7; used by btl_turn, btl_state,
@@ -1122,9 +1122,9 @@ typedef struct {
 } btlObjView_t;
 
 // the shared battle objects (owners open; invented names, R7)
-extern btlCtx_t         *btlCtx;            // the battle context (also read by fld_script,
-                                            // btl_main, btl_turn, btl_draw, btl_unit, btl_menu,
-                                            // btl_auto, btl_uppereffect)
+extern btlCtx_t         *btlCtx;            // the battle context (also read by game_item,
+                                            // game_spell, btl_main, btl_turn, btl_draw,
+                                            // btl_unit, btl_menu, btl_auto, btl_uppereffect)
 extern btlObj_t         *btlObjs;           // the units' models, one record per objId
 extern btlLineSet_t     *btlLineSets;       // 16 line sets (btl_draw, btl_main, btl_camera,
                                             // btl_monster)

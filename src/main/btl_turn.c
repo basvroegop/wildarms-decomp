@@ -2100,7 +2100,7 @@ character. R36: an implicit-int definition that falls off its end (no return val
 ================
 */
 // RULE-EXCEPTION: R25, an int with no return value: the callers that ignore the result
-// (fld_script's spellFns handlers, Spell_DummyDoll) set their own $v0 after the call as GCC does
+// (game_spell's spellFns handlers, Spell_DummyDoll) set their own $v0 after the call as GCC does
 // only for a call that returns a value
 s32 Btl_SetBit( btlUnit_t *unit, u8 *bits, s32 bit )
 {

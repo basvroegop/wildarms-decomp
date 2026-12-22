@@ -11,16 +11,11 @@
 #include "main/btl_local.h"
 #include "main/game_tables.h"
 
-extern s8               conditionSteps[3][16];  // .data (still asm): Game_RaiseLevelStats's
-                                            // condition steps, by row (condition at 4, at 0, else)
 extern s16              radarOffsetX[20];   // .data (still asm): x and z offsets of the 20
 extern s16              radarOffsetZ[20];   // effects Fld_RunTool starts around the leader
 extern RECT             textPanelRects[];   // .data: the text box panel rects (menu_window); [3]
                                             // the choice panel's, [4]..[6] infoPanel's ([4] and [5]
                                             // the timer without and with tenths)
-extern s16              stateWalkX;         // the distance walked since the last step (32)
-extern s16              stateWalkZ;         // and up to four steps (Fld_CountSteps, for the
-extern s16              stateWalkSteps;     // states and accessories that work per step)
 extern s32              currentArea;         // returned by Fld_GetArea, -1 for none
 extern s32              nextArea;
 extern s32              areaGlow;
@@ -82,22 +77,6 @@ extern fldActor_t       *pendingStartActors[4]; // and actor
 extern u8               *mapSoundOffsets;   // .sbss commons defined here: parts of the map data
 extern u8               *mapSoundData;      // (Fld_LoadMapData); Sys_GetResource's -9 and -16
 
-// An item handler (the table itemUseFns, by item id: itemNames; invented names, R7): uses item id
-// in mode on the character target (-1 for all three); 0 when nothing changed, 1, or 2 once the
-// last one is used up (Game_UseUpItem)
-typedef s32 (*itemUseFn_t)( s32 id, s32 mode, s32 target );
-
-extern itemUseFn_t      itemUseFns[256];    // .data (still asm): by item id, NULL for an item
-                                            // that cannot be used
-
-// A spell handler (the table spellFns, by spell id: spellNames; invented names, R7): casts spell
-// id on unit (NULL from the menus, Game_CastSpell); arg2, arg3 are mode and target, or the
-// target's group and slot (Btl_CastSpell); 1 in battle
-typedef s32 (*spellFn_t)( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-
-extern spellFn_t        spellFns[];         // .data (still asm): by spell id, NULL for the
-                                            // spells only enemies cast
-
 // a script operator (the table exprOps, indexed by the opcode byte): reads its operands at
 // *cursor; set > 0 makes a variable take the value of the expression after it
 typedef s32 (*exprOp_t)( u8 **cursor, s32 set );
@@ -132,96 +111,6 @@ enum {
 //
 // fld_script.c
 //
-s32  Game_FindItemSlot( s32 id );       // slot of id in gameState.items, or a free one
-s32  Game_CountItem( s32 id );          // how many of entry id the list holds
-s32  Game_CountEquipped( s32 id );       // equipment slots holding entry id
-s32  Game_CanEquip( s32 ch, s32 slot, s32 i );
-s32  Game_GetEquipStat( charEquip_t *rec, s32 i, s32 id );
-void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list );       // fills statTotals from ch
-void Game_RaiseLevelStats( s32 id, s32 level );
-s32  Game_AddExp( s32 id, s32 exp );    // levels gained
-void Fld_ResetSteps( void );
-void Fld_CountSteps( void );
-void Game_AddHpMpBonus( gameChar_t *ch, s32 id );
-void Game_CalcMaxHpMp( gameChar_t *ch, s32 id, s32 clamp );
-void Btl_SyncCharUnit( gameChar_t *ch );
-void Game_Equip( gameChar_t *ch, s32 slot, s32 list );
-itemDef_t *Game_GetItemDef( s32 id );
-s32  Game_IsItemUsable( s32 id );
-s32  Game_GetItemTarget( s32 id );
-s32  Game_UseUpItem( itemDef_t *rec );
-s32  Game_UseCureItem( s32 id, s32 mode, s32 target );    // an itemUseFns handler; reads no mode
-s32  Game_UseStatItem( s32 id, s32 mode, s32 target );
-s32  Game_UseBulletClip( s32 id, s32 mode, s32 target );
-s32  Game_UseSecretSign( s32 id, s32 mode, s32 target );
-s32  Game_UseMagicMap( s32 arg0, s32 arg1, s32 arg2 );    // reads no argument
-s32  Game_UseGellaCoin( void );         // an itemUseFns handler
-s32  Game_UseOcarina( void );         // an itemUseFns handler
-s32  func_80047C88( s32 id );       // shaped as an item handler, in no table; no return value
-s32  Game_UseLuckyCard( s32 id, s32 arg1, s32 arg2 );
-s32  Game_UseSheriffWhop( s32 id, s32 mode, s32 target );
-s32  Game_UseItem( void );         // uses the entry of the current list slot
-s32  Btl_UseItem( btlCtx_t *ctx, btlUnit_t *unit );                   // the callee does not
-                                                                        // read ctx
-spellDef_t *Game_GetSpellDef( s32 id );
-s32  Game_IsSpellUsable( s32 id );
-s32  Game_GetSpellTarget( s32 id );
-s32  Game_CanCastSpell( s32 id );
-s32  Game_PaySpell( spellDef_t *e );
-s32  Btl_AddHp( btlUnit_t *unit, s32 n );
-s32  Spell_Curse( btlUnit_t *unit, s32 id );
-s32  Spell_Escape( btlUnit_t *unit, s32 id );
-s32  Spell_Invisible( btlUnit_t *unit, s32 id );
-s32  Spell_Shield( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_Protect( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_Suction( btlUnit_t *unit, s32 id );
-s32  Spell_Hide( btlUnit_t *unit );
-s32  Spell_Awaken( btlUnit_t *unit, s32 id );
-s32  Spell_Field( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_DarkBlow( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_LightBlow( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_Rage( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_Reflect( btlUnit_t *unit, s32 id );
-s32  Spell_AirScreen( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_Quick( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_ArmDown( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_SlowDown( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_Sleep( btlUnit_t *unit, s32 id, s32 group, s32 slot );
-s32  Spell_Analyze( void );
-void Btl_ClearBoosts( btlUnit_t *unit );            // clears a fixed set of the unit's state bits
-s32  Spell_Dispell( btlUnit_t *unit, s32 id, s32 group, s32 slot );
-s32  Spell_Prison( btlUnit_t *unit, s32 id );
-s32  Spell_Flash( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_Confusion( btlUnit_t *unit, s32 id, s32 group, s32 slot );
-s32  Spell_Silence( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_LifeGuard( btlUnit_t *unit );
-s32  Spell_Hyper( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_CounterUp( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_AntiMagic( btlUnit_t *unit, s32 id );
-s32  Spell_Bomb( btlUnit_t *unit );
-s32  Spell_SoulGuard( btlUnit_t *unit, s32 id );
-s32  Spell_LockState( btlUnit_t *unit, s32 id );
-s32  Spell_DummyDoll( btlUnit_t *unit );
-s32  Spell_Eraser( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-s32  Spell_LifeDrain( btlUnit_t *unit, s32 id, s32 group );
-s32  Spell_Banish( btlUnit_t *unit, s32 id );
-s32  Spell_MpDrain( btlUnit_t *unit, s32 id, s32 group );
-s32  Spell_Attack( btlUnit_t *unit );
-s32  Spell_TryState( btlUnit_t *unit, s32 id, s32 mode );
-s32  Spell_Poison( btlUnit_t *unit, s32 id );
-s32  Spell_Nullify( btlUnit_t *unit, s32 id );
-s32  Spell_SleepState( btlUnit_t *unit, s32 id );
-s32  Spell_ConfusionState( btlUnit_t *unit, s32 id );
-s32  Spell_Amnesia( btlUnit_t *unit, s32 id );
-s32  Spell_Disease( btlUnit_t *unit, s32 id );
-s32  Spell_SilenceState( btlUnit_t *unit, s32 id );
-s32  Spell_BadOmen( btlUnit_t *unit, s32 id );
-s32  Spell_Heavy( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
-void Spell_DownState( btlUnit_t *unit, s32 id, s32 group, s32 slot );
-s32  Game_CastSpell( void );          // Game_UseItem for the battle handlers
-s32  Btl_IsMagicBlocked( btlCtx_t *ctx, btlUnit_t *unit );
-s32  Btl_CastSpell( btlCtx_t *ctx );            // the last handler's result (the callers drop it)
-s32  Spell_AbsorbMp( btlUnit_t *unit, s32 id, s32 arg2, s32 arg3 );
 void Fld_ResetTools( void );
 s32  Fld_StartToolScript( fldPlace_t *rec );
 void Fld_StartTool( gameState_t *game, s32 kind );

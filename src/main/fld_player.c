@@ -28,7 +28,7 @@ extern s16              grappleStepZ;   // RULE-EXCEPTION: R2, decision N (see a
 // from one register
 extern s32              groundSlipperyLast[];  // RULE-EXCEPTION: R2, decision R
 // BUG: fld_ground's ground value, declared here as a larger object of unknown size (decision R), as
-// in fld_script: Fld_StepLeader keeps its address in a register over each probe pair, which GCC 2.7
+// in game_item: Fld_StepLeader keeps its address in a register over each probe pair, which GCC 2.7
 // does only for an object that is not small data; fld_ground reaches the same u16 through $gp
 extern u16              groundAhead[];   // RULE-EXCEPTION: R2, decision R
 

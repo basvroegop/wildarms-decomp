@@ -10,7 +10,7 @@
 extern u8               vehicleAttrs[8];        // Fld_GetQuarterAttr: what each attribute counts
                                                 // as for vehicle kind 0 (invented name, R7)
 
-// groundAhead: fld_player and fld_script were compiled against another declaration, a larger object
+// groundAhead: fld_player and game_item were compiled against another declaration, a larger object
 // (decision R in AGENTS.md): they define GROUND_AHEAD_AS_ARRAY and declare it themselves
 #ifndef GROUND_AHEAD_AS_ARRAY
 extern u16              groundAhead;            // .sbss common this unit reaches through $gp

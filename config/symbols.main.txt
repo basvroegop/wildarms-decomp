@@ -1478,7 +1478,7 @@ vramQueueRects = 0x8012CDD0;
 // the memory card menus (btl_uppereffect, ut0)
 saveSlot = 0x800D2C40;
 saveCard = 0x800D2C4A;
-// fld_script (lane 114): the item and spell handler tables (by itemNames and spellNames id)
+// game_item, game_spell (lane 114): the item and spell handler tables (by itemNames and spellNames id)
 itemUseFns = 0x800C7F9C;
 spellFns = 0x800C839C;
 conditionSteps = 0x800C7F6C;
@@ -1710,7 +1710,7 @@ equipListWinHandlers = 0x800C89F0;
 equipWinPanels = 0x800DC938;
 equipListWinPanels = 0x800DC968;
 // menu_status (lane 123): the Status, Auto Battle and Options windows of the main menu, the
-// level cap (sys_main, fld_script) and the debug flags (sys_main, btl_main)
+// level cap (sys_main, game_item) and the debug flags (sys_main, btl_main)
 statusWinRects = 0x800C8A08;
 statusSprtX = 0x800C8A28;
 statusSprtY = 0x800C8A3C;
@@ -2540,8 +2540,8 @@ Sys_LzStepStream = 0x80065010; // type:func
 Gfx_ClearVramQueue = 0x8002EF2C; // type:func
 Gfx_QueueVram = 0x8002EF54; // type:func
 Gfx_RunVramQueue = 0x8002EFC0; // type:func
-// menu_list, fld_script (lane 114): the menu lists, items, item use (itemUseFns, by item id: itemNames) and spells (spellFns, by
-// spell id: spellNames)
+// menu_list, game_item, game_spell (lane 114): the menu lists, items, item use (itemUseFns, by item id: itemNames)
+// and spells (spellFns, by spell id: spellNames)
 Menu_DrawCharName = 0x800458D0; // type:func
 Menu_FillSkillList = 0x80045954; // type:func
 Menu_FillItemList = 0x80045B58; // type:func
@@ -3598,7 +3598,7 @@ Menu_EquipListWinUpdate = 0x8005DEA8; // type:func
 Menu_EquipListWinDraw = 0x8005E17C; // type:func
 Menu_EquipListWindow = 0x8005EDE4; // type:func
 // menu_status (lane 123): the Status, Auto Battle and Options windows of the main menu, the
-// level cap (sys_main, fld_script) and the debug flags (sys_main, btl_main)
+// level cap (sys_main, game_item) and the debug flags (sys_main, btl_main)
 Menu_StatusWinOpen = 0x8005EE40; // type:func
 Menu_StatusWinClose = 0x8005EE88; // type:func
 Menu_StatusWinUpdate = 0x8005EEB0; // type:func
