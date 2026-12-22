@@ -5,6 +5,7 @@
 // boundary, see reports/units.md, section 11. The file name is invented (R7).
 
 #include "common.h"
+#include <inline_c.h>
 #include "main/main.h"
 
 s16 partySize;                      /* .sbss common: this unit reaches it through $gp */
@@ -470,4 +471,62 @@ held:
 }
 #endif
 
-INCLUDE_ASM("asm/main/nonmatchings/btl_anim", Btl_DrawQuadAnim);
+/*
+================
+Btl_DrawQuadAnim
+
+Projects the quads of mdl that Btl_StepQuadAnim queued (ctx->quads, up to mdl->quadEnd) at z 0
+with the matrix the caller set, into the corners of their POLY_FT4s of dst (frame buffer buf), and
+adds each to ot at its depth, or at 1/32 of it for the layers with a short table (layer other than
+2). A quad is left out when the GTE raised its error flag or no flag at all, or from depth 0x800
+on. ctx->quadCount ends past them, where the next model's quads start
+================
+*/
+void Btl_DrawQuadAnim( quadList_t *dst, btlQuadAnim_t *mdl, u_long *ot, s32 buf, s32 layer )
+{
+    SVECTOR     v[4];
+    long        flag;
+    long        otz;
+    btlCtx_t    *ctx;
+    quadPair_t  *entry;
+    POLY_FT4    *p;
+    s16         (*xy)[4][2];
+    s32         i;
+    s32         depth;
+
+    ctx = btlCtx;
+    entry = &dst->quads[ctx->quadCount];
+    xy = &ctx->quads[ctx->quadCount];
+    v[0].vz = v[1].vz = v[2].vz = v[3].vz = 0;
+    for ( i = ctx->quadCount; i < mdl->quadEnd; i++, entry++, xy++ ) {
+        p = &entry->poly[buf];
+        v[0].vx = ( *xy )[0][0];
+        v[0].vy = ( *xy )[0][1];
+        v[1].vx = ( *xy )[1][0];
+        v[1].vy = ( *xy )[1][1];
+        v[2].vx = ( *xy )[2][0];
+        v[2].vy = ( *xy )[2][1];
+        v[3].vx = ( *xy )[3][0];
+        v[3].vy = ( *xy )[3][1];
+        gte_ldv3( &v[0], &v[1], &v[2] );
+        gte_rtpt();
+        gte_stsxy3( &p->x0, &p->x1, &p->x2 );
+        gte_ldv0( &v[3] );
+        gte_rtps();
+        gte_stsxy( &p->x3 );
+        gte_stflg( &flag );
+        gte_stszotz( &otz );
+        if ( flag > 0 ) {
+            depth = otz;
+            if ( depth < 0x800 ) {
+                if ( layer == 2 ) {
+                    addPrim( &ot[depth], p );
+                } else {
+                    depth >>= 5;
+                    addPrim( &ot[depth], p );
+                }
+            }
+        }
+    }
+    ctx->quadCount = i;
+}
