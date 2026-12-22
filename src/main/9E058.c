@@ -1,69 +1,77 @@
-// 9E058.c -- the button configuration panel; placeholder unit name (R7)
+// 9E058.c -- the button configuration screen (MSCREEN_CONTROLLER) and the drawing of the Magic Map
+// (MSCREEN_MAGIC_MAP) (invented names, R7; reports/units.md section 5)
 
 #include "common.h"
 #include "main/main.h"
 
-RECT    D_800D29B4 = { 48, 40, 224, 160 };
+// .sdata: screenPanel's placement; the screens rewrite it first
+RECT    screenPanelRect = { 48, 40, 224, 160 };
 
-s16     D_800D2B80;                 /* .sbss: this unit reaches them through $gp */
-s16     D_800D2B84;
+// .sbss: this unit reaches them through $gp
+s16     controllerCol;
+s16     controllerRow;
+
+/* ===== The button configuration ===== */
 
 /*
 ================
-func_800AEC78
+Menu_DrawController
 
-Draws the panel: the title and the six entries' names, the two column headings and row labels,
-the frames of the twelve bindings, each binding's button glyph (D_800CAD50, by bit number)
-centred in its frame, and the cursor box of D_800D2B84's row (D_800CADB0) in column D_800D2B80
+Draws the button configuration ("Controller Config."): the names of the six actions, the headings
+"Option 1" and "Option 2", "Reset" and "Exit", a pair of brackets for each binding with its button's
+glyph (buttonGlyphs, by button number) centred in it, and the cursor box of the row
+(controllerCursorRects) in its column
 ================
 */
-void func_800AEC78( u_long *ot, s32 buf )
+void Menu_DrawController( u_long *ot, s32 buf )
 {
     s32     n;
     s32     i;
     s32     j;
 
-    Menu_SetDrawTarget( ot, &D_800DFF40 );
+    Menu_SetDrawTarget( ot, &screenPanel );
     textSpacing.unk_0 = -7;
-    Menu_Printf( 8, 8, textColour, 0, D_80019A08[0] );
-    for ( i = 0; i < 6; i++ ) {
-        Menu_Printf( 16, i * 13 + 32, textColour, 0, D_80019A08[i + 1] );
+    Menu_Printf( 8, 8, textColour, 0, controllerTexts[CTRLTEXT_TITLE] );
+    for ( i = 0; i < CTRLROW_RESET; i++ ) {
+        Menu_Printf( 16, i * 13 + 32, textColour, 0, controllerTexts[CTRLTEXT_ACTIONS + i] );
     }
     for ( i = 0; i < 2; i++ ) {
-        Menu_Printf( 80, i * 13 + 117, textColour, 0, D_80019A08[i + 7] );
-        Menu_Printf( i * 64 + 82, 20, textColour, 0, D_80019A08[i + 11] );
+        Menu_Printf( 80, i * 13 + 117, textColour, 0, controllerTexts[CTRLTEXT_RESET + i] );
+        Menu_Printf( i * 64 + 82, 20, textColour, 0, controllerTexts[CTRLTEXT_OPTIONS + i] );
     }
-    for ( i = 0; i < 6; i++ ) {
+    for ( i = 0; i < CTRLROW_RESET; i++ ) {
         for ( j = 0; j < 2; j++ ) {
-            Menu_Printf( j * 64 + 80, i * 13 + 32, textColour, 0, D_80019A08[9] );
-            Menu_Printf( j * 64 + 136, i * 13 + 32, textColour, 0, D_80019A08[10] );
+            Menu_Printf( j * 64 + 80, i * 13 + 32, textColour, 0, controllerTexts[CTRLTEXT_OPEN] );
+            Menu_Printf( j * 64 + 136, i * 13 + 32, textColour, 0,
+                         controllerTexts[CTRLTEXT_CLOSE] );
         }
     }
     Menu_SetTPage( 0x3C0, 0x100 );
-    for ( i = 0; i < 6; i++ ) {
+    for ( i = 0; i < CTRLROW_RESET; i++ ) {
         for ( j = 0; j < 2; j++ ) {
-            if ( D_800DD5D0[i][j] != 0 ) {
-                n = D_800DD5D0[i][j] - 1;
-                Menu_DrawSprt( j * 64 + 88 + ( 48 - D_800CAD50[n].w ) / 2, i * 13 + 32,
-                               D_800CAD50[n].w, D_800CAD50[n].h, D_800CAD50[n].x, D_800CAD50[n].y,
-                               0x3D0, 0x10C );
+            if ( controllerButtons[i][j] != 0 ) {
+                n = controllerButtons[i][j] - 1;
+                Menu_DrawSprt( j * 64 + 88 + ( 48 - buttonGlyphs[n].w ) / 2, i * 13 + 32,
+                               buttonGlyphs[n].w, buttonGlyphs[n].h, buttonGlyphs[n].x,
+                               buttonGlyphs[n].y, 0x3D0, 0x10C );
             }
         }
     }
     Menu_SetTPage( 0x380, 0x100 );
-    Menu_DrawCursor( D_800CADB0[D_800D2B84].x + D_800D2B80 * 64, D_800CADB0[D_800D2B84].y,
-                     D_800CADB0[D_800D2B84].w, D_800CADB0[D_800D2B84].h, 2 );
-    Menu_DrawPanel( &D_800DFF40, ot, buf, 0 );
+    Menu_DrawCursor( controllerCursorRects[controllerRow].x + controllerCol * 64,
+                     controllerCursorRects[controllerRow].y, controllerCursorRects[controllerRow].w,
+                     controllerCursorRects[controllerRow].h, 2 );
+    Menu_DrawPanel( &screenPanel, ot, buf, 0 );
 }
 
 /*
 ================
-func_800AEFA8
+Menu_GetButtonNumber
 
-The number of the lowest set bit of mask, 1..31; 0 if none of bits 0..30 is set
+The number of the lowest button in mask, its bit + 1 (1..31); 0 for none
 ================
 */
-s32 func_800AEFA8( s32 mask )
+s32 Menu_GetButtonNumber( s32 mask )
 {
     s32     i;
 
@@ -77,139 +85,145 @@ s32 func_800AEFA8( s32 mask )
 
 /*
 ================
-func_800AEFD8
+Menu_OpenController
 
-Opens the panel at D_800D29B4 and takes the bit numbers of the padActionMasks masks of the six
-entries of D_800CAD14
+Opens the button configuration and takes the button numbers of the two masks padActionMasks has for
+each action shown (controllerActions)
 ================
 */
-void func_800AEFD8( void )
+void Menu_OpenController( void )
 {
     s32     i;
     s32     j;
 
-    D_800D29B4.x = 48;
-    D_800D29B4.y = 40;
-    D_800D29B4.w = 224;
-    D_800D29B4.h = 160;
-    Menu_OpenPanel( &D_800DFF40, &D_800D29B4, PANELF_INSTANT );
-    D_800D2B80 = 0;
-    D_800D2B84 = 8;
-    for ( i = 0; i < 6; i++ ) {
+    screenPanelRect.x = 48;
+    screenPanelRect.y = 40;
+    screenPanelRect.w = 224;
+    screenPanelRect.h = 160;
+    Menu_OpenPanel( &screenPanel, &screenPanelRect, PANELF_INSTANT );
+    controllerCol = 0;
+    controllerRow = CTRLROW_COUNT;
+    for ( i = 0; i < CTRLROW_RESET; i++ ) {
         for ( j = 0; j < 2; j++ ) {
-            D_800DD5D0[i][j] = func_800AEFA8( padActionMasks[D_800CAD14[i]][j] );
+            controllerButtons[i][j]
+                = Menu_GetButtonNumber( padActionMasks[controllerActions[i]][j] );
         }
     }
 }
 
 /*
 ================
-func_800AF0CC
+Menu_CloseController
+
+Closes the button configuration
 ================
 */
-void func_800AF0CC( void )
+void Menu_CloseController( void )
 {
-    Menu_ClosePanel( &D_800DFF40 );
+    Menu_ClosePanel( &screenPanel );
 }
 
 /*
 ================
-func_800AF0F4
+Menu_ControllerInput
 
-The pad input of the panel: moves the cursor (rows 0..7, columns 0..1), binds the pressed
-button to the entry under the cursor (pressing its own button again clears it; an entry that had
-the button, among rows 0..4 or within row 5, gets the old binding), resets the bindings (row 6)
-or applies them to padActionMasks (row 7, refused while an entry has none)
+The button configuration's input: moves the cursor (CTRLROW_*, two columns), binds the pressed
+button to the binding under the cursor (its own button again clears it; an action that had the
+button takes the old one: "Dash" shares its buttons with the others, so only its own two are
+compared). "Reset" puts the defaults back, "Exit" sets padActionMasks and leaves, but not while an
+action has no button; cancel on "Exit" leaves without setting them
 ================
 */
-void func_800AF0F4( s32 pad )
+void Menu_ControllerInput( s32 pad )
 {
     s32     i;
     s32     j;
     s32     bit;
 
-    if ( D_800D2B84 == 8 ) {
-        D_800D2B84 = 7;
+    if ( controllerRow == CTRLROW_COUNT ) {
+        controllerRow = CTRLROW_EXIT;
         return;
     }
     if ( pad & 0x4000 ) {
-        if ( --D_800D2B84 < 0 ) {
-            D_800D2B84 = 0;
+        if ( --controllerRow < 0 ) {
+            controllerRow = 0;
         } else {
             Snd_Play( 0 );
         }
     }
     if ( pad & 0x8000 ) {
-        if ( ++D_800D2B84 >= 8 ) {
-            D_800D2B84 = 7;
+        if ( ++controllerRow >= CTRLROW_COUNT ) {
+            controllerRow = CTRLROW_EXIT;
         } else {
             Snd_Play( 0 );
         }
-        if ( D_800D2B84 >= 6 ) {
-            D_800D2B80 = 0;
+        if ( controllerRow >= CTRLROW_RESET ) {
+            controllerCol = 0;
         }
     }
     if ( pad & 0x10000 ) {
-        if ( --D_800D2B80 < 0 ) {
-            D_800D2B80 = 0;
+        if ( --controllerCol < 0 ) {
+            controllerCol = 0;
         } else {
             Snd_Play( 0 );
         }
     }
-    if ( ( pad & 0x20000 ) && D_800D2B84 < 6 ) {
-        if ( ++D_800D2B80 >= 2 ) {
-            D_800D2B80 = 1;
+    if ( ( pad & 0x20000 ) && controllerRow < CTRLROW_RESET ) {
+        if ( ++controllerCol >= 2 ) {
+            controllerCol = 1;
         } else {
             Snd_Play( 0 );
         }
     }
-    if ( padPressed != 0 && padPressed < 0x1000 && D_800D2B84 < 6 ) {
+    if ( padPressed != 0 && padPressed < 0x1000 && controllerRow < CTRLROW_RESET ) {
         Snd_Play( 1 );
-        bit = func_800AEFA8( padPressed );
-        if ( D_800DD5D0[D_800D2B84][D_800D2B80] == bit ) {
-            D_800DD5D0[D_800D2B84][D_800D2B80] = 0;
+        bit = Menu_GetButtonNumber( padPressed );
+        if ( controllerButtons[controllerRow][controllerCol] == bit ) {
+            controllerButtons[controllerRow][controllerCol] = 0;
             return;
         }
-        if ( D_800D2B84 < 5 ) {
-            for ( i = 0; i < 5; i++ ) {
+        if ( controllerRow < CTRLROW_DASH ) {
+            for ( i = 0; i < CTRLROW_DASH; i++ ) {
                 for ( j = 0; j < 2; j++ ) {
-                    if ( D_800DD5D0[i][j] == bit ) {
-                        D_800DD5D0[i][j] = D_800DD5D0[D_800D2B84][D_800D2B80];
+                    if ( controllerButtons[i][j] == bit ) {
+                        controllerButtons[i][j] = controllerButtons[controllerRow][controllerCol];
                     }
                 }
             }
         } else {
             for ( j = 0; j < 2; j++ ) {
-                if ( D_800DD5D0[5][j] == bit ) {
-                    D_800DD5D0[5][j] = D_800DD5D0[D_800D2B84][D_800D2B80];
+                if ( controllerButtons[CTRLROW_DASH][j] == bit ) {
+                    controllerButtons[CTRLROW_DASH][j]
+                        = controllerButtons[controllerRow][controllerCol];
                 }
             }
         }
-        D_800DD5D0[D_800D2B84][D_800D2B80] = bit;
+        controllerButtons[controllerRow][controllerCol] = bit;
     }
-    if ( ( pad & 0x200000 ) && D_800D2B84 == 6 ) {
+    if ( ( pad & 0x200000 ) && controllerRow == CTRLROW_RESET ) {
         Snd_Play( 1 );
-        for ( i = 0; i < 6; i++ ) {
+        for ( i = 0; i < CTRLROW_RESET; i++ ) {
             for ( j = 0; j < 2; j++ ) {
-                D_800DD5D0[i][j] = func_800AEFA8( D_800CAD20[i][j] );
+                controllerButtons[i][j] = Menu_GetButtonNumber( controllerDefaults[i][j] );
             }
         }
     }
-    if ( ( pad & 0x280000 ) && D_800D2B84 == 7 ) {
+    if ( ( pad & 0x280000 ) && controllerRow == CTRLROW_EXIT ) {
         if ( pad & 0x200000 ) {
-            for ( i = 0; i < 6; i++ ) {
-                if ( D_800DD5D0[i][0] == 0 && D_800DD5D0[i][1] == 0 ) {
+            for ( i = 0; i < CTRLROW_RESET; i++ ) {
+                if ( controllerButtons[i][0] == 0 && controllerButtons[i][1] == 0 ) {
                     Snd_Play( 3 );
                     return;
                 }
             }
             Snd_Play( 1 );
-            for ( i = 0; i < 6; i++ ) {
+            for ( i = 0; i < CTRLROW_RESET; i++ ) {
                 for ( j = 0; j < 2; j++ ) {
-                    if ( D_800DD5D0[i][j] != 0 ) {
-                        padActionMasks[D_800CAD14[i]][j] = 1 << ( D_800DD5D0[i][j] - 1 );
+                    if ( controllerButtons[i][j] != 0 ) {
+                        padActionMasks[controllerActions[i]][j]
+                            = 1 << ( controllerButtons[i][j] - 1 );
                     } else {
-                        padActionMasks[D_800CAD14[i]][j] = 0;
+                        padActionMasks[controllerActions[i]][j] = 0;
                     }
                 }
             }
@@ -220,17 +234,18 @@ void func_800AF0F4( s32 pad )
     }
 }
 
+/* ===== The Magic Map ===== */
+
 /*
 ================
-func_800AF580
+Menu_DrawMagicMap
 
-Draws the map panel: the leader's dot (D_80104B88[15], blinking) and a dot for each of the 15
-places of D_800186CC in the current region that is known (flag 460 + i, or sysFlags & 0x22),
-at their x, z / scale (32 on region 1, 10 elsewhere, offset -24, -26) in the panel, then the map
-image and the panel
+Draws the Magic Map: the leader's dot (blinking) and a dot for each known place of teleportPlaces on
+the current world map (with the debug flags all), at their x, z / scale (32 on world map 1, 10
+elsewhere, offset -24, -26) in the panel, then the map's image and the panel
 ================
 */
-void func_800AF580( u_long *ot, s32 buf )
+void Menu_DrawMagicMap( u_long *ot, s32 buf )
 {
     TILE    *tile;
     s32     scale;
@@ -247,23 +262,25 @@ void func_800AF580( u_long *ot, s32 buf )
         dx = 0;
         dy = 0;
     }
-    tile = &D_80104B88[15];
+    tile = &mapDots[MAPDOT_LEADER];
     SetSemiTrans( tile, ( D_801322B8.unk_0 >> 5 ) & 1 );
-    tile->x0 = D_800DFF40.rect.x + gameState.leader->body.x / scale + gameSettings.screenX + dx;
-    tile->y0 = D_800DFF40.rect.y + gameState.leader->body.z / scale + gameSettings.screenY + dy;
+    tile->x0 = screenPanel.rect.x + gameState.leader->body.x / scale + gameSettings.screenX + dx;
+    tile->y0 = screenPanel.rect.y + gameState.leader->body.z / scale + gameSettings.screenY + dy;
     AddPrim( ot, tile );
-    tile = D_80104B88;
-    for ( i = 0; i < 15; i++ ) {
-        if ( ( Game_TestFlag( i + 460 ) || ( sysFlags & 0x22 ) )
-             && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
-            tile->x0 = D_800DFF40.rect.x + D_800186CC[i].unk_2 / scale + gameSettings.screenX + dx;
-            tile->y0 = D_800DFF40.rect.y + D_800186CC[i].unk_4 / scale + gameSettings.screenY + dy;
+    tile = mapDots;
+    for ( i = 0; i < TELEPORT_PLACES; i++ ) {
+        if ( ( Game_TestFlag( FLAG_TELEPORT + i ) || ( sysFlags & 0x22 ) )
+             && teleportPlaces[i].world == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
+            tile->x0 = screenPanel.rect.x + teleportPlaces[i].x / scale
+                       + gameSettings.screenX + dx;
+            tile->y0 = screenPanel.rect.y + teleportPlaces[i].z / scale
+                       + gameSettings.screenY + dy;
             AddPrim( ot, tile );
             tile++;
         }
     }
-    Menu_SetDrawTarget( ot, &D_800DFF40 );
+    Menu_SetDrawTarget( ot, &screenPanel );
     Menu_DrawSprt( 0, 0, 128, 128, 0, 0, 0x1A0, 0x1E6 );
     Menu_SetTPage( 0x180, 0x100 );
-    Menu_DrawPanel( &D_800DFF40, ot, buf, 0 );
+    Menu_DrawPanel( &screenPanel, ot, buf, 0 );
 }

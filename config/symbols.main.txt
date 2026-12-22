@@ -1064,12 +1064,12 @@ D_8001F0FC = 0x8001F0FC; // force_not_migration:True
 // ===== Game data defined in C =====
 // Sizes, so that the asm functions address members as symbol + offset.
 // 4F968 .data and .sdata
-D_800C8AE8 = 0x800C8AE8; // size:0x14
-D_800C8AFC = 0x800C8AFC; // size:0x18
-D_800D26F4 = 0x800D26F4; // size:0x1
-D_800D270C = 0x800D270C; // size:0x4
-D_800D2710 = 0x800D2710; // size:0x4
-D_800D2714 = 0x800D2714; // size:0x4
+mapLetters = 0x800C8AE8; // size:0x14
+optionPageWinHandlers = 0x800C8AFC; // size:0x18
+screenEntry = 0x800D26F4; // size:0x1
+optionPageCount = 0x800D270C; // size:0x4
+optionPageRows = 0x800D2710; // size:0x4
+optionPageCols = 0x800D2714; // size:0x4
 D_800D2718 = 0x800D2718; // size:0x1
 D_800D271C = 0x800D271C; // size:0x4
 D_800D2720 = 0x800D2720; // size:0x7
@@ -1123,13 +1123,13 @@ guardianFiles = 0x800D2774; // size:0x4
 elementBurstFrames = 0x800CAAD8; // size:0x20
 btlUpperEffectFns = 0x800CAAF8; // size:0x2C
 btlOverlayEffectFns = 0x800CAB24; // size:0x148
-D_800CAD08 = 0x800CAD08; // size:0xC
-D_800D2954 = 0x800D2954; // size:0x8
-D_800D295C = 0x800D295C; // size:0x8
-D_800D2964 = 0x800D2964; // size:0x8
-D_800D296C = 0x800D296C; // size:0x8
-D_800D2974 = 0x800D2974; // size:0x8
-D_800D297C = 0x800D297C; // size:0x8
+wornMarkFrames = 0x800CAD08; // size:0xC
+shopListRect = 0x800D2954; // size:0x8
+shopMoneyRect = 0x800D295C; // size:0x8
+shopEntryRect = 0x800D2964; // size:0x8
+shopHelpRect = 0x800D296C; // size:0x8
+shopAskRect = 0x800D2974; // size:0x8
+guildAskRect = 0x800D297C; // size:0x8
 D_800D2984 = 0x800D2984; // size:0x4
 D_800D2988 = 0x800D2988; // size:0x6
 D_800D2990 = 0x800D2990; // size:0x5
@@ -1137,7 +1137,7 @@ D_800D2998 = 0x800D2998; // size:0x4
 D_800D299C = 0x800D299C; // size:0x2
 D_800D29A0 = 0x800D29A0; // size:0x4
 D_800D29A4 = 0x800D29A4; // size:0x5
-D_800D29AC = 0x800D29AC; // size:0x8
+reloadTextRect = 0x800D29AC; // size:0x8
 // 4A38C and 4E220 .data: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each), and the RECT[2] whose fields
 // Menu_SkillWinDraw (4A38C) reads
@@ -1186,12 +1186,12 @@ D_800D2B20_panels = 0x800D2B20; // size:0x0 allow_duplicated:True
 D_800D2B20 = 0x800D2B20; // size:0x4 allow_duplicated:True
 // 7EDCC .sbss: the empty panel list of its window (a zero-length list at the address of the
 // .sbss variable after it)
-D_800D2AF0_panels = 0x800D2AF0; // size:0x0 allow_duplicated:True
-D_800D2AF0 = 0x800D2AF0; // size:0x4 allow_duplicated:True
+btlMonsterWinPanels = 0x800D2AF0; // size:0x0 allow_duplicated:True
+monsterWinCount = 0x800D2AF0; // size:0x4 allow_duplicated:True
 // 7EDCC .data (still asm): the empty rect list of its window (a zero-length RECT array at the
-// address of the handler table D_800CA458)
-D_800CA458_rects = 0x800CA458; // size:0x0 allow_duplicated:True
-D_800CA458 = 0x800CA458; // size:0x18 allow_duplicated:True
+// address of the handler table btlMonsterWinHandlers)
+btlMonsterWinRects = 0x800CA458; // size:0x0 allow_duplicated:True
+btlMonsterWinHandlers = 0x800CA458; // size:0x18 allow_duplicated:True
 // .sbss: the empty panel list of the windows without panels (48D0C, 4F968, 515FC, 546B4; a
 // zero-length list at the address of the .sbss variable wipeMode, which 546B4 reaches through
 // $gp)
@@ -1199,13 +1199,13 @@ noPanels = 0x800D29E0; // size:0x0 allow_duplicated:True
 wipeMode = 0x800D29E0; // size:0x4 allow_duplicated:True
 // 546B4 .sbss (C, static): the SVECTOR whose members Btl_DrawWipe's asm reaches as $gp + 2 / + 4
 wipeRot = 0x800D2A1C; // size:0x8
-// 966F8 .sdata (C): the panel rects; the asm users reach the members of D_800D2940 as
-// D_800D2940 + n
-D_800D2930 = 0x800D2930; // type:RECT size:0x8
-D_800D2938 = 0x800D2938; // type:RECT size:0x8
-D_800D2940 = 0x800D2940; // type:RECT size:0x8
-// 9E058 .sdata (C): the panel rect; the asm users reach its members as D_800D29B4 + n
-D_800D29B4 = 0x800D29B4; // type:RECT size:0x8
+// 966F8 .sdata (C): the panel rects; the asm users reach the members of nameTextRect as
+// nameTextRect + n
+nameLetterRect = 0x800D2930; // type:RECT size:0x8
+nameFaceRect = 0x800D2938; // type:RECT size:0x8
+nameTextRect = 0x800D2940; // type:RECT size:0x8
+// 9E058 .sdata (C): the panel rect; the asm users reach its members as screenPanelRect + n
+screenPanelRect = 0x800D29B4; // type:RECT size:0x8
 // rest_bss: main()'s display masks and buffer (11D28.h unk80104F00_t, decision M); named here so that
 // the overlays (ut0 func_801B9E5C) link it. No size: main's asm keeps its own labels
 D_80104F00 = 0x80104F00;
@@ -1729,6 +1729,85 @@ encounterDelay = 0x800D2D3C;
 placeActor = 0x800D2EBE;
 wipeMatrix = 0x800DCA08;
 fldEncounter = 0x800E10F8;
+// 7EDCC (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
+// commands, the states' effects; 827E4's two flags of the menu
+itemCmds = 0x800C9FCC;
+guardianCmds = 0x800CA2A0;
+battleMenuIcons = 0x800CA2F4;
+battleMenuWindowDescs = 0x800CA3A8;
+ringCol = 0x800D2AE8;
+ringRow = 0x800D2AEC;
+monsterWinRows = 0x800D2AF4;
+monsterWinGroups = 0x800D2AF8;
+monsterWinSlots = 0x800D2B00;
+doubleAttackStep = 0x800D2F08;
+pickingTarget = 0x800D2F28;
+battleMenuSpritePrims = 0x800DCCE8;
+savedParty = 0x800DD2D8;
+battleMenuSprites = 0x8012F390;
+// 97C70 (lane 124): the shops' menu screens (buying, selling, the ARM upgrade, the Magic Guild, the
+// ammunition), their panels and state
+bindSpells = 0x80019938;
+buyFits = 0x800D2B50;
+shopMode = 0x800D2B58;
+shopCount = 0x800D2B5C;
+shopTextTime = 0x800D2B60;
+shopHelpEntry = 0x800D2B64;
+shopTraded = 0x800D2B68;
+shopChoice = 0x800D2B6C;
+bindChoice = 0x800D2B70;
+crestOne = 0x800D2B74;
+crestTwo = 0x800D2B76;
+magicType = 0x800D2B78;
+magicGuild = 0x800D2B7C;
+shopListWin = 0x800DD4C8;
+shopMoneyPanel = 0x800DD4F4;
+shopEntryPanel = 0x800DD50C;
+shopHelpPanel = 0x800DD524;
+shopAskPanel = 0x800DD53C;
+guildAskPanel = 0x800DD554;
+buyStats = 0x800DD56C;
+screenPanel = 0x800DFF40;
+// lane 124: the option pages (4F968)
+// the Teleport places and the field's music
+teleportPlaces = 0x800186CC;
+hiddenMaps = 0x8001879E;
+dimTextColour = 0x800D255C;
+teleportPlace = 0x800D2D0C;
+fldMusic = 0x800D2D18;
+// lane 124: the save data and the name entry (966F8)
+// and the race's five names (9EC7C)
+nameLetters = 0x800193FC;
+runnerNames = 0x80019A98;
+runnersTitle = 0x80019AF2;
+nameButtonRects = 0x800CAC84;
+nameButtonSprts = 0x800CACB4;
+nameButtonCols = 0x800CACFC;
+namePage = 0x800D2B30;
+nameCursor = 0x800D2B34;
+nameCol = 0x800D2B38;
+nameRow = 0x800D2B3C;
+nameKind = 0x800D2B40;
+nameId = 0x800D2B44;
+nameMax = 0x800D2B48;
+nameArmed = 0x800D2B4C;
+saveBlock = 0x800D3000;
+nameLetterPanel = 0x800DD468;
+nameFacePanel = 0x800DD480;
+nameTextPanel = 0x800DD498;
+nameText = 0x800DD4B0;
+workBuffer = 0x80110630;
+savedMap = 0x80111AE2;
+// lane 124: the button configuration and the Magic Map (9E058)
+controllerTexts = 0x80019A08;
+controllerActions = 0x800CAD14;
+controllerDefaults = 0x800CAD20;
+buttonGlyphs = 0x800CAD50;
+controllerCursorRects = 0x800CADB0;
+controllerCol = 0x800D2B80;
+controllerRow = 0x800D2B84;
+controllerButtons = 0x800DD5D0;
+mapDots = 0x80104B88;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3187,6 +3266,82 @@ Btl_DrawWipe = 0x80065B20; // type:func
 // 33EE8 (lane 123): the face and sprites the status windows, the shop and the map loader take
 // for a character
 Game_GetCharLook = 0x80045F84; // type:func
+// 7EDCC (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
+// commands, the states' effects; 827E4's two flags of the menu
+Btl_ItemCmdBulletClip = 0x8008F9EC; // type:func
+Btl_ItemCmdGellaCoin = 0x8008FA74; // type:func
+Btl_ItemCmdLuckyCard = 0x8008FB5C; // type:func
+Btl_ItemCmdNullify = 0x8008FBF4; // type:func
+Btl_ItemCmdNone = 0x8008FCA4; // type:func
+Btl_RunItemCmd = 0x8008FCF8; // type:func
+Btl_RunGuardianCmd = 0x8008FDC0; // type:func
+Btl_ShowStateEffect = 0x8008FE78; // type:func
+Btl_EndStateEffect = 0x80090054; // type:func
+Btl_UpdateStateEffects = 0x8009007C; // type:func
+Btl_RunStateEffects = 0x800903C0; // type:func
+Btl_CueSkillSound = 0x80090540; // type:func
+Btl_GetWindowX = 0x80090584; // type:func
+Btl_ShowMenuIcon = 0x8009059C; // type:func
+Btl_ShowMenuRing = 0x80090624; // type:func
+Btl_CloseMenu = 0x800906C8; // type:func
+Btl_MoveRingCursor = 0x80090810; // type:func
+Btl_InitMenu = 0x80090A9C; // type:func
+Btl_RunMenu = 0x80090C0C; // type:func
+Btl_MonsterWinOpen = 0x80092928; // type:func
+Btl_MonsterWinClose = 0x80092A10; // type:func
+Btl_MonsterWinUpdate = 0x80092A38; // type:func
+Btl_MonsterWinDraw = 0x80092E0C; // type:func
+Btl_MonsterWindow = 0x800933A8; // type:func
+// 97C70 (lane 124): the shops' menu screens (buying, selling, the ARM upgrade, the Magic Guild, the
+// ammunition), their panels and state
+Menu_AddShopPanels = 0x800A8890; // type:func
+Menu_CalcBuyStats = 0x800A8950; // type:func
+Menu_ShowShopText = 0x800A9D50; // type:func
+Menu_OpenBuyList = 0x800A9D98; // type:func
+Menu_OpenBuyCount = 0x800A9E4C; // type:func
+Menu_OpenShopBuy = 0x800A9ED4; // type:func
+Menu_CloseShopBuy = 0x800A9F74; // type:func
+Menu_OpenShopSell = 0x800AB288; // type:func
+Menu_CloseShopSell = 0x800AB368; // type:func
+Menu_OpenArmUpgrade = 0x800AC0B8; // type:func
+Menu_CloseArmUpgrade = 0x800AC268; // type:func
+Menu_DrawBindSpell = 0x800AC9D4; // type:func
+Menu_DrawSpellList = 0x800AD114; // type:func
+Menu_DrawMagicGuild = 0x800AD4A4; // type:func
+Menu_OpenMagicGuild = 0x800AD6F8; // type:func
+Menu_CloseMagicGuild = 0x800AD900; // type:func
+Menu_ShowBindSpell = 0x800AD978; // type:func
+Menu_BindSpellInput = 0x800ADA68; // type:func
+Menu_SpellListInput = 0x800ADF9C; // type:func
+Menu_MagicGuildInput = 0x800AE180; // type:func
+Menu_DrawReload = 0x800AE594; // type:func
+Menu_OpenReload = 0x800AE788; // type:func
+Menu_CloseReload = 0x800AE92C; // type:func
+Menu_ReloadInput = 0x800AE974; // type:func
+Menu_AddScreenPanel = 0x800AEC44; // type:func
+// lane 124: the option pages (4F968)
+// the Teleport places and the field's music
+Menu_GetMapLetter = 0x80060588; // type:func
+Menu_GetMapNumber = 0x800605D8; // type:func
+// lane 124: the save data and the name entry (966F8)
+// and the race's five names (9EC7C)
+Gfx_LoadImage = 0x800A7318; // type:func
+Gfx_StoreImage = 0x800A735C; // type:func
+Game_RestoreSave = 0x800A73A0; // type:func
+Game_GetSavedMap = 0x800A7910; // type:func
+Menu_AddNamePanels = 0x800A792C; // type:func
+Menu_DrawNameEntry = 0x800A7998; // type:func
+Menu_OpenNameEntry = 0x800A7D28; // type:func
+Menu_CloseNameEntry = 0x800A7FA0; // type:func
+Menu_NameEntryMouse = 0x800A7FF0; // type:func
+Menu_NameEntryInput = 0x800A8224; // type:func
+// lane 124: the button configuration and the Magic Map (9E058)
+Menu_DrawController = 0x800AEC78; // type:func
+Menu_GetButtonNumber = 0x800AEFA8; // type:func
+Menu_OpenController = 0x800AEFD8; // type:func
+Menu_CloseController = 0x800AF0CC; // type:func
+Menu_ControllerInput = 0x800AF0F4; // type:func
+Menu_DrawMagicMap = 0x800AF580; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

@@ -126,6 +126,9 @@ enum {
 #define BTL_MSG_ITEM_USED       27      // "<item> used!" (Btl_PartyUseItem)
 #define BTL_MSG_NO_RUN          28      // "Can't run from this battle!"
 #define BTL_MSG_CRITICAL        29      // "A Critical Hit!!!" (Btl_MonsterReact)
+#define BTL_MSG_HEADS           32      // "It's heads!" (the 1 Gella Coin, 7EDCC)
+#define BTL_MSG_TAILS           33      // "It's tails!"
+#define BTL_MSG_DOUBLED         34      // "Gella & EXP doubled!" (the Lucky Card, 7EDCC)
 #define BTL_MSG_POWER_RELEASED  35      // "<item> power released!": FORCE_MYSTIC's item
 #define BTL_MSG_SKILL           36      // a party skill's name: the ARM, Fast Draw or spell
                                         // (Btl_PartyStartSkill)
@@ -352,7 +355,7 @@ typedef struct {
     s16                     kind;       /* the handler: btlEffectFns below 100, from 100 8CCB8's
                                            Btl_RunUpperEffects */
     s16                     count;      /* entries used */
-    s16                     timer;      /* 7762C sets 60, 7EDCC 0x7D00, func_80090054 1 */
+    s16                     timer;      /* 7762C sets 60, 7EDCC 0x7D00, Btl_EndStateEffect 1 */
     btlEffectEntry_t        entries[16];
     btlUnit_t               *unit;      /* the unit the effect belongs to */
 } btlEffect_t;
@@ -427,7 +430,7 @@ struct btlUnit_t {
     btlCmd_t                *cmd;           /* the current one of cmds */
     u16                     hitByGroup;     /* the unit that hits it: its group and slot */
     u16                     hitBySlot;      /* (Btl_CalcDamage) */
-    btlEffect_t             *effects[8];    /* the unit's effects; func_80090054 ends one,
+    btlEffect_t             *effects[8];    /* the unit's effects; Btl_EndStateEffect ends one,
                                                Btl_InitParty (55710) clears all eight */
     s16                     orderPlace;     /* a party unit's place in the party's turn order
                                                (Btl_RankPartyBySpeed; Btl_BuildOrder merges the
@@ -495,7 +498,7 @@ typedef struct {
                                    Btl_SetBit (8CCB8, 33EE8) */
     s8  timers[16];             /* a counter per state bit (8CCB8 sets [1] to -10) */
     u16 values[16];             /* a value per state bit: [1] flags (8CCB8 sets 0x20, 6C9EC
-                                   reads its low byte), [5] counted up by func_8008FA74
+                                   reads its low byte), [5] counted up by Btl_ItemCmdGellaCoin
                                    (7EDCC) and raised to 3 by 33EE8 */
 } btlStates_t;
 
@@ -506,7 +509,7 @@ typedef struct {
     u8                  unk_4[0x2];
     s16                 unk_6;          /* 62670 compares it with Btl_TryRun's result */
     u16                 name;           /* the group's name in monsterNames (loaded with lhu:
-                                           Btl_ShowMessage, func_80092E0C) */
+                                           Btl_ShowMessage, Btl_MonsterWinDraw) */
     s16                 count;          /* entries used in ids */
     s32                 ids[4];         /* indices into unit */
     btlUnit_t           unit[4];

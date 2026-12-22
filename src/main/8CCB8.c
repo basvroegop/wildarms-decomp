@@ -4280,8 +4280,8 @@ void Menu_InitScreens( void )
     Menu_AddPanel( &D_80104420, 0, &D_800D28FC, 0 );
     Menu_AddPanel( &D_80104440, 0, &D_800D2904, 0 );
     Menu_AddPanel( &D_8012F2A8, 0, &D_800D290C, PANELF_NO_BODY );
-    func_800A792C();
-    func_800A8890();
+    Menu_AddNamePanels();
+    Menu_AddShopPanels();
     Menu_AddPanel( &D_8012DB20, 0, &D_800D28DC, PANELF_NO_SHADOW | PANELF_INSTANT );
     Menu_AddPanel( &D_8012DB78, 0, &D_800D28E4, PANELF_NO_SHADOW | PANELF_INSTANT );
     Menu_AddPanel( &D_8012DB90, 0, &D_800D28EC,
@@ -4305,7 +4305,7 @@ void Menu_InitScreens( void )
             setLineF5( &D_80113630[i][j] );
         }
     }
-    func_800AEC44();
+    Menu_AddScreenPanel();
     screenDepth = 0;
     screenReenter = 0;
 }
@@ -4354,15 +4354,15 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         LoadImage( &rect, Menu_GetScreenImage( 2 ) );
         DrawSync( 0 );
         Fld_Resume( 0x20000000 );
-        func_800A7D28( arg1, arg2 );
+        Menu_OpenNameEntry( arg1, arg2 );
         break;
     case MSCREEN_SHOP_BUY:
         Fld_ShowLayers( 1 );
-        func_800A9ED4();
+        Menu_OpenShopBuy();
         break;
     case MSCREEN_SHOP_SELL:
         Fld_ShowLayers( 1 );
-        func_800AB288();
+        Menu_OpenShopSell();
         break;
     case MSCREEN_ICON_EDITOR:
         D_800D2C50 |= 0x200;
@@ -4392,11 +4392,11 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         break;
     case MSCREEN_ARM_UPGRADE:
         Fld_ShowLayers( 1 );
-        func_800AC0B8();
+        Menu_OpenArmUpgrade();
         break;
-    case 8:
+    case MSCREEN_MAGIC_GUILD:
         Fld_ShowLayers( 1 );
-        func_800AD6F8( arg1 );
+        Menu_OpenMagicGuild( arg1 );
         break;
     case MSCREEN_CARD_SAVE:
         Sys_LoadUtBin( 0x20000000, 0 );
@@ -4422,13 +4422,13 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         DrawSync( 0 );
         Card_OpenSaveScreen( arg1 );
         break;
-    case 10:
+    case MSCREEN_RELOAD:
         Fld_ShowLayers( 1 );
-        func_800AE788();
+        Menu_OpenReload();
         break;
-    case 11:
+    case MSCREEN_CONTROLLER:
         Fld_ShowLayers( 1 );
-        func_800AEFD8();
+        Menu_OpenController();
         break;
     case MSCREEN_MAGIC_MAP:
         Sys_LoadUtBin( 0x20000000, arg1 + 1 );
@@ -4472,13 +4472,13 @@ void Menu_LeaveScreen( void )
         Card_CloseFileScreen();
         break;
     case MSCREEN_NAME:
-        func_800A7FA0();
+        Menu_CloseNameEntry();
         break;
     case MSCREEN_SHOP_BUY:
-        func_800A9F74();
+        Menu_CloseShopBuy();
         break;
     case MSCREEN_SHOP_SELL:
-        func_800AB368();
+        Menu_CloseShopSell();
         break;
     case MSCREEN_ICON_EDITOR:
         Menu_CloseIconEditor();
@@ -4489,19 +4489,19 @@ void Menu_LeaveScreen( void )
         Fld_SetBgColour( -1, -1, -1 );
         break;
     case MSCREEN_ARM_UPGRADE:
-        func_800AC268();
+        Menu_CloseArmUpgrade();
         break;
-    case 8:
-        func_800AD900();
+    case MSCREEN_MAGIC_GUILD:
+        Menu_CloseMagicGuild();
         break;
     case MSCREEN_CARD_SAVE:
         Card_CloseSaveScreen();
         break;
-    case 10:
-        func_800AE92C();
+    case MSCREEN_RELOAD:
+        Menu_CloseReload();
         break;
-    case 11:
-        func_800AF0CC();
+    case MSCREEN_CONTROLLER:
+        Menu_CloseController();
         break;
     case MSCREEN_MAGIC_MAP:
         func_800AF9A0();
@@ -4548,7 +4548,7 @@ s32 Menu_ScreenInput( s32 pad )
         }
         return pad;
     case MSCREEN_NAME:
-        func_800A8224( pad );
+        Menu_NameEntryInput( pad );
         return pad;
     case MSCREEN_SHOP_BUY:
         Menu_ShopBuyInput( pad );
@@ -4571,8 +4571,8 @@ s32 Menu_ScreenInput( s32 pad )
     case MSCREEN_ARM_UPGRADE:
         Menu_ArmUpgradeInput( pad );
         return pad;
-    case 8:
-        func_800AE180( pad );
+    case MSCREEN_MAGIC_GUILD:
+        Menu_MagicGuildInput( pad );
         return pad;
     case MSCREEN_CARD_SAVE:
         Card_SaveScreenFrame( pad );
@@ -4580,11 +4580,11 @@ s32 Menu_ScreenInput( s32 pad )
             Fld_Resume( 0x20000000 );
         }
         return pad;
-    case 10:
-        func_800AE974( pad );
+    case MSCREEN_RELOAD:
+        Menu_ReloadInput( pad );
         return pad;
-    case 11:
-        func_800AF0F4( pad );
+    case MSCREEN_CONTROLLER:
+        Menu_ControllerInput( pad );
         return pad;
     case MSCREEN_MAGIC_MAP:
         func_800AF9C8( pad );
@@ -4623,7 +4623,7 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
         Card_DrawFileScreen( menuOt, buf );
         break;
     case MSCREEN_NAME:
-        func_800A7998( menuOt, buf );
+        Menu_DrawNameEntry( menuOt, buf );
         break;
     case MSCREEN_SHOP_BUY:
         Menu_DrawShopBuy( menuOt, buf );
@@ -4640,20 +4640,20 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
     case MSCREEN_ARM_UPGRADE:
         Menu_DrawArmUpgrade( menuOt, buf );
         break;
-    case 8:
-        func_800AD4A4( menuOt, buf );
+    case MSCREEN_MAGIC_GUILD:
+        Menu_DrawMagicGuild( menuOt, buf );
         break;
     case MSCREEN_CARD_SAVE:
         Card_DrawSaveScreen( menuOt, buf );
         break;
-    case 10:
-        func_800AE594( menuOt, buf );
+    case MSCREEN_RELOAD:
+        Menu_DrawReload( menuOt, buf );
         break;
-    case 11:
-        func_800AEC78( menuOt, buf );
+    case MSCREEN_CONTROLLER:
+        Menu_DrawController( menuOt, buf );
         break;
     case MSCREEN_MAGIC_MAP:
-        func_800AF580( menuOt, buf );
+        Menu_DrawMagicMap( menuOt, buf );
         break;
     case 13:
         func_800AF9F4( menuOt, buf );

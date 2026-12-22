@@ -471,7 +471,8 @@ s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
             return 0;
         }
         n = gameState.chars[member].mp;
-        if ( D_800D2F08 == 2 && ( ctx->party->unit[member].cmds[1].kind & 0xF ) == CMD_SKILL ) {
+        if ( doubleAttackStep == 2
+             && ( ctx->party->unit[member].cmds[1].kind & 0xF ) == CMD_SKILL ) {
             n -= gameState.fastDraws[ctx->party->unit[member].cmds[1].unk_2].cost;
         }
         ok = 0;
@@ -501,7 +502,7 @@ s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
 Btl_GetMpLeft
 
 The mp of Jack or Cecilia (id) less what the member's pending second CMD_SKILL takes (invented
-name, R7): for Jack (with D_800D2F08 2) the cost of its gameState.fastDraws entry, for Cecilia
+name, R7): for Jack (with doubleAttackStep 2) the cost of its gameState.fastDraws entry, for Cecilia
 (with dualCastPicked set) that of its spell
 ================
 */
@@ -514,7 +515,7 @@ s32 Btl_GetMpLeft( s32 id )
     switch ( id ) {
     case CHAR_JACK:
         n = gameState.chars[id].mp;
-        if ( D_800D2F08 == 2 && ( ctx->party->unit[id].cmds[1].kind & 0xF ) == CMD_SKILL ) {
+        if ( doubleAttackStep == 2 && ( ctx->party->unit[id].cmds[1].kind & 0xF ) == CMD_SKILL ) {
             n -= gameState.fastDraws[ctx->party->unit[id].cmds[1].unk_2].cost;
         }
         break;
@@ -536,7 +537,7 @@ Btl_GetItemCountLeft
 The count of the item in entry list slot slot, less one for each CMD_ITEM for it that the party
 members before the current one (menuState->slot) hold, when the item is used up (itemDefs flag
 0x1 of unk_2) (invented name, R7); Jack's second command counts too, also for the current member
-with D_800D2F08 2
+with doubleAttackStep 2
 ================
 */
 s32 Btl_GetItemCountLeft( s32 slot )
@@ -567,7 +568,7 @@ s32 Btl_GetItemCountLeft( s32 slot )
         }
     }
     chr = partyList.ids[menuState->slot];
-    if ( chr == CHAR_JACK && D_800D2F08 == 2
+    if ( chr == CHAR_JACK && doubleAttackStep == 2
          && ( ctx->party->unit[CHAR_JACK].cmds[1].kind & 0xF ) == CMD_ITEM
          && id == ctx->party->unit[CHAR_JACK].cmds[1].action ) {
         n -= entry->unk_2.half & 1;

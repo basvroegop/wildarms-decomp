@@ -1,33 +1,61 @@
-// 9E058.h -- what 9E058.c defines
+// 9E058.h -- what 9E058.c defines: the button configuration and the drawing of the Magic Map
 
 #ifndef MAIN_9E058_H
 #define MAIN_9E058_H
 
 #include "common.h"
 
-extern s16  D_800CAD14[6];          // .data: the entries shown, indexes padActionMasks
-extern s32  D_800CAD20[6][2];       // .data: their default masks
-extern RECT D_800CAD50[12];         // .data (asm still): per bit number - 1, the button's glyph
-                                    // (texture x, y and size)
-extern RECT D_800CADB0[8];          // .data (asm still): per row, the cursor box (column 0)
-extern RECT D_800D29B4;             // .sdata: the panel's rect
-extern s16  D_800D2B80;             // .sbss
-extern s16  D_800D2B84;             // .sbss: the row, 0..7 (8 on opening)
-extern s32  D_800DD5D0[6][2];       // .bss: bit numbers of the padActionMasks masks
+// Invented names (R7) in this header
+
+extern RECT screenPanelRect;            // .sdata: screenPanel's placement (also 97C70, 9EC7C)
+
+/* ===== The button configuration (MSCREEN_CONTROLLER) ===== */
+
+// The rows of the cursor (controllerRow), after the texts
+enum {
+    CTRLROW_MENU,                       // the actions, by controllerActions: "Menu"
+    CTRLROW_TOOLS,                      // "Tools"
+    CTRLROW_ACCEPT,                     // "Accept"
+    CTRLROW_CANCEL,                     // "Cancel"
+    CTRLROW_ROLE,                       // "Role"
+    CTRLROW_DASH,                       // "Dash": may share a button with the others
+    CTRLROW_RESET,                      // "Reset"
+    CTRLROW_EXIT,                       // "Exit"
+    CTRLROW_COUNT                       // on opening, until the first input
+};
+
+// The texts of controllerTexts
+enum {
+    CTRLTEXT_TITLE,                     // "Controller Config."
+    CTRLTEXT_ACTIONS,                   // "Menu" .. "Dash", by CTRLROW_*
+    CTRLTEXT_RESET = 7,                 // "Reset", "Exit"
+    CTRLTEXT_OPEN = 9,                  // the brackets around a binding
+    CTRLTEXT_CLOSE,
+    CTRLTEXT_OPTIONS                    // "Option 1", "Option 2"
+};
+
+extern s16  controllerActions[6];       // .data: per row, its action in padActionMasks
+extern s32  controllerDefaults[6][2];   // .data: the default masks ("Reset")
+extern RECT buttonGlyphs[12];           // .data (asm still): by button number - 1, the button's
+                                        // glyph (texture x, y and size)
+extern RECT controllerCursorRects[8];   // .data (asm still): per row, the cursor box (column 0)
+extern s16  controllerCol;              // .sbss: the cursor: "Option 1" or "Option 2"
+extern s16  controllerRow;              // CTRLROW_*
+extern s32  controllerButtons[6][2];    // .bss: the bindings, as button numbers
+                                        // (Menu_GetButtonNumber), 0 none
 
 // read only by this unit's C so far (owners open: the shared .rodata, an .sbss common)
-extern char *D_80019A08[13];        // the panel's texts: the title, the six entries' names, the
-                                    // two row labels, the frame's two halves, the two headings
-extern u32  padPressed;             // the buttons pressed (one bit each)
+extern char *controllerTexts[13];       // CTRLTEXT_*
+extern u32  padPressed;                 // the buttons pressed (one bit each)
 
-//
-// 9E058.c
-//
-void func_800AEC78( u_long *ot, s32 buf );
-s32  func_800AEFA8( s32 mask );
-void func_800AEFD8( void );
-void func_800AF0CC( void );
-void func_800AF0F4( s32 pad );
-void func_800AF580( u_long *ot, s32 buf );
+void Menu_DrawController( u_long *ot, s32 buf );
+s32  Menu_GetButtonNumber( s32 mask );
+void Menu_OpenController( void );
+void Menu_CloseController( void );
+void Menu_ControllerInput( s32 pad );
+
+/* ===== The Magic Map (MSCREEN_MAGIC_MAP; 9EC7C opens it) ===== */
+
+void Menu_DrawMagicMap( u_long *ot, s32 buf );
 
 #endif /* MAIN_9E058_H */

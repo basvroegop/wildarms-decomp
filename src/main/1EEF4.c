@@ -38,7 +38,7 @@ s16 pushZ = 0;
 
 u8  D_800D2CAC[2];                  /* .sbss commons: this unit reaches them through $gp */
 s32 dropTimer;
-s16 D_800D2D0C;
+s16 teleportPlace;
 s16 dashMaxSpeed;
 u8  toolRequest;
 s32 turnFrame;
@@ -501,8 +501,9 @@ void Game_SetTool( s32 ch, s32 tool )
 ================
 Fld_SetMap
 
-n >= 0: the map of the party (gameState.map and each member's charMaps); n < 0: the place
-D_800D2D0C (-n - 1) of D_800186CC that Fld_StepEscape uses while worldMode is set
+n >= 0: the map of the party (gameState.map and each member's charMaps); n < 0: the entry
+teleportPlace (-n - 1) of teleportPlaces that Fld_StepEscape uses while worldMode is set (the spell
+Teleport: Menu_OptionPageUpdate's OPTION_TELEPORT)
 ================
 */
 void Fld_SetMap( s32 n )
@@ -515,7 +516,7 @@ void Fld_SetMap( s32 n )
             gameState.charMaps[gameState.party.ids[i]] = n;
         }
     } else {
-        D_800D2D0C = ABS( n ) - 1;
+        teleportPlace = ABS( n ) - 1;
     }
 }
 
@@ -2562,8 +2563,9 @@ Fld_StepEscape
 
 One step of Fld_RunPlayer's chain: Escape (unk_F2) in five states. 1 counts the anim's unk_22
 up to 48 while leaderShadow fades down, then fades the screen out (state 2); 3 puts the party at
-the entrance (with worldMode set D_800186CC's place D_800D2D0C and the vehicles' places there,
-else gameState.unk_464..) once the fade is done; 5 counts unk_22 back down and fades leaderShadow up
+the entrance (with worldMode set, Teleport: the place teleportPlaces[teleportPlace] and the
+vehicles' places there, else gameState.unk_464..) once the fade is done; 5 counts unk_22 back down
+and fades leaderShadow up
 ================
 */
 s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
@@ -2611,10 +2613,11 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
             break;
         }
         if ( worldMode != 0 ) {
-            Fld_PlaceParty( D_800186CC[D_800D2D0C].unk_2, D_800186CC[D_800D2D0C].unk_4, 12 );
+            Fld_PlaceParty( teleportPlaces[teleportPlace].x, teleportPlaces[teleportPlace].z,
+                            12 );
             if ( worldMode & 1 ) {
-                x = D_800186CC[D_800D2D0C].unk_6;
-                z = D_800186CC[D_800D2D0C].unk_8;
+                x = teleportPlaces[teleportPlace].vehicle0X;
+                z = teleportPlaces[teleportPlace].vehicle0Z;
                 if ( gameState.vehicles[0].placed != 0 ) {
                     gameState.vehicles[0].x = x;
                     gameState.vehicles[0].z = z;
@@ -2623,8 +2626,8 @@ s32 Fld_StepEscape( gameState_t *game, s32 v, s32 *p )
                 if ( id > 0 ) {
                     Fld_PlaceActor( id - 1, x, z, -1, -1, -1, -1 );
                 }
-                x = D_800186CC[D_800D2D0C].unk_A;
-                z = D_800186CC[D_800D2D0C].unk_C;
+                x = teleportPlaces[teleportPlace].vehicle1X;
+                z = teleportPlaces[teleportPlace].vehicle1Z;
                 if ( gameState.vehicles[1].placed != 0 ) {
                     gameState.vehicles[1].x = x;
                     gameState.vehicles[1].z = z;
@@ -3650,7 +3653,7 @@ s32 Fld_RunPlayer( s32 v )
     pl = gameState.player;
     anim = &leaderShadow;
     walk = 0;
-    if ( !( D_800D2C50 & 0x40000000 ) && gameState.map == 0 && D_800D2D18 == 0x40FFF ) {
+    if ( !( D_800D2C50 & 0x40000000 ) && gameState.map == 0 && fldMusic == 0x40FFF ) {
         n = 2;
         if ( pl->vehicle ) {
             n = pl->vehicleKind;

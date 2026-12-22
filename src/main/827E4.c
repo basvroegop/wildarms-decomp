@@ -62,7 +62,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
     s32 id;
     s32 result;
 
-    D_800D2F28 = 1;
+    pickingTarget = 1;
     id = partyList.ids[menuState->slot];
     ctx = btlCtx;
     D_800D2C50 |= 0x02000000;
@@ -72,20 +72,20 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
         menuState->slot = win->cursor[0];
         switch ( Menu_MoveCursor( win, partySize, 3, 1, 0 ) ) {
         case CURSOR_PICK:
-            D_800D2F28 = 0;
+            pickingTarget = 0;
             D_800D2C50 &= ~0x02000000;
             switch ( win->menu ) {
             case MENU_SKILL:
-                result = WINR_OPEN | 3;
+                result = WINR_OPEN | MENU_SKILL;
                 break;
             case MENU_EQUIP:
-                result = WINR_OPEN | 4;
+                result = WINR_OPEN | MENU_EQUIP;
                 break;
             case MENU_AUTO_BATTLE:
-                result = WINR_OPEN | 6;
+                result = WINR_OPEN | MENU_AUTO_BATTLE;
                 break;
             case MENU_STATUS:
-                result = WINR_OPEN | 7;
+                result = WINR_OPEN | MENU_STATUS;
                 break;
             default:
                 result = WINR_ACTION;
@@ -96,7 +96,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
             }
             break;
         case CURSOR_CANCEL:
-            D_800D2F28 = 0;
+            pickingTarget = 0;
             win->mode = 0;
             D_800D2C50 &= ~0x02000000;
             result = WINR_BACK;
@@ -112,7 +112,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
         menuState->target = win->cursor[1];
         switch ( Menu_MoveCursor( win, partySize, 3, 1, 1 ) ) {
         case CURSOR_PICK:
-            D_800D2F28 = 0;
+            pickingTarget = 0;
             win->mode = 903;
             D_800D2C50 &= ~0x02000000;
             result = WINR_ACTION | WINR_EXIT;
@@ -120,7 +120,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
             case MENU_FORCE:
                 if ( id == CHAR_CECILIA && ctx->party->unit[CHAR_CECILIA].force == FORCE_DUAL_CAST
                      && !( win->flags & 0x1000 ) ) {
-                    result = WINR_OPEN | 0x1200 | 3;
+                    result = WINR_OPEN | 0x1200 | MENU_SKILL;
                     Btl_PickPartyTarget( win, menuState->slot, 1 );
                 } else {
                     Btl_PickPartyTarget( win, menuState->slot, 0 );
@@ -128,7 +128,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
                 break;
             case MENU_ITEM:
             case MENU_SKILL:
-                if ( D_800D2F08 == 1 ) {
+                if ( doubleAttackStep == 1 ) {
                     Btl_PickPartyTarget( win, menuState->slot, 1 );
                 } else {
                     Btl_PickPartyTarget( win, menuState->slot, 0 );
@@ -138,7 +138,7 @@ s32 Btl_PartyWinUpdate( menuWindow_t *win )
             break;
         case CURSOR_CANCEL:
             result = WINR_BACK;
-            D_800D2F28 = 0;
+            pickingTarget = 0;
             D_800D2C50 &= ~0x02000000;
             menuState->target = -1;
             win->mode = 0;

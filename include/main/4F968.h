@@ -1,4 +1,4 @@
-// 4F968.h -- what 4F968.c defines: the menu pages that edit the settings block gameSettings
+// 4F968.h -- what 4F968.c defines: the option pages of the main menu (MAINWIN_OPTION_PAGE)
 
 #ifndef MAIN_4F968_H
 #define MAIN_4F968_H
@@ -6,23 +6,32 @@
 #include "common.h"
 #include "main/menu_window.h"
 
-/* 4F968 .data and .sdata */
-extern u8   D_800D26F4;             // shared: 13CAC reads it
-extern char *D_800C8AE8[5];         // rank letters "O", "T", "D", "E", "?"
-extern s32  D_800D270C;             // menu row count
-extern s32  D_800D2710;             // visible rows
-extern s32  D_800D2714;
+// Invented names (R7) in this header; the pages are the entries OPTION_* (4E220.h), whose texts and
+// labels are in game_tables.h
+
+// .sdata
+extern u8   screenEntry;            // OPTION_SCREEN: the entry being moved (screenEntryLabels), 0
+                                    // for the main screen; 13CAC draws the outline of 1 and 2
+extern s32  optionPageCount;        // the page's entries, visible rows and columns
+extern s32  optionPageRows;
+extern s32  optionPageCols;
 extern char D_800D2718[];           // a string literal of Menu_OptionPageUpdate, still in asm
-extern menuWindowHandler_t D_800C8AFC[6];
+
+// .data
+extern char *mapLetters[5];         // "O", "T", "D", "E", "?" (Menu_GetMapLetter)
+extern menuWindowHandler_t optionPageWinHandlers[6];
 
 // read only by this unit's C so far (owners open)
-extern s32  D_800D2D18;
+extern s32  fldMusic;               // the field's music (Fld_ScrMusic, 33EE8), played again when
+                                    // the field resumes (13CAC) and when "BGM" is set on
 
-//
-// 4F968.c
-//
-char *func_80060588( s32 n );
-s32  func_800605D8( s32 n );
+/* ===== The list of maps ===== */
+
+char *Menu_GetMapLetter( s32 n );
+s32  Menu_GetMapNumber( s32 n );
+
+/* ===== The option pages ===== */
+
 void Menu_OptionPageOpen( menuWindow_t *win );
 void Menu_OptionPageClose( menuWindow_t *win );
 s32  Menu_OptionPageUpdate( menuWindow_t *win );

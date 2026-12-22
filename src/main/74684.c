@@ -569,7 +569,7 @@ Btl_MonsterDamage
 UNITH_DAMAGE for a monster (invented name, R7). Step 0: the damage's number (Btl_ShowNum
 kind 4) unless it heals or the unit is down. Step 1 takes it off the HP (Btl_TakeDamage): at 0
 the unit is down (Btl_SetDown) and goes to UNITH_DOWN, to be beaten (a boss, flag 0x8000 of
-unk_88: battleMenuRingSound 0x2A and func_80090540); else back to its pose (asleep: still) and
+unk_88: battleMenuRingSound 0x2A and Btl_CueSkillSound); else back to its pose (asleep: still) and
 UNITH_COUNTER
 ================
 */
@@ -588,7 +588,7 @@ s32 Btl_MonsterDamage( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         unit->handler = UNITH_DOWN;
         if ( unit->def->unk_88 & 0x8000 ) {
             battleMenuRingSound = 0x2A;
-            func_80090540();
+            Btl_CueSkillSound();
         }
     } else {
         if ( Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {

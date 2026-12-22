@@ -26,9 +26,9 @@ extern s16              pushZ;              // (Fld_StepPushFloor; also 472B0, 4
 // .sbss commons this unit reaches through $gp (defined here)
 extern s32              dropTimer;          // frames until the drop ends (Fld_StepDrop; invented
                                             // name, R7)
-extern s16              D_800D2D0C;         // the D_800186CC place Fld_StepEscape puts the party
-                                            // at while worldMode is set (Fld_SetMap: -n - 1 for
-                                            // n < 0)
+extern s16              teleportPlace;      // the entry of teleportPlaces Fld_StepEscape puts the
+                                            // party at while worldMode is set (Fld_SetMap:
+                                            // -n - 1 for n < 0; invented name, R7)
 extern s16              dashMaxSpeed;       // the dash's top speed (0x400, 0x200 on a world map:
                                             // Fld_Init; also 281D4; invented name, R7)
 extern s16              leaderSpeed;        // also 33EE8; the leader's speed unk_24 (0x200,

@@ -749,7 +749,7 @@ s32 Menu_RunMainMenu( s32 pad )
                         } else {
                             switch ( win->cursor[0] ) {
                             case OPTION_CONTROLLER:
-                                Menu_EnterScreen( 11, 0, 0 );
+                                Menu_EnterScreen( MSCREEN_CONTROLLER, 0, 0 );
                                 break;
                             case OPTION_ICON:
                             case OPTION_WINDOW:

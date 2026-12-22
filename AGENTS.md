@@ -310,7 +310,7 @@ modules en alle workers:
   de sprite, `stripSpeeds`/`stripOffsets`), `Fld_PlayerFrame`, `leaderShadow` (was `D_800E1110`), `windowsOn`/`windowsDelay`,
   `fldRunning`, `toolRequest`, `vehicleBoarded`, `dirPadBits`, `sectorDirs`. Kaart en voorgestelde bestanden in
   `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_80030ED8` (geen caller), `func_80032964`
-  (leeg), `D_800D2D0C`, `D_80117A34`/`D_80117A38` (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
+  (leeg), `D_80117A34`/`D_80117A38` (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
   moeten) en de geluiden van 281D4 die `Fld_DoMapRequests` zet (`D_800D2604` ..).
 - **Naamronde 121 (lane 121, 2026-12-22): units 55710, 6491C, 6824C.** Het frame, het tekenen en de camera van het
   gevecht, in 12 + 7 + 12 banners (R33). 55710: de debugmeter van main (`Sys_InitMeter` .. `Sys_DebugKeys`, `meterBar_t`),
@@ -365,6 +365,25 @@ modules en alle workers:
   0x8000) en de modes (100.., 200..) blijven getallen. Zonder duidelijke rol: `func_8005C054` (leeg), `func_800458BC` (zet
   alleen de lijstlengte op 6), `D_80017FAC`, `D_8010E158` (het geluid van een gevecht, maar in het bereik van `D_8010DFB8`)
   en zeven statics van de overgang die gezet maar nooit gelezen worden (`D_800D29F8`..`D_800D2A0C`, `D_800D2A14`).
+- **Naamronde 124 (lane 124, 2026-12-22): units 7EDCC, 97C70, 4F968, 966F8, 9E058.** 7EDCC: het gevechtsmenu
+  (`Btl_InitMenu`, `Btl_RunMenu`, `Btl_CloseMenu` met `MENUCLOSE_*`, de twee ringen `battleMenuIcons`/`ringCol`/`ringRow`, het
+  monstervenster `Btl_MonsterWin*`, `BTLWIN_*`), de item- en Guardian-commando's (`itemCmds`, `guardianCmds`, `Btl_ItemCmd*`
+  naar `itemNames`) en de effecten van de toestanden (`Btl_*StateEffect*`). 97C70: de winkelschermen van de schermstapel,
+  benoemd naar de teksten die de mapscripts van CDSTG in `D_8010DFB8.texts` zetten (sterk bewijs): kopen en verkopen
+  (`Menu_*ShopBuy`/`*ShopSell`, `SHOPTEXT_*`, `BUYFIT_*`, `buyStats`), de ARM-upgrade (`ARMTEXT_*`), de Magic Guild
+  (`Menu_*MagicGuild`, `*BindSpell`, `*SpellList`; `GUILDTEXT_*`, `GUILD_*`, `bindSpells`, `crestOne`/`Two`) en de munitie
+  (`Menu_*Reload`, `RELOADTEXT_*`); de panelen en de toestand (`shop*`) zijn van alle schermen samen. 4F968: de optiepagina's
+  (`optionPage*`, `screenEntry`; `Menu_OptionPage*` stond al) en de kaartletters van de debuglijst (`mapLetters`), met
+  `teleportPlaces` (`teleportPlace_t`, de spreuk Teleport en de Magic Map), `hiddenMaps`, `fldMusic` en `dimTextColour`.
+  966F8: de save terugzetten (`Game_RestoreSave`, `saveBlock` in de gedeelde buffer `workBuffer`, `Gfx_LoadImage`/
+  `StoreImage`) en de naaminvoer (`Menu_*NameEntry*`, `name*`, `NAME_*`, `NAMEBTN_*`; `runnerNames` naar "Best 5
+  Runners!!"); `"%10s"` en `" "` zijn weer literals. 9E058: "Controller Config." (`Menu_*Controller*`, `controller*`,
+  `CTRLROW_*`, `CTRLTEXT_*`) en `Menu_DrawMagicMap` (`mapDots`). Nieuw in `MSCREEN_*`: `MAGIC_GUILD`, `RELOAD`,
+  `CONTROLLER`; 13 en 14 zijn van 9EC7C en houden hun nummer. Kaart en voorgestelde bestanden in `reports/units.md` (§5);
+  geen grens verlegd (aanwijzingen: `7D52C | 7EDCC` eerder, `966F8` vanaf 0x800A792C, `9E058 | 9EC7C` op 0x800AF580). Geen
+  functie van deze units houdt `func_`. Zonder duidelijke rol: `D_80017D90` (het label "Stereo" op de pagina Controller, een
+  restant), `D_800D2718` (een literal van een draft) en de gedeelde records `D_8010DFB8`, `D_80120340`, `D_8012D228`,
+  `D_801322B8`; de knopbits (0x4000, 0x200000, ..) blijven getallen.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.
@@ -602,7 +621,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **L. Gematcht maar niet EU (besluit van de gebruiker, 2026-12-02): blijft matched, wel herwerken.** De 303 functies
   uit lijst (a) van `reports/eucheck.md` tellen als matched (US-bytes en rules kloppen). Ze staan op een herwerklijst;
   lanes zoeken met EU de echte spelling, eerst de vier waar EU's bytes gelijk zijn aan US (`func_80063F48`,
-  `func_80064DA8`, `Btl_ShotTurnDue` (was `func_8007BD34`), `func_80092928`). Een herschrijving moet de US-gate en de rules blijven halen.
+  `func_80064DA8`, `Btl_ShotTurnDue` (was `func_8007BD34`), `Btl_MonsterWinOpen` (was `func_80092928`)). Een herschrijving moet de US-gate en de rules blijven halen.
 - **K. Woordkopie via een cast (besluit van de gebruiker, 2026-12-02): toegestaan, smal.** `*(u_long *)&x` (twee
   halfwords of een `DVECTOR`/`CVECTOR` als één woord, retail `lw`/`sw`) mag alleen (1) binnen één benoemde macro per
   patroon, nooit los in een functie, (2) als per patroon is aangetoond dat een gewone toewijzing en een union andere
@@ -758,7 +777,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   extern staat in `5BA18.h`).
 - **Header-lane ronde 12 (2026-11-30):** de verzoeken uit main-lane 6b zijn verwerkt (`D_8012D108.unk_74` als union
   van de twee views, besluit C; `partyMenuOffsets` (was `D_800C892C`) hoort bij 48D0C). Open: 7EDCC's `.sdata` naar de dot-vorm zodra
-  `func_80092E0C` C is (die mist alleen nog 8 frame-bytes zonder B2-zuster).
+  `Btl_MonsterWinDraw` (was `func_80092E0C`) C is (die mist alleen nog 8 frame-bytes zonder B2-zuster).
 - **Bekende spelling (CDSTG deel 9):** GCC 2.7 vouwt een constante over een `+`: `(P - K) + Q` wordt `P + (Q - K)`.
   Retails `div + (x - 8)` komt dus uit `div - 8 + x`. Dat is gewone C, geen fakematch; herbekijk zulke muren zo.
 - **Header-lane ronde 13 (2026-12-01):** de verzoeken uit main-lane 7 en CDSTG deel 9 zijn verwerkt (`Btl_PosAround` (was `func_80081F84`)
@@ -802,7 +821,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
     lusregister te geven (sloot meerdere step-1-lussen);
   - `rec->unk_6 *= -1` geeft retails `lh`, `= -rec->unk_6` geeft `lhu`;
   - EU's code beslist tussen entry- en move-toegang (cdgd01 D4A4, cdgd06 C7D8, cdgd14 C79C, cdgd00 C580).
-- **Open uit de B3-lane:** 7EDCC `func_80092E0C` (8 bytes, waarschijnlijk een `RECT`) wacht op 7EDCC's `.sdata` in de
+- **Open uit de B3-lane:** 7EDCC `Btl_MonsterWinDraw` (was `func_80092E0C`) (8 bytes, waarschijnlijk een `RECT`) wacht op 7EDCC's `.sdata` in de
   dot-vorm; cdef07 `func_8017F510` (1 woord) en tweeling cdef10 `func_8017F028`; cdef06 `func_8017D4F0` en tweelingen
   (spill-muur, geen B3).
 - **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
@@ -1115,14 +1134,15 @@ Open:
 7. **Tussenstappen tot de data-conversie (geen [match]-blokkade, wel open):**
    - **Data van `4F968`/`97C70`:** omgezet naar C. Strings met asm-gebruikers staan nog als benoemde arrays
      (zie §2, aspsx 2.6x).
-   - **Cast in `func_800620B0`:** `(RECT *)D_800C8AE8` geeft de lege rect-lijst door via het adres van de
+   - **Cast in `Menu_OptionPageWindow` (was `func_800620B0`):** `(RECT *)mapLetters` (was `D_800C8AE8`) geeft de
+     lege rect-lijst door via het adres van de
      rangletters. Die lijst heeft nog geen eigen symbool. `RECT x[] = { };` geeft een leeg `.data`-object op dat
      adres, maar het symbool en de rangletters vragen dan eerst een naamkeuze.
    - **Draft van `Menu_ItemWinDraw` (was `func_8005B5F8`):** roept `func_80057A7C` nog met drie argumenten aan, terwijl het prototype er
      één heeft. Controleer dat tegen retail.
 8. ~~Window-cursor als `s16[2]`~~: klaar. De draft van `func_80057FF0` compileert, maar heeft nog een registermuur.
 9. ~~`D_800D2554` als aggregaat~~: gedaan (2026-11-27). Het is een struct van twee s16, en de users lezen `.unk_0`.
-   `D_800D2558` blijft los, omdat `func_800AE594` niet matcht als hij in dezelfde struct staat. Oorspronkelijke
+   `D_800D2558` blijft los, omdat `Menu_DrawReload` (was `func_800AE594`) niet matcht als hij in dezelfde struct staat. Oorspronkelijke
    tekst: **`D_800D2554`** (tekstafstand) is vrijwel zeker een member van een aggregaat (`func_80061490`). Omzetten raakt
    alle gebruikers en vraagt een besluit op main-niveau. `D_80019600`/`D_80019604` zijn waarschijnlijk elementen
    20 en 21 van een tabel van 22 pointers op 0x800195B0.

@@ -1,63 +1,70 @@
-// 4F968.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 4F968.c -- the option pages of the main menu (MAINWIN_OPTION_PAGE): the screen behind an entry of
+// the options list, and the lists of maps and of Teleport's places (invented names, R7;
+// reports/units.md section 5)
 
 #include "common.h"
 #include "main/main.h"
 
-// pages 9 and 10 build their row list from this slot of menuListIds/menuListCounts on
+// OPTION_MAP and OPTION_TELEPORT build their list from this slot of menuListIds/menuListCounts on
 #define PAGE_LIST_FIRST 64
 
-u8 D_800D26F4 = 0;
+// OPTION_SCREEN: the entry being moved (screenEntryLabels), 0 for the main screen
+u8 screenEntry = 0;
 
-// Rank letters, by rank (func_80060588)
-char *D_800C8AE8[5] = { "O", "T", "D", "E", "?" };
+// The letters of the kinds of maps (Menu_GetMapLetter)
+char *mapLetters[5] = { "O", "T", "D", "E", "?" };
 
-s32 D_800D270C = 2;     // menu row count
-s32 D_800D2710 = 2;     // visible rows
-s32 D_800D2714 = 2;
+// the page's cursor (Menu_MoveCursor)
+s32 optionPageCount = 2;    // entries
+s32 optionPageRows = 2;     // visible rows
+s32 optionPageCols = 2;
 
-// interim: "" is a string literal of Menu_OptionPageOpen and of Menu_OptionPageUpdate, which is still asm; it
-// becomes the literal again once Menu_OptionPageUpdate is C
+// interim: "" is a string literal of Menu_OptionPageOpen and of Menu_OptionPageUpdate, which is
+// still asm; it becomes the literal again once Menu_OptionPageUpdate is C
 char D_800D2718[] = "";
 
 // Window message handlers, run by Menu_OptionPageWindow
-menuWindowHandler_t D_800C8AFC[6] = {
-    Menu_WinSetup, Menu_OptionPageOpen, Menu_OptionPageClose, Menu_OptionPageUpdate, Menu_OptionPageDraw, Menu_WinDrawPanels,
+menuWindowHandler_t optionPageWinHandlers[6] = {
+    Menu_WinSetup, Menu_OptionPageOpen, Menu_OptionPageClose, Menu_OptionPageUpdate,
+    Menu_OptionPageDraw, Menu_WinDrawPanels,
 };
 
+/* ===== The list of maps ===== */
 
 /*
 ================
-func_80060588
+Menu_GetMapLetter
 
-Rank letter for n: 0-1, 2-34, 35-74, 75-115, 116 and up.
+The letter of map n's kind on the page OPTION_MAP (debug), by the map numbers of placeNames: "O" the
+world maps (0, 1), "T" the towns (2-34), "D" the dungeons (35-74), "E" (75-115), "?" the rest
 ================
 */
-char *func_80060588( s32 n )
+char *Menu_GetMapLetter( s32 n )
 {
-    s32 rank;
+    s32 kind;
 
     if ( n < 2 ) {
-        rank = 0;
+        kind = 0;
     } else if ( n < 35 ) {
-        rank = 1;
+        kind = 1;
     } else if ( n < 75 ) {
-        rank = 2;
+        kind = 2;
     } else if ( n < 116 ) {
-        rank = 3;
+        kind = 3;
     } else {
-        rank = 4;
+        kind = 4;
     }
-    return D_800C8AE8[rank];
+    return mapLetters[kind];
 }
 
 /*
 ================
-func_800605D8
+Menu_GetMapNumber
 
-1-based position of n inside its rank (see func_80060588).
+The 1-based number of map n within its kind (Menu_GetMapLetter)
 ================
 */
-s32 func_800605D8( s32 n )
+s32 Menu_GetMapNumber( s32 n )
 {
     if ( n >= 2 ) {
         if ( n < 35 ) {
@@ -73,11 +80,15 @@ s32 func_800605D8( s32 n )
     return n + 1;
 }
 
+/* ===== The option pages ===== */
+
 /*
 ================
 Menu_OptionPageOpen
 
-Opens a menu page: lays out the window for the page in unk_1C and fills the row lists.
+Opens an option page: mode takes the page (OPTION_*) from the flags' WINF_PAGE_SHIFT bits, which
+sets the window's place, its cursor (on the setting's value) and its rows and columns. OPTION_MAP
+lists all maps, OPTION_TELEPORT the known places of the current world map
 ================
 */
 void Menu_OptionPageOpen( menuWindow_t *win )
@@ -96,9 +107,9 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         win->panel.rect.y = 64;
         win->panel.rect.w = 256;
         win->panel.rect.h = 144;
-        D_800D270C = 1;
-        D_800D2710 = 1;
-        D_800D2714 = 1;
+        optionPageCount = 1;
+        optionPageRows = 1;
+        optionPageCols = 1;
         break;
 
     case OPTION_MVS:
@@ -107,9 +118,9 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         win->panel.rect.y = 80;
         win->panel.rect.w = 128;
         win->panel.rect.h = 80;
-        D_800D270C = 4;
-        D_800D2710 = 4;
-        D_800D2714 = 1;
+        optionPageCount = 4;
+        optionPageRows = 4;
+        optionPageCols = 1;
         break;
 
     case OPTION_SOUND:
@@ -122,9 +133,9 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         win->panel.rect.y = 96;
         win->panel.rect.w = 144;
         win->panel.rect.h = ( i + 1 ) * 16;
-        D_800D270C = i * 2;
-        D_800D2710 = i;
-        D_800D2714 = 2;
+        optionPageCount = i * 2;
+        optionPageRows = i;
+        optionPageCols = 2;
         break;
 
     case OPTION_SAVER:
@@ -133,9 +144,9 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         win->panel.rect.y = 112;
         win->panel.rect.w = 112;
         win->panel.rect.h = 48;
-        D_800D270C = 2;
-        D_800D2710 = 1;
-        D_800D2714 = 2;
+        optionPageCount = 2;
+        optionPageRows = 1;
+        optionPageCols = 2;
         break;
 
     case OPTION_CURSOR:
@@ -144,15 +155,15 @@ void Menu_OptionPageOpen( menuWindow_t *win )
         win->panel.rect.y = 128;
         win->panel.rect.w = 144;
         win->panel.rect.h = 64;
-        D_800D270C = 4;
-        D_800D2710 = 2;
-        D_800D2714 = 2;
+        optionPageCount = 4;
+        optionPageRows = 2;
+        optionPageCols = 2;
         break;
 
     case OPTION_SCREEN:
-        D_800D2710 = 1;
-        D_800D2714 = 1;
-        D_800D270C = 0;
+        optionPageRows = 1;
+        optionPageCols = 1;
+        optionPageCount = 0;
         mainMenuWindows[MAINWIN_PARTY].flags &= ~WINF_SHOWN;
         mainMenuWindows[MENU_OPTIONS].flags &= ~WINF_SHOWN;
         win->panel.rect.x = 96;
@@ -164,19 +175,19 @@ void Menu_OptionPageOpen( menuWindow_t *win )
 
     case OPTION_MAP:
     case OPTION_TELEPORT:
-        D_800D2710 = 10;
-        D_800D2714 = 1;
+        optionPageRows = 10;
+        optionPageCols = 1;
         count = 0;
-        if ( win->mode == 10 ) {
+        if ( win->mode == OPTION_TELEPORT ) {
             win->panel.rect.x = 148;
             win->panel.rect.y = 24;
             win->panel.rect.w = 128;
             win->cursor[0] = 0;
             win->panel.rect.h = 176;
-            for ( i = 0; i < 15; i++ ) {
-                if ( ( Game_TestFlag( i + 460 ) || ( sysFlags & 0x22 ) )
-                     && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
-                    menuListIds[PAGE_LIST_FIRST + count] = D_800186CC[i].unk_0;
+            for ( i = 0; i < TELEPORT_PLACES; i++ ) {
+                if ( ( Game_TestFlag( FLAG_TELEPORT + i ) || ( sysFlags & 0x22 ) )
+                     && teleportPlaces[i].world == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
+                    menuListIds[PAGE_LIST_FIRST + count] = teleportPlaces[i].map;
                     menuListCounts[PAGE_LIST_FIRST + count] = i + 1;
                     count++;
                 }
@@ -190,8 +201,8 @@ void Menu_OptionPageOpen( menuWindow_t *win )
             for ( i = 0; i < 128; i++ ) {
                 menuListIds[PAGE_LIST_FIRST + count] = i;
                 menuListCounts[PAGE_LIST_FIRST + count] = i + 1;
-                for ( j = 0; D_8001879E[j] != 0xFF; j++ ) {
-                    if ( D_8001879E[j] == i ) {
+                for ( j = 0; hiddenMaps[j] != 0xFF; j++ ) {
+                    if ( hiddenMaps[j] == i ) {
                         menuListCounts[PAGE_LIST_FIRST + count] = 0;
                         break;
                     }
@@ -205,17 +216,17 @@ void Menu_OptionPageOpen( menuWindow_t *win )
             }
         }
 
-        if ( win->cursor[0] >= D_800D2710 ) {
-            win->top = win->cursor[0] - D_800D2710 / 2;
+        if ( win->cursor[0] >= optionPageRows ) {
+            win->top = win->cursor[0] - optionPageRows / 2;
         }
-        D_800D270C = count;
-        for ( i = 0; i < D_800D2710; i++ ) {
-            if ( i >= D_800D270C ) {
-                Menu_DrawText( D_800D2718, 320, ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
+        optionPageCount = count;
+        for ( i = 0; i < optionPageRows; i++ ) {
+            if ( i >= optionPageCount ) {
+                Menu_DrawText( D_800D2718, 320, ( i + win->top ) % optionPageRows * 16 + 288, 17, 0,
                                textColour | 0x300 );
             } else {
                 Menu_DrawText( placeNames[menuListIds[PAGE_LIST_FIRST + i + win->top]], 320,
-                               ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
+                               ( i + win->top ) % optionPageRows * 16 + 288, 17, 0,
                                textColour | 0x300 );
             }
         }
@@ -227,6 +238,8 @@ void Menu_OptionPageOpen( menuWindow_t *win )
 /*
 ================
 Menu_OptionPageClose
+
+Closes the option page
 ================
 */
 void Menu_OptionPageClose( menuWindow_t *win )
@@ -253,18 +266,18 @@ INCLUDE_ASM("asm/main/nonmatchings/4F968", Menu_OptionPageUpdate);
 ================
 Menu_OptionPageUpdate
 
-Menu page input: confirms the choice under the cursor for the page in unk_20 (sound mode, option
-bits, the page 9/10 lists), cancels, and handles the held keys of page 3 (a time, in minutes and
-hours) and page 5 (screen offset and two positions). Returns 0x20000 on cancel and 0x280000 after
-a list pick, else 0.
+The input of the option page: a pick sets the setting under the cursor (or goes to the map or place:
+Fld_SetMap, WINR_ACTION | WINR_EXIT), cancel closes the page. On OPTION_SAVER the held keys change
+the minutes and seconds, on OPTION_SCREEN they move the screen or the two sub screens
 ================
 */
 s32 Menu_OptionPageUpdate( menuWindow_t *win )
 {
     s32 pad;
     s32 ret;
-    s32 i;      // RULE-EXCEPTION: R30, the row in the list redraw, the new option bits on page 2 and
-                // the argument of Fld_SetMap on pages 9/10; retail keeps all three in $s0
+    s32 i;      // RULE-EXCEPTION: R30, the row in the list redraw, the new option bits on
+                // OPTION_SOUND and the argument of Fld_SetMap on the lists; retail keeps all three
+                // in $s0
     s16 sel;
     s32 n;
     s32 bit;
@@ -276,8 +289,8 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
     ret = 0;
     pad = Sys_GetPadActions();
     sel = win->cursor[0];
-    if ( win->mode != 3 || sel < 2 ) {
-        switch ( Menu_MoveCursor( win, D_800D270C, D_800D2710, D_800D2714, 0 ) ) {
+    if ( win->mode != OPTION_SAVER || sel < 2 ) {
+        switch ( Menu_MoveCursor( win, optionPageCount, optionPageRows, optionPageCols, 0 ) ) {
         case CURSOR_PICK:
             menuSound = 1;
             switch ( win->mode ) {
@@ -299,9 +312,9 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                     if ( sel >= 4 && ( ( old ^ i ) & 2 ) ) {
                         sndFlags = old | 2;
                         if ( i & 2 ) {
-                            Snd_PlayMusic( D_800D2D18 );
+                            Snd_PlayMusic( fldMusic );
                         } else {
-                            Snd_PlayMusic( D_800D2D18 | 0xA0000 );
+                            Snd_PlayMusic( fldMusic | 0xA0000 );
                         }
                     }
                     sndFlags = i;
@@ -324,11 +337,11 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
                 break;
             case OPTION_MAP:
             case OPTION_TELEPORT:
-                if ( D_800D270C > 0 ) {
+                if ( optionPageCount > 0 ) {
                     n = menuListCounts[PAGE_LIST_FIRST + win->cursor[0]];
                     if ( n != 0 ) {
                         i = -n;
-                        if ( win->mode == 9 ) {
+                        if ( win->mode == OPTION_MAP ) {
                             i = n - 1;
                         }
                         Fld_SetMap( i );
@@ -339,31 +352,31 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
             }
             break;
         case CURSOR_CANCEL:
-            D_800D26F4 = 0;
+            screenEntry = 0;
             mainMenuWindows[MAINWIN_PARTY].flags |= WINF_SHOWN;
             mainMenuWindows[MENU_OPTIONS].flags |= WINF_SHOWN;
             ret = WINR_CLOSE;
             break;
         case CURSOR_SCROLL:
-            if ( win->mode == 9 || win->mode == 10 ) {
+            if ( win->mode == OPTION_MAP || win->mode == OPTION_TELEPORT ) {
                 if ( menuListCounts[PAGE_LIST_FIRST + win->cursor[0]] != 0 ) {
                     color = textColour;
                 } else {
-                    color = D_800D255C;
+                    color = dimTextColour;
                 }
                 Menu_DrawText( placeNames[menuListIds[PAGE_LIST_FIRST + win->cursor[0]]], 320,
-                               win->cursor[0] % D_800D2710 * 16 + 288, 17, 0, color | 0x300 );
+                               win->cursor[0] % optionPageRows * 16 + 288, 17, 0, color | 0x300 );
             }
             break;
         case CURSOR_PAGE:
         case CURSOR_PAGE_KEY:
-            for ( i = 0; i < D_800D2710; i++ ) {
-                if ( i >= D_800D270C ) {
-                    Menu_DrawText( D_800D2718, 320, ( i + win->top ) % D_800D2710 * 16 + 288, 17,
-                                   0, textColour | 0x300 );
+            for ( i = 0; i < optionPageRows; i++ ) {
+                if ( i >= optionPageCount ) {
+                    Menu_DrawText( D_800D2718, 320, ( i + win->top ) % optionPageRows * 16 + 288,
+                                   17, 0, textColour | 0x300 );
                 } else {
                     Menu_DrawText( placeNames[menuListIds[PAGE_LIST_FIRST + i + win->top]], 320,
-                                   ( i + win->top ) % D_800D2710 * 16 + 288, 17, 0,
+                                   ( i + win->top ) % optionPageRows * 16 + 288, 17, 0,
                                    textColour | 0x300 );
                 }
             }
@@ -464,7 +477,7 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
         }
         if ( pad & 0x1000000 ) {
             win->cursor[0] = ( win->cursor[0] + 1 ) % 3;
-            D_800D26F4 = win->cursor[0];
+            screenEntry = win->cursor[0];
         }
         if ( pad & 0x403C000 ) {
             Fld_RedrawLayers( 3 );
@@ -484,8 +497,8 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
 ================
 Menu_OptionPageDraw
 
-Draws the menu page in unk_20: the choices with their icons and labels, the current values (the
-time on page 3, the offsets and positions on page 5, the 9/10 lists) and the cursor.
+Draws the option page: the choices with their marks and labels, the current values (the saver's
+time, the offsets on OPTION_SCREEN), the list of maps or places, and the cursor
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail leaves the jump
@@ -494,8 +507,9 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
 {
     s32 x;
     s32 y;
-    s32 i;      // RULE-EXCEPTION: R30, also the colour of the time on page 3 (retail: both in $s2)
-    s32 j;      // RULE-EXCEPTION: R30, also the cursor width on pages 9/10 (retail: both in $s3)
+    s32 i;      // RULE-EXCEPTION: R30, also the colour of the time on OPTION_SAVER (retail: both in
+                // $s2)
+    s32 j;      // RULE-EXCEPTION: R30, also the cursor width on the lists (retail: both in $s3)
     s16 sel;
     s32 color;
     s32 mx;
@@ -544,7 +558,8 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
                                        499 );
                         Menu_SetTPage( 832, 256 );
                     }
-                    Menu_Printf( x, y | ( ( i + 1 ) << 4 ), textColour, 0, soundSwitchLabels[i] + 1 );
+                    Menu_Printf( x, y | ( ( i + 1 ) << 4 ), textColour, 0,
+                                 soundSwitchLabels[i] + 1 );
                     Menu_SetTPage( 960, 256 );
                 }
             }
@@ -571,7 +586,8 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
             textSpacing.unk_0 = -7;
             Menu_Printf( x | 16, y + 16, i, 0, saverTimeLabel + 1 );
             textSpacing.unk_0 = 8;
-            Menu_Printf( x | 48, y + 16, i, 0, "%2d:%02d", gameSettings.saverMinutes, gameSettings.saverSeconds );
+            Menu_Printf( x | 48, y + 16, i, 0, "%2d:%02d", gameSettings.saverMinutes,
+                         gameSettings.saverSeconds );
             Menu_SetTPage( 960, 256 );
             if ( win->cursor[0] < 2 ) {
                 Menu_DrawCursor( x + win->cursor[0] * 52, y, 36, 13, 2 );
@@ -621,37 +637,37 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
 
         case OPTION_MAP:
         case OPTION_TELEPORT:
-            if ( D_800D270C > D_800D2710 ) {
-                Menu_DrawScrollMark( ( win->cursor[0] << 4 ) * ( D_800D2710 - 1 )
-                                     / ( D_800D270C - 1 ) + y - 1 );
+            if ( optionPageCount > optionPageRows ) {
+                Menu_DrawScrollMark( ( win->cursor[0] << 4 ) * ( optionPageRows - 1 )
+                                     / ( optionPageCount - 1 ) + y - 1 );
             }
             x = 8;
             textSpacing.unk_0 = 8;
-            for ( i = 0; i < D_800D2710; i++ ) {
-                if ( i >= D_800D270C ) {
+            for ( i = 0; i < optionPageRows; i++ ) {
+                if ( i >= optionPageCount ) {
                     break;
                 }
                 if ( menuListCounts[PAGE_LIST_FIRST + i + win->top] != 0 ) {
                     color = textColour;
                 } else {
-                    color = D_800D255C;
+                    color = dimTextColour;
                 }
-                if ( win->mode == 10 ) {
+                if ( win->mode == OPTION_TELEPORT ) {
                     Menu_DrawSprt( x + 2, y + i * 16, 132, 12, 0,
-                                   ( i + win->top ) % D_800D2710 * 16 + 32, 960, 271 );
+                                   ( i + win->top ) % optionPageRows * 16 + 32, 960, 271 );
                 } else {
                     Menu_Printf(
                         x, y + i * 16, color, 0, "%s%02d",
-                        func_80060588( menuListCounts[PAGE_LIST_FIRST + i + win->top] - 1 ),
-                        func_800605D8( menuListCounts[PAGE_LIST_FIRST + i + win->top] - 1 ) );
+                        Menu_GetMapLetter( menuListCounts[PAGE_LIST_FIRST + i + win->top] - 1 ),
+                        Menu_GetMapNumber( menuListCounts[PAGE_LIST_FIRST + i + win->top] - 1 ) );
                     Menu_SetTPage( 960, 256 );
                     Menu_DrawSprt( x + 28, y + i * 16, 132, 12, 0,
-                                   ( i + win->top ) % D_800D2710 * 16 + 32, 960, 271 );
+                                   ( i + win->top ) % optionPageRows * 16 + 32, 960, 271 );
                 }
                 Menu_SetTPage( 320, 256 );
             }
             j = 160;
-            if ( win->mode == 10 ) {
+            if ( win->mode == OPTION_TELEPORT ) {
                 j = 112;
             }
             Menu_DrawCursor( x, y + ( win->cursor[0] - win->top ) * 16 - 1, j, 13, 2 );
@@ -660,19 +676,18 @@ s32 Menu_OptionPageDraw( menuWindow_t *win, u_long *ot )
     }
 }
 
-
 /*
 ================
 Menu_OptionPageWindow
 
-Window message dispatcher: runs handler msg of D_800C8AFC. Every menu module ends in one of
-these; the others pass a rect list at the start of their own .data, which here is the address
-of D_800C8AE8.
+Window message dispatcher (mainMenuWindows[MAINWIN_OPTION_PAGE]): runs handler msg of
+optionPageWinHandlers. Every menu module ends in one of these; the others pass a rect list at the
+start of their own .data, which here is the address of mapLetters
 ================
 */
 void Menu_OptionPageWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
     // interim: the empty rect list (count 0) has no symbol of its own; retail passes the start of
-    // this unit's .data, which is D_800C8AE8 (possibly a zero-length RECT array defined there)
-    D_800C8AFC[msg]( win, arg2, arg3, noPanels, (RECT *)D_800C8AE8, 0, 2 );
+    // this unit's .data, which is mapLetters (possibly a zero-length RECT array defined there)
+    optionPageWinHandlers[msg]( win, arg2, arg3, noPanels, (RECT *)mapLetters, 0, 2 );
 }

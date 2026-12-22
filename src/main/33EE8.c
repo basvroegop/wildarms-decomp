@@ -944,7 +944,7 @@ Stat i that entry id adds to rec: its unk_8[i], or with unk_1 bit 0 set that per
 rec's own stat (at least 1; 0 when the percentage is 0)
 ================
 */
-s32 Game_GetEquipStat( UnkStruct_800A8950 *rec, s32 i, s32 id )
+s32 Game_GetEquipStat( charEquip_t *rec, s32 i, s32 id )
 {
     itemDef_t *e;
     s32 n;
@@ -953,7 +953,7 @@ s32 Game_GetEquipStat( UnkStruct_800A8950 *rec, s32 i, s32 id )
     e = &itemDefs[id];
     if ( e->slots & EQUIP_BIT( EQUIP_RUNE ) ) {
         if ( e->stats[i] != 0 ) {
-            n = rec->unk_C[i] * e->stats[i] / 100;
+            n = rec->stats[i] * e->stats[i] / 100;
             result = 1;
             if ( n != 0 ) {
                 result = n;
@@ -974,7 +974,7 @@ Game_CalcStats
 Sums ch's nine stats with what its equipment adds into statTotals: row 0 as equipped, row 1
 with the list entry of item window slot list in equipment slot slot (none when its count is
 0); the derived stats 4..7 add half or a tenth of 0..3, 7 is kept within 0..99, 8 within 0..4,
-the others below 1000. The twin of 97C70's func_800A8950
+the others below 1000. The twin of 97C70's Menu_CalcBuyStats
 ================
 */
 void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list )
@@ -983,7 +983,7 @@ void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list )
     s32 j;
     s32 k;
 
-    // ch is read as the UnkStruct_800A8950 Game_GetEquipStat takes: the same offsets, and whether
+    // ch is read as the charEquip_t Game_GetEquipStat takes: the same offsets, and whether
     // they are one type is the open R1 question of game_state.h
     for ( i = 0; i < 9; i++ ) {
         statTotals[0][i] = statTotals[1][i] = 0;
@@ -991,15 +991,15 @@ void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list )
     for ( j = 0; j < 5; j++ ) {
         for ( i = 0; i < 9; i++ ) {
             if ( ch->equip[j] >= 0 ) {
-                statTotals[0][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
+                statTotals[0][i] += Game_GetEquipStat( (charEquip_t *)ch, i, ch->equip[j] );
             }
             if ( slot == j ) {
                 if ( menuListCounts[list] ) {
-                    statTotals[1][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i,
+                    statTotals[1][i] += Game_GetEquipStat( (charEquip_t *)ch, i,
                                                        gameState.items[menuListIds[list]] );
                 }
             } else if ( ch->equip[j] >= 0 ) {
-                statTotals[1][i] += Game_GetEquipStat( (UnkStruct_800A8950 *)ch, i, ch->equip[j] );
+                statTotals[1][i] += Game_GetEquipStat( (charEquip_t *)ch, i, ch->equip[j] );
             }
         }
     }
@@ -1019,7 +1019,7 @@ void Game_CalcStats( gameChar_t *ch, s32 slot, s32 list )
                 statTotals[k][i] += statTotals[k][STAT_RESPONSE] / 10;
                 break;
             default:
-                statTotals[k][i] += ( (UnkStruct_800A8950 *)ch )->unk_C[i];
+                statTotals[k][i] += ( (charEquip_t *)ch )->stats[i];
                 break;
             }
             switch ( i ) {
@@ -1628,7 +1628,7 @@ Game_UseMagicMap
 */
 s32 Game_UseMagicMap( s32 arg0, s32 arg1, s32 arg2 )
 {
-    Menu_EnterScreen( 12, ( worldMode & WORLD_MAP_MASK ) - 1, 0 );
+    Menu_EnterScreen( MSCREEN_MAGIC_MAP, ( worldMode & WORLD_MAP_MASK ) - 1, 0 );
     return 1;
 }
 
@@ -3984,7 +3984,7 @@ void Fld_StartMap( void )
     fldMap.loopDepth = 0;
     if ( D_800D2DE0 != 0 ) {
         memset( gameFlags, 0, sizeof( gameFlags ) );
-        // 0x200 bytes, as func_800A73A0 copies over the block (more than unk8010DFB8_t)
+        // 0x200 bytes, as Game_RestoreSave copies over the block (more than unk8010DFB8_t)
         memset( &D_8010DFB8, 0, 0x200 );
         D_8010E150 = -1;
         D_800D2F0C = 0;
@@ -5923,7 +5923,7 @@ s32 Fld_ScrSound( void )
 ================
 Fld_ScrMusic
 
-Script command: Snd_PlayMusic with the 24-bit id after it, which also goes to D_800D2D18 when
+Script command: Snd_PlayMusic with the 24-bit id after it, which also goes to fldMusic when
 none of its bits 0xF3F000 are set
 ================
 */
@@ -5935,7 +5935,7 @@ s32 Fld_ScrMusic( void )
     fldMap.script += 3;
     Snd_PlayMusic( id );
     if ( !( id & 0xF3F000 ) ) {
-        D_800D2D18 = id;
+        fldMusic = id;
     }
     return SCR_NEXT;
 }

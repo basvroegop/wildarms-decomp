@@ -109,8 +109,8 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `8CCB8.c` | 8009D8D8-800A7318 | 8001EFC0-8001F0A8 | 800CA688-800CAC84 | 800D28D8-800D2930 | 800D2B20-800D2B30 | 800DD454-800DD468 | 142 | rodata 8001EFC0 J→D; start feasible 8009D824..800A67B0 (137 positions) | existence high, position low |
 | `966F8.c` | 800A7318-800A8890 | 8001F0A8-8001F0F0 | 800CAC84-800CAD08 | 800D2930-800D2954 | 800D2B30-800D2B50 | 800DD468-800DD4C8 | 10 | rodata 8001F0A8 J→S; start feasible 800A72C0..800A7D28 (8 positions) | existence high, position medium |
 | `97C70.c` | 800A8890-800AEC78 | 8001F0F0-8001F0FC | 800CAD08-800CAD14 | 800D2954-800D29B4 | 800D2B50-800D2B80 | 800DD4C8-800DD5D0 | 36 | rodata 8001F0F0 J→S; start feasible 800A8890..800A8D44 (3 positions) | existence high, position high |
-| `9E058.c` | 800AEC78-800AF89C | - | 800CAD14-800CADF0 | 800D29B4-800D29BC | 800D2B80-800D2B88 | 800DD5D0-800DD600 | 6 | $gp/abs conflict on D_800D29B4, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AE788..800AEFD8 (7 positions) | existence medium, position medium |
-| `9EC7C.c` | 800AF89C-800B0654 | 8001F0FC-8001F110 | - | 800D29BC-800D29C0 | 800D2B88-800D2B98 | - | 12 | $gp/abs conflict on D_800D29B4, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AF0CC..800AF89C (4 positions) | existence medium, position medium |
+| `9E058.c` | 800AEC78-800AF89C | - | 800CAD14-800CADF0 | 800D29B4-800D29BC | 800D2B80-800D2B88 | 800DD5D0-800DD600 | 6 | $gp/abs conflict on screenPanelRect, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AE788..800AEFD8 (7 positions) | existence medium, position medium |
+| `9EC7C.c` | 800AF89C-800B0654 | 8001F0FC-8001F110 | - | 800D29BC-800D29C0 | 800D2B88-800D2B98 | - | 12 | $gp/abs conflict on screenPanelRect, D_800D29B6, D_800D29B8, D_800D29BA; start feasible 800AF0CC..800AF89C (4 positions) | existence medium, position medium |
 
 Totals: 1648 functions. (At the first split: 1628 `INCLUDE_ASM`, 2 C functions in `13CAC.c`, 18 empty
 `void f(void) {}` stubs; `reports/progress.txt` has the current state.)
@@ -345,7 +345,7 @@ the walk and the field's frame. Banners in `1EEF4.c`:
 | group | text | what | data |
 |---|---|---|---|
 | the map programs | 8002FAA8-8002FF34 | `Fld_ResetMapProgram` (1EE88), `Fld_CallMapProgram` (script command, 13CAC's rectangles), `Fld_DoMapRequests` (the lead block's unk_60: a sound, a knock-down, system flags, 281D4's step and push sounds), `Fld_RunMapProgram` (each D_800D2D38 record, from 10770's frame) | - |
-| the party, a new game, the map | 8002FF34-80030F18 | `Fld_IsDebugWalk`, `Fld_SetLeaderLayer`, `Fld_ViewDir`, `Sys_ResetSaver`, `Game_InitNewGame` (asm), `Game_FindInParty`, `Fld_SetLeader`, `Game_SetTool`, `Fld_SetMap` (`gameState.map`, `charMaps`), `Fld_Init`; `func_80030ED8` (no caller) | rodata `charStarts` (owner open); .sbss `leaderId`, `partySize`, `D_800D2D0C` |
+| the party, a new game, the map | 8002FF34-80030F18 | `Fld_IsDebugWalk`, `Fld_SetLeaderLayer`, `Fld_ViewDir`, `Sys_ResetSaver`, `Game_InitNewGame` (asm), `Game_FindInParty`, `Fld_SetLeader`, `Game_SetTool`, `Fld_SetMap` (`gameState.map`, `charMaps`), `Fld_Init`; `func_80030ED8` (no caller) | rodata `charStarts` (owner open); .sbss `leaderId`, `partySize`, `teleportPlace` |
 | momentum | 80030F18-80031010 | the leader's speed per direction on ground with attribute 0x40000 and in the flying vehicle: `Fld_ClearMomentum` .. `Fld_AnyMomentum` | .bss `momentum` (owner open) |
 | steps: script, turn, input | 80031010-8003203C | `Fld_StepLeaderScript` (`fldLeaderMove`), `Fld_FaceTarget`, `Fld_IsPlayerBusy`, `Fld_ShuffleDirPads`, `Fld_StepInput` (the pad, the vehicles, the lift), `Fld_StepTurn` | .data 800C7724 (`sectorDirs`); .sdata `vehicleBoarded`, `dirPadBits`; .sbss `turnFrame` |
 | steps: the lift | 8003203C-80032964 | `Fld_IsLiftThrown`, `Fld_GrabActor`, `Fld_DropLift`, `Fld_StepLift` | .sdata `liftThrowDir`; .bss `liftShadow` |
@@ -501,6 +501,88 @@ interleaved (`Btl_StartWipe` sits between the encounter's first two functions), 
 Suggested files: `menu_main.c` (472B0), `menu_party.c` (48D0C), `menu_item.c` and `menu_skill.c`
 (4A38C), `menu_equip.c` (4C9D8), `menu_status.c`, `menu_autobattle.c` and `menu_options.c` (4E220),
 `menu_tools.c` (515FC), `fld_encounter.c` (546B4).
+
+**`7EDCC`: the battle menu (lane 124, 2026-12-22; no boundary moved).** Banners in the `.c` file and
+its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 7EDCC | the items' and the Guardians' commands | 8008F9EC-8008FE78 | `Btl_ItemCmdBulletClip`, `Btl_ItemCmdGellaCoin`, `Btl_ItemCmdLuckyCard`, `Btl_ItemCmdNullify`, `Btl_ItemCmdNone`; `Btl_RunItemCmd`, `Btl_RunGuardianCmd` (712B4's handlers call them) | .data 800C9FCC-800CA2F4 (`itemCmds`, by `itemNames` id; `guardianCmds`, by rune) |
+| 7EDCC | the effects of a unit's states | 8008FE78-80090540 | `Btl_ShowStateEffect`, `Btl_EndStateEffect`, `Btl_UpdateStateEffects`, `Btl_RunStateEffects` (each frame, 55710's `Btl_Draw`) | - |
+| 7EDCC | the skill's sound | 80090540-80090584 | `Btl_CueSkillSound` (the XA sound, held until the command starts) | common `battleMenuRing` (its sound) |
+| 7EDCC | the battle menu's rings | 80090584-80090A9C | `Btl_GetWindowX`, `Btl_ShowMenuIcon`, `Btl_ShowMenuRing`, `Btl_CloseMenu` (`MENUCLOSE_*`), `Btl_MoveRingCursor` | .data `battleMenuIcons`; .sbss `ringCol`, `ringRow`; .bss `battleMenuSpritePrims` |
+| 7EDCC | the battle menu | 80090A9C-80092928 | `Btl_InitMenu`, `Btl_RunMenu` | .data `battleMenuWindowDescs`; .bss `savedParty`; `battleMenuSprites`, `battleMenuWindows` (owners open); common `doubleAttackStep` |
+| 7EDCC | the monsters' window (8) | 80092928-80093404 | `Btl_MonsterWin*`, `Btl_MonsterWindow` | .data `btlMonsterWinHandlers`; .sbss `monsterWinCount`, `monsterWinRows`, `monsterWinGroups`, `monsterWinSlots`; common `pickingTarget` |
+
+7EDCC opens with the end of 7D52C's theme: `itemCmds` is in 7EDCC's `.data` but lists 7D52C's nine
+item handlers (8008EF38-8008F9EC) ahead of this unit's five, and `armCmds`, `fastDrawCmds` and
+`spellCmds` lie with their handlers in 7762C. Section 3 lets 7EDCC start anywhere from 8008EE10, so
+the items' handlers could all belong to this file (or, with the state effects, be a file of their own
+that ends before `Btl_GetWindowX`; the `.sbss` starts with the ring's cursor).
+
+Suggested files: `btl_itemcmd.c` (the item and Guardian commands), `btl_stateeffect.c` (the states'
+effects), `btl_menu.c` (the rings, the menu, the monsters' window).
+
+**`97C70`: the shops' menu screens (lane 124, 2026-12-22; no boundary moved).** 8CCB8's screen stack
+opens, runs, draws and closes them (`MSCREEN_*`); the texts are the map programs' (the strings of
+CDSTG.BIN, which the scripts put in `D_8010DFB8.texts`), so the text constants quote them. Banners in
+the `.c` file, and by screen in its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 97C70 | the shops' panels | 800A8890-800A8950 | `Menu_AddShopPanels` | .sdata the `shop*Rect`s; .sbss `shopMode`, `shopCount`, `shopChoice`, ...; .bss `shopListWin`, `shop*Panel`: shared by all the screens |
+| 97C70 | buying (`MSCREEN_SHOP_BUY`) | 800A8950-800AAB04 | `Menu_CalcBuyStats`, `Menu_DrawShopBuy`, `Menu_ShowShopText`, `Menu_OpenBuy*`, `Menu_ShopBuyInput` | .data `wornMarkFrames`; .sbss `buyFits`; .bss `buyStats` |
+| 97C70 | selling (`MSCREEN_SHOP_SELL`) | 800AAB04-800AB91C | `Menu_*ShopSell*` | - |
+| 97C70 | the ARMs' stats | 800AB91C-800ABA94 | `Game_GetArmAttack`, `Game_GetArmHit`, `Game_GetArmBullets`, `Game_UpdateArmBullets` | - |
+| 97C70 | the ARM upgrade (`MSCREEN_ARM_UPGRADE`) | 800ABA94-800AC994 | `Menu_*ArmUpgrade*` | - |
+| 97C70 | the Magic Guild (`MSCREEN_MAGIC_GUILD`) | 800AC994-800AE594 | `Game_KnowsSpell`, `Menu_*BindSpell*`, `Menu_*SpellList*`, `Menu_*MagicGuild*` | .sbss `crestOne`, `crestTwo`, `magicType`, `bindChoice`, `magicGuild`; table `bindSpells` |
+| 97C70 | the ammunition (`MSCREEN_RELOAD`) | 800AE594-800AEC78 | `Menu_*Reload*`; `Menu_AddScreenPanel` | .sdata `reloadTextRect` |
+
+The screens share the panels and the state, so this looks like one file. Only its last function,
+`Menu_AddScreenPanel`, may open 9E058: it adds `screenPanel` with 9E058's `.sdata` placement
+(`screenPanelRect`), and 9E058 draws in it.
+
+Suggested file: `menu_shop.c`.
+
+**`4F968`: the option pages (lane 124, 2026-12-22; no boundary moved).** The window
+`MAINWIN_OPTION_PAGE` of the main menu, opened by 4E220's options list and, for `OPTION_TELEPORT`, by
+4A38C's spell list. Two banners in the `.c` file and its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 4F968 | the list of maps | 80060588-8006062C | `Menu_GetMapLetter`, `Menu_GetMapNumber` (the kinds of `placeNames`' maps: worlds, towns, dungeons, ..; the debug page `OPTION_MAP`) | .data `mapLetters` |
+| 4F968 | the option pages | 8006062C-8006210C | `Menu_OptionPage*` | .data `optionPageWinHandlers`; .sdata `optionPageCount`, `optionPageRows`, `optionPageCols`, `screenEntry`; tables `teleportPlaces`, `hiddenMaps` |
+
+Suggested file: `menu_optionpage.c`.
+
+**`966F8`: the save data and the name entry (lane 124, 2026-12-22; no boundary moved).** Two banners in
+the `.c` file and its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 966F8 | the save data | 800A7318-800A792C | `Gfx_LoadImage`, `Gfx_StoreImage` (UT0.OVR's callers have no prototype), `Game_RestoreSave`, `Game_GetSavedMap` | commons `saveBlock`, `workBuffer`: the block UT0.OVR's `Card_Save` lays out as `saveData_t` |
+| 966F8 | the name entry (`MSCREEN_NAME`) | 800A792C-800A8890 | `Menu_AddNamePanels`, `Menu_*NameEntry*` | .data `nameButton*`; .sdata `name*Rect`; .sbss `nameKind`, `nameId`, `nameCursor`, ..; .bss `name*Panel`, `nameText`; tables `nameLetters`, `runnerNames` |
+
+The two themes share nothing but the names they store, and all the unit's own data is the name
+entry's, so the unit may start at 800A792C and the save functions may be the end of 8CCB8 or a file
+of their own. Section 3 lets the start lie up to 800A7D28.
+
+Suggested files: `game_save.c`, `menu_name.c`.
+
+**`9E058`: the button configuration and the Magic Map (lane 124, 2026-12-22; no boundary moved).** Two
+banners in the `.c` file and its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 9E058 | the button configuration (`MSCREEN_CONTROLLER`) | 800AEC78-800AF580 | `Menu_*Controller*`, `Menu_GetButtonNumber`; "Controller Config.", opened by the option "Controller" (472B0) | .data `controllerActions`, `controllerDefaults`, `buttonGlyphs`, `controllerCursorRects`; .sdata `screenPanelRect`; .sbss `controllerCol`, `controllerRow`; .bss `controllerButtons`; table `controllerTexts` |
+| 9E058 | the Magic Map (`MSCREEN_MAGIC_MAP`) | 800AF580-800AF89C | `Menu_DrawMagicMap` | common `mapDots`; table `teleportPlaces` |
+
+`Menu_DrawMagicMap` belongs with the map's other functions, 9EC7C's first three (its opening, which
+sets up `mapDots`, its closing and its input, 800AF89C-800AF9F4), and uses none of this unit's own
+data: `9E058 | 9EC7C` may lie at 800AF580, one of the four positions of section 3.
+`Menu_AddScreenPanel`, 97C70's last function, may open this unit (see 97C70).
+
+Suggested files: `menu_controller.c`, `menu_map.c` (with 9EC7C's first three functions).
 
 ## 6. Config and source layout
 

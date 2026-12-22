@@ -51,7 +51,7 @@ keep their `D_` placeholder until their role is clear.
 | `btl_local.h` | the battle context (`btlCtx_t`), camera and light (`btlCam_t`, `btlLight_t`, `btlMove_t`), group, unit, command and effect types, the models and draw records (`btlObj_t`, `btlModel_t`, `btlLineSet_t`, `btlAnimObj_t`), the spawn record (`btlSpawn_t`), the number records, `Btl_SetState`, the battle constants (`BTL_*`, `CAM*`, `LIGHT*`, `GROUP_PARTY`, the unit and battle states `UST_*`/`BST_*`, the unit handlers `UNITH_*`, `OBJF_`/`LSF_`/`MDLF_`/`AOF_`/`SPAWNF_`), the shared battle objects (`btlCtx`, `btlObjs`, ...), the battle overlay prototypes | the battle units together; shared-headers lane |
 | `mouse.h` | the PsyQ 3.0 mouse library (`MOUSE.OBJ`), which no SDK header declares: `InitMouse`, `RangeMouse`, `SenseMouse`, `SetMouse`, `MouseRead` and its record `mouseRead_t` (an R6 exception) | shared-headers lane |
 | `10770.h` | the system globals, text spacing and colour, the frame timing `D_801322B8` and its rate test `VSYNC_EVERY` | 10770 |
-| `11D28.h`, `12B34.h`, `966F8.h`, `9E058.h` | that unit's prototypes and data | the unit |
+| `11D28.h`, `12B34.h` | that unit's prototypes and data | the unit |
 | `6491C.h` | the battle's drawing: `btlStateHandlers`, the model script's sizes (`poseCmdSizes`, `poseAtCmdSizes`), `fieldInBack`, the TMD packet bodies, the line count `btlLinesUsed` | 6491C |
 | `6824C.h` | the battle's camera and light: the handler types and tables (`btlCamFn_t`, `camEyeHandlers`, `camAtHandlers`, `btlLightFn_t`, `lightHandlers`), the places (`summonEyes`, `summonAt`, `camFixedEye`, `camFixedPlaces`, `camPresets`), the shots (`camShotChances`, `camShotKind`, `camShotStep`, the turn lists) | 6824C |
 | `11BCC.h` | the system start-up and shut-down (`Sys_Init`, `Sys_Quit`, `Sys_Reset`), the BIOS reset vector `biosReset` | 11BCC |
@@ -68,7 +68,7 @@ keep their `D_` placeholder until their role is clear.
 | `4A38C.h`, `4C9D8.h`, `4E220.h` | the main menu's windows, each with its panels, rects and handler table: Item (`itemWin*`), the item menu (`itemMenuWin*`), Skill (`skillWin*`); Equip (`equipWin*`), the equipment list (`equipListWin*`); Status (`statusWin*`, `debugFlags`), Auto Battle (`autoBattleWin*`), Options (`optionsWin*`, the entries `OPTION_*`). The list they show (`menuListIds`, ..) is in `game_state.h` | the unit |
 | `515FC.h` | the Tools windows of the party menu (`toolsWin*`) | 515FC |
 | `546B4.h` | the random encounters (`fldEncounter`: `fldEncounter_t`, `ENCF_*`, `encountersOn`) and the wipe that opens a battle (`wipeMode`); the map's encounter tables are in `game_state.h` | 546B4 |
-| `4F968.h` | the menu pages of the settings block | 4F968 |
+| `4F968.h` | the option pages (`Menu_OptionPage*`, `optionPage*`, `MAINWIN_OPTION_PAGE`), the letters of the debug list of maps (`mapLetters`) | 4F968 |
 | `55710.h` | the battle's frame: the battle file (`btlFile_t`, `btlFileGroup_t`, `btlFileSlot_t`), the file tables (`fieldFiles` ..), the image areas (`btlImageArea_t`), the fields (`btlFieldDef_t`, `fieldDefs`), `eventEncounters`, the number counts (`btlNumCount_t`), the debug meter (`meterBar_t`, `meterBars`, ...), `btlEffectsLeft` | 55710 |
 | `5BA18.h` | the battle's unit helpers: moves, poses, the encounter, turn order and commands, HP/MP and states, hits, the status window, accessors, targeting, command setters | 5BA18 |
 | `62670.h` | the data of the battle state handlers (`Btl_State*`, by `BTL_STATE_*`) | 62670 |
@@ -76,7 +76,7 @@ keep their `D_` placeholder until their role is clear.
 | `8CCB8.h` | the hit tables `armFns`, `fastDrawFns`, `enemySkillFns`, `guardianFns` (`armFn_t`, `fastDrawFn_t`, `skillFn_t`), the effects from kind 100 (`btlUpperEffectFns`, `btlEffectFn_t`), the menu screens (`MSCREEN_*`, `Menu_EnterScreen`) | 8CCB8 |
 | `6C9EC.h` | the battle's messages and numbers (`BTLNUM_*`), the battle menu's picks, a unit's stats, elements, state timers and Force gauge (`GAUGE_*`), the hits taken (`HITF_*`), `Btl_ForEachUnit` (`UNITS_*`); its data (`btlMessageKinds`, `confusedSpots`, `boostStates`, `timedStates`, `forceGain`, `secondCmdMember`, `nextHitByGroup`, `btlMessageText`, ...) | 6C9EC |
 | `7D52C.h` | the command handler types and tables, its prototypes | 7D52C |
-| `7EDCC.h` | the battle menus: sprites, windows, tables, the saved party `D_800DD2D8` | 7EDCC |
+| `7EDCC.h` | the item and Guardian commands (`itemCmds`, `guardianCmds`), the effects of a unit's states, the battle menu: its two rings (`battleMenuIcons`, `battleMenuSprites`, `battleMenuRing`, `MENUCLOSE_*`), its windows (`battleMenuWindows`, the window numbers `BTLWIN_*`), the monsters' window (`btlMonsterWin*`, `monsterWin*`), `savedParty` | 7EDCC |
 | `827E4.h`, `83188.h` | the battle menu's member windows: the party window (827E4); the unit formation, status, item and skill windows and the item checks (83188); their panels, rect lists, handler tables, `formationOld`/`formationNew`/`formationCursors`, `statusGaugePolys`, `dualCastPicked`, `skillTargetBits` | the unit |
 | `858BC.h` | the Force window (`Btl_ForceWin*`), the TMD converter (`Btl_TmdConv*`; `tmdConv_t`, `btlMeshHeader_t`, `tmdF3_t` .. `tmdGT3_t`), the monsters' AI (`monsterAiFns`, `monsterAiFn_t`, `Btl_Ai*`, `aiSkillRates`, `aiRunRates`), the Auto Battle lists and helpers (`Btl_ListAuto*`, `Btl_FindAuto*`, `Btl_AutoHealBerry*`; `autoArmOrder`, `autoFastDrawOrder`, `autoSpellOrder`), Rudy's and Jack's plans (`Btl_Rudy*`, `Btl_Jack*`; `rudy*`/`jack*` tables) | 858BC |
 | `1EE88.h`, `1EEF4.h` | the party on the field: the map programs (`Fld_*MapProgram`, `Fld_DoMapRequests`), the party and a new game (`Game_InitNewGame`, `Game_FindInParty`, `Fld_SetMap`; `charStarts`, `charStart_t`), momentum, the player's steps (`Fld_Step*`, `Fld_Start*`, `Fld_End*`, the tints), the walk, `Fld_RunPlayer`, `Fld_Frame`; its data (`vehicleBoarded`, `dirPadBits`, `pushX`/`pushZ`, `dashMaxSpeed`, `momentum`, `liftShadow`, `stripSpeeds`/`stripOffsets`, ...) | the unit |
@@ -84,7 +84,9 @@ keep their `D_` placeholder until their role is clear.
 | `74684.h` | the handler tables `partyHandlers` and `monsterHandlers`, their dispatchers, the monsters' unit handlers (`Btl_Monster*`), the rays of a beaten monster (`beatenRays`) | 74684 |
 | `8ACEC.h` | the rest of Jack's Auto Battle (`Btl_JackSurvival`, `Btl_JackReserve`, `Btl_JackAutoTurn`, `Btl_JackAutoCmd`) | 8ACEC |
 | `8B14C.h` | Cecilia's Auto Battle (`Btl_Cecilia*`, by `autoBattleNames`) and its tables (`ceciliaDefendPcts`, `ceciliaHealPcts`, `ceciliaBalancedKinds`, `ceciliaHealOrder`), the ARM accessors (`Btl_GetArmDef`, `Game_IsArmUsable`, `Game_GetArmTarget`) | 8B14C |
-| `97C70.h` | the sell and ARM upgrade menus: rects, sbss, bss, strings | 97C70 |
+| `966F8.h` | the save data put back in place (`Game_RestoreSave`, `saveBlock`, `workBuffer`), the name entry screen (`Menu_*NameEntry*`, `name*`, `NAME_*`, `NAMEBTN_*`) | 966F8 |
+| `97C70.h` | the shops' screens: their shared panels and state (`shop*`), buying and selling (`SHOPTEXT_*`, `BUYFIT_*`, `buyStats`), the ARMs' stats (`Game_GetArm*`) and upgrade (`ARMTEXT_*`), the Magic Guild (`GUILDTEXT_*`, `GUILD_*`), the ammunition (`RELOADTEXT_*`) | 97C70 |
+| `9E058.h` | the button configuration (`Menu_*Controller*`, `controller*`, `CTRLROW_*`, `CTRLTEXT_*`), `Menu_DrawMagicMap`, `screenPanelRect` | 9E058 |
 
 ## Units other programs link as well
 

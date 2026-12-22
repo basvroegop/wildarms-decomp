@@ -78,8 +78,8 @@ void Card_Save( void )
             Card_PutSjisNumber( &saveHeader.title[0x1C], D_801BE4B4 + 1, 0 );
         }
         memset( saveHeader.unk_44, 0, 0x1C );
-        func_800A735C( saveHeader.clut, 0x180, 0x168, 16, 1 );
-        func_800A735C( saveHeader.icon, 0x180, 0x138, 4, 0x30 );
+        Gfx_StoreImage( saveHeader.clut, 0x180, 0x168, 16, 1 );
+        Gfx_StoreImage( saveHeader.icon, 0x180, 0x138, 4, 0x30 );
         lseek( cardFd, 0, SEEK_SET );
         while ( write( cardFd, &saveHeader, CARD_HEADER_SIZE ) != 0 ) {
         }
@@ -99,7 +99,7 @@ void Card_Save( void )
         }
         break;
     case 6:
-        D_800D3000 = D_80110630;
+        saveBlock = workBuffer;
         SAVE_DATA->save.state = 1;
         SAVE_DATA->save.party[0] = gameState.party.ids[0];
         SAVE_DATA->save.party[1] = gameState.party.ids[1];
@@ -118,15 +118,15 @@ void Card_Save( void )
         memset( SAVE_DATA->save.name, 0, 0x12 );
         memcpy( SAVE_DATA->save.name, charNames[gameState.party.ids[0]],
                 strlen( charNames[gameState.party.ids[0]] ) );
-        func_800A735C( SAVE_DATA->image, 0x382, 0x108, 8, 32 );
-        func_800A735C( SAVE_DATA->imageClut, 0x3D0, 0x100, 16, 1 );
+        Gfx_StoreImage( SAVE_DATA->image, 0x382, 0x108, 8, 32 );
+        Gfx_StoreImage( SAVE_DATA->imageClut, 0x3D0, 0x100, 16, 1 );
         for ( i = 0; i < 6; i++ ) {
-            func_800A735C( SAVE_DATA->icons[i], 0x380 + i * 4, 0x128, 4, 16 );
-            func_800A735C( SAVE_DATA->iconCluts[i], 0x3D0, 0x102 + i, 16, 1 );
+            Gfx_StoreImage( SAVE_DATA->icons[i], 0x380 + i * 4, 0x128, 4, 16 );
+            Gfx_StoreImage( SAVE_DATA->iconCluts[i], 0x3D0, 0x102 + i, 16, 1 );
         }
         for ( i = 6; i < 20; i++ ) {
-            func_800A735C( SAVE_DATA->icons[i], 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
-            func_800A735C( SAVE_DATA->iconCluts[i], 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
+            Gfx_StoreImage( SAVE_DATA->icons[i], 0x380 + ( i - 6 ) * 4, 0x140, 4, 16 );
+            Gfx_StoreImage( SAVE_DATA->iconCluts[i], 0x3E0, 0x100 + ( i - 6 ), 16, 1 );
         }
         memcpy( SAVE_DATA->charNames, charNames, 0x44 );
         memcpy( SAVE_DATA->spellNames, spellNames[0], 0x580 );
@@ -136,14 +136,14 @@ void Card_Save( void )
         memcpy( SAVE_DATA->unk_1938, gameFlags, 0xA0 );
         memcpy( SAVE_DATA->unk_19D8, &D_8010DFB8, 0x200 );
         memcpy( SAVE_DATA->unk_1BD8, padActionMasks, 0xA0 );
-        memcpy( SAVE_DATA->unk_1C78, D_80019A98, 0x5A );
+        memcpy( SAVE_DATA->runnerNames, runnerNames, 0x5A );
         memset( SAVE_DATA->unk_1CD2, 0, 0x12C );
         eraseTries = 0;
         D_801BFA1E++;
         break;
     case 7:
         lseek( cardFd, CARD_HEADER_SIZE, SEEK_SET );
-        while ( write( cardFd, D_800D3000, CARD_BLOCK_SIZE - CARD_HEADER_SIZE ) != 0 ) {
+        while ( write( cardFd, saveBlock, CARD_BLOCK_SIZE - CARD_HEADER_SIZE ) != 0 ) {
         }
         D_801BFA1E++;
         break;
@@ -174,8 +174,8 @@ void Card_Save( void )
                     sizeof( cardSave_t ) );
             i = 0x140 + saveSlot % 8 * 8;
             y = 0x180 + saveCard * 64 + saveSlot / 8 * 32;
-            func_800A7318( SAVE_DATA->image, i, y, 8, 32 );
-            func_800A7318( SAVE_DATA->imageClut, 0x180 + saveCard * 16, 0x1E6 + saveSlot, 16, 1 );
+            Gfx_LoadImage( SAVE_DATA->image, i, y, 8, 32 );
+            Gfx_LoadImage( SAVE_DATA->imageClut, 0x180 + saveCard * 16, 0x1E6 + saveSlot, 16, 1 );
             Card_ShowSave();
         } else if ( ++eraseTries >= 31 ) {
             D_801BFA1E = CARD_STEP_ERROR;
@@ -196,7 +196,7 @@ void Card_Save( void )
 ================
 Card_Load
 
-Loads save saveSlot of card saveCard into D_800D3000, one step per call (D_801BFA1E):
+Loads save saveSlot of card saveCard into saveBlock, one step per call (D_801BFA1E):
 open, read after the header, wait for the end of i/o (30 tries), close
 ================
 */
@@ -226,7 +226,7 @@ void Card_Load( void )
         break;
     case 2:
         lseek( cardFd, CARD_HEADER_SIZE, SEEK_SET );
-        while ( read( cardFd, D_800D3000, CARD_BLOCK_SIZE - CARD_HEADER_SIZE ) != 0 ) {
+        while ( read( cardFd, saveBlock, CARD_BLOCK_SIZE - CARD_HEADER_SIZE ) != 0 ) {
         }
         D_801BFA1E++;
         break;
@@ -262,7 +262,7 @@ void Card_Load( void )
 ================
 Card_SetupPrims
 
-Sets up the primitives of the memory card screen (cardPrims, in the data block D_80110630)
+Sets up the primitives of the memory card screen (cardPrims, in the data block workBuffer)
 ================
 */
 void Card_SetupPrims( void )
@@ -272,7 +272,7 @@ void Card_SetupPrims( void )
     s32         i;
     s32         j;
 
-    cardPrims = (cardPrims_t *)D_80110630;
+    cardPrims = (cardPrims_t *)workBuffer;
     for ( i = 0; i < 2; i++ ) {
         ft4 = &cardPrims->unk_0[i];
         SetPolyFT4( ft4 );

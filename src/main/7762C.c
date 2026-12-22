@@ -2128,7 +2128,7 @@ func_8008C35C
 void func_8008C35C( btlCtx_t *ctx )
 {
     battleMenuRing.sound = 16;
-    func_80090540();
+    Btl_CueSkillSound();
     Snd_Play( 0x180000 );
     Btl_CamWideCentre( ctx );
     Btl_StartAwakenEffect( ctx, NULL, NULL );

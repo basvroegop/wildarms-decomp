@@ -260,8 +260,8 @@ void Card_WatchCards( s32 inMenu )
                 } else {
                     // RULE-EXCEPTION: R25, no prototype in scope (966F8.h); the arguments are
                     // constants, so the bytes are the same either way
-                    func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
-                    func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
+                    Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
+                    Gfx_LoadImage( saveBlock, 0x182, 0x108, 8, 32 );
                     panelStyles[1].clut = getClut( 0x3D0, 0x100 );
                 }
                 break;
@@ -283,8 +283,8 @@ void Card_WatchCards( s32 inMenu )
                     D_801BFA02 = 1;
                     // RULE-EXCEPTION: R25, no prototype in scope (966F8.h); the arguments are
                     // constants, so the bytes are the same either way
-                    func_800A735C( D_800D3000, 0x382, 0x108, 8, 32 );
-                    func_800A7318( D_800D3000, 0x182, 0x108, 8, 32 );
+                    Gfx_StoreImage( saveBlock, 0x382, 0x108, 8, 32 );
+                    Gfx_LoadImage( saveBlock, 0x182, 0x108, 8, 32 );
                     panelStyles[1].clut = getClut( 0x3D0, 0x100 );
                 }
             }
@@ -849,9 +849,9 @@ void Card_FileScreenFrame( s32 pad )
                 if ( ev & CARDEV_IOE ) {
                     Card_TextToSjis( cardDirs[curCard][D_801BF3AC].title, saveHeader.title );
                     cardDirs[curCard][D_801BF3AC].iconFrames = saveHeader.type & 0xF;
-                    func_800A7318( saveHeader.icon, D_801BF3AC * 4 + 0x180,
+                    Gfx_LoadImage( saveHeader.icon, D_801BF3AC * 4 + 0x180,
                                    curCard * 0x30 + 0x100, 4, 0x30 );
-                    func_800A7318( saveHeader.clut, curCard * 16 + 0x180,
+                    Gfx_LoadImage( saveHeader.clut, curCard * 16 + 0x180,
                                    D_801BF3AC + 0x1F0, 16, 1 );
                     D_801BFA1E = 30;
                     cardDirs[curCard][D_801BF3AC].slot = D_801BF3AC;
@@ -964,7 +964,7 @@ void Card_CopyFiles( void )
     switch ( D_801BFA16 ) {
     case 10:
         Card_ClearEvents();
-        copyBuf = D_80110630;
+        copyBuf = workBuffer;
         D_801BF3AC = D_801BFA08[2];
         D_801BFA16++;
         break;
@@ -1077,22 +1077,22 @@ void Card_CopyFiles( void )
         D_801BF2E4[( D_801BF3F4 + 1 ) & 1][i] = 1;
         break;
     case 22:
-        func_800A735C( saveHeader.clut, D_801BF3F4 * 16 + 0x180,
+        Gfx_StoreImage( saveHeader.clut, D_801BF3F4 * 16 + 0x180,
                        cardDirs[D_801BF3F4][D_801BF3AC].slot + 0x1F0, 16, 1 );
         D_801BFA16++;
         break;
     case 23:
-        func_800A735C( saveHeader.icon, cardDirs[D_801BF3F4][D_801BF3AC].slot * 4 + 0x180,
+        Gfx_StoreImage( saveHeader.icon, cardDirs[D_801BF3F4][D_801BF3AC].slot * 4 + 0x180,
                        D_801BF3F4 * 0x30 + 0x100, 4, 0x30 );
         D_801BFA16++;
         break;
     case 24:
-        func_800A7318( saveHeader.clut, ( ( D_801BF3F4 + 1 ) & 1 ) * 16 + 0x180,
+        Gfx_LoadImage( saveHeader.clut, ( ( D_801BF3F4 + 1 ) & 1 ) * 16 + 0x180,
                        erasedCard + 0x1F0, 16, 1 );
         D_801BFA16++;
         break;
     case 25:
-        func_800A7318( saveHeader.icon, erasedCard * 4 + 0x180,
+        Gfx_LoadImage( saveHeader.icon, erasedCard * 4 + 0x180,
                        ( ( D_801BF3F4 + 1 ) & 1 ) * 0x30 + 0x100, 4, 0x30 );
         D_801BFA16++;
         break;

@@ -203,7 +203,7 @@ void Fld_Resume( s32 flag )
         if ( fldLayers[1].flags & LAYERF_WINDOWS ) {
             Fld_RedrawWindows( &fldLayers[1] );
         }
-        Snd_PlayMusic( D_800D2D18 );
+        Snd_PlayMusic( fldMusic );
         for ( i = 0; i < partySize; i++ ) {
             if ( gameState.chars[gameState.party.ids[i]].hp <= 0 ) {
                 gameState.chars[gameState.party.ids[i]].hp = 1;
@@ -2591,8 +2591,8 @@ Adds the layers of fldLayers that are lit and drawn (flags 0xC0000000) to the OT
 rectangle, ot[unk_44 * 2] and the one after it (a primitive whose flag byte, less bit 0x80, is
 set goes to the second): the textured quads of D_800EB9D8 last to first at entry 0x1F9, the
 semi-transparent ones of D_800F7F28 at entry 1, and those of D_80106538 at 0x1F8 (flag 0x80) or
-2. The window outlines (Fld_AddWindow) go first: the one D_800D26F4 names, and a windowed
-layer's own while windowsOn is set; without windowsOn, or with D_800D26F4, a windowed layer
+2. The window outlines (Fld_AddWindow) go first: the one screenEntry names, and a windowed
+layer's own while windowsOn is set; without windowsOn, or with screenEntry, a windowed layer
 is not drawn
 ================
 */
@@ -2609,8 +2609,8 @@ void Fld_AddLayers( u_long **ot, s32 buf )
     s32             n;
 
     ots = ot[4];
-    if ( D_800D26F4 != 0 ) {
-        Fld_AddWindow( NULL, ots, buf, D_800D26F4 - 1 );
+    if ( screenEntry != 0 ) {
+        Fld_AddWindow( NULL, ots, buf, screenEntry - 1 );
     }
     for ( rec = fldLayers, i = 0; i < fldLayerCount; i++, rec++ ) {
         if ( rec->bright == 0 || ( rec->flags & LAYERF_DRAWN ) != LAYERF_DRAWN ) {
@@ -2619,7 +2619,7 @@ void Fld_AddLayers( u_long **ot, s32 buf )
         ot0 = ot[rec->otPair * 2];
         ot1 = ot[rec->otPair * 2 + 1];
         if ( rec->flags & LAYERF_WINDOWS ) {
-            if ( windowsOn == 0 || D_800D26F4 != 0 ) {
+            if ( windowsOn == 0 || screenEntry != 0 ) {
                 continue;
             }
             if ( rec->flags & LAYERF_WINDOW0 ) {

@@ -62,7 +62,7 @@ typedef struct {
     u8              unk_5;
     u8              unk_6;
     u8              unk_7;
-    u16             stats[STAT_COUNT]; // by STAT_*, as UnkStruct_800A8950.unk_C: what it adds
+    u16             stats[STAT_COUNT]; // by STAT_*, as charEquip_t.unk_C: what it adds
                                     // when equipped (Game_GetEquipStat; Game_UseStatItem adds
                                     // the first four and STAT_LUCK to a character's stats for
                                     // good); for a healing item [0] is the HP and [1] the MP it
@@ -103,6 +103,8 @@ typedef struct {
 #define ITEM_POTION_BERRY       0x01        // "Potion Berry"
 #define ITEM_MEGA_BERRY         0x02        // "Mega Berry"
 #define ITEM_REVIVE_FRUIT       0x04        // "Revive Fruit"
+#define ITEM_ANTIDOTE           0x06        // "Antidote": "Cure ~Poison^.", the first of the
+                                            // eight items that cure a state (7EDCC)
 #define ITEM_MEDICINE           0x07        // "Medicine"
 #define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
@@ -111,11 +113,16 @@ typedef struct {
                                             // ARM list for it)
 #define ITEM_SECRET_SIGN        0x1A        // "Secret Sign": "Consume 1 less MP/Fast Draw."
                                             // (4A38C's item window opens Jack's list for it)
+#define ITEM_CREST_GRAPH        0x1B        // "Crest Graph": "Bind magic to this crest." (the Magic
+                                            // Guild, 97C70)
 #define ITEM_POWER_APPLE        0x1C        // "Power Apple" .. "Agile Apple" (0x1F): "Increase
                                             // Strength 1 point." .., STAT_STRENGTH .. RESPONSE
                                             // (48D0C marks the stat)
 #define ITEM_LUCKY_CARD         0x21        // "Lucky Card"
 #define ITEM_DIST_DIMS          0x47        // "Dist Dims": "Weapon for the right arm." (83188)
+#define ITEM_FIRST_CHARM        0x48        // "Moon Stone": "Nullify ~Poison^.", the first of the
+                                            // eight accessories that keep a state off, in the
+                                            // order of the cures from ITEM_ANTIDOTE (7EDCC)
 #define ITEM_FIRST_RUNE         0xB5        // "Earth Rune"
 #define ITEM_DEATH_RUNE         0xBC
 #define ITEM_CASTLE_RUNE        0xC4
@@ -239,19 +246,22 @@ typedef struct {
     char    name[1];    // NUL-terminated ("Heal Berry", ..)
 } itemName_t;
 
-// 0x0E-byte records, 15 entries scanned by 4F968's page 10; 1EEF4's Fld_StepEscape reads the six
-// halfwords of record D_800D2D0C as three pairs: the first goes to Fld_PlaceParty, the other two
-// to records 0 and 1 at gameState.vehicles (their x, z)
+// A place of the world map the spell Teleport goes to ("Surf Village", "Curan Abbey", ..; 15, each
+// with a flag from 460 on that lists it; invented names, R7): the list of 4F968's OPTION_TELEPORT,
+// the dots on 9E058's map, and where 1EEF4's Fld_StepEscape puts the party and the vehicles
 typedef struct {
-    u8  unk_0;
-    u8  unk_1;
-    s16 unk_2;
-    s16 unk_4;
-    s16 unk_6;
-    s16 unk_8;
-    s16 unk_A;
-    s16 unk_C;
-} UnkStruct_800186CC;
+    u8  map;            // its name in placeNames
+    u8  world;          // the world map's number (worldMode's less 1)
+    s16 x;
+    s16 z;
+    s16 vehicle0X;      // for gameState.vehicles[0] and [1]
+    s16 vehicle0Z;
+    s16 vehicle1X;
+    s16 vehicle1Z;
+} teleportPlace_t;
+
+#define TELEPORT_PLACES     15
+#define FLAG_TELEPORT       460     // gameFlags: + i once place i is known
 
 // The enemies' skills ("Brutal Attack!", "Powerful Blow!", "Paralysis!", .. enemySkillNames):
 // 0xA-byte records enemySkillDefs by the action of a command of kind 0xFD (214; used by 5BA18,
@@ -309,7 +319,7 @@ extern char             *armNames[];        // by ARM id: "Hand Cann.", "Prism R
 extern char             *armHelp[];         // by ARM id: "Portable cannon/Single", ..
                                             // (Menu_ArmUpgradeInput)
 extern armDef_t         armDefs[8];         // by ARM id
-extern char             *fastDrawNames[];   // by Fast Draw id: "Psycho Crack", .. (func_800A7D28)
+extern char             *fastDrawNames[];   // by Fast Draw id: "Psycho Crack", ..
 extern fastDrawDef_t    fastDrawDefs[16];   // by kind (the id's low four bits)
 extern char             *spellNames[];      // by spell id: "Shield", "Protect", ..
 extern char             *spellHelp[];       // by spell id: "Increase defense/ally", ..
@@ -329,7 +339,8 @@ extern menuEntry_t      *itemMenuEntries[]; // the item window's list: "Use/Trad
 
 // the labels of the option pages (Menu_OptionPageDraw), page n for entry n of optionEntries; the
 // first character of each is skipped when shown
-extern char             *D_80017D90;        // page 0
+extern char             *D_80017D90;        // page 0: "Stereo", a leftover (the entry opens
+                                            // MSCREEN_CONTROLLER instead)
 extern char             *soundLabels[2];    // page 2: "Stereo", "Mono" (gameSettings.soundMode)
 extern char             *cursorLabels[2];   // page 4, first row: "Return", "Memory"
                                             // (gameSettings.cursorMemory)
@@ -353,15 +364,17 @@ extern char             *equipTexts[];      // the equip window's help: [EQUIP_*
                                             // [6] "Remaining bullets", [7], [8] "MP consumption"
 extern char             *D_80017FAC[];      // { "-------", "Cannot select." } (4E220, 515FC)
 extern char             *placeNames[];      // the place names, "Filgaia", "Elw World", "Surf
-                                            // Village", .. (4F968's pages 9 and 10)
+                                            // Village", .., by map (4F968's pages OPTION_MAP and
+                                            // OPTION_TELEPORT)
 extern char             *D_80019128[];      // messages: a flag byte (1: with sound 3), then the
                                             // text (UT0.OVR's Card_ShowMessage)
 extern char             *D_8001945C[21];    // the colour screen's texts ("Item" .. "Icon");
                                             // [20] is a message argument (UT0.OVR)
 extern char             *D_80019528[10];    // the button screen's texts ("0 Corner" ..
                                             // "Window"); [9] is a message argument (UT0.OVR)
-extern UnkStruct_800186CC D_800186CC[];
-extern u8               D_8001879E[];       // 0xFF-terminated list of excluded entries (4F968)
+extern teleportPlace_t teleportPlaces[];
+extern u8               hiddenMaps[];       // the maps the page OPTION_MAP leaves out: 25 (no
+                                            // program), then 0xFF
 extern charLevel_t      *charLevels[];      // per character id, its table of levels
 extern char             *D_800195B0[22];    // messages: [20] and [21] are 97C70's titles,
                                             // [0] and [2]..[7] the load screen's (UT0.OVR)
@@ -369,13 +382,17 @@ extern s16              armAttackUps[][8];  // the attack an ARM's attack level 
                                             // id and level (Game_GetArmAttack)
 extern u16              armUpgradeCosts[][7][3]; // the Gella of the next level, per ARM id,
                                             // level and stat (Menu_ArmUpgradeInput)
-extern u8               D_80019938[][2][4][4];
+extern u8               bindSpells[][2][4][4];  // the spells a Magic Guild binds: per guild, magic
+                                            // type (White, Black), crest one and crest two
+                                            // (Geo, Fray, Wing, Muse; Menu_BindSpellInput)
 extern char             *saveTitles[3];     // [1], [2] the Shift-JIS titles of a save
                                             // (UT0.OVR's Card_Save); [0] holds its own
                                             // address
-extern u8               D_80019A98[0x5A];   // copied from D_80110630 by func_800A73A0
-extern char             D_80019AF2[];       // "Best 5 Runners!!", the title of the five
-                                            // names in D_80019A98 (func_800B02A0, 9EC7C)
+extern u8               runnerNames[0x5A];  // the names of the best five runners, 18 bytes each
+                                            // ("McDullen", "Peter", ..; NAME_RUNNER; in the
+                                            // save data)
+extern char             runnersTitle[];     // "Best 5 Runners!!", their title (func_800B02A0,
+                                            // 9EC7C)
 extern u8               *D_80019B08[];      // scripts Fld_StartCommonScript starts by number
 extern UnkActorDef_800588A4 D_80019B34[4];  // the vehicles' actor definitions, [v + 1]
 extern unkActorKind_t   D_80019B80[4];      // their kind records alike (Fld_PlaceVehicle,

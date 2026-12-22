@@ -58,7 +58,7 @@ WINMSG_UPDATE: the four Forces of the current member (bits of its gameState.forc
 usable up to the unit's forceLevel; each costs 25 more of the gauge, forceCost). A pick sets the
 unit's force and goes on by Force and member: the skill or item window for a pick (with window
 flag 0x200, or 0x100 for Cecilia's Dual Cast), the target window, a Guardian (Btl_PickGuardian)
-or a defend (Btl_PickDefend); Jack's Double Attack sets D_800D2F08. The help line of the Force
+or a defend (Btl_PickDefend); Jack's Double Attack sets doubleAttackStep. The help line of the Force
 under the cursor (forceHelp)
 ================
 */
@@ -100,14 +100,14 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
                 switch ( id ) {
                 case CHAR_RUDY:
                     win->panel.rect.x = 640;
-                    result = WINR_OPEN | 0x200 | 3;
+                    result = WINR_OPEN | 0x200 | MENU_SKILL;
                     break;
                 case CHAR_JACK:
                     result = WINR_CLOSE;
                     break;
                 case CHAR_CECILIA:
                     win->panel.rect.x = 640;
-                    result = WINR_OPEN | 0x200 | 1;
+                    result = WINR_OPEN | 0x200 | MENU_ITEM;
                     break;
                 }
                 break;
@@ -135,7 +135,7 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
                     // RULE-EXCEPTION: R25, called without 6C9EC's prototype and without its
                     // third argument (retail sets no $a2 for this call; decision A)
                     Btl_PickAttack( win, menuState->slot );
-                    result = WINR_OPEN | 0x200 | 8;
+                    result = WINR_OPEN | 0x200 | BTLWIN_MONSTERS;
                     Snd_Play( 1 );
                     break;
                 case CHAR_CECILIA:
@@ -157,15 +157,15 @@ s32 Btl_ForceWinUpdate( menuWindow_t *win )
                 switch ( id ) {
                 case CHAR_RUDY:
                     win->panel.rect.x = 640;
-                    result = WINR_OPEN | 0x200 | 3;
+                    result = WINR_OPEN | 0x200 | MENU_SKILL;
                     break;
                 case CHAR_JACK:
-                    D_800D2F08 = 1;
+                    doubleAttackStep = 1;
                     result = WINR_CLOSE;
                     break;
                 case CHAR_CECILIA:
                     win->panel.rect.x = 640;
-                    result = WINR_OPEN | 0x100 | 3;
+                    result = WINR_OPEN | 0x100 | MENU_SKILL;
                     break;
                 }
                 break;

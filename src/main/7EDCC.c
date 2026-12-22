@@ -1,27 +1,32 @@
-// 7EDCC.c -- purpose open (placeholder unit name, R7; boundary evidence in reports/units.md)
+// 7EDCC.c -- the battle's item and Guardian commands, the effects that show a unit's states, and
+// the battle menu: its two rings of icons and the monsters' window (BTLWIN_MONSTERS)
+// (invented names, R7; reports/units.md section 5)
 
 #include "common.h"
 #include "main/main.h"
 #include <rand.h>
 
 // This unit's .sbss, reached through $gp
-s16 D_800D2AE8;     // cursor column in the 3x3 grids of func_80090810
-s16 D_800D2AEC;     // cursor row
-s32 D_800D2AF0;
-s32 D_800D2AF4;
+s16 ringCol;            // the ring cursor's column and row in the 3x3 grids of Btl_MoveRingCursor
+s16 ringRow;
+s32 monsterWinCount;    // the monsters' window: its entries, monsters or groups, and its rows
+s32 monsterWinRows;
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 partySize;
 menuRing_t battleMenuRing;
 
+/* ===== The items' and the Guardians' commands ===== */
+
 /*
 ================
-func_8008F9EC
+Btl_ItemCmdBulletClip
 
-Command handler: starts func_8017C65C on the party, then waits for btlEffectsLeft
+The Bullet Clip's command (itemCmds): starts the battle overlay's effect func_8017C65C on the first
+party member (Rudy), then waits until no effect is left (btlEffectsLeft)
 ================
 */
-s32 func_8008F9EC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_ItemCmdBulletClip( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 ret;
 
@@ -43,12 +48,13 @@ s32 func_8008F9EC( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_8008FA74
+Btl_ItemCmdGellaCoin
 
-Command handler: one of two effects at random; the first counts ctx->states.values[5] up
+The 1 Gella Coin's command (itemCmds): "It's heads!" or "It's tails!" at random; heads counts the
+battle's state BST_GELLA_COIN up. Waits for the message
 ================
 */
-s32 func_8008FA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_ItemCmdGellaCoin( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 ret;
 
@@ -57,11 +63,11 @@ s32 func_8008FA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 0:
         unit->step++;
         if ( rand() & 1 ) {
-            Btl_ShowMessage( 32, 0, 0, 0, 0, 0 );
+            Btl_ShowMessage( BTL_MSG_HEADS, 0, 0, 0, 0, 0 );
             Snd_Play( 5 );
-            ctx->states.values[5]++;
+            ctx->states.values[BST_GELLA_COIN]++;
         } else {
-            Btl_ShowMessage( 33, 0, 0, 0, 0, 0 );
+            Btl_ShowMessage( BTL_MSG_TAILS, 0, 0, 0, 0, 0 );
             Snd_Play( 3 );
         }
         break;
@@ -76,12 +82,12 @@ s32 func_8008FA74( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_8008FB5C
+Btl_ItemCmdLuckyCard
 
-Command handler: one effect, then waits for btlMsgBox
+The Lucky Card's command (itemCmds): "Gella & EXP doubled!", then waits for the message
 ================
 */
-s32 func_8008FB5C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_ItemCmdLuckyCard( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 ret;
 
@@ -89,7 +95,7 @@ s32 func_8008FB5C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     switch ( unit->step ) {
     case 0:
         unit->step++;
-        Btl_ShowMessage( 34, 0, 0, 0, 0, 0 );
+        Btl_ShowMessage( BTL_MSG_DOUBLED, 0, 0, 0, 0, 0 );
         Snd_Play( 5 );
         break;
     case 1:
@@ -103,12 +109,14 @@ s32 func_8008FB5C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_8008FBF4
+Btl_ItemCmdNullify
 
-Command handler: runs func_8017C5FC on the target party member, then waits for btlEffectsLeft
+The command of the eight accessories "Nullify ~Poison^." .. "Nullify ~Flash^." (itemCmds;
+ITEM_FIRST_CHARM on): starts the battle overlay's effect of the item that cures the same state
+(func_8017C5FC takes ITEM_ANTIDOTE on) on the target member, then waits until no effect is left
 ================
 */
-s32 func_8008FBF4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_ItemCmdNullify( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 ret;
 
@@ -117,7 +125,7 @@ s32 func_8008FBF4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 0:
         unit->step++;
         func_8017C5FC( ctx, &ctx->party->unit[unit->cmd->targetSlot],
-                       unit->cmd->action - 0x42 );
+                       unit->cmd->action - ( ITEM_FIRST_CHARM - ITEM_ANTIDOTE ) );
         break;
     case 1:
         if ( btlEffectsLeft <= 0 ) {
@@ -131,12 +139,12 @@ s32 func_8008FBF4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_8008FCA4
+Btl_ItemCmdNone
 
-Command handler: waits for btlMsgBox
+The command of the items without an effect of their own (itemCmds): waits for the message box
 ================
 */
-s32 func_8008FCA4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_ItemCmdNone( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     s32 ret;
 
@@ -156,53 +164,57 @@ s32 func_8008FCA4( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 
 /*
 ================
-func_8008FCF8
+Btl_RunItemCmd
 
-Command handler: runs the D_800C9FCC handler of the command, for all targets when the unit is
-character 2 with force set
+Runs the command of the item (itemCmds, by itemNames id) for the unit's UNITH_RUN_ITEM: on the
+whole party when it is Cecilia under her Force "Mystic". The first step lets the held XA sound go
+(Btl_CueSkillSound)
 ================
 */
-s32 func_8008FCF8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_RunItemCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( unit->step == 0 ) {
-        Snd_Play( 0x180000 );
+        Snd_Play( SND_XA | SND_HOLD );
     }
-    if ( unit->force == 1 && unit->slot == 2 ) {
-        return D_800C9FCC[unit->cmd->action]( ctx, unit, obj, 1 );
+    if ( unit->force == FORCE_MYSTIC && unit->slot == CHAR_CECILIA ) {
+        return itemCmds[unit->cmd->action]( ctx, unit, obj, 1 );
     }
-    return D_800C9FCC[unit->cmd->action]( ctx, unit, obj, 0 );
+    return itemCmds[unit->cmd->action]( ctx, unit, obj, 0 );
 }
 
 /*
 ================
-func_8008FDC0
+Btl_RunGuardianCmd
 
-Command handler: runs the battle overlay handler of the command
+Runs the Guardian's command (guardianCmds, by its rune), the battle overlay's entry function. The
+first step lets the held XA sound go (Btl_CueSkillSound)
 ================
 */
-s32 func_8008FDC0( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_RunGuardianCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     u8 index;
 
     if ( unit->step == 0 ) {
-        Snd_Play( 0x180000 );
+        Snd_Play( SND_XA | SND_HOLD );
     }
     index = unit->cmd->action % 21;
-    return D_800CA2A0[index]( ctx, unit, obj );
+    return guardianCmds[index]( ctx, unit, obj );
 }
+
+/* ===== The effects of a unit's states ===== */
 
 /*
 ================
-func_8008FE78
+Btl_ShowStateEffect
 
 Starts an effect of kind for the unit in its effect slot slot, with n entries placed at the unit
-(mode 0: unk_168, 1: unk_178 raised 0x1400, 2: unk_168 raised by 0x1000 and the unit's
-height); when the slot already holds one, moves its entries to the unit instead. Returns the
+(mode 0: at its place, 1: 0x1400 above its aim place, 2: 0x1000 and its height above its
+place); when the slot already holds one, moves its entries to the unit instead. Returns the
 slot's effect, NULL when none could start
 ================
 */
-btlEffect_t *func_8008FE78( btlCtx_t *ctx, btlUnit_t *unit, s32 slot, s32 n,
-                                   s32 flags, s32 arg5, s32 arg6, s32 kind, s32 mode )
+btlEffect_t *Btl_ShowStateEffect( btlCtx_t *ctx, btlUnit_t *unit, s32 slot, s32 n,
+                                  s32 flags, s32 arg5, s32 arg6, s32 kind, s32 mode )
 {
     btlEffectEntry_t entries[2];
     VECTOR                  pos;
@@ -249,12 +261,12 @@ btlEffect_t *func_8008FE78( btlCtx_t *ctx, btlUnit_t *unit, s32 slot, s32 n,
 
 /*
 ================
-func_80090054
+Btl_EndStateEffect
 
 Ends the effect in the unit's effect slot slot (its timer to 1); returns NULL for the slot
 ================
 */
-btlEffect_t *func_80090054( btlCtx_t *ctx, btlUnit_t *unit, s32 slot )
+btlEffect_t *Btl_EndStateEffect( btlCtx_t *ctx, btlUnit_t *unit, s32 slot )
 {
     if ( unit->effects[slot] != NULL ) {
         unit->effects[slot]->timer = 1;
@@ -264,67 +276,69 @@ btlEffect_t *func_80090054( btlCtx_t *ctx, btlUnit_t *unit, s32 slot )
 
 /*
 ================
-func_8009007C
+Btl_UpdateStateEffects
 
-Keeps the unit's state effects in step with its state bits (2-6, 8 and 0x19, in effect slots
-2-6, 0 and 1): starts or moves the effect of each bit that is set, ends the others; all end
-while the unit's record has flag 0x1 clear
+Keeps the effects of a unit's states (btlUnit_t effects) in step with its state bits: Silence,
+Nullify, Confusion, Amnesia and Bad Omen in the slots 2-6 of their bits, Sleep in 0 and Prison
+in 1. Starts or moves the effect of each state that is set, ends the others; all end while the
+unit's object is hidden (flag 0x1 clear)
 ================
 */
-void func_8009007C( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_UpdateStateEffects( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    // decision Q: 2 effect entries (0x80, the type func_8008FE78 fills); without them the frame is
-    // 0x38. EU (cdk) keeps the same 0x80 (make eucheck: source)
+    // decision Q: 2 effect entries (0x80, the type Btl_ShowStateEffect fills); without them the
+    // frame is 0x38. EU (cdk) keeps the same 0x80 (make eucheck: source)
     btlEffectEntry_t entries[2];            // R36: declared, unused
     s32 shown;
 
     shown = btlObjs[unit->objId].flags & 0x1;
     if ( shown && Btl_TestBit( unit->stateBits, UST_SILENCE ) ) {
-        unit->effects[2] = func_8008FE78( ctx, unit, 2, 1, 0xC, 0x4F, 0, 0, 2 );
+        unit->effects[2] = Btl_ShowStateEffect( ctx, unit, 2, 1, 0xC, 0x4F, 0, 0, 2 );
     } else {
-        unit->effects[2] = func_80090054( ctx, unit, 2 );
+        unit->effects[2] = Btl_EndStateEffect( ctx, unit, 2 );
     }
     if ( shown && Btl_TestBit( unit->stateBits, UST_NULLIFY ) ) {
-        unit->effects[3] = func_8008FE78( ctx, unit, 3, 1, 0xC, 0xD, 0, 0, 2 );
+        unit->effects[3] = Btl_ShowStateEffect( ctx, unit, 3, 1, 0xC, 0xD, 0, 0, 2 );
     } else {
-        unit->effects[3] = func_80090054( ctx, unit, 3 );
+        unit->effects[3] = Btl_EndStateEffect( ctx, unit, 3 );
     }
     if ( shown && Btl_TestBit( unit->stateBits, UST_CONFUSION ) ) {
-        unit->effects[4] = func_8008FE78( ctx, unit, 4, 2, 0xC, 0xE, 0, 3, 1 );
+        unit->effects[4] = Btl_ShowStateEffect( ctx, unit, 4, 2, 0xC, 0xE, 0, 3, 1 );
     } else {
-        unit->effects[4] = func_80090054( ctx, unit, 4 );
+        unit->effects[4] = Btl_EndStateEffect( ctx, unit, 4 );
     }
     if ( shown && Btl_TestBit( unit->stateBits, UST_AMNESIA ) ) {
-        unit->effects[5] = func_8008FE78( ctx, unit, 5, 1, 0x8, 0xF, 0, 1, 1 );
+        unit->effects[5] = Btl_ShowStateEffect( ctx, unit, 5, 1, 0x8, 0xF, 0, 1, 1 );
     } else {
-        unit->effects[5] = func_80090054( ctx, unit, 5 );
+        unit->effects[5] = Btl_EndStateEffect( ctx, unit, 5 );
     }
     if ( shown && Btl_TestBit( unit->stateBits, UST_BAD_OMEN ) ) {
-        unit->effects[6] = func_8008FE78( ctx, unit, 6, 1, 0xC, 0x10, 0, 3, 2 );
+        unit->effects[6] = Btl_ShowStateEffect( ctx, unit, 6, 1, 0xC, 0x10, 0, 3, 2 );
     } else {
-        unit->effects[6] = func_80090054( ctx, unit, 6 );
+        unit->effects[6] = Btl_EndStateEffect( ctx, unit, 6 );
     }
     if ( shown && Btl_TestBit( unit->stateBits, UST_SLEEP ) ) {
-        unit->effects[0] = func_8008FE78( ctx, unit, 0, 1, 0x8, 0x11, 0, 1, 1 );
+        unit->effects[0] = Btl_ShowStateEffect( ctx, unit, 0, 1, 0x8, 0x11, 0, 1, 1 );
     } else {
-        unit->effects[0] = func_80090054( ctx, unit, 0 );
+        unit->effects[0] = Btl_EndStateEffect( ctx, unit, 0 );
     }
     if ( shown && Btl_TestBit( unit->stateBits, UST_PRISON ) ) {
-        unit->effects[1] = func_8008FE78( ctx, unit, 1, 1, 0x2, 0x5C, 0x10, 4, 0 );
+        unit->effects[1] = Btl_ShowStateEffect( ctx, unit, 1, 1, 0x2, 0x5C, 0x10, 4, 0 );
     } else {
-        unit->effects[1] = func_80090054( ctx, unit, 1 );
+        unit->effects[1] = Btl_EndStateEffect( ctx, unit, 1 );
     }
 }
 
 /*
 ================
-func_800903C0
+Btl_RunStateEffects
 
-Runs func_8009007C on every party member and every unit of the groups in unk_54, when
-D_800D2C50 bit 30 is set, btlLoadState is -1 and the battle state is 6 or later
+Keeps the state effects of every party member and every monster up to date
+(Btl_UpdateStateEffects), in a battle (D_800D2C50 bit 30) whose field file is in (btlLoadState -1),
+from BTL_STATE_ENCOUNTER on
 ================
 */
-void func_800903C0( u_long **ot, s32 buf )
+void Btl_RunStateEffects( u_long **ot, s32 buf )
 {
     btlCtx_t *ctx;
     btlGroup_t *group;
@@ -332,54 +346,60 @@ void func_800903C0( u_long **ot, s32 buf )
     s32 j;
 
     ctx = btlCtx;
-    if ( ( D_800D2C50 & 0x40000000 ) && btlLoadState == -1 && ctx->state >= 6 ) {
+    if ( ( D_800D2C50 & 0x40000000 ) && btlLoadState == -1 && ctx->state >= BTL_STATE_ENCOUNTER ) {
         for ( i = 0; i < partySize; i++ ) {
-            func_8009007C( ctx, &ctx->party->unit[partyList.ids[i]] );
+            Btl_UpdateStateEffects( ctx, &ctx->party->unit[partyList.ids[i]] );
         }
         for ( i = 0; i < ctx->groups.count; i++ ) {
             group = &ctx->groups.group[ctx->groups.ids[i]];
             for ( j = 0; j < group->count; j++ ) {
-                func_8009007C( ctx, &group->unit[group->ids[j]] );
+                Btl_UpdateStateEffects( ctx, &group->unit[group->ids[j]] );
             }
         }
     }
 }
 
+/* ===== The skill's sound ===== */
+
 /*
 ================
-func_80090540
+Btl_CueSkillSound
 
-Plays battleMenuRing.unk_6 (low byte) with Snd_Play, unless it is -1
+Queues the XA sound of the skill that is about to start (battleMenuRing sound, low byte; the unit
+handlers of 712B4 and 74684 set it from the skill's record), and holds it until the command starts
+(SND_HOLD toggles). Nothing for -1
 ================
 */
-void func_80090540( void )
+void Btl_CueSkillSound( void )
 {
     if ( battleMenuRing.sound != -1 ) {
-        Snd_Play( ( battleMenuRing.sound & 0xFF ) | 0x80000 );
-        Snd_Play( 0x180000 );
+        Snd_Play( ( battleMenuRing.sound & 0xFF ) | SND_XA );
+        Snd_Play( SND_XA | SND_HOLD );
     }
 }
 
+/* ===== The battle menu's rings ===== */
+
 /*
 ================
-func_80090584
+Btl_GetWindowX
 
-x of window index's placement in D_800CA3A8
+The x of battle menu window index's placement (battleMenuWindowDescs)
 ================
 */
-s32 func_80090584( s32 index )
+s32 Btl_GetWindowX( s32 index )
 {
-    return D_800CA3A8[index].rect.x;
+    return battleMenuWindowDescs[index].rect.x;
 }
 
 /*
 ================
-func_8009059C
+Btl_ShowMenuIcon
 
-Shows (on) or hides a sprite: flags 0x3801
+Shows (on), growing and at full brightness, or hides a ring icon
 ================
 */
-void func_8009059C( menuSprite_t *sprite, s32 on )
+void Btl_ShowMenuIcon( menuSprite_t *sprite, s32 on )
 {
     if ( on != 0 ) {
         sprite->flags |= SPRF_SHOWN | SPRF_GROW_H | SPRF_GROW_W | SPRF_FADE;
@@ -395,24 +415,25 @@ void func_8009059C( menuSprite_t *sprite, s32 on )
 
 /*
 ================
-func_80090624
+Btl_ShowMenuRing
 
-Shows or hides the first (group 1) or the last (group 2) five sprites of D_8012F390
+Shows or hides the five icons of a ring of the battle menu: 1 the party's (Fight, Equip, Unit,
+Auto Battle, Run), 2 a member's (Attack, Force, Skill, Item, Defend)
 ================
 */
-void func_80090624( s32 group, s32 on )
+void Btl_ShowMenuRing( s32 group, s32 on )
 {
     s32 i;
 
     switch ( group ) {
     case 1:
         for ( i = 0; i < 5; i++ ) {
-            func_8009059C( &D_8012F390[i], on );
+            Btl_ShowMenuIcon( &battleMenuSprites[i], on );
         }
         break;
     case 2:
         for ( i = 5; i < 10; i++ ) {
-            func_8009059C( &D_8012F390[i], on );
+            Btl_ShowMenuIcon( &battleMenuSprites[i], on );
         }
         break;
     }
@@ -420,18 +441,18 @@ void func_80090624( s32 group, s32 on )
 
 /*
 ================
-func_800906C8
+Btl_CloseMenu
 
-Closes the battle menus by the bits of flags: 0x1 resets the menu record and closes the open
-windows, 0x2 hides both sprite groups, 0x4 restores the party saved in D_800DD2D8. win is unused
+Closes the parts of the battle menu that flags names (MENUCLOSE_*): the open windows and the menu
+itself, both rings, and the party as it was before the menu (savedParty). win is unused
 ================
 */
-void func_800906C8( menuWindow_t *win, s32 flags )
+void Btl_CloseMenu( menuWindow_t *win, s32 flags )
 {
     s32 i;
     menuWindow_t *open;
 
-    if ( flags & 0x1 ) {
+    if ( flags & MENUCLOSE_WINDOWS ) {
         menuRing->state = 0;
         D_800D2C50 &= ~0x8000005;
         for ( i = 0; i < windowCount; i++ ) {
@@ -442,26 +463,27 @@ void func_800906C8( menuWindow_t *win, s32 flags )
             }
         }
     }
-    if ( flags & 0x2 ) {
-        func_80090624( 1, 0 );
-        func_80090624( 2, 0 );
+    if ( flags & MENUCLOSE_RINGS ) {
+        Btl_ShowMenuRing( 1, 0 );
+        Btl_ShowMenuRing( 2, 0 );
     }
-    if ( flags & 0x4 ) {
+    if ( flags & MENUCLOSE_PARTY ) {
         Btl_CopyPartyList();
-        gameState.party = D_800DD2D8;
+        gameState.party = savedParty;
     }
 }
 
 /*
 ================
-func_80090810
+Btl_MoveRingCursor
 
-Moves the cursor (D_800D2AE8, D_800D2AEC) over a 3x3 grid by the pad bits (0x4000 up, 0x8000
-down, 0x10000 left, 0x20000 right) and returns the entry under it, of the second grid when alt
-is set. An empty corner (-1) pulls the cursor back to the middle row or column it came from
+Moves the ring cursor (ringCol, ringRow) over a 3x3 grid by the pad bits (0x4000 up, 0x8000 down,
+0x10000 left, 0x20000 right) and returns the icon under it, of the second ring when alt is set
+(gameSettings.cmdCursorFixed: the cursor stays where the pad leaves it). An empty corner (-1)
+pulls the cursor back to the middle row or column it came from
 ================
 */
-s32 func_80090810( s32 pad, s32 alt )
+s32 Btl_MoveRingCursor( s32 pad, s32 alt )
 {
     s16 grid[3][3] = {
         { -1, 1, -1 },
@@ -476,59 +498,62 @@ s32 func_80090810( s32 pad, s32 alt )
     s16 col;
     s16 row;
 
-    col = D_800D2AE8;
-    row = D_800D2AEC;
+    col = ringCol;
+    row = ringRow;
     if ( pad & 0x4000 ) {
-        D_800D2AEC = row - 1;
+        ringRow = row - 1;
     } else if ( pad & 0x8000 ) {
-        D_800D2AEC = row + 1;
+        ringRow = row + 1;
     } else if ( pad & 0x10000 ) {
-        D_800D2AE8 = col - 1;
+        ringCol = col - 1;
     } else if ( pad & 0x20000 ) {
-        D_800D2AE8 = col + 1;
+        ringCol = col + 1;
     }
-    if ( D_800D2AE8 < 0 ) {
-        D_800D2AE8 = 0;
+    if ( ringCol < 0 ) {
+        ringCol = 0;
     }
-    if ( D_800D2AE8 > 2 ) {
-        D_800D2AE8 = 2;
+    if ( ringCol > 2 ) {
+        ringCol = 2;
     }
-    if ( D_800D2AEC < 0 ) {
-        D_800D2AEC = 0;
+    if ( ringRow < 0 ) {
+        ringRow = 0;
     }
-    if ( D_800D2AEC > 2 ) {
-        D_800D2AEC = 2;
+    if ( ringRow > 2 ) {
+        ringRow = 2;
     }
     if ( alt ) {
-        if ( altGrid[D_800D2AEC][D_800D2AE8] == -1 ) {
+        if ( altGrid[ringRow][ringCol] == -1 ) {
             if ( row == 1 ) {
-                D_800D2AE8 = 1;
+                ringCol = 1;
             }
             if ( col == 1 ) {
-                D_800D2AEC = 1;
+                ringRow = 1;
             }
         }
-        return altGrid[D_800D2AEC][D_800D2AE8];
+        return altGrid[ringRow][ringCol];
     }
-    if ( grid[D_800D2AEC][D_800D2AE8] == -1 ) {
+    if ( grid[ringRow][ringCol] == -1 ) {
         if ( row == 1 ) {
-            D_800D2AE8 = 1;
+            ringCol = 1;
         }
         if ( col == 1 ) {
-            D_800D2AEC = 1;
+            ringRow = 1;
         }
     }
-    return grid[D_800D2AEC][D_800D2AE8];
+    return grid[ringRow][ringCol];
 }
+
+/* ===== The battle menu ===== */
 
 /*
 ================
-func_80090A9C
+Btl_InitMenu
 
-Sets up the D_8012F390 sprites and the battleMenuWindows windows of the battle menus from their tables
+Sets up the ring icons (battleMenuSprites) and the windows (battleMenuWindows) of the battle menu
+from their tables (battleMenuIcons, battleMenuWindowDescs)
 ================
 */
-void func_80090A9C( void )
+void Btl_InitMenu( void )
 {
     s32 i;
 
@@ -538,32 +563,35 @@ void func_80090A9C( void )
     battleMenuRing.blink = 0;
     Menu_ClearState( &battleMenuState );
     for ( i = 0; i < 10; i++ ) {
-        Menu_AddSprite( &D_8012F390[i], &D_800DCCE8[i], D_800CA2F4[i].pos, D_800CA2F4[i].tex );
-        D_8012F390[i].menu = D_800CA2F4[i].menu;
-        D_8012F390[i].help = D_800CA2F4[i].help;
+        Menu_AddSprite( &battleMenuSprites[i], &battleMenuSpritePrims[i],
+                        battleMenuIcons[i].pos, battleMenuIcons[i].tex );
+        battleMenuSprites[i].menu = battleMenuIcons[i].menu;
+        battleMenuSprites[i].help = battleMenuIcons[i].help;
     }
     for ( i = 0; i < 11; i++ ) {
-        Menu_AddWindow( &battleMenuWindows[i], D_800CA3A8[i].dispatch, &D_800CA3A8[i].rect,
-                        D_800CA3A8[i].flags | PANELF_INSTANT );
+        Menu_AddWindow( &battleMenuWindows[i], battleMenuWindowDescs[i].dispatch,
+                        &battleMenuWindowDescs[i].rect,
+                        battleMenuWindowDescs[i].flags | PANELF_INSTANT );
     }
 }
 
 /*
 ================
-func_80090C0C
+Btl_RunMenu
 
 Runs the battle command menu for one frame (the battle twin of 472B0's Menu_RunMainMenu). States
-(menuRing->unk_0): 0 waits for the party's turn (ctx->flags bit 2) and opens the first ring,
+(menuRing->state): 0 waits for the party's turn (ctx->flags bit 2) and opens the first ring,
 1 picks one of its commands (sprites 0-4: Fight, Equip, Unit, Auto Battle, Run; captions
 btlCmdCaptions), 2 runs the window of that command, 3 picks a command of the second ring (sprites
-5-9: Attack, Force, Skill, Item, Defend) for the party member in menuState->unk_2, 4 runs the
-window of that command and moves on to the next member. The pad bits 0x1..0x8 hold a direction,
-0x200000 selects, 0x80000 goes back, 0x10 shows the caption. noRun is 1 when the battle cannot
-be run from (D_800D2C50 bit 1, "Can't run from this battle!"), 2 when every party member is out
-(state bits 3, 8 or 9, "Unable to run!!!")
+5-9: Attack, Force, Skill, Item, Defend) for the party member in menuState->slot, 4 runs the
+window of that command and moves on to the next member. doubleAttackStep is 1 while Jack's Force
+"Double Attack" picks the first of two commands, 2 for the second. The pad bits 0x1..0x8 hold a
+direction, 0x200000 selects, 0x80000 goes back, 0x10 shows the caption. noRun is 1 when the
+battle cannot be run from (D_800D2C50 bit 1, "Can't run from this battle!"), 2 when every party
+member is asleep, down or under Nullify (" Unable to run!!!")
 ================
 */
-void func_80090C0C( s32 pad )
+void Btl_RunMenu( s32 pad )
 {
     btlCtx_t *ctx;
     menuWindow_t *win;
@@ -594,8 +622,8 @@ void func_80090C0C( s32 pad )
         for ( i = 0; i < partySize; i++ ) {
             id = partyList.ids[i];
             bits = ctx->party->unit[id].stateBits;
-            if ( Btl_TestBit( bits, 3 ) || Btl_TestBit( bits, 8 )
-                 || Btl_TestBit( bits, 9 ) ) {
+            if ( Btl_TestBit( bits, UST_NULLIFY ) || Btl_TestBit( bits, UST_SLEEP )
+                 || Btl_TestBit( bits, UST_DOWN ) ) {
                 j++;
             }
         }
@@ -607,7 +635,7 @@ void func_80090C0C( s32 pad )
     switch ( menuRing->state ) {
     case 0:
         if ( ctx->flags & 0x4 ) {
-            D_800DD2D8 = gameState.party;
+            savedParty = gameState.party;
             gameState.party = partyList;
             Btl_CopyPartyList();
             Btl_SetVSyncMode( 2 );
@@ -623,17 +651,17 @@ void func_80090C0C( s32 pad )
             }
             Menu_CloseHelp();
             D_800D2C50 |= 0x4;
-            func_80090624( 1, 1 );
-            func_80090624( 2, 0 );
+            Btl_ShowMenuRing( 1, 1 );
+            Btl_ShowMenuRing( 2, 0 );
             menuRing->state = 1;
             menuRing->icon = menuState->icon;
-            D_800D2AEC = 1;
-            D_800D2AE8 = 1;
+            ringRow = 1;
+            ringCol = 1;
             menuRing->blink = 0;
-            win = &battleMenuWindows[0];
+            win = &battleMenuWindows[BTLWIN_PARTY];
             win->flags = WINF_SHOWN;
             win->dispatch( WINMSG_OPEN, win );
-            win = &battleMenuWindows[8];
+            win = &battleMenuWindows[BTLWIN_MONSTERS];
             win->flags = WINF_SHOWN;
             win->dispatch( WINMSG_OPEN, win );
         }
@@ -650,7 +678,7 @@ void func_80090C0C( s32 pad )
             Snd_Play( 0 );
         }
         if ( gameSettings.cmdCursorFixed != 0 ) {
-            menuRing->icon = func_80090810( pad, 0 );
+            menuRing->icon = Btl_MoveRingCursor( pad, 0 );
         } else if ( pad & 0x1 ) {
             menuRing->icon = 1;
         } else if ( pad & 0x2 ) {
@@ -671,17 +699,18 @@ void func_80090C0C( s32 pad )
         menuRing->blink = ( menuRing->blink + D_800D300C ) & 0x1F;
         for ( i = 0; i < 5; i++ ) {
             if ( i == menuRing->icon ) {
-                D_8012F390[i].flags |= SPRF_RAISE;
+                battleMenuSprites[i].flags |= SPRF_RAISE;
                 if ( menuRing->blink < 0x10 ) {
-                    Menu_SetSpriteBright( &D_8012F390[i], 0xFF, 0 );
-                    Menu_SetSpriteSize( &D_8012F390[i], D_800D300C + 0x12, D_800D300C + 0x12 );
+                    Menu_SetSpriteBright( &battleMenuSprites[i], 0xFF, 0 );
+                    Menu_SetSpriteSize( &battleMenuSprites[i], D_800D300C + 0x12,
+                                        D_800D300C + 0x12 );
                 }
             } else {
-                Menu_SetSpriteBright( &D_8012F390[i], 0x70, 0 );
+                Menu_SetSpriteBright( &battleMenuSprites[i], 0x70, 0 );
             }
         }
         if ( pad & 0x200000 ) {
-            if ( D_8012F390[menuRing->icon].menu == MENU_RUN ) {
+            if ( battleMenuSprites[menuRing->icon].menu == MENU_RUN ) {
                 Menu_CloseHelp();
                 if ( noRun ) {
                     Snd_Play( 3 );
@@ -691,17 +720,17 @@ void func_80090C0C( s32 pad )
                 // BUG: win is not set on this path (nor in the other calls of state 1 and 3
                 // that pass it before assigning it); none of the callees reads it
                 Btl_PickRun( win );
-                func_800906C8( win, 7 );
+                Btl_CloseMenu( win, MENUCLOSE_ALL );
                 break;
             }
             Menu_CloseHelp();
             Snd_Play( 1 );
-            if ( D_8012F390[menuRing->icon].menu == MENU_FIGHT ) {
+            if ( battleMenuSprites[menuRing->icon].menu == MENU_FIGHT ) {
                 Btl_PickFight( win );
-                func_80090624( 1, 0 );
-                func_80090624( 2, 1 );
-                D_800D2AEC = 1;
-                D_800D2AE8 = 1;
+                Btl_ShowMenuRing( 1, 0 );
+                Btl_ShowMenuRing( 2, 1 );
+                ringRow = 1;
+                ringCol = 1;
                 menuRing->state = 3;
                 menuRing->icon = 5;
                 menuRing->blink = 0;
@@ -709,30 +738,30 @@ void func_80090C0C( s32 pad )
                 if ( menuState->slot == -1 ) {
                     Btl_ForEachUnit( ctx, UNITS_CLEAR_CMDS );
                     Btl_ForEachUnit( ctx, UNITS_CANCEL_FORCE );
-                    func_800906C8( win, 7 );
+                    Btl_CloseMenu( win, MENUCLOSE_ALL );
                 } else {
-                    win = &battleMenuWindows[7];
+                    win = &battleMenuWindows[MENU_STATUS];
                     win->flags = WINF_SHOWN | WINF_FOCUS;
                     win->dispatch( WINMSG_OPEN, win );
                     Btl_ClearCmds( win, 4, partyList.ids[menuState->slot] );
                     Btl_CancelForce( win, 4, partyList.ids[menuState->slot] );
                 }
-                D_800D2F08 = 0;
+                doubleAttackStep = 0;
                 break;
             }
             menuRing->state = 2;
             D_800D2C50 |= 0x8000000;
-            func_80090624( 1, 0 );
-            switch ( D_8012F390[menuRing->icon].menu ) {
-            case 4:
-            case 6:
-                win = &battleMenuWindows[0];
+            Btl_ShowMenuRing( 1, 0 );
+            switch ( battleMenuSprites[menuRing->icon].menu ) {
+            case MENU_EQUIP:
+            case MENU_AUTO_BATTLE:
+                win = &battleMenuWindows[BTLWIN_PARTY];
                 break;
-            case 9:
-                win = &battleMenuWindows[9];
+            case MENU_UNIT:
+                win = &battleMenuWindows[MENU_UNIT];
                 break;
             }
-            win->menu = D_8012F390[menuRing->icon].menu;
+            win->menu = battleMenuSprites[menuRing->icon].menu;
             win->flags = WINF_SHOWN | WINF_FOCUS | 0x100;
             win->dispatch( WINMSG_OPEN, win );
         } else {
@@ -741,13 +770,13 @@ void func_80090C0C( s32 pad )
             }
             if ( menuHelp->shown >= 0 ) {
                 if ( pad & 0x10 ) {
-                    Menu_OpenHelp( btlCmdCaptions[D_8012F390[menuRing->icon].help],
+                    Menu_OpenHelp( btlCmdCaptions[battleMenuSprites[menuRing->icon].help],
                                    menuState->icon != menuRing->icon
                                        || menuHelp->shown == 0,
                                    24, 190, 272, 32, PANELF_INSTANT );
                 } else if ( menuRing->icon == 4 && noRun ) {
-                    Menu_OpenHelp( btlMessages[noRun == 1 ? BTL_MSG_NO_RUN : BTL_MSG_CANT_RUN], 1, 24, 190, 272, 32,
-                                   PANELF_INSTANT );
+                    Menu_OpenHelp( btlMessages[noRun == 1 ? BTL_MSG_NO_RUN : BTL_MSG_CANT_RUN],
+                                   1, 24, 190, 272, 32, PANELF_INSTANT );
                 } else {
                     Menu_CloseHelp();
                 }
@@ -789,7 +818,7 @@ void func_80090C0C( s32 pad )
             }
             if ( ret & WINR_EXIT ) {
                 Menu_CloseHelp();
-                func_800906C8( other, 3 );
+                Btl_CloseMenu( other, MENUCLOSE_WINDOWS | MENUCLOSE_RINGS );
                 windowStackDepth = 0;
             }
             if ( ret & WINR_OPEN ) {
@@ -808,7 +837,7 @@ void func_80090C0C( s32 pad )
         }
         if ( handled == 0 ) {
             menuRing->state = 1;
-            func_80090624( 1, 1 );
+            Btl_ShowMenuRing( 1, 1 );
         }
         break;
 
@@ -821,7 +850,7 @@ void func_80090C0C( s32 pad )
             Snd_Play( 0 );
         }
         if ( gameSettings.cmdCursorFixed != 0 ) {
-            menuRing->icon = func_80090810( pad, 1 );
+            menuRing->icon = Btl_MoveRingCursor( pad, 1 );
         } else if ( pad & 0x1 ) {
             menuRing->icon = 7;
         } else if ( pad & 0x2 ) {
@@ -842,48 +871,50 @@ void func_80090C0C( s32 pad )
         menuRing->blink = ( menuRing->blink + D_800D300C ) & 0x1F;
         for ( i = 5; i < 10; i++ ) {
             if ( i == menuRing->icon ) {
-                D_8012F390[i].flags |= SPRF_RAISE;
+                battleMenuSprites[i].flags |= SPRF_RAISE;
                 if ( menuRing->blink < 0x10 ) {
-                    Menu_SetSpriteBright( &D_8012F390[i], 0xFF, 0 );
-                    Menu_SetSpriteSize( &D_8012F390[i], D_800D300C + 0x12, D_800D300C + 0x12 );
+                    Menu_SetSpriteBright( &battleMenuSprites[i], 0xFF, 0 );
+                    Menu_SetSpriteSize( &battleMenuSprites[i], D_800D300C + 0x12,
+                                        D_800D300C + 0x12 );
                 }
             } else {
-                Menu_SetSpriteBright( &D_8012F390[i], 0x70, 0 );
+                Menu_SetSpriteBright( &battleMenuSprites[i], 0x70, 0 );
             }
         }
         if ( pad & 0x200000 ) {
-            if ( D_8012F390[menuRing->icon].menu == MENU_DEFEND ) {
+            if ( battleMenuSprites[menuRing->icon].menu == MENU_DEFEND ) {
                 Snd_Play( 1 );
-                switch ( D_800D2F08 ) {
+                switch ( doubleAttackStep ) {
                 case 0:
                     Btl_PickDefend( win, menuState->slot, 1 );
                     break;
                 case 1:
                     Btl_PickDefend( win, menuState->slot, 0 );
-                    D_800D2F08 = 2;
+                    doubleAttackStep = 2;
                     break;
                 case 2:
                     Btl_PickDefend( win, menuState->slot, 2 );
-                    D_800D2F08 = 0;
+                    doubleAttackStep = 0;
                     break;
                 }
                 Menu_CloseHelp();
-                win = &battleMenuWindows[7];
+                win = &battleMenuWindows[MENU_STATUS];
                 windowStackDepth = 0;
                 win->flags &= ~( WINF_SHOWN | WINF_FOCUS );
                 win->dispatch( WINMSG_UPDATE, win );
                 win->dispatch( WINMSG_CLOSE, win );
-                if ( Btl_FindReadyMember( win, menuState->slot + 1, 1 ) == -1 && D_800D2F08 == 0 ) {
+                if ( Btl_FindReadyMember( win, menuState->slot + 1, 1 ) == -1
+                     && doubleAttackStep == 0 ) {
                     Btl_CountMemberDefends( win, menuState->slot );
-                    func_800906C8( win, 7 );
+                    Btl_CloseMenu( win, MENUCLOSE_ALL );
                     break;
                 }
-                func_80090624( 2, 1 );
-                D_800D2AEC = 1;
-                D_800D2AE8 = 1;
+                Btl_ShowMenuRing( 2, 1 );
+                ringRow = 1;
+                ringCol = 1;
                 menuRing->state = 3;
                 menuRing->blink = 0;
-                if ( D_800D2F08 == 0 ) {
+                if ( doubleAttackStep == 0 ) {
                     Btl_CountMemberDefends( win, menuState->slot );
                     menuState->slot = Btl_FindReadyMember( win, menuState->slot + 1, 1 );
                     Btl_ClearCmds( win, 4, partyList.ids[menuState->slot] );
@@ -891,7 +922,7 @@ void func_80090C0C( s32 pad )
                 } else {
                     Btl_ClearCmd( win, 4, partyList.ids[menuState->slot], 0 );
                 }
-                win = &battleMenuWindows[7];
+                win = &battleMenuWindows[MENU_STATUS];
                 win->flags = WINF_SHOWN | WINF_FOCUS;
                 win->dispatch( WINMSG_OPEN, win );
             } else if ( menuRing->icon == 6 && ctx->party->unit[id].forceCost ) {
@@ -902,25 +933,25 @@ void func_80090C0C( s32 pad )
                 Menu_CloseHelp();
                 menuRing->state = 4;
                 D_800D2C50 |= 0x8000000;
-                func_80090624( 2, 0 );
-                switch ( D_8012F390[menuRing->icon].menu ) {
-                case 1:
-                    win = &battleMenuWindows[1];
+                Btl_ShowMenuRing( 2, 0 );
+                switch ( battleMenuSprites[menuRing->icon].menu ) {
+                case MENU_ITEM:
+                    win = &battleMenuWindows[MENU_ITEM];
                     break;
-                case 3:
-                    win = &battleMenuWindows[3];
+                case MENU_SKILL:
+                    win = &battleMenuWindows[MENU_SKILL];
                     break;
-                case 10:
-                    win = &battleMenuWindows[10];
+                case MENU_FORCE:
+                    win = &battleMenuWindows[MENU_FORCE];
                     break;
-                case 60:
-                    win = &battleMenuWindows[8];
+                case MENU_ATTACK:
+                    win = &battleMenuWindows[BTLWIN_MONSTERS];
                     break;
                 }
-                win->menu = D_8012F390[menuRing->icon].menu;
+                win->menu = battleMenuSprites[menuRing->icon].menu;
                 win->flags = WINF_SHOWN | WINF_FOCUS | 0x200;
                 win->dispatch( WINMSG_OPEN, win );
-                win = &battleMenuWindows[7];
+                win = &battleMenuWindows[MENU_STATUS];
                 win->flags &= ~WINF_FOCUS;
                 win->dispatch( WINMSG_UPDATE, win );
                 break;
@@ -928,18 +959,18 @@ void func_80090C0C( s32 pad )
         }
         if ( pad & 0x80000 ) {
             Menu_CloseHelp();
-            if ( ctx->party->unit[id].forceCost && D_800D2F08 != 2 ) {
+            if ( ctx->party->unit[id].forceCost && doubleAttackStep != 2 ) {
                 Btl_ClearCmds( win, 4, partyList.ids[menuState->slot] );
                 Btl_CancelForce( win, 4, partyList.ids[menuState->slot] );
-                D_800D2F08 = 0;
+                doubleAttackStep = 0;
             } else if ( Btl_FindReadyMember( win, menuState->slot - 1, -1 ) == -1
-                        && D_800D2F08 == 0 ) {
+                        && doubleAttackStep == 0 ) {
                 Snd_Play( 2 );
-                func_80090624( 1, 1 );
-                func_80090624( 2, 0 );
-                win = &battleMenuWindows[7];
-                D_800D2AEC = 1;
-                D_800D2AE8 = 1;
+                Btl_ShowMenuRing( 1, 1 );
+                Btl_ShowMenuRing( 2, 0 );
+                win = &battleMenuWindows[MENU_STATUS];
+                ringRow = 1;
+                ringCol = 1;
                 menuRing->state = 1;
                 menuRing->icon = 0;
                 menuRing->blink = 0;
@@ -948,24 +979,24 @@ void func_80090C0C( s32 pad )
                 win->dispatch( WINMSG_CLOSE, win );
                 break;
             } else {
-                func_80090624( 2, 1 );
-                win = &battleMenuWindows[7];
-                D_800D2AEC = 1;
-                D_800D2AE8 = 1;
+                Btl_ShowMenuRing( 2, 1 );
+                win = &battleMenuWindows[MENU_STATUS];
+                ringRow = 1;
+                ringCol = 1;
                 menuRing->state = 3;
                 menuRing->blink = 0;
                 win->flags &= ~( WINF_SHOWN | WINF_FOCUS );
                 win->dispatch( WINMSG_UPDATE, win );
                 win->dispatch( WINMSG_CLOSE, win );
-                if ( D_800D2F08 != 0 ) {
+                if ( doubleAttackStep != 0 ) {
                     Btl_ClearCmd( win, 4, partyList.ids[menuState->slot], 1 );
-                    D_800D2F08 = 1;
+                    doubleAttackStep = 1;
                 } else {
                     menuState->slot = Btl_FindReadyMember( win, menuState->slot - 1, -1 );
                     Btl_ClearCmds( win, 4, partyList.ids[menuState->slot] );
                     Btl_CancelForce( win, 4, partyList.ids[menuState->slot] );
                 }
-                win = &battleMenuWindows[7];
+                win = &battleMenuWindows[MENU_STATUS];
                 win->flags = WINF_SHOWN | WINF_FOCUS;
                 win->dispatch( WINMSG_OPEN, win );
                 break;
@@ -976,7 +1007,7 @@ void func_80090C0C( s32 pad )
         }
         if ( menuHelp->shown >= 0 ) {
             if ( pad & 0x10 ) {
-                Menu_OpenHelp( btlCmdCaptions[D_8012F390[menuRing->icon].help],
+                Menu_OpenHelp( btlCmdCaptions[battleMenuSprites[menuRing->icon].help],
                                menuState->icon != menuRing->icon || menuHelp->shown == 0,
                                24, 190, 272, 32, PANELF_INSTANT );
             } else if ( menuRing->icon == 6 && ctx->party->unit[id].forceCost ) {
@@ -987,7 +1018,7 @@ void func_80090C0C( s32 pad )
         }
         // fall through
     case 4:
-        D_800D2F28 = 0;
+        pickingTarget = 0;
         handled = 0;
         for ( i = 0; i < windowCount; i++ ) {
             j = windowOrder[i];
@@ -1047,54 +1078,55 @@ void func_80090C0C( s32 pad )
             if ( ret & WINR_ACTION ) {
                 switch ( win->menu ) {
                 case 0:
-                case 10:
+                case MENU_FORCE:
                     break;
-                case 60:
-                    switch ( D_800D2F08 ) {
+                case MENU_ATTACK:
+                    switch ( doubleAttackStep ) {
                     case 0:
                         Btl_PickAttack( win, menuState->slot, 1 );
                         break;
                     case 1:
                         Btl_PickAttack( win, menuState->slot, 0 );
-                        D_800D2F08 = 2;
+                        doubleAttackStep = 2;
                         break;
                     case 2:
                         Btl_PickAttack( win, menuState->slot, 2 );
-                        D_800D2F08 = 0;
+                        doubleAttackStep = 0;
                         break;
                     }
                     break;
-                case 1:
-                    if ( D_800D2F08 == 1 ) {
-                        D_800D2F08 = 2;
+                case MENU_ITEM:
+                    if ( doubleAttackStep == 1 ) {
+                        doubleAttackStep = 2;
                     } else {
-                        D_800D2F08 = 0;
+                        doubleAttackStep = 0;
                     }
                     break;
-                case 3:
-                    if ( D_800D2F08 == 1 ) {
-                        D_800D2F08 = 2;
+                case MENU_SKILL:
+                    if ( doubleAttackStep == 1 ) {
+                        doubleAttackStep = 2;
                     } else {
-                        D_800D2F08 = 0;
+                        doubleAttackStep = 0;
                     }
                     break;
                 }
-                if ( Btl_FindReadyMember( win, menuState->slot + 1, 1 ) == -1 && D_800D2F08 == 0 ) {
+                if ( Btl_FindReadyMember( win, menuState->slot + 1, 1 ) == -1
+                     && doubleAttackStep == 0 ) {
                     Btl_CountMemberDefends( win, menuState->slot );
-                    func_800906C8( win, 7 );
+                    Btl_CloseMenu( win, MENUCLOSE_ALL );
                 } else {
-                    func_80090624( 2, 1 );
-                    win = &battleMenuWindows[0];
+                    Btl_ShowMenuRing( 2, 1 );
+                    win = &battleMenuWindows[BTLWIN_PARTY];
                     win->flags = WINF_SHOWN;
                     win->dispatch( WINMSG_OPEN, win );
-                    win = &battleMenuWindows[8];
+                    win = &battleMenuWindows[BTLWIN_MONSTERS];
                     win->flags = WINF_SHOWN;
                     win->dispatch( WINMSG_OPEN, win );
-                    D_800D2AEC = 1;
-                    D_800D2AE8 = 1;
+                    ringRow = 1;
+                    ringCol = 1;
                     menuRing->state = 3;
                     menuRing->blink = 0;
-                    if ( D_800D2F08 == 0 ) {
+                    if ( doubleAttackStep == 0 ) {
                         Btl_CountMemberDefends( win, menuState->slot );
                         menuState->slot = Btl_FindReadyMember( win, menuState->slot + 1, 1 );
                         Btl_ClearCmds( win, 4, partyList.ids[menuState->slot] );
@@ -1102,7 +1134,7 @@ void func_80090C0C( s32 pad )
                     } else {
                         Btl_ClearCmd( win, 4, partyList.ids[menuState->slot], 0 );
                     }
-                    win = &battleMenuWindows[7];
+                    win = &battleMenuWindows[MENU_STATUS];
                     win->flags = WINF_SHOWN | WINF_FOCUS;
                     win->dispatch( WINMSG_OPEN, win );
                 }
@@ -1111,10 +1143,10 @@ void func_80090C0C( s32 pad )
             break;
         }
         if ( handled == 0 ) {
-            func_80090624( 2, 1 );
+            Btl_ShowMenuRing( 2, 1 );
             menuRing->state = 3;
             menuRing->blink = 0;
-            win = &battleMenuWindows[7];
+            win = &battleMenuWindows[MENU_STATUS];
             win->flags = WINF_SHOWN | WINF_FOCUS;
             win->dispatch( WINMSG_OPEN, win );
         }
@@ -1122,14 +1154,17 @@ void func_80090C0C( s32 pad )
     }
 }
 
+/* ===== The monsters' window ===== */
+
 /*
 ================
-func_80092928
+Btl_MonsterWinOpen
 
-Window handler 1 (open)
+WINMSG_OPEN: lists the monsters (Btl_ListMonsters), one entry each, or with flag 0x800 the groups;
+with window flag 0x100 mode 800 picks a member, with 0x200 mode 802 picks a target
 ================
 */
-void func_80092928( menuWindow_t *win )
+void Btl_MonsterWinOpen( menuWindow_t *win )
 {
     btlCtx_t *ctx;
 
@@ -1146,42 +1181,44 @@ void func_80092928( menuWindow_t *win )
         win->cursor[1] = 0;
     }
     if ( !( win->flags & 0x800 ) ) {
-        D_800D2AF4 = D_800D2AF0 = Btl_CountMonsters();
+        monsterWinRows = monsterWinCount = Btl_CountMonsters();
     } else {
-        D_800D2AF4 = 4;
-        D_800D2AF0 = ctx->groups.count;
+        monsterWinRows = 4;
+        monsterWinCount = ctx->groups.count;
     }
-    Btl_ListMonsters( D_800D2AF8, D_800D2B00, ctx );
-    Menu_OpenWindow( win, D_800D2AF0_panels, 0 );
+    Btl_ListMonsters( monsterWinGroups, monsterWinSlots, ctx );
+    Menu_OpenWindow( win, btlMonsterWinPanels, 0 );
 }
 
 /*
 ================
-func_80092A10
+Btl_MonsterWinClose
 
-Window handler 2 (release): releases the window (no panels)
+WINMSG_CLOSE: releases the window (no panels)
 ================
 */
-void func_80092A10( menuWindow_t *win )
+void Btl_MonsterWinClose( menuWindow_t *win )
 {
-    Menu_CloseWindow( win, D_800D2AF0_panels, 0 );
+    Menu_CloseWindow( win, btlMonsterWinPanels, 0 );
 }
 
 /*
 ================
-func_80092A38
+Btl_MonsterWinUpdate
 
-Window handler 3 (update): modes 800/801 pick a party slot, 802/803 a second one (as 827E4's
-Btl_PartyWinUpdate, with this window's D_800D2AF0 x D_800D2AF4 grid and Btl_PickMonsterTarget)
+WINMSG_UPDATE: mode 802 moves the second cursor (menuState target) over the monsters or groups and
+makes the pick for the Force, Skill or Attack command (Btl_PickMonsterTarget), 803 waits; Cecilia's
+Dual Cast opens her skill window a second time with flag 0x1000. Modes 800 and 801 are those of
+the party window (827E4's Btl_PartyWinUpdate, 900 and 901): the member whose window opens
 ================
 */
-s32 func_80092A38( menuWindow_t *win )
+s32 Btl_MonsterWinUpdate( menuWindow_t *win )
 {
     btlCtx_t *ctx;
     s32 id;
     s32 result;
 
-    D_800D2F28 = 1;
+    pickingTarget = 1;
     id = partyList.ids[menuState->slot];
     ctx = btlCtx;
     D_800D2C50 |= 0x02000000;
@@ -1189,22 +1226,22 @@ s32 func_80092A38( menuWindow_t *win )
     switch ( win->mode ) {
     case 800:
         menuState->slot = win->cursor[0];
-        switch ( Menu_MoveCursor( win, D_800D2AF0, D_800D2AF4, 1, 0 ) ) {
+        switch ( Menu_MoveCursor( win, monsterWinCount, monsterWinRows, 1, 0 ) ) {
         case CURSOR_PICK:
-            D_800D2F28 = 0;
+            pickingTarget = 0;
             D_800D2C50 &= ~0x02000000;
             switch ( win->menu ) {
             case MENU_SKILL:
-                result = WINR_OPEN | 3;
+                result = WINR_OPEN | MENU_SKILL;
                 break;
             case MENU_EQUIP:
-                result = WINR_OPEN | 4;
+                result = WINR_OPEN | MENU_EQUIP;
                 break;
             case MENU_AUTO_BATTLE:
-                result = WINR_OPEN | 6;
+                result = WINR_OPEN | MENU_AUTO_BATTLE;
                 break;
             case MENU_STATUS:
-                result = WINR_OPEN | 7;
+                result = WINR_OPEN | MENU_STATUS;
                 break;
             default:
                 result = WINR_ACTION;
@@ -1215,7 +1252,7 @@ s32 func_80092A38( menuWindow_t *win )
             }
             break;
         case CURSOR_CANCEL:
-            D_800D2F28 = 0;
+            pickingTarget = 0;
             win->mode = 0;
             D_800D2C50 &= ~0x02000000;
             result = WINR_BACK;
@@ -1229,9 +1266,9 @@ s32 func_80092A38( menuWindow_t *win )
         break;
     case 802:
         menuState->target = win->cursor[1];
-        switch ( Menu_MoveCursor( win, D_800D2AF0, D_800D2AF4, 1, 1 ) ) {
+        switch ( Menu_MoveCursor( win, monsterWinCount, monsterWinRows, 1, 1 ) ) {
         case CURSOR_PICK:
-            D_800D2F28 = 0;
+            pickingTarget = 0;
             win->mode = 803;
             D_800D2C50 &= ~0x02000000;
             result = WINR_ACTION | WINR_EXIT;
@@ -1239,25 +1276,29 @@ s32 func_80092A38( menuWindow_t *win )
             case MENU_FORCE:
                 if ( id == CHAR_CECILIA && ctx->party->unit[CHAR_CECILIA].force == FORCE_DUAL_CAST
                      && !( win->flags & 0x1000 ) ) {
-                    result = WINR_OPEN | 0x1200 | 3;
-                    Btl_PickMonsterTarget( win, D_800D2AF8, D_800D2B00, menuState->slot, 1 );
+                    result = WINR_OPEN | 0x1200 | MENU_SKILL;
+                    Btl_PickMonsterTarget( win, monsterWinGroups, monsterWinSlots,
+                                           menuState->slot, 1 );
                 } else {
-                    Btl_PickMonsterTarget( win, D_800D2AF8, D_800D2B00, menuState->slot, 0 );
+                    Btl_PickMonsterTarget( win, monsterWinGroups, monsterWinSlots,
+                                           menuState->slot, 0 );
                 }
                 break;
             case MENU_SKILL:
             case MENU_ATTACK:
-                if ( D_800D2F08 == 1 ) {
-                    Btl_PickMonsterTarget( win, D_800D2AF8, D_800D2B00, menuState->slot, 1 );
+                if ( doubleAttackStep == 1 ) {
+                    Btl_PickMonsterTarget( win, monsterWinGroups, monsterWinSlots,
+                                           menuState->slot, 1 );
                 } else {
-                    Btl_PickMonsterTarget( win, D_800D2AF8, D_800D2B00, menuState->slot, 0 );
+                    Btl_PickMonsterTarget( win, monsterWinGroups, monsterWinSlots,
+                                           menuState->slot, 0 );
                 }
                 break;
             }
             break;
         case CURSOR_CANCEL:
             result = WINR_BACK;
-            D_800D2F28 = 0;
+            pickingTarget = 0;
             D_800D2C50 &= ~0x02000000;
             menuState->target = -1;
             win->mode = 0;
@@ -1279,13 +1320,13 @@ s32 func_80092A38( menuWindow_t *win )
 
 /*
 ================
-func_80092E0C
+Btl_MonsterWinDraw
 
-Window handler 4 (draw): the groups' names and sizes, the cursor box of modes 800-802 and the
-cursor sprites over the units it points at
+WINMSG_DRAW: the groups' names and sizes, the cursor box of modes 800-802 and the target cursors
+over the monsters it points at (Btl_DrawTargetCursor)
 ================
 */
-s32 func_80092E0C( menuWindow_t *win, u_long *ot )
+s32 Btl_MonsterWinDraw( menuWindow_t *win, u_long *ot )
 {
     btlCtx_t *ctx;
     menuPanel_t *panel;
@@ -1336,7 +1377,7 @@ s32 func_80092E0C( menuWindow_t *win, u_long *ot )
             } else if ( win->flags & 0x800 ) {
                 Menu_DrawCursor( 8, win->cursor[1] * 12 + 9, 96, 12, 2 );
             } else {
-                Menu_DrawCursor( 8, D_800D2AF8[win->cursor[1]] * 12 + 9, 96, 12, 2 );
+                Menu_DrawCursor( 8, monsterWinGroups[win->cursor[1]] * 12 + 9, 96, 12, 2 );
             }
         }
     }
@@ -1374,8 +1415,8 @@ s32 func_80092E0C( menuWindow_t *win, u_long *ot )
                     Btl_DrawTargetCursor( ot, panel, ctx->groups.group[g].unit[s].objId, -1 );
                 }
             } else {
-                g = ctx->groups.ids[D_800D2AF8[win->cursor[1]]];
-                s = ctx->groups.group[g].ids[D_800D2B00[win->cursor[1]]];
+                g = ctx->groups.ids[monsterWinGroups[win->cursor[1]]];
+                s = ctx->groups.group[g].ids[monsterWinSlots[win->cursor[1]]];
                 Btl_DrawTargetCursor( ot, panel, ctx->groups.group[g].unit[s].objId, -1 );
             }
         }
@@ -1385,12 +1426,13 @@ s32 func_80092E0C( menuWindow_t *win, u_long *ot )
 
 /*
 ================
-func_800933A8
+Btl_MonsterWindow
 
-Window message dispatcher: runs handler msg of D_800CA458 (no panels, no rects)
+battleMenuWindows[8]'s dispatcher: runs handler msg of btlMonsterWinHandlers (no panels, no
+rects)
 ================
 */
-void func_800933A8( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Btl_MonsterWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800CA458[msg]( win, arg2, arg3, D_800D2AF0_panels, D_800CA458_rects, 0, 8 );
+    btlMonsterWinHandlers[msg]( win, arg2, arg3, btlMonsterWinPanels, btlMonsterWinRects, 0, 8 );
 }

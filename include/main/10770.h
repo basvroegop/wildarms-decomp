@@ -31,7 +31,7 @@ typedef struct {
 // The text spacing at 0x800D2554 (.sdata: 8, then 10; placeholder names, R7). An aggregate:
 // retail keeps the stores of unk_0 above loads through struct pointers (Btl_DrawPartyStatus,
 // Menu_ToolsWinDraw), which GCC 2.7 does only for an in-struct object; a scalar's store moves past
-// them. The colour textColour after it is not a member: as one, it moves func_800AE594's load.
+// them. The colour textColour after it is not a member: as one, it moves Menu_DrawReload's load.
 // Whether this is a struct or an s16[2], and where the aggregate starts, the bytes do not say
 typedef struct {
     s16     unk_0;                  // pixels per character (negative: double-byte; 41554)
@@ -60,7 +60,7 @@ extern RECT             D_800D2548;         // .sdata: the texture window of Sys
                                             // draw mode (53710)
 extern s32              textColour;         // .sdata: text colour
 extern char             *D_800D2564;        // .sdata: the default text (Menu_DrawText)
-extern s32              D_800D255C;         // .sdata
+extern s32              dimTextColour;         // .sdata
 extern s32              D_800D2C50;         // system flags
 extern u8               sndFlags;           // the Sound page's switches: SNDF_SE, SNDF_BGM
                                             // (51BE4.h; soundSwitchLabels)

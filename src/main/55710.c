@@ -1584,7 +1584,7 @@ void Btl_Draw( u_long **ot, s32 buf )
             Btl_DrawField( ot, buf, &v, &out );
         }
         Btl_DrawAnimObjs( ot, buf, &v, &out );
-        func_800903C0( ot, buf );
+        Btl_RunStateEffects( ot, buf );
         Btl_DrawBoxes( ctx, ot, buf );
         Btl_DrawNums( ctx, ot, buf );
         Btl_MulMovePos( &ctx->cam.moves[CAM_EYE], 0x100 );
@@ -1717,7 +1717,7 @@ D_800D2EB6 + 5 to 0x8017C000. With sysFlags bit 0x80 the file is read from the d
 per call (Btl_StepRead; kind 1 by its own state btlLoadState), and kind 10 * k first polls the
 read in progress; without it kind 10 * k copies the file from the development kit's memory at
 0x80200000.. or reads it by name (Cd_ReadHost). cont 0 starts a new read. Returns 1 once
-the file is in; func_80090540 runs when a kind 6 or 7 read has just finished
+the file is in; Btl_CueSkillSound runs when a kind 6 or 7 read has just finished
 ================
 */
 s32 Btl_LoadFile( s32 kind, s32 cont )
@@ -1843,10 +1843,10 @@ s32 Btl_LoadFile( s32 kind, s32 cont )
         if ( sysFlags & SYSF_FILES ) {
             done = Btl_StepRead( 1, BIN_CDGD, n, (u_long *)0x801A3000, 0x2D000 );
             if ( readState == 99 && state != readState ) {
-                func_80090540();
+                Btl_CueSkillSound();
             }
         } else if ( kind == 60 ) {
-            func_80090540();
+            Btl_CueSkillSound();
         }
         break;
     case 70:
@@ -1861,10 +1861,10 @@ s32 Btl_LoadFile( s32 kind, s32 cont )
         if ( sysFlags & SYSF_FILES ) {
             done = Btl_StepRead( 1, D_800D2EB6 + BIN_CDEF, n, (u_long *)0x8017C000, 0x7000 );
             if ( readState == 99 && state != readState ) {
-                func_80090540();
+                Btl_CueSkillSound();
             }
         } else if ( kind == 70 ) {
-            func_80090540();
+            Btl_CueSkillSound();
         }
         break;
     }

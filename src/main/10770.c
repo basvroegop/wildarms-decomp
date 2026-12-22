@@ -15,7 +15,7 @@ RECT            D_800D2548 = { 0, 0, 0, 0 };
 s32             D_800D2550 = 0;
 unk800D2554_t   textSpacing = { 8, 10 };
 s32             textColour = 1;
-s32             D_800D255C = 6;
+s32             dimTextColour = 6;
 char            D_800D2560[] = "";
 char            *D_800D2564 = D_800D2560;
 char            D_800D2568[] = ".BIN";
@@ -258,7 +258,7 @@ void func_80021904( void )
     Menu_ClearWindows();
     Menu_ClearSprites();
     Menu_InitMainMenu();
-    func_80090A9C();
+    Btl_InitMenu();
     Menu_InitScreens();
     Btl_Init();
     Fld_ResetWindows();
@@ -342,7 +342,7 @@ void func_8002198C( void )
         Fld_Init( 0 );
         switch ( D_800D2C5E ) {
         case 1:
-            func_800A73A0();
+            Game_RestoreSave();
             D_800D2C5E = 0;
             Game_SetFlag( 0x1FE );
             break;
@@ -522,7 +522,7 @@ void main( void )
                         rand();
                         if ( !( D_800D2C50 & 0x20000000 ) ) {
                             if ( D_800D2C5E == 1 ) {
-                                gameState.map = func_800A7910();
+                                gameState.map = Game_GetSavedMap();
                             }
                             if ( D_800D2C5E == 2 ) {
                                 D_800D2DE0 = 1;
@@ -553,7 +553,7 @@ void main( void )
                     pad = Fld_RunScript( pad );
                     pad = Menu_RunMainMenu( pad );
                     pad = Menu_RunPartyMenu( pad );
-                    func_80090C0C( pad );
+                    Btl_RunMenu( pad );
                     func_80022E0C( D_80104F00.unk_8 );
                     pad = Fld_PlayerFrame( pad );
                     encountersOn = Fld_GetRect( currentRect )->encounters;

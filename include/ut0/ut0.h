@@ -72,16 +72,16 @@ typedef struct {
                                             // (Card_DrawSaveScreen)
 } cardSave_t;
 
-// A 4-bit 16 x 16 icon in the icon editor's buffers: as words for func_800A7318/func_800A735C, and as
-// bytes, 8 a row, two pixels each (the low nibble is the left pixel), for Menu_EditorInput's edits
-// (placeholder names, R7)
+// A 4-bit 16 x 16 icon in the icon editor's buffers: as words for Gfx_LoadImage/Gfx_StoreImage, and
+// as bytes, 8 a row, two pixels each (the low nibble is the left pixel), for Menu_EditorInput's
+// edits (placeholder names, R7)
 typedef union {
     u_long              w[0x20];
     u8                  px[0x80];
 } cardIcon_t;
 
 // The primitives of the memory card screens and the editors, per frame buffer, in the data
-// block D_80110630 (Card_SetupPrims sets them up; placeholder names, R7)
+// block workBuffer (Card_SetupPrims sets them up; placeholder names, R7)
 typedef struct {
     POLY_FT4            unk_0[2];
     POLY_FT4            unk_50[2];
@@ -116,10 +116,10 @@ typedef struct {
     u8                  icon[3][0x80];      // and its 4 x 0x30 image, three frames
 } cardHeader_t;
 
-// The save data in the block D_80110630: the save file after its header, 0x1E00 bytes
+// The save data in the block workBuffer: the save file after its header, 0x1E00 bytes
 // (CARD_BLOCK_SIZE - CARD_HEADER_SIZE)
-// (Card_Save writes it; main's func_800A73A0 reads it back with the same offsets; invented names,
-// R7)
+// (Card_Save writes it; main's Game_RestoreSave reads it back with the same offsets; invented
+// names, R7)
 typedef struct {
     u_long              image[0x80];        // the save's image, 8 x 32 (VRAM 0x382, 0x108)
     u_long              imageClut[8];       // and its CLUT (0x3D0, 0x100)
@@ -136,12 +136,12 @@ typedef struct {
     s32                 unk_1938[40];       // gameFlags
     u_long              unk_19D8[0x80];     // D_8010DFB8
     s32                 unk_1BD8[20][2];    // padActionMasks
-    u8                  unk_1C78[0x5A];     // D_80019A98
+    u8                  runnerNames[0x5A];  // runnerNames
     u8                  unk_1CD2[0x12C];    // cleared
 } saveData_t;
 
-// The save data block D_800D3000 (= D_80110630) as save data
-#define SAVE_DATA       ( (saveData_t *)D_800D3000 )
+// The save data block saveBlock (= workBuffer) as save data
+#define SAVE_DATA       ( (saveData_t *)saveBlock )
 
 // A sprite: its screen rectangle and its texture position (invented name, R7)
 typedef struct {

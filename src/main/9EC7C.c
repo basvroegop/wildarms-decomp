@@ -12,7 +12,7 @@ UnkFx_800AF9F4      *D_800D2E70;    /* .sbss common */
 ================
 func_800AF89C
 
-Sets up the 16 semi-transparent 2x2 tiles of D_80104B88 (the last one red, the others grey) and
+Sets up the 16 semi-transparent 2x2 tiles of mapDots (the last one red, the others grey) and
 opens the panel at 96, 56, 48 x 48. arg0, the menu stack's second argument (Menu_EnterScreen passes
 it in $a0), is not used
 ================
@@ -22,7 +22,7 @@ void func_800AF89C( s32 arg0 )
     TILE *tile;
     s32 i;
 
-    for ( i = 0, tile = D_80104B88; i < 16; i++, tile++ ) {
+    for ( i = 0, tile = mapDots; i < 16; i++, tile++ ) {
         SetTile( tile );
         SetSemiTrans( tile, 1 );
         SetShadeTex( tile, 0 );
@@ -34,23 +34,23 @@ void func_800AF89C( s32 arg0 )
             setRGB0( tile, 0x80, 0x80, 0x80 );
         }
     }
-    D_800D29B4.x = 96;
-    D_800D29B4.y = 56;
-    D_800D29B4.w = 48;
-    D_800D29B4.h = 48;
-    Menu_OpenPanel( &D_800DFF40, &D_800D29B4, PANELF_NO_BODY | PANELF_INSTANT );
+    screenPanelRect.x = 96;
+    screenPanelRect.y = 56;
+    screenPanelRect.w = 48;
+    screenPanelRect.h = 48;
+    Menu_OpenPanel( &screenPanel, &screenPanelRect, PANELF_NO_BODY | PANELF_INSTANT );
 }
 
 /*
 ================
 func_800AF9A0
 
-Closes the panel D_800DFF40
+Closes the panel screenPanel
 ================
 */
 void func_800AF9A0( void )
 {
-    Menu_ClosePanel( &D_800DFF40 );
+    Menu_ClosePanel( &screenPanel );
 }
 
 /*
@@ -186,7 +186,7 @@ void func_800AFD9C( s32 i )
 ================
 func_800AFFAC
 
-Sets up the letter effect: its work area in the buffer D_80110630 (no rotation, 0x200 deep,
+Sets up the letter effect: its work area in the buffer workBuffer (no rotation, 0x200 deep,
 scale 1), the 48 letters (func_800AFD9C) and their quads in both draw buffers
 ================
 */
@@ -197,7 +197,7 @@ void func_800AFFAC( void )
     s32 buf;
     s32 i;
 
-    fx = (UnkFx_800AF9F4 *)D_80110630;
+    fx = (UnkFx_800AF9F4 *)workBuffer;
     D_800D2E70 = fx;
     fx->rot.vx = 0;
     fx->rot.vy = 0;
@@ -288,7 +288,7 @@ void func_800B00C0( s32 done )
 ================
 func_800B02A0
 
-Draws the list window: the title D_80019AF2, then five rows of a name (D_80019A98, 18 bytes
+Draws the list window: the title runnersTitle, then five rows of a name (runnerNames, 18 bytes
 each) and "No%d  %02d:%02d.%d", a rank (equal times share it) and a time in frames as
 minutes, seconds and tenths; the row of script variable 9 blinks
 ================
@@ -304,9 +304,9 @@ void func_800B02A0( u_long *ot )
     s32 y;
     s32 i;
 
-    Menu_SetDrawTarget( ot, &D_800DFF40 );
+    Menu_SetDrawTarget( ot, &screenPanel );
     textSpacing.unk_0 = 8;
-    Menu_Printf( 96, 8, 3, 0, D_80019AF2 );
+    Menu_Printf( 96, 8, 3, 0, runnersTitle );
     rank = 1;
     for ( i = 0, y = 32; i < 5; y += 16, i++ ) {
         min = D_8010DFB8.unk_130[i] / 60 / 60;
@@ -326,7 +326,7 @@ void func_800B02A0( u_long *ot )
             x = D_800D2B88->unk_2;
         }
         textSpacing.unk_0 = -8;
-        Menu_Printf( x + 0x70, y, colour, 0, "%s", &D_80019A98[i * 18] );
+        Menu_Printf( x + 0x70, y, colour, 0, "%s", &runnerNames[i * 18] );
         textSpacing.unk_0 = 8;
         Menu_Printf( x, y, colour, 0, "No%d  %02d:%02d.%d", rank, min, sec, tenth );
     }
@@ -337,7 +337,7 @@ void func_800B02A0( u_long *ot )
 ================
 func_800B04FC
 
-Sets up the list window: its work area in the buffer D_80110630 (the rows start at x -0xB0 and
+Sets up the list window: its work area in the buffer workBuffer (the rows start at x -0xB0 and
 0x140, the highlight on script variable 9) and the panel at 0, 56, 32 x 32
 ================
 */
@@ -345,29 +345,29 @@ void func_800B04FC( void )
 {
     UnkList_800B02A0 *list;
 
-    list = (UnkList_800B02A0 *)D_80110630;
+    list = (UnkList_800B02A0 *)workBuffer;
     D_800D2B88 = list;
     list->unk_0 = -0xB0;
     list->unk_2 = 0x140;
     list->unk_4 = 0;
     list->unk_6 = D_8010DFB8.unk_0[9].n;
-    D_800D29B4.x = 0;
-    D_800D29B4.y = 56;
-    D_800D29B4.w = 32;
-    D_800D29B4.h = 32;
-    Menu_OpenPanel( &D_800DFF40, &D_800D29B4, PANELF_INSTANT );
+    screenPanelRect.x = 0;
+    screenPanelRect.y = 56;
+    screenPanelRect.w = 32;
+    screenPanelRect.h = 32;
+    Menu_OpenPanel( &screenPanel, &screenPanelRect, PANELF_INSTANT );
 }
 
 /*
 ================
 func_800B058C
 
-Closes the panel D_800DFF40
+Closes the panel screenPanel
 ================
 */
 void func_800B058C( void )
 {
-    Menu_ClosePanel( &D_800DFF40 );
+    Menu_ClosePanel( &screenPanel );
 }
 
 /*

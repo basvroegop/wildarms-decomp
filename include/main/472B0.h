@@ -90,7 +90,7 @@ void Menu_PlacePanels( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 
 s32  Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx ); // CURSOR_*
 s32  Menu_NextIndex( s32 slot, s32 count );
 s32  Menu_PrevIndex( s32 slot, s32 count );
-// in 4F968's window handler table D_800C8AFC (menuWindowHandler_t)
+// in 4F968's window handler table optionPageWinHandlers (menuWindowHandler_t)
 void Menu_WinSetup( menuPanel_t *base, s32 arg1, s32 arg2, menuPanel_t *panels, RECT *rects,
                     s32 count, s32 arg6 );
 void Menu_WinDrawPanels( menuWindow_t *win, u_long *ot, s32 arg2, menuPanel_t *panels,
