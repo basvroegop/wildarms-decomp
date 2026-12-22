@@ -600,12 +600,14 @@ void Menu_ShopBuyInput( s32 pad )
                 max = 0;
                 for ( i = 0; i < 3; i++ ) {
                     if ( gameState.party.ids[i] != -1 ) {
-                        for ( slot = 0; slot < 5; slot++ )
+                        for ( slot = 0; slot < 5; slot++ ) {
                             if ( ( itemDefs[id].slots >> ( 4 - slot ) ) & 1 ) {
-                                if ( ( itemDefs[id].chars >> gameState.party.ids[i] ) & 1 )
+                                if ( ( itemDefs[id].chars >> gameState.party.ids[i] ) & 1 ) {
                                     max = 1;
+                                }
                                 break;
                             }
+                        }
                     }
                 }
                 if ( max == 1 ) {

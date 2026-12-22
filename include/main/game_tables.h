@@ -254,8 +254,8 @@ typedef struct {
                                    UST_NULLIFY ("Shadow Bind"); of FASTDRAW_BLAST_CHARGE an
                                    amount (8CCB8) */
     u8  chance;                 /* out of 100 (Btl_Chance, Btl_FastDrawChance) */
-    u8  unk_8;                  /* 100, but 50 for FASTDRAW_SLASH_RAVE: its chance of each further
-                                   hit; func_8009E090 returns it for any */
+    u8  hitChance;              /* 100, but 50 for FASTDRAW_SLASH_RAVE: its chance of each further
+                                   hit (Btl_RollSlashRaveHit) */
     u8  unk_9;
     u8  sound;                  /* as armDef_t.sound */
     u8  unk_B;

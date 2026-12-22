@@ -1376,6 +1376,8 @@ s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
 /*
 ================
 func_8008A668
+
+The sum of its last two arguments; no caller
 ================
 */
 s32 func_8008A668( s32 arg0, s32 arg1, s32 arg2, s32 arg3 )

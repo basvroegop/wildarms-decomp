@@ -398,6 +398,8 @@ int main( int argc, char **argv )
 /*
 ================
 func_8015E25C
+
+Returns 0; no caller found
 ================
 */
 s32 func_8015E25C( void )

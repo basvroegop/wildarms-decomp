@@ -139,9 +139,9 @@ Fld_RunMapProgram
 
 Runs the map's exec (fldMap.exec) with argc 0 and main()'s OTs as argv, on the
 scratchpad stack, for each progRecs record in use, after filling in mapIface (the system
-flags, buf, the actors, the rectangle the view is in, func_8002652C's result); then the setup
-the program asked for (Fld_DoMapRequests) and the record's animation. Not while runFlags has
-0x40000100
+flags, buf, the actors, the rectangle the view is in, the pad's actions); then the setup the
+program asked for (Fld_DoMapRequests) and the record's animation. Not while runFlags has
+RUNF_FIELD_HELD or RUNF_BATTLE
 ================
 */
 void Fld_RunMapProgram( u_long **ot, s32 buf )
@@ -155,7 +155,7 @@ void Fld_RunMapProgram( u_long **ot, s32 buf )
         mapIface.buf = buf;
         mapIface.actorCount = actorCount;
         mapIface.currentRect = currentRect;
-        mapIface.unk_68 = func_8002652C();
+        mapIface.padActions = Sys_GetPadActionsCopy();
         Gfx_SetView( gameState.player->layer->view );
         if ( fldMap.exec != NULL ) {
             for ( rec = progRecs, i = 0; i < 32; i++, rec++ ) {

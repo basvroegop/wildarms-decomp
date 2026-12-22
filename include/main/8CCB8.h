@@ -190,7 +190,7 @@ fastDrawDef_t *Btl_GetFastDrawDef( s32 id );
 s32  Game_IsFastDrawUsable( s32 id );   // flag 0x1 (RUNF_BATTLE) or 0x2 of the record
 s32  Game_GetFastDrawTarget( s32 id );
 s32  Btl_GetFastDrawClass( s32 id );    // the first byte of id's fastDrawDefs record
-s32  func_8009E090( s32 id );           // the unk_8 of id's record
+s32  Btl_GetFastDrawHitChance( s32 id );           // its hitChance
 s32  Btl_CanPayFastDraw( s32 i );
 s32  Btl_PayFastDraw( btlUnit_t *unit, s32 i );
 void func_8009E154( void );                         // empty
@@ -341,6 +341,6 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 );   // id: MSCREEN_*
 void Menu_LeaveScreen( void );
 s32  Menu_ScreenInput( s32 pad );
 void Menu_DrawScreen( u_long **ot, s32 buf );
-void *func_800A72C0( u_long *ot, void *prim );    // returns the next free primitive
+void *Menu_PrintDebug( u_long *ot, void *prim );    // returns the next free primitive
 
 #endif /* MAIN_8CCB8_H */

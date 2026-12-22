@@ -568,7 +568,15 @@ s32 Btl_FxDivideShot( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     return 0;
 }
 
-void func_8017D54C(void) {
+/*
+================
+func_8017D54C
+
+Empty; nothing calls it
+================
+*/
+void func_8017D54C( void )
+{
 }
 
 /*

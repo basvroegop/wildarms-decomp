@@ -344,14 +344,14 @@ s32 Btl_GetFastDrawClass( s32 id )
 
 /*
 ================
-func_8009E090
+Btl_GetFastDrawHitChance
 
-The unk_8 of id's fastDrawDefs record
+The hitChance of id's fastDrawDefs record; only 74684's Btl_MonsterReact calls it, for nothing
 ================
 */
-s32 func_8009E090( s32 id )
+s32 Btl_GetFastDrawHitChance( s32 id )
 {
-    return Btl_GetFastDrawDef( id )->unk_8;
+    return Btl_GetFastDrawDef( id )->hitChance;
 }
 
 /*
@@ -687,7 +687,7 @@ Btl_RollSlashRaveHit
 
 One more hit of "Slash Rave" (invented name, R7; 7762C's Btl_FastDrawTrickster asks for flag
 0x10): the first try (tries 0) resets slashRaveHits and hits at the record's chance, the later
-ones at its unk_8 (Btl_FastDrawChance) up to ten hits; counts the hits
+ones at its hitChance (Btl_FastDrawChance) up to ten hits; counts the hits
 ================
 */
 s32 Btl_RollSlashRaveHit( btlCtx_t *ctx, s32 tries )
@@ -701,7 +701,7 @@ s32 Btl_RollSlashRaveHit( btlCtx_t *ctx, s32 tries )
             result = 1;
         }
     } else if ( slashRaveHits < 10 ) {
-        if ( Btl_FastDrawChance( ctx, 100, fastDrawDefs[FASTDRAW_SLASH_RAVE].unk_8 ) ) {
+        if ( Btl_FastDrawChance( ctx, 100, fastDrawDefs[FASTDRAW_SLASH_RAVE].hitChance ) ) {
             slashRaveHits++;
             result = 1;
         }
@@ -2943,6 +2943,8 @@ s32 Btl_StartDummyDollEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target 
 /*
 ================
 func_800A34B0
+
+Sound 9 and a burst on unit; no caller
 ================
 */
 void func_800A34B0( btlCtx_t *ctx, btlUnit_t *unit )
@@ -4685,12 +4687,13 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
 
 /*
 ================
-func_800A72C0
+Menu_PrintDebug
 
-With RUNF_SCREEN set, adds D_800D292C's text at (12, 16)
+With RUNF_SCREEN set, prints the debug text of the menu screens at (12, 16): empty in retail. The
+menu screens' side of Btl_PrintCamera (Sys_DrawDebugLine, 10770)
 ================
 */
-void *func_800A72C0( u_long *ot, void *prim )
+void *Menu_PrintDebug( u_long *ot, void *prim )
 {
     if ( !( runFlags & RUNF_SCREEN ) ) {
         return prim;

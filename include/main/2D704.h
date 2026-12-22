@@ -26,22 +26,23 @@
 #define FLDFX_RADAR_MARK    20      // the Radar's mark on an actor (Fld_StartAnimEffect)
 #define FLDFX_PGLOVE        21      // the P-Glove's pieces when it hits nothing (Fld_StartPGlove)
 
-// The 0x80-byte records of the field effects, fldEffects (invented names, R7; unk_64..unk_7C
-// differ by kind): Fld_SpawnEffect fills a free one and runs the start handler of its kind
-// (effectKinds), Fld_RunEffects the update handler of each used one
+// The 0x80-byte records of the field effects, fldEffects (invented names, R7; what
+// workA..workF hold differs by kind, as in the map programs' progRec_t: the docs of a kind's start
+// and update handlers say it): Fld_SpawnEffect fills a free one and runs the start handler of its
+// kind (effectKinds), Fld_RunEffects the update handler of each used one
 typedef struct fldEffect_s {
     fldAnim_t       anim;       // the handlers pass it to Fld_InitAnim and Fld_RunAnim
     fldPlace_t      place;      // a record like the party's (its touched: 1 + the actor
                                 // Fld_EffectHanpan hits): Fld_PlaceAnim takes anim at its body;
                                 // body.layer the layer (Fld_EffectGuitar: the leader's)
     s32             kind;       // FLDFX_*, FLDFX_FREE for a free record
-    s32             unk_64;
-    s32             unk_68;
-    s32             unk_6C;
-    s32             unk_70;     // unk_70..unk_78 start as the body's x, z, y (Fld_SpawnEffect)
-    s32             unk_74;
-    s32             unk_78;
-    s32             unk_7C;     // Fld_SpawnEffect's arg8: the actor it is tied to, or -1
+    s32             workA;
+    s32             workB;
+    s32             workC;
+    s32             workD;      // workD..workF start as the body's x, z, y (Fld_SpawnEffect)
+    s32             workE;
+    s32             workF;
+    s32             actorId;    // Fld_SpawnEffect's arg8: the actor it is tied to, or -1
                                 // (Fld_EffectHanpan counts frames in it)
 } fldEffect_t;
 

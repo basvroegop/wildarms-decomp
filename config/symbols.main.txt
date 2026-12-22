@@ -2974,6 +2974,7 @@ Btl_FireArm = 0x8009DD08; // type:func
 Game_IsFastDrawUsable = 0x8009DFF8; // type:func
 Game_GetFastDrawTarget = 0x8009E040; // type:func
 Btl_GetFastDrawClass = 0x8009E06C; // type:func
+Btl_GetFastDrawHitChance = 0x8009E090; // type:func
 Btl_FastDrawChance = 0x8009E164; // type:func
 Btl_FastDrawDamage = 0x8009E1A0; // type:func
 Btl_FastDrawFullDamage = 0x8009E1F0; // type:func
@@ -3076,6 +3077,7 @@ Menu_EnterScreen = 0x800A67B0; // type:func
 Menu_LeaveScreen = 0x800A6DE8; // type:func
 Menu_ScreenInput = 0x800A6FB0; // type:func
 Menu_DrawScreen = 0x800A7128; // type:func
+Menu_PrintDebug = 0x800A72C0; // type:func
 // 712B4, 74684, 8B14C (lane 117): the party's and the monsters' unit handlers (partyHandlers,
 // monsterHandlers, UNITH_*) and their dispatchers, Cecilia's Auto Battle plans (by autoBattleNames),
 // the ARM accessors
@@ -3477,6 +3479,8 @@ Sys_ReleasedButtons = 0x800256DC; // type:func
 Sys_PressedButtons = 0x800256E8; // type:func
 Sys_ReadPads = 0x800258F4; // type:func
 Sys_GetPadActions = 0x80026520; // type:func
+Sys_GetPadActionsCopy = 0x8002652C; // type:func
+Sys_PadHook = 0x800258EC; // type:func
 Gfx_AddMouseCursor = 0x80026538; // type:func
 Fld_SetBgColour = 0x800268DC; // type:func
 Fld_ResetWindows = 0x80026938; // type:func

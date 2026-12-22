@@ -175,7 +175,7 @@ extern s32              layerGlowStarts[3][2];
 extern u32              padHeld;            // the buttons held (Sys_ReadPads)
 extern u32              padHeldLast;        // last frame's padHeld
 extern s32              padReleased;        // Sys_ReleasedButtons of them
-extern s32              padHookResult;      // func_800258EC of the buttons pressed
+extern s32              padHookResult;      // Sys_PadHook of the buttons pressed
 extern s32              padHookHeld;
 extern s16              placeNameW;         // the place name's width (Fld_DrawPlaceName)
 extern SPRT             placeNameSprts[2];  // the place name, per frame buffer
@@ -220,11 +220,11 @@ void Sys_StopPads( void );
 void Sys_InitMouse( void );
 s32  Sys_ReleasedButtons( s32 a, s32 b );
 s32  Sys_PressedButtons( s32 cur, s32 prev );
-s32  func_800258EC( u32 pressed );
+s32  Sys_PadHook( u32 pressed );
 s32  Sys_ReadPads( void );                  // reads the controllers; returns padActions (-1:
                                             // reset), falling off the end (main tests it)
 s32  Sys_GetPadActions( void );
-s32  func_8002652C( void );                 // padActionsCopy
+s32  Sys_GetPadActionsCopy( void );                 // padActionsCopy
 void Gfx_AddMouseCursor( u_long *ot, s32 i );
 
 /* ===== The view ===== */

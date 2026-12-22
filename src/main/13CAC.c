@@ -608,12 +608,12 @@ s32 Sys_PressedButtons( s32 cur, s32 prev )
 
 /*
 ================
-func_800258EC
+Sys_PadHook
 
 0 for any buttons pressed (an empty hook; Sys_ReadPads keeps its result in padHookResult)
 ================
 */
-s32 func_800258EC( u32 pressed )
+s32 Sys_PadHook( u32 pressed )
 {
     return 0;
 }
@@ -672,7 +672,7 @@ s32 Sys_ReadPads( void )
     padPressed = Sys_PressedButtons( padHeld, padHeldLast );
     padReleased = Sys_ReleasedButtons( padHeld, padHeldLast );
     padHeldLast = padHeld;
-    padHookResult = func_800258EC( padPressed );
+    padHookResult = Sys_PadHook( padPressed );
     if ( padHookResult != 0 ) {
         padHookHeld = padHookResult;
     }
@@ -809,12 +809,12 @@ s32 Sys_GetPadActions( void )
 
 /*
 ================
-func_8002652C
+Sys_GetPadActionsCopy
 
 padActionsCopy, the copy of padActions Sys_ReadPads keeps
 ================
 */
-s32 func_8002652C( void )
+s32 Sys_GetPadActionsCopy( void )
 {
     return padActionsCopy;
 }

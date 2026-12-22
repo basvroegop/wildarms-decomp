@@ -651,7 +651,7 @@ void main( void )
 Sys_DrawDebugLine
 
 With SYSF_DEBUG: prints the debug line (the rectangle or region, the leader's place, the actor the
-leader touches) over the whole screen, then the overlays of Btl_PrintCamera and func_800A72C0
+leader touches) over the whole screen, then the overlays of Btl_PrintCamera and Menu_PrintDebug
 ================
 */
 void Sys_DrawDebugLine( u_long *ot, void *prim )
@@ -678,6 +678,6 @@ void Sys_DrawDebugLine( u_long *ot, void *prim )
             AddPrim( ot, prim );
         }
         prim = Btl_PrintCamera( ot, prim );
-        func_800A72C0( ot, prim );
+        Menu_PrintDebug( ot, prim );
     }
 }

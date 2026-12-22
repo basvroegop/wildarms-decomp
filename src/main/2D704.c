@@ -79,7 +79,7 @@ fldEffect_t *Fld_GetEffect( s32 i )
 Fld_StartAnimEffect
 
 Start handler (effectKinds): starts the record's animation id at entry arg2 (flags 0x200 for
-kind 20); a record tied to an actor (unk_7C) with actor flag 0x100000 runs the actor's script
+kind 20); a record tied to an actor (actorId) with actor flag 0x100000 runs the actor's script
 of kind def->kind (Fld_StartActorScript), unless breakScriptForced is clear and a script runs
 already
 ================
@@ -88,11 +88,11 @@ void Fld_StartAnimEffect( fldEffect_t *rec, s32 id, s32 arg2 )
 {
     fldActor_t *actor;
 
-    rec->unk_64 = 0;
+    rec->workA = 0;
     Fld_InitAnim( &rec->anim, id, arg2, 0, rec->kind == FLDFX_RADAR_MARK ? 0x200 : 0, 1 );
     rec->anim.depth = rec->place.body.layer;
-    if ( rec->unk_7C >= 0 ) {
-        actor = Fld_GetActor( rec->unk_7C );
+    if ( rec->actorId >= 0 ) {
+        actor = Fld_GetActor( rec->actorId );
         if ( breakScriptForced ) {
             if ( ( actor->flags & ACTF_BREAK_SCRIPT ) && actor->def->kind ) {
                 Fld_StartActorScript( actor->def->kind, 0x1E2, actor );
@@ -110,7 +110,7 @@ void Fld_StartAnimEffect( fldEffect_t *rec, s32 id, s32 arg2 )
 ================
 Fld_EffectAnim
 
-Update handler: follows actor unk_7C when it has one (kind 20: 12 above it, and ends once the
+Update handler: follows actor actorId when it has one (kind 20: 12 above it, and ends once the
 actor's flag 0x2 is clear), places the draw area as Fld_EffectFootprint does, and ends when
 Fld_RunAnim says so; counts the animation's hold while fldRunning is clear
 ================
@@ -128,8 +128,8 @@ void Fld_EffectAnim( fldEffect_t *rec )
 
     layer = gameState.player->layer;
     body = &rec->place.body;
-    if ( rec->unk_7C >= 0 ) {
-        actor = Fld_GetActor( rec->unk_7C );
+    if ( rec->actorId >= 0 ) {
+        actor = Fld_GetActor( rec->actorId );
         rec->place.body.x = actor->body.x;
         z = actor->body.z;
         if ( rec->kind == FLDFX_RADAR_MARK ) {
@@ -173,7 +173,7 @@ void Fld_EffectAnim( fldEffect_t *rec )
 Fld_StartScatter
 
 Start handler (effectKinds): sets the record up by kind from random bits (an offset dx, dz of 0..15
-and a frame k), moving its start unk_70, unk_74 around its direction or a random one, then
+and a frame k), moving its start workD, workE around its direction or a random one, then
 starts its animation id at entry arg2 with the kind's flags (frame k & 3 unless the direction
 was cleared to -1)
 ================
@@ -196,26 +196,26 @@ void Fld_StartScatter( fldEffect_t *rec, s32 id, s32 arg2 )
     k = ( r >> 8 ) & 0xF;
     switch ( rec->kind ) {
     case FLDFX_SCATTER:
-        rec->unk_70 += dx - 8;
-        rec->unk_74 += dz - 8;
+        rec->workD += dx - 8;
+        rec->workE += dz - 8;
         body->y -= ( ( k & 3 ) + 4 ) * 32;
         break;
     case 6:
         angle = ( body->dir + ( ( effectFrames & 1 ) ? -6 : 6 ) ) * 170;
-        rec->unk_70 += rsin( angle ) * dx / 4096;
-        rec->unk_74 -= rcos( angle ) * dz / 4096;
-        rec->unk_68 = 0;
+        rec->workD += rsin( angle ) * dx / 4096;
+        rec->workE -= rcos( angle ) * dz / 4096;
+        rec->workB = 0;
         break;
     case 7:
         angle = ( body->dir + ( ( effectFrames & 1 ) ? -9 : 9 ) ) * 170;
-        rec->unk_70 += rsin( angle ) / 512;
-        rec->unk_74 -= rcos( angle ) / 512;
+        rec->workD += rsin( angle ) / 512;
+        rec->workE -= rcos( angle ) / 512;
         body->dir = -1;
         break;
     case 8:
         angle = ( body->dir + ( ( effectFrames & 1 ) ? -6 : 6 ) ) * 170;
-        rec->unk_70 += rsin( angle ) * dx / 4096;
-        rec->unk_74 -= rcos( angle ) * dz / 4096;
+        rec->workD += rsin( angle ) * dx / 4096;
+        rec->workE -= rcos( angle ) * dz / 4096;
         flags = 2;
         break;
     case 9:
@@ -223,19 +223,19 @@ void Fld_StartScatter( fldEffect_t *rec, s32 id, s32 arg2 )
             body->dir = frameTimer.vsyncs % 24;
         }
         angle = body->dir * 170;
-        rec->unk_70 -= rsin( angle ) / 512;
-        rec->unk_74 += rcos( angle ) / 512;
-        rec->unk_68 = 0;
+        rec->workD -= rsin( angle ) / 512;
+        rec->workE += rcos( angle ) / 512;
+        rec->workB = 0;
         break;
     case 10:
         if ( VSYNC_EVERY( 0 ) ) {
             body->dir = frameTimer.vsyncs % 24;
         }
         angle = body->dir * 170;
-        rec->unk_70 -= rsin( angle ) / 1024;
-        rec->unk_74 += rcos( angle ) / 1024;
+        rec->workD -= rsin( angle ) / 1024;
+        rec->workE += rcos( angle ) / 1024;
         flags = 0x200;
-        rec->unk_68 = -( ( rand() & 0x7F ) + 0x20 );
+        rec->workB = -( ( rand() & 0x7F ) + 0x20 );
         body->dir = -1;
         break;
     case 11:
@@ -243,15 +243,15 @@ void Fld_StartScatter( fldEffect_t *rec, s32 id, s32 arg2 )
             body->dir = frameTimer.vsyncs % 24;
         }
         angle = body->dir * 170;
-        rec->unk_70 -= rsin( angle ) / 1024;
-        rec->unk_74 += rcos( angle ) / 1024;
-        rec->unk_68 = ( rand() & 0x7F ) + 0x20;
+        rec->workD -= rsin( angle ) / 1024;
+        rec->workE += rcos( angle ) / 1024;
+        rec->workB = ( rand() & 0x7F ) + 0x20;
         body->dir = -1;
         flags = 0x200;
-        body->y = -rec->unk_68 * 32;
+        body->y = -rec->workB * 32;
         break;
     }
-    rec->unk_64 = ( body->dir >= 0 ) ? k & 3 : 0;
+    rec->workA = ( body->dir >= 0 ) ? k & 3 : 0;
     Fld_InitAnim( &rec->anim, id, arg2, 0, flags, 1 );
     rec->anim.depth = body->layer;
 }
@@ -260,10 +260,10 @@ void Fld_StartScatter( fldEffect_t *rec, s32 id, s32 arg2 )
 ================
 Fld_EffectScatter
 
-Update handler: kinds 6 and 10 fall by unk_68 (counted down each frame), kind 11 too until it
-is back at -32 and ends; then circles round unk_70, unk_74 at half the radius unk_64 in its
+Update handler: kinds 6 and 10 fall by workB (counted down each frame), kind 11 too until it
+is back at -32 and ends; then circles round workD, workE at half the radius workA in its
 direction, places the draw area as Fld_EffectFootprint does, ends when Fld_RunAnim says so and
-otherwise turns (unk_64 counts up) while it has a direction; counts hold while fldRunning is
+otherwise turns (workA counts up) while it has a direction; counts hold while fldRunning is
 clear
 ================
 */
@@ -286,14 +286,14 @@ void Fld_EffectScatter( fldEffect_t *rec )
     case 6:
     case 10:
         if ( fldRunning ) {
-            rec->unk_68--;
-            body->y += rec->unk_68;
+            rec->workB--;
+            body->y += rec->workB;
         }
         break;
     case 11:
         if ( fldRunning ) {
-            rec->unk_68--;
-            body->y += rec->unk_68;
+            rec->workB--;
+            body->y += rec->workB;
             if ( body->y >= -32 ) {
                 rec->kind = 0;
                 body->y = -32;
@@ -302,9 +302,9 @@ void Fld_EffectScatter( fldEffect_t *rec )
         break;
     }
     angle = body->dir * 170;
-    r = rec->unk_64 >> 1;
-    body->x = rec->unk_70 - rsin( angle ) * r / 4096;
-    body->z = rec->unk_74 + rcos( angle ) * r / 4096;
+    r = rec->workA >> 1;
+    body->x = rec->workD - rsin( angle ) * r / 4096;
+    body->z = rec->workE + rcos( angle ) * r / 4096;
     if ( worldMode ) {
         sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - viewW / 2 ) * scaleX;
     } else {
@@ -326,7 +326,7 @@ void Fld_EffectScatter( fldEffect_t *rec )
     if ( Fld_RunAnim( anim, body->y >> 5, -1, NULL ) ) {
         rec->kind = 0;
     } else if ( fldRunning && body->dir >= 0 ) {
-        rec->unk_64++;
+        rec->workA++;
     }
     if ( fldRunning == 0 ) {
         anim->hold++;
@@ -348,7 +348,7 @@ void Fld_StartBombs( fldEffect_t *rec, s32 id, s32 arg2 )
 {
     if ( bombCount < 8 ) {
         Snd_PlayPanned( 10, leaderScreenX );
-        rec->unk_64 = 0;
+        rec->workA = 0;
         bombCount++;
         Fld_InitAnim( &rec->anim, 0x25A, 2, 0, 0, 1 );
         rec->place.body.depth = 0x18;
@@ -457,7 +457,7 @@ void Fld_EffectBombs( fldEffect_t *rec )
 Fld_StartShard
 
 Start handler (effectKinds): starts the record's animation id at entry arg2 (mirrored at random)
-and sets it up from random bits: unk_64 0..3, unk_68 64..88 (unk_78 192 less), frame 0 and
+and sets it up from random bits: workA 0..3, workB 64..88 (workF 192 less), frame 0 and
 hold 0..63, a 4 x 4 extent and a direction 0..23; then effectShadow's animation 0x13
 ================
 */
@@ -466,17 +466,17 @@ void Fld_StartShard( fldEffect_t *rec, s32 id, s32 arg2 )
     s32 r;
 
     r = rand();
-    rec->unk_64 = ( r >> 10 ) & 3;
+    rec->workA = ( r >> 10 ) & 3;
     Fld_InitAnim( &rec->anim, id, arg2, r & 1, 0, 0 );
-    rec->unk_68 = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
-    rec->unk_78 = rec->unk_68 - 0xC0;
+    rec->workB = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
+    rec->workF = rec->workB - 0xC0;
     rec->anim.frame = 0;
     rec->anim.hold = ( r >> 14 ) & 0x3F;
     rec->anim.depth = rec->place.body.layer;
     r = rand();
     rec->place.body.width = 4;
     rec->place.body.depth = 4;
-    rec->unk_6C = 1;
+    rec->workC = 1;
     rec->place.body.centreX = 0;
     rec->place.body.centreZ = 0;
     rec->place.body.dir = r % 24;
@@ -487,11 +487,11 @@ void Fld_StartShard( fldEffect_t *rec, s32 id, s32 arg2 )
 ================
 Fld_EffectShard
 
-Update handler: circles round unk_70, unk_74 at half the radius unk_64 in the body's direction, held
+Update handler: circles round workD, workE at half the radius workA in the body's direction, held
 back by Fld_BlockStep (the circle stops growing while it is), places the draw area as
-Fld_EffectFootprint does, and on odd counts of unk_6C draws itself and effectShadow at its place.
-While fldRunning is set it rises (body flags 0: by unk_68, slowing by 4), then falls back to the
-ground (1, 2: speeding up by 4) and bounces with half the speed unk_78, shrinking the circle on odd
+Fld_EffectFootprint does, and on odd counts of workC draws itself and effectShadow at its place.
+While fldRunning is set it rises (body flags 0: by workB, slowing by 4), then falls back to the
+ground (1, 2: speeding up by 4) and bounces with half the speed workF, shrinking the circle on odd
 counts once bouncing; it ends when the bounce speed is 0
 ================
 */
@@ -511,19 +511,19 @@ void Fld_EffectShard( fldEffect_t *rec )
 
     layer = gameState.player->layer;
     body = &rec->place.body;
-    x = -( rsin( body->dir * 170 ) * ( rec->unk_64 >> 1 ) ) / 4096;
+    x = -( rsin( body->dir * 170 ) * ( rec->workA >> 1 ) ) / 4096;
     dx = x;
-    z = rcos( body->dir * 170 ) * ( rec->unk_64 >> 1 ) / 4096;
+    z = rcos( body->dir * 170 ) * ( rec->workA >> 1 ) / 4096;
     dz = z;
-    body->x = rec->unk_70;
-    body->z = rec->unk_74;
+    body->x = rec->workD;
+    body->z = rec->workE;
     Fld_BlockStep( body, &dx, &dz, 2 );
     moved = 0;
     if ( x != dx || z != dz ) {
         moved = 1;
     }
-    body->x = rec->unk_70 + dx;
-    body->z = rec->unk_74 + dz;
+    body->x = rec->workD + dx;
+    body->z = rec->workE + dz;
     if ( worldMode ) {
         sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - viewW / 2 ) * scaleX;
     } else {
@@ -542,7 +542,7 @@ void Fld_EffectShard( fldEffect_t *rec )
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
     rec->anim.pos.vy = sy;
-    if ( rec->unk_6C & 1 ) {
+    if ( rec->workC & 1 ) {
         Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
         effectShadow.pos.vx = rec->anim.pos.vx;
         effectShadow.pos.vy = rec->anim.pos.vy;
@@ -551,30 +551,30 @@ void Fld_EffectShard( fldEffect_t *rec )
     }
     if ( fldRunning ) {
         if ( !moved ) {
-            rec->unk_64++;
+            rec->workA++;
         }
         switch ( body->flags ) {
         case 0:
-            rec->unk_68 -= 4;
-            body->y -= rec->unk_68;
-            if ( rec->unk_68 <= 0 ) {
+            rec->workB -= 4;
+            body->y -= rec->workB;
+            if ( rec->workB <= 0 ) {
                 body->flags++;
             }
             break;
         case 2:
-            rec->unk_6C++;
-            if ( rec->unk_6C & 1 ) {
-                rec->unk_64--;
+            rec->workC++;
+            if ( rec->workC & 1 ) {
+                rec->workA--;
             }
             // fall through
         case 1:
-            rec->unk_68 += 4;
-            body->y += rec->unk_68;
+            rec->workB += 4;
+            body->y += rec->workB;
             if ( body->y >= 0 ) {
                 body->y = 0;
-                rec->unk_78 /= 2;
-                rec->unk_68 = rec->unk_78;
-                if ( rec->unk_68 == 0 ) {
+                rec->workF /= 2;
+                rec->workB = rec->workF;
+                if ( rec->workB == 0 ) {
                     rec->kind = 0;
                 }
                 body->flags = 2;
@@ -590,8 +590,8 @@ void Fld_EffectShard( fldEffect_t *rec )
 ================
 Fld_StartPGlove
 
-Start handler (effectKinds): like Fld_StartShard (unk_64 1..3 here), with a random direction and
-the extent of the actor the record is tied to (unk_7C); starts its animation id at entry arg2
+Start handler (effectKinds): like Fld_StartShard (workA 1..3 here), with a random direction and
+the extent of the actor the record is tied to (actorId); starts its animation id at entry arg2
 and effectShadow's at entry 0x13
 ================
 */
@@ -603,23 +603,23 @@ void Fld_StartPGlove( fldEffect_t *rec, s32 id, s32 arg2 )
 
     r = rand();
     body = &rec->place.body;
-    rec->unk_64 = ( r >> 10 ) & 3;
-    if ( rec->unk_64 == 0 ) {
-        rec->unk_64 = 3;
+    rec->workA = ( r >> 10 ) & 3;
+    if ( rec->workA == 0 ) {
+        rec->workA = 3;
     }
-    rec->unk_68 = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
-    rec->unk_78 = rec->unk_68 - 0xC0;
+    rec->workB = ( ( ( r >> 12 ) & 3 ) + 8 ) * 8;
+    rec->workF = rec->workB - 0xC0;
     rec->anim.frame = 0;
     rec->anim.hold = ( r >> 14 ) & 0x3F;
     r = rand();
-    rec->unk_6C = 1;
+    rec->workC = 1;
     body->dir = r % 24;
-    if ( rec->unk_7C >= 0 ) {
-        actor = Fld_GetActor( rec->unk_7C );
+    if ( rec->actorId >= 0 ) {
+        actor = Fld_GetActor( rec->actorId );
     } else {
         actor = NULL;
     }
-    // BUG: with no actor (unk_7C < 0) this reads through NULL (R36: as retail)
+    // BUG: with no actor (actorId < 0) this reads through NULL (R36: as retail)
     body->centreX = actor->body.centreX;
     body->centreZ = actor->body.centreZ;
     body->width = actor->body.width;
@@ -641,7 +641,7 @@ NON_MATCHING, MATCH-PENDING by review (2026-12-01): byte-exact only with the con
 below (draw = 1, tested right away), which is a fakematch (R17): the flag carries no meaning
 and only steers the register. What it shows: retail's state switch compares with a 1 that
 lives in $s2, a call-saved register, so in the original a value of 1 was live across the draw
-call. Sibling Fld_EffectShard tests a real flag, rec->unk_6C & 1, at that spot, so the original
+call. Sibling Fld_EffectShard tests a real flag, rec->workC & 1, at that spot, so the original
 may have had a real condition there. Without the flag the 1 is loaded into $v0 at the compare
 (3 of 276 words); a flag that is set and not tested is dropped
 Lane 79 (2026-12-12): EU (cdk) is exact with the flag and 4 words off without it, so EU also
@@ -666,19 +666,19 @@ void Fld_EffectPGlove( fldEffect_t *rec )
 
     layer = gameState.player->layer;
     body = &rec->place.body;
-    x = -( rsin( body->dir * 170 ) * ( rec->unk_64 >> 1 ) ) / 4096;
+    x = -( rsin( body->dir * 170 ) * ( rec->workA >> 1 ) ) / 4096;
     dx = x;
-    z = rcos( body->dir * 170 ) * ( rec->unk_64 >> 1 ) / 4096;
+    z = rcos( body->dir * 170 ) * ( rec->workA >> 1 ) / 4096;
     dz = z;
-    body->x = rec->unk_70;
-    body->z = rec->unk_74;
+    body->x = rec->workD;
+    body->z = rec->workE;
     Fld_BlockStep( body, &dx, &dz, 2 );
     moved = 0;
     if ( x != dx || z != dz ) {
         moved = 1;
     }
-    body->x = rec->unk_70 + dx;
-    body->z = rec->unk_74 + dz;
+    body->x = rec->workD + dx;
+    body->z = rec->workE + dz;
     if ( worldMode ) {
         sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - viewW / 2 ) * scaleX;
     } else {
@@ -703,30 +703,30 @@ void Fld_EffectPGlove( fldEffect_t *rec )
     }
     if ( fldRunning ) {
         if ( !moved ) {
-            rec->unk_64++;
+            rec->workA++;
         }
         switch ( body->flags ) {
         case 0:
-            rec->unk_68 -= 4;
-            body->y -= rec->unk_68;
-            if ( rec->unk_68 <= 0 ) {
+            rec->workB -= 4;
+            body->y -= rec->workB;
+            if ( rec->workB <= 0 ) {
                 body->flags++;
             }
             break;
         case 2:
-            rec->unk_6C++;
-            if ( rec->unk_6C & 1 ) {
-                rec->unk_64--;
+            rec->workC++;
+            if ( rec->workC & 1 ) {
+                rec->workA--;
             }
             // fall through
         case 1:
-            rec->unk_68 += 4;
-            body->y += rec->unk_68;
+            rec->workB += 4;
+            body->y += rec->workB;
             if ( body->y >= 0 ) {
                 body->y = 0;
-                rec->unk_78 /= 2;
-                rec->unk_68 = rec->unk_78;
-                if ( rec->unk_68 == 0 ) {
+                rec->workF /= 2;
+                rec->workB = rec->workF;
+                if ( rec->workB == 0 ) {
                     rec->kind = 0;
                 }
                 body->flags = 2;
@@ -780,7 +780,7 @@ void Fld_StartFootprint( fldEffect_t *rec, s32 id, s32 arg2 )
     if ( footprintCount < 20 && footprintTime != 0 ) {
         rec->place.body.x += footprintDX[rec->place.body.dir] * footprintSide;
         rec->place.body.z += footprintDZ[rec->place.body.dir] * footprintSide - 4;
-        rec->unk_6C = 0x80;
+        rec->workC = 0x80;
         Fld_InitAnim( &rec->anim, id, footprintAnims[rec->place.body.dir] + ( footprintSide < 1 ),
                        footprintFlips[rec->place.body.dir], 10, 0 );
         rec->anim.r = rec->anim.g = rec->anim.b = footprintTime;
@@ -798,7 +798,7 @@ Fld_EffectFootprint
 
 Update handler: places the draw area like Fld_PlaceAnim, but wrapped to the 0x1000 map with
 worldMode set and, with its flag 0x80, on a sine wave in y (period viewRows); with fldRunning set
-unk_6C counts down and, once at or below the animation's r, the colour fades by one a frame until
+workC counts down and, once at or below the animation's r, the colour fades by one a frame until
 the record ends below 2
 
 Each arm computes the whole product, as in 281D4's Fld_ActorWander: GCC 2.7 cross-jumps the two
@@ -836,7 +836,7 @@ void Fld_EffectFootprint( fldEffect_t *rec )
     }
     rec->anim.pos.vy = sy;
     Fld_RunAnim( &rec->anim, 0, -1, NULL );
-    if ( fldRunning != 0 && --rec->unk_6C <= rec->anim.r ) {
+    if ( fldRunning != 0 && --rec->workC <= rec->anim.r ) {
         rec->anim.r -= 1;
         rec->anim.g -= 1;
         rec->anim.b -= 1;
@@ -853,17 +853,17 @@ void Fld_EffectFootprint( fldEffect_t *rec )
 ================
 Fld_StartOrbit
 
-Start handler: the body's y -0x300, a random angle in its centreX and centreZ, unk_64 160,
-unk_6C 1, unk_68 0; sets up the animation of resource id
+Start handler: the body's y -0x300, a random angle in its centreX and centreZ, workA 160,
+workC 1, workB 0; sets up the animation of resource id
 ================
 */
 void Fld_StartOrbit( fldEffect_t *rec, s32 id, s32 arg2 )
 {
     rec->place.body.y = -0x300;
     rec->place.body.centreX = rec->place.body.centreZ = rand() & 0xFFF;
-    rec->unk_64 = 160;
-    rec->unk_6C = 1;
-    rec->unk_68 = 0;
+    rec->workA = 160;
+    rec->workC = 1;
+    rec->workB = 0;
     Fld_InitAnim( &rec->anim, id, arg2, 0, 0, 0 );
 }
 
@@ -871,7 +871,7 @@ void Fld_StartOrbit( fldEffect_t *rec, s32 id, s32 arg2 )
 ================
 Fld_EffectOrbit
 
-Update handler: circles at radius unk_64 round the leader's place unk_68 frames back (leaderTrailX,
+Update handler: circles at radius workA round the leader's place workB frames back (leaderTrailX,
 leaderTrailZ), on the leader's layer, and places the draw area as Fld_EffectFootprint does, drawn
 while the leader has flag 0x1. While fldRunning is set it turns its angles by 0x40 and falls one
 place further back every eighth frame (at most 15) while the leader is not at the place before its
@@ -891,10 +891,10 @@ void Fld_EffectOrbit( fldEffect_t *rec )
 
     layer = gameState.player->layer;
     body = &rec->place.body;
-    rec->unk_70 = leaderTrailX[rec->unk_68];
-    rec->unk_74 = leaderTrailZ[rec->unk_68];
-    body->x = rec->unk_70 - rsin( body->centreX ) * rec->unk_64 / 4096;
-    body->z = rec->unk_74 + rcos( body->centreZ ) * rec->unk_64 / 4096;
+    rec->workD = leaderTrailX[rec->workB];
+    rec->workE = leaderTrailZ[rec->workB];
+    body->x = rec->workD - rsin( body->centreX ) * rec->workA / 4096;
+    body->z = rec->workE + rcos( body->centreZ ) * rec->workA / 4096;
     body->layer = gameState.leader->body.layer;
     if ( worldMode ) {
         sx = ( ( ( body->x - layer->scrollX ) & FLD_WORLD_MASK ) - viewW / 2 ) * scaleX;
@@ -921,23 +921,23 @@ void Fld_EffectOrbit( fldEffect_t *rec )
     if ( fldRunning ) {
         body->centreX = ( body->centreX + 0x40 ) & 0xFFF;
         body->centreZ = ( body->centreZ + 0x40 ) & 0xFFF;
-        if ( leaderTrailX[rec->unk_68 - 1] != gameState.leader->body.x
-             || leaderTrailZ[rec->unk_68 - 1] != gameState.leader->body.z ) {
-            if ( VSYNC_EVERY( 7 ) && rec->unk_68 < 15 ) {
-                rec->unk_68++;
+        if ( leaderTrailX[rec->workB - 1] != gameState.leader->body.x
+             || leaderTrailZ[rec->workB - 1] != gameState.leader->body.z ) {
+            if ( VSYNC_EVERY( 7 ) && rec->workB < 15 ) {
+                rec->workB++;
             }
-        } else if ( rec->unk_68 >= 2 ) {
-            rec->unk_68--;
+        } else if ( rec->workB >= 2 ) {
+            rec->workB--;
         }
         if ( gameState.player->spellTime > 0 || gameState.player->curse < 0 ) {
-            if ( rec->unk_64 > ( worldMode ? 8 : 16 ) ) {
-                rec->unk_64--;
+            if ( rec->workA > ( worldMode ? 8 : 16 ) ) {
+                rec->workA--;
             } else if ( gameState.player->curse > 0 ) {
                 gameState.player->spellTime--;
             }
         } else {
-            rec->unk_64++;
-            if ( rec->unk_64 > 160 ) {
+            rec->workA++;
+            if ( rec->workA > 160 ) {
                 rec->kind = 0;
                 gameState.player->curse = 0;
             }
@@ -970,7 +970,7 @@ void Fld_PlaceAnim( fldAnim_t *anim, fldBody_t *body, fldLayer_t *layer )
 Fld_StartGuitar
 
 Start handler for Fld_EffectGuitar: at the party leader's place (z doubled), fracZ 0, a life of 64
-frames (unk_74), a random fall fracX (-3..4) and sway unk_70 (8..23 either way); sets up the
+frames (workE), a random fall fracX (-3..4) and sway workD (8..23 either way); sets up the
 animation of resource id
 ================
 */
@@ -983,14 +983,14 @@ void Fld_StartGuitar( fldEffect_t *rec, s32 id, s32 arg2 )
     rec->place.body.centreX = leader->x;
     rec->place.body.centreZ = leader->z * 2;
     rec->place.body.fracZ = 0;
-    rec->unk_74 = 64;
+    rec->workE = 64;
     rec->place.body.fracX = ( rand() & 7 ) - 3;
     sway = rand() & 0xF;
     sway += 8;
     if ( !( rand() & 1 ) ) {
         sway = -sway;
     }
-    rec->unk_70 = sway;
+    rec->workD = sway;
     Fld_InitAnim( &rec->anim, id, arg2, 0, 0x200, 0 );
 }
 
@@ -999,8 +999,8 @@ void Fld_StartGuitar( fldEffect_t *rec, s32 id, s32 arg2 )
 Fld_EffectGuitar
 
 Update handler: the body's place from centreX + fracZ / 64 and centreZ / 2 - fracX / 32, on the
-leader's layer, drawn at height y / 32. With fldRunning set, fracZ grows by unk_74, which
-counts down to the end of the record; meanwhile centreZ falls and fracX sways by unk_70, which
+leader's layer, drawn at height y / 32. With fldRunning set, fracZ grows by workE, which
+counts down to the end of the record; meanwhile centreZ falls and fracX sways by workD, which
 turns round at 0 to a random 8..23 the other way
 ================
 */
@@ -1015,19 +1015,19 @@ void Fld_EffectGuitar( fldEffect_t *rec )
     rec->anim.depth = rec->place.body.layer;
     Fld_RunAnim( &rec->anim, rec->place.body.y >> 5, -1, NULL );
     if ( fldRunning != 0 ) {
-        rec->place.body.fracZ += rec->unk_74;
-        if ( --rec->unk_74 == 0 ) {
+        rec->place.body.fracZ += rec->workE;
+        if ( --rec->workE == 0 ) {
             rec->kind = 0;
         } else {
             rec->place.body.centreZ--;
-            rec->place.body.fracX += rec->unk_70;
-            if ( rec->unk_70 > 0 ) {
-                if ( --rec->unk_70 == 0 ) {
-                    rec->unk_70 = -( ( rand() & 0xF ) + 8 );
+            rec->place.body.fracX += rec->workD;
+            if ( rec->workD > 0 ) {
+                if ( --rec->workD == 0 ) {
+                    rec->workD = -( ( rand() & 0xF ) + 8 );
                 }
             } else {
-                if ( ++rec->unk_70 == 0 ) {
-                    rec->unk_70 = ( rand() & 0xF ) + 8;
+                if ( ++rec->workD == 0 ) {
+                    rec->workD = ( rand() & 0xF ) + 8;
                 }
             }
         }
@@ -1040,7 +1040,7 @@ void Fld_EffectGuitar( fldEffect_t *rec )
 ================
 Fld_StartSkates
 
-Start handler: the body's centreX, centreZ from the party leader's place, unk_6C from
+Start handler: the body's centreX, centreZ from the party leader's place, workC from
 skatesIndex; sets up the animation of resource id
 ================
 */
@@ -1051,7 +1051,7 @@ void Fld_StartSkates( fldEffect_t *rec, s32 id, s32 arg2 )
     leader = &gameState.leader->body;
     rec->place.body.centreX = leader->x;
     rec->place.body.centreZ = leader->z;
-    rec->unk_6C = skatesIndex;
+    rec->workC = skatesIndex;
     Fld_InitAnim( &rec->anim, id, arg2, 0, 0, 0 );
 }
 
@@ -1059,7 +1059,7 @@ void Fld_StartSkates( fldEffect_t *rec, s32 id, s32 arg2 )
 ================
 Fld_EffectSkates
 
-Update handler: the body at the leader's place unk_6C frames ago (leaderTrailX, leaderTrailZ) on
+Update handler: the body at the leader's place workC frames ago (leaderTrailX, leaderTrailZ) on
 the leader's layer, with the player's animation (resId, entry, and flags | 0x18); the record
 ends when the player's act.state is 0
 ================
@@ -1068,8 +1068,8 @@ void Fld_EffectSkates( fldEffect_t *rec )
 {
     fldLayer_t *layer = gameState.player->layer;
 
-    rec->place.body.x = leaderTrailX[14 - rec->unk_6C];
-    rec->place.body.z = leaderTrailZ[14 - rec->unk_6C];
+    rec->place.body.x = leaderTrailX[14 - rec->workC];
+    rec->place.body.z = leaderTrailZ[14 - rec->workC];
     rec->place.body.layer = gameState.leader->body.layer;
     Fld_PlaceAnim( &rec->anim, &rec->place.body, layer );
     rec->anim.depth = rec->place.body.layer;
@@ -1088,9 +1088,9 @@ void Fld_EffectSkates( fldEffect_t *rec )
 ================
 Fld_StartHanpan
 
-Start handler (effectKinds): a 12 x 12 extent raised by 4, speed 3, unk_6C from hanpanIndex;
+Start handler (effectKinds): a 12 x 12 extent raised by 4, speed 3, workC from hanpanIndex;
 starts its animation id at its direction's hanpanAnims entry less 5, and effectShadow's at entry
-0x13; with unk_6C clear, fills the 16 entries of the trail (hanpanTrailX, hanpanTrailZ,
+0x13; with workC clear, fills the 16 entries of the trail (hanpanTrailX, hanpanTrailZ,
 hanpanTrailDirs, hanpanTrailAnims) with its place, direction and animation entry
 ================
 */
@@ -1102,18 +1102,18 @@ void Fld_StartHanpan( fldEffect_t *rec, s32 id, s32 arg2 )
     body = &rec->place.body;
     body->speed = 3;
     body->centreZ = -4;
-    rec->unk_68 = 0;
+    rec->workB = 0;
     body->fracX = 0;
     body->fracZ = 0;
     body->centreX = 0;
     body->width = 12;
     body->depth = 12;
-    rec->unk_6C = hanpanIndex;
+    rec->workC = hanpanIndex;
     Fld_InitAnim( &rec->anim, id, hanpanAnims[body->dir] - 5,
                    hanpanFlips[body->dir], 0, 0 );
     rec->anim.depth = body->layer;
     Fld_InitAnim( &effectShadow, 0x25A, 0x13, 0, 2, 0 );
-    if ( rec->unk_6C == 0 ) {
+    if ( rec->workC == 0 ) {
         for ( i = 0; i < 16; i++ ) {
             hanpanTrailX[i] = body->x;
             hanpanTrailZ[i] = body->z;
@@ -1121,21 +1121,21 @@ void Fld_StartHanpan( fldEffect_t *rec, s32 id, s32 arg2 )
             hanpanTrailAnims[i] = rec->anim.entry;
         }
     }
-    rec->unk_7C = 15;
+    rec->actorId = 15;
 }
 
 /*
 ================
 Fld_EffectHanpan
 
-Update handler of the pushed block and the blocks that follow it in a train (unk_6C, their place
-in it; Fld_StartHanpan sets them up). The first (unk_6C 0) steps by state unk_68 while fldRunning
+Update handler of the pushed block and the blocks that follow it in a train (workC, their place
+in it; Fld_StartHanpan sets them up). The first (workC 0) steps by state workB while fldRunning
 is set: 0 slides by its speed speed in its direction, the remainder in fracX and fracZ,
 stops at an actor it hits (touched; with flag 0x80004000 the actor's script id goes to
 scriptBlock slot 12 and it plays sound 0x1E1, with flag 0x8000000 the block snaps onto it, sound
 0x1E5 with flag 0x40000; both go to state 3 with sound 0x1E7), at a wall (Fld_BlockStep) or at
 the screen edge, and then turns to circle the leader at its distance; 1 closes in on the leader
-by speed a frame until 2, which sits on the leader for unk_7C frames and ends the record; 3
+by speed a frame until 2, which sits on the leader for actorId frames and ends the record; 3
 waits for the script (fldMap) and goes on to 1 with sounds 0x1E6 and 0x1E7. A turn starts
 the animation of its direction less 5 (10 after a hit). The others take their place, direction
 and animation from the trail, four entries apart. The first shifts the trail by one each frame
@@ -1165,9 +1165,9 @@ void Fld_EffectHanpan( fldEffect_t *rec )
     moved = 0;
     layer = gameState.player->layer;
     place = &rec->place;
-    if ( rec->unk_6C == 0 ) {
+    if ( rec->workC == 0 ) {
         step = 0;
-        switch ( rec->unk_68 ) {
+        switch ( rec->workB ) {
         case 0:
             if ( fldRunning ) {
                 place->body.fracX += ( rsin( place->body.dir / 3 << 9 ) << 4 )
@@ -1195,7 +1195,7 @@ void Fld_EffectHanpan( fldEffect_t *rec )
                                     Fld_StartActorScript( actor->def->kind, sound, actor );
                                     moved = 3;
                                     Game_SetFlag( 0x1E7 );
-                                    rec->unk_68 = 3;
+                                    rec->workB = 3;
                                 }
                             }
                         } else if ( actor->flags & ACTF_HANPAN ) {
@@ -1211,7 +1211,7 @@ void Fld_EffectHanpan( fldEffect_t *rec )
                                 Fld_StartActorScript( actor->def->kind, sound, actor );
                                 moved = 3;
                                 Game_SetFlag( 0x1E7 );
-                                rec->unk_68 = 3;
+                                rec->workB = 3;
                             }
                         } else {
                             moved = 1;
@@ -1220,7 +1220,7 @@ void Fld_EffectHanpan( fldEffect_t *rec )
                 } else {
                     moved = 1;
                 }
-                if ( rec->unk_68 == 0 ) {
+                if ( rec->workB == 0 ) {
                     Fld_BlockStep( &place->body, &dx, &dz, 2 );
                     if ( x != dx || z != dz ) {
                         moved = 1;
@@ -1242,18 +1242,18 @@ void Fld_EffectHanpan( fldEffect_t *rec )
                     }
                 }
                 if ( moved ) {
-                    rec->unk_68 = moved;
+                    rec->workB = moved;
                     dx = place->body.x + dx - gameState.leader->body.x;
                     dz = place->body.z + dz - gameState.leader->body.z;
-                    rec->unk_64 = ratan2( -dx, dz );
-                    rec->unk_78 = SquareRoot0( dx * dx + dz * dz );
+                    rec->workA = ratan2( -dx, dz );
+                    rec->workF = SquareRoot0( dx * dx + dz * dz );
                     place->body.x = gameState.leader->body.x
-                                  - rsin( rec->unk_64 ) * rec->unk_78 / 4096;
+                                  - rsin( rec->workA ) * rec->workF / 4096;
                     place->body.z = gameState.leader->body.z
-                                  + rcos( rec->unk_64 ) * rec->unk_78 / 4096;
-                    rec->unk_64 = ( rec->unk_64 + 0x1000 ) % 0x1000;
-                    if ( rec->unk_64 * 3 / 512 != place->body.dir ) {
-                        place->body.dir = rec->unk_64 * 3 / 512;
+                                  + rcos( rec->workA ) * rec->workF / 4096;
+                    rec->workA = ( rec->workA + 0x1000 ) % 0x1000;
+                    if ( rec->workA * 3 / 512 != place->body.dir ) {
+                        place->body.dir = rec->workA * 3 / 512;
                         step = 5;
                         if ( moved == 3 ) {
                             step = 10;
@@ -1264,26 +1264,26 @@ void Fld_EffectHanpan( fldEffect_t *rec )
             break;
         case 1:
             if ( fldRunning ) {
-                rec->unk_78 -= place->body.speed;
-                if ( rec->unk_78 > 0 ) {
+                rec->workF -= place->body.speed;
+                if ( rec->workF > 0 ) {
                     dx = place->body.x - gameState.leader->body.x;
                     dz = place->body.z - gameState.leader->body.z;
-                    rec->unk_64 = ratan2( -dx, dz );
+                    rec->workA = ratan2( -dx, dz );
                     r = SquareRoot0( dx * dx + dz * dz );
-                    if ( r < rec->unk_78 ) {
-                        rec->unk_78 = r - place->body.speed;
+                    if ( r < rec->workF ) {
+                        rec->workF = r - place->body.speed;
                     }
                     place->body.x = gameState.leader->body.x
-                                  - rsin( rec->unk_64 ) * rec->unk_78 / 4096;
+                                  - rsin( rec->workA ) * rec->workF / 4096;
                     place->body.z = gameState.leader->body.z
-                                  + rcos( rec->unk_64 ) * rec->unk_78 / 4096;
-                    rec->unk_64 = ( rec->unk_64 + 0x1000 ) % 0x1000;
-                    if ( rec->unk_64 * 3 / 512 != place->body.dir ) {
-                        place->body.dir = rec->unk_64 * 3 / 512;
+                                  + rcos( rec->workA ) * rec->workF / 4096;
+                    rec->workA = ( rec->workA + 0x1000 ) % 0x1000;
+                    if ( rec->workA * 3 / 512 != place->body.dir ) {
+                        place->body.dir = rec->workA * 3 / 512;
                         step = 5;
                     }
                 } else {
-                    rec->unk_68 = 2;
+                    rec->workB = 2;
                 }
             }
             break;
@@ -1291,8 +1291,8 @@ void Fld_EffectHanpan( fldEffect_t *rec )
             if ( fldRunning ) {
                 place->body.x = gameState.leader->body.x;
                 place->body.z = gameState.leader->body.z;
-                if ( rec->unk_7C != 0 ) {
-                    rec->unk_7C--;
+                if ( rec->actorId != 0 ) {
+                    rec->actorId--;
                 } else {
                     rec->kind = 0;
                 }
@@ -1302,7 +1302,7 @@ void Fld_EffectHanpan( fldEffect_t *rec )
         case 3:
             if ( fldMap.script == NULL ) {
                 step = 5;
-                rec->unk_68 = 1;
+                rec->workB = 1;
                 actor = Fld_GetActor( place->touched - 1 );
                 if ( ( actor->flags & ACTF_HANPAN )
                      && ( ( actor->flags & ACTF_TOUCH_SCRIPT ) && fldMap.script == NULL ) ) {
@@ -1316,28 +1316,28 @@ void Fld_EffectHanpan( fldEffect_t *rec )
             Fld_InitAnim( &rec->anim, rec->anim.resId, hanpanAnims[place->body.dir] - step,
                            hanpanFlips[place->body.dir], 0, 0 );
         }
-    } else if ( hanpanTrailX[15 - rec->unk_6C * 4] == 0 ) {
+    } else if ( hanpanTrailX[15 - rec->workC * 4] == 0 ) {
         rec->kind = 0;
         draw = 0;
     } else if ( fldRunning ) {
-        place->body.x = hanpanTrailX[15 - rec->unk_6C * 4];
-        place->body.z = hanpanTrailZ[15 - rec->unk_6C * 4];
-        if ( rec->anim.entry != hanpanTrailAnims[15 - rec->unk_6C * 4]
-             || place->body.dir != hanpanTrailDirs[15 - rec->unk_6C * 4] ) {
-            place->body.dir = hanpanTrailDirs[15 - rec->unk_6C * 4];
-            Fld_InitAnim( &rec->anim, rec->anim.resId, hanpanTrailAnims[15 - rec->unk_6C * 4],
+        place->body.x = hanpanTrailX[15 - rec->workC * 4];
+        place->body.z = hanpanTrailZ[15 - rec->workC * 4];
+        if ( rec->anim.entry != hanpanTrailAnims[15 - rec->workC * 4]
+             || place->body.dir != hanpanTrailDirs[15 - rec->workC * 4] ) {
+            place->body.dir = hanpanTrailDirs[15 - rec->workC * 4];
+            Fld_InitAnim( &rec->anim, rec->anim.resId, hanpanTrailAnims[15 - rec->workC * 4],
                            hanpanFlips[place->body.dir], 0, 0 );
         }
         rec->anim.flags |= 0x18;
     }
-    if ( fldRunning && rec->unk_6C == 0 ) {
-        for ( i = 0; i < rec->unk_7C; i++ ) {
+    if ( fldRunning && rec->workC == 0 ) {
+        for ( i = 0; i < rec->actorId; i++ ) {
             hanpanTrailX[i] = hanpanTrailX[i + 1];
             hanpanTrailZ[i] = hanpanTrailZ[i + 1];
             hanpanTrailDirs[i] = hanpanTrailDirs[i + 1];
             hanpanTrailAnims[i] = hanpanTrailAnims[i + 1];
         }
-        if ( rec->unk_68 == 2 ) {
+        if ( rec->workB == 2 ) {
             hanpanTrailX[i] = 0;
             hanpanTrailZ[i] = 0;
             hanpanTrailDirs[i] = 0;
@@ -1353,16 +1353,16 @@ void Fld_EffectHanpan( fldEffect_t *rec )
         Fld_PlaceAnim( &rec->anim, &place->body, layer );
         if ( rec->anim.pos.vx > cullLeft && rec->anim.pos.vx < cullRight
              && rec->anim.pos.vy > cullTop && rec->anim.pos.vy < cullBottom ) {
-            if ( rec->unk_6C == 0 ) {
+            if ( rec->workC == 0 ) {
                 Fld_RunAnim( &rec->anim, place->body.y >> 5, -1, NULL );
-                if ( rec->unk_68 == 3 ) {
+                if ( rec->workB == 3 ) {
                     effectShadow.pos.vx = rec->anim.pos.vx;
                     effectShadow.pos.vy = rec->anim.pos.vy;
                     effectShadow.pos.vz = rec->anim.pos.vz;
                     Fld_RunAnim( &effectShadow, 0, -1, NULL );
                 }
-            } else if ( place->body.x != hanpanTrailX[rec->unk_7C]
-                        || place->body.z != hanpanTrailZ[rec->unk_7C] ) {
+            } else if ( place->body.x != hanpanTrailX[rec->actorId]
+                        || place->body.z != hanpanTrailZ[rec->actorId] ) {
                 Fld_RunAnim( &rec->anim, place->body.y >> 5, -1, NULL );
             }
         }
@@ -1375,9 +1375,9 @@ void Fld_EffectHanpan( fldEffect_t *rec )
 ================
 Fld_StartGrapple
 
-Start handler (effectKinds): a 4 x 4 extent raised by 4, unk_6C from grappleIndex, the start place
-kept in unk_70, unk_74; starts its animation id at its direction's grappleAnims, grappleFlips
-entries (or at entry arg2 with flags 0x20 when unk_6C is set), and clears grappleReachX,
+Start handler (effectKinds): a 4 x 4 extent raised by 4, workC from grappleIndex, the start place
+kept in workD, workE; starts its animation id at its direction's grappleAnims, grappleFlips
+entries (or at entry arg2 with flags 0x20 when workC is set), and clears grappleReachX,
 grappleReachZ and the rect grappleRope with grappleState set
 ================
 */
@@ -1390,15 +1390,15 @@ void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
     body->centreZ = -4;
     body->width = 4;
     body->depth = 4;
-    rec->unk_6C = grappleIndex;
-    rec->unk_68 = 0;
-    rec->unk_64 = 0;
+    rec->workC = grappleIndex;
+    rec->workB = 0;
+    rec->workA = 0;
     body->fracX = 0;
     body->fracZ = 0;
     body->centreX = 0;
-    rec->unk_70 = body->x;
-    rec->unk_74 = body->z;
-    if ( rec->unk_6C == 0 ) {
+    rec->workD = body->x;
+    rec->workE = body->z;
+    if ( rec->workC == 0 ) {
         Fld_InitAnim( &rec->anim, id, grappleAnims[body->dir], grappleFlips[body->dir], 0, 0 );
     } else {
         Fld_InitAnim( &rec->anim, id, arg2, 0, 0x20, 0 );
@@ -1417,9 +1417,9 @@ void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
 ================
 Fld_EffectGrapple
 
-Update handler of a block on the grappleState slide (the record that leads, unk_6C 0, and the ones
+Update handler of a block on the grappleState slide (the record that leads, workC 0, and the ones
 that follow it). While fldRunning is set: the leader swings out by its speed speed in its
-direction for 30 frames (unk_68 0), back again until unk_64 is 0 (1, then it ends), or waits for
+direction for 30 frames (workB 0), back again until workA is 0 (1, then it ends), or waits for
 grappleState 3 (2). While it runs it moves by whole tiles of the swing, the remainder kept in
 fracX and fracZ: an actor with flag 0x2000000 that it hits starts the slide (state 2, sound
 0x10), flag 0x4000000 sound 0x1E7; blocked it returns (a splash and sound 0x29), else it
@@ -1457,21 +1457,21 @@ void Fld_EffectGrapple( fldEffect_t *rec )
     if ( fldRunning ) {
         vx = ( rsin( place->body.dir / 3 << 9 ) << 4 ) * place->body.speed / 4096;
         vz = ( rcos( place->body.dir / 3 << 9 ) << 4 ) * place->body.speed / 4096;
-        if ( rec->unk_6C == 0 ) {
-            switch ( rec->unk_68 ) {
+        if ( rec->workC == 0 ) {
+            switch ( rec->workB ) {
             case 0:
                 place->body.fracX += vx;
                 place->body.fracZ += vz;
-                rec->unk_64++;
-                if ( rec->unk_64 > 30 ) {
-                    rec->unk_68 = 1;
+                rec->workA++;
+                if ( rec->workA > 30 ) {
+                    rec->workB = 1;
                 }
                 break;
             case 1:
                 place->body.fracX -= vx;
                 place->body.fracZ -= vz;
-                rec->unk_64--;
-                if ( rec->unk_64 <= 0 ) {
+                rec->workA--;
+                if ( rec->workA <= 0 ) {
                     rec->kind = 0;
                 }
                 break;
@@ -1488,14 +1488,14 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 z = dz;
                 place->body.fracX %= 16;
                 place->body.fracZ %= 16;
-                if ( rec->unk_68 == 0 ) {
+                if ( rec->workB == 0 ) {
                     hit = Fld_MoveAgainstActors( &place->body, 0, &dx, &dz );
                     if ( hit > 0 ) {
                         place->touched = hit;
                         actor = Fld_GetActor( hit - 1 );
                         if ( actor->flags & ACTF_GRAPPLE ) {
                             moved = 1;
-                            rec->unk_68 = 2;
+                            rec->workB = 2;
                             grappleState = 2;
                             Snd_PlayPanned( 0x10, place->body.x - layer->scrollX
                                                  - viewW / 2 );
@@ -1509,12 +1509,12 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 if ( grappleState < 2 ) {
                     if ( x != dx || z != dz ) {
                         moved = 1;
-                        rec->unk_68 = 1;
+                        rec->workB = 1;
                     } else {
                         grappleReachX += x;
-                        place->body.x = rec->unk_70 + grappleReachX;
+                        place->body.x = rec->workD + grappleReachX;
                         grappleReachZ += z;
-                        place->body.z = rec->unk_74 + grappleReachZ;
+                        place->body.z = rec->workE + grappleReachZ;
                     }
                 }
                 if ( moved ) {
@@ -1526,7 +1526,7 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 sy = ( place->body.z - layer->scrollY - viewH / 2 ) * scaleY;
                 if ( sx <= -viewW / 2 || sx >= viewW / 2
                      || sy <= -viewH / 2 || sy >= viewH / 2 + 16 ) {
-                    rec->unk_68 = 1;
+                    rec->workB = 1;
                 }
             } else {
                 grappleState = 0;
@@ -1537,8 +1537,8 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 rec->kind = 0;
                 break;
             case 1:
-                place->body.x = rec->unk_70;
-                place->body.z = rec->unk_74;
+                place->body.x = rec->workD;
+                place->body.z = rec->workE;
                 grappleRope[0].x = 0;
                 grappleRope[0].y = 0;
                 grappleRope[0].w = grappleReachX;
@@ -1582,17 +1582,17 @@ void Fld_EffectGrapple( fldEffect_t *rec )
 ================
 Fld_StartTear
 
-Start handler: keeps where the body starts in unk_70, unk_74; random unk_64 (0..255), unk_6C
+Start handler: keeps where the body starts in workD, workE; random workA (0..255), workC
 (an angle) and body speed (2..9); sets up the animation of resource id and counts the record
 in tearDropCount
 ================
 */
 void Fld_StartTear( fldEffect_t *rec, s32 id, s32 arg2 )
 {
-    rec->unk_70 = rec->place.body.x;
-    rec->unk_74 = rec->place.body.z;
-    rec->unk_64 = rand() & 0xFF;
-    rec->unk_6C = rand() & 0xFFF;
+    rec->workD = rec->place.body.x;
+    rec->workE = rec->place.body.z;
+    rec->workA = rand() & 0xFF;
+    rec->workC = rand() & 0xFFF;
     rec->place.body.speed = ( rand() & 7 ) + 2;
     Fld_InitAnim( &rec->anim, id, arg2, 0, 0x200, 0 );
     tearDropCount++;
@@ -1602,8 +1602,8 @@ void Fld_StartTear( fldEffect_t *rec, s32 id, s32 arg2 )
 ================
 Fld_EffectTear
 
-Update handler (effectKinds): while fldRunning is set, places the record at distance unk_64 in
-direction unk_6C from its start (unk_70, unk_74), the distance shrinking by its speed a frame;
+Update handler (effectKinds): while fldRunning is set, places the record at distance workA in
+direction workC from its start (workD, workE), the distance shrinking by its speed a frame;
 draws it on the map's layer, and frees it (counting tearDropCount down) at distance 0
 ================
 */
@@ -1615,14 +1615,14 @@ void Fld_EffectTear( fldEffect_t *rec )
     layer = gameState.player->layer;
     body = &rec->place.body;
     if ( fldRunning ) {
-        body->x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
-        body->z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
-        rec->unk_64 -= body->speed;
+        body->x = rec->workD + rsin( rec->workC ) * rec->workA / 4096;
+        body->z = rec->workE + rcos( rec->workC ) * rec->workA / 4096;
+        rec->workA -= body->speed;
     }
     Fld_PlaceAnim( &rec->anim, body, layer );
     rec->anim.depth = body->layer;
     Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
-    if ( rec->unk_64 <= 0 ) {
+    if ( rec->workA <= 0 ) {
         rec->kind = 0;
         tearDropCount--;
     }
@@ -1634,8 +1634,8 @@ void Fld_EffectTear( fldEffect_t *rec )
 ================
 Fld_StartRadar
 
-Start handler (effectKinds): keeps the start place in unk_70, unk_74 and aims from there at the
-party leader (unk_6C the direction, unk_68 the distance, both in 1/32 units), starting at
+Start handler (effectKinds): keeps the start place in workD, workE and aims from there at the
+party leader (workC the direction, workB the distance, both in 1/32 units), starting at
 distance 0; starts its animation id at entry arg2 with flags 0x200 and sets radarRunning
 ================
 */
@@ -1644,18 +1644,18 @@ void Fld_StartRadar( fldEffect_t *rec, s32 id, s32 arg2 )
     s32 dx;
     s32 dz;
 
-    rec->unk_70 = rec->place.body.x;
-    rec->unk_74 = rec->place.body.z;
-    dx = ( rec->unk_70 - gameState.leader->body.x ) << 5;
-    dz = ( rec->unk_74 - gameState.leader->body.z ) << 5;
-    rec->unk_6C = ratan2( dx, dz );
-    rec->unk_64 = 0;
-    rec->unk_68 = SquareRoot0( dx * dx + dz * dz );
-    rec->unk_78 = 0;
-    rec->place.body.x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
-    rec->place.body.z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
+    rec->workD = rec->place.body.x;
+    rec->workE = rec->place.body.z;
+    dx = ( rec->workD - gameState.leader->body.x ) << 5;
+    dz = ( rec->workE - gameState.leader->body.z ) << 5;
+    rec->workC = ratan2( dx, dz );
+    rec->workA = 0;
+    rec->workB = SquareRoot0( dx * dx + dz * dz );
+    rec->workF = 0;
+    rec->place.body.x = rec->workD + rsin( rec->workC ) * rec->workA / 4096;
+    rec->place.body.z = rec->workE + rcos( rec->workC ) * rec->workA / 4096;
     Fld_InitAnim( &rec->anim, id, arg2, 0, 0x200, 0 );
-    rec->unk_7C = 0;
+    rec->actorId = 0;
     radarRunning = 1;
 }
 
@@ -1664,7 +1664,7 @@ void Fld_StartRadar( fldEffect_t *rec, s32 id, s32 arg2 )
 Fld_EffectRadar
 
 Update handler (effectKinds) for Fld_StartRadar's records: while fldRunning is set, spirals out
-from the start (the distance grows by unk_68 / 64 a frame, the direction turns 0x20); draws it
+from the start (the distance grows by workB / 64 a frame, the direction turns 0x20); draws it
 on the map's layer and frees it after 60 frames, clearing radarRunning
 ================
 */
@@ -1676,18 +1676,18 @@ void Fld_EffectRadar( fldEffect_t *rec )
     layer = gameState.player->layer;
     body = &rec->place.body;
     if ( fldRunning ) {
-        body->x = rec->unk_70 + rsin( rec->unk_6C ) * rec->unk_64 / 4096;
-        body->z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
-        rec->unk_78 += rec->unk_68;
-        rec->unk_64 += rec->unk_78 >> 6;
-        rec->unk_6C += 0x20;
-        rec->unk_7C++;
-        rec->unk_78 &= 0x3F;
+        body->x = rec->workD + rsin( rec->workC ) * rec->workA / 4096;
+        body->z = rec->workE + rcos( rec->workC ) * rec->workA / 4096;
+        rec->workF += rec->workB;
+        rec->workA += rec->workF >> 6;
+        rec->workC += 0x20;
+        rec->actorId++;
+        rec->workF &= 0x3F;
     }
     Fld_PlaceAnim( &rec->anim, body, layer );
     rec->anim.depth = body->layer;
     Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
-    if ( rec->unk_7C > 60 ) {
+    if ( rec->actorId > 60 ) {
         rec->kind = 0;
         radarRunning = 0;
     }
@@ -1714,13 +1714,13 @@ s32 Fld_SpawnEffect( s32 kind, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
         if ( rec->kind == 0 ) {
             rec->kind = kind;
             rec->place.body.flags = 0;
-            rec->place.body.x = rec->unk_70 = arg3;
-            rec->place.body.z = rec->unk_74 = arg4;
-            rec->place.body.y = rec->unk_78 = arg5;
+            rec->place.body.x = rec->workD = arg3;
+            rec->place.body.z = rec->workE = arg4;
+            rec->place.body.y = rec->workF = arg5;
             rec->place.body.dir = arg6;
             rec->place.body.layer = arg7;
             rec->anim.pos.vx = rec->anim.pos.vy = rec->anim.pos.vz = 0;
-            rec->unk_7C = arg8;
+            rec->actorId = arg8;
             effectKinds[rec->kind].start( rec, arg1, arg2 );
             effectsMade = ( effectsMade + 1 ) % 40;
             break;

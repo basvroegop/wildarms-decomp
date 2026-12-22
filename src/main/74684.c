@@ -451,8 +451,8 @@ Btl_MonsterReact
 UNITH_REACT for a monster, the hit's reaction (invented name, R7); target is the party member
 that hit it (hitBySlot). Step 0: the hurt animation (flag 0x100, not for a Guardian) and, for a
 plain attack or a Guardian, the sound of its row (a Guardian then ends at step 11). A skill
-(CMD_SKILL) by Rudy reads his ARM's (func_8009D8B4), by Jack his Fast Draw's (func_8009E090) and
-D_800D2AB0 becomes 0x20 (Cecilia, or flag 0x880: nothing). Any other hit: Btl_StartHitBurst, the
+(CMD_SKILL) by Rudy reads his ARM's (func_8009D8B4), by Jack his Fast Draw's
+(Btl_GetFastDrawHitChance) and D_800D2AB0 becomes 0x20 (Cecilia, or flag 0x880: nothing). Any other hit: Btl_StartHitBurst, the
 attacker's elements (Btl_StartElementBurst) and, for a critical hit (flag 0x1), its effects;
 then "A Critical Hit!!!" (BTL_MSG_CRITICAL), with the battle view MVS_MOTION only after steps
 1-5 (Btl_ShotTurnsDone and Btl_StepShotTurns twice). Steps 10 and 11: UNITH_IDLE with flag 0x8, else
@@ -495,7 +495,7 @@ s32 Btl_MonsterReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 D_800D2AB0 = 0x20;
                 break;
             case CHAR_JACK:
-                func_8009E090( target->cmd->action );
+                Btl_GetFastDrawHitChance( target->cmd->action );
                 D_800D2AB0 = 0x20;
                 break;
             case CHAR_CECILIA:

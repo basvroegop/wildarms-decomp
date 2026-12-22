@@ -13,7 +13,7 @@
 // the header of the model data Btl_ConvertTmd writes (btlMesh_t.data; member names invented, R7:
 // Btl_SetMeshTexture (712B4) and 62670 set btlMesh_t.recs and verts from the two offsets)
 typedef struct {
-    u_long  unk_0;              /* 0x42 */
+    u_long  id;                 /* 0x42; a TMD's own is 0x41 */
     u_long  recOffset;          /* offset of the records (after the block table) */
     u_long  vertOffset;         /* offset of the vertices */
 } btlMeshHeader_t;

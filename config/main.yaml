@@ -490,7 +490,7 @@ segments:
       - [0xC1CA0, .sdata, 858BC]
       - [0xC1CB0, sdata, 8B14C]
       - [0xC1CB8, .sdata, 8CCB8]
-      # 8CCB8's .sdata ends on "" (func_800A72C0's literal, 0x55 bytes); the 3 bytes before
+      # 8CCB8's .sdata ends on "" (Menu_PrintDebug's literal, 0x55 bytes); the 3 bytes before
       # 966F8's are linker fill
       - [0xC1D10, .sdata, 966F8]
       # 966F8's .sdata ends on " " (0x22 bytes); the 2 bytes before 97C70's are linker fill

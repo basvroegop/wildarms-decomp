@@ -830,8 +830,8 @@ s32 Game_GetArmTarget( s32 id )
 ================
 func_8009D8B4
 
-The unk_8 of ARM id's armDefs record (as 8CCB8's func_8009E090 for the Fast Draws; 74684's
-Btl_MonsterReact reads it for nothing)
+The unk_8 of ARM id's armDefs record (as 8CCB8's Btl_GetFastDrawHitChance for the Fast Draws;
+74684's Btl_MonsterReact reads it for nothing)
 ================
 */
 u8 func_8009D8B4( s32 id )
