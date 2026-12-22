@@ -189,27 +189,17 @@ void Map_StartWaveStrips( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg118/nonmatchings/map_118_berry_cave", Map_StepWaveStrips);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_StepWaveStrips
 
-Step handler of Map_StartWaveStrips' record, cdstg035's Map_StepWaveStrips byte for byte (the
-draft is ported): the wave. Unless a battle, a screen or the menu is on (a record turned off is
-freed), adds the 120 strips (every other one for handler 2) to entry 4 of the fifth ordering
-table, inside their texture window. While neither the debug view nor the menu is on it moves the
-phases workF, workG on (mod 256) and the start line workH by 4 every 16 frames, and bends each
-strip by the sine of its line: the odd ones over the whole screen, the even ones on the start
-line's band. The record counts the frames in workE, the phases in workF / workG; the start line is
-workH
-
-Parked, 10 words off (2026-12-02): the strip's upper line as a local y = i * 2 set before the odd
-test and the lower line as ( i + 1 ) * 2 give retail's induction variables (only i * 2 + 2 is
-reduced; i * 2 is computed afresh before the test). Left: retail's v2 is rec->workG / 2 + ( i + 1 )
-with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two inside the lower lines
-and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
+Step handler of Map_StartWaveStrips' record, cdstg035's Map_StepWaveStrips byte for byte: the
+wave. Unless a battle, a screen or the menu is on (a record turned off is freed), adds the 120
+strips (every other one for handler 2) to entry 4 of the fifth ordering table, inside their texture
+window. While neither the debug view nor the menu is on it moves the phases workF, workG on (mod
+256) and the start line workH by 4 every 16 frames, and bends each strip by the sine of its line:
+the odd ones over the whole screen, the even ones on the start line's band. The record counts the
+frames in workE, the phases in workF / workG; the start line is workH
 ================
 */
 void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -218,9 +208,9 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
     POLY_FT4    *poly;
     s32         step;
     s32         i;
-    s32         odd;
     s32         x;
     s32         y;
+    s32         y2;
 
     ot = &arg->ot[4][4];
     if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
@@ -245,32 +235,31 @@ void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )
         step = 1;
     }
     for ( i = 0; i < 120; i += step ) {
-        odd = i & 1;
-        x = mainIface->rsin( ( ( rec->workF + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        x = mainIface->rsin( ( ( rec->workF + i ) << 5 ) + ( ( i & 1 ) << 11 ) ) / 64;
         poly = &waveStrips[buf][i];
         if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
             y = i * 2;
-            if ( odd ) {
+            y2 = y + 2;
+            if ( i & 1 ) {
                 poly->x0 = poly->x2 = x - 64;
                 poly->y0 = poly->y1 = y;
                 poly->x1 = poly->x3 = x + 384;
-                poly->y2 = poly->y3 = ( i + 1 ) * 2;
+                poly->y2 = poly->y3 = y2;
             } else if ( ( y + rec->workH ) % 240 < ( ( i + 1 ) * 2 + rec->workH ) % 240 ) {
                 poly->x0 = poly->x2 = x - 64;
                 poly->x1 = poly->x3 = x + 384;
                 poly->y0 = poly->y1 = ( y + rec->workH ) % 240;
-                poly->y2 = poly->y3 = ( ( i + 1 ) * 2 + rec->workH ) % 240;
+                poly->y2 = poly->y3 = ( y2 + rec->workH ) % 240;
             }
             poly->u0 = poly->u2 = rec->workF / 2;
             poly->u1 = poly->u3 = rec->workF / 2 + 127;
             poly->v0 = poly->v1 = rec->workG / 2 + i;
-            poly->v2 = poly->v3 = rec->workG / 2 + i + 1;
+            poly->v2 = poly->v3 = rec->workG / 2 + ( i + 1 );
         }
         addPrim( ot, poly );
     }
     addPrim( ot, &waveStripWindows[buf][0] );
 }
-#endif
 
 /*
 ================

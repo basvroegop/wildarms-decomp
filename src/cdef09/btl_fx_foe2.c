@@ -783,6 +783,16 @@ the step, divides, then loads the count again and leaves that load's delay slot 
 block ended between the division and the loop test. All orders, the constant or the count in a
 local, a guard (rec->count > 0) before the loop (it tests twice) and, as a probe, an empty loop at
 every place do not give it
+Lane 143, measured: the head is in source order (angle, rec->step++, the division, entry), and two
+things keep it so. The scheduler leaves the store of the step before the load of the divisor, which
+it does only when it cannot tell the two apart (same pointer, offsets 0 and 4: it would sink the
+store to the branch, as this build does), and CSE does not join the divisor with the count of the
+loop test, though no store lies between them. Probe (not source): the divisor read through a second
+pointer that CSE cannot trace to rec (set in both arms of the timer == 100 test) gives retail's
+order and both loads in US and EU; what is left then is that pointer's own register. So the divisor
+and the loop test read the count through different pointers that end in one register, or the
+accesses are volatile. Also excluded: the 60 orders with step = 0x1000; step /= rec->count; a copy
+of rec made before the switch (CSE follows it)
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0

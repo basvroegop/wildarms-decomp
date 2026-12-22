@@ -1,9 +1,10 @@
 # The open functions
 
-The functions whose C does not count as matched: 37 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
-NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 38 have complete C, and for all of them
+The functions whose C does not count as matched: 31 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
+NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 32 have complete C, and for all of them
 `make equiv` finds no difference with retail's code.** What that is worth, and what it cannot show, stands below the
-table. State of 2026-12-22 (lane 142, which matched 28 of the 66 that were open).
+table. State of 2026-12-23 (lane 143, which matched `Map_StepWaveStrips` in six programs; lane 142 matched 28 of the 66 that
+were open).
 
 - **Bytes:** the size in retail.
 - **US off:** words that differ under GCC 2.7.2, by position as `make diff` counts them, and in brackets what is left
@@ -43,30 +44,24 @@ table. State of 2026-12-22 (lane 142, which matched 28 of the 66 that were open)
 | cdstg005 | `Map_EnterBestTime` | `map_005_adlehyde.c` | 564 | 0 | - | none: byte-exact, but only with a cast (R4) | equal, 756 | 141/141, 11/12 |
 | cdstg005 | `Map_GetTargetRing` | `map_005_adlehyde.c` | 176 | 0 | - | none: byte-exact, but `ring` first holds the distance in z (R30, the user's decision) | equal, 776 | all |
 | cdstg020 | `Map_StepSpriteField` | `map_020_curan_abbey.c` | 664 | 137 (36) | - | byte twin of cdstg003's: the same wall | equal, 758 | all |
-| cdstg035 | `Map_StepWaveStrips` | `map_035_berry_cave.c` | 1240 | 10 (10) | - | loop: `i + 1` in v2 is combined with the lines' and reduced | equal, 846 | all |
-| cdstg036 | `Map_StepWaveStrips` | `map_036_memory_temple.c` | 1196 | 34 (34) | - | loop: as cdstg035's; and rec and odd swapped | equal, 1500 | 299/299, 23/24 |
 | cdstg038 | `Map_StepHorizon` | `map_038_mountain_pass.c` | 2376 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 756 | all |
 | cdstg046 | `Map_ActorRoute` | `map_046_pleasing_garden.c` | 1988 | 462 (156) | - | registers in state 0, and an early load of mainIface | equal, 847 | 488/491, 64/67 |
-| cdstg047 | `Map_StepWaveStrips` | `map_047_ghost_ship.c` | 1244 | 10 (10) | - | loop: as cdstg035's | equal, 901 | all |
-| cdstg049 | `Map_StepWaveStrips` | `map_049_tripillar.c` | 1288 | 10 (10) | - | loop: as cdstg035's | equal, 1328 | all |
-| cdstg059 | `Map_StepWaveStrips` | `map_059_forest_prison.c` | 1244 | 10 (10) | - | loop: as cdstg035's | equal, 901 | all |
 | cdstg073 | `Map_StepTwinGrids` | `map_073_malduke.c` | 1568 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
 | cdstg076 | `Map_StepRushBand` | `map_076.c` | 428 | 59 (50) | - | registers: retail loads the layers' pointer after the address of the effect's record (1350 forms tried) | equal, 754 | all |
 | cdstg084 | `Map_StepTwinGrids` | `map_084.c` | 1524 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
 | cdstg106 | `Map_StepQuadRow` | `map_106_pandemonium.c` | 1348 | 3 (3) | - | 3 words: addPrim's mask hoisted, retail rebuilds it in the loop; exact with any unused division in the loop | equal, 754 | all |
-| cdstg118 | `Map_StepWaveStrips` | `map_118_berry_cave.c` | 1240 | 10 (10) | - | loop: as cdstg035's | equal, 846 | all |
 | cdstg125 | `Map_StepTwinGrids` | `map_125_malduke.c` | 1568 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
 
 To see one: `tools/dk make equiv F=<function> M=<module> V=1`; its bytes: `tools/dk make why F=<function> M=<module>`.
 
 ## What was never run
 
-Together the runs reach 99.5% of retail's instructions and 98.2% of the branch sides. The checks that the assembler
+Together the runs reach 99.4% of retail's instructions and 98.0% of the branch sides. The checks that the assembler
 puts behind a division (a zero divisor, 0x80000000 / -1) are not counted.
 
 - **Cannot happen:** a `rand()` below 0 (`Map_ActorRoute`); the last test of a switch whose other values are already
   gone (`Btl_CalcDamage`, `Menu_MoveCursor`, `Map_ActorRoute`); a loop that always has a round (`Spell_Heal`); a test
-  that repeats an earlier one (`Fld_DrawLayer`, `Map_EnterBestTime`, `Map_StepWaveStrips` of cdstg036); the copy loop
+  that repeats an earlier one (`Fld_DrawLayer`, `Map_EnterBestTime`); the copy loop
   for an unaligned destination, which is on the stack (`Sys_ExecOpening`, and opening's `main`).
 - **Can happen, and was not reached:** in opening's `main` part of the "PUSH START BUTTON" tiles, 30 instructions in
   all; in boot's `main` a few late states of the logo (its bytes are retail's).
@@ -166,17 +161,17 @@ What lane 142 left, after matching 28. The notes above each draft say what was t
 
 **Open, in the order of what a try could give:**
 
-1. **`Map_StepWaveStrips`:** one spelling closes five programs (cdstg035, 047, 049, 059, 118) and most of cdstg036.
-   About 3000 forms tried; `( i | 1 )` for `i + 1` is one word off, so the question is why the compiler does not combine
-   that index with the lines'.
-2. **`Btl_EffectDispell`:** the loop is right since lane 142, four registers rotate. `Btl_EffectRevive` and
-   `Btl_EffectEmLaser` had the same wall and are matched. **`Btl_EffectFlame`:** all but the head of step 1.
+1. **`Btl_EffectDispell`:** the loop is right since lane 142, four registers rotate. Lane 143: with one more weighted
+   reference on `live` (probe: `do { live++; } while ( 0 )`) EU is exact and US has retail's registers; what is left in
+   US is a frame 8 bytes too large (three leftovers of combine where retail has two). **`Btl_EffectFlame`:** all but
+   the head of step 1; lane 143: retail's order and its second load of the count come out when the divisor is read
+   through a pointer that the compiler cannot trace to `rec` (a probe; which pointer is unknown).
    **`Btl_EffectFlashRing`:** 5 words in EU.
-3. **`Map_StepQuadRow`** (3 words): one more insn that the loop pass counts and that leaves no code.
-4. **`Fld_DrawLayer`** (`x` is one or two references short), **`Fld_MoveLeader`**, **`Menu_MoveCursor`**,
+2. **`Map_StepQuadRow`** (3 words): one more insn that the loop pass counts and that leaves no code.
+3. **`Fld_DrawLayer`** (`x` has 21 or 22 references in the source, 17 in the draft), **`Fld_MoveLeader`**, **`Menu_MoveCursor`**,
    **`Spell_Heal`**, **`Btl_CalcDamage`:** a few variables swapped by the compiler's priorities, the same in US and EU,
    so the source counts a variable more or less often than the draft does.
-5. **`Btl_StepCosmicNova`, `Map_ActorRoute`, opening's `main`:** the wall is known, or the draft is still a first one;
+4. **`Btl_StepCosmicNova`, `Map_ActorRoute`, opening's `main`:** the wall is known, or the draft is still a first one;
    lane 142 did not work on the last two.
 
 What closed the 28 is in `AGENTS.md`, "Bekende spellingen (lane 142)".
