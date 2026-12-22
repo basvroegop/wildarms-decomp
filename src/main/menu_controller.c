@@ -1,5 +1,5 @@
-// menu_controller.c -- the button configuration screen (MSCREEN_CONTROLLER) and the drawing of the
-// Magic Map (MSCREEN_MAGIC_MAP) (invented names, R7; reports/units.md section 5)
+// menu_controller.c -- the button configuration screen (MSCREEN_CONTROLLER) (invented names, R7;
+// reports/units.md section 5)
 // Starts at file offset 0x9E058 of WILDARMS.EXE, formerly 9E058.c; the file name is invented (R7).
 
 #include "common.h"
@@ -233,55 +233,4 @@ void Menu_ControllerInput( s32 pad )
         }
         Menu_LeaveScreen();
     }
-}
-
-/* ===== The Magic Map ===== */
-
-/*
-================
-Menu_DrawMagicMap
-
-Draws the Magic Map: the leader's dot (blinking) and a dot for each known place of teleportPlaces on
-the current world map (with the debug flags all), at their x, z / scale (32 on world map 1, 10
-elsewhere, offset -24, -26) in the panel, then the map's image and the panel
-================
-*/
-void Menu_DrawMagicMap( u_long *ot, s32 buf )
-{
-    TILE    *tile;
-    s32     scale;
-    s32     dx;
-    s32     dy;
-    s32     i;
-
-    if ( ( worldMode & WORLD_MAP_MASK ) != 1 ) {
-        scale = 10;
-        dx = -24;
-        dy = -26;
-    } else {
-        scale = 32;
-        dx = 0;
-        dy = 0;
-    }
-    tile = &mapDots[MAPDOT_LEADER];
-    SetSemiTrans( tile, ( frameTimer.vsyncs >> 5 ) & 1 );
-    tile->x0 = screenPanel.rect.x + gameState.leader->body.x / scale + gameSettings.screenX + dx;
-    tile->y0 = screenPanel.rect.y + gameState.leader->body.z / scale + gameSettings.screenY + dy;
-    AddPrim( ot, tile );
-    tile = mapDots;
-    for ( i = 0; i < TELEPORT_PLACES; i++ ) {
-        if ( ( Game_TestFlag( FLAG_TELEPORT + i ) || ( sysFlags & SYSF_DEBUG ) )
-             && teleportPlaces[i].world == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
-            tile->x0 = screenPanel.rect.x + teleportPlaces[i].x / scale
-                       + gameSettings.screenX + dx;
-            tile->y0 = screenPanel.rect.y + teleportPlaces[i].z / scale
-                       + gameSettings.screenY + dy;
-            AddPrim( ot, tile );
-            tile++;
-        }
-    }
-    Menu_SetDrawTarget( ot, &screenPanel );
-    Menu_DrawSprt( 0, 0, 128, 128, 0, 0, 0x1A0, 0x1E6 );
-    Menu_SetTPage( 0x180, 0x100 );
-    Menu_DrawPanel( &screenPanel, ot, buf, 0 );
 }

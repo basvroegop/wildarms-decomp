@@ -299,7 +299,7 @@ typedef struct {
 
 // A place of the world map the spell Teleport goes to ("Surf Village", "Curan Abbey", ..; 15, each
 // with a flag from 460 on that lists it; invented names, R7): the list of menu_optionpage's
-// OPTION_TELEPORT, the dots on menu_controller's map, and where fld_player's Fld_StepEscape puts
+// OPTION_TELEPORT, the dots on menu_map's map, and where fld_player's Fld_StepEscape puts
 // the party and the vehicles
 typedef struct {
     u8  map;            // its name in placeNames

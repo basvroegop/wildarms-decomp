@@ -99,6 +99,7 @@
 #include "main/menu_name.h"
 #include "main/menu_shop.h"
 #include "main/menu_controller.h"
+#include "main/menu_map.h"
 #include "main/menu_saver.h"
 
 #endif /* MAIN_MAIN_H */

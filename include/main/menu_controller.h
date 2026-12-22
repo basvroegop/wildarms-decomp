@@ -1,5 +1,4 @@
-// menu_controller.h -- what menu_controller.c defines: the button configuration and the drawing of
-// the Magic Map
+// menu_controller.h -- what menu_controller.c defines: the button configuration
 
 #ifndef MAIN_MENU_CONTROLLER_H
 #define MAIN_MENU_CONTROLLER_H
@@ -9,7 +8,7 @@
 // Invented names (R7) in this header
 
 extern RECT screenPanelRect;            // .sdata: screenPanel's placement (also menu_shop,
-                                        // menu_saver)
+                                        // menu_map, menu_saver)
 
 /* ===== The button configuration (MSCREEN_CONTROLLER) ===== */
 
@@ -55,9 +54,5 @@ s32  Menu_GetButtonNumber( s32 mask );
 void Menu_OpenController( void );
 void Menu_CloseController( void );
 void Menu_ControllerInput( s32 pad );
-
-/* ===== The Magic Map (MSCREEN_MAGIC_MAP; menu_saver opens it) ===== */
-
-void Menu_DrawMagicMap( u_long *ot, s32 buf );
 
 #endif /* MAIN_MENU_CONTROLLER_H */

@@ -9,8 +9,8 @@
 
 // The menu screens of the screen stack (Menu_EnterScreen, by screenStack entry; invented names, R7,
 // only where the screen's functions say what it is: UT0.OVR's card screens and editors, menu_name's
-// name entry, menu_shop's shops, menu_controller's button configuration, the "Magic Map" and
-// menu_saver's two)
+// name entry, menu_shop's shops, menu_controller's button configuration, menu_map's
+// "Magic Map" and menu_saver's two)
 #define MSCREEN_CARD_FILES      1       // Card_OpenFileScreen (UT0.OVR)
 #define MSCREEN_NAME            2       // the name entry (menu_name)
 #define MSCREEN_SHOP_BUY        3       // Menu_ShopBuyInput (menu_shop)
@@ -23,8 +23,8 @@
 #define MSCREEN_RELOAD          10      // Menu_ReloadInput (menu_shop): "Reload the ammunition?"
 #define MSCREEN_CONTROLLER      11      // "Controller Config." (menu_controller): the option
                                         // "Controller"
-#define MSCREEN_MAGIC_MAP       12      // opened by Game_UseMagicMap (Menu_DrawMagicMap,
-                                        // menu_controller; menu_saver's Menu_OpenMagicMap)
+#define MSCREEN_MAGIC_MAP       12      // the Magic Map (menu_map), opened by
+                                        // Game_UseMagicMap
 #define MSCREEN_SAVER           13      // the screen saver (menu_saver): main() at saverDelay
 #define MSCREEN_BEST_RUNNERS    14      // "Best 5 Runners!!" (menu_saver)
 

@@ -225,7 +225,10 @@ segments:
       - [0x966F8, c, menu_name]
       - [0x97C70, c, menu_shop]
       - [0x9E058, c, menu_controller]
-      - [0x9EC7C, c, menu_saver]
+      # menu_map: menu_controller's last function and menu_saver's first three (from 0x9EC7C) until lane 140
+      # (reports/units.md, section 11)
+      - [0x9E960, c, menu_map]
+      - [0x9EDD4, c, menu_saver]
       # PsyQ runtime libraries, one subsegment per library object (see config/symbols.main.txt).
       - [0x9FA34, asm, psyq/2mbyte] # 2MBYTE.OBJ
       - [0x9FAF8, asm, psyq/mouse] # MOUSE.OBJ

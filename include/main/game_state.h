@@ -1340,7 +1340,7 @@ extern s32              skillWinEntries;    // (.sbss commons, defined by menu_s
 extern s32              menuListShown;      // the entries shown: less while the help line is
 // The world map mode (menu_main, menu_skill, menu_optionpage; the field units): 0 on the other
 // maps; bits 0-6 the world map's number + 1 ((worldMode & WORLD_MAP_MASK) - 1 indexes
-// teleportPlaces; menu_controller, game_item), and WORLDF_FLYING the flight view: fld_player sets
+// teleportPlaces; menu_map, game_item), and WORLDF_FLYING the flight view: fld_player sets
 // it with the altitude flightView[2] leaving 0. It takes the large view (FLD_VIEW_COLS_LARGE x
 // FLD_VIEW_ROWS_LARGE at half scale, Fld_SetViewSize), tilts the view by flightView (Gfx_ResetView)
 // and bends the map's rows on a sine curve (Fld_EffectFootprint). The map's header passes it in

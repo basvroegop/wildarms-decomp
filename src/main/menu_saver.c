@@ -1,7 +1,8 @@
-// menu_saver.c -- three menu screens: the Magic Map (its opening, closing and input;
-// menu_controller draws it), the screen saver, and "Best 5 Runners!!" (invented names, R7;
+// menu_saver.c -- two menu screens: the screen saver and "Best 5 Runners!!" (invented names, R7;
 // reports/units.md section 5)
-// Starts at file offset 0x9EC7C of WILDARMS.EXE, formerly 9EC7C.c; the file name is invented (R7).
+// Starts at file offset 0x9EDD4 of WILDARMS.EXE, formerly 9EC7C.c, which started with menu_map's
+// last three functions until lane 140. The cut is a group boundary, see reports/units.md, section
+// 11; the file name is invented (R7).
 
 #include "common.h"
 #include <rand.h>
@@ -10,69 +11,6 @@
 
 bestRunners_t   *bestRunners;       /* .sbss: this unit reaches them through $gp */
 saverWork_t     *saverWork;         /* .sbss common */
-
-/* ===== The Magic Map ===== */
-
-/*
-================
-Menu_OpenMagicMap
-
-Opens the Magic Map (MSCREEN_MAGIC_MAP, the item "Magic Map": "Magic map shows known towns.";
-invented name, R7): sets up the 16 semi-transparent 2x2 tiles of mapDots (the leader's red, the
-others grey) and opens the panel at 96, 56, 48 x 48. arg0, the menu stack's second argument
-(Menu_EnterScreen passes it in $a0), is not used
-================
-*/
-void Menu_OpenMagicMap( s32 arg0 )
-{
-    TILE *tile;
-    s32 i;
-
-    for ( i = 0, tile = mapDots; i < 16; i++, tile++ ) {
-        SetTile( tile );
-        SetSemiTrans( tile, 1 );
-        SetShadeTex( tile, 0 );
-        tile->w = 2;
-        tile->h = 2;
-        if ( i == MAPDOT_LEADER ) {
-            setRGB0( tile, 0x80, 0, 0 );
-        } else {
-            setRGB0( tile, 0x80, 0x80, 0x80 );
-        }
-    }
-    screenPanelRect.x = 96;
-    screenPanelRect.y = 56;
-    screenPanelRect.w = 48;
-    screenPanelRect.h = 48;
-    Menu_OpenPanel( &screenPanel, &screenPanelRect, PANELF_NO_BODY | PANELF_INSTANT );
-}
-
-/*
-================
-Menu_CloseMagicMap
-
-Closes the Magic Map (invented name, R7): its panel screenPanel
-================
-*/
-void Menu_CloseMagicMap( void )
-{
-    Menu_ClosePanel( &screenPanel );
-}
-
-/*
-================
-Menu_MagicMapInput
-
-The Magic Map's input (invented name, R7): leaves (Menu_LeaveScreen) on any of the buttons
-0x4280000
-================
-*/
-void Menu_MagicMapInput( s32 pad )
-{
-    if ( pad & 0x4280000 ) {
-        Menu_LeaveScreen();
-    }
-}
 
 /* ===== The screen saver ===== */
 

@@ -3,7 +3,7 @@
 // Owner: menu_window, the unit that defines the panel, window, sprite, text and text box helpers
 // declared at the end. Every menu unit (menu_main, menu_party, menu_skill, menu_status,
 // menu_optionpage, menu_tools, sys_print, btl_menu, btl_partywin, btl_memberwin, menu_shop,
-// menu_controller, menu_saver) builds on these types.
+// menu_controller, menu_map, menu_saver) builds on these types.
 
 #ifndef MAIN_MENU_WINDOW_H
 #define MAIN_MENU_WINDOW_H
@@ -38,8 +38,8 @@ enum {
 
 // A menu panel (0x18 bytes; invented name, R7): a framed box that fades in and out. Used by
 // fld_script, menu_window, menu_main, menu_optionpage, menu_tools, sys_print, menu_shop,
-// menu_controller, menu_saver; a window starts with one, and the menu_window helpers step through
-// arrays of them
+// menu_controller, menu_map, menu_saver; a window starts with one, and the menu_window helpers step
+// through arrays of them
 typedef struct {
     s16     state;      // PANEL_OPENING..PANEL_CLOSED
     s16     flags;      // PANELF_*
@@ -308,7 +308,8 @@ extern menuWindow_t mainMenuWindows[];  /* the main menu's windows, 0x2C-byte st
 extern menuTextBox_t textBox;           // the text box (fld_script, menu_window, menu_shop,
                                         // menu_controller, menu_saver); owner open
 extern menuPanel_t  screenPanel;        // a panel of the menu screens (menu_shop: the Crest Graphs
-                                        // left; menu_controller, menu_saver: the screen's own);
+                                        // left; menu_controller, menu_map, menu_saver: the
+                                        // screen's own);
                                         // owner open
 
 //

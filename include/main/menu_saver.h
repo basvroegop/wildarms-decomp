@@ -1,5 +1,5 @@
-// menu_saver.h -- what menu_saver.c defines: the menu screens of the Magic Map (opening, closing,
-// input), the screen saver and the best runners
+// menu_saver.h -- what menu_saver.c defines: the menu screens of the screen saver and the
+// best runners
 
 #ifndef MAIN_MENU_SAVER_H
 #define MAIN_MENU_SAVER_H
@@ -7,18 +7,6 @@
 #include "common.h"
 
 // Invented names (R7) in this header
-
-/* ===== The Magic Map (MSCREEN_MAGIC_MAP; Menu_DrawMagicMap is menu_controller's) ===== */
-
-// its dots: one per place shown, and the leader's; read by this unit's and menu_controller's C
-// (owner open: .bss common)
-#define MAPDOT_LEADER   15
-
-extern TILE             mapDots[16];
-
-void Menu_OpenMagicMap( s32 arg0 );
-void Menu_CloseMagicMap( void );
-void Menu_MagicMapInput( s32 pad );
 
 /* ===== The screen saver (MSCREEN_SAVER; the option "Screen Svr") ===== */
 
