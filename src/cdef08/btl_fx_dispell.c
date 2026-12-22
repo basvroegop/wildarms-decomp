@@ -75,6 +75,17 @@ slot) too large; EU's is right. Tried: every order of step 1's head and tail, i,
 live per case (i alone brings EU from 24 to 17 words), live shared with angle or step, other
 spellings of the count and its test. The permuter only finds more weight for live (an empty loop
 around live++), which is no source
+Lane 143, measured: with that probe (do { live++; } while ( 0 )) EU is exact and US has retail's
+registers; only the US frame stays 8 bytes too large. live then has 9 references over 26 insns
+(priority 10384) against entry's 24 over 94 (10212); 7 of the 9 are flow's count before combine,
+one of them the copied entry test, where cse puts live for i (both 0). The frame: each 8 bytes is
+a pseudo that a three-insn combine leaves behind (the temporary of the switch's sign extension,
+because rec->step++ reuses the loaded halfword; the result of each loop's copied entry test,
+because the 0 of i or live stays live). We have three, retail two, so one of those three is not
+in retail's source as we spell it. Excluded: rec->count > i (the same tree), six spellings and
+three places of rec->step++, for ( i = 0, live = 0; ...), live = i = 0, a while loop, continue
+in place of the if, entry->move.left for move->left, an if chain for the switch (keeps its 8
+bytes). Not tried: a guard around one loop that makes its copied test fold
 ================
 */
 void Btl_EffectDispell( btlCtx_t *ctx, btlEffect_t *rec )
