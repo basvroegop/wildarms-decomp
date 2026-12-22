@@ -1,4 +1,5 @@
-// 1C.h -- what cdgd10's 1C.c defines (BIN\CDGD.BIN entry 10; placeholder unit name, R7)
+// 1C.h -- what cdgd10's 1C.c defines: the attack of Solus Emsu, the Guardian of the Heavens Rune
+// (BIN\CDGD.BIN entry 10). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDGD10_1C_H
 #define CDGD10_1C_H
@@ -8,27 +9,42 @@
 #include "common.h"
 #include "main/main.h"
 
+// its effect kinds (btlOverlayEffectFns)
+#define FXKIND_RAYS             ( FXKIND_OVERLAY + 32 )  // Btl_EffectRays
+#define FXKIND_SHARDS           ( FXKIND_OVERLAY + 33 )  // Btl_EffectShards
+#define FXKIND_HALO             ( FXKIND_OVERLAY + 34 )  // Btl_EffectHalo
+#define FXKIND_BARRAGE          ( FXKIND_OVERLAY + 68 )  // Btl_EffectBarrage
+#define FXKIND_PILLAR           ( FXKIND_OVERLAY + 69 )  // Btl_EffectPillar
+
 // .data (still assembly: asm/cdgd10/data/1A38.data.s)
-extern s32                  D_8017DA38[2][4];   // the animations of func_8017C01C's steps, per
-                                                // D_8017DAA8; -1 ends a row
-extern s32                  D_8017DA58[3][4];   // per loaded animation: a sound id (-1 none),
-                                                // then up to 3 cue frames (-1 ends)
-extern CVECTOR              D_8017DA88[8];  // model colours, one picked at random (func_8017D7E4)
+extern s32     guardianAnims[2][4];         // per highGuardian the animations of
+                                            // Btl_RunSolusEmsuCmd's steps; -1 ends a row
+extern s32     guardianSounds[3][4];        // per animation a sound id (-1 none), then up to 3 cue
+                                            // frames (-1 ends)
+extern CVECTOR pillarColors[8];             // the colours of Btl_EffectPillar, picked at random
+extern u8      highGuardian;                // the command is Cecilia's Force High Guardian (action
+                                            // RUNE_COUNT and up), not Summon Guardian
+extern u8      attackStarted;               // the attack is on its way
+extern s32     lightColor[3];               // the light's colour (r, g, b), which grows during the
+                                            // attack
 
-extern u8                   D_8017DAA8;     // a flag func_8017C01C sets
-extern u8                   D_8017DAAC;     // set once func_8017C01C started its effect
-extern s32                  D_8017DAB0[3];  // func_8017D16C's colour (Btl_SetLightColor): r, g
-                                            // and b, 0x1000 up by 0x80 a frame to 0x4000
+/* ===== The command ===== */
 
-s32  func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-void func_8017C4A4( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C604( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C598( btlCtx_t *ctx, btlObj_t *obj );
-void func_8017C528( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-s32  func_8017D044( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
+s32  Btl_RunSolusEmsuCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
+
+/* ===== The camera ===== */
+
+void Btl_CamEnter( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttackHigh( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamAttack( btlCtx_t *ctx, btlObj_t *obj );
+void Btl_CamGrown( btlCtx_t *ctx, btlObj_t *obj );
+
+/* ===== The effects ===== */
+
+s32  Btl_SpawnHalo( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
                     VECTOR *pos );
-s32  func_8017D554( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017D798( btlCtx_t *ctx, VECTOR *pos );
-s32  func_8017CB98( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay );
+s32  Btl_SpawnBarrage( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_SpawnPillar( btlCtx_t *ctx, VECTOR *pos );
+s32  Btl_SpawnShards( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 delay );
 
 #endif /* CDGD10_1C_H */

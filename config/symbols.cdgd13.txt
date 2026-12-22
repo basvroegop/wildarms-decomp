@@ -4,10 +4,26 @@
 // ===== Rodata: strings and const data stay at file scope (INCLUDE_RODATA before their first user),
 // jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
 
-// ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
-// same address is a function start in this overlay; reports/overlays.md) =====
-func_8017C628 = 0x8017C628; // type:func
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 5) =====
+Btl_RunRigdobriteCmd = 0x8017C020; // type:func
+Btl_CamEnter = 0x8017C538; // type:func
+Btl_CamGrown = 0x8017C5BC; // type:func
+Btl_CamAttackHigh = 0x8017C628; // type:func
+Btl_CamAttack = 0x8017C68C; // type:func
+Btl_CamLeave = 0x8017C6F0; // type:func
+Btl_SpawnBeam = 0x8017C72C; // type:func
+Btl_FxBeamHit = 0x8017C844; // type:func
+Btl_EffectBeam = 0x8017C8B4; // type:func
+Btl_SpawnFall = 0x8017CD24; // type:func
+Btl_SpawnBurst = 0x8017CE84; // type:func
+Btl_EffectFall = 0x8017CF70; // type:func
+Btl_SpawnShards = 0x8017D34C; // type:func
+Btl_EffectShards = 0x8017D444; // type:func
+Btl_SpawnGather = 0x8017D880; // type:func
+Btl_EffectGather = 0x8017D9A0; // type:func
 
-// ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
-// owner open; btl_local.h, 8CCB8.h) =====
-D_8012D3F0 = 0x8012D3F0; // size:0x280
+// ===== Overlay data with invented names (R7) =====
+guardianAnims = 0x8017DE28; // size:0x28
+guardianSounds = 0x8017DE50; // size:0x30
+highGuardian = 0x8017DE80; // size:0x1
+lightColor = 0x8017DE84; // size:0x10
