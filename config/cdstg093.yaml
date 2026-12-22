@@ -1,5 +1,5 @@
 # BIN\CDSTG.BIN (file id 16) entry 93 of 128: the program of map 93, at 0x8014F000 (reports/overlays.md).
-# Load: Fld_SeekMap/Fld_ReadMap (12B34) read entry gameState.map (0x91000 bytes at 0x91000 * n) to
+# Load: Fld_SeekMap/Fld_ReadMap (fld_load) read entry gameState.map (0x91000 bytes at 0x91000 * n) to
 # block -4 + 0x15000, and Fld_MoveMap moves it down to block -4 (0x8014F000). The program is the
 # first 0x40 + t_size = 0xA040 bytes: a struct EXEC (pc0, t_addr 0x8014F040, t_size; "Sony" at +0x3C)
 # and the image linked at 0x8014F040 with its own $gp. Main runs it with Exec(header, argc, argv)
@@ -46,15 +46,15 @@ segments:
     vram: 0x8014F040
     align: 4
     subsegments:
-      - [0x40, .rodata, 9A2C]
-      - [0x9A2C, c, 9A2C]
+      - [0x40, .rodata, map_093]
+      - [0x9A2C, c, map_093]
       # the five functions all 127 map programs link last (the same bytes in each; reports/overlays.md)
-      - { start: 0x9A4C, type: c, name: 103D0, dir: ../cdstg000 }
+      - { start: 0x9A4C, type: c, name: map_common, dir: ../cdstg000 }
       - [0x9C98, asm, psyq/none2] # NONE2.OBJ: __main and the entry (pc0), __SN_ENTRY_POINT
       # .data (no map program has $gp data): the map unit's, whose first word is the pointer mainIface
       # to WILDARMS.EXE's table at 0x80011420; the common unit's table; then zeros to the end of the
       # program. The map unit's part is not attributed yet
       - [0x9CB0, data]
-      - { start: 0x9CB4, type: .data, name: 103D0, dir: ../cdstg000 } # the common unit's table
+      - { start: 0x9CB4, type: .data, name: map_common, dir: ../cdstg000 } # the common unit's table
       - [0x9CE4, data]
   - [0xA040]

@@ -1,5 +1,5 @@
 # BIN\CDEF.BIN (file id 22) entry 10 of 13: a battle effect overlay, at 0x8017C000 (reports/overlays.md).
-# Load: func_80069604 (55710) state 7 reads entry effectOverlay (0x7000 bytes at 0x7000 * n) to 0x8017C000.
+# Load: func_80069604 (btl_main) state 7 reads entry effectOverlay (0x7000 bytes at 0x7000 * n) to 0x8017C000.
 # The overlay (rodata, text, data) is 0x3718 bytes; the rest of the slot is stale bytes left in the
 # archive builder's buffer. Cut out of the archive by make blobs; links against WILDARMS.EXE.
 name: CDEF_10.BIN
@@ -41,7 +41,7 @@ segments:
     vram: 0x8017C000
     align: 4
     subsegments:
-      - [0x0, c, 0]
+      - [0x0, c, btl_fx_ally2]
       - [0x36DC, data] # not attributed to the units yet
       # Not the overlay: stale bytes of an earlier, larger image in the archive builder's buffer
       # (code that starts in the middle of a function; reports/overlays.md).

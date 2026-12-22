@@ -2,8 +2,8 @@
 // (config/symbols.main.txt, filtered to main's own range by make split into build/symbols.main_ext.txt).
 
 // ===== Entry points main calls (invented names, R7) =====
-// Menu_EnterScreen / Menu_LeaveScreen / Menu_ScreenInput / Menu_DrawScreen (8CCB8) each call one function of
-// four groups; Sys_ReadPads (13CAC) calls the pad reader in the utility modes.
+// Menu_EnterScreen / Menu_LeaveScreen / Menu_ScreenInput / Menu_DrawScreen (btl_uppereffect) each call one function
+// of four groups; Sys_ReadPads (fld_layer) calls the pad reader in the utility modes.
 Card_DrawFileScreen = 0x801B0AD4; // type:func
 Card_OpenFileScreen = 0x801B20A0; // type:func
 Card_CloseFileScreen = 0x801B2204; // type:func

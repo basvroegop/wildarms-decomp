@@ -9,8 +9,8 @@
 
    Output, one line per group and one per member, every line starting with the group id (grep G0042):
      G0042 0x0058 x127  C 1  pending 0  asm 126
-     G0042 0x0058 C        cdstg000:func_8015F3D0  src/cdstg000/103D0.c
-     G0042 0x0058 asm      cdstg001:func_80154378  src/cdstg001/5384.c
+     G0042 0x0058 C        cdstg000:func_8015F3D0  src/cdstg000/map_common.c
+     G0042 0x0058 asm      cdstg001:func_80154378  src/cdstg001/map_common.c
    Member status: C (defined in C, bytes match, no [match] rule finding: matched under the rules),
    pending (C, bytes match, a [match] rule fails: MATCH-PENDING), differs (C, bytes do not match),
    asm (INCLUDE_ASM, or an assembly file), orig (ORIGINAL-ASM, only with -L).
@@ -38,7 +38,7 @@
    C partner is kept.
 
    Output, one line per pair (largest first, then by score), then one line per difference:
-     P0001 0x01A0 tmpl 1.000  asm main:func_8002B000 (src/main/13CAC.c)  C main:func_8002A000 (src/main/13CAC.c)  imm 2 call 1 data 1 stack 3 ops 0
+     P0001 0x01A0 tmpl 1.000  asm main:func_8002B000 (src/main/fld_layer.c)  C main:func_8002A000 (src/main/fld_layer.c)  imm 2 call 1 data 1 stack 3 ops 0
      P0001   +0x0014 addiu      imm   0x10 -> 0x20
      P0001   +0x0040 jal        call  func_80012345 -> func_80054321
      P0001   +0x0050 lw         data  D_800C0000 -> D_800C0010

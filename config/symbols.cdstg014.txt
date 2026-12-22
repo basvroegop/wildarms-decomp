@@ -2,7 +2,7 @@
 // outside it are WILDARMS.EXE's (config/symbols.main.txt, filtered by make split into build/symbols.main_ext.txt).
 
 // ===== Entry point main calls =====
-// Fld_CallMapProgram and Fld_RunMapProgram (1EEF4, argc n and 0) and Fld_UpdateActors (281D4, argc
+// Fld_CallMapProgram and Fld_RunMapProgram (fld_player, argc n and 0) and Fld_UpdateActors (fld_actor, argc
 // 0x40 - s for an actor in state s above 0x40) run the program with Exec(0x8014F000, argc, argv): the
 // BIOS calls pc0, __SN_ENTRY_POINT, which sets $gp and jumps to main. main dispatches through
 // mapHandlers (include/cdstg/cdstg.h).
@@ -40,7 +40,7 @@ D_80155994 = 0x80155994; // force_not_migration:True
 D_801559AC = 0x801559AC; // force_not_migration:True
 D_801559B0 = 0x801559B0; // force_not_migration:True
 
-// ===== The common unit: src/cdstg000/103D0.c, linked by every map program (invented names, R7) =====
+// ===== The common unit: src/cdstg000/map_common.c, linked by every map program (invented names, R7) =====
 Map_GetLeaderDir = 0x8015BAF4; // type:func size:0x28
 Map_GetDashState = 0x8015BB1C; // type:func size:0x28
 Map_IsActorChest = 0x8015BB44; // type:func size:0x3C

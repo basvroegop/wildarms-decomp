@@ -6,7 +6,7 @@
 #                                               -DNON_MATCHING -DPERMUTER, other function bodies stripped to
 #                                               prototypes), compile.sh (the Makefile's cc1 | maspsx | as pipeline),
 #                                               target.o (asm/<module>/nonmatchings/<unit>/<func>.s). <module> defaults
-#                                               to main (e.g. cdef11/24 for an overlay unit); the compile flags are
+#                                               to main (e.g. cdef11/btl_fx_foe3 for an overlay unit); the compile flags are
 #                                               the module's own (its GSIZE). [src.c] replaces
 #                                               src/<module>/<unit>.c, e.g. a scratch copy with a private type.
 #   tools/permute score <func>                  compile base.c and print its score and diff (permuter --debug)

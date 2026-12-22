@@ -756,7 +756,7 @@ _spu_getInTransfer
 # LIBSPU.LIB S_SCA.OBJ
 SpuSetCommonAttr
 
-# ===== Game code written in assembly (55710; lane 55710, 2026-11-26) =====
+# ===== Game code written in assembly (btl_main; lane 55710, 2026-11-26) =====
 # Evidence: trapping add/addi/sub, which GCC 2.7.2 never emits here (it uses addu/addiu/subu),
 # and $t7-$t9 used with no stack frame.
 Btl_DrawBlockGT3

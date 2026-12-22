@@ -1,5 +1,5 @@
 # BIN\CDEF.BIN (file id 22) entry 8 of 13: a battle effect overlay, at 0x8017C000 (reports/overlays.md).
-# Load: func_80069604 (55710) state 7 reads entry effectOverlay (0x7000 bytes at 0x7000 * n) to 0x8017C000.
+# Load: func_80069604 (btl_main) state 7 reads entry effectOverlay (0x7000 bytes at 0x7000 * n) to 0x8017C000.
 # The overlay (rodata, text, data) is 0x39D8 bytes; the rest of the slot is stale bytes left in the
 # archive builder's buffer. Cut out of the archive by make blobs; links against WILDARMS.EXE.
 name: CDEF_08.BIN
@@ -44,10 +44,10 @@ segments:
       # Units from the rodata breaks (a string or const datum after a jump table, or a jump-table
       # residue change, starts a unit; reports/units.md, section 1). Text cuts sit just before each
       # unit's first rodata user (position low confidence; reports/overlays.md).
-      - [0x0, .rodata, C4]
-      - [0xA0, .rodata, 30AC]
-      - [0xC4, c, C4]
-      - [0x30AC, c, 30AC]
+      - [0x0, .rodata, btl_fx_foe1]
+      - [0xA0, .rodata, btl_fx_dispell]
+      - [0xC4, c, btl_fx_foe1]
+      - [0x30AC, c, btl_fx_dispell]
       - [0x3974, data] # not attributed to the units yet
       # Not the overlay: stale bytes of an earlier, larger image in the archive builder's buffer
       # (code that starts in the middle of a function; reports/overlays.md).

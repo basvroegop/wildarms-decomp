@@ -1063,7 +1063,7 @@ D_8001F0FC = 0x8001F0FC; // force_not_migration:True
 
 // ===== Game data defined in C =====
 // Sizes, so that the asm functions address members as symbol + offset.
-// 4F968 .data and .sdata
+// menu_optionpage .data and .sdata
 mapLetters = 0x800C8AE8; // size:0x14
 optionPageWinHandlers = 0x800C8AFC; // size:0x18
 screenEntry = 0x800D26F4; // size:0x1
@@ -1073,25 +1073,25 @@ optionPageCols = 0x800D2714; // size:0x4
 D_800D2718 = 0x800D2718; // size:0x1
 D_800D271C = 0x800D271C; // size:0x4
 D_800D2720 = 0x800D2720; // size:0x7
-// 1EEF4 .sdata
+// fld_player .sdata
 vehicleBoarded = 0x800D25EC; // size:0x1
 dirPadBits = 0x800D25F0; // size:0x8
 liftThrowDir = 0x800D25F8; // size:0x2
 pushX = 0x800D25FA; // size:0x2
 pushZ = 0x800D25FC; // size:0x2
 
-// 7762C .data (still asm): the offsets of func_800893A8 (two records) and the frame tables of
+// btl_spellcmd .data (still asm): the offsets of func_800893A8 (two records) and the frame tables of
 // func_80089688 and func_80089A50 after them
 armMuzzles = 0x800C963C; // size:0x10
 armFireFrames = 0x800C964C; // size:0x10
-// 7762C .sdata
+// btl_spellcmd .sdata
 objLightColor = 0x800D2880; // size:0x4
 armHoldFrames = 0x800D2884; // size:0x4
 aimPitch = 0x800D2888; // size:0x4
 bazookaFrames = 0x800D288C; // size:0x8
 sonicBusterFrames = 0x800D2894; // size:0x8
 
-// 55710 .data
+// btl_main .data
 meterBars = 0x800C8B2C; // size:0x50
 btlCentreInit = 0x800C8B7C; // size:0x10
 btlShadowInit = 0x800C8B8C; // size:0x20
@@ -1106,7 +1106,7 @@ fieldImageArea2 = 0x800C8DD4; // size:0xC
 partyImageArea = 0x800C8DE0; // size:0xC
 encounterImageArea = 0x800C8DEC; // size:0xC
 overlayImageArea = 0x800C8DF8; // size:0xC
-// 55710 .sdata
+// btl_main .sdata
 viewTurnSteps = 0x800D2744; // size:0x4
 btlTmdColorInit = 0x800D2748; // size:0x4
 btlColorGT3Init = 0x800D274C; // size:0x4
@@ -1119,7 +1119,7 @@ encounterFiles = 0x800D2768; // size:0x4
 monsterFiles = 0x800D276C; // size:0x4
 effectFiles = 0x800D2770; // size:0x4
 guardianFiles = 0x800D2774; // size:0x4
-// 97C70 .data and .sdata
+// menu_shop .data and .sdata
 elementBurstFrames = 0x800CAAD8; // size:0x20
 btlUpperEffectFns = 0x800CAAF8; // size:0x2C
 btlOverlayEffectFns = 0x800CAB24; // size:0x148
@@ -1138,26 +1138,27 @@ D_800D299C = 0x800D299C; // size:0x2
 D_800D29A0 = 0x800D29A0; // size:0x4
 D_800D29A4 = 0x800D29A4; // size:0x5
 reloadTextRect = 0x800D29AC; // size:0x8
-// 4A38C and 4E220 .data: the empty rect lists of the windows without panels (zero-length RECT
+// menu_skill and menu_status .data: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each), and the RECT[2] whose fields
-// Menu_SkillWinDraw (4A38C) reads
+// Menu_SkillWinDraw (menu_skill) reads
 itemWinRects = 0x800C8960; // type:RECT size:0x0
 itemMenuWinRects = 0x800C8978; // type:RECT size:0x0
 autoBattleWinRects = 0x800C8AB8; // type:RECT size:0x0
 optionsWinRects = 0x800C8AD0; // type:RECT size:0x0
 skillWinRects = 0x800C8990; // size:0x10
-// in 472B0_tail, after mainMenuWindowDescs[12]: three offsets by party size that Menu_RunPartyMenu (48D0C) adds
+// in menu_main_tail, after mainMenuWindowDescs[12]: three offsets by party size that Menu_RunPartyMenu (menu_party)
+// adds
 partyMenuOffsets = 0x800C892C; // size:0xC
-// 827E4 and 83188 .data and .sdata: the empty rect lists of the windows without panels (zero-length RECT
-// arrays at the address of the handler table after each)
+// btl_partywin and btl_memberwin .data and .sdata: the empty rect lists of the windows without panels (zero-length
+// RECT arrays at the address of the handler table after each)
 btlPartyWinRects = 0x800CA470; // type:RECT size:0x0
 btlItemWinRects = 0x800CA4D8; // type:RECT size:0x0
-// 858BC .data: the empty rect list of its window (a zero-length RECT array at the address of the
+// btl_auto .data: the empty rect list of its window (a zero-length RECT array at the address of the
 // handler table btlForceWinHandlers); the size of autoFastDrawOrder, so that the asm users reach
 // its members as autoFastDrawOrder + n
 btlForceWinRects = 0x800CA518; // type:RECT size:0x0
 autoFastDrawOrder = 0x800CA564; // size:0x39
-// 515FC .data: the empty rect list of its windows (a zero-length RECT array at the address of the
+// menu_tools .data: the empty rect list of its windows (a zero-length RECT array at the address of the
 // handler table after it)
 toolsWinRects = 0x800C8B14; // type:RECT size:0x0
 btlFormationWinRects = 0x800CA488; // size:0x10
@@ -1174,39 +1175,38 @@ D_800D28B0 = 0x800D28B0; // size:0x4
 D_800D28B4 = 0x800D28B4; // size:0x4
 D_800D28B8 = 0x800D28B8; // size:0x2
 dualCastPicked = 0x800D28BC; // size:0x4
-// 827E4 and 83188 .sbss: the empty panel lists of their windows without panels (zero-length lists at the
-// address of the .sbss variable after each)
+// btl_partywin and btl_memberwin .sbss: the empty panel lists of their windows without panels (zero-length lists at
+// the address of the .sbss variable after each)
 btlPartyWinPanels = 0x800D2B08; // size:0x0 allow_duplicated:True
 formationLeft = 0x800D2B08; // size:0x4 allow_duplicated:True
 btlItemWinPanels = 0x800D2B18; // size:0x0 allow_duplicated:True
 skillTargetBits = 0x800D2B18; // size:0x1 allow_duplicated:True
-// and the empty panel list of the Force window (858BC, Btl_ForceWinOpen/Btl_ForceWinClose), at the
-// address of 8CCB8's first .sbss variable, the colour effectLightColor
+// and the empty panel list of the Force window (btl_auto, Btl_ForceWinOpen/Btl_ForceWinClose), at the
+// address of btl_uppereffect's first .sbss variable, the colour effectLightColor
 btlForceWinPanels = 0x800D2B20; // size:0x0 allow_duplicated:True
 effectLightColor = 0x800D2B20; // size:0x4 allow_duplicated:True
-// 7EDCC .sbss: the empty panel list of its window (a zero-length list at the address of the
+// btl_menu .sbss: the empty panel list of its window (a zero-length list at the address of the
 // .sbss variable after it)
 btlMonsterWinPanels = 0x800D2AF0; // size:0x0 allow_duplicated:True
 monsterWinCount = 0x800D2AF0; // size:0x4 allow_duplicated:True
-// 7EDCC .data (still asm): the empty rect list of its window (a zero-length RECT array at the
+// btl_menu .data (still asm): the empty rect list of its window (a zero-length RECT array at the
 // address of the handler table btlMonsterWinHandlers)
 btlMonsterWinRects = 0x800CA458; // size:0x0 allow_duplicated:True
 btlMonsterWinHandlers = 0x800CA458; // size:0x18 allow_duplicated:True
-// .sbss: the empty panel list of the windows without panels (48D0C, 4F968, 515FC, 546B4; a
-// zero-length list at the address of the .sbss variable wipeMode, which 546B4 reaches through
-// $gp)
+// .sbss: the empty panel list of the windows without panels (menu_party, menu_optionpage, menu_tools, fld_encounter;
+// a zero-length list at the address of the .sbss variable wipeMode, which fld_encounter reaches through $gp)
 noPanels = 0x800D29E0; // size:0x0 allow_duplicated:True
 wipeMode = 0x800D29E0; // size:0x4 allow_duplicated:True
-// 546B4 .sbss (C, static): the SVECTOR whose members Btl_DrawWipe's asm reaches as $gp + 2 / + 4
+// fld_encounter .sbss (C, static): the SVECTOR whose members Btl_DrawWipe's asm reaches as $gp + 2 / + 4
 wipeRot = 0x800D2A1C; // size:0x8
-// 966F8 .sdata (C): the panel rects; the asm users reach the members of nameTextRect as
+// menu_name .sdata (C): the panel rects; the asm users reach the members of nameTextRect as
 // nameTextRect + n
 nameLetterRect = 0x800D2930; // type:RECT size:0x8
 nameFaceRect = 0x800D2938; // type:RECT size:0x8
 nameTextRect = 0x800D2940; // type:RECT size:0x8
-// 9E058 .sdata (C): the panel rect; the asm users reach its members as screenPanelRect + n
+// menu_controller .sdata (C): the panel rect; the asm users reach its members as screenPanelRect + n
 screenPanelRect = 0x800D29B4; // type:RECT size:0x8
-// rest_bss: main()'s display masks and buffer (11D28.h displayState_t, decision M); named here so that
+// rest_bss: main()'s display masks and buffer (gfx_screen.h displayState_t, decision M); named here so that
 // the overlays (ut0 func_801B9E5C) link it. No size: main's asm keeps its own labels
 displayState = 0x80104F00;
 
@@ -1312,7 +1312,7 @@ pendingStartFlags = 0x801176D8;
 pendingStartActors = 0x8011FB18;
 scriptReturnStack = 0x8012D060;
 
-// The battle (btl_local.h, 6824C.h, 6491C.h, 7EDCC.h; game_state.h for the party list)
+// The battle (btl_local.h, btl_camera.h, btl_draw.h, btl_menu.h; game_state.h for the party list)
 btlCtx = 0x800D2DB8;
 btlObjs = 0x800D2C3C;
 btlLineSets = 0x800D2C44;
@@ -1406,7 +1406,7 @@ forceHelp = 0x8001D5C0;
 btlMessages = 0x80019DAC;
 toolNames = 0x80017FD0;
 guardianDefs = 0x8001DA30;
-// the file layer (123A8): file ids, CD positions, the PCsim host's name tables; the system and sound setting bytes
+// the file layer (cd_file): file ids, CD positions, the PCsim host's name tables; the system and sound setting bytes
 fileLocs = 0x800D2580;
 hostNames = 0x800D2584;
 hostFiles = 0x800D2D80;
@@ -1432,7 +1432,8 @@ sysFlags = 0x800D2C4E;
 sndFlags = 0x800D2C7A;
 cdAudio = 0x800D2C7B;
 demoMode = 0x800D2C86;
-// the sound driver (51BE4): VABs, sequences, the two tracks, the XA track tables, the sound tables, the voice tables
+// the sound driver (snd_driver): VABs, sequences, the two tracks, the XA track tables, the sound tables, the voice
+// tables
 vabCount = 0x800D2728;
 mapVabCount = 0x800D272A;
 seqCount = 0x800D272C;
@@ -1474,25 +1475,25 @@ vramQueueCount = 0x800D2E58;
 vramQueueData = 0x8011FE38;
 vramQueueKinds = 0x8011FDA0;
 vramQueueRects = 0x8012CDD0;
-// the memory card menus (8CCB8, ut0)
+// the memory card menus (btl_uppereffect, ut0)
 saveSlot = 0x800D2C40;
 saveCard = 0x800D2C4A;
-// 33EE8 (lane 114): the item and spell handler tables (by itemNames and spellNames id)
+// fld_script (lane 114): the item and spell handler tables (by itemNames and spellNames id)
 itemUseFns = 0x800C7F9C;
 spellFns = 0x800C839C;
 conditionSteps = 0x800C7F6C;
-// 33EE8 (lane 114): the field script's tables, its result variable and the flag bits
+// fld_script (lane 114): the field script's tables, its result variable and the flag bits
 scriptCmds = 0x800C85DC;
 exprOps = 0x800C8680;
 scriptResult = 0x800D2D98;
 gameFlags = 0x80104570;
 // the map's script state (fldMap_t; boot and opening have stand-ins)
 fldMap = 0x8012D108;
-// 33EE8 (lane 114): the areas (the current one, the next, the glow between them)
+// fld_script (lane 114): the areas (the current one, the next, the glow between them)
 currentArea = 0x800D2630;
 nextArea = 0x800D2634;
 areaGlow = 0x800D2638;
-// 62670, 5BA18, 7762C (lane 115): the battle logic
+// btl_state, btl_turn, btl_spellcmd (lane 115): the battle logic
 armCmds = 0x800C966C;
 fastDrawCmds = 0x800C976C;
 spellCmds = 0x800C98AC;
@@ -1501,7 +1502,8 @@ btlReflects = 0x80104458;
 btlEncounter = 0x800D2EAA;
 btlBackdropId = 0x800D2EC4;
 btlRemovals = 0x801179E8;
-// 8CCB8 (lane 116): the skill handler tables, the Fast Draw counters, the effect tables, the menu screen stack
+// btl_uppereffect (lane 116): the skill handler tables, the Fast Draw counters, the effect tables, the menu screen
+// stack
 armLuckBonus = 0x800CA688;
 armFns = 0x800CA690;
 fastDrawLuckBonus = 0x800CA6B0;
@@ -1517,8 +1519,8 @@ slashRaveHits = 0x800D28DA;
 screenStack = 0x801136AC;
 screenDepth = 0x800D2C84;
 screenArgs = 0x800DD454;
-// 712B4, 74684, 8B14C (lane 117): the unit handler tables, the Force's start, the attack's frame row,
-// the Guardian model, the summon's saved view, the beaten monster's rays, Cecilia's Auto Battle tables
+// btl_party, btl_monster, btl_auto_cecilia (lane 117): the unit handler tables, the Force's start, the attack's frame
+// row, the Guardian model, the summon's saved view, the beaten monster's rays, Cecilia's Auto Battle tables
 partyHandlers = 0x800C957C;
 monsterHandlers = 0x800C95D4;
 forceStartKinds = 0x800C9558;
@@ -1533,7 +1535,7 @@ ceciliaDefendPcts = 0x800CA658;
 ceciliaHealPcts = 0x800CA664;
 ceciliaBalancedKinds = 0x800CA684;
 ceciliaHealOrder = 0x800D28D0;
-// 6C9EC (lane 118): the message text and kinds, the confused spots, the stat boosts, the timed states,
+// btl_unit (lane 118): the message text and kinds, the confused spots, the stat boosts, the timed states,
 // the counter chances, the Force gain (forceGains in the tables), the attacker of the next hits
 btlMessageText = 0x800DCA98;
 btlMessageKinds = 0x800C9420;
@@ -1550,7 +1552,7 @@ secondCmdMember = 0x800D2874;
 nextHitByGroup = 0x800D2A90;
 nextHitBySlot = 0x800D2A94;
 forceGains = 0x8001D7CC;
-// 827E4, 83188, 858BC (lane 119): the battle menu windows (party, formation, status, items,
+// btl_partywin, btl_memberwin, btl_auto (lane 119): the battle menu windows (party, formation, status, items,
 // skills, Force), the monsters' AI (rates, handlers), the Auto Battle lists and plans of Rudy
 // and Jack, the TMD converter's work area
 btlFormationWinPanels = 0x800DD2E8;
@@ -1576,7 +1578,7 @@ jackHealPcts = 0x800CA634;
 jackBalancedMasks = 0x800CA654;
 rudyHealOrder = 0x800D28C0;
 jackHealOrder = 0x800D28C8;
-// 1EEF4 (lane 120)
+// fld_player (lane 120)
 dropTimer = 0x800D2D08;
 dashMaxSpeed = 0x800D2D16;
 turnFrame = 0x800D2FA0;
@@ -1595,7 +1597,7 @@ stripSpeeds = 0x80104CC0;
 stripOffsets = 0x80106460;
 // @@GLOBALS112
 
-// 55710, 6491C, 6824C (lane 121): the debug meter, the battle's reads and images, the numbers,
+// btl_main, btl_draw, btl_camera (lane 121): the debug meter, the battle's reads and images, the numbers,
 // the message and status boxes, the model script, the camera shots
 imageAreas = 0x800DCA28;
 fieldClutAnim = 0x800D2A28;
@@ -1626,7 +1628,7 @@ targetShotTurns = 0x800C9390;
 camShotStep = 0x800D2FDC;
 camPresets = 0x8012D760;
 
-// 13CAC, 2D704 (lane 122): the field's windows, the quad lists, the screen fade, the mouse cursor,
+// fld_layer, fld_effect (lane 122): the field's windows, the quad lists, the screen fade, the mouse cursor,
 // the place name, the controllers' actions, the grapple's rope, the resources; the field effects,
 // their kinds and tables, the Hanpan's trail, the quarter tiles
 fldWindows = 0x8012D288;
@@ -1676,7 +1678,7 @@ hanpanTrailX = 0x8012DAC0;
 hanpanTrailZ = 0x8012DB38;
 quarterAttrs = 0x80134B58;
 grappleRope = 0x800D2CA0;
-// 48D0C, 515FC, 472B0 (lane 123): the party menu and the party window, the Tools windows,
+// menu_party, menu_tools, menu_main (lane 123): the party menu and the party window, the Tools windows,
 // what the menus share (sounds, the stats, the empty panel list)
 toolHelp = 0x80018054;
 partyWinRects = 0x800C8938;
@@ -1687,8 +1689,8 @@ partyMenuChars = 0x800D2D00;
 partyMenuRequest = 0x800D2E12;
 partyWinPanels = 0x800DC8D8;
 statTotals = 0x801064C0;
-// 4A38C (lane 123): the Item and Skill windows of the main menu, and the entry list
-// the list windows share (also 4E220, 4F968, 83188, 858BC, 97C70)
+// menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
+// the list windows share (also menu_status, menu_optionpage, btl_memberwin, btl_auto, menu_shop)
 skillNameTables = 0x800C75FC;
 skillHelpTables = 0x800C7608;
 skillWinHandlers = 0x800C89A0;
@@ -1700,15 +1702,15 @@ menuListShown = 0x800D2F88;
 skillWinPanels = 0x800DC908;
 menuListCounts = 0x80104E00;
 menuListIds = 0x8010E6C0;
-// 4C9D8 (lane 123): the Equip window of the main menu and the equipment list it opens
+// menu_equip (lane 123): the Equip window of the main menu and the equipment list it opens
 equipWinRects = 0x800C89B8;
 equipWinHandlers = 0x800C89C8;
 equipListWinRects = 0x800C89E0;
 equipListWinHandlers = 0x800C89F0;
 equipWinPanels = 0x800DC938;
 equipListWinPanels = 0x800DC968;
-// 4E220 (lane 123): the Status, Auto Battle and Options windows of the main menu, the
-// level cap (10770, 33EE8) and the debug flags (10770, 55710)
+// menu_status (lane 123): the Status, Auto Battle and Options windows of the main menu, the
+// level cap (sys_main, fld_script) and the debug flags (sys_main, btl_main)
 statusWinRects = 0x800C8A08;
 statusSprtX = 0x800C8A28;
 statusSprtY = 0x800C8A3C;
@@ -1721,16 +1723,17 @@ debugFlags = 0x800D2C5C;
 levelCap = 0x800D2D50;
 optionCount = 0x800D2E28;
 statusWinPanels = 0x800DC998;
-// 546B4 (lane 123): the random encounters of the field and the wipe that opens a battle; the script
-// command that sets one (33EE8), the battle's music (55710, 62670), the place name's actor (13CAC, 33EE8)
+// fld_encounter (lane 123): the random encounters of the field and the wipe that opens a battle; the script command
+// that sets one (fld_script), the battle's music (btl_main, btl_state), the place name's actor (fld_layer,
+// fld_script)
 encountersOn = 0x800D2C94;
 btlMusic = 0x800D2CCC;
 encounterDelay = 0x800D2D3C;
 placeActor = 0x800D2EBE;
 wipeMatrix = 0x800DCA08;
 fldEncounter = 0x800E10F8;
-// 7EDCC (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
-// commands, the states' effects; 827E4's two flags of the menu
+// btl_menu (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
+// commands, the states' effects; btl_partywin's two flags of the menu
 itemCmds = 0x800C9FCC;
 guardianCmds = 0x800CA2A0;
 battleMenuIcons = 0x800CA2F4;
@@ -1745,7 +1748,7 @@ pickingTarget = 0x800D2F28;
 battleMenuSpritePrims = 0x800DCCE8;
 savedParty = 0x800DD2D8;
 battleMenuSprites = 0x8012F390;
-// 97C70 (lane 124): the shops' menu screens (buying, selling, the ARM upgrade, the Magic Guild, the
+// menu_shop (lane 124): the shops' menu screens (buying, selling, the ARM upgrade, the Magic Guild, the
 // ammunition), their panels and state
 bindSpells = 0x80019938;
 buyFits = 0x800D2B50;
@@ -1768,15 +1771,15 @@ shopAskPanel = 0x800DD53C;
 guildAskPanel = 0x800DD554;
 buyStats = 0x800DD56C;
 screenPanel = 0x800DFF40;
-// lane 124: the option pages (4F968)
+// lane 124: the option pages (menu_optionpage)
 // the Teleport places and the field's music
 teleportPlaces = 0x800186CC;
 hiddenMaps = 0x8001879E;
 dimTextColour = 0x800D255C;
 teleportPlace = 0x800D2D0C;
 fldMusic = 0x800D2D18;
-// lane 124: the save data and the name entry (966F8)
-// and the race's five names (9EC7C)
+// lane 124: the save data and the name entry (menu_name)
+// and the race's five names (menu_saver)
 nameLetters = 0x800193FC;
 runnerNames = 0x80019A98;
 runnersTitle = 0x80019AF2;
@@ -1798,7 +1801,7 @@ nameTextPanel = 0x800DD498;
 nameText = 0x800DD4B0;
 workBuffer = 0x80110630;
 savedMap = 0x80111AE2;
-// lane 124: the button configuration and the Magic Map (9E058)
+// lane 124: the button configuration and the Magic Map (menu_controller)
 controllerTexts = 0x80019A08;
 controllerActions = 0x800CAD14;
 controllerDefaults = 0x800CAD20;
@@ -1808,7 +1811,7 @@ controllerCol = 0x800D2B80;
 controllerRow = 0x800D2B84;
 controllerButtons = 0x800DD5D0;
 mapDots = 0x80104B88;
-// lane 125: the actors of a map and the leader's animation tables (281D4)
+// lane 125: the actors of a map and the leader's animation tables (fld_actor)
 standAnims = 0x800C772C;
 standFlags = 0x800C7744;
 walkAnims = 0x800C775C;
@@ -1877,10 +1880,10 @@ actorShadow = 0x80104610;
 actorView = 0x80117998;
 moveTarget = 0x8011FB08;
 fldActors = 0x80120350;
-// 12B34 (lane 125): the map's images, the request of Fld_RequestReload
+// fld_load (lane 125): the map's images, the request of Fld_RequestReload
 reloadMap = 0x800D2C68;
 mapImagesEnd = 0x800D2C98;
-// 1E30C (lane 125): the animated tiles and colours, the cursor's pattern
+// gfx_vram (lane 125): the animated tiles and colours, the cursor's pattern
 cursorPatternStep = 0x800D25E8;
 tileAnimCount = 0x800D2D58;
 tileAnimStates = 0x800F7EE8;
@@ -1888,7 +1891,7 @@ tileAnims = 0x80104648;
 tileAnimTimes = 0x80104A88;
 tileAnimFrames = 0x80104B08;
 clutAnims = 0x8012FA58;
-// 10770 (lane 125): the flags and the timing of the main loop, the map change, the start, the OTs
+// sys_main (lane 125): the flags and the timing of the main loop, the map change, the start, the OTs
 textPalette = 0x800C75AC;
 fontClutRows = 0x800C75C8;
 flightViews = 0x800C75E8;
@@ -1924,13 +1927,13 @@ smallOts = 0x80115698;
 rootOts = 0x80117A48;
 bigOts = 0x80117AA0;
 frameTimer = 0x801322B8;
-// 11D28: the draw and display environments, the draw areas
+// gfx_screen: the draw and display environments, the draw areas
 frameEnvs = 0x80104D20;
 drawAreas = 0x80120230;
-// 7D52C (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they start with
+// btl_enemycmd (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they start with
 enemySkillKinds = 0x800C9A64;
 enemySkillCmds = 0x800C9C74;
-// 9EC7C (lane 126): the Magic Map, the screen saver, "Best 5 Runners!!"
+// menu_saver (lane 126): the Magic Map, the screen saver, "Best 5 Runners!!"
 bestRunners = 0x800D2B88;
 saverWork = 0x800D2E70;
 // The field's shared records and the script variables (lane 126)
@@ -1947,7 +1950,7 @@ breakScriptForced = 0x8010E160;
 mapTint = 0x8011FB28;
 viewClip = 0x80120340;
 padBlock = 0x8012D228;
-// 5BA18, 7762C, 8CCB8: the sizes of a unit, the action files, aiming, bursts (lane 126)
+// btl_turn, btl_spellcmd, btl_uppereffect: the sizes of a unit, the action files, aiming, bursts (lane 126)
 enemySkillFiles = 0x8001C8D8;
 summonFiles = 0x8001D930;
 actionFileLists = 0x800C8FAC;
@@ -1960,7 +1963,7 @@ effectBin = 0x800D2EB6;
 mainTargetSlot = 0x800D303C;
 mainTargetGroup = 0x800D3050;
 tricksterSlots = 0x800DCCC8;
-// 33EE8 and 41554: the leftovers (lane 126)
+// fld_script and menu_window: the leftovers (lane 126)
 floorDamage = 0x80011AB0;
 knockBackDamage = 0x80011AB6;
 commonScripts = 0x80019B08;
@@ -2160,7 +2163,7 @@ saveScreenMode = 0x800D2DF0;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
-// system of 41554 (Menu_*, include/main/menu_window.h) and the main menu helpers of 472B0.
+// system of menu_window (Menu_*, include/main/menu_window.h) and the main menu helpers of menu_main.
 Menu_InitTextBox = 0x80052174; // type:func
 Menu_SetGlyphLayout = 0x80052210; // type:func
 Menu_ResetGlyphs = 0x80052288; // type:func
@@ -2290,8 +2293,8 @@ Fld_StepViewMotion = 0x8002B368; // type:func
 Fld_SetCullBounds = 0x80022BB8; // type:func
 Gfx_SetScreenOffset = 0x80022D28; // type:func
 Fld_ScrollView = 0x800365D8; // type:func
-// the field's actors (281D4), the player and the field's frame (1EEF4), the field effects (2D704)
-// and the view size (33EE8)
+// the field's actors (fld_actor), the player and the field's frame (fld_player), the field effects (fld_effect)
+// and the view size (fld_script)
 Fld_PickLeaderAnim = 0x80038DF4; // type:func
 Fld_MoveActor = 0x80039C84; // type:func
 Fld_FaceActor = 0x80039E78; // type:func
@@ -2320,11 +2323,11 @@ Fld_SpawnEffect = 0x800426A0; // type:func
 Fld_RunEffects = 0x800427B8; // type:func
 Fld_SetViewSize = 0x8004BB0C; // type:func
 Fld_InitAnim = 0x8002B6B4; // type:func
-// Field vehicles (281D4)
+// Field vehicles (fld_actor)
 Fld_FindVehicle = 0x8003A7D8; // type:func
 Fld_PlaceVehicle = 0x8003A850; // type:func
 
-// Battle moves (btlMove_t, btl_local.h): 55710, 5BA18, 8CCB8
+// Battle moves (btlMove_t, btl_local.h): btl_main, btl_turn, btl_uppereffect
 Btl_StepMove = 0x8006C250; // type:func
 Btl_EaseMove = 0x8006C37C; // type:func
 Btl_RunMove = 0x8006C4BC; // type:func
@@ -2342,7 +2345,7 @@ Btl_CircleMoveXZ = 0x800A1918; // type:func
 Btl_CircleMoveXY = 0x800A19B0; // type:func
 Btl_GetUnitMove = 0x80071A8C; // type:func
 
-// Battle frame, set-up, camera, light and draw path (55710, 6491C, 6824C)
+// Battle frame, set-up, camera, light and draw path (btl_main, btl_draw, btl_camera)
 Btl_ResetScreen = 0x800678BC; // type:func
 Btl_InitCtx = 0x800678EC; // type:func
 Btl_InitField = 0x80067B5C; // type:func
@@ -2470,7 +2473,7 @@ Btl_PayFastDraw = 0x8009E0E0; // type:func
 Menu_CanUseItemHere = 0x8005AFAC; // type:func
 Menu_CanCastSpellHere = 0x8005BF74; // type:func
 Btl_ListRunes = 0x8007E7F4; // type:func
-// the file layer of 123A8 (Cd_*: the CD and the PCsim host)
+// the file layer of cd_file (Cd_*: the CD and the PCsim host)
 Cd_GetRootDir = 0x80022FC8; // type:func
 Cd_MakePath = 0x80023030; // type:func
 Cd_FindFile = 0x80023134; // type:func
@@ -2484,7 +2487,7 @@ Cd_Seek = 0x80023448; // type:func
 Cd_SeekAt = 0x800234C0; // type:func
 Cd_Read = 0x8002356C; // type:func
 Cd_ReadHost = 0x800236A0; // type:func
-// the sound driver of 51BE4 (Snd_*: VABs, sequences, XA tracks, sound effects)
+// the sound driver of snd_driver (Snd_*: VABs, sequences, XA tracks, sound effects)
 Snd_Init = 0x80062804; // type:func
 Snd_Quit = 0x800628C8; // type:func
 Snd_SetMono = 0x800628F0; // type:func
@@ -2517,7 +2520,8 @@ Snd_Request = 0x80063FFC; // type:func
 Snd_PlayPanned = 0x800641C0; // type:func
 Snd_Play = 0x800641E0; // type:func
 Snd_StepSoundTest = 0x80064200; // type:func
-// the system units linked into all three programs: start-up and shut-down (11BCC), the printer (53710), the LZSS expander (53D38) (Sys_*), and 1E30C's VRAM queue (Gfx_*)
+// the system units linked into all three programs: start-up and shut-down (sys_init), the printer (sys_print), the
+// LZSS expander (sys_lz) (Sys_*), and gfx_vram's VRAM queue (Gfx_*)
 Sys_Init = 0x800227EC; // type:func
 Sys_Quit = 0x80022878; // type:func
 Sys_ClearVram = 0x800228D4; // type:func
@@ -2535,7 +2539,8 @@ Sys_LzStepStream = 0x80065010; // type:func
 Gfx_ClearVramQueue = 0x8002EF2C; // type:func
 Gfx_QueueVram = 0x8002EF54; // type:func
 Gfx_RunVramQueue = 0x8002EFC0; // type:func
-// 33EE8 (lane 114): the menu lists, items, item use (itemUseFns, by item id: itemNames) and spells (spellFns, by spell id: spellNames)
+// fld_script (lane 114): the menu lists, items, item use (itemUseFns, by item id: itemNames) and spells (spellFns, by
+// spell id: spellNames)
 Menu_DrawCharName = 0x800458D0; // type:func
 Menu_FillSkillList = 0x80045954; // type:func
 Menu_FillItemList = 0x80045B58; // type:func
@@ -2621,12 +2626,13 @@ Game_CastSpell = 0x8004A3B4; // type:func
 Btl_IsMagicBlocked = 0x8004A45C; // type:func
 Btl_CastSpell = 0x8004A4E4; // type:func
 Spell_AbsorbMp = 0x8004A964; // type:func
-// 5BA18/6C9EC (lane 114): the state bit helpers (UST_*/BST_* in btl_local.h)
+// btl_turn/btl_unit (lane 114): the state bit helpers (UST_*/BST_* in btl_local.h)
 Btl_TestBit = 0x800705D0; // type:func
 Btl_SetBit = 0x80070600; // type:func
 Btl_ClearBit = 0x80070670; // type:func
 Btl_ResistsState = 0x8007FEF0; // type:func
-// 33EE8 (lane 114): the field script (commands scriptCmds by opcode, SCR_*; expression operators exprOps) and the flags
+// fld_script (lane 114): the field script (commands scriptCmds by opcode, SCR_*; expression operators exprOps) and
+// the flags
 Fld_ScrSkipText = 0x8004BFCC; // type:func
 Fld_ScrSkipMoves = 0x8004C0BC; // type:func
 Fld_ScrGetActor = 0x8004C140; // type:func
@@ -2708,7 +2714,7 @@ Game_ChangeItem = 0x80051568; // type:func
 Game_SetFlag = 0x80050DC0; // type:func
 Game_ClearFlag = 0x80050E04; // type:func
 Game_TestFlag = 0x80050E4C; // type:func
-// 33EE8 (lane 114): the field's contact tests, the tools, the map start and the areas
+// fld_script (lane 114): the field's contact tests, the tools, the map start and the areas
 Fld_StopAtLeader = 0x80044B08; // type:func
 Fld_MoveAgainstActors = 0x80044BF4; // type:func
 Fld_TouchActors = 0x800452BC; // type:func
@@ -2730,7 +2736,7 @@ Fld_UpdateArea = 0x8004CEF8; // type:func
 Fld_GetArea = 0x8004CF6C; // type:func
 Fld_PlaceParty = 0x8004CF78; // type:func
 Fld_EnterLeaderRect = 0x8004D000; // type:func
-// 62670, 5BA18, 7762C (lane 115): the battle state handlers, turn order, commands, hits and damage,
+// btl_state, btl_turn, btl_spellcmd (lane 115): the battle state handlers, turn order, commands, hits and damage,
 // the effect system
 Btl_StateStart = 0x80073150; // type:func
 Btl_StateLoadParty = 0x80073290; // type:func
@@ -2963,7 +2969,7 @@ Btl_RunSpellCmd = 0x8008E064; // type:func
 Btl_IsAnimAt = 0x8008E11C; // type:func
 Btl_TryAbsorbMagic = 0x80081E2C; // type:func
 Btl_RunSkillCmd = 0x8008457C; // type:func
-// 8CCB8 (lane 116): the ARM, Fast Draw, enemy skill and Guardian handlers, the effect kinds from 100,
+// btl_uppereffect (lane 116): the ARM, Fast Draw, enemy skill and Guardian handlers, the effect kinds from 100,
 // the menu screen stack
 Btl_ArmChance = 0x8009D960; // type:func
 Btl_RollArmShot = 0x8009D99C; // type:func
@@ -3078,7 +3084,7 @@ Menu_LeaveScreen = 0x800A6DE8; // type:func
 Menu_ScreenInput = 0x800A6FB0; // type:func
 Menu_DrawScreen = 0x800A7128; // type:func
 Menu_PrintDebug = 0x800A72C0; // type:func
-// 712B4, 74684, 8B14C (lane 117): the party's and the monsters' unit handlers (partyHandlers,
+// btl_party, btl_monster, btl_auto_cecilia (lane 117): the party's and the monsters' unit handlers (partyHandlers,
 // monsterHandlers, UNITH_*) and their dispatchers, Cecilia's Auto Battle plans (by autoBattleNames),
 // the ARM accessors
 Btl_AbsorbsSpell = 0x80081ED4; // type:func
@@ -3134,7 +3140,7 @@ Btl_CeciliaAutoTurn = 0x8009D6A0; // type:func
 Btl_CeciliaAutoCmd = 0x8009D6CC; // type:func
 Game_IsArmUsable = 0x8009D840; // type:func
 Game_GetArmTarget = 0x8009D888; // type:func
-// 6C9EC (lane 118): the battle messages and numbers, the battle menu's picks, the stats, elements,
+// btl_unit (lane 118): the battle messages and numbers, the battle menu's picks, the stats, elements,
 // state timers and Force gauge of a unit, its hits taken, the per-unit steps, the monsters' animations
 Btl_PrintMessage = 0x8007D60C; // type:func
 Btl_ShowMessage = 0x8007D660; // type:func
@@ -3202,10 +3208,10 @@ Btl_GetMonsterMoveKind = 0x800819B4; // type:func
 Btl_GetMonsterCmdMoveKind = 0x80081A90; // type:func
 Btl_TryReflect = 0x80081C1C; // type:func
 Btl_GetSpellAmount = 0x80081D3C; // type:func
-// 827E4, 83188, 858BC, 8ACEC (lane 119): the battle menu windows (Btl_*Window: the party, the
-// unit formation, the member's status, items, skills, Force; by the ring's captions), the item
-// checks, the TMD converter, the monsters' AI (monsterAiFns), Rudy's and Jack's Auto Battle (their
-// plans by autoBattleNames, as Cecilia's in 8B14C) and its lists
+// btl_partywin, btl_memberwin, btl_auto, btl_auto_jack (lane 119): the battle menu windows (Btl_*Window: the party,
+// the unit formation, the member's status, items, skills, Force; by the ring's captions), the item checks, the TMD
+// converter, the monsters' AI (monsterAiFns), Rudy's and Jack's Auto Battle (their plans by autoBattleNames, as
+// Cecilia's in btl_auto_cecilia) and its lists
 Btl_PartyWinOpen = 0x80093404; // type:func
 Btl_PartyWinClose = 0x80093480; // type:func
 Btl_PartyWinUpdate = 0x800934A8; // type:func
@@ -3305,7 +3311,7 @@ Btl_JackSurvival = 0x8009B90C; // type:func
 Btl_JackReserve = 0x8009B9F8; // type:func
 Btl_JackAutoTurn = 0x8009BA8C; // type:func
 Btl_JackAutoCmd = 0x8009BBFC; // type:func
-// Field: the map programs, the party, the player's steps and frame (1EE88, 1EEF4; lane 120)
+// Field: the map programs, the party, the player's steps and frame (fld_program, fld_player; lane 120)
 Fld_ResetMapProgram = 0x8002FAA8; // type:func
 Fld_CallMapProgram = 0x8002FB14; // type:func
 Fld_DoMapRequests = 0x8002FC1C; // type:func
@@ -3376,7 +3382,7 @@ Fld_StepCurse = 0x80035150; // type:func
 Fld_StartStrips = 0x800351B0; // type:func
 Fld_StepStrips = 0x80035238; // type:func
 Fld_PlayerFrame = 0x80038778; // type:func
-// 55710, 6491C, 6824C (lane 121): the debug meter and keys, the GTE block drawers (ORIGINAL-ASM),
+// btl_main, btl_draw, btl_camera (lane 121): the debug meter and keys, the GTE block drawers (ORIGINAL-ASM),
 // the battle's files, set-up and frame, the message and status boxes, the numbers; the model
 // script's part poses; the camera shots (Btl_PickCamShot's kinds), their follow-ups and starters
 Sys_InitMeter = 0x80066330; // type:func
@@ -3460,7 +3466,7 @@ Btl_ShotTurnsDone = 0x8007D3AC; // type:func
 Btl_PickMagicShot = 0x8007D3D8; // type:func
 Btl_SupportSpellShot = 0x8007D564; // type:func
 Btl_AttackSpellShot = 0x8007D5B8; // type:func
-// 13CAC, 2D704 (lane 122): reloading and resuming the field, resources, the controllers and the
+// fld_layer, fld_effect (lane 122): reloading and resuming the field, resources, the controllers and the
 // mouse, the quad lists and the animations, the fades, the draw areas, the place name; the field
 // effects (Fld_Start*/Fld_Effect*, named by the tool or the kind that spawns them), the quarter
 // tiles, slopes and steps
@@ -3543,7 +3549,7 @@ Fld_LoadQuarterAttrs = 0x800437C0; // type:func
 Fld_FindSlope = 0x80043E34; // type:func
 Fld_BlockStep = 0x80044360; // type:func
 Fld_LeaderHitsActor = 0x800449B0; // type:func
-// 48D0C, 515FC, 472B0 (lane 123): the party menu and the party window, the Tools windows,
+// menu_party, menu_tools, menu_main (lane 123): the party menu and the party window, the Tools windows,
 // what the menus share (sounds, the stats, the empty panel list)
 Menu_ClearState = 0x800585CC; // type:func
 Menu_UseItem = 0x800588A4; // type:func
@@ -3560,8 +3566,8 @@ Menu_ToolsWinClose = 0x800621F4; // type:func
 Menu_ToolsWinUpdate = 0x8006221C; // type:func
 Menu_ToolsWinDraw = 0x800623DC; // type:func
 Menu_ToolsWindow = 0x800627A0; // type:func
-// 4A38C (lane 123): the Item and Skill windows of the main menu, and the entry list
-// the list windows share (also 4E220, 4F968, 83188, 858BC, 97C70)
+// menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
+// the list windows share (also menu_status, menu_optionpage, btl_memberwin, btl_auto, menu_shop)
 Menu_ItemWinOpen = 0x8005B028; // type:func
 Menu_ItemWinClose = 0x8005B0B8; // type:func
 Menu_ItemWinUpdate = 0x8005B0E0; // type:func
@@ -3578,7 +3584,7 @@ Menu_SkillWinClose = 0x8005C278; // type:func
 Menu_SkillWinUpdate = 0x8005C2A0; // type:func
 Menu_GetSkillBright = 0x8005CA40; // type:func
 Menu_SkillWinDraw = 0x8005CBB8; // type:func
-// 4C9D8 (lane 123): the Equip window of the main menu and the equipment list it opens
+// menu_equip (lane 123): the Equip window of the main menu and the equipment list it opens
 Menu_EquipWinOpen = 0x8005D5F8; // type:func
 Menu_EquipWinClose = 0x8005D630; // type:func
 Menu_EquipWinUpdate = 0x8005D658; // type:func
@@ -3589,8 +3595,8 @@ Menu_EquipListWinClose = 0x8005DE80; // type:func
 Menu_EquipListWinUpdate = 0x8005DEA8; // type:func
 Menu_EquipListWinDraw = 0x8005E17C; // type:func
 Menu_EquipListWindow = 0x8005EDE4; // type:func
-// 4E220 (lane 123): the Status, Auto Battle and Options windows of the main menu, the
-// level cap (10770, 33EE8) and the debug flags (10770, 55710)
+// menu_status (lane 123): the Status, Auto Battle and Options windows of the main menu, the
+// level cap (sys_main, fld_script) and the debug flags (sys_main, btl_main)
 Menu_StatusWinOpen = 0x8005EE40; // type:func
 Menu_StatusWinClose = 0x8005EE88; // type:func
 Menu_StatusWinUpdate = 0x8005EEB0; // type:func
@@ -3603,8 +3609,9 @@ Menu_OptionsWinOpen = 0x800600BC; // type:func
 Menu_OptionsWinClose = 0x8006012C; // type:func
 Menu_OptionsWinUpdate = 0x80060154; // type:func
 Menu_OptionsWinDraw = 0x800602F8; // type:func
-// 546B4 (lane 123): the random encounters of the field and the wipe that opens a battle; the script
-// command that sets one (33EE8), the battle's music (55710, 62670), the place name's actor (13CAC, 33EE8)
+// fld_encounter (lane 123): the random encounters of the field and the wipe that opens a battle; the script command
+// that sets one (fld_script), the battle's music (btl_main, btl_state), the place name's actor (fld_layer,
+// fld_script)
 Fld_ScrEncounter = 0x8004E9F0; // type:func
 Fld_ResetEncounter = 0x800652D4; // type:func
 Btl_StartWipe = 0x80065310; // type:func
@@ -3616,11 +3623,11 @@ Fld_SetEncounter = 0x800656DC; // type:func
 Fld_GetEncounterKind = 0x800657C8; // type:func
 Fld_StepEncounters = 0x800659B0; // type:func
 Btl_DrawWipe = 0x80065B20; // type:func
-// 33EE8 (lane 123): the face and sprites the status windows, the shop and the map loader take
+// fld_script (lane 123): the face and sprites the status windows, the shop and the map loader take
 // for a character
 Game_GetCharLook = 0x80045F84; // type:func
-// 7EDCC (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
-// commands, the states' effects; 827E4's two flags of the menu
+// btl_menu (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
+// commands, the states' effects; btl_partywin's two flags of the menu
 Btl_ItemCmdBulletClip = 0x8008F9EC; // type:func
 Btl_ItemCmdGellaCoin = 0x8008FA74; // type:func
 Btl_ItemCmdLuckyCard = 0x8008FB5C; // type:func
@@ -3645,7 +3652,7 @@ Btl_MonsterWinClose = 0x80092A10; // type:func
 Btl_MonsterWinUpdate = 0x80092A38; // type:func
 Btl_MonsterWinDraw = 0x80092E0C; // type:func
 Btl_MonsterWindow = 0x800933A8; // type:func
-// 97C70 (lane 124): the shops' menu screens (buying, selling, the ARM upgrade, the Magic Guild, the
+// menu_shop (lane 124): the shops' menu screens (buying, selling, the ARM upgrade, the Magic Guild, the
 // ammunition), their panels and state
 Menu_AddShopPanels = 0x800A8890; // type:func
 Menu_CalcBuyStats = 0x800A8950; // type:func
@@ -3672,12 +3679,12 @@ Menu_OpenReload = 0x800AE788; // type:func
 Menu_CloseReload = 0x800AE92C; // type:func
 Menu_ReloadInput = 0x800AE974; // type:func
 Menu_AddScreenPanel = 0x800AEC44; // type:func
-// lane 124: the option pages (4F968)
+// lane 124: the option pages (menu_optionpage)
 // the Teleport places and the field's music
 Menu_GetMapLetter = 0x80060588; // type:func
 Menu_GetMapNumber = 0x800605D8; // type:func
-// lane 124: the save data and the name entry (966F8)
-// and the race's five names (9EC7C)
+// lane 124: the save data and the name entry (menu_name)
+// and the race's five names (menu_saver)
 Gfx_LoadImage = 0x800A7318; // type:func
 Gfx_StoreImage = 0x800A735C; // type:func
 Game_RestoreSave = 0x800A73A0; // type:func
@@ -3688,14 +3695,14 @@ Menu_OpenNameEntry = 0x800A7D28; // type:func
 Menu_CloseNameEntry = 0x800A7FA0; // type:func
 Menu_NameEntryMouse = 0x800A7FF0; // type:func
 Menu_NameEntryInput = 0x800A8224; // type:func
-// lane 124: the button configuration and the Magic Map (9E058)
+// lane 124: the button configuration and the Magic Map (menu_controller)
 Menu_DrawController = 0x800AEC78; // type:func
 Menu_GetButtonNumber = 0x800AEFA8; // type:func
 Menu_OpenController = 0x800AEFD8; // type:func
 Menu_CloseController = 0x800AF0CC; // type:func
 Menu_ControllerInput = 0x800AF0F4; // type:func
 Menu_DrawMagicMap = 0x800AF580; // type:func
-// 281D4 (lane 125): the actors of a map
+// fld_actor (lane 125): the actors of a map
 Fld_FindHitActor = 0x80039FEC; // type:func
 Fld_FindBreakable = 0x8003A130; // type:func
 Fld_HideVehicle = 0x8003A998; // type:func
@@ -3725,7 +3732,7 @@ Fld_ActorCarried = 0x8003CB64; // type:func
 Fld_PushActor = 0x8003CB6C; // type:func
 Fld_ActorPushed = 0x8003CBCC; // type:func
 Fld_ResetActors = 0x8003CFCC; // type:func
-// 12B34 (lane 125): the resource files and the map's block
+// fld_load (lane 125): the resource files and the map's block
 Sys_LoadSyBin = 0x80023754; // type:func
 Sys_LoadSyImages = 0x80023A28; // type:func
 Sys_LoadPcBin = 0x80023C3C; // type:func
@@ -3740,7 +3747,7 @@ Fld_ReadMapImages = 0x800245BC; // type:func
 Fld_MoveMap = 0x800246CC; // type:func
 Fld_LoadMapImages = 0x800247AC; // type:func
 Fld_RequestReload = 0x800248B8; // type:func
-// 1E30C (lane 125): the animated tiles and colours
+// gfx_vram (lane 125): the animated tiles and colours
 Fld_CopyTile = 0x8002F130; // type:func
 Fld_ShowTileFrame = 0x8002F200; // type:func
 Fld_InitTileAnims = 0x8002F250; // type:func
@@ -3755,7 +3762,7 @@ Gfx_StopClutAnim = 0x8002F844; // type:func
 Fld_StartClutAnims = 0x8002F878; // type:func
 Gfx_ClearClutAnims = 0x8002F8F4; // type:func
 Gfx_StepClutAnims = 0x8002F934; // type:func
-// 10770 (lane 125): the frame callbacks, the start-up, the map change
+// sys_main (lane 125): the frame callbacks, the start-up, the map change
 Sys_SetVSyncCallback = 0x80021390; // type:func
 Sys_ClearVSyncCallback = 0x800213B8; // type:func
 Sys_VSyncCallback = 0x800213D8; // type:func
@@ -3769,12 +3776,12 @@ Fld_StepMapChange = 0x8002198C; // type:func
 Game_Restart = 0x80021D14; // type:func
 Sys_DrawDebugLine = 0x80022684; // type:func
 Fld_ScrEnding = 0x8004FFDC; // type:func
-// 11D28: the screen
+// gfx_screen: the screen
 Gfx_SetClearColour = 0x80022948; // type:func
 Gfx_InitScreen = 0x8002298C; // type:func
 Gfx_UpdateDrawArea = 0x80022E0C; // type:func
 Gfx_PutEnvs = 0x80022EE0; // type:func
-// 7D52C (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they start with
+// btl_enemycmd (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they start with
 Btl_GetMonsterHitIndex = 0x80081BA0; // type:func
 Btl_StartAwaken = 0x8008C35C; // type:func
 Btl_WakeParty = 0x8008C3B0; // type:func
@@ -3792,7 +3799,7 @@ Btl_ItemCmdFullRevive = 0x8008F550; // type:func
 Btl_ItemCmdCure = 0x8008F688; // type:func
 Btl_ItemCmdNectar = 0x8008F7D4; // type:func
 Btl_ItemCmdSheriffWhop = 0x8008F924; // type:func
-// 9EC7C (lane 126): the Magic Map, the screen saver, "Best 5 Runners!!"
+// menu_saver (lane 126): the Magic Map, the screen saver, "Best 5 Runners!!"
 Menu_OpenMagicMap = 0x800AF89C; // type:func
 Menu_CloseMagicMap = 0x800AF9A0; // type:func
 Menu_MagicMapInput = 0x800AF9C8; // type:func
@@ -3805,9 +3812,9 @@ Menu_DrawBestRunners = 0x800B02A0; // type:func
 Menu_OpenBestRunners = 0x800B04FC; // type:func
 Menu_CloseBestRunners = 0x800B058C; // type:func
 Menu_BestRunnersInput = 0x800B05B4; // type:func
-// 41554 (lane 126)
+// menu_window (lane 126)
 Menu_DrawTextLines = 0x8005403C; // type:func
-// 5BA18, 7762C, 8CCB8: the sizes of a unit, the action files, aiming, bursts (lane 126)
+// btl_turn, btl_spellcmd, btl_uppereffect: the sizes of a unit, the action files, aiming, bursts (lane 126)
 Btl_GetMonstersSizeKind = 0x8006E3D0; // type:func
 Btl_GetTouchDist = 0x8006FF60; // type:func
 Btl_FlashCritical = 0x800707F4; // type:func
@@ -3834,7 +3841,7 @@ Btl_StartAbsorbableCastRing = 0x800A2C08; // type:func
 Btl_StartHitBurst = 0x800A2D5C; // type:func
 Btl_StartCriticalBurst = 0x800A2E04; // type:func
 Btl_StartEnterEffect = 0x800A2E80; // type:func
-// 33EE8 and 41554: the leftovers (lane 126)
+// fld_script and menu_window: the leftovers (lane 126)
 Fld_StartViewZoom = 0x80044F64; // type:func
 Fld_ClearViewZoom = 0x80044F78; // type:func
 Fld_StepViewZoom = 0x80044F88; // type:func
@@ -3856,7 +3863,7 @@ Btl_SetCmdArg = 0x8007EC70; // type:func
 // the vehicles' actor definitions and kind records, by vehicle + 1 (Fld_PlaceVehicle)
 vehicleDefs = 0x80019B34; // size:0x48
 vehicleKinds = 0x80019B80; // size:0x80
-// the 22 message pointers (game_tables.h); 97C70 reads [20] and [21], UT0.OVR [0] and [2]..[7]
+// the 22 message pointers (game_tables.h); menu_shop reads [20] and [21], UT0.OVR [0] and [2]..[7]
 cardTexts = 0x800195B0; // size:0x58
 // a name table (game_tables.h); UT0.OVR's func_801B8794 saves name [7]
 armNames = 0x80015DD0;
@@ -3864,17 +3871,17 @@ armNames = 0x80015DD0;
 saveTitles = 0x80019978; // size:0xC
 
 // ===== Battle overlays (loaded at 0x8017C000: modules cdefNN and cdgdNN) =====
-// Functions that 7762C's command handlers pass to its drivers as callbacks (called through the
+// Functions that btl_spellcmd's command handlers pass to its drivers as callbacks (called through the
 // pointer with ctx, unit, target); placeholder names, because other overlays have another function at
 // the address: cdef09's Btl_FxFlash, cdef10's Btl_FxHiHeal, cdef08's Btl_FxDispell, cdef07's Btl_FxRage;
-// btlOverlayEffectFns (8CCB8) has the last three for a Guardian too: cdgd01's Btl_EffectShots, cdgd08's
+// btlOverlayEffectFns (btl_uppereffect) has the last three for a Guardian too: cdgd01's Btl_EffectShots, cdgd08's
 // Btl_EffectSurge, cdgd17's Btl_EffectShotTrail
 func_8017C07C = 0x8017C07C; // type:func
 func_8017CBF4 = 0x8017CBF4; // type:func
 func_8017CF28 = 0x8017CF28; // type:func
 func_8017D368 = 0x8017D368; // type:func
-// Overlay functions with invented names (R7) that 7762C, 712B4, 7D52C and 7EDCC call: addresses main
-// uses for one overlay only, so they have its name (config/symbols.cdefNN.txt). cdef04
+// Overlay functions with invented names (R7) that btl_spellcmd, btl_party, btl_enemycmd and btl_menu call: addresses
+// main uses for one overlay only, so they have its name (config/symbols.cdefNN.txt). cdef04
 Btl_FxFuryShot = 0x8017C0B4; // type:func
 Btl_FxMystic = 0x8017C170; // type:func
 // cdef02
@@ -3957,7 +3964,7 @@ Btl_FxMpDrain = 0x8017C4AC; // type:func
 Btl_FxLuckyShot = 0x8017C5F0; // type:func
 Btl_FxLuckyShotHit = 0x8017C7EC; // type:func
 
-// The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, 8CCB8): one per
+// The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, btl_uppereffect): one per
 // hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds
 cdef06EffectFns = 0x8017DE40; // size:0x190
 cdef04EffectFns = 0x8017CA88; // size:0x190
@@ -3974,10 +3981,10 @@ cdef03EffectFns = 0x80182440; // size:0x190
 cdef01EffectFns = 0x80180CCC; // size:0x190
 
 // ===== UT0.OVR (loaded at 0x801B0000; module ut0, reports/overlays.md) =====
-// The entry points main calls: Menu_EnterScreen, Menu_LeaveScreen, Menu_ScreenInput and Menu_DrawScreen (8CCB8) one
-// of each group of four (the file screen, the icon and window editors, the save screen), func_800258F4
-// (13CAC) the event poll. Invented names (R7), as in config/symbols.ut0.txt. (The battle callbacks at
-// 0x8017C000 above are functions of the CDEF effect overlays, modules cdef00-cdef12.)
+// The entry points main calls: Menu_EnterScreen, Menu_LeaveScreen, Menu_ScreenInput and Menu_DrawScreen
+// (btl_uppereffect) one of each group of four (the file screen, the icon and window editors, the save screen),
+// func_800258F4 (fld_layer) the event poll. Invented names (R7), as in config/symbols.ut0.txt. (The battle callbacks
+// at 0x8017C000 above are functions of the CDEF effect overlays, modules cdef00-cdef12.)
 Card_DrawFileScreen = 0x801B0AD4; // type:func
 Card_OpenFileScreen = 0x801B20A0; // type:func
 Card_CloseFileScreen = 0x801B2204; // type:func

@@ -26,7 +26,8 @@ CPPFLAGS := -Iinclude -Iinclude/psyq -Isrc -D_LANGUAGE_C -DUSE_INCLUDE_ASM -unde
 # aspsx 2.5x: $gp+offset for the file's own .sdata, never for commons (2.21-2.67), li as addiu (2.50+), and
 # .lcomm statics aligned to 4 with their size rounded up to 4 (2.08-2.56; maspsx gives 2.60+ the 2.67 rule,
 # a power of two, which puts an 8-byte static on 8 and packs s16 statics 2 apart). Retail has s32[2] on +4
-# in 13CAC's .sbss and s16 statics 4 apart in 7762C, 7EDCC, 966F8, 97C70, 9E058 (AGENTS.md).
+# in fld_layer's .sbss and s16 statics 4 apart in btl_spellcmd, btl_menu, menu_name, menu_shop,
+# menu_controller (AGENTS.md).
 MASPSX_FLAGS  = --aspsx-version=2.56 --expand-div --use-comm-section -G$(GSIZE)
 # The EU release (SCES-00321) is the same source built with a later compiler: Cygnus GCC 2.7.2-970404
 # (SN 32.3.7.0004, decompals' gcc-2.7.2-cdk), aspsx 2.6x as for US. make eucheck compiles our C with it
@@ -65,10 +66,10 @@ $(foreach m,$(OVL_STG),$(eval build/$(m)/%.o: GSIZE := 0))
 # its small initialised data (the word D_801BE490, the halfwords D_801BE494 and D_801BFA10 on) sits in
 # its .data, reached with lui/addiu, where -G8 would put it in a .sdata of its own.
 build/ut0/%.o: GSIZE := 0
-# main's 11BCC (also linked into boot and opening) was compiled at -G0 too: its one datum, the 4-byte
+# main's sys_init (also linked into boot and opening) was compiled at -G0 too: its one datum, the 4-byte
 # word D_800C7650, sits in .data in all three programs, reached with lui/lw, where -G8 puts it in .sdata.
 # None of its functions uses $gp, so one object fits all three programs.
-build/%/src/main/11BCC.o: GSIZE := 0
+build/%/src/main/sys_init.o: GSIZE := 0
 # The EU cross-check's objects (build/eu/<m>/, build/eu-nm/<m>/, build/us-nm/<m>/) and make why's (build/why/<m>/)
 # use the module's GSIZE too.
 $(foreach m,$(OVL_CDEF) $(OVL_CDGD) $(OVL_STG) ut0,$(foreach d,eu eu-nm us-nm why,$(eval build/$(d)/$(m)/%.o: GSIZE := 0)))

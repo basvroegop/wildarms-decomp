@@ -1,7 +1,7 @@
 // game_tables.h -- the const game tables 0x80011A90-0x8001E50C (names, items, ARMs, stats, menu
 // texts) and the fonts in the zero table 0x8001F110-0x80020910
 //
-// Owner: open. The tables sit in the unattributed rodata block between 53710's and 55710's
+// Owner: open. The tables sit in the unattributed rodata block between sys_print's and btl_main's
 // .rodata (config/main.yaml: data-only object(s), AGENTS.md section 2), so no unit defines them
 // yet; the shared-headers lane keeps this header until that block is split.
 //
@@ -55,21 +55,22 @@ typedef union {
 #define TARGETS_ALLIES          ( TARGET_PARTY | TARGET_ALLY )
 #define TARGETS_MANY            ( TARGET_GROUP | TARGET_ENEMIES | TARGET_PARTY )  // no single unit
 
-// The item records itemDefs, 0x24 bytes per item id (256; the ids of itemNames, gameState.items
-// and gameChar_t.equip). Read by 33EE8, 5BA18, 6C9EC, 712B4, 83188, 97C70; Game_GetItemDef and
-// 83188's Menu_GetItemDef return one. Type and member names invented (R7) from the bytes next to
-// the names: "Heal Berry" ("Recover 200HP.") has stats[0] 200 and price 20, "Power Apple"
-// ("Increase Strength 1 point.") stats[0] 1, a sword ("Arctic Blade") stats[4], a vest stats[5]
+// The item records itemDefs, 0x24 bytes per item id (256; the ids of itemNames, gameState.items and
+// gameChar_t.equip). Read by fld_script, btl_turn, btl_unit, btl_party, btl_memberwin, menu_shop;
+// Game_GetItemDef and btl_memberwin's Menu_GetItemDef return one. Type and member names invented
+// (R7) from the bytes next to the names: "Heal Berry" ("Recover 200HP.") has stats[0] 200 and price
+// 20, "Power Apple" ("Increase Strength 1 point.") stats[0] 1, a sword ("Arctic Blade") stats[4], a
+// vest stats[5]
 typedef struct {
     u8              chars : 4;      // bit per character id that can equip or use it (1 << CHAR_*;
-                                    // Game_CanEquip, 97C70). u8 container: US (2.7.2) reads it
+                                    // Game_CanEquip, menu_shop). u8 container: US (2.7.2) reads it
                                     // with lhu either way, EU (cdk) with lbu, which only u8 gives
                                     // (Menu_DrawShopBuy and the Menu_ShopBuyInput draft EU-exact,
                                     // Game_CanEquip one word closer; lane 91)
     u8              unk_0_4 : 4;
     u8              slots;          // the equipment slots it fits: bit EQUIP_BIT( slot ), 0 for
-                                    // none (Game_CanEquip, 97C70). EQUIP_RUNE's bit 0 also makes
-                                    // stats percentages (Game_GetEquipStat)
+                                    // none (Game_CanEquip, menu_shop). EQUIP_RUNE's bit 0 also
+                                    // makes stats percentages (Game_GetEquipStat)
     itemDefHalf_t   use;            // half: ITEMF_USED_UP, from bit 1 where it can be used
                                     // (USABLE_*, Menu_CanUseItem), from bit 3 its target
                                     // (TARGET_*, Menu_GetItemTarget); byte[1] of what is worn:
@@ -89,11 +90,11 @@ typedef struct {
     u16             price;          // in Gella; the shop pays 3/4 of it (Menu_ShopSellInput),
                                     // 0 = cannot be sold
     itemDefHalf_t   mysticUse;      // byte[0] of an accessory: the percentage it adds to the HP
-                                    // or MP (Game_AddHpMpBonus); half: from bit 9 and from bit
-                                    // 11 USABLE_* and TARGET_* while Cecilia uses FORCE_MYSTIC,
-                                    // the item's hidden power (83188). Bit 10 is clear for the
-                                    // ones that cast their spell, set for the berries, cures
-                                    // and charms (712B4)
+                                    // or MP (Game_AddHpMpBonus); half: from bit 9 and from bit 11
+                                    // USABLE_* and TARGET_* while Cecilia uses FORCE_MYSTIC, the
+                                    // item's hidden power (btl_memberwin). Bit 10 is clear for the
+                                    // ones that cast their spell, set for the berries, cures and
+                                    // charms (btl_party)
     u8              spell;          // the spell it casts under FORCE_MYSTIC (Game_UseSpellItem)
     u8              sortKey;        // the order of "Arrange" (Menu_SortItems)
     u8              abilities[4];   // bits ABIL_*, copied to a battle unit's abilities
@@ -116,60 +117,61 @@ typedef struct {
 #define ELEM_HOLY               0x04
 #define ELEM_EVIL               0x02
 
-// Item ids the code names (itemNames; invented names, R7): the berries that do not wake a
-// fallen character (33EE8), the items the field allows only on the world map (4A38C's
-// Menu_CanUseItemHere), the two coins of the battle's item sound (712B4), the items of the Auto
-// Battle (858BC's Btl_FindAutoItem, 8B14C), the battle item window's two special cases (83188),
-// and the 21 Guardian runes
-// "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on, worn in the EQUIP_RUNE slot (a rune index is
-// id - ITEM_FIRST_RUNE; 6C9EC, 858BC, 8B14C)
+// Item ids the code names (itemNames; invented names, R7): the berries that do not wake a fallen
+// character (fld_script), the items the field allows only on the world map (menu_skill's
+// Menu_CanUseItemHere), the two coins of the battle's item sound (btl_party), the items of the Auto
+// Battle (btl_auto's Btl_FindAutoItem, btl_auto_cecilia), the battle item window's two special
+// cases (btl_memberwin), and the 21 Guardian runes "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on,
+// worn in the EQUIP_RUNE slot (a rune index is id - ITEM_FIRST_RUNE; btl_unit, btl_auto,
+// btl_auto_cecilia)
 #define ITEM_HEAL_BERRY         0x00        // "Heal Berry"
 #define ITEM_POTION_BERRY       0x01        // "Potion Berry"
 #define ITEM_MEGA_BERRY         0x02        // "Mega Berry"
 #define ITEM_REVIVE_FRUIT       0x04        // "Revive Fruit"
 #define ITEM_ANTIDOTE           0x06        // "Antidote": "Cure ~Poison^.", the first of the
-                                            // eight items that cure a state (7EDCC)
+                                            // eight items that cure a state (btl_menu)
 #define ITEM_MEDICINE           0x07        // "Medicine"
 #define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
 #define ITEM_BULLET_CLIP        0x19        // "Bullet Clip": "Supply ARMs' ammo to MAX." (the
-                                            // item windows of 4A38C and 83188 open Rudy's
-                                            // ARM list for it)
+                                            // item windows of menu_skill and btl_memberwin open
+                                            // Rudy's ARM list for it)
 #define ITEM_SECRET_SIGN        0x1A        // "Secret Sign": "Consume 1 less MP/Fast Draw."
-                                            // (4A38C's item window opens Jack's list for it)
+                                            // (menu_skill's item window opens Jack's list for it)
 #define ITEM_CREST_GRAPH        0x1B        // "Crest Graph": "Bind magic to this crest." (the Magic
-                                            // Guild, 97C70)
+                                            // Guild, menu_shop)
 #define ITEM_POWER_APPLE        0x1C        // "Power Apple" .. "Agile Apple" (0x1F): "Increase
                                             // Strength 1 point." .., STAT_STRENGTH .. RESPONSE
-                                            // (48D0C marks the stat)
+                                            // (menu_party marks the stat)
 #define ITEM_LUCKY_CARD         0x21        // "Lucky Card"
-#define ITEM_DIST_DIMS          0x47        // "Dist Dims": "Weapon for the right arm." (83188)
+#define ITEM_DIST_DIMS          0x47        // "Dist Dims": "Weapon for the right arm."
+                                            // (btl_memberwin)
 #define ITEM_FIRST_CHARM        0x48        // "Moon Stone": "Nullify ~Poison^.", the first of the
                                             // eight accessories that keep a state off, in the
-                                            // order of the cures from ITEM_ANTIDOTE (7EDCC)
+                                            // order of the cures from ITEM_ANTIDOTE (btl_menu)
 #define ITEM_FIRST_RUNE         0xB5        // "Earth Rune"
 #define ITEM_DEATH_RUNE         0xBC
 #define ITEM_CASTLE_RUNE        0xC4
 #define ITEM_LIFE_RUNE          0xC5
 #define ITEM_LOVE_RUNE          0xC7
 #define RUNE_COUNT              21
-#define ITEM_SMALL_FLOWER       0xF0        // "Small Flower": raises the luck (48D0C)
+#define ITEM_SMALL_FLOWER       0xF0        // "Small Flower": raises the luck (menu_party)
 #define ITEM_OCARINA            0xF2        // "Ocarina"
 
-// The ARMs, Rudy's guns ("Hand Cann.", "Prism Ray", .. armNames): 0xC-byte records armDefs by
-// ARM id (8). Used by 1EEF4, 33EE8, 5BA18, 858BC, 8B14C, 97C70; Btl_GetArmDef returns one. The
-// upgrade shop (97C70) adds a level per stat: Game_GetArmAttack, Game_GetArmHit and
-// Game_GetArmBullets. Type and member names invented (R7)
+// The ARMs, Rudy's guns ("Hand Cann.", "Prism Ray", .. armNames): 0xC-byte records armDefs by ARM
+// id (8). Used by fld_player, fld_script, btl_turn, btl_auto, btl_auto_cecilia, menu_shop;
+// Btl_GetArmDef returns one. The upgrade shop (menu_shop) adds a level per stat: Game_GetArmAttack,
+// Game_GetArmHit and Game_GetArmBullets. Type and member names invented (R7)
 typedef struct {
     u8  hit;                    // accuracy: 85 for the "Hand Cann."; +2 per level
                                 // (Game_GetArmHit)
     u8  bullets;                // the ammo: 8, 8, 5, 5, 5, 8, 3; +1 per level, refilled into
-                                // armSlot_t.bullets (Game_GetArmBullets, 1EEF4)
+                                // armSlot_t.bullets (Game_GetArmBullets, fld_player)
     u16 attack;                 // with armAttackUps per level (Game_GetArmAttack)
     u16 usable : 2;             // USABLE_* (Game_IsArmUsable)
     u16 targets : 5;            // TARGET_* (Game_GetArmTarget)
     u16 unk_4_7 : 1;
-    u8  element;                // ELEM_* (Btl_CalcDamage, 858BC)
+    u8  element;                // ELEM_* (Btl_CalcDamage, btl_auto)
     u8  unk_6[0x2];
     u8  unk_8;                  // 81, 1 or 7; only func_8009D8B4 reads it
     u8  unk_9;
@@ -180,9 +182,10 @@ typedef struct {
 } armDef_t;
 
 // The spells, Cecilia's magic ("Shield", "Protect", .. spellNames, with their help lines
-// spellHelp): 0xE-byte records spellDefs by spell id (110; the last ten, "Poison" ..
-// "Senseless", are the states that items and enemies cast). Used by 33EE8, 5BA18, 6C9EC, 712B4,
-// 74684, 858BC, 8B14C; Game_GetSpellDef returns one. Type and member names invented (R7)
+// spellHelp): 0xE-byte records spellDefs by spell id (110; the last ten, "Poison" .. "Senseless",
+// are the states that items and enemies cast). Used by fld_script, btl_turn, btl_unit, btl_party,
+// btl_monster, btl_auto, btl_auto_cecilia; Game_GetSpellDef returns one. Type and member names
+// invented (R7)
 typedef struct {
     u8  guild;                  /* 0, 1: the Magic Guild that binds it (the row of bindSpells);
                                    0x10 for the spells no guild has. No reader */
@@ -193,7 +196,7 @@ typedef struct {
                                    byte, the second in the high (bindSpells has the same, but for
                                    "Dummy Doll" and "Eraser"). No reader */
     u16 power;                  /* multiplies a unit's stats[STAT_SORCERY] (Btl_GetSpellAmount,
-                                   6C9EC: lhu);
+                                   btl_unit: lhu);
                                    the amount of a healing spell ("Heal" 100, "Hi-Heal" 9999) */
     u16 usable : 2;             /* USABLE_* (Game_IsSpellUsable) */
     u16 targets : 5;            /* TARGET_* (Game_GetSpellTarget) */
@@ -209,13 +212,13 @@ typedef struct {
     u8  unk_B;
     u8  sound;                  /* as armDef_t.sound */
     u8  absorbable;             /* set: UST_SUCTION and ABIL_ABSORB_MAGIC turn the spell
-                                   into MP (712B4's Btl_AbsorbsSpell); also picks the cast's
+                                   into MP (btl_party's Btl_AbsorbsSpell); also picks the cast's
                                    ring (Btl_StartAbsorbableCastRing or Btl_StartCastRing) */
 } spellDef_t;
 
-// Spell ids the code names (spellNames; invented names, R7): the healing spells of 33EE8, the
-// field spells 4A38C's Menu_CanCastSpellHere restricts and the spells of Cecilia's Auto Battle
-// (8B14C)
+// Spell ids the code names (spellNames; invented names, R7): the healing spells of fld_script, the
+// field spells menu_skill's Menu_CanCastSpellHere restricts and the spells of Cecilia's Auto Battle
+// (btl_auto_cecilia)
 #define SPELL_SHIELD            0x00        // "Shield"
 #define SPELL_REVIVE            0x04        // "Revive"
 #define SPELL_HEAL              0x05        // "Heal"
@@ -237,22 +240,22 @@ typedef struct {
 
 // The Fast Draws, Jack's techniques ("Psycho Crack", "Sonic Buster", .. fastDrawNames): the
 // 0xC-byte records fastDrawDefs, one per kind (the low four bits of an id of Jack's list,
-// gameState.fastDraws; Btl_GetFastDrawDef returns one). Read by 1EEF4, 33EE8, 5BA18, 858BC and
-// 8CCB8. The halfword at +4 is split like spellDef_t's at +6: 858BC reads it with lhu as a
-// 5-bit field at bit 2, and 5BA18's Btl_CalcDamage reads +5 as a byte, next to spellDef_t's
-// element. Type and member names invented (R7)
+// gameState.fastDraws; Btl_GetFastDrawDef returns one). Read by fld_player, fld_script, btl_turn,
+// btl_auto and btl_uppereffect. The halfword at +4 is split like spellDef_t's at +6: btl_auto reads
+// it with lhu as a 5-bit field at bit 2, and btl_turn's Btl_CalcDamage reads +5 as a byte, next to
+// spellDef_t's element. Type and member names invented (R7)
 typedef struct {
     u8  chanceClass;            /* 0..4: how hard it is to learn (Btl_GetFastDrawClass,
                                    Btl_RollFastDraw) */
     u8  cost;                   /* copied to fastDrawSlot_t.cost */
-    u16 power;                  /* the amount passed to Btl_FastDrawDamage (8CCB8) */
+    u16 power;                  /* the amount passed to Btl_FastDrawDamage (btl_uppereffect) */
     u16 usable : 2;             /* USABLE_* (Game_IsFastDrawUsable) */
     u16 targets : 5;            /* TARGET_* (Game_GetFastDrawTarget) */
     u16 unk_4_7 : 1;
     u8  element;                /* ELEM_*; copied to the unit's hitElements (Btl_CalcDamage) */
     u8  timer;                  /* the stateTimers value of UST_CONFUSION ("Psycho Crack") or
                                    UST_NULLIFY ("Shadow Bind"); of FASTDRAW_BLAST_CHARGE an
-                                   amount (8CCB8) */
+                                   amount (btl_uppereffect) */
     u8  chance;                 /* out of 100 (Btl_Chance, Btl_FastDrawChance) */
     u8  hitChance;              /* 100, but 50 for FASTDRAW_SLASH_RAVE: its chance of each further
                                    hit (Btl_RollSlashRaveHit) */
@@ -262,14 +265,14 @@ typedef struct {
 } fastDrawDef_t;
 
 // Fast Draw kinds the code tests (fastDrawNames; invented names, R7)
-#define FASTDRAW_HEAL_BLADE     4           // "Heal Blade": Jack's heal on Auto Battle (858BC)
+#define FASTDRAW_HEAL_BLADE     4           // "Heal Blade": Jack's heal on Auto Battle (btl_auto)
 #define FASTDRAW_BLAST_CHARGE   6           // "Blast Charge"
 #define FASTDRAW_SLASH_RAVE     7           // "Slash Rave": up to ten hits (Btl_RollSlashRaveHit)
 #define FASTDRAW_TRUMP_CARD     15          // "Trump Card": power by Jack's hp (trumpCardLevel)
 
 // The files an action of the battle needs from the disc (invented names, R7): the lists
-// actionFileLists (5BA18), one per kind of action, by the action's id. Btl_LoadActionFiles reads
-// the effect overlay, Btl_LoadImages (55710) loads its images
+// actionFileLists (btl_turn), one per kind of action, by the action's id. Btl_LoadActionFiles reads
+// the effect overlay, Btl_LoadImages (btl_main) loads its images
 typedef struct {
     u16 bin;                    /* 0: none; else the archive BIN_CDEF + bin - 1 (1 in every list) */
     u8  ids[6];                 /* 0xFF: none. [0] the overlay in it, cdef00..cdef12; [1] the CLUT
@@ -293,8 +296,9 @@ typedef struct {
 } itemName_t;
 
 // A place of the world map the spell Teleport goes to ("Surf Village", "Curan Abbey", ..; 15, each
-// with a flag from 460 on that lists it; invented names, R7): the list of 4F968's OPTION_TELEPORT,
-// the dots on 9E058's map, and where 1EEF4's Fld_StepEscape puts the party and the vehicles
+// with a flag from 460 on that lists it; invented names, R7): the list of menu_optionpage's
+// OPTION_TELEPORT, the dots on menu_controller's map, and where fld_player's Fld_StepEscape puts
+// the party and the vehicles
 typedef struct {
     u8  map;            // its name in placeNames
     u8  world;          // the world map's number (worldMode's less 1)
@@ -310,8 +314,8 @@ typedef struct {
 #define FLAG_TELEPORT       460     // gameFlags: + i once place i is known
 
 // The enemies' skills ("Brutal Attack!", "Powerful Blow!", "Paralysis!", .. enemySkillNames):
-// 0xA-byte records enemySkillDefs by the action of a command of kind 0xFD (214; used by 5BA18,
-// 6C9EC, 8CCB8; Btl_GetEnemySkillDef returns one). Type and member names invented (R7)
+// 0xA-byte records enemySkillDefs by the action of a command of kind 0xFD (214; used by btl_turn,
+// btl_unit, btl_uppereffect; Btl_GetEnemySkillDef returns one). Type and member names invented (R7)
 typedef struct {
     u16 power;                  /* a percentage of the damage (Btl_SkillHit) or of the target's
                                    maxHp (Btl_SkillMaxHpHit); times STAT_SORCERY for magic
@@ -329,11 +333,11 @@ typedef struct {
 } enemySkillDef_t;
 
 // The Guardians: 0xA-byte records guardianDefs by rune index (the Guardian rune in the EQUIP_RUNE
-// slot less ITEM_FIRST_RUNE, Btl_GetRuneIndex; used by 858BC, 8B14C, 8CCB8, 712B4;
-// Btl_GetGuardianDef returns one). The element follows the rune: "Earth Rune" ELEM_EARTH, "Water
-// Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder Rune" ELEM_THUNDER.
-// Retail reads every byte from +4 on as its own u8 (Btl_PartySummon, Btl_SummonGuardian,
-// Btl_GuardianSetState). Type and member names invented (R7)
+// slot less ITEM_FIRST_RUNE, Btl_GetRuneIndex; used by btl_auto, btl_auto_cecilia, btl_uppereffect,
+// btl_party; Btl_GetGuardianDef returns one). The element follows the rune: "Earth Rune"
+// ELEM_EARTH, "Water Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder Rune"
+// ELEM_THUNDER. Retail reads every byte from +4 on as its own u8 (Btl_PartySummon,
+// Btl_SummonGuardian, Btl_GuardianSetState). Type and member names invented (R7)
 typedef struct {
     u16 power;                  /* an amount (Btl_GuardianCastleRune, Btl_GuardianLifeRune) */
     u8  element;                /* ELEM_*: passed to Btl_CountByElements as its mask, copied to the
@@ -353,17 +357,19 @@ extern s16              floorDamage[3];     // 10, 100, 500 (Fld_StepDamageFloor
 extern s16              knockBackDamage;    // 8 (Fld_KnockBack)
 extern char             charNames[][17];    // by character id (CHAR_*): "Rudy", "Jack",
                                             // "Cecilia", "Hanpan"; 17 bytes each (also read by
-                                            // 33EE8, 41554, 48D0C, 4A38C, 5BA18, 6C9EC, 827E4,
-                                            // 83188, 966F8, 97C70)
+                                            // fld_script, menu_window, menu_party, menu_skill,
+                                            // btl_turn, btl_unit, btl_partywin, btl_memberwin,
+                                            // menu_name, menu_shop)
 extern char             classNames[4][19];  // the class names ("Outcast", "Swordsman",
-                                            // "Magician", "Mouse"; 4E220's Menu_StatusWinDraw)
+                                            // "Magician", "Mouse"; menu_status's
+                                            // Menu_StatusWinDraw)
 extern char             conditionNames[5][7]; // the condition words ("WORST" .. "BEST";
                                             // Menu_StatusWinDraw)
 extern char             *menuCaptions[];    // the main menu icons' captions ("Item: Use item",
-                                            // "Skill: Use innate skill", ..; 472B0)
+                                            // "Skill: Use innate skill", ..; menu_main)
 extern char             *btlCmdCaptions[11]; // the captions of the battle commands, by their
-                                            // unk_15 ("Fight: Attack the enemy." ..; 7EDCC)
-extern char             *forceOnceText;     // "Force limited to once a turn!" (7EDCC, 858BC)
+                                            // unk_15 ("Fight: Attack the enemy." ..; btl_menu)
+extern char             *forceOnceText;     // "Force limited to once a turn!" (btl_menu, btl_auto)
 extern itemName_t       *itemNames[256];    // by item id: icon palette and name
 extern char             *itemHelp[256];     // by item id: "Recover 200HP.", ..
 extern itemDef_t        itemDefs[256];      // by item id
@@ -378,14 +384,14 @@ extern char             *spellHelp[];       // by spell id: "Increase defense/al
 extern spellDef_t       spellDefs[];        // by spell id
 extern char             *autoBattleNames[]; // the Auto Battle plans, six per character:
                                             // "Manual", "All Out", "Balanced", "Defense",
-                                            // "Survival", "Reserve" (4E220)
+                                            // "Survival", "Reserve" (menu_status)
 extern char             *autoBattleHelp[];  // their help lines, six per character
 extern s32              skillNames[];       // per character id, the name of its skill list:
                                             // "ARMs", "Fast Draw", "Magic" (pointers; read as
-                                            // a message argument's n, 4E220)
+                                            // a message argument's n, menu_status)
 extern menuEntry_t      *optionEntries[];   // the options list ("Controller", "MVS", "Sound",
                                             // "Screen Svr", "Cursor", "Screen", "Icon",
-                                            // "Window", "Load"; 4E220's Menu_OptionsWindow)
+                                            // "Window", "Load"; menu_status's Menu_OptionsWindow)
 extern char             *optionHelp[];      // their help lines ("Change sound options.", ..)
 extern menuEntry_t      *itemMenuEntries[]; // the item window's list: "Use/Trade", "Arrange"
 
@@ -414,10 +420,11 @@ extern char             *itemMenuHelp[];    // help of itemMenuEntries: "Item ma
 extern char             *equipTexts[];      // the equip window's help: [EQUIP_*] "Nothing
                                             // equipped.", [5] "Auto equip weapons and armor.",
                                             // [6] "Remaining bullets", [7], [8] "MP consumption"
-extern char             *noneTexts[];       // { "-------", "Cannot select." } (4E220, 515FC)
+extern char             *noneTexts[];       // { "-------", "Cannot select." } (menu_status,
+                                            // menu_tools)
 extern char             *placeNames[];      // the place names, "Filgaia", "Elw World", "Surf
-                                            // Village", .., by map (4F968's pages OPTION_MAP and
-                                            // OPTION_TELEPORT)
+                                            // Village", .., by map (menu_optionpage's pages
+                                            // OPTION_MAP and OPTION_TELEPORT)
 extern char             *cardMessages[];    // "Copy save data to..", ..: a flag byte (1: with sound
                                             // 3), then the text (UT0.OVR's Card_ShowMessage)
 extern char             *iconEditorTexts[21];  // the icon editor's names of the menu icons (UT0);
@@ -429,8 +436,8 @@ extern u8               hiddenMaps[];       // the maps the page OPTION_MAP leav
                                             // program), then 0xFF
 extern charLevel_t      *charLevels[];      // per character id, its table of levels
 extern char             *cardTexts[22];     // "Checking Memory card.", ..; [20] and [21] are
-                                            // 97C70's titles, [0] and [2]..[7] the load screen's
-                                            // (UT0.OVR)
+                                            // menu_shop's titles, [0] and [2]..[7] the load
+                                            // screen's (UT0.OVR)
 extern s16              armAttackUps[][8];  // the attack an ARM's attack level adds, per ARM
                                             // id and level (Game_GetArmAttack)
 extern u16              armUpgradeCosts[][7][3]; // the Gella of the next level, per ARM id,
@@ -445,12 +452,12 @@ extern u8               runnerNames[0x5A];  // the names of the best five runner
                                             // ("McDullen", "Peter", ..; NAME_RUNNER; in the
                                             // save data)
 extern char             runnersTitle[];     // "Best 5 Runners!!", their title
-                                            // (Menu_DrawBestRunners, 9EC7C)
+                                            // (Menu_DrawBestRunners, menu_saver)
 extern u8               *commonScripts[];   // scripts Fld_StartCommonScript starts by number
 extern actorDef_t       vehicleDefs[4];     // the vehicles' actor definitions, [v + 1], and
 extern actorKind_t      vehicleKinds[4];    // their kind records (Fld_PlaceVehicle, the only
                                             // user; invented names, R7)
-// Btl_ShowMessage (6C9EC), the battle messages:
+// Btl_ShowMessage (btl_unit), the battle messages:
 extern char             *btlMessages[];     // by message id: "Preemptive Strike!!!",
                                             // "Ambushed!!!", " runs away.", ..; the first
                                             // character is skipped by some (D_80019DB0 is
@@ -459,32 +466,33 @@ extern char             (*elementNames[])[8]; // [0]: "None", "Mind", "Evil", ..
                                             // 8 bytes each; the entry after
                                             // btlMessages[20]
 extern char             *monsterNames[256]; // the enemies' names ("Gagison", "Flurity", ..),
-                                            // by a battle group's name (6C9EC, 7EDCC)
+                                            // by a battle group's name (btl_unit, btl_menu)
 extern u8               *enemySkillNames[214]; // by skill id: a kind byte (indexes enemySkillKinds,
-                                            // 7D52C), then the name ("Brutal Attack!", ..)
+                                            // btl_enemycmd), then the name ("Brutal Attack!", ..)
 extern actionFiles_t    *enemySkillFiles[214]; // by enemy skill id; [0], without files, stands in
                                             // for any other empty entry (Btl_LoadActionFiles)
-extern enemySkillDef_t  enemySkillDefs[214]; // by skill id (5BA18, 6C9EC, 8CCB8)
+extern enemySkillDef_t  enemySkillDefs[214]; // by skill id (btl_turn, btl_unit, btl_uppereffect)
 extern char             *forceHelp[];       // per party id, the help texts of its four Force
-                                            // commands (858BC Btl_ForceWinUpdate:
+                                            // commands (btl_auto Btl_ForceWinUpdate:
                                             // [id * 4 + command])
 extern char             *forceNames[13];    // the Force commands, four per character id: "ARM
                                             // Lock On", "Summon Guardian", "Protector", "Fury
                                             // Shot" (Rudy), "Accelerator", .. (Jack), "Mystic",
-                                            // .. (Cecilia); [12] the missing one (858BC); also
+                                            // .. (Cecilia); [12] the missing one (btl_auto); also
                                             // message arguments (Btl_ShowMessage)
-extern s16              forceGains[];       // Btl_GainForce (6C9EC)
-extern s16              forceLevelPcts[5];  // 0, 10, ... 40, by a battle unit's forceLevel (5BA18,
-                                            // 6C9EC)
+extern s16              forceGains[];       // Btl_GainForce (btl_unit)
+extern s16              forceLevelPcts[5];  // 0, 10, ... 40, by a battle unit's forceLevel
+                                            // (btl_turn, btl_unit)
 extern char             *guardianNames[RUNE_COUNT]; // "Gurdijeff", ..; the first byte is skipped
                                             // (Btl_ShowMessage)
 extern actionFiles_t    *summonFiles[RUNE_COUNT]; // by summonPlace, the Guardian summoned
                                             // (Btl_PartySummon)
 extern guardianDef_t    guardianDefs[];     // by rune index
 extern u_long *const    ut0Buffer;          // the last word of the tables: a load buffer,
-                                            // 0x801B0000 (Menu_EnterOverlayScreen, 55710)
+                                            // 0x801B0000 (Menu_EnterOverlayScreen, btl_main)
 
-// the fonts, in the unattributed zero table 0x8001F110-0x80020910 after the tables (read by 41554)
+// the fonts, in the unattributed zero table 0x8001F110-0x80020910 after the tables (read by
+// menu_window)
 extern u8               fontGlyphs[][96 * 16]; // 96 glyphs of 8x16 pixels (16 bytes) per font
 
 #endif /* MAIN_GAME_TABLES_H */

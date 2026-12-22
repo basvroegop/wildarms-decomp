@@ -1,7 +1,7 @@
 // Symbols of SCUS_946.08 (module boot, config/boot.yaml).
 
 // ===== Game rodata =====
-// Tables of unit 8F70 that one function reaches but that sit before other 8F70 rodata: migrated into
+// Tables of unit boot_main that one function reaches but that sit before other boot_main rodata: migrated into
 // their function they would move behind it (cc1 outputs function bodies after the file-scope data).
 D_80011940 = 0x80011940; // force_not_migration:True
 D_800139A4 = 0x800139A4; // force_not_migration:True
@@ -887,7 +887,7 @@ _spu_getInTransfer = 0x80032268; // type:func size:0x18
 // LIBSPU.LIB S_SCA.OBJ (PsyQ 3.7; same object as in WILDARMS.EXE)
 SpuSetCommonAttr = 0x80032280; // type:func size:0x394
 
-// ===== Main's units linked into this program (11BCC, 51BE4, 123A8, 53D38 and 53710: src/main/<unit>.c) =====
+// ===== Main's units linked into this program (sys_init, snd_driver, cd_file, sys_lz and sys_print: src/main/<unit>.c) =====
 // One name per object in every program: what these units define, and the objects and functions
 // they reach outside themselves, carry main's placeholder names here too. The addresses come
 // from the units' relocations: the same instruction or data word in this module and in main.

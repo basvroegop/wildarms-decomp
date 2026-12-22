@@ -5,7 +5,7 @@
 // jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
 
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
-// owner open; btl_local.h, 8CCB8.h) =====
+// owner open; btl_local.h, btl_uppereffect.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
 
 // ===== Overlay functions with invented names (R7; reports/overlays.md, section 5) =====
